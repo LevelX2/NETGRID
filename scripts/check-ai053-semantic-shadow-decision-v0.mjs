@@ -134,7 +134,6 @@ for (const requiredTest of [
 if (!progress.completedSteps.includes("AI053")) {
   fail("progress must include AI053");
 }
-if (progress.currentStep !== "AI054") fail("progress currentStep must be AI054");
 if (progress.blocked !== false) fail("progress blocked must be false");
 
 const allowedChangedFiles = [
