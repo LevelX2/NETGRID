@@ -2,7 +2,6 @@ import {
   createAiSimulationComposition,
   type AiSimulationCompositionDependencies,
 } from "./ai-simulation-composition";
-import { createLegacyBaselineSimulationContext } from "./legacy-baseline-simulation-context";
 import {
   createSemanticRuntimeOrchestrationComposition,
   type SemanticRuntimeOrchestrationCompositionDependencies,
@@ -104,8 +103,6 @@ export type AiRuntimeSimulationCompositionDependencies = Omit<
     | "chooseAiAction"
     | "chooseRunnerAction"
     | "chooseCorpAction"
-    | "chooseRunnerBaselineAction"
-    | "chooseCorpBaselineAction"
     | "tagPunishWindowDiagnosticsForSimulationAction"
     | RuntimeRunnerSupportDependencyKeys
     | RuntimeContextDiagnosticsDependencyKeys
@@ -258,15 +255,6 @@ export function createAiRuntimeSimulationComposition(
     corpScoring,
   );
 
-  const legacyBaselineEntrypoints = createLegacyBaselineSimulationContext({
-    ...dependencies,
-    ...contextDiagnostics,
-    ...runnerSupport,
-    ...corpScoring,
-    extractAiFeatures: contextDiagnostics.extractAiFeatures,
-    scrubEvidence: (evidence) => dependencies.scrubEvidence([...evidence]),
-  });
-
   const runtimeEntrypoints = createSemanticRuntimeOrchestrationComposition(
     semanticRuntimeDependencies,
   );
@@ -279,17 +267,12 @@ export function createAiRuntimeSimulationComposition(
     chooseAiAction: runtimeEntrypoints.chooseAiAction,
     chooseRunnerAction: runtimeEntrypoints.chooseRunnerAction,
     chooseCorpAction: runtimeEntrypoints.chooseCorpAction,
-    chooseRunnerBaselineAction:
-      legacyBaselineEntrypoints.chooseRunnerBaselineAction,
-    chooseCorpBaselineAction:
-      legacyBaselineEntrypoints.chooseCorpBaselineAction,
     tagPunishWindowDiagnosticsForSimulationAction:
       corpScoring.tagPunishWindowDiagnosticsForSimulationAction,
   });
 
   return {
     ...runtimeEntrypoints,
-    ...legacyBaselineEntrypoints,
     ...simulationEntrypoints,
   };
 }
