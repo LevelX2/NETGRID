@@ -1172,9 +1172,7 @@
               "corp_onr_v1_238_data-wall-2-0_1",
               "corp_onr_v1_264_rex_2"
             ],
-            "root": [
-              "corp_onr_v1_363_olivia-salazar_1"
-            ]
+            "root": ["corp_onr_v1_363_olivia-salazar_1"]
           },
           {
             "id": "archives",
@@ -1199,10 +1197,7 @@
             "id": "remote_2",
             "kind": "remote",
             "label": "Remote 2",
-            "ice": [
-              "corp_onr_v1_244_filter_2",
-              "corp_onr_v1_240_fang_2"
-            ],
+            "ice": ["corp_onr_v1_244_filter_2", "corp_onr_v1_240_fang_2"],
             "root": []
           }
         ]
@@ -2836,9 +2831,7 @@
                 "clientKnownStateVersion": 0,
                 "selectedChoices": {
                   "choiceId": "setup_mulligan_runner_0",
-                  "selectedOptionIds": [
-                    "keep"
-                  ]
+                  "selectedOptionIds": ["keep"]
                 },
                 "idempotencyKey": "ai-sim-0"
               },
@@ -2858,10 +2851,7 @@
                     "choiceId": "setup_mulligan_runner_0",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "keep",
-                      "mulligan"
-                    ]
+                    "optionIds": ["keep", "mulligan"]
                   }
                 ],
                 "payload": {
@@ -2920,9 +2910,7 @@
                 "clientKnownStateVersion": 1,
                 "selectedChoices": {
                   "choiceId": "setup_mulligan_corp_1",
-                  "selectedOptionIds": [
-                    "keep"
-                  ]
+                  "selectedOptionIds": ["keep"]
                 },
                 "idempotencyKey": "ai-sim-1"
               },
@@ -2942,10 +2930,7 @@
                     "choiceId": "setup_mulligan_corp_1",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "keep",
-                      "mulligan"
-                    ]
+                    "optionIds": ["keep", "mulligan"]
                   }
                 ],
                 "payload": {
@@ -3478,9 +3463,7 @@
                 "clientKnownStateVersion": 10,
                 "selectedChoices": {
                   "choiceId": "run_8.corp_onr_v1_264_rex_1.0.trace.corp.bid.10",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-10"
               },
@@ -3500,9 +3483,7 @@
                     "choiceId": "run_8.corp_onr_v1_264_rex_1.0.trace.corp.bid.10",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "bid_0"
-                    ]
+                    "optionIds": ["bid_0"]
                   }
                 ],
                 "payload": {
@@ -3570,9 +3551,7 @@
                 "clientKnownStateVersion": 11,
                 "selectedChoices": {
                   "choiceId": "run_8.corp_onr_v1_264_rex_1.0.trace.runner.bid.11",
-                  "selectedOptionIds": [
-                    "bid_3"
-                  ]
+                  "selectedOptionIds": ["bid_3"]
                 },
                 "idempotencyKey": "ai-sim-11"
               },
@@ -4717,9 +4696,7 @@
                 "clientKnownStateVersion": 30,
                 "selectedChoices": {
                   "choiceId": "run_28.corp_onr_v1_249_hunter_1.0.trace.corp.bid.30",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-30"
               },
@@ -4739,10 +4716,7 @@
                     "choiceId": "run_28.corp_onr_v1_249_hunter_1.0.trace.corp.bid.30",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "bid_0",
-                      "bid_1"
-                    ]
+                    "optionIds": ["bid_0", "bid_1"]
                   }
                 ],
                 "payload": {
@@ -4812,9 +4786,7 @@
                 "clientKnownStateVersion": 31,
                 "selectedChoices": {
                   "choiceId": "run_28.corp_onr_v1_249_hunter_1.0.trace.runner.bid.31",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-31"
               },
@@ -4834,13 +4806,7 @@
                     "choiceId": "run_28.corp_onr_v1_249_hunter_1.0.trace.runner.bid.31",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "bid_0",
-                      "bid_1",
-                      "bid_2",
-                      "bid_3",
-                      "bid_4"
-                    ]
+                    "optionIds": ["bid_0", "bid_1", "bid_2", "bid_3", "bid_4"]
                   }
                 ],
                 "payload": {
@@ -5344,9 +5310,7 @@
                 "clientKnownStateVersion": 40,
                 "selectedChoices": {
                   "choiceId": "run_39.corp_onr_v1_264_rex_1.0.trace.corp.bid.40",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-40"
               },
@@ -5366,10 +5330,7 @@
                     "choiceId": "run_39.corp_onr_v1_264_rex_1.0.trace.corp.bid.40",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "bid_0",
-                      "bid_1"
-                    ]
+                    "optionIds": ["bid_0", "bid_1"]
                   }
                 ],
                 "payload": {
@@ -5437,9 +5398,7 @@
                 "clientKnownStateVersion": 41,
                 "selectedChoices": {
                   "choiceId": "run_39.corp_onr_v1_264_rex_1.0.trace.runner.bid.41",
-                  "selectedOptionIds": [
-                    "bid_3"
-                  ]
+                  "selectedOptionIds": ["bid_3"]
                 },
                 "idempotencyKey": "ai-sim-41"
               },
@@ -5459,12 +5418,7 @@
                     "choiceId": "run_39.corp_onr_v1_264_rex_1.0.trace.runner.bid.41",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "bid_0",
-                      "bid_1",
-                      "bid_2",
-                      "bid_3"
-                    ]
+                    "optionIds": ["bid_0", "bid_1", "bid_2", "bid_3"]
                   }
                 ],
                 "payload": {
@@ -6828,9 +6782,7 @@
                     "id": "resourceCard",
                     "kind": "card",
                     "side": "runner",
-                    "zoneScope": [
-                      "runner.grip"
-                    ],
+                    "zoneScope": ["runner.grip"],
                     "visibility": "known_to_actor"
                   }
                 ],
@@ -7216,9 +7168,7 @@
                 "clientKnownStateVersion": 68,
                 "selectedChoices": {
                   "choiceId": "discard_runner_68",
-                  "selectedOptionIds": [
-                    "card_runner_onr_v1_095_jack-n-joe_1"
-                  ]
+                  "selectedOptionIds": ["card_runner_onr_v1_095_jack-n-joe_1"]
                 },
                 "idempotencyKey": "ai-sim-68"
               },
@@ -7650,9 +7600,7 @@
                     "id": "resourceCard",
                     "kind": "card",
                     "side": "runner",
-                    "zoneScope": [
-                      "runner.grip"
-                    ],
+                    "zoneScope": ["runner.grip"],
                     "visibility": "known_to_actor"
                   }
                 ],
@@ -7892,9 +7840,7 @@
                 "clientKnownStateVersion": 78,
                 "selectedChoices": {
                   "choiceId": "p3_37_search_stack_to_grip_78",
-                  "selectedOptionIds": [
-                    "card_runner_onr_v1_007_blink_1"
-                  ]
+                  "selectedOptionIds": ["card_runner_onr_v1_007_blink_1"]
                 },
                 "idempotencyKey": "ai-sim-78"
               },
@@ -8870,9 +8816,7 @@
                 "clientKnownStateVersion": 94,
                 "selectedChoices": {
                   "choiceId": "run_87.corp_onr_v1_264_rex_1.0.trace.corp.bid.94",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-94"
               },
@@ -8971,9 +8915,7 @@
                 "clientKnownStateVersion": 95,
                 "selectedChoices": {
                   "choiceId": "run_87.corp_onr_v1_264_rex_1.0.trace.runner.bid.95",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-95"
               },
@@ -8993,9 +8935,7 @@
                     "choiceId": "run_87.corp_onr_v1_264_rex_1.0.trace.runner.bid.95",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "bid_0"
-                    ]
+                    "optionIds": ["bid_0"]
                   }
                 ],
                 "payload": {
@@ -9360,9 +9300,7 @@
                 "clientKnownStateVersion": 101,
                 "selectedChoices": {
                   "choiceId": "op_trace.101.onr_v1_284_chance-observation.corp_onr_v1_284_chance-observation_2.corp.bid.101",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-101"
               },
@@ -9458,9 +9396,7 @@
                 "clientKnownStateVersion": 102,
                 "selectedChoices": {
                   "choiceId": "op_trace.101.onr_v1_284_chance-observation.corp_onr_v1_284_chance-observation_2.runner.bid.102",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-102"
               },
@@ -9480,11 +9416,7 @@
                     "choiceId": "op_trace.101.onr_v1_284_chance-observation.corp_onr_v1_284_chance-observation_2.runner.bid.102",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "bid_0",
-                      "bid_1",
-                      "bid_2"
-                    ]
+                    "optionIds": ["bid_0", "bid_1", "bid_2"]
                   }
                 ],
                 "payload": {
@@ -9556,9 +9488,7 @@
                     "id": "resource",
                     "kind": "card",
                     "side": "runner",
-                    "zoneScope": [
-                      "runner.rig.resources"
-                    ],
+                    "zoneScope": ["runner.rig.resources"],
                     "visibility": "public"
                   }
                 ],
@@ -10392,9 +10322,7 @@
                 "clientKnownStateVersion": 117,
                 "selectedChoices": {
                   "choiceId": "secret_spend_guess_then_targeted_bypass_run_hide_117",
-                  "selectedOptionIds": [
-                    "hide_5"
-                  ]
+                  "selectedOptionIds": ["hide_5"]
                 },
                 "idempotencyKey": "ai-sim-117"
               },
@@ -10414,12 +10342,7 @@
                     "choiceId": "secret_spend_guess_then_targeted_bypass_run_hide_117",
                     "minSelections": 1,
                     "maxSelections": 1,
-                    "optionIds": [
-                      "hide_2",
-                      "hide_3",
-                      "hide_4",
-                      "hide_5"
-                    ]
+                    "optionIds": ["hide_2", "hide_3", "hide_4", "hide_5"]
                   }
                 ],
                 "payload": {
@@ -10476,9 +10399,7 @@
                 "clientKnownStateVersion": 118,
                 "selectedChoices": {
                   "choiceId": "secret_spend_guess_then_targeted_bypass_run_guess_118",
-                  "selectedOptionIds": [
-                    "guess_4"
-                  ]
+                  "selectedOptionIds": ["guess_4"]
                 },
                 "idempotencyKey": "ai-sim-118"
               },
@@ -10572,9 +10493,7 @@
                 "clientKnownStateVersion": 119,
                 "selectedChoices": {
                   "choiceId": "secret_spend_guess_then_targeted_bypass_run_target_119",
-                  "selectedOptionIds": [
-                    "ice_corp_onr_v1_266_scramble_1"
-                  ]
+                  "selectedOptionIds": ["ice_corp_onr_v1_266_scramble_1"]
                 },
                 "idempotencyKey": "ai-sim-119"
               },
@@ -10731,9 +10650,7 @@
                 "clientKnownStateVersion": 121,
                 "selectedChoices": {
                   "choiceId": "run_120.corp_onr_v1_249_hunter_1.0.trace.corp.bid.121",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-121"
               },
@@ -10830,9 +10747,7 @@
                 "clientKnownStateVersion": 122,
                 "selectedChoices": {
                   "choiceId": "run_120.corp_onr_v1_249_hunter_1.0.trace.runner.bid.122",
-                  "selectedOptionIds": [
-                    "bid_5"
-                  ]
+                  "selectedOptionIds": ["bid_5"]
                 },
                 "idempotencyKey": "ai-sim-122"
               },
@@ -11860,9 +11775,7 @@
                     "id": "resourceCard",
                     "kind": "card",
                     "side": "runner",
-                    "zoneScope": [
-                      "runner.grip"
-                    ],
+                    "zoneScope": ["runner.grip"],
                     "visibility": "known_to_actor"
                   }
                 ],
@@ -18229,9 +18142,7 @@
                 "clientKnownStateVersion": 221,
                 "selectedChoices": {
                   "choiceId": "discard_corp_221",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_307_urban-renewal_1"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_307_urban-renewal_1"]
                 },
                 "idempotencyKey": "ai-sim-221"
               },
@@ -18938,9 +18849,7 @@
                 "clientKnownStateVersion": 230,
                 "selectedChoices": {
                   "choiceId": "op_trace.230.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.230",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-230"
               },
@@ -19037,9 +18946,7 @@
                 "clientKnownStateVersion": 231,
                 "selectedChoices": {
                   "choiceId": "op_trace.230.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.231",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-231"
               },
@@ -19266,9 +19173,7 @@
                 "clientKnownStateVersion": 233,
                 "selectedChoices": {
                   "choiceId": "op_trace.233.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.233",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-233"
               },
@@ -19365,9 +19270,7 @@
                 "clientKnownStateVersion": 234,
                 "selectedChoices": {
                   "choiceId": "op_trace.233.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.234",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-234"
               },
@@ -20228,9 +20131,7 @@
                 "clientKnownStateVersion": 245,
                 "selectedChoices": {
                   "choiceId": "op_trace.245.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.245",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-245"
               },
@@ -20326,9 +20227,7 @@
                 "clientKnownStateVersion": 246,
                 "selectedChoices": {
                   "choiceId": "op_trace.245.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.246",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-246"
               },
@@ -21265,9 +21164,7 @@
                 "clientKnownStateVersion": 259,
                 "selectedChoices": {
                   "choiceId": "discard_corp_259",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_306_trojan-horse_2"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_306_trojan-horse_2"]
                 },
                 "idempotencyKey": "ai-sim-259"
               },
@@ -22005,9 +21902,7 @@
                 "clientKnownStateVersion": 269,
                 "selectedChoices": {
                   "choiceId": "op_trace.269.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.269",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-269"
               },
@@ -22102,9 +21997,7 @@
                 "clientKnownStateVersion": 270,
                 "selectedChoices": {
                   "choiceId": "op_trace.269.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.270",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-270"
               },
@@ -22317,9 +22210,7 @@
                 "clientKnownStateVersion": 272,
                 "selectedChoices": {
                   "choiceId": "discard_corp_272",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_233_d-arc-knight_1"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_233_d-arc-knight_1"]
                 },
                 "idempotencyKey": "ai-sim-272"
               },
@@ -22955,9 +22846,7 @@
                 "clientKnownStateVersion": 280,
                 "selectedChoices": {
                   "choiceId": "op_trace.280.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.280",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-280"
               },
@@ -23052,9 +22941,7 @@
                 "clientKnownStateVersion": 281,
                 "selectedChoices": {
                   "choiceId": "op_trace.280.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.281",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-281"
               },
@@ -23305,9 +23192,7 @@
                 "clientKnownStateVersion": 283,
                 "selectedChoices": {
                   "choiceId": "op_trace.283.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.283",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-283"
               },
@@ -23402,9 +23287,7 @@
                 "clientKnownStateVersion": 284,
                 "selectedChoices": {
                   "choiceId": "op_trace.283.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.284",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-284"
               },
@@ -23653,9 +23536,7 @@
                 "clientKnownStateVersion": 286,
                 "selectedChoices": {
                   "choiceId": "op_trace.286.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.286",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-286"
               },
@@ -23750,9 +23631,7 @@
                 "clientKnownStateVersion": 287,
                 "selectedChoices": {
                   "choiceId": "op_trace.286.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.287",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-287"
               },
@@ -23967,9 +23846,7 @@
                 "clientKnownStateVersion": 289,
                 "selectedChoices": {
                   "choiceId": "discard_corp_289",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_228_cinderella_1"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_228_cinderella_1"]
                 },
                 "idempotencyKey": "ai-sim-289"
               },
@@ -24605,9 +24482,7 @@
                 "clientKnownStateVersion": 297,
                 "selectedChoices": {
                   "choiceId": "op_trace.297.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.297",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-297"
               },
@@ -24702,9 +24577,7 @@
                 "clientKnownStateVersion": 298,
                 "selectedChoices": {
                   "choiceId": "op_trace.297.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.298",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-298"
               },
@@ -24957,9 +24830,7 @@
                 "clientKnownStateVersion": 300,
                 "selectedChoices": {
                   "choiceId": "op_trace.300.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.300",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-300"
               },
@@ -25054,9 +24925,7 @@
                 "clientKnownStateVersion": 301,
                 "selectedChoices": {
                   "choiceId": "op_trace.300.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.301",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-301"
               },
@@ -25307,9 +25176,7 @@
                 "clientKnownStateVersion": 303,
                 "selectedChoices": {
                   "choiceId": "op_trace.303.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.303",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-303"
               },
@@ -25404,9 +25271,7 @@
                 "clientKnownStateVersion": 304,
                 "selectedChoices": {
                   "choiceId": "op_trace.303.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.304",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-304"
               },
@@ -25623,9 +25488,7 @@
                 "clientKnownStateVersion": 306,
                 "selectedChoices": {
                   "choiceId": "discard_corp_306",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_307_urban-renewal_3"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_307_urban-renewal_3"]
                 },
                 "idempotencyKey": "ai-sim-306"
               },
@@ -26261,9 +26124,7 @@
                 "clientKnownStateVersion": 314,
                 "selectedChoices": {
                   "choiceId": "op_trace.314.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.314",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-314"
               },
@@ -26358,9 +26219,7 @@
                 "clientKnownStateVersion": 315,
                 "selectedChoices": {
                   "choiceId": "op_trace.314.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.315",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-315"
               },
@@ -26615,9 +26474,7 @@
                 "clientKnownStateVersion": 317,
                 "selectedChoices": {
                   "choiceId": "op_trace.317.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.317",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-317"
               },
@@ -26712,9 +26569,7 @@
                 "clientKnownStateVersion": 318,
                 "selectedChoices": {
                   "choiceId": "op_trace.317.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.318",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-318"
               },
@@ -26967,9 +26822,7 @@
                 "clientKnownStateVersion": 320,
                 "selectedChoices": {
                   "choiceId": "op_trace.320.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.320",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-320"
               },
@@ -27064,9 +26917,7 @@
                 "clientKnownStateVersion": 321,
                 "selectedChoices": {
                   "choiceId": "op_trace.320.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.321",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-321"
               },
@@ -27285,9 +27136,7 @@
                 "clientKnownStateVersion": 323,
                 "selectedChoices": {
                   "choiceId": "discard_corp_323",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_244_filter_1"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_244_filter_1"]
                 },
                 "idempotencyKey": "ai-sim-323"
               },
@@ -27923,9 +27772,7 @@
                 "clientKnownStateVersion": 331,
                 "selectedChoices": {
                   "choiceId": "op_trace.331.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.331",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-331"
               },
@@ -28020,9 +27867,7 @@
                 "clientKnownStateVersion": 332,
                 "selectedChoices": {
                   "choiceId": "op_trace.331.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.332",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-332"
               },
@@ -28279,9 +28124,7 @@
                 "clientKnownStateVersion": 334,
                 "selectedChoices": {
                   "choiceId": "op_trace.334.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.334",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-334"
               },
@@ -28376,9 +28219,7 @@
                 "clientKnownStateVersion": 335,
                 "selectedChoices": {
                   "choiceId": "op_trace.334.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.335",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-335"
               },
@@ -28633,9 +28474,7 @@
                 "clientKnownStateVersion": 337,
                 "selectedChoices": {
                   "choiceId": "op_trace.337.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.337",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-337"
               },
@@ -28730,9 +28569,7 @@
                 "clientKnownStateVersion": 338,
                 "selectedChoices": {
                   "choiceId": "op_trace.337.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.338",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-338"
               },
@@ -29591,9 +29428,7 @@
                 "clientKnownStateVersion": 348,
                 "selectedChoices": {
                   "choiceId": "op_trace.348.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.348",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-348"
               },
@@ -29688,9 +29523,7 @@
                 "clientKnownStateVersion": 349,
                 "selectedChoices": {
                   "choiceId": "op_trace.348.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.349",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-349"
               },
@@ -29949,9 +29782,7 @@
                 "clientKnownStateVersion": 351,
                 "selectedChoices": {
                   "choiceId": "op_trace.351.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.351",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-351"
               },
@@ -30046,9 +29877,7 @@
                 "clientKnownStateVersion": 352,
                 "selectedChoices": {
                   "choiceId": "op_trace.351.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.352",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-352"
               },
@@ -30305,9 +30134,7 @@
                 "clientKnownStateVersion": 354,
                 "selectedChoices": {
                   "choiceId": "op_trace.354.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.354",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-354"
               },
@@ -30402,9 +30229,7 @@
                 "clientKnownStateVersion": 355,
                 "selectedChoices": {
                   "choiceId": "op_trace.354.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.355",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-355"
               },
@@ -30627,9 +30452,7 @@
                 "clientKnownStateVersion": 357,
                 "selectedChoices": {
                   "choiceId": "discard_corp_357",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_245_fire-wall_1"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_245_fire-wall_1"]
                 },
                 "idempotencyKey": "ai-sim-357"
               },
@@ -31265,9 +31088,7 @@
                 "clientKnownStateVersion": 365,
                 "selectedChoices": {
                   "choiceId": "op_trace.365.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.365",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-365"
               },
@@ -31362,9 +31183,7 @@
                 "clientKnownStateVersion": 366,
                 "selectedChoices": {
                   "choiceId": "op_trace.365.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.366",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-366"
               },
@@ -31625,9 +31444,7 @@
                 "clientKnownStateVersion": 368,
                 "selectedChoices": {
                   "choiceId": "op_trace.368.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.368",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-368"
               },
@@ -31722,9 +31539,7 @@
                 "clientKnownStateVersion": 369,
                 "selectedChoices": {
                   "choiceId": "op_trace.368.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.369",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-369"
               },
@@ -31983,9 +31798,7 @@
                 "clientKnownStateVersion": 371,
                 "selectedChoices": {
                   "choiceId": "op_trace.371.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.371",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-371"
               },
@@ -32080,9 +31893,7 @@
                 "clientKnownStateVersion": 372,
                 "selectedChoices": {
                   "choiceId": "op_trace.371.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.372",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-372"
               },
@@ -32307,9 +32118,7 @@
                 "clientKnownStateVersion": 374,
                 "selectedChoices": {
                   "choiceId": "discard_corp_374",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_347_vapor-ops_1"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_347_vapor-ops_1"]
                 },
                 "idempotencyKey": "ai-sim-374"
               },
@@ -32945,9 +32754,7 @@
                 "clientKnownStateVersion": 382,
                 "selectedChoices": {
                   "choiceId": "op_trace.382.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.382",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-382"
               },
@@ -33042,9 +32849,7 @@
                 "clientKnownStateVersion": 383,
                 "selectedChoices": {
                   "choiceId": "op_trace.382.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.383",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-383"
               },
@@ -33307,9 +33112,7 @@
                 "clientKnownStateVersion": 385,
                 "selectedChoices": {
                   "choiceId": "op_trace.385.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.385",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-385"
               },
@@ -33404,9 +33207,7 @@
                 "clientKnownStateVersion": 386,
                 "selectedChoices": {
                   "choiceId": "op_trace.385.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.386",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-386"
               },
@@ -33667,9 +33468,7 @@
                 "clientKnownStateVersion": 388,
                 "selectedChoices": {
                   "choiceId": "op_trace.388.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.388",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-388"
               },
@@ -33764,9 +33563,7 @@
                 "clientKnownStateVersion": 389,
                 "selectedChoices": {
                   "choiceId": "op_trace.388.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.389",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-389"
               },
@@ -33993,9 +33790,7 @@
                 "clientKnownStateVersion": 391,
                 "selectedChoices": {
                   "choiceId": "discard_corp_391",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_295_night-shift_2"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_295_night-shift_2"]
                 },
                 "idempotencyKey": "ai-sim-391"
               },
@@ -34631,9 +34426,7 @@
                 "clientKnownStateVersion": 399,
                 "selectedChoices": {
                   "choiceId": "op_trace.399.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.399",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-399"
               },
@@ -34728,9 +34521,7 @@
                 "clientKnownStateVersion": 400,
                 "selectedChoices": {
                   "choiceId": "op_trace.399.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.400",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-400"
               },
@@ -34995,9 +34786,7 @@
                 "clientKnownStateVersion": 402,
                 "selectedChoices": {
                   "choiceId": "op_trace.402.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.402",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-402"
               },
@@ -35092,9 +34881,7 @@
                 "clientKnownStateVersion": 403,
                 "selectedChoices": {
                   "choiceId": "op_trace.402.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.403",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-403"
               },
@@ -35357,9 +35144,7 @@
                 "clientKnownStateVersion": 405,
                 "selectedChoices": {
                   "choiceId": "op_trace.405.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.405",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-405"
               },
@@ -35454,9 +35239,7 @@
                 "clientKnownStateVersion": 406,
                 "selectedChoices": {
                   "choiceId": "op_trace.405.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.406",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-406"
               },
@@ -36323,9 +36106,7 @@
                 "clientKnownStateVersion": 416,
                 "selectedChoices": {
                   "choiceId": "op_trace.416.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.416",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-416"
               },
@@ -36420,9 +36201,7 @@
                 "clientKnownStateVersion": 417,
                 "selectedChoices": {
                   "choiceId": "op_trace.416.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.417",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-417"
               },
@@ -36689,9 +36468,7 @@
                 "clientKnownStateVersion": 419,
                 "selectedChoices": {
                   "choiceId": "op_trace.419.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.419",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-419"
               },
@@ -36786,9 +36563,7 @@
                 "clientKnownStateVersion": 420,
                 "selectedChoices": {
                   "choiceId": "op_trace.419.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.420",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-420"
               },
@@ -37053,9 +36828,7 @@
                 "clientKnownStateVersion": 422,
                 "selectedChoices": {
                   "choiceId": "op_trace.422.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.422",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-422"
               },
@@ -37150,9 +36923,7 @@
                 "clientKnownStateVersion": 423,
                 "selectedChoices": {
                   "choiceId": "op_trace.422.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.423",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-423"
               },
@@ -37383,9 +37154,7 @@
                 "clientKnownStateVersion": 425,
                 "selectedChoices": {
                   "choiceId": "discard_corp_425",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_252_keeper_1"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_252_keeper_1"]
                 },
                 "idempotencyKey": "ai-sim-425"
               },
@@ -38021,9 +37790,7 @@
                 "clientKnownStateVersion": 433,
                 "selectedChoices": {
                   "choiceId": "op_trace.433.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.433",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-433"
               },
@@ -38118,9 +37885,7 @@
                 "clientKnownStateVersion": 434,
                 "selectedChoices": {
                   "choiceId": "op_trace.433.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.434",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-434"
               },
@@ -38389,9 +38154,7 @@
                 "clientKnownStateVersion": 436,
                 "selectedChoices": {
                   "choiceId": "op_trace.436.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.436",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-436"
               },
@@ -38486,9 +38249,7 @@
                 "clientKnownStateVersion": 437,
                 "selectedChoices": {
                   "choiceId": "op_trace.436.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.437",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-437"
               },
@@ -38755,9 +38516,7 @@
                 "clientKnownStateVersion": 439,
                 "selectedChoices": {
                   "choiceId": "op_trace.439.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.439",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-439"
               },
@@ -38852,9 +38611,7 @@
                 "clientKnownStateVersion": 440,
                 "selectedChoices": {
                   "choiceId": "op_trace.439.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.440",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-440"
               },
@@ -39725,9 +39482,7 @@
                 "clientKnownStateVersion": 450,
                 "selectedChoices": {
                   "choiceId": "op_trace.450.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.450",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-450"
               },
@@ -39822,9 +39577,7 @@
                 "clientKnownStateVersion": 451,
                 "selectedChoices": {
                   "choiceId": "op_trace.450.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.451",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-451"
               },
@@ -40095,9 +39848,7 @@
                 "clientKnownStateVersion": 453,
                 "selectedChoices": {
                   "choiceId": "op_trace.453.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.453",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-453"
               },
@@ -40192,9 +39943,7 @@
                 "clientKnownStateVersion": 454,
                 "selectedChoices": {
                   "choiceId": "op_trace.453.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.454",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-454"
               },
@@ -40463,9 +40212,7 @@
                 "clientKnownStateVersion": 456,
                 "selectedChoices": {
                   "choiceId": "op_trace.456.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.corp.bid.456",
-                  "selectedOptionIds": [
-                    "bid_0"
-                  ]
+                  "selectedOptionIds": ["bid_0"]
                 },
                 "idempotencyKey": "ai-sim-456"
               },
@@ -40560,9 +40307,7 @@
                 "clientKnownStateVersion": 457,
                 "selectedChoices": {
                   "choiceId": "op_trace.456.onr_v1_207_netwatch-operations-office.corp_onr_v1_207_netwatch-operations-office_1.runner.bid.457",
-                  "selectedOptionIds": [
-                    "bid_2"
-                  ]
+                  "selectedOptionIds": ["bid_2"]
                 },
                 "idempotencyKey": "ai-sim-457"
               },
@@ -40797,9 +40542,7 @@
                 "clientKnownStateVersion": 459,
                 "selectedChoices": {
                   "choiceId": "discard_corp_459",
-                  "selectedOptionIds": [
-                    "card_corp_onr_v1_306_trojan-horse_1"
-                  ]
+                  "selectedOptionIds": ["card_corp_onr_v1_306_trojan-horse_1"]
                 },
                 "idempotencyKey": "ai-sim-459"
               },
@@ -53295,9 +53038,7 @@
           "milestone": "find_remote_protection",
           "progress": 0.7,
           "selectedStepKind": "find_remote_protection",
-          "actionCandidateIds": [
-            "corp.draw_card"
-          ],
+          "actionCandidateIds": ["corp.draw_card"],
           "cadence": {
             "turnKey": "corp:turn:32",
             "maxActionsPerTurn": 1,
@@ -53618,9 +53359,7 @@
               "support": 90,
               "final": 96
             },
-            "supportGaps": [
-              "low_bait_support"
-            ],
+            "supportGaps": ["low_bait_support"],
             "evidence": [
               "strategy:corp.asset_economy",
               "confidence:high",
@@ -53680,10 +53419,7 @@
           "kind": "none",
           "required": 0,
           "satisfied": true,
-          "evidence": [
-            "reserve_source:runtime_context",
-            "reserve:none"
-          ]
+          "evidence": ["reserve_source:runtime_context", "reserve:none"]
         },
         "blockers": [],
         "transition": {
@@ -53873,10 +53609,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -54051,10 +53784,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -54170,10 +53900,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -54195,9 +53922,7 @@
               "family": "corp_central_defense",
               "candidateRole": "blocked",
               "runtimeStatus": "supporting",
-              "runtimeBlockers": [
-                "supporting_only:corp.central_stabilize"
-              ],
+              "runtimeBlockers": ["supporting_only:corp.central_stabilize"],
               "confidence": "medium",
               "score": {
                 "anchor": 0,
@@ -54229,10 +53954,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -54341,10 +54063,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
@@ -54386,10 +54105,7 @@
                 "kind": "none",
                 "required": 0,
                 "satisfied": true,
-                "evidence": [
-                  "reserve_source:runtime_context",
-                  "reserve:none"
-                ]
+                "evidence": ["reserve_source:runtime_context", "reserve:none"]
               },
               "evidence": [
                 "portfolio_candidate:runtime_context",
