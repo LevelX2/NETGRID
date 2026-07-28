@@ -5010,6 +5010,16 @@
         "type": "install_card"
       },
       {
+        "sourceDefinitionId": "onr_v1_244_filter",
+        "targetServerId": "rd",
+        "type": "install_card"
+      },
+      {
+        "sourceDefinitionId": "onr_v1_244_filter",
+        "targetServerId": "hq",
+        "type": "install_card"
+      },
+      {
         "sourceDefinitionId": "onr_v1_220_tycho-extension",
         "targetServerId": "remote_1",
         "type": "install_card"
