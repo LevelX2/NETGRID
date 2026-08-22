@@ -6781,12 +6781,12 @@
     },
     "acceptableActions": [
       {
-        "actionId": "runner.continue_run"
+        "actionId": "runner.jack_out"
       }
     ],
     "forbiddenActions": [
       {
-        "actionId": "runner.jack_out"
+        "actionId": "runner.continue_run"
       }
     ]
   }
