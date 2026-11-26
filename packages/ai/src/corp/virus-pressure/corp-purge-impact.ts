@@ -1,5 +1,6 @@
 import {
   CARD_VIRUS_COUNTER_TYPES,
+  isRemoteServerId,
   PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
 } from "@netgrid/shared";
 import type {
@@ -8,6 +9,7 @@ import type {
   LegalAction,
   VisibleCard,
 } from "@netgrid/shared";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { endTheRunSubroutineCount } from "../../visible-run-analysis";
 import {
   quoteConvertibleCentralCounterAmount,
@@ -172,17 +174,30 @@ export function assessCorpPurgeImpact(
   if (clickCost > 3) value -= (clickCost - 3) * 500;
 
   const view = input.playerView;
-  const closedRdBeforeNextScore =
+  const activeCounterType =
+    activeRunnerVirusCounters.length === 1
+      ? activeRunnerVirusCounters[0]?.counterType
+      : undefined;
+  const debtCutsShortScoringHorizon =
     action.type === "purge_runner_virus_counters" &&
     action.payload?.purgeModel === "future_action_debt" &&
-    activeRunnerVirusCounters.length === 1 &&
-    activeRunnerVirusCounters[0]?.counterType === "highlighter" &&
     clickCost > view.own.clicks &&
-    view.own.agendaPoints === view.agendaPointsToWin - 1 &&
     view.opponent.agendaPoints === view.agendaPointsToWin - 1 &&
-    corpHasShortMandatoryDrawHorizon(input) &&
+    corpHasShortMandatoryDrawHorizon(input);
+  const closedRdBeforeNextScore =
+    debtCutsShortScoringHorizon &&
+    activeCounterType === "highlighter" &&
+    view.own.agendaPoints === view.agendaPointsToWin - 1 &&
     corpVisibleRdAccessIsClosed(input);
-  if (closedRdBeforeNextScore) value = Math.min(value, 0);
+  // Thought reveals the top card. Its purge spends actions without gaining
+  // a mandatory draw window, so preserve the current scoring opportunity.
+  const thoughtBeforeDeckout =
+    debtCutsShortScoringHorizon &&
+    activeCounterType === "thought" &&
+    runnerVirusCounters.length === 1 &&
+    hasWinningAgendaRemoteInstall(input);
+  if (closedRdBeforeNextScore || thoughtBeforeDeckout)
+    value = Math.min(value, 0);
 
   const component: AiDecisionScoreComponent = {
     key: "corp_purge_tactical_impact",
@@ -211,10 +226,32 @@ export function assessCorpPurgeImpact(
       ...(closedRdBeforeNextScore
         ? ["purge_highlighter_no_visible_rd_conversion_before_score:true"]
         : []),
+      ...(thoughtBeforeDeckout
+        ? ["purge_thought_does_not_extend_short_scoring_horizon:true"]
+        : []),
       `purge_component_value:${value}`,
     ].join("|"),
   };
   return { component, activeCounterTotal, recurringActionLoss, clickCost };
+}
+
+function hasWinningAgendaRemoteInstall(input: AiDecisionInput): boolean {
+  const view = input.playerView;
+  const remainingPoints = view.agendaPointsToWin - view.own.agendaPoints;
+  return view.own.gripOrHq.some(
+    (card) =>
+      card.known &&
+      card.type === "agenda" &&
+      isFiniteNonNegativeInteger(card.agendaPoints) &&
+      card.agendaPoints >= remainingPoints &&
+      input.legalActions.some(
+        (action) =>
+          actionMatchesCurrentDecision(input, action) &&
+          action.type === "install_card" &&
+          action.payload?.cardId === card.instanceId &&
+          isRemoteServerId(action.payload.serverId),
+      ),
+  );
 }
 
 function corpHasShortMandatoryDrawHorizon(input: AiDecisionInput): boolean {

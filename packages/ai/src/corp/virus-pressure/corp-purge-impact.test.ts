@@ -564,3 +564,64 @@ it("saves the next matchpoint score turn when the only virus pressure needs a cl
     purgeUseful: true,
   });
 });
+
+it.each([
+  { rd: 2, clicks: 1, target: "r1", mixed: false, useful: false },
+  { rd: 3, clicks: 1, target: "r1", mixed: false, useful: true },
+  { rd: 2, clicks: 3, target: "r1", mixed: false, useful: true },
+  { rd: 2, clicks: 1, target: "new_remote", mixed: false, useful: true },
+  { rd: 2, clicks: 1, target: "r1", mixed: true, useful: true },
+] as const)(
+  "values a Thought purge with $rd cards, $clicks clicks, target $target and mixed pressure $mixed",
+  ({ rd, clicks, target, mixed, useful }) => {
+    const input = inputWithRunnerVirusCounters(mixed ? { highlighter: 2 } : {});
+    const view = input.playerView;
+    view.own.stackOrRdCount = rd;
+    view.own.clicks = clicks;
+    view.own.agendaPoints = 5;
+    view.opponent.agendaPoints = 6;
+    view.corpMandatoryBaseDrawQuote = { baseCount: 1, virusDrawCount: 0 };
+    const agenda: VisibleCard = {
+      instanceId: "winning-agenda",
+      title: "Employee Empowerment",
+      definitionId: 411,
+      type: "agenda",
+      advancementRequirement: 4,
+      agendaPoints: 3,
+      known: true,
+    };
+    view.own.gripOrHq = [agenda];
+    view.own.identity.counterDisplays = [
+      ...(view.own.identity.counterDisplays ?? []),
+      {
+        id: "runner-virus-thought",
+        amount: 4,
+        displayKind: "virus",
+        label: "Thought counter",
+        ariaLabel: "4 Thought counters",
+        counterType: "thought",
+        usageHint: "status_marker",
+      },
+    ];
+    const purge = {
+      ...runnerVirusPurgeAction(),
+      timingPoint: view.timingPoint,
+      expiresAtStateVersion: view.stateVersion,
+      costs: [],
+      payload: { purgeModel: "future_action_debt", actionDebtAdded: 3 },
+    } satisfies LegalAction;
+    const install = {
+      ...purge,
+      actionId: "install-winning-agenda",
+      type: "install_card",
+      costs: [{ clicks: 1 }],
+      payload: { cardId: agenda.instanceId, serverId: target, placement: "root" },
+    } satisfies LegalAction;
+    input.legalActions = view.legalActions = [purge, install];
+
+    expect(corpPurgeHasVisibleStrategicPressure(input, purge)).toBe(useful);
+    expect(buildCorpVirusPressureSignals(input)).toEqual([
+      expect.objectContaining({ actionId: purge.actionId, purgeUseful: useful }),
+    ]);
+  },
+);
