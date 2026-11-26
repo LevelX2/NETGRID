@@ -135,6 +135,7 @@ export function assessCorpTemporaryIceStrengthPulse(
         q.iceRezCredits -
         q.pulseCredits ||
     q.corpAgendaPointsAfterDefense !== input.playerView.own.agendaPoints ||
+    typeof q.remoteProgramAgendaCanEndGameAfterAccess !== "boolean" ||
     !validIce(q.beforeIce) ||
     !validIce(q.afterIce)
   )
@@ -143,7 +144,8 @@ export function assessCorpTemporaryIceStrengthPulse(
     target.id === "hq" || target.id === "rd"
       ? readKnownCorpCentralAgendaThreat({ input, serverId: target.id })
           ?.threat === "terminal"
-      : target.root
+      : q.remoteProgramAgendaCanEndGameAfterAccess ||
+        target.root
           .filter(
             (c) =>
               c.known &&

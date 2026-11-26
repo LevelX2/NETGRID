@@ -288,6 +288,26 @@ describe("selectedChoicesForDecision", () => {
       selectedOptionIds: ["card_bartmoss", "card_snowball"],
     });
 
+    const agendaProgram = input.playerView.own.rig!.find(
+      (card) => card.instanceId === "bartmoss",
+    )!;
+    agendaProgram.type = "agenda";
+    agendaProgram.installedAsRunnerProgram = {
+      memoryCost: 1,
+      scoreAsAgendaAction: true,
+      removeFromGameOnLeavePlay: true,
+      originalType: "agenda",
+    };
+    expect(
+      selectedChoicesForDecision(input, action, unusedDependencies(), portfolio),
+    ).toEqual({
+      choiceId: "choice_multi",
+      selectedOptionIds: ["card_bartmoss", "card_snowball"],
+    });
+    delete agendaProgram.installedAsRunnerProgram;
+    expect(() =>
+      selectedChoicesForDecision(input, action, unusedDependencies(), portfolio),
+    ).toThrowError("window_origin_missing");
     input.playerView.pendingChoice!.source = `runner_program_trash_before_install:${sourceCardInstanceId}:7:unknown_suffix`;
     expect(() =>
       selectedChoicesForDecision(

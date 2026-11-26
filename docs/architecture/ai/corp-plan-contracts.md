@@ -2352,7 +2352,11 @@ Der endliche einzelne ICE-Stärkepuls gehört ebenfalls diesem Defenseowner.
 Die private aktuelle Enginequote bindet Vorbereitung beziehungsweise
 Aktivierung an Quelle, Ziel, Action-ID, StateVersion, Zahlungen, Quellentrash
 und Zugende. Der Owner vergleicht die tatsächliche sichtbare Breakroute vor
-und nach dem Puls gegen bekannte aktuelle Agendaexposition. Allgemeine
+und nach dem Puls gegen bekannte aktuelle Agendaexposition. Im angegriffenen
+Remote enthält die Quote auch eine terminale Agenda, die der Runner beim
+Zugriff als Programm installieren und noch im selben Zug werten kann. Dafür
+prüft die Engine die erreichbaren MU und die nach noch offenen Aktionsschulden
+verfügbaren Klicks. Allgemeine
 Strengthhints oder eine billige Rootrez allein geben die Route nicht frei.
 Der vollständige Consumer ist auf das gerade angegriffene innerste ICE
 begrenzt; zusätzliche verbleibende ICE, unbekannte Austauschkosten oder

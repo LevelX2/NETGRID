@@ -461,7 +461,7 @@ export function buildRunnerAccessActions(
   };
 }
 
-function runnerAgendaProgramInstallMemoryReachable(
+export function runnerAgendaProgramInstallMemoryReachable(
   host: RunnerAccessActionHost,
   targetMemoryCost: number,
 ): boolean {
