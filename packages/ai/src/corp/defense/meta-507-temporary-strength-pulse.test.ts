@@ -258,3 +258,46 @@ it("does not claim complete terminal-path evidence while another inner ICE remai
     false,
   );
 });
+
+it.each([2, 0])(
+  "binds an agenda installed as a program only if %i clicks allow its same-turn score",
+  (clicks) => {
+    const s = ready();
+    const archives = s.corp.servers.find((fort) => fort.id === "archives")!;
+    const remote = s.corp.servers.find((fort) => fort.id === "r2")!;
+    const agenda = s.corp.hq.find(
+      (id) => s.cardInstances[id]?.definitionId === 8,
+    )!;
+    archives.ice = archives.ice.filter((id) => id !== target);
+    remote.ice.unshift(target);
+    remote.root.push(agenda);
+    s.corp.hq = s.corp.hq.filter((id) => id !== agenda);
+    s.cardInstances[target]!.zone = {
+      side: "corp",
+      zone: "serverIce",
+      serverId: remote.id,
+    };
+    s.cardInstances[agenda]!.zone = {
+      side: "corp",
+      zone: "serverRoot",
+      serverId: remote.id,
+    };
+    s.run!.attackedServerId = remote.id;
+    s.run!.position = { kind: "ice", serverId: remote.id, iceIndex: 0 };
+    s.runner.clicks = clicks;
+
+    expect(validateGameState(s)).toEqual({ ok: true, errors: [] });
+    const i = input(s);
+    const pulse = i.legalActions.find(
+      (action) =>
+        action.type === "activated_card_ability" &&
+        action.source === source &&
+        action.payload?.targetCardId === target,
+    )!;
+    expect(quote(pulse)).toMatchObject({ complete: true });
+    expect(assessCorpTemporaryIceStrengthPulse(i, pulse)).toMatchObject({
+      productive: clicks > 0,
+      serverId: remote.id,
+    });
+  },
+);

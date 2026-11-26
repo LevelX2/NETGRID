@@ -1,4 +1,5 @@
 import type {
+  CorpServer,
   CorpTemporaryIceStrengthPulseQuote,
   GameState,
   LegalAction,
@@ -14,12 +15,14 @@ import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { visibleCorpIcePostRezRunQuote } from "./visible-post-rez-run-quote";
 import { projectInstalledCorpIceRezCost } from "../payment";
 import { projectFixedCorpIcePostRezState } from "./fixed-ice-post-rez-state";
+import { agendaPointsForScoredCard } from "../win-conditions";
 
 /** Current approached ICE only. Unprojected lifecycle/cost work is explicit,
  * incomplete evidence. The quote neither grants legality nor mutates a turn. */
 export function visibleTemporaryIceStrengthPulseQuote(
   state: GameState,
   action: LegalAction,
+  canInstallAgendaProgram: (memoryCost: number) => boolean,
 ): CorpTemporaryIceStrengthPulseQuote | undefined {
   if (
     action.side !== "corp" ||
@@ -227,7 +230,61 @@ export function visibleTemporaryIceStrengthPulseQuote(
     iceRezCredits,
     corpCreditsAfterDefense: afterState.corp.credits,
     corpAgendaPointsAfterDefense: agendaPoints(afterState, "corp"),
+    remoteProgramAgendaCanEndGameAfterAccess:
+      remoteProgramAgendaCanEndGameAfterAccess(
+        state,
+        targetServer,
+        canInstallAgendaProgram,
+      ),
     beforeIce,
     afterIce: visible(afterState),
   };
+}
+
+function remoteProgramAgendaCanEndGameAfterAccess(
+  state: GameState,
+  server: CorpServer,
+  canInstallAgendaProgram: (memoryCost: number) => boolean,
+): boolean {
+  if (
+    server.kind !== "remote" ||
+    !state.run ||
+    (state.run.accessServerOverride ?? state.run.attackedServerId) !== server.id
+  )
+    return false;
+  const remainingActions =
+    state.runner.clicks - (state.runnerTurnFlags?.forgoNextActionsPending ?? 0);
+  if (remainingActions <= 0) return false;
+  const pointsToWin = state.agendaPointsToWin - agendaPoints(state, "runner");
+  return server.root.some((cardId) => {
+    const instance = state.cardInstances[cardId]!;
+    const definition = CARD_DEFINITIONS_BY_ID[instance.definitionId];
+    if (
+      definition?.type !== "agenda" ||
+      agendaPointsForScoredCard(state, cardId) < pointsToWin
+    )
+      return false;
+    const replacement =
+      cardImplementationForDefinitionId(definition.id)?.agendaAccessReplacement;
+    if (
+      replacement?.kind !== "install_as_runner_program" ||
+      !replacement.scoreAsAgendaAction
+    )
+      return false;
+    const hasAffordableScore = activatedAbilityBindingsForDefinition(
+      definition,
+    ).some(
+      ({ ability }) =>
+        ability.timing === "runner_main" &&
+        !ability.condition &&
+        !ability.limit &&
+        ability.effects.length === 1 &&
+        ability.effects[0]?.kind === "score_source_as_agenda" &&
+        ability.costs.length === 1 &&
+        ability.costs[0]?.kind === "action" &&
+        ability.costs[0].amount > 0 &&
+        ability.costs[0].amount <= remainingActions,
+    );
+    return hasAffordableScore && canInstallAgendaProgram(replacement.memoryCost);
+  });
 }

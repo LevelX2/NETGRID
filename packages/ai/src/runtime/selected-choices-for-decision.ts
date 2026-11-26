@@ -23,6 +23,7 @@ import {
   type LegalAction,
   type VisibleCard,
 } from "@netgrid/shared";
+import { isRunnerInstalledProgramCard } from "./runner-installed-program";
 import { runnerPartialProgramSearchProfile } from "./runner-partial-program-search-facts";
 import { planBoundStartRunRedirectSelection } from "../corp/defense/start-run-redirect-choice";
 import { selectedRunnerRunProgramSearchOptionIds } from "../runner/run-window/run-window-program-search-binding";
@@ -1940,7 +1941,7 @@ function selectedRunnerPlanBoundProgramTrashOptionIds(
         installedRig.some(
           (installed) =>
             installed.instanceId === card.cardInstanceId &&
-            installed.type === "program",
+            isRunnerInstalledProgramCard(installed),
         ),
     ) &&
     memoryFreed >= requiredMemoryToFree;

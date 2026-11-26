@@ -3594,6 +3594,7 @@ export type CorpTemporaryIceStrengthPulseQuote = {
       iceRezCredits: number;
       corpCreditsAfterDefense: number;
       corpAgendaPointsAfterDefense: number;
+      remoteProgramAgendaCanEndGameAfterAccess: boolean;
       beforeIce: VisibleCard;
       afterIce: VisibleCard;
     }

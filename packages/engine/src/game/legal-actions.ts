@@ -30,6 +30,7 @@ import {
 } from "./run/run-rez-window";
 import {
   buildRunnerAccessActions,
+  runnerAgendaProgramInstallMemoryReachable,
   type RunnerAccessActionHost,
 } from "./access/access-actions";
 import {
@@ -353,7 +354,15 @@ export function buildLegalActions(
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
   for (const action of actions) {
-    const pulse = visibleTemporaryIceStrengthPulseQuote(host.state, action);
+    const pulse = visibleTemporaryIceStrengthPulseQuote(
+      host.state,
+      action,
+      (memoryCost) =>
+        runnerAgendaProgramInstallMemoryReachable(
+          host.hosts.runnerAccessActionHost(),
+          memoryCost,
+        ),
+    );
     if (pulse)
       action.payload = {
         ...(action.payload ?? {}),

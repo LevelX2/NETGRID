@@ -13,6 +13,10 @@ ausschließlich innerhalb der Engine; die KI erhält keinen GameState.
 Nicht vollständig projizierbare Bedingungen und weitere innere ICE bleiben
 ausdrücklich `incomplete`. Private Quotes werden aus öffentlichen
 Eventpayloads entfernt und erscheinen nicht in Runner-LegalActions.
+Bei einem Remote-Zugriff quotiert die Engine zusätzlich, ob eine dort
+installierte Agenda über eine legale Installation als Runner-Programm und
+eine bezahlbare Wertungsaktion unmittelbar den Sieg ermöglichen kann. Die
+MU-Prüfung verwendet denselben Vertrag wie die Access-LegalAction.
 
 Die Run-Domäne trennt Hostverträge, Window-Ports, Successful-Run-Interventionen
 und Run-End-Aufräumlogik. Der zuvor geduldete Importzyklus zwischen
