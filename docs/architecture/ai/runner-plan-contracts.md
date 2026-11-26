@@ -3013,6 +3013,14 @@ begründet diese Quellenbindung nicht. Vollständig verhinderter Schaden zählt
 als Versuch, nicht als erlittenes Ereignis; Defense und Run-Owner konsumieren
 denselben korrigierten Fact.
 
+Vor einem terminalen Basisrun auf ein Remote kann der letzte dort beobachtete,
+aufgelöste Net-Schaden einen zusätzlichen Gripplatz begründen. Die aktuelle
+Root bleibt verdeckt und die physische Zugriffsroute muss vollständig
+erreichbar sein. Der Puffer greift, wenn ein aktueller steuerfreier Basisdraw
+genau die noch fehlende Handkarte liefert und genug Klicks für denselben Run
+bleiben. Der bestehende Defense-Owner materialisiert den Draw. Der
+Contest-Owner prüft die dann aktuelle Runroute erneut.
+
 Liegt ein gebundener Handpufferschritt hinter einer früheren Defense-Phase,
 klassifiziert Defense seine derzeit nicht materialisierte Action ausdrücklich
 als zurückgestellt. Der Handbedarf bleibt erhalten und wird nach der früheren

@@ -13,6 +13,7 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 import { createAiHintsByCard } from "./ai-hints";
+import { serverIdFromEvent } from "./public-event-history";
 import {
   runnerHintProvidesDamagePrevention,
   runnerHintProvidesTagPrevention,
@@ -503,6 +504,43 @@ export function runnerCriticalUnknownAccessRequiredHandFloor(
       "critical" ||
       (projectedKnownDamage > 0 && handCount <= 1))
     ? 2
+    : 0;
+}
+
+/** The last resolved access at this fort sets a possible damage floor.
+ * A newly concealed root gives no knowledge of the current card. */
+export function runnerObservedRemoteAccessNetDamage(
+  input: AiDecisionInput,
+  serverId: string,
+): number {
+  if (
+    input.side !== "runner" ||
+    !isRemoteServerId(serverId) ||
+    !input.playerView.servers.some(
+      (server) => server.id === serverId && server.root.some((card) => !card.known),
+    )
+  ) {
+    return 0;
+  }
+  const history = mergedHistory(input);
+  const lastAccessIndex = findPreviousEventIndex(
+    history,
+    history.length,
+    (event) =>
+      event.stateVersionAfter <= input.playerView.stateVersion &&
+      event.publicPayload.actor === "runner" &&
+      event.publicPayload.actionType === "access_card" &&
+      serverIdFromEvent(event) === serverId,
+  );
+  const payload = history[lastAccessIndex]?.publicPayload;
+  const damage = payload?.damageAmount;
+  return payload?.damageResolved === true &&
+    payload.damageType === "net" &&
+    isCardDefinitionId(payload.cardDefinitionId) &&
+    typeof damage === "number" &&
+    Number.isSafeInteger(damage) &&
+    damage > 0
+    ? damage
     : 0;
 }
 

@@ -25,7 +25,11 @@ const corpDeck = {
   ],
 };
 
-function checkpoint(clicks: number, damageObserved = true) {
+function checkpoint(
+  clicks: number,
+  damageObserved = true,
+  priorDamageAtThisRemote = false,
+) {
   const state = toRunnerTurn(createGameAfterSetup({
     seed: `terminal-contest-hand-buffer-${clicks}-${damageObserved}`,
     runnerDeck,
@@ -42,6 +46,7 @@ function checkpoint(clicks: number, damageObserved = true) {
   for (const id of state.runner.stack) {
     state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
   }
+  if (priorDamageAtThisRemote) state.turnSerial = 9;
   const turnSerial = state.turnSerial;
   if (turnSerial === undefined) throw new Error("Missing Runner turn");
   const observedDamage: PublicGameEvent = {
@@ -50,13 +55,13 @@ function checkpoint(clicks: number, damageObserved = true) {
     stateVersionBefore: state.stateVersion - 1,
     stateVersionAfter: state.stateVersion,
     stateHashAfter: "fnv1a:10f84158",
-    turnSerial,
+    turnSerial: priorDamageAtThisRemote ? turnSerial - 6 : turnSerial,
     visibilityClass: "private_to_side",
     publicPayload: {
       actor: "runner",
       actionType: "access_card",
-      serverId: "hq",
-      cardDefinitionId: 552,
+      serverId: priorDamageAtThisRemote ? "r1" : "hq",
+      cardDefinitionId: priorDamageAtThisRemote ? fetalAi : 552,
       damageResolved: true,
       damageType: "net",
       damageAmount: 2,
@@ -113,4 +118,25 @@ describe("open terminal remote preparation under visible damage pressure", () =>
       });
     },
   );
+});
+
+describe("observed access damage before a terminal remote contest", () => {
+  it("prepares the grip from the latest damaging access at this remote", () => {
+    const { input, draw, target } = checkpoint(2, true, true);
+    expect(target.prerunReserveQuote).toMatchObject({
+      status: "blocked",
+      requiredHandBuffer: 2,
+      handBufferGap: 1,
+      creditGap: 0,
+    });
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).toBe(draw.actionId);
+    expect(decision.decisionDebug?.planKind).toBe("runner.defense_and_recovery");
+    expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  });
+
+  it("keeps the last attempt when a draw would consume its only click", () => {
+    const { target } = checkpoint(1, true, true);
+    expect(target.prerunReserveQuote).toMatchObject({ handBufferGap: 0 });
+  });
 });
