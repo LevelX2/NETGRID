@@ -803,6 +803,23 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Eine öffentliche terminale Remote-Frist mit zwei verbleibenden Aktionen kann
+eine aktuelle vollständige, verpflichtende Stack-Suche als Vorbereitung tragen.
+Der Remote-Owner setzt dafür einen durch Sicht und Decksnapshot vollständig
+abgeglichenen eigenen Stackbestand, ein kanonisches Bypass-Ereignis und genau
+eine bekannte, gerezzte ETR-Schicht voraus. Die gemeinsame Pfadquote zieht
+beide Ausgaben ab und prüft Zugriff, Stealzahlung und Sicherheitsreserve.
+Eine bereits ausführbare Contest- oder konkrete Installationsfolge behält ihren
+Vorrang. Der verdeckte Root wird weiterhin nach dem öffentlichen Wertungsfenster
+bewertet.
+
+Der Resolver übernimmt ausschließlich das im Remote-Step gebundene eigene
+Suchziel aus der aktuellen Engine-Choice. Die ausgeführte Suche öffnet ein
+neues Informationsfenster. Erst danach bewertet der Remote-Owner die tatsächlich
+angebotene Bypass-Action. Paarung 939 G6/D119–124 belegt das unmittelbar
+abgewendete Wertungsfenster als verifizierten Teil von SP-650. Längere Such-
+und Finanzierungsfolgen bleiben offen.
+
 Bei einer vom bestehenden öffentlichen Terminal-Contest-Vertrag erkannten
 Remote-Frist verwendet die gemeinsame Prerun-Quote
 `terminal_remote_last_chance`: Der bereits bezahlte Installationswert des Rigs

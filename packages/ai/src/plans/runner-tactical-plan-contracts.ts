@@ -148,8 +148,16 @@ export type RunnerRemoteContestSignal = {
     | "release_run_lock"
     | "expose_remote"
     | "prepare_access_payoff"
+    | "search_for_bypass"
     | "targeted_bypass"
     | "targeted_ice_trash";
+  remoteBypassSearch?: {
+    sourceActionId: string;
+    sourceCardInstanceId: string;
+    sourceDefinitionId: number;
+    targetDefinitionId: number;
+    observedAtStateVersion: number;
+  };
   targetedBypassCommitment?: RunnerTargetedBypassCommitment;
   targetedIceTrashCommitment?: RunnerTargetedIceTrashCommitment;
   encounterCreditSpendLimit?: number;
