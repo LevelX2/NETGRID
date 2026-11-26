@@ -15,6 +15,15 @@ export function isVisibleDirectDamageSubroutine(
   );
 }
 
+export function visibleDirectDamageAmount(
+  subroutine: VisibleEffectiveSubroutine,
+): number {
+  return isVisibleDirectDamageSubroutine(subroutine) &&
+    subroutine.type !== "set_next_encounter_unless_fully_break_damage"
+    ? Math.max(0, Math.floor(subroutine.amount ?? 1))
+    : 0;
+}
+
 export function isVisibleHardEndRunSubroutine(
   subroutine: VisibleEffectiveSubroutine,
 ): boolean {

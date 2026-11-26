@@ -1,6 +1,6 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { requiredHandBufferAfterUnbrokenNextEncounterLock } from "../run-analysis/runner-run-risk-reserve";
-import { isVisibleDirectDamageSubroutine } from "../run-analysis/visible-subroutine-semantics";
+import { visibleDirectDamageAmount } from "../run-analysis/visible-subroutine-semantics";
 import { projectRunnerVisibleIceDamage } from "../runner-damage-threat-assessment";
 import {
   currentEncounteredIceCard,
@@ -282,14 +282,6 @@ function unbrokenEncounterSubroutines(
   return subroutines.filter((subroutine) => unbroken.has(subroutine.id));
 }
 
-function visibleDirectDamageAmount(
-  subroutine: VisibleEncounterSubroutine,
-): number {
-  return isVisibleDirectDamageSubroutine(subroutine) &&
-    subroutine.type !== "set_next_encounter_unless_fully_break_damage"
-    ? Math.max(0, Math.floor(subroutine.amount ?? 1))
-    : 0;
-}
 
 /** Compare the same forced encounter continuation with a successful exact
  * damage break. A possible rescue may be risky when declining it loses with

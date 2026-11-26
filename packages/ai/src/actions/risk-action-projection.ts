@@ -1,6 +1,10 @@
 import { decisionEventHistory } from "../decision-event-history";
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
 import { requiredHandBufferAfterUnbrokenNextEncounterLock } from "../run-analysis/runner-run-risk-reserve";
+import {
+  isVisibleHardEndRunSubroutine,
+  visibleDirectDamageAmount,
+} from "../run-analysis/visible-subroutine-semantics";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import {
@@ -385,6 +389,25 @@ export function assessRandomBreakOrDamageRiskForQuotedRunPath(
     params.stablePath.canReachAccess;
   if (stableCoverageAvailable) return undefined;
 
+  // On the exact first encounter, a failed break leaves its direct damage
+  // unresolved too. A later encounter needs its own continuation quote.
+  const firstIce = params.visibleIce.at(-1);
+  const encounter = firstIce?.effectiveRunQuote;
+  const unbrokenEncounterDamageLikely =
+    params.fullPath.assessedKnownIceCount === 1 &&
+    params.fullPath.conditionalAccessReasons?.includes(
+      "probabilistic_breaker_route",
+    ) &&
+    firstIce?.known === true &&
+    firstIce.rezzed === true &&
+    encounter?.iceInstanceId === firstIce.instanceId &&
+    encounter.iceDefinitionId === firstIce.definitionId &&
+    encounter.subroutines.some(isVisibleHardEndRunSubroutine)
+      ? encounter.subroutines.reduce(
+          (total, subroutine) => total + visibleDirectDamageAmount(subroutine),
+          0,
+        )
+      : 0;
   const currentHandCount = input.playerView.own.gripOrHq.length;
   const handAfterActionCost = params.handAfterActionCost;
   const visibleSubroutinesLikely = Math.max(
@@ -405,6 +428,7 @@ export function assessRandomBreakOrDamageRiskForQuotedRunPath(
     stableCoverageAvailable,
     context: "run_path",
     riskProfile,
+    unbrokenEncounterDamageLikely,
     forcedNextIceHandBuffer: forcedNextIceHandBuffer(input, params),
     targetServerId: params.targetServerId,
     evidence: [

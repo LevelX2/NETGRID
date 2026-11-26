@@ -4287,6 +4287,16 @@ Zahlungen und alle bekannten Folge-Encounters; bloß vorhandene Subroutinen
 sind kein Coverage-Nachweis. Die Quote markiert tatsächlich verwendete
 Zufallsbreaks ausdrücklich als bedingt. Der Risk-Owner prüft anschließend
 Handpuffer und Fehlschaden; ein Score-Threat hebt keine physische Sperre auf.
+Wenn die bedingte Route genau ein bekanntes, bereits rezztes ICE bewertet
+und dessen äußerster Encounter einen Run-Stopp enthält, übernimmt der
+Run-Start den direkten Schaden aus derselben Engine-Quote. Der Mindestpuffer
+deckt einen maximalen Fehlschaden und den dabei noch offenen direkten
+Schaden. Defense kann die Lücke mit einem legalen Draw schließen, wenn die
+erneute Quote denselben Run im verbleibenden Klickfenster erlaubt.
+In Paarung 932/R1/G4 startet der Runner mit vier Handkarten. Ein Fehlwurf
+mit Blink kann bis zu drei Net-Schaden verursachen. Die offene Subroutine
+von Shotgun Wire verursacht zwei weitere.
+
 Hat der bedingte Pfad genau ein bekanntes ICE mit einer einzelnen
 Break-/Jack-out-Sperre, prüft dieselbe Projektion auch den Fehlschlag. Kann
 die Corp die unmittelbar folgende unbekannte Schicht rezzen, muss nach dem
