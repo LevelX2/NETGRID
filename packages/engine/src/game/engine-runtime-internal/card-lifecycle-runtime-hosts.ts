@@ -57,6 +57,7 @@ import { passApproachedIce } from "../run/run-movement";
 import { onPlayCardImplementationEffects } from "../play/corp-operation-resolution";
 import { hiddenRunnerResourceSlotId } from "../view/card-view";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
+import { runnerInstalledProgramMemoryCost } from "../install/runner-program-install-memory";
 import { serverChoiceDisplayLabel } from "../view/server-view";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
@@ -724,7 +725,11 @@ export function createCardLifecycleRuntimeHosts(
         throw new Error(
           "Die Programmtrash-Auswahl enthaelt kein installiertes Programm.",
         );
-      if (definitionFor(state, cardId).type !== "program")
+      const instance = mustInstance(state.cardInstances, cardId);
+      if (
+        definitionFor(state, cardId).type !== "program" &&
+        instance.installedAsRunnerProgram === undefined
+      )
         throw new Error("Nur installierte Programme koennen getrasht werden.");
     }
 
@@ -733,7 +738,10 @@ export function createCardLifecycleRuntimeHosts(
       (definition.memoryCost ?? 0) -
       uniqueTrashIds.reduce((sum, cardId) => {
         if (!deps.runnerProgramUsesMemory(state, cardId)) return sum;
-        return sum + (definitionFor(state, cardId).memoryCost ?? 0);
+        return sum + runnerInstalledProgramMemoryCost(
+          state.cardInstances[cardId],
+          definitionFor(state, cardId),
+        );
       }, 0);
     const needsMemory = memoryAfterSelection > runnerMemoryLimit(state);
     if (needsMemory && uniqueTrashIds.length === 0) {

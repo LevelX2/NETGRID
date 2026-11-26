@@ -15,6 +15,7 @@ import {
   createMechanicFixtureGameAfterSetup,
   installRunnerHardwareForTest,
   installRunnerProgramForTest,
+  moveRunnerCardToGrip,
   ONR_V1_0_5K_RUNNER_DECK,
   putCorpCardOnTopOfRd,
   putCorpIceOnServer,
@@ -369,6 +370,46 @@ describe("Classic Agenda Implementation Smokes", () => {
     });
   });
 
+  it("uses effective agenda-program MU for a normal program-trash install", () => {
+    let state = corpMainClassicAgendaGame("classic-agenda-program-replacement");
+    state = toRunnerTurnFromCorpMain(state);
+    state.runner.credits = 20;
+    state.runner.memoryLimit = 2;
+    const theorem = putCorpCardOnTopOfRd(state, THEOREM_PROOF);
+    state = apply(
+      state,
+      "runner",
+      (action) => action.type === "start_run" && action.payload?.serverId === "rd",
+    );
+    state = apply(state, "runner", (action) => action.type === "access_card");
+    state = apply(
+      state,
+      "runner",
+      (action) => action.type === "steal_agenda" && action.payload?.cardId === theorem,
+    );
+    expect(state.runner.rig.programs).toEqual([theorem]);
+    expect(state.runner.memoryUsed).toBe(2);
+    const breaker = moveRunnerCardToGrip(state, 591);
+    const before = structuredClone(state);
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "install_card" &&
+        action.payload?.cardId === breaker &&
+        action.payload?.runnerProgramTrashBeforeInstall === true,
+    );
+    expect(state.pendingChoice?.options.map((option) => option.value)).toEqual([
+      theorem,
+    ]);
+    state = applyChoice(state, "runner", `card_${theorem}`);
+    expect(state.runner.rig.programs).toEqual([breaker]);
+    expect(state.runner.memoryUsed).toBe(1);
+    expect(state.specialZones?.removedFromGame).toContain(theorem);
+    const replay = replayEvents(before, state.eventLog.slice(before.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
+  });
   it("scores declined Theorem Proof from the same fort at the next Runner turn with replay-safe state", () => {
     let state = classicAgendaGame(
       "classic-theorem-proof-declined-delayed-score",

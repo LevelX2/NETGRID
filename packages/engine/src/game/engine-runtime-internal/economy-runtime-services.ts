@@ -20,6 +20,7 @@ import {
 } from "../state/restricted-action-grants";
 import { type RunnerDrawActionContext } from "../turn/runner-draw-actions";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
+import { runnerInstalledProgramMemoryCost } from "../install/runner-program-install-memory";
 import type { RuntimeDeps } from "./runtime-shared";
 
 export function createEconomyRuntimeServices(
@@ -180,7 +181,10 @@ export function createEconomyRuntimeServices(
       state,
     ).reduce((sum, cardId) => {
       if (!deps.runnerProgramUsesMemory(state, cardId)) return sum;
-      return sum + (definitionFor(state, cardId).memoryCost ?? 0);
+      return sum + runnerInstalledProgramMemoryCost(
+        state.cardInstances[cardId],
+        definitionFor(state, cardId),
+      );
     }, 0);
     return (
       state.runner.memoryUsed + memoryCost - maximumFreedMemory <=
