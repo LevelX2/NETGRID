@@ -1,4 +1,5 @@
 import { corpScoreProjectHasCurrentProtectionRequote } from "./score-protection-needs";
+import { corpLessExposedEmergencyAgendaDominates } from "./score-flood-exposure";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { withCorpTerminalAgendaDefense } from "./score-terminal-defense";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -427,6 +428,16 @@ export function reconcileCorpScoreProjects({
         feasible: false,
         routeAssessment: "corp_winning_score_sibling_dominates" as const,
         evidenceCode: `corp_winning_score_sibling_dominates:${winning.projectId}`,
+      };
+    const lessExposed = concreteScoreProjects.find((alternative) =>
+      corpLessExposedEmergencyAgendaDominates(input, alternative, project),
+    );
+    if (lessExposed)
+      return {
+        ...project,
+        feasible: false,
+        routeAssessment: "corp_forced_agenda_lower_exposure_sibling_dominates" as const,
+        evidenceCode: "corp_forced_agenda_lower_exposure_sibling_dominates:" + lessExposed.projectId,
       };
     const shorter = concreteScoreProjects.find((alternative) =>
       corpShorterTerminalScoreRouteDominates(

@@ -61,6 +61,7 @@ export type CorpScoreProjectSignal = {
     | "corp_deckout_agenda_flood_score_advance"
     | "corp_current_turn_scoreline_unreachable"
     | "corp_forced_agenda_discard_score_attempt"
+    | "corp_forced_agenda_lower_exposure_sibling_dominates"
     | "corp_recently_compromised_score_remote_requires_reprotection"
     | "corp_last_draw_hq_agenda_recycle_install"
     | "corp_deckout_agenda_flood_score_install"

@@ -1,4 +1,6 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import { scoreRouteExposure } from "./score-route-risk";
 import {
   planningCardByDefinitionId,
   planningCardFactsByDefinitionId,
@@ -85,6 +87,94 @@ function isPlainStealableAgenda(
       (effect) =>
         effect.kind === "on_access" && effect.sourceZones.includes("installed"),
     )
+  );
+}
+
+/** Compare equally exposed emergency installs before giving credit for their score payoff. */
+export function corpLessExposedEmergencyAgendaDominates(
+  input: AiDecisionInput,
+  lower: CorpScoreProjectSignal,
+  higher: CorpScoreProjectSignal,
+): boolean {
+  const view = input.playerView;
+  const target = higher.serverId;
+  if (
+    !target ||
+    lower.serverId !== target ||
+    view.own.gripOrHq.length !== view.own.maxHandSize + 1 ||
+    !lower.conversion ||
+    !higher.conversion ||
+    lower.conversion.runnerStealPoints >= higher.conversion.runnerStealPoints ||
+    lower.conversion.remainingAdvancementClicks !==
+      higher.conversion.remainingAdvancementClicks ||
+    lower.conversion.remainingScoreCredits !==
+      higher.conversion.remainingScoreCredits
+  ) {
+    return false;
+  }
+
+  if (target !== "new_remote") {
+    const server = view.servers.find(({ id }) => id === target);
+    if (
+      !isRemoteServerId(target) ||
+      !server ||
+      server.ice.length !== 0 ||
+      server.root.length !== 0 ||
+      server.statuses?.length
+    ) {
+      return false;
+    }
+  }
+
+  const certifiedExposure = (project: CorpScoreProjectSignal) => {
+    if (
+      project.routeAssessment !== "corp_forced_agenda_discard_score_attempt" ||
+      !project.feasible ||
+      project.phase !== "install_agenda" ||
+      project.sameTurnCloseout ||
+      project.terminalScore ||
+      project.actionIds?.length !== 1
+    ) {
+      return undefined;
+    }
+    const agenda = view.own.gripOrHq.find(
+      (card) => card.instanceId === project.agendaInstanceId,
+    );
+    const action = input.legalActions.find(
+      ({ actionId }) => actionId === project.actionIds?.[0],
+    );
+    if (
+      !agenda ||
+      !isPlainStealableAgenda(input, agenda) ||
+      !actionMatchesCurrentDecision(input, action) ||
+      action.type !== "install_card" ||
+      action.source !== agenda.instanceId ||
+      action.payload?.serverId !== target ||
+      action.payload.placement !== "root" ||
+      actionClickCost(action) !== 1 ||
+      actionCreditCost(action) !== 0
+    ) {
+      return undefined;
+    }
+    const exposure = scoreRouteExposure(project, view.stateVersion);
+    if (
+      exposure.knowledge !== "known" ||
+      compareExactProbabilities(exposure.probability, {
+        numerator: 1,
+        denominator: 1,
+      }) !== 0
+    ) {
+      return undefined;
+    }
+    return exposure;
+  };
+
+  const smallerExposure = certifiedExposure(lower);
+  const largerExposure = certifiedExposure(higher);
+  return (
+    smallerExposure !== undefined &&
+    largerExposure !== undefined &&
+    smallerExposure.runnerCreditsRemaining === largerExposure.runnerCreditsRemaining
   );
 }
 
