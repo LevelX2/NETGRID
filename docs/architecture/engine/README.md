@@ -129,3 +129,30 @@ Actions“ und „Remote Facility“ in `docs/source/Netrunner Errata 1.70.md`.
 Der Regressionstest deckt die zusätzliche Aktion beim Null-Klick-Rez samt
 Kostenprüfung und Replay ab; der KI-Integrationstest deckt kostenloses
 R&D-Recycling nach letzter-Klick-Installation und das nächste Pflichtziehen ab.
+
+### Ersetzung bei der Corp-Installation in einem Remote
+
+Ist die Kapazität für Agenden und Nodes im Remote ausgeschöpft, bietet NETGRID
+die Ersetzung für eine neue Agenda an, sofern der Root Nodes enthält und frei
+von Agenden ist. Die Engine verschiebt die Nodes bei der Installation nach
+Archives. Eine neue Node benötigt einen freien Platz.
+[Engine-Regressionstest](../../../packages/engine/src/index-tests/releases/card-release-smokes-v105k.test.ts)
+
+Die Einschränkung geht auf die NETGRID-Regelentscheidung in Commit
+`d1cf2700f` zurück. Das Originalregelbuch erlaubt unter „Installing Corporation
+Cards“ das Ersetzen einer installierten Agenda oder Node durch eine neue
+Agenda oder Node. Marc Schmalz von Wizards of the Coast bestätigte am
+30. Juli 1996 auf die Frage nach Node gegen Node, dass die Corp für das
+Überschreiben keine Trash-Kosten zahlt.
+[Originalregelbuch von 1996](https://www.goblins.net/files/downloads/Manuale%201.0%20Netrunner.pdf),
+[Netrunner-L 1996, LOG9607E, „Re: Trash Cost“](https://www.arasaka.de/content/download/mailinglist/nrlist1996.zip)
+
+Für das Originalspiel bestätigte TRC-Regelverantwortlicher Holger Janssen am
+7. September 2000, dass ein Upgrade eine Agenda oder Node beim Installieren
+nur mit ausdrücklicher Kartenregel ersetzen darf.
+[Netrunner-L 2000, LOG0009A, „Re: Overwriting and Archives“](https://www.arasaka.de/content/download/mailinglist/nrlist2000.zip)
+
+Regel 8.5.6a von Null Signal Games erlaubt der Corp, beim Installieren einer
+Agenda, eines Assets oder eines Upgrades bereits installierte Karten im
+selben Root zu trashen.
+[Comprehensive Rules v26.03](../../source/Null_Signal_Games_NETGRID_Comprehensive_Rules_v26.03.pdf)
