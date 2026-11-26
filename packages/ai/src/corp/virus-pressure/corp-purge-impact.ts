@@ -12,7 +12,11 @@ import { endTheRunSubroutineCount } from "../../visible-run-analysis";
 import {
   quoteConvertibleCentralCounterAmount,
   runnerVirusCounterEffectThreshold,
+  visibleRunnerNextTurnPreparationCreditGain,
 } from "@netgrid/engine";
+import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
+import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
+import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
 import type { CorpBoardTriage } from "../../runtime/semantic-runtime-corp-board-triage";
 import { semanticRuntimeCorpCentralPressureAssessment } from "../../runtime/semantic-runtime-corp-central-pressure";
 
@@ -167,6 +171,19 @@ export function assessCorpPurgeImpact(
   if (urgentScoreline) value -= 2200;
   if (clickCost > 3) value -= (clickCost - 3) * 500;
 
+  const view = input.playerView;
+  const closedRdBeforeNextScore =
+    action.type === "purge_runner_virus_counters" &&
+    action.payload?.purgeModel === "future_action_debt" &&
+    activeRunnerVirusCounters.length === 1 &&
+    activeRunnerVirusCounters[0]?.counterType === "highlighter" &&
+    clickCost > view.own.clicks &&
+    view.own.agendaPoints === view.agendaPointsToWin - 1 &&
+    view.opponent.agendaPoints === view.agendaPointsToWin - 1 &&
+    corpHasShortMandatoryDrawHorizon(input) &&
+    corpVisibleRdAccessIsClosed(input);
+  if (closedRdBeforeNextScore) value = Math.min(value, 0);
+
   const component: AiDecisionScoreComponent = {
     key: "corp_purge_tactical_impact",
     label: "Purge-Nutzen",
@@ -191,10 +208,75 @@ export function assessCorpPurgeImpact(
       `purge_urgent_scoreline:${urgentScoreline}`,
       `purge_board_triage:${boardTriage.primary}`,
       `purge_board_triage_severity:${boardTriage.severity}`,
+      ...(closedRdBeforeNextScore
+        ? ["purge_highlighter_no_visible_rd_conversion_before_score:true"]
+        : []),
       `purge_component_value:${value}`,
     ].join("|"),
   };
   return { component, activeCounterTotal, recurringActionLoss, clickCost };
+}
+
+function corpHasShortMandatoryDrawHorizon(input: AiDecisionInput): boolean {
+  const view = input.playerView;
+  const cards = view.own.stackOrRdCount;
+  const draws = view.corpMandatoryBaseDrawQuote?.baseCount;
+  return (
+    isFiniteNonNegativeInteger(cards) &&
+    isFiniteNonNegativeInteger(draws) &&
+    draws > 0 &&
+    cards > 0 &&
+    cards <= 2 * draws
+  );
+}
+
+function corpVisibleRdAccessIsClosed(input: AiDecisionInput): boolean {
+  const view = input.playerView;
+  const rd = view.servers.find(({ id }) => id === "rd");
+  const rig = view.opponent.rig;
+  const preparation = view.runnerNextTurnCreditClicks;
+  if (
+    input.side !== "corp" ||
+    view.timingPoint !== "corp_action.main" ||
+    view.run !== undefined ||
+    !rd?.ice.length ||
+    rd.ice.some((ice) => !ice.known || !ice.rezzed || !ice.effectiveRunQuote) ||
+    !rig ||
+    !isFiniteNonNegativeInteger(preparation)
+  ) {
+    return false;
+  }
+  const route = assessBestFundedCorpScoreProtection({
+    serverIce: rd.ice,
+    serverRoot: rd.root,
+    runnerRig: rig,
+    runnerSetAside: view.specialZones?.setAside ?? [],
+    runnerCredits: view.opponent.credits,
+    runnerRunOnlyCredits: view.runnerNextRunBadPublicityCredits ?? 0,
+    runnerCreditPoolHorizon: "next_runner_turn",
+    runnerPublicPreparedBreakers: visibleRunnerHeapBreakerPreparations(input),
+    runnerPreparationCreditClicks: visibleRunnerNextTurnPreparationCreditGain(
+      rig,
+      preparation,
+    ),
+    ...(view.opponent.memoryUsed === undefined
+      ? {}
+      : { runnerMemoryUsed: view.opponent.memoryUsed }),
+    ...(view.opponent.memoryLimit === undefined
+      ? {}
+      : { runnerMemoryLimit: view.opponent.memoryLimit }),
+    targetServerId: rd.id,
+    observedAtStateVersion: view.stateVersion,
+    availableCorpCredits: view.own.credits,
+    availableCorpClicks: view.own.clicks,
+    availableCorpAgendaPoints: view.own.agendaPoints,
+    scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
+    maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+  });
+  return (
+    route.knowledge === "known" &&
+    route.protection.runnerAccessSuccessProbability.numerator === 0
+  );
 }
 
 /**
