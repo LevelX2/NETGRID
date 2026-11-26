@@ -104,6 +104,11 @@ export type CorpScoreProjectSignal = {
     stateVersion: number;
     creditsBeforeScorePayout: number;
   };
+  /** The exact advance that would skip a funded current-turn cashout. */
+  sameTurnCounterCashout?: {
+    stateVersion: number;
+    replacedAdvanceActionId: string;
+  };
   projectId: string;
   agendaDefinitionId?: number;
   agendaPoints: number;
