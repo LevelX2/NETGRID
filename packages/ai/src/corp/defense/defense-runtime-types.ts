@@ -7,7 +7,9 @@ export type CorpRunDefenseAbilityAssessment = {
   evidenceCode: string;
 };
 
-export type CorpExactCardRezSupportAssessment = CorpRunDefenseAbilityAssessment;
+export type CorpExactCardRezSupportAssessment = CorpRunDefenseAbilityAssessment & {
+  blocksCurrentTerminalSteal?: true;
+};
 
 export type CorpDefensiveUpgradePlacement = {
   signal?: CorpDefenseSignal;

@@ -130,6 +130,9 @@ export function buildCorpRezDefenseSignals(
         ...(targetId ? { targetIceInstanceId: targetId } : {}),
         urgent: input.playerView.run !== undefined,
         rezWindowVerdict: "productive" as const,
+        ...(exactCardRezSupport.blocksCurrentTerminalSteal
+          ? { blocksCurrentTerminalSteal: true as const }
+          : {}),
         value: exactCardRezSupport.value,
         evidenceCode: exactCardRezSupport.evidenceCode,
       },

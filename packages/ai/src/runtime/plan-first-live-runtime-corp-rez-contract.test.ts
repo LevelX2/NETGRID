@@ -19,6 +19,130 @@ import type {
   VisibleCard,
 } from "@netgrid/shared";
 
+describe("competing HQ rez routes at match point", () => {
+  function terminalHqRezInput() {
+    const inner = {
+      ...corpIce("inner-wall", 95, "Scaffolding", true),
+      strength: 0,
+      effectiveRunQuote: {
+        iceInstanceId: "inner-wall",
+        iceDefinitionId: 95,
+        effectiveStrength: 0,
+        encounterStrength: 0,
+        subroutines: [{ id: "0", type: "end_the_run", sourceDefinitionId: 95 }],
+      },
+    } satisfies VisibleCard;
+    const wall = corpIce("approached-wall", 491, "Wall of Static");
+    wall.strength = 2;
+    wall.effectiveRezCostQuote = {
+      context: "installed",
+      cardId: wall.instanceId,
+      targetServerId: "hq",
+      projectedServerId: "hq",
+      expiresAtStateVersion: 1,
+      complete: true,
+      baseCredits: 3,
+      finalCredits: 3,
+      mandatoryAdditionalCosts: { agendaPoints: 0 },
+      costKind: "fixed",
+    };
+    wall.effectivePostRezRunQuote = {
+      context: "installed_post_rez",
+      cardId: wall.instanceId,
+      iceDefinitionId: 491,
+      targetServerId: "hq",
+      projectedServerId: "hq",
+      expiresAtStateVersion: 1,
+      complete: true,
+      effectiveRunQuote: {
+        iceInstanceId: wall.instanceId,
+        iceDefinitionId: 491,
+        effectiveStrength: 2,
+        encounterStrength: 2,
+        subroutines: [{ id: "0", type: "end_the_run", sourceDefinitionId: 491 }],
+      },
+    };
+    const red = corpUpgrade("red-herrings", 578, "Red Herrings");
+    const input = corpInput(
+      [
+        declineRez(),
+        legalAction(
+          "rez-wall",
+          "corp",
+          "rez_ice",
+          "Rez Wall of Static",
+          { credits: 3 },
+          { source: wall.instanceId, payload: { cardId: wall.instanceId } },
+        ),
+        rezAction(red, "rez-steal-tax", 1),
+      ],
+      "run.approach_ice",
+    );
+    input.playerView.own.credits = 3;
+    input.playerView.own.clicks = 0;
+    input.playerView.own.gripOrHq = [
+      visibleCard("owned-agenda", "corp", "agenda", {
+        definitionId: 409,
+        title: "Data Fort Reclamation",
+      }),
+    ];
+    input.playerView.opponent.agendaPoints = input.playerView.agendaPointsToWin - 2;
+    input.playerView.opponent.credits = 5;
+    input.playerView.opponent.rig = [
+      visibleCard("hammer", "runner", "program", {
+        definitionId: 243,
+        title: "Hammer",
+        strength: 2,
+        subtypes: ["icebreaker", "noisy"],
+        rezzed: true,
+      }),
+    ];
+    input.playerView.run = { ...activeRun("hq", 1), badPublicityCredits: 0 };
+    input.playerView.corpCurrentCentralAccessQuote = {
+      stateVersion: 1,
+      runId: 1,
+      serverId: "hq",
+      accessCount: 1,
+    };
+    input.playerView.servers = [
+      server("hq", [inner, wall], [red]),
+      server("rd"),
+      server("archives"),
+    ];
+    return { input, wall };
+  }
+
+  it("covers the terminal HQ steal with tax before the rival ICE rez consumes its credit", () => {
+    resetResidentPlanPortfolioMemory();
+    const { input } = terminalHqRezInput();
+
+    expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
+      actionId: "rez-steal-tax",
+      reasonCode: "plan_first.corp.defend_servers",
+      fallbackUsed: false,
+      evidence: expect.arrayContaining([
+        expect.stringContaining("corp_rez_agenda_steal_tax_blocks_current_terminal_hq"),
+      ]),
+    });
+  });
+
+  it.each(["runner_can_pay", "corp_can_pay_both", "unquoted_ice", "off_server_access"] as const)(
+    "keeps ordinary rez timing when the competing tax case is unproven: %s",
+    (variant) => {
+      resetResidentPlanPortfolioMemory();
+      const { input, wall } = terminalHqRezInput();
+      if (variant === "runner_can_pay") input.playerView.opponent.credits = 6;
+      if (variant === "corp_can_pay_both") input.playerView.own.credits = 4;
+      if (variant === "unquoted_ice") delete wall.effectivePostRezRunQuote;
+      if (variant === "off_server_access") input.playerView.run!.accessServerOverride = "rd";
+
+      const choice = liveContext().chooseSemanticRuntimeAction(input, {});
+      expect(choice.actionId).not.toBe("rez-steal-tax");
+      expect(choice.fallbackUsed).toBe(false);
+    },
+  );
+});
+
 describe("plan-first Corp conditional root-rez contract", () => {
   it("selects an exact guaranteed root-rez credit conversion as a P3 Corp Economy plan [legacy_compare]", () => {
     resetResidentPlanPortfolioMemory();

@@ -21,6 +21,7 @@ import {
   definitionHasActionIceRezSupport,
 } from "./corp-defense-rez-support-facts";
 import { assessCentralAccessReductionRez } from "./central-access-reduction-rez";
+import { certifyCurrentTerminalHqStealTaxRez } from "./current-terminal-hq-steal-tax";
 import { assessCorpPaidEncounterDefense } from "./corp-paid-encounter-defense";
 import { assessMobileIceRunDefense } from "./mobile-ice-run-defense";
 import { assessCorpTemporaryIceStrengthPulse } from "./corp-temporary-ice-strength-pulse";
@@ -694,6 +695,17 @@ export function corpExactCardRezSupportAssessment(
       ? corpRootRezTimingComponent(input, action, sourceCard)
       : undefined;
     if (!timing || timing.value <= 0) {
+      const terminalTaxEvidence =
+        action && certifyCurrentTerminalHqStealTaxRez(input, action, sourceCard);
+      if (terminalTaxEvidence) {
+        return {
+          productive: true,
+          serverId,
+          value: 180,
+          blocksCurrentTerminalSteal: true,
+          evidenceCode: terminalTaxEvidence,
+        };
+      }
       return {
         productive: false,
         serverId,

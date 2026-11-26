@@ -1332,6 +1332,13 @@ function selectedDirectDefenseRoute(
       })),
     )
     .sort((left, right) => compareExactIceRezRoutes(context, left, right));
+  const terminalStealBlock = signals.find(
+    (signal) => signal.blocksCurrentTerminalSteal === true,
+  );
+  if (terminalStealBlock && exactRezRoutes[0]?.projection.effect !== "satisfied") {
+    const taxRez = defenseCandidates(context, terminalStealBlock);
+    if (taxRez.length > 0) return taxRez;
+  }
   if (exactRezRoutes[0]) {
     return [
       {
