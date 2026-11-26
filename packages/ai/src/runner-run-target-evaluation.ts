@@ -592,18 +592,21 @@ function evaluateRunnerRunTarget(
         status.kind === "run_payment_restriction" &&
         status.restriction === "runner_stealth_bit_payment_sources",
     ) === true;
+  const rig = params.input.playerView.own.rig ?? [];
+  const breakBudget = (extraFunding = 0) =>
+    runnerRunPathCreditBudgetWithVisiblePools(
+      creditsAvailableDuringRun + extraFunding,
+      rig,
+      {
+        excludeStealthCredits: stealthCreditsBlocked,
+        liquidCredits: creditsAfterAction + extraFunding,
+      },
+    );
   const quoteKnownPath = (allowRandomBreakAttempts = false, extraFunding = 0) =>
     assessKnownRezzedIcePath(
       projectedServerIce,
-      params.input.playerView.own.rig ?? [],
-      runnerRunPathCreditBudgetWithVisiblePools(
-        creditsAvailableDuringRun + extraFunding,
-        params.input.playerView.own.rig ?? [],
-        {
-          excludeStealthCredits: stealthCreditsBlocked,
-          liquidCredits: creditsAfterAction + extraFunding,
-        },
-      ),
+      rig,
+      breakBudget(extraFunding),
       server?.root ?? [],
       params.input.playerView.opponent.credits,
       {
@@ -735,7 +738,36 @@ function evaluateRunnerRunTarget(
   const visibleDamageProjection = damageProjectionForPath(
     pathBeforeDamageBudget,
   );
-  const visibleLethalIceDamage = visibleDamageProjection.assessment;
+  const openingIce = projectedServerIce.at(-1);
+  const openingSubroutine = openingIce?.effectiveRunQuote?.subroutines[0];
+  // The successful-roll path may list an opening break as paid. Check the
+  // independently funded opening at the minimum roll before admitting an
+  // optional last-click central run. On the first rezzed ICE the Runner
+  // cannot withdraw between a low roll and this mandatory encounter.
+  const lastClickLowRollDamage =
+    actionClickCost === 1 &&
+    params.input.playerView.own.clicks === 1 &&
+    projection.sourceKind === "basic_action" &&
+    projection.structure === "direct_start_run" &&
+    !bypassedFirstIce &&
+    (targetKind === "rd" || targetKind === "hq") &&
+    payoff.accessPayoff === "unknown" &&
+    params.input.playerView.own.agendaPoints <
+      params.input.playerView.agendaPointsToWin - 2 &&
+    pathBeforeDamageBudget.canReachAccess &&
+    pathBeforeDamageBudget.conditionalAccessReasons?.includes(
+      "visible_random_breaker_strength",
+    ) &&
+    openingIce?.rezzed === true &&
+    openingSubroutine?.type === "do_damage" &&
+    openingSubroutine.damageType === "core"
+      ? projectRunnerVisibleIceDamage(params.input, [openingIce], {
+          openingSubroutineAtMinimumRoll: { breakBudget: breakBudget() },
+          handCount: projectedGripAfterRunAction,
+        }).assessment
+      : undefined;
+  const visibleLethalIceDamage =
+    visibleDamageProjection.assessment ?? lastClickLowRollDamage;
   // Classify the prerequisite that can remove this exact damage blocker.
   // This hypothetical quote never authorizes the presently unfunded run.
   const exactFundingGap = Math.max(
@@ -1302,6 +1334,9 @@ function evaluateRunnerRunTarget(
             `runner_visible_damage_violates_prerun_reserve:${targetServerId}`,
             visibleDamageViolatesPrerunReserve.evidenceCode,
           ]
+        : []),
+      ...(lastClickLowRollDamage
+        ? ["runner_minimum_run_start_strength_opening_core_damage"]
         : []),
       ...(visibleLethalIceDamage
         ? [

@@ -23,9 +23,15 @@ import {
   creditsToBreakVisibleSubroutinesWithBreaker,
   type assessKnownRezzedIcePath,
 } from "./visible-run-analysis";
-import { projectBreakerCreditPayment } from "./run-analysis/visible-run-credit-budget";
+import {
+  normalizeRunnerRunPathCreditBudget,
+  projectBreakerCreditPayment,
+} from "./run-analysis/visible-run-credit-budget";
 import { projectVisibleDamagePrevention } from "./run-analysis/visible-damage-prevention";
-import type { DeferredNextEncounterDamage } from "./run-analysis/visible-run-analysis-contracts";
+import type {
+  DeferredNextEncounterDamage,
+  RunnerRunPathCreditBudgetInput,
+} from "./run-analysis/visible-run-analysis-contracts";
 import { observedAffordableOperationPunishRisk } from "./runner/defense-recovery/observed-operation-punish-risk";
 
 export function knownPathAfterDamageBudget(
@@ -123,6 +129,10 @@ export type RunnerVisibleLethalIceDamageOptions = {
   generalCredits?: number;
   /** Consequences if the remaining current subroutines are actually allowed to resolve. */
   assumeUnbrokenSubroutines?: true;
+  /** A run-start roll can remove access before any later subroutine is reached. */
+  openingSubroutineAtMinimumRoll?: {
+    breakBudget: RunnerRunPathCreditBudgetInput;
+  };
   fullyBrokenIceInstanceIds?: readonly string[];
   paidSubroutineBreaks?: readonly {
     iceInstanceId: string;
@@ -223,7 +233,10 @@ export function projectRunnerVisibleIceDamage(
       continue;
     }
     if (options.fullyBrokenIceInstanceIds?.includes(ice.instanceId)) continue;
-    for (const subroutine of quote.subroutines) {
+    const subroutines = options.openingSubroutineAtMinimumRoll
+      ? quote.subroutines.slice(0, 1)
+      : quote.subroutines;
+    for (const subroutine of subroutines) {
       if (
         options.paidSubroutineBreaks?.some(
           (entry) =>
@@ -252,8 +265,18 @@ export function projectRunnerVisibleIceDamage(
             [subroutine],
             breaker.strength,
             quote.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+            false,
+            options.openingSubroutineAtMinimumRoll ? "minimum_roll" : undefined,
           );
-          return assessment !== undefined && assessment.cost <= generalCredits;
+          if (!assessment) return false;
+          return options.openingSubroutineAtMinimumRoll
+            ? projectBreakerCreditPayment(
+                normalizeRunnerRunPathCreditBudget(
+                  options.openingSubroutineAtMinimumRoll.breakBudget,
+                ),
+                assessment,
+              ).affordable
+            : assessment.cost <= generalCredits;
         });
       if (affordableBreak) continue;
       const prevention = projectVisibleDamagePrevention(

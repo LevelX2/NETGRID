@@ -51,6 +51,16 @@ verwenden. Der aktuelle Runpfad erhält Profil und öffentlichen Run-Linkbonus
 dieselbe Regelsemantik. Dies verändert keinen Informationszweck oder dessen
 Budgetgrenze.
 
+Bei einem optionalen Central-Run mit der letzten Aktion bleibt die
+Schadenssicherheit am ersten gerezzten ICE vom zufälligen Zugriffserfolg
+getrennt. Trägt eine noch nicht gewürfelte Breakerstärke den Pfad, quotiert
+die bestehende Runzielbewertung vor der Zulassung den veröffentlichten
+Mindestwurf für die erste Core-Subroutine einschließlich verfügbarer
+Break-Zahlungsmittel und Prävention. Ein dadurch tödliches Handlimit sperrt
+diesen Run. Paarung 937, Spiel 10, Entscheidung 340 bindet den nativen
+Fehlpfad. Reguläre Zugriffe mit ausreichendem Mindestwurf oder vorhandener
+Prävention behalten ihre Zulassung.
+
 Bei Central Pressure ist eine vorhandene Liste von `runActionIds` verbindlich.
 Eine leere Liste lässt keine Runroute zu. Nur ohne diese Liste wird eine Route
 über Server und gegebenenfalls Kartenquelle zugeordnet.

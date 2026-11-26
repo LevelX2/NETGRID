@@ -354,6 +354,7 @@ export function creditsToBreakVisibleSubroutinesWithBreaker(
     cardDefinitionStrength(breakerCard.definitionId),
   additionalBreakCostPerSubroutine = 0,
   allowRandomBreakAttempt = false,
+  runStartStrength?: "minimum_roll",
 ): BreakAssessment | undefined {
   if (
     targetSubroutines.length <= 0 ||
@@ -375,6 +376,7 @@ export function creditsToBreakVisibleSubroutinesWithBreaker(
     currentBreakerStrength,
     additionalBreakCostPerSubroutine,
     allowRandomBreakAttempt,
+    runStartStrength,
   });
   if (engineBreakAssessment) return engineBreakAssessment;
   return undefined;
@@ -578,6 +580,7 @@ export function structuredBreakerAssessment(params: {
   currentBreakerStrength: number;
   additionalBreakCostPerSubroutine: number;
   allowRandomBreakAttempt?: boolean;
+  runStartStrength?: "minimum_roll" | undefined;
   freeBreakUses?: number;
 }): BreakAssessment | undefined {
   if (!params.breakerCard.definitionId || !params.ice.definitionId)
@@ -703,16 +706,22 @@ export function structuredBreakerAssessment(params: {
   }
   const iceStrength = params.ice.strength;
   if (iceStrength === undefined) return undefined;
-  const strengthDeficit = Math.max(
-    0,
-    iceStrength -
-      (quote.randomRunStrength?.status === "unresolved"
-        ? Math.max(
-            quote.effectiveStrength,
-            quote.randomRunStrength.expectedStrength,
-          )
-        : quote.effectiveStrength),
-  );
+  const unresolvedStrength =
+    quote.randomRunStrength?.status === "unresolved"
+      ? quote.randomRunStrength
+      : undefined;
+  // The public minimum is the rolled base. The current effective strength
+  // still contributes public modifiers and encounter-specific strength.
+  const minimumRoll =
+    params.runStartStrength === "minimum_roll"
+      ? (unresolvedStrength?.minimumStrength ?? 0)
+      : 0;
+  const effectiveStrength = quote.effectiveStrength + minimumRoll;
+  const quotedStrength =
+    unresolvedStrength && minimumRoll === 0
+      ? Math.max(effectiveStrength, unresolvedStrength.expectedStrength)
+      : effectiveStrength;
+  const strengthDeficit = Math.max(0, iceStrength - quotedStrength);
   const pumpOption = quote.pumpOptions
     .map((option) => {
       const uses = Math.ceil(strengthDeficit / option.strengthGain);
@@ -733,10 +742,11 @@ export function structuredBreakerAssessment(params: {
         right.option.strengthGain - left.option.strengthGain,
     )[0];
   const randomStrengthCanCover =
-    quote.randomRunStrength?.status === "unresolved" &&
-    quote.randomRunStrength.maximumStrength >= iceStrength;
+    minimumRoll === 0 &&
+    unresolvedStrength !== undefined &&
+    unresolvedStrength.maximumStrength >= iceStrength;
   if (
-    quote.effectiveStrength < iceStrength &&
+    effectiveStrength < iceStrength &&
     !pumpOption &&
     !randomStrengthCanCover
   )
@@ -760,9 +770,7 @@ export function structuredBreakerAssessment(params: {
     breakerDefinitionId: params.breakerCard.definitionId,
     breakerSubtypes: params.breakerCard.subtypes?.slice() ?? [],
     endingStrength:
-      quote.effectiveStrength +
-      requiredPumps * pumpStrengthAmount +
-      runStrengthGain,
+      effectiveStrength + requiredPumps * pumpStrengthAmount + runStrengthGain,
     carriesStrengthAcrossIce:
       (params.breakerDefinition
         ? breakerCarriesStrengthAcrossIce(params.breakerDefinition)
@@ -790,8 +798,7 @@ export function structuredBreakerAssessment(params: {
     ...(dependsOnRandomBreakAttempt
       ? { conditionalAccessReason: "probabilistic_breaker_route" as const }
       : {}),
-    ...(quote.randomRunStrength?.status === "unresolved" &&
-    quote.effectiveStrength < iceStrength
+    ...(unresolvedStrength && minimumRoll === 0 && effectiveStrength < iceStrength
       ? { conditionalAccessReason: "visible_random_breaker_strength" as const }
       : {}),
     ...(mayTrashBreakerAfterPass
