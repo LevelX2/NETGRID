@@ -1,0 +1,2608 @@
+{
+  "game": 8,
+  "decision": 339,
+  "stateHash": "fnv1a:3bfac906",
+  "input": {
+    "matchId": "match_24c65074de92884d",
+    "side": "corp",
+    "difficulty": "hard",
+    "decisionId": "match_24c65074de92884d:338:corp",
+    "actionNumber": 338,
+    "profileId": "corp-ai-v0.9-hard",
+    "planningRulesContext": {
+      "schemaVersion": "turn-planning-contract-v1",
+      "rulesBaseline": {
+        "rulesVersion": "26.03",
+        "deviationRegistryVersion": "0.99.0",
+        "playerViewSchemaVersion": "0.99.0",
+        "multiplayerSchemaVersion": "0.99.0",
+        "aiControllerSchemaVersion": "0.99.0",
+        "simulationSchemaVersion": "0.99.0"
+      },
+      "formatProfileId": "netgrid_private_local_v1",
+      "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
+      "campaignValuePolicyVersion": "campaign-value-policy-v1",
+      "cardRegistryRulesContext": {
+        "schemaVersion": "card-registry-context-v1",
+        "matchCardDefinitionIds": [],
+        "cardRulesAggregateFingerprint": "fnv1a64x2:match-card-rules-v1:5d59947157415dcd",
+        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:edf2d54c7265cfd0",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "engineSchemaVersion": "0.99.0",
+        "cardImplementationVersion": "0.99.0",
+        "primitiveContractVersion": "card-implementation-primitives-v1",
+        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d"
+      },
+      "cardRegistryContext": {
+        "schemaVersion": "card-registry-context-v1",
+        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d",
+        "planningAnnotationsAggregateFingerprint": "fnv1a64x2:match-card-planning-v1:1699fc01e57aaab5",
+        "actionSemanticSchemaVersion": "turn-action-semantic-v1",
+        "plannerPolicyVersion": "turn-planning-policy-v1",
+        "planModuleSetFingerprint": "turn-plan-module-set-v1",
+        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
+      },
+      "fingerprint": "fnv1a:697f22b3"
+    },
+    "playerView": {
+      "side": "corp",
+      "runnerNextTurnCreditClicks": 3,
+      "stateVersion": 338,
+      "turnSerial": 40,
+      "traceRulesProfile": "modern_open",
+      "timingPoint": "corp_action.main",
+      "activeSide": "corp",
+      "phase": "corp_action_phase",
+      "own": {
+        "identity": {
+          "instanceId": "cs",
+          "known": true,
+          "title": "Korp",
+          "definitionId": 3,
+          "type": "identity",
+          "subtypes": [],
+          "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
+          "rezzed": true,
+          "advancementCounters": 0,
+          "owner": "corp",
+          "controller": "corp"
+        },
+        "credits": 12,
+        "clicks": 3,
+        "corpFutureFlexibleClicks": [
+          3,
+          3
+        ],
+        "agendaPoints": 0,
+        "gripOrHq": [
+          {
+            "instanceId": "c2hh",
+            "known": true,
+            "title": "Bioweapons Engineering",
+            "definitionId": 402,
+            "type": "agenda",
+            "subtypes": [
+              "research"
+            ],
+            "rulesText": "Each source of meat damage inflicts +1 meat damage.",
+            "rezzed": false,
+            "advancementCounters": 0,
+            "advancementRequirement": 4,
+            "agendaPoints": 3,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2mt",
+            "known": true,
+            "title": "Project Babylon",
+            "definitionId": 426,
+            "type": "agenda",
+            "subtypes": [
+              "black_ops"
+            ],
+            "rulesText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
+            "rezzed": false,
+            "advancementCounters": 0,
+            "advancementRequirement": 3,
+            "overadvanceThreshold": 2,
+            "overadvanceReward": "agenda_points",
+            "agendaPoints": 1,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2kt",
+            "known": true,
+            "title": "Main-Office Relocation",
+            "definitionId": 417,
+            "type": "agenda",
+            "subtypes": [
+              "gray_ops"
+            ],
+            "rulesText": "Hand size +2.",
+            "maxHandSizeBonus": 2,
+            "rezzed": false,
+            "advancementCounters": 0,
+            "advancementRequirement": 4,
+            "agendaPoints": 3,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2o5",
+            "known": true,
+            "title": "Tycho Extension",
+            "definitionId": 432,
+            "type": "agenda",
+            "subtypes": [
+              "asset"
+            ],
+            "rulesText": "No additional ability.",
+            "rezzed": false,
+            "advancementCounters": 0,
+            "advancementRequirement": 4,
+            "agendaPoints": 4,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2ku",
+            "known": true,
+            "title": "Main-Office Relocation",
+            "definitionId": 417,
+            "type": "agenda",
+            "subtypes": [
+              "gray_ops"
+            ],
+            "rulesText": "Hand size +2.",
+            "maxHandSizeBonus": 2,
+            "rezzed": false,
+            "advancementCounters": 0,
+            "advancementRequirement": 4,
+            "agendaPoints": 3,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2i5",
+            "known": true,
+            "title": "Corporate Coup",
+            "definitionId": 405,
+            "type": "agenda",
+            "subtypes": [
+              "black_ops"
+            ],
+            "rulesText": "Put [15] from the bank on Corporate Coup when you score it.\nA: Take [3] from Corporate Coup, if it has any bits.",
+            "rezzed": false,
+            "advancementCounters": 0,
+            "advancementRequirement": 5,
+            "agendaPoints": 2,
+            "owner": "corp",
+            "controller": "corp"
+          }
+        ],
+        "stackOrRdCount": 15,
+        "heapOrArchives": [
+          {
+            "instanceId": "c31p",
+            "known": true,
+            "title": "Accounts Receivable",
+            "definitionId": 493,
+            "type": "operation",
+            "subtypes": [
+              "transactions"
+            ],
+            "rulesText": "Gain [9].",
+            "cost": 5,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 5
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c37h",
+            "known": true,
+            "title": "Urban Renewal",
+            "definitionId": 519,
+            "type": "operation",
+            "subtypes": [
+              "black_ops"
+            ],
+            "rulesText": "Play only if Runner is tagged. Do 5 meat damage.",
+            "cost": 6,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 6
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c34u",
+            "known": true,
+            "title": "Night Shift",
+            "definitionId": 507,
+            "type": "operation",
+            "subtypes": [],
+            "rulesText": "Gain [2] and draw one card.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c37j",
+            "known": true,
+            "title": "Urban Renewal",
+            "definitionId": 519,
+            "type": "operation",
+            "subtypes": [
+              "black_ops"
+            ],
+            "rulesText": "Play only if Runner is tagged. Do 5 meat damage.",
+            "cost": 6,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 6
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c32e",
+            "known": true,
+            "title": "Chance Observation",
+            "definitionId": 496,
+            "type": "operation",
+            "subtypes": [],
+            "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 - If successful, give Runner 1 tag.",
+            "cost": 2,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 2
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c3et",
+            "known": true,
+            "title": "Setup!",
+            "definitionId": 552,
+            "type": "asset",
+            "subtypes": [
+              "ambush"
+            ],
+            "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
+            "rezCost": 0,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c34t",
+            "known": true,
+            "title": "Night Shift",
+            "definitionId": 507,
+            "type": "operation",
+            "subtypes": [],
+            "rulesText": "Gain [2] and draw one card.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c37a",
+            "known": true,
+            "title": "Trojan Horse",
+            "definitionId": 518,
+            "type": "operation",
+            "subtypes": [],
+            "rulesText": "Play only if Runner stole any agendas during his or her last turn. Give Runner a tag.",
+            "cost": 2,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 2
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c38l",
+            "known": true,
+            "title": "Chicago Branch",
+            "definitionId": 524,
+            "type": "asset",
+            "subtypes": [
+              "asset"
+            ],
+            "rulesText": "A, [3]: Add two advancement counters to an installed card that can be advanced.",
+            "rezCost": 2,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 1,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c37y",
+            "known": true,
+            "title": "BBS Whispering Campaign",
+            "definitionId": 521,
+            "type": "asset",
+            "subtypes": [
+              "advertisement"
+            ],
+            "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+            "rezCost": 0,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 4,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c379",
+            "known": true,
+            "title": "Trojan Horse",
+            "definitionId": 518,
+            "type": "operation",
+            "subtypes": [],
+            "rulesText": "Play only if Runner stole any agendas during his or her last turn. Give Runner a tag.",
+            "cost": 2,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 2
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c3e5",
+            "known": true,
+            "title": "Rockerboy Promotion",
+            "definitionId": 549,
+            "type": "asset",
+            "subtypes": [
+              "advertisement"
+            ],
+            "rulesText": "Put [15] from the bank on Rockerboy Promotion when you rez it. When all the bits have been removed, trash Rockerboy Promotion. A: Take [3] from Rockerboy Promotion.",
+            "rezCost": 4,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 3,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2xy",
+            "known": true,
+            "title": "Rex",
+            "definitionId": 476,
+            "type": "ice",
+            "subtypes": [
+              "pit_bull",
+              "sentry"
+            ],
+            "rulesText": "[Subroutine] Trace 3 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+            "rezCost": 4,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 3,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c33p",
+            "known": true,
+            "title": "Efficiency Experts",
+            "definitionId": 502,
+            "type": "operation",
+            "subtypes": [
+              "transactions"
+            ],
+            "rulesText": "Gain 3.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c37x",
+            "known": true,
+            "title": "BBS Whispering Campaign",
+            "definitionId": 521,
+            "type": "asset",
+            "subtypes": [
+              "advertisement"
+            ],
+            "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+            "rezCost": 0,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 4,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2sm",
+            "known": true,
+            "title": "Fang",
+            "definitionId": 452,
+            "type": "ice",
+            "subtypes": [
+              "pit_bull",
+              "sentry"
+            ],
+            "rulesText": "[Subroutine] Trace 4 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+            "rezCost": 5,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 4,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c3g5",
+            "known": true,
+            "title": "Vacant Soulkiller",
+            "definitionId": 558,
+            "type": "asset",
+            "subtypes": [
+              "ambush"
+            ],
+            "rulesText": "You may advance Vacant Soulkiller before and after you rez it. When Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
+            "rezCost": 2,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 0,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c3id",
+            "known": true,
+            "title": "Dedicated Response Team",
+            "definitionId": 568,
+            "type": "upgrade",
+            "subtypes": [
+              "ambush"
+            ],
+            "rulesText": "When Runner accesses Dedicated Response Team, it does 3 meat damage. Ignore this effect unless Runner is tagged.",
+            "rezCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 2,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2t1",
+            "known": true,
+            "title": "Fatal Attractor",
+            "definitionId": 454,
+            "type": "ice",
+            "subtypes": [
+              "ap",
+              "black_ice",
+              "sentry"
+            ],
+            "rulesText": "[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.",
+            "rezCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 4,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c3gd",
+            "known": true,
+            "title": "Vapor Ops",
+            "definitionId": 559,
+            "type": "asset",
+            "subtypes": [],
+            "rulesText": "You may advance Vapor Ops before and after you rez it.\nVapor Ops advancement counter: Gain [1].\nA: Move any number of advancement counters from Vapor Ops to another installed card that can be advanced.",
+            "rezCost": 0,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 1,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2xx",
+            "known": true,
+            "title": "Rex",
+            "definitionId": 476,
+            "type": "ice",
+            "subtypes": [
+              "pit_bull",
+              "sentry"
+            ],
+            "rulesText": "[Subroutine] Trace 3 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+            "rezCost": 4,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 3,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2zh",
+            "known": true,
+            "title": "TKO 2.0",
+            "definitionId": 483,
+            "type": "ice",
+            "subtypes": [
+              "ap",
+              "knockout",
+              "sentry"
+            ],
+            "rulesText": "[Subroutine] End the run, and Runner forgoes his or her next action.",
+            "rezCost": 7,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 4,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c3kt",
+            "known": true,
+            "title": "Rio de Janeiro City Grid",
+            "definitionId": 579,
+            "type": "upgrade",
+            "subtypes": [
+              "random",
+              "region"
+            ],
+            "rulesText": "Roll a die whenever Runner passes a piece of rezzed ice during a run on this fort. On a 1, end the run.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+            "rezCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "trashCost": 6,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2tp",
+            "known": true,
+            "title": "Fire Wall",
+            "definitionId": 457,
+            "type": "ice",
+            "subtypes": [
+              "wall"
+            ],
+            "rulesText": "[Subroutine] End the run.",
+            "rezCost": 5,
+            "rezzed": false,
+            "advancementCounters": 0,
+            "strength": 4,
+            "owner": "corp",
+            "controller": "corp"
+          }
+        ],
+        "scoreArea": [],
+        "maxHandSize": 5,
+        "tags": 0
+      },
+      "opponent": {
+        "identity": {
+          "instanceId": "c3mg",
+          "known": true,
+          "title": "Runner",
+          "definitionId": 587,
+          "type": "identity",
+          "subtypes": [],
+          "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
+          "baseLink": 0,
+          "rezzed": true,
+          "advancementCounters": 0,
+          "owner": "runner",
+          "controller": "runner"
+        },
+        "credits": 2,
+        "clicks": 0,
+        "agendaPoints": 6,
+        "tags": 0,
+        "handCount": 5,
+        "maxHandSize": 5,
+        "coreDamage": 0,
+        "deckCount": 18,
+        "discardCount": 17,
+        "discardCards": [
+          {
+            "instanceId": "c1vl",
+            "known": true,
+            "title": "Ice and Data’s Guide to the Net",
+            "definitionId": 304,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Expose the outermost ice of each data fort.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wr",
+            "known": true,
+            "title": "Livewire’s Contacts",
+            "definitionId": 309,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [3].",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c20i",
+            "known": true,
+            "title": "Temple Microcode Outlet",
+            "definitionId": 326,
+            "type": "event",
+            "subtypes": [
+              "bbs"
+            ],
+            "rulesText": "Search your stack for a program. Show that program to the Corp, and then bring it into your hand. Shuffle your stack afterwards.",
+            "cost": 1,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 1
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ix",
+            "known": true,
+            "title": "Invisibility",
+            "definitionId": 247,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [1] from the bank on Invisibility when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it at the start of your next turn.",
+            "installCost": 0,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ft",
+            "known": true,
+            "title": "Dwarf",
+            "definitionId": 233,
+            "type": "program",
+            "subtypes": [
+              "icebreaker",
+              "worm"
+            ],
+            "rulesText": "[1]: Break wall subroutine.\n[1]: +1 strength.",
+            "installCost": 6,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 3,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wp",
+            "known": true,
+            "title": "Livewire’s Contacts",
+            "definitionId": 309,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [3].",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c2eq",
+            "known": true,
+            "title": "Short-Term Contract",
+            "definitionId": 390,
+            "type": "resource",
+            "subtypes": [
+              "position"
+            ],
+            "rulesText": "Put [12] from the bank on Short-Term Contract when it is installed. When all the bits have been removed, trash Short-Term Contract. A: Take [2] from Short-Term Contract.",
+            "installCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1vm",
+            "known": true,
+            "title": "Ice and Data’s Guide to the Net",
+            "definitionId": 304,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Expose the outermost ice of each data fort.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c2ep",
+            "known": true,
+            "title": "Short-Term Contract",
+            "definitionId": 390,
+            "type": "resource",
+            "subtypes": [
+              "position"
+            ],
+            "rulesText": "Put [12] from the bank on Short-Term Contract when it is installed. When all the bits have been removed, trash Short-Term Contract. A: Take [2] from Short-Term Contract.",
+            "installCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wa",
+            "known": true,
+            "title": "Jack ’n’ Joe",
+            "definitionId": 307,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Draw three cards.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ep",
+            "known": true,
+            "title": "Cyfermaster™",
+            "definitionId": 228,
+            "type": "program",
+            "subtypes": [
+              "icebreaker"
+            ],
+            "rulesText": "[2]: Break code gate subroutine.\n[1]: +1 strength.",
+            "installCost": 4,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 5,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1qx",
+            "known": true,
+            "title": "Vewy Vewy Quiet",
+            "definitionId": 283,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [2] from the bank on Vewy Vewy Quiet when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use any of these bits, replace them at the start of your next turn.",
+            "installCost": 4,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1w1",
+            "known": true,
+            "title": "Inside Job",
+            "definitionId": 306,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Make a run. You automatically pass the first piece of ice you encounter during that run.",
+            "cost": 2,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 2
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1oa",
+            "known": true,
+            "title": "Self-Modifying Code",
+            "definitionId": 271,
+            "type": "program",
+            "subtypes": [],
+            "rulesText": "[T]: Search your stack for a program and install that program, if you can. Shuffle your stack afterwards. Use this ability only during a run.",
+            "installCost": 2,
+            "memoryCost": 2,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wq",
+            "known": true,
+            "title": "Livewire’s Contacts",
+            "definitionId": 309,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [3].",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1z7",
+            "known": true,
+            "title": "Score!",
+            "definitionId": 320,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [9].",
+            "cost": 5,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 5
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1z5",
+            "known": true,
+            "title": "Score!",
+            "definitionId": 320,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [9].",
+            "cost": 5,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 5
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          }
+        ],
+        "scoreArea": [
+          {
+            "instanceId": "c2jh",
+            "known": true,
+            "title": "Employee Empowerment",
+            "definitionId": 411,
+            "type": "agenda",
+            "subtypes": [
+              "gray_ops"
+            ],
+            "rulesText": "You may choose to draw an additional card at the start of each of your turns. [A]: Draw two cards.",
+            "rezzed": true,
+            "advancementCounters": 0,
+            "advancementRequirement": 4,
+            "agendaPoints": 3,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2il",
+            "known": true,
+            "title": "Corporate Retreat",
+            "definitionId": 407,
+            "type": "agenda",
+            "subtypes": [
+              "gray_ops"
+            ],
+            "rulesText": "You lose the following ability as soon as you rez or install any card. A: Gain [2].",
+            "rezzed": true,
+            "advancementCounters": 0,
+            "advancementRequirement": 4,
+            "agendaPoints": 3,
+            "owner": "corp",
+            "controller": "corp"
+          }
+        ],
+        "rig": [
+          {
+            "instanceId": "c1e9",
+            "known": true,
+            "title": "Codecracker",
+            "definitionId": 226,
+            "type": "program",
+            "subtypes": [
+              "icebreaker"
+            ],
+            "rulesText": "[0]: Break code gate subroutine.\n[1]: +1 strength.",
+            "installCost": 2,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ht",
+            "known": true,
+            "title": "Grubb",
+            "definitionId": 242,
+            "type": "program",
+            "subtypes": [
+              "icebreaker",
+              "worm"
+            ],
+            "rulesText": "[1]: Break wall subroutine.\n[2]: +1 strength for the remainder of this run.",
+            "installCost": 0,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1n5",
+            "known": true,
+            "title": "Raptor",
+            "definitionId": 266,
+            "type": "program",
+            "subtypes": [
+              "icebreaker",
+              "killer"
+            ],
+            "rulesText": "[2]: Break sentry subroutine.\n[1]: +1 strength.",
+            "installCost": 1,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 1,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c23t",
+            "known": true,
+            "title": "HQ Interface",
+            "definitionId": 341,
+            "type": "hardware",
+            "subtypes": [],
+            "rulesText": "Whenever you access cards from HQ, access one additional card from HQ.",
+            "installCost": 4,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c2ax",
+            "known": true,
+            "title": "Fall Guy",
+            "definitionId": 373,
+            "type": "resource",
+            "subtypes": [],
+            "rulesText": "[T]: Avoid receiving a tag.",
+            "installCost": 0,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          }
+        ],
+        "memoryUsed": 3,
+        "memoryLimit": 4
+      },
+      "servers": [
+        {
+          "id": "hq",
+          "label": "HQ",
+          "ice": [
+            {
+              "instanceId": "c2wl",
+              "known": true,
+              "title": "Neural Blade",
+              "definitionId": 470,
+              "type": "ice",
+              "subtypes": [
+                "ap",
+                "sentry",
+                "sword"
+              ],
+              "rulesText": "[Subroutine] Do 1 net damage.\n[Subroutine] The Runner cannot break any subroutines of the next piece of ice encountered during this run.",
+              "rezCost": 4,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2wl",
+                "iceDefinitionId": 470,
+                "effectiveStrength": 4,
+                "encounterStrength": 4,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "do_damage",
+                    "amount": 1,
+                    "damageType": "net",
+                    "sourceDefinitionId": 470,
+                    "sourceTitle": "Neural Blade",
+                    "unbrokenRunEffect": {
+                      "causesDamageOrProgramTrash": true
+                    }
+                  },
+                  {
+                    "id": "1",
+                    "type": "set_next_encounter_no_break_subroutines",
+                    "sourceDefinitionId": 470,
+                    "sourceTitle": "Neural Blade",
+                    "unbrokenRunEffect": {
+                      "preventsFutureBreaking": true
+                    }
+                  }
+                ]
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2wl",
+                "targetServerId": "hq",
+                "projectedServerId": "hq",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            },
+            {
+              "instanceId": "c2px",
+              "known": true,
+              "title": "Cinderella",
+              "definitionId": 440,
+              "type": "ice",
+              "subtypes": [
+                "ap",
+                "black_ice",
+                "firestarter",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trace 6 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.",
+              "rezCost": 8,
+              "rezzed": false,
+              "advancementCounters": 0,
+              "strength": 6,
+              "owner": "corp",
+              "controller": "corp",
+              "effectivePostRezRunQuote": {
+                "context": "installed_post_rez",
+                "cardId": "c2px",
+                "iceDefinitionId": 440,
+                "targetServerId": "hq",
+                "projectedServerId": "hq",
+                "expiresAtStateVersion": 338,
+                "complete": true,
+                "effectiveRunQuote": {
+                  "iceInstanceId": "c2px",
+                  "iceDefinitionId": 440,
+                  "effectiveStrength": 6,
+                  "encounterStrength": 6,
+                  "subroutines": [
+                    {
+                      "id": "0",
+                      "type": "initiate_trace",
+                      "traceLimit": 6,
+                      "traceSuccessEffect": {
+                        "type": "end_run_trash_hardware_and_unpreventable_meat_damage",
+                        "amount": 2
+                      },
+                      "sourceDefinitionId": 440,
+                      "sourceTitle": "Cinderella"
+                    }
+                  ]
+                }
+              },
+              "effectiveRezCostQuote": {
+                "context": "installed",
+                "targetServerId": "hq",
+                "cardId": "c2px",
+                "projectedServerId": "hq",
+                "expiresAtStateVersion": 338,
+                "complete": true,
+                "baseCredits": 8,
+                "finalCredits": 8,
+                "mandatoryAdditionalCosts": {
+                  "agendaPoints": 0
+                },
+                "costKind": "fixed"
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2px",
+                "targetServerId": "hq",
+                "projectedServerId": "hq",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            },
+            {
+              "instanceId": "c2s6",
+              "known": true,
+              "title": "Data Wall 2.0",
+              "definitionId": 450,
+              "type": "ice",
+              "subtypes": [
+                "wall"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 2,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 1,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2s6",
+                "iceDefinitionId": 450,
+                "effectiveStrength": 1,
+                "encounterStrength": 1,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 450,
+                    "sourceTitle": "Data Wall 2.0"
+                  }
+                ]
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2s6",
+                "targetServerId": "hq",
+                "projectedServerId": "hq",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            },
+            {
+              "instanceId": "c2yd",
+              "known": true,
+              "title": "Scramble",
+              "definitionId": 478,
+              "type": "ice",
+              "subtypes": [
+                "code_gate"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 3,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 3,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2yd",
+                "iceDefinitionId": 478,
+                "effectiveStrength": 3,
+                "encounterStrength": 3,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 478,
+                    "sourceTitle": "Scramble"
+                  }
+                ]
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2yd",
+                "targetServerId": "hq",
+                "projectedServerId": "hq",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            }
+          ],
+          "root": []
+        },
+        {
+          "id": "rd",
+          "label": "R&D",
+          "ice": [
+            {
+              "instanceId": "c319",
+              "known": true,
+              "title": "Wall of Static",
+              "definitionId": 491,
+              "type": "ice",
+              "subtypes": [
+                "wall"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 3,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 2,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c319",
+                "iceDefinitionId": 491,
+                "effectiveStrength": 2,
+                "encounterStrength": 2,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 491,
+                    "sourceTitle": "Wall of Static"
+                  }
+                ]
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c319",
+                "targetServerId": "rd",
+                "projectedServerId": "rd",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            },
+            {
+              "instanceId": "c2ti",
+              "known": true,
+              "title": "Filter",
+              "definitionId": 456,
+              "type": "ice",
+              "subtypes": [
+                "code_gate"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 0,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2ti",
+                "iceDefinitionId": 456,
+                "effectiveStrength": 0,
+                "encounterStrength": 0,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 456,
+                    "sourceTitle": "Filter"
+                  }
+                ]
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2ti",
+                "targetServerId": "rd",
+                "projectedServerId": "rd",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            },
+            {
+              "instanceId": "c2p9",
+              "known": true,
+              "title": "Canis Major",
+              "definitionId": 437,
+              "type": "ice",
+              "subtypes": [
+                "sentry",
+                "watchdog"
+              ],
+              "rulesText": "[Subroutine] For the remainder of the run, all further ice is encountered at +2 strength.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2p9",
+                "iceDefinitionId": 437,
+                "effectiveStrength": 4,
+                "encounterStrength": 4,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "set_run_future_strength_bonus",
+                    "amount": 2,
+                    "sourceDefinitionId": 437,
+                    "sourceTitle": "Canis Major",
+                    "unbrokenRunEffect": {
+                      "increasesFutureIceStrength": 2
+                    }
+                  }
+                ]
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2p9",
+                "targetServerId": "rd",
+                "projectedServerId": "rd",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            },
+            {
+              "instanceId": "c2rx",
+              "known": true,
+              "title": "Data Wall",
+              "definitionId": 449,
+              "type": "ice",
+              "subtypes": [
+                "wall"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 1,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 0,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2rx",
+                "iceDefinitionId": 449,
+                "effectiveStrength": 0,
+                "encounterStrength": 0,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 449,
+                    "sourceTitle": "Data Wall"
+                  }
+                ]
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2rx",
+                "targetServerId": "rd",
+                "projectedServerId": "rd",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            }
+          ],
+          "root": []
+        },
+        {
+          "id": "archives",
+          "label": "Archives",
+          "ice": [],
+          "root": [
+            {
+              "instanceId": "c31p",
+              "known": true,
+              "title": "Accounts Receivable",
+              "definitionId": 493,
+              "type": "operation",
+              "subtypes": [
+                "transactions"
+              ],
+              "rulesText": "Gain [9].",
+              "cost": 5,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 5
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37h",
+              "known": true,
+              "title": "Urban Renewal",
+              "definitionId": 519,
+              "type": "operation",
+              "subtypes": [
+                "black_ops"
+              ],
+              "rulesText": "Play only if Runner is tagged. Do 5 meat damage.",
+              "cost": 6,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 6
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c34u",
+              "known": true,
+              "title": "Night Shift",
+              "definitionId": 507,
+              "type": "operation",
+              "subtypes": [],
+              "rulesText": "Gain [2] and draw one card.",
+              "cost": 0,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 0
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37j",
+              "known": true,
+              "title": "Urban Renewal",
+              "definitionId": 519,
+              "type": "operation",
+              "subtypes": [
+                "black_ops"
+              ],
+              "rulesText": "Play only if Runner is tagged. Do 5 meat damage.",
+              "cost": 6,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 6
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c32e",
+              "known": true,
+              "title": "Chance Observation",
+              "definitionId": 496,
+              "type": "operation",
+              "subtypes": [],
+              "rulesText": "Play only if Runner attempted a run during last turn. Trace 5 - If successful, give Runner 1 tag.",
+              "cost": 2,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 2
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3et",
+              "known": true,
+              "title": "Setup!",
+              "definitionId": 552,
+              "type": "asset",
+              "subtypes": [
+                "ambush"
+              ],
+              "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c34t",
+              "known": true,
+              "title": "Night Shift",
+              "definitionId": 507,
+              "type": "operation",
+              "subtypes": [],
+              "rulesText": "Gain [2] and draw one card.",
+              "cost": 0,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 0
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37a",
+              "known": true,
+              "title": "Trojan Horse",
+              "definitionId": 518,
+              "type": "operation",
+              "subtypes": [],
+              "rulesText": "Play only if Runner stole any agendas during his or her last turn. Give Runner a tag.",
+              "cost": 2,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 2
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c38l",
+              "known": true,
+              "title": "Chicago Branch",
+              "definitionId": 524,
+              "type": "asset",
+              "subtypes": [
+                "asset"
+              ],
+              "rulesText": "A, [3]: Add two advancement counters to an installed card that can be advanced.",
+              "rezCost": 2,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 1,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37y",
+              "known": true,
+              "title": "BBS Whispering Campaign",
+              "definitionId": 521,
+              "type": "asset",
+              "subtypes": [
+                "advertisement"
+              ],
+              "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 4,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c379",
+              "known": true,
+              "title": "Trojan Horse",
+              "definitionId": 518,
+              "type": "operation",
+              "subtypes": [],
+              "rulesText": "Play only if Runner stole any agendas during his or her last turn. Give Runner a tag.",
+              "cost": 2,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 2
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3e5",
+              "known": true,
+              "title": "Rockerboy Promotion",
+              "definitionId": 549,
+              "type": "asset",
+              "subtypes": [
+                "advertisement"
+              ],
+              "rulesText": "Put [15] from the bank on Rockerboy Promotion when you rez it. When all the bits have been removed, trash Rockerboy Promotion. A: Take [3] from Rockerboy Promotion.",
+              "rezCost": 4,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 3,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c2xy",
+              "known": true,
+              "title": "Rex",
+              "definitionId": 476,
+              "type": "ice",
+              "subtypes": [
+                "pit_bull",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trace 3 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+              "rezCost": 4,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 3,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c33p",
+              "known": true,
+              "title": "Efficiency Experts",
+              "definitionId": 502,
+              "type": "operation",
+              "subtypes": [
+                "transactions"
+              ],
+              "rulesText": "Gain 3.",
+              "cost": 0,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 0
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37x",
+              "known": true,
+              "title": "BBS Whispering Campaign",
+              "definitionId": 521,
+              "type": "asset",
+              "subtypes": [
+                "advertisement"
+              ],
+              "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 4,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c2sm",
+              "known": true,
+              "title": "Fang",
+              "definitionId": 452,
+              "type": "ice",
+              "subtypes": [
+                "pit_bull",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trace 4 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+              "rezCost": 5,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3g5",
+              "known": true,
+              "title": "Vacant Soulkiller",
+              "definitionId": 558,
+              "type": "asset",
+              "subtypes": [
+                "ambush"
+              ],
+              "rulesText": "You may advance Vacant Soulkiller before and after you rez it. When Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
+              "rezCost": 2,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3id",
+              "known": true,
+              "title": "Dedicated Response Team",
+              "definitionId": 568,
+              "type": "upgrade",
+              "subtypes": [
+                "ambush"
+              ],
+              "rulesText": "When Runner accesses Dedicated Response Team, it does 3 meat damage. Ignore this effect unless Runner is tagged.",
+              "rezCost": 1,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 2,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c2t1",
+              "known": true,
+              "title": "Fatal Attractor",
+              "definitionId": 454,
+              "type": "ice",
+              "subtypes": [
+                "ap",
+                "black_ice",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.",
+              "rezCost": 1,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3gd",
+              "known": true,
+              "title": "Vapor Ops",
+              "definitionId": 559,
+              "type": "asset",
+              "subtypes": [],
+              "rulesText": "You may advance Vapor Ops before and after you rez it.\nVapor Ops advancement counter: Gain [1].\nA: Move any number of advancement counters from Vapor Ops to another installed card that can be advanced.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 1,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c2xx",
+              "known": true,
+              "title": "Rex",
+              "definitionId": 476,
+              "type": "ice",
+              "subtypes": [
+                "pit_bull",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trace 3 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+              "rezCost": 4,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 3,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c2zh",
+              "known": true,
+              "title": "TKO 2.0",
+              "definitionId": 483,
+              "type": "ice",
+              "subtypes": [
+                "ap",
+                "knockout",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] End the run, and Runner forgoes his or her next action.",
+              "rezCost": 7,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3kt",
+              "known": true,
+              "title": "Rio de Janeiro City Grid",
+              "definitionId": 579,
+              "type": "upgrade",
+              "subtypes": [
+                "random",
+                "region"
+              ],
+              "rulesText": "Roll a die whenever Runner passes a piece of rezzed ice during a run on this fort. On a 1, end the run.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+              "rezCost": 1,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 6,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c2tp",
+              "known": true,
+              "title": "Fire Wall",
+              "definitionId": 457,
+              "type": "ice",
+              "subtypes": [
+                "wall"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 5,
+              "rezzed": false,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp"
+            }
+          ]
+        },
+        {
+          "id": "r1",
+          "label": "Remote 1",
+          "ice": [
+            {
+              "instanceId": "c2x1",
+              "known": true,
+              "title": "Pocket Virtual Reality",
+              "definitionId": 472,
+              "type": "ice",
+              "subtypes": [
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\n[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\nWhenever Pocket Virtual Reality is encountered, gain [4]. Use these bits only to pay for the above traces. When the encounter ends, return to the bank any of the [4] you did not spend.",
+              "rezCost": 7,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2x1",
+                "iceDefinitionId": 472,
+                "effectiveStrength": 4,
+                "encounterStrength": 4,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "initiate_trace",
+                    "traceLimit": 6,
+                    "traceSuccessEffect": {
+                      "type": "add_tag",
+                      "amount": 1
+                    },
+                    "sourceDefinitionId": 472,
+                    "sourceTitle": "Pocket Virtual Reality"
+                  },
+                  {
+                    "id": "1",
+                    "type": "initiate_trace",
+                    "traceLimit": 6,
+                    "traceSuccessEffect": {
+                      "type": "add_tag",
+                      "amount": 1
+                    },
+                    "sourceDefinitionId": 472,
+                    "sourceTitle": "Pocket Virtual Reality"
+                  }
+                ],
+                "encounterTemporaryTraceCredits": 4
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2x1",
+                "targetServerId": "r1",
+                "projectedServerId": "r1",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            },
+            {
+              "instanceId": "c2z9",
+              "known": true,
+              "title": "Sleeper",
+              "definitionId": 482,
+              "type": "ice",
+              "subtypes": [
+                "code_gate"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 1,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 1,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2z9",
+                "iceDefinitionId": 482,
+                "effectiveStrength": 1,
+                "encounterStrength": 1,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 482,
+                    "sourceTitle": "Sleeper"
+                  }
+                ]
+              },
+              "effectiveRezResourceExchangeQuote": {
+                "context": "installed",
+                "cardId": "c2z9",
+                "targetServerId": "r1",
+                "projectedServerId": "r1",
+                "expiresAtStateVersion": 338,
+                "complete": false,
+                "reason": "not_current_approached_ice"
+              }
+            }
+          ],
+          "root": [
+            {
+              "instanceId": "c37z",
+              "known": true,
+              "title": "BBS Whispering Campaign",
+              "definitionId": 521,
+              "type": "asset",
+              "subtypes": [
+                "advertisement"
+              ],
+              "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 4,
+              "counters": {
+                "bit": 12
+              },
+              "counterDisplays": [
+                {
+                  "id": "stored_credits",
+                  "amount": 12,
+                  "displayKind": "stored_credits",
+                  "label": "Credits",
+                  "ariaLabel": "12 gespeicherte Credits",
+                  "counterType": "bit",
+                  "usageHint": "spendable",
+                  "creditPool": {
+                    "kind": "stored_credit"
+                  }
+                }
+              ],
+              "owner": "corp",
+              "controller": "corp"
+            }
+          ]
+        }
+      ],
+      "corpMandatoryBaseDrawQuote": {
+        "baseCount": 1,
+        "virusDrawCount": 0
+      },
+      "corpCentralAccessQuotes": [
+        {
+          "serverId": "hq",
+          "stateVersion": 338,
+          "complete": true,
+          "effectiveAccessCount": 2,
+          "isMultiaccess": true,
+          "sourceDefinitionIds": [
+            341
+          ],
+          "serverBoundEffects": []
+        },
+        {
+          "serverId": "rd",
+          "stateVersion": 338,
+          "complete": true,
+          "effectiveAccessCount": 1,
+          "isMultiaccess": false,
+          "sourceDefinitionIds": [],
+          "serverBoundEffects": []
+        }
+      ],
+      "specialZones": {
+        "setAside": [],
+        "removedFromGame": [],
+        "setAsideCount": 0,
+        "removedFromGameCount": 0
+      },
+      "deckMetadata": {
+        "own": {
+          "side": "corp",
+          "identityCardId": 3,
+          "deckName": "Cheap Bag of Tricks",
+          "cardPoolSnapshotId": "card-snapshot-0.8",
+          "cardPoolVersion": "private-local-onr-v1",
+          "formatProfileId": "netgrid_private_local_v1",
+          "formatProfileVersion": "1.3.0",
+          "deckHash": "fnv1a:1657f915"
+        },
+        "opponent": {
+          "side": "runner",
+          "identityCardId": 587,
+          "deckName": "Ghost Circuit",
+          "cardPoolSnapshotId": "card-snapshot-0.8",
+          "cardPoolVersion": "private-local-onr-v1",
+          "formatProfileId": "netgrid_private_local_v1",
+          "formatProfileVersion": "1.3.0",
+          "deckHash": "fnv1a:8b843a13"
+        }
+      },
+      "winner": null,
+      "agendaPointsToWin": 7,
+      "publicEvents": [],
+      "legalActions": []
+    },
+    "legalActions": [
+      {
+        "actionId": "cb",
+        "side": "corp",
+        "type": "gain_credit",
+        "label": "1 Credit nehmen",
+        "source": "basic_action",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "gainCreditsAmount": 1
+        }
+      },
+      {
+        "actionId": "c8",
+        "side": "corp",
+        "type": "draw_card",
+        "label": "Karte ziehen",
+        "source": "basic_action",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338
+      },
+      {
+        "actionId": "cc.c2hh.new_remote.c2hh",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in neuem Remote installieren",
+        "source": "c2hh",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "new_remote",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2hh",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "new_remote",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 4,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 2,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "effectKind": "install_card",
+          "cardId": "c2hh"
+        }
+      },
+      {
+        "actionId": "cc.c2hh.r1.c2hh",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in Remote 1 installieren",
+        "source": "c2hh",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "r1",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2hh",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "r1",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 4,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 2,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "rootReplacement": "asset_to_agenda",
+          "effectKind": "install_card",
+          "cardId": "c2hh"
+        }
+      },
+      {
+        "actionId": "cc.c2mt.new_remote.c2mt",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in neuem Remote installieren",
+        "source": "c2mt",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "new_remote",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2mt",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "new_remote",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 3,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 1,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "effectKind": "install_card",
+          "cardId": "c2mt"
+        }
+      },
+      {
+        "actionId": "cc.c2mt.r1.c2mt",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in Remote 1 installieren",
+        "source": "c2mt",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "r1",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2mt",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "r1",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 3,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 1,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "rootReplacement": "asset_to_agenda",
+          "effectKind": "install_card",
+          "cardId": "c2mt"
+        }
+      },
+      {
+        "actionId": "cc.c2kt.new_remote.c2kt",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in neuem Remote installieren",
+        "source": "c2kt",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "new_remote",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2kt",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "new_remote",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 4,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 2,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "effectKind": "install_card",
+          "cardId": "c2kt"
+        }
+      },
+      {
+        "actionId": "cc.c2kt.r1.c2kt",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in Remote 1 installieren",
+        "source": "c2kt",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "r1",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2kt",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "r1",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 4,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 2,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "rootReplacement": "asset_to_agenda",
+          "effectKind": "install_card",
+          "cardId": "c2kt"
+        }
+      },
+      {
+        "actionId": "cc.c2o5.new_remote.c2o5",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in neuem Remote installieren",
+        "source": "c2o5",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "new_remote",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2o5",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "new_remote",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 4,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 2,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "effectKind": "install_card",
+          "cardId": "c2o5"
+        }
+      },
+      {
+        "actionId": "cc.c2o5.r1.c2o5",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in Remote 1 installieren",
+        "source": "c2o5",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "r1",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2o5",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "r1",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 4,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 2,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "rootReplacement": "asset_to_agenda",
+          "effectKind": "install_card",
+          "cardId": "c2o5"
+        }
+      },
+      {
+        "actionId": "cc.c2ku.new_remote.c2ku",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in neuem Remote installieren",
+        "source": "c2ku",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "new_remote",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2ku",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "new_remote",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 4,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 2,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "effectKind": "install_card",
+          "cardId": "c2ku"
+        }
+      },
+      {
+        "actionId": "cc.c2ku.r1.c2ku",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in Remote 1 installieren",
+        "source": "c2ku",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "r1",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2ku",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "r1",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 4,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 2,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "rootReplacement": "asset_to_agenda",
+          "effectKind": "install_card",
+          "cardId": "c2ku"
+        }
+      },
+      {
+        "actionId": "cc.c2i5.new_remote.c2i5",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in neuem Remote installieren",
+        "source": "c2i5",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "new_remote",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2i5",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "new_remote",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 5,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 3,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "effectKind": "install_card",
+          "cardId": "c2i5"
+        }
+      },
+      {
+        "actionId": "cc.c2i5.r1.c2i5",
+        "side": "corp",
+        "type": "install_card",
+        "label": "Karte in Remote 1 installieren",
+        "source": "c2i5",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "serverId": "r1",
+          "placement": "root",
+          "agendaInstallScoreHorizonQuoteSchemaVersion": "corp-agenda-install-score-horizon-quote-v1",
+          "agendaInstallScoreHorizonQuoteComplete": true,
+          "agendaInstallScoreHorizonQuoteCardId": "c2i5",
+          "agendaInstallScoreHorizonQuoteTargetServerId": "r1",
+          "agendaInstallScoreHorizonQuoteExpiresAtStateVersion": 338,
+          "agendaInstallScoreHorizonQuoteAdvancementRequirement": 5,
+          "agendaInstallScoreHorizonQuoteMaximumCurrentTurnAdvances": 2,
+          "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn": 3,
+          "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks": 3,
+          "rootReplacement": "asset_to_agenda",
+          "effectKind": "install_card",
+          "cardId": "c2i5"
+        }
+      },
+      {
+        "actionId": "c1.c37z.c37z.activated.635",
+        "side": "corp",
+        "type": "activated_card_ability",
+        "label": "BBS Whispering Campaign: bis zu 2 gehostete Credits nehmen",
+        "source": "c37z",
+        "timingPoint": "corp_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "abilityRef": {
+          "sourceCardInstanceId": "c37z",
+          "sourceAbilityId": 635
+        },
+        "visibility": "public",
+        "expiresAtStateVersion": 338,
+        "payload": {
+          "effectKind": "gain_credits",
+          "cardImplementationTakesHostedCredits": true,
+          "hostedCreditTakeAmount": 2,
+          "hostedCreditTakeMode": "up_to_amount_if_available",
+          "cardId": "c37z",
+          "gainCreditsAmount": 2,
+          "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
+          "cardImplementationAbilityId": 635,
+          "cardImplementationAbilityKey": "abilities_activated_corp_main_take_hosted_credits"
+        }
+      },
+      {
+        "actionId": "c9",
+        "side": "corp",
+        "type": "end_turn",
+        "label": "Zug beenden",
+        "source": "game_rule",
+        "timingPoint": "corp_action.main",
+        "costs": [],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 338
+      }
+    ],
+    "eventTail": [
+      {
+        "eventId": 338,
+        "type": "end_turn",
+        "stateVersionBefore": 336,
+        "stateVersionAfter": 337,
+        "turnSerial": 40,
+        "stateHashAfter": "fnv1a:c19a9483",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 339,
+        "type": "mandatory_draw",
+        "stateVersionBefore": 337,
+        "stateVersionAfter": 338,
+        "turnSerial": 40,
+        "stateHashAfter": "fnv1a:3bfac906",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "mandatory_draw",
+          "label": "Korp Pflichtkarte ziehen",
+          "corpMandatoryDraw": true,
+          "corpMandatoryDrawCompleted": true,
+          "corpMandatoryCardCount": 1,
+          "corpMandatoryAdditionalCardCount": 0,
+          "corpMandatoryTotalBaseDrawCount": 1,
+          "corpMandatoryAgendaCardCount": 0,
+          "corpMandatoryOptionalAgendaCardCount": 0,
+          "corpMandatorySkivvissCardCount": 0,
+          "corpMandatoryAdditionalSourceCount": 0,
+          "corpMandatoryAdditionalSourceDefinitionIds": "",
+          "corpHqCountBefore": 5,
+          "corpHqCountAfter": 6,
+          "corpRdDrawnToHqCount": 1,
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      }
+    ]
+  }
+}

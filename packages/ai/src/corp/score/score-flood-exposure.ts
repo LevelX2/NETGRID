@@ -16,7 +16,10 @@ import { actionMatchesCurrentDecision } from "../../actions/current-legal-action
 import { actionClickCost, actionCreditCost } from "../../runtime/action-cost";
 import { randomBreakOrDamageRiskProfileForDefinitionId } from "../../actions/risk-action-projection";
 import { corpGuaranteedOnPlayAdvancementCountersPerTarget } from "../../runtime/corp-canonical-card-facts";
-import { assessBestFundedCorpScoreProtection } from "../../runtime/corp-funded-score-protection";
+import {
+  assessBestFundedCorpScoreProtection,
+  type CorpFundedRemoteAccessRiskNeed,
+} from "../../runtime/corp-funded-score-protection";
 import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-heap-breaker-preparation";
 import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
@@ -26,6 +29,48 @@ import {
   requireVisibleAgendaAdvancementRequirement,
   requireVisibleAgendaPoints,
 } from "../../runtime/visible-agenda-facts";
+
+/** The emergency score owner may replace an asset behind funded ICE when
+ * the imminent discard would give away the game in open Archives. Use the
+ * score protection quote for the exact post-replacement root. */
+export function corpForcedAgendaReplacementHasExactDefense(
+  input: AiDecisionInput,
+  serverId: string,
+  need: CorpFundedRemoteAccessRiskNeed | undefined,
+): boolean {
+  const view = input.playerView;
+  const archives = view.servers.find((server) => server.id === "archives");
+  const baseline = need?.baseline;
+  const preparationClicks = view.runnerNextTurnCreditClicks;
+  const runnerRig = view.opponent.rig;
+  if (
+    archives?.ice.length !== 0 ||
+    archives.statuses?.length ||
+    view.own.gripOrHq.some(
+      (agenda) =>
+        view.opponent.agendaPoints + requireVisibleAgendaPoints(input, agenda) <
+        view.agendaPointsToWin,
+    ) ||
+    need?.targetServerId !== serverId ||
+    need.observedAtStateVersion !== view.stateVersion ||
+    baseline?.knowledge !== "known" ||
+    !baseline.preservesScoreCreditReserve ||
+    !baseline.preservesHardClickReserve ||
+    !runnerRig ||
+    !isFiniteNonNegativeInteger(preparationClicks)
+  ) {
+    return false;
+  }
+  const unopposedRunnerCredits =
+    view.opponent.credits +
+    visibleRunnerNextTurnPreparationCreditGain(runnerRig, preparationClicks);
+  const probability = baseline.protection.runnerAccessSuccessProbability;
+  return (
+    probability.numerator < probability.denominator ||
+    baseline.protection.runnerCreditsRemainingOnBestAccessPath <
+      unopposedRunnerCredits
+  );
+}
 
 function isPlainStealableAgenda(
   input: AiDecisionInput,

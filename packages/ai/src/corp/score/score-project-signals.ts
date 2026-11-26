@@ -70,6 +70,7 @@ import { corpScorePriorityClass } from "./corp-score-priority";
 import {
   corpFloodInstallCreatesCombinedTerminalExposure,
   corpForcedAgendaDiscardHasSaferTerminalAlternative,
+  corpForcedAgendaReplacementHasExactDefense,
 } from "./score-flood-exposure";
 import { corpInstalledScoreResourceCost } from "./score-reserve-restoration";
 import {
@@ -431,11 +432,29 @@ export function scoreProjectForCandidate(
       scorelineFeasibility,
       candidate.actionId,
     );
+    const matchpointTarget =
+      input.playerView.own.agendaPoints + agendaPoints >=
+      input.playerView.agendaPointsToWin;
+    const scoreActionSemanticsKnown = hasExactNonNegativeCostProfile(candidate);
+    const protectionNeed =
+      serverId !== undefined && !sameTurnCloseout && scoreActionSemanticsKnown
+        ? corpFundedScoreProtectionNeed(
+            input,
+            candidate,
+            agenda,
+            projectId,
+            serverId,
+            matchpointTarget,
+            // HQ exposure makes installation urgent; only a real completion
+            // deadline reserves every advance in the current turn.
+            scorelineFeasibility?.deadline === "last_draw_window" ||
+              scorelineFeasibility?.deadline === "current_turn_only",
+          )
+        : undefined;
     // A forced agenda discard creates a new, publicly accessible scoring
-    // source in Archives. An empty remote or a fort occupied only by an
-    // Engine-certified empty counter bank keeps the same card concealed and
-    // preserves a bounded score attempt. This is a risky Score
-    // route, never a claim that the Runner cannot steal it.
+    // source in Archives. A legal remote target keeps the same card concealed
+    // and preserves a bounded score attempt. An occupied remote requires a
+    // replaceable counter bank or current funded post-replacement protection.
     const forcedAgendaDiscardRelief =
       input.playerView.own.gripOrHq.length > input.playerView.own.maxHandSize &&
       input.playerView.own.gripOrHq.every((card) =>
@@ -457,12 +476,17 @@ export function scoreProjectForCandidate(
               (card) =>
                 card.known && ["asset", "upgrade"].includes(card.type ?? ""),
             ) &&
-            readCorpCounterBankPreparationQuote(
+            (readCorpCounterBankPreparationQuote(
               input,
               assets[0]!,
               "installed_root",
               server.id,
-            )?.advancementCounters === 0
+            )?.advancementCounters === 0 ||
+              corpForcedAgendaReplacementHasExactDefense(
+                input,
+                server.id,
+                protectionNeed,
+              ))
           );
         })) &&
       (corpAgendaInstallHasCertifiedNearTermScoreHorizon(
@@ -484,25 +508,6 @@ export function scoreProjectForCandidate(
       corpDeckoutAgendaFloodRequiresScoreDevelopment(input) ||
       corpCentralDefenseHqAgendaExposureIsDeadline(centralDefenseAllocation) ||
       forcedAgendaDiscardRelief;
-    const matchpointTarget =
-      input.playerView.own.agendaPoints + agendaPoints >=
-      input.playerView.agendaPointsToWin;
-    const scoreActionSemanticsKnown = hasExactNonNegativeCostProfile(candidate);
-    const protectionNeed =
-      serverId !== undefined && !sameTurnCloseout && scoreActionSemanticsKnown
-        ? corpFundedScoreProtectionNeed(
-            input,
-            candidate,
-            agenda,
-            projectId,
-            serverId,
-            matchpointTarget,
-            // HQ exposure makes installation urgent; only a real completion
-            // deadline reserves every advance in the current turn.
-            scorelineFeasibility?.deadline === "last_draw_window" ||
-              scorelineFeasibility?.deadline === "current_turn_only",
-          )
-        : undefined;
     const residentBoundedStagedScoreWindow =
       serverId !== undefined &&
       serverId !== "new_remote" &&

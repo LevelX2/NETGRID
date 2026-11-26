@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import capture from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta734-forced-agenda-discard.json";
+import replacement from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g8-forced-replacement.json";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -103,5 +104,48 @@ describe("forced agenda discard exposure in P734 G34", () => {
     expect(
       corpForcedAgendaDiscardHasSaferTerminalAlternative(input, agenda),
     ).toBe(false);
+  });
+});
+
+describe("forced agenda relief into an existing replaceable scoring remote", () => {
+  it("recognizes funded access friction behind a legally replaceable asset", () => {
+    const input = structuredClone(
+      replacement.input,
+    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    input.playerView.legalActions = input.legalActions;
+    const install = input.legalActions.find(
+      (action) =>
+        action.payload?.serverId === "r1" &&
+        action.payload?.rootReplacement === "asset_to_agenda" &&
+        action.source === "c2o5",
+    )!;
+    expect(replacement.stateHash).toBe("fnv1a:3bfac906");
+    const route = project(input, install.actionId);
+    expect(route?.protectionNeed?.baseline).toMatchObject({
+      knowledge: "known",
+      preservesScoreCreditReserve: true,
+      protection: {
+        runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
+        runnerCreditsRemainingOnBestAccessPath: 4,
+      },
+    });
+    expect(route).toMatchObject({
+      serverId: "r1",
+      feasible: true,
+      routeAssessment: "corp_forced_agenda_discard_score_attempt",
+    });
+  });
+
+  it("requires a strict existing payment effect before replacing an asset", () => {
+    const input = structuredClone(
+      replacement.input,
+    ) as unknown as AiDecisionInputWithDeckCapabilities;
+    input.playerView.legalActions = input.legalActions;
+    const server = input.playerView.servers.find((s) => s.id === "r1")!;
+    server.ice = [];
+    expect(project(input, "cc.c2o5.r1.c2o5")).toMatchObject({
+      serverId: "r1",
+      feasible: false,
+    });
   });
 });
