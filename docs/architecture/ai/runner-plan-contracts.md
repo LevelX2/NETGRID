@@ -2802,6 +2802,13 @@ mit offenen HQ-Slots kann eine kostenlose, legale Tag-Prävention
 rechtfertigen, sofern die Hand danach ausreicht oder mit einem sicheren
 Draw wieder aufgefüllt werden kann.
 
+Bei der bedingten Folge aus einem verdeckten Tag-Auslöser und einem bekannten
+Schadenspayoff binden Tag und Schaden zwei Aktionen. Der dritte Klick im
+gewöhnlichen Corp-Zug kann über die Basisaktion einen Credit zu derselben
+Folge beitragen. Das zusätzliche Budget gilt für diesen einzelnen Treffer.
+P924 G5/D127 belegt den Credit-Klick vor Audit of Call Records und Scorched
+Earth. Die Schadenskarte war oben auf R&D bekannt.
+
 Eine tatsächlich gesehene Schadensoperation darf einen bedingten Einzelhit
 begründen, wenn eine bekannte Tagquelle im nächsten Corp-Zug ausgelöst und
 finanziert werden kann. Die gesehene Operation bleibt ein Hinweis auf das

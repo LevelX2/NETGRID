@@ -133,16 +133,18 @@ function assessNextCorpTurn(
       planningCardByDefinitionId(card.definitionId)?.engine
         .runnerUtilityLongtail?.kind === "trace_attempts_auto_success_add_tag",
   );
-  const priceTagSource = (source: TagSource) => {
+  const priceTagSource = (source: TagSource, credits: number) => {
     const price = visibleTagSourceCost(
-      view.opponent.credits,
+      credits,
       source,
       automaticTag,
       traceDefense,
     );
     return price ? [{ ...source, ...price }] : [];
   };
-  const pricedSources = tagSources.flatMap(priceTagSource);
+  const pricedSources = tagSources.flatMap((source) =>
+    priceTagSource(source, view.opponent.credits),
+  );
   const incoming = pricedSources.filter(triggerMet);
   const handCount = view.own.gripOrHq.length;
   const readyPrevention = readyMeatDamagePrevention(input);
@@ -219,14 +221,17 @@ function assessNextCorpTurn(
     Math.max(0, damage - readyPrevention);
   // Open HQ slots and a live trigger make one concealed tag plausible.
   // Prepare for a single observed payoff without assuming the Corp has a combo.
+  // One tag and one known payoff leave a basic credit action in the
+  // ordinary Corp turn. This budget applies only to that conditional hit.
+  const possiblePunishBudget = view.opponent.credits + (CORP_ACTIONS - 2);
   const possiblePunishes = possibleSources
-    .flatMap(priceTagSource)
+    .flatMap((source) => priceTagSource(source, possiblePunishBudget))
     .map((source) => ({
       tags: source.tags,
       damage: projectedDamage(
         maximumDamage(
           payoffs,
-          view.opponent.credits - source.credits,
+          possiblePunishBudget - source.credits,
           source.tags - Number(avoidsOneTag),
           1,
         ),
@@ -249,7 +254,9 @@ function assessNextCorpTurn(
     payoffs.length === 0 && hiddenHqCount > 0 && incoming.length > 0
       ? assessObservedPayoff({
           incoming,
-          additionalTags: observedTagSources.flatMap(priceTagSource),
+          additionalTags: observedTagSources.flatMap((source) =>
+            priceTagSource(source, view.opponent.credits),
+          ),
           payoffs: [...observedDefinitions].flatMap((id) => {
             const payoff = fixedTaggedDamageOperation(id);
             return payoff ? [payoff] : [];

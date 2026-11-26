@@ -194,6 +194,25 @@ it("prepares the fifth Grip card at manual D61 when the payoff is known but the 
   ).toBe("runner.pressure_central");
 });
 
+it("prepares the Grip when one Corp credit action funds the concealed-tag punish", () => {
+  const { input, runtime } = capture(preparationFixture);
+  input.playerView.opponent.credits = 6;
+  expect(runnerNextCorpTurnThreat(input)).toMatchObject({
+    incomingMeatDamage: 0,
+    conditionalMeatDamage: 5,
+  });
+  restoreAiRuntimeCheckpoint(input, input.ownDeckSnapshot!.deckSnapshotId, runtime);
+
+  const decision = chooseAiAction(input);
+  expect(decision.fallbackUsed).toBe(false);
+  expect(decision.actionId).toBe("r8");
+  expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+    selectedPlan: { moduleId: "runner.defense_and_recovery" },
+    route: { actionId: "r8", stateVersion: input.playerView.stateVersion },
+  });
+});
+
+
 it.each(["unfunded", "known HQ", "inactive trigger"] as const)(
   "does not prepare for a concealed tag source with %s",
   (variant) => {
