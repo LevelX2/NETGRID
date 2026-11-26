@@ -164,7 +164,7 @@ it("preserves the known mandatory draw buffer after one run", () => {
     .withRunnerCredits(3)
     .withRunnerClicks(2)
     .withRunnerGripSize(0);
-  fixture.withCorpRootOnServer("r1", setup, 0, { faceup: false });
+  fixture.withCorpRemoteRoot("r1", setup);
   for (const definitionId of grip) fixture.withRunnerCardInGrip(definitionId);
   const topIndex = state.corp.rd.findIndex(
     (id) => state.cardInstances[id]?.definitionId === SCORCHED,
