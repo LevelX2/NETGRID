@@ -1024,6 +1024,14 @@ Expositionsquote; die gewöhnliche Reprotektionspflicht außerhalb dieses engen
 Abwurffalls sowie Scorekosten, Verteidigungsreserven und Sofortsiege bleiben
 unverändert. Zwei native Folgeinputs aus Paarung 544 belegen die notwendige
 Kontinuität über den gegnerischen Zug; ein Einzelrestore verbraucht diese Grenze.
+Ein legal gebundener Ersatz eines bekannten Assets zählt bei drohendem
+Sofortverlust durch Agendaabwurf ins offene Archives ebenfalls zum
+Notfallfenster. Die aktuelle Schutzprojektion für den Root nach dem Ersatz
+muss die Wertungsreserve halten und die Zugriffschance oder den frei
+verfügbaren Creditrest des Runners gegenüber dem offenen Zugriff senken.
+Paarung 926, Spiel 8, D339 belegt den Ersatz hinter zwei bereits gerezzten
+Schichten bei einem Credit weniger auf dem besten Zugriffspfad.
+
 Beim Überhang von genau einer Agenda verlangt der Score-Owner für die
 Auslage einer frei stehlbaren Siegagenda den regulären Schutz, wenn ein niedrigerer
 Pflichtabwurf unter Matchpoint bleibt und die vorhandene Defense-Quote beide
