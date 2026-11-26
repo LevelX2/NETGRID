@@ -2840,6 +2840,17 @@ bleiben. Offene oder unvollständig gequotete Pfade behalten die bisherige
 Bewertung. Paarung 933/R1/G4 belegt die drei abgegebenen Aktionen,
 den verhinderten Score und den Siegerwechsel im Originalseed.
 
+Bei reinem Thought-Druck schützt der Owner einen kurzen Wertungshorizont
+auch an erreichbarem R&D. Der Purge nimmt dem Runner die Information über
+die oberste Karte. Laufweg und Pflichtziehhorizont hängen weiter vom
+Spielstand ab. Vor höchstens zwei Pflichtdraws verliert dieser Purge
+seinen positiven Wert, wenn der Runner am Matchpoint steht, die Kosten
+in den nächsten Corp-Zug reichen und eine aktuell angebotene
+Remote-Installation eine siegfähige Agenda aus HQ binden kann. Die
+LegalAction belegt den Einstieg. Schutz und tatsächliche Wertung bleiben
+beim Score-Owner. Paarung 934/R2/G17 belegt das verlorene Wertungsfenster
+und zwei ausgeführte Alternativen (SP-936).
+
 ## 6. `corp.economy`
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.
