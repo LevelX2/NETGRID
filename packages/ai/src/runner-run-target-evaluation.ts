@@ -1028,6 +1028,17 @@ function evaluateRunnerRunTarget(
     payoff.knownAccessState !== "known_no_current_payoff" &&
     params.input.playerView.own.agendaPoints >=
       params.input.playerView.agendaPointsToWin - 2;
+  // The reserve uses Grip after damage already accounted for by the path.
+  const randomBreakEncounterHandBuffer =
+    randomBreakOrDamageRiskAssessment &&
+    randomBreakOrDamageRiskAssessment.unbrokenEncounterDamageLikely > 0
+      ? Math.max(
+          0,
+          randomBreakOrDamageRiskAssessment.maxSingleFailureDamage +
+            randomBreakOrDamageRiskAssessment.unbrokenEncounterDamageLikely -
+            visibleDamageProjection.projectedDamage,
+        )
+      : 0;
   const prerunReserveQuote = quoteRunnerPrerunReserve({
     input: params.input,
     deckCapabilities: params.deckCapabilities,
@@ -1047,9 +1058,12 @@ function evaluateRunnerRunTarget(
     visibleDuringRunRezSupport,
     runnerGripCount: visibleDamageProjection.projectedHandAfterDamage,
     projectedKnownDamage: visibleDamageProjection.projectedDamage,
-    requiredNextEncounterHandBuffer: path.deferredNextEncounterDamage?.length
-      ? (visibleLethalIceDamage?.requiredHandFloor ?? 0)
-      : 0,
+    requiredEncounterHandBuffer: Math.max(
+      randomBreakEncounterHandBuffer,
+      path.deferredNextEncounterDamage?.length
+        ? (visibleLethalIceDamage?.requiredHandFloor ?? 0)
+        : 0,
+    ),
   });
   // The unknown remainder requires both liquid credits and a surviving grip.
   // Known damage avoidance may spend only the money outside that same reserve.
@@ -2282,7 +2296,7 @@ function quoteRunnerPrerunReserve(params: {
   visibleDuringRunRezSupport: boolean;
   runnerGripCount: number;
   projectedKnownDamage: number;
-  requiredNextEncounterHandBuffer: number;
+  requiredEncounterHandBuffer: number;
   knownPathHasGuaranteedAccess: boolean;
 }): RunnerPrerunReserveQuote {
   const installedBreakers =
@@ -2430,7 +2444,7 @@ function quoteRunnerPrerunReserve(params: {
     riskCreditBuffer: params.unrezzedIceRiskCreditBuffer,
     runnerGripCount: params.runnerGripCount,
     requiredAccessHandBuffer: Math.max(
-      params.requiredNextEncounterHandBuffer,
+      params.requiredEncounterHandBuffer,
       requiredUnknownAccessBuffer,
       requiredObservedAccessBuffer,
       requiredAdvancedRemoteAccessBuffer,

@@ -5,10 +5,13 @@ import {
 } from "@netgrid/shared";
 import {
   apply,
+  putCorpRootInRemote,
+  scoreCorpAgendaForTest,
   toRunnerTurn,
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
+import { quoteRunnerRunTarget } from "../runner-run-target-evaluation";
 import { buildAiDecisionInput } from "../runtime/ai-decision-input";
 import { currentRunRemainingIce } from "../runtime/current-encounter";
 import { releaseAiMatchRuntime } from "../runtime/match-runtime-memory";
@@ -280,4 +283,96 @@ describe("random break after the outer lock is rezzed", () => {
       }
     },
   );
+});
+
+it("draws to cover a failed random break and direct damage in the same terminal encounter", () => {
+  const shotgunWire = 481;
+  const dataWall = 449;
+  const corporateRetreat = 407;
+  const projectVenice = 65;
+  const projectZurich = 66;
+  const runnerDeck = deckWith(ORIGINALSET_DEFAULT_DECKS.runner, [BLINK]);
+  const corpDeck = deckWith(ORIGINALSET_DEFAULT_DECKS.corp, [
+    shotgunWire,
+    dataWall,
+    corporateRetreat,
+    projectVenice,
+    projectZurich,
+  ]);
+  const state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: "same-encounter-damage-before-terminal-contest",
+      runnerDeck,
+      corpDeck,
+      traceRulesProfile: "modern_open",
+    }),
+  );
+  scoreCorpAgendaForTest(state, projectVenice);
+  scoreCorpAgendaForTest(state, projectZurich);
+  const agenda = putCorpRootInRemote(state, corporateRetreat);
+  state.cardInstances[agenda]!.advancementCounters = 3;
+  RealEngineFixtureBuilder.forState(state)
+    .withRunnerCredits(4)
+    .withCorpCredits(1)
+    .withRunnerProgramInstalled(BLINK)
+    .withCorpIceOnServer("r1", dataWall)
+    .withRezzedCorpIceOnServer("r1", shotgunWire)
+    .withRunnerGripSize(4);
+  state.runner.clicks = 2;
+  const context = {
+    difficulty: "hard" as const,
+    ownDeckSnapshot: {
+      deckSnapshotId: "same-encounter-damage-before-terminal-contest",
+      side: "runner" as const,
+      cards: runnerDeck.cards.map(({ id, quantity }) => ({
+        cardId: id,
+        quantity,
+      })),
+    },
+  };
+  const input = buildAiDecisionInput(state, "runner", context);
+  expect(input.playerView.own.gripOrHq.length).toBe(4);
+  expect(
+    input.playerView.servers.find((server) => server.id === "r1")?.ice.at(-1),
+  ).toMatchObject({ definitionId: shotgunWire, rezzed: true });
+  const run = input.legalActions.find(
+    (action) => action.type === "start_run" && action.payload?.serverId === "r1",
+  )!;
+  const draw = input.legalActions.find((action) => action.type === "draw_card")!;
+  const quote = quoteRunnerRunTarget({
+    input,
+    runActionId: run.actionId,
+    targetServerId: "r1",
+  })!;
+  expect(quote.target.randomBreakOrDamageRiskAssessment).toMatchObject({
+    unbrokenEncounterDamageLikely: 2,
+    maxSingleFailureDamage: 3,
+    blockedByHandBuffer: true,
+  });
+  expect(quote.target.prerunReserveQuote).toMatchObject({
+    riskTolerance: "terminal_remote_last_chance",
+    requiredHandBuffer: 5,
+    handBufferGap: 1,
+  });
+  const decision = chooseAiAction(input);
+  expect(decision.actionId).toBe(draw.actionId);
+  expect(decision.decisionDebug?.planKind).toBe("runner.defense_and_recovery");
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+
+  const drawn = apply(state, "runner", (action) => action.type === "draw_card");
+  const prepared = buildAiDecisionInput(drawn, "runner", context);
+  const preparedQuote = quoteRunnerRunTarget({
+    input: prepared,
+    runActionId: run.actionId,
+    targetServerId: "r1",
+  })!;
+  expect(preparedQuote.target.prerunReserveQuote).toMatchObject({
+    requiredHandBuffer: 5,
+    handBufferGap: 0,
+  });
+  expect(preparedQuote.target.randomBreakOrDamageRiskAssessment).toMatchObject({
+    survivesOneFailedUse: true,
+    blockedByHandBuffer: false,
+  });
+  releaseAiMatchRuntime(input.matchId!);
 });
