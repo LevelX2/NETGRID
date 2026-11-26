@@ -2806,7 +2806,10 @@ Prüfung. Bei einem einzelnen Run stützt eine bereits beobachtete passende
 Tag-Operation die Prüfung. Ein erfüllter Run-Auslöser reicht ebenfalls, um im
 letzten Klick einen bestehenden Grip-Puffer zu erhalten, wenn der bekannte
 Pflichtdraw genau so viel Schaden ermöglicht, wie Karten im Grip liegen.
-P935 G29/D17 belegt den Fall mit Chance Observation und Scorched Earth.
+Defense stellt in diesem Zugendfenster auch freiwillige Runs mit ungeklärtem
+Zugriffswert zurück. Die übliche Ausnahme für konkret dringende Runs gilt
+weiter. P935 G29/D17 belegt die Installation und den Run auf das verdeckte
+Setup! vor Chance Observation und Scorched Earth.
 Die Einschätzung bleibt bedingt und rechnet mit einem finanzierten einzelnen
 Finisher. Ein erfüllter einzelner Tag-Trigger
 mit offenen HQ-Slots kann eine kostenlose, legale Tag-Prävention

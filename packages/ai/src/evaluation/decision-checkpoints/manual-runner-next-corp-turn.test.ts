@@ -126,14 +126,16 @@ it("respects the installed tag shield when the observed backup trace has no trig
 });
 
 it("preserves the known mandatory draw buffer after one run", () => {
+  const setup = 552;
   const corpDeck = {
     ...ORIGINALSET_DEFAULT_DECKS.corp,
     cards: [
       ...ORIGINALSET_DEFAULT_DECKS.corp.cards.filter(
-        ({ id }) => id !== CHANCE && id !== SCORCHED,
+        ({ id }) => ![CHANCE, SCORCHED, setup].includes(id),
       ),
       { id: CHANCE, quantity: 1 },
       { id: SCORCHED, quantity: 1 },
+      { id: setup, quantity: 1 },
     ],
   };
   const raptor = 266;
@@ -162,6 +164,7 @@ it("preserves the known mandatory draw buffer after one run", () => {
     .withRunnerCredits(3)
     .withRunnerClicks(2)
     .withRunnerGripSize(0);
+  fixture.withCorpRootOnServer("r1", setup, 0, { faceup: false });
   for (const definitionId of grip) fixture.withRunnerCardInGrip(definitionId);
   const topIndex = state.corp.rd.findIndex(
     (id) => state.cardInstances[id]?.definitionId === SCORCHED,
@@ -173,6 +176,8 @@ it("preserves the known mandatory draw buffer after one run", () => {
   );
   expect(run).toBeDefined();
   state = execute(state, run!);
+  state = execute(state, legal(state, "runner", "continue_run"));
+  state = execute(state, legal(state, "corp", "decline_rez"));
   state = execute(state, legal(state, "runner", "access_card"));
 
   const input = buildAiDecisionInput(state, "runner", {
@@ -202,6 +207,19 @@ it("preserves the known mandatory draw buffer after one run", () => {
       actionId: install.actionId,
       ownerModuleId: "runner.defense_and_recovery",
       evidenceCode: "runner_last_action_would_lose_next_corp_turn_hand_buffer",
+    }),
+  );
+
+  const speculativeRun = input.legalActions.find(
+    (action) => action.type === "start_run" && action.payload?.serverId === "r1",
+  );
+  expect(speculativeRun).toBeDefined();
+  expect(decision.actionId).not.toBe(speculativeRun!.actionId);
+  expect(decision.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: speculativeRun!.actionId,
+      ownerModuleId: "runner.defense_and_recovery",
+      evidenceCode: "runner_optional_run_would_risk_known_next_corp_turn_hand_buffer",
     }),
   );
 

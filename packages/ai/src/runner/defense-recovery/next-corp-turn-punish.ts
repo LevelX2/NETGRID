@@ -28,6 +28,7 @@ type NextCorpTurnThreat = {
   tagPreventionNeeded: boolean;
   incomingMeatDamage: number;
   conditionalMeatDamage: number;
+  keepKnownDrawBuffer?: true;
   observedPayoffMeatDamage?: number;
   conditionalTagPreventionNeeded: boolean;
   postProtectionMeatDamage: number;
@@ -298,6 +299,9 @@ function assessNextCorpTurn(
     tagPreventionNeeded,
     incomingMeatDamage: projectedDamage(incomingMeatDamage),
     conditionalMeatDamage,
+    ...(keepKnownNextDrawBuffer && conditionalMeatDamage === handCount
+      ? { keepKnownDrawBuffer: true as const }
+      : {}),
     ...(observedPayoffMeatDamage > 0 ? { observedPayoffMeatDamage } : {}),
     conditionalTagPreventionNeeded,
     postProtectionMeatDamage: projectedDamage(repeatTraceDamage),
