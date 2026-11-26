@@ -17,6 +17,7 @@ type BoundStartOfTurnOption = {
   optionId: string;
   sourceCardInstanceId: string;
   orderClass:
+    | "delayed_agenda_score"
     | "random_effect"
     | "credit_loss"
     | "credit_gain"
@@ -83,6 +84,22 @@ function boundStartOfTurnOption(
       card.known !== false &&
       typeof card.definitionId === "number",
   );
+  const delayedAgendaPoints = option.metadata?.runnerStartDelayedAgendaPoints;
+  if (delayedAgendaPoints !== undefined) {
+    if (
+      source ||
+      !Number.isSafeInteger(delayedAgendaPoints) ||
+      delayedAgendaPoints < 0
+    ) {
+      return undefined;
+    }
+    return {
+      optionId: option.id,
+      sourceCardInstanceId: option.value,
+      orderClass: "delayed_agenda_score",
+      amount: delayedAgendaPoints,
+    };
+  }
   if (!source?.definitionId) return undefined;
 
   const profile = runnerStartOfTurnCreditProfile(source.definitionId);
@@ -141,6 +158,8 @@ function runnerStartOrderSourceStateVersion(
 function startOfTurnOrderRank(
   orderClass: BoundStartOfTurnOption["orderClass"],
 ): number {
+  // Resolve a guaranteed scoring effect before other due effects.
+  if (orderClass === "delayed_agenda_score") return 5;
   // Credit losses resolve before gains. The order is neutral while sufficient
   // credits exist and strictly better for the Runner at the zero-credit floor.
   return orderClass === "random_effect"

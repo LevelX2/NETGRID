@@ -1140,6 +1140,8 @@ export type ChoiceOption = {
     placements?: Array<{ title: string; amount: number }>;
     traceCorpPaymentSource?: TraceCorpPaymentSourceOffer;
     postBidTraceLinkDelta?: number;
+    /** Runner-private Engine value of this due, previously accessed agenda in the current start-order choice. */
+    runnerStartDelayedAgendaPoints?: number;
     delayedInstallRemainingCounters?: number;
     /** Engine fact for this exact delayed-install destination; no program is displaced when false. */
     delayedInstallRequiresProgramTrash?: boolean;

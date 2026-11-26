@@ -1,4 +1,22 @@
+import {
+  applyAction,
+  createGameAfterSetup,
+  getPlayerView,
+  hashGameState,
+  replayEvents,
+} from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  ONR_V1_9_9_CORP_DECK,
+  ONR_V1_9_9_RUNNER_DECK,
+  apply,
+  moveRunnerCardToGrip,
+  putCorpRootInRemote,
+  scoreRunnerAgendaForTest,
+  toRunnerTurn,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildAiDecisionInput } from "./ai-decision-input";
 import { describe, expect, it } from "vitest";
 
 import { selectedRunnerStartOfTurnOrderChoiceOptionId } from "./runner-start-of-turn-order-choice";
@@ -173,5 +191,123 @@ describe("Runner start-of-turn order choice", () => {
       ),
     ).toBe(`source_${firstShellId}`);
     expect(action).toEqual(actionBefore);
+  });
+
+  it("settles an accessed agenda before due hosted credits in the native start window", () => {
+    const runnerDeck = {
+      ...ONR_V1_9_9_RUNNER_DECK,
+      cards: [
+        ...ONR_V1_9_9_RUNNER_DECK.cards,
+        { id: 386, quantity: 1 },
+      ],
+    };
+    let state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "runner-start-delayed-agenda",
+        runnerDeck,
+        corpDeck: {
+          ...ONR_V1_9_9_CORP_DECK,
+          cards: [
+            ...ONR_V1_9_9_CORP_DECK.cards,
+            { id: 411, quantity: 2 },
+            { id: 432, quantity: 1 },
+          ],
+        },
+        agendaPointsToWin: 7,
+      }),
+    );
+    scoreRunnerAgendaForTest(state, 411);
+    scoreRunnerAgendaForTest(state, 411);
+    expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
+    const resourceId = moveRunnerCardToGrip(state, 386);
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "install_card" && action.payload?.cardId === resourceId,
+    );
+    const schemeId = putCorpRootInRemote(state, 563);
+    const agendaId = putCorpRootInRemote(state, 432);
+    state.delayedAccessEffects = [
+      {
+        kind: "delayed_agenda_access_replacement",
+        agendaId,
+        serverId: "r1",
+        sourceDefinitionId: 563,
+        sourceCardInstanceId: schemeId,
+        resolveAt: "runner_start_turn",
+      },
+    ];
+
+    state = toRunnerTurn(
+      apply(state, "runner", (action) => action.type === "end_turn"),
+    );
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: runnerDeck.id,
+        side: "runner",
+        cards: runnerDeck.cards.map(({ id, quantity }) => ({
+          cardId: id,
+          quantity,
+        })),
+      },
+    });
+    const choice = input.playerView.pendingChoice!;
+    const action = input.legalActions[0]!;
+    const agendaOption = choice.options.find((option) => option.value === agendaId);
+    expect(choice.source).toBe("runner_start.order:" + state.stateVersion);
+    expect(input.legalActions.map((offer) => offer.actionId)).toEqual(["rn"]);
+    expect(choice.options.map((option) => option.value)).toEqual(
+      expect.arrayContaining([agendaId, resourceId]),
+    );
+    expect(getPlayerView(state, "corp").pendingChoice).toBeUndefined();
+    expect(JSON.stringify(state.eventLog.at(-1)?.publicPayload)).not.toContain(
+      "runnerStartDelayedAgendaPoints",
+    );
+
+    const decision = chooseAiAction(input);
+    expect(agendaOption?.metadata?.runnerStartDelayedAgendaPoints).toBe(4);
+    expect(decision.actionId).toBe("rn");
+    expect(decision.selectedChoices).toEqual({
+      choiceId: choice.choiceId,
+      selectedOptionIds: [agendaOption!.id],
+    });
+    expect(
+      decision.decisionDebug?.planFirstDecision?.executionOrigin,
+    ).toMatchObject({
+      rootPlanInstanceId: "rules",
+      leafPlanInstanceId: "rules.window_resolution",
+      windowKind: "mandatory_choice",
+      stateVersion: state.stateVersion,
+    });
+
+    const unquotedChoice = structuredClone(choice);
+    delete unquotedChoice.options.find((option) => option.value === agendaId)!.metadata;
+    expect(
+      selectedRunnerStartOfTurnOrderChoiceOptionId(
+        input,
+        action,
+        unquotedChoice,
+        unquotedChoice.options,
+      ),
+    ).toBeUndefined();
+
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: decision.actionId!,
+      clientKnownStateVersion: state.stateVersion,
+      selectedChoices: decision.selectedChoices,
+    });
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.state.runner.scoreArea).toContain(agendaId);
+    expect(result.state.winner).toBe("runner");
+    const replay = replayEvents(
+      state,
+      result.state.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashGameState(replay.state)).toBe(hashGameState(result.state));
   });
 });

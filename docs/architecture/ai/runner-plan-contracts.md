@@ -4507,6 +4507,15 @@ nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Paarung 561
 prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
 
+Im Regelfenster zum Beginn des Runner-Zugs kann neben Effekten des Rigs
+eine zuvor im Zugriff verzögerte Agenda-Wertung fällig sein. Die Engine
+quotiert ihre Punkte ausschließlich an der angebotenen Option des Runners,
+solange die bereits zugegriffene Agenda im gebundenen Remote noch fällig ist.
+`rules.window_resolution` ordnet diese Option vor den übrigen profilierten
+Starteffekten ein. Action, Choice, Options-ID und StateVersion bleiben
+gebunden. Ein unvollständiges Quellenprofil bleibt ein strukturierter
+Auflösungsfehler. Paarung 934/G37/D513 belegt den Pfad (SP-935).
+
 Eine angebotene Tag-Vermeidung kann eine installierte Quelle für
 Meat-Schadensprävention opfern. Die Engine kennzeichnet die konkrete Option,
 wenn die Prävention gerade nutzbar ist und die Tag-Reaktion den Runner
