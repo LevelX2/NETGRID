@@ -2830,6 +2830,16 @@ kritischer Druck gemeldet. Sofortige Score-Konversion und eine zu kurze
 Restlaufzeit bleiben Gegenargumente, ohne den Counter als wirkungslos zu
 klassifizieren.
 
+Stehen beide Seiten einen Punkt vor dem Sieg und bleiben höchstens zwei
+Pflichtdraws, prüft der Owner einen reinen Highlighter-Purge vor dem
+Übertrag der Aktionsschuld. Ist das bekannte R&D vollständig gerezzt
+und nach verfügbaren öffentlichen Breakern und Vorbereitungscredits
+geschlossen, entfällt der positive Wert dieses Purges im aktuellen
+Fenster. Damit können die Aktionen des nächsten Wertungszuges erhalten
+bleiben. Offene oder unvollständig gequotete Pfade behalten die bisherige
+Bewertung. Paarung 933/R1/G4 belegt die drei abgegebenen Aktionen,
+den verhinderten Score und den Siegerwechsel im Originalseed.
+
 ## 6. `corp.economy`
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.

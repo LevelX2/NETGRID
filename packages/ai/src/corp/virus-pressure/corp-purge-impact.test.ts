@@ -6,15 +6,18 @@ import {
   getPlayerView,
 } from "@netgrid/engine";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { scoreCorpAgendaForTest } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { instantiatePlanProposal } from "../../plans/plan-instance";
 import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
 import { createCorpVirusPressureModule } from "./virus-pressure-plan-module";
 import { buildCorpVirusPressureSignals } from "./virus-pressure-signals";
-import type {
-  AiDecisionInput,
-  CardInstanceId,
-  LegalAction,
-  VisibleCard,
+import {
+  ORIGINALSET_DEFAULT_DECKS,
+  type AiDecisionInput,
+  type CardInstanceId,
+  type LegalAction,
+  type VisibleCard,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
@@ -474,3 +477,90 @@ function inputWithRunnerVirusCounters(
   input.eventTail = input.playerView.publicEvents;
   return input;
 }
+
+it("saves the next matchpoint score turn when the only virus pressure needs a closed public R&D route", () => {
+  const highlighter = 148;
+  const corrosion = 141;
+  const codecracker = 226;
+  const krash = 251;
+  const keeper = 464;
+  const razorWire = 474;
+  const corticalScrub = 443;
+  const runnerCards = [highlighter, corrosion, codecracker, krash];
+  const scoredAgendas = [407, 65, 426];
+  const corpCards = [keeper, razorWire, corticalScrub, ...scoredAgendas];
+  const state = createGame({
+    seed: "defer-purge-before-next-matchpoint-score",
+    setupMode: "completed",
+    traceRulesProfile: "modern_open",
+    runnerDeck: {
+      ...ORIGINALSET_DEFAULT_DECKS.runner,
+      cards: [
+        ...ORIGINALSET_DEFAULT_DECKS.runner.cards.filter(
+          ({ id }) => !runnerCards.includes(id),
+        ),
+        ...runnerCards.map((id) => ({ id, quantity: 1 })),
+      ],
+    },
+    corpDeck: {
+      ...ORIGINALSET_DEFAULT_DECKS.corp,
+      cards: [
+        ...ORIGINALSET_DEFAULT_DECKS.corp.cards.filter(
+          ({ id }) => !corpCards.includes(id),
+        ),
+        ...corpCards.map((id) => ({
+          id,
+          quantity: scoredAgendas.includes(id) ? 2 : 1,
+        })),
+      ],
+    },
+  });
+  state.activeSide = "corp";
+  state.phase = "corp_action_phase";
+  state.timingPoint = "corp_action.main";
+  state.corp.clicks = 1;
+  for (const agenda of scoredAgendas) {
+    scoreCorpAgendaForTest(state, agenda);
+    const stolen = scoreCorpAgendaForTest(state, agenda);
+    state.corp.scoreArea.pop();
+    state.runner.scoreArea.push(stolen);
+    const card = state.cardInstances[stolen]!;
+    card.controller = "runner";
+    card.zone = { side: "runner", zone: "scoreArea" };
+  }
+  state.purgeableRunnerVirusCounters = { corp: { highlighter: 2 } };
+  RealEngineFixtureBuilder.forState(state)
+    .withCorpCredits(5)
+    .withRunnerCredits(4)
+    .withRunnerProgramInstalled(highlighter)
+    .withRunnerProgramInstalled(corrosion)
+    .withRunnerProgramInstalled(codecracker)
+    .withRunnerProgramInstalled(krash)
+    .withRezzedCorpIceOnServer("rd", keeper)
+    .withRezzedCorpIceOnServer("rd", razorWire)
+    .withRezzedCorpIceOnServer("rd", corticalScrub);
+  const discarded = state.corp.rd.splice(2);
+  state.corp.archives.push(...discarded);
+  for (const cardId of discarded) {
+    const card = state.cardInstances[cardId]!;
+    card.zone = { side: "corp", zone: "archives" };
+    card.faceup = false;
+  }
+  const signals = () => buildCorpVirusPressureSignals({
+    ...inputWithVirusCounters(0),
+    matchId: state.matchId,
+    seed: state.seed,
+    playerView: getPlayerView(state, "corp"),
+    legalActions: getLegalActions(state, "corp"),
+  });
+  expect(signals().find((signal) => signal.actionId === "ck")).toMatchObject({
+    virusCounters: 2,
+    purgeUseful: false,
+  });
+
+  state.runner.credits = 30;
+  expect(signals().find((signal) => signal.actionId === "ck")).toMatchObject({
+    virusCounters: 2,
+    purgeUseful: true,
+  });
+});
