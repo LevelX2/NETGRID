@@ -293,10 +293,12 @@ describe("Runner start-of-turn order choice", () => {
       ),
     ).toBeUndefined();
 
+    if (!decision.actionId || !decision.selectedChoices)
+      throw new Error("Expected a complete start-of-turn choice.");
     const result = applyAction(state, {
       matchId: state.matchId,
       side: "runner",
-      actionId: decision.actionId!,
+      actionId: decision.actionId,
       clientKnownStateVersion: state.stateVersion,
       selectedChoices: decision.selectedChoices,
     });
