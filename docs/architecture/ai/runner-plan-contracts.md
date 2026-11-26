@@ -51,15 +51,15 @@ verwenden. Der aktuelle Runpfad erhält Profil und öffentlichen Run-Linkbonus
 dieselbe Regelsemantik. Dies verändert keinen Informationszweck oder dessen
 Budgetgrenze.
 
-Bei einem optionalen Central-Run mit der letzten Aktion bleibt die
-Schadenssicherheit am ersten gerezzten ICE vom zufälligen Zugriffserfolg
-getrennt. Trägt eine noch nicht gewürfelte Breakerstärke den Pfad, quotiert
-die bestehende Runzielbewertung vor der Zulassung den veröffentlichten
-Mindestwurf für die erste Core-Subroutine einschließlich verfügbarer
-Break-Zahlungsmittel und Prävention. Ein dadurch tödliches Handlimit sperrt
-diesen Run. Paarung 937, Spiel 10, Entscheidung 340 bindet den nativen
-Fehlpfad. Reguläre Zugriffe mit ausreichendem Mindestwurf oder vorhandener
-Prävention behalten ihre Zulassung.
+Bei direktem Angriff auf HQ oder R&D ohne bestätigtes Agendaziel prüft
+die Runzielbewertung den ersten gerezzten ICE-Kontakt vor dem Start. Trägt
+eine noch nicht gewürfelte Breakerstärke den Zugang, quotiert sie den
+öffentlichen Mindestwurf für die erste Core-Subroutine mit verfügbaren
+Break-Zahlungsmitteln und Prävention. Tödlicher Core Damage sperrt den
+Angriff bereits vor dem Stärkewurf. Die Quote gilt für Basisruns und direkt
+startende Events in der Hauptaktion. Belege sind Paarung 937, Runde 1 G10/D340
+sowie Runde 2 G15/D241 und G19/D259. Ein ausreichend starker Mindestwurf und
+verfügbare Schadensprävention erhalten die ursprüngliche Zugriffsquote.
 
 Bei Central Pressure ist eine vorhandene Liste von `runActionIds` verbindlich.
 Eine leere Liste lässt keine Runroute zu. Nur ohne diese Liste wird eine Route

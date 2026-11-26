@@ -740,20 +740,20 @@ function evaluateRunnerRunTarget(
   );
   const openingIce = projectedServerIce.at(-1);
   const openingSubroutine = openingIce?.effectiveRunQuote?.subroutines[0];
-  // The successful-roll path may list an opening break as paid. Check the
-  // independently funded opening at the minimum roll before admitting an
-  // optional last-click central run. On the first rezzed ICE the Runner
-  // cannot withdraw between a low roll and this mandatory encounter.
-  const lastClickLowRollDamage =
-    actionClickCost === 1 &&
-    params.input.playerView.own.clicks === 1 &&
-    projection.sourceKind === "basic_action" &&
-    projection.structure === "direct_start_run" &&
+  // An entry roll resolves before this rezzed encounter can be withdrawn
+  // from. Price its first damaging subroutine independently of breaks quoted
+  // for a successful roll, even if the Runner could act again after the hit.
+  const directRunEntry =
+    projection.structure === "direct_start_run" ||
+    (projection.action.type === "play_event" &&
+      projection.action.payload?.runnerEventRun === true &&
+      projection.action.payload.serverId === targetServerId);
+  const openingLowRollDamage =
+    params.input.playerView.timingPoint === "runner_action.main" &&
+    directRunEntry &&
     !bypassedFirstIce &&
     (targetKind === "rd" || targetKind === "hq") &&
-    payoff.accessPayoff === "unknown" &&
-    params.input.playerView.own.agendaPoints <
-      params.input.playerView.agendaPointsToWin - 2 &&
+    payoff.accessPayoff !== "agenda" &&
     pathBeforeDamageBudget.canReachAccess &&
     pathBeforeDamageBudget.conditionalAccessReasons?.includes(
       "visible_random_breaker_strength",
@@ -763,11 +763,12 @@ function evaluateRunnerRunTarget(
     openingSubroutine.damageType === "core"
       ? projectRunnerVisibleIceDamage(params.input, [openingIce], {
           openingSubroutineAtMinimumRoll: { breakBudget: breakBudget() },
+          runDamagePreventionRemaining: projection.damagePreventionPool ?? 0,
           handCount: projectedGripAfterRunAction,
         }).assessment
       : undefined;
   const visibleLethalIceDamage =
-    visibleDamageProjection.assessment ?? lastClickLowRollDamage;
+    visibleDamageProjection.assessment ?? openingLowRollDamage;
   // Classify the prerequisite that can remove this exact damage blocker.
   // This hypothetical quote never authorizes the presently unfunded run.
   const exactFundingGap = Math.max(
@@ -1335,7 +1336,7 @@ function evaluateRunnerRunTarget(
             visibleDamageViolatesPrerunReserve.evidenceCode,
           ]
         : []),
-      ...(lastClickLowRollDamage
+      ...(openingLowRollDamage
         ? ["runner_minimum_run_start_strength_opening_core_damage"]
         : []),
       ...(visibleLethalIceDamage
