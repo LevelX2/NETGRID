@@ -3207,6 +3207,16 @@ muss eine nichtnegative sichere Ganzzahl sein und zur Quellenkarte,
 Timingphase und StateVersion der aktuellen Corp-LegalAction gehören.
 Widersprüche scheitern mit einer strukturierten Regeldiagnose.
 
+Eine im laufenden Zug vollständig finanzierte Agenda kann eine verteilte
+Advancement-Operation mit identischem Klick- und Creditpreis nutzen. Bei
+überfülltem HQ bindet der Score-Owner einen Marker an die Agenda und den zweiten
+an eine eindeutig verfügbare, Engine-gequotete Counter-Bank im offenen Remote.
+Der kostenlose Rez und die Auszahlung müssen vor dem letzten Fortschrittsklick
+Platz haben. Bereits bestehende Handoff-, Schutz- und Decoy-Claims gelten weiter.
+Jeder Folgeschritt übernimmt seine aktuelle LegalAction. Die Credit-Vorschau
+enthält die Auszahlung, während der verdrängte Basisschritt ausschließlich im
+gleichen Zustand die begründete Score-Disposition erhält.
+
 Der residente Ambush-Owner beendet neue Advancement- und Support-Investitionen,
 wenn die Karte dem Runner exakt bekannt ist und die kanonische Access-Projektion
 `not_applicable` meldet. Bereits investierte Counter begründen keinen neuen

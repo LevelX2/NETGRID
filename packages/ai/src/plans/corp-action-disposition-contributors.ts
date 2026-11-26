@@ -851,6 +851,23 @@ function contributeCorpActionDispositionForCandidate(
     return;
   }
   if (candidate.semanticActionType === "score.advance_card") {
+    const cashout = domain.scoreProjects.find(
+      (signal) =>
+        signal.feasible &&
+        signal.sameTurnCloseout &&
+        signal.agendaInstanceId === candidate.sourceCardInstanceId &&
+        signal.sameTurnCounterCashout?.stateVersion ===
+          input.playerView.stateVersion &&
+        signal.sameTurnCounterCashout.replacedAdvanceActionId === candidate.actionId,
+    );
+    if (cashout) {
+      add(
+        candidate.actionId,
+        "corp.score_agenda",
+        "corp_basic_advance_superseded_by_funded_score_counter_cashout",
+      );
+      return;
+    }
     const exactScorePath = corpSameTurnScoreConversionPaths(
       input,
       candidates,

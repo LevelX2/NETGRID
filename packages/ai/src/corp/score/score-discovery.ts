@@ -18,6 +18,7 @@ import { visibleCardIsAgenda } from "../../runtime/visible-action-facts";
 import { corpExactCurrentBasicLiquidCreditCandidate } from "../economy/economy-domain-signals";
 import { corpCounterBankScoreProjects } from "./corp-counter-bank-score-plan";
 import { withCorpCounterBankReplacementPreparation } from "./score-counter-bank-replacement";
+import { withCorpDistributedCounterCashout } from "./score-distributed-counter-cashout";
 import {
   corpAssetPreservingSameTurnScoreRoutes,
   withCorpCampaignSlotRelease,
@@ -493,22 +494,23 @@ export function reconcileCorpScoreProjects({
   // Missing HQ agendas are not an actionable scoring window. Optional draws
   // need an independently justified development or defense purpose; the
   // mandatory draw will expose fresh scoring material at its normal cadence.
-  const scoreProjects: CorpScoreProjectSignal[] = [
-    ...continuityBoundScoreProjects.map((project) =>
-      withCorpCounterBankReplacementPreparation(
+  const scoreProjects = continuityBoundScoreProjects
+    .map((project) =>
+      withCorpTerminalAgendaDefense(input, project, continuityBoundScoreProjects),
+    )
+    .map((project) =>
+      withCorpDistributedCounterCashout(
         input,
         candidates,
-        withCorpSameTurnScoreDefenseReserve(
-          input,
-          withCorpTerminalAgendaDefense(
-            input,
-            project,
-            continuityBoundScoreProjects,
-          ),
-        ),
+        project,
+        counterBankScoreProjects,
+        proposedAmbushes,
       ),
-    ),
-  ]
+    )
+    .map((project) => withCorpSameTurnScoreDefenseReserve(input, project))
+    .map((project) =>
+      withCorpCounterBankReplacementPreparation(input, candidates, project),
+    )
     .map((project) => withCorpCampaignSlotRelease(input, candidates, project))
     .map((project) =>
       withCorpFirstAdvanceRezFunding(
