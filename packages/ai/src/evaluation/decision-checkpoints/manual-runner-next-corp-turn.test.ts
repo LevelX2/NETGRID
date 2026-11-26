@@ -125,6 +125,97 @@ it("respects the installed tag shield when the observed backup trace has no trig
   ).toBeUndefined();
 });
 
+it("preserves the known mandatory draw buffer after one run", () => {
+  const corpDeck = {
+    ...ORIGINALSET_DEFAULT_DECKS.corp,
+    cards: [
+      ...ORIGINALSET_DEFAULT_DECKS.corp.cards.filter(
+        ({ id }) => id !== CHANCE && id !== SCORCHED,
+      ),
+      { id: CHANCE, quantity: 1 },
+      { id: SCORCHED, quantity: 1 },
+    ],
+  };
+  const raptor = 266;
+  const grip = [raptor, 226, 248, 309];
+  const runnerDeck = {
+    ...ORIGINALSET_DEFAULT_DECKS.runner,
+    cards: [
+      ...ORIGINALSET_DEFAULT_DECKS.runner.cards.filter(
+        ({ id }) => !grip.includes(id),
+      ),
+      ...grip.map((id) => ({ id, quantity: 1 })),
+    ],
+  };
+  let state = createGameAfterSetup({
+    seed: "known-draw-grip-reserve",
+    traceRulesProfile: "modern_open",
+    corpDeck,
+    runnerDeck,
+  });
+  state = execute(state, legal(state, "corp", "mandatory_draw"));
+  state = finishTurn(state, "corp");
+  const fixture = RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCardInHq(CHANCE)
+    .withCorpCredits(9)
+    .withRunnerCredits(3)
+    .withRunnerClicks(2)
+    .withRunnerGripSize(0);
+  for (const definitionId of grip) fixture.withRunnerCardInGrip(definitionId);
+  const topIndex = state.corp.rd.findIndex(
+    (id) => state.cardInstances[id]?.definitionId === SCORCHED,
+  );
+  expect(topIndex).toBeGreaterThanOrEqual(0);
+  state.corp.rd.unshift(...state.corp.rd.splice(topIndex, 1));
+  const run = getLegalActions(state, "runner").find(
+    (action) => action.type === "start_run" && action.payload?.serverId === "rd",
+  );
+  expect(run).toBeDefined();
+  state = execute(state, run!);
+  state = execute(state, legal(state, "runner", "access_card"));
+
+  const input = buildAiDecisionInput(state, "runner", {
+    ownDeckSnapshot: {
+      deckSnapshotId: runnerDeck.id,
+      side: "runner",
+      cards: runnerDeck.cards.map(({ id, quantity }) => ({
+        cardId: id,
+        quantity,
+      })),
+    },
+  });
+  expect(input.playerView.own.clicks).toBe(1);
+  expect(input.playerView.own.gripOrHq).toHaveLength(4);
+  expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
+  expect(runnerNextCorpTurnThreat(input)).toMatchObject({
+    incomingMeatDamage: 0,
+    conditionalMeatDamage: 4,
+  });
+
+  const install = legal(state, "runner", "install_card", raptor);
+  const decision = chooseAiAction(input);
+  expect(decision.fallbackUsed).toBe(false);
+  expect(decision.actionId).not.toBe(install.actionId);
+  expect(decision.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
+    expect.objectContaining({
+      actionId: install.actionId,
+      ownerModuleId: "runner.defense_and_recovery",
+      evidenceCode: "runner_last_action_would_lose_next_corp_turn_hand_buffer",
+    }),
+  );
+
+  const unfunded = structuredClone(input);
+  unfunded.playerView.opponent.credits = 3;
+  expect(runnerNextCorpTurnThreat(unfunded)?.conditionalMeatDamage).toBe(0);
+
+  const unknownDraw = structuredClone(input);
+  changeHistory(unknownDraw, (events) =>
+    events.filter((event) => event.type !== "access_card"),
+  );
+  expect(runnerNextCorpTurnThreat(unknownDraw)?.conditionalMeatDamage ?? 0).toBe(0);
+});
+
 it("prepares the fifth Grip card at manual D61 when the payoff is known but the tag source is concealed", () => {
   const { input, runtime, validation, stateHash } = capture(preparationFixture);
   expect(stateHash).toBe("fnv1a:84ccdf9b");

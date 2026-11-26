@@ -2802,9 +2802,13 @@ erfüllten Trigger, sichtbares Corp-Budget und Platz im regulären
 Drei-Klick-Zug. Kennt der Runner einen erreichbaren Finisher im HQ,
 prüft Defense bei einem offenen HQ-Slot auch einen möglichen verdeckten
 Tag-Auslöser. Zwei Runversuche oder ein Agendadiebstahl begründen diese
-Prüfung. Bei einem einzelnen Run braucht es eine bereits beobachtete
-passende Tag-Operation. Die Einschätzung bleibt bedingt und rechnet mit
-einem finanzierten einzelnen Finisher. Ein erfüllter einzelner Tag-Trigger
+Prüfung. Bei einem einzelnen Run stützt eine bereits beobachtete passende
+Tag-Operation die Prüfung. Ein erfüllter Run-Auslöser reicht ebenfalls, um im
+letzten Klick einen bestehenden Grip-Puffer zu erhalten, wenn der bekannte
+Pflichtdraw genau so viel Schaden ermöglicht, wie Karten im Grip liegen.
+P935 G29/D17 belegt den Fall mit Chance Observation und Scorched Earth.
+Die Einschätzung bleibt bedingt und rechnet mit einem finanzierten einzelnen
+Finisher. Ein erfüllter einzelner Tag-Trigger
 mit offenen HQ-Slots kann eine kostenlose, legale Tag-Prävention
 rechtfertigen, sofern die Hand danach ausreicht oder mit einem sicheren
 Draw wieder aufgefüllt werden kann.
