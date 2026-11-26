@@ -71,6 +71,7 @@ import {
   runnerTerminalRemoteContestIsDirectlyMandatory,
 } from "./remote-contest-admission";
 import { terminalRandomBreakRescueForRun } from "./remote-contest-random-break-rescue";
+import { runnerTerminalBypassSearchSignal } from "./remote-bypass-search";
 import {
   bindRunnerRemoteRunActionAssessments,
   runnerIrrecoverableRandomBreakScoreThreatContest,
@@ -1007,8 +1008,20 @@ export function buildRunnerRemoteContestSignals({
       },
     ),
   ];
+  const coverageCanAlreadyRun = coverageGaps.some((gap) => {
+    const conversion = gap.sameTurnRunConversion;
+    return conversion?.installProjection === "current_legal_action" &&
+      terminalContestThreat?.remoteServerIds.includes(gap.targetServerId ?? "") &&
+      conversion.bankCashOutActionId === undefined &&
+      conversion.requiredCredits <= input.playerView.own.credits &&
+      conversion.requiredClicksAfterFunding <= input.playerView.own.clicks;
+  });
+  const bypassSearch = forgoUnsafeRunCapacity || coverageCanAlreadyRun
+    ? undefined
+    : runnerTerminalBypassSearchSignal(input, terminalContestThreat, runTargets);
   const remoteContestDrafts: RunnerRemoteContestSignalDraft[] = [
     ...baseRemoteContestDrafts,
+    ...(bypassSearch ? [bypassSearch] : []),
     // Information is an exact preparation of this remote. Later sabotage and
     // bypass routes still retain their independently certified bindings.
     ...runnerRemoteInformationPreparationSignals(

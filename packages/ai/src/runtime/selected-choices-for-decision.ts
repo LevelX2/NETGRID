@@ -62,6 +62,7 @@ import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-
 import type { RequiredCapabilityKind } from "../plans/tactical-plan-types";
 import { selectedRunnerExposeInstalledCardChoiceOptionIds } from "../runner/expose-information/expose-installed-card-choice";
 import { selectedRunnerRemoteExposeChoiceOptionIds } from "../runner/remote-contest/remote-expose-choice";
+import { selectedRunnerRemoteBypassSearchOptionIds } from "../runner/remote-contest/remote-bypass-search";
 import type { RunnerDevelopmentSignal } from "../runner/hand-development/development-types";
 import {
   selectedRunnerAccessProgramInstallMemoryOptionIds,
@@ -1461,6 +1462,15 @@ export function selectedChoicesForDecision(
     if (exposeSelected) {
       return resolved(exposeSelected, "runner_expose_installed_card");
     }
+    const remoteBypassSearch = selectedRunnerRemoteBypassSearchOptionIds(
+      input,
+      action,
+      choice,
+      selectableOptions,
+      currentPortfolio,
+    );
+    if (remoteBypassSearch)
+      return resolved(remoteBypassSearch, "bound_runner_remote_bypass_search");
     const boundMultiSearch =
       selectedBoundRunnerCoverageMultiSearchChoiceOptionIds(
         input,

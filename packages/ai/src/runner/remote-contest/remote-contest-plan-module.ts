@@ -144,6 +144,7 @@ function remoteCandidates(
   if (
     signal.routePreparation === "expose_remote" ||
     signal.routePreparation === "prepare_access_payoff" ||
+    signal.routePreparation === "search_for_bypass" ||
     signal.routePreparation === "targeted_bypass" ||
     signal.routePreparation === "targeted_ice_trash"
   ) {
