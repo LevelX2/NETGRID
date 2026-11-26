@@ -1,0 +1,1998 @@
+{
+  "game": 3,
+  "decision": 464,
+  "stateHash": "fnv1a:6fe9c229",
+  "input": {
+    "matchId": "match_d8138af9713ae9b5",
+    "side": "runner",
+    "difficulty": "hard",
+    "decisionId": "match_d8138af9713ae9b5:463:runner",
+    "actionNumber": 463,
+    "profileId": "runner-ai-v0.9-hard",
+    "planningRulesContext": {
+      "schemaVersion": "turn-planning-contract-v1",
+      "rulesBaseline": {
+        "rulesVersion": "26.03",
+        "deviationRegistryVersion": "0.99.0",
+        "playerViewSchemaVersion": "0.99.0",
+        "multiplayerSchemaVersion": "0.99.0",
+        "aiControllerSchemaVersion": "0.99.0",
+        "simulationSchemaVersion": "0.99.0"
+      },
+      "formatProfileId": "netgrid_private_local_v1",
+      "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
+      "campaignValuePolicyVersion": "campaign-value-policy-v1",
+      "cardRegistryRulesContext": {
+        "schemaVersion": "card-registry-context-v1",
+        "matchCardDefinitionIds": [],
+        "cardRulesAggregateFingerprint": "fnv1a64x2:match-card-rules-v1:5d59947157415dcd",
+        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:edf2d54c7265cfd0",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "engineSchemaVersion": "0.99.0",
+        "cardImplementationVersion": "0.99.0",
+        "primitiveContractVersion": "card-implementation-primitives-v1",
+        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d"
+      },
+      "cardRegistryContext": {
+        "schemaVersion": "card-registry-context-v1",
+        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d",
+        "planningAnnotationsAggregateFingerprint": "fnv1a64x2:match-card-planning-v1:1699fc01e57aaab5",
+        "actionSemanticSchemaVersion": "turn-action-semantic-v1",
+        "plannerPolicyVersion": "turn-planning-policy-v1",
+        "planModuleSetFingerprint": "turn-plan-module-set-v1",
+        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
+      },
+      "fingerprint": "fnv1a:697f22b3"
+    },
+    "playerView": {
+      "side": "runner",
+      "runnerNextTurnCreditClicks": 3,
+      "stateVersion": 463,
+      "turnSerial": 59,
+      "traceRulesProfile": "modern_open",
+      "timingPoint": "run.approach_ice",
+      "activeSide": "runner",
+      "phase": "run",
+      "own": {
+        "identity": {
+          "instanceId": "c3mg",
+          "known": true,
+          "title": "Runner",
+          "definitionId": 587,
+          "type": "identity",
+          "subtypes": [],
+          "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
+          "baseLink": 0,
+          "rezzed": true,
+          "advancementCounters": 0,
+          "owner": "runner",
+          "controller": "runner"
+        },
+        "credits": 9,
+        "clicks": 0,
+        "agendaPoints": 3,
+        "gripOrHq": [
+          {
+            "instanceId": "c20h",
+            "known": true,
+            "title": "Temple Microcode Outlet",
+            "definitionId": 326,
+            "type": "event",
+            "subtypes": [
+              "bbs"
+            ],
+            "rulesText": "Search your stack for a program. Show that program to the Corp, and then bring it into your hand. Shuffle your stack afterwards.",
+            "cost": 1,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 1
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1o9",
+            "known": true,
+            "title": "Self-Modifying Code",
+            "definitionId": 271,
+            "type": "program",
+            "subtypes": [],
+            "rulesText": "[T]: Search your stack for a program and install that program, if you can. Shuffle your stack afterwards. Use this ability only during a run.",
+            "installCost": 2,
+            "memoryCost": 2,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c2ay",
+            "known": true,
+            "title": "Fall Guy",
+            "definitionId": 373,
+            "type": "resource",
+            "subtypes": [],
+            "rulesText": "[T]: Avoid receiving a tag.",
+            "installCost": 0,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ft",
+            "known": true,
+            "title": "Dwarf",
+            "definitionId": 233,
+            "type": "program",
+            "subtypes": [
+              "icebreaker",
+              "worm"
+            ],
+            "rulesText": "[1]: Break wall subroutine.\n[1]: +1 strength.",
+            "installCost": 6,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 3,
+            "owner": "runner",
+            "controller": "runner"
+          }
+        ],
+        "stackOrRdCount": 2,
+        "heapOrArchives": [
+          {
+            "instanceId": "c1vl",
+            "known": true,
+            "title": "Ice and Data’s Guide to the Net",
+            "definitionId": 304,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Expose the outermost ice of each data fort.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c2ep",
+            "known": true,
+            "title": "Short-Term Contract",
+            "definitionId": 390,
+            "type": "resource",
+            "subtypes": [
+              "position"
+            ],
+            "rulesText": "Put [12] from the bank on Short-Term Contract when it is installed. When all the bits have been removed, trash Short-Term Contract. A: Take [2] from Short-Term Contract.",
+            "installCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wr",
+            "known": true,
+            "title": "Livewire’s Contacts",
+            "definitionId": 309,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [3].",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1z7",
+            "known": true,
+            "title": "Score!",
+            "definitionId": 320,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [9].",
+            "cost": 5,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 5
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1z5",
+            "known": true,
+            "title": "Score!",
+            "definitionId": 320,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [9].",
+            "cost": 5,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 5
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1w9",
+            "known": true,
+            "title": "Jack ’n’ Joe",
+            "definitionId": 307,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Draw three cards.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1vm",
+            "known": true,
+            "title": "Ice and Data’s Guide to the Net",
+            "definitionId": 304,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Expose the outermost ice of each data fort.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ep",
+            "known": true,
+            "title": "Cyfermaster™",
+            "definitionId": 228,
+            "type": "program",
+            "subtypes": [
+              "icebreaker"
+            ],
+            "rulesText": "[2]: Break code gate subroutine.\n[1]: +1 strength.",
+            "installCost": 4,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 5,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wp",
+            "known": true,
+            "title": "Livewire’s Contacts",
+            "definitionId": 309,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [3].",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1z6",
+            "known": true,
+            "title": "Score!",
+            "definitionId": 320,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [9].",
+            "cost": 5,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 5
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1dl",
+            "known": true,
+            "title": "Cloak",
+            "definitionId": 223,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [3] from the bank on Cloak when it is installed. Use these bits only to pay for using icebreakers during runs, but not for noisy icebreakers. If you use any of these bits, replace them at the start of your next turn.",
+            "installCost": 7,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ix",
+            "known": true,
+            "title": "Invisibility",
+            "definitionId": 247,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [1] from the bank on Invisibility when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it at the start of your next turn.",
+            "installCost": 0,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c275",
+            "known": true,
+            "title": "Tycho Mem Chip",
+            "definitionId": 356,
+            "type": "hardware",
+            "subtypes": [
+              "chip"
+            ],
+            "rulesText": "Provides +3 MU.",
+            "installCost": 5,
+            "memoryLimitBonus": 3,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wa",
+            "known": true,
+            "title": "Jack ’n’ Joe",
+            "definitionId": 307,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Draw three cards.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1w2",
+            "known": true,
+            "title": "Inside Job",
+            "definitionId": 306,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Make a run. You automatically pass the first piece of ice you encounter during that run.",
+            "cost": 2,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 2
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c262",
+            "known": true,
+            "title": "R&D Interface",
+            "definitionId": 351,
+            "type": "hardware",
+            "subtypes": [],
+            "rulesText": "Whenever you access cards from R&D, access an additional card from R&D.",
+            "installCost": 4,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1sp",
+            "known": true,
+            "title": "Bodyweight™ Synthetic Blood",
+            "definitionId": 291,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Draw five cards.",
+            "cost": 2,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 2
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c2ax",
+            "known": true,
+            "title": "Fall Guy",
+            "definitionId": 373,
+            "type": "resource",
+            "subtypes": [],
+            "rulesText": "[T]: Avoid receiving a tag.",
+            "installCost": 0,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1vd",
+            "known": true,
+            "title": "Hunt Club BBS",
+            "definitionId": 303,
+            "type": "event",
+            "subtypes": [
+              "bbs"
+            ],
+            "rulesText": "Expose up to three installed cards.",
+            "cost": 1,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 1
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c2eq",
+            "known": true,
+            "title": "Short-Term Contract",
+            "definitionId": 390,
+            "type": "resource",
+            "subtypes": [
+              "position"
+            ],
+            "rulesText": "Put [12] from the bank on Short-Term Contract when it is installed. When all the bits have been removed, trash Short-Term Contract. A: Take [2] from Short-Term Contract.",
+            "installCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1p5",
+            "known": true,
+            "title": "Signpost",
+            "definitionId": 275,
+            "type": "program",
+            "subtypes": [],
+            "rulesText": "[1]: +2 link. Use this ability only once during each trace attempt, and only after you and the Corp have revealed how much each of you spent.",
+            "installCost": 2,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wb",
+            "known": true,
+            "title": "Jack ’n’ Joe",
+            "definitionId": 307,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Draw three cards.",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c20i",
+            "known": true,
+            "title": "Temple Microcode Outlet",
+            "definitionId": 326,
+            "type": "event",
+            "subtypes": [
+              "bbs"
+            ],
+            "rulesText": "Search your stack for a program. Show that program to the Corp, and then bring it into your hand. Shuffle your stack afterwards.",
+            "cost": 1,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 1
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1pl",
+            "known": true,
+            "title": "Smarteye",
+            "definitionId": 277,
+            "type": "program",
+            "subtypes": [
+              "detection"
+            ],
+            "rulesText": "Once during each run, you may expose a piece of unrezzed ice as you approach it. You may then jack out before the Corp decides whether to rez the ice.",
+            "installCost": 2,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1wq",
+            "known": true,
+            "title": "Livewire’s Contacts",
+            "definitionId": 309,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [3].",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1oa",
+            "known": true,
+            "title": "Self-Modifying Code",
+            "definitionId": 271,
+            "type": "program",
+            "subtypes": [],
+            "rulesText": "[T]: Search your stack for a program and install that program, if you can. Shuffle your stack afterwards. Use this ability only during a run.",
+            "installCost": 2,
+            "memoryCost": 2,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c201",
+            "known": true,
+            "title": "Stumble through Wilderspace",
+            "definitionId": 324,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Make a run. You have +9 link for every trace attempt made during that run.",
+            "cost": 2,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 2
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1qy",
+            "known": true,
+            "title": "Vewy Vewy Quiet",
+            "definitionId": 283,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [2] from the bank on Vewy Vewy Quiet when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use any of these bits, replace them at the start of your next turn.",
+            "installCost": 4,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1w1",
+            "known": true,
+            "title": "Inside Job",
+            "definitionId": 306,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Make a run. You automatically pass the first piece of ice you encounter during that run.",
+            "cost": 2,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 2
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          }
+        ],
+        "scoreArea": [
+          {
+            "instanceId": "c2kt",
+            "known": true,
+            "title": "Main-Office Relocation",
+            "definitionId": 417,
+            "type": "agenda",
+            "subtypes": [
+              "gray_ops"
+            ],
+            "rulesText": "Hand size +2.",
+            "maxHandSizeBonus": 2,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "advancementRequirement": 4,
+            "agendaPoints": 3,
+            "owner": "corp",
+            "controller": "corp"
+          }
+        ],
+        "rig": [
+          {
+            "instanceId": "c1e9",
+            "known": true,
+            "title": "Codecracker",
+            "definitionId": 226,
+            "type": "program",
+            "subtypes": [
+              "icebreaker"
+            ],
+            "rulesText": "[0]: Break code gate subroutine.\n[1]: +1 strength.",
+            "installCost": 2,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1qx",
+            "known": true,
+            "title": "Vewy Vewy Quiet",
+            "definitionId": 283,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [2] from the bank on Vewy Vewy Quiet when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use any of these bits, replace them at the start of your next turn.",
+            "installCost": 4,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "counterDisplays": [
+              {
+                "id": "restricted_pool",
+                "amount": 0,
+                "displayKind": "restricted_pool",
+                "label": "Run-Bits",
+                "ariaLabel": "0 Run-Bits",
+                "counterType": "bit",
+                "usageHint": "spendable",
+                "creditPool": {
+                  "kind": "restricted_credit",
+                  "capacity": 2,
+                  "uses": [
+                    "using_icebreaker_during_run_non_noisy"
+                  ],
+                  "refresh": {
+                    "timing": "start_of_runner_turn",
+                    "behavior": "refill_to_capacity_if_used"
+                  }
+                }
+              }
+            ],
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1iy",
+            "known": true,
+            "title": "Invisibility",
+            "definitionId": 247,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [1] from the bank on Invisibility when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it at the start of your next turn.",
+            "installCost": 0,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "counterDisplays": [
+              {
+                "id": "restricted_pool",
+                "amount": 0,
+                "displayKind": "restricted_pool",
+                "label": "Run-Bits",
+                "ariaLabel": "0 Run-Bits",
+                "counterType": "bit",
+                "usageHint": "spendable",
+                "creditPool": {
+                  "kind": "restricted_credit",
+                  "capacity": 1,
+                  "uses": [
+                    "using_icebreaker_during_run_non_noisy"
+                  ],
+                  "refresh": {
+                    "timing": "start_of_runner_turn",
+                    "behavior": "refill_to_capacity_if_used"
+                  }
+                }
+              }
+            ],
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1n5",
+            "known": true,
+            "title": "Raptor",
+            "definitionId": 266,
+            "type": "program",
+            "subtypes": [
+              "icebreaker",
+              "killer"
+            ],
+            "rulesText": "[2]: Break sentry subroutine.\n[1]: +1 strength.",
+            "installCost": 1,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 1,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ht",
+            "known": true,
+            "title": "Grubb",
+            "definitionId": 242,
+            "type": "program",
+            "subtypes": [
+              "icebreaker",
+              "worm"
+            ],
+            "rulesText": "[1]: Break wall subroutine.\n[2]: +1 strength for the remainder of this run.",
+            "installCost": 0,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1pm",
+            "known": true,
+            "title": "Smarteye",
+            "definitionId": 277,
+            "type": "program",
+            "subtypes": [
+              "detection"
+            ],
+            "rulesText": "Once during each run, you may expose a piece of unrezzed ice as you approach it. You may then jack out before the Corp decides whether to rez the ice.",
+            "installCost": 2,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c23u",
+            "known": true,
+            "title": "HQ Interface",
+            "definitionId": 341,
+            "type": "hardware",
+            "subtypes": [],
+            "rulesText": "Whenever you access cards from HQ, access one additional card from HQ.",
+            "installCost": 4,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c261",
+            "known": true,
+            "title": "R&D Interface",
+            "definitionId": 351,
+            "type": "hardware",
+            "subtypes": [],
+            "rulesText": "Whenever you access cards from R&D, access an additional card from R&D.",
+            "installCost": 4,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c276",
+            "known": true,
+            "title": "Tycho Mem Chip",
+            "definitionId": 356,
+            "type": "hardware",
+            "subtypes": [
+              "chip"
+            ],
+            "rulesText": "Provides +3 MU.",
+            "installCost": 5,
+            "memoryLimitBonus": 3,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c289",
+            "known": true,
+            "title": "Access to Arasaka",
+            "definitionId": 361,
+            "type": "resource",
+            "subtypes": [
+              "base_link"
+            ],
+            "rulesText": "[2]: Base link 4. [2]: +1 link. Use only one base link card for each trace attempt made against you.",
+            "installCost": 2,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          }
+        ],
+        "memoryUsed": 6,
+        "memoryLimit": 7,
+        "maxHandSize": 5,
+        "coreDamage": 0,
+        "tags": 0,
+        "freeNetOrCoreDamagePreventionRemaining": 0,
+        "runnerTraceSupportQuote": {
+          "traceCreditPool": 0,
+          "traceCreditSources": [],
+          "baseLinkOptions": [
+            {
+              "baseLink": 0,
+              "activationCost": 0,
+              "safeForAccess": true
+            },
+            {
+              "baseLink": 4,
+              "activationCost": 2,
+              "safeForAccess": true,
+              "sourceDefinitionId": 361,
+              "sourceTitle": "Access to Arasaka"
+            }
+          ],
+          "postBidLinkOptions": [
+            {
+              "sourceCardInstanceId": "c289",
+              "sourceDefinitionId": 361,
+              "sourceTitle": "Access to Arasaka",
+              "linkDelta": 1,
+              "activationCost": 2,
+              "tapSource": false,
+              "trashSource": false,
+              "safeForAccess": true,
+              "useLimit": {
+                "kind": "repeatable_while_legal"
+              }
+            }
+          ],
+          "traceSuccessCancelOptions": []
+        },
+        "availableBadPublicityRunCredits": 0
+      },
+      "opponent": {
+        "identity": {
+          "instanceId": "cs",
+          "known": true,
+          "title": "Korp",
+          "definitionId": 3,
+          "type": "identity",
+          "subtypes": [],
+          "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
+          "rezzed": true,
+          "advancementCounters": 0,
+          "owner": "corp",
+          "controller": "corp"
+        },
+        "credits": 14,
+        "clicks": 0,
+        "agendaPoints": 5,
+        "tags": 0,
+        "handCount": 5,
+        "maxHandSize": 5,
+        "deckCount": 7,
+        "discardCount": 27,
+        "scoreArea": [
+          {
+            "instanceId": "c2o5",
+            "known": true,
+            "title": "Tycho Extension",
+            "definitionId": 432,
+            "type": "agenda",
+            "subtypes": [
+              "asset"
+            ],
+            "rulesText": "No additional ability.",
+            "rezzed": true,
+            "advancementCounters": 0,
+            "advancementRequirement": 4,
+            "agendaPoints": 4,
+            "owner": "corp",
+            "controller": "corp"
+          },
+          {
+            "instanceId": "c2mt",
+            "known": true,
+            "title": "Project Babylon",
+            "definitionId": 426,
+            "type": "agenda",
+            "subtypes": [
+              "black_ops"
+            ],
+            "rulesText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
+            "rezzed": true,
+            "advancementCounters": 0,
+            "advancementRequirement": 3,
+            "overadvanceThreshold": 2,
+            "overadvanceReward": "agenda_points",
+            "agendaPoints": 1,
+            "owner": "corp",
+            "controller": "corp"
+          }
+        ]
+      },
+      "servers": [
+        {
+          "id": "hq",
+          "label": "HQ",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 463,
+            "serverId": "hq",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [
+            {
+              "instanceId": "hhq.i0",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            },
+            {
+              "instanceId": "c2s5",
+              "known": true,
+              "title": "Data Wall 2.0",
+              "definitionId": 450,
+              "type": "ice",
+              "subtypes": [
+                "wall"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 2,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 1,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2s5",
+                "iceDefinitionId": 450,
+                "effectiveStrength": 1,
+                "encounterStrength": 1,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 450,
+                    "sourceTitle": "Data Wall 2.0"
+                  }
+                ]
+              }
+            },
+            {
+              "instanceId": "c2xy",
+              "known": true,
+              "title": "Rex",
+              "definitionId": 476,
+              "type": "ice",
+              "subtypes": [
+                "pit_bull",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trace 3 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+              "rezCost": 4,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 3,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2xy",
+                "iceDefinitionId": 476,
+                "effectiveStrength": 3,
+                "encounterStrength": 3,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "initiate_trace",
+                    "traceLimit": 3,
+                    "traceSuccessEffect": {
+                      "type": "end_run_and_run_lock",
+                      "amount": 2
+                    },
+                    "sourceDefinitionId": 476,
+                    "sourceTitle": "Rex",
+                    "unbrokenRunEffect": {
+                      "createsRunLockOrActionTax": 2
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "instanceId": "c31a",
+              "known": true,
+              "title": "Wall of Static",
+              "definitionId": 491,
+              "type": "ice",
+              "subtypes": [
+                "wall"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 3,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 2,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c31a",
+                "iceDefinitionId": 491,
+                "effectiveStrength": 2,
+                "encounterStrength": 2,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 491,
+                    "sourceTitle": "Wall of Static"
+                  }
+                ]
+              }
+            }
+          ],
+          "root": []
+        },
+        {
+          "id": "rd",
+          "label": "R&D",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 463,
+            "serverId": "rd",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [
+            {
+              "instanceId": "c2r1",
+              "known": true,
+              "title": "D'Arc Knight",
+              "definitionId": 445,
+              "type": "ice",
+              "subtypes": [
+                "killer",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trash a program.\n[Subroutine] End the run.",
+              "rezCost": 6,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 2,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2r1",
+                "iceDefinitionId": 445,
+                "effectiveStrength": 2,
+                "encounterStrength": 2,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "trash_installed_program",
+                    "sourceDefinitionId": 445,
+                    "sourceTitle": "D'Arc Knight",
+                    "unbrokenRunEffect": {
+                      "causesDamageOrProgramTrash": true
+                    }
+                  },
+                  {
+                    "id": "1",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 445,
+                    "sourceTitle": "D'Arc Knight"
+                  }
+                ]
+              }
+            },
+            {
+              "instanceId": "c2ol",
+              "known": true,
+              "title": "Ball and Chain",
+              "definitionId": 434,
+              "type": "ice",
+              "subtypes": [
+                "code_gate"
+              ],
+              "rulesText": "[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.",
+              "rezCost": 2,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 5,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2ol",
+                "iceDefinitionId": 434,
+                "effectiveStrength": 5,
+                "encounterStrength": 5,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "set_run_encounter_tax",
+                    "amount": 2,
+                    "sourceDefinitionId": 434,
+                    "sourceTitle": "Ball and Chain",
+                    "unbrokenRunEffect": {
+                      "addsFutureEncounterCost": 2
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "instanceId": "c2ot",
+              "known": true,
+              "title": "Banpei",
+              "definitionId": 435,
+              "type": "ice",
+              "subtypes": [
+                "killer",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trash a program.\n[Subroutine] End the run.",
+              "rezCost": 4,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 0,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2ot",
+                "iceDefinitionId": 435,
+                "effectiveStrength": 0,
+                "encounterStrength": 0,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "trash_installed_program",
+                    "sourceDefinitionId": 435,
+                    "sourceTitle": "Banpei",
+                    "unbrokenRunEffect": {
+                      "causesDamageOrProgramTrash": true
+                    }
+                  },
+                  {
+                    "id": "1",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 435,
+                    "sourceTitle": "Banpei"
+                  }
+                ]
+              }
+            }
+          ],
+          "root": []
+        },
+        {
+          "id": "archives",
+          "label": "Archives",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 463,
+            "serverId": "archives",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [],
+          "root": [
+            {
+              "instanceId": "c38l",
+              "known": true,
+              "title": "Chicago Branch",
+              "definitionId": 524,
+              "type": "asset",
+              "subtypes": [
+                "asset"
+              ],
+              "rulesText": "A, [3]: Add two advancement counters to an installed card that can be advanced.",
+              "rezCost": 2,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 1,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3gd",
+              "known": true,
+              "title": "Vapor Ops",
+              "definitionId": 559,
+              "type": "asset",
+              "subtypes": [],
+              "rulesText": "You may advance Vapor Ops before and after you rez it.\nVapor Ops advancement counter: Gain [1].\nA: Move any number of advancement counters from Vapor Ops to another installed card that can be advanced.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 1,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37i",
+              "known": true,
+              "title": "Urban Renewal",
+              "definitionId": 519,
+              "type": "operation",
+              "subtypes": [
+                "black_ops"
+              ],
+              "rulesText": "Play only if Runner is tagged. Do 5 meat damage.",
+              "cost": 6,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 6
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37j",
+              "known": true,
+              "title": "Urban Renewal",
+              "definitionId": 519,
+              "type": "operation",
+              "subtypes": [
+                "black_ops"
+              ],
+              "rulesText": "Play only if Runner is tagged. Do 5 meat damage.",
+              "cost": 6,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 6
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37a",
+              "known": true,
+              "title": "Trojan Horse",
+              "definitionId": 518,
+              "type": "operation",
+              "subtypes": [],
+              "rulesText": "Play only if Runner stole any agendas during his or her last turn. Give Runner a tag.",
+              "cost": 2,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 2
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c2sl",
+              "known": true,
+              "title": "Fang",
+              "definitionId": 452,
+              "type": "ice",
+              "subtypes": [
+                "pit_bull",
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trace 4 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+              "rezCost": 5,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37h",
+              "known": true,
+              "title": "Urban Renewal",
+              "definitionId": 519,
+              "type": "operation",
+              "subtypes": [
+                "black_ops"
+              ],
+              "rulesText": "Play only if Runner is tagged. Do 5 meat damage.",
+              "cost": 6,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 6
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3jx",
+              "known": true,
+              "title": "Olivia Salazar",
+              "definitionId": 575,
+              "type": "upgrade",
+              "subtypes": [
+                "sysop"
+              ],
+              "rulesText": "For half cost, rounded down, rez a piece of ice installed on this fort. Derez that ice at the end of the run. Use this ability only once during each run on this fort.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 1,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c37x",
+              "known": true,
+              "title": "BBS Whispering Campaign",
+              "definitionId": 521,
+              "type": "asset",
+              "subtypes": [
+                "advertisement"
+              ],
+              "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 4,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c33p",
+              "known": true,
+              "title": "Efficiency Experts",
+              "definitionId": 502,
+              "type": "operation",
+              "subtypes": [
+                "transactions"
+              ],
+              "rulesText": "Gain 3.",
+              "cost": 0,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 0
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c34t",
+              "known": true,
+              "title": "Night Shift",
+              "definitionId": 507,
+              "type": "operation",
+              "subtypes": [],
+              "rulesText": "Gain [2] and draw one card.",
+              "cost": 0,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 0
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c31p",
+              "known": true,
+              "title": "Accounts Receivable",
+              "definitionId": 493,
+              "type": "operation",
+              "subtypes": [
+                "transactions"
+              ],
+              "rulesText": "Gain [9].",
+              "cost": 5,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 5
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3g5",
+              "known": true,
+              "title": "Vacant Soulkiller",
+              "definitionId": 558,
+              "type": "asset",
+              "subtypes": [
+                "ambush"
+              ],
+              "rulesText": "You may advance Vacant Soulkiller before and after you rez it. When Runner accesses Vacant Soulkiller, it does 1 brain damage for each advancement counter on it.",
+              "rezCost": 2,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c34u",
+              "known": true,
+              "title": "Night Shift",
+              "definitionId": 507,
+              "type": "operation",
+              "subtypes": [],
+              "rulesText": "Gain [2] and draw one card.",
+              "cost": 0,
+              "playCost": {
+                "kind": "fixed",
+                "credits": 0
+              },
+              "rezzed": true,
+              "advancementCounters": 0,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c3et",
+              "known": true,
+              "title": "Setup!",
+              "definitionId": 552,
+              "type": "asset",
+              "subtypes": [
+                "ambush"
+              ],
+              "rulesText": "When Runner accesses Setup!, it does 2 Net damage, even if it is not installed. Ignore this effect if Runner accesses it from the Archives. If Setup! is accessed from R&D, Runner must show it to you.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 0,
+              "owner": "corp",
+              "controller": "corp"
+            }
+          ]
+        },
+        {
+          "id": "r1",
+          "label": "Remote 1",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 463,
+            "serverId": "r1",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [
+            {
+              "instanceId": "c2x1",
+              "known": true,
+              "title": "Pocket Virtual Reality",
+              "definitionId": 472,
+              "type": "ice",
+              "subtypes": [
+                "sentry"
+              ],
+              "rulesText": "[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\n[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\nWhenever Pocket Virtual Reality is encountered, gain [4]. Use these bits only to pay for the above traces. When the encounter ends, return to the bank any of the [4] you did not spend.",
+              "rezCost": 7,
+              "rezzed": false,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp"
+            },
+            {
+              "instanceId": "c2v9",
+              "known": true,
+              "title": "Keeper",
+              "definitionId": 464,
+              "type": "ice",
+              "subtypes": [
+                "code_gate"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 4,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 4,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2v9",
+                "iceDefinitionId": 464,
+                "effectiveStrength": 4,
+                "encounterStrength": 4,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 464,
+                    "sourceTitle": "Keeper"
+                  }
+                ]
+              }
+            },
+            {
+              "instanceId": "c2ti",
+              "known": true,
+              "title": "Filter",
+              "definitionId": 456,
+              "type": "ice",
+              "subtypes": [
+                "code_gate"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 0,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c2ti",
+                "iceDefinitionId": 456,
+                "effectiveStrength": 0,
+                "encounterStrength": 0,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 456,
+                    "sourceTitle": "Filter"
+                  }
+                ]
+              }
+            }
+          ],
+          "root": [
+            {
+              "instanceId": "c37z",
+              "known": true,
+              "title": "BBS Whispering Campaign",
+              "definitionId": 521,
+              "type": "asset",
+              "subtypes": [
+                "advertisement"
+              ],
+              "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 4,
+              "counters": {
+                "bit": 12
+              },
+              "counterDisplays": [
+                {
+                  "id": "stored_credits",
+                  "amount": 12,
+                  "displayKind": "stored_credits",
+                  "label": "Credits",
+                  "ariaLabel": "12 gespeicherte Credits",
+                  "counterType": "bit",
+                  "usageHint": "spendable",
+                  "creditPool": {
+                    "kind": "stored_credit"
+                  }
+                }
+              ],
+              "owner": "corp",
+              "controller": "corp"
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "label": "Remote 2",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 463,
+            "serverId": "r2",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [
+            {
+              "instanceId": "hr2.i0",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            },
+            {
+              "instanceId": "hr2.i1",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            }
+          ],
+          "root": []
+        },
+        {
+          "id": "r3",
+          "label": "Remote 3",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 463,
+            "serverId": "r3",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [
+            {
+              "instanceId": "hr3.i0",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            },
+            {
+              "instanceId": "hr3.i1",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            }
+          ],
+          "root": [
+            {
+              "instanceId": "c3bh",
+              "known": true,
+              "title": "Hacker Tracker Central",
+              "definitionId": 537,
+              "type": "asset",
+              "subtypes": [
+                "asset"
+              ],
+              "rulesText": "After each trace attempt, whether successful or not, put 1 from the bank on Hacker Tracker Central. During a trace attempt, each bit you spend from Hacker Tracker Central increases by 1 both your trace value and your trace limit.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 2,
+              "owner": "corp",
+              "controller": "corp"
+            }
+          ]
+        }
+      ],
+      "specialZones": {
+        "setAside": [],
+        "removedFromGame": [],
+        "setAsideCount": 0,
+        "removedFromGameCount": 0
+      },
+      "run": {
+        "runId": 452,
+        "attackedServerId": "r1",
+        "phase": "approach_ice",
+        "position": {
+          "kind": "ice",
+          "serverId": "r1",
+          "iceIndex": 0
+        },
+        "approachedIce": {
+          "instanceId": "c2x1",
+          "known": true,
+          "title": "Pocket Virtual Reality",
+          "definitionId": 472,
+          "type": "ice",
+          "subtypes": [
+            "sentry"
+          ],
+          "rulesText": "[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\n[Subroutine] Trace 6 - If trace is successful, give Runner a tag.\nWhenever Pocket Virtual Reality is encountered, gain [4]. Use these bits only to pay for the above traces. When the encounter ends, return to the bank any of the [4] you did not spend.",
+          "rezCost": 7,
+          "rezzed": false,
+          "advancementCounters": 0,
+          "strength": 4,
+          "owner": "corp",
+          "controller": "corp",
+          "effectivePostRezRunQuote": {
+            "context": "installed_post_rez",
+            "cardId": "c2x1",
+            "iceDefinitionId": 472,
+            "targetServerId": "r1",
+            "projectedServerId": "r1",
+            "expiresAtStateVersion": 463,
+            "complete": true,
+            "effectiveRunQuote": {
+              "iceInstanceId": "c2x1",
+              "iceDefinitionId": 472,
+              "effectiveStrength": 4,
+              "encounterStrength": 4,
+              "subroutines": [
+                {
+                  "id": "0",
+                  "type": "initiate_trace",
+                  "traceLimit": 6,
+                  "traceSuccessEffect": {
+                    "type": "add_tag",
+                    "amount": 1
+                  },
+                  "sourceDefinitionId": 472,
+                  "sourceTitle": "Pocket Virtual Reality"
+                },
+                {
+                  "id": "1",
+                  "type": "initiate_trace",
+                  "traceLimit": 6,
+                  "traceSuccessEffect": {
+                    "type": "add_tag",
+                    "amount": 1
+                  },
+                  "sourceDefinitionId": 472,
+                  "sourceTitle": "Pocket Virtual Reality"
+                }
+              ],
+              "encounterTemporaryTraceCredits": 4
+            }
+          },
+          "effectiveRezCostQuote": {
+            "context": "installed",
+            "targetServerId": "r1",
+            "cardId": "c2x1",
+            "projectedServerId": "r1",
+            "expiresAtStateVersion": 463,
+            "complete": true,
+            "baseCredits": 7,
+            "finalCredits": 7,
+            "mandatoryAdditionalCosts": {
+              "agendaPoints": 0
+            },
+            "costKind": "fixed"
+          }
+        },
+        "badPublicityCredits": 0,
+        "successful": false
+      },
+      "deckMetadata": {
+        "own": {
+          "side": "runner",
+          "identityCardId": 587,
+          "deckName": "Ghost Circuit",
+          "cardPoolSnapshotId": "card-snapshot-0.8",
+          "cardPoolVersion": "private-local-onr-v1",
+          "formatProfileId": "netgrid_private_local_v1",
+          "formatProfileVersion": "1.3.0",
+          "deckHash": "fnv1a:8b843a13"
+        },
+        "opponent": {
+          "side": "corp",
+          "identityCardId": 3,
+          "deckName": "Cheap Bag of Tricks",
+          "cardPoolSnapshotId": "card-snapshot-0.8",
+          "cardPoolVersion": "private-local-onr-v1",
+          "formatProfileId": "netgrid_private_local_v1",
+          "formatProfileVersion": "1.3.0",
+          "deckHash": "fnv1a:1657f915"
+        }
+      },
+      "winner": null,
+      "agendaPointsToWin": 7,
+      "publicEvents": [],
+      "legalActions": []
+    },
+    "legalActions": [
+      {
+        "actionId": "rx.c1pm.c1pm.c2x1.finish",
+        "side": "runner",
+        "type": "trigger_ability",
+        "label": "Smarteye: Ansehen beenden",
+        "source": "c1pm",
+        "timingPoint": "run.approach_ice",
+        "costs": [],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 463,
+        "payload": {
+          "iceId": "c2x1",
+          "approachIceExposeViewDecision": "finish",
+          "cardId": "c1pm"
+        }
+      },
+      {
+        "actionId": "rd.c1pm.c2x1.true",
+        "side": "runner",
+        "type": "jack_out",
+        "label": "Jack-out",
+        "source": "game_rule",
+        "timingPoint": "run.approach_ice",
+        "costs": [],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 463,
+        "payload": {
+          "iceId": "c2x1",
+          "approachIceExposeJackOut": true,
+          "abilityFamily": "run-access",
+          "cardId": "c1pm"
+        }
+      }
+    ],
+    "eventTail": [
+      {
+        "eventId": 463,
+        "type": "continue_run",
+        "stateVersionBefore": 461,
+        "stateVersionAfter": 462,
+        "turnSerial": 59,
+        "stateHashAfter": "fnv1a:39d01068",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "r1",
+          "serverLabel": "Remote 1",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "Remote 1"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 464,
+        "type": "trigger_ability",
+        "stateVersionBefore": 462,
+        "stateVersionAfter": 463,
+        "turnSerial": 59,
+        "stateHashAfter": "fnv1a:6fe9c229",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "trigger_ability",
+          "label": "Smarteye: ICE ansehen",
+          "title": "Pocket Virtual Reality",
+          "cardDefinitionId": 472,
+          "redactedKind": "hidden_zone",
+          "hiddenZoneAction": "approach_ice_expose",
+          "revealKind": "expose",
+          "abilityFamily": "hidden-zone",
+          "abilityId": "approach_ice_expose",
+          "effectKind": "hidden_zone",
+          "hiddenZoneBarrier": true,
+          "targets": {
+            "redactedKind": "hidden_zone"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier",
+            "hiddenZoneBarrier": true,
+            "redactedKind": "hidden_zone"
+          }
+        }
+      }
+    ]
+  },
+  "runRoot": {
+    "instanceId": "p1p4xezjcxov79rno40lq3f7rv",
+    "purpose": "access",
+    "accessCommitment": {
+      "payoff": "trash_affordable",
+      "intendedAction": "trash",
+      "knownTargetDefinitionIds": [
+        521
+      ],
+      "trashBudget": 4,
+      "evidenceCode": "access_payoff:trash_affordable"
+    },
+    "runRiskContract": {
+      "schemaVersion": "runner-run-risk-contract-v1",
+      "serverId": "r1",
+      "observedAtStateVersion": 451,
+      "runCommitment": "probe_only",
+      "unrezzedIceRisk": 1,
+      "runnerCreditsAtEntry": 10,
+      "runnerHandCountAtEntry": 4,
+      "visibleDuringRunRezSupport": false,
+      "reserveQuote": {
+        "purpose": "access",
+        "status": "satisfied",
+        "riskTolerance": "standard",
+        "knownPathCost": 4,
+        "creditsAfterKnownPath": 9,
+        "unknownIceCount": 1,
+        "unknownIcePositions": [
+          0
+        ],
+        "corpRezCredits": 14,
+        "visibleCoverage": "typed_only",
+        "requiredCredits": 9,
+        "creditGap": 0,
+        "requiredHandBuffer": 3,
+        "handBufferGap": 0,
+        "evidence": [
+          "prerun_reserve_purpose:access",
+          "prerun_reserve_status:satisfied",
+          "prerun_reserve_risk_tolerance:standard",
+          "prerun_reserve_known_path_cost:4",
+          "prerun_reserve_credits_after_known_path:9",
+          "prerun_reserve_unknown_ice_count:1",
+          "prerun_reserve_unknown_ice_positions:0",
+          "prerun_reserve_corp_rez_credits:14",
+          "prerun_reserve_corp_rez_exposure_active:true",
+          "prerun_reserve_visible_coverage:typed_only",
+          "prerun_reserve_required_credits:9",
+          "prerun_reserve_credit_gap:0",
+          "prerun_reserve_required_hand_buffer:3",
+          "prerun_reserve_required_access_hand_buffer:0",
+          "prerun_reserve_hand_buffer_gap:0",
+          "prerun_reserve_program_exposure_known:true",
+          "prerun_reserve_program_count:6",
+          "prerun_reserve_program_install_investment_credits:9",
+          "prerun_reserve_program_investment_buffer:9"
+        ]
+      },
+      "evidenceCodes": [
+        "runner_run_risk_contract_bound",
+        "runner_run_risk_contract_server:r1",
+        "runner_run_risk_contract_commitment:probe_only",
+        "runner_run_risk_contract_reserve_status:satisfied"
+      ]
+    }
+  }
+}

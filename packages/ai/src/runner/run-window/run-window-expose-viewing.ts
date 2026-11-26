@@ -1,5 +1,9 @@
 import { isRunId } from "@netgrid/shared";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  VisibleCard,
+} from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { isFiniteNonNegativeInteger } from "../../runtime/exact-action-cost-facts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -10,7 +14,14 @@ import type {
 } from "../../plans/runner-run-origin-contract";
 import type { RunnerRunWindowSignal } from "../../plans/runner-tactical-plan-contracts";
 import { turnPlanningFingerprint } from "../../plans/turn-planning-contracts";
+import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
+import { runnerGeneralCreditsAfterCompletedPath } from "../../run-analysis/visible-run-credit-budget";
 import { runnerVisibleLethalIceDamageAssessment } from "../../runner-damage-threat-assessment";
+import { currentRunRemainingIce } from "../../runtime/current-encounter";
+import { runnerRunWindowCreditBudget } from "../../runtime/runner-fort-pass-toll";
+import { runnerRigHasSuccessfulRunCreditReward } from "../../runtime/runner-known-access-payoff-context";
+import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
+import { reservedAccessTrashCredits } from "./run-window-access";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 
 function runnerExposedIceRezContext(input: AiDecisionInput) {
@@ -133,7 +144,26 @@ export function runnerExposedIceSafetyAssessment(
       effectiveRunQuote: projection.effectiveRunQuote,
     },
   ]);
-  if (!damage) return undefined;
+  if (!damage) {
+    if (
+      directlyFunded &&
+      !visibleRezSupport &&
+      cost.mandatoryAdditionalCosts.agendaPoints === 0
+    ) {
+      const exitEvidence = exposedIceBreakLosesBoundTrash(
+        input,
+        activeRunRoot,
+        {
+          ...ice,
+          rezzed: true,
+          effectiveRunQuote: projection.effectiveRunQuote,
+        },
+        input.playerView.opponent.credits - cost.finalCredits,
+      );
+      if (exitEvidence) return { evidenceCode: exitEvidence };
+    }
+    return undefined;
+  }
   const exposedIceSafetyExit =
     directlyFunded &&
     cost.mandatoryAdditionalCosts.agendaPoints === 0 &&
@@ -149,6 +179,76 @@ export function runnerExposedIceSafetyAssessment(
     evidenceCode: `runner_exposed_ice_lethal_after_${directlyFunded ? "funded" : "possible_supported"}_rez|${damage.evidenceCode}`,
     ...(exposedIceSafetyExit ? { exposedIceSafetyExit } : {}),
   };
+}
+
+/** Requote the accepted optional trash route before the Corp can rez. */
+function exposedIceBreakLosesBoundTrash(
+  input: AiDecisionInput,
+  root: ActiveRunnerRunRoot | undefined,
+  exposedIce: VisibleCard,
+  corpAfterRez: number,
+): string | undefined {
+  const run = input.playerView.run;
+  const commitment = root?.accessCommitment;
+  const server = input.playerView.servers.find(
+    (entry) => entry.id === run?.attackedServerId,
+  );
+  const [target] = server?.root ?? [];
+  if (
+    root?.runRiskContract?.runCommitment !== "probe_only" ||
+    commitment?.payoff !== "trash_affordable" ||
+    commitment.intendedAction !== "trash" ||
+    !server ||
+    root.runRiskContract.serverId !== server.id ||
+    server.root.length !== 1 ||
+    !target?.known ||
+    !target.definitionId ||
+    !commitment.knownTargetDefinitionIds.includes(target.definitionId) ||
+    run?.accessServerOverride ||
+    runnerRigHasSuccessfulRunCreditReward(input) ||
+    !input.legalActions.some(
+      (action) =>
+        action.type === "jack_out" &&
+        action.source === "game_rule" &&
+        actionMatchesCurrentDecision(input, action) &&
+        action.payload?.approachIceExposeJackOut === true &&
+        action.payload.iceId === exposedIce.instanceId &&
+        action.costs.length === 0,
+    )
+  ) {
+    return undefined;
+  }
+  const remainingIce = currentRunRemainingIce(input);
+  if (
+    remainingIce.some(
+      (ice) => !ice.known || !ice.rezzed || !ice.effectiveRunQuote,
+    )
+  )
+    return undefined;
+
+  const path = assessKnownRezzedIcePath(
+    [...remainingIce, exposedIce],
+    input.playerView.own.rig ?? [],
+    runnerRunWindowCreditBudget(input),
+    server.root,
+    corpAfterRez,
+    currentRunPathContext(input),
+  );
+  if (
+    !path.canReachAccess ||
+    path.conditionalAccessReasons?.length ||
+    path.conditionalRiskReasons?.length ||
+    path.unavoidableVisibleIceHazardCount
+  ) {
+    return undefined;
+  }
+  const trashBudget = reservedAccessTrashCredits(input, commitment);
+  const creditsAfterPath = runnerGeneralCreditsAfterCompletedPath(
+    path.creditBudgetAfterPath,
+  );
+  return creditsAfterPath < trashBudget
+    ? `runner_exposed_ice_trash_budget_unfunded:${server.id}:${creditsAfterPath}:${trashBudget}`
+    : undefined;
 }
 
 function runnerExposedIceReentryFacts(

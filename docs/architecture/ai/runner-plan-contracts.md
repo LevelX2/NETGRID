@@ -3758,6 +3758,15 @@ finanzierter Pfad mit tragbarem Schaden kann damit vom Informationszweck zu
 Zugriff wechseln. Die bestehenden Anforderungen an Payoff, unbekanntes ICE,
 unvermeidbare Gefahren und gebundene Reserven gelten weiter.
 
+Bei einem optionalen Remote-Probe mit gebundenem Trashziel kalkuliert
+`runner.convert_run_window` im Aufdecken-Fenster den vollständigen Restpfad
+mit der aktuellen Engine-Projektion für das betrachtete ICE. Ist der Rez
+regulär bezahlbar und bleiben nach der sicheren Passage weniger allgemeine
+Credits als für das bekannte Ziel gebunden sind, erhält der exakte kostenlose
+Jack-out Vorrang. Ein sichtbarer Ertrag allein durch den erfolgreichen Run
+schließt diese Regel aus. Paarung 926, Spiel 3, D464 belegt den Fall mit zwei
+verbleibenden Credits bei einem Trashpreis von vier.
+
 **Klasse:** `urgent_response` oder gebundener Kindplan
 **Rolle:** Urgent Response
 **Status:** registrierter produktiver Owner; Fähigkeitsgrenzen siehe Einstieg.
