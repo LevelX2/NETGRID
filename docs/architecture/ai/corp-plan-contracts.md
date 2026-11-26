@@ -1578,6 +1578,16 @@ sonstige Fortwirkungen bleiben an ihren physischen Runserver gebunden.
 Paarung 662/D257 belegt den alten Fehlpfad und die gebundene HQ-Rez; dies
 erzeugt weder neue LegalActions noch einen zweiten Timing-Owner.
 
+Beim aktuellen HQ-Approach prüft Defense die Konkurrenz zweier fester,
+einander ausschließender Rez-Kosten. Die Stehlsteuer darf früher greifen,
+wenn sie trotz eines möglichen Root-Trashs weiterwirkt, den bei sichtbarer
+optimaler Breakerwahl verbleibenden Creditbetrag überschreitet und die
+angebotene ICE-Rez einen terminalen Steal weiterhin zulässt. Dazu gehören
+eine aktuelle HQ-Zugriffsquote, bekannte eigene Agenda-Effekte und die an
+StateVersion und ICE gebundenen Rez- und Encounter-Quotes. Bezahlbare
+Kombinationen bewahren die letzte relevante Rez-Phase. Paarung 930 G25
+D273 belegt den Tausch von Wall of Static gegen Red Herrings im laufenden Run.
+
 Bei einer verzögerten Agendawertung markiert die Engine die aktuelle
 Root-Rez-Aktion nur im letzten bezahlten Fenster vor dem tatsächlichen
 Remote-Zugriff. Ihre Zugriffsreihenfolge muss eine Agenda hinter der

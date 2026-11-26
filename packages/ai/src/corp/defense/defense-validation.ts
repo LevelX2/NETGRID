@@ -971,6 +971,7 @@ export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
   "immediateInstallSupport",
   "iceInstallCostSupportActionId",
   "rezWindowVerdict",
+  "blocksCurrentTerminalSteal",
   "installRoute",
   "rezReserveNeed",
   "rezRoute",
@@ -1205,6 +1206,14 @@ export function isValidDefenseSignal(
           Array.isArray(value.actionIds) &&
           value.actionIds.length > 0 &&
           nonEmptyString(value.targetIceInstanceId))) &&
+      (value.blocksCurrentTerminalSteal === undefined ||
+        (value.blocksCurrentTerminalSteal === true &&
+          value.phase === "rez_response" &&
+          value.serverId === "hq" &&
+          value.urgent === true &&
+          value.rezWindowVerdict === "productive" &&
+          value.actionIds?.length === 1 &&
+          value.rezRoute === undefined)) &&
       (value.rezRoute === undefined ||
         (value.phase === "rez_response" &&
           validExactIceRezRoute(value.rezRoute))) &&
