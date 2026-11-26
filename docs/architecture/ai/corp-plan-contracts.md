@@ -2056,6 +2056,17 @@ Kartenregel noch ein Resolver-Override: Agenda,
 Server, aktuelle `LegalAction` und Folgephase werden weiterhin ausschließlich
 vom residenten Scoreplan materialisiert.
 
+Die terminale HQ-Verteidigung erhält den Pflichtdraw-Horizont, wenn der
+Basisdraw keine wirksame ICE-Antwort finden kann. Bei vollständig
+abgeglichener eigener R&D-Population und leerer HQ-Root prüft der bestehende
+Defense-Owner feste ETR-Kandidaten an jeder möglichen Position. Der Vergleich
+unterstellt einen kostenlosen Rez des Kandidaten und lässt alle vollständig
+quotierten installierten Rezvarianten zu. Der Vergleich reserviert für den
+Runner den höchsten kanonischen Stehlpreis einer eigenen Agenda. Sind alle
+durchgerechneten Zugriffspfade weiterhin vollständig erreichbar, entfällt
+der HQ-Draw-Bedarf. Ein möglicher Stopp, eine nicht vollständig modellierte
+Variante oder eine mögliche Root-Steuer lässt diese Sperre offen.
+
 Die Zielallokation ist keine reine Eins-zu-eins-Zuordnung von ICE zu Servern.
 Ein wichtiger Server darf mehrere ICE erhalten. Produktivität entsteht aber
 nicht durch die Anzahl von ICE, „Schutzschichten“ oder einen pauschalen
