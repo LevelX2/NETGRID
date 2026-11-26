@@ -3021,6 +3021,15 @@ genau die noch fehlende Handkarte liefert und genug Klicks für denselben Run
 bleiben. Der bestehende Defense-Owner materialisiert den Draw. Der
 Contest-Owner prüft die dann aktuelle Runroute erneut.
 
+Für einen offenen Basis-Contest mit Standardrisiko reserviert derselbe Quote
+eine zweite Handkarte, wenn ein Remote genau eine verdeckte, sichtbar
+entwickelte Rootkarte ohne ICE hat. Die freie Route ist vollständig erreichbar
+und hat keinen bekannten Pfadschaden. Der aktuelle Basisdraw muss ohne
+Credit- oder Ziehsteuer eine Karte hinzufügen und den Basisrun noch im selben
+Zug erlauben. Defense priorisiert diesen gebundenen Basisdraw auch unterhalb
+des allgemeinen Drei-Karten-Richtwerts und erhält stärkere konkrete
+Schadenspuffer. Die Identität der Rootkarte bleibt unbekannt.
+
 Liegt ein gebundener Handpufferschritt hinter einer früheren Defense-Phase,
 klassifiziert Defense seine derzeit nicht materialisierte Action ausdrücklich
 als zurückgestellt. Der Handbedarf bleibt erhalten und wird nach der früheren

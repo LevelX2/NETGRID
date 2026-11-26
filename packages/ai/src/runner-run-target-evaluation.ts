@@ -2356,15 +2356,18 @@ function quoteRunnerPrerunReserve(params: {
   // The score threat leaves the card unknown. An open contest can use
   // the ordinary access buffer when a legal draw fits before the same run.
   const scoreThreat = params.accessPayoff === "score_threat";
-  const openBasicTerminalContest =
-    scoreThreat &&
-    riskTolerance === "terminal_remote_last_chance" &&
+  const isBasicRun =
     params.projection.action.type === "start_run" &&
-    params.projection.action.source === "basic_action" &&
-    params.knownPathCost === 0 &&
-    params.input.playerView.servers.some(
-      ({ id, ice }) => id === params.targetServerId && ice.length === 0,
-    );
+    params.projection.action.source === "basic_action";
+  const openBasicContestServer =
+    scoreThreat && isBasicRun && params.knownPathCost === 0
+      ? params.input.playerView.servers.find(
+          ({ id, ice }) => id === params.targetServerId && ice.length === 0,
+        )
+      : undefined;
+  const openBasicTerminalContest =
+    riskTolerance === "terminal_remote_last_chance" &&
+    openBasicContestServer !== undefined;
   const unknownAccessFloor = runnerCriticalUnknownAccessRequiredHandFloor(
     params.input,
     params.targetServerId,
@@ -2385,8 +2388,7 @@ function quoteRunnerPrerunReserve(params: {
   const observedAccessDamage =
     scoreThreat &&
     riskTolerance === "terminal_remote_last_chance" &&
-    params.projection.action.type === "start_run" &&
-    params.projection.action.source === "basic_action" &&
+    isBasicRun &&
     params.knownPathHasGuaranteedAccess &&
     params.projectedKnownDamage === 0
       ? runnerObservedRemoteAccessNetDamage(params.input, params.targetServerId)
@@ -2399,6 +2401,21 @@ function quoteRunnerPrerunReserve(params: {
       1,
     )
       ? observedAccessDamage
+      : 0;
+  const requiredAdvancedRemoteAccessBuffer =
+    riskTolerance === "standard" &&
+    params.runnerGripCount === 1 &&
+    params.knownPathHasGuaranteedAccess &&
+    params.projectedKnownDamage === 0 &&
+    openBasicContestServer?.root.length === 1 &&
+    openBasicContestServer.root[0]?.known === false &&
+    remoteHasScoreThreat(openBasicContestServer) &&
+    runnerCanFitHandBufferDrawsBeforeRun(
+      params.input,
+      params.projection.action,
+      1,
+    )
+      ? 2
       : 0;
   return quoteRunnerRunRiskReserve({
     purpose,
@@ -2416,6 +2433,7 @@ function quoteRunnerPrerunReserve(params: {
       params.requiredNextEncounterHandBuffer,
       requiredUnknownAccessBuffer,
       requiredObservedAccessBuffer,
+      requiredAdvancedRemoteAccessBuffer,
     ),
     informationProbeAllowed,
     runnerRig: params.input.playerView.own.rig,
