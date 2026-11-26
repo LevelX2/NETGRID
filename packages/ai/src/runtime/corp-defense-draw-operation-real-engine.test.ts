@@ -12,7 +12,14 @@ import { buildActionSemanticCandidates } from "../action-semantic-candidate";
 import { exactCurrentCorpDrawAdmissionProjection } from "./corp-draw-action-facts";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "./ai-decision-input";
-import { corpOptionalDrawCapacity } from "./corp-economy/corp-defensive-draw";
+import {
+  corpMissingConcreteDefenseDrawNeed,
+  corpOptionalDrawCapacity,
+} from "./corp-economy/corp-defensive-draw";
+import {
+  knownCorpRdDefinitionCounts,
+} from "../corp/defense/corp-central-defense-facts-adapter";
+import type { CorpCentralDefenseAllocation } from "../corp/defense/corp-central-defense-allocation";
 
 const DAY = 500;
 const ANNUAL = 494;
@@ -324,3 +331,82 @@ it("does not consume the mandatory-draw reserve through the multi-draw operation
     ]),
   );
 });
+
+it.each([true, false])(
+  "preserves the mandatory draw when the remaining ICE cannot protect HQ (covered: %s)",
+  (covered) => {
+    const deck = (id: string, side: "corp" | "runner") => {
+      const row = catalog.decks.find(
+        (entry) => entry.standardDeckId === id && entry.side === side,
+      )!;
+      return {
+        id,
+        name: row.name,
+        side,
+        identity: row.identityCardId,
+        cards: row.cards.map(({ cardId, quantity }) => ({ id: cardId, quantity })),
+      };
+    };
+    const corp = deck("standard_corp_lucidrine_lockdown", "corp");
+    const runner = deck("standard_runner_rent_i_con_shellspiel_2026_07_17", "runner");
+    let state = createGameAfterSetup({
+      seed: "late-hq-defense-search",
+      corpDeck: corp,
+      runnerDeck: runner,
+    });
+    state = apply(
+      state,
+      getLegalActions(state, "corp").find((action) => action.type === "mandatory_draw")!.actionId,
+    );
+    const fixture = RealEngineFixtureBuilder.forState(state)
+      .withCorpHqSize(0)
+      .withCorpCredits(5)
+      .withRunnerCredits(10)
+      .withCorpCardInHq(408)
+      .withCorpCardInHq(62);
+    if (covered) fixture.withRunnerProgramInstalled(35);
+    const remainder = [473, 559].map((definitionId) =>
+      state.corp.rd.find((id) => state.cardInstances[id]!.definitionId === definitionId)!,
+    );
+    for (const id of state.corp.rd.filter((id) => !remainder.includes(id))) {
+      state.corp.archives.push(id);
+      state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+    }
+    state.corp.rd = remainder;
+    const decisionInput = input(state, corp);
+    expect(
+      [...knownCorpRdDefinitionCounts(decisionInput)!].filter(([, count]) => count > 0),
+    ).toEqual(expect.arrayContaining([[473, 1], [559, 1]]));
+    const hq = {
+      threat: "terminal",
+      installedIceCount: 0,
+      expectedAgendaLoss: { numerator: 1, denominator: 1 },
+      expectedTrashableLoss: { numerator: 0, denominator: 1 },
+      accessibleCardCount: 1,
+      isMultiaccess: false,
+      recentRunOrAccessEvents: 1,
+      recentSuccessfulAccessRunnerTurns: 1,
+      serverBoundEffectIds: [],
+    } as const;
+    const allocation: CorpCentralDefenseAllocation = {
+      status: "known",
+      selectedServerId: "hq",
+      evidence: { hq, rd: { ...hq, threat: "none" } },
+      canonicalNearTieCandidateServerIds: [],
+      hqHold: { status: "ineligible" },
+    };
+    const draw = decisionInput.legalActions.find((action) => action.type === "draw_card")!;
+    const need = corpMissingConcreteDefenseDrawNeed(
+      decisionInput,
+      draw,
+      undefined,
+      allocation,
+      { knowledge: "known", disposition: "effect_missing" },
+    );
+    if (covered) {
+      expect(need).toBeUndefined();
+    } else {
+      expect(need).toMatchObject({ serverId: "hq", urgent: true });
+    }
+  },
+);

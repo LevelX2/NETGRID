@@ -169,14 +169,15 @@ describe("assessBestFundedCorpScoreProtection", () => {
   });
 
   it("preserves a certified protecting subset when an optional sibling subset is unknown", () => {
-    const assessment = fundedAssessment({
+    const params = {
       serverIce: [
         fundedIce("data-wall", 450, false),
         fundedIce("cinderella", 440, false),
       ],
       corpCredits: 10,
       threshold: HALF,
-    });
+    };
+    const assessment = fundedAssessment(params);
 
     expect(assessment).toMatchObject({
       knowledge: "known",
@@ -190,6 +191,12 @@ describe("assessBestFundedCorpScoreProtection", () => {
     expect(assessment.evidence).toContain(
       "unknownSubsetReason:unsupported_access_relevant_ice_effect",
     );
+    expect(
+      fundedAssessment({ ...params, requireCompleteRezAssessment: true }),
+    ).toMatchObject({
+      knowledge: "unknown",
+      unknownReason: "subset_assessment_unknown",
+    });
   });
 
   it("fails closed before enumerating a pathological number of rez subsets", () => {
@@ -1445,6 +1452,7 @@ function fundedAssessment(params: {
   runnerRig?: VisibleCard[];
   runnerCredits?: number;
   corpAgendaPoints?: number;
+  requireCompleteRezAssessment?: true;
 }): CorpFundedScoreProtectionAssessment {
   return assessBestFundedCorpScoreProtection({
     serverIce: params.serverIce,
@@ -1457,6 +1465,9 @@ function fundedAssessment(params: {
     availableCorpAgendaPoints: params.corpAgendaPoints ?? 0,
     scoreReserve: params.scoreReserve ?? NO_RESERVE,
     maximumRunnerAccessSuccessProbability: params.threshold ?? QUARTER,
+    ...(params.requireCompleteRezAssessment
+      ? { requireCompleteRezAssessment: true }
+      : {}),
   });
 }
 

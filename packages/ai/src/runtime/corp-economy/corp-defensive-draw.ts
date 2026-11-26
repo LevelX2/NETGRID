@@ -4,10 +4,19 @@ import { buildCorpIceDensityProfile } from "./corp-ice-density";
 import { corpScoreDefenseEffectSuitableIceDensity } from "./corp-score-defense-draw-density";
 import type { CorpFundedRemoteAccessRiskNeed } from "../corp-funded-score-protection";
 import type { CorpCentralDefenseAllocation } from "../../corp/defense/corp-central-defense-allocation";
+import { knownCorpRdDefinitionCounts } from "../../corp/defense/corp-central-defense-facts-adapter";
+import {
+  planningCardByDefinitionId,
+  planningCardFactsByDefinitionId,
+} from "@netgrid/cards/planning";
+import { quoteAgendaDefinitionSelfStealCreditCost } from "@netgrid/engine";
+import { assessBestFundedCorpScoreProtection } from "../corp-funded-score-protection";
+import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../corp-draw-admission";
 import type { CorpRestrictedRezPreparation } from "../corp-restricted-credit-reserve";
 import {
   assessCorpScoreProtection,
   compareExactProbabilities,
+  type CorpScoreProtectionIceInput,
 } from "../corp-score-protection-assessment";
 
 const CORP_MISSING_CONCRETE_DEFENSE_DRAW_VALUE = 250;
@@ -451,6 +460,14 @@ export function corpMissingConcreteDefenseDrawNeed(
     )
       return undefined;
   }
+  if (
+    target.serverId === "hq" &&
+    action.type === "draw_card" &&
+    action.source === "basic_action" &&
+    corpLateHqDrawCannotImproveAccess(input)
+  ) {
+    return undefined;
+  }
   return {
     serverId: target.serverId,
     planValue: 1_000 + CORP_MISSING_CONCRETE_DEFENSE_DRAW_VALUE,
@@ -470,6 +487,114 @@ export function corpMissingConcreteDefenseDrawNeed(
       `central_defense_bounded_overflow_search:${boundedOverflowSearch}`,
     ],
   };
+}
+
+function corpLateHqDrawCannotImproveAccess(input: AiDecisionInput): boolean {
+  const view = input.playerView;
+  if (
+    !corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+      remainingDeckCardsBeforeDraw: view.own.stackOrRdCount,
+      mandatoryBaseDrawCount: view.corpMandatoryBaseDrawQuote?.baseCount,
+      netDeckConsumption: 1,
+      terminalNeedBeforeMandatoryDraw: false,
+    })
+  ) {
+    return false;
+  }
+  const hq = view.servers.find((server) => server.id === "hq");
+  const remaining = knownCorpRdDefinitionCounts(input);
+  const runnerRig = view.opponent.rig;
+  // An installed root can change the theft price or the access itself.
+  if (!hq || hq.root.length !== 0 || !remaining || !runnerRig) return false;
+
+  const agendaIds = new Set<number>();
+  for (const card of view.own.gripOrHq) {
+    if (card.type !== "agenda") continue;
+    if (!card.known || !card.definitionId) return false;
+    agendaIds.add(card.definitionId);
+  }
+  const prospectiveIce: CorpScoreProtectionIceInput[] = [];
+  for (const [id, count] of remaining) {
+    if (!count) continue;
+    const facts = planningCardFactsByDefinitionId(id);
+    if (facts?.type === "agenda") agendaIds.add(id);
+    if (facts?.type !== "ice") continue;
+    const engine = planningCardByDefinitionId(id)?.engine;
+    if (
+      !engine ||
+      engine.variableRez ||
+      (engine.abilities?.length ?? 0) !== 0 ||
+      facts.strengthModel.kind !== "fixed" ||
+      facts.strength === undefined ||
+      !facts.subroutines?.length ||
+      facts.subroutines.some((subroutine) => subroutine.type !== "end_the_run")
+    ) {
+      return false;
+    }
+    prospectiveIce.push({
+      instanceId: `deck-access-defense:${id}`,
+      definitionId: id,
+      known: true,
+      rezzed: true,
+      strength: facts.strength,
+      subtypes: facts.subtypes?.slice(),
+    });
+  }
+  if (prospectiveIce.length === 0) return false;
+  let stealReserve = 0;
+  for (const id of agendaIds) {
+    const credits = quoteAgendaDefinitionSelfStealCreditCost(id, hq.id);
+    if (credits === undefined) return false;
+    stealReserve = Math.max(stealReserve, credits);
+  }
+
+  // Give the defense every quoted installed rez option and a free rez of
+  // the potential draw. This tests whether any placement can prevent access.
+  let installedRezCreditCeiling = 0;
+  for (const ice of hq.ice) {
+    if (ice.rezzed) continue;
+    const quote = ice.effectiveRezCostQuote;
+    if (!quote?.complete || quote.context !== "installed") return false;
+    if (quote.costKind === "variable") {
+      if (quote.variableParameter.kind !== "alternate_subtype") return false;
+      installedRezCreditCeiling += Math.max(
+        quote.finalCredits,
+        quote.variableParameter.alternateSubtypesFinalCredits,
+      );
+    } else {
+      installedRezCreditCeiling += quote.finalCredits;
+    }
+  }
+  const runnerCreditsAfterStealReserve = view.opponent.credits - stealReserve;
+  for (const ice of prospectiveIce) {
+    for (let position = 0; position <= hq.ice.length; position++) {
+      const assessment = assessBestFundedCorpScoreProtection({
+        serverIce: [...hq.ice.slice(0, position), ice, ...hq.ice.slice(position)],
+        runnerRig,
+        runnerDeckCount: view.opponent.deckCount,
+        runnerCredits: runnerCreditsAfterStealReserve,
+        runnerCreditPoolHorizon: "next_runner_turn",
+        targetServerId: hq.id,
+        observedAtStateVersion: view.stateVersion,
+        availableCorpCredits: installedRezCreditCeiling,
+        availableCorpClicks: view.own.clicks,
+        availableCorpAgendaPoints: view.own.agendaPoints,
+        scoreReserve: { creditBreakdown: [], hardClickReserve: 0 },
+        maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
+        requireCompleteRezAssessment: true,
+      });
+      if (
+        assessment.knowledge !== "known" ||
+        compareExactProbabilities(
+          assessment.protection.runnerAccessSuccessProbability,
+          CORP_FULL_ACCESS_PROBABILITY,
+        ) !== 0
+      ) {
+        return false;
+      }
+    }
+  }
+  return true;
 }
 
 function corpPostDrawDefenseFollowupCapacity(

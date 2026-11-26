@@ -177,6 +177,7 @@ export type CorpBestFundedScoreProtectionInput = Readonly<{
   serverRoot?: readonly VisibleCard[];
   postInstallQuoteCardId?: string;
   preferPostInstallSourceProgress?: boolean;
+  requireCompleteRezAssessment?: true;
   runnerRig: readonly VisibleCard[];
   runnerDeckCount?: number;
   runnerSetAside?: readonly VisibleCard[];
@@ -602,14 +603,16 @@ export function assessBestFundedCorpScoreProtection(
   });
   const best = selectedRoutes.funded;
   const minimumSatisfying = selectedRoutes.minimumSatisfying;
-  if (!best) {
+  if (!best || (input.requireCompleteRezAssessment && unknownSubsetCount > 0)) {
     return unknownFundedAssessment(
       input,
       "subset_assessment_unknown",
       reserve.totalCredits,
       [
         "fundedScoreProtectionKnown:false",
-        "noKnownEnumeratedAssessment:true",
+        best
+          ? "completeRezAssessmentRequired:true"
+          : "noKnownEnumeratedAssessment:true",
         `unknownSubsetCount:${unknownSubsetCount}`,
         ...[...unknownSubsetReasons]
           .sort()
