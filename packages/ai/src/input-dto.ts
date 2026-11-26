@@ -3250,6 +3250,21 @@ function sanitizeVisibleChoiceRequest(
           },
         };
       }
+      const runnerStartDelayedAgendaPoints =
+        option.metadata?.runnerStartDelayedAgendaPoints;
+      if (
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        choice.kind === "select_cards" &&
+        choice.visibility === "hidden_info_barrier" &&
+        choice.stateVersion === playerViewStateVersion &&
+        choice.source === "runner_start.order:" + playerViewStateVersion &&
+        typeof value === "string" &&
+        option.id === "source_" + value &&
+        isNonNegativeSafeInteger(runnerStartDelayedAgendaPoints)
+      ) {
+        metadata = { ...metadata, runnerStartDelayedAgendaPoints };
+      }
       const optionKind = option.metadata?.optionKind;
       if (
         playerViewSide === "runner" &&

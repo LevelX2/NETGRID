@@ -440,6 +440,7 @@ export function createTurnRunnerStartRuntimeResolvers(
     sourceIds: CardInstanceId[],
   ): void {
     const nextStateVersion = state.stateVersion + 1;
+    const delayedAgendaIds = new Set(delayedAgendaAccessStartSourceIds(state));
     state.pendingChoice = {
       choiceId: `runner_start_order_${nextStateVersion}`,
       side: "runner",
@@ -450,6 +451,16 @@ export function createTurnRunnerStartRuntimeResolvers(
         id: `source_${sourceId}`,
         label: definitionFor(state, sourceId).title,
         value: sourceId,
+        ...(delayedAgendaIds.has(sourceId)
+          ? {
+              metadata: {
+                runnerStartDelayedAgendaPoints: deps.agendaPointsForScoredCard(
+                  state,
+                  sourceId,
+                ),
+              },
+            }
+          : {}),
       })),
       minSelections: 1,
       maxSelections: 1,
