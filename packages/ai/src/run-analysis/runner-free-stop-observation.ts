@@ -39,6 +39,28 @@ export function runnerObservedFreeStopEventId(
         !p.resolvedEffects?.length
       )
         continue;
+      // Pure movement through the already targeted server preserves the
+      // start-to-stop observation. Funded payments, encounter resolutions and
+      // effects still distinguish a new experiment.
+      if (
+        type === "continue_run" &&
+        p.actor === "runner" &&
+        p.result === "continued" &&
+        p.encounterContinue !== true &&
+        p.encounterWillEndRun !== true &&
+        serverIdFromEvent(event) === active.serverId &&
+        !p.resolvedEffects?.length &&
+        !p.creditChanges?.length &&
+        !p.counterMutations?.length &&
+        !p.publicVisibilityTransitions?.length &&
+        !p.hiddenZoneAction &&
+        !p.hiddenZoneContentsChanged &&
+        !p.hiddenZoneOrderChanged &&
+        (p.trashedCount === undefined || p.trashedCount === 0) &&
+        (p.damageAmount === undefined || p.damageAmount === 0)
+      ) {
+        continue;
+      }
       if (
         type === "rez_ice" &&
         p.actor === "corp" &&

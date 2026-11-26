@@ -99,6 +99,9 @@ function exposeInformationCandidates(
             candidate.actionId,
           ) &&
           candidate.sourceCardInstanceId === signal.sourceCardInstanceId &&
+          !context.actionDispositions?.some(
+            (disposition) => disposition.actionId === candidate.actionId,
+          ) &&
           (signal.phase === "install_information_tool"
             ? candidate.semanticActionType === "install.card"
             : candidate.semanticActionType === "play.runner_event"),

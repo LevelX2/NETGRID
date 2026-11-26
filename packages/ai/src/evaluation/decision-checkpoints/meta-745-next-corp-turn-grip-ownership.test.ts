@@ -1,3 +1,4 @@
+import p926ExposeGrip from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g31-expose-grip.json";
 import { canonicalCapabilityId, capabilityKey } from "@netgrid/cards";
 import { cardInstanceIdForCopy } from "../../../../engine/src/game/state/card-instance-id";
 import { referencesDefaultDeckCard } from "./compact-card-reference.test-support";
@@ -219,4 +220,48 @@ it("credits the mandatory Grip return of an exact heap search on the final actio
   expect(runnerNextCorpTurnGripBlocksAction(input, candidate!, defense)).toBe(
     true,
   );
+});
+
+
+it("P926 expose uses the current Grip disposition without blocking the turn", () => {
+  const input = structuredClone(p926ExposeGrip.input) as unknown as AiDecisionInputWithDeckCapabilities;
+  expect(p926ExposeGrip.stateHash).toBe("fnv1a:9aef60d4");
+  expect(input.playerView.stateVersion).toBe(43);
+  expect(input.playerView.own.clicks).toBe(1);
+  const expose = input.legalActions.find((action) => action.actionId === "rh.c1vd.c1vd.387")!;
+  const decide = () => {
+    restoreAiRuntimeCheckpoint(
+      input,
+      input.ownDeckSnapshot!.deckSnapshotId,
+      p926ExposeGrip.runtime as unknown as AiRuntimeCheckpointV1,
+      { preserveLiveCommitment: true },
+    );
+    const decision = chooseAiAction(input);
+    expect(decision.fallbackUsed).toBe(false);
+    expect(decision.timeoutUsed).toBe(false);
+    expect(input.legalActions.some((action) => action.actionId === decision.actionId)).toBe(true);
+    return decision;
+  };
+
+  const guarded = decide();
+  expect(guarded.actionId).not.toBe(expose.actionId);
+  expect(
+    guarded.decisionDebug!.planFirstDecision!.dispositions.filter((entry) => entry.actionId === expose.actionId),
+  ).toEqual([{ ...protection, actionId: expose.actionId }]);
+  expect(
+    guarded.decisionDebug!.planFirstDecision!.turnPlanning?.consideredLines?.some(
+      (line) => line.firstActionId === expose.actionId,
+    ) ?? false,
+  ).toBe(false);
+
+  resetResidentPlanPortfolioMemory();
+  input.playerView.own.clicks += 1;
+  const withSpareClick = decide();
+  expect(withSpareClick.actionId).toBe(expose.actionId);
+  expect(withSpareClick.decisionDebug!.planFirstDecision!.selectedPlan!.moduleId).toBe("runner.expose_information");
+  expect(
+    withSpareClick.decisionDebug!.planFirstDecision!.dispositions.some(
+      (entry) => entry.actionId === expose.actionId && entry.evidenceCode === protection.evidenceCode,
+    ),
+  ).toBe(false);
 });
