@@ -1031,6 +1031,12 @@ muss die Wertungsreserve halten und die Zugriffschance oder den frei
 verfügbaren Creditrest des Runners gegenüber dem offenen Zugriff senken.
 Paarung 926, Spiel 8, D339 belegt den Ersatz hinter zwei bereits gerezzten
 Schichten bei einem Credit weniger auf dem besten Zugriffspfad.
+Bei genau einer überschüssigen Agenda vergleicht derselbe Score-Owner zwei
+Notfallinstallationen im selben leeren und ungeschützten Fort. Belegen beide
+aktuellen gebundenen Schutzquoten freien Zugriff und denselben Creditrest des
+Runners, erhält bei gleicher Wertungsfrist und Finanzierung die Agenda mit
+der geringeren abgebbaren Punktzahl Vorrang. Direkte Wertungen, Siegagenden
+und anders geschützte Forts behalten ihren eigenen Vergleich.
 
 Beim Überhang von genau einer Agenda verlangt der Score-Owner für die
 Auslage einer frei stehlbaren Siegagenda den regulären Schutz, wenn ein niedrigerer
