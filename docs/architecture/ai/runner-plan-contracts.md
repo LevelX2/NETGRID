@@ -1567,6 +1567,8 @@ eine gewöhnliche Ressource wird dadurch kein zulässiges Programmopfer.
 Bei einer bereits geöffneten Choice für den vorher gebundenen Programmtausch
 prüft die Optionsauflösung die installierte Programmform erneut. Sie behält
 den exakten Ursprung und das vorab bewertete Opfer.
+Die Engine verwendet auch für das Angebot und die Ausführung des optionalen
+Programmtauschs die effektiven MU der installierten Instanz.
 
 Der MU-Nutzen eines Opfers ist auf den aktuell gebundenen Speicherbedarf
 begrenzt. Eine größere einzelne Karte oder eine ausreichende Opfermenge
