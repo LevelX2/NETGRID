@@ -1,0 +1,3550 @@
+{
+  "game": 18,
+  "decision": 140,
+  "stateHash": "fnv1a:66eaf9ce",
+  "input": {
+    "matchId": "match_e87598ef9e442ca2",
+    "side": "runner",
+    "difficulty": "hard",
+    "decisionId": "match_e87598ef9e442ca2:139:runner",
+    "actionNumber": 139,
+    "profileId": "runner-ai-v0.9-hard",
+    "planningRulesContext": {
+      "schemaVersion": "turn-planning-contract-v1",
+      "rulesBaseline": {
+        "rulesVersion": "26.03",
+        "deviationRegistryVersion": "0.99.0",
+        "playerViewSchemaVersion": "0.99.0",
+        "multiplayerSchemaVersion": "0.99.0",
+        "aiControllerSchemaVersion": "0.99.0",
+        "simulationSchemaVersion": "0.99.0"
+      },
+      "formatProfileId": "netgrid_private_local_v1",
+      "lineEvaluationRegistryVersion": "turn-plan-evaluation-registry-v1",
+      "campaignValuePolicyVersion": "campaign-value-policy-v1",
+      "cardRegistryRulesContext": {
+        "schemaVersion": "card-registry-context-v1",
+        "matchCardDefinitionIds": [],
+        "cardRulesAggregateFingerprint": "fnv1a64x2:match-card-rules-v1:5d59947157415dcd",
+        "cardPoolFingerprint": "fnv1a64x2:match-card-pool-v1:edf2d54c7265cfd0",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "engineSchemaVersion": "0.99.0",
+        "cardImplementationVersion": "0.99.0",
+        "primitiveContractVersion": "card-implementation-primitives-v1",
+        "fingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d"
+      },
+      "cardRegistryContext": {
+        "schemaVersion": "card-registry-context-v1",
+        "rulesContextFingerprint": "fnv1a64x2:card-registry-rules-context-v1:78c6dc19d7e9e96d",
+        "planningAnnotationsAggregateFingerprint": "fnv1a64x2:match-card-planning-v1:1699fc01e57aaab5",
+        "actionSemanticSchemaVersion": "turn-action-semantic-v1",
+        "plannerPolicyVersion": "turn-planning-policy-v1",
+        "planModuleSetFingerprint": "turn-plan-module-set-v1",
+        "fingerprint": "fnv1a64x2:card-registry-planning-context-v1:8cab70e0e953070c"
+      },
+      "fingerprint": "fnv1a:697f22b3"
+    },
+    "planningStateIdentity": {
+      "stateVersion": 139,
+      "sideSafePlanningFingerprint": "fnv1a:a4e4ee64"
+    },
+    "ownDeckSnapshot": {
+      "deckSnapshotId": "standard_standard_runner_ghost_circuit_2.0.0",
+      "sourceDeckId": "standard_runner_ghost_circuit",
+      "deckVersion": "1",
+      "name": "Ghost Circuit",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1",
+      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileVersion": "1.3.0",
+      "rulesBaselineId": "rules-baseline-mvp-0.1",
+      "immutable": true,
+      "cards": [
+        {
+          "cardId": 223,
+          "quantity": 1
+        },
+        {
+          "cardId": 226,
+          "quantity": 1
+        },
+        {
+          "cardId": 228,
+          "quantity": 1
+        },
+        {
+          "cardId": 233,
+          "quantity": 1
+        },
+        {
+          "cardId": 242,
+          "quantity": 1
+        },
+        {
+          "cardId": 247,
+          "quantity": 2
+        },
+        {
+          "cardId": 252,
+          "quantity": 1
+        },
+        {
+          "cardId": 266,
+          "quantity": 1
+        },
+        {
+          "cardId": 271,
+          "quantity": 2
+        },
+        {
+          "cardId": 275,
+          "quantity": 1
+        },
+        {
+          "cardId": 277,
+          "quantity": 2
+        },
+        {
+          "cardId": 283,
+          "quantity": 2
+        },
+        {
+          "cardId": 291,
+          "quantity": 1
+        },
+        {
+          "cardId": 303,
+          "quantity": 1
+        },
+        {
+          "cardId": 304,
+          "quantity": 2
+        },
+        {
+          "cardId": 306,
+          "quantity": 2
+        },
+        {
+          "cardId": 307,
+          "quantity": 3
+        },
+        {
+          "cardId": 309,
+          "quantity": 3
+        },
+        {
+          "cardId": 320,
+          "quantity": 3
+        },
+        {
+          "cardId": 324,
+          "quantity": 1
+        },
+        {
+          "cardId": 326,
+          "quantity": 2
+        },
+        {
+          "cardId": 341,
+          "quantity": 2
+        },
+        {
+          "cardId": 351,
+          "quantity": 2
+        },
+        {
+          "cardId": 356,
+          "quantity": 2
+        },
+        {
+          "cardId": 361,
+          "quantity": 1
+        },
+        {
+          "cardId": 373,
+          "quantity": 2
+        },
+        {
+          "cardId": 390,
+          "quantity": 2
+        }
+      ],
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "warnings": [],
+        "issues": [],
+        "totalCards": 45,
+        "agendaPoints": null,
+        "influenceSpent": 0
+      },
+      "publicMetadata": {
+        "side": "runner",
+        "identityCardId": 587,
+        "deckName": "Ghost Circuit",
+        "cardPoolSnapshotId": "card-snapshot-0.8",
+        "cardPoolVersion": "private-local-onr-v1",
+        "formatProfileId": "netgrid_private_local_v1",
+        "formatProfileVersion": "1.3.0",
+        "deckHash": "fnv1a:8b843a13"
+      },
+      "deckHash": "fnv1a:8b843a13"
+    },
+    "eventTail": [
+      {
+        "eventId": 61,
+        "type": "gain_credit",
+        "stateVersionBefore": 59,
+        "stateVersionAfter": 60,
+        "turnSerial": 8,
+        "stateHashAfter": "fnv1a:8262b24e",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "gain_credit",
+          "label": "1 Credit nehmen",
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amount": 1,
+          "gainCreditsAmount": 1,
+          "amounts": {
+            "amount": 1,
+            "gainCreditsAmount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 62,
+        "type": "gain_credit",
+        "stateVersionBefore": 60,
+        "stateVersionAfter": 61,
+        "turnSerial": 8,
+        "stateHashAfter": "fnv1a:7d951b11",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "gain_credit",
+          "label": "1 Credit nehmen",
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amount": 1,
+          "gainCreditsAmount": 1,
+          "amounts": {
+            "amount": 1,
+            "gainCreditsAmount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 63,
+        "type": "end_turn",
+        "stateVersionBefore": 61,
+        "stateVersionAfter": 62,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:f6ae6216",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 64,
+        "type": "start_run",
+        "stateVersionBefore": 62,
+        "stateVersionAfter": 63,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:a1488e38",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 0,
+          "effectiveAccessCount": 1,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 65,
+        "type": "rez_ice",
+        "stateVersionBefore": 63,
+        "stateVersionAfter": 64,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:a3e2e6f4",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 66,
+        "type": "continue_run",
+        "stateVersionBefore": 64,
+        "stateVersionAfter": 65,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:10754514",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 67,
+        "type": "play_event",
+        "stateVersionBefore": 65,
+        "stateVersionAfter": 66,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:907e51f1",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "play_event",
+          "label": "Score! spielen",
+          "title": "Score!",
+          "cardDefinitionId": 320,
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "gainedCredits": 9,
+          "gainCreditsAmount": 9,
+          "runnerCreditsAfter": 9,
+          "amounts": {
+            "gainedCredits": 9,
+            "gainCreditsAmount": 9,
+            "runnerCreditsAfter": 9
+          },
+          "visibility": {
+            "class": "public"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "gain_credits",
+              "visibility": "public",
+              "side": "runner",
+              "amount": 9,
+              "reason": "card_resolver",
+              "sourceDefinitionId": 320,
+              "sourceTitle": "Score!"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 68,
+        "type": "install_card",
+        "stateVersionBefore": 66,
+        "stateVersionAfter": 67,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:5c168a88",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "install_card",
+          "label": "R&D Interface installieren",
+          "title": "R&D Interface",
+          "cardDefinitionId": 351,
+          "effectKind": "install_card",
+          "runnerCreditsAfter": 5,
+          "amounts": {
+            "runnerCreditsAfter": 5
+          },
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 69,
+        "type": "start_run",
+        "stateVersionBefore": 67,
+        "stateVersionAfter": 68,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:63a5ed25",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 70,
+        "type": "rez_ice",
+        "stateVersionBefore": 68,
+        "stateVersionAfter": 69,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:9cca0a3d",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 71,
+        "type": "continue_run",
+        "stateVersionBefore": 69,
+        "stateVersionAfter": 70,
+        "turnSerial": 9,
+        "stateHashAfter": "fnv1a:90bce410",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 72,
+        "type": "end_turn",
+        "stateVersionBefore": 70,
+        "stateVersionAfter": 71,
+        "turnSerial": 10,
+        "stateHashAfter": "fnv1a:fa67990f",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 73,
+        "type": "mandatory_draw",
+        "stateVersionBefore": 71,
+        "stateVersionAfter": 72,
+        "turnSerial": 10,
+        "stateHashAfter": "fnv1a:deb4553a",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "mandatory_draw",
+          "label": "Korp Pflichtkarte ziehen",
+          "corpMandatoryDraw": true,
+          "corpMandatoryDrawCompleted": true,
+          "corpMandatoryCardCount": 1,
+          "corpMandatoryAdditionalCardCount": 0,
+          "corpMandatoryTotalBaseDrawCount": 1,
+          "corpMandatoryAgendaCardCount": 0,
+          "corpMandatoryOptionalAgendaCardCount": 0,
+          "corpMandatorySkivvissCardCount": 0,
+          "corpMandatoryAdditionalSourceCount": 0,
+          "corpMandatoryAdditionalSourceDefinitionIds": "",
+          "corpHqCountBefore": 5,
+          "corpHqCountAfter": 6,
+          "corpRdDrawnToHqCount": 1,
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 74,
+        "type": "install_card",
+        "stateVersionBefore": 72,
+        "stateVersionAfter": 73,
+        "turnSerial": 10,
+        "stateHashAfter": "fnv1a:f351f144",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "install_card",
+          "label": "Korp installiert eine Karte.",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "redactedKind": "installed_card",
+          "installedPositionKey": "installed-position-v1:e58a9333",
+          "effectKind": "install_card",
+          "corpHqCountBefore": 6,
+          "corpHqCountAfter": 5,
+          "targets": {
+            "serverLabel": "R&D",
+            "redactedKind": "installed_card"
+          },
+          "visibility": {
+            "class": "private_to_side",
+            "redactedKind": "installed_card"
+          }
+        }
+      },
+      {
+        "eventId": 75,
+        "type": "install_card",
+        "stateVersionBefore": 73,
+        "stateVersionAfter": 74,
+        "turnSerial": 10,
+        "stateHashAfter": "fnv1a:8ca47c03",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "install_card",
+          "label": "Korp installiert eine Karte.",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "redactedKind": "installed_card",
+          "installedPositionKey": "installed-position-v1:303d95fb",
+          "effectKind": "install_card",
+          "corpHqCountBefore": 5,
+          "corpHqCountAfter": 4,
+          "targets": {
+            "serverLabel": "R&D",
+            "redactedKind": "installed_card"
+          },
+          "visibility": {
+            "class": "private_to_side",
+            "redactedKind": "installed_card"
+          }
+        }
+      },
+      {
+        "eventId": 76,
+        "type": "gain_credit",
+        "stateVersionBefore": 74,
+        "stateVersionAfter": 75,
+        "turnSerial": 10,
+        "stateHashAfter": "fnv1a:63e6977e",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "gain_credit",
+          "label": "1 Credit nehmen",
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amount": 1,
+          "gainCreditsAmount": 1,
+          "amounts": {
+            "amount": 1,
+            "gainCreditsAmount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 77,
+        "type": "end_turn",
+        "stateVersionBefore": 75,
+        "stateVersionAfter": 76,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:53c5d1aa",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 78,
+        "type": "draw_card",
+        "stateVersionBefore": 76,
+        "stateVersionAfter": 77,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:5a394743",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "draw_card",
+          "label": "Karte ziehen",
+          "amount": 1,
+          "amounts": {
+            "amount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 79,
+        "type": "draw_card",
+        "stateVersionBefore": 77,
+        "stateVersionAfter": 78,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:3cc51f80",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "draw_card",
+          "label": "Karte ziehen",
+          "amount": 1,
+          "amounts": {
+            "amount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 80,
+        "type": "start_run",
+        "stateVersionBefore": 78,
+        "stateVersionAfter": 79,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:7ab5949b",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 81,
+        "type": "decline_rez",
+        "stateVersionBefore": 79,
+        "stateVersionAfter": 80,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:8331df59",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 3,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 82,
+        "type": "continue_run",
+        "stateVersionBefore": 80,
+        "stateVersionAfter": 81,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:f4310082",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 83,
+        "type": "decline_rez",
+        "stateVersionBefore": 81,
+        "stateVersionAfter": 82,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:ddd43b11",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 2,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 84,
+        "type": "continue_run",
+        "stateVersionBefore": 82,
+        "stateVersionAfter": 83,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:b8ced1ce",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 85,
+        "type": "rez_ice",
+        "stateVersionBefore": 83,
+        "stateVersionAfter": 84,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:50490f15",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 86,
+        "type": "continue_run",
+        "stateVersionBefore": 84,
+        "stateVersionAfter": 85,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:a5208b82",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 87,
+        "type": "start_run",
+        "stateVersionBefore": 85,
+        "stateVersionAfter": 86,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:e4e9bf59",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 88,
+        "type": "decline_rez",
+        "stateVersionBefore": 86,
+        "stateVersionAfter": 87,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:536fc08e",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 3,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 89,
+        "type": "continue_run",
+        "stateVersionBefore": 87,
+        "stateVersionAfter": 88,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:f66380f1",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 90,
+        "type": "decline_rez",
+        "stateVersionBefore": 88,
+        "stateVersionAfter": 89,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:edb05f4a",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 2,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 91,
+        "type": "continue_run",
+        "stateVersionBefore": 89,
+        "stateVersionAfter": 90,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:ab3ed004",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 92,
+        "type": "rez_ice",
+        "stateVersionBefore": 90,
+        "stateVersionAfter": 91,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:0d1f735b",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 93,
+        "type": "continue_run",
+        "stateVersionBefore": 91,
+        "stateVersionAfter": 92,
+        "turnSerial": 11,
+        "stateHashAfter": "fnv1a:9bf3836f",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 94,
+        "type": "end_turn",
+        "stateVersionBefore": 92,
+        "stateVersionAfter": 93,
+        "turnSerial": 12,
+        "stateHashAfter": "fnv1a:2eed8aed",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 95,
+        "type": "mandatory_draw",
+        "stateVersionBefore": 93,
+        "stateVersionAfter": 94,
+        "turnSerial": 12,
+        "stateHashAfter": "fnv1a:fb0ce1fe",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "mandatory_draw",
+          "label": "Korp Pflichtkarte ziehen",
+          "corpMandatoryDraw": true,
+          "corpMandatoryDrawCompleted": true,
+          "corpMandatoryCardCount": 1,
+          "corpMandatoryAdditionalCardCount": 0,
+          "corpMandatoryTotalBaseDrawCount": 1,
+          "corpMandatoryAgendaCardCount": 0,
+          "corpMandatoryOptionalAgendaCardCount": 0,
+          "corpMandatorySkivvissCardCount": 0,
+          "corpMandatoryAdditionalSourceCount": 0,
+          "corpMandatoryAdditionalSourceDefinitionIds": "",
+          "corpHqCountBefore": 4,
+          "corpHqCountAfter": 5,
+          "corpRdDrawnToHqCount": 1,
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 96,
+        "type": "install_card",
+        "stateVersionBefore": 94,
+        "stateVersionAfter": 95,
+        "turnSerial": 12,
+        "stateHashAfter": "fnv1a:6b904cca",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "install_card",
+          "label": "Korp installiert eine Karte.",
+          "serverId": "r1",
+          "serverLabel": "Remote 1",
+          "installPlacement": "ice",
+          "redactedKind": "installed_card",
+          "installedPositionKey": "installed-position-v1:05440e0f",
+          "effectKind": "install_card",
+          "corpHqCountBefore": 5,
+          "corpHqCountAfter": 4,
+          "targets": {
+            "serverLabel": "Remote 1",
+            "redactedKind": "installed_card"
+          },
+          "visibility": {
+            "class": "private_to_side",
+            "redactedKind": "installed_card"
+          }
+        }
+      },
+      {
+        "eventId": 97,
+        "type": "gain_credit",
+        "stateVersionBefore": 95,
+        "stateVersionAfter": 96,
+        "turnSerial": 12,
+        "stateHashAfter": "fnv1a:3869d317",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "gain_credit",
+          "label": "1 Credit nehmen",
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amount": 1,
+          "gainCreditsAmount": 1,
+          "amounts": {
+            "amount": 1,
+            "gainCreditsAmount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 98,
+        "type": "gain_credit",
+        "stateVersionBefore": 96,
+        "stateVersionAfter": 97,
+        "turnSerial": 12,
+        "stateHashAfter": "fnv1a:67de43c0",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "gain_credit",
+          "label": "1 Credit nehmen",
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amount": 1,
+          "gainCreditsAmount": 1,
+          "amounts": {
+            "amount": 1,
+            "gainCreditsAmount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 99,
+        "type": "end_turn",
+        "stateVersionBefore": 97,
+        "stateVersionAfter": 98,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:e3e4b18c",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 100,
+        "type": "start_run",
+        "stateVersionBefore": 98,
+        "stateVersionAfter": 99,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:163758c2",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 101,
+        "type": "decline_rez",
+        "stateVersionBefore": 99,
+        "stateVersionAfter": 100,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:282ac149",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 3,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 102,
+        "type": "continue_run",
+        "stateVersionBefore": 100,
+        "stateVersionAfter": 101,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:9c12c338",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 103,
+        "type": "decline_rez",
+        "stateVersionBefore": 101,
+        "stateVersionAfter": 102,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:e5b0538d",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 2,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 104,
+        "type": "continue_run",
+        "stateVersionBefore": 102,
+        "stateVersionAfter": 103,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:8c646f34",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 105,
+        "type": "rez_ice",
+        "stateVersionBefore": 103,
+        "stateVersionAfter": 104,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:accc5331",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 106,
+        "type": "continue_run",
+        "stateVersionBefore": 104,
+        "stateVersionAfter": 105,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:9d86e12a",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 107,
+        "type": "start_run",
+        "stateVersionBefore": 105,
+        "stateVersionAfter": 106,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:ff6bd438",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 108,
+        "type": "decline_rez",
+        "stateVersionBefore": 106,
+        "stateVersionAfter": 107,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:11896645",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 3,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 109,
+        "type": "continue_run",
+        "stateVersionBefore": 107,
+        "stateVersionAfter": 108,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:9318d950",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 110,
+        "type": "decline_rez",
+        "stateVersionBefore": 108,
+        "stateVersionAfter": 109,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:cda68975",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 2,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 111,
+        "type": "continue_run",
+        "stateVersionBefore": 109,
+        "stateVersionAfter": 110,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:927ae315",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 112,
+        "type": "rez_ice",
+        "stateVersionBefore": 110,
+        "stateVersionAfter": 111,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:4d3d16fa",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 113,
+        "type": "continue_run",
+        "stateVersionBefore": 111,
+        "stateVersionAfter": 112,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:19c1d705",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 114,
+        "type": "start_run",
+        "stateVersionBefore": 112,
+        "stateVersionAfter": 113,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:ca14a6c2",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 115,
+        "type": "decline_rez",
+        "stateVersionBefore": 113,
+        "stateVersionAfter": 114,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:186a6ccb",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 3,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 116,
+        "type": "continue_run",
+        "stateVersionBefore": 114,
+        "stateVersionAfter": 115,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:27798be4",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 117,
+        "type": "decline_rez",
+        "stateVersionBefore": 115,
+        "stateVersionAfter": 116,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:306907db",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 2,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 118,
+        "type": "continue_run",
+        "stateVersionBefore": 116,
+        "stateVersionAfter": 117,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:1ef71a50",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 119,
+        "type": "rez_ice",
+        "stateVersionBefore": 117,
+        "stateVersionAfter": 118,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:e749dc15",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 120,
+        "type": "continue_run",
+        "stateVersionBefore": 118,
+        "stateVersionAfter": 119,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:8524e5fb",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 121,
+        "type": "start_run",
+        "stateVersionBefore": 119,
+        "stateVersionAfter": 120,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:a25e64f4",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 122,
+        "type": "decline_rez",
+        "stateVersionBefore": 120,
+        "stateVersionAfter": 121,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:d979dd8d",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 3,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 123,
+        "type": "continue_run",
+        "stateVersionBefore": 121,
+        "stateVersionAfter": 122,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:dadccf68",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 124,
+        "type": "decline_rez",
+        "stateVersionBefore": 122,
+        "stateVersionAfter": 123,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:65b449d9",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 2,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 125,
+        "type": "continue_run",
+        "stateVersionBefore": 123,
+        "stateVersionAfter": 124,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:e1e95cb4",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 126,
+        "type": "rez_ice",
+        "stateVersionBefore": 124,
+        "stateVersionAfter": 125,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:79c04581",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 127,
+        "type": "continue_run",
+        "stateVersionBefore": 125,
+        "stateVersionAfter": 126,
+        "turnSerial": 13,
+        "stateHashAfter": "fnv1a:22afd3f2",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      },
+      {
+        "eventId": 128,
+        "type": "end_turn",
+        "stateVersionBefore": 126,
+        "stateVersionAfter": 127,
+        "turnSerial": 14,
+        "stateHashAfter": "fnv1a:6f1f05a1",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 129,
+        "type": "mandatory_draw",
+        "stateVersionBefore": 127,
+        "stateVersionAfter": 128,
+        "turnSerial": 14,
+        "stateHashAfter": "fnv1a:b6063c6c",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "mandatory_draw",
+          "label": "Korp Pflichtkarte ziehen",
+          "corpMandatoryDraw": true,
+          "corpMandatoryDrawCompleted": true,
+          "corpMandatoryCardCount": 1,
+          "corpMandatoryAdditionalCardCount": 0,
+          "corpMandatoryTotalBaseDrawCount": 1,
+          "corpMandatoryAgendaCardCount": 0,
+          "corpMandatoryOptionalAgendaCardCount": 0,
+          "corpMandatorySkivvissCardCount": 0,
+          "corpMandatoryAdditionalSourceCount": 0,
+          "corpMandatoryAdditionalSourceDefinitionIds": "",
+          "corpHqCountBefore": 4,
+          "corpHqCountAfter": 5,
+          "corpRdDrawnToHqCount": 1,
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 130,
+        "type": "gain_credit",
+        "stateVersionBefore": 128,
+        "stateVersionAfter": 129,
+        "turnSerial": 14,
+        "stateHashAfter": "fnv1a:b8f1b05d",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "gain_credit",
+          "label": "1 Credit nehmen",
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amount": 1,
+          "gainCreditsAmount": 1,
+          "amounts": {
+            "amount": 1,
+            "gainCreditsAmount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 131,
+        "type": "gain_credit",
+        "stateVersionBefore": 129,
+        "stateVersionAfter": 130,
+        "turnSerial": 14,
+        "stateHashAfter": "fnv1a:b3e14bdb",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "gain_credit",
+          "label": "1 Credit nehmen",
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amount": 1,
+          "gainCreditsAmount": 1,
+          "amounts": {
+            "amount": 1,
+            "gainCreditsAmount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 132,
+        "type": "gain_credit",
+        "stateVersionBefore": 130,
+        "stateVersionAfter": 131,
+        "turnSerial": 14,
+        "stateHashAfter": "fnv1a:40c342d2",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "gain_credit",
+          "label": "1 Credit nehmen",
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "amount": 1,
+          "gainCreditsAmount": 1,
+          "amounts": {
+            "amount": 1,
+            "gainCreditsAmount": 1
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 133,
+        "type": "end_turn",
+        "stateVersionBefore": 131,
+        "stateVersionAfter": 132,
+        "turnSerial": 15,
+        "stateHashAfter": "fnv1a:4194b2e0",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "end_turn",
+          "label": "Zug beenden",
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 134,
+        "type": "start_run",
+        "stateVersionBefore": 132,
+        "stateVersionAfter": 133,
+        "turnSerial": 15,
+        "stateHashAfter": "fnv1a:da71b7ad",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "runner",
+          "actionType": "start_run",
+          "label": "Run auf R&D",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "baseAccessCount": 1,
+          "installedAccessBonus": 1,
+          "effectiveAccessCount": 2,
+          "abilityFamily": "run-access",
+          "effectKind": "run",
+          "damageResolved": true,
+          "damageAmount": 0,
+          "amounts": {
+            "damageAmount": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 135,
+        "type": "decline_rez",
+        "stateVersionBefore": 133,
+        "stateVersionAfter": 134,
+        "turnSerial": 15,
+        "stateHashAfter": "fnv1a:6b99eee2",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 3,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 136,
+        "type": "continue_run",
+        "stateVersionBefore": 134,
+        "stateVersionAfter": 135,
+        "turnSerial": 15,
+        "stateHashAfter": "fnv1a:2a563ab7",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 137,
+        "type": "decline_rez",
+        "stateVersionBefore": 135,
+        "stateVersionAfter": 136,
+        "turnSerial": 15,
+        "stateHashAfter": "fnv1a:265b9fe6",
+        "visibilityClass": "public",
+        "publicPayload": {
+          "passedIcePosition": 2,
+          "actor": "corp",
+          "actionType": "decline_rez",
+          "label": "ICE nicht rezzen",
+          "visibility": {
+            "class": "public"
+          }
+        }
+      },
+      {
+        "eventId": 138,
+        "type": "continue_run",
+        "stateVersionBefore": 136,
+        "stateVersionAfter": 137,
+        "turnSerial": 15,
+        "stateHashAfter": "fnv1a:1b18ccff",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "continued",
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Run fortsetzen",
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "abilityFamily": "run-access",
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "private_to_side"
+          }
+        }
+      },
+      {
+        "eventId": 139,
+        "type": "rez_ice",
+        "stateVersionBefore": 137,
+        "stateVersionAfter": 138,
+        "turnSerial": 15,
+        "stateHashAfter": "fnv1a:1582da60",
+        "visibilityClass": "hidden_info_barrier",
+        "publicPayload": {
+          "actor": "corp",
+          "actionType": "rez_ice",
+          "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+          "title": "Data Wall",
+          "cardDefinitionId": 449,
+          "serverId": "rd",
+          "serverLabel": "R&D",
+          "installPlacement": "ice",
+          "installedPositionKey": "installed-position-v1:fb41bfba",
+          "abilityFamily": "run-access",
+          "rezCostPaid": 0,
+          "amounts": {
+            "rezCostPaid": 0
+          },
+          "targets": {
+            "serverLabel": "R&D"
+          },
+          "visibility": {
+            "class": "hidden_info_barrier"
+          }
+        }
+      },
+      {
+        "eventId": 140,
+        "type": "continue_run",
+        "stateVersionBefore": 138,
+        "stateVersionAfter": 139,
+        "turnSerial": 15,
+        "stateHashAfter": "fnv1a:66eaf9ce",
+        "visibilityClass": "private_to_side",
+        "publicPayload": {
+          "result": "ended",
+          "encounterContinue": true,
+          "encounterWillEndRun": true,
+          "actor": "runner",
+          "actionType": "continue_run",
+          "label": "Subroutinen auslösen (Run endet)",
+          "sourceDefinitionId": 449,
+          "abilityFamily": "run-access",
+          "targets": {
+            "sourceDefinitionId": 449
+          },
+          "visibility": {
+            "class": "private_to_side"
+          },
+          "resolvedEffects": [
+            {
+              "effectId": 0,
+              "kind": "resolve_subroutine",
+              "visibility": "public",
+              "side": "runner",
+              "reason": "ice_subroutine",
+              "sourceDefinitionId": 449,
+              "sourceTitle": "Data Wall"
+            }
+          ]
+        }
+      }
+    ],
+    "legalActions": [
+      {
+        "actionId": "rb",
+        "side": "runner",
+        "type": "gain_credit",
+        "label": "1 Credit nehmen",
+        "source": "basic_action",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "abilityFamily": "payment-costs",
+          "effectKind": "gain_credits",
+          "gainCreditsAmount": 1
+        }
+      },
+      {
+        "actionId": "r8",
+        "side": "runner",
+        "type": "draw_card",
+        "label": "Karte ziehen",
+        "source": "basic_action",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "runnerDrawProjectionSchemaVersion": "runner-draw-projection-v1",
+          "projectedGrossDrawCount": 1,
+          "projectedPostDrawDispositionCount": 0,
+          "projectedNetHandDelta": 1,
+          "visibleDrawTaxSourceCount": 0
+        }
+      },
+      {
+        "actionId": "rc.c1qx.c1qx",
+        "side": "runner",
+        "type": "install_card",
+        "label": "Vewy Vewy Quiet installieren",
+        "source": "c1qx",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1,
+            "credits": 4
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "public",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "effectKind": "install_card",
+          "cardId": "c1qx"
+        }
+      },
+      {
+        "actionId": "rc.c1qx.c1qx.runner_program_trash_before_install",
+        "side": "runner",
+        "type": "install_card",
+        "label": "Vewy Vewy Quiet mit Programmtrash installieren",
+        "source": "c1qx",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1,
+            "credits": 4
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "public",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "runnerProgramTrashBeforeInstall": true,
+          "effectKind": "install_card",
+          "cardId": "c1qx"
+        }
+      },
+      {
+        "actionId": "rh.c20i.c20i.410",
+        "side": "runner",
+        "type": "play_event",
+        "label": "Temple Microcode Outlet spielen",
+        "source": "c20i",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1,
+            "credits": 1
+          }
+        ],
+        "targetRequirements": [],
+        "abilityRef": {
+          "sourceCardInstanceId": "c20i",
+          "sourceAbilityId": 410
+        },
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "cardId": "c20i",
+          "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
+          "cardImplementationAbilityId": 410,
+          "cardImplementationAbilityKey": "abilities_on_play_search_stack_to_grip"
+        }
+      },
+      {
+        "actionId": "rc.c1p5.c1p5",
+        "side": "runner",
+        "type": "install_card",
+        "label": "Signpost installieren",
+        "source": "c1p5",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1,
+            "credits": 2
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "public",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "effectKind": "install_card",
+          "cardId": "c1p5"
+        }
+      },
+      {
+        "actionId": "rc.c1p5.c1p5.runner_program_trash_before_install",
+        "side": "runner",
+        "type": "install_card",
+        "label": "Signpost mit Programmtrash installieren",
+        "source": "c1p5",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1,
+            "credits": 2
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "public",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "runnerProgramTrashBeforeInstall": true,
+          "effectKind": "install_card",
+          "cardId": "c1p5"
+        }
+      },
+      {
+        "actionId": "rc.c276.c276",
+        "side": "runner",
+        "type": "install_card",
+        "label": "Tycho Mem Chip installieren",
+        "source": "c276",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1,
+            "credits": 5
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "public",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "effectKind": "install_card",
+          "cardId": "c276"
+        }
+      },
+      {
+        "actionId": "rc.c275.c275",
+        "side": "runner",
+        "type": "install_card",
+        "label": "Tycho Mem Chip installieren",
+        "source": "c275",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1,
+            "credits": 5
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "public",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "effectKind": "install_card",
+          "cardId": "c275"
+        }
+      },
+      {
+        "actionId": "rs.hq",
+        "side": "runner",
+        "type": "start_run",
+        "label": "Run auf HQ",
+        "source": "basic_action",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "serverId": "hq",
+          "abilityFamily": "run-access",
+          "effectKind": "run"
+        }
+      },
+      {
+        "actionId": "rs.rd",
+        "side": "runner",
+        "type": "start_run",
+        "label": "Run auf R&D",
+        "source": "basic_action",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "serverId": "rd",
+          "abilityFamily": "run-access",
+          "effectKind": "run"
+        }
+      },
+      {
+        "actionId": "rs.archives",
+        "side": "runner",
+        "type": "start_run",
+        "label": "Run auf Archives",
+        "source": "basic_action",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "serverId": "archives",
+          "abilityFamily": "run-access",
+          "effectKind": "run"
+        }
+      },
+      {
+        "actionId": "rs.r1",
+        "side": "runner",
+        "type": "start_run",
+        "label": "Run auf Remote 1",
+        "source": "basic_action",
+        "timingPoint": "runner_action.main",
+        "costs": [
+          {
+            "clicks": 1
+          }
+        ],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 139,
+        "payload": {
+          "serverId": "r1",
+          "abilityFamily": "run-access",
+          "effectKind": "run"
+        }
+      },
+      {
+        "actionId": "r9",
+        "side": "runner",
+        "type": "end_turn",
+        "label": "Zug beenden",
+        "source": "game_rule",
+        "timingPoint": "runner_action.main",
+        "costs": [],
+        "targetRequirements": [],
+        "visibility": "private_to_actor",
+        "expiresAtStateVersion": 139
+      }
+    ],
+    "playerView": {
+      "side": "runner",
+      "runnerNextTurnCreditClicks": 3,
+      "stateVersion": 139,
+      "turnSerial": 15,
+      "traceRulesProfile": "modern_open",
+      "timingPoint": "runner_action.main",
+      "activeSide": "runner",
+      "phase": "runner_action_phase",
+      "own": {
+        "identity": {
+          "instanceId": "c3mg",
+          "known": true,
+          "title": "Runner",
+          "definitionId": 587,
+          "type": "identity",
+          "subtypes": [],
+          "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
+          "baseLink": 0,
+          "rezzed": true,
+          "advancementCounters": 0,
+          "owner": "runner",
+          "controller": "runner"
+        },
+        "credits": 5,
+        "clicks": 3,
+        "agendaPoints": 0,
+        "gripOrHq": [
+          {
+            "instanceId": "c1qx",
+            "known": true,
+            "title": "Vewy Vewy Quiet",
+            "definitionId": 283,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [2] from the bank on Vewy Vewy Quiet when it is installed. Use these bits only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use any of these bits, replace them at the start of your next turn.",
+            "installCost": 4,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c20i",
+            "known": true,
+            "title": "Temple Microcode Outlet",
+            "definitionId": 326,
+            "type": "event",
+            "subtypes": [
+              "bbs"
+            ],
+            "rulesText": "Search your stack for a program. Show that program to the Corp, and then bring it into your hand. Shuffle your stack afterwards.",
+            "cost": 1,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 1
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1p5",
+            "known": true,
+            "title": "Signpost",
+            "definitionId": 275,
+            "type": "program",
+            "subtypes": [],
+            "rulesText": "[1]: +2 link. Use this ability only once during each trace attempt, and only after you and the Corp have revealed how much each of you spent.",
+            "installCost": 2,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c276",
+            "known": true,
+            "title": "Tycho Mem Chip",
+            "definitionId": 356,
+            "type": "hardware",
+            "subtypes": [
+              "chip"
+            ],
+            "rulesText": "Provides +3 MU.",
+            "installCost": 5,
+            "memoryLimitBonus": 3,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c275",
+            "known": true,
+            "title": "Tycho Mem Chip",
+            "definitionId": 356,
+            "type": "hardware",
+            "subtypes": [
+              "chip"
+            ],
+            "rulesText": "Provides +3 MU.",
+            "installCost": 5,
+            "memoryLimitBonus": 3,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          }
+        ],
+        "stackOrRdCount": 35,
+        "heapOrArchives": [
+          {
+            "instanceId": "c1wp",
+            "known": true,
+            "title": "Livewire’s Contacts",
+            "definitionId": 309,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [3].",
+            "cost": 0,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 0
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1z6",
+            "known": true,
+            "title": "Score!",
+            "definitionId": 320,
+            "type": "event",
+            "subtypes": [],
+            "rulesText": "Gain [9].",
+            "cost": 5,
+            "playCost": {
+              "kind": "fixed",
+              "credits": 5
+            },
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          }
+        ],
+        "scoreArea": [],
+        "rig": [
+          {
+            "instanceId": "c1e9",
+            "known": true,
+            "title": "Codecracker",
+            "definitionId": 226,
+            "type": "program",
+            "subtypes": [
+              "icebreaker"
+            ],
+            "rulesText": "[0]: Break code gate subroutine.\n[1]: +1 strength.",
+            "installCost": 2,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "strength": 0,
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c1ix",
+            "known": true,
+            "title": "Invisibility",
+            "definitionId": 247,
+            "type": "program",
+            "subtypes": [
+              "stealth"
+            ],
+            "rulesText": "Put [1] from the bank on Invisibility when it is installed. Use this bit only to pay for using icebreakers during runs, but not for using noisy icebreakers. If you use the bit, replace it at the start of your next turn.",
+            "installCost": 0,
+            "memoryCost": 1,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "counters": {
+              "bit": 1
+            },
+            "counterDisplays": [
+              {
+                "id": "restricted_pool",
+                "amount": 1,
+                "displayKind": "restricted_pool",
+                "label": "Run-Bits",
+                "ariaLabel": "1 Run-Bits",
+                "counterType": "bit",
+                "usageHint": "spendable",
+                "creditPool": {
+                  "kind": "restricted_credit",
+                  "capacity": 1,
+                  "uses": [
+                    "using_icebreaker_during_run_non_noisy"
+                  ],
+                  "refresh": {
+                    "timing": "start_of_runner_turn",
+                    "behavior": "refill_to_capacity_if_used"
+                  }
+                }
+              }
+            ],
+            "owner": "runner",
+            "controller": "runner"
+          },
+          {
+            "instanceId": "c261",
+            "known": true,
+            "title": "R&D Interface",
+            "definitionId": 351,
+            "type": "hardware",
+            "subtypes": [],
+            "rulesText": "Whenever you access cards from R&D, access an additional card from R&D.",
+            "installCost": 4,
+            "rezzed": true,
+            "advancementCounters": 0,
+            "owner": "runner",
+            "controller": "runner"
+          }
+        ],
+        "memoryUsed": 2,
+        "memoryLimit": 4,
+        "maxHandSize": 5,
+        "coreDamage": 0,
+        "tags": 0,
+        "freeNetOrCoreDamagePreventionRemaining": 0,
+        "runnerTraceSupportQuote": {
+          "traceCreditPool": 0,
+          "traceCreditSources": [],
+          "baseLinkOptions": [
+            {
+              "baseLink": 0,
+              "activationCost": 0,
+              "safeForAccess": true
+            }
+          ],
+          "postBidLinkOptions": [],
+          "traceSuccessCancelOptions": []
+        },
+        "availableBadPublicityRunCredits": 0
+      },
+      "opponent": {
+        "identity": {
+          "instanceId": "cs",
+          "known": true,
+          "title": "Korp",
+          "definitionId": 3,
+          "type": "identity",
+          "subtypes": [],
+          "rulesText": "Technische Seitenidentität ohne aktive Fähigkeit.",
+          "rezzed": true,
+          "advancementCounters": 0,
+          "owner": "corp",
+          "controller": "corp"
+        },
+        "credits": 16,
+        "clicks": 0,
+        "agendaPoints": 0,
+        "tags": 0,
+        "handCount": 5,
+        "maxHandSize": 5,
+        "deckCount": 45,
+        "discardCount": 1,
+        "scoreArea": []
+      },
+      "servers": [
+        {
+          "id": "hq",
+          "label": "HQ",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 139,
+            "serverId": "hq",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [
+            {
+              "instanceId": "c31a",
+              "known": true,
+              "title": "Wall of Static",
+              "definitionId": 491,
+              "type": "ice",
+              "subtypes": [
+                "wall"
+              ],
+              "rulesText": "[Subroutine] End the run.",
+              "rezCost": 3,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "strength": 2,
+              "owner": "corp",
+              "controller": "corp",
+              "effectiveRunQuote": {
+                "iceInstanceId": "c31a",
+                "iceDefinitionId": 491,
+                "effectiveStrength": 2,
+                "encounterStrength": 2,
+                "subroutines": [
+                  {
+                    "id": "0",
+                    "type": "end_the_run",
+                    "sourceDefinitionId": 491,
+                    "sourceTitle": "Wall of Static"
+                  }
+                ]
+              }
+            }
+          ],
+          "root": []
+        },
+        {
+          "id": "rd",
+          "label": "R&D",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 139,
+            "serverId": "rd",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [
+            {
+              "instanceId": "hrd.i0",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            },
+            {
+              "instanceId": "hrd.i1",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            },
+            {
+              "instanceId": "hrd.i2",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            }
+          ],
+          "root": [
+            {
+              "instanceId": "c3jx",
+              "known": true,
+              "title": "Olivia Salazar",
+              "definitionId": 575,
+              "type": "upgrade",
+              "subtypes": [
+                "sysop"
+              ],
+              "rulesText": "For half cost, rounded down, rez a piece of ice installed on this fort. Derez that ice at the end of the run. Use this ability only once during each run on this fort.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 1,
+              "owner": "corp",
+              "controller": "corp"
+            }
+          ],
+          "statuses": [
+            {
+              "id": "server_status:rd:during_run_ice_rez_support:c3jx",
+              "kind": "during_run_ice_rez_support",
+              "scope": "target_server",
+              "costModel": "half_rez_cost_rounded_down",
+              "target": "unrezzed_ice_on_this_fort",
+              "limit": "once_per_run_per_source",
+              "targetServerId": "rd",
+              "sourceCardInstanceId": "c3jx",
+              "sourceTitle": "Olivia Salazar",
+              "sourceSide": "corp"
+            }
+          ]
+        },
+        {
+          "id": "archives",
+          "label": "Archives",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 139,
+            "serverId": "archives",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [],
+          "root": [
+            {
+              "instanceId": "c37y",
+              "known": true,
+              "title": "BBS Whispering Campaign",
+              "definitionId": 521,
+              "type": "asset",
+              "subtypes": [
+                "advertisement"
+              ],
+              "rulesText": "Put [16] from the bank on BBS Whispering Campaign when you rez it.  When all the bits have been removed, trash BBS Whispering Campaign. A: Take [2] from BBS Whispering Campaign.",
+              "rezCost": 0,
+              "rezzed": true,
+              "advancementCounters": 0,
+              "trashCost": 4,
+              "owner": "corp",
+              "controller": "corp"
+            }
+          ]
+        },
+        {
+          "id": "r1",
+          "label": "Remote 1",
+          "runnerAgendaStealCostQuote": {
+            "stateVersion": 139,
+            "serverId": "r1",
+            "minimumCreditCost": 0,
+            "complete": true
+          },
+          "ice": [
+            {
+              "instanceId": "hr1.i0",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            },
+            {
+              "instanceId": "hr1.i1",
+              "known": false,
+              "rezzed": false,
+              "advancementCounters": 0
+            }
+          ],
+          "root": []
+        }
+      ],
+      "specialZones": {
+        "setAside": [],
+        "removedFromGame": [],
+        "setAsideCount": 0,
+        "removedFromGameCount": 0
+      },
+      "deckMetadata": {
+        "own": {
+          "side": "runner",
+          "identityCardId": 587,
+          "deckName": "Ghost Circuit",
+          "cardPoolSnapshotId": "card-snapshot-0.8",
+          "cardPoolVersion": "private-local-onr-v1",
+          "formatProfileId": "netgrid_private_local_v1",
+          "formatProfileVersion": "1.3.0",
+          "deckHash": "fnv1a:8b843a13"
+        },
+        "opponent": {
+          "side": "corp",
+          "identityCardId": 3,
+          "deckName": "Cheap Bag of Tricks",
+          "cardPoolSnapshotId": "card-snapshot-0.8",
+          "cardPoolVersion": "private-local-onr-v1",
+          "formatProfileId": "netgrid_private_local_v1",
+          "formatProfileVersion": "1.3.0",
+          "deckHash": "fnv1a:1657f915"
+        }
+      },
+      "winner": null,
+      "agendaPointsToWin": 7,
+      "legalActions": [
+        {
+          "actionId": "rb",
+          "side": "runner",
+          "type": "gain_credit",
+          "label": "1 Credit nehmen",
+          "source": "basic_action",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "abilityFamily": "payment-costs",
+            "effectKind": "gain_credits",
+            "gainCreditsAmount": 1
+          }
+        },
+        {
+          "actionId": "r8",
+          "side": "runner",
+          "type": "draw_card",
+          "label": "Karte ziehen",
+          "source": "basic_action",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "runnerDrawProjectionSchemaVersion": "runner-draw-projection-v1",
+            "projectedGrossDrawCount": 1,
+            "projectedPostDrawDispositionCount": 0,
+            "projectedNetHandDelta": 1,
+            "visibleDrawTaxSourceCount": 0
+          }
+        },
+        {
+          "actionId": "rc.c1qx.c1qx",
+          "side": "runner",
+          "type": "install_card",
+          "label": "Vewy Vewy Quiet installieren",
+          "source": "c1qx",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1,
+              "credits": 4
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "public",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "effectKind": "install_card",
+            "cardId": "c1qx"
+          }
+        },
+        {
+          "actionId": "rc.c1qx.c1qx.runner_program_trash_before_install",
+          "side": "runner",
+          "type": "install_card",
+          "label": "Vewy Vewy Quiet mit Programmtrash installieren",
+          "source": "c1qx",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1,
+              "credits": 4
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "public",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "runnerProgramTrashBeforeInstall": true,
+            "effectKind": "install_card",
+            "cardId": "c1qx"
+          }
+        },
+        {
+          "actionId": "rh.c20i.c20i.410",
+          "side": "runner",
+          "type": "play_event",
+          "label": "Temple Microcode Outlet spielen",
+          "source": "c20i",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1,
+              "credits": 1
+            }
+          ],
+          "targetRequirements": [],
+          "abilityRef": {
+            "sourceCardInstanceId": "c20i",
+            "sourceAbilityId": 410
+          },
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "cardId": "c20i",
+            "cardImplementationCapabilityBindingKind": "card_spec_capability_key",
+            "cardImplementationAbilityId": 410,
+            "cardImplementationAbilityKey": "abilities_on_play_search_stack_to_grip"
+          }
+        },
+        {
+          "actionId": "rc.c1p5.c1p5",
+          "side": "runner",
+          "type": "install_card",
+          "label": "Signpost installieren",
+          "source": "c1p5",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1,
+              "credits": 2
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "public",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "effectKind": "install_card",
+            "cardId": "c1p5"
+          }
+        },
+        {
+          "actionId": "rc.c1p5.c1p5.runner_program_trash_before_install",
+          "side": "runner",
+          "type": "install_card",
+          "label": "Signpost mit Programmtrash installieren",
+          "source": "c1p5",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1,
+              "credits": 2
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "public",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "runnerProgramTrashBeforeInstall": true,
+            "effectKind": "install_card",
+            "cardId": "c1p5"
+          }
+        },
+        {
+          "actionId": "rc.c276.c276",
+          "side": "runner",
+          "type": "install_card",
+          "label": "Tycho Mem Chip installieren",
+          "source": "c276",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1,
+              "credits": 5
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "public",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "effectKind": "install_card",
+            "cardId": "c276"
+          }
+        },
+        {
+          "actionId": "rc.c275.c275",
+          "side": "runner",
+          "type": "install_card",
+          "label": "Tycho Mem Chip installieren",
+          "source": "c275",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1,
+              "credits": 5
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "public",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "effectKind": "install_card",
+            "cardId": "c275"
+          }
+        },
+        {
+          "actionId": "rs.hq",
+          "side": "runner",
+          "type": "start_run",
+          "label": "Run auf HQ",
+          "source": "basic_action",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "serverId": "hq",
+            "abilityFamily": "run-access",
+            "effectKind": "run"
+          }
+        },
+        {
+          "actionId": "rs.rd",
+          "side": "runner",
+          "type": "start_run",
+          "label": "Run auf R&D",
+          "source": "basic_action",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "serverId": "rd",
+            "abilityFamily": "run-access",
+            "effectKind": "run"
+          }
+        },
+        {
+          "actionId": "rs.archives",
+          "side": "runner",
+          "type": "start_run",
+          "label": "Run auf Archives",
+          "source": "basic_action",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "serverId": "archives",
+            "abilityFamily": "run-access",
+            "effectKind": "run"
+          }
+        },
+        {
+          "actionId": "rs.r1",
+          "side": "runner",
+          "type": "start_run",
+          "label": "Run auf Remote 1",
+          "source": "basic_action",
+          "timingPoint": "runner_action.main",
+          "costs": [
+            {
+              "clicks": 1
+            }
+          ],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 139,
+          "payload": {
+            "serverId": "r1",
+            "abilityFamily": "run-access",
+            "effectKind": "run"
+          }
+        },
+        {
+          "actionId": "r9",
+          "side": "runner",
+          "type": "end_turn",
+          "label": "Zug beenden",
+          "source": "game_rule",
+          "timingPoint": "runner_action.main",
+          "costs": [],
+          "targetRequirements": [],
+          "visibility": "private_to_actor",
+          "expiresAtStateVersion": 139
+        }
+      ],
+      "publicEvents": [
+        {
+          "eventId": 133,
+          "type": "end_turn",
+          "stateVersionBefore": 131,
+          "stateVersionAfter": 132,
+          "turnSerial": 15,
+          "stateHashAfter": "fnv1a:4194b2e0",
+          "visibilityClass": "private_to_side",
+          "publicPayload": {
+            "actor": "corp",
+            "actionType": "end_turn",
+            "label": "Zug beenden",
+            "visibility": {
+              "class": "private_to_side"
+            }
+          }
+        },
+        {
+          "eventId": 134,
+          "type": "start_run",
+          "stateVersionBefore": 132,
+          "stateVersionAfter": 133,
+          "turnSerial": 15,
+          "stateHashAfter": "fnv1a:da71b7ad",
+          "visibilityClass": "hidden_info_barrier",
+          "publicPayload": {
+            "actor": "runner",
+            "actionType": "start_run",
+            "label": "Run auf R&D",
+            "serverId": "rd",
+            "serverLabel": "R&D",
+            "baseAccessCount": 1,
+            "installedAccessBonus": 1,
+            "effectiveAccessCount": 2,
+            "abilityFamily": "run-access",
+            "effectKind": "run",
+            "damageResolved": true,
+            "damageAmount": 0,
+            "amounts": {
+              "damageAmount": 0
+            },
+            "targets": {
+              "serverLabel": "R&D"
+            },
+            "visibility": {
+              "class": "hidden_info_barrier"
+            }
+          }
+        },
+        {
+          "eventId": 135,
+          "type": "decline_rez",
+          "stateVersionBefore": 133,
+          "stateVersionAfter": 134,
+          "turnSerial": 15,
+          "stateHashAfter": "fnv1a:6b99eee2",
+          "visibilityClass": "public",
+          "publicPayload": {
+            "passedIcePosition": 3,
+            "actor": "corp",
+            "actionType": "decline_rez",
+            "label": "ICE nicht rezzen",
+            "visibility": {
+              "class": "public"
+            }
+          }
+        },
+        {
+          "eventId": 136,
+          "type": "continue_run",
+          "stateVersionBefore": 134,
+          "stateVersionAfter": 135,
+          "turnSerial": 15,
+          "stateHashAfter": "fnv1a:2a563ab7",
+          "visibilityClass": "private_to_side",
+          "publicPayload": {
+            "result": "continued",
+            "actor": "runner",
+            "actionType": "continue_run",
+            "label": "Run fortsetzen",
+            "serverId": "rd",
+            "serverLabel": "R&D",
+            "abilityFamily": "run-access",
+            "targets": {
+              "serverLabel": "R&D"
+            },
+            "visibility": {
+              "class": "private_to_side"
+            }
+          }
+        },
+        {
+          "eventId": 137,
+          "type": "decline_rez",
+          "stateVersionBefore": 135,
+          "stateVersionAfter": 136,
+          "turnSerial": 15,
+          "stateHashAfter": "fnv1a:265b9fe6",
+          "visibilityClass": "public",
+          "publicPayload": {
+            "passedIcePosition": 2,
+            "actor": "corp",
+            "actionType": "decline_rez",
+            "label": "ICE nicht rezzen",
+            "visibility": {
+              "class": "public"
+            }
+          }
+        },
+        {
+          "eventId": 138,
+          "type": "continue_run",
+          "stateVersionBefore": 136,
+          "stateVersionAfter": 137,
+          "turnSerial": 15,
+          "stateHashAfter": "fnv1a:1b18ccff",
+          "visibilityClass": "private_to_side",
+          "publicPayload": {
+            "result": "continued",
+            "actor": "runner",
+            "actionType": "continue_run",
+            "label": "Run fortsetzen",
+            "serverId": "rd",
+            "serverLabel": "R&D",
+            "abilityFamily": "run-access",
+            "targets": {
+              "serverLabel": "R&D"
+            },
+            "visibility": {
+              "class": "private_to_side"
+            }
+          }
+        },
+        {
+          "eventId": 139,
+          "type": "rez_ice",
+          "stateVersionBefore": 137,
+          "stateVersionAfter": 138,
+          "turnSerial": 15,
+          "stateHashAfter": "fnv1a:1582da60",
+          "visibilityClass": "hidden_info_barrier",
+          "publicPayload": {
+            "actor": "corp",
+            "actionType": "rez_ice",
+            "label": "Olivia Salazar: Data Wall für 0 Credits rezzen",
+            "title": "Data Wall",
+            "cardDefinitionId": 449,
+            "serverId": "rd",
+            "serverLabel": "R&D",
+            "installPlacement": "ice",
+            "installedPositionKey": "installed-position-v1:fb41bfba",
+            "abilityFamily": "run-access",
+            "rezCostPaid": 0,
+            "amounts": {
+              "rezCostPaid": 0
+            },
+            "targets": {
+              "serverLabel": "R&D"
+            },
+            "visibility": {
+              "class": "hidden_info_barrier"
+            }
+          }
+        },
+        {
+          "eventId": 140,
+          "type": "continue_run",
+          "stateVersionBefore": 138,
+          "stateVersionAfter": 139,
+          "turnSerial": 15,
+          "stateHashAfter": "fnv1a:66eaf9ce",
+          "visibilityClass": "private_to_side",
+          "publicPayload": {
+            "result": "ended",
+            "encounterContinue": true,
+            "encounterWillEndRun": true,
+            "actor": "runner",
+            "actionType": "continue_run",
+            "label": "Subroutinen auslösen (Run endet)",
+            "sourceDefinitionId": 449,
+            "abilityFamily": "run-access",
+            "targets": {
+              "sourceDefinitionId": 449
+            },
+            "visibility": {
+              "class": "private_to_side"
+            },
+            "resolvedEffects": [
+              {
+                "effectId": 0,
+                "kind": "resolve_subroutine",
+                "visibility": "public",
+                "side": "runner",
+                "reason": "ice_subroutine",
+                "sourceDefinitionId": 449,
+                "sourceTitle": "Data Wall"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

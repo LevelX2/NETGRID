@@ -719,8 +719,10 @@ bleiben eigenständig bewertete Routen. Ein neuer Zug
 werden aus der Historie nicht rekonstruiert. Das Eingabe-DTO bewahrt dafür
 die öffentlichen Engine-Felder `result`, `encounterContinue` und
 `encounterWillEndRun`. Fehlende Outcome-Facts beweisen kein Run-Ende.
-Ein öffentliches `decline_rez` ohne aufgelösten Effekt beendet diese
-Beobachtung nicht. Auch reine Finanzierung durch ein Ereignis erhält sie,
+Ein öffentliches `decline_rez` ohne aufgelösten Effekt und reine
+Runner-Bewegungen am selben Server erhalten die laufende Beobachtung.
+Encounter-Auflösung, Zahlungen, Schaden und Zustandsänderungen werden
+weiterhin getrennt klassifiziert. Auch reine Finanzierung durch ein Ereignis erhält sie,
 wenn die öffentlichen Engine-Effekte ausschließlich Runner-Credits vergeben
 oder Credits auf einer eigenen Karte einlagern beziehungsweise abheben. Andere Counter-Veränderungen
 werden dadurch nicht als Finanzierung freigegeben.
@@ -4227,6 +4229,11 @@ Planportfolio. Er benötigt keinen injizierten Runtime-Dienst. Run-Root,
 Parent, Executor, Quelle, ICE und StateVersion werden wie bisher exakt
 gebunden. Proaktive Signale berücksichtigen unbekannte installierte Karten,
 passende Informationswerkzeuge und bereits vorhandene Duplikate.
+Proaktive Informationspläne übernehmen die aktuellen Action-Dispositionen in
+Discovery, Assessment und Materialisierung. Sperrt Defense eine angebotene
+Aktion wegen der Handreserve für den nächsten Corp-Zug, bleibt die konkrete
+Informationsroute bis zur Neubewertung zurückgestellt. Die gebundenen
+Aufdecken- und Verzichtsfenster laufender Runs behalten ihre eigene Prüfung.
 Nach einem ausgeführten Verzicht kann ein weiteres Approach-Fenster desselben
 Runs den vorhandenen Run-Parent übernehmen. Der Owner prüft die ursprüngliche
 Lease, die lückenlose Folge von Rez und weiterlaufenden Run-Fenstern am selben

@@ -59,7 +59,8 @@ describe("central information admission after an observed free stop", () => {
       )!;
       expect(owner.moduleState).toMatchObject({
         signal: {
-          reachable: false,
+          reachable: transition === "decline",
+          runActionIds: [],
           runActionExclusions: {
             [target.actionId]: [
               expect.stringContaining("free_stop_already_observed"),
@@ -67,6 +68,14 @@ describe("central information admission after an observed free stop", () => {
           },
         },
       });
+      if (transition === "decline") {
+        expect(owner.moduleState).toMatchObject({
+          signal: {
+            routePreparation: "targeted_ice_trash",
+            preparationActionIds: [decision.actionId],
+          },
+        });
+      }
     },
   );
   it.each([3, 16])(
@@ -255,4 +264,57 @@ describe("central information admission after an observed free stop", () => {
       ).toBeUndefined();
     },
   );
+});
+
+describe("free-stop observation across neutral movement in P926", () => {
+  function stoppedRunWithMovement() {
+    const capture = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta926-g18-free-stop-movement.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    );
+    expect(capture.stateHash).toBe("fnv1a:66eaf9ce");
+    const input: AiDecisionInput = {
+      ...capture.input,
+      ...buildAiDecisionInputDto(capture.input),
+    };
+    const target = evaluateRunnerRunTargets({ input }).find(
+      (route) => route.actionId === "rs.rd",
+    )!;
+    expect(target).toMatchObject({
+      runCommitment: "probe_only",
+      accessPayoff: "access_bonus",
+      knownAccessState: "unknown",
+      routeQuote: { reachability: "conditional_access" },
+    });
+    return { input, target };
+  }
+
+  it("keeps the start and matching free stop across both public movement actions", () => {
+    const { input, target } = stoppedRunWithMovement();
+    expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toBe(
+      "runner_central_information_probe_free_stop_already_observed:rd:140",
+    );
+  });
+
+  it("discards the observation if the movement has a resolved effect", () => {
+    const { input, target } = stoppedRunWithMovement();
+    for (const events of [input.eventTail, input.playerView.publicEvents]) {
+      const movement = events.find((event) => event.eventId === 136)!;
+      movement.publicPayload.resolvedEffects = [
+        {
+          effectId: 0,
+          kind: "draw_cards",
+          visibility: "public",
+          side: "runner",
+          amount: 1,
+        },
+      ];
+    }
+    expect(runnerRepeatedFreeStopProbeEvidence(input, target)).toBeUndefined();
+  });
 });
