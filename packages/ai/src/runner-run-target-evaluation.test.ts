@@ -4137,7 +4137,7 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
   });
 
-  it("checks the opening Core subroutine at the minimum start roll before spending the last click", () => {
+  it("checks the opening Core subroutine at the minimum roll for direct central entries", () => {
     const scrub = visibleCard("cortical-scrub", {
       definitionId: 443,
       title: "Cortical Scrub",
@@ -4193,15 +4193,51 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
       ]),
     );
 
+    const eventCard = visibleCard("disgruntled", {
+      definitionId: 164,
+      title: "Disgruntled Ice Technician",
+      type: "event",
+    });
+    const event: LegalAction = {
+      ...runAction("disgruntled-rd", "rd"),
+      type: "play_event",
+      source: eventCard.instanceId,
+      costs: [{ clicks: 1, credits: 2 }],
+      payload: {
+        cardId: eventCard.instanceId,
+        serverId: "rd",
+        runnerEventRun: true,
+      },
+    };
+    own.gripOrHq.push(eventCard);
+    input.legalActions.push(event);
+    for (const clicks of [2, 3]) {
+      own.clicks = clicks;
+      const routes = evaluateRunnerRunTargets({ input });
+      for (const actionId of ["run-rd", event.actionId]) {
+        const route = routes.find((target) => target.actionId === actionId);
+        expect(route?.pathPassability).toBe("blocked_unbreakable");
+        expect(route?.evidence).toContain(
+          "runner_minimum_run_start_strength_opening_core_damage",
+        );
+      }
+    }
+
     own.freeNetOrCoreDamagePreventionRemaining = 1;
-    const [prevented] = evaluateRunnerRunTargets({ input });
-    expect(prevented?.pathPassability).toBe("reachable");
+    const protectedRoutes = evaluateRunnerRunTargets({ input });
+    expect(protectedRoutes.map((target) => target.pathPassability)).toEqual([
+      "reachable",
+      "reachable",
+    ]);
 
     own.freeNetOrCoreDamagePreventionRemaining = 0;
     scrub.effectiveRunQuote!.effectiveStrength = 1;
     scrub.strength = 1;
-    const [minimumSuffices] = evaluateRunnerRunTargets({ input });
-    expect(minimumSuffices?.pathPassability).toBe("reachable");
+    const minimumSuffices = evaluateRunnerRunTargets({ input });
+    expect(minimumSuffices.map((target) => target.pathPassability)).toEqual([
+      "reachable",
+      "reachable",
+    ]);
   });
 
   it("does not start a run when visible core damage would make the cleanup hand limit negative", () => {
