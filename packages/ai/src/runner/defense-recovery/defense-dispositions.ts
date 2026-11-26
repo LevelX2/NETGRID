@@ -9,6 +9,8 @@ import type { RunnerRunTargetEvaluation } from "../../runner-run-target-evaluati
 import { runnerRunHasExactUrgency } from "../../run-analysis/runner-plan-run-funding";
 import { runnerDrawTaxLiabilityProjection } from "../../runtime/runner-draw-tax-liability-score";
 import { runnerDrawProjectionFor } from "../../actions/action-economy-projection";
+import { runnerNextCorpTurnThreat } from "./next-corp-turn-punish";
+
 export function runnerDefenseSupportDispositions(
   defense: RunnerDefenseSignals,
   candidates: readonly ActionSemanticCandidate[],
@@ -84,6 +86,9 @@ export function runnerDefenseSafetyDispositions(params: {
       evidenceCode,
       disposition: "explicitly_nonproductive",
     });
+  const preserveKnownDrawBuffer =
+    signals.nextCorpTurnGripPreservation === true &&
+    runnerNextCorpTurnThreat(input)?.keepKnownDrawBuffer === true;
   if (
     signals.optionalRunEnablesNextCorpPunish ||
     signals.nextCorpTurnGripPreservation
@@ -123,6 +128,15 @@ export function runnerDefenseSafetyDispositions(params: {
           id,
           "runner.defense_and_recovery",
           "runner_optional_run_would_enable_known_next_corp_turn_flatline",
+        );
+      } else if (
+        preserveKnownDrawBuffer &&
+        targets.some((target) => target.accessPayoff === "unknown")
+      ) {
+        add(
+          id,
+          "runner.defense_and_recovery",
+          "runner_optional_run_would_risk_known_next_corp_turn_hand_buffer",
         );
       } else if (
         runnerNextCorpTurnGripBlocksAction(input, candidate, signals)
