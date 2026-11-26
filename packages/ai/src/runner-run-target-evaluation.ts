@@ -99,6 +99,7 @@ import {
   knownPathAfterDamageBudget,
   runnerConfirmedDamageRequiredHandFloor,
   runnerCriticalUnknownAccessRequiredHandFloor,
+  runnerObservedRemoteAccessNetDamage,
   runnerVisibleLethalIceDamageAssessment,
   projectRunnerVisibleIceDamage,
 } from "./runner-damage-threat-assessment";
@@ -1037,6 +1038,7 @@ function evaluateRunnerRunTarget(
     multiaccessAvailable,
     runnerMatchpointCentralAccess,
     knownPathCost: routeQuote.guaranteedKnownCost,
+    knownPathHasGuaranteedAccess: routeQuote.reachability === "guaranteed_access",
     creditsAfterKnownPath: creditsAfterRun,
     unknownIceCount: unknownUnrezzedIceCount,
     unknownIcePositions: unknownUnrezzedIcePositions,
@@ -2281,6 +2283,7 @@ function quoteRunnerPrerunReserve(params: {
   runnerGripCount: number;
   projectedKnownDamage: number;
   requiredNextEncounterHandBuffer: number;
+  knownPathHasGuaranteedAccess: boolean;
 }): RunnerPrerunReserveQuote {
   const installedBreakers =
     params.deckCapabilities?.runner?.breakerInventory.filter((breaker) =>
@@ -2379,6 +2382,24 @@ function quoteRunnerPrerunReserve(params: {
       ))
       ? unknownAccessFloor
       : 0;
+  const observedAccessDamage =
+    scoreThreat &&
+    riskTolerance === "terminal_remote_last_chance" &&
+    params.projection.action.type === "start_run" &&
+    params.projection.action.source === "basic_action" &&
+    params.knownPathHasGuaranteedAccess &&
+    params.projectedKnownDamage === 0
+      ? runnerObservedRemoteAccessNetDamage(params.input, params.targetServerId)
+      : 0;
+  const requiredObservedAccessBuffer =
+    observedAccessDamage === params.runnerGripCount + 1 &&
+    runnerCanFitHandBufferDrawsBeforeRun(
+      params.input,
+      params.projection.action,
+      1,
+    )
+      ? observedAccessDamage
+      : 0;
   return quoteRunnerRunRiskReserve({
     purpose,
     riskTolerance,
@@ -2394,6 +2415,7 @@ function quoteRunnerPrerunReserve(params: {
     requiredAccessHandBuffer: Math.max(
       params.requiredNextEncounterHandBuffer,
       requiredUnknownAccessBuffer,
+      requiredObservedAccessBuffer,
     ),
     informationProbeAllowed,
     runnerRig: params.input.playerView.own.rig,
