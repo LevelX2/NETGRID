@@ -81,10 +81,15 @@ function assessNextCorpTurn(
     const source = fixedTagOperation(id);
     return source ? [source] : [];
   });
-  const payoffs = knownOperations.flatMap((id) => {
+  const nextDrawPayoff =
+    knownNextDraw === undefined
+      ? undefined
+      : fixedTaggedDamageOperation(knownNextDraw);
+  const payoffs = knownHq.flatMap((id) => {
     const payoff = fixedTaggedDamageOperation(id);
     return payoff ? [payoff] : [];
   });
+  if (nextDrawPayoff) payoffs.push(nextDrawPayoff);
   if (tagSources.length === 0 && payoffs.length === 0) return undefined;
   const observedDefinitions = observedOperationDefinitions(input);
   const { runs, stoleAgenda } = publicRunnerTurnObservations(
@@ -95,6 +100,11 @@ function assessNextCorpTurn(
     source.trigger.kind === "run_attempts"
       ? source.trigger.minimumRuns <= runs
       : stoleAgenda;
+  const handCount = view.own.gripOrHq.length;
+  // A single live concealed tag can make spending the last card of an
+  // already-built buffer fatal when the next mandatory draw is known.
+  const keepKnownNextDrawBuffer =
+    view.own.clicks === 1 && nextDrawPayoff?.damage === handCount;
   const possibleSources =
     view.own.tags === 0 &&
     tagSources.length === 0 &&
@@ -105,6 +115,7 @@ function assessNextCorpTurn(
             triggerMet(source) &&
             (runs >= 2 ||
               stoleAgenda ||
+              keepKnownNextDrawBuffer ||
               observedDefinitions.has(source.definitionId)),
         )
       : [];
@@ -146,7 +157,6 @@ function assessNextCorpTurn(
     priceTagSource(source, view.opponent.credits),
   );
   const incoming = pricedSources.filter(triggerMet);
-  const handCount = view.own.gripOrHq.length;
   const readyPrevention = readyMeatDamagePrevention(input);
   const readyTagProtection = (view.own.rig ?? []).filter((card) =>
     canAvoidOneNextCorpTag(card, view.own.credits),
