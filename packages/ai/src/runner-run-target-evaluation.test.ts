@@ -4137,6 +4137,73 @@ describe("Runner RunTargetEvaluation + EconomyPosture", () => {
     );
   });
 
+  it("checks the opening Core subroutine at the minimum start roll before spending the last click", () => {
+    const scrub = visibleCard("cortical-scrub", {
+      definitionId: 443,
+      title: "Cortical Scrub",
+      type: "ice",
+      rezzed: true,
+      strength: 5,
+      subtypes: ["sentry", "black_ice", "ap", "brainwipe"],
+      effectiveRunQuote: {
+        iceInstanceId: "cortical-scrub",
+        iceDefinitionId: 443,
+        effectiveStrength: 5,
+        subroutines: [
+          {
+            id: "0",
+            type: "do_damage",
+            amount: 1,
+            damageType: "core",
+            sourceDefinitionId: 443,
+          },
+          { id: "1", type: "end_the_run", sourceDefinitionId: 443 },
+        ],
+      },
+    });
+    const legacy = visibleCard("forwards-legacy", {
+      definitionId: 145,
+      title: "Forward’s Legacy",
+      type: "program",
+      strength: 0,
+      subtypes: ["icebreaker", "killer"],
+      randomRunStrengthState: { status: "unresolved" },
+    });
+    const input = aiInput({
+      credits: 28,
+      grip: [visibleCard("grip-1"), visibleCard("grip-2")],
+      rig: [legacy],
+      servers: [server("rd", { ice: [scrub] })],
+      legalActions: [runAction("run-rd", "rd")],
+    });
+    const own = input.playerView.own;
+    own.clicks = 1;
+    own.agendaPoints = 4;
+    own.maxHandSize = 0;
+    own.coreDamage = 5;
+    const [unsafe] = evaluateRunnerRunTargets({ input });
+    expect(unsafe).toMatchObject({
+      pathPassability: "blocked_unbreakable",
+      recommendation: "find_breaker_first",
+    });
+    expect(unsafe?.evidence).toEqual(
+      expect.arrayContaining([
+        "runner_minimum_run_start_strength_opening_core_damage",
+        expect.stringContaining("cleanup_flatline:true"),
+      ]),
+    );
+
+    own.freeNetOrCoreDamagePreventionRemaining = 1;
+    const [prevented] = evaluateRunnerRunTargets({ input });
+    expect(prevented?.pathPassability).toBe("reachable");
+
+    own.freeNetOrCoreDamagePreventionRemaining = 0;
+    scrub.effectiveRunQuote!.effectiveStrength = 1;
+    scrub.strength = 1;
+    const [minimumSuffices] = evaluateRunnerRunTargets({ input });
+    expect(minimumSuffices?.pathPassability).toBe("reachable");
+  });
+
   it("does not start a run when visible core damage would make the cleanup hand limit negative", () => {
     const brainDrain = visibleCard("brain-drain-cleanup", {
       definitionId: 11,
