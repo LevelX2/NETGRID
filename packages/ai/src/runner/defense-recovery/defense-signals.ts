@@ -31,6 +31,9 @@ import {
 } from "./next-corp-turn-grip";
 import { canAvoidOneNextCorpTag } from "../../runtime/visible-runner-tag-prevention";
 import { currentLegalActionResourceCost } from "../../runtime/visible-action-facts";
+
+const BASE_HAND_BUFFER = 3;
+
 export type RunnerDefenseServices = {
   findFundingRoute: (
     request: Pick<
@@ -224,6 +227,16 @@ export function buildRunnerDefenseSignals(params: {
   const currentCredits = input.playerView.own.credits;
   const nextCorpTurn = runnerNextCorpTurnThreat(input);
   const riskAdjustedHandBufferOpen = handSize < minimumHandBuffer;
+  const boundContestDrawNeeded =
+    riskAdjustedHandBuffer.sameTurnRunPreparation &&
+    riskAdjustedHandBuffer.minimumHandBuffer < BASE_HAND_BUFFER &&
+    handSize < riskAdjustedHandBuffer.minimumHandBuffer;
+  const useBoundContestDraw =
+    boundContestDrawNeeded &&
+    minimumHandBuffer === riskAdjustedHandBuffer.minimumHandBuffer;
+  const boundContestDrawId = useBoundContestDraw
+    ? input.legalActions.find((action) => action.type === "draw_card")?.actionId
+    : undefined;
   const damageBufferForecast =
     damageThreat.flatlineRisk.level === "critical" ||
     damageThreat.flatlineRisk.level === "confirmed" ||
@@ -733,6 +746,8 @@ export function buildRunnerDefenseSignals(params: {
                 (handSize < maxHandSize ||
                   riskAdjustedHandBuffer.sameTurnRunPreparation) &&
                 handSize < minimumHandBuffer &&
+                (!useBoundContestDraw ||
+                  candidate.actionId === boundContestDrawId) &&
                 !exactCoverageRecoveryActionIds.has(candidate.actionId) &&
                 !confirmedDamageTaxedDrawActionIdSet.has(candidate.actionId) &&
                 ((input.playerView.own.stackOrRdCount > 0 &&
@@ -782,7 +797,9 @@ export function buildRunnerDefenseSignals(params: {
       ),
     },
     handBufferPriorityClass:
-      riskAdjustedHandBufferOpen && riskAdjustedHandBuffer.minimumHandBuffer > 3
+      riskAdjustedHandBufferOpen &&
+      (riskAdjustedHandBuffer.minimumHandBuffer > BASE_HAND_BUFFER ||
+        boundContestDrawNeeded)
         ? "P3"
         : (damageThreat.flatlineRisk.level === "critical" ||
               damageThreat.flatlineRisk.criticalRunSuppression) &&
@@ -1107,8 +1124,8 @@ function runnerRiskAdjustedHandBufferForAttractiveRuns(
   evidenceCode: string;
   sameTurnRunPreparation: boolean;
 } {
-  let minimumHandBuffer = 3;
-  let evidenceCode = "runner_base_hand_buffer:3";
+  let minimumHandBuffer = BASE_HAND_BUFFER;
+  let evidenceCode = `runner_base_hand_buffer:${BASE_HAND_BUFFER}`;
   let strongestRisk = -1;
   let sameTurnRunPreparation = false;
 
@@ -1140,7 +1157,9 @@ function runnerRiskAdjustedHandBufferForAttractiveRuns(
     const admittedPreparation =
       prepared?.pathPassability === "reachable" &&
       prepared.score > 0 &&
-      ["run_now", "run_if_free"].includes(prepared.recommendation) &&
+      (["run_now", "run_if_free"].includes(prepared.recommendation) ||
+        (prepared.accessPayoff === "score_threat" &&
+          runCanConvertNow(prepared))) &&
       prepared.prerunReserveQuote?.status !== "blocked" &&
       prepared.accessPayoffContestable !== false;
     if (
@@ -1161,7 +1180,14 @@ function runnerRiskAdjustedHandBufferForAttractiveRuns(
       continue;
     const requiredStartingHand =
       input.playerView.own.gripOrHq.length + quote.handBufferGap;
-    if (requiredStartingHand >= minimumHandBuffer) {
+    const bindsContestBeforeBaselineDraw =
+      !sameTurnRunPreparation &&
+      admittedPreparation &&
+      evaluation.accessPayoff === "score_threat";
+    if (
+      requiredStartingHand >= minimumHandBuffer ||
+      bindsContestBeforeBaselineDraw
+    ) {
       minimumHandBuffer = requiredStartingHand;
       sameTurnRunPreparation = true;
       evidenceCode = `runner_quoted_prerun_hand_buffer:${minimumHandBuffer}|server:${evaluation.targetServerId}|action:${evaluation.actionId}`;

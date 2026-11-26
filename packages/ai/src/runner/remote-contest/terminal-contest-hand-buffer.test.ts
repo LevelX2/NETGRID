@@ -140,3 +140,69 @@ describe("observed access damage before a terminal remote contest", () => {
     expect(target.prerunReserveQuote).toMatchObject({ handBufferGap: 0 });
   });
 });
+
+describe("grip preparation before a free advanced remote contest", () => {
+  function unobservedContest(clicks: number, advancements: number, credits = 1) {
+    const state = toRunnerTurn(createGameAfterSetup({
+      seed: `open-advanced-remote-buffer-${clicks}-${advancements}`,
+      runnerDeck,
+      corpDeck,
+    }));
+    const root = putCorpRootInRemote(state, fetalAi);
+    state.cardInstances[root]!.advancementCounters = advancements;
+    state.runner.credits = credits;
+    state.runner.clicks = clicks;
+    state.runner.stack.push(...state.runner.grip.splice(1));
+    for (const id of state.runner.stack) {
+      state.cardInstances[id]!.zone = { side: "runner", zone: "stack" };
+    }
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: "advanced-remote-hand-buffer",
+        side: "runner",
+        cards: runnerDeck.cards.map(({ id, quantity }) => ({ cardId: id, quantity })),
+      },
+    });
+    const run = input.legalActions.find(
+      (action) => action.type === "start_run" && action.payload?.serverId === "r1",
+    )!;
+    const draw = input.legalActions.find((action) => action.type === "draw_card")!;
+    expect(input.playerView.opponent.agendaPoints).toBe(0);
+    expect(input.playerView.servers.find(({ id }) => id === "r1")?.root[0]).toMatchObject({
+      known: false,
+      advancementCounters: advancements,
+    });
+    const target = quoteRunnerRunTarget({
+      input,
+      runActionId: run.actionId,
+      targetServerId: "r1",
+    })!.target;
+    return { input, draw, target };
+  }
+
+  it.each([[3, 1], [1, 0]] as const)(
+    "draws before the same free contest with %s advancement(s) and %s credit(s)",
+    (advancements, credits) => {
+      const { input, draw, target } = unobservedContest(4, advancements, credits);
+      expect(target.prerunReserveQuote).toMatchObject({
+        status: "blocked",
+        requiredHandBuffer: 2,
+        handBufferGap: 1,
+        creditGap: 0,
+      });
+      const decision = chooseAiAction(input);
+      expect(decision.actionId).toBe(draw.actionId);
+      expect(decision.decisionDebug?.planKind).toBe("runner.defense_and_recovery");
+      expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+    },
+  );
+
+  it.each([[1, 3], [4, 0]] as const)(
+    "leaves the route open at %s remaining click(s) and %s public advancement(s)",
+    (clicks, advancements) => {
+      const { target } = unobservedContest(clicks, advancements);
+      expect(target.prerunReserveQuote).toMatchObject({ handBufferGap: 0 });
+    },
+  );
+});
