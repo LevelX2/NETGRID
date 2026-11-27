@@ -31,6 +31,18 @@ describe("Corp draw admission", () => {
     });
   });
 
+  it("defers a terminal central draw to a current funding head", () => {
+    expect(
+      assessment({
+        ownerModuleId: "corp.defend_servers",
+        purpose: "central_defense_answer_search",
+        priorityClass: "P2",
+        currentFundingHeadActionId: "free-rez",
+        currentClicks: 2,
+      }),
+    ).toMatchObject({ disposition: "defer_for_current_funding" });
+  });
+
   it("rejects a negative draw delta beyond the available HQ cards", () => {
     expect(
       assessment({

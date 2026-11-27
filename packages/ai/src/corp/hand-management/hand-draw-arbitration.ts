@@ -7,7 +7,10 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 
 import { type CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
-import { exactCurrentCorpDrawAdmissionProjection } from "../../runtime/corp-draw-action-facts";
+import {
+  exactCurrentBasicCorpDrawCandidate,
+  exactCurrentCorpDrawAdmissionProjection,
+} from "../../runtime/corp-draw-action-facts";
 import {
   assessCorpDrawAdmission,
   type CorpDrawAdmissionAssessment,
@@ -20,6 +23,7 @@ import {
 } from "./hand-inventory-facts";
 import { corpHandPriorityClass } from "./hand-management-plan-module";
 import { corpDefenseSignalOwnsAction } from "../defense/defense-discovery-support";
+import { corpTerminalCentralDrawFundingHead } from "../defense/terminal-central-draw-funding";
 
 export function corpHandDomainRouteClaims(
   domain: CorpPlanDomain,
@@ -268,6 +272,9 @@ export function arbitrateCorpHandConversionBeforeDraw(
         : [];
     }),
   );
+  const basicDraw = candidates.find((candidate) =>
+    exactCurrentBasicCorpDrawCandidate(input, candidate),
+  );
   const defenseNeeds: CorpPlanDomain["defenseNeeds"] =
     domain.defenseNeeds.flatMap((signal): CorpPlanDomain["defenseNeeds"] => {
       if (signal.kind === "score_protection_draw") {
@@ -301,9 +308,16 @@ export function arbitrateCorpHandConversionBeforeDraw(
       ) {
         return [signal];
       }
+      const fundingHead =
+        basicDraw && signal.actionIds.includes(basicDraw.actionId)
+          ? corpTerminalCentralDrawFundingHead(input, signal, domain)
+          : undefined;
       const admittedActionIds = signal.actionIds.filter((actionId) =>
         assess({
           routeId: `${signal.defenseId}:${actionId}`,
+          ...(fundingHead && actionId === basicDraw?.actionId
+            ? { currentFundingHeadActionId: fundingHead }
+            : {}),
           ownerModuleId: "corp.defend_servers",
           actionId,
           purpose: "central_defense_answer_search",

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
+  getLegalActions,
   getPlayerView,
   hashState,
   replayEvents,
@@ -108,6 +109,79 @@ it("funds the native next-runner HQ reserve through free setup without delaying 
   expect(replay.ok).toBe(true);
   if (!replay.ok) throw Error("Native replay rejected");
   expect(hashState(replay.state)).toBe(hashState(current));
+});
+
+it.each([
+  { credits: 1, useBank: false },
+  { credits: 2, useBank: true },
+  { credits: 3, useBank: true },
+])("compares a current terminal defense draw with two bank payouts from $credits credits", ({ credits, useBank }) => {
+  const saved = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta570-defense-bbs-funding.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  ) as {
+    input: AiDecisionInputWithDeckCapabilities;
+    engineState: GameState;
+  };
+  const start = saved.engineState;
+  const install = getLegalActions(start, "corp").find(
+    (action) =>
+      action.type === "install_card" &&
+      action.payload?.serverId === "new_remote" &&
+      referencesDefaultDeckCard(action.source, 521),
+  );
+  if (!install) throw new Error("Missing current bank installation");
+  const placed = applyAction(start, {
+    matchId: start.matchId,
+    side: "corp",
+    actionId: install.actionId,
+    clientKnownStateVersion: start.stateVersion,
+  });
+  if (!placed.ok) throw new Error(placed.error.message);
+  const position = placed.state;
+  position.corp.credits = credits;
+  expect(position.corp.clicks).toBe(2);
+
+  const input = buildAiDecisionInput(position, "corp", {
+    ownDeckSnapshot: saved.input.ownDeckSnapshot!,
+    difficulty: "hard",
+  });
+  const decision = chooseAiAction(input);
+  const selected = input.legalActions.find(
+    (action) => action.actionId === decision.actionId,
+  );
+  const support = residentPlanPortfolioSnapshot(input)?.instances
+    .filter((instance) => instance.moduleId === "corp.economy")
+    .map((instance) => (instance.moduleState as EconomyState).signal)
+    .find((signal): signal is CorpEconomyParentFundingSignal =>
+      signal.kind === "parent_funding" &&
+      signal.incrementalDefenseReserve?.serverId === "hq",
+    );
+  expect(support?.fundingRouteAssessment?.freeRezPayoutPreparation).toMatchObject({
+    projectedCurrentCredits: useBank ? 4 : 2,
+    currentPayoutExecutions: useBank ? 2 : 1,
+  });
+  expect(selected?.type).toBe(useBank ? "rez_card" : "draw_card");
+  expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+  if (useBank) {
+    expect(selected?.source).toBe(install.source);
+    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      rootPlanInstanceId: support?.parentPlanInstanceId,
+      selectedPlan: {
+        moduleId: "corp.economy",
+        parentInstanceId: support?.parentPlanInstanceId,
+      },
+      route: {
+        actionId: selected?.actionId,
+        stateVersion: position.stateVersion,
+      },
+    });
+  }
 });
 
 it.each([
