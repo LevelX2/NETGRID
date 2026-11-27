@@ -2851,6 +2851,16 @@ LegalAction belegt den Einstieg. Schutz und tatsächliche Wertung bleiben
 beim Score-Owner. Paarung 934/R2/G17 belegt das verlorene Wertungsfenster
 und zwei ausgeführte Alternativen (SP-936).
 
+Die aktuelle Pflichtdraw-Quote kann bereits durch einen aktiven Viruscounter
+über die verbleibenden R&D-Karten steigen. Passt der Pflichtdraw nach Entfernen
+der gequoteten Virus-Draws in R&D und lässt sich die gesamte Purge-Schuld im
+laufenden Corp-Aktionszug abtragen, meldet der Virus-Owner kritischen Druck.
+Die Quote ist die Untergrenze der aktuellen Ziehpflichten. Weitere
+Zieheffekte und neue Viruscounter können den Bedarf bis zum nächsten
+Corp-Zug erhöhen. In Paarung 942/R1/G5 entfernt der Purge bei einer
+R&D-Karte die Pflicht für eine zusätzliche Karte. Die Corp bezahlt die
+Schuld im laufenden Zug und erreicht einen weiteren Corp-Aktionszug.
+
 ## 6. `corp.economy`
 
 Die Implementierung liegt unter `packages/ai/src/corp/economy/`.

@@ -20,8 +20,13 @@ export function buildCorpVirusPressureSignals(
       severity: "low",
     });
     if (!impact) return [];
-    const { activeCounterTotal, recurringActionLoss, clickCost, component } =
-      impact;
+    const {
+      activeCounterTotal,
+      recurringActionLoss,
+      clickCost,
+      component,
+      removesMandatoryDrawShortfall,
+    } = impact;
     return [
       {
         pressureId: `visible-virus-pressure:${action.actionId}`,
@@ -30,9 +35,14 @@ export function buildCorpVirusPressureSignals(
         actionCost: clickCost,
         virusCounters: activeCounterTotal,
         strategicDamage: activeCounterTotal + recurringActionLoss * 3,
-        critical: activeCounterTotal >= 3 || recurringActionLoss > 0,
+        critical:
+          removesMandatoryDrawShortfall ||
+          activeCounterTotal >= 3 ||
+          recurringActionLoss > 0,
         purgeUseful: component.value > 0,
-        evidenceCode: "visible_runner_virus_counters",
+        evidenceCode: removesMandatoryDrawShortfall
+          ? "purge_removes_mandatory_draw_shortfall"
+          : "visible_runner_virus_counters",
       },
     ];
   });
