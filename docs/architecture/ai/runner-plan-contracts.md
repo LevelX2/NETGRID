@@ -828,6 +828,15 @@ verbrauchen würde. Die gewöhnliche Liquiditätsreserve für unbekannte ICE,
 bekannte Pfad- und Stealkosten, Handpuffer, konkrete Gefahren und fehlende
 Abdeckung bleiben verbindlich. Diese Quote gilt auch für die gebundene
 Finanzierung und den laufenden Run; sie zertifiziert keine verdeckte ICE.
+Bei einem Run mit normalem Zugriff bestimmt die öffentliche Frist bereits
+am Runstart den Zweck `contest`, auch
+wenn der verdeckte Root noch als unbekannter Zugriffsertrag geführt wird.
+Die spätere Probe-Klassifizierung darf diesen Zweck nicht in `information`
+zurückstufen. Programmzahlungen und Encounter-Fortsetzungen bleiben an
+denselben Parent und dessen Reserve gebunden; gewöhnliche Informationsruns
+behalten ihr eigenes Ausgabenlimit. Die gespeicherte Salazar-Stellung D154–156
+und der Informationsrun D51/D55 aus den menschlichen Partien prüfen beide
+Richtungen in `human-salazar-run-purpose.test.ts`.
 
 Bei einer öffentlich erkennbaren Siegfrist und einem Remote ohne ICE prüft
 dieselbe Prerun-Quote den Handpuffer für verdeckten Zugriff unter akutem
