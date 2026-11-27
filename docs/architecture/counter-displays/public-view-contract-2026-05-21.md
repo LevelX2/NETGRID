@@ -27,6 +27,11 @@ Kein `visibility`-Feld wird an die UI gegeben. Sichtbarkeit wird vollständig du
 - Web-UI darf Counter-Badges aus `counterDisplays` rendern, aber keine Legalität, Kosten, Choices oder KI-Entscheidungen daraus ableiten.
 - Server, Multiplayer, KI und Reconnect dürfen `counterDisplays` weiterreichen, aber nicht als Regelautorität interpretieren.
 
+Der Webclient verwendet den öffentlichen `counterType` für lokalisierte
+Regelhilfe. Beim Thought-Counter erklärt der Tooltip Entstehung, Schwelle,
+Wirkung und die Standardaktion zum Entfernen. Ob diese Aktion im aktuellen
+Fenster angeboten wird, ergibt sich aus den `LegalActions`.
+
 ## Hidden-Info-Regeln
 
 - Für bekannte eigene Karten und öffentlich bekannte installierte Karten darf die Projection semantische Labels aus Kartenidentität und sichtbaren Countern bilden.

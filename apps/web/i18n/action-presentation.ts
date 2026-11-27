@@ -126,6 +126,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   tooltipRemap: "{amount} Remap: Spend 1 Remap counter to end the run.",
   tooltipPattel:
     "Pattel’s Virus: Each Pattel counter reduces the strength of this ICE by 1. Pattel counters count as virus counters and are removed by a virus purge.",
+  tooltipThought:
+    "{amount} × Thought\nWith 3 or more counters, the Runner may look at the top card of R&D at the start of each of their turns. Each installed copy of Deep Thought gives the Corp 1 counter per successful run on R&D.\n“{purgeAction}” removes all Runner virus counters immediately. The Corp skips its next 3 actions.",
   tooltipTesseractAria:
     "Tesseract Fort Construction: additional subroutine on this ICE",
   tooltipTesseract: "Tesseract Fort Construction: additional subroutine",
@@ -454,6 +456,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
     "{amount} Remap: Gib 1 Remap-Counter aus, um den Run zu beenden.",
   tooltipPattel:
     "Pattel’s Virus: Jeder Pattel-Counter reduziert die Stärke dieses ICE um 1. Die Pattel-Counter gelten technisch als Virus-Counter und werden durch Virus-Purge entfernt.",
+  tooltipThought:
+    "{amount} Thought-Counter\nAb 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von R&D ansehen. Jede installierte Kopie von Deep Thought gibt der Korp bei einem erfolgreichen Run auf R&D 1 Counter.\nMit „{purgeAction}“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
   tooltipTesseractAria:
     "Tesseract Fort Construction: zusätzliche Subroutine auf diesem ICE",
   tooltipTesseract: "Tesseract Fort Construction: zusätzliche Subroutine",
@@ -781,6 +785,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "{amount} Remap : Dépensez 1 compteur Remap pour mettre fin au piratage.",
   tooltipPattel:
     "Pattel’s Virus : chaque pion Pattel réduit de 1 la force de cette glace. Les pions Pattel comptent comme des pions Virus et sont retirés par une purge de virus.",
+  tooltipThought:
+    "{amount} × Thought\nÀ partir de 3 pions, le Runner peut regarder la carte du dessus de R&D au début de chacun de ses tours. Chaque exemplaire installé de Deep Thought donne 1 pion à la Corpo par piratage réussi de R&D.\n« {purgeAction} » retire immédiatement tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
   tooltipTesseractAria:
     "Tesseract Fort Construction : routine supplémentaire sur cette glace",
   tooltipTesseract: "Tesseract Fort Construction : routine supplémentaire",
