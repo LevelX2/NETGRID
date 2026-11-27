@@ -291,17 +291,33 @@ Finanzierung und vollständige Ressourcenbewertung bleiben Voraussetzung.
 Ein aktueller Sieg bleibt P1, tatsächliche Überlebensarbeit P2; gewöhnlicher
 nichtterminaler Fortschritt erhält dadurch keinen Dringlichkeitsbonus.
 
-Eine Matchpointagenda darf auch auf dem letzten Klick installiert werden,
+Eine Agenda darf auch auf dem letzten Klick installiert werden,
 wenn die aktuelle, exakt an Agenda und Zielserver gebundene Engine-Quote den
 Abschluss im nächsten Corp-Zug bestätigt und der Defense-Owner bereits
 finanzierten Schutz unter Erhalt der vollständigen Score-Creditreserve
-zertifiziert. Der gequotete Agendapunktestand nach der Defense muss zusammen
-mit dem Score weiterhin zum Sieg reichen. Fehlende oder veraltete Quotes,
+zertifiziert. Bei einer Matchpointagenda muss der gequotete Agendapunktestand
+nach der Defense zusammen mit dem Score weiterhin zum Sieg reichen.
+Fehlende oder veraltete Quotes,
 unzureichende nächste Action Capacity, fehlende Finanzierung und ein durch
 Rez-Punktkosten verlorener Matchpoint öffnen diese Zulassung nicht. Das ist
 eine reguläre Fortentwicklung desselben Score-Parents; der nächste Zustand
 wird nach Installation und Gegnerzug erneut validiert. Regression:
 Paarung 475, Kontrollrunde 2, G20 D355.
+
+Kann dieselbe Agenda auf dem letzten Klick bereits in ein geschütztes Fort
+mit zertifiziertem Abschluss im nächsten Corp-Zug einziehen, verdrängt ein
+noch ungeschütztes Alternativziel diesen Weg nicht durch weitere Aufbau-
+oder Finanzierungsbedarfe. Der Score-Owner kennzeichnet den blockierten
+Geschwisterpfad vor der Support-Erzeugung als zurückgestellt. Economy und
+Defense dürfen dafür keinen neuen Support veröffentlichen; ein alter
+residenter Bedarf wird mit dem aktuellen Signal abgelöst. Diese eng begrenzte
+Zielkonkurrenz setzt eine aktuelle Quote mit null öffentlicher
+Zugriffserfolgswahrscheinlichkeit, vollständiger Finanzierung und ohne
+Agendapunktverlust voraus. Andere Agenden, ausführbare Alternativen und
+echte terminale Linien behalten ihre eigene Bewertung. Die native Regression
+`protected-fort-score-handoff.native.test.ts` prüft Fortaufbau, Einbau ohne
+Matchpoint, Rez durch den Defense-Owner und Wertung im folgenden Zug samt
+Replay und StateHash. Ein ungeschütztes Fort wird dadurch nicht zugelassen.
 
 Innerhalb derselben Prioritätsklasse bewertet der Score-Owner einen aktuell
 ausführbaren Abschluss höher als bloßes Advancement unter Expositionsdruck.

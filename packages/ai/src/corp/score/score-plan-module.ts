@@ -449,7 +449,8 @@ function scoreResourceGaps(
 ): ResourceGap[] {
   if (
     signal.routeAssessment ===
-    "corp_same_turn_score_consumes_funded_defense_reserve"
+      "corp_same_turn_score_consumes_funded_defense_reserve" ||
+    signal.routeAssessment === "corp_ready_score_sibling_dominates_preparation"
   )
     return [];
   const resourceGaps: ResourceGap[] = [];

@@ -654,8 +654,7 @@ export function scoreProjectForCandidate(
         input.playerView.agendaPointsToWin - 1 &&
       (input.playerView.servers.find((server) => server.id === serverId)?.ice
         .length ?? 0) < 2;
-    const protectedNearTermMatchpointWindow =
-      matchpointTarget &&
+    const protectedNearTermScoreWindow =
       certifiedNearTermScoreHorizon &&
       corpScoreProtectionNeedIsSatisfied(
         input,
@@ -664,8 +663,9 @@ export function scoreProjectForCandidate(
         serverId,
       ) &&
       protectionNeed?.baseline.knowledge === "known" &&
-      protectionNeed.baseline.agendaPointsAfterDefense + agendaPoints >=
-        input.playerView.agendaPointsToWin;
+      (!matchpointTarget ||
+        protectionNeed.baseline.agendaPointsAfterDefense + agendaPoints >=
+          input.playerView.agendaPointsToWin);
     const continuedCampaignSlotRelease =
       certifiedNearTermScoreHorizon &&
       serverId !== undefined &&
@@ -674,7 +674,7 @@ export function scoreProjectForCandidate(
     const developmentClickAvailable =
       input.playerView.own.clicks >=
         (boundedStagedScoreWindow ||
-        protectedNearTermMatchpointWindow ||
+        protectedNearTermScoreWindow ||
         continuedCampaignSlotRelease
           ? 1
           : 2) || deadlinePressure;

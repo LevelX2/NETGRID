@@ -80,6 +80,7 @@ export type CorpScoreProjectSignal = {
     | "corp_funded_protected_score_install"
     | "corp_shorter_terminal_score_route_dominates"
     | "corp_winning_score_sibling_dominates"
+    | "corp_ready_score_sibling_dominates_preparation"
     | "corp_resident_score_parent_dominates_sibling_route";
   /** Positive certificate from the existing Engine-quoted same-turn conversion path. */
   sameTurnConversionProof?: "engine_quoted_path";
