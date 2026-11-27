@@ -32,7 +32,12 @@ NETGRID nutzt lokale WAV-Assets gemäß `apps/web/lib/audio-manifest.ts` und syn
 - Automatische Systemeffekte bleiben standardmaessig still, solange `includeAutomaticEffectCues` nicht aktiv ist.
 - Ein tatsächlich erhaltener Runner-Tag und tatsächlich erlittener Schaden sind davon ausgenommen: Bei aktiviertem Audio erklingen `gain_tag` und `damage` auch dann, wenn visuelle Action-Cues deaktiviert sind. Mehrere gleichzeitig erhaltene Tags spielen das Tag-Motiv einmal; jeder Schadenspunkt erzeugt dagegen einen eigenen Damage-Impuls. Vollständig verhinderter Schaden bleibt still.
 - Dasselbe gilt für öffentliche aufgelöste Credit- und Zieheffekte: `resourceEffectSounds` liest ausschließlich positive öffentliche `resolvedEffects` aus neu empfangenen Ereignissen, unabhängig von visuellen oder automatischen Action-Cues. Ausspielkosten, Angebotsmengen, Kartentexte und verdeckte Karteninhalte werden dafür nicht ausgewertet. Nullbeträge, private Effekte und nicht aufgelöste Angebote bleiben still.
-- Eine Karte mit Credit- und Zieheffekt spielt beide Soundfamilien. Der sofortige lokale Ausspielton unterdrückt die bestätigten Effektsounds nicht; normale `gain_credit`-, `draw_card`- und `mandatory_draw`-Aktionen erhalten durch ihre Effekte keinen doppelten Primärsound. Mehrere Effekte derselben Familie werden pro Ereignis zusammengefasst.
+- Der lokale Aktionston erklingt einmal bei der passenden Erfolgsquittung.
+  Die Ereignisanzeige lässt diesen Primärton aus. Eine Karte mit Credit-
+  und Zieheffekt spielt zusätzlich beide bestätigten Effektsounds.
+  `gain_credit`, `draw_card` und `mandatory_draw` verwenden bereits den
+  jeweiligen Primärton. Mehrere Effekte derselben Familie werden pro
+  Ereignis zusammengefasst.
 - Sehr haeufige Kleinstereignisse bleiben leise und kurz, damit KI-gegen-KI oder lange Runs nicht akustisch ueberladen.
 
 ## Naechste Kandidaten

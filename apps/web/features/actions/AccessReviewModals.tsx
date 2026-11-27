@@ -120,7 +120,7 @@ export function AccessRevealModal({
   const runAction = (action: LegalAction) => {
     const submitted = onAction(action);
     if (
-      submitted !== false &&
+      submitted === false ||
       shouldKeepAccessRevealOpen(action, reveal.hasMoreAccesses)
     )
       return;

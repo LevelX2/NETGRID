@@ -115,6 +115,7 @@ describe("authenticated WebSocket match contract", () => {
       f.socket.send(JSON.stringify(request));
       expect(await retry).toMatchObject({
         type: "error",
+        actionIdempotencyKey: request.payload.idempotencyKey,
         payload: { code: "invalid_action_receipt" },
       });
       expect(
@@ -212,7 +213,11 @@ describe("authenticated WebSocket match contract", () => {
         type: "submit_action",
         payload: { ...payload, actionId: String(action.actionId) },
       }));
-      expect(await stringAction).toMatchObject({ type: "error" });
+      expect(await stringAction).toMatchObject({
+        type: "error",
+        actionIdempotencyKey: payload.idempotencyKey,
+        payload: { code: "bad_message" },
+      });
       expect((await f.service.loadForTest(f.created.matchId))?.actionReceipts).toEqual([]);
       const unexpectedAmounts = f.next("action_receipt");
       f.socket.send(JSON.stringify({
