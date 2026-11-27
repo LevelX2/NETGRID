@@ -181,6 +181,28 @@ it.each([
         stateVersion: position.stateVersion,
       },
     });
+    if (!selected) throw new Error("Missing current bank rez");
+    const rezzed = applyAction(position, {
+      matchId: position.matchId,
+      side: "corp",
+      actionId: selected.actionId,
+      clientKnownStateVersion: position.stateVersion,
+    });
+    if (!rezzed.ok) throw new Error(rezzed.error.message);
+    const nextInput = buildAiDecisionInput(rezzed.state, "corp", {
+      ownDeckSnapshot: saved.input.ownDeckSnapshot!,
+      difficulty: "hard",
+    });
+    const next = chooseAiAction(nextInput);
+    const withdrawal = nextInput.legalActions.find(
+      (action) => action.actionId === next.actionId,
+    );
+    expect(withdrawal).toMatchObject({
+      type: "activated_card_ability",
+      source: install.source,
+      payload: { cardImplementationTakesHostedCredits: true },
+    });
+    expect(next).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   }
 });
 

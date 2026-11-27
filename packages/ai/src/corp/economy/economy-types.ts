@@ -33,6 +33,11 @@ export type CorpEconomyFundingRouteAssessment = {
   evidence: string[];
   hostedCreditBankCycle?: import("@netgrid/shared").CorpHostedCreditBankCycleQuote;
   freeRezPayoutPreparation?: CorpFreeRezPayoutPreparation;
+  currentTurnDefenseFunding?: {
+    stateVersion: number;
+    clickCost: number;
+    projectedCredits: number;
+  };
   scoreProtectionDrawDeferral?: {
     defenseId: string;
     stateVersion: number;

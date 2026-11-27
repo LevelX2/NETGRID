@@ -33,20 +33,28 @@ export function corpTerminalCentralDrawFundingHead(
     const action = input.legalActions.find(
       (head) => head.actionId === route?.headActionId,
     );
+    const fundingQuote =
+      action?.type === "rez_card" &&
+      action.actionId === preparation?.actionId &&
+      preparation.setupClicks === 0 &&
+      preparation.currentPayoutExecutions > 1
+        ? {
+            stateVersion: preparation.stateVersion,
+            clickCost: preparation.currentPayoutExecutions * preparation.payoutClicks,
+            projectedCredits: view.own.credits + preparation.projectedCurrentCredits,
+          }
+        : action?.type === "activated_card_ability"
+          ? route?.currentTurnDefenseFunding
+          : undefined;
     if (
       route?.status !== "covered_guaranteed" ||
       route.reliability !== "guaranteed" ||
-      !preparation ||
-      preparation.stateVersion !== view.stateVersion ||
-      preparation.setupClicks !== 0 ||
-      preparation.currentPayoutExecutions <= 1 ||
-      preparation.currentPayoutExecutions * preparation.payoutClicks !==
-        view.own.clicks ||
-      view.own.credits + preparation.projectedCurrentCredits <
+      !fundingQuote ||
+      fundingQuote.stateVersion !== view.stateVersion ||
+      fundingQuote.clickCost !== view.own.clicks ||
+      fundingQuote.projectedCredits <
         funding.incrementalDefenseReserve.targetCredits ||
       !actionMatchesCurrentDecision(input, action) ||
-      action.type !== "rez_card" ||
-      action.actionId !== preparation.actionId ||
       !funding.actionIds.includes(action.actionId) ||
       !domain.defenseNeeds.some(
         (need) =>
