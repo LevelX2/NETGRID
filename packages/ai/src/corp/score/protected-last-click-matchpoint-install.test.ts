@@ -11,10 +11,8 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
 import { scoreProjectForCandidate } from "./score-project-signals";
 
-const actionId =
-  "cc.c1h.r1.c1h";
-const parent =
-  "pf3b2cjmou6z1rf60x6n216pqd";
+const actionId = "cc.c1h.r1.c1h";
+const parent = "pf3b2cjmou6z1rf60x6n216pqd";
 
 function fixture() {
   const cp = JSON.parse(
@@ -122,9 +120,101 @@ it("does not claim matchpoint after the protection route consumes an agenda poin
   });
 });
 
+it.each([0, 1, 4])(
+  "admits a funded next-turn score and retires its unready alternate target at %i points",
+  (agendaPoints) => {
+    const { cp, input } = fixture();
+    input.playerView.own.agendaPoints = agendaPoints;
+    const signal = project(input);
+    expect(signal.protectionNeed?.baseline).toMatchObject({
+      knowledge: "known",
+      fundedProtection: true,
+      preservesScoreCreditReserve: true,
+      protection: { protectsScore: true },
+    });
+    expect(signal).toMatchObject({ feasible: true, terminalScore: false });
+    restoreAiRuntimeCheckpoint(
+      input,
+      input.ownDeckSnapshot!.deckSnapshotId,
+      cp.runtime,
+    );
+    const before = JSON.stringify([
+      input.playerView,
+      input.legalActions,
+      input.ownDeckSnapshot,
+    ]);
+    const decision = chooseAiAction(input);
+    expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    expect(
+      JSON.stringify([
+        input.playerView,
+        input.legalActions,
+        input.ownDeckSnapshot,
+      ]) === before,
+    ).toBe(true);
+    const portfolio = residentPlanPortfolioSnapshot(input)!;
+    const sibling = portfolio.instances.find(
+      (instance) => instance.dedupeKey === "agenda:c1h:r2",
+    )!;
+    expect(sibling).toMatchObject({
+      openNeedIds: [],
+      moduleState: {
+        signal: {
+          feasible: false,
+          routeAssessment: "corp_ready_score_sibling_dominates_preparation",
+        },
+      },
+    });
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.parentInstanceId,
+    ).not.toBe(sibling.instanceId);
+    if (agendaPoints === 0) {
+      expect(decision.actionId).toBe(actionId);
+      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+        rootPlanInstanceId: parent,
+        leafExecutorInstanceId: parent,
+        selectedPlan: { moduleId: "corp.score_agenda" },
+        route: { actionId, stateVersion: input.playerView.stateVersion },
+      });
+    }
+    // Different agendas retain their own strategy. In particular, at four
+    // points the five-advance agenda can win while this two-point score cannot.
+  },
+);
+
+it("keeps the historical unfinished fort blocked despite its three-click next-turn horizon", () => {
+  const cp = JSON.parse(
+    readFileSync(
+      new URL(
+        "../../../../../data/scenarios/ai-decision-checkpoints/cp-human-buchfuehrung-d74-fort-preparation.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  expect(Object.values(cp.validation).every((value) => value === true)).toBe(
+    true,
+  );
+  const input: AiDecisionInputWithDeckCapabilities = cp.input;
+  const agendaInstall = input.legalActions.find(
+    (action) =>
+      action.type === "install_card" &&
+      action.payload?.serverId === "r1" &&
+      input.playerView.own.gripOrHq.some(
+        (card) =>
+          card.instanceId === action.source && card.definitionId === 406,
+      ),
+  )!;
+  const signal = project(input, agendaInstall.actionId);
+  expect(signal.protectionNeed?.baseline).toMatchObject({
+    knowledge: "known",
+    protection: { protectsScore: false },
+  });
+  expect(signal.feasible).toBe(false);
+});
+
 it.each([
   "unfunded",
-  "not_matchpoint",
   "unknown_horizon",
   "stale_horizon",
   "insufficient_horizon",
@@ -135,7 +225,6 @@ it.each([
     (a) => a.actionId === actionId,
   )!.payload!;
   if (kind === "unfunded") input.playerView.own.credits = 2;
-  if (kind === "not_matchpoint") input.playerView.own.agendaPoints = 4;
   if (kind === "unknown_horizon")
     payload.agendaInstallScoreHorizonQuoteComplete = false;
   if (kind === "stale_horizon")

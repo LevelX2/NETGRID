@@ -1,4 +1,7 @@
-import { corpScoreProjectHasCurrentProtectionRequote } from "./score-protection-needs";
+import {
+  corpScoreProjectHasCurrentProtectionRequote,
+  corpScoreProtectionIsSatisfied,
+} from "./score-protection-needs";
 import { corpLessExposedEmergencyAgendaDominates } from "./score-flood-exposure";
 import { type AiDecisionInput } from "@netgrid/shared";
 import { withCorpTerminalAgendaDefense } from "./score-terminal-defense";
@@ -37,6 +40,7 @@ import {
 } from "./corp-score-defense-continuity";
 import {
   corpKnownDeferredLastClickScoreProject,
+  corpAgendaInstallHasCertifiedNearTermScoreHorizon,
   corpNextTurnScoreContinuationProjects,
   corpAgendaRecyclesHqAgendasIntoRd,
   corpPreferredDeckoutAgendaRecycleRouteAvailable,
@@ -458,10 +462,69 @@ export function reconcileCorpScoreProjects({
         }
       : project;
   });
+  // Spending the last click preparing another target cannot improve this same
+  // agenda's clock when an exact, protected next-turn install is ready now.
+  const fundedLastClickInstalls =
+    input.playerView.own.clicks === 1
+      ? terminalComparedScoreProjects.filter((project) => {
+          const head =
+            project.actionIds?.length === 1
+              ? candidates.find(
+                  (candidate) => candidate.actionId === project.actionIds![0],
+                )
+              : undefined;
+          const protection = project.protectionNeed?.baseline;
+          return (
+            project.feasible &&
+            project.phase === "install_agenda" &&
+            project.serverId !== undefined &&
+            project.serverId !== "new_remote" &&
+            head !== undefined &&
+            corpAgendaInstallHasCertifiedNearTermScoreHorizon(
+              input,
+              head,
+              project.serverId,
+            ) &&
+            corpScoreProtectionIsSatisfied(input, project) &&
+            protection?.knowledge === "known" &&
+            protection.preservesScoreCreditReserve &&
+            protection.preservesHardClickReserve &&
+            protection.totalSelectedAgendaPointCost === 0 &&
+            protection.protection.runnerAccessSuccessProbability.numerator ===
+              0 &&
+            (project.fundingGap ?? 0) === 0
+          );
+        })
+      : [];
+  const fundingReconciledScoreProjects = terminalComparedScoreProjects.map(
+    (project) => {
+      const ready =
+        project.phase === "install_agenda" &&
+        !project.sameTurnCloseout &&
+        !project.feasible &&
+        project.protectionNeed?.baseline.knowledge === "known" &&
+        !corpScoreProtectionIsSatisfied(input, project) &&
+        fundedLastClickInstalls.find(
+          (ready) =>
+            ready.agendaInstanceId === project.agendaInstanceId &&
+            ready.agendaPoints === project.agendaPoints &&
+            ready.serverId !== project.serverId,
+        );
+      return ready
+        ? {
+            ...project,
+            feasible: false,
+            routeAssessment:
+              "corp_ready_score_sibling_dominates_preparation" as const,
+            evidenceCode: `corp_ready_score_sibling_dominates_preparation:${ready.projectId}`,
+          }
+        : project;
+    },
+  );
   const residentPreparedScoreProject =
     residentScoreAgendaInstanceId === undefined
       ? undefined
-      : terminalComparedScoreProjects.find(
+      : fundingReconciledScoreProjects.find(
           (project) =>
             project.agendaInstanceId === residentScoreAgendaInstanceId &&
             project.serverId === residentScoreDefenseBinding?.serverId &&
@@ -471,7 +534,7 @@ export function reconcileCorpScoreProjects({
             project.feasible,
         );
   const continuityBoundScoreProjects = residentPreparedScoreProject
-    ? terminalComparedScoreProjects.map((project) => {
+    ? fundingReconciledScoreProjects.map((project) => {
         if (project.phase !== "install_agenda") return project;
         const competingTargetForResidentAgenda =
           project.agendaInstanceId === residentScoreAgendaInstanceId &&
@@ -490,7 +553,7 @@ export function reconcileCorpScoreProjects({
             }
           : project;
       })
-    : terminalComparedScoreProjects;
+    : fundingReconciledScoreProjects;
   // Missing HQ agendas are not an actionable scoring window. Optional draws
   // need an independently justified development or defense purpose; the
   // mandatory draw will expose fresh scoring material at its normal cadence.

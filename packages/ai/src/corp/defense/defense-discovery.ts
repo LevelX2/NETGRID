@@ -642,7 +642,9 @@ export function buildCorpDefenseProtectionSignals({
         ) &&
         !(
           project.routeAssessment ===
-          "corp_resident_score_parent_dominates_sibling_route"
+            "corp_resident_score_parent_dominates_sibling_route" ||
+          project.routeAssessment ===
+            "corp_ready_score_sibling_dominates_preparation"
         ) &&
         project.protectionNeed !== undefined &&
         !corpScoreHorizonCertificationIsCurrent(input, project) &&
