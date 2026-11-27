@@ -24,6 +24,13 @@ Der Server prüft diese Versionen unter dem Match-Lock. Nach einer
 Zurücknahme kann die StateVersion erneut vorkommen. Die fortlaufende
 MatchVersion bindet neue Anfragen an den aktuellen Verlauf.
 
+Pro Spieler-WebSocket kann höchstens eine Aktions- oder Auswahlanfrage offen sein.
+Bis zu ihrer passenden Erfolgsquittung und dem dazugehörigen oder einem
+neueren Spielupdate sind die Eingaben gesperrt. Eine passende Ablehnung
+oder ein Verbindungswechsel gibt die Sperre frei. Ein eigenständiger
+WebSocket-Fehler zur Aktion trägt den Idempotenzschlüssel der Anfrage und
+geht an deren Verbindung.
+
 ## Wiederaufnahme zwischen Serienspiel und Folgespiel
 
 Der Server speichert das abgeschlossene Serienspiel und dessen Ergebnis.

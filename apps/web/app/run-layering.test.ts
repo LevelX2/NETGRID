@@ -168,10 +168,11 @@ describe("run window layering", () => {
   });
 
   it("keeps the access cue mounted in manual and automatic AI advance paths", () => {
+    expect(pageSource).toContain(
+      "actionCueAfterAiAdvanceRequest(presentation.current)",
+    );
     expect(
-      pageSource.match(
-        /setCurrentActionCue\(actionCueAfterAiAdvanceRequest\)/g,
-      ),
+      pageSource.match(/dismissActionCueForAiAdvance\(\)/g),
     ).toHaveLength(2);
   });
 

@@ -239,7 +239,7 @@ export function OpponentActionOverlay({
         data-testid="opponent-cue"
         data-cue-display="floating"
       >
-        <div className="floatingCueMessage">
+        <div key={cue.cueId} className="floatingCueMessage">
           <span className="floatingCueActor">{cue.actorLabel}</span>
           <div className="floatingCueHeadline">
             {cue.actionUse ? (

@@ -59,7 +59,11 @@ import type {
 } from "react";
 import type { ApiClientGameMode, ApiCreateMatchResponse, ApiGameResultSummary, ApiJoinMatchResponse, ApiLifecycleResultSummary, ApiLobbyParticipantPayload, ApiLobbyPayload, ApiMatchCardPool, ApiMatchStartLobbyPayload, ApiMatchStatus, ApiRecentResultEntry, ApiSeriesResultSummary, ApiServerMessage, ApiSidePayload, ApiUserErrorPayload, MatchEventId, PublicGameEvent, Side, TraceRulesProfile, VisibleCard, VisibleRunnerPaymentSupportAbility, Winner } from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../lib/presented-player-view";
-import { isApiUserErrorCode, isMatchOfferId } from "@netgrid/shared";
+import {
+  isApiUserErrorCode,
+  isMatchOfferId,
+  type MatchChoiceSelection,
+} from "@netgrid/shared";
 import { formatChronicleEvent, type ChronicleTranslate } from "./chronicle";
 import {
   deckAgendaStatusForEditor,
@@ -72,10 +76,11 @@ import {
   damageAudioCueFromPublicPayload,
   deriveDamageImpactCues,
   deriveOpponentActionCues,
+  filterActionCues,
   turnStartAudioCue,
+  type ActionCuePresentation,
   type BoardHighlight,
   type DamageImpactCue,
-  type OpponentActionCue,
   type TurnStartAudioState,
 } from "./action-cues";
 import {
@@ -408,6 +413,10 @@ import {
 import { LegalActionsPanel } from "../features/actions/LegalActionsPanel";
 import { DamageImpactOverlay } from "../features/actions/DamageImpactOverlay";
 import { OpponentActionOverlay } from "../features/actions/OpponentActionOverlay";
+import {
+  actionCueDisplayDurationMs,
+  shouldUseFloatingCue,
+} from "../features/actions/cue-display";
 import { OpponentCueTitle } from "../features/actions/OpponentCueTitle";
 import { FloatingActionPanelOverlay } from "../features/actions/FloatingActionPanelOverlay";
 import {
@@ -851,9 +860,25 @@ export default function Page() {
   const toggleBoardZoneCollapsed = (key: string) => {
     setBoardZoneCollapsed((current) => ({ ...current, [key]: !current[key] }));
   };
-  const [actionCueQueue, setActionCueQueue] = useState<OpponentActionCue[]>([]);
-  const [currentActionCue, setCurrentActionCue] =
-    useState<OpponentActionCue | null>(null);
+  const [
+    { current: currentActionCue, queue: actionCueQueue },
+    setActionCuePresentation,
+  ] = useState<ActionCuePresentation>({ current: null, queue: [] });
+  const dismissActionCue = useCallback((cueId: string) => {
+    setActionCuePresentation((presentation) =>
+      presentation.current?.cueId === cueId
+        ? { ...presentation, current: null }
+        : presentation,
+    );
+  }, []);
+  const dismissActionCueForAiAdvance = useCallback(() => {
+    setActionCuePresentation((presentation) => {
+      const current = actionCueAfterAiAdvanceRequest(presentation.current);
+      return current === presentation.current
+        ? presentation
+        : { ...presentation, current };
+    });
+  }, []);
   const [damageImpactQueue, setDamageImpactQueue] = useState<DamageImpactCue[]>(
     [],
   );
@@ -993,6 +1018,10 @@ export default function Page() {
   const resultAudioPrimedRef = useRef(false);
   const lastAudioResultKeyRef = useRef<string | null>(null);
   const lastSeenCueEventIdRef = useRef<MatchEventId | null>(null);
+  const activeCueClockRef = useRef<{ cueId: string; startedAt: number } | null>(
+    null,
+  );
+  const lastCueSoundIdRef = useRef<string | null>(null);
   const lastSeenAccessPresentationEventIdRef = useRef<MatchEventId | null>(null);
   const lastSeenExposeHighlightEventIdRef = useRef<MatchEventId | null>(null);
   const exposedCardHighlightTimerRef = useRef<ReturnType<
@@ -1054,8 +1083,7 @@ export default function Page() {
   }
 
   useEffect(() => {
-    setCurrentActionCue(null);
-    setActionCueQueue([]);
+    setActionCuePresentation({ current: null, queue: [] });
     setCurrentDamageImpact(null);
     setDamageImpactQueue([]);
   }, [locale]);
@@ -1110,6 +1138,8 @@ export default function Page() {
     ensureSocketConnected,
     reconnectSocket,
     sendSocketMessage,
+    submitMatchAction,
+    actionPending,
     playerClockUpdates,
   } = useMatchTransport({
     session,
@@ -1121,6 +1151,8 @@ export default function Page() {
     setNotice,
     translateNotice: (key) => noticeT(key),
   });
+  const actionInputDisabled =
+    Boolean(payload?.winner) || connection !== "online" || actionPending;
   const visibleWorkspace = session && payload ? activeMatchWorkspace : entryTab;
   const matchPublicEvents = payload?.playerView.publicEvents;
   const successfulRunOutcome = useMemo(
@@ -2893,9 +2925,7 @@ export default function Page() {
     if (!option) return {};
     if (isSingleInstalledCorpExposeChoice(activeFieldCardChoice)) {
       const disabled =
-        Boolean(payload?.winner) ||
-        connection !== "online" ||
-        !activeFieldCardChoiceAction;
+        actionInputDisabled || !activeFieldCardChoiceAction;
       const submitExposeTarget = () => {
         if (!activeFieldCardChoice || !activeFieldCardChoiceAction) return;
         submitChoiceOptions(
@@ -2927,7 +2957,7 @@ export default function Page() {
       choiceSelected: selected,
       choiceShortcut: {
         selected,
-        disabled: Boolean(payload?.winner) || connection !== "online",
+        disabled: actionInputDisabled,
         onToggle: () => toggleFieldCardChoiceCardOptions(optionIds),
         label: multiOptionCard
           ? gameT("markSelectionCount", {
@@ -3163,6 +3193,24 @@ export default function Page() {
       accessOutcomeOpen: accessOutcomeAwaitingConfirmation,
       successfulRunOutcomeOpen: showSuccessfulRunOutcome,
     });
+  const actionCuePresentationBlocked =
+    interactionPresentationBlocked || showAccessReveal;
+  const manualAiAdvanceRequired =
+    localAiPacingMode === "manual" &&
+    aiTurnPresentation?.canAdvanceAi === true;
+  const manualAiCue =
+    manualAiAdvanceRequired && currentActionCue?.source === "ai";
+  const holdActionCue =
+    manualAiCue || Boolean(currentActionCue?.traceTagOutcome);
+  const actionCueDurationMs = actionCueDisplayDurationMs(
+    actionCueAutoDismissMs,
+    shouldUseFloatingCue(
+      actionCueDisplayMode,
+      manualAiCue,
+      currentActionCue?.presentationKind === "trace_result",
+    ),
+    actionCueQueue.length > 0,
+  );
   const showResultModal = overlayPresentation.showResultModal;
   const canReturnToStart = Boolean(
     payload &&
@@ -3593,8 +3641,7 @@ export default function Page() {
     setScoreAreaOverlays((current) =>
       current.runner || current.corp ? { runner: false, corp: false } : current,
     );
-    setActionCueQueue([]);
-    setCurrentActionCue(null);
+    setActionCuePresentation({ current: null, queue: [] });
   }, [matchEnded, resultKey]);
 
   useEffect(() => {
@@ -3821,13 +3868,14 @@ export default function Page() {
       payload?.playerView.publicEvents.at(-1)?.eventId ?? null;
     lastTurnStartAudioStateRef.current = null;
     lastTurnStartAudioCueKeyRef.current = null;
-    setActionCueQueue([]);
-    setCurrentActionCue(null);
+    setActionCuePresentation({ current: null, queue: [] });
+    lastCueSoundIdRef.current = null;
+    locallyPlayedActionSoundKeysRef.current.clear();
     setDamageImpactQueue([]);
     setCurrentDamageImpact(null);
     pendingAiAdvanceKeyRef.current = null;
     setFocusedCard(null);
-  }, [session?.matchId, session?.sessionToken]);
+  }, [session?.matchId, session?.sessionToken, session?.side]);
 
   useEffect(() => {
     if (connection === "online") pendingAiAdvanceKeyRef.current = null;
@@ -3893,13 +3941,10 @@ export default function Page() {
       // Undo removes the previous end of the event history. Replayed choices
       // must derive their display from the new history.
       lastSeenCueEventIdRef.current = latestId;
-      setCurrentActionCue((current) =>
-        current?.traceTagOutcome || current?.creditChanges?.length
-          ? null
-          : current,
-      );
-      setActionCueQueue((queue) =>
-        queue.filter(
+      lastCueSoundIdRef.current = null;
+      setActionCuePresentation((presentation) =>
+        filterActionCues(
+          presentation,
           (cue) => !cue.traceTagOutcome && !cue.creditChanges?.length,
         ),
       );
@@ -3954,13 +3999,9 @@ export default function Page() {
     });
     lastSeenCueEventIdRef.current = latestId;
     if (cues.length > 0) {
-      const coalescedCues = coalesceActionCues(
-        currentActionCue,
-        actionCueQueue,
-        cues,
+      setActionCuePresentation(({ current, queue }) =>
+        coalesceActionCues(current, queue, cues),
       );
-      setCurrentActionCue(coalescedCues.current);
-      setActionCueQueue(coalescedCues.queue);
     }
     if (damageImpacts.length > 0)
       setDamageImpactQueue((current) => [...current, ...damageImpacts]);
@@ -4009,8 +4050,6 @@ export default function Page() {
     audioEnabled,
     actionCueDisplayMode,
     audioVolume,
-    actionCueQueue,
-    currentActionCue,
     matchEnded,
     payload?.playerView.publicEvents,
     payload?.playerView.stateVersion,
@@ -4026,17 +4065,11 @@ export default function Page() {
     const sourceDefinitionId = successfulRunOutcome?.sourceDefinitionId;
     if (!showSuccessfulRunOutcome || !outcomeEventId || !sourceDefinitionId)
       return;
-    setCurrentActionCue((current) =>
-      !current?.traceTagOutcome &&
-      (current?.eventId === outcomeEventId ||
-        current?.cardDefinitionId === sourceDefinitionId)
-        ? null
-        : current,
-    );
-    setActionCueQueue((current) =>
-      current.filter(
+    setActionCuePresentation((presentation) =>
+      filterActionCues(
+        presentation,
         (cue) =>
-          cue.traceTagOutcome ||
+          Boolean(cue.traceTagOutcome) ||
           (cue.eventId !== outcomeEventId &&
             cue.cardDefinitionId !== sourceDefinitionId),
       ),
@@ -4049,13 +4082,11 @@ export default function Page() {
 
   useEffect(() => {
     if (!showAccessReveal) return;
-    setCurrentActionCue((current) =>
-      current && accessPresentationOwnsActionCue(current.actionType)
-        ? null
-        : current,
-    );
-    setActionCueQueue((current) =>
-      current.filter((cue) => !accessPresentationOwnsActionCue(cue.actionType)),
+    setActionCuePresentation((presentation) =>
+      filterActionCues(
+        presentation,
+        (cue) => !accessPresentationOwnsActionCue(cue.actionType),
+      ),
     );
   }, [accessReveal?.eventId, showAccessReveal]);
 
@@ -4092,22 +4123,18 @@ export default function Page() {
 
   useEffect(() => {
     if (
-      interactionPresentationBlocked ||
-      showAccessReveal ||
+      actionCuePresentationBlocked ||
       currentActionCue ||
       actionCueQueue.length === 0
     )
       return;
-    const [nextCue, ...rest] = actionCueQueue;
-    if (!nextCue) return;
-    setCurrentActionCue(nextCue);
-    setActionCueQueue(rest);
-  }, [
-    actionCueQueue,
-    currentActionCue,
-    interactionPresentationBlocked,
-    showAccessReveal,
-  ]);
+    setActionCuePresentation((presentation) => {
+      const [nextCue, ...rest] = presentation.queue;
+      return presentation.current || !nextCue
+        ? presentation
+        : { current: nextCue, queue: rest };
+    });
+  }, [actionCueQueue.length, currentActionCue, actionCuePresentationBlocked]);
 
   useEffect(() => {
     if (currentDamageImpact || damageImpactQueue.length === 0) return;
@@ -4118,36 +4145,53 @@ export default function Page() {
   }, [damageImpactQueue, currentDamageImpact]);
 
   useEffect(() => {
-    if (!currentActionCue) return;
-    if (interactionPresentationBlocked || showAccessReveal) return;
-    if (audioEnabled && currentActionCue.sound)
-      playActionCueSound(
-        currentActionCue.sound,
-        audioVolume,
-        currentActionCue.soundCount,
-      );
-    if (currentActionCue.traceTagOutcome) return;
     if (
-      localAiPacingMode === "manual" &&
-      currentActionCue.source === "ai" &&
-      aiTurnPresentation?.canAdvanceAi
+      !audioEnabled ||
+      !currentActionCue?.sound ||
+      actionCuePresentationBlocked ||
+      lastCueSoundIdRef.current === currentActionCue.cueId
     )
       return;
-    if (actionCueAutoDismissMs === 0) return;
-    const timeout = window.setTimeout(
-      () => setCurrentActionCue(null),
-      actionCueAutoDismissMs,
+    lastCueSoundIdRef.current = currentActionCue.cueId;
+    playActionCueSound(
+      currentActionCue.sound,
+      audioVolume,
+      currentActionCue.soundCount,
     );
-    return () => window.clearTimeout(timeout);
   }, [
-    actionCueAutoDismissMs,
-    aiTurnPresentation?.canAdvanceAi,
+    actionCuePresentationBlocked,
     audioEnabled,
     audioVolume,
     currentActionCue,
-    interactionPresentationBlocked,
-    localAiPacingMode,
-    showAccessReveal,
+  ]);
+
+  const currentActionCueId = currentActionCue?.cueId;
+  useEffect(() => {
+    if (
+      !currentActionCueId ||
+      actionCuePresentationBlocked ||
+      holdActionCue ||
+      actionCueDurationMs === 0
+    ) {
+      activeCueClockRef.current = null;
+      return;
+    }
+    const now = performance.now();
+    const previous = activeCueClockRef.current;
+    const startedAt =
+      previous?.cueId === currentActionCueId ? previous.startedAt : now;
+    activeCueClockRef.current = { cueId: currentActionCueId, startedAt };
+    const timeout = window.setTimeout(
+      () => dismissActionCue(currentActionCueId),
+      Math.max(0, actionCueDurationMs - (now - startedAt)),
+    );
+    return () => window.clearTimeout(timeout);
+  }, [
+    actionCueDurationMs,
+    actionCuePresentationBlocked,
+    currentActionCueId,
+    dismissActionCue,
+    holdActionCue,
   ]);
 
   useEffect(() => {
@@ -4181,7 +4225,7 @@ export default function Page() {
           pendingAiAdvanceKeyRef.current = null;
         return;
       }
-      if (currentActionCue) setCurrentActionCue(actionCueAfterAiAdvanceRequest);
+      if (currentActionCue) dismissActionCueForAiAdvance();
       const sent = advanceAi(
         aiAdvanceRequestMode(localAiPacingModeRef.current, isAiVsAiMatch),
       );
@@ -4208,6 +4252,7 @@ export default function Page() {
     aiDecisionDebugShouldWaitForPreparation,
     connection,
     currentActionCue,
+    dismissActionCueForAiAdvance,
     interactionPresentationBlocked,
     traceTagConfirmationRequired,
     isAiVsAiMatch,
@@ -4943,7 +4988,7 @@ export default function Page() {
     }
   };
 
-  const playImmediateActionAudio = (
+  const playConfirmedActionAudio = (
     action: LegalAction,
     stateVersion: number,
   ) => {
@@ -4959,10 +5004,15 @@ export default function Page() {
 
   const submitAction = (
     action: LegalAction,
-    options: { immediateAudio?: boolean; confirmed?: boolean } = {},
+    options: {
+      confirmationAudio?: boolean;
+      confirmed?: boolean;
+      selectedChoices?: MatchChoiceSelection;
+    } = {},
   ): boolean => {
     if (
-      outermostIceReviewOpen ||
+      (outermostIceReviewOpen && !options.selectedChoices) ||
+      actionPending ||
       !session ||
       !payload ||
       !isMatchOfferId(action.actionId) ||
@@ -4972,6 +5022,7 @@ export default function Page() {
       return false;
     if (
       !options.confirmed &&
+      !options.selectedChoices &&
       actionNeedsRegionReplacementConfirmation(action)
     ) {
       setConfirmationDialog({
@@ -4985,8 +5036,23 @@ export default function Page() {
       return false;
     }
     const stateVersion = payload.playerView.stateVersion;
-    if (options.immediateAudio !== false)
-      playImmediateActionAudio(action, stateVersion);
+    const sent = submitMatchAction(
+      {
+        matchId: session.matchId,
+        side: session.side,
+        actionId: action.actionId,
+        clientKnownStateVersion: stateVersion,
+        clientKnownMatchVersion: payload.matchVersion,
+        ...(options.selectedChoices
+          ? { selectedChoices: options.selectedChoices }
+          : {}),
+        idempotencyKey: `${session.side}-${stateVersion}-${action.actionId}-${runtimeRandomId()}`,
+      },
+      options.confirmationAudio !== false
+        ? () => playConfirmedActionAudio(action, stateVersion)
+        : undefined,
+    );
+    if (!sent || options.selectedChoices) return sent;
     if (
       selectedActionContext &&
       actionMatchesContext(action, selectedActionContext)
@@ -5007,14 +5073,6 @@ export default function Page() {
       // same break/pump/install action a second time.
       setPaymentSupportContinuation(paymentSupportContinuation);
     }
-    sendSocketMessage("submit_action", {
-      matchId: session.matchId,
-      side: session.side,
-      actionId: action.actionId,
-      clientKnownStateVersion: stateVersion,
-      clientKnownMatchVersion: payload.matchVersion,
-      idempotencyKey: `${session.side}-${stateVersion}-${action.actionId}-${runtimeRandomId()}`,
-    });
     return true;
   };
 
@@ -5054,6 +5112,7 @@ export default function Page() {
     if (!submitAction(nextAccessAction))
       continuation.nextAccessSubmitted = false;
   }, [
+    actionPending,
     connection,
     latestAccessRevealEvent?.eventId,
     payload?.playerView.legalActions,
@@ -5123,7 +5182,7 @@ export default function Page() {
       )
     )
       return;
-    if (submitAction(resolution.action, { immediateAudio: false })) {
+    if (submitAction(resolution.action, { confirmationAudio: false })) {
       paymentSupportSubmittedKeyRef.current = submitKey;
       setPaymentSupportContinuation(
         pendingPaymentSupportContinuation(
@@ -5174,7 +5233,7 @@ export default function Page() {
       )
     )
       return;
-    if (submitAction(resolution.action, { immediateAudio: false })) {
+    if (submitAction(resolution.action, { confirmationAudio: false })) {
       paymentSupportContinuationSubmittedKeyRef.current = submitKey;
       setPaymentSupportContinuation(null);
       setNotice(noticeT("paymentContinued"));
@@ -5209,7 +5268,7 @@ export default function Page() {
     if (!action) return;
     const key = `${currentCorpRunAutoPassKey}:${payload.playerView.stateVersion}:${action.actionId}`;
     if (corpRunAutoPassSubmittedKeyRef.current === key) return;
-    if (submitAction(action, { immediateAudio: false }))
+    if (submitAction(action, { confirmationAudio: false }))
       corpRunAutoPassSubmittedKeyRef.current = key;
   }, [
     session,
@@ -5237,7 +5296,7 @@ export default function Page() {
     if (!action) return;
     const key = `${session.matchId}:${session.side}:${payload.playerView.stateVersion}:${action.actionId}`;
     if (autoCorpMandatoryDrawSubmittedKeyRef.current === key) return;
-    if (submitAction(action, { immediateAudio: false }))
+    if (submitAction(action, { confirmationAudio: false }))
       autoCorpMandatoryDrawSubmittedKeyRef.current = key;
   }, [
     autoCorpMandatoryDrawEnabled,
@@ -5273,7 +5332,7 @@ export default function Page() {
     if (!action) return;
     const key = `${session.matchId}:${session.side}:${payload.playerView.stateVersion}:${action.actionId}`;
     if (autoEndTurnSubmittedKeyRef.current === key) return;
-    if (submitAction(action, { immediateAudio: false }))
+    if (submitAction(action, { confirmationAudio: false }))
       autoEndTurnSubmittedKeyRef.current = key;
   }, [
     autoEndTurnEnabled,
@@ -5301,28 +5360,16 @@ export default function Page() {
     action: LegalAction,
     choiceId: SelectionId,
     selectedOptionIds: SelectionId[],
-    options: { immediateAudio?: boolean; selectedOptionAmounts?: number[] } = {},
+    options: { confirmationAudio?: boolean; selectedOptionAmounts?: number[] } = {},
   ): boolean => {
     if (
-      !session ||
-      !payload ||
-      !isMatchOfferId(action.actionId) ||
       !isMatchOfferId(choiceId) ||
       !selectedOptionIds.every(isMatchOfferId) ||
-      payload.playerView.pendingChoice?.choiceId !== choiceId ||
-      !payload.playerView.legalActions.some((candidate) => candidate === action) ||
-      !ensureSocketConnected()
+      payload?.playerView.pendingChoice?.choiceId !== choiceId
     )
       return false;
-    const stateVersion = payload.playerView.stateVersion;
-    if (options.immediateAudio !== false)
-      playImmediateActionAudio(action, stateVersion);
-    sendSocketMessage("submit_action", {
-      matchId: session.matchId,
-      side: session.side,
-      actionId: action.actionId,
-      clientKnownStateVersion: stateVersion,
-      clientKnownMatchVersion: payload.matchVersion,
+    return submitAction(action, {
+      confirmationAudio: options.confirmationAudio !== false,
       selectedChoices: {
         choiceId,
         selectedOptionIds,
@@ -5330,9 +5377,7 @@ export default function Page() {
           ? {}
           : { selectedOptionAmounts: options.selectedOptionAmounts }),
       },
-      idempotencyKey: `${session.side}-${stateVersion}-${action.actionId}-${selectedOptionIds.join(".")}-${runtimeRandomId()}`,
     });
-    return true;
   };
 
   useEffect(() => {
@@ -5364,7 +5409,7 @@ export default function Page() {
         discardAction,
         activeDiscardChoice.choiceId,
         selectedDiscardOptionIds,
-        { immediateAudio: false },
+        { confirmationAudio: false },
       )
     )
       autoDiscardSubmittedKeyRef.current = key;
@@ -7195,10 +7240,7 @@ export default function Page() {
               ) : null}
               {activeMatchIsGame &&
               !matchEnded &&
-              !currentDamageImpact &&
-              !showAccessReveal &&
-              !outermostIceReviewOpen &&
-              !showSuccessfulRunOutcome ? (
+              !actionCuePresentationBlocked ? (
                 <OpponentActionOverlay
                   cue={currentActionCue}
                   queued={actionCueQueue.length}
@@ -7206,17 +7248,15 @@ export default function Page() {
                   cardDetailsById={catalogDetailsById}
                   displayMode={cardDisplayMode}
                   cueDisplayMode={actionCueDisplayMode}
-                  autoDismissMs={actionCueAutoDismissMs}
+                  autoDismissMs={actionCueDurationMs}
                   canAdvanceAi={Boolean(
                     aiTurnPresentation?.canAdvanceAi &&
                     connection === "online" &&
                     !traceTagConfirmationRequired,
                   )}
-                  manualAdvanceRequired={Boolean(
-                    localAiPacingMode === "manual" &&
-                    aiTurnPresentation?.canAdvanceAi &&
-                    connection === "online",
-                  )}
+                  manualAdvanceRequired={
+                    manualAiAdvanceRequired && connection === "online"
+                  }
                   renderTitle={(cue) => {
                     const titleCard = cue.cardDefinitionId
                       ? (catalogDetailsById[cue.cardDefinitionId] ?? null)
@@ -7236,9 +7276,11 @@ export default function Page() {
                     );
                   }}
                   onPosition={setCuePosition}
-                  onDismiss={() => setCurrentActionCue(null)}
+                  onDismiss={() => {
+                    if (currentActionCueId) dismissActionCue(currentActionCueId);
+                  }}
                   onAdvanceAi={() => {
-                    setCurrentActionCue(actionCueAfterAiAdvanceRequest);
+                    dismissActionCueForAiAdvance();
                     advanceAi(
                       aiAdvanceRequestMode(localAiPacingMode, isAiVsAiMatch),
                     );
@@ -7251,9 +7293,7 @@ export default function Page() {
                   legalActions={payload.playerView.legalActions}
                   runActions={runActions}
                   cardDetailsById={catalogDetailsById}
-                  actionDisabled={
-                    Boolean(payload.winner) || connection !== "online"
-                  }
+                  actionDisabled={actionInputDisabled}
                   highlighted={activeCueHighlight?.kind === "run"}
                   corpRunAutoPassActive={corpRunAutoPassActive}
                   onAction={submitAction}
@@ -7287,9 +7327,7 @@ export default function Page() {
                     {...(aiTurnPresentation?.activeAiSide
                       ? { activeAiSide: aiTurnPresentation.activeAiSide }
                       : {})}
-                    disabled={
-                      Boolean(payload.winner) || connection !== "online"
-                    }
+                    disabled={actionInputDisabled}
                     highlighted={hasDecisionCue}
                     selectedDiscardOptionIds={selectedDiscardOptionIds}
                     selectedFieldCardChoiceOptionIds={
@@ -7330,9 +7368,7 @@ export default function Page() {
                   cardDisplayMode={cardDisplayMode}
                   enrichCard={enrichCard}
                   cardActionsFor={cardActionsFor}
-                  actionDisabled={
-                    Boolean(payload.winner) || connection !== "online"
-                  }
+                  actionDisabled={actionInputDisabled}
                   selectedContext={selectedActionContext}
                   onAction={submitAction}
                   onFocus={focusCard}
@@ -7359,9 +7395,7 @@ export default function Page() {
                   cardDisplayMode={cardDisplayMode}
                   enrichCard={enrichCard}
                   cardActionsFor={cardActionsFor}
-                  actionDisabled={
-                    Boolean(payload.winner) || connection !== "online"
-                  }
+                  actionDisabled={actionInputDisabled}
                   selectedContext={selectedActionContext}
                   onAction={submitAction}
                   onFocus={focusCard}
@@ -7455,9 +7489,7 @@ export default function Page() {
                         {...(aiTurnPresentation?.activeAiSide
                           ? { activeAiSide: aiTurnPresentation.activeAiSide }
                           : {})}
-                        disabled={
-                          Boolean(payload.winner) || connection !== "online"
-                        }
+                        disabled={actionInputDisabled}
                         highlighted={hasDecisionCue}
                         selectedDiscardOptionIds={selectedDiscardOptionIds}
                         selectedFieldCardChoiceOptionIds={
@@ -7505,9 +7537,7 @@ export default function Page() {
                         <ScoredAgendaActions
                           view={activeView}
                           actions={payload.playerView.legalActions}
-                          disabled={
-                            Boolean(payload.winner) || connection !== "online"
-                          }
+                          disabled={actionInputDisabled}
                           onAction={submitAction}
                         />
                       ) : null}
@@ -7554,9 +7584,7 @@ export default function Page() {
                           displayMode={cardDisplayMode}
                           selectedContext={selectedActionContext}
                           contextualActions={legalActionSplit.contextualActions}
-                          actionDisabled={
-                            Boolean(payload.winner) || connection !== "online"
-                          }
+                          actionDisabled={actionInputDisabled}
                           highlightedZone={activeCueHighlight}
                           onFocus={focusCard}
                           onActionContext={selectActionCard}
@@ -7568,9 +7596,7 @@ export default function Page() {
                           displayMode={cardDisplayMode}
                           selectedContext={selectedActionContext}
                           contextualActions={legalActionSplit.contextualActions}
-                          actionDisabled={
-                            Boolean(payload.winner) || connection !== "online"
-                          }
+                          actionDisabled={actionInputDisabled}
                           highlightedZone={activeCueHighlight}
                           fieldChoiceCardProps={fieldChoiceCardProps}
                           onFocus={focusCard}
@@ -7585,9 +7611,7 @@ export default function Page() {
                         displayMode={cardDisplayMode}
                         selectedContext={selectedActionContext}
                         contextualActions={legalActionSplit.contextualActions}
-                        actionDisabled={
-                          Boolean(payload.winner) || connection !== "online"
-                        }
+                        actionDisabled={actionInputDisabled}
                         fieldChoiceCardProps={fieldChoiceCardProps}
                         onFocus={focusCard}
                         onActionContext={selectActionCard}
@@ -7606,9 +7630,7 @@ export default function Page() {
                     ) : null}
                     <ActiveServerGrid
                       view={activeView}
-                      actionDisabled={
-                        Boolean(payload.winner) || connection !== "online"
-                      }
+                      actionDisabled={actionInputDisabled}
                       activeHighlight={activeCueHighlight}
                       activeRunTargetIds={activeRunTargetIds}
                       activeRunIceId={activeRunIceId}
@@ -7639,9 +7661,7 @@ export default function Page() {
                     <section className="section panel boardSection zoneBoardSection">
                       <ActiveRunnerZoneBoard
                         view={activeView}
-                        actionDisabled={
-                          Boolean(payload.winner) || connection !== "online"
-                        }
+                        actionDisabled={actionInputDisabled}
                         activeHighlight={activeCueHighlight}
                         selectedActionContext={selectedActionContext}
                         selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
@@ -7916,7 +7936,7 @@ export default function Page() {
                 <AccessRevealModal
                   reveal={accessReveal}
                   displayMode={cardDisplayMode}
-                  disabled={matchEnded || connection !== "online"}
+                  disabled={matchEnded || actionInputDisabled}
                   damageImpact={accessDamageImpact}
                   onAction={(action) => {
                     const breach = payload?.playerView.run?.breach;

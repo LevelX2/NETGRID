@@ -332,8 +332,17 @@ export class NetgridRealtimeServer {
 
   private async handleMessage(socket: WebSocket, raw: string): Promise<void> {
     const message = parseWsMessage(raw);
-    if (!message) {
-      sendUserError(socket, { code: "bad_message" });
+    const actionIdempotencyKey =
+      message?.type === "submit_action" &&
+      typeof message.payload.idempotencyKey === "string"
+        ? message.payload.idempotencyKey
+        : undefined;
+    if (
+      !message ||
+      (message.type === "submit_action" &&
+        !isMatchActionSubmission(message.payload))
+    ) {
+      sendUserError(socket, { code: "bad_message" }, actionIdempotencyKey);
       return;
     }
 
@@ -355,7 +364,7 @@ export class NetgridRealtimeServer {
 
     const context = this.findContext(socket);
     if (!context) {
-      sendUserError(socket, { code: "not_joined" });
+      sendUserError(socket, { code: "not_joined" }, actionIdempotencyKey);
       return;
     }
 
@@ -376,10 +385,14 @@ export class NetgridRealtimeServer {
         message.payload.matchId !== context.matchId ||
         message.payload.side !== context.side
       ) {
-        sendUserError(socket, { code: "wrong_session" });
+        sendUserError(socket, { code: "wrong_session" }, actionIdempotencyKey);
         return;
       }
-      await this.handleSubmitAction(context, message.payload);
+      try {
+        await this.handleSubmitAction(socket, context, message.payload);
+      } catch (error) {
+        this.handleMessageFailure(socket, error, actionIdempotencyKey);
+      }
       return;
     }
 
@@ -552,6 +565,7 @@ export class NetgridRealtimeServer {
   }
 
   private async handleSubmitAction(
+    socket: WebSocket,
     context: WsContext,
     payload: Extract<ClientWsMessage, { type: "submit_action" }>["payload"],
   ): Promise<void> {
@@ -571,19 +585,18 @@ export class NetgridRealtimeServer {
         : {}),
     });
 
-    const actor = this.connection(context.matchId, context.side);
     if (!result.ok) {
       if (result.receipt)
-        send(actor?.socket, {
+        send(socket, {
           type: "action_receipt",
           payload: result.receipt,
         });
-      sendUserError(actor?.socket, result.error);
-      if (result.payload) sendBootstrap(actor?.socket, result.payload);
+      sendUserError(socket, result.error, payload.idempotencyKey);
+      if (result.payload) sendBootstrap(socket, result.payload);
       return;
     }
 
-    send(actor?.socket, { type: "action_receipt", payload: result.receipt });
+    send(socket, { type: "action_receipt", payload: result.receipt });
     this.broadcastPayload(result.actorPayload);
     this.broadcastPayload(result.opponentPayload);
   }
@@ -754,7 +767,11 @@ export class NetgridRealtimeServer {
     });
   }
 
-  private handleMessageFailure(socket: WebSocket, error: unknown): void {
+  private handleMessageFailure(
+    socket: WebSocket,
+    error: unknown,
+    actionIdempotencyKey?: string,
+  ): void {
     const context = this.findContext(socket) ?? this.socketContexts.get(socket);
     const meta = this.socketClients.get(socket);
     this.recordConnectionAudit({
@@ -767,13 +784,17 @@ export class NetgridRealtimeServer {
           ? error.name
           : "message_handler_failure",
     });
-    sendUserError(socket, {
-      code:
-        error instanceof UpdateAdmissionError &&
-        error.code === "update_preparing"
-          ? "server_update_preparing"
-          : "server_operation_failed",
-    });
+    sendUserError(
+      socket,
+      {
+        code:
+          error instanceof UpdateAdmissionError &&
+          error.code === "update_preparing"
+            ? "server_update_preparing"
+            : "server_operation_failed",
+      },
+      actionIdempotencyKey,
+    );
   }
 
   private recordConnectionAudit(
@@ -4525,9 +4546,11 @@ function sendUserError(
     diagnosticCode?: string;
     currentStateVersion?: number;
   },
+  actionIdempotencyKey?: string,
 ): void {
   send(socket, {
     type: "error",
+    ...(actionIdempotencyKey !== undefined ? { actionIdempotencyKey } : {}),
     payload: apiUserErrorPayload({
       code: error.code,
       ...(error.diagnosticCode ? { diagnosticCode: error.diagnosticCode } : {}),
@@ -4601,8 +4624,6 @@ function parseWsMessage(raw: string): ClientWsMessage | null {
       typeof parsed?.type !== "string" ||
       !isMessageRecord(parsed.payload)
     ) return null;
-    if (parsed.type === "submit_action" && !isMatchActionSubmission(parsed.payload))
-      return null;
     if (
       parsed.type === "player_clock_presence" &&
       (typeof parsed.payload.visible !== "boolean" ||
@@ -4619,7 +4640,10 @@ function isMessageRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function isMatchActionSubmission(value: Record<string, unknown>): boolean {
+function isMatchActionSubmission(
+  value: unknown,
+): value is MatchActionSubmission {
+  if (!isMessageRecord(value)) return false;
   const choice = value.selectedChoices;
   return (
     typeof value.matchId === "string" &&

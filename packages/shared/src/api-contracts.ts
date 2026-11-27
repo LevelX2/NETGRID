@@ -480,6 +480,7 @@ export type ApiServerMessage =
   | {
       type: "error";
       payload: ApiUserErrorPayload;
+      actionIdempotencyKey?: string;
     }
   | {
       type: "action_receipt";

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
   type ApiServerMessage,
+  type MatchActionSubmission,
 } from "@netgrid/shared";
 
 import type { SessionInfo } from "../../app/session-recovery";
@@ -39,6 +40,7 @@ export function useMatchTransport({
   const translateNoticeRef = useRef(translateNotice);
   const manualReconnectRef = useRef(false);
   const [reconnectGeneration, setReconnectGeneration] = useState(0);
+  const [actionPending, setActionPending] = useState(false);
   const [playerClockUpdates] = useState(createPlayerClockUpdates);
 
   useEffect(() => {
@@ -75,6 +77,7 @@ export function useMatchTransport({
         onMessageRef.current(message);
       },
       setConnection,
+      setActionPending,
       notice: (key) => setNotice(translateNoticeRef.current(key)),
       onAttemptSettled: () => {
         manualReconnectRef.current = false;
@@ -160,6 +163,14 @@ export function useMatchTransport({
     return socketRef.current?.send(type, payload) ?? false;
   };
 
+  const submitMatchAction = (
+    payload: MatchActionSubmission,
+    onAccepted?: () => void,
+  ): boolean => {
+    if (!ensureSocketConnected()) return false;
+    return socketRef.current?.submitAction(payload, onAccepted) ?? false;
+  };
+
   const closeSocket = () => {
     socketRef.current?.close();
   };
@@ -169,6 +180,8 @@ export function useMatchTransport({
     ensureSocketConnected,
     reconnectSocket,
     sendSocketMessage,
+    submitMatchAction,
+    actionPending,
     playerClockUpdates,
   };
 }

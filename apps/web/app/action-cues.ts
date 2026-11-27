@@ -70,6 +70,26 @@ type TraceTagOutcome =
       preventionCardIds: CardDefinitionId[];
     };
 
+export type ActionCuePresentation = {
+  current: OpponentActionCue | null;
+  queue: OpponentActionCue[];
+};
+
+export function filterActionCues(
+  presentation: ActionCuePresentation,
+  keep: (cue: OpponentActionCue) => boolean,
+): ActionCuePresentation {
+  const current =
+    presentation.current && keep(presentation.current)
+      ? presentation.current
+      : null;
+  const queue = presentation.queue.filter(keep);
+  return current === presentation.current &&
+    queue.length === presentation.queue.length
+    ? presentation
+    : { current, queue };
+}
+
 export type DamageImpactCue = {
   cueId: string;
   eventId: MatchEventId;
@@ -391,7 +411,7 @@ export function coalesceActionCues(
   current: OpponentActionCue | null,
   queued: OpponentActionCue[],
   incoming: OpponentActionCue[],
-) {
+): ActionCuePresentation {
   const updates = new Map(
     incoming
       .filter((cue) => cue.traceTagOutcome)

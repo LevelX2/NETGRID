@@ -42,10 +42,11 @@ export async function openApp(page: Page): Promise<void> {
 export async function createHumanVsAiGame(
   page: Page,
   seed: string,
+  side: "runner" | "corp" = "runner",
 ): Promise<void> {
   await openApp(page);
   await page.getByTestId("play-mode-human-vs-ai").click();
-  await page.getByLabel("Deine Seite").selectOption("runner");
+  await page.getByLabel("Deine Seite").selectOption(side);
   await selectE2eDecks(page, "Dein Runner-Deck", "Dein Korp-Deck");
   const advancedOptions = page.getByTestId("advanced-match-options");
   if ((await advancedOptions.getAttribute("open")) === null)

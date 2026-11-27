@@ -238,6 +238,14 @@ Bei gemischten Zahlungen zeigt die Zeile den Betrag, der tatsächlich vom
 Konto abging. Bei zusammengefassten KI-Pumps reicht die Anzeige vom ersten
 bis zum letzten Stand der Gruppe.
 
+Schwebende Aktionshinweise starten aus neuen bestätigten Ereignissen im
+Spielupdate. Die Anzeige arbeitet die Ereignisse eigenständig und in ihrer
+Reihenfolge ab. Wartet bereits ein weiterer Hinweis, verkürzt sich die
+Gesamtdauer des laufenden Flyovers auf höchstens 550 ms. Animation und
+Ablauf verwenden dieselbe Dauer und jede Meldung hat ihre eigene Identität.
+Ein einzelner Flyover nutzt die eingestellte Dauer. Bestätigungspflichtige
+Fenster behalten ihre eigenen Ablaufregeln.
+
 Programm-Trash-Subroutinen bleiben einschließlich Zielauswahl und Auflösung
 in der aktiven Run-Gruppe. Die Engine kennzeichnet ihre Zielauswahl mit
 `trash_installed_program`; die lokalisierte Aufforderung nennt ausdrücklich

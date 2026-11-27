@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ApiServerMessage } from "@netgrid/shared";
+import type {
+  ApiServerMessage,
+  ApiSidePayload,
+  MatchActionSubmission,
+} from "@netgrid/shared";
 import { openMatchConnection } from "./match-transport-connection";
 
 class TestSocket {
@@ -40,6 +44,7 @@ function fixture(reconnecting = false) {
     reconnecting,
     onMessage: vi.fn(),
     setConnection: vi.fn(),
+    setActionPending: vi.fn(),
     notice: vi.fn(),
     onAttemptSettled: vi.fn(),
   };
@@ -52,6 +57,34 @@ function fixture(reconnecting = false) {
 const joined: ApiServerMessage = {
   type: "match_joined",
   payload: { matchId: "match-test", side: "runner" },
+};
+
+function stateUpdate(
+  matchVersion: number,
+  stateVersion: number,
+): ApiServerMessage {
+  return {
+    type: "state_update",
+    payload: {
+      ...joined.payload,
+      matchVersion,
+      playerView: { stateVersion },
+    } as ApiSidePayload,
+  };
+}
+
+const submission: MatchActionSubmission = {
+  ...joined.payload,
+  actionId: 1,
+  clientKnownMatchVersion: 4,
+  clientKnownStateVersion: 7,
+  idempotencyKey: "first-credit",
+};
+const receipt = {
+  ...joined.payload,
+  idempotencyKey: submission.idempotencyKey,
+  accepted: true,
+  stateVersionAfter: 8,
 };
 
 describe("authenticated match transport", () => {
@@ -174,6 +207,77 @@ describe("authenticated match transport", () => {
     expect(f.options.onMessage).toHaveBeenCalledWith(error);
     expect(f.connection.isJoined()).toBe(true);
   });
+  it("sends only one offer until its receipt and fresh offers arrive", () => {
+    const f = fixture();
+    const onAccepted = vi.fn();
+    f.socket.open();
+    f.socket.receive(stateUpdate(4, 7));
+    f.socket.receive(joined);
+
+    expect(f.connection.submitAction(submission, onAccepted)).toBe(true);
+    expect(f.connection.submitAction(submission, onAccepted)).toBe(false);
+    expect(onAccepted).not.toHaveBeenCalled();
+    expect(f.socket.sent.map((frame) => JSON.parse(frame).type)).toEqual([
+      "join_match",
+      "submit_action",
+    ]);
+
+    f.socket.receive({
+      type: "action_receipt",
+      payload: { ...receipt, idempotencyKey: "other" },
+    });
+    f.socket.receive({
+      type: "error",
+      payload: { code: "undo_not_available" },
+    });
+    expect(f.options.setActionPending.mock.calls).toEqual([[true]]);
+    expect(onAccepted).not.toHaveBeenCalled();
+    f.socket.receive({ type: "action_receipt", payload: receipt });
+    f.socket.receive({ type: "action_receipt", payload: receipt });
+    expect(onAccepted).toHaveBeenCalledTimes(1);
+    expect(f.connection.submitAction(submission)).toBe(false);
+    expect(f.options.setActionPending.mock.calls).toEqual([[true]]);
+
+    f.socket.receive(stateUpdate(5, 8));
+    expect(f.options.setActionPending.mock.calls).toEqual([[true], [false]]);
+    expect(f.connection.submitAction(submission)).toBe(false);
+    expect(
+      f.connection.submitAction({
+        ...submission,
+        clientKnownMatchVersion: 5,
+        clientKnownStateVersion: 8,
+        idempotencyKey: "second-credit",
+      }),
+    ).toBe(true);
+    f.connection.dispose();
+  });
+
+  it.each([
+    { type: "action_receipt", payload: { ...receipt, accepted: false } },
+    {
+      type: "error",
+      payload: { code: "match_not_active" },
+      actionIdempotencyKey: submission.idempotencyKey,
+    },
+  ] satisfies ApiServerMessage[])(
+    "releases the matching rejection without feedback ($type)",
+    (message) => {
+      const f = fixture();
+      const onAccepted = vi.fn();
+      f.socket.open();
+      f.socket.receive(stateUpdate(4, 7));
+      f.socket.receive(joined);
+      expect(f.connection.submitAction(submission, onAccepted)).toBe(true);
+      f.socket.receive(message);
+      expect(onAccepted).not.toHaveBeenCalled();
+      expect(f.options.setActionPending.mock.calls).toEqual([[true], [false]]);
+      expect(
+        f.connection.submitAction({ ...submission, idempotencyKey: "retry" }),
+      ).toBe(true);
+      f.connection.close();
+      expect(f.options.setActionPending).toHaveBeenLastCalledWith(false);
+    },
+  );
   it.each(["close", "error"] as const)(
     "settles a failed reconnect on %s and ignores late acknowledgements",
     (event) => {

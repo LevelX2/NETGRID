@@ -225,6 +225,90 @@ test.describe("V1.0.7 Browser-E2E und Visual QA", () => {
     await saveFlowScreenshot(page, testInfo, "desktop-human-vs-ai-active");
   });
 
+  test("Korp verarbeitet schnelle Credit-Klicks mit zeitnahem Feedback vor dem Zugende", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        "netgrid.actionCueSettings.v1",
+        JSON.stringify({
+          enabled: true,
+          autoDismissMs: 5000,
+          displayMode: "floating",
+        }),
+      );
+      localStorage.setItem(
+        "netgrid.gameplaySettings.v1",
+        JSON.stringify({ autoEndTurnEnabled: false }),
+      );
+    });
+    let holdUpdate = false;
+    let submissions = 0;
+    let releaseUpdate: (() => void) | undefined;
+    await page.routeWebSocket("**/ws", (client) => {
+      const server = client.connectToServer();
+      client.onMessage((frame) => {
+        if (holdUpdate && JSON.parse(String(frame)).type === "submit_action")
+          submissions += 1;
+        server.send(frame);
+      });
+      server.onMessage((frame) => {
+        if (holdUpdate && JSON.parse(String(frame)).type === "state_update") {
+          releaseUpdate = () => client.send(frame);
+          return;
+        }
+        client.send(frame);
+      });
+    });
+    await createHumanVsAiGame(page, "corp-credit-flyovers", "corp");
+    const gainCredit = page
+      .locator('[data-testid="action-button"][data-action-type="gain_credit"]')
+      .first();
+    const credits = page
+      .locator(".sideStatusPanel.side-corp")
+      .getByTestId("credit-badge")
+      .locator(".statValue");
+    const before = Number(await credits.innerText());
+
+    holdUpdate = true;
+    await gainCredit.evaluate((button: HTMLButtonElement) => {
+      for (let click = 0; click < 4; click += 1) button.click();
+    });
+    await expect.poll(() => Boolean(releaseUpdate)).toBe(true);
+    expect(submissions).toBe(1);
+    await expect(gainCredit).toBeDisabled();
+    await expect(credits).toHaveText(String(before));
+    holdUpdate = false;
+    releaseUpdate!();
+
+    for (let increase = 1; increase <= 3; increase += 1) {
+      if (increase > 1) await gainCredit.click();
+      await expect(credits).toHaveText(String(before + increase));
+      const cue = page.getByTestId("opponent-cue");
+      await expect(
+        cue.getByRole("img", {
+          name: `Korp, Kontostand von ${before + increase - 1} auf ${before + increase} Credits`,
+        }),
+      ).toBeVisible({ timeout: 1800 });
+      await expect(cue).toHaveAttribute("data-cue-display", "floating");
+      await expect
+        .poll(() =>
+          cue.locator(".floatingCueMessage").evaluate((element) =>
+            Number(getComputedStyle(element).opacity),
+          ),
+        )
+        .toBeGreaterThan(0.25);
+    }
+
+    const endTurn = page
+      .locator('[data-testid="action-button"][data-action-type="end_turn"]')
+      .first();
+    await expect(endTurn).toBeEnabled();
+    await expect(page.getByTestId("opponent-cue")).toBeHidden();
+    await endTurn.click();
+    await expect(endTurn).toHaveCount(0);
+  });
+
   test("Human-vs-Human Desktop nutzt zwei getrennte Kontexte für Host, Join, Ready, Countdown und aktives Spiel", async ({
     browser,
   }, testInfo) => {
