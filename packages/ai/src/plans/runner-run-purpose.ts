@@ -28,7 +28,12 @@ export function runPurposeForEvaluation(
     return "information";
   }
   if (evaluation.fortIceTrashObjective) return "access";
-  if (evaluation.scoreThreat) return "contest";
+  if (
+    evaluation.scoreThreat ||
+    evaluation.prerunReserveQuote?.riskTolerance === "terminal_remote_last_chance"
+  ) {
+    return "contest";
+  }
   if (
     evaluation.runCommitment === "probe_only" &&
     evaluation.accessPayoff === "unknown"
