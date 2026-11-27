@@ -41,12 +41,11 @@ export function corpFreeRezPayoutPreparation(
     signal.parentPlanInstanceId === "penw02zfrkklof54c2nuye5att";
   // This reserve pays for already installed ICE before the next Runner turn.
   // Setup may not use more actions before reaching it than the Basic route.
-  const defenseSetupFunding =
+  const exactTerminalDefenseReserve =
     defenseFunding &&
     signal.parentPriorityClass === "P2" &&
     Number.isSafeInteger(signal.gap) &&
     signal.gap >= 2 &&
-    signal.gap <= clicks &&
     signal.incrementalDefenseReserve!.targetCredits ===
       input.playerView.own.credits + signal.gap &&
     input.playerView.servers.some(
@@ -60,6 +59,8 @@ export function corpFreeRezPayoutPreparation(
             !ice.rezzed,
         ),
     );
+  const defenseSetupFunding =
+    exactTerminalDefenseReserve && signal.gap <= clicks;
   if (
     input.side !== "corp" ||
     input.playerView.timingPoint !== "corp_action.main" ||
@@ -171,10 +172,22 @@ export function corpFreeRezPayoutPreparation(
           "protected_not_contestable");
     if (install && targetServerId !== "new_remote" && !protectedInstall)
       return [];
+    const payoutsForDefenseReserve = Math.ceil(
+      signal.gap / profile.payoutCredits,
+    );
+    const freeRezCoversDefenseReserve =
+      !install &&
+      exactTerminalDefenseReserve &&
+      payoutsForDefenseReserve <= clicks &&
+      payoutsForDefenseReserve <=
+        campaign.riskAdjustment.projectedPayoutExecutions &&
+      profile.poolCredits >= signal.gap;
     const currentPayoutExecutions =
       scoreFunding || (install && defenseSetupFunding)
         ? clicks - setupClicks
-        : 1;
+        : freeRezCoversDefenseReserve
+          ? payoutsForDefenseReserve
+          : 1;
     const projectedCurrentCredits = Math.min(
       profile.poolCredits,
       currentPayoutExecutions * profile.payoutCredits,

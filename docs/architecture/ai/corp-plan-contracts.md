@@ -2765,6 +2765,18 @@ installieren ICE nicht selbst. Mehrplannutzen bleibt ein weicher
 Allokationsbeitrag innerhalb des globalen Verteidigungsplans und kein
 separates Ownership- oder Override-Recht.
 
+Ein spekulativer Basisdraw für die terminale Zentralverteidigung weicht
+einer gebundenen Auszahlung aus einer bereits installierten, aktuell
+kostenlos rezzbaren Creditbank. Das gilt, wenn die vollständige
+Auszahlungsfolge sämtliche verbleibenden Aktionen benötigt und genau
+der gequotete Rez einer vorhandenen ICE-Instanz den sichtbaren Zugriff
+vor dem nächsten Runner-Zug schließen kann. Defense bindet den zentralen
+Bedarf, Economy behält seine Ausführungsroute und Hand verwendet den
+Beleg in der Draw-Zulassung. Der kostenlose Rez öffnet den Pool. Jede
+Auszahlung benötigt ihre eigene neu erzeugte LegalAction.
+Paarung 942/R2/G11 belegt die bezahlte Vier-Credit-Reserve und den dadurch
+erhaltenen Pflichtdraw vor der entscheidenden Wertung.
+
 ## 5. `corp.respond_to_virus_pressure`
 
 Der vertikale Owner liegt in `packages/ai/src/corp/virus-pressure/`:

@@ -212,9 +212,11 @@ export function assessCorpDrawAdmission(params: {
   } else if (!validProjection || !consequenceFactsKnown || clickCost > params.currentClicks) {
     disposition = "blocked_unknown_projection";
   } else if (
-    params.purpose === "score_defense_answer_search" &&
-    params.priorityClass === "P4" &&
-    params.currentFundingHeadActionId
+    params.currentFundingHeadActionId &&
+    ((params.purpose === "score_defense_answer_search" &&
+      params.priorityClass === "P4") ||
+      (params.purpose === "central_defense_answer_search" &&
+        params.priorityClass === "P2"))
   ) {
     disposition = "defer_for_current_funding";
   } else if (
