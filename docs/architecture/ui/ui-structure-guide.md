@@ -102,6 +102,10 @@ sie vorliegt. Unter der gewerteten Korp-Agenda steht der Effekt der Wertung.
 je Kostenart und Richtung. Zwei aktive Chester Mix ergeben ein Badge „ICE-Install −4“.
 Im Tooltip stehen die beteiligten Karten, gleichnamige Quellen mit ihrer Anzahl.
 
+ICE-Karten innerhalb einer Serverreihe haben unabhängig vom Rez-Status
+denselben horizontalen Versatz. Der Versatz skaliert mit der Kartengröße;
+gemischte Reihen behalten gleichmäßige Abstände zwischen den ICE-Positionen.
+
 Im Root eines Remotes stehen öffentliche Agenden und Knoten links, verdeckte
 Karten in der Mitte und öffentliche Upgrades rechts. Innerhalb jeder Gruppe
 steht die neueste Installation links. Beide Spielbretter verwenden dafür
