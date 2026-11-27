@@ -174,6 +174,25 @@ export function assessCorpPurgeImpact(
   if (clickCost > 3) value -= (clickCost - 3) * 500;
 
   const view = input.playerView;
+  const removesMandatoryDrawShortfall =
+    action.type === "purge_runner_virus_counters" &&
+    action.payload?.purgeModel === "future_action_debt" &&
+    actionMatchesCurrentDecision(input, action) &&
+    view.activeSide === "corp" &&
+    view.timingPoint === "corp_action.main" &&
+    isFiniteNonNegativeInteger(debt) &&
+    clickCost <= view.own.clicks &&
+    activeCounterTotal > 0 &&
+    isFiniteNonNegativeInteger(drawQuote?.baseCount) &&
+    isFiniteNonNegativeInteger(drawQuote?.virusDrawCount) &&
+    drawQuote.virusDrawCount > 0 &&
+    isFiniteNonNegativeInteger(drawsPerWindow) &&
+    drawsPerWindow > 0 &&
+    isFiniteNonNegativeInteger(remainingDeckCards) &&
+    drawsPerWindow <= remainingDeckCards &&
+    remainingDeckCards < drawQuote.baseCount;
+  if (removesMandatoryDrawShortfall) value = Math.max(value, 1);
+
   const activeCounterType =
     activeRunnerVirusCounters.length === 1
       ? activeRunnerVirusCounters[0]?.counterType
@@ -229,10 +248,19 @@ export function assessCorpPurgeImpact(
       ...(thoughtBeforeDeckout
         ? ["purge_thought_does_not_extend_short_scoring_horizon:true"]
         : []),
+      ...(removesMandatoryDrawShortfall
+        ? ["purge_removes_mandatory_draw_shortfall:true"]
+        : []),
       `purge_component_value:${value}`,
     ].join("|"),
   };
-  return { component, activeCounterTotal, recurringActionLoss, clickCost };
+  return {
+    component,
+    activeCounterTotal,
+    recurringActionLoss,
+    clickCost,
+    removesMandatoryDrawShortfall,
+  };
 }
 
 function hasWinningAgendaRemoteInstall(input: AiDecisionInput): boolean {

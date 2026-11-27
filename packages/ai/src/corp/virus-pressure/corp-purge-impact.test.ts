@@ -625,3 +625,68 @@ it.each([
     ]);
   },
 );
+
+it.each([
+  { cards: 1, clicks: 3, useful: true },
+  { cards: 2, clicks: 3, useful: false },
+  { cards: 0, clicks: 3, useful: false },
+  { cards: 1, clicks: 2, useful: false },
+] as const)(
+  "clears a mandatory draw shortfall with one Skivviss counter ($cards cards, $clicks clicks)",
+  ({ cards, clicks, useful }) => {
+    const state = createGame({
+      seed: "purge-mandatory-draw-shortfall",
+      setupMode: "completed",
+    });
+    state.activeSide = "corp";
+    state.phase = "corp_action_phase";
+    state.timingPoint = "corp_action.main";
+    state.corp.clicks = clicks;
+    state.purgeableRunnerVirusCounters = { corp: { skivviss: 1 } };
+    const discarded = state.corp.rd.splice(cards);
+    state.corp.archives.push(...discarded);
+    for (const cardId of discarded) {
+      const card = state.cardInstances[cardId]!;
+      card.zone = { side: "corp", zone: "archives" };
+      card.faceup = false;
+    }
+    const input: AiDecisionInput = {
+      ...inputWithVirusCounters(0),
+      matchId: state.matchId,
+      seed: state.seed,
+      legalActions: getLegalActions(state, "corp"),
+      playerView: getPlayerView(state, "corp"),
+    };
+    expect(input.playerView.corpMandatoryBaseDrawQuote).toEqual({
+      baseCount: 2,
+      virusDrawCount: 1,
+    });
+    const purge = input.legalActions.find(
+      ({ type }) => type === "purge_runner_virus_counters",
+    );
+    if (!purge) throw new Error("Missing Runner-virus purge LegalAction");
+    const signal = buildCorpVirusPressureSignals(input).find(
+      ({ actionId }) => actionId === purge.actionId,
+    );
+    expect(corpPurgeHasVisibleStrategicPressure(input, purge)).toBe(useful);
+    expect(signal).toMatchObject({
+      virusCounters: 1,
+      actionCost: 3,
+      purgeUseful: useful,
+      critical: useful,
+    });
+    if (!useful) return;
+    expect(signal?.evidenceCode).toBe("purge_removes_mandatory_draw_shortfall");
+    const purged = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: purge.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!purged.ok) throw new Error(purged.error.message);
+    expect(getPlayerView(purged.state, "corp").corpMandatoryBaseDrawQuote).toEqual({
+      baseCount: 1,
+      virusDrawCount: 0,
+    });
+  },
+);
