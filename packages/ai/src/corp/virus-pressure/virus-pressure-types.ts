@@ -7,6 +7,7 @@ export type CorpVirusPressureSignal = {
   strategicDamage: number;
   critical: boolean;
   purgeUseful: boolean;
+  removesMandatoryDrawShortfall?: true;
   evidenceCode: string;
 };
 

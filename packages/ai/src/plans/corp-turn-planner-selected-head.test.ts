@@ -19,6 +19,52 @@ import type { TurnPlanningHeadCandidate } from "./turn-planning-contracts";
 import { planningHeadMatchesCommittedPhaseRoot } from "./corp-turn-planner-cutover";
 
 describe("Corp TurnPlanner selected-head binding", () => {
+  it("keeps a full-turn draw-saving purge ahead of other P2 heads", () => {
+    const defenseHead = {
+      rootPlanInstanceId: "defense",
+      rootPlanModuleId: "corp.defend_servers",
+      moduleId: "corp.defend_servers",
+      executorPlanInstanceId: "defense",
+      priorityClass: "P2",
+    } as const;
+    const purgeHead = {
+      rootPlanInstanceId: "purge",
+      rootPlanModuleId: "corp.respond_to_virus_pressure",
+      moduleId: "corp.respond_to_virus_pressure",
+      executorPlanInstanceId: "purge",
+      priorityClass: "P2",
+    } as const;
+
+    expect(corpPlanningHeadPriorityCoverage({
+      urgentPriorityClass: "P2",
+      urgentExactScoreRootAvailable: false,
+      head: purgeHead,
+      ownsMandatoryDrawPurge: true,
+    })).toMatchObject({
+      requiredObligationIds: ["priority-band:P2", "corp-mandatory-draw-purge"],
+      satisfiedObligationIds: ["priority-band:P2", "corp-mandatory-draw-purge"],
+      violatedObligationIds: [],
+    });
+    expect(corpPlanningHeadPriorityCoverage({
+      urgentPriorityClass: "P2",
+      urgentExactScoreRootAvailable: false,
+      head: defenseHead,
+      ownsMandatoryDrawPurge: false,
+    })).toMatchObject({
+      satisfiedObligationIds: ["priority-band:P2"],
+      violatedObligationIds: ["corp-mandatory-draw-purge"],
+    });
+    expect(corpPlanningHeadPriorityCoverage({
+      urgentPriorityClass: "P1",
+      urgentExactScoreRootAvailable: false,
+      head: { ...defenseHead, priorityClass: "P1" },
+      ownsMandatoryDrawPurge: false,
+    })).toMatchObject({
+      requiredObligationIds: ["priority-band:P1"],
+      violatedObligationIds: [],
+    });
+  });
+
   it("uses a blocked score route's explicit replan witness before its stale self head", () => {
     const projectId = "agenda:project-babylon:r4";
     const planInstanceId =

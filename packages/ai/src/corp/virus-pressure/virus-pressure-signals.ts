@@ -40,6 +40,9 @@ export function buildCorpVirusPressureSignals(
           activeCounterTotal >= 3 ||
           recurringActionLoss > 0,
         purgeUseful: component.value > 0,
+        ...(removesMandatoryDrawShortfall
+          ? { removesMandatoryDrawShortfall: true }
+          : {}),
         evidenceCode: removesMandatoryDrawShortfall
           ? "purge_removes_mandatory_draw_shortfall"
           : "visible_runner_virus_counters",
