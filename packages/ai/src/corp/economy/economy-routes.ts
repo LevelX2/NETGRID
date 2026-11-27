@@ -1,3 +1,4 @@
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   candidateTargetIds,
@@ -8,6 +9,7 @@ import type { CorpHostedBankFundingWindowContext } from "./hosted-credit-bank-cy
 import { corpHostedBankLoadMatches } from "./hosted-credit-bank-facts";
 import { corpFreeRezPayoutPreparation } from "./free-rez-payout-preparation";
 import { assessCorpIceLiquidation } from "../defense/corp-ice-liquidation";
+import { corpRezHostedCreditPayoutProfile } from "../../runtime/corp-canonical-credit-facts";
 
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -510,6 +512,17 @@ export function assessCorpEconomyFundingRoute(
           campaigns,
         )
       : undefined;
+  const currentTurnDefenseFunding =
+    !preparation &&
+    exactIncrementalDefenseReserve &&
+    signal.kind === "parent_funding" &&
+    signal.parentPriorityClass === "P2"
+      ? currentTerminalDefenseBankFunding(
+          context.input,
+          head?.actionId,
+          signal.gap,
+        )
+      : undefined;
   return {
     routeId: preparation
       ? `${route.routeId}:free-rez-payout:${preparation.sourceInstanceId}`
@@ -524,6 +537,7 @@ export function assessCorpEconomyFundingRoute(
       : head?.actionId
         ? { headActionId: head.actionId }
         : {}),
+    ...(currentTurnDefenseFunding ? { currentTurnDefenseFunding } : {}),
     evidence: [
       ...result.evidence,
       ...route.evidence,
@@ -536,6 +550,51 @@ export function assessCorpEconomyFundingRoute(
           ]
         : []),
     ],
+  };
+}
+
+function currentTerminalDefenseBankFunding(
+  input: AiDecisionInput,
+  headActionId: string | undefined,
+  gap: number,
+): CorpEconomyFundingRouteAssessment["currentTurnDefenseFunding"] {
+  const view = input.playerView;
+  const head = input.legalActions.find((action) => action.actionId === headActionId);
+  if (
+    !actionMatchesCurrentDecision(input, head) ||
+    head.type !== "activated_card_ability" ||
+    head.payload?.cardImplementationTakesHostedCredits !== true ||
+    head.payload.hostedCreditTakeMode !== "up_to_amount_if_available" ||
+    head.payload.cardId !== head.source
+  ) {
+    return undefined;
+  }
+  const bank = view.servers
+    .flatMap((server) => server.root)
+    .find((card) => card.instanceId === head.source);
+  const poolCredits = bank?.counters?.bit;
+  const profile = corpRezHostedCreditPayoutProfile(bank?.definitionId);
+  if (
+    !bank?.known ||
+    !bank.rezzed ||
+    !profile ||
+    !Number.isSafeInteger(poolCredits) ||
+    poolCredits === undefined ||
+    poolCredits < gap ||
+    head.payload.hostedCreditTakeAmount !== profile.payoutCredits ||
+    head.costs.length !== 1 ||
+    head.costs[0]?.clicks !== 1 ||
+    Object.entries(head.costs[0]).some(([key, value]) => key !== "clicks" && value !== 0)
+  ) {
+    return undefined;
+  }
+  const clickCost = Math.ceil(gap / profile.payoutCredits);
+  if (clickCost !== view.own.clicks || clickCost <= 1) return undefined;
+  return {
+    stateVersion: view.stateVersion,
+    clickCost,
+    projectedCredits:
+      view.own.credits + Math.min(poolCredits, clickCost * profile.payoutCredits),
   };
 }
 

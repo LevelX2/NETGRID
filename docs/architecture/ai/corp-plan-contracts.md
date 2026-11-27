@@ -2772,8 +2772,11 @@ Auszahlungsfolge sämtliche verbleibenden Aktionen benötigt und genau
 der gequotete Rez einer vorhandenen ICE-Instanz den sichtbaren Zugriff
 vor dem nächsten Runner-Zug schließen kann. Defense bindet den zentralen
 Bedarf, Economy behält seine Ausführungsroute und Hand verwendet den
-Beleg in der Draw-Zulassung. Der kostenlose Rez öffnet den Pool. Jede
-Auszahlung benötigt ihre eigene neu erzeugte LegalAction.
+Beleg in der Draw-Zulassung. Der kostenlose Rez öffnet den Pool. Die
+Draw-Zulassung konsumiert auch die anschließend neu belegte
+Auszahlungsroute, sofern sie dieselbe Reserve innerhalb des Zuges
+erreicht und keine R&D-Karte verbraucht. Jede Auszahlung benötigt
+ihre eigene neu erzeugte LegalAction.
 Paarung 942/R2/G11 belegt die bezahlte Vier-Credit-Reserve und den dadurch
 erhaltenen Pflichtdraw vor der entscheidenden Wertung.
 
