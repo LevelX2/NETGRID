@@ -768,6 +768,11 @@ export function counterDisplayTooltipText(
     return actionPresentationText(locale, "tooltipRemap", { amount });
   if (display.id === "pattel")
     return actionPresentationText(locale, "tooltipPattel");
+  if (display.counterType === "thought")
+    return actionPresentationText(locale, "tooltipThought", {
+      amount,
+      purgeAction: actionPresentationText(locale, "actionPurgeVirusCounters"),
+    });
   if (normalizeActionPresentationLocale(locale) !== "de")
     return actionPresentationText(locale, "tooltipUnknownCounter", {
       countLabel,
@@ -931,6 +936,7 @@ export function identityCounterChipsForDisplays(
         amount: safeCounterDisplayAmount(display.amount),
         label: counterDisplayShortLabel(display.label),
         ariaLabel:
+          display.counterType === "thought" ||
           normalizeActionPresentationLocale(locale) === "de"
             ? display.ariaLabel
             : tooltip,

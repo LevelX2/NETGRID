@@ -4537,6 +4537,48 @@ describe("V1.0.6 resource and card-display helpers", () => {
     ]);
   });
 
+  it.each([
+    [
+      "de",
+      "Ab 3 Countern darf der Runner zu Beginn jedes seiner Züge die oberste Karte von R&D ansehen.",
+      "Mit „Virus-Counter purgen“ entfernt die Korp sofort alle Runner-Virus-Counter. Dafür setzt sie ihre nächsten 3 Aktionen aus.",
+    ],
+    [
+      "en",
+      "With 3 or more counters, the Runner may look at the top card of R&D at the start of each of their turns.",
+      "“Purge virus counters” removes all Runner virus counters immediately. The Corp skips its next 3 actions.",
+    ],
+    [
+      "fr",
+      "À partir de 3 pions, le Runner peut regarder la carte du dessus de R&D au début de chacun de ses tours.",
+      "« Purger les pions Virus » retire immédiatement tous les pions Virus du Runner. La Corpo passe ses 3 prochaines actions.",
+    ],
+  ])("explains the Thought counter rules in %s", (locale, effect, purge) => {
+    const [chip] = identityCounterChipsForDisplays(
+      [
+        {
+          id: "runner_virus_corp_thought",
+          amount: 1,
+          displayKind: "virus",
+          label: "Thought-Counter",
+          ariaLabel: "1 Thought-Counter",
+          counterType: "thought",
+          usageHint: "status_marker",
+        },
+      ],
+      locale,
+    );
+
+    expect(chip).toMatchObject({
+      label: "Thought",
+      amount: 1,
+      ariaLabel: "1 Thought-Counter",
+    });
+    expect(chip?.tooltip).toContain("Deep Thought");
+    expect(chip?.tooltip).toContain(effect);
+    expect(chip?.tooltip).toContain(purge);
+  });
+
   it("maps server CounterDisplays to fort-level counter chips", () => {
     expect(
       serverCounterChipsForDisplays([
