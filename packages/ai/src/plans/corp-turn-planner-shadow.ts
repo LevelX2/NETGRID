@@ -312,11 +312,31 @@ export function prepareCorpTurnPlanner(params: {
   const urgentPriorityClass = highestUrgentPriorityClass(
     obligationPreservingHeads,
   );
+  // A purge that needs all remaining actions loses its draw window if
+  // projected behind paid defense or economy steps. A valid P1 win still
+  // ends the game before the mandatory draw.
+  const mandatoryDrawPurge = urgentPriorityClass === "P2"
+    ? obligationPreservingHeads.find(
+        (head) =>
+          head.priorityClass === "P2" &&
+          head.moduleId === "corp.respond_to_virus_pressure" &&
+          domain?.virusPressure.some(
+            (signal) =>
+              signal.removesMandatoryDrawShortfall &&
+              signal.stateVersion === input.playerView.stateVersion &&
+              signal.actionId === head.currentBinding.actionId &&
+              signal.actionCost === input.playerView.own.clicks,
+          ),
+      )
+    : undefined;
   const offers = offersForHeads({
     input,
     heads,
     candidates: params.context.actionCandidates,
     urgentPriorityClass,
+    ...(mandatoryDrawPurge
+      ? { mandatoryDrawPurgeCandidateId: mandatoryDrawPurge.candidateId }
+      : {}),
     urgentExactScoreRootAvailable: obligationPreservingHeads.some(
       (head) =>
         head.priorityClass === urgentPriorityClass &&
@@ -1536,6 +1556,7 @@ function offersForHeads(params: {
   candidates: readonly ActionSemanticCandidate[];
   urgentPriorityClass: string | undefined;
   urgentExactScoreRootAvailable: boolean;
+  mandatoryDrawPurgeCandidateId?: string;
   preferredRootCandidateIds: ReadonlySet<string>;
   moduleSelectedActionId: string;
   moduleSelectedPlanInstanceId: string;
@@ -1577,6 +1598,12 @@ function offersForHeads(params: {
         urgentPriorityClass: params.urgentPriorityClass,
         urgentExactScoreRootAvailable: params.urgentExactScoreRootAvailable,
         head,
+        ...(params.mandatoryDrawPurgeCandidateId !== undefined
+          ? {
+              ownsMandatoryDrawPurge:
+                head.candidateId === params.mandatoryDrawPurgeCandidateId,
+            }
+          : {}),
       });
       const groupKey = commutativeGroupKey(candidate);
       const boundary = boundaryForCandidate(params.input, candidate, head);
@@ -1665,6 +1692,7 @@ export function corpPlanningHeadContinuationScope(
 export function corpPlanningHeadPriorityCoverage(params: {
   urgentPriorityClass: string | undefined;
   urgentExactScoreRootAvailable: boolean;
+  ownsMandatoryDrawPurge?: boolean;
   head: Pick<
     TurnPlanningHeadCandidate,
     | "rootPlanInstanceId"
@@ -1683,6 +1711,22 @@ export function corpPlanningHeadPriorityCoverage(params: {
     };
   }
   const bandObligationId = `priority-band:${params.urgentPriorityClass}`;
+  if (
+    params.urgentPriorityClass === "P2" &&
+    params.ownsMandatoryDrawPurge !== undefined
+  ) {
+    const purgeObligationId = "corp-mandatory-draw-purge";
+    return {
+      requiredObligationIds: [bandObligationId, purgeObligationId],
+      satisfiedObligationIds: params.ownsMandatoryDrawPurge
+        ? [bandObligationId, purgeObligationId]
+        : [bandObligationId],
+      violatedObligationIds: params.ownsMandatoryDrawPurge
+        ? []
+        : [purgeObligationId],
+      deferredObligationIds: [],
+    };
+  }
   const exactScoreObligationId = params.urgentExactScoreRootAvailable
     ? `urgent-exact-score-owner:${params.urgentPriorityClass}`
     : undefined;

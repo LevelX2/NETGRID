@@ -2860,6 +2860,11 @@ Zieheffekte und neue Viruscounter können den Bedarf bis zum nächsten
 Corp-Zug erhöhen. In Paarung 942/R1/G5 entfernt der Purge bei einer
 R&D-Karte die Pflicht für eine zusätzliche Karte. Die Corp bezahlt die
 Schuld im laufenden Zug und erreicht einen weiteren Corp-Aktionszug.
+Braucht diese gebundene Aktion sämtliche verbleibenden Corp-Aktionen,
+übernimmt der Zugplaner die aktuelle Ziehpflicht als P2-Bedingung für die
+Linie. Der Eintritt in den Purge darf nicht hinter anderen Aktionen
+projiziert werden. Eine validierte P1-Linie kann das Spiel bereits vor
+der Ziehfrist beenden.
 
 ## 6. `corp.economy`
 
