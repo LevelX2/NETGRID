@@ -8689,11 +8689,7 @@ section[data-testid="legal-actions"].cueHighlight {
   z-index: 1;
 }
 
-.iceLane .iceCardSlot + .iceCardSlot.unrezzedIceStackSlot {
-  margin-left: calc(-77px * var(--lane-card-scale, 1));
-}
-
-.iceLane .iceCardSlot + .iceCardSlot.rezzedIceStackSlot {
+.iceLane .iceCardSlot + .iceCardSlot {
   margin-left: calc(-58px * var(--lane-card-scale, 1));
 }
 
