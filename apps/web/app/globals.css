@@ -15507,12 +15507,18 @@ select,
   font-size: 12px;
 }
 
+.runTimelineServerIcon {
+  flex: 0 0 auto;
+  align-self: center;
+  margin-right: 6px;
+}
+
 .runTimelineHead > svg:last-of-type {
   grid-column: 3;
   grid-row: 1;
 }
 
-.runTimelineTitle > span,
+.runTimelineServerLabel,
 .runTimelineDetail {
   min-width: 0;
   overflow: hidden;
