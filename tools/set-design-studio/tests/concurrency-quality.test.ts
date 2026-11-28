@@ -9,7 +9,7 @@ import type { AgentAdapter, AgentInput, WorkerOutput } from "../src/adapter.ts";
 import type { Command, Role, WorkerResult } from "../src/contracts.ts";
 import { StudioController } from "../src/controller.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
-import { StudioStore } from "../src/store.ts";
+import { StudioStore, AUTO_SET_REVIEW_OBJECTIVE } from "../src/store.ts";
 import { WorkerFailure } from "../src/adapter.ts";
 import {
   StudioError,
@@ -351,12 +351,35 @@ function createProject(store: StudioStore, concurrency = 6) {
     concurrency,
   });
 }
-function prepareWork(store: StudioStore) {
+function prepareWork(store: StudioStore, plannedGlobal = false) {
   createProject(store);
   command(store, "start_project");
   completeRound(store);
   assert.equal(store.advanceProject(), true);
   assert.equal(store.workflow()!.action, "planning");
+  if (plannedGlobal) {
+    const planning = claim(store);
+    assert.equal(planning.task.workflow!.kind, "planning");
+    const value = fakeOutput(store, planning.input);
+    const envelope = JSON.parse(value.result.proposal!.body);
+    envelope.plan.tasks.push({
+      key: "planned-set-review",
+      roleId: "set-reviewer",
+      targetIds: [],
+      kind: "theory",
+      objective: "Prüfe den gesamten ausdrücklich beauftragten Projektbestand.",
+      acceptanceCriteria: [
+        "Alle aktuellen Karten und offenen Setbefunde prüfen.",
+      ],
+      dependsOn: envelope.plan.tasks
+        .filter((task: { roleId: string }) =>
+          designerRoles.includes(task.roleId),
+        )
+        .map((task: { key: string }) => task.key),
+    });
+    value.result.proposal!.body = JSON.stringify(envelope);
+    finish(store, planning, value);
+  }
   completeRound(store);
   assert.equal(store.advanceProject(), true);
   assert.equal(store.workflow()!.action, "work");
@@ -1134,8 +1157,8 @@ test("Der echte Controller startet sechs getrennte Sitzungen; Senken drainiert o
   }
 });
 
-function prepareApprovedReserve(store: StudioStore) {
-  prepareWork(store);
+function prepareApprovedReserve(store: StudioStore, plannedGlobal = false) {
+  prepareWork(store, plannedGlobal);
   store.advanceProject();
   assert.equal(store.workflow()!.workReserve!.status, "preparing");
   assert.equal(store.workflow()!.workReserve!.dispatches.length, 0);
@@ -1817,6 +1840,326 @@ function heldExpertFixture(
   assert.equal(task.result?.verdict, verdict);
   return { ...f, task };
 }
+
+function heldProjectSetReview(t: TestContext, plannedGlobal = true) {
+  const f = fixture(t, 24);
+  prepareApprovedReserve(f.store, plannedGlobal);
+  let review: Claim | undefined;
+  for (let i = 0; i < 300; i++) {
+    f.store.advanceProject();
+    const selected = claim(f.store);
+    if (selected.task.roleId === "set-reviewer") {
+      review = selected;
+      break;
+    }
+    finish(f.store, selected);
+  }
+  assert.ok(review);
+  assert.equal(
+    review.input.project!.proposals.filter((r) => r.content.kind === "card")
+      .length,
+    24,
+  );
+  f.store.updateWorker(
+    review.task.id,
+    review.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  return { ...f, review };
+}
+
+test("Ein Plan ohne Setreview erhält genau den projektgebundenen Pflichtprüfer mit vollständigen Karten und frischer Fachcoverage", (t) => {
+  const { store, review } = heldProjectSetReview(t, false);
+  assert.equal(
+    store.snapshot().tasks.filter((task) => task.roleId === "set-reviewer")
+      .length,
+    1,
+  );
+  assert.deepEqual(review.task.dependsOn, []);
+  assert.equal(review.input.project!.reviewCoverage.length, 24);
+  for (const coverage of review.input.project!.reviewCoverage)
+    assert.deepEqual(coverage.passedRoles, cardReviewRoles);
+  assert.equal(store.claim({}), null);
+  finish(store, review);
+  finish(store, claim(store));
+  assert.equal(store.claim({}), null);
+  assert.equal(store.snapshot().run!.status, "review_ready");
+  assert.equal(store.advanceProject(), true);
+  assert.equal(store.snapshot().setProject!.counts.cards, 24);
+});
+function failedUnplannedMacro(t: TestContext) {
+  const f = heldProjectSetReview(t),
+    { store } = f;
+  store.transaction((state) => {
+    store.enqueue(state, {
+      roleId: "set-reviewer",
+      cardId: null,
+      objective: AUTO_SET_REVIEW_OBJECTIVE,
+      dependsOn: state.tasks
+        .filter(
+          (task) =>
+            task.runId === state.run!.id &&
+            task.workflow?.kind !== "reserve" &&
+            !["studio-quality", "set-reviewer", "review-acceptance"].includes(
+              task.roleId,
+            ),
+        )
+        .map((task) => task.id),
+      workflow: store.workflowTask(store.workflow()!, "review"),
+    });
+  });
+  const duplicate = claim(store);
+  assert.equal(duplicate.task.objective, AUTO_SET_REVIEW_OBJECTIVE);
+  assert.notEqual(duplicate.task.id, f.review.task.id);
+  assert.deepEqual(
+    duplicate.input.project!.artifacts,
+    f.review.input.project!.artifacts,
+  );
+  assert.deepEqual(
+    duplicate.input.project!.proposals,
+    f.review.input.project!.proposals,
+  );
+  store.fail(
+    duplicate.task.id,
+    duplicate.task.attemptToken!,
+    new StudioError(
+      "WORKER_FAILED",
+      "turn/start input_too_large; no model result",
+      502,
+    ),
+  );
+  assert.equal(store.snapshot().run!.status, "attention");
+  return { ...f, duplicate };
+}
+
+test("Der gebundene Projektgesamtprüfer erzeugt beim Übergang queued zu running keinen generischen zweiten Makroauftrag", (t) => {
+  const { store, review } = heldProjectSetReview(t);
+  const before = store
+    .snapshot()
+    .tasks.filter((task) => task.roleId === "set-reviewer");
+  assert.equal(before.length, 1);
+  for (let i = 0; i < 4; i++)
+    assert.equal(store.claim({ fixture: "no-duplicate-global" }), null);
+  assert.deepEqual(
+    store.snapshot().tasks.filter((task) => task.roleId === "set-reviewer"),
+    before,
+  );
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === review.task.id)!.status,
+    "running",
+  );
+});
+
+test("Expliziter Resume belegt den ungeplanten gescheiterten Doppelreview und bewahrt den vollständigen gültigen Leser samt Originalen", (t) => {
+  const { store, review, duplicate } = failedUnplannedMacro(t);
+  const originalRows = () => ({
+    inputs: store.db
+      .prepare(
+        "SELECT taskId,attempt,value FROM inputs WHERE taskId IN (?,?) ORDER BY taskId,attempt",
+      )
+      .all(review.task.id, duplicate.task.id),
+    outputs: store.db
+      .prepare(
+        "SELECT taskId,attempt,value FROM outputs WHERE taskId=? ORDER BY attempt",
+      )
+      .all(duplicate.task.id),
+  });
+  const original = originalRows();
+  finish(store, review);
+  command(store, "start_project");
+  const stale = store
+    .snapshot()
+    .tasks.find((task) => task.id === duplicate.task.id)!;
+  assert.equal(stale.status, "stale");
+  assert.equal(stale.error!.code, "PROJECT_REVIEW_SUPERSEDED");
+  assert.equal(stale.supersededSetReview!.requiredTaskId, review.task.id);
+  assert.equal(
+    stale.supersededSetReview!.requiredInputHash,
+    review.task.inputHash,
+  );
+  assert.equal(stale.supersededSetReview!.originalError.code, "WORKER_FAILED");
+  assert.equal(stale.acceptance, null);
+  assert.deepEqual(originalRows(), original);
+  assert.throws(() => command(store, "retry", { taskId: duplicate.task.id }), {
+    code: "PROJECT_REVIEW_SUPERSEDED",
+  });
+  const acceptance = claim(store);
+  assert.equal(acceptance.task.roleId, "review-acceptance");
+  assert.deepEqual(acceptance.task.reviewOf, [review.task.id]);
+  finish(store, acceptance);
+  assert.equal(store.claim({}), null);
+  assert.equal(store.snapshot().run!.status, "review_ready");
+  assert.equal(store.advanceProject(), true);
+  assert.equal(store.snapshot().setProject!.counts.cards, 24);
+  assert.equal(store.snapshot().setProject!.status, "active");
+  assert.deepEqual(originalRows(), original);
+});
+
+test("Der bezeugte Doppelreview bleibt nach geprüftem Runtimewechsel historisch ersetzt und wird niemals neu ausgeführt", (t) => {
+  const { store, open, review, duplicate } = failedUnplannedMacro(t);
+  finish(store, review);
+  command(store, "pause_project", {
+    reason: "Geprüfter Scheduler-Runtimewechsel.",
+  });
+  store.close();
+  const reopened = open(undefined, "project-review-owner-corrected-runtime");
+  const proof = reopened.readMeta<{ from: string; to: string }[]>(
+    "runtime-source-equivalences",
+  );
+  assert.ok(
+    proof?.some(
+      (entry) =>
+        entry.from === duplicate.task.sourceRevision &&
+        entry.to ===
+          reopened.readMeta<{ sourceRevision: string }>("state")!
+            .sourceRevision,
+    ),
+  );
+  command(reopened, "start_project");
+  const current = reopened.snapshot().tasks;
+  const old = current.find((task) => task.id === duplicate.task.id)!;
+  assert.equal(old.status, "stale");
+  assert.equal(old.attempt, 1);
+  assert.equal(old.sourceRevision, duplicate.task.sourceRevision);
+  assert.equal(old.supersededSetReview!.requiredTaskId, review.task.id);
+  assert.equal(
+    current.find((task) => task.id === review.task.id)!.status,
+    "submitted",
+  );
+  const acceptance = claim(reopened);
+  assert.deepEqual(acceptance.task.reviewOf, [review.task.id]);
+  finish(reopened, acceptance);
+  assert.equal(reopened.claim({}), null);
+  assert.equal(reopened.snapshot().run!.status, "review_ready");
+  const historicalProof = structuredClone(old.supersededSetReview);
+  reopened.close();
+  const restarted = open(
+    undefined,
+    "another-equivalent-runtime-before-checkpoint",
+  );
+  const stillObsolete = restarted
+    .snapshot()
+    .tasks.find((task) => task.id === duplicate.task.id)!;
+  assert.equal(stillObsolete.status, "stale");
+  assert.equal(stillObsolete.error!.code, "PROJECT_REVIEW_SUPERSEDED");
+  assert.deepEqual(stillObsolete.supersededSetReview, historicalProof);
+  command(restarted, "start_project");
+  assert.equal(restarted.claim({}), null);
+  assert.equal(restarted.snapshot().run!.status, "review_ready");
+  assert.equal(restarted.advanceProject(), true);
+  assert.equal(restarted.snapshot().setProject!.counts.cards, 24);
+});
+
+for (const corruption of [
+  "claim",
+  "scope",
+  "required_scope",
+  "role",
+  "source",
+  "required_source",
+  "plan",
+  "plan_missing_session",
+  "plan_same_session",
+  "plan_role",
+  "plan_author_hash",
+  "plan_reviewer_hash",
+] as const)
+  test(`Die Doppelreviewbereinigung scheitert bei ${corruption} geschlossen statt einen Pflichtzweig zu verwerfen`, (t) => {
+    const { store, review, duplicate } = failedUnplannedMacro(t);
+    if (corruption === "claim") {
+      const old = store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(duplicate.task.id, duplicate.task.attempt) as { value: string };
+      const data = JSON.parse(old.value);
+      data.instructions += " Nicht gebunden.";
+      store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=?")
+        .run(JSON.stringify(data), duplicate.task.id, duplicate.task.attempt);
+    } else if (corruption === "plan" || corruption.startsWith("plan_")) {
+      for (const row of store.db
+        .prepare(
+          "SELECT project_id,checkpoint_id,value FROM set_project_checkpoints",
+        )
+        .all() as {
+        project_id: string;
+        checkpoint_id: string;
+        value: string;
+      }[]) {
+        const value = JSON.parse(row.value);
+        if (value.nextRoundId !== store.snapshot().run!.id) continue;
+        if (corruption === "plan") value.planHash = hash("Anderer Plan");
+        else if (corruption === "plan_missing_session")
+          delete value.independentlyAcceptedPlan.reviewer.sessionId;
+        else if (corruption === "plan_same_session")
+          value.independentlyAcceptedPlan.reviewer.sessionId =
+            value.independentlyAcceptedPlan.author.sessionId;
+        else if (corruption === "plan_role")
+          value.independentlyAcceptedPlan.reviewer.roleId = "coordinator";
+        else if (corruption === "plan_author_hash")
+          value.independentlyAcceptedPlan.author.inputHash =
+            hash("Anderer Autorinput");
+        else
+          value.independentlyAcceptedPlan.reviewer.inputHash = hash(
+            "Anderer Abnahmeinput",
+          );
+        store.db
+          .prepare(
+            "UPDATE set_project_checkpoints SET value=? WHERE project_id=? AND checkpoint_id=?",
+          )
+          .run(JSON.stringify(value), row.project_id, row.checkpoint_id);
+      }
+    } else
+      store.transaction((state) => {
+        const task = state.tasks.find(
+          (task) =>
+            task.id ===
+            (["required_scope", "required_source"].includes(corruption)
+              ? review.task.id
+              : duplicate.task.id),
+        )!;
+        if (corruption === "role") task.roleRevision = hash("Andere Rolle");
+        else if (["source", "required_source"].includes(corruption))
+          task.sourceRevision = hash("Andere fachliche Quellen");
+        else
+          task.workflow!.reviewedRevisionHashes = [
+            hash("Andere Kartenfassung"),
+          ];
+      });
+    assert.throws(() => command(store, "start_project"), {
+      code: "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+    });
+    const current = store
+      .snapshot()
+      .tasks.find((task) => task.id === duplicate.task.id)!;
+    assert.equal(current.status, "failed");
+    assert.equal(current.supersededSetReview, undefined);
+  });
+
+test("Ein gescheiterter tatsächlich geplanter Projektgesamtprüfer bleibt ein harter Stopp", (t) => {
+  const { store, review } = heldProjectSetReview(t);
+  store.fail(
+    review.task.id,
+    review.task.attemptToken!,
+    new StudioError(
+      "WORKER_FAILED",
+      "Echter ungeklärter Fehler des Pflichtprüfers.",
+      502,
+    ),
+  );
+  assert.throws(() => command(store, "start_project"), {
+    code: "PROJECT_TASKS_UNRESOLVED",
+  });
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === review.task.id)!.status,
+    "failed",
+  );
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === review.task.id)!
+      .supersededSetReview,
+    undefined,
+  );
+});
 
 for (const verdict of ["blocked", "not_evaluated"] as const)
   test(`Explizite neue Quellenprüfung eines angenommenen ${verdict} bleibt derselbe Reviewauftrag, ohne Autorenrückgabe`, (t) => {

@@ -286,6 +286,14 @@ Inputs, `record` die ursprünglichen Feldreferenzen und `array` die
 ursprüngliche Elementfolge. Einzelne Kartenfakten liegen einmalig unter ihrem
 Inhalts-Hash. Die Rekonstruktion prüft weiterhin den vollständigen
 Originalinput-Hash; fehlende oder veränderte Teilbäume werden nicht ersetzt.
+Identische Vertragsränder langer Anweisungen werden zusätzlich als `text`
+gebunden: Prefix und Suffix stammen über einen eigenen Current-Input-Pfad
+aus exakt derselben Zeichenfolge, das unterschiedliche Mittelstück bleibt
+ein Hashobjekt. Die UTF-16-Grenzen werden geprüft; die Rekonstruktion muss
+weiterhin den vollständigen Originalinputhash ergeben. Eindeutige kleine
+Metadatenlisten bleiben ganze Objekte, wenn Einzelreferenzen sie nur
+vergrößern würden. Titelkandidaten werden auf den identischen bereits
+gelieferten Kandidatenbestand referenziert. Quellen werden nicht gekürzt.
 Projektabnahmen bündeln nur denselben expliziten `targetIds`-Zuschnitt.
 Unterschiedliche Kartenpakete erhalten getrennte vollständige Abnahmen.
 
@@ -716,3 +724,22 @@ ein inzwischen angenommenes Vorratsprogramm startet danach im nächsten
 Arbeitsblock ohne erneute allgemeine Planungsrunde. Kanonische Inhalte
 werden weiterhin ausschließlich am kontrollierten gemeinsamen Checkpoint
 übernommen.
+
+Für Projektarbeitsblöcke besitzt der Projektplan den globalen Prüfauftrag;
+fehlt er im angenommenen Plan, legt der Controller genau einen gebundenen
+Projekt-Pflichtprüfer an. Der generische Makroreview manueller Runden wird
+in Projektläufen nicht zusätzlich erzeugt. Die Bereitschaft verlangt alle
+zugeteilten Fachprüfungen und Vorratspakete; der Claim bindet den aktuellen
+vollständigen kanonischen Bestand samt Vorschlägen und gezielter
+Fachreviewabdeckung, ohne sämtliche Vollberichte als neue Dependencies
+zu duplizieren. Vorhandene gültige Readerinputs bleiben unverändert.
+
+Ein bereits fehlgeschlagener ungeplanter Makro-Doppelauftrag wird nur beim
+ausdrücklichen Projektstart und nach Beweis des unabhängig angenommenen
+Plans, beider unveränderter Originalclaims und desselben vollständigen
+aktuellen Setstands als `PROJECT_REVIEW_SUPERSEDED` markiert. Der geplante
+Prüfer muss tatsächlich laufen oder sein Ergebnis vorgelegt haben.
+Originalfehler, Inputs und Outputs bleiben erhalten; es gibt weder eine
+Ergebnisannahme noch einen Retry dieses ersetzten Zweigs. Fehlende oder
+geänderte Belege sowie Fehler des tatsächlich geplanten Pflichtprüfers
+bleiben geschlossen gesperrt.

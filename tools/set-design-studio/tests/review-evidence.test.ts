@@ -45,6 +45,143 @@ function freeze(value: unknown) {
   }
 }
 
+function sharedTextFixture() {
+  const prefix =
+    "Studiovertrag: alle ursprünglichen Quellen vollständig.\n".repeat(300);
+  const suffix = "Unabhängige Prüfung mit konkreter Rückgabe.\n".repeat(300);
+  const original = author("set-review", {
+    instructions: prefix + "Prüfe das vollständige Set." + suffix,
+    titles: {
+      candidates: [
+        {
+          id: "c01",
+          body: "Gebundener ursprünglicher Kartenkörper.".repeat(200),
+        },
+      ],
+      registry: ["eindeutiger Titel"],
+    },
+  });
+  const current = {
+    instructions:
+      prefix + "Prüfe die konkrete Prüfleistung unabhängig." + suffix,
+    setOverview: (original.input.titles as { candidates: unknown[] })
+      .candidates,
+  };
+  const evidence = buildReviewEvidence(
+    current,
+    [original],
+    ["instructions", "titles"],
+  );
+  return { original, current, evidence };
+}
+
+test("Große identische Vertragsränder und Titelkandidaten werden vollständig referenziert statt dupliziert", () => {
+  const { original, current, evidence } = sharedTextFixture();
+  const source = evidence.targets[0]!.sources.instructions!;
+  assert.equal(source.kind, "text");
+  assert.deepStrictEqual(
+    resolveReviewEvidence(current, evidence, original.taskId),
+    original.input,
+  );
+  assert.ok(
+    JSON.stringify(evidence).length < JSON.stringify(original.input).length / 3,
+  );
+  const before = JSON.stringify({ current, original });
+  freeze(current);
+  freeze(original);
+  assert.deepStrictEqual(
+    resolveReviewEvidence(current, evidence, original.taskId),
+    original.input,
+  );
+  assert.equal(JSON.stringify({ current, original }), before);
+  const titles = evidence.targets[0]!.sources.titles!;
+  assert.equal(titles.kind, "record");
+  if (titles.kind !== "record") throw new Error("Expected title record");
+  assert.deepStrictEqual(titles.fields.candidates, {
+    kind: "current_path",
+    path: ["setOverview"],
+  });
+});
+
+for (const corruption of [
+  "prefix",
+  "suffix",
+  "missing_path",
+  "prototype_path",
+  "source_changed",
+  "middle_changed",
+  "middle_type",
+] as const) {
+  test(`Gebundene Textreferenz scheitert bei ${corruption} sichtbar ohne Ersatzquelle`, () => {
+    const { original, current, evidence } = sharedTextFixture();
+    const reference = evidence.targets[0]!.sources.instructions!;
+    assert.equal(reference.kind, "text");
+    if (reference.kind !== "text") throw new Error("Expected text reference");
+    if (corruption === "prefix") reference.prefix = -1;
+    if (corruption === "suffix")
+      reference.suffix = current.instructions.length + 1;
+    if (corruption === "missing_path") reference.path = ["missing"];
+    if (corruption === "prototype_path")
+      reference.path = ["__proto__", "instructions"];
+    if (corruption === "source_changed")
+      current.instructions = "X" + current.instructions.slice(1);
+    if (corruption === "middle_changed" || corruption === "middle_type") {
+      assert.equal(reference.middle.kind, "object");
+      if (reference.middle.kind !== "object")
+        throw new Error("Expected literal middle");
+      if (corruption === "middle_changed")
+        evidence.objects[reference.middle.hash] =
+          "Veränderte ursprüngliche Rolle.";
+      else {
+        reference.middle.hash = hash({ not: "text" });
+        evidence.objects[reference.middle.hash] = { not: "text" };
+      }
+    }
+    assert.throws(
+      () => resolveReviewEvidence(current, evidence, original.taskId),
+      (error) =>
+        error instanceof StudioError &&
+        error.code.startsWith("REVIEW_EVIDENCE_"),
+    );
+  });
+}
+
+for (const text of [
+  "x".repeat(2000),
+  "x".repeat(2000) + "🧠alte Rolle",
+  "🧬alte Rolle" + "z".repeat(2000),
+]) {
+  test(`Textreferenzen erhalten leere Mittelstücke, Nullsuffix und Unicode (${text.length})`, () => {
+    const original = author("unicode", { instructions: text });
+    const current = {
+      instructions: text.startsWith("🧬")
+        ? "🧠neue Rolle" + "z".repeat(2000)
+        : "x".repeat(2000) + "🧬neue Rolle",
+    };
+    const evidence = buildReviewEvidence(current, [original], ["instructions"]);
+    assert.deepStrictEqual(
+      resolveReviewEvidence(current, evidence, original.taskId),
+      original.input,
+    );
+  });
+}
+
+test("Auch vor der granularen Häufigkeitsprüfung bleiben ungültige Targets strukturierte Diagnosen", () => {
+  for (const target of [
+    null,
+    {},
+    { taskId: "x", inputHash: "a".repeat(64), input: null },
+  ]) {
+    assert.throws(
+      () =>
+        buildReviewEvidence({}, [target] as never, ["titles", "instructions"]),
+      (error) =>
+        error instanceof StudioError &&
+        error.code.startsWith("REVIEW_EVIDENCE_"),
+    );
+  }
+});
+
 test("Zwei Autoren werden exakt rekonstruiert; gemeinsame Originalquellen liegen nur einmal vor", () => {
   const first = author("author-a");
   const second = author("author-b", { role: "designer-experience" });

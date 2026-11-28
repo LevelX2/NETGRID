@@ -151,6 +151,13 @@ export type Run = {
   reason: string | null;
 };
 export type Task = {
+  supersededSetReview?: {
+    kind: "unplanned_macro_review";
+    requiredTaskId: string;
+    requiredInputHash: string;
+    checkpointId: string;
+    originalError: { code: string; message: string };
+  };
   leadRetry?: LeadRetryDirective;
   submissionBlock?: { taskId: string; code: string; message: string };
   submissionRejections?: number;
