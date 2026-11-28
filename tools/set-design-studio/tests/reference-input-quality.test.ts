@@ -430,7 +430,35 @@ test("Setregel-Review bindet Dokument und gedruckte Vergleiche ohne einen Karten
   assert.deepEqual(selection.coverage.types, []);
   assert.deepEqual(
     claim.input.referenceCardFacts!.map((card) => card.title).sort(),
-    ["Old Event", "Old Upgrade"],
+    ["Old Event", "Old Program", "Old Resource", "Old Upgrade"],
+  );
+  assert.deepEqual(
+    claim.input.project!.macroEvidence,
+    f.store.workflow()!.macroEvidence,
+  );
+});
+
+test("Setgerüst-Aufträge behalten Makrogrundlage und die benannten aktuellen Setvergleiche", (t) => {
+  const f = fixture(t);
+  f.enqueue(
+    "coordinator",
+    ["set-skeleton"],
+    "Prüfe den gesamten Gerüstzusammenhang.",
+  );
+  const claim = f.store.claim({})!;
+  assert.ok(claim);
+  assert.equal(claim.input.card, null);
+  assert.deepEqual(
+    claim.input.project!.macroEvidence,
+    f.store.workflow()!.macroEvidence,
+  );
+  assert.equal(claim.input.referenceCardSelection.status, "selected");
+  if (claim.input.referenceCardSelection.status !== "selected")
+    throw Error("Keine gebundene Auswahl");
+  assert.deepEqual(claim.input.referenceCardSelection.coverage.types, []);
+  assert.deepEqual(
+    claim.input.referenceCardFacts!.map((card) => card.title).sort(),
+    ["Old Program", "Old Resource", "Old Upgrade"],
   );
 });
 

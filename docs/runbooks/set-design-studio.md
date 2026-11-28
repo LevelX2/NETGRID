@@ -177,6 +177,12 @@ Befunde gegen ihre tatsächlichen Quellen bearbeiten. Gezielte Kartenpakete
 erhalten diesen zusätzlichen historischen Bestand nicht. Bereits gespeicherte
 Originalinputs werden durch diese Auswahl nicht verändert.
 
+Ausdrückliche Dokumentziele `set-rules` und `set-skeleton` erhalten ebenfalls
+den Makroblock. Ihre gedruckten Vergleichsquellen berücksichtigen die Texte
+und Designnotizen aller aktiven Karten sowie die Gerüstfunktionen und
+Deckideen. Diese setweite Quellenbasis erweitert keine Befugnis zur
+Befundauflösung; gezielte Kartenaufträge behalten ihre begrenzte Auswahl.
+
 Leistungsabnahmen erhalten unter `project.proposals` ausschließlich eigene
 Autorenrevisionen ihrer Abnahmeziele oder im unveränderten Original tatsächlich
 geprüfte Alternativen. `setOverview` und `reviewCoverage` verwenden exakt
