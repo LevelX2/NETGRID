@@ -1,0 +1,163 @@
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import type { AgentAdapter } from "./adapter.ts";
+import { StudioStore } from "./store.ts";
+import { StudioError } from "./validation.ts";
+
+export class StudioController {
+  store: StudioStore;
+  adapter: AgentAdapter;
+  repository: string;
+  active = new Map<string, AbortController>();
+  timer: ReturnType<typeof setInterval> | null = null;
+  onChange: () => void;
+  stopped = false;
+  fatal: Error | null = null;
+  environmentSources: { path: string; body: string }[];
+  constructor(
+    store: StudioStore,
+    adapter: AgentAdapter,
+    repository: string,
+    onChange: () => void = () => {},
+  ) {
+    this.store = store;
+    this.adapter = adapter;
+    this.repository = repository;
+    this.onChange = onChange;
+    const directory = path.join(this.repository, "tools/set-design-studio/src");
+    this.environmentSources = readdirSync(directory)
+      .filter((name) => name.endsWith(".ts"))
+      .sort()
+      .map((name) => ({
+        path: `tools/set-design-studio/src/${name}`,
+        body: readFileSync(path.join(directory, name), "utf8"),
+      }));
+  }
+  environment(): unknown {
+    const state = this.store.snapshot();
+    return {
+      controller: state.controller,
+      run: state.run,
+      tasks: state.tasks.map((t) => ({
+        id: t.id,
+        roleId: t.roleId,
+        status: t.status,
+        attempt: t.attempt,
+        createdAt: t.createdAt,
+        startedAt: t.startedAt,
+        error: t.error,
+        usage: t.usage,
+      })),
+      events: state.events.slice(0, 70),
+      capabilities: state.capabilities,
+      sources: this.environmentSources,
+    };
+  }
+  start(): void {
+    this.timer = setInterval(() => {
+      try {
+        this.tick();
+      } catch (error) {
+        this.fatal = error instanceof Error ? error : new Error(String(error));
+        this.stopped = true;
+        if (this.timer) clearInterval(this.timer);
+        for (const signal of this.active.values()) signal.abort();
+        console.error(
+          JSON.stringify({
+            code: "CONTROLLER_FAILED",
+            message: this.fatal.message,
+          }),
+        );
+        this.onChange();
+      }
+    }, 1000);
+    this.tick();
+  }
+  tick(): void {
+    if (this.stopped) return;
+    this.store.heartbeat();
+    const current = this.store.snapshot();
+    for (const [id, signal] of this.active)
+      if (!current.tasks.some((t) => t.id === id && t.status === "running"))
+        signal.abort();
+    for (let slot = this.active.size; slot < 3; slot++) {
+      const claim = this.store.claim(this.environment());
+      if (!claim) break;
+      const { task, input } = claim;
+      const token = task.attemptToken!;
+      const abort = new AbortController();
+      this.active.set(task.id, abort);
+      const timeout = setTimeout(
+        () =>
+          abort.abort(
+            new StudioError(
+              "TASK_TIMEOUT",
+              "Zeitfenster des Agentenauftrags überschritten.",
+            ),
+          ),
+        15 * 60000,
+      );
+      const done = this.adapter
+        .execute(
+          input,
+          task.sessionId,
+          {
+            session: (id) => {
+              if (this.stopped)
+                throw new StudioError(
+                  "CONTROLLER_STOPPING",
+                  "Controller wird beendet.",
+                );
+              this.store.updateWorker(task.id, token, "session", id);
+              this.onChange();
+            },
+            activity: (message) => {
+              if (this.stopped)
+                throw new StudioError(
+                  "CONTROLLER_STOPPING",
+                  "Controller wird beendet.",
+                );
+              this.store.updateWorker(task.id, token, "activity", message);
+              this.onChange();
+            },
+          },
+          abort.signal,
+        )
+        .then((output) => this.store.finish(task.id, token, output))
+        .catch((error) => {
+          if (!this.store.closed) this.store.fail(task.id, token, error);
+        })
+        .finally(() => {
+          clearTimeout(timeout);
+          this.active.delete(task.id);
+          if (!this.store.closed) this.onChange();
+        });
+      // The promise is retained until completion; errors in persistence are fatal to this controller.
+      void done.catch((error) => {
+        this.fatal = error instanceof Error ? error : new Error(String(error));
+        this.stopped = true;
+        console.error(
+          JSON.stringify({
+            code: "RESULT_PERSISTENCE_FAILED",
+            message: this.fatal.message,
+          }),
+        );
+      });
+    }
+    this.onChange();
+  }
+  async stop(): Promise<void> {
+    this.stopped = true;
+    if (this.timer) clearInterval(this.timer);
+    for (const abort of this.active.values())
+      abort.abort(
+        new Error(
+          "Controller wird beendet; Auftrag bleibt sichtbar unvollständig.",
+        ),
+      );
+    const deadline = Date.now() + 10000;
+    while (this.active.size && Date.now() < deadline)
+      await new Promise((resolve) => setTimeout(resolve, 30));
+    this.store.close();
+  }
+}

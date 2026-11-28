@@ -1,0 +1,259 @@
+import {
+  createServer,
+  type IncomingMessage,
+  type ServerResponse,
+} from "node:http";
+import { randomBytes, timingSafeEqual } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import type { Command } from "./contracts.ts";
+import { StudioController } from "./controller.ts";
+import { ensure, StudioError } from "./validation.ts";
+
+export function createStudioServer(
+  controller: StudioController,
+  webDirectory: string,
+  port: number,
+) {
+  const sessions = new Map<string, string>();
+  const clients = new Set<ServerResponse>();
+  let lastRevision = -1;
+  const changed = () => {
+    if (controller.store.closed) return;
+    const revision = controller.store.snapshot().revision;
+    if (revision === lastRevision) return;
+    lastRevision = revision;
+    for (const client of clients)
+      client.write(`event: change\ndata: ${JSON.stringify({ revision })}\n\n`);
+  };
+  controller.onChange = changed;
+  function json(response: ServerResponse, status: number, body: unknown): void {
+    response.writeHead(status, {
+      "Content-Type": "application/json; charset=utf-8",
+    });
+    response.end(JSON.stringify(body));
+  }
+  function csrf(request: IncomingMessage): string | undefined {
+    const cookie = request.headers.cookie
+      ?.split(";")
+      .map((c) => c.trim())
+      .find((c) => c.startsWith("studio_session="))
+      ?.slice("studio_session=".length);
+    return cookie ? sessions.get(cookie) : undefined;
+  }
+  async function body(request: IncomingMessage): Promise<unknown> {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of request) {
+      const buffer = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+      size += buffer.length;
+      ensure(
+        size <= 40000,
+        "BODY_TOO_LARGE",
+        "Anfrage überschreitet 40 KB.",
+        413,
+      );
+      chunks.push(buffer);
+    }
+    try {
+      return JSON.parse(
+        new TextDecoder("utf-8", { fatal: true }).decode(Buffer.concat(chunks)),
+      );
+    } catch {
+      throw new StudioError(
+        "INVALID_JSON",
+        "Anfrage enthält kein gültiges UTF-8-JSON.",
+      );
+    }
+  }
+  const server = createServer((request, response) => {
+    response.setHeader("Cache-Control", "no-store");
+    response.setHeader("X-Content-Type-Options", "nosniff");
+    response.setHeader("Referrer-Policy", "no-referrer");
+    response.setHeader(
+      "Content-Security-Policy",
+      "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    );
+    void (async () => {
+      ensure(
+        ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
+          request.socket.remoteAddress ?? "",
+        ),
+        "LOCAL_ONLY",
+        "Studioverwaltung ist ausschließlich lokal erreichbar.",
+        403,
+      );
+      const allowedHosts = new Set([
+        `localhost:${port}`,
+        `127.0.0.1:${port}`,
+        `[::1]:${port}`,
+      ]);
+      ensure(
+        allowedHosts.has(request.headers.host ?? ""),
+        "INVALID_HOST",
+        "Unzulässiger Hostname.",
+        403,
+      );
+      const origin = `http://${request.headers.host}`;
+      ensure(
+        !request.headers.origin || request.headers.origin === origin,
+        "INVALID_ORIGIN",
+        "Fremder Browserursprung ist nicht erlaubt.",
+        403,
+      );
+      ensure(
+        request.headers["sec-fetch-site"] !== "cross-site",
+        "CROSS_SITE_REQUEST",
+        "Websiteübergreifende Anfrage abgewiesen.",
+        403,
+      );
+      const url = new URL(request.url ?? "/", origin);
+      if (url.pathname === "/api/session" && request.method === "GET") {
+        let token = csrf(request);
+        if (!token) {
+          const id = randomBytes(32).toString("hex");
+          token = randomBytes(32).toString("hex");
+          sessions.set(id, token);
+          response.setHeader(
+            "Set-Cookie",
+            `studio_session=${id}; HttpOnly; SameSite=Strict; Path=/`,
+          );
+        }
+        json(response, 200, { csrfToken: token });
+        return;
+      }
+      if (url.pathname.startsWith("/api/")) {
+        const token = csrf(request);
+        ensure(
+          token,
+          "NO_SESSION",
+          "Lokale Sitzung fehlt. Seite neu öffnen.",
+          401,
+        );
+        if (url.pathname === "/api/state" && request.method === "GET") {
+          ensure(
+            !controller.fatal,
+            "CONTROLLER_UNHEALTHY",
+            controller.fatal?.message ?? "Controller gestört.",
+            503,
+          );
+          json(response, 200, controller.store.snapshot());
+          return;
+        }
+        if (url.pathname.startsWith("/api/runs/") && request.method === "GET") {
+          const runId = url.pathname.slice("/api/runs/".length);
+          ensure(
+            /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(runId),
+            "INVALID_RUN_ID",
+            "Gültige Laufkennung erforderlich.",
+          );
+          json(response, 200, controller.store.runDetail(runId));
+          return;
+        }
+        if (url.pathname === "/api/events" && request.method === "GET") {
+          response.writeHead(200, {
+            "Content-Type": "text/event-stream; charset=utf-8",
+            Connection: "keep-alive",
+          });
+          response.write(
+            `event: change\ndata: ${JSON.stringify({ revision: controller.store.snapshot().revision })}\n\n`,
+          );
+          clients.add(response);
+          const heartbeat = setInterval(
+            () => response.write(": heartbeat\n\n"),
+            10000,
+          );
+          request.on("close", () => {
+            clearInterval(heartbeat);
+            clients.delete(response);
+          });
+          return;
+        }
+        if (url.pathname === "/api/commands" && request.method === "POST") {
+          const supplied = request.headers["x-csrf-token"];
+          ensure(
+            typeof supplied === "string" &&
+              /^[0-9a-f]{64}$/.test(supplied) &&
+              timingSafeEqual(Buffer.from(supplied), Buffer.from(token)),
+            "INVALID_CSRF",
+            "Sicherheitskennung fehlt oder ist ungültig.",
+            403,
+          );
+          ensure(
+            request.headers["content-type"]?.split(";")[0] ===
+              "application/json",
+            "INVALID_CONTENT_TYPE",
+            "application/json erforderlich.",
+            415,
+          );
+          ensure(
+            !controller.fatal,
+            "CONTROLLER_UNHEALTHY",
+            "Controller ist gestört; Diagnose prüfen und kontrolliert neu starten.",
+            503,
+          );
+          const revision = controller.store.command(
+            (await body(request)) as Command,
+          );
+          changed();
+          json(response, 200, { ok: true, revision });
+          return;
+        }
+        throw new StudioError(
+          "NOT_FOUND",
+          "API-Pfad oder Methode nicht vorhanden.",
+          404,
+        );
+      }
+      ensure(
+        request.method === "GET" || request.method === "HEAD",
+        "METHOD_NOT_ALLOWED",
+        "Methode nicht erlaubt.",
+        405,
+      );
+      if (url.pathname === "/favicon.ico") {
+        response.writeHead(204);
+        response.end();
+        return;
+      }
+      const staticFiles: Record<string, [string, string]> = {
+        "/": ["index.html", "text/html; charset=utf-8"],
+        "/index.html": ["index.html", "text/html; charset=utf-8"],
+        "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+        "/styles.css": ["styles.css", "text/css; charset=utf-8"],
+      };
+      const file = staticFiles[url.pathname];
+      ensure(file, "NOT_FOUND", "Seite nicht vorhanden.", 404);
+      response.writeHead(200, { "Content-Type": file[1] });
+      response.end(
+        request.method === "HEAD"
+          ? undefined
+          : readFileSync(path.join(webDirectory, file[0])),
+      );
+    })().catch((error) => {
+      if (response.headersSent) {
+        response.destroy(error instanceof Error ? error : undefined);
+        return;
+      }
+      const failure =
+        error instanceof StudioError
+          ? error
+          : new StudioError(
+              "INTERNAL_ERROR",
+              error instanceof Error ? error.message : String(error),
+              500,
+            );
+      json(response, failure.status, {
+        error: { code: failure.code, message: failure.message },
+      });
+    });
+  });
+  return {
+    server,
+    changed,
+    closeClients: () => {
+      for (const client of clients) client.end();
+      clients.clear();
+    },
+  };
+}

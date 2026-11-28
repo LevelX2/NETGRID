@@ -1,0 +1,189 @@
+import type { ExecutionConfig, ObservedExecution } from "./execution.ts";
+
+export type TaskStatus =
+  | "queued"
+  | "running"
+  | "submitted"
+  | "accepted"
+  | "changes_requested"
+  | "failed"
+  | "cancelled"
+  | "stale";
+export type RunStatus =
+  | "ready"
+  | "running"
+  | "paused"
+  | "review_ready"
+  | "attention"
+  | "cancelled";
+export type Verdict = "pass" | "revise" | "blocked" | "not_evaluated";
+export type LocaleText = {
+  title: string;
+  subtitle: string | null;
+  rulesText: string;
+};
+export type Finding = {
+  severity: "critical" | "major" | "minor" | "idea";
+  category: string;
+  observation: string;
+  evidence: string;
+  recommendation: string;
+};
+export type WorkerResult = {
+  localizations: { de: LocaleText; en: LocaleText } | null;
+  reviewDecisions: {
+    taskId: string;
+    inputHash: string;
+    decision: "accept" | "changes_requested" | "blocked";
+    reason: string;
+  }[];
+  summary: string;
+  verdict: Verdict;
+  findings: Finding[];
+  proposal: { title: string; body: string; rationale: string } | null;
+  nextStep: string;
+};
+export type Role = {
+  execution?: ExecutionConfig;
+  id: string;
+  name: string;
+  description: string;
+  instructions: string;
+  skillPath: string;
+  revision: string;
+  executable: boolean;
+};
+export type Card = {
+  texts: { de: LocaleText | null; en: LocaleText | null };
+  id: string;
+  title: string;
+  side: "corp" | "runner";
+  group: "pilot" | "redline-override";
+  body: string;
+  context: string;
+  revision: number;
+  hash: string;
+  sourcePath: string;
+  sourceHash: string;
+  sourceLine: number;
+  gates: {
+    rules: string;
+    names: string;
+    balance: string;
+    implementation: string;
+    ai: string;
+    art: string;
+  };
+};
+export type Limits = {
+  concurrency: number;
+  maxTasks: number;
+  maxMinutes: number;
+  tokenBudget: number | null;
+};
+export type Run = {
+  id: string;
+  name: string;
+  status: RunStatus;
+  createdAt: string;
+  startedAt: string | null;
+  activeMs: number;
+  limits: Limits;
+  usage: { input: number; cached: number; output: number };
+  reason: string | null;
+};
+export type Task = {
+  execution?: {
+    requested: ExecutionConfig;
+    observed: ObservedExecution | null;
+  };
+  id: string;
+  runId: string;
+  roleId: string;
+  cardId: string | null;
+  objective: string;
+  status: TaskStatus;
+  dependsOn: string[];
+  reviewOf: string[];
+  acceptance: {
+    reviewerTaskId: string;
+    reviewerRoleId: string;
+    reviewerSessionId: string;
+    decision: "accept" | "changes_requested" | "blocked";
+    reason: string;
+  } | null;
+  attempt: number;
+  inputHash: string;
+  inputCardHash: string | null;
+  roleRevision: string;
+  sourceRevision: string;
+  attemptToken: string | null;
+  leaseUntil: string | null;
+  sessionId: string | null;
+  createdAt: string;
+  startedAt: string | null;
+  updatedAt: string;
+  lastActivityAt: string | null;
+  result: WorkerResult | null;
+  error: { code: string; message: string } | null;
+  reviewFeedback: string | null;
+  usage: { input: number; cached: number; output: number } | null;
+};
+export type StudioEvent = {
+  id: number;
+  at: string;
+  type: string;
+  taskId: string | null;
+  cardId: string | null;
+  message: string;
+};
+export type Snapshot = {
+  previousRuns: Run[];
+  revision: number;
+  serverTime: string;
+  controller: {
+    online: boolean;
+    pid: number;
+    generation: string;
+    heartbeatAt: string;
+  };
+  sourceRepository: string;
+  setBrief: { title: string; body: string; hash: string; sourcePath: string };
+  roles: Role[];
+  cards: Card[];
+  run: Run | null;
+  tasks: Task[];
+  events: StudioEvent[];
+  capabilities: {
+    id: string;
+    name: string;
+    available: boolean;
+    reason: string;
+  }[];
+};
+export type RunDetail = {
+  run: Run;
+  tasks: Task[];
+  setBrief: Snapshot["setBrief"] | null;
+};
+/** All writes use POST /api/commands, JSON, same-origin and a server-issued CSRF token.
+ * GET /api/state -> Snapshot; GET /api/session -> {csrfToken}; GET /api/events -> SSE 'change'.
+ * A command returns {ok:true, revision:number}; failures {error:{code,message}} and 4xx/5xx.
+ */
+export type Command = {
+  idempotencyKey: string;
+  expectedRevision: number;
+  command:
+    | "create_run"
+    | "start"
+    | "pause"
+    | "cancel"
+    | "enqueue"
+    | "review"
+    | "retry"
+    | "comment";
+  payload: Record<string, unknown>;
+};
+// create_run: {name, limits:{concurrency:1..3,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
+// start/pause/cancel: {}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
+// review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId}; comment:{cardId:null|string,text}

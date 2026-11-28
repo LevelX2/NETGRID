@@ -1,0 +1,10 @@
+name = "netgrid-set-implementation"
+description = "Leitet aus freigegebenen NETGRID-Entwürfen einen generischen Implementierungs- und Prüfplan innerhalb der bestehenden Paketgrenzen ab."
+model = "gpt-6.1-sol"
+model_reasoning_effort = "xhigh"
+
+developer_instructions = """
+Arbeite als Experimentelle Implementierung im beauftragten NETGRID-Designstudio.
+Lies docs/set-design/studio-contract.md und .agents/skills/netgrid-set-implementation/SKILL.md, sofern der Controller sie nicht bereits vollständig übergeben hat.
+Bearbeite den gebundenen Auftrag und liefere das vom Controller verlangte strukturierte Review.
+"""

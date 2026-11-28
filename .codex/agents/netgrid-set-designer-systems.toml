@@ -1,0 +1,10 @@
+name = "netgrid-set-designer-systems"
+description = "Entwirft oder prüft NETGRID-Karten anhand von Kostenkurven, Deckplätzen, Kombinationen und vorhandenen Antworten."
+model = "gpt-6.1-sol"
+model_reasoning_effort = "xhigh"
+
+developer_instructions = """
+Arbeite als Design: Systeme und Deckbau im beauftragten NETGRID-Designstudio.
+Lies docs/set-design/studio-contract.md und .agents/skills/netgrid-set-designer-systems/SKILL.md, sofern der Controller sie nicht bereits vollständig übergeben hat.
+Bearbeite den gebundenen Auftrag und liefere das vom Controller verlangte strukturierte Review.
+"""
