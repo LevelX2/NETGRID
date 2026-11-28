@@ -78,21 +78,21 @@ seine eigenen Abnahmekriterien während eines Bestätigungslaufs lockern.
 
 ## Rollen und Entscheidungsrechte
 
-| Rolle | Auftrag und besondere Perspektive | Ergebnis und Grenze |
-| --- | --- | --- |
-| Studioleitung / Meta-Koordinator | Setbrief, Setgerüst, Prioritäten, offene Risiken und sinnvolle Arbeitsverteilung zusammenhalten. | Begründeter Arbeitsplan und integrierter Stand; keine Selbstabnahme eigener Entwürfe. |
-| Designer für Systeme und Deckbau | Kostenkurven, Deckplätze, Kombinationen, bestehende Strategien und Gegenmittel untersuchen. | Kartenentwürfe mit Vergleichskarten und überprüfbaren Stärkebehauptungen. |
-| Designer für Spielerlebnis | Entscheidungsqualität, Bluff, Rhythmus, Verständlichkeit, Frust und Merklast untersuchen. | Entwürfe und konkrete Spielsituationen; Aussagen über Spielspaß bleiben bis zu menschlichen Partien Hypothesen. |
-| Designer für Welt und Setkohärenz | Eigenständigkeit, historische Anschlüsse, Motive und Zusammenhang des gesamten Sets prüfen. | Entwürfe mit belegten Bezügen; erfindet keine angeblich bestehende Hintergrundgeschichte. |
-| Regelredaktion | Timing, Kosten, Ziele, Choices, Kopien, Zonen und vollständige Auflösung prüfen. | Präziser Text, Gegenfälle und Regelvotum; offene Widersprüche sperren den Übergang zur Spielabnahme. |
-| Balanceprüfung / Gegenentwurf | Die stärksten missbräuchlichen Kombinationen und gewöhnliche Antworten suchen. | Angriffsdecks, Rechenvergleiche und widerlegbare Risikobehauptungen. |
-| Playtest und Auswertung | Legale Decks bauen, Versuche planen, echte Partien ausführen und Befunde erklären. | Gebundene Decklisten, Testaufträge, Registry-Verweise und Auswertung mit Unsicherheit. |
-| Namensredaktion | Englische Titel, Klang, Motivfamilien, Verwechslungsgefahr und Kollisionen prüfen. | Titelvorschlag mit Begründung und geprüfter Reichweite der Kollisionssuche. |
-| Art Direction und Illustration | Bildsprache, Motive, Lesbarkeit, Wiedererkennbarkeit und technische Bildbindung sichern. | Art Brief, eigene Illustration und geprüftes Assetmanifest für eine freigegebene Fassung. |
-| Experimentelle Implementierung | Freigegebene Mechaniken generisch in CardSpec, Engine, Views und gegebenenfalls KI abbilden. | Spielbarer Prototyp mit passenden Nachweisen innerhalb der bestehenden Owner-Grenzen. |
-| Unabhängige Setabnahme | Den Gesamtstand gegen Setbrief, Belege und weiterhin nötige Komplexität prüfen. | Abnahme oder konkrete Rückgabe; streicht auch einzeln plausible, im Set überflüssige Karten. |
+| Rolle                             | Auftrag und besondere Perspektive                                                                        | Ergebnis und Grenze                                                                                                                        |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Studioleitung / Meta-Koordinator  | Setbrief, Setgerüst, Prioritäten, offene Risiken und sinnvolle Arbeitsverteilung zusammenhalten.         | Begründeter Arbeitsplan und integrierter Stand; keine Selbstabnahme eigener Entwürfe.                                                      |
+| Designer für Systeme und Deckbau  | Kostenkurven, Deckplätze, Kombinationen, bestehende Strategien und Gegenmittel untersuchen.              | Kartenentwürfe mit Vergleichskarten und überprüfbaren Stärkebehauptungen.                                                                  |
+| Designer für Spielerlebnis        | Entscheidungsqualität, Bluff, Rhythmus, Verständlichkeit, Frust und Merklast untersuchen.                | Entwürfe und konkrete Spielsituationen; Aussagen über Spielspaß bleiben bis zu menschlichen Partien Hypothesen.                            |
+| Designer für Welt und Setkohärenz | Eigenständigkeit, historische Anschlüsse, Motive und Zusammenhang des gesamten Sets prüfen.              | Entwürfe mit belegten Bezügen; erfindet keine angeblich bestehende Hintergrundgeschichte.                                                  |
+| Regelredaktion                    | Timing, Kosten, Ziele, Choices, Kopien, Zonen und vollständige Auflösung prüfen.                         | Präziser Text, Gegenfälle und Regelvotum; offene Widersprüche sperren den Übergang zur Spielabnahme.                                       |
+| Balanceprüfung / Gegenentwurf     | Die stärksten missbräuchlichen Kombinationen und gewöhnliche Antworten suchen.                           | Angriffsdecks, Rechenvergleiche und widerlegbare Risikobehauptungen.                                                                       |
+| Playtest und Auswertung           | Legale Decks bauen, Versuche planen, echte Partien ausführen und Befunde erklären.                       | Gebundene Decklisten, Testaufträge, Registry-Verweise und Auswertung mit Unsicherheit.                                                     |
+| Namensredaktion                   | Englische Titel, Klang, Motivfamilien, Verwechslungsgefahr und Kollisionen prüfen.                       | Titelvorschlag mit Begründung und geprüfter Reichweite der Kollisionssuche.                                                                |
+| Art Direction und Illustration    | Bildsprache, Motive, Lesbarkeit, Wiedererkennbarkeit und technische Bildbindung sichern.                 | Art Brief, eigene Illustration und geprüftes Assetmanifest für eine freigegebene Fassung.                                                  |
+| Experimentelle Implementierung    | Freigegebene Mechaniken generisch in CardSpec, Engine, Views und gegebenenfalls KI abbilden.             | Spielbarer Prototyp mit passenden Nachweisen innerhalb der bestehenden Owner-Grenzen.                                                      |
+| Unabhängige Setabnahme            | Den Gesamtstand gegen Setbrief, Belege und weiterhin nötige Komplexität prüfen.                          | Abnahme oder konkrete Rückgabe; streicht auch einzeln plausible, im Set überflüssige Karten.                                               |
 | Umgebungsprüfung und Verbesserung | Zuverlässigkeit, Zusammenarbeit, Monitoring und Aufwand des Studios anhand tatsächlicher Abläufe prüfen. | Belegte Befunde, priorisierte Vorschläge und im vereinbarten Umfang geprüfte Ursachen-Fixes; Änderungen erhalten eine unabhängige Abnahme. |
-| Unabhängige Review-Abnahme | Vorgelegte Ergebnisse gegen Auftrag, Eingabefassung, Quellen und Belege prüfen. | Gebundene Annahme oder konkrete Rückgabe an den ursprünglichen Autor; keine Selbstabnahme und keine Produktfreigabe. |
+| Unabhängige Review-Abnahme        | Vorgelegte Ergebnisse gegen Auftrag, Eingabefassung, Quellen und Belege prüfen.                          | Gebundene Annahme oder konkrete Rückgabe an den ursprünglichen Autor; keine Selbstabnahme und keine Produktfreigabe.                       |
 
 Das sind fachliche Rollen, keine Forderung nach dreizehn gleichzeitig laufenden
 Prozessen. Rollen mit unterschiedlichen Prüffragen können nacheinander
@@ -320,15 +320,15 @@ Sie zeigt den Studiostand unabhängig davon, welche Agentensitzung gerade
 geöffnet ist. Firefox bleibt der vorgesehene Browser. Die Oberfläche ist ein
 implementierter Teil des ersten lokalen Studioausbaus.
 
-| Ansicht | Sichtbare Informationen |
-| --- | --- |
-| Leitstand | Aktueller Lauf, beauftragte Phase, letzte Aktualisierung, aktive und wartende Aufgaben, offene Entscheidungen, aktuelle Prüfzähler und Verbrauch. |
-| Team | Rolle, konkreter Auftrag, betroffene Karte und Fassung, Laufzeit, letzter Heartbeat, letzte beobachtete Aktivität und letzter bestätigter Arbeitsschritt. |
-| Kartenübersicht | Filterbare Galerie mit getrennten Ständen für Entwurf, Regeln, Name, Implementierung, KI-Nutzbarkeit, Balance und Illustration. |
-| Kartenakte | Aktuelle Regeln und Werte, konkrete Änderungen zur vorherigen Fassung, Reviewargumente, Gegenargumente, Entscheidung, Belege und nächste Aufgabe. |
-| Playtests | Deck- und Kartenfassungen, KI-Stand, Versuchsplan, laufende und abgeschlossene Partien, technische Abbrüche, Auswertung und Replay-/Registry-Verweise. |
-| Entscheidungen und Probleme | Offene Einwände, Sperrgründe, zurückgegebene Karten, fällige Nutzerentscheidungen und wiederholt erfolglose Überarbeitungen. |
-| Studioqualität | Befunde zur Umgebung und Zusammenarbeit, priorisierte Verbesserungsvorschläge, laufende Korrekturen und Nachweise ihrer Wirkung. |
+| Ansicht                     | Sichtbare Informationen                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Leitstand                   | Aktueller Lauf, beauftragte Phase, letzte Aktualisierung, aktive und wartende Aufgaben, offene Entscheidungen, aktuelle Prüfzähler und Verbrauch.         |
+| Team                        | Rolle, konkreter Auftrag, betroffene Karte und Fassung, Laufzeit, letzter Heartbeat, letzte beobachtete Aktivität und letzter bestätigter Arbeitsschritt. |
+| Kartenübersicht             | Filterbare Galerie mit getrennten Ständen für Entwurf, Regeln, Name, Implementierung, KI-Nutzbarkeit, Balance und Illustration.                           |
+| Kartenakte                  | Aktuelle Regeln und Werte, konkrete Änderungen zur vorherigen Fassung, Reviewargumente, Gegenargumente, Entscheidung, Belege und nächste Aufgabe.         |
+| Playtests                   | Deck- und Kartenfassungen, KI-Stand, Versuchsplan, laufende und abgeschlossene Partien, technische Abbrüche, Auswertung und Replay-/Registry-Verweise.    |
+| Entscheidungen und Probleme | Offene Einwände, Sperrgründe, zurückgegebene Karten, fällige Nutzerentscheidungen und wiederholt erfolglose Überarbeitungen.                              |
+| Studioqualität              | Befunde zur Umgebung und Zusammenarbeit, priorisierte Verbesserungsvorschläge, laufende Korrekturen und Nachweise ihrer Wirkung.                          |
 
 Die Übersicht zählt konkrete aktuelle Nachweise, etwa Regelreviews für die
 gegenwärtige Kartenfassung. Ein neu vorgeschlagener Kandidat oder eine
@@ -459,7 +459,7 @@ stehen vier solcher Agentenplätze einschließlich Hauptagent bereit. Die
 Studioworker sind dagegen eigene, vom lokalen Controller gestartete
 Codex-SDK-Sitzungen. Sie belegen keine dieser Chat-Unteragentenplätze und
 können bei laufendem Rechner und Controller nach Ende des Chats
-weiterarbeiten. Ihr eigener aktueller Pool erlaubt höchstens drei parallele
+weiterarbeiten. Ihr eigener aktueller Pool erlaubt höchstens sechs parallele
 Aufträge. Gemeinsame Nutzungs- und technische Grenzen gelten weiterhin.
 Fachrollen laufen bei Bedarf in mehreren Wellen; Rollenanzahl, Sitzungsanzahl
 und gleichzeitige Ausführung bleiben unterscheidbar.
