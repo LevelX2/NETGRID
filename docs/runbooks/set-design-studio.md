@@ -177,6 +177,12 @@ Befunde gegen ihre tatsächlichen Quellen bearbeiten. Gezielte Kartenpakete
 erhalten diesen zusätzlichen historischen Bestand nicht. Bereits gespeicherte
 Originalinputs werden durch diese Auswahl nicht verändert.
 
+Ausdrückliche Dokumentziele `set-rules` und `set-skeleton` erhalten ebenfalls
+den Makroblock. Ihre gedruckten Vergleichsquellen berücksichtigen die Texte
+und Designnotizen aller aktiven Karten sowie die Gerüstfunktionen und
+Deckideen. Diese setweite Quellenbasis erweitert keine Befugnis zur
+Befundauflösung; gezielte Kartenaufträge behalten ihre begrenzte Auswahl.
+
 Leistungsabnahmen erhalten unter `project.proposals` ausschließlich eigene
 Autorenrevisionen ihrer Abnahmeziele oder im unveränderten Original tatsächlich
 geprüfte Alternativen. `setOverview` und `reviewCoverage` verwenden exakt
@@ -235,17 +241,28 @@ Netzwerkzugang umzustellen.
 Die Rollenprofile unter `.codex/agents/netgrid-set-*.toml` setzen `model`
 und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 
-| Rollen                                                                  | Modell        | Reasoning |
-| ----------------------------------------------------------------------- | ------------- | --------- |
-| Koordinator, Regelredaktion, Balanceprüfung, Setabnahme, Review-Abnahme | `gpt-6-astra` | `max`     |
-| Implementierung, Studioqualität                                         | `gpt-6.1-sol` | `xhigh`   |
-| Drei Designer, Namen, Art Direction, Playtestauswertung                 | `gpt-6.1-sol` | `high`    |
+| Rollen                                                  | Modell        | Reasoning |
+| ------------------------------------------------------- | ------------- | --------- |
+| Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
+| Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
+| Implementierung, Studioqualität                         | `gpt-6.1-sol` | `xhigh`   |
+| Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
 
 Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
 Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
 Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
 angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
 Die Modellauswahl verleiht einer Rolle keine zusätzlichen Werkzeuge.
+
+Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
+Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
+vollständige 60-Karten-Prüfung mit `max` am bisherigen einheitlichen
+15-Minuten-Fenster abbrach. Ihre fachlichen Prüfpflichten bleiben gleich.
+Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) erhalten
+ein begrenztes Fenster von 45 Minuten; alle anderen Einzelaufträge weiterhin
+15 Minuten. Das Fenster umfasst auch technische Wiedereinreichungen desselben
+Claims. Ein Ablauf erzeugt weiterhin `TASK_TIMEOUT`, erhält Originale und
+Teilnachweise und verlangt eine ausdrückliche Wiederholung.
 
 Die drei Designer bearbeiten begrenzte Entwurfsfragen mit `high`. Eine erste
 breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
@@ -574,8 +591,14 @@ globalen Makrobefund schließen; der Input führt die tatsächlich auflösbaren
 IssueIDs ausdrücklich auf.
 
 Ein reiner Runtimewechsel kann abgeschlossene theoretische Einreichungen
-erhalten, wenn SourceBundle und Rollen bytegleich sind und die fachliche
-Projektbindung weiterhin passt. Der Controller speichert diese Äquivalenz
+erhalten, wenn das SourceBundle bytegleich ist und die fachliche
+Projektbindung weiterhin passt. Der Quellenzeuge bindet diese Fachquellen;
+jedes Ergebnis benötigt zusätzlich seine unveränderte konkrete Rolle aus den
+beim Start geladenen Profilen. Ein Modell-/Reasoningwechsel einer anderen
+Rolle entwertet deshalb keine unveränderten Fachprüfungen. Ein Wechsel der
+eigenen Ergebnisrolle oder ihrer Fachinstruktionen bleibt gesperrt. Das beim
+Quellenzeugen gespeicherte Rollenlistenhash bleibt als damaliger Nachweis
+unverändert erhalten. Der Controller speichert diese Äquivalenz
 separat; ursprüngliche Inputs, Sourcehashes, Antworten und Kartenrevisionen
 werden nicht umgeschrieben. Unterbrochene aktive Versuche werden dadurch
 nicht wiederbelebt. Ein Review der Studio-Runtime selbst bleibt bei einer
