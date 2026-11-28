@@ -141,6 +141,13 @@ und theoretische Balanceprüfungen folgen. Konkrete Rückgaben führen zum
 ursprünglichen Autor zurück; offene Befunde brauchen eigene Lösungsbelege
 gegen die betroffenen aktuellen Fassungen.
 
+Ein gezieltes Paket enthält Karten derselben Seite und desselben technischen
+Kartentyps. Dadurch bleibt der jeweils vollständige Altset-Vergleichsbestand
+auch für die unabhängige Prüfung verfügbar. Die Slotbindung wird bereits am
+Planvorschlag geprüft. Typübergreifende Kombinationen und die Setlinie sind
+weiterhin gemeinsame globale Prüfaufträge. Diese technische Paketgrenze
+ändert weder den Setumfang noch erlaubte Mechaniken oder Deckideen.
+
 Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
 unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
 Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
@@ -215,6 +222,18 @@ gebunden, einschließlich uncommitteter Entwürfe. Neue Quelldateien werden
 einem laufenden Auftrag nicht unbemerkt untergeschoben. Revieweingaben,
 Ergebnisse und verbrauchte Mengen bleiben pro Versuch nachvollziehbar.
 
+Projektaufträge erhalten die vollständigen historischen Importkarten einmalig
+als `inspirationCards`. Ihr `body`, Quellpfad und Hash bezeichnen Anregungen;
+kanonisch angenommene Karten bleiben in `project.artifacts`.
+Der CLI-Start liest außerdem die manifestgebundenen CardSpecs ohne ihre
+Ausführung. `referenceCardIndex` enthält das vollständige kompakte
+Titelverzeichnis. `referenceCardFacts` liefert die vollständigen gedruckten
+Fakten der expliziten Zieltypen und wörtlich benannten Vergleichskarten.
+`referenceCardSelection` weist Auswahl, Quellen, Umfang und unaufgelöste
+Quellausdrücke aus. Diese Belege ersetzen weder Engineprüfungen noch Partien.
+Fehlende oder widersprüchlich gebundene Quellen erzeugen eine konkrete
+Diagnose vor dem SDK-Aufruf.
+
 Die fachlichen Quellen besitzen führende Pfade und inhaltsgebundene Fassungen.
 Für einen Agentenaufruf werden die benötigten Inhalte bereitgestellt; ein
 Dateilink ersetzt den Modellkontext nicht. Abnahmen erhalten die vollständigen
@@ -224,6 +243,15 @@ Quellen das vorhandene Eingabefeld oder einen einmalig enthaltenen Objektwert
 mit Inhalts-Hash. Das vermeidet wiederholte Quelltexte im selben Prüfauftrag.
 Gespeicherte Eingabestände pro Versuch bleiben bewusst erhalten, damit eine
 Abnahme nach einem Quellenwechsel weiterhin genau zugeordnet werden kann.
+
+Projektteilbäume und Faktenlisten werden zusätzlich verlustfrei referenziert:
+`current_path` bezeichnet einen identischen eigenen Teilbaum des aktuellen
+Inputs, `record` die ursprünglichen Feldreferenzen und `array` die
+ursprüngliche Elementfolge. Einzelne Kartenfakten liegen einmalig unter ihrem
+Inhalts-Hash. Die Rekonstruktion prüft weiterhin den vollständigen
+Originalinput-Hash; fehlende oder veränderte Teilbäume werden nicht ersetzt.
+Projektabnahmen bündeln nur denselben expliziten `targetIds`-Zuschnitt.
+Unterschiedliche Kartenpakete erhalten getrennte vollständige Abnahmen.
 
 Fehlende, beschädigte oder veränderte Originalinputs bleiben am betroffenen
 Abnahmeauftrag als konkrete Bereitstellungsdiagnose erhalten. Der Lauf hält

@@ -11,6 +11,7 @@ import { StudioController } from "../src/controller.ts";
 import { StudioStore } from "../src/store.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import { StudioError } from "../src/validation.ts";
+import { resolveReviewEvidence } from "../src/review-evidence.ts";
 import {
   assessProjectPlan,
   cardReviewRoles,
@@ -498,6 +499,157 @@ test("Ein Fake-Team liefert ohne manuelle Folgerunde einen vollständigen mehrst
         ),
       );
 });
+
+test("Projektabnahmen prüfen verschiedene Kartenpakete getrennt und jedes Original vollständig", async (t) => {
+  const { store } = fixture(t);
+  command(store, "start_project");
+  const team = new FakeTeam();
+  team.change = (input, output) => {
+    if (
+      input.project!.taskKind !== "planning" ||
+      input.project!.project.artifactHeads["card:s1"]
+    )
+      return output;
+    const tasks = ["card:s1", "card:s2"].flatMap((id, index) => {
+      const designKey = `design-${index}`;
+      return [
+        {
+          key: designKey,
+          roleId: designerRoles[index]!,
+          targetIds: [id],
+          kind: "theory",
+          objective: "Entwirf den ausdrücklich zugeordneten neuen Kartenplatz.",
+          acceptanceCriteria: [
+            "Vollständige DE/EN-Karte mit Header und Deckbeitrag.",
+          ],
+          dependsOn: [],
+        },
+        ...cardReviewRoles.map((roleId) => ({
+          key: `${roleId}-${index}`,
+          roleId,
+          targetIds: [id],
+          kind: "theory",
+          objective:
+            "Prüfe ausschließlich die zugeordneten aktuellen Kartenfassungen.",
+          acceptanceCriteria: [
+            "Gebundene Fassung erfüllt die eigenen Fachkriterien.",
+          ],
+          dependsOn: [designKey],
+        })),
+      ];
+    });
+    return result({
+      kind: "work_plan",
+      plan: { binding: input.project!.planning.binding, tasks },
+    });
+  };
+  await drive(
+    store,
+    team,
+    () => store.snapshot().setProject!.counts.cards === 2,
+  );
+  const packages = new Set<string>();
+  for (const review of team.inputs.filter(
+    (input) => input.role === "review-acceptance",
+  )) {
+    const originalTargets = review.project!.reviewTargets.map(
+      (target) => team.inputs.find((input) => input.task.id === target.taskId)!,
+    );
+    const scopes = originalTargets.map((input) =>
+      JSON.stringify(input.project!.targetIds),
+    );
+    assert.equal(
+      new Set(scopes).size,
+      1,
+      "Unterschiedliche Pakete dürfen keine breite Sammelabnahme bilden.",
+    );
+    if (originalTargets[0]?.project!.targetIds.length) packages.add(scopes[0]!);
+    for (const original of originalTargets)
+      assert.deepEqual(
+        resolveReviewEvidence(
+          review as unknown as Record<string, unknown>,
+          review.reviewEvidence!,
+          original.task.id,
+        ),
+        original,
+      );
+  }
+  assert.deepEqual([...packages].sort(), ['["card:s1"]', '["card:s2"]']);
+});
+
+for (const mixedTypes of [false, true])
+  test(`Vollständige Vergleichsbestände erlauben ${mixedTypes ? "keine gemischten" : "mehrere gleichartige"} Kartenziele im Einzelauftrag`, async (t) => {
+    const { store } = fixture(t);
+    command(store, "start_project");
+    const team = new FakeTeam();
+    team.change = (input, output) => {
+      if (input.project!.taskKind === "structure" && mixedTypes) {
+        const envelope = JSON.parse(output.proposal!.body);
+        envelope.artifacts[0].content.slots[1].cardType = "hardware";
+        output.proposal!.body = JSON.stringify(envelope);
+      }
+      if (input.project!.taskKind !== "planning") return output;
+      assert.match(input.project!.protocol, /desselben technischen Kartentyps/);
+      const targetIds = ["card:s1", "card:s2"];
+      const tasks = [
+        {
+          key: "design",
+          roleId: "designer-systems",
+          targetIds,
+          kind: "theory",
+          objective: "Zwei gebundene Funktionskarten vollständig entwerfen.",
+          acceptanceCriteria: [
+            "Header, DE/EN und eigener Deckbeitrag vollständig.",
+          ],
+          dependsOn: [],
+        },
+        ...cardReviewRoles.map((roleId) => ({
+          key: roleId,
+          roleId,
+          targetIds,
+          kind: "theory",
+          objective: "Beide Fassungen vollständig fachlich prüfen.",
+          acceptanceCriteria: [
+            "Alle gebundenen Ziele und ihre Vergleichsquellen prüfen.",
+          ],
+          dependsOn: ["design"],
+        })),
+      ];
+      return result({
+        kind: "work_plan",
+        plan: { binding: input.project!.planning.binding, tasks },
+      });
+    };
+    await drive(
+      store,
+      team,
+      () =>
+        store.snapshot().setProject!.status === "attention" ||
+        store.snapshot().setProject!.action === "work",
+    );
+    if (mixedTypes) {
+      assert.equal(store.snapshot().setProject!.status, "attention");
+      assert.ok(
+        store
+          .snapshot()
+          .tasks.some(
+            (task) => task.error?.code === "PROJECT_PLAN_REFERENCE_SCOPE",
+          ),
+      );
+      assert.equal(
+        team.inputs.filter((input) => input.project!.taskKind === "design")
+          .length,
+        0,
+      );
+    } else {
+      assert.equal(store.snapshot().setProject!.action, "work");
+      assert.deepEqual(
+        store.snapshot().tasks.find((task) => task.workflow?.kind === "design")!
+          .workflow!.targetIds,
+        ["card:s1", "card:s2"],
+      );
+    }
+  });
 
 test("Ausdrückliche Inhaltsrückgabe erreicht denselben Autor mit gespeichertem Vorgänger und frischer Abnahme", async (t) => {
   const { store } = fixture(t);

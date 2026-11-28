@@ -10,6 +10,7 @@ import { StudioController } from "./controller.ts";
 import { createStudioServer } from "./server.ts";
 import { ensure, StudioError } from "./validation.ts";
 import { assertExecutionSupported, discoverModels } from "./execution.ts";
+import { loadCardReferences } from "./reference-cards.ts";
 
 const packageDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -78,12 +79,14 @@ try {
       ),
     );
     const bundle = importSources(sourceRepository, repository);
+    const cardReferences = loadCardReferences(bundle);
     const roles = loadRoles(repository);
     const models = await discoverModels();
     for (const role of roles)
       assertExecutionSupported(role.execution, models, role.name);
     const store = new StudioStore(file, bundle, roles, {
       runtimeRevision: runtimeRevision(repository),
+      cardReferences,
       projectTarget: projectTargetFromBrief(bundle.setBrief),
       designDefaults: (() => {
         const sourcePath = "docs/set-design/knowledge/set-design-defaults.md";

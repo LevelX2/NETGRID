@@ -366,6 +366,13 @@ test("Unvollständige Metadaten und falsche Sitzungsidentität geben keine Parse
 });
 
 const input = (): AgentInput => ({
+  inspirationCards: null,
+  referenceCardIndex: null,
+  referenceCardFacts: null,
+  referenceCardSelection: {
+    status: "not_configured",
+    reason: "Isolierte Usage-Testfixture ohne CardSpec-Quellkorpus.",
+  },
   execution: {
     model: "fixture-model",
     reasoningEffort: "high",

@@ -526,6 +526,13 @@ const validAgentResult = {
 };
 function agentInput(): AgentInput {
   return {
+    inspirationCards: null,
+    referenceCardIndex: null,
+    referenceCardFacts: null,
+    referenceCardSelection: {
+      status: "not_configured",
+      reason: "Isolierte SDK-Testfixture ohne CardSpec-Quellkorpus.",
+    },
     execution: {
       model: "requested-model",
       reasoningEffort: "high",

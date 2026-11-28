@@ -3,9 +3,14 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
 import { parse } from "smol-toml";
-import type { Task, WorkerResult } from "./contracts.ts";
+import type { Card, Task, WorkerResult } from "./contracts.ts";
 import type { ReviewEvidence } from "./review-evidence.ts";
 import type { ProjectAgentContext } from "./workflow.ts";
+import type {
+  CompactCardReferenceIndex,
+  PrintedCardReference,
+  SelectedCardReferences,
+} from "./reference-cards.ts";
 import {
   assertExecutionConfigured,
   captureUsageCheckpoint,
@@ -20,6 +25,25 @@ import {
 import { resultSchema, validateResult, StudioError } from "./validation.ts";
 
 export type AgentInput = {
+  inspirationCards:
+    | readonly Pick<
+        Card,
+        "id" | "title" | "side" | "group" | "sourcePath" | "hash" | "body"
+      >[]
+    | null;
+  referenceCardIndex: {
+    corpusHash: string;
+    index: CompactCardReferenceIndex;
+  } | null;
+  referenceCardFacts: readonly PrintedCardReference[] | null;
+  referenceCardSelection:
+    | { status: "not_configured"; reason: string }
+    | ({ status: "selected" } & Omit<SelectedCardReferences, "index" | "cards">)
+    | {
+        status: "original_review_evidence";
+        corpusHash: string;
+        reason: string;
+      };
   project?: ProjectAgentContext;
   execution?: ExecutionConfig;
   reviewEvidence: ReviewEvidence | null;
@@ -164,8 +188,10 @@ export class CodexAdapter implements AgentAdapter {
         "Das Ergebnis muss exakt dem vorgegebenen JSON-Schema entsprechen. Liefere ein konkretes, fachlich begrenztes Ergebnis mit insgesamt höchstens etwa 1200 Wörtern, maximal vier gezielten Befunden und höchstens 12000 Zeichen Markdown in proposal.body. Wiederhole keine ganzen Quellpakete und entwirf kein komplettes Set voller Regeltexte in einem Auftrag. Halte die fachlichen Prüfkriterien ein; benenne bei zu breitem Auftrag die konkrete beantwortete Teilfrage und sinnvolle nächste Teilaufträge. Diese Gliederung dient vollständig lieferbaren Einzelantworten. Ein Änderungsvorschlag ist ein Vorschlag, keine freigegebene Kartenfassung.",
         "Wenn project vorhanden ist, gilt project.protocol zusätzlich: proposal.body enthält dann das dort verlangte streng strukturierte JSON statt Markdown. Artefaktversionen, explizite Inhaltsübernahme und Arbeitsplanannahme sind voneinander getrennte design_only-Handlungen. reviewDecisions.accept bestätigt ausschließlich die Prüfleistung. Actor-/Reviewer-/Sitzungsmetadaten niemals erfinden. Fehlende Bild-/Spiel-/Umsetzungsadapter bleiben konkrete Blocker. Historische Makroquellen und ihr Originalbrief sind Entwurfseingaben; aktuelle fachliche Bindung und offene Pflichtbefunde aus project bleiben maßgeblich. Folgepläne betreffen nur den bereits übernommenen Bestand. Kartenentwürfe liefern höchstens drei vollständige DE/EN-Karten mit einmaligen sprachneutralen Headerwerten.",
         "Im Projektmodus ist project.artifacts die kanonische Autorenwahrheit; project.proposals enthält ausdrücklich vorgelegte Alternativen. setOverview und card enthalten kompakte Metadaten sowie Intra-Input-Referenzen: field bezeichnet genau das gleichnamige Feld in diesem Input, revisionId oder artifactId den dortigen eindeutigen Eintrag, slotId den Slot im Setgerüst. Löse diese Referenzen im selben Input auf; die vollständige Fassung liegt dort vor. Importierte Quellen sind gekennzeichnete Anregungen, kein Ersatz für den aktuellen Projektbestand. Ein vorhandener eigener Quelltitel ist keine pauschale Kollisionsfreigabe.",
+        "inspirationCards enthält im Projektmodus einmalig die vollständigen gebundenen historischen Importentwürfe mit exaktem body, hash und sourcePath. Diese Körper sind prüfbare Anregungsquellen für die verlangten Anker- und Kombinationsstellungen; sie sind keine kanonisch übernommenen Karten und überschreiben keine Projektfassung. Belege Aussagen über Switchyard/Boreas/Crosswire/PressureValve/Floodgate an diesen tatsächlich gelieferten Quellen und den aktuellen Artefakten. OriginalreviewEvidence rekonstruiert die exakt damals gelieferten Inspirationskörper.",
+        "referenceCardIndex ist ausschließlich das kompakte Verzeichnis gedruckter englischer CardSpec-Titel/Seiten/Typen/RefIDs, kein Regel- oder Kostenbeleg. Vollständige ausgewählte gedruckte Texte und SourceExcerpts stehen einmal in referenceCardFacts; referenceCardSelection weist Quellenbindung, abgedeckte Zieltypen, wörtlich genannte Titel und offene SourceExpressions aus. source_expression/unresolvedFields bleiben unaufgelöst und erlauben keine geratenen Werte. Gedruckte Quellen sind keine Engineausführung, Partie-, Balance- oder Produktfreigabe. Bei not_configured fehlen diese Altset-Fachbelege sichtbar. Für review-acceptance gibt es keine neuen aktuellen Factkopien: rekonstruiere die exakten ursprünglichen drei Referenzfelder jedes Ziels aus reviewEvidence. Ein dort fehlender Beleg darf nicht durch den aktuellen Titelindex oder ähnliche neue Quellen ersetzt werden.",
         "reviewDecisions bleibt leer, außer deine Rolle ist review-acceptance. Diese Rolle entscheidet für jedes explizite reviewOf-Ziel genau einmal und bindet taskId und original inputHash. Prüfe den ursprünglichen Auftrag, seine Quellen und sein Ergebnis. accept bestätigt die Prüfleistung, keine Produktfreigabe. changes_requested benennt konkrete Schwächen und ein prüfbares Überarbeitungsziel. Niemand nimmt sein eigenes Ergebnis ab.",
-        "reviewEvidence stellt den vollständigen ursprünglichen Input jedes Abnahmeziels verlustfrei und dedupliziert bereit. Rekonstruiere für jedes Ziel alle Felder aus targets[].sources: kind=current_input verweist auf genau das benannte Feld dieses aktuellen AgentInput; kind=object verweist auf reviewEvidence.objects[hash]. Gleiche Werte liegen nur einmal vor. Die rekonstruierten Felder enthalten auch ursprüngliche Umgebung, Codequellen und Ereignisse; ein referenziertes Feld ist nicht weggelassen. Fehlt eine Referenz oder ist sie nicht prüfbar, entscheide reviewDecisions.decision=blocked mit konkretem fehlenden Nachweis. Das ist eine fehlende Prüfgrundlage und kein Autorenfehler; verwende dafür nicht changes_requested.",
+        "reviewEvidence stellt den vollständigen ursprünglichen Input jedes Abnahmeziels verlustfrei und dedupliziert bereit. Rekonstruiere für jedes Ziel alle Felder aus targets[].sources rekursiv: kind=current_input verweist auf genau das benannte Feld dieses aktuellen AgentInput; kind=current_path durchläuft path vom Wurzelobjekt dieses aktuellen AgentInput aus (Strings sind eigene Objektschlüssel, Zahlen Arrayindizes); kind=object verweist auf den unveränderten JSON-Wert in reviewEvidence.objects[hash]; kind=record setzt ein Objekt aus den rekonstruierten fields in deren Reihenfolge zusammen; kind=array setzt eine Liste aus den rekonstruierten items in deren Reihenfolge zusammen. Diese Verweise erhalten die exakten ursprünglichen Inhalte, einschließlich aller Kartenfakten und damaliger Umgebungs-/Code-/Ereignisquellen. Ein referenzierter Teilbaum ist nicht weggelassen. Fehlt eine Referenz oder ist sie nicht prüfbar, entscheide reviewDecisions.decision=blocked mit konkretem fehlenden Nachweis. Das ist eine fehlende Prüfgrundlage und kein Autorenfehler; verwende dafür nicht changes_requested.",
         "Der Setbrief und setOverview bilden den gemeinsamen Zusammenhang. Die globalen Designvorgaben in instructions gelten für nicht spezifisch festgelegte Punkte. Konkrete Setfestlegungen ersetzen nur die betroffene Defaultvorgabe; alle übrigen gelten weiter. Eine Abweichung benötigt Vorgabe, Ersatz und Grund. Offene Vorschläge sind keine Überschreibung. Explizite Nutzervorgaben und die Projekt-/Regelverträge bleiben führend. Erkennbares Motiv, sinnvolle Ergänzung, prägende Deckideen und passende Raritätsstruktur gehören zur Gesamtprüfung. Thematisch neutral meint keine neue Fraktion.",
         "Für neue Sets gelten Deutsch UND Englisch gemäß Studiovertrag und Setbrief. Ältere Entwurfsquellen können noch nur deutschen Regeltext enthalten. localizations bleibt null, solange keine vollständige zweisprachige Textfassung vorgeschlagen wird. Ein Vorschlag liefert de und en mit gleichem Regelinhalt; subtitle=null wenn keiner geführt wird. Eigennamen dürfen gleich bleiben. Alte Sets werden nicht übersetzt. Ein Übersetzungsvorschlag ist keine Spielimplementierung oder Sprachabnahme.",
         JSON.stringify(input),

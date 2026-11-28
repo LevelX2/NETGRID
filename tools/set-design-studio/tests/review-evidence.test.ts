@@ -308,3 +308,148 @@ test("Leere Zielpakete sind explizit leer und fehlende Ziele bleiben sichtbar", 
     code: "REVIEW_EVIDENCE_TARGET_NOT_FOUND",
   });
 });
+
+test("Unterschiedliche Faktenpakete und Projektkontexte teilen vollständige Originalteilbäume verlustfrei", () => {
+  const common = {
+    refId: "same-card",
+    source: "bound-source",
+    rules: "EXAKTE GEMEINSAME REGEL\n".repeat(500),
+  };
+  const heads = [{ id: "card:one", text: "Kanonischer Stand\n".repeat(300) }];
+  const first = author("first", {
+    project: { kind: "design", artifacts: heads, targetIds: ["one"] },
+    referenceCardFacts: [common, { refId: "first-only", rules: "A" }],
+  });
+  const second = author("second", {
+    project: { kind: "review", artifacts: heads, targetIds: ["two"] },
+    referenceCardFacts: [{ refId: "second-only", rules: "B" }, common],
+  });
+  const current = {
+    project: { kind: "acceptance", artifacts: heads },
+    referenceCardFacts: null,
+  };
+  const evidence = buildReviewEvidence(
+    current,
+    [first, second],
+    ["project", "referenceCardFacts"],
+  );
+  for (const original of [first, second])
+    assert.equal(
+      JSON.stringify(resolveReviewEvidence(current, evidence, original.taskId)),
+      JSON.stringify(original.input),
+    );
+  assert.deepEqual(evidence.objects[hash(common)], common);
+  assert.equal(
+    Object.values(evidence.objects).filter((value) =>
+      JSON.stringify(value).includes("EXAKTE GEMEINSAME REGEL"),
+    ).length,
+    1,
+  );
+  assert.ok(
+    !Object.hasOwn(evidence.objects, hash(first.input.referenceCardFacts)),
+  );
+  const project = evidence.targets[0]!.sources.project!;
+  assert.equal(project.kind, "record");
+  if (project.kind !== "record") throw new Error("Projektteilbäume fehlen.");
+  assert.deepEqual(project.fields.artifacts, {
+    kind: "current_path",
+    path: ["project", "artifacts"],
+  });
+});
+
+test("Identische vollständige Faktenlisten bleiben ein einziges Hashobjekt ohne wiederholte Elementlisten", () => {
+  const facts = [
+    {
+      id: "shared",
+      rules: "Vollständiger identischer Quelltext\n".repeat(500),
+    },
+  ];
+  const originals = [
+    author("one", { referenceCardFacts: facts }),
+    author("two", { referenceCardFacts: facts }),
+  ];
+  const current = { referenceCardFacts: null };
+  const evidence = buildReviewEvidence(current, originals, [
+    "project",
+    "referenceCardFacts",
+  ]);
+  for (const original of originals) {
+    assert.deepEqual(
+      evidence.targets.find((target) => target.taskId === original.taskId)!
+        .sources.referenceCardFacts,
+      { kind: "object", hash: hash(facts) },
+    );
+    assert.deepEqual(
+      resolveReviewEvidence(current, evidence, original.taskId),
+      original.input,
+    );
+  }
+  assert.deepEqual(evidence.objects[hash(facts)], facts);
+  assert.ok(!Object.hasOwn(evidence.objects, hash(facts[0])));
+});
+
+test("Granulare Pfade fehlen sichtbar und dürfen keine Prototypwerte lesen", () => {
+  const original = author("granular", {
+    project: { artifacts: [{ text: "Original" }], kind: "design" },
+  });
+  const current = {
+    project: { artifacts: [{ text: "Original" }], kind: "acceptance" },
+  };
+  const evidence = buildReviewEvidence(current, [original], ["project"]);
+  const project = evidence.targets[0]!.sources.project!;
+  if (project.kind !== "record") throw new Error("Projektteilbäume fehlen.");
+  for (const path of [
+    ["project", "missing"],
+    ["project", "toString"],
+    ["__proto__"],
+  ]) {
+    project.fields.artifacts = { kind: "current_path", path };
+    assert.throws(
+      () => resolveReviewEvidence(current, evidence, original.taskId),
+      { code: "REVIEW_EVIDENCE_SOURCE_MISSING" },
+    );
+  }
+  project.fields.artifacts = { kind: "current_path", path: ["project", -1] };
+  assert.throws(
+    () => resolveReviewEvidence(current, evidence, original.taskId),
+    { code: "REVIEW_EVIDENCE_INVALID_REFERENCE" },
+  );
+});
+
+test("Geänderte Teilbäume, vertauschte Fakten und verlorene Einzelbelege entwerten das Original", () => {
+  const fact = { id: "fact", text: "Unveränderter Volltext" };
+  const original = author("granular", {
+    project: { artifacts: [{ text: "Original" }], kind: "design" },
+    referenceCardFacts: [fact, { id: "other" }],
+  });
+  const current = {
+    project: { artifacts: [{ text: "Original" }], kind: "acceptance" },
+  };
+  const second = author("second", {
+    referenceCardFacts: [fact, { id: "third" }],
+  });
+  const evidence = buildReviewEvidence(
+    current,
+    [original, second],
+    ["project", "referenceCardFacts"],
+  );
+  const changed = structuredClone(current);
+  changed.project.artifacts[0]!.text = "Geändert";
+  assert.throws(
+    () => resolveReviewEvidence(changed, evidence, original.taskId),
+    { code: "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH" },
+  );
+  const reordered = structuredClone(evidence);
+  const refs = reordered.targets[0]!.sources.referenceCardFacts!;
+  if (refs.kind !== "array") throw new Error("Faktenliste fehlt.");
+  refs.items.reverse();
+  assert.throws(
+    () => resolveReviewEvidence(current, reordered, original.taskId),
+    { code: "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH" },
+  );
+  delete evidence.objects[hash(fact)];
+  assert.throws(
+    () => resolveReviewEvidence(current, evidence, original.taskId),
+    { code: "REVIEW_EVIDENCE_SOURCE_MISSING" },
+  );
+});

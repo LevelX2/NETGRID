@@ -20,6 +20,11 @@ import { reconcileFirstAttemptUsage, type ObservedUsage } from "./execution.ts";
 import { hash, type SourceBundle } from "./sources.ts";
 import { buildReviewEvidence } from "./review-evidence.ts";
 import {
+  selectCardReferences,
+  type CardReferenceCorpus,
+  type CardReferenceRequest,
+} from "./reference-cards.ts";
+import {
   SetProjectRepository,
   type ArtifactRevision,
   type DesignActor,
@@ -90,6 +95,8 @@ export class StudioStore {
     setBriefHash: string;
   } | null;
   semanticRoles: { id: string; instructions: string }[];
+  referenceCorpus: CardReferenceCorpus | null;
+  referenceIndex: AgentInput["referenceCardIndex"];
   constructor(
     file: string,
     bundle: SourceBundle,
@@ -98,6 +105,7 @@ export class StudioStore {
       now?: () => number;
       pid?: number;
       runtimeRevision?: string;
+      cardReferences?: CardReferenceCorpus;
       designDefaults?: { body: string; hash: string; sourcePath: string };
       projectTarget?: {
         preferred: number;
@@ -115,6 +123,48 @@ export class StudioStore {
     this.semanticRoles = roles
       .map((role) => ({ id: role.id, instructions: role.instructions }))
       .sort((a, b) => a.id.localeCompare(b.id));
+    this.referenceCorpus = options.cardReferences ?? null;
+    this.referenceIndex = null;
+    if (this.referenceCorpus) {
+      const corpus = this.referenceCorpus;
+      const manifest = new Map(
+        bundle.manifest.map((source) => [
+          source.path.replace(/\\/g, "/"),
+          source.hash,
+        ]),
+      );
+      const titles = bundle.titles.filter(
+        (title) =>
+          !corpus.scope.excludedSources.includes(
+            title.sourcePath.replace(/\\/g, "/"),
+          ),
+      );
+      ensure(
+        path.resolve(corpus.repository) === path.resolve(bundle.repository) &&
+          corpus.cards.length === corpus.index.length &&
+          corpus.index.length === titles.length &&
+          corpus.cards.every(
+            (card) =>
+              manifest.get(card.source.path) === card.source.hash &&
+              titles.some(
+                (title) =>
+                  title.sourcePath.replace(/\\/g, "/") === card.source.path &&
+                  title.title === card.title,
+              ),
+          ),
+        "REFERENCE_CARDS_BINDING_MISMATCH",
+        "Gedruckter CardSpec-Korpus gehört nicht zum exakt gebundenen SourceBundle.",
+        409,
+      );
+      const selected = selectCardReferences(corpus, {
+        targetSlots: [],
+        textSources: [],
+      });
+      this.referenceIndex = Object.freeze({
+        corpusHash: corpus.hash,
+        index: selected.index,
+      });
+    }
     mkdirSync(path.dirname(file), { recursive: true });
     this.db = new DatabaseSync(file);
     this.projects = new SetProjectRepository(this.db);
@@ -983,11 +1033,16 @@ export class StudioStore {
           planHash: target.workflow?.planHash ?? null,
         };
       }),
-      protocol: protocolFor(
-        task.roleId === "review-acceptance"
-          ? "acceptance"
-          : task.workflow!.kind,
-      ),
+      protocol:
+        protocolFor(
+          task.roleId === "review-acceptance"
+            ? "acceptance"
+            : task.workflow!.kind,
+        ) +
+        (task.roleId !== "review-acceptance" &&
+        task.workflow!.kind === "planning"
+          ? " Jeder gezielte Auftrag bündelt höchstens drei Karten desselben technischen Kartentyps und derselben Seite. Teile typübergreifende Entwürfe und Fachprüfungen in mehrere Aufträge; globale Kombinationsprüfungen mit targetIds:[] dürfen sie gemeinsam betrachten. So bleiben die vollständigen Altset-Vergleichsbestände im Kontext der unabhängig prüfenden Modelle. Dies ist ein technischer Auftragszuschnitt, keine Einschränkung von Setthemen oder Kartenwechselwirkungen."
+          : ""),
       assignmentTarget: {
         preferred: workflow.targetSlots,
         ...workflow.slotRange,
@@ -1020,6 +1075,135 @@ export class StudioStore {
         })),
     };
   }
+  referenceInput(
+    task: Task,
+    input: AgentInput,
+  ): Pick<
+    AgentInput,
+    "referenceCardIndex" | "referenceCardFacts" | "referenceCardSelection"
+  > {
+    const corpus = this.referenceCorpus;
+    if (!corpus)
+      return {
+        referenceCardIndex: null,
+        referenceCardFacts: null,
+        referenceCardSelection: {
+          status: "not_configured",
+          reason:
+            "Gedruckter CardSpec-Korpus ist für diesen Store ausdrücklich nicht konfiguriert; keine Altset-Regel-/Kostenbelege bereitgestellt.",
+        },
+      };
+    if (task.roleId === "review-acceptance")
+      return {
+        referenceCardIndex: this.referenceIndex,
+        referenceCardFacts: null,
+        referenceCardSelection: {
+          status: "original_review_evidence",
+          corpusHash: corpus.hash,
+          reason:
+            "Ausschließlich exakte ursprüngliche Referenzfelder der Abnahmeziele aus reviewEvidence; keine aktuellen Ersatzfakten.",
+        },
+      };
+    const project = input.project;
+    const targetIds = task.workflow?.targetIds ?? [];
+    const skeleton = project?.artifacts.find(
+      (artifact) => artifact.content.kind === "set_skeleton",
+    )?.content;
+    const slots =
+      skeleton?.kind === "set_skeleton"
+        ? skeleton.slots.filter((slot) => slot.state === "active")
+        : [];
+    const targetSlots: CardReferenceRequest["targetSlots"] = targetIds.map(
+      (id) => {
+        const slot = slots.find((slot) => `card:${slot.id}` === id);
+        ensure(
+          slot,
+          "REFERENCE_CARDS_SLOT_UNBOUND",
+          `Gedruckte Vergleichstypen benötigen einen gebundenen aktiven Slot: ${id}.`,
+          409,
+        );
+        return { id: slot.id, side: slot.side, cardType: slot.cardType };
+      },
+    );
+    const textSources: { label: string; text: string }[] = [];
+    const append = (label: string, value: unknown): void => {
+      if (typeof value === "string") {
+        if (value.trim()) textSources.push({ label, text: value });
+      } else if (Array.isArray(value))
+        value.forEach((item, index) => append(`${label}[${index}]`, item));
+      else if (value && typeof value === "object")
+        for (const [key, item] of Object.entries(value))
+          append(`${label}.${key}`, item);
+    };
+    append("task.objective", task.objective);
+    append("task.feedback", input.feedback);
+    append("setBrief.body", input.setBrief.body);
+    for (const card of input.inspirationCards ?? [])
+      append(`inspirationCards:${card.id}.body`, card.body);
+    if (project) {
+      const activeIds = new Set(slots.map((slot) => `card:${slot.id}`));
+      append("project.goal", project.project.goal);
+      for (const [collection, artifacts] of [
+        ["artifacts", project.artifacts],
+        ["proposals", project.proposals],
+        ["predecessors", project.predecessors],
+      ] as const) {
+        for (const artifact of artifacts) {
+          const content = artifact.content;
+          const prefix = `project.${collection}:${artifact.id}`;
+          if (content.kind === "card") {
+            if (
+              targetIds.length
+                ? targetIds.includes(artifact.artifactId)
+                : activeIds.has(artifact.artifactId) ||
+                  collection === "predecessors"
+            ) {
+              append(`${prefix}.texts`, content.texts);
+              append(`${prefix}.designNotes`, content.designNotes);
+            }
+          } else
+            for (const slot of content.slots.filter(
+              (slot) =>
+                slot.state === "active" &&
+                (!targetIds.length || targetIds.includes(`card:${slot.id}`)),
+            )) {
+              append(`${prefix}.slot:${slot.id}.function`, slot.function);
+              append(
+                `${prefix}.slot:${slot.id}.complexityTarget`,
+                slot.complexityTarget,
+              );
+              append(`${prefix}.slot:${slot.id}.deckIdeas`, slot.deckIdeas);
+            }
+        }
+      }
+      for (const issue of project.issues.filter(
+        (issue) =>
+          !targetIds.length ||
+          !issue.targets.length ||
+          issue.targets.some((id) => targetIds.includes(id)),
+      ))
+        append(`project.issue:${issue.id}`, issue.message);
+      for (const macro of project.macroEvidence?.tasks ?? [])
+        append(`project.macro:${macro.id}`, macro.result);
+    } else append("card", input.card);
+    if (Array.isArray(input.dependencies))
+      for (const [index, dependency] of input.dependencies.entries())
+        if (dependency && typeof dependency === "object") {
+          const value = dependency as { objective?: unknown; result?: unknown };
+          append(`dependencies[${index}].objective`, value.objective);
+          append(`dependencies[${index}].result`, value.result);
+        }
+    const selection = selectCardReferences(corpus, {
+      targetSlots,
+      textSources,
+    });
+    const { index: _index, cards, ...metadata } = selection;
+    return {
+      referenceCardIndex: this.referenceIndex,
+      referenceCardFacts: cards,
+      referenceCardSelection: { status: "selected", ...metadata },
+    };
+  }
   finishProjectAuthor(
     state: State,
     task: Task,
@@ -1040,6 +1224,27 @@ export class StudioStore {
         envelope,
         this.projectPlanContext(state, workflow),
       );
+      const slots = this.projectHeads(workflow).flatMap((artifact) =>
+        artifact.content.kind === "set_skeleton" ? artifact.content.slots : [],
+      );
+      for (const planned of assessment.plan.tasks) {
+        const groups = planned.targetIds.map((id) => {
+          const slot = slots.find((slot) => `card:${slot.id}` === id);
+          ensure(
+            slot,
+            "PROJECT_PLAN_SLOT_UNBOUND",
+            "Gezielter Auftrag benötigt einen gebundenen Kartenplatz.",
+            409,
+          );
+          return `${slot.side}:${slot.cardType}`;
+        });
+        ensure(
+          new Set(groups).size <= 1,
+          "PROJECT_PLAN_REFERENCE_SCOPE",
+          `${planned.key}: Gezielte Kartenpakete nach Seite und technischem Kartentyp aufteilen; sämtliche Vergleichsfakten bleiben vollständig. Globale Kombinationen separat prüfen.`,
+          422,
+        );
+      }
       // Persist the normalized plan that was actually assessed. The batch map
       // remains part of the original input/output evidence and later validation.
       meta.plan = { ...envelope, plan: assessment.plan };
@@ -2895,9 +3100,19 @@ export class StudioStore {
           ),
       );
       if (!task && !tasks.some((t) => t.status === "running")) {
-        const pending = tasks
+        const submitted = tasks.filter(
+          (t) => t.roleId !== "review-acceptance" && t.status === "submitted",
+        );
+        // A project review covers one explicit card package. Different type
+        // packs retain their full original evidence in separate review jobs.
+        const firstWorkflow = submitted[0]?.workflow;
+        const pending = submitted
           .filter(
-            (t) => t.roleId !== "review-acceptance" && t.status === "submitted",
+            (candidate) =>
+              !firstWorkflow ||
+              (candidate.workflow?.projectId === firstWorkflow.projectId &&
+                JSON.stringify([...candidate.workflow.targetIds].sort()) ===
+                  JSON.stringify([...firstWorkflow.targetIds].sort())),
           )
           .slice(0, 8);
         if (pending.length) {
@@ -2994,6 +3209,25 @@ export class StudioStore {
         };
       });
       const input: AgentInput = {
+        inspirationCards: task.workflow
+          ? state.cards.map(
+              ({ id, title, side, group, sourcePath, hash, body }) => ({
+                id,
+                title,
+                side,
+                group,
+                sourcePath,
+                hash,
+                body,
+              }),
+            )
+          : null,
+        referenceCardIndex: null,
+        referenceCardFacts: null,
+        referenceCardSelection: {
+          status: "not_configured",
+          reason: "Referenzquellen werden vor der Vergabe gebunden.",
+        },
         ...(workflow?.runId === state.run.id && task.workflow
           ? { project: this.projectInput(state, task, workflow) }
           : {}),
@@ -3053,7 +3287,9 @@ export class StudioStore {
           role.id === "naming-editor" ||
           (task.workflow && role.id === "set-reviewer")
             ? {
-                registry: this.bundle.titles,
+                registry: this.referenceCorpus
+                  ? { field: "referenceCardIndex" }
+                  : this.bundle.titles,
                 candidates: task.workflow
                   ? this.projectOverview(state, workflow!)
                   : state.cards.map((c) => ({
@@ -3119,6 +3355,39 @@ export class StudioStore {
                 ),
               },
       };
+      try {
+        Object.assign(input, this.referenceInput(task, input));
+      } catch (error) {
+        if (
+          !(error instanceof StudioError) ||
+          !error.code.startsWith("REFERENCE_CARDS_")
+        )
+          throw error;
+        task.attempt--;
+        task.status = "failed";
+        task.startedAt = null;
+        task.attemptToken = null;
+        task.leaseUntil = null;
+        task.error = { code: error.code, message: error.message };
+        if (workflow && task.workflow)
+          this.projectAttention(
+            state,
+            workflow,
+            `${error.code}: ${error.message}`,
+          );
+        else {
+          this.chargeTime(state);
+          state.chargedAt = null;
+          state.run!.status = "attention";
+          state.run!.reason = `${error.code}: ${error.message}`;
+        }
+        this.event(
+          "task.input_blocked",
+          task.id,
+          `${error.code}: ${error.message}`,
+        );
+        return null;
+      }
       if (task.roleId === "review-acceptance") {
         try {
           const originals = task.reviewOf.map((id) => {
@@ -3153,7 +3422,10 @@ export class StudioStore {
               ([field]) => field !== "reviewEvidence",
             ),
           );
-          input.reviewEvidence = buildReviewEvidence(sharedFields, originals);
+          input.reviewEvidence = buildReviewEvidence(sharedFields, originals, [
+            "project",
+            "referenceCardFacts",
+          ]);
         } catch (error) {
           if (
             !(error instanceof StudioError) ||
