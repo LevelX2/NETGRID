@@ -530,6 +530,18 @@ keine aktive Testsetumsetzung.
 Diese Prüfung liest belegbare AST-Literale; sie führt keine CardSpec oder
 Engine aus und ersetzt keinen ausgeführten Regeltest.
 
+Der ausführbare lokale Spieltestadapter ist
+`scripts/run-set-design-playtest.ts`. Sein Auftrag
+`netgrid.set-design-playtest-assignment.v2` hält jedes vollständige Deck
+einmal unter `decks`; Varianten verweisen mit `runnerDeckId` und
+`corpDeckId` darauf. Damit können Testkarten auf beiden Seiten geprüft und
+unveränderte Gegnerdecks geteilt werden. Fehlende, seitenfalsche, doppelte
+oder unbenutzte Deckbindungen werden abgelehnt. Jede Partie, jeder
+Actorinput und jeder Registryeintrag ist an die exakten Decksnapshots und
+den archivierten Quellstand gebunden. Der Bericht ordnet Paarung, Variante
+und beide Deck-IDs mit Hashes ausdrücklich zu. Tatsächliche Kartennutzung
+und bloße Deckanwesenheit bleiben getrennte Nachweise.
+
 Illustrationen beginnen parallel, sobald Motiv und grobe Funktion tragfähig
 sind. Zahlen und kleinere Regeländerungen erfordern nicht automatisch ein
 neues Bild; eine wesentliche Motivänderung benötigt eine erneute Prüfung.
