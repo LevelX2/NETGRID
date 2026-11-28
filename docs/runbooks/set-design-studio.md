@@ -564,6 +564,23 @@ ist davon getrennt. Ein bereits geöffnetes Dokument benötigt nach einer
 neuen UI-Veröffentlichung einmal einen vollständigen Reload, bevor dessen
 neuer Buttonhandler verfügbar ist.
 
+Nach einer unterbrochenen Live-Verbindung stellt der Client Sitzung und
+CSRF-Kennung erneut über den bestehenden Sitzungsendpunkt her und öffnet
+anschließend einen neuen Ereignisstream. Ein einzelner Wiederverbindungsweg
+staffelt fehlgeschlagene Versuche von einer bis höchstens 15 Sekunden zurück.
+Antworten und Leseanfragen der vorherigen Verbindung dürfen den neuen Stand
+nicht überschreiben. Bis zur bestätigten aktuellen Antwort bleibt die
+Anzeige als veraltet gekennzeichnet und Schreiben gesperrt. Unterbrochene
+Schreibbefehle werden dadurch nicht automatisch wiederholt.
+Verspätete Fehlerantworten eines alten Schreibbefehls dürfen eine inzwischen
+bestätigte neue Verbindung oder deren CSRF-Kennung nicht entwerten; der
+Ausgang des alten Befehls bleibt davon getrennt sichtbar.
+
+Beim Verlassen der Seite wird der Stream geschlossen; die Rückkehr aus dem
+mobilen Seitenzwischenspeicher eröffnet die Verbindung erneut. Eine nach
+einem Controllerneustart ungültige Sitzung erfordert damit keinen manuellen
+Reload des schon aktuellen Clients.
+
 Die Kartenübersicht trennt die importierten Vorentwürfe, aktuelle Vorschläge
 und ausdrücklich übernommene Setkarten. Eine Anzeige wie `0 von 60` zählt
 ausschließlich die übernommene Belegung des Setgerüsts. Sie darf vorhandene
