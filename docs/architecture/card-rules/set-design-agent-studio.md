@@ -351,8 +351,11 @@ Review- und Entscheidungsartefakte. Für die Monitoringfunktion wird weder ein
 vollständiger interner Gedankenstrom vorausgesetzt noch eine nicht vorhandene
 Sitzungseinsicht behauptet.
 
-Kommentare werden an Karte, Fassung oder Setbrief gebunden und dem
-Koordinator als konkrete Aufgabe zugeordnet. Folgende Eingriffe sind
+Kommentare werden mit ihrem Karten- oder Setbezug gespeichert. Sie ändern
+derzeit keinen laufenden Auftrag und werden noch nicht automatisch als
+Richtungsvorgabe an den Koordinator weitergegeben. Für einen verbindlichen
+Eingriff übernimmt die Chatleitung den Kommentar in eine ausdrücklich
+gebundene Aufgaben- oder Briefänderung. Folgende weitere Eingriffe sind
 vorgesehen:
 
 - Eine Karte zurückstellen, eine gezielte Überarbeitung verlangen oder eine
@@ -450,13 +453,16 @@ Auftragsstand. Eine ausdrückliche Pause, ein verbrauchtes Budget oder eine
 ausstehende Nutzerentscheidung dürfen durch den Neustart nicht aufgehoben
 werden. Solche Zustände erscheinen mit konkretem Grund in der Statusanzeige.
 
-Native Subagenten eignen sich weiterhin für begrenzte parallele Aufträge
-innerhalb eines Workers. Ihre Zahl wird anhand der tatsächlich verfügbaren
-Umgebung begrenzt. In der hier geprüften Sitzung stehen insgesamt vier
-Agentenplätze einschließlich Hauptagent bereit. Das ist keine allgemeine
-Codex-Grenze und keine Zusage für einen späteren SDK-Host. Fachrollen laufen
-deshalb bei Bedarf in mehreren Wellen. Die bloße Zahl benannter Rollen wird
-nicht mit der Zahl gleichzeitig verfügbarer Agenten verwechselt.
+Die im Chat angezeigten nativen Unteragenten unterstützen den Studioaufbau
+und begrenzte Umsetzungs- oder Prüfaufträge. In der hier geprüften Sitzung
+stehen vier solcher Agentenplätze einschließlich Hauptagent bereit. Die
+Studioworker sind dagegen eigene, vom lokalen Controller gestartete
+Codex-SDK-Sitzungen. Sie belegen keine dieser Chat-Unteragentenplätze und
+können bei laufendem Rechner und Controller nach Ende des Chats
+weiterarbeiten. Ihr eigener aktueller Pool erlaubt höchstens drei parallele
+Aufträge. Gemeinsame Nutzungs- und technische Grenzen gelten weiterhin.
+Fachrollen laufen bei Bedarf in mehreren Wellen; Rollenanzahl, Sitzungsanzahl
+und gleichzeitige Ausführung bleiben unterscheidbar.
 
 ## Werkzeuge, Isolation und Autorität der Quellen
 
