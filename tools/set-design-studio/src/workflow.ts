@@ -7,6 +7,7 @@ import type {
   SetProject,
 } from "./set-project.ts";
 import {
+  DESIGN_TEXT_LIMITS,
   validateSetArtifactContent,
   type SetArtifactContent,
 } from "./set-project.ts";
@@ -307,14 +308,32 @@ export function artifactEnvelope(result: WorkerResult): ArtifactEnvelope {
     "set_artifact_batch erwartet.",
     422,
   );
-  const artifacts = list(value.artifacts).map((entry) => {
+  const artifacts = list(value.artifacts).map((entry, index) => {
     const item = object(entry, ["predecessorRevisionId", "content"]);
+    let content: SetArtifactContent;
+    try {
+      content = validateSetArtifactContent(item.content);
+    } catch (error) {
+      // This boundary owns only the newly authored payload, never stored
+      // project/source evidence. Do not globally reclassify SetProject errors.
+      if (
+        !(error instanceof StudioError) ||
+        error.status !== 422 ||
+        !error.code.startsWith("SET_PROJECT_")
+      )
+        throw error;
+      throw new StudioError(
+        "PROJECT_ENVELOPE_INVALID",
+        `proposal.body.artifacts[${index}].content: ${error.code}: ${error.message}`,
+        422,
+      );
+    }
     return {
       predecessorRevisionId:
         item.predecessorRevisionId === null
           ? null
           : text(item.predecessorRevisionId, 160),
-      content: validateSetArtifactContent(item.content),
+      content,
     };
   });
   ensure(
@@ -503,7 +522,7 @@ export function protocolFor(kind: WorkflowTask["kind"] | "acceptance"): string {
   if (kind === "planning")
     return `Liefere proposal.body als JSON {kind:'work_plan',plan:{binding,tasks:[{key,roleId,targetIds,kind:'theory'|'documentation',objective,acceptanceCriteria,dependsOn}]}}. Verwende exakt project.planning.binding. 1..32 konkrete Aufgaben; für diesen Plan sind bis zu ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen in proposal.body erlaubt. Designer-Systeme, Spielerlebnis und Welt über den Projektverlauf beteiligen; Wesentliche offene Setbefunde zuerst oder mit ihren passenden Anker-/Kombinationspaketen bearbeiten; normale Funktionen und fehlende aktive Slots bleiben Pflicht. Pro Designerjob 1..3 explizite Karten; targetIds ist die einzige Zielquelle: [] für global, [id] für Einzelkarte, 1..3 IDs für Kartenpakete. Je Designpaket abhängige rules-editor- (Regeln und DE/EN-Semantik), naming-editor- und balance-reviewer-Aufträge (ausschließlich theoretischer Balance-/Deckbeitrag) mit denselben Targets. Fehlende aktuelle Fachreviews darfst du gezielt ohne erneuten Designauftrag nachholen. Globale Setprüfung wird notfalls vom Controller ergänzt. Keine frei geplanten review-acceptance-Jobs, Bilder, Codeausführung oder Partien. Leerer Plan oder Wiederholung ohne fachlichen Fortschritt ist kein Abschluss.`;
   if (kind === "design")
-    return "Liefere proposal.body als JSON {kind:'set_artifact_batch',artifacts:[{predecessorRevisionId,content:{kind:'card',slotId,side,cardType,characteristics,texts:{de:{title,subtitle,rulesText},en:{title,subtitle,rulesText}},designNotes}}]}. Nur die expliziten targetIds, maximal drei Karten. characteristics: installCost,rezCost,playCost,trashCost,memoryCost,advancementRequirement,agendaPoints jeweils nichtnegative Ganzzahl oder null; strength:null|{kind:'fixed',value}|{kind:'variable_design',note}; subtypes[] und unique:boolean. Zahlenheader einmal sprachneutral. Beide Regeltexte dürfen gemeinsam leer sein, wenn fachlich wirklich leer. Eltern/Vorgänger aus übernommenen oder zurückgegebenen Artefakten übernehmen. Keine Gates oder Ausführungsbehauptungen. localizations bleibt null, da jede Kartenrevision beide Sprachen selbst enthält.";
+    return `Liefere proposal.body als JSON {kind:'set_artifact_batch',artifacts:[{predecessorRevisionId,content:{kind:'card',slotId,side,cardType,characteristics,texts:{de:{title,subtitle,rulesText},en:{title,subtitle,rulesText}},designNotes}}]}. Nur die expliziten targetIds, maximal drei Karten. characteristics: installCost,rezCost,playCost,trashCost,memoryCost,advancementRequirement,agendaPoints jeweils nichtnegative Ganzzahl oder null; strength:null|{kind:'fixed',value}|{kind:'variable_design',note}; subtypes[] und unique:boolean. Zahlenheader einmal sprachneutral. Feldgrenzen pro Karte: title höchstens ${DESIGN_TEXT_LIMITS.title}, subtitle höchstens ${DESIGN_TEXT_LIMITS.subtitle} Zeichen oder null, rulesText je Sprache höchstens ${DESIGN_TEXT_LIMITS.rulesText}, designNotes höchstens ${DESIGN_TEXT_LIMITS.designNotes} Zeichen. title und designNotes benötigen konkreten nicht leeren Text. Beide Regeltexte dürfen gemeinsam leer sein, wenn fachlich wirklich leer. Das gesamte proposal.body einschließlich JSON-Hülle bleibt innerhalb von ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen; alle Targets und fachlichen Kriterien bleiben vollständig. Eltern/Vorgänger aus übernommenen oder zurückgegebenen Artefakten übernehmen. Keine Gates oder Ausführungsbehauptungen. localizations bleibt null, da jede Kartenrevision beide Sprachen selbst enthält.`;
   if (kind === "acceptance")
     return "Neben reviewDecisions ist für Artefakt-/Plan-Autorenleistung eine AUSDRÜCKLICHE Inhaltsentscheidung nötig. proposal.body ist JSON {kind:'design_revision_commits',revisionDecisions:[{taskId,inputHash,revisionId,revisionHash,decision:'commit'|'return'|'block',reason}],planDecisions:[{taskId,inputHash,planHash,decision,reason}]}. Bei reviewDecisions.accept oder changes_requested jedes Artefaktziel vollständig entscheiden; changes_requested verlangt return oder block, nie commit. Bei accept darf die Inhaltsentscheidung trotzdem return/block sein. Nur die expliziten project.reviewTargets. Ein fachlicher Rückgabegrund ist return, fehlende Prüfgrundlage block. Bei reviewDecisions.blocked wegen fehlender Originalnachweise darfst du diese Inhaltsentscheidungen auslassen: das ist kein Autorenfehler. Keine Actor-Metadaten erfinden; der Controller bindet sie aus gespeicherten Tasks. Commit gilt nur design_only und nur bei angenommener Prüfleistung. Wenn kein Ziel Artefakte/Plan besitzt, proposal=null. Reviewleistungsannahme allein übernimmt nichts.";
   return "Prüfe den gebundenen kanonischen Stand und die expliziten Vorschläge aus project.proposals. Berichte konkrete Änderungen/Befunde; keine Dateien, Produktgates, Bilder oder Partien ausführen. Normalerweise proposal=null. Zum ausdrücklichen Belegen einer offenen Befunderledigung: proposal.body als JSON {kind:'set_issue_resolutions',revisionHashes:[...],resolutions:[{issueId,decision:'resolved'|'open',evidence}]}. Binde jede IssueID und sämtliche tatsächlich geprüften aktuellen Revisionshashes aus project.artifacts/project.proposals (pro artifactId gilt der Vorschlag, sonst der Head; bei targetIds nur diese Karten). evidence nennt die konkret nachgearbeitete Regel, das Ankerdossier, Kombistellung oder Namenspaar samt Fundort. Lokale Befunde darf nur dieselbe Fachrolle mit allen betroffenen Slots entscheiden; globale Makrobefunde nur ein globaler set-reviewer mit sämtlichen geprüften Heads, niemals ein Teilkartenpass. resolved erfordert pass; bloßer pass schließt keinen Befund. Keine eigenmächtigen Artefaktübernahmen. not_evaluated ist keine Setfreigabe.";

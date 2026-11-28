@@ -20,6 +20,7 @@ import {
   type SetProjectSettings,
   type SetSlot,
 } from "../src/set-project.ts";
+import { StudioError, isRepairableSubmissionError } from "../src/validation.ts";
 
 const hash = (letter: string) => letter.repeat(64);
 const actor = (roleId = "designer-systems"): DesignActor => ({
@@ -87,6 +88,42 @@ const card = (
     en: { title: "Boreas", subtitle: null, rulesText: "End the run." },
   },
   designNotes: "Funktion im Set; noch kein Engine- oder Balancenachweis.",
+});
+
+test("Designtextgrenzen bleiben unverändert und benennen Feld, tatsächliche Länge und Grenze", () => {
+  const content = card();
+  content.designNotes = "x".repeat(12000);
+  assert.equal(validateSetArtifactContent(content).kind, "card");
+  content.designNotes = "x".repeat(12556);
+  assert.throws(
+    () => validateSetArtifactContent(content),
+    (error: unknown) => {
+      assert.ok(error instanceof StudioError);
+      assert.equal(error.code, "SET_PROJECT_INVALID_TEXT");
+      assert.match(error.message, /designNotes.*12000.*12556/);
+      assert.equal(
+        isRepairableSubmissionError(error),
+        false,
+        "Der Repositoryvalidator darf beschädigte Quellen nicht als Agentenantwort umdeuten.",
+      );
+      return true;
+    },
+  );
+  content.designNotes = "Begründung bleibt erhalten.";
+  content.texts.en.title = " ";
+  assert.throws(() => validateSetArtifactContent(content), /texts\.en\.title/);
+  content.texts.en.title = "Boreas";
+  content.texts.de.subtitle = "x".repeat(251);
+  assert.throws(
+    () => validateSetArtifactContent(content),
+    /texts\.de\.subtitle.*250.*251/,
+  );
+  content.texts.de.subtitle = null;
+  content.texts.en.rulesText = "x".repeat(30001);
+  assert.throws(
+    () => validateSetArtifactContent(content),
+    /texts\.en\.rulesText.*30000.*30001/,
+  );
 });
 function tx<T>(db: DatabaseSync, action: () => T): T {
   db.exec("BEGIN IMMEDIATE");

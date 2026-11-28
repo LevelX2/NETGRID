@@ -15,12 +15,14 @@ import type {
 import { StudioController } from "../src/controller.ts";
 import { StudioStore } from "../src/store.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
-import { StudioError } from "../src/validation.ts";
+import { StudioError, isRepairableSubmissionError } from "../src/validation.ts";
 import { resolveReviewEvidence } from "../src/review-evidence.ts";
 import {
   assessProjectPlan,
+  artifactEnvelope,
   cardReviewRoles,
   designerRoles,
+  protocolFor,
 } from "../src/workflow.ts";
 import type {
   ArtifactRevision,
@@ -229,6 +231,40 @@ function card(id: string): SetArtifactContent {
     designNotes: "Normale einfache Funktionskarte mit begrenztem Deckbeitrag.",
   };
 }
+
+test("Ein ungültiges Autorenfeld erhält seinen genauen Batchpfad und nur an der Einreichungsgrenze eine Korrektur", () => {
+  const invalid = card("card:s2");
+  assert.equal(invalid.kind, "card");
+  if (invalid.kind !== "card") throw new Error("Expected card");
+  invalid.designNotes = "x".repeat(12556);
+  const submitted = result({
+    kind: "set_artifact_batch",
+    artifacts: [
+      { predecessorRevisionId: null, content: card("card:s1") },
+      { predecessorRevisionId: null, content: invalid },
+    ],
+  });
+  assert.throws(
+    () => artifactEnvelope(submitted),
+    (error: unknown) => {
+      assert.ok(error instanceof StudioError);
+      assert.equal(error.code, "PROJECT_ENVELOPE_INVALID");
+      assert.match(
+        error.message,
+        /proposal\.body\.artifacts\[1\]\.content.*designNotes.*12000.*12556/,
+      );
+      assert.equal(isRepairableSubmissionError(error), true);
+      return true;
+    },
+  );
+  assert.equal(
+    invalid.designNotes.length,
+    12556,
+    "Kein Abschneiden der Antwort.",
+  );
+  assert.match(protocolFor("design"), /designNotes höchstens 12000 Zeichen/);
+  assert.match(protocolFor("design"), /gesamte proposal\.body.*24000 Zeichen/);
+});
 class FakeTeam implements AgentAdapter {
   inputs: AgentInput[] = [];
   change: ((input: AgentInput, output: WorkerResult) => WorkerResult) | null =
@@ -401,6 +437,135 @@ async function drive(
   );
   return controller;
 }
+
+class DesignTextRepairTeam extends FakeTeam {
+  rejectedTaskId: string | null = null;
+  alwaysInvalid = false;
+  repairs: { input: AgentInput; repair: SubmissionRepair }[] = [];
+  override async execute(
+    input: AgentInput,
+    session: string | null,
+    callbacks: { session: (id: string) => void },
+    signal: AbortSignal,
+    repair?: SubmissionRepair,
+  ): Promise<WorkerOutput> {
+    const output = await super.execute(input, session, callbacks, signal);
+    if (
+      input.project!.taskKind === "design" &&
+      (!this.rejectedTaskId || this.rejectedTaskId === input.task.id)
+    ) {
+      this.rejectedTaskId = input.task.id;
+      if (repair) {
+        this.repairs.push({ input: structuredClone(input), repair });
+        assert.equal(
+          repair.rejection.diagnostic.code,
+          "PROJECT_ENVELOPE_INVALID",
+        );
+        assert.match(
+          repair.rejection.diagnostic.message,
+          /artifacts\[0\]\.content.*designNotes.*12000.*12556/,
+        );
+      }
+      if (!repair || this.alwaysInvalid) {
+        const envelope = JSON.parse(output.result.proposal!.body);
+        envelope.artifacts[0].content.designNotes = "x".repeat(12556);
+        output.result.proposal!.body = JSON.stringify(envelope);
+      }
+    }
+    return { ...output, rawResponse: JSON.stringify(output.result) };
+  }
+}
+
+test("Überlanger Kartentext wird im selben gebundenen Autorenversuch korrigiert und unabhängig geprüft", async (t) => {
+  const { store } = fixture(t);
+  command(store, "start_project");
+  const team = new DesignTextRepairTeam();
+  await drive(
+    store,
+    team,
+    () =>
+      !!team.rejectedTaskId &&
+      store
+        .snapshot()
+        .tasks.some(
+          (task) =>
+            task.id === team.rejectedTaskId && task.status === "submitted",
+        ),
+  );
+  const task = store
+    .snapshot()
+    .tasks.find((task) => task.id === team.rejectedTaskId)!;
+  assert.equal(task.attempt, 1);
+  assert.equal(task.acceptance, null);
+  assert.equal(
+    task.workflow!.designAttempts,
+    1,
+    "Nur die gültige Autorenfassung zählt.",
+  );
+  assert.equal(team.repairs.length, 1);
+  const inputs = team.inputs.filter((input) => input.task.id === task.id);
+  assert.equal(inputs.length, 2);
+  assert.deepEqual(inputs[0], inputs[1]);
+  const rejection = store.rejectedSubmissions(task.id, 1)[0]!;
+  assert.equal(rejection.inputHash, task.inputHash);
+  assert.equal(rejection.sessionId, task.sessionId);
+  const original = JSON.parse(JSON.parse(rejection.response).proposal.body);
+  assert.equal(original.artifacts[0].content.designNotes.length, 12556);
+  assert.equal(task.workflow!.proposedRevisionIds.length, 1);
+  assert.equal(store.snapshot().setProject!.counts.cards, 0);
+  assert.notEqual(store.snapshot().run!.status, "attention");
+  await drive(
+    store,
+    team,
+    () => store.snapshot().setProject!.counts.cards === 1,
+  );
+  const accepted = store
+    .runDetail(task.runId)
+    .tasks.find((item) => item.id === task.id)!;
+  assert.equal(accepted.acceptance!.decision, "accept");
+  assert.notEqual(accepted.acceptance!.reviewerSessionId, task.sessionId);
+});
+
+test("Ausgeschöpfte Kartentextkorrekturen blockieren lokal ohne neue Autoren- oder Ersatzschleife", async (t) => {
+  const { store } = fixture(t);
+  command(store, "start_project");
+  const team = new DesignTextRepairTeam();
+  team.alwaysInvalid = true;
+  const controller = await drive(
+    store,
+    team,
+    () =>
+      !!team.rejectedTaskId &&
+      store
+        .snapshot()
+        .tasks.some(
+          (task) => task.id === team.rejectedTaskId && task.status === "failed",
+        ),
+  );
+  const task = store
+    .snapshot()
+    .tasks.find((task) => task.id === team.rejectedTaskId)!;
+  assert.equal(task.attempt, 1);
+  assert.equal(task.workflow!.designAttempts, 0);
+  assert.equal(task.workflow!.proposedRevisionIds.length, 0);
+  assert.equal(task.submissionBlock!.taskId, task.id);
+  assert.equal(team.repairs.length, 2);
+  assert.equal(store.snapshot().run!.status, "running");
+  assert.equal(store.snapshot().setProject!.status, "active");
+  assert.equal(store.snapshot().setProject!.counts.cards, 0);
+  assert.deepEqual(
+    store.rejectedSubmissions(task.id, 1).map((r) => r.correctionRequested),
+    [true, true, false],
+  );
+  for (let i = 0; i < 2; i++) {
+    controller.tick();
+    await settle(controller);
+  }
+  assert.equal(
+    team.inputs.filter((input) => input.task.id === task.id).length,
+    3,
+  );
+});
 
 test("Ein Fake-Team liefert ohne manuelle Folgerunde einen vollständigen mehrstufigen Theorieentwurf", async (t) => {
   const { store } = fixture(t, true);

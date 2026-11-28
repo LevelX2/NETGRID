@@ -85,6 +85,12 @@ export type SetArtifactContent =
       texts: { de: LocaleText; en: LocaleText };
       designNotes: string;
     };
+export const DESIGN_TEXT_LIMITS = Object.freeze({
+  title: 160,
+  subtitle: 250,
+  rulesText: 30000,
+  designNotes: 12000,
+});
 export type ArtifactRevision = {
   id: string;
   projectId: string;
@@ -181,11 +187,11 @@ function object(
     );
   return value as Record<string, unknown>;
 }
-function text(value: unknown, max = 12000): string {
+function text(value: unknown, max = 12000, field = "text"): string {
   check(
     typeof value === "string" && value.trim().length > 0 && value.length <= max,
     "INVALID_TEXT",
-    "Konkreter nicht leerer Text innerhalb der Feldlänge erforderlich.",
+    `${field}: nicht leerer Text mit höchstens ${max} Zeichen erforderlich; erhalten: ${typeof value === "string" ? `${value.length} Zeichen` : typeof value}.`,
   );
   return value;
 }
@@ -327,16 +333,20 @@ function settings(value: unknown): SetProjectSettings {
     ]),
   };
 }
-function locale(value: unknown): LocaleText {
+function locale(value: unknown, field: string): LocaleText {
   const data = object(value, ["title", "subtitle", "rulesText"]);
   check(
-    typeof data.rulesText === "string" && data.rulesText.length <= 30000,
+    typeof data.rulesText === "string" &&
+      data.rulesText.length <= DESIGN_TEXT_LIMITS.rulesText,
     "INVALID_TEXT",
-    "Regeltext muss als String vorliegen; fachlich leere Regeln sind erlaubt.",
+    `${field}.rulesText: String mit höchstens ${DESIGN_TEXT_LIMITS.rulesText} Zeichen erforderlich; fachlich leere Regeln sind erlaubt. Erhalten: ${typeof data.rulesText === "string" ? `${data.rulesText.length} Zeichen` : typeof data.rulesText}.`,
   );
   return {
-    title: text(data.title, 160),
-    subtitle: data.subtitle === null ? null : text(data.subtitle, 250),
+    title: text(data.title, DESIGN_TEXT_LIMITS.title, `${field}.title`),
+    subtitle:
+      data.subtitle === null
+        ? null
+        : text(data.subtitle, DESIGN_TEXT_LIMITS.subtitle, `${field}.subtitle`),
     rulesText: data.rulesText,
   };
 }
@@ -441,8 +451,8 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
     "Nur Setgerüst und Kartenfassungen werden unterstützt.",
   );
   const texts = object(data.texts, ["de", "en"]);
-  const de = locale(texts.de),
-    en = locale(texts.en);
+  const de = locale(texts.de, "texts.de"),
+    en = locale(texts.en, "texts.en");
   check(
     (de.subtitle === null) === (en.subtitle === null),
     "INCOMPLETE_LOCALIZATION",
@@ -461,7 +471,11 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
     cardType: choice(data.cardType, CARD_TYPES[side]),
     characteristics: characteristics(data.characteristics),
     texts: { de, en },
-    designNotes: text(data.designNotes),
+    designNotes: text(
+      data.designNotes,
+      DESIGN_TEXT_LIMITS.designNotes,
+      "designNotes",
+    ),
   };
 }
 function artifactId(content: SetArtifactContent): string {

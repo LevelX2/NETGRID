@@ -220,7 +220,11 @@ Autorenaufträgen enthält `proposal.body` den vollständigen Entwurf oder Plan
 samt fachlicher Begründung; `summary` bietet nur knappe Orientierung und
 offene Punkte. Kartentexte, DesignNotes und Kostenvergleiche werden nicht als
 zweiter Vollbericht wiederholt. Bei Fachreviews enthält dagegen `summary`
-den vollständigen Prüfbericht. Es gibt keine feste Wortzahl; alle Targets
+den vollständigen Prüfbericht. Eine unabhängige Abnahme liefert einen knappen,
+vollständigen Abnahmebericht mit konkreten Entscheidungsgründen, ohne die
+gesamte Fachprüfung erneut zu schreiben. DesignNotes dienen als vollständiges
+Designerbriefing für Funktion, Kosten, Kombinationen, Gegenspiel und offene
+Fragen; sie nehmen keine späteren Fachprüfberichte vorweg. Es gibt keine feste Wortzahl; alle Targets
 und Prüfkriterien bleiben verbindlich. Höchstens vier Befunde und die
 24.000 Zeichen in `proposal.body` gelten weiterhin für SDK-Schema,
 Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme.
@@ -483,6 +487,14 @@ zwei technische Korrekturen; sie verbrauchen keine fachlichen
 Autorenversuche. Originalantwort, Diagnose und Verbrauch jeder Einreichung
 bleiben erhalten. Ein fehlender Quellen-, Ausführungs- oder
 Unabhängigkeitsnachweis ist keine Erlaubnis zur technischen Korrektur.
+
+Der Entwurfsauftrag nennt die bestehenden Feldgrenzen einschließlich
+12.000 Zeichen pro DesignNotes und 24.000 Zeichen für das gesamte
+`proposal.body`-JSON. Der Artefaktvalidator benennt bei Textfehlern Feld,
+tatsächliche Länge und Grenze. Ausschließlich die neue, noch nicht
+angenommene Autorenhülle wird an ihrer Einreichungsgrenze als korrigierbar
+klassifiziert. Dieselben Fehler beim Lesen von Quellen oder gespeicherten
+Artefakten werden dadurch nicht zu Agentenfehlern umgedeutet.
 
 Bei Abnahmen bindet das SDK-Ausgabeschema jede Entscheidung an die im
 Originalclaim belegten Paare aus Auftrag und Inputhash. Der Server prüft
