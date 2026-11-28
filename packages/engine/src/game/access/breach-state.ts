@@ -1,6 +1,7 @@
 import type { RandomPurpose } from "@netgrid/shared";
 import type { RunId } from "@netgrid/shared";
 import type {
+  AccessProgress,
   CardDefinition,
   CardDefinitionId,
   CardInstance,
@@ -10,6 +11,7 @@ import type {
   ServerId,
 } from "@netgrid/shared";
 import { quoteAccessCountModifiers } from "../../ability-engine/access-count-modifiers";
+import { accessProgressForBreach } from "./access-progress";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 type ActiveBreach = NonNullable<ActiveRun["breach"]>;
@@ -34,7 +36,7 @@ export type AccessQueueEntryBuild = {
   zone: AccessQueueZone;
 };
 
-export type AccessCountPayload = {
+export type AccessCountPayload = Partial<AccessProgress> & {
   baseAccessCount: number;
   installedAccessBonus: number;
   effectiveAccessCount: number;
@@ -142,6 +144,7 @@ export function accessCountPayloadForBreach(
       : []),
   ].sort();
   return {
+    ...accessProgressForBreach(breach, true),
     baseAccessCount: Math.max(1, breach.queue.length - installedAccessBonus),
     installedAccessBonus,
     effectiveAccessCount: breach.queue.length,

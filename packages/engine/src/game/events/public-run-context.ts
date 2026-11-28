@@ -51,6 +51,10 @@ export function applyPublicRunStartAndAccessContext(
     "installedAccessBonus",
     "effectiveAccessCount",
     "accessIndex",
+    "serverCardsAccessed",
+    "serverCardsTotal",
+    "installedUpgradesAccessed",
+    "installedUpgradesTotal",
     "vacuumLinkDieRoll",
     "vacuumLinkRewindApplied",
     "vacuumLinkRewindRezzedIceBack",
@@ -72,6 +76,10 @@ export function applyPublicRunStartAndAccessContext(
     const value = legalAction.payload?.[key];
     if (typeof value === "number" || typeof value === "boolean")
       context[key] = value;
+  }
+  for (const key of ["serverCardOrigin", "currentAccessGroup"]) {
+    const value = legalAction.payload?.[key];
+    if (typeof value === "string") context[key] = value;
   }
   if (
     typeof legalAction.payload?.installedAccessBonusSourceDefinitionIds ===

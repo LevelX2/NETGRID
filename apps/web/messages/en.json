@@ -1488,6 +1488,26 @@
       "archives": "Archives",
       "access": "Access",
       "closeWindow": "Close window",
+      "progress": {
+        "label": "Access progress by origin",
+        "active": "Current group",
+        "completed": "Completed",
+        "count": "{current} of {total}",
+        "source": {
+          "rd": "R&D deck",
+          "hq": "HQ hand cards",
+          "archives": "Archives cards",
+          "remote_root": "Installed cards",
+          "installed_upgrades": "Installed upgrades"
+        },
+        "current": {
+          "rd": "R&D card {current} of {total}",
+          "hq": "HQ hand card {current} of {total}",
+          "archives": "Archives card {current} of {total}",
+          "remote_root": "Installed card {current} of {total}",
+          "installed_upgrades": "Upgrade {current} of {total}"
+        }
+      },
       "close": "Close",
       "nowFaceupArchives": "Now faceup in Archives",
       "damageType": {

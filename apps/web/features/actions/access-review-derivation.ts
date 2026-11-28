@@ -1,7 +1,16 @@
 import { optionPresentation } from "../../lib/presented-player-view";
 import type { AccessPresentationId } from "../../app/access-reveal-ui";
-import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "../../app/card-definition-id";
-import type { CardDefinitionId, MatchEventId, PublicGameEvent, Side } from "@netgrid/shared";
+import {
+  cardDefinitionIdValue,
+  cardDefinitionIdsFromCsv,
+} from "../../app/card-definition-id";
+import type {
+  AccessProgress,
+  CardDefinitionId,
+  MatchEventId,
+  PublicGameEvent,
+  Side,
+} from "@netgrid/shared";
 import type { LegalAction, PlayerView } from "../../lib/presented-player-view";
 
 import {
@@ -17,6 +26,7 @@ import {
   type DisplayVisibleCard,
 } from "../cards/card-view-model";
 import type { AccessReveal, ExposeReview } from "./AccessReviewModals";
+import { accessProgressFromPayload } from "./access-progress";
 
 type CatalogCardSummary = {
   catalogCardId: CardDefinitionId;
@@ -87,8 +97,11 @@ export function accessRevealFromLatestEvent(
     events,
   );
   const terminalDamageStatus = terminalAccessDamageStatus(event, viewerSide);
-  const highlighterStatus = accessHighlighterStatus(event.publicPayload);
-  const progressStatus = accessProgressStatus(event.publicPayload);
+  const accessProgress = accessProgressFromPayload(event.publicPayload);
+  const highlighterStatus = accessHighlighterStatus(
+    event.publicPayload,
+    accessProgress,
+  );
   const outcome = agendaStolen
     ? {
         kind: "stolen" as const,
@@ -109,7 +122,7 @@ export function accessRevealFromLatestEvent(
       serverLabel,
       accessOrigin,
     ),
-    ...(progressStatus ? { progressStatus } : {}),
+    ...(accessProgress ? { accessProgress } : {}),
     accessSourceLabel: accessSourceLabel(serverLabel, accessOrigin, card.type),
     ...(agendaStolen
       ? { hasMoreAccesses: false }
@@ -153,9 +166,16 @@ export function accessRevealFromCurrentRun(
   const serverLabel = serverDisplayLabel(
     view.run?.breach?.serverId ?? view.run?.attackedServerId ?? "einen Server",
   );
-  const accessOrigin = accessEvent
-    ? payloadAccessOrigin(accessEvent.publicPayload)
-    : null;
+  const accessProgress = view.run?.breach?.accessProgress;
+  if (view.run?.breach && !accessProgress)
+    throw new Error("access_progress_missing_for_current_access");
+  const accessOrigin = accessProgress
+    ? accessProgress.currentAccessGroup === "installed_upgrades"
+      ? "central_root"
+      : accessProgress.serverCardOrigin
+    : accessEvent
+      ? payloadAccessOrigin(accessEvent.publicPayload)
+      : null;
   const actions = legalActions.filter((action) =>
     [
       "access_card",
@@ -180,10 +200,7 @@ export function accessRevealFromCurrentRun(
     ? terminalAccessDamageStatus(accessEvent, viewerSide)
     : undefined;
   const highlighterStatus = accessEvent
-    ? accessHighlighterStatus(accessEvent.publicPayload)
-    : null;
-  const progressStatus = accessEvent
-    ? accessProgressStatus(accessEvent.publicPayload)
+    ? accessHighlighterStatus(accessEvent.publicPayload, accessProgress)
     : null;
   const accessFollowupStatus = highlighterStatus ?? followupStatus;
   const outcome = accessEvent
@@ -206,7 +223,7 @@ export function accessRevealFromCurrentRun(
       serverLabel,
       accessOrigin,
     ),
-    ...(progressStatus ? { progressStatus } : {}),
+    ...(accessProgress ? { accessProgress } : {}),
     accessSourceLabel: accessSourceLabel(serverLabel, accessOrigin, card.type),
     ...(view.run?.breach
       ? { hasMoreAccesses: view.run.breach.remainingCount > 0 }
@@ -750,46 +767,26 @@ function payloadNumber(
 
 function accessHighlighterStatus(
   payload: Record<string, unknown>,
+  progress: AccessProgress | undefined,
 ): string | null {
   const highlighterCounterCount =
     payloadPositiveInteger(payload, "highlighterCounterCount") ?? 0;
   const highlighterAccessBonus =
     payloadPositiveInteger(payload, "highlighterAccessBonus") ??
     Math.max(0, highlighterCounterCount - 1);
-  const accessIndex = payloadNumber(payload, "accessIndex");
   const baseAccessCount =
     payloadPositiveInteger(payload, "baseAccessCount") ?? 1;
-  const effectiveAccessCount = payloadPositiveInteger(
-    payload,
-    "effectiveAccessCount",
-  );
   if (
+    !progress ||
+    progress.currentAccessGroup !== "server_cards" ||
+    progress.serverCardOrigin !== "rd" ||
     highlighterCounterCount <= 1 ||
     highlighterAccessBonus <= 0 ||
-    accessIndex === null ||
-    effectiveAccessCount === null ||
-    accessIndex < Math.max(1, baseAccessCount)
+    progress.serverCardsAccessed <=
+      Math.max(1, baseAccessCount - progress.installedUpgradesTotal)
   )
     return null;
-  return `Zusätzlicher R&D-Zugriff ${accessIndex + 1} von ${Math.max(accessIndex + 1, effectiveAccessCount)}: Die Korp hat ${highlighterCounterCount} Highlighter-Counter.`;
-}
-
-function accessProgressStatus(payload: Record<string, unknown>): string | null {
-  const accessIndex = payloadNumber(payload, "accessIndex");
-  const effectiveAccessCount = payloadPositiveInteger(
-    payload,
-    "effectiveAccessCount",
-  );
-  if (
-    accessIndex === null ||
-    accessIndex < 0 ||
-    !Number.isInteger(accessIndex) ||
-    effectiveAccessCount === null ||
-    effectiveAccessCount <= 1
-  )
-    return null;
-  const accessNumber = Math.floor(accessIndex) + 1;
-  return `Zugriff ${accessNumber} von ${Math.max(accessNumber, effectiveAccessCount)}`;
+  return `Zusätzlicher R&D-Zugriff ${progress.serverCardsAccessed} von ${progress.serverCardsTotal}: Die Korp hat ${highlighterCounterCount} Highlighter-Counter.`;
 }
 
 function accessHasMoreCandidates(

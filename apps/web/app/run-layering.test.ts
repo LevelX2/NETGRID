@@ -357,7 +357,7 @@ describe("run window layering", () => {
     expect(pageSource).toContain("appendPendingAccessPresentationEvents(");
     expect(pageSource).toContain("dismissPendingAccessPresentationEvent(");
     expect(accessReviewModalSource).toContain(
-      'reveal.progressStatus ?? t("access")',
+      "<AccessProgressSummary progress={progress}",
     );
   });
 });

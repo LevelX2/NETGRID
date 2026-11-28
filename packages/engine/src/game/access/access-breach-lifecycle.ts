@@ -7,6 +7,7 @@ import type {
 } from "@netgrid/shared";
 import { canFreeTrashCurrentAccessCard } from "./access-actions";
 import { accessCountPayloadForBreach } from "./breach-state";
+import { accessProgressForBreach } from "./access-progress";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { credits } from "../state/economy-mutation";
 import {
@@ -427,6 +428,7 @@ export function completeCurrentBreachAccess(
       breachId: breach.breachId,
       accessIndex: breach.currentIndex,
       accessOrigin: publicAccessOrigin(breach.serverId, current.zone),
+      ...accessProgressForBreach(breach),
     };
   }
   const finalStatus: BreachEntryStatus =
