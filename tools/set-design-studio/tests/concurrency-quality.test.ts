@@ -1073,6 +1073,106 @@ test("Nur der an die eigene Deadline gebundene SDK-Abort erhält TASK_TIMEOUT un
   }
 });
 
+for (const kind of ["review", "final_review"] as const)
+  test(`Eine setweite Projektabnahme ${kind} überlebt 15 Minuten und endet nach 45 Minuten sichtbar mit ihrem Originalclaim`, async (t) => {
+    const { store } = fixture(t);
+    prepareWork(store, true);
+    const team = new DeferredTeam();
+    const adapter: AgentAdapter = {
+      execute(input, session, callbacks, signal) {
+        if (
+          input.role === "set-reviewer" &&
+          input.project?.taskKind === kind &&
+          input.project.targetIds.length === 0
+        )
+          return team.execute(input, session, callbacks, signal);
+        callbacks.session(randomUUID());
+        return Promise.resolve(fakeOutput(store, input));
+      },
+    };
+    t.mock.timers.enable({ apis: ["setTimeout"] });
+    const controller = new StudioController(store, adapter, repository);
+    try {
+      for (let step = 0; step < 20 && team.entries.length === 0; step++) {
+        controller.tick();
+        await until(() => controller.active.size === team.entries.length);
+      }
+      assert.equal(
+        team.entries.length,
+        1,
+        JSON.stringify({
+          run: store.snapshot().run?.status,
+          tasks: store
+            .snapshot()
+            .tasks.filter((task) => task.runId === store.snapshot().run!.id)
+            .map((task) => ({
+              role: task.roleId,
+              status: task.status,
+              error: task.error,
+            })),
+        }),
+      );
+      const entry = team.entries[0]!;
+      const id = entry.input.task.id;
+      const original = store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+        .get(id)!.value;
+      t.mock.timers.tick(15 * 60000);
+      assert.equal(entry.signal.aborted, false);
+      assert.equal(
+        store.snapshot().tasks.find((task) => task.id === id)!.status,
+        "running",
+      );
+      t.mock.timers.tick(30 * 60000 - 1);
+      assert.equal(entry.signal.aborted, false);
+      t.mock.timers.tick(1);
+      await until(() => !controller.active.has(id));
+      const failed = store.snapshot().tasks.find((task) => task.id === id)!;
+      assert.equal(failed.status, "failed");
+      assert.equal(failed.error!.code, "TASK_TIMEOUT");
+      assert.equal(failed.attempt, 1);
+      assert.equal(team.entries.length, 1);
+      assert.equal(
+        store.db
+          .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+          .get(id)!.value,
+        original,
+      );
+      assert.equal(controller.fatal, null);
+    } finally {
+      t.mock.timers.reset();
+      await controller.stop();
+    }
+  });
+
+test("Ein manueller Auftrag ohne setweite Projektbindung behält auch für set-reviewer die 15-Minuten-Grenze", async (t) => {
+  const { store } = fixture(t);
+  createRun(store, 1);
+  const expected = enqueue(store, "set-reviewer");
+  command(store, "start");
+  const team = new DeferredTeam();
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const controller = new StudioController(store, team, repository);
+  try {
+    controller.tick();
+    assert.equal(team.entries.length, 1);
+    assert.equal(team.entries[0]!.input.task.id, expected.id);
+    t.mock.timers.tick(15 * 60000 - 1);
+    assert.equal(team.entries[0]!.signal.aborted, false);
+    t.mock.timers.tick(1);
+    await until(() => controller.active.size === 0);
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === expected.id)!.error!
+        .code,
+      "TASK_TIMEOUT",
+    );
+    assert.equal(team.entries.length, 1);
+  } finally {
+    t.mock.timers.reset();
+    await controller.stop();
+  }
+});
+
 test("Ein echter Speicherkonflikt bleibt auch bei einem SDK-Abbruch für den Controller fatal", async (t) => {
   const { store } = fixture(t);
   prepareWork(store);
