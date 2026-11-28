@@ -107,6 +107,12 @@ einzigen Agentenaufruf noch automatisch dem vollständigen Setauftrag.
    bindet konkrete Schwächen und das Überarbeitungsziel, entwertet betroffene
    Folgearbeit und plant den ursprünglichen Autor erneut ein. Nach drei
    erfolglosen Autorenfassungen wird eine Entscheidung verlangt.
+   Ein öffentlicher `retry` benötigt dann ausdrücklich `payload.leadReason`:
+   eine belegte Leitungsentscheidung nach Ursachenklärung für genau den
+   nächsten Versuch. Der Controller bindet sie an Task, bisherigen Inputhash,
+   Versuch und Quellenstand und liefert sie im neuen Input als `leadRetry`.
+   Frühere Ergebnisse und Fassungszahlen bleiben erhalten; unter drei
+   gültigen Ergebnissen bleibt der gewöhnliche Retry unverändert.
    Manuelle Annahme und Rückgabe bleiben als ausdrücklich gekennzeichneter
    Nutzereingriff möglich. Rolle, Sitzung, Auftrag und Begründung einer
    Agentenannahme sind am Ergebnis sichtbar.

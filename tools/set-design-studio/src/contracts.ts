@@ -62,6 +62,28 @@ export type StoredResultEvidence = {
     | { status: "recorded_and_matches"; hash: string }
     | { status: "not_recorded" };
 };
+/** One explicit Studio-lead decision for exactly one subsequent assignment. */
+export type LeadRetryDirective = {
+  readonly kind: "explicit_lead_retry";
+  readonly commandId: string;
+  readonly taskId: string;
+  readonly authorizedAt: string;
+  readonly reason: string;
+  readonly from: {
+    readonly attempt: number;
+    readonly inputHash: string;
+    readonly sourceRevision: string;
+    readonly roleRevision: string;
+    readonly inputCardHash: string | null;
+    readonly validSubmissions: number;
+  };
+  readonly to: {
+    readonly attempt: number;
+    readonly sourceRevision: string;
+    readonly roleRevision: string;
+    readonly inputCardHash: string | null;
+  };
+};
 /** Technical resubmissions retain the original task attempt and source binding. */
 export type SubmissionRejection = {
   submission: number;
@@ -129,6 +151,7 @@ export type Run = {
   reason: string | null;
 };
 export type Task = {
+  leadRetry?: LeadRetryDirective;
   submissionBlock?: { taskId: string; code: string; message: string };
   submissionRejections?: number;
   workflow?: WorkflowTask;
