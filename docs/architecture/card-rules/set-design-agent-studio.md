@@ -385,9 +385,9 @@ die vollständige Aktivitätsanzeige der Desktop-App.
 Das Studio-Monitoring ist eine privilegierte lokale Entwicklungs- und
 Analysefläche. Sein Zugriff folgt einer ausdrücklich geprüften lokalen
 Verwaltungsgrenze. Optionaler LAN-Zugriff bindet eine tatsächliche private
-Schnittstelle, Subnetz, Host und Origin; entfernte Geräte benötigen eine
-ausdrücklich gekoppelte Sitzung. Der Schlüssel wird aus dem URL-Fragment
-entfernt und ausschließlich an den eigenen Kopplungsendpunkt gesendet.
+Schnittstelle, Subnetz, Host und Origin. Geräte im freigegebenen Heimnetz
+öffnen das Studio direkt; ihre Browsersitzung mit CSRF-Kennung entsteht
+automatisch. Eine Kopplung oder Zugangscode-Eingabe ist nicht vorgesehen.
 Der konkrete Start- und Sitzungsvertrag steht im
 [Runbook](../../runbooks/set-design-studio.md#zugriff-vom-handy-im-heimnetz).
 Private Testdaten, vollständige Analysen und interne

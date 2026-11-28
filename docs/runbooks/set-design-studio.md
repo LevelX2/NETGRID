@@ -51,26 +51,19 @@ Adapter. Der Starter prüft dessen privates Windows-Netzwerkprofil; die CLI
 prüft Adresse und Präfixlänge erneut gegen die lokalen Schnittstellen.
 Ein belegter Port wird weiterhin nicht übernommen.
 
-Die Ausgabe enthält die aktuelle LAN-Adresse und einen persönlichen
-Kopplungslink. Das Handy öffnet diesen im selben Heimnetz. Der Schlüssel
-steht ausschließlich im URL-Fragment `#pair=…`; der Client entfernt es vor
-seinen API-Aufrufen und sendet den Schlüssel einmal im JSON-Body an
-`POST /api/pair`. Alternativ zeigt die Oberfläche eine Codeeingabe.
-Nach erfolgreicher Kopplung verwendet sie die HttpOnly-/SameSite-Strict-
-Sitzung mit eigener CSRF-Kennung. Ein normaler Reload erhält die Sitzung,
-solange derselbe Controller läuft. Nach einem Controllerneustart kann
-derselbe Kopplungslink die Sitzung erneut freischalten.
-
-Der 256-Bit-Schlüssel liegt ausschließlich in der ignorierten Runtime-Datei
-`data/local/set-design-studio/lan-access.key`. Ein vorhandener ungültiger
-Schlüssel scheitert sichtbar und wird nicht still ersetzt. Der Prozessrecord
-und das normale Bereitschaftslog enthalten die Adresse, keinen Schlüssel.
+Die Ausgabe enthält die aktuelle LAN-Adresse. Das Handy öffnet diese im
+selben Heimnetz unmittelbar, ohne Kopplung oder Zugangscode. Alle Geräte im
+ausdrücklich freigegebenen Subnetz dürfen das Studio verwenden. Der Browser
+erhält seine HttpOnly-/SameSite-Strict-Sitzung mit eigener CSRF-Kennung
+automatisch über `GET /api/session`. Ein normaler Reload erhält die Sitzung;
+nach einem Controllerneustart beginnt sie automatisch neu. Es gibt keinen
+Kopplungsendpunkt, Zugriffsschlüssel oder gesonderten Anmeldemodus.
 
 Der HTTP-Listener akzeptiert im LAN-Modus nur Loopback sowie private
 Gegenstellen im ausdrücklich gebundenen Subnetz. Zulässige Hostnamen sind
 Loopback und die konkrete LAN-Adresse mit Studioport. Fremde Origins und
-websiteübergreifende Aufrufe werden weiterhin abgewiesen. Ungekoppelte
-LAN-Clients erhalten keine API-Sitzung und keine privaten Studiomaterialien.
+websiteübergreifende Aufrufe werden weiterhin abgewiesen. Daten- und
+Befehlsrouten bleiben an die automatisch erzeugte Browsersitzung gebunden.
 Die Anwendung vertraut keinen Forwarded- oder Proxy-Headern. Der Start
 ändert keine Firewallregel; eine vorhandene Freigabe für Node im privaten
 Windows-Netzwerk ist die lokale Voraussetzung.

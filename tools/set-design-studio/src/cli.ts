@@ -1,6 +1,5 @@
 import path from "node:path";
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
-import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import {
   createStudioNetworkAccess,
@@ -109,16 +108,7 @@ try {
         "Die gewählte LAN-Adresse und Präfixlänge gehören nicht zu einem aktiven lokalen IPv4-Adapter.",
         422,
       );
-      const keyFile = path.join(path.dirname(file), "lan-access.key");
-      if (!existsSync(keyFile)) {
-        mkdirSync(path.dirname(keyFile), { recursive: true });
-        writeFileSync(keyFile, randomBytes(32).toString("hex") + "\n", {
-          flag: "wx",
-          mode: 0o600,
-        });
-      }
-      const accessKey = readFileSync(keyFile, "utf8").trim();
-      lan = { address: lanAddress, prefixLength, accessKey };
+      lan = { address: lanAddress, prefixLength };
     }
     const network = createStudioNetworkAccess(port, lan);
     const bundle = importSources(sourceRepository, repository);
