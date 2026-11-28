@@ -63,6 +63,14 @@ führt konkrete Lücken, Dopplungen, Beiträge und Konflikte auf; sie vergibt
 keine pauschale Summennote. Bestätigte Vorgaben, Vorschläge und noch
 ungetestete Karten beziehungsweise Kombinationen bleiben unterscheidbar.
 
+Der Setbrief bestimmt auch die Verteilung von Raritäten und die gewünschten
+prägenden Karten. Rarität beschreibt dabei Zugänglichkeit, Spezialisierung
+und Besonderheit; sie ist kein automatischer Stärkewert. Besondere Karten
+brauchen benannte neue Deckideen, Voraussetzungen und Gegenmöglichkeiten.
+Die Gesamtprüfung betrachtet ihre Unterstützung im gesamten beauftragten
+Pool. Ein späteres eigenständig spielbares Set oder ein anderer Pool erhält
+einen eigenen Scope mit eigenen Nachweisen.
+
 ## Quellen und Wissen
 
 - Unterscheide vereinbarte Vorgaben, beobachtete Muster, fachliche

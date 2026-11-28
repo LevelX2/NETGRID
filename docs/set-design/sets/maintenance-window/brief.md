@@ -26,10 +26,74 @@ Regel- und Engineverträge führen bei Konflikten.
   unabhängig gegen die allgemeinen Qualitätskriterien.
 
 Diese Vorgaben stammen aus der ersten Leitplankenrunde mit dem Nutzer.
-Stärkeniveau, physische beziehungsweise digitale Ausrichtung, gestalterische
+Physische beziehungsweise digitale Ausrichtung, gestalterische
 Grenzen, Priorität bei Zielkonflikten und Umfang der ersten vollständigen
 Übergabe werden in der zweiten Runde geklärt. Bis zur Antwort gelten diese
 Punkte ausdrücklich als offen; vorgeschlagene Antworten sind keine Zusage.
+
+## Prägende Karten und Raritäten
+
+Ergänzung aus dem Nutzerauftrag vom 28.11.2026: Das Set soll ungefähr
+**drei bis vier prägende besondere Karten** enthalten, die spürbare Stärke
+besitzen und neue, innovative Deckideen ermöglichen. Der eigene Spielansatz,
+die nötigen Voraussetzungen, passende Unterstützung aus dem gesamten Pool
+und konkrete Gegenmöglichkeiten müssen benannt und erprobt werden. Für diese
+Karten werden im Setgerüst ausdrücklich Plätze vorgesehen.
+
+Raritäten gehören auch ohne zufällige Kartenverteilung zur redaktionellen
+Setstruktur. Die folgenden Profile beschreiben Gestaltungsziele, keine
+automatischen Regeln für den Kartenwert:
+
+- **Common** vermittelt zugängliche, verständliche Funktionen und trägt
+  das normale Spiel. Auch eine einfache Karte braucht eine interessante
+  Entscheidung oder einen klaren eigenen Einsatzgrund.
+- **Uncommon** verbindet Karten und Strategien, bietet gezieltere Synergien
+  und darf einzelne anspruchsvollere Wechselwirkungen tragen.
+- **Rare** besitzt einen besonderen, spezialisierten oder ungewöhnlichen
+  Spielansatz. Eine Rare kann eine starke Deckidee tragen, ebenso aber eine
+  schmale Antwort oder einen eigenständigen situativen Effekt. Zusätzliche
+  Stärke ist keine Pflicht und die Seltenheit bezahlt keine unausgewogene Regel.
+
+Die drei bis vier prägenden Karten sind ein Ziel für das Spielerlebnis.
+Sie bestimmen nicht die Gesamtzahl der Rares. Die übrigen Karten sollen
+ebenfalls lohnend sein; ungewöhnliche Texte und hohe Komplexität sind dafür
+keine Voraussetzung.
+
+Als überprüfte Orientierung dienen die `printings[].rarity`-Angaben der
+CardSpecs im konfigurierten Quellcheckout, Stand 28.11.2026:
+
+| Set | Unterschiedliche Karten | Common | Uncommon | Rare | Vital | Ohne Angabe |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Originalset V1 | 374 | 88 | 132 | 110 | 44 | 0 |
+| Proteus | 154 | 66 | 44 | 44 | 0 | 0 |
+| Classic | 54 | 26 | 0 | 26 | 0 | 2 |
+
+Die Angaben wurden aus den Autorenquellen unter
+`packages/cards/src/specs/originalset-v1/`, `proteus/` und `classic/`
+ermittelt; System- und Testset sind ausgeschlossen. Classic besitzt bei
+Protected Resources und Phone Freak keine Raritätsangabe. Diese Lücken
+werden nicht geschätzt. Die Zahlen beschreiben den aktuellen NETGRID-Bestand.
+
+Für die neue Erweiterung dient **Proteus mit 3:2:2** als erster Vergleich.
+Bei 60 Karten ergibt das als Arbeitsgerüst ungefähr **26 Common,
+17 Uncommon und 17 Rare**. Das Team darf diese Orientierung begründet an
+Kartenqualität und Setfunktion anpassen. Das Originalset mit seiner eigenen
+Vital-Gruppe und Classic mit anderer Mischung liefern zusätzliche Vergleiche;
+ihre Verteilungen werden nicht zu einer vermeintlich allgemeinen Quote gemittelt.
+
+## Erweiterung und spätere Spielumgebungen
+
+Der bestätigte Auftrag ist eine Erweiterung für den gemeinsamen Pool aus
+Originalset, Proteus und Classic. Das Team prüft, welche Deckideen das Set
+in dieser Umgebung ermöglicht und welche Funktionen vorhandene Karten
+bereitstellen. Ein eigenes Pflichtziel für vollständige Spielbarkeit allein
+aus den neuen Karten entsteht daraus nicht.
+
+Ein Folgeauftrag kann das Set gezielt vergrößern oder eine andere Umgebung
+festlegen, etwa einen selbstständig spielbaren Grundpool oder einen Grundpool
+mit passenden Erweiterungen. Dafür werden nötige Grundfunktionen, Deckregeln
+und Balance jeweils ausdrücklich neu betrachtet. Erkannte Lücken für solche
+Umgebungen werden benannt; sie vergrößern den aktuellen Auftrag nicht stillschweigend.
 
 ## Erkennbare Linie
 
