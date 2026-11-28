@@ -241,17 +241,28 @@ Netzwerkzugang umzustellen.
 Die Rollenprofile unter `.codex/agents/netgrid-set-*.toml` setzen `model`
 und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 
-| Rollen                                                                  | Modell        | Reasoning |
-| ----------------------------------------------------------------------- | ------------- | --------- |
-| Koordinator, Regelredaktion, Balanceprüfung, Setabnahme, Review-Abnahme | `gpt-6-astra` | `max`     |
-| Implementierung, Studioqualität                                         | `gpt-6.1-sol` | `xhigh`   |
-| Drei Designer, Namen, Art Direction, Playtestauswertung                 | `gpt-6.1-sol` | `high`    |
+| Rollen                                                  | Modell        | Reasoning |
+| ------------------------------------------------------- | ------------- | --------- |
+| Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
+| Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
+| Implementierung, Studioqualität                         | `gpt-6.1-sol` | `xhigh`   |
+| Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
 
 Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
 Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
 Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
 angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
 Die Modellauswahl verleiht einer Rolle keine zusätzlichen Werkzeuge.
+
+Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
+Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
+vollständige 60-Karten-Prüfung mit `max` am bisherigen einheitlichen
+15-Minuten-Fenster abbrach. Ihre fachlichen Prüfpflichten bleiben gleich.
+Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) erhalten
+ein begrenztes Fenster von 45 Minuten; alle anderen Einzelaufträge weiterhin
+15 Minuten. Das Fenster umfasst auch technische Wiedereinreichungen desselben
+Claims. Ein Ablauf erzeugt weiterhin `TASK_TIMEOUT`, erhält Originale und
+Teilnachweise und verlangt eine ausdrückliche Wiederholung.
 
 Die drei Designer bearbeiten begrenzte Entwurfsfragen mit `high`. Eine erste
 breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
