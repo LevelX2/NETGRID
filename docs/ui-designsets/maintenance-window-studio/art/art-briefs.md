@@ -1,6 +1,6 @@
-# Wartungsfenster: drei Illustrationsentwürfe
+# Wartungsfenster: Illustrationsentwürfe
 
-Ausgeführt am 28.11.2026 durch den Art-Agenten mit dem integrierten `image_gen`-Werkzeug. Dies sind tatsächlich erzeugte PNG-Illustrationen und keine Ersatzgrafiken oder bloßen Textbriefs. Status aller drei Assets: Entwurf, unabhängige Assetprüfung und Setfreigabe offen.
+Ausgeführt am 28.11.2026 durch den Art-Agenten mit dem integrierten `image_gen`-Werkzeug. Dies sind tatsächlich erzeugte PNG-Illustrationen und keine Ersatzgrafiken oder bloßen Textbriefs. Status der ersten drei Assets: Entwurf, unabhängige Assetprüfung und Setfreigabe offen.
 
 Die Ansicht der Bilder erfolgt ausschließlich über die Studiogalerie. Diese Akte hält Motive, Quellen und Ausführungsnachweise fest. Titel, Kosten, Regeln und Rahmen werden getrennt gesetzt und sind nicht Bestandteil der Bilddateien. Die Bilder behaupten keine endgültigen Spielzahlen und keine implementierte Mechanik. Die manuelle Bildproduktion ersetzt noch keinen angebundenen autonomen Studio-Bildadapter.
 
@@ -71,3 +71,33 @@ Quellverzeichnis: `C:/Projekte/NETGRID/docs/ui-designsets/maintenance-window`. D
 ## Offene Annahmen
 
 Die Szene trägt jeweils den groben Kartencharakter. Finanzmittel erscheinen als unbeschriftete Datenträger beziehungsweise als Kreditkapsel; diese Darstellung ist eine Bildmetapher und keine Festlegung der NETGRID-Währung. Abnahme durch Art Direction, späterer Zuschnitt und Verwendung in einem konkreten Kartenlayout sind offen. Aus den Assets entstehen keine Karten-, Mechanik-, KI-, Balance- oder Poolfreigaben.
+
+## Zweite Bildrunde: Überdruckventil und Boxenteam
+
+Am 28.11.2026 wurden mit dem integrierten `image_gen` zwei weitere Originalillustrationen erzeugt und unverändert als Projektassets übernommen. Bildaufrufe und Sichtprüfungen erfolgen ausschließlich in einem separaten Agentenkontext; im Hauptchat erscheinen nur Textstatus und Studioverweise.
+
+Die Sichtprüfung durch einen unabhängigen Agenten (`studio_rollen`) stuft beide Bilder als für einen Entwurf geeignet ein. Es wurden keine groben Anatomie- oder Technikfehler, Texte, Logos oder Rahmen erkannt. Die Palette und der sichtbare Acryl-/Gouacheauftrag passen zu den ersten drei Bildern. Endgültige Asset-/Setfreigabe bleibt offen.
+
+### Überdruckventil / Pressure Valve
+
+Ein gebrauchtes Überdruckventil entlädt einen kurzen Druckstoß über eine einzelne Leitung in eine einzelne Verteidigungsbarriere. Geordnete Konzernarchitektur, Indigo und Petrol mit begrenztem bernsteinfarbenem Impuls; hängender Verschluss und Dampf zeigen den verbrauchten Eingriff. Das helle Rissmuster kann auch Beschädigung suggerieren und bleibt ein Motivpunkt für eine spätere Bildabnahme.
+
+- Karte / originale Revision: `card:mw-c21` / `ce6034f0-e5fe-457a-9d3d-cda5942c7ea0`
+- Originaler Artefakthash: `870187aabd19bdef1cdec9eb6856fd756c646982622a1e7a6f7d6fbbf541f851`
+- Autorenrolle / Auftrag / Input: `designer-world` / `16f2c7f0-6658-4acf-8e69-e679e9cfff78` / `b5f447dfff32245277ecd7588860c26c416b883b435fcec0c383195934eebe71`
+- Projektasset: `mw-c21-pressure-valve-v1.png`; 1448 × 1086 Pixel; 2801577 Bytes; Status `draft`
+- Bild-SHA-256: `124568a62547d262a3cc12902fac379389a7f9e8e561ea48298d0c1d029b33ab`
+- Exakter Prompt: [mw-c21-pressure-valve-v1.prompt.txt](mw-c21-pressure-valve-v1.prompt.txt); SHA-256 `9c92ab6c1a70381f5443f4cc20d2e5bf8e9ed5867f8851fe52ec132eea4cf897`
+
+### Boxenteam / Pit Crew
+
+Drei Techniker arbeiten gemeinsam an zwei unterscheidbaren Runnerwerkzeugen in einer improvisierten Werkstatt; im Hintergrund wartet der Runner auf den nächsten Einsatz. Warme bernsteinfarbene Arbeitsbeleuchtung vor Indigo-/Petrol-Stadtraum und sichtbarer Acryl-/Gouacheauftrag. Die Szene zeigt gemeinsame Reparatur und zeitliche Verfügbarkeit; sie legt keine endgültigen Reparaturkosten fest.
+
+- Karte / originale Revision: `card:mw-r20` / `4cbd1328-439e-4d76-9425-7074ee2fe346`
+- Originaler Artefakthash: `97cc278dc5c3044c857146b794c0ac35a045a97ea449ae0ad2c44e233853a2e1`
+- Autorenrolle / Auftrag / Input: `designer-experience` / `bb9c9a43-3ef4-45ae-be28-974395772bd3` / `20e4ffa187d82434bd884fd823268cb9c5eacf09de25399141d05841fd74006c`
+- Projektasset: `mw-r20-pit-crew-v1.png`; 1448 × 1086 Pixel; 3274952 Bytes; Status `draft`
+- Bild-SHA-256: `74e1c5f0be171c921cbbaab47c2e26a09110ad52bc791a703c4b2ffd813c9fb7`
+- Exakter Prompt: [mw-r20-pit-crew-v1.prompt.txt](mw-r20-pit-crew-v1.prompt.txt); SHA-256 `cb5db455cb8500cf23dc3a9a74e5ec4375b1743e29a0cf09bd25007783b68943`
+
+Die Bildbindung von Boxenteam gehört zur oben angegebenen gespeicherten Kartenrevision. Während der Erzeugung entstand eine neue Textrevision; deren Bildabnahme wird nicht automatisch behauptet. Die Galerie kann den Entwurf im Kontext der früheren Fassung anzeigen.
