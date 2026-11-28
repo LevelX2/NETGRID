@@ -38,6 +38,12 @@ Der Starter verwendet ein verborgenes Fenster für Hintergrundprozesse.
 
 ## Bedienung
 
+Ein Lauf ist eine begrenzte Arbeitsrunde mit eigenem Ziel, gebundenen Quellen
+und Ressourcenrahmen. Die Chatleitung oder der Nutzer legt ihn an und startet
+ihn; der Controller vergibt danach selbstständig die abhängigen Aufgaben,
+Abnahmen und nötigen Autorenüberarbeitungen. Ein Lauf entspricht weder einem
+einzigen Agentenaufruf noch automatisch dem vollständigen Setauftrag.
+
 1. **Setlinie** zeigt den gemeinsamen gebundenen Setbrief und die jüngste
    globale Setprüfung. Erkennbares Motiv und neutrale Funktionskarten
    gehören zur gemeinsamen Betrachtung, ohne starre Themenquoten.
@@ -82,6 +88,14 @@ Ein Vorschlag überschreibt weder den führenden Kartentext noch die CardSpec.
 Angenommene Reviews erzeugen keine Engine-, KI-, Balance- oder Poolfreigabe.
 Bildproduktion und tatsächliche Partien mit den neuen Karten sind im ersten
 Ausbau noch nicht angebunden und im Leitstand entsprechend ausgewiesen.
+
+Der reine Folgeplan-Vertrag in `src/work-plan.ts` des Studio-Werkzeugs bindet
+bis zu 16 weitere Aufgaben an Setbrief, Quellen und den vorherigen Reviewstand.
+Er prüft Abhängigkeiten, verfügbare Fähigkeiten und den beauftragten Umfang.
+Dieser Baustein ist geprüft, aber noch nicht an eine automatische Folge
+mehrerer Läufe angeschlossen. Die durchgehende Ausführung eines vollständigen
+Setauftrags einschließlich Übernahme neuer Kartenfassungen, Bildern und
+Spieltests ist die nächste Ausbaustufe.
 
 ## Bindungen, Unterbrechungen und Diagnose
 
