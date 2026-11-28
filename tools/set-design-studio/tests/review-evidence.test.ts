@@ -525,6 +525,96 @@ test("Identische vollständige Faktenlisten bleiben ein einziges Hashobjekt ohne
   assert.ok(!Object.hasOwn(evidence.objects, hash(facts[0])));
 });
 
+test("Eine geänderte Karte erhält 59 identische Übersichtszeilen als aktuelle Teilbaumreferenzen", () => {
+  const overview = Array.from({ length: 60 }, (_, index) => ({
+    id: `card:${index}`,
+    body: `Vollständige Slot- und Revisionsbindung ${index}. `.repeat(30),
+  }));
+  const original = author("global-rules", { setOverview: overview });
+  const current = {
+    setOverview: overview.map((entry, index) =>
+      index === 45 ? { ...entry, body: "Neue R16-Revision." } : entry,
+    ),
+  };
+  freeze(original);
+  freeze(current);
+  const evidence = buildReviewEvidence(current, [original], ["setOverview"]);
+  const refs = evidence.targets[0]!.sources.setOverview!;
+  assert.equal(refs.kind, "array");
+  if (refs.kind !== "array") throw new Error("Übersichtsreferenzen fehlen.");
+  assert.equal(
+    refs.items.filter((ref) => ref.kind === "current_path").length,
+    59,
+  );
+  assert.deepStrictEqual(
+    resolveReviewEvidence(current, evidence, original.taskId),
+    original.input,
+  );
+  assert.ok(!Object.hasOwn(evidence.objects, hash(overview)));
+  assert.ok(
+    JSON.stringify(evidence).length < JSON.stringify(overview).length / 5,
+  );
+  const changed = structuredClone(current);
+  changed.setOverview[0]!.body = "Veränderte bereits referenzierte Quelle.";
+  assert.throws(
+    () => resolveReviewEvidence(changed, evidence, original.taskId),
+    {
+      code: "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH",
+    },
+  );
+});
+
+test("Auch identische Originalarrays teilen vorhandene aktuelle Elemente nach einem Append", () => {
+  const previous = [
+    { id: "first", body: "Erster gebundener Inhalt. ".repeat(200) },
+    { id: "second", body: "Zweiter gebundener Inhalt. ".repeat(200) },
+  ];
+  const originals = [
+    author("one", { setOverview: previous }),
+    author("two", { setOverview: previous }),
+  ];
+  const current = { setOverview: [...previous, { id: "new", body: "Neu." }] };
+  const evidence = buildReviewEvidence(current, originals, ["setOverview"]);
+  for (const original of originals) {
+    const reference = evidence.targets.find(
+      (target) => target.taskId === original.taskId,
+    )!.sources.setOverview!;
+    assert.equal(reference.kind, "array");
+    if (reference.kind !== "array")
+      throw new Error("Elementreferenzen fehlen.");
+    assert.ok(reference.items.every((entry) => entry.kind === "current_path"));
+    assert.deepStrictEqual(
+      resolveReviewEvidence(current, evidence, original.taskId),
+      original.input,
+    );
+  }
+  assert.ok(!Object.hasOwn(evidence.objects, hash(previous)));
+});
+
+test("Angehängte Projektbefunde und Karten duplizieren die alten vollständigen Arrays nicht", () => {
+  const artifacts = [{ id: "card:one", body: "Kartenfassung. ".repeat(200) }];
+  const issues = [
+    { id: "issue:one", body: "Offener Fachbefund. ".repeat(200) },
+  ];
+  const original = author("project-review", { project: { artifacts, issues } });
+  const current = {
+    project: {
+      artifacts: [...artifacts, { id: "card:two", body: "Neue Karte." }],
+      issues: [...issues, { id: "issue:two", body: "Neuer Befund." }],
+    },
+  };
+  const evidence = buildReviewEvidence(current, [original], ["project"]);
+  assert.deepStrictEqual(
+    resolveReviewEvidence(current, evidence, original.taskId),
+    original.input,
+  );
+  for (const oldArray of [artifacts, issues]) {
+    assert.ok(!Object.hasOwn(evidence.objects, hash(oldArray)));
+    for (const entry of oldArray)
+      assert.ok(!Object.hasOwn(evidence.objects, hash(entry)));
+  }
+});
+
 test("Granulare Pfade fehlen sichtbar und dürfen keine Prototypwerte lesen", () => {
   const original = author("granular", {
     project: { artifacts: [{ text: "Original" }], kind: "design" },

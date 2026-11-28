@@ -210,21 +210,6 @@ export function buildReviewEvidence(
     );
   const evidence: ReviewEvidence = { targets: [], objects: {} };
   const granular = new Set(granularFields);
-  // Identical full arrays already have the smallest shared representation:
-  // one original object and one reference per target, without repeated item lists.
-  for (const field of granular) {
-    const arrays = targets.map((target) =>
-      isRecord(target) && isRecord(target.input)
-        ? target.input[field]
-        : undefined,
-    );
-    if (
-      arrays.length &&
-      arrays.every(Array.isArray) &&
-      new Set(arrays.map((value) => json(value, `targets.${field}`))).size === 1
-    )
-      granular.delete(field);
-  }
   // Only exact JSON subtrees qualify. Paths never read prototypes, and their
   // values are checked again through the reconstructed original input hash.
   const currentTrees = new Map<string, (string | number)[]>();
@@ -237,6 +222,26 @@ export function buildReviewEvidence(
       indexCurrent(child, [...path, Array.isArray(value) ? Number(key) : key]);
   }
   if (granular.size) indexCurrent(currentInput, []);
+  // Identical original arrays stay whole only when none of their entries is
+  // already present in the current input. A changed/appended current list can
+  // still provide nearly every original entry without copying the old list.
+  for (const field of granular) {
+    const arrays = targets.map((target) =>
+      isRecord(target) && isRecord(target.input)
+        ? target.input[field]
+        : undefined,
+    );
+    if (
+      arrays.length &&
+      arrays.every(Array.isArray) &&
+      new Set(arrays.map((value) => json(value, `targets.${field}`))).size ===
+        1 &&
+      !arrays[0]!.some((entry: unknown) =>
+        currentTrees.has(json(entry, `targets.${field}[]`)),
+      )
+    )
+      granular.delete(field);
+  }
   const arrayEntryUses = new Map<string, number>();
   function countArrayEntries(value: unknown): void {
     if (Array.isArray(value)) {
