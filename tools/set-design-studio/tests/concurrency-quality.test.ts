@@ -11,7 +11,11 @@ import { StudioController } from "../src/controller.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import { StudioStore } from "../src/store.ts";
 import { WorkerFailure } from "../src/adapter.ts";
-import { StudioError } from "../src/validation.ts";
+import {
+  StudioError,
+  isRepairableSubmissionError,
+  validateResult,
+} from "../src/validation.ts";
 import { cardReviewRoles, designerRoles } from "../src/workflow.ts";
 import { resolveReviewEvidence } from "../src/review-evidence.ts";
 
@@ -1516,7 +1520,7 @@ test("Ein falscher Programmhash kann trotz angenommener Prüfleistung keinen Vor
   );
   assert.throws(
     () => store.finish(reviewed!.task.id, reviewed!.task.attemptToken!, forged),
-    { code: "PROJECT_REVIEW_HASH_MISMATCH" },
+    { code: "PROJECT_PAYLOAD_INVALID" },
   );
   assert.equal(store.workflow()!.workReserve!.status, "preparing");
   assert.equal(store.workflow()!.workReserve!.dispatches.length, 0);
@@ -1783,6 +1787,241 @@ for (const verdict of ["blocked", "not_evaluated"] as const)
     );
   });
 
+function heldExpertFixture(
+  t: TestContext,
+  verdict: "blocked" | "not_evaluated" = "blocked",
+) {
+  const f = fixture(t, 24);
+  prepareApprovedReserve(f.store);
+  let targetId = "";
+  for (let i = 0; i < 180; i++) {
+    f.store.advanceProject();
+    const selected = claim(f.store);
+    const value = fakeOutput(f.store, selected.input);
+    if (
+      !targetId &&
+      selected.task.roleId === "rules-editor" &&
+      selected.task.workflow?.reservePackageKey
+    ) {
+      targetId = selected.task.id;
+      value.result.verdict = verdict;
+      value.result.summary =
+        "Die genaue Kostenreihenfolge benötigt eine zusätzliche gebundene Regelquelle.";
+    }
+    finish(f.store, selected, value);
+    if (Object.keys(f.store.workflow()!.workReserve!.holds ?? {}).length) break;
+  }
+  const task = f.store.snapshot().tasks.find((entry) => entry.id === targetId)!;
+  assert.equal(task.status, "accepted");
+  assert.equal(task.acceptance?.decision, "accept");
+  assert.equal(task.result?.verdict, verdict);
+  return { ...f, task };
+}
+
+for (const verdict of ["blocked", "not_evaluated"] as const)
+  test(`Explizite neue Quellenprüfung eines angenommenen ${verdict} bleibt derselbe Reviewauftrag, ohne Autorenrückgabe`, (t) => {
+    const { store, task } = heldExpertFixture(t, verdict);
+    const author = store
+      .snapshot()
+      .tasks.find((entry) => entry.id === task.dependsOn[0])!;
+    const originalRows = () => [
+      ...store.db
+        .prepare(
+          "SELECT taskId,attempt,value FROM inputs WHERE taskId IN (?,?) ORDER BY taskId,attempt",
+        )
+        .all(task.id, author.id),
+      ...store.db
+        .prepare(
+          "SELECT taskId,attempt,value FROM outputs WHERE taskId IN (?,?) ORDER BY taskId,attempt",
+        )
+        .all(task.id, author.id),
+    ];
+    const before = originalRows();
+    assert.throws(() => command(store, "retry", { taskId: task.id }), {
+      code: "EXPERT_RETRY_REASON_REQUIRED",
+    });
+    const reason =
+      "Neue Regelquelle mit Dateihash: Der dokumentierte Kostenowner halbiert die Basis vor dem getrennten Laufzuschlag. Nur die offene Reihenfolge erneut vollständig prüfen; keine Enginefreigabe.";
+    const request = {
+      command: "retry" as const,
+      payload: { taskId: task.id, leadReason: reason },
+      idempotencyKey: randomUUID(),
+      expectedRevision: store.snapshot().revision,
+    };
+    const revision = store.command(request);
+    assert.equal(
+      store.command(request),
+      revision,
+      "Derselbe Befehl legt keinen zweiten Folgeversuch an.",
+    );
+    let fresh: Claim | null = null;
+    for (let i = 0; i < 80; i++) {
+      const selected = claim(store);
+      if (selected.task.id === task.id) {
+        fresh = selected;
+        break;
+      }
+      finish(store, selected);
+    }
+    assert.ok(fresh);
+    assert.equal(fresh.task.attempt, task.attempt + 1);
+    assert.equal(fresh.task.sessionId, null);
+    assert.equal(fresh.input.leadRetry?.reason, reason);
+    assert.equal(fresh.input.leadRetry?.from.inputHash, task.inputHash);
+    assert.deepEqual(
+      fresh.task.workflow!.reviewedRevisionHashes,
+      task.workflow!.reviewedRevisionHashes,
+    );
+    assert.equal(
+      store.snapshot().tasks.find((entry) => entry.id === author.id)!.attempt,
+      author.attempt,
+    );
+    assert.deepEqual(
+      originalRows().filter(
+        (row) =>
+          !(row.taskId === task.id && row.attempt === fresh!.task.attempt),
+      ),
+      before,
+    );
+    finish(store, fresh);
+    assert.equal(
+      store.snapshot().tasks.find((entry) => entry.id === task.id)!.status,
+      "submitted",
+      "Ein neuer pass ist noch keine unabhängige Annahme.",
+    );
+    assert.ok(Object.keys(store.workflow()!.workReserve!.holds ?? {}).length);
+    for (
+      let i = 0;
+      i < 220 && Object.keys(store.workflow()!.workReserve!.holds ?? {}).length;
+      i++
+    ) {
+      store.advanceProject();
+      const selected = store.claim({ fixture: "source-recheck" });
+      if (selected) finish(store, selected);
+    }
+    assert.equal(
+      store.snapshot().tasks.find((entry) => entry.id === task.id)!.status,
+      "accepted",
+    );
+    assert.equal(
+      store.snapshot().tasks.find((entry) => entry.id === task.id)!.result!
+        .verdict,
+      "pass",
+    );
+    assert.equal(
+      Object.keys(store.workflow()!.workReserve!.holds ?? {}).length,
+      0,
+    );
+    assert.deepEqual(
+      originalRows().filter(
+        (row) =>
+          !(row.taskId === task.id && row.attempt === fresh!.task.attempt),
+      ),
+      before,
+    );
+  });
+
+for (const corruption of [
+  "claim",
+  "source",
+  "role",
+  "parent",
+  "revision",
+  "session",
+  "reviewer-role",
+  "parent-claim",
+  "parent-session",
+  "parent-card",
+] as const)
+  test(`Angenommene offene Fachprüfung bleibt bei ${corruption}-Drift unverändert gesperrt`, (t) => {
+    const { store, task } = heldExpertFixture(t);
+    if (corruption === "claim" || corruption === "parent-claim") {
+      const target =
+        corruption === "claim"
+          ? task
+          : store
+              .snapshot()
+              .tasks.find((entry) => entry.id === task.dependsOn[0])!;
+      const row = store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(target.id, target.attempt) as { value: string };
+      const changed = JSON.parse(row.value);
+      changed.instructions += " Fremde Änderung.";
+      store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=?")
+        .run(JSON.stringify(changed), target.id, target.attempt);
+    } else
+      store.transaction((state) => {
+        const current = state.tasks.find((entry) => entry.id === task.id)!;
+        if (corruption === "source")
+          current.sourceRevision = hash("andere Quelle");
+        if (corruption === "role") current.roleRevision = hash("andere Rolle");
+        if (corruption === "parent")
+          state.tasks.find(
+            (entry) => entry.id === current.dependsOn[0],
+          )!.inputHash = hash("andere Elternfassung");
+        if (corruption === "parent-session")
+          state.tasks.find(
+            (entry) => entry.id === current.dependsOn[0],
+          )!.sessionId = randomUUID();
+        if (corruption === "parent-card")
+          state.tasks.find(
+            (entry) => entry.id === current.dependsOn[0],
+          )!.inputCardHash = hash("andere Elternkarte");
+        if (corruption === "revision")
+          current.workflow!.reviewedRevisionHashes = [
+            hash("andere Kartenfassung"),
+          ];
+        if (corruption === "session")
+          state.tasks.find(
+            (entry) => entry.id === current.acceptance!.reviewerTaskId,
+          )!.sessionId = current.sessionId;
+        if (corruption === "reviewer-role")
+          state.tasks.find(
+            (entry) => entry.id === current.acceptance!.reviewerTaskId,
+          )!.roleRevision = hash("Andere Abnahmerolle");
+      });
+    assert.throws(
+      () =>
+        command(store, "retry", {
+          taskId: task.id,
+          leadReason: "Explizit gelieferte neue Quelle.",
+        }),
+      { code: "EXPERT_RETRY_BINDING_CHANGED" },
+    );
+    const current = store
+      .snapshot()
+      .tasks.find((entry) => entry.id === task.id)!;
+    assert.equal(current.status, "accepted");
+    assert.equal(current.attempt, task.attempt);
+    assert.equal(current.result!.verdict, "blocked");
+  });
+
+test("Leitungsbegründung macht angenommene pass-Fachprüfungen nicht wiederholbar", (t) => {
+  const { store, task } = heldExpertFixture(t);
+  const passed = store
+    .snapshot()
+    .tasks.find(
+      (entry) =>
+        cardReviewRoles.some((role) => role === entry.roleId) &&
+        entry.status === "accepted" &&
+        entry.result?.verdict === "pass",
+    )!;
+  assert.ok(passed);
+  assert.throws(
+    () =>
+      command(store, "retry", {
+        taskId: passed.id,
+        leadReason: "Keine Wiederholung eines fertigen Fachpasses.",
+      }),
+    { code: "TASK_STATE" },
+  );
+  assert.equal(
+    store.snapshot().tasks.find((entry) => entry.id === task.id)!.status,
+    "accepted",
+  );
+});
+
 test("Ein gefüllter Vorrat erreicht kontrollierte Inhaltsübernahme mit aktuellem vollständigem Gesamtprüfstand", (t) => {
   const { store } = fixture(t, 60);
   prepareApprovedReserve(store);
@@ -1920,4 +2159,742 @@ test("Eine tatsächlich übernommene Slotänderung invalidiert den alten Vorrat 
   );
   assert.deepEqual(store.workflow()!.workReserve, original);
   assert.equal(store.workflow()!.workReserve!.dispatches.length, 0);
+});
+
+type PayloadCase =
+  | "planning"
+  | "design"
+  | "content_missing"
+  | "content_hash"
+  | "reserve";
+function payloadClaim(t: TestContext, kind: PayloadCase) {
+  const f = fixture(t, kind === "reserve" ? 24 : 3);
+  const { store } = f;
+  if (kind === "content_missing" || kind === "content_hash") {
+    createProject(store);
+    command(store, "start_project");
+    finish(store, claim(store));
+  } else if (kind === "planning") {
+    createProject(store);
+    command(store, "start_project");
+    completeRound(store);
+    assert.equal(store.advanceProject(), true);
+  } else {
+    prepareWork(store);
+    if (kind === "reserve") store.advanceProject();
+  }
+  let selected = claim(store);
+  const matches = () =>
+    kind.startsWith("content")
+      ? selected.task.roleId === "review-acceptance" &&
+        selected.input.project!.reviewTargets.some((t) => t.revisionIds.length)
+      : selected.input.project!.taskKind === kind;
+  for (let n = 0; !matches() && n < 80; n++) {
+    finish(store, selected);
+    selected = claim(store);
+  }
+  assert.ok(matches());
+  store.updateWorker(
+    selected.task.id,
+    selected.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  const good = fakeOutput(store, selected.input);
+  good.rawResponse = JSON.stringify(good.result);
+  const bad = structuredClone(good);
+  const body = JSON.parse(bad.result.proposal!.body);
+  if (kind === "planning") {
+    body.plan.tasks[0].acceptanceCriteria = Array.from(
+      { length: 9 },
+      (_, n) => "Vollständiges Kriterium " + n,
+    );
+    assert.ok(selected.input.project!.protocol.includes("1..8 eindeutige"));
+    assert.ok(selected.input.project!.protocol.includes("4000 Zeichen"));
+    assert.ok(
+      selected.input.project!.protocol.includes(
+        "key-Muster ^[a-z][a-z0-9_-]*$",
+      ),
+    );
+  } else if (kind === "design") {
+    const other = selected.input.project!.planning.cardIds.find(
+      (id) => !selected.task.workflow!.targetIds.includes(id),
+    )!;
+    body.artifacts[0].content.slotId = other.slice(5);
+  } else if (kind === "content_missing") bad.result.proposal = null;
+  else if (kind === "content_hash") {
+    const d = body.revisionDecisions[0];
+    d.revisionHash =
+      (d.revisionHash[0] === "a" ? "b" : "a") + d.revisionHash.slice(1);
+  } else {
+    body.binding.setBriefHash =
+      (body.binding.setBriefHash[0] === "a" ? "b" : "a") +
+      body.binding.setBriefHash.slice(1);
+  }
+  if (bad.result.proposal) bad.result.proposal.body = JSON.stringify(body);
+  bad.rawResponse = JSON.stringify(bad.result);
+  validateResult(bad.result);
+  return { ...f, selected, good, bad };
+}
+function capturedPayloadError(
+  store: StudioStore,
+  selected: Claim,
+  bad: WorkerOutput,
+): StudioError {
+  let error: unknown;
+  try {
+    store.finish(selected.task.id, selected.task.attemptToken!, bad);
+  } catch (caught) {
+    error = caught;
+  }
+  assert.ok(error instanceof StudioError);
+  return error;
+}
+function payloadFailure(error: StudioError, raw: string): WorkerFailure {
+  return new WorkerFailure(
+    error,
+    { usage: { ...usage }, source: "sdk_turn", complete: true },
+    null,
+    { response: raw, execution: null },
+  );
+}
+for (const kind of [
+  "planning",
+  "design",
+  "content_missing",
+  "content_hash",
+  "reserve",
+] as const)
+  test(
+    "Payloadgrenze korrigiert " +
+      kind +
+      " auf exakt demselben Originalclaim ohne fachliche Annahme",
+    (t) => {
+      const { store, selected, good, bad } = payloadClaim(t, kind);
+      const original = store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(selected.task.id, selected.task.attempt)!.value;
+      const project = store.snapshot().setProject!.project;
+      const before = store.projects.listArtifactRevisions(project.id).length;
+      const error = capturedPayloadError(store, selected, bad);
+      assert.equal(error.code, "PROJECT_PAYLOAD_INVALID");
+      assert.equal(isRepairableSubmissionError(error), true);
+      assert.equal(
+        store.projects.listArtifactRevisions(project.id).length,
+        before,
+      );
+      for (const id of selected.task.reviewOf)
+        assert.equal(
+          store.snapshot().tasks.find((task) => task.id === id)!.status,
+          "submitted",
+        );
+      const rejected = store.rejectSubmission(
+        selected.task.id,
+        selected.task.attemptToken!,
+        payloadFailure(error, bad.rawResponse!),
+      );
+      assert.equal(rejected?.kind, "repair");
+      assert.equal(
+        store.rejectedSubmissions(selected.task.id, selected.task.attempt)[0]!
+          .response,
+        bad.rawResponse,
+      );
+      assert.equal(
+        store.db
+          .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+          .get(selected.task.id, selected.task.attempt)!.value,
+        original,
+      );
+      store.finish(selected.task.id, selected.task.attemptToken!, good);
+      const finished = store
+        .snapshot()
+        .tasks.find((task) => task.id === selected.task.id)!;
+      assert.equal(finished.status, "submitted");
+      assert.equal(finished.attempt, selected.task.attempt);
+      assert.equal(finished.submissionRejections, 1);
+      assert.deepEqual(finished.usage, {
+        input: usage.input * 2,
+        cached: usage.cached * 2,
+        output: usage.output * 2,
+      });
+      assert.equal(
+        store.db
+          .prepare(
+            "SELECT count(*) n FROM outputs WHERE taskId=? AND attempt=?",
+          )
+          .get(selected.task.id, selected.task.attempt)!.n,
+        1,
+      );
+      assert.equal(store.snapshot().run!.status, "running");
+    },
+  );
+
+for (const corruption of [
+  "claim",
+  "source",
+  "role",
+  "parent",
+  "revision",
+  "lease",
+  "objective",
+  "dependencies",
+  "card_binding",
+] as const)
+  test(
+    "Payloadgrenze repariert bei echter " +
+      corruption +
+      "-Änderung keine neue Grundlage",
+    (t) => {
+      const { store, selected, bad } = payloadClaim(t, "design");
+      if (corruption === "claim") {
+        const input = structuredClone(selected.input);
+        input.instructions += " Nicht gebundene Änderung.";
+        store.db
+          .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=?")
+          .run(JSON.stringify(input), selected.task.id, selected.task.attempt);
+      } else if (corruption === "parent") {
+        const project = store.snapshot().setProject!.project;
+        store.transaction(() =>
+          store.projects.reviseProject(project.id, project.version, {
+            title: project.title,
+            goal: project.goal,
+            binding: project.binding,
+            phase: project.phase,
+            allowedKinds: project.allowedKinds,
+          }),
+        );
+      } else if (corruption === "revision") {
+        const revision = selected.input.project!.artifacts[0]!;
+        const changed = structuredClone(revision);
+        assert.equal(changed.content.kind, "set_skeleton");
+        if (changed.content.kind === "set_skeleton")
+          changed.content.slots[0]!.function += " Unbelegt.";
+        store.db
+          .prepare("UPDATE set_artifact_revisions SET value=? WHERE id=?")
+          .run(JSON.stringify(changed), revision.id);
+      } else
+        store.transaction((state) => {
+          if (corruption === "source")
+            state.sourceRevision = hash("changed source");
+          else if (corruption === "role")
+            state.roles.find(
+              (role) => role.id === selected.task.roleId,
+            )!.revision = hash("changed role");
+          else if (corruption === "objective")
+            state.tasks.find(
+              (task) => task.id === selected.task.id,
+            )!.objective += " Nicht gebundene Aufgabenänderung.";
+          else if (corruption === "dependencies")
+            state.tasks
+              .find((task) => task.id === selected.task.id)!
+              .dependsOn.push(randomUUID());
+          else if (corruption === "card_binding")
+            state.tasks.find(
+              (task) => task.id === selected.task.id,
+            )!.inputCardHash = hash("changed card binding");
+          else
+            state.tasks.find(
+              (task) => task.id === selected.task.id,
+            )!.attemptToken = randomUUID();
+        });
+      const error = capturedPayloadError(store, selected, bad);
+      assert.notEqual(error.code, "PROJECT_PAYLOAD_INVALID");
+      assert.equal(isRepairableSubmissionError(error), false);
+      assert.throws(() =>
+        store.rejectSubmission(
+          selected.task.id,
+          selected.task.attemptToken!,
+          payloadFailure(
+            new StudioError(
+              "PROJECT_PAYLOAD_INVALID",
+              "Falsches neues Feld.",
+              422,
+            ),
+            bad.rawResponse!,
+          ),
+        ),
+      );
+      assert.equal(
+        store.rejectedSubmissions(selected.task.id, selected.task.attempt)
+          .length,
+        0,
+      );
+    },
+  );
+
+test("Payloadgrenze blockiert nach zwei Korrekturen lokal und verbraucht keinen neuen Autorenversuch", (t) => {
+  const { store, selected, bad } = payloadClaim(t, "design");
+  for (let submission = 1; submission <= 3; submission++) {
+    const error = capturedPayloadError(store, selected, bad);
+    const rejected = store.rejectSubmission(
+      selected.task.id,
+      selected.task.attemptToken!,
+      payloadFailure(error, bad.rawResponse!),
+      submission,
+    );
+    assert.equal(rejected?.kind, submission <= 2 ? "repair" : "blocked");
+  }
+  const task = store
+    .snapshot()
+    .tasks.find((task) => task.id === selected.task.id)!;
+  assert.equal(task.attempt, 1);
+  assert.equal(task.status, "failed");
+  assert.equal(task.workflow!.designAttempts, 0);
+  assert.equal(store.snapshot().run!.status, "running");
+  assert.equal(store.rejectedSubmissions(task.id, 1).length, 3);
+  assert.equal(
+    store
+      .snapshot()
+      .tasks.filter((entry) =>
+        entry.workflow?.targetIds.includes(
+          selected.task.workflow!.targetIds[0]!,
+        ),
+      )
+      .filter((entry) => designerRoles.includes(entry.roleId)).length,
+    1,
+  );
+  const independent = claim(store);
+  assert.notEqual(independent.task.id, selected.task.id);
+});
+
+for (const corruption of [
+  "target_result",
+  "target_input",
+  "same_session",
+  "missing_session",
+  "same_role",
+  "target_role",
+] as const)
+  test(
+    "Payloadgrenze lässt eine falsche neue Inhaltsangabe keine " +
+      corruption +
+      "-Verletzung bei anderem Reviewziel verdecken",
+    (t) => {
+      const { store } = fixture(t);
+      prepareWork(store);
+      const held: Claim[] = [];
+      let group: string | null = null;
+      for (let n = 0; held.length < 3 && n < 80; n++) {
+        const selected = claim(store);
+        const key = JSON.stringify(selected.task.workflow!.targetIds);
+        if (
+          cardReviewRoles.includes(
+            selected.task.roleId as (typeof cardReviewRoles)[number],
+          ) &&
+          (group === null || group === key)
+        ) {
+          group ??= key;
+          held.push(selected);
+        } else finish(store, selected);
+      }
+      assert.equal(held.length, 3);
+      for (const selected of held) finish(store, selected);
+      let reader = claim(store);
+      for (
+        let n = 0;
+        n < 80 &&
+        !(
+          reader.task.roleId === "review-acceptance" &&
+          held.every((entry) => reader.task.reviewOf.includes(entry.task.id))
+        );
+        n++
+      ) {
+        finish(store, reader);
+        reader = claim(store);
+      }
+      assert.equal(reader.task.roleId, "review-acceptance");
+      assert.ok(reader.task.reviewOf.length >= 2);
+      const session = randomUUID();
+      store.updateWorker(
+        reader.task.id,
+        reader.task.attemptToken!,
+        "session",
+        session,
+      );
+      const bad = fakeOutput(store, reader.input);
+      bad.result.proposal = result({
+        kind: "design_revision_commits",
+        revisionDecisions: [
+          {
+            taskId: reader.task.reviewOf[0],
+            inputHash: "f".repeat(64),
+            revisionId: "wrong-new-reference",
+            revisionHash: "f".repeat(64),
+            decision: "commit",
+            reason: "Diese neue Bodyreferenz ist nicht erlaubt.",
+          },
+        ],
+        planDecisions: [],
+      }).proposal;
+      bad.rawResponse = JSON.stringify(bad.result);
+      assert.equal(
+        capturedPayloadError(store, reader, bad).code,
+        "PROJECT_PAYLOAD_INVALID",
+      );
+      const otherId = reader.task.reviewOf[1]!;
+      store.transaction((state) => {
+        const target = state.tasks.find((task) => task.id === otherId)!;
+        if (corruption === "target_result")
+          target.result!.summary += " Unbelegte Änderung.";
+        else if (corruption === "target_input")
+          target.inputHash = hash("neuer tatsächlicher Zielinput");
+        else if (corruption === "same_session") target.sessionId = session;
+        else if (corruption === "missing_session") target.sessionId = null;
+        else if (corruption === "same_role")
+          target.roleId = "review-acceptance";
+        else target.roleRevision = hash("andere tatsächliche Zielrolle");
+      });
+      const error = capturedPayloadError(store, reader, bad);
+      assert.notEqual(error.code, "PROJECT_PAYLOAD_INVALID");
+      assert.equal(isRepairableSubmissionError(error), false);
+      assert.throws(() =>
+        store.rejectSubmission(
+          reader.task.id,
+          reader.task.attemptToken!,
+          payloadFailure(
+            new StudioError(
+              "PROJECT_PAYLOAD_INVALID",
+              "Falsche neue Bodyreferenz.",
+              422,
+            ),
+            bad.rawResponse!,
+          ),
+        ),
+      );
+      assert.equal(
+        store.rejectedSubmissions(reader.task.id, reader.task.attempt).length,
+        0,
+      );
+      for (const id of reader.task.reviewOf) {
+        const target = store.snapshot().tasks.find((task) => task.id === id)!;
+        assert.equal(target.status, "submitted");
+        assert.equal(target.acceptance, null);
+      }
+    },
+  );
+
+for (const corruption of ["parent_session", "review_session"] as const)
+  test(`Payloadgrenze beweist vor Fachreviewkorrektur auch ${corruption} anhand der tatsächlichen Autorenrevision`, (t) => {
+    const { store } = fixture(t);
+    prepareWork(store);
+    let selected = claim(store);
+    for (
+      let n = 0;
+      n < 80 &&
+      !(
+        selected.task.roleId === "rules-editor" &&
+        selected.task.workflow!.targetIds.length
+      );
+      n++
+    ) {
+      finish(store, selected);
+      selected = claim(store);
+    }
+    assert.equal(selected.task.roleId, "rules-editor");
+    const revision = selected.input.project!.proposals.find((entry) =>
+      selected.task.workflow!.targetIds.includes(entry.artifactId),
+    )!;
+    assert.ok(revision);
+    assert.ok(selected.task.dependsOn.includes(revision.author.taskId));
+    store.updateWorker(
+      selected.task.id,
+      selected.task.attemptToken!,
+      "session",
+      randomUUID(),
+    );
+    const bad = fakeOutput(store, selected.input);
+    bad.result.proposal = result({
+      kind: "falsch_verfasster_review_body",
+    }).proposal;
+    bad.rawResponse = JSON.stringify(bad.result);
+    const baseline = capturedPayloadError(store, selected, bad);
+    assert.equal(isRepairableSubmissionError(baseline), true);
+    store.transaction((state) => {
+      const author = state.tasks.find(
+        (entry) => entry.id === revision.author.taskId,
+      )!;
+      if (corruption === "parent_session") author.sessionId = randomUUID();
+      else
+        state.tasks.find((entry) => entry.id === selected.task.id)!.sessionId =
+          author.sessionId;
+    });
+    const error = capturedPayloadError(store, selected, bad);
+    assert.equal(isRepairableSubmissionError(error), false);
+    assert.throws(() =>
+      store.rejectSubmission(
+        selected.task.id,
+        selected.task.attemptToken!,
+        payloadFailure(baseline, bad.rawResponse!),
+      ),
+    );
+    assert.equal(
+      store.rejectedSubmissions(selected.task.id, selected.task.attempt).length,
+      0,
+    );
+  });
+
+test("Payloadgrenze bewahrt den aktuellen Controller-Planungskontext und ursprünglichen Vorratscandidate", (t) => {
+  for (const kind of ["planning", "reserve"] as const) {
+    const { store, selected, bad } = payloadClaim(t, kind);
+    store.transaction((state) => {
+      if (kind === "planning")
+        state.roles.find((role) => role.id === "designer-world")!.executable =
+          false;
+      else
+        state.tasks.find(
+          (task) => task.id === selected.task.id,
+        )!.workflow!.reserveCandidate!.packages[0]!.key += "_changed";
+    });
+    const error = capturedPayloadError(store, selected, bad);
+    assert.notEqual(error.code, "PROJECT_PAYLOAD_INVALID");
+    assert.equal(isRepairableSubmissionError(error), false);
+    assert.throws(() =>
+      store.rejectSubmission(
+        selected.task.id,
+        selected.task.attemptToken!,
+        payloadFailure(
+          new StudioError("PROJECT_PAYLOAD_INVALID", "Nur neue Payload.", 422),
+          bad.rawResponse!,
+        ),
+      ),
+    );
+    assert.equal(
+      store.rejectedSubmissions(selected.task.id, selected.task.attempt).length,
+      0,
+    );
+  }
+});
+
+for (const kind of ["plan_hash", "reserve_approval_hash"] as const)
+  test(
+    "Payloadgrenze korrigiert explizite " +
+      kind +
+      "-Inhaltsbindung ohne neue Referenzen",
+    (t) => {
+      const prepared = payloadClaim(
+        t,
+        kind === "plan_hash" ? "planning" : "reserve",
+      );
+      const { store } = prepared;
+      store.finish(
+        prepared.selected.task.id,
+        prepared.selected.task.attemptToken!,
+        prepared.good,
+      );
+      const reader = claim(store);
+      assert.equal(reader.task.roleId, "review-acceptance");
+      store.updateWorker(
+        reader.task.id,
+        reader.task.attemptToken!,
+        "session",
+        randomUUID(),
+      );
+      const good = fakeOutput(store, reader.input);
+      good.rawResponse = JSON.stringify(good.result);
+      const bad = structuredClone(good);
+      const body = JSON.parse(bad.result.proposal!.body);
+      const ref = kind === "plan_hash" ? body.planDecisions[0] : body;
+      const field = kind === "plan_hash" ? "planHash" : "programHash";
+      ref[field] = (ref[field][0] === "a" ? "b" : "a") + ref[field].slice(1);
+      bad.result.proposal!.body = JSON.stringify(body);
+      bad.rawResponse = JSON.stringify(bad.result);
+      const error = capturedPayloadError(store, reader, bad);
+      assert.equal(error.code, "PROJECT_PAYLOAD_INVALID");
+      assert.equal(
+        store.rejectSubmission(
+          reader.task.id,
+          reader.task.attemptToken!,
+          payloadFailure(error, bad.rawResponse!),
+        )?.kind,
+        "repair",
+      );
+      store.finish(reader.task.id, reader.task.attemptToken!, good);
+      assert.equal(
+        store
+          .snapshot()
+          .tasks.find((task) => task.id === prepared.selected.task.id)!.status,
+        "accepted",
+      );
+      assert.equal(
+        store.rejectedSubmissions(reader.task.id, reader.task.attempt).length,
+        1,
+      );
+    },
+  );
+
+test("Payloadgrenze verwechselt einen geänderten gespeicherten Plan nicht mit einem neuen Bodyfehler", (t) => {
+  const { store, selected, good } = payloadClaim(t, "planning");
+  store.finish(selected.task.id, selected.task.attemptToken!, good);
+  const reader = claim(store);
+  store.updateWorker(
+    reader.task.id,
+    reader.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  const bad = fakeOutput(store, reader.input);
+  bad.result.proposal = null;
+  bad.rawResponse = JSON.stringify(bad.result);
+  store.transaction((state) => {
+    const target = state.tasks.find((task) => task.id === selected.task.id)!;
+    Object.assign(target.workflow!.plan!.plan.tasks[0]!, {
+      objective: "Nicht gebundene neue Planleistung.",
+    });
+  });
+  const error = capturedPayloadError(store, reader, bad);
+  assert.equal(error.code, "PROJECT_SUBMISSION_SOURCE_INVALID");
+  assert.equal(isRepairableSubmissionError(error), false);
+  assert.throws(() =>
+    store.rejectSubmission(
+      reader.task.id,
+      reader.task.attemptToken!,
+      payloadFailure(
+        new StudioError("PROJECT_PAYLOAD_INVALID", "Neues Bodyfeld.", 422),
+        bad.rawResponse!,
+      ),
+    ),
+  );
+  assert.equal(
+    store.rejectedSubmissions(reader.task.id, reader.task.attempt).length,
+    0,
+  );
+});
+
+test("Payloadgrenze korrigiert den verfassten Slottype und Elternverweis ohne den echten Slot zu ändern", (t) => {
+  for (const field of ["cardType", "predecessorRevisionId"] as const) {
+    const { store, selected, good } = payloadClaim(t, "design");
+    const bad = structuredClone(good);
+    const body = JSON.parse(bad.result.proposal!.body);
+    if (field === "cardType") body.artifacts[0].content.cardType = "hardware";
+    else body.artifacts[0].predecessorRevisionId = "unbound-authored-parent";
+    bad.result.proposal!.body = JSON.stringify(body);
+    bad.rawResponse = JSON.stringify(bad.result);
+    validateResult(bad.result);
+    const error = capturedPayloadError(store, selected, bad);
+    assert.equal(error.code, "PROJECT_PAYLOAD_INVALID");
+    assert.equal(
+      store.rejectSubmission(
+        selected.task.id,
+        selected.task.attemptToken!,
+        payloadFailure(error, bad.rawResponse!),
+      )?.kind,
+      "repair",
+    );
+    store.finish(selected.task.id, selected.task.attemptToken!, good);
+    const revision = store.projects.getArtifactRevision(
+      store.snapshot().tasks.find((task) => task.id === selected.task.id)!
+        .workflow!.proposedRevisionIds[0]!,
+    );
+    assert.equal(revision.content.kind, "card");
+    if (revision.content.kind === "card")
+      assert.equal(revision.content.cardType, "resource");
+  }
+});
+
+test("Payloadgrenze gibt widersprüchliche Inhaltsübernahme zurück und lässt eine echte fachliche Rückgabe bestehen", (t) => {
+  const { store, selected, good } = payloadClaim(t, "content_hash");
+  const bad = structuredClone(good);
+  for (const decision of bad.result.reviewDecisions)
+    decision.decision = "changes_requested";
+  bad.rawResponse = JSON.stringify(bad.result);
+  const error = capturedPayloadError(store, selected, bad);
+  assert.equal(error.code, "PROJECT_PAYLOAD_INVALID");
+  assert.equal(
+    store.rejectSubmission(
+      selected.task.id,
+      selected.task.attemptToken!,
+      payloadFailure(error, bad.rawResponse!),
+    )?.kind,
+    "repair",
+  );
+  const returned = structuredClone(bad);
+  const body = JSON.parse(returned.result.proposal!.body);
+  for (const decision of body.revisionDecisions) decision.decision = "return";
+  returned.result.proposal!.body = JSON.stringify(body);
+  returned.rawResponse = JSON.stringify(returned.result);
+  store.finish(selected.task.id, selected.task.attemptToken!, returned);
+  const author = store
+    .snapshot()
+    .tasks.find((task) => task.id === selected.task.reviewOf[0])!;
+  assert.equal(author.status, "queued");
+  assert.equal(author.result, null);
+  assert.equal(store.snapshot().setProject!.counts.slots, 0);
+});
+
+test("Payloadgrenze führt den echten Controller vom falschen Slot durch dieselbe Sitzung zur unabhängigen Annahme", async (t) => {
+  const { store } = fixture(t);
+  prepareWork(store);
+  let rejectedId: string | null = null;
+  let original: AgentInput | null = null;
+  let rejectedRaw: string | null = null;
+  const repairs: { input: AgentInput; session: string | null }[] = [];
+  const controller = new StudioController(
+    store,
+    {
+      async execute(input, session, callbacks, _signal, repair) {
+        callbacks.session(session ?? randomUUID());
+        const output = fakeOutput(store, input);
+        if (repair) {
+          repairs.push({ input: structuredClone(input), session });
+          assert.equal(input.task.id, rejectedId);
+          assert.equal(repair.rejection.response, rejectedRaw);
+        } else if (
+          rejectedId === null &&
+          input.project!.taskKind === "design"
+        ) {
+          rejectedId = input.task.id;
+          original = structuredClone(input);
+          const body = JSON.parse(output.result.proposal!.body);
+          body.artifacts[0].content.slotId = input
+            .project!.planning.cardIds.find(
+              (id) => !input.project!.targetIds.includes(id),
+            )!
+            .slice(5);
+          output.result.proposal!.body = JSON.stringify(body);
+          rejectedRaw = JSON.stringify(output.result);
+        }
+        return { ...output, rawResponse: JSON.stringify(output.result) };
+      },
+    },
+    repository,
+  );
+  try {
+    for (
+      let n = 0;
+      n < 60 &&
+      !store
+        .snapshot()
+        .tasks.some(
+          (task) => task.id === rejectedId && task.status === "accepted",
+        );
+      n++
+    ) {
+      controller.tick();
+      await until(() => controller.active.size === 0);
+      assert.equal(controller.fatal, null);
+    }
+    assert.ok(rejectedId);
+    const author = store
+      .snapshot()
+      .tasks.find((task) => task.id === rejectedId)!;
+    assert.equal(author.status, "accepted");
+    assert.equal(author.attempt, 1);
+    assert.equal(author.workflow!.designAttempts, 1);
+    assert.equal(repairs.length, 1);
+    assert.deepEqual(repairs[0]!.input, original);
+    assert.ok(repairs[0]!.session);
+    assert.equal(author.acceptance!.decision, "accept");
+    assert.notEqual(author.acceptance!.reviewerSessionId, author.sessionId);
+    assert.equal(
+      store.rejectedSubmissions(author.id, 1)[0]!.response,
+      rejectedRaw,
+    );
+    assert.deepEqual(author.usage, {
+      input: usage.input * 2,
+      cached: usage.cached * 2,
+      output: usage.output * 2,
+    });
+  } finally {
+    await controller.stop();
+  }
 });

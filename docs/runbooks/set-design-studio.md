@@ -507,6 +507,21 @@ Prüfauftrag veraltet; die aktuelle Fassung benötigt einen neu gebundenen,
 unabhängigen Prüfer. Beschädigte Claims, Quellen oder Ergebnisse bleiben
 harte Fehler.
 
+Die neue Projektpayload wird erst nach Prüfung ihres gespeicherten
+Originalclaims klassifiziert. Dazu gehören Inputhash, aktuelle Quellen,
+Rollen und Lease, alle betroffenen Ergebnisse samt vorhandenem Rohantwortnachweis,
+Artefakt-/Elternrevisionen sowie unabhängige Autoren- und Prüfersitzungen.
+Aktuelle neue Heads oder Hashes werden niemals in einen alten Claim eingesetzt.
+Ein neuer Planfehler, ein falsch verfasster Slot-/Elternverweis oder eine
+fehlende/falsch kopierte Inhaltsentscheidung erhält erst danach
+`PROJECT_PAYLOAD_INVALID`. Dieser Herkunftscode nutzt dieselben höchstens
+zwei technischen Korrekturen und dieselbe lokale Erschöpfung. Die bestehenden
+Quellen-/Hash-/Zielcodes und `WORK_PLAN_*` werden nicht pauschal reparierbar.
+Beschädigte Originale, veränderte Ziele und fehlende Unabhängigkeit bleiben
+harte Fehler; eine fachliche Rückgabe wird nicht in eine Annahme umgedeutet.
+Das Planerprotokoll nennt die durchgesetzten Grenzen und Muster aus demselben
+Owner wie der Planparser, einschließlich Taskkeys, Text- und Kriteriengrenzen.
+
 Nach ausgeschöpften Korrekturen blockiert der einzelne Auftrag mit seinen
 Abhängigkeiten. Unabhängige bearbeitbare Aufgaben können weiterlaufen. Eine
 Inhaltsannahme erfolgt weiterhin erst durch die unabhängige Rolle und die
@@ -663,6 +678,17 @@ neuen Revisionshashes; ursprüngliche Inputs und Ergebnisse bleiben erhalten.
 `blocked` und `not_evaluated` sind sichtbare Nachweis-Holds, keine
 Autorenfehler oder positiven Paketabschlüsse. Andere freigegebene Pakete
 dürfen weiterarbeiten.
+
+Nach Beschaffung einer fehlenden Prüfgrundlage kann die Studioleitung genau
+die betroffene, unabhängig angenommene gezielte Fachprüfung über `retry`
+mit ausdrücklichem `leadReason` neu beauftragen. Der nächste Input bindet
+diese neue Quellenbegründung, den bisherigen Inputhash und den nächsten
+Versuch; eine frische Sitzung prüft die unveränderten Kartenfassungen.
+Originale, unabhängige Annahme, Eltern, Slots, Quellen und Rollen werden
+vorher erneut geprüft. Angenommene `pass`- oder `revise`-Ergebnisse sind über
+diesen Weg nicht wiederholbar. Es entstehen weder eine Autorenrückgabe noch
+eine automatische Wiederholung. Der Hold endet erst nach neuer tatsächlich
+angenommener Fachprüfung mit geeignetem Urteil.
 
 Eine wartende globale Setprüfung sperrt die übrigen freigegebenen
 Entwurfspakete nicht. Sie startet mit dem dann tatsächlich vollständig
