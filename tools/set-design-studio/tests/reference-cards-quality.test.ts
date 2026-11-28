@@ -13,6 +13,8 @@ import { test, type TestContext } from "node:test";
 import {
   loadCardReferences,
   selectCardReferences,
+  referenceMetadataForInput,
+  resolveReferenceMetadata,
   type CardReferenceCorpus,
   type ReferenceCardType,
   type ReferenceSide,
@@ -21,6 +23,85 @@ import type { SourceBundle } from "../src/sources.ts";
 
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
+
+test("AgentInput-Provenanz referenziert Wiederholungen und rekonstruiert den vollständigen nativen Audit bytegleich", (t) => {
+  const f = fixture(t);
+  f.add("Bound Wall");
+  f.add("Bound Program", "runner", "program");
+  const selection = selectCardReferences(loadCardReferences(f.bundle), {
+    targetSlots: [],
+    textSources: Array.from({ length: 60 }, (_, index) => ({
+      label:
+        `project.artifacts:${index}:` +
+        "vollständige-quellenbindung-".repeat(5) +
+        ".designNotes",
+      text: "Compare Bound Wall and Bound Program.",
+    })),
+  });
+  const before = JSON.stringify(selection);
+  const { index: _index, cards, ...audit } = selection;
+  const metadata = referenceMetadataForInput(selection);
+  assert.equal(metadata.schemaVersion, "printed-card-reference-input-v2");
+  assert.deepEqual(metadata.coverage.sources, {
+    field: "referenceCardFacts",
+    member: "source",
+  });
+  assert.deepStrictEqual(resolveReferenceMetadata(metadata, cards), audit);
+  assert.equal(
+    JSON.stringify(resolveReferenceMetadata(metadata, cards)),
+    JSON.stringify(audit),
+  );
+  assert.equal(JSON.stringify(selection), before);
+  assert.notEqual(
+    metadata.criteria.textSources,
+    selection.criteria.textSources,
+  );
+  assert.ok(Object.isFrozen(metadata.coverage.sources));
+  assert.ok(
+    JSON.stringify(metadata).length < JSON.stringify(audit).length * 0.7,
+  );
+  assert.equal(cards.length, 2);
+});
+
+test("Ungültige Metadatenverweise scheitern sichtbar statt andere Quellen einzusetzen", (t) => {
+  const f = fixture(t);
+  f.add("Bound Wall");
+  const selection = selectCardReferences(loadCardReferences(f.bundle), {
+    targetSlots: [],
+    textSources: [{ label: "first", text: "Bound Wall" }],
+  });
+  const metadata = referenceMetadataForInput(selection);
+  for (const invalid of [-1, 1, 0.5, NaN, Number.MAX_SAFE_INTEGER]) {
+    const changed: any = structuredClone(metadata);
+    changed.criteria.literalTitleMatches[0].sourceIndices = [invalid];
+    assert.throws(() => resolveReferenceMetadata(changed, selection.cards), {
+      code: "REFERENCE_CARDS_INPUT_METADATA_BINDING",
+    });
+  }
+  const duplicate: any = structuredClone(metadata);
+  duplicate.criteria.literalTitleMatches[0].sourceIndices = [0, 0];
+  assert.throws(() => resolveReferenceMetadata(duplicate, selection.cards), {
+    code: "REFERENCE_CARDS_INPUT_METADATA_BINDING",
+  });
+  const foreign: any = structuredClone(metadata);
+  foreign.coverage.sources.field = "unprovidedFacts";
+  assert.throws(() => resolveReferenceMetadata(foreign, selection.cards), {
+    code: "REFERENCE_CARDS_INPUT_METADATA_BINDING",
+  });
+  assert.throws(() => resolveReferenceMetadata(metadata, []), {
+    code: "REFERENCE_CARDS_INPUT_METADATA_BINDING",
+  });
+  const missingLabel: any = structuredClone(selection);
+  missingLabel.criteria.literalTitleMatches[0].labels = ["not-bound"];
+  assert.throws(() => referenceMetadataForInput(missingLabel), {
+    code: "REFERENCE_CARDS_INPUT_METADATA_BINDING",
+  });
+  const missingSource: any = structuredClone(selection);
+  missingSource.coverage.sources = [];
+  assert.throws(() => referenceMetadataForInput(missingSource), {
+    code: "REFERENCE_CARDS_INPUT_METADATA_BINDING",
+  });
+});
 type Bound = Pick<SourceBundle, "repository" | "titles" | "manifest">;
 function cardSource(
   title: string,

@@ -177,6 +177,24 @@ Befunde gegen ihre tatsächlichen Quellen bearbeiten. Gezielte Kartenpakete
 erhalten diesen zusätzlichen historischen Bestand nicht. Bereits gespeicherte
 Originalinputs werden durch diese Auswahl nicht verändert.
 
+Leistungsabnahmen erhalten unter `project.proposals` ausschließlich eigene
+Autorenrevisionen ihrer Abnahmeziele oder im unveränderten Original tatsächlich
+geprüfte Alternativen. `setOverview` und `reviewCoverage` verwenden exakt
+denselben Bestand. Parallel entstandene fremde Entwürfe bleiben in ihren
+eigenen Paketen; alle damaligen Originalinputs bleiben vollständig und
+hashgebunden in `reviewEvidence` erhalten.
+
+Die gedruckte Kartenauswahl und ihr nativer Audit bleiben vollständig.
+Ihre AgentInput-Ansicht `printed-card-reference-input-v2` referenziert
+wiederholte Quellenlabels durch `sourceIndices` in der vollständigen Liste
+`criteria.textSources`; `coverage.sources` bezeichnet
+`referenceCardFacts[].source`. Die Projektion prüft ihre vollständige
+Rückauflösung gegen den nativen Audit. Titelübersichten verweisen auf
+`setOverview` sowie die vorhandenen Kartenrevisionen unter `project.artifacts`
+und `project.proposals`. Verweise gelten im jeweiligen Input einschließlich
+rekonstruierter Originalinputs. Kartentexte, Werte, Quellenhashes und
+historische Eingaben werden dabei nicht gekürzt oder überschrieben.
+
 Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
 unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
 Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben

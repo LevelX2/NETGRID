@@ -30,6 +30,7 @@ import {
 } from "./review-evidence.ts";
 import {
   selectCardReferences,
+  referenceMetadataForInput,
   type CardReferenceCorpus,
   type CardReferenceRequest,
 } from "./reference-cards.ts";
@@ -2593,11 +2594,13 @@ export class StudioStore {
       targetSlots,
       textSources,
     });
-    const { index: _index, cards, ...metadata } = selection;
     return {
       referenceCardIndex: this.referenceIndex,
-      referenceCardFacts: cards,
-      referenceCardSelection: { status: "selected", ...metadata },
+      referenceCardFacts: selection.cards,
+      referenceCardSelection: {
+        status: "selected",
+        ...referenceMetadataForInput(selection),
+      },
     };
   }
   /** Verify immutable evidence before classifying any new project payload. */
@@ -5618,31 +5621,11 @@ export class StudioStore {
                         },
                         sourcePath: card.sourcePath,
                       })),
-                      projectCandidates: [
-                        ...this.projectHeads(workflow!),
-                        ...this.projectProposals(state, workflow!),
-                      ]
-                        .filter((artifact) => artifact.content.kind === "card")
-                        .map((artifact) => ({
-                          artifactId: artifact.artifactId,
-                          revisionId: artifact.id,
-                          hash: artifact.hash,
-                          names:
-                            artifact.content.kind === "card"
-                              ? {
-                                  de: {
-                                    title: artifact.content.texts.de.title,
-                                    subtitle:
-                                      artifact.content.texts.de.subtitle,
-                                  },
-                                  en: {
-                                    title: artifact.content.texts.en.title,
-                                    subtitle:
-                                      artifact.content.texts.en.subtitle,
-                                  },
-                                }
-                              : null,
-                        })),
+                      projectCandidates: {
+                        fields: ["project.artifacts", "project.proposals"],
+                        kind: "card",
+                        precedence: "proposal_per_artifactId",
+                      },
                     }
                   : {}),
               }
