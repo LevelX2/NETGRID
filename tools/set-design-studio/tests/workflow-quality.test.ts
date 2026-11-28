@@ -651,6 +651,73 @@ for (const mixedTypes of [false, true])
     }
   });
 
+for (const replaceLocal of [false, true])
+  test(`Globale Regelprüfung ${replaceLocal ? "ersetzt keine" : "ergänzt die"} gezielte Kartenprüfung`, async (t) => {
+    const { store } = fixture(t);
+    command(store, "start_project");
+    const team = new FakeTeam();
+    team.change = (input, output) => {
+      if (input.project!.taskKind !== "planning") return output;
+      const envelope = JSON.parse(output.proposal!.body);
+      if (replaceLocal)
+        envelope.plan.tasks.find(
+          (task: { roleId: string }) => task.roleId === "rules-editor",
+        ).targetIds = [];
+      else
+        envelope.plan.tasks.push({
+          key: "global-rules",
+          roleId: "rules-editor",
+          targetIds: [],
+          kind: "theory",
+          objective:
+            "Prüfe die gemeinsame Lesbarkeit der aktuellen Kartenkombinationen.",
+          acceptanceCriteria: [
+            "Schriftliche Kombinationen bleiben theoretische Belege; keine Partie behaupten.",
+          ],
+          dependsOn: envelope.plan.tasks.map(
+            (task: { key: string }) => task.key,
+          ),
+        });
+      output.proposal!.body = JSON.stringify(envelope);
+      return output;
+    };
+    await drive(store, team, () =>
+      ["attention", "design_ready"].includes(
+        store.snapshot().setProject!.status,
+      ),
+    );
+    if (replaceLocal) {
+      assert.equal(store.snapshot().setProject!.status, "attention");
+      assert.ok(
+        store
+          .snapshot()
+          .tasks.some((task) => task.error?.code === "PROJECT_PLAN_REVIEW_GAP"),
+      );
+      assert.equal(
+        team.inputs.filter((input) => input.project!.taskKind === "design")
+          .length,
+        0,
+      );
+    } else {
+      assert.equal(store.snapshot().setProject!.status, "design_ready");
+      assert.ok(
+        team.inputs.some(
+          (input) =>
+            input.role === "rules-editor" &&
+            input.project!.targetIds.length === 0,
+        ),
+      );
+      for (const id of ["card:s1", "card:s2", "card:s3"])
+        assert.ok(
+          team.inputs.some(
+            (input) =>
+              input.role === "rules-editor" &&
+              input.project!.targetIds.includes(id),
+          ),
+        );
+    }
+  });
+
 test("Ausdrückliche Inhaltsrückgabe erreicht denselben Autor mit gespeichertem Vorgänger und frischer Abnahme", async (t) => {
   const { store } = fixture(t);
   command(store, "start_project");
