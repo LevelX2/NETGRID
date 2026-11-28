@@ -17,6 +17,7 @@ import type {
   SubmissionRepair,
   UsageCoverage,
   StoredResultEvidence,
+  LeadRetryDirective,
 } from "./contracts.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import { WorkerFailure } from "./adapter.ts";
@@ -497,6 +498,7 @@ export class StudioStore {
     // A new authorized assignment, never a rewrite of its stored prior attempt.
     task.sourceRevision = state.sourceRevision;
     task.sessionId = null;
+    delete task.leadRetry;
     if (role.execution)
       task.execution = {
         requested: structuredClone(role.execution),
@@ -2412,14 +2414,24 @@ export class StudioStore {
     }
     this.saveWorkflow(workflow);
   }
-  authorSubmissionCount(taskId: string): number {
+  validSubmissionCount(taskId: string): number {
     const { count } = this.db
       .prepare(
         "SELECT COUNT(*) AS count FROM outputs WHERE taskId=? AND json_type(value,'$.result')='object'",
       )
       .get(taskId) as { count: number };
     ensure(
-      Number.isSafeInteger(count) && count > 0,
+      Number.isSafeInteger(count) && count >= 0,
+      "AUTHOR_SUBMISSION_EVIDENCE_INVALID",
+      "Gespeicherte Einreichungszahl ist ungültig.",
+      409,
+    );
+    return count;
+  }
+  authorSubmissionCount(taskId: string): number {
+    const count = this.validSubmissionCount(taskId);
+    ensure(
+      count > 0,
       "AUTHOR_SUBMISSION_EVIDENCE_MISSING",
       "Die vorgelegte Autorenleistung benötigt einen gespeicherten Ergebnisnachweis.",
       409,
@@ -3457,6 +3469,42 @@ export class StudioStore {
             "Nur zurückgegebene, fehlgeschlagene, veraltete Aufgaben oder vollständig blockierte unveränderte Abnahmen können wiederholt werden.",
             409,
           );
+          const validSubmissions = this.validSubmissionCount(task.id);
+          const leadReason =
+            p.leadReason === undefined
+              ? undefined
+              : textValue(p.leadReason, "Leitungsbegründung", 6000);
+          ensure(
+            validSubmissions < 3 || leadReason !== undefined,
+            "LEAD_RETRY_REASON_REQUIRED",
+            "Nach drei gültigen Autorenfassungen benötigt ein weiterer Auftrag eine ausdrückliche Leitungsbegründung.",
+            409,
+          );
+          const pendingLead =
+            task.leadRetry && task.leadRetry.to.attempt > task.attempt
+              ? task.leadRetry
+              : null;
+          ensure(
+            !pendingLead ||
+              (pendingLead.taskId === task.id &&
+                pendingLead.to.attempt === task.attempt + 1 &&
+                pendingLead.from.attempt === task.attempt &&
+                pendingLead.from.inputHash === task.inputHash &&
+                pendingLead.from.validSubmissions === validSubmissions),
+            "LEAD_RETRY_BINDING_CHANGED",
+            "Die noch nicht ausgeführte Leitungsentscheidung besitzt widersprüchliche Ursprungsbindungen.",
+            409,
+          );
+          const priorBinding: LeadRetryDirective["from"] = pendingLead
+            ? structuredClone(pendingLead.from)
+            : {
+                attempt: task.attempt,
+                inputHash: task.inputHash,
+                sourceRevision: task.sourceRevision,
+                roleRevision: task.roleRevision,
+                inputCardHash: task.inputCardHash,
+                validSubmissions,
+              };
           if (
             task.status === "failed" &&
             task.attempt > 0 &&
@@ -3499,6 +3547,7 @@ export class StudioStore {
           const currentRole = state.roles.find((r) => r.id === task.roleId)!;
           const newRoleRevision = currentRole.revision;
           if (
+            leadReason !== undefined ||
             blockedReview ||
             task.inputCardHash !== newCardHash ||
             task.roleRevision !== newRoleRevision ||
@@ -3512,6 +3561,7 @@ export class StudioStore {
               };
           }
           task.status = "queued";
+          delete task.leadRetry;
           delete task.submissionBlock;
           task.error = null;
           task.result = null;
@@ -3521,6 +3571,28 @@ export class StudioStore {
             (r) => r.id === task.roleId,
           )!.revision;
           task.updatedAt = this.iso();
+          if (leadReason !== undefined) {
+            task.leadRetry = {
+              kind: "explicit_lead_retry",
+              commandId: key,
+              taskId: task.id,
+              authorizedAt: task.updatedAt,
+              reason: leadReason,
+              from: priorBinding,
+              to: {
+                attempt: task.attempt + 1,
+                sourceRevision: task.sourceRevision,
+                roleRevision: task.roleRevision,
+                inputCardHash: task.inputCardHash,
+              },
+            };
+            this.event(
+              "task.lead_retry_authorized",
+              task.id,
+              `Studioleitung beauftragt Versuch ${task.attempt + 1} nach ${validSubmissions} gültigen Fassungen: ${leadReason}`,
+              task.cardId,
+            );
+          }
           this.event(
             "task.retry",
             task.id,
@@ -4201,6 +4273,34 @@ export class StudioStore {
         this.event("task.stale", task.id, task.error.message);
         return null;
       }
+      const leadRetry = task.leadRetry;
+      const validSubmissions = this.validSubmissionCount(task.id);
+      if (
+        (validSubmissions >= 3 && !leadRetry) ||
+        (leadRetry &&
+          (leadRetry.kind !== "explicit_lead_retry" ||
+            leadRetry.taskId !== task.id ||
+            !leadRetry.commandId ||
+            typeof leadRetry.reason !== "string" ||
+            !leadRetry.reason.trim() ||
+            leadRetry.reason.length > 6000 ||
+            leadRetry.from?.attempt !== task.attempt ||
+            leadRetry.from?.inputHash !== task.inputHash ||
+            leadRetry.from?.validSubmissions !== validSubmissions ||
+            leadRetry.to?.attempt !== task.attempt + 1 ||
+            leadRetry.to?.sourceRevision !== state.sourceRevision ||
+            leadRetry.to?.roleRevision !== role.revision ||
+            leadRetry.to?.inputCardHash !== (card?.hash ?? null)))
+      ) {
+        task.status = "stale";
+        task.error = {
+          code: "LEAD_RETRY_BINDING_CHANGED",
+          message:
+            "Leitungsentscheidung gehört nicht genau zu diesem Auftrag, Quellenstand und nächsten Versuch.",
+        };
+        this.event("task.stale", task.id, task.error.message);
+        return null;
+      }
       task.attempt++;
       // No historical attempt exists for a preserved queued first assignment.
       task.sourceRevision = state.sourceRevision;
@@ -4291,6 +4391,7 @@ export class StudioStore {
           reviewOf: task.reviewOf,
         },
         feedback: task.reviewFeedback,
+        ...(leadRetry ? { leadRetry: structuredClone(leadRetry) } : {}),
         role: role.id,
         instructions: role.instructions,
         card:

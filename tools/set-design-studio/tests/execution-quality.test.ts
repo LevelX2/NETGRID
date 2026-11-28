@@ -29,7 +29,7 @@ import { CodexAdapter, type AgentInput } from "../src/adapter.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "../src/contracts.ts";
 import { protocolFor, type ProjectAgentContext } from "../src/workflow.ts";
 import { loadRoles, roleIds } from "../src/sources.ts";
-import { StudioError } from "../src/validation.ts";
+import { resultSchema, StudioError } from "../src/validation.ts";
 
 function fixture(t: TestContext) {
   const temporary = mkdtempSync(
@@ -685,7 +685,7 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
     );
     assert.ok(
       prompt.includes(
-        `höchstens ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen in proposal.body`,
+        `proposal.body enthält höchstens ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen`,
       ),
     );
     assert.ok(
@@ -694,6 +694,29 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
       ),
     );
     assert.ok(!prompt.includes("höchstens 12000 Zeichen"));
+    assert.ok(!prompt.includes("1200 Wörtern"));
+    assert.ok(!prompt.includes("die konkrete beantwortete Teilfrage"));
+    assert.match(
+      prompt,
+      /summary enthält den vollständigen auftragsgerechten Bericht mit höchstens 10000 Zeichen/,
+    );
+    assert.match(
+      prompt,
+      /Einzelprüfungen aller ausdrücklich beauftragten Targets und Kriterien/,
+    );
+    assert.match(prompt, /proposal\.rationale enthält nur eine kurze/);
+    assert.match(prompt, /reviewDecisions\[\]\.reason enthält nur die kurze/);
+    assert.match(prompt, /dieser gehört in summary/);
+    assert.match(
+      prompt,
+      /ausschließlich das durch project\.protocol vorgeschriebene strukturierte JSON/,
+    );
+    assert.match(prompt, /niemals durch Abschneiden/);
+    assert.match(
+      prompt,
+      /erforderlichen engeren Zuschnitt und liefere blocked/,
+    );
+    assert.match(prompt, /Behaupte weder Vollständigkeit noch pass/);
     assert.ok(
       prompt.includes(
         "Ausdrücklich gebundene freie Slots dieses Gerüsts dürfen neu entworfen werden",
@@ -707,6 +730,16 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
         ),
       );
   }
+  // This is a prompt allocation fix; the accepted schema limits stay unchanged.
+  assert.equal(resultSchema.properties.summary.maxLength, 10000);
+  assert.equal(
+    resultSchema.properties.proposal.anyOf[1]!.properties!.rationale.maxLength,
+    4000,
+  );
+  assert.equal(
+    resultSchema.properties.reviewDecisions.items.properties.reason.maxLength,
+    6000,
+  );
 });
 
 test("Eine Soll-Ist-Abweichung wird nach dem SDK-Turn sichtbar abgewiesen", async (t) => {
