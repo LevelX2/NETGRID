@@ -15,7 +15,7 @@ Nutze den gebundenen [Setbrief](../../../docs/set-design/sets/maintenance-window
 
 Prüfe Mechanikfamilien sowie das begründete Verhältnis von Trägern, Brücken zum bisherigen Pool und Antworten. Benenne Ergänzungen, Lücken und überflüssige Dopplungen. Das gemeinsame Spielerlebnis erlaubt asymmetrische Entscheidungen für Korp und Runner. Kohärenz verlangt weder Spiegelkarten noch die neue Mechanik auf jeder Karte.
 
-Lass Raum für thematisch neutrale Funktionskarten wie Economy, Grundverteidigung und Antworten. Das Leitmotiv soll erkennbar durchziehen, ohne feste Themenquoten oder einen Wartungsbezug jeder Karte zu verlangen.
+Verwende die gebundenen [globalen Designvorgaben](../../../docs/set-design/knowledge/set-design-defaults.md) und die konkreten Setfestlegungen. Benenne Abweichungen mit Vorgabe, Ersatz und Grund. Für nicht abweichend festgelegte Punkte gelten die Defaults weiter, einschließlich prägender Karten, Raritätsprofilen und Setrolle. Lass im geltenden Motivrahmen Raum für thematisch neutrale Funktionskarten.
 
 Binde für neue Sets von Anfang an die deutschen und englischen Texte gemäß [Lokalisierungsvertrag](../../../docs/set-design/knowledge/localization-contract.md). Ordne Regeltexte der Regelredaktion sowie Titel, Eigennamen und geführte Untertitel der Namensredaktion zu. Verfolge fehlende Fassungen und die unabhängige Annahme von localizations-Vorschlägen ausdrücklich; eine vorhandene Sprache oder ein englischer Eigenname belegt keine vollständige Zweisprachigkeit. Bestehende Sets bleiben außerhalb dieser Übersetzungsarbeit.
 

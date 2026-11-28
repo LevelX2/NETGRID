@@ -24,8 +24,15 @@ neue Fassung benötigt einen neuen, entsprechend gebundenen Auftrag.
 
 ## Gemeinsamer Setbrief und Gesamtlinie
 
-Jeder Auftrag verwendet den aktuellen gebundenen
-[Maintenance-Window-Setbrief](sets/maintenance-window/brief.md) und die vom
+Die [globalen Designvorgaben](knowledge/set-design-defaults.md) führen die
+allgemeine Designrichtung. Der Controller lädt sie mit den anderen
+Wissensquellen in jeden Rollenauftrag. Konkrete Festlegungen des Setbriefs
+ersetzen die jeweils betroffene Defaultvorgabe; die übrigen bleiben wirksam.
+Abweichungen werden mit Vorgabe, Ersatz und Grund im Setbrief festgehalten.
+Ein unverbindlicher Vorschlag ist keine wirksame Überschreibung.
+
+Jeder Auftrag verwendet den vom Controller gebundenen Setbrief, aktuell den
+[Maintenance-Window-Setbrief](sets/maintenance-window/brief.md), und die vom
 Controller übergebene Übersicht des gesamten Kandidatenpools. Damit teilen
 die Rollen dieselbe Zielvorstellung, ohne für ihre unabhängigen ersten
 Reviews bereits die Urteile anderer Designer zu übernehmen. Fehlen der
@@ -40,21 +47,10 @@ Träger der neuen Mechanik, Brücken zum bisherigen Pool und Antworten werden
 gemeinsam betrachtet; ihre Verteilung ist eine begründete Gestaltungsfrage
 und keine automatisch zu erfüllende Stückzahl.
 
-Prüfe bei der jeweiligen Fachfrage die gemeinsame Linie von Mechanikfamilien,
-Kosten und Nachteilen, Namen und Bildsprache sowie der Komplexität aller
-gleichzeitig relevanten Wirkungen. Korp und Runner sollen zum gemeinsamen
-Spielversprechen beitragen und dabei ihre eigenen Entscheidungen und
-Antwortmöglichkeiten behalten. Kohärenz bedeutet keine Gleichförmigkeit:
-nicht jede Karte braucht dasselbe Motiv oder die neue Mechanik.
-
-Das Leitmotiv soll im Set erkennbar sein, ohne jede Karte thematisch zu
-binden. Thematisch neutrale Funktionskarten etwa für Economy,
-Grundverteidigung oder Antworten sind legitim. Fehlender Motiv- oder
-Wartungsbezug allein ist kein Streichgrund; ihr notwendiger Spielbeitrag
-kann sie positiv begründen. Kern-, Begleit- und Funktionskarten sind
-unverbindliche Betrachtungsgruppen ohne Pflichtzuordnung oder feste
-Themenquoten. Thematisch neutral bezeichnet dabei eine gestalterische Rolle,
-kein neues Fraktionssystem; die aktuellen Karten sind weiterhin neutral.
+Prüfe die gemeinsame Linie von Mechaniken, Kosten, Nachteilen, Namen,
+Bildsprache und Komplexität anhand dieses wirksamen Gesamtauftrags.
+Die einzelnen Gestaltungsregeln und Raritätsprofile liegen in den globalen
+Designvorgaben; ihre konkrete Anwendung und Abweichungen im Setbrief.
 
 Vor dem Abschluss einer Designrunde ist eine unabhängige Gesamtprüfung durch
 set-reviewer für den aktuellen vollständigen Kandidatenpool erforderlich.
@@ -63,13 +59,8 @@ führt konkrete Lücken, Dopplungen, Beiträge und Konflikte auf; sie vergibt
 keine pauschale Summennote. Bestätigte Vorgaben, Vorschläge und noch
 ungetestete Karten beziehungsweise Kombinationen bleiben unterscheidbar.
 
-Der Setbrief bestimmt auch die Verteilung von Raritäten und die gewünschten
-prägenden Karten. Rarität beschreibt dabei Zugänglichkeit, Spezialisierung
-und Besonderheit; sie ist kein automatischer Stärkewert. Besondere Karten
-brauchen benannte neue Deckideen, Voraussetzungen und Gegenmöglichkeiten.
-Die Gesamtprüfung betrachtet ihre Unterstützung im gesamten beauftragten
-Pool. Ein späteres eigenständig spielbares Set oder ein anderer Pool erhält
-einen eigenen Scope mit eigenen Nachweisen.
+Die Gesamtprüfung umfasst auch die Raritätsstruktur und die prägenden Karten
+gegen die jeweils geltenden Default- und Setvorgaben.
 
 ## Quellen und Wissen
 
