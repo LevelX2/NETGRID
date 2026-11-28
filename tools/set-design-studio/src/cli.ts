@@ -1,5 +1,11 @@
 import path from "node:path";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { networkInterfaces } from "node:os";
+import {
+  createStudioNetworkAccess,
+  type StudioLanAccess,
+} from "./network-access.ts";
 import { fileURLToPath } from "node:url";
 import { hash, importSources, loadRoles, runtimeRevision } from "./sources.ts";
 import type { Snapshot } from "./contracts.ts";
@@ -78,6 +84,43 @@ try {
         path.join(repository, "data/local/set-design-studio.sqlite"),
       ),
     );
+    const lanAddress = option("lan-address", "");
+    const lanPrefix = option("lan-prefix-length", "");
+    let lan: StudioLanAccess | undefined;
+    if (lanAddress || lanPrefix) {
+      const prefixLength = Number(lanPrefix);
+      ensure(
+        lanAddress && lanPrefix && Number.isInteger(prefixLength),
+        "INVALID_LAN_CONFIG",
+        "LAN-Adresse und tatsächliche Präfixlänge gemeinsam angeben.",
+        422,
+      );
+      ensure(
+        Object.values(networkInterfaces())
+          .flat()
+          .some(
+            (item) =>
+              item?.family === "IPv4" &&
+              !item.internal &&
+              item.address === lanAddress &&
+              item.cidr?.split("/")[1] === String(prefixLength),
+          ),
+        "LAN_INTERFACE_MISMATCH",
+        "Die gewählte LAN-Adresse und Präfixlänge gehören nicht zu einem aktiven lokalen IPv4-Adapter.",
+        422,
+      );
+      const keyFile = path.join(path.dirname(file), "lan-access.key");
+      if (!existsSync(keyFile)) {
+        mkdirSync(path.dirname(keyFile), { recursive: true });
+        writeFileSync(keyFile, randomBytes(32).toString("hex") + "\n", {
+          flag: "wx",
+          mode: 0o600,
+        });
+      }
+      const accessKey = readFileSync(keyFile, "utf8").trim();
+      lan = { address: lanAddress, prefixLength, accessKey };
+    }
+    const network = createStudioNetworkAccess(port, lan);
     const bundle = importSources(sourceRepository, repository);
     const cardReferences = loadCardReferences(bundle);
     const roles = loadRoles(repository);
@@ -103,6 +146,7 @@ try {
       controller,
       path.join(packageDirectory, "web"),
       port,
+      { network },
     );
     let stopping = false;
     const stop = async () => {
@@ -122,11 +166,13 @@ try {
       store.close();
       process.exitCode = 1;
     });
-    http.server.listen(port, "127.0.0.1", () => {
+    http.server.listen(port, network.listenHost, () => {
       console.log(
         JSON.stringify({
           event: "studio.ready",
-          url: `http://localhost:${port}`,
+          url: network.lanUrl ?? `http://localhost:${port}`,
+          localUrl: `http://localhost:${port}`,
+          lanEnabled: network.lanEnabled,
           pid: process.pid,
           database: file,
           sourceRepository,
