@@ -3,7 +3,10 @@ import { StudioError } from "./validation.ts";
 
 export type EvidenceRef =
   | { kind: "current_input"; field: string }
-  | { kind: "object"; hash: string };
+  | { kind: "object"; hash: string }
+  | { kind: "current_path"; path: (string | number)[] }
+  | { kind: "record"; fields: Record<string, EvidenceRef> }
+  | { kind: "array"; items: EvidenceRef[] };
 
 export type ReviewEvidence = {
   targets: {
@@ -189,6 +192,7 @@ function verifyInput(
 export function buildReviewEvidence(
   currentInput: Record<string, unknown>,
   targets: TargetInput[],
+  granularFields: readonly string[] = [],
 ): ReviewEvidence {
   record(currentInput, "currentInput");
   json(targets, "targets");
@@ -198,6 +202,80 @@ export function buildReviewEvidence(
       "Die gebundenen Prüfziele müssen eine Liste sein.",
     );
   const evidence: ReviewEvidence = { targets: [], objects: {} };
+  const granular = new Set(granularFields);
+  // Identical full arrays already have the smallest shared representation:
+  // one original object and one reference per target, without repeated item lists.
+  for (const field of granular) {
+    const arrays = targets.map((target) =>
+      isRecord(target) && isRecord(target.input)
+        ? target.input[field]
+        : undefined,
+    );
+    if (
+      arrays.length &&
+      arrays.every(Array.isArray) &&
+      new Set(arrays.map((value) => json(value, `targets.${field}`))).size === 1
+    )
+      granular.delete(field);
+  }
+  // Only exact JSON subtrees qualify. Paths never read prototypes, and their
+  // values are checked again through the reconstructed original input hash.
+  const currentTrees = new Map<string, (string | number)[]>();
+  function indexCurrent(value: unknown, path: (string | number)[]): void {
+    if (value === null || typeof value !== "object") return;
+    const serialized = json(value, `currentInput.${path.join(".")}`);
+    if (path.length && !currentTrees.has(serialized))
+      currentTrees.set(serialized, path);
+    for (const [key, child] of Object.entries(value))
+      indexCurrent(child, [...path, Array.isArray(value) ? Number(key) : key]);
+  }
+  if (granular.size) indexCurrent(currentInput, []);
+  function objectRef(value: unknown, location: string): EvidenceRef {
+    const serialized = json(value, location);
+    const hash = sha256(serialized);
+    if (
+      Object.hasOwn(evidence.objects, hash) &&
+      json(evidence.objects[hash], `objects.${hash}`) !== serialized
+    )
+      failure(
+        "HASH_COLLISION",
+        `Objekt ${hash}: widersprüchliche Inhaltsbindung.`,
+        409,
+      );
+    if (!Object.hasOwn(evidence.objects, hash))
+      evidence.objects[hash] = JSON.parse(serialized) as unknown;
+    return { kind: "object", hash };
+  }
+  function wholeRef(value: unknown, location: string): EvidenceRef {
+    const path = currentTrees.get(json(value, location));
+    return path
+      ? { kind: "current_path", path: [...path] }
+      : objectRef(value, location);
+  }
+  function granularRef(value: unknown, location: string): EvidenceRef {
+    const path = currentTrees.get(json(value, location));
+    if (path) return { kind: "current_path", path: [...path] };
+    // Array elements remain whole evidence objects. In particular a printed
+    // card is stored once even when it occurs in several different type packs.
+    if (Array.isArray(value))
+      return {
+        kind: "array",
+        items: value.map((entry, index) =>
+          wholeRef(entry, `${location}[${index}]`),
+        ),
+      };
+    if (isRecord(value))
+      return {
+        kind: "record",
+        fields: Object.fromEntries(
+          Object.entries(value).map(([key, entry]) => [
+            key,
+            granularRef(entry, `${location}.${key}`),
+          ]),
+        ),
+      };
+    return objectRef(value, location);
+  }
   const seen = new Set<string>();
   for (const targetValue of targets) {
     const target = record(targetValue, "target");
@@ -215,21 +293,13 @@ export function buildReviewEvidence(
         serialized === json(currentInput[field], `currentInput.${field}`)
       ) {
         fields.push([field, { kind: "current_input", field }]);
-      } else {
-        const hash = sha256(serialized);
-        if (
-          Object.hasOwn(evidence.objects, hash) &&
-          json(evidence.objects[hash], `objects.${hash}`) !== serialized
-        )
-          failure(
-            "HASH_COLLISION",
-            `Objekt ${hash}: widersprüchliche Inhaltsbindung.`,
-            409,
-          );
-        if (!Object.hasOwn(evidence.objects, hash))
-          evidence.objects[hash] = JSON.parse(serialized) as unknown;
-        fields.push([field, { kind: "object", hash }]);
-      }
+      } else
+        fields.push([
+          field,
+          granular.has(field)
+            ? granularRef(value, `${taskId}.input.${field}`)
+            : objectRef(value, `${taskId}.input.${field}`),
+        ]);
     }
     evidence.targets.push({
       taskId,
@@ -260,6 +330,75 @@ export function resolveReviewEvidence(
         409,
       );
   }
+  function resolve(
+    referenceValue: unknown,
+    field: string,
+    location: string,
+  ): unknown {
+    const reference = record(referenceValue, location);
+    if (reference.kind === "current_input") {
+      exactKeys(reference, ["kind", "field"], location);
+      if (reference.field !== field || !Object.hasOwn(currentInput, field))
+        failure(
+          "SOURCE_MISSING",
+          `${location}: gebundene Quelle im aktuellen Input fehlt.`,
+        );
+      return currentInput[field];
+    }
+    if (reference.kind === "current_path") {
+      exactKeys(reference, ["kind", "path"], location);
+      if (
+        !Array.isArray(reference.path) ||
+        !reference.path.length ||
+        reference.path.some(
+          (part) =>
+            typeof part !== "string" &&
+            !(Number.isSafeInteger(part) && (part as number) >= 0),
+        )
+      )
+        failure("INVALID_REFERENCE", `${location}: ungültiger Quellenpfad.`);
+      let value: unknown = currentInput;
+      for (const part of reference.path as (string | number)[]) {
+        if (
+          value === null ||
+          typeof value !== "object" ||
+          !Object.hasOwn(value, part)
+        )
+          failure(
+            "SOURCE_MISSING",
+            `${location}: gebundener Teilbaum im aktuellen Input fehlt.`,
+          );
+        value = (value as Record<string | number, unknown>)[part];
+      }
+      return value;
+    }
+    if (reference.kind === "object") {
+      exactKeys(reference, ["kind", "hash"], location);
+      if (!validHash(reference.hash) || !Object.hasOwn(objects, reference.hash))
+        failure(
+          "SOURCE_MISSING",
+          `${location}: gebundenes ursprüngliches Reviewobjekt fehlt.`,
+        );
+      return objects[reference.hash];
+    }
+    if (reference.kind === "array") {
+      exactKeys(reference, ["kind", "items"], location);
+      if (!Array.isArray(reference.items))
+        failure("INVALID_REFERENCE", `${location}: Elementreferenzen fehlen.`);
+      return reference.items.map((entry, index) =>
+        resolve(entry, field, `${location}[${index}]`),
+      );
+    }
+    if (reference.kind === "record") {
+      exactKeys(reference, ["kind", "fields"], location);
+      return Object.fromEntries(
+        Object.entries(record(reference.fields, `${location}.fields`)).map(
+          ([key, entry]) => [key, resolve(entry, field, `${location}.${key}`)],
+        ),
+      );
+    }
+    failure("INVALID_REFERENCE", `${location}: unbekannte Quellenreferenz.`);
+  }
   const seen = new Set<string>();
   let selected: Record<string, unknown> | undefined;
   for (const targetValue of packageValue.targets) {
@@ -275,33 +414,11 @@ export function resolveReviewEvidence(
     const sources = record(target.sources, `${targetId}.sources`);
     const fields: [string, unknown][] = [];
     for (const [field, referenceValue] of Object.entries(sources)) {
-      const reference = record(referenceValue, `${targetId}.sources.${field}`);
-      let value: unknown;
-      if (reference.kind === "current_input") {
-        exactKeys(reference, ["kind", "field"], `${targetId}.sources.${field}`);
-        if (reference.field !== field || !Object.hasOwn(currentInput, field))
-          failure(
-            "SOURCE_MISSING",
-            `${targetId}.${field}: gebundene Quelle im aktuellen Input fehlt.`,
-          );
-        value = currentInput[field];
-      } else if (reference.kind === "object") {
-        exactKeys(reference, ["kind", "hash"], `${targetId}.sources.${field}`);
-        if (
-          !validHash(reference.hash) ||
-          !Object.hasOwn(objects, reference.hash)
-        )
-          failure(
-            "SOURCE_MISSING",
-            `${targetId}.${field}: gebundenes ursprüngliches Reviewobjekt fehlt.`,
-          );
-        value = objects[reference.hash];
-      } else {
-        failure(
-          "INVALID_REFERENCE",
-          `${targetId}.${field}: unbekannte Quellenreferenz.`,
-        );
-      }
+      const value = resolve(
+        referenceValue,
+        field,
+        `${targetId}.sources.${field}`,
+      );
       fields.push([
         field,
         JSON.parse(json(value, `${targetId}.${field}`)) as unknown,
