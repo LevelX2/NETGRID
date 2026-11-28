@@ -85,6 +85,20 @@
       "sha256": "b6d0c5361455cd8580f4bac5cf7a921c9d147cd5aba3f2d00e827ca701bcf326",
       "promptFile": "mw-r17-service-retainer-v1.prompt.txt",
       "brief": "Eine unabhängige Wartungsfachkraft gibt einem Stammkunden an einem kleinen Servicefenster sein gewartetes Cyberdeck zurück und erhält einen unbeschrifteten Kredittoken. Warmes Morgen- und Werklicht trennt die ruhige Dienstleistung von Indigo- und Petroltiefen der improvisierten Stadtinfrastruktur. Kleine regelmäßige Einnahmen aus einer verlässlichen Kundenbeziehung; keine Geldmenge oder Spielzahl im Bild."
+    },
+    {
+      "id": "mw-c22-floodgate-v1",
+      "cardId": "card:mw-c22",
+      "title": {
+        "de": "Flutschott",
+        "en": "Floodgate"
+      },
+      "artifactHash": "e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
+      "status": "draft",
+      "file": "mw-c22-floodgate-v1.png",
+      "sha256": "54d4e67d69ec6afcb4c967122ba8ac8905aa52f1c6570b159d28e527c94fae81",
+      "promptFile": "mw-c22-floodgate-v1.prompt.txt",
+      "brief": "Ein schweres Flutschott verriegelt den Zugang zu anderen intakten Konzernanlagen. Seitlich nimmt eine kleine technische Fachkraft die verbrauchte Antriebskassette aus dem offenen Wartungsgehäuse; das mechanische Schloss bleibt geschlossen. Helle keramische Schottfläche, Indigo-/Petroltiefen und begrenztes Bernsteinlicht zeigen Schutz trotz eigener Wartungsabschaltung. Keine Darstellung von Spielzahlen, Text oder zusätzlicher Mechanik."
     }
   ]
 }
