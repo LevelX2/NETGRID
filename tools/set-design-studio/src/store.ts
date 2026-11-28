@@ -880,6 +880,31 @@ export class StudioStore {
           );
           selected.add(revision.id);
         }
+      const rules = [...original.project.proposals]
+        .reverse()
+        .find((revision) => revision.content.kind === "set_rules");
+      if (rules) {
+        const originalSlots = Object.fromEntries(
+          [
+            ...this.currentSlotHashes(
+              workflow,
+              original.project.proposals,
+              original.project.artifacts,
+            ),
+          ].filter(
+            ([id]) =>
+              !original.project!.targetIds.length ||
+              original.project!.targetIds.includes(id),
+          ),
+        );
+        ensure(
+          isDeepStrictEqual(target.workflow.reviewedSlotHashes, originalSlots),
+          "REVIEW_ORIGINAL_SCOPE_CHANGED",
+          `Abnahmeziel ${id}: ursprüngliche Karten-/Regelvertragsbindung wurde verändert.`,
+          409,
+        );
+        selected.add(rules.id);
+      }
     }
     // A performance review owns its authors' proposals and the actual reviewed
     // alternatives. Concurrent unrelated drafts remain in their own packages;
@@ -969,23 +994,30 @@ export class StudioStore {
   currentSlotHashes(
     workflow: ProjectWorkflow,
     proposals: ArtifactRevision[] = [],
+    originalHeads?: readonly ArtifactRevision[],
   ): Map<string, string> {
-    const headId = this.projects.getProject(workflow.projectId).artifactHeads[
-      "set-skeleton"
-    ];
+    const head = (artifactId: string): ArtifactRevision | null => {
+      if (originalHeads)
+        return (
+          originalHeads.find(
+            (revision) => revision.artifactId === artifactId,
+          ) ?? null
+        );
+      const id = this.projects.getProject(workflow.projectId).artifactHeads[
+        artifactId
+      ];
+      return id ? this.projects.getArtifactRevision(id) : null;
+    };
     const skeleton =
       [...proposals]
         .reverse()
         .find((revision) => revision.content.kind === "set_skeleton")
-        ?.content ??
-      (headId ? this.projects.getArtifactRevision(headId).content : null);
-    const rulesHead = this.projects.getProject(workflow.projectId)
-      .artifactHeads["set-rules"];
+        ?.content ?? head("set-skeleton")?.content;
     const rules =
       [...proposals]
         .reverse()
         .find((revision) => revision.content.kind === "set_rules") ??
-      (rulesHead ? this.projects.getArtifactRevision(rulesHead) : null);
+      head("set-rules");
     ensure(
       !rules ||
         (rules.projectId === workflow.projectId &&

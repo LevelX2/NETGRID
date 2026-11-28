@@ -535,6 +535,150 @@ test("Fachleistungsabnahme behält die tatsächlich geprüfte Alternative und tr
   );
 });
 
+for (const bindingCase of [
+  "original",
+  "slot_binding_drift",
+  "slot_binding_empty",
+  "slot_binding_missing",
+  "later_unreviewed_rules",
+] as const) {
+  test(`Karten-Leistungsabnahme bindet den tatsächlich mitgeprüften vorgeschlagenen Regelvertrag (${bindingCase})`, (t) => {
+    const f = fixture(t);
+    const author = f.store.transaction((state) =>
+      f.store.enqueue(state, {
+        roleId: "coordinator",
+        cardId: null,
+        objective:
+          "Entwirf den ausdrücklich gebundenen gemeinsamen Regelvertrag.",
+        workflow: f.store.workflowTask(f.store.workflow()!, "structure", [
+          "set-rules",
+        ]),
+      }),
+    );
+    const source = f.store.claim({})!;
+    assert.equal(source.task.id, author.id);
+    const value = output();
+    value.result.proposal = {
+      title: "Gemeinsamer Regelentwurf",
+      rationale: "Versionierter gemeinsamer Tatbestand.",
+      body: JSON.stringify({
+        kind: "set_artifact_batch",
+        artifacts: [
+          {
+            predecessorRevisionId: null,
+            content: {
+              kind: "set_rules",
+              texts: {
+                de: {
+                  title: "Gemeinsame Regeln",
+                  subtitle: null,
+                  rulesText:
+                    "Wartung ist ein ausdrücklich definierter Zustand.",
+                },
+                en: {
+                  title: "Shared rules",
+                  subtitle: null,
+                  rulesText: "Maintenance is an expressly defined state.",
+                },
+              },
+              designNotes:
+                "Dieser gemeinsame Regelentwurf ist Teil der Fachprüfgrundlage.",
+            },
+          },
+        ],
+      }),
+    };
+    f.finish(source, value);
+    acceptClaim(f, f.store.claim({})!);
+    f.enqueue(
+      "rules-editor",
+      ["card:s1"],
+      "Prüfe diese Karte unter dem vorgelegten gemeinsamen Regelvertrag.",
+    );
+    const reviewed = f.store.claim({})!;
+    const rules = reviewed.input.project!.proposals.find(
+      (revision) => revision.content.kind === "set_rules",
+    )!;
+    assert.ok(rules);
+    let newerRulesId: string | null = null;
+    if (bindingCase === "later_unreviewed_rules") {
+      const later = f.store.transaction((state) =>
+        f.store.enqueue(state, {
+          roleId: "coordinator",
+          cardId: null,
+          objective:
+            "Verfasse einen separat zu prüfenden neueren Vertragsentwurf.",
+          workflow: f.store.workflowTask(f.store.workflow()!, "structure", [
+            "set-rules",
+          ]),
+        }),
+      );
+      const laterClaim = f.store.claim({})!;
+      assert.equal(laterClaim.task.id, later.id);
+      const newer = structuredClone(value);
+      const envelope = JSON.parse(newer.result.proposal!.body);
+      envelope.artifacts[0].content.texts.de.rulesText =
+        "Dies ist ein anderer, im älteren Kartenreview nicht geprüfter Vertragsentwurf.";
+      envelope.artifacts[0].content.texts.en.rulesText =
+        "This is a different rules draft not examined in the older card review.";
+      newer.result.proposal!.body = JSON.stringify(envelope);
+      f.finish(laterClaim, newer);
+      newerRulesId = f.store
+        .snapshot()
+        .tasks.find((task) => task.id === later.id)!.workflow!
+        .proposedRevisionIds[0]!;
+      assert.notEqual(newerRulesId, rules.id);
+    }
+    f.finish(reviewed);
+    if (bindingCase.startsWith("slot_binding_")) {
+      f.store.transaction((state) => {
+        const meta = state.tasks.find(
+          (task) => task.id === reviewed.task.id,
+        )!.workflow!;
+        if (bindingCase === "slot_binding_empty") meta.reviewedSlotHashes = {};
+        else if (bindingCase === "slot_binding_missing")
+          (meta as unknown as Record<string, unknown>).reviewedSlotHashes =
+            undefined;
+        else
+          meta.reviewedSlotHashes["card:s1"] = hash(
+            "Geänderte ursprüngliche Slotbindung",
+          );
+      });
+      assert.throws(() => f.store.claim({}), {
+        code: "REVIEW_ORIGINAL_SCOPE_CHANGED",
+      });
+      assert.equal(
+        f.store.snapshot().tasks.find((task) => task.id === reviewed.task.id)!
+          .status,
+        "submitted",
+      );
+      return;
+    }
+    const acceptance = f.store.claim({})!;
+    assert.deepEqual(acceptance.task.reviewOf, [reviewed.task.id]);
+    assert.ok(
+      acceptance.input.project!.proposals.some(
+        (revision) => revision.id === rules.id,
+      ),
+      "Der gemeinsame Vertrag ist über die gebundenen Slothashes tatsächlich mitgeprüfte Quelle, kein fremder Kartenvorschlag.",
+    );
+    assert.ok(
+      !newerRulesId ||
+        !acceptance.input.project!.proposals.some(
+          (revision) => revision.id === newerRulesId,
+        ),
+    );
+    assert.deepStrictEqual(
+      resolveReviewEvidence(
+        acceptance.input as unknown as Record<string, unknown>,
+        acceptance.input.reviewEvidence!,
+        reviewed.task.id,
+      ),
+      reviewed.input,
+    );
+  });
+}
+
 for (const drift of ["target_scope", "original_input"] as const) {
   test(`Abnahmeprojektion ersetzt keine veränderte Originalbindung (${drift})`, (t) => {
     const f = fixture(t);
