@@ -1,5 +1,6 @@
 import { Ajv } from "ajv";
 import type { SubmissionRepair, WorkerResult } from "./contracts.ts";
+import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
 
 export class StudioError extends Error {
   code: string;
@@ -153,7 +154,11 @@ export const resultSchema = {
           required: ["title", "body", "rationale"],
           properties: {
             title: { type: "string", minLength: 1, maxLength: 120 },
-            body: { type: "string", minLength: 1, maxLength: 25000 },
+            body: {
+              type: "string",
+              minLength: 1,
+              maxLength: MAX_PROPOSAL_BODY_CHARACTERS,
+            },
             rationale: { type: "string", minLength: 1, maxLength: 4000 },
           },
         },

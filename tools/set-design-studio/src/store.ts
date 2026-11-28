@@ -18,6 +18,7 @@ import type {
 } from "./contracts.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import { WorkerFailure } from "./adapter.ts";
+import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
 import { reconcileFirstAttemptUsage, type ObservedUsage } from "./execution.ts";
 import { hash, type SourceBundle } from "./sources.ts";
 import { buildReviewEvidence } from "./review-evidence.ts";
@@ -1826,9 +1827,10 @@ export class StudioStore {
       );
       this.validateReserveSource(workflow, meta.reserveCandidate);
       ensure(
-        result.proposal && result.proposal.body.length <= 24000,
+        result.proposal &&
+          result.proposal.body.length <= MAX_PROPOSAL_BODY_CHARACTERS,
         "PROJECT_RESERVE_INVALID",
-        "Vollständiges Vorratsprogramm mit höchstens24000Zeichen erforderlich.",
+        `Vollständiges Vorratsprogramm mit höchstens ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen erforderlich.`,
         422,
       );
       let value: unknown;

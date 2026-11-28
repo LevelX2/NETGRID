@@ -10,6 +10,7 @@ import type { Command, Role, WorkerResult } from "../src/contracts.ts";
 import { StudioController } from "../src/controller.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import { StudioStore } from "../src/store.ts";
+import { WorkerFailure } from "../src/adapter.ts";
 import { StudioError } from "../src/validation.ts";
 import { cardReviewRoles, designerRoles } from "../src/workflow.ts";
 import { resolveReviewEvidence } from "../src/review-evidence.ts";
@@ -65,9 +66,12 @@ function fixture(t: TestContext, slotCount = 3) {
   };
   const defaults = "Normale einfache Funktionen mit deutsch-englischen Texten.";
   const stores: StudioStore[] = [];
-  const open = (bundle = source) => {
+  const open = (
+    bundle = source,
+    runtimeRevision = "concurrency-test-runtime",
+  ) => {
     const store = new StudioStore(file, bundle, roles, {
-      runtimeRevision: "concurrency-test-runtime",
+      runtimeRevision,
       designDefaults: {
         body: defaults,
         hash: hash(defaults),
@@ -708,6 +712,118 @@ function prepareApprovedReserve(store: StudioStore) {
   assert.equal(store.workflow()!.workReserve!.status, "approved");
   assert.ok(store.workflow()!.workReserve!.approval);
 }
+
+test("Ein technisch gesperrter Vorratsautor lässt andere Pakete weiterarbeiten und kann nach Runtimekorrektur gebunden wiederholt werden", (t) => {
+  const setup = fixture(t, 24),
+    store = setup.store;
+  prepareApprovedReserve(store);
+  store.advanceProject();
+  let first = claim(store);
+  for (
+    let count = 0;
+    !first.task.workflow?.reservePackageKey && count < 30;
+    count++
+  ) {
+    finish(store, first);
+    store.advanceProject();
+    first = claim(store);
+  }
+  assert.ok(first.task.workflow?.reservePackageKey);
+  const sessionId = randomUUID();
+  store.updateWorker(
+    first.task.id,
+    first.task.attemptToken!,
+    "session",
+    sessionId,
+  );
+  const originalInput = store.db
+    .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+    .get(first.task.id)!.value;
+  for (let submission = 1; submission <= 3; submission++) {
+    const outcome = store.rejectSubmission(
+      first.task.id,
+      first.task.attemptToken!,
+      new WorkerFailure(
+        new StudioError(
+          "PROJECT_ENVELOPE_MISSING",
+          "Gebundene Autorenhülle fehlt.",
+          422,
+        ),
+        { usage: { ...usage }, source: "sdk_turn", complete: true },
+        null,
+        { response: JSON.stringify(result()), execution: null },
+      ),
+      submission,
+    );
+    assert.equal(outcome?.kind, submission < 3 ? "repair" : "blocked");
+  }
+  const rejected = store.rejectedSubmissions(first.task.id, 1);
+  assert.equal(rejected.length, 3);
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === first.task.id)!.workflow!
+      .designAttempts,
+    0,
+  );
+  const other = claim(store);
+  assert.ok(designerRoles.includes(other.task.roleId));
+  assert.notEqual(
+    other.task.workflow!.reservePackageKey,
+    first.task.workflow!.reservePackageKey,
+  );
+  finish(store, other);
+  command(store, "pause_project", { reason: "Geprüfte Runtimekorrektur." });
+  store.close();
+  const reopened = setup.open(
+    setup.source,
+    "corrected-author-prompt-and-limit",
+  );
+  command(reopened, "retry", { taskId: first.task.id });
+  const queued = reopened
+    .snapshot()
+    .tasks.find((task) => task.id === first.task.id)!;
+  assert.equal(queued.status, "queued");
+  assert.equal(
+    queued.sessionId,
+    null,
+    "Eine korrigierte Runtime beginnt eine neue Sitzung statt des alten widersprüchlichen Prompts.",
+  );
+  assert.equal(queued.workflow!.designAttempts, 0);
+  command(reopened, "start_project");
+  let retried: Claim | null = null;
+  for (let count = 0; count < 20 && !retried; count++) {
+    const selected = claim(reopened);
+    if (selected.task.id === first.task.id) retried = selected;
+    else finish(reopened, selected);
+  }
+  assert.ok(retried);
+  assert.equal(retried.task.attempt, 2);
+  assert.deepEqual(
+    retried.task.workflow!.targetIds,
+    first.task.workflow!.targetIds,
+  );
+  assert.equal(
+    retried.task.workflow!.reservePackageKey,
+    first.task.workflow!.reservePackageKey,
+  );
+  assert.equal(retried.input.project!.taskKind, "design");
+  assert.equal(
+    retried.input.project!.project.binding.sourceRevision,
+    first.input.project!.project.binding.sourceRevision,
+  );
+  finish(reopened, retried);
+  assert.equal(
+    reopened.snapshot().tasks.find((task) => task.id === first.task.id)!.status,
+    "submitted",
+  );
+  assert.equal(
+    reopened.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+      .get(first.task.id)!.value,
+    originalInput,
+  );
+  assert.deepEqual(reopened.rejectedSubmissions(first.task.id, 1), rejected);
+  assert.equal(reopened.workflow()!.workReserve!.status, "approved");
+});
 
 test("Ein unabhängig angenommener Vorrat vergibt sechs echte disjunkte Autorenpakete trotz wartender Gesamtprüfung", (t) => {
   const { store } = fixture(t, 24);
