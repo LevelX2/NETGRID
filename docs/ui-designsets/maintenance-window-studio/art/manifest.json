@@ -43,6 +43,34 @@
       "sha256": "fb5e69907397b943c8030d1fb99c37ef5a32f4de396bb7663089416eeb423138",
       "promptFile": "mw-r21-front-money-v1.prompt.txt",
       "brief": "Vorgezogene Finanzierung eines unmittelbar bevorstehenden Runs: Ein Kontakt reicht dem bereits aufbrechenden Runner über einen abgenutzten Vorbereitungstisch eine unbeschriftete Kreditkapsel. Der Runner nimmt sie entgegen und greift gleichzeitig den Gurt seines einsatzbereiten Cyberdecks; die offene Tür führt in die regennasse Infrastruktur. Violettblaues Straßenlicht, improvisierte Technik, warme Türbeleuchtung und menschliche Dringlichkeit unterscheiden das Motiv vom geordneten Konzern. Vorschuss vor dem Einsatz, keine Beute oder Erfolgsprämie."
+    },
+    {
+      "id": "mw-c21-pressure-valve-v1",
+      "cardId": "card:mw-c21",
+      "title": {
+        "de": "Überdruckventil",
+        "en": "Pressure Valve"
+      },
+      "artifactHash": "870187aabd19bdef1cdec9eb6856fd756c646982622a1e7a6f7d6fbbf541f851",
+      "status": "draft",
+      "file": "mw-c21-pressure-valve-v1.png",
+      "sha256": "124568a62547d262a3cc12902fac379389a7f9e8e561ea48298d0c1d029b33ab",
+      "promptFile": "mw-c21-pressure-valve-v1.prompt.txt",
+      "brief": "Ein gebrauchtes Überdruckventil entlädt einen kurzen Druckstoß über eine einzelne Leitung in eine einzelne Verteidigungsbarriere. Geordnete Konzernarchitektur, Indigo und Petrol mit begrenztem bernsteinfarbenem Impuls; hängender Verschluss und Dampf zeigen den verbrauchten Eingriff. Das helle Rissmuster kann auch Beschädigung suggerieren und bleibt ein Motivpunkt für eine spätere Bildabnahme."
+    },
+    {
+      "id": "mw-r20-pit-crew-v1",
+      "cardId": "card:mw-r20",
+      "title": {
+        "de": "Boxenteam",
+        "en": "Pit Crew"
+      },
+      "artifactHash": "97cc278dc5c3044c857146b794c0ac35a045a97ea449ae0ad2c44e233853a2e1",
+      "status": "draft",
+      "file": "mw-r20-pit-crew-v1.png",
+      "sha256": "74e1c5f0be171c921cbbaab47c2e26a09110ad52bc791a703c4b2ffd813c9fb7",
+      "promptFile": "mw-r20-pit-crew-v1.prompt.txt",
+      "brief": "Drei Techniker arbeiten gemeinsam an zwei unterscheidbaren Runnerwerkzeugen in einer improvisierten Werkstatt; im Hintergrund wartet der Runner auf den nächsten Einsatz. Warme bernsteinfarbene Arbeitsbeleuchtung vor Indigo-/Petrol-Stadtraum und sichtbarer Acryl-/Gouacheauftrag. Die Szene zeigt gemeinsame Reparatur und zeitliche Verfügbarkeit; sie legt keine endgültigen Reparaturkosten fest."
     }
   ]
 }
