@@ -132,14 +132,23 @@ und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 | Rollen | Modell | Reasoning |
 | --- | --- | --- |
 | Koordinator, Regelredaktion, Balanceprüfung, Setabnahme, Review-Abnahme | `gpt-6-astra` | `max` |
-| Drei Designer, Implementierung, Studioqualität | `gpt-6.1-sol` | `xhigh` |
-| Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high` |
+| Implementierung, Studioqualität | `gpt-6.1-sol` | `xhigh` |
+| Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high` |
 
 Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
 Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
 Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
 angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
 Die Modellauswahl verleiht einer Rolle keine zusätzlichen Werkzeuge.
+
+Die drei Designer bearbeiten begrenzte Entwurfsfragen mit `high`. Eine erste
+breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
+`max_output_tokens`, bevor ein gültiges Ergebnis vorlag. Das ist eine
+technische Grenze des Einzelaufrufs und keine Kontingentvorgabe des Nutzers.
+Der Adapter verlangt deshalb konkrete Ergebnisse bis etwa 1.200 Wörter,
+höchstens vier Befunde und 12.000 Zeichen Vorschlagstext. Weitere Fragen
+erhalten eigene Folgeaufträge. Weder eine größere Einzelgrenze noch ihre
+genaue Höhe ist über die gebundene SDK-Schnittstelle belegt.
 
 `node src/cli.ts models` fragt den Katalog ausschließlich lesend ab.
 `node src/cli.ts inspect-execution` zeigt die aufgelösten Rollenwerte.
@@ -202,9 +211,24 @@ ein erreichtes Budget wird durch einen Neustart nicht aufgehoben.
 
 Die optionale Tokengrenze sperrt neue Aufträge anhand gemeldeten Verbrauchs.
 Noch laufende Aufrufe können weiteren Verbrauch melden; sie ist keine harte
-Abrechnungsgrenze. Fehlgeschlagene Aufrufe ohne vollständige Verbrauchsmeldung
-erlauben keine vollständige Gesamtkostenbehauptung. Der Leitstand zeigt
-gemessene Mengen und schätzt keine Eurobeträge.
+Abrechnungsgrenze. Für den beauftragten Setentwurf ist keine gesonderte
+Tokengrenze gesetzt. Das verfügbare Nutzerkontingent ist für die Arbeit
+freigegeben; es ist nicht mit der technischen Einzelantwortgrenze identisch.
+
+Bestätigte SDK-Verbrauchsmeldungen bleiben auch erhalten, wenn erst danach
+die Ergebnisvalidierung scheitert. Fehlt die Abschlussmeldung, können
+ausschließlich an diesen Aufruf gebundene Sitzungszähler als vorläufiger
+Nachweis erfasst werden. Wiederaufnahmen benötigen eine belegte kumulative
+Baseline und eine unveränderte Dateibindung. Der nachträgliche Befehl
+**Verbrauch abgleichen** liest nur einen gespeicherten fehlgeschlagenen
+Erstversuch; die UI übermittelt keine Zahlen.
+
+Laufende Aufrufe, vorläufige Zähler und gestartete Versuche ohne Nachweis
+werden separat angezeigt, auch nach Wiederholung, Abbruch oder Neustart.
+Bei unvollständigem Nachweis darf ein numerisch begrenzter Lauf keine neuen
+Aufrufe starten. Ein Lauf ohne Tokengrenze kann weiterarbeiten; der Hinweis
+bleibt bestehen. Der Leitstand zeigt belegte Mengen und schätzt weder
+fehlende Tokens noch Eurobeträge oder Kontokosten.
 
 Alle Verwaltungsbefehle erfordern eine lokale Sitzung, CSRF-Kennung und
 passende Revision. Host, Origin und browserübergreifende Anfragen werden

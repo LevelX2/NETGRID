@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import type { AgentAdapter } from "./adapter.ts";
+import { WorkerFailure, type AgentAdapter } from "./adapter.ts";
+import { observeSdkUsage } from "./execution.ts";
 import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
 
@@ -123,7 +124,35 @@ export class StudioController {
           },
           abort.signal,
         )
-        .then((output) => this.store.finish(task.id, token, output))
+        .then((output) => {
+          try {
+            this.store.finish(task.id, token, output);
+          } catch (error) {
+            // A rejected result still consumed its completed SDK turn. Fencing
+            // remains in store.fail, so stale attempts cannot mutate a new one.
+            let usage = null;
+            let diagnostic = null;
+            try {
+              usage = observeSdkUsage({
+                input_tokens: output.usage?.input,
+                cached_input_tokens: output.usage?.cached,
+                output_tokens: output.usage?.output,
+              });
+            } catch (usageError) {
+              diagnostic = {
+                code:
+                  usageError instanceof StudioError
+                    ? usageError.code
+                    : "INVALID_USAGE",
+                message:
+                  usageError instanceof Error
+                    ? usageError.message
+                    : String(usageError),
+              };
+            }
+            throw new WorkerFailure(error, usage, diagnostic);
+          }
+        })
         .catch((error) => {
           if (!this.store.closed) this.store.fail(task.id, token, error);
         })

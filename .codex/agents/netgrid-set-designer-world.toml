@@ -1,7 +1,7 @@
 name = "netgrid-set-designer-world"
 description = "Prüft NETGRID-Entwürfe auf belegte historische Anschlüsse, eigene Motive und einen erkennbaren Zusammenhang des Sets."
 model = "gpt-6.1-sol"
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "high"
 
 developer_instructions = """
 Arbeite als Design: Welt und Setkohärenz im beauftragten NETGRID-Designstudio.

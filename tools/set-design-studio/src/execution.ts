@@ -1,4 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { createHash } from "node:crypto";
 import {
   closeSync,
   existsSync,
@@ -26,6 +27,11 @@ export type ObservedExecution = {
   model: string;
   reasoningEffort: string;
   source: "codex-session-turn-context";
+};
+export type ObservedUsage = {
+  usage: { input: number; cached: number; output: number };
+  source: "sdk_turn" | "session_counters";
+  complete: boolean;
 };
 export type ModelInfo = {
   id: string;
@@ -880,4 +886,490 @@ export function observeExecution(
   } finally {
     closeSync(descriptor);
   }
+}
+
+type Usage = ObservedUsage["usage"];
+type SessionUsageOptions = Pick<ConfigOptions, "codexHome">;
+type UsagePoint = { offset: number; timestamp: number; usage: Usage };
+type UsageContext = {
+  offset: number;
+  timestamp: number;
+  turnId: string | null;
+};
+type SessionUsageSnapshot = {
+  identity: string;
+  size: number;
+  metadata: { id: string; timestamp: number; forked: boolean }[];
+  contexts: UsageContext[];
+  points: UsagePoint[];
+};
+export type UsageCheckpoint = {
+  sessionId: string;
+  afterByteOffset: number;
+  identity: string;
+  metadataHash: string;
+  baseline: Usage;
+};
+
+function validUsage(value: Usage, code: string): Usage {
+  ensure(
+    Object.values(value).every(
+      (amount) => Number.isSafeInteger(amount) && amount >= 0,
+    ) &&
+      value.cached <= value.input &&
+      Number.isSafeInteger(value.input + value.output),
+    code,
+    "Verbrauchsmetadaten müssen vollständige, nichtnegative Ganzzahlen und cached <= input ausweisen.",
+    422,
+  );
+  return { ...value };
+}
+
+/** Only explicit SDK counters, never a zero substituted for missing fields. */
+export function observeSdkUsage(value: unknown): ObservedUsage {
+  ensure(
+    value !== null && typeof value === "object",
+    "INVALID_SDK_USAGE",
+    "SDK-Verbrauchsmetadaten fehlen.",
+    422,
+  );
+  const data = value as Record<string, unknown>;
+  const usage = {
+    input: data.input_tokens,
+    cached: data.cached_input_tokens,
+    output: data.output_tokens,
+  };
+  ensure(
+    Object.values(usage).every((amount) => typeof amount === "number"),
+    "INVALID_SDK_USAGE",
+    "SDK-Verbrauchsmetadaten sind unvollständig.",
+    422,
+  );
+  return {
+    usage: validUsage(usage as Usage, "INVALID_SDK_USAGE"),
+    source: "sdk_turn",
+    complete: true,
+  };
+}
+
+function metadataString(value: string | undefined): string | null {
+  if (value === undefined || value === "null") return null;
+  try {
+    const result: unknown = JSON.parse(value);
+    ensure(
+      typeof result === "string",
+      "INVALID_SESSION_USAGE",
+      "Sitzungsmetadaten besitzen einen falschen Werttyp.",
+      422,
+    );
+    return result;
+  } catch {
+    throw new StudioError(
+      "INVALID_SESSION_USAGE",
+      "Sitzungsmetadaten besitzen keinen gültigen Stringwert.",
+      422,
+    );
+  }
+}
+function metadataTime(value: string | undefined): number {
+  const text = metadataString(value);
+  const time = text === null ? NaN : Date.parse(text);
+  ensure(
+    Number.isFinite(time),
+    "INVALID_SESSION_USAGE",
+    "Sitzungsmetadaten besitzen keinen gültigen Zeitstempel.",
+    422,
+  );
+  return time;
+}
+function counterValue(value: string | undefined): number {
+  ensure(
+    value !== undefined && /^(0|[1-9]\d*)$/.test(value),
+    "INVALID_SESSION_USAGE",
+    "Tokenzähler fehlen oder besitzen einen ungültigen Werttyp.",
+    422,
+  );
+  const number = Number(value);
+  ensure(
+    Number.isSafeInteger(number),
+    "INVALID_SESSION_USAGE",
+    "Tokenzähler überschreiten den sicheren Ganzzahlbereich.",
+    422,
+  );
+  return number;
+}
+function counterPoint(raw: string): Usage {
+  const counter = fields(raw);
+  const usage = validUsage(
+    {
+      input: counterValue(counter.get("input_tokens")),
+      cached: counterValue(counter.get("cached_input_tokens")),
+      output: counterValue(counter.get("output_tokens")),
+    },
+    "INVALID_SESSION_USAGE",
+  );
+  if (counter.has("total_tokens"))
+    ensure(
+      counterValue(counter.get("total_tokens")) === usage.input + usage.output,
+      "INVALID_SESSION_USAGE",
+      "Gesamttokenzähler widerspricht Input und Output.",
+      422,
+    );
+  if (counter.has("reasoning_output_tokens"))
+    ensure(
+      counterValue(counter.get("reasoning_output_tokens")) <= usage.output,
+      "INVALID_SESSION_USAGE",
+      "Reasoningzähler überschreitet den Outputzähler.",
+      422,
+    );
+  if (counter.has("cache_write_input_tokens"))
+    counterValue(counter.get("cache_write_input_tokens"));
+  return usage;
+}
+
+/** Selects only metadata fields; chat, instructions and reasoning payloads are
+ * not deserialized, returned, logged or persisted by this observer. */
+function sessionUsageSnapshot(
+  sessionId: string,
+  options: SessionUsageOptions,
+  limit?: number,
+): SessionUsageSnapshot {
+  const descriptor = openSync(knownSessionFile(sessionId, options), "r");
+  try {
+    const stat = fstatSync(descriptor, { bigint: true });
+    const size = limit ?? Number(stat.size);
+    ensure(
+      Number.isSafeInteger(size) && size >= 0 && BigInt(size) <= stat.size,
+      "SESSION_READ_CHANGED",
+      "Sitzungsdatei wurde seit der Bytebindung verkürzt.",
+      409,
+    );
+    const bytes = Buffer.alloc(size);
+    let offset = 0;
+    while (offset < size) {
+      const count = readSync(descriptor, bytes, offset, size - offset, offset);
+      ensure(
+        count > 0,
+        "SESSION_READ_CHANGED",
+        "Sitzungsdatei wurde während der Metadatenprüfung verändert.",
+        409,
+      );
+      offset += count;
+    }
+    ensure(
+      size === 0 || bytes[size - 1] === 10,
+      "SESSION_USAGE_INCOMPLETE",
+      "Letzter Sitzungsdatensatz ist noch nicht vollständig abgeschlossen.",
+      422,
+    );
+    const snapshot: SessionUsageSnapshot = {
+      identity: `${stat.dev}:${stat.ino}:${stat.birthtimeNs}`,
+      size,
+      metadata: [],
+      contexts: [],
+      points: [],
+    };
+    let start = 0;
+    while (start < size) {
+      const end = bytes.indexOf(10, start);
+      let line: string;
+      try {
+        line = new TextDecoder("utf-8", { fatal: true })
+          .decode(bytes.subarray(start, end))
+          .trim();
+      } catch {
+        throw new StudioError(
+          "INVALID_SESSION_USAGE",
+          "Sitzungsmetadaten sind kein gültiges UTF-8.",
+          422,
+        );
+      }
+      if (line) {
+        const envelope = fields(line);
+        const type = envelope.get("type");
+        // Scan strings only to locate fields. Never parse a response_item or
+        // other conversation payload into application objects.
+        if (
+          type === '"session_meta"' ||
+          type === '"turn_context"' ||
+          type === '"event_msg"'
+        ) {
+          const raw = envelope.get("payload");
+          ensure(
+            raw,
+            "INVALID_SESSION_USAGE",
+            "Sitzungsmetadaten enthalten keine Nutzlast.",
+            422,
+          );
+          const payload = fields(raw);
+          if (type === '"session_meta"') {
+            const id = metadataString(payload.get("id"));
+            ensure(
+              id === sessionId,
+              "SESSION_USAGE_ID_MISMATCH",
+              "Sitzungsmetadaten gehören nicht zur gebundenen Sitzung.",
+              422,
+            );
+            snapshot.metadata.push({
+              id,
+              timestamp: metadataTime(
+                payload.get("timestamp") ?? envelope.get("timestamp"),
+              ),
+              forked: [
+                "forked_from_id",
+                "parent_thread_id",
+                "parent_session_id",
+              ].some((key) => payload.has(key) && payload.get(key) !== "null"),
+            });
+          } else if (type === '"turn_context"') {
+            snapshot.contexts.push({
+              offset: start,
+              timestamp: metadataTime(envelope.get("timestamp")),
+              turnId: metadataString(payload.get("turn_id")),
+            });
+          } else if (payload.get("type") === '"token_count"') {
+            const rawInfo = payload.get("info");
+            if (rawInfo && rawInfo !== "null") {
+              const info = fields(rawInfo);
+              const total = info.get("total_token_usage");
+              ensure(
+                total,
+                "INVALID_SESSION_USAGE",
+                "Kumulative Tokenzähler fehlen im Verbrauchsdatensatz.",
+                422,
+              );
+              snapshot.points.push({
+                offset: start,
+                timestamp: metadataTime(envelope.get("timestamp")),
+                usage: counterPoint(total),
+              });
+            }
+          }
+        }
+      }
+      start = end + 1;
+    }
+    ensure(
+      snapshot.metadata.length === 1,
+      "SESSION_USAGE_IDENTITY_MISSING",
+      "Eindeutige Sitzungsidentität fehlt im Verbrauchsnachweis.",
+      422,
+    );
+    for (let index = 1; index < snapshot.points.length; index++) {
+      const previous = snapshot.points[index - 1]!;
+      const next = snapshot.points[index]!;
+      ensure(
+        next.timestamp >= previous.timestamp,
+        "SESSION_USAGE_STALE",
+        "Zeitfolge der kumulativen Tokenzähler ist widersprüchlich.",
+        422,
+      );
+      validUsage(
+        {
+          input: next.usage.input - previous.usage.input,
+          cached: next.usage.cached - previous.usage.cached,
+          output: next.usage.output - previous.usage.output,
+        },
+        "SESSION_USAGE_COUNTER_RESET",
+      );
+    }
+    return snapshot;
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
+function usageMetadataHash(snapshot: SessionUsageSnapshot): string {
+  return createHash("sha256")
+    .update(
+      JSON.stringify({
+        metadata: snapshot.metadata,
+        contexts: snapshot.contexts,
+        points: snapshot.points,
+      }),
+    )
+    .digest("hex");
+}
+
+/** Resume requires a real pre-call cumulative counter, not an assumed zero. */
+export function captureUsageCheckpoint(
+  sessionId: string,
+  options: SessionUsageOptions = {},
+): UsageCheckpoint {
+  const snapshot = sessionUsageSnapshot(sessionId, options);
+  const last = snapshot.points.at(-1);
+  ensure(
+    last,
+    "SESSION_USAGE_BASELINE_MISSING",
+    "Wiederaufnahme benötigt einen belegten kumulativen Verbrauch vor dem Aufruf.",
+    422,
+  );
+  const latestContext = snapshot.contexts.at(-1);
+  ensure(
+    latestContext &&
+      last.offset > latestContext.offset &&
+      last.timestamp >= latestContext.timestamp,
+    "SESSION_USAGE_BASELINE_STALE",
+    "Letzter Verbrauchszähler stammt aus einem früheren Turn; aktuelle kumulative Baseline fehlt.",
+    422,
+  );
+  return {
+    sessionId,
+    afterByteOffset: snapshot.size,
+    identity: snapshot.identity,
+    metadataHash: usageMetadataHash(snapshot),
+    baseline: { ...last.usage },
+  };
+}
+
+function usageSince(
+  snapshot: SessionUsageSnapshot,
+  afterByteOffset: number,
+  baseline: Usage,
+  startedAt: string,
+): ObservedUsage {
+  const start = Date.parse(startedAt);
+  ensure(
+    Number.isFinite(start),
+    "INVALID_USAGE_START",
+    "Aufrufbeginn benötigt einen gültigen Zeitstempel.",
+    422,
+  );
+  const contexts = snapshot.contexts.filter(
+    (context) => context.offset >= afterByteOffset,
+  );
+  ensure(
+    contexts.length === 1 && contexts[0]!.timestamp >= start,
+    "SESSION_USAGE_TURN_UNBOUND",
+    "Genau ein neuer, zeitlich gebundener Turnkontext ist für die Verbrauchsbeobachtung erforderlich.",
+    422,
+  );
+  ensure(
+    contexts[0]!.turnId === null ||
+      !snapshot.contexts.some(
+        (context) =>
+          context.offset < afterByteOffset &&
+          context.turnId === contexts[0]!.turnId,
+      ),
+    "SESSION_USAGE_TURN_UNBOUND",
+    "Ein früherer Turn darf nicht erneut als aktueller Verbrauch gebunden werden.",
+    422,
+  );
+  const points = snapshot.points.filter(
+    (point) => point.offset >= afterByteOffset,
+  );
+  ensure(
+    points.length > 0,
+    "SESSION_USAGE_MISSING",
+    "Seit diesem Aufruf wurden keine neuen kumulativen Tokenzähler beobachtet.",
+    422,
+  );
+  ensure(
+    points.every(
+      (point) =>
+        point.offset > contexts[0]!.offset &&
+        point.timestamp >= contexts[0]!.timestamp,
+    ),
+    "SESSION_USAGE_STALE",
+    "Neue Tokenzähler sind nicht an den aktuellen Turn gebunden.",
+    422,
+  );
+  const last = points.at(-1)!;
+  const usage = validUsage(
+    {
+      input: last.usage.input - baseline.input,
+      cached: last.usage.cached - baseline.cached,
+      output: last.usage.output - baseline.output,
+    },
+    "SESSION_USAGE_COUNTER_RESET",
+  );
+  return { usage, source: "session_counters", complete: false };
+}
+
+export function observeSessionUsage(
+  sessionId: string,
+  startedAt: string,
+  checkpoint: UsageCheckpoint | null,
+  options: SessionUsageOptions = {},
+): ObservedUsage {
+  if (!checkpoint)
+    return reconcileFirstAttemptUsage(sessionId, startedAt, options);
+  ensure(
+    checkpoint.sessionId === sessionId,
+    "SESSION_USAGE_ID_MISMATCH",
+    "Verbrauchscheckpoint gehört zu einer anderen Sitzung.",
+    422,
+  );
+  validUsage(checkpoint.baseline, "INVALID_USAGE_CHECKPOINT");
+  ensure(
+    Number.isSafeInteger(checkpoint.afterByteOffset) &&
+      checkpoint.afterByteOffset >= 0,
+    "INVALID_USAGE_CHECKPOINT",
+    "Verbrauchscheckpoint besitzt keine gültige Bytebindung.",
+    422,
+  );
+  const prefix = sessionUsageSnapshot(
+    sessionId,
+    options,
+    checkpoint.afterByteOffset,
+  );
+  ensure(
+    prefix.identity === checkpoint.identity &&
+      usageMetadataHash(prefix) === checkpoint.metadataHash &&
+      JSON.stringify(prefix.points.at(-1)?.usage) ===
+        JSON.stringify(checkpoint.baseline),
+    "SESSION_USAGE_CHECKPOINT_CHANGED",
+    "Vor dem Aufruf gebundene Sitzungsmetadaten wurden verändert.",
+    409,
+  );
+  const current = sessionUsageSnapshot(sessionId, options);
+  ensure(
+    current.identity === checkpoint.identity,
+    "SESSION_USAGE_CHECKPOINT_CHANGED",
+    "Sitzungsdatei wurde seit der Aufrufbindung ersetzt.",
+    409,
+  );
+  ensure(
+    usageMetadataHash({
+      ...current,
+      contexts: current.contexts.filter(
+        (context) => context.offset < checkpoint.afterByteOffset,
+      ),
+      points: current.points.filter(
+        (point) => point.offset < checkpoint.afterByteOffset,
+      ),
+    }) === checkpoint.metadataHash,
+    "SESSION_USAGE_CHECKPOINT_CHANGED",
+    "Vor dem Aufruf gebundene Sitzungsmetadaten wurden während der Prüfung verändert.",
+    409,
+  );
+  return usageSince(
+    current,
+    checkpoint.afterByteOffset,
+    checkpoint.baseline,
+    startedAt,
+  );
+}
+
+/** Reconciliation is restricted to a freshly created, unforked first turn.
+ * Its mathematical zero baseline is proven here, never guessed for resumes. */
+export function reconcileFirstAttemptUsage(
+  sessionId: string,
+  startedAt: string,
+  options: SessionUsageOptions = {},
+): ObservedUsage {
+  const snapshot = sessionUsageSnapshot(sessionId, options);
+  const start = Date.parse(startedAt);
+  const metadata = snapshot.metadata[0]!;
+  ensure(
+    Number.isFinite(start) &&
+      metadata.timestamp >= start &&
+      !metadata.forked &&
+      snapshot.contexts.length === 1 &&
+      snapshot.contexts[0]!.timestamp >= metadata.timestamp,
+    "FIRST_ATTEMPT_NOT_PROVEN",
+    "Frisch erzeugte Sitzung und eindeutig erster Turn sind nicht belegt; eine Wiederaufnahme wird nicht geschätzt.",
+    422,
+  );
+  return usageSince(snapshot, 0, { input: 0, cached: 0, output: 0 }, startedAt);
 }
