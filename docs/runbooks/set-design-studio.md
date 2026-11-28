@@ -276,6 +276,17 @@ Originalinput-Hash; fehlende oder veränderte Teilbäume werden nicht ersetzt.
 Projektabnahmen bündeln nur denselben expliziten `targetIds`-Zuschnitt.
 Unterschiedliche Kartenpakete erhalten getrennte vollständige Abnahmen.
 
+`dependencies[].resultEvidence` bindet das ausgelieferte WorkerResult an
+seinen gespeicherten Versuch und Originalinput. Vor der Auslieferung werden
+SQL-Ergebnis, aktuelles Ergebnis und eine vorhandene SDK-Rohantwort
+verglichen. Diese Identität ist kein Urteil über die Qualität oder
+Vollständigkeit des geschriebenen Berichts. Endet bereits das belegte
+Original unvollständig, verlangt die unabhängige Abnahme die konkret
+fehlende Fachleistung; eine vermutete längere Vollquelle wird nicht erfunden.
+Eine vollständig `blocked` gebliebene Abnahme kann über den öffentlichen
+`retry`-Befehl mit unveränderten, weiterhin blockierten Zielen neu geprüft
+werden. Bereits angenommene Entscheidungen erhalten dadurch keine Wiederholung.
+
 Fehlende, beschädigte oder veränderte Originalinputs bleiben am betroffenen
 Abnahmeauftrag als konkrete Bereitstellungsdiagnose erhalten. Der Lauf hält
 die Neuvergabe an; andere laufende Fachaufträge dürfen einreichen. Auch eine
@@ -465,6 +476,13 @@ werden nicht umgeschrieben. Unterbrochene aktive Versuche werden dadurch
 nicht wiederbelebt. Ein Review der Studio-Runtime selbst bleibt bei einer
 Runtimeänderung veraltet.
 
+Eine unabhängige Inhalts- oder Prüfleistungsrückgabe bindet den nächsten
+Auftrag gezielt an die aktuelle nachgewiesene Runtime-, Rollen- und
+Kartenfassung und beginnt eine frische Sitzung. Frühere Inputs und Outputs
+bleiben unverändert; die zurückgegebenen Revisionen bleiben Vorgänger.
+Eine bereits vorliegende Runtimeäquivalenz berechtigt nicht pauschal zur
+Wiederverwendung beliebiger gestarteter oder veralteter Versuche.
+
 Oberfläche und Controller werden gemeinsam aus einem geprüften Stand
 bereitgestellt. Neue UI-Aufrufe gegen noch fehlende alte Endpunkte ergeben
 keinen brauchbaren Zwischenstand. Nach dem kontrollierten Neustart müssen
@@ -498,6 +516,19 @@ Nachweise bleiben offen. Wenige Pilotpartien heißen nicht Endtest oder
 Balancefreigabe. Gehören Nachweise zu einer früheren Fassung, wird dieser
 Bezug ausdrücklich angezeigt; sie werden einer neuen Revision nicht
 pauschal angerechnet.
+
+Der lokale Vertrag `netgrid.set-design-external-evidence.v2` zeigt native
+Engine- und KI-Prüfungen unabhängig von Partien. `games: null` bedeutet, dass
+noch keine gespielten Partien belegt sind. Ein abgeschlossener Spielnachweis
+benötigt positive Kandidatenspielzahlen sowie Quellenhash, Paarungen und
+Replayzahlen. Die gespeicherte Entwurfsrevision wird zusätzlich gegen die
+hashgebundene CardSpec geprüft: Definition-ID, Seite, Typ, gedruckter Header,
+DE/EN-Texte und `studio:<artifactId>:<artifactHash>`-Provenienz müssen passen.
+Die CardSpec muss ausdrücklich `publication.status: "active"` deklarieren;
+fehlende, deaktivierte oder nur redaktionell experimentelle Quellen belegen
+keine aktive Testsetumsetzung.
+Diese Prüfung liest belegbare AST-Literale; sie führt keine CardSpec oder
+Engine aus und ersetzt keinen ausgeführten Regeltest.
 
 Illustrationen beginnen parallel, sobald Motiv und grobe Funktion tragfähig
 sind. Zahlen und kleinere Regeländerungen erfordern nicht automatisch ein

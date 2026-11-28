@@ -51,6 +51,17 @@ export type WorkerResult = {
   proposal: { title: string; body: string; rationale: string } | null;
   nextStep: string;
 };
+/** Identity of the stored result, never a claim that its prose is complete. */
+export type StoredResultEvidence = {
+  kind: "exact_stored_worker_result";
+  taskId: string;
+  attempt: number;
+  inputHash: string;
+  resultHash: string;
+  rawResponse:
+    | { status: "recorded_and_matches"; hash: string }
+    | { status: "not_recorded" };
+};
 /** Technical resubmissions retain the original task attempt and source binding. */
 export type SubmissionRejection = {
   submission: number;
@@ -233,6 +244,7 @@ export type Command = {
 // create_run: {name, limits:{concurrency:1..6,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
 // start:{}; pause/cancel:{reason?:string}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
 // review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId}; comment:{cardId:null|string,text}
+// retry also permits a submitted fully-blocked acceptance only while every original target remains identically blocked.
 // reconcile_usage:{taskId}; only a stored failed first attempt, counters are read server-side.
 // create_project:{macroRunId,title:{de,en},goal,concurrency?:1..6}; creates paused.
 // start_project:{}; pause_project/cancel_project:{reason?:string}.

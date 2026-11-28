@@ -1031,172 +1031,211 @@ test("Ein falscher Programmhash kann trotz angenommener Prüfleistung keinen Vor
   );
 });
 
-test("Angenommenes revise hält den Paketplatz und löst nur die ausdrücklich gebundene priorisierte Überarbeitung aus", (t) => {
-  const { store } = fixture(t, 27);
-  prepareApprovedReserve(store);
-  let reviewedTask: Claim | null = null;
-  let authorId = "";
-  let packageKey = "";
-  let oldHashes: string[] = [];
-  let savedInput = "";
-  for (let i = 0; i < 200; i++) {
-    store.advanceProject();
-    const selected = claim(store);
-    if (
-      !reviewedTask &&
-      selected.task.roleId === "rules-editor" &&
-      selected.task.workflow?.reservePackageKey
-    ) {
-      reviewedTask = selected;
-      packageKey = selected.task.workflow.reservePackageKey;
-      const author = store
-        .snapshot()
-        .tasks.find(
-          (task) =>
-            task.workflow?.kind === "design" &&
-            task.workflow.reservePackageKey === packageKey,
-        )!;
-      authorId = author.id;
-      const revisions = author.workflow!.proposedRevisionIds.map((id) =>
-        store.projects.getArtifactRevision(id),
-      );
-      oldHashes = revisions.map((r) => r.hash);
-      savedInput = (
-        store.db
-          .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
-          .get(author.id) as { value: string }
-      ).value;
-      const revised = fakeOutput(store, selected.input);
-      revised.result.verdict = "revise";
-      revised.result.summary =
-        "Installationskosten anhand der Quellen konkret überarbeiten.";
-      revised.result.proposal = result({
-        kind: "design_revision_returns",
-        revisions: revisions.map((r) => ({
-          revisionId: r.id,
-          revisionHash: r.hash,
-          authorInputHash: r.author.inputHash,
-        })),
-        reason:
-          "Die genannten Kosten der genau gebundenen Autorenfassung überarbeiten.",
-      }).proposal;
-      const invalid = structuredClone(revised);
-      const body = JSON.parse(invalid.result.proposal!.body);
-      body.revisions[0].revisionHash = hash("fremd");
-      invalid.result.proposal!.body = JSON.stringify(body);
-      store.updateWorker(
-        selected.task.id,
-        selected.task.attemptToken!,
-        "session",
-        randomUUID(),
-      );
-      assert.throws(
-        () =>
-          store.finish(selected.task.id, selected.task.attemptToken!, invalid),
-        { code: "PROJECT_RESERVE_REWORK_BINDING" },
-      );
-      finish(store, selected, revised);
-      continue;
+for (const runtimeReload of [false, true])
+  test(`Angenommenes revise hält den Paketplatz und bindet die priorisierte Überarbeitung mit Runtimewechsel=${runtimeReload}`, (t) => {
+    const setup = fixture(t, 27);
+    let store = setup.store;
+    let reloaded = false;
+    prepareApprovedReserve(store);
+    let reviewedTask: Claim | null = null;
+    let authorId = "";
+    let packageKey = "";
+    let oldHashes: string[] = [];
+    let savedInput = "";
+    for (let i = 0; i < 200; i++) {
+      store.advanceProject();
+      if (
+        runtimeReload &&
+        !reloaded &&
+        store
+          .snapshot()
+          .tasks.some(
+            (task) =>
+              task.workflow?.kind === "design" &&
+              task.workflow.reservePackageKey &&
+              task.status === "accepted",
+          )
+      ) {
+        command(store, "pause_project", {
+          reason: "Bytegleicher Runtimewechsel vor unabhängiger Fachrückgabe.",
+        });
+        store.close();
+        store = setup.open(
+          setup.source,
+          "runtime-before-independent-content-return",
+        );
+        command(store, "start_project");
+        reloaded = true;
+      }
+      const selected = claim(store);
+      if (
+        !reviewedTask &&
+        selected.task.roleId === "rules-editor" &&
+        selected.task.workflow?.reservePackageKey
+      ) {
+        reviewedTask = selected;
+        packageKey = selected.task.workflow.reservePackageKey;
+        const author = store
+          .snapshot()
+          .tasks.find(
+            (task) =>
+              task.workflow?.kind === "design" &&
+              task.workflow.reservePackageKey === packageKey,
+          )!;
+        authorId = author.id;
+        const revisions = author.workflow!.proposedRevisionIds.map((id) =>
+          store.projects.getArtifactRevision(id),
+        );
+        oldHashes = revisions.map((r) => r.hash);
+        savedInput = (
+          store.db
+            .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+            .get(author.id) as { value: string }
+        ).value;
+        const revised = fakeOutput(store, selected.input);
+        revised.result.verdict = "revise";
+        revised.result.summary =
+          "Installationskosten anhand der Quellen konkret überarbeiten.";
+        revised.result.proposal = result({
+          kind: "design_revision_returns",
+          revisions: revisions.map((r) => ({
+            revisionId: r.id,
+            revisionHash: r.hash,
+            authorInputHash: r.author.inputHash,
+          })),
+          reason:
+            "Die genannten Kosten der genau gebundenen Autorenfassung überarbeiten.",
+        }).proposal;
+        const invalid = structuredClone(revised);
+        const body = JSON.parse(invalid.result.proposal!.body);
+        body.revisions[0].revisionHash = hash("fremd");
+        invalid.result.proposal!.body = JSON.stringify(body);
+        store.updateWorker(
+          selected.task.id,
+          selected.task.attemptToken!,
+          "session",
+          randomUUID(),
+        );
+        assert.throws(
+          () =>
+            store.finish(
+              selected.task.id,
+              selected.task.attemptToken!,
+              invalid,
+            ),
+          { code: "PROJECT_RESERVE_REWORK_BINDING" },
+        );
+        finish(store, selected, revised);
+        continue;
+      }
+      if (
+        reviewedTask &&
+        selected.task.roleId === "review-acceptance" &&
+        selected.task.reviewOf.includes(reviewedTask.task.id)
+      ) {
+        assert.equal(
+          store.snapshot().tasks.find((task) => task.id === authorId)!.status,
+          "accepted",
+        );
+        const dispatch = store
+          .workflow()!
+          .workReserve!.dispatches.find((d) => d.taskIds.includes(authorId))!;
+        store.transaction((state) =>
+          assert.equal(
+            store.reservePackageComplete(state, dispatch.taskIds),
+            false,
+          ),
+        );
+      }
+      finish(store, selected);
+      if (
+        authorId &&
+        store.snapshot().tasks.find((task) => task.id === authorId)!.status ===
+          "queued"
+      )
+        break;
     }
-    if (
-      reviewedTask &&
-      selected.task.roleId === "review-acceptance" &&
-      selected.task.reviewOf.includes(reviewedTask.task.id)
-    ) {
-      assert.equal(
-        store.snapshot().tasks.find((task) => task.id === authorId)!.status,
-        "accepted",
-      );
+    assert.ok(reviewedTask);
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === authorId)!.status,
+      "queued",
+    );
+    assert.equal(store.snapshot().setProject!.counts.cards, 0);
+    assert.ok(
+      !store
+        .workflow()!
+        .pendingDecisions.some((decision) =>
+          oldHashes.includes(decision.revisionHash),
+        ),
+    );
+    assert.ok(
+      store.projects
+        .designDecisions(store.workflow()!.projectId)
+        .filter((decision) => decision.decision === "return").length >= 1,
+    );
+    const rework = claim(store);
+    assert.equal(rework.task.id, authorId);
+    assert.equal(rework.task.attempt, 2);
+    assert.equal(reloaded, runtimeReload);
+    assert.equal(rework.task.sourceRevision, reviewedTask.task.sourceRevision);
+    assert.equal(rework.task.sessionId, null);
+    assert.deepEqual(
+      rework.task.workflow!.predecessorRevisionIds.map(
+        (id) => store.projects.getArtifactRevision(id).hash,
+      ),
+      oldHashes,
+    );
+    const changed = fakeOutput(store, rework.input);
+    const body = JSON.parse(changed.result.proposal!.body);
+    body.artifacts.forEach(
+      (item: {
+        content: {
+          designNotes: string;
+          characteristics: { installCost: number };
+        };
+      }) => {
+        item.content.designNotes += " Fachlich nachgearbeitete Fassung.";
+        item.content.characteristics.installCost = 2;
+      },
+    );
+    changed.result.proposal!.body = JSON.stringify(body);
+    finish(store, rework, changed);
+    let observedFreshReview = false;
+    for (let i = 0; i < 100; i++) {
+      store.advanceProject();
+      const selected = claim(store);
+      if (
+        selected.task.workflow?.reservePackageKey === packageKey &&
+        cardReviewRoles.some((role) => role === selected.task.roleId)
+      ) {
+        assert.ok(
+          selected.task.workflow.reviewedRevisionHashes.every(
+            (hash) => !oldHashes.includes(hash),
+          ),
+        );
+        observedFreshReview = true;
+      }
+      finish(store, selected);
       const dispatch = store
         .workflow()!
         .workReserve!.dispatches.find((d) => d.taskIds.includes(authorId))!;
-      store.transaction((state) =>
-        assert.equal(
-          store.reservePackageComplete(state, dispatch.taskIds),
-          false,
-        ),
-      );
+      let complete = false;
+      store.transaction((state) => {
+        complete = store.reservePackageComplete(state, dispatch.taskIds);
+      });
+      if (complete) break;
     }
-    finish(store, selected);
-    if (
-      authorId &&
-      store.snapshot().tasks.find((task) => task.id === authorId)!.status ===
-        "queued"
-    )
-      break;
-  }
-  assert.ok(reviewedTask);
-  assert.equal(
-    store.snapshot().tasks.find((task) => task.id === authorId)!.status,
-    "queued",
-  );
-  assert.equal(store.snapshot().setProject!.counts.cards, 0);
-  assert.ok(
-    !store
-      .workflow()!
-      .pendingDecisions.some((decision) =>
-        oldHashes.includes(decision.revisionHash),
-      ),
-  );
-  assert.ok(
-    store.projects
-      .designDecisions(store.workflow()!.projectId)
-      .filter((decision) => decision.decision === "return").length >= 1,
-  );
-  const rework = claim(store);
-  assert.equal(rework.task.id, authorId);
-  assert.equal(rework.task.attempt, 2);
-  const changed = fakeOutput(store, rework.input);
-  const body = JSON.parse(changed.result.proposal!.body);
-  body.artifacts.forEach(
-    (item: {
-      content: {
-        designNotes: string;
-        characteristics: { installCost: number };
-      };
-    }) => {
-      item.content.designNotes += " Fachlich nachgearbeitete Fassung.";
-      item.content.characteristics.installCost = 2;
-    },
-  );
-  changed.result.proposal!.body = JSON.stringify(body);
-  finish(store, rework, changed);
-  let observedFreshReview = false;
-  for (let i = 0; i < 100; i++) {
-    store.advanceProject();
-    const selected = claim(store);
-    if (
-      selected.task.workflow?.reservePackageKey === packageKey &&
-      cardReviewRoles.some((role) => role === selected.task.roleId)
-    ) {
-      assert.ok(
-        selected.task.workflow.reviewedRevisionHashes.every(
-          (hash) => !oldHashes.includes(hash),
-        ),
-      );
-      observedFreshReview = true;
-    }
-    finish(store, selected);
-    const dispatch = store
-      .workflow()!
-      .workReserve!.dispatches.find((d) => d.taskIds.includes(authorId))!;
-    let complete = false;
-    store.transaction((state) => {
-      complete = store.reservePackageComplete(state, dispatch.taskIds);
-    });
-    if (complete) break;
-  }
-  assert.equal(observedFreshReview, true);
-  assert.equal(
-    (
-      store.db
-        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
-        .get(authorId) as { value: string }
-    ).value,
-    savedInput,
-  );
-  assert.equal(store.snapshot().setProject!.counts.cards, 0);
-});
+    assert.equal(observedFreshReview, true);
+    assert.equal(
+      (
+        store.db
+          .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+          .get(authorId) as { value: string }
+      ).value,
+      savedInput,
+    );
+    assert.equal(store.snapshot().setProject!.counts.cards, 0);
+  });
 
 for (const verdict of ["blocked", "not_evaluated"] as const)
   test(`Angenommenes ${verdict} hält den Vorrat sichtbar ohne eine erfundene Autorenrückgabe`, (t) => {

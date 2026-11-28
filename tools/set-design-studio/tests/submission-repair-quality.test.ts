@@ -151,6 +151,176 @@ function rejected(errorCode = "INVALID_WORKER_RESULT", complete = true) {
   );
 }
 
+test("Ein originales 4000-Zeichen-Fragment bleibt exakt belegt und eine blockierte Abnahme kann öffentlich neu beurteilt werden", (t) => {
+  const f = fixture(t);
+  const task = f.enqueue();
+  command(f.store, "start");
+  const first = f.store.claim({})!;
+  f.store.updateWorker(
+    task.id,
+    first.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  const original = output();
+  original.result.proposal = {
+    title: "Originale Prüfbegründung",
+    body: "Konkrete Teilprüfung.",
+    rationale: "Prüfung ".repeat(600).slice(0, 3991) + "abschließ",
+  };
+  assert.equal(original.result.proposal.rationale.length, 4000);
+  original.rawResponse = JSON.stringify(original.result);
+  f.store.finish(task.id, first.task.attemptToken!, original);
+  const originalRow = f.store.db
+    .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+    .get(task.id)!.value;
+  const review = f.store.claim({})!;
+  const dependency = (
+    review.input.dependencies as {
+      id: string;
+      result: WorkerResult;
+      resultEvidence: {
+        kind: string;
+        resultHash: string;
+        rawResponse: { status: string; hash: string };
+      };
+    }[]
+  )[0]!;
+  assert.equal(dependency.id, task.id);
+  assert.deepEqual(dependency.result, original.result);
+  assert.equal(dependency.resultEvidence.kind, "exact_stored_worker_result");
+  assert.equal(
+    dependency.resultEvidence.resultHash,
+    hash(JSON.stringify(original.result)),
+  );
+  assert.equal(
+    dependency.resultEvidence.rawResponse.status,
+    "recorded_and_matches",
+  );
+  assert.equal(
+    dependency.resultEvidence.rawResponse.hash,
+    hash(original.rawResponse),
+  );
+  const blocked = output();
+  blocked.result.verdict = "blocked";
+  blocked.result.reviewDecisions = [
+    {
+      taskId: task.id,
+      inputHash: first.task.inputHash,
+      decision: "blocked",
+      reason: "Ursprüngliche vollständige Ergebnisbereitstellung klären.",
+    },
+  ];
+  blocked.rawResponse = JSON.stringify(blocked.result);
+  f.store.updateWorker(
+    review.task.id,
+    review.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  f.store.finish(review.task.id, review.task.attemptToken!, blocked);
+  const blockedRow = f.store.db
+    .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+    .get(review.task.id)!.value;
+  f.store.close();
+  const reopened = f.open("verified-result-provenance-runtime");
+  command(reopened, "retry", { taskId: review.task.id });
+  command(reopened, "start");
+  const second = reopened.claim({})!;
+  assert.equal(second.task.id, review.task.id);
+  assert.equal(second.task.attempt, 2);
+  assert.equal(second.task.sessionId, null);
+  assert.deepEqual(
+    second.input.dependencies as typeof review.input.dependencies,
+    review.input.dependencies,
+  );
+  const returned = output();
+  returned.result.reviewDecisions = [
+    {
+      taskId: task.id,
+      inputHash: first.task.inputHash,
+      decision: "changes_requested",
+      reason:
+        "Das belegte Original endet selbst unvollständig. Ergänze die fehlende Kartenprüfung konkret.",
+    },
+  ];
+  returned.rawResponse = JSON.stringify(returned.result);
+  reopened.updateWorker(
+    second.task.id,
+    second.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  reopened.finish(second.task.id, second.task.attemptToken!, returned);
+  assert.throws(() => command(reopened, "retry", { taskId: second.task.id }), {
+    code: "TASK_STATE",
+  });
+  const rework = reopened.claim({})!;
+  assert.equal(rework.task.id, task.id);
+  assert.equal(rework.task.attempt, 2);
+  assert.equal(rework.task.sourceRevision, second.task.sourceRevision);
+  assert.notEqual(rework.task.sourceRevision, first.task.sourceRevision);
+  assert.equal(rework.task.sessionId, null);
+  assert.equal(
+    reopened.db
+      .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+      .get(task.id)!.value,
+    originalRow,
+  );
+  assert.equal(
+    reopened.db
+      .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+      .get(review.task.id)!.value,
+    blockedRow,
+  );
+});
+
+for (const corruption of [
+  "missing_output",
+  "different_task_result",
+  "different_raw_result",
+] as const)
+  test(`Ergebnisprovenienz sperrt ${corruption} vor einem Abnahmeaufruf`, (t) => {
+    const f = fixture(t),
+      task = f.enqueue();
+    command(f.store, "start");
+    const selected = f.store.claim({})!;
+    f.store.updateWorker(
+      task.id,
+      selected.task.attemptToken!,
+      "session",
+      randomUUID(),
+    );
+    const value = output();
+    if (corruption === "different_raw_result")
+      value.rawResponse = JSON.stringify({
+        ...value.result,
+        summary: "Anderes Original.",
+      });
+    f.store.finish(task.id, selected.task.attemptToken!, value);
+    if (corruption === "missing_output")
+      f.store.db.prepare("DELETE FROM outputs WHERE taskId=?").run(task.id);
+    if (corruption === "different_task_result")
+      f.store.transaction((state) => {
+        state.tasks.find((entry) => entry.id === task.id)!.result!.summary =
+          "Veränderte Auslieferung.";
+      });
+    assert.equal(f.store.claim({}), null);
+    const blocked = f.store
+      .snapshot()
+      .tasks.find((entry) => entry.roleId === "review-acceptance")!;
+    assert.equal(blocked.status, "failed");
+    assert.equal(
+      blocked.error!.code,
+      {
+        missing_output: "REVIEW_ORIGINAL_RESULT_MISSING",
+        different_task_result: "REVIEW_ORIGINAL_RESULT_MISMATCH",
+        different_raw_result: "REVIEW_ORIGINAL_RAW_MISMATCH",
+      }[corruption],
+    );
+    assert.equal(blocked.attempt, 0);
+  });
+
 test("Korrektur bleibt auf demselben Input/Versuch/Sitzung und erhält alle Turns für die unabhängige Abnahme", async (t) => {
   const { store, enqueue } = fixture(t);
   const task = enqueue();

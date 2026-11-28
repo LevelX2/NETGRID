@@ -27,12 +27,13 @@ function evidenceFixture() {
   const specPath =
     "packages/cards/src/specs/testset/maintenance_window_pilot_003_liquidity-release.card-spec.ts";
   return {
-    schemaVersion: "netgrid.set-design-external-evidence.v1",
+    schemaVersion: "netgrid.set-design-external-evidence.v2",
     records: [
       {
         cardId: "card:mw-c02",
         artifactRevisionId: randomUUID(),
-        artifactHash: "1".repeat(64),
+        artifactHash:
+          "911d8c67369d8565eaf9c1fdb3c1bd7f5589fe5e25f48af5b434975918df268f",
         content: {
           kind: "card",
           slotId: "mw-c02",
