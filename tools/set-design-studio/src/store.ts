@@ -125,6 +125,12 @@ const localWorkerErrorCodes = new Set([
   "INCOMPLETE_AGENT_TURN",
   "TASK_TIMEOUT",
 ]);
+function wholeSetInput(targetIds: readonly string[]): boolean {
+  return (
+    targetIds.length === 0 ||
+    targetIds.some((id) => id === "set-rules" || id === "set-skeleton")
+  );
+}
 function localWorkerFailure(task: Task): boolean {
   return (
     task.status === "failed" &&
@@ -2288,7 +2294,7 @@ export class StudioStore {
       },
       planning: this.projectPlanContext(state, workflow),
       macroEvidence:
-        workflow.action === "structure" || targets.length === 0
+        workflow.action === "structure" || wholeSetInput(targets)
           ? workflow.macroEvidence
           : null,
       reviewTargets: task.reviewOf.map((id) => {
@@ -2387,6 +2393,7 @@ export class StudioStore {
       };
     const project = input.project;
     const targetIds = task.workflow?.targetIds ?? [];
+    const wholeSet = wholeSetInput(targetIds);
     const skeleton = project?.artifacts.find(
       (artifact) => artifact.content.kind === "set_skeleton",
     )?.content;
@@ -2434,10 +2441,10 @@ export class StudioStore {
           const prefix = `project.${collection}:${artifact.id}`;
           if (content.kind === "card") {
             if (
-              targetIds.length
-                ? targetIds.includes(artifact.artifactId)
-                : activeIds.has(artifact.artifactId) ||
+              wholeSet
+                ? activeIds.has(artifact.artifactId) ||
                   collection === "predecessors"
+                : targetIds.includes(artifact.artifactId)
             ) {
               append(`${prefix}.texts`, content.texts);
               append(`${prefix}.designNotes`, content.designNotes);
@@ -2446,7 +2453,7 @@ export class StudioStore {
             for (const slot of content.slots.filter(
               (slot) =>
                 slot.state === "active" &&
-                (!targetIds.length || targetIds.includes(`card:${slot.id}`)),
+                (wholeSet || targetIds.includes(`card:${slot.id}`)),
             )) {
               append(`${prefix}.slot:${slot.id}.function`, slot.function);
               append(
@@ -2463,7 +2470,7 @@ export class StudioStore {
       }
       for (const issue of project.issues.filter(
         (issue) =>
-          !targetIds.length ||
+          wholeSet ||
           !issue.targets.length ||
           issue.targets.some((id) => targetIds.includes(id)),
       ))
