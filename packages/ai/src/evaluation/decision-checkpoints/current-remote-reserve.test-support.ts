@@ -41,6 +41,7 @@ const corpDeck: DeckDefinition = {
 /** Fresh native geometry: one known 3-credit ICE path and two unknown ICE. */
 export function currentRemoteReserveFixture(credits = 21, bank = true) {
   let state = createGameAfterSetup({
+    matchId: "current-terminal-remote-reserve",
     seed: "current-terminal-remote-reserve",
     runnerDeck,
     corpDeck,
@@ -104,6 +105,7 @@ export function currentRemoteReserveFixture(credits = 21, bank = true) {
     },
   });
   return {
+    state,
     input,
     runtime: exportAiRuntimeCheckpoint(input, runnerDeck.id),
     validation: {

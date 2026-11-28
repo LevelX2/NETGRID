@@ -35,6 +35,7 @@ import { runnerTerminalContestThreat } from "../runtime/runner-terminal-contest-
 import { archivesHasVisibleKnownAgenda } from "../runtime/visible-server-agenda-facts";
 import { runnerArchivesHasQualifiedHiddenPayoff } from "../runtime/runner-archives-score";
 import { runnerHeapIncomePreparation } from "./runner-heap-income-preparation";
+import { runnerRunResourcePolicy } from "./runner-run-resource-policy";
 
 export function runnerRunFundingSupport(
   input: AiDecisionInput,
@@ -103,9 +104,14 @@ export function runnerRunFundingSupport(
   const parentModule = remote
     ? "runner.contest_remote"
     : "runner.pressure_central";
-  const parentPlanInstanceId = planInstanceIdForProposal({ moduleId: parentModule, dedupeKey: dedupeKey });
-  const conditionalTerminalHazardFunding =
-    terminalVisibleHazardFundingGap !== undefined &&
+  const parentPlanInstanceId = planInstanceIdForProposal({
+    moduleId: parentModule,
+    dedupeKey: dedupeKey,
+  });
+  const conditionalTerminalFunding =
+    (terminalVisibleHazardFundingGap !== undefined ||
+      runnerRunResourcePolicy(evaluation.prerunReserveQuote) ===
+        "terminal_contest") &&
     (evaluation.routeQuote?.unknownIceCount ?? 0) > 0;
   const routeContext = {
     demandId: `run-support:${dedupeKey}`,
@@ -136,7 +142,7 @@ export function runnerRunFundingSupport(
       ? "acute_hard_plan_blocker"
       : "current_foreground_plan",
     targetCredits: input.playerView.own.credits + conservativeGap,
-    ...(conditionalTerminalHazardFunding
+    ...(conditionalTerminalFunding
       ? {
           acceptFundedRun: (fundedInput, fundedTarget) =>
             fundedTarget.actionId === evaluation.actionId &&
@@ -152,7 +158,7 @@ export function runnerRunFundingSupport(
         : {}),
     ...(terminalKnownPathGap !== undefined ||
     (terminalVisibleHazardFundingGap !== undefined &&
-      !conditionalTerminalHazardFunding)
+      !conditionalTerminalFunding)
       ? { requireCompleteKnownPath: true }
       : {}),
     evidence: [
@@ -243,11 +249,11 @@ export function runnerRunTargetCanConvertNow(
   }
   const terminalRemoteContestIsDirectlyMandatory =
     runnerTerminalRemoteContestIsDirectlyMandatory(input, evaluation);
-  // The terminal route already converts if it can pay the known path and
-  // retain liquid credits; a generic post-run floor top-up is not run support.
+  // The terminal owner already admitted this exact route, including any
+  // nonlethal or probabilistic exception. It may spend the current budget.
   if (
     terminalRemoteContestIsDirectlyMandatory &&
-    evaluation.creditsAfterRun > 0
+    evaluation.creditsAfterRun >= 0
   ) {
     return true;
   }

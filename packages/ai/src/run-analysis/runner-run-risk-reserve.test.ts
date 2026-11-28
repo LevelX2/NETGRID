@@ -100,7 +100,7 @@ it("never uses a credit-only probe exception to waive its hand reserve", () => {
   ).toMatchObject({ status: "satisfied", requiredHandBuffer: 2 });
 });
 
-it("drops only sunk program investment for a terminal Remote deadline", () => {
+it("spends speculative cash and unknown-ICE hand buffers for a terminal Remote deadline", () => {
   const terminal = {
     ...params,
     purpose: "contest" as const,
@@ -109,16 +109,35 @@ it("drops only sunk program investment for a terminal Remote deadline", () => {
     creditsAfterKnownPath: 3,
   };
   expect(quoteRunnerRunRiskReserve(terminal)).toMatchObject({
-    status: "satisfied", requiredCredits: 3, requiredHandBuffer: 3,
+    status: "satisfied",
+    requiredCredits: 0,
+    requiredHandBuffer: 0,
   });
-  expect(quoteRunnerRunRiskReserve({ ...terminal, creditsAfterKnownPath: 2 })).toMatchObject({
-    status: "blocked", requiredCredits: 3, creditGap: 1,
+  expect(
+    quoteRunnerRunRiskReserve({
+      ...terminal,
+      creditsAfterKnownPath: 0,
+      runnerGripCount: 1,
+    }),
+  ).toMatchObject({
+    status: "satisfied",
+    requiredCredits: 0,
+    creditGap: 0,
+    handBufferGap: 0,
   });
-  expect(quoteRunnerRunRiskReserve({ ...terminal, runnerGripCount: 2 })).toMatchObject({
-    status: "blocked", handBufferGap: 1,
+  expect(
+    quoteRunnerRunRiskReserve({ ...terminal, creditsAfterKnownPath: -1 }),
+  ).toMatchObject({
+    status: "blocked",
+    requiredCredits: 0,
+    creditGap: 1,
   });
-  expect(quoteRunnerRunRiskReserve({ ...terminal, requiredAccessHandBuffer: 6 })).toMatchObject({
-    status: "blocked", requiredHandBuffer: 6, handBufferGap: 1,
+  expect(
+    quoteRunnerRunRiskReserve({ ...terminal, requiredAccessHandBuffer: 6 }),
+  ).toMatchObject({
+    status: "blocked",
+    requiredHandBuffer: 6,
+    handBufferGap: 1,
   });
 });
 
@@ -151,4 +170,13 @@ it("keeps the access hand reserve without unknown ICE or Corp rez money", () => 
     status: "not_required",
     requiredHandBuffer: 0,
   });
+});
+
+it("does not grant a terminal budget to an information purpose with a mismatched tolerance", () => {
+  expect(
+    quoteRunnerRunRiskReserve({
+      ...params,
+      riskTolerance: "terminal_remote_last_chance",
+    }),
+  ).toMatchObject({ status: "blocked", requiredCredits: 5, creditGap: 2 });
 });

@@ -94,6 +94,7 @@ import {
 import { quoteRunnerRunRoute } from "./run-analysis/runner-run-route-quote";
 import { compareRunnerCentralAccessRoutes } from "./run-analysis/runner-central-access-comparison";
 import { quoteRunnerRunRiskReserve } from "./run-analysis/runner-run-risk-reserve";
+import { runnerRunResourcePolicy } from "./run-analysis/runner-run-resource-policy";
 import { quoteRunnerConsumableRunOpportunity } from "./run-analysis/runner-consumable-run-opportunity";
 import {
   knownPathAfterDamageBudget,
@@ -1166,7 +1167,9 @@ function evaluateRunnerRunTarget(
             outerIce.rezzed === false &&
             corpCanRezUnknownIce))));
   const boundPostRunReserve =
-    lastClickBypassReserve ?? params.centralPostRunReserve;
+    runnerRunResourcePolicy(prerunReserveQuote) === "terminal_contest"
+      ? 0
+      : (lastClickBypassReserve ?? params.centralPostRunReserve);
   const targetFundingNeed = runnerRunTargetFundingNeed({
     routeQuote,
     creditsAfterRun,
@@ -2429,13 +2432,19 @@ function quoteRunnerPrerunReserve(params: {
     params.projectedKnownDamage,
   );
   const requiredUnknownAccessBuffer =
-    !scoreThreat ||
-    (openBasicTerminalContest &&
+    (!terminalRemoteContest ||
       runnerCanFitHandBufferDrawsBeforeRun(
         params.input,
         params.projection.action,
         unknownAccessFloor - params.runnerGripCount,
-      ))
+      )) &&
+    (!scoreThreat ||
+      (openBasicTerminalContest &&
+        runnerCanFitHandBufferDrawsBeforeRun(
+          params.input,
+          params.projection.action,
+          unknownAccessFloor - params.runnerGripCount,
+        )))
       ? unknownAccessFloor
       : 0;
   const observedAccessDamage =

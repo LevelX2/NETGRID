@@ -37,6 +37,7 @@ import {
   type RunnerRunWindowActionAssessment,
 } from "../../plans/runner-tactical-plan-contracts";
 import { quoteRunnerRunRiskReserve } from "../../run-analysis/runner-run-risk-reserve";
+import { runnerRunResourcePolicy } from "../../run-analysis/runner-run-resource-policy";
 import {
   boundTerminalRandomBreakRescue,
   boundTerminalRandomBreakRescueBreak,
@@ -231,7 +232,6 @@ export function runnerRunRiskContractReassessment(
   input: AiDecisionInput,
   runOrigin: RunnerRunOrigin | undefined,
   afterEncounterPayment?: RunnerRunContinuationPayment,
-  paidAction?: LegalAction,
 ): RunnerRunRiskReassessmentSignal | undefined {
   const run = input.playerView.run;
   const contract = runOrigin?.runRiskContract;
@@ -289,9 +289,19 @@ export function runnerRunRiskContractReassessment(
       ? Math.max(1, Math.ceil(currentRiskModel.risk * 4))
       : 0;
   const creditsAfterKnownPath = Math.max(0, knownPath.creditsAfterPath);
+  const riskTolerance =
+    contract.reserveQuote.riskTolerance === "terminal_remote_last_chance" &&
+    !runnerTargetHasTerminalContestThreat(input, run.attackedServerId)
+      ? "standard"
+      : contract.reserveQuote.riskTolerance;
+  const terminalContest =
+    runnerRunResourcePolicy({
+      purpose: contract.reserveQuote.purpose,
+      riskTolerance,
+    }) === "terminal_contest";
   const currentReserveQuote = quoteRunnerRunRiskReserve({
     purpose: contract.reserveQuote.purpose,
-    riskTolerance: contract.reserveQuote.riskTolerance,
+    riskTolerance,
     visibleCoverage: contract.reserveQuote.visibleCoverage,
     knownPathCost: Math.max(0, generalCredits - creditsAfterKnownPath),
     creditsAfterKnownPath,
@@ -301,12 +311,14 @@ export function runnerRunRiskContractReassessment(
     corpRezExposureActive,
     riskCreditBuffer: currentRiskCreditBuffer,
     runnerGripCount: input.playerView.own.gripOrHq.length,
-    requiredAccessHandBuffer: runnerCriticalUnknownAccessRequiredHandFloor(
-      input,
-      run.attackedServerId,
-      runOrigin?.accessCommitment?.payoff === "agenda" ||
-        runOrigin?.accessCommitment?.payoff === "score_threat",
-    ),
+    requiredAccessHandBuffer: terminalContest
+      ? 0
+      : runnerCriticalUnknownAccessRequiredHandFloor(
+          input,
+          run.attackedServerId,
+          runOrigin?.accessCommitment?.payoff === "agenda" ||
+            runOrigin?.accessCommitment?.payoff === "score_threat",
+        ),
     informationProbeAllowed:
       contract.reserveQuote.status === "information_probe_only",
     runnerRig: input.playerView.own.rig,
@@ -326,55 +338,9 @@ export function runnerRunRiskContractReassessment(
       contract.reserveQuote.status !== "blocked") ||
     currentReserveQuote.creditGap > contract.reserveQuote.creditGap ||
     currentReserveQuote.handBufferGap > contract.reserveQuote.handBufferGap;
-  const currentEndRunPayment =
-    paidAction &&
-    input.legalActions.some(
-      (action) =>
-        action === paidAction &&
-        action.expiresAtStateVersion === input.playerView.stateVersion,
-    )
-      ? pureEndRunEncounterPayment(input, paidAction)
-      : undefined;
-  // The last terminal contest may spend its speculative cash buffer on a
-  // newly revealed mandatory stop. Keeping that cash while accepting this
-  // ETR abandons the current contest. Hidden ICE remain unquoted risks.
-  const terminalLastActionContinuation =
-    contract.reserveQuote.riskTolerance === "terminal_remote_last_chance" &&
-    contract.reserveQuote.purpose === "contest" &&
-    runOrigin?.accessCommitment?.payoff === "score_threat" &&
-    input.playerView.own.clicks === 0 &&
-    runnerTargetHasTerminalContestThreat(input, run.attackedServerId) &&
-    ((currentEndRunPayment !== undefined &&
-      currentEndRunPayment.cost >= 0 &&
-      currentEndRunPayment.cost === afterEncounterPayment?.cost &&
-      currentEndRunPayment.liquidCreditsAfterPayment ===
-        (afterEncounterPayment &&
-          runnerGeneralCreditsAfterCompletedPath(
-            afterEncounterPayment.budget,
-          ))) ||
-      (afterEncounterPayment === undefined &&
-        input.playerView.timingPoint === "run.jack_out_window")) &&
-    currentReserveQuote.creditGap > 0 &&
-    currentReserveQuote.handBufferGap === 0 &&
-    !knownPath.blocked &&
-    knownPath.canReachAccess &&
-    !(knownPath.futureClicksLost ?? 0) &&
-    !(knownPath.conditionalAccessReasons?.length ?? 0) &&
-    !(knownPath.conditionalRiskReasons?.length ?? 0) &&
-    remainingIce.every(
-      (ice) =>
-        !ice.known ||
-        !ice.rezzed ||
-        ice.effectiveRunQuote?.subroutines.every(
-          (subroutine) =>
-            subroutine.type === "end_the_run" ||
-            subroutine.type === "end_the_run_unless_runner_pays",
-        ) === true,
-    );
-  const decision =
-    materialReserveDegradation && !terminalLastActionContinuation
-      ? ("prefer_jack_out" as const)
-      : ("preserve_continuation" as const);
+  const decision = materialReserveDegradation
+    ? ("prefer_jack_out" as const)
+    : ("preserve_continuation" as const);
   return {
     schemaVersion: "runner-run-risk-reassessment-v1",
     serverId: run.attackedServerId,
@@ -383,7 +349,9 @@ export function runnerRunRiskContractReassessment(
     currentUnrezzedIceRisk: currentRiskModel.risk,
     baselineReserveQuote: structuredClone(contract.reserveQuote),
     currentReserveQuote,
-    ...(paymentLosesKnownTerminalPath ? { paymentLosesKnownTerminalPath: true } : {}),
+    ...(paymentLosesKnownTerminalPath
+      ? { paymentLosesKnownTerminalPath: true }
+      : {}),
     evidenceCodes: [
       "runner_run_risk_contract_reassessed",
       `runner_run_risk_contract_decision:${decision}`,
@@ -395,9 +363,6 @@ export function runnerRunRiskContractReassessment(
       `runner_run_risk_contract_current_corp_rez_exposure:${corpRezExposureActive}`,
       ...(paymentLosesKnownTerminalPath
         ? ["runner_paid_break_loses_known_terminal_path"]
-        : []),
-      ...(terminalLastActionContinuation
-        ? ["runner_terminal_last_action_spends_unknown_ice_cash_reserve"]
         : []),
     ],
   };
@@ -1024,12 +989,7 @@ function runnerRunWindowActionAssessment(
     optionalPaidRisks.every((risk) => risk?.decision === "prefer_jack_out");
   const paidRunRisk =
     encounterPayment && runOrigin?.runRiskContract
-      ? runnerRunRiskContractReassessment(
-          input,
-          runOrigin,
-          encounterPayment,
-          action,
-        )
+      ? runnerRunRiskContractReassessment(input, runOrigin, encounterPayment)
       : undefined;
   // The root's current, fully paid run reserve owns continuation. A generic
   // turn reserve must not charge a second unrelated floor for the same run.

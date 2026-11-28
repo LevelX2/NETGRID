@@ -1,7 +1,7 @@
 # Runner-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-10-07
+Stand: 2026-11-28
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -822,12 +822,42 @@ und Finanzierungsfolgen bleiben offen.
 
 Bei einer vom bestehenden öffentlichen Terminal-Contest-Vertrag erkannten
 Remote-Frist verwendet die gemeinsame Prerun-Quote
-`terminal_remote_last_chance`: Der bereits bezahlte Installationswert des Rigs
-erzeugt keine zusätzliche Investitionsreserve, die das letzte Contestfenster
-verbrauchen würde. Die gewöhnliche Liquiditätsreserve für unbekannte ICE,
-bekannte Pfad- und Stealkosten, Handpuffer, konkrete Gefahren und fehlende
-Abdeckung bleiben verbindlich. Diese Quote gilt auch für die gebundene
-Finanzierung und den laufenden Run; sie zertifiziert keine verdeckte ICE.
+`terminal_remote_last_chance`. Der Ressourcenvertrag unterscheidet dabei
+bekannte Zahlungen, zukünftige Liquidität und unsicheres Risiko. Die gemeinsame
+Interpretation liegt in
+[`runner-run-resource-policy.ts`](../../../packages/ai/src/run-analysis/runner-run-resource-policy.ts):
+
+- `preserve_runway` schützt die gewöhnliche Reserve für Entwicklung und spätere
+  Runs. Weder Corp-Matchpoint allein noch ein fremdes Runziel geben sie frei.
+- `terminal_contest` gibt dieses Budget für den aktuellen, öffentlich bedrohten
+  Remote frei. Nach dem Run darf null liquide Reserve verbleiben. Bereits
+  bezahlte Programminvestitionen und pauschale Credit-/Handpuffer für unbekannte
+  ICE sind kein hartes Veto. Ihre Unsicherheit bleibt in Route, Quote und
+  Evidence sichtbar; `conditional_access` wird dadurch nicht garantiert.
+- Bekannte ICE-, Run- und Stealkosten, fehlende bekannte Coverage, unmittelbar
+  tödlicher Schaden sowie ausdrücklich gebundene konkrete Zahlungsverpflichtungen
+  bleiben verbindlich. Ein Zukunftspolster ist keine solche Verpflichtung.
+- Eine konkrete Handvorbereitung darf den Angriff verbessern, wenn sie mit dem
+  verbleibenden Run im aktuellen Zug zusammenpasst. Ein spekulativer Puffer für
+  unbekannten Zugriff darf die letzte ausführbare Chance nicht verbrauchen.
+
+Der Run-Evaluator erzeugt die aktuelle zweckgebundene Quote. Direkte
+Konversion, Funding-Admission und Remote-Owner konsumieren dieselbe Politik;
+ein Consumer darf den allgemeinen Mindestbetrag nicht zusätzlich auf eine
+bereits freigegebene terminale Route aufschlagen. Economy führt ausschließlich
+den an Server, Action und Remote-Parent gebundenen Vorbereitungsschritt aus.
+Nach diesem Schritt wird die Route erneut mit den tatsächlichen Ressourcen
+bewertet. Ein Run-Window revalidiert die öffentliche Frist vor der weiteren
+Ressourcenquote. Entfällt sie, gilt wieder die gewöhnliche Reservepolitik.
+Bekannte neue Sperren bleiben unabhängig davon beim zuständigen Run-Owner.
+
+Die nativen Zustände und Gegenfälle in
+`terminal-remote-reserve-policy.test.ts` prüfen die gemeinsame Budgetfreigabe,
+Funding → Run mit unverändertem Parent, unvollständig bepreiste Präfixe,
+konkrete Zusatzverpflichtungen und bekannte unüberwindbare Stops. Der
+unveränderte API-Checkpoint `match_941dab6aa9a05dd1` D187 hält zugleich fest,
+dass die Budgetfreigabe einen echten bekannten Zahlungsfehlbetrag nicht löst.
+
 Bei einem Run mit normalem Zugriff bestimmt die öffentliche Frist bereits
 am Runstart den Zweck `contest`, auch
 wenn der verdeckte Root noch als unbekannter Zugriffsertrag geführt wird.
@@ -848,20 +878,17 @@ Vorbereitung nutzt `runner.defense_and_recovery`, der Run bleibt bei
 Zugriffsgrenze um. Kosten einer verdeckten Agenda bleiben bis zum Zugriff
 offen.
 
-Im bereits gebundenen terminalen Contest darf der Run-Window-Owner die
-gewöhnliche spekulative Cashreserve für eine neu aufgedeckte reine
-ETR-Begegnung verbrauchen, wenn keine Runner-Aktion mehr bleibt und die
-öffentliche terminale Frist weiterhin gilt. Die aktuelle legale Zahlung muss
-den ganzen Encounter finanzieren; bekannte Restkosten, konkrete Gefahren und
-Handpuffer bleiben verbindlich. Unbekanntes ICE bleibt ein bewusst eingegangenes
-Risiko. Normale Runs, ein noch vorhandenes neues Angriffsfenster und Zahlungen
-für gemischte oder optionale Schadenswirkungen behalten die bisherige Reserve.
-Paarung 588 G11 sichert den aktuellen Break, die Parent-/Executorbindung und
-den tatsächlich ausgeführten zwölf Schritte langen Gegenlauf zum Runner-Sieg.
-Paarung 590 G4 ergänzt den kostenlosen Break nach bereits bezahltem Pump:
-Auch eine aktuelle vollständige Encounter-Zahlung von null Credits behält
-diese Bindung. Die sieben nativen Folgeschritte erreichen Retreat und verhindern
-den unmittelbar folgenden Corp-Sieg; sie belegen keinen gewonnenen Gesamtgegenlauf.
+Im bereits gebundenen terminalen Contest verwendet der Run-Window-Owner dieselbe
+Ressourcenpolitik unabhängig von der Zahl noch verfügbarer Hauptaktionen. Die
+frühere Ausnahme nur für eine reine ETR-Zahlung bei null Aktionen entfällt.
+Die aktuelle legale Zahlung muss weiterhin den Encounter finanzieren;
+bekannte Restkosten und konkrete Gefahren werden separat geprüft. Unbekanntes
+ICE und unbekannter Zugriff bleiben bewusst eingegangene Risiken. Normale
+Runs behalten ihre Reserve. Die nativen Stellungen aus Paarung 588 G11 und
+590 G4 prüfen bezahlten und kostenlosen Break, Parent-/Executorbindung,
+unterschiedliche Restaktionen sowie die Rückkehr zur gewöhnlichen Politik bei
+entfallener Siegfrist. Veraltete und unbezahlbare Zahlungen erhalten weiterhin
+keine aktuelle Zahlungsquote.
 
 Der vorgelagerte Materialfilter erhält eine öffentlich belegte terminale
 Remote-Frist auch bei negativem allgemeinem Risikowert, wenn die exakte
@@ -992,8 +1019,9 @@ Fenster nicht. Paarung719/R6/G25/D351 belegt die Folge: Der fehlende gemeinsame
 Bedrohungsfakt verhinderte die vollständige Bank→Darlehen→Basiscredit-Finanzierung
 des bekannten 24-Credit-Pfads. Der Bank-Owner führt nur seine Auszahlung aus;
 die bestehende Funding- und Run-Zulassung prüft danach jeden echten Zustand
-erneut. Unvollständige Pfade, unbekannte ICE und fehlende Run-Klicks erhalten
-dadurch keine garantierte Finanzierung.
+erneut. Unvollständig geprüfte bekannte Pfade und fehlende Run-Klicks erhalten
+dadurch keine Finanzierungszusage. Unbekanntes ICE erhält auch bei garantiertem
+Finanzierungsertrag keine Zugriffsgarantie.
 
 Erinnerte, weiterhin gültige Remoteagenden geben ihre Definitionsidentität
 an dieselbe Engine-Selbstkostenquote wie bekannte Zentralagenden weiter.
@@ -1066,7 +1094,7 @@ alle bekannten Folgequellen einschließlich Zugriffsschaden auch nach einer
 ersten Reservewarnung weiter. Eine Reservewarnung allein darf weder
 `accessPayoffContestable` noch die bekannte Überlebbarkeit auf `false` setzen.
 Es entsteht keine zusätzliche Runwahl oder Ausnahme im Choice-Resolver.
-Die Letztchancen-Ausnahme betrifft ausschließlich den normalen Schadenspuffer.
+Diese Nicht-Flatline-Zulassung betrifft den normalen Schadenspuffer.
 Eine zusätzlich bekannte ETR-Sperre ohne passende Coverage oder eine offene
 Finanzierungslücke bleibt auch bei diesem terminalen Contest verbindlich.
 Die Finanzierung umfasst neben Event- und ICE-Kosten auch die anschließende
@@ -1162,12 +1190,17 @@ Run-Geld als Ersatz für freie Entfernungskosten zertifizieren diese Folge
 nicht. Der native Zustand P572/R2/G39/D121 prüft den echten Run, Tycho-Steal,
 Tagabbau und Replay; ein anderer späterer Gesamtsieger folgt daraus nicht.
 
-Auch ein als terminal eingestufter Remote-Contest darf eine explizit
-blockierte Vorabreserve für unbekanntes ICE nicht übergehen. Seine Dringlichkeit
-ersetzt keinen ausführbaren Zugriffspfad. Ein finanzierbarer Bedarf bleibt am
-Remote-Parent; nach Auszahlung werden Kosten und Reserve erneut geprüft.
-Identische unterfinanzierte Wiederholungen erhalten dadurch keine neue
-Zulassung, während eine inzwischen finanzierte Route weiterhin zulässig ist.
+Ein terminaler Remote-Contest ersetzt keine fehlende Zahlung für bekannte
+Hindernisse. Seine spekulative Reserve ist dagegen kein solcher Fehlbetrag.
+Ein finanzierbarer Bedarf bleibt am Remote-Parent. Nach der Finanzierung
+zertifiziert derselbe Owner mit den gequoteten Folgeressourcen den gesamten
+bekannten Restpfad, auch wenn die Route zusätzlich unbekanntes ICE enthält.
+Die erste unbezahlbare Subroutine liefert nur eine Untergrenze und darf nicht
+als vollständiger Runpreis eine Auszahlung freigeben. Die Funding-Suche darf
+über diese Untergrenze hinaus weitere Schritte prüfen; der Run-Klick bleibt
+reserviert. Der Ertrag der Finanzierung kann garantiert sein, der Zugriff
+über unbekanntes ICE bleibt ausdrücklich bedingt. Identische unterfinanzierte
+Wiederholungen erhalten dadurch keine neue Zulassung.
 
 Die gemeinsame Funding-Admission übernimmt auch die Creditlücke der
 Vorabreserve. Eine gequotete bekannte Pfadkostenlücke allein genügt bei
