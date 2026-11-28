@@ -464,14 +464,33 @@ export function assessProjectPlan(
     const targets = targetsFor(envelope, task.key);
     if (designerRoles.includes(task.roleId))
       ensure(
-        targets.length >= 1 && targets.length <= 3,
+        targets.length >= 1 &&
+          targets.length <= 3 &&
+          targets.every((id) => context.cardIds.includes(id)),
         "PROJECT_PLAN_TARGETS",
         `${task.key} (${task.roleId}): Designer benötigen ein bis drei explizite Kartenziele; globale Fachprüfungen ersetzen keine gezielten Pflichtprüfungen.`,
+        422,
+      );
+    if (task.roleId === "coordinator")
+      ensure(
+        targets.length === 1 &&
+          ["set-skeleton", "set-rules"].includes(targets[0]!),
+        "PROJECT_PLAN_TARGETS",
+        `${task.key}: Setautoren benötigen genau ein ausdrückliches Ziel set-skeleton oder set-rules.`,
         422,
       );
   }
   const designs = assessed.plan.tasks.filter((task) =>
     designerRoles.includes(task.roleId),
+  );
+  const setAuthorTargets = assessed.plan.tasks
+    .filter((task) => task.roleId === "coordinator")
+    .flatMap((task) => task.targetIds);
+  ensure(
+    new Set(setAuthorTargets).size === setAuthorTargets.length,
+    "PROJECT_PLAN_TARGET_COLLISION",
+    "Parallele Setautoren dürfen denselben Vertrag oder dasselbe Gerüst nicht konkurrierend ersetzen.",
+    422,
   );
   ensure(
     designs.length > 0 ||
@@ -491,7 +510,14 @@ export function assessProjectPlan(
     "Parallele Autorenpakete dürfen denselben Kartenhead nicht konkurrierend ersetzen.",
     422,
   );
-  for (const design of designs)
+  const authors = [
+    ...designs,
+    ...assessed.plan.tasks.filter(
+      (task) =>
+        task.roleId === "coordinator" && task.targetIds.includes("set-rules"),
+    ),
+  ];
+  for (const design of authors)
     for (const target of targetsFor(envelope, design.key))
       for (const role of cardReviewRoles) {
         const covered = assessed.plan.tasks.some(
@@ -515,7 +541,12 @@ export function assessProjectPlan(
   );
   return assessed;
 }
-export function protocolFor(kind: WorkflowTask["kind"] | "acceptance"): string {
+export function protocolFor(
+  kind: WorkflowTask["kind"] | "acceptance",
+  targetIds: readonly string[] = [],
+): string {
+  if (kind === "structure" && targetIds.includes("set-rules"))
+    return `Liefere proposal.body als JSON {kind:'set_artifact_batch',artifacts:[{predecessorRevisionId,content:{kind:'set_rules',texts:{de:{title,subtitle,rulesText},en:{title,subtitle,rulesText}},designNotes}}]}. Genau der globale Vertrag set-rules, keine Slots oder Karten. Nutze den aktuellen set-rules-Head als predecessorRevisionId, beim ersten Entwurf null. Beide Sprachfassungen müssen vollständig und mechanisch gleich sein; subtitle=null, falls keiner geführt wird. Definiere Kosten, Timing, Zustandswechsel, Zonenwechsel und Interaktionen aus den gebundenen Karten und Quellen; keine bisherigen Hypothesen als beschlossene Regel ausgeben. designNotes nennt Geltungsbereich, Entscheidungen und offene Folgen. Der vollständige Vertrag wird unabhängig angenommen und anschließend global auf Setkonsistenz geprüft. Eine Vertragsänderung entwertet die bisherigen gezielten Fachpässe; keine Engine- oder Balancefreigabe. Das gesamte proposal.body bleibt innerhalb von ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen, ohne Abschneiden. localizations bleibt null.`;
   if (kind === "reserve")
     return `Prüfe den ausdrücklich vorbereiteten project.reserveCandidate mit seinen festen Design-/Reviewtemplates gegen das unabhängig angenommene Setgerüst und den Setbrief. Liefere das vollständige geprüfte Programm als proposal.body-JSON {kind:'design_work_reserve',binding,packages:[{key,roleId,targetIds}]}. Bindung unverändert übernehmen; alle bereitgestellten freien Targets genau einmal, je Paket 1..3 Karten derselben Seite/desselben Typs, höchstens32Pakete und alle drei Designerperspektiven bei mindestens drei Paketen. Keine Artefaktübernahme oder Spiel-/Enginefreigabe. Bei Schwächen konkrete Befunde und revise/blocked; ein Programm ist erst nach gesonderter unabhängiger Inhaltsannahme ausführbar. Maximal ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen, keine vollständigen Kartenregeln in diesem Auftrag.`;
   if (kind === "structure")

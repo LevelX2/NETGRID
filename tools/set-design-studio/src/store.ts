@@ -899,11 +899,34 @@ export class StudioStore {
         .find((revision) => revision.content.kind === "set_skeleton")
         ?.content ??
       (headId ? this.projects.getArtifactRevision(headId).content : null);
+    const rulesHead = this.projects.getProject(workflow.projectId)
+      .artifactHeads["set-rules"];
+    const rules =
+      [...proposals]
+        .reverse()
+        .find((revision) => revision.content.kind === "set_rules") ??
+      (rulesHead ? this.projects.getArtifactRevision(rulesHead) : null);
+    ensure(
+      !rules ||
+        (rules.projectId === workflow.projectId &&
+          rules.artifactId === "set-rules" &&
+          rules.content.kind === "set_rules"),
+      "PROJECT_RULES_CORRUPT",
+      "Der gemeinsame Regelvertrag besitzt keine gültige Projekt-/Artefaktbindung.",
+      409,
+    );
     return new Map(
       skeleton?.kind === "set_skeleton"
         ? skeleton.slots
             .filter((slot) => slot.state === "active")
-            .map((slot) => [`card:${slot.id}`, hash(JSON.stringify(slot))])
+            .map((slot) => [
+              `card:${slot.id}`,
+              hash(
+                JSON.stringify(
+                  rules ? { slot, rulesRevisionHash: rules.hash } : slot,
+                ),
+              ),
+            ])
         : [],
     );
   }
@@ -2290,10 +2313,15 @@ export class StudioStore {
                 task.roleId === "review-acceptance"
                   ? "acceptance"
                   : task.workflow!.kind,
+                targets,
               )) +
         (task.roleId !== "review-acceptance" &&
         task.workflow!.kind === "planning"
           ? " Jeder gezielte Auftrag bündelt höchstens drei Karten desselben technischen Kartentyps und derselben Seite. Teile typübergreifende Entwürfe und Fachprüfungen in mehrere Aufträge; zusätzliche globale Regel-, Namens- und Balanceprüfungen mit targetIds:[] dürfen Kombinationen oder gemeinsame Leitlinien betrachten. Pro Designpaket bleiben abhängige gezielte Regeln/DEEN-, Namens- und theoretische Balanceprüfungen für alle Kartenziele Pflicht; ein globaler pass ersetzt sie nicht. So bleiben die vollständigen Altset-Vergleichsbestände im Kontext der unabhängig prüfenden Modelle. Dies ist ein technischer Auftragszuschnitt, keine Einschränkung von Setthemen oder Kartenwechselwirkungen."
+          : "") +
+        (task.roleId !== "review-acceptance" &&
+        task.workflow!.kind === "planning"
+          ? " Setweite Dokumentziele stehen getrennt unter project.planning.artifactIds. Ein coordinator-Auftrag benennt genau set-skeleton oder set-rules. Der zweisprachige gemeinsame Regelvertrag set-rules benötigt eigene abhängige rules-editor-, naming-editor- und balance-reviewer-Aufträge mit demselben Dokumentziel. Diese Aufträge liefern keine Karten. Eine Vertragsänderung macht bisherige gezielte Fachpässe ungültig; gezielte Nachprüfungen müssen auf die neue gemeinsame Fassung gebunden sein."
           : ""),
       assignmentTarget: {
         preferred: workflow.targetSlots,
@@ -2365,8 +2393,9 @@ export class StudioStore {
       skeleton?.kind === "set_skeleton"
         ? skeleton.slots.filter((slot) => slot.state === "active")
         : [];
-    const targetSlots: CardReferenceRequest["targetSlots"] = targetIds.map(
-      (id) => {
+    const targetSlots: CardReferenceRequest["targetSlots"] = targetIds
+      .filter((id) => id.startsWith("card:"))
+      .map((id) => {
         const slot = slots.find((slot) => `card:${slot.id}` === id);
         ensure(
           slot,
@@ -2375,8 +2404,7 @@ export class StudioStore {
           409,
         );
         return { id: slot.id, side: slot.side, cardType: slot.cardType };
-      },
-    );
+      });
     const textSources: { label: string; text: string }[] = [];
     const append = (label: string, value: unknown): void => {
       if (typeof value === "string") {
@@ -2413,7 +2441,7 @@ export class StudioStore {
               append(`${prefix}.texts`, content.texts);
               append(`${prefix}.designNotes`, content.designNotes);
             }
-          } else
+          } else if (content.kind === "set_skeleton")
             for (const slot of content.slots.filter(
               (slot) =>
                 slot.state === "active" &&
@@ -2426,6 +2454,10 @@ export class StudioStore {
               );
               append(`${prefix}.slot:${slot.id}.deckIdeas`, slot.deckIdeas);
             }
+          else {
+            append(`${prefix}.texts`, content.texts);
+            append(`${prefix}.designNotes`, content.designNotes);
+          }
         }
       }
       for (const issue of project.issues.filter(
@@ -2783,16 +2815,18 @@ export class StudioStore {
         artifact.content.kind === "set_skeleton" ? artifact.content.slots : [],
       );
       for (const planned of assessment.plan.tasks) {
-        const groups = planned.targetIds.map((id) => {
-          const slot = slots.find((slot) => `card:${slot.id}` === id);
-          ensure(
-            slot,
-            "PROJECT_PLAN_SLOT_UNBOUND",
-            "Gezielter Auftrag benötigt einen gebundenen Kartenplatz.",
-            409,
-          );
-          return `${slot.side}:${slot.cardType}`;
-        });
+        const groups = planned.targetIds
+          .filter((id) => id.startsWith("card:"))
+          .map((id) => {
+            const slot = slots.find((slot) => `card:${slot.id}` === id);
+            ensure(
+              slot,
+              "PROJECT_PLAN_SLOT_UNBOUND",
+              "Gezielter Auftrag benötigt einen gebundenen Kartenplatz.",
+              409,
+            );
+            return `${slot.side}:${slot.cardType}`;
+          });
         if (new Set(groups).size > 1)
           invalidProjectPayload(
             `${planned.key}: Kartenpaket nach Seite und technischem Kartentyp aufteilen; globale Kombinationen separat prüfen.`,
@@ -2818,21 +2852,26 @@ export class StudioStore {
     }
     const envelope = artifactEnvelope(result);
     if (meta.kind === "structure") {
+      const expectedKind = meta.targetIds.includes("set-rules")
+        ? "set_rules"
+        : "set_skeleton";
       if (
         envelope.artifacts.length !== 1 ||
-        envelope.artifacts[0]!.content.kind !== "set_skeleton"
+        envelope.artifacts[0]!.content.kind !== expectedKind
       )
         invalidProjectPayload(
-          "proposal.body.artifacts: Gerüstauftrag benötigt genau ein Setgerüst.",
+          `proposal.body.artifacts: Setauftrag benötigt genau ein ${expectedKind}-Artefakt.`,
         );
       const skeleton = envelope.artifacts[0]!.content;
-      const active = skeleton.slots.filter(
-        (slot) => slot.state === "active",
-      ).length;
-      if (active < workflow.slotRange.min || active > workflow.slotRange.max)
-        invalidProjectPayload(
-          "proposal.body.artifacts: Gerüstumfang liegt außerhalb des beauftragten Bereichs.",
-        );
+      if (skeleton.kind === "set_skeleton") {
+        const active = skeleton.slots.filter(
+          (slot) => slot.state === "active",
+        ).length;
+        if (active < workflow.slotRange.min || active > workflow.slotRange.max)
+          invalidProjectPayload(
+            "proposal.body.artifacts: Gerüstumfang liegt außerhalb des beauftragten Bereichs.",
+          );
+      }
     } else {
       const ids = envelope.artifacts
         .map((artifact) =>
@@ -2879,7 +2918,9 @@ export class StudioStore {
       const key =
         artifact.content.kind === "card"
           ? `card:${artifact.content.slotId}`
-          : "set-skeleton";
+          : artifact.content.kind === "set_rules"
+            ? "set-rules"
+            : "set-skeleton";
       const prior =
         meta.predecessorRevisionIds
           .map((id) => this.projects.getArtifactRevision(id))
@@ -3648,7 +3689,10 @@ export class StudioStore {
             const task = this.enqueue(state, {
               roleId: planned.roleId,
               cardId:
-                planned.targetIds.length === 1 ? planned.targetIds[0] : null,
+                planned.targetIds.length === 1 &&
+                planned.targetIds[0]!.startsWith("card:")
+                  ? planned.targetIds[0]
+                  : null,
               objective: `${planned.objective}\nPrüfkriterien:\n${planned.acceptanceCriteria.map((criterion) => `- ${criterion}`).join("\n")}`,
               dependsOn: planned.dependsOn.map((key) => ids.get(key)!),
               workflow: this.workflowTask(
@@ -5437,7 +5481,7 @@ export class StudioStore {
                   ? { field: "referenceCardIndex" }
                   : this.bundle.titles,
                 candidates: task.workflow
-                  ? this.projectOverview(state, workflow!)
+                  ? { field: "setOverview" }
                   : state.cards.map((c) => ({
                       id: c.id,
                       title: c.title,

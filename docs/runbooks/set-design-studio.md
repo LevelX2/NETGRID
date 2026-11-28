@@ -183,6 +183,17 @@ Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
 weitere Stufen des Gesamtauftrags. Ein Theorieplan ersetzt keinen fehlenden
 ausführenden Adapter.
 
+Gemeinsame Mechanikregeln besitzen das eigene versionierte Artefakt
+`set-rules` mit deutschen und englischen Texten. Ein ausdrücklich darauf
+gebundener Koordinatorauftrag entwirft oder überarbeitet den Vertrag; Regeln,
+Namen und theoretische Balance prüfen ihn in abhängigen eigenen Aufträgen.
+Die unabhängige Inhaltsentscheidung und der gemeinsame Checkpoint übernehmen
+ihn, ohne dafür die Gerüstslots neu zu schreiben. Die Setlinie zeigt beide
+Sprachfassungen. Eine Änderung der gemeinsamen Regeln entwertet die bisherigen
+gezielten Fachpässe aller Karten; der nächste Plan muss sie gegen die neue
+Fassung prüfen lassen. Umsetzungs- und Spielnachweise gelten weiterhin nur
+für ihre tatsächlich gebundene Mechanikfassung.
+
 **Setauftrag pausieren** stoppt neue Vergaben. **Setauftrag stoppen** beendet
 eigene aktive Arbeit und bewahrt übernommene Entwürfe. Nach einem
 Controllerneustart bleibt der Auftrag pausiert. Technische Fehler und

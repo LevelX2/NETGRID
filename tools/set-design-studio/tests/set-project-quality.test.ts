@@ -89,6 +89,46 @@ const card = (
   },
   designNotes: "Funktion im Set; noch kein Engine- oder Balancenachweis.",
 });
+const sharedRules = (): Extract<SetArtifactContent, { kind: "set_rules" }> => ({
+  kind: "set_rules",
+  texts: {
+    de: {
+      title: "Wartung",
+      subtitle: null,
+      rulesText:
+        "Eine Karte in Wartung verliert ihre Fähigkeiten. Reparatur kostet eine Aktion und 2 Credits.",
+    },
+    en: {
+      title: "Maintenance",
+      subtitle: null,
+      rulesText:
+        "A card under maintenance loses its abilities. Repair costs one action and 2 credits.",
+    },
+  },
+  designNotes:
+    "Gemeinsamer theoretischer Vertrag; keine Engine- oder Balancefreigabe.",
+});
+
+test("Gemeinsame Setregeln benötigen beide vollständigen Sprachfassungen", () => {
+  const valid = sharedRules();
+  assert.deepEqual(validateSetArtifactContent(valid), valid);
+  for (const lang of ["de", "en"] as const) {
+    const empty = sharedRules();
+    empty.texts[lang].rulesText = " ";
+    assert.throws(() => validateSetArtifactContent(empty), {
+      code: "SET_PROJECT_INCOMPLETE_LOCALIZATION",
+    });
+  }
+  assert.throws(
+    () =>
+      validateSetArtifactContent({ ...valid, texts: { de: valid.texts.de } }),
+    StudioError,
+  );
+  assert.throws(
+    () => validateSetArtifactContent({ ...valid, slots: [] }),
+    StudioError,
+  );
+});
 
 test("Designtextgrenzen bleiben unverändert und benennen Feld, tatsächliche Länge und Grenze", () => {
   const content = card();
@@ -213,6 +253,40 @@ function apply(
     ),
   );
 }
+
+test("Setregeln werden unabhängig versioniert, ohne Kartenslots umzuschreiben", (t) => {
+  const f = fixture(t);
+  const originalSkeleton = proposal(f, skeleton(), null, actor("coordinator"));
+  apply(f, [decision(originalSkeleton)]);
+  const content = sharedRules();
+  const first = proposal(f, content, null, actor("coordinator"));
+  assert.equal(first.artifactId, "set-rules");
+  assert.throws(() => apply(f, [decision(first, "commit", first.author)]), {
+    code: "SET_PROJECT_SELF_APPROVAL",
+  });
+  apply(f, [decision(first)]);
+  const next = sharedRules();
+  next.texts.de.rulesText += " Neuinstallation entfernt den Zustand.";
+  next.texts.en.rulesText += " Reinstallation clears the state.";
+  const second = proposal(f, next, first.id, actor("coordinator"));
+  assert.notEqual(second.hash, first.hash);
+  apply(f, [decision(second)]);
+  assert.equal(
+    f.repo.getProject("maintenance-window").artifactHeads["set-skeleton"],
+    originalSkeleton.id,
+  );
+  assert.deepEqual(f.repo.getArtifactRevision(first.id).content, content);
+  assert.equal(
+    f.repo.planningState("maintenance-window", hash("e")).cardIds.length,
+    3,
+  );
+  f.reopen();
+  assert.deepEqual(f.repo.getArtifactRevision(second.id).content, next);
+  assert.throws(
+    () => proposal(f, next, originalSkeleton.id, actor("coordinator")),
+    { code: "SET_PROJECT_PARENT_DRIFT" },
+  );
+});
 function baseline(f: ReturnType<typeof fixture>) {
   const first = proposal(f, skeleton(), null, actor("coordinator"));
   apply(f, [decision(first)]);

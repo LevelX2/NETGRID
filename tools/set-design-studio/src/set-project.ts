@@ -77,6 +77,11 @@ export type SetSlot = {
 export type SetArtifactContent =
   | { kind: "set_skeleton"; slots: SetSlot[] }
   | {
+      kind: "set_rules";
+      texts: { de: LocaleText; en: LocaleText };
+      designNotes: string;
+    }
+  | {
       kind: "card";
       slotId: string;
       side: "corp" | "runner";
@@ -436,6 +441,28 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
     );
     return { kind: "set_skeleton", slots };
   }
+  if (data.kind === "set_rules") {
+    object(value, ["kind", "texts", "designNotes"]);
+    const texts = object(data.texts, ["de", "en"]);
+    const de = locale(texts.de, "texts.de");
+    const en = locale(texts.en, "texts.en");
+    check(
+      de.rulesText.trim().length > 0 &&
+        en.rulesText.trim().length > 0 &&
+        (de.subtitle === null) === (en.subtitle === null),
+      "INCOMPLETE_LOCALIZATION",
+      "Gemeinsame Setregeln benötigen vollständige DE/EN-Texte und übereinstimmende Untertitelbelegung.",
+    );
+    return {
+      kind: "set_rules",
+      texts: { de, en },
+      designNotes: text(
+        data.designNotes,
+        DESIGN_TEXT_LIMITS.designNotes,
+        "designNotes",
+      ),
+    };
+  }
   object(value, [
     "kind",
     "slotId",
@@ -448,7 +475,7 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
   check(
     data.kind === "card",
     "INVALID_ARTIFACT",
-    "Nur Setgerüst und Kartenfassungen werden unterstützt.",
+    "Nur Setgerüst, gemeinsame Setregeln und Kartenfassungen werden unterstützt.",
   );
   const texts = object(data.texts, ["de", "en"]);
   const de = locale(texts.de, "texts.de"),
@@ -481,7 +508,9 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
 function artifactId(content: SetArtifactContent): string {
   return content.kind === "set_skeleton"
     ? "set-skeleton"
-    : `card:${content.slotId}`;
+    : content.kind === "set_rules"
+      ? "set-rules"
+      : `card:${content.slotId}`;
 }
 function revisionBasis(revision: ArtifactRevision) {
   const { id: _id, hash: _hash, ...basis } = revision;
@@ -666,7 +695,7 @@ export class SetProjectRepository {
           409,
         );
       }
-    } else {
+    } else if (content.kind === "card") {
       const slot = skeleton?.slots.find((slot) => slot.id === content.slotId);
       check(
         slot &&
@@ -908,7 +937,11 @@ export class SetProjectRepository {
   planningState(
     projectId: string,
     ownerReviewStateHash: string,
-  ): { binding: WorkPlanBinding; cardIds: readonly string[] } {
+  ): {
+    binding: WorkPlanBinding;
+    cardIds: readonly string[];
+    artifactIds: readonly string[];
+  } {
     const project = this.getProject(projectId);
     digest(ownerReviewStateHash);
     return freeze({
@@ -933,6 +966,7 @@ export class SetProjectRepository {
         .filter((slot) => slot.state === "active")
         .map((slot) => `card:${slot.id}`)
         .sort(),
+      artifactIds: ["set-skeleton", "set-rules"],
     });
   }
   getCheckpoint(projectId: string, checkpointId: string): SetCheckpoint | null {
