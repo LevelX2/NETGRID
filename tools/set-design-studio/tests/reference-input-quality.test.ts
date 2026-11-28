@@ -8,7 +8,10 @@ import { StudioStore } from "../src/store.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import type { Command, Role, Task } from "../src/contracts.ts";
 import type { AgentInput, WorkerOutput } from "../src/adapter.ts";
-import { loadCardReferences } from "../src/reference-cards.ts";
+import {
+  loadCardReferences,
+  resolveReferenceMetadata,
+} from "../src/reference-cards.ts";
 import { resolveReviewEvidence } from "../src/review-evidence.ts";
 import type { ProjectWorkflow } from "../src/workflow.ts";
 import type { SetArtifactContent, SetSlot } from "../src/set-project.ts";
@@ -752,7 +755,9 @@ test("Echte Storeclaims erhalten getrennten gemeinsamen Index, vollständige Zie
     metadata.criteria.literalTitleMatches.some(
       (match) =>
         match.title === "Old Upgrade" &&
-        match.labels.some((label) => label.startsWith("inspirationCards:")),
+        match.sourceIndices.some((index) =>
+          metadata.criteria.textSources[index]!.startsWith("inspirationCards:"),
+        ),
     ),
   );
   assert.equal(Object.hasOwn(metadata, "cards"), false);
@@ -817,6 +822,37 @@ test("Setregel-Review bindet Dokument und gedruckte Vergleiche ohne einen Karten
     claim.input.referenceCardFacts!.map((card) => card.title).sort(),
     ["Old Event", "Old Upgrade"],
   );
+});
+
+test("Namensprüfung erhält vollständige Kartennamen über die vorhandenen Revisionsquellen", (t) => {
+  const f = fixture(t);
+  f.enqueue(
+    "naming-editor",
+    ["card:s1"],
+    "Prüfe die gebundenen deutschen und englischen Namen.",
+  );
+  const claim = f.store.claim({})!;
+  const titles = claim.input.titles as {
+    projectCandidates: { fields: string[]; kind: string; precedence: string };
+    candidates: { field: string };
+  };
+  assert.deepEqual(titles.projectCandidates, {
+    fields: ["project.artifacts", "project.proposals"],
+    kind: "card",
+    precedence: "proposal_per_artifactId",
+  });
+  assert.deepEqual(titles.candidates, { field: "setOverview" });
+  const names = [
+    ...claim.input.project!.artifacts,
+    ...claim.input.project!.proposals,
+  ]
+    .filter((revision) => revision.content.kind === "card")
+    .map((revision) =>
+      revision.content.kind === "card" ? revision.content.texts : null,
+    );
+  assert.equal(names.length, 3);
+  assert.equal(names[0]!.de.subtitle, null);
+  assert.ok(names.every((text) => text!.de.title && text!.en.title));
 });
 
 test("Ohne explizite Corpusoption bleiben fehlende gedruckte Altset-Belege im tatsächlichen Input sichtbar", (t) => {
@@ -892,14 +928,20 @@ test("Vorgelegte Fassungen, Vorgänger und Feedback liefern neue konkrete Fremdt
   if (claim.input.referenceCardSelection.status !== "selected")
     throw new Error("Auswahl fehlt.");
   assert.ok(
-    claim.input.referenceCardSelection.criteria.literalTitleMatches.some(
+    resolveReferenceMetadata(
+      claim.input.referenceCardSelection,
+      claim.input.referenceCardFacts!,
+    ).criteria.literalTitleMatches.some(
       (match) =>
         match.title === "Old Event" &&
         match.labels.some((label) => label.startsWith("project.proposals:")),
     ),
   );
   assert.ok(
-    claim.input.referenceCardSelection.criteria.literalTitleMatches.some(
+    resolveReferenceMetadata(
+      claim.input.referenceCardSelection,
+      claim.input.referenceCardFacts!,
+    ).criteria.literalTitleMatches.some(
       (match) =>
         match.title === "Old Agenda" &&
         match.labels.some((label) => label.startsWith("project.predecessors:")),
@@ -1060,7 +1102,10 @@ test("Ausdrücklich benannte Vergleiche aus gebundenen Abhängigkeitsergebnissen
   if (next.input.referenceCardSelection.status !== "selected")
     throw new Error("Auswahl fehlt.");
   assert.ok(
-    next.input.referenceCardSelection.criteria.literalTitleMatches.some(
+    resolveReferenceMetadata(
+      next.input.referenceCardSelection,
+      next.input.referenceCardFacts!,
+    ).criteria.literalTitleMatches.some(
       (match) =>
         match.title === "Old Event" &&
         match.labels.includes("dependencies[0].result.summary"),

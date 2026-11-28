@@ -16,7 +16,7 @@ import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
 import type {
   CompactCardReferenceIndex,
   PrintedCardReference,
-  SelectedCardReferences,
+  ReferenceCardInputMetadata,
 } from "./reference-cards.ts";
 import {
   assertExecutionConfigured,
@@ -51,7 +51,7 @@ export type AgentInput = {
   referenceCardFacts: readonly PrintedCardReference[] | null;
   referenceCardSelection:
     | { status: "not_configured"; reason: string }
-    | ({ status: "selected" } & Omit<SelectedCardReferences, "index" | "cards">)
+    | ({ status: "selected" } & ReferenceCardInputMetadata)
     | {
         status: "original_review_evidence";
         corpusHash: string;
@@ -318,6 +318,7 @@ export class CodexAdapter implements AgentAdapter {
             "Der Setbrief und setOverview bilden den gemeinsamen Zusammenhang. Die globalen Designvorgaben in instructions gelten für nicht spezifisch festgelegte Punkte. Konkrete Setfestlegungen ersetzen nur die betroffene Defaultvorgabe; alle übrigen gelten weiter. Eine Abweichung benötigt Vorgabe, Ersatz und Grund. Offene Vorschläge sind keine Überschreibung. Explizite Nutzervorgaben und die Projekt-/Regelverträge bleiben führend. Erkennbares Motiv, sinnvolle Ergänzung, prägende Deckideen und passende Raritätsstruktur gehören zur Gesamtprüfung. Thematisch neutral meint keine neue Fraktion.",
             "Für neue Sets gelten Deutsch UND Englisch gemäß Studiovertrag und Setbrief. Ältere Entwurfsquellen können noch nur deutschen Regeltext enthalten. localizations bleibt null, solange keine vollständige zweisprachige Textfassung vorgeschlagen wird. Ein Vorschlag liefert de und en mit gleichem Regelinhalt; subtitle=null wenn keiner geführt wird. Eigennamen dürfen gleich bleiben. Alte Sets werden nicht übersetzt. Ein Übersetzungsvorschlag ist keine Spielimplementierung oder Sprachabnahme.",
             "Feldverweise innerhalb von titles sind vollständig aufzulösen: registry mit field=referenceCardIndex bezeichnet den gelieferten Gesamtindex, candidates mit field=setOverview die vollständig gelieferte Kartenübersicht desselben Inputs. Das sind identische Quellen ohne zweite Textkopie, keine fehlenden Titelgrundlagen.",
+            "Bei printed-card-reference-input-v2 sind literalTitleMatches.sourceIndices Indizes in criteria.textSources; coverage.sources verweist auf die vollständige Liste referenceCardFacts[].source. titles.projectCandidates verweist auf Karten in project.artifacts und project.proposals; pro artifactId führt der Vorschlag. Titel, Untertitel, Revisions-ID und Hash stehen unverändert in diesen Revisionen. Verweise gelten jeweils innerhalb ihres eigenen Inputs, auch eines rekonstruierten Originalinputs. Native Auditdaten und ältere Originalinputs bleiben vollständig erhalten.",
             JSON.stringify(input),
           ].join("\n\n");
       let output: string | null = null;
