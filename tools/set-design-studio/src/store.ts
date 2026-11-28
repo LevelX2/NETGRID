@@ -2264,7 +2264,9 @@ export class StudioStore {
       },
       planning: this.projectPlanContext(state, workflow),
       macroEvidence:
-        workflow.action === "structure" ? workflow.macroEvidence : null,
+        workflow.action === "structure" || targets.length === 0
+          ? workflow.macroEvidence
+          : null,
       reviewTargets: task.reviewOf.map((id) => {
         const target = this.findTask(state, id);
         return {

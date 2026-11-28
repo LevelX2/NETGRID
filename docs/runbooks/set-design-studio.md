@@ -170,6 +170,13 @@ Planvorschlag geprüft. Typübergreifende Kombinationen und die Setlinie sind
 weiterhin gemeinsame globale Prüfaufträge. Diese technische Paketgrenze
 ändert weder den Setumfang noch erlaubte Mechaniken oder Deckideen.
 
+Globale Projektaufträge erhalten auch nach der Gerüstphase den unveränderten
+historischen Makroblock mit Originalbrief, Ergebnissen und unabhängigen
+Annahmen. So können Koordination und Gesamtprüfung verbliebene globale
+Befunde gegen ihre tatsächlichen Quellen bearbeiten. Gezielte Kartenpakete
+erhalten diesen zusätzlichen historischen Bestand nicht. Bereits gespeicherte
+Originalinputs werden durch diese Auswahl nicht verändert.
+
 Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
 unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
 Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
