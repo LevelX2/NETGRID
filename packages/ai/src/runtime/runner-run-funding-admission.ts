@@ -1,4 +1,5 @@
 import type { AiDecisionInput } from "@netgrid/shared";
+import { runnerRunResourcePolicy } from "../run-analysis/runner-run-resource-policy";
 import { archivesHasVisibleKnownAgenda } from "./visible-server-agenda-facts";
 import { runnerArchivesHasQualifiedHiddenPayoff } from "./runner-archives-score";
 import type {
@@ -49,9 +50,13 @@ export function assessRunnerRunFundingAdmission(
   params: AssessRunnerRunFundingAdmissionParams,
 ): RunnerRunFundingAdmission {
   const urgentScoreThreat = urgentScoreThreatFor(params);
-  const minimumCreditFloor = urgentScoreThreat
-    ? 0
-    : nonNegative(params.economy.minimumCreditFloor);
+  const terminalContest =
+    runnerRunResourcePolicy(params.target.prerunReserveQuote) ===
+    "terminal_contest";
+  const minimumCreditFloor =
+    urgentScoreThreat || terminalContest
+      ? 0
+      : nonNegative(params.economy.minimumCreditFloor);
   const targetDirectlyConvertible = runnerRunTargetIsDirectlyConvertible({
     target: params.target,
     economy: params.economy,
@@ -152,13 +157,14 @@ export function runnerRunTargetIsDirectlyConvertible(params: {
   allowCreditFloorOverride?: boolean;
   requiredPostRunReserve?: number;
 }): boolean {
+  const canSpendRunBudget =
+    runnerRunResourcePolicy(params.target.prerunReserveQuote) ===
+      "terminal_contest" || params.allowCreditFloorOverride === true;
   const routeFundingGap = nonNegative(
     params.target.routeQuote?.fundingGap ?? 0,
   );
   const requiredPostRunCredits = Math.max(
-    params.allowCreditFloorOverride === true
-      ? 0
-      : nonNegative(params.economy.minimumCreditFloor),
+    canSpendRunBudget ? 0 : nonNegative(params.economy.minimumCreditFloor),
     nonNegative(params.requiredPostRunReserve ?? 0),
   );
   return (
@@ -170,7 +176,7 @@ export function runnerRunTargetIsDirectlyConvertible(params: {
     (params.target.prerunReserveQuote?.handBufferGap ?? 0) === 0 &&
     params.target.score > 0 &&
     (params.target.recommendation !== "gain_credits_first" ||
-      params.allowCreditFloorOverride === true) &&
+      canSpendRunBudget) &&
     params.target.knownAccessState !== "known_no_current_payoff" &&
     routeFundingGap === 0 &&
     Number.isFinite(params.target.creditsAfterRun) &&

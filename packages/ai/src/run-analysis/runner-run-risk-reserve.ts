@@ -1,4 +1,5 @@
 import type { RunnerPrerunReserveQuote } from "./runner-run-target-types";
+import { runnerRunResourcePolicy } from "./runner-run-resource-policy";
 import type {
   AiDecisionInput,
   VisibleCard,
@@ -37,7 +38,9 @@ export function requiredHandBufferAfterUnbrokenNextEncounterLock(
     input.playerView.opponent.credits > 0 ||
     input.playerView.servers
       .find((server) => server.id === targetServerId)
-      ?.statuses?.some((status) => status.kind === "during_run_ice_rez_support");
+      ?.statuses?.some(
+        (status) => status.kind === "during_run_ice_rez_support",
+      );
   return rezExposure
     ? requiredHandBufferForExposedUnknownIce("none", "standard")
     : undefined;
@@ -59,6 +62,8 @@ export function quoteRunnerRunRiskReserve(params: {
   informationProbeAllowed: boolean;
   runnerRig: readonly VisibleCard[] | undefined;
 }): RunnerPrerunReserveQuote {
+  const terminalContest =
+    runnerRunResourcePolicy(params) === "terminal_contest";
   const programs = params.runnerRig?.filter((card) => card.type === "program");
   const exposureKnown =
     programs !== undefined &&
@@ -74,14 +79,15 @@ export function quoteRunnerRunRiskReserve(params: {
   // A policy reserve for the public investment at stake, not a quote of any
   // hidden ICE. Corp liquidity limits the exposure premium. Prior safe access
   // does not certify this newly exposed rig or the current rez budget.
-  // A publicly terminal Remote deadline makes preserving sunk investment
-  // subordinate to the last contest. The ordinary unknown-ICE cash and hand
-  // buffers still apply; no hidden ICE becomes a certified reachable path.
+  // A terminal contest spends its current run budget. Speculative cash and
+  // Grip buffers must not turn its remaining chance into a hard veto. Known
+  // path payments and concrete encounter/access requirements stay separate;
+  // unknown ICE never become a certified reachable path.
   const programReserve =
     params.unknownIceCount > 0 &&
     params.corpRezExposureActive &&
     params.riskTolerance !== "matchpoint_with_stable_universal_coverage" &&
-    params.riskTolerance !== "terminal_remote_last_chance" &&
+    !terminalContest &&
     programInvestmentCredits !== undefined
       ? Math.min(params.corpRezCredits, programInvestmentCredits)
       : 0;
@@ -90,7 +96,7 @@ export function quoteRunnerRunRiskReserve(params: {
       ? params.riskCreditBuffer
       : 0;
   const ordinaryRequiredCredits =
-    baseRequiredCredits === 0
+    terminalContest || baseRequiredCredits === 0
       ? 0
       : params.riskTolerance === "matchpoint_with_stable_universal_coverage"
         ? Math.max(1, baseRequiredCredits - 1)
@@ -98,7 +104,9 @@ export function quoteRunnerRunRiskReserve(params: {
   const requiredCredits = Math.max(ordinaryRequiredCredits, programReserve);
   const creditGap = Math.max(0, requiredCredits - params.creditsAfterKnownPath);
   const requiredIceHandBuffer =
-    params.unknownIceCount === 0 || !params.corpRezExposureActive
+    terminalContest ||
+    params.unknownIceCount === 0 ||
+    !params.corpRezExposureActive
       ? 0
       : requiredHandBufferForExposedUnknownIce(
           params.visibleCoverage,
@@ -161,6 +169,8 @@ export function quoteRunnerRunRiskReserve(params: {
       `prerun_reserve_program_count:${programs?.length ?? "unknown"}`,
       `prerun_reserve_program_install_investment_credits:${programInvestmentCredits ?? "unknown"}`,
       `prerun_reserve_program_investment_buffer:${programReserve}`,
+      `prerun_reserve_terminal_contest_spends_speculative_buffer:${terminalContest}`,
+      `prerun_reserve_unknown_ice_risk_credit_buffer:${baseRequiredCredits}`,
     ],
   };
 }

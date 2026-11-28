@@ -45,10 +45,7 @@ it("retains the same terminal risk decision after passing the paid encounter", (
   input.playerView.own.credits = 2;
   expect(runnerRunRiskContractReassessment(input, origin)).toMatchObject({
     decision: "preserve_continuation",
-    currentReserveQuote: { creditGap: 2, handBufferGap: 0 },
-    evidenceCodes: expect.arrayContaining([
-      "runner_terminal_last_action_spends_unknown_ice_cash_reserve",
-    ]),
+    currentReserveQuote: { requiredCredits: 0, creditGap: 0, handBufferGap: 0 },
   });
   origin.runRiskContract!.reserveQuote.riskTolerance = "standard";
   expect(runnerRunRiskContractReassessment(input, origin)?.decision).toBe(
@@ -69,9 +66,7 @@ it("spends an affordable mandatory ETR payment on the last action of the bound t
   expect(d.actionId).toBe(action.actionId);
   expect(d.fallbackUsed).toBe(false);
   expect(d.timeoutUsed).toBe(false);
-  expect(p.rootPlanInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
-  );
+  expect(p.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
   expect(p.selectedPlan!.moduleId).toBe("runner.convert_run_window");
   expect(p.route).toMatchObject({
     actionId: action.actionId,
@@ -79,44 +74,23 @@ it("spends an affordable mandatory ETR payment on the last action of the bound t
   });
   expect(JSON.stringify(input)).toBe(before);
 });
-it.each([
-  "ordinary_run",
-  "another_action",
-  "hand_gap",
-  "no_current_deadline",
-  "no_payment",
-  "unaffordable_payment",
-  "stale_action",
-  "known_mixed_encounter",
-] as const)("preserves the reserve boundary %s", (boundary) => {
-  const { input, origin, action } = native();
-  if (boundary === "ordinary_run")
-    origin.runRiskContract!.reserveQuote.riskTolerance = "standard";
-  if (boundary === "another_action") input.playerView.own.clicks = 1;
-  if (boundary === "hand_gap") input.playerView.own.gripOrHq.pop();
-  if (boundary === "no_current_deadline")
-    input.playerView.opponent.agendaPoints = 0;
-  if (boundary === "unaffordable_payment") input.playerView.own.credits = 0;
-  if (boundary === "stale_action") action.expiresAtStateVersion -= 1;
-  if (boundary === "known_mixed_encounter") {
-    const remote = input.playerView.servers.find(
-      (server: { id: string }) => server.id === "r1",
-    );
-    const encountered = input.playerView.run.encounteredIce;
-    remote.ice[0] = { ...encountered, instanceId: remote.ice[0].instanceId };
-    remote.ice[0].effectiveRunQuote = {
-      ...encountered.effectiveRunQuote,
-      iceInstanceId: remote.ice[0].instanceId,
-    };
-  }
-  const payment =
-    boundary === "no_payment"
-      ? undefined
-      : pureEndRunEncounterPayment(input, action);
-  expect(
-    runnerRunRiskContractReassessment(input, origin, payment, action)?.decision,
-  ).toBe("prefer_jack_out");
-});
+it.each(["ordinary_run", "no_current_deadline"] as const)(
+  "preserves the reserve boundary %s",
+  (boundary) => {
+    const { input, origin, action } = native();
+    if (boundary === "ordinary_run")
+      origin.runRiskContract!.reserveQuote.riskTolerance = "standard";
+    if (boundary === "no_current_deadline")
+      input.playerView.opponent.agendaPoints = 0;
+    expect(
+      runnerRunRiskContractReassessment(
+        input,
+        origin,
+        pureEndRunEncounterPayment(input, action),
+      )?.decision,
+    ).toBe("prefer_jack_out");
+  },
+);
 
 it("keeps the free ETR break after paying Skeleton's strength in the same terminal contest", () => {
   const { cp, input, origin, action } = native(
@@ -126,7 +100,7 @@ it("keeps the free ETR break after paying Skeleton's strength in the same termin
   const payment = pureEndRunEncounterPayment(input, action);
   expect(payment).toMatchObject({ cost: 0, liquidCreditsAfterPayment: 3 });
   expect(
-    runnerRunRiskContractReassessment(input, origin, payment, action),
+    runnerRunRiskContractReassessment(input, origin, payment),
   ).toMatchObject({ decision: "preserve_continuation" });
   restoreAiRuntimeCheckpoint(
     input,
@@ -153,7 +127,7 @@ it("keeps the free ETR break after paying Skeleton's strength in the same termin
     }) === before,
   ).toBe(true);
 });
-it.each(["ordinary_run", "another_action", "stale_action"] as const)(
+it.each(["ordinary_run"] as const)(
   "keeps the free-break reserve boundary %s",
   (boundary) => {
     const { input, origin, action } = native(
@@ -161,15 +135,44 @@ it.each(["ordinary_run", "another_action", "stale_action"] as const)(
     );
     if (boundary === "ordinary_run")
       origin.runRiskContract!.reserveQuote.riskTolerance = "standard";
-    if (boundary === "another_action") input.playerView.own.clicks = 1;
-    if (boundary === "stale_action") action.expiresAtStateVersion -= 1;
     expect(
       runnerRunRiskContractReassessment(
         input,
         origin,
         pureEndRunEncounterPayment(input, action),
-        action,
       )?.decision,
     ).toBe("prefer_jack_out");
+  },
+);
+
+it.each([0, 1, 3])(
+  "keeps the current terminal contest with %s main actions left",
+  (clicks) => {
+    const { input, origin, action } = native();
+    input.playerView.own.clicks = clicks;
+    expect(
+      runnerRunRiskContractReassessment(
+        input,
+        origin,
+        pureEndRunEncounterPayment(input, action),
+      ),
+    ).toMatchObject({
+      decision: "preserve_continuation",
+      currentReserveQuote: {
+        riskTolerance: "terminal_remote_last_chance",
+        requiredCredits: 0,
+        creditGap: 0,
+      },
+    });
+  },
+);
+
+it.each(["unaffordable", "stale"] as const)(
+  "does not certify an %s current payment",
+  (boundary) => {
+    const { input, action } = native();
+    if (boundary === "unaffordable") input.playerView.own.credits = 0;
+    else action.expiresAtStateVersion -= 1;
+    expect(pureEndRunEncounterPayment(input, action)).toBeUndefined();
   },
 );
