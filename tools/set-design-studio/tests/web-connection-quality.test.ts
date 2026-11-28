@@ -1,0 +1,491 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import http from "node:http";
+import type { AddressInfo } from "node:net";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { test, type TestContext } from "node:test";
+import { firefox, expect, type Browser } from "@playwright/test";
+import type { AgentAdapter } from "../src/adapter.ts";
+import type { Command, Role } from "../src/contracts.ts";
+import { StudioController } from "../src/controller.ts";
+import { createStudioServer } from "../src/server.ts";
+import { hash, type SourceBundle } from "../src/sources.ts";
+import { StudioStore } from "../src/store.ts";
+
+const repository = fileURLToPath(new URL("../../..", import.meta.url));
+
+async function fixture(t: TestContext) {
+  const directory = mkdtempSync(
+    path.join(os.tmpdir(), "netgrid-studio-connection-"),
+  );
+  const database = path.join(directory, "studio.sqlite");
+  const artDirectory = path.join(directory, "art");
+  mkdirSync(artDirectory);
+  writeFileSync(
+    path.join(artDirectory, "manifest.json"),
+    JSON.stringify({
+      schemaVersion: "netgrid.set-design-art-assets.v1",
+      setId: "maintenance-window",
+      assets: [],
+    }),
+  );
+  const evidenceFile = path.join(directory, "evidence.json");
+  writeFileSync(
+    evidenceFile,
+    JSON.stringify({
+      schemaVersion: "netgrid.set-design-external-evidence.v2",
+      records: [],
+    }),
+  );
+  const source: SourceBundle = {
+    repository,
+    cards: [],
+    titles: [],
+    manifest: [],
+    framework: "Nur isolierter Verbindungstest, keine reale Agentenarbeit.",
+    setBrief: {
+      title: "Verbindungsfixture",
+      body: "Isolierter Browserregressionstest.",
+      hash: hash("connection-brief"),
+      sourcePath: "fixture.md",
+    },
+  };
+  const roles: Role[] = [
+    {
+      id: "designer-systems",
+      name: "Testdesigner",
+      description: "Explizite Testfixture",
+      instructions: "Keine echte Agentenausführung.",
+      skillPath: "fixture",
+      revision: hash("connection-role"),
+      executable: true,
+    },
+  ];
+  const adapter: AgentAdapter = {
+    async execute() {
+      throw new Error("Dieser Browsertest darf keine Agenten ausführen.");
+    },
+  };
+  const probe = http.createServer();
+  await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
+  const port = (probe.address() as AddressInfo).port;
+  assert.ok(![3100, 8787, 4891].includes(port));
+  await new Promise<void>((resolve) => probe.close(() => resolve()));
+  let store: StudioStore;
+  let server: ReturnType<typeof createStudioServer> | null = null;
+  let commandRequests = 0;
+  let sessionRequests = 0;
+  let streamRequests = 0;
+  let rejectSessions = false;
+  let dropCommandReply = false;
+  let holdSessionReply = false;
+  let heldSessionReply: (() => void) | null = null;
+  let heldPostMode: "network" | "session" | "csrf" | null = null;
+  const heldPostReplies: (() => void)[] = [];
+  const command = (
+    name: Command["command"],
+    payload: Record<string, unknown> = {},
+  ) =>
+    store.command({
+      command: name,
+      payload,
+      idempotencyKey: randomUUID(),
+      expectedRevision: store.snapshot().revision,
+    });
+  const start = async (initialize = false) => {
+    store = new StudioStore(database, source, roles);
+    if (initialize) {
+      command("create_run", {
+        name: "Browserfixture",
+        limits: {
+          concurrency: 3,
+          maxTasks: 12,
+          maxMinutes: 10,
+          tokenBudget: null,
+        },
+      });
+      for (let i = 0; i < 3; i++)
+        command("enqueue", {
+          roleId: "designer-systems",
+          cardId: null,
+          objective: `Nur Testzustand ${i}.`,
+          dependsOn: [],
+        });
+    }
+    const controller = new StudioController(store, adapter, repository);
+    server = createStudioServer(
+      controller,
+      path.join(repository, "tools/set-design-studio/web"),
+      port,
+      { artDirectory, evidenceFile },
+    );
+    // Fault injection is limited to transport. Sessions, CSRF, state and SSE
+    // are handled by the actual server, with its real per-instance session map.
+    server.server.prependListener("request", (request, response) => {
+      if (request.url === "/api/session") {
+        sessionRequests++;
+        if (holdSessionReply) {
+          holdSessionReply = false;
+          const end = response.end.bind(response);
+          response.end = ((chunk: string) => {
+            heldSessionReply = () => {
+              end(chunk);
+            };
+            return response;
+          }) as typeof response.end;
+        }
+        if (rejectSessions) {
+          const writeHead = response.writeHead.bind(response);
+          const end = response.end.bind(response);
+          response.writeHead = (() =>
+            writeHead(503, {
+              "content-type": "application/json",
+            })) as typeof response.writeHead;
+          response.end = (() =>
+            end(
+              JSON.stringify({
+                error: {
+                  code: "TEST_OFFLINE",
+                  message: "Explizite Transportfixture.",
+                },
+              }),
+            )) as typeof response.end;
+        }
+      }
+      if (request.url === "/api/events") streamRequests++;
+      if (request.url === "/api/commands" && request.method === "POST") {
+        commandRequests++;
+        if (heldPostMode) {
+          const mode = heldPostMode;
+          // Auth failures come from the real server gates, before mutation.
+          // Only their eventual transport response is delayed across reauth.
+          if (mode === "session") delete request.headers.cookie;
+          if (mode === "csrf") {
+            const token = String(request.headers["x-csrf-token"]);
+            request.headers["x-csrf-token"] =
+              (token[0] === "0" ? "1" : "0") + token.slice(1);
+          }
+          const end = response.end.bind(response);
+          response.end = ((chunk: string) => {
+            heldPostReplies.push(
+              mode === "network"
+                ? () => response.destroy()
+                : () => {
+                    end(chunk);
+                  },
+            );
+            return response;
+          }) as typeof response.end;
+        }
+        if (dropCommandReply) {
+          dropCommandReply = false;
+          response.end = (() => {
+            response.destroy();
+            return response;
+          }) as typeof response.end;
+        }
+      }
+    });
+    await new Promise<void>((resolve, reject) => {
+      server!.server.once("error", reject);
+      server!.server.listen(port, "127.0.0.1", resolve);
+    });
+  };
+  const stop = async () => {
+    if (server) {
+      const current = server;
+      server = null;
+      current.closeClients();
+      current.server.closeAllConnections();
+      await new Promise<void>((resolve, reject) =>
+        current.server.close((error) => (error ? reject(error) : resolve())),
+      );
+    }
+    if (store && !store.closed) store.close();
+  };
+  let browser: Browser | null = null;
+  t.after(async () => {
+    await browser?.close();
+    await stop();
+    assert.equal(
+      path.dirname(path.resolve(directory)),
+      path.resolve(os.tmpdir()),
+    );
+    rmSync(directory, { recursive: true });
+  });
+  await start(true);
+  browser = await firefox.launch({ headless: true });
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  return {
+    page,
+    pageErrors,
+    url: `http://127.0.0.1:${port}`,
+    start,
+    stop,
+    command,
+    stats: () => ({ commandRequests, sessionRequests, streamRequests }),
+    runStatus: () => store.snapshot().run!.status,
+    persistedCommands: () =>
+      Number(
+        store.db.prepare("SELECT count(*) AS count FROM commands").get()!.count,
+      ),
+    dropNextCommandReply: () => {
+      dropCommandReply = true;
+    },
+    rejectSessions: (value: boolean) => {
+      rejectSessions = value;
+    },
+    holdNextSessionReply: () => {
+      holdSessionReply = true;
+    },
+    hasHeldSessionReply: () => heldSessionReply !== null,
+    releaseSessionReply: () => {
+      heldSessionReply?.();
+      heldSessionReply = null;
+    },
+    holdPostReplies: (mode: "network" | "session" | "csrf") => {
+      heldPostMode = mode;
+    },
+    heldPostReplies: () => heldPostReplies.length,
+    releasePostReplies: () => {
+      for (const release of heldPostReplies.splice(0)) release();
+    },
+    runThree: () => {
+      if (store.snapshot().run!.status !== "running") command("start");
+      for (let i = 0; i < 3; i++)
+        assert.ok(store.claim({ fixture: "connection-only" }));
+      server!.changed();
+    },
+  };
+}
+
+test(
+  "Firefox verbindet sich nach echtem Server-/Sitzungswechsel ohne Reload und ohne erneuten Schreibbefehl",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t);
+    await f.page.goto(f.url);
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await expect(f.page.locator(".work-status-line")).toContainText(
+      "0 aktuell aktiv",
+    );
+    const timeOrigin = await f.page.evaluate("performance.timeOrigin");
+    const cookie = (await f.page.context().cookies()).find(
+      (c) => c.name === "studio_session",
+    )!.value;
+    const persistedBefore = f.persistedCommands();
+    await f.page
+      .getByRole("button", { name: "Steuerung", exact: true })
+      .click();
+    f.dropNextCommandReply();
+    await f.page.getByRole("button", { name: "Starten", exact: true }).click();
+    await expect.poll(() => f.runStatus()).toBe("running");
+    await expect.poll(() => f.persistedCommands()).toBe(persistedBefore + 1);
+    await expect(f.page.locator(".work-status-line")).toContainText(
+      "Lauf aktiv",
+    );
+    // Firefox may transparently retransmit a reset HTTP connection. The real
+    // idempotency owner must still persist just one logical command. Neither
+    // session renewal nor SSE recovery may issue another POST afterwards.
+    const postsBeforeRestart = f.stats().commandRequests;
+    assert.ok(postsBeforeRestart >= 1);
+    await f.stop();
+    await expect(f.page.locator("#connection-status")).not.toHaveText(
+      "Live verbunden",
+    );
+    await f.start();
+    f.runThree();
+    await expect(f.page.locator(".work-status-line")).toContainText(
+      "3 aktuell aktiv",
+      { timeout: 20000 },
+    );
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    assert.notEqual(
+      (await f.page.context().cookies()).find(
+        (c) => c.name === "studio_session",
+      )!.value,
+      cookie,
+    );
+    assert.equal(await f.page.evaluate("performance.timeOrigin"), timeOrigin);
+    assert.equal(
+      f.stats().commandRequests,
+      postsBeforeRestart,
+      "Unklar beantwortete Mutation wird nicht automatisch wiederholt.",
+    );
+    assert.ok(f.stats().sessionRequests >= 2);
+    assert.ok(f.stats().streamRequests >= 2);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
+
+test(
+  "Firefox erneuert den geschlossenen Livestream nach mobilem pagehide/pageshow",
+  { timeout: 30000 },
+  async (t) => {
+    const f = await fixture(t);
+    await f.page.goto(f.url);
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await expect.poll(() => f.stats().streamRequests).toBeGreaterThan(0);
+    const streams = f.stats().streamRequests;
+    const timeOrigin = await f.page.evaluate("performance.timeOrigin");
+    await f.page.evaluate(
+      "window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true}))",
+    );
+    f.runThree();
+    await f.page.evaluate(
+      "window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}))",
+    );
+    await expect(f.page.locator(".work-status-line")).toContainText(
+      "3 aktuell aktiv",
+    );
+    await expect.poll(() => f.stats().streamRequests).toBeGreaterThan(streams);
+    assert.equal(await f.page.evaluate("performance.timeOrigin"), timeOrigin);
+    assert.equal(f.stats().commandRequests, 0);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
+
+test(
+  "Firefox versucht eine gescheiterte Erstsitzung sichtbar und ohne schnelle Anfrageschleife erneut",
+  { timeout: 30000 },
+  async (t) => {
+    const f = await fixture(t);
+    f.rejectSessions(true);
+    await f.page.goto(f.url);
+    await expect(f.page.locator("#alert-banner")).toContainText(
+      "Explizite Transportfixture",
+    );
+    const timeOrigin = await f.page.evaluate("performance.timeOrigin");
+    await expect.poll(() => f.stats().sessionRequests).toBeGreaterThan(1);
+    assert.ok(
+      f.stats().sessionRequests <= 3,
+      "Zeitlich zurückgestaffelte Sitzung statt enger Schleife.",
+    );
+    f.rejectSessions(false);
+    f.runThree();
+    await expect(f.page.locator(".work-status-line")).toContainText(
+      "3 aktuell aktiv",
+      { timeout: 15000 },
+    );
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    assert.equal(await f.page.evaluate("performance.timeOrigin"), timeOrigin);
+    assert.equal(f.stats().commandRequests, 0);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
+
+test(
+  "Eine schnelle mobile Rückkehr während des Sitzungshandshakes verliert die Wiederverbindung nicht",
+  { timeout: 30000 },
+  async (t) => {
+    const f = await fixture(t);
+    await f.page.goto(f.url);
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await expect.poll(() => f.stats().streamRequests).toBeGreaterThan(0);
+    const streams = f.stats().streamRequests;
+    f.holdNextSessionReply();
+    await f.page.evaluate("window.dispatchEvent(new Event('online'))");
+    await expect.poll(() => f.hasHeldSessionReply()).toBe(true);
+    await f.page.evaluate(
+      "window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true})); window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted:true}));",
+    );
+    f.runThree();
+    f.releaseSessionReply();
+    await expect(f.page.locator(".work-status-line")).toContainText(
+      "3 aktuell aktiv",
+      { timeout: 10000 },
+    );
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await expect.poll(() => f.stats().streamRequests).toBeGreaterThan(streams);
+    assert.equal(f.stats().commandRequests, 0);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
+
+for (const mode of ["network", "session", "csrf"] as const) {
+  test(
+    `Eine verspätete alte ${mode}-Mutationsantwort entwertet keine neue Live-/CSRF-Verbindung`,
+    { timeout: 30000 },
+    async (t) => {
+      const f = await fixture(t);
+      await f.page.goto(f.url);
+      await expect(f.page.locator("#connection-status")).toHaveText(
+        "Live verbunden",
+      );
+      await expect.poll(() => f.stats().streamRequests).toBeGreaterThan(0);
+      const persisted = f.persistedCommands();
+      await f.page
+        .getByRole("button", { name: "Steuerung", exact: true })
+        .click();
+      f.holdPostReplies(mode);
+      await f.page
+        .getByRole("button", { name: "Starten", exact: true })
+        .click();
+      await expect.poll(() => f.heldPostReplies()).toBeGreaterThan(0);
+      const streams = f.stats().streamRequests;
+      const sessions = f.stats().sessionRequests;
+      await f.page.evaluate("window.dispatchEvent(new Event('online'))");
+      await expect
+        .poll(() => f.stats().streamRequests)
+        .toBeGreaterThan(streams);
+      await expect(f.page.locator("#connection-status")).toHaveText(
+        "Live verbunden",
+      );
+      const renewedSessions = f.stats().sessionRequests;
+      assert.ok(renewedSessions > sessions);
+      await expect
+        .poll(
+          async () => {
+            f.releasePostReplies();
+            const message = await f.page.locator("#alert-banner").textContent();
+            return message?.includes(
+              mode === "network"
+                ? "Controller nicht erreichbar"
+                : mode === "session"
+                  ? "Lokale Sitzung fehlt"
+                  : "Sicherheitskennung fehlt",
+            );
+          },
+          { timeout: 10000 },
+        )
+        .toBe(true);
+      assert.equal(
+        f.persistedCommands(),
+        persisted + (mode === "network" ? 1 : 0),
+      );
+      await expect(f.page.locator("#connection-status")).toHaveText(
+        "Live verbunden",
+      );
+      await expect(
+        f.page.getByRole("button", {
+          name: mode === "network" ? "Pausieren" : "Starten",
+          exact: true,
+          includeHidden: true,
+        }),
+      ).toBeEnabled();
+      assert.equal(
+        f.stats().sessionRequests,
+        renewedSessions,
+        "Alter Fehler löst keinen neuen Handshake aus.",
+      );
+      assert.deepEqual(f.pageErrors, []);
+    },
+  );
+}
