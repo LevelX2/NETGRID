@@ -1,0 +1,606 @@
+# Agentengestütztes NETGRID-Designstudio
+
+Stand: 2026-11-28
+
+Status: Erster lokaler Ausbau für persistente Agentenreviews mit Controller,
+Leitstand, dreizehn Rollenprofilen und Skills. Der operative Einstieg liegt im
+[Studioverzeichnis](../../set-design/README.md), der Betrieb im
+[Runbook](../../runbooks/set-design-studio.md). Bildproduktion, tatsächliche
+Partien mit neuen Karten, autonome Codeänderungen und ein permanenter
+Prozesswächter sind weitere Ausbaustufen. Karten-, Mechanik- und
+Poolfreigaben entstehen aus diesem Ausbau nicht.
+
+## Ziel und Anschluss an den aktuellen Entwurf
+
+Ein kleines Designteam soll über längere Zeit Karten entwerfen, voneinander
+unabhängig prüfen, überarbeiten, illustrieren und nach entsprechender
+Beauftragung in echten Partien untersuchen können. Seine Ergebnisse müssen
+auch nach dem Ende eines Chats, einem Prozessabbruch oder einem Rollenwechsel
+verfügbar und überprüfbar bleiben.
+
+Die fachliche Grundlage wird aus dem im [Runbook](../../runbooks/set-design-studio.md)
+konfigurierten `SourceRepository` geladen. Dort liegen unter
+`docs/architecture/card-rules/` der Setdesign-Rahmen
+`custom-expansion-design-framework.md`, die zwölf ersten Pilotkarten in
+`wartungsfenster-pilot-card-designs.md` und die zwölf zusätzlichen
+Redline-/Override-Funktionsentwürfe in
+`maintenance-window-redline-failsafe-card-concepts.md`.
+Die eigenen Illustrations- und Layoutstudien liegen im Quellcheckout unter
+`docs/ui-designsets/maintenance-window/`. Diese Entwurfsquellen werden
+nicht als zweite manuell gepflegte Fassung ins Studio-Checkout kopiert.
+Das sind 24 Kandidaten mit unterschiedlichem Prüfstand. Weder ihre gemeinsame
+Übernahme noch ihre Spielbarkeit oder Balance sind dadurch abgenommen.
+
+Der gemeinsame Zyklus aus Grundfunktion, Leistungsspitze, Ausfall und Reparatur
+ist als Entwurfsbasis bestätigt. Namen, Seitenzuschnitt und einzelne Funktionen
+der zusätzlichen Gruppe sind Vorschläge. Deren Bilder, Layouts und
+Spielimplementierung benötigen nach dem aktuellen Auftrag eine eigene
+Freigabe beziehungsweise Beauftragung. Ein späterer Studioauftrag kann diesen
+Umfang vorab für eine ganze Phase festlegen.
+
+Eine neue Umgebung soll diese Grundlagen fortführen. Deutsche und englische
+Texte für neue Sets, geringe Merklast, eigenständige Motive und vorhandene
+Antwortmöglichkeiten bleiben maßgeblich. Eigennamen können in beiden Sprachen
+gleich bleiben. Der Nutzer hat ungefähr 60 Karten mit Spielraum von 50 bis 70
+für den gemeinsamen Pool aus Originalset, Proteus und Classic bestätigt.
+Die führenden Leitplanken stehen im [Setbrief](../../set-design/sets/maintenance-window/brief.md).
+
+## Empfohlene Systemgrenze
+
+Das Studio besteht aus vier Teilen:
+
+1. **Ein versionierter Wissens- und Entwurfsbestand** enthält Setbrief,
+   aktuelle Kartenfassungen, Namensregeln, offene Einwände und geltende
+   Entscheidungen.
+2. **Ein lokales Steuerprogramm** verwaltet Aufträge, Abhängigkeiten,
+   Ressourcen, Wiederanlauf und zulässige Statusübergänge.
+3. **Fachagenten in getrennten Sitzungen** bearbeiten begrenzte Aufträge mit
+   einem genau gebundenen Eingabestand. Ihre Sitzungen können fortgesetzt oder
+   aus dem gespeicherten Arbeitsstand neu aufgebaut werden.
+4. **Werkzeugadapter** verbinden Engine, Deckvalidierung, Selbstspiel,
+   Evidence-Registry, Illustration und Kartenrendering mit dem Arbeitsprozess.
+
+Das fachliche Wissen liegt in Dokumenten und geprüften Daten. Chatverläufe
+helfen beim Arbeiten, besitzen aber keine ausschließliche Steuerungsfunktion.
+Eine Rolle kann später von einer neuen Sitzung übernommen werden, ohne
+Entscheidungen aus alten Unterhaltungen rekonstruieren zu müssen.
+
+Das Steuerprogramm ist gewöhnlicher, prüfbarer Code. Der Meta-Koordinator ist
+ein Agent, der Prioritäten und nächste Schritte vorschlägt. Seine Vorschläge
+laufen durch dieselben Status-, Revisions- und Gateprüfungen wie andere
+Ergebnisse. Er kann weder einen fehlgeschlagenen Regeltest wegstimmen noch
+seine eigenen Abnahmekriterien während eines Bestätigungslaufs lockern.
+
+## Rollen und Entscheidungsrechte
+
+| Rolle | Auftrag und besondere Perspektive | Ergebnis und Grenze |
+| --- | --- | --- |
+| Studioleitung / Meta-Koordinator | Setbrief, Setgerüst, Prioritäten, offene Risiken und sinnvolle Arbeitsverteilung zusammenhalten. | Begründeter Arbeitsplan und integrierter Stand; keine Selbstabnahme eigener Entwürfe. |
+| Designer für Systeme und Deckbau | Kostenkurven, Deckplätze, Kombinationen, bestehende Strategien und Gegenmittel untersuchen. | Kartenentwürfe mit Vergleichskarten und überprüfbaren Stärkebehauptungen. |
+| Designer für Spielerlebnis | Entscheidungsqualität, Bluff, Rhythmus, Verständlichkeit, Frust und Merklast untersuchen. | Entwürfe und konkrete Spielsituationen; Aussagen über Spielspaß bleiben bis zu menschlichen Partien Hypothesen. |
+| Designer für Welt und Setkohärenz | Eigenständigkeit, historische Anschlüsse, Motive und Zusammenhang des gesamten Sets prüfen. | Entwürfe mit belegten Bezügen; erfindet keine angeblich bestehende Hintergrundgeschichte. |
+| Regelredaktion | Timing, Kosten, Ziele, Choices, Kopien, Zonen und vollständige Auflösung prüfen. | Präziser Text, Gegenfälle und Regelvotum; offene Widersprüche sperren den Übergang zur Spielabnahme. |
+| Balanceprüfung / Gegenentwurf | Die stärksten missbräuchlichen Kombinationen und gewöhnliche Antworten suchen. | Angriffsdecks, Rechenvergleiche und widerlegbare Risikobehauptungen. |
+| Playtest und Auswertung | Legale Decks bauen, Versuche planen, echte Partien ausführen und Befunde erklären. | Gebundene Decklisten, Testaufträge, Registry-Verweise und Auswertung mit Unsicherheit. |
+| Namensredaktion | Englische Titel, Klang, Motivfamilien, Verwechslungsgefahr und Kollisionen prüfen. | Titelvorschlag mit Begründung und geprüfter Reichweite der Kollisionssuche. |
+| Art Direction und Illustration | Bildsprache, Motive, Lesbarkeit, Wiedererkennbarkeit und technische Bildbindung sichern. | Art Brief, eigene Illustration und geprüftes Assetmanifest für eine freigegebene Fassung. |
+| Experimentelle Implementierung | Freigegebene Mechaniken generisch in CardSpec, Engine, Views und gegebenenfalls KI abbilden. | Spielbarer Prototyp mit passenden Nachweisen innerhalb der bestehenden Owner-Grenzen. |
+| Unabhängige Setabnahme | Den Gesamtstand gegen Setbrief, Belege und weiterhin nötige Komplexität prüfen. | Abnahme oder konkrete Rückgabe; streicht auch einzeln plausible, im Set überflüssige Karten. |
+| Umgebungsprüfung und Verbesserung | Zuverlässigkeit, Zusammenarbeit, Monitoring und Aufwand des Studios anhand tatsächlicher Abläufe prüfen. | Belegte Befunde, priorisierte Vorschläge und im vereinbarten Umfang geprüfte Ursachen-Fixes; Änderungen erhalten eine unabhängige Abnahme. |
+| Unabhängige Review-Abnahme | Vorgelegte Ergebnisse gegen Auftrag, Eingabefassung, Quellen und Belege prüfen. | Gebundene Annahme oder konkrete Rückgabe an den ursprünglichen Autor; keine Selbstabnahme und keine Produktfreigabe. |
+
+Das sind fachliche Rollen, keine Forderung nach dreizehn gleichzeitig laufenden
+Prozessen. Rollen mit unterschiedlichen Prüffragen können nacheinander
+aktiviert werden. Kritische Abnahmen erhalten einen anderen Bearbeiter als
+der zugehörige Entwurf; die unabhängige Setabnahme bleibt von der
+Studioleitung getrennt.
+
+Die drei Designer erhalten zunächst denselben Brief und bilden unabhängig
+voneinander Vorschläge beziehungsweise Einwände. Erst danach sehen sie die
+anderen Begründungen. Anschließend gehört jede Karte genau einem Autor, der
+die Rückmeldungen verarbeitet. Unterschiedliche Rollen allein garantieren
+keine unabhängigen Erkenntnisse; gemeinsame Modellfehler bleiben möglich.
+Messbare Gegenproben und menschliche Rückmeldung sind deshalb eigene Quellen.
+
+Vorgelegte Facharbeit wird durch einen eigenen Abnahmeauftrag in einer anderen
+Rolle und Codex-Sitzung geprüft. Eine Rückgabe nennt Schwächen, Belege und
+ein überprüfbares Überarbeitungsziel. Sie geht an den ursprünglichen Autor,
+der eine neue gebundene Fassung einreicht. Nach höchstens drei erfolglosen
+Autorenversuchen eskaliert der Lauf sichtbar. Frühere Abnahmeentscheidungen
+bleiben mit ihrer tatsächlichen Fassung nachvollziehbar. Der Abnahmeagent
+erzeugt keine unendliche Kette von Abnahmen seiner eigenen Entscheidungen.
+
+Der Nutzer verantwortet Spielvision, grundlegende Scopeentscheidungen und
+die abschließende Freigabe. Ein hinreichend konkreter Phasenauftrag erlaubt
+autonome Arbeit innerhalb seiner Grenzen, ohne jede Karte einzeln vorzulegen.
+
+## Zusammenarbeit und Gesamtprüfung
+
+Eine Diskussion beginnt mit einem konkreten Gegenstand: Karte und Fassung,
+Behauptung, Beleg, Einwand und vorgeschlagene Änderung. Aufgaben wie „noch
+einmal alles kritisch betrachten“ werden in benannte Prüffragen aufgeteilt.
+
+Ein Review unterscheidet verbindliche Verletzungen, belegte Risiken,
+noch offene Hypothesen und Geschmackspräferenzen. Ein Ausschlussgrund aus
+dem Setdesign-Rahmen kann durch Thema, Namen oder Illustration nicht
+ausgeglichen werden. Bei kreativen Alternativen entscheidet die Studioleitung
+mit Bezug auf den Brief; offene fachliche Risiken bleiben sichtbar.
+
+Nach jeder zusammenhängenden Entwurfsrunde findet eine Gesamtprüfung statt:
+
+- Erzeugt die neue Mechanik tatsächlich andere lohnende Entscheidungen?
+- Lassen sich aktive Wirkungen aus Kartenlage und wenigen Markern erkennen?
+- Welche Karten erfüllen fast dieselbe Aufgabe und können entfallen?
+- Welche Deckideen erhalten Unterstützung und welche gewöhnlichen Antworten
+  bleiben gegen sie wirksam?
+- Wird eine Karte praktisch zur Pflichtauswahl in vielen fremden Decks?
+- Bleiben Korp und Runner eigenständig, ohne unnötige Spiegelkarten?
+- Rechtfertigt die zusätzliche Tiefe die gesamte Regel- und Bedienlast?
+- Welche Beurteilungen sind durch neue Befunde widerlegt oder veraltet?
+
+Ein Problem darf zur Vereinfachung oder Streichung führen. Die Lösung muss
+nicht immer eine weitere Karte, eine weitere Ausnahme oder ein neues
+Schlüsselwort sein. Nach einer vorab begrenzten Zahl erfolgloser Überarbeitungen
+wird die Karte zurückgestellt oder eine konkrete Richtungsentscheidung
+vorbereitet. Das verhindert endlose gegenseitige Reviews.
+
+## Prüfung und Weiterentwicklung der Arbeitsumgebung
+
+Auf Nutzerwunsch erhält das Team einen eigenen Agenten für die Qualität und
+Weiterentwicklung des Studios. Die Rolle arbeitet unabhängig vom
+Meta-Koordinator und kann auch dessen Aufgabenverteilung, Übergaben und
+Entscheidungsabläufe beanstanden. Ihr Auftrag umfasst technische
+Zuverlässigkeit, Qualität der Zusammenarbeit und Brauchbarkeit des Leitstands.
+
+Sie untersucht insbesondere:
+
+- verlorene, doppelt vergebene, hängende oder auf veraltete Eingaben gebundene
+  Aufgaben sowie Fehler bei Wiederaufnahme und Ergebnisübernahme;
+- Rollenlücken, widersprüchliche Aufträge, unklare Übergaben und Reviews,
+  deren Begründungen keine überprüfbaren Belege liefern;
+- Überarbeitungsschleifen ohne neue Erkenntnisse, wiederholte identische
+  Befunde und unnötige Konkurrenz um Dateien oder Rechenressourcen;
+- Abweichungen zwischen tatsächlichem Zustand und Anzeige im Leitstand,
+  einschließlich irreführender Fortschrittswerte und unbemerkter Wartezustände;
+- Aufwand und Verbrauch im Verhältnis zu aktuellen, unabhängig angenommenen
+  Ergebnissen sowie Möglichkeiten zur Vereinfachung von Abläufen und Skills;
+- fehlendes oder widersprüchliches Wissen und die zuverlässige Rückführung
+  bestätigter Erkenntnisse in die führenden Quellen.
+
+Der Controller führt gewöhnliche Zustands- und Heartbeatprüfungen aus. Der
+Qualitätsagent wird an abgeschlossenen Arbeitsrunden, bei relevanten
+Fehlersignalen oder gezielt durch den Nutzer beauftragt. Er benötigt keine
+ständig laufende eigene Modelldiskussion. Sein Prüf- und Verbesserungsaufwand
+erhält einen begrenzten Anteil am Laufbudget, damit die Weiterentwicklung der
+Umgebung den Setauftrag nicht verdrängt.
+
+Jeder Befund benennt beobachtetes Verhalten, betroffene Aufträge und
+Umgebungsrevision, Ursache beziehungsweise offene Ursachenhypothese,
+Auswirkung und vorgeschlagene Abhilfe. Die Priorisierung unterscheidet
+technische Fehler, Qualitätsprobleme und mögliche Effizienzverbesserungen.
+Weniger Laufzeit oder weniger Tokens allein beweisen keine Verbesserung;
+erforderliche Prüfqualität und Korrektheit bleiben erhalten.
+
+Im vereinbarten Arbeitsumfang darf der Agent Ursachen-Fixes und Verbesserungen
+an Controller, Monitoring, Rollenprofilen, Skills und Werkzeuganbindungen in
+einem isolierten Arbeitszweig ausarbeiten und passend prüfen. Die Übernahme
+erfolgt durch einen anderen zuständigen Bearbeiter an einem kontrollierten
+Integrationspunkt. Auch eine kleine autonome Verbesserung braucht damit keine
+Einzelentscheidung des Nutzers, sofern sie vom Phasenauftrag gedeckt ist.
+Grundlegende Änderungen an Setzielen, Befugnissen, Budgets oder verbindlichen
+Qualitätskriterien werden als begründete Vorschläge vorgelegt.
+
+Aufträge binden die verwendete Umgebungs-, Rollen- und Skillrevision.
+Änderungen werden für eine neue Revision vorbereitet und laufenden Aufträgen
+nicht unbemerkt untergeschoben. Nach der Übernahme werden betroffene Aufträge
+und Nachweise ausdrücklich auf weitere Gültigkeit geprüft. Der Agent nimmt
+seine eigenen Änderungen nicht selbst ab, lockert keine fehlgeschlagenen
+Gates und behebt Ursachen ohne stille Ersatzpfade. Ein Fehler in einer
+Selbstspielauswertung bleibt beim zuständigen Evidence-Owner; das Studio
+führt dafür keine konkurrierende Ergebniswahrheit ein.
+
+Der Leitstand zeigt eine eigene Ansicht für Studioqualität: offene Befunde,
+Priorität, verantwortlichen Bearbeiter, Verbesserungsvorschlag,
+Umsetzungsstand und Nachweis der Wirkung. Bestätigte Erkenntnisse werden in
+aktuelle Verträge, Runbooks oder Skills zurückgeführt. Erledigte Einzelreviews
+und ersetzte Vorschläge folgen der bestehenden Current-State-Retention.
+
+## Kartenstand und Qualitätsnachweise
+
+Jeder Kandidat braucht eine stabile redaktionelle ID und eine aktuelle
+Fassung. Sein Dossier erweitert die Unterlagen aus dem Setdesign-Rahmen um:
+
+- zugehörigen Platz im Setgerüst und verantwortlichen Autor;
+- deutsche und englische Textfassungen einschließlich geführter Untertitel,
+  Namensbegründung und aktueller Kollisionsprüfung; Eigennamen dürfen gleich bleiben;
+- bestätigte Anforderungen, offene Behauptungen und nicht erfüllte Kriterien;
+- unabhängige Reviews mit Eingabefassung und Belegen;
+- Bindungen an Mechanikvertrag, CardSpec, Decklisten, Quell- und KI-Stand;
+- Art Brief und Assetverweise, sobald diese Phase beauftragt ist;
+- nächsten konkreten Prüfschritt und dessen Abnahmebedingung.
+
+Ein einziger Fortschrittswert genügt nicht. Entwurf, Regelpräzision,
+Implementierung, KI-Nutzbarkeit, Balance, Name und Illustration haben getrennte
+Prüfstände. Ein Wert wie `bestanden`, `offen`, `fehlgeschlagen`, `nicht
+aussagekräftig` oder `veraltet` benennt zusätzlich den Beleg beziehungsweise
+die noch fehlende Arbeit. Eine ausgelassene Prüfung braucht einen fachlichen
+Grund. Ein schönes Bild bedeutet keine spielerische Abnahme.
+
+Ein typischer Ablauf ist:
+
+```mermaid
+flowchart LR
+    B[Setbrief und Setgerüst] --> D[Drei unabhängige Designperspektiven]
+    D --> R[Regeln, Gegenmittel, Komplexität und Namen]
+    R --> K[Überarbeiteter Kandidat]
+    K --> P[Beauftragter spielbarer Prototyp]
+    K --> A[Beauftragte Illustration]
+    P --> T[Echte Tests und Auswertung]
+    T --> S[Unabhängige Gesamtprüfung]
+    A --> S
+    S --> F[Vorlage zur Nutzerabnahme]
+    S --> D
+```
+
+Für frühe Partien genügen funktionale Testkarten. Illustrationen können nach
+der ersten Funktions-, Namens- und Regelprüfung parallel entstehen, wenn dies
+beauftragt ist und ihr Motiv hinreichend stabil ist. Sie müssen nicht auf
+jedes abschließende Balancing warten. Ihre Kosten begründen keinen Anspruch,
+einen schwachen Entwurf zu behalten.
+
+Prüfungen werden an ihre tatsächlichen Eingaben gebunden. Eine Regeländerung
+entwertet betroffene Regel-, Ausführungs- und Balancenachweise. Eine reine
+Namensänderung verlangt eine erneute Namens- und Darstellungsprüfung und
+entwertet nicht automatisch einen mechanisch unveränderten Spielversuch.
+Änderungen am gemeinsamen Mechanikvertrag erfassen alle abhängigen Karten.
+Der Lauf speichert die vollständigen Bindungen; die erneute Prüfung richtet
+sich nach den betroffenen Abhängigkeiten.
+
+## Echte Spieltests und ihre Aussagekraft
+
+Nicht implementierte Kartentexte sind für die Rules Engine nicht spielbar.
+Agenten können dazu Rechenbeispiele, hypothetische Züge und Deckideen liefern;
+diese Ergebnisse werden als Theorie gekennzeichnet. Tatsächliche Spieltests
+setzen freigegebene CardSpecs, die nötige generische Ausführung und gültige
+LegalActions voraus. Es gibt keine improvisierte zweite Regelausführung im
+Designerchat.
+
+Die Testfolge übernimmt den bestehenden
+Balancingrahmen im gebundenen `SourceRepository`
+(`custom-expansion-design-framework.md`, Abschnitt „Belastbare Balancingvergleiche“):
+
+1. Gezielte Regel- und Mechanikstellungen prüfen Kosten, Timing, Kopien,
+   Zustandswechsel, Verlassen des Spiels, Informationsschutz und Schleifen.
+2. Fähigkeitsprüfungen belegen, dass die KI die neue Entscheidung tatsächlich
+   nutzen und beantworten kann. Eine nicht verstandene Karte wird in ihrer
+   Stärke als noch nicht bewertbar geführt.
+3. Legale Trägerdecks und gezielte Angriffsdecks untersuchen die vorgesehenen
+   Anwendungen und ihre Gegenmittel.
+4. Alte und neue Karten werden auf beiden Seiten getrennt verglichen:
+   Alt gegen Alt, neue Korp gegen alten Runner, alte Korp gegen neuen Runner
+   und beide neuen Hälften gegeneinander.
+5. Entwicklungsseeds dienen zur Suche; zuvor unberührte Bestätigungsseeds
+   prüfen die festgelegten Aussagen. Kontroll- und Kandidatenläufe verwenden
+   denselben KI-Stand und einen vergleichbaren Deckbauaufwand.
+6. Menschliche Partien ergänzen Verständnis, Bluff, Frust und Spielspaß.
+   Ohne diese Rückmeldung bleibt dieser Teil der Abnahme offen.
+
+Siegquoten werden zusammen mit Gelegenheit, Einsatz, Wirkung und
+Gegenspiel gelesen. Technische Abbrüche und Aktionsgrenzen bleiben eigene
+Diagnosen. Die Grenze zulässiger Stärkezuwächse und die nötige Evidenz werden
+vor dem Bestätigungslauf festgelegt. Eine pauschale Zielquote von 50 Prozent
+ist keine ausreichende Balanceprüfung.
+
+Die [Selbstspiel-Evidence-Registry](../../runbooks/ai-selfplay-evidence-registry.md)
+bleibt die einzige operative Ablage der Selbstspielergebnisse. Das Studio
+speichert Verweise und Aufgabenstatus, keine konkurrierende Ergebnisdatenbank.
+Paarungs- und Selbstspielberichte gehören lokal nach `docs/Berichte/`; ein
+Mailversand entsteht daraus nicht.
+
+Designer und Auswerter dürfen privilegiert vollständige Testverläufe
+analysieren. Die tatsächlich spielenden KIs erhalten weiterhin ausschließlich
+ihre zulässigen Informationen. Ein Testagent darf keine vorberechneten
+Entscheidungen aus der vollständigen gegnerischen Hand einspeisen.
+
+Engine-, Replay-, StateHash-, Zufalls- und Hidden-Info-Verträge bleiben
+unverändert bindend. Vor jeder produktiven KI-Verhaltensänderung gilt der
+[KI-Architektur-Preflight](../../../packages/ai/AGENTS.md). Testbefunde führen
+zu Ursachenbehebung im verantwortlichen Owner, zu einem geänderten Entwurf
+oder zur Streichung; fehlende Fähigkeiten werden nicht durch Fallbacks kaschiert.
+
+## Monitoring und Eingriffe
+
+Für den Nutzer wird eine lokale Verwaltungsoberfläche im Browser empfohlen.
+Sie zeigt den Studiostand unabhängig davon, welche Agentensitzung gerade
+geöffnet ist. Firefox bleibt der vorgesehene Browser. Die Oberfläche ist ein
+implementierter Teil des ersten lokalen Studioausbaus.
+
+| Ansicht | Sichtbare Informationen |
+| --- | --- |
+| Leitstand | Aktueller Lauf, beauftragte Phase, letzte Aktualisierung, aktive und wartende Aufgaben, offene Entscheidungen, aktuelle Prüfzähler und Verbrauch. |
+| Team | Rolle, konkreter Auftrag, betroffene Karte und Fassung, Laufzeit, letzter Heartbeat, letzte beobachtete Aktivität und letzter bestätigter Arbeitsschritt. |
+| Kartenübersicht | Filterbare Galerie mit getrennten Ständen für Entwurf, Regeln, Name, Implementierung, KI-Nutzbarkeit, Balance und Illustration. |
+| Kartenakte | Aktuelle Regeln und Werte, konkrete Änderungen zur vorherigen Fassung, Reviewargumente, Gegenargumente, Entscheidung, Belege und nächste Aufgabe. |
+| Playtests | Deck- und Kartenfassungen, KI-Stand, Versuchsplan, laufende und abgeschlossene Partien, technische Abbrüche, Auswertung und Replay-/Registry-Verweise. |
+| Entscheidungen und Probleme | Offene Einwände, Sperrgründe, zurückgegebene Karten, fällige Nutzerentscheidungen und wiederholt erfolglose Überarbeitungen. |
+| Studioqualität | Befunde zur Umgebung und Zusammenarbeit, priorisierte Verbesserungsvorschläge, laufende Korrekturen und Nachweise ihrer Wirkung. |
+
+Die Übersicht zählt konkrete aktuelle Nachweise, etwa Regelreviews für die
+gegenwärtige Kartenfassung. Ein neu vorgeschlagener Kandidat oder eine
+entwertete Prüfung verändert den Nenner beziehungsweise Prüfstand sichtbar.
+Eine pauschale Prozentanzeige für das kreative Gesamtziel wird nicht aus der
+Zahl erledigter Aufgaben abgeleitet. Der Nutzer kann zwischen zuletzt
+eingereichtem Vorschlag und tatsächlich angenommenem Kartenstand unterscheiden.
+
+Eine Rolle kann zu einem Auftrag mehrere Sitzungen oder Versuche besitzen.
+Die Teamansicht bindet deshalb jede Aktivität an Lauf, Task-ID, Versuch und
+Eingabefassung. Sie unterscheidet den zuletzt gespeicherten Zustand von einer
+frischen Laufzeitmeldung. Ein Heartbeat bestätigt Prozessverfügbarkeit; er
+ist kein Beleg für inhaltlichen Fortschritt. Fehlende Zwischenmeldungen eines
+noch laufenden Modell- oder Testaufrufs beweisen umgekehrt keinen Stillstand.
+Ungewöhnliche Laufzeiten werden anhand des Aufgabentyps zur Prüfung markiert.
+
+Der Verlauf zeigt beobachtbare Aktionen, ausdrücklich ausgegebene
+Arbeitszusammenfassungen, Prüfungen und Ergebnisse. Begründungen entstehen als
+Review- und Entscheidungsartefakte. Für die Monitoringfunktion wird weder ein
+vollständiger interner Gedankenstrom vorausgesetzt noch eine nicht vorhandene
+Sitzungseinsicht behauptet.
+
+Kommentare werden an Karte, Fassung oder Setbrief gebunden und dem
+Koordinator als konkrete Aufgabe zugeordnet. Folgende Eingriffe sind
+vorgesehen:
+
+- Eine Karte zurückstellen, eine gezielte Überarbeitung verlangen oder eine
+  vorgeschlagene Fassung im vereinbarten Umfang annehmen.
+- Prioritäten oder den Setbrief ändern; betroffene laufende Aufträge und
+  Nachweise werden ausdrücklich auf ihre Gültigkeit geprüft.
+- Neue Aufträge pausieren und aktive Arbeit an einem sicheren Übergabepunkt
+  auslaufen lassen. Ein sofortiger Abbruch ist ein eigener Befehl mit klarer
+  Kennzeichnung noch unvollständiger Arbeit.
+- Den Lauf aus dem gespeicherten Stand fortsetzen oder seine Grenzen bewusst
+  anpassen. Ein Klick darf keine fachlich erforderliche Prüfung als bestanden
+  markieren oder einen ungeprüften Entwurf in den normalen Kartenpool übernehmen.
+
+Alle Änderungen gehen als Befehle durch den Controller und dessen
+Revisionsprüfung. Das Dashboard ist eine Projektion derselben Zustände und
+Ergebnisse, keine zweite manuell gepflegte Wahrheit. Eine kurze lesbare
+Statusausgabe aus derselben Quelle kann zusätzlich im Terminal und für
+Statusabfragen des Koordinators bereitgestellt werden.
+
+Benachrichtigungen konzentrieren sich auf erreichte Meilensteine, konkrete
+Nutzerentscheidungen, relevante Fehler und erreichte Laufgrenzen. Normale
+Einzelaktionen bleiben im Verlauf. Die Integration der Benachrichtigungen
+in den tatsächlichen Ausführungspfad ist vor einem unbeaufsichtigten Lauf
+zu prüfen; ein externer SDK-Prozess erzeugt nicht allein durch seine Existenz
+die vollständige Aktivitätsanzeige der Desktop-App.
+
+Das Studio-Monitoring ist eine privilegierte lokale Entwicklungs- und
+Analysefläche. Sein Zugriff folgt einer ausdrücklich geprüften lokalen
+Verwaltungsgrenze. Private Testdaten, vollständige Analysen und interne
+Agentenartefakte werden nicht Teil der normalen Spieler-, Zuschauer- oder
+öffentlichen Replay-Oberflächen. Gespeicherte Playtest-Sichtbarkeit ändert
+weiterhin nicht die zulässigen Eingaben der spielenden KI.
+
+## Technischer Aufbau für längere Läufe
+
+Für die erste Umsetzung wird ein schlankes lokales Steuerprogramm in
+TypeScript mit dem Codex SDK empfohlen. Das SDK kann Sitzungen beginnen,
+fortsetzen und anhand ihrer ID wieder aufnehmen. Es liefert damit einen
+Baustein für die Agentenausführung; Queue, Fachzustände und Wiederanlauf des
+Studios müssen zusätzlich implementiert werden.
+Quelle: [Codex SDK](https://learn.chatgpt.com/docs/codex-sdk).
+
+Für einen späteren eigenen interaktiven Client mit detailliertem
+Ereignisstrom und Genehmigungsdialogen kommt der App Server infrage.
+Für den ersten auftragsorientierten Controller reicht die SDK-Anbindung.
+Quelle: [Codex App Server](https://learn.chatgpt.com/docs/app-server).
+
+Der Controller braucht mindestens:
+
+- eine persistente Auftragsqueue mit Abhängigkeiten und getrennten Zuständen
+  für wartend, ausführbar, laufend, eingereicht, angenommen und gescheitert;
+- atomare Claims mit Lease, Heartbeat und einem Versuchstoken, das verspätete
+  Ergebnisse eines überholten Workers zuverlässig zurückweist;
+- begrenzte Arbeitspakete mit Eingaberevision, erlaubtem Schreibbereich,
+  erwarteter Ausgabe, Abnahmekriterien und Ressourcenbudget;
+- strukturierte, schema-validierte Ergebnisse mit Task-ID, Versuchstoken,
+  Eingabebindung, Befunden und Artefaktverweisen;
+- eine serielle Annahme und Integration: erneutes Einreichen desselben
+  Ergebnisses darf keine zweite Zustandsänderung auslösen;
+- gespeicherte Sitzungs-IDs als Fortsetzungshilfe und einen expliziten
+  Wiederanlauf aus Dossier, Auftrag und letzter bestätigter Eingabe;
+- getrennte Grenzen für Agentenparallelität, lokale Rechenlast,
+  Bildgenerierung, Laufzeit und Verbrauch;
+- Statusanzeige, Pause, Abbruch und Wiederaufnahme auf Basis gespeicherter
+  Zustände sowie eine Prüfung hängender oder widersprüchlicher Aufträge.
+
+Mehrere Designer dürfen Vorschläge parallel einreichen. Kanonische
+Kartenstände werden jeweils durch einen Integrationsowner verändert.
+Reviewer schreiben ihre eigenen Befunde und ändern nicht nebenbei die von
+ihnen geprüfte Karte. Technische Schreibgrenzen müssen über isolierte
+Arbeitsbereiche und die verfügbare Ausführungsumgebung abgesichert werden;
+ein Rollenprompt allein erzwingt keine Dateiberechtigungen.
+
+Bei einem Neustart werden offene Claims und der tatsächliche Prozessstand
+geprüft. Bereits bestätigte Ergebnisse bleiben bestätigt; unklare oder
+unvollständige Ergebnisse werden nicht als Erfolg behandelt. Begrenzte
+Wiederholungen sind für diagnostizierte vorübergehende Infrastrukturfehler
+möglich. Fachliche Fehlschläge erzeugen konkrete Überarbeitungsaufträge.
+Fehlende Daten und widersprüchliche Bindungen scheitern sichtbar und fail-closed.
+
+Ein späterer Laufauftrag bindet Ziel, erlaubte Phasen, Änderungsrechte,
+Prüfkriterien, verfügbare Werkzeuge und Budgets. Vor jeder neuen Aufgabe prüft
+der Controller, ob dafür noch Spielraum besteht. Aktive Aufgaben und
+Verbrauchsmessung werden berücksichtigt; harte Verbrauchsgrenzen dürfen erst
+zugesagt werden, wenn ihre Durchsetzung im konkreten Ausführungspfad geprüft ist.
+
+Für mehrtägige lokale Arbeit muss der Ausführungsrechner samt erforderlicher
+Laufzeit verfügbar bleiben. Ein dauerhaft verfügbarer separater Host ist
+eine mögliche spätere Betriebsform. Wiederaufnahme nach Unterbrechung ist
+ein eigener Nachweis, keine angenommene Eigenschaft eines langen Prompts.
+Für einen unbeaufsichtigten Betrieb gehört außerdem ein Prozesswächter mit
+begrenzter Neustartpolitik zum Aufbau. Er startet den Controller nach einem
+technischen Ausfall erneut; dieser prüft anschließend den gespeicherten
+Auftragsstand. Eine ausdrückliche Pause, ein verbrauchtes Budget oder eine
+ausstehende Nutzerentscheidung dürfen durch den Neustart nicht aufgehoben
+werden. Solche Zustände erscheinen mit konkretem Grund in der Statusanzeige.
+
+Native Subagenten eignen sich weiterhin für begrenzte parallele Aufträge
+innerhalb eines Workers. Ihre Zahl wird anhand der tatsächlich verfügbaren
+Umgebung begrenzt. In der hier geprüften Sitzung stehen insgesamt vier
+Agentenplätze einschließlich Hauptagent bereit. Das ist keine allgemeine
+Codex-Grenze und keine Zusage für einen späteren SDK-Host. Fachrollen laufen
+deshalb bei Bedarf in mehreren Wellen. Die bloße Zahl benannter Rollen wird
+nicht mit der Zahl gleichzeitig verfügbarer Agenten verwechselt.
+
+## Werkzeuge, Isolation und Autorität der Quellen
+
+Vor dem ersten längeren Lauf ist im tatsächlichen Workerpfad zu prüfen:
+Authentifizierung, Modellzugriff, erlaubte Parallelität, strukturierte
+Ausgaben, Sitzungsfortsetzung, Dateizugriff, Prozessabbruch und benötigte
+Bildwerkzeuge. Die im Desktopchat sichtbaren Werkzeuge sind kein Beleg, dass
+ein separat gestarteter SDK-Worker dieselben Apps und Bildfunktionen besitzt.
+Eine nicht verfügbare Fähigkeit wird als fehlend ausgewiesen.
+
+Tests verwenden die vorhandenen Engine- und Selbstspielwerkzeuge. Agenten
+führen Versuchsplanung und Analyse aus; die Spielzüge entstehen durch die
+normale Engine-/KI-Integration. Dafür benötigt nicht jede Rolle einen Browser.
+Für technische Änderungen arbeiten Worker in eigenen Branches und Worktrees;
+ihre Integration bleibt seriell. Ein reiner Textreview benötigt keinen
+eigenen laufenden Spielserver.
+
+Worktree-Server erhalten freie eigene Ports und getrennte SQLite-Dateien.
+Die Standardports 3100 und 8787 sowie die laufende Hauptinstanz bleiben dem
+primären Checkout vorbehalten. Startpfad, Tests, lokale Isolation und
+Prozesseigentum folgen dem [Projektvertrag](../../../AGENTS.md).
+
+Ein Laufmanifest bindet außerdem den tatsächlich gelesenen Inhalt seiner
+Quellen. Ein Git-Commit allein genügt bei vorhandenen uncommitteten oder
+unversionierten Entwurfsdateien nicht. Solche Eingaben müssen ausdrücklich
+einbezogen und per Inhalt gebunden sein. Ein fremder Arbeitsstand wird dabei
+weder überschrieben noch stillschweigend als eigener Integrationsstand ausgegeben.
+
+Für Karten gilt eine eindeutige Autorenquelle:
+
+- Im heutigen Entwurfsstand führen die vorhandenen Kartendokumente.
+- Bei einer späteren strukturierten Entwurfsverwaltung wird die Autorenquelle
+  einmalig umgestellt; daraus erzeugte Tabellen und Kartenseiten sind Ausgaben.
+  Zwei unabhängig gepflegte vollständige Regeltexte entstehen nicht.
+- Bei implementierten Karten besitzt CardSpec die kartenspezifischen Regeln
+  und Projektionen. Das Dossier hält Zweck, Einwände und Evidenzverweise.
+- Illustration, Rahmen und gesetzte Beschriftung bleiben getrennt. Die
+  bestehende Maintenance-Window-Studie bietet bereits Assetbindungen,
+  Prüfsummen, Prompts und ein Rendering aus der Entwurfsquelle.
+
+Eigene Bilder und Rahmen folgen weiterhin dem Asset-/Rechts-Gate. Eine lokale
+Namenskollisionsprüfung ist keine weltweite Titel- oder Markenfreigabe.
+
+## Ablage, Rollenprofile und Skills
+
+Der erste Ausbau verwendet folgende Struktur. Kartendossiers als eigenständige
+strukturierte Autorenquelle bleiben ein späterer Schritt; aktuell werden
+Quellsnapshots und Änderungsvorschläge klar getrennt gespeichert.
+
+```text
+docs/architecture/card-rules/set-design-agent-studio.md  Architekturvorschlag
+docs/set-design/README.md                              Einstieg und Zuständigkeiten
+docs/set-design/AGENTS.md                              kurze lokale Arbeitsregeln
+docs/set-design/knowledge/                             aktuelles Designwissen
+docs/set-design/sets/maintenance-window/                Brief, Setgerüst, Dossiers
+.codex/agents/netgrid-set-*.toml                        ausführbare Rollenprofile
+.agents/skills/netgrid-set-*/SKILL.md                   wiederverwendbare Abläufe
+tools/set-design-studio/                               Controller, Schemas, Adapter
+data/local/set-design-studio/studio.sqlite             lokaler Auftragszustand
+docs/ui-designsets/maintenance-window/                  bestehende eigene Gestaltung
+docs/Berichte/                                         lokale Spielberichte
+```
+
+Rollenprofile beschreiben Perspektive, Verantwortung und erlaubte Werkzeuge.
+Skills beschreiben wiederholbare Tätigkeiten wie Kartenentwurf, Regelreview,
+Namensprüfung, Versuchsplanung oder Art Brief. Gemeinsame Regeln werden
+referenziert und nicht in jedes Profil kopiert. Die vorhandenen
+`agents/*.md` sind fachliche Rollenhinweise; allein durch ihre Existenz
+entstehen keine ausführenden Agenten.
+Eine `AGENTS.md` unter `docs/set-design/` gilt für ihren Verzeichnisbereich.
+Worker, die in anderen Bereichen arbeiten, erhalten den verbindlichen
+Studiovertrag deshalb zusätzlich ausdrücklich als zu lesende Auftragsquelle.
+Studiointerne Delegation wird in diesen Aufträgen gezielt erlaubt; daraus
+entsteht keine allgemeine Delegationspflicht für andere NETGRID-Arbeit.
+
+Codex unterstützt projektbezogene benutzerdefinierte Agentenprofile unter
+`.codex/agents/`. Deren Einstellungen und Verfügbarkeit müssen zum verwendeten
+Client passen. Quelle:
+[Subagenten und eigene Rollenprofile](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+Die genaue Einbindung dieser Profile in eigenständige SDK-Sitzungen wird im
+Laufzeitprototyp geprüft; die automatische Auswahl eines Subagentenprofils
+für eine neue Hauptsitzung wird nicht vorausgesetzt.
+
+Für neue Sets werden DE und EN von Anfang an getrennt geführt und auf dieselbe
+Mechanik geprüft. Fehlende Fassungen bleiben ausdrücklich offen; eine Sprache
+ersetzt keine fehlende andere. Die spätere Spieleransicht folgt ihrer
+Oberflächensprache. Alte Sets werden in diesem Auftrag nicht übersetzt.
+
+Wiederverwendbares Wissen unterscheidet verbindliche Entscheidungen,
+beobachtete Muster und offene Hypothesen. Eine Regel erhält Quelle,
+Geltungsbereich, Begründung und gegebenenfalls eine Bedingung für ihre
+erneute Prüfung. Die gemeinsame DE/EN-Vorgabe ist vereinbart, während eine
+Motivfamilie im Bestand zunächst nur eine Beobachtung ist.
+
+Die Namensredaktion pflegt ein aktuelles Vokabular und prüft gegen Registry
+und Kandidatenpool, einschließlich leicht verwechselbarer Varianten.
+Sie beurteilt außerdem Bedeutung, idiomatisches Englisch, Klang, Motiv und
+Eignung für den Kartentyp. Die Präferenz für als Programme, Wesen, Rätsel
+oder Hindernisse vorstellbare ICE folgt dem Setdesign-Rahmen. Ihr Titel
+muss die Regelwirkung nicht nacherzählen. Prozessbezeichnungen passen dort
+eher zu Operationen.
+Die Weltperspektive hält belegte Anschlüsse und neu vorgeschlagene Motive
+auseinander. Die Komplexitätsprüfung bewertet sowohl einzelne Karten als
+auch gleichzeitig aktive Wirkungen des Sets.
+
+Neue allgemeine Regeln werden aus einem benannten Befund abgeleitet,
+gegenprüft und vom zuständigen Owner übernommen. Der Meta-Koordinator darf
+Grundannahmen nicht allein zur Erleichterung seines Abschlusses ändern.
+Gültige Erkenntnisse wandern in ihre führenden Dokumente; erledigte Reviews,
+ersetzte Entwürfe und Rohlogs werden nach Referenzprüfung entfernt.
+Git hält die Historie. Aktuelle Nachweise, Registry und erforderliche
+Backups bleiben gemäß
+[Current-State-Retention](../../decisions/docs-retention-current-state-policy-2026-07-08.md)
+erhalten.
+
+## Einführung und realistisches Ergebnis
+
+Die Einführung erfolgt in überprüfbaren Schritten:
+
+1. **Studiovertrag und Datenmodell:** Vorhandene Vorgaben einordnen,
+   Rollenrechte und Ergebnisformate definieren und einen repräsentativen
+   Ausschnitt des bestehenden Kandidatenpools wählen.
+2. **Laufzeitprototyp:** Einen Auftrag ausführen, speichern, den Controller
+   unterbrechen und sauber fortsetzen. Doppelannahme, überholte Ergebnisse,
+   widersprüchliche Revisionen und fehlende Werkzeuge gezielt prüfen. Den
+   Qualitätsagenten diese Abläufe und ihre Darstellung unabhängig beurteilen
+   und konkrete Verbesserungsaufträge ableiten lassen.
+3. **Eine vollständige Arbeitsrunde:** Unabhängiger Entwurf beziehungsweise
+   Review, Diskussion, Überarbeitung, Namensprüfung und Gesamtprüfung an
+   wenigen vorhandenen Karten. Illustrations- und Implementierungsschritte
+   nur im beauftragten Umfang anbinden.
+4. **Spielbarer Pilot:** Nach entsprechender Beauftragung generische
+   Mechanik, notwendige KI-Fähigkeiten, legale Trägerdecks und gebundene
+   Versuche verbinden. Zunächst mit wenigen Karten den gesamten Nachweispfad
+   schließen, danach die Pilotgruppe erweitern.
+5. **Längerer Studiolauf:** Mit erprobtem Wiederanlauf und festgelegtem Budget
+   mehrere Entwurfs- und Prüfungsrunden autonom bearbeiten. Erst danach
+   Parallelität und Setumfang nach nachgewiesenem Nutzen erweitern.
+
+Ein zweitägiger Lauf kann als Ziel einen überprüfbaren Zwischenentwurf mit
+aktuellen Dossiers, geklärten Regeln, benannten Risiken, Illustrationen im
+freigegebenen Umfang und tatsächlich erbrachter Spielevidence erhalten.
+Sein Umfang hängt besonders davon ab, ob die neue Mechanik und ihre
+KI-Unterstützung schon spielbar sind. Ein vollständig balanciertes 60-Karten-
+Set einschließlich neuer generischer Mechanik, Bilder und menschlicher
+Abnahme wird daraus nicht zeitlich garantiert.
+
+Der Abschluss benennt für jede Karte und für das Set, was entschieden,
+getestet, widerlegt oder noch offen ist. So entsteht auch bei ausgeschöpftem
+Budget ein brauchbarer, wiederaufnehmbarer Arbeitsstand. Verstrichene Laufzeit,
+die Zahl erzeugter Karten und Zustimmung mehrerer Agenten sind für sich
+keine Abnahmekriterien.

@@ -1,0 +1,2818 @@
+"use strict";
+
+(() => {
+  const $ = (selector) => document.querySelector(selector);
+  const viewNames = {
+    overview: "Übersicht",
+    setline: "Setlinie",
+    cards: "Karten",
+    team: "Team & Aufträge",
+    quality: "Studioqualität",
+    events: "Ereignisse",
+    runs: "Läufe",
+  };
+  const taskNames = {
+    queued: "Eingeplant",
+    running: "In Arbeit",
+    submitted: "Ergebnis vorgelegt",
+    accepted: "Review angenommen",
+    changes_requested: "Überarbeitung angefordert",
+    failed: "Fehlgeschlagen",
+    cancelled: "Abgebrochen",
+    stale: "Eingabe veraltet",
+  };
+  const runNames = {
+    ready: "Bereit",
+    running: "Lauf aktiv",
+    paused: "Pausiert",
+    review_ready: "Prüfrunde vorgelegt",
+    attention: "Prüfung erforderlich",
+    cancelled: "Abgebrochen",
+  };
+  const verdictNames = {
+    pass: "Kriterium erfüllt",
+    revise: "Überarbeitung empfohlen",
+    blocked: "Offener Sperrgrund",
+    not_evaluated: "Nicht bewertet",
+  };
+  const severityNames = {
+    critical: "Kritisch",
+    major: "Wesentlich",
+    minor: "Gering",
+    idea: "Vorschlag",
+  };
+  const gateNames = {
+    rules: "Regeln",
+    names: "Name",
+    balance: "Balance",
+    implementation: "Implementierung",
+    ai: "KI-Nutzbarkeit",
+    art: "Illustration",
+  };
+  const tones = {
+    running: "blue",
+    submitted: "amber",
+    accepted: "green",
+    changes_requested: "amber",
+    failed: "red",
+    stale: "amber",
+    cancelled: "neutral",
+    queued: "neutral",
+    ready: "neutral",
+    paused: "amber",
+    review_ready: "green",
+    attention: "red",
+    pass: "green",
+    revise: "amber",
+    blocked: "red",
+    not_evaluated: "neutral",
+    critical: "red",
+    major: "amber",
+    minor: "blue",
+    idea: "neutral",
+  };
+  const numbers = new Intl.NumberFormat("de-DE");
+  const datetime = new Intl.DateTimeFormat("de-DE", {
+    dateStyle: "short",
+    timeStyle: "short",
+    timeZone: "Europe/Berlin",
+  });
+  const timeOnly = new Intl.DateTimeFormat("de-DE", {
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    timeZone: "Europe/Berlin",
+  });
+  let snapshot = null;
+  let csrfToken = null;
+  let currentView = "overview";
+  let selectedCardId = null;
+  let cardSearch = "";
+  let cardSide = "all";
+  let cardGroup = "all";
+  let cardLocale = "de";
+  let taskFilter = "all";
+  let connected = false;
+  let busy = false;
+  let refreshPromise = null;
+  let refreshAgain = false;
+  let eventSource = null;
+  let notificationTimer = null;
+  const ambiguousCommands = new Map();
+
+  function el(tag, className, ...children) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    for (const child of children.flat(Infinity)) {
+      if (child === null || child === undefined || child === false) continue;
+      element.append(
+        child instanceof Node ? child : document.createTextNode(String(child)),
+      );
+    }
+    return element;
+  }
+
+  function button(
+    text,
+    callback,
+    className = "button button-subtle",
+    disabled = false,
+  ) {
+    const node = el("button", className, text);
+    node.type = "button";
+    node.disabled = disabled;
+    node.addEventListener("click", callback);
+    return node;
+  }
+
+  function badge(text, tone = "neutral") {
+    return el(
+      "span",
+      `badge${tone !== "neutral" ? ` badge-${tone}` : ""}`,
+      text,
+    );
+  }
+  function statusBadge(status, labels = taskNames) {
+    return badge(labels[status] || status, tones[status] || "neutral");
+  }
+  function num(value) {
+    return numbers.format(value);
+  }
+  function date(value, short = false) {
+    return value
+      ? (short ? timeOnly : datetime).format(new Date(value))
+      : "Noch nicht vorhanden";
+  }
+  function role(id) {
+    return snapshot.roles.find((item) => item.id === id);
+  }
+  function card(id) {
+    return snapshot.cards.find((item) => item.id === id);
+  }
+  function cardLabel(id) {
+    if (!id) return "Gesamtes Studio";
+    const item = card(id);
+    return item ? `${item.id} · ${item.title}` : `Unbekannte Karte: ${id}`;
+  }
+  function roleLabel(id) {
+    const item = role(id);
+    return item ? item.name : `Unbekannte Rolle: ${id}`;
+  }
+  function groupLabel(value) {
+    return value === "pilot" ? "Pilotgruppe" : "Redline / Override";
+  }
+  function canWrite() {
+    return !!(
+      snapshot &&
+      csrfToken &&
+      connected &&
+      snapshot.controller.online &&
+      !busy
+    );
+  }
+  function activeTasks() {
+    return snapshot.tasks.filter((task) => task.status === "running");
+  }
+  function isQualityRole(id) {
+    return (
+      id === "studio-quality" ||
+      /(?:quality|umgebungs|studioqualit)/i.test(id + " " + roleLabel(id))
+    );
+  }
+  function duration(ms) {
+    if (!Number.isFinite(ms) || ms < 0) return "Nicht erfasst";
+    const minutes = Math.floor(ms / 60000);
+    return minutes >= 60
+      ? `${Math.floor(minutes / 60)} Std. ${minutes % 60} Min.`
+      : `${minutes} Min.`;
+  }
+
+  function notice(message) {
+    clearTimeout(notificationTimer);
+    $("#notice").textContent = message;
+    $("#notice").hidden = false;
+    notificationTimer = setTimeout(() => {
+      $("#notice").hidden = true;
+    }, 6500);
+  }
+
+  function setError(message) {
+    $("#alert-banner").textContent = message;
+    $("#alert-banner").hidden = false;
+  }
+
+  function updateConnection() {
+    const label = $("#connection-status");
+    label.dataset.state =
+      connected && snapshot?.controller.online ? "live" : "stale";
+    label.textContent = connected
+      ? snapshot?.controller.online
+        ? "Live verbunden"
+        : "Controller inaktiv"
+      : snapshot
+        ? "Gespeicherter Stand · veraltet"
+        : "Keine Verbindung";
+    $("#new-run-button").disabled = !canWrite();
+    if (snapshot)
+      $("#snapshot-meta").textContent =
+        `Stand ${date(snapshot.serverTime)} · Revision ${num(snapshot.revision)}${connected ? "" : " · Aktualität nicht bestätigt"}`;
+  }
+
+  async function request(path, options = {}) {
+    let response;
+    try {
+      response = await fetch(path, {
+        credentials: "same-origin",
+        cache: "no-store",
+        ...options,
+      });
+    } catch (error) {
+      const failure = new Error(
+        `Controller nicht erreichbar: ${error.message}`,
+      );
+      failure.network = true;
+      throw failure;
+    }
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      const failure = new Error(
+        `Ungültige Antwort vom Controller (HTTP ${response.status}).`,
+      );
+      failure.status = response.status;
+      throw failure;
+    }
+    if (!response.ok) {
+      const failure = new Error(
+        body?.error?.message ||
+          `Anfrage fehlgeschlagen (HTTP ${response.status}).`,
+      );
+      failure.code = body?.error?.code;
+      failure.status = response.status;
+      throw failure;
+    }
+    return body;
+  }
+
+  function validateSnapshot(value) {
+    if (
+      !value ||
+      !Number.isInteger(value.revision) ||
+      typeof value.serverTime !== "string" ||
+      !value.controller ||
+      typeof value.controller.online !== "boolean" ||
+      !Array.isArray(value.roles) ||
+      !Array.isArray(value.cards) ||
+      !Array.isArray(value.tasks) ||
+      !Array.isArray(value.events) ||
+      !Array.isArray(value.capabilities) ||
+      !("run" in value)
+    ) {
+      throw new Error(
+        "Der Controller hat keinen vollständigen Studio-Arbeitsstand geliefert. Die Anzeige wird nicht als aktuell übernommen.",
+      );
+    }
+    return value;
+  }
+
+  async function refresh() {
+    if (refreshPromise) {
+      refreshAgain = true;
+      return refreshPromise;
+    }
+    refreshPromise = (async () => {
+      try {
+        const next = validateSnapshot(await request("/api/state"));
+        snapshot = next;
+        connected = true;
+        $("#alert-banner").hidden = true;
+        render();
+      } catch (error) {
+        connected = false;
+        setError(
+          `${error.message}${snapshot ? "\nDer zuletzt geladene Stand bleibt sichtbar. Schreibbefehle sind bis zur erneuten Verbindung gesperrt." : "\nPrüfe, ob der lokale Studio-Controller läuft, und aktualisiere den Stand."}`,
+        );
+        updateConnection();
+        if (!snapshot)
+          $("#main").replaceChildren(
+            empty(
+              "Studio nicht erreichbar",
+              "Es liegen noch keine bestätigten Daten für die Anzeige vor.",
+              button("Erneut verbinden", reconnect, "button button-primary"),
+            ),
+          );
+      } finally {
+        refreshPromise = null;
+        if (refreshAgain) {
+          refreshAgain = false;
+          void refresh();
+        }
+      }
+    })();
+    return refreshPromise;
+  }
+
+  async function reconnect() {
+    try {
+      const session = await request("/api/session");
+      if (
+        typeof session.csrfToken !== "string" ||
+        session.csrfToken.length < 16
+      )
+        throw new Error(
+          "Der Controller hat keine gültige Sitzung für Schreibbefehle geliefert.",
+        );
+      csrfToken = session.csrfToken;
+      await refresh();
+      if (!eventSource) connectEvents();
+    } catch (error) {
+      connected = false;
+      setError(error.message);
+      updateConnection();
+    }
+  }
+
+  function connectEvents() {
+    eventSource = new EventSource("/api/events");
+    eventSource.addEventListener("change", () => {
+      void refresh();
+    });
+    eventSource.addEventListener("open", () => {
+      void refresh();
+    });
+    eventSource.addEventListener("error", () => {
+      connected = false;
+      setError(
+        "Die Live-Verbindung ist unterbrochen. Der angezeigte Stand ist möglicherweise veraltet. Die Verbindung wird erneut aufgebaut.",
+      );
+      updateConnection();
+      render();
+    });
+  }
+
+  async function command(name, payload) {
+    if (!canWrite())
+      throw new Error(
+        "Schreibbefehle sind erst mit einer aktuellen Controller-Verbindung und gültiger Sitzung möglich.",
+      );
+    const identity = JSON.stringify({ command: name, payload });
+    const idempotencyKey =
+      ambiguousCommands.get(identity) || crypto.randomUUID();
+    ambiguousCommands.set(identity, idempotencyKey);
+    busy = true;
+    updateConnection();
+    try {
+      const response = await request("/api/commands", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": csrfToken,
+        },
+        body: JSON.stringify({
+          command: name,
+          idempotencyKey,
+          expectedRevision: snapshot.revision,
+          payload,
+        }),
+      });
+      if (response.ok !== true)
+        throw new Error(
+          "Der Controller hat die Befehlsannahme nicht bestätigt.",
+        );
+      ambiguousCommands.delete(identity);
+      await refresh();
+      return response;
+    } catch (error) {
+      if (error.status && error.status < 500)
+        ambiguousCommands.delete(identity);
+      if (error.status === 409) {
+        await refresh();
+        throw new Error(
+          `${error.message} Der Arbeitsstand wurde neu geladen. Bitte die Eingaben prüfen und erneut senden.`,
+        );
+      }
+      if (error.status === 401 || error.status === 403) csrfToken = null;
+      if (error.network) {
+        connected = false;
+        setError(
+          `${error.message} Die Befehlsannahme ist unklar. Ein erneuter identischer Auftrag verwendet dieselbe Befehlskennung.`,
+        );
+      }
+      throw error;
+    } finally {
+      busy = false;
+      render();
+    }
+  }
+
+  function empty(title, text, action) {
+    return el(
+      "div",
+      "empty-state",
+      el("h3", "", title),
+      el("p", "", text),
+      action,
+    );
+  }
+  function panel(title, body, subtitle, action) {
+    return el(
+      "section",
+      "panel",
+      el(
+        "div",
+        "panel-heading",
+        el(
+          "div",
+          "",
+          el("h2", "", title),
+          subtitle ? el("p", "", subtitle) : null,
+        ),
+        action,
+      ),
+      body,
+    );
+  }
+  function sectionHeading(title, subtitle, action) {
+    return el(
+      "div",
+      "section-heading",
+      el(
+        "div",
+        "",
+        el("h2", "", title),
+        subtitle ? el("p", "", subtitle) : null,
+      ),
+      action,
+    );
+  }
+  function metric(label, value, detail) {
+    return el(
+      "div",
+      "metric",
+      el("p", "metric-label", label),
+      el("span", "metric-value", num(value)),
+      el("p", "metric-detail", detail),
+    );
+  }
+
+  function runControls() {
+    const run = snapshot.run;
+    if (!run) return null;
+    return el(
+      "div",
+      "button-row run-controls",
+      button(
+        run.status === "paused" || run.status === "attention"
+          ? "Fortsetzen"
+          : "Starten",
+        () => simpleCommand("start", {}, "Lauf gestartet."),
+        "button button-primary",
+        !canWrite() || !["ready", "paused", "attention"].includes(run.status),
+      ),
+      button(
+        "Pausieren",
+        () =>
+          simpleCommand(
+            "pause",
+            {},
+            "Neue Aufgaben pausiert. Aktive Arbeit wird am sicheren Übergabepunkt beendet.",
+          ),
+        "button button-subtle",
+        !canWrite() || run.status !== "running",
+      ),
+      button(
+        "Abbrechen",
+        showCancelDialog,
+        "button button-danger",
+        !canWrite() || run.status === "cancelled",
+      ),
+    );
+  }
+
+  async function simpleCommand(name, payload, success) {
+    try {
+      await command(name, payload);
+      notice(success);
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+
+  function overview() {
+    const run = snapshot.run;
+    const running = activeTasks();
+    const queued = snapshot.tasks.filter((task) => task.status === "queued");
+    const awaiting = snapshot.tasks.filter(
+      (task) => task.status === "submitted",
+    );
+    const issues = snapshot.tasks.filter((task) =>
+      ["failed", "stale", "changes_requested"].includes(task.status),
+    );
+    const accepted = snapshot.tasks.filter(
+      (task) => task.status === "accepted",
+    );
+    const hero = run
+      ? el(
+          "section",
+          "run-panel",
+          el(
+            "div",
+            "",
+            el("p", "eyebrow", "Aktueller Studiolauf"),
+            statusBadge(run.status, runNames),
+            el("h2", "", run.name),
+            el(
+              "p",
+              "run-description",
+              run.reason ||
+                "Aufträge, Eingaben und Ergebnisse sind an diesen Lauf gebunden.",
+            ),
+            el(
+              "div",
+              "run-meta",
+              el("span", "", `Aktive Laufzeit ${duration(run.activeMs)}`),
+              el("span", "", `${run.limits.concurrency} parallele Aufträge`),
+              el(
+                "span",
+                "",
+                `Grenze ${run.limits.maxTasks} Aufträge / ${duration(run.limits.maxMinutes * 60000)}`,
+              ),
+            ),
+          ),
+          runControls(),
+        )
+      : el(
+          "section",
+          "run-panel",
+          el(
+            "div",
+            "",
+            el("p", "eyebrow", "NETGRID Designstudio"),
+            el("h2", "", "Der nächste Entwurf beginnt hier."),
+            el(
+              "p",
+              "run-description",
+              "Lege einen begrenzten Studiolauf an und verteile konkrete Prüf- oder Entwurfsaufträge an das Team.",
+            ),
+          ),
+          button(
+            "Ersten Lauf anlegen",
+            showRunDialog,
+            "button button-primary",
+            !canWrite(),
+          ),
+        );
+    const liveList = running.length
+      ? taskList(running)
+      : empty(
+          "Keine aktive Bearbeitung",
+          queued.length
+            ? `${num(queued.length)} Aufgaben warten auf ihre Ausführung oder Abhängigkeiten.`
+            : "Neue Aufträge werden hier sichtbar, sobald ein Agent sie übernimmt.",
+          snapshot.run
+            ? button(
+                "Auftrag erstellen",
+                () => showTaskDialog(),
+                "button button-subtle",
+                !canWrite(),
+              )
+            : null,
+        );
+    const taskIssues = [...issues, ...awaiting].slice(0, 6);
+    const attention = taskIssues.length
+      ? taskList(taskIssues)
+      : empty(
+          "Kein offener Eingriff",
+          "Sperrgründe, fehlgeschlagene Aufträge und vorgelegte Ergebnisse werden hier gesammelt.",
+        );
+    const capabilities = el(
+      "div",
+      "panel-body",
+      snapshot.capabilities.map((capability) =>
+        el(
+          "div",
+          "capability",
+          el(
+            "div",
+            "capability-title",
+            el("h3", "", capability.name),
+            badge(
+              capability.available ? "Verfügbar" : "Noch nicht angebunden",
+              capability.available ? "green" : "neutral",
+            ),
+          ),
+          el("p", "", capability.reason),
+        ),
+      ),
+    );
+    return el(
+      "div",
+      "",
+      hero,
+      setSummary(),
+      el(
+        "div",
+        "metric-grid",
+        metric(
+          "Kartenkandidaten",
+          snapshot.cards.length,
+          "Importierter Entwurfsbestand",
+        ),
+        metric(
+          "In Bearbeitung",
+          running.length,
+          `${num(queued.length)} Aufgaben eingeplant`,
+        ),
+        metric(
+          "Ergebnisse vorgelegt",
+          awaiting.length,
+          `${num(accepted.length)} Reviews angenommen`,
+        ),
+        metric(
+          "Prüfung erforderlich",
+          issues.length,
+          "Fehler, Rückgaben oder veraltete Eingaben",
+        ),
+      ),
+      el(
+        "div",
+        "two-columns",
+        el(
+          "div",
+          "stack",
+          panel(
+            "Aktive Arbeit",
+            liveList,
+            "Konkrete Aufträge und letzter bestätigter Stand",
+            button(
+              "Alle Aufträge",
+              () => navigate("team"),
+              "button button-small button-subtle",
+            ),
+          ),
+          panel("Aufmerksamkeit", attention, "Ergebnisse und offene Eingriffe"),
+        ),
+        el(
+          "div",
+          "stack",
+          panel(
+            "Werkzeugstand",
+            capabilities,
+            "Die tatsächlich angebundenen Fähigkeiten",
+          ),
+          usagePanel(),
+        ),
+      ),
+      el(
+        "div",
+        "section-gap",
+        panel(
+          "Zuletzt im Studio",
+          eventList(recentEvents(snapshot.events, 5)),
+          "Letzte fünf gespeicherte Aktionen · neueste zuerst",
+          button(
+            "Verlauf öffnen",
+            () => navigate("events"),
+            "button button-small button-subtle",
+          ),
+        ),
+      ),
+      el(
+        "p",
+        "info-line",
+        "Entwurfsreviews und Namensprüfungen sind theoretische Beurteilungen. Spielbarkeit, KI-Nutzbarkeit und Balance durch Partien benötigen eigene Nachweise.",
+      ),
+    );
+  }
+
+  function usagePanel() {
+    const run = snapshot.run;
+    if (!run)
+      return panel(
+        "Laufgrenzen & Verbrauch",
+        empty(
+          "Noch kein Lauf",
+          "Laufzeit, Parallelität und Verbrauch werden mit einem Studiolauf gebunden.",
+        ),
+      );
+    const total = run.usage.input + run.usage.output;
+    return panel(
+      "Laufgrenzen & Verbrauch",
+      el(
+        "div",
+        "panel-body",
+        definitions([
+          ["Erfasste Tokens", num(total)],
+          [
+            "Eingabe / Ausgabe",
+            `${num(run.usage.input)} / ${num(run.usage.output)}`,
+          ],
+          ["Davon Eingabe im Cache", num(run.usage.cached)],
+          [
+            "Tokengrenze",
+            run.limits.tokenBudget === null
+              ? "Keine gesonderte Grenze gesetzt"
+              : num(run.limits.tokenBudget),
+          ],
+          [
+            "Aktive Laufzeit",
+            `${duration(run.activeMs)} / ${duration(run.limits.maxMinutes * 60000)}`,
+          ],
+        ]),
+        el(
+          "p",
+          "info-line",
+          "Verbrauch laufender Modellaufrufe kann erst nach deren Abschluss vollständig erfasst werden. Es werden keine Eurokosten geschätzt.",
+        ),
+      ),
+    );
+  }
+
+  function setReviewTasks() {
+    return snapshot.tasks.filter(
+      (task) => task.roleId === "set-reviewer" && task.cardId === null,
+    );
+  }
+
+  function setSummary() {
+    const tasks = setReviewTasks();
+    const latest = tasks.at(-1);
+    const brief = snapshot.setBrief;
+    return el(
+      "section",
+      "set-summary",
+      el(
+        "div",
+        "",
+        el("p", "eyebrow", "Gemeinsame Setlinie"),
+        el("h2", "", brief ? brief.title : "Setbrief noch nicht übermittelt"),
+        el(
+          "p",
+          "text-small text-muted",
+          latest
+            ? `Globale Setprüfung: ${taskNames[latest.status] || latest.status}. Einzelreviews werden im Gesamtzusammenhang beurteilt.`
+            : "Eine unabhängige globale Prüfung des Sets liegt noch nicht vor.",
+        ),
+      ),
+      button(
+        "Setlinie öffnen",
+        () => navigate("setline"),
+        "button button-subtle",
+      ),
+    );
+  }
+
+  function setlineView() {
+    const brief = snapshot.setBrief;
+    if (
+      !brief ||
+      typeof brief.body !== "string" ||
+      typeof brief.hash !== "string"
+    ) {
+      return el(
+        "section",
+        "panel",
+        empty(
+          "Setbrief nicht verfügbar",
+          "Der Controller hat keinen vollständigen gebundenen Setbrief übermittelt. Die globale Setlinie kann mit diesem Datenstand nicht angezeigt werden.",
+        ),
+      );
+    }
+    const tasks = setReviewTasks();
+    const latestTask = tasks.at(-1);
+    const latestResultTask = tasks
+      .filter((task) => task.result !== null)
+      .at(-1);
+    const corpus = snapshot.cards.filter((item) => item.side === "corp").length;
+    const runners = snapshot.cards.filter(
+      (item) => item.side === "runner",
+    ).length;
+    const groups = new Set(snapshot.cards.map((item) => item.group));
+    const globalComments = snapshot.events.filter(
+      (event) => event.type === "user.comment" && event.cardId === null,
+    );
+    const briefBody = el(
+      "div",
+      "panel-body",
+      el("pre", "source-text", brief.body),
+      el(
+        "div",
+        "source-binding",
+        el("p", "", brief.sourcePath),
+        el("p", "mono", `Setbrief ${brief.hash}`),
+      ),
+    );
+    const reviewBody = el("div", "panel-body");
+    if (latestTask)
+      reviewBody.append(
+        el(
+          "div",
+          "badges",
+          statusBadge(latestTask.status),
+          badge("Unabhängige Gesamtprüfung"),
+        ),
+      );
+    if (latestResultTask) {
+      const result = latestResultTask.result;
+      reviewBody.append(
+        el("p", "result-summary", result.summary),
+        el(
+          "div",
+          "badges",
+          statusBadge(result.verdict, verdictNames),
+          statusBadge(latestResultTask.status),
+        ),
+        el(
+          "p",
+          "task-subtitle",
+          `Ergebnisstand ${date(latestResultTask.updatedAt)}`,
+        ),
+      );
+      if (result.findings.length)
+        reviewBody.append(
+          el(
+            "div",
+            "result-section findings",
+            result.findings.map((finding) =>
+              findingNode(finding, latestResultTask),
+            ),
+          ),
+        );
+      if (result.proposal)
+        reviewBody.append(
+          el(
+            "div",
+            "result-section",
+            el("h3", "", "Vorschlag zur Setlinie"),
+            el(
+              "div",
+              "result-proposal",
+              el("h4", "", result.proposal.title),
+              el("pre", "source-text", result.proposal.body),
+              el("p", "", result.proposal.rationale),
+            ),
+          ),
+        );
+      reviewBody.append(
+        el(
+          "div",
+          "result-section",
+          el("h3", "", "Nächster Schritt"),
+          el("p", "", result.nextStep),
+        ),
+        el(
+          "div",
+          "section-gap",
+          button(
+            "Prüfauftrag öffnen",
+            () => showTaskDetail(latestResultTask.id),
+            "button button-subtle",
+          ),
+        ),
+      );
+    } else {
+      reviewBody.append(
+        empty(
+          "Gesamtprüfung noch offen",
+          latestTask
+            ? "Der globale Prüfauftrag ist eingeplant oder noch in Bearbeitung. Ein vollständiges Ergebnis liegt noch nicht vor."
+            : "Die unabhängige Setprüfung beurteilt die gemeinsame Mechanik, Überschneidungen, Gegenspiel und die gesamte Merklast.",
+        ),
+      );
+    }
+    return el(
+      "div",
+      "",
+      sectionHeading(
+        brief.title,
+        "Der gemeinsame Rahmen für alle Karten und Rollen.",
+        el(
+          "div",
+          "button-row",
+          button(
+            "Setweiter Kommentar",
+            () => showCommentDialog(null, "Setweiter Kommentar", brief.title),
+            "button button-subtle",
+            !canWrite() || !snapshot.run,
+          ),
+          button(
+            "Setprüfung beauftragen",
+            () => showTaskDialog(null, "set-reviewer"),
+            "button button-primary",
+            !canWrite() || !snapshot.run || !role("set-reviewer")?.executable,
+          ),
+        ),
+      ),
+      el(
+        "div",
+        "metric-grid",
+        metric(
+          "Kandidaten im Set",
+          snapshot.cards.length,
+          "Aktueller importierter Entwurfsbestand",
+        ),
+        metric("Korp-Karten", corpus, "Werkzeuge und Entscheidungen der Korp"),
+        metric(
+          "Runner-Karten",
+          runners,
+          "Werkzeuge und Entscheidungen des Runners",
+        ),
+        metric(
+          "Kandidatengruppen",
+          groups.size,
+          "Pilot sowie Redline / Override",
+        ),
+      ),
+      el(
+        "div",
+        "two-columns",
+        el(
+          "div",
+          "stack",
+          panel(
+            "Gemeinsamer Setbrief",
+            briefBody,
+            "Ziele, Grenzen und übergreifende Gestaltungsregeln",
+          ),
+          panel(
+            "Setweite Kommentare",
+            eventList(recentEvents(globalComments, 12)),
+            "Gebundene Richtungsvorgaben · neueste zuerst",
+          ),
+        ),
+        el(
+          "div",
+          "stack",
+          panel(
+            "Jüngste globale Setprüfung",
+            reviewBody,
+            "Einwände und Empfehlungen zum Zusammenhang aller Karten",
+          ),
+          panel(
+            "Aufträge zur Gesamtprüfung",
+            tasks.length
+              ? taskList([...tasks].reverse())
+              : empty(
+                  "Noch kein globaler Prüfauftrag",
+                  "Die vorbereitete Prüfrunde enthält eine unabhängige Setprüfung.",
+                ),
+            "Aufgaben und ihre Ergebnisstände",
+            button(
+              "Auftragsübersicht",
+              () => navigate("team"),
+              "button button-small button-subtle",
+            ),
+          ),
+          panel(
+            "Zusammensetzung",
+            el(
+              "div",
+              "panel-body",
+              definitions(
+                [...groups].map((group) => [
+                  groupLabel(group),
+                  `${num(snapshot.cards.filter((item) => item.group === group).length)} Kandidaten`,
+                ]),
+              ),
+            ),
+            "Vorhandene redaktionelle Kandidatengruppen",
+          ),
+        ),
+      ),
+      el(
+        "p",
+        "info-line",
+        "Ein plausibler Einzelentwurf genügt für die Setabnahme nicht. Die globale Prüfung untersucht gemeinsame Entscheidungen, Dopplungen, Gegenmittel und Komplexität; Spieltests und menschliche Rückmeldung bleiben eigene Nachweise.",
+      ),
+    );
+  }
+
+  function definitions(items) {
+    return el(
+      "dl",
+      "definition-list",
+      items.flatMap(([label, value]) => [
+        el("dt", "", label),
+        el("dd", "", value),
+      ]),
+    );
+  }
+
+  function taskList(tasks) {
+    return el(
+      "ul",
+      "row-list",
+      tasks.map((task) => el("li", "", makeTaskRow(task))),
+    );
+  }
+
+  function taskTouchesCard(task, cardId) {
+    return (
+      task.cardId === cardId ||
+      (Array.isArray(task.reviewOf) &&
+        task.reviewOf.some((taskId) =>
+          snapshot.tasks.some(
+            (reviewed) => reviewed.id === taskId && reviewed.cardId === cardId,
+          ),
+        ))
+    );
+  }
+
+  function makeTaskRow(task) {
+    const node = button(
+      "",
+      () => showTaskDetail(task.id),
+      "list-row list-row-button",
+    );
+    node.append(
+      el(
+        "div",
+        "",
+        el("p", "list-row-title", roleLabel(task.roleId)),
+        el("p", "list-row-detail", cardLabel(task.cardId)),
+        el("p", "list-row-detail", task.objective),
+      ),
+      statusBadge(task.status),
+    );
+    return node;
+  }
+
+  function cardsView() {
+    if (selectedCardId) {
+      const item = card(selectedCardId);
+      if (item) return cardDetail(item);
+      selectedCardId = null;
+    }
+    const search = input(
+      "text",
+      "Karte oder Kennung suchen",
+      cardSearch,
+      "card-search",
+    );
+    search.addEventListener("input", () => {
+      cardSearch = search.value;
+      render();
+    });
+    const side = select(
+      [
+        ["all", "Alle Seiten"],
+        ["corp", "Korp"],
+        ["runner", "Runner"],
+      ],
+      cardSide,
+      "card-side",
+    );
+    side.addEventListener("change", () => {
+      cardSide = side.value;
+      render();
+    });
+    const group = select(
+      [
+        ["all", "Alle Gruppen"],
+        ["pilot", "Pilotgruppe"],
+        ["redline-override", "Redline / Override"],
+      ],
+      cardGroup,
+      "card-group",
+    );
+    group.addEventListener("change", () => {
+      cardGroup = group.value;
+      render();
+    });
+    const filtered = snapshot.cards.filter(
+      (item) =>
+        (cardSide === "all" || item.side === cardSide) &&
+        (cardGroup === "all" || item.group === cardGroup) &&
+        `${item.id} ${item.title}`
+          .toLocaleLowerCase("de")
+          .includes(cardSearch.toLocaleLowerCase("de")),
+    );
+    return el(
+      "div",
+      "",
+      sectionHeading(
+        "Kandidaten im Studio",
+        `${num(snapshot.cards.length)} Karten · ${num(filtered.length)} in dieser Ansicht`,
+      ),
+      el(
+        "div",
+        "filters",
+        filterField("Suche", search),
+        filterField("Seite", side),
+        filterField("Kandidatengruppe", group),
+      ),
+      filtered.length
+        ? el("div", "card-grid", filtered.map(cardTile))
+        : el(
+            "section",
+            "panel",
+            empty(
+              "Keine passenden Karten",
+              "Passe Suche oder Filter an. Der importierte Bestand bleibt unverändert.",
+            ),
+          ),
+      el(
+        "p",
+        "info-line",
+        "Die Galerie zeigt gebundene Entwürfe. Ein angenommenes Review übernimmt keine Karte automatisch in den spielbaren Kartenpool.",
+      ),
+    );
+  }
+
+  function cardTile(item) {
+    const tasks = snapshot.tasks.filter((task) =>
+      taskTouchesCard(task, item.id),
+    );
+    const tile = button(
+      "",
+      () => {
+        selectedCardId = item.id;
+        render();
+        $("#main").focus();
+      },
+      "card-tile",
+    );
+    tile.dataset.side = item.side;
+    tile.append(
+      el(
+        "div",
+        "card-tile-banner",
+        el("span", "card-id", item.id),
+        el("span", "card-side", item.side === "corp" ? "KORP" : "RUNNER"),
+      ),
+      el(
+        "div",
+        "card-tile-body",
+        el("h3", "", item.title),
+        el(
+          "p",
+          "card-tile-subtitle",
+          `${groupLabel(item.group)} · Fassung ${item.revision}`,
+        ),
+        el(
+          "div",
+          "badges",
+          badge(
+            `Regeln: ${gateLabel(item.gates.rules)}`,
+            gateTone(item.gates.rules),
+          ),
+          badge(
+            `Balance: ${gateLabel(item.gates.balance)}`,
+            gateTone(item.gates.balance),
+          ),
+        ),
+        el(
+          "div",
+          "card-tile-foot",
+          el("span", "", `${num(tasks.length)} Aufträge`),
+          el(
+            "span",
+            "",
+            `${num(tasks.filter((task) => task.status === "running").length)} aktiv`,
+          ),
+        ),
+      ),
+    );
+    return tile;
+  }
+
+  function gateLabel(value) {
+    const labels = {
+      open: "Offen",
+      pending: "Offen",
+      passed: "Geprüft",
+      pass: "Geprüft",
+      accepted: "Geprüft",
+      not_implemented: "Nicht implementiert",
+      not_tested: "Nicht getestet",
+      not_evaluated: "Nicht bewertet",
+      unknown: "Ungeklärt",
+      missing: "Fehlt",
+      stale: "Veraltet",
+      failed: "Fehlgeschlagen",
+      draft: "Entwurf",
+      review: "Im Review",
+      proposed: "Vorgeschlagen",
+    };
+    return labels[value] || value;
+  }
+  function gateTone(value) {
+    return ["passed", "pass", "accepted"].includes(value)
+      ? "green"
+      : ["failed", "blocked"].includes(value)
+        ? "red"
+        : ["stale", "review"].includes(value)
+          ? "amber"
+          : "neutral";
+  }
+
+  function cardDetail(item) {
+    const tasks = snapshot.tasks.filter((task) =>
+      taskTouchesCard(task, item.id),
+    );
+    const relatedEvents = snapshot.events.filter(
+      (event) =>
+        event.cardId === item.id ||
+        tasks.some((task) => task.id === event.taskId),
+    );
+    const context = el(
+      "details",
+      "context-details",
+      el("summary", "", "Gemeinsamen Entwurfskontext anzeigen"),
+      el("pre", "source-text", item.context),
+    );
+    const originalSource = el(
+      "details",
+      "original-source",
+      el("summary", "", "Originaldokument anzeigen"),
+      el("pre", "source-text", item.body),
+      context,
+    );
+    const sourceBody = el(
+      "div",
+      "panel-body",
+      originalSource,
+      el(
+        "div",
+        "source-binding",
+        el("p", "", `${item.sourcePath}:${item.sourceLine}`),
+        el("p", "mono", `Karte ${item.hash}`),
+        el("p", "mono", `Quelle ${item.sourceHash}`),
+      ),
+    );
+    const language = select(
+      [
+        ["de", "Deutsch"],
+        ["en", "English"],
+      ],
+      cardLocale,
+      "card-text-language",
+    );
+    language.addEventListener("change", () => {
+      cardLocale = language.value;
+      render();
+    });
+    const localized = item.texts?.[cardLocale];
+    const localizedBody = localized
+      ? el("div", "panel-body", localeTextNode(localized))
+      : el(
+          "div",
+          "panel-body",
+          el(
+            "div",
+            "locale-missing",
+            el(
+              "h3",
+              "",
+              cardLocale === "en"
+                ? "Englischer Kartentext fehlt"
+                : "Deutscher Kartentext fehlt",
+            ),
+            el(
+              "p",
+              "",
+              "Für diese Sprache ist noch keine gebundene Textfassung vorhanden. Ein zweisprachiger Textauftrag kann einen überprüfbaren Vorschlag liefern.",
+            ),
+          ),
+        );
+    const gatesBody = el(
+      "div",
+      "panel-body",
+      el(
+        "div",
+        "gates",
+        Object.entries(item.gates).map(([key, value]) =>
+          el(
+            "div",
+            "gate",
+            el("span", "", gateNames[key] || key),
+            badge(gateLabel(value), gateTone(value)),
+          ),
+        ),
+      ),
+    );
+    const mainColumn = el(
+      "div",
+      "stack",
+      panel(
+        "Kartentext",
+        localizedBody,
+        "Getrennte Sprachfassungen des neuen Entwurfs",
+        filterField("Sprache des Kartentexts", language),
+      ),
+      panel(
+        "Quellakte und Bindungen",
+        sourceBody,
+        "Regeln und Begründungen aus der importierten Quelle",
+      ),
+      panel(
+        "Aufträge & Reviews",
+        tasks.length
+          ? taskList([...tasks].reverse())
+          : empty(
+              "Noch kein Kartenreview",
+              "Erstelle einen konkreten Auftrag für eine der Design- oder Prüfrollen.",
+            ),
+      ),
+    );
+    const sideColumn = el(
+      "div",
+      "stack",
+      panel(
+        "Getrennte Prüfstände",
+        gatesBody,
+        "Jeder Nachweis hat eine eigene Aussagekraft",
+      ),
+      panel(
+        "Kartenverlauf",
+        eventList(recentEvents(relatedEvents, 6)),
+        "Zugeordnete Aktivitäten · neueste zuerst",
+      ),
+    );
+    return el(
+      "div",
+      "",
+      button(
+        "Zur Kartenübersicht",
+        () => {
+          selectedCardId = null;
+          render();
+        },
+        "button button-small button-subtle",
+      ),
+      el(
+        "div",
+        "detail-header",
+        el(
+          "div",
+          "",
+          el(
+            "div",
+            "badges",
+            badge(item.id),
+            badge(item.side === "corp" ? "Korp" : "Runner"),
+            badge(groupLabel(item.group)),
+          ),
+          el("h2", "", item.title),
+          el(
+            "p",
+            "detail-meta",
+            `Entwurfsfassung ${item.revision} · ${num(tasks.length)} zugeordnete Aufträge`,
+          ),
+        ),
+        el(
+          "div",
+          "button-row",
+          button(
+            "Auftrag erstellen",
+            () => showTaskDialog(item.id),
+            "button button-primary",
+            !canWrite() || !snapshot.run,
+          ),
+          button(
+            "DE/EN-Texte prüfen",
+            () => showTaskDialog(item.id, "rules-editor", "localization"),
+            "button button-subtle",
+            !canWrite() || !snapshot.run || !role("rules-editor")?.executable,
+          ),
+          button(
+            "Kommentar",
+            () => showCommentDialog(item.id),
+            "button button-subtle",
+            !canWrite(),
+          ),
+        ),
+      ),
+      el("div", "two-columns", mainColumn, sideColumn),
+      el(
+        "p",
+        "info-line",
+        "Überarbeitungen in Agentenergebnissen sind ausdrücklich Vorschläge. Quelltext und vorgeschlagene Fassung werden getrennt angezeigt; eine theoretische Beurteilung belegt keine Spielstärke.",
+      ),
+    );
+  }
+
+  function teamView() {
+    const stateSelect = select(
+      [["all", "Alle Aufträge"], ...Object.entries(taskNames)],
+      taskFilter,
+      "task-filter",
+    );
+    stateSelect.setAttribute("aria-label", "Aufträge nach Status filtern");
+    stateSelect.addEventListener("change", () => {
+      taskFilter = stateSelect.value;
+      render();
+    });
+    const tasks = snapshot.tasks.filter(
+      (task) => taskFilter === "all" || task.status === taskFilter,
+    );
+    return el(
+      "div",
+      "",
+      sectionHeading(
+        "Fachrollen im Studio",
+        "Aufgaben werden innerhalb der eingestellten Parallelität ausgeführt.",
+        button(
+          "Auftrag erstellen",
+          () => showTaskDialog(),
+          "button button-primary",
+          !canWrite() || !snapshot.run,
+        ),
+      ),
+      el("div", "team-grid", snapshot.roles.map(roleTile)),
+      el(
+        "div",
+        "section-gap",
+        sectionHeading(
+          "Auftragsübersicht",
+          `${num(tasks.length)} Aufträge in dieser Ansicht`,
+          stateSelect,
+        ),
+        el("section", "panel", taskTable(tasks)),
+      ),
+      el(
+        "p",
+        "info-line",
+        "Ein Heartbeat belegt die Verfügbarkeit des Controllers. Inhaltlicher Fortschritt wird durch beobachtete Aktivitäten und vorgelegte Ergebnisse sichtbar.",
+      ),
+    );
+  }
+
+  function roleTile(item) {
+    const tasks = snapshot.tasks.filter((task) => task.roleId === item.id);
+    const running = tasks.filter((task) => task.status === "running");
+    const queued = tasks.filter((task) => task.status === "queued");
+    const latest = tasks.at(-1);
+    const label = running.length
+      ? `${running.length} aktiv`
+      : !item.executable
+        ? "Noch nicht ausführbar"
+        : queued.length
+          ? `${queued.length} eingeplant`
+          : item.id === "review-acceptance"
+            ? "Automatische Abnahme"
+            : "Bereit";
+    const assignment = running[0] || latest;
+    return el(
+      "article",
+      "panel role-tile",
+      badge(label, running.length ? "blue" : "neutral"),
+      el("h3", "", item.name),
+      el("p", "role-description", item.description),
+      item.execution
+        ? el(
+            "p",
+            "text-small text-muted",
+            `${item.execution.model} · ${item.execution.reasoningEffort} · für neue Aufträge`,
+          )
+        : null,
+      item.id === "review-acceptance"
+        ? el(
+            "p",
+            "info-line",
+            "Automatisch für eingereichte Ergebnisse; diese Rolle wird nicht frei beauftragt.",
+          )
+        : null,
+      el(
+        "div",
+        "role-assignment",
+        assignment
+          ? [
+              button(
+                cardLabel(assignment.cardId),
+                () => showTaskDetail(assignment.id),
+                "",
+              ),
+              el(
+                "p",
+                "",
+                `${taskNames[assignment.status] || assignment.status} · ${date(assignment.lastActivityAt || assignment.updatedAt)}`,
+              ),
+            ]
+          : el("p", "", "Noch kein Auftrag zugeordnet."),
+      ),
+    );
+  }
+
+  function runsView() {
+    const runs = [
+      snapshot.run,
+      ...(snapshot.previousRuns || []).slice().reverse(),
+    ].filter(Boolean);
+    return el(
+      "div",
+      "",
+      sectionHeading(
+        "Gespeicherte Läufe",
+        "Ziele, Ergebnisse und gemessener Verbrauch bleiben über Arbeitsrunden hinweg nachvollziehbar.",
+      ),
+      runs.length
+        ? el(
+            "div",
+            "findings",
+            runs.map((run) =>
+              el(
+                "article",
+                "panel",
+                el(
+                  "div",
+                  "badges",
+                  statusBadge(run.status, runNames),
+                  run.id === snapshot.run?.id
+                    ? badge("Aktueller Lauf", "blue")
+                    : null,
+                ),
+                el("h3", "", run.name),
+                definitions([
+                  ["Angelegt", date(run.createdAt)],
+                  [
+                    "Aktive Zeit",
+                    `${Math.round(run.activeMs / 60000)} Minuten`,
+                  ],
+                  ["Gemessene Tokens", num(run.usage.input + run.usage.output)],
+                ]),
+                run.reason ? el("p", "info-line", run.reason) : null,
+                button(
+                  "Laufakte öffnen",
+                  () => void showRunDetail(run.id),
+                  "button button-subtle",
+                  !connected,
+                ),
+              ),
+            ),
+          )
+        : empty("Noch kein Lauf", "Ein angelegter Lauf erscheint hier."),
+    );
+  }
+
+  async function showRunDetail(id) {
+    try {
+      const detail = await request(`/api/runs/${encodeURIComponent(id)}`);
+      const node = dialog(detail.run.name, true);
+      const body = el(
+        "div",
+        "dialog-body",
+        statusBadge(detail.run.status, runNames),
+        definitions([
+          ["Laufkennung", detail.run.id],
+          ["Angelegt", date(detail.run.createdAt)],
+          ["Aufträge", num(detail.tasks.length)],
+          ["Gemessene Eingabetokens", num(detail.run.usage.input)],
+          ["Davon aus Cache", num(detail.run.usage.cached)],
+          ["Gemessene Ausgabetokens", num(detail.run.usage.output)],
+        ]),
+        el(
+          "p",
+          "info-line",
+          "Diese Akte zeigt gespeicherte Arbeit. Ihre Ergebnisse gelten für die jeweils gebundene Eingabefassung.",
+        ),
+      );
+      if (detail.setBrief)
+        body.append(
+          el(
+            "details",
+            "result-section",
+            el("summary", "", "Erster gebundener Setbrief dieses Laufs"),
+            el("p", "mono", detail.setBrief.hash),
+            el("pre", "source-text", detail.setBrief.body),
+          ),
+        );
+      for (const task of detail.tasks) {
+        const observed = task.execution?.observed;
+        body.append(
+          el(
+            "details",
+            "result-section",
+            el(
+              "summary",
+              "",
+              `${roleLabel(task.roleId)}${task.cardId ? ` · ${task.cardId}` : ""} · ${taskNames[task.status] || task.status}`,
+            ),
+            el("p", "result-summary", task.objective),
+            definitions([
+              ["Auftrag", task.id],
+              ["Versuch", task.attempt],
+              ["Eingabebindung", task.inputHash],
+              ["Sitzung", task.sessionId || "Nicht zugeordnet"],
+              [
+                "Gebundene Ausführung",
+                task.execution
+                  ? `${task.execution.requested.model} · ${task.execution.requested.reasoningEffort}`
+                  : "Keine erfasste Modellbindung",
+              ],
+              [
+                "Konfigurationsquelle",
+                task.execution
+                  ? task.execution.requested.source
+                  : "Nicht erfasst",
+              ],
+              [
+                "Beobachtete Ausführung",
+                observed
+                  ? `${observed.model} · ${observed.reasoningEffort}`
+                  : "Kein erfasster Ausführungsnachweis",
+              ],
+            ]),
+            task.result
+              ? [
+                  el("p", "", task.result.summary),
+                  el(
+                    "details",
+                    "section-gap",
+                    el("summary", "", "Vollständiges gespeichertes Ergebnis"),
+                    el(
+                      "pre",
+                      "source-text",
+                      JSON.stringify(task.result, null, 2),
+                    ),
+                  ),
+                ]
+              : null,
+            task.acceptance
+              ? el(
+                  "p",
+                  "info-line",
+                  `Unabhängige Abnahme: ${task.acceptance.decision === "accept" ? "Angenommen" : task.acceptance.decision === "blocked" ? "Prüfgrundlage unzureichend; kein Autorenversuch" : "Überarbeitung verlangt"} · ${task.acceptance.reason}`,
+                )
+              : null,
+            task.error
+              ? el(
+                  "p",
+                  "form-error",
+                  `${task.error.code}: ${task.error.message}`,
+                )
+              : null,
+          ),
+        );
+      }
+      node.append(body);
+      node.showModal();
+    } catch (error) {
+      setError(error.message);
+    }
+  }
+
+  function taskTable(tasks) {
+    if (!tasks.length)
+      return empty(
+        "Keine Aufträge in dieser Ansicht",
+        "Neue Aufgaben, Ergebnisse und Wiederholungen erscheinen hier mit ihrem gebundenen Eingabestand.",
+      );
+    return el(
+      "div",
+      "table-wrap",
+      el(
+        "table",
+        "",
+        el(
+          "thead",
+          "",
+          el(
+            "tr",
+            "",
+            ["Auftrag", "Rolle", "Status", "Letzte Aktivität"].map((title) =>
+              el("th", "", title),
+            ),
+          ),
+        ),
+        el(
+          "tbody",
+          "",
+          [...tasks].reverse().map((task) =>
+            el(
+              "tr",
+              "",
+              el(
+                "td",
+                "",
+                button(
+                  task.objective,
+                  () => showTaskDetail(task.id),
+                  "task-title",
+                ),
+                el(
+                  "p",
+                  "task-subtitle",
+                  `${cardLabel(task.cardId)} · Versuch ${task.attempt}`,
+                ),
+              ),
+              el("td", "", roleLabel(task.roleId)),
+              el("td", "", statusBadge(task.status)),
+              el(
+                "td",
+                "timestamp",
+                date(task.lastActivityAt || task.updatedAt),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  function qualityView() {
+    const qualityTasks = snapshot.tasks.filter((task) =>
+      isQualityRole(task.roleId),
+    );
+    const findings = qualityTasks.flatMap((task) =>
+      task.result
+        ? task.result.findings.map((finding) => ({ task, finding }))
+        : [],
+    );
+    const qualityRole = snapshot.roles.find((item) => isQualityRole(item.id));
+    const counts = (severity) =>
+      findings.filter((item) => item.finding.severity === severity).length;
+    return el(
+      "div",
+      "",
+      sectionHeading(
+        "Die Umgebung steht selbst auf dem Prüfstand.",
+        "Zuverlässigkeit, Zusammenarbeit, Monitoring und begründeter Aufwand.",
+        button(
+          "Umgebung prüfen lassen",
+          () => showTaskDialog(null, qualityRole?.id),
+          "button button-primary",
+          !canWrite() || !snapshot.run || !qualityRole,
+        ),
+      ),
+      el(
+        "div",
+        "metric-grid",
+        metric(
+          "Qualitätsaufträge",
+          qualityTasks.length,
+          "Aufträge an die unabhängige Rolle",
+        ),
+        metric(
+          "Kritische Befunde",
+          counts("critical"),
+          "Gespeicherte Befunde dieser Prüfrunde",
+        ),
+        metric(
+          "Wesentliche Befunde",
+          counts("major"),
+          "Konkrete Verbesserungsansätze",
+        ),
+        metric(
+          "Weitere Vorschläge",
+          counts("minor") + counts("idea"),
+          "Korrekturen und Entwicklungsideen",
+        ),
+      ),
+      el(
+        "div",
+        "two-columns",
+        panel(
+          "Befunde & Vorschläge",
+          findings.length
+            ? el(
+                "div",
+                "panel-body findings",
+                findings.map(({ task, finding }) => findingNode(finding, task)),
+              )
+            : empty(
+                "Noch keine Qualitätsbefunde",
+                "Ein Qualitätsauftrag untersucht den tatsächlichen Zustand der Umgebung. Ergebnisse erscheinen mit Beobachtung, Beleg und Empfehlung.",
+              ),
+        ),
+        el(
+          "div",
+          "stack",
+          panel(
+            "Prüfaufträge",
+            qualityTasks.length
+              ? taskList([...qualityTasks].reverse())
+              : empty(
+                  "Unabhängige Prüfung bereit",
+                  "Die Qualitätsrolle kann auch Aufgabenverteilung und Übergaben des Koordinators hinterfragen.",
+                ),
+          ),
+          panel(
+            "Prüfprinzip",
+            el(
+              "div",
+              "panel-body",
+              el(
+                "p",
+                "text-small text-muted",
+                "Verbesserungen brauchen einen beobachteten Anlass und einen überprüfbaren Nutzen. Die Rolle kann Ursachen-Fixes vorschlagen; ihre eigenen Änderungen erhalten eine unabhängige Abnahme.",
+              ),
+              el(
+                "p",
+                "info-line",
+                "Ein angenommener Vorschlag ist noch kein Nachweis, dass die technische Änderung umgesetzt wurde.",
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  function findingNode(finding, task) {
+    return el(
+      "article",
+      "finding",
+      el(
+        "div",
+        "badges",
+        statusBadge(finding.severity, severityNames),
+        badge(finding.category),
+      ),
+      el("h3", "", finding.observation),
+      el("span", "finding-label", "Beleg"),
+      el("p", "", finding.evidence),
+      el("span", "finding-label", "Empfehlung"),
+      el("p", "", finding.recommendation),
+      task
+        ? el(
+            "div",
+            "section-gap",
+            button(
+              `${roleLabel(task.roleId)} · ${taskNames[task.status] || task.status}`,
+              () => showTaskDetail(task.id),
+              "button button-small button-subtle",
+            ),
+          )
+        : null,
+    );
+  }
+
+  function eventsView() {
+    return el(
+      "div",
+      "",
+      sectionHeading(
+        "Arbeitsverlauf",
+        `${num(snapshot.events.length)} gespeicherte Ereignisse im geladenen Ausschnitt · neueste zuerst`,
+      ),
+      el("section", "panel", eventList(recentEvents(snapshot.events))),
+      el(
+        "p",
+        "info-line",
+        "Der Verlauf zeigt gespeicherte Aktivitäten und ausdrücklich ausgegebene Ergebnisse. Fehler und Unterbrechungen bleiben sichtbar.",
+      ),
+    );
+  }
+
+  function recentEvents(events, limit = events.length) {
+    return [...events]
+      .sort((left, right) => right.id - left.id)
+      .slice(0, limit);
+  }
+
+  function eventList(events) {
+    if (!events.length)
+      return empty(
+        "Noch keine Ereignisse",
+        "Bestätigte Aktionen des Controllers und der Agenten werden hier sichtbar.",
+      );
+    return el(
+      "div",
+      "",
+      events.map((event) =>
+        el(
+          "div",
+          "event-row",
+          el("time", "timestamp", date(event.at)),
+          el(
+            "div",
+            "",
+            el("p", "event-message", event.message),
+            el("p", "event-type", event.type),
+          ),
+          event.taskId &&
+            snapshot.tasks.some((task) => task.id === event.taskId)
+            ? button(
+                "Auftrag",
+                () => showTaskDetail(event.taskId),
+                "button button-small button-subtle",
+              )
+            : null,
+        ),
+      ),
+    );
+  }
+
+  function render() {
+    if (!snapshot) {
+      updateConnection();
+      return;
+    }
+    const focused = document.activeElement;
+    const focusId = focused?.id;
+    const selection =
+      focused instanceof HTMLInputElement
+        ? [focused.selectionStart, focused.selectionEnd]
+        : null;
+    $("#page-title").textContent = viewNames[currentView];
+    $("#page-eyebrow").textContent = snapshot.run
+      ? snapshot.run.name
+      : "Arbeitsbereich";
+    for (const link of document.querySelectorAll("#navigation a")) {
+      if (link.dataset.view === currentView)
+        link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    $("#nav-card-count").textContent = num(snapshot.cards.length);
+    const activeCount = snapshot.tasks.filter(
+      (task) => task.status === "running" || task.status === "queued",
+    ).length;
+    $("#nav-task-count").textContent = activeCount ? num(activeCount) : "";
+    const views = {
+      overview,
+      setline: setlineView,
+      cards: cardsView,
+      team: teamView,
+      quality: qualityView,
+      events: eventsView,
+      runs: runsView,
+    };
+    $("#main").replaceChildren(views[currentView]());
+    updateConnection();
+    if (focusId && !$("#dialog-root dialog[open]")) {
+      const replacement = document.getElementById(focusId);
+      if (replacement) {
+        replacement.focus({ preventScroll: true });
+        if (
+          selection &&
+          replacement instanceof HTMLInputElement &&
+          replacement.type === "text"
+        )
+          replacement.setSelectionRange(selection[0], selection[1]);
+      }
+    }
+  }
+
+  function navigate(view) {
+    location.hash = view;
+  }
+  function route() {
+    const requested = location.hash.slice(1);
+    currentView = Object.hasOwn(viewNames, requested) ? requested : "overview";
+    if (currentView !== "cards") selectedCardId = null;
+    render();
+  }
+
+  function input(type, placeholder, value, id) {
+    const node = el("input");
+    node.type = type;
+    node.placeholder = placeholder;
+    if (value !== undefined) node.value = value;
+    if (id) node.id = id;
+    return node;
+  }
+  function select(items, value, id) {
+    const node = el("select");
+    for (const [key, label] of items) {
+      const option = el("option", "", label);
+      option.value = key;
+      node.append(option);
+    }
+    if (value !== undefined) node.value = value;
+    if (id) node.id = id;
+    return node;
+  }
+  function field(label, control, help) {
+    return el(
+      "label",
+      "form-field",
+      el("span", "", label),
+      control,
+      help ? el("small", "", help) : null,
+    );
+  }
+  function filterField(label, control) {
+    return el("label", "filter-field", el("span", "", label), control);
+  }
+
+  function dialog(title, wide = false) {
+    const node = el("dialog", `dialog${wide ? " dialog-wide" : ""}`);
+    const heading = el("h2", "", title);
+    heading.id = `dialog-${crypto.randomUUID()}`;
+    node.setAttribute("aria-labelledby", heading.id);
+    const close = button("×", () => node.close(), "dialog-close");
+    close.setAttribute("aria-label", "Dialog schließen");
+    node.append(el("div", "dialog-header", heading, close));
+    node.addEventListener("close", () => node.remove());
+    $("#dialog-root").append(node);
+    return node;
+  }
+
+  function formDialog(
+    title,
+    description,
+    content,
+    submitText,
+    onSubmit,
+    wide = false,
+  ) {
+    const node = dialog(title, wide);
+    const form = el("form");
+    const error = el("p", "form-error");
+    error.hidden = true;
+    error.setAttribute("role", "alert");
+    const body = el(
+      "div",
+      "dialog-body",
+      description ? el("p", "", description) : null,
+      content,
+      error,
+    );
+    const submit = el("button", "button button-primary", submitText);
+    submit.type = "submit";
+    form.append(
+      body,
+      el(
+        "div",
+        "dialog-actions",
+        button("Schließen", () => node.close(), "button button-subtle"),
+        submit,
+      ),
+    );
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      const buttons = [...node.querySelectorAll("button")];
+      buttons.forEach((item) => {
+        item.disabled = true;
+      });
+      const previousText = submit.textContent;
+      submit.textContent = "Wird übermittelt …";
+      try {
+        await onSubmit();
+        node.close();
+      } catch (failure) {
+        error.textContent = failure.message;
+        error.hidden = false;
+        buttons.forEach((item) => {
+          item.disabled = false;
+        });
+        submit.textContent = previousText;
+        error.scrollIntoView({ block: "nearest" });
+      }
+    });
+    node.append(form);
+    node.showModal();
+    return node;
+  }
+
+  function showRunDialog() {
+    const name = input(
+      "text",
+      "Zum Beispiel: Maintenance Window · Pilotprüfung",
+      "Maintenance Window · Pilotprüfung",
+    );
+    name.required = true;
+    name.maxLength = 160;
+    const concurrency = input("number", "", 2);
+    concurrency.min = "1";
+    concurrency.max = "3";
+    concurrency.required = true;
+    const maxTasks = input("number", "", 24);
+    maxTasks.min = "1";
+    maxTasks.max = "100";
+    maxTasks.required = true;
+    const maxMinutes = input("number", "", 30);
+    maxMinutes.min = "1";
+    maxMinutes.max = "2880";
+    maxMinutes.required = true;
+    const tokenBudget = input("number", "Optional", "");
+    tokenBudget.min = "1";
+    tokenBudget.step = "1";
+    const seed = input("checkbox");
+    seed.checked = snapshot.cards.length > 0;
+    seed.disabled = snapshot.cards.length === 0;
+    const seedCard = select(
+      snapshot.cards.map((item) => [item.id, `${item.id} · ${item.title}`]),
+    );
+    const seedOptions = el(
+      "div",
+      "",
+      field("Karte für die Prüfrunde", seedCard),
+      el(
+        "p",
+        "text-small text-muted",
+        "Acht Fachaufträge bereiten Designperspektiven, Regeln, Name, Koordination, globale Setprüfung und Studioqualität vor. Automatische unabhängige Abnahmen und erforderliche Überarbeitungen kommen innerhalb der Laufgrenzen hinzu.",
+      ),
+    );
+    function updateSeed() {
+      seedOptions.hidden = !seed.checked;
+      seedCard.disabled = !seed.checked;
+      maxTasks.min = seed.checked ? "16" : "1";
+    }
+    seed.addEventListener("change", updateSeed);
+    updateSeed();
+    const seedChoice = el(
+      "label",
+      "check-field",
+      seed,
+      el("span", "", "Kleine Prüfrunde vorbereiten"),
+    );
+    formDialog(
+      "Studiolauf anlegen",
+      "Binde einen überschaubaren Arbeitsumfang. Weitere Fachaufträge kannst du anschließend für diesen Lauf anlegen.",
+      el(
+        "div",
+        "",
+        field("Name des Laufs", name),
+        el(
+          "div",
+          "form-grid",
+          field(
+            "Parallele Aufträge",
+            concurrency,
+            "Zwischen 1 und 3 gleichzeitig.",
+          ),
+          field("Höchstens so viele Aufträge", maxTasks),
+          field("Aktive Laufzeit in Minuten", maxMinutes),
+          field(
+            "Tokengrenze",
+            tokenBudget,
+            "Optional; laufende Modellaufrufe können bereits Verbrauch erzeugen.",
+          ),
+        ),
+        seedChoice,
+        seedOptions,
+      ),
+      "Lauf anlegen",
+      async () => {
+        const payload = {
+          name: name.value.trim(),
+          limits: {
+            concurrency: Number(concurrency.value),
+            maxTasks: Number(maxTasks.value),
+            maxMinutes: Number(maxMinutes.value),
+            tokenBudget:
+              tokenBudget.value === "" ? null : Number(tokenBudget.value),
+          },
+        };
+        if (seed.checked) payload.seedCardId = seedCard.value;
+        await command("create_run", payload);
+        notice(
+          seed.checked
+            ? "Studiolauf mit kleiner Prüfrunde angelegt. Der Lauf kann jetzt gestartet werden."
+            : "Studiolauf angelegt. Nun können konkrete Aufträge eingeplant werden.",
+        );
+      },
+    );
+  }
+
+  function showTaskDialog(cardId, roleId, template) {
+    if (roleId === "review-acceptance") {
+      notice(
+        "Die unabhängige Ergebnisabnahme wird automatisch für eingereichte Ergebnisse beauftragt.",
+      );
+      return;
+    }
+    const roles = snapshot.roles.map((item) => [item.id, item.name]);
+    const roleSelect = select(roles, roleId);
+    for (const option of roleSelect.options)
+      if (option.value === "review-acceptance") {
+        option.disabled = true;
+        option.textContent = `${role(option.value).name} · automatisch`;
+      } else option.disabled = !role(option.value).executable;
+    const cardSelect = select(
+      [
+        ["", "Gesamtes Studio / kein Kartenbezug"],
+        ...snapshot.cards.map((item) => [
+          item.id,
+          `${item.id} · ${item.title}`,
+        ]),
+      ],
+      cardId === null ? "" : cardId,
+    );
+    const objective = el("textarea");
+    objective.required = true;
+    objective.maxLength = 12000;
+    objective.placeholder =
+      "Welche konkrete Frage soll die Rolle untersuchen? Welche Gegenprobe oder welches Ergebnis wird erwartet?";
+    objective.rows = 5;
+    if (roleId && isQualityRole(roleId))
+      objective.value =
+        "Prüfe den gebundenen Zustand der Arbeitsumgebung auf Zuverlässigkeit, klare Übergaben, sinnvolle Reviews und wahrheitsgemäßes Monitoring. Benenne beobachtete Probleme mit Belegen und priorisierte Verbesserungen.";
+    if (roleId === "set-reviewer")
+      objective.value =
+        "Prüfe den gebundenen Setbrief und den gesamten Kandidatenpool auf eine tragende gemeinsame Spielidee, Überschneidungen, wirksame Gegenmittel, eigenständige Seiten und vertretbare Gesamtkomplexität. Benenne konkrete Widersprüche, zu streichende oder zu vereinfachende Karten und die nötigen Gegenproben. Einzelreviews sind Eingaben, keine automatische Setabnahme.";
+    if (template === "localization")
+      objective.value =
+        "Prüfe und formuliere die Kartentexte dieses neuen Setkandidaten von Anfang an auf Deutsch und Englisch. Liefere localizations mit vollständigem de und en: title, subtitle (oder null) und rulesText. Beide Fassungen müssen dieselben präzisen Kosten, Ziele, Timingpunkte und Wirkungen ausdrücken. Berücksichtige Setbrief, Kartentyp und Namensregeln; eine bloße wörtliche Übersetzung genügt nicht. Kennzeichne offene Regelfragen. Keine Übernahme in Engine oder Quellkarte und keine Übersetzung bestehender alter Sets.";
+    const dependencies = input(
+      "text",
+      "Optional: Auftrags-IDs mit Komma trennen",
+      "",
+    );
+    const roleDescription = el("p", "text-small text-muted");
+    function updateRole() {
+      const item = role(roleSelect.value);
+      roleDescription.textContent = item
+        ? `${item.description}${item.executable ? "" : " Diese Rolle ist derzeit nicht ausführbar."}`
+        : "Diese Rolle ist im aktuellen Stand nicht vorhanden.";
+    }
+    roleSelect.addEventListener("change", updateRole);
+    updateRole();
+    formDialog(
+      "Auftrag erstellen",
+      "Jeder Auftrag bindet die aktuelle Karte, Rolle und Eingabefassung. Erforderliche Vorgänger müssen angenommen sein. Die unabhängige Abnahme wird automatisch eingeplant.",
+      el(
+        "div",
+        "",
+        el(
+          "div",
+          "form-grid",
+          field("Fachrolle", roleSelect),
+          field("Kartenbezug", cardSelect),
+        ),
+        roleDescription,
+        field("Konkreter Auftrag", objective),
+        field(
+          "Abhängigkeiten",
+          dependencies,
+          "Nur IDs vorhandener Aufträge dieses Laufs. Ohne Abhängigkeiten urteilt die Rolle unabhängig.",
+        ),
+      ),
+      "Auftrag einplanen",
+      async () => {
+        await command("enqueue", {
+          roleId: roleSelect.value,
+          cardId: cardSelect.value || null,
+          objective: objective.value.trim(),
+          dependsOn: dependencies.value
+            .split(",")
+            .map((value) => value.trim())
+            .filter(Boolean),
+        });
+        notice("Auftrag mit der aktuellen Eingabefassung eingeplant.");
+      },
+    );
+  }
+
+  function showCommentDialog(
+    cardId,
+    title = "Kommentar zum Arbeitsstand",
+    description = cardLabel(cardId),
+  ) {
+    const text = el("textarea");
+    text.required = true;
+    text.maxLength = 12000;
+    text.rows = 5;
+    formDialog(
+      title,
+      description,
+      field(
+        "Kommentar oder Richtungsvorgabe",
+        text,
+        "Der Kommentar wird mit dem aktuellen Bezug gespeichert.",
+      ),
+      "Kommentar speichern",
+      async () => {
+        await command("comment", { cardId, text: text.value.trim() });
+        notice("Kommentar gespeichert.");
+      },
+    );
+  }
+
+  function showCancelDialog() {
+    formDialog(
+      "Studiolauf abbrechen",
+      "Aktive Aufträge werden abgebrochen. Unvollständige Arbeit bleibt als solche sichtbar; bereits gespeicherte Ergebnisse werden erhalten.",
+      el(
+        "p",
+        "text-small text-muted",
+        "Zum geordneten Auslaufen neuer Aufgaben kannst du stattdessen den Lauf pausieren.",
+      ),
+      "Lauf abbrechen",
+      async () => {
+        await command("cancel", {});
+        notice("Abbruch des Studiolaufs angefordert.");
+      },
+    );
+  }
+
+  function showTaskDetail(taskId) {
+    const task = snapshot.tasks.find((item) => item.id === taskId);
+    if (!task) {
+      setError(
+        `Der Auftrag ${taskId} ist im aktuellen Arbeitsstand nicht vorhanden.`,
+      );
+      return;
+    }
+    const node = dialog(roleLabel(task.roleId), true);
+    const body = el(
+      "div",
+      "dialog-body",
+      el(
+        "div",
+        "badges",
+        statusBadge(task.status),
+        badge(cardLabel(task.cardId)),
+        badge(`Versuch ${task.attempt}`),
+      ),
+      el("p", "result-summary", task.objective),
+      definitions([
+        ["Auftragskennung", task.id],
+        ["Eingeplant", date(task.createdAt)],
+        ["Gestartet", date(task.startedAt)],
+        ["Letzte Aktivität", date(task.lastActivityAt)],
+        ["Eingabebindung", el("span", "mono", task.inputHash)],
+        ["Rollenrevision", el("span", "mono", task.roleRevision)],
+        ["Sitzung", task.sessionId || "Noch nicht zugeordnet"],
+      ]),
+    );
+    if (task.execution) {
+      const observed = task.execution.observed;
+      body.append(
+        el(
+          "section",
+          "result-section",
+          el("h3", "", "Modell und Reasoning"),
+          definitions([
+            [
+              "Für diesen Auftrag gebunden",
+              `${task.execution.requested.model} · ${task.execution.requested.reasoningEffort}`,
+            ],
+            [
+              "Tatsächlich beobachtet",
+              observed
+                ? `${observed.model} · ${observed.reasoningEffort}`
+                : "Noch kein Ausführungsnachweis vorhanden",
+            ],
+            ["Konfigurationsquelle", task.execution.requested.source],
+          ]),
+        ),
+      );
+    }
+    if (task.dependsOn.length)
+      body.append(
+        el(
+          "div",
+          "result-section",
+          el("h3", "", "Abhängige Eingaben"),
+          el("p", "mono", task.dependsOn.join("\n")),
+        ),
+      );
+    if (Array.isArray(task.reviewOf) && task.reviewOf.length) {
+      body.append(
+        el(
+          "div",
+          "result-section",
+          el("h3", "", "Unabhängige Abnahme dieser Ergebnisse"),
+          el(
+            "p",
+            "",
+            "Dieser Auftrag beurteilt bereits vorgelegte Arbeit anderer Rollen anhand der gebundenen Eingaben.",
+          ),
+          el(
+            "div",
+            "button-row section-gap",
+            task.reviewOf.map((reviewedId) =>
+              taskReferenceButton(reviewedId, node),
+            ),
+          ),
+        ),
+      );
+    }
+    if (task.acceptance) {
+      const acceptance = task.acceptance;
+      body.append(
+        el(
+          "section",
+          "acceptance-card result-section",
+          el(
+            "div",
+            "badges",
+            badge("Unabhängige Abnahme", "blue"),
+            badge(
+              acceptance.decision === "accept"
+                ? "Angenommen"
+                : acceptance.decision === "blocked"
+                  ? "Prüfgrundlage unzureichend"
+                  : "Zur Überarbeitung zurückgegeben",
+              acceptance.decision === "accept" ? "green" : "amber",
+            ),
+          ),
+          el("h3", "", "Herkunft der Abnahmeentscheidung"),
+          definitions([
+            ["Abnehmende Rolle", roleLabel(acceptance.reviewerRoleId)],
+            [
+              "Abnahmesitzung",
+              acceptance.reviewerSessionId || "Keine Sitzung zugeordnet",
+            ],
+          ]),
+          el(
+            "span",
+            "finding-label",
+            acceptance.decision === "accept"
+              ? "Begründung der Annahme"
+              : acceptance.decision === "blocked"
+                ? "Bereitstellung der Prüfgrundlage korrigieren; kein Autorenversuch"
+                : "Konkrete Rückgabe an den ursprünglichen Autor",
+          ),
+          el("p", "acceptance-reason", acceptance.reason),
+          el(
+            "div",
+            "section-gap",
+            taskReferenceButton(acceptance.reviewerTaskId, node),
+          ),
+        ),
+      );
+    } else if (["accepted", "changes_requested"].includes(task.status)) {
+      const manualEvent = recentEvents(
+        snapshot.events.filter(
+          (event) => event.type === "task.review" && event.taskId === task.id,
+        ),
+        1,
+      )[0];
+      if (manualEvent) {
+        body.append(
+          el(
+            "section",
+            "acceptance-card result-section",
+            el(
+              "div",
+              "badges",
+              badge("Manueller Nutzereingriff", "amber"),
+              statusBadge(task.status),
+            ),
+            el("h3", "", "Manuelle Entscheidung"),
+            el("p", "acceptance-reason", manualEvent.message),
+            el("p", "task-subtitle", date(manualEvent.at)),
+          ),
+        );
+      } else if (task.status === "accepted") {
+        body.append(
+          el(
+            "p",
+            "info-line",
+            "Annahme ohne unabhängigen Abnahmenachweis: Für diesen Ergebnisstand ist kein Abnahmeauftrag eines anderen Agenten hinterlegt.",
+          ),
+        );
+      }
+    }
+    if (task.error)
+      body.append(
+        el("p", "form-error", `${task.error.code}: ${task.error.message}`),
+      );
+    if (task.reviewFeedback)
+      body.append(
+        el(
+          "div",
+          "result-section",
+          el("h3", "", "Rückmeldung an die Autorrolle"),
+          el("p", "", task.reviewFeedback),
+        ),
+      );
+    if (
+      (!task.reviewOf || task.reviewOf.length === 0) &&
+      task.status === "changes_requested" &&
+      task.attempt >= 3
+    ) {
+      body.append(
+        el(
+          "p",
+          "form-error",
+          "Die Grenze von drei automatischen Autorenversuchen ist erreicht. Die konkrete Rückgabe bleibt offen und benötigt eine bewusste Entscheidung.",
+        ),
+      );
+    }
+    if (task.usage)
+      body.append(
+        el(
+          "div",
+          "result-section",
+          el("h3", "", "Erfasster Verbrauch"),
+          el(
+            "p",
+            "",
+            `${num(task.usage.input)} Eingabetokens · ${num(task.usage.cached)} davon im Cache · ${num(task.usage.output)} Ausgabetokens`,
+          ),
+        ),
+      );
+    if (task.result) {
+      const result = task.result;
+      body.append(
+        el(
+          "div",
+          "result-section",
+          el(
+            "div",
+            "badges",
+            statusBadge(result.verdict, verdictNames),
+            badge("Theoretische Agentenbeurteilung"),
+          ),
+          el("p", "result-summary", result.summary),
+        ),
+      );
+      if (result.findings.length)
+        body.append(
+          el(
+            "div",
+            "result-section",
+            el("h3", "", "Befunde und Belege"),
+            el(
+              "div",
+              "findings",
+              result.findings.map((finding) => findingNode(finding)),
+            ),
+          ),
+        );
+      if (result.proposal)
+        body.append(
+          el(
+            "div",
+            "result-section",
+            el("h3", "", "Vorgeschlagene Fassung"),
+            el(
+              "div",
+              "result-proposal",
+              el("h4", "", result.proposal.title),
+              el("pre", "source-text", result.proposal.body),
+              el("p", "", result.proposal.rationale),
+            ),
+          ),
+        );
+      if (result.localizations) {
+        body.append(
+          el(
+            "section",
+            "result-section",
+            el("h3", "", "Zweisprachiger Textvorschlag"),
+            el(
+              "div",
+              "badges",
+              badge(
+                task.status === "accepted"
+                  ? "Review angenommen · Textvorschlag"
+                  : "Vorgeschlagen",
+                task.status === "accepted" ? "green" : "amber",
+              ),
+              badge("Entwurf · keine Spielabnahme"),
+            ),
+            el(
+              "div",
+              "locale-grid section-gap",
+              [
+                ["de", "Deutsch (DE)"],
+                ["en", "English (EN)"],
+              ].map(([locale, label]) =>
+                el(
+                  "section",
+                  "locale-proposal",
+                  el("h4", "locale-label", label),
+                  result.localizations[locale]
+                    ? localeTextNode(result.localizations[locale])
+                    : el(
+                        "p",
+                        "locale-missing",
+                        "Diese Sprachfassung fehlt im Ergebnis.",
+                      ),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+      if (
+        Array.isArray(result.reviewDecisions) &&
+        result.reviewDecisions.length
+      ) {
+        body.append(
+          el(
+            "section",
+            "result-section",
+            el("h3", "", "Entscheidungen zu vorgelegten Ergebnissen"),
+            el(
+              "p",
+              "text-small text-muted",
+              "Jede Entscheidung gilt für den benannten Auftrag und seine konkrete Eingabebindung.",
+            ),
+            el(
+              "div",
+              "findings section-gap",
+              result.reviewDecisions.map((decision) => {
+                const reviewed = snapshot.tasks.find(
+                  (item) => item.id === decision.taskId,
+                );
+                return el(
+                  "article",
+                  "finding",
+                  badge(
+                    decision.decision === "accept"
+                      ? "Annahme"
+                      : decision.decision === "blocked"
+                        ? "Prüfgrundlage unzureichend"
+                        : "Rückgabe zur Überarbeitung",
+                    decision.decision === "accept" ? "green" : "amber",
+                  ),
+                  el(
+                    "h3",
+                    "",
+                    reviewed
+                      ? `${roleLabel(reviewed.roleId)} · ${cardLabel(reviewed.cardId)}`
+                      : `Auftrag ${decision.taskId}`,
+                  ),
+                  el("p", "", decision.reason),
+                  el("span", "finding-label", "Gebundene Eingabe"),
+                  el("p", "mono", decision.inputHash),
+                  el(
+                    "div",
+                    "section-gap",
+                    taskReferenceButton(decision.taskId, node),
+                  ),
+                );
+              }),
+            ),
+          ),
+        );
+      }
+      body.append(
+        el(
+          "div",
+          "result-section",
+          el("h3", "", "Nächster konkreter Schritt"),
+          el("p", "", result.nextStep),
+        ),
+      );
+      if (task.status === "submitted")
+        body.append(
+          el(
+            "p",
+            "info-line",
+            "Das Ergebnis liegt zur unabhängigen Abnahme vor. Konkrete Rückgaben gehen an den ursprünglichen Autor; Kartenregeln und Spielabnahme benötigen weiterhin ihre eigenen Nachweise.",
+          ),
+        );
+    } else
+      body.append(
+        el(
+          "p",
+          "info-line",
+          task.status === "running"
+            ? "Der Agent bearbeitet den Auftrag. Ein vollständiges Ergebnis liegt noch nicht vor."
+            : "Für diesen Auftrag ist noch kein vollständiges Agentenergebnis gespeichert.",
+        ),
+      );
+    body.append(
+      el(
+        "p",
+        "info-line",
+        `Detailstand beim Öffnen: ${date(snapshot.serverTime)}. Mit „Aktualisieren“ kannst du neue Aktivitäten und Ergebnisse laden.`,
+      ),
+    );
+    const actions = el(
+      "div",
+      "dialog-actions",
+      button("Schließen", () => node.close(), "button button-subtle"),
+      button(
+        "Aktualisieren",
+        async () => {
+          await refresh();
+          node.close();
+          showTaskDetail(taskId);
+        },
+        "button button-subtle",
+      ),
+    );
+    if (["failed", "stale", "changes_requested"].includes(task.status))
+      actions.append(
+        button(
+          task.status === "changes_requested"
+            ? "Überarbeitung einplanen"
+            : "Erneut einplanen",
+          async () => {
+            try {
+              await command("retry", { taskId });
+              node.close();
+              notice(
+                "Auftrag erneut eingeplant. Die aktuelle Eingabefassung und die Reviewrückmeldung werden neu gebunden.",
+              );
+            } catch (error) {
+              showDialogError(body, error.message);
+            }
+          },
+          "button button-primary",
+          !canWrite(),
+        ),
+      );
+    if (
+      task.result &&
+      ["submitted", "accepted", "changes_requested"].includes(task.status)
+    ) {
+      actions.append(
+        button(
+          "Manuell zurückgeben",
+          () => {
+            node.close();
+            showReviewDialog(taskId, "changes_requested");
+          },
+          "button button-subtle",
+          !canWrite(),
+        ),
+        button(
+          task.status === "accepted"
+            ? "Manuell erneut annehmen"
+            : "Manuell annehmen",
+          () => {
+            node.close();
+            showReviewDialog(taskId, "accept");
+          },
+          "button button-primary",
+          !canWrite(),
+        ),
+      );
+    }
+    node.append(body, actions);
+    node.showModal();
+  }
+
+  function taskReferenceButton(taskId, currentDialog) {
+    const referenced = snapshot.tasks.find((item) => item.id === taskId);
+    return button(
+      referenced
+        ? `${roleLabel(referenced.roleId)} · Auftrag öffnen`
+        : `Auftrag ${taskId} nicht im geladenen Stand`,
+      () => {
+        currentDialog.close();
+        showTaskDetail(taskId);
+      },
+      "button button-small button-subtle",
+      !referenced,
+    );
+  }
+
+  function localeTextNode(text) {
+    return el(
+      "div",
+      "locale-text",
+      el("h3", "locale-title", text.title),
+      text.subtitle === null ? null : el("p", "locale-subtitle", text.subtitle),
+      el("pre", "source-text locale-rules", text.rulesText),
+    );
+  }
+
+  function showDialogError(body, message) {
+    let error = body.querySelector("[data-command-error]");
+    if (!error) {
+      error = el("p", "form-error");
+      error.dataset.commandError = "true";
+      error.setAttribute("role", "alert");
+      body.append(error);
+    }
+    error.textContent = message;
+    error.scrollIntoView({ block: "nearest" });
+  }
+
+  function showReviewDialog(taskId, decision) {
+    const task = snapshot.tasks.find((item) => item.id === taskId);
+    if (!task) {
+      setError("Der Auftrag ist im aktuellen Stand nicht vorhanden.");
+      return;
+    }
+    const comment = el("textarea");
+    comment.required = true;
+    comment.maxLength = 12000;
+    comment.rows = 4;
+    const accepting = decision === "accept";
+    formDialog(
+      accepting ? "Ergebnis manuell annehmen" : "Ergebnis manuell zurückgeben",
+      `${roleLabel(task.roleId)} · ${cardLabel(task.cardId)}`,
+      el(
+        "div",
+        "",
+        field(
+          accepting
+            ? "Begründung der manuellen Annahme"
+            : "Konkrete Kritik für die Autorüberarbeitung",
+          comment,
+        ),
+        el(
+          "p",
+          "info-line",
+          "Dies ist ein ausdrücklicher Nutzereingriff. Die Entscheidung wird mit deinem Kommentar am gebundenen Auftrag protokolliert. Technische Spielbarkeit und Kartenpoolfreigabe bleiben eigene Schritte.",
+        ),
+      ),
+      accepting ? "Manuell annehmen" : "Manuell zurückgeben",
+      async () => {
+        await command("review", {
+          taskId,
+          decision,
+          comment: comment.value.trim(),
+        });
+        notice(
+          accepting
+            ? "Ergebnis manuell als Arbeitsgrundlage angenommen."
+            : "Ergebnis manuell mit konkreter Kritik zurückgegeben.",
+        );
+      },
+    );
+  }
+
+  $("#refresh-button").addEventListener("click", reconnect);
+  $("#new-run-button").addEventListener("click", showRunDialog);
+  window.addEventListener("hashchange", route);
+  window.addEventListener("pagehide", () => {
+    if (eventSource) eventSource.close();
+  });
+  route();
+  void reconnect();
+})();

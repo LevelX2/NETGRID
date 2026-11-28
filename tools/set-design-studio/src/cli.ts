@@ -1,0 +1,173 @@
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { importSources, loadRoles, runtimeRevision } from "./sources.ts";
+import { StudioStore } from "./store.ts";
+import { CodexAdapter } from "./adapter.ts";
+import { StudioController } from "./controller.ts";
+import { createStudioServer } from "./server.ts";
+import { ensure, StudioError } from "./validation.ts";
+import { assertExecutionSupported, discoverModels } from "./execution.ts";
+
+const packageDirectory = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const repository = path.resolve(packageDirectory, "../..");
+const args = process.argv.slice(2);
+const command = args.shift() ?? "serve";
+function option(name: string, defaultValue: string): string {
+  const at = args.indexOf(`--${name}`);
+  if (at === -1) return defaultValue;
+  ensure(args[at + 1], "INVALID_OPTION", `--${name} benötigt einen Wert.`);
+  return args[at + 1]!;
+}
+try {
+  const sourceRepository = path.resolve(
+    option("source-repository", repository),
+  );
+  if (command === "inspect-sources") {
+    const bundle = importSources(sourceRepository, repository);
+    console.log(
+      JSON.stringify(
+        {
+          repository: bundle.repository,
+          cards: bundle.cards.map((c) => ({
+            id: c.id,
+            title: c.title,
+            hash: c.hash,
+          })),
+          registryTitles: bundle.titles.length,
+          manifestFiles: bundle.manifest.length,
+        },
+        null,
+        2,
+      ),
+    );
+  } else if (command === "models") {
+    console.log(JSON.stringify(await discoverModels(), null, 2));
+  } else if (command === "inspect-execution") {
+    const roles = loadRoles(repository);
+    console.log(
+      JSON.stringify(
+        roles.map((role) => ({
+          id: role.id,
+          name: role.name,
+          execution: role.execution,
+        })),
+        null,
+        2,
+      ),
+    );
+  } else if (command === "serve") {
+    const port = Number(option("port", "4891"));
+    ensure(
+      Number.isInteger(port) &&
+        port > 1023 &&
+        port < 65536 &&
+        ![3100, 8787].includes(port),
+      "INVALID_PORT",
+      "Freier Studioport zwischen 1024 und 65535 erforderlich; NETGRID-Standardports sind gesperrt.",
+    );
+    const file = path.resolve(
+      option(
+        "database",
+        path.join(repository, "data/local/set-design-studio.sqlite"),
+      ),
+    );
+    const bundle = importSources(sourceRepository, repository);
+    const roles = loadRoles(repository);
+    const models = await discoverModels();
+    for (const role of roles)
+      assertExecutionSupported(role.execution, models, role.name);
+    const store = new StudioStore(file, bundle, roles, {
+      runtimeRevision: runtimeRevision(repository),
+    });
+    const controller = new StudioController(
+      store,
+      new CodexAdapter(repository),
+      repository,
+    );
+    const http = createStudioServer(
+      controller,
+      path.join(packageDirectory, "web"),
+      port,
+    );
+    let stopping = false;
+    const stop = async () => {
+      if (stopping) return;
+      stopping = true;
+      http.closeClients();
+      http.server.close();
+      await controller.stop();
+      process.exitCode = 0;
+    };
+    process.on("SIGINT", () => void stop());
+    process.on("SIGTERM", () => void stop());
+    http.server.on("error", (error) => {
+      console.error(
+        JSON.stringify({ code: "SERVER_START_FAILED", message: error.message }),
+      );
+      store.close();
+      process.exitCode = 1;
+    });
+    http.server.listen(port, "127.0.0.1", () => {
+      console.log(
+        JSON.stringify({
+          event: "studio.ready",
+          url: `http://localhost:${port}`,
+          pid: process.pid,
+          database: file,
+          sourceRepository,
+          cards: bundle.cards.length,
+          roles: roles.length,
+          configuredModels: [
+            ...new Set(roles.map((role) => role.execution!.model)),
+          ],
+        }),
+      );
+      controller.start();
+    });
+  } else if (command === "status") {
+    const port = Number(option("port", "4891"));
+    const origin = `http://127.0.0.1:${port}`;
+    const session = await fetch(`${origin}/api/session`);
+    ensure(
+      session.ok,
+      "STATUS_UNAVAILABLE",
+      `Studio antwortet mit HTTP ${session.status}.`,
+    );
+    const cookie = session.headers.get("set-cookie")?.split(";")[0];
+    ensure(cookie, "SESSION_MISSING", "Sitzung fehlt.");
+    const response = await fetch(`${origin}/api/state`, {
+      headers: { cookie },
+    });
+    ensure(
+      response.ok,
+      "STATUS_UNAVAILABLE",
+      `Studio antwortet mit HTTP ${response.status}.`,
+    );
+    const state = (await response.json()) as {
+      run: unknown;
+      tasks: unknown;
+      controller: unknown;
+    };
+    console.log(
+      JSON.stringify(
+        { controller: state.controller, run: state.run, tasks: state.tasks },
+        null,
+        2,
+      ),
+    );
+  } else
+    throw new Error(
+      `Unbekanntes Kommando ${command}. Verfügbar: serve, status, inspect-sources, models, inspect-execution.`,
+    );
+} catch (error) {
+  console.error(
+    JSON.stringify({
+      code: error instanceof StudioError ? error.code : "STUDIO_CLI_FAILED",
+      error: error instanceof Error ? error.message : String(error),
+    }),
+  );
+  process.exitCode = 1;
+}

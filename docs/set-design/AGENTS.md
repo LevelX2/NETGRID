@@ -1,0 +1,29 @@
+# Arbeitsregeln für das Setdesign-Studio
+
+Lies vor einem Studioauftrag den [Studiovertrag](studio-contract.md).
+Er gilt zusätzlich zum globalen Projektvertrag und beschreibt den aktuellen
+Entwurfs- und Reviewumfang sowie die Aussagekraft von Ergebnissen.
+
+- Nutze die im Auftrag gebundene Karten-, Rollen- und Quellenfassung.
+- Neue Sets werden nach dem [Lokalisierungsvertrag](knowledge/localization-contract.md)
+  deutsch und englisch entworfen. Fehlende Fassungen bleiben offen;
+  bestehende Sets werden in diesem Auftrag nicht übersetzt.
+- Binde den aktuellen [Setbrief](sets/maintenance-window/brief.md) und den
+  gesamten Kandidatenpool ein. Einzelkarten tragen eine benannte Funktion
+  im Set; vor Abschluss einer Designrunde ist die unabhängige Gesamtprüfung
+  durch set-reviewer erforderlich.
+- Bearbeite die konkrete Fachfrage; formuliere neue Arbeit als benannten
+  Folgeauftrag statt den Umfang stillschweigend zu erweitern.
+- Der Controller koordiniert die beauftragten Rollen. Diese lokale Regel
+  erzeugt keine allgemeine Delegationspflicht für andere NETGRID-Aufgaben.
+- Der erste Workerpfad schreibt keine Dateien und führt keine Spiel- oder
+  Bildproduktion aus. Liefere überprüfbare Vorschläge und benenne fehlende
+  Fähigkeiten konkret.
+- Ein Reviewargument oder angenommener Entwurf verändert keine
+  Engine-, KI-, Asset- oder Poolfreigabe.
+- Vorgelegte Ergebnisse erhalten eine unabhängige fachliche Annahme durch
+  review-acceptance oder eine begründete Rückgabe an ihre Autorenrolle.
+  Der erste Ausbau begrenzt dies auf drei Autorenversuche; offene Schwächen
+  werden anschließend konkret eskaliert.
+- Halte bestätigte Regeln und offene Hypothesen auseinander. Dauerhafte
+  Erkenntnisse erhalten Quelle und Geltungsbereich.
