@@ -177,11 +177,11 @@ Netzwerkzugang umzustellen.
 Die Rollenprofile unter `.codex/agents/netgrid-set-*.toml` setzen `model`
 und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 
-| Rollen | Modell | Reasoning |
-| --- | --- | --- |
-| Koordinator, Regelredaktion, Balanceprüfung, Setabnahme, Review-Abnahme | `gpt-6-astra` | `max` |
-| Implementierung, Studioqualität | `gpt-6.1-sol` | `xhigh` |
-| Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high` |
+| Rollen                                                                  | Modell        | Reasoning |
+| ----------------------------------------------------------------------- | ------------- | --------- |
+| Koordinator, Regelredaktion, Balanceprüfung, Setabnahme, Review-Abnahme | `gpt-6-astra` | `max`     |
+| Implementierung, Studioqualität                                         | `gpt-6.1-sol` | `xhigh`   |
+| Drei Designer, Namen, Art Direction, Playtestauswertung                 | `gpt-6.1-sol` | `high`    |
 
 Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
 Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
@@ -304,6 +304,189 @@ passende Revision. Host, Origin und browserübergreifende Anfragen werden
 geprüft. Rollen führen im ersten Ausbau keine Shell-, App-, MCP-, Websuch-
 oder Dateimutationsaufträge aus. Der Controller lädt ihre Quellen ausdrücklich
 in den lesenden SDK-Auftrag.
+
+## Arbeitsplan bis zum getesteten Set
+
+Der Gesamtauftrag endet bei einem spielbaren, überarbeiteten Setentwurf.
+`design_ready` ist der theoretische Zwischenstand. Die Studioleitung trägt
+die Verantwortung für den gesamten Weg und für tatsächlich bearbeitbare
+Folgeaufträge. Ein Rollenprofil, ein gestarteter Prozess und ein eingereichter
+Vorschlag sind unterschiedliche Sachstände.
+
+### Gleichzeitig laufende Arbeit
+
+Die folgenden Stränge bearbeiten unterschiedliche Kartenpakete gleichzeitig.
+Ein Paket umfasst höchstens drei Karten desselben technischen Typs; Autor,
+Revision, Setbrief, geltende Vorgaben und Quellen sind gebunden.
+
+| Strang                   | Verantwortung und konkrete Übergabe                                                                                                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                  |
+| Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Abnahme erfolgt durch eine andere Rolle und Sitzung.                                                                     |
+| Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab. |
+| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                     |
+| Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                               |
+| Gestaltung und Redaktion | Art Brief und eigene Illustration beginnen bei erkennbarem Motiv und grober Kartenfunktion parallel zur Regelarbeit. Rahmen und DE/EN-Satz folgen dem stabileren Textstand. Relevante Textänderungen lösen eine erneute Sprachprüfung aus.                         |
+| Umgebung                 | Studioqualität prüft verlorene Arbeit, wartende Übergaben, fehlerhafte Quellen, Leerlauf und aussagekräftige Anzeige. Sie darf vorgeschlagene Prozessverbesserungen nicht selbst abschließend abnehmen.                                                            |
+
+Die SDK-Arbeitsplätze sind ein gemeinsam genutzter Pool, keine dauerhaft
+belegten Rollen. Bis zu sechs passende Aufgaben dürfen gleichzeitig laufen.
+Unabhängige Abnahmen verschiedener Pakete dürfen bereits während anderer
+Entwurfs- oder Prüfaufträge starten. Der kanonische Inhalt wird weiter am
+gemeinsamen Checkpoint übernommen. Neue Ideen müssen nicht auf alle
+Spieltests warten; eine einzelne freigegebene Karte muss nicht auf das
+theoretisch vollständige Set warten, bevor ihre Umsetzung beginnt.
+
+### Reihenfolge der Übergaben
+
+1. Das bestehende 60er-Gerüst und die offenen Gesamtbefunde führen die
+   Auswahl. Die 24 importierten Ideen sind Anregungen; sie werden nicht als
+   24 angenommene neue Karten gezählt.
+2. Die erste echte Entwurfswelle mit neun Karten durchläuft die unabhängigen
+   Fachprüfungen. Kleine geschlossene Karten öffnen zuerst den ausführenden
+   Pfad; mindestens ein Träger der neuen Wartungsmechanik folgt im Pilot,
+   damit Grundfunktion und Innovation beide geprüft werden.
+3. Vor einer CardSpec-Umsetzung stehen die genaue Entwurfsrevision, offene
+   Einwände und Testhypothesen fest. Kosten-, Timing- oder Zieländerungen
+   erzeugen eine neue Fassung. Ein angenommener Prüfbericht ersetzt diese
+   Inhaltsentscheidung nicht.
+4. Engineprüfungen belegen die konkreten Aktionen, Kosten, Gegenfälle,
+   Timinggrenzen, Informationsschutz und Replay/StateHash. KI-Prüfungen
+   belegen Gelegenheit, Nutzung und Gegenreaktion. Fehlende Nutzung ist eine
+   offene Fähigkeit, kein Beleg für eine schwache Karte.
+5. Zuerst wird der ausführende Pfad mit vollständigen Pilotpartien geprüft.
+   Danach folgen legale Träger- und Angriffsdecks sowie vergleichbare
+   Kontrollläufe auf demselben KI-Stand. Alt/Alt, neu/Alt, Alt/neu und neu/neu
+   bleiben getrennt; nicht jede Karte benötigt sofort alle Kombinationen.
+6. Entwicklungsseeds helfen bei der Überarbeitung. Festgelegte Aussagen
+   werden anschließend gegen zuvor unberührte Bestätigungsseeds geprüft.
+   Gelegenheit, Angebot, Nutzung, Wirkung und Gegenmittel ergänzen das
+   Spielergebnis. Abbrüche und Aktionsgrenzen zählen nicht als reguläre Siege.
+7. Setreview prüft nach jeder übernommenen Welle den Gesamtstand. Lücken,
+   überflüssige Funktionen oder zu wenig tragfähige Anker erzeugen neue
+   konkrete Designaufträge. Nach ausreichender Stabilität folgen die übrigen
+   Illustrationen, Satzprüfung und der vollständige Setreview.
+
+### Noch fehlende technische Übergaben
+
+Der lesende SDK-Adapter führt heute Entwurf und Theorieprüfung aus. Er kann
+weder Dateien implementieren noch Spiele oder Bilder ausführen. Bis diese
+Übergaben im Controller verfügbar sind, übernimmt die Studioleitung sie
+ausdrücklich mit den ausführenden Chat-Agenten; sie bleiben als externe
+Leistung mit exakten Quellständen und Nachweisen erkennbar. Der Betrieb wird
+deshalb nicht als bereits vollständig automatisiertes Designteam bezeichnet.
+
+Die nächsten Adapter werden anhand ausgeführter Pilotarbeit gebaut:
+
+- Implementierungsauftrag mit exakter Kartenrevision, isoliertem Checkout,
+  klaren Dateizuständigkeiten und unabhängig geprüftem Patch. Gemeinsame
+  Generator- und Integrationsdateien erhalten einen einzelnen Owner.
+- Spieltestauftrag mit vollständigen Deck-Snapshots, Seeds, KI-/Regelstand,
+  ausdrücklich aktiviertem Testset und strukturiertem Ergebnis. Die Engine
+  entscheidet alle Aktionen; ein Tester simuliert keine Kartentexte selbst.
+- Rückimport ausgeführter Nachweise in den Auftrag, gebunden an Karten- und
+  Codefassung. Die bestehende Selbstspiel-Registry führt Spielergebnisse;
+  das Studio speichert Verweise. Eine neue Mechanikfassung übernimmt keine
+  veraltete positive Spielevidenz.
+- Bildauftrag mit angenommenem Art Brief und geprüftem lokalen Asset. Die
+  Verwendung des Bildwerkzeugs und das vorhandene Asset-Gate bleiben nötig.
+
+Jede dieser Fähigkeiten wird erst nach einem tatsächlichen vollständigen
+Durchlauf als verfügbar angezeigt. Fehlende Quellen oder Adapter erzeugen
+eine konkrete Diagnose; sie werden nicht durch einen Theoriebericht als
+erledigt dargestellt.
+
+### Steuerung des Durchsatzes
+
+Die Leitung belegt freie Plätze mit voneinander unabhängigen, aktuell
+bearbeitbaren Aufgaben. Blockierte Aufgaben halten andere Pakete nicht an.
+Prüf- und Rückgabeaufträge dürfen nicht hinter immer neuen Entwürfen
+verhungern; umgekehrt ersetzt eine lange Prüfung nicht die weitere
+Ideenarbeit. Wiederholter Leerlauf trotz verfügbarer Arbeit ist ein Fehler
+der Vergabe und erhält einen konkreten Ursachenfix.
+
+Der Leitstand trennt importierte Ideen, eingereichte Entwürfe, angenommene
+Designfassungen, regelgeprüfte Fassungen, Implementierungen und belegte
+Partien. Er zeigt laufende Rollen und Sitzungen, wartebereite Arbeit,
+Abhängigkeiten, nächste Übergabe, offene Rückgaben und Ereignisse mit klarer
+Sortierung. Diese Anzeige ist noch gegen die vollständige Kette zu prüfen;
+eine reine Quellenzahl beschreibt keinen Fortschritt des Sets.
+
+Für den beauftragten Setentwurf besteht keine zusätzliche Token- oder
+Laufzeitgrenze. Technische Einzelantwortgrenzen bleiben technische Diagnosen.
+Die Modellwahl wird an passenden Aufgaben und nachvollziehbaren Ergebnissen
+bewertet; eine Modellumstellung ersetzt keine funktionierende Vergabe.
+
+### Technische Einreichungskorrektur und Versionswechsel
+
+Eine formal oder im Befundumfang ungültige Agentenantwort wird mit der
+konkreten Diagnose an dieselbe Sitzung zurückgegeben. Auftrag, Inputhash,
+Fachquellen und Befugnisse bleiben gleich. Der Controller erlaubt höchstens
+zwei technische Korrekturen; sie verbrauchen keine fachlichen
+Autorenversuche. Originalantwort, Diagnose und Verbrauch jeder Einreichung
+bleiben erhalten. Ein fehlender Quellen-, Ausführungs- oder
+Unabhängigkeitsnachweis ist keine Erlaubnis zur technischen Korrektur.
+
+Nach ausgeschöpften Korrekturen blockiert der einzelne Auftrag mit seinen
+Abhängigkeiten. Unabhängige bearbeitbare Aufgaben können weiterlaufen. Eine
+Inhaltsannahme erfolgt weiterhin erst durch die unabhängige Rolle und die
+unveränderten Gates. Insbesondere darf eine lokale Namensprüfung keinen
+globalen Makrobefund schließen; der Input führt die tatsächlich auflösbaren
+IssueIDs ausdrücklich auf.
+
+Ein reiner Runtimewechsel kann abgeschlossene theoretische Einreichungen
+erhalten, wenn SourceBundle und Rollen bytegleich sind und die fachliche
+Projektbindung weiterhin passt. Der Controller speichert diese Äquivalenz
+separat; ursprüngliche Inputs, Sourcehashes, Antworten und Kartenrevisionen
+werden nicht umgeschrieben. Unterbrochene aktive Versuche werden dadurch
+nicht wiederbelebt. Ein Review der Studio-Runtime selbst bleibt bei einer
+Runtimeänderung veraltet.
+
+Oberfläche und Controller werden gemeinsam aus einem geprüften Stand
+bereitgestellt. Neue UI-Aufrufe gegen noch fehlende alte Endpunkte ergeben
+keinen brauchbaren Zwischenstand. Nach dem kontrollierten Neustart müssen
+die tatsächlich verwendeten Karten-, Vorschlags-, Bild- und Nachweisrouten
+erfolgreich antworten, bevor die Aktualisierung als übernommen gilt.
+
+### Sichtbare Kartenstände und Bilder
+
+Die Übersicht beginnt mit laufenden Aufträgen, ihren Karten, dem konkreten
+Arbeitsziel und belegten Aktivitätszeiten. Danach folgen anstehende Arbeit
+und neue fachliche Ergebnisse. Setlinie und globale Laufsteuerung bleiben
+über kompakte Knöpfe beziehungsweise aufklappbare Details erreichbar;
+große Verwaltungsblöcke stehen nicht vor der eigentlichen Arbeit.
+
+**Oberfläche neu laden** lädt das gesamte Browserdokument einschließlich
+JavaScript und CSS erneut. Die automatische Aktualisierung der Arbeitsdaten
+ist davon getrennt. Ein bereits geöffnetes Dokument benötigt nach einer
+neuen UI-Veröffentlichung einmal einen vollständigen Reload, bevor dessen
+neuer Buttonhandler verfügbar ist.
+
+Die Kartenübersicht trennt die importierten Vorentwürfe, aktuelle Vorschläge
+und ausdrücklich übernommene Setkarten. Eine Anzeige wie `0 von 60` zählt
+ausschließlich die übernommene Belegung des Setgerüsts. Sie darf vorhandene
+Vorentwürfe oder noch nicht übernommene Vorschläge nicht verbergen.
+
+Jede Kartenkachel zeigt den belegbaren Stand von Entwurf, Prüfung,
+experimenteller Umsetzung, Spieltests und Illustration. Ein eingereichtes
+Reviewergebnis, eine angenommene Prüfleistung, eine zurückgegebene Karte und
+eine ins Set übernommene Fassung sind verschiedene Zustände. Fehlende
+Nachweise bleiben offen. Wenige Pilotpartien heißen nicht Endtest oder
+Balancefreigabe. Gehören Nachweise zu einer früheren Fassung, wird dieser
+Bezug ausdrücklich angezeigt; sie werden einer neuen Revision nicht
+pauschal angerechnet.
+
+Illustrationen beginnen parallel, sobald Motiv und grobe Funktion tragfähig
+sind. Zahlen und kleinere Regeländerungen erfordern nicht automatisch ein
+neues Bild; eine wesentliche Motivänderung benötigt eine erneute Prüfung.
+Bildkandidaten erscheinen bei ihrer Karte mit Namen, DE/EN-Text,
+Motivbeschreibung, Bezugsfassung und Entwurfsstatus. Mehrere Kandidaten sind
+vergleichbar; eine endgültige Auswahl oder Assetfreigabe wird nicht erfunden.
+Illustration, Rahmen und gesetzter Text bleiben getrennte Quellen.
+
+Im Chat werden standardmäßig nur Bildstatus und Ergebnisse gemeldet.
+Bilder werden dort ausschließlich auf ausdrücklichen Wunsch angezeigt.
+Projektdateien und die Kartenansicht des Studios führen die Bilddarstellung.
 
 ## Prüfungen
 

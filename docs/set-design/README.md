@@ -9,6 +9,7 @@ NETGRID-Engine und ihr Kartenpool werden durch lesende Studioworker nicht
 verändert; ausführende Adapter sind eigene Ausbaustufen.
 
 - [Betrieb und Bedienung](../runbooks/set-design-studio.md)
+- [Arbeitsplan bis zum getesteten Set](../runbooks/set-design-studio.md#arbeitsplan-bis-zum-getesteten-set)
 - [Gemeinsamer Studiovertrag](studio-contract.md)
 - [Globale Designvorgaben](knowledge/set-design-defaults.md)
 - [Setbrief für Maintenance Window](sets/maintenance-window/brief.md)
