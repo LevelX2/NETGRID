@@ -44,6 +44,9 @@ Antwortmöglichkeiten bleiben maßgeblich. Eigennamen können in beiden Sprachen
 gleich bleiben. Der Nutzer hat ungefähr 60 Karten mit Spielraum von 50 bis 70
 für den gemeinsamen Pool aus Originalset, Proteus und Classic bestätigt.
 Die führenden Leitplanken stehen im [Setbrief](../../set-design/sets/maintenance-window/brief.md).
+Die [globalen Designvorgaben](../../set-design/knowledge/set-design-defaults.md)
+führen die allgemeinen Gestaltungsprofile. Spezifische Setfestlegungen
+ersetzen nur die betroffene Defaultvorgabe; die übrigen gelten weiter.
 
 ## Empfohlene Systemgrenze
 

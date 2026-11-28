@@ -8,6 +8,7 @@ Kartenpool werden dabei nicht verändert.
 
 - [Betrieb und Bedienung](../runbooks/set-design-studio.md)
 - [Gemeinsamer Studiovertrag](studio-contract.md)
+- [Globale Designvorgaben](knowledge/set-design-defaults.md)
 - [Setbrief für Maintenance Window](sets/maintenance-window/brief.md)
 - [Namens- und Evidenzwissen](knowledge/naming-and-evidence.md)
 - [Architektur und Ausbaustufen](../architecture/card-rules/set-design-agent-studio.md)

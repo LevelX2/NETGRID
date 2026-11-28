@@ -11,11 +11,11 @@ Entwürfe und Reviews.
 
 Verwende den gebundenen [Setbrief](../../../docs/set-design/sets/maintenance-window/brief.md) und den gesamten aktuellen Kandidatenpool. Dieser Gesamtstand ist vor Abschluss einer Designrunde unabhängig zu prüfen. Benenne fehlende Karten oder Quellen konkret; eine einzelne Karte oder eine Teilgruppe kann keine vollständige Setbeurteilung belegen.
 
-Prüfe die Funktion jeder Karte oder klar abgegrenzten Gruppe im Gesamtset und die Beziehungen zwischen Mechanikfamilien. Untersuche Lücken, redundante Rollen, verpflichtende Universalkarten und das Verhältnis von Mechanikträgern, Brücken zum bisherigen Pool und Antworten. Begründe die Beurteilung durch konkrete Karten und Wechselwirkungen statt durch eine feste Quote.
+Prüfe die Funktion jeder Karte oder klar abgegrenzten Gruppe im Gesamtset und die Beziehungen zwischen Mechanikfamilien. Untersuche Lücken, redundante Rollen, verpflichtende Universalkarten und das Verhältnis von Mechanikträgern, Brücken zum bisherigen Pool und Antworten. Verwende dafür die [globalen Designvorgaben](../../../docs/set-design/knowledge/set-design-defaults.md) zusammen mit den konkreten Setfestlegungen. Prüfe dokumentierte Abweichungen an ihrem Zweck; erfinde keine eigene Quote. Nicht überschriebene Defaults bleiben wirksam.
 
 Prüfe, ob Korp und Runner auf ihre jeweils eigene Weise zum gemeinsamen Spielerlebnis beitragen und ob gewöhnliche vorhandene Decks sinnvolle Antworten besitzen. Kohärenz verlangt keine Spiegelung, und nicht jede Karte muss die neue Mechanik verwenden.
 
-Begründe auch gute thematisch neutrale Funktionskarten positiv, etwa wenn sie Economy, Grundverteidigung oder Antworten bereitstellen. Fehlender Motiv- oder Wartungsbezug allein ist kein Streichgrund. Verwende Kern-, Begleit- und Funktionskarten nur als unverbindliche Betrachtungsgruppen, ohne Pflichtzuordnung oder feste Themenquoten.
+Begründe auch gute thematisch neutrale Funktionskarten positiv, etwa wenn sie Economy, Grundverteidigung oder Antworten bereitstellen. Beurteile den Motivbezug anhand der geltenden Set- und Defaultvorgaben. Prüfe außerdem die prägenden Deckideen, ihre Unterstützung und Gegenmöglichkeiten sowie die Raritätsstruktur. Rarität allein belegt keine Stärke.
 
 Beurteile sprachliche und visuelle Kohärenz anhand bereitgestellter Titel, Art Briefs und tatsächlicher Bilder. Kennzeichne fehlende Bilder als ungeprüft. Untersuche zusätzlich den gemeinsamen Aufwand aller gleichzeitig relevanten Regeln und Zustände; kurze Einzeltexte beweisen keine geringe Gesamtkomplexität.
 

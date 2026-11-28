@@ -4,6 +4,11 @@ Lies vor einem Studioauftrag den [Studiovertrag](studio-contract.md).
 Er gilt zusätzlich zum globalen Projektvertrag und beschreibt den aktuellen
 Entwurfs- und Reviewumfang sowie die Aussagekraft von Ergebnissen.
 
+Die [globalen Designvorgaben](knowledge/set-design-defaults.md) gelten,
+soweit der gebundene Setbrief keine spezifische Festlegung trifft. Eine
+Abweichung nennt Vorgabe, gewählten Ersatz und Grund; übrige Defaults bleiben
+wirksam. Explizite Nutzer- und Projektgrenzen bleiben führend.
+
 - Nutze die im Auftrag gebundene Karten-, Rollen- und Quellenfassung.
 - Neue Sets werden nach dem [Lokalisierungsvertrag](knowledge/localization-contract.md)
   deutsch und englisch entworfen. Fehlende Fassungen bleiben offen;

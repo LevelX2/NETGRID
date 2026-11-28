@@ -498,7 +498,7 @@ export class StudioStore {
             roleId: "set-reviewer",
             cardId: null,
             objective:
-              "Prüfe den gesamten aktuellen Kandidatenpool gegen den Setbrief: erkennbares Motiv, Ergänzung, neutrale Funktionskarten, Lücken und Dopplungen, Namen und Bildrichtung. Keine Themenquoten und keine Pflicht zum Motivbezug jeder Karte. Ordne die neue Einzelkartenarbeit in dieses Gesamtbild ein.",
+              "Prüfe den gesamten aktuellen Kandidatenpool gegen den Setbrief und die nicht überschriebenen globalen Designvorgaben: Motiv, Ergänzung, Funktionskarten, prägende Deckideen, Raritätsstruktur, Lücken, Dopplungen, Namen und Bildrichtung. Berücksichtige begründete konkrete Setabweichungen; erfinde keine zusätzlichen Quoten. Ordne die neue Einzelkartenarbeit in dieses Gesamtbild ein.",
             dependsOn: [lead.id],
           });
           this.enqueue(state, {
@@ -1062,7 +1062,7 @@ export class StudioStore {
             roleId: "set-reviewer",
             cardId: null,
             objective:
-              "Prüfe die erkennbare Gesamtlinie des Kandidatenpools gegen den Setbrief. Benenne Ergänzung, Lücken, Dopplungen und nötige neutrale Funktionskarten, ohne Themenquoten oder Motivzwang für jede Karte.",
+              "Prüfe die Gesamtlinie des Kandidatenpools gegen den Setbrief und die nicht überschriebenen globalen Designvorgaben. Benenne Ergänzung, Lücken, Dopplungen, Funktionskarten, prägende Deckideen und Raritätsstruktur. Prüfe konkrete Setabweichungen an ihrem begründeten Zweck; erfinde keine zusätzlichen Quoten.",
             dependsOn: designTasks.map((t) => t.id),
           }),
         );

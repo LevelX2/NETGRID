@@ -19,11 +19,10 @@ bevorzugt als eigenständige Sicherheitsprogramme, Wesen, Rätsel oder
 Hindernisse vorstellbar sein. Verwaltungs- und Prozessbezeichnungen passen
 eher zu Operationen. Ein Titel muss seinen Effekt nicht nacherzählen.
 
-Der beauftragte Mechanikzyklus verbindet Grundfunktion, freiwillige
-Leistungsspitze, Ausfall und bezahlte Wiederherstellung. Die jeweils
-gebundene Entwurfsquelle führt die aktuelle Terminologie. Der technische
-Dateiname einer Quelle ist kein Beleg für ihren heutigen bevorzugten
-Mechaniknamen.
+Der jeweilige Setbrief und die gebundene Entwurfsquelle führen die aktuelle
+Terminologie und den Mechanikzuschnitt. Einzelne Setmechaniken sind keine
+allgemeine Namensvorgabe. Der technische Dateiname einer Quelle ist kein
+Beleg für ihren heutigen bevorzugten Mechaniknamen.
 
 ## Beobachtungen und neue Vorschläge
 

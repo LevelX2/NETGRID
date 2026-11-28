@@ -36,6 +36,31 @@ Jeder Checkout verwendet seine eigene Datei
 Controllerlogs liegen daneben. Keine dieser Dateien wird versioniert.
 Der Starter verwendet ein verborgenes Fenster für Hintergrundprozesse.
 
+## Zugriff von unterwegs
+
+Der Studiozugriff bleibt ausschließlich lokal. Der Nutzer hat am 28.11.2026
+ausdrücklich nur eine Einschätzung des mobilen Zugangs beauftragt und noch
+keine Umstellung. Für einen späteren Auftrag wird der bereits für NETGRID
+verwendete FRITZ!Box-VPN-Zugang bevorzugt.
+
+Mit einem funktionierenden Handy-VPN führt der Weg über das private Heimnetz
+zum laufenden Studiorechner. Die Oberfläche ist bereits bei 390 Pixel Breite
+geprüft. Zusätzlich müssten Studio-Listener beziehungsweise interner Proxy,
+Host-/Originbindung und eine auf den Betreiber begrenzte Anmeldung passend
+eingerichtet und gegen den bestehenden lokalen Zugriff geprüft werden.
+Die reine VPN-Verbindung hebt die aktuelle Loopback-Grenze nicht auf.
+Der Rechner muss eingeschaltet und online bleiben.
+
+Der geschätzte Aufwand beträgt bei vorhandenem funktionierendem Handy-VPN
+ein bis zwei Stunden einschließlich Tests. Ein alternativer privater Zugang
+ist [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve);
+ein Browserzugang mit separater Anmeldung ist über
+[Cloudflare Tunnel und Access](https://developers.cloudflare.com/cloudflare-one/setup/secure-private-apps/private-web-app/)
+möglich. Die
+[FRITZ!-Anleitung](https://uk.fritz.com/service/vpn/setting-up-a-wireguard-vpn-to-the-fritzbox-on-a-smartphone-or-tablet/)
+beschreibt den mobilen VPN-Weg. Keine dieser Freigaben ist eingerichtet.
+Status und Entscheidungen können bis dahin über den Chat laufen.
+
 ## Bedienung
 
 Ein Lauf ist eine begrenzte Arbeitsrunde mit eigenem Ziel, gebundenen Quellen
