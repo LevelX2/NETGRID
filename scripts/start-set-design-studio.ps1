@@ -23,7 +23,6 @@ $studioNode = (Get-Command node -ErrorAction Stop).Source
 $studioArgs = @($studioEntry,'serve','--source-repository',$studioSource,'--database',$studioDatabase,'--port',"$Port")
 $studioLanEnabled = $Lan -or -not [string]::IsNullOrWhiteSpace($LanAddress)
 $studioLanUrl = $null
-$studioPairUrl = $null
 if ($studioLanEnabled) {
   $studioPrivateInterfaces = @(Get-NetConnectionProfile | Where-Object { $_.NetworkCategory.ToString() -eq 'Private' } | Select-Object -ExpandProperty InterfaceIndex)
   $studioCandidates = @(Get-NetIPAddress -AddressFamily IPv4 | Where-Object {
@@ -36,21 +35,9 @@ if ($studioLanEnabled) {
   $studioLanAddress = $studioCandidates[0].IPAddress
   $studioLanPrefix = $studioCandidates[0].PrefixLength
   $studioArgs += @('--lan-address',$studioLanAddress,'--lan-prefix-length',"$studioLanPrefix")
-  $studioKeyFile = Join-Path $studioRuntime 'lan-access.key'
-  if (-not (Test-Path -LiteralPath $studioKeyFile)) {
-    $studioKeyBytes = New-Object byte[] 32
-    $studioRng = [Security.Cryptography.RandomNumberGenerator]::Create()
-    try { $studioRng.GetBytes($studioKeyBytes) } finally { $studioRng.Dispose() }
-    $studioKey = [BitConverter]::ToString($studioKeyBytes).Replace('-','').ToLowerInvariant()
-    $studioKeyStream = [IO.File]::Open($studioKeyFile, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-    try { $studioKeyOutput = [Text.Encoding]::UTF8.GetBytes($studioKey + [char]10); $studioKeyStream.Write($studioKeyOutput, 0, $studioKeyOutput.Length) } finally { $studioKeyStream.Dispose() }
-  }
-  $studioKey = [IO.File]::ReadAllText($studioKeyFile).Trim()
-  if ($studioKey -cnotmatch '^[0-9a-f]{64}$') { throw 'Der lokale LAN-Zugriffsschlüssel ist ungültig. Er wird nicht still ersetzt.' }
   $studioLanUrl = "http://${studioLanAddress}:$Port"
-  $studioPairUrl = "$studioLanUrl/#pair=$studioKey"
 }
-$studioBrowserUrl = if ($studioLanEnabled) { $studioPairUrl } else { "http://localhost:$Port" }
+$studioBrowserUrl = if ($studioLanEnabled) { $studioLanUrl } else { "http://localhost:$Port" }
 if ($Background) {
   $studioQuotedArgs = $studioArgs | ForEach-Object { '"' + $_ + '"' }
   $studioProcess = Start-Process -FilePath $studioNode -ArgumentList $studioQuotedArgs -WorkingDirectory $studioRepository -WindowStyle Hidden -PassThru -RedirectStandardOutput (Join-Path $studioRuntime 'controller.log') -RedirectStandardError (Join-Path $studioRuntime 'controller-error.log')
@@ -63,11 +50,11 @@ if ($Background) {
   }
   if(-not $studioReady){throw 'Der eigene Studioprozess hat noch keine erfolgreiche Bereitschaftsmeldung geliefert. Prozessstand und Diagnose prüfen.'}
   Write-Output "NETGRID Designstudio: http://localhost:$Port (PID $($studioProcess.Id))"
-  if ($studioLanEnabled) { Write-Output "Im privaten Heimnetz: $studioLanUrl"; Write-Output "Persönlicher Kopplungslink: $studioPairUrl" }
+  if ($studioLanEnabled) { Write-Output "Im privaten Heimnetz: $studioLanUrl" }
   if($OpenBrowser){Start-Process -FilePath 'firefox.exe' -ArgumentList $studioBrowserUrl}
 } else {
   Write-Output "NETGRID Designstudio: http://localhost:$Port"
-  if ($studioLanEnabled) { Write-Output "Im privaten Heimnetz: $studioLanUrl"; Write-Output "Persönlicher Kopplungslink: $studioPairUrl" }
+  if ($studioLanEnabled) { Write-Output "Im privaten Heimnetz: $studioLanUrl" }
   & $studioNode @studioArgs
   if($LASTEXITCODE -ne 0){throw "Studio beendet mit Exitcode $LASTEXITCODE."}
 }

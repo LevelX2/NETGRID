@@ -834,52 +834,43 @@ test("Überdimensionierte Befehle verändern den gespeicherten Stand nicht", asy
   assert.equal(f.store.snapshot().run, null);
 });
 
-test("Expliziter LAN-Zugriff koppelt eine Sitzung und behält Host-, Origin- und CSRF-Grenzen", async (t) => {
-  const accessKey = "4".repeat(64);
+test("Expliziter LAN-Zugriff startet ohne Kopplung und behält Host-, Origin- und CSRF-Grenzen", async (t) => {
   const lanHost = `192.168.178.141:${logicalPort}`;
   const lanOrigin = `http://${lanHost}`;
   const f = await fixture(t, {
     network: createStudioNetworkAccess(logicalPort, {
       address: "192.168.178.141",
       prefixLength: 24,
-      accessKey,
     }),
   });
-  const unpaired = await f.request("/api/session", { host: lanHost });
-  assert.equal(unpaired.status, 401);
-  assert.equal(JSON.parse(unpaired.text).error.code, "LAN_PAIRING_REQUIRED");
-  assert.equal(unpaired.headers["set-cookie"], undefined);
   assert.equal((await f.request("/api/state", { host: lanHost })).status, 401);
   assert.equal((await f.request("/", { host: lanHost })).status, 200);
   assert.equal((await f.session()).token.length, 64);
-  const pair = (key: unknown, extra: Record<string, string> = {}) =>
-    f.request(
-      "/api/pair",
-      {
-        host: lanHost,
-        origin: lanOrigin,
-        "content-type": "application/json",
-        ...extra,
-      },
-      [Buffer.from(JSON.stringify({ accessKey: key }))],
-      "POST",
-    );
-  assert.equal((await pair("wrong")).status, 401);
+  const session = () => f.request("/api/session", { host: lanHost });
   assert.equal(
-    (await pair(accessKey, { origin: "https://evil.example" })).status,
+    (
+      await f.request("/api/session", {
+        host: lanHost,
+        origin: "https://evil.example",
+      })
+    ).status,
     403,
   );
-  assert.equal((await pair(accessKey, { origin: "" })).status, 403);
   assert.equal(
-    (await pair(accessKey, { "content-type": "text/plain" })).status,
-    415,
+    (
+      await f.request("/api/session", {
+        host: lanHost,
+        "sec-fetch-site": "cross-site",
+      })
+    ).status,
+    403,
   );
-  const paired = await pair(accessKey);
-  assert.equal(paired.status, 200);
-  const cookie = paired.headers["set-cookie"]![0]!.split(";")[0]!;
-  const token = JSON.parse(paired.text).csrfToken;
+  const started = await session();
+  assert.equal(started.status, 200);
+  const cookie = started.headers["set-cookie"]![0]!.split(";")[0]!;
+  const token = JSON.parse(started.text).csrfToken;
   assert.match(cookie, /^studio_session=[0-9a-f]{64}$/);
-  assert.match(paired.headers["set-cookie"]![0]!, /HttpOnly; SameSite=Strict/);
+  assert.match(started.headers["set-cookie"]![0]!, /HttpOnly; SameSite=Strict/);
   assert.match(token, /^[0-9a-f]{64}$/);
   const headers = { host: lanHost, origin: lanOrigin, cookie };
   assert.equal((await f.request("/api/state", headers)).status, 200);
@@ -890,7 +881,7 @@ test("Expliziter LAN-Zugriff koppelt eine Sitzung und behält Host-, Origin- und
   const payload = Buffer.from(
     JSON.stringify({
       command: "create_run",
-      idempotencyKey: "lan-pairing-command",
+      idempotencyKey: "lan-direct-command",
       expectedRevision: f.store.snapshot().revision,
       payload: {
         name: "LAN-Prüfrunde",

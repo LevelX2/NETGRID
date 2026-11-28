@@ -1,11 +1,9 @@
 import { isIP } from "node:net";
-import { timingSafeEqual } from "node:crypto";
 import { ensure } from "./validation.ts";
 
 export type StudioLanAccess = {
   address: string;
   prefixLength: number;
-  accessKey: string;
 };
 
 function ipv4Number(address: string): number | undefined {
@@ -31,7 +29,7 @@ export function isPrivateLanAddress(address: string): boolean {
   );
 }
 
-/** An explicit local LAN, with exact Host/Origin and owner pairing. No proxy headers. */
+/** An explicit local LAN, with exact Host/Origin. No proxy headers. */
 export function createStudioNetworkAccess(port: number, lan?: StudioLanAccess) {
   ensure(
     Number.isInteger(port) && port >= 1024 && port <= 65535,
@@ -52,12 +50,6 @@ export function createStudioNetworkAccess(port: number, lan?: StudioLanAccess) {
         lan.prefixLength <= 30,
       "INVALID_LAN_PREFIX",
       "LAN-Zugriff benötigt die tatsächliche IPv4-Präfixlänge zwischen 8 und 30.",
-      422,
-    );
-    ensure(
-      /^[0-9a-f]{64}$/.test(lan.accessKey),
-      "INVALID_LAN_ACCESS_KEY",
-      "LAN-Zugriff benötigt einen lokalen Zugriffsschlüssel mit 256 Bit.",
       422,
     );
   }
@@ -86,20 +78,6 @@ export function createStudioNetworkAccess(port: number, lan?: StudioLanAccess) {
     },
     allowedHost(host: string): boolean {
       return hosts.has(host.toLowerCase());
-    },
-    requiresPairing(address: string, host: string): boolean {
-      return !loopback(address) || host.toLowerCase() === lanHost;
-    },
-    acceptsAccessKey(value: unknown): boolean {
-      return (
-        !!lan &&
-        typeof value === "string" &&
-        /^[0-9a-f]{64}$/.test(value) &&
-        timingSafeEqual(
-          Buffer.from(value, "hex"),
-          Buffer.from(lan.accessKey, "hex"),
-        )
-      );
     },
   };
 }

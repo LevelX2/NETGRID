@@ -7,7 +7,6 @@ import {
 const lan = {
   address: "192.168.178.141",
   prefixLength: 24,
-  accessKey: "1".repeat(64),
 };
 test("LAN is explicit and accepts only the selected subnet and exact hosts", () => {
   const local = createStudioNetworkAccess(4891);
@@ -51,34 +50,7 @@ test("LAN is explicit and accepts only the selected subnet and exact hosts", () 
   ])
     assert.equal(access.allowedHost(host), false, host);
 });
-test("LAN never inherits automatic loopback login and access keys are exact", () => {
-  const access = createStudioNetworkAccess(4891, lan);
-  assert.equal(access.requiresPairing("127.0.0.1", "localhost:4891"), false);
-  assert.equal(
-    access.requiresPairing("127.0.0.1", "192.168.178.141:4891"),
-    true,
-  );
-  assert.equal(
-    access.requiresPairing("192.168.178.20", "localhost:4891"),
-    true,
-  );
-  assert.equal(access.acceptsAccessKey(lan.accessKey), true);
-  for (const key of [
-    "",
-    "1".repeat(63),
-    "2".repeat(64),
-    "é".repeat(64),
-    null,
-    {},
-    1,
-  ])
-    assert.equal(access.acceptsAccessKey(key), false);
-  assert.equal(
-    createStudioNetworkAccess(4891).acceptsAccessKey(lan.accessKey),
-    false,
-  );
-});
-test("configuration rejects public addresses, invalid prefixes and malformed keys", () => {
+test("configuration rejects public addresses and invalid prefixes", () => {
   for (const address of [
     "10.0.0.1",
     "172.16.0.1",
@@ -100,7 +72,6 @@ test("configuration rejects public addresses, invalid prefixes and malformed key
     { address: "8.8.8.8" },
     { prefixLength: 0 },
     { prefixLength: 31 },
-    { accessKey: "short" },
   ])
     assert.throws(() =>
       createStudioNetworkAccess(4891, { ...lan, ...changed }),
