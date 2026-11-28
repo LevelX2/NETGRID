@@ -209,7 +209,7 @@ function checkpointInput(
       {
         key: "next-card",
         roleId: "designer-systems",
-        cardId: "card:C1",
+        targetIds: ["card:C1"],
         kind: "theory",
         objective: "Eine vollständige Kartenfassung erstellen.",
         acceptanceCriteria: ["DE und EN mit denselben sprachneutralen Werten."],
@@ -691,7 +691,7 @@ test("Folgeplan verwendet echte WorkPlan-Bindung, aktiven Slotbestand und Scope-
     ...request,
     plan: {
       ...request.plan,
-      tasks: [{ ...request.plan.tasks[0]!, cardId: "missing-card" }],
+      tasks: [{ ...request.plan.tasks[0]!, targetIds: ["missing-card"] }],
     },
   };
   assert.throws(

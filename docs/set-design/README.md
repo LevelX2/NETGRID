@@ -1,10 +1,12 @@
 # NETGRID-Designstudio
 
 Das lokale Studio verbindet getrennte Codex-Sitzungen mit einem persistenten
-Auftragsstand und einem Leitstand in Firefox. Der erste Ausbau bearbeitet
-Kartenentwürfe, unabhängige Reviews, Überarbeitungsvorschläge, Namensprüfung
-und die Qualität der Arbeitsumgebung. Die normale NETGRID-Engine und ihr
-Kartenpool werden dabei nicht verändert.
+Auftragsstand und einem Leitstand in Firefox. Dauerhafte Setaufträge verbinden
+Setgerüst, zweisprachige Kartenfassungen, unabhängige Prüfungen und konkrete
+Überarbeitungen über mehrere selbstständig geplante Runden. Der gemeinsame
+Entwurfsbestand und offene Befunde bleiben nachvollziehbar. Die normale
+NETGRID-Engine und ihr Kartenpool werden durch lesende Studioworker nicht
+verändert; ausführende Adapter sind eigene Ausbaustufen.
 
 - [Betrieb und Bedienung](../runbooks/set-design-studio.md)
 - [Gemeinsamer Studiovertrag](studio-contract.md)

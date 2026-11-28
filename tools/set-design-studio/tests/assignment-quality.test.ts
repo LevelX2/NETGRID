@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { projectTargetFromBrief } from "../src/assignment.ts";
+
+const block = (value: unknown) =>
+  "```netgrid-set-assignment\n" + JSON.stringify(value) + "\n```";
+test("Der Kartenumfang stammt ausschließlich aus dem exakt gebundenen Setbrief", () => {
+  const body =
+    "# Setbrief\n\n" +
+    block({ target: { preferred: 60, min: 50, max: 70 } }) +
+    "\n\nErklärung.";
+  assert.deepEqual(projectTargetFromBrief({ body, hash: "brief-a" }), {
+    preferred: 60,
+    min: 50,
+    max: 70,
+    setBriefHash: "brief-a",
+  });
+  assert.deepEqual(
+    projectTargetFromBrief({
+      body: block({ target: { preferred: 250, min: 220, max: 300 } }),
+      hash: "brief-b",
+    }),
+    { preferred: 250, min: 220, max: 300, setBriefHash: "brief-b" },
+  );
+});
+test("Fehlende, doppelte und widersprüchliche Zielvorgaben werden nicht geraten", () => {
+  for (const body of [
+    "60 Karten",
+    block({ target: { preferred: 60, min: 50, max: 70 } }) +
+      "\n" +
+      block({ target: { preferred: 60, min: 50, max: 70 } }),
+    "```netgrid-set-assignment\n{\n```",
+    block({ target: { preferred: 60, min: 70, max: 80 } }),
+    block({ target: { preferred: 60, min: 50, max: 70, tokenBudget: 100 } }),
+    block({ target: { preferred: 60.5, min: 50, max: 70 } }),
+    block({ target: { preferred: 60, min: 0, max: 70 } }),
+    block({
+      target: { preferred: 60, min: 50, max: 70 },
+      allowedKinds: ["implementation"],
+    }),
+  ])
+    assert.throws(() => projectTargetFromBrief({ body, hash: "brief" }));
+});

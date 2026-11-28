@@ -3,6 +3,7 @@ import type {
   ObservedExecution,
   ObservedUsage,
 } from "./execution.ts";
+import type { SetProjectSnapshot, WorkflowTask } from "./workflow.ts";
 
 export type TaskStatus =
   | "queued"
@@ -82,7 +83,7 @@ export type Card = {
 export type Limits = {
   concurrency: number;
   maxTasks: number;
-  maxMinutes: number;
+  maxMinutes: number | null;
   tokenBudget: number | null;
 };
 export type Run = {
@@ -97,6 +98,7 @@ export type Run = {
   reason: string | null;
 };
 export type Task = {
+  workflow?: WorkflowTask;
   usageEvidence?: Pick<ObservedUsage, "source" | "complete">;
   usageDiagnostic?: { code: string; message: string } | null;
   execution?: {
@@ -144,6 +146,7 @@ export type StudioEvent = {
   message: string;
 };
 export type Snapshot = {
+  setProject: SetProjectSnapshot | null;
   usageCoverage: UsageCoverage;
   previousRuns: Run[];
   revision: number;
@@ -189,6 +192,10 @@ export type Command = {
   expectedRevision: number;
   command:
     | "create_run"
+    | "create_project"
+    | "start_project"
+    | "pause_project"
+    | "cancel_project"
     | "start"
     | "pause"
     | "cancel"
@@ -197,9 +204,12 @@ export type Command = {
     | "retry"
     | "reconcile_usage"
     | "comment";
+  // Project commands use the same revision/CSRF/idempotency contract.
   payload: Record<string, unknown>;
 };
 // create_run: {name, limits:{concurrency:1..3,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
 // start:{}; pause/cancel:{reason?:string}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
 // review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId}; comment:{cardId:null|string,text}
 // reconcile_usage:{taskId}; only a stored failed first attempt, counters are read server-side.
+// create_project:{macroRunId,title:{de,en},goal,concurrency?:1..3}; creates paused.
+// start_project:{}; pause_project/cancel_project:{reason?:string}.

@@ -1,6 +1,9 @@
 import path from "node:path";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { importSources, loadRoles, runtimeRevision } from "./sources.ts";
+import { hash, importSources, loadRoles, runtimeRevision } from "./sources.ts";
+import type { Snapshot } from "./contracts.ts";
+import { projectTargetFromBrief } from "./assignment.ts";
 import { StudioStore } from "./store.ts";
 import { CodexAdapter } from "./adapter.ts";
 import { StudioController } from "./controller.ts";
@@ -81,6 +84,12 @@ try {
       assertExecutionSupported(role.execution, models, role.name);
     const store = new StudioStore(file, bundle, roles, {
       runtimeRevision: runtimeRevision(repository),
+      projectTarget: projectTargetFromBrief(bundle.setBrief),
+      designDefaults: (() => {
+        const sourcePath = "docs/set-design/knowledge/set-design-defaults.md";
+        const body = readFileSync(path.join(repository, sourcePath), "utf8");
+        return { sourcePath, body, hash: hash(body) };
+      })(),
     });
     const controller = new StudioController(
       store,
@@ -146,14 +155,53 @@ try {
       "STATUS_UNAVAILABLE",
       `Studio antwortet mit HTTP ${response.status}.`,
     );
-    const state = (await response.json()) as {
-      run: unknown;
-      tasks: unknown;
-      controller: unknown;
+    const state = (await response.json()) as Snapshot;
+    const currentTasks = state.tasks.filter(
+      (task) => task.runId === state.run?.id,
+    );
+    const compact = {
+      controller: state.controller,
+      run: state.run,
+      setProject: state.setProject
+        ? {
+            projectId: state.setProject.project.id,
+            title: state.setProject.project.title,
+            status: state.setProject.status,
+            action: state.setProject.action,
+            reason: state.setProject.reason,
+            setRevision: state.setProject.project.setRevision,
+            counts: state.setProject.counts,
+          }
+        : null,
+      usageCoverage: state.usageCoverage,
+      taskCounts: Object.fromEntries(
+        [...new Set(currentTasks.map((task) => task.status))].map((status) => [
+          status,
+          currentTasks.filter((task) => task.status === status).length,
+        ]),
+      ),
+      active: currentTasks
+        .filter((task) => task.status === "running")
+        .map((task) => ({
+          id: task.id,
+          roleId: task.roleId,
+          attempt: task.attempt,
+          requested: task.execution?.requested,
+          observed: task.execution?.observed,
+          lastActivityAt: task.lastActivityAt,
+        })),
     };
     console.log(
       JSON.stringify(
-        { controller: state.controller, run: state.run, tasks: state.tasks },
+        args.includes("--compact")
+          ? compact
+          : {
+              controller: state.controller,
+              run: state.run,
+              setProject: state.setProject,
+              usageCoverage: state.usageCoverage,
+              tasks: state.tasks,
+            },
         null,
         2,
       ),

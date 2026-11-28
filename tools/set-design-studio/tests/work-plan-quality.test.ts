@@ -56,7 +56,7 @@ function task(key: string, changes: Partial<WorkPlanTask> = {}): WorkPlanTask {
   return {
     key,
     roleId: "designer-systems",
-    cardId: "K2",
+    targetIds: ["K2"],
     kind: "theory",
     objective:
       "Vergleiche die Kostenkurve von K2 mit den gebundenen Bestandskarten.",
@@ -84,7 +84,7 @@ test("Ein gebundener Folgeplan ergibt eine deterministische DAG-Reihenfolge und 
   const tasks = [
     task("set-review", {
       roleId: "set-reviewer",
-      cardId: null,
+      targetIds: [],
       dependsOn: ["rules", "design"],
     }),
     task("rules", { roleId: "rules-editor", dependsOn: ["design"] }),
@@ -107,7 +107,7 @@ test("Theorie und Dokumentationsentwürfe bleiben auch für Fachrollen ohne Prod
       task("art-brief", {
         roleId: "art-director",
         kind: "documentation",
-        cardId: null,
+        targetIds: [],
       }),
       task("test-plan", { roleId: "playtest-analyst", kind: "theory" }),
       task("code-review", { roleId: "implementation", kind: "theory" }),
@@ -258,7 +258,7 @@ test("Plan und Task können weder Annahme noch Abschluss oder Gateübersteuerung
   );
 });
 
-test("Unbekannte Rollen und Karten werden abgewiesen; globale Aufgaben dürfen cardId null besitzen", () => {
+test("Unbekannte Rollen und Karten werden abgewiesen; globale Aufgaben besitzen leere targetIds", () => {
   assert.throws(
     () =>
       assessWorkPlan(
@@ -270,14 +270,14 @@ test("Unbekannte Rollen und Karten werden abgewiesen; globale Aufgaben dürfen c
   assert.throws(
     () =>
       assessWorkPlan(
-        plan([task("design", { cardId: "foreign-card" })]),
+        plan([task("design", { targetIds: ["foreign-card"] })]),
         context(),
       ),
     { code: "WORK_PLAN_UNKNOWN_CARD" },
   );
   assert.equal(
     assessWorkPlan(
-      plan([task("set", { roleId: "set-reviewer", cardId: null })]),
+      plan([task("set", { roleId: "set-reviewer", targetIds: [] })]),
       context(),
     ).status,
     "proposal_ready",
@@ -457,4 +457,44 @@ test("Nicht gewöhnliche Objekte, Accessors und lückenhafte Listen ersetzen kei
   assert.throws(() => assessWorkPlan(new Date(), context()), {
     code: "WORK_PLAN_INVALID_SHAPE",
   });
+});
+
+test("Explizite targetIds sind einmalig kanonisiert und verändern den Planhash ohne Humantextumschreibung", () => {
+  const first = assessWorkPlan(
+    plan([task("d", { targetIds: ["R1", "K2"] })]),
+    context(),
+  );
+  const reverse = assessWorkPlan(
+    plan([task("d", { targetIds: ["K2", "R1"] })]),
+    context(),
+  );
+  const single = assessWorkPlan(
+    plan([task("d", { targetIds: ["K2"] })]),
+    context(),
+  );
+  assert.equal(first.planHash, reverse.planHash);
+  assert.notEqual(first.planHash, single.planHash);
+  assert.deepEqual(first.plan.tasks[0]!.targetIds, ["K2", "R1"]);
+  assert.equal(first.plan.tasks[0]!.objective, task("d").objective);
+  assert.throws(
+    () =>
+      assessWorkPlan(plan([task("d", { targetIds: ["K2", "K2"] })]), context()),
+    { code: "WORK_PLAN_DUPLICATE_VALUE" },
+  );
+  assert.throws(
+    () =>
+      assessWorkPlan(
+        plan([task("d", { targetIds: ["K2", "R1", "x", "y"] })]),
+        context(),
+      ),
+    { code: "WORK_PLAN_TARGET_BATCH_SIZE" },
+  );
+  const old = task("d") as unknown as Record<string, unknown>;
+  delete old.targetIds;
+  old.cardId = "K2";
+  assert.throws(
+    () =>
+      assessWorkPlan({ binding: context().binding, tasks: [old] }, context()),
+    { code: "WORK_PLAN_INVALID_SHAPE" },
+  );
 });

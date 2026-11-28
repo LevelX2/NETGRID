@@ -20,6 +20,29 @@ import { reconcileFirstAttemptUsage, type ObservedUsage } from "./execution.ts";
 import { hash, type SourceBundle } from "./sources.ts";
 import { buildReviewEvidence } from "./review-evidence.ts";
 import {
+  SetProjectRepository,
+  type ArtifactRevision,
+  type DesignActor,
+  type SetArtifactContent,
+} from "./set-project.ts";
+import {
+  artifactEnvelope,
+  workPlanEnvelope,
+  contentEnvelope,
+  assessProjectPlan,
+  targetsFor,
+  protocolFor,
+  issueEnvelope,
+  designerRoles,
+  cardReviewRoles,
+  type ProjectWorkflow,
+  type ProjectAction,
+  type WorkflowTask,
+  type SetProjectSnapshot,
+  type ProjectAgentContext,
+} from "./workflow.ts";
+import type { WorkPlanContext } from "./work-plan.ts";
+import {
   ensure,
   StudioError,
   textValue,
@@ -58,6 +81,15 @@ export class StudioStore {
   generation = randomUUID();
   pid: number;
   closed = false;
+  projects: SetProjectRepository;
+  designDefaults: { body: string; hash: string; sourcePath: string } | null;
+  projectTarget: {
+    preferred: number;
+    min: number;
+    max: number;
+    setBriefHash: string;
+  } | null;
+  semanticRoles: { id: string; instructions: string }[];
   constructor(
     file: string,
     bundle: SourceBundle,
@@ -66,18 +98,32 @@ export class StudioStore {
       now?: () => number;
       pid?: number;
       runtimeRevision?: string;
+      designDefaults?: { body: string; hash: string; sourcePath: string };
+      projectTarget?: {
+        preferred: number;
+        min: number;
+        max: number;
+        setBriefHash: string;
+      };
     } = {},
   ) {
     this.bundle = bundle;
     this.now = options.now ?? Date.now;
     this.pid = options.pid ?? process.pid;
+    this.designDefaults = options.designDefaults ?? null;
+    this.projectTarget = options.projectTarget ?? null;
+    this.semanticRoles = roles
+      .map((role) => ({ id: role.id, instructions: role.instructions }))
+      .sort((a, b) => a.id.localeCompare(b.id));
     mkdirSync(path.dirname(file), { recursive: true });
     this.db = new DatabaseSync(file);
+    this.projects = new SetProjectRepository(this.db);
     this.db.exec(
       "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, type TEXT NOT NULL, taskId TEXT, cardId TEXT, message TEXT NOT NULL); CREATE TABLE IF NOT EXISTS inputs (taskId TEXT NOT NULL, attempt INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY(taskId,attempt)); CREATE TABLE IF NOT EXISTS outputs (taskId TEXT NOT NULL, attempt INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY(taskId,attempt)); CREATE TABLE IF NOT EXISTS commands (id TEXT PRIMARY KEY, signature TEXT NOT NULL, revision INTEGER NOT NULL);",
     );
     try {
       this.db.exec("BEGIN IMMEDIATE");
+      this.projects.initializeSchema();
       const previous = this.readMeta<Owner>("owner");
       let previousAlive = false;
       if (previous) {
@@ -143,12 +189,17 @@ export class StudioStore {
       for (const task of state.tasks)
         if (
           task.runId === state.run?.id &&
+          !(
+            task.workflow &&
+            task.roleId === "review-acceptance" &&
+            task.status === "submitted" &&
+            task.result
+          ) &&
           !["cancelled", "failed"].includes(task.status) &&
           (task.sourceRevision !== sourceRevision ||
             roles.find((r) => r.id === task.roleId)?.revision !==
               task.roleRevision ||
-            task.inputCardHash !==
-              (state.cards.find((c) => c.id === task.cardId)?.hash ?? null))
+            task.inputCardHash !== (this.taskCard(state, task)?.hash ?? null))
         ) {
           task.status = "stale";
           task.attemptToken = null;
@@ -161,6 +212,27 @@ export class StudioStore {
           };
         }
       state.sourceRevision = sourceRevision;
+      const projectWorkflow = this.workflow();
+      if (
+        projectWorkflow &&
+        !["cancelled", "design_ready"].includes(projectWorkflow.status)
+      ) {
+        projectWorkflow.status =
+          this.projects.getProject(projectWorkflow.projectId).binding
+            .sourceRevision === this.semanticSourceRevision()
+            ? "paused"
+            : "attention";
+        projectWorkflow.reason =
+          projectWorkflow.status === "paused"
+            ? "Controller neu geladen; Setauftrag wartet auf ausdrückliche Fortsetzung."
+            : "Fachliche Entwurfsquellen geändert; kanonische Fassungen bleiben erhalten, neue Arbeit benötigt eine geklärte Quellenbindung.";
+        if (
+          state.run?.id === projectWorkflow.runId &&
+          state.run.status === "running"
+        )
+          state.run.status = "paused";
+        this.saveWorkflow(projectWorkflow);
+      }
       if (state.run?.status === "running") {
         state.run.status = "paused";
         state.run.reason =
@@ -216,6 +288,1569 @@ export class StudioStore {
         "INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
       )
       .run(key, JSON.stringify(value));
+  }
+  workflow(): ProjectWorkflow | null {
+    const workflow = this.readMeta<ProjectWorkflow>("set-project-workflow");
+    ensure(
+      !workflow || workflow.schemaVersion === 1,
+      "PROJECT_WORKFLOW_SCHEMA",
+      "Unbekannte Projektworkflowfassung; keine automatische Migration.",
+      409,
+    );
+    return workflow;
+  }
+  saveWorkflow(workflow: ProjectWorkflow): void {
+    this.writeMeta("set-project-workflow", workflow);
+  }
+  semanticSourceRevision(): string {
+    return hash(
+      JSON.stringify({
+        manifest: this.bundle.manifest,
+        framework: this.bundle.framework,
+        setBrief: this.bundle.setBrief.hash,
+        defaults: this.designDefaults?.hash ?? null,
+        roles: this.semanticRoles,
+      }),
+    );
+  }
+  projectHeads(workflow: ProjectWorkflow): ArtifactRevision[] {
+    return Object.entries(
+      this.projects.getProject(workflow.projectId).artifactHeads,
+    )
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, id]) => this.projects.getArtifactRevision(id));
+  }
+  projectProposals(
+    state: State,
+    workflow: ProjectWorkflow,
+  ): ArtifactRevision[] {
+    return state.tasks
+      .filter(
+        (task) =>
+          task.runId === workflow.runId &&
+          task.workflow?.projectId === workflow.projectId &&
+          ["submitted", "accepted"].includes(task.status),
+      )
+      .flatMap((task) =>
+        task.workflow!.proposedRevisionIds.map((id) =>
+          this.projects.getArtifactRevision(id),
+        ),
+      );
+  }
+  projectOverview(
+    state: State,
+    workflow: ProjectWorkflow,
+  ): AgentInput["setOverview"] {
+    const heads = this.projectHeads(workflow);
+    const overlays = new Map(
+      heads.map((artifact) => [artifact.artifactId, artifact]),
+    );
+    const proposals = this.projectProposals(state, workflow);
+    for (const artifact of proposals)
+      overlays.set(artifact.artifactId, artifact);
+    const skeleton = overlays.get("set-skeleton")?.content;
+    if (skeleton?.kind !== "set_skeleton") return [];
+    return skeleton.slots
+      .filter((slot) => slot.state === "active")
+      .map((slot) => {
+        const revision = overlays.get(`card:${slot.id}`);
+        return {
+          id: `card:${slot.id}`,
+          title:
+            revision?.content.kind === "card"
+              ? `${revision.content.texts.de.title} / ${revision.content.texts.en.title}`
+              : slot.id,
+          side: slot.side,
+          group:
+            revision &&
+            proposals.some((proposal) => proposal.id === revision.id)
+              ? "project-proposal"
+              : "project-canonical",
+          body: JSON.stringify({
+            slot,
+            revisionId: revision?.id ?? null,
+            revisionHash: revision?.hash ?? null,
+            artifactRef: revision
+              ? {
+                  field: proposals.some(
+                    (proposal) => proposal.id === revision.id,
+                  )
+                    ? "project.proposals"
+                    : "project.artifacts",
+                  revisionId: revision.id,
+                }
+              : null,
+          }),
+        };
+      });
+  }
+  projectSnapshot(): SetProjectSnapshot | null {
+    const workflow = this.workflow();
+    if (!workflow) return null;
+    const artifacts = this.projectHeads(workflow);
+    const skeleton = artifacts.find(
+      (artifact) => artifact.content.kind === "set_skeleton",
+    );
+    const slots =
+      skeleton?.content.kind === "set_skeleton"
+        ? skeleton.content.slots.filter((slot) => slot.state === "active")
+        : [];
+    const activeSlotIds = new Set(slots.map((slot) => slot.id));
+    return {
+      project: this.projects.getProject(workflow.projectId),
+      status: workflow.status,
+      reason: workflow.reason,
+      sourceRunId: workflow.sourceRunId,
+      runId: workflow.runId,
+      action: workflow.action,
+      artifacts,
+      counts: {
+        slots: slots.length,
+        cards: artifacts.filter(
+          (artifact) =>
+            artifact.content.kind === "card" &&
+            activeSlotIds.has(artifact.content.slotId),
+        ).length,
+        open: workflow.issues.filter((issue) => issue.open).length,
+      },
+      issues: workflow.issues,
+    };
+  }
+  currentSlotHashes(
+    workflow: ProjectWorkflow,
+    proposals: ArtifactRevision[] = [],
+  ): Map<string, string> {
+    const headId = this.projects.getProject(workflow.projectId).artifactHeads[
+      "set-skeleton"
+    ];
+    const skeleton =
+      [...proposals]
+        .reverse()
+        .find((revision) => revision.content.kind === "set_skeleton")
+        ?.content ??
+      (headId ? this.projects.getArtifactRevision(headId).content : null);
+    return new Map(
+      skeleton?.kind === "set_skeleton"
+        ? skeleton.slots
+            .filter((slot) => slot.state === "active")
+            .map((slot) => [`card:${slot.id}`, hash(JSON.stringify(slot))])
+        : [],
+    );
+  }
+  hasCurrentCardReview(
+    accepted: Task[],
+    role: string,
+    artifact: ArtifactRevision,
+    slotHash: string | undefined,
+  ): boolean {
+    return (
+      !!slotHash &&
+      accepted.some(
+        (task) =>
+          task.roleId === role &&
+          task.result?.verdict === "pass" &&
+          task.workflow!.reviewedRevisionHashes.includes(artifact.hash) &&
+          task.workflow!.targetIds.includes(artifact.artifactId) &&
+          task.workflow!.reviewedSlotHashes[artifact.artifactId] === slotHash,
+      )
+    );
+  }
+  taskCard(
+    state: State,
+    task: Pick<Task, "cardId" | "workflow">,
+  ): { id: string; hash: string; [key: string]: unknown } | null {
+    if (task.cardId === null) return null;
+    if (!task.workflow)
+      return state.cards.find((card) => card.id === task.cardId) ?? null;
+    const project = this.projects.getProject(task.workflow.projectId);
+    const head = project.artifactHeads[task.cardId];
+    if (head) {
+      const revision = this.projects.getArtifactRevision(head);
+      return {
+        id: task.cardId,
+        hash: revision.hash,
+        content: revision.content,
+        revisionId: revision.id,
+      };
+    }
+    const skeletonId = project.artifactHeads["set-skeleton"];
+    const skeleton = skeletonId
+      ? this.projects.getArtifactRevision(skeletonId).content
+      : null;
+    const slot =
+      skeleton?.kind === "set_skeleton"
+        ? skeleton.slots.find(
+            (slot) =>
+              `card:${slot.id}` === task.cardId && slot.state === "active",
+          )
+        : null;
+    return slot
+      ? { id: task.cardId, hash: hash(JSON.stringify(slot)), slot }
+      : null;
+  }
+  projectReviewDigest(workflow: ProjectWorkflow): string {
+    // Only substantive issue/revision evidence, never heartbeat, usage, queue or
+    // the acceptance of the very plan being bound.
+    return hash(
+      JSON.stringify(
+        workflow.issues
+          .map((issue) => ({
+            roleId: issue.roleId,
+            targets: issue.targets,
+            revisionHashes: issue.revisionHashes,
+            message: issue.message,
+            open: issue.open,
+            resolution: issue.resolution
+              ? {
+                  decision: issue.resolution.decision,
+                  revisionHashes: issue.resolution.revisionHashes,
+                  evidence: issue.resolution.evidence,
+                }
+              : null,
+          }))
+          .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+      ),
+    );
+  }
+  projectPlanContext(state: State, workflow: ProjectWorkflow): WorkPlanContext {
+    return {
+      ...this.projects.planningState(
+        workflow.projectId,
+        this.projectReviewDigest(workflow),
+      ),
+      roles: state.roles.map((role) => ({
+        id: role.id,
+        executable: role.executable,
+      })),
+      capabilities: [
+        {
+          id: "reviews",
+          available: true,
+          reason: "Lesende theoretische Designarbeit",
+        },
+        { id: "art", available: false, reason: "Kein Bildadapter angebunden" },
+        {
+          id: "playtests",
+          available: false,
+          reason: "Kein Spieladapter für Entwurfskarten angebunden",
+        },
+        {
+          id: "implementation",
+          available: false,
+          reason: "Kein Umsetzungsadapter autorisiert",
+        },
+      ],
+      allowedKinds: this.projects.getProject(workflow.projectId).allowedKinds,
+    };
+  }
+  workflowTask(
+    workflow: ProjectWorkflow,
+    kind: WorkflowTask["kind"],
+    targetIds: string[] = [],
+  ): WorkflowTask {
+    return {
+      projectId: workflow.projectId,
+      kind,
+      baseSetRevision: this.projects.getProject(workflow.projectId).setRevision,
+      targetIds,
+      proposedRevisionIds: [],
+      predecessorRevisionIds: [],
+      designAttempts: 0,
+      reviewedRevisionHashes: [],
+      reviewedSlotHashes: {},
+      plan: null,
+      planHash: null,
+      issueResolutions: [],
+    };
+  }
+  actor(task: Task): DesignActor {
+    ensure(
+      task.sessionId && task.inputHash,
+      "PROJECT_ACTOR_UNBOUND",
+      "Artefakt-/Planhandlung benötigt gespeicherte Sitzung und Originalinput.",
+      422,
+    );
+    return {
+      taskId: task.id,
+      inputHash: task.inputHash,
+      roleId: task.roleId,
+      sessionId: task.sessionId,
+    };
+  }
+  projectAttention(
+    state: State,
+    workflow: ProjectWorkflow,
+    reason: string,
+  ): void {
+    if (!["paused", "cancelled"].includes(workflow.status))
+      workflow.status = "attention";
+    workflow.reason = reason;
+    if (state.run?.id === workflow.runId && state.run.status !== "cancelled") {
+      this.chargeTime(state);
+      state.run.status = workflow.status === "paused" ? "paused" : "attention";
+      state.run.reason = reason;
+      state.chargedAt = null;
+    }
+    this.saveWorkflow(workflow);
+    this.event("project.attention", null, reason);
+  }
+  createProject(state: State, payload: Record<string, unknown>): void {
+    const existing = this.workflow();
+    ensure(
+      !existing || ["cancelled", "design_ready"].includes(existing.status),
+      "PROJECT_EXISTS",
+      "Ein offener Setauftrag besitzt den Arbeitsbereich bereits.",
+      409,
+    );
+    ensure(
+      this.designDefaults &&
+        this.designDefaults.hash === hash(this.designDefaults.body) &&
+        this.designDefaults.sourcePath,
+      "PROJECT_DEFAULTS_MISSING",
+      "Führende Designvorgaben fehlen oder widersprechen ihrem Hash.",
+      409,
+    );
+    ensure(
+      [
+        ...designerRoles,
+        ...cardReviewRoles,
+        "coordinator",
+        "set-reviewer",
+        "review-acceptance",
+      ].every((id) =>
+        state.roles.some((role) => role.id === id && role.executable),
+      ),
+      "PROJECT_ROLE_UNAVAILABLE",
+      "Setauftrag benötigt die drei Designer, Regeln/Namen/theoretische Balance, Koordination, Gesamtprüfung und unabhängige Annahme als ausführbare Rollen.",
+      409,
+    );
+    const target = this.projectTarget;
+    ensure(
+      target &&
+        target.setBriefHash === this.bundle.setBrief.hash &&
+        Number.isSafeInteger(target.preferred) &&
+        Number.isSafeInteger(target.min) &&
+        Number.isSafeInteger(target.max) &&
+        target.min >= 1 &&
+        target.min <= target.preferred &&
+        target.preferred <= target.max,
+      "PROJECT_TARGET_UNBOUND",
+      "Setumfang benötigt die exakt gebundene Ownerfestlegung aus dem aktuellen Setbrief.",
+      409,
+    );
+    ensure(
+      !state.run ||
+        ["review_ready", "attention", "cancelled"].includes(state.run.status),
+      "RUN_NOT_CLOSED",
+      "Die bestehende Runde muss vor dem Setauftrag einen Checkpoint erreichen.",
+      409,
+    );
+    ensure(
+      !state.tasks.some(
+        (task) =>
+          task.runId === state.run?.id &&
+          ["queued", "running"].includes(task.status),
+      ),
+      "PROJECT_PREVIOUS_WORK_ACTIVE",
+      "Vor der Projektanlage bestehende vorgemerkte/laufende Arbeit auslaufen lassen oder ausdrücklich abbrechen.",
+      409,
+    );
+    const runId = textValue(payload.macroRunId, "Makrogerüst-Runde", 160);
+    const sourceRun = [state.run, ...(state.previousRuns ?? [])].find(
+      (run) => run?.id === runId,
+    );
+    ensure(
+      sourceRun && sourceRun.status !== "cancelled",
+      "PROJECT_MACRO_MISSING",
+      "Makrogerüst-Runde ist nicht als angenommene Eingabe verfügbar.",
+      409,
+    );
+    const originalTasks = state.tasks.filter(
+      (task) =>
+        task.runId === runId &&
+        [...designerRoles, "set-reviewer"].includes(task.roleId),
+    );
+    const chosen = state.tasks.filter(
+      (task) =>
+        task.runId === runId &&
+        task.roleId !== "review-acceptance" &&
+        task.acceptance?.decision === "accept" &&
+        task.result &&
+        (task.status === "accepted" ||
+          (task.status === "stale" && task.error?.code === "SOURCE_CHANGED")),
+    );
+    ensure(
+      [...designerRoles, "set-reviewer"].every((role) =>
+        chosen.some((task) => task.roleId === role),
+      ),
+      "PROJECT_MACRO_NOT_ACCEPTED",
+      "Makrogerüst benötigt die drei unabhängig angenommenen Designerleistungen und eine globale Setprüfung; inhaltliche Befunde bleiben Pflichtarbeit.",
+      409,
+    );
+    let originalBrief: AgentInput["setBrief"] | null = null;
+    for (const task of chosen as Task[]) {
+      const reviewer = state.tasks.find(
+        (candidate) => candidate.id === task.acceptance!.reviewerTaskId,
+      );
+      ensure(
+        reviewer?.roleId === "review-acceptance" &&
+          reviewer.sessionId === task.acceptance!.reviewerSessionId &&
+          reviewer.sessionId !== task.sessionId &&
+          reviewer.result?.reviewDecisions.some(
+            (decision) =>
+              decision.taskId === task.id &&
+              decision.inputHash === task.inputHash &&
+              decision.decision === "accept",
+          ),
+        "PROJECT_MACRO_PROVENANCE",
+        "Makrogerüst besitzt keinen unabhängigen originalgebundenen Annahmenachweis.",
+        409,
+      );
+      const row = this.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(task.id, task.attempt) as { value: string } | undefined;
+      ensure(
+        row,
+        "PROJECT_MACRO_INPUT_MISSING",
+        "Originalinput der angenommenen Makroleistung fehlt.",
+        409,
+      );
+      const input = JSON.parse(row.value) as AgentInput;
+      ensure(
+        input.task.inputHash === task.inputHash &&
+          hash(
+            JSON.stringify({
+              ...input,
+              task: { ...input.task, inputHash: "" },
+            }),
+          ) === task.inputHash &&
+          (!originalBrief || originalBrief.hash === input.setBrief.hash),
+        "PROJECT_MACRO_PROVENANCE",
+        "Makroinputs sind nicht eindeutig an denselben historischen Setbrief und den unveränderten Originalinput gebunden.",
+        409,
+      );
+      originalBrief = input.setBrief;
+    }
+    ensure(
+      chosen.some(
+        (task) => task.roleId === "set-reviewer" && task.cardId === null,
+      ),
+      "PROJECT_MACRO_SET_REVIEW",
+      "Makrogerüst benötigt eine globale Setprüfung; revise ist keine Inhaltsfreigabe und wird als Pflichtarbeit übernommen.",
+      409,
+    );
+    const concurrency = payload.concurrency ?? 3;
+    ensure(
+      Number.isInteger(concurrency) &&
+        Number(concurrency) >= 1 &&
+        Number(concurrency) <= 3,
+      "INVALID_LIMITS",
+      "Setauftragsparallelität muss 1 bis 3 betragen.",
+    );
+    const project = this.projects.createProject(randomUUID(), {
+      title: payload.title,
+      goal: payload.goal,
+      binding: {
+        setBriefHash: this.bundle.setBrief.hash,
+        defaultsHash: this.designDefaults.hash,
+        sourceRevision: this.semanticSourceRevision(),
+      },
+      allowedKinds: ["theory", "documentation"],
+      phase: "structure",
+    });
+    const workflow: ProjectWorkflow = {
+      schemaVersion: 1,
+      projectId: project.id,
+      status: "paused",
+      reason: "Setauftrag angelegt; ausdrücklicher Start steht aus.",
+      sourceRunId: runId,
+      runId: "",
+      action: "structure",
+      concurrency: Number(concurrency),
+      targetSlots: target.preferred,
+      slotRange: { min: target.min, max: target.max },
+      macroEvidence: {
+        historical: true,
+        runId,
+        setBrief: originalBrief!,
+        tasks: (chosen as Task[]).map((task) => ({
+          id: task.id,
+          roleId: task.roleId,
+          inputHash: task.inputHash,
+          result: task.result!,
+          acceptance: task.acceptance,
+        })),
+      },
+      pendingDecisions: [],
+      acceptedPlan: null,
+      issues: [],
+      roundBaselineDigest: null,
+    };
+    for (const task of chosen) this.collectProjectIssues(workflow, task);
+    this.newProjectRound(state, workflow, "structure");
+    this.enqueue(state, {
+      roleId: "coordinator",
+      cardId: null,
+      objective:
+        "Überführe das historisch angenommene Makrogerüst in einen kompakten stabilen Slotbestand. Gleiche Originalannahmen ausdrücklich mit aktuellem Setbrief und Designvorgaben ab. Keine vollständigen Kartenregeln in diesem Auftrag.",
+      workflow: this.workflowTask(workflow, "structure"),
+    });
+    this.saveWorkflow(workflow);
+    this.event(
+      "project.created",
+      null,
+      "Dauerhafter Setauftrag mit historisch gebundenem Makrogerüst angelegt; Entwurfsumfang bleibt design_only.",
+    );
+  }
+  newProjectRound(
+    state: State,
+    workflow: ProjectWorkflow,
+    action: ProjectAction,
+    id: string = randomUUID(),
+  ): void {
+    if (state.run) {
+      state.previousRuns ??= [];
+      state.previousRuns.push(structuredClone(state.run));
+    }
+    state.run = {
+      id,
+      name: `${this.projects.getProject(workflow.projectId).title.de} · ${action}`,
+      status: workflow.status === "active" ? "running" : "ready",
+      createdAt: this.iso(),
+      startedAt: workflow.status === "active" ? this.iso() : null,
+      activeMs: 0,
+      limits: {
+        concurrency: workflow.concurrency,
+        maxTasks: 100,
+        maxMinutes: null,
+        tokenBudget: null,
+      },
+      usage: { input: 0, cached: 0, output: 0 },
+      reason: null,
+    };
+    workflow.runId = id;
+    workflow.action = action;
+    workflow.acceptedPlan = null;
+    workflow.roundBaselineDigest =
+      action === "work" ? this.projectProgressDigest(state, workflow) : null;
+    state.chargedAt = workflow.status === "active" ? this.now() : null;
+    this.event(
+      "project.round_created",
+      null,
+      `Kontrollierter Arbeitsblock ${action}; keine Token- oder Tagesgrenze.`,
+    );
+  }
+  projectControl(
+    state: State,
+    command: string,
+    payload: Record<string, unknown>,
+  ): void {
+    const workflow = this.workflow();
+    ensure(
+      workflow && state.run?.id === workflow.runId,
+      "NO_PROJECT",
+      "Kein aktueller Setauftrag vorhanden.",
+      409,
+    );
+    ensure(
+      !["cancelled", "design_ready"].includes(workflow.status),
+      "PROJECT_STATE",
+      "Dieser Setauftrag ist bereits beendet.",
+      409,
+    );
+    if (command === "start_project") {
+      ensure(
+        ["paused", "attention"].includes(workflow.status),
+        "PROJECT_STATE",
+        "Nur pausierte oder geklärte Setaufträge können ausdrücklich gestartet werden.",
+        409,
+      );
+      ensure(
+        this.projects.getProject(workflow.projectId).binding.sourceRevision ===
+          this.semanticSourceRevision(),
+        "PROJECT_SOURCE_DRIFT",
+        "Fachliche Entwurfsquellen geändert; keine stille Neubindung des Setauftrags.",
+        409,
+      );
+      ensure(
+        !state.tasks.some(
+          (task) =>
+            task.runId === workflow.runId &&
+            ["failed", "stale", "changes_requested"].includes(task.status),
+        ),
+        "PROJECT_TASKS_UNRESOLVED",
+        "Fehlgeschlagene oder veraltete Aufträge zuerst konkret klären und ausdrücklich wiederholen.",
+        409,
+      );
+      workflow.status = "active";
+      workflow.reason = null;
+      if (state.run.status !== "review_ready") state.run.status = "running";
+      state.run.startedAt ??= this.iso();
+      state.run.reason = null;
+      state.chargedAt = this.now();
+    } else {
+      this.chargeTime(state);
+      const cancel = command === "cancel_project";
+      workflow.status = cancel ? "cancelled" : "paused";
+      workflow.reason =
+        payload.reason === undefined
+          ? cancel
+            ? "Setauftrag ausdrücklich abgebrochen."
+            : "Setauftrag pausiert; aktive Arbeit darf auslaufen, keine neue Vergabe."
+          : textValue(payload.reason, "Grund", 6000);
+      state.run.status = cancel ? "cancelled" : "paused";
+      state.run.reason = workflow.reason;
+      state.chargedAt = null;
+      if (cancel)
+        for (const task of state.tasks.filter(
+          (task) =>
+            task.runId === workflow.runId &&
+            ["queued", "running"].includes(task.status),
+        )) {
+          task.status = "cancelled";
+          task.attemptToken = null;
+          task.leaseUntil = null;
+          task.updatedAt = this.iso();
+        }
+    }
+    this.saveWorkflow(workflow);
+    this.event(
+      `project.${workflow.status}`,
+      null,
+      workflow.reason ?? "Setauftrag ausdrücklich gestartet.",
+    );
+  }
+  projectInput(
+    state: State,
+    task: Task,
+    workflow: ProjectWorkflow,
+  ): ProjectAgentContext {
+    const proposals = this.projectProposals(state, workflow);
+    const artifacts = this.projectHeads(workflow);
+    const targets = task.workflow?.targetIds ?? [];
+    const currentSlots = this.currentSlotHashes(workflow);
+    const reviewed = new Map(
+      artifacts.map((artifact) => [artifact.artifactId, artifact]),
+    );
+    for (const artifact of proposals)
+      reviewed.set(artifact.artifactId, artifact);
+    if (
+      task.workflow &&
+      ["review", "final_review"].includes(task.workflow.kind)
+    ) {
+      task.workflow.reviewedRevisionHashes = [...reviewed.values()]
+        .filter(
+          (artifact) =>
+            !targets.length || targets.includes(artifact.artifactId),
+        )
+        .map((artifact) => artifact.hash)
+        .sort();
+      task.workflow.reviewedSlotHashes = Object.fromEntries(
+        [...this.currentSlotHashes(workflow, proposals)].filter(
+          ([id]) => !targets.length || targets.includes(id),
+        ),
+      );
+    }
+    const accepted = state.tasks.filter(
+      (candidate) =>
+        candidate.workflow?.projectId === workflow.projectId &&
+        candidate.status === "accepted" &&
+        candidate.acceptance?.decision === "accept",
+    );
+    return {
+      project: this.projects.getProject(workflow.projectId),
+      action: workflow.action,
+      taskKind:
+        task.roleId === "review-acceptance"
+          ? "acceptance"
+          : task.workflow!.kind,
+      targetIds: targets,
+      artifacts,
+      proposals,
+      predecessors: (task.workflow?.predecessorRevisionIds ?? []).map((id) =>
+        this.projects.getArtifactRevision(id),
+      ),
+      issues: workflow.issues.filter((issue) => issue.open),
+      planning: this.projectPlanContext(state, workflow),
+      macroEvidence:
+        workflow.action === "structure" ? workflow.macroEvidence : null,
+      reviewTargets: task.reviewOf.map((id) => {
+        const target = this.findTask(state, id);
+        return {
+          taskId: id,
+          inputHash: target.inputHash,
+          revisionIds: target.workflow?.proposedRevisionIds ?? [],
+          planHash: target.workflow?.planHash ?? null,
+        };
+      }),
+      protocol: protocolFor(
+        task.roleId === "review-acceptance"
+          ? "acceptance"
+          : task.workflow!.kind,
+      ),
+      assignmentTarget: {
+        preferred: workflow.targetSlots,
+        ...workflow.slotRange,
+      },
+      designDefaults: this.designDefaults!,
+      designersUsed: [
+        ...new Set(
+          accepted
+            .filter((candidate) => candidate.workflow!.kind === "design")
+            .map((candidate) => candidate.roleId),
+        ),
+      ],
+      reviewCoverage: artifacts
+        .filter(
+          (artifact) =>
+            artifact.content.kind === "card" &&
+            currentSlots.has(artifact.artifactId),
+        )
+        .map((artifact) => ({
+          artifactId: artifact.artifactId,
+          revisionHash: artifact.hash,
+          passedRoles: cardReviewRoles.filter((role) =>
+            this.hasCurrentCardReview(
+              accepted,
+              role,
+              artifact,
+              currentSlots.get(artifact.artifactId),
+            ),
+          ),
+        })),
+    };
+  }
+  finishProjectAuthor(
+    state: State,
+    task: Task,
+    result: WorkerOutput["result"],
+    workflow: ProjectWorkflow,
+  ): void {
+    const meta = task.workflow!;
+    const project = this.projects.getProject(workflow.projectId);
+    ensure(
+      meta.baseSetRevision === project.setRevision,
+      "PROJECT_PARENT_DRIFT",
+      "Auftragsstand wurde seit Vergabe fachlich verändert.",
+      409,
+    );
+    if (meta.kind === "planning") {
+      const envelope = workPlanEnvelope(result);
+      const assessment = assessProjectPlan(
+        envelope,
+        this.projectPlanContext(state, workflow),
+      );
+      // Persist the normalized plan that was actually assessed. The batch map
+      // remains part of the original input/output evidence and later validation.
+      meta.plan = { ...envelope, plan: assessment.plan };
+      meta.planHash = assessment.planHash;
+      return;
+    }
+    if (!["structure", "design"].includes(meta.kind)) {
+      meta.issueResolutions = result.proposal ? issueEnvelope(result) : [];
+      this.validateIssueResolutions(task, workflow, result.verdict);
+      return;
+    }
+    const envelope = artifactEnvelope(result);
+    if (meta.kind === "structure") {
+      ensure(
+        envelope.artifacts.length === 1 &&
+          envelope.artifacts[0]!.content.kind === "set_skeleton",
+        "PROJECT_STRUCTURE_REQUIRED",
+        "Gerüstauftrag benötigt genau ein Setgerüst ohne Kartenregelpaket.",
+        422,
+      );
+      const skeleton = envelope.artifacts[0]!.content;
+      const active = skeleton.slots.filter(
+        (slot) => slot.state === "active",
+      ).length;
+      ensure(
+        active >= workflow.slotRange.min && active <= workflow.slotRange.max,
+        "PROJECT_SLOT_SCOPE",
+        "Gerüstumfang liegt außerhalb des im Setbrief beauftragten Bereichs.",
+        422,
+      );
+    } else {
+      const ids = envelope.artifacts
+        .map((artifact) =>
+          artifact.content.kind === "card"
+            ? `card:${artifact.content.slotId}`
+            : "set-skeleton",
+        )
+        .sort();
+      ensure(
+        JSON.stringify(ids) === JSON.stringify([...meta.targetIds].sort()),
+        "PROJECT_TARGET_DRIFT",
+        "Kartenfassungen müssen genau das beauftragte kleine Slotpaket abdecken.",
+        422,
+      );
+    }
+    const revisions = envelope.artifacts.map((artifact) => {
+      const key =
+        artifact.content.kind === "card"
+          ? `card:${artifact.content.slotId}`
+          : "set-skeleton";
+      const prior =
+        meta.predecessorRevisionIds
+          .map((id) => this.projects.getArtifactRevision(id))
+          .find((revision) => revision.artifactId === key)?.id ??
+        project.artifactHeads[key] ??
+        null;
+      ensure(
+        artifact.predecessorRevisionId === prior,
+        "PROJECT_PARENT_DRIFT",
+        "Vorgänger ist nicht die gebundene übernommene oder zuletzt zurückgegebene Fassung.",
+        409,
+      );
+      const head = project.artifactHeads[key];
+      ensure(
+        !head ||
+          JSON.stringify(this.projects.getArtifactRevision(head).content) !==
+            JSON.stringify(artifact.content),
+        "PROJECT_NO_CONTENT_PROGRESS",
+        "Unveränderte Karten-/Gerüstfassung ist keine neue fachliche Version.",
+        422,
+      );
+      return this.projects.proposeArtifact(workflow.projectId, {
+        expectedSetRevision: meta.baseSetRevision,
+        predecessorRevisionId: artifact.predecessorRevisionId,
+        author: this.actor(task),
+        content: artifact.content,
+      });
+    });
+    meta.proposedRevisionIds = revisions.map((revision) => revision.id);
+    meta.designAttempts++;
+    this.event(
+      "project.artifact_proposed",
+      task.id,
+      `${revisions.length} gebundene Entwurfsfassung(en) vorgelegt; keine Inhaltsübernahme oder Produktfreigabe.`,
+    );
+  }
+  finishProjectAcceptance(
+    state: State,
+    reviewer: Task,
+    output: WorkerOutput["result"],
+    workflow: ProjectWorkflow,
+  ): void {
+    const targets = reviewer.reviewOf.map((id) => this.findTask(state, id));
+    const substantive = targets.filter(
+      (target) =>
+        target.workflow &&
+        (target.workflow.proposedRevisionIds.length || target.workflow.plan),
+    );
+    const envelope = output.proposal
+      ? contentEnvelope(output)
+      : {
+          kind: "design_revision_commits" as const,
+          revisionDecisions: [],
+          planDecisions: [],
+        };
+    const decidedTargets = substantive.filter(
+      (target) =>
+        output.reviewDecisions.find((decision) => decision.taskId === target.id)
+          ?.decision !== "blocked" ||
+        envelope.revisionDecisions.some(
+          (decision) => decision.taskId === target.id,
+        ) ||
+        envelope.planDecisions.some(
+          (decision) => decision.taskId === target.id,
+        ),
+    );
+    const revisionIds = decidedTargets.flatMap(
+      (target) => target.workflow!.proposedRevisionIds,
+    );
+    const planTasks = decidedTargets.filter((target) => target.workflow!.plan);
+    ensure(
+      envelope.revisionDecisions.length === revisionIds.length &&
+        new Set(
+          envelope.revisionDecisions.map((decision) => decision.revisionId),
+        ).size === revisionIds.length &&
+        envelope.revisionDecisions.every((decision) =>
+          revisionIds.includes(decision.revisionId),
+        ) &&
+        envelope.planDecisions.length === planTasks.length &&
+        new Set(envelope.planDecisions.map((decision) => decision.taskId))
+          .size === planTasks.length,
+      "PROJECT_CONTENT_DECISION_MISSING",
+      "Reviewleistungsannahme ersetzt keine vollständige ausdrückliche Inhaltsentscheidung über jedes gebundene Artefakt und jeden Plan.",
+      422,
+    );
+    for (const target of substantive) {
+      const meta = target.workflow!;
+      const performance = output.reviewDecisions.find(
+        (decision) => decision.taskId === target.id,
+      );
+      ensure(
+        performance,
+        "PROJECT_REVIEW_UNBOUND",
+        "Explizite Prüfleistungentscheidung fehlt.",
+        422,
+      );
+      // Missing review evidence is a reviewer/infrastructure hold, not an
+      // author revision. Its explicit blocked decision is already persisted by
+      // applyAcceptance; no fabricated content decision is required.
+      if (
+        performance.decision === "blocked" &&
+        !decidedTargets.includes(target)
+      )
+        continue;
+      let returned = false,
+        blocked = false;
+      const reasons: string[] = [];
+      for (const revisionId of meta.proposedRevisionIds) {
+        const decision = envelope.revisionDecisions.find(
+          (decision) => decision.revisionId === revisionId,
+        )!;
+        const revision = this.projects.getArtifactRevision(revisionId);
+        ensure(
+          decision.taskId === target.id &&
+            decision.inputHash === target.inputHash &&
+            decision.revisionHash === revision.hash &&
+            revision.author.taskId === target.id &&
+            revision.author.inputHash === target.inputHash,
+          "PROJECT_REVIEW_HASH_MISMATCH",
+          "Inhaltsentscheidung gehört nicht zur vorgelegten Autorenrevision.",
+          409,
+        );
+        ensure(
+          (decision.decision !== "commit" ||
+            performance.decision === "accept") &&
+            (performance.decision !== "blocked" ||
+              decision.decision === "block"),
+          "PROJECT_REVIEW_NOT_ACCEPTED",
+          "Zurückgegebene Prüfleistung darf keinen Inhalt übernehmen.",
+          422,
+        );
+        const bound = {
+          kind: "design_revision_commit" as const,
+          revisionId,
+          revisionHash: revision.hash,
+          authorInputHash: target.inputHash,
+          reviewer: this.actor(reviewer),
+          decision: decision.decision,
+          reason: decision.reason,
+        };
+        // applyDesignDecisions also checks independent actor/task/role/session.
+        if (decision.decision === "commit")
+          workflow.pendingDecisions.push(bound);
+        else
+          this.projects.applyDesignDecisions(
+            workflow.projectId,
+            this.projects.getProject(workflow.projectId).setRevision,
+            [bound],
+          );
+        returned ||= decision.decision === "return";
+        blocked ||= decision.decision === "block";
+        reasons.push(decision.reason);
+      }
+      if (meta.plan) {
+        const decision = envelope.planDecisions.find(
+          (decision) => decision.taskId === target.id,
+        );
+        ensure(
+          decision &&
+            decision.inputHash === target.inputHash &&
+            decision.planHash === meta.planHash,
+          "PROJECT_REVIEW_HASH_MISMATCH",
+          "Planinhaltsentscheidung gehört nicht zum vorgelegten Planhash.",
+          409,
+        );
+        const author = this.actor(target),
+          independent = this.actor(reviewer);
+        ensure(
+          performance.decision !== "blocked" || decision.decision === "block",
+          "PROJECT_REVIEW_NOT_ACCEPTED",
+          "Fehlende Prüfgrundlage darf keine Autorenrückgabe oder Planübernahme erzeugen.",
+          422,
+        );
+        ensure(
+          author.roleId !== independent.roleId &&
+            author.sessionId !== independent.sessionId &&
+            author.taskId !== independent.taskId,
+          "PROJECT_SELF_REVIEW",
+          "Planannahme benötigt eine unabhängige Rolle und Sitzung.",
+          422,
+        );
+        if (decision.decision === "commit") {
+          ensure(
+            performance.decision === "accept",
+            "PROJECT_REVIEW_NOT_ACCEPTED",
+            "Zurückgegebene Planleistung darf keine Folgerunde starten.",
+            422,
+          );
+          assessProjectPlan(
+            meta.plan,
+            this.projectPlanContext(state, workflow),
+          );
+          workflow.acceptedPlan = {
+            envelope: meta.plan,
+            proof: {
+              kind: "work_plan_commit",
+              planHash: meta.planHash!,
+              author,
+              reviewer: independent,
+              reason: decision.reason,
+            },
+            ownerReviewStateHash: this.projectReviewDigest(workflow),
+          };
+        }
+        returned ||= decision.decision === "return";
+        blocked ||= decision.decision === "block";
+        reasons.push(decision.reason);
+      }
+      if (blocked) {
+        workflow.pendingDecisions = workflow.pendingDecisions.filter(
+          (decision) => !meta.proposedRevisionIds.includes(decision.revisionId),
+        );
+        target.status = "submitted";
+        this.projectAttention(
+          state,
+          workflow,
+          `Inhaltsübernahme blockiert: ${reasons.join(" ")}`,
+        );
+      } else if (returned)
+        this.returnProjectAuthor(state, target, workflow, reasons.join(" "));
+    }
+    this.saveWorkflow(workflow);
+  }
+  authorSubmissionCount(taskId: string): number {
+    const { count } = this.db
+      .prepare(
+        "SELECT COUNT(*) AS count FROM outputs WHERE taskId=? AND json_type(value,'$.result')='object'",
+      )
+      .get(taskId) as { count: number };
+    ensure(
+      Number.isSafeInteger(count) && count > 0,
+      "AUTHOR_SUBMISSION_EVIDENCE_MISSING",
+      "Die vorgelegte Autorenleistung benötigt einen gespeicherten Ergebnisnachweis.",
+      409,
+    );
+    return count;
+  }
+  returnProjectAuthor(
+    state: State,
+    task: Task,
+    workflow: ProjectWorkflow,
+    reason: string,
+  ): void {
+    const meta = task.workflow!;
+    workflow.pendingDecisions = workflow.pendingDecisions.filter(
+      (decision) => !meta.proposedRevisionIds.includes(decision.revisionId),
+    );
+    meta.predecessorRevisionIds = [...meta.proposedRevisionIds];
+    meta.proposedRevisionIds = [];
+    meta.plan = null;
+    meta.planHash = null;
+    task.reviewFeedback = reason;
+    if (this.authorSubmissionCount(task.id) >= 3) {
+      task.status = "changes_requested";
+      this.projectAttention(
+        state,
+        workflow,
+        `Nach drei Autorenfassungen weiterhin konkrete Inhaltsrückgabe: ${reason}`,
+      );
+      return;
+    }
+    task.status = "queued";
+    task.result = null;
+    task.attemptToken = null;
+    task.leaseUntil = null;
+    // Results that relied on a rejected proposal must be recomputed, while the
+    // original independent decision itself remains historical evidence.
+    const descendants = new Set([task.id]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const dependency of state.tasks.filter(
+        (candidate) =>
+          candidate.runId === task.runId &&
+          candidate.roleId !== "review-acceptance",
+      ))
+        if (
+          !descendants.has(dependency.id) &&
+          dependency.dependsOn.some((id) => descendants.has(id))
+        ) {
+          descendants.add(dependency.id);
+          changed = true;
+        }
+    }
+    for (const dependency of state.tasks.filter(
+      (candidate) => candidate.id !== task.id && descendants.has(candidate.id),
+    )) {
+      dependency.status = "queued";
+      dependency.result = null;
+      dependency.acceptance = null;
+      dependency.attemptToken = null;
+      dependency.leaseUntil = null;
+      dependency.error = null;
+    }
+    this.event(
+      "project.content_returned",
+      task.id,
+      `Automatische gezielte Überarbeitung durch ursprüngliche Autorenrolle: ${reason}`,
+    );
+  }
+  collectProjectIssues(workflow: ProjectWorkflow, task: Task): void {
+    if (!task.result) return;
+    const targets = task.workflow?.targetIds ?? [];
+    const hashes = task.workflow?.reviewedRevisionHashes ?? [];
+    const actionable = task.result.findings.filter(
+      (finding) => finding.severity !== "idea",
+    );
+    const messages = actionable.map(
+      (finding) =>
+        `${finding.severity}: ${finding.observation}\nBeleg: ${finding.evidence}\nÜberarbeitung: ${finding.recommendation}`,
+    );
+    if (task.result.verdict !== "pass" && !messages.length)
+      messages.push(
+        `${task.result.verdict}: ${task.result.summary}\n${task.result.nextStep}`,
+      );
+    for (const message of messages) {
+      const id = hash(
+        JSON.stringify({ role: task.roleId, targets, hashes, message }),
+      );
+      const existing = workflow.issues.find((issue) => issue.id === id);
+      if (existing) {
+        existing.open = true;
+        existing.taskId = task.id;
+      } else
+        workflow.issues.push({
+          id,
+          taskId: task.id,
+          roleId: task.roleId,
+          targets: [...targets],
+          revisionHashes: [...hashes],
+          message,
+          open: true,
+          resolution: null,
+        });
+    }
+  }
+  validateIssueResolutions(
+    task: Task,
+    workflow: ProjectWorkflow,
+    verdict = task.result?.verdict,
+  ): void {
+    const meta = task.workflow!;
+    for (const resolution of meta.issueResolutions) {
+      const issue = workflow.issues.find(
+        (issue) => issue.id === resolution.issueId,
+      );
+      ensure(
+        issue?.open,
+        "PROJECT_ISSUE_UNBOUND",
+        "Lösungsentscheidung gehört nicht zu einem offenen gebundenen Befund.",
+        422,
+      );
+      const global = issue.targets.length === 0;
+      ensure(
+        global
+          ? task.roleId === "set-reviewer" &&
+              meta.targetIds.length === 0 &&
+              ["review", "final_review"].includes(meta.kind)
+          : task.roleId === issue.roleId &&
+              issue.targets.every((id) => meta.targetIds.includes(id)),
+        "PROJECT_ISSUE_SCOPE",
+        "Globale Befunde benötigen eine ausdrückliche globale Setprüfung; lokale Befunde dieselbe Fachrolle und alle betroffenen Slots.",
+        422,
+      );
+      ensure(
+        resolution.decision !== "resolved" || verdict === "pass",
+        "PROJECT_ISSUE_NOT_PASSED",
+        "Revise/blocked/not_evaluated ist kein Erledigungsnachweis.",
+        422,
+      );
+      ensure(
+        JSON.stringify(resolution.revisionHashes) ===
+          JSON.stringify([...meta.reviewedRevisionHashes].sort()),
+        "PROJECT_ISSUE_HASH_MISMATCH",
+        "Lösungsentscheidung muss sämtliche tatsächlich geprüften aktuellen Head-/Vorschlagshashes ausdrücklich binden.",
+        409,
+      );
+    }
+  }
+  applyIssueResolutions(workflow: ProjectWorkflow, task: Task): void {
+    this.validateIssueResolutions(task, workflow);
+    const author = this.actor(task);
+    ensure(
+      task.acceptance?.decision === "accept",
+      "PROJECT_ISSUE_REVIEW_MISSING",
+      "Befunderledigung benötigt unabhängig angenommene Fachleistung.",
+      409,
+    );
+    for (const resolution of task.workflow!.issueResolutions) {
+      const issue = workflow.issues.find(
+        (issue) => issue.id === resolution.issueId,
+      )!;
+      issue.open = resolution.decision !== "resolved";
+      issue.resolution = {
+        decision: resolution.decision,
+        taskId: author.taskId,
+        inputHash: author.inputHash,
+        roleId: author.roleId,
+        sessionId: author.sessionId,
+        reviewerTaskId: task.acceptance.reviewerTaskId,
+        reviewerSessionId: task.acceptance.reviewerSessionId,
+        revisionHashes: [...resolution.revisionHashes],
+        evidence: resolution.evidence,
+      };
+      this.event(
+        "project.issue_decided",
+        task.id,
+        `${issue.id}: ${resolution.decision} · ${resolution.evidence}`,
+      );
+    }
+  }
+  projectReadyForFinal(
+    state: State,
+    workflow: ProjectWorkflow,
+    allowGlobalIssues = false,
+  ): boolean {
+    const snapshot = this.projectSnapshot()!;
+    if (
+      !snapshot.counts.slots ||
+      snapshot.counts.slots !== snapshot.counts.cards ||
+      snapshot.counts.slots < workflow.slotRange.min ||
+      snapshot.counts.slots > workflow.slotRange.max ||
+      workflow.issues.some(
+        (issue) =>
+          issue.open && (!allowGlobalIssues || issue.targets.length > 0),
+      )
+    )
+      return false;
+    const accepted = state.tasks.filter(
+      (task) =>
+        task.workflow?.projectId === workflow.projectId &&
+        task.status === "accepted" &&
+        task.acceptance?.decision === "accept",
+    );
+    if (
+      !designerRoles.every((role) =>
+        accepted.some(
+          (task) => task.roleId === role && task.workflow!.kind === "design",
+        ),
+      )
+    )
+      return false;
+    const active = this.projects.planningState(
+      workflow.projectId,
+      this.projectReviewDigest(workflow),
+    ).cardIds;
+    const slots = this.currentSlotHashes(workflow);
+    return snapshot.artifacts
+      .filter(
+        (artifact) =>
+          artifact.content.kind === "card" &&
+          active.includes(artifact.artifactId),
+      )
+      .every((artifact) =>
+        cardReviewRoles.every((role) =>
+          this.hasCurrentCardReview(
+            accepted,
+            role,
+            artifact,
+            slots.get(artifact.artifactId),
+          ),
+        ),
+      );
+  }
+  projectProgressDigest(state: State, workflow: ProjectWorkflow): string {
+    const heads = this.projectHeads(workflow);
+    const accepted = state.tasks.filter(
+      (task) =>
+        task.workflow?.projectId === workflow.projectId &&
+        task.status === "accepted" &&
+        task.acceptance?.decision === "accept",
+    );
+    const slots = this.currentSlotHashes(workflow);
+    return hash(
+      JSON.stringify({
+        heads: heads.map((head) => [head.artifactId, head.hash]),
+        issues: workflow.issues
+          .map((issue) => ({
+            id: issue.id,
+            open: issue.open,
+            resolution: issue.resolution
+              ? {
+                  decision: issue.resolution.decision,
+                  revisionHashes: issue.resolution.revisionHashes,
+                }
+              : null,
+          }))
+          .sort((a, b) => a.id.localeCompare(b.id)),
+        coverage: heads
+          .filter(
+            (head) =>
+              head.content.kind === "card" && slots.has(head.artifactId),
+          )
+          .map((head) => ({
+            id: head.artifactId,
+            hash: head.hash,
+            passedRoles: cardReviewRoles.filter((role) =>
+              this.hasCurrentCardReview(
+                accepted,
+                role,
+                head,
+                slots.get(head.artifactId),
+              ),
+            ),
+          })),
+        designers: designerRoles.filter((role) =>
+          accepted.some(
+            (task) => task.roleId === role && task.workflow!.kind === "design",
+          ),
+        ),
+      }),
+    );
+  }
+  /** One durable transition in the existing owner transaction; no second loop.
+   * Checkpoint reservation, next Run and Tasks either commit together or not at all. */
+  advanceProject(): boolean {
+    try {
+      return this.transaction((state) => {
+        const workflow = this.workflow();
+        if (!workflow || workflow.status !== "active") return false;
+        ensure(
+          state.run?.id === workflow.runId,
+          "PROJECT_RUN_DRIFT",
+          "Setauftrag und aktuelle Runde widersprechen sich.",
+          409,
+        );
+        if (state.run.status === "attention") {
+          this.projectAttention(
+            state,
+            workflow,
+            state.run.reason ?? "Runde benötigt konkrete Klärung.",
+          );
+          return true;
+        }
+        if (state.run.status === "paused") {
+          workflow.status = "paused";
+          workflow.reason = state.run.reason;
+          this.saveWorkflow(workflow);
+          return true;
+        }
+        if (state.run.status !== "review_ready") return false;
+        const tasks = state.tasks.filter(
+          (task) =>
+            task.runId === workflow.runId &&
+            task.roleId !== "review-acceptance",
+        );
+        ensure(
+          tasks.length &&
+            tasks.every(
+              (task) =>
+                task.status === "accepted" &&
+                task.acceptance?.decision === "accept",
+            ),
+          "PROJECT_INDEPENDENT_REVIEW_MISSING",
+          "Folgerunden benötigen unabhängige Prüfleistungsannahme aller Fachleistungen.",
+          409,
+        );
+        if (workflow.action === "planning") {
+          const accepted = workflow.acceptedPlan;
+          ensure(
+            accepted,
+            "PROJECT_PLAN_NOT_COMMITTED",
+            "Planleistung wurde angenommen, aber Planinhalt nicht unabhängig übernommen.",
+            409,
+          );
+          const context = this.projectPlanContext(state, workflow);
+          const assessment = assessProjectPlan(accepted.envelope, context);
+          ensure(
+            accepted.ownerReviewStateHash ===
+              this.projectReviewDigest(workflow) &&
+              accepted.proof.planHash === assessment.planHash,
+            "PROJECT_PLAN_PARENT_DRIFT",
+            "Fachlicher Stand hat sich seit unabhängiger Planannahme verändert.",
+            409,
+          );
+          const reservation = this.projects.recordCheckpoint(
+            workflow.projectId,
+            {
+              checkpointId: workflow.runId,
+              expectedSetRevision: this.projects.getProject(workflow.projectId)
+                .setRevision,
+              ownerReviewStateHash: accepted.ownerReviewStateHash,
+              plan: accepted.envelope.plan,
+              independentlyAcceptedPlan: accepted.proof,
+            },
+            { roles: context.roles, capabilities: context.capabilities },
+          );
+          const envelope = accepted.envelope;
+          this.newProjectRound(
+            state,
+            workflow,
+            "work",
+            reservation.checkpoint.nextRoundId,
+          );
+          const ids = new Map<string, string>();
+          for (const key of assessment.order) {
+            const planned = envelope.plan.tasks.find(
+              (task) => task.key === key,
+            )!;
+            const kind: WorkflowTask["kind"] = designerRoles.includes(
+              planned.roleId,
+            )
+              ? "design"
+              : planned.roleId === "coordinator"
+                ? "structure"
+                : "review";
+            const task = this.enqueue(state, {
+              roleId: planned.roleId,
+              cardId:
+                planned.targetIds.length === 1 ? planned.targetIds[0] : null,
+              objective: `${planned.objective}\nPrüfkriterien:\n${planned.acceptanceCriteria.map((criterion) => `- ${criterion}`).join("\n")}`,
+              dependsOn: planned.dependsOn.map((key) => ids.get(key)!),
+              workflow: this.workflowTask(
+                workflow,
+                kind,
+                targetsFor(envelope, key),
+              ),
+            });
+            ids.set(key, task.id);
+          }
+          this.saveWorkflow(workflow);
+          return true;
+        }
+        const proposed = tasks.flatMap(
+          (task) => task.workflow?.proposedRevisionIds ?? [],
+        );
+        ensure(
+          proposed.length === workflow.pendingDecisions.length &&
+            proposed.every((id) =>
+              workflow.pendingDecisions.some(
+                (decision) =>
+                  decision.revisionId === id && decision.decision === "commit",
+              ),
+            ),
+          "PROJECT_CONTENT_NOT_COMMITTED",
+          "Checkpoint benötigt die ausdrücklich angenommene aktuelle Inhaltsfassung jedes Artefakts.",
+          409,
+        );
+        if (workflow.pendingDecisions.length)
+          this.projects.applyDesignDecisions(
+            workflow.projectId,
+            this.projects.getProject(workflow.projectId).setRevision,
+            workflow.pendingDecisions,
+          );
+        workflow.pendingDecisions = [];
+        for (const task of tasks) this.collectProjectIssues(workflow, task);
+        const issueTasks = tasks.filter(
+          (task) => task.workflow!.issueResolutions.length,
+        );
+        const issueIds = issueTasks.flatMap((task) =>
+          task.workflow!.issueResolutions.map(
+            (resolution) => resolution.issueId,
+          ),
+        );
+        ensure(
+          new Set(issueIds).size === issueIds.length,
+          "PROJECT_ISSUE_DECISION_CONFLICT",
+          "Ein gemeinsamer Checkpoint kann denselben Befund nicht mehrfach entscheiden.",
+          409,
+        );
+        for (const task of issueTasks)
+          this.applyIssueResolutions(workflow, task);
+        if (workflow.action === "work")
+          ensure(
+            workflow.roundBaselineDigest &&
+              workflow.roundBaselineDigest !==
+                this.projectProgressDigest(state, workflow),
+            "PROJECT_NO_SUBSTANTIVE_PROGRESS",
+            "Arbeitsblock liefert bei unveränderten Heads/Befunden/benötigten Fachprüfungen keinen fachlichen Fortschritt; keine weitere bezahlte Wiederholungsrunde.",
+            409,
+          );
+        this.saveWorkflow(workflow);
+        if (workflow.action === "final_review") {
+          const current = this.projects.getProject(workflow.projectId);
+          const hashes = this.projectHeads(workflow)
+            .map((revision) => revision.hash)
+            .sort();
+          const review = tasks.find(
+            (task) =>
+              task.roleId === "set-reviewer" &&
+              task.workflow?.kind === "final_review" &&
+              task.workflow.baseSetRevision === current.setRevision &&
+              JSON.stringify(task.workflow.reviewedRevisionHashes) ===
+                JSON.stringify(hashes),
+          );
+          ensure(
+            review,
+            "PROJECT_FINAL_REVIEW_STALE",
+            "Die vorgelegte Schlussprüfung bindet nicht mehr den aktuellen Setstand und seine Heads; ausdrücklich neu prüfen.",
+            409,
+          );
+          if (
+            review?.result?.verdict === "pass" &&
+            this.projectReadyForFinal(state, workflow)
+          ) {
+            workflow.status = "design_ready";
+            workflow.reason =
+              "Vollständiger theoretischer Setentwurf mit aktueller unabhängiger Gesamtprüfung. Bilder, Engineumsetzung und Partien bleiben offene Fähigkeiten.";
+            this.saveWorkflow(workflow);
+            this.event("project.design_ready", null, workflow.reason);
+            return true;
+          }
+          if (
+            review?.result?.verdict === "pass" &&
+            workflow.issues.some((issue) => issue.open)
+          ) {
+            this.projectAttention(
+              state,
+              workflow,
+              "PROJECT_GLOBAL_ISSUES_OPEN: Gesamtpass ersetzt keine ausdrücklichen bezeugten Lösungsentscheidungen für offene Pflichtbefunde.",
+            );
+            return true;
+          }
+        }
+        const project = this.projects.getProject(workflow.projectId);
+        if (project.phase === "structure")
+          this.projects.reviseProject(project.id, project.version, {
+            title: project.title,
+            goal: project.goal,
+            binding: project.binding,
+            allowedKinds: project.allowedKinds,
+            phase: "cards",
+          });
+        if (
+          workflow.action !== "final_review" &&
+          this.projectReadyForFinal(state, workflow, true)
+        ) {
+          this.newProjectRound(state, workflow, "final_review");
+          this.enqueue(state, {
+            roleId: "set-reviewer",
+            cardId: null,
+            objective:
+              "Prüfe abschließend ausschließlich den gesamten aktuellen kanonischen Setbestand: alle aktiven Slots und vollständigen DE/EN-Kartenheader/-texte, Regeln, Namen/Titelregistry, Motiv/Gesamtlinie, Funktionskarten, Raritäten, Deckideen, Komplexität und alle übernommenen offenen Makrobefunde. pass nur bei theoretisch vollständigem konsistentem Entwurf; keine Engine-/Bild-/Partiebehauptung.",
+            workflow: this.workflowTask(workflow, "final_review"),
+          });
+        } else {
+          this.newProjectRound(state, workflow, "planning");
+          this.enqueue(state, {
+            roleId: "coordinator",
+            cardId: null,
+            objective:
+              "Plane die nächste kleine ausführbare Designrunde gegen den NACH Inhaltsübernahme aktuellen Projektstand. Bearbeite fehlende aktive Slots und offene Pflichtbefunde; beteilige alle drei Designerrollen über den Verlauf. Kartenpakete maximal drei mit abhängiger Regel- und Namensprüfung. Bereits vollständige Karten nur bei konkretem Änderungsgrund überarbeiten. Fehlende aktuelle Fachreviews gezielt nachholen. Bilder/Engine/Partien sind nicht verfügbar.",
+            workflow: this.workflowTask(workflow, "planning"),
+          });
+        }
+        this.saveWorkflow(workflow);
+        return true;
+      });
+    } catch (error) {
+      if (!(error instanceof StudioError)) throw error;
+      this.transaction((state) => {
+        const workflow = this.workflow();
+        if (workflow && workflow.status === "active")
+          this.projectAttention(
+            state,
+            workflow,
+            `${error.code}: ${error.message}`,
+          );
+      });
+      return true;
+    }
   }
   usageCoverage(tasks: Task[]): UsageCoverage {
     const activeTasks = tasks.filter(
@@ -321,6 +1956,7 @@ export class StudioStore {
       .prepare("SELECT * FROM events ORDER BY id DESC LIMIT 200")
       .all() as StudioEvent[];
     return {
+      setProject: this.projectSnapshot(),
       usageCoverage: this.usageCoverage(
         state.tasks.filter((task) => task.runId === state.run?.id),
       ),
@@ -489,7 +2125,28 @@ export class StudioStore {
         "INVALID_INPUT",
         "Befehlsdaten fehlen.",
       );
-      if (input.command === "create_run") {
+      const workflow = this.workflow();
+      if (input.command === "create_project") this.createProject(state, p);
+      else if (
+        ["start_project", "pause_project", "cancel_project"].includes(
+          input.command,
+        )
+      )
+        this.projectControl(state, input.command, p);
+      else if (
+        workflow &&
+        workflow.runId === state.run?.id &&
+        ["start", "pause", "cancel"].includes(input.command) &&
+        !["cancelled", "design_ready"].includes(workflow.status)
+      )
+        this.projectControl(state, `${input.command}_project`, p);
+      else if (input.command === "create_run") {
+        ensure(
+          !workflow || ["cancelled", "design_ready"].includes(workflow.status),
+          "PROJECT_OWNS_WORKSPACE",
+          "Offener Setauftrag besitzt den Arbeitsbereich; zuerst pausieren/abbrechen und fachlich klären.",
+          409,
+        );
         ensure(
           !state.run ||
             ["review_ready", "cancelled"].includes(state.run.status),
@@ -633,6 +2290,12 @@ export class StudioStore {
           }
           this.event("run.cancelled", null, run.reason);
         } else if (input.command === "enqueue") {
+          ensure(
+            !workflow || workflow.runId !== run.id,
+            "PROJECT_AUTONOMOUS_PLAN",
+            "Setauftragsarbeit entsteht ausschließlich aus dem unabhängig angenommenen Folgeplan.",
+            409,
+          );
           this.enqueue(state, p);
           if (run.status === "review_ready") run.status = "ready";
         } else if (input.command === "retry") {
@@ -660,8 +2323,28 @@ export class StudioStore {
             "Abhängige Arbeit zuerst prüfen; Wiederholung würde vorhandene Befunde entwerten.",
             409,
           );
-          const newCardHash =
-            state.cards.find((c) => c.id === task.cardId)?.hash ?? null;
+          const newCardHash = this.taskCard(state, task)?.hash ?? null;
+          if (task.workflow && workflow?.runId === task.runId) {
+            const meta = task.workflow;
+            workflow.pendingDecisions = workflow.pendingDecisions.filter(
+              (decision) =>
+                !meta.proposedRevisionIds.includes(decision.revisionId),
+            );
+            if (meta.proposedRevisionIds.length)
+              meta.predecessorRevisionIds = [...meta.proposedRevisionIds];
+            meta.proposedRevisionIds = [];
+            meta.plan = null;
+            meta.planHash = null;
+            meta.issueResolutions = [];
+            meta.reviewedRevisionHashes = [];
+            meta.reviewedSlotHashes = {};
+            meta.baseSetRevision = this.projects.getProject(
+              workflow.projectId,
+            ).setRevision;
+            if (workflow.acceptedPlan?.proof.author.taskId === task.id)
+              workflow.acceptedPlan = null;
+            this.saveWorkflow(workflow);
+          }
           const currentRole = state.roles.find((r) => r.id === task.roleId)!;
           const newRoleRevision = currentRole.revision;
           if (
@@ -715,6 +2398,12 @@ export class StudioStore {
           this.recordFailedOutcome(task);
         } else if (input.command === "review") {
           const task = this.findTask(state, p.taskId);
+          ensure(
+            !task.workflow,
+            "PROJECT_INDEPENDENT_REVIEW_REQUIRED",
+            "Setaufträge verwenden unabhängige Agentenannahme samt ausdrücklicher Inhaltsentscheidung; manuelle Prüfleistungsannahme übernimmt keine Fassungen.",
+            409,
+          );
           ensure(
             ["submitted", "accepted", "changes_requested"].includes(
               task.status,
@@ -918,9 +2607,17 @@ export class StudioStore {
                 "Eine Voraussetzung wurde mit konkretem Überarbeitungsauftrag zurückgegeben.",
             };
           }
-        if (target.attempt < 3) {
+        if (this.authorSubmissionCount(target.id) < 3) {
           target.status = "queued";
-          target.result = null;
+          // The explicit project-content decision below may hold a missing
+          // basis for independent re-review instead of asking the author to
+          // change valid content. Keep that original result until it decides.
+          if (
+            !target.workflow ||
+            (!target.workflow.proposedRevisionIds.length &&
+              !target.workflow.plan)
+          )
+            target.result = null;
           target.attemptToken = null;
           target.leaseUntil = null;
           this.event(
@@ -933,7 +2630,7 @@ export class StudioStore {
           this.chargeTime(state);
           state.chargedAt = null;
           state.run!.status = "attention";
-          state.run!.reason = `Nach drei Autorenversuchen weiterhin Überarbeitung nötig: ${decision.reason}`;
+          state.run!.reason = `Nach drei Autorenfassungen weiterhin Überarbeitung nötig: ${decision.reason}`;
           this.event(
             "task.revision_limit",
             target.id,
@@ -984,8 +2681,11 @@ export class StudioStore {
       "Die unabhängige Review-Abnahme wird für konkrete eingereichte Ergebnisse automatisch beauftragt.",
       409,
     );
-    const card =
-      p.cardId === null ? null : state.cards.find((c) => c.id === p.cardId);
+    const workflowTask = p.workflow as WorkflowTask | undefined;
+    const card = this.taskCard(state, {
+      cardId: p.cardId as string | null,
+      ...(workflowTask ? { workflow: workflowTask } : {}),
+    });
     ensure(p.cardId === null || card, "UNKNOWN_CARD", "Unbekannte Karte.");
     const dependencies = p.dependsOn ?? [];
     ensure(
@@ -1000,6 +2700,7 @@ export class StudioStore {
       "Abhängigkeiten müssen bestehende Aufträge desselben Laufs sein.",
     );
     const task: Task = {
+      ...(workflowTask ? { workflow: structuredClone(workflowTask) } : {}),
       ...(role.execution
         ? {
             execution: {
@@ -1058,7 +2759,8 @@ export class StudioStore {
       );
     }
     ensure(
-      run.activeMs < run.limits.maxMinutes * 60000,
+      run.limits.maxMinutes === null ||
+        run.activeMs < run.limits.maxMinutes * 60000,
       "TIME_LIMIT",
       "Laufzeitgrenze erreicht.",
       409,
@@ -1083,6 +2785,17 @@ export class StudioStore {
   claim(environment: unknown): { task: Task; input: AgentInput } | null {
     return this.transaction((state) => {
       if (state.run?.status !== "running") return null;
+      const workflow = this.workflow();
+      if (
+        workflow &&
+        workflow.runId === state.run.id &&
+        workflow.status !== "active"
+      )
+        return null;
+      const requiresSetReview =
+        !workflow ||
+        workflow.runId !== state.run.id ||
+        workflow.action !== "planning";
       const tasks = state.tasks.filter((t) => t.runId === state.run!.id);
       const designTasks = tasks.filter(
         (t) =>
@@ -1116,7 +2829,7 @@ export class StudioStore {
             ? ["submitted", "accepted"].includes(t.status)
             : t.status === "accepted",
         ) &&
-        (!designTasks.length || currentSetReview)
+        (!requiresSetReview || !designTasks.length || currentSetReview)
       ) {
         this.chargeTime(state);
         state.chargedAt = null;
@@ -1142,6 +2855,7 @@ export class StudioStore {
         return null;
       if (
         designTasks.length > 0 &&
+        requiresSetReview &&
         designTasks.every((t) => t.status === "accepted") &&
         !currentSetReview
       ) {
@@ -1161,6 +2875,9 @@ export class StudioStore {
             objective:
               "Prüfe die Gesamtlinie des Kandidatenpools gegen den Setbrief und die nicht überschriebenen globalen Designvorgaben. Benenne Ergänzung, Lücken, Dopplungen, Funktionskarten, prägende Deckideen und Raritätsstruktur. Prüfe konkrete Setabweichungen an ihrem begründeten Zweck; erfinde keine zusätzlichen Quoten.",
             dependsOn: designTasks.map((t) => t.id),
+            ...(workflow?.runId === state.run.id
+              ? { workflow: this.workflowTask(workflow, "review") }
+              : {}),
           }),
         );
       }
@@ -1203,6 +2920,9 @@ export class StudioStore {
                 "Prüfe die expliziten reviewOf-Ergebnisse unabhängig gegen ihren Auftrag, ihre gebundenen ursprünglichen Inputs in reviewEvidence und ihre Belege. Entscheide pro Ziel accept oder changes_requested mit konkreten Schwächen, Belegen und einem prüfbaren Überarbeitungsziel. Bei fehlender Prüfgrundlage entscheide blocked; das ist kein Autorenfehler. Bestätige nur die Prüfleistung, keine Produktfreigabe.",
               dependsOn: pending.map((t) => t.id),
               reviewOf: pending.map((t) => t.id),
+              ...(workflow?.runId === state.run.id
+                ? { workflow: this.workflowTask(workflow, "review") }
+                : {}),
             },
             true,
           );
@@ -1234,7 +2954,7 @@ export class StudioStore {
         return null;
       }
       const role = state.roles.find((r) => r.id === task.roleId)!;
-      const card = state.cards.find((c) => c.id === task.cardId) ?? null;
+      const card = this.taskCard(state, task);
       if (
         task.sourceRevision !== state.sourceRevision ||
         task.roleRevision !== role.revision ||
@@ -1252,6 +2972,7 @@ export class StudioStore {
       task.attempt++;
       task.attemptToken = randomUUID();
       task.status = "running";
+      task.acceptance = null;
       task.startedAt = this.iso();
       task.updatedAt = this.iso();
       task.lastActivityAt = this.iso();
@@ -1273,6 +2994,9 @@ export class StudioStore {
         };
       });
       const input: AgentInput = {
+        ...(workflow?.runId === state.run.id && task.workflow
+          ? { project: this.projectInput(state, task, workflow) }
+          : {}),
         reviewEvidence: null,
         ...(task.execution ? { execution: task.execution.requested } : {}),
         setBrief: this.bundle.setBrief,
@@ -1280,17 +3004,25 @@ export class StudioStore {
           ...new Map(
             state.cards.map((c) => [
               c.group,
-              { group: c.group, sourcePath: c.sourcePath, body: c.context },
+              {
+                group: task.workflow
+                  ? `imported-inspiration:${c.group}`
+                  : c.group,
+                sourcePath: c.sourcePath,
+                body: c.context,
+              },
             ]),
           ).values(),
         ],
-        setOverview: state.cards.map((c) => ({
-          id: c.id,
-          title: c.title,
-          side: c.side,
-          group: c.group,
-          body: c.body,
-        })),
+        setOverview: task.workflow
+          ? this.projectOverview(state, workflow!)
+          : state.cards.map((c) => ({
+              id: c.id,
+              title: c.title,
+              side: c.side,
+              group: c.group,
+              body: c.body,
+            })),
         task: {
           id: task.id,
           objective: task.objective,
@@ -1301,16 +3033,80 @@ export class StudioStore {
         feedback: task.reviewFeedback,
         role: role.id,
         instructions: role.instructions,
-        card,
+        card:
+          task.workflow && card
+            ? {
+                id: card.id,
+                hash: card.hash,
+                artifactRef: card.content
+                  ? { field: "project.artifacts", artifactId: card.id }
+                  : null,
+                slotRef: {
+                  field: "project.artifacts",
+                  artifactId: "set-skeleton",
+                  slotId: card.id.slice(5),
+                },
+              }
+            : card,
         framework: this.bundle.framework,
         titles:
-          role.id === "naming-editor"
+          role.id === "naming-editor" ||
+          (task.workflow && role.id === "set-reviewer")
             ? {
                 registry: this.bundle.titles,
-                candidates: state.cards.map((c) => ({
-                  id: c.id,
-                  title: c.title,
-                })),
+                candidates: task.workflow
+                  ? this.projectOverview(state, workflow!)
+                  : state.cards.map((c) => ({
+                      id: c.id,
+                      title: c.title,
+                    })),
+                ...(task.workflow
+                  ? {
+                      importedInspirations: state.cards.map((card) => ({
+                        id: card.id,
+                        names: {
+                          de: card.texts.de
+                            ? {
+                                title: card.texts.de.title,
+                                subtitle: card.texts.de.subtitle,
+                              }
+                            : null,
+                          en: card.texts.en
+                            ? {
+                                title: card.texts.en.title,
+                                subtitle: card.texts.en.subtitle,
+                              }
+                            : null,
+                        },
+                        sourcePath: card.sourcePath,
+                      })),
+                      projectCandidates: [
+                        ...this.projectHeads(workflow!),
+                        ...this.projectProposals(state, workflow!),
+                      ]
+                        .filter((artifact) => artifact.content.kind === "card")
+                        .map((artifact) => ({
+                          artifactId: artifact.artifactId,
+                          revisionId: artifact.id,
+                          hash: artifact.hash,
+                          names:
+                            artifact.content.kind === "card"
+                              ? {
+                                  de: {
+                                    title: artifact.content.texts.de.title,
+                                    subtitle:
+                                      artifact.content.texts.de.subtitle,
+                                  },
+                                  en: {
+                                    title: artifact.content.texts.en.title,
+                                    subtitle:
+                                      artifact.content.texts.en.subtitle,
+                                  },
+                                }
+                              : null,
+                        })),
+                    }
+                  : {}),
               }
             : null,
         dependencies,
@@ -1422,7 +3218,7 @@ export class StudioStore {
         "Verspätetes oder doppeltes Agentenergebnis zurückgewiesen.",
         409,
       );
-      const card = state.cards.find((c) => c.id === task.cardId);
+      const card = this.taskCard(state, task);
       const role = state.roles.find((r) => r.id === task.roleId);
       ensure(
         task.inputCardHash === (card?.hash ?? null) &&
@@ -1472,6 +3268,19 @@ export class StudioStore {
           "Fachagenten dürfen keine Abnahmeentscheidungen einschleusen.",
           422,
         );
+      const workflow = this.workflow();
+      if (task.workflow) {
+        ensure(
+          workflow?.runId === task.runId &&
+            workflow.projectId === task.workflow.projectId,
+          "PROJECT_TASK_UNBOUND",
+          "Ergebnis gehört nicht zur aktuellen Setauftragsrunde.",
+          409,
+        );
+        if (task.roleId === "review-acceptance")
+          this.finishProjectAcceptance(state, task, output.result, workflow);
+        else this.finishProjectAuthor(state, task, output.result, workflow);
+      }
       task.result = output.result;
       task.usage = output.usage;
       task.usageEvidence = { source: "sdk_turn", complete: true };
@@ -1518,6 +3327,13 @@ export class StudioStore {
       this.recordFailedOutcome(task);
       if (task.roleId === "review-acceptance")
         this.holdReview(state, task, message);
+      const workflow = this.workflow();
+      if (task.workflow && workflow?.runId === task.runId)
+        this.projectAttention(
+          state,
+          workflow,
+          `${task.error.code}: ${message}`,
+        );
     });
   }
   recordFailedUsage(

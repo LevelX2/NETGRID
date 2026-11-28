@@ -105,22 +105,63 @@ einzigen Agentenaufruf noch automatisch dem vollständigen Setauftrag.
    Ergebnisse, Verbrauch, Abnahmeherkunft und den ersten gebundenen Setbrief.
    Ein früherer Nachweis gilt weiterhin nur für seine ursprüngliche Eingabe.
 
+Unter **Setlinie** steht der dauerhafte Setauftrag mit aktuellem Arbeitsschritt,
+übernommener Kartenanzahl und offenen Befunden. **Karten** zeigt seine
+kanonischen Entwurfsfassungen und offenen Slots. Die importierten Kandidaten
+bleiben über einen getrennten Schalter als Anregungsquellen erreichbar.
+
 Die Kartenakte hält importierten Quelltext und Änderungsvorschläge getrennt.
 Die Sprachwahl zeigt DE und EN getrennt. Ein fehlendes EN wird nicht durch
 deutschen Text ersetzt. Vollständige zweisprachige Vorschläge erscheinen
 im Reviewergebnis; ihre Annahme wird getrennt von Spielbarkeit ausgewiesen.
-Ein Vorschlag überschreibt weder den führenden Kartentext noch die CardSpec.
+Eine ausdrückliche unabhängige Inhaltsentscheidung kann eine neue kanonische
+Entwurfsrevision übernehmen. Sie überschreibt keine importierte Quelle oder CardSpec.
 Angenommene Reviews erzeugen keine Engine-, KI-, Balance- oder Poolfreigabe.
 Bildproduktion und tatsächliche Partien mit den neuen Karten sind im ersten
 Ausbau noch nicht angebunden und im Leitstand entsprechend ausgewiesen.
 
-Der reine Folgeplan-Vertrag in `src/work-plan.ts` des Studio-Werkzeugs bindet
-bis zu 16 weitere Aufgaben an Setbrief, Quellen und den vorherigen Reviewstand.
-Er prüft Abhängigkeiten, verfügbare Fähigkeiten und den beauftragten Umfang.
-Dieser Baustein ist geprüft, aber noch nicht an eine automatische Folge
-mehrerer Läufe angeschlossen. Die durchgehende Ausführung eines vollständigen
-Setauftrags einschließlich Übernahme neuer Kartenfassungen, Bildern und
-Spieltests ist die nächste Ausbaustufe.
+## Dauerhaften Setauftrag ausführen
+
+**Setauftrag anlegen** übernimmt eine unabhängig geprüfte Makrogerüst-Runde
+mit ihren Originaleingaben und offenen Fachbefunden als historische
+Arbeitsquelle. Ein dortiges `revise` bleibt zu bearbeitende Arbeit. Der neue
+Auftrag bindet aktuellen Setbrief, Designvorgaben und fachliche Rollenregeln.
+Der Block `netgrid-set-assignment` des Setbriefs führt den Zielumfang:
+für Wartungsfenster bevorzugt 60 Karten, zulässig 50 bis 70. Browserbefehle
+und Worker können diesen Rahmen nicht überschreiben.
+
+Nach **Setauftrag fortsetzen** entwickelt der Koordinator das stabile
+Slotgerüst. Eine andere Rolle entscheidet ausdrücklich über die
+Inhaltsübernahme. Gegen den danach geltenden Stand entsteht ein neuer
+Arbeitsplan mit höchstens 16 Aufgaben und expliziten Kartenzielen.
+Unabhängige Planannahme, verfügbare Fähigkeiten und gültige Bindungen sind
+vor der atomaren Anlage von Checkpoint, Folgerunde und Aufgaben erforderlich.
+Autoren bearbeiten höchstens drei Karten je Paket. Regel-/DEEN-, Namens-
+und theoretische Balanceprüfungen folgen. Konkrete Rückgaben führen zum
+ursprünglichen Autor zurück; offene Befunde brauchen eigene Lösungsbelege
+gegen die betroffenen aktuellen Fassungen.
+
+Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
+unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
+Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
+weitere Stufen des Gesamtauftrags. Ein Theorieplan ersetzt keinen fehlenden
+ausführenden Adapter.
+
+**Setauftrag pausieren** stoppt neue Vergaben. **Setauftrag stoppen** beendet
+eigene aktive Arbeit und bewahrt übernommene Entwürfe. Nach einem
+Controllerneustart bleibt der Auftrag pausiert. Technische Fehler und
+Quellenkonflikte behalten konkrete Diagnosen. Für die beauftragte Arbeit
+sind keine gesonderten Token- oder Tageskontingente gesetzt; die technische
+Einzelantwortgrenze bleibt davon unabhängig.
+
+Ein kompakter lesender Status einschließlich aktiver Rollen ist verfügbar mit:
+
+```powershell
+node tools/set-design-studio/src/cli.ts status --compact
+```
+
+Der Chat kann diesen Status auch unterwegs zusammenfassen, ohne den
+Netzwerkzugang umzustellen.
 
 ## Bindungen, Unterbrechungen und Diagnose
 

@@ -1,0 +1,456 @@
+import type { Task, WorkerResult } from "./contracts.ts";
+import type {
+  ArtifactRevision,
+  DesignRevisionDecision,
+  IndependentlyAcceptedPlan,
+  SetProject,
+} from "./set-project.ts";
+import {
+  validateSetArtifactContent,
+  type SetArtifactContent,
+} from "./set-project.ts";
+import {
+  assessWorkPlan,
+  type WorkPlan,
+  type WorkPlanContext,
+  type WorkPlanAssessment,
+} from "./work-plan.ts";
+import { StudioError, ensure } from "./validation.ts";
+
+export type ProjectStatus =
+  | "active"
+  | "paused"
+  | "attention"
+  | "design_ready"
+  | "cancelled";
+export type ProjectAction = "structure" | "planning" | "work" | "final_review";
+export type WorkPlanEnvelope = {
+  kind: "work_plan";
+  plan: WorkPlan;
+};
+export type ArtifactEnvelope = {
+  kind: "set_artifact_batch";
+  artifacts: {
+    predecessorRevisionId: string | null;
+    content: SetArtifactContent;
+  }[];
+};
+type ContentVerdict = "commit" | "return" | "block";
+export type IssueResolution = {
+  issueId: string;
+  decision: "resolved" | "open";
+  revisionHashes: string[];
+  evidence: string;
+};
+export type ContentEnvelope = {
+  kind: "design_revision_commits";
+  revisionDecisions: {
+    taskId: string;
+    inputHash: string;
+    revisionId: string;
+    revisionHash: string;
+    decision: ContentVerdict;
+    reason: string;
+  }[];
+  planDecisions: {
+    taskId: string;
+    inputHash: string;
+    planHash: string;
+    decision: ContentVerdict;
+    reason: string;
+  }[];
+};
+export type WorkflowTask = {
+  projectId: string;
+  kind: "structure" | "planning" | "design" | "review" | "final_review";
+  baseSetRevision: number;
+  targetIds: string[];
+  proposedRevisionIds: string[];
+  predecessorRevisionIds: string[];
+  designAttempts: number;
+  reviewedRevisionHashes: string[];
+  reviewedSlotHashes: Record<string, string>;
+  plan: WorkPlanEnvelope | null;
+  planHash: string | null;
+  issueResolutions: IssueResolution[];
+};
+export type WorkflowIssue = {
+  id: string;
+  taskId: string;
+  roleId: string;
+  targets: string[];
+  revisionHashes: string[];
+  message: string;
+  open: boolean;
+  resolution: null | {
+    decision: "resolved" | "open";
+    taskId: string;
+    inputHash: string;
+    roleId: string;
+    sessionId: string;
+    reviewerTaskId: string;
+    reviewerSessionId: string;
+    revisionHashes: string[];
+    evidence: string;
+  };
+};
+export type ProjectWorkflow = {
+  schemaVersion: 1;
+  projectId: string;
+  status: ProjectStatus;
+  reason: string | null;
+  sourceRunId: string;
+  runId: string;
+  action: ProjectAction;
+  concurrency: number;
+  targetSlots: number;
+  slotRange: { min: number; max: number };
+  macroEvidence: {
+    historical: true;
+    runId: string;
+    setBrief: { title: string; body: string; hash: string; sourcePath: string };
+    tasks: {
+      id: string;
+      roleId: string;
+      inputHash: string;
+      result: WorkerResult;
+      acceptance: Task["acceptance"];
+    }[];
+  };
+  pendingDecisions: DesignRevisionDecision[];
+  acceptedPlan: {
+    envelope: WorkPlanEnvelope;
+    proof: IndependentlyAcceptedPlan;
+    ownerReviewStateHash: string;
+  } | null;
+  issues: WorkflowIssue[];
+  roundBaselineDigest: string | null;
+};
+export type SetProjectSnapshot = {
+  project: SetProject;
+  status: ProjectStatus;
+  reason: string | null;
+  sourceRunId: string;
+  runId: string | null;
+  action: ProjectAction;
+  artifacts: ArtifactRevision[];
+  counts: { slots: number; cards: number; open: number };
+  issues: WorkflowIssue[];
+};
+export type ProjectAgentContext = {
+  project: SetProject;
+  action: ProjectAction;
+  taskKind: WorkflowTask["kind"] | "acceptance";
+  targetIds: string[];
+  artifacts: ArtifactRevision[];
+  proposals: ArtifactRevision[];
+  predecessors: ArtifactRevision[];
+  issues: WorkflowIssue[];
+  planning: WorkPlanContext;
+  macroEvidence: ProjectWorkflow["macroEvidence"] | null;
+  reviewTargets: {
+    taskId: string;
+    inputHash: string;
+    revisionIds: string[];
+    planHash: string | null;
+  }[];
+  protocol: string;
+  assignmentTarget: { preferred: number; min: number; max: number };
+  designDefaults: { body: string; hash: string; sourcePath: string };
+  designersUsed: string[];
+  reviewCoverage: {
+    artifactId: string;
+    revisionHash: string;
+    passedRoles: string[];
+  }[];
+};
+
+const DESIGNERS = [
+  "designer-systems",
+  "designer-experience",
+  "designer-world",
+] as const;
+export const designerRoles: readonly string[] = DESIGNERS;
+export const cardReviewRoles = [
+  "rules-editor",
+  "naming-editor",
+  "balance-reviewer",
+] as const;
+const object = (
+  value: unknown,
+  keys: readonly string[],
+): Record<string, unknown> => {
+  ensure(
+    value !== null && typeof value === "object" && !Array.isArray(value),
+    "PROJECT_ENVELOPE_INVALID",
+    "Workflow-Envelope benötigt ein JSON-Objekt.",
+    422,
+  );
+  ensure(
+    Object.keys(value).length === keys.length &&
+      keys.every((key) => Object.hasOwn(value, key)),
+    "PROJECT_ENVELOPE_INVALID",
+    "Workflow-Envelope enthält unerwartete oder fehlende Felder.",
+    422,
+  );
+  return value as Record<string, unknown>;
+};
+const text = (value: unknown, max = 6000): string => {
+  ensure(
+    typeof value === "string" && value.trim().length > 0 && value.length <= max,
+    "PROJECT_ENVELOPE_INVALID",
+    "Konkreter gebundener Workflowtext fehlt.",
+    422,
+  );
+  return value;
+};
+const list = (value: unknown): unknown[] => {
+  ensure(
+    Array.isArray(value),
+    "PROJECT_ENVELOPE_INVALID",
+    "Workflow-Liste fehlt.",
+    422,
+  );
+  return value;
+};
+const verdict = (value: unknown): ContentVerdict => {
+  ensure(
+    ["commit", "return", "block"].includes(value as string),
+    "PROJECT_ENVELOPE_INVALID",
+    "Explizite Inhaltsentscheidung fehlt.",
+    422,
+  );
+  return value as ContentVerdict;
+};
+function body(result: WorkerResult): Record<string, unknown> {
+  ensure(
+    result.proposal && result.proposal.body.length <= 12000,
+    "PROJECT_ENVELOPE_MISSING",
+    "Gebundenes Workflow-JSON in proposal.body fehlt oder überschreitet 12000 Zeichen.",
+    422,
+  );
+  try {
+    const value: unknown = JSON.parse(result.proposal.body);
+    ensure(
+      value && typeof value === "object" && !Array.isArray(value),
+      "PROJECT_ENVELOPE_INVALID",
+      "Workflow-JSON benötigt eine Objekthülle.",
+      422,
+    );
+    return value as Record<string, unknown>;
+  } catch (error) {
+    if (error instanceof StudioError) throw error;
+    throw new StudioError(
+      "PROJECT_ENVELOPE_INVALID",
+      "proposal.body enthält kein gültiges Workflow-JSON.",
+      422,
+    );
+  }
+}
+export function artifactEnvelope(result: WorkerResult): ArtifactEnvelope {
+  const value = object(body(result), ["kind", "artifacts"]);
+  ensure(
+    value.kind === "set_artifact_batch",
+    "PROJECT_ENVELOPE_INVALID",
+    "set_artifact_batch erwartet.",
+    422,
+  );
+  const artifacts = list(value.artifacts).map((entry) => {
+    const item = object(entry, ["predecessorRevisionId", "content"]);
+    return {
+      predecessorRevisionId:
+        item.predecessorRevisionId === null
+          ? null
+          : text(item.predecessorRevisionId, 160),
+      content: validateSetArtifactContent(item.content),
+    };
+  });
+  ensure(
+    artifacts.length >= 1 && artifacts.length <= 3,
+    "PROJECT_BATCH_SIZE",
+    "Ein Kartenauftrag liefert ein bis drei konkrete Artefakte.",
+    422,
+  );
+  return { kind: "set_artifact_batch", artifacts };
+}
+export function workPlanEnvelope(result: WorkerResult): WorkPlanEnvelope {
+  const value = object(body(result), ["kind", "plan"]);
+  ensure(
+    value.kind === "work_plan",
+    "PROJECT_ENVELOPE_INVALID",
+    "work_plan erwartet.",
+    422,
+  );
+  return {
+    kind: "work_plan",
+    plan: value.plan as WorkPlan,
+  };
+}
+export function contentEnvelope(result: WorkerResult): ContentEnvelope {
+  const value = object(body(result), [
+    "kind",
+    "revisionDecisions",
+    "planDecisions",
+  ]);
+  ensure(
+    value.kind === "design_revision_commits",
+    "PROJECT_ENVELOPE_INVALID",
+    "design_revision_commits erwartet.",
+    422,
+  );
+  return {
+    kind: "design_revision_commits",
+    revisionDecisions: list(value.revisionDecisions).map((entry) => {
+      const item = object(entry, [
+        "taskId",
+        "inputHash",
+        "revisionId",
+        "revisionHash",
+        "decision",
+        "reason",
+      ]);
+      return {
+        taskId: text(item.taskId, 160),
+        inputHash: text(item.inputHash, 128),
+        revisionId: text(item.revisionId, 160),
+        revisionHash: text(item.revisionHash, 64),
+        decision: verdict(item.decision),
+        reason: text(item.reason),
+      };
+    }),
+    planDecisions: list(value.planDecisions).map((entry) => {
+      const item = object(entry, [
+        "taskId",
+        "inputHash",
+        "planHash",
+        "decision",
+        "reason",
+      ]);
+      return {
+        taskId: text(item.taskId, 160),
+        inputHash: text(item.inputHash, 128),
+        planHash: text(item.planHash, 64),
+        decision: verdict(item.decision),
+        reason: text(item.reason),
+      };
+    }),
+  };
+}
+export function issueEnvelope(result: WorkerResult): IssueResolution[] {
+  const value = object(body(result), ["kind", "revisionHashes", "resolutions"]);
+  ensure(
+    value.kind === "set_issue_resolutions",
+    "PROJECT_ENVELOPE_INVALID",
+    "set_issue_resolutions erwartet.",
+    422,
+  );
+  const revisionHashes = list(value.revisionHashes)
+    .map((value) => text(value, 64))
+    .sort();
+  ensure(
+    revisionHashes.length > 0 &&
+      new Set(revisionHashes).size === revisionHashes.length &&
+      revisionHashes.every((hash) => /^[a-f0-9]{64}$/.test(hash)),
+    "PROJECT_ISSUE_HASHES",
+    "Lösungsentscheidung benötigt eindeutige gebundene aktuelle Revisionshashes.",
+    422,
+  );
+  const resolutions = list(value.resolutions).map((entry) => {
+    const item = object(entry, ["issueId", "decision", "evidence"]);
+    ensure(
+      item.decision === "resolved" || item.decision === "open",
+      "PROJECT_ISSUE_DECISION",
+      "Expliziter fachlicher Erledigungsstand fehlt.",
+      422,
+    );
+    return {
+      issueId: text(item.issueId, 64),
+      decision: item.decision as "resolved" | "open",
+      revisionHashes,
+      evidence: text(item.evidence, 4000),
+    };
+  });
+  ensure(
+    new Set(resolutions.map((resolution) => resolution.issueId)).size ===
+      resolutions.length,
+    "PROJECT_ISSUE_DUPLICATE",
+    "Ein Befund darf pro Fachreview nur einmal entschieden werden.",
+    422,
+  );
+  return resolutions;
+}
+export function targetsFor(envelope: WorkPlanEnvelope, key: string): string[] {
+  const task = envelope.plan.tasks.find((task) => task.key === key)!;
+  return [...task.targetIds];
+}
+export function assessProjectPlan(
+  envelope: WorkPlanEnvelope,
+  context: WorkPlanContext,
+): WorkPlanAssessment {
+  const assessed = assessWorkPlan(envelope.plan, context);
+  for (const task of assessed.plan.tasks) {
+    const targets = targetsFor(envelope, task.key);
+    if ([...designerRoles, ...cardReviewRoles].includes(task.roleId))
+      ensure(
+        targets.length >= 1 && targets.length <= 3,
+        "PROJECT_PLAN_TARGETS",
+        "Designer, Regeln und Namen benötigen kleine explizite Kartenpakete.",
+        422,
+      );
+  }
+  const designs = assessed.plan.tasks.filter((task) =>
+    designerRoles.includes(task.roleId),
+  );
+  ensure(
+    designs.length > 0 ||
+      assessed.plan.tasks.some((task) =>
+        [...cardReviewRoles, "coordinator"].includes(task.roleId),
+      ),
+    "PROJECT_PLAN_NO_PROGRESS",
+    "Arbeitsplan benötigt konkrete Kartenarbeit, Gerüstpflege oder gezielte Fachprüfung.",
+    422,
+  );
+  const designTargets = designs.flatMap((task) =>
+    targetsFor(envelope, task.key),
+  );
+  ensure(
+    new Set(designTargets).size === designTargets.length,
+    "PROJECT_PLAN_TARGET_COLLISION",
+    "Parallele Autorenpakete dürfen denselben Kartenhead nicht konkurrierend ersetzen.",
+    422,
+  );
+  for (const design of designs)
+    for (const target of targetsFor(envelope, design.key))
+      for (const role of cardReviewRoles) {
+        const covered = assessed.plan.tasks.some(
+          (task) =>
+            task.roleId === role &&
+            targetsFor(envelope, task.key).includes(target) &&
+            task.dependsOn.includes(design.key),
+        );
+        ensure(
+          covered,
+          "PROJECT_PLAN_REVIEW_GAP",
+          `Für ${target} fehlt die abhängige ${role}-Prüfung.`,
+          422,
+        );
+      }
+  ensure(
+    assessed.status === "proposal_ready",
+    "PROJECT_PLAN_BLOCKED",
+    assessed.blockers.map((blocker) => blocker.reason).join(" "),
+    409,
+  );
+  return assessed;
+}
+export function protocolFor(kind: WorkflowTask["kind"] | "acceptance"): string {
+  if (kind === "structure")
+    return "Liefere proposal.body als JSON {kind:'set_artifact_batch',artifacts:[{predecessorRevisionId:null,content:{kind:'set_skeleton',slots:[...]}}]}. Nutze project.assignmentTarget für bevorzugten Umfang und begründeten zulässigen Bereich. Kompakte stabile Slots, keine vollständigen Regeltexte. Jeder Slot: id,state:'active',side,cardType,rarity,function,complexityTarget,deckIdeas. Technische CardTypes asset/event, keine node/prep/identity. Kurze Funktions-/Komplexitätstexte und Deckideenreferenzen halten das Gesamtpaket unter 12000 Zeichen. Nutze die historisch angenommene Makrogerüst-Runde samt Originalbrief als Entwurfseingabe und gleiche sie ausdrücklich mit aktuellem Setbrief/Defaults ab; normale Common-/Uncommon-/Rare-Funktionen gehören dazu. Bei Überarbeitung verwende den gebundenen predecessorRevisionId.";
+  if (kind === "planning")
+    return "Liefere proposal.body als JSON {kind:'work_plan',plan:{binding,tasks:[{key,roleId,targetIds,kind:'theory'|'documentation',objective,acceptanceCriteria,dependsOn}]}}. Verwende exakt project.planning.binding. 1..16 konkrete Aufgaben. Designer-Systeme, Spielerlebnis und Welt über den Projektverlauf beteiligen; Wesentliche offene Setbefunde zuerst oder mit ihren passenden Anker-/Kombinationspaketen bearbeiten; normale Funktionen und fehlende aktive Slots bleiben Pflicht. Pro Designerjob 1..3 explizite Karten; targetIds ist die einzige Zielquelle: [] für global, [id] für Einzelkarte, 1..3 IDs für Kartenpakete. Je Designpaket abhängige rules-editor- (Regeln und DE/EN-Semantik), naming-editor- und balance-reviewer-Aufträge (ausschließlich theoretischer Balance-/Deckbeitrag) mit denselben Targets. Fehlende aktuelle Fachreviews darfst du gezielt ohne erneuten Designauftrag nachholen. Globale Setprüfung wird notfalls vom Controller ergänzt. Keine frei geplanten review-acceptance-Jobs, Bilder, Codeausführung oder Partien. Leerer Plan oder Wiederholung ohne fachlichen Fortschritt ist kein Abschluss.";
+  if (kind === "design")
+    return "Liefere proposal.body als JSON {kind:'set_artifact_batch',artifacts:[{predecessorRevisionId,content:{kind:'card',slotId,side,cardType,characteristics,texts:{de:{title,subtitle,rulesText},en:{title,subtitle,rulesText}},designNotes}}]}. Nur die expliziten targetIds, maximal drei Karten. characteristics: installCost,rezCost,playCost,trashCost,memoryCost,advancementRequirement,agendaPoints jeweils nichtnegative Ganzzahl oder null; strength:null|{kind:'fixed',value}|{kind:'variable_design',note}; subtypes[] und unique:boolean. Zahlenheader einmal sprachneutral. Beide Regeltexte dürfen gemeinsam leer sein, wenn fachlich wirklich leer. Eltern/Vorgänger aus übernommenen oder zurückgegebenen Artefakten übernehmen. Keine Gates oder Ausführungsbehauptungen. localizations bleibt null, da jede Kartenrevision beide Sprachen selbst enthält.";
+  if (kind === "acceptance")
+    return "Neben reviewDecisions ist für Artefakt-/Plan-Autorenleistung eine AUSDRÜCKLICHE Inhaltsentscheidung nötig. proposal.body ist JSON {kind:'design_revision_commits',revisionDecisions:[{taskId,inputHash,revisionId,revisionHash,decision:'commit'|'return'|'block',reason}],planDecisions:[{taskId,inputHash,planHash,decision,reason}]}. Bei reviewDecisions.accept oder changes_requested jedes Artefaktziel vollständig entscheiden; changes_requested verlangt return oder block, nie commit. Bei accept darf die Inhaltsentscheidung trotzdem return/block sein. Nur die expliziten project.reviewTargets. Ein fachlicher Rückgabegrund ist return, fehlende Prüfgrundlage block. Bei reviewDecisions.blocked wegen fehlender Originalnachweise darfst du diese Inhaltsentscheidungen auslassen: das ist kein Autorenfehler. Keine Actor-Metadaten erfinden; der Controller bindet sie aus gespeicherten Tasks. Commit gilt nur design_only und nur bei angenommener Prüfleistung. Wenn kein Ziel Artefakte/Plan besitzt, proposal=null. Reviewleistungsannahme allein übernimmt nichts.";
+  return "Prüfe den gebundenen kanonischen Stand und die expliziten Vorschläge aus project.proposals. Berichte konkrete Änderungen/Befunde; keine Dateien, Produktgates, Bilder oder Partien ausführen. Normalerweise proposal=null. Zum ausdrücklichen Belegen einer offenen Befunderledigung: proposal.body als JSON {kind:'set_issue_resolutions',revisionHashes:[...],resolutions:[{issueId,decision:'resolved'|'open',evidence}]}. Binde jede IssueID und sämtliche tatsächlich geprüften aktuellen Revisionshashes aus project.artifacts/project.proposals (pro artifactId gilt der Vorschlag, sonst der Head; bei targetIds nur diese Karten). evidence nennt die konkret nachgearbeitete Regel, das Ankerdossier, Kombistellung oder Namenspaar samt Fundort. Lokale Befunde darf nur dieselbe Fachrolle mit allen betroffenen Slots entscheiden; globale Makrobefunde nur ein globaler set-reviewer mit sämtlichen geprüften Heads, niemals ein Teilkartenpass. resolved erfordert pass; bloßer pass schließt keinen Befund. Keine eigenmächtigen Artefaktübernahmen. not_evaluated ist keine Setfreigabe.";
+}
