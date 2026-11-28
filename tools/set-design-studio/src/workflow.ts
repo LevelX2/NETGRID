@@ -147,6 +147,11 @@ export type ProjectAgentContext = {
   predecessors: ArtifactRevision[];
   issues: WorkflowIssue[];
   planning: WorkPlanContext;
+  issueResolutionScope: {
+    resolvableIssueIds: string[];
+    contextualIssueIds: string[];
+    rule: string;
+  };
   macroEvidence: ProjectWorkflow["macroEvidence"] | null;
   reviewTargets: {
     taskId: string;
@@ -176,6 +181,17 @@ export const cardReviewRoles = [
   "naming-editor",
   "balance-reviewer",
 ] as const;
+/** Shared by input production and the rejecting gate; issue text cannot widen scope. */
+export function canResolveIssue(task: Task, issue: WorkflowIssue): boolean {
+  const meta = task.workflow;
+  if (!meta) return false;
+  return issue.targets.length === 0
+    ? task.roleId === "set-reviewer" &&
+        meta.targetIds.length === 0 &&
+        ["review", "final_review"].includes(meta.kind)
+    : task.roleId === issue.roleId &&
+        issue.targets.every((id) => meta.targetIds.includes(id));
+}
 const object = (
   value: unknown,
   keys: readonly string[],

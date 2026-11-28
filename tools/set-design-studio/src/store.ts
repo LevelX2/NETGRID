@@ -12,6 +12,8 @@ import type {
   Snapshot,
   StudioEvent,
   Task,
+  SubmissionRejection,
+  SubmissionRepair,
   UsageCoverage,
 } from "./contracts.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
@@ -40,6 +42,7 @@ import {
   issueEnvelope,
   designerRoles,
   cardReviewRoles,
+  canResolveIssue,
   type ProjectWorkflow,
   type ProjectAction,
   type WorkflowTask,
@@ -52,6 +55,7 @@ import {
   StudioError,
   textValue,
   validateResult,
+  isRepairableSubmissionError,
 } from "./validation.ts";
 
 type State = {
@@ -70,6 +74,13 @@ type Owner = {
   pid: number;
   heartbeatAt: string;
   expiresAt: number;
+};
+type RuntimeSourceEquivalence = {
+  from: string;
+  to: string;
+  sourceHash: string;
+  rolesHash: string;
+  at: string;
 };
 const finished = new Set([
   "submitted",
@@ -95,6 +106,7 @@ export class StudioStore {
     setBriefHash: string;
   } | null;
   semanticRoles: { id: string; instructions: string }[];
+  runtimeRolesHash: string;
   referenceCorpus: CardReferenceCorpus | null;
   referenceIndex: AgentInput["referenceCardIndex"];
   constructor(
@@ -116,6 +128,7 @@ export class StudioStore {
     } = {},
   ) {
     this.bundle = bundle;
+    this.runtimeRolesHash = hash(JSON.stringify(roles));
     this.now = options.now ?? Date.now;
     this.pid = options.pid ?? process.pid;
     this.designDefaults = options.designDefaults ?? null;
@@ -171,6 +184,9 @@ export class StudioStore {
     this.db.exec(
       "PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000; CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL); CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT NOT NULL, type TEXT NOT NULL, taskId TEXT, cardId TEXT, message TEXT NOT NULL); CREATE TABLE IF NOT EXISTS inputs (taskId TEXT NOT NULL, attempt INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY(taskId,attempt)); CREATE TABLE IF NOT EXISTS outputs (taskId TEXT NOT NULL, attempt INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY(taskId,attempt)); CREATE TABLE IF NOT EXISTS commands (id TEXT PRIMARY KEY, signature TEXT NOT NULL, revision INTEGER NOT NULL);",
     );
+    this.db.exec(
+      "CREATE TABLE IF NOT EXISTS submission_rejections (taskId TEXT NOT NULL, attempt INTEGER NOT NULL, submission INTEGER NOT NULL, value TEXT NOT NULL, PRIMARY KEY(taskId,attempt,submission))",
+    );
     try {
       this.db.exec("BEGIN IMMEDIATE");
       this.projects.initializeSchema();
@@ -214,6 +230,47 @@ export class StudioStore {
         chargedAt: null,
         sourceRevision,
       };
+      // A runtime release does not invalidate a completed theoretical result.
+      // Preserve the original task/input/output; certify only exact unchanged
+      // source/role material, separately from the runtime lease and attempt.
+      const priorSources = this.readMeta<SourceBundle>("sources");
+      const priorWorkflow = this.workflow();
+      if (
+        saved &&
+        saved.sourceRevision !== sourceRevision &&
+        priorSources &&
+        JSON.stringify(priorSources) === JSON.stringify(bundle) &&
+        JSON.stringify(saved.roles) === JSON.stringify(roles) &&
+        (priorWorkflow
+          ? this.projects.getProject(priorWorkflow.projectId).binding
+              .sourceRevision === this.semanticSourceRevision()
+          : !this.designDefaults)
+      ) {
+        const proof: RuntimeSourceEquivalence = {
+          from: saved.sourceRevision,
+          to: sourceRevision,
+          sourceHash: hash(JSON.stringify(bundle)),
+          rolesHash: hash(JSON.stringify(roles)),
+          at: this.iso(),
+        };
+        const proofs =
+          this.readMeta<RuntimeSourceEquivalence[]>(
+            "runtime-source-equivalences",
+          ) ?? [];
+        if (
+          !proofs.some(
+            (entry) => entry.from === proof.from && entry.to === proof.to,
+          )
+        ) {
+          proofs.push(proof);
+          this.writeMeta("runtime-source-equivalences", proofs);
+          this.event(
+            "controller.runtime_sources_retained",
+            null,
+            `Reiner Runtimewechsel ${proof.from} → ${proof.to}: bytegleiche Fachquellen und Rollen belegt. Abgeschlossene Originale bleiben unverändert; aktive Versuche werden nicht wiederaufgenommen.`,
+          );
+        }
+      }
       for (const task of state.tasks)
         if (task.status === "running") {
           task.status = "stale";
@@ -225,6 +282,15 @@ export class StudioStore {
           task.attemptToken = null;
           task.leaseUntil = null;
           task.updatedAt = this.iso();
+          if ((task.submissionRejections ?? 0) > 0) {
+            if (task.usageEvidence) task.usageEvidence.complete = false;
+            task.usageDiagnostic = {
+              code: "SUBMISSION_REPAIR_INTERRUPTED",
+              message:
+                "Unterbrochene technische Korrektur: gebuchte Turns bleiben erhalten; Verbrauch des folgenden Turns ist nicht vollständig belegt.",
+            };
+            this.recordFailedOutcome(task);
+          }
         }
       state.cards = bundle.cards.map((card) => {
         const previousCard = state.cards.find((c) => c.id === card.id);
@@ -246,7 +312,7 @@ export class StudioStore {
             task.result
           ) &&
           !["cancelled", "failed"].includes(task.status) &&
-          (task.sourceRevision !== sourceRevision ||
+          (!this.sourceRevisionIsCurrent(task, sourceRevision) ||
             roles.find((r) => r.id === task.roleId)?.revision !==
               task.roleRevision ||
             task.inputCardHash !== (this.taskCard(state, task)?.hash ?? null))
@@ -362,6 +428,36 @@ export class StudioStore {
         roles: this.semanticRoles,
       }),
     );
+  }
+  sourceRevisionIsCurrent(task: Task, revision: string): boolean {
+    if (task.sourceRevision === revision) return true;
+    // This role reviews the actual runtime/code, not only card-design sources.
+    if (task.roleId === "studio-quality") return false;
+    if (
+      !["submitted", "accepted"].includes(task.status) &&
+      !(task.status === "queued" && task.attempt === 0)
+    )
+      return false;
+    const sourceHash = hash(JSON.stringify(this.bundle));
+    const proofs = (
+      this.readMeta<RuntimeSourceEquivalence[]>(
+        "runtime-source-equivalences",
+      ) ?? []
+    ).filter(
+      (proof) =>
+        proof.sourceHash === sourceHash &&
+        proof.rolesHash === this.runtimeRolesHash,
+    );
+    const reached = new Set([task.sourceRevision]);
+    for (let changed = true; changed; ) {
+      changed = false;
+      for (const proof of proofs)
+        if (reached.has(proof.from) && !reached.has(proof.to)) {
+          reached.add(proof.to);
+          changed = true;
+        }
+    }
+    return reached.has(revision);
   }
   projectHeads(workflow: ProjectWorkflow): ArtifactRevision[] {
     return Object.entries(
@@ -1039,6 +1135,15 @@ export class StudioStore {
         this.projects.getArtifactRevision(id),
       ),
       issues: workflow.issues.filter((issue) => issue.open),
+      issueResolutionScope: {
+        resolvableIssueIds: workflow.issues
+          .filter((issue) => issue.open && canResolveIssue(task, issue))
+          .map((issue) => issue.id),
+        contextualIssueIds: workflow.issues
+          .filter((issue) => issue.open && !canResolveIssue(task, issue))
+          .map((issue) => issue.id),
+        rule: "Nur resolvableIssueIds dürfen in diesem Auftrag entschieden werden. targets:[] bedeutet global, unabhängig vom Wortlaut. Kontextuelle Befunde bleiben offen; ein Teilaspekt erlaubt keine Umdeutung oder Erledigung des ganzen Befunds.",
+      },
       planning: this.projectPlanContext(state, workflow),
       macroEvidence:
         workflow.action === "structure" ? workflow.macroEvidence : null,
@@ -1665,16 +1770,10 @@ export class StudioStore {
         "Lösungsentscheidung gehört nicht zu einem offenen gebundenen Befund.",
         422,
       );
-      const global = issue.targets.length === 0;
       ensure(
-        global
-          ? task.roleId === "set-reviewer" &&
-              meta.targetIds.length === 0 &&
-              ["review", "final_review"].includes(meta.kind)
-          : task.roleId === issue.roleId &&
-              issue.targets.every((id) => meta.targetIds.includes(id)),
+        canResolveIssue(task, issue),
         "PROJECT_ISSUE_SCOPE",
-        "Globale Befunde benötigen eine ausdrückliche globale Setprüfung; lokale Befunde dieselbe Fachrolle und alle betroffenen Slots.",
+        `Befund ${issue.id} ist für diesen Auftrag nicht auflösbar: Befundrolle=${issue.roleId}, targets=${JSON.stringify(issue.targets)}; Auftrag=${task.roleId}/${meta.kind}, targetIds=${JSON.stringify(meta.targetIds)}. Globale Befunde benötigen eine ausdrückliche globale Setprüfung; lokale Befunde dieselbe Fachrolle und alle betroffenen Slots. Kontext ist keine Erledigungsbefugnis.`,
         422,
       );
       ensure(
@@ -2201,7 +2300,7 @@ export class StudioStore {
           (task) =>
             task.cardId === card.id &&
             task.inputCardHash === card.hash &&
-            task.sourceRevision === state.sourceRevision &&
+            this.sourceRevisionIsCurrent(task, state.sourceRevision) &&
             ["submitted", "accepted"].includes(task.status) &&
             task.result,
         );
@@ -2586,6 +2685,7 @@ export class StudioStore {
               };
           }
           task.status = "queued";
+          delete task.submissionBlock;
           task.error = null;
           task.result = null;
           task.inputCardHash = newCardHash;
@@ -2761,7 +2861,8 @@ export class StudioStore {
       );
       ensure(
         decision.inputHash === target.inputHash &&
-          target.sourceRevision === reviewer.sourceRevision,
+          this.sourceRevisionIsCurrent(target, state.sourceRevision) &&
+          this.sourceRevisionIsCurrent(reviewer, state.sourceRevision),
         "REVIEW_HASH_MISMATCH",
         "Abnahme gehört nicht zur aktuellen gebundenen Ergebnisfassung.",
         409,
@@ -3023,6 +3124,18 @@ export class StudioStore {
         workflow.runId !== state.run.id ||
         workflow.action !== "planning";
       const tasks = state.tasks.filter((t) => t.runId === state.run!.id);
+      // A technical submission block follows the dependency graph, never an
+      // unrelated job. Re-evaluate it after an explicit retry/acceptance.
+      for (const candidate of tasks.filter((t) => t.status === "queued")) {
+        const blocked = tasks.find(
+          (source) =>
+            source.submissionBlock?.taskId === source.id &&
+            this.dependsTransitivelyOn(tasks, candidate, source.id),
+        );
+        if (blocked)
+          candidate.submissionBlock = { ...blocked.submissionBlock! };
+        else delete candidate.submissionBlock;
+      }
       const designTasks = tasks.filter(
         (t) =>
           !["studio-quality", "set-reviewer", "review-acceptance"].includes(
@@ -3193,6 +3306,23 @@ export class StudioStore {
             state.run.reason =
               "Alle Aufträge liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
           } else {
+            const localBlocks = tasks.filter(
+              (candidate) => candidate.submissionBlock?.taskId === candidate.id,
+            );
+            if (
+              localBlocks.length &&
+              tasks.every(
+                (candidate) =>
+                  ["submitted", "accepted"].includes(candidate.status) ||
+                  candidate.submissionBlock,
+              )
+            ) {
+              const reason = `Lokale Einreichungssperre nach ausgeschöpfter technischer Korrektur: ${localBlocks.map((candidate) => candidate.id).join(", ")}. Abhängige Aufträge bleiben in der Queue; keine fachliche Annahme oder automatische neue Runde.`;
+              if (state.run.reason !== reason)
+                this.event("run.submission_blocked", null, reason);
+              state.run.reason = reason;
+              return null;
+            }
             state.run.status = "attention";
             state.run.reason =
               "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
@@ -3204,7 +3334,7 @@ export class StudioStore {
       const role = state.roles.find((r) => r.id === task.roleId)!;
       const card = this.taskCard(state, task);
       if (
-        task.sourceRevision !== state.sourceRevision ||
+        !this.sourceRevisionIsCurrent(task, state.sourceRevision) ||
         task.roleRevision !== role.revision ||
         task.inputCardHash !== (card?.hash ?? null)
       ) {
@@ -3218,6 +3348,8 @@ export class StudioStore {
         return null;
       }
       task.attempt++;
+      // No historical attempt exists for a preserved queued first assignment.
+      task.sourceRevision = state.sourceRevision;
       task.attemptToken = randomUUID();
       task.status = "running";
       task.acceptance = null;
@@ -3225,10 +3357,13 @@ export class StudioStore {
       task.updatedAt = this.iso();
       task.lastActivityAt = this.iso();
       task.usage = null;
+      task.submissionRejections = 0;
+      delete task.submissionBlock;
       delete task.usageEvidence;
       task.usageDiagnostic = null;
       if (task.execution) task.execution.observed = null;
       task.leaseUntil = new Date(this.now() + 30000).toISOString();
+      state.chargedAt ??= this.now();
       const dependencies = task.dependsOn.map((id) => {
         const dependency = tasks.find((t) => t.id === id)!;
         return {
@@ -3239,6 +3374,10 @@ export class StudioStore {
             .description,
           inputHash: dependency.inputHash,
           result: dependency.result,
+          submissionRejections: this.rejectedSubmissions(
+            dependency.id,
+            dependency.attempt,
+          ),
         };
       });
       const input: AgentInput = {
@@ -3513,6 +3652,157 @@ export class StudioStore {
       this.event(`task.${kind}`, taskId, value);
     });
   }
+  dependsTransitivelyOn(tasks: Task[], task: Task, targetId: string): boolean {
+    const visited = new Set<string>();
+    const pending = [...task.dependsOn];
+    while (pending.length) {
+      const id = pending.pop()!;
+      if (id === targetId) return true;
+      if (visited.has(id)) continue;
+      visited.add(id);
+      pending.push(
+        ...(tasks.find((candidate) => candidate.id === id)?.dependsOn ?? []),
+      );
+    }
+    return false;
+  }
+  rejectedSubmissions(taskId: string, attempt: number): SubmissionRejection[] {
+    return (
+      this.db
+        .prepare(
+          "SELECT value FROM submission_rejections WHERE taskId=? AND attempt=? ORDER BY submission",
+        )
+        .all(taskId, attempt) as { value: string }[]
+    ).map((row) => JSON.parse(row.value) as SubmissionRejection);
+  }
+  /** null: not a repairable submission; blocked: locally finished, no second usage booking. */
+  rejectSubmission(
+    taskId: string,
+    token: string,
+    error: WorkerFailure,
+    submission = 1,
+  ): { kind: "repair"; repair: SubmissionRepair } | { kind: "blocked" } | null {
+    if (
+      !isRepairableSubmissionError(error) ||
+      !error.submission ||
+      error.observedUsage?.source !== "sdk_turn" ||
+      !error.observedUsage.complete
+    )
+      return null;
+    return this.transaction((state) => {
+      const task = this.findTask(state, taskId);
+      ensure(
+        task.runId === state.run?.id &&
+          task.status === "running" &&
+          task.attemptToken === token,
+        "STALE_ATTEMPT",
+        "Überholte technische Wiedereinreichung verweigert.",
+        409,
+      );
+      const role = state.roles.find(
+        (candidate) => candidate.id === task.roleId,
+      );
+      ensure(
+        task.sourceRevision === state.sourceRevision &&
+          role?.revision === task.roleRevision &&
+          task.inputCardHash === (this.taskCard(state, task)?.hash ?? null),
+        "INPUT_CHANGED",
+        "Technische Korrektur darf keine geänderte Fachgrundlage übernehmen.",
+        409,
+      );
+      const workflow = this.workflow();
+      if (task.workflow)
+        ensure(
+          workflow?.runId === task.runId &&
+            workflow.projectId === task.workflow.projectId &&
+            this.projects.getProject(workflow.projectId).setRevision ===
+              task.workflow.baseSetRevision,
+          "PROJECT_PARENT_DRIFT",
+          "Setgrundlage hat sich vor technischer Korrektur verändert.",
+          409,
+        );
+      // Without a bound session/execution this is an infrastructure failure,
+      // never permission to start a fresh agent with a guessed context.
+      if (
+        !task.sessionId ||
+        (task.execution &&
+          (!error.submission!.execution ||
+            error.submission!.execution.source !==
+              "codex-session-turn-context" ||
+            error.submission!.execution.model !==
+              task.execution.requested.model ||
+            error.submission!.execution.reasoningEffort !==
+              task.execution.requested.reasoningEffort))
+      )
+        return null;
+      const previous = this.rejectedSubmissions(task.id, task.attempt);
+      ensure(
+        previous.length === (task.submissionRejections ?? 0),
+        "SUBMISSION_HISTORY_MISMATCH",
+        "Einreichungsnachweis und Aufgabenstand widersprechen sich.",
+        409,
+      );
+      ensure(
+        submission === previous.length + 1,
+        "STALE_SUBMISSION",
+        "Verspätete oder doppelte technische Einreichung verweigert.",
+        409,
+      );
+      const rejection: SubmissionRejection = {
+        submission: previous.length + 1,
+        at: this.iso(),
+        inputHash: task.inputHash,
+        sessionId: task.sessionId,
+        response: error.submission!.response,
+        diagnostic: { code: error.code, message: error.message },
+        usage: error.observedUsage!,
+        execution: error.submission!.execution,
+        correctionRequested: previous.length < 2,
+      };
+      this.db
+        .prepare(
+          "INSERT INTO submission_rejections(taskId,attempt,submission,value) VALUES(?,?,?,?)",
+        )
+        .run(
+          task.id,
+          task.attempt,
+          rejection.submission,
+          JSON.stringify(rejection),
+        );
+      // Book each completed SDK turn immediately, also if the next turn aborts.
+      this.recordFailedUsage(state, task, rejection.usage);
+      task.submissionRejections = rejection.submission;
+      this.event(
+        "task.submission_rejected",
+        task.id,
+        `Einreichung ${rejection.submission}: ${error.code}: ${error.message}; ${rejection.correctionRequested ? `technische Korrektur ${rejection.submission}/2, unveränderter Input ${task.inputHash}` : "Korrekturen ausgeschöpft, Auftrag lokal blockiert"}`,
+      );
+      if (rejection.correctionRequested)
+        return {
+          kind: "repair",
+          repair: {
+            correction: rejection.submission,
+            maxCorrections: 2,
+            rejection,
+          },
+        };
+      task.submissionBlock = {
+        taskId: task.id,
+        code: error.code,
+        message:
+          "Zwei technische Korrekturen ausgeschöpft; fachliches Ergebnis nicht eingereicht. " +
+          error.message,
+      };
+      task.error = { code: error.code, message: task.submissionBlock.message };
+      task.status = "failed";
+      task.attemptToken = null;
+      task.leaseUntil = null;
+      task.updatedAt = this.iso();
+      this.recordFailedOutcome(task);
+      this.event("task.submission_blocked", task.id, task.error.message);
+      return { kind: "blocked" };
+    });
+  }
   finish(taskId: string, token: string, output: WorkerOutput): void {
     validateResult(output.result);
     this.transaction((state) => {
@@ -3587,7 +3877,11 @@ export class StudioStore {
         else this.finishProjectAuthor(state, task, output.result, workflow);
       }
       task.result = output.result;
-      task.usage = output.usage;
+      task.usage = {
+        input: (task.usage?.input ?? 0) + output.usage.input,
+        cached: (task.usage?.cached ?? 0) + output.usage.cached,
+        output: (task.usage?.output ?? 0) + output.usage.output,
+      };
       task.usageEvidence = { source: "sdk_turn", complete: true };
       task.status = "submitted";
       task.attemptToken = null;
@@ -3595,7 +3889,18 @@ export class StudioStore {
       task.updatedAt = this.iso();
       this.db
         .prepare("INSERT INTO outputs(taskId,attempt,value) VALUES(?,?,?)")
-        .run(task.id, task.attempt, JSON.stringify(output));
+        .run(
+          task.id,
+          task.attempt,
+          JSON.stringify({
+            ...output,
+            usage: task.usage,
+            submissionRejections: this.rejectedSubmissions(
+              task.id,
+              task.attempt,
+            ),
+          }),
+        );
       state.run!.usage.input += output.usage.input;
       state.run!.usage.cached += output.usage.cached;
       state.run!.usage.output += output.usage.output;
@@ -3628,8 +3933,12 @@ export class StudioStore {
         task.usageDiagnostic = error.usageDiagnostic;
         if (error.observedUsage)
           this.recordFailedUsage(state, task, error.observedUsage);
+        else if (task.usageEvidence) task.usageEvidence.complete = false;
       }
-      this.recordFailedOutcome(task);
+      this.recordFailedOutcome(
+        task,
+        error instanceof WorkerFailure ? error.submission : null,
+      );
       if (task.roleId === "review-acceptance")
         this.holdReview(state, task, message);
       const workflow = this.workflow();
@@ -3647,7 +3956,7 @@ export class StudioStore {
     observation: ObservedUsage,
   ): void {
     ensure(
-      task.usage === null,
+      task.usage === null || (task.submissionRejections ?? 0) > 0,
       "USAGE_ALREADY_RECORDED",
       "Für diesen Versuch ist bereits Verbrauch gebucht.",
       409,
@@ -3670,10 +3979,15 @@ export class StudioStore {
       "Beobachtete Verbrauchsquelle oder Vollständigkeit ist ungültig.",
       422,
     );
-    task.usage = structuredClone(observation.usage);
+    const previousComplete = task.usageEvidence?.complete ?? true;
+    task.usage = {
+      input: (task.usage?.input ?? 0) + observation.usage.input,
+      cached: (task.usage?.cached ?? 0) + observation.usage.cached,
+      output: (task.usage?.output ?? 0) + observation.usage.output,
+    };
     task.usageEvidence = {
       source: observation.source,
-      complete: observation.complete,
+      complete: previousComplete && observation.complete,
     };
     task.updatedAt = this.iso();
     state.run!.usage.input += observation.usage.input;
@@ -3686,7 +4000,10 @@ export class StudioStore {
       task.cardId,
     );
   }
-  recordFailedOutcome(task: Task): void {
+  recordFailedOutcome(
+    task: Task,
+    submission: WorkerFailure["submission"] = null,
+  ): void {
     const row = this.db
       .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=?")
       .get(task.id, task.attempt) as { value: string } | undefined;
@@ -3700,6 +4017,16 @@ export class StudioStore {
       usage: task.usage,
       usageEvidence: task.usageEvidence ?? null,
       usageDiagnostic: task.usageDiagnostic ?? null,
+      submissionRejections: this.rejectedSubmissions(task.id, task.attempt),
+      rejectedSdkSubmission:
+        submission ??
+        (row
+          ? ((
+              JSON.parse(row.value) as {
+                rejectedSdkSubmission?: WorkerFailure["submission"];
+              }
+            ).rejectedSdkSubmission ?? null)
+          : null),
     });
     if (row) {
       ensure(

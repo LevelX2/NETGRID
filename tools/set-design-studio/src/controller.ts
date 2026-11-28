@@ -1,6 +1,11 @@
 import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
-import { WorkerFailure, type AgentAdapter } from "./adapter.ts";
+import {
+  WorkerFailure,
+  type AgentAdapter,
+  type AgentInput,
+} from "./adapter.ts";
+import type { Task, SubmissionRepair } from "./contracts.ts";
 import { observeSdkUsage } from "./execution.ts";
 import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
@@ -103,61 +108,7 @@ export class StudioController {
           ),
         15 * 60000,
       );
-      const done = this.adapter
-        .execute(
-          input,
-          task.sessionId,
-          {
-            session: (id) => {
-              if (this.stopped)
-                throw new StudioError(
-                  "CONTROLLER_STOPPING",
-                  "Controller wird beendet.",
-                );
-              this.store.updateWorker(task.id, token, "session", id);
-              this.onChange();
-            },
-            activity: (message) => {
-              if (this.stopped)
-                throw new StudioError(
-                  "CONTROLLER_STOPPING",
-                  "Controller wird beendet.",
-                );
-              this.store.updateWorker(task.id, token, "activity", message);
-              this.onChange();
-            },
-          },
-          abort.signal,
-        )
-        .then((output) => {
-          try {
-            this.store.finish(task.id, token, output);
-          } catch (error) {
-            // A rejected result still consumed its completed SDK turn. Fencing
-            // remains in store.fail, so stale attempts cannot mutate a new one.
-            let usage = null;
-            let diagnostic = null;
-            try {
-              usage = observeSdkUsage({
-                input_tokens: output.usage?.input,
-                cached_input_tokens: output.usage?.cached,
-                output_tokens: output.usage?.output,
-              });
-            } catch (usageError) {
-              diagnostic = {
-                code:
-                  usageError instanceof StudioError
-                    ? usageError.code
-                    : "INVALID_USAGE",
-                message:
-                  usageError instanceof Error
-                    ? usageError.message
-                    : String(usageError),
-              };
-            }
-            throw new WorkerFailure(error, usage, diagnostic);
-          }
-        })
+      const done = this.executeTask(task, input, token, abort)
         .catch((error) => {
           if (!this.store.closed) this.store.fail(task.id, token, error);
         })
@@ -179,6 +130,118 @@ export class StudioController {
       });
     }
     this.onChange();
+  }
+  async executeTask(
+    task: Task,
+    input: AgentInput,
+    token: string,
+    abort: AbortController,
+  ): Promise<void> {
+    let sessionId = task.sessionId;
+    let repair: SubmissionRepair | undefined;
+    while (true) {
+      if (abort.signal.aborted) throw abort.signal.reason;
+      try {
+        const output = await this.adapter.execute(
+          input,
+          sessionId,
+          {
+            session: (id) => {
+              if (this.stopped)
+                throw new StudioError(
+                  "CONTROLLER_STOPPING",
+                  "Controller wird beendet.",
+                );
+              if (sessionId && id !== sessionId)
+                throw new StudioError(
+                  "AGENT_SESSION_MISMATCH",
+                  "Technische Wiedereinreichung darf die gebundene Agentensitzung nicht wechseln.",
+                  502,
+                );
+              sessionId = id;
+              this.store.updateWorker(task.id, token, "session", id);
+              this.onChange();
+            },
+            activity: (message) => {
+              if (this.stopped)
+                throw new StudioError(
+                  "CONTROLLER_STOPPING",
+                  "Controller wird beendet.",
+                );
+              this.store.updateWorker(task.id, token, "activity", message);
+              this.onChange();
+            },
+          },
+          abort.signal,
+          repair,
+        );
+        try {
+          this.store.finish(task.id, token, output);
+        } catch (error) {
+          // A rejected result still consumed its completed SDK turn. Fencing
+          // remains in store.fail, so stale attempts cannot mutate a new one.
+          let usage = null;
+          let diagnostic = null;
+          try {
+            usage = observeSdkUsage({
+              input_tokens: output.usage?.input,
+              cached_input_tokens: output.usage?.cached,
+              output_tokens: output.usage?.output,
+            });
+          } catch (usageError) {
+            diagnostic = {
+              code:
+                usageError instanceof StudioError
+                  ? usageError.code
+                  : "INVALID_USAGE",
+              message:
+                usageError instanceof Error
+                  ? usageError.message
+                  : String(usageError),
+            };
+          }
+          throw new WorkerFailure(
+            error,
+            usage,
+            diagnostic,
+            output.rawResponse
+              ? {
+                  response: output.rawResponse,
+                  execution: output.execution ?? null,
+                }
+              : null,
+          );
+        }
+        return;
+      } catch (error) {
+        if (
+          this.stopped ||
+          abort.signal.aborted ||
+          !(error instanceof WorkerFailure)
+        )
+          throw error;
+        let next;
+        try {
+          next = this.store.rejectSubmission(
+            task.id,
+            token,
+            error,
+            (repair?.correction ?? 0) + 1,
+          );
+        } catch (bindingError) {
+          throw new WorkerFailure(
+            bindingError,
+            error.observedUsage,
+            error.usageDiagnostic,
+            error.submission,
+          );
+        }
+        if (!next) throw error;
+        if (next.kind === "blocked") return;
+        repair = next.repair;
+        this.onChange();
+      }
+    }
   }
   async stop(): Promise<void> {
     this.stopped = true;

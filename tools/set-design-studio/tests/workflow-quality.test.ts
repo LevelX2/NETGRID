@@ -6,7 +6,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 import type { AgentAdapter, AgentInput, WorkerOutput } from "../src/adapter.ts";
-import type { Command, Role, WorkerResult } from "../src/contracts.ts";
+import type {
+  Command,
+  Role,
+  SubmissionRepair,
+  WorkerResult,
+} from "../src/contracts.ts";
 import { StudioController } from "../src/controller.ts";
 import { StudioStore } from "../src/store.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
@@ -235,7 +240,7 @@ class FakeTeam implements AgentAdapter {
     _signal: AbortSignal,
   ): Promise<WorkerOutput> {
     this.inputs.push(structuredClone(input));
-    callbacks.session(randomUUID());
+    callbacks.session(_session ?? randomUUID());
     const project = input.project!;
     let output = result();
     if (project.taskKind === "structure")
@@ -1583,7 +1588,7 @@ test("Gleiche frische Fachreviews werden durch anders formulierte Folgepläne ke
   );
 });
 
-test("Expliziter Retry nach Runtimewechsel entfernt alte wartende Inhaltsentscheide und erhält Vorgänger ohne Doppelübernahme", async (t) => {
+test("Reiner Runtimewechsel erhält wartende Inhaltsentscheide und übernimmt ihre Originalrevision genau einmal", async (t) => {
   const setup = fixture(t);
   command(setup.store, "start_project");
   const team = new FakeTeam();
@@ -1602,6 +1607,8 @@ test("Expliziter Retry nach Runtimewechsel entfernt alte wartende Inhaltsentsche
   const pending = setup.store.workflow()!.pendingDecisions;
   assert.equal(pending.length, 1);
   const oldRevision = pending[0]!.revisionId;
+  const originalAuthor =
+    setup.store.projects.getArtifactRevision(oldRevision).author.taskId;
   setup.store.close();
   const reopened = new StudioStore(
     setup.file,
@@ -1614,33 +1621,28 @@ test("Expliziter Retry nach Runtimewechsel entfernt alte wartende Inhaltsentsche
   const stale = reopened
     .snapshot()
     .tasks.filter((task) => task.status === "stale");
-  assert.ok(stale.some((task) => task.workflow!.kind === "design"));
-  for (const task of stale) command(reopened, "retry", { taskId: task.id });
-  assert.equal(reopened.workflow()!.pendingDecisions.length, 0);
+  assert.equal(stale.length, 0);
+  assert.deepEqual(reopened.workflow()!.pendingDecisions, pending);
   command(reopened, "start_project");
   await drive(
     reopened,
     team,
     () => reopened.snapshot().setProject!.status === "design_ready",
   );
-  assert.ok(
-    team.inputs.some(
-      (input) =>
-        input.project!.taskKind === "design" &&
-        input.project!.predecessors.some(
-          (predecessor) => predecessor.id === oldRevision,
-        ),
-    ),
+  assert.equal(
+    team.inputs.filter((input) => input.task.id === originalAuthor).length,
+    1,
+    "Eine angenommene Designfassung wird beim Runtimeupdate nicht neu verfasst.",
   );
   const decisions = reopened.projects.designDecisions(
     reopened.snapshot().setProject!.project.id,
   );
   assert.equal(
-    decisions.some(
+    decisions.filter(
       (decision) =>
         decision.revisionId === oldRevision && decision.decision === "commit",
-    ),
-    false,
+    ).length,
+    1,
   );
   assert.equal(
     decisions.filter((decision) => decision.decision === "commit").length,
@@ -1766,3 +1768,225 @@ for (const change of ["card", "slot"] as const)
       /PROJECT_FINAL_REVIEW_STALE/,
     );
   });
+
+class ScopeRepairTeam extends FakeTeam {
+  repairs: { input: AgentInput; repair: SubmissionRepair }[] = [];
+  rejectedTaskId: string | null = null;
+  alwaysInvalid = false;
+  override async execute(
+    input: AgentInput,
+    session: string | null,
+    callbacks: { session: (id: string) => void },
+    signal: AbortSignal,
+    repair?: SubmissionRepair,
+  ): Promise<WorkerOutput> {
+    const output = await super.execute(
+      input,
+      session,
+      {
+        session: (id) => callbacks.session(session ?? id),
+      },
+      signal,
+    );
+    if (
+      input.role === "naming-editor" &&
+      input.project!.targetIds.length &&
+      input.project!.issues.some((issue) => issue.targets.length === 0)
+    ) {
+      this.rejectedTaskId ??= input.task.id;
+      const issue = input.project!.issues.find(
+        (issue) => issue.targets.length === 0,
+      )!;
+      assert.ok(
+        input.project!.issueResolutionScope.contextualIssueIds.includes(
+          issue.id,
+        ),
+      );
+      assert.ok(
+        !input.project!.issueResolutionScope.resolvableIssueIds.includes(
+          issue.id,
+        ),
+      );
+      if (repair) {
+        this.repairs.push({ input: structuredClone(input), repair });
+        assert.equal(repair.rejection.diagnostic.code, "PROJECT_ISSUE_SCOPE");
+        assert.match(repair.rejection.diagnostic.message, /targets=\[\]/);
+      }
+      if (!repair || this.alwaysInvalid)
+        output.result.proposal = result({
+          kind: "set_issue_resolutions",
+          revisionHashes: input
+            .project!.proposals.filter((revision) =>
+              input.project!.targetIds.includes(revision.artifactId),
+            )
+            .map((revision) => revision.hash)
+            .sort(),
+          resolutions: [
+            {
+              issueId: issue.id,
+              decision: "resolved",
+              evidence:
+                "Der neue einzelne Name behebt angeblich den globalen Befund.",
+            },
+          ],
+        }).proposal;
+      else {
+        output.result.proposal = null;
+        output.result.summary =
+          "Der lokale Name besteht die begrenzte Prüfung; globale Befunde bleiben offen.";
+      }
+    }
+    return { ...output, rawResponse: JSON.stringify(output.result) };
+  }
+}
+
+test("Globaler Naming-Befund wird nach echter Scope-Ablehnung vom selben Agenten korrigiert und bleibt bis globaler Prüfung offen", async (t) => {
+  const { store } = fixture(t, true);
+  command(store, "start_project");
+  const team = new ScopeRepairTeam();
+  await drive(
+    store,
+    team,
+    () =>
+      !!team.rejectedTaskId &&
+      store
+        .snapshot()
+        .tasks.some(
+          (task) =>
+            task.id === team.rejectedTaskId && task.status === "submitted",
+        ),
+  );
+  const corrected = store
+    .snapshot()
+    .tasks.find((task) => task.id === team.rejectedTaskId)!;
+  assert.equal(corrected.attempt, 1);
+  assert.equal(
+    corrected.acceptance,
+    null,
+    "Technische Korrektur ersetzt keine unabhängige Fachannahme.",
+  );
+  assert.equal(corrected.result!.proposal, null);
+  assert.equal(team.repairs.length, 1);
+  assert.equal(store.snapshot().setProject!.counts.open, 1);
+  const original = team.inputs.filter(
+    (input) => input.task.id === corrected.id,
+  );
+  assert.equal(original.length, 2);
+  assert.deepEqual(original[0], original[1]);
+  assert.equal(corrected.workflow!.designAttempts, 0);
+  const rejection = store.rejectedSubmissions(corrected.id, 1)[0]!;
+  assert.ok(
+    JSON.parse(rejection.response).proposal.body.includes(
+      store.snapshot().setProject!.issues[0]!.id,
+    ),
+  );
+  assert.equal(rejection.inputHash, corrected.inputHash);
+  await drive(
+    store,
+    team,
+    () => store.snapshot().setProject!.counts.cards === 1,
+  );
+  assert.equal(
+    store
+      .runDetail(corrected.runId)
+      .tasks.find((task) => task.id === corrected.id)!.acceptance!.decision,
+    "accept",
+  );
+  assert.equal(store.snapshot().setProject!.issues[0]!.open, true);
+});
+
+test("Erschöpfte Scopekorrektur hält unabhängige Fachprüfungen derselben Projektrunde nicht an", async (t) => {
+  const { store } = fixture(t, true);
+  command(store, "start_project");
+  const team = new ScopeRepairTeam();
+  team.alwaysInvalid = true;
+  await drive(
+    store,
+    team,
+    () =>
+      !!team.rejectedTaskId &&
+      store
+        .snapshot()
+        .tasks.some(
+          (task) => task.id === team.rejectedTaskId && task.status === "failed",
+        ),
+  );
+  assert.equal(team.repairs.length, 2);
+  assert.equal(store.snapshot().setProject!.status, "active");
+  assert.equal(store.snapshot().run!.status, "running");
+  await drive(store, team, () =>
+    store
+      .snapshot()
+      .tasks.some(
+        (task) =>
+          task.runId === store.snapshot().run!.id &&
+          task.roleId === "rules-editor" &&
+          task.status === "accepted",
+      ),
+  );
+  assert.equal(
+    store.snapshot().setProject!.counts.cards,
+    0,
+    "Der gemeinsame Inhaltscheckpoint bleibt blockiert.",
+  );
+  assert.equal(store.snapshot().setProject!.counts.open, 1);
+  assert.equal(store.snapshot().setProject!.status, "active");
+});
+
+test("Reiner Projekt-Runtimewechsel erhält die echte vorgelegte Designrevision und führt gezielt mit ihrer unabhängigen Abnahme fort", async (t) => {
+  const setup = fixture(t);
+  command(setup.store, "start_project");
+  await drive(setup.store, new FakeTeam(), () =>
+    setup.store
+      .snapshot()
+      .tasks.some(
+        (task) =>
+          task.workflow?.kind === "design" && task.status === "submitted",
+      ),
+  );
+  const original = setup.store
+    .snapshot()
+    .tasks.find(
+      (task) => task.workflow?.kind === "design" && task.status === "submitted",
+    )!;
+  const proposalIds = [...original.workflow!.proposedRevisionIds];
+  setup.store.close();
+  const reopened = new StudioStore(
+    setup.file,
+    setup.source,
+    roles,
+    options(setup.source, "runtime-two-repair-release"),
+  );
+  setup.openStores.push(reopened);
+  assert.deepEqual(
+    reopened.snapshot().tasks.find((task) => task.id === original.id),
+    original,
+  );
+  assert.ok(reopened.snapshot().tasks.every((task) => task.status !== "stale"));
+  assert.equal(reopened.snapshot().setProject!.status, "paused");
+  command(reopened, "start_project");
+  const team = new FakeTeam();
+  await drive(
+    reopened,
+    team,
+    () => reopened.snapshot().setProject!.status === "design_ready",
+  );
+  assert.ok(
+    !team.inputs.some((input) => input.task.id === original.id),
+    "Bereits gelieferte Karte wird nicht erneut entworfen.",
+  );
+  const archived = reopened
+    .runDetail(original.runId)
+    .tasks.find((task) => task.id === original.id)!;
+  assert.equal(archived.attempt, 1);
+  assert.equal(archived.acceptance!.decision, "accept");
+  assert.equal(archived.sourceRevision, original.sourceRevision);
+  assert.deepEqual(archived.workflow!.proposedRevisionIds, proposalIds);
+  assert.ok(
+    proposalIds.every(
+      (id) =>
+        reopened.projects.getArtifactRevision(id).author.inputHash ===
+        original.inputHash,
+    ),
+  );
+});

@@ -628,3 +628,148 @@ test("Adapter startet bei fehlender oder veralteter Resume-Baseline keinen SDK-T
   }
   assert.equal(calls, 0);
 });
+
+test("Formfehler erhalten die exakte SDK-Antwort samt Ausführungsbeleg für eine gebundene technische Korrektur", async (t) => {
+  const f = fixture(t);
+  homeForAdapter(t, f.home);
+  const id = randomUUID();
+  const raw = " {PRIVATE_INVALID_JSON ";
+  t.mock.method(Codex.prototype, "startThread", () =>
+    stubThread(async function* () {
+      const at = new Date().toISOString();
+      f.write(id, metadata(id, at), context(at));
+      yield { type: "thread.started", thread_id: id };
+      yield {
+        type: "item.completed",
+        item: { id: "answer", type: "agent_message", text: raw },
+      };
+      yield { type: "turn.completed", usage: sdkUsage };
+    }),
+  );
+  const error = await failed(new CodexAdapter(f.repository));
+  assert.equal(error.code, "INVALID_AGENT_JSON");
+  assert.equal(error.submission!.response, raw);
+  assert.deepEqual(error.submission!.execution, {
+    model: "fixture-model",
+    reasoningEffort: "high",
+    source: "codex-session-turn-context",
+  });
+  assert.equal(error.observedUsage!.complete, true);
+  assert.ok(
+    !JSON.stringify(error).includes("PRIVATE"),
+    "Rohe Antwort bleibt aus generischen Fehlerlogs heraus.",
+  );
+});
+
+test("Technische Korrektur resümiert dieselbe Sitzung mit unverändertem Originalinput und expliziter Diagnose", async (t) => {
+  const f = fixture(t);
+  homeForAdapter(t, f.home);
+  const id = randomUUID();
+  const file = f.write(id, metadata(id), context(), counter(20, 5, 8));
+  const original = input();
+  original.framework = "PRIVATE_BOUND_FRAMEWORK_STAYS_IN_SESSION";
+  original.referenceCardIndex = {
+    corpusHash: "b".repeat(64),
+    index: {
+      columns: ["refId", "title", "side", "cardType"],
+      rows: [["r_fixture", "PRIVATE_BOUND_REFERENCE_CORPUS", "corp", "ice"]],
+    },
+  };
+  const serialized = JSON.stringify(original);
+  const answer = {
+    summary: "Lokale Prüfung, globale Befunde bleiben offen.",
+    verdict: "pass",
+    findings: [],
+    proposal: null,
+    nextStep: "Unabhängig prüfen.",
+    reviewDecisions: [],
+    localizations: null,
+  };
+  const repair = {
+    correction: 1,
+    maxCorrections: 2 as const,
+    rejection: {
+      submission: 1,
+      at: start,
+      inputHash: original.task.inputHash,
+      sessionId: id,
+      response: "PRIVATE_ORIGINAL_REJECTED_RESULT",
+      diagnostic: {
+        code: "PROJECT_ISSUE_SCOPE",
+        message: "Globaler Befund ist im lokalen Review nicht auflösbar.",
+      },
+      usage: {
+        usage: { input: 20, cached: 5, output: 8 },
+        source: "sdk_turn" as const,
+        complete: true,
+      },
+      execution: {
+        model: "fixture-model",
+        reasoningEffort: "high",
+        source: "codex-session-turn-context" as const,
+      },
+      correctionRequested: true,
+    },
+  };
+  let prompt = "";
+  let resumes = 0;
+  t.mock.method(Codex.prototype, "resumeThread", (session: string) => {
+    assert.equal(session, id);
+    resumes++;
+    return {
+      async runStreamed(value: string) {
+        prompt = value;
+        return {
+          events: (async function* (): AsyncGenerator<ThreadEvent> {
+            appendFileSync(file, rows(context(new Date().toISOString())));
+            yield { type: "thread.started", thread_id: id };
+            yield {
+              type: "item.completed",
+              item: {
+                id: "answer",
+                type: "agent_message",
+                text: JSON.stringify(answer),
+              },
+            };
+            yield { type: "turn.completed", usage: sdkUsage };
+          })(),
+        };
+      },
+    } as unknown as Thread;
+  });
+  const adapter = new CodexAdapter(f.repository);
+  const result = await adapter.execute(
+    original,
+    id,
+    { session: () => {}, activity: () => {} },
+    new AbortController().signal,
+    repair,
+  );
+  assert.equal(resumes, 1);
+  assert.equal(JSON.stringify(original), serialized);
+  assert.ok(!prompt.includes(serialized));
+  assert.ok(!prompt.includes(original.framework));
+  assert.ok(!prompt.includes("PRIVATE_BOUND_REFERENCE_CORPUS"));
+  assert.ok(prompt.includes(original.task.inputHash));
+  assert.ok(prompt.includes(JSON.stringify({ submissionRepair: repair })));
+  assert.match(prompt, /keine zusätzliche Befugnis/);
+  assert.equal(result.rawResponse, JSON.stringify(answer));
+  assert.deepEqual(result.usage, { input: 20, cached: 5, output: 8 });
+  for (const wrong of [
+    { ...repair, correction: 3 },
+    { ...repair, rejection: { ...repair.rejection, inputHash: "wrong" } },
+    { ...repair, rejection: { ...repair.rejection, sessionId: "wrong" } },
+  ])
+    await assert.rejects(
+      () =>
+        adapter.execute(
+          original,
+          id,
+          { session: () => {}, activity: () => {} },
+          new AbortController().signal,
+          wrong,
+        ),
+      { code: "SUBMISSION_REPAIR_BINDING" },
+    );
+  assert.equal(resumes, 1);
+});
