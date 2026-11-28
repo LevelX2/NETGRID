@@ -650,9 +650,15 @@
         "div",
         "metric-grid",
         metric(
-          "Kartenkandidaten",
-          snapshot.cards.length,
-          "Importierter Entwurfsbestand",
+          snapshot.setProject ? "Kanonische Kartenentwürfe" : "Kartenkandidaten",
+          snapshot.setProject
+            ? snapshot.setProject.counts.cards
+            : snapshot.cards.length,
+          snapshot.setProject
+            ? snapshot.setProject.counts.slots === 0
+              ? "Setgerüst noch offen"
+              : `${num(snapshot.setProject.counts.slots)} Plätze im übernommenen Setgerüst`
+            : "Importierter Entwurfsbestand",
         ),
         metric(
           "In Bearbeitung",
@@ -1012,7 +1018,7 @@
           panel(
             "Setweite Kommentare",
             eventList(recentEvents(globalComments, 12)),
-            "Gebundene Richtungsvorgaben · neueste zuerst",
+            "Gespeicherte Anmerkungen · neueste zuerst",
           ),
         ),
         el(
@@ -2805,9 +2811,9 @@
       title,
       description,
       field(
-        "Kommentar oder Richtungsvorgabe",
+        "Kommentar zum Entwurfsstand",
         text,
-        "Der Kommentar wird mit dem aktuellen Bezug gespeichert.",
+        "Der Kommentar wird mit dem aktuellen Bezug gespeichert. Laufende Aufträge ändern sich dadurch nicht; verbindliche Vorgaben bitte im Chat einbringen.",
       ),
       "Kommentar speichern",
       async () => {
