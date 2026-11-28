@@ -594,200 +594,474 @@
     );
   }
 
+  function workTargetLabel(task) {
+    const ids = task.workflow?.targetIds.length
+      ? task.workflow.targetIds
+      : task.cardId
+        ? [task.cardId]
+        : [];
+    if (!ids.length) return "Gesamtset";
+    const proposals = proposedCards();
+    return ids
+      .map((id) => {
+        if (id === "set-skeleton") return "Setgerüst";
+        const draft = proposals.cards?.find(
+          (item) => "card:" + item.content.slotId === id,
+        );
+        return draft
+          ? draft.content.slotId + " · " + draft.content.texts.de.title
+          : cardLabel(id);
+      })
+      .join(" · ");
+  }
+
+  function workElapsed(startedAt) {
+    const start = Date.parse(startedAt);
+    if (!Number.isFinite(start)) return "Dauer nicht erfasst";
+    const seconds = Math.max(0, Math.floor((Date.now() - start) / 1000));
+    if (seconds < 60) return seconds + " Sek.";
+    if (seconds < 3600)
+      return Math.floor(seconds / 60) + " Min. " + (seconds % 60) + " Sek.";
+    return (
+      Math.floor(seconds / 3600) +
+      " Std. " +
+      Math.floor((seconds % 3600) / 60) +
+      " Min."
+    );
+  }
+
+  function updateWorkTimers() {
+    for (const timer of document.querySelectorAll("[data-work-started]"))
+      timer.textContent =
+        "Läuft seit " + workElapsed(timer.dataset.workStarted);
+  }
+
+  function activeWorkCard(task) {
+    const elapsed = el(
+      "span",
+      "work-elapsed",
+      "Läuft seit " + workElapsed(task.startedAt),
+    );
+    if (task.startedAt) elapsed.dataset.workStarted = task.startedAt;
+    const detail = button(
+      "Details",
+      () => showTaskDetail(task.id),
+      "button button-small button-subtle",
+    );
+    const session = el(
+      "code",
+      "work-session",
+      task.sessionId
+        ? "Sitzung " +
+            task.sessionId.slice(0, 8) +
+            "…" +
+            task.sessionId.slice(-6)
+        : "Sitzung noch nicht gemeldet",
+    );
+    if (task.sessionId) session.title = task.sessionId;
+    detail.setAttribute(
+      "aria-label",
+      "Auftragsdetails: " +
+        roleLabel(task.roleId) +
+        " · " +
+        workTargetLabel(task),
+    );
+    const node = el(
+      "article",
+      "work-job",
+      el(
+        "div",
+        "work-job-heading",
+        el("h3", "", roleLabel(task.roleId)),
+        badge("In Bearbeitung", "blue"),
+      ),
+      el("p", "work-target", workTargetLabel(task)),
+      el("p", "work-objective", task.objective),
+      el(
+        "div",
+        "work-job-times",
+        elapsed,
+        el("span", "", "Gestartet: " + date(task.startedAt)),
+        el(
+          "span",
+          "",
+          task.lastActivityAt
+            ? "Letzte Agentenmeldung: " + date(task.lastActivityAt, true)
+            : "Noch keine Agentenmeldung nachgewiesen",
+        ),
+      ),
+      el("div", "work-job-footer", session, detail),
+    );
+    node.dataset.taskId = task.id;
+    return node;
+  }
+
+  function queueCondition(task) {
+    if (task.submissionBlock)
+      return { ready: false, reason: task.submissionBlock.message };
+    const dependencies = task.dependsOn.map((id) =>
+      snapshot.tasks.find((item) => item.id === id),
+    );
+    const pending = dependencies.filter(
+      (item) =>
+        !item ||
+        !(
+          item.status === "accepted" ||
+          (task.roleId === "review-acceptance" && item.status === "submitted")
+        ),
+    );
+    if (pending.length)
+      return {
+        ready: false,
+        reason:
+          "Wartet auf " +
+          pending
+            .map((item) =>
+              item
+                ? roleLabel(item.roleId) +
+                  " (" +
+                  (taskNames[item.status] || item.status) +
+                  ")"
+                : "einen im Ausschnitt fehlenden Vorauftrag",
+            )
+            .join(" · "),
+      };
+    const role = snapshot.roles.find((item) => item.id === task.roleId);
+    if (!role?.executable)
+      return {
+        ready: false,
+        reason: "Für diese Rolle ist keine Ausführung angebunden.",
+      };
+    return {
+      ready: true,
+      reason:
+        snapshot.run?.status === "running"
+          ? "Voraufträge erfüllt · wartet auf Vergabe"
+          : "Voraufträge erfüllt · Lauf derzeit " +
+            (runNames[snapshot.run?.status] || "nicht gestartet"),
+    };
+  }
+
+  function upcomingWorkRow(task, reason) {
+    const row = button("", () => showTaskDetail(task.id), "work-queue-row");
+    row.dataset.taskId = task.id;
+    row.append(
+      el(
+        "div",
+        "",
+        el("p", "list-row-title", roleLabel(task.roleId)),
+        el("p", "work-target", workTargetLabel(task)),
+        el("p", "work-queue-note", reason),
+      ),
+      el("span", "work-detail-arrow", "Details →"),
+    );
+    return row;
+  }
+
   function overview() {
     const run = snapshot.run;
-    const running = activeTasks();
-    const queued = snapshot.tasks.filter((task) => task.status === "queued");
-    const awaiting = snapshot.tasks.filter(
-      (task) => task.status === "submitted",
+    const running = activeTasks().sort(
+      (a, b) => Date.parse(a.startedAt) - Date.parse(b.startedAt),
     );
-    const issues = snapshot.tasks.filter((task) =>
+    const queued = snapshot.tasks.filter((task) => task.status === "queued");
+    const ready = queued.filter((task) => queueCondition(task).ready);
+    const waiting = queued.filter((task) => !queueCondition(task).ready);
+    const submitted = snapshot.tasks.filter(
+      (task) =>
+        task.status === "submitted" && task.roleId !== "review-acceptance",
+    );
+    const failures = snapshot.tasks.filter((task) =>
       ["failed", "stale", "changes_requested"].includes(task.status),
     );
-    const accepted = snapshot.tasks.filter(
-      (task) => task.status === "accepted",
+    const project = snapshot.setProject;
+    const administration = el(
+      "details",
+      "overview-administration",
+      el("summary", "", "Steuerung und Gesamtstand"),
+      el(
+        "div",
+        "work-admin-body",
+        run
+          ? el(
+              "section",
+              "panel panel-body",
+              el("h3", "", run.name),
+              runControls(),
+              definitions([
+                ["Aktive Laufzeit", duration(run.activeMs)],
+                ["Gleichzeitig erlaubt", "Bis zu " + run.limits.concurrency],
+                ["Auftragsgrenze", num(run.limits.maxTasks)],
+                [
+                  "Laufzeitgrenze",
+                  run.limits.maxMinutes === null
+                    ? "Keine zusätzliche Grenze"
+                    : duration(run.limits.maxMinutes * 60000),
+                ],
+              ]),
+            )
+          : empty(
+              "Noch kein Lauf",
+              "Ein erster Auftrag kann angelegt werden.",
+              button(
+                "Lauf anlegen",
+                showRunDialog,
+                "button button-primary",
+                !canWrite(),
+              ),
+            ),
+        setProjectPanel(true),
+        usagePanel(),
+        panel(
+          "Werkzeugstand",
+          el(
+            "div",
+            "panel-body",
+            snapshot.capabilities.map((capability) =>
+              el(
+                "div",
+                "capability",
+                el("h3", "", capability.name),
+                badge(
+                  capability.available ? "Verfügbar" : "Noch nicht angebunden",
+                  capability.available ? "green" : "neutral",
+                ),
+                el("p", "", capability.reason),
+              ),
+            ),
+          ),
+        ),
+        button("Oberfläche neu laden", reloadSurface, "button button-subtle"),
+      ),
     );
-    const hero = run
-      ? el(
-          "section",
-          "run-panel",
-          el(
-            "div",
-            "",
-            el("p", "eyebrow", "Aktueller Studiolauf"),
-            statusBadge(run.status, runNames),
-            el("h2", "", run.name),
-            runReasonView(run.reason),
-            el(
-              "div",
-              "run-meta",
-              el("span", "", `Aktive Laufzeit ${duration(run.activeMs)}`),
-              el(
-                "span",
-                "",
-                `Bis zu ${run.limits.concurrency} gleichzeitig erlaubt`,
-              ),
-              el("span", "", `${num(running.length)} aktuell aktiv`),
-              el(
-                "span",
-                "",
-                `Grenze ${run.limits.maxTasks} Aufträge / ${run.limits.maxMinutes === null ? "keine Laufzeitgrenze" : duration(run.limits.maxMinutes * 60000)}`,
-              ),
-            ),
-          ),
-          runControls(),
-        )
-      : el(
-          "section",
-          "run-panel",
-          el(
-            "div",
-            "",
-            el("p", "eyebrow", "NETGRID Designstudio"),
-            el("h2", "", "Der nächste Entwurf beginnt hier."),
-            el(
-              "p",
-              "run-description",
-              "Lege einen begrenzten Studiolauf an und verteile konkrete Prüf- oder Entwurfsaufträge an das Team.",
-            ),
-          ),
-          button(
-            "Ersten Lauf anlegen",
-            showRunDialog,
-            "button button-primary",
-            !canWrite(),
-          ),
-        );
-    const liveList = running.length
-      ? taskList(running)
-      : empty(
-          "Keine aktive Bearbeitung",
-          queued.length
-            ? `${num(queued.length)} Aufgaben warten auf ihre Ausführung oder Abhängigkeiten.`
-            : "Neue Aufträge werden hier sichtbar, sobald ein Agent sie übernimmt.",
-          snapshot.run
-            ? button(
-                "Auftrag erstellen",
-                () => showTaskDialog(),
-                "button button-subtle",
-                !canEnqueue(),
-              )
-            : null,
-        );
-    const taskIssues = [...issues, ...awaiting].slice(0, 6);
-    const attention = taskIssues.length
-      ? taskList(taskIssues)
-      : empty(
-          "Kein offener Eingriff",
-          "Sperrgründe, fehlgeschlagene Aufträge und vorgelegte Ergebnisse werden hier gesammelt.",
-        );
-    const capabilities = el(
-      "div",
-      "panel-body",
-      snapshot.capabilities.map((capability) =>
+    const openAdministration = () => {
+      administration.open = !administration.open;
+      if (administration.open)
+        administration.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    const title =
+      project?.project.title.de ||
+      snapshot.setBrief?.title ||
+      run?.name ||
+      "NETGRID Designstudio";
+    const head = el(
+      "header",
+      "work-overview-heading",
+      el(
+        "div",
+        "work-overview-title",
+        el("h2", "", title),
         el(
           "div",
-          "capability",
-          el(
-            "div",
-            "capability-title",
-            el("h3", "", capability.name),
-            badge(
-              capability.available ? "Verfügbar" : "Noch nicht angebunden",
-              capability.available ? "green" : "neutral",
-            ),
+          "work-status-line",
+          run ? statusBadge(run.status, runNames) : badge("Noch kein Lauf"),
+          badge(
+            num(running.length) +
+              (connected ? " aktuell aktiv" : " zuletzt aktiv"),
+            running.length ? "blue" : "neutral",
           ),
-          el("p", "", capability.reason),
+          el(
+            "span",
+            "",
+            run
+              ? "Bis zu " + run.limits.concurrency + " gleichzeitig erlaubt"
+              : "Noch keine Kapazität festgelegt",
+          ),
         ),
+      ),
+      el(
+        "div",
+        "button-row work-overview-links",
+        button(
+          "Karten",
+          () => navigate("cards"),
+          "button button-small button-subtle",
+        ),
+        button(
+          "Setlinie",
+          () => navigate("setline"),
+          "button button-small button-subtle",
+        ),
+        button(
+          "Steuerung",
+          openAdministration,
+          "button button-small button-subtle",
+        ),
+      ),
+    );
+    const activeSection = el(
+      "section",
+      "active-work-section",
+      sectionHeading(
+        "Jetzt in Arbeit",
+        running.length
+          ? "Laufende Aufträge · Dauer seit dem bestätigten Start"
+          : "Im geladenen Stand wird gerade kein Auftrag bearbeitet.",
+        button(
+          "Alle Aufträge",
+          () => navigate("team"),
+          "button button-small button-subtle",
+        ),
+      ),
+      running.length
+        ? el("div", "active-work-grid", running.map(activeWorkCard))
+        : el(
+            "p",
+            "work-empty",
+            queued.length
+              ? num(queued.length) +
+                  " Aufträge sind eingeplant. Ihre Vorbedingungen stehen unten."
+              : "Es sind keine weiteren Aufträge eingeplant.",
+          ),
+      running.length
+        ? el(
+            "p",
+            "work-activity-note",
+            "Dauer ist verstrichene Zeit, kein Fertigstellungsgrad. Agentenmeldungen sind noch keine eingereichten Ergebnisse.",
+          )
+        : null,
+    );
+    const nextSection = panel(
+      "Als Nächstes",
+      ready.length
+        ? el(
+            "div",
+            "work-queue",
+            ready.map((task) =>
+              upcomingWorkRow(task, queueCondition(task).reason),
+            ),
+          )
+        : el(
+            "p",
+            "work-empty",
+            "Kein weiterer Auftrag ohne offene Vorbedingungen in der Warteschlange.",
+          ),
+      num(ready.length) + " eingeplant · die Vergabe bleibt beim Controller",
+    );
+    const waitingRows = waiting.map((task) =>
+      upcomingWorkRow(task, queueCondition(task).reason),
+    );
+    const waitingSection = panel(
+      "Wartende Übergaben",
+      el(
+        "div",
+        "",
+        waitingRows.length
+          ? el("div", "work-queue", waitingRows)
+          : el("p", "work-empty", "Keine Aufträge mit offenen Vorbedingungen."),
+        submitted.length
+          ? el(
+              "div",
+              "work-submitted-summary",
+              el(
+                "p",
+                "",
+                num(submitted.length) +
+                  " Ergebnisse sind vorgelegt und warten auf Abnahme oder Weiterverarbeitung.",
+              ),
+              button(
+                "Vorgelegte Ergebnisse ansehen",
+                () => {
+                  taskFilter = "submitted";
+                  navigate("team");
+                },
+                "button button-small button-subtle",
+              ),
+            )
+          : null,
+      ),
+      num(waiting.length) +
+        " mit offenen Vorbedingungen · " +
+        num(submitted.length) +
+        " vorgelegt",
+    );
+    const submissions = new Map();
+    for (const event of recentEvents(snapshot.events))
+      if (event.type === "task.submitted" && !submissions.has(event.taskId))
+        submissions.set(event.taskId, event);
+    const results = snapshot.tasks
+      .filter((task) => task.result)
+      .sort(
+        (a, b) =>
+          (submissions.get(b.id)?.id ?? -1) - (submissions.get(a.id)?.id ?? -1),
+      )
+      .slice(0, 6);
+    const resultRows = results.map((task) => {
+      const event = submissions.get(task.id);
+      const row = button("", () => showTaskDetail(task.id), "work-result-row");
+      row.dataset.taskId = task.id;
+      row.append(
+        el(
+          "div",
+          "work-result-heading",
+          el("strong", "", roleLabel(task.roleId)),
+          task.roleId === "review-acceptance" && task.status === "submitted"
+            ? badge("Abnahmeprotokoll", "blue")
+            : statusBadge(task.status),
+        ),
+        el("p", "work-target", workTargetLabel(task)),
+        el("p", "work-result-summary", task.result.summary),
+        el(
+          "p",
+          "text-small text-muted",
+          event
+            ? "Eingereicht " + date(event.at)
+            : "Einreichungszeit im geladenen Verlauf nicht enthalten",
+        ),
+        el("span", "work-detail-arrow", "Ergebnis ansehen →"),
+      );
+      return row;
+    });
+    const resultSection = panel(
+      "Neue fachliche Ergebnisse",
+      resultRows.length
+        ? el("div", "work-results", resultRows)
+        : el(
+            "p",
+            "work-empty",
+            "Noch kein fachliches Ergebnis in dieser Runde eingereicht. Laufende Modellarbeit bleibt oben sichtbar.",
+          ),
+      "Zuletzt bestätigte Einreichungen · technische Heartbeats ändern diese Reihenfolge nicht",
+      button(
+        "Verlauf",
+        () => navigate("events"),
+        "button button-small button-subtle",
       ),
     );
     return el(
       "div",
-      "",
-      hero,
-      setSummary(),
-      setProjectPanel(true),
-      el(
-        "div",
-        "metric-grid",
-        metric(
-          snapshot.setProject
-            ? "Kanonische Kartenentwürfe"
-            : "Kartenkandidaten",
-          snapshot.setProject
-            ? snapshot.setProject.counts.cards
-            : snapshot.cards.length,
-          snapshot.setProject
-            ? snapshot.setProject.counts.slots === 0
-              ? "Setgerüst noch offen"
-              : `${num(snapshot.setProject.counts.slots)} Plätze im übernommenen Setgerüst`
-            : "Importierter Entwurfsbestand",
-        ),
-        metric(
-          "In Bearbeitung",
-          running.length,
-          `${num(queued.length)} Aufgaben eingeplant`,
-        ),
-        metric(
-          "Ergebnisse vorgelegt",
-          awaiting.length,
-          `${num(accepted.length)} Reviews angenommen`,
-        ),
-        metric(
-          "Prüfung erforderlich",
-          issues.length,
-          "Fehler, Rückgaben oder veraltete Eingaben",
-        ),
-      ),
-      el(
-        "div",
-        "two-columns",
-        el(
-          "div",
-          "stack",
-          panel(
-            "Aktive Arbeit",
-            liveList,
-            "Konkrete Aufträge und letzter bestätigter Stand",
-            button(
-              "Alle Aufträge",
-              () => navigate("team"),
-              "button button-small button-subtle",
+      "work-overview",
+      head,
+      run?.reason
+        ? el("div", "work-run-warning", runReasonView(run.reason))
+        : null,
+      activeSection,
+      failures.length
+        ? panel(
+            "Konkrete Blockaden und Rückgaben",
+            el(
+              "div",
+              "work-queue",
+              failures.map((task) =>
+                upcomingWorkRow(
+                  task,
+                  task.error?.message ||
+                    task.reviewFeedback ||
+                    "Dieser Auftrag benötigt Klärung.",
+                ),
+              ),
             ),
-          ),
-          panel("Aufmerksamkeit", attention, "Ergebnisse und offene Eingriffe"),
-        ),
-        el(
-          "div",
-          "stack",
-          panel(
-            "Werkzeugstand",
-            capabilities,
-            "Die tatsächlich angebundenen Fähigkeiten",
-          ),
-          usagePanel(),
-        ),
-      ),
-      el(
-        "div",
-        "section-gap",
-        panel(
-          "Zuletzt im Studio",
-          eventList(recentEvents(snapshot.events, 5)),
-          "Letzte fünf gespeicherte Aktionen · neueste zuerst",
-          button(
-            "Verlauf öffnen",
-            () => navigate("events"),
-            "button button-small button-subtle",
-          ),
-        ),
-      ),
-      el(
-        "p",
-        "info-line",
-        "Entwurfsreviews und Namensprüfungen sind theoretische Beurteilungen. Spielbarkeit, KI-Nutzbarkeit und Balance durch Partien benötigen eigene Nachweise.",
-      ),
+            num(failures.length) +
+              " betroffene Aufträge · andere Arbeit kann weiterlaufen",
+          )
+        : null,
+      el("div", "two-columns work-next-columns", nextSection, waitingSection),
+      resultSection,
+      administration,
     );
+  }
+
+  function reloadSurface() {
+    window.location.reload();
   }
 
   function usagePanel() {
@@ -4062,7 +4336,8 @@
     );
   }
 
-  $("#refresh-button").addEventListener("click", reconnect);
+  $("#refresh-button").addEventListener("click", reloadSurface);
+  setInterval(updateWorkTimers, 1000);
   $("#new-run-button").addEventListener("click", showRunDialog);
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", () => {
