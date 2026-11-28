@@ -20,6 +20,7 @@ export function isRepairableSubmissionError(
     new Set([
       "INVALID_AGENT_JSON",
       "INVALID_WORKER_RESULT",
+      "REVIEW_DECISION_HASH_MISMATCH",
       "PROJECT_ENVELOPE_INVALID",
       "PROJECT_ENVELOPE_MISSING",
       "PROJECT_BATCH_SIZE",

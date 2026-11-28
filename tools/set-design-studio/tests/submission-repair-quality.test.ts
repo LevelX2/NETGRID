@@ -81,7 +81,7 @@ function command(
     expectedRevision: store.snapshot().revision,
   });
 }
-function fixture(t: TestContext) {
+function fixture(t: TestContext, concurrency = 1) {
   const directory = mkdtempSync(
     path.join(tmpdir(), "netgrid-submission-repair-"),
   );
@@ -119,7 +119,7 @@ function fixture(t: TestContext) {
   });
   command(store, "create_run", {
     name: "Einreichungsprüfung",
-    limits: { concurrency: 1, maxTasks: 20, maxMinutes: 10, tokenBudget: null },
+    limits: { concurrency, maxTasks: 20, maxMinutes: 10, tokenBudget: null },
   });
   const enqueue = (roleId = "naming-editor", dependsOn: string[] = []) => {
     command(store, "enqueue", {
@@ -150,6 +150,439 @@ function rejected(errorCode = "INVALID_WORKER_RESULT", complete = true) {
     { response: output(false).rawResponse!, execution },
   );
 }
+
+function authorForReview(t: TestContext, concurrency = 1) {
+  const f = fixture(t, concurrency);
+  const author = f.enqueue();
+  const child = f.enqueue("studio-quality", [author.id]);
+  command(f.store, "start");
+  const claim = f.store.claim({})!;
+  f.store.updateWorker(
+    author.id,
+    claim.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  f.store.finish(author.id, claim.task.attemptToken!, output());
+  return { ...f, author: claim, child };
+}
+function reviewOutput(input: AgentInput, wrongHash = false): WorkerOutput {
+  const next = output();
+  if (input.role === "review-acceptance")
+    next.result.reviewDecisions = input.reviewEvidence!.targets.map(
+      (target) => ({
+        taskId: target.taskId,
+        inputHash: wrongHash
+          ? (target.inputHash[0] === "a" ? "b" : "a") +
+            target.inputHash.slice(1)
+          : target.inputHash,
+        decision: "accept",
+        reason:
+          "Den vollständig gebundenen begrenzten Prüfumfang unabhängig bewertet.",
+      }),
+    );
+  next.rawResponse = JSON.stringify(next.result);
+  return next;
+}
+
+test("Ein Decisionhash-Tippfehler wird auf demselben unveränderten Claim korrigiert; Original und atomare Annahme bleiben erhalten", async (t) => {
+  const f = authorForReview(t);
+  const calls: {
+    input: AgentInput;
+    session: string | null;
+    repair?: SubmissionRepair;
+    raw: string;
+  }[] = [];
+  const session = randomUUID();
+  const controller = new StudioController(
+    f.store,
+    {
+      async execute(input, previous, callbacks, _signal, repair) {
+        callbacks.session(session);
+        const next = reviewOutput(input, calls.length === 0);
+        calls.push({
+          input: structuredClone(input),
+          session: previous,
+          ...(repair ? { repair } : {}),
+          raw: next.rawResponse!,
+        });
+        assert.equal(
+          f.store
+            .snapshot()
+            .tasks.find((entry) => entry.id === f.author.task.id)!.status,
+          "submitted",
+          "Eine abgewiesene Entscheidung nimmt noch nichts an.",
+        );
+        return next;
+      },
+    },
+    repository,
+  );
+  try {
+    controller.tick();
+    await settle(controller);
+    assert.equal(calls.length, 2);
+    assert.deepEqual(calls[0]!.input, calls[1]!.input);
+    assert.equal(calls[1]!.session, session);
+    assert.equal(
+      calls[1]!.repair!.rejection.diagnostic.code,
+      "REVIEW_DECISION_HASH_MISMATCH",
+    );
+    assert.equal(calls[1]!.repair!.rejection.response, calls[0]!.raw);
+    const review = f.store
+      .snapshot()
+      .tasks.find((entry) => entry.id === calls[0]!.input.task.id)!;
+    assert.equal(review.status, "submitted");
+    assert.equal(review.attempt, 1);
+    assert.deepEqual(review.usage, { input: 40, cached: 10, output: 16 });
+    const rejections = f.store.rejectedSubmissions(review.id, 1);
+    assert.equal(rejections.length, 1);
+    assert.equal(rejections[0]!.response, calls[0]!.raw);
+    assert.equal(
+      f.store.snapshot().tasks.find((entry) => entry.id === f.author.task.id)!
+        .status,
+      "accepted",
+    );
+    assert.equal(f.store.snapshot().run!.status, "running");
+  } finally {
+    await controller.stop();
+  }
+});
+
+test("Auch ausgeschöpfte Decisionhash-Korrekturen sperren nur ihren Reader samt Zweig und erzeugen keine Ersatzabnahmen", async (t) => {
+  const f = authorForReview(t);
+  let wrongCalls = 0;
+  const sessions = new Map<string, string>();
+  const controller = new StudioController(
+    f.store,
+    {
+      async execute(input, _session, callbacks) {
+        const id = sessions.get(input.task.id) ?? randomUUID();
+        sessions.set(input.task.id, id);
+        callbacks.session(id);
+        const bad =
+          input.role === "review-acceptance" &&
+          input.task.reviewOf.includes(f.author.task.id);
+        if (bad) wrongCalls++;
+        return reviewOutput(input, bad);
+      },
+    },
+    repository,
+  );
+  try {
+    controller.tick();
+    await settle(controller);
+    assert.equal(wrongCalls, 3);
+    const failed = f.store
+      .snapshot()
+      .tasks.find((entry) => entry.roleId === "review-acceptance")!;
+    assert.equal(failed.status, "failed");
+    assert.equal(failed.submissionBlock!.taskId, failed.id);
+    assert.equal(
+      f.store.snapshot().tasks.find((entry) => entry.id === f.author.task.id)!
+        .status,
+      "submitted",
+    );
+    assert.equal(
+      f.store.snapshot().tasks.find((entry) => entry.id === f.child.id)!.status,
+      "queued",
+    );
+    const independent = f.enqueue("studio-quality");
+    controller.tick();
+    await settle(controller);
+    assert.equal(
+      f.store.snapshot().tasks.find((entry) => entry.id === independent.id)!
+        .status,
+      "submitted",
+    );
+    controller.tick();
+    await settle(controller);
+    assert.equal(
+      f.store.snapshot().tasks.find((entry) => entry.id === independent.id)!
+        .status,
+      "accepted",
+    );
+    for (let i = 0; i < 3; i++) controller.tick();
+    assert.equal(wrongCalls, 3);
+    assert.equal(
+      f.store
+        .snapshot()
+        .tasks.filter((entry) => entry.reviewOf.includes(f.author.task.id))
+        .length,
+      1,
+    );
+    assert.equal(f.store.snapshot().run!.status, "running");
+    assert.notEqual(f.store.snapshot().run!.status, "review_ready");
+  } finally {
+    await controller.stop();
+  }
+});
+
+for (const corruption of ["claim", "target", "result", "source"] as const)
+  test(`Decisionhash-Korrektur übernimmt bei ${corruption}-Drift keine andere Prüfgrundlage`, (t) => {
+    const f = authorForReview(t);
+    const review = f.store.claim({})!;
+    f.store.updateWorker(
+      review.task.id,
+      review.task.attemptToken!,
+      "session",
+      randomUUID(),
+    );
+    if (corruption === "claim") {
+      const input = structuredClone(review.input);
+      input.reviewEvidence!.targets[0]!.inputHash = hash("anderes Ziel");
+      f.store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=1")
+        .run(JSON.stringify(input), review.task.id);
+    } else
+      f.store.transaction((state) => {
+        if (corruption === "target")
+          state.tasks.find(
+            (entry) => entry.id === f.author.task.id,
+          )!.inputHash = hash("anderer Originalinput");
+        else if (corruption === "result")
+          state.tasks.find(
+            (entry) => entry.id === f.author.task.id,
+          )!.result!.summary += " Unbelegte Änderung.";
+        else state.sourceRevision = hash("andere fachliche Quelle");
+      });
+    const { serverTime: _beforeTime, ...before } = f.store.snapshot();
+    assert.throws(
+      () =>
+        f.store.finish(
+          review.task.id,
+          review.task.attemptToken!,
+          reviewOutput(review.input, true),
+        ),
+      {
+        code:
+          corruption === "claim"
+            ? "REVIEW_CLAIM_HASH_MISMATCH"
+            : corruption === "target"
+              ? "REVIEW_TARGET_CHANGED"
+              : corruption === "result"
+                ? "REVIEW_ORIGINAL_RESULT_MISMATCH"
+                : "REVIEW_HASH_MISMATCH",
+      },
+    );
+    const { serverTime: _afterTime, ...after } = f.store.snapshot();
+    assert.deepEqual(
+      after,
+      before,
+      "Die ganze Abnahme bleibt atomar unwirksam.",
+    );
+    const rejectedTurn = new WorkerFailure(
+      new StudioError(
+        "REVIEW_DECISION_HASH_MISMATCH",
+        "Falscher Decisionhash.",
+        422,
+      ),
+      { usage: { ...usage }, source: "sdk_turn", complete: true },
+      null,
+      { response: reviewOutput(review.input, true).rawResponse!, execution },
+    );
+    assert.throws(
+      () =>
+        f.store.rejectSubmission(
+          review.task.id,
+          review.task.attemptToken!,
+          rejectedTurn,
+        ),
+      {
+        code:
+          corruption === "claim"
+            ? "REVIEW_CLAIM_HASH_MISMATCH"
+            : corruption === "target"
+              ? "REVIEW_TARGET_CHANGED"
+              : corruption === "result"
+                ? "REVIEW_ORIGINAL_RESULT_MISMATCH"
+                : "INPUT_CHANGED",
+      },
+    );
+    assert.equal(f.store.rejectedSubmissions(review.task.id, 1).length, 0);
+    assert.equal(
+      isRepairableSubmissionError(
+        new StudioError("REVIEW_TARGET_CHANGED", "Anderer Reader nötig."),
+      ),
+      false,
+    );
+  });
+
+for (const sessionFault of ["same_session", "missing_session"] as const)
+  test(`Falscher Decisionhash bei Ziel 1 verdeckt keine ${sessionFault}-Verletzung bei Ziel 2`, (t) => {
+    const f = fixture(t, 3);
+    const one = f.enqueue(),
+      two = f.enqueue();
+    command(f.store, "start");
+    for (const id of [one.id, two.id]) {
+      const author = f.store.claim({})!;
+      assert.equal(author.task.id, id);
+      f.store.updateWorker(id, author.task.attemptToken!, "session", id);
+      f.store.finish(id, author.task.attemptToken!, output());
+    }
+    const review = f.store.claim({})!;
+    assert.equal(review.task.reviewOf.length, 2);
+    if (sessionFault === "same_session")
+      f.store.updateWorker(
+        review.task.id,
+        review.task.attemptToken!,
+        "session",
+        two.id,
+      );
+    const wrong = reviewOutput(review.input, true);
+    assert.throws(
+      () => f.store.finish(review.task.id, review.task.attemptToken!, wrong),
+      { code: "REVIEW_SESSION_NOT_INDEPENDENT" },
+    );
+    const failedTurn = new WorkerFailure(
+      new StudioError(
+        "REVIEW_DECISION_HASH_MISMATCH",
+        "Korrektur ist nicht autorisiert.",
+        422,
+      ),
+      { usage: { ...usage }, source: "sdk_turn", complete: true },
+      null,
+      { response: wrong.rawResponse!, execution },
+    );
+    assert.throws(
+      () =>
+        f.store.rejectSubmission(
+          review.task.id,
+          review.task.attemptToken!,
+          failedTurn,
+        ),
+      { code: "REVIEW_SESSION_NOT_INDEPENDENT" },
+    );
+    assert.equal(f.store.rejectedSubmissions(review.task.id, 1).length, 0);
+    for (const id of [one.id, two.id]) {
+      const target = f.store.snapshot().tasks.find((entry) => entry.id === id)!;
+      assert.equal(target.status, "submitted");
+      assert.equal(target.acceptance, null);
+    }
+  });
+
+test("Eine tatsächlich neu gebundene Zielfassung macht nur den alten Reader stale; neue Abnahme bleibt unabhängig", (t) => {
+  const f = authorForReview(t, 2);
+  const old = f.store.claim({})!;
+  f.store.updateWorker(
+    old.task.id,
+    old.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  const original = f.store.db
+    .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+    .get(old.task.id)!.value;
+  command(f.store, "review", {
+    taskId: f.author.task.id,
+    decision: "changes_requested",
+    comment: "Konkrete neue Fassung erforderlich.",
+  });
+  command(f.store, "retry", { taskId: f.author.task.id });
+  const nextAuthor = f.store.claim({})!;
+  assert.equal(nextAuthor.task.id, f.author.task.id);
+  f.store.updateWorker(
+    nextAuthor.task.id,
+    nextAuthor.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  f.store.finish(nextAuthor.task.id, nextAuthor.task.attemptToken!, output());
+  const previousDecision = reviewOutput(old.input);
+  let rejection: unknown;
+  try {
+    f.store.finish(old.task.id, old.task.attemptToken!, previousDecision);
+  } catch (error) {
+    rejection = error;
+  }
+  assert.equal((rejection as StudioError).code, "REVIEW_TARGET_CHANGED");
+  f.store.fail(
+    old.task.id,
+    old.task.attemptToken!,
+    new WorkerFailure(
+      rejection,
+      { usage: { ...usage }, source: "sdk_turn", complete: true },
+      null,
+      { response: previousDecision.rawResponse!, execution },
+    ),
+  );
+  assert.equal(
+    f.store.snapshot().tasks.find((entry) => entry.id === old.task.id)!.status,
+    "stale",
+  );
+  assert.equal(f.store.snapshot().run!.status, "running");
+  const newReview = f.store.claim({})!;
+  assert.equal(newReview.task.roleId, "review-acceptance");
+  assert.notEqual(newReview.task.id, old.task.id);
+  assert.equal(
+    newReview.input.reviewEvidence!.targets[0]!.inputHash,
+    nextAuthor.task.inputHash,
+  );
+  assert.notEqual(nextAuthor.task.inputHash, f.author.task.inputHash);
+  f.store.updateWorker(
+    newReview.task.id,
+    newReview.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  f.store.finish(
+    newReview.task.id,
+    newReview.task.attemptToken!,
+    reviewOutput(newReview.input),
+  );
+  assert.equal(
+    f.store.snapshot().tasks.find((entry) => entry.id === nextAuthor.task.id)!
+      .status,
+    "accepted",
+  );
+  assert.equal(
+    f.store.snapshot().tasks.find((entry) => entry.id === old.task.id)!.result,
+    null,
+  );
+  assert.equal(
+    f.store.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+      .get(old.task.id)!.value,
+    original,
+  );
+  assert.equal(
+    f.store.snapshot().tasks.find((entry) => entry.id === f.child.id)!.error!
+      .code,
+    "DEPENDENCY_REJECTED",
+  );
+  command(f.store, "retry", { taskId: f.child.id });
+  for (let i = 0; i < 20 && f.store.snapshot().run!.status === "running"; i++) {
+    const next = f.store.claim({});
+    if (!next) break;
+    f.store.updateWorker(
+      next.task.id,
+      next.task.attemptToken!,
+      "session",
+      randomUUID(),
+    );
+    f.store.finish(
+      next.task.id,
+      next.task.attemptToken!,
+      reviewOutput(next.input),
+    );
+  }
+  assert.equal(
+    f.store.snapshot().run!.status,
+    "review_ready",
+    JSON.stringify({
+      reason: f.store.snapshot().run!.reason,
+      tasks: f.store.snapshot().tasks.map((entry) => ({
+        role: entry.roleId,
+        status: entry.status,
+        error: entry.error?.code,
+      })),
+    }),
+  );
+  assert.equal(
+    f.store.snapshot().tasks.find((entry) => entry.id === old.task.id)!.status,
+    "stale",
+  );
+});
 
 test("Ein originales 4000-Zeichen-Fragment bleibt exakt belegt und eine blockierte Abnahme kann öffentlich neu beurteilt werden", (t) => {
   const f = fixture(t);
