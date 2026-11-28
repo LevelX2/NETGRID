@@ -708,21 +708,55 @@ test("Ein vorgemerkter Auftrag darf nach Quellenwechsel keinen neuen Mechanikrah
   );
 });
 
-test("Eine geänderte Ausführungsumgebung entwertet vorliegende Ergebnisse auch bei gleichen Kartendokumenten", (t) => {
+test("Reiner Runtimewechsel erhält bytegleich gebundene vorgelegte Originale unverändert", (t) => {
   const { store, open } = fixture(t);
   create(store);
   enqueue(store);
   command(store, "start");
   const selected = claim(store);
   store.finish(selected.task.id, selected.task.attemptToken!, output());
+  const original = store.snapshot().tasks[0]!;
+  const originalInput = (
+    store.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+      .get(original.id) as { value: string }
+  ).value;
+  const originalOutput = (
+    store.db
+      .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+      .get(original.id) as { value: string }
+  ).value;
   store.close();
   const reopened = open(
     bundle(),
     roles,
     "new-controller-and-lockfile-revision",
   );
-  assert.equal(reopened.snapshot().tasks[0]?.status, "stale");
-  assert.ok(reopened.snapshot().tasks[0]?.result);
+  assert.deepEqual(reopened.snapshot().tasks[0], original);
+  assert.equal(
+    (
+      reopened.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+        .get(original.id) as { value: string }
+    ).value,
+    originalInput,
+  );
+  assert.equal(
+    (
+      reopened.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+        .get(original.id) as { value: string }
+    ).value,
+    originalOutput,
+  );
+  assert.equal(
+    reopened
+      .snapshot()
+      .events.filter(
+        (event) => event.type === "controller.runtime_sources_retained",
+      ).length,
+    1,
+  );
 });
 
 test("Eine alleinige Änderung des Setbriefs entwertet vorhandene Kartenreviews", (t) => {

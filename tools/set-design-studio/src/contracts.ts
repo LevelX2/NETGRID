@@ -48,6 +48,23 @@ export type WorkerResult = {
   proposal: { title: string; body: string; rationale: string } | null;
   nextStep: string;
 };
+/** Technical resubmissions retain the original task attempt and source binding. */
+export type SubmissionRejection = {
+  submission: number;
+  at: string;
+  inputHash: string;
+  sessionId: string;
+  response: string;
+  diagnostic: { code: string; message: string };
+  usage: ObservedUsage;
+  execution: ObservedExecution | null;
+  correctionRequested: boolean;
+};
+export type SubmissionRepair = {
+  correction: number;
+  maxCorrections: 2;
+  rejection: SubmissionRejection;
+};
 export type Role = {
   execution?: ExecutionConfig;
   id: string;
@@ -98,6 +115,8 @@ export type Run = {
   reason: string | null;
 };
 export type Task = {
+  submissionBlock?: { taskId: string; code: string; message: string };
+  submissionRejections?: number;
   workflow?: WorkflowTask;
   usageEvidence?: Pick<ObservedUsage, "source" | "complete">;
   usageDiagnostic?: { code: string; message: string } | null;

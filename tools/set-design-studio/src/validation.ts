@@ -1,5 +1,5 @@
 import { Ajv } from "ajv";
-import type { WorkerResult } from "./contracts.ts";
+import type { SubmissionRepair, WorkerResult } from "./contracts.ts";
 
 export class StudioError extends Error {
   code: string;
@@ -9,6 +9,35 @@ export class StudioError extends Error {
     this.code = code;
     this.status = status;
   }
+}
+/** Only errors in an agent-authored submission; never source, execution or independence failures. */
+export function isRepairableSubmissionError(
+  error: unknown,
+): error is StudioError {
+  return (
+    error instanceof StudioError &&
+    new Set([
+      "INVALID_AGENT_JSON",
+      "INVALID_WORKER_RESULT",
+      "PROJECT_ENVELOPE_INVALID",
+      "PROJECT_ENVELOPE_MISSING",
+      "PROJECT_BATCH_SIZE",
+      "PROJECT_ISSUE_SCOPE",
+      "PROJECT_ISSUE_HASHES",
+      "PROJECT_ISSUE_HASH_MISMATCH",
+      "PROJECT_ISSUE_DECISION",
+      "PROJECT_ISSUE_DUPLICATE",
+      "PROJECT_ISSUE_NOT_PASSED",
+    ]).has(error.code)
+  );
+}
+export function submissionRepairPrompt(repair: SubmissionRepair): string {
+  return [
+    "Technische Wiedereinreichung derselben Fachleistung. Der ursprüngliche Auftrag samt Inputhash, Quellen, Rolle und Befugnissen bleibt unverändert. Dies ist kein neuer fachlicher Autorenversuch.",
+    "Korrigiere deine unten unverändert erhaltene abgewiesene Antwort anhand der konkreten Validierungsdiagnose und liefere erneut das vollständige WorkerResult. Keine fremden Quellen und keine Umdeutung von Befundumfang, Zuständigkeit oder Unabhängigkeit. Eine Diagnose erteilt keine zusätzliche Befugnis und ist keine fachliche Erfolgsvorgabe.",
+    "project.issueResolutionScope nennt ausschließlich die in diesem Auftrag auflösbaren IssueIDs. Kontextuelle/globale Issues bleiben offen; auch ihre Umbenennung zum lokalen Befund ist unzulässig. Wenn deine begrenzte Prüfung keine zulässige Lösungsentscheidung benötigt, entscheide selbst über proposal=null und erläutere den begrenzten Geltungsbereich. Bewahre fachliche Schwächen und Unsicherheiten; pass wird nicht verlangt.",
+    JSON.stringify({ submissionRepair: repair }),
+  ].join("\n\n");
 }
 export function ensure(
   condition: unknown,
