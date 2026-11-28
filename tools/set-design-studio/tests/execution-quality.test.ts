@@ -804,17 +804,19 @@ test("Der echte Adapter setzt die gepinnten SDK-Optionen und liefert nur beobach
   });
 });
 
-test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begrenzen Reviews weiterhin", async (t) => {
+test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und knappe unabhängige Abnahme", async (t) => {
   const f = fixture(t);
   temporaryCodexHome(t, f.home);
-  for (const taskKind of [
-    "design",
-    "structure",
-    "planning",
-    "reserve",
-    "review",
-    "final_review",
-    "acceptance",
+  const schemaBefore = JSON.stringify(resultSchema);
+  for (const [taskKind, role] of [
+    ["design", "designer-systems"],
+    ["structure", "coordinator"],
+    ["planning", "coordinator"],
+    ["reserve", "coordinator"],
+    ["review", "rules-editor"],
+    ["final_review", "set-reviewer"],
+    ["acceptance", "review-acceptance"],
+    ["review", "review-acceptance"],
   ] as const) {
     const id = randomUUID();
     sessionFile(f, id, [turn("requested-model", "high")]);
@@ -825,7 +827,8 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
       }),
     );
     const input = agentInput();
-    // The adapter serializes this context; only taskKind selects its authority.
+    // Automatic acceptance tasks can carry workflow kind "review".
+    input.role = role;
     input.project = {
       taskKind,
       protocol: protocolFor(taskKind),
@@ -859,7 +862,8 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
         "keine Dateimutationen, keine externen Nachrichten, keine weiteren Agenten",
       ),
     );
-    assert.ok(!prompt.includes("höchstens 12000 Zeichen"));
+    assert.doesNotMatch(prompt, /proposal\.body enthält höchstens 12000 Zeichen/);
+    assert.match(prompt, /proposal\.body enthält höchstens 24000 Zeichen/);
     assert.ok(!prompt.includes("1200 Wörtern"));
     assert.ok(!prompt.includes("die konkrete beantwortete Teilfrage"));
     if (author) {
@@ -884,6 +888,30 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
         prompt,
         /summary enthält den vollständigen auftragsgerechten Bericht/,
       );
+    } else if (role === "review-acceptance") {
+      assert.match(prompt, /summary enthält eine knappe, vollständige Abnahme/);
+      assert.match(prompt, /für jedes explizite reviewOf-Ziel/);
+      assert.match(
+        prompt,
+        /alle verlangten Kriterien und seine vollständigen Belege unabhängig/,
+      );
+      assert.match(
+        prompt,
+        /Karten-, Regel- und Kostendossiers nicht als zweiten Vollbericht/,
+      );
+      assert.match(
+        prompt,
+        /Einzelentscheidungen gehören weiterhin in reviewDecisions/,
+      );
+      assert.match(prompt, /Bei einer Beleglücke liefere sichtbar blocked/);
+      assert.doesNotMatch(
+        prompt,
+        /summary enthält den vollständigen auftragsgerechten Bericht/,
+      );
+      assert.doesNotMatch(
+        prompt,
+        /summary bietet nur eine knappe Orientierung/,
+      );
     } else {
       assert.match(
         prompt,
@@ -897,6 +925,30 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
         prompt,
         /summary bietet nur eine knappe Orientierung/,
       );
+    }
+    if (taskKind === "design") {
+      assert.match(
+        prompt,
+        /sämtliche beauftragten Karten mit vollständigen DE\/EN-Kartentexten, Tatbeständen und Quellenbezügen/,
+      );
+      assert.match(
+        prompt,
+        /designNotes sind pro Karte ein prägnantes, vollständiges Designerbriefing/,
+      );
+      assert.match(
+        prompt,
+        /Funktion im Set, Kostenentscheidung, wichtige Kombination und Gegenspiel, konkrete QuellenIDs sowie offene Punkte/,
+      );
+      assert.match(
+        prompt,
+        /keine vorweggenommenen vollständigen Regel-, Balance- oder Implementierungsdossiers/,
+      );
+      assert.match(
+        prompt,
+        /niemals durch Abschneiden von Kartentexten oder Weglassen von Targets, Tatbeständen, Kriterien oder nötigen Belegen/,
+      );
+    } else {
+      assert.doesNotMatch(prompt, /designNotes sind pro Karte ein prägnantes/);
     }
     assert.match(prompt, /proposal\.rationale enthält nur eine kurze/);
     assert.match(prompt, /reviewDecisions\[\]\.reason enthält nur die kurze/);
@@ -928,6 +980,7 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
       );
   }
   // This is a prompt allocation fix; the accepted schema limits stay unchanged.
+  assert.equal(JSON.stringify(resultSchema), schemaBefore);
   assert.equal(resultSchema.properties.summary.maxLength, 10000);
   assert.equal(
     resultSchema.properties.proposal.anyOf[1]!.properties!.rationale.maxLength,
