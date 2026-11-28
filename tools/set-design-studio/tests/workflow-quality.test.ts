@@ -618,6 +618,31 @@ test("Ein Fake-Team liefert ohne manuelle Folgerunde einen vollständigen mehrst
     5,
     "Alle Fachresultate einschließlich Namen und Gesamtprüfung bleiben Quelle.",
   );
+  const globalInputs = team.inputs.filter(
+    (input) => input.project!.targetIds.length === 0,
+  );
+  assert.ok(
+    globalInputs.some((input) => input.project!.action === "planning"),
+  );
+  assert.ok(
+    globalInputs.some((input) => input.project!.taskKind === "final_review"),
+  );
+  for (const input of globalInputs)
+    assert.deepEqual(
+      input.project!.macroEvidence,
+      first.project!.macroEvidence,
+      "Globale Folgeaufträge behalten Makroresultate, Originalbrief und unabhängige Annahmen als unveränderte Quelle.",
+    );
+  const targetedInputs = team.inputs.filter(
+    (input) =>
+      input.project!.action !== "structure" &&
+      input.project!.targetIds.length > 0,
+  );
+  assert.ok(targetedInputs.length > 0);
+  assert.ok(
+    targetedInputs.every((input) => input.project!.macroEvidence === null),
+    "Gezielte Kartenpakete erhalten ausschließlich ihren eigenen Prüfzuschnitt.",
+  );
   assert.ok(first.project!.issues[0]!.message.includes("Ankerdossier"));
   assert.equal(
     team.inputs.filter((input) => input.project?.taskKind === "final_review")
