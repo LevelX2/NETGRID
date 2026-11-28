@@ -312,15 +312,15 @@ test("Freie Abnahmeaufträge bleiben auch bei technisch verfügbarer Rolle verbo
 test("Batchgrenze und eindeutige Taskkeys begrenzen den Vorschlag ohne Kartenquote", () => {
   assert.equal(
     assessWorkPlan(
-      plan(Array.from({ length: 16 }, (_, i) => task(`work-${i}`))),
+      plan(Array.from({ length: 32 }, (_, i) => task(`work-${i}`))),
       context(),
     ).plan.tasks.length,
-    16,
+    32,
   );
   assert.throws(
     () =>
       assessWorkPlan(
-        plan(Array.from({ length: 17 }, (_, i) => task(`work-${i}`))),
+        plan(Array.from({ length: 33 }, (_, i) => task(`work-${i}`))),
         context(),
       ),
     { code: "WORK_PLAN_BATCH_SIZE" },
