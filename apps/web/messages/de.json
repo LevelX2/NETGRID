@@ -1492,6 +1492,26 @@
       "archives": "Archiv",
       "access": "Zugriff",
       "closeWindow": "Fenster schließen",
+      "progress": {
+        "label": "Zugriffsfortschritt nach Herkunft",
+        "active": "Aktueller Bereich",
+        "completed": "Abgeschlossen",
+        "count": "{current} von {total}",
+        "source": {
+          "rd": "R&D-Stapel",
+          "hq": "HQ-Handkarten",
+          "archives": "Archivkarten",
+          "remote_root": "Installierte Karten",
+          "installed_upgrades": "Installierte Upgrades"
+        },
+        "current": {
+          "rd": "R&D-Karte {current} von {total}",
+          "hq": "HQ-Handkarte {current} von {total}",
+          "archives": "Archivkarte {current} von {total}",
+          "remote_root": "Installierte Karte {current} von {total}",
+          "installed_upgrades": "Upgrade {current} von {total}"
+        }
+      },
       "close": "Schließen",
       "nowFaceupArchives": "Jetzt offen im Archiv",
       "damageType": {

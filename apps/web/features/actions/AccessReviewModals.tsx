@@ -1,7 +1,13 @@
-import { optionPresentation, type SelectionId } from "../../lib/presented-player-view";
+import {
+  optionPresentation,
+  type SelectionId,
+} from "../../lib/presented-player-view";
 import { Award as AgendaIcon, Check, Eye, Trash2, X } from "lucide-react";
-import type { MatchEventId, Side } from "@netgrid/shared";
-import type { LegalAction, VisibleChoiceRequest } from "../../lib/presented-player-view";
+import type { AccessProgress, MatchEventId, Side } from "@netgrid/shared";
+import type {
+  LegalAction,
+  VisibleChoiceRequest,
+} from "../../lib/presented-player-view";
 import type { DamageImpactCue } from "../../app/action-cues";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { AccessPresentationOutcomeKind } from "../../app/access-presentation";
@@ -23,6 +29,7 @@ import type { CardDisplayMode } from "../settings/settings-model";
 import { CostChips } from "./ActionControls";
 import { DamageImpactMeter } from "./DamageImpactMeter";
 import { WindowEventIcon } from "./WindowEventIcon";
+import { AccessProgressSummary } from "./AccessProgressSummary";
 
 const reviewCardPreviewStyle = {
   justifySelf: "center",
@@ -43,7 +50,7 @@ export type AccessReveal = {
   serverTitleLabel: string;
   serverLocationPhrase: string;
   description: string;
-  progressStatus?: string;
+  accessProgress?: AccessProgress;
   accessSourceLabel?: string;
   hasMoreAccesses?: boolean;
   card?: DisplayVisibleCard;
@@ -146,7 +153,16 @@ export function AccessRevealModal({
         ? t("hqAgendasRevealed")
         : isSecurityPurgeReveal
           ? "Security Purge"
-          : t("accessTo", { server: reveal.serverTitleLabel });
+          : t("accessTo", {
+              server: reveal.accessProgress
+                ? reveal.serverLabel
+                : reveal.serverTitleLabel,
+            });
+  const progress = reveal.accessProgress;
+  const progressGroup =
+    progress?.currentAccessGroup === "installed_upgrades"
+      ? "installed_upgrades"
+      : progress?.serverCardOrigin;
   const eyebrow = isGypsyReveal
     ? "R&D Reveal"
     : isArchivesReveal
@@ -155,7 +171,18 @@ export function AccessRevealModal({
         ? "HQ Reveal"
         : isSecurityPurgeReveal
           ? "R&D Reveal"
-          : (reveal.progressStatus ?? t("access"));
+          : progress && progressGroup
+            ? t(`progress.current.${progressGroup}`, {
+                current:
+                  progress.currentAccessGroup === "installed_upgrades"
+                    ? progress.installedUpgradesAccessed
+                    : progress.serverCardsAccessed,
+                total:
+                  progress.currentAccessGroup === "installed_upgrades"
+                    ? progress.installedUpgradesTotal
+                    : progress.serverCardsTotal,
+              })
+            : t("access");
   const visibleRevealedCards = reveal.revealedCards ?? [];
   const singleRevealedCard =
     visibleRevealedCards.length === 1 ? visibleRevealedCards[0] : null;
@@ -183,7 +210,7 @@ export function AccessRevealModal({
           <div className="accessRevealHeadingText">
             <p className="eyebrow">{eyebrow}</p>
             <h2 id="access-reveal-title">{title}</h2>
-            {reveal.accessSourceLabel ? (
+            {!progress && reveal.accessSourceLabel ? (
               <p className="accessRevealSource">{reveal.accessSourceLabel}</p>
             ) : null}
             <p>{reveal.description}</p>
@@ -201,6 +228,7 @@ export function AccessRevealModal({
             )}
           </div>
         </div>
+        {progress ? <AccessProgressSummary progress={progress} /> : null}
         {visibleRevealedCards.length > 1 ? (
           <div className="exposeReviewCards" data-testid={revealedCardsTestId}>
             {visibleRevealedCards.map((card, index) => (

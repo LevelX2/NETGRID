@@ -717,7 +717,8 @@ export type PublicCreditChange = {
  * a mutation from words contained in those IDs. The zone flags describe the
  * zones actually changed; a no-op has all flags false and a zero card count.
  */
-export type PublicEventPayload = Record<string, unknown> & {
+export type PublicEventPayload = Partial<AccessProgress> & {
+  [field: string]: unknown;
   actor?: Side;
   traceId?: TraceId;
   traceSourceRunId?: RunId;
@@ -1978,6 +1979,16 @@ export type BreachState = {
     status: AccessQueueEntry["status"];
     cardDefinitionId?: CardDefinitionId;
   }>;
+};
+
+/** Public access positions by origin, without queue entries or hidden card types. */
+export type AccessProgress = {
+  serverCardOrigin: "rd" | "hq" | "archives" | "remote_root";
+  currentAccessGroup: "server_cards" | "installed_upgrades";
+  serverCardsAccessed: number;
+  serverCardsTotal: number;
+  installedUpgradesAccessed: number;
+  installedUpgradesTotal: number;
 };
 
 export type TraceCorpPaymentSourceKind =
@@ -4542,6 +4553,7 @@ export type PlayerView = {
       currentIndex: number;
       remainingCount: number;
       completed: boolean;
+      accessProgress?: AccessProgress;
     };
     badPublicityCredits?: number;
     runnerRunTemporaryCredits?: {

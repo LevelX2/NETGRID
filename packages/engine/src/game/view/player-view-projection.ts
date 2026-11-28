@@ -1,4 +1,5 @@
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
+import { accessProgressForBreach } from "../access/access-progress";
 // ARCH-5R extracts only the read-only PlayerView projection.
 // This module creates no LegalActions, executes no actions, and mutates no
 // GameState. The host passes LegalActions in from the game legal-actions facade.
@@ -79,6 +80,9 @@ export function buildPlayerViewProjection(
   legalActions: LegalAction[],
   options: { publicEventLimit?: number } = {},
 ): PlayerView {
+  const accessProgress = state.run?.breach
+    ? accessProgressForBreach(state.run.breach)
+    : undefined;
   const limit = options.publicEventLimit;
   if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0))
     throw new Error("PlayerView public event limit must be a nonnegative integer.");
@@ -399,6 +403,7 @@ export function buildPlayerViewProjection(
                   (entry) => entry.status === "pending",
                 ).length,
                 completed: state.run.breach.completed,
+                ...(accessProgress ? { accessProgress } : {}),
               },
             }
           : {}),

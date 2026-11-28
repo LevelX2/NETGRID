@@ -9701,7 +9701,7 @@ section[data-testid="legal-actions"].cueHighlight {
       rgb(255 255 255 / 0.08) 0,
       transparent 34%
     ),
-    linear-gradient(180deg, rgb(3 6 9 / 0.08) 0%, rgb(3 6 9 / 0.20) 100%);
+    linear-gradient(180deg, rgb(3 6 9 / 0.08) 0%, rgb(3 6 9 / 0.2) 100%);
   pointer-events: none;
 }
 
@@ -11960,6 +11960,76 @@ section[data-testid="legal-actions"].cueHighlight {
   color: var(--muted);
 }
 
+.accessProgressSummary {
+  display: grid;
+  gap: 7px;
+}
+
+.accessProgressGroup {
+  display: grid;
+  grid-template-columns: 17px minmax(0, 1fr) minmax(28px, 68px) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--muted) 8%, transparent);
+}
+
+.accessProgressGroup.is-active {
+  border-color: color-mix(in srgb, var(--interaction-ambience-accent) 55%, transparent);
+  color: var(--text);
+  background: color-mix(in srgb, var(--interaction-ambience-accent) 13%, var(--access-modal-bg));
+}
+
+.accessProgressGroup.is-active > svg {
+  color: var(--interaction-ambience-accent);
+}
+
+.accessProgressLabel {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.accessProgressTrack {
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--muted) 22%, transparent);
+}
+
+.accessProgressTrack > span {
+  display: block;
+  height: 100%;
+  background: var(--muted);
+}
+
+.accessProgressGroup.is-active .accessProgressTrack > span {
+  background: var(--interaction-ambience-accent);
+}
+
+.accessProgressCount {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 480px) {
+  .accessProgressGroup {
+    grid-template-columns: 17px minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 9px 10px;
+  }
+
+  .accessProgressTrack {
+    display: none;
+  }
+}
+
 .accessRevealBody {
   display: grid;
   grid-template-columns: minmax(220px, 292px) minmax(150px, 180px);
@@ -13256,7 +13326,7 @@ section[data-testid="legal-actions"].cueHighlight {
   --card-hidden-bg: #eef2f6;
   --card-image-border: #7991a6;
   --card-image-bg: #061a35;
-  --card-shadow: 0 3px 8px rgba(9, 37, 78, 0.10);
+  --card-shadow: 0 3px 8px rgba(9, 37, 78, 0.1);
   --card-art-bg: linear-gradient(135deg, #dcecff, #fff7ea);
   --card-art-text-bg: #d9e4ee;
   --card-hidden-art-bg: repeating-linear-gradient(

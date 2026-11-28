@@ -86,6 +86,36 @@ azyklischer interner Implementierungsschnitt.
   interaktive Zugriffe; nur Karten ohne Entscheidung oder Effekt werden
   automatisch übersprungen.
 
+## Öffentlicher Zugriffsfortschritt
+
+`access-progress.ts` projiziert die tatsächliche Breach-Queue in den gemeinsamen
+`AccessProgress`-Vertrag. `serverCardsAccessed` / `serverCardsTotal` zählen die
+Karten aus HQ, R&D, Archives oder einem Remote. `installedUpgradesAccessed` /
+`installedUpgradesTotal` zählen separat die installierten Central-Root-Karten.
+`currentAccessGroup` benennt den aktuellen Bereich, `serverCardOrigin` dessen
+Serverkartenquelle. Die Positionen schließen die aktuell zugegriffene Karte ein;
+die nächste noch ausstehende Karte wird in der Spieleransicht nicht vorab mitgezählt.
+Die bestehenden Gesamt- und Bonuszahlen behalten ihre bisherige Bedeutung.
+
+Access-Ereignisse und ihre Steal-/Trash-/Decline-Abschlüsse veröffentlichen
+diese primitiven Anzeigefakten; `PlayerView.run.breach.accessProgress` liefert
+dieselbe Projektion für den aktuellen Zustand und Wiederverbindungen. Eine
+leere Queue erhält keinen Fortschritt. Ungültige Indizes oder zonenfremde
+Einträge scheitern mit einer konkreten `access_progress_*`-Diagnose.
+
+Die Gruppierung liest ausschließlich Server und Queue-Zone, keine verdeckten
+Kartentypen. Ein Upgrade aus R&D zählt als R&D-Karte. Remote-Inhalte bleiben
+gemeinsam „installierte Karten“; eine Vorabaufteilung in Knoten, Agenden und
+Upgrades würde verdeckte Typen verraten. Weder Kartenidentitäten noch
+Queue-Einträge werden mit den Fortschrittsdaten veröffentlicht.
+
+Das Zugriffsfenster zeigt für jeden nichtleeren Bereich einen eigenen Zähler.
+Der aktuelle Bereich trägt eine Hervorhebung und `aria-current`; erledigte
+andere Bereiche tragen ein Häkchen. Der aktuelle Kartenzähler ist nach Herkunft
+beschriftet. DE/EN/FR verwenden dieselben strukturierten Daten. Unvollständige
+oder inkonsistente Fortschrittsdaten werden nicht durch einen geschätzten
+Gesamtzähler ersetzt.
+
 ## Aktivierungszustand von Zugriffseffekten
 
 Installierte Nodes (Corp-Assets) und Upgrades benötigen für ihre

@@ -409,6 +409,12 @@ describe("access flow execution", () => {
       serverId: "hq",
       accessIndex: 0,
       accessOrigin: "central_root",
+      currentAccessGroup: "installed_upgrades",
+      serverCardOrigin: "hq",
+      serverCardsAccessed: 0,
+      serverCardsTotal: 1,
+      installedUpgradesAccessed: 1,
+      installedUpgradesTotal: 1,
     });
 
     state.run!.accessedCardId = "hq_root" as CardInstanceId;
@@ -437,6 +443,11 @@ describe("access flow execution", () => {
       serverId: "hq",
       accessIndex: 1,
       accessOrigin: "hq",
+      currentAccessGroup: "server_cards",
+      serverCardsAccessed: 1,
+      serverCardsTotal: 1,
+      installedUpgradesAccessed: 1,
+      installedUpgradesTotal: 1,
     });
   });
 

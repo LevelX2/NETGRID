@@ -1530,6 +1530,26 @@
       "archives": "Archives",
       "access": "Accès",
       "closeWindow": "Fermer la fenêtre",
+      "progress": {
+        "label": "Progression des accès par provenance",
+        "active": "Groupe actuel",
+        "completed": "Terminé",
+        "count": "{current} sur {total}",
+        "source": {
+          "rd": "Pioche R&D",
+          "hq": "Cartes en main du QG",
+          "archives": "Cartes des Archives",
+          "remote_root": "Cartes installées",
+          "installed_upgrades": "Améliorations installées"
+        },
+        "current": {
+          "rd": "Carte R&D {current} sur {total}",
+          "hq": "Carte en main du QG {current} sur {total}",
+          "archives": "Carte des Archives {current} sur {total}",
+          "remote_root": "Carte installée {current} sur {total}",
+          "installed_upgrades": "Amélioration {current} sur {total}"
+        }
+      },
       "close": "Fermer",
       "nowFaceupArchives": "Maintenant face visible dans les archives",
       "damageType": {

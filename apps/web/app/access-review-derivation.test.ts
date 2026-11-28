@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   accessRevealFromLatestEvent,
+  accessRevealFromCurrentRun,
   exposedBoardIceForReview,
   exposeReviewFromLatestEvent,
   gypsyScheduleAnalyzerRevealFromPendingChoice,
@@ -214,6 +215,12 @@ describe("Access outcome presentation", () => {
         accessOrigin: "central_root",
         accessIndex: 0,
         effectiveAccessCount: 4,
+        serverCardOrigin: "hq",
+        currentAccessGroup: "installed_upgrades",
+        serverCardsAccessed: 0,
+        serverCardsTotal: 3,
+        installedUpgradesAccessed: 1,
+        installedUpgradesTotal: 1,
       }),
       details,
       [],
@@ -229,6 +236,12 @@ describe("Access outcome presentation", () => {
         accessOrigin: "hq",
         accessIndex: 3,
         effectiveAccessCount: 4,
+        serverCardOrigin: "hq",
+        currentAccessGroup: "server_cards",
+        serverCardsAccessed: 3,
+        serverCardsTotal: 3,
+        installedUpgradesAccessed: 1,
+        installedUpgradesTotal: 1,
       }),
       details,
       [],
@@ -280,7 +293,7 @@ describe("Access outcome presentation", () => {
     });
   });
 
-  it("shows generic Rush Hour progress for repeated R&D card definitions", () => {
+  it("counts repeated R&D card definitions by position in their own group", () => {
     const firstAccess = event(12, {
       actionType: "access_card",
       actor: "runner",
@@ -323,18 +336,118 @@ describe("Access outcome presentation", () => {
     });
 
     const accesses = [firstAccess, secondAccess, thirdAccess, fourthAccess];
+    accesses.forEach((access, index) =>
+      Object.assign(access.publicPayload, {
+        serverCardOrigin: "rd",
+        currentAccessGroup: "server_cards",
+        serverCardsAccessed: index + 1,
+        serverCardsTotal: 4,
+        installedUpgradesAccessed: 0,
+        installedUpgradesTotal: 0,
+      }),
+    );
     expect(
       accesses.map(
         (access) =>
           accessRevealFromLatestEvent(access, {}, [], "runner", accesses)
-            ?.progressStatus,
+            ?.accessProgress?.serverCardsAccessed,
       ),
-    ).toEqual([
-      "Zugriff 1 von 4",
-      "Zugriff 2 von 4",
-      "Zugriff 3 von 4",
-      "Zugriff 4 von 4",
-    ]);
+    ).toEqual([1, 2, 3, 4]);
+  });
+
+  it("keeps the two-card R&D count separate from an installed upgrade", () => {
+    const payload = {
+      actionType: "access_card",
+      actor: "runner",
+      cardDefinitionId: 9151,
+      title: "Upgrade from R&D",
+      serverLabel: "R&D",
+      accessOrigin: "rd",
+      accessIndex: 1,
+      effectiveAccessCount: 3,
+      serverCardOrigin: "rd",
+      currentAccessGroup: "server_cards",
+      serverCardsAccessed: 1,
+      serverCardsTotal: 2,
+      installedUpgradesAccessed: 1,
+      installedUpgradesTotal: 1,
+    };
+    const review = accessRevealFromLatestEvent(
+      event(106, payload),
+      {
+        9151: catalogCard(9151, "Upgrade from R&D", "upgrade"),
+      },
+      [],
+      "runner",
+    );
+    expect(review?.accessProgress).toMatchObject({
+      currentAccessGroup: "server_cards",
+      serverCardsAccessed: 1,
+      serverCardsTotal: 2,
+      installedUpgradesAccessed: 1,
+      installedUpgradesTotal: 1,
+    });
+    expect(() =>
+      accessRevealFromLatestEvent(
+        event(107, {
+          ...payload,
+          serverCardsAccessed: 4,
+        }),
+        {},
+        [],
+        "runner",
+      ),
+    ).toThrow("access_progress_payload_invalid");
+  });
+
+  it("counts Highlighter bonus accesses only within the R&D group", () => {
+    const progress = {
+      serverCardOrigin: "rd",
+      currentAccessGroup: "server_cards",
+      serverCardsAccessed: 3,
+      serverCardsTotal: 3,
+      installedUpgradesAccessed: 1,
+      installedUpgradesTotal: 1,
+    };
+    const payload = {
+      actionType: "access_card", actor: "runner", serverLabel: "R&D", accessOrigin: "rd",
+      cardDefinitionId: 9152, title: "R&D Card", accessIndex: 3, effectiveAccessCount: 4,
+      baseAccessCount: 2, highlighterCounterCount: 3, highlighterAccessBonus: 2, ...progress,
+    };
+    expect(accessRevealFromLatestEvent(event(106, payload), {}, [], "runner")?.followupStatus)
+      .toBe("Zusätzlicher R&D-Zugriff 3 von 3: Die Korp hat 3 Highlighter-Counter.");
+    expect(accessRevealFromLatestEvent(event(107, {
+      ...payload, currentAccessGroup: "installed_upgrades", serverCardsAccessed: 0, accessIndex: 0,
+    }), {}, [], "runner")?.followupStatus).toBeUndefined();
+  });
+
+  it("uses the current PlayerView progress after reconnect without an access event", () => {
+    const accessProgress = {
+      serverCardOrigin: "hq" as const,
+      currentAccessGroup: "server_cards" as const,
+      serverCardsAccessed: 2,
+      serverCardsTotal: 3,
+      installedUpgradesAccessed: 1,
+      installedUpgradesTotal: 1,
+    };
+    const view = {
+      stateVersion: 23,
+      run: {
+        attackedServerId: "hq",
+        accessedCard: {
+          instanceId: "hq_card",
+          definitionId: 9152,
+          known: true,
+          title: "HQ Card",
+          type: "operation",
+        },
+        breach: { serverId: "hq", remainingCount: 1, accessProgress },
+      },
+    } as unknown as PlayerView;
+    const review = accessRevealFromCurrentRun(view, {}, [], "runner", [], null);
+    expect(review?.accessProgress).toEqual(accessProgress);
+    expect(review?.accessSourceLabel).toBe("Zufällige HQ-Handkarte");
+    expect(review?.hasMoreAccesses).toBe(true);
   });
 });
 
