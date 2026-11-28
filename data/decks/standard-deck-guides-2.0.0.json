@@ -1871,9 +1871,9 @@
     },
     {
       "standardDeckId": "standard_corp_salazar_toll_road",
-      "sourceDeckVersion": "1.2.0",
-      "sourceDeckHash": "standard-deck:d813f43b",
-      "sourceAnalysisHash": "deck-analysis:431e93d4",
+      "sourceDeckVersion": "1.3.0",
+      "sourceDeckHash": "standard-deck:930bfaad",
+      "sourceAnalysisHash": "deck-analysis:ec5c0a81",
       "reviewedAt": "2026-11-28",
       "analysis": {
         "primaryStrategyIds": [
@@ -1887,14 +1887,14 @@
         ],
         "reviewStatus": "plausible"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:e1483d66",
+      "sourceAnalysisInputHash": "deck-analysis-input:89bbcb71",
       "contentByLocale": {
         "en": {
           "summary": "Build a scoring remote one useful card at a time while keeping HQ stocked. Olivia turns free ICE into repeatable income; Chester, Tesseract and Rasmin make a deep server cheaper to build and more expensive to pass.",
-          "deckIdea": "Use Olivia Salazar to rez a free income ICE during a run and collect its three credits. It automatically derezzes at the end of that run. Keep code gates and walls rezzed outside Minotaur; Dog Pile and Mastermind also benefit from rezzed outer layers. Fire Wall adds a firm stop, while Tesseract and Rasmin tax runs through the whole server.",
+          "deckIdea": "Use Olivia Salazar during a run to rez a free income ICE and collect its three credits. It automatically derezzes at the end of that run. Keeper and Mazer each provide an unconditional end-the-run subroutine without needing outer ICE. Dog Pile and Mastermind still benefit from rezzed outer layers. Fire Wall supplies a wall stop, while Tesseract and Rasmin tax the whole route.",
           "gamePlan": {
-            "opening": "Look for Olivia, free income ICE and Night Shift or Day Shift. Protect HQ and R&D before committing everything to a remote. Put Chester on the server you plan to build deeply before adding expensive outer layers; keep enough credits for an actual stopping ICE.",
-            "midgame": "Usually play one useful card per turn and use the remaining actions for income or advancement. Accounts Receivable produces four net credits without drawing. Expand the scoring remote gradually, keeping code gates and walls outside Minotaur. Tesseract adds subroutines; Rasmin charges after each passed ICE even when every subroutine was broken.",
+            "opening": "Look for Olivia, free income ICE and Night Shift or Day Shift. Protect HQ and R&D before committing everything to a remote. Put Chester on the server you plan to build deeply. Keeper rezzes for four credits; Mazer and Fire Wall each cost five. Keep an actual stopping ICE funded.",
+            "midgame": "Usually play one useful card per turn and use the remaining actions for income or advancement. Accounts Receivable produces four net credits without drawing. Gradually add Keeper, Mazer or Fire Wall beside the income ICE. Each stops runs without further setup. Tesseract adds subroutines, and two copies on one server stack. Rasmin charges after each passed ICE even when every subroutine was broken.",
             "endgame": "After the final advancement payment and before scoring Corporate War, have at least twelve credits left; otherwise scoring it empties your pool. Protect crucial agendas with Red Herrings. Use the single Off-Site Backups for the most important lost support card and preserve your central defenses."
           },
           "keyCards": [
@@ -1919,34 +1919,35 @@
               "role": "After each ICE passed on this server, the Runner must pay one credit or end the run. This payment is not a subroutine and still applies after all subroutines are broken. Reserve four credits to rez him."
             },
             {
-              "cardId": 457,
-              "title": "Fire Wall",
-              "role": "A strength-four wall with a genuine end-the-run subroutine. Costs five credits to rez normally or two through Olivia, and supports Minotaur when rezzed outside it."
+              "cardId": 464,
+              "title": "Keeper",
+              "role": "Strength-four code gate with an unconditional end-the-run subroutine. Rezzes for four credits, or two through Olivia. Works independently and receives the extra Tesseract subroutines."
             },
             {
-              "cardId": 493,
-              "title": "Accounts Receivable",
-              "role": "Pay five credits to gain nine: four net credits for one action without drawing extra cards. Funds further installations, rez reactions and the Corporate War reserve."
+              "cardId": 468,
+              "title": "Mazer",
+              "role": "Strength-five code gate with an unconditional end-the-run subroutine. Rezzes for five credits, or two through Olivia. Adds a stronger stop beside Keeper without requiring a prepared ICE position."
             }
           ],
           "pilotingTips": [
             "Keeping HQ stocked is the default rhythm, not a reason to miss a safe score or leave a central server open.",
             "Chester only discounts ICE installed on his own server. Olivia only affects one ICE per run, and its end-of-run derez is automatic.",
             "Rasmin and Tesseract impose different costs: Rasmin charges for passing ICE; the extra Tesseract subroutine can be broken normally.",
-            "Keep the five-credit entry cost of Accounts Receivable and the four-credit Rasmin rez separate from the reserve needed to score Corporate War safely."
+            "Keep the five-credit entry cost of Accounts Receivable and the four-credit Rasmin rez separate from the reserve needed to score Corporate War safely.",
+            "Keeper and Mazer are your reliable code-gate stops. Olivia can discount only one ICE per run; budget the normal rez price of the other layers."
           ],
           "weaknesses": [
             "A deep remote takes several turns to build. Fast HQ or R&D pressure can exploit that time, and income ICE alone does not guarantee a stopped run.",
             "Olivia is easy to trash, and only one Off-Site Backups remains. Choose carefully which support card to recover.",
-            "Accounts Receivable needs five credits upfront; Rasmin and Fire Wall also need funded rez windows. Installing support without those reserves can leave the agenda exposed."
+            "Accounts Receivable needs five credits upfront. Keeper, Mazer, Fire Wall and Rasmin require funded rez windows; several installed stops do not replace the cash needed to activate them. Central pressure remains dangerous."
           ]
         },
         "de": {
           "summary": "Baue den Wertungs-Remote schrittweise mit einer sinnvollen Karte pro Zug aus und halte HQ gefüllt. Olivia macht kostenloses ICE zur wiederholbaren Geldquelle; Chester, Tesseract und Rasmin machen einen tiefen Server günstiger im Aufbau und teurer für den Runner.",
-          "deckIdea": "Rezze über Olivia Salazar während eines Runs ein kostenloses Geld-ICE und nimm dessen drei Credits mit. Dieses ICE wird am Ende des Runs automatisch derezzt. Halte Code Gates und Walls außerhalb von Minotaur gerezzt; auch Dog Pile und Mastermind profitieren von gerezzten äußeren Schichten. Fire Wall ergänzt einen festen Runstopper, Tesseract und Rasmin verteuern den gesamten Weg.",
+          "deckIdea": "Rezze über Olivia Salazar während eines Runs ein kostenloses Geld-ICE und nimm dessen drei Credits mit. Dieses ICE wird am Ende des Runs automatisch derezzt. Keeper und Mazer bringen unabhängig von äußeren ICE-Schichten eine feste Run-Ende-Subroutine mit. Dog Pile und Mastermind profitieren weiterhin von gerezzten äußeren Schichten. Fire Wall ergänzt die Walls; Tesseract und Rasmin verteuern den gesamten Weg.",
           "gamePlan": {
-            "opening": "Suche Olivia, kostenloses Geld-ICE und Night Shift oder Day Shift. Schütze HQ und R&D, bevor du alles in einen Remote steckst. Lege Chester vor den teuren äußeren Schichten an den geplanten großen Server und halte genug Geld für ein tatsächlich stoppendes ICE zurück.",
-            "midgame": "Spiele in der Regel eine sinnvolle Karte pro Zug aus und nutze die übrigen Aktionen für Geld oder Advancement. Accounts Receivable bringt vier Credits Gewinn ohne zusätzliche Karten. Erweitere den Wertungs-Remote schrittweise und halte Code Gates und Walls außerhalb von Minotaur. Tesseract ergänzt Subroutinen; Rasmin verlangt einen Credit nach jedem passierten ICE auch dann, wenn alle Subroutinen gebrochen wurden.",
+            "opening": "Suche Olivia, kostenloses Geld-ICE und Night Shift oder Day Shift. Schütze HQ und R&D, bevor du alles in einen Remote steckst. Lege Chester früh an den geplanten großen Server. Keeper kostet vier Credits zum Rezzen, Mazer und Fire Wall jeweils fünf; halte einen dieser Runstopper finanzierbar.",
+            "midgame": "Spiele in der Regel eine sinnvolle Karte pro Zug aus und nutze die übrigen Aktionen für Geld oder Advancement. Accounts Receivable bringt vier Credits Gewinn ohne zusätzliche Karten. Ergänze das Geld-ICE schrittweise um Keeper, Mazer oder Fire Wall. Diese stoppen ohne weitere Vorbereitung; Tesseract ergänzt zusätzliche Subroutinen. Zwei Tesseracts am selben Server wirken kumulativ. Rasmin verlangt einen Credit nach jedem passierten ICE, auch wenn alle Subroutinen gebrochen wurden.",
             "endgame": "Behalte nach dem letzten Advancement und vor der Wertung von Corporate War mindestens zwölf Credits; sonst leert die Wertung deinen Creditpool. Schütze wichtige Agenden mit Red Herrings. Nutze das einzelne Off-Site Backups für die wichtigste verlorene Unterstützungskarte und erhalte den Schutz der zentralen Server."
           },
           "keyCards": [
@@ -1971,26 +1972,27 @@
               "role": "Verlangt nach jedem passierten ICE dieses Servers einen Credit oder beendet den Run. Diese Zahlung ist keine Subroutine und fällt auch nach vollständigem Brechen an. Halte vier Credits für seinen Rez bereit."
             },
             {
-              "cardId": 457,
-              "title": "Fire Wall",
-              "role": "Wall mit Stärke vier und echter Run-Ende-Subroutine. Der Rez kostet regulär fünf Credits, über Olivia zwei. Gerezzte Fire Wall außerhalb von Minotaur stützt dessen Subroutinenzahl."
+              "cardId": 464,
+              "title": "Keeper",
+              "role": "Code Gate mit Stärke vier und einer festen Run-Ende-Subroutine. Kostet vier Credits zum Rezzen, über Olivia zwei. Funktioniert ohne andere ICE und erhält die zusätzlichen Tesseract-Subroutinen."
             },
             {
-              "cardId": 493,
-              "title": "Accounts Receivable",
-              "role": "Zahle fünf Credits und erhalte neun: vier Credits Gewinn für eine Aktion, ohne zusätzliche Karten zu ziehen. Finanziert Ausbau, Rez-Reaktionen und die Corporate-War-Reserve."
+              "cardId": 468,
+              "title": "Mazer",
+              "role": "Code Gate mit Stärke fünf und einer festen Run-Ende-Subroutine. Kostet fünf Credits zum Rezzen, über Olivia zwei. Ergänzt Keeper um eine stärkere Schranke und braucht keine vorbereitete Position im ICE-Stapel."
             }
           ],
           "pilotingTips": [
             "Eine gefüllte HQ-Hand ist der normale Rhythmus, kein Grund, ein sicheres Wertungsfenster auszulassen oder einen zentralen Server offen zu lassen.",
             "Chester vergünstigt nur ICE-Installationen an seinem eigenen Server. Olivia hilft nur bei einem ICE pro Run; dessen Derezzing am Run-Ende erfolgt automatisch.",
             "Rasmin und Tesseract erzeugen unterschiedliche Kosten: Rasmin verlangt beim Passieren eine Zahlung, die zusätzliche Tesseract-Subroutine lässt sich regulär brechen.",
-            "Plane die fünf Credits Einsatz für Accounts Receivable und die vier Credits für Rasmins Rez zusätzlich zur nötigen Corporate-War-Reserve ein."
+            "Plane die fünf Credits Einsatz für Accounts Receivable und die vier Credits für Rasmins Rez zusätzlich zur nötigen Corporate-War-Reserve ein.",
+            "Keeper und Mazer sind deine verlässlichen Code-Gate-Stopper. Olivia kann pro Run nur eines deiner ICE vergünstigen; plane den normalen Rezpreis der übrigen Schichten ein."
           ],
           "weaknesses": [
             "Ein tiefer Remote braucht mehrere Züge. Schneller Druck auf HQ oder R&D kann diese Aufbauzeit ausnutzen; Geld-ICE allein garantiert keinen Run-Abbruch.",
             "Olivia lässt sich günstig trashen, und es bleibt nur ein Off-Site Backups. Wähle die zurückzuholende Unterstützungskarte bewusst.",
-            "Accounts Receivable braucht zunächst fünf Credits; auch Rasmin und Fire Wall benötigen finanzierte Rez-Fenster. Unterstützung ohne diese Reserven kann die Agenda ungeschützt lassen."
+            "Accounts Receivable braucht zunächst fünf Credits; Keeper, Mazer, Fire Wall und Rasmin benötigen finanzierte Rez-Fenster. Mehrere Stopper sind kein Ersatz für das passende Guthaben. Druck auf zentrale Server bleibt gefährlich."
           ]
         }
       }

@@ -31,16 +31,13 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 ## Engine und Karten
 
-„Salazar Toll Road“ 1.2.0 folgt dem schrittweisen Ausbau mit gefüllter HQ-Hand.
-Zwei Tokyo-Chiba Infighting, beide Edgerunner, Inc., Temps und ein Off-Site
-Backups werden durch ein zweites Tesseract Fort Construction, Chester Mix,
-zwei Accounts Receivable und Rasmin Bridger ersetzt. Eine Fire Wall ersetzt
-ein Washed-Up Solo Construct. Die Liste bleibt bei 45 Karten und
-20 Agendapunkten; deutsche und englische Anleitung beschreiben die neuen
-Kosten- und Schutzlinien. Die Auswahl beruht auf fünf gespeicherten
-Mensch-gegen-KI-Spielen gegen Last Call at R&D (vier Siege, eine Niederlage),
-nicht auf einem Vergleichslauf der neuen Fassung. Die lokale Auswertung liegt
-unter `docs/Berichte/2026-11-28_NETGRID-Salazar-Toll-Road-Deckvorschlag.html`.
+„Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
+einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne
+Positionsvorbereitung; Olivia kann jedes für zwei Credits rezzen, aber nur
+ein ICE pro Run vergünstigen. Die Liste bleibt bei 45 Karten und
+20 Agendapunkten. Deutsche und englische Anleitung sowie ihre Deck- und
+Analysebindungen sind aktualisiert. Eine vergleichende Siegquote der neuen
+Fassung ist damit nicht belegt.
 
 Als Standarddecks stehen „Amt für Umleitungen“ 0.3.0 (Corp),
 „Redaktionsschluss“ 0.2.0 (Runner) und „Doppelte Buchführung“ 0.1.0 (Corp)
