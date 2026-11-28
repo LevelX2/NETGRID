@@ -13,6 +13,7 @@ import { after, test } from "node:test";
 import { simulateAiGame } from "../../packages/ai/src/product-simulation.ts";
 import { assertValidAiDeckSnapshotForRuntime } from "../../packages/ai/src/deck-strategy-snapshot-validation.ts";
 import type { AiDecisionInputWithDeckCapabilities } from "../../packages/ai/src/runtime/ai-decision-input.ts";
+import type { DeckDefinition } from "../../packages/shared/src/index.ts";
 import type { AiSimulationAppliedActionCapture } from "../../packages/ai/src/simulation/ai-simulation-config.ts";
 import {
   auditCapture,
@@ -141,7 +142,7 @@ const catalog = JSON.parse(
     "utf8",
   ),
 );
-function deck(id: string) {
+function deck(id: string): DeckDefinition {
   const deck = catalog.decks.find((value: any) => value.standardDeckId === id);
   assert.ok(deck);
   return {
@@ -155,7 +156,10 @@ function deck(id: string) {
     })),
   };
 }
+const RUNNER_ID = "standard_runner_rd_express_v2";
+const CONTROL_CORP_ID = "standard_corp_code_rot_bitte_eintreten_2026_07_16";
 function assignment() {
+  const runner = deck(RUNNER_ID);
   const control = deck("standard_corp_code_rot_bitte_eintreten_2026_07_16");
   const candidate = structuredClone(control);
   candidate.id = "candidate";
@@ -163,7 +167,7 @@ function assignment() {
     card.id === 63 ? { ...card, id: 623 } : card,
   );
   return {
-    schemaVersion: "netgrid.set-design-playtest-assignment.v1",
+    schemaVersion: "netgrid.set-design-playtest-assignment.v2",
     jobId: "test-set-playtest",
     question: "Technical test",
     sourceManifest: { path: "source/manifest.json", sha256: "b".repeat(64) },
@@ -190,14 +194,21 @@ function assignment() {
       runnerProfileId: "runner-ai-v0.9-hard",
       corpProfileId: "corp-ai-v0.9-hard",
     },
-    runnerDeck: deck("standard_runner_rd_express_v2"),
+    decks: [runner, control, candidate],
     variants: [
-      { key: "control", label: "Control", kind: "control", corpDeck: control },
+      {
+        key: "control",
+        label: "Control",
+        kind: "control",
+        runnerDeckId: runner.id,
+        corpDeckId: control.id,
+      },
       {
         key: "candidate",
         label: "Candidate",
         kind: "candidate",
-        corpDeck: candidate,
+        runnerDeckId: runner.id,
+        corpDeckId: candidate.id,
       },
     ],
   };
@@ -212,7 +223,7 @@ test("strict assignment binds seeds, exact file digests and immutable legal deck
     validated.decks.candidate!.cards.find((card) => card.id === 623)!.quantity,
     3,
   );
-  assert.equal(validated.snapshots.control!.validation.ok, true);
+  assert.equal(validated.snapshots[CONTROL_CORP_ID]!.validation.ok, true);
   assert.throws(
     () => parsePlaytestAssignment({ ...assignment(), surprise: true }),
     /ASSIGNMENT_SCHEMA/,
@@ -224,13 +235,17 @@ test("strict assignment binds seeds, exact file digests and immutable legal deck
 
 test("existing validator blocks wrong size, unknown experimental card and wrong artifact/spec binding", () => {
   const wrong = assignment();
-  wrong.variants[1]!.corpDeck.cards.pop();
+  wrong.decks
+    .find((entry) => entry.id === wrong.variants[1]!.corpDeckId)!
+    .cards.pop();
   assert.throws(
     () => validateAssignmentDecks(fixture, parsePlaytestAssignment(wrong)),
     /DECK_INVALID/,
   );
   const unknown = assignment();
-  unknown.variants[1]!.corpDeck.cards[0]!.id = 999999;
+  unknown.decks.find(
+    (entry) => entry.id === unknown.variants[1]!.corpDeckId,
+  )!.cards[0]!.id = 999999;
   assert.throws(
     () => validateAssignmentDecks(fixture, parsePlaytestAssignment(unknown)),
     /EXPERIMENT_SCOPE/,
@@ -252,13 +267,14 @@ test("existing validator blocks wrong size, unknown experimental card and wrong 
 
 test("format validator, rather than an invented 45-card parser rule, owns size", () => {
   const value = assignment();
-  value.runnerDeck.cards.push({ id: 29, quantity: 1 });
+  value.decks
+    .find((entry) => entry.side === "runner")!
+    .cards.push({ id: 29, quantity: 1 });
   // The parser accepts this size; the normal validator remains responsible for legality.
   assert.equal(
-    parsePlaytestAssignment(value).runnerDeck.cards.reduce(
-      (sum, card) => sum + card.quantity,
-      0,
-    ),
+    parsePlaytestAssignment(value)
+      .decks.find((entry) => entry.side === "runner")!
+      .cards.reduce((sum, card) => sum + card.quantity, 0),
     46,
   );
 });
@@ -451,16 +467,16 @@ const captureValidated = validateAssignmentDecks(
   parsePlaytestAssignment(assignment()),
 );
 const captureDecks: CaptureDecks = {
-  runner: captureValidated.snapshots.runner!,
-  corp: captureValidated.snapshots.control!,
+  runner: captureValidated.snapshots[RUNNER_ID]!,
+  corp: captureValidated.snapshots[CONTROL_CORP_ID]!,
 };
 test("optional privileged hook preserves exact native action sequence/events/final hash and gives defensive copies", async () => {
   const config = {
     seed: binding.seed,
     matchId: binding.matchId,
     maxActions: 12,
-    runnerDeck: captureValidated.decks.runner!,
-    corpDeck: captureValidated.decks.control!,
+    runnerDeck: captureValidated.decks[RUNNER_ID]!,
+    corpDeck: captureValidated.decks[CONTROL_CORP_ID]!,
     runnerDeckMetadata: captureDecks.runner.publicMetadata,
     corpDeckMetadata: captureDecks.corp.publicMetadata,
     runnerControllerMode: "current_candidate" as const,
@@ -566,14 +582,21 @@ test("a different valid actor card list and a wrong initial job deck are rejecte
   const other = captureValidated.snapshots.candidate!;
   // A different well-formed own list, with original metadata/bindings retained.
   const alternateJob = assignment();
-  alternateJob.runnerDeck = deck("standard_runner_bit_denial_lock");
+  const alternateRunner = deck("standard_runner_bit_denial_lock");
+  alternateJob.decks = alternateJob.decks.map((entry) =>
+    entry.id === RUNNER_ID ? alternateRunner : entry,
+  );
+  for (const variant of alternateJob.variants)
+    variant.runnerDeckId = alternateRunner.id;
   const alternateValidated = validateAssignmentDecks(
     fixture,
     parsePlaytestAssignment(alternateJob),
   );
-  snapshot.cards = alternateValidated.snapshots.runner!.cards.map((card) => ({
-    ...card,
-  }));
+  snapshot.cards = alternateValidated.snapshots[alternateRunner.id]!.cards.map(
+    (card) => ({
+      ...card,
+    }),
+  );
   assert.doesNotThrow(() =>
     assertValidAiDeckSnapshotForRuntime(snapshot, { side: row.side }),
   );
@@ -665,4 +688,168 @@ test("Registry registration/allocation/import is isolated and idempotent against
     db,
   );
   assert.equal(registryCommand(root, ["check", "--json"], db).ok, true);
+});
+
+const runnerSpec =
+  "packages/cards/src/specs/testset/maintenance_window_pilot_005_service-retainer.card-spec.ts";
+const runnerArtifactSource = "source/runner-artifact.json";
+write(join(fixture, runnerSpec), readFileSync(join(root, runnerSpec)));
+write(
+  join(fixture, runnerArtifactSource),
+  JSON.stringify({
+    id: "test-revision-r17",
+    artifactId: "card:mw-r17",
+    hash: "64b8e884c49b87c497b00c8670fbce0aa047dd3043b4618ada4e249535225bc2",
+    content: {
+      kind: "card",
+      slotId: "mw-r17",
+      side: "runner",
+      cardType: "resource",
+      characteristics: {
+        installCost: 4,
+        rezCost: null,
+        playCost: null,
+        trashCost: null,
+        memoryCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+        strength: null,
+        subtypes: [],
+        unique: true,
+      },
+      texts: {
+        de: {
+          title: "Servicepauschale",
+          subtitle: null,
+          rulesText: "Erhalte zu Beginn jedes deiner Züge 1 Credit.",
+        },
+        en: {
+          title: "Service Retainer",
+          subtitle: null,
+          rulesText: "Gain 1 credit at the start of each of your turns.",
+        },
+      },
+      designNotes:
+        "Independent literal Runner binding fixture, not actual game evidence.",
+    },
+  }),
+);
+function runnerAssignment() {
+  const value = assignment();
+  const controlRunner = value.decks.find((entry) => entry.id === RUNNER_ID)!;
+  const candidateRunner = structuredClone(controlRunner);
+  candidateRunner.id = "runner-candidate";
+  candidateRunner.cards[0]!.quantity -= 1;
+  candidateRunner.cards = candidateRunner.cards.filter(
+    (entry) => entry.quantity > 0,
+  );
+  candidateRunner.cards.push({ id: 625, quantity: 1 });
+  const corp = value.decks.find((entry) => entry.id === CONTROL_CORP_ID)!;
+  value.decks = [controlRunner, candidateRunner, corp];
+  value.cards = [
+    {
+      artifactId: "card:mw-r17",
+      revisionId: "test-revision-r17",
+      artifactHash:
+        "64b8e884c49b87c497b00c8670fbce0aa047dd3043b4618ada4e249535225bc2",
+      definitionId: 625,
+      artifactSource: ref(runnerArtifactSource),
+      spec: ref(runnerSpec),
+    },
+  ];
+  value.variants = [
+    {
+      key: "control",
+      label: "Runner control",
+      kind: "control",
+      runnerDeckId: controlRunner.id,
+      corpDeckId: corp.id,
+    },
+    {
+      key: "runner",
+      label: "Runner candidate",
+      kind: "candidate",
+      runnerDeckId: candidateRunner.id,
+      corpDeckId: corp.id,
+    },
+  ];
+  return value;
+}
+
+test("Runner candidates link independent immutable decks and reuse the unchanged opponent once", () => {
+  const job = parsePlaytestAssignment(runnerAssignment());
+  const validated = validateAssignmentDecks(fixture, job);
+  assert.equal(job.decks.length, 3);
+  assert.equal(job.variants[0]!.corpDeckId, job.variants[1]!.corpDeckId);
+  assert.equal(validated.decks[RUNNER_ID]!.side, "runner");
+  assert.equal(
+    validated.decks["runner-candidate"]!.cards.find((entry) => entry.id === 625)
+      ?.quantity,
+    1,
+  );
+  assert.equal(
+    validated.decks[RUNNER_ID]!.cards.some((entry) => entry.id === 625),
+    false,
+  );
+  assert.equal(validated.snapshots["runner-candidate"]!.immutable, true);
+  assert.equal(validated.snapshots["runner-candidate"]!.validation.ok, true);
+  assert.equal(
+    validated.snapshots[CONTROL_CORP_ID]!.deckHash,
+    validated.snapshots[job.variants[1]!.corpDeckId]!.deckHash,
+  );
+  assert.notEqual(
+    validated.snapshots[RUNNER_ID]!.deckHash,
+    validated.snapshots["runner-candidate"]!.deckHash,
+  );
+});
+
+test("deck references reject missing, duplicate, unused and wrong-side declarations", () => {
+  for (const mutate of [
+    (job: ReturnType<typeof runnerAssignment>) => {
+      job.variants[1]!.runnerDeckId = "missing";
+    },
+    (job: ReturnType<typeof runnerAssignment>) => {
+      job.variants[1]!.runnerDeckId = CONTROL_CORP_ID;
+    },
+    (job: ReturnType<typeof runnerAssignment>) => {
+      job.decks.push(structuredClone(job.decks[0]!));
+    },
+    (job: ReturnType<typeof runnerAssignment>) => {
+      job.decks.push({ ...structuredClone(job.decks[0]!), id: "unused" });
+    },
+  ]) {
+    const value = runnerAssignment();
+    mutate(value);
+    assert.throws(
+      () => parsePlaytestAssignment(value),
+      /ASSIGNMENT_SCHEMA|VARIANT_DECK_BINDING/,
+    );
+  }
+});
+
+test("Runner control remains normal-pool only and every declared experimental target is in a candidate", () => {
+  const withExperimentalControl = runnerAssignment();
+  withExperimentalControl.variants[0]!.runnerDeckId = "runner-candidate";
+  withExperimentalControl.decks = withExperimentalControl.decks.filter(
+    (entry) => entry.id !== RUNNER_ID,
+  );
+  assert.throws(
+    () =>
+      validateAssignmentDecks(
+        fixture,
+        parsePlaytestAssignment(withExperimentalControl),
+      ),
+    /CONTROL_NOT_BASELINE/,
+  );
+  const absent = runnerAssignment();
+  const candidate = absent.decks.find(
+    (entry) => entry.id === "runner-candidate",
+  )!;
+  candidate.cards = structuredClone(
+    absent.decks.find((entry) => entry.id === RUNNER_ID)!.cards,
+  );
+  assert.throws(
+    () => validateAssignmentDecks(fixture, parsePlaytestAssignment(absent)),
+    /EXPERIMENT_CARD_ABSENT/,
+  );
 });
