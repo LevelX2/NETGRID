@@ -1,4 +1,5 @@
 import type { Task, WorkerResult } from "./contracts.ts";
+import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
 import type {
   ArtifactRevision,
   DesignRevisionDecision,
@@ -267,11 +268,17 @@ const verdict = (value: unknown): ContentVerdict => {
   );
   return value as ContentVerdict;
 };
-function body(result: WorkerResult, maximum = 12000): Record<string, unknown> {
+function body(result: WorkerResult): Record<string, unknown> {
   ensure(
-    result.proposal && result.proposal.body.length <= maximum,
+    result.proposal,
     "PROJECT_ENVELOPE_MISSING",
-    `Gebundenes Workflow-JSON in proposal.body fehlt oder überschreitet ${maximum} Zeichen.`,
+    "Gebundenes Workflow-JSON in proposal.body fehlt.",
+    422,
+  );
+  ensure(
+    result.proposal.body.length <= MAX_PROPOSAL_BODY_CHARACTERS,
+    "PROJECT_ENVELOPE_MISSING",
+    `Gebundenes Workflow-JSON hat ${result.proposal.body.length} Zeichen und überschreitet die Grenze von ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen.`,
     422,
   );
   try {
@@ -319,7 +326,7 @@ export function artifactEnvelope(result: WorkerResult): ArtifactEnvelope {
   return { kind: "set_artifact_batch", artifacts };
 }
 export function workPlanEnvelope(result: WorkerResult): WorkPlanEnvelope {
-  const value = object(body(result, 24000), ["kind", "plan"]);
+  const value = object(body(result), ["kind", "plan"]);
   ensure(
     value.kind === "work_plan",
     "PROJECT_ENVELOPE_INVALID",
@@ -490,11 +497,11 @@ export function assessProjectPlan(
 }
 export function protocolFor(kind: WorkflowTask["kind"] | "acceptance"): string {
   if (kind === "reserve")
-    return "Prüfe den ausdrücklich vorbereiteten project.reserveCandidate mit seinen festen Design-/Reviewtemplates gegen das unabhängig angenommene Setgerüst und den Setbrief. Liefere das vollständige geprüfte Programm als proposal.body-JSON {kind:'design_work_reserve',binding,packages:[{key,roleId,targetIds}]}. Bindung unverändert übernehmen; alle bereitgestellten freien Targets genau einmal, je Paket 1..3 Karten derselben Seite/desselben Typs, höchstens32Pakete und alle drei Designerperspektiven bei mindestens drei Paketen. Keine Artefaktübernahme oder Spiel-/Enginefreigabe. Bei Schwächen konkrete Befunde und revise/blocked; ein Programm ist erst nach gesonderter unabhängiger Inhaltsannahme ausführbar. Maximal24000Zeichen, keine vollständigen Kartenregeln in diesem Auftrag.";
+    return `Prüfe den ausdrücklich vorbereiteten project.reserveCandidate mit seinen festen Design-/Reviewtemplates gegen das unabhängig angenommene Setgerüst und den Setbrief. Liefere das vollständige geprüfte Programm als proposal.body-JSON {kind:'design_work_reserve',binding,packages:[{key,roleId,targetIds}]}. Bindung unverändert übernehmen; alle bereitgestellten freien Targets genau einmal, je Paket 1..3 Karten derselben Seite/desselben Typs, höchstens32Pakete und alle drei Designerperspektiven bei mindestens drei Paketen. Keine Artefaktübernahme oder Spiel-/Enginefreigabe. Bei Schwächen konkrete Befunde und revise/blocked; ein Programm ist erst nach gesonderter unabhängiger Inhaltsannahme ausführbar. Maximal ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen, keine vollständigen Kartenregeln in diesem Auftrag.`;
   if (kind === "structure")
-    return "Liefere proposal.body als JSON {kind:'set_artifact_batch',artifacts:[{predecessorRevisionId:null,content:{kind:'set_skeleton',slots:[...]}}]}. Nutze project.assignmentTarget für bevorzugten Umfang und begründeten zulässigen Bereich. Kompakte stabile Slots, keine vollständigen Regeltexte. Jeder Slot: id,state:'active',side,cardType,rarity,function,complexityTarget,deckIdeas. Technische CardTypes asset/event, keine node/prep/identity. Kurze Funktions-/Komplexitätstexte und Deckideenreferenzen halten das Gesamtpaket unter 12000 Zeichen. Nutze die historisch angenommene Makrogerüst-Runde samt Originalbrief als Entwurfseingabe und gleiche sie ausdrücklich mit aktuellem Setbrief/Defaults ab; normale Common-/Uncommon-/Rare-Funktionen gehören dazu. Bei Überarbeitung verwende den gebundenen predecessorRevisionId.";
+    return `Liefere proposal.body als JSON {kind:'set_artifact_batch',artifacts:[{predecessorRevisionId:null,content:{kind:'set_skeleton',slots:[...]}}]}. Nutze project.assignmentTarget für bevorzugten Umfang und begründeten zulässigen Bereich. Kompakte stabile Slots, keine vollständigen Regeltexte. Jeder Slot: id,state:'active',side,cardType,rarity,function,complexityTarget,deckIdeas. Technische CardTypes asset/event, keine node/prep/identity. Kurze Funktions-/Komplexitätstexte und Deckideenreferenzen halten das Gesamtpaket innerhalb von ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen. Nutze die historisch angenommene Makrogerüst-Runde samt Originalbrief als Entwurfseingabe und gleiche sie ausdrücklich mit aktuellem Setbrief/Defaults ab; normale Common-/Uncommon-/Rare-Funktionen gehören dazu. Bei Überarbeitung verwende den gebundenen predecessorRevisionId.`;
   if (kind === "planning")
-    return "Liefere proposal.body als JSON {kind:'work_plan',plan:{binding,tasks:[{key,roleId,targetIds,kind:'theory'|'documentation',objective,acceptanceCriteria,dependsOn}]}}. Verwende exakt project.planning.binding. 1..32 konkrete Aufgaben; für diesen Plan sind bis zu 24000 Zeichen in proposal.body erlaubt. Designer-Systeme, Spielerlebnis und Welt über den Projektverlauf beteiligen; Wesentliche offene Setbefunde zuerst oder mit ihren passenden Anker-/Kombinationspaketen bearbeiten; normale Funktionen und fehlende aktive Slots bleiben Pflicht. Pro Designerjob 1..3 explizite Karten; targetIds ist die einzige Zielquelle: [] für global, [id] für Einzelkarte, 1..3 IDs für Kartenpakete. Je Designpaket abhängige rules-editor- (Regeln und DE/EN-Semantik), naming-editor- und balance-reviewer-Aufträge (ausschließlich theoretischer Balance-/Deckbeitrag) mit denselben Targets. Fehlende aktuelle Fachreviews darfst du gezielt ohne erneuten Designauftrag nachholen. Globale Setprüfung wird notfalls vom Controller ergänzt. Keine frei geplanten review-acceptance-Jobs, Bilder, Codeausführung oder Partien. Leerer Plan oder Wiederholung ohne fachlichen Fortschritt ist kein Abschluss.";
+    return `Liefere proposal.body als JSON {kind:'work_plan',plan:{binding,tasks:[{key,roleId,targetIds,kind:'theory'|'documentation',objective,acceptanceCriteria,dependsOn}]}}. Verwende exakt project.planning.binding. 1..32 konkrete Aufgaben; für diesen Plan sind bis zu ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen in proposal.body erlaubt. Designer-Systeme, Spielerlebnis und Welt über den Projektverlauf beteiligen; Wesentliche offene Setbefunde zuerst oder mit ihren passenden Anker-/Kombinationspaketen bearbeiten; normale Funktionen und fehlende aktive Slots bleiben Pflicht. Pro Designerjob 1..3 explizite Karten; targetIds ist die einzige Zielquelle: [] für global, [id] für Einzelkarte, 1..3 IDs für Kartenpakete. Je Designpaket abhängige rules-editor- (Regeln und DE/EN-Semantik), naming-editor- und balance-reviewer-Aufträge (ausschließlich theoretischer Balance-/Deckbeitrag) mit denselben Targets. Fehlende aktuelle Fachreviews darfst du gezielt ohne erneuten Designauftrag nachholen. Globale Setprüfung wird notfalls vom Controller ergänzt. Keine frei geplanten review-acceptance-Jobs, Bilder, Codeausführung oder Partien. Leerer Plan oder Wiederholung ohne fachlichen Fortschritt ist kein Abschluss.`;
   if (kind === "design")
     return "Liefere proposal.body als JSON {kind:'set_artifact_batch',artifacts:[{predecessorRevisionId,content:{kind:'card',slotId,side,cardType,characteristics,texts:{de:{title,subtitle,rulesText},en:{title,subtitle,rulesText}},designNotes}}]}. Nur die expliziten targetIds, maximal drei Karten. characteristics: installCost,rezCost,playCost,trashCost,memoryCost,advancementRequirement,agendaPoints jeweils nichtnegative Ganzzahl oder null; strength:null|{kind:'fixed',value}|{kind:'variable_design',note}; subtypes[] und unique:boolean. Zahlenheader einmal sprachneutral. Beide Regeltexte dürfen gemeinsam leer sein, wenn fachlich wirklich leer. Eltern/Vorgänger aus übernommenen oder zurückgegebenen Artefakten übernehmen. Keine Gates oder Ausführungsbehauptungen. localizations bleibt null, da jede Kartenrevision beide Sprachen selbst enthält.";
   if (kind === "acceptance")

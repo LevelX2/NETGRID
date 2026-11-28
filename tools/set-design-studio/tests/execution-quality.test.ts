@@ -26,6 +26,8 @@ import {
   readExecutionDefaults,
 } from "../src/execution.ts";
 import { CodexAdapter, type AgentInput } from "../src/adapter.ts";
+import { MAX_PROPOSAL_BODY_CHARACTERS } from "../src/contracts.ts";
+import { protocolFor, type ProjectAgentContext } from "../src/workflow.ts";
 import { loadRoles, roleIds } from "../src/sources.ts";
 import { StudioError } from "../src/validation.ts";
 
@@ -564,9 +566,14 @@ function agentInput(): AgentInput {
     environment: null,
   };
 }
-function fakeThread(id: string, emitSession = true): Thread {
+function fakeThread(
+  id: string,
+  emitSession = true,
+  capturePrompt?: (prompt: unknown) => void,
+): Thread {
   return {
-    async runStreamed() {
+    async runStreamed(prompt: unknown) {
+      capturePrompt?.(prompt);
       return {
         events: (async function* (): AsyncGenerator<ThreadEvent> {
           if (emitSession) yield { type: "thread.started", thread_id: id };
@@ -629,6 +636,77 @@ test("Der echte Adapter setzt die gepinnten SDK-Optionen und liefert nur beobach
     reasoningEffort: "high",
     source: "codex-session-turn-context",
   });
+});
+
+test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begrenzen Reviews weiterhin", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  for (const taskKind of [
+    "design",
+    "structure",
+    "planning",
+    "reserve",
+    "review",
+    "final_review",
+    "acceptance",
+  ] as const) {
+    const id = randomUUID();
+    sessionFile(f, id, [turn("requested-model", "high")]);
+    let prompt = "";
+    t.mock.method(Codex.prototype, "startThread", () =>
+      fakeThread(id, true, (value) => {
+        prompt = String(value);
+      }),
+    );
+    const input = agentInput();
+    // The adapter serializes this context; only taskKind selects its authority.
+    input.project = {
+      taskKind,
+      protocol: protocolFor(taskKind),
+    } as ProjectAgentContext;
+    await new CodexAdapter(f.repository).execute(
+      input,
+      null,
+      { session: () => {}, activity: () => {} },
+      new AbortController().signal,
+    );
+    const author = ["design", "structure", "planning", "reserve"].includes(
+      taskKind,
+    );
+    assert.equal(
+      prompt.includes("Du bearbeitest einen theoretischen Autorenauftrag"),
+      author,
+      taskKind,
+    );
+    assert.equal(
+      prompt.includes("ausschließlich lesendem Reviewauftrag"),
+      !author,
+      taskKind,
+    );
+    assert.ok(
+      prompt.includes(
+        `höchstens ${MAX_PROPOSAL_BODY_CHARACTERS} Zeichen in proposal.body`,
+      ),
+    );
+    assert.ok(
+      prompt.includes(
+        "keine Dateimutationen, keine externen Nachrichten, keine weiteren Agenten",
+      ),
+    );
+    assert.ok(!prompt.includes("höchstens 12000 Zeichen"));
+    assert.ok(
+      prompt.includes(
+        "Ausdrücklich gebundene freie Slots dieses Gerüsts dürfen neu entworfen werden",
+      ),
+    );
+    assert.ok(prompt.includes("neue unfreigegebene Slots sind nicht erlaubt"));
+    if (taskKind === "design")
+      assert.ok(
+        prompt.includes(
+          "Fehlende Kartenfassungen auf freien Slots sind der Gegenstand dieses Entwurfsauftrags",
+        ),
+      );
+  }
 });
 
 test("Eine Soll-Ist-Abweichung wird nach dem SDK-Turn sichtbar abgewiesen", async (t) => {

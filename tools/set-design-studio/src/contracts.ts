@@ -5,6 +5,9 @@ import type {
 } from "./execution.ts";
 import type { SetProjectSnapshot, WorkflowTask } from "./workflow.ts";
 
+/** Shared output bound for SDK schema, project envelopes and author prompts. */
+export const MAX_PROPOSAL_BODY_CHARACTERS = 24_000;
+
 export type TaskStatus =
   | "queued"
   | "running"
