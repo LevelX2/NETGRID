@@ -552,13 +552,18 @@ export class StudioStore {
           this.chargeTime(state);
           run.status = "paused";
           run.reason =
-            "Vom Nutzer pausiert; aktive Aufträge laufen bis zum Ergebnis aus.";
+            p.reason === undefined
+              ? "Manuell pausiert; aktive Aufträge laufen bis zum Ergebnis aus."
+              : textValue(p.reason, "Pausengrund", 6000);
           state.chargedAt = null;
           this.event("run.paused", null, run.reason);
         } else if (input.command === "cancel") {
           this.chargeTime(state);
           run.status = "cancelled";
-          run.reason = "Vom Nutzer abgebrochen.";
+          run.reason =
+            p.reason === undefined
+              ? "Manuell abgebrochen."
+              : textValue(p.reason, "Abbruchgrund", 6000);
           state.chargedAt = null;
           for (const task of state.tasks.filter(
             (t) =>

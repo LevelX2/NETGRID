@@ -185,5 +185,5 @@ export type Command = {
   payload: Record<string, unknown>;
 };
 // create_run: {name, limits:{concurrency:1..3,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
-// start/pause/cancel: {}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
+// start:{}; pause/cancel:{reason?:string}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
 // review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId}; comment:{cardId:null|string,text}
