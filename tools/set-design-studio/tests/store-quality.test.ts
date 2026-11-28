@@ -708,6 +708,62 @@ test("Ein vorgemerkter Auftrag darf nach Quellenwechsel keinen neuen Mechanikrah
   );
 });
 
+for (const drift of ["card", "role", "semantic_source"] as const)
+  test(`Die gezielte Rückgabebindung übernimmt keinen echten ${drift}-Drift`, (t) => {
+    const f = fixture(t);
+    create(f.store);
+    const task = enqueue(f.store);
+    command(f.store, "start");
+    const original = claim(f.store);
+    f.store.finish(task.id, original.task.attemptToken!, output());
+    const originalRow = f.store.db
+      .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+      .get(task.id)!.value;
+    f.store.close();
+    const source = bundle(),
+      roleSet = structuredClone(roles);
+    if (drift === "card") {
+      source.cards[0]!.body += " Geänderte Kartenregel.";
+      source.cards[0]!.hash = "changed-card";
+      source.manifest[1]!.hash = "changed-card-source";
+    }
+    if (drift === "role") {
+      roleSet.find((role) => role.id === task.roleId)!.revision =
+        "changed-role";
+      roleSet.find((role) => role.id === task.roleId)!.instructions +=
+        " Neue Fachregel.";
+    }
+    if (drift === "semantic_source") {
+      source.framework += " Geänderter mechanischer Rahmen.";
+      source.manifest[0]!.hash = "changed-framework";
+    }
+    const reopened = f.open(source, roleSet, "different-runtime");
+    assert.equal(
+      reopened.snapshot().tasks.find((entry) => entry.id === task.id)!.status,
+      "stale",
+    );
+    assert.throws(
+      () =>
+        reopened.transaction((state) =>
+          reopened.bindReturnedAssignment(
+            state,
+            state.tasks.find((entry) => entry.id === task.id)!,
+          ),
+        ),
+      { code: "INPUT_CHANGED" },
+    );
+    assert.equal(
+      reopened.snapshot().tasks.find((entry) => entry.id === task.id)!.status,
+      "stale",
+    );
+    assert.equal(
+      reopened.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+        .get(task.id)!.value,
+      originalRow,
+    );
+  });
+
 test("Reiner Runtimewechsel erhält bytegleich gebundene vorgelegte Originale unverändert", (t) => {
   const { store, open } = fixture(t);
   create(store);

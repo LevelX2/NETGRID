@@ -7,7 +7,9 @@ import { ensure, StudioError } from "./validation.ts";
 import {
   validateSetArtifactContent,
   type ArtifactRevision,
+  type SetArtifactContent,
 } from "./set-project.ts";
+import { readPrintedCardSpecBinding } from "./reference-cards.ts";
 
 type ArtAsset = {
   id: string;
@@ -337,11 +339,48 @@ export function artworkBytes(
   return verifiedBytes(directory, asset);
 }
 
+export type CardEvidenceGames = {
+  status: "completed";
+  controlGames: number;
+  candidateGames: number;
+  regularResults: number;
+  replayPassed: number;
+  illegalActions: number;
+  sourceHash: string;
+  pairingIds: string[];
+  reportDirectory: string;
+};
+export type ExternalCardEvidenceRecord = {
+  cardId: string;
+  artifactRevisionId: string;
+  artifactHash: string;
+  content: Extract<SetArtifactContent, { kind: "card" }>;
+  implementation: {
+    cardDefinitionId: number;
+    specPath: string;
+    specSHA256: string;
+    scope: "experimental_testset";
+  };
+  checks: {
+    kind: "engine" | "ai";
+    status: "pass";
+    count: number;
+    command: string;
+  }[];
+  /** null means no games are claimed. Native checks remain independently visible. */
+  games: CardEvidenceGames | null;
+  limitations: string[];
+};
+export type ExternalCardEvidence = {
+  schemaVersion: "netgrid.set-design-external-evidence.v2";
+  records: ExternalCardEvidenceRecord[];
+};
+
 export function externalCardEvidence(
   file: string,
   repository: string,
   revisionForId: (id: string) => ArtifactRevision,
-) {
+): ExternalCardEvidence {
   try {
     const value: unknown = JSON.parse(
       new TextDecoder("utf-8", { fatal: true }).decode(
@@ -350,7 +389,7 @@ export function externalCardEvidence(
     );
     const envelope = object(value, ["schemaVersion", "records"]);
     valid(
-      envelope.schemaVersion === "netgrid.set-design-external-evidence.v1" &&
+      envelope.schemaVersion === "netgrid.set-design-external-evidence.v2" &&
         Array.isArray(envelope.records) &&
         envelope.records.length <= 200,
       "Unbekannter Vertrag für externe Kartennachweise.",
@@ -420,6 +459,30 @@ export function externalCardEvidence(
           implementation.specSHA256,
         "Testsetquelle hat sich gegenüber dem Nachweis verändert.",
       );
+      const printed = readPrintedCardSpecBinding(
+        new TextDecoder("utf-8", { fatal: true }).decode(spec),
+        implementation.specPath,
+      );
+      valid(
+        printed.cardDefinitionId === implementation.cardDefinitionId &&
+          printed.side === content.side &&
+          printed.cardType === content.cardType,
+        "Definition-ID, Seite oder Kartentyp der CardSpec gehören nicht zum Entwurf.",
+      );
+      valid(
+        isDeepStrictEqual(printed.characteristics, content.characteristics),
+        "Gedruckter CardSpec-Header stimmt nicht mit der Entwurfsfassung überein.",
+      );
+      valid(
+        isDeepStrictEqual(printed.texts, content.texts),
+        "DE/EN-Namen oder Spieltexte der CardSpec stimmen nicht mit der Entwurfsfassung überein.",
+      );
+      valid(
+        printed.studioReferences.includes(
+          `studio:${record.cardId}:${record.artifactHash}`,
+        ),
+        "Studio-Provenienz der CardSpec bindet nicht diese Karte und Entwurfsfassung.",
+      );
       valid(
         Array.isArray(record.checks) &&
           record.checks.length > 0 &&
@@ -437,55 +500,58 @@ export function externalCardEvidence(
         );
         text(check.command, 2000);
       }
-      const games = object(record.games, [
-        "status",
-        "controlGames",
-        "candidateGames",
-        "regularResults",
-        "replayPassed",
-        "illegalActions",
-        "sourceHash",
-        "pairingIds",
-        "reportDirectory",
-      ]);
-      valid(
-        games.status === "completed",
-        "Nicht abgeschlossener Spielnachweis.",
-      );
-      for (const key of [
-        "controlGames",
-        "candidateGames",
-        "regularResults",
-        "replayPassed",
-        "illegalActions",
-      ])
+      if (record.games !== null) {
+        const games = object(record.games, [
+          "status",
+          "controlGames",
+          "candidateGames",
+          "regularResults",
+          "replayPassed",
+          "illegalActions",
+          "sourceHash",
+          "pairingIds",
+          "reportDirectory",
+        ]);
         valid(
-          Number.isSafeInteger(games[key]) && Number(games[key]) >= 0,
-          "Spielnachweis enthält ungültige Zählwerte.",
+          games.status === "completed",
+          "Nicht abgeschlossener Spielnachweis.",
         );
-      const total = Number(games.controlGames) + Number(games.candidateGames);
-      valid(
-        Number(games.regularResults) <= total &&
-          Number(games.replayPassed) <= total,
-        "Spielnachweis enthält widersprüchliche Summen.",
-      );
-      text(games.sourceHash, 64);
-      valid(
-        digest.test(games.sourceHash) &&
-          Array.isArray(games.pairingIds) &&
-          games.pairingIds.length > 0 &&
-          new Set(games.pairingIds).size === games.pairingIds.length &&
-          games.pairingIds.every(
-            (id) => typeof id === "string" && /^\d+$/.test(id),
-          ),
-        "Spielnachweis benötigt gebundene Paarungen und Quellenhash.",
-      );
-      text(games.reportDirectory, 400);
-      valid(
-        /^docs\/Berichte\/[^\\:]+$/.test(games.reportDirectory) &&
-          !games.reportDirectory.split("/").includes(".."),
-        "Unsicherer Berichtspfad im Nachweis.",
-      );
+        for (const key of [
+          "controlGames",
+          "candidateGames",
+          "regularResults",
+          "replayPassed",
+          "illegalActions",
+        ])
+          valid(
+            Number.isSafeInteger(games[key]) && Number(games[key]) >= 0,
+            "Spielnachweis enthält ungültige Zählwerte.",
+          );
+        const total = Number(games.controlGames) + Number(games.candidateGames);
+        valid(
+          Number(games.candidateGames) > 0 &&
+            Number(games.regularResults) <= total &&
+            Number(games.replayPassed) <= total,
+          "Spielnachweis enthält widersprüchliche Summen.",
+        );
+        text(games.sourceHash, 64);
+        valid(
+          digest.test(games.sourceHash) &&
+            Array.isArray(games.pairingIds) &&
+            games.pairingIds.length > 0 &&
+            new Set(games.pairingIds).size === games.pairingIds.length &&
+            games.pairingIds.every(
+              (id) => typeof id === "string" && /^\d+$/.test(id),
+            ),
+          "Spielnachweis benötigt gebundene Paarungen und Quellenhash.",
+        );
+        text(games.reportDirectory, 400);
+        valid(
+          /^docs\/Berichte\/[^\\:]+$/.test(games.reportDirectory) &&
+            !games.reportDirectory.split("/").includes(".."),
+          "Unsicherer Berichtspfad im Nachweis.",
+        );
+      }
       valid(
         Array.isArray(record.limitations) &&
           record.limitations.length > 0 &&
@@ -494,7 +560,7 @@ export function externalCardEvidence(
       );
       for (const limitation of record.limitations) text(limitation, 4000);
     }
-    return envelope;
+    return envelope as unknown as ExternalCardEvidence;
   } catch (error) {
     throw new StudioError(
       "CARD_EVIDENCE_INVALID",

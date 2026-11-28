@@ -1980,12 +1980,62 @@
       }),
       request("/api/card-evidence").then((value) => {
         if (
-          value?.schemaVersion !== "netgrid.set-design-external-evidence.v1" ||
+          value?.schemaVersion !== "netgrid.set-design-external-evidence.v2" ||
           !Array.isArray(value.records)
         )
           throw new Error(
             "Ungültiger Vertrag für experimentelle Kartennachweise.",
           );
+        for (const record of value.records) {
+          if (
+            typeof record.cardId !== "string" ||
+            !/^[0-9a-f]{64}$/.test(record.artifactHash) ||
+            record.content?.kind !== "card" ||
+            record.cardId !== `card:${record.content.slotId}` ||
+            !Array.isArray(record.checks) ||
+            record.checks.length === 0 ||
+            record.checks.some(
+              (check) =>
+                !["engine", "ai"].includes(check.kind) ||
+                check.status !== "pass" ||
+                !Number.isSafeInteger(check.count) ||
+                check.count <= 0,
+            )
+          )
+            throw new Error(
+              "Kartenfassung oder technische Prüfstufe ist unvollständig.",
+            );
+          if (record.games !== null) {
+            const games = record.games;
+            if (
+              !games ||
+              games.status !== "completed" ||
+              ![
+                "controlGames",
+                "candidateGames",
+                "regularResults",
+                "replayPassed",
+                "illegalActions",
+              ].every(
+                (key) => Number.isSafeInteger(games[key]) && games[key] >= 0,
+              ) ||
+              games.candidateGames <= 0 ||
+              games.regularResults >
+                games.controlGames + games.candidateGames ||
+              games.replayPassed > games.controlGames + games.candidateGames ||
+              !/^[0-9a-f]{64}$/.test(games.sourceHash) ||
+              !Array.isArray(games.pairingIds) ||
+              games.pairingIds.length === 0 ||
+              new Set(games.pairingIds).size !== games.pairingIds.length ||
+              !games.pairingIds.every(
+                (id) => typeof id === "string" && /^\d+$/.test(id),
+              )
+            )
+              throw new Error(
+                "Spielstufe benötigt games:null oder gebundene abgeschlossene Partien.",
+              );
+          }
+        }
         return value;
       }),
       request("/api/card-proposals").then((value) => {
@@ -2068,13 +2118,31 @@
       const records = cardResources.evidence.data.records.filter(
         (r) => r.cardId === cardId,
       );
-      const exact = records.find((r) => r.artifactHash === hash);
-      if (exact) {
-        line("Experimentell im Testset implementiert");
-        line("Erste Spieltests abgeschlossen · keine Balancefreigabe");
-      } else if (records.length) {
-        line("Frühere Fassung: experimentell implementiert");
-        line("Frühere Fassung: erste Spieltests abgeschlossen");
+      const evidence =
+        records.find((r) => r.artifactHash === hash) || records[0];
+      if (evidence) {
+        const prefix =
+          evidence.artifactHash === hash ? "" : "Frühere Fassung: ";
+        line(prefix + "Experimentell im Testset implementiert");
+        for (const [kind, label] of [
+          ["engine", "Engine-Prüfungen"],
+          ["ai", "KI-Prüfungen"],
+        ]) {
+          const count = evidence.checks
+            .filter((check) => check.kind === kind)
+            .reduce((total, check) => total + check.count, 0);
+          line(
+            prefix +
+              label +
+              (count ? `: ${num(count)} bestanden` : ": noch kein Nachweis"),
+          );
+        }
+        line(
+          prefix +
+            (evidence.games
+              ? "Erste Spieltests abgeschlossen · keine Balancefreigabe"
+              : "Partien: noch kein Nachweis"),
+        );
       } else {
         line("Experimentelle Umsetzung: noch kein Nachweis");
         line("Erste Spieltests: noch kein Nachweis");
@@ -2210,16 +2278,25 @@
                 )
                 .join(" · "),
             ],
-            [
-              "Erste Spieltests",
-              `${num(record.games.controlGames)} Kontroll- und ${num(record.games.candidateGames)} Kandidatenpartien abgeschlossen`,
-            ],
-            [
-              "Ergebnisse / Replay",
-              `${num(record.games.regularResults)} reguläre Ergebnisse · ${num(record.games.replayPassed)} geprüfte Replays · ${num(record.games.illegalActions)} illegale Aktionen`,
-            ],
+            ...(record.games
+              ? [
+                  [
+                    "Erste Spieltests",
+                    `${num(record.games.controlGames)} Kontroll- und ${num(record.games.candidateGames)} Kandidatenpartien abgeschlossen`,
+                  ],
+                  [
+                    "Ergebnisse / Replay",
+                    `${num(record.games.regularResults)} reguläre Ergebnisse · ${num(record.games.replayPassed)} geprüfte Replays · ${num(record.games.illegalActions)} illegale Aktionen`,
+                  ],
+                  ["Paarungen", record.games.pairingIds.join(" · ")],
+                ]
+              : [
+                  [
+                    "Partien",
+                    "Noch keine Partien für diese Entwurfsfassung belegt.",
+                  ],
+                ]),
             ["Gebundene Fassung", record.artifactHash],
-            ["Paarungen", record.games.pairingIds.join(" · ")],
           ]),
           el(
             "ul",
@@ -2227,7 +2304,7 @@
             record.limitations.map((text) => el("li", "", text)),
           ),
           button(
-            "Getestete Fassung ansehen",
+            "Geprüfte Fassung ansehen",
             () =>
               showProjectCard(
                 slot,
@@ -2418,7 +2495,7 @@
   function showProjectCard(slot, revision, context = { kind: "accepted" }) {
     const content = revision?.content;
     const node = dialog(
-      `${context.kind === "tested" ? "Getestete Fassung · " : context.kind === "proposal" ? "Vorschlag · " : ""}${content ? content.texts.de.title : slot.id}`,
+      `${context.kind === "tested" ? "Geprüfte Fassung · " : context.kind === "proposal" ? "Vorschlag · " : ""}${content ? content.texts.de.title : slot.id}`,
       true,
     );
     const body = el(
@@ -2435,7 +2512,7 @@
         ? el(
             "p",
             "info-line",
-            "Vollständiger getesteter Kartensnapshot; aktuelle Slotfunktion und Rarität werden nicht auf diese frühere Fassung übertragen.",
+            "Vollständiger Kartensnapshot aus dem Nachweis; aktuelle Slotfunktion und Rarität werden nicht auf diese Fassung übertragen.",
           )
         : definitions([
             ["Funktion im Set", slot.function],
@@ -2525,7 +2602,7 @@
           context.kind === "proposal"
             ? "Vorgeschlagene Fassung; noch nicht als Setkarte übernommen. Eine Ergebnisannahme ist keine Design-, Spiel- oder Balancefreigabe."
             : context.kind === "tested"
-              ? "Getrennte getestete Entwurfsfassung. Diese Nachweise gelten nur für genau diese Fassung im experimentellen Testset."
+              ? "Getrennte geprüfte Entwurfsfassung. Diese Nachweise gelten nur für genau diese Fassung im experimentellen Testset. Native Prüfungen und gespielte Partien sind getrennte Stufen."
               : "Als Designstand übernommen; keine technische Spiel- oder Balancefreigabe.",
         ),
         el(

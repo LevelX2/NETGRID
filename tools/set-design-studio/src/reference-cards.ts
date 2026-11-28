@@ -3,6 +3,8 @@ import { readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
 import type { SourceBundle } from "./sources.ts";
+import type { LocaleText } from "./contracts.ts";
+import type { DesignCharacteristics } from "./set-project.ts";
 import { StudioError } from "./validation.ts";
 
 // Technical CardType names from packages/shared/src/index.ts. No editorial
@@ -315,13 +317,9 @@ function excerpt(
     line: syntax.getLineAndCharacterOfPosition(node.getStart(syntax)).line + 1,
   };
 }
-function parseCard(
-  body: string,
-  source: CardSourceReference,
-  title: string,
-): PrintedCardReference {
+function specDocument(body: string, file: string) {
   const syntax = ts.createSourceFile(
-    source.path,
+    file,
     body,
     ts.ScriptTarget.Latest,
     true,
@@ -333,7 +331,7 @@ function parseCard(
   check(
     diagnostics.length === 0,
     "PARSE_ERROR",
-    `${source.path}: ungültige TypeScript-Syntax; keine Quelle ausgewertet.`,
+    `${file}: ungültige TypeScript-Syntax; keine Quelle ausgewertet.`,
   );
   const declarations = syntax.statements
     .filter(ts.isVariableStatement)
@@ -351,22 +349,27 @@ function parseCard(
   check(
     declarations.length === 1 && declarations[0]!.initializer,
     "CARD_SPEC_AMBIGUOUS",
-    `${source.path}: genau eine direkte exportierte cardSpec-Definition erforderlich.`,
+    `${file}: genau eine direkte exportierte cardSpec-Definition erforderlich.`,
   );
-  const spec = properties(
-    declarations[0]!.initializer!,
-    "cardSpec",
-    source.path,
-  );
+  const spec = properties(declarations[0]!.initializer!, "cardSpec", file);
   check(
     literalText(
-      required(spec, "schemaVersion", source.path, "cardSpec"),
-      source.path,
+      required(spec, "schemaVersion", file, "cardSpec"),
+      file,
       "schemaVersion",
     ) === "card-spec-v1",
     "SCHEMA_UNSUPPORTED",
-    `${source.path}: unbekannter CardSpec-Vertrag.`,
+    `${file}: unbekannter CardSpec-Vertrag.`,
   );
+  return { syntax, spec };
+}
+
+function parseCard(
+  body: string,
+  source: CardSourceReference,
+  title: string,
+): PrintedCardReference {
+  const { syntax, spec } = specDocument(body, source.path);
   const identity = properties(
     required(spec, "identity", source.path, "cardSpec"),
     "identity",
@@ -544,6 +547,304 @@ function parseCard(
     printings,
     unresolvedFields,
   };
+}
+
+export type PrintedCardSpecBinding = {
+  readonly cardDefinitionId: number;
+  readonly side: ReferenceSide;
+  readonly cardType: ReferenceCardType;
+  readonly characteristics: DesignCharacteristics;
+  readonly texts: { readonly de: LocaleText; readonly en: LocaleText };
+  readonly studioReferences: readonly string[];
+};
+
+/** Strict printed-field projection for externally supplied native evidence.
+ * Reads the already hash-checked source bytes; never imports or evaluates the
+ * CardSpec. Unlike the comparison corpus, unresolved expressions cannot prove
+ * an exact artifact/spec binding and are rejected here. */
+export function readPrintedCardSpecBinding(
+  body: string,
+  file: string,
+): PrintedCardSpecBinding {
+  const { syntax, spec } = specDocument(body, file);
+  const fields = (
+    parent: Map<string, ts.Expression>,
+    key: string,
+    section: string,
+  ) =>
+    properties(required(parent, key, file, section), `${section}.${key}`, file);
+  const textField = (
+    parent: Map<string, ts.Expression>,
+    key: string,
+    section: string,
+    empty = false,
+  ) =>
+    literalText(
+      required(parent, key, file, section),
+      file,
+      `${section}.${key}`,
+      empty,
+    );
+  const literal = (node: ts.Expression, section: string): unknown => {
+    const value = expression(node);
+    if (ts.isStringLiteralLike(value)) return value.text;
+    if (ts.isNumericLiteral(value)) return Number(value.text);
+    if (value.kind === ts.SyntaxKind.NullKeyword) return null;
+    if (value.kind === ts.SyntaxKind.TrueKeyword) return true;
+    if (value.kind === ts.SyntaxKind.FalseKeyword) return false;
+    if (ts.isArrayLiteralExpression(value))
+      return value.elements.map((entry, index) =>
+        literal(entry, `${section}[${index}]`),
+      );
+    if (ts.isObjectLiteralExpression(value))
+      return Object.fromEntries(
+        [...properties(value, section, file)].map(([key, entry]) => [
+          key,
+          literal(entry, `${section}.${key}`),
+        ]),
+      );
+    check(
+      false,
+      "BINDING_UNRESOLVED",
+      `${file}: ${section} ist kein vollständig belegbarer gedruckter Literalwert.`,
+    );
+  };
+  const identity = fields(spec, "identity", "cardSpec");
+  const definition = expression(
+    required(identity, "cardDefinitionId", file, "identity"),
+  );
+  check(
+    ts.isCallExpression(definition) &&
+      ts.isIdentifier(definition.expression) &&
+      definition.expression.text === "cardDefinitionId" &&
+      definition.arguments.length === 1 &&
+      ts.isNumericLiteral(definition.arguments[0]!),
+    "BINDING_ID_UNRESOLVED",
+    `${file}: cardDefinitionId benötigt den kanonischen Aufruf mit numerischem Literal.`,
+  );
+  const importedId = syntax.statements
+    .filter(ts.isImportDeclaration)
+    .some(
+      (statement) =>
+        ts.isStringLiteral(statement.moduleSpecifier) &&
+        ["../..", "../../index"].includes(statement.moduleSpecifier.text) &&
+        !statement.importClause?.isTypeOnly &&
+        statement.importClause?.namedBindings &&
+        ts.isNamedImports(statement.importClause.namedBindings) &&
+        statement.importClause.namedBindings.elements.some(
+          (entry) =>
+            entry.name.text === "cardDefinitionId" &&
+            !entry.propertyName &&
+            !entry.isTypeOnly,
+        ),
+    );
+  const cardDefinitionId = Number(definition.arguments[0]!.getText(syntax));
+  check(
+    importedId &&
+      Number.isSafeInteger(cardDefinitionId) &&
+      cardDefinitionId > 0,
+    "BINDING_ID_UNRESOLVED",
+    `${file}: kanonische Definition-ID ist nicht belegt.`,
+  );
+  const side = textField(identity, "side", "identity");
+  const cardType = textField(identity, "cardType", "identity");
+  check(
+    side === "corp" || side === "runner",
+    "SIDE_INVALID",
+    `${file}: unbekannte Seite.`,
+  );
+  check(
+    cardTypes.includes(cardType as ReferenceCardType),
+    "TYPE_INVALID",
+    `${file}: unbekannter Kartentyp.`,
+  );
+  const text = fields(spec, "text", "cardSpec");
+  check(
+    textField(text, "schemaVersion", "text") === "canonical-card-text-v1",
+    "SCHEMA_UNSUPPORTED",
+    `${file}: unbekannter Textvertrag.`,
+  );
+  const localizations = fields(text, "localizations", "text");
+  check(
+    !localizations.has("en"),
+    "BINDING_TEXT_INVALID",
+    `${file}: Englisch muss aus dem kanonischen Text stammen.`,
+  );
+  const de = fields(localizations, "de", "text.localizations");
+  const subtitle = (parent: Map<string, ts.Expression>, section: string) =>
+    parent.has("subtitle")
+      ? textField(parent, "subtitle", section, true)
+      : null;
+  const texts = {
+    de: {
+      title: textField(de, "title", "text.localizations.de"),
+      subtitle: subtitle(de, "text.localizations.de"),
+      rulesText: textField(de, "rulesText", "text.localizations.de", true),
+    },
+    en: {
+      title: textField(identity, "title", "identity"),
+      subtitle: subtitle(text, "text"),
+      rulesText: textField(text, "rulesText", "text", true),
+    },
+  };
+  const engine = fields(spec, "engine", "cardSpec");
+  check(
+    textField(engine, "schemaVersion", "engine") === "card-mechanical-spec-v1",
+    "SCHEMA_UNSUPPORTED",
+    `${file}: unbekannter Headervertrag.`,
+  );
+  const header = fields(engine, "characteristics", "engine");
+  const numeric = fields(header, "numeric", "engine.characteristics");
+  const numberField = (
+    parent: Map<string, ts.Expression>,
+    key: string,
+    section: string,
+  ): number | null => {
+    const value = literal(
+      required(parent, key, file, section),
+      `${section}.${key}`,
+    );
+    check(
+      value === null ||
+        (typeof value === "number" &&
+          Number.isSafeInteger(value) &&
+          value >= 0),
+      "BINDING_HEADER_INVALID",
+      `${file}: ${section}.${key} ist kein fester gedruckter Zahlenwert oder null.`,
+    );
+    return value as number | null;
+  };
+  const playNode = expression(
+    required(header, "playCost", file, "engine.characteristics"),
+  );
+  let playCost: number | null = null;
+  if (playNode.kind !== ts.SyntaxKind.NullKeyword) {
+    const cost = properties(playNode, "engine.characteristics.playCost", file);
+    check(
+      cost.size === 2 && textField(cost, "kind", "playCost") === "fixed",
+      "BINDING_HEADER_UNREPRESENTABLE",
+      `${file}: variable Ausspielkosten benötigen einen eigenen Entwurfsvertrag.`,
+    );
+    playCost = numberField(cost, "credits", "playCost");
+    check(
+      playCost !== null,
+      "BINDING_HEADER_INVALID",
+      `${file}: feste Ausspielkosten dürfen nicht null sein.`,
+    );
+  }
+  const strengthFields = fields(header, "strength", "engine.characteristics");
+  const strengthKind = textField(strengthFields, "kind", "strength");
+  let strength: DesignCharacteristics["strength"] = null;
+  if (strengthKind === "fixed") {
+    const value = numberField(strengthFields, "value", "strength");
+    check(
+      strengthFields.size === 2 && value !== null,
+      "BINDING_HEADER_INVALID",
+      `${file}: feste Stärke ist nicht vollständig belegt.`,
+    );
+    strength = { kind: "fixed", value };
+  } else
+    check(
+      strengthKind === "not_applicable" && strengthFields.size === 1,
+      "BINDING_HEADER_UNREPRESENTABLE",
+      `${file}: variable Stärke kann nicht aus einer Entwurfsnotiz bezeugt werden.`,
+    );
+  const subtypes = literal(
+    required(header, "subtypes", file, "characteristics"),
+    "characteristics.subtypes",
+  );
+  check(
+    Array.isArray(subtypes) &&
+      subtypes.every((x) => typeof x === "string" && x.trim().length > 0),
+    "BINDING_HEADER_INVALID",
+    `${file}: Untertypen sind nicht vollständig belegt.`,
+  );
+  let unique = false;
+  if (engine.has("unique")) {
+    const value = fields(engine, "unique", "engine");
+    check(
+      value.size === 2 &&
+        textField(value, "kind", "unique") === "unique_by_title" &&
+        textField(value, "controller", "unique") === side,
+      "BINDING_HEADER_INVALID",
+      `${file}: Einzigartigkeitsvertrag ist nicht vollständig belegt.`,
+    );
+    unique = true;
+  }
+  const characteristics: DesignCharacteristics = {
+    installCost: numberField(numeric, "installCost", "numeric"),
+    rezCost: numberField(numeric, "rezCost", "numeric"),
+    playCost,
+    trashCost: numberField(numeric, "trashCost", "numeric"),
+    memoryCost: numberField(numeric, "memoryCost", "numeric"),
+    advancementRequirement: numberField(
+      numeric,
+      "advancementRequirement",
+      "numeric",
+    ),
+    agendaPoints: numberField(numeric, "agendaPoints", "numeric"),
+    strength,
+    subtypes: subtypes as string[],
+    unique,
+  };
+  const rules = fields(spec, "rules", "cardSpec");
+  check(
+    textField(rules, "schemaVersion", "rules") === "card-rules-v1",
+    "SCHEMA_UNSUPPORTED",
+    `${file}: unbekannter Referenzvertrag.`,
+  );
+  const references = literal(
+    required(rules, "references", file, "rules"),
+    "rules.references",
+  );
+  check(
+    Array.isArray(references) &&
+      references.every(
+        (item) =>
+          item !== null &&
+          typeof item === "object" &&
+          typeof item.source === "string" &&
+          typeof item.reference === "string",
+      ),
+    "BINDING_PROVENANCE_INVALID",
+    `${file}: Quellenreferenzen sind nicht vollständig belegt.`,
+  );
+  const printings = literal(
+    required(spec, "printings", file, "cardSpec"),
+    "printings",
+  );
+  check(
+    Array.isArray(printings) &&
+      printings.length > 0 &&
+      printings.every(
+        (item) =>
+          item !== null &&
+          typeof item === "object" &&
+          item.schemaVersion === "printing-spec-v1" &&
+          item.setId === "testset",
+      ),
+    "BINDING_SCOPE_INVALID",
+    `${file}: experimenteller Testsetscope ist nicht belegt.`,
+  );
+  const publication = fields(spec, "publication", "cardSpec");
+  check(
+    publication.size === 2 &&
+      textField(publication, "schemaVersion", "publication") ===
+        "card-publication-v1" &&
+      textField(publication, "status", "publication") === "active",
+    "BINDING_PUBLICATION_INACTIVE",
+    `${file}: eine aktive experimentelle Umsetzung benötigt den belegten aktiven Publication-Vertrag.`,
+  );
+  return freeze({
+    cardDefinitionId,
+    side,
+    cardType: cardType as ReferenceCardType,
+    characteristics,
+    texts,
+    studioReferences: references
+      .filter((item) => item.source === "project_ruling")
+      .map((item) => item.reference as string),
+  });
 }
 
 /** Read once at the owner's controlled source checkpoint. Supply the SAME

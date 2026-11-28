@@ -1,5 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import type {
@@ -15,6 +16,7 @@ import type {
   SubmissionRejection,
   SubmissionRepair,
   UsageCoverage,
+  StoredResultEvidence,
 } from "./contracts.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import { WorkerFailure } from "./adapter.ts";
@@ -447,6 +449,10 @@ export class StudioStore {
       !(task.status === "queued" && task.attempt === 0)
     )
       return false;
+    return this.runtimeSourceRevisionsEquivalent(task.sourceRevision, revision);
+  }
+  runtimeSourceRevisionsEquivalent(from: string, to: string): boolean {
+    if (from === to) return true;
     const sourceHash = hash(JSON.stringify(this.bundle));
     const proofs = (
       this.readMeta<RuntimeSourceEquivalence[]>(
@@ -457,7 +463,7 @@ export class StudioStore {
         proof.sourceHash === sourceHash &&
         proof.rolesHash === this.runtimeRolesHash,
     );
-    const reached = new Set([task.sourceRevision]);
+    const reached = new Set([from]);
     for (let changed = true; changed; ) {
       changed = false;
       for (const proof of proofs)
@@ -466,7 +472,99 @@ export class StudioStore {
           changed = true;
         }
     }
-    return reached.has(revision);
+    return reached.has(to);
+  }
+  bindReturnedAssignment(state: State, task: Task): void {
+    const role = state.roles.find((entry) => entry.id === task.roleId);
+    const workflow = this.workflow();
+    ensure(
+      role?.revision === task.roleRevision &&
+        task.inputCardHash === (this.taskCard(state, task)?.hash ?? null) &&
+        (task.roleId !== "studio-quality" ||
+          task.sourceRevision === state.sourceRevision) &&
+        this.runtimeSourceRevisionsEquivalent(
+          task.sourceRevision,
+          state.sourceRevision,
+        ) &&
+        (!task.workflow ||
+          (workflow?.projectId === task.workflow.projectId &&
+            this.projects.getProject(workflow.projectId).binding
+              .sourceRevision === this.semanticSourceRevision())),
+      "INPUT_CHANGED",
+      "Unabhängige Rückgabe besitzt keine unveränderte fachliche Quellen-, Rollen- und Kartenbindung.",
+      409,
+    );
+    // A new authorized assignment, never a rewrite of its stored prior attempt.
+    task.sourceRevision = state.sourceRevision;
+    task.sessionId = null;
+    if (role.execution)
+      task.execution = {
+        requested: structuredClone(role.execution),
+        observed: null,
+      };
+  }
+  storedResultEvidence(
+    task: Task,
+    delivered: Task["result"],
+  ): StoredResultEvidence {
+    const row = this.db
+      .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=?")
+      .get(task.id, task.attempt) as { value: string } | undefined;
+    ensure(
+      row,
+      "REVIEW_ORIGINAL_RESULT_MISSING",
+      `Abnahmeziel ${task.id}: gespeichertes Originalergebnis fehlt.`,
+      409,
+    );
+    let saved: WorkerOutput;
+    try {
+      saved = JSON.parse(row.value) as WorkerOutput;
+    } catch {
+      throw new StudioError(
+        "REVIEW_ORIGINAL_RESULT_INVALID",
+        "Gespeichertes Originalergebnis ist kein gültiges JSON.",
+        409,
+      );
+    }
+    ensure(
+      delivered && saved && isDeepStrictEqual(saved.result, delivered),
+      "REVIEW_ORIGINAL_RESULT_MISMATCH",
+      `Abnahmeziel ${task.id}: ausgeliefertes Ergebnis stimmt nicht mit dem gespeicherten Original überein.`,
+      409,
+    );
+    let rawResponse: StoredResultEvidence["rawResponse"] = {
+      status: "not_recorded",
+    };
+    if (saved.rawResponse !== undefined) {
+      let raw: unknown;
+      try {
+        raw = JSON.parse(saved.rawResponse);
+      } catch {
+        throw new StudioError(
+          "REVIEW_ORIGINAL_RAW_INVALID",
+          "Gespeicherte Rohantwort ist kein gültiges Ergebnis-JSON.",
+          409,
+        );
+      }
+      ensure(
+        isDeepStrictEqual(raw, saved.result),
+        "REVIEW_ORIGINAL_RAW_MISMATCH",
+        `Abnahmeziel ${task.id}: Rohantwort und gespeichertes Ergebnis widersprechen sich.`,
+        409,
+      );
+      rawResponse = {
+        status: "recorded_and_matches",
+        hash: hash(saved.rawResponse),
+      };
+    }
+    return {
+      kind: "exact_stored_worker_result",
+      taskId: task.id,
+      attempt: task.attempt,
+      inputHash: task.inputHash,
+      resultHash: hash(JSON.stringify(saved.result)),
+      rawResponse,
+    };
   }
   projectHeads(workflow: ProjectWorkflow): ArtifactRevision[] {
     return Object.entries(
@@ -2352,6 +2450,7 @@ export class StudioStore {
       );
       return;
     }
+    this.bindReturnedAssignment(state, task);
     task.status = "queued";
     task.result = null;
     task.attemptToken = null;
@@ -2378,6 +2477,7 @@ export class StudioStore {
     for (const dependency of state.tasks.filter(
       (candidate) => candidate.id !== task.id && descendants.has(candidate.id),
     )) {
+      this.bindReturnedAssignment(state, dependency);
       dependency.status = "queued";
       dependency.result = null;
       dependency.acceptance = null;
@@ -3328,10 +3428,33 @@ export class StudioStore {
           if (run.status === "review_ready") run.status = "ready";
         } else if (input.command === "retry") {
           const task = this.findTask(state, p.taskId);
+          const blockedReview =
+            task.roleId === "review-acceptance" &&
+            task.status === "submitted" &&
+            task.result?.verdict === "blocked" &&
+            task.reviewOf.length > 0 &&
+            task.result.reviewDecisions.length === task.reviewOf.length &&
+            new Set(
+              task.result.reviewDecisions.map((decision) => decision.taskId),
+            ).size === task.reviewOf.length &&
+            task.result.reviewDecisions.every((decision) => {
+              const target = state.tasks.find(
+                (entry) => entry.id === decision.taskId,
+              );
+              return (
+                task.reviewOf.includes(decision.taskId) &&
+                decision.decision === "blocked" &&
+                target?.status === "submitted" &&
+                target.inputHash === decision.inputHash &&
+                target.acceptance?.reviewerTaskId === task.id &&
+                target.acceptance.decision === "blocked"
+              );
+            });
           ensure(
-            ["failed", "stale", "changes_requested"].includes(task.status),
+            ["failed", "stale", "changes_requested"].includes(task.status) ||
+              blockedReview,
             "TASK_STATE",
-            "Nur zurückgegebene, fehlgeschlagene oder veraltete Aufgaben können wiederholt werden.",
+            "Nur zurückgegebene, fehlgeschlagene, veraltete Aufgaben oder vollständig blockierte unveränderte Abnahmen können wiederholt werden.",
             409,
           );
           if (
@@ -3376,6 +3499,7 @@ export class StudioStore {
           const currentRole = state.roles.find((r) => r.id === task.roleId)!;
           const newRoleRevision = currentRole.revision;
           if (
+            blockedReview ||
             task.inputCardHash !== newCardHash ||
             task.roleRevision !== newRoleRevision ||
             task.sourceRevision !== state.sourceRevision
@@ -3638,6 +3762,12 @@ export class StudioStore {
             };
           }
         if (this.authorSubmissionCount(target.id) < 3) {
+          if (
+            !target.workflow ||
+            (!target.workflow.proposedRevisionIds.length &&
+              !target.workflow.plan)
+          )
+            this.bindReturnedAssignment(state, target);
           target.status = "queued";
           // The explicit project-content decision below may hold a missing
           // basis for independent re-review instead of asking the author to
@@ -4286,6 +4416,17 @@ export class StudioStore {
       }
       if (task.roleId === "review-acceptance") {
         try {
+          input.dependencies = dependencies.map((dependency) => {
+            if (!task.reviewOf.includes(dependency.id)) return dependency;
+            const target = this.findTask(state, dependency.id);
+            return {
+              ...dependency,
+              resultEvidence: this.storedResultEvidence(
+                target,
+                dependency.result,
+              ),
+            };
+          });
           const originals = task.reviewOf.map((id) => {
             const target = this.findTask(state, id);
             const saved = this.db
