@@ -214,6 +214,21 @@ export class StudioController {
         }
         return;
       } catch (error) {
+        const original = error instanceof WorkerFailure ? error.cause : error;
+        if (
+          abort.signal.aborted &&
+          abort.signal.reason instanceof StudioError &&
+          abort.signal.reason.code === "TASK_TIMEOUT" &&
+          original instanceof Error &&
+          original.name === "AbortError" &&
+          original.cause === abort.signal.reason
+        )
+          throw new WorkerFailure(
+            abort.signal.reason,
+            error instanceof WorkerFailure ? error.observedUsage : null,
+            error instanceof WorkerFailure ? error.usageDiagnostic : null,
+            error instanceof WorkerFailure ? error.submission : null,
+          );
         if (
           this.stopped ||
           abort.signal.aborted ||

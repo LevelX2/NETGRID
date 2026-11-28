@@ -696,17 +696,48 @@ test("Echte SDK-Prompts erlauben gebundene theoretische Autorenarbeit und begren
     assert.ok(!prompt.includes("höchstens 12000 Zeichen"));
     assert.ok(!prompt.includes("1200 Wörtern"));
     assert.ok(!prompt.includes("die konkrete beantwortete Teilfrage"));
-    assert.match(
-      prompt,
-      /summary enthält den vollständigen auftragsgerechten Bericht mit höchstens 10000 Zeichen/,
-    );
-    assert.match(
-      prompt,
-      /Einzelprüfungen aller ausdrücklich beauftragten Targets und Kriterien/,
-    );
+    if (author) {
+      assert.match(prompt, /summary bietet nur eine knappe Orientierung/);
+      assert.match(
+        prompt,
+        /höchstens 10000 Zeichen; die Obergrenze ist kein Längenziel/,
+      );
+      assert.match(
+        prompt,
+        /vollständige Entwurf oder Plan samt fachlicher Designbegründung gehört in das vorgeschriebene proposal\.body-JSON/,
+      );
+      assert.match(
+        prompt,
+        /Wiederhole weder Kartentexte noch DesignNotes, Kostenvergleiche oder Planbegründungen/,
+      );
+      assert.match(
+        prompt,
+        /Alle beauftragten fachlichen Kriterien müssen im strukturierten Entwurf vollständig beantwortet sein/,
+      );
+      assert.doesNotMatch(
+        prompt,
+        /summary enthält den vollständigen auftragsgerechten Bericht/,
+      );
+    } else {
+      assert.match(
+        prompt,
+        /summary enthält den vollständigen auftragsgerechten Bericht mit höchstens 10000 Zeichen/,
+      );
+      assert.match(
+        prompt,
+        /Einzelprüfungen aller ausdrücklich beauftragten Targets und Kriterien/,
+      );
+      assert.doesNotMatch(
+        prompt,
+        /summary bietet nur eine knappe Orientierung/,
+      );
+    }
     assert.match(prompt, /proposal\.rationale enthält nur eine kurze/);
     assert.match(prompt, /reviewDecisions\[\]\.reason enthält nur die kurze/);
-    assert.match(prompt, /dieser gehört in summary/);
+    assert.match(
+      prompt,
+      /Beide Felder enthalten keinen zusätzlichen Vollbericht/,
+    );
     assert.match(
       prompt,
       /ausschließlich das durch project\.protocol vorgeschriebene strukturierte JSON/,

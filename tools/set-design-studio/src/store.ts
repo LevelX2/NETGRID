@@ -102,6 +102,22 @@ const finished = new Set([
   "cancelled",
   "stale",
 ]);
+// Only errors emitted by a single SDK turn or the explicit worker deadline
+// are local. Unknown errors and source/input/lease/evidence failures stay hard
+// stops; never infer safety from a provider message or an AGENT_* prefix.
+const localWorkerErrorCodes = new Set([
+  "AGENT_TURN_FAILED",
+  "AGENT_STREAM_ERROR",
+  "INCOMPLETE_AGENT_TURN",
+  "TASK_TIMEOUT",
+]);
+function localWorkerFailure(task: Task): boolean {
+  return (
+    task.status === "failed" &&
+    task.error !== null &&
+    localWorkerErrorCodes.has(task.error.code)
+  );
+}
 export class StudioStore {
   db: DatabaseSync;
   bundle: SourceBundle;
@@ -1606,7 +1622,8 @@ export class StudioStore {
         !state.tasks.some(
           (task) =>
             task.runId === workflow.runId &&
-            ["failed", "stale", "changes_requested"].includes(task.status),
+            ["failed", "stale", "changes_requested"].includes(task.status) &&
+            !localWorkerFailure(task),
         ),
         "PROJECT_TASKS_UNRESOLVED",
         "Fehlgeschlagene oder veraltete Aufträge zuerst konkret klären und ausdrücklich wiederholen.",
@@ -4159,7 +4176,8 @@ export class StudioStore {
             .filter(
               (candidate) =>
                 candidate.roleId === "review-acceptance" &&
-                ["queued", "running"].includes(candidate.status),
+                (["queued", "running"].includes(candidate.status) ||
+                  localWorkerFailure(candidate)),
             )
             .flatMap((candidate) => candidate.reviewOf),
         );
@@ -4228,20 +4246,46 @@ export class StudioStore {
             state.run.reason =
               "Alle Aufträge liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
           } else {
+            const workerFailures = tasks.filter(localWorkerFailure);
             const localBlocks = tasks.filter(
-              (candidate) => candidate.submissionBlock?.taskId === candidate.id,
+              (candidate) =>
+                candidate.submissionBlock?.taskId === candidate.id ||
+                localWorkerFailure(candidate),
             );
+            // An unavailable acceptance also holds the submitted author's
+            // descendants. It is not permission to create a replacement
+            // reviewer or to treat that author's result as accepted.
+            const blockedIds = localBlocks.flatMap((source) => [
+              source.id,
+              ...(source.roleId === "review-acceptance" ? source.reviewOf : []),
+            ]);
             if (
               localBlocks.length &&
               tasks.every(
                 (candidate) =>
                   ["submitted", "accepted"].includes(candidate.status) ||
-                  candidate.submissionBlock,
+                  localBlocks.includes(candidate) ||
+                  (candidate.status === "queued" &&
+                    (candidate.submissionBlock ||
+                      blockedIds.some((id) =>
+                        this.dependsTransitivelyOn(tasks, candidate, id),
+                      ) ||
+                      (workflow?.action === "work" &&
+                        candidate.roleId === "set-reviewer" &&
+                        candidate.workflow?.targetIds.length === 0))),
               )
             ) {
-              const reason = `Lokale Einreichungssperre nach ausgeschöpfter technischer Korrektur: ${localBlocks.map((candidate) => candidate.id).join(", ")}. Abhängige Aufträge bleiben in der Queue; keine fachliche Annahme oder automatische neue Runde.`;
+              const reason = workerFailures.length
+                ? `Lokale Workerfehler: ${workerFailures.map((candidate) => `${candidate.id} (${candidate.error!.code})`).join(", ")}. Betroffene und abhängige Aufträge warten auf ausdrückliche Klärung; unabhängige Arbeit bleibt freigegeben. Keine automatische Wiederholung, Annahme oder Folgerunde.`
+                : `Lokale Einreichungssperre nach ausgeschöpfter technischer Korrektur: ${localBlocks.map((candidate) => candidate.id).join(", ")}. Abhängige Aufträge bleiben in der Queue; keine fachliche Annahme oder automatische neue Runde.`;
               if (state.run.reason !== reason)
-                this.event("run.submission_blocked", null, reason);
+                this.event(
+                  workerFailures.length
+                    ? "run.worker_blocked"
+                    : "run.submission_blocked",
+                  null,
+                  reason,
+                );
               state.run.reason = reason;
               return null;
             }
@@ -4905,6 +4949,9 @@ export class StudioStore {
         task,
         error instanceof WorkerFailure ? error.submission : null,
       );
+      // A failed call is retained as a failed attempt, never as a result or
+      // an automatic retry. Only its dependency branch is unavailable.
+      if (localWorkerFailure(task)) return;
       if (task.roleId === "review-acceptance")
         this.holdReview(state, task, message);
       const workflow = this.workflow();

@@ -215,10 +215,20 @@ Die drei Designer bearbeiten begrenzte Entwurfsfragen mit `high`. Eine erste
 breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
 `max_output_tokens`, bevor ein gültiges Ergebnis vorlag. Das ist eine
 technische Grenze des Einzelaufrufs und keine Kontingentvorgabe des Nutzers.
-Der Adapter verlangt deshalb konkrete Ergebnisse bis etwa 1.200 Wörter,
-höchstens vier Befunde und 24.000 Zeichen in `proposal.body`. Dieselbe zentrale Grenze gilt für SDK-Schema, Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme. Gebundene Autorenaufträge erstellen theoretische Vorschläge für ausdrücklich freigegebene Slots; reine Reviews erhalten dadurch keine Autoren- oder Übernahmebefugnis. Weitere Fragen
-erhalten eigene Folgeaufträge. Weder eine größere Einzelgrenze noch ihre
-genaue Höhe ist über die gebundene SDK-Schnittstelle belegt.
+Der Adapter ordnet die Ausgabe nach Aufgabe zu: Bei strukturierten
+Autorenaufträgen enthält `proposal.body` den vollständigen Entwurf oder Plan
+samt fachlicher Begründung; `summary` bietet nur knappe Orientierung und
+offene Punkte. Kartentexte, DesignNotes und Kostenvergleiche werden nicht als
+zweiter Vollbericht wiederholt. Bei Fachreviews enthält dagegen `summary`
+den vollständigen Prüfbericht. Es gibt keine feste Wortzahl; alle Targets
+und Prüfkriterien bleiben verbindlich. Höchstens vier Befunde und die
+24.000 Zeichen in `proposal.body` gelten weiterhin für SDK-Schema,
+Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme.
+Gebundene Autorenaufträge betreffen freigegebene Slots; reine Reviews
+erhalten dadurch keine Autoren- oder Übernahmebefugnis. Weder eine größere
+Provider-Ausgabegrenze noch ihre genaue Höhe ist über die gebundene
+SDK-Schnittstelle belegt. Ein abgebrochenes JSON bleibt Fehlerevidence und
+wird nicht zum WorkerResult ergänzt.
 
 `node src/cli.ts models` fragt den Katalog ausschließlich lesend ab.
 `node src/cli.ts inspect-execution` zeigt die aufgelösten Rollenwerte.
@@ -437,6 +447,20 @@ Prüf- und Rückgabeaufträge dürfen nicht hinter immer neuen Entwürfen
 verhungern; umgekehrt ersetzt eine lange Prüfung nicht die weitere
 Ideenarbeit. Wiederholter Leerlauf trotz verfügbarer Arbeit ist ein Fehler
 der Vergabe und erhält einen konkreten Ursachenfix.
+
+Die tasklokalen Codes `AGENT_STREAM_ERROR`, `AGENT_TURN_FAILED`,
+`INCOMPLETE_AGENT_TURN` und `TASK_TIMEOUT` lassen den betroffenen Auftrag
+sichtbar fehlgeschlagen. Seine Originalantwort, Teilantwort und
+Verbrauchsnachweise bleiben erhalten. Nur sein Abhängigkeitszweig wartet;
+unabhängige Aufgaben, Abnahmen und freigegebener Nachschub laufen weiter.
+Ein fehlgeschlagener Abnehmer wird nicht durch einen automatisch neu
+erzeugten Prüfer ersetzt. Wiederholung erfolgt ausdrücklich; es gibt keine
+stille Annahme, automatische Wiederholung oder neue Arbeitsrunde. Bleiben
+ausschließlich lokal blockierte Zweige übrig, zeigt der Lauf den konkreten
+Holdgrund und gibt den gemeinsamen Inhaltscheckpoint nicht frei. Unbekannte
+Fehler und Integritäts-, Quellen-, Input-, Lease- oder Speicherfehler bleiben
+globale Stopgründe. Ein SDK-Abort gilt nur bei exakt nachgewiesenem eigenen
+Deadline-Signal mit derselben Ursache als `TASK_TIMEOUT`.
 
 Der Leitstand trennt importierte Ideen, eingereichte Entwürfe, angenommene
 Designfassungen, regelgeprüfte Fassungen, Implementierungen und belegte

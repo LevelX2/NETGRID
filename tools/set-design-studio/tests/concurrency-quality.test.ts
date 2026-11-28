@@ -363,6 +363,298 @@ function errorCode(code: string) {
     error instanceof StudioError && error.code === code;
 }
 
+for (const [code, message] of [
+  [
+    "AGENT_STREAM_ERROR",
+    "Incomplete response returned, reason: max_output_tokens",
+  ],
+  [
+    "AGENT_TURN_FAILED",
+    "Provider konnte diesen einzelnen Turn nicht abschließen.",
+  ],
+  [
+    "INCOMPLETE_AGENT_TURN",
+    "Agentenaufruf ohne vollständiges Ergebnis und Verbrauchsnachweis.",
+  ],
+  ["TASK_TIMEOUT", "Zeitfenster des Agentenauftrags überschritten."],
+])
+  test(`Lokaler Workerfehler ${code} hält nur seinen Zweig und keine unabhängigen Projektjobs an`, (t) => {
+    const { store } = fixture(t);
+    prepareWork(store);
+    let failed = claim(store);
+    for (
+      let i = 0;
+      !designerRoles.includes(failed.task.roleId) && i < 30;
+      i++
+    ) {
+      finish(store, failed);
+      failed = claim(store);
+    }
+    assert.ok(designerRoles.includes(failed.task.roleId));
+    store.updateWorker(
+      failed.task.id,
+      failed.task.attemptToken!,
+      "session",
+      randomUUID(),
+    );
+    const original = store.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+      .get(failed.task.id)!.value;
+    const raw = '{"summary":"Nicht abgeschlossene Antwort';
+    const failure = new WorkerFailure(
+      new StudioError(code!, message!, 502),
+      { usage: { ...usage }, source: "session_counters", complete: false },
+      null,
+      { response: raw, execution: null },
+    );
+    store.fail(failed.task.id, failed.task.attemptToken!, failure);
+    assert.equal(store.snapshot().run!.status, "running");
+    assert.equal(store.snapshot().setProject!.status, "active");
+    const runId = store.snapshot().run!.id;
+    const finishedIndependent = new Set<string>();
+    for (let i = 0; i < 100; i++) {
+      store.advanceProject();
+      const next = store.claim({ fixture: "task-local-failure" });
+      if (!next) break;
+      assert.notEqual(
+        next.task.id,
+        failed.task.id,
+        "Keine automatische Wiederholung.",
+      );
+      assert.equal(
+        store.dependsTransitivelyOn(
+          store.snapshot().tasks,
+          next.task,
+          failed.task.id,
+        ),
+        false,
+      );
+      if (designerRoles.includes(next.task.roleId))
+        finishedIndependent.add(next.task.id);
+      finish(store, next);
+    }
+    assert.equal(
+      finishedIndependent.size,
+      2,
+      "Beide unabhängigen Autorenpakete werden tatsächlich vergeben.",
+    );
+    const snapshot = store.snapshot();
+    const retained = snapshot.tasks.find((task) => task.id === failed.task.id)!;
+    assert.equal(retained.status, "failed");
+    assert.equal(retained.attempt, 1);
+    assert.equal(retained.result, null);
+    assert.equal(retained.acceptance, null);
+    assert.deepEqual(retained.error, { code, message });
+    assert.deepEqual(retained.usage, usage);
+    const descendants = snapshot.tasks.filter((task) =>
+      store.dependsTransitivelyOn(snapshot.tasks, task, failed.task.id),
+    );
+    assert.equal(descendants.length, 3);
+    assert.ok(
+      descendants.every(
+        (task) => task.status === "queued" && task.attempt === 0,
+      ),
+    );
+    assert.equal(snapshot.run!.id, runId);
+    assert.equal(
+      snapshot.run!.status,
+      "running",
+      "Auch der Leerlaufcheckpoint darf den lokalen Fehler nicht global hochziehen.",
+    );
+    assert.match(snapshot.run!.reason!, /Lokale Workerfehler/);
+    assert.ok(snapshot.run!.reason!.includes(failed.task.id));
+    assert.equal(snapshot.setProject!.status, "active");
+    assert.equal(
+      snapshot.setProject!.counts.cards,
+      0,
+      "Kein vorzeitiger gemeinsamer Inhaltscheckpoint.",
+    );
+    const persisted = store.db
+      .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+      .get(failed.task.id)!.value;
+    const outcome = JSON.parse(String(persisted));
+    assert.equal(outcome.status, "failed");
+    assert.equal(outcome.inputHash, failed.task.inputHash);
+    assert.equal(outcome.rejectedSdkSubmission.response, raw);
+    assert.deepEqual(outcome.error, retained.error);
+    const count = snapshot.tasks.length;
+    for (let i = 0; i < 3; i++) {
+      assert.equal(store.claim({}), null);
+      assert.equal(store.advanceProject(), false);
+    }
+    store.fail(failed.task.id, failed.task.attemptToken!, failure);
+    assert.equal(store.snapshot().tasks.length, count);
+    assert.equal(
+      store.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+        .get(failed.task.id)!.value,
+      persisted,
+    );
+    assert.equal(
+      store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+        .get(failed.task.id)!.value,
+      original,
+    );
+  });
+
+test("Eine lokal fehlgeschlagene Abnahme reserviert ihre unveränderten Ziele bis zum ausdrücklichen Retry", (t) => {
+  const { store } = fixture(t);
+  prepareWork(store);
+  let author = claim(store);
+  for (let i = 0; !designerRoles.includes(author.task.roleId) && i < 30; i++) {
+    finish(store, author);
+    author = claim(store);
+  }
+  assert.ok(designerRoles.includes(author.task.roleId));
+  finish(store, author);
+  let review = claim(store);
+  for (let i = 0; review.task.roleId !== "review-acceptance" && i < 30; i++) {
+    finish(store, review);
+    review = claim(store);
+  }
+  assert.equal(review.task.roleId, "review-acceptance");
+  assert.deepEqual(review.task.reviewOf, [author.task.id]);
+  store.fail(
+    review.task.id,
+    review.task.attemptToken!,
+    new StudioError(
+      "AGENT_STREAM_ERROR",
+      "Providerabbruch dieser Abnahme.",
+      502,
+    ),
+  );
+  const original = store.db
+    .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+    .get(review.task.id)!.value;
+  for (let i = 0; i < 100; i++) {
+    store.advanceProject();
+    const next = store.claim({});
+    if (!next) break;
+    assert.notEqual(next.task.id, review.task.id);
+    assert.ok(
+      !next.task.reviewOf.includes(author.task.id),
+      "Kein stiller Ersatzprüfer.",
+    );
+    assert.equal(
+      store.dependsTransitivelyOn(
+        store.snapshot().tasks,
+        next.task,
+        author.task.id,
+      ),
+      false,
+    );
+    finish(store, next);
+  }
+  assert.equal(store.snapshot().run!.status, "running");
+  assert.equal(store.snapshot().setProject!.status, "active");
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === author.task.id)!.status,
+    "submitted",
+  );
+  assert.equal(
+    store
+      .snapshot()
+      .tasks.filter((task) => task.reviewOf.includes(author.task.id)).length,
+    1,
+  );
+  assert.equal(
+    store
+      .snapshot()
+      .tasks.filter(
+        (task) =>
+          designerRoles.includes(task.roleId) && task.status === "accepted",
+      ).length,
+    2,
+  );
+  command(store, "retry", { taskId: review.task.id });
+  const retry = claim(store);
+  assert.equal(retry.task.id, review.task.id);
+  assert.equal(retry.task.attempt, 2);
+  finish(store, retry);
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === author.task.id)!.status,
+    "accepted",
+  );
+  assert.equal(
+    store.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+      .get(review.task.id)!.value,
+    original,
+  );
+  const descendant = claim(store);
+  assert.equal(
+    store.dependsTransitivelyOn(
+      store.snapshot().tasks,
+      descendant.task,
+      author.task.id,
+    ),
+    true,
+  );
+});
+
+test("Pause und Controllerneustart wiederholen einen lokalen SDK-Fehler nicht und erlauben ausdrückliche unabhängige Fortsetzung", (t) => {
+  const setup = fixture(t);
+  const { store } = setup;
+  prepareWork(store);
+  const failed = claim(store);
+  store.fail(
+    failed.task.id,
+    failed.task.attemptToken!,
+    new StudioError("AGENT_TURN_FAILED", "Einzelner Providerfehler.", 502),
+  );
+  command(store, "pause_project", { reason: "Kontrollierter Neustart." });
+  store.close();
+  const reopened = setup.open();
+  assert.equal(reopened.claim({}), null, "Neustart ist kein Autostart.");
+  assert.equal(reopened.snapshot().setProject!.status, "paused");
+  command(reopened, "start_project");
+  const next = claim(reopened);
+  assert.notEqual(next.task.id, failed.task.id);
+  assert.equal(
+    reopened.snapshot().tasks.find((task) => task.id === failed.task.id)!
+      .status,
+    "failed",
+  );
+  assert.equal(
+    reopened.snapshot().tasks.find((task) => task.id === failed.task.id)!
+      .attempt,
+    1,
+  );
+});
+
+for (const code of [
+  "SOURCE_CHANGED",
+  "INPUT_CHANGED",
+  "EXECUTION_MISMATCH",
+  "REVIEW_ORIGINAL_RESULT_MISMATCH",
+  "LOST_CONTROLLER_LEASE",
+  "WORKER_FAILED",
+])
+  test(`Harter Fehler ${code} bleibt trotz lokaler Workerfehlerbehandlung ein globaler Stopp`, (t) => {
+    const { store } = fixture(t);
+    prepareWork(store);
+    const failed = claim(store);
+    store.fail(
+      failed.task.id,
+      failed.task.attemptToken!,
+      new WorkerFailure(
+        new StudioError(
+          code,
+          "Bindung oder Infrastruktur nicht vertrauenswürdig.",
+          409,
+        ),
+        null,
+      ),
+    );
+    assert.equal(store.snapshot().run!.status, "attention");
+    assert.equal(store.snapshot().setProject!.status, "attention");
+    assert.equal(store.claim({}), null);
+    store.advanceProject();
+    assert.equal(store.snapshot().run!.status, "attention");
+    assert.ok(store.snapshot().tasks.some((task) => task.status === "queued"));
+  });
+
 test("Eine manuelle Runde vergibt sechs echte Claims und keinen siebten", (t) => {
   const { store } = fixture(t);
   for (const concurrency of [0, 7, 1.5, "6", null])
@@ -633,6 +925,7 @@ class DeferredTeam implements AgentAdapter {
     input: AgentInput;
     signal: AbortSignal;
     resolve: (output: WorkerOutput) => void;
+    reject: (error: unknown) => void;
   }> = [];
   execute(
     input: AgentInput,
@@ -642,7 +935,7 @@ class DeferredTeam implements AgentAdapter {
   ): Promise<WorkerOutput> {
     callbacks.session(randomUUID());
     return new Promise((resolve, reject) => {
-      this.entries.push({ input, signal, resolve });
+      this.entries.push({ input, signal, resolve, reject });
       signal.addEventListener("abort", () => reject(signal.reason), {
         once: true,
       });
@@ -654,6 +947,147 @@ async function until(predicate: () => boolean) {
     await new Promise<void>((resolve) => setImmediate(resolve));
   assert.ok(predicate());
 }
+
+test("Der Controller vergibt nach einem lokalen SDK-Abbruch neue unabhängige Arbeit ohne aktive Kollegen abzubrechen", async (t) => {
+  const { store } = fixture(t);
+  prepareWork(store);
+  command(store, "set_project_concurrency", { concurrency: 2 });
+  const team = new DeferredTeam();
+  const controller = new StudioController(store, team, repository);
+  try {
+    controller.tick();
+    assert.equal(team.entries.length, 2);
+    const failedId = team.entries[0]!.input.task.id;
+    team.entries[0]!.reject(
+      new WorkerFailure(
+        new StudioError("AGENT_STREAM_ERROR", "max_output_tokens", 502),
+        null,
+      ),
+    );
+    await until(() => controller.active.size === 1);
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === failedId)!.status,
+      "failed",
+    );
+    controller.tick();
+    assert.equal(team.entries.length, 3);
+    assert.equal(controller.active.size, 2);
+    assert.notEqual(team.entries[2]!.input.task.id, failedId);
+    assert.ok(team.entries.every((entry) => !entry.signal.aborted));
+    assert.equal(controller.fatal, null);
+    assert.equal(store.snapshot().setProject!.status, "active");
+  } finally {
+    await controller.stop();
+  }
+});
+
+test("Nur der an die eigene Deadline gebundene SDK-Abort erhält TASK_TIMEOUT und bewahrt seinen Verbrauch und Rohbeleg", async (t) => {
+  const { store } = fixture(t);
+  prepareWork(store);
+  const adapter: AgentAdapter = {
+    execute(_input, _session, callbacks, signal) {
+      callbacks.session(randomUUID());
+      return new Promise((_resolve, reject) => {
+        signal.addEventListener(
+          "abort",
+          () => {
+            const aborted = new Error("The operation was aborted", {
+              cause: signal.reason,
+            });
+            aborted.name = "AbortError";
+            reject(
+              new WorkerFailure(
+                aborted,
+                {
+                  usage: { ...usage },
+                  source: "session_counters",
+                  complete: false,
+                },
+                null,
+                { response: "Unvollständiger Timeoutbeleg", execution: null },
+              ),
+            );
+          },
+          { once: true },
+        );
+      });
+    },
+  };
+  const controller = new StudioController(store, adapter, repository);
+  try {
+    controller.tick();
+    const [id, abort] = [...controller.active.entries()][0]!;
+    abort.abort(
+      new StudioError(
+        "TASK_TIMEOUT",
+        "Zeitfenster dieses Auftrags überschritten.",
+      ),
+    );
+    await until(() => !controller.active.has(id));
+    const failed = store.snapshot().tasks.find((task) => task.id === id)!;
+    assert.equal(failed.error!.code, "TASK_TIMEOUT");
+    assert.equal(failed.status, "failed");
+    assert.deepEqual(failed.usage, usage);
+    const outcome = JSON.parse(
+      String(
+        store.db
+          .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+          .get(id)!.value,
+      ),
+    );
+    assert.equal(
+      outcome.rejectedSdkSubmission.response,
+      "Unvollständiger Timeoutbeleg",
+    );
+    assert.equal(store.snapshot().run!.status, "running");
+    assert.equal(controller.fatal, null);
+  } finally {
+    await controller.stop();
+  }
+});
+
+test("Ein echter Speicherkonflikt bleibt auch bei einem SDK-Abbruch für den Controller fatal", async (t) => {
+  const { store } = fixture(t);
+  prepareWork(store);
+  command(store, "set_project_concurrency", { concurrency: 1 });
+  const team = new DeferredTeam();
+  const controller = new StudioController(store, team, repository);
+  try {
+    controller.tick();
+    const id = team.entries[0]!.input.task.id;
+    const original = JSON.stringify({ status: "submitted", result: result() });
+    store.db
+      .prepare("INSERT INTO outputs(taskId,attempt,value) VALUES(?,1,?)")
+      .run(id, original);
+    team.entries[0]!.reject(
+      new WorkerFailure(
+        new StudioError("AGENT_STREAM_ERROR", "Lokaler Providerfehler", 502),
+        null,
+      ),
+    );
+    await until(() => controller.fatal !== null);
+    assert.equal(
+      (controller.fatal as StudioError).code,
+      "ATTEMPT_OUTCOME_CONFLICT",
+    );
+    assert.equal(controller.stopped, true);
+    controller.tick();
+    assert.equal(team.entries.length, 1);
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === id)!.status,
+      "running",
+      "Die fehlgeschlagene Transaktion schreibt keinen Ersatzstand.",
+    );
+    assert.equal(
+      store.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=1")
+        .get(id)!.value,
+      original,
+    );
+  } finally {
+    await controller.stop();
+  }
+});
 test("Der echte Controller startet sechs getrennte Sitzungen; Senken drainiert ohne Abbruch", async (t) => {
   const { store } = fixture(t);
   prepareWork(store);
@@ -712,6 +1146,71 @@ function prepareApprovedReserve(store: StudioStore) {
   assert.equal(store.workflow()!.workReserve!.status, "approved");
   assert.ok(store.workflow()!.workReserve!.approval);
 }
+
+test("Ein lokaler SDK-Abbruch im echten freigegebenen Vorrat blockiert keine anderen Pakete, Abnahmen oder Nachschub", (t) => {
+  const { store } = fixture(t, 24);
+  prepareApprovedReserve(store);
+  store.advanceProject();
+  let failed = claim(store);
+  for (let i = 0; !failed.task.workflow?.reservePackageKey && i < 50; i++) {
+    finish(store, failed);
+    store.advanceProject();
+    failed = claim(store);
+  }
+  assert.ok(failed.task.workflow?.reservePackageKey);
+  const dispatched = store.workflow()!.workReserve!.dispatches.length;
+  store.fail(
+    failed.task.id,
+    failed.task.attemptToken!,
+    new StudioError(
+      "AGENT_STREAM_ERROR",
+      "Incomplete response returned, reason: max_output_tokens",
+      502,
+    ),
+  );
+  let authors = 0,
+    approvals = 0;
+  for (let i = 0; i < 250; i++) {
+    store.advanceProject();
+    const next = store.claim({});
+    if (!next) break;
+    assert.notEqual(next.task.id, failed.task.id);
+    assert.equal(
+      store.dependsTransitivelyOn(
+        store.snapshot().tasks,
+        next.task,
+        failed.task.id,
+      ),
+      false,
+    );
+    if (designerRoles.includes(next.task.roleId)) authors++;
+    if (next.task.roleId === "review-acceptance") approvals++;
+    finish(store, next);
+  }
+  assert.ok(authors >= 6, "Weitere echte Autorenpakete werden vergeben.");
+  assert.ok(approvals >= 6, "Unabhängige Abnahmen bleiben ausführbar.");
+  assert.ok(
+    store.workflow()!.workReserve!.dispatches.length > dispatched,
+    "Abgeschlossene unabhängige Pakete geben weiter Nachschub frei.",
+  );
+  const tasks = store.snapshot().tasks;
+  assert.equal(
+    tasks.find((task) => task.id === failed.task.id)!.status,
+    "failed",
+  );
+  assert.ok(
+    tasks
+      .filter((task) =>
+        store.dependsTransitivelyOn(tasks, task, failed.task.id),
+      )
+      .every((task) => task.status === "queued" && task.attempt === 0),
+  );
+  assert.equal(store.snapshot().run!.status, "running");
+  assert.equal(store.snapshot().setProject!.status, "active");
+  assert.equal(store.snapshot().setProject!.counts.cards, 0);
+  assert.equal(store.claim({}), null);
+  assert.equal(store.advanceProject(), false);
+});
 
 test("Ein technisch gesperrter Vorratsautor lässt andere Pakete weiterarbeiten und kann nach Runtimekorrektur gebunden wiederholt werden", (t) => {
   const setup = fixture(t, 24),
