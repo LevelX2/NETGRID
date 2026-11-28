@@ -1,5 +1,6 @@
 import type { PlayerView } from "../../lib/presented-player-view";
 import { runHeaderTargetLabel } from "./run-header";
+import { ZoneIdentityIcon, serverZoneIdentityIconKind } from "./ZoneFrame";
 
 /** Two single-line rows; the phase remains visible when the server is long. */
 export function RunTimelineHeading({
@@ -22,7 +23,15 @@ export function RunTimelineHeading({
   return (
     <>
       <strong className="runTimelineTitle" title={title}>
-        <span>{serverLabel}</span>
+        {view.run ? (
+          <ZoneIdentityIcon
+            side="corp"
+            kind={serverZoneIdentityIconKind(view.run.attackedServerId)}
+            label={serverLabel}
+            className="runTimelineServerIcon"
+          />
+        ) : null}
+        <span className="runTimelineServerLabel">{serverLabel}</span>
         <small> · {phaseLabel}</small>
       </strong>
       {detail ? (

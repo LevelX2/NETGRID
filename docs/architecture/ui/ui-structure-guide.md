@@ -77,6 +77,9 @@ Beschriftungen sind linksbündig, Kosten bleiben rechts. Überschrift und
 Auto-pass bleiben zentriert.
 Der Kopf bleibt auf zwei einzeilige Textreihen begrenzt: Server und aktuelle
 Stufe, darunter ICE-Position und bekannter Name über die volle Breite.
+Vor dem Servernamen steht zusätzlich zum Run-Symbol das vorhandene
+Fort-Symbol für HQ, R&D, Archives oder einen Remote. Es folgt dem aktuellen
+`attackedServerId` aus dem PlayerView und bleibt bei langen Namen sichtbar.
 Bei Movement bezeichnet ein vorangestellter Pfeil das nächste Ziel; erst
 Approach ist die Annäherung mit ICE-Rezfenster. Lange Servernamen werden vor
 der stets sichtbaren Phase gekürzt.
