@@ -3,7 +3,7 @@
   "catalogId": "netgrid-standard-decks-1.0.0",
   "version": "1.0.0",
   "status": "active",
-  "curatedAt": "2026-11-20",
+  "curatedAt": "2026-11-28",
   "decks": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -2154,7 +2154,7 @@
     },
     {
       "standardDeckId": "standard_corp_salazar_toll_road",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "status": "active",
       "name": "Salazar Toll Road",
       "side": "corp",
@@ -2206,14 +2206,18 @@
         },
         {
           "cardId": 103,
-          "quantity": 3
-        },
-        {
-          "cardId": 500,
           "quantity": 2
         },
         {
-          "cardId": 501,
+          "cardId": 457,
+          "quantity": 1
+        },
+        {
+          "cardId": 493,
+          "quantity": 2
+        },
+        {
+          "cardId": 500,
           "quantity": 2
         },
         {
@@ -2222,7 +2226,11 @@
         },
         {
           "cardId": 508,
-          "quantity": 2
+          "quantity": 1
+        },
+        {
+          "cardId": 564,
+          "quantity": 1
         },
         {
           "cardId": 575,
@@ -2234,17 +2242,17 @@
         },
         {
           "cardId": 582,
-          "quantity": 1
+          "quantity": 2
         },
         {
-          "cardId": 583,
-          "quantity": 2
+          "cardId": 128,
+          "quantity": 1
         }
       ],
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_salazar_toll_road",
-        "sourceDeckVersion": "1.1.0-strategy-legal-2026-08-20"
+        "sourceDeckVersion": "1.2.0-human-playtest-2026-11-28"
       }
     },
     {
