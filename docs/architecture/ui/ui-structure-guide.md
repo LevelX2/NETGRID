@@ -200,8 +200,12 @@ jeweilige Kartenfläche an.
 
 Bei wenig Platz rücken die Handkarten im HQ zusammen. Reicht die Breite für
 Hand, Root und ICE nebeneinander nicht aus, brechen die Bereiche innerhalb
-des Serverrahmens um. Ein ICE-Stapel, der selbst zu breit ist, lässt sich
-innerhalb seines Bereichs horizontal scrollen.
+des Serverrahmens um. Serverrahmen und ICE-Bereich richten ihre Wunschbreite
+nach dem Inhalt und bleiben auf die verfügbare Brettbreite begrenzt. Auch
+ab sieben ICE gibt es keine zusätzliche feste Breitenbegrenzung. Nach einem
+Umbruch steht dem ICE-Bereich die Breite der neuen Zeile zur Verfügung.
+Erst wenn der ICE-Stapel selbst dort zu breit ist, lässt er sich innerhalb
+seines Bereichs horizontal scrollen.
 
 Die lokalisierte Chronik übernimmt den öffentlichen
 Inside-Job-Bypass samt ICE-Identität auch aus dem zugehörigen Rez-Pass-Event.

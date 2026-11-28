@@ -8726,10 +8726,6 @@ section[data-testid="legal-actions"].cueHighlight {
   max-width: 100%;
 }
 
-.pairedServerLane:has(> .scrollableIceLane) {
-  max-width: calc(430px * var(--lane-card-scale, 1));
-}
-
 .pairedServerLane .lane {
   width: fit-content;
   max-width: 100%;
