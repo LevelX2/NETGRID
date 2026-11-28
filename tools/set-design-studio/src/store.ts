@@ -793,9 +793,9 @@ export class StudioStore {
     ensure(
       Number.isInteger(concurrency) &&
         Number(concurrency) >= 1 &&
-        Number(concurrency) <= 3,
+        Number(concurrency) <= 6,
       "INVALID_LIMITS",
-      "Setauftragsparallelität muss 1 bis 3 betragen.",
+      "Setauftragsparallelität muss 1 bis 6 betragen.",
     );
     const project = this.projects.createProject(randomUUID(), {
       title: payload.title,
@@ -908,6 +908,24 @@ export class StudioStore {
       "Dieser Setauftrag ist bereits beendet.",
       409,
     );
+    if (command === "set_project_concurrency") {
+      ensure(
+        Number.isInteger(payload.concurrency) &&
+          Number(payload.concurrency) >= 1 &&
+          Number(payload.concurrency) <= 6,
+        "INVALID_LIMITS",
+        "Setauftragsparallelität muss 1 bis 6 betragen.",
+      );
+      workflow.concurrency = Number(payload.concurrency);
+      state.run.limits.concurrency = workflow.concurrency;
+      this.saveWorkflow(workflow);
+      this.event(
+        "project.concurrency_changed",
+        null,
+        `Parallelität auf ${workflow.concurrency} gesetzt; laufende Aufträge dürfen auslaufen.`,
+      );
+      return;
+    }
     if (command === "start_project") {
       ensure(
         ["paused", "attention"].includes(workflow.status),
@@ -2275,7 +2293,7 @@ export class StudioStore {
     );
     const input = value as Record<string, unknown>;
     for (const [key, min, max] of [
-      ["concurrency", 1, 3],
+      ["concurrency", 1, 6],
       ["maxTasks", 1, 100],
       ["maxMinutes", 1, 2880],
     ] as const) {
@@ -2333,9 +2351,12 @@ export class StudioStore {
       const workflow = this.workflow();
       if (input.command === "create_project") this.createProject(state, p);
       else if (
-        ["start_project", "pause_project", "cancel_project"].includes(
-          input.command,
-        )
+        [
+          "start_project",
+          "pause_project",
+          "cancel_project",
+          "set_project_concurrency",
+        ].includes(input.command)
       )
         this.projectControl(state, input.command, p);
       else if (
@@ -3099,9 +3120,21 @@ export class StudioStore {
             ),
           ),
       );
-      if (!task && !tasks.some((t) => t.status === "running")) {
+      if (!task) {
+        const reservedForReview = new Set(
+          tasks
+            .filter(
+              (candidate) =>
+                candidate.roleId === "review-acceptance" &&
+                ["queued", "running"].includes(candidate.status),
+            )
+            .flatMap((candidate) => candidate.reviewOf),
+        );
         const submitted = tasks.filter(
-          (t) => t.roleId !== "review-acceptance" && t.status === "submitted",
+          (t) =>
+            t.roleId !== "review-acceptance" &&
+            t.status === "submitted" &&
+            !reservedForReview.has(t.id),
         );
         // A project review covers one explicit card package. Different type
         // packs retain their full original evidence in separate review jobs.

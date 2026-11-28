@@ -196,6 +196,7 @@ export type Command = {
     | "start_project"
     | "pause_project"
     | "cancel_project"
+    | "set_project_concurrency"
     | "start"
     | "pause"
     | "cancel"
@@ -207,9 +208,10 @@ export type Command = {
   // Project commands use the same revision/CSRF/idempotency contract.
   payload: Record<string, unknown>;
 };
-// create_run: {name, limits:{concurrency:1..3,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
+// create_run: {name, limits:{concurrency:1..6,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
 // start:{}; pause/cancel:{reason?:string}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
 // review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId}; comment:{cardId:null|string,text}
 // reconcile_usage:{taskId}; only a stored failed first attempt, counters are read server-side.
-// create_project:{macroRunId,title:{de,en},goal,concurrency?:1..3}; creates paused.
+// create_project:{macroRunId,title:{de,en},goal,concurrency?:1..6}; creates paused.
 // start_project:{}; pause_project/cancel_project:{reason?:string}.
+// set_project_concurrency:{concurrency:1..6}; applies to new claims, active work drains.
