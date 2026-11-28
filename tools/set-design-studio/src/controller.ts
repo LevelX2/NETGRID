@@ -82,7 +82,11 @@ export class StudioController {
     for (const [id, signal] of this.active)
       if (!current.tasks.some((t) => t.id === id && t.status === "running"))
         signal.abort();
-    for (let slot = this.active.size; slot < 3; slot++) {
+    for (
+      let slot = this.active.size;
+      slot < (current.run?.limits.concurrency ?? 0);
+      slot++
+    ) {
       const claim = this.store.claim(this.environment());
       if (!claim) break;
       const { task, input } = claim;
