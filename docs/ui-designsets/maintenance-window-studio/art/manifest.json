@@ -71,6 +71,20 @@
       "sha256": "74e1c5f0be171c921cbbaab47c2e26a09110ad52bc791a703c4b2ffd813c9fb7",
       "promptFile": "mw-r20-pit-crew-v1.prompt.txt",
       "brief": "Drei Techniker arbeiten gemeinsam an zwei unterscheidbaren Runnerwerkzeugen in einer improvisierten Werkstatt; im Hintergrund wartet der Runner auf den nächsten Einsatz. Warme bernsteinfarbene Arbeitsbeleuchtung vor Indigo-/Petrol-Stadtraum und sichtbarer Acryl-/Gouacheauftrag. Die Szene zeigt gemeinsame Reparatur und zeitliche Verfügbarkeit; sie legt keine endgültigen Reparaturkosten fest."
+    },
+    {
+      "id": "mw-r17-service-retainer-v1",
+      "cardId": "card:mw-r17",
+      "title": {
+        "de": "Servicepauschale",
+        "en": "Service Retainer"
+      },
+      "artifactHash": "64b8e884c49b87c497b00c8670fbce0aa047dd3043b4618ada4e249535225bc2",
+      "status": "draft",
+      "file": "mw-r17-service-retainer-v1.png",
+      "sha256": "b6d0c5361455cd8580f4bac5cf7a921c9d147cd5aba3f2d00e827ca701bcf326",
+      "promptFile": "mw-r17-service-retainer-v1.prompt.txt",
+      "brief": "Eine unabhängige Wartungsfachkraft gibt einem Stammkunden an einem kleinen Servicefenster sein gewartetes Cyberdeck zurück und erhält einen unbeschrifteten Kredittoken. Warmes Morgen- und Werklicht trennt die ruhige Dienstleistung von Indigo- und Petroltiefen der improvisierten Stadtinfrastruktur. Kleine regelmäßige Einnahmen aus einer verlässlichen Kundenbeziehung; keine Geldmenge oder Spielzahl im Bild."
     }
   ]
 }
