@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 import { StudioStore } from "../src/store.ts";
 import type { Card, Command, Role } from "../src/contracts.ts";
 import type { SourceBundle } from "../src/sources.ts";
-import type { WorkerOutput } from "../src/adapter.ts";
+import { WorkerFailure, type WorkerOutput } from "../src/adapter.ts";
+import { StudioError } from "../src/validation.ts";
+import { StudioController } from "../src/controller.ts";
 
 const roles: Role[] = [
   "coordinator",
@@ -113,6 +116,7 @@ function fixture(t: TestContext) {
   });
   const store = open();
   return {
+    temporary,
     store,
     open,
     advance: (milliseconds: number) => {
@@ -168,6 +172,301 @@ function accept(store: StudioStore, taskId: string) {
       "Der beauftragte begrenzte Prüfpfad wird im Test unabhängig angenommen.",
   });
 }
+
+test("Ein abgewiesenes Ergebnis behält SDK-Verbrauch und Originalfehler genau einmal", (t) => {
+  const { store } = fixture(t);
+  create(store, { tokenBudget: 1000 });
+  enqueue(store);
+  command(store, "start");
+  const first = claim(store);
+  const failure = new WorkerFailure(
+    new StudioError("INVALID_RESULT", "Ungültige fachliche Antwort", 422),
+    {
+      usage: output().usage,
+      source: "sdk_turn",
+      complete: true,
+    },
+  );
+  store.fail(first.task.id, first.task.attemptToken!, failure);
+  store.fail(first.task.id, first.task.attemptToken!, failure);
+  assert.deepEqual(store.snapshot().run!.usage, output().usage);
+  assert.deepEqual(store.snapshot().tasks[0]!.error, {
+    code: "INVALID_RESULT",
+    message: "Ungültige fachliche Antwort",
+  });
+  assert.deepEqual(store.snapshot().usageCoverage, {
+    complete: true,
+    activeTasks: 0,
+    unmeasuredAttempts: 0,
+    partialAttempts: 0,
+  });
+  command(store, "retry", { taskId: first.task.id });
+  const second = claim(store);
+  assert.equal(second.task.usage, null);
+  store.finish(second.task.id, second.task.attemptToken!, output());
+  assert.deepEqual(store.snapshot().run!.usage, {
+    input: 40,
+    cached: 10,
+    output: 20,
+  });
+  const records = store.db
+    .prepare("SELECT value FROM outputs WHERE taskId=? ORDER BY attempt")
+    .all(first.task.id) as { value: string }[];
+  assert.equal(records.length, 2);
+  assert.equal(JSON.parse(records[0]!.value).error.code, "INVALID_RESULT");
+  assert.deepEqual(JSON.parse(records[0]!.value).usageEvidence, {
+    source: "sdk_turn",
+    complete: true,
+  });
+});
+
+test("Der Controller bewahrt abgeschlossene SDK-Mengen auch bei einer Ablehnung durch den Store", async (t) => {
+  const { store } = fixture(t);
+  create(store);
+  const task = enqueue(store);
+  command(store, "start");
+  const completed = output();
+  completed.result.reviewDecisions = [
+    {
+      taskId: task.id,
+      inputHash: "a".repeat(64),
+      decision: "accept",
+      reason: "Unzulässige Selbstannahme",
+    },
+  ];
+  const controller = new StudioController(
+    store,
+    {
+      async execute() {
+        return completed;
+      },
+    },
+    fileURLToPath(new URL("../../../", import.meta.url)),
+  );
+  controller.tick();
+  for (let attempts = 0; controller.active.size && attempts < 100; attempts++)
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(controller.active.size, 0);
+  assert.equal(controller.fatal, null);
+  assert.equal(
+    store.snapshot().tasks[0]!.error!.code,
+    "UNAUTHORIZED_REVIEW_DECISION",
+  );
+  assert.deepEqual(store.snapshot().run!.usage, completed.usage);
+  assert.equal(store.snapshot().usageCoverage.complete, true);
+});
+
+test("Ein verspäteter Worker eines abgebrochenen Laufs stoppt oder belastet keinen Folgelauf", async (t) => {
+  const { store } = fixture(t);
+  create(store);
+  const oldTask = enqueue(store);
+  const oldRunId = store.snapshot().run!.id;
+  command(store, "start");
+  let deliver: (value: WorkerOutput) => void = () =>
+    assert.fail("Alter Worker wurde nicht gestartet");
+  let calls = 0;
+  const controller = new StudioController(
+    store,
+    {
+      async execute() {
+        calls++;
+        return calls === 1
+          ? await new Promise<WorkerOutput>((resolve) => {
+              deliver = resolve;
+            })
+          : output();
+      },
+    },
+    fileURLToPath(new URL("../../../", import.meta.url)),
+  );
+  controller.tick();
+  command(store, "cancel");
+  create(store);
+  const newTask = enqueue(store);
+  deliver(output());
+  for (let attempts = 0; controller.active.size && attempts < 100; attempts++)
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(controller.active.size, 0);
+  assert.equal(controller.fatal, null);
+  assert.equal(controller.stopped, false);
+  assert.deepEqual(store.snapshot().run!.usage, {
+    input: 0,
+    cached: 0,
+    output: 0,
+  });
+  assert.equal(store.runDetail(oldRunId).usageCoverage.unmeasuredAttempts, 1);
+  assert.throws(() => command(store, "retry", { taskId: oldTask.id }), {
+    code: "UNKNOWN_TASK",
+  });
+  command(store, "start");
+  controller.tick();
+  for (let attempts = 0; controller.active.size && attempts < 100; attempts++)
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === newTask.id)!.status,
+    "submitted",
+  );
+  assert.deepEqual(store.snapshot().run!.usage, output().usage);
+});
+
+for (const measured of [false, true])
+  test(`Unvollständiger Verbrauch sperrt eine numerische Grenze auch nach Wiederholung (${measured ? "vorläufig" : "unbekannt"})`, (t) => {
+    const { store } = fixture(t);
+    create(store, { tokenBudget: 1000 });
+    enqueue(store);
+    command(store, "start");
+    const first = claim(store);
+    store.fail(
+      first.task.id,
+      first.task.attemptToken!,
+      new WorkerFailure(
+        new Error("max_output_tokens"),
+        measured
+          ? {
+              usage: output().usage,
+              source: "session_counters",
+              complete: false,
+            }
+          : null,
+      ),
+    );
+    assert.deepEqual(store.snapshot().usageCoverage, {
+      complete: false,
+      activeTasks: 0,
+      unmeasuredAttempts: measured ? 0 : 1,
+      partialAttempts: measured ? 1 : 0,
+    });
+    command(store, "pause");
+    command(store, "retry", { taskId: first.task.id });
+    assert.throws(() => command(store, "start"), {
+      code: "TOKEN_USAGE_INCOMPLETE",
+    });
+    assert.equal(store.snapshot().tasks[0]!.status, "queued");
+    assert.equal(store.snapshot().usageCoverage.complete, false);
+  });
+
+test("Ohne Tokengrenze bleibt produktive Wiederholung erlaubt und der alte Fehlversuch sichtbar", (t) => {
+  const { store } = fixture(t);
+  create(store);
+  enqueue(store);
+  command(store, "start");
+  const first = claim(store);
+  store.fail(
+    first.task.id,
+    first.task.attemptToken!,
+    new WorkerFailure(new Error("Abbruch"), null, {
+      code: "SESSION_USAGE_MISSING",
+      message: "Kein Zähler belegt",
+    }),
+  );
+  command(store, "retry", { taskId: first.task.id });
+  const second = claim(store);
+  store.finish(second.task.id, second.task.attemptToken!, output());
+  assert.deepEqual(store.snapshot().run!.usage, output().usage);
+  assert.equal(store.snapshot().usageCoverage.unmeasuredAttempts, 1);
+  const oldRunId = store.snapshot().run!.id;
+  command(store, "cancel");
+  create(store);
+  assert.equal(store.snapshot().usageCoverage.complete, true);
+  assert.equal(store.runDetail(oldRunId).usageCoverage.unmeasuredAttempts, 1);
+});
+
+test("Abgebrochene und beim Neustart unterbrochene Aufrufe werden nicht als null Verbrauch ausgegeben", (t) => {
+  const { store, open } = fixture(t);
+  create(store);
+  enqueue(store);
+  command(store, "start");
+  claim(store);
+  command(store, "cancel");
+  assert.equal(store.snapshot().usageCoverage.unmeasuredAttempts, 1);
+  create(store);
+  enqueue(store);
+  command(store, "start");
+  claim(store);
+  store.close();
+  const reopened = open();
+  assert.equal(reopened.snapshot().tasks.at(-1)!.status, "stale");
+  assert.deepEqual(reopened.snapshot().usageCoverage, {
+    complete: false,
+    activeTasks: 0,
+    unmeasuredAttempts: 1,
+    partialAttempts: 0,
+  });
+});
+
+test("Erstabgleich liest gebundene Sitzungszähler und lässt keine Zahlen oder Doppelbuchung einschleusen", (t) => {
+  const { store, temporary } = fixture(t);
+  const codexHome = path.join(temporary, "codex-home");
+  mkdirSync(path.join(codexHome, "sessions"), { recursive: true });
+  const previousHome = process.env.CODEX_HOME;
+  process.env.CODEX_HOME = codexHome;
+  t.after(() => {
+    if (previousHome === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = previousHome;
+  });
+  create(store);
+  enqueue(store);
+  command(store, "start");
+  const first = claim(store);
+  const id = randomUUID();
+  const timestamp = first.task.startedAt!;
+  writeFileSync(
+    path.join(codexHome, "sessions", `rollout-${id}.jsonl`),
+    [
+      { type: "session_meta", timestamp, payload: { id, timestamp } },
+      {
+        type: "turn_context",
+        timestamp,
+        payload: { turn_id: randomUUID(), model: "fixture", effort: "high" },
+      },
+      {
+        type: "event_msg",
+        timestamp,
+        payload: {
+          type: "token_count",
+          info: {
+            total_token_usage: {
+              input_tokens: 100,
+              cached_input_tokens: 40,
+              output_tokens: 70,
+            },
+          },
+        },
+      },
+    ]
+      .map((value) => JSON.stringify(value))
+      .join("\n") + "\n",
+  );
+  store.updateWorker(first.task.id, first.task.attemptToken!, "session", id);
+  store.fail(
+    first.task.id,
+    first.task.attemptToken!,
+    new Error("Vorheriger ungemessener Fehler"),
+  );
+  command(store, "reconcile_usage", {
+    taskId: first.task.id,
+    usage: { input: 0, cached: 0, output: 0 },
+  });
+  assert.deepEqual(store.snapshot().run!.usage, {
+    input: 100,
+    cached: 40,
+    output: 70,
+  });
+  assert.equal(store.snapshot().usageCoverage.partialAttempts, 1);
+  assert.throws(
+    () => command(store, "reconcile_usage", { taskId: first.task.id }),
+    { code: "USAGE_ALREADY_RECORDED" },
+  );
+  assert.deepEqual(store.snapshot().run!.usage, {
+    input: 100,
+    cached: 40,
+    output: 70,
+  });
+  assert.equal(
+    store.snapshot().tasks[0]!.error!.message,
+    "Vorheriger ungemessener Fehler",
+  );
+});
 
 test("Befehlswiederholung ist idempotent und ein veralteter neuer Befehl verändert nichts", (t) => {
   const { store } = fixture(t);
@@ -246,7 +545,10 @@ test("Ein Folgelauf erhält vorherigen Lauf, Ergebnisse, Verbrauch und ursprüng
   const reopened = open(changed);
   assert.equal(reopened.snapshot().setBrief.hash, "brief-2");
   assert.equal(reopened.runDetail(originalRun.id).setBrief!.hash, "brief-1");
-  assert.equal(reopened.runDetail(originalRun.id).tasks[0]!.status, "submitted");
+  assert.equal(
+    reopened.runDetail(originalRun.id).tasks[0]!.status,
+    "submitted",
+  );
   assert.deepEqual(reopened.snapshot().previousRuns, [originalRun]);
 });
 

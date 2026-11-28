@@ -662,7 +662,28 @@ test("Eine fortgesetzte Sitzung erhält dieselben expliziten Optionen und ihren 
   const f = fixture(t);
   const id = randomUUID();
   temporaryCodexHome(t, f.home);
-  const file = sessionFile(f, id, [turn("requested-model", "high")]);
+  const file = sessionFile(f, id, [
+    {
+      type: "session_meta",
+      timestamp: "2026-11-28T09:00:00Z",
+      payload: { id, timestamp: "2026-11-28T09:00:00Z" },
+    },
+    turn("requested-model", "high"),
+    {
+      type: "event_msg",
+      timestamp: "2026-11-28T09:00:00Z",
+      payload: {
+        type: "token_count",
+        info: {
+          total_token_usage: {
+            input_tokens: 5,
+            cached_input_tokens: 0,
+            output_tokens: 3,
+          },
+        },
+      },
+    },
+  ]);
   let resumed: { id: string; options: ThreadOptions } | undefined;
   t.mock.method(
     Codex.prototype,
@@ -692,7 +713,28 @@ test("Eine wiederaufgenommene Sitzung darf ihren älteren gleichen Kontext nicht
   const f = fixture(t);
   temporaryCodexHome(t, f.home);
   const id = randomUUID();
-  const file = sessionFile(f, id, [turn("requested-model", "high")]);
+  const file = sessionFile(f, id, [
+    {
+      type: "session_meta",
+      timestamp: "2026-11-28T09:00:00Z",
+      payload: { id, timestamp: "2026-11-28T09:00:00Z" },
+    },
+    turn("requested-model", "high"),
+    {
+      type: "event_msg",
+      timestamp: "2026-11-28T09:00:00Z",
+      payload: {
+        type: "token_count",
+        info: {
+          total_token_usage: {
+            input_tokens: 5,
+            cached_input_tokens: 0,
+            output_tokens: 3,
+          },
+        },
+      },
+    },
+  ]);
   const checkpoint = executionCheckpoint(id);
   assert.throws(() => observeExecution(id, { afterByteOffset: checkpoint }), {
     code: "SESSION_EXECUTION_STALE",

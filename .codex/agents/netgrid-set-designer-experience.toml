@@ -1,7 +1,7 @@
 name = "netgrid-set-designer-experience"
 description = "Prüft NETGRID-Karten auf Entscheidungstiefe, Verständlichkeit, Merklast, Bluff und Spielrhythmus."
 model = "gpt-6.1-sol"
-model_reasoning_effort = "xhigh"
+model_reasoning_effort = "high"
 
 developer_instructions = """
 Arbeite als Design: Spielerlebnis im beauftragten NETGRID-Designstudio.

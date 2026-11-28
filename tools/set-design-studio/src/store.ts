@@ -12,8 +12,11 @@ import type {
   Snapshot,
   StudioEvent,
   Task,
+  UsageCoverage,
 } from "./contracts.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
+import { WorkerFailure } from "./adapter.ts";
+import { reconcileFirstAttemptUsage, type ObservedUsage } from "./execution.ts";
 import { hash, type SourceBundle } from "./sources.ts";
 import { buildReviewEvidence } from "./review-evidence.ts";
 import {
@@ -214,6 +217,56 @@ export class StudioStore {
       )
       .run(key, JSON.stringify(value));
   }
+  usageCoverage(tasks: Task[]): UsageCoverage {
+    const activeTasks = tasks.filter(
+      (task) => task.status === "running",
+    ).length;
+    let unmeasuredAttempts = 0;
+    let partialAttempts = 0;
+    if (tasks.length) {
+      const rows = this.db
+        .prepare(
+          `SELECT i.taskId,i.attempt,o.value FROM inputs i LEFT JOIN outputs o ON o.taskId=i.taskId AND o.attempt=i.attempt WHERE i.taskId IN (${tasks.map(() => "?").join(",")})`,
+        )
+        .all(...tasks.map((task) => task.id)) as {
+        taskId: string;
+        attempt: number;
+        value: string | null;
+      }[];
+      for (const row of rows) {
+        if (
+          tasks.some(
+            (task) =>
+              task.id === row.taskId &&
+              task.attempt === row.attempt &&
+              task.status === "running",
+          )
+        )
+          continue;
+        const outcome =
+          row.value === null
+            ? null
+            : (JSON.parse(row.value) as {
+                status?: string;
+                usage?: Task["usage"];
+                usageEvidence?: Task["usageEvidence"];
+              });
+        if (!outcome?.usage) unmeasuredAttempts++;
+        else if (
+          outcome.status === "failed" &&
+          outcome.usageEvidence?.complete !== true
+        )
+          partialAttempts++;
+      }
+    }
+    return {
+      complete:
+        activeTasks === 0 && unmeasuredAttempts === 0 && partialAttempts === 0,
+      activeTasks,
+      unmeasuredAttempts,
+      partialAttempts,
+    };
+  }
   event(
     type: string,
     taskId: string | null,
@@ -268,6 +321,9 @@ export class StudioStore {
       .prepare("SELECT * FROM events ORDER BY id DESC LIMIT 200")
       .all() as StudioEvent[];
     return {
+      usageCoverage: this.usageCoverage(
+        state.tasks.filter((task) => task.runId === state.run?.id),
+      ),
       previousRuns: state.previousRuns ?? [],
       revision: state.revision,
       serverTime: this.iso(),
@@ -362,6 +418,7 @@ export class StudioStore {
       }
     }
     return {
+      usageCoverage: this.usageCoverage(tasks),
       run,
       tasks,
       setBrief: firstInput
@@ -586,6 +643,12 @@ export class StudioStore {
             "Nur zurückgegebene, fehlgeschlagene oder veraltete Aufgaben können wiederholt werden.",
             409,
           );
+          if (
+            task.status === "failed" &&
+            task.attempt > 0 &&
+            task.startedAt !== null
+          )
+            this.recordFailedOutcome(task);
           ensure(
             !state.tasks.some(
               (t) =>
@@ -627,6 +690,29 @@ export class StudioStore {
             task.id,
             "Explizite Wiederholung eingeplant; vorherige Sitzung und Eingabebindung bleiben nachvollziehbar.",
           );
+        } else if (input.command === "reconcile_usage") {
+          const task = this.findTask(state, p.taskId);
+          ensure(
+            task.status === "failed" &&
+              task.attempt === 1 &&
+              task.sessionId &&
+              task.startedAt,
+            "USAGE_RECONCILIATION_NOT_ALLOWED",
+            "Nur der erste fehlgeschlagene Aufruf mit belegter Sitzung und Startzeit kann abgeglichen werden.",
+            409,
+          );
+          ensure(
+            task.usage === null,
+            "USAGE_ALREADY_RECORDED",
+            "Für diesen Versuch sind bereits Mengen erfasst; keine doppelte Buchung.",
+            409,
+          );
+          const observation = reconcileFirstAttemptUsage(
+            task.sessionId,
+            task.startedAt,
+          );
+          this.recordFailedUsage(state, task, observation);
+          this.recordFailedOutcome(task);
         } else if (input.command === "review") {
           const task = this.findTask(state, p.taskId);
           ensure(
@@ -960,6 +1046,17 @@ export class StudioStore {
   }
   assertBudget(state: State): void {
     const run = state.run!;
+    if (run.limits.tokenBudget !== null) {
+      const coverage = this.usageCoverage(
+        state.tasks.filter((task) => task.runId === run.id),
+      );
+      ensure(
+        coverage.unmeasuredAttempts === 0 && coverage.partialAttempts === 0,
+        "TOKEN_USAGE_INCOMPLETE",
+        "Aufrufversuche sind nicht vollständig vermessen. Ein numerisch begrenzter Lauf kann bis zur Klärung nicht fortgesetzt werden.",
+        409,
+      );
+    }
     ensure(
       run.activeMs < run.limits.maxMinutes * 60000,
       "TIME_LIMIT",
@@ -1158,6 +1255,9 @@ export class StudioStore {
       task.startedAt = this.iso();
       task.updatedAt = this.iso();
       task.lastActivityAt = this.iso();
+      task.usage = null;
+      delete task.usageEvidence;
+      task.usageDiagnostic = null;
       if (task.execution) task.execution.observed = null;
       task.leaseUntil = new Date(this.now() + 30000).toISOString();
       const dependencies = task.dependsOn.map((id) => {
@@ -1374,6 +1474,7 @@ export class StudioStore {
         );
       task.result = output.result;
       task.usage = output.usage;
+      task.usageEvidence = { source: "sdk_turn", complete: true };
       task.status = "submitted";
       task.attemptToken = null;
       task.leaseUntil = null;
@@ -1389,8 +1490,14 @@ export class StudioStore {
   }
   fail(taskId: string, token: string, error: unknown): void {
     this.transaction((state) => {
-      const task = this.findTask(state, taskId);
-      if (task.status !== "running" || task.attemptToken !== token) return;
+      const task = state.tasks.find((candidate) => candidate.id === taskId);
+      ensure(task, "UNKNOWN_TASK", "Unbekannter Auftrag.");
+      if (
+        task.runId !== state.run?.id ||
+        task.status !== "running" ||
+        task.attemptToken !== token
+      )
+        return;
       const message = (error instanceof Error ? error.message : String(error))
         .replace(/Bearer\s+\S+/gi, "Bearer [redigiert]")
         .slice(0, 8000);
@@ -1403,9 +1510,90 @@ export class StudioStore {
       task.leaseUntil = null;
       task.updatedAt = this.iso();
       this.event("task.failed", task.id, `${task.error.code}: ${message}`);
+      if (error instanceof WorkerFailure) {
+        task.usageDiagnostic = error.usageDiagnostic;
+        if (error.observedUsage)
+          this.recordFailedUsage(state, task, error.observedUsage);
+      }
+      this.recordFailedOutcome(task);
       if (task.roleId === "review-acceptance")
         this.holdReview(state, task, message);
     });
+  }
+  recordFailedUsage(
+    state: State,
+    task: Task,
+    observation: ObservedUsage,
+  ): void {
+    ensure(
+      task.usage === null,
+      "USAGE_ALREADY_RECORDED",
+      "Für diesen Versuch ist bereits Verbrauch gebucht.",
+      409,
+    );
+    for (const key of ["input", "cached", "output"] as const)
+      ensure(
+        Number.isSafeInteger(observation.usage[key]) &&
+          observation.usage[key] >= 0,
+        "INVALID_USAGE",
+        `Ungültiger beobachteter Verbrauch: ${key}.`,
+        422,
+      );
+    ensure(
+      observation.usage.cached <= observation.usage.input &&
+        ["sdk_turn", "session_counters"].includes(observation.source) &&
+        (observation.source === "sdk_turn"
+          ? observation.complete === true
+          : observation.complete === false),
+      "INVALID_USAGE",
+      "Beobachtete Verbrauchsquelle oder Vollständigkeit ist ungültig.",
+      422,
+    );
+    task.usage = structuredClone(observation.usage);
+    task.usageEvidence = {
+      source: observation.source,
+      complete: observation.complete,
+    };
+    task.updatedAt = this.iso();
+    state.run!.usage.input += observation.usage.input;
+    state.run!.usage.cached += observation.usage.cached;
+    state.run!.usage.output += observation.usage.output;
+    this.event(
+      "task.usage_observed",
+      task.id,
+      `Versuch ${task.attempt}: ${JSON.stringify(observation)}`,
+      task.cardId,
+    );
+  }
+  recordFailedOutcome(task: Task): void {
+    const row = this.db
+      .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=?")
+      .get(task.id, task.attempt) as { value: string } | undefined;
+    const value = JSON.stringify({
+      status: "failed",
+      attempt: task.attempt,
+      sessionId: task.sessionId,
+      startedAt: task.startedAt,
+      inputHash: task.inputHash,
+      error: task.error,
+      usage: task.usage,
+      usageEvidence: task.usageEvidence ?? null,
+      usageDiagnostic: task.usageDiagnostic ?? null,
+    });
+    if (row) {
+      ensure(
+        (JSON.parse(row.value) as { status?: string }).status === "failed",
+        "ATTEMPT_OUTCOME_CONFLICT",
+        "Ein bestätigtes Ergebnis darf nicht durch einen Fehlernachweis ersetzt werden.",
+        409,
+      );
+      this.db
+        .prepare("UPDATE outputs SET value=? WHERE taskId=? AND attempt=?")
+        .run(value, task.id, task.attempt);
+    } else
+      this.db
+        .prepare("INSERT INTO outputs(taskId,attempt,value) VALUES(?,?,?)")
+        .run(task.id, task.attempt, value);
   }
   holdReview(state: State, task: Task, reason: string): void {
     this.chargeTime(state);

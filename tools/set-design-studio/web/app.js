@@ -720,12 +720,44 @@
             `${duration(run.activeMs)} / ${duration(run.limits.maxMinutes * 60000)}`,
           ],
         ]),
+        usageCoverageNotice(snapshot.usageCoverage),
         el(
           "p",
           "info-line",
           "Verbrauch laufender Modellaufrufe kann erst nach deren Abschluss vollständig erfasst werden. Es werden keine Eurokosten geschätzt.",
         ),
       ),
+    );
+  }
+
+  function usageCoverageNotice(coverage) {
+    if (!coverage)
+      return el(
+        "p",
+        "form-error",
+        "Vollständigkeit des Verbrauchsnachweises ist nicht belegt.",
+      );
+    if (coverage.complete)
+      return el(
+        "p",
+        "info-line",
+        "Alle abgeschlossenen Aufrufe dieses Laufs sind erfasst. Die Mengen sind keine Abrechnungsübersicht des Kontos.",
+      );
+    const parts = [];
+    if (coverage.activeTasks)
+      parts.push(`${num(coverage.activeTasks)} laufende Aufrufe`);
+    if (coverage.unmeasuredAttempts)
+      parts.push(
+        `${num(coverage.unmeasuredAttempts)} Versuche ohne Verbrauchsnachweis`,
+      );
+    if (coverage.partialAttempts)
+      parts.push(
+        `${num(coverage.partialAttempts)} Versuche mit vorläufigen Sitzungszählern`,
+      );
+    return el(
+      "p",
+      "form-error",
+      `Verbrauch unvollständig: ${parts.join(" · ")}. Angezeigt werden ausschließlich belegte Mengen.`,
     );
   }
 
@@ -1562,6 +1594,7 @@
           ["Davon aus Cache", num(detail.run.usage.cached)],
           ["Gemessene Ausgabetokens", num(detail.run.usage.output)],
         ]),
+        usageCoverageNotice(detail.usageCoverage),
         el(
           "p",
           "info-line",
@@ -2487,6 +2520,29 @@
             "",
             `${num(task.usage.input)} Eingabetokens · ${num(task.usage.cached)} davon im Cache · ${num(task.usage.output)} Ausgabetokens`,
           ),
+          el(
+            "p",
+            "info-line",
+            task.usageEvidence?.source === "session_counters"
+              ? "Vorläufig aus Sitzungszählern belegt; eine abschließende SDK-Verbrauchsmeldung fehlt."
+              : "Abschließende Verbrauchsmeldung des SDK-Aufrufs.",
+          ),
+        ),
+      );
+    if (task.usageDiagnostic)
+      body.append(
+        el(
+          "p",
+          "form-error",
+          `Verbrauchsdiagnose ${task.usageDiagnostic.code}: ${task.usageDiagnostic.message}`,
+        ),
+      );
+    if (task.status === "failed" && !task.usage && task.startedAt)
+      body.append(
+        el(
+          "p",
+          "form-error",
+          "Für diesen fehlgeschlagenen Versuch liegt kein vollständiger Verbrauchsnachweis vor.",
         ),
       );
     if (task.result) {
@@ -2673,6 +2729,29 @@
         "button button-subtle",
       ),
     );
+    if (
+      task.status === "failed" &&
+      task.attempt === 1 &&
+      task.sessionId &&
+      task.startedAt &&
+      !task.usage
+    )
+      actions.append(
+        button(
+          "Verbrauch abgleichen",
+          async () => {
+            try {
+              await command("reconcile_usage", { taskId });
+              node.close();
+              showTaskDetail(taskId);
+            } catch (error) {
+              showDialogError(body, error.message);
+            }
+          },
+          "button button-subtle",
+          !canWrite(),
+        ),
+      );
     if (["failed", "stale", "changes_requested"].includes(task.status))
       actions.append(
         button(

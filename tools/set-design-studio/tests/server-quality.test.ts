@@ -162,6 +162,12 @@ test("Laufakten sind ausschließlich lesend und sitzungsgebunden mit eindeutiger
   });
   assert.equal(response.status, 200);
   assert.deepEqual(JSON.parse(response.text), {
+    usageCoverage: {
+      complete: true,
+      activeTasks: 0,
+      unmeasuredAttempts: 0,
+      partialAttempts: 0,
+    },
     run,
     tasks: [],
     setBrief: null,
