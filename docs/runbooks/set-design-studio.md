@@ -286,6 +286,14 @@ Inputs, `record` die ursprünglichen Feldreferenzen und `array` die
 ursprüngliche Elementfolge. Einzelne Kartenfakten liegen einmalig unter ihrem
 Inhalts-Hash. Die Rekonstruktion prüft weiterhin den vollständigen
 Originalinput-Hash; fehlende oder veränderte Teilbäume werden nicht ersetzt.
+Identische Vertragsränder langer Anweisungen werden zusätzlich als `text`
+gebunden: Prefix und Suffix stammen über einen eigenen Current-Input-Pfad
+aus exakt derselben Zeichenfolge, das unterschiedliche Mittelstück bleibt
+ein Hashobjekt. Die UTF-16-Grenzen werden geprüft; die Rekonstruktion muss
+weiterhin den vollständigen Originalinputhash ergeben. Eindeutige kleine
+Metadatenlisten bleiben ganze Objekte, wenn Einzelreferenzen sie nur
+vergrößern würden. Titelkandidaten werden auf den identischen bereits
+gelieferten Kandidatenbestand referenziert. Quellen werden nicht gekürzt.
 Projektabnahmen bündeln nur denselben expliziten `targetIds`-Zuschnitt.
 Unterschiedliche Kartenpakete erhalten getrennte vollständige Abnahmen.
 
