@@ -73,6 +73,17 @@ Die Abhängigkeitsrichtung verläuft von den Blattverträgen zu Effekten und
 Modifikatoren, anschließend zu Ability-/Domänenverträgen und zuletzt zu den
 obersten Card-Unions. Zwischen den Familien existiert kein Importzyklus.
 
+`corp_general_credits_at_most` bindet eine nichtnegative ganzzahlige Schwelle
+an den aktuellen allgemeinen Corp-Creditvorrat. Der bestehende Producer
+`corpGeneralCreditAvailability` wird über die Runtime-Dependency injiziert und
+zieht die ausdrücklich zweckgebundene
+Installations-/Rezreserve ab. Die On-Play-Legalität wird beim Angebot und
+bei der Ausführung erneut geprüft; ein anschließender Creditgewinn muss die
+Schwelle nicht weiter erfüllen. Die Bedingung erzeugt weder neue Credits noch
+einen dauerhaften Status. Die wartungsfreien C26-/C27-Prototypen liegen
+außerhalb der produktiven CardSpec-Discovery und werden nur im expliziten
+Testadapter unter `tests/prototypes/neutral-operations/` aktiviert.
+
 Bei Corp-ICE-Installkosten übernimmt die Engine die Richtung jedes aktiven
 Modifikators in `CostModifierQuote.kind`: `increase` bleibt Aufschlag,
 `reduce` wird `reduction`. Quote, LegalAction-Kosten und Payload müssen dieselbe
