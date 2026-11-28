@@ -518,6 +518,53 @@ describe("discard keep score", () => {
     );
   });
 
+  it("protects one unaffordable recovery payout without protecting its redundant copies over a path tool", () => {
+    const payout = runnerCard(320, "event");
+    const pathTool = runnerCard(306, "event");
+    const servers: AiDecisionInput["playerView"]["servers"] = [
+      {
+        id: "r1",
+        label: "Remote 1",
+        ice: [{ ...corpCard(457, "ice"), rezzed: true, strength: 4 }],
+        root: [],
+      },
+    ];
+    const solePayout = score(
+      payout,
+      ["economy"],
+      "runner",
+      [],
+      {},
+      { credits: 2, cardCost: 5, servers },
+    );
+    const sparePayout = score(
+      payout,
+      ["economy"],
+      "runner",
+      [],
+      {},
+      {
+        credits: 2,
+        cardCost: 5,
+        servers,
+        extraGrip: [
+          { ...payout, instanceId: "recovery-spare-2" },
+          { ...payout, instanceId: "recovery-spare-3" },
+        ],
+      },
+    );
+    const bypass = score(
+      pathTool,
+      ["run_pressure"],
+      "runner",
+      [],
+      {},
+      { credits: 2, cardCost: 2, servers },
+    );
+    expect(solePayout.total).toBeGreaterThan(bypass.total);
+    expect(sparePayout.total).toBeLessThan(bypass.total);
+  });
+
   it("devalues a canonical finite burst only after current liquidity is already saturated", () => {
     const scoreEvent = runnerCard(320, "event");
     const saturated = score(

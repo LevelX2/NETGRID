@@ -3206,6 +3206,17 @@ momentane Aktivierbarkeit im verpflichtenden Discard-Fenster sind dafür keine
 Voraussetzung. Ohne passende Breaker-Suchfähigkeit oder bei bereits verfügbarer
 Abdeckung entsteht dieser Keep-Bedarf nicht.
 
+Der Behaltebonus für eine aktuell unbezahlbare Economy-Karte schützt die
+verbleibende Erholungskopie, nicht zugleich sämtliche gleichen Kopien in der
+Hand. Überschüssige Exemplare behalten ihren gewöhnlichen Kartenwert und
+Duplikatabschlag; sie verdrängen dadurch kein unmittelbar nutzbares
+Pfadwerkzeug allein wegen ihrer Unbezahlbarkeit. Die projektierte Hand wird
+nach jedem Abwurf erneut bewertet, sodass die letzte Kopie ihren Schutz
+wieder erhält. Aktuelle Planbindungen und sofort nutzbare Liquidität bleiben
+separate Erhaltungsgründe. Match 757024a15fb8ef47 D69 prüft die native
+Defense-Choice einschließlich unveränderter Action-, Choice- und
+StateVersion-Bindung; der Keep-Score-Gegenfall erhält die einzelne Geldkarte.
+
 Mögliche Phasen:
 
 ```text
@@ -4704,8 +4715,15 @@ Kind mit `parentInstanceId`, kein fehlender Ressourcenprovider mit
 vergleicht die tatsächlichen Alternativen auf derselben P6-Wertbasis;
 höhere Run-, Coverage- und Defense-Prioritäten bleiben vorrangig. Fehlende
 Income-Projektionen des gebundenen Bedarfs scheitern strukturiert.
-Die native D62-Regression der Paarung 662 belegt zwei statt einem Credit bei
-unverändertem Root; ihr D270-Gegenfall bewahrt den realen P4-Run.
+Der native D270-Gegenfall der Paarung 662 bewahrt den realen P4-Run.
+
+Eine bloß unterschrittene Wunschreserve erzeugt für eine vorgefüllte endliche
+Quelle keinen eigenständigen P4-Auszahlungsplan. Ohne konkreten Run- oder
+Development-Verbraucher bleibt sie beim gebundenen P6-Liquiditätsbedarf.
+Die Auszahlung erhält ihren Wert aus diesem Bedarf; ihr höherer Credit-Ertrag
+allein verdrängt keinen bereits ausführbaren Run mit der letzten Aktion.
+Match 757024a15fb8ef47 D44 prüft diese Rückgabe an den Central-Owner bei
+ausreichenden Credits und vollständigem Handpuffer.
 
 Die effiziente Auszahlung einer bereits gefüllten Bank für eine gewöhnliche
 Development-Finanzierung bleibt P4. Ihr Vorteil gegenüber mehreren
