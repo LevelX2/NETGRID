@@ -51,6 +51,8 @@ export type WorkPlanContext = {
     readonly executable: boolean;
   }[];
   readonly cardIds: readonly string[];
+  /** Explicit non-card targets offered by the controller; absent means none. */
+  readonly artifactIds?: readonly string[];
   readonly capabilities: readonly {
     readonly id: string;
     readonly available: boolean;
@@ -238,6 +240,16 @@ function contextValues(context: WorkPlanContext) {
     roles.set(id, role.executable);
   }
   const cardIds = new Set(strings(root.cardIds, "context.cardIds", 160));
+  const artifactIds = new Set(
+    root.artifactIds === undefined
+      ? []
+      : strings(root.artifactIds, "context.artifactIds", 160),
+  );
+  if ([...artifactIds].some((id) => cardIds.has(id)))
+    reject(
+      "INVALID_CONTEXT",
+      "Karten- und Setartefaktziele müssen getrennt bezeichnet sein.",
+    );
   const capabilities = new Map<
     string,
     { available: boolean; reason: string }
@@ -267,6 +279,7 @@ function contextValues(context: WorkPlanContext) {
     binding: currentBinding,
     roles,
     cardIds,
+    artifactIds,
     capabilities,
     allowed: new Set(allowed),
   };
@@ -345,7 +358,7 @@ export function assessWorkPlan(
     if (targetIds.length > WORK_PLAN_LIMITS.targets)
       reject("TARGET_BATCH_SIZE", `${key}: maximal drei Karten pro Auftrag.`);
     for (const targetId of targetIds)
-      if (!current.cardIds.has(targetId))
+      if (!current.cardIds.has(targetId) && !current.artifactIds.has(targetId))
         reject(
           "UNKNOWN_CARD",
           `${key}: Karte ${targetId} gehört nicht zum aktuellen aktiven Slotbestand.`,

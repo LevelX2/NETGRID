@@ -264,6 +264,101 @@ async function fixture(t: TestContext) {
   };
 }
 
+test("Firefox zeigt gemeinsame Setregeln vollständig in getrennten Sprachansichten", async (t) => {
+  const f = await fixture(t);
+  await f.page.route("**/api/state", async (route) => {
+    const response = await route.fetch();
+    const snapshot = await response.json();
+    const binding = {
+      setBriefHash: snapshot.setBrief.hash,
+      defaultsHash: hash("defaults"),
+      sourceRevision: hash("rules-source"),
+    };
+    snapshot.setProject = {
+      project: {
+        schemaVersion: 1,
+        id: "rules-ui",
+        version: 1,
+        setRevision: 1,
+        title: { de: "Regeltest", en: "Rule test" },
+        goal: "Gemeinsamen Regelentwurf anzeigen.",
+        binding,
+        allowedKinds: ["theory", "documentation"],
+        phase: "structure",
+        artifactHeads: { "set-rules": "rules-revision" },
+        lastCheckpointId: null,
+      },
+      status: "paused",
+      reason: null,
+      sourceRunId: "fixture",
+      runId: snapshot.run.id,
+      action: "work",
+      artifacts: [
+        {
+          id: "rules-revision",
+          projectId: "rules-ui",
+          artifactId: "set-rules",
+          predecessorRevisionId: null,
+          baseRevisionId: null,
+          baseSetRevision: 0,
+          binding,
+          author: {
+            taskId: "rules-author",
+            inputHash: hash("author"),
+            roleId: "coordinator",
+            sessionId: randomUUID(),
+          },
+          hash: hash("rules"),
+          content: {
+            kind: "set_rules",
+            texts: {
+              de: {
+                title: "Wartung",
+                subtitle: null,
+                rulesText: "Reparatur kostet eine Aktion und 2 Credits.",
+              },
+              en: {
+                title: "Maintenance",
+                subtitle: null,
+                rulesText: "Repair costs one action and 2 credits.",
+              },
+            },
+            designNotes: "Isolierter Darstellungsnachweis.",
+          },
+        },
+      ],
+      counts: { slots: 0, cards: 0, open: 0 },
+      issues: [],
+    };
+    await route.fulfill({ response, json: snapshot });
+  });
+  await f.page.goto(f.url + "/#setline");
+  await expect(
+    f.page.getByRole("heading", { name: "Gemeinsame Setregeln", exact: true }),
+  ).toBeVisible();
+  await expect(
+    f.page.getByText("Reparatur kostet eine Aktion und 2 Credits.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  const english = f.page
+    .locator("details")
+    .filter({
+      has: f.page.locator("summary", { hasText: "English · Maintenance" }),
+    });
+  await english.locator("summary").click();
+  await expect(
+    english.getByText("Repair costs one action and 2 credits.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    f.page.getByText("Setgerüst noch offen", { exact: true }),
+  ).toBeVisible();
+  assert.deepEqual(f.pageErrors, []);
+  assert.equal(f.stats().commandRequests, 0);
+});
+
 test(
   "Firefox verbindet sich nach echtem Server-/Sitzungswechsel ohne Reload und ohne erneuten Schreibbefehl",
   { timeout: 45000 },

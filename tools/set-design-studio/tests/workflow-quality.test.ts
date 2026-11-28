@@ -609,6 +609,12 @@ test("Ein Fake-Team liefert ohne manuelle Folgerunde einen vollständigen mehrst
       .filter((input) => input.role === "set-reviewer")
       .every((input) => input.titles !== null),
   );
+  for (const input of team.inputs.filter(
+    (input) => input.role === "set-reviewer" || input.role === "naming-editor",
+  ))
+    assert.deepEqual((input.titles as { candidates: unknown }).candidates, {
+      field: "setOverview",
+    });
   const first = team.inputs.find(
     (input) => input.project?.taskKind === "structure",
   )!;
@@ -621,9 +627,7 @@ test("Ein Fake-Team liefert ohne manuelle Folgerunde einen vollständigen mehrst
   const globalInputs = team.inputs.filter(
     (input) => input.project!.targetIds.length === 0,
   );
-  assert.ok(
-    globalInputs.some((input) => input.project!.action === "planning"),
-  );
+  assert.ok(globalInputs.some((input) => input.project!.action === "planning"));
   assert.ok(
     globalInputs.some((input) => input.project!.taskKind === "final_review"),
   );
@@ -693,6 +697,218 @@ test("Ein Fake-Team liefert ohne manuelle Folgerunde einen vollständigen mehrst
             ),
         ),
       );
+});
+
+test("Setregeln durchlaufen Plan, Autorenrevision, Fachprüfung und Inhaltsannahme vor den Karten", async (t) => {
+  const { store } = fixture(t);
+  const team = new FakeTeam();
+  const rules: SetArtifactContent = {
+    kind: "set_rules",
+    texts: {
+      de: {
+        title: "Wartung",
+        subtitle: null,
+        rulesText: "Reparatur kostet eine Aktion und 2 Credits.",
+      },
+      en: {
+        title: "Maintenance",
+        subtitle: null,
+        rulesText: "Repair costs one action and 2 credits.",
+      },
+    },
+    designNotes: "Gemeinsamer Vertrag, als Theorie zu prüfen.",
+  };
+  team.change = (input, output) => {
+    if (
+      input.project!.taskKind === "planning" &&
+      !input.project!.project.artifactHeads["set-rules"]
+    ) {
+      const tasks = [
+        {
+          key: "contract",
+          roleId: "coordinator",
+          targetIds: ["set-rules"],
+          kind: "documentation",
+          objective: "Formuliere den gemeinsamen Wartungsvertrag in DE/EN.",
+          acceptanceCriteria: ["Vollständiger versionierter Vertrag."],
+          dependsOn: [],
+        },
+        ...cardReviewRoles.map((roleId) => ({
+          key: roleId,
+          roleId,
+          targetIds: ["set-rules"],
+          kind: "theory",
+          objective: "Prüfe den gebundenen gemeinsamen Vertrag unabhängig.",
+          acceptanceCriteria: ["Regeln und Rolle sind vollständig geprüft."],
+          dependsOn: ["contract"],
+        })),
+      ];
+      for (const missing of cardReviewRoles)
+        assert.throws(
+          () =>
+            assessProjectPlan(
+              {
+                kind: "work_plan",
+                plan: {
+                  binding: input.project!.planning.binding,
+                  tasks: tasks.filter((task) => task.roleId !== missing),
+                },
+              } as any,
+              input.project!.planning,
+            ),
+          { code: "PROJECT_PLAN_REVIEW_GAP" },
+        );
+      assert.throws(
+        () =>
+          assessProjectPlan(
+            {
+              kind: "work_plan",
+              plan: {
+                binding: input.project!.planning.binding,
+                tasks: tasks.map((task) =>
+                  task.key === "contract"
+                    ? { ...task, roleId: "designer-systems" }
+                    : task,
+                ),
+              },
+            } as any,
+            input.project!.planning,
+          ),
+        { code: "PROJECT_PLAN_TARGETS" },
+      );
+      assert.throws(
+        () =>
+          assessProjectPlan(
+            {
+              kind: "work_plan",
+              plan: {
+                binding: input.project!.planning.binding,
+                tasks: [...tasks, { ...tasks[0]!, key: "contract-duplicate" }],
+              },
+            } as any,
+            input.project!.planning,
+          ),
+        { code: "PROJECT_PLAN_TARGET_COLLISION" },
+      );
+      return result({
+        kind: "work_plan",
+        plan: { binding: input.project!.planning.binding, tasks },
+      });
+    }
+    if (
+      input.project!.taskKind === "structure" &&
+      input.project!.targetIds.includes("set-rules")
+    ) {
+      assert.equal(
+        input.card,
+        null,
+        "Ein Vertrag wird nicht als Karte oder freier Slot ausgegeben.",
+      );
+      assert.match(input.project!.protocol, /set_rules/);
+      return result({
+        kind: "set_artifact_batch",
+        artifacts: [{ predecessorRevisionId: null, content: rules }],
+      });
+    }
+    return output;
+  };
+  command(store, "start_project");
+  await drive(
+    store,
+    team,
+    () => store.snapshot().setProject!.status === "design_ready",
+  );
+  const snapshot = store.snapshot();
+  assert.equal(snapshot.setProject!.counts.cards, 3);
+  assert.equal(snapshot.setProject!.counts.slots, 3);
+  const revision = store.projects.getArtifactRevision(
+    snapshot.setProject!.project.artifactHeads["set-rules"]!,
+  );
+  assert.deepEqual(revision.content, rules);
+  for (const roleId of cardReviewRoles) {
+    const input = team.inputs.find(
+      (entry) =>
+        entry.role === roleId && entry.project!.targetIds.includes("set-rules"),
+    )!;
+    assert.ok(
+      input,
+      `Der gemeinsame Vertrag wurde tatsächlich durch ${roleId} geprüft.`,
+    );
+    assert.ok(
+      input.project!.proposals.some((entry) => entry.hash === revision.hash),
+    );
+  }
+  assert.ok(
+    team.inputs
+      .filter((entry) => entry.project!.taskKind === "design")
+      .every((entry) =>
+        entry.project!.artifacts.some((entry) => entry.hash === revision.hash),
+      ),
+  );
+  const workflow = store.workflow()!;
+  const originalSlots = store.currentSlotHashes(workflow);
+  assert.equal(
+    store.projectReadyForFinal(store.readMeta<any>("state")!, workflow),
+    true,
+  );
+  store.transaction(() => {
+    const updated = structuredClone(rules);
+    assert.equal(updated.kind, "set_rules");
+    if (updated.kind !== "set_rules") throw Error("Fixture shape changed");
+    updated.texts.de.rulesText = "Reparatur kostet eine Aktion und 3 Credits.";
+    updated.texts.en.rulesText = "Repair costs one action and 3 credits.";
+    const next = store.projects.proposeArtifact(workflow.projectId, {
+      expectedSetRevision: snapshot.setProject!.project.setRevision,
+      predecessorRevisionId: revision.id,
+      author: {
+        taskId: randomUUID(),
+        inputHash: hash("rules-update"),
+        roleId: "coordinator",
+        sessionId: randomUUID(),
+      },
+      content: updated,
+    });
+    store.projects.applyDesignDecisions(
+      workflow.projectId,
+      snapshot.setProject!.project.setRevision,
+      [
+        {
+          kind: "design_revision_commit",
+          revisionId: next.id,
+          revisionHash: next.hash,
+          authorInputHash: next.author.inputHash,
+          decision: "commit",
+          reason:
+            "Unabhängig geprüfte Vertragsänderung als Theorie übernehmen.",
+          reviewer: {
+            taskId: randomUUID(),
+            inputHash: hash("rules-review"),
+            roleId: "review-acceptance",
+            sessionId: randomUUID(),
+          },
+        },
+      ],
+    );
+  });
+  assert.equal(
+    store.projectReadyForFinal(store.readMeta<any>("state")!, workflow),
+    false,
+    "Ein geänderter globaler Vertrag darf alte Fachpässe nicht weiterverwenden.",
+  );
+  const nextSlots = store.currentSlotHashes(workflow);
+  for (const [id, prior] of originalSlots)
+    assert.notEqual(nextSlots.get(id), prior);
+  assert.throws(
+    () =>
+      store.currentSlotHashes(workflow, [
+        { ...revision, projectId: "foreign-project" },
+      ]),
+    { code: "PROJECT_RULES_CORRUPT" },
+  );
+  assert.deepEqual(
+    store.projects.getArtifactRevision(revision.id).content,
+    rules,
+  );
 });
 
 test("Projektabnahmen prüfen verschiedene Kartenpakete getrennt und jedes Original vollständig", async (t) => {
@@ -1921,7 +2137,7 @@ for (const change of ["card", "slot"] as const)
     const content = structuredClone(original.content);
     if (content.kind === "card")
       content.designNotes += " Geänderter theoretischer Deckbeitrag.";
-    else
+    else if (content.kind === "set_skeleton")
       content.slots.find((slot) => slot.id === "s1")!.function =
         "Neue Funktion im Ankerdeck, die erneut fachlich geprüft werden muss.";
     store.transaction(() => {

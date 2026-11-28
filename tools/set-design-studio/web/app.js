@@ -1273,6 +1273,37 @@
     );
   }
 
+  function sharedRulesPanel() {
+    const revision = snapshot.setProject?.artifacts.find(
+      (entry) => entry.content.kind === "set_rules",
+    );
+    if (!revision) return null;
+    const body = el("div", "panel-body");
+    for (const [locale, label] of [
+      ["de", "Deutsch"],
+      ["en", "English"],
+    ]) {
+      const text = revision.content.texts[locale];
+      const details = el(
+        "details",
+        "result-section",
+        el("summary", "", `${label} · ${text.title}`),
+        text.subtitle === null ? null : el("p", "", text.subtitle),
+        el("pre", "source-text", text.rulesText),
+      );
+      details.open = locale === "de";
+      body.append(details);
+    }
+    body.append(
+      el("p", "text-small text-muted", `Bezugsfassung ${revision.hash}`),
+    );
+    return panel(
+      "Gemeinsame Setregeln",
+      body,
+      "Übernommener Regelentwurf · Umsetzung und Spieltests haben eigene Nachweise",
+    );
+  }
+
   function setlineView() {
     const brief = snapshot.setBrief;
     if (
@@ -1415,6 +1446,7 @@
         ),
       ),
       setProjectPanel(true),
+      sharedRulesPanel(),
       el(
         "div",
         "metric-grid",
