@@ -428,9 +428,11 @@ export function runnerCreditBankSignals(
       cashOutActionLegal &&
       estimatedPayout > 1 &&
       currentStoredCredits > 0 &&
-      (bankProfile
-        ? (urgentCreditFloor && !deferredFloorCashout) || exposedResourceBank
-        : input.playerView.own.credits < economy.desiredCreditReserve);
+      bankProfile !== undefined &&
+      ((urgentCreditFloor && !deferredFloorCashout) || exposedResourceBank);
+    // A prefilled finite source has no independent strategic cashout goal.
+    // Without a concrete consumer it may only serve the bound P6 liquidity
+    // need below, so its payout cannot displace an already executable run.
     // The bank remains the sole action owner. Development plans contribute a
     // typed, visible funding route; they never execute the cashout themselves.
     // A sufficient bank may also replace a repeated basic-credit funding sequence

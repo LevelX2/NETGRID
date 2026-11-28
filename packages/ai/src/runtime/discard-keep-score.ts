@@ -101,10 +101,20 @@ export function discardKeepScore(
     input.side === "runner" &&
     (roles.some((role) => dependencies.isRunnerEconomyRole(role)) ||
       dependencies.runnerCardLooksLikeCreditPayout(card));
+  const duplicateCount =
+    input.side === "corp"
+      ? corpHandDuplicateCount(input, card.definitionId)
+      : input.playerView.own.gripOrHq.filter(
+          (candidate) => candidate.definitionId === card.definitionId,
+        ).length;
+  // Protect the remaining recovery copy, rather than every unaffordable
+  // duplicate. Sequential discard ranking restores this protection as soon
+  // as only one copy remains in the projected hand.
   const runnerFundingEconomyCard =
     input.side === "runner" &&
     cost > input.playerView.own.credits &&
-    runnerEconomyOrPayout;
+    runnerEconomyOrPayout &&
+    duplicateCount <= 1;
   const runnerVisiblePathTool =
     input.side === "runner" &&
     runnerCardProvidesVisiblePathUtility(input, card.definitionId);
@@ -116,12 +126,6 @@ export function discardKeepScore(
       (tool) => tool.cardId === card.definitionId && tool.canSearchBreakers,
     ) === true &&
     runnerHasDeckBreakerCoverageUnavailableOutsideStack(input);
-  const duplicateCount =
-    input.side === "corp"
-      ? corpHandDuplicateCount(input, card.definitionId)
-      : input.playerView.own.gripOrHq.filter(
-          (candidate) => candidate.definitionId === card.definitionId,
-        ).length;
   const corpHandPressure =
     input.side === "corp" ? corpHandPressureAssessment(input) : undefined;
   const installedSameDefinition =
