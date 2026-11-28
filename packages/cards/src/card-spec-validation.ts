@@ -403,6 +403,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   );
   assertVirusCounterScope(engine.virusCounter);
   assertCharacteristicOwnership(identity.cardType, characteristics, numeric);
+  assertCreditPoolConditions(engine, "$cardSpec.engine");
   if (engine.variableRez !== undefined) {
     const variableRez = closedObject(
       engine.variableRez,
@@ -1043,6 +1044,24 @@ function assertEditorialPublication(
       `${path}.catalogBlockReason`,
     );
   }
+}
+
+function assertCreditPoolConditions(value: unknown, path: string): void {
+  if (Array.isArray(value)) {
+    value.forEach((entry, index) =>
+      assertCreditPoolConditions(entry, `${path}[${index}]`),
+    );
+    return;
+  }
+  if (value === null || typeof value !== "object") return;
+  const record = value as Record<string, unknown>;
+  if (record.kind === "corp_general_credits_at_most") {
+    const condition = closedObject(value, new Set(["kind", "amount"]), path);
+    if (!Number.isSafeInteger(condition.amount) || Number(condition.amount) < 0)
+      invalid(`${path}.amount`, "must be a non-negative safe integer");
+  }
+  for (const [key, entry] of Object.entries(record))
+    assertCreditPoolConditions(entry, `${path}.${key}`);
 }
 
 function assertActivatedAbilityTimingExtensions(value: unknown): void {
