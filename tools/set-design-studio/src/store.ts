@@ -807,15 +807,95 @@ export class StudioStore {
         ),
       );
   }
+  projectInputProposals(
+    state: State,
+    workflow: ProjectWorkflow,
+    task: Task,
+  ): ArtifactRevision[] {
+    const proposals = this.projectProposals(state, workflow);
+    if (task.roleId !== "review-acceptance") return proposals;
+    const selected = new Set<string>();
+    for (const id of task.reviewOf) {
+      const target = this.findTask(state, id);
+      for (const revisionId of target.workflow?.proposedRevisionIds ?? [])
+        selected.add(revisionId);
+      if (
+        !target.workflow ||
+        !["review", "final_review"].includes(target.workflow.kind)
+      )
+        continue;
+      const saved = this.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(target.id, target.attempt) as { value: string } | undefined;
+      ensure(
+        saved,
+        "REVIEW_ORIGINAL_INPUT_MISSING",
+        `Abnahmeziel ${id}: gespeicherter Originalinput fehlt.`,
+        409,
+      );
+      let original: AgentInput;
+      try {
+        original = JSON.parse(saved.value) as AgentInput;
+      } catch {
+        throw new StudioError(
+          "REVIEW_ORIGINAL_INPUT_INVALID_JSON",
+          `Abnahmeziel ${id}: gespeicherter Originalinput ist kein gültiges JSON.`,
+          409,
+        );
+      }
+      ensure(
+        original?.task?.id === target.id &&
+          original.task.inputHash === target.inputHash &&
+          hash(
+            JSON.stringify({
+              ...original,
+              task: { ...original.task, inputHash: "" },
+            }),
+          ) === target.inputHash,
+        "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH",
+        `Abnahmeziel ${id}: ursprüngliche Eingabe wurde verändert.`,
+        409,
+      );
+      ensure(
+        original.project &&
+          original.project.taskKind === target.workflow.kind &&
+          isDeepStrictEqual(
+            original.project.targetIds,
+            target.workflow.targetIds,
+          ),
+        "REVIEW_ORIGINAL_SCOPE_CHANGED",
+        `Abnahmeziel ${id}: ursprünglicher Prüfzuschnitt wurde verändert.`,
+        409,
+      );
+      for (const revision of original.project.proposals)
+        if (
+          !original.project.targetIds.length ||
+          original.project.targetIds.includes(revision.artifactId)
+        ) {
+          ensure(
+            target.workflow.reviewedRevisionHashes.includes(revision.hash),
+            "REVIEW_ORIGINAL_SCOPE_CHANGED",
+            `Abnahmeziel ${id}: ursprüngliche geprüfte Revision ist nicht mehr gebunden.`,
+            409,
+          );
+          selected.add(revision.id);
+        }
+    }
+    // A performance review owns its authors' proposals and the actual reviewed
+    // alternatives. Concurrent unrelated drafts remain in their own packages;
+    // every historical original input is still provided through reviewEvidence.
+    return proposals.filter((revision) => selected.has(revision.id));
+  }
   projectOverview(
     state: State,
     workflow: ProjectWorkflow,
+    task: Task,
   ): AgentInput["setOverview"] {
     const heads = this.projectHeads(workflow);
     const overlays = new Map(
       heads.map((artifact) => [artifact.artifactId, artifact]),
     );
-    const proposals = this.projectProposals(state, workflow);
+    const proposals = this.projectInputProposals(state, workflow, task);
     for (const artifact of proposals)
       overlays.set(artifact.artifactId, artifact);
     const skeleton = overlays.get("set-skeleton")?.content;
@@ -2199,7 +2279,7 @@ export class StudioStore {
     task: Task,
     workflow: ProjectWorkflow,
   ): ProjectAgentContext {
-    const proposals = this.projectProposals(state, workflow);
+    const proposals = this.projectInputProposals(state, workflow, task);
     const artifacts = this.projectHeads(workflow);
     const targets = task.workflow?.targetIds ?? [];
     const currentSlots = this.currentSlotHashes(workflow, proposals);
@@ -5394,7 +5474,7 @@ export class StudioStore {
           ).values(),
         ],
         setOverview: task.workflow
-          ? this.projectOverview(state, workflow!)
+          ? this.projectOverview(state, workflow!, task)
           : state.cards.map((c) => ({
               id: c.id,
               title: c.title,
@@ -5437,7 +5517,7 @@ export class StudioStore {
                   ? { field: "referenceCardIndex" }
                   : this.bundle.titles,
                 candidates: task.workflow
-                  ? this.projectOverview(state, workflow!)
+                  ? this.projectOverview(state, workflow!, task)
                   : state.cards.map((c) => ({
                       id: c.id,
                       title: c.title,
@@ -5584,6 +5664,7 @@ export class StudioStore {
             "referenceCardFacts",
             "titles",
             "instructions",
+            "setOverview",
           ]);
         } catch (error) {
           if (

@@ -333,6 +333,252 @@ function fixture(t: TestContext, configured = true) {
   };
 }
 
+function claimCardAuthor(f: ReturnType<typeof fixture>, slotId: string) {
+  const task = f.store.transaction((state) =>
+    f.store.enqueue(state, {
+      roleId: "designer-world",
+      cardId: `card:${slotId}`,
+      objective: "Überarbeite genau diese gebundene Karte in DE/EN.",
+      workflow: f.store.workflowTask(f.store.workflow()!, "design", [
+        `card:${slotId}`,
+      ]),
+    }),
+  );
+  const claim = f.store.claim({})!;
+  assert.equal(claim.task.id, task.id);
+  return claim;
+}
+function finishCardAuthor(
+  f: ReturnType<typeof fixture>,
+  claim: NonNullable<ReturnType<StudioStore["claim"]>>,
+) {
+  const parent = claim.input.project!.artifacts.find(
+    (revision) => revision.artifactId === claim.task.cardId,
+  )!;
+  const content = structuredClone(parent.content);
+  if (content.kind !== "card") throw new Error("Karte fehlt.");
+  content.texts.de.title = `Geänderte Karte ${content.slotId}`;
+  content.texts.en.title = `Changed card ${content.slotId}`;
+  const value = output();
+  value.result.proposal = {
+    title: "Gebundene alternative Kartenfassung",
+    rationale: "Konkret im eigenen Autorenauftrag überarbeitet.",
+    body: JSON.stringify({
+      kind: "set_artifact_batch",
+      artifacts: [{ predecessorRevisionId: parent.id, content }],
+    }),
+  };
+  f.finish(claim, value);
+}
+function acceptClaim(
+  f: ReturnType<typeof fixture>,
+  claim: NonNullable<ReturnType<StudioStore["claim"]>>,
+) {
+  const value = output();
+  value.result.reviewDecisions = claim.input.project!.reviewTargets.map(
+    (target) => ({
+      taskId: target.taskId,
+      inputHash: target.inputHash!,
+      decision: "accept",
+      reason: "Vollständige gebundene Leistung unabhängig geprüft.",
+    }),
+  );
+  const revisionDecisions = claim.input.project!.reviewTargets.flatMap(
+    (target) =>
+      target.revisionIds.map((revisionId) => {
+        const revision = claim.input.project!.proposals.find(
+          (candidate) => candidate.id === revisionId,
+        )!;
+        assert.ok(
+          revision,
+          "Eigene Inhaltsentscheidung benötigt die vollständige Revision.",
+        );
+        return {
+          taskId: target.taskId,
+          inputHash: target.inputHash,
+          revisionId,
+          revisionHash: revision.hash,
+          decision: "commit",
+          reason: "Diese konkrete gebundene Entwurfsfassung übernehmen.",
+        };
+      }),
+  );
+  if (revisionDecisions.length)
+    value.result.proposal = {
+      title: "Unabhängige Inhaltsentscheidung",
+      rationale:
+        "Fachlich konkret gebundene Revision zur Übernahme entschieden.",
+      body: JSON.stringify({
+        kind: "design_revision_commits",
+        revisionDecisions,
+        planDecisions: [],
+      }),
+    };
+  f.finish(claim, value);
+}
+
+test("Globale Leistungsabnahme überlagert ihren Originalbestand nicht mit einem parallelen fremden Entwurf", (t) => {
+  const f = fixture(t);
+  const task = f.enqueue(
+    "rules-editor",
+    [],
+    "Prüfe den exakt vorliegenden Gesamtbestand.",
+  );
+  const original = f.store.claim({})!;
+  assert.equal(original.task.id, task.id);
+  const parallel = claimCardAuthor(f, "s1");
+  f.finish(original);
+  finishCardAuthor(f, parallel);
+  const acceptance = f.store.claim({})!;
+  assert.deepEqual(acceptance.task.reviewOf, [original.task.id]);
+  assert.deepEqual(acceptance.input.project!.proposals, []);
+  assert.deepEqual(acceptance.input.setOverview, original.input.setOverview);
+  assert.deepEqual(
+    acceptance.input.project!.reviewCoverage,
+    original.input.project!.reviewCoverage,
+  );
+  assert.deepStrictEqual(
+    resolveReviewEvidence(
+      acceptance.input as unknown as Record<string, unknown>,
+      acceptance.input.reviewEvidence!,
+      original.task.id,
+    ),
+    original.input,
+  );
+  acceptClaim(f, acceptance);
+  assert.equal(
+    f.store
+      .snapshot()
+      .tasks.find((candidate) => candidate.id === original.task.id)!.status,
+    "accepted",
+  );
+  assert.equal(
+    f.store
+      .snapshot()
+      .tasks.find((candidate) => candidate.id === parallel.task.id)!.status,
+    "submitted",
+  );
+});
+
+test("Autorenabnahme behält vollständige eigene Revisionen und kann deren explizite Inhaltsübernahme entscheiden", (t) => {
+  const f = fixture(t);
+  const author = claimCardAuthor(f, "s1");
+  finishCardAuthor(f, author);
+  const acceptance = f.store.claim({})!;
+  assert.deepEqual(acceptance.task.reviewOf, [author.task.id]);
+  const proposed = acceptance.input.project!.proposals;
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0]!.artifactId, "card:s1");
+  assert.equal(proposed[0]!.content.kind, "card");
+  assert.ok(
+    acceptance.input.setOverview
+      .find((card) => card.id === "card:s1")!
+      .title.includes("Geänderte Karte"),
+  );
+  acceptClaim(f, acceptance);
+  assert.equal(
+    f.store
+      .snapshot()
+      .tasks.find((candidate) => candidate.id === author.task.id)!.status,
+    "accepted",
+  );
+  assert.ok(
+    f.store
+      .workflow()!
+      .pendingDecisions.some(
+        (decision) =>
+          decision.revisionId === proposed[0]!.id &&
+          decision.decision === "commit",
+      ),
+  );
+});
+
+test("Fachleistungsabnahme behält die tatsächlich geprüfte Alternative und trennt spätere fremde Vorschläge", (t) => {
+  const f = fixture(t);
+  const author = claimCardAuthor(f, "s1");
+  finishCardAuthor(f, author);
+  acceptClaim(f, f.store.claim({})!);
+  const reviewedTask = f.enqueue(
+    "rules-editor",
+    ["card:s1"],
+    "Prüfe diese aktuelle Alternative.",
+    [author.task.id],
+  );
+  const reviewed = f.store.claim({})!;
+  assert.equal(reviewed.task.id, reviewedTask.id);
+  assert.equal(reviewed.input.project!.proposals.length, 1);
+  const parallel = claimCardAuthor(f, "s2");
+  f.finish(reviewed);
+  finishCardAuthor(f, parallel);
+  const acceptance = f.store.claim({})!;
+  assert.deepEqual(acceptance.task.reviewOf, [reviewed.task.id]);
+  assert.deepEqual(
+    acceptance.input.project!.proposals,
+    reviewed.input.project!.proposals,
+  );
+  assert.deepEqual(acceptance.input.setOverview, reviewed.input.setOverview);
+  assert.deepStrictEqual(
+    resolveReviewEvidence(
+      acceptance.input as unknown as Record<string, unknown>,
+      acceptance.input.reviewEvidence!,
+      reviewed.task.id,
+    ),
+    reviewed.input,
+  );
+  assert.ok(
+    !acceptance.input.project!.proposals.some(
+      (revision) => revision.artifactId === "card:s2",
+    ),
+  );
+});
+
+for (const drift of ["target_scope", "original_input"] as const) {
+  test(`Abnahmeprojektion ersetzt keine veränderte Originalbindung (${drift})`, (t) => {
+    const f = fixture(t);
+    const task = f.enqueue(
+      "rules-editor",
+      [],
+      "Prüfe den gebundenen Gesamtbestand.",
+    );
+    const claim = f.store.claim({})!;
+    assert.equal(claim.task.id, task.id);
+    f.finish(claim);
+    if (drift === "target_scope")
+      f.store.transaction((state) => {
+        state.tasks.find(
+          (candidate) => candidate.id === task.id,
+        )!.workflow!.targetIds = ["card:s1"];
+      });
+    else {
+      const changed = structuredClone(claim.input);
+      changed.project!.issues.push({
+        id: "injected",
+        roleId: "rules-editor",
+        taskId: task.id,
+        targets: [],
+        severity: "major",
+        message: "Veränderte gespeicherte Originalquelle.",
+        open: true,
+      } as never);
+      f.store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=?")
+        .run(JSON.stringify(changed), task.id, claim.task.attempt);
+    }
+    assert.throws(() => f.store.claim({}), {
+      code:
+        drift === "target_scope"
+          ? "REVIEW_ORIGINAL_SCOPE_CHANGED"
+          : "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH",
+    });
+    const unchanged = f.store
+      .snapshot()
+      .tasks.find((candidate) => candidate.id === task.id)!;
+    assert.equal(unchanged.status, "submitted");
+    assert.equal(unchanged.acceptance, null);
+    assert.equal(unchanged.submissionRejections, 0);
+  });
+}
+
 test("Echte Storeclaims erhalten getrennten gemeinsamen Index, vollständige Zieltypfacts und belegte Auswahl", (t) => {
   const f = fixture(t);
   f.enqueue();
@@ -478,10 +724,18 @@ test("Abnahme rekonstruiert exakte alte Packs und Inspirationskörper; gleiche F
   assert.ok(refs.every((ref) => ref.kind === "object"));
   if (refs[0]!.kind !== "object" || refs[1]!.kind !== "object")
     throw new Error("Factreferenz fehlt.");
-  assert.equal(refs[0]!.hash,refs[1]!.hash);
-  assert.deepEqual(review.input.reviewEvidence!.objects[refs[0]!.hash],first.input.referenceCardFacts);
-  const exactFacts=JSON.stringify(first.input.referenceCardFacts);
-  assert.equal(Object.values(review.input.reviewEvidence!.objects).filter(value=>JSON.stringify(value)===exactFacts).length,1);
+  assert.equal(refs[0]!.hash, refs[1]!.hash);
+  assert.deepEqual(
+    review.input.reviewEvidence!.objects[refs[0]!.hash],
+    first.input.referenceCardFacts,
+  );
+  const exactFacts = JSON.stringify(first.input.referenceCardFacts);
+  assert.equal(
+    Object.values(review.input.reviewEvidence!.objects).filter(
+      (value) => JSON.stringify(value) === exactFacts,
+    ).length,
+    1,
+  );
   assert.ok(
     targets.every(
       (target) => target.sources.referenceCardIndex!.kind === "current_input",
