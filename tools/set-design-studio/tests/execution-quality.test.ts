@@ -862,7 +862,10 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
         "keine Dateimutationen, keine externen Nachrichten, keine weiteren Agenten",
       ),
     );
-    assert.doesNotMatch(prompt, /proposal\.body enthält höchstens 12000 Zeichen/);
+    assert.doesNotMatch(
+      prompt,
+      /proposal\.body enthält höchstens 12000 Zeichen/,
+    );
     assert.match(prompt, /proposal\.body enthält höchstens 24000 Zeichen/);
     assert.ok(!prompt.includes("1200 Wörtern"));
     assert.ok(!prompt.includes("die konkrete beantwortete Teilfrage"));
@@ -920,6 +923,23 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
       assert.match(
         prompt,
         /Einzelprüfungen aller ausdrücklich beauftragten Targets und Kriterien/,
+      );
+      assert.match(prompt, /harte Schemaobergrenze ist kein Längenziel/);
+      assert.match(
+        prompt,
+        /6000–8000 Zeichen eine Schreiborientierung mit Abschlussreserve/,
+      );
+      assert.match(
+        prompt,
+        /keine zusätzliche Obergrenze oder Kriterienreduktion/,
+      );
+      assert.match(
+        prompt,
+        /sämtliche Targets, Kriterien und tatsächlich nötigen Gegenfälle/,
+      );
+      assert.match(
+        prompt,
+        /vollständig abgeschlossenen Schluss vor der Feldgrenze/,
       );
       assert.doesNotMatch(
         prompt,
