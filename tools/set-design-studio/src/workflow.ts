@@ -390,11 +390,11 @@ export function assessProjectPlan(
   const assessed = assessWorkPlan(envelope.plan, context);
   for (const task of assessed.plan.tasks) {
     const targets = targetsFor(envelope, task.key);
-    if ([...designerRoles, ...cardReviewRoles].includes(task.roleId))
+    if (designerRoles.includes(task.roleId))
       ensure(
         targets.length >= 1 && targets.length <= 3,
         "PROJECT_PLAN_TARGETS",
-        "Designer, Regeln und Namen benötigen kleine explizite Kartenpakete.",
+        `${task.key} (${task.roleId}): Designer benötigen ein bis drei explizite Kartenziele; globale Fachprüfungen ersetzen keine gezielten Pflichtprüfungen.`,
         422,
       );
   }
