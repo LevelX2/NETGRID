@@ -90,6 +90,58 @@ export type WorkerOutput = {
   result: WorkerResult;
   usage: { input: number; cached: number; output: number };
 };
+/** Constrain generated decisions to the immutable pairs in this claim. */
+export function resultSchemaForInput(input: AgentInput) {
+  const schema = structuredClone(resultSchema);
+  const reviewOf = input.task.reviewOf;
+  if (reviewOf.length === 0) {
+    schema.properties.reviewDecisions.maxItems = 0;
+    return schema;
+  }
+  const targets = input.reviewEvidence?.targets;
+  ensure(
+    targets &&
+      reviewOf.length <= schema.properties.reviewDecisions.maxItems &&
+      new Set(reviewOf).size === reviewOf.length &&
+      targets.length === reviewOf.length &&
+      new Set(targets.map((target) => target.taskId)).size === targets.length &&
+      targets.every(
+        (target) =>
+          reviewOf.includes(target.taskId) &&
+          typeof target.inputHash === "string" &&
+          target.inputHash.length > 0 &&
+          target.inputHash.length <= 128,
+      ),
+    "REVIEW_EVIDENCE_BINDING_INVALID",
+    "Abnahmeschema benötigt jedes ursprüngliche Claimziel genau einmal mit gebundenem Inputhash.",
+    409,
+  );
+  const item = schema.properties.reviewDecisions.items;
+  return {
+    ...schema,
+    properties: {
+      ...schema.properties,
+      reviewDecisions: {
+        ...schema.properties.reviewDecisions,
+        minItems: reviewOf.length,
+        maxItems: reviewOf.length,
+        items: {
+          anyOf: targets.map((target) => ({
+            ...item,
+            properties: {
+              ...item.properties,
+              taskId: { ...item.properties.taskId, enum: [target.taskId] },
+              inputHash: {
+                ...item.properties.inputHash,
+                enum: [target.inputHash],
+              },
+            },
+          })),
+        },
+      },
+    },
+  };
+}
 export interface AgentAdapter {
   execute(
     input: AgentInput,
@@ -158,6 +210,7 @@ export class CodexAdapter implements AgentAdapter {
     let afterByteOffset = 0;
     try {
       assertExecutionConfigured(input.execution);
+      const outputSchema = resultSchemaForInput(input);
       if (repair)
         ensure(
           sessionId &&
@@ -260,7 +313,7 @@ export class CodexAdapter implements AgentAdapter {
       let output: string | null = null;
       sdkStarted = true;
       const { events } = await thread.runStreamed(prompt, {
-        outputSchema: resultSchema,
+        outputSchema,
         signal,
       });
       for await (const event of events) {

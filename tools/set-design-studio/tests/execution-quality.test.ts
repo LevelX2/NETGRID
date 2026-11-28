@@ -12,6 +12,7 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { test, type TestContext } from "node:test";
+import { Ajv } from "ajv";
 import {
   Codex,
   type Thread,
@@ -25,7 +26,11 @@ import {
   observeExecution,
   readExecutionDefaults,
 } from "../src/execution.ts";
-import { CodexAdapter, type AgentInput } from "../src/adapter.ts";
+import {
+  CodexAdapter,
+  resultSchemaForInput,
+  type AgentInput,
+} from "../src/adapter.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "../src/contracts.ts";
 import { protocolFor, type ProjectAgentContext } from "../src/workflow.ts";
 import { loadRoles, roleIds } from "../src/sources.ts";
@@ -569,11 +574,15 @@ function agentInput(): AgentInput {
 function fakeThread(
   id: string,
   emitSession = true,
-  capturePrompt?: (prompt: unknown) => void,
+  capturePrompt?: (
+    prompt: unknown,
+    options?: { outputSchema?: unknown },
+  ) => void,
+  response: unknown = validAgentResult,
 ): Thread {
   return {
-    async runStreamed(prompt: unknown) {
-      capturePrompt?.(prompt);
+    async runStreamed(prompt: unknown, options?: { outputSchema?: unknown }) {
+      capturePrompt?.(prompt, options);
       return {
         events: (async function* (): AsyncGenerator<ThreadEvent> {
           if (emitSession) yield { type: "thread.started", thread_id: id };
@@ -583,7 +592,7 @@ function fakeThread(
             item: {
               id: "answer",
               type: "agent_message",
-              text: JSON.stringify(validAgentResult),
+              text: JSON.stringify(response),
             },
           };
           yield {
@@ -609,6 +618,163 @@ function temporaryCodexHome(t: TestContext, home: string): void {
     else process.env.CODEX_HOME = previous;
   });
 }
+
+function boundReviewInput(): AgentInput {
+  const input = agentInput();
+  input.role = "review-acceptance";
+  input.task.reviewOf = ["00aed783-3c60-4ae1-88f7-46f39b22087d"];
+  input.reviewEvidence = {
+    targets: [
+      {
+        taskId: input.task.reviewOf[0]!,
+        inputHash:
+          "2fff4cec2661b7eb4bed678e3513ec5e0fd7ced2e93985d3e1e29d8398d29feb",
+        sources: {},
+      },
+    ],
+    objects: {},
+  };
+  return input;
+}
+
+test("Das echte SDK-Outputschema bindet den Originalclaim und verhindert den beobachteten Einzeichen-Hashfehler", async (t) => {
+  const f = fixture(t);
+  const id = randomUUID();
+  temporaryCodexHome(t, f.home);
+  sessionFile(f, id, [turn("requested-model", "high")]);
+  const input = boundReviewInput();
+  const target = input.reviewEvidence!.targets[0]!;
+  const decision = {
+    taskId: target.taskId,
+    inputHash: target.inputHash,
+    decision: "blocked",
+    reason: "Die gesonderte fachliche Prüfgrundlage fehlt.",
+  };
+  const result = { ...validAgentResult, reviewDecisions: [decision] };
+  let outputSchema: unknown;
+  t.mock.method(Codex.prototype, "startThread", () =>
+    fakeThread(
+      id,
+      true,
+      (_prompt, options) => {
+        outputSchema = options?.outputSchema;
+      },
+      result,
+    ),
+  );
+  const output = await new CodexAdapter(f.repository).execute(
+    input,
+    null,
+    { session: () => {}, activity: () => {} },
+    new AbortController().signal,
+  );
+  assert.deepEqual(output.result.reviewDecisions, [decision]);
+  assert.deepEqual(outputSchema, resultSchemaForInput(input));
+  const validate = new Ajv().compile(outputSchema as object);
+  for (const choice of ["accept", "changes_requested", "blocked"])
+    assert.ok(
+      validate({
+        ...result,
+        reviewDecisions: [{ ...decision, decision: choice }],
+      }),
+    );
+  assert.equal(
+    validate({
+      ...result,
+      reviewDecisions: [
+        {
+          ...decision,
+          inputHash:
+            "2fff4cec2661b7eb4bed678e3513ec5c0fd7ced2e93985d3e1e29d8398d29feb",
+        },
+      ],
+    }),
+    false,
+  );
+  assert.equal(validate({ ...result, reviewDecisions: [] }), false);
+  assert.equal(
+    validate({ ...result, reviewDecisions: [decision, decision] }),
+    false,
+  );
+});
+
+test("Zwei Abnahmeziele erlauben nur ihre exakten Paare, keine gekreuzten oder fremden Bindungen", () => {
+  const input = boundReviewInput();
+  input.task.reviewOf.push("second-target");
+  input.reviewEvidence!.targets.push({
+    taskId: "second-target",
+    inputHash: "b".repeat(64),
+    sources: {},
+  });
+  const decisions = input.reviewEvidence!.targets.map((target) => ({
+    taskId: target.taskId,
+    inputHash: target.inputHash,
+    decision: "changes_requested",
+    reason: "Konkrete fachliche Überarbeitung erforderlich.",
+  }));
+  const validate = new Ajv().compile(resultSchemaForInput(input));
+  assert.ok(validate({ ...validAgentResult, reviewDecisions: decisions }));
+  assert.ok(
+    validate({
+      ...validAgentResult,
+      reviewDecisions: [...decisions].reverse(),
+    }),
+  );
+  for (const changed of [
+    { ...decisions[0]!, inputHash: decisions[1]!.inputHash },
+    { ...decisions[0]!, taskId: "foreign-target" },
+    { ...decisions[0]!, inputHash: "c".repeat(64) },
+  ])
+    assert.equal(
+      validate({
+        ...validAgentResult,
+        reviewDecisions: [changed, decisions[1]],
+      }),
+      false,
+    );
+});
+
+test("Unvollständige oder mehrdeutige Claimgrundlagen ergeben kein ungebundenes Abnahmeschema", () => {
+  for (const mutate of [
+    (input: AgentInput) => (input.reviewEvidence = null),
+    (input: AgentInput) => (input.reviewEvidence!.targets = []),
+    (input: AgentInput) => input.task.reviewOf.push(input.task.reviewOf[0]!),
+    (input: AgentInput) =>
+      input.reviewEvidence!.targets.push(input.reviewEvidence!.targets[0]!),
+    (input: AgentInput) =>
+      (input.reviewEvidence!.targets[0]!.taskId = "foreign-target"),
+    (input: AgentInput) => (input.reviewEvidence!.targets[0]!.inputHash = ""),
+  ]) {
+    const input = boundReviewInput();
+    mutate(input);
+    assert.throws(() => resultSchemaForInput(input), {
+      code: "REVIEW_EVIDENCE_BINDING_INVALID",
+    });
+  }
+});
+
+test("Ohne reviewOf bleibt die Entscheidungsmenge leer und das gemeinsame Basisschema unverändert", () => {
+  const before = JSON.stringify(resultSchema);
+  const input = agentInput();
+  const validate = new Ajv().compile(resultSchemaForInput(input));
+  assert.ok(validate(validAgentResult));
+  assert.equal(
+    validate({
+      ...validAgentResult,
+      reviewDecisions: [
+        {
+          taskId: "foreign",
+          inputHash: "a".repeat(64),
+          decision: "accept",
+          reason: "Keine solche Befugnis vorhanden.",
+        },
+      ],
+    }),
+    false,
+  );
+  resultSchemaForInput(boundReviewInput());
+  assert.equal(JSON.stringify(resultSchema), before);
+});
 
 test("Der echte Adapter setzt die gepinnten SDK-Optionen und liefert nur beobachtete Ausführungsmetadaten", async (t) => {
   const f = fixture(t);

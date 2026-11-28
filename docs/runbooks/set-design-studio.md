@@ -484,6 +484,17 @@ Autorenversuche. Originalantwort, Diagnose und Verbrauch jeder Einreichung
 bleiben erhalten. Ein fehlender Quellen-, Ausführungs- oder
 Unabhängigkeitsnachweis ist keine Erlaubnis zur technischen Korrektur.
 
+Bei Abnahmen bindet das SDK-Ausgabeschema jede Entscheidung an die im
+Originalclaim belegten Paare aus Auftrag und Inputhash. Der Server prüft
+weiterhin alle Originalinputs, Ergebnisse, Rollen und Sitzungen selbst.
+Nur ein falsch zurückgeschriebener Entscheidungshash bei ansonsten vollständig
+unverändertem Nachweis erhält `REVIEW_DECISION_HASH_MISMATCH` und gelangt in
+den bestehenden Korrekturpfad. Der Server ersetzt keinen Hash und nimmt kein
+Ergebnis dadurch an. Ist das Ziel inzwischen neu gebunden, wird der alte
+Prüfauftrag veraltet; die aktuelle Fassung benötigt einen neu gebundenen,
+unabhängigen Prüfer. Beschädigte Claims, Quellen oder Ergebnisse bleiben
+harte Fehler.
+
 Nach ausgeschöpften Korrekturen blockiert der einzelne Auftrag mit seinen
 Abhängigkeiten. Unabhängige bearbeitbare Aufgaben können weiterlaufen. Eine
 Inhaltsannahme erfolgt weiterhin erst durch die unabhängige Rolle und die

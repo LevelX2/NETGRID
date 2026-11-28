@@ -118,6 +118,13 @@ function localWorkerFailure(task: Task): boolean {
     localWorkerErrorCodes.has(task.error.code)
   );
 }
+function obsoleteReview(task: Task): boolean {
+  return (
+    task.roleId === "review-acceptance" &&
+    task.status === "stale" &&
+    task.error?.code === "REVIEW_TARGET_CHANGED"
+  );
+}
 export class StudioStore {
   db: DatabaseSync;
   bundle: SourceBundle;
@@ -1623,7 +1630,8 @@ export class StudioStore {
           (task) =>
             task.runId === workflow.runId &&
             ["failed", "stale", "changes_requested"].includes(task.status) &&
-            !localWorkerFailure(task),
+            !localWorkerFailure(task) &&
+            !obsoleteReview(task),
         ),
         "PROJECT_TASKS_UNRESOLVED",
         "Fehlgeschlagene oder veraltete Aufträge zuerst konkret klären und ausdrücklich wiederholen.",
@@ -3735,6 +3743,115 @@ export class StudioStore {
     ensure(task, "UNKNOWN_TASK", "Unbekannter Auftrag.");
     return task;
   }
+  reviewClaimTargets(state: State, reviewer: Task): Map<string, Task> {
+    const row = this.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+      .get(reviewer.id, reviewer.attempt) as { value: string } | undefined;
+    ensure(
+      row,
+      "REVIEW_CLAIM_MISSING",
+      "Gespeicherter Originalclaim der Abnahme fehlt.",
+      409,
+    );
+    let input: AgentInput;
+    try {
+      input = JSON.parse(row.value) as AgentInput;
+    } catch {
+      throw new StudioError(
+        "REVIEW_CLAIM_INVALID",
+        "Gespeicherter Abnahmeclaim ist kein gültiges JSON.",
+        409,
+      );
+    }
+    ensure(
+      input?.role === "review-acceptance" &&
+        input.task?.id === reviewer.id &&
+        input.task.attempt === reviewer.attempt &&
+        input.task.inputHash === reviewer.inputHash &&
+        JSON.stringify(input.task.reviewOf) ===
+          JSON.stringify(reviewer.reviewOf) &&
+        hash(
+          JSON.stringify({ ...input, task: { ...input.task, inputHash: "" } }),
+        ) === reviewer.inputHash,
+      "REVIEW_CLAIM_HASH_MISMATCH",
+      "Gespeicherter Originalclaim und gebundene Abnahme stimmen nicht überein.",
+      409,
+    );
+    const evidence = input.reviewEvidence?.targets;
+    ensure(
+      Array.isArray(evidence) &&
+        evidence.length === reviewer.reviewOf.length &&
+        new Set(evidence.map((entry) => entry.taskId)).size ===
+          evidence.length &&
+        evidence.every((entry) => reviewer.reviewOf.includes(entry.taskId)) &&
+        Array.isArray(input.dependencies),
+      "REVIEW_CLAIM_TARGETS_INVALID",
+      "Originalclaim besitzt keinen eindeutigen vollständigen Zielnachweis.",
+      409,
+    );
+    return new Map(
+      evidence.map((entry) => {
+        const dependencies = input.dependencies as {
+          id: string;
+          inputHash: string;
+          result: unknown;
+        }[];
+        ensure(
+          dependencies.some(
+            (dependency) =>
+              dependency.id === entry.taskId &&
+              dependency.inputHash === entry.inputHash,
+          ),
+          "REVIEW_CLAIM_TARGETS_INVALID",
+          "Zielhashes im Originalclaim widersprechen sich.",
+          409,
+        );
+        const target = this.findTask(state, entry.taskId);
+        ensure(
+          target.id !== reviewer.id &&
+            target.roleId !== reviewer.roleId &&
+            target.roleId !== "review-acceptance",
+          "SELF_REVIEW",
+          "Eigene Ergebnisse oder weitere Abnahmeentscheidungen dürfen nicht selbst abgenommen werden.",
+          422,
+        );
+        ensure(
+          reviewer.sessionId &&
+            target.sessionId &&
+            reviewer.sessionId !== target.sessionId,
+          "REVIEW_SESSION_NOT_INDEPENDENT",
+          "Autor und Abnahme benötigen unterschiedliche belegte Agentensitzungen.",
+          422,
+        );
+        ensure(
+          this.sourceRevisionIsCurrent(target, state.sourceRevision) &&
+            this.sourceRevisionIsCurrent(reviewer, state.sourceRevision),
+          "REVIEW_HASH_MISMATCH",
+          "Abnahme gehört nicht zum aktuellen gebundenen Quellenstand.",
+          409,
+        );
+        ensure(
+          target.status === "submitted" &&
+            target.result &&
+            target.inputHash === entry.inputHash,
+          "REVIEW_TARGET_CHANGED",
+          "Abnahmeziel wurde seit dem Originalclaim geändert; keine Korrektur gegen eine neue Zielfassung.",
+          409,
+        );
+        const original = dependencies.find(
+          (dependency) => dependency.id === target.id,
+        )!;
+        ensure(
+          isDeepStrictEqual(original.result, target.result),
+          "REVIEW_ORIGINAL_RESULT_MISMATCH",
+          "Aktuelles Zielergebnis widerspricht dem unveränderten Originalclaim.",
+          409,
+        );
+        this.storedResultEvidence(target, target.result);
+        return [entry.taskId, target];
+      }),
+    );
+  }
   applyAcceptance(
     state: State,
     reviewer: Task,
@@ -3753,6 +3870,7 @@ export class StudioStore {
       "Abnahme muss jedes gebundene Ziel genau einmal entscheiden.",
       422,
     );
+    const claimedTargets = this.reviewClaimTargets(state, reviewer);
     const targets = decisions.map((decision) => {
       ensure(
         reviewer.reviewOf.includes(decision.taskId),
@@ -3760,15 +3878,7 @@ export class StudioStore {
         "Abnahmeziel gehört nicht zum Auftrag.",
         422,
       );
-      const target = this.findTask(state, decision.taskId);
-      ensure(
-        target.id !== reviewer.id &&
-          target.roleId !== reviewer.roleId &&
-          target.roleId !== "review-acceptance",
-        "SELF_REVIEW",
-        "Eigene Ergebnisse oder weitere Abnahmeentscheidungen dürfen nicht selbst abgenommen werden.",
-        422,
-      );
+      const target = claimedTargets.get(decision.taskId)!;
       ensure(
         target.status === "submitted" && target.result,
         "REVIEW_TARGET_CHANGED",
@@ -3776,19 +3886,9 @@ export class StudioStore {
         409,
       );
       ensure(
-        decision.inputHash === target.inputHash &&
-          this.sourceRevisionIsCurrent(target, state.sourceRevision) &&
-          this.sourceRevisionIsCurrent(reviewer, state.sourceRevision),
-        "REVIEW_HASH_MISMATCH",
-        "Abnahme gehört nicht zur aktuellen gebundenen Ergebnisfassung.",
-        409,
-      );
-      ensure(
-        reviewer.sessionId &&
-          target.sessionId &&
-          reviewer.sessionId !== target.sessionId,
-        "REVIEW_SESSION_NOT_INDEPENDENT",
-        "Autor und Abnahme benötigen unterschiedliche belegte Agentensitzungen.",
+        decision.inputHash === target.inputHash,
+        "REVIEW_DECISION_HASH_MISMATCH",
+        `Eingereichte Entscheidung für ${target.id} enthält nicht den unveränderten Claimhash ${target.inputHash}. Übernimm die Kennung exakt aus dependencies und reviewEvidence; keine Entscheidung zu einer anderen Fassung.`,
         422,
       );
       return { target, decision };
@@ -4094,7 +4194,7 @@ export class StudioStore {
         tasks.length &&
         tasks.every((t) =>
           t.roleId === "review-acceptance"
-            ? ["submitted", "accepted"].includes(t.status)
+            ? ["submitted", "accepted"].includes(t.status) || obsoleteReview(t)
             : t.status === "accepted",
         ) &&
         (!requiresSetReview || !designTasks.length || currentSetReview)
@@ -4177,7 +4277,9 @@ export class StudioStore {
               (candidate) =>
                 candidate.roleId === "review-acceptance" &&
                 (["queued", "running"].includes(candidate.status) ||
-                  localWorkerFailure(candidate)),
+                  localWorkerFailure(candidate) ||
+                  (candidate.status === "failed" &&
+                    candidate.submissionBlock?.taskId === candidate.id)),
             )
             .flatMap((candidate) => candidate.reviewOf),
         );
@@ -4238,7 +4340,8 @@ export class StudioStore {
             tasks.length &&
             tasks.every((t) =>
               t.roleId === "review-acceptance"
-                ? ["submitted", "accepted"].includes(t.status)
+                ? ["submitted", "accepted"].includes(t.status) ||
+                  obsoleteReview(t)
                 : t.status === "accepted",
             )
           ) {
@@ -4264,6 +4367,7 @@ export class StudioStore {
               tasks.every(
                 (candidate) =>
                   ["submitted", "accepted"].includes(candidate.status) ||
+                  obsoleteReview(candidate) ||
                   localBlocks.includes(candidate) ||
                   (candidate.status === "queued" &&
                     (candidate.submissionBlock ||
@@ -4731,6 +4835,8 @@ export class StudioStore {
           "Setgrundlage hat sich vor technischer Korrektur verändert.",
           409,
         );
+      if (error.code === "REVIEW_DECISION_HASH_MISMATCH")
+        this.reviewClaimTargets(state, task);
       // Without a bound session/execution this is an infrastructure failure,
       // never permission to start a fresh agent with a guessed context.
       if (
@@ -4949,6 +5055,18 @@ export class StudioStore {
         task,
         error instanceof WorkerFailure ? error.submission : null,
       );
+      if (
+        task.roleId === "review-acceptance" &&
+        task.error.code === "REVIEW_TARGET_CHANGED"
+      ) {
+        task.status = "stale";
+        this.event(
+          "task.review_stale",
+          task.id,
+          "Originalclaim bleibt erhalten; geändertes Abnahmeziel benötigt einen neu gebundenen Reader.",
+        );
+        return;
+      }
       // A failed call is retained as a failed attempt, never as a result or
       // an automatic retry. Only its dependency branch is unavailable.
       if (localWorkerFailure(task)) return;
