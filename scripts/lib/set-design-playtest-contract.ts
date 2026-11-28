@@ -49,7 +49,7 @@ export type PlaytestCard = {
 };
 /** Versioned, private local execution assignment. No card publication authority. */
 export type PlaytestAssignment = {
-  schemaVersion: "netgrid.set-design-playtest-assignment.v1";
+  schemaVersion: "netgrid.set-design-playtest-assignment.v2";
   jobId: string;
   question: string;
   sourceManifest: FileBinding;
@@ -64,12 +64,13 @@ export type PlaytestAssignment = {
     runnerProfileId: string;
     corpProfileId: string;
   };
-  runnerDeck: DeckDefinition;
+  decks: DeckDefinition[];
   variants: Array<{
     key: string;
     label: string;
     kind: "control" | "candidate";
-    corpDeck: DeckDefinition;
+    runnerDeckId: string;
+    corpDeckId: string;
   }>;
 };
 
@@ -196,13 +197,13 @@ export function parsePlaytestAssignment(value: unknown): PlaytestAssignment {
       "excludedDiscoverySeeds",
       "maxActions",
       "ai",
-      "runnerDeck",
+      "decks",
       "variants",
     ],
     "assignment",
   );
   requireFact(
-    data.schemaVersion === "netgrid.set-design-playtest-assignment.v1",
+    data.schemaVersion === "netgrid.set-design-playtest-assignment.v2",
     "ASSIGNMENT_SCHEMA",
     "schemaVersion",
   );
@@ -268,6 +269,37 @@ export function parsePlaytestAssignment(value: unknown): PlaytestAssignment {
     "AI mode/difficulty",
   );
   requireFact(
+    Array.isArray(data.decks) && data.decks.length >= 2,
+    "ASSIGNMENT_SCHEMA",
+    "explicit linked Runner and Corp decks required",
+  );
+  const decks = data.decks.map((value) => {
+    requireFact(
+      value !== null && typeof value === "object" && !Array.isArray(value),
+      "ASSIGNMENT_SCHEMA",
+      "deck object",
+    );
+    const side = (value as Record<string, unknown>).side;
+    requireFact(
+      side === "runner" || side === "corp",
+      "ASSIGNMENT_SCHEMA",
+      "deck side",
+    );
+    const result = deck(value, side as "runner" | "corp");
+    requireFact(
+      /^[a-zA-Z0-9][a-zA-Z0-9_.:-]{0,160}$/.test(result.id),
+      "ASSIGNMENT_SCHEMA",
+      "safe deck id",
+    );
+    return result;
+  });
+  requireFact(
+    new Set(decks.map((entry) => entry.id)).size === decks.length,
+    "ASSIGNMENT_SCHEMA",
+    "duplicate deck id",
+  );
+  const deckById = new Map(decks.map((entry) => [entry.id, entry]));
+  requireFact(
     Array.isArray(data.variants) && data.variants.length >= 2,
     "ASSIGNMENT_SCHEMA",
     "control and candidate required",
@@ -275,7 +307,7 @@ export function parsePlaytestAssignment(value: unknown): PlaytestAssignment {
   const variants = data.variants.map((value) => {
     const variant = record(
       value,
-      ["key", "label", "kind", "corpDeck"],
+      ["key", "label", "kind", "runnerDeckId", "corpDeckId"],
       "variant",
     );
     const key = text(variant.key, "variant key");
@@ -285,11 +317,20 @@ export function parsePlaytestAssignment(value: unknown): PlaytestAssignment {
       "ASSIGNMENT_SCHEMA",
       "variant key/kind",
     );
+    const runnerDeckId = text(variant.runnerDeckId, "runnerDeckId");
+    const corpDeckId = text(variant.corpDeckId, "corpDeckId");
+    requireFact(
+      deckById.get(runnerDeckId)?.side === "runner" &&
+        deckById.get(corpDeckId)?.side === "corp",
+      "VARIANT_DECK_BINDING",
+      key,
+    );
     return {
       key,
       label: text(variant.label, "variant label"),
       kind: variant.kind as "control" | "candidate",
-      corpDeck: deck(variant.corpDeck, "corp"),
+      runnerDeckId,
+      corpDeckId,
     };
   });
   requireFact(
@@ -298,6 +339,14 @@ export function parsePlaytestAssignment(value: unknown): PlaytestAssignment {
       variants.some((variant) => variant.kind === "candidate"),
     "ASSIGNMENT_SCHEMA",
     "unique variants/control/candidate",
+  );
+  const referencedDecks = new Set(
+    variants.flatMap((variant) => [variant.runnerDeckId, variant.corpDeckId]),
+  );
+  requireFact(
+    decks.every((entry) => referencedDecks.has(entry.id)),
+    "VARIANT_DECK_BINDING",
+    "unreferenced deck declaration",
   );
   return {
     schemaVersion: data.schemaVersion,
@@ -318,7 +367,7 @@ export function parsePlaytestAssignment(value: unknown): PlaytestAssignment {
       runnerProfileId: text(ai.runnerProfileId, "runnerProfileId"),
       corpProfileId: text(ai.corpProfileId, "corpProfileId"),
     },
-    runnerDeck: deck(data.runnerDeck, "runner"),
+    decks,
     variants,
   };
 }
@@ -556,12 +605,15 @@ export function validateAssignmentDecks(
     validateArtifactSpecBinding(card, matches[0]!);
     cardsById[card.definitionId] = all[card.definitionId]!;
   }
-  const snapshots: Record<string, DeckSnapshot> = {},
-    decks: Record<string, DeckDefinition> = {};
-  for (const [key, definition] of [
-    ["runner", assignment.runnerDeck],
-    ...assignment.variants.map((variant) => [variant.key, variant.corpDeck]),
-  ] as Array<[string, DeckDefinition]>) {
+  const snapshots: Record<string, DeckSnapshot> = Object.create(null),
+    decks: Record<string, DeckDefinition> = Object.create(null);
+  const controlDeckIds = new Set(
+    assignment.variants
+      .filter((variant) => variant.kind === "control")
+      .flatMap((variant) => [variant.runnerDeckId, variant.corpDeckId]),
+  );
+  for (const definition of assignment.decks) {
+    const key = definition.id;
     requireFact(
       definition.cards.every((entry) => cardsById[entry.id]) &&
         cardsById[definition.identity],
@@ -570,7 +622,7 @@ export function validateAssignmentDecks(
     );
     const editable: EditableDeck = {
       deckId: definition.id,
-      deckVersion: "assignment-v1",
+      deckVersion: "assignment-v2",
       name: definition.name,
       side: definition.side,
       identityCardId: definition.identity,
@@ -594,11 +646,7 @@ export function validateAssignmentDecks(
       "DECK_INVALID",
       `${key}: ${validation.errors.join("; ")}`,
     );
-    if (
-      key !== "runner" &&
-      assignment.variants.find((variant) => variant.key === key)?.kind ===
-        "control"
-    )
+    if (controlDeckIds.has(key))
       requireFact(
         definition.cards.every((entry) => base[entry.id]) &&
           base[definition.identity],
@@ -608,5 +656,31 @@ export function validateAssignmentDecks(
     snapshots[key] = snapshot;
     decks[key] = buildEngineDeck(snapshot);
   }
+  const candidateVariants = assignment.variants.filter(
+    (variant) => variant.kind === "candidate",
+  );
+  const includesCard = (
+    variant: PlaytestAssignment["variants"][number],
+    cardId: number,
+  ): boolean =>
+    [variant.runnerDeckId, variant.corpDeckId].some((id) =>
+      decks[id]!.cards.some(
+        (entry) => entry.id === cardId && entry.quantity > 0,
+      ),
+    );
+  for (const card of assignment.cards)
+    requireFact(
+      candidateVariants.some((variant) =>
+        includesCard(variant, card.definitionId),
+      ),
+      "EXPERIMENT_CARD_ABSENT",
+      String(card.definitionId),
+    );
+  for (const variant of candidateVariants)
+    requireFact(
+      assignment.cards.some((card) => includesCard(variant, card.definitionId)),
+      "CANDIDATE_HAS_NO_TEST_CARD",
+      variant.key,
+    );
   return { snapshots, decks, profile };
 }

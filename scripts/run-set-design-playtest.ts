@@ -46,6 +46,7 @@ import {
   type CaptureAudit,
   type CaptureBinding,
 } from "./lib/set-design-playtest-capture.ts";
+import type { DeckSnapshot } from "../packages/decks/src/index.ts";
 import type { AiSimulationConfig } from "../packages/ai/src/simulation/ai-simulation-config.ts";
 import type { AiSimulationSummary } from "../packages/ai/src/simulation/ai-simulation-summary.ts";
 
@@ -346,8 +347,8 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
           requireFact(
             isDeepStrictEqual(
               await auditCapture(tracePath, binding, game.summary, {
-                runner: validated.snapshots.runner!,
-                corp: validated.snapshots[variant.key]!,
+                runner: validated.snapshots[variant.runnerDeckId]!,
+                corp: validated.snapshots[variant.corpDeckId]!,
               }),
               game.audit,
             ),
@@ -380,10 +381,12 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
             seed,
             matchId: binding.matchId,
             maxActions: assignment.maxActions,
-            runnerDeck: validated.decks.runner!,
-            corpDeck: validated.decks[variant.key]!,
-            runnerDeckMetadata: validated.snapshots.runner!.publicMetadata,
-            corpDeckMetadata: validated.snapshots[variant.key]!.publicMetadata,
+            runnerDeck: validated.decks[variant.runnerDeckId]!,
+            corpDeck: validated.decks[variant.corpDeckId]!,
+            runnerDeckMetadata:
+              validated.snapshots[variant.runnerDeckId]!.publicMetadata,
+            corpDeckMetadata:
+              validated.snapshots[variant.corpDeckId]!.publicMetadata,
             runnerControllerMode: assignment.ai.mode,
             corpControllerMode: assignment.ai.mode,
             runnerDifficulty: assignment.ai.difficulty,
@@ -403,8 +406,8 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
           binding,
           summary,
           {
-            runner: validated.snapshots.runner!,
-            corp: validated.snapshots[variant.key]!,
+            runner: validated.snapshots[variant.runnerDeckId]!,
+            corp: validated.snapshots[variant.corpDeckId]!,
           },
         );
         renameSync(`${tracePath}.partial`, tracePath);
@@ -433,7 +436,13 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
           }) + "\n",
         );
       }
-    const report = buildReport(assignment, source, state, games);
+    const report = buildReport(
+      assignment,
+      source,
+      state,
+      games,
+      validated.snapshots,
+    );
     const reportPath = resolve(output, "Spieltestbericht.md");
     if (state.status === "completed") {
       requireFact(
@@ -466,22 +475,23 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
           rulesProfile: assignment.format.profileId,
           aiMode: JSON.stringify(assignment.ai),
           runner: {
-            name: validated.snapshots.runner!.name,
-            size: assignment.runnerDeck.cards.reduce(
+            name: validated.snapshots[variant.runnerDeckId]!.name,
+            size: validated.decks[variant.runnerDeckId]!.cards.reduce(
               (sum, card) => sum + card.quantity,
               0,
             ),
-            snapshotId: validated.snapshots.runner!.deckSnapshotId,
-            snapshotHash: validated.snapshots.runner!.deckHash,
+            snapshotId:
+              validated.snapshots[variant.runnerDeckId]!.deckSnapshotId,
+            snapshotHash: validated.snapshots[variant.runnerDeckId]!.deckHash,
           },
           corp: {
-            name: validated.snapshots[variant.key]!.name,
-            size: variant.corpDeck.cards.reduce(
+            name: validated.snapshots[variant.corpDeckId]!.name,
+            size: validated.decks[variant.corpDeckId]!.cards.reduce(
               (sum, card) => sum + card.quantity,
               0,
             ),
-            snapshotId: validated.snapshots[variant.key]!.deckSnapshotId,
-            snapshotHash: validated.snapshots[variant.key]!.deckHash,
+            snapshotId: validated.snapshots[variant.corpDeckId]!.deckSnapshotId,
+            snapshotHash: validated.snapshots[variant.corpDeckId]!.deckHash,
           },
           winnerAnalysis:
             "Ergebnisse siehe Spieltestbericht; keine Kausal- oder Balanceaussage aus der kleinen Stichprobe.",
@@ -630,7 +640,16 @@ function buildReport(
   source: SourceManifest,
   state: RunState,
   games: StoredGame[],
+  snapshots: Record<string, DeckSnapshot>,
 ): string {
+  const tableCell = (value: string) =>
+    value.replaceAll("|", "\\|").replace(/\r?\n/g, " ");
+  const pairings = job.variants
+    .map(
+      (variant) =>
+        `| ${state.pairings[variant.key]} | ${tableCell(variant.key + " / " + variant.label)} | ${tableCell(variant.runnerDeckId)} | ${snapshots[variant.runnerDeckId]!.deckHash} | ${tableCell(variant.corpDeckId)} | ${snapshots[variant.corpDeckId]!.deckHash} |`,
+    )
+    .join("\n");
   const rows = games
     .map(
       (game) =>
@@ -638,28 +657,30 @@ function buildReport(
     )
     .join("\n");
   const control = job.variants.find((variant) => variant.kind === "control")!;
+  const deckById = new Map(job.decks.map((deck) => [deck.id, deck]));
   const changes = job.variants
     .filter((variant) => variant !== control)
-    .map((variant) => {
-      const before = new Map(
-          control.corpDeck.cards.map((card) => [card.id, card.quantity]),
-        ),
-        after = new Map(
-          variant.corpDeck.cards.map((card) => [card.id, card.quantity]),
+    .flatMap((variant) =>
+      (["runner", "corp"] as const).map((side) => {
+        const field = side === "runner" ? "runnerDeckId" : "corpDeckId";
+        const beforeDeck = deckById.get(control[field])!;
+        const afterDeck = deckById.get(variant[field])!;
+        const before = new Map(
+          beforeDeck.cards.map((card) => [card.id, card.quantity]),
         );
-      return `- ${variant.label} gegenüber ${control.label}: ${[
-        ...new Set([...before.keys(), ...after.keys()]),
-      ]
-        .sort((a, b) => a - b)
-        .filter((id) => (before.get(id) ?? 0) !== (after.get(id) ?? 0))
-        .map(
-          (id) =>
-            `Definition ${id}: ${before.get(id) ?? 0}→${after.get(id) ?? 0} Kopien`,
-        )
-        .join(
-          "; ",
-        )}; Identität ${control.corpDeck.identity}→${variant.corpDeck.identity}.`;
-    })
+        const after = new Map(
+          afterDeck.cards.map((card) => [card.id, card.quantity]),
+        );
+        const delta = [...new Set([...before.keys(), ...after.keys()])]
+          .sort((a, b) => a - b)
+          .filter((id) => (before.get(id) ?? 0) !== (after.get(id) ?? 0))
+          .map(
+            (id) =>
+              `Definition ${id}: ${before.get(id) ?? 0}→${after.get(id) ?? 0} Kopien`,
+          );
+        return `- ${variant.label} gegenüber ${control.label}, ${side === "runner" ? "Runner" : "Korp"}: ${delta.length ? delta.join("; ") : "keine Kartenänderung"}; Identität ${beforeDeck.identity}→${afterDeck.identity}.`;
+      }),
+    )
     .join("\n");
   const usage = games.flatMap((game) =>
     game.audit.actualCardActions
@@ -671,7 +692,7 @@ function buildReport(
           `- ${game.binding.pairingId}/${game.binding.seed}, Aktion ${action.actionIndex + 1}: Definition ${action.definitionId}, Instanz ${action.instanceId}, echte LegalAction ${action.actionType}; Credits ${action.creditsBefore}→${action.creditsAfter}, Agendapunkte ${action.agendaPointsBefore}→${action.agendaPointsAfter}. Beleg: ${game.trace.file}, actionIndex=${action.actionIndex}.`,
       ),
   );
-  return `# Setdesign-Spieltest\n\n${job.question}\n\nJob: ${job.jobId}. Paarungen: ${Object.values(state.pairings).join(", ")}. Quelle: Commit ${source.commit}; SourceManifest SHA256 ${job.sourceManifest.sha256}; vollständige Quellbytes inklusive Dirty-/Untracked-Overlay in ${source.archive.file} (SHA256 ${source.archive.sha256}). Node ${source.nodeVersion}, KI ${JSON.stringify(job.ai)}.\n\n## Karten- und Deckbindung\n\n${job.cards.map((card) => `- ${card.artifactId}, Revision ${card.revisionId}, Autorenhash ${card.artifactHash}; Definition ${card.definitionId}; Spec ${card.spec.path}, SHA256 ${card.spec.sha256}.`).join("\n")}\n\nDie unveränderten Profile und der bestehende @netgrid/decks-Validator prüfen vollständige immutable Decksnapshots. Nur die ausdrücklich genannten Testkarten werden dem normalen Original-/Proteus-/Classic-Katalog für diesen Versuch hinzugefügt. Decklisten und exakte Hashes: assignment.json und deck-snapshots.json.\n\n${changes}\n\n## Tatsächliche Ergebnisse\n\n| Paarung/Seed | Gewinner | Runner:Corp Agenda | Entscheidungen | Replay+Capture |\n| --- | --- | --- | --- | --- |\n${rows}\n\n## Tatsächliche Kartennutzung\n\n${usage.length ? usage.join("\n") : "Keine direkt an eine Testkarteninstanz gebundene gewählte LegalAction in diesen Spielen belegt. Deckanwesenheit ist kein Nutzungsnachweis."}\n\nEine Ressourcenänderung ist hier ein exakt gespeicherter Vorher-/Nachherwert der ganzen Engineaktion. Einzelne Auszahlungen sind nur zusammen mit deren tatsächlichen Ereignissen und der gebundenen Regelquelle ursächlich zuzuordnen; der Adapter erfindet keine separate Auszahlung aus dem Aktionstyp.\n\n## Nachweis und Grenzen\n\nJede Entscheidung besitzt den vollständigen ursprünglichen side-sicheren Actorinput einschließlich LegalOffers, die echte Originaldecision mit strukturiertem planFirstDecision, den tatsächlich angewandten Enginecommand mit Choices/Randomisierungsreceipt, neue rohe Engineereignisse sowie Ressourcen vor/nachher. Der Auditor liest die physische JSONL-Datei, revalidiert Angebote und Commands gegen die Engine und prüft zusätzlich Eventreplay und Endhash. Diese Dateien enthalten privilegierte private Daten; sie gehören weder in öffentliche Replays noch in normale KI-Eingaben/UI-Payloads.\n\nKleine experimentelle Stichprobe, keine Balancefreigabe und kein vollständiges strategisches Einzelentscheidungsreview. Fehler-/Fallback-/Timeout-/Illegalitätszähler müssen null und alle Spiele regulär beendet sein. Erfasste Qualitätsmarker sind keine geprüfte Gewinnerursache. Nicht benutzte Discoveryseeds: ${job.excludedDiscoverySeeds.join(", ") || "keine im Auftrag angegeben"}. Die neuen Seeds sind nur relativ zu diesem ausdrücklich erklärten Discoverybestand neu; eine globale Holdoutgarantie wird nicht behauptet. Bilder und kanonische Set-/Produktfreigabe sind getrennte offene Stufen.\n`;
+  return `# Setdesign-Spieltest\n\n${job.question}\n\nJob: ${job.jobId}. Paarungen: ${Object.values(state.pairings).join(", ")}. Quelle: Commit ${source.commit}; SourceManifest SHA256 ${job.sourceManifest.sha256}; vollständige Quellbytes inklusive Dirty-/Untracked-Overlay in ${source.archive.file} (SHA256 ${source.archive.sha256}). Node ${source.nodeVersion}, KI ${JSON.stringify(job.ai)}.\n\n## Karten- und Deckbindung\n\n${job.cards.map((card) => `- ${card.artifactId}, Revision ${card.revisionId}, Autorenhash ${card.artifactHash}; Definition ${card.definitionId}; Spec ${card.spec.path}, SHA256 ${card.spec.sha256}.`).join("\n")}\n\nDie unveränderten Profile und der bestehende @netgrid/decks-Validator prüfen vollständige immutable Decksnapshots. Nur die ausdrücklich genannten Testkarten werden dem normalen Original-/Proteus-/Classic-Katalog für diesen Versuch hinzugefügt. Decklisten und exakte Hashes: assignment.json und deck-snapshots.json.\n\n${changes}\n\n## Paarungs- und Deckzuordnung\n\n| Paarung | Variante | Runner-Deck | Runner-Hash | Korp-Deck | Korp-Hash |\n| --- | --- | --- | --- | --- | --- |\n${pairings}\n\n## Tatsächliche Ergebnisse\n\n| Paarung/Seed | Gewinner | Runner:Corp Agenda | Entscheidungen | Replay+Capture |\n| --- | --- | --- | --- | --- |\n${rows}\n\n## Tatsächliche Kartennutzung\n\n${usage.length ? usage.join("\n") : "Keine direkt an eine Testkarteninstanz gebundene gewählte LegalAction in diesen Spielen belegt. Deckanwesenheit ist kein Nutzungsnachweis."}\n\nEine Ressourcenänderung ist hier ein exakt gespeicherter Vorher-/Nachherwert der ganzen Engineaktion. Einzelne Auszahlungen sind nur zusammen mit deren tatsächlichen Ereignissen und der gebundenen Regelquelle ursächlich zuzuordnen; der Adapter erfindet keine separate Auszahlung aus dem Aktionstyp.\n\n## Nachweis und Grenzen\n\nJede Entscheidung besitzt den vollständigen ursprünglichen side-sicheren Actorinput einschließlich LegalOffers, die echte Originaldecision mit strukturiertem planFirstDecision, den tatsächlich angewandten Enginecommand mit Choices/Randomisierungsreceipt, neue rohe Engineereignisse sowie Ressourcen vor/nachher. Der Auditor liest die physische JSONL-Datei, revalidiert Angebote und Commands gegen die Engine und prüft zusätzlich Eventreplay und Endhash. Diese Dateien enthalten privilegierte private Daten; sie gehören weder in öffentliche Replays noch in normale KI-Eingaben/UI-Payloads.\n\nKleine experimentelle Stichprobe, keine Balancefreigabe und kein vollständiges strategisches Einzelentscheidungsreview. Fehler-/Fallback-/Timeout-/Illegalitätszähler müssen null und alle Spiele regulär beendet sein. Erfasste Qualitätsmarker sind keine geprüfte Gewinnerursache. Nicht benutzte Discoveryseeds: ${job.excludedDiscoverySeeds.join(", ") || "keine im Auftrag angegeben"}. Die neuen Seeds sind nur relativ zu diesem ausdrücklich erklärten Discoverybestand neu; eine globale Holdoutgarantie wird nicht behauptet. Bilder und kanonische Set-/Produktfreigabe sind getrennte offene Stufen.\n`;
 }
 
 async function main(): Promise<void> {
