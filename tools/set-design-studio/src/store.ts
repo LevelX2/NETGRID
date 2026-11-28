@@ -38,6 +38,7 @@ import {
   type ArtifactRevision,
   type DesignActor,
   type SetArtifactContent,
+  type SetCheckpoint,
 } from "./set-project.ts";
 import {
   artifactEnvelope,
@@ -56,7 +57,11 @@ import {
   type SetProjectSnapshot,
   type ProjectAgentContext,
 } from "./workflow.ts";
-import { assertWorkPlanContext, type WorkPlanContext } from "./work-plan.ts";
+import {
+  assessWorkPlan,
+  assertWorkPlanContext,
+  type WorkPlanContext,
+} from "./work-plan.ts";
 import {
   assertedProjectPayload,
   assertClaimedContentPayload,
@@ -128,11 +133,19 @@ function localWorkerFailure(task: Task): boolean {
 }
 function obsoleteReview(task: Task): boolean {
   return (
-    task.roleId === "review-acceptance" &&
-    task.status === "stale" &&
-    task.error?.code === "REVIEW_TARGET_CHANGED"
+    (task.roleId === "review-acceptance" &&
+      task.status === "stale" &&
+      task.error?.code === "REVIEW_TARGET_CHANGED") ||
+    (task.roleId === "set-reviewer" &&
+      task.status === "stale" &&
+      task.error?.code === "PROJECT_REVIEW_SUPERSEDED" &&
+      task.supersededSetReview?.kind === "unplanned_macro_review" &&
+      !!task.supersededSetReview.requiredTaskId &&
+      !!task.supersededSetReview.requiredInputHash)
   );
 }
+export const AUTO_SET_REVIEW_OBJECTIVE =
+  "Prüfe die Gesamtlinie des Kandidatenpools gegen den Setbrief und die nicht überschriebenen globalen Designvorgaben. Benenne Ergänzung, Lücken, Dopplungen, Funktionskarten, prägende Deckideen und Raritätsstruktur. Prüfe konkrete Setabweichungen an ihrem begründeten Zweck; erfinde keine zusätzlichen Quoten.";
 export class StudioStore {
   db: DatabaseSync;
   bundle: SourceBundle;
@@ -348,6 +361,7 @@ export class StudioStore {
       for (const task of state.tasks)
         if (
           task.runId === state.run?.id &&
+          !(task.supersededSetReview && obsoleteReview(task)) &&
           !(
             task.workflow &&
             task.roleId === "review-acceptance" &&
@@ -911,6 +925,308 @@ export class StudioStore {
       )
     );
   }
+  projectSetReviewIsCurrent(
+    state: State,
+    task: Task,
+    workflow: ProjectWorkflow,
+  ): boolean {
+    const meta = task.workflow;
+    if (
+      task.roleId !== "set-reviewer" ||
+      task.cardId !== null ||
+      meta?.projectId !== workflow.projectId ||
+      meta.targetIds.length !== 0 ||
+      !["review", "final_review"].includes(meta.kind) ||
+      meta.baseSetRevision !==
+        this.projects.getProject(workflow.projectId).setRevision
+    )
+      return false;
+    const proposals = this.projectProposals(state, workflow);
+    const revisions = new Map(
+      [...this.projectHeads(workflow), ...proposals].map((revision) => [
+        revision.artifactId,
+        revision,
+      ]),
+    );
+    return (
+      isDeepStrictEqual(
+        [...meta.reviewedRevisionHashes].sort(),
+        [...revisions.values()].map((revision) => revision.hash).sort(),
+      ) &&
+      isDeepStrictEqual(
+        meta.reviewedSlotHashes,
+        Object.fromEntries(this.currentSlotHashes(workflow, proposals)),
+      )
+    );
+  }
+  /** Explicit resume repairs only an unplanned duplicate emitted by the old
+   * generic run scheduler. The planned reader and all original rows survive. */
+  supersedeUnplannedSetReview(state: State, workflow: ProjectWorkflow): void {
+    if (workflow.action !== "work") return;
+    const candidates = state.tasks.filter(
+      (task) =>
+        task.runId === workflow.runId &&
+        task.roleId === "set-reviewer" &&
+        task.workflow?.kind === "review" &&
+        task.workflow.targetIds.length === 0 &&
+        task.status === "failed" &&
+        !task.result &&
+        task.reviewOf.length === 0 &&
+        task.objective === AUTO_SET_REVIEW_OBJECTIVE,
+    );
+    if (!candidates.length) return;
+    const rows = this.db
+      .prepare(
+        "SELECT value,context FROM set_project_checkpoints WHERE project_id=?",
+      )
+      .all(workflow.projectId) as { value: string; context: string }[];
+    const reservations = rows
+      .map((row) => ({
+        checkpoint: JSON.parse(row.value) as SetCheckpoint,
+        context: JSON.parse(row.context) as WorkPlanContext,
+      }))
+      .filter(({ checkpoint }) => checkpoint.nextRoundId === workflow.runId);
+    ensure(
+      reservations.length === 1,
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Kein eindeutiger unabhängig angenommener Rundenplan für den doppelten Review.",
+      409,
+    );
+    const { checkpoint, context } = reservations[0]!;
+    const assessment = assessWorkPlan(checkpoint.plan, context);
+    ensure(
+      checkpoint.scope === "design_only" &&
+        checkpoint.projectId === workflow.projectId &&
+        assessment.planHash === checkpoint.planHash &&
+        checkpoint.independentlyAcceptedPlan.planHash === checkpoint.planHash,
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Gespeicherter Rundenplan ist nicht unverändert gebunden.",
+      409,
+    );
+    const objectives = checkpoint.plan.tasks
+      .filter(
+        (task) => task.roleId === "set-reviewer" && task.targetIds.length === 0,
+      )
+      .map(
+        (task) =>
+          `${task.objective}\nPrüfkriterien:\n${task.acceptanceCriteria.map((criterion) => `- ${criterion}`).join("\n")}`,
+      );
+    const readBoundInput = (task: Task) => {
+      const row = this.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(task.id, task.attempt) as { value: string } | undefined;
+      ensure(
+        row,
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Originalclaim des Setreviews fehlt.",
+        409,
+      );
+      const input = JSON.parse(row.value) as AgentInput;
+      ensure(
+        input?.task?.id === task.id &&
+          input.task.attempt === task.attempt &&
+          input.task.inputHash === task.inputHash &&
+          input.task.objective === task.objective &&
+          input.role === task.roleId &&
+          input.project?.project.id === workflow.projectId &&
+          isDeepStrictEqual(input.task.reviewOf, task.reviewOf) &&
+          Array.isArray(input.dependencies) &&
+          isDeepStrictEqual(
+            input.dependencies
+              .map((dependency: { id: string }) => dependency.id)
+              .sort(),
+            [...task.dependsOn].sort(),
+          ) &&
+          hash(
+            JSON.stringify({
+              ...input,
+              task: { ...input.task, inputHash: "" },
+            }),
+          ) === task.inputHash &&
+          // Historical failed readers are not runnable under a new runtime.
+          // This proof only preserves/discards the obsolete branch; it must
+          // establish exact source equivalence without authorizing a retry.
+          this.runtimeSourceRevisionsEquivalent(
+            task.sourceRevision,
+            state.sourceRevision,
+          ) &&
+          task.roleRevision ===
+            state.roles.find((role) => role.id === task.roleId)?.revision &&
+          input.instructions ===
+            state.roles.find((role) => role.id === task.roleId)?.instructions,
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Originalclaim, Quellen oder tatsächlicher Setprüfstand sind verändert.",
+        409,
+      );
+      return input;
+    };
+    const readClaim = (task: Task) => {
+      const input = readBoundInput(task);
+      ensure(
+        input.project!.targetIds.length === 0 &&
+          this.projectSetReviewIsCurrent(state, task, workflow),
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Der ursprüngliche Reader bindet nicht den aktuellen vollständigen Setstand.",
+        409,
+      );
+      const hashes = [
+        ...new Map(
+          [...input.project!.artifacts, ...input.project!.proposals].map(
+            (revision) => [revision.artifactId, revision.hash],
+          ),
+        ).values(),
+      ].sort();
+      ensure(
+        isDeepStrictEqual(
+          hashes,
+          [...task.workflow!.reviewedRevisionHashes].sort(),
+        ),
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Gespeicherter Claim belegt nicht den aktuellen vollständigen Setstand.",
+        409,
+      );
+      return input;
+    };
+    const proof = checkpoint.independentlyAcceptedPlan;
+    const planner = state.tasks.find(
+      (task) => task.id === proof.author?.taskId,
+    );
+    const reviewer = state.tasks.find(
+      (task) => task.id === proof.reviewer?.taskId,
+    );
+    ensure(
+      planner &&
+        reviewer &&
+        planner.runId === checkpoint.checkpointId &&
+        reviewer.runId === checkpoint.checkpointId &&
+        planner.workflow?.kind === "planning" &&
+        planner.workflow.projectId === workflow.projectId &&
+        planner.roleId === "coordinator" &&
+        reviewer.roleId === "review-acceptance" &&
+        planner.status === "accepted" &&
+        ["submitted", "accepted"].includes(reviewer.status) &&
+        planner.sessionId &&
+        reviewer.sessionId &&
+        planner.sessionId !== reviewer.sessionId &&
+        isDeepStrictEqual(proof.author, this.actor(planner)) &&
+        isDeepStrictEqual(proof.reviewer, this.actor(reviewer)) &&
+        planner.acceptance?.decision === "accept" &&
+        planner.acceptance.reviewerTaskId === reviewer.id &&
+        planner.acceptance.reviewerRoleId === reviewer.roleId &&
+        planner.acceptance.reviewerSessionId === reviewer.sessionId &&
+        reviewer.reviewOf.includes(planner.id),
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Plancommit besitzt keine unveränderten unabhängigen gespeicherten Autoren-/Abnahmeakteure.",
+      409,
+    );
+    const plannerInput = readBoundInput(planner);
+    const reviewerInput = readBoundInput(reviewer);
+    this.storedResultEvidence(planner, planner.result);
+    this.storedResultEvidence(reviewer, reviewer.result);
+    const originalPlan = workPlanEnvelope(planner.result!);
+    const originalAssessment = assessWorkPlan(originalPlan.plan, context);
+    const originalCommit = contentEnvelope(reviewer.result!);
+    const planDecisions = originalCommit.planDecisions.filter(
+      (decision) => decision.taskId === planner.id,
+    );
+    const performance = reviewer.result!.reviewDecisions.filter(
+      (decision) => decision.taskId === planner.id,
+    );
+    ensure(
+      originalAssessment.planHash === checkpoint.planHash &&
+        isDeepStrictEqual(originalAssessment.plan, checkpoint.plan) &&
+        isDeepStrictEqual(planner.workflow.plan, {
+          kind: "work_plan",
+          plan: originalAssessment.plan,
+        }) &&
+        planner.workflow.planHash === checkpoint.planHash &&
+        reviewerInput.reviewEvidence &&
+        isDeepStrictEqual(
+          resolveReviewEvidence(
+            reviewerInput as unknown as Record<string, unknown>,
+            reviewerInput.reviewEvidence,
+            planner.id,
+          ),
+          plannerInput,
+        ) &&
+        planDecisions.length === 1 &&
+        planDecisions[0]!.decision === "commit" &&
+        planDecisions[0]!.inputHash === planner.inputHash &&
+        planDecisions[0]!.planHash === checkpoint.planHash &&
+        planDecisions[0]!.reason === proof.reason &&
+        performance.length === 1 &&
+        performance[0]!.inputHash === planner.inputHash &&
+        performance[0]!.decision === "accept" &&
+        performance[0]!.reason === planner.acceptance.reason,
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Plan- und Leistungsannahme sind nicht durch ihre exakten gespeicherten Originalinputs und Inhaltsentscheide belegt.",
+      409,
+    );
+    // Re-run the repository owner's shape/actor/independence and idempotency
+    // contract against its existing checkpoint; this must reserve nothing new.
+    ensure(
+      this.projects.recordCheckpoint(
+        workflow.projectId,
+        {
+          checkpointId: checkpoint.checkpointId,
+          expectedSetRevision: checkpoint.setRevision,
+          ownerReviewStateHash: checkpoint.ownerReviewStateHash,
+          plan: checkpoint.plan,
+          independentlyAcceptedPlan: proof,
+        },
+        { roles: context.roles, capabilities: context.capabilities },
+      ).replayed,
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Ursprünglicher Checkpoint wurde nicht als unveränderte bestehende Reservation bestätigt.",
+      409,
+    );
+    for (const task of candidates) {
+      // An explicitly planned task is never discarded, even if its wording
+      // happens to equal the generic scheduler's objective.
+      if (objectives.includes(task.objective)) continue;
+      readClaim(task);
+      const required = state.tasks.find(
+        (candidate) =>
+          candidate.runId === workflow.runId &&
+          candidate.id !== task.id &&
+          objectives.includes(candidate.objective) &&
+          ["running", "submitted", "accepted"].includes(candidate.status) &&
+          this.projectSetReviewIsCurrent(state, candidate, workflow),
+      );
+      ensure(
+        required,
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Der tatsächlich geplante unabhängige Setreview liegt nicht für denselben aktuellen Kartenstand vor.",
+        409,
+      );
+      readClaim(required);
+      const failure = this.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=?")
+        .get(task.id, task.attempt) as { value: string } | undefined;
+      ensure(
+        failure && !JSON.parse(failure.value).result && task.error,
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Ein vorhandenes fachliches Ergebnis darf nicht als technisches Duplikat entwertet werden.",
+        409,
+      );
+      task.supersededSetReview = {
+        kind: "unplanned_macro_review",
+        requiredTaskId: required.id,
+        requiredInputHash: required.inputHash,
+        checkpointId: checkpoint.checkpointId,
+        originalError: { ...task.error },
+      };
+      task.status = "stale";
+      task.attemptToken = null;
+      task.leaseUntil = null;
+      task.updatedAt = this.iso();
+      task.error = {
+        code: "PROJECT_REVIEW_SUPERSEDED",
+        message: `Ungeplanter doppelter Makroreview; der gebundene Projektreview ${required.id} prüft exakt denselben vollständigen Kartenstand. Originalfehler und Antwort bleiben gespeichert; keine Annahme oder erneute Vergabe.`,
+      };
+      this.event("task.review_superseded", task.id, task.error.message);
+    }
+  }
   taskCard(
     state: State,
     task: Pick<Task, "cardId" | "workflow">,
@@ -1301,6 +1617,30 @@ export class StudioStore {
           other.roleId !== "studio-quality",
       )
       .every((other) => other.status === "accepted");
+  }
+  ensureProjectSetReview(state: State, workflow: ProjectWorkflow): void {
+    if (
+      workflow.action !== "work" ||
+      state.tasks.some(
+        (task) =>
+          task.runId === workflow.runId &&
+          task.roleId === "set-reviewer" &&
+          task.workflow?.projectId === workflow.projectId &&
+          task.workflow.targetIds.length === 0 &&
+          !obsoleteReview(task),
+      )
+    )
+      return;
+    // This is the project's mandatory checkpoint review, not the manual-run
+    // macro scheduler. globalReviewReady waits for every assigned expert and
+    // reserve package; projectInput then binds the complete current set once.
+    this.enqueue(state, {
+      roleId: "set-reviewer",
+      cardId: null,
+      objective:
+        "Prüfe den vollständigen aktuellen Projektbestand vor der gemeinsamen Inhaltsübernahme: alle aktiven Slots, kanonischen Karten und aktuellen Vorschläge, DE/EN-Header/-Texte, gezielte Fachreviewabdeckung, Motiv und Funktionskarten, Raritäten, Deckideen, Komplexität und offene Pflichtbefunde. Kontext ist keine Befunderledigung; ausdrücklich bezeugte Entscheidungen benötigen aktuelle Revisionshashes. Keine Engine-, Bild- oder Partiefreigabe behaupten.",
+      workflow: this.workflowTask(workflow, "review"),
+    });
   }
   reservePackageComplete(state: State, taskIds: string[]): boolean {
     return taskIds.every((id) => {
@@ -1803,6 +2143,7 @@ export class StudioStore {
         "Fachliche Entwurfsquellen geändert; keine stille Neubindung des Setauftrags.",
         409,
       );
+      this.supersedeUnplannedSetReview(state, workflow);
       ensure(
         !state.tasks.some(
           (task) =>
@@ -1861,7 +2202,7 @@ export class StudioStore {
     const proposals = this.projectProposals(state, workflow);
     const artifacts = this.projectHeads(workflow);
     const targets = task.workflow?.targetIds ?? [];
-    const currentSlots = this.currentSlotHashes(workflow);
+    const currentSlots = this.currentSlotHashes(workflow, proposals);
     const reviewed = new Map(
       artifacts.map((artifact) => [artifact.artifactId, artifact]),
     );
@@ -1964,7 +2305,7 @@ export class StudioStore {
             .map((candidate) => candidate.roleId),
         ),
       ],
-      reviewCoverage: artifacts
+      reviewCoverage: [...reviewed.values()]
         .filter(
           (artifact) =>
             artifact.content.kind === "card" &&
@@ -3231,6 +3572,7 @@ export class StudioStore {
           return true;
         }
         if (workflow.action === "work" && state.run.status === "running") {
+          this.ensureProjectSetReview(state, workflow);
           this.ensureWorkReserve(state, workflow);
           this.fillWorkReserve(state, workflow);
         }
@@ -3238,7 +3580,8 @@ export class StudioStore {
         const tasks = state.tasks.filter(
           (task) =>
             task.runId === workflow.runId &&
-            task.roleId !== "review-acceptance",
+            task.roleId !== "review-acceptance" &&
+            !obsoleteReview(task),
         );
         ensure(
           tasks.length &&
@@ -3314,6 +3657,7 @@ export class StudioStore {
             });
             ids.set(key, task.id);
           }
+          this.ensureProjectSetReview(state, workflow);
           this.saveWorkflow(workflow);
           return true;
         }
@@ -3428,6 +3772,7 @@ export class StudioStore {
         if (reserveRemaining) {
           this.newProjectRound(state, workflow, "work");
           this.fillWorkReserve(state, workflow);
+          this.ensureProjectSetReview(state, workflow);
         } else if (
           workflow.action !== "final_review" &&
           this.projectReadyForFinal(state, workflow, true)
@@ -3933,6 +4278,12 @@ export class StudioStore {
           if (run.status === "review_ready") run.status = "ready";
         } else if (input.command === "retry") {
           const task = this.findTask(state, p.taskId);
+          ensure(
+            !task.supersededSetReview,
+            "PROJECT_REVIEW_SUPERSEDED",
+            "Dieser nachgewiesene ungeplante Doppelauftrag wird nicht erneut vergeben; der gebundene Projektreview bleibt der Prüfauftrag.",
+            409,
+          );
           const unresolvedExpert =
             cardReviewRoles.some((role) => role === task.roleId) &&
             task.workflow?.kind === "review" &&
@@ -4634,10 +4985,7 @@ export class StudioStore {
         workflow.status !== "active"
       )
         return null;
-      const requiresSetReview =
-        !workflow ||
-        workflow.runId !== state.run.id ||
-        workflow.action !== "planning";
+      const requiresSetReview = !workflow || workflow.runId !== state.run.id;
       const tasks = state.tasks.filter((t) => t.runId === state.run!.id);
       // A technical submission block follows the dependency graph, never an
       // unrelated job. Re-evaluate it after an explicit retry/acceptance.
@@ -4683,14 +5031,29 @@ export class StudioStore {
           ["queued", "running", "submitted", "accepted"].includes(t.status) &&
           coversDesign(t),
       );
+      const projectReviewRequired =
+        workflow?.runId === state.run.id &&
+        ["work", "final_review"].includes(workflow.action);
+      const currentProjectReview =
+        projectReviewRequired &&
+        tasks.some(
+          (task) =>
+            task.status === "accepted" &&
+            task.acceptance?.decision === "accept" &&
+            this.projectSetReviewIsCurrent(state, task, workflow!),
+        );
       if (
         tasks.length &&
-        tasks.every((t) =>
-          t.roleId === "review-acceptance"
-            ? ["submitted", "accepted"].includes(t.status) || obsoleteReview(t)
-            : t.status === "accepted",
+        tasks.every(
+          (t) =>
+            obsoleteReview(t) ||
+            (t.roleId === "review-acceptance"
+              ? ["submitted", "accepted"].includes(t.status) ||
+                obsoleteReview(t)
+              : t.status === "accepted"),
         ) &&
-        (!requiresSetReview || !designTasks.length || currentSetReview)
+        (!requiresSetReview || !designTasks.length || currentSetReview) &&
+        (!projectReviewRequired || currentProjectReview)
       ) {
         this.chargeTime(state);
         state.chargedAt = null;
@@ -4733,8 +5096,7 @@ export class StudioStore {
           this.enqueue(state, {
             roleId: "set-reviewer",
             cardId: null,
-            objective:
-              "Prüfe die Gesamtlinie des Kandidatenpools gegen den Setbrief und die nicht überschriebenen globalen Designvorgaben. Benenne Ergänzung, Lücken, Dopplungen, Funktionskarten, prägende Deckideen und Raritätsstruktur. Prüfe konkrete Setabweichungen an ihrem begründeten Zweck; erfinde keine zusätzlichen Quoten.",
+            objective: AUTO_SET_REVIEW_OBJECTIVE,
             dependsOn: designTasks.map((t) => t.id),
             ...(workflow?.runId === state.run.id
               ? { workflow: this.workflowTask(workflow, "review") }
@@ -4831,12 +5193,15 @@ export class StudioStore {
           state.chargedAt = null;
           if (
             tasks.length &&
-            tasks.every((t) =>
-              t.roleId === "review-acceptance"
-                ? ["submitted", "accepted"].includes(t.status) ||
-                  obsoleteReview(t)
-                : t.status === "accepted",
-            )
+            tasks.every(
+              (t) =>
+                obsoleteReview(t) ||
+                (t.roleId === "review-acceptance"
+                  ? ["submitted", "accepted"].includes(t.status) ||
+                    obsoleteReview(t)
+                  : t.status === "accepted"),
+            ) &&
+            (!projectReviewRequired || currentProjectReview)
           ) {
             state.run.status = "review_ready";
             state.run.reason =
@@ -4889,10 +5254,21 @@ export class StudioStore {
             state.run.status = "attention";
             const reserveHolds = workflow?.workReserve?.holds;
             state.run.reason =
-              reserveHolds && Object.keys(reserveHolds).length
-                ? "Fehlende fachliche Prüfgrundlage im Vorrat: " +
-                  Object.values(reserveHolds).join(" ")
-                : "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
+              projectReviewRequired &&
+              !currentProjectReview &&
+              tasks.every(
+                (t) =>
+                  t.status === "accepted" ||
+                  t.roleId === "review-acceptance" ||
+                  obsoleteReview(t),
+              )
+                ? workflow?.action === "final_review"
+                  ? "PROJECT_FINAL_REVIEW_STALE: Die Schlussprüfung bindet nicht mehr den aktuellen vollständigen Setstand; ausdrücklich neu prüfen."
+                  : "PROJECT_SET_REVIEW_MISSING: Der aktuelle vollständige Setstand benötigt seine ausdrücklich gebundene unabhängig angenommene Projektgesamtprüfung."
+                : reserveHolds && Object.keys(reserveHolds).length
+                  ? "Fehlende fachliche Prüfgrundlage im Vorrat: " +
+                    Object.values(reserveHolds).join(" ")
+                  : "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
           }
           this.event("run.checkpoint", null, state.run.reason);
         }
@@ -5204,6 +5580,8 @@ export class StudioStore {
           input.reviewEvidence = buildReviewEvidence(sharedFields, originals, [
             "project",
             "referenceCardFacts",
+            "titles",
+            "instructions",
           ]);
         } catch (error) {
           if (

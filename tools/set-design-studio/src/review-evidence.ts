@@ -6,7 +6,14 @@ export type EvidenceRef =
   | { kind: "object"; hash: string }
   | { kind: "current_path"; path: (string | number)[] }
   | { kind: "record"; fields: Record<string, EvidenceRef> }
-  | { kind: "array"; items: EvidenceRef[] };
+  | { kind: "array"; items: EvidenceRef[] }
+  | {
+      kind: "text";
+      path: (string | number)[];
+      prefix: number;
+      suffix: number;
+      middle: EvidenceRef;
+    };
 
 export type ReviewEvidence = {
   targets: {
@@ -230,6 +237,27 @@ export function buildReviewEvidence(
       indexCurrent(child, [...path, Array.isArray(value) ? Number(key) : key]);
   }
   if (granular.size) indexCurrent(currentInput, []);
+  const arrayEntryUses = new Map<string, number>();
+  function countArrayEntries(value: unknown): void {
+    if (Array.isArray(value)) {
+      for (const entry of value) {
+        const serialized = json(entry, "array entry");
+        arrayEntryUses.set(
+          serialized,
+          (arrayEntryUses.get(serialized) ?? 0) + 1,
+        );
+        countArrayEntries(entry);
+      }
+    } else if (isRecord(value)) {
+      for (const child of Object.values(value)) countArrayEntries(child);
+    }
+  }
+  for (const target of targets) {
+    const entry = record(target, "target");
+    exactKeys(entry, ["taskId", "inputHash", "input"], "target");
+    const input = record(entry.input, "target.input");
+    for (const field of granular) countArrayEntries(input[field]);
+  }
   function objectRef(value: unknown, location: string): EvidenceRef {
     const serialized = json(value, location);
     const hash = sha256(serialized);
@@ -252,18 +280,78 @@ export function buildReviewEvidence(
       ? { kind: "current_path", path: [...path] }
       : objectRef(value, location);
   }
+  function textRef(value: string, location: string): EvidenceRef {
+    const marker = { kind: "object" as const, hash: "0".repeat(64) };
+    let best:
+      | {
+          path: string[];
+          prefix: number;
+          suffix: number;
+          middle: string;
+          cost: number;
+        }
+      | undefined;
+    const literalCost =
+      json(value, location).length + JSON.stringify(marker).length + 69;
+    for (const [field, source] of Object.entries(currentInput)) {
+      if (typeof source !== "string") continue;
+      const limit = Math.min(source.length, value.length);
+      let prefix = 0;
+      while (prefix < limit && source[prefix] === value[prefix]) prefix++;
+      let suffix = 0;
+      while (
+        suffix < limit - prefix &&
+        source[source.length - 1 - suffix] === value[value.length - 1 - suffix]
+      )
+        suffix++;
+      if (!prefix && !suffix) continue;
+      const middle = value.slice(prefix, value.length - suffix);
+      const candidate = {
+        kind: "text" as const,
+        path: [field],
+        prefix,
+        suffix,
+        middle: marker,
+      };
+      const cost =
+        JSON.stringify(candidate).length + json(middle, location).length + 69;
+      if (cost < literalCost && (!best || cost < best.cost))
+        best = { path: [field], prefix, suffix, middle, cost };
+    }
+    return best
+      ? {
+          kind: "text",
+          path: best.path,
+          prefix: best.prefix,
+          suffix: best.suffix,
+          middle: objectRef(best.middle, `${location}.middle`),
+        }
+      : objectRef(value, location);
+  }
   function granularRef(value: unknown, location: string): EvidenceRef {
     const path = currentTrees.get(json(value, location));
     if (path) return { kind: "current_path", path: [...path] };
     // Array elements remain whole evidence objects. In particular a printed
     // card is stored once even when it occurs in several different type packs.
-    if (Array.isArray(value))
+    if (Array.isArray(value)) {
+      // Preserve shared atomic entries, but avoid expanding a unique small
+      // title/metadata list into a larger hash dictionary and item list.
+      const sharedEntries = value.some((entry) => {
+        const serialized = json(entry, location);
+        return (
+          currentTrees.has(serialized) ||
+          (arrayEntryUses.get(serialized) ?? 0) > 1 ||
+          Object.hasOwn(evidence.objects, sha256(serialized))
+        );
+      });
+      if (!sharedEntries) return objectRef(value, location);
       return {
         kind: "array",
         items: value.map((entry, index) =>
           wholeRef(entry, `${location}[${index}]`),
         ),
       };
+    }
     if (isRecord(value))
       return {
         kind: "record",
@@ -274,7 +362,9 @@ export function buildReviewEvidence(
           ]),
         ),
       };
-    return objectRef(value, location);
+    return typeof value === "string"
+      ? textRef(value, location)
+      : objectRef(value, location);
   }
   const seen = new Set<string>();
   for (const targetValue of targets) {
@@ -345,8 +435,14 @@ export function resolveReviewEvidence(
         );
       return currentInput[field];
     }
-    if (reference.kind === "current_path") {
-      exactKeys(reference, ["kind", "path"], location);
+    if (reference.kind === "current_path" || reference.kind === "text") {
+      exactKeys(
+        reference,
+        reference.kind === "text"
+          ? ["kind", "path", "prefix", "suffix", "middle"]
+          : ["kind", "path"],
+        location,
+      );
       if (
         !Array.isArray(reference.path) ||
         !reference.path.length ||
@@ -370,7 +466,31 @@ export function resolveReviewEvidence(
           );
         value = (value as Record<string | number, unknown>)[part];
       }
-      return value;
+      if (reference.kind === "current_path") return value;
+      if (
+        typeof value !== "string" ||
+        !Number.isSafeInteger(reference.prefix) ||
+        !Number.isSafeInteger(reference.suffix) ||
+        (reference.prefix as number) < 0 ||
+        (reference.suffix as number) < 0 ||
+        (reference.prefix as number) + (reference.suffix as number) >
+          value.length
+      )
+        failure(
+          "INVALID_REFERENCE",
+          `${location}: ungültige gebundene Textgrenzen.`,
+        );
+      const middle = resolve(reference.middle, field, `${location}.middle`);
+      if (typeof middle !== "string")
+        failure(
+          "INVALID_REFERENCE",
+          `${location}: Textmittelstück ist kein String.`,
+        );
+      return (
+        value.slice(0, reference.prefix as number) +
+        middle +
+        value.slice(value.length - (reference.suffix as number))
+      );
     }
     if (reference.kind === "object") {
       exactKeys(reference, ["kind", "hash"], location);
