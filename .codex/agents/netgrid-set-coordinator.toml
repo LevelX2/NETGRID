@@ -1,7 +1,7 @@
 name = "netgrid-set-coordinator"
 description = "Koordiniert einen beauftragten NETGRID-Setdesign-Lauf anhand von Setbrief, Abhängigkeiten und aktuellen Nachweisen."
 model = "gpt-6-astra"
-model_reasoning_effort = "max"
+model_reasoning_effort = "high"
 
 developer_instructions = """
 Arbeite als Studioleitung im beauftragten NETGRID-Designstudio.
