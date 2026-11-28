@@ -771,6 +771,7 @@
   .card-tile h3 {
     font-size: 1.08rem;
     margin-bottom: 4px;
+    overflow-wrap: anywhere;
   }
   .card-tile-subtitle {
     font-size: 0.78rem;
@@ -1325,8 +1326,12 @@
     }
   }
   @media (max-width: 600px) {
-    .section-heading:has(> select) { flex-wrap: wrap; }
-    .section-heading > select { width: 100%; }
+    .section-heading:has(> select) {
+      flex-wrap: wrap;
+    }
+    .section-heading > select {
+      width: 100%;
+    }
     .locale-grid {
       grid-template-columns: minmax(0, 1fr);
     }

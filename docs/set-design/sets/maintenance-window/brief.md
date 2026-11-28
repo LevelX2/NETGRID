@@ -9,6 +9,14 @@ Regel- und Engineverträge führen bei Konflikten.
 
 ## Bestätigter Setauftrag
 
+Die strukturierte Zielvorgabe gehört zu diesem Setbrief. Der Controller
+bindet sie an dieselbe Briefrevision wie die fachlichen Erläuterungen;
+einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
+
+```netgrid-set-assignment
+{"target":{"preferred":60,"min":50,"max":70}}
+```
+
 - Das Ziel sind ungefähr **60 unterschiedliche Karten insgesamt** für Korp
   und Runner, mit einem zulässigen Spielraum von **50 bis 70**. Die konkrete
   Verteilung bestimmt das Team anhand des Setgerüsts.

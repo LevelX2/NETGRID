@@ -2,8 +2,9 @@
 
 Stand: 2026-11-28
 
-Status: Erster lokaler Ausbau für persistente Agentenreviews mit Controller,
-Leitstand, dreizehn Rollenprofilen und Skills. Der operative Einstieg liegt im
+Status: Lokales Designstudio mit dauerhaften Setaufträgen, versionierten
+Entwurfsfassungen, unabhängigen Reviews, Controller, Leitstand, dreizehn
+Rollenprofilen und Skills. Der operative Einstieg liegt im
 [Studioverzeichnis](../../set-design/README.md), der Betrieb im
 [Runbook](../../runbooks/set-design-studio.md). Bildproduktion, tatsächliche
 Partien mit neuen Karten, autonome Codeänderungen und ein permanenter
@@ -33,10 +34,11 @@ Das sind 24 Kandidaten mit unterschiedlichem Prüfstand. Weder ihre gemeinsame
 
 Der gemeinsame Zyklus aus Grundfunktion, Leistungsspitze, Ausfall und Reparatur
 ist als Entwurfsbasis bestätigt. Namen, Seitenzuschnitt und einzelne Funktionen
-der zusätzlichen Gruppe sind Vorschläge. Deren Bilder, Layouts und
-Spielimplementierung benötigen nach dem aktuellen Auftrag eine eigene
-Freigabe beziehungsweise Beauftragung. Ein späterer Studioauftrag kann diesen
-Umfang vorab für eine ganze Phase festlegen.
+der zusätzlichen Gruppe sind Vorschläge. Der Gesamtauftrag erlaubt die
+eigenständige Entwicklung und Erprobung innerhalb seiner Leitplanken.
+Bild-, Code- und Spielschritte werden erst über tatsächlich ausführende
+Adapter belegt. Zusätzliche Nutzerbestätigungen pro Karte oder regulärem
+Arbeitsschritt sind dafür nicht vorgesehen.
 
 Eine neue Umgebung soll diese Grundlagen fortführen. Deutsche und englische
 Texte für neue Sets, geringe Merklast, eigenständige Motive und vorhandene
@@ -534,9 +536,11 @@ Codex unterstützt projektbezogene benutzerdefinierte Agentenprofile unter
 `.codex/agents/`. Deren Einstellungen und Verfügbarkeit müssen zum verwendeten
 Client passen. Quelle:
 [Subagenten und eigene Rollenprofile](https://learn.chatgpt.com/docs/agent-configuration/subagents).
-Die genaue Einbindung dieser Profile in eigenständige SDK-Sitzungen wird im
-Laufzeitprototyp geprüft; die automatische Auswahl eines Subagentenprofils
-für eine neue Hauptsitzung wird nicht vorausgesetzt.
+Der Controller lädt die Rollenprofile selbst und übergibt ihre Modell- und
+Reasoningwerte ausdrücklich an getrennte SDK-Sitzungen. Er prüft die Werte
+gegen den Clientkatalog und anschließend gegen die tatsächlich beobachteten
+Sitzungsmetadaten. Der [Betriebsvertrag](../../runbooks/set-design-studio.md)
+führt den aktuellen Zuschnitt.
 
 Für neue Sets werden DE und EN von Anfang an getrennt geführt und auf dieselbe
 Mechanik geprüft. Fehlende Fassungen bleiben ausdrücklich offen; eine Sprache
@@ -570,40 +574,36 @@ Backups bleiben gemäß
 [Current-State-Retention](../../decisions/docs-retention-current-state-policy-2026-07-08.md)
 erhalten.
 
-## Einführung und realistisches Ergebnis
+## Dauerhafter Auftrag und Ausführungsumfang
 
-Die Einführung erfolgt in überprüfbaren Schritten:
+`set-project.ts` hält Setauftrag, Slotgerüst, Kartenrevisionen und explizite
+Designentscheidungen in derselben lokalen Datenbank. `workflow.ts` definiert
+begrenzte Autorenpakete, Fachprüfungen, offene Befunde und Folgepläne. Der
+bestehende Controller führt diese Arbeit über mehrere Läufe aus. Eine
+unabhängige Prüfleistungsannahme und eine Inhaltsübernahme sind verschiedene
+Entscheidungen. Autor, Abnehmer, Originalinput und Revisionshash bleiben
+gebunden; eine Kartenübernahme öffnet keine Produktgates.
 
-1. **Studiovertrag und Datenmodell:** Vorhandene Vorgaben einordnen,
-   Rollenrechte und Ergebnisformate definieren und einen repräsentativen
-   Ausschnitt des bestehenden Kandidatenpools wählen.
-2. **Laufzeitprototyp:** Einen Auftrag ausführen, speichern, den Controller
-   unterbrechen und sauber fortsetzen. Doppelannahme, überholte Ergebnisse,
-   widersprüchliche Revisionen und fehlende Werkzeuge gezielt prüfen. Den
-   Qualitätsagenten diese Abläufe und ihre Darstellung unabhängig beurteilen
-   und konkrete Verbesserungsaufträge ableiten lassen.
-3. **Eine vollständige Arbeitsrunde:** Unabhängiger Entwurf beziehungsweise
-   Review, Diskussion, Überarbeitung, Namensprüfung und Gesamtprüfung an
-   wenigen vorhandenen Karten. Illustrations- und Implementierungsschritte
-   nur im beauftragten Umfang anbinden.
-4. **Spielbarer Pilot:** Nach entsprechender Beauftragung generische
-   Mechanik, notwendige KI-Fähigkeiten, legale Trägerdecks und gebundene
-   Versuche verbinden. Zunächst mit wenigen Karten den gesamten Nachweispfad
-   schließen, danach die Pilotgruppe erweitern.
-5. **Längerer Studiolauf:** Mit erprobtem Wiederanlauf und festgelegtem Budget
-   mehrere Entwurfs- und Prüfungsrunden autonom bearbeiten. Erst danach
-   Parallelität und Setumfang nach nachgewiesenem Nutzen erweitern.
+Nach der gemeinsamen Übernahme einer Runde plant der Koordinator gegen den
+neuen Stand. Ein unabhängig angenommener Plan bindet seine expliziten
+Kartenziele im kanonischen Planvertrag. Checkpoint, Folgerunde und Aufgaben
+werden atomar angelegt; Wiederholung erzeugt keine zweite Vergabe. Konkrete
+Rückgaben führen zu einer neuen Autorenfassung. Ein positiver Teilreview
+schließt keine unpassenden älteren Einwände. Lösungen brauchen eigene
+Belege gegen den tatsächlich betroffenen aktuellen Stand.
 
-Ein zweitägiger Lauf kann als Ziel einen überprüfbaren Zwischenentwurf mit
-aktuellen Dossiers, geklärten Regeln, benannten Risiken, Illustrationen im
-freigegebenen Umfang und tatsächlich erbrachter Spielevidence erhalten.
-Sein Umfang hängt besonders davon ab, ob die neue Mechanik und ihre
-KI-Unterstützung schon spielbar sind. Ein vollständig balanciertes 60-Karten-
-Set einschließlich neuer generischer Mechanik, Bilder und menschlicher
-Abnahme wird daraus nicht zeitlich garantiert.
+Der Meilenstein `design_ready` bezeichnet einen vollständigen theoretischen
+Entwurf mit aktuellen Regel-/DEEN-, Namens- und theoretischen Balanceprüfungen
+je Kartenrevision sowie einer unabhängigen Gesamtprüfung. Bilder, ausführende
+CardSpec-/Enginearbeit und tatsächliche Partien sind weitere Adapterstufen
+des übergeordneten Auftrags. Der isolierte
+[Spielpilot](maintenance-window-pilot-contract.md) erprobt den nativen
+Nachweispfad bereits außerhalb der lesenden Studioworker.
 
-Der Abschluss benennt für jede Karte und für das Set, was entschieden,
-getestet, widerlegt oder noch offen ist. So entsteht auch bei ausgeschöpftem
-Budget ein brauchbarer, wiederaufnehmbarer Arbeitsstand. Verstrichene Laufzeit,
-die Zahl erzeugter Karten und Zustimmung mehrerer Agenten sind für sich
-keine Abnahmekriterien.
+Das Studio weist für jede Stufe die tatsächlich vorhandenen Fähigkeiten und
+Nachweise aus. Rechner und Controller müssen für die fortlaufende Arbeit
+laufen; nach einem Neustart bleibt der Auftrag zur bewussten Wiederaufnahme
+pausiert. Der Nutzer hat das verfügbare Kontingent für die Arbeit freigegeben.
+Eine technische Einzelantwortgrenze, fachlicher Fortschritt und verbleibendes
+Kontingent sind verschiedene Größen. Verstrichene Zeit oder die Zahl erzeugter
+Karten bilden kein Abnahmekriterium.

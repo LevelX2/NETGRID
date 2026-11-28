@@ -309,6 +309,63 @@ test("Die dritte erfolglose Fassung eskaliert sichtbar statt weitere Autorenvers
   );
 });
 
+test("Technische Fehlversuche verbrauchen keine der drei gültigen Autorenfassungen", (t) => {
+  const store = fixture(t);
+  const task = enqueue(store);
+  command(store, "start");
+  const interrupted = claim(store);
+  store.fail(
+    interrupted.task.id,
+    interrupted.task.attemptToken!,
+    new Error("Technischer Abbruch vor einer gültigen Einreichung."),
+  );
+  command(store, "retry", { taskId: task.id });
+  for (let submission = 1; submission <= 3; submission++) {
+    const author = claim(store);
+    assert.equal(author.task.id, task.id);
+    assert.equal(author.task.attempt, submission + 1);
+    assert.equal(author.task.acceptance, null);
+    session(store, author, "continued-author-session");
+    finish(store, author);
+    const reviewer = claim(store);
+    session(store, reviewer, `submission-reviewer-${submission}`);
+    finish(
+      store,
+      reviewer,
+      output([
+        decision(
+          author,
+          "changes_requested",
+          `Konkrete offene Schwäche der gültigen Fassung ${submission}.`,
+        ),
+      ]),
+    );
+    if (submission < 3) {
+      assert.equal(store.snapshot().run!.status, "running");
+      assert.equal(
+        store.snapshot().tasks.find((candidate) => candidate.id === task.id)!
+          .status,
+        "queued",
+      );
+    }
+  }
+  assert.equal(store.snapshot().run!.status, "attention");
+  assert.equal(store.claim({}), null);
+  assert.equal(
+    store.snapshot().tasks.find((candidate) => candidate.id === task.id)!
+      .status,
+    "changes_requested",
+  );
+  const outcomes = store.db
+    .prepare("SELECT value FROM outputs WHERE taskId=? ORDER BY attempt")
+    .all(task.id) as { value: string }[];
+  assert.equal(outcomes.length, 4);
+  const failed = JSON.parse(outcomes[0]!.value);
+  assert.equal(failed.status, "failed");
+  assert.equal(Object.hasOwn(failed, "result"), false);
+  assert.ok(outcomes.slice(1).every((row) => JSON.parse(row.value).result));
+});
+
 test("Ein Abnahmeagent kann weder sich selbst noch eine fremde Task-ID abnehmen", (t) => {
   const store = fixture(t);
   enqueue(store);

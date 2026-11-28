@@ -17,7 +17,8 @@ export type WorkPlanBinding = {
 export type WorkPlanTask = {
   readonly key: string;
   readonly roleId: string;
-  readonly cardId: string | null;
+  /** The only target binding: [] is global; one to three IDs is a small batch. */
+  readonly targetIds: readonly string[];
   readonly kind: WorkKind;
   readonly objective: string;
   readonly acceptanceCriteria: readonly string[];
@@ -290,7 +291,7 @@ export function assessWorkPlan(
       [
         "key",
         "roleId",
-        "cardId",
+        "targetIds",
         "kind",
         "objective",
         "acceptanceCriteria",
@@ -315,13 +316,15 @@ export function assessWorkPlan(
       );
     if (!current.roles.has(roleId))
       reject("UNKNOWN_ROLE", `${key}: Rolle ${roleId} ist nicht bekannt.`);
-    const cardId =
-      task.cardId === null ? null : text(task.cardId, `${key}.cardId`, 160);
-    if (cardId !== null && !current.cardIds.has(cardId))
-      reject(
-        "UNKNOWN_CARD",
-        `${key}: Karte ${cardId} gehört nicht zum aktuellen Kandidatenpool.`,
-      );
+    const targetIds = strings(task.targetIds, `${key}.targetIds`, 160).sort();
+    if (targetIds.length > 3)
+      reject("TARGET_BATCH_SIZE", `${key}: maximal drei Karten pro Auftrag.`);
+    for (const targetId of targetIds)
+      if (!current.cardIds.has(targetId))
+        reject(
+          "UNKNOWN_CARD",
+          `${key}: Karte ${targetId} gehört nicht zum aktuellen aktiven Slotbestand.`,
+        );
     const acceptanceCriteria = strings(
       task.acceptanceCriteria,
       `${key}.acceptanceCriteria`,
@@ -335,7 +338,7 @@ export function assessWorkPlan(
     tasks.push({
       key,
       roleId,
-      cardId,
+      targetIds,
       kind: kind(task.kind, `${key}.kind`),
       objective: text(task.objective, `${key}.objective`),
       acceptanceCriteria,

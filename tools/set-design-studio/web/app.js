@@ -91,6 +91,7 @@
   let cardSide = "all";
   let cardGroup = "all";
   let cardLocale = "de";
+  let showingSourceCandidates = false;
   let taskFilter = "all";
   let connected = false;
   let busy = false;
@@ -152,11 +153,28 @@
   function cardLabel(id) {
     if (!id) return "Gesamtes Studio";
     const item = card(id);
-    return item ? `${item.id} · ${item.title}` : `Unbekannte Karte: ${id}`;
+    if (item) return `${item.id} · ${item.title}`;
+    const artifacts = snapshot.setProject?.artifacts;
+    const draft = artifacts?.find(
+      (revision) =>
+        revision.content.kind === "card" &&
+        `card:${revision.content.slotId}` === id,
+    );
+    if (draft)
+      return `${draft.content.slotId} · ${draft.content.texts[cardLocale].title}`;
+    const slot = artifacts
+      ?.find((revision) => revision.content.kind === "set_skeleton")
+      ?.content.slots.find((slot) => `card:${slot.id}` === id);
+    return slot ? `${slot.id} · ${slot.function}` : `Unbekannte Karte: ${id}`;
   }
   function roleLabel(id) {
     const item = role(id);
     return item ? item.name : `Unbekannte Rolle: ${id}`;
+  }
+  function taskScopeLabel(task) {
+    return task.workflow?.targetIds.length
+      ? task.workflow.targetIds.map(cardLabel).join(" · ")
+      : cardLabel(task.cardId);
   }
   function groupLabel(value) {
     return value === "pilot" ? "Pilotgruppe" : "Redline / Override";
@@ -168,6 +186,19 @@
       connected &&
       snapshot.controller.online &&
       !busy
+    );
+  }
+  function projectOwnsWorkspace() {
+    return (
+      !!snapshot?.setProject &&
+      !["cancelled", "design_ready"].includes(snapshot.setProject.status)
+    );
+  }
+  function canEnqueue() {
+    return (
+      canWrite() &&
+      !!snapshot.run &&
+      snapshot.setProject?.runId !== snapshot.run.id
     );
   }
   function activeTasks() {
@@ -212,7 +243,10 @@
       : snapshot
         ? "Gespeicherter Stand · veraltet"
         : "Keine Verbindung";
-    $("#new-run-button").disabled = !canWrite();
+    $("#new-run-button").disabled = !canWrite() || projectOwnsWorkspace();
+    $("#new-run-button").title = projectOwnsWorkspace()
+      ? "Der aktive Setauftrag plant seine Arbeitsrunden selbst."
+      : "Neue begrenzte Arbeitsrunde anlegen";
     if (snapshot)
       $("#snapshot-meta").textContent =
         `Stand ${date(snapshot.serverTime)} · Revision ${num(snapshot.revision)}${connected ? "" : " · Aktualität nicht bestätigt"}`;
@@ -536,7 +570,7 @@
               el(
                 "span",
                 "",
-                `Grenze ${run.limits.maxTasks} Aufträge / ${duration(run.limits.maxMinutes * 60000)}`,
+                `Grenze ${run.limits.maxTasks} Aufträge / ${run.limits.maxMinutes === null ? "keine Laufzeitgrenze" : duration(run.limits.maxMinutes * 60000)}`,
               ),
             ),
           ),
@@ -575,7 +609,7 @@
                 "Auftrag erstellen",
                 () => showTaskDialog(),
                 "button button-subtle",
-                !canWrite(),
+                !canEnqueue(),
               )
             : null,
         );
@@ -611,6 +645,7 @@
       "",
       hero,
       setSummary(),
+      setProjectPanel(true),
       el(
         "div",
         "metric-grid",
@@ -717,7 +752,7 @@
           ],
           [
             "Aktive Laufzeit",
-            `${duration(run.activeMs)} / ${duration(run.limits.maxMinutes * 60000)}`,
+            `${duration(run.activeMs)} / ${run.limits.maxMinutes === null ? "keine Laufzeitgrenze" : duration(run.limits.maxMinutes * 60000)}`,
           ],
         ]),
         usageCoverageNotice(snapshot.usageCoverage),
@@ -932,23 +967,30 @@
             "Setprüfung beauftragen",
             () => showTaskDialog(null, "set-reviewer"),
             "button button-primary",
-            !canWrite() || !snapshot.run || !role("set-reviewer")?.executable,
+            !canEnqueue() || !role("set-reviewer")?.executable,
           ),
         ),
       ),
+      setProjectPanel(true),
       el(
         "div",
         "metric-grid",
         metric(
-          "Kandidaten im Set",
+          snapshot.setProject
+            ? "Importierte Anregungsquellen"
+            : "Kandidaten im Set",
           snapshot.cards.length,
           "Aktueller importierter Entwurfsbestand",
         ),
-        metric("Korp-Karten", corpus, "Werkzeuge und Entscheidungen der Korp"),
         metric(
-          "Runner-Karten",
+          snapshot.setProject ? "Korp-Quellen" : "Korp-Karten",
+          corpus,
+          "Importierter Entwurfsbestand der Korp",
+        ),
+        metric(
+          snapshot.setProject ? "Runner-Quellen" : "Runner-Karten",
           runners,
-          "Werkzeuge und Entscheidungen des Runners",
+          "Importierter Entwurfsbestand des Runners",
         ),
         metric(
           "Kandidatengruppen",
@@ -1020,6 +1062,434 @@
     );
   }
 
+  const projectStatusNames = {
+    active: "In Arbeit",
+    paused: "Pausiert",
+    attention: "Klärung erforderlich",
+    design_ready: "Theorieentwurf prüfbereit",
+    cancelled: "Gestoppt",
+  };
+  const projectActionNames = {
+    structure: "Setgerüst entwickeln",
+    planning: "Nächste Arbeit planen",
+    work: "Karten entwickeln und prüfen",
+    final_review: "Gesamten Entwurf prüfen",
+  };
+  const designTypeNames = {
+    agenda: "Agenda",
+    ice: "ICE",
+    asset: "Node",
+    upgrade: "Upgrade",
+    operation: "Operation",
+    program: "Programm",
+    hardware: "Hardware",
+    resource: "Ressource",
+    event: "Prep",
+  };
+  const rarityNames = { common: "Common", uncommon: "Uncommon", rare: "Rare" };
+
+  function setProjectPanel(compact) {
+    if (!Object.hasOwn(snapshot, "setProject"))
+      return panel(
+        "Dauerhafter Setauftrag",
+        empty(
+          "Status nicht verfügbar",
+          "Der Controller hat keinen Setauftragsstatus übermittelt. Projektbefehle sind mit diesem Stand gesperrt.",
+        ),
+      );
+    const current = snapshot.setProject;
+    if (!current) {
+      const available = projectMacroRuns();
+      return panel(
+        "Dauerhafter Setauftrag",
+        empty(
+          "Noch kein Setauftrag angelegt",
+          "Ein Setauftrag verbindet das geprüfte Gerüst, Kartenfassungen und aufeinanderfolgende Arbeitsrunden.",
+          button(
+            "Setauftrag anlegen",
+            showProjectDialog,
+            "button button-primary",
+            !canWrite() || available.length === 0,
+          ),
+        ),
+        "Vom gemeinsamen Gerüst zum vollständigen Entwurf",
+      );
+    }
+    const controls = el("div", "button-row");
+    if (["paused", "attention"].includes(current.status))
+      controls.append(
+        button(
+          "Setauftrag fortsetzen",
+          () => simpleCommand("start_project", {}, "Setauftrag fortgesetzt."),
+          "button button-primary",
+          !canWrite(),
+        ),
+      );
+    if (current.status === "active")
+      controls.append(
+        button(
+          "Setauftrag pausieren",
+          () =>
+            simpleCommand(
+              "pause_project",
+              { reason: "Über den Leitstand pausiert." },
+              "Neue Projektarbeit pausiert; laufende Aufrufe dürfen abschließen.",
+            ),
+          "button button-subtle",
+          !canWrite(),
+        ),
+      );
+    if (!["cancelled", "design_ready"].includes(current.status))
+      controls.append(
+        button(
+          "Setauftrag stoppen",
+          () =>
+            simpleCommand(
+              "cancel_project",
+              { reason: "Über den Leitstand gestoppt." },
+              "Setauftrag gestoppt; übernommene Entwürfe bleiben erhalten.",
+            ),
+          "button button-subtle",
+          !canWrite(),
+        ),
+      );
+    const body = el(
+      "div",
+      "panel-body",
+      el(
+        "div",
+        "badges",
+        badge(
+          projectStatusNames[current.status] || current.status,
+          current.status === "active"
+            ? "blue"
+            : current.status === "attention"
+              ? "red"
+              : "neutral",
+        ),
+        badge(`Setfassung ${num(current.project.setRevision)}`),
+      ),
+      el("h3", "section-gap", current.project.title.de),
+      el("p", "text-small text-muted", current.project.title.en),
+      definitions([
+        [
+          "Aktueller Schritt",
+          projectActionNames[current.action] || current.action,
+        ],
+        [
+          "Übernommene Karten",
+          current.counts.slots === 0
+            ? "Setgerüst noch offen"
+            : `${num(current.counts.cards)} von ${num(current.counts.slots)} geplanten Plätzen`,
+        ],
+        ["Offene Befunde", num(current.counts.open)],
+      ]),
+      current.reason
+        ? el(
+            "p",
+            current.status === "attention" ? "form-error" : "info-line",
+            current.reason,
+          )
+        : null,
+      el(
+        "p",
+        "info-line",
+        "Diese Fassungen sind als Designentwurf übernommen. Spielbarkeit, Balance und Illustrationen benötigen eigene Nachweise.",
+      ),
+      controls,
+      el(
+        "p",
+        "info-line",
+        "Das Team plant Aufgaben und unabhängige Abnahmen selbst. Einzelne manuelle Aufträge und Annahmen stehen innerhalb dieses Setauftrags nicht zur Verfügung.",
+      ),
+    );
+    if (currentView === "setline") {
+      const issueBody = el(
+        "div",
+        "result-section",
+        el("h3", "", "Fachliche Befunde"),
+      );
+      if (!Array.isArray(current.issues))
+        issueBody.append(
+          el(
+            "p",
+            "form-error",
+            "Der Controller hat keine prüfbare Befundliste übermittelt.",
+          ),
+        );
+      else if (!current.issues.length)
+        issueBody.append(
+          el(
+            "p",
+            "text-small text-muted",
+            "Keine fachlichen Befunde gespeichert.",
+          ),
+        );
+      else
+        for (const issue of [...current.issues].sort(
+          (a, b) => Number(b.open) - Number(a.open),
+        )) {
+          issueBody.append(
+            el(
+              "details",
+              "result-section",
+              el(
+                "summary",
+                "",
+                `${issue.open ? "Offen" : "Gelöst"} · ${roleLabel(issue.roleId)} · ${issue.message.split("\n")[0].slice(0, 140)}`,
+              ),
+              el("pre", "source-text", issue.message),
+              issue.targets.length
+                ? el(
+                    "p",
+                    "text-small text-muted",
+                    issue.targets.map(cardLabel).join(" · "),
+                  )
+                : el(
+                    "p",
+                    "text-small text-muted",
+                    "Gilt für den gemeinsamen Setstand.",
+                  ),
+              issue.resolution?.evidence
+                ? el(
+                    "p",
+                    "info-line",
+                    `Lösungsnachweis: ${issue.resolution.evidence}`,
+                  )
+                : null,
+            ),
+          );
+        }
+      body.append(issueBody);
+    }
+    if (compact)
+      body.append(
+        button(
+          "Entwurfsstand öffnen",
+          () => {
+            showingSourceCandidates = false;
+            navigate("cards");
+          },
+          "button button-subtle",
+        ),
+      );
+    else {
+      body.append(el("p", "section-gap", current.project.goal));
+      const skeleton = current.artifacts.find(
+        (revision) => revision.content.kind === "set_skeleton",
+      )?.content;
+      if (skeleton) {
+        const slots = skeleton.slots.filter((slot) => slot.state === "active");
+        const cards = new Map(
+          current.artifacts
+            .filter((revision) => revision.content.kind === "card")
+            .map((revision) => [revision.content.slotId, revision]),
+        );
+        const grid = el("div", "card-grid section-gap");
+        for (const slot of slots) {
+          const revision = cards.get(slot.id);
+          const tile = button(
+            revision ? revision.content.texts.de.title : slot.function,
+            () => showProjectCard(slot, revision),
+            "card-tile",
+          );
+          tile.replaceChildren(
+            el(
+              "div",
+              "card-tile-banner",
+              el("span", "card-id", slot.id),
+              el("span", "card-side", slot.side === "corp" ? "KORP" : "RUNNER"),
+            ),
+            el(
+              "div",
+              "card-tile-body",
+              el(
+                "h3",
+                "",
+                revision ? revision.content.texts.de.title : slot.function,
+              ),
+              el(
+                "p",
+                "card-tile-subtitle",
+                `${designTypeNames[slot.cardType]} · ${rarityNames[slot.rarity]}`,
+              ),
+              badge(
+                revision ? "Als Entwurf übernommen" : "Entwurf offen",
+                revision ? "green" : "neutral",
+              ),
+            ),
+          );
+          tile.dataset.side = slot.side;
+          grid.append(tile);
+        }
+        body.append(grid);
+      }
+    }
+    return panel(
+      "Dauerhafter Setauftrag",
+      body,
+      "Ein gemeinsamer Entwurfsbestand über mehrere Arbeitsrunden",
+    );
+  }
+
+  function projectMacroRuns() {
+    return [snapshot.run, ...snapshot.previousRuns.slice().reverse()].filter(
+      (run) => run?.status === "review_ready",
+    );
+  }
+
+  function showProjectDialog() {
+    const available = projectMacroRuns();
+    const source = select(
+      available.map((run) => [run.id, run.name]),
+      available[0]?.id,
+    );
+    const titleDe = input("text", "Deutscher Arbeitstitel", "Wartungsfenster");
+    const titleEn = input(
+      "text",
+      "Englischer Arbeitstitel",
+      "Maintenance Window",
+    );
+    const goal = el("textarea");
+    goal.value =
+      "Entwickle aus dem geprüften Gerüst einen vollständigen zweisprachigen Setentwurf gemäß Setbrief und geltenden Designvorgaben, mit unabhängigen Prüfungen und begründeten Überarbeitungen.";
+    titleDe.required = true;
+    titleEn.required = true;
+    goal.required = true;
+    formDialog(
+      "Dauerhaften Setauftrag anlegen",
+      "Der Controller prüft die unabhängige Annahme der gewählten Gerüstrunde und übernimmt auch ihre offenen Befunde als Pflichtarbeit. Nach dem Anlegen lässt sich der Setauftrag starten; die einzelnen Arbeitsrunden plant das Team selbst.",
+      el(
+        "div",
+        "form-grid",
+        field("Vorgelegte Gerüstrunde", source),
+        field("Deutscher Titel", titleDe),
+        field("Englischer Titel", titleEn),
+        field("Arbeitsziel", goal),
+      ),
+      "Setauftrag anlegen",
+      () =>
+        command("create_project", {
+          macroRunId: source.value,
+          title: { de: titleDe.value, en: titleEn.value },
+          goal: goal.value,
+          concurrency: 3,
+        }),
+      true,
+    );
+  }
+
+  function showProjectCard(slot, revision) {
+    const content = revision?.content;
+    const node = dialog(content ? content.texts.de.title : slot.id, true);
+    const body = el(
+      "div",
+      "dialog-body",
+      el(
+        "div",
+        "badges",
+        badge(slot.side === "corp" ? "Korp" : "Runner"),
+        badge(designTypeNames[slot.cardType]),
+        badge(rarityNames[slot.rarity]),
+      ),
+      definitions([
+        ["Funktion im Set", slot.function],
+        ["Komplexitätsziel", slot.complexityTarget],
+      ]),
+    );
+    if (slot.deckIdeas.length)
+      body.append(
+        el("h3", "section-gap", "Deckideen"),
+        el("p", "", slot.deckIdeas.join(" · ")),
+      );
+    if (!content)
+      body.append(
+        empty(
+          "Kartenentwurf noch offen",
+          "Der Platz ist im gemeinsamen Setgerüst vorgesehen. Eine Kartenfassung wurde noch nicht übernommen.",
+        ),
+      );
+    else {
+      const header = content.characteristics;
+      const fields = [
+        ["Installationskosten", "installCost"],
+        ["Rezkosten", "rezCost"],
+        ["Ausspielkosten", "playCost"],
+        ["Trashkosten", "trashCost"],
+        ["MU", "memoryCost"],
+        ["Entwicklungsbedarf", "advancementRequirement"],
+        ["Agendapunkte", "agendaPoints"],
+      ]
+        .filter(([, key]) => header[key] !== null)
+        .map(([label, key]) => [label, num(header[key])]);
+      if (header.strength)
+        fields.push([
+          "Stärke",
+          header.strength.kind === "fixed"
+            ? num(header.strength.value)
+            : header.strength.note,
+        ]);
+      if (header.subtypes.length)
+        fields.push(["Untertypen", header.subtypes.join(" · ")]);
+      if (header.unique) fields.push(["Einzigartig", "Ja"]);
+      body.append(definitions(fields));
+      const languages = el("div", "two-columns section-gap");
+      for (const [locale, label] of [
+        ["de", "Deutsch"],
+        ["en", "English"],
+      ]) {
+        const text = content.texts[locale];
+        languages.append(
+          el(
+            "section",
+            "result-section",
+            el("h3", "", label),
+            el("h4", "section-gap", text.title),
+            text.subtitle ? el("p", "", text.subtitle) : null,
+            el(
+              "pre",
+              "source-text",
+              text.rulesText.length === 0
+                ? locale === "de"
+                  ? "Keine zusätzlichen Regeln."
+                  : "No additional rules."
+                : text.rulesText,
+            ),
+          ),
+        );
+      }
+      body.append(
+        languages,
+        el("h3", "section-gap", "Designnotizen"),
+        el("p", "", content.designNotes),
+        el(
+          "p",
+          "info-line",
+          "Als Designstand übernommen; keine technische Spiel- oder Balancefreigabe.",
+        ),
+        el(
+          "details",
+          "result-section",
+          el("summary", "", "Herkunft der Fassung"),
+          definitions([
+            ["Autorrolle", roleLabel(revision.author.roleId)],
+            ["Auftrag", revision.author.taskId],
+            ["Revisionsbindung", revision.hash],
+          ]),
+        ),
+      );
+    }
+    node.append(
+      body,
+      el(
+        "div",
+        "dialog-actions",
+        button("Schließen", () => node.close(), "button button-subtle"),
+      ),
+    );
+    node.showModal();
+  }
+
   function definitions(items) {
     return el(
       "dl",
@@ -1062,7 +1532,7 @@
         "div",
         "",
         el("p", "list-row-title", roleLabel(task.roleId)),
-        el("p", "list-row-detail", cardLabel(task.cardId)),
+        el("p", "list-row-detail", taskScopeLabel(task)),
         el("p", "list-row-detail", task.objective),
       ),
       statusBadge(task.status),
@@ -1071,6 +1541,24 @@
   }
 
   function cardsView() {
+    if (snapshot.setProject && !showingSourceCandidates)
+      return el(
+        "div",
+        "",
+        sectionHeading(
+          "Gemeinsamer Setentwurf",
+          "Übernommene Kartenfassungen und noch offene Plätze im Setgerüst.",
+          button(
+            "Importierte Kandidaten ansehen",
+            () => {
+              showingSourceCandidates = true;
+              render();
+            },
+            "button button-subtle",
+          ),
+        ),
+        setProjectPanel(false),
+      );
     if (selectedCardId) {
       const item = card(selectedCardId);
       if (item) return cardDetail(item);
@@ -1126,6 +1614,16 @@
       sectionHeading(
         "Kandidaten im Studio",
         `${num(snapshot.cards.length)} Karten · ${num(filtered.length)} in dieser Ansicht`,
+        snapshot.setProject
+          ? button(
+              "Setentwurf anzeigen",
+              () => {
+                showingSourceCandidates = false;
+                render();
+              },
+              "button button-subtle",
+            )
+          : null,
       ),
       el(
         "div",
@@ -1400,13 +1898,13 @@
             "Auftrag erstellen",
             () => showTaskDialog(item.id),
             "button button-primary",
-            !canWrite() || !snapshot.run,
+            !canEnqueue(),
           ),
           button(
             "DE/EN-Texte prüfen",
             () => showTaskDialog(item.id, "rules-editor", "localization"),
             "button button-subtle",
-            !canWrite() || !snapshot.run || !role("rules-editor")?.executable,
+            !canEnqueue() || !role("rules-editor")?.executable,
           ),
           button(
             "Kommentar",
@@ -1449,7 +1947,7 @@
           "Auftrag erstellen",
           () => showTaskDialog(),
           "button button-primary",
-          !canWrite() || !snapshot.run,
+          !canEnqueue(),
         ),
       ),
       el("div", "team-grid", snapshot.roles.map(roleTile)),
@@ -1512,7 +2010,7 @@
         assignment
           ? [
               button(
-                cardLabel(assignment.cardId),
+                taskScopeLabel(assignment),
                 () => showTaskDetail(assignment.id),
                 "",
               ),
@@ -1727,7 +2225,7 @@
                 el(
                   "p",
                   "task-subtitle",
-                  `${cardLabel(task.cardId)} · Versuch ${task.attempt}`,
+                  `${taskScopeLabel(task)} · Versuch ${task.attempt}`,
                 ),
               ),
               el("td", "", roleLabel(task.roleId)),
@@ -1766,7 +2264,7 @@
           "Umgebung prüfen lassen",
           () => showTaskDialog(null, qualityRole?.id),
           "button button-primary",
-          !canWrite() || !snapshot.run || !qualityRole,
+          !canEnqueue() || !qualityRole,
         ),
       ),
       el(
@@ -1948,7 +2446,10 @@
         link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
-    $("#nav-card-count").textContent = num(snapshot.cards.length);
+    $("#nav-card-count").textContent =
+      snapshot.setProject && !showingSourceCandidates
+        ? `${num(snapshot.setProject.counts.cards)}/${num(snapshot.setProject.counts.slots)}`
+        : num(snapshot.cards.length);
     const activeCount = snapshot.tasks.filter(
       (task) => task.status === "running" || task.status === "queued",
     ).length;
@@ -2092,6 +2593,10 @@
   }
 
   function showRunDialog() {
+    if (projectOwnsWorkspace()) {
+      notice("Der offene Setauftrag plant seine Arbeitsrunden selbst.");
+      return;
+    }
     const name = input(
       "text",
       "Zum Beispiel: Maintenance Window · Pilotprüfung",
@@ -2193,6 +2698,12 @@
   }
 
   function showTaskDialog(cardId, roleId, template) {
+    if (!canEnqueue()) {
+      notice(
+        "Aufträge dieses Setauftrags entstehen aus dem unabhängig geprüften Folgeplan.",
+      );
+      return;
+    }
     if (roleId === "review-acceptance") {
       notice(
         "Die unabhängige Ergebnisabnahme wird automatisch für eingereichte Ergebnisse beauftragt.",
@@ -2339,7 +2850,7 @@
         "div",
         "badges",
         statusBadge(task.status),
-        badge(cardLabel(task.cardId)),
+        badge(taskScopeLabel(task)),
         badge(`Versuch ${task.attempt}`),
       ),
       el("p", "result-summary", task.objective),
@@ -2775,6 +3286,7 @@
       );
     if (
       task.result &&
+      !task.workflow &&
       ["submitted", "accepted", "changes_requested"].includes(task.status)
     ) {
       actions.append(
@@ -2847,6 +3359,12 @@
       setError("Der Auftrag ist im aktuellen Stand nicht vorhanden.");
       return;
     }
+    if (task.workflow) {
+      notice(
+        "Projektfassungen und Prüfleistungen benötigen eine unabhängige Agentenentscheidung.",
+      );
+      return;
+    }
     const comment = el("textarea");
     comment.required = true;
     comment.maxLength = 12000;
@@ -2854,7 +3372,7 @@
     const accepting = decision === "accept";
     formDialog(
       accepting ? "Ergebnis manuell annehmen" : "Ergebnis manuell zurückgeben",
-      `${roleLabel(task.roleId)} · ${cardLabel(task.cardId)}`,
+      `${roleLabel(task.roleId)} · ${taskScopeLabel(task)}`,
       el(
         "div",
         "",
