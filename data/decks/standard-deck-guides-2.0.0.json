@@ -1208,8 +1208,8 @@
       "standardDeckId": "standard_corp_neon_escrow",
       "sourceDeckVersion": "1.1.0",
       "sourceDeckHash": "standard-deck:29741134",
-      "sourceAnalysisHash": "deck-analysis:fcfe6daa",
-      "reviewedAt": "2026-11-05",
+      "sourceAnalysisHash": "deck-analysis:adc55764",
+      "reviewedAt": "2026-11-28",
       "analysis": {
         "primaryStrategyIds": [
           "corp.fast_advance",
@@ -1319,8 +1319,8 @@
       "standardDeckId": "standard_corp_original_speed_v10",
       "sourceDeckVersion": "1.0.0",
       "sourceDeckHash": "standard-deck:d3b70d29",
-      "sourceAnalysisHash": "deck-analysis:66ef1c3c",
-      "reviewedAt": "2026-11-05",
+      "sourceAnalysisHash": "deck-analysis:490be5b8",
+      "reviewedAt": "2026-11-28",
       "analysis": {
         "primaryStrategyIds": [
           "corp.fast_advance",
