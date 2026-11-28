@@ -302,7 +302,10 @@ function fixture(t: TestContext, configured = true) {
     return store.transaction((state) =>
       store.enqueue(state, {
         roleId,
-        cardId: targets.length === 1 ? targets[0] : null,
+        cardId:
+          targets.length === 1 && targets[0]!.startsWith("card:")
+            ? targets[0]
+            : null,
         objective,
         dependsOn,
         workflow: store.workflowTask(store.workflow()!, "review", targets),
@@ -610,6 +613,66 @@ test("Echte Storeclaims erhalten getrennten gemeinsamen Index, vollständige Zie
   );
   assert.equal(Object.hasOwn(metadata, "cards"), false);
   assert.equal(Object.hasOwn(metadata, "index"), false);
+});
+
+test("Setregel-Review bindet Dokument und gedruckte Vergleiche ohne einen Kartenslot zu erfinden", (t) => {
+  const f = fixture(t);
+  f.store.transaction(() => {
+    const project = f.store.projects.getProject(f.projectId);
+    const revision = f.store.projects.proposeArtifact(f.projectId, {
+      expectedSetRevision: project.setRevision,
+      predecessorRevisionId: null,
+      author: actor("coordinator"),
+      content: {
+        kind: "set_rules",
+        texts: {
+          de: {
+            title: "Gemeinsame Regeln",
+            subtitle: null,
+            rulesText: "Prüfe den Regelanschluss an Old Event.",
+          },
+          en: {
+            title: "Shared rules",
+            subtitle: null,
+            rulesText: "Check the rules interaction with Old Event.",
+          },
+        },
+        designNotes: "Versionierter gemeinsamer Entwurf ohne Kartentyp.",
+      },
+    });
+    f.store.projects.applyDesignDecisions(f.projectId, project.setRevision, [
+      {
+        kind: "design_revision_commit",
+        revisionId: revision.id,
+        revisionHash: revision.hash,
+        authorInputHash: revision.author.inputHash,
+        reviewer: actor("review-acceptance"),
+        decision: "commit",
+        reason: "Unabhängig gebundener isolierter Regelentwurf.",
+      },
+    ]);
+  });
+  f.enqueue(
+    "rules-editor",
+    ["set-rules"],
+    "Prüfe ausschließlich den gemeinsamen Regelvertrag.",
+  );
+  const claim = f.store.claim({})!;
+  assert.ok(claim);
+  assert.equal(claim.input.card, null);
+  assert.ok(
+    claim.input.project!.artifacts.some(
+      (entry) => entry.artifactId === "set-rules",
+    ),
+  );
+  const selection = claim.input.referenceCardSelection;
+  assert.equal(selection.status, "selected");
+  if (selection.status !== "selected") throw Error("Keine gebundene Auswahl");
+  assert.deepEqual(selection.coverage.types, []);
+  assert.deepEqual(
+    claim.input.referenceCardFacts!.map((card) => card.title).sort(),
+    ["Old Event", "Old Upgrade"],
+  );
 });
 
 test("Ohne explizite Corpusoption bleiben fehlende gedruckte Altset-Belege im tatsächlichen Input sichtbar", (t) => {
