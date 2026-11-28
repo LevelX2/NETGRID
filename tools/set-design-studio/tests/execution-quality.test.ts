@@ -868,6 +868,7 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
     );
     assert.match(prompt, /proposal\.body enthält höchstens 24000 Zeichen/);
     assert.ok(!prompt.includes("1200 Wörtern"));
+    assert.match(prompt, /kind=text.*UTF-16-Codeeinheiten/);
     assert.ok(!prompt.includes("die konkrete beantwortete Teilfrage"));
     if (author) {
       assert.match(prompt, /summary bietet nur eine knappe Orientierung/);

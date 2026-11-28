@@ -5204,6 +5204,8 @@ export class StudioStore {
           input.reviewEvidence = buildReviewEvidence(sharedFields, originals, [
             "project",
             "referenceCardFacts",
+            "titles",
+            "instructions",
           ]);
         } catch (error) {
           if (
