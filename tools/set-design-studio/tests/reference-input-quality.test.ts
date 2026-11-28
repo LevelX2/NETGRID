@@ -998,18 +998,24 @@ test("Abnahme rekonstruiert exakte alte Packs und Inspirationskörper; gleiche F
   );
   const targets = review.input.reviewEvidence!.targets;
   const refs = targets.map((target) => target.sources.referenceCardFacts!);
-  assert.ok(refs.every((ref) => ref.kind === "object"));
-  if (refs[0]!.kind !== "object" || refs[1]!.kind !== "object")
+  assert.ok(refs.every((ref) => ref.kind === "table"));
+  if (refs[0]!.kind !== "table" || refs[1]!.kind !== "table")
     throw new Error("Factreferenz fehlt.");
   assert.equal(refs[0]!.hash, refs[1]!.hash);
-  assert.deepEqual(
-    review.input.reviewEvidence!.objects[refs[0]!.hash],
-    first.input.referenceCardFacts,
-  );
   const exactFacts = JSON.stringify(first.input.referenceCardFacts);
+  const table = review.input.reviewEvidence!.objects[refs[0]!.hash] as {
+    arrayHash: string;
+    rows: unknown[][];
+  };
+  assert.equal(table.arrayHash, hash(exactFacts));
+  assert.equal(table.rows.length, first.input.referenceCardFacts!.length);
+  assert.ok(
+    Buffer.byteLength(JSON.stringify(table)) < Buffer.byteLength(exactFacts),
+  );
   assert.equal(
     Object.values(review.input.reviewEvidence!.objects).filter(
-      (value) => JSON.stringify(value) === exactFacts,
+      (value) =>
+        (value as { arrayHash?: string })?.arrayHash === hash(exactFacts),
     ).length,
     1,
   );
