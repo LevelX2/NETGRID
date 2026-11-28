@@ -384,7 +384,13 @@ die vollständige Aktivitätsanzeige der Desktop-App.
 
 Das Studio-Monitoring ist eine privilegierte lokale Entwicklungs- und
 Analysefläche. Sein Zugriff folgt einer ausdrücklich geprüften lokalen
-Verwaltungsgrenze. Private Testdaten, vollständige Analysen und interne
+Verwaltungsgrenze. Optionaler LAN-Zugriff bindet eine tatsächliche private
+Schnittstelle, Subnetz, Host und Origin; entfernte Geräte benötigen eine
+ausdrücklich gekoppelte Sitzung. Der Schlüssel wird aus dem URL-Fragment
+entfernt und ausschließlich an den eigenen Kopplungsendpunkt gesendet.
+Der konkrete Start- und Sitzungsvertrag steht im
+[Runbook](../../runbooks/set-design-studio.md#zugriff-vom-handy-im-heimnetz).
+Private Testdaten, vollständige Analysen und interne
 Agentenartefakte werden nicht Teil der normalen Spieler-, Zuschauer- oder
 öffentlichen Replay-Oberflächen. Gespeicherte Playtest-Sichtbarkeit ändert
 weiterhin nicht die zulässigen Eingaben der spielenden KI.

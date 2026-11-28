@@ -11,6 +11,7 @@ import { test, type TestContext } from "node:test";
 import { StudioStore } from "../src/store.ts";
 import { StudioController } from "../src/controller.ts";
 import { createStudioServer } from "../src/server.ts";
+import { createStudioNetworkAccess } from "../src/network-access.ts";
 import type { SourceBundle } from "../src/sources.ts";
 import type { AgentAdapter } from "../src/adapter.ts";
 import { artworkCatalog, externalCardEvidence } from "../src/art-assets.ts";
@@ -289,14 +290,16 @@ async function artFixture(t: TestContext) {
   return { ...f, directory, asset, manifest, writeManifest, bytes };
 }
 
-test("Drei reale Bildentwürfe besitzen prüfbare PNG-, Prompt- und Manifestquellen", () => {
+test("Fünf reale Bildentwürfe besitzen prüfbare PNG-, Prompt- und Manifestquellen", () => {
   const catalog = artworkCatalog(
     path.join(repository, "docs/ui-designsets/maintenance-window-studio/art"),
   );
-  assert.equal(catalog.assets.length, 3);
+  assert.equal(catalog.assets.length, 5);
   assert.deepEqual(catalog.assets.map((asset) => asset.cardId).sort(), [
     "card:mw-c02",
     "card:mw-c04",
+    "card:mw-c21",
+    "card:mw-r20",
     "card:mw-r21",
   ]);
   assert.ok(
@@ -828,4 +831,108 @@ test("Überdimensionierte Befehle verändern den gespeicherten Stand nicht", asy
   );
   assert.equal(response.status, 413, response.text);
   assert.equal(f.store.snapshot().run, null);
+});
+
+test("Expliziter LAN-Zugriff koppelt eine Sitzung und behält Host-, Origin- und CSRF-Grenzen", async (t) => {
+  const accessKey = "4".repeat(64);
+  const lanHost = `192.168.178.141:${logicalPort}`;
+  const lanOrigin = `http://${lanHost}`;
+  const f = await fixture(t, {
+    network: createStudioNetworkAccess(logicalPort, {
+      address: "192.168.178.141",
+      prefixLength: 24,
+      accessKey,
+    }),
+  });
+  const unpaired = await f.request("/api/session", { host: lanHost });
+  assert.equal(unpaired.status, 401);
+  assert.equal(JSON.parse(unpaired.text).error.code, "LAN_PAIRING_REQUIRED");
+  assert.equal(unpaired.headers["set-cookie"], undefined);
+  assert.equal((await f.request("/api/state", { host: lanHost })).status, 401);
+  assert.equal((await f.request("/", { host: lanHost })).status, 200);
+  assert.equal((await f.session()).token.length, 64);
+  const pair = (key: unknown, extra: Record<string, string> = {}) =>
+    f.request(
+      "/api/pair",
+      {
+        host: lanHost,
+        origin: lanOrigin,
+        "content-type": "application/json",
+        ...extra,
+      },
+      [Buffer.from(JSON.stringify({ accessKey: key }))],
+      "POST",
+    );
+  assert.equal((await pair("wrong")).status, 401);
+  assert.equal(
+    (await pair(accessKey, { origin: "https://evil.example" })).status,
+    403,
+  );
+  assert.equal((await pair(accessKey, { origin: "" })).status, 403);
+  assert.equal(
+    (await pair(accessKey, { "content-type": "text/plain" })).status,
+    415,
+  );
+  const paired = await pair(accessKey);
+  assert.equal(paired.status, 200);
+  const cookie = paired.headers["set-cookie"]![0]!.split(";")[0]!;
+  const token = JSON.parse(paired.text).csrfToken;
+  assert.match(cookie, /^studio_session=[0-9a-f]{64}$/);
+  assert.match(paired.headers["set-cookie"]![0]!, /HttpOnly; SameSite=Strict/);
+  assert.match(token, /^[0-9a-f]{64}$/);
+  const headers = { host: lanHost, origin: lanOrigin, cookie };
+  assert.equal((await f.request("/api/state", headers)).status, 200);
+  assert.equal(
+    JSON.parse((await f.request("/api/session", headers)).text).csrfToken,
+    token,
+  );
+  const payload = Buffer.from(
+    JSON.stringify({
+      command: "create_run",
+      idempotencyKey: "lan-pairing-command",
+      expectedRevision: f.store.snapshot().revision,
+      payload: {
+        name: "LAN-Prüfrunde",
+        limits: {
+          concurrency: 2,
+          maxTasks: 10,
+          maxMinutes: 10,
+          tokenBudget: null,
+        },
+      },
+    }),
+  );
+  assert.equal(
+    (
+      await f.request(
+        "/api/commands",
+        { ...headers, "content-type": "application/json" },
+        [payload],
+        "POST",
+      )
+    ).status,
+    403,
+  );
+  const command = await f.request(
+    "/api/commands",
+    { ...headers, "content-type": "application/json", "x-csrf-token": token },
+    [payload],
+    "POST",
+  );
+  assert.equal(command.status, 200, command.text);
+  assert.equal(f.store.snapshot().run!.name, "LAN-Prüfrunde");
+  assert.equal(
+    (await f.request("/api/state", { ...headers, host: "evil.example:4899" }))
+      .status,
+    403,
+  );
+  assert.equal(
+    (
+      await f.request("/api/state", {
+        ...headers,
+        origin: "https://evil.example",
+      })
+    ).status,
+    403,
+  );
 });

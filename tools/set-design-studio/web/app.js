@@ -1,6 +1,36 @@
 "use strict";
 
 (() => {
+  function takePairingFragment() {
+    if (!location.hash.startsWith("#pair=")) return null;
+    const value = location.hash.slice(6);
+    history.replaceState(
+      history.state,
+      "",
+      `${location.pathname}${location.search}#overview`,
+    );
+    return /^[0-9a-f]{64}$/i.test(value)
+      ? { accessKey: value.toLowerCase(), error: "" }
+      : {
+          accessKey: null,
+          error: "Der Zugangscode muss aus 64 Hexadezimalzeichen bestehen.",
+        };
+  }
+  let initialPairing = takePairingFragment();
+  let pendingPairingKey = initialPairing?.accessKey ?? null;
+  let pairingRequired = Boolean(initialPairing?.error);
+  let pairingMessage = initialPairing?.error ?? "";
+  initialPairing = null;
+  let pairingBusy = false;
+
+  function uuidV4() {
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    bytes[6] = (bytes[6] & 0x0f) | 0x40;
+    bytes[8] = (bytes[8] & 0x3f) | 0x80;
+    const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0"));
+    return `${hex.slice(0, 4).join("")}-${hex.slice(4, 6).join("")}-${hex.slice(6, 8).join("")}-${hex.slice(8, 10).join("")}-${hex.slice(10).join("")}`;
+  }
   const $ = (selector) => document.querySelector(selector);
   const viewNames = {
     overview: "Übersicht",
@@ -246,13 +276,15 @@
     const label = $("#connection-status");
     label.dataset.state =
       connected && snapshot?.controller.online ? "live" : "stale";
-    label.textContent = connected
-      ? snapshot?.controller.online
-        ? "Live verbunden"
-        : "Controller inaktiv"
-      : snapshot
-        ? "Gespeicherter Stand · veraltet"
-        : "Keine Verbindung";
+    label.textContent = pairingRequired
+      ? "Zugangscode erforderlich"
+      : connected
+        ? snapshot?.controller.online
+          ? "Live verbunden"
+          : "Controller inaktiv"
+        : snapshot
+          ? "Gespeicherter Stand · veraltet"
+          : "Keine Verbindung";
     $("#new-run-button").disabled = !canWrite() || projectOwnsWorkspace();
     $("#new-run-button").title = projectOwnsWorkspace()
       ? "Der aktive Setauftrag plant seine Arbeitsrunden selbst."
@@ -263,6 +295,11 @@
   }
 
   async function request(path, options = {}) {
+    const fragment = takePairingFragment();
+    if (fragment) {
+      pendingPairingKey = fragment.accessKey;
+      pairingMessage = fragment.error;
+    }
     let response;
     try {
       response = await fetch(path, {
@@ -361,23 +398,139 @@
     return refreshPromise;
   }
 
+  async function establishSession(accessKey) {
+    const session =
+      accessKey === null
+        ? await request("/api/session")
+        : await request("/api/pair", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ accessKey }),
+          });
+    if (typeof session.csrfToken !== "string" || session.csrfToken.length < 16)
+      throw new Error(
+        "Der Controller hat keine gültige Sitzung für Schreibbefehle geliefert.",
+      );
+    csrfToken = session.csrfToken;
+    pairingRequired = false;
+    pairingMessage = "";
+    await refresh();
+    if (connected && !eventSource) connectEvents();
+  }
+
+  function showPairing(message = "") {
+    pairingRequired = true;
+    pairingMessage = message;
+    connected = false;
+    csrfToken = null;
+    if (eventSource) {
+      eventSource.close();
+      eventSource = null;
+    }
+    $("#alert-banner").hidden = true;
+    renderPairing();
+    updateConnection();
+  }
+
+  function renderPairing() {
+    $("#page-title").textContent = "Studio verbinden";
+    $("#page-eyebrow").textContent = "Zugang im lokalen Netzwerk";
+    const code = input(
+      "password",
+      "64-stelliger Zugangscode",
+      "",
+      "pairing-access-key",
+    );
+    code.autocomplete = "off";
+    code.setAttribute("aria-label", "Zugangscode");
+    code.spellcheck = false;
+    code.setAttribute("autocapitalize", "none");
+    code.maxLength = 64;
+    code.required = true;
+    const submit = el(
+      "button",
+      "button button-primary",
+      pairingBusy ? "Wird verbunden …" : "Studio freigeben",
+    );
+    submit.type = "submit";
+    submit.disabled = pairingBusy;
+    const error = el("p", "form-error", pairingMessage);
+    error.setAttribute("role", "alert");
+    error.hidden = !pairingMessage;
+    const form = el(
+      "form",
+      "panel-body",
+      field(
+        "Zugangscode",
+        code,
+        "Nutze den Kopplungslink oder den Zugangscode vom Computer, auf dem das Studio läuft.",
+      ),
+      error,
+      submit,
+    );
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (pairingBusy) return;
+      let accessKey = code.value.trim().toLowerCase();
+      code.value = "";
+      if (!/^[0-9a-f]{64}$/i.test(accessKey)) {
+        showPairing("Der Zugangscode muss aus 64 Hexadezimalzeichen bestehen.");
+        return;
+      }
+      pairingBusy = true;
+      submit.disabled = true;
+      submit.textContent = "Wird verbunden …";
+      try {
+        await establishSession(accessKey);
+      } catch (failure) {
+        showPairing(failure.message);
+      } finally {
+        accessKey = null;
+        pairingBusy = false;
+        if (pairingRequired) renderPairing();
+      }
+    });
+    $("#main").replaceChildren(
+      panel(
+        "Dieses Gerät koppeln",
+        form,
+        "Der Zugangscode wird nur zur Freigabe an dieses Studio gesendet.",
+      ),
+    );
+  }
+
   async function reconnect() {
+    const fragment = takePairingFragment();
+    if (fragment) {
+      pendingPairingKey = fragment.accessKey;
+      pairingMessage = fragment.error;
+    }
+    let accessKey = pendingPairingKey;
+    pendingPairingKey = null;
+    if (!accessKey && pairingMessage) {
+      showPairing(pairingMessage);
+      return;
+    }
     try {
-      const session = await request("/api/session");
-      if (
-        typeof session.csrfToken !== "string" ||
-        session.csrfToken.length < 16
-      )
-        throw new Error(
-          "Der Controller hat keine gültige Sitzung für Schreibbefehle geliefert.",
-        );
-      csrfToken = session.csrfToken;
-      await refresh();
-      if (!eventSource) connectEvents();
+      await establishSession(accessKey);
     } catch (error) {
+      if (
+        error.code === "LAN_PAIRING_REQUIRED" ||
+        accessKey !== null ||
+        pairingRequired
+      ) {
+        showPairing(
+          error.code === "LAN_PAIRING_REQUIRED" && accessKey === null
+            ? ""
+            : error.message,
+        );
+        return;
+      }
       connected = false;
       setError(error.message);
       updateConnection();
+    } finally {
+      accessKey = null;
     }
   }
 
@@ -405,8 +558,7 @@
         "Schreibbefehle sind erst mit einer aktuellen Controller-Verbindung und gültiger Sitzung möglich.",
       );
     const identity = JSON.stringify({ command: name, payload });
-    const idempotencyKey =
-      ambiguousCommands.get(identity) || crypto.randomUUID();
+    const idempotencyKey = ambiguousCommands.get(identity) || uuidV4();
     ambiguousCommands.set(identity, idempotencyKey);
     busy = true;
     updateConnection();
@@ -3359,6 +3511,11 @@
   }
 
   function render() {
+    if (pairingRequired) {
+      renderPairing();
+      updateConnection();
+      return;
+    }
     if (!snapshot) {
       updateConnection();
       return;
@@ -3415,6 +3572,13 @@
     location.hash = view;
   }
   function route() {
+    const fragment = takePairingFragment();
+    if (fragment) {
+      pendingPairingKey = fragment.accessKey;
+      pairingMessage = fragment.error;
+      if (fragment.error) showPairing(fragment.error);
+      else void reconnect();
+    }
     const requested = location.hash.slice(1);
     currentView = Object.hasOwn(viewNames, requested) ? requested : "overview";
     if (currentView !== "cards") selectedCardId = null;
@@ -3456,7 +3620,7 @@
   function dialog(title, wide = false) {
     const node = el("dialog", `dialog${wide ? " dialog-wide" : ""}`);
     const heading = el("h2", "", title);
-    heading.id = `dialog-${crypto.randomUUID()}`;
+    heading.id = `dialog-${uuidV4()}`;
     node.setAttribute("aria-labelledby", heading.id);
     const close = button("×", () => node.close(), "dialog-close");
     close.setAttribute("aria-label", "Dialog schließen");

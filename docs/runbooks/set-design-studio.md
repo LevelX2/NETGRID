@@ -25,41 +25,64 @@ die 24 Kandidaten und CardSpec-Titel aus dem primären Checkout; Setbrief,
 Studiovertrag, Skills und Rollenprofile kommen ausdrücklich aus dem
 Studio-Checkout. Fehlende Quellen führen zu einer konkreten Diagnose.
 
-Der Leitstand ist unter `http://localhost:4891` ausschließlich lokal
-erreichbar. `-Port` erlaubt einen anderen nachweislich freien Port; 3100
+Der Leitstand ist standardmäßig unter `http://localhost:4891` ausschließlich
+lokal erreichbar. `-Port` erlaubt einen anderen nachweislich freien Port; 3100
 und 8787 sind gesperrt. Ein belegter Port wird nicht übernommen.
-Firefox ist der vorgesehene Browser. Die Loopback-Grenze gehört hier zur
-privilegierten Studioverwaltung, nicht zum normalen LAN-Spielzugang.
+Firefox ist der vorgesehene Browser. Der optionale Zugriff im privaten
+Heimnetz wird ausdrücklich über den Studio-Starter eingerichtet; er gehört
+zur privilegierten Studioverwaltung.
 
 Jeder Checkout verwendet seine eigene Datei
 `data/local/set-design-studio/studio.sqlite`. `process.json` und die beiden
 Controllerlogs liegen daneben. Keine dieser Dateien wird versioniert.
 Der Starter verwendet ein verborgenes Fenster für Hintergrundprozesse.
 
-## Zugriff von unterwegs
+## Zugriff vom Handy im Heimnetz
 
-Der Studiozugriff bleibt ausschließlich lokal. Der Nutzer hat am 28.11.2026
-ausdrücklich nur eine Einschätzung des mobilen Zugangs beauftragt und noch
-keine Umstellung. Für einen späteren Auftrag wird der bereits für NETGRID
-verwendete FRITZ!Box-VPN-Zugang bevorzugt.
+Der Starter unterstützt den ausdrücklich beauftragten LAN-Zugriff:
 
-Mit einem funktionierenden Handy-VPN führt der Weg über das private Heimnetz
-zum laufenden Studiorechner. Die Oberfläche ist bereits bei 390 Pixel Breite
-geprüft. Zusätzlich müssten Studio-Listener beziehungsweise interner Proxy,
-Host-/Originbindung und eine auf den Betreiber begrenzte Anmeldung passend
-eingerichtet und gegen den bestehenden lokalen Zugriff geprüft werden.
-Die reine VPN-Verbindung hebt die aktuelle Loopback-Grenze nicht auf.
-Der Rechner muss eingeschaltet und online bleiben.
+```powershell
+./scripts/start-set-design-studio.ps1 -SourceRepository C:/Projekte/NETGRID -Lan -Background
+```
 
-Der geschätzte Aufwand beträgt bei vorhandenem funktionierendem Handy-VPN
-ein bis zwei Stunden einschließlich Tests. Ein alternativer privater Zugang
-ist [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve);
-ein Browserzugang mit separater Anmeldung ist über
-[Cloudflare Tunnel und Access](https://developers.cloudflare.com/cloudflare-one/setup/secure-private-apps/private-web-app/)
-möglich. Die
-[FRITZ!-Anleitung](https://uk.fritz.com/service/vpn/setting-up-a-wireguard-vpn-to-the-fritzbox-on-a-smartphone-or-tablet/)
-beschreibt den mobilen VPN-Weg. Keine dieser Freigaben ist eingerichtet.
-Status und Entscheidungen können bis dahin über den Chat laufen.
+Er ermittelt genau eine aktive private IPv4-Schnittstelle. Bei mehreren
+geeigneten Adaptern wählt `-LanAddress <tatsächliche Adresse>` den gewünschten
+Adapter. Der Starter prüft dessen privates Windows-Netzwerkprofil; die CLI
+prüft Adresse und Präfixlänge erneut gegen die lokalen Schnittstellen.
+Ein belegter Port wird weiterhin nicht übernommen.
+
+Die Ausgabe enthält die aktuelle LAN-Adresse und einen persönlichen
+Kopplungslink. Das Handy öffnet diesen im selben Heimnetz. Der Schlüssel
+steht ausschließlich im URL-Fragment `#pair=…`; der Client entfernt es vor
+seinen API-Aufrufen und sendet den Schlüssel einmal im JSON-Body an
+`POST /api/pair`. Alternativ zeigt die Oberfläche eine Codeeingabe.
+Nach erfolgreicher Kopplung verwendet sie die HttpOnly-/SameSite-Strict-
+Sitzung mit eigener CSRF-Kennung. Ein normaler Reload erhält die Sitzung,
+solange derselbe Controller läuft. Nach einem Controllerneustart kann
+derselbe Kopplungslink die Sitzung erneut freischalten.
+
+Der 256-Bit-Schlüssel liegt ausschließlich in der ignorierten Runtime-Datei
+`data/local/set-design-studio/lan-access.key`. Ein vorhandener ungültiger
+Schlüssel scheitert sichtbar und wird nicht still ersetzt. Der Prozessrecord
+und das normale Bereitschaftslog enthalten die Adresse, keinen Schlüssel.
+
+Der HTTP-Listener akzeptiert im LAN-Modus nur Loopback sowie private
+Gegenstellen im ausdrücklich gebundenen Subnetz. Zulässige Hostnamen sind
+Loopback und die konkrete LAN-Adresse mit Studioport. Fremde Origins und
+websiteübergreifende Aufrufe werden weiterhin abgewiesen. Ungekoppelte
+LAN-Clients erhalten keine API-Sitzung und keine privaten Studiomaterialien.
+Die Anwendung vertraut keinen Forwarded- oder Proxy-Headern. Der Start
+ändert keine Firewallregel; eine vorhandene Freigabe für Node im privaten
+Windows-Netzwerk ist die lokale Voraussetzung.
+
+Die mobile Ansicht ist bei 390 Pixeln auf echtem LAN-HTTP geprüft. Für
+Schreibbefehle und Dialog-IDs erzeugt der Client UUIDv4 aus
+`crypto.getRandomValues`; er benötigt nicht das nur im sicheren
+Browserkontext verfügbare `crypto.randomUUID`.
+
+Für den Zugriff außerhalb des Heimnetzes bleibt der vorhandene
+FRITZ!Box-VPN-Zugang ein gesonderter Netzwerkweg. Dieser LAN-Start richtet
+keine neue Router-, VPN- oder Internetfreigabe ein.
 
 ## Bedienung
 
@@ -194,7 +217,7 @@ breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
 `max_output_tokens`, bevor ein gültiges Ergebnis vorlag. Das ist eine
 technische Grenze des Einzelaufrufs und keine Kontingentvorgabe des Nutzers.
 Der Adapter verlangt deshalb konkrete Ergebnisse bis etwa 1.200 Wörter,
-höchstens vier Befunde und 12.000 Zeichen Vorschlagstext. Strukturierte Arbeitspläne und Vorratsprogramme dürfen bis zu 24.000 Zeichen führen. Weitere Fragen
+höchstens vier Befunde und 24.000 Zeichen in `proposal.body`. Dieselbe zentrale Grenze gilt für SDK-Schema, Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme. Gebundene Autorenaufträge erstellen theoretische Vorschläge für ausdrücklich freigegebene Slots; reine Reviews erhalten dadurch keine Autoren- oder Übernahmebefugnis. Weitere Fragen
 erhalten eigene Folgeaufträge. Weder eine größere Einzelgrenze noch ihre
 genaue Höhe ist über die gebundene SDK-Schnittstelle belegt.
 
@@ -299,7 +322,7 @@ Aufrufe starten. Ein Lauf ohne Tokengrenze kann weiterarbeiten; der Hinweis
 bleibt bestehen. Der Leitstand zeigt belegte Mengen und schätzt weder
 fehlende Tokens noch Eurobeträge oder Kontokosten.
 
-Alle Verwaltungsbefehle erfordern eine lokale Sitzung, CSRF-Kennung und
+Alle Verwaltungsbefehle erfordern eine gültige Sitzung, CSRF-Kennung und
 passende Revision. Host, Origin und browserübergreifende Anfragen werden
 geprüft. Rollen führen im ersten Ausbau keine Shell-, App-, MCP-, Websuch-
 oder Dateimutationsaufträge aus. Der Controller lädt ihre Quellen ausdrücklich
@@ -508,7 +531,6 @@ Ein echter SDK- und Firefox-Durchlauf ergänzt diese Prüfungen. Er ist
 Review-Evidence für das Studio und keine Balance- oder Spielevidence für
 die entworfenen Karten. Engine- und produktive KI-Gates sind erst bei
 entsprechenden Änderungen erforderlich.
-
 
 ## Unabhängig freigegebener Arbeitsvorrat
 

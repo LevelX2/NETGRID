@@ -15,12 +15,20 @@ import {
   externalCardEvidence,
 } from "./art-assets.ts";
 import { hash } from "./sources.ts";
+import {
+  createStudioNetworkAccess,
+  type StudioNetworkAccess,
+} from "./network-access.ts";
 
 export function createStudioServer(
   controller: StudioController,
   webDirectory: string,
   port: number,
-  options: { artDirectory?: string; evidenceFile?: string } = {},
+  options: {
+    artDirectory?: string;
+    evidenceFile?: string;
+    network?: StudioNetworkAccess;
+  } = {},
 ) {
   const repository = path.resolve(webDirectory, "../../..");
   const artDirectory =
@@ -35,6 +43,7 @@ export function createStudioServer(
       repository,
       "data/local/set-design-studio/external-card-evidence.json",
     );
+  const network = options.network ?? createStudioNetworkAccess(port);
   const sessions = new Map<string, string>();
   const clients = new Set<ServerResponse>();
   let lastRevision = -1;
@@ -96,20 +105,13 @@ export function createStudioServer(
     );
     void (async () => {
       ensure(
-        ["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(
-          request.socket.remoteAddress ?? "",
-        ),
+        network.allowedPeer(request.socket.remoteAddress ?? ""),
         "LOCAL_ONLY",
-        "Studioverwaltung ist ausschließlich lokal erreichbar.",
+        "Studiozugriff ist nur lokal oder aus dem ausdrücklich freigegebenen Heimnetz möglich.",
         403,
       );
-      const allowedHosts = new Set([
-        `localhost:${port}`,
-        `127.0.0.1:${port}`,
-        `[::1]:${port}`,
-      ]);
       ensure(
-        allowedHosts.has(request.headers.host ?? ""),
+        network.allowedHost(request.headers.host ?? ""),
         "INVALID_HOST",
         "Unzulässiger Hostname.",
         403,
@@ -128,9 +130,67 @@ export function createStudioServer(
         403,
       );
       const url = new URL(request.url ?? "/", origin);
+      if (url.pathname === "/api/pair" && request.method === "POST") {
+        ensure(
+          network.lanEnabled,
+          "LAN_DISABLED",
+          "LAN-Kopplung ist nicht aktiviert.",
+          403,
+        );
+        ensure(
+          request.headers.origin === origin,
+          "INVALID_ORIGIN",
+          "Kopplung benötigt den eigenen Browserursprung.",
+          403,
+        );
+        ensure(
+          request.headers["content-type"]?.split(";")[0] === "application/json",
+          "INVALID_CONTENT_TYPE",
+          "application/json erforderlich.",
+          415,
+        );
+        ensure(
+          !url.search,
+          "INVALID_PAIRING_QUERY",
+          "Kopplung verwendet ausschließlich einen JSON-Body.",
+          400,
+        );
+        const input = await body(request);
+        ensure(
+          input !== null &&
+            typeof input === "object" &&
+            !Array.isArray(input) &&
+            Object.keys(input).length === 1 &&
+            Object.hasOwn(input, "accessKey") &&
+            network.acceptsAccessKey(
+              (input as Record<string, unknown>).accessKey,
+            ),
+          "INVALID_ACCESS_KEY",
+          "Der Zugriffscode ist ungültig.",
+          401,
+        );
+        const id = randomBytes(32).toString("hex");
+        const token = randomBytes(32).toString("hex");
+        sessions.set(id, token);
+        response.setHeader(
+          "Set-Cookie",
+          `studio_session=${id}; HttpOnly; SameSite=Strict; Path=/`,
+        );
+        json(response, 200, { csrfToken: token });
+        return;
+      }
       if (url.pathname === "/api/session" && request.method === "GET") {
         let token = csrf(request);
         if (!token) {
+          ensure(
+            !network.requiresPairing(
+              request.socket.remoteAddress ?? "",
+              request.headers.host ?? "",
+            ),
+            "LAN_PAIRING_REQUIRED",
+            "Öffne den persönlichen Kopplungslink oder gib den Zugriffscode ein.",
+            401,
+          );
           const id = randomBytes(32).toString("hex");
           token = randomBytes(32).toString("hex");
           sessions.set(id, token);
