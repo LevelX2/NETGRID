@@ -201,6 +201,15 @@ und `project.proposals`. Verweise gelten im jeweiligen Input einschließlich
 rekonstruierter Originalinputs. Kartentexte, Werte, Quellenhashes und
 historische Eingaben werden dabei nicht gekürzt oder überschrieben.
 
+Abnahmebelege können gleich aufgebaute ursprüngliche Objektlisten als
+`kind=table` referenzieren. Ein gehashter Feldbaum enthält die unveränderte
+Feldreihenfolge und gemeinsame Konstanten; jede Zeile enthält alle variierenden
+Werte einschließlich vollständiger Texte und Quellenauszüge. Der Decoder
+prüft vollständige eindeutige Spalten, jede Zeilenlänge, den ursprünglichen
+Arrayhash und danach den gesamten Originalinputhash. Der Encoder verwendet
+diese Darstellung nur bei tatsächlich kleinerer UTF-8-Darstellung. Gespeicherte
+Originalinputs und die native Kartenauswahl bleiben unverändert.
+
 Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
 unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
 Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
