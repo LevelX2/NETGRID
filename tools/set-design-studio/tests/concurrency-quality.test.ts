@@ -45,7 +45,7 @@ function command(
     expectedRevision: store.snapshot().revision,
   });
 }
-function fixture(t: TestContext) {
+function fixture(t: TestContext, slotCount = 3) {
   const directory = mkdtempSync(
     path.join(tmpdir(), "netgrid-studio-concurrency-"),
   );
@@ -74,9 +74,9 @@ function fixture(t: TestContext) {
         sourcePath: "docs/defaults.md",
       },
       projectTarget: {
-        preferred: 3,
-        min: 3,
-        max: 3,
+        preferred: slotCount,
+        min: slotCount,
+        max: slotCount,
         setBriefHash: bundle.setBrief.hash,
       },
     });
@@ -138,7 +138,9 @@ function result(proposal: unknown = null): WorkerResult {
 function fakeOutput(store: StudioStore, input: AgentInput): WorkerOutput {
   const project = input.project;
   let output = result();
-  if (project?.taskKind === "structure")
+  if (project?.taskKind === "reserve")
+    output = result(project.reserveCandidate!.program);
+  else if (project?.taskKind === "structure")
     output = result({
       kind: "set_artifact_batch",
       artifacts: [
@@ -146,7 +148,10 @@ function fakeOutput(store: StudioStore, input: AgentInput): WorkerOutput {
           predecessorRevisionId: null,
           content: {
             kind: "set_skeleton",
-            slots: [1, 2, 3].map((n) => ({
+            slots: Array.from(
+              { length: project.assignmentTarget.preferred },
+              (_, n) => n + 1,
+            ).map((n) => ({
               id: `s${n}`,
               state: "active",
               side: "runner",
@@ -207,7 +212,11 @@ function fakeOutput(store: StudioStore, input: AgentInput): WorkerOutput {
     output = result({
       kind: "set_artifact_batch",
       artifacts: project.targetIds.map((id) => ({
-        predecessorRevisionId: null,
+        predecessorRevisionId:
+          project.predecessors.find((revision) => revision.artifactId === id)
+            ?.id ??
+          project.project.artifactHeads[id] ??
+          null,
         content: {
           kind: "card",
           slotId: id.slice(5),
@@ -283,6 +292,19 @@ function fakeOutput(store: StudioStore, input: AgentInput): WorkerOutput {
           kind: "design_revision_commits",
           revisionDecisions,
           planDecisions,
+        }).proposal;
+      const reserve = project.reviewTargets.find(
+        (target) => target.reserveProgramHash,
+      );
+      if (reserve)
+        output.proposal = result({
+          kind: "design_work_reserve_decision",
+          taskId: reserve.taskId,
+          inputHash: reserve.inputHash,
+          programHash: reserve.reserveProgramHash,
+          decision: "commit",
+          reason:
+            "Explizite Slotpakete, Quellen und Templates unabhängig geprüft.",
         }).proposal;
     }
   }
@@ -668,4 +690,580 @@ test("Der echte Controller startet sechs getrennte Sitzungen; Senken drainiert o
   } finally {
     await controller.stop();
   }
+});
+
+function prepareApprovedReserve(store: StudioStore) {
+  prepareWork(store);
+  store.advanceProject();
+  assert.equal(store.workflow()!.workReserve!.status, "preparing");
+  assert.equal(store.workflow()!.workReserve!.dispatches.length, 0);
+  for (
+    let i = 0;
+    i < 50 && store.workflow()!.workReserve!.status !== "approved";
+    i++
+  ) {
+    const selected = claim(store);
+    finish(store, selected);
+  }
+  assert.equal(store.workflow()!.workReserve!.status, "approved");
+  assert.ok(store.workflow()!.workReserve!.approval);
+}
+
+test("Ein unabhängig angenommener Vorrat vergibt sechs echte disjunkte Autorenpakete trotz wartender Gesamtprüfung", (t) => {
+  const { store } = fixture(t, 24);
+  prepareApprovedReserve(store);
+  const workflow = store.workflow()!;
+  let globalId = "";
+  store.transaction((state) => {
+    globalId = store.enqueue(state, {
+      roleId: "set-reviewer",
+      cardId: null,
+      objective: "Prüfe den gesamten dann verfügbaren Kandidatenstand.",
+      workflow: store.workflowTask(workflow, "review"),
+    }).id;
+  });
+  store.advanceProject();
+  const selected = Array.from({ length: 6 }, () => claim(store));
+  assert.ok(
+    selected.every((entry) => designerRoles.includes(entry.task.roleId)),
+  );
+  assert.equal(new Set(selected.map((entry) => entry.task.id)).size, 6);
+  const targets = selected.flatMap((entry) => entry.task.workflow!.targetIds);
+  assert.equal(new Set(targets).size, targets.length);
+  assert.deepEqual(
+    new Set(selected.map((entry) => entry.task.roleId)),
+    new Set(designerRoles),
+  );
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === globalId)!.status,
+    "queued",
+  );
+  assert.equal(store.snapshot().setProject!.counts.cards, 0);
+  assert.equal(store.claim({}), null);
+});
+
+test("Abnahmen und konkrete Autorenrückgaben erhalten Vorrang vor weiter bereiten neuen Vorratspaketen", (t) => {
+  const { store } = fixture(t, 24);
+  prepareApprovedReserve(store);
+  store.advanceProject();
+  const first = claim(store);
+  assert.ok(designerRoles.includes(first.task.roleId));
+  finish(store, first);
+  assert.ok(
+    store
+      .snapshot()
+      .tasks.some(
+        (task) =>
+          task.status === "queued" && designerRoles.includes(task.roleId),
+      ),
+  );
+  const review = claim(store);
+  assert.equal(review.task.roleId, "review-acceptance");
+  assert.ok(review.task.reviewOf.includes(first.task.id));
+  const rejected = fakeOutput(store, review.input);
+  const content = JSON.parse(rejected.result.proposal!.body);
+  content.revisionDecisions.forEach(
+    (decision: { decision: string; reason: string }) => {
+      decision.decision = "return";
+      decision.reason =
+        "Gebundene Zahlen und Gegenmöglichkeiten konkret überarbeiten.";
+    },
+  );
+  rejected.result.proposal!.body = JSON.stringify(content);
+  finish(store, review, rejected);
+  const rework = claim(store);
+  assert.equal(rework.task.id, first.task.id);
+  assert.equal(rework.task.attempt, 2);
+  assert.ok(rework.task.workflow!.predecessorRevisionIds.length);
+  assert.ok(
+    store
+      .snapshot()
+      .tasks.some(
+        (task) =>
+          task.status === "queued" &&
+          designerRoles.includes(task.roleId) &&
+          task.id !== rework.task.id,
+      ),
+  );
+});
+
+test("Ein fertig unabhängig geprüftes Paket gibt den Vorratsplatz vor kanonischer Übernahme frei", (t) => {
+  const { store } = fixture(t, 27);
+  prepareApprovedReserve(store);
+  let held: Claim | null = null;
+  let workedBesideHeldReview = false;
+  for (let i = 0; i < 250; i++) {
+    store.advanceProject();
+    if (
+      store.workflow()!.workReserve!.dispatches.length ===
+      store.workflow()!.workReserve!.program!.packages.length
+    )
+      break;
+    const selected = store.claim({ fixture: "rolling-reserve" });
+    assert.ok(
+      selected,
+      JSON.stringify({
+        run: store.snapshot().run,
+        reserve: store.workflow()!.workReserve,
+        active: store
+          .snapshot()
+          .tasks.filter((task) => task.status === "running")
+          .map((task) => task.roleId),
+      }),
+    );
+    if (
+      !held &&
+      selected.task.roleId === "rules-editor" &&
+      selected.task.workflow?.reservePackageKey
+    ) {
+      held = selected;
+      continue;
+    }
+    if (
+      held &&
+      selected.task.workflow?.kind === "design" &&
+      selected.task.workflow.reservePackageKey !==
+        held.task.workflow!.reservePackageKey
+    )
+      workedBesideHeldReview = true;
+    finish(store, selected);
+  }
+  assert.ok(held, "Eine lokale Fachprüfung bleibt absichtlich in Bearbeitung.");
+  assert.equal(workedBesideHeldReview, true);
+  assert.equal(
+    store.workflow()!.workReserve!.dispatches.length,
+    store.workflow()!.workReserve!.program!.packages.length,
+  );
+  assert.ok(store.workflow()!.workReserve!.dispatches.length > 6);
+  assert.equal(
+    store.snapshot().setProject!.counts.cards,
+    0,
+    "Der Pufferabschluss setzt keine verfrühte Inhaltsübernahme voraus.",
+  );
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === held!.task.id)!.status,
+    "running",
+  );
+});
+
+test("Neustart übernimmt den angenommenen Vorrat und seine einmaligen Vergaben ohne doppelte Targets", (t) => {
+  const { store, open } = fixture(t, 24);
+  prepareApprovedReserve(store);
+  store.advanceProject();
+  const previous = structuredClone(store.workflow()!.workReserve!);
+  store.close();
+  const reopened = open();
+  assert.equal(reopened.snapshot().setProject!.status, "paused");
+  command(reopened, "start_project");
+  reopened.advanceProject();
+  reopened.advanceProject();
+  assert.deepEqual(reopened.workflow()!.workReserve, previous);
+  const authors = reopened
+    .snapshot()
+    .tasks.filter((task) => designerRoles.includes(task.roleId));
+  const targets = authors.flatMap((task) => task.workflow!.targetIds);
+  assert.equal(new Set(targets).size, targets.length);
+  assert.equal(
+    reopened
+      .snapshot()
+      .tasks.filter((task) => task.workflow?.kind === "reserve").length,
+    1,
+  );
+});
+
+test("Ein falscher Programmhash kann trotz angenommener Prüfleistung keinen Vorrat freigeben", (t) => {
+  const { store } = fixture(t, 24);
+  prepareWork(store);
+  store.advanceProject();
+  let reviewed: Claim | null = null;
+  for (let i = 0; i < 30; i++) {
+    const selected = claim(store);
+    if (
+      selected.input.project?.reviewTargets.some(
+        (target) => target.reserveProgramHash,
+      )
+    ) {
+      reviewed = selected;
+      break;
+    }
+    finish(store, selected);
+  }
+  assert.ok(reviewed);
+  const forged = fakeOutput(store, reviewed.input);
+  const decision = JSON.parse(forged.result.proposal!.body);
+  decision.programHash = hash("fremdes Programm");
+  forged.result.proposal!.body = JSON.stringify(decision);
+  store.updateWorker(
+    reviewed.task.id,
+    reviewed.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  assert.throws(
+    () => store.finish(reviewed!.task.id, reviewed!.task.attemptToken!, forged),
+    { code: "PROJECT_REVIEW_HASH_MISMATCH" },
+  );
+  assert.equal(store.workflow()!.workReserve!.status, "preparing");
+  assert.equal(store.workflow()!.workReserve!.dispatches.length, 0);
+  assert.equal(
+    store
+      .snapshot()
+      .tasks.find(
+        (task) => task.id === store.workflow()!.workReserve!.authorTaskId,
+      )!.status,
+    "submitted",
+  );
+});
+
+test("Angenommenes revise hält den Paketplatz und löst nur die ausdrücklich gebundene priorisierte Überarbeitung aus", (t) => {
+  const { store } = fixture(t, 27);
+  prepareApprovedReserve(store);
+  let reviewedTask: Claim | null = null;
+  let authorId = "";
+  let packageKey = "";
+  let oldHashes: string[] = [];
+  let savedInput = "";
+  for (let i = 0; i < 200; i++) {
+    store.advanceProject();
+    const selected = claim(store);
+    if (
+      !reviewedTask &&
+      selected.task.roleId === "rules-editor" &&
+      selected.task.workflow?.reservePackageKey
+    ) {
+      reviewedTask = selected;
+      packageKey = selected.task.workflow.reservePackageKey;
+      const author = store
+        .snapshot()
+        .tasks.find(
+          (task) =>
+            task.workflow?.kind === "design" &&
+            task.workflow.reservePackageKey === packageKey,
+        )!;
+      authorId = author.id;
+      const revisions = author.workflow!.proposedRevisionIds.map((id) =>
+        store.projects.getArtifactRevision(id),
+      );
+      oldHashes = revisions.map((r) => r.hash);
+      savedInput = (
+        store.db
+          .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+          .get(author.id) as { value: string }
+      ).value;
+      const revised = fakeOutput(store, selected.input);
+      revised.result.verdict = "revise";
+      revised.result.summary =
+        "Installationskosten anhand der Quellen konkret überarbeiten.";
+      revised.result.proposal = result({
+        kind: "design_revision_returns",
+        revisions: revisions.map((r) => ({
+          revisionId: r.id,
+          revisionHash: r.hash,
+          authorInputHash: r.author.inputHash,
+        })),
+        reason:
+          "Die genannten Kosten der genau gebundenen Autorenfassung überarbeiten.",
+      }).proposal;
+      const invalid = structuredClone(revised);
+      const body = JSON.parse(invalid.result.proposal!.body);
+      body.revisions[0].revisionHash = hash("fremd");
+      invalid.result.proposal!.body = JSON.stringify(body);
+      store.updateWorker(
+        selected.task.id,
+        selected.task.attemptToken!,
+        "session",
+        randomUUID(),
+      );
+      assert.throws(
+        () =>
+          store.finish(selected.task.id, selected.task.attemptToken!, invalid),
+        { code: "PROJECT_RESERVE_REWORK_BINDING" },
+      );
+      finish(store, selected, revised);
+      continue;
+    }
+    if (
+      reviewedTask &&
+      selected.task.roleId === "review-acceptance" &&
+      selected.task.reviewOf.includes(reviewedTask.task.id)
+    ) {
+      assert.equal(
+        store.snapshot().tasks.find((task) => task.id === authorId)!.status,
+        "accepted",
+      );
+      const dispatch = store
+        .workflow()!
+        .workReserve!.dispatches.find((d) => d.taskIds.includes(authorId))!;
+      store.transaction((state) =>
+        assert.equal(
+          store.reservePackageComplete(state, dispatch.taskIds),
+          false,
+        ),
+      );
+    }
+    finish(store, selected);
+    if (
+      authorId &&
+      store.snapshot().tasks.find((task) => task.id === authorId)!.status ===
+        "queued"
+    )
+      break;
+  }
+  assert.ok(reviewedTask);
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === authorId)!.status,
+    "queued",
+  );
+  assert.equal(store.snapshot().setProject!.counts.cards, 0);
+  assert.ok(
+    !store
+      .workflow()!
+      .pendingDecisions.some((decision) =>
+        oldHashes.includes(decision.revisionHash),
+      ),
+  );
+  assert.ok(
+    store.projects
+      .designDecisions(store.workflow()!.projectId)
+      .filter((decision) => decision.decision === "return").length >= 1,
+  );
+  const rework = claim(store);
+  assert.equal(rework.task.id, authorId);
+  assert.equal(rework.task.attempt, 2);
+  const changed = fakeOutput(store, rework.input);
+  const body = JSON.parse(changed.result.proposal!.body);
+  body.artifacts.forEach(
+    (item: {
+      content: {
+        designNotes: string;
+        characteristics: { installCost: number };
+      };
+    }) => {
+      item.content.designNotes += " Fachlich nachgearbeitete Fassung.";
+      item.content.characteristics.installCost = 2;
+    },
+  );
+  changed.result.proposal!.body = JSON.stringify(body);
+  finish(store, rework, changed);
+  let observedFreshReview = false;
+  for (let i = 0; i < 100; i++) {
+    store.advanceProject();
+    const selected = claim(store);
+    if (
+      selected.task.workflow?.reservePackageKey === packageKey &&
+      cardReviewRoles.some((role) => role === selected.task.roleId)
+    ) {
+      assert.ok(
+        selected.task.workflow.reviewedRevisionHashes.every(
+          (hash) => !oldHashes.includes(hash),
+        ),
+      );
+      observedFreshReview = true;
+    }
+    finish(store, selected);
+    const dispatch = store
+      .workflow()!
+      .workReserve!.dispatches.find((d) => d.taskIds.includes(authorId))!;
+    let complete = false;
+    store.transaction((state) => {
+      complete = store.reservePackageComplete(state, dispatch.taskIds);
+    });
+    if (complete) break;
+  }
+  assert.equal(observedFreshReview, true);
+  assert.equal(
+    (
+      store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+        .get(authorId) as { value: string }
+    ).value,
+    savedInput,
+  );
+  assert.equal(store.snapshot().setProject!.counts.cards, 0);
+});
+
+for (const verdict of ["blocked", "not_evaluated"] as const)
+  test(`Angenommenes ${verdict} hält den Vorrat sichtbar ohne eine erfundene Autorenrückgabe`, (t) => {
+    const { store } = fixture(t, 24);
+    prepareApprovedReserve(store);
+    let changed = false;
+    let authorId = "";
+    for (let i = 0; i < 180; i++) {
+      store.advanceProject();
+      const selected = claim(store);
+      const value = fakeOutput(store, selected.input);
+      if (
+        !changed &&
+        selected.task.roleId === "rules-editor" &&
+        selected.task.workflow?.reservePackageKey
+      ) {
+        changed = true;
+        authorId = store
+          .snapshot()
+          .tasks.find(
+            (task) =>
+              task.workflow?.kind === "design" &&
+              task.workflow.reservePackageKey ===
+                selected.task.workflow!.reservePackageKey,
+          )!.id;
+        value.result.verdict = verdict;
+        value.result.summary =
+          "Die erforderliche Regelquelle fehlt ausdrücklich.";
+      }
+      finish(store, selected, value);
+      if (Object.keys(store.workflow()!.workReserve!.holds ?? {}).length) break;
+    }
+    assert.equal(changed, true);
+    assert.match(store.snapshot().run!.reason!, /fehlende Prüfgrundlage/);
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === authorId)!.attempt,
+      1,
+    );
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === authorId)!.status,
+      "accepted",
+    );
+    assert.ok(
+      store.claim({}),
+      "Andere freigegebene Pakete arbeiten trotz begründetem lokalen Hold weiter.",
+    );
+  });
+
+test("Ein gefüllter Vorrat erreicht kontrollierte Inhaltsübernahme mit aktuellem vollständigem Gesamtprüfstand", (t) => {
+  const { store } = fixture(t, 60);
+  prepareApprovedReserve(store);
+  let globalTargets = 0;
+  for (
+    let i = 0;
+    i < 500 && store.snapshot().setProject!.status !== "design_ready";
+    i++
+  ) {
+    store.advanceProject();
+    const selected = store.claim({ fixture: "complete-reserve" });
+    if (!selected) {
+      assert.notEqual(
+        store.snapshot().run!.status,
+        "attention",
+        store.snapshot().run!.reason!,
+      );
+      continue;
+    }
+    if (
+      selected.task.roleId === "set-reviewer" &&
+      selected.task.workflow?.kind === "review"
+    )
+      globalTargets = selected.input.project!.proposals.filter(
+        (r) => r.content.kind === "card",
+      ).length;
+    finish(store, selected);
+  }
+  assert.equal(store.snapshot().setProject!.status, "design_ready");
+  assert.equal(store.snapshot().setProject!.counts.cards, 60);
+  assert.equal(globalTargets, 60);
+  assert.equal(
+    store.workflow()!.workReserve!.dispatches.length,
+    store.workflow()!.workReserve!.program!.packages.length,
+  );
+});
+
+test("Eine bereits laufende Gesamtprüfung behält ihren Input und der Vorrat startet erst nach ihrem kontrollierten Checkpoint", (t) => {
+  const { store } = fixture(t, 24);
+  prepareWork(store);
+  let global: Claim | null = null;
+  for (let i = 0; i < 100; i++) {
+    const selected = claim(store);
+    if (selected.task.roleId === "set-reviewer") {
+      global = selected;
+      break;
+    }
+    finish(store, selected);
+  }
+  assert.ok(global);
+  const originalHash = global.task.inputHash;
+  const oldRun = global.task.runId;
+  assert.equal(
+    global.input.project!.proposals.filter((r) => r.content.kind === "card")
+      .length,
+    3,
+  );
+  store.advanceProject();
+  for (
+    let i = 0;
+    i < 30 && store.workflow()!.workReserve!.status !== "approved";
+    i++
+  )
+    finish(store, claim(store));
+  store.advanceProject();
+  assert.equal(store.workflow()!.workReserve!.releaseAfterRunId, oldRun);
+  assert.equal(store.workflow()!.workReserve!.dispatches.length, 0);
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === global!.task.id)!
+      .inputHash,
+    originalHash,
+  );
+  finish(store, global);
+  for (let i = 0; i < 40 && store.workflow()!.runId === oldRun; i++) {
+    const selected = store.claim({});
+    if (selected) finish(store, selected);
+    store.advanceProject();
+  }
+  assert.notEqual(store.workflow()!.runId, oldRun);
+  assert.equal(store.workflow()!.action, "work");
+  assert.ok(store.workflow()!.workReserve!.dispatches.length > 0);
+  assert.equal(
+    store.runDetail(oldRun).tasks.find((task) => task.id === global!.task.id)!
+      .inputHash,
+    originalHash,
+  );
+  assert.equal(store.snapshot().setProject!.counts.cards, 3);
+});
+
+test("Eine tatsächlich übernommene Slotänderung invalidiert den alten Vorrat ohne stille Neubindung", (t) => {
+  const { store } = fixture(t, 24);
+  prepareApprovedReserve(store);
+  const original = structuredClone(store.workflow()!.workReserve!);
+  store.transaction(() => {
+    const project = store.projects.getProject(store.workflow()!.projectId);
+    const skeleton = store.projects.getArtifactRevision(
+      project.artifactHeads["set-skeleton"]!,
+    );
+    const content = structuredClone(skeleton.content);
+    if (content.kind !== "set_skeleton") throw new Error("Expected skeleton");
+    content.slots[5]!.function += " Neue verbindliche Slotfunktion.";
+    const revised = store.projects.proposeArtifact(project.id, {
+      expectedSetRevision: project.setRevision,
+      predecessorRevisionId: skeleton.id,
+      content,
+      author: {
+        taskId: "new-slot-author",
+        roleId: "coordinator",
+        sessionId: randomUUID(),
+        inputHash: hash("new-slot-author"),
+      },
+    });
+    store.projects.applyDesignDecisions(project.id, project.setRevision, [
+      {
+        kind: "design_revision_commit",
+        revisionId: revised.id,
+        revisionHash: revised.hash,
+        authorInputHash: revised.author.inputHash,
+        reviewer: {
+          taskId: "new-slot-reviewer",
+          roleId: "review-acceptance",
+          sessionId: randomUUID(),
+          inputHash: hash("new-slot-reviewer"),
+        },
+        decision: "commit",
+        reason: "Geänderte Slotfunktion unabhängig angenommen.",
+      },
+    ]);
+  });
+  store.advanceProject();
+  assert.equal(store.snapshot().setProject!.status, "attention");
+  assert.match(
+    store.snapshot().setProject!.reason!,
+    /PROJECT_RESERVE_SOURCE_DRIFT/,
+  );
+  assert.deepEqual(store.workflow()!.workReserve, original);
+  assert.equal(store.workflow()!.workReserve!.dispatches.length, 0);
 });

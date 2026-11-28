@@ -51,6 +51,14 @@ import {
 } from "./workflow.ts";
 import type { WorkPlanContext } from "./work-plan.ts";
 import {
+  reserveCandidate,
+  assessReserveProgram,
+  reserveDigest,
+  reserveTemplates,
+  reservePackageTasks,
+  type WorkReserveProgram,
+} from "./work-reserve.ts";
+import {
   ensure,
   StudioError,
   textValue,
@@ -723,6 +731,463 @@ export class StudioStore {
       sessionId: task.sessionId,
     };
   }
+  reserveSkeleton(workflow: ProjectWorkflow): ArtifactRevision | null {
+    return (
+      this.projectHeads(workflow).find(
+        (revision) => revision.content.kind === "set_skeleton",
+      ) ?? null
+    );
+  }
+  startedGlobalReview(state: State, workflow: ProjectWorkflow): boolean {
+    return state.tasks.some(
+      (task) =>
+        task.runId === workflow.runId &&
+        task.roleId === "set-reviewer" &&
+        task.workflow?.targetIds.length === 0 &&
+        ["running", "submitted", "accepted"].includes(task.status),
+    );
+  }
+  validateReserveSource(
+    workflow: ProjectWorkflow,
+    program: WorkReserveProgram,
+  ): void {
+    const project = this.projects.getProject(workflow.projectId);
+    const skeleton = this.reserveSkeleton(workflow);
+    ensure(
+      skeleton?.content.kind === "set_skeleton" &&
+        program.binding.projectId === project.id &&
+        program.binding.setBriefHash === project.binding.setBriefHash &&
+        program.binding.sourceRevision === project.binding.sourceRevision &&
+        project.binding.sourceRevision === this.semanticSourceRevision() &&
+        program.binding.skeletonRevisionId === skeleton.id &&
+        program.binding.skeletonHash === skeleton.hash &&
+        program.binding.templateHash === reserveDigest(reserveTemplates) &&
+        Object.entries(program.binding.slotHashes).every(([id, slotHash]) => {
+          const slot =
+            skeleton.content.kind === "set_skeleton"
+              ? skeleton.content.slots.find(
+                  (slot) => `card:${slot.id}` === id && slot.state === "active",
+                )
+              : null;
+          return slot && hash(JSON.stringify(slot)) === slotHash;
+        }),
+      "PROJECT_RESERVE_SOURCE_DRIFT",
+      "Freigegebener Vorrat gehört nicht mehr zu Brief, Quellen, Setgerüst, Slots oder Templates. Keine stille Neubindung.",
+      409,
+    );
+  }
+  ensureWorkReserve(state: State, workflow: ProjectWorkflow): void {
+    if (
+      workflow.workReserve ||
+      workflow.action !== "work" ||
+      state.run?.status !== "running"
+    )
+      return;
+    const skeleton = this.reserveSkeleton(workflow);
+    if (!skeleton) return;
+    if (
+      state.tasks.some(
+        (task) =>
+          task.runId === workflow.runId && task.workflow?.kind === "structure",
+      )
+    )
+      return;
+    const project = this.projects.getProject(workflow.projectId);
+    const occupied = new Set(Object.keys(project.artifactHeads));
+    for (const task of state.tasks.filter(
+      (task) =>
+        task.runId === workflow.runId &&
+        designerRoles.includes(task.roleId) &&
+        task.status !== "cancelled",
+    ))
+      for (const id of task.workflow?.targetIds ?? []) occupied.add(id);
+    const candidate = reserveCandidate(
+      project.id,
+      project.binding.setBriefHash,
+      project.binding.sourceRevision,
+      skeleton,
+      occupied,
+    );
+    // A separate programme is worthwhile only with three independent packages.
+    // Once approved, its final one/two packages are still dispatched normally.
+    if (!candidate || candidate.packages.length < 3) return;
+    const task = this.enqueue(state, {
+      roleId: "coordinator",
+      cardId: null,
+      objective:
+        "Prüfe und konkretisiere den vorbereiteten dauerhaften Entwurfsvorrat für sämtliche ausdrücklich gelieferten freien Slots. Vorhandene Aufträge bleiben bestehen. Prüfe Paketbildung, alle drei Designperspektiven und die verbindlichen Fachreviewtemplates. Liefere das vollständig gebundene Programm, keine Kartenregeln und keine Ausführungsfreigabe. Seine gesonderte unabhängige Annahme ist erforderlich.",
+      workflow: {
+        ...this.workflowTask(workflow, "reserve"),
+        reserveCandidate: candidate,
+      },
+    });
+    workflow.workReserve = {
+      authorTaskId: task.id,
+      status: "preparing",
+      program: null,
+      programHash: null,
+      approval: null,
+      dispatches: [],
+      releaseAfterRunId: this.startedGlobalReview(state, workflow)
+        ? workflow.runId
+        : null,
+    };
+    this.saveWorkflow(workflow);
+    this.event(
+      "project.reserve_proposed",
+      task.id,
+      `${candidate.packages.length} explizite Pakete zur unabhängigen Programmprüfung vorbereitet; noch keine Vergabe aus diesem Vorrat.`,
+    );
+  }
+  fillWorkReserve(state: State, workflow: ProjectWorkflow): void {
+    const reserve = workflow.workReserve;
+    if (
+      !reserve ||
+      reserve.status !== "approved" ||
+      !reserve.program ||
+      !reserve.approval ||
+      reserve.releaseAfterRunId === workflow.runId ||
+      state.run?.status !== "running" ||
+      this.startedGlobalReview(state, workflow)
+    )
+      return;
+    this.validateReserveSource(workflow, reserve.program);
+    const current = state.tasks.filter((task) => task.runId === workflow.runId);
+    if (
+      !reserve.dispatches.some((dispatch) => dispatch.runId === workflow.runId)
+    ) {
+      const remaining = reserve.program.packages.filter(
+        (pack) =>
+          !reserve.dispatches.some(
+            (dispatch) => dispatch.packageKey === pack.key,
+          ),
+      ).length;
+      if (remaining)
+        state.run.limits.maxTasks = Math.max(
+          state.run.limits.maxTasks,
+          current.length +
+            remaining * reserveTemplates.taskAllowancePerPackage +
+            16,
+        );
+    }
+    let open = reserve.dispatches.filter(
+      (dispatch) =>
+        dispatch.runId === workflow.runId &&
+        !this.reservePackageComplete(state, dispatch.taskIds),
+    ).length;
+    for (const author of current.filter(
+      (task) =>
+        designerRoles.includes(task.roleId) &&
+        !task.workflow?.reservePackageKey &&
+        task.status !== "cancelled",
+    )) {
+      const experts = current.filter(
+        (task) =>
+          cardReviewRoles.some((role) => role === task.roleId) &&
+          task.dependsOn.includes(author.id),
+      );
+      if (
+        author.status !== "accepted" ||
+        experts.some((task) => task.status !== "accepted")
+      )
+        open++;
+    }
+    const project = this.projects.getProject(workflow.projectId);
+    for (const pack of reserve.program.packages) {
+      if (open >= reserveTemplates.maxOpenPackages) break;
+      if (
+        reserve.dispatches.some((dispatch) => dispatch.packageKey === pack.key)
+      )
+        continue;
+      ensure(
+        pack.targetIds.every(
+          (id) =>
+            !project.artifactHeads[id] &&
+            !current.some(
+              (task) =>
+                designerRoles.includes(task.roleId) &&
+                task.status !== "cancelled" &&
+                task.workflow?.targetIds.includes(id),
+            ),
+        ),
+        "PROJECT_RESERVE_TARGET_COLLISION",
+        "Ein Vorratspaket darf keinen belegten Head oder bereits vergebenen Zielplatz nochmals beanspruchen.",
+        409,
+      );
+      const context = this.projectPlanContext(state, workflow);
+      const assessed = assessProjectPlan(
+        {
+          kind: "work_plan",
+          plan: { binding: context.binding, tasks: reservePackageTasks(pack) },
+        },
+        context,
+      );
+      const ids = new Map<string, string>();
+      for (const key of assessed.order) {
+        const planned = assessed.plan.tasks.find((task) => task.key === key)!;
+        const task = this.enqueue(state, {
+          roleId: planned.roleId,
+          cardId: planned.targetIds.length === 1 ? planned.targetIds[0] : null,
+          objective: `${planned.objective}\nPrüfkriterien:\n${planned.acceptanceCriteria.map((criterion) => `- ${criterion}`).join("\n")}`,
+          dependsOn: planned.dependsOn.map((key) => ids.get(key)!),
+          workflow: {
+            ...this.workflowTask(
+              workflow,
+              designerRoles.includes(planned.roleId) ? "design" : "review",
+              [...planned.targetIds],
+            ),
+            reservePackageKey: `${reserve.programHash}:${pack.key}`,
+          },
+        });
+        ids.set(key, task.id);
+        current.push(task);
+      }
+      reserve.dispatches.push({
+        packageKey: pack.key,
+        runId: workflow.runId,
+        taskIds: [...ids.values()],
+      });
+      this.event(
+        "project.reserve_dispatched",
+        reserve.authorTaskId,
+        `${pack.key}: ${pack.roleId}, Targets ${pack.targetIds.join(", ")}; ausdrücklich angenommenes Programm ${reserve.programHash}.`,
+      );
+      open++;
+    }
+    this.saveWorkflow(workflow);
+  }
+  globalReviewReady(
+    state: State,
+    workflow: ProjectWorkflow,
+    task: Task,
+  ): boolean {
+    if (
+      task.roleId !== "set-reviewer" ||
+      !task.workflow ||
+      task.workflow.targetIds.length ||
+      workflow.action !== "work"
+    )
+      return true;
+    const reserve = workflow.workReserve;
+    if (
+      reserve &&
+      reserve.releaseAfterRunId !== workflow.runId &&
+      (reserve.status === "preparing" ||
+        reserve.program?.packages.some(
+          (pack) =>
+            !reserve.dispatches.some(
+              (dispatch) => dispatch.packageKey === pack.key,
+            ),
+        ))
+    )
+      return false;
+    if (
+      reserve?.dispatches.some(
+        (dispatch) =>
+          dispatch.runId === workflow.runId &&
+          !this.reservePackageComplete(state, dispatch.taskIds),
+      )
+    )
+      return false;
+    return state.tasks
+      .filter(
+        (other) =>
+          other.runId === workflow.runId &&
+          other.id !== task.id &&
+          other.roleId !== "set-reviewer" &&
+          other.roleId !== "review-acceptance" &&
+          other.roleId !== "studio-quality",
+      )
+      .every((other) => other.status === "accepted");
+  }
+  reservePackageComplete(state: State, taskIds: string[]): boolean {
+    return taskIds.every((id) => {
+      const task = state.tasks.find((task) => task.id === id);
+      return (
+        task?.status === "accepted" &&
+        (!cardReviewRoles.some((role) => role === task.roleId) ||
+          task.result?.verdict === "pass")
+      );
+    });
+  }
+  readReserveReturn(
+    state: State,
+    task: Task,
+    result: WorkerOutput["result"],
+    workflow: ProjectWorkflow,
+  ): void {
+    const meta = task.workflow!;
+    delete meta.reserveReturn;
+    if (result.verdict !== "revise") return;
+    ensure(
+      result.proposal,
+      "PROJECT_RESERVE_REWORK_INVALID",
+      "Revise benötigt die ausdrücklich gebundene Inhaltsrückgabe in proposal.body.",
+      422,
+    );
+    let value: unknown;
+    try {
+      value = JSON.parse(result.proposal.body);
+    } catch {
+      throw new StudioError(
+        "PROJECT_RESERVE_REWORK_INVALID",
+        "Inhaltsrückgabe ist kein gültiges JSON.",
+        422,
+      );
+    }
+    ensure(
+      value && typeof value === "object" && !Array.isArray(value),
+      "PROJECT_RESERVE_REWORK_INVALID",
+      "Inhaltsrückgabe benötigt eine Objekthülle.",
+      422,
+    );
+    const data = value as Record<string, unknown>;
+    ensure(
+      Object.keys(data).sort().join("|") === "kind|reason|revisions" &&
+        data.kind === "design_revision_returns" &&
+        Array.isArray(data.revisions) &&
+        typeof data.reason === "string" &&
+        data.reason.trim().length > 0 &&
+        data.reason.length <= 6000,
+      "PROJECT_RESERVE_REWORK_INVALID",
+      "Explizite gebundene Revisionsrückgabe und konkreter Grund fehlen.",
+      422,
+    );
+    const author = state.tasks.find(
+      (other) =>
+        other.runId === task.runId &&
+        other.workflow?.kind === "design" &&
+        other.workflow.reservePackageKey === meta.reservePackageKey,
+    );
+    ensure(
+      author?.status === "accepted",
+      "PROJECT_RESERVE_REWORK_BINDING",
+      "Rückgabe benötigt die tatsächlich geprüfte angenommene Autorenfassung.",
+      409,
+    );
+    const revisions = author.workflow!.proposedRevisionIds.map((id) =>
+      this.projects.getArtifactRevision(id),
+    );
+    ensure(
+      data.revisions.length === revisions.length &&
+        new Set(data.revisions.map((item) => item?.revisionId)).size ===
+          revisions.length,
+      "PROJECT_RESERVE_REWORK_BINDING",
+      "Rückgabe muss genau die geprüften Paketrevisionen binden.",
+      409,
+    );
+    for (const item of data.revisions) {
+      const revision = revisions.find(
+        (revision) => revision.id === item?.revisionId,
+      );
+      ensure(
+        item &&
+          typeof item === "object" &&
+          Object.keys(item).sort().join("|") ===
+            "authorInputHash|revisionHash|revisionId" &&
+          revision &&
+          revision.hash === item.revisionHash &&
+          revision.author.inputHash === item.authorInputHash &&
+          meta.reviewedRevisionHashes.includes(revision.hash) &&
+          meta.targetIds.includes(revision.artifactId),
+        "PROJECT_RESERVE_REWORK_BINDING",
+        "Rückgabe verweist auf fremde oder ungeprüfte Autoren-/Revisionshashes.",
+        409,
+      );
+    }
+    meta.reserveReturn = {
+      revisions: data.revisions as NonNullable<
+        WorkflowTask["reserveReturn"]
+      >["revisions"],
+      reason: data.reason,
+    };
+  }
+  resolveReserveFeedback(state: State, workflow: ProjectWorkflow): void {
+    const reserve = workflow.workReserve;
+    if (!reserve || reserve.status !== "approved") return;
+    reserve.holds ??= {};
+    for (const dispatch of reserve.dispatches.filter(
+      (dispatch) => dispatch.runId === workflow.runId,
+    )) {
+      const tasks = dispatch.taskIds.map((id) => this.findTask(state, id));
+      const author = tasks.find((task) => task.workflow?.kind === "design")!;
+      const experts = tasks.filter((task) =>
+        cardReviewRoles.some((role) => role === task.roleId),
+      );
+      if (
+        author.status !== "accepted" ||
+        !experts.every((task) => task.status === "accepted")
+      )
+        continue;
+      const missing = experts.filter(
+        (task) => !["pass", "revise"].includes(task.result?.verdict ?? ""),
+      );
+      if (missing.length) {
+        const reason = `${dispatch.packageKey}: fehlende Prüfgrundlage bei ${missing.map((task) => task.roleId).join(", ")}. ${missing.map((task) => task.result?.summary).join(" ")}`;
+        if (reserve.holds[dispatch.packageKey] !== reason)
+          this.event("project.reserve_held", author.id, reason);
+        reserve.holds[dispatch.packageKey] = reason;
+        state.run!.reason = `Lokaler Nachweisblock im Arbeitsvorrat: ${reason} Andere freigegebene Pakete dürfen weiterarbeiten.`;
+        continue;
+      }
+      delete reserve.holds[dispatch.packageKey];
+      const returned = experts.find(
+        (task) => task.result?.verdict === "revise",
+      );
+      if (!returned) continue;
+      ensure(
+        returned.workflow?.reserveReturn,
+        "PROJECT_RESERVE_REWORK_BINDING",
+        "Angenommenes revise besitzt keine ausdrückliche Inhaltsrückgabe.",
+        409,
+      );
+      const request = returned.workflow.reserveReturn;
+      const decisions = request.revisions.map((revision) => ({
+        kind: "design_revision_commit" as const,
+        revisionId: revision.revisionId,
+        revisionHash: revision.revisionHash,
+        authorInputHash: revision.authorInputHash,
+        reviewer: this.actor(returned),
+        decision: "return" as const,
+        reason: request.reason,
+      }));
+      this.projects.applyDesignDecisions(
+        workflow.projectId,
+        this.projects.getProject(workflow.projectId).setRevision,
+        decisions,
+      );
+      const feedback = experts
+        .map(
+          (task) =>
+            `${task.roleId}: ${task.result!.summary}\n${task.result!.nextStep}`,
+        )
+        .join("\n\n");
+      this.returnProjectAuthor(state, author, workflow, feedback);
+      for (const expert of experts) delete expert.workflow!.reserveReturn;
+      this.event(
+        "project.reserve_rework_requested",
+        author.id,
+        `Unabhängig angenommene ausdrückliche Inhaltsrückgabe aus ${returned.id}; dasselbe Autorenpaket erhält Vorrang.`,
+      );
+    }
+    if (
+      !Object.keys(reserve.holds).length &&
+      state.run?.reason?.startsWith("Lokaler Nachweisblock im Arbeitsvorrat:")
+    )
+      state.run.reason = null;
+  }
+  taskDispatchPriority(task: Task): number {
+    if (
+      task.workflow?.kind === "design" &&
+      (task.workflow.predecessorRevisionIds.length || task.reviewFeedback)
+    )
+      return 0;
+    if (task.roleId === "review-acceptance") return 1;
+    if (cardReviewRoles.some((role) => role === task.roleId)) return 2;
+    if (task.workflow?.kind === "reserve") return 3;
+    if (task.roleId === "set-reviewer") return 5;
+    return 4;
+  }
   projectAttention(
     state: State,
     workflow: ProjectWorkflow,
@@ -1122,6 +1587,14 @@ export class StudioStore {
         candidate.acceptance?.decision === "accept",
     );
     return {
+      ...(task.workflow?.reserveCandidate
+        ? {
+            reserveCandidate: {
+              program: task.workflow.reserveCandidate,
+              templates: reserveTemplates,
+            },
+          }
+        : {}),
       project: this.projects.getProject(workflow.projectId),
       action: workflow.action,
       taskKind:
@@ -1154,14 +1627,23 @@ export class StudioStore {
           inputHash: target.inputHash,
           revisionIds: target.workflow?.proposedRevisionIds ?? [],
           planHash: target.workflow?.planHash ?? null,
+          reserveProgramHash: target.workflow?.reserveProgramHash ?? null,
         };
       }),
       protocol:
-        protocolFor(
-          task.roleId === "review-acceptance"
-            ? "acceptance"
-            : task.workflow!.kind,
-        ) +
+        (task.roleId === "review-acceptance" &&
+        task.reviewOf.length === 1 &&
+        this.findTask(state, task.reviewOf[0]).workflow?.kind === "reserve"
+          ? "Prüfe das exakt gebundene Vorratsprogramm und seine festen Templates in reviewEvidence unabhängig. Neben der eigenen reviewDecisions-Entscheidung liefere proposal.body als JSON {kind:'design_work_reserve_decision',taskId,inputHash,programHash,decision:'commit'|'return'|'block',reason}. Commit nur bei positiver angenommener Prüfleistung und bestandenem Programm; keine Actor-/Sitzungsdaten erfinden. Fehlende Quellen bedeuten block. Die Annahme erlaubt nur die ausdrücklich genannten Designpakete mit ihren verbindlichen Fachreviews, keine Karten-/Engine-/Spiel-/Balancefreigabe."
+          : task.workflow?.reservePackageKey &&
+              cardReviewRoles.some((role) => role === task.roleId)
+            ? "Prüfe die ausdrücklich gebundene neue Autorenfassung dieses Vorratspakets. " +
+              reserveTemplates.returnContract
+            : protocolFor(
+                task.roleId === "review-acceptance"
+                  ? "acceptance"
+                  : task.workflow!.kind,
+              )) +
         (task.roleId !== "review-acceptance" &&
         task.workflow!.kind === "planning"
           ? " Jeder gezielte Auftrag bündelt höchstens drei Karten desselben technischen Kartentyps und derselben Seite. Teile typübergreifende Entwürfe und Fachprüfungen in mehrere Aufträge; zusätzliche globale Regel-, Namens- und Balanceprüfungen mit targetIds:[] dürfen Kombinationen oder gemeinsame Leitlinien betrachten. Pro Designpaket bleiben abhängige gezielte Regeln/DEEN-, Namens- und theoretische Balanceprüfungen für alle Kartenziele Pflicht; ein globaler pass ersetzt sie nicht. So bleiben die vollständigen Altset-Vergleichsbestände im Kontext der unabhängig prüfenden Modelle. Dies ist ein technischer Auftragszuschnitt, keine Einschränkung von Setthemen oder Kartenwechselwirkungen."
@@ -1335,6 +1817,39 @@ export class StudioStore {
   ): void {
     const meta = task.workflow!;
     const project = this.projects.getProject(workflow.projectId);
+    if (meta.kind === "reserve") {
+      ensure(
+        meta.reserveCandidate,
+        "PROJECT_RESERVE_SOURCE",
+        "Gebundener Vorratsvorschlag fehlt.",
+        409,
+      );
+      this.validateReserveSource(workflow, meta.reserveCandidate);
+      ensure(
+        result.proposal && result.proposal.body.length <= 24000,
+        "PROJECT_RESERVE_INVALID",
+        "Vollständiges Vorratsprogramm mit höchstens24000Zeichen erforderlich.",
+        422,
+      );
+      let value: unknown;
+      try {
+        value = JSON.parse(result.proposal.body);
+      } catch {
+        throw new StudioError(
+          "PROJECT_RESERVE_INVALID",
+          "Vorratsprogramm ist kein gültiges JSON.",
+          422,
+        );
+      }
+      const skeleton = this.reserveSkeleton(workflow)!;
+      meta.reserveProgram = assessReserveProgram(
+        value,
+        meta.reserveCandidate,
+        skeleton,
+      );
+      meta.reserveProgramHash = reserveDigest(meta.reserveProgram);
+      return;
+    }
     ensure(
       meta.baseSetRevision === project.setRevision,
       "PROJECT_PARENT_DRIFT",
@@ -1373,6 +1888,13 @@ export class StudioStore {
       meta.plan = { ...envelope, plan: assessment.plan };
       meta.planHash = assessment.planHash;
       return;
+    }
+    if (
+      meta.reservePackageKey &&
+      cardReviewRoles.some((role) => role === task.roleId)
+    ) {
+      this.readReserveReturn(state, task, result, workflow);
+      if (result.verdict === "revise") return;
     }
     if (!["structure", "design"].includes(meta.kind)) {
       meta.issueResolutions = result.proposal ? issueEnvelope(result) : [];
@@ -1461,6 +1983,10 @@ export class StudioStore {
     workflow: ProjectWorkflow,
   ): void {
     const targets = reviewer.reviewOf.map((id) => this.findTask(state, id));
+    if (targets.some((target) => target.workflow?.kind === "reserve")) {
+      this.finishReserveAcceptance(state, reviewer, output, workflow, targets);
+      return;
+    }
     const substantive = targets.filter(
       (target) =>
         target.workflow &&
@@ -1638,6 +2164,151 @@ export class StudioStore {
         );
       } else if (returned)
         this.returnProjectAuthor(state, target, workflow, reasons.join(" "));
+    }
+    this.resolveReserveFeedback(state, workflow);
+    this.saveWorkflow(workflow);
+  }
+  finishReserveAcceptance(
+    state: State,
+    reviewer: Task,
+    output: WorkerOutput["result"],
+    workflow: ProjectWorkflow,
+    targets: Task[],
+  ): void {
+    ensure(
+      targets.length === 1 && targets[0]!.workflow?.kind === "reserve",
+      "PROJECT_RESERVE_INVALID",
+      "Vorratsannahme benötigt genau ein gebundenes Programmziel.",
+      422,
+    );
+    const target = targets[0]!,
+      meta = target.workflow!;
+    const performance = output.reviewDecisions.find(
+      (decision) => decision.taskId === target.id,
+    );
+    ensure(
+      performance,
+      "PROJECT_REVIEW_UNBOUND",
+      "Unabhängige Programmprüfleistung fehlt.",
+      422,
+    );
+    if (performance.decision === "blocked" && !output.proposal) return;
+    ensure(
+      output.proposal &&
+        meta.reserveProgram &&
+        meta.reserveCandidate &&
+        meta.reserveProgramHash,
+      "PROJECT_RESERVE_INVALID",
+      "Ausdrückliche Inhaltsentscheidung und vollständiges Vorratsprogramm fehlen.",
+      422,
+    );
+    let value: unknown;
+    try {
+      value = JSON.parse(output.proposal.body);
+    } catch {
+      throw new StudioError(
+        "PROJECT_RESERVE_INVALID",
+        "Programmannahme benötigt gültiges JSON.",
+        422,
+      );
+    }
+    ensure(
+      value && typeof value === "object" && !Array.isArray(value),
+      "PROJECT_RESERVE_INVALID",
+      "Programmentscheidung benötigt ein Objekt.",
+      422,
+    );
+    const decision = value as Record<string, unknown>;
+    ensure(
+      Object.keys(decision).sort().join("|") ===
+        "decision|inputHash|kind|programHash|reason|taskId" &&
+        decision.kind === "design_work_reserve_decision" &&
+        ["commit", "return", "block"].includes(String(decision.decision)) &&
+        typeof decision.reason === "string" &&
+        decision.reason.trim().length > 0 &&
+        decision.reason.length <= 6000,
+      "PROJECT_RESERVE_INVALID",
+      "Programmentscheidung besitzt unzulässige Felder oder keinen konkreten Grund.",
+      422,
+    );
+    ensure(
+      decision.taskId === target.id &&
+        decision.inputHash === target.inputHash &&
+        decision.programHash === meta.reserveProgramHash,
+      "PROJECT_REVIEW_HASH_MISMATCH",
+      "Programmentscheidung gehört nicht zum gebundenen Originalprogramm.",
+      409,
+    );
+    const reserve = workflow.workReserve;
+    ensure(
+      reserve?.authorTaskId === target.id,
+      "PROJECT_RESERVE_SOURCE",
+      "Programm gehört nicht zum aktuellen Vorratsauftrag.",
+      409,
+    );
+    this.validateReserveSource(workflow, meta.reserveProgram);
+    assessReserveProgram(
+      meta.reserveProgram,
+      meta.reserveCandidate,
+      this.reserveSkeleton(workflow)!,
+    );
+    if (decision.decision === "commit") {
+      ensure(
+        performance.decision === "accept" &&
+          output.verdict === "pass" &&
+          target.result?.verdict === "pass",
+        "PROJECT_REVIEW_NOT_ACCEPTED",
+        "Vorratsfreigabe benötigt positive unabhängige Prüfleistung und positive Programmbewertung.",
+        422,
+      );
+      const author = this.actor(target),
+        independent = this.actor(reviewer);
+      ensure(
+        author.taskId !== independent.taskId &&
+          author.roleId !== independent.roleId &&
+          author.sessionId !== independent.sessionId,
+        "PROJECT_SELF_REVIEW",
+        "Vorratsfreigabe benötigt eine andere Rolle und belegte Sitzung.",
+        422,
+      );
+      reserve.status = "approved";
+      reserve.program = meta.reserveProgram;
+      reserve.programHash = meta.reserveProgramHash;
+      reserve.approval = {
+        author,
+        reviewer: independent,
+        reason: decision.reason,
+      };
+      if (this.startedGlobalReview(state, workflow))
+        reserve.releaseAfterRunId = workflow.runId;
+      // The programme is finite. Reserve enough task records for each explicit
+      // package, its expert reviews/independent acceptances and bounded returns.
+      state.run!.limits.maxTasks = Math.max(
+        state.run!.limits.maxTasks,
+        state.tasks.filter((task) => task.runId === workflow.runId).length +
+          reserve.program.packages.length *
+            reserveTemplates.taskAllowancePerPackage +
+          16,
+      );
+      this.event(
+        "project.reserve_approved",
+        target.id,
+        `${reserve.program.packages.length} explizite Kartenpakete unabhängig angenommen; Programm ${reserve.programHash}.`,
+      );
+    } else if (decision.decision === "return") {
+      ensure(
+        performance.decision !== "blocked",
+        "PROJECT_REVIEW_NOT_ACCEPTED",
+        "Fehlende Prüfgrundlage ist keine fachliche Rückgabe.",
+        422,
+      );
+      this.returnProjectAuthor(state, target, workflow, decision.reason);
+    } else {
+      this.projectAttention(
+        state,
+        workflow,
+        `Vorratsprogramm blockiert: ${decision.reason}`,
+      );
     }
     this.saveWorkflow(workflow);
   }
@@ -1952,6 +2623,10 @@ export class StudioStore {
           this.saveWorkflow(workflow);
           return true;
         }
+        if (workflow.action === "work" && state.run.status === "running") {
+          this.ensureWorkReserve(state, workflow);
+          this.fillWorkReserve(state, workflow);
+        }
         if (state.run.status !== "review_ready") return false;
         const tasks = state.tasks.filter(
           (task) =>
@@ -2135,7 +2810,18 @@ export class StudioStore {
             allowedKinds: project.allowedKinds,
             phase: "cards",
           });
-        if (
+        const reserveRemaining =
+          workflow.workReserve?.status === "approved" &&
+          workflow.workReserve.program?.packages.some(
+            (pack) =>
+              !workflow.workReserve!.dispatches.some(
+                (dispatch) => dispatch.packageKey === pack.key,
+              ),
+          );
+        if (reserveRemaining) {
+          this.newProjectRound(state, workflow, "work");
+          this.fillWorkReserve(state, workflow);
+        } else if (
           workflow.action !== "final_review" &&
           this.projectReadyForFinal(state, workflow, true)
         ) {
@@ -3153,11 +3839,18 @@ export class StudioStore {
       }
       const designTasks = tasks.filter(
         (t) =>
+          t.workflow?.kind !== "reserve" &&
           !["studio-quality", "set-reviewer", "review-acceptance"].includes(
             t.roleId,
           ),
       );
       const coversDesign = (review: Task): boolean => {
+        if (
+          review.status === "queued" &&
+          review.workflow?.projectId === workflow?.projectId &&
+          review.workflow?.targetIds.length === 0
+        )
+          return true;
         const visited = new Set<string>();
         const remaining = [...review.dependsOn];
         while (remaining.length) {
@@ -3235,20 +3928,28 @@ export class StudioStore {
           }),
         );
       }
-      let task = tasks.find(
-        (t) =>
-          t.status === "queued" &&
-          t.dependsOn.every((id) =>
-            tasks.some(
-              (d) =>
-                d.id === id &&
-                (d.status === "accepted" ||
-                  (t.roleId === "review-acceptance" &&
-                    d.status === "submitted")),
+      let task = [...tasks]
+        .sort(
+          (a, b) => this.taskDispatchPriority(a) - this.taskDispatchPriority(b),
+        )
+        .find(
+          (t) =>
+            t.status === "queued" &&
+            (!workflow || this.globalReviewReady(state, workflow, t)) &&
+            t.dependsOn.every((id) =>
+              tasks.some(
+                (d) =>
+                  d.id === id &&
+                  (d.status === "accepted" ||
+                    (t.roleId === "review-acceptance" &&
+                      d.status === "submitted")),
+              ),
             ),
-          ),
-      );
-      if (!task) {
+        );
+      if (
+        !task ||
+        (workflow?.workReserve && this.taskDispatchPriority(task) > 1)
+      ) {
         const reservedForReview = new Set(
           tasks
             .filter(
@@ -3271,11 +3972,13 @@ export class StudioStore {
           .filter(
             (candidate) =>
               !firstWorkflow ||
-              (candidate.workflow?.projectId === firstWorkflow.projectId &&
+              (Boolean(candidate.workflow?.kind === "reserve") ===
+                Boolean(firstWorkflow.kind === "reserve") &&
+                candidate.workflow?.projectId === firstWorkflow.projectId &&
                 JSON.stringify([...candidate.workflow.targetIds].sort()) ===
                   JSON.stringify([...firstWorkflow.targetIds].sort())),
           )
-          .slice(0, 8);
+          .slice(0, firstWorkflow?.kind === "reserve" ? 1 : 8);
         if (pending.length) {
           if (tasks.length >= state.run.limits.maxTasks) {
             this.chargeTime(state);
@@ -3339,8 +4042,12 @@ export class StudioStore {
               return null;
             }
             state.run.status = "attention";
+            const reserveHolds = workflow?.workReserve?.holds;
             state.run.reason =
-              "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
+              reserveHolds && Object.keys(reserveHolds).length
+                ? "Fehlende fachliche Prüfgrundlage im Vorrat: " +
+                  Object.values(reserveHolds).join(" ")
+                : "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
           }
           this.event("run.checkpoint", null, state.run.reason);
         }

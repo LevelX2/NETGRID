@@ -133,7 +133,7 @@ und Worker können diesen Rahmen nicht überschreiben.
 Nach **Setauftrag fortsetzen** entwickelt der Koordinator das stabile
 Slotgerüst. Eine andere Rolle entscheidet ausdrücklich über die
 Inhaltsübernahme. Gegen den danach geltenden Stand entsteht ein neuer
-Arbeitsplan mit höchstens 16 Aufgaben und expliziten Kartenzielen.
+Arbeitsplan mit höchstens 32 Aufgaben und expliziten Kartenzielen.
 Unabhängige Planannahme, verfügbare Fähigkeiten und gültige Bindungen sind
 vor der atomaren Anlage von Checkpoint, Folgerunde und Aufgaben erforderlich.
 Autoren bearbeiten höchstens drei Karten je Paket. Regel-/DEEN-, Namens-
@@ -194,7 +194,7 @@ breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
 `max_output_tokens`, bevor ein gültiges Ergebnis vorlag. Das ist eine
 technische Grenze des Einzelaufrufs und keine Kontingentvorgabe des Nutzers.
 Der Adapter verlangt deshalb konkrete Ergebnisse bis etwa 1.200 Wörter,
-höchstens vier Befunde und 12.000 Zeichen Vorschlagstext. Weitere Fragen
+höchstens vier Befunde und 12.000 Zeichen Vorschlagstext. Strukturierte Arbeitspläne und Vorratsprogramme dürfen bis zu 24.000 Zeichen führen. Weitere Fragen
 erhalten eigene Folgeaufträge. Weder eine größere Einzelgrenze noch ihre
 genaue Höhe ist über die gebundene SDK-Schnittstelle belegt.
 
@@ -508,3 +508,57 @@ Ein echter SDK- und Firefox-Durchlauf ergänzt diese Prüfungen. Er ist
 Review-Evidence für das Studio und keine Balance- oder Spielevidence für
 die entworfenen Karten. Engine- und produktive KI-Gates sind erst bei
 entsprechenden Änderungen erforderlich.
+
+
+## Unabhängig freigegebener Arbeitsvorrat
+
+Ein größerer angenommener Slotbestand erhält ein dauerhaft gespeichertes
+Vorratsprogramm, sobald mindestens drei unabhängige freie Kartenpakete übrig
+sind. Bereits kanonische Karten und Ziele der laufenden normalen Planarbeit
+werden nicht erneut beansprucht. Der Koordinator prüft die ausdrücklich
+aufgezählten Zielpakete und festen Design-/Fachreviewtemplates; eine andere
+Rolle und Sitzung nimmt dieses konkrete Programm unabhängig an. Die
+Programmannahme ersetzt keine Karten-, Spiel- oder Balanceprüfung.
+
+Das Programm bindet Projekt, Setbrief, semantische Quellen, konkrete
+Gerüstrevision, Slothashes und Templatehash. Jedes Autorenpaket führt ein bis
+drei Karten derselben Seite und desselben technischen Typs. Mindestens drei
+Pakete beteiligen alle drei Designerperspektiven. Ein Quellen-/Slotwechsel
+invalidiert die alte Freigabe sichtbar; historische Inputs, Revisionen und
+Sitzungsbindungen werden nicht umgeschrieben.
+
+Der Controller füllt aus dem angenommenen Programm höchstens sechs offene
+Kartenpakete einschließlich bestehender Autorenarbeit. Jedes Paket erhält
+den Autorenauftrag und explizit abhängige Regel-/DEEN-, Namens- und
+theoretische Balanceprüfungen. Vergabe und Paketcursor werden atomar im
+bestehenden Store gespeichert. Neustart oder wiederholter Tick erzeugen
+keinen zweiten Zielclaim. Die endliche interne Auftragsreserve folgt den
+explizit freigegebenen Paketen einschließlich begrenzter Rückgaben; sie ist
+keine zusätzliche Tokenfreigabe und erweitert den Kartenpool nicht.
+
+Konkrete Autorenrückgaben haben Vorrang. Unabhängige Abnahmen werden vor neu
+bereiten Ideen erzeugt; Fachreviews stehen ebenfalls vor weiteren neuen
+Autorenjobs. Ein Paket gibt seinen Pufferplatz erst frei, wenn die
+Autorenleistung und alle drei Fachprüfungen unabhängig angenommen wurden
+und die Fachurteile jeweils `pass` lauten. Dies setzt noch keinen
+kanonischen Inhaltscommit voraus.
+
+Ein `revise` der Vorrats-Fachprüfung benötigt die ausdrückliche gebundene
+Inhaltsrückgabe `design_revision_returns` mit Revisions-, Hash- und
+Autoreninputbindung. Erst nach unabhängiger Annahme der Fachprüfungen wird
+diese Rückgabe protokolliert, der frühere pending Commit entfernt und
+dasselbe Autorenpaket priorisiert überarbeitet. Die Nachfolger prüfen die
+neuen Revisionshashes; ursprüngliche Inputs und Ergebnisse bleiben erhalten.
+`blocked` und `not_evaluated` sind sichtbare Nachweis-Holds, keine
+Autorenfehler oder positiven Paketabschlüsse. Andere freigegebene Pakete
+dürfen weiterarbeiten.
+
+Eine wartende globale Setprüfung sperrt die übrigen freigegebenen
+Entwurfspakete nicht. Sie startet mit dem dann tatsächlich vollständig
+gebundenen Prüfstand, nachdem die unabhängige Paketarbeit abgeschlossen
+ist. Ein bereits gestarteter globaler Auftrag erhält keine nachträglich
+untergeschobenen Vorschläge: Sein Checkpoint wird regulär abgeschlossen;
+ein inzwischen angenommenes Vorratsprogramm startet danach im nächsten
+Arbeitsblock ohne erneute allgemeine Planungsrunde. Kanonische Inhalte
+werden weiterhin ausschließlich am kontrollierten gemeinsamen Checkpoint
+übernommen.

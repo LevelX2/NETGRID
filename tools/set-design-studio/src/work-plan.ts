@@ -277,10 +277,10 @@ export function assessWorkPlan(
         409,
       );
   const entries = list(root.tasks, "plan.tasks");
-  if (entries.length < 1 || entries.length > 16)
+  if (entries.length < 1 || entries.length > 32)
     reject(
       "BATCH_SIZE",
-      "Ein Folgeplan benötigt 1 bis 16 konkrete Aufträge; eine leere Liste belegt keinen Setabschluss.",
+      "Ein Folgeplan benötigt 1 bis 32 konkrete Aufträge; eine leere Liste belegt keinen Setabschluss.",
     );
   const tasks: WorkPlanTask[] = [];
   const keys = new Set<string>();
