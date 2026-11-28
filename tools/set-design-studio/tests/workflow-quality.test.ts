@@ -1990,3 +1990,49 @@ test("Reiner Projekt-Runtimewechsel erhält die echte vorgelegte Designrevision 
     ),
   );
 });
+
+test("Kartenreview-Leseprojektion erhält unabhängige Regelpässe über den normalen Rundenwechsel", async (t) => {
+  const { store } = fixture(t);
+  command(store, "start_project");
+  await drive(
+    store,
+    new FakeTeam(),
+    () => store.snapshot().setProject!.counts.cards === 1,
+  );
+  const snapshot = store.snapshot();
+  const project = snapshot.setProject!;
+  const card = project.artifacts.find(
+    (revision) => revision.content.kind === "card",
+  )!;
+  assert.equal(project.action, "planning");
+  assert.ok(!snapshot.tasks.some((task) => task.roleId === "rules-editor"));
+  const reviewed = store
+    .projectCardReviews(project.project.id)
+    .filter((task) => task.workflow!.targetIds.includes(card.artifactId));
+  assert.equal(reviewed.length, 1);
+  assert.equal(reviewed[0]!.result!.verdict, "pass");
+  assert.ok(reviewed[0]!.workflow!.reviewedRevisionHashes.includes(card.hash));
+  const skeleton = project.artifacts.find(
+    (revision) => revision.content.kind === "set_skeleton",
+  )!.content;
+  assert.equal(skeleton.kind, "set_skeleton");
+  if (skeleton.kind !== "set_skeleton") throw new Error("Expected skeleton");
+  const slot = skeleton.slots.find(
+    (slot) => `card:${slot.id}` === card.artifactId,
+  )!;
+  assert.equal(
+    reviewed[0]!.workflow!.reviewedSlotHashes[card.artifactId],
+    hash(JSON.stringify(slot)),
+  );
+  assert.equal(reviewed[0]!.acceptance!.decision, "accept");
+  assert.notEqual(
+    reviewed[0]!.acceptance!.reviewerSessionId,
+    reviewed[0]!.sessionId,
+  );
+  assert.notEqual(reviewed[0]!.acceptance!.reviewerRoleId, reviewed[0]!.roleId);
+  reviewed[0]!.result!.summary = "Darstellung darf die Quelle nicht ändern.";
+  assert.notEqual(
+    store.projectCardReviews(project.project.id)[0]!.result!.summary,
+    reviewed[0]!.result!.summary,
+  );
+});

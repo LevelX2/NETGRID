@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
+import { crc32, deflateSync } from "node:zlib";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
 import os from "node:os";
@@ -12,6 +13,8 @@ import { StudioController } from "../src/controller.ts";
 import { createStudioServer } from "../src/server.ts";
 import type { SourceBundle } from "../src/sources.ts";
 import type { AgentAdapter } from "../src/adapter.ts";
+import { artworkCatalog, externalCardEvidence } from "../src/art-assets.ts";
+import type { ArtifactRevision } from "../src/set-project.ts";
 
 const logicalPort = 4899;
 const origin = `http://localhost:${logicalPort}`;
@@ -19,7 +22,96 @@ const repository = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../..",
 );
-async function fixture(t: TestContext) {
+function evidenceFixture() {
+  const specPath =
+    "packages/cards/src/specs/testset/maintenance_window_pilot_003_liquidity-release.card-spec.ts";
+  return {
+    schemaVersion: "netgrid.set-design-external-evidence.v1",
+    records: [
+      {
+        cardId: "card:mw-c02",
+        artifactRevisionId: randomUUID(),
+        artifactHash: "1".repeat(64),
+        content: {
+          kind: "card",
+          slotId: "mw-c02",
+          side: "corp",
+          cardType: "agenda",
+          characteristics: {
+            installCost: null,
+            rezCost: null,
+            playCost: null,
+            trashCost: null,
+            memoryCost: null,
+            advancementRequirement: 4,
+            agendaPoints: 2,
+            strength: null,
+            subtypes: [],
+            unique: false,
+          },
+          texts: {
+            de: {
+              title: "Liquiditätsfreigabe",
+              subtitle: null,
+              rulesText:
+                "Wenn du Liquiditätsfreigabe wertest, erhalte 3 Credits.",
+            },
+            en: {
+              title: "Liquidity Release",
+              subtitle: null,
+              rulesText: "When you score Liquidity Release, gain 3 credits.",
+            },
+          },
+          designNotes: "Explizite HTTP-Testfixture; keine echten Partien.",
+        },
+        implementation: {
+          cardDefinitionId: 623,
+          specPath,
+          specSHA256: createHash("sha256")
+            .update(readFileSync(path.join(repository, specPath)))
+            .digest("hex"),
+          scope: "experimental_testset",
+        },
+        checks: [
+          {
+            kind: "engine",
+            status: "pass",
+            count: 2,
+            command: "fixture-command",
+          },
+        ],
+        games: {
+          status: "completed",
+          controlGames: 2,
+          candidateGames: 2,
+          regularResults: 4,
+          replayPassed: 4,
+          illegalActions: 0,
+          sourceHash: "2".repeat(64),
+          pairingIds: ["1", "2"],
+          reportDirectory: "docs/Berichte/fixture",
+        },
+        limitations: [
+          "Ausdrückliche Testfixture für das HTTP-Protokoll, kein echter Spielnachweis.",
+        ],
+      },
+    ],
+  };
+}
+function evidenceRevision(
+  record: ReturnType<typeof evidenceFixture>["records"][number],
+): ArtifactRevision {
+  return {
+    id: record.artifactRevisionId,
+    artifactId: record.cardId,
+    hash: record.artifactHash,
+    content: record.content,
+  } as unknown as ArtifactRevision;
+}
+async function fixture(
+  t: TestContext,
+  options: Parameters<typeof createStudioServer>[3] = {},
+) {
   const temporary = mkdtempSync(
     path.join(os.tmpdir(), "netgrid-studio-http-quality-"),
   );
@@ -47,10 +139,27 @@ async function fixture(t: TestContext) {
     },
   };
   const controller = new StudioController(store, adapter, repository);
+  const evidenceFile = path.join(temporary, "evidence.json");
+  const evidence = evidenceFixture();
+  writeFileSync(evidenceFile, JSON.stringify(evidence));
+  const originalLookup = store.projects.getArtifactRevision.bind(
+    store.projects,
+  );
+  const revisionLookup = t.mock.method(
+    store.projects,
+    "getArtifactRevision",
+    (id: string) => {
+      const record = evidence.records.find(
+        (entry) => entry.artifactRevisionId === id,
+      );
+      return record ? evidenceRevision(record) : originalLookup(id);
+    },
+  );
   const server = createStudioServer(
     controller,
     path.join(repository, "tools/set-design-studio/web"),
     logicalPort,
+    { evidenceFile, ...options },
   );
   await new Promise<void>((resolve) =>
     server.server.listen(0, "127.0.0.1", resolve),
@@ -76,6 +185,7 @@ async function fixture(t: TestContext) {
       status: number;
       headers: http.IncomingHttpHeaders;
       text: string;
+      binary: Buffer;
     }>((resolve, reject) => {
       const req = http.request(
         {
@@ -93,6 +203,7 @@ async function fixture(t: TestContext) {
               status: response.statusCode!,
               headers: response.headers,
               text: Buffer.concat(buffers).toString("utf8"),
+              binary: Buffer.concat(buffers),
             }),
           );
         },
@@ -116,8 +227,355 @@ async function fixture(t: TestContext) {
       headers: response.headers,
     };
   }
-  return { store, request, session };
+  return { store, request, session, revisionLookup };
 }
+
+async function artFixture(t: TestContext) {
+  const directory = mkdtempSync(path.join(os.tmpdir(), "netgrid-studio-art-"));
+  function chunk(kind: string, data: Buffer) {
+    const bytes = Buffer.alloc(data.length + 12);
+    bytes.writeUInt32BE(data.length);
+    bytes.write(kind, 4, "ascii");
+    data.copy(bytes, 8);
+    bytes.writeUInt32BE(
+      crc32(bytes.subarray(4, data.length + 8)),
+      data.length + 8,
+    );
+    return bytes;
+  }
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(1, 0);
+  header.writeUInt32BE(1, 4);
+  header[8] = 8;
+  header[9] = 6;
+  const bytes = Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk("IHDR", header),
+    chunk("IDAT", deflateSync(Buffer.from([0, 255, 255, 255, 255]))),
+    chunk("IEND", Buffer.alloc(0)),
+  ]);
+  const asset = {
+    id: "mw-c02-fixture-v1",
+    cardId: "card:mw-c02",
+    title: { de: "Liquiditätsfreigabe", en: "Liquidity Release" },
+    artifactHash: "1".repeat(64),
+    status: "draft",
+    file: "fixture.png",
+    sha256: createHash("sha256").update(bytes).digest("hex"),
+    promptFile: "fixture.prompt.txt",
+    brief: "Gebundener Motivbrief der Testkarte.",
+  };
+  const manifest = {
+    schemaVersion: "netgrid.set-design-art-assets.v1",
+    setId: "maintenance-window",
+    assets: [asset],
+  };
+  const writeManifest = () =>
+    writeFileSync(
+      path.join(directory, "manifest.json"),
+      JSON.stringify(manifest),
+    );
+  writeManifest();
+  writeFileSync(path.join(directory, asset.file), bytes);
+  writeFileSync(path.join(directory, asset.promptFile), "Eigener Testprompt.");
+  const f = await fixture(t, { artDirectory: directory });
+  t.after(() => {
+    assert.equal(
+      path.dirname(path.resolve(directory)),
+      path.resolve(os.tmpdir()),
+    );
+    rmSync(directory, { recursive: true });
+  });
+  return { ...f, directory, asset, manifest, writeManifest, bytes };
+}
+
+test("Drei reale Bildentwürfe besitzen prüfbare PNG-, Prompt- und Manifestquellen", () => {
+  const catalog = artworkCatalog(
+    path.join(repository, "docs/ui-designsets/maintenance-window-studio/art"),
+  );
+  assert.equal(catalog.assets.length, 3);
+  assert.deepEqual(catalog.assets.map((asset) => asset.cardId).sort(), [
+    "card:mw-c02",
+    "card:mw-c04",
+    "card:mw-r21",
+  ]);
+  assert.ok(
+    catalog.assets.every(
+      (asset) =>
+        asset.status === "draft" && asset.imageUrl.includes(asset.sha256),
+    ),
+  );
+});
+
+test("Bildliste und hashgebundenes PNG verlangen eine Sitzung und liefern nur Manifestdateien", async (t) => {
+  const f = await artFixture(t);
+  assert.equal((await f.request("/api/artworks")).status, 401);
+  const address = `/api/artworks/${f.asset.id}/${f.asset.sha256}.png`;
+  assert.equal((await f.request(address)).status, 401);
+  const session = await f.session();
+  const headers = { cookie: session.cookie };
+  const listing = await f.request("/api/artworks", headers);
+  assert.equal(listing.status, 200);
+  assert.equal(JSON.parse(listing.text).assets[0].imageUrl, address);
+  assert.equal(JSON.parse(listing.text).assets[0].file, undefined);
+  const image = await f.request(address, headers);
+  assert.equal(image.status, 200);
+  assert.equal(image.headers["content-type"], "image/png");
+  assert.equal(image.headers["x-content-type-options"], "nosniff");
+  assert.equal(
+    image.headers["cache-control"],
+    "private, max-age=31536000, immutable",
+  );
+  assert.deepEqual(image.binary, f.bytes);
+  assert.equal(
+    (await f.request(address, headers, [], "HEAD")).binary.length,
+    0,
+  );
+  assert.equal(
+    (await f.request(`/api/artworks/missing/${f.asset.sha256}.png`, headers))
+      .status,
+    404,
+  );
+  assert.equal(
+    (
+      await f.request(
+        `/api/artworks/${f.asset.id}/${"0".repeat(64)}.png`,
+        headers,
+      )
+    ).status,
+    409,
+  );
+  assert.equal(
+    (await f.request(address + "?file=../../secrets", headers)).status,
+    400,
+  );
+  assert.ok(
+    (await f.request("/api/artworks/%2e%2e%2fmanifest.json", headers)).status >=
+      400,
+  );
+  assert.equal(
+    (
+      await f.request("/api/artworks", {
+        ...headers,
+        origin: "https://foreign.example",
+      })
+    ).status,
+    403,
+  );
+});
+
+test("Traversal, doppelte IDs, falsche Titelhüllen und stiller Endauswahlstatus werden im Manifest abgewiesen", async (t) => {
+  const f = await artFixture(t);
+  const session = await f.session();
+  const original = structuredClone(f.manifest);
+  for (const mutate of [
+    () => {
+      f.asset.file = "../fixture.png";
+    },
+    () => {
+      f.asset.promptFile = "..\\fixture.prompt.txt";
+    },
+    () => {
+      f.asset.artifactHash = "short";
+    },
+    () => {
+      Object.assign(f.asset, { title: "ungebundener Titel" });
+    },
+    () => {
+      f.asset.status = "selected";
+    },
+    () => {
+      f.manifest.assets.push(structuredClone(f.asset));
+    },
+  ]) {
+    Object.assign(f.asset, structuredClone(original.assets[0]));
+    f.manifest.assets = [f.asset];
+    mutate();
+    f.writeManifest();
+    const response = await f.request("/api/artworks", {
+      cookie: session.cookie,
+    });
+    assert.equal(response.status, 422);
+    assert.equal(JSON.parse(response.text).error.code, "ART_MANIFEST_INVALID");
+  }
+});
+
+test("Veränderte Bytes, kaputte PNG-Struktur und fehlende Prompts scheitern sichtbar ohne Ersatzbild", async (t) => {
+  const f = await artFixture(t);
+  const session = await f.session();
+  const headers = { cookie: session.cookie };
+  assert.equal((await f.request("/api/artworks", headers)).status, 200);
+  assert.equal((await f.request("/api/artworks", headers)).status, 200);
+  const changed = Buffer.from(f.bytes);
+  changed[changed.length - 1] = changed.at(-1)! ^ 1;
+  writeFileSync(path.join(f.directory, f.asset.file), changed);
+  let response = await f.request("/api/artworks", headers);
+  assert.equal(response.status, 409);
+  assert.equal(JSON.parse(response.text).error.code, "ART_HASH_MISMATCH");
+  f.asset.sha256 = createHash("sha256").update(changed).digest("hex");
+  f.writeManifest();
+  response = await f.request("/api/artworks", headers);
+  assert.equal(response.status, 422);
+  assert.equal(JSON.parse(response.text).error.code, "ART_PNG_INVALID");
+  writeFileSync(path.join(f.directory, f.asset.file), f.bytes);
+  f.asset.sha256 = createHash("sha256").update(f.bytes).digest("hex");
+  f.writeManifest();
+  rmSync(path.join(f.directory, f.asset.promptFile));
+  response = await f.request("/api/artworks", headers);
+  assert.equal(response.status, 503);
+  assert.equal(JSON.parse(response.text).error.code, "ART_FILE_UNAVAILABLE");
+});
+
+test("Externe Kartennachweise sind sitzungsgebunden und besitzen keine freie Dateiauswahl", async (t) => {
+  const f = await fixture(t);
+  assert.equal((await f.request("/api/card-evidence")).status, 401);
+  const session = await f.session();
+  const response = await f.request("/api/card-evidence", {
+    cookie: session.cookie,
+  });
+  assert.equal(response.status, 200);
+  const record = JSON.parse(response.text).records[0];
+  assert.equal(record.cardId, "card:mw-c02");
+  assert.equal(record.implementation.scope, "experimental_testset");
+  assert.equal(record.games.candidateGames, 2);
+  assert.equal(
+    (
+      await f.request("/api/card-evidence?file=../../private", {
+        cookie: session.cookie,
+      })
+    ).status,
+    400,
+  );
+  const directory = mkdtempSync(
+    path.join(os.tmpdir(), "netgrid-studio-evidence-"),
+  );
+  t.after(() => {
+    assert.equal(
+      path.dirname(path.resolve(directory)),
+      path.resolve(os.tmpdir()),
+    );
+    rmSync(directory, { recursive: true });
+  });
+  const file = path.join(directory, "evidence.json");
+  const envelope = JSON.parse(response.text);
+  for (const mutate of [
+    (r: typeof record) => {
+      r.cardId = "card:mw-c04";
+    },
+    (r: typeof record) => {
+      r.implementation.specPath = "../../private.ts";
+    },
+    (r: typeof record) => {
+      r.implementation.specSHA256 = "0".repeat(64);
+    },
+    (r: typeof record) => {
+      r.unexpected = true;
+    },
+    (r: typeof record) => {
+      r.content.texts.de.rulesText = "Abweichender Inhalt unter altem Hash.";
+    },
+  ]) {
+    const copy = structuredClone(envelope);
+    mutate(copy.records[0]);
+    writeFileSync(file, JSON.stringify(copy));
+    assert.throws(
+      () =>
+        externalCardEvidence(file, repository, () =>
+          evidenceRevision(envelope.records[0]),
+        ),
+      { code: "CARD_EVIDENCE_INVALID" },
+    );
+  }
+  f.revisionLookup.mock.mockImplementation(() => {
+    throw new Error("Benötigte Originalrevision fehlt.");
+  });
+  const missing = await f.request("/api/card-evidence", {
+    cookie: session.cookie,
+  });
+  assert.equal(missing.status, 422);
+  assert.equal(JSON.parse(missing.text).error.code, "CARD_EVIDENCE_INVALID");
+});
+
+test("Vorschlagsreadmodel liefert echte gespeicherte Hashes und verweigert Autoren- oder Zieldrift", async (t) => {
+  const f = await fixture(t);
+  const packet = {
+    taskId: randomUUID(),
+    roleId: "designer-systems",
+    inputHash: "3".repeat(64),
+    sessionId: randomUUID(),
+  };
+  const revision = {
+    id: randomUUID(),
+    projectId: randomUUID(),
+    artifactId: "card:mw-c02",
+    hash: "4".repeat(64),
+    baseSetRevision: 2,
+    author: {
+      taskId: packet.taskId,
+      roleId: packet.roleId,
+      inputHash: packet.inputHash,
+      sessionId: packet.sessionId,
+    },
+    content: evidenceFixture().records[0]!.content,
+  };
+  const runId = randomUUID();
+  const snapshot = f.store.snapshot();
+  snapshot.setProject = {
+    project: { id: revision.projectId, setRevision: revision.baseSetRevision },
+    runId,
+    artifacts: [
+      {
+        content: {
+          kind: "set_skeleton",
+          slots: [{ id: revision.content.slotId, state: "active" }],
+        },
+      },
+    ],
+  } as unknown as NonNullable<typeof snapshot.setProject>;
+  snapshot.tasks = [
+    {
+      id: packet.taskId,
+      runId,
+      roleId: packet.roleId,
+      status: "submitted",
+      inputHash: packet.inputHash,
+      sessionId: packet.sessionId,
+      workflow: {
+        projectId: revision.projectId,
+        kind: "design",
+        proposedRevisionIds: [revision.id],
+        targetIds: [revision.artifactId],
+      },
+    },
+  ] as unknown as typeof snapshot.tasks;
+  t.mock.method(f.store, "snapshot", () => snapshot);
+  t.mock.method(f.store, "projectCardReviews", () => []);
+  f.revisionLookup.mock.mockImplementation(
+    () => revision as unknown as ArtifactRevision,
+  );
+  const session = await f.session();
+  const headers = { cookie: session.cookie };
+  let response = await f.request("/api/card-proposals", headers);
+  assert.equal(response.status, 200);
+  assert.equal(
+    JSON.parse(response.text).proposals[0].revision.hash,
+    revision.hash,
+  );
+  assert.match(
+    JSON.parse(response.text).slotHashes[revision.artifactId],
+    /^[0-9a-f]{64}$/,
+  );
+  revision.author.inputHash = "0".repeat(64);
+  response = await f.request("/api/card-proposals", headers);
+  assert.equal(response.status, 422);
+  assert.equal(
+    JSON.parse(response.text).error.code,
+    "PROPOSAL_EVIDENCE_INVALID",
+  );
+  revision.author.inputHash = packet.inputHash;
+  snapshot.tasks[0]!.workflow!.targetIds = ["card:mw-c04"];
+  assert.equal((await f.request("/api/card-proposals", headers)).status, 422);
+});
 
 test("Die lokale Sitzung und statische Oberfläche besitzen die benötigten Browsergrenzen", async (t) => {
   const f = await fixture(t);
