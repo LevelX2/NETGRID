@@ -92,6 +92,16 @@
   let cardGroup = "all";
   let cardLocale = "de";
   let showingSourceCandidates = false;
+  let cardCollection = "proposals";
+  let proposalSnapshot = null;
+  let proposalState = null;
+  let cardResourcesPromise = null;
+  let cardResources = Object.fromEntries(
+    ["artworks", "evidence", "proposals"].map((key) => [
+      key,
+      { data: null, error: "Noch kein bestätigter Nachweis geladen." },
+    ]),
+  );
   let taskFilter = "all";
   let connected = false;
   let busy = false;
@@ -317,7 +327,11 @@
     }
     refreshPromise = (async () => {
       try {
-        const next = validateSnapshot(await request("/api/state"));
+        const [state] = await Promise.all([
+          request("/api/state"),
+          loadCardResources(true),
+        ]);
+        const next = validateSnapshot(state);
         snapshot = next;
         connected = true;
         $("#alert-banner").hidden = true;
@@ -533,6 +547,53 @@
     }
   }
 
+  function runReasonView(reason) {
+    if (!reason)
+      return el(
+        "p",
+        "run-description",
+        "Aufträge, Eingaben und Ergebnisse sind an diesen Lauf gebunden.",
+      );
+    const code = /^([A-Z][A-Z0-9_]+):/.exec(reason)?.[1];
+    if (!code) return el("p", "run-description", reason);
+    const affected = snapshot.tasks.filter((task) => task.error?.code === code);
+    const naming =
+      code === "PROJECT_ISSUE_SCOPE" &&
+      affected.length > 0 &&
+      affected.every((task) => task.roleId === "naming-editor");
+    return el(
+      "div",
+      "run-description",
+      el(
+        "p",
+        "",
+        naming
+          ? "Namensprüfung blockiert – Korrektur erforderlich"
+          : "Störung im Arbeitslauf – Details prüfen",
+      ),
+      affected.map((task) =>
+        button(
+          `${roleLabel(task.roleId)} · Auftrag ${task.id}`,
+          () => showTaskDetail(task.id),
+          "button button-small button-subtle",
+        ),
+      ),
+      el(
+        "details",
+        "technical-reason",
+        el("summary", "", "Technische Details"),
+        el("pre", "source-text", reason),
+        ...affected.map((task) =>
+          el(
+            "pre",
+            "source-text",
+            `${task.id}\n${task.error.code}: ${task.error.message}`,
+          ),
+        ),
+      ),
+    );
+  }
+
   function overview() {
     const run = snapshot.run;
     const running = activeTasks();
@@ -556,17 +617,17 @@
             el("p", "eyebrow", "Aktueller Studiolauf"),
             statusBadge(run.status, runNames),
             el("h2", "", run.name),
-            el(
-              "p",
-              "run-description",
-              run.reason ||
-                "Aufträge, Eingaben und Ergebnisse sind an diesen Lauf gebunden.",
-            ),
+            runReasonView(run.reason),
             el(
               "div",
               "run-meta",
               el("span", "", `Aktive Laufzeit ${duration(run.activeMs)}`),
-              el("span", "", `${run.limits.concurrency} parallele Aufträge`),
+              el(
+                "span",
+                "",
+                `Bis zu ${run.limits.concurrency} gleichzeitig erlaubt`,
+              ),
+              el("span", "", `${num(running.length)} aktuell aktiv`),
               el(
                 "span",
                 "",
@@ -650,7 +711,9 @@
         "div",
         "metric-grid",
         metric(
-          snapshot.setProject ? "Kanonische Kartenentwürfe" : "Kartenkandidaten",
+          snapshot.setProject
+            ? "Kanonische Kartenentwürfe"
+            : "Kartenkandidaten",
           snapshot.setProject
             ? snapshot.setProject.counts.cards
             : snapshot.cards.length,
@@ -1189,18 +1252,28 @@
             : `${num(current.counts.cards)} von ${num(current.counts.slots)} geplanten Plätzen`,
         ],
         ["Offene Befunde", num(current.counts.open)],
+        [
+          "Aktuelle Vorschläge",
+          proposedCards().error
+            ? "Nicht prüfbar – Diagnose unter Karten"
+            : num(proposedCards().cards.length),
+        ],
+        [
+          "Gleichzeitig erlaubt",
+          `Bis zu ${num(snapshot.run?.limits.concurrency ?? 0)}`,
+        ],
+        ["Aktuell aktiv", num(activeTasks().length)],
       ]),
-      current.reason
-        ? el(
-            "p",
-            current.status === "attention" ? "form-error" : "info-line",
-            current.reason,
-          )
+      current.reason &&
+        !(currentView === "overview" && current.reason === snapshot.run?.reason)
+        ? runReasonView(current.reason)
         : null,
       el(
         "p",
         "info-line",
-        "Diese Fassungen sind als Designentwurf übernommen. Spielbarkeit, Balance und Illustrationen benötigen eigene Nachweise.",
+        current.counts.cards > 0
+          ? "Diese Fassungen sind als Designentwurf übernommen. Spielbarkeit, Balance und Illustrationen benötigen eigene Nachweise."
+          : "Noch keine Kartenfassung wurde in den Setentwurf übernommen. Vorgelegte Vorschläge, experimentelle Umsetzungen und erste Partien werden getrennt nachgewiesen.",
       ),
       controls,
       el(
@@ -1271,7 +1344,7 @@
     if (compact)
       body.append(
         button(
-          "Entwurfsstand öffnen",
+          "Karten und Vorschläge öffnen",
           () => {
             showingSourceCandidates = false;
             navigate("cards");
@@ -1323,6 +1396,7 @@
                 revision ? "Als Entwurf übernommen" : "Entwurf offen",
                 revision ? "green" : "neutral",
               ),
+              cardStages(`card:${slot.id}`, revision, "accepted"),
             ),
           );
           tile.dataset.side = slot.side;
@@ -1341,6 +1415,536 @@
   function projectMacroRuns() {
     return [snapshot.run, ...snapshot.previousRuns.slice().reverse()].filter(
       (run) => run?.status === "review_ready",
+    );
+  }
+
+  function proposedCards() {
+    if (proposalSnapshot === snapshot) return proposalState;
+    proposalSnapshot = snapshot;
+    try {
+      const current = snapshot.setProject;
+      if (!current) return (proposalState = { cards: [], error: null });
+      const source = cardResources.proposals;
+      if (source.error) throw new Error(source.error);
+      const data = source.data;
+      if (
+        !data ||
+        data.projectId !== current.project.id ||
+        data.runId !== current.runId ||
+        data.setRevision !== current.project.setRevision ||
+        !Array.isArray(data.proposals)
+      )
+        throw new Error(
+          "Gespeicherte Vorschläge gehören nicht zum aktuellen Setauftrag und Setstand. Stand erneut laden.",
+        );
+      const slots = current.artifacts.find(
+        (r) => r.content.kind === "set_skeleton",
+      )?.content.slots;
+      const tasks = snapshot.tasks.filter(
+        (task) =>
+          task.workflow?.projectId === current.project.id &&
+          task.runId === current.runId &&
+          task.workflow.kind === "design" &&
+          ["submitted", "accepted"].includes(task.status),
+      );
+      const expected = tasks.flatMap(
+        (task) => task.workflow.proposedRevisionIds,
+      );
+      if (
+        new Set(expected).size !== expected.length ||
+        expected.length !== data.proposals.length ||
+        data.proposals.some((p) => !expected.includes(p.revision?.id))
+      )
+        throw new Error(
+          "Taskstand und gespeicherte Vorschlagsfassungen stimmen nicht überein. Stand erneut laden.",
+        );
+      const latest = new Map();
+      for (const entry of data.proposals) {
+        const revision = entry.revision;
+        const task = tasks.find((t) => t.id === entry.taskId);
+        const content = revision?.content;
+        const slot = slots?.find(
+          (s) => s.id === content?.slotId && s.state === "active",
+        );
+        if (
+          !task ||
+          !slot ||
+          content?.kind !== "card" ||
+          revision.projectId !== current.project.id ||
+          revision.artifactId !== "card:" + content.slotId ||
+          !task.workflow.targetIds.includes(revision.artifactId) ||
+          !task.workflow.proposedRevisionIds.includes(revision.id) ||
+          revision.author?.taskId !== task.id ||
+          revision.author.inputHash !== task.inputHash ||
+          revision.author.sessionId !== task.sessionId ||
+          revision.author.roleId !== task.roleId ||
+          !/^[0-9a-f]{64}$/.test(revision.hash) ||
+          slot.side !== content.side ||
+          slot.cardType !== content.cardType
+        )
+          throw new Error(
+            "Widersprüchliche Autoren-, Slot- oder Hashbindung im Vorschlagsbeleg.",
+          );
+        const time = Date.parse(task.startedAt || task.createdAt);
+        if (!Number.isFinite(time))
+          throw new Error("Vorschlagsreihenfolge ist nicht zeitlich gebunden.");
+        const candidate = {
+          slot,
+          content,
+          task,
+          revisionId: revision.id,
+          revision,
+          time,
+        };
+        const previous = latest.get(revision.artifactId);
+        if (
+          !previous ||
+          revision.baseSetRevision > previous.revision.baseSetRevision ||
+          (revision.baseSetRevision === previous.revision.baseSetRevision &&
+            time > previous.time)
+        )
+          latest.set(revision.artifactId, candidate);
+        else if (time === previous.time && task.id !== previous.task.id)
+          throw new Error(
+            "Mehrdeutige neueste Vorschlagsfassung für denselben Slot.",
+          );
+      }
+      return (proposalState = {
+        cards: [...latest.values()].sort((a, b) =>
+          a.content.slotId.localeCompare(b.content.slotId),
+        ),
+        error: null,
+      });
+    } catch (error) {
+      return (proposalState = { cards: null, error: error.message });
+    }
+  }
+
+  function loadCardResources(force = false) {
+    if (cardResourcesPromise && !force) return cardResourcesPromise;
+    cardResourcesPromise = Promise.allSettled([
+      request("/api/artworks").then((value) => {
+        if (
+          value?.schemaVersion !== "netgrid.set-design-art-assets.v1" ||
+          value.setId !== "maintenance-window" ||
+          !Array.isArray(value.assets)
+        )
+          throw new Error("Ungültiger Bildmanifestvertrag.");
+        const ids = new Set();
+        for (const asset of value.assets) {
+          if (
+            !/^[a-z0-9][a-z0-9-]{0,127}$/.test(asset.id) ||
+            ids.has(asset.id) ||
+            asset.status !== "draft" ||
+            typeof asset.cardId !== "string" ||
+            !/^[0-9a-f]{64}$/.test(asset.artifactHash) ||
+            !/^[0-9a-f]{64}$/.test(asset.sha256) ||
+            asset.imageUrl !==
+              `/api/artworks/${asset.id}/${asset.sha256}.png` ||
+            typeof asset.title?.de !== "string" ||
+            typeof asset.title?.en !== "string" ||
+            typeof asset.brief !== "string"
+          )
+            throw new Error(
+              "Bildkennung, Entwurfsbindung oder Bildadresse ist widersprüchlich.",
+            );
+          ids.add(asset.id);
+        }
+        return value;
+      }),
+      request("/api/card-evidence").then((value) => {
+        if (
+          value?.schemaVersion !== "netgrid.set-design-external-evidence.v1" ||
+          !Array.isArray(value.records)
+        )
+          throw new Error(
+            "Ungültiger Vertrag für experimentelle Kartennachweise.",
+          );
+        return value;
+      }),
+      request("/api/card-proposals").then((value) => {
+        if (
+          !value ||
+          !Array.isArray(value.proposals) ||
+          !Array.isArray(value.reviewTasks) ||
+          !("projectId" in value) ||
+          !("runId" in value)
+        )
+          throw new Error("Gespeicherte Vorschlagsbelege sind unvollständig.");
+        return value;
+      }),
+    ]).then((results) => {
+      for (const [index, key] of [
+        "artworks",
+        "evidence",
+        "proposals",
+      ].entries()) {
+        const result = results[index];
+        cardResources[key] =
+          result.status === "fulfilled"
+            ? { data: result.value, error: null }
+            : { data: null, error: result.reason.message };
+      }
+      proposalSnapshot = null;
+      return cardResources;
+    });
+    return cardResourcesPromise;
+  }
+
+  function cardStages(cardId, revision, kind) {
+    const node = el("ul", "card-stages");
+    const line = (text, tone = "") => node.append(el("li", tone, text));
+    line(
+      kind === "source"
+        ? "Vorentwurf · importierte Anregung"
+        : revision
+          ? "Entwurf vorhanden"
+          : "Entwurf offen",
+    );
+    const hash = revision?.hash;
+    const proposalSource = cardResources.proposals.data;
+    const current = snapshot.setProject;
+    const slotHash =
+      current &&
+      proposalSource?.projectId === current.project.id &&
+      proposalSource.runId === current.runId &&
+      proposalSource.setRevision === current.project.setRevision
+        ? proposalSource.slotHashes?.[cardId]
+        : null;
+    const reviews =
+      hash && slotHash
+        ? proposalSource.reviewTasks.filter(
+            (task) =>
+              task.roleId === "rules-editor" &&
+              task.workflow?.projectId === snapshot.setProject?.project.id &&
+              task.workflow.targetIds.includes(cardId) &&
+              task.workflow.reviewedRevisionHashes.includes(hash) &&
+              task.workflow.reviewedSlotHashes[cardId] === slotHash &&
+              task.status === "accepted" &&
+              task.acceptance?.decision === "accept" &&
+              task.acceptance.reviewerSessionId !== task.sessionId &&
+              task.acceptance.reviewerRoleId !== task.roleId,
+          )
+        : [];
+    const returned = reviews.some((task) => task.result?.verdict === "revise");
+    const report = reviews.some((task) => task.result?.verdict === "pass");
+    line(
+      returned
+        ? "Regelprüfung: Überarbeitung verlangt"
+        : report
+          ? "Regelprüfung: aktuelle Fassung geprüft"
+          : "Regelprüfung: noch kein aktueller Nachweis",
+      returned ? "text-warning" : "",
+    );
+    if (cardResources.evidence.error)
+      line("Umsetzungs-/Spielnachweise nicht prüfbar", "text-warning");
+    else {
+      const records = cardResources.evidence.data.records.filter(
+        (r) => r.cardId === cardId,
+      );
+      const exact = records.find((r) => r.artifactHash === hash);
+      if (exact) {
+        line("Experimentell im Testset implementiert");
+        line("Erste Spieltests abgeschlossen · keine Balancefreigabe");
+      } else if (records.length) {
+        line("Frühere Fassung: experimentell implementiert");
+        line("Frühere Fassung: erste Spieltests abgeschlossen");
+      } else {
+        line("Experimentelle Umsetzung: noch kein Nachweis");
+        line("Erste Spieltests: noch kein Nachweis");
+      }
+    }
+    if (cardResources.artworks.error)
+      line("Bildnachweise nicht prüfbar", "text-warning");
+    else {
+      const assets = cardResources.artworks.data.assets.filter(
+        (a) => a.cardId === cardId,
+      );
+      line(
+        assets.length
+          ? assets.some((a) => a.artifactHash === hash)
+            ? "Bildentwurf vorhanden · Auswahl offen"
+            : "Bildentwurf vorhanden · Motivprüfung offen"
+          : "Bildentwurf: noch nicht vorhanden",
+      );
+    }
+    const adopted =
+      revision &&
+      snapshot.setProject?.artifacts.some(
+        (r) => r.id === revision.id && r.hash === revision.hash,
+      );
+    line(
+      adopted
+        ? "Kanonisch als Setentwurf übernommen"
+        : "Noch nicht kanonisch ins Set übernommen",
+    );
+    return node;
+  }
+
+  async function showCardResources(body, artworkArea, slot, revision, context) {
+    await loadCardResources();
+    if (!body.isConnected) return;
+    const cardId = `card:${slot.id}`;
+    artworkArea.replaceChildren(el("h3", "", "Bildentwürfe"));
+    if (cardResources.artworks.error)
+      artworkArea.append(el("p", "form-error", cardResources.artworks.error));
+    else {
+      const assets = cardResources.artworks.data.assets.filter(
+        (a) => a.cardId === cardId,
+      );
+      if (!assets.length)
+        artworkArea.append(
+          el(
+            "p",
+            "info-line",
+            "Für diese Karte ist noch kein Bildentwurf im Manifest enthalten.",
+          ),
+        );
+      const grid = el("div", "card-artwork-grid");
+      for (const asset of assets) {
+        const image = el("img", "card-artwork");
+        image.alt = `${asset.title.de} – Bildentwurf`;
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.src = asset.imageUrl;
+        image.addEventListener("error", () => {
+          image.replaceWith(
+            el(
+              "p",
+              "form-error",
+              "Gebundenes PNG konnte nicht geladen oder geprüft werden. Bildquelle im Manifest prüfen.",
+            ),
+          );
+        });
+        grid.append(
+          el(
+            "figure",
+            "artwork-figure",
+            image,
+            el(
+              "figcaption",
+              "",
+              badge("Bildentwurf · nicht ausgewählt", "blue"),
+              el("p", "", asset.brief),
+              el(
+                "p",
+                "text-small text-muted",
+                asset.artifactHash === revision?.hash
+                  ? "Motiv an diese Entwurfsfassung gebunden; keine endgültige Auswahl."
+                  : "Motivprüfung für diese Kartenfassung offen. Das Bild ist an eine andere Entwurfsfassung gebunden.",
+              ),
+              el("code", "artwork-binding", `Bildquelle ${asset.artifactHash}`),
+            ),
+          ),
+        );
+      }
+      artworkArea.append(grid);
+    }
+    if (context.kind === "tested") return;
+    const section = el(
+      "section",
+      "result-section experimental-evidence",
+      el("h3", "", "Experimentelle Umsetzung und Nachweise"),
+    );
+    if (cardResources.evidence.error)
+      section.append(el("p", "form-error", cardResources.evidence.error));
+    else {
+      const records = cardResources.evidence.data.records.filter(
+        (r) => r.cardId === cardId,
+      );
+      if (!records.length)
+        section.append(
+          el(
+            "p",
+            "info-line",
+            "Für diese Karte liegen hier noch keine experimentellen Implementierungs- oder Spielnachweise vor.",
+          ),
+        );
+      for (const record of records) {
+        const exact = record.artifactHash === revision?.hash;
+        section.append(
+          el(
+            "p",
+            exact ? "info-line" : "review-note",
+            exact
+              ? "Nachweise für genau diese Entwurfsfassung. Keine Set- oder Produktionsfreigabe."
+              : "Nachweise einer früheren Entwurfsfassung. Sie gelten nicht pauschal für den aktuellen Vorschlag oder die übrigen Setkarten.",
+          ),
+          definitions([
+            [
+              "Experimentelle Umsetzung",
+              `Definition ${record.implementation.cardDefinitionId} · ausschließlich Testset`,
+            ],
+            [
+              "Technische Prüfungen",
+              record.checks
+                .map(
+                  (c) =>
+                    `${c.kind === "engine" ? "Engine" : "KI"}: ${num(c.count)} bestanden`,
+                )
+                .join(" · "),
+            ],
+            [
+              "Erste Spieltests",
+              `${num(record.games.controlGames)} Kontroll- und ${num(record.games.candidateGames)} Kandidatenpartien abgeschlossen`,
+            ],
+            [
+              "Ergebnisse / Replay",
+              `${num(record.games.regularResults)} reguläre Ergebnisse · ${num(record.games.replayPassed)} geprüfte Replays · ${num(record.games.illegalActions)} illegale Aktionen`,
+            ],
+            ["Gebundene Fassung", record.artifactHash],
+            ["Paarungen", record.games.pairingIds.join(" · ")],
+          ]),
+          el(
+            "ul",
+            "evidence-limitations",
+            record.limitations.map((text) => el("li", "", text)),
+          ),
+          button(
+            "Getestete Fassung ansehen",
+            () =>
+              showProjectCard(
+                slot,
+                {
+                  content: record.content,
+                  hash: record.artifactHash,
+                  id: record.artifactRevisionId,
+                  author: {
+                    roleId: "Externer Pilotnachweis",
+                    taskId: "Im Nachweis nicht enthalten",
+                  },
+                },
+                { kind: "tested" },
+              ),
+            "button button-subtle",
+          ),
+        );
+      }
+    }
+    body.append(section);
+  }
+
+  function cardCollections() {
+    const proposals = proposedCards();
+    const current = snapshot.setProject;
+    return el(
+      "div",
+      "card-collections",
+      ...[
+        [
+          "proposals",
+          current
+            ? `${proposals.error ? "Nicht prüfbar" : num(proposals.cards.length)} vorgeschlagene Karten`
+            : "Neue Vorschläge",
+          !showingSourceCandidates && cardCollection === "proposals",
+        ],
+        [
+          "accepted",
+          current
+            ? `${num(current.counts.cards)}/${num(current.counts.slots)} übernommen`
+            : "Übernommener Setstand",
+          !showingSourceCandidates && cardCollection === "accepted",
+        ],
+        [
+          "sources",
+          `${num(snapshot.cards.length)} importierte Vorentwürfe`,
+          showingSourceCandidates || !current,
+        ],
+      ]
+        .filter(([kind]) => current || kind === "sources")
+        .map(([kind, label, selected]) => {
+          const node = button(
+            label,
+            () => {
+              showingSourceCandidates = kind === "sources";
+              cardCollection = kind;
+              selectedCardId = null;
+              render();
+            },
+            `button ${selected ? "button-primary" : "button-subtle"}`,
+          );
+          node.setAttribute("aria-pressed", String(selected));
+          return node;
+        }),
+    );
+  }
+
+  function proposalCardsView() {
+    const state = proposedCards();
+    if (state.error)
+      return el(
+        "section",
+        "panel panel-body",
+        el("h3", "", "Vorschläge nicht prüfbar"),
+        el("p", "form-error", state.error),
+        button(
+          "Diesen Stand neu prüfen",
+          () => void refresh(),
+          "button button-subtle",
+        ),
+      );
+    return el(
+      "section",
+      "",
+      sectionHeading(
+        "Aktuelle Kartenvorschläge",
+        `${num(state.cards.length)} neueste vorgelegte Fassungen · getrennt vom übernommenen Setbestand`,
+      ),
+      el(
+        "p",
+        "info-line",
+        `${num(snapshot.setProject.counts.cards)}/${num(snapshot.setProject.counts.slots)} übernommen zählt ausschließlich den kanonischen Setentwurf. Vorgelegte Entwürfe und experimentelle Umsetzungen haben einen eigenen Stand.`,
+      ),
+      state.cards.length
+        ? el(
+            "div",
+            "card-grid",
+            state.cards.map((draft) => {
+              const tile = button(
+                "",
+                () =>
+                  showProjectCard(draft.slot, draft.revision, {
+                    kind: "proposal",
+                  }),
+                "card-tile",
+              );
+              tile.dataset.side = draft.content.side;
+              tile.append(
+                el(
+                  "div",
+                  "card-tile-banner",
+                  el("span", "card-id", draft.content.slotId),
+                  el(
+                    "span",
+                    "card-side",
+                    draft.content.side === "corp" ? "KORP" : "RUNNER",
+                  ),
+                ),
+                el(
+                  "div",
+                  "card-tile-body",
+                  el("h3", "", draft.content.texts.de.title),
+                  el("p", "card-tile-subtitle", draft.content.texts.en.title),
+                  badge("Vorgeschlagene Fassung", "blue"),
+                  el(
+                    "p",
+                    "text-small text-muted",
+                    `${designTypeNames[draft.content.cardType]} · ${roleLabel(draft.task.roleId)}`,
+                  ),
+                  cardStages(
+                    `card:${draft.content.slotId}`,
+                    draft.revision,
+                    "proposal",
+                  ),
+                ),
+              );
+              return tile;
+            }),
+          )
+        : empty(
+            "Noch keine aktuellen Kartenvorschläge",
+            "Die importierten Vorentwürfe sind über den Bestandswähler weiterhin vollständig zugänglich.",
+          ),
     );
   }
 
@@ -1385,37 +1989,53 @@
     );
   }
 
-  function showProjectCard(slot, revision) {
+  function showProjectCard(slot, revision, context = { kind: "accepted" }) {
     const content = revision?.content;
-    const node = dialog(content ? content.texts.de.title : slot.id, true);
+    const node = dialog(
+      `${context.kind === "tested" ? "Getestete Fassung · " : context.kind === "proposal" ? "Vorschlag · " : ""}${content ? content.texts.de.title : slot.id}`,
+      true,
+    );
     const body = el(
       "div",
       "dialog-body",
       el(
         "div",
         "badges",
-        badge(slot.side === "corp" ? "Korp" : "Runner"),
-        badge(designTypeNames[slot.cardType]),
-        badge(rarityNames[slot.rarity]),
+        badge((content?.side || slot.side) === "corp" ? "Korp" : "Runner"),
+        badge(designTypeNames[content?.cardType || slot.cardType]),
+        context.kind === "tested" ? null : badge(rarityNames[slot.rarity]),
       ),
-      definitions([
-        ["Funktion im Set", slot.function],
-        ["Komplexitätsziel", slot.complexityTarget],
-      ]),
+      context.kind === "tested"
+        ? el(
+            "p",
+            "info-line",
+            "Vollständiger getesteter Kartensnapshot; aktuelle Slotfunktion und Rarität werden nicht auf diese frühere Fassung übertragen.",
+          )
+        : definitions([
+            ["Funktion im Set", slot.function],
+            ["Komplexitätsziel", slot.complexityTarget],
+          ]),
     );
-    if (slot.deckIdeas.length)
+    if (context.kind !== "tested" && slot.deckIdeas.length)
       body.append(
         el("h3", "section-gap", "Deckideen"),
         el("p", "", slot.deckIdeas.join(" · ")),
       );
-    if (!content)
+    if (!content) {
       body.append(
         empty(
           "Kartenentwurf noch offen",
           "Der Platz ist im gemeinsamen Setgerüst vorgesehen. Eine Kartenfassung wurde noch nicht übernommen.",
         ),
       );
-    else {
+      const artworkArea = el(
+        "div",
+        "card-artwork-area section-gap",
+        el("p", "info-line", "Kartenbilder werden geprüft …"),
+      );
+      body.append(artworkArea);
+      void showCardResources(body, artworkArea, slot, revision, context);
+    } else {
       const header = content.characteristics;
       const fields = [
         ["Installationskosten", "installCost"],
@@ -1464,14 +2084,23 @@
           ),
         );
       }
+      const artworkArea = el(
+        "div",
+        "card-artwork-area",
+        el("p", "info-line", "Kartenbilder werden geprüft …"),
+      );
       body.append(
-        languages,
+        el("div", "card-language-and-art section-gap", languages, artworkArea),
         el("h3", "section-gap", "Designnotizen"),
         el("p", "", content.designNotes),
         el(
           "p",
           "info-line",
-          "Als Designstand übernommen; keine technische Spiel- oder Balancefreigabe.",
+          context.kind === "proposal"
+            ? "Vorgeschlagene Fassung; noch nicht als Setkarte übernommen. Eine Ergebnisannahme ist keine Design-, Spiel- oder Balancefreigabe."
+            : context.kind === "tested"
+              ? "Getrennte getestete Entwurfsfassung. Diese Nachweise gelten nur für genau diese Fassung im experimentellen Testset."
+              : "Als Designstand übernommen; keine technische Spiel- oder Balancefreigabe.",
         ),
         el(
           "details",
@@ -1480,10 +2109,26 @@
           definitions([
             ["Autorrolle", roleLabel(revision.author.roleId)],
             ["Auftrag", revision.author.taskId],
-            ["Revisionsbindung", revision.hash],
+            [
+              "Auftragseingabe",
+              revision.author.inputHash ||
+                "Im externen Nachweis nicht enthalten",
+            ],
+            [
+              "Sitzung",
+              revision.author.sessionId ||
+                "Im externen Nachweis nicht enthalten",
+            ],
+            ["Fassungskennung", revision.id],
+            [
+              "Revisionsbindung",
+              revision.hash ||
+                "Kein Revisionshash im Task-Payload; keine Hashgleichheit behauptet.",
+            ],
           ]),
         ),
       );
+      void showCardResources(body, artworkArea, slot, revision, context);
     }
     node.append(
       body,
@@ -1552,18 +2197,22 @@
         "div",
         "",
         sectionHeading(
-          "Gemeinsamer Setentwurf",
-          "Übernommene Kartenfassungen und noch offene Plätze im Setgerüst.",
-          button(
-            "Importierte Kandidaten ansehen",
-            () => {
-              showingSourceCandidates = true;
-              render();
-            },
-            "button button-subtle",
-          ),
+          "Karten im Studio",
+          "Vorentwürfe, aktuelle Vorschläge und übernommener Setstand sind getrennte Arbeitsstände.",
         ),
-        setProjectPanel(false),
+        cardCollections(),
+        cardCollection === "accepted"
+          ? setProjectPanel(false)
+          : proposalCardsView(),
+        ...["artworks", "evidence"]
+          .filter((key) => cardResources[key].error)
+          .map((key) =>
+            el(
+              "p",
+              "form-error",
+              `${key === "artworks" ? "Bildnachweise" : "Experimentelle Nachweise"}: ${cardResources[key].error}`,
+            ),
+          ),
       );
     if (selectedCardId) {
       const item = card(selectedCardId);
@@ -1617,9 +2266,10 @@
     return el(
       "div",
       "",
+      cardCollections(),
       sectionHeading(
-        "Kandidaten im Studio",
-        `${num(snapshot.cards.length)} Karten · ${num(filtered.length)} in dieser Ansicht`,
+        "Importierte Vorentwürfe",
+        `${num(snapshot.cards.length)} ursprüngliche Ideen · ${num(filtered.length)} in dieser Ansicht · keine übernommenen Setkarten`,
         snapshot.setProject
           ? button(
               "Setentwurf anzeigen",
@@ -1708,6 +2358,7 @@
             `${num(tasks.filter((task) => task.status === "running").length)} aktiv`,
           ),
         ),
+        cardStages(item.id, null, "source"),
       ),
     );
     return tile;
@@ -2382,7 +3033,8 @@
       "",
       sectionHeading(
         "Arbeitsverlauf",
-        `${num(snapshot.events.length)} gespeicherte Ereignisse im geladenen Ausschnitt · neueste zuerst`,
+        `${num(snapshot.events.length)} gespeicherte Ereignisse im geladenen Ausschnitt`,
+        badge("Neueste zuerst", "blue"),
       ),
       el("section", "panel", eventList(recentEvents(snapshot.events))),
       el(
@@ -2454,7 +3106,7 @@
     }
     $("#nav-card-count").textContent =
       snapshot.setProject && !showingSourceCandidates
-        ? `${num(snapshot.setProject.counts.cards)}/${num(snapshot.setProject.counts.slots)}`
+        ? `${num(snapshot.setProject.counts.cards)} übernommen · ${proposedCards().error ? "?" : num(proposedCards().cards.length)} Vorschläge`
         : num(snapshot.cards.length);
     const activeCount = snapshot.tasks.filter(
       (task) => task.status === "running" || task.status === "queued",

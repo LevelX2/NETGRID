@@ -9,12 +9,32 @@ import path from "node:path";
 import type { Command } from "./contracts.ts";
 import { StudioController } from "./controller.ts";
 import { ensure, StudioError } from "./validation.ts";
+import {
+  artworkBytes,
+  artworkCatalog,
+  externalCardEvidence,
+} from "./art-assets.ts";
+import { hash } from "./sources.ts";
 
 export function createStudioServer(
   controller: StudioController,
   webDirectory: string,
   port: number,
+  options: { artDirectory?: string; evidenceFile?: string } = {},
 ) {
+  const repository = path.resolve(webDirectory, "../../..");
+  const artDirectory =
+    options.artDirectory ??
+    path.resolve(
+      webDirectory,
+      "../../../docs/ui-designsets/maintenance-window-studio/art",
+    );
+  const evidenceFile =
+    options.evidenceFile ??
+    path.join(
+      repository,
+      "data/local/set-design-studio/external-card-evidence.json",
+    );
   const sessions = new Map<string, string>();
   const clients = new Set<ServerResponse>();
   let lastRevision = -1;
@@ -138,6 +158,133 @@ export function createStudioServer(
             503,
           );
           json(response, 200, controller.store.snapshot());
+          return;
+        }
+        if (url.pathname === "/api/artworks" && request.method === "GET") {
+          json(response, 200, artworkCatalog(artDirectory));
+          return;
+        }
+        if (url.pathname === "/api/card-evidence" && request.method === "GET") {
+          ensure(
+            !url.search,
+            "INVALID_EVIDENCE_QUERY",
+            "Kartennachweise besitzen keine frei wählbaren Dateiquellen.",
+            400,
+          );
+          json(
+            response,
+            200,
+            externalCardEvidence(evidenceFile, repository, (id) =>
+              controller.store.projects.getArtifactRevision(id),
+            ),
+          );
+          return;
+        }
+        if (
+          url.pathname === "/api/card-proposals" &&
+          request.method === "GET"
+        ) {
+          ensure(
+            !url.search,
+            "INVALID_PROPOSAL_QUERY",
+            "Vorschläge werden ausschließlich aus der aktuellen Runde gelesen.",
+            400,
+          );
+          const snapshot = controller.store.snapshot();
+          const project = snapshot.setProject;
+          const proposals = [];
+          if (project)
+            for (const task of snapshot.tasks) {
+              if (
+                task.workflow?.projectId !== project.project.id ||
+                task.runId !== project.runId ||
+                task.workflow.kind !== "design" ||
+                !["submitted", "accepted"].includes(task.status)
+              )
+                continue;
+              const ids = task.workflow.proposedRevisionIds;
+              ensure(
+                ids.length > 0 &&
+                  ids.length <= 3 &&
+                  new Set(ids).size === ids.length,
+                "PROPOSAL_EVIDENCE_INVALID",
+                "Vorgelegter Entwurf hat keine eindeutigen gespeicherten Fassungen.",
+                422,
+              );
+              const targets = [];
+              for (const id of ids) {
+                const revision =
+                  controller.store.projects.getArtifactRevision(id);
+                ensure(
+                  revision.projectId === project.project.id &&
+                    revision.content.kind === "card" &&
+                    revision.artifactId === `card:${revision.content.slotId}` &&
+                    revision.author.taskId === task.id &&
+                    revision.author.inputHash === task.inputHash &&
+                    revision.author.sessionId === task.sessionId &&
+                    revision.author.roleId === task.roleId,
+                  "PROPOSAL_EVIDENCE_INVALID",
+                  "Gespeicherter Entwurf gehört nicht zum aktuellen gebundenen Autorenauftrag.",
+                  422,
+                );
+                targets.push(revision.artifactId);
+                proposals.push({ taskId: task.id, revision });
+              }
+              ensure(
+                new Set(targets).size === targets.length &&
+                  JSON.stringify(targets.sort()) ===
+                    JSON.stringify([...task.workflow.targetIds].sort()),
+                "PROPOSAL_EVIDENCE_INVALID",
+                "Vorgelegte Entwürfe decken die gebundenen Slotziele nicht exakt ab.",
+                422,
+              );
+            }
+          const skeleton = project?.artifacts.find(
+            (revision) => revision.content.kind === "set_skeleton",
+          )?.content;
+          const slotHashes = Object.fromEntries(
+            skeleton?.kind === "set_skeleton"
+              ? skeleton.slots
+                  .filter((slot) => slot.state === "active")
+                  .map((slot) => [
+                    `card:${slot.id}`,
+                    hash(JSON.stringify(slot)),
+                  ])
+              : [],
+          );
+          json(response, 200, {
+            projectId: project?.project.id ?? null,
+            runId: project?.runId ?? null,
+            setRevision: project?.project.setRevision ?? null,
+            slotHashes,
+            reviewTasks: project
+              ? controller.store.projectCardReviews(project.project.id)
+              : [],
+            proposals,
+          });
+          return;
+        }
+        if (
+          url.pathname.startsWith("/api/artworks/") &&
+          (request.method === "GET" || request.method === "HEAD")
+        ) {
+          const match =
+            /^\/api\/artworks\/([a-z0-9-]+)\/([0-9a-f]{64})\.png$/.exec(
+              url.pathname,
+            );
+          ensure(
+            match && !url.search,
+            "ART_ROUTE_INVALID",
+            "Vollständige manifestgebundene Bildadresse erforderlich.",
+            400,
+          );
+          const bytes = artworkBytes(artDirectory, match[1]!, match[2]!);
+          response.writeHead(200, {
+            "Content-Type": "image/png",
+            "Content-Length": bytes.length,
+            "Cache-Control": "private, max-age=31536000, immutable",
+          });
+          response.end(request.method === "HEAD" ? undefined : bytes);
           return;
         }
         if (url.pathname.startsWith("/api/runs/") && request.method === "GET") {

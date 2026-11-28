@@ -2384,6 +2384,21 @@ export class StudioStore {
         : null,
     };
   }
+  /** Read model only: no historical input/brief/usage packages on card refresh. */
+  projectCardReviews(projectId: string): Task[] {
+    this.projects.getProject(projectId);
+    const state = this.readMeta<State>("state");
+    ensure(state, "STATE_MISSING", "Studiostand fehlt.", 500);
+    return structuredClone(
+      state.tasks.filter(
+        (task) =>
+          task.workflow?.projectId === projectId &&
+          task.roleId === "rules-editor" &&
+          task.status === "accepted" &&
+          task.result,
+      ),
+    );
+  }
   limits(value: unknown): Limits {
     ensure(
       value && typeof value === "object" && !Array.isArray(value),
