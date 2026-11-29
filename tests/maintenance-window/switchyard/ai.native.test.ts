@@ -31,6 +31,10 @@ it("uses the actual Defense plan, step, route and executor to stop a current ter
   const action = before.legalActions.find(
     (a) => a.actionId === movement(f.state).actionId,
   )!;
+  expect(action.payload?.passedIceId).toBe(f.passedId);
+  expect(validatePostPassIceMoveQuote(before, action)?.passedIceId).toBe(
+    f.passedId,
+  );
   expect(assessPostPassIceMoveDefense(before, action)?.productive).toBe(true);
   const decision = chooseCorpAction(before);
   expect(decision.fallbackUsed).toBe(false);
@@ -92,6 +96,7 @@ it.each([
   "source",
   "definition",
   "target",
+  "passed ICE",
   "cost",
   "shutdown",
   "old path",
@@ -116,6 +121,7 @@ it.each([
     if (drift === "source") q.sourceCardId = f.iceId;
     if (drift === "definition") q.sourceDefinitionId = 622;
     if (drift === "target") q.targetServerId = f.originId;
+    if (drift === "passed ICE") q.passedIceId = f.iceId;
     if (drift === "cost") q.creditCost = 0;
     if (drift === "shutdown") q.sourceMaintenanceAfter = false;
     if (drift === "old path") q.remainingIceAfterIds = [f.iceId, f.passedId];

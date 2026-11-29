@@ -107,7 +107,6 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "sourceServerId",
   "sourceIceIndex",
   "targetIceIndex",
-  "passedIceId",
   "creditCost",
   "preEncounterInstallSourceId",
   "preEncounterInstallCapabilityId",
@@ -4012,6 +4011,15 @@ function sanitizeLegalActionPayload(
   const result: NonNullable<LegalAction["payload"]> = {
     ...sanitizeAllowedPrimitiveRecord(payload, LEGAL_ACTION_PAYLOAD_KEYS),
   };
+  if (
+    action.side === "corp" &&
+    action.type === "trigger_ability" &&
+    action.timingPoint === "run.jack_out_window" &&
+    payload.fortRunWindowAbility ===
+      "move_rezzed_ice_from_other_fort_to_innermost" &&
+    typeof payload.passedIceId === "string"
+  )
+    result.passedIceId = payload.passedIceId;
   if (action.side === "runner" && action.type === "trash_accessed_card") {
     for (const key of [
       "accessTrashBaseCost",
