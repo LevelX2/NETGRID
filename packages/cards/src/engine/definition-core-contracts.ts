@@ -100,6 +100,10 @@ export type CardAbilityCostImplementation =
       amount: 1;
     }
   | {
+      kind: "remove_source";
+      amount: 1;
+    }
+  | {
       kind: "tap_source";
       amount: 1;
     }

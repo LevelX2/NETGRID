@@ -306,18 +306,20 @@ export function createPlayBoardRuntimeHosts(
           deps.hardwareTrashByCounterEligibleHardwareIds(state),
         resolveHardwareTrashByCounterOperation: (legalAction) =>
           deps.resolveHardwareTrashByCounterOperation(state, legalAction),
-        resolveTaggedRunnerResourceMultiTrashOperation: (
+        resolveRunnerResourceMultiTrashOperation: (
           legalAction,
           minimumTargets,
           maximumTargets,
           selectionOrdering,
+          faceupOnly,
         ) =>
-          deps.resolveTaggedRunnerResourceMultiTrashOperation(
+          deps.resolveRunnerResourceMultiTrashOperation(
             state,
             legalAction,
             minimumTargets,
             maximumTargets,
             selectionOrdering,
+            faceupOnly,
           ),
       },
       cardImplementation: {

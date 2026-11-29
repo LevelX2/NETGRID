@@ -417,7 +417,7 @@ function buildCardCapabilityRecords(
   }
   return [...byId.values()]
     .map((record) => reconcileKnownDeckRemainder(record))
-    .sort((left, right) => (left.cardId - right.cardId));
+    .sort((left, right) => left.cardId - right.cardId);
 }
 
 function reconcileKnownDeckRemainder(
@@ -830,7 +830,7 @@ function buildSearchAccessProfile(
   const tools = records
     .map((record) => searchAccessToolForRecord(params, record))
     .filter((tool): tool is SearchAccessTool => tool !== undefined)
-    .sort((left, right) => (left.cardId - right.cardId));
+    .sort((left, right) => left.cardId - right.cardId);
   return {
     tools,
     canSearchProgramsNow: tools.some(
@@ -857,19 +857,27 @@ function searchAccessToolForRecord(
       effect.scope === "stack" &&
       effect.target === "program",
   );
+  const restrictedProgramSearch = record.effects.some(
+    (effect) =>
+      effect.kind === "search" &&
+      effect.scope === "stack" &&
+      effect.target === "non_icebreaker_program",
+  );
   const genericStackSearch =
     deckCapabilityTextHasStackSearchSignal(text) ||
     rolesMatch(roleSignals, ["stack_search"]);
   const canSearchPrograms =
+    restrictedProgramSearch ||
     structuredProgramSearch ||
     genericStackSearch ||
     deckCapabilityTextHasProgramSearchSignal(text) ||
     rolesMatch(roleSignals, ["program_search", "breaker_search"]);
   const canSearchBreakers =
-    genericStackSearch ||
-    canSearchPrograms ||
-    deckCapabilityTextHasBreakerSearchSignal(text) ||
-    rolesMatch(roleSignals, ["breaker_search"]);
+    !(restrictedProgramSearch && !structuredProgramSearch) &&
+    (genericStackSearch ||
+      canSearchPrograms ||
+      deckCapabilityTextHasBreakerSearchSignal(text) ||
+      rolesMatch(roleSignals, ["breaker_search"]));
   if (!canSearchPrograms && !canSearchBreakers) return undefined;
   const status = primaryStatus(record.locations);
   const structuredSearch =
@@ -935,7 +943,7 @@ function buildEconomyBankTools(
     .filter((tool): tool is EconomyBankTool => tool !== undefined)
     .sort(
       (left, right) =>
-        (left.cardId - right.cardId) ||
+        left.cardId - right.cardId ||
         (left.sourceCardInstanceId ?? "").localeCompare(
           right.sourceCardInstanceId ?? "",
         ),
@@ -1615,7 +1623,7 @@ function compareBreakerCapabilities(
   return (
     confidenceRank(right.confidence) - confidenceRank(left.confidence) ||
     right.coverage.length - left.coverage.length ||
-    (left.cardId - right.cardId)
+    left.cardId - right.cardId
   );
 }
 

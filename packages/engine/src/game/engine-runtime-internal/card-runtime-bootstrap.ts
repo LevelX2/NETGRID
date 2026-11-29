@@ -162,6 +162,8 @@ export function configureCardRuntimeBootstrap() {
         runtimePorts.trashCorpInstalledCardToArchives,
       trashRunnerInstalledCardToHeap:
         runtimePorts.trashRunnerInstalledCardToHeap,
+      removeRunnerInstalledCardFromGame:
+        runtimePorts.removeRunnerInstalledCardFromGame,
     });
 
   // Runtime dependencies define the host contract for declarative

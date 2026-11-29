@@ -1,4 +1,5 @@
 import type {
+  CardToGripSearchFilter,
   CardDefinitionId,
   CardInstanceId,
   ChoiceRequest,
@@ -6,7 +7,6 @@ import type {
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
 type ChoiceOptions = ChoiceRequest["options"];
-type SearchToGripFilter = "program" | "any_card";
 type InstallSourceZone = "heap" | "stack";
 type SearchCardType = "program" | "event" | "hardware" | "resource";
 
@@ -14,7 +14,7 @@ export function buildSearchTrashToGripChoice(input: {
   stateVersion: number;
   sourceCardId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
-  filter: SearchToGripFilter;
+  filter: CardToGripSearchFilter;
   options: ChoiceOptions;
 }): ChoiceRequest {
   const nextStateVersion = input.stateVersion + 1;
@@ -44,7 +44,7 @@ export function buildSearchTrashToGripChoice(input: {
 
 export function buildSearchTrashToGripPayload(input: {
   sourceDefinitionId: CardDefinitionId;
-  filter: SearchToGripFilter;
+  filter: CardToGripSearchFilter;
 }): HiddenZonePayload {
   return {
     hiddenZoneBarrier: true,
@@ -59,11 +59,12 @@ export function buildSearchStackToGripChoice(input: {
   stateVersion: number;
   sourceCardId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
-  filter: SearchToGripFilter;
+  filter: CardToGripSearchFilter;
   revealToCorp: boolean;
   shuffleAfterwards: true;
   options: ChoiceOptions;
   selectionCount?: number;
+  optional?: true;
 }): ChoiceRequest {
   const nextStateVersion = input.stateVersion + 1;
   const selectionCount = Math.max(1, Math.floor(input.selectionCount ?? 1));
@@ -76,8 +77,13 @@ export function buildSearchStackToGripChoice(input: {
     prompt: "Stack durchsuchen",
     kind: "select_cards",
     options: input.options,
-    minSelections: selectionCount,
-    maxSelections: selectionCount,
+    minSelections: input.optional ? 0 : selectionCount,
+    maxSelections: input.optional
+      ? Math.min(
+          selectionCount,
+          input.options.filter((option) => option.selectable !== false).length,
+        )
+      : selectionCount,
     stateVersion: nextStateVersion,
     visibility: "hidden_info_barrier",
     cardSearchPresentation: {
@@ -94,7 +100,7 @@ export function buildSearchStackToGripChoice(input: {
 
 export function buildSearchStackToGripPayload(input: {
   sourceDefinitionId: CardDefinitionId;
-  filter: SearchToGripFilter;
+  filter: CardToGripSearchFilter;
   revealToCorp: boolean;
 }): HiddenZonePayload {
   return {

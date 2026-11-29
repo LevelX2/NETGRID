@@ -58,16 +58,13 @@ export function doDamage(
   const available = state.runner.grip.slice();
   const selected: CardInstanceId[] = [];
   for (let index = 0; index < cardsToTrash; index += 1) {
-    const value = nextRandom(
-      state,
-      [
-        RandomPurposeCode.DamageSelection,
-        request.damageType === "net" ? 0 : request.damageType === "meat" ? 1 : 2,
-        request.randomSource,
-        request.amount,
-        index,
-      ],
-    );
+    const value = nextRandom(state, [
+      RandomPurposeCode.DamageSelection,
+      request.damageType === "net" ? 0 : request.damageType === "meat" ? 1 : 2,
+      request.randomSource,
+      request.amount,
+      index,
+    ]);
     const selectedIndex = Math.floor(value * available.length);
     const cardId = mustArrayValue(
       available,
@@ -669,7 +666,8 @@ export function resolveRunnerInstalledTrashImminentEvent(
           trashedHardwareCount: trashedCount,
           trashedHardwareDefinitionIds: trashedDefinitionIds.join(","),
         }
-      : effectKind === "trash_runner_resources_if_tagged"
+      : effectKind === "trash_runner_resources_if_tagged" ||
+          effectKind === "trash_runner_resources"
         ? {
             trashedResourceCount: trashedCount,
             trashedResourceDefinitionIds: trashedDefinitionIds.join(","),

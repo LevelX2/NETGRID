@@ -49,12 +49,13 @@ export type CorpRuntimePort = TurnCorpRuntimePort & {
     state: GameState,
     legalAction: LegalAction,
   ) => void;
-  resolveTaggedRunnerResourceMultiTrashOperation: (
+  resolveRunnerResourceMultiTrashOperation: (
     state: GameState,
     legalAction: LegalAction,
     minimumTargets: number,
     maximumTargets: number,
     selectionOrdering: "ordered" | "unordered",
+    faceupOnly?: true,
   ) => void;
   startRunnerInstalledMultiTrashChoice: (
     state: GameState,

@@ -1202,10 +1202,18 @@ export type StackSearchResolution = {
   publicRevealKind?: string;
 };
 
+export type CardToGripSearchFilter =
+  | "program"
+  | "non_icebreaker_program"
+  | "faceup_program"
+  | "any_card";
+
 export type CardSearchPresentation = StackSearchResolution & {
   sourceZone: "stack" | "heap";
   selectableFilter:
     | "program"
+    | "non_icebreaker_program"
+    | "faceup_program"
     | "any_card"
     | "event"
     | "resource"
@@ -2595,10 +2603,12 @@ export type GameState = {
     sourceDefinitionId: CardDefinitionId;
     effectKind:
       | "trash_runner_resources_if_tagged"
+      | "trash_runner_resources"
       | "installed_hardware_trash_by_counter"
       | "access_hardware_trash_by_advancement"
       | "access_program_trash_by_advancement"
       | "access_daemon_trash";
+    faceupOnly?: true;
     targetCardType: "resource" | "hardware" | "program" | "daemon";
     minimumTargets: number;
     maximumTargets: number;
