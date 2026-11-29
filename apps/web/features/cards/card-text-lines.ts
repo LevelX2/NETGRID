@@ -15,7 +15,7 @@ const CARD_NUMERIC_LABELS: Record<string, string> = {
   memoryCost: "MU",
   strength: "Stärke",
   rezCost: "Rez",
-  trashCost: "Trash",
+  trashCost: "Trashkosten",
   advancementRequirement: "Benötigt",
   agendaPoints: "Agenda",
 };

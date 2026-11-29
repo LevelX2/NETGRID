@@ -2119,7 +2119,7 @@ describe("formatChronicleEvent", () => {
     );
     expect(item.category).toBe("economy");
     expect(item.chips).toEqual(
-      expect.arrayContaining(["Smith's Pawnshop", "+2 Credits", "Trash"]),
+      expect.arrayContaining(["Smith's Pawnshop", "+2 Credits", "Trashen"]),
     );
     expect(JSON.stringify(item)).not.toContain("1 Credit");
   });
@@ -3926,7 +3926,7 @@ describe("formatChronicleEvent", () => {
     expect(item.chips).toEqual([
       "Runner",
       "Core Command",
-      "Trash",
+      "Trashen",
       "3 Credits",
       "R&D",
     ]);
@@ -4221,7 +4221,7 @@ describe("formatChronicleEvent", () => {
       "Korp",
       "KI",
       "Forged Activation Orders",
-      "Trash",
+      "Trashen",
       "ICE 2 in HQ",
     ]);
   });
@@ -4387,7 +4387,7 @@ describe("formatChronicleEvent", () => {
       "Du hast Artemis 2020 im Rig installiert; ein älteres Hardware-Deck wurde getrasht, weil nur ein Hardware-Deck installiert sein darf.",
     );
     expect(item.chips).toEqual(
-      expect.arrayContaining(["Deck-Einzigartigkeit", "Trash"]),
+      expect.arrayContaining(["Deck-Einzigartigkeit", "Trashen"]),
     );
   });
 
@@ -8023,7 +8023,7 @@ describe("formatChronicleEvent", () => {
       "Der Schaden von Quest for Cattekin kann nicht verhindert werden.",
     );
     expect(items[3]?.chips).toEqual(
-      expect.arrayContaining(["Wurf 6", "Extra-Aktion", "Dauerhaft", "Trash"]),
+      expect.arrayContaining(["Wurf 6", "Extra-Aktion", "Dauerhaft", "Trashen"]),
     );
   });
 
@@ -8871,10 +8871,10 @@ describe("formatChronicleEvent", () => {
 
     expect(item.title).toBe("Du hast Dog Pile getrasht.");
     expect(item.description).toBe(
-      "Garbage In erlaubt diesen kostenlosen Trash auch für Karten, die normalerweise nicht getrasht werden können.",
+      "Garbage In erlaubt dieses kostenlose Trashen auch für Karten, die normalerweise nicht getrasht werden können.",
     );
     expect(item.chips).toEqual(
-      expect.arrayContaining(["Trash", "Garbage In", "Kostenlos"]),
+      expect.arrayContaining(["Trashen", "Garbage In", "Kostenlos"]),
     );
   });
 

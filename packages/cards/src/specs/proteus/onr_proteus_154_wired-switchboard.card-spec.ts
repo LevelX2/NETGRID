@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: +3 link. Use this ability only after you and the Corp have revealed how much each of you spent on the trace attempt. Hidden resources are installed face down, but are put into the trash face up.",
+      "[T]: +3 link. Use this ability only after you and the Corp have revealed how much each of you spent on the trace attempt. Hidden resources are installed face down, but are put into the heap face up.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(

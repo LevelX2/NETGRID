@@ -495,7 +495,7 @@ describe("localized action presentation", () => {
     ).toEqual([
       "Installer normalement",
       "Installer dans Eurocorpse (TM) Spin Chip",
-      "Installer avec remplacement de programme",
+      "Effacer des programmes et installer",
     ]);
   });
 
@@ -932,7 +932,7 @@ describe("localized action presentation", () => {
         {
           de: "Im Programmspeicher installieren (bei Bedarf Programme trashen)",
           en: "Install in program memory (trash programs if needed)",
-          fr: "Installer en mémoire (détruire des programmes si nécessaire)",
+          fr: "Installer en mémoire (effacer des programmes si nécessaire)",
         }[locale],
       );
     },
@@ -3731,7 +3731,7 @@ describe("V1.0.5 action board UI helpers", () => {
       runnerProgramInstallTrashChoiceInfo(pendingChoice, optionalView, []),
     ).toMatchObject({
       title: "Programme vorher trashen?",
-      submitLabel: "Ohne Trash installieren",
+      submitLabel: "Ohne Trashen installieren",
       canSubmit: true,
       requiredMemoryToFree: 0,
       selectedMemoryFreed: 0,
@@ -6843,7 +6843,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         "Remote 1",
       ),
     ).toBe(
-      "Remote 1-Zugriff: Du hast aktuell nicht genug Credits, um die Trash-Kosten zu bezahlen. Du kannst den Zugriff abschließen.",
+      "Remote 1-Zugriff: Du hast aktuell nicht genug Credits, um die Trashkosten zu bezahlen. Du kannst den Zugriff abschließen.",
     );
   });
 
@@ -6888,7 +6888,7 @@ describe("V1.0.6 resource and card-display helpers", () => {
         "R&D",
       ),
     ).toBe(
-      "R&D-Zugriff: Garbage In: Du kannst diese Karte kostenlos trashen, auch wenn sie normalerweise keine Trash-Kosten hat.",
+      "R&D-Zugriff: Garbage In: Du kannst diese Karte kostenlos trashen, auch wenn sie normalerweise keine Trashkosten hat.",
     );
   });
 
