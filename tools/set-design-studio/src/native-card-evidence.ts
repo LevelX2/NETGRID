@@ -215,8 +215,10 @@ export function readNativeCardEvidenceBinding(
   valid(
     typeof peer.authorId === "string" &&
       peer.authorId.trim().length > 0 &&
+      peer.authorId === peer.authorId.trim() &&
       typeof peer.reviewerId === "string" &&
       peer.reviewerId.trim().length > 0 &&
+      peer.reviewerId === peer.reviewerId.trim() &&
       peer.authorId !== peer.reviewerId,
     "Native Quelle und Abnahme benötigen verschiedene gebundene Autoren.",
   );

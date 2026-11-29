@@ -322,6 +322,12 @@ const invalidSnapshotCases: [
     },
   ],
   [
+    "Abnahme-ID mit Rand-Leerzeichen",
+    (f) => {
+      f.peer.reviewerId = f.peer.authorId + " ";
+    },
+  ],
+  [
     "zurückgegebener Export",
     (f) => {
       f.peer.verdict = "changes_requested";
