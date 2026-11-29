@@ -145,7 +145,11 @@ Die HQ-Reaktion liegt nach dem erfolgreichen Run und vor dem ersten Zugriff,
 auch vor Root-Zugriffen. Passen bezahlt nichts. Eine Auswahl bezahlt
 Quellwartung vor dem geordneten Verschieben und verwendet danach den normalen
 Corp-Ziehowner einschließlich Strategic Planning Group. Erst dessen Abschluss
-setzt den Zugriff fort. Die Archivreaktion bindet das tatsächlich getrashte
+setzt den Zugriff fort. Vollständige Zugriffsersatzentscheidungen liegen vor
+diesem Fenster: Auszahlung beendet den Run bei Creditwahl ohne HQ-Reaktion;
+die Zugriffswahl setzt den normalen Pfad fort. Die bereits entschiedenen
+Quellen sind am Run gebunden, sodass auch Passen kein zweites Angebot erzeugt.
+Die Archivreaktion bindet das tatsächlich getrashte
 installierte Ziel, seine aktuelle Archivlage und die weiterhin aktive Quelle;
 Credit und Quellwartung werden vor der Rücknahme bezahlt. Weitere Quellen
 prüfen dasselbe Ziel erneut. Eigener Trash und uninstallierte HQ-Karten lösen
