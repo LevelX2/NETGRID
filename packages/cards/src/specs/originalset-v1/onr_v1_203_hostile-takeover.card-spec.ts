@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain [5] when you score Hostile Takeover.",
+    localizations: {
+      de: {
+        title: "Feindliche Übernahme",
+        rulesText: "Wenn du Feindliche Übernahme wertest, erhalte 5 Credits.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

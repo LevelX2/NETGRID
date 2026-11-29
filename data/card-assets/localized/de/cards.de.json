@@ -26,33 +26,28 @@
       "printingId": "onr_v1_188_ai-chief-financial-officer",
       "sourceTitle": "AI Chief Financial Officer",
       "localizedTitle": "KI-Finanzvorstand",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "asset",
       "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Projekt - Anlage",
+      "localizedProjectClass": "Agenda – Anlage",
       "advancementRequirement": 5,
       "projectPoints": 2,
-      "sourceText": "[A]: Shuffle cards stored in HQ and the Archives into R&D; then draw five cards.",
+      "sourceText": "A: Shuffle cards stored in HQ and the Archives into R&D; then draw five cards.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
               "type": "text",
-              "text": "Mische Karten aus Hauptquartier und Archiv in F&E; ziehe dann 5 Karten."
+              "text": "1 Aktion: Mische alle Karten aus HQ und den Archiven in R&D. Ziehe dann 5 Karten."
             }
           ]
         }
       ],
-      "localizedRulesText": "1 Aktion Mische Karten aus Hauptquartier und Archiv in F&E; ziehe dann 5 Karten.",
+      "localizedRulesText": "1 Aktion: Mische alle Karten aus HQ und den Archiven in R&D. Ziehe dann 5 Karten.",
       "artPrompt": "Cyberpunk corporate finance command room with an abstract AI executive presence, holographic ledgers, secure vault geometry, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -817,37 +812,28 @@
       "printingId": "onr_v1_203_hostile-takeover",
       "sourceTitle": "Hostile Takeover",
       "localizedTitle": "Feindliche Übernahme",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 3,
       "projectPoints": 1,
-      "sourceText": "Gain 5 credits when scored.",
+      "sourceText": "Gain [5] when you score Hostile Takeover.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
               "type": "text",
-              "text": "Erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 5
-            },
-            {
-              "type": "text",
-              "text": "."
+              "text": "Wenn du Feindliche Übernahme wertest, erhalte 5 Credits."
             }
           ]
         }
       ],
-      "localizedRulesText": "Erhalte 5 Gridmark.",
+      "localizedRulesText": "Wenn du Feindliche Übernahme wertest, erhalte 5 Credits.",
       "artPrompt": "Cyberpunk hostile takeover, corporate skyscraper seized by red acquisition lines and cold blue network grids, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1292,13 +1278,13 @@
       "printingId": "onr_v1_212_priority-requisition",
       "sourceTitle": "Priority Requisition",
       "localizedTitle": "Priorisierte Anforderung",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 5,
       "projectPoints": 3,
       "sourceText": "You may rez a piece of ice, at no cost, when you score Priority Requisition.",
@@ -1308,12 +1294,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Du darfst 1 ICE kostenlos aktivieren."
+              "text": "Wenn du Priorisierte Anforderung wertest, darfst du ein ICE kostenlos rezzen."
             }
           ]
         }
       ],
-      "localizedRulesText": "Du darfst 1 ICE kostenlos aktivieren.",
+      "localizedRulesText": "Wenn du Priorisierte Anforderung wertest, darfst du ein ICE kostenlos rezzen.",
       "artPrompt": "Priority corporate requisition, heavy ICE hardware deployed from a secure logistics bay into a network corridor, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1383,13 +1369,13 @@
       "printingId": "onr_v1_214_project-babylon",
       "sourceTitle": "Project Babylon",
       "localizedTitle": "Projekt Babylon",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops",
       "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Projekt - Schwarze Operation",
+      "localizedProjectClass": "Agenda – Schwarze Operation",
       "advancementRequirement": 3,
       "projectPoints": 1,
       "sourceText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
@@ -1399,12 +1385,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Erhalte 1 zusätzlichen Projektpunkt für je 2 Advancement-Counter über der Entwicklungskosten-Schwelle."
+              "text": "Wenn du Projekt Babylon wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt."
             }
           ]
         }
       ],
-      "localizedRulesText": "Erhalte 1 zusätzlichen Projektpunkt für je 2 Advancement-Counter über der Entwicklungskosten-Schwelle.",
+      "localizedRulesText": "Wenn du Projekt Babylon wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt.",
       "artPrompt": "Project Babylon as a towering cyberpunk megastructure rising through network clouds and corporate scaffolds, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1664,18 +1650,28 @@
       "printingId": "onr_v1_220_tycho-extension",
       "sourceTitle": "Tycho Extension",
       "localizedTitle": "Tycho-Erweiterung",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "asset",
       "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Projekt - Anlage",
+      "localizedProjectClass": "Agenda – Anlage",
       "advancementRequirement": 4,
       "projectPoints": 4,
       "sourceText": "No additional ability.",
-      "localizedRules": [],
-      "localizedRulesText": "",
+      "localizedRules": [
+        {
+          "type": "paragraph",
+          "segments": [
+            {
+              "type": "text",
+              "text": "Keine zusätzliche Fähigkeit."
+            }
+          ]
+        }
+      ],
+      "localizedRulesText": "Keine zusätzliche Fähigkeit.",
       "artPrompt": "Tycho space extension as a corporate lunar network facility, orbital infrastructure and violet-blue data beams, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",

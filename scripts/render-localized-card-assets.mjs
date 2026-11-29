@@ -1,4 +1,9 @@
 import {
+  AGENDA_FRAME_ID,
+  renderAgendaCardSvg,
+  writeCardFace,
+} from "./lib/agenda-card-renderer.mjs";
+import {
   actionSymbolSvg,
   gridmarkSymbolSvg,
   trashSymbolSvg,
@@ -42,6 +47,30 @@ try {
     deviceScaleFactor: 1,
   });
   for (const card of cardsToRender) {
+    if (card.frameId === AGENDA_FRAME_ID) {
+      const art = await readFile(path.join(skinRoot, card.art));
+      const face = await renderAgendaCardSvg(
+        page,
+        {
+          id: card.printingId,
+          title: card.localizedTitle,
+          rulesText: card.localizedRulesText,
+          typeLabel: card.localizedProjectClass,
+          advancementRequirement: card.advancementRequirement,
+          points: card.projectPoints,
+          locale: "de",
+          footer: `ORIGINALSET / ${card.printingId.split("_")[2]}`,
+        },
+        art,
+      );
+      await writeCardFace(page, face, path.join(skinRoot, card.rendered.full));
+      console.log(
+        `${card.cardId}: ${face.layout.ruleFont}px, complete German agenda text`,
+      );
+      continue;
+    }
+    if (card.frameId !== frame.frameId)
+      throw Error(`Unsupported localized card frame: ${card.frameId}`);
     const svg = stripTrailingWhitespace(await renderCardSvg(card));
     const outPath = path.join(skinRoot, card.rendered.full);
     await page.setViewportSize({ width: WIDTH, height: HEIGHT });

@@ -12,7 +12,7 @@ export const FAMILIES = [
 ];
 
 const PALETTES = {
-  agenda: { accent: "#416eb7", light: "#e6efdf", ink: "#182b28", metal: "#647da4" },
+  agenda: { accent: "#205bb8", light: "#f0f3e6", ink: "#172a32", metal: "#718eb6" },
   ice: { accent: "#85cdbb", light: "#d7f0dc", ink: "#152f2b", metal: "#80afa2" },
   node: { accent: "#7cb242", light: "#e8efb9", ink: "#1c3021", metal: "#7e9b51" },
   upgrade: { accent: "#b8904b", light: "#f1e7bf", ink: "#33291c", metal: "#9b8d62" },
@@ -51,11 +51,11 @@ export function geometry(family) {
   return {
     art: { x: 40, y: 42, w: 676, h: 528 },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: operation ? 104 : agenda ? 103 : 70, y: operation ? 669 : 645, width: operation ? 548 : agenda ? 572 : 610, max: 33 },
+    type: { x: operation ? 104 : agenda ? 103 : 70, y: operation ? 669 : agenda ? 660 : 645, width: operation ? 548 : agenda ? 568 : 610, max: 33 },
     rules: {
       x: operation ? 104 : agenda ? 103 : 72,
-      y: operation ? 717 : 694,
-      width: operation ? 548 : agenda ? 567 : 606,
+      y: operation ? 717 : agenda ? 708 : 694,
+      width: operation ? 548 : agenda ? 563 : 606,
       bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
         ? [{ shape: "circle", cx: 654, cy: 946, radius: 53, padding: 10 }]
@@ -96,14 +96,20 @@ export function templateCard(family) {
 function definitions(id, p) {
   const darkRules = ["program", "icebreaker", "hardware", "resource", "prep"].includes(p.family);
   const operation = p.family === "operation";
-  const paperEnd = darkRules ? "#26392a" : operation ? "#dbc492" : p.metal;
+  const agenda = p.family === "agenda";
+  const paperEnd = darkRules ? "#26392a" : operation ? "#dbc492" : agenda ? "#dbe7e8" : p.metal;
   return `<defs>
     <linearGradient id="${id}-metal" x1="0" x2="1" y1="0" y2="0.8"><stop stop-color="#c0c7b8"/><stop offset=".24" stop-color="#53665b"/><stop offset=".48" stop-color="#aeb8a3"/><stop offset=".76" stop-color="#3d5046"/><stop offset="1" stop-color="#9daa94"/></linearGradient>
     <linearGradient id="${id}-plate" x2="0.2" y2="1"><stop stop-color="${p.accent}"/><stop offset=".5" stop-color="${p.metal}"/><stop offset="1" stop-color="#23372c"/></linearGradient>
-    <linearGradient id="${id}-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p.light}"/><stop offset=".5" stop-color="${p.light}"/><stop offset="1" stop-color="${paperEnd}" stop-opacity="${darkRules || operation ? '1' : '.45'}"/></linearGradient>
+    <linearGradient id="${id}-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p.light}"/><stop offset=".5" stop-color="${p.light}"/><stop offset="1" stop-color="${paperEnd}" stop-opacity="${darkRules || operation || agenda ? '1' : '.45'}"/></linearGradient>
     <linearGradient id="${id}-art" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#071b24"/><stop offset=".55" stop-color="#183b3a"/><stop offset="1" stop-color="#051416"/></linearGradient>
     <radialGradient id="${id}-glow"><stop stop-color="#d0f7bd" stop-opacity=".85"/><stop offset=".25" stop-color="#8bc4af" stop-opacity=".25"/><stop offset="1" stop-color="#83d2bb" stop-opacity="0"/></radialGradient>
     <pattern id="${id}-mesh" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#e1f9cd" stroke-width=".65" opacity=".14"/></pattern>
+    ${p.family === "agenda" ? `<pattern id="${id}-agenda-blue" width="32" height="32" patternUnits="userSpaceOnUse">
+      <rect width="32" height="32" fill="#205bb8"/>
+      <path d="M-8 8L8-8M0 32L32 0M24 40L40 24" stroke="#3976ce" stroke-width="3"/>
+      <path d="M0 16H16V32M16 0V16H32" fill="none" stroke="#16458c" stroke-width="1.2" opacity=".65"/>
+    </pattern>` : ""}
     ${operation ? `<pattern id="${id}-operation-copper" width="64" height="64" patternUnits="userSpaceOnUse">
       <rect width="64" height="64" fill="#98602f"/>
       <path d="M-8 18H18V4H44V20H72M10 72V46H30V32H58V54H72" fill="none" stroke="#59351f" stroke-width="9" stroke-linejoin="round"/>
@@ -146,7 +152,11 @@ function frameBase(card, id, p) {
     }
   } else {
     result += rect(40, 567, 676, 439, p.accent);
-    if (card.family === "operation") {
+    if (card.family === "agenda") {
+      result += rect(40, 567, 676, 439, `url(#${id}-agenda-blue)`);
+      result += rect(88, 620, 600, 372, `url(#${id}-paper)`, 'rx="9" stroke="#102f67" stroke-width="5"');
+      result += rect(92, 624, 592, 364, "none", 'rx="6" stroke="#9fc3e4" stroke-width="2"');
+    } else if (card.family === "operation") {
       // The opaque inset keeps the type pattern on the enclosing plate only.
       result += rect(40, 567, 676, 439, `url(#${id}-operation-copper)`);
       result += rect(86, 630, 584, 348, `url(#${id}-paper)`, 'rx="10" stroke="#3d2919" stroke-width="7"');
@@ -174,6 +184,8 @@ function frameOverlay(card, id, p) {
     }
     content += bolts(p);
     if (card.family === "agenda") {
+      content += `<path d="M536 606l20-17h160v42h-26v-15H536Z" fill="url(#${id}-agenda-blue)" stroke="#143d7d" stroke-width="3"/>`;
+      content += path("M541 603l17-11h154v34", "#8ab8eb", 2);
       for (let i=0; i<4; i++) content += rect(48, 696+i*67, 28, 30, "#9ac959", 'stroke="#243c35" stroke-width="3" rx="3"');
     }
     if (card.family === "hardware") {
@@ -226,10 +238,10 @@ function fieldLayer(card, layout, id, p, mode) {
   if (card.strength !== null && card.strength !== undefined)
     out += `<g id="${id}-field-strength">${badge(card.family === "ice" ? 116 : 654, 946, "STR", card.strength, id)}</g>`;
   if (card.points !== null && card.points !== undefined)
-    out += `<g id="${id}-field-points">${badge(654, 946, "POINTS", card.points, id)}</g>`;
+    out += `<g id="${id}-field-points">${badge(654, 946, card.pointsLabel ?? "POINTS", card.points, id)}</g>`;
   if (card.trash !== null && card.trash !== undefined)
     out += `<g id="${id}-field-trash">${trashBadge(668, 963, card.trash)}</g>`;
-  out += `<text x="378" y="1020" text-anchor="middle" fill="#b7c7b8" font-family="Arial" font-size="14" font-weight="700">${mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
+  out += `<text x="378" y="1020" text-anchor="middle" fill="#b7c7b8" font-family="Arial" font-size="14" font-weight="700">${card.footer !== undefined ? xml(card.footer) : mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
   return out;
 }
 

@@ -4,6 +4,9 @@ Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Rahmen, Feldgeometrie und
 Außenformat bleiben erhalten. Der ältere Agenda-Renderer
 `localized/de/project-frame-v1` ist keine Vorlage für die anderen Typen.
+Agenden besitzen eine breite kobaltblaue, gemusterte Textplatte mit einem
+opaken hellen Innenfenster und durchgehenden blauen Seiten. Derselbe Rahmen
+setzt auch die erste deutsche Originalset-Tranche mit fünf Agenden.
 Das gemeinsame Trashfeld verwendet ein gezeichnetes Abfalleimer-Symbol mit
 der Zahl im Behälter anstelle des früheren beschrifteten Rechtecks.
 
@@ -45,13 +48,13 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 
 | Typvorlage | Karten | Bildfenster x/y · Breite × Höhe | Regelfeld x/y · Breite · Untergrenze | Gedruckte Zusatzfelder                      |
 | ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
-| Agenda     |      5 | 40/42 · 676 × 528               | 103/694 · 567 · 977, Rundung rechts   | Entwicklungsbedarf, Agendapunkte            |
+| Agenda     |      5 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
 | ICE        |     10 | 366/42 · 350 × 964              | 65/259 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
-| Node       |      5 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts  | Rezkosten, Trashkosten                      |
-| Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts  | Rezkosten, Trashkosten                      |
+| Node       |      5 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
+| Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
 | Operation  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 | Programm   |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
-| Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts    | Installationskosten, MU, Untertypen, Stärke |
+| Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
 | Hardware   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
 | Ressource  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
 | Prep       |      8 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
@@ -105,7 +108,7 @@ keine abweichende Übersetzung als Ersatz benutzt.
 
 | Slot | DE / EN in px        | Weiterer Bedarf                               |
 | ---- | -------------------- | --------------------------------------------- |
-| C04  | 21 / 24,5            | Regeltext redaktionell verkürzen              |
+| C04  | 24 / 27,5            | Regeltext redaktionell verkürzen              |
 | C11  | 21 / 21,5            | Regeltext redaktionell verkürzen              |
 | C12  | 26 / 27              | Satz und Text verdichten                      |
 | C18  | 14 / 15              | Vorrangig überarbeiten: nur etwa 3,3 / 3,5 pt |
