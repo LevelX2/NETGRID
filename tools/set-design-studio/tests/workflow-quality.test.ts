@@ -564,6 +564,133 @@ test("Planrückgabe ohne frühere Leitungsentscheidung erfindet keinen historisc
   assert.equal(next.input.leadRetry, undefined);
 });
 
+test("Leitungsretry bindet genau einen noch ungeclaimten zurückgegebenen Plan ohne Originaländerung neu", async (t) => {
+  const { store, author, authored } = await returnedFourTaskPlan(t);
+  const before = store
+    .snapshot()
+    .tasks.find((task) => task.id === author.task.id)!;
+  const originals = store.db
+    .prepare("SELECT * FROM inputs UNION ALL SELECT * FROM outputs")
+    .all();
+  const count = store.validSubmissionCount(author.task.id);
+  const request = {
+    command: "retry" as const,
+    payload: {
+      taskId: author.task.id,
+      leadReason:
+        "Die zusätzliche 8000-Zeichen-Vorgabe entfällt prospektiv; vier vollständige Aufgaben und wahrheitsgemäße Zusammenfassung bleiben Pflicht.",
+    },
+    expectedRevision: store.snapshot().revision,
+    idempotencyKey: randomUUID(),
+  };
+  const revision = store.command(request);
+  assert.equal(
+    store.command(request),
+    revision,
+    "Derselbe Command bleibt idempotent.",
+  );
+  const pending = store
+    .snapshot()
+    .tasks.find((task) => task.id === author.task.id)!;
+  assert.equal(pending.status, "queued");
+  assert.equal(pending.attempt, before.attempt);
+  assert.equal(pending.inputHash, before.inputHash);
+  assert.equal(pending.sessionId, null);
+  assert.deepEqual(pending.acceptance, before.acceptance);
+  assert.equal(pending.reviewFeedback, before.reviewFeedback);
+  assert.equal(store.validSubmissionCount(author.task.id), count);
+  assert.deepEqual(
+    store.db
+      .prepare("SELECT * FROM inputs UNION ALL SELECT * FROM outputs")
+      .all(),
+    originals,
+  );
+  assert.equal(pending.leadRetry!.from.attempt, before.attempt);
+  assert.equal(pending.leadRetry!.from.inputHash, before.inputHash);
+  assert.equal(pending.leadRetry!.to.attempt, before.attempt + 1);
+  assert.equal(pending.leadRetry!.from.validSubmissions, count);
+  assert.throws(() => command(store, "retry", request.payload), {
+    code: "LEAD_RETRY_ALREADY_PENDING",
+  });
+  const next = store.claim({ fixture: "explicit-returned-plan-lead" })!;
+  assert.equal(next.task.id, before.id);
+  assert.equal(next.task.attempt, before.attempt + 1);
+  assert.equal(next.task.sessionId, null);
+  assert.equal(next.input.leadRetry!.reason, request.payload.leadReason);
+  assert.equal(
+    next.input.returnedPlan!.planBody,
+    authored.result.proposal!.body,
+  );
+  assert.equal(next.input.feedback, before.reviewFeedback);
+});
+
+for (const invalid of [
+  "ohne Leitungsbegründung",
+  "laufender Plan",
+  "keine unabhängige Rückgabe",
+  "anderer Rollentyp",
+  "bereits gespeicherter Folgeclaim",
+  "verändertes Original",
+] as const)
+  test(`Leitungsretry sperrt queued-Plan: ${invalid}`, async (t) => {
+    const { store, author } = await returnedFourTaskPlan(t);
+    if (invalid === "laufender Plan")
+      store.claim({ fixture: "already-running-plan" });
+    if (
+      invalid === "keine unabhängige Rückgabe" ||
+      invalid === "anderer Rollentyp"
+    ) {
+      const state = store.readMeta<any>("state")!;
+      const target = state.tasks.find(
+        (task: { id: string }) => task.id === author.task.id,
+      );
+      if (invalid === "keine unabhängige Rückgabe") target.acceptance = null;
+      else target.roleId = "rules-editor";
+      store.writeMeta("state", state);
+    }
+    if (invalid === "bereits gespeicherter Folgeclaim")
+      store.db
+        .prepare("INSERT INTO inputs(taskId,attempt,value) VALUES(?,?,?)")
+        .run(author.task.id, 3, "{}");
+    if (invalid === "verändertes Original") {
+      const row = store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=2")
+        .get(author.task.id) as { value: string };
+      const value = JSON.parse(row.value);
+      value.task.id = randomUUID();
+      store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=2")
+        .run(JSON.stringify(value), author.task.id);
+    }
+    const originalTask = store
+      .snapshot()
+      .tasks.find((task) => task.id === author.task.id)!;
+    assert.throws(
+      () =>
+        command(store, "retry", {
+          taskId: author.task.id,
+          ...(invalid === "ohne Leitungsbegründung"
+            ? {}
+            : {
+                leadReason:
+                  "Bewusster neuer Planungszuschnitt, Originalrückgabe unverändert.",
+              }),
+        }),
+      {
+        code:
+          invalid === "verändertes Original"
+            ? "PLAN_REWORK_SOURCE_INVALID"
+            : invalid === "bereits gespeicherter Folgeclaim"
+              ? "RETURNED_PLAN_ALREADY_CLAIMED"
+              : "TASK_STATE",
+      },
+    );
+    assert.deepEqual(
+      store.snapshot().tasks.find((task) => task.id === author.task.id),
+      originalTask,
+    );
+  });
+
 for (const corruption of [
   "anderer Task",
   "anderer Versuch",
