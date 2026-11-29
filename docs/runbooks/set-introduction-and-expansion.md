@@ -99,18 +99,19 @@ Illustrationen zu entwerfen. Motive und Varianten gehören sichtbar zur
 jeweiligen Karte ins Studio. Bilder werden nicht als Bildserie in den Chat
 gestellt.
 
-Die Layoutbibliothek berücksichtigt die zehn `CardType`-Typen. Eigene
-Typframes und ihre Bildfenster werden pro Typ geführt und fehlende Profile
-gezielt ergänzt. Ein Set muss deshalb nicht künstlich alle Typen enthalten.
+Die vorhandene Wartungsfenster-Layoutbibliothek hat zehn Rahmenvarianten:
+Programme und Icebrecher besitzen unterschiedliche Profile. Typframes und
+ihre Bildfenster werden passend zur Karte verwendet; tatsächlich benötigte
+weitere Profile werden gezielt ergänzt. Ein Set muss nicht alle Typen enthalten.
 
 | Typframe                  | Im vollständigen Layout berücksichtigen             |
 | ------------------------- | --------------------------------------------------- |
-| Identität (`identity`)    | Seitenkennzeichnung, Identitätsangaben und Text     |
 | Agenda/Projekt (`agenda`) | Entwicklungsvoraussetzung, Agendapunkte und Text    |
 | ICE (`ice`)               | Rez-Kosten, Stärke und getrennt lesbare Subroutinen |
 | Node (`asset`)            | Rez- und Trashkosten, Typ und Text                  |
 | Upgrade (`upgrade`)       | Rez- und Trashkosten, Typ und Text                  |
 | Programm (`program`)      | Installationskosten, MU und gegebenenfalls Stärke   |
+| Icebrecher (`program`)    | Installationskosten, MU, Stärke und Brechfähigkeiten |
 | Hardware (`hardware`)     | Installationskosten, Typ und dauerhafte Fähigkeiten |
 | Ressource (`resource`)    | Installationskosten, Typ und dauerhafte Fähigkeiten |
 | Operation (`operation`)   | Spielkosten, Bedingungen und Effekttext             |

@@ -178,11 +178,13 @@ ohne denselben Gegenstand auf jeder Karte zu verlangen.
 
 ## Kartentyp, Bildformat und fertiges Layout
 
-Die vorhandene NETGRID-Designsprache wird für die zehn Kartentypen mit
-eigenen Typframeprofilen und passenden Bildfenstern fortgeführt; die
-vollständige Typenliste steht im [Leitfaden](../../runbooks/set-introduction-and-expansion.md#bilder-zehn-typframes-und-vollständige-karten).
-Fehlende Profile werden konkret ergänzt. Das gemeinsame äußere Kartenformat
-legt weder die Bildfläche noch die Anordnung aller Wertefelder fest.
+Die vorhandene NETGRID-Designsprache wird mit eigenen Typframeprofilen und
+passenden Bildfenstern fortgeführt. Die Wartungsfenster-Studie besitzt zehn
+Rahmenvarianten, darunter getrennte Programm- und Icebrecher-Profile; die
+Liste steht im [Leitfaden](../../runbooks/set-introduction-and-expansion.md#bilder-zehn-typframes-und-vollständige-karten).
+Tatsächlich benötigte fehlende Profile, etwa für eine neue Identität, werden
+gezielt ergänzt. Das gemeinsame äußere Kartenformat legt weder die Bildfläche
+noch die Anordnung aller Wertefelder fest.
 
 | Kartentyp                | Im passenden Layout zu berücksichtigen                             |
 | ------------------------ | ------------------------------------------------------------------ |

@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-09-18
+Stand: 2026-11-29
 
 ## Einstieg
 
@@ -33,10 +33,12 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
-Stand enthält 32 aktive implementierte Karten: Boreas 622, 624–652, 654 und 655.
+Stand enthält 33 aktive implementierte Karten: Boreas 622 und 624–655.
 Lattice 629 und Liquiditätsfreigabe 638 ersetzen die doppelten früheren
 Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
 ist nicht erforderlich. Der aktuelle
+Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
+Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
 führt Quellen und fokussierte Prüfungen; die Weiterentwicklung des ungefähr
 60 Karten großen Sets und echte Balancepartien bleiben eigene Arbeit.

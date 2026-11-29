@@ -11,8 +11,8 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 32 Karten: Boreas 622, 624–652 sowie
-Waran 654 und Schichtwall 655. Lattice 629 und
+Integrationsstand enthält 33 Karten: Boreas 622 und 624–655, einschließlich
+Modulwechsel 653, Waran 654 und Schichtwall 655. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Weitere beauftragte Karten werden über dieselbe normale Discovery ergänzt.
 
@@ -25,6 +25,14 @@ Deckvalidierung, Matchstart, Präferenzen und Einladungen verwenden denselben
 Pool. Ein abgewähltes Set wird auch beim tatsächlichen Deckstart ausgeschlossen.
 Die bisherigen Deckregeln bleiben bestehen; Wartungsfenster benötigt kein
 zusätzliches Deckformat oder Freigabeflag.
+
+[Modulwechsel](module-swap.md) bindet vor Kosten ein installiertes Programm
+und ein anderes bereits vorhandenes Programm auf der Hand. Die Rücknahme
+ist ein zusätzlicher Preis; die anschließende Installation nutzt normale
+Installationskosten, Speicher- und Hostregeln ohne zweite Aktion. Die KI
+verwendet dafür ihre vorhandenen Coverage- und Development-Owner. Der
+gebundene tatsächliche Installationsempfänger bleibt von der Eventquelle
+getrennt; andere angebotene Ziele überschreiben diese Bindung nicht.
 
 Waran und Schichtwall verwenden denselben aktuellen ICE-Stärkeowner wie Boreas.
 Waran erhält seinen Bonus nur als einziges installiertes ICE seines Forts;
