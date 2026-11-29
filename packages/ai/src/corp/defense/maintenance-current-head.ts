@@ -1,0 +1,274 @@
+import type {
+  AiDecisionInput,
+  CorpMaintenancePreparationQuote,
+} from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import type { CorpPlanDomain } from "../../plans/corp-tactical-plan-contracts";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
+import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
+import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+
+export type MaintenanceReceiverSupport = Readonly<{
+  actionId: string;
+  sourceCardInstanceId: string;
+  serverId: string;
+  stateVersion: number;
+  ownerModuleId: "corp.defend_servers" | "corp.economy";
+}>;
+export type MaintenanceCurrentHead =
+  | { status: "admitted"; reason: string; receiverIds: string[]; value: number }
+  | { status: "deferred" | "unknown"; reason: string };
+
+export function maintenanceCurrentDomainFacts(
+  input: AiDecisionInput,
+  value: unknown,
+) {
+  const facts = value as Partial<CorpPlanDomain> | undefined;
+  if (
+    !facts ||
+    !Array.isArray(facts.scoreProjects) ||
+    !Array.isArray(facts.defenseNeeds) ||
+    !Array.isArray(facts.economyNeeds) ||
+    !Object.hasOwn(facts, "centralDefenseAllocation")
+  ) {
+    throw new PlanResolutionFailure("missing_plan_module_coverage", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((a) => a.type),
+      owner: "plan_module",
+      removalCondition:
+        "Provide actual current Score, Defense, Economy and central-reserve facts before materializing Maintenance protection.",
+    });
+  }
+  return facts as Pick<
+    CorpPlanDomain,
+    | "scoreProjects"
+    | "defenseNeeds"
+    | "economyNeeds"
+    | "centralDefenseAllocation"
+  >;
+}
+
+/** Already produced, current non-Maintenance portfolio routes only. */
+export function maintenanceReceiverSupports(
+  input: AiDecisionInput,
+  domain: Pick<CorpPlanDomain, "defenseNeeds" | "economyNeeds">,
+): MaintenanceReceiverSupport[] {
+  const result: MaintenanceReceiverSupport[] = [];
+  const groups = [
+    {
+      owner: "corp.defend_servers" as const,
+      signals: domain.defenseNeeds.filter(
+        (s) => s.kind === "generic" && s.phase !== "prepare_access_protection",
+      ),
+    },
+    { owner: "corp.economy" as const, signals: domain.economyNeeds },
+  ];
+  for (const group of groups)
+    for (const signal of group.signals) {
+      if (!("actionIds" in signal) || !signal.actionIds) continue;
+      for (const actionId of signal.actionIds) {
+        const action = input.legalActions.find(
+          (a) =>
+            a.actionId === actionId &&
+            a.expiresAtStateVersion === input.playerView.stateVersion,
+        );
+        const fort =
+          action &&
+          input.playerView.servers.find(
+            (s) =>
+              s.root.some((c) => c.instanceId === action.source) ||
+              action.payload?.serverId === s.id,
+          );
+        if (
+          action?.side === "corp" &&
+          action.timingPoint === input.playerView.timingPoint &&
+          fort &&
+          (!("serverId" in signal) ||
+            signal.serverId === undefined ||
+            signal.serverId === fort.id) &&
+          (!("sourceCardInstanceId" in signal) ||
+            signal.sourceCardInstanceId === undefined ||
+            signal.sourceCardInstanceId === action.source)
+        )
+          result.push({
+            actionId,
+            sourceCardInstanceId: action.source,
+            serverId: fort.id,
+            stateVersion: input.playerView.stateVersion,
+            ownerModuleId: group.owner,
+          });
+      }
+    }
+  return result;
+}
+
+export function assessMaintenanceCurrentHead(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  q: CorpMaintenancePreparationQuote,
+  scoreProjects: readonly CorpScoreProjectSignal[],
+  allocation: CorpCentralDefenseAllocation | undefined,
+  supports: readonly MaintenanceReceiverSupport[],
+): MaintenanceCurrentHead {
+  const unknown = (reason: string): MaintenanceCurrentHead => ({
+    status: "unknown",
+    reason,
+  });
+  const defer = (reason: string): MaintenanceCurrentHead => ({
+    status: "deferred",
+    reason,
+  });
+  if (
+    q.currentReceiverIds === null ||
+    q.currentReceiverFunctions === null ||
+    q.currentPreparationExpenses === null ||
+    q.currentCost === null
+  )
+    return unknown("current_function_binding_unavailable");
+  const fort = input.playerView.servers.find((s) => s.id === q.targetServerId);
+  const fail = (): never => {
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      owner: "rules_contract",
+      legalActionTypes: input.legalActions.map((a) => a.type),
+      unresolvedActionIds: [candidate.actionId],
+      removalCondition:
+        "Bind current receiver-function prerequisites to the exact own root, fort ICE, HQ and StateVersion.",
+    });
+  };
+  const ownHqIce = input.playerView.own.gripOrHq
+    .filter((c) => c.known && c.type === "ice")
+    .map((c) => c.instanceId)
+    .sort();
+  const unrez =
+    fort?.ice.filter((c) => !c.rezzed).map((c) => c.instanceId) ?? [];
+  const same = (a: unknown, b: unknown) =>
+    JSON.stringify(a) === JSON.stringify(b);
+  const purposes: string[] = [];
+  let unresolved = false,
+    activationCredits = 0;
+  for (const f of q.currentReceiverFunctions) {
+    const receiver = fort?.root.find((c) => c.instanceId === f.cardInstanceId);
+    if (
+      !receiver?.known ||
+      receiver.owner !== "corp" ||
+      receiver.controller !== "corp" ||
+      receiver.definitionId !== f.definitionId ||
+      f.active !== (receiver.rezzed === true && receiver.maintenance !== true)
+    )
+      fail();
+    if (f.kind === "unknown") {
+      unresolved = true;
+      continue;
+    }
+    if (
+      f.kind === "hosted_credit_income" &&
+      f.hostedCredits !== Math.max(0, receiver!.counters?.bit ?? 0)
+    )
+      fail();
+    if (
+      f.kind === "fort_ice_swap" &&
+      (input.playerView.own.gripOrHq.some(
+        (c) => !c.known || c.type === undefined,
+      ) ||
+        fort?.ice.some((c) => !c.known) ||
+        !same(f.hqIceIds, ownHqIce) ||
+        !same(f.unrezzedFortIceIds, unrez))
+    )
+      fail();
+    const prerequisites =
+      f.kind === "hosted_credit_income"
+        ? f.hostedCredits > 0
+        : f.hqIceIds.length > 0 && f.unrezzedFortIceIds.length > 0;
+    const bound = supports.filter(
+      (s) =>
+        s.stateVersion === q.stateVersion && s.serverId === q.targetServerId,
+    );
+    const activation = bound
+      .filter((s) => s.sourceCardInstanceId === f.cardInstanceId)
+      .map((s) =>
+        input.legalActions.find(
+          (a) =>
+            a.actionId === s.actionId &&
+            a.expiresAtStateVersion === q.stateVersion,
+        ),
+      )
+      .find(
+        // This bounded support path admits only a current zero-click
+        // activation. A normal one-click repair/setup needs a separate typed
+        // resource route and remains unknown here; it is never made free.
+        (a) =>
+          a &&
+          a.side === "corp" &&
+          a.timingPoint === input.playerView.timingPoint &&
+          ["rez_card", "repair_card"].includes(a.type) &&
+          a.source === f.cardInstanceId &&
+          a.costs.every(
+            (c) =>
+              Object.keys(c).every((key) =>
+                ["clicks", "credits"].includes(key),
+              ) &&
+              (c.clicks === undefined || c.clicks === 0) &&
+              (c.credits === undefined ||
+                (Number.isSafeInteger(c.credits) && c.credits >= 0)),
+          ),
+      );
+    if (prerequisites && (f.active || activation)) {
+      purposes.push(f.cardInstanceId);
+      activationCredits +=
+        activation && !f.active
+          ? activation.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
+          : 0;
+    } else if (f.kind !== "fort_ice_swap" || bound.length > 0 || prerequisites)
+      unresolved = true;
+  }
+  if (!q.currentReceiverIds.length) return defer("no_current_receiver");
+  if (!purposes.length)
+    return unresolved
+      ? unknown("receiver_current_purpose_unresolved")
+      : defer(
+          "receiver_current_function_has_no_prerequisites_or_bound_support",
+        );
+  const credits =
+    q.currentPreparationExpenses.credits +
+    q.currentPreparationExpenses.remainingRezCredits +
+    activationCredits;
+  if (credits > input.playerView.own.credits)
+    return defer("current_preparation_not_funded");
+  const preparation = {
+    ...candidate,
+    costProfile: { ...candidate.costProfile, creditCost: credits },
+  };
+  if (
+    !corpCardRoutePreservesScoreReserve(
+      input,
+      preparation,
+      q.targetServerId,
+      scoreProjects,
+    ).preservesReserve
+  )
+    return defer("current_preparation_consumes_score_reserve");
+  if (
+    corpSpendConsumesKnownCentralRezReserve(
+      input,
+      allocation,
+      input.playerView.own.credits - credits,
+      input.playerView.own.clicks - q.currentCost.clicks,
+    )
+  )
+    return defer("current_preparation_consumes_central_rez_reserve");
+  // Existing Defense development milestones use progress1. Unknown later
+  // entry/Denial receives no additional benefit or value certificate.
+  return {
+    status: "admitted",
+    reason: "bound_current_receiver_function",
+    receiverIds: purposes,
+    value: 1,
+  };
+}

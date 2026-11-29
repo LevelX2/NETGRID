@@ -1,4 +1,5 @@
 import { assessMaintenancePreparation } from "../corp/defense/maintenance-preparation";
+import { maintenanceReceiverSupports } from "../corp/defense/maintenance-current-head";
 import { corpMaintenanceAccessDispositionEvidence } from "../corp/ambush/corp-maintenance-access";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpPunishPreparationConflictsScoreServer } from "../corp/punish/punish-preparation";
@@ -305,23 +306,23 @@ function contributeCorpActionDispositionForCandidate(
     candidate,
     domain.scoreProjects,
     domain.centralDefenseAllocation,
+    maintenanceReceiverSupports(input, domain),
   );
   if (
     maintenancePreparation &&
-    !maintenancePreparation.productive &&
+    maintenancePreparation.currentHead.status !== "admitted" &&
     // Unknown later protection does not reject a separately certified current
     // HQ conversion. The exact hand route is still checked by its own owner.
     !facts.corpExactOverflowHandConversionPlanOwnsCandidate(domain, candidate)
   ) {
     // A bound current refusal or known conditional comparison can defer this
     // setup bid. Neither classification certifies actual future entry/value.
-    (maintenancePreparation.unknown &&
-      !maintenancePreparation.currentSetupRejected
+    (maintenancePreparation.currentHead.status === "unknown"
       ? addUnknown
       : add)(
       candidate.actionId,
       "corp.defend_servers",
-      maintenancePreparation.evidenceCode,
+      `corp_maintenance_current_head:${maintenancePreparation.currentHead.reason}`,
     );
     return;
   }

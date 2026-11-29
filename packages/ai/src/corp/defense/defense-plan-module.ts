@@ -1,5 +1,9 @@
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
-import { readCurrentMaintenancePreparation } from "./maintenance-preparation";
+import { assessMaintenancePreparation } from "./maintenance-preparation";
+import {
+  maintenanceCurrentDomainFacts,
+  maintenanceReceiverSupports,
+} from "./maintenance-current-head";
 import { corpIceRezSupportEmptyTargetDispositionEvidence } from "./corp-defense-rez-support-facts";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
@@ -630,14 +634,21 @@ function defenseCandidates(
       )
         return false;
       if (signal.phase === "prepare_access_protection") {
-        const actual = readCurrentMaintenancePreparation(
+        const facts = maintenanceCurrentDomainFacts(
+          context.input,
+          context.domain,
+        );
+        const actual = assessMaintenancePreparation(
           context.input,
           candidate,
+          facts.scoreProjects,
+          facts.centralDefenseAllocation,
+          maintenanceReceiverSupports(context.input, facts),
         );
         return (
-          actual?.productive === true &&
+          actual?.currentHead.status === "admitted" &&
           actual.quote.actionId === candidate.actionId &&
-          actual.serverId === signal.serverId &&
+          actual.quote.targetServerId === signal.serverId &&
           candidate.sourceCardInstanceId === signal.sourceCardInstanceId
         );
       }

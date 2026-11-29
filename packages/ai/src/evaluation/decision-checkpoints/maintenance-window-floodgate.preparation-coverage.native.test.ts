@@ -97,7 +97,7 @@ function assessment(input: AiDecisionInput, action: LegalAction) {
     input,
     candidates.find((c) => c.actionId === action.actionId)!,
     [],
-  );
+  )?.futureAssessment;
 }
 
 it("covers the exact state-123 current rez offer without buying receiverless protection, then ends the turn through its real owner and replay", () => {
@@ -117,7 +117,7 @@ it("covers the exact state-123 current rez offer without buying receiverless pro
     productive: false,
     unknown: true,
     currentTargetsKnownEmpty: true,
-    value: 0,
+    conditionalDenial: { status: "not_valued" },
   });
   const decision = chooseAiAction(input),
     plan = decision.decisionDebug!.planFirstDecision!,
@@ -164,7 +164,7 @@ it.each(modes)(
       currentTargetsKnownEmpty: true,
       unknown: true,
       productive: false,
-      value: 0,
+      conditionalDenial: { status: "not_valued" },
     });
     const decision = chooseAiAction(input),
       selected = input.legalActions.find(
@@ -177,7 +177,7 @@ it.each(modes)(
 );
 
 it.each(modes)(
-  "keeps entry and future protection unevaluated when %s has a current receiver, independently of conditional price completeness",
+  "keeps future parent value unknown when %s has an income receiver and a known ICE-free conditional refusal",
   (mode) => {
     const { input, action } = setup(mode, true);
     expect(action.corpMaintenancePreparationQuote).toMatchObject({
@@ -186,9 +186,10 @@ it.each(modes)(
     });
     expect(assessment(input, action)).toMatchObject({
       currentTargetsKnownEmpty: false,
-      unknown: true,
+      unknown: false,
       productive: false,
-      value: 0,
+      conditionalDenial: { status: "not_valued" },
+      parentPotential: { status: "unknown" },
     });
   },
 );
@@ -197,6 +198,7 @@ it("rejects omission of a real receiver at the view-bound owner rather than pret
   const { input, action } = setup("rez", true);
   Object.assign(action.corpMaintenancePreparationQuote!, {
     currentReceiverIds: [],
+    currentReceiverFunctions: [],
   });
   if (action.corpMaintenancePreparationQuote!.complete)
     action.corpMaintenancePreparationQuote!.targets = [];

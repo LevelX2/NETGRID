@@ -159,7 +159,7 @@ function assess(input: AiDecisionInput, action: LegalAction) {
         .map((c) => [c.instanceId, c.definitionId!]),
     ),
   }).find((c) => c.actionId === action.actionId)!;
-  return assessMaintenancePreparation(input, c, []);
+  return assessMaintenancePreparation(input, c, [])?.futureAssessment;
 }
 
 it("conditionally installs then re-quotes and actually rezzes access protection for valuable hosted income", () => {

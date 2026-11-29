@@ -19,6 +19,7 @@ import { quoteCorpRootRezCost } from "../payment";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 import { knownMaintenanceSource } from "./visible-maintenance-access-quote";
 import { maintenanceEntryFacts } from "./maintenance-entry-facts";
+import { maintenanceReceiverFunctions } from "./maintenance-receiver-functions";
 import {
   maintenanceMatchingAccessUsesNormalCredits,
   maintenancePreparationBackgroundInvariant,
@@ -78,7 +79,7 @@ export function visibleMaintenancePreparationQuote(
     throw Error("maintenance_preparation_fort_unbound");
   const fort = state.corp.servers.find((s) => s.id === targetServerId);
   const frame = {
-    schemaVersion: "corp-maintenance-preparation-quote-v5" as const,
+    schemaVersion: "corp-maintenance-preparation-quote-v6" as const,
     visibility: "corp_private" as const,
     condition:
       "same_prepared_board_and_runner_cash_only_budget_on_matching_access" as const,
@@ -99,6 +100,10 @@ export function visibleMaintenancePreparationQuote(
     rootOrder: [...(fort?.root ?? [])],
     iceOrder: [...(fort?.ice ?? [])],
     currentReceiverIds: null as CardInstanceId[] | null,
+    currentReceiverFunctions:
+      null as CorpMaintenancePreparationQuote["currentReceiverFunctions"],
+    currentPreparationExpenses:
+      null as CorpMaintenancePreparationQuote["currentPreparationExpenses"],
     currentCost: null as { clicks: number; credits: number } | null,
   };
   const unavailable = (
@@ -167,8 +172,6 @@ export function visibleMaintenancePreparationQuote(
       ["asset", "upgrade"].includes(definitionFor(state, id).type),
   );
   frame.currentReceiverIds = receiverIds;
-  if (!maintenanceMatchingAccessUsesNormalCredits(state))
-    return unavailable("runner_payment_projection_required");
   if (
     !maintenancePreparationBackgroundInvariant(state, source.instanceId) ||
     Object.values(state.cardInstances).some(
@@ -191,7 +194,12 @@ export function visibleMaintenancePreparationQuote(
     spendCredits(ready, "corp", currentCost.credits);
     if (context === "install") {
       // A new fort has no existing target. Do not invent its future identity.
-      if (!fort)
+      if (!fort) {
+        frame.currentReceiverFunctions = [];
+        frame.currentPreparationExpenses = {
+          ...currentCost,
+          remainingRezCredits: 0,
+        };
         return {
           ...frame,
           complete: true,
@@ -207,6 +215,7 @@ export function visibleMaintenancePreparationQuote(
           },
           targets: [],
         };
+      }
       ready.corp.hq = ready.corp.hq.filter((id) => id !== source.instanceId);
       ready.corp.servers
         .find((s) => s.id === fort.id)!
@@ -233,6 +242,14 @@ export function visibleMaintenancePreparationQuote(
     return unavailable("preparation_not_funded");
   spendCredits(ready, "corp", remainingRezCredits);
   ready.cardInstances[source.instanceId]!.rezzed = true;
+  frame.currentReceiverFunctions = maintenanceReceiverFunctions(
+    ready,
+    targetServerId,
+    receiverIds,
+  );
+  frame.currentPreparationExpenses = { ...currentCost, remainingRezCredits };
+  if (!maintenanceMatchingAccessUsesNormalCredits(state))
+    return unavailable("runner_payment_projection_required");
   const availableCredits = (snapshot: GameState, id: CardInstanceId) => {
     const host: RunnerAccessTrashPaymentHost = {
       state: snapshot,

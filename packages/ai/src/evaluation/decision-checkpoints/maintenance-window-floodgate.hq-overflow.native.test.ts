@@ -90,10 +90,12 @@ it("uses the exact state-131 current installation for HQ reduction without claim
     expect(
       corpHqOverflowCandidateIsExactCurrentConversion(input, candidate),
     ).toBe(true);
-    expect(assessMaintenancePreparation(input, candidate, [])).toMatchObject({
+    expect(
+      assessMaintenancePreparation(input, candidate, [])?.futureAssessment,
+    ).toMatchObject({
       productive: false,
       unknown: true,
-      value: 0,
+      conditionalDenial: { status: "not_valued" },
       quote: { entryStatus: "not_evaluated" },
     });
   }
@@ -170,6 +172,9 @@ it("does not admit a zero-click current head as the one-click HQ conversion", ()
       clicks: 0,
       credits: 0,
     };
+    const expenses =
+      action.corpMaintenancePreparationQuote!.currentPreparationExpenses;
+    if (expenses) Object.assign(expenses, { clicks: 0, credits: 0 });
   }
   const projected = candidates(input);
   for (const action of heads(input)) {

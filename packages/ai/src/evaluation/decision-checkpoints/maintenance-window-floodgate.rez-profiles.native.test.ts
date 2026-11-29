@@ -81,7 +81,8 @@ function inspect(state: GameState, context = original.actorContext) {
     input,
     action,
     candidate,
-    assessment: assessMaintenancePreparation(input, candidate, [])!,
+    assessment: assessMaintenancePreparation(input, candidate, [])!
+      .futureAssessment,
   };
 }
 function execute(state: GameState, action: LegalAction) {
@@ -225,7 +226,7 @@ it("binds both exact245 fixed profiles with separate current/refill wallets and 
     ["c9", "end_turn", []],
   ]);
   expect(p.action.corpMaintenancePreparationQuote).toMatchObject({
-    schemaVersion: "corp-maintenance-preparation-quote-v5",
+    schemaVersion: "corp-maintenance-preparation-quote-v6",
     complete: true,
     entryFacts: {
       complete: true,
@@ -575,7 +576,7 @@ it("retains a score continuation reserve separately in every profile", () => {
       serverId: "r1",
       continuationReserve: { requiredCreditsBeforeNextCorpTurn: 30 },
     } as any,
-  ])!;
+  ])!.futureAssessment;
   expect(q.productive).toBe(false);
   expect(
     q.profileAdmissions,
@@ -971,9 +972,9 @@ it("accepts property-order permutations without altering conditional facts or Ac
   );
   expect(validMaintenanceEntryFacts(q.entryFacts)).toBe(true);
   expect(() => buildAiDecisionInputDto(p.input)).not.toThrow();
-  expect(assessMaintenancePreparation(p.input, p.candidate, [])).toEqual(
-    p.assessment,
-  );
+  expect(
+    assessMaintenancePreparation(p.input, p.candidate, [])?.futureAssessment,
+  ).toEqual(p.assessment);
 });
 
 it.each([94, 15])(

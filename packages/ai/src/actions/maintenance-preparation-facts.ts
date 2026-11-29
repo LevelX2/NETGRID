@@ -29,6 +29,33 @@ const price = (v: unknown) =>
   v.totalCost === v.baseCost + v.modifier &&
   integer(v.sourceContribution) &&
   typeof v.canTrash === "boolean";
+const receiverFunction = (v: unknown): boolean => {
+  if (!v || typeof v !== "object") return false;
+  const f = v as Record<string, unknown>;
+  const ids = (a: unknown) =>
+    Array.isArray(a) && a.every(text) && new Set(a).size === a.length;
+  return (
+    closed(f, [
+      "cardInstanceId",
+      "definitionId",
+      "active",
+      ...(f.kind === "fort_ice_swap"
+        ? ["kind", "unrezzedFortIceIds", "hqIceIds"]
+        : f.kind === "hosted_credit_income"
+          ? ["kind", "hostedCredits"]
+          : ["kind"]),
+    ]) &&
+    text(f.cardInstanceId) &&
+    integer(f.definitionId) &&
+    f.definitionId > 0 &&
+    typeof f.active === "boolean" &&
+    (f.kind === "unknown" ||
+      (f.kind === "hosted_credit_income" && integer(f.hostedCredits)) ||
+      (f.kind === "fort_ice_swap" &&
+        ids(f.unrezzedFortIceIds) &&
+        ids(f.hqIceIds)))
+  );
+};
 const frame = [
   "schemaVersion",
   "visibility",
@@ -49,6 +76,8 @@ const frame = [
   "rootOrder",
   "iceOrder",
   "currentReceiverIds",
+  "currentReceiverFunctions",
+  "currentPreparationExpenses",
   "currentCost",
   "complete",
 ];
@@ -104,7 +133,7 @@ export function validateMaintenancePreparationQuote(
           : undefined;
   if (
     !context ||
-    q.schemaVersion !== "corp-maintenance-preparation-quote-v5" ||
+    q.schemaVersion !== "corp-maintenance-preparation-quote-v6" ||
     q.visibility !== "corp_private" ||
     q.condition !==
       "same_prepared_board_and_runner_cash_only_budget_on_matching_access" ||
@@ -143,6 +172,27 @@ export function validateMaintenancePreparationQuote(
     return fail();
   if (
     (q.currentReceiverIds === null) !== (q.currentCost === null) ||
+    (q.currentReceiverFunctions === null) !==
+      (q.currentPreparationExpenses === null) ||
+    (q.currentPreparationExpenses !== null &&
+      (!closed(q.currentPreparationExpenses, [
+        "clicks",
+        "credits",
+        "remainingRezCredits",
+      ]) ||
+        !integer(q.currentPreparationExpenses.clicks) ||
+        !integer(q.currentPreparationExpenses.credits) ||
+        !integer(q.currentPreparationExpenses.remainingRezCredits) ||
+        q.currentPreparationExpenses.clicks !== q.currentCost?.clicks ||
+        q.currentPreparationExpenses.credits !== q.currentCost?.credits)) ||
+    (q.currentReceiverFunctions !== null &&
+      (!Array.isArray(q.currentReceiverFunctions) ||
+        q.currentReceiverFunctions.length !== q.currentReceiverIds?.length ||
+        q.currentReceiverFunctions.some(
+          (f, index) =>
+            !receiverFunction(f) ||
+            f.cardInstanceId !== q.currentReceiverIds?.[index],
+        ))) ||
     (q.currentReceiverIds !== null &&
       (q.runId !== null ||
         action.timingPoint !== "corp_action.main" ||
@@ -177,8 +227,12 @@ export function validateMaintenancePreparationQuote(
   if (q.complete === true) {
     if (
       q.currentReceiverIds === null ||
+      q.currentReceiverFunctions === null ||
+      q.currentPreparationExpenses === null ||
       !cost(q.repairCost) ||
       !integer(q.remainingRezCredits) ||
+      q.currentPreparationExpenses.remainingRezCredits !==
+        q.remainingRezCredits ||
       !integer(q.corpCreditsAfterPreparation) ||
       !integer(q.runnerCredits) ||
       !validMaintenanceEntryFacts(q.entryFacts) ||
