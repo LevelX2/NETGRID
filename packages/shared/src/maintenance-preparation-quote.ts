@@ -1,8 +1,21 @@
 import type { CardDefinitionId, CardInstanceId, RunId } from "./index";
 import type { CorpAccessTrashPrice } from "./maintenance-access-quote";
 import type { MaintenanceEntryFacts } from "./maintenance-entry-facts";
+export type CorpMaintenanceReceiverFunction = {
+  cardInstanceId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  active: boolean;
+} & (
+  | { kind: "hosted_credit_income"; hostedCredits: number }
+  | {
+      kind: "fort_ice_swap";
+      unrezzedFortIceIds: CardInstanceId[];
+      hqIceIds: CardInstanceId[];
+    }
+  | { kind: "unknown" }
+);
 export type CorpMaintenancePreparationFrame = {
-  schemaVersion: "corp-maintenance-preparation-quote-v5";
+  schemaVersion: "corp-maintenance-preparation-quote-v6";
   visibility: "corp_private";
   condition: "same_prepared_board_and_runner_cash_only_budget_on_matching_access";
   projectionScope: "conditional_access_prices_and_static_entry_facts";
@@ -24,6 +37,15 @@ export type CorpMaintenancePreparationFrame = {
    * visibility, source contract, current window or payment is not certified.
    * This is not a future access, entry or protection-value certificate. */
   currentReceiverIds: CardInstanceId[] | null;
+  /** Current own functional prerequisites, independent of future entry/value. */
+  currentReceiverFunctions: CorpMaintenanceReceiverFunction[] | null;
+  /** Exact current preparation, including source activation. Independent of
+   * the later Runner payment and entry projections; null means unproven. */
+  currentPreparationExpenses: {
+    clicks: number;
+    credits: number;
+    remainingRezCredits: number;
+  } | null;
   /** Current offered action cost, present only with the current receiver proof. */
   currentCost: { clicks: number; credits: number } | null;
 };

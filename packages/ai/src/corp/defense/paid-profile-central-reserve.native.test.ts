@@ -61,7 +61,8 @@ function inspect(state: GameState) {
   return {
     input,
     action,
-    assessment: assessMaintenancePreparation(input, candidate, [], allocation)!,
+    assessment: assessMaintenancePreparation(input, candidate, [], allocation)!
+      .futureAssessment,
   };
 }
 

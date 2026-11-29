@@ -73,7 +73,8 @@ function inspect(state: GameState, context = original.actorContext) {
     input,
     action,
     candidate,
-    assessment: assessMaintenancePreparation(input, candidate, [])!,
+    assessment: assessMaintenancePreparation(input, candidate, [])!
+      .futureAssessment,
   };
 }
 function execute(state: GameState, action: LegalAction) {
@@ -212,7 +213,7 @@ it("binds the physical257 offers and the mandatory ETR minimum, retains both poo
     ["c9", []],
   ]);
   expect(p.action.corpMaintenancePreparationQuote).toMatchObject({
-    schemaVersion: "corp-maintenance-preparation-quote-v5",
+    schemaVersion: "corp-maintenance-preparation-quote-v6",
     complete: true,
     entryFacts: {
       complete: true,
@@ -425,7 +426,7 @@ it("retains a cheaper damage-taking alternative rather than treating one volunta
 });
 
 it.each([8, 9, 10])(
-  "retains the unmodeled receiver value at cash=%s even with a complete conditional entry budget",
+  "retains unknown future receiver value at cash=%s while deferring its closed currently functionless head",
   (cash) => {
     const state = structuredClone(original.state);
     state.runner.credits = cash;
@@ -448,9 +449,13 @@ it.each([8, 9, 10])(
         ],
       },
     });
-    expect(() => chooseAiAction(p.input)).toThrow(
-      "missing_plan_module_coverage",
-    );
+    expect(
+      assessMaintenancePreparation(p.input, p.candidate, [])?.currentHead,
+    ).toMatchObject({
+      status: "deferred",
+      reason: "receiver_current_function_has_no_prerequisites_or_bound_support",
+    });
+    choose(p, "corp.complete_turn", "end_turn");
   },
 );
 it("does not include a lethal cheap damage alternative when the public remaining hand is empty", () => {

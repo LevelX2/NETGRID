@@ -1,4 +1,5 @@
 import { parseRunIdToken } from "@netgrid/shared";
+import { fortIceSwapPrerequisites } from "./fort-ice-swap-prerequisites";
 import type {
   CardInstance,
   CardInstanceId,
@@ -108,15 +109,13 @@ export function buildHqIceSwapRunActions(
   server: CorpServer,
 ): LegalAction[] {
   if (run.attackedServerId !== server.id) return [];
-  const hqIceIds = host.state.corp.hq
-    .filter((cardId) => host.cards.definitionFor(cardId).type === "ice")
-    .sort();
+  const { hqIceIds, unrezzedIceTargets } = fortIceSwapPrerequisites(
+    host.state,
+    server,
+    (id) => host.cards.definitionFor(id).type,
+  );
   if (hqIceIds.length === 0) return [];
   const used = new Set(run.hqIceSwapUsedSourceIdsThisRun ?? []);
-  const unrezzedIceTargets = server.ice
-    .map((cardId, iceIndex) => ({ cardId, iceIndex }))
-    .filter(({ cardId }) => !host.cards.cardInstanceFor(cardId).rezzed)
-    .sort((left, right) => left.iceIndex - right.iceIndex);
   if (unrezzedIceTargets.length === 0) return [];
   return server.root
     .slice()
@@ -687,9 +686,11 @@ export function startHqIceSwapChoice(
   const targetInstance = host.cards.cardInstanceFor(targetIceId);
   if (targetInstance.rezzed)
     throw new Error("HQ Ice Swap darf nur unrezzed ICE austauschen.");
-  const hqIceIds = host.state.corp.hq
-    .filter((cardId) => host.cards.definitionFor(cardId).type === "ice")
-    .sort();
+  const { hqIceIds } = fortIceSwapPrerequisites(
+    host.state,
+    server,
+    (id) => host.cards.definitionFor(id).type,
+  );
   if (hqIceIds.length === 0)
     throw new Error("In HQ liegt kein ICE fuer HQ Ice Swap.");
   if (host.state.pendingChoice)

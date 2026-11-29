@@ -68,7 +68,8 @@ function prepared(state = structuredClone(f.state)) {
     state,
     actor,
     action,
-    assessment: assessMaintenancePreparation(actor, candidate, [])!,
+    assessment: assessMaintenancePreparation(actor, candidate, [])!
+      .futureAssessment,
   };
 }
 function candidateFor(
@@ -136,7 +137,7 @@ it("quotes the original245 prices/current offers and preserves the same owners w
     entryStatus: "conditional_model_evaluated",
     currentSetupRejected: true,
     currentTargetsKnownEmpty: false,
-    value: 0,
+    conditionalDenial: { status: "not_valued" },
   });
   // Observation only: the existing aggregator's result is passed through unchanged.
   const original = contributions.collectCorpActionDispositions,
@@ -204,7 +205,7 @@ it("does not turn an initial price denial into positive protection when entry le
     evidenceCode: expect.stringContaining(
       "conditional_no_new_trash_denial_after_entry",
     ),
-    value: 0,
+    conditionalDenial: { status: "not_valued" },
   });
   expect(chooseAiAction(p.actor).actionId).not.toBe(p.action.actionId);
 });

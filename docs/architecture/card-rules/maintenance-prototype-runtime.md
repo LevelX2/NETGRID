@@ -58,7 +58,8 @@ Vorbereitung ist ausschließlich eine Bedingungsquote für dasselbe vorbereitete
 Board und dasselbe normale Runner-Creditbudget bei einem passenden Zugriff.
 Es werden keine zukünftigen Aktionen oder Zugriffe erzeugt. Die passive und
 aufgelöste Preisberechnung verwenden denselben Engine-Owner. Die positive
-Schutzbewertung bleibt auf ICE-freies Einkommen begrenzt. Der davon unabhängige
+bedingte Denialbewertung bleibt auf nachgewiesene Einkommensexposition begrenzt.
+Der davon unabhängige
 bedingte Preis verlangt keine Fort-Erreichbarkeit, aber einen vollständig
 geprüften Zahlungsweg und geschlossene Hintergrundformen.
 
@@ -76,7 +77,7 @@ Pool ohne Testset bleibt unverändert. Installation, Rez, aktuelle Wartung,
 Decline und bezahlte Reparatur erhalten eigene native Nachweise. Der begrenzte
 Vorbereitungsschnitt bleibt bei seinen ausdrücklichen unavailable-Grenzen.
 
-Die private Vorbereitungsquote v5 enthält einen getrennten aktuellen
+Die private Vorbereitungsquote v6 enthält einen getrennten aktuellen
 Empfängernachweis samt Kostenbindung. Eine verifizierte leere Empfängerliste
 erlaubt dem bestehenden Defense-Owner, Installation, Rez oder Reparatur ohne
 aktuellen Schutzempfänger aufzuschieben. Sie behauptet weder einen bekannten
@@ -85,6 +86,27 @@ kann weiterhin `complete:false` sein. `null` ist kein Leerbeleg: Hidden-Sicht,
 unbekannter Quellvertrag, ungültiges Fenster oder unbelegte aktuelle Kosten
 verhindern den aktuellen Nachweis. Die eigene PlayerView bindet seine
 Vollständigkeit an die tatsächliche Root; Selbstschutz bleibt ausgeschlossen.
+
+Aktuelle Funktionsvoraussetzungen und `currentPreparationExpenses` sind vom
+bedingten Zukunftspreis unabhängig. Sie werden erst nach einem geschlossenen
+aktuellen Übergangsbeleg samt vollständig bezahlter Quellaktivierung geliefert.
+Die begrenzten Funktionswitnesses sind tatsächlich aktive gehostete
+Einkommensfunktion und die geschlossene Fort-ICE-Tauschfunktion. Deren eigene
+HQ-/Fort-Voraussetzungen verwenden denselben reinen Owner wie echtes Angebot
+und Resolver. Eine unbekannte aktuelle Mechanik erhält keinen Ersatzbeleg;
+eine unvollständige spätere Runner-Zahlungsquote kann einen bereits belegten
+aktuellen Funktionsnachweis hingegen behalten. Alle Fakten bleiben privat.
+
+Der Defenseowner trennt `currentHead` und `futureAssessment`: Ein konkreter
+aktiver oder durch exakten nullklickigen, aktuell gebundenen Portfolio-Support
+aktivierbarer Empfängerzweck kann mit unbekanntem späterem Denial konkurrieren.
+Fehlt bei der geschlossenen einzelnen Tauschfunktion eine nutzbare aktuelle
+Voraussetzung und jeder gebundene Setup-Support, darf ausschließlich dieser
+aktuelle Kopf zurückgestellt werden. Root-Präsenz, unbekannte Familie oder ein
+Fähigkeitsfeld genügen weder als Zweck noch als Irrelevanzbeweis.
+`parentPotential` bleibt ausdrücklich `unknown`. Klickende Setup-/Reparaturrouten
+ohne Ressourcenbindung bleiben offen; es entstehen weder Gratissupport noch
+ein neuer hoher Entwicklungsbonus. Score- und Zentralreserven gelten weiter.
 
 Der vollständige Preisteil ist in
 `conditional_access_prices_and_static_entry_facts` ausdrücklich getrennt;

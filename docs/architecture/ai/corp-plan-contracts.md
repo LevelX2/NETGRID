@@ -1494,15 +1494,49 @@ Ausschluss kann diesen aktuellen Vorbereitungskopf aufschieben; er ist kein
 allgemeiner zukünftiger Schutzwert null. Anfangsguthaben allein genügt bei ICE
 auch dann nicht, wenn beide Preise zunächst bezahlbar sind: Nach dem Eintritt
 kann erst ein neuer Ausschluss entstehen. Eine unbekannte Eintrittsbewertung
-wird deshalb nicht durch diesen alten Vergleich ersetzt. Ein positives Signal
-verlangt weiterhin eine bekannte Einkommensexposition, ausreichende Reserven
-und den zusätzlichen bedingten Zahlungs-Ausschluss. Andere Empfängerwerte,
+wird deshalb nicht durch diesen alten Vergleich ersetzt. Eine positive bedingte
+Denialbewertung verlangt weiterhin eine bekannte Einkommensexposition,
+ausreichende Reserven und den zusätzlichen bedingten Zahlungs-Ausschluss. Andere Empfängerwerte,
 weitere Einnahmen, Handkarten und tatsächlich gewählte Runs bleiben offen.
 Die bestehende engere ICE-freie Bewertung bleibt erhalten. Reparatursemantik und aktuelle
 Kosten stammen unabhängig von der Preisvollständigkeit aus dem gebundenen
 aktuellen Engine-Receipt. Sie ersetzen nur die konkrete unbelegte primitive
 Reparatursemantik; fremde Projektionslücken oder blockierte Aktionen bleiben
 erhalten. Die Turnprojektion endet auch dabei an der Engine-Beobachtungsgrenze.
+
+Defense trennt den typisierten `currentHead` von `futureAssessment`. Ein exakt
+bezahlbarer aktueller Schutzschritt mit endlichem, an eigene Empfängerkarte,
+Fort und StateVersion gebundenem Zweck darf regulär konkurrieren, auch wenn
+späterer Eintritt oder Denial unbekannt bleibt. Bloße Root-Präsenz und ein
+deklariertes Fähigkeitsfeld liefern diesen Zweck nicht. Die private Enginequote
+v6 belegt dafür getrennt die aktuelle Funktionsfamilie, ihre tatsächlichen
+Voraussetzungen und die vollständigen aktuellen Vorbereitungskosten. Ein
+unbekannter aktueller Übergang liefert keinen solchen Funktionsnachweis.
+Unbekannte spätere Runner-Zahlung oder die unveränderte V5-Entry-Unverfügbarkeit
+entwerten einen unabhängig belegten aktuellen Zweck dagegen nicht.
+
+Belegte aktive Einkommensfunktion mit vorhandenen gehosteten Credits oder eine
+geschlossene Fort-ICE-Tauschfunktion mit tatsächlich vorhandener unrezzter
+Fort-ICE und eigener HQ-ICE sind begrenzte aktuelle Zwecke. Die Voraussetzungen
+der Tauschfunktion kommen aus demselben Engineowner wie Angebot und Resolver.
+Eine inaktive, sonst aktuell nutzbare Empfängerfunktion benötigt eine bereits
+gebundene aktuelle Defense-/Economy-Supportaktion. Der begrenzte Supportpfad
+erfasst nur nullklickige Rez-/Reparaturschritte mit exakten Creditkosten;
+klickende Reparatur oder weiterer Setup ohne eigene typisierte Ressourcenroute
+bleiben `unknown`. Normal erzeugte Supportsignale werden vor der
+Maintenance-Discovery gelesen; ein Schutzsignal bezeugt sich nicht selbst.
+
+Fehlt bei einer ausschließlich geschlossenen Tauschfunktion eine aktuelle
+nutzbare Voraussetzung und existiert kein gebundener Setup-Support am Fort,
+darf genau der gegenwärtige Kopf `deferred`/`explicitly_nonproductive` sein.
+Andere oder unmodellierte Familien bleiben `unknown`. `parentPotential` ist
+ausdrücklich unbekannt; auch eine bekannte begrenzte bedingte Refusal behauptet
+keinen zukünftigen Parentwert null. Aktuelle Zwecke erhalten den bestehenden
+Defense-Entwicklungsfortschritt, keinen pauschalen Denialbonus. Die bisherige
+bekannte positive bedingte Bewertung behält ihre eigene Skala. Vorbereitung
+und Support müssen dieselben Score- und Zentralreserven erhalten und Quelle,
+Fort, Root-/ICE-Reihenfolge, Kosten und StateVersion exakt binden. Der bestehende
+Completionowner schließt erst nach den tatsächlichen aktuellen Dispositionen.
 
 Bei der Security-Purge-Zielwahl gehört eine bereits aufgedeckte, demnächst
 offen in Archives liegende Gewinnagenda zur Verteidigungsentscheidung. Die

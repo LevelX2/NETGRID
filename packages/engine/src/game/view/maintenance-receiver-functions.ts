@@ -1,0 +1,73 @@
+import type {
+  CardInstanceId,
+  CorpMaintenanceReceiverFunction,
+  GameState,
+} from "@netgrid/shared";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { fortIceSwapPrerequisites } from "../run/fort-ice-swap-prerequisites";
+import { definitionFor } from "../state/card-server-lookup";
+import {
+  creditLifecycle,
+  unchangedMaintenancePreparationRunWindow,
+} from "./maintenance-matching-access-proof";
+
+export function maintenanceReceiverFunctions(
+  state: GameState,
+  serverId: string,
+  ids: readonly CardInstanceId[],
+): CorpMaintenanceReceiverFunction[] {
+  const server = state.corp.servers.find((s) => s.id === serverId);
+  if (!server && ids.length) throw Error("maintenance_receiver_fort_unbound");
+  return ids.map((id) => {
+    const card = state.cardInstances[id]!;
+    const impl = cardImplementationForDefinitionId(card.definitionId);
+    const base = {
+      cardInstanceId: id,
+      definitionId: card.definitionId,
+      active: card.rezzed === true && card.maintenance !== true,
+    };
+    if (
+      impl?.lifecycle &&
+      creditLifecycle(impl.lifecycle) &&
+      impl.lifecycle.start_of_corp_turn?.some((hook) =>
+        hook.effects.some(
+          (effect) =>
+            effect.kind === "take_hosted_credits" &&
+            effect.amount !== undefined &&
+            effect.amount > 0,
+        ),
+      )
+    ) {
+      return {
+        ...base,
+        kind: "hosted_credit_income" as const,
+        hostedCredits: Math.max(0, card.counters?.bit ?? 0),
+      };
+    }
+    // Only this closed single-function family proves missing prerequisites.
+    // Additional or unknown mechanics may still supply another useful purpose.
+    if (
+      impl &&
+      Object.keys(impl).every((key) =>
+        ["cardDefinitionId", "fortRunWindows"].includes(key),
+      ) &&
+      impl.fortRunWindows?.length === 1 &&
+      impl.fortRunWindows.every(unchangedMaintenancePreparationRunWindow)
+    ) {
+      const current = fortIceSwapPrerequisites(
+        state,
+        server!,
+        (cardId) => definitionFor(state, cardId).type,
+      );
+      return {
+        ...base,
+        kind: "fort_ice_swap" as const,
+        unrezzedFortIceIds: current.unrezzedIceTargets.map(
+          (target) => target.cardId,
+        ),
+        hqIceIds: current.hqIceIds,
+      };
+    }
+    return { ...base, kind: "unknown" as const };
+  });
+}

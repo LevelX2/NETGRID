@@ -1,4 +1,7 @@
-import type { AiDecisionInput } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  CorpMaintenancePreparationQuote,
+} from "@netgrid/shared";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -12,13 +15,18 @@ import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support"
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
 import { maintenanceEntryMatchesActor } from "./maintenance-entry-binding";
 import {
+  assessMaintenanceCurrentHead,
+  type MaintenanceCurrentHead,
+  type MaintenanceReceiverSupport,
+} from "./maintenance-current-head";
+import {
   assessStaticEntryBudget,
   type StaticEntryBudgetAssessment,
 } from "../../run-analysis/static-entry-budget";
 
 /** The same Defense owner evaluates all current preparation heads. The quote
  * is conditional, never evidence that a future run/access will occur. */
-export function readCurrentMaintenancePreparation(
+function readConditionalMaintenancePreparation(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[] = [],
@@ -129,7 +137,13 @@ export function readCurrentMaintenancePreparation(
     serverId: q.targetServerId,
     quote: q,
     evidenceCode: `corp_maintenance_preparation_${currentTargetsKnownEmpty ? "no_current_receiver" : reason}:${q.targetServerId}:${q.actionId}`,
-    value: productive ? 100 : 0,
+    conditionalDenial: productive
+      ? { status: "known_positive" as const, orderingValue: 100 }
+      : { status: "not_valued" as const },
+    parentPotential: {
+      status: "unknown" as const,
+      reason: "future_run_choice_and_parent_value_not_evaluated" as const,
+    },
   });
   if (!q.complete) return result(false, `unresolved_${q.reason}`);
   const visibleRig = view.opponent.rig;
@@ -308,18 +322,55 @@ export function readCurrentMaintenancePreparation(
   });
 }
 
+export type MaintenanceFutureAssessment = NonNullable<
+  ReturnType<typeof readConditionalMaintenancePreparation>
+>;
+export type MaintenancePreparationAssessment = {
+  quote: CorpMaintenancePreparationQuote;
+  currentHead: MaintenanceCurrentHead;
+  futureAssessment: MaintenanceFutureAssessment;
+};
+
 export function assessMaintenancePreparation(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[],
   allocation?: CorpCentralDefenseAllocation,
-) {
-  return readCurrentMaintenancePreparation(
+  supports: readonly MaintenanceReceiverSupport[] = [],
+): MaintenancePreparationAssessment | undefined {
+  const futureAssessment = readConditionalMaintenancePreparation(
     input,
     candidate,
     scoreProjects,
     allocation,
   );
+  if (!futureAssessment) return;
+  let currentHead = assessMaintenanceCurrentHead(
+    input,
+    candidate,
+    futureAssessment.quote,
+    scoreProjects,
+    allocation,
+    supports,
+  );
+  if (
+    currentHead.status !== "deferred" &&
+    futureAssessment.quote.currentReceiverFunctions !== null &&
+    futureAssessment.quote.currentReceiverFunctions.every(
+      (f) => f.kind !== "unknown",
+    ) &&
+    futureAssessment.currentSetupRejected &&
+    !futureAssessment.unknown
+  )
+    currentHead = {
+      status: "deferred",
+      reason: `known_conditional_refusal:${futureAssessment.evidenceCode}`,
+    };
+  return {
+    quote: futureAssessment.quote,
+    currentHead,
+    futureAssessment,
+  };
 }
 
 export function maintenancePreparationSignal(
@@ -327,19 +378,16 @@ export function maintenancePreparationSignal(
   candidate: ActionSemanticCandidate,
   scoreProjects: readonly CorpScoreProjectSignal[],
   allocation: CorpCentralDefenseAllocation | undefined,
+  supports: readonly MaintenanceReceiverSupport[] = [],
 ): CorpGenericDefenseSignal | undefined {
   const assessment = assessMaintenancePreparation(
     input,
     candidate,
     scoreProjects,
     allocation,
+    supports,
   );
-  if (
-    !assessment?.productive ||
-    assessment.unknown ||
-    !assessment.quote.complete
-  )
-    return;
+  if (!assessment || assessment.currentHead.status !== "admitted") return;
   const q = assessment.quote;
   return {
     kind: "generic",
@@ -350,7 +398,10 @@ export function maintenancePreparationSignal(
     sourceCardInstanceId: q.sourceCardInstanceId,
     actionIds: [q.actionId],
     urgent: false,
-    value: assessment.value,
-    evidenceCode: assessment.evidenceCode,
+    value:
+      assessment.futureAssessment.conditionalDenial.status === "known_positive"
+        ? assessment.futureAssessment.conditionalDenial.orderingValue
+        : assessment.currentHead.value,
+    evidenceCode: `corp_maintenance_current_head:${assessment.currentHead.reason}:${q.targetServerId}:${q.actionId}`,
   };
 }

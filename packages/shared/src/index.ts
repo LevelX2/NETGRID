@@ -7630,6 +7630,7 @@ export {
 export type {
   CorpMaintenancePreparationQuote,
   CorpMaintenancePreparationFrame,
+  CorpMaintenanceReceiverFunction,
 } from "./maintenance-preparation-quote";
 export {
   maintenanceEntryRigBasis,

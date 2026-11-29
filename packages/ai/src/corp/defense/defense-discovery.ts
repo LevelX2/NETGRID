@@ -1,6 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { encounterStrengthInstallSignal } from "./encounter-strength-preparation";
-import { maintenancePreparationSignal } from "./maintenance-preparation";
 import { buildCorpRezDefenseSignals } from "./defense-rez-discovery";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpProgramTrashDefenseSignals } from "./program-trash-signal";
@@ -155,13 +154,6 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
-        const maintenance = maintenancePreparationSignal(
-          input,
-          candidate,
-          scoreProjects,
-          centralDefenseAllocation,
-        );
-        if (maintenance) return [maintenance];
         const encounterStrength = encounterStrengthInstallSignal(
           input,
           candidate,

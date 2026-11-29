@@ -49,7 +49,10 @@ const emptyTrash = (v: unknown) =>
   v.kind === "trash_source_when_empty" &&
   v.source === "source" &&
   v.visibility === "public";
-function creditLifecycle(v: unknown, startOfCorpTurnActive = true): boolean {
+export function creditLifecycle(
+  v: unknown,
+  startOfCorpTurnActive = true,
+): boolean {
   if (v === undefined) return true;
   if (
     !fields(

@@ -58,7 +58,8 @@ function prepared(state = structuredClone(f.state)) {
     input,
     action,
     candidate,
-    assessment: assessMaintenancePreparation(input, candidate, [])!,
+    assessment: assessMaintenancePreparation(input, candidate, [])!
+      .futureAssessment,
   };
 }
 function execute(state: GameState, action: LegalAction) {
@@ -139,7 +140,9 @@ it("covers the physical234 source/receiver/price using inactive stolen-agenda li
       actionId: p.action.actionId,
       ownerModuleId: "corp.defend_servers",
       disposition: "explicitly_nonproductive",
-      evidenceCode: expect.stringContaining("conditional_no_new_trash_denial"),
+      evidenceCode: expect.stringContaining(
+        "receiver_current_function_has_no_prerequisites_or_bound_support",
+      ),
     }),
   );
   for (const id of ["cp.c3k5.hq.c3k5", "cp.c3bp.r1.c3bp"])
