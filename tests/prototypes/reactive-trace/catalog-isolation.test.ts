@@ -58,9 +58,13 @@ it("does not admit 644 to ordinary discovery, Engine, capabilities, hints or sup
     GENERATED_CARD_SPECS.some((s) => s.identity.cardDefinitionId === 644),
   ).toBe(false);
   expect(
-    GENERATED_CARD_SPEC_SOURCE_REFS.some((s) => s.cardDefinitionId === 644),
+    GENERATED_CARD_SPEC_SOURCE_REFS.map((s) => s.cardDefinitionId),
+  ).not.toContain(644);
+  expect(
+    CARD_CAPABILITY_IDS.some(
+      (capability) => capability !== null && capability[0] === 644,
+    ),
   ).toBe(false);
-  expect(CARD_CAPABILITY_IDS.some(([id]) => id === 644)).toBe(false);
   expect(CARD_DEFINITIONS_BY_ID[644]).toBeUndefined();
   expect(
     cardSupportAiSupportedData.scenarios.some((s) =>
