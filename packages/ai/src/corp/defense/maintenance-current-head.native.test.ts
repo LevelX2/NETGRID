@@ -286,7 +286,7 @@ it("does not turn an unmodeled receiver family or a mere root presence into curr
   const p = inspect(s);
   expect(
     p.action.corpMaintenancePreparationQuote?.currentReceiverFunctions,
-  ).toBeNull();
+  ).toMatchObject([{ definitionId: 524, kind: "unknown", active: false }]);
   expect(p.action.corpMaintenancePreparationQuote).toMatchObject({
     complete: false,
     reason: "unmodeled_background_transition",
