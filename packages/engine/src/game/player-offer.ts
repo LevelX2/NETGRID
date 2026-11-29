@@ -136,6 +136,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         choiceRequirements,
         payload,
         runnerMaintenanceHandRepairQuote: _runnerMaintenanceHandRepairQuote,
+        runnerEncounterIceStrengthQuote: _runnerEncounterIceStrengthQuote,
         runnerProgramSwapQuote: _runnerProgramSwapQuote,
         corpScoreRecoveryQuote: _corpScoreRecoveryQuote,
         corpMaintenanceAccessQuote: _corpMaintenanceAccessQuote,

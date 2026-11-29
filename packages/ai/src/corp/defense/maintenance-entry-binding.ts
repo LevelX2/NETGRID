@@ -89,6 +89,7 @@ export function maintenanceEntryMatchesActor(
         breakerInstanceId: card.instanceId,
         breakerStrength: card.strength,
         iceDefinitionId: ice.definitionId,
+        outerIceCount: ice.runQuote.outerIceCount,
         iceInstanceId: ice.instanceId,
         iceSubtypes: ice.subtypes,
         subroutines: ice.runQuote.subroutines,

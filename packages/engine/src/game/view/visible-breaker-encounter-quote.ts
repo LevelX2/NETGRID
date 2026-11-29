@@ -8,7 +8,7 @@ import {
   icebreakerAbilitiesForDefinition,
   type RuntimeIcebreakerAbility,
 } from "../../ability-engine/icebreaker-abilities";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebreaker-encounter-strength";
 
 export type VisibleBreakerConsequence =
   | {
@@ -111,6 +111,7 @@ export function visibleBreakerEncounterQuote(params: {
   selectedSubtype?: string;
   iceDefinitionId: CardDefinitionId;
   iceInstanceId?: string;
+  outerIceCount?: number | undefined;
   iceSubtypes?: readonly string[];
   subroutines?: readonly VisibleEffectiveSubroutine[];
   randomRunStrengthState?:
@@ -123,6 +124,8 @@ export function visibleBreakerEncounterQuote(params: {
 }): VisibleBreakerEncounterQuote | undefined {
   const coverage = visibleBreakerCoverageQuote(params);
   if (!coverage) return undefined;
+  const currentStrength = effectiveStrength(params);
+  if (currentStrength === undefined) return undefined;
   const { breakOptions, coverageStatus } = coverage;
   const abilities = icebreakerAbilitiesForDefinition(
     CARD_DEFINITIONS_BY_ID[params.breakerDefinitionId]!,
@@ -163,7 +166,7 @@ export function visibleBreakerEncounterQuote(params: {
   return {
     breakerInstanceId: params.breakerInstanceId,
     ...(params.iceInstanceId ? { iceInstanceId: params.iceInstanceId } : {}),
-    effectiveStrength: effectiveStrength(params),
+    effectiveStrength: currentStrength,
     pumpOptions,
     breakOptions,
     coverageStatus,
@@ -289,17 +292,16 @@ function effectiveStrength(params: {
   breakerStrength: number;
   selectedTargetCardId?: CardInstanceId;
   iceInstanceId?: string;
-}): number {
-  const bonus = cardImplementationForDefinitionId(
+  iceSubtypes?: readonly string[];
+  outerIceCount?: number | undefined;
+}): number | undefined {
+  const bonus = icebreakerEncounterStrengthFromFacts(
     params.breakerDefinitionId,
-  )?.icebreakerEncounterStrengthBonus;
-  return (
-    Math.floor(params.breakerStrength) +
-    (bonus?.kind === "against_selected_installed_ice" &&
-    params.selectedTargetCardId === params.iceInstanceId
-      ? bonus.amount
-      : 0)
+    params,
   );
+  return bonus === undefined
+    ? undefined
+    : Math.floor(params.breakerStrength) + bonus;
 }
 
 function breakAbilityMatches(

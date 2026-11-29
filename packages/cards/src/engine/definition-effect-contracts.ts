@@ -369,7 +369,7 @@ export type DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation = {
 
 export type AddCurrentEncounterIceStrengthEffectImplementation = {
   kind: "add_current_encounter_ice_strength";
-  target: "encountered_ice_on_source_fort";
+  target: "encountered_ice_on_source_fort" | "encountered_ice";
   amount: number;
   expires: "encounter_end";
   visibility: Extract<EventVisibilityClass, "public">;

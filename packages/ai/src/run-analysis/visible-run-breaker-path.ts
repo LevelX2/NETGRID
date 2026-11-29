@@ -1,7 +1,10 @@
 import { projectBreakerCreditPayment } from "./visible-run-credit-budget";
 import { subtypeKey } from "./visible-run-subtype-key";
 export { subtypeKey } from "./visible-run-subtype-key";
-import { planningCardFactsByDefinitionId, type CardPlanningFacts } from "@netgrid/cards/planning";
+import {
+  planningCardFactsByDefinitionId,
+  type CardPlanningFacts,
+} from "@netgrid/cards/planning";
 import {
   type CardDefinitionId,
   type VisibleCard,
@@ -11,6 +14,7 @@ import {
 import {
   traceBaseLinkCardImplementationQuotesForDefinition,
   visibleBreakerEncounterQuote,
+  visibleBreakerCoverageQuote,
 } from "@netgrid/engine";
 import { breakerCardBlocksAccessReachability } from "../breaker-ontology-consumer";
 import type {
@@ -574,6 +578,7 @@ export function structuredBreakerAssessment(params: {
     definitionId?: number;
     subtypes?: string[];
     strength?: number;
+    effectiveRunQuote?: VisibleCard["effectiveRunQuote"];
   };
   subroutineCount: number;
   subroutines?: readonly VisibleEffectiveSubroutine[];
@@ -623,6 +628,7 @@ export function structuredBreakerAssessment(params: {
       : {}),
     ...(randomRunStrengthState ? { randomRunStrengthState } : {}),
     iceDefinitionId: params.ice.definitionId,
+    outerIceCount: params.ice.effectiveRunQuote?.outerIceCount,
     ...(params.ice.instanceId ? { iceInstanceId: params.ice.instanceId } : {}),
     ...(params.ice.subtypes ? { iceSubtypes: params.ice.subtypes } : {}),
     ...(params.subroutines ? { subroutines: params.subroutines } : {}),
@@ -745,11 +751,7 @@ export function structuredBreakerAssessment(params: {
     minimumRoll === 0 &&
     unresolvedStrength !== undefined &&
     unresolvedStrength.maximumStrength >= iceStrength;
-  if (
-    effectiveStrength < iceStrength &&
-    !pumpOption &&
-    !randomStrengthCanCover
-  )
+  if (effectiveStrength < iceStrength && !pumpOption && !randomStrengthCanCover)
     return undefined;
   const pumpStrengthAmount = pumpOption?.option.strengthGain ?? 0;
   const requiredPumps = pumpOption?.uses ?? 0;
@@ -798,7 +800,9 @@ export function structuredBreakerAssessment(params: {
     ...(dependsOnRandomBreakAttempt
       ? { conditionalAccessReason: "probabilistic_breaker_route" as const }
       : {}),
-    ...(unresolvedStrength && minimumRoll === 0 && effectiveStrength < iceStrength
+    ...(unresolvedStrength &&
+    minimumRoll === 0 &&
+    effectiveStrength < iceStrength
       ? { conditionalAccessReason: "visible_random_breaker_strength" as const }
       : {}),
     ...(mayTrashBreakerAfterPass
@@ -913,10 +917,8 @@ export function canBreakerDefinitionBreakIce(
   const breakerDefinition = visibleRunCardDefinition(breakerDefinitionId);
   const iceDefinition = visibleRunCardDefinition(iceDefinitionId);
   if (!breakerDefinition || !iceDefinition) return false;
-  const quote = visibleBreakerEncounterQuote({
+  const quote = visibleBreakerCoverageQuote({
     breakerDefinitionId,
-    breakerInstanceId: "coverage_probe",
-    breakerStrength: breakerDefinition.strength ?? 0,
     iceDefinitionId,
     iceSubtypes: iceDefinition.subtypes,
     subroutines: (iceDefinition.subroutines ?? []).map((subroutine) => ({
@@ -924,7 +926,6 @@ export function canBreakerDefinitionBreakIce(
       type: subroutine.type,
       ...(subroutine.breakTags ? { breakTags: subroutine.breakTags } : {}),
     })),
-    randomRunStrengthState: { status: "unresolved" },
   });
   return (quote?.breakOptions.length ?? 0) > 0;
 }
@@ -935,7 +936,12 @@ export function canBreakerDefinitionBreakIce(
  */
 export function canVisibleBreakerBreakQuotedSubroutines(params: {
   breaker: VisibleCard;
-  ice: { instanceId?: string; definitionId?: number; subtypes?: string[] };
+  ice: {
+    instanceId?: string;
+    definitionId?: number;
+    subtypes?: string[];
+    effectiveRunQuote?: VisibleCard["effectiveRunQuote"];
+  };
   subroutines: readonly VisibleEffectiveSubroutine[];
 }): boolean {
   if (
@@ -961,6 +967,7 @@ export function canVisibleBreakerBreakQuotedSubroutines(params: {
       ? { randomRunStrengthState: params.breaker.randomRunStrengthState }
       : {}),
     iceDefinitionId: params.ice.definitionId,
+    outerIceCount: params.ice.effectiveRunQuote?.outerIceCount,
     ...(params.ice.instanceId ? { iceInstanceId: params.ice.instanceId } : {}),
     ...(params.ice.subtypes ? { iceSubtypes: params.ice.subtypes } : {}),
     subroutines: params.subroutines,
