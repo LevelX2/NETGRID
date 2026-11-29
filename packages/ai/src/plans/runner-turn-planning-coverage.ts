@@ -169,7 +169,7 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
       moduleId: "runner.develop_board_and_hand",
       horizonCapability: "context_dependent",
       ownerKind: "development",
-      semanticActionPatterns: [...DEVELOPMENT_SEMANTICS],
+      semanticActionPatterns: [...DEVELOPMENT_SEMANTICS, "card_state.repair"],
     },
     {
       moduleId: "runner.expose_information",

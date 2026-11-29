@@ -1,3 +1,4 @@
+import { finishPreEncounterInstallation } from "./run/pre-encounter-install-window";
 import type {
   ApplyActionOptions,
   EngineError,
@@ -151,6 +152,7 @@ function applyLegalAction(
       }
       host.actions.afterPerformAction?.(next, legalAction);
       cleanupUninstalledMaintenance(next);
+      finishPreEncounterInstallation(next);
     });
     checkWinConditions(next);
     next.stateVersion = before + 1;

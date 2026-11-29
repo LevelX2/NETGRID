@@ -1002,6 +1002,11 @@ function deriveGenericTypedHintOverlay(
     }
   }
   for (const window of engine.fortRunWindows ?? []) {
+    if (window.kind === "install_grip_program_before_encounter") {
+      overlay.effects.push({ kind: "install", scope: "runner", timing: "during_run", target: "program", installCost: "normal" });
+      overlay.functionSignals.push("runner.pre_encounter_grip_program_install", "maintenance.cost_disables_source");
+    }
+
     if (window.kind === "corp_trace_bits_during_runs_on_this_fort") {
       overlay.effects.push({
         kind: "trace_credit",

@@ -1,3 +1,4 @@
+import { closePreEncounterInstallWindow } from "./pre-encounter-install-window";
 import type {
   CardDefinition,
   CardInstance,
@@ -107,6 +108,11 @@ export function handleRunMovementAction(
   host: RunMovementHost,
   legalAction: LegalAction,
 ): RunMovementActionResult {
+  if (legalAction.type === "continue_run" && legalAction.payload?.preEncounterInstallContinue === true) {
+    const iceId = closePreEncounterInstallWindow(host.state, legalAction);
+    host.encounter.beginEncounter(iceId, legalAction);
+    return { handled: true, runContinues: true, stateChanged: true };
+  }
   if (
     legalAction.type === "continue_run" &&
     host.state.run?.pendingEncounterEntryIceId
