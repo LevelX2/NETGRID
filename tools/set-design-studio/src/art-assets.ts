@@ -10,6 +10,10 @@ import {
   type SetArtifactContent,
 } from "./set-project.ts";
 import { readPrintedCardSpecBinding } from "./reference-cards.ts";
+import {
+  readNativeCardEvidenceBinding,
+  type NativeEvidenceBinding,
+} from "./native-card-evidence.ts";
 
 type ArtAsset = {
   id: string;
@@ -360,6 +364,7 @@ export type ExternalCardEvidenceRecord = {
     specPath: string;
     specSHA256: string;
     scope: "experimental_testset";
+    nativeBinding?: NativeEvidenceBinding;
   };
   checks: {
     kind: "engine" | "ai";
@@ -429,11 +434,16 @@ export function externalCardEvidence(
           isDeepStrictEqual(revision.content, record.content),
         "Getestete Entwurfsfassung stimmt nicht mit der gespeicherten unveränderlichen Revision überein.",
       );
+      const native =
+        record.implementation !== null &&
+        typeof record.implementation === "object" &&
+        Object.hasOwn(record.implementation, "nativeBinding");
       const implementation = object(record.implementation, [
         "cardDefinitionId",
         "specPath",
         "specSHA256",
         "scope",
+        ...(native ? ["nativeBinding"] : []),
       ]);
       valid(
         Number.isSafeInteger(implementation.cardDefinitionId) &&
@@ -443,26 +453,39 @@ export function externalCardEvidence(
       );
       text(implementation.specPath, 250);
       text(implementation.specSHA256, 64);
-      valid(
-        /^packages\/cards\/src\/specs\/testset\/[a-z0-9_-]+\.card-spec\.ts$/.test(
+      let printed;
+      if (native) {
+        valid(
+          digest.test(implementation.specSHA256),
+          "Native CardSpec benötigt einen vollständigen Quellenhash.",
+        );
+        printed = readNativeCardEvidenceBinding(
+          path.dirname(file),
+          implementation.nativeBinding,
+          record as unknown as ExternalCardEvidenceRecord,
+        );
+      } else {
+        valid(
+          /^packages\/cards\/src\/specs\/testset\/[a-z0-9_-]+\.card-spec\.ts$/.test(
+            implementation.specPath,
+          ) && digest.test(implementation.specSHA256),
+          "Unsichere oder ungebundene Testsetquelle.",
+        );
+        const spec = fileBytes(
+          path.join(repository, "packages/cards/src/specs/testset"),
+          path.basename(implementation.specPath),
+          1000000,
+        );
+        valid(
+          createHash("sha256").update(spec).digest("hex") ===
+            implementation.specSHA256,
+          "Testsetquelle hat sich gegenüber dem Nachweis verändert.",
+        );
+        printed = readPrintedCardSpecBinding(
+          new TextDecoder("utf-8", { fatal: true }).decode(spec),
           implementation.specPath,
-        ) && digest.test(implementation.specSHA256),
-        "Unsichere oder ungebundene Testsetquelle.",
-      );
-      const spec = fileBytes(
-        path.join(repository, "packages/cards/src/specs/testset"),
-        path.basename(implementation.specPath),
-        1000000,
-      );
-      valid(
-        createHash("sha256").update(spec).digest("hex") ===
-          implementation.specSHA256,
-        "Testsetquelle hat sich gegenüber dem Nachweis verändert.",
-      );
-      const printed = readPrintedCardSpecBinding(
-        new TextDecoder("utf-8", { fatal: true }).decode(spec),
-        implementation.specPath,
-      );
+        );
+      }
       valid(
         printed.cardDefinitionId === implementation.cardDefinitionId &&
           printed.side === content.side &&

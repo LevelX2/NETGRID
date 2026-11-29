@@ -261,6 +261,40 @@ entwertet nicht automatisch einen mechanisch unveränderten Spielversuch.
 Der Lauf speichert die vollständigen Bindungen; die erneute Prüfung richtet
 sich nach den betroffenen Abhängigkeiten.
 
+### Externe native Implementierungsnachweise
+
+Der Betreiber kann unabhängig geprüfte Native-Prototypen aus isolierten
+Entwicklungsbereichen im Studio anzeigen. Der Importowner ist
+`externalCardEvidence` mit `native-card-evidence.ts`. Neben direkt lesbaren
+lokalen Testset-Quellen unterstützt er ausdrücklich gebundene Native-Exporte;
+eine ungültige Native-Bindung weicht nicht auf den lokalen Quellenleser aus.
+
+Ein Native-Export enthält die echte aufgelöste CardSpec, ihre normale
+PublicView, den nativen `cardRulesFingerprint`, einen SHA256 der vollständigen
+Mechanikbytes und den vollständigen Anzeigedatensatz. Letzterer umfasst
+Kartenrevision, technische Prüfungen, gegebenenfalls abgeschlossene Partien
+und Einschränkungen. Der erzeugende Testcode, die physischen Modulbytes und
+das eingefrorene Spielquellenmanifest liegen hashgebunden neben dem Export.
+Das Manifest muss die tatsächlich verwendete Quelldatei mit Hash und Länge
+enthalten. Testsetaktivierung und lokale KI-Zulassung erweitern keine
+produktiven Freigaben.
+
+Eine separate, angenommene Exportprüfung bindet exakt diesen Snapshot,
+Quellencommit, Manifesthash, Archivhash und die mechanischen Fingerprints.
+Autor und Abnehmer sind verschieden. Der native Prüfer verantwortet die
+Quellarchiv-, Ausführungs- und Ergebnisprüfung; der Studioimport führt weder
+CardSpecs noch Exporte aus. Er prüft die lokalen Dateibytes, Quellzugehörigkeit,
+Peerbindung und exakte DE-/EN-/Header-/Studio-Provenienz gegen die gespeicherte
+Entwurfsrevision. Seine Dateiverweise bleiben auf reguläre Dateien im
+Nachweisverzeichnis beschränkt. Fehlende oder geänderte Bindungen scheitern
+sichtbar. Hashes sind lokale Nachweisbindungen, keine digitale Identitätsprüfung
+eines externen Abnehmers.
+
+Eine Darstellung als implementiert oder mit abgeschlossenen Partien versehen
+ist keine automatische Regel-, Nutzungs-, Balance- oder Poolfreigabe. Partien
+ohne tatsächlichen Karteneinsatz nennen diese Grenze ausdrücklich. Ein
+fehlgeschlagener Lauf erhält keinen abgeschlossenen Spielnachweis.
+
 ## Echte Spieltests und ihre Aussagekraft
 
 Nicht implementierte Kartentexte sind für die Rules Engine nicht spielbar.
