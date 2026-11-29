@@ -1,7 +1,12 @@
-import { visibleRunnerPathTraceContext } from "../run-analysis/trace-rules-profile-planning";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { createAiHintsByCard } from "../ai-hints";
-import { assessKnownRezzedIcePath } from "../visible-run-analysis";
+import type { RunnerRunTargetEvaluation } from "../runner-run-target-evaluation";
+import { actionClickCost } from "./action-cost";
+import {
+  mergedPublicHistory,
+  serverIdFromEvent,
+} from "../public-event-history";
+import { runnerRezzedIceTrashPathQuotes } from "./runner-targeted-ice-trash-plan";
 
 const AI_HINTS_BY_CARD = createAiHintsByCard();
 
@@ -14,17 +19,30 @@ export type RunnerHqSuccessWindowSetup = {
 export function runnerHqSuccessWindowSetupAssessment(
   input: AiDecisionInput,
   action: LegalAction,
-  serverId: string | undefined,
+  route: RunnerRunTargetEvaluation,
+  runTargets: readonly RunnerRunTargetEvaluation[],
 ): RunnerHqSuccessWindowSetup | undefined {
   if (
     action.type !== "start_run" ||
-    serverId !== "hq" ||
+    route.actionId !== action.actionId ||
+    route.targetServerId !== "hq" ||
     input.playerView.run ||
-    input.playerView.own.clicks < 2
+    input.playerView.own.clicks < actionClickCost(action) + 1 ||
+    route.pathPassability !== "reachable" ||
+    route.routeQuote?.reachability !== "guaranteed_access" ||
+    route.visibleTraceTagHazardUnavoidable ||
+    (route.unavoidableVisibleIceHazardCount ?? 0) > 0 ||
+    mergedPublicHistory(input).some(
+      (event) =>
+        event.turnSerial === input.playerView.turnSerial &&
+        event.publicPayload.actor === "runner" &&
+        (event.publicPayload.actionType ?? event.type) === "access_card" &&
+        serverIdFromEvent(event) === "hq",
+    )
   ) {
     return undefined;
   }
-  const source = input.playerView.own.gripOrHq.find((card) => {
+  const sources = input.playerView.own.gripOrHq.filter((card) => {
     if (!card.definitionId) return false;
     const hint = AI_HINTS_BY_CARD.get(card.definitionId);
     return (
@@ -39,45 +57,53 @@ export function runnerHqSuccessWindowSetupAssessment(
       )
     );
   });
-  if (!source?.definitionId) return undefined;
-  const hqServer = input.playerView.servers.find(
-    (server) => server.id === "hq",
-  );
-  if (
-    !hqServer ||
-    hqServer.ice.some((ice) => !ice.known || ice.rezzed !== true)
-  ) {
-    return undefined;
+  for (const source of sources) {
+    // Engine legality is also a direct witness that the prerequisite is
+    // already fulfilled, including success with a replaced or empty access.
+    if (
+      input.legalActions.some(
+        (a) => a.type === "play_event" && a.source === source.instanceId,
+      )
+    )
+      continue;
+    if (!source.definitionId || source.playCost?.kind !== "fixed") continue;
+    const credits = route.creditsAfterRun - source.playCost.credits;
+    if (credits < 0) continue;
+    const afterHq: AiDecisionInput = {
+      ...input,
+      playerView: {
+        ...input.playerView,
+        own: { ...input.playerView.own, credits },
+      },
+    };
+    const usefulTargets = runTargets.filter(
+      (target) =>
+        target.knownAccessState !== "known_no_current_payoff" &&
+        target.score > 0,
+    );
+    const priced = usefulTargets
+      .flatMap((target) =>
+        runnerRezzedIceTrashPathQuotes(afterHq, target.targetServerId).filter(
+          (quote) =>
+            target.score -
+              (quote.targetRezCost + quote.remainingPathCost) * 10 >
+            0,
+        ),
+      )
+      .sort((a, b) => a.targetRezCost - b.targetRezCost);
+    const followup = priced[0];
+    if (!followup) continue;
+    return {
+      sourceDefinitionId: source.definitionId,
+      minimumIceTrashCost: followup.targetRezCost,
+      evidence: [
+        `success_window_source:${source.definitionId}`,
+        `success_window_useful_ice:${followup.targetIceInstanceId}`,
+        `visible_affordable_rezzed_ice_cost:${followup.targetRezCost}`,
+        `credits_after_hq_path:${route.creditsAfterRun}`,
+        `runner_clicks:${input.playerView.own.clicks}`,
+      ],
+    };
   }
-  const hqPath = assessKnownRezzedIcePath(
-    hqServer.ice,
-    input.playerView.own.rig ?? [],
-    input.playerView.own.credits,
-    hqServer.root,
-    input.playerView.opponent.credits,
-    visibleRunnerPathTraceContext(input),
-  );
-  if (!hqPath.canReachAccess || hqPath.visibleTraceTagHazardUnavoidable) {
-    return undefined;
-  }
-  const minimumIceTrashCost = input.playerView.servers
-    .flatMap((server) => server.ice)
-    .filter((ice) => ice.rezzed === true && Number.isFinite(ice.rezCost))
-    .map((ice) => Math.max(0, ice.rezCost ?? 0))
-    .filter((rezCost) => rezCost <= input.playerView.own.credits)
-    .sort((left, right) => left - right)[0];
-  if (minimumIceTrashCost === undefined) return undefined;
-  const creditsAfterHqPath =
-    hqPath.creditsAfterAvoidingVisibleIceHazards ?? hqPath.creditsAfterPath;
-  if (creditsAfterHqPath < minimumIceTrashCost) return undefined;
-  return {
-    sourceDefinitionId: source.definitionId,
-    minimumIceTrashCost,
-    evidence: [
-      `success_window_source:${source.definitionId}`,
-      `visible_affordable_rezzed_ice_cost:${minimumIceTrashCost}`,
-      `credits_after_hq_path:${creditsAfterHqPath}`,
-      `runner_clicks:${input.playerView.own.clicks}`,
-    ],
-  };
+  return undefined;
 }
