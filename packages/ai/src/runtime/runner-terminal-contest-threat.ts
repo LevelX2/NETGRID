@@ -185,7 +185,10 @@ export function runnerTerminalContestThreat(
     .filter(
       (server) =>
         isRemoteServerId(server.id) &&
-        server.ice.length >= 2 &&
+        // One ICE can protect a next-turn winning agenda just as well as
+        // several cheap layers. Route cost and safety remain with the run
+        // evaluator; layer count must not hide the public scoring window.
+        server.ice.length > 0 &&
         server.root.some(
           (card, index) =>
             card.known === false &&
