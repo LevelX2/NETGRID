@@ -404,6 +404,10 @@ for (const [code, message] of [
     "Agentenaufruf ohne vollständiges Ergebnis und Verbrauchsnachweis.",
   ],
   ["TASK_TIMEOUT", "Zeitfenster des Agentenauftrags überschritten."],
+  [
+    "AGENT_INPUT_TOO_LARGE",
+    "Vollständiger Prompt über der belegten SDK-Zeichengrenze.",
+  ],
 ])
   test(`Lokaler Workerfehler ${code} hält nur seinen Zweig und keine unabhängigen Projektjobs an`, (t) => {
     const { store } = fixture(t);
@@ -418,21 +422,25 @@ for (const [code, message] of [
       failed = claim(store);
     }
     assert.ok(designerRoles.includes(failed.task.roleId));
-    store.updateWorker(
-      failed.task.id,
-      failed.task.attemptToken!,
-      "session",
-      randomUUID(),
-    );
+    const beforeSdk = code === "AGENT_INPUT_TOO_LARGE";
+    if (!beforeSdk)
+      store.updateWorker(
+        failed.task.id,
+        failed.task.attemptToken!,
+        "session",
+        randomUUID(),
+      );
     const original = store.db
       .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
       .get(failed.task.id)!.value;
     const raw = '{"summary":"Nicht abgeschlossene Antwort';
     const failure = new WorkerFailure(
       new StudioError(code!, message!, 502),
-      { usage: { ...usage }, source: "session_counters", complete: false },
+      beforeSdk
+        ? null
+        : { usage: { ...usage }, source: "session_counters", complete: false },
       null,
-      { response: raw, execution: null },
+      beforeSdk ? null : { response: raw, execution: null },
     );
     store.fail(failed.task.id, failed.task.attemptToken!, failure);
     assert.equal(store.snapshot().run!.status, "running");
@@ -472,7 +480,8 @@ for (const [code, message] of [
     assert.equal(retained.result, null);
     assert.equal(retained.acceptance, null);
     assert.deepEqual(retained.error, { code, message });
-    assert.deepEqual(retained.usage, usage);
+    assert.deepEqual(retained.usage, beforeSdk ? null : usage);
+    if (beforeSdk) assert.equal(retained.sessionId, null);
     const descendants = snapshot.tasks.filter((task) =>
       store.dependsTransitivelyOn(snapshot.tasks, task, failed.task.id),
     );
@@ -502,7 +511,8 @@ for (const [code, message] of [
     const outcome = JSON.parse(String(persisted));
     assert.equal(outcome.status, "failed");
     assert.equal(outcome.inputHash, failed.task.inputHash);
-    assert.equal(outcome.rejectedSdkSubmission.response, raw);
+    if (beforeSdk) assert.equal(outcome.rejectedSdkSubmission, null);
+    else assert.equal(outcome.rejectedSdkSubmission.response, raw);
     assert.deepEqual(outcome.error, retained.error);
     const count = snapshot.tasks.length;
     for (let i = 0; i < 3; i++) {
@@ -657,6 +667,8 @@ for (const code of [
   "REVIEW_ORIGINAL_RESULT_MISMATCH",
   "LOST_CONTROLLER_LEASE",
   "WORKER_FAILED",
+  "AGENT_INPUT_TRANSPORT_DRIFT",
+  "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH",
 ])
   test(`Harter Fehler ${code} bleibt trotz lokaler Workerfehlerbehandlung ein globaler Stopp`, (t) => {
     const { store } = fixture(t);
