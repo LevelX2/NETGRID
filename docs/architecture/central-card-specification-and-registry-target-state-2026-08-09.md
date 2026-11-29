@@ -77,6 +77,16 @@ type CardSpec = {
 Conditions, Limits, Targets, Effekten, Installationsbindungen,
 Lifecycle-Folgen und sonstigen deklarativen Mechaniken.
 
+Neue zweisprachige CardSpecs können unter `text.localizations.de` ihre
+vollständige deutsche Fassung führen. Die englische Fassung wird aus
+`identity.title` und den kanonischen Textfeldern abgeleitet; sie wird nicht
+ein zweites Mal authored. Die geschlossene Validierung verlangt gleiche
+optionale Textfelder und Capability-Schlüssel in beiden Sprachen. Die normale
+PublicCardView projiziert beide Fassungen. Dieses optionale Textmodell ändert
+weder Mechanik noch die Sichtbarkeit verdeckter Karten. Bestehende einsprachige
+Karten benötigen keine Übersetzung. Experimentelle Quellen außerhalb der
+generierten Discovery erweitern den normalen Kartenpool nicht.
+
 `rules` enthält ausschließlich nicht ausführbare Regelstruktur und
 Regelquellenbezug. Es enthält keine Engine-Eingaben oder mechanischen Felder
 und darf `engine` weder spiegeln noch überschreiben. Sobald ein Wert
