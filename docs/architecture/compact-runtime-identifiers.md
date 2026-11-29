@@ -211,3 +211,15 @@ vergleicht die Buildkennung von Server und Webclient mit dem Checkout,
 aus dem das Startskript läuft. Damit erkennt er auch den Fall, dass beide
 laufenden Prozesse denselben älteren Build melden.
 [Lokaler Starter](../../scripts/start-netgrid.ps1)
+
+## Gespeicherte Kontodecks
+
+Der SQLite-Leser prüft vor der Ausgabe von Kontodecks die numerische
+Identitätsreferenz, alle Kartenpositionen und die optionale Tischanordnung mit
+den gemeinsamen Deckvalidatoren. Ungültige gespeicherte Daten scheitern mit
+`account_deck_storage_invalid`; die interne Diagnose nennt Deckreferenz und
+betroffenes Feld. Die HTTP-Antwort enthält nur den Code und eine allgemeine
+Fehlermeldung. Alte Druckbezeichnungen werden beim Lesen nicht in Regelkarten
+umgedeutet. Aktuelle lokale Deckdaten werden bei Bedarf ausdrücklich auf den
+gültigen Stand gebracht.
+[Speichergrenze](../../apps/server/src/account-decks.ts) · [Regressionstest](../../apps/server/src/account-deck-storage-validation.test.ts)

@@ -5152,6 +5152,16 @@ function accountDeckErrorPayload(error: AccountDeckError): {
   status: number;
   payload: { error: { code: string; message: string } };
 } {
+  if (error.code === "account_deck_storage_invalid")
+    return {
+      status: 500,
+      payload: {
+        error: {
+          code: error.code,
+          message: "Die gespeicherten Deckdaten sind ungültig.",
+        },
+      },
+    };
   if (error.code === "account_deck_limit_reached")
     return {
       status: 409,
