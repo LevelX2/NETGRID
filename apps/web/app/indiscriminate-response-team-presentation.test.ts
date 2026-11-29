@@ -76,9 +76,11 @@ describe.each([
     });
 
     it("diagnoses a missing source instead of parsing the raw prompt or source", () => {
+      const choiceWithoutSource = { ...choice };
+      delete choiceWithoutSource.sourceCardDefinitionId;
       expect(
         choicePromptPresentationLabel(
-          { ...choice, sourceCardDefinitionId: undefined },
+          choiceWithoutSource,
           locale,
           cards,
         ),
