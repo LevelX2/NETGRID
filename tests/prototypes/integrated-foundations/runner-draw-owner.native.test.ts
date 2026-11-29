@@ -189,6 +189,39 @@ it("rejects a conflicting canonical ability and does not classify an installatio
   expect(project(uninstalled, actionFor(uninstalled, 634, "install_card")!).semanticActionType).toBe("install.card");
 });
 
+it.each([
+  "missing",
+  "other_existing_copy",
+  "other_existing_definition",
+  "nonexistent",
+  "empty",
+] as const)("leaves a constructed %s payload source unclassified", corruption => {
+  const state = drawFixture(4);
+  const action = structuredClone(actionFor(state, 634, "activated_card_ability")!);
+  const originalSource = action.source;
+  if (corruption === "missing") delete action.payload!.cardId;
+  else if (corruption === "other_existing_copy") {
+    const other = Object.values(state.cardInstances).find(card =>
+      card.owner === "runner" && card.definitionId === 634 && card.instanceId !== originalSource,
+    )!;
+    expect(other).toBeDefined();
+    action.payload!.cardId = other.instanceId;
+  } else if (corruption === "other_existing_definition") {
+    const other = Object.values(state.cardInstances).find(card =>
+      card.owner === "runner" && card.definitionId !== 634,
+    )!;
+    expect(other).toBeDefined();
+    action.payload!.cardId = other.instanceId;
+  } else action.payload!.cardId = corruption === "empty" ? "" : "not_the_current_source";
+  expect(action.source).toBe(originalSource);
+  expect(action.abilityRef?.sourceCardInstanceId).toBe(originalSource);
+  expect(project(state, action)).toMatchObject({
+    semanticActionType: "card_ability.unknown",
+    abilityBindingMethod: "canonical_capability_id",
+    sourceCardInstanceId: originalSource,
+  });
+});
+
 it("preserves the actual draw-tax choice instead of treating the printed two cards as free", () => {
   const state = drawFixture(0);
   state.runner.credits = 10;

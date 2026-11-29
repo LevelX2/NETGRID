@@ -174,6 +174,7 @@ function isCanonicalRunnerDrawAction(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): boolean {
+  const source = action.payload?.cardId;
   if (
     action.side !== "runner" ||
     action.type !== "activated_card_ability" ||
@@ -182,6 +183,11 @@ function isCanonicalRunnerDrawAction(
     candidate.semanticActionType !== "card_ability.unknown" ||
     candidate.abilityBindingMethod !== "canonical_capability_id" ||
     candidate.sourceDefinitionId === undefined ||
+    typeof source !== "string" ||
+    source.length === 0 ||
+    source !== action.source ||
+    source !== action.abilityRef?.sourceCardInstanceId ||
+    source !== candidate.sourceCardInstanceId ||
     runnerDrawProjectionFor(action) === undefined
   )
     return false;
