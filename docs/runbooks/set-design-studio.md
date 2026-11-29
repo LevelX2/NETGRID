@@ -834,8 +834,8 @@ unabhängige Leistungs- und Planrückgabe müssen übereinstimmen. Die frühere
 Leitungsbegründung ist ausschließlich historischer Auftragskontext;
 aktuelles `feedback` bleibt getrennt und es entsteht keine neue
 Retryfreigabe. Fehlende oder veränderte Originale sperren vor der nächsten
-Vergabe. Decoderhinweise im SDK-Prompt folgen den tatsächlich enthaltenen
-Transportblöcken, unabhängig von der Rolle; die Inhalte bleiben vollständig.
+Vergabe. Der gebundene Quellenleser stellt diese Originale vollständig
+bereit; der Worker liest sie am jeweils benötigten Quellenpfad.
 
 Eine ausdrückliche neue Studioleitungsentscheidung darf über `retry` mit
 `leadReason` auch einen noch ungeclaimten, unabhängig zurückgegebenen
@@ -845,17 +845,38 @@ alle Originale bleiben erhalten; erst der nächste Claim erhöht den Versuch.
 Eine bereits wartende Leitungsbindung wird nicht überschrieben. Andere
 wartende oder laufende Aufgaben erhalten diese Ausnahme nicht.
 
-Der SDK-Transport verwendet für den vollständigen aktuellen AgentInput
-denselben verlustfreien Tabellen-/Referenzcodec wie die Originalbelege.
-Vor Versand wird der gesamte logische Claim JSON-stringexakt rekonstruiert;
-SQL-Input, Claimhash, Rohkorrekturen und innere Originalinputs bleiben
-unverändert. Der Worker rekonstruiert zuerst den äußeren AgentInput und
-danach dessen innere Originalbelege. Reine Autorenhinweise werden nur an
-strukturierte Autoren geroutet; deren Originalaufträge bleiben in der
-Abnahme vollständig enthalten. Die beobachtete SDK-Grenze beträgt
-1.048.576 Zeichen; UTF-8-Bytes werden separat gemessen.
-Ein weiterhin zu großer vollständiger Prompt scheitert vor dem SDK-Turn
-mit `AGENT_INPUT_TOO_LARGE`; er wird niemals abgeschnitten.
+Der SDK-Prompt enthält einen Aufgabenbrief und verweist auf den vollständigen
+unveränderten AgentInput. Der Adapter materialisiert genau diesen Claim unter
+`data/local/set-design-studio/sdk-input-sources/<inputHash>.json`, validiert
+seinen Selbsthash und bindet die Dateibytes zusätzlich per SHA256. Bereits
+vorhandene abweichende Bytes werden nicht überschrieben. SQL-Input,
+Claimhash, Rohkorrekturen und innere Originalinputs bleiben unverändert.
+
+Der erforderliche lokale stdio-MCP-Server `netgrid_bound_input` kann nur
+diese eine beim Start gebundene Datei lesen. Er rekonstruiert und validiert
+die inneren Originalinputs deterministisch mit dem bestehenden
+Tabellen-/Referenzcodec. Die zwei Werkzeuge `describe_input` und `read_input`
+liefern den aktuellen Claim oder ausdrücklich gebundene `reviewOf`-Originale
+an exakten JSON-Pfaden. Jeder Abschnitt weist aktuelle und ursprüngliche
+Auftrags-/Inputidentität sowie seinen Hash aus. Containerindizes sind mit
+`nextStart` paginiert; Texte mit `nextOffset` in ausdrücklich benannten
+UTF-16-Codeeinheiten. Kein Inhalt wird still abgeschnitten.
+
+Der Worker prüft fachliche Leistung und Quellen. Hashberechnung und
+Originalrekonstruktion sind Aufgaben des deterministischen Quellenlesers.
+Dieser besitzt keine allgemeinen Datei-, Shell-, Schreib-, Ausführungs-
+oder Netzwerkwerkzeuge. Andere MCP-Server bleiben deaktiviert; der Adapter
+weist fremde Werkzeugaufrufe in jeder Streamphase zurück. Der ausführbare
+Quellenserver gehört zum Runtime-Fingerprint. Eine bereits automatisch
+gekürzte oder mit dem alten Transport gescheiterte Sitzung wird nach einer
+Reparatur nicht fortgesetzt: Ein ausdrücklicher Retry bindet einen neuen
+Versuch mit neuer Sitzung und erhält die Originale.
+
+Reine Autorenhinweise werden nur an strukturierte Autoren geroutet; deren
+Originalaufträge bleiben in der Abnahme vollständig lesbar. Die beobachtete
+SDK-Promptgrenze beträgt 1.048.576 Zeichen. Ein weiterhin zu großer
+Aufgabenbrief scheitert vor dem SDK-Turn mit `AGENT_INPUT_TOO_LARGE`; diese
+Zeichengrenze ist kein Nachweis, dass ein Input ins Modellkontextfenster passt.
 Dieser konkret bekannte Kapazitätsfehler hält ausschließlich den betroffenen
 Zweig und seine Nachfolger an. Unabhängige bereite Aufträge laufen weiter.
 Fehler an Transport-, Quellen- oder Inputbindung bleiben harte Stopps.

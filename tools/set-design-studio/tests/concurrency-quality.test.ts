@@ -667,7 +667,7 @@ for (const code of [
   "REVIEW_ORIGINAL_RESULT_MISMATCH",
   "LOST_CONTROLLER_LEASE",
   "WORKER_FAILED",
-  "AGENT_INPUT_TRANSPORT_DRIFT",
+  "SDK_INPUT_SOURCE_DRIFT",
   "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH",
 ])
   test(`Harter Fehler ${code} bleibt trotz lokaler Workerfehlerbehandlung ein globaler Stopp`, (t) => {
