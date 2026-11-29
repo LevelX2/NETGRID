@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 import type { AgentAdapter, AgentInput, WorkerOutput } from "../src/adapter.ts";
+import { WorkerFailure } from "../src/adapter.ts";
 import type {
   Command,
   Role,
@@ -2788,3 +2789,231 @@ test("Kartenreview-Leseprojektion erhält unabhängige Regelpässe über den nor
     reviewed[0]!.result!.summary,
   );
 });
+
+for (const targetKind of ["set-rules", "card"] as const)
+  test(
+    targetKind === "set-rules"
+      ? "Nur der echte gemeinsame Vertrags-Balancereview überlebt 15 Minuten und endet nach 45 mit Originalbeleg"
+      : "Der normale Karten-Balancereview behält mit seinen Kollegen die 15-Minuten-Grenze",
+    async (t) => {
+      const { store } = fixture(t);
+      const team = new FakeTeam();
+      const rules: SetArtifactContent = {
+        kind: "set_rules",
+        texts: {
+          de: {
+            title: "Wartung",
+            subtitle: null,
+            rulesText: "Reparatur kostet eine Aktion und 2 Credits.",
+          },
+          en: {
+            title: "Maintenance",
+            subtitle: null,
+            rulesText: "Repair costs one action and 2 credits.",
+          },
+        },
+        designNotes:
+          "Der gemeinsame Vertrag benötigt drei unabhängige Fachprüfungen.",
+      };
+      team.change = (input, output) => {
+        if (targetKind === "card") return output;
+        if (
+          input.project!.taskKind === "planning" &&
+          !input.project!.project.artifactHeads["set-rules"]
+        )
+          return result({
+            kind: "work_plan",
+            plan: {
+              binding: input.project!.planning.binding,
+              tasks: [
+                {
+                  key: "contract",
+                  roleId: "coordinator",
+                  targetIds: ["set-rules"],
+                  kind: "documentation",
+                  objective:
+                    "Formuliere den vollständigen gemeinsamen DE/EN-Vertrag.",
+                  acceptanceCriteria: ["Vollständiger versionierter Vertrag."],
+                  dependsOn: [],
+                },
+                ...cardReviewRoles.map((roleId) => ({
+                  key: roleId,
+                  roleId,
+                  targetIds: ["set-rules"],
+                  kind: "theory",
+                  objective:
+                    "Prüfe den gemeinsamen Vertrag in deiner unabhängigen Fachrolle.",
+                  acceptanceCriteria: ["Vollständige gebundene Fachprüfung."],
+                  dependsOn: ["contract"],
+                })),
+              ],
+            },
+          });
+        if (
+          input.project!.taskKind === "structure" &&
+          input.project!.targetIds.includes("set-rules")
+        )
+          return result({
+            kind: "set_artifact_batch",
+            artifacts: [{ predecessorRevisionId: null, content: rules }],
+          });
+        return output;
+      };
+      command(store, "start_project");
+      const ready = () => {
+        const state = store.snapshot();
+        return state.tasks.find(
+          (task) =>
+            task.roleId === "balance-reviewer" &&
+            task.status === "queued" &&
+            task.workflow?.targetIds.some((id) =>
+              targetKind === "set-rules"
+                ? id === "set-rules"
+                : id.startsWith("card:"),
+            ) &&
+            task.dependsOn.every(
+              (id) =>
+                state.tasks.find((parent) => parent.id === id)?.status ===
+                "accepted",
+            ),
+        );
+      };
+      await drive(store, team, () => Boolean(ready()));
+      const expectedTargets = ready()!.workflow!.targetIds;
+      const rolesBefore = JSON.stringify(store.snapshot().roles);
+      const author = store
+        .snapshot()
+        .tasks.find((task) => task.id === ready()!.dependsOn[0])!;
+      assert.equal(author.status, "accepted");
+      assert.equal(
+        author.workflow!.kind,
+        targetKind === "set-rules" ? "structure" : "design",
+      );
+      const entries: { input: AgentInput; signal: AbortSignal }[] = [];
+      const adapter: AgentAdapter = {
+        execute(input, _session, callbacks, signal) {
+          callbacks.session(randomUUID());
+          return new Promise((_resolve, reject) => {
+            entries.push({ input, signal });
+            signal.addEventListener(
+              "abort",
+              () => {
+                const aborted = new Error("The operation was aborted", {
+                  cause: signal.reason,
+                });
+                aborted.name = "AbortError";
+                reject(
+                  new WorkerFailure(
+                    aborted,
+                    {
+                      usage: { ...usage },
+                      source: "session_counters",
+                      complete: false,
+                    },
+                    null,
+                    {
+                      response: `Gelieferter Teilbeleg ${input.role}`,
+                      execution: null,
+                    },
+                  ),
+                );
+              },
+              { once: true },
+            );
+          });
+        },
+      };
+      t.mock.timers.enable({ apis: ["setTimeout"] });
+      const controller = new StudioController(store, adapter, repository);
+      const flush = async (predicate: () => boolean) => {
+        for (let i = 0; i < 100 && !predicate(); i++)
+          await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.ok(predicate());
+      };
+      try {
+        controller.tick();
+        assert.equal(entries.length, 3);
+        const originals = new Map(
+          entries.map((entry) => [
+            entry.input.task.id,
+            store.db
+              .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+              .get(entry.input.task.id)!.value,
+          ]),
+        );
+        for (const entry of entries) {
+          assert.deepEqual(entry.input.project!.targetIds, expectedTargets);
+          assert.equal(entry.input.project!.taskKind, "review");
+        }
+        const balance = entries.find(
+          (entry) => entry.input.role === "balance-reviewer",
+        )!;
+        t.mock.timers.tick(15 * 60000);
+        await flush(
+          () => controller.active.size === (targetKind === "set-rules" ? 1 : 0),
+        );
+        assert.equal(balance.signal.aborted, targetKind === "card");
+        assert.equal(
+          store
+            .snapshot()
+            .tasks.find((task) => task.id === balance.input.task.id)!.status,
+          targetKind === "set-rules" ? "running" : "failed",
+        );
+        for (const entry of entries.filter((entry) => entry !== balance)) {
+          assert.equal(entry.signal.aborted, true);
+          assert.equal(
+            store
+              .snapshot()
+              .tasks.find((task) => task.id === entry.input.task.id)!.error!
+              .code,
+            "TASK_TIMEOUT",
+          );
+        }
+        if (targetKind === "set-rules") {
+          t.mock.timers.tick(30 * 60000 - 1);
+          assert.equal(balance.signal.aborted, false);
+          t.mock.timers.tick(1);
+        }
+        await flush(() => controller.active.size === 0);
+        const failed = store
+          .snapshot()
+          .tasks.find((task) => task.id === balance.input.task.id)!;
+        assert.equal(failed.status, "failed");
+        assert.equal(failed.error!.code, "TASK_TIMEOUT");
+        assert.equal(failed.attempt, 1);
+        for (const entry of entries) {
+          const id = entry.input.task.id;
+          assert.equal(
+            store.db
+              .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+              .get(id)!.value,
+            originals.get(id),
+          );
+          const output = JSON.parse(
+            String(
+              store.db
+                .prepare(
+                  "SELECT value FROM outputs WHERE taskId=? AND attempt=1",
+                )
+                .get(id)!.value,
+            ),
+          );
+          assert.equal(
+            output.rejectedSdkSubmission.response,
+            `Gelieferter Teilbeleg ${entry.input.role}`,
+          );
+          assert.deepEqual(output.usage, usage);
+        }
+        assert.equal(entries.length, 3);
+        assert.equal(JSON.stringify(store.snapshot().roles), rolesBefore);
+        assert.equal(
+          store.snapshot().tasks.find((task) => task.id === author.id)!.status,
+          "accepted",
+        );
+        assert.equal(controller.fatal, null);
+      } finally {
+        t.mock.timers.reset();
+        await controller.stop();
+      }
+    },
+  );
