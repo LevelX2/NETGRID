@@ -30,6 +30,14 @@ const runtimeDefinitionIds = Object.values(CARD_DEFINITIONS_BY_ID).map(
   (definition) => definition.id,
 );
 
+// These definitions use identity/agenda rules or generic printed-card mechanics.
+const definitionOnlyCardSpecIds = [
+  3, 11, 14, 17, 19, 69, 73, 99, 432, 587, 588, 589, 590, 599, 601,
+  602, 603, 605, 606, 613, 614, 617, 619, 620,
+  // Composite Wall, Turnstile, Sibyl, Mongoose: printed ICE subroutines.
+  635, 636, 642, 645,
+];
+
 describe("CardImplementation coverage and registry invariants", () => {
   it("reports exact CardSpec registry source authority for the active runtime partition", () => {
     const paths = new Set<string>();
@@ -74,7 +82,9 @@ describe("CardImplementation coverage and registry invariants", () => {
     const definitionOnlyIds = activeCardSpecDefinitionIds.filter(
       (definitionId) => !implementationIds.has(definitionId),
     );
-    expect(definitionOnlyIds).toHaveLength(24);
+    expect([...definitionOnlyIds].sort((a, b) => a - b)).toEqual(
+      definitionOnlyCardSpecIds,
+    );
     for (const definitionId of definitionOnlyIds) {
       expect(cardImplementationCoverageForDefinitionId(definitionId)).toEqual({
         cardDefinitionId: definitionId,
@@ -1642,7 +1652,9 @@ describe("CardImplementation coverage and registry invariants", () => {
     expect(coverageByStatus.get("implemented")).toBe(
       CARD_IMPLEMENTATIONS.length,
     );
-    expect(coverageByStatus.get("no_engine_behavior_required")).toBe(24);
+    expect(coverageByStatus.get("no_engine_behavior_required")).toBe(
+      definitionOnlyCardSpecIds.length,
+    );
     expect(coverageByStatus.get("outside_current_release_scope") ?? 0).toBe(
       expectedOutsideScopeCoverageCount,
     );
