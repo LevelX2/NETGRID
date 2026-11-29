@@ -11,11 +11,11 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 47 Karten: Boreas 622 und 624–669, einschließlich
+Integrationsstand enthält 60 Karten: Boreas 622 und 624–682, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
-Weitere beauftragte Karten werden über dieselbe normale Discovery ergänzt.
+Das vollständige 60er-Set verwendet dieselbe normale Discovery.
 
 Verbundausbau installiert nach der Wertung optional höchstens zwei HQ-ICE auf
 verschiedenen Forts. Jede Installation zahlt den normalen aktuellen Preis
@@ -86,6 +86,14 @@ die Fassung; die Oberfläche skaliert das fertige Bild. Statische Kartendaten
 werden nicht nochmals darübergelegt. Aktuelle Spielzustände wie Wartung und
 Entwicklungszähler bleiben eigene Anzeigen. Änderungen am Satz, Symbol oder
 Motivausschnitt erzeugen neue Bilddateien mit neuem Inhalts-Hash.
+
+Die 120 vollständigen DE-/EN-Bilder verwenden die gemeinsame Aktions- und
+Creditsymbolquelle `scripts/lib/card-rule-symbols.mjs`. Operations besitzen
+eine erkennbare braun-orange Textfläche; Text umfließt Punkte-, Stärke- und
+Trashanzeigen. Wiederholte gemeinsame Wartungs- und Reparaturregeln sind bei
+Vorrangrelais, Nachtschwalbe und Boxenteam redaktionell gekürzt, ohne ihre
+besondere Mechanik zu ändern. Der Renderer erhält den vollständigen
+kanonischen Regeltext und setzt daraus die Symbole.
 
 Die Rules Engine bietet LegalActions an und revalidiert vor Ausführung
 Seite, Zustand, Version, Timing, Kosten, Ziele und Choices. Generische
