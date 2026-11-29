@@ -3,7 +3,7 @@
  * Local, privileged pilot execution; never a public replay or release gate.
  * 1. node --import tsx scripts/run-set-design-playtest.ts snapshot --output docs/Berichte/<job> --extra <artifact-packet.json>
  * 2. Write a netgrid.set-design-playtest-assignment.v1 JSON binding that manifest.
- * 3. $env:NETGRID_ENABLE_TEST_CARDS='true'; node --import tsx scripts/run-set-design-playtest.ts run --job <assignment.json> --output docs/Berichte/<job>
+ * 3. node --import tsx scripts/run-set-design-playtest.ts run --job <assignment.json> --output docs/Berichte/<job>
  * `--db <path>` is mandatory for isolated tests; real runs use the shared CLI default.
  * Interrupted/failed captures remain visible. Completed games are audited and reused,
  * never re-simulated. Changing a job/source/deck binding requires a new assignment.
@@ -201,11 +201,6 @@ export async function runPlaytest(options: PlaytestRunOptions): Promise<{
     );
   const validated = validateAssignmentDecks(root, assignment);
   const snapshotsHash = sha256(JSON.stringify(validated.snapshots));
-  requireFact(
-    process.env.NETGRID_ENABLE_TEST_CARDS === "true",
-    "EXPERIMENT_NOT_ENABLED",
-    "NETGRID_ENABLE_TEST_CARDS=true is required explicitly",
-  );
   const lockFile = resolve(output, ".playtest-owner.lock");
   const lock = openSync(lockFile, "wx");
   writeFileSync(
