@@ -32,12 +32,16 @@ export function immediateRootRezCreditGainForDefinition(
   return longtail.gainCreditsOnRez;
 }
 
-export function quoteCorpRootRezCreditOutcome(
+export function installedRootRezCreditOutcomeFacts(
   state: GameState,
   sourceCardInstanceId: CardInstanceId,
-  actionId: string,
   rezCredits: number,
-): CorpRootRezCreditOutcomeQuote | undefined {
+):
+  | Pick<
+      CorpRootRezCreditOutcomeQuote,
+      "resolution" | "grossCreditGain" | "netCreditGain"
+    >
+  | undefined {
   const source = state.cardInstances[sourceCardInstanceId];
   const targetServerId = state.corp.servers.find((candidate) =>
     candidate.root.includes(sourceCardInstanceId),
@@ -59,13 +63,37 @@ export function quoteCorpRootRezCreditOutcome(
     !server?.root.includes(sourceCardInstanceId) ||
     grossCreditGain === undefined ||
     grossCreditGain <= 0 ||
-    actionId.trim().length === 0 ||
     !isExactNonNegativeInteger(rezCredits)
   ) {
     return undefined;
   }
   const netCreditGain = grossCreditGain - rezCredits;
   if (!Number.isSafeInteger(netCreditGain)) return undefined;
+  return {
+    resolution: runnerHasActiveRootRezInterrupt(state)
+      ? "runner_interruptible"
+      : "guaranteed",
+    grossCreditGain,
+    netCreditGain,
+  };
+}
+
+export function quoteCorpRootRezCreditOutcome(
+  state: GameState,
+  sourceCardInstanceId: CardInstanceId,
+  actionId: string,
+  rezCredits: number,
+): CorpRootRezCreditOutcomeQuote | undefined {
+  if (actionId.trim().length === 0) return undefined;
+  const facts = installedRootRezCreditOutcomeFacts(
+    state,
+    sourceCardInstanceId,
+    rezCredits,
+  );
+  const targetServerId = state.corp.servers.find((server) =>
+    server.root.includes(sourceCardInstanceId),
+  )?.id;
+  if (!facts || !targetServerId) return undefined;
   return {
     schemaVersion: CORP_ROOT_REZ_CREDIT_OUTCOME_QUOTE_SCHEMA_VERSION,
     complete: true,
@@ -74,12 +102,8 @@ export function quoteCorpRootRezCreditOutcome(
     stateVersion: state.stateVersion,
     timingPoint: state.timingPoint,
     actionId,
-    resolution: runnerHasActiveRootRezInterrupt(state)
-      ? "runner_interruptible"
-      : "guaranteed",
-    grossCreditGain,
     rezCredits,
-    netCreditGain,
+    ...facts,
   };
 }
 

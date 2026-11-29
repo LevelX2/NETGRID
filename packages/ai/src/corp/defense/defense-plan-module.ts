@@ -6,6 +6,7 @@ import {
 } from "./maintenance-current-head";
 import { corpIceRezSupportEmptyTargetDispositionEvidence } from "./corp-defense-rez-support-facts";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
+import { corpArchivesRootRecoverySignal } from "./archives-root-recovery";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -540,6 +541,7 @@ function defenseCandidates(
   }
   if (
     (signal.phase === "resolve_install_targets" ||
+      signal.phase === "resolve_archives_root_rez" ||
       signal.phase === "resolve_run_redirect" ||
       signal.phase === "resolve_rez_or_trash" ||
       signal.phase === "resolve_program_trash" ||
@@ -653,10 +655,14 @@ function defenseCandidates(
         );
       }
       if (signal.phase === "install_defense_support")
-        return (
-          candidate.semanticActionType === "install.card" &&
-          candidateTargetIds(candidate).includes(signal.serverId)
-        );
+        return candidate.semanticActionType === "corp.restore_root"
+          ? corpArchivesRootRecoverySignal(
+              context.input,
+              candidate,
+              corpDomainIfAvailable(context)?.centralDefenseAllocation,
+            )?.defenseId === signal.defenseId
+          : candidate.semanticActionType === "install.card" &&
+              candidateTargetIds(candidate).includes(signal.serverId);
       if (signal.phase === "draw_for_ice")
         return corpCandidateProjectsCardDraw(candidate);
       if (signal.phase === "pass_encounter")

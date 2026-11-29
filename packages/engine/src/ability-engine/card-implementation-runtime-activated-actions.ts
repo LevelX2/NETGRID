@@ -162,6 +162,40 @@ export function pushActivatedCardImplementationActionsForTiming(
     )
       continue;
     const exposeEffect = exposeInstalledCardEffect(ability);
+    if (
+      ability.effects.some(
+        (effect) => effect.kind === "install_corp_root_from_faceup_archives",
+      )
+    ) {
+      if (side !== "corp")
+        throw new Error("Die Archives-Installation gehört der Korp.");
+      for (const option of deps.corpArchivesRootInstallOptions(state)) {
+        const action = createBoundAction(
+          `${definition.title}: Karte aus Archives installieren`,
+          {
+            ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+            targetCardId: option.targetCardInstanceId,
+            serverId: option.targetServerId,
+            cardImplementationEffectKind:
+              "install_corp_root_from_faceup_archives",
+          },
+        );
+        if (!binding.capabilityKey)
+          throw new Error(
+            "Die Archives-Installation braucht eine kanonische Fähigkeit.",
+          );
+        action.corpArchivesRootInstallQuote = {
+          schemaVersion: "corp-archives-root-install-v1",
+          sourceCardInstanceId: sourceCardId,
+          sourceCapabilityKey: binding.capabilityKey,
+          actionId: action.actionId,
+          expiresAtStateVersion: state.stateVersion,
+          ...option,
+        };
+        actions.push(action);
+      }
+      continue;
+    }
     if (exposeEffect) {
       if (
         deps.exposeInstalledCorpCardTargets(state, exposeEffect.scope)

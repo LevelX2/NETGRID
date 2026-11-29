@@ -19,6 +19,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "install_defense_support"
     | "prepare_access_protection"
     | "resolve_install_targets"
+    | "resolve_archives_root_rez"
     | "resolve_run_redirect"
     | "resolve_rez_or_trash"
     | "resolve_program_trash"
@@ -80,6 +81,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     recoveredCardId: string;
   }>;
   choiceResolution?:
+    | {
+        kind: "archives_root_rez";
+        choiceId: string;
+        choiceSource: string;
+        sourceStateVersion: number;
+        selectedOptionId: string;
+        targetCardInstanceId: string;
+      }
     | {
         kind: "rez_or_trash_ice";
         choiceId: string;

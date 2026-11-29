@@ -2,6 +2,11 @@ import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
 import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
+import {
+  sanitizeCorpArchivesRootInstallQuote,
+  sanitizeCorpArchivesRootRezQuote,
+  isCorpArchivesRootContinuation,
+} from "./runtime/corp-archives-root-input";
 import { toPublicEventForSide } from "@netgrid/engine";
 import {
   isCardDefinitionId,
@@ -3106,6 +3111,12 @@ function sanitizeVisibleChoiceRequest(
               sanitizeVisibleEffectiveIceRunQuote,
             )
           : undefined;
+      const archivesRezQuote =
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source === "corp.archives_root_install_rez"
+          ? sanitizeCorpArchivesRootRezQuote(option, playerViewStateVersion)
+          : undefined;
       return {
         id: option.id,
         label: option.label,
@@ -3120,6 +3131,9 @@ function sanitizeVisibleChoiceRequest(
         ...(option.card ? { card: sanitizeVisibleCard(option.card) } : {}),
         ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
         ...(forcedIceRezQuote ? { forcedIceRezQuote } : {}),
+        ...(archivesRezQuote
+          ? { corpArchivesRootRezQuote: archivesRezQuote }
+          : {}),
       };
     }),
     minSelections: choice.minSelections,
@@ -3154,6 +3168,16 @@ function sanitizeChoiceContinuation(
     value.family === "corp_advancement_counter" &&
     playerViewSide === "corp" &&
     choiceSide === "corp"
+  )
+    return { ...value };
+  if (
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    isCorpArchivesRootContinuation(
+      value,
+      sourceCardInstanceId,
+      sourceCardDefinitionId,
+    )
   )
     return { ...value };
   if (
@@ -3473,6 +3497,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     validateMaintenancePreparationQuote(action);
   if (action.abilityRef) assertAbilityRefIdentity(action.abilityRef);
   const scoreRecoveryQuote = sanitizeCorpScoreRecoveryQuote(action);
+  const archivesInstallQuote = sanitizeCorpArchivesRootInstallQuote(action);
   const payload =
     action.payload || action.abilityRef
       ? sanitizeLegalActionPayload(action)
@@ -3484,6 +3509,8 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : {}),
     ...(maintenancePreparationQuote
       ? { corpMaintenancePreparationQuote: maintenancePreparationQuote }
+    ...(archivesInstallQuote
+      ? { corpArchivesRootInstallQuote: archivesInstallQuote }
       : {}),
     ...sanitizeSubroutineTargets(action),
     ...(scoreRecoveryQuote
