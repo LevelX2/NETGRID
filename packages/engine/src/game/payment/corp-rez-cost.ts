@@ -58,7 +58,48 @@ export { corpServerIdForInstalledCard } from "../../ability-engine/card-implemen
 export type CorpRezCostOptions = {
   discountedRezSourceCardId?: CardInstanceId;
   projectedServerId?: Exclude<ServerId, "new_remote">;
+  operationCreditReductionSourceCardId?: CardInstanceId;
+  additionalCreditCost?: number;
 };
+
+/** Printed on-play reduction, read from the real source, never from a command amount. */
+export function operationIceRezCreditReduction(
+  state: GameState,
+  sourceId: CardInstanceId,
+): number {
+  const source = state.cardInstances[sourceId];
+  if (
+    !source ||
+    source.controller !== "corp" ||
+    source.zone.side !== "corp" ||
+    !(
+      (source.zone.zone === "hq" && state.corp.hq.includes(sourceId)) ||
+      (source.zone.zone === "archives" &&
+        state.corp.archives.includes(sourceId))
+    ) ||
+    definitionFor(state, sourceId).type !== "operation"
+  )
+    throw new Error("OPERATION_REZ_REDUCTION_SOURCE_INVALID");
+  const abilities =
+    cardImplementationForDefinitionId(source.definitionId)?.abilities?.filter(
+      (ability) => ability.kind === "on_play",
+    ) ?? [];
+  const effects = abilities.flatMap((ability) => ability.effects);
+  const effect = effects[0];
+  if (
+    abilities.length !== 1 ||
+    abilities[0]?.kind !== "on_play" ||
+    abilities[0].costs !== "printed" ||
+    effects.length !== 1 ||
+    effect?.kind !== "rez_installed_ice_with_credit_reduction" ||
+    effect.target !== "chosen_own_unrezzed_installed_ice" ||
+    effect.visibility !== "public" ||
+    !Number.isSafeInteger(effect.reduction) ||
+    effect.reduction < 0
+  )
+    throw new Error("OPERATION_REZ_REDUCTION_PROFILE_INVALID");
+  return effect.reduction;
+}
 
 type ActiveCorpRezCostModifier = {
   sourceCardInstanceId: CardInstanceId;
@@ -1518,6 +1559,33 @@ export function quoteCorpRezCost(
       kind: "increase",
     });
   }
+  const operationSourceId = options.operationCreditReductionSourceCardId;
+  const beforeVariableCredits = finalCredits;
+  const additionalCreditCost = options.additionalCreditCost ?? 0;
+  if (!Number.isSafeInteger(additionalCreditCost) || additionalCreditCost < 0)
+    throw new Error("Zusaetzliche variable Rez-Kosten sind ungueltig.");
+  finalCredits += additionalCreditCost;
+  if (operationSourceId) {
+    if (definition.type !== "ice" || discountedRezSourceCardId)
+      throw new Error("OPERATION_REZ_REDUCTION_TARGET_INVALID");
+    const reduction = operationIceRezCreditReduction(state, operationSourceId);
+    const sourceDefinitionId = definitionFor(state, operationSourceId).id;
+    const appliedReduction = Math.min(finalCredits, reduction);
+    finalCredits -= appliedReduction;
+    publicPayload.operationRezEffect = true;
+    publicPayload.operationRezSourceCardId = operationSourceId;
+    publicPayload.operationRezSourceDefinitionId = sourceDefinitionId;
+    publicPayload.operationRezCreditReduction = reduction;
+    publicPayload.operationRezBaseCredits = beforeVariableCredits;
+    publicPayload.rezCostPaid = finalCredits;
+    modifiers.push({
+      sourceCardInstanceId: operationSourceId,
+      sourceDefinitionId,
+      label: definitionFor(state, operationSourceId).title,
+      amount: appliedReduction,
+      kind: "reduction",
+    });
+  }
   if (agendaPointCost > 0) {
     publicPayload.agendaPointCost = agendaPointCost;
     publicPayload.selfRezAdditionalCostKind = "agenda_point";
@@ -1790,7 +1858,39 @@ export function assertCorpRezCostQuoteValid(
     throw new Error("Corp-Rez-Kostenquote ist nur fuer ICE gueltig.");
   const forcedRezOrTrashEffect =
     legalAction.payload?.forcedRezOrTrashEffect === true;
-  const run = forcedRezOrTrashEffect ? state.run : mustRun(state);
+  const operationSourceId = legalAction.payload?.operationRezSourceCardId;
+  const operationRezEffect = legalAction.payload?.operationRezEffect === true;
+  if (operationRezEffect) {
+    if (
+      typeof operationSourceId !== "string" ||
+      state.activeSide !== "corp" ||
+      state.phase !== "corp_action_phase" ||
+      state.timingPoint !== "corp_action.main" ||
+      state.cardInstances[operationSourceId]?.zone.zone !== "archives" ||
+      !state.corp.archives.includes(operationSourceId) ||
+      legalAction.type !== "rez_ice" ||
+      legalAction.side !== "corp" ||
+      legalAction.source !== iceId ||
+      legalAction.payload?.cardId !== iceId ||
+      legalAction.payload.operationRezSourceDefinitionId !==
+        state.cardInstances[operationSourceId]?.definitionId ||
+      legalAction.payload.operationRezCreditReduction !==
+        operationIceRezCreditReduction(state, operationSourceId)
+    )
+      throw new Error("OPERATION_REZ_REDUCTION_BINDING_INVALID");
+  } else if (operationSourceId !== undefined)
+    throw new Error("OPERATION_REZ_REDUCTION_BINDING_INVALID");
+  if (
+    instance.controller !== "corp" ||
+    instance.zone.side !== "corp" ||
+    instance.zone.zone !== "serverIce" ||
+    !state.corp.servers.some((server) => server.ice.includes(iceId))
+  )
+    throw new Error(
+      "Rez-Ziel ist nicht mehr unter Corp-Kontrolle installiert.",
+    );
+  const run =
+    forcedRezOrTrashEffect || operationRezEffect ? state.run : mustRun(state);
   const successfulRunForceRezQuote =
     legalAction.payload?.successfulRunForceRezQuote === true &&
     run?.successful === true &&
@@ -1799,6 +1899,7 @@ export function assertCorpRezCostQuoteValid(
     corpServerIdForInstalledCard(state, iceId) === run.attackedServerId;
   if (
     !forcedRezOrTrashEffect &&
+    !operationRezEffect &&
     !successfulRunForceRezQuote &&
     (state.timingPoint !== "run.approach_ice" ||
       run?.phase !== "approach_ice" ||
@@ -1829,10 +1930,15 @@ export function assertCorpRezCostQuoteValid(
   }
   const quote = quoteCorpRezCost(state, iceId, {
     ...(discountedRezSourceCardId ? { discountedRezSourceCardId } : {}),
+    ...(operationRezEffect && typeof operationSourceId === "string"
+      ? { operationCreditReductionSourceCardId: operationSourceId }
+      : {}),
+    ...(operationRezEffect ? { additionalCreditCost } : {}),
   });
   if (!Number.isSafeInteger(additionalCreditCost) || additionalCreditCost < 0)
     throw new Error("Zusaetzliche variable Rez-Kosten sind ungueltig.");
-  const totalCreditCost = quote.finalCredits + additionalCreditCost;
+  const totalCreditCost =
+    quote.finalCredits + (operationRezEffect ? 0 : additionalCreditCost);
   if (!quote.canPay || state.corp.credits < totalCreditCost)
     throw new Error("Corp kann die Rez-Kosten nicht zahlen.");
   if ((legalAction.costs[0]?.credits ?? 0) !== totalCreditCost)

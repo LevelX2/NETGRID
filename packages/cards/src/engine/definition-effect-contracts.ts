@@ -91,6 +91,7 @@ export type CardEffectImplementation =
   | CopySameFortIceSubroutineForRunEffectImplementation
   | TrashOwnRezzedIceForCreditsEffectImplementation
   | FreeRezInstalledIceWithCountersEffectImplementation
+  | RezInstalledIceWithCreditReductionEffectImplementation
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
   | AddCurrentEncounterIceStrengthEffectImplementation;
@@ -331,6 +332,13 @@ export type FreeRezInstalledIceWithCountersEffectImplementation = {
   lifecycle:
     | "remove_one_counter_start_corp_turn_trash_on_last"
     | "rent_to_own_start_corp_turn";
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+export type RezInstalledIceWithCreditReductionEffectImplementation = {
+  kind: "rez_installed_ice_with_credit_reduction";
+  target: "chosen_own_unrezzed_installed_ice";
+  reduction: number;
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

@@ -17,6 +17,24 @@ export function executeEncounterTraceMovementEffect(
   } = runtime;
 
   switch (effect.kind) {
+    case "rez_installed_ice_with_credit_reduction": {
+      assertPublicVisibility(effect.kind, effect.visibility);
+      if (
+        effect.target !== "chosen_own_unrezzed_installed_ice" ||
+        !Number.isSafeInteger(effect.reduction) ||
+        effect.reduction < 0 ||
+        !context.rezInstalledIceWithCreditReduction
+      )
+        throw new Error(
+          "Rez credit reduction requires a valid target execution context.",
+        );
+      mergePublicPayload(
+        publicPayload,
+        context.rezInstalledIceWithCreditReduction(effect.reduction)
+          .publicPayload,
+      );
+      return true;
+    }
     case "add_current_encounter_additional_subroutine": {
       assertPublicVisibility(
         "add_current_encounter_additional_subroutine",
