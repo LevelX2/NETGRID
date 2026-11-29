@@ -1,5 +1,7 @@
-import { canonicalCapabilityId } from "@netgrid/cards";
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import type {
   AiDecisionInput,
   LegalAction,
