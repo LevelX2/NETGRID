@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   appendFileSync,
   mkdirSync,
@@ -365,44 +365,51 @@ test("Unvollständige Metadaten und falsche Sitzungsidentität geben keine Parse
   );
 });
 
-const input = (): AgentInput => ({
-  inspirationCards: null,
-  referenceCardIndex: null,
-  referenceCardFacts: null,
-  referenceCardSelection: {
-    status: "not_configured",
-    reason: "Isolierte Usage-Testfixture ohne CardSpec-Quellkorpus.",
-  },
-  execution: {
-    model: "fixture-model",
-    reasoningEffort: "high",
-    source: "fixture",
-  },
-  reviewEvidence: null,
-  setBrief: {
-    title: "Set",
-    body: "Brief",
-    hash: "brief",
-    sourcePath: "brief.md",
-  },
-  setOverview: [],
-  sourceContexts: [],
-  task: {
-    id: "fixture",
-    objective: "Prüfen",
-    attempt: 1,
-    inputHash: "hash",
-    reviewOf: [],
-  },
-  feedback: null,
-  role: "designer-world",
-  instructions: "Prüfen",
-  card: null,
-  framework: "Rahmen",
-  titles: [],
-  dependencies: [],
-  environment: null,
-});
+const input = (): AgentInput => {
+  const value: AgentInput = {
+    inspirationCards: null,
+    referenceCardIndex: null,
+    referenceCardFacts: null,
+    referenceCardSelection: {
+      status: "not_configured",
+      reason: "Isolierte Usage-Testfixture ohne CardSpec-Quellkorpus.",
+    },
+    execution: {
+      model: "fixture-model",
+      reasoningEffort: "high",
+      source: "fixture",
+    },
+    reviewEvidence: null,
+    setBrief: {
+      title: "Set",
+      body: "Brief",
+      hash: "brief",
+      sourcePath: "brief.md",
+    },
+    setOverview: [],
+    sourceContexts: [],
+    task: {
+      id: "fixture",
+      objective: "Prüfen",
+      attempt: 1,
+      inputHash: "hash",
+      reviewOf: [],
+    },
+    feedback: null,
+    role: "designer-world",
+    instructions: "Prüfen",
+    card: null,
+    framework: "Rahmen",
+    titles: [],
+    dependencies: [],
+    environment: null,
+  };
+  value.task.inputHash = "";
+  value.task.inputHash = createHash("sha256")
+    .update(JSON.stringify(value))
+    .digest("hex");
+  return value;
+};
 function homeForAdapter(t: TestContext, home: string) {
   const previous = process.env.CODEX_HOME;
   process.env.CODEX_HOME = home;
