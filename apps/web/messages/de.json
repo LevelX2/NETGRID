@@ -1380,6 +1380,7 @@
       "confirm": "Zahlung bestätigen"
     },
     "cardChoice": {
+      "source": "Ausgelöst durch: {card}",
       "cardDisplay": "Kartenanzeige",
       "all": "Alle",
       "selectable": "Auswählbar",
@@ -1391,6 +1392,7 @@
       "done": "Fertig",
       "rezWindow": "Rez-Fenster",
       "title": {
+        "bottomRd": "Karte unter R&D legen",
         "dataFortOrder": "Data Fort Reclamation: Bau-Reihenfolge",
         "dataFortRez": "Data Fort Reclamation: Karte rezzen",
         "searchHeap": "Heap durchsuchen",
@@ -1417,6 +1419,8 @@
         "finishViewing": "Ansehen beenden"
       },
       "question": {
+        "bottomRd": "{title} unter R&D legen und die übrigen Karten in HQ nehmen?",
+        "chooseBottomRd": "Wähle die Karte, die unter R&D gelegt werden soll.",
         "skipRez": "Diese Karte nicht rezzen und mit der nächsten Karte fortfahren?",
         "rezNow": "{title} jetzt rezzen?",
         "noSource": "Noch keine Quelle gewählt.",
@@ -1433,6 +1437,7 @@
         "acceptCards": "{count} Karten übernehmen?"
       },
       "submit": {
+        "bottomRd": "Unter R&D legen",
         "rez": "Rezzen",
         "doNotRez": "Nicht rezzen",
         "buildFort": "Fort in dieser Reihenfolge bauen",

@@ -25,6 +25,15 @@ Kartennamen. Numerische Matchangebote erhalten die gleiche Optionssemantik
 über den bestehenden Präsentationsvertrag. Engine-Source, Auswahlwerte und
 Seitenbindung bleiben erhalten.
 
+Der Kartenauswahldialog zeigt die bekannte Quellenkarte sowie Aufforderung
+und vorhandene Effekthinweise oberhalb der Karten. Die Auswahl nach dem
+zusätzlichen Corp-Ziehen durch Strategic Planning Group erhält in der
+ChoiceView den semantischen Key `corp_draw_extra_then_bottom_one`. DE/EN/FR
+erklären, dass die gewählte Karte unter R&D kommt und die übrigen gezeigten
+Karten in HQ gelangen. Die Bestätigung nennt die gewählte Karte und das Ziel;
+das nummerierte Matchangebot erhält denselben Kontext. Die View-Projektion
+verändert weder den Choice-Zustand noch die Auflösung oder den StateHash.
+
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 
 Die HQ-Agenda-Auswahl von Corporate Downsizing verwendet den Deskriptor

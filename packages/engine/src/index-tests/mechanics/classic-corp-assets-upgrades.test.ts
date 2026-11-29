@@ -6,6 +6,7 @@ import type {
   PublicResolvedGameEffect,
 } from "@netgrid/shared";
 import {
+  buildMatchPlayerOffer,
   createGameAfterSetup,
   getPlayerView,
   hashState,
@@ -761,8 +762,18 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     expect(
       state.pendingChoice?.options.map((option) => option.value).sort(),
     ).toEqual([baseDrawId, extraDrawId].sort());
+    const corpView = getPlayerView(state, "corp");
+    expect(corpView.pendingChoice).toMatchObject({
+      presentationKey: "corp_draw_extra_then_bottom_one",
+      sourceCardDefinitionId: STRATEGIC_PLANNING_GROUP,
+    });
+    expect(buildMatchPlayerOffer(corpView).pendingChoice).toMatchObject({
+      presentationKey: "corp_draw_extra_then_bottom_one",
+      sourceCardDefinitionId: STRATEGIC_PLANNING_GROUP,
+      choiceId: expect.any(Number),
+    });
     expect(
-      getPlayerView(state, "corp").pendingChoice?.options.every(
+      corpView.pendingChoice?.options.every(
         (option) => option.card?.known === true,
       ),
     ).toBe(true);

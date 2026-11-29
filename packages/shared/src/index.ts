@@ -1063,6 +1063,7 @@ export type ChoicePresentationKey =
   | "classic_runner_bid_without_base_link"
   | "generic_confirm"
   | "generic_select_cards"
+  | "corp_draw_extra_then_bottom_one"
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "generic_select_option"
