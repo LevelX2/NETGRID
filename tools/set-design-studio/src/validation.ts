@@ -117,7 +117,7 @@ export const resultSchema = {
         },
       },
     },
-    summary: { type: "string", minLength: 1, maxLength: 10000 },
+    summary: { type: "string", minLength: 1, maxLength: 40000 },
     verdict: {
       type: "string",
       enum: ["pass", "revise", "blocked", "not_evaluated"],

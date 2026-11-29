@@ -28,6 +28,7 @@ import {
 } from "../src/execution.ts";
 import {
   CodexAdapter,
+  WorkerFailure,
   resultSchemaForInput,
   type AgentInput,
 } from "../src/adapter.ts";
@@ -35,7 +36,11 @@ import { MAX_PROPOSAL_BODY_CHARACTERS } from "../src/contracts.ts";
 import { protocolFor, type ProjectAgentContext } from "../src/workflow.ts";
 import { hash, loadRoles, roleIds, type SourceBundle } from "../src/sources.ts";
 import { StudioStore } from "../src/store.ts";
-import { resultSchema, StudioError } from "../src/validation.ts";
+import {
+  resultSchema,
+  StudioError,
+  validateResult,
+} from "../src/validation.ts";
 import { buildReviewEvidence } from "../src/review-evidence.ts";
 
 function fixture(t: TestContext) {
@@ -1020,6 +1025,102 @@ function boundReviewInput(): AgentInput {
   return input;
 }
 
+test("Vollständige Fachberichte dürfen die frühere Grenze überschreiten; die Anwendung validiert weiterhin begrenzt", () => {
+  for (const length of [10001, 40000]) {
+    const result = {
+      ...validAgentResult,
+      summary: "B".repeat(length - 1) + ".",
+    };
+    assert.equal(validateResult(result), result);
+  }
+  assert.throws(
+    () => validateResult({ ...validAgentResult, summary: "B".repeat(40001) }),
+    { code: "INVALID_WORKER_RESULT" },
+  );
+  assert.throws(() => validateResult({ ...validAgentResult, summary: "" }), {
+    code: "INVALID_WORKER_RESULT",
+  });
+});
+
+test("Das angebotene SDK-Schema begrenzt Berichte nicht während der Generierung und erhält alle übrigen Grenzen", async (t) => {
+  const f = fixture(t);
+  const id = randomUUID();
+  temporaryCodexHome(t, f.home);
+  sessionFile(f, id, [turn("requested-model", "high")]);
+  let outputSchema: unknown;
+  const result = {
+    ...validAgentResult,
+    summary: "Vollständiger Prüfpunkt. ".repeat(650) + "Abschließendes Urteil.",
+  };
+  t.mock.method(Codex.prototype, "startThread", () =>
+    fakeThread(
+      id,
+      true,
+      (_prompt, options) => {
+        outputSchema = options?.outputSchema;
+      },
+      result,
+    ),
+  );
+  const output = await new CodexAdapter(f.repository).execute(
+    agentInput(),
+    null,
+    { session() {}, activity() {} },
+    new AbortController().signal,
+  );
+  const expected = structuredClone(resultSchema) as Record<string, any>;
+  delete expected.properties.summary.maxLength;
+  expected.properties.reviewDecisions.maxItems = 0;
+  assert.deepEqual(outputSchema, expected);
+  assert.equal(resultSchema.properties.summary.maxLength, 40000);
+  assert.ok(result.summary.length > 10000);
+  assert.equal(output.rawResponse, JSON.stringify(result));
+  assert.equal(output.result.summary, result.summary);
+});
+
+test("Ein überlanger Bericht wird mit exakten Rohdaten und Verbrauch abgewiesen statt abgeschnitten", async (t) => {
+  const f = fixture(t);
+  const id = randomUUID();
+  temporaryCodexHome(t, f.home);
+  sessionFile(f, id, [turn("requested-model", "high")]);
+  const result = {
+    ...validAgentResult,
+    summary: "B".repeat(40000) + ".",
+  };
+  let offeredSchema: unknown;
+  t.mock.method(Codex.prototype, "startThread", () =>
+    fakeThread(
+      id,
+      true,
+      (_prompt, options) => {
+        offeredSchema = options?.outputSchema;
+      },
+      result,
+    ),
+  );
+  await assert.rejects(
+    new CodexAdapter(f.repository).execute(
+      agentInput(),
+      null,
+      { session() {}, activity() {} },
+      new AbortController().signal,
+    ),
+    (error: unknown) => {
+      assert.ok(error instanceof WorkerFailure);
+      assert.equal(error.code, "INVALID_WORKER_RESULT");
+      assert.equal(error.submission?.response, JSON.stringify(result));
+      assert.equal(error.submission?.execution?.model, "requested-model");
+      assert.deepEqual(error.observedUsage, {
+        usage: { input: 5, cached: 0, output: 3 },
+        source: "sdk_turn",
+        complete: true,
+      });
+      return true;
+    },
+  );
+  assert.ok(new Ajv().compile(offeredSchema as object)(result));
+});
+
 test("Das echte SDK-Outputschema bindet den Originalclaim und verhindert den beobachteten Einzeichen-Hashfehler", async (t) => {
   const f = fixture(t);
   const id = randomUUID();
@@ -1286,7 +1387,7 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
       assert.match(prompt, /summary bietet nur eine knappe Orientierung/);
       assert.match(
         prompt,
-        /höchstens 10000 Zeichen; die Obergrenze ist kein Längenziel/,
+        /höchstens 40000 Zeichen; die Obergrenze ist kein Längenziel/,
       );
       assert.match(
         prompt,
@@ -1331,13 +1432,13 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
     } else {
       assert.match(
         prompt,
-        /summary enthält den vollständigen auftragsgerechten Bericht mit höchstens 10000 Zeichen/,
+        /summary enthält den vollständigen auftragsgerechten Bericht mit höchstens 40000 Zeichen/,
       );
       assert.match(
         prompt,
         /Einzelprüfungen aller ausdrücklich beauftragten Targets und Kriterien/,
       );
-      assert.match(prompt, /harte Schemaobergrenze ist kein Längenziel/);
+      assert.match(prompt, /Validierungsobergrenze ist kein Längenziel/);
       assert.match(
         prompt,
         /6000–8000 Zeichen eine Schreiborientierung mit Abschlussreserve/,
@@ -1416,9 +1517,9 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
         ),
       );
   }
-  // This is a prompt allocation fix; the accepted schema limits stay unchanged.
+  // Building prompts must not mutate the application validation schema.
   assert.equal(JSON.stringify(resultSchema), schemaBefore);
-  assert.equal(resultSchema.properties.summary.maxLength, 10000);
+  assert.equal(resultSchema.properties.summary.maxLength, 40000);
   assert.equal(
     resultSchema.properties.proposal.anyOf[1]!.properties!.rationale.maxLength,
     4000,
