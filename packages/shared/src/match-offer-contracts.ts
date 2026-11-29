@@ -21,6 +21,7 @@ export function isPositiveSafeInteger(value: unknown): value is number {
 }
 
 export const MATCH_CHOICE_OPTION_PRESENTATIONS = [
+  "access",
   "bad_publicity",
   "bid",
   "card",
@@ -29,6 +30,7 @@ export const MATCH_CHOICE_OPTION_PRESENTATIONS = [
   "derez",
   "done",
   "draw",
+  "gain_credits",
   "herman",
   "jack_out",
   "keep",

@@ -16,6 +16,15 @@ keine pauschale Migration technischer Texte.
 | Privilegierte KI-Diagnose | Debug-Fehler in `page.tsx` → `features/debug` | Zulässige Diagnoseprosa nach bestehender Ausnahmeregistry. Kein neuer normaler Nutzerpfad daraus ableiten. |
 | Match-/Snapshot-IDs, Hashes, technische Capability-Keys | Engine, Decks, Server → Diagnose bzw. technische Felder | Machine-Daten; unverändert und locale-neutral. |
 
+Die normale HQ-ICE-Installation nach einer Wertung, das optionale Rezzen nach
+Archives-Installation, die ICE-Rezzahlung aus Vorräten und der freiwillige
+Tausch aller Zugriffe gegen Credits besitzen eigene Choice-Präsentationskeys.
+DE/EN/FR benennen die tatsächlichen Optionen und verwenden deren strukturierte
+Kartentitel, Zielserver und Kosten; gedruckte Titel der Zahlungsquellen bleiben
+Kartennamen. Numerische Matchangebote erhalten die gleiche Optionssemantik
+über den bestehenden Präsentationsvertrag. Engine-Source, Auswahlwerte und
+Seitenbindung bleiben erhalten.
+
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 
 ## Gates und begrenzte Nacharbeit

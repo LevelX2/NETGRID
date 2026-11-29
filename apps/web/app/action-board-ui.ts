@@ -4321,6 +4321,69 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "corp_scored_ice_install": {
+      const cost = metadata?.creditCost;
+      if (
+        cardTitle &&
+        metadata?.targetServerId &&
+        typeof cost === "number" &&
+        Number.isSafeInteger(cost) &&
+        cost >= 0
+      ) {
+        const server =
+          metadata.targetServerId === "new_remote"
+            ? actionPresentationText(locale, "choiceInstallLocationNewRemote")
+            : localizedServerDisplayLabel(
+                metadata.targetServerId,
+                normalizedLocale,
+              );
+        return actionPresentationText(
+          locale,
+          "choiceInstallCardAtServerForCredits",
+          {
+            card: cardTitle,
+            server,
+            amount: cost,
+            credits: creditLabel(cost),
+          },
+        );
+      }
+      return `[missing choice option: corp_scored_ice_install/${option.id}]`;
+    }
+    case "corp_archives_root_rez": {
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(locale, "choiceDoNotRez");
+      const cost = metadata?.creditCost;
+      if (
+        optionPresentation(option) === "rez" &&
+        cardTitle &&
+        typeof cost === "number" &&
+        Number.isSafeInteger(cost) &&
+        cost >= 0
+      )
+        return actionPresentationText(locale, "choiceRezCardForCredits", {
+          card: cardTitle,
+          amount: cost,
+          credits: creditLabel(cost),
+        });
+      return `[missing choice option: corp_archives_root_rez/${option.id}]`;
+    }
+    case "successful_run_credit_replacement":
+      if (optionPresentation(option) === "access")
+        return actionPresentationText(locale, "choiceAccessNormally");
+      if (
+        optionPresentation(option) === "gain_credits" &&
+        Number.isSafeInteger(numericValue) &&
+        numericValue > 0
+      )
+        return actionPresentationText(locale, "choiceGainCreditsInsteadOfAccess", {
+          amount: numericValue,
+          credits: creditLabel(numericValue),
+        });
+      return `[missing choice option: successful_run_credit_replacement/${option.id}]`;
+    case "corp_ice_rez_payment":
+      // The payment panel names only actual, side-visible printed sources.
+      return option.label;
     case "corp_hand_archive_recovery":
       if (option.id === "pass")
         return actionPresentationText(locale, "choicePass");
@@ -4925,6 +4988,17 @@ export function choicePromptPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
   switch (choice.presentationKey) {
+    case "corp_scored_ice_install":
+      return actionPresentationText(locale, "choicePromptCorpScoredIceInstall");
+    case "corp_archives_root_rez":
+      return actionPresentationText(locale, "choicePromptCorpArchivesRootRez");
+    case "corp_ice_rez_payment":
+      return actionPresentationText(locale, "choicePromptCorpIceRezPayment");
+    case "successful_run_credit_replacement":
+      return actionPresentationText(
+        locale,
+        "choicePromptSuccessfulRunCreditReplacement",
+      );
     case "corp_hand_archive_discard":
       return actionPresentationText(
         locale,
