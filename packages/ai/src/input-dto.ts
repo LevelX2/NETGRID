@@ -436,6 +436,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardDefinitionId",
   "targetCardDefinitionId",
   "targetCardId",
+  "secondTargetCardId",
   "serverLabel",
   "selectedServerId",
   "selectedServerLabel",
@@ -3502,11 +3503,13 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
 
 import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-facts";
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
+import { validateRunnerProgramSwapQuote } from "./actions/runner-program-swap-facts";
 import { validateRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
 import { validateRunnerIncomeRepairQuote } from "./actions/runner-income-repair-facts";
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
+  const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRepairQuote = validateRunnerIncomeRepairQuote(action);
@@ -3521,7 +3524,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
-    ...(handRepairQuote ? { runnerMaintenanceHandRepairQuote: handRepairQuote } : {}),
+    ...(handRepairQuote
+      ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
+      : {}),
+    ...(programSwapQuote ? { runnerProgramSwapQuote: programSwapQuote } : {}),
     ...(prepaidRunQuote ? { runnerPrepaidRunQuote: prepaidRunQuote } : {}),
     ...(incomeRepairQuote
       ? { runnerMaintenanceIncomeRepairQuote: incomeRepairQuote }
@@ -3613,6 +3619,12 @@ function sanitizeSubroutineTargets(
 
 function sanitizeCost(cost: Cost): Cost {
   if (
+    cost.returnProgramToGripCardId !== undefined &&
+    (typeof cost.returnProgramToGripCardId !== "string" ||
+      !cost.returnProgramToGripCardId.length)
+  )
+    throw Error("invalid_program_return_cost_source");
+  if (
     cost.maintenanceSourceCardId !== undefined &&
     (typeof cost.maintenanceSourceCardId !== "string" ||
       !cost.maintenanceSourceCardId.length)
@@ -3621,6 +3633,9 @@ function sanitizeCost(cost: Cost): Cost {
   return {
     ...(cost.maintenanceSourceCardId !== undefined
       ? { maintenanceSourceCardId: cost.maintenanceSourceCardId }
+      : {}),
+    ...(cost.returnProgramToGripCardId !== undefined
+      ? { returnProgramToGripCardId: cost.returnProgramToGripCardId }
       : {}),
     ...(cost.clicks !== undefined ? { clicks: cost.clicks } : {}),
     ...(cost.credits !== undefined ? { credits: cost.credits } : {}),

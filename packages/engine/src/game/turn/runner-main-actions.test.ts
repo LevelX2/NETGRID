@@ -22,9 +22,7 @@ describe("runner main action generation", () => {
     const before = JSON.stringify(state);
     const actions = buildRunnerMainActions(testRunnerMainHost(state));
 
-    expect(actions.map((candidate) => candidate.actionId)).toEqual([
-      "r9",
-    ]);
+    expect(actions.map((candidate) => candidate.actionId)).toEqual(["r9"]);
     expect(JSON.stringify(state)).toBe(before);
   });
 
@@ -235,7 +233,12 @@ describe("runner main action generation", () => {
         ? {
             cardDefinitionId: definitionId,
             successfulRunFollowups: [
-              { kind: "optional_make_run_after_successful_run", limit: "once_per_turn_per_source", cost: "none", visibility: "public" },
+              {
+                kind: "optional_make_run_after_successful_run",
+                limit: "once_per_turn_per_source",
+                cost: "none",
+                visibility: "public",
+              },
             ],
           }
         : undefined;
@@ -304,7 +307,14 @@ describe("runner main action generation", () => {
               {
                 kind: "on_play",
                 costs: "printed",
-                effects: [{ kind: "make_run", target: { kind: "chosen_server" }, followupRunOnEnd: "optional", visibility: "public" }],
+                effects: [
+                  {
+                    kind: "make_run",
+                    target: { kind: "chosen_server" },
+                    followupRunOnEnd: "optional",
+                    visibility: "public",
+                  },
+                ],
               },
             ],
           }
@@ -516,6 +526,9 @@ function testRunnerMainHost(state: GameState): RunnerMainActionGenerationHost {
       }),
     },
     install: {
+      returnInstalledProgramToGrip: () => {
+        throw Error("Unexpected program return");
+      },
       shouldOfferRunnerProgramTrashBeforeInstall: () => false,
       canHostProgramOnDaemon: () => false,
       cardImplementationAgendaPointInstallCost: () => 0,

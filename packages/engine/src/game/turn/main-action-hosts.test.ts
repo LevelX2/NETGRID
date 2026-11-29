@@ -255,7 +255,10 @@ function hostFor(
       ),
       serverChoiceDisplayLabel: (_state: GameState, serverId: string) =>
         serverId,
-      bindScoredAgendaAbilityActions: () => () => ({ handled: false, actions: [] }),
+      bindScoredAgendaAbilityActions: () => () => ({
+        handled: false,
+        actions: [],
+      }),
     },
     counters: {
       totalCounters: () => 0,
@@ -302,12 +305,15 @@ function hostFor(
       }),
     },
     install: {
+      returnInstalledProgramToGrip: unexpected("program return"),
       corpNewDataFortCreationLocked: () => false,
       corpIceInstallTotalCost: unexpected("corpIceInstallTotalCost"),
       canInstallCorpRootCardInServer: unexpected(
         "canInstallCorpRootCardInServer",
       ),
-      canInstallCorpRootCardInNewRemote: unexpected("canInstallCorpRootCardInNewRemote"),
+      canInstallCorpRootCardInNewRemote: unexpected(
+        "canInstallCorpRootCardInNewRemote",
+      ),
       isRegionUpgrade: unexpected("isRegionUpgrade"),
       corpRegionUpgradeIdsInServer: unexpected("corpRegionUpgradeIdsInServer"),
       corpRootAgendaOrNodeCapacityInServer: unexpected(

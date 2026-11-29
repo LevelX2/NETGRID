@@ -415,6 +415,11 @@ function runnerActionsPerTurn(state: GameState): number {
 }
 
 function publicLabel(legalAction: LegalAction): string {
+  if (
+    legalAction.payload?.cardImplementationEffectKind ===
+    "return_installed_program_then_install_grip_program"
+  )
+    return "Runner spielt ein Programmwechsel-Event.";
   // Repair is a state action and may target a still-hidden derezzed source.
   // Public copy must never fall back to the actor-private card title.
   if (legalAction.type === "repair_card")

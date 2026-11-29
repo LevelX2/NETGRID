@@ -1,3 +1,5 @@
+import { currentRunnerProgramSwapFacts } from "../actions/runner-program-swap-facts";
+import { runnerInstallSourceInstanceId } from "../runtime/runner-action-source-facts";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   type AiDecision,
@@ -296,6 +298,22 @@ export function runnerCoverageDispositions(params: {
     const action = params.input.legalActions.find(
       (legalAction) => legalAction.actionId === candidate.actionId,
     );
+    const unboundProgramSwap =
+      action?.runnerProgramSwapQuote !== undefined &&
+      currentRunnerProgramSwapFacts(params.input, action) !== undefined;
+    const optionalTrashTarget =
+      action?.payload?.runnerProgramTrashBeforeInstall === true
+        ? runnerInstallSourceInstanceId(candidate, action)
+        : undefined;
+    const hasBoundDirectSwap =
+      optionalTrashTarget !== undefined &&
+      params.input.legalActions.some(
+        (alternative) =>
+          params.coveredActionIds.has(alternative.actionId) &&
+          alternative.payload?.runnerProgramTrashBeforeInstall !== true &&
+          currentRunnerProgramSwapFacts(params.input, alternative)?.target
+            .instanceId === optionalTrashTarget,
+      );
     const isUnboundBreakerSubtypeChange =
       action?.type === "trigger_ability" &&
       action.payload?.runnerAbility === "change_icebreaker_subtype";
@@ -323,30 +341,38 @@ export function runnerCoverageDispositions(params: {
             ? ("runner.pressure_central" as const)
             : undefined
         : undefined;
-    const ownerModuleId = isUnboundStrategicExchange
-      ? ("runner.economy" as const)
-      : candidate.semanticActionType.startsWith("search.") ||
-          isUnboundBreakerSubtypeChange
-        ? ("runner.rig_and_coverage" as const)
-        : runAbilityOwnerModuleId
-          ? runAbilityOwnerModuleId
-          : candidate.semanticActionType === "play.runner_event"
-            ? ("runner.develop_board_and_hand" as const)
-            : undefined;
+    const ownerModuleId = hasBoundDirectSwap
+      ? ("runner.rig_and_coverage" as const)
+      : unboundProgramSwap
+        ? ("runner.develop_board_and_hand" as const)
+        : isUnboundStrategicExchange
+          ? ("runner.economy" as const)
+          : candidate.semanticActionType.startsWith("search.") ||
+              isUnboundBreakerSubtypeChange
+            ? ("runner.rig_and_coverage" as const)
+            : runAbilityOwnerModuleId
+              ? runAbilityOwnerModuleId
+              : candidate.semanticActionType === "play.runner_event"
+                ? ("runner.develop_board_and_hand" as const)
+                : undefined;
     if (!ownerModuleId) continue;
     dispositions.push({
       actionId: candidate.actionId,
       disposition: "explicitly_nonproductive",
       ownerModuleId,
-      evidenceCode: isUnboundStrategicExchange
-        ? "runner_strategic_exchange_requires_current_exact_parent_head"
-        : isUnboundBreakerSubtypeChange
-          ? "runner_breaker_subtype_change_requires_current_bound_run_coverage_head"
-          : runAbilityOwnerModuleId
-            ? `runner_card_run_ability_has_no_current_bound_route:${runAbilityServerId}`
-            : candidate.semanticActionType.startsWith("search.")
-              ? "runner_search_has_no_current_bound_coverage_or_development_need"
-              : "runner_event_has_no_current_bound_run_or_development_route",
+      evidenceCode: hasBoundDirectSwap
+        ? "runner_program_trash_install_has_exact_bound_direct_swap_route"
+        : unboundProgramSwap
+          ? "runner_program_swap_has_no_current_bound_install_route"
+          : isUnboundStrategicExchange
+            ? "runner_strategic_exchange_requires_current_exact_parent_head"
+            : isUnboundBreakerSubtypeChange
+              ? "runner_breaker_subtype_change_requires_current_bound_run_coverage_head"
+              : runAbilityOwnerModuleId
+                ? `runner_card_run_ability_has_no_current_bound_route:${runAbilityServerId}`
+                : candidate.semanticActionType.startsWith("search.")
+                  ? "runner_search_has_no_current_bound_coverage_or_development_need"
+                  : "runner_event_has_no_current_bound_run_or_development_route",
     });
     classified.add(candidate.actionId);
   }
@@ -495,34 +521,35 @@ function runnerMilestoneValueClaims(params: {
   nextMilestoneId: string;
   invocationKey: string;
 }): TurnPlanningHeadCandidate["valueClaims"] {
-  return Object.entries(params.evaluationValues).flatMap(([dimensionId, amount]) =>
-    amount === 0
-      ? []
-      : [
-          {
-            claimId: turnPlanningFingerprint("runner-milestone-value-claim", {
-              rootPlanInstanceId: params.rootPlanInstanceId,
-              nextMilestoneId: params.nextMilestoneId,
-              invocationKey: params.invocationKey,
-              dimensionId,
-            }),
-            campaignId: params.rootPlanInstanceId,
-            ownerModuleId: params.route.instance.moduleId,
-            objectiveKey: params.rootPlanInstanceId,
-            componentKey: `${params.nextMilestoneId}:${dimensionId}`,
-            evaluationDimensionId: dimensionId,
-            aggregationMode: "exclusive" as const,
-            contributionKind: "objective_payoff" as const,
-            beforeQuoteId: `before:${params.rootPlanInstanceId}:${params.nextMilestoneId}`,
-            afterQuoteId: `after:${params.rootPlanInstanceId}:${params.nextMilestoneId}`,
-            amount,
-            dependencyKeys: [],
-            conflictKeys: [
-              `${params.rootPlanInstanceId}:${params.nextMilestoneId}:${dimensionId}`,
-            ],
-            status: "quoted" as const,
-          },
-        ],
+  return Object.entries(params.evaluationValues).flatMap(
+    ([dimensionId, amount]) =>
+      amount === 0
+        ? []
+        : [
+            {
+              claimId: turnPlanningFingerprint("runner-milestone-value-claim", {
+                rootPlanInstanceId: params.rootPlanInstanceId,
+                nextMilestoneId: params.nextMilestoneId,
+                invocationKey: params.invocationKey,
+                dimensionId,
+              }),
+              campaignId: params.rootPlanInstanceId,
+              ownerModuleId: params.route.instance.moduleId,
+              objectiveKey: params.rootPlanInstanceId,
+              componentKey: `${params.nextMilestoneId}:${dimensionId}`,
+              evaluationDimensionId: dimensionId,
+              aggregationMode: "exclusive" as const,
+              contributionKind: "objective_payoff" as const,
+              beforeQuoteId: `before:${params.rootPlanInstanceId}:${params.nextMilestoneId}`,
+              afterQuoteId: `after:${params.rootPlanInstanceId}:${params.nextMilestoneId}`,
+              amount,
+              dependencyKeys: [],
+              conflictKeys: [
+                `${params.rootPlanInstanceId}:${params.nextMilestoneId}:${dimensionId}`,
+              ],
+              status: "quoted" as const,
+            },
+          ],
   );
 }
 
@@ -741,7 +768,8 @@ function deduplicateHeadRecords<
           compareValidatedPlanAssessments(
             left.route.assessment,
             right.route.assessment,
-          ) || comparePlanIdentities(left.route.instance, right.route.instance) ||
+          ) ||
+          comparePlanIdentities(left.route.instance, right.route.instance) ||
           left.head.candidateId.localeCompare(right.head.candidateId),
       )
       .reduce((byKey, record) => {

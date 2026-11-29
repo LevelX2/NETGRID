@@ -1,3 +1,7 @@
+import {
+  executeRunnerProgramSwapEvent,
+  type RunnerProgramSwapExecutionServices,
+} from "./runner-program-swap-execution";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -27,6 +31,7 @@ type PlayCardResolver = {
 };
 
 export type PlayCardExecutionHost = {
+  programSwap: RunnerProgramSwapExecutionServices;
   state: GameState;
   zones: {
     removeFromAllZones: (cardId: CardInstanceId) => void;
@@ -99,6 +104,8 @@ function executePlayEventAction(
   host: PlayCardExecutionHost,
   legalAction: LegalAction,
 ): void {
+  if (executeRunnerProgramSwapEvent(host.state, legalAction, host.programSwap))
+    return;
   const cardId = String(legalAction.payload?.cardId) as CardInstanceId;
   const definition = definitionFor(host.state, cardId);
   const ability = printedCostOnPlayImplementation(definition);
