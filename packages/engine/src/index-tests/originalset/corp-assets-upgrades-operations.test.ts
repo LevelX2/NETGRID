@@ -549,6 +549,46 @@ describe("Originalset Spotcheck 2026-05-16 Corp Asset/Upgrade Rest hardening", (
     expect(hashState(replay.state)).toBe(hashState(state));
   });
 
+  it("binds each Node overwrite to one target in a full Namatoki Plaza remote", () => {
+    let state = MECHANIC_SMOKE_GAMES.assetNodeEffects("namatoki-node-replacement");
+    state = apply(state, "corp", (action) => action.type === "mandatory_draw");
+    state.corp.credits = 20;
+    state.corp.clicks = 5;
+    const plaza = addCorpCardToHqForTest(state, 573, "overwrite_plaza");
+    const first = addCorpCardToHqForTest(state, 594, "overwrite_first");
+    const second = addCorpCardToHqForTest(state, 594, "overwrite_second");
+    const incoming = addCorpCardToHqForTest(state, 594, "overwrite_incoming");
+    state = apply(
+      state, "corp",
+      (action) => action.source === plaza && action.payload?.serverId === "new_remote",
+    );
+    for (const node of [first, second]) {
+      const install = mustAction(
+        state, "corp",
+        (action) => action.source === node && action.payload?.serverId === "r1",
+      );
+      expect(install.payload?.rootReplacement).toBeUndefined();
+      state = apply(state, "corp", (action) => action.actionId === install.actionId);
+    }
+
+    const options = getLegalActions(state, "corp").filter(
+      (action) => action.source === incoming && action.payload?.serverId === "r1",
+    );
+    expect(new Set(options.map((action) => action.actionId)).size).toBe(2);
+    expect(options.map((action) => action.payload?.replacedRootCardId)).toEqual([first, second]);
+    expect(options.map((action) => action.payload?.replacedRootCardPosition)).toEqual([2, 3]);
+
+    state = apply(state, "corp", (action) => action.actionId === options[1]!.actionId);
+    expect(state.corp.servers.find((server) => server.id === "r1")?.root)
+      .toEqual([plaza, first, incoming]);
+    expect(state.corp.archives).toContain(second);
+    expect(state.corp.archives).not.toContain(first);
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      replacedRootIndices: "2",
+      rootReplacementSingleMainSlot: false,
+    });
+  });
+
   it("resolves migrated Chimera access without legacy daemon choices", () => {
     let state = toRunnerTurn(v199CardReleaseGame("spotcheck-chimera-source"));
     state.runner.credits = 20;

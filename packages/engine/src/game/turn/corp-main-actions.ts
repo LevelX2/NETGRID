@@ -168,6 +168,7 @@ export type CorpMainActionGenerationHost = {
       state: GameState,
       definition: CardDefinition,
       server: CorpServer,
+      nodeToReplace?: CardInstanceId,
     ) => boolean;
     canInstallCorpRootCardInNewRemote: (definition: CardDefinition) => boolean;
     isRegionUpgrade: (definition: CardDefinition) => boolean;
@@ -744,29 +745,42 @@ export function buildCorpMainActions(
           buildCorpNewRemoteRootInstallAction(state, id, regionInstallCost),
         );
       }
+      if (state.corp.credits < regionInstallCost) continue;
       for (const server of state.corp.servers) {
-        if (
-          canInstallCorpRootCardInServer(state, definition, server) &&
-          state.corp.credits >= regionInstallCost
-        ) {
-          const replacesRegion =
-            isRegionUpgrade(definition) &&
-            corpRegionUpgradeIdsInServer(state, server).length > 0;
-          const rootCapacity = corpRootAgendaOrNodeCapacityInServer(
-            state,
-            server,
-          );
-          const replacesRootAsset =
-            definition.type === "agenda" &&
-            corpRootAssetIdsInServer(state, server).length > 0 &&
-            corpRootMainCardIdsInServer(state, server).length >= rootCapacity;
+        const rootFull =
+          server.kind === "remote" &&
+          definition.type !== "upgrade" &&
+          corpRootMainCardIdsInServer(state, server).length >=
+            corpRootAgendaOrNodeCapacityInServer(state, server);
+        const nodeInstallTargets =
+          definition.type === "asset" && rootFull
+            ? corpRootAssetIdsInServer(state, server)
+            : [undefined];
+        for (const nodeToReplace of nodeInstallTargets) {
+          if (
+            !canInstallCorpRootCardInServer(state, definition, server, nodeToReplace)
+          )
+            continue;
           actions.push(
             buildCorpServerRootInstallAction(
               state,
               id,
               server,
               regionInstallCost,
-              { replacesRootAsset, replacesRegion },
+              {
+                replacesRootAsset: definition.type === "agenda" && rootFull,
+                replacesRegion:
+                  isRegionUpgrade(definition) &&
+                  corpRegionUpgradeIdsInServer(state, server).length > 0,
+                ...(nodeToReplace
+                  ? {
+                      nodeToReplace,
+                      ...(nodeInstallTargets.length > 1
+                        ? { replacementPosition: server.root.indexOf(nodeToReplace) + 1 }
+                        : {}),
+                    }
+                  : {}),
+              },
             ),
           );
         }

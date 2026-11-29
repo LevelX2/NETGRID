@@ -20,6 +20,7 @@ werden nicht als zweite Steuerungsschicht gepflegt; Git hält die Historie.
 | Welche Fähigkeiten sind offen oder nur begrenzt abgenommen?                    | [Implementierungsgrenzen](planning-architecture.md#2-implementierungsstand-und-offene-grenzen), [Capability-Review](hidden-node-capability-review.md) |
 | Woher kommen Hints und ihre Metadaten?                                         | [Hint-Vertrag](hint-architecture.md)                                                                                                                  |
 | Was bedeuten Taktiksignale und Strategiekomposition?                           | [Strategiereferenz](strategy-signals-guide.md)                                                                                                        |
+| Welche übertragbaren Entscheidungsmuster lehren die menschlichen Partien?      | [Fachliche Spielmuster](play-strength-patterns.md): Begriffe, beobachtete Unterschiede, Owner und Prüfkriterien; keine zusätzliche Entscheidungsschicht              |
 | Welche Informationen darf die KI konsumieren?                                  | [Controllervertrag](controller-contract.md) und [Zielbild: Sicherheitsgrenzen](target-architecture.md#sicherheitsgrenzen)                             |
 | Was darf Diagnose speichern und anzeigen?                                      | [Trace-Vertrag](decision-trace-contract.md); Plannerinhalte in [Zugplan-Diagnostik](turn-campaign-planner.md#12-diagnostik)                           |
 

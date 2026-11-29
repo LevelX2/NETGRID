@@ -1595,12 +1595,13 @@ Ab der ersten unbekannten Position oder fehlenden Identitätsbindung werden
 keine Indizes zugesichert. Mehrkarten-Trash und andere Entfernungsfamilien
 behalten ihre konservative Invalidation (SP-683, Paarung 563 G6/D253).
 
-Eine öffentliche `asset_to_agenda`-Ersetzung entfernt die bisherigen
-Asset-Beobachtungen. Beobachtete Upgrades rücken nur dann sicher nach, wenn
-alle niedrigeren Root-Positionen bekannt sind; andernfalls bleibt ihre neue
-Position unbekannt. Das Installationsereignis offenbart keine Definition der
-neuen Agenda. Diese Invalidation gehört zu `BeliefState`, nicht zur
-nachgelagerten Run-Zielauswahl.
+Bei einer Ersetzung im Remote veröffentlicht das Installationsereignis die
+entfernten Root-Indizes. `BeliefState` verwirft die dortigen Beobachtungen und
+verschiebt erhaltene Einträge anhand der entfernten Positionen. Der Kartentyp
+der neuen verdeckten Karte bleibt unbekannt. Ein späterer Score belegt die
+verbleibenden Karten als Upgrades, wenn das Ersetzungsereignis genau einen
+Platz für Agenda oder Node ausgewiesen hat und der Root seither unverändert
+war.
 
 ### 16.3 Marginaler Nutzen
 

@@ -132,19 +132,18 @@ R&D-Recycling nach letzter-Klick-Installation und das nächste Pflichtziehen ab.
 
 ### Ersetzung bei der Corp-Installation in einem Remote
 
-Ist die Kapazität für Agenden und Nodes im Remote ausgeschöpft, bietet NETGRID
-die Ersetzung für eine neue Agenda an, sofern der Root Nodes enthält und frei
-von Agenden ist. Die Engine verschiebt die Nodes bei der Installation nach
-Archives. Eine neue Node benötigt einen freien Platz.
+Beim regulären Installieren aus HQ kann die Corp eine Node in einem vollen
+Remote durch eine neue Node ersetzen. Bei mehreren Nodes bindet die LegalAction
+das konkrete Ersatzziel. Die Ersetzung kostet die normale Installationsaktion.
+Die alte Node wandert mit ihrem offenen oder verdeckten Status nach Archives.
+Dasselbe gilt für die Sichtbarkeit beim Ersetzen einer Node durch eine Agenda.
 [Engine-Regressionstest](../../../packages/engine/src/index-tests/releases/card-release-smokes-v105k.test.ts)
 
-Die Einschränkung geht auf die NETGRID-Regelentscheidung in Commit
-`d1cf2700f` zurück. Das Originalregelbuch erlaubt unter „Installing Corporation
-Cards“ das Ersetzen einer installierten Agenda oder Node durch eine neue
-Agenda oder Node. Marc Schmalz von Wizards of the Coast bestätigte am
+Das Originalregelbuch beschreibt das Überschreiben unter „Installing
+Corporation Cards“. Marc Schmalz von Wizards of the Coast bestätigte am
 30. Juli 1996 auf die Frage nach Node gegen Node, dass die Corp für das
 Überschreiben keine Trash-Kosten zahlt.
-[Originalregelbuch von 1996](https://www.goblins.net/files/downloads/Manuale%201.0%20Netrunner.pdf),
+[Originalregelbuch von 1996](https://www.arasaka.de/content/introduction/playingrules/playingrules.html),
 [Netrunner-L 1996, LOG9607E, „Re: Trash Cost“](https://www.arasaka.de/content/download/mailinglist/nrlist1996.zip)
 
 Für das Originalspiel bestätigte TRC-Regelverantwortlicher Holger Janssen am

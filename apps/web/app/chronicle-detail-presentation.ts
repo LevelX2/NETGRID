@@ -426,6 +426,19 @@ export function chronicleEventDetail(
       "danger",
     );
 
+  if (b("classicIndiscriminateResponseTeam") === true) {
+    if (s("interventionDecision") === "decline")
+      return { ...say("gripShuffleDeclined"), importance: "important" };
+    const count = n("runnerGripShuffledIntoStackCount");
+    const drawn = n("runnerCardsDrawnAfterGripShuffle");
+    return {
+      ...(count === undefined || drawn === undefined
+        ? say("gripShuffleResultMissing")
+        : say("gripShuffled", { count, drawn })),
+      importance: "important",
+    };
+  }
+
   const stackInstall =
     hidden === "search_stack" && s("searchDestination") === "install_program";
   if (
@@ -534,9 +547,11 @@ export function chronicleEventDetail(
     );
   if (
     hidden === "p3_37_search_stack_to_grip" &&
-    action === "activated_card_ability"
+    (action === "play_event" || action === "activated_card_ability")
   )
-    return say("stackSearchOpened");
+    return say(
+      action === "play_event" ? "stackSearchPlayed" : "stackSearchOpened",
+    );
   if (
     hidden === "p3_37_search_trash_to_grip" ||
     hidden === "p3_38_move_top_trash_to_grip" ||
@@ -570,6 +585,7 @@ export function chronicleEventDetail(
   }
   if (
     hidden === "p3_37_search_stack_to_grip" &&
+    action === "resolve_choice" &&
     !d("publicRevealDefinitionId") &&
     s("publicRevealKind") !== "reveal"
   )

@@ -1497,6 +1497,12 @@ export function actionButtonLabel(
         : normalizeVisibleTerms(action.label);
     case "draw_card":
       return "Karte ziehen";
+    case "install_card":
+      return (
+        (action.payload?.rootReplacement
+          ? serverInstallActionLabel(action, locale)
+          : null) ?? normalizeVisibleTerms(action.label)
+      );
     case "activated_card_ability":
       return normalizeVisibleTerms(action.label || "Kartenfähigkeit nutzen");
     case "jack_out":
@@ -2254,11 +2260,24 @@ function serverInstallActionLabel(
   if (isNewRemoteInstallAction(action))
     return actionPresentationText(locale, "actionCreateRemote");
   const server = localizedServerDisplayLabel(serverId, locale);
+  const replacement = action.payload?.rootReplacement;
+  const card = action.payload?.replacedRootCardTitle;
+  const position = action.payload?.replacedRootCardPosition;
+  if (
+    replacement === "asset_to_asset" &&
+    typeof card === "string" &&
+    typeof position === "number"
+  )
+    return actionPresentationText(locale, "actionInstallReplaceNamedAsset", {
+      server,
+      card,
+      position,
+    });
   const key =
     action.payload?.placement === "ice"
       ? "actionInstallProtectServer"
       : action.payload?.placement === "root"
-        ? action.payload.rootReplacement === "asset_to_agenda"
+        ? replacement === "asset_to_agenda" || replacement === "asset_to_asset"
           ? "actionInstallReplaceAsset"
           : "actionInstallInServer"
         : "actionInstallOnServer";
@@ -5153,8 +5172,14 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptSecurityPurgeTargets");
     case "setup_mulligan":
       return actionPresentationText(locale, "choicePromptSetupMulligan");
-    case "shuffle_grip":
-      return actionPresentationText(locale, "choicePromptShuffleGrip");
+    case "shuffle_grip": {
+      const card = publicCardTitle(
+        choice.sourceCardDefinitionId,
+        cardPresentationsById,
+      );
+      if (!card) return "[missing choice source: shuffle_grip]";
+      return actionPresentationText(locale, "choicePromptShuffleGrip", { card });
+    }
     case "start_run_redirect":
       return actionPresentationText(locale, "choicePromptStartRunRedirect");
     case "trace_base_link":

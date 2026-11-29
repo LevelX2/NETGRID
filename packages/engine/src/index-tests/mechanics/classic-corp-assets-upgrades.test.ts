@@ -1396,7 +1396,7 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     let state = toRunnerClassic08Game(
       "classic-08-indiscriminate-response-team",
     );
-    addRezzedCorpRootForTest(state, IRT, "r1", "irt");
+    const sourceCardId = addRezzedCorpRootForTest(state, IRT, "r1", "irt");
     emptyRunnerGripForTest(state);
     moveRunnerCardCopyToGrip(state, 595);
     moveRunnerCardCopyToGrip(state, 600);
@@ -1414,6 +1414,12 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     expect(state.pendingChoice).toMatchObject({
       side: "corp",
       source: expect.stringContaining("classic.indiscriminate_response_team:"),
+      sourceCardInstanceId: sourceCardId,
+      sourceCardDefinitionId: IRT,
+    });
+    expect(getPlayerView(state, "corp").pendingChoice).toMatchObject({
+      sourceCardInstanceId: sourceCardId,
+      sourceCardDefinitionId: IRT,
     });
     const runnerGripCardId = state.runner.grip[0];
     if (!runnerGripCardId) throw new Error("Runner-Grip-Testkarte fehlt.");
@@ -1429,6 +1435,7 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     );
     expect(payload).toMatchObject({
       classicIndiscriminateResponseTeam: true,
+      interventionDecision: "apply",
       runnerGripShuffledIntoStackCount: gripBefore,
       runnerCardsDrawnAfterGripShuffle: gripBefore,
       runnerGripAfter: gripBefore,
@@ -1436,6 +1443,32 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     });
     expect(state.runner.grip.length).toBe(gripBefore);
     expect(state.randomDrawRecords.length).toBeGreaterThan(randomBefore);
+    expectValid(state);
+  });
+
+  it("publishes an explicit decline of the optional grip shuffle", () => {
+    let state = toRunnerClassic08Game("classic-08-irt-declined");
+    addRezzedCorpRootForTest(state, IRT, "r1", "irt_declined");
+    const gripBefore = [...state.runner.grip];
+    const randomBefore = state.randomDrawRecords.length;
+    state = apply(
+      state,
+      "runner",
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "rd",
+    );
+    state = applyChoice(state, "corp", "decline");
+    expect(
+      latestPayload(
+        state,
+        (payload) => payload.classicIndiscriminateResponseTeam === true,
+      ),
+    ).toMatchObject({
+      interventionDecision: "decline",
+      sourceDefinitionId: IRT,
+    });
+    expect(state.runner.grip).toEqual(gripBefore);
+    expect(state.randomDrawRecords.length).toBe(randomBefore);
     expectValid(state);
   });
 });

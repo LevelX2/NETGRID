@@ -395,8 +395,8 @@ describe("Runner contest recovery", () => {
           actionType: "install_card",
           serverLabel: label,
           installPlacement: "root",
-          rootReplacement: "asset_to_agenda",
-          replacedRootCardType: "asset",
+          replacedRootIndices: "0",
+          rootReplacementSingleMainSlot: true,
         },
       },
       {

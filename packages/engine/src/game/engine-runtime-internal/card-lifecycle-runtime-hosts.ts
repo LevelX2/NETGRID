@@ -155,8 +155,13 @@ export function createCardLifecycleRuntimeHosts(
         createRemote: () => createRemote(state),
         serverChoiceDisplayLabel: (serverId) =>
           serverChoiceDisplayLabel(state, serverId),
-        canInstallCorpRootCardInServer: (definition, server) =>
-          deps.canInstallCorpRootCardInServer(state, definition, server),
+        canInstallCorpRootCardInServer: (definition, server, nodeToReplace) =>
+          deps.canInstallCorpRootCardInServer(
+            state,
+            definition,
+            server,
+            nodeToReplace,
+          ),
         corpRootAgendaOrNodeCapacityInServer: (server) =>
           deps.corpRootAgendaOrNodeCapacityInServer(state, server),
         corpRootAssetIdsInServer: (server) =>
@@ -182,8 +187,13 @@ export function createCardLifecycleRuntimeHosts(
         removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
         trashRunnerInstalledCardToHeap: (cardId) =>
           deps.trashRunnerInstalledCardToHeap(state, cardId),
-        trashCorpInstalledCardToArchives: (cardId, legalAction) =>
-          deps.trashCorpInstalledCardToArchives(state, cardId, legalAction),
+        trashCorpInstalledCardToArchives: (cardId, legalAction, visibility) =>
+          deps.trashCorpInstalledCardToArchives(
+            state,
+            cardId,
+            legalAction,
+            visibility,
+          ),
       },
       runner: {
         ensureTurnFlags: () => ensureRunnerTurnFlags(state),
