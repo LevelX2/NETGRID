@@ -10,6 +10,7 @@ import {
   CARD_RULE_TRANSLATION_SET_CATALOGS,
   cardRuleTranslationCoverage,
   cardRulesText,
+  type CardRuleTranslationLocale,
 } from "./card-rule-translations";
 import { cardRuleTranslationIssues } from "./card-rule-translation-validation";
 
@@ -75,7 +76,7 @@ describe("card rule translation catalogs", () => {
     }
   });
 
-  it("preserves structural rule tokens in every confirmed translation", () => {
+  it("binds canonical translations exactly and preserves original tokens in older catalogs", () => {
     const cardsById = createRuntimeCardsById();
     for (const catalogs of Object.values(CARD_RULE_TRANSLATION_SET_CATALOGS)) {
       for (const [locale, catalog] of Object.entries(catalogs)) {
@@ -86,6 +87,15 @@ describe("card rule translation catalogs", () => {
             `${definitionId} must exist in the runtime catalog`,
           ).toBeDefined();
           if (!card) throw new Error(`Missing runtime card ${definitionId}.`);
+          const canonicalText =
+            card.localizations?.[locale as CardRuleTranslationLocale]?.rulesText;
+          if (canonicalText !== undefined) {
+            expect(
+              translation,
+              `${locale}:${definitionId} must match its canonical CardSpec text`,
+            ).toBe(canonicalText);
+            continue;
+          }
           expect(
             cardRuleTranslationIssues(
               {
