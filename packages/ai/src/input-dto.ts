@@ -2938,6 +2938,17 @@ function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      const scoredInstallServerId = option.metadata?.targetServerId;
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source ===
+          `card_implementation.score_install_hq_ice_on_distinct_forts:${choice.sourceCardInstanceId}` &&
+        typeof scoredInstallServerId === "string" &&
+        (scoredInstallServerId === "new_remote" ||
+          servers.some((server) => server.id === scoredInstallServerId))
+      )
+        metadata = { ...metadata, targetServerId: scoredInstallServerId };
       const source = option.metadata?.traceCorpPaymentSource;
       const iceRezSource = option.metadata?.corpIceRezPaymentSource;
       if (iceRezPayment && iceRezSource) {

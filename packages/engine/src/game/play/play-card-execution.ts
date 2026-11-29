@@ -245,6 +245,7 @@ function executePlayOperationAction(
         onPlayCardImplementationVariableOperationCreditCostForAction(
           definition,
           legalAction,
+          host.state,
         ) ??
         fixedPlayCostCredits(definition) +
           host.cardImplementation.additionalOperationCost(definition);

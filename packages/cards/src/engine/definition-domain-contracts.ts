@@ -1181,6 +1181,13 @@ export type CardScoredAgendaImplementation =
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
   | {
+      kind: "score_install_hq_ice_on_distinct_forts";
+      sourceZone: "hq";
+      maxCards: 2;
+      payNormalInstallCosts: true;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "score_install_hq_cards_into_new_remote_then_rez";
       abilityKey?: string;
       sourceZone: "hq";
