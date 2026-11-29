@@ -4382,3 +4382,45 @@ oder sämtlicher Archivkombinationen. Der Hand-Executor bindet die konkreten
 Options-IDs; der Payloadresolver überträgt diese nur. CurrentStep quotiert die
 gewählte kostenpflichtige Rücknahme mit einem Credit und fordert danach einen
 frischen Engine-Frame.
+
+### Aktuelle Rez-Zahlung mit zusätzlichen Zustandskosten
+
+Der bestehende ICE-Zahlungsreceipt bindet optional `derezDiscount` an den
+aktuellen Run, die aktive Rootquelle mit Capability/Fort und genau ein legales
+Spender-ICE mit Definition, Fort und positivem gedrucktem Rezpreis. Die Engine
+quotiert den vollständigen aktuellen Preis einschließlich normaler Modifikatoren,
+Runaufschlag, variabler Mehrkosten und gegebenenfalls Operationsrabatt vor jeder
+Zahlung. Derez und Quellenwartung werden erst mit der vollständigen Zahlung
+vollzogen; eine Vorratschoice hält beide Zustandskosten bis zur tatsächlichen
+Bestätigung offen. Ein dadurch veränderter Runaufschlag ändert den bereits
+gebundenen Preis dieses Rez nicht nachträglich.
+
+`corp.defend_servers` konsumiert diese aktuelle Zahlungsbindung über den normalen
+Rez-, Reserve- und Current-Step-Pfad. Eine bereits zugelassene normale Geldroute
+für dasselbe ICE erhält bei gleichwertigem Schutz die aktive Quelle und den
+Spender. Ein kleinerer Creditbetrag erklärt diese Zustandskosten nicht für frei.
+Die spätere Nutzung des derezzten ICE und ein späterer erfolgreicher Run bleiben
+unbekannt; der Current Step endet an einer frischen Engine-Fortsetzungsgrenze.
+
+`maintenanceIncomeRepairQuote` ist ein seitengenerischer aktueller Enginebeleg
+für Preis und wiederhergestellte unbedingte Aktions-Einkommensfunktion. Der
+bestehende Economy-Owner darf deren konkrete Verbesserung als normale
+P5-Entwicklung aufnehmen. Er respektiert aktuelle Score-Reserven und vorhandene
+Aktionskapazität. Reparatur erzeugt keine sofortigen Credits; weitere
+Aktivierungen benötigen stets neue Engineangebote. Fehlende aktuelle Verbesserung,
+Reserve oder nutzbare Aktionskapazität begründen nur die aktuelle Zurückstellung,
+keinen behaupteten Nullwert für alle Zukunft.
+
+### Quellengebundener Encounter-Stärkeschutz
+
+Der normale Defense-Encounter-Owner konsumiert auch
+`ice_strength_protection` im vorhandenen vollständigen Vorher-/Nachherreceipt.
+Die aktuelle Bewertung verwendet dieselben sichtbaren Breaker-Austausch- und
+Denialdienste wie ein bezahlter Stärkeschritt. Aktivierungsfähigkeit wird am
+wirklichen Encounterbeginn an Quelle, Definition, Fort und Ziel gebunden und
+nach Corp-Pass beziehungsweise der ersten Runner-Encounteraktion geschlossen.
+Der Effekt entfernt keine gespeicherten Senkungen, sondern maskiert ausschließlich
+negative Beiträge mit tatsächlicher Runnerquelle bis Encounterende. Positive
+Beiträge, Corpbeiträge und nicht als Runner verursacht belegte Werte bleiben
+bestehen. Spätere gegnerische Reduktionsentscheidungen sind kein garantierter
+Denial und keine erfundene Zusatzwertquelle.

@@ -49,6 +49,8 @@ export function economyModule(): PlanModule {
       validatedEconomyNeeds(context)
         .economyNeeds.filter(
           (signal) =>
+            (signal.kind === "restore_income" &&
+              signal.status === "restore_income") ||
             signal.kind === "develop_campaign" ||
             signal.kind === "convert_immediate_operation" ||
             signal.kind === "convert_visible_card_payout" ||
@@ -56,7 +58,7 @@ export function economyModule(): PlanModule {
             signal.kind === "develop_liquidity" ||
             signal.kind === "resolve_start_rez_choice" ||
             signal.kind === "resolve_optional_action_capacity_offer" ||
-            signal.gap > 0,
+            ("gap" in signal && signal.gap > 0),
         )
         .map((signal) =>
           proposal({
@@ -65,6 +67,7 @@ export function economyModule(): PlanModule {
             moduleState: { kind: "economy", signal } satisfies EconomyState,
             priorityClass: corpEconomyPriorityClass(signal),
             target:
+              signal.kind === "restore_income" ||
               signal.kind === "develop_campaign" ||
               signal.kind === "convert_immediate_operation" ||
               signal.kind === "convert_visible_card_payout" ||
@@ -168,8 +171,7 @@ function validatedEconomyNeeds(
   const invalidScoreParent = currentDomain.economyNeeds.find((signal) => {
     if (signal.kind !== "parent_funding") return false;
     const scoreFundingNeed = signal.needId.startsWith("score-support:");
-    const scoreParentBound =
-      signal.parentPlanModuleId === "corp.score_agenda";
+    const scoreParentBound = signal.parentPlanModuleId === "corp.score_agenda";
     const scorePriorityDelegated = signal.delegatedPriorityClass !== undefined;
     if (!scoreFundingNeed && !scoreParentBound && !scorePriorityDelegated)
       return false;
@@ -561,6 +563,7 @@ function currentParentFundingActions(
 export function corpEconomyPriorityClass(
   signal: CorpEconomyNeedSignal,
 ): PriorityClass {
+  if (signal.kind === "restore_income") return "P5";
   if (signal.kind === "parent_funding")
     return signal.delegatedPriorityClass ?? signal.parentPriorityClass ?? "P5";
   if (
@@ -600,6 +603,7 @@ export function corpEconomyPriorityClass(
 }
 
 function economyAssessmentValue(signal: CorpEconomyNeedSignal): number {
+  if (signal.kind === "restore_income") return signal.improvement;
   if (signal.kind === "parent_funding" && signal.restrictedCreditFunding) {
     return signal.gap * 20;
   }

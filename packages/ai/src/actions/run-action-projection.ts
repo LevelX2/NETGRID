@@ -1189,8 +1189,23 @@ function corpRezCostSurchargeForRunAction(
   action: LegalAction,
 ): RunActionProjection["corpRezCostSurcharge"] | undefined {
   const payload = payloadRecord(action);
+  if (payload.corpRezCostSurchargeKind === "per_other_fort_with_rezzed_ice") {
+    if (
+      !Number.isSafeInteger(payload.corpRezCostSurchargeAmountPerFort) ||
+      Number(payload.corpRezCostSurchargeAmountPerFort) <= 0
+    )
+      throw Error("run_action_rez_surcharge_quote_invalid");
+    return {
+      kind: "per_other_fort_with_rezzed_ice",
+      amountPerFort: Number(payload.corpRezCostSurchargeAmountPerFort),
+      ...(typeof payload.corpRezCostSurchargeSourceDefinitionId === "number"
+        ? { sourceDefinitionId: payload.corpRezCostSurchargeSourceDefinitionId }
+        : {}),
+    };
+  }
+  if (payload.corpRezCostSurchargeKind === undefined) return undefined;
   if (payload.corpRezCostSurchargeKind !== "matching_printed_rez_cost")
-    return undefined;
+    throw Error("run_action_rez_surcharge_quote_invalid");
   return {
     kind: "matching_printed_rez_cost",
     ...(typeof payload.corpRezCostSurchargeSourceDefinitionId === "number"

@@ -1,3 +1,4 @@
+import { withoutVariableIceState as stripVariableIceState } from "../../mechanics/corp-ice-derez";
 import { parseRunIdToken } from "@netgrid/shared";
 import { fortIceSwapPrerequisites } from "./fort-ice-swap-prerequisites";
 import type {
@@ -891,9 +892,7 @@ function creditCostForAction(legalAction: LegalAction): number {
 }
 
 function withoutVariableIceState(instance: CardInstance): CardInstance {
-  const { variableIceState: _variableIceState, ...rest } = instance;
-  void _variableIceState;
-  return rest;
+  return stripVariableIceState(instance);
 }
 
 function outermostIceIndex(server: CorpServer): number {

@@ -2,7 +2,7 @@ import {
   isCanonicalCapabilityId,
   type AiDecisionInput,
   type LegalAction,
-  type RunnerMaintenanceIncomeRepairQuote,
+  type MaintenanceIncomeRepairQuote,
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 
@@ -13,17 +13,18 @@ const closed = (v: unknown, keys: string[]): v is Record<string, unknown> =>
   typeof v === "object" &&
   !Array.isArray(v) &&
   Object.keys(v!).sort().join() === keys.sort().join();
-export function validateRunnerIncomeRepairQuote(
+export function validateIncomeRepairQuote(
   action: LegalAction,
-): RunnerMaintenanceIncomeRepairQuote | undefined {
-  const q = action.runnerMaintenanceIncomeRepairQuote;
+): MaintenanceIncomeRepairQuote | undefined {
+  const q = action.maintenanceIncomeRepairQuote;
   if (q === undefined) return;
   const fail = (): never => {
-    throw Error("invalid_runner_income_repair_quote");
+    throw Error("invalid_income_repair_quote");
   };
   if (
     !closed(q, [
       "schemaVersion",
+      "side",
       "actionId",
       "stateVersion",
       "sourceCardInstanceId",
@@ -36,9 +37,9 @@ export function validateRunnerIncomeRepairQuote(
       "restoredIncome",
       "futureActivations",
     ]) ||
-    q.schemaVersion !== "runner-maintenance-income-repair-v1" ||
+    q.schemaVersion !== "maintenance-income-repair-v1" ||
     action.type !== "repair_card" ||
-    action.side !== "runner" ||
+    q.side !== action.side ||
     q.actionId !== action.actionId ||
     q.stateVersion !== action.expiresAtStateVersion ||
     !integer(q.stateVersion) ||
@@ -79,20 +80,22 @@ export function validateRunnerIncomeRepairQuote(
     return fail();
   return structuredClone(q);
 }
-export function currentRunnerIncomeRepairQuote(
+export function currentIncomeRepairQuote(
   input: AiDecisionInput,
   action: LegalAction,
 ) {
-  const q = validateRunnerIncomeRepairQuote(action);
+  const q = validateIncomeRepairQuote(action);
   if (!q) return;
-  const source = input.playerView.own.rig?.find(
-    (c) => c.instanceId === q.sourceCardInstanceId,
-  );
+  const source = (
+    input.side === "runner"
+      ? (input.playerView.own.rig ?? [])
+      : input.playerView.servers.flatMap((s) => s.root)
+  ).find((c) => c.instanceId === q.sourceCardInstanceId);
   if (
-    input.side !== "runner" ||
-    input.playerView.activeSide !== "runner" ||
+    input.side !== q.side ||
+    input.playerView.activeSide !== q.side ||
     input.playerView.run ||
-    input.playerView.timingPoint !== "runner_action.main" ||
+    input.playerView.timingPoint !== `${q.side}_action.main` ||
     input.playerView.stateVersion !== q.stateVersion ||
     input.playerView.own.credits !== q.creditsBeforeRepair ||
     input.playerView.own.clicks - q.currentCost.clicks !==
@@ -101,14 +104,14 @@ export function currentRunnerIncomeRepairQuote(
     !source.maintenance ||
     source.definitionId !== q.sourceDefinitionId
   )
-    throw Error("runner_income_repair_actor_binding_failed");
+    throw Error("income_repair_actor_binding_failed");
   return q;
 }
-export function applyRunnerIncomeRepairFacts(
+export function applyIncomeRepairFacts(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
-  const q = validateRunnerIncomeRepairQuote(action);
+  const q = validateIncomeRepairQuote(action);
   if (!q) return candidate;
   return {
     ...candidate,
@@ -128,4 +131,13 @@ export function applyRunnerIncomeRepairFacts(
       "Engine binds current repair cost and restored repeatable income; later activations need fresh offers.",
     ],
   };
+}
+
+export function currentRunnerIncomeRepairQuote(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  return input.side === "runner"
+    ? currentIncomeRepairQuote(input, action)
+    : undefined;
 }

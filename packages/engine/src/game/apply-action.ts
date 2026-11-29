@@ -148,6 +148,8 @@ function applyLegalAction(
 
   try {
     withActionRandomHistory(next, () => {
+      if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
+        delete next.run.encounterStartSources;
       host.actions.performAction(next, legalAction, playerAction);
       if (next.runnerDrawSequence?.originActionId.length === 0) {
         next.runnerDrawSequence.originActionId = legalAction.actionId;

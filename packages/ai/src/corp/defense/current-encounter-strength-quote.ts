@@ -81,7 +81,8 @@ export function validateCurrentEncounterStrengthQuote(
           ]
         : ["reason"]),
     ]) ||
-    value.kind !== "ice_strength" ||
+    (value.kind !== "ice_strength" &&
+      value.kind !== "ice_strength_protection") ||
     value.schemaVersion !== 1 ||
     value.sourceTrashed !== true ||
     value.expires !== "encounter_end" ||

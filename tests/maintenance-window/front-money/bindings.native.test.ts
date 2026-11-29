@@ -12,7 +12,7 @@ import {
   currentRunnerPrepaidRunQuote,
   validateRunnerPrepaidRunQuote,
 } from "../../../packages/ai/src/actions/runner-prepaid-run-facts";
-import { currentRunnerIncomeRepairQuote } from "../../../packages/ai/src/actions/runner-income-repair-facts";
+import { currentRunnerIncomeRepairQuote } from "../../../packages/ai/src/actions/maintenance-income-repair-facts";
 import { runnerMaintenanceIncomeRepairSignals } from "../../../packages/ai/src/runner/economy/maintenance-income-repair";
 import { boundCurrentStepProjection } from "../../../packages/ai/src/plans/turn-projection";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
@@ -138,11 +138,11 @@ it("keeps maintained income absent and binds repair to current source, costs and
     "maintenance",
   );
   expect(() => currentRunnerIncomeRepairQuote(altered, action)).toThrow(
-    "runner_income_repair_actor_binding_failed",
+    "income_repair_actor_binding_failed",
   );
   expect(
     JSON.stringify(buildMatchPlayerOffer(getPlayerView(state, "runner"))),
-  ).not.toContain("runnerMaintenanceIncomeRepairQuote");
+  ).not.toContain("maintenanceIncomeRepairQuote");
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
 });
 it.each(["credit_floor", "no_followup_action", "current_tags"])(
@@ -163,7 +163,7 @@ it.each(["credit_floor", "no_followup_action", "current_tags"])(
     ]);
     expect(
       input.legalActions.find((a) => a.type === "repair_card")!
-        .runnerMaintenanceIncomeRepairQuote?.futureActivations,
+        .maintenanceIncomeRepairQuote?.futureActivations,
     ).toBe("require_fresh_engine_offer");
   },
 );

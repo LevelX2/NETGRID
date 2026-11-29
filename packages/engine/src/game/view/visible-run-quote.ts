@@ -1,4 +1,6 @@
+import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import {
   type CardDefinitionId,
   type CardInstanceId,
@@ -32,11 +34,19 @@ export function visibleEffectiveIceRunQuote(
   const definition = CARD_DEFINITIONS_BY_ID[definitionId];
   if (!definition || definition.type !== "ice") return undefined;
   const subroutines = effectiveIceRunSubroutines(state, iceId, definition).map(
-    (subroutine) =>
-      visibleEffectiveSubroutine(subroutine, {
+    (subroutine) => ({
+      ...visibleEffectiveSubroutine(subroutine, {
         definitionId,
         title: definition.title,
       }),
+      ...(subroutine.programTarget === "faceup_runner_controlled_programs"
+        ? {
+            programTarget: subroutine.programTarget,
+            eligibleProgramTargetCount:
+              faceupRunnerControlledProgramIds(state).length,
+          }
+        : {}),
+    }),
   );
   const breakCostQuote = quoteBreakSubroutineCostModifiers(state, iceId, 1);
   const runBreakCost = iceIsOnCurrentRunServer(state, iceId)
@@ -52,6 +62,9 @@ export function visibleEffectiveIceRunQuote(
   return {
     iceInstanceId: visibleIce.instanceId,
     iceDefinitionId: definitionId,
+    ...(runnerIceStrengthReductionsIgnored(state, iceId)
+      ? { runnerStrengthReductionsIgnored: true as const }
+      : {}),
     ...(() => {
       const server = state.corp.servers.find((s) => s.ice.includes(iceId));
       return server

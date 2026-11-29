@@ -102,6 +102,11 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   value: unknown,
 ): VisibleEffectiveIceRunQuote | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
+  if (
+    value.runnerStrengthReductionsIgnored !== undefined &&
+    value.runnerStrengthReductionsIgnored !== true
+  )
+    return undefined;
   const subroutines = Array.isArray(value.subroutines)
     ? value.subroutines.map((subroutine) =>
         sanitizeVisibleEffectiveSubroutine(subroutine),
@@ -149,6 +154,9 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   return {
     iceInstanceId: value.iceInstanceId,
     iceDefinitionId: value.iceDefinitionId,
+    ...(value.runnerStrengthReductionsIgnored === true
+      ? { runnerStrengthReductionsIgnored: true as const }
+      : {}),
     effectiveStrength: value.effectiveStrength,
     ...(value.outerIceCount !== undefined
       ? { outerIceCount: value.outerIceCount }
@@ -201,6 +209,12 @@ export function sanitizeVisibleEffectiveSubroutine(
     value.modes === undefined ? undefined : sanitizeModes(value.modes, depth);
   if (
     !isNonEmptyString(value.id) ||
+    (value.programTarget !== undefined &&
+      (value.programTarget !== "faceup_runner_controlled_programs" ||
+        value.type !== "trash_installed_program" ||
+        !isNonNegativeSafeInteger(value.eligibleProgramTargetCount))) ||
+    (value.eligibleProgramTargetCount !== undefined &&
+      value.programTarget !== "faceup_runner_controlled_programs") ||
     !isVisibleEffectiveSubroutineType(value.type) ||
     (value.amount !== undefined && !isNonNegativeSafeInteger(value.amount)) ||
     (value.damageType !== undefined &&
@@ -239,6 +253,13 @@ export function sanitizeVisibleEffectiveSubroutine(
   return {
     id: value.id,
     type: value.type,
+    ...(value.programTarget === "faceup_runner_controlled_programs"
+      ? {
+          programTarget: value.programTarget,
+          eligibleProgramTargetCount:
+            value.eligibleProgramTargetCount as number,
+        }
+      : {}),
     ...(value.amount !== undefined ? { amount: value.amount } : {}),
     ...(value.damageType !== undefined ? { damageType: value.damageType } : {}),
     ...(value.traceLimit !== undefined ? { traceLimit: value.traceLimit } : {}),

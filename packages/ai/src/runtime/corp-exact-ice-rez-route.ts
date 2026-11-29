@@ -527,12 +527,14 @@ function currentInnerBypassContinuation(params: {
     server.ice[1]?.instanceId !== outerIceInstanceId ||
     !innerIce ||
     innerIce.rezzed !== false
-  ) return undefined;
+  )
+    return undefined;
 
   const continuation = innerIce.effectivePostRezRunQuote;
-  const binding = continuation?.complete === true
-    ? continuation.bypassContinuation
-    : undefined;
+  const binding =
+    continuation?.complete === true
+      ? continuation.bypassContinuation
+      : undefined;
   const cost = readExactCurrentInstalledCorpIceRezQuote({
     input,
     sourceCard: innerIce,
@@ -552,7 +554,8 @@ function currentInnerBypassContinuation(params: {
     cost.finalCredits !== binding.rezCredits ||
     cost.finalCredits + outerRezCredits > input.playerView.own.credits ||
     cost.mandatoryAdditionalCosts.agendaPoints !== 0
-  ) return undefined;
+  )
+    return undefined;
 
   return {
     ice: {
@@ -1178,10 +1181,44 @@ export function readExactInstalledCorpIceRezQuote(params: {
     actionCredits += credits;
     if (!Number.isSafeInteger(actionCredits)) return undefined;
   }
-  const actionCertifiedQuote =
+  const payment = currentDefenseIceRezPayment(input, action);
+  const discount = payment?.quote.derezDiscount;
+  const applied = discount ? action.payload?.iceRezDerezDiscountApplied : 0;
+  if (
+    !nonNegativeSafeInteger(applied) ||
+    (discount && applied > discount.discountCredits)
+  )
+    return undefined;
+  const preDiscountPayload = discount
+    ? { ...action.payload, rezCostPaid: actionCredits + applied }
+    : action.payload;
+  const preDiscountQuote =
     action.payload?.discountedRezSourceCardId === undefined
-      ? ordinaryRezActionQuote(action.payload, quote, actionCredits)
-      : discountedRezActionQuote(action.payload, quote, actionCredits);
+      ? ordinaryRezActionQuote(
+          preDiscountPayload,
+          quote,
+          actionCredits + applied,
+        )
+      : discountedRezActionQuote(
+          preDiscountPayload,
+          quote,
+          actionCredits + applied,
+        );
+  if (discount && preDiscountQuote?.finalCredits !== actionCredits + applied)
+    return undefined;
+  const actionCertifiedQuote =
+    preDiscountQuote && discount
+      ? {
+          ...preDiscountQuote,
+          finalCredits: actionCredits,
+          reductionSourceDefinitionIds: [
+            ...new Set([
+              ...(preDiscountQuote.reductionSourceDefinitionIds ?? []),
+              discount.sourceDefinitionId,
+            ]),
+          ].sort((a, b) => a - b),
+        }
+      : preDiscountQuote;
   if (
     !actionCertifiedQuote ||
     actionCredits !== actionCertifiedQuote.finalCredits ||
@@ -1384,8 +1421,6 @@ function discountedRezActionQuote(
     reductionSourceDefinitionIds: sortedReductionSourceDefinitionIds,
   };
 }
-
-
 
 function nonBlankString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;

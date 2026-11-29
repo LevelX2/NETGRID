@@ -86,18 +86,6 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
       ).length;
   }
 
-  function relativeIceStrengthBonusFor(
-    state: GameState,
-    iceId: CardInstanceId,
-  ): number {
-    const relativeIce = cardImplementationForDefinitionId(
-      definitionFor(state, iceId).id,
-    )?.relativeIce;
-    const bonusPerCount = relativeIce?.strengthBonusPerCount;
-    if (!bonusPerCount) return 0;
-    return rezzedIceOutsideThisIceCount(state, iceId) * bonusPerCount;
-  }
-
   function isRegionUpgrade(definition: CardDefinition): boolean {
     return (
       definition.type === "upgrade" && cardHasSubtype(definition, "region")
@@ -503,3 +491,4 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     leavePlayCleanupImplementationsForCard,
   };
 }
+import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";

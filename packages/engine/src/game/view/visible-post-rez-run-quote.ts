@@ -28,6 +28,10 @@ import { projectInstalledCorpIceRezCost } from "../payment";
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
 import { certifyPostInstallRezComposition } from "./post-install-rez-composition";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
+import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
+import { cloneGameStateForAction } from "../apply-action-state";
+import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
+import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
 
 const gainOnRezFields = {
   kind: true,
@@ -251,14 +255,24 @@ function projectCorpIcePostRezRunState(
       },
     };
   }
+  const discount = action && iceRezDerezDiscountForAction(state, action);
+  const costState = discount ? cloneGameStateForAction(state) : state;
+  if (discount) {
+    payMaintenanceEntryCost(costState, discount.sourceCardInstanceId);
+    derezInstalledCorpIce(costState, discount.donorIceInstanceId);
+  }
   const continuationState = bypassContinuation
-    ? projectFixedCorpIcePostRezState(state, bypassContinuation.outerIceId)
-    : state;
+    ? projectFixedCorpIcePostRezState(costState, bypassContinuation.outerIceId)
+    : costState;
   const projectedState =
     continuationState &&
     projectFixedCorpIcePostRezState(continuationState, iceId);
   const projectedStartingCredits =
-    state.corp.credits - (freeRez?.creditCost ?? sourceBranch?.creditCost ?? paidOperationCreditCost ?? 0);
+    state.corp.credits -
+    (freeRez?.creditCost ??
+      sourceBranch?.creditCost ??
+      paidOperationCreditCost ??
+      0);
   if (projectedState && (sourceBranch || paidOperationCreditCost !== undefined))
     projectedState.corp = { ...state.corp, credits: projectedStartingCredits };
   if (projectedState && freeRez) {

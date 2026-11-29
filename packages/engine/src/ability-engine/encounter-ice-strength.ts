@@ -7,6 +7,7 @@ import type {
   ServerId,
 } from "@netgrid/shared";
 import { isInstalledRunnerCard } from "../mechanics/maintenance-state";
+import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 
 export type EncounterIceStrengthBinding = {
   runId: RunId;
@@ -179,7 +180,16 @@ export function encounterIceStrengthBonusFor(
       throw new Error(
         "Ungültiger an das aktuelle Encounter gebundener ICE-Stärkebonus.",
       );
-    return sum + record.amount;
+    const side = CARD_DEFINITIONS_BY_ID[record.sourceDefinitionId]?.side;
+    if (!side) throw Error("encounter_strength_source_side_missing");
+    return (
+      sum +
+      (record.amount < 0 &&
+      side === "runner" &&
+      runnerIceStrengthReductionsIgnored(state, iceId)
+        ? 0
+        : record.amount)
+    );
   }, 0);
 }
 
@@ -187,4 +197,54 @@ export function clearEncounterIceStrengthBonuses(
   run: NonNullable<GameState["run"]>,
 ): void {
   delete run.encounterIceStrengthBonuses;
+  delete run.encounterIceRunnerReductionProtection;
+  delete run.encounterStartSources;
+}
+
+export function runnerIceStrengthReductionsIgnored(
+  state: GameState,
+  iceId: CardInstanceId,
+) {
+  const run = state.run,
+    record = run?.encounterIceRunnerReductionProtection;
+  if (!record) return false;
+  if (
+    run!.phase !== "encounter_ice" ||
+    record.runId !== run!.runId ||
+    record.targetIceId !== run!.encounteredIceId ||
+    record.expires !== "encounter_end" ||
+    state.cardInstances[record.sourceCardInstanceId]?.definitionId !==
+      record.sourceDefinitionId ||
+    !Number.isSafeInteger(record.activationStateVersion) ||
+    record.activationStateVersion < 0 ||
+    record.activationStateVersion > state.stateVersion
+  )
+    throw Error("encounter_strength_protection_binding_invalid");
+  return record.targetIceId === iceId;
+}
+
+export function protectEncounterFromRunnerStrengthReductions(
+  state: GameState,
+  binding: EncounterIceStrengthBinding,
+  sourceId: CardInstanceId,
+  sourceDefinitionId: CardDefinitionId,
+) {
+  const current = currentTarget(state, binding.sourceServerId);
+  if (
+    !current ||
+    current.runId !== binding.runId ||
+    current.stateVersion !== binding.stateVersion ||
+    current.targetIceId !== binding.targetIceId ||
+    current.targetDefinitionId !== binding.targetDefinitionId ||
+    state.cardInstances[sourceId]?.definitionId !== sourceDefinitionId
+  )
+    throw Error("encounter_strength_protection_target_drift");
+  state.run!.encounterIceRunnerReductionProtection = {
+    sourceCardInstanceId: sourceId,
+    sourceDefinitionId,
+    targetIceId: binding.targetIceId,
+    runId: binding.runId,
+    activationStateVersion: binding.stateVersion,
+    expires: "encounter_end",
+  };
 }

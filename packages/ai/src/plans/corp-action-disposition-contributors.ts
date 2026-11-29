@@ -172,6 +172,14 @@ export function collectCorpActionDispositions(
     );
   }
   const dispositions: PlanActionDisposition[] = [];
+  for (const signal of domain.economyNeeds)
+    if (signal.kind === "restore_income" && signal.status === "deferred")
+      dispositions.push({
+        actionId: signal.actionIds[0],
+        disposition: "explicitly_nonproductive",
+        ownerModuleId: "corp.economy",
+        evidenceCode: signal.evidenceCode,
+      });
   const add = (
     actionId: string,
     ownerModuleId: PlanActionDisposition["ownerModuleId"],

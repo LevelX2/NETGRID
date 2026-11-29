@@ -1,4 +1,5 @@
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
+import { faceupRunnerControlledProgramIds } from "../../mechanics/runner-program-targets";
 import {
   parseRunIdToken,
   parseTraceIdToken,
@@ -780,7 +781,8 @@ function parseClassicDeflectorChoiceSource(
   const subroutineIndex = Number(indexRaw);
   const cost = Number(costRaw ?? "0");
   const runId = parseRunIdToken(decodeURIComponent(encodedRunId));
-  if (runId === undefined) throw new Error("Deflector-Runbindung ist ungültig.");
+  if (runId === undefined)
+    throw new Error("Deflector-Runbindung ist ungültig.");
   const sourceDefinitionId = parseCardDefinitionIdToken(
     decodeURIComponent(encodedSourceDefinitionId),
   );
@@ -812,6 +814,15 @@ function isDeflectorTarget(
   );
 }
 
+function trashProgramTargets(
+  state: GameState,
+  subroutine?: SubroutineDefinition,
+) {
+  return subroutine?.programTarget === "faceup_runner_controlled_programs"
+    ? faceupRunnerControlledProgramIds(state)
+    : state.runner.rig.programs;
+}
+
 export function resolveDirectTrashProgramSubroutine(
   host: EncounterPrintedNonTraceHost,
   options: {
@@ -828,7 +839,7 @@ export function resolveDirectTrashProgramSubroutine(
       : {}),
     ...(options.subroutine ? { subroutineId: options.subroutine.id } : {}),
   };
-  if (host.state.runner.rig.programs.length === 0) {
+  if (trashProgramTargets(host.state, options.subroutine).length === 0) {
     if (
       options.definition &&
       options.subroutine &&
@@ -975,7 +986,7 @@ export function resolveTrashProgramChoice(
   )?.value as CardInstanceId | undefined;
   if (
     !targetProgramId ||
-    !host.state.runner.rig.programs.includes(targetProgramId)
+    !trashProgramTargets(host.state, subroutine).includes(targetProgramId)
   )
     throw new Error("Das gewählte Programm ist nicht mehr installiert.");
   const targetDefinition = host.cards.definitionFor(targetProgramId);
@@ -1079,11 +1090,13 @@ function startTrashProgramChoice(
     prompt: `${input.definition.title}: installiertes Programm zum Trashing wählen.`,
     presentationKey: "trash_installed_program",
     kind: "select_cards",
-    options: host.state.runner.rig.programs.map((cardId) => ({
-      id: `card_${cardId}`,
-      label: host.cards.definitionFor(cardId).title,
-      value: cardId,
-    })),
+    options: trashProgramTargets(host.state, input.subroutine).map(
+      (cardId) => ({
+        id: `card_${cardId}`,
+        label: host.cards.definitionFor(cardId).title,
+        value: cardId,
+      }),
+    ),
     minSelections: 1,
     maxSelections: 1,
     stateVersion: host.state.stateVersion + 1,
@@ -1095,7 +1108,10 @@ function startTrashProgramChoice(
   legalActionPayload(input.legalAction, {
     sourceDefinitionId: input.definition.id,
     programTrashChoiceOpened: true,
-    programTrashCandidateCount: host.state.runner.rig.programs.length,
+    programTrashCandidateCount: trashProgramTargets(
+      host.state,
+      input.subroutine,
+    ).length,
     choiceId,
   });
 }
@@ -1155,7 +1171,9 @@ function parseTrashProgramChoiceSource(
     | "trash_installed_program_unless_runner_pays";
   const decoded = decodeURIComponent(continuationIdToken ?? "");
   const continuationId =
-    continuation === "encounter" ? parseRunIdToken(decoded) : parseTraceIdToken(decoded);
+    continuation === "encounter"
+      ? parseRunIdToken(decoded)
+      : parseTraceIdToken(decoded);
   if (continuationId === undefined)
     throw new Error("Programmtrash-Fortsetzungsbindung ist ungültig.");
   return {

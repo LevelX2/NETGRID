@@ -138,6 +138,34 @@ export function validateRunState(errors: string[], state: GameState): void {
         "Current-encounter ICE strength bonus has invalid source, target or encounter binding.",
       );
   }
+  const protection = state.run?.encounterIceRunnerReductionProtection;
+  if (
+    protection &&
+    (state.run!.phase !== "encounter_ice" ||
+      protection.runId !== state.run!.runId ||
+      protection.targetIceId !== state.run!.encounteredIceId ||
+      state.cardInstances[protection.sourceCardInstanceId]?.definitionId !==
+        protection.sourceDefinitionId ||
+      !state.cardInstances[protection.targetIceId] ||
+      protection.expires !== "encounter_end" ||
+      !Number.isSafeInteger(protection.activationStateVersion) ||
+      protection.activationStateVersion < 0 ||
+      protection.activationStateVersion > state.stateVersion)
+  )
+    errors.push(
+      "Current-encounter strength protection has invalid source, target or encounter binding.",
+    );
+  for (const source of state.run?.encounterStartSources ?? []) {
+    if (
+      state.run!.phase !== "encounter_ice" ||
+      source.targetIceId !== state.run!.encounteredIceId ||
+      state.cardInstances[source.sourceCardInstanceId]?.definitionId !==
+        source.sourceDefinitionId ||
+      state.run!.position.kind !== "ice" ||
+      state.run!.position.serverId !== source.serverId
+    )
+      errors.push("Encounter-start source has invalid entry binding.");
+  }
   for (const [index, record] of (
     state.run?.encounterAdditionalSubroutines ?? []
   ).entries()) {

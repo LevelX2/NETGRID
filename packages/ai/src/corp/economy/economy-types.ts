@@ -300,6 +300,7 @@ export type CorpEconomyOptionalActionCapacitySignal = CorpEconomySignalBase & {
 };
 
 export type CorpEconomyNeedSignal =
+  | CorpEconomyIncomeRepairSignal
   | CorpEconomyParentFundingSignal
   | CorpEconomyReserveSignal
   | CorpEconomyLiquidityDevelopmentSignal
@@ -309,5 +310,15 @@ export type CorpEconomyNeedSignal =
   | CorpEconomyOperationThresholdSignal
   | CorpEconomyStartRezChoiceSignal
   | CorpEconomyOptionalActionCapacitySignal;
+
+export type CorpEconomyIncomeRepairSignal = CorpEconomySignalBase & {
+  kind: "restore_income";
+  sourceInstanceId: string;
+  sourceDefinitionId: number;
+  actionIds: [string];
+  status: "restore_income" | "deferred";
+  improvement: number;
+  quote: import("@netgrid/shared").MaintenanceIncomeRepairQuote;
+};
 
 export type EconomyState = { kind: "economy"; signal: CorpEconomyNeedSignal };

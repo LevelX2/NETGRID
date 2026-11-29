@@ -97,9 +97,7 @@ export function startRunForCardImplementation(
   const temporaryCreditGain = options.runTemporaryCredits
     ? (() => {
         if (!sourceCardId || !sourceDefinitionId)
-          throw new Error(
-            "Temporäre Run-Credits benötigen ihre Kartenquelle.",
-          );
+          throw new Error("Temporäre Run-Credits benötigen ihre Kartenquelle.");
         return prepareRunnerRunTemporaryCreditGain(state, {
           side: "runner",
           baseAmount: options.runTemporaryCredits.amount,
@@ -306,6 +304,13 @@ export function startRunForCardImplementation(
     ...(options.corpRezCostSurcharge !== undefined
       ? {
           corpRezCostSurchargeKind: options.corpRezCostSurcharge.kind,
+          ...(options.corpRezCostSurcharge.kind ===
+          "per_other_fort_with_rezzed_ice"
+            ? {
+                corpRezCostSurchargeAmountPerFort:
+                  options.corpRezCostSurcharge.amountPerFort,
+              }
+            : {}),
           ...(sourceDefinitionId
             ? { corpRezCostSurchargeSourceDefinitionId: sourceDefinitionId }
             : {}),

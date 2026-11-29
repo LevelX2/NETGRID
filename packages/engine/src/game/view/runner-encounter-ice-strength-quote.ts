@@ -21,7 +21,12 @@ export function visibleRunnerEncounterIceStrengthQuote(
   if (!definition) return;
   const { ability } = activatedAbilityBindingForLegalAction(definition, action);
   const effect = currentEncounterIceStrengthEffect(ability);
-  if (!effect || effect.target !== "encountered_ice" || effect.amount >= 0)
+  if (
+    !effect ||
+    effect.kind !== "add_current_encounter_ice_strength" ||
+    effect.target !== "encountered_ice" ||
+    effect.amount >= 0
+  )
     return;
   if (
     ability.effects.length !== 1 ||

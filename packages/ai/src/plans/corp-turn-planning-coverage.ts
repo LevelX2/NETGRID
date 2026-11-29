@@ -91,6 +91,7 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
       horizonCapability: "context_dependent",
       ownerKind: "economy",
       semanticActionPatterns: [
+        "card_state.repair",
         "economy.*",
         "draw.card",
         "install.card",
