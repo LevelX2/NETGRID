@@ -93,6 +93,7 @@ import {
 } from "./post-break-trash-preparation";
 import { runnerRepeatedFreeStopProbeEvidence } from "./central-probe-outcome";
 import { runnerImmediateExposedIceSafetyExit } from "../run-window/run-window-expose-viewing";
+import { actionClickCost } from "../../runtime/action-cost";
 function runnerAccumulatedCentralPressureConversionSignals(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -237,6 +238,8 @@ function runnerTargetedIceTrashCentralPreparationSignals(
   pressureSignals: RunnerPlanDomain["centralPressure"],
   runTargets: readonly RunnerRunTargetEvaluation[],
 ): RunnerPlanDomain["centralPressure"] {
+  const currentTurnDeadline =
+    (runnerTerminalContestThreat(input)?.remoteServerIds.length ?? 0) > 0;
   const eligiblePlans = pressureSignals.filter(
     (signal) => signal.routePreparation === undefined,
   );
@@ -246,6 +249,35 @@ function runnerTargetedIceTrashCentralPreparationSignals(
     .flatMap((candidate) => {
       const targetIceState = runnerTargetedIceTrashState(candidate);
       const planTargets = eligiblePlans.flatMap((signal) => {
+        if (currentTurnDeadline) {
+          const preparation = input.legalActions.find(
+            (a) => a.actionId === candidate.actionId,
+          );
+          // A future route has no conversion value after the public losing
+          // deadline. At least one offered normal-access run must still fit
+          // after this preparation; opponent response is revalidated later.
+          const runFits =
+            preparation &&
+            runTargets.some((target) => {
+              if (
+                target.targetServerId !== signal.serverId ||
+                !runnerRunProjectionPreservesNormalAccess(
+                  input,
+                  target.runActionProjection,
+                )
+              )
+                return false;
+              const run = input.legalActions.find(
+                (a) => a.actionId === target.actionId,
+              );
+              return (
+                run &&
+                actionClickCost(preparation) + actionClickCost(run) <=
+                  input.playerView.own.clicks
+              );
+            });
+          if (!runFits) return [];
+        }
         const payoffValue = Math.max(
           runnerTargetedIceTrashPayoffValue(
             signal.serverId,
@@ -916,6 +948,53 @@ export function buildRunnerCentralPressureSignals({
   recurringEconomyRunDeferralEvidenceCode: string | undefined;
 }): RunnerPlanDomain["centralPressure"] {
   const exposedIceExit = runnerImmediateExposedIceSafetyExit(input, previous);
+  const noPayableRemotePreparation = !coverageGaps.some((gap) => {
+    const conversion = gap.sameTurnRunConversion;
+    const bank = gap.bankFunding;
+    const hasBoundBankPayout =
+      conversion !== undefined &&
+      bank !== undefined &&
+      conversion.requiredClicksAfterFunding < input.playerView.own.clicks &&
+      bank.stateVersion === input.playerView.stateVersion &&
+      bank.actionId === conversion.bankCashOutActionId &&
+      bank.targetCredits === conversion.requiredCredits &&
+      input.legalActions.some(
+        (action) =>
+          action.actionId === bank.actionId &&
+          action.expiresAtStateVersion === input.playerView.stateVersion,
+      );
+    // A current, fully fundable install-and-run preparation is an
+    // alternative to the last-chance central gamble, even while the
+    // present rig cannot yet pass the scoring fort.
+    return (
+      gap.requesterModuleId === "runner.contest_remote" &&
+      conversion !== undefined &&
+      gap.targetRunActionId === conversion.targetRunActionId &&
+      conversion.requiredClicksAfterFunding <= input.playerView.own.clicks &&
+      (hasBoundBankPayout ||
+        ((gap.fundingGap === 0 || gap.fundingActionIds.length > 0) &&
+          (gap.installActionIds ?? []).some((id) =>
+            input.legalActions.some(
+              (a) =>
+                a.actionId === id &&
+                a.type === "install_card" &&
+                a.expiresAtStateVersion === input.playerView.stateVersion,
+            ),
+          ))) &&
+      runTargets.some(
+        (target) =>
+          target.actionId === conversion.targetRunActionId &&
+          target.targetServerId === gap.targetServerId &&
+          target.targetKind === "remote" &&
+          target.knownAccessState !== "known_no_current_payoff",
+      ) &&
+      input.legalActions.some(
+        (a) =>
+          a.actionId === conversion.targetRunActionId &&
+          a.expiresAtStateVersion === input.playerView.stateVersion,
+      )
+    );
+  });
   const cadenceByServer = new Map<string, RunnerCentralPressureCadence>();
   const pressureCadenceForServer = (serverId: "hq" | "rd" | "archives") => {
     const cached = cadenceByServer.get(serverId);
@@ -928,6 +1007,20 @@ export function buildRunnerCentralPressureSignals({
     const cadence = pressureCadenceForServer(
       evaluation.targetServerId as "hq" | "rd" | "archives",
     );
+    if (
+      cadence.accessConsumed &&
+      noPayableRemotePreparation &&
+      runnerTerminalRemoteUnreachableCentralLastChance(
+        input,
+        evaluation,
+        runTargets,
+      )
+    ) {
+      return {
+        routeAvailable: true,
+        evidenceCode: "runner_central_pressure_terminal_last_chance_access",
+      };
+    }
     return cadence.accessConsumed &&
       runnerCanConsiderHqFollowup(input, evaluation)
       ? {
@@ -977,53 +1070,6 @@ export function buildRunnerCentralPressureSignals({
       );
     }
   }
-  const noPayableRemotePreparation = !coverageGaps.some((gap) => {
-    const conversion = gap.sameTurnRunConversion;
-    const bank = gap.bankFunding;
-    const hasBoundBankPayout =
-      conversion !== undefined &&
-      bank !== undefined &&
-      conversion.requiredClicksAfterFunding < input.playerView.own.clicks &&
-      bank.stateVersion === input.playerView.stateVersion &&
-      bank.actionId === conversion.bankCashOutActionId &&
-      bank.targetCredits === conversion.requiredCredits &&
-      input.legalActions.some(
-        (action) =>
-          action.actionId === bank.actionId &&
-          action.expiresAtStateVersion === input.playerView.stateVersion,
-      );
-    // A current, fully fundable install-and-run preparation is an
-    // alternative to the last-chance central gamble, even while the
-    // present rig cannot yet pass the scoring fort.
-    return (
-      gap.requesterModuleId === "runner.contest_remote" &&
-      conversion !== undefined &&
-      gap.targetRunActionId === conversion.targetRunActionId &&
-      conversion.requiredClicksAfterFunding <= input.playerView.own.clicks &&
-      (hasBoundBankPayout ||
-        ((gap.fundingGap === 0 || gap.fundingActionIds.length > 0) &&
-          (gap.installActionIds ?? []).some((id) =>
-            input.legalActions.some(
-              (a) =>
-                a.actionId === id &&
-                a.type === "install_card" &&
-                a.expiresAtStateVersion === input.playerView.stateVersion,
-            ),
-          ))) &&
-      runTargets.some(
-        (target) =>
-          target.actionId === conversion.targetRunActionId &&
-          target.targetServerId === gap.targetServerId &&
-          target.targetKind === "remote" &&
-          target.knownAccessState !== "known_no_current_payoff",
-      ) &&
-      input.legalActions.some(
-        (a) =>
-          a.actionId === conversion.targetRunActionId &&
-          a.expiresAtStateVersion === input.playerView.stateVersion,
-      )
-    );
-  });
   const protectedLiquidFloor = Math.max(
     economy.minimumCreditFloor,
     economy.creditReservePolicy.emergencyReserve,
@@ -1239,7 +1285,8 @@ export function buildRunnerCentralPressureSignals({
               const setup = runnerHqSuccessWindowSetupAssessment(
                 input,
                 action,
-                candidateEvaluation.targetServerId,
+                candidateEvaluation,
+                runTargets,
               );
               return setup
                 ? [

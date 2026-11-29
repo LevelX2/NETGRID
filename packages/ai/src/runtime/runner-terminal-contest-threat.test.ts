@@ -40,20 +40,23 @@ describe("runnerTerminalContestThreat", () => {
     ).toBeUndefined();
   });
 
-  it("recognizes a protected hidden remote at the Corp two-point matchpoint", () => {
-    expect(
-      runnerTerminalContestThreat(
-        input({ agendaPoints: 5, advancement: 0, iceCount: 3 }),
-      ),
-    ).toMatchObject({
-      kind: "protected_two_point_matchpoint_remote",
-      pointsNeeded: 2,
-      remoteServerIds: ["r1"],
-      evidence: expect.arrayContaining([
-        "terminal_contest_public_basis:protected_unknown_root_at_two_point_matchpoint",
-      ]),
-    });
-  });
+  it.each([1, 2, 3])(
+    "recognizes a hidden remote protected by %i ICE at the Corp two-point matchpoint",
+    (iceCount) => {
+      expect(
+        runnerTerminalContestThreat(
+          input({ agendaPoints: 5, advancement: 0, iceCount }),
+        ),
+      ).toMatchObject({
+        kind: "protected_two_point_matchpoint_remote",
+        pointsNeeded: 2,
+        remoteServerIds: ["r1"],
+        evidence: expect.arrayContaining([
+          "terminal_contest_public_basis:protected_unknown_root_at_two_point_matchpoint",
+        ]),
+      });
+    },
+  );
 
   it("recognizes a one-advanced remote that can score a three-point agenda next turn", () => {
     expect(

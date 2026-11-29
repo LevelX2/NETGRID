@@ -151,7 +151,6 @@ export function runnerTargetedIceTrashPlanCommitment(params: {
   ) {
     return undefined;
   }
-  const rig = input.playerView.own.rig ?? [];
   const routes = params.planTargets.flatMap<RunnerTargetedIceTrashRoute>(
     (target): RunnerTargetedIceTrashRoute[] => {
       if (target.payoffValue <= 0) return [];
@@ -218,113 +217,50 @@ export function runnerTargetedIceTrashPlanCommitment(params: {
           ];
         });
       }
-      const originalPathFullyVisible = server.ice.every(
-        (ice) => ice.known !== false && ice.rezzed === true,
-      );
-      if (!originalPathFullyVisible) return [];
-      const originalPath = assessKnownRezzedIcePath(
-        server.ice,
-        rig,
-        runnerRunPathCreditBudgetWithVisiblePools(
-          input.playerView.own.credits,
-          rig,
-        ),
-        server.root,
-        input.playerView.opponent.credits,
-        targetedIceTrashTraceContext(input),
-      );
-      return server.ice.flatMap((ice) => {
-        const targetRezCost = ice.rezCost;
-        if (
-          ice.known === false ||
-          ice.rezzed !== true ||
-          !Number.isSafeInteger(targetRezCost) ||
-          (targetRezCost ?? -1) < 0 ||
-          (targetRezCost ?? Number.POSITIVE_INFINITY) >
-            input.playerView.own.credits
-        ) {
-          return [];
-        }
-        const remainingIce = server.ice.filter(
-          (candidateIce) => candidateIce.instanceId !== ice.instanceId,
-        );
-        if (
-          remainingIce.some(
-            (remaining) =>
-              remaining.known === false || remaining.rezzed !== true,
-          )
-        ) {
-          return [];
-        }
-        const remainingCredits =
-          input.playerView.own.credits - (targetRezCost as number);
-        const remainingPath = assessKnownRezzedIcePath(
-          remainingIce,
-          rig,
-          runnerRunPathCreditBudgetWithVisiblePools(remainingCredits, rig),
-          server.root,
-          input.playerView.opponent.credits,
-          targetedIceTrashTraceContext(input),
-        );
-        if (
-          !remainingPath.canReachAccess ||
-          (remainingPath.unavoidableVisibleIceHazardCount ?? 0) > 0
-        ) {
-          return [];
-        }
-        const originalPathProvenBlocked = !originalPath.canReachAccess;
-        const guaranteedVisibleBreakSavings = Math.max(
-          0,
-          (originalPath.visibleBreakCost ?? 0) -
-            (remainingPath.visibleBreakCost ?? 0),
-        );
-        if (
-          !originalPathProvenBlocked &&
-          guaranteedVisibleBreakSavings <= (targetRezCost as number)
-        ) {
-          return [];
-        }
-        const remainingPathCost = Math.max(
-          0,
-          remainingPath.visibleBreakCost ?? 0,
-        );
-        const routeNetValue =
-          target.payoffValue -
-          ((targetRezCost as number) + remainingPathCost) * 10;
-        if (routeNetValue <= 0) return [];
-        return [
-          {
-            commitment: {
-              kind: "targeted_ice_trash" as const,
-              sourceActionId: candidate.actionId,
-              sourceCardInstanceId: candidate.sourceCardInstanceId!,
-              sourceDefinitionId: candidate.sourceDefinitionId!,
-              plannedAtStateVersion: input.playerView.stateVersion,
-              ownerModuleId: target.ownerModuleId,
-              ownerDedupeKey: target.ownerDedupeKey,
-              serverId: target.serverId,
-              targetIceInstanceId: ice.instanceId,
-              targetIcePosition: server.ice.findIndex(
-                (candidateIce) => candidateIce.instanceId === ice.instanceId,
-              ),
-              targetIceState,
-              targetRezCost: targetRezCost as number,
-              evidenceCodes: [
-                "runner_targeted_ice_trash_preflight:complete",
-                `runner_targeted_ice_trash_owner:${target.ownerModuleId}`,
-                `runner_targeted_ice_trash_server:${target.serverId}`,
-                `runner_targeted_ice_trash_target:${ice.instanceId}`,
-                `runner_targeted_ice_trash_rez_cost:${targetRezCost}`,
-                `runner_targeted_ice_trash_original_path_blocked:${originalPathProvenBlocked}`,
-                `runner_targeted_ice_trash_guaranteed_savings:${guaranteedVisibleBreakSavings}`,
-                `runner_targeted_ice_trash_remaining_path_cost:${remainingPathCost}`,
-                `runner_targeted_ice_trash_route_net_value:${routeNetValue}`,
-              ],
+      return runnerRezzedIceTrashPathQuotes(input, server.id).flatMap(
+        (quote) => {
+          const {
+            targetRezCost,
+            originalPathProvenBlocked,
+            guaranteedVisibleBreakSavings,
+            remainingPathCost,
+          } = quote;
+          const routeNetValue =
+            target.payoffValue -
+            ((targetRezCost as number) + remainingPathCost) * 10;
+          if (routeNetValue <= 0) return [];
+          return [
+            {
+              commitment: {
+                kind: "targeted_ice_trash" as const,
+                sourceActionId: candidate.actionId,
+                sourceCardInstanceId: candidate.sourceCardInstanceId!,
+                sourceDefinitionId: candidate.sourceDefinitionId!,
+                plannedAtStateVersion: input.playerView.stateVersion,
+                ownerModuleId: target.ownerModuleId,
+                ownerDedupeKey: target.ownerDedupeKey,
+                serverId: target.serverId,
+                targetIceInstanceId: quote.targetIceInstanceId,
+                targetIcePosition: quote.targetIcePosition,
+                targetIceState,
+                targetRezCost: targetRezCost as number,
+                evidenceCodes: [
+                  "runner_targeted_ice_trash_preflight:complete",
+                  `runner_targeted_ice_trash_owner:${target.ownerModuleId}`,
+                  `runner_targeted_ice_trash_server:${target.serverId}`,
+                  `runner_targeted_ice_trash_target:${quote.targetIceInstanceId}`,
+                  `runner_targeted_ice_trash_rez_cost:${targetRezCost}`,
+                  `runner_targeted_ice_trash_original_path_blocked:${originalPathProvenBlocked}`,
+                  `runner_targeted_ice_trash_guaranteed_savings:${guaranteedVisibleBreakSavings}`,
+                  `runner_targeted_ice_trash_remaining_path_cost:${remainingPathCost}`,
+                  `runner_targeted_ice_trash_route_net_value:${routeNetValue}`,
+                ],
+              },
+              score: routeNetValue - quote.remainingIceCount,
             },
-            score: routeNetValue - remainingIce.length,
-          },
-        ];
-      });
+          ];
+        },
+      );
     },
   );
   return routes.sort(
@@ -341,6 +277,84 @@ export function runnerTargetedIceTrashPlanCommitment(params: {
         right.commitment.targetIceInstanceId,
       ),
   )[0]?.commitment;
+}
+
+/** Shared priced path facts for a current removal or an unfulfilled HQ prerequisite.
+ * No prospective LegalAction or continuation is created before the HQ observation.
+ */
+export function runnerRezzedIceTrashPathQuotes(
+  input: AiDecisionInput,
+  serverId: string,
+) {
+  const server = input.playerView.servers.find((s) => s.id === serverId);
+  if (
+    !server ||
+    !server.ice.every((ice) => ice.known !== false && ice.rezzed === true)
+  )
+    return [];
+  const rig = input.playerView.own.rig ?? [];
+  const originalPath = assessKnownRezzedIcePath(
+    server.ice,
+    rig,
+    runnerRunPathCreditBudgetWithVisiblePools(
+      input.playerView.own.credits,
+      rig,
+    ),
+    server.root,
+    input.playerView.opponent.credits,
+    targetedIceTrashTraceContext(input),
+  );
+  return server.ice.flatMap((ice, targetIcePosition) => {
+    const targetRezCost = ice.rezCost;
+    if (
+      !Number.isSafeInteger(targetRezCost) ||
+      targetRezCost === undefined ||
+      targetRezCost < 0 ||
+      targetRezCost > input.playerView.own.credits
+    )
+      return [];
+    const remainingIce = server.ice.filter(
+      (c) => c.instanceId !== ice.instanceId,
+    );
+    const remainingPath = assessKnownRezzedIcePath(
+      remainingIce,
+      rig,
+      runnerRunPathCreditBudgetWithVisiblePools(
+        input.playerView.own.credits - targetRezCost,
+        rig,
+      ),
+      server.root,
+      input.playerView.opponent.credits,
+      targetedIceTrashTraceContext(input),
+    );
+    if (
+      !remainingPath.canReachAccess ||
+      (remainingPath.unavoidableVisibleIceHazardCount ?? 0) > 0
+    )
+      return [];
+    const originalPathProvenBlocked = !originalPath.canReachAccess;
+    const guaranteedVisibleBreakSavings = Math.max(
+      0,
+      (originalPath.visibleBreakCost ?? 0) -
+        (remainingPath.visibleBreakCost ?? 0),
+    );
+    if (
+      !originalPathProvenBlocked &&
+      guaranteedVisibleBreakSavings <= targetRezCost
+    )
+      return [];
+    return [
+      {
+        targetIceInstanceId: ice.instanceId,
+        targetIcePosition,
+        targetRezCost,
+        originalPathProvenBlocked,
+        guaranteedVisibleBreakSavings,
+        remainingPathCost: Math.max(0, remainingPath.visibleBreakCost ?? 0),
+        remainingIceCount: remainingIce.length,
+      },
+    ];
+  });
 }
 
 function targetedIceTrashTraceContext(input: AiDecisionInput) {

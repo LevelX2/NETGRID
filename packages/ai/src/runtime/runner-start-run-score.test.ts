@@ -1,130 +1,71 @@
-import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
+import { readFileSync } from "node:fs";
+import type { AiDecisionInput } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import type {
-  AiDecisionInput,
-  LegalAction,
-  PlayerView,
-  VisibleCard,
-} from "@netgrid/shared";
+import { buildAiDecisionInputDto } from "../input-dto";
+import { evaluateRunnerRunTargets } from "../runner-run-target-evaluation";
 import { runnerHqSuccessWindowSetupAssessment } from "./runner-start-run-score";
 
-describe("runnerHqSuccessWindowSetupAssessment", () => {
-  it("values an HQ run that opens an affordable conditional ICE-trash window", () => {
-    const input = aiInput({ opponentHandCount: 4 });
-    input.playerView.own.gripOrHq = [
+function fixture(name = "cp-meta-434-r8-hq-window-g27") {
+  const cp = JSON.parse(
+    readFileSync(
+      new URL(
+        `../../../../data/scenarios/ai-decision-checkpoints/${name}.json`,
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  return {
+    ...cp.input,
+    ...buildAiDecisionInputDto(cp.input),
+  } as AiDecisionInput;
+}
+
+function assessment(input: AiDecisionInput) {
+  const targets = evaluateRunnerRunTargets({ input });
+  const hq = targets.find((r) => r.actionId === "rs.hq")!;
+  const action = input.legalActions.find((a) => a.actionId === hq.actionId)!;
+  return runnerHqSuccessWindowSetupAssessment(input, action, hq, targets);
+}
+
+describe("HQ prerequisite preparation shares the removal consumer's path facts", () => {
+  it("retains the real useful, affordable first HQ preparation", () => {
+    expect(assessment(fixture())).toMatchObject({ sourceDefinitionId: 292 });
+  });
+
+  it.each(["cp-5c95-hq-first-preparation", "cp-5c95-hq-repeated-preparation"])(
+    "does not reward a setup the removal owner cannot convert (%s)",
+    (name) => {
+      expect(assessment(fixture(name))).toBeUndefined();
+    },
+  );
+
+  it("does not reward a prerequisite already fulfilled this turn", () => {
+    const input = fixture();
+    const successful = fixture(
+      "cp-5c95-hq-repeated-preparation",
+    ).eventTail.find(
+      (e) =>
+        e.type === "access_card" &&
+        e.publicPayload.serverId === "hq" &&
+        e.turnSerial === 27,
+    )!;
+    expect(successful).toBeDefined();
+    const turnSerial = input.playerView.turnSerial;
+    if (turnSerial === undefined) throw new Error("Fixture lacks current turn");
+    input.eventTail = [
       {
-        instanceId: "jettison",
-        definitionId: 292,
-        title: "Jettison Ice",
-        owner: "runner",
-        controller: "runner",
-        type: "event",
-        known: true,
+        ...successful,
+        eventId: 99999,
+        turnSerial,
       },
     ];
-    input.playerView.servers.push({
-      id: "rd",
-      label: "R&D",
-      ice: [
-        {
-          instanceId: "rezzed-ice",
-          definitionId: syntheticCardDefinitionId("rezzed-ice"),
-          title: "Rezzed ICE",
-          owner: "corp",
-          controller: "corp",
-          type: "ice",
-          known: true,
-          rezzed: true,
-          rezCost: 2,
-        },
-      ],
-      root: [],
-    });
+    expect(assessment(input)).toBeUndefined();
+  });
 
-    expect(
-      runnerHqSuccessWindowSetupAssessment(input, startRun("hq"), "hq"),
-    ).toMatchObject({
-      sourceDefinitionId: 292,
-      minimumIceTrashCost: 2,
-    });
+  it("does not spend the last click opening a window with no follow-up action", () => {
+    const input = fixture();
+    input.playerView.own.clicks = 1;
+    expect(assessment(input)).toBeUndefined();
   });
 });
-
-function startRun(serverId: string): LegalAction {
-  return {
-    actionId: `rs.${serverId}`,
-    side: "runner",
-    type: "start_run",
-    label: `Run auf ${serverId}`,
-    source: "basic_action",
-    timingPoint: "runner_action.main",
-    costs: [],
-    targetRequirements: [],
-    visibility: "public",
-    expiresAtStateVersion: 2,
-    payload: { serverId },
-  };
-}
-
-function aiInput(params: { opponentHandCount: number }): AiDecisionInput {
-  const playerView: PlayerView = {
-    stateVersion: 1,
-    side: "runner",
-    activeSide: "runner",
-    phase: "runner_action_phase",
-    timingPoint: "runner_action.main",
-    own: {
-      identity: visibleIdentity("runner"),
-      credits: 3,
-      clicks: 3,
-      agendaPoints: 0,
-      gripOrHq: [],
-      stackOrRdCount: 20,
-      heapOrArchives: [],
-      scoreArea: [],
-      rig: [],
-      maxHandSize: 5,
-      tags: 0,
-    },
-    opponent: {
-      identity: visibleIdentity("corp"),
-      credits: 5,
-      clicks: 3,
-      agendaPoints: 0,
-      tags: 0,
-      handCount: params.opponentHandCount,
-      maxHandSize: 5,
-      deckCount: 20,
-      discardCount: 0,
-      scoreArea: [],
-    },
-    servers: [{ id: "hq", label: "HQ", ice: [], root: [] }],
-    publicEvents: [],
-    legalActions: [],
-    winner: null,
-    agendaPointsToWin: 7,
-  };
-  return {
-    side: "runner",
-    playerView,
-    eventTail: [],
-    legalActions: [],
-    difficulty: "normal",
-    seed: "runner-start-run-score-test",
-    decisionId: "runner-start-run-score-test",
-    actionNumber: 1,
-    profileId: "runner-start-run-score-test",
-  };
-}
-
-function visibleIdentity(side: "runner" | "corp"): VisibleCard {
-  return {
-    instanceId: `${side}-identity`,
-    definitionId: syntheticCardDefinitionId(side + "-identity"),
-    title: `${side} identity`,
-    owner: side,
-    controller: side,
-    type: "identity",
-    known: true,
-  };
-}

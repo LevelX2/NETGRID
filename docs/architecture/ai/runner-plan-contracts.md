@@ -528,6 +528,17 @@ anderen Kartenrun auf demselben Server weitergeben. Kartenruns behalten ihren
 eigenen gequoteten Payoff; zulässige Basisruns können weiterhin die vorbereitete
 ICE-Entfernung begründen.
 
+Der Vorbereitungswert entfällt, sobald das HQ-Erfolgsfenster bereits erfüllt
+ist. Aktuelle LegalActions der Folgekarte und der öffentliche HQ-Zugriff im
+laufenden Zug belegen dies. Vor dem ersten HQ-Run verlangt die Vorbereitung
+denselben bepreisten, nützlichen ICE-Abriss wie dessen ausführender Consumer:
+einen bekannten relevanten Pfad, bezahlbare Entfernung und einen tatsächlich
+geöffneten oder günstiger gewordenen Restpfad. Run- und Kartenkosten sowie
+ein verbleibender Folge-Klick werden vorab berücksichtigt. Eine bloß bezahlbare
+ICE-Karte ohne zugelassenen Nutzen verleiht dem HQ-Run keinen Setupwert.
+Nach der HQ-Beobachtung werden Ziel und echte Folgeaction neu gebunden;
+gewöhnlicher HQ-Zugriff behält seinen eigenen Grenznutzen.
+
 Eine so zugelassene, vollständig finanzierte HQ-Erfolgsfenster-Vorbereitung
 besitzt den konkreten Runzweck `access`. Der Ein-Credit-Budgetdeckel einer
 reinen Informationsprobe darf ihren bereits quotierten Pfad und die
@@ -663,6 +674,19 @@ auch Remotes außerhalb des unmittelbar bedrohten Score-Forts. Bekannter
 Nullnutzen, unvermeidbare Gefahr, fehlende Zugriffskonversion und veraltete
 Actions begründen keine solche Alternative. Ein unbekanntes Root wird dadurch
 nicht als bekannte Agenda behandelt.
+
+Diese aktuelle P2-Letztchance behält ihre Zulassung auch nach einem bereits
+erfolgten Zentralzugriff ohne Ertrag. Die gewöhnliche Zugriffskadenz darf
+eine weiterhin finanzierte, sichere Normalzugriffsroute mit offener
+Agenda-Chance vor der öffentlichen Verlustfrist nicht sperren. Bekannter
+Nullnutzen, gescheiterte Stop-Proben und ungebundene Zugriffsevents bleiben
+ausgeschlossen. Eine ausführbare Remote-Vorbereitung behält ihre eigene
+Bindung. Vor derselben Frist lässt Central einen vorbereitenden ICE-Abriss
+nur zu, wenn danach noch ein aktuell angebotener Normalzugriff auf das
+gebundene Fort in den Zug passt. Die Gegnerreaktion und der tatsächliche
+Restpfad werden danach neu geprüft. Ohne Verlustfrist bleibt mehrzügiger
+Abriss regulär bewertbar. Die API-Checkpoints 5C95/D209 und D214 sichern
+die unveränderte erste Chance und ihre Fortsetzung am letzten Klick.
 
 Im letzten Klick vergleicht der Zentraldruck aktuelle Basis- und Kartenruns
 mit normalem Zugriff auf HQ oder R&D, wenn eine öffentlich begründete
@@ -802,6 +826,15 @@ aktuellen Engine-Entscheidung. Bei einem bestehenden Zahlungsfenster
 müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
+
+Am Zwei-Punkte-Matchpoint kann bereits ein einzelnes ICE ein verdecktes,
+noch nicht avanciertes Wertungsziel schützen. Der öffentliche Terminalfakt
+verwendet dafür keine Mindestzahl von zwei ICE. Er gibt die gewöhnliche
+Zukunftsreserve für den bedrohten Remote frei; tatsächliche Pfadkosten,
+Coverage und Sicherheit bleiben bei der aktuellen Runquote. Weder die
+verdeckte Kartenidentität noch ein sicherer Agendaertrag werden behauptet.
+Der unveränderte API-Checkpoint B815/D57 prüft den einzelnen Keeper sowie
+die Gegenfälle ohne Wertungsfrist und mit fehlendem Zahlungsbudget.
 
 Eine öffentliche terminale Remote-Frist mit zwei verbleibenden Aktionen kann
 eine aktuelle vollständige, verpflichtende Stack-Suche als Vorbereitung tragen.
