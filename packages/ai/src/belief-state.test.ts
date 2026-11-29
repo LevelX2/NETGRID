@@ -1905,7 +1905,7 @@ describe("Corp memory of Runner-known installed cards", () => {
 });
 
 describe("belief-state public remote root type deductions", () => {
-  it("deduces upgrade-only roots after a public asset-to-agenda replacement is scored", () => {
+  it("deduces upgrade-only roots after the sole main card in a remote is replaced and scored", () => {
     const events = remoteUpgradeOnlyHistory();
     const input = runnerInput(events);
     input.playerView.servers = [
@@ -1935,6 +1935,22 @@ describe("belief-state public remote root type deductions", () => {
         subject: "remote_root_type_deduction:r1:upgrade_only:1",
       }),
     );
+  });
+
+  it("keeps an unknown sibling in a remote with more than one main slot", () => {
+    const events = remoteUpgradeOnlyHistory();
+    events[2]!.publicPayload.rootReplacementSingleMainSlot = false;
+    const input = runnerInput(events);
+    input.playerView.servers = [
+      {
+        id: "r1",
+        label: "Remote 1",
+        ice: [],
+        root: [{ instanceId: "hidden_sibling", known: false }],
+      },
+    ] as unknown as PlayerView["servers"];
+    expect(reconstructBeliefState(input).runnerOpponentModel?.remoteRootTypeDeductions)
+      .toEqual([]);
   });
 
   it("keeps the root type unknown after a later public root install", () => {
@@ -2152,8 +2168,8 @@ function remoteUpgradeOnlyHistory(): PublicGameEvent[] {
       actionType: "install_card",
       serverLabel: "Remote 1",
       installPlacement: "root",
-      rootReplacement: "asset_to_agenda",
-      replacedRootCardType: "asset",
+      replacedRootIndices: "0",
+      rootReplacementSingleMainSlot: true,
     }),
     publicEvent("evt_score", "score_agenda", 4, {
       actor: "corp",

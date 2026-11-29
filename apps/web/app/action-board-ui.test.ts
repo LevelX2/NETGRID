@@ -239,6 +239,25 @@ describe("localized action presentation", () => {
             ? "Install in Remote 3 (replace asset)"
             : "Installer dans Serveur distant 3 (remplacer l’actif)",
       );
+      const nodeReplacement = legalAction("corp", "install_card", "node", "Node installieren", {
+        cardId: "node",
+        serverId: "r3",
+        placement: "root",
+        rootReplacement: "asset_to_asset",
+        replacedRootCardId: "old-node",
+        replacedRootCardTitle: "Rockerboy Promotion",
+        replacedRootCardPosition: 2,
+      });
+      const replacementLabel =
+        locale === "de"
+          ? "In Remote 3 (Rockerboy Promotion ersetzen, als 2. Karte installiert)"
+          : locale === "en"
+            ? "Install in Remote 3 (replace Rockerboy Promotion, installed as card 2)"
+            : "Installer dans Serveur distant 3 (remplacer Rockerboy Promotion, ordre d’installation 2)";
+      expect(contextualCardActionLabelWithoutCatalog(nodeReplacement, undefined, locale))
+        .toBe(replacementLabel);
+      expect(actionButtonLabelWithoutCatalog(nodeReplacement, undefined, locale))
+        .toBe(replacementLabel);
     },
   );
 

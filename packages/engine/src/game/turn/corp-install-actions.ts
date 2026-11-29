@@ -39,6 +39,8 @@ export type CorpIceInstallCostDetails = {
 export type CorpRootInstallOptions = {
   replacesRootAsset?: boolean;
   replacesRegion?: boolean;
+  nodeToReplace?: CardInstanceId;
+  replacementPosition?: number;
 };
 
 export function buildCorpNewRemoteIceInstallAction(
@@ -227,6 +229,19 @@ export function buildCorpServerRootInstallAction(
       ...(supportRez ? corpIcePostInstallRezProjectionPayload(supportRez) : {}),
       ...(options.replacesRootAsset
         ? { rootReplacement: "asset_to_agenda" }
+        : {}),
+      ...(options.nodeToReplace
+        ? {
+            rootReplacement: "asset_to_asset",
+            replacedRootCardId: options.nodeToReplace,
+            ...(options.replacementPosition !== undefined
+              ? {
+                  replacedRootCardTitle: definitionFor(state, options.nodeToReplace)
+                    .title,
+                  replacedRootCardPosition: options.replacementPosition,
+                }
+              : {}),
+          }
         : {}),
       ...(options.replacesRegion ? { regionReplacementWarning: true } : {}),
       ...corpAgendaInstallScoreHorizonPayload(state, cardId, server.id),

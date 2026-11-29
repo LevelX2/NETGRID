@@ -186,6 +186,8 @@ export function makeActionId(
   if (payload?.preEncounterInstallSourceId)
     parts.push("pre_encounter_install", String(payload.preEncounterInstallSourceId), String(payload.preEncounterInstallCapabilityId));
   if (payload?.serverId) parts.push(String(payload.serverId));
+  if (type === "install_card" && payload?.replacedRootCardId)
+    parts.push(String(payload.replacedRootCardId));
   if (payload?.accessProtectionId)
     parts.push(String(payload.accessProtectionId));
   if (payload?.bonusRunSource)

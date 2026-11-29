@@ -127,6 +127,12 @@ Breach beziehungsweise dem aufgelösten Run. Installierte Karten behalten ihre
 konkrete öffentliche Position. Serverlabels sind keine maschinelle Bindung.
 Die KI-DTO erhält die öffentlichen Runbindungen ohne private Replay-Daten.
 
+Beim Ersetzen einer Node enthält das öffentliche Installationsereignis
+`replacedRootIndices` mit den entfernten nullbasierten Root-Positionen und
+`rootReplacementSingleMainSlot` für Remotes mit genau einem Platz für eine
+Agenda oder Node. Bei Node gegen Node bindet die private Corp-Aktion die
+konkrete Karte, die ersetzt wird.
+
 Ein HQ-Zugriff und eine Änderung der HQ-Größe veröffentlichen die Kartenzahl
 vor und nach genau diesem Ereignis, ohne Angaben zu den Karten. Ein
 abgeschlossener Corp-Draw belegt die Zahl der aus der Spitze von R&D nach HQ
