@@ -106,10 +106,14 @@ export class StudioController {
               "Zeitfenster des Agentenauftrags überschritten.",
             ),
           ),
-        task.roleId === "set-reviewer" &&
+        (task.roleId === "set-reviewer" &&
           (task.workflow?.kind === "review" ||
             task.workflow?.kind === "final_review") &&
-          task.workflow.targetIds.length === 0
+          task.workflow.targetIds.length === 0) ||
+          (task.roleId === "balance-reviewer" &&
+            task.workflow?.kind === "review" &&
+            task.workflow.targetIds.length === 1 &&
+            task.workflow.targetIds[0] === "set-rules")
           ? 45 * 60000
           : 15 * 60000,
       );
