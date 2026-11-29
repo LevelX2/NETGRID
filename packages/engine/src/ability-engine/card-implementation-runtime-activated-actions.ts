@@ -140,7 +140,7 @@ export function pushActivatedCardImplementationActionsForTiming(
           "activated_card_ability",
           label,
           sourceCardId,
-          activatedAbilityLegalActionCosts(ability),
+          activatedAbilityLegalActionCosts(ability, sourceCardId),
           payload,
         ),
         ...(abilityRef ? { abilityRef } : {}),
