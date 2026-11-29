@@ -2266,6 +2266,8 @@ eigenen Draw-Effekten wird im gemeinsamen Aktionssemantik-Producer als
 Fähigkeit aus der `PlanningCardView` und die gültige aktuelle Engine-Drawquote;
 ein Draw-Hint auf Kartenebene genügt nicht. Kosten, tatsächlicher Netto-Handgewinn,
 Draw-Steuern und Choices bleiben unverändert in ihren bisherigen Projektionen.
+Die vorhandene `payload.cardId` muss dieselbe Instanz wie `action.source`,
+`AbilityRef` und die kanonisch gebundene Aktionsquelle bezeichnen.
 Gemischte Fähigkeiten erhalten dadurch keine reine Draw-Semantik. Besteht kein
 aktueller Recovery-, Coverage-, Entwicklungs- oder sonstiger exakt gebundener
 Draw-Zweck, lehnt der vorhandene Development-Owner diese optionale Aktivierung
