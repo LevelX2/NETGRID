@@ -1,3 +1,9 @@
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
+import { runnerPrefersSuccessfulRunCredits } from "../run-analysis/successful-run-credit-payoff";
+import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import { isRemoteServerId } from "@netgrid/shared";
 import { cardDefinitionIdValue } from "../card-definition-id-input";
 import { type AiDecisionInput, type LegalAction } from "@netgrid/shared";
@@ -18,6 +24,27 @@ export function runnerRunProjectionPreservesNormalAccess(
   input: AiDecisionInput,
   projection: RunActionProjection,
 ): boolean {
+  if (projection.accessReplacement === "optional_runner_gain_credits") {
+    const server = projection.targetServerId,
+      amount = projection.successfulRunRunnerCreditGain;
+    if (
+      (server !== "hq" && server !== "rd") ||
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount <= 0
+    )
+      throw new PlanResolutionFailure("missing_action_semantics", {
+        side: input.side,
+        stateVersion: input.playerView.stateVersion,
+        timingPoint: input.playerView.timingPoint,
+        legalActionTypes: input.legalActions.map((a) => a.type),
+        unresolvedActionIds: [projection.actionId],
+        owner: "action_semantics",
+        removalCondition:
+          "The optional successful-run credit alternative requires its exact central target and positive canonical amount.",
+      });
+    return !runnerPrefersSuccessfulRunCredits(input, server, amount);
+  }
   return (
     projection.accessReplacement === undefined ||
     (projection.accessReplacement === "corp_lose_credits" &&
@@ -92,6 +119,13 @@ export function projectInternalRunnerRunActions(
         )
       : undefined;
     const successfulRunEffects = successfulRunCapability?.effects ?? [];
+    const encounterIceStrengthDelta = boundRunEncounterStrengthDelta(
+      params.input,
+      action,
+      successfulRunEffects,
+      sourceCardId,
+    );
+
     const successfulRunSelfTags =
       successfulRunSelfTagsForRunAction(successfulRunEffects);
     const successfulRunRunnerCreditGain =
@@ -143,6 +177,9 @@ export function projectInternalRunnerRunActions(
             successfulRunRunnerCreditGain,
             successfulRunRunnerCreditGainRequiresOpponentCredits,
           }
+        : {}),
+      ...(encounterIceStrengthDelta !== undefined
+        ? { encounterIceStrengthDelta }
         : {}),
       ...(damagePreventionPool !== undefined ? { damagePreventionPool } : {}),
       ...(booleanPayloadValue(action, "eventApproachIceExposeBeforeRez")
@@ -260,6 +297,11 @@ function runActionProjectionEvidence(
     `run_action_projection_action_type:${projection.actionType}`,
     `run_action_projection_source_kind:${projection.sourceKind}`,
     `run_action_projection_structure:${projection.structure}`,
+    ...(projection.encounterIceStrengthDelta !== undefined
+      ? [
+          `run_action_projection_encounter_strength_delta:${projection.encounterIceStrengthDelta}`,
+        ]
+      : []),
     ...(projection.sourceCardId
       ? [`run_action_projection_source_card:${projection.sourceCardId}`]
       : []),
@@ -1169,4 +1211,63 @@ function stringPayloadValue(
 
 function uniqueStrings(values: readonly string[]): string[] {
   return [...new Set(values.filter((value) => value.length > 0))];
+}
+
+function boundRunEncounterStrengthDelta(
+  input: AiDecisionInput,
+  action: LegalAction,
+  effects: NonNullable<AiCardHint["effects"]>,
+  sourceDefinitionId: number | undefined,
+): number | undefined {
+  const expected = effects.filter(
+    (e) =>
+      e.kind === "future_encounter_effect" &&
+      e.scope === "ice" &&
+      e.target === "run.encounter_ice_strength_delta",
+  );
+  const raw = action.payload?.cardImplementationRunEncounterIceStrengthDelta;
+  if (expected.length === 0 && raw === undefined) return undefined;
+  const card =
+    sourceDefinitionId === undefined
+      ? undefined
+      : planningCardByDefinitionId(sourceDefinitionId);
+  const ability = card?.engine.abilities?.find(
+    (a) =>
+      a.kind === "on_play" &&
+      canonicalCapabilityId(card.cardDefinitionId, a.capabilityKey) ===
+        action.abilityRef?.sourceAbilityId,
+  );
+  const canonical =
+    card?.side === "runner" &&
+    ability?.kind === "on_play" &&
+    ability.effects.length === 1 &&
+    ability.effects[0]?.kind === "make_run" &&
+    ability.effects[0].encounterIceStrengthDelta === raw &&
+    action.payload?.cardImplementationAbilityId ===
+      action.abilityRef?.sourceAbilityId;
+  if (
+    canonical &&
+    input.playerView.run === undefined &&
+    action.type === "play_event" &&
+    action.payload?.runnerEventRun === true &&
+    action.expiresAtStateVersion === input.playerView.stateVersion &&
+    expected.length === 1 &&
+    typeof raw === "number" &&
+    Number.isSafeInteger(raw) &&
+    raw < 0 &&
+    raw === expected[0]!.amount &&
+    action.source === action.payload.cardId &&
+    action.abilityRef?.sourceCardInstanceId === action.source
+  )
+    return raw;
+  throw new PlanResolutionFailure("missing_action_semantics", {
+    side: input.side,
+    stateVersion: input.playerView.stateVersion,
+    timingPoint: input.playerView.timingPoint,
+    legalActionTypes: input.legalActions.map((a) => a.type),
+    unresolvedActionIds: [action.actionId],
+    owner: "action_semantics",
+    removalCondition:
+      "The current pure run event must retain its exact Engine-quoted encounter strength reduction and canonical source binding.",
+  });
 }

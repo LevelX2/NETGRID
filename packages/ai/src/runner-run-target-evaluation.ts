@@ -1,3 +1,4 @@
+import { projectIceForRunEncounterStrengthDelta } from "./run-analysis/visible-run-breaker-path";
 import { isRemoteServerId } from "@netgrid/shared";
 import type { MatchEventId } from "@netgrid/shared";
 import { visibleRunnerPathTraceContext } from "./run-analysis/trace-rules-profile-planning";
@@ -592,7 +593,15 @@ function evaluateRunnerRunTarget(
   const serverIceForVisibleRezProjection = projection.bypassFirstIce
     ? visibleServerIce.slice(0, -1)
     : visibleServerIce;
-  const projectedServerIce = serverIceForVisibleRezProjection;
+  const projectedServerIce =
+    projection.encounterIceStrengthDelta === undefined
+      ? serverIceForVisibleRezProjection
+      : serverIceForVisibleRezProjection.map((ice) =>
+          projectIceForRunEncounterStrengthDelta(
+            ice,
+            projection.encounterIceStrengthDelta!,
+          ),
+        );
   const bypassedFirstIce =
     projection.bypassFirstIce && visibleServerIce.length > 0;
   const stealthCreditsBlocked =
@@ -907,8 +916,10 @@ function evaluateRunnerRunTarget(
     ),
     creditsAfterRun:
       creditsAfterRun +
+      ((projection.accessReplacement === "optional_runner_gain_credits" &&
+        runnerRunProjectionPreservesNormalAccess(params.input, projection)) ||
       (projection.successfulRunRunnerCreditGainRequiresOpponentCredits &&
-      params.input.playerView.opponent.credits <= 0
+        params.input.playerView.opponent.credits <= 0)
         ? 0
         : (projection.successfulRunRunnerCreditGain ?? 0)),
   });
@@ -1565,7 +1576,11 @@ function runActionPayoffForTarget(
     values.futureSetupValue += 35;
     evidence.add(`run_action_payoff:${targetKind}:multi_run_sequence`);
   }
-  if ((projection.successfulRunRunnerCreditGain ?? 0) > 0) {
+  if (
+    (projection.successfulRunRunnerCreditGain ?? 0) > 0 &&
+    (projection.accessReplacement !== "optional_runner_gain_credits" ||
+      !runnerRunProjectionPreservesNormalAccess(input, projection))
+  ) {
     const currentEligibility =
       projection.successfulRunRunnerCreditGainRequiresOpponentCredits !==
         true || input.playerView.opponent.credits > 0;

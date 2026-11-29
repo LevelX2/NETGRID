@@ -1,3 +1,4 @@
+import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
 import type {
   CardCreditGainContinuation,
   CorpDrawContinuation,
@@ -20,8 +21,25 @@ export function resolvePendingChoice(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
-  const state = host.state;
+  resolvePendingChoiceDomain(host, legalAction, playerAction);
+  if (
+    host.state.run?.runStartExposure?.stage === "optional_exposure" &&
+    !host.state.pendingChoice &&
+    !host.state.winner
+  )
+    host.run.resumeRunStart(host.state, legalAction);
+}
 
+function resolvePendingChoiceDomain(
+  host: PendingChoiceResolutionHost,
+  legalAction: LegalAction,
+  playerAction: PlayerAction,
+): void {
+  const state = host.state;
+  if (state.pendingChoice?.source.startsWith("runner_run_start.expose_ice:")) {
+    resolveRunnerRunStartExposureChoice(state, legalAction, playerAction);
+    return;
+  }
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
@@ -647,9 +665,12 @@ export function resolvePendingChoice(
     return;
   }
   if (
-    state.pendingChoice.source.startsWith("successful_run.credit_loss_spend")
+    state.pendingChoice.source.startsWith("successful_run.credit_loss_spend") ||
+    state.pendingChoice.source.startsWith(
+      "successful_run.credit_gain_replacement:",
+    )
   ) {
-    host.access.resolveSuccessfulRunCreditLossSpendChoice(
+    host.access.resolveSuccessfulRunCreditReplacementChoice(
       state,
       legalAction,
       playerAction,

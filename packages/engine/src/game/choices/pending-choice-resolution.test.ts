@@ -551,8 +551,8 @@ function pendingChoiceHost(
       resolveMercenaryCurrentAccessTrashChoice: unexpected(
         "resolveMercenaryCurrentAccessTrashChoice",
       ),
-      resolveSuccessfulRunCreditLossSpendChoice: unexpected(
-        "resolveSuccessfulRunCreditLossSpendChoice",
+      resolveSuccessfulRunCreditReplacementChoice: unexpected(
+        "resolveSuccessfulRunCreditReplacementChoice",
       ),
       resolveRevealRdUntilAgendaStoreInHqChoice: unexpected(
         "resolveRevealRdUntilAgendaStoreInHqChoice",

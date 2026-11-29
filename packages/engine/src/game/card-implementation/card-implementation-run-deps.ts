@@ -75,6 +75,17 @@ export function startRunForCardImplementation(
       throw new Error("Der Karteneffekt benötigt eine gebundene Run-Quelle.");
     return sourceDefinitionId;
   };
+  if (
+    options.encounterIceStrengthDelta !== undefined &&
+    (!sourceCardId ||
+      !sourceDefinitionId ||
+      legalAction.source !== sourceCardId ||
+      legalAction.payload?.cardId !== sourceCardId ||
+      legalAction.abilityRef?.sourceCardInstanceId !== sourceCardId ||
+      state.cardInstances[sourceCardId]?.owner !== "runner" ||
+      state.cardInstances[sourceCardId]?.controller !== "runner")
+  )
+    throw Error("RUN_ENCOUNTER_STRENGTH_SOURCE_UNBOUND");
   const ordinarySuccessBonusCredits =
     options.successfulRunAccessReplacement === undefined
       ? options.successfulRunRunnerCreditGain
@@ -86,7 +97,9 @@ export function startRunForCardImplementation(
   const temporaryCreditGain = options.runTemporaryCredits
     ? (() => {
         if (!sourceCardId || !sourceDefinitionId)
-          throw new Error("Temporäre Run-Credits benötigen ihre Kartenquelle.");
+          throw new Error(
+            "Temporäre Run-Credits benötigen ihre Kartenquelle.",
+          );
         return prepareRunnerRunTemporaryCreditGain(state, {
           side: "runner",
           baseAmount: options.runTemporaryCredits.amount,
@@ -111,6 +124,12 @@ export function startRunForCardImplementation(
     serverId,
     forwardedOptions.accessCount ?? 1,
     {
+      ...(options.successfulRunAllowedServers
+        ? { successfulRunAllowedServers: options.successfulRunAllowedServers }
+        : {}),
+      ...(options.encounterIceStrengthDelta !== undefined
+        ? { encounterIceStrengthDelta: options.encounterIceStrengthDelta }
+        : {}),
       ...(options.successfulRunEffectTargetServerId
         ? {
             successfulRunEffectTargetServerId:

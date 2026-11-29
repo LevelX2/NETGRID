@@ -119,6 +119,7 @@ export type RunActionProjection = {
   spendLimit?: number;
   noNoisyBreakers: boolean;
   bypassFirstIce: boolean;
+  encounterIceStrengthDelta?: number;
   projectionStatus: RunnerRunActionProjectionStatus;
   evidence: string[];
 };

@@ -1,3 +1,7 @@
+import {
+  captureRunnerRunStartExposure,
+  advanceRunnerRunStartExposure,
+} from "./run-start-exposure";
 import type {
   CorpServer,
   GameState,
@@ -23,6 +27,8 @@ export type StartRunOptions = Pick<
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
   | "successfulRunEffectTargetServerId"
+  | "successfulRunAllowedServers"
+  | "encounterIceStrengthDelta"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
   | "conditionalAccessBonus"
@@ -72,6 +78,13 @@ export type RunCoreExecutionHost = {
     ) => LegalAction[];
   };
   callbacks: {
+    exposeRunStartTarget?: (
+      state: GameState,
+      action: LegalAction,
+      sourceId: string,
+      sourceDefinitionId: number,
+      targetId: string,
+    ) => void;
     beginRunnerRunStartOrdering: (
       state: GameState,
       legalAction?: LegalAction,
@@ -127,6 +140,15 @@ export function startRun(
       ? { runnerActionOrdinal: flags.currentRunnerActionOrdinal }
       : {}),
     attackedServerId: server.id,
+    ...(options?.successfulRunAllowedServers
+      ? {
+          successfulRunAllowedServers:
+            options.successfulRunAllowedServers.slice(),
+        }
+      : {}),
+    ...(options?.encounterIceStrengthDelta !== undefined
+      ? { encounterIceStrengthDelta: options.encounterIceStrengthDelta }
+      : {}),
     ...(options?.successfulRunEffectTargetServerId
       ? {
           successfulRunEffectTargetServerId:
@@ -274,6 +296,7 @@ export function startRun(
       : {}),
     ...(pendingSuccessBonusCredits ? { pendingSuccessBonusCredits } : {}),
   };
+  captureRunnerRunStartExposure(state);
   if (host.callbacks.beginRunnerRunStartOrdering(state, legalAction)) return;
   const runStartDamageSuspended =
     host.callbacks.applyRunnerTraceCounterRunStartEffects(state, legalAction);
@@ -301,6 +324,14 @@ export function resumeRunAfterStartEffects(
   host: RunCoreExecutionHost,
   legalAction?: LegalAction,
 ): void {
+  if (
+    advanceRunnerRunStartExposure(
+      host.state,
+      legalAction,
+      host.callbacks.exposeRunStartTarget,
+    )
+  )
+    return;
   if (host.callbacks.openStartOfRunFortUtilityWindow(host.state, legalAction))
     return;
   enterRunStartApproach(host, legalAction);

@@ -5,7 +5,11 @@ import {
   type Side,
 } from "@netgrid/shared";
 import type { RunnerExposeInformationMemoryRecord } from "../runner/expose-information/expose-information-types";
-import { compactCampaignId, comparePlanIdentities, type CampaignIdentity } from "./compact-plan-identity";
+import {
+  compactCampaignId,
+  comparePlanIdentities,
+  type CampaignIdentity,
+} from "./compact-plan-identity";
 import {
   assertValidPlanInstance,
   deduplicatePlanProposals,
@@ -149,6 +153,15 @@ export type ResidentPlanPortfolio = {
   campaigns?: ResidentCorpCampaign[];
   turnPlanCommitment?: TurnPlanCommitment;
   turnPlanExecutionLease?: TurnPlanExecutionLease;
+  runnerOptionalRunChoice?: {
+    choiceId: string;
+    actionId: string;
+    stateVersion: number;
+    runId: number;
+    rootPlanInstanceId: string;
+    executorInstanceId: string;
+    selectedOptionIds: string[];
+  };
   selectedActionOrigin?: ResidentSelectedActionOrigin;
   pendingRunnerCentralAccessVariation?: PendingRunnerCentralAccessVariation;
   pendingRunnerCostPenaltySupportOrigin?: PendingRunnerCostPenaltySupportOrigin;
@@ -543,7 +556,9 @@ export function applyPlanOutcomeReceipt(
       ),
     ],
   };
-  const residentIds = new Set(next.instances.map(({ instanceId }) => instanceId));
+  const residentIds = new Set(
+    next.instances.map(({ instanceId }) => instanceId),
+  );
   if (
     !portfolio.executorInstanceId ||
     !residentIds.has(portfolio.executorInstanceId) ||
@@ -555,6 +570,7 @@ export function applyPlanOutcomeReceipt(
     next.instances = next.instances.map(clearAssignment);
   }
   delete next.selectedActionOrigin;
+  delete next.runnerOptionalRunChoice;
   assertResidentPlanPortfolio(next, timingPoint);
   return next;
 }
@@ -602,9 +618,10 @@ export function assertResidentPlanPortfolio(
     portfolio.schemaVersion !== RESIDENT_PLAN_PORTFOLIO_SCHEMA_VERSION ||
     duplicateCount > 0 ||
     portfolio.instances.some((instance) => instance.side !== portfolio.side) ||
-    portfolio.completionHistory.some((record) =>
-      record.instanceId !== planInstanceIdForProposal(record) ||
-      !record.moduleId.startsWith(`${portfolio.side}.`)
+    portfolio.completionHistory.some(
+      (record) =>
+        record.instanceId !== planInstanceIdForProposal(record) ||
+        !record.moduleId.startsWith(`${portfolio.side}.`),
     ) ||
     executors.length > 1 ||
     executors[0]?.instanceId !== portfolio.executorInstanceId
@@ -742,8 +759,7 @@ export function assertResidentPlanPortfolio(
         selectedActionOrigin.sourceStepId.trim().length > 0 &&
         selectedActionOrigin.sourceActionType === "continue_run" &&
         selectedActionOrigin.sourceCardInstanceId.trim().length > 0 &&
-        selectedActionOrigin.sourceCardDefinitionId ===
-          487) ||
+        selectedActionOrigin.sourceCardDefinitionId === 487) ||
       (selectedActionOrigin.immediateChoicePolicy ===
         "resolve_runner_program_trash_before_install" &&
         selectedActionOrigin.sourceCardInstanceId.trim().length > 0 &&

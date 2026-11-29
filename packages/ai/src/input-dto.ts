@@ -381,6 +381,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "cardImplementationSearchFilter",
   "cardImplementationSearchTargetIds",
   "cardImplementationOptionalSearch",
+  "cardImplementationRunEncounterIceStrengthDelta",
   "cardImplementationRemoveSourceCost",
   "runActionKind",
   "runServerId",

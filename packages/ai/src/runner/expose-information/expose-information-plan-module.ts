@@ -69,7 +69,11 @@ export function createRunnerExposeInformationModule(): PlanModule {
                 ? ["card_ability.trigger"]
                 : current.signal.phase === "install_information_tool"
                   ? ["install.card"]
-                  : ["play.runner_event"],
+                  : current.signal.phase === "repair_information_tool"
+                    ? ["card_state.repair"]
+                    : current.signal.phase === "activate_information_tool"
+                      ? ["card_ability.trigger"]
+                      : ["play.runner_event"],
           },
           purpose:
             current.signal.phase === "expose_unknown_ice"
@@ -104,7 +108,11 @@ function exposeInformationCandidates(
           ) &&
           (signal.phase === "install_information_tool"
             ? candidate.semanticActionType === "install.card"
-            : candidate.semanticActionType === "play.runner_event"),
+            : signal.phase === "repair_information_tool"
+              ? candidate.semanticActionType === "card_state.repair"
+              : signal.phase === "activate_information_tool"
+                ? candidate.semanticActionType === "card_ability.trigger"
+                : candidate.semanticActionType === "play.runner_event"),
       )
       .map((candidate) => ({ candidate, stepValue: 240 }));
   }

@@ -1,3 +1,31 @@
+/** Bind hidden ICE by its public fort position; never export its private instance ID. */
+export function boundExposeIceTarget(
+  state: GameState,
+  action: LegalAction,
+): CardInstanceId {
+  const index = action.payload?.targetIceIndex;
+  const server = state.corp.servers.find(
+    (s) => s.id === action.payload?.targetServerId,
+  );
+  const id =
+    typeof index === "number" && Number.isSafeInteger(index) && index >= 0
+      ? server?.ice[index]
+      : undefined;
+  const ice = id ? state.cardInstances[id] : undefined;
+  if (
+    !id ||
+    !ice ||
+    ice.rezzed ||
+    ice.owner !== "corp" ||
+    ice.controller !== "corp" ||
+    ice.zone.side !== "corp" ||
+    ice.zone.zone !== "serverIce" ||
+    ice.zone.serverId !== server?.id
+  )
+    throw Error("expose_ice_position_binding_invalid");
+  return id;
+}
+
 import type {
   CardDefinition,
   CardInstanceId,

@@ -165,6 +165,7 @@ function choiceOptionValueIsHiddenInstalledCorpExposeTarget(
 ): boolean {
   if (choice.kind !== "select_cards") return false;
   if (
+    !choice.source.startsWith("runner_run_start.expose_ice:") &&
     !choice.source.startsWith("p3_36.expose_installed_card:") &&
     !choice.source.startsWith("p3_36.expose_installed_cards") &&
     !choice.source.startsWith(

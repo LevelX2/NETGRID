@@ -14,6 +14,7 @@ import {
   doubleChosenIceStrengthEffect,
   currentEncounterIceStrengthEffect,
   exposeInstalledCardEffect,
+  boundExposeIceTarget,
   ownRezzedIceTargetIds,
   rezzedInstalledIceTargetIds,
   sameFortSubroutineTargetForLegalAction,
@@ -99,7 +100,9 @@ export function validateActivatedCardImplementationAbility(
     requestedTiming as ActivatedCardAbilityImplementation["timing"],
   );
   if (!ability)
-    throw new Error("Die aktivierte Kartenfähigkeit passt nicht zum Profil.");
+    throw new Error(
+      "Die aktivierte Kartenfähigkeit passt nicht zum Profil.",
+    );
   const timingCondition = additionalTimingCondition(
     match.ability,
     requestedTiming as ActivatedCardAbilityImplementation["timing"],
@@ -196,6 +199,8 @@ export function validateActivatedCardImplementationAbility(
     }
     const exposeEffect = exposeInstalledCardEffect(ability);
     if (exposeEffect) {
+      if (exposeEffect.cardType === "ice")
+        boundExposeIceTarget(state, legalAction);
       const targetCardId = String(
         legalAction.payload?.cardImplementationExposeTargetId ?? "",
       );

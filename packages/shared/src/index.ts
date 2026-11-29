@@ -1727,6 +1727,20 @@ export type MultiServerSuccessSequenceState = {
 };
 
 export type RunState = {
+  /** Installed sources captured at the actual run initiation, never at approach. */
+  runStartExposure?: {
+    stage: "awaiting_start_effects" | "optional_exposure";
+    remaining: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      capabilityId: number;
+    }[];
+    paid?: {
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      targets: CardInstanceId[];
+    };
+  };
   /** An approached rezzed ICE is held before encounter entry; paid installation retains its exact source. */
   preEncounterInstallWindow?: {
     iceId: CardInstanceId;
@@ -1758,6 +1772,11 @@ export type RunState = {
   attackedServerId: Exclude<ServerId, "new_remote">;
   /** Fixed fort required by the initiating effect's successful-run benefits. */
   successfulRunEffectTargetServerId?: Exclude<ServerId, "new_remote">;
+  successfulRunAllowedServers?: readonly Extract<
+    ServerId,
+    "hq" | "rd" | "archives"
+  >[];
+  encounterIceStrengthDelta?: number;
   accessServerOverride?: Exclude<ServerId, "new_remote">;
   successfulRunServerOverride?: Exclude<ServerId, "new_remote">;
   freeTrashAccessZones?: Array<"rd" | "hq">;
@@ -1768,6 +1787,7 @@ export type RunState = {
   }>;
   grantBonusRunOnFinish?: boolean;
   successfulRunAccessReplacement?:
+    | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
     | "private_look_top_rd"

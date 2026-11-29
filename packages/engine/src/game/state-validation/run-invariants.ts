@@ -8,19 +8,81 @@ import { validateMaintenanceAccessState } from "./maintenance-invariants";
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  const delta = state.run?.encounterIceStrengthDelta;
+  if (delta !== undefined && (!Number.isSafeInteger(delta) || delta >= 0))
+    errors.push(
+      "Run encounter strength delta must be a negative safe integer.",
+    );
+  const allowed = state.run?.successfulRunAllowedServers;
+  if (
+    allowed !== undefined &&
+    (allowed.length === 0 ||
+      new Set(allowed).size !== allowed.length ||
+      allowed.some((id) => id !== "hq" && id !== "rd" && id !== "archives"))
+  )
+    errors.push(
+      "Run successful-effect servers must be explicit distinct central servers.",
+    );
+  const exposure = state.run?.runStartExposure;
+  if (exposure) {
+    const run = state.run!;
+    if (
+      run.phase !== "approach_ice" ||
+      run.approachedIceId ||
+      run.encounteredIceId ||
+      !["awaiting_start_effects", "optional_exposure"].includes(
+        exposure.stage,
+      ) ||
+      exposure.remaining.some(
+        (s) =>
+          !state.cardInstances[s.sourceCardId] ||
+          state.cardInstances[s.sourceCardId]?.definitionId !==
+            s.sourceDefinitionId ||
+          !Number.isSafeInteger(s.capabilityId) ||
+          s.capabilityId <= 0,
+      )
+    )
+      errors.push(
+        "Run-start exposure has invalid source or pre-approach binding.",
+      );
+    if (
+      exposure.paid &&
+      (exposure.stage !== "optional_exposure" ||
+        exposure.paid.sourceCardId !== exposure.remaining[0]?.sourceCardId ||
+        exposure.paid.sourceDefinitionId !==
+          exposure.remaining[0]?.sourceDefinitionId ||
+        new Set(exposure.paid.targets).size !== exposure.paid.targets.length ||
+        exposure.paid.targets.some((id) => !state.cardInstances[id]))
+    )
+      errors.push("Run-start exposure has an invalid paid continuation.");
+  }
   const installWindow = state.run?.preEncounterInstallWindow;
   if (installWindow) {
     const run = state.run!;
-    if (run.phase !== "approach_ice" || state.timingPoint !== "run.approach_ice" ||
-        run.approachedIceId !== installWindow.iceId || !state.cardInstances[installWindow.iceId]?.rezzed ||
-        installWindow.closing !== undefined)
-      errors.push("Pre-encounter install window has invalid current ICE binding.");
+    if (
+      run.phase !== "approach_ice" ||
+      state.timingPoint !== "run.approach_ice" ||
+      run.approachedIceId !== installWindow.iceId ||
+      !state.cardInstances[installWindow.iceId]?.rezzed ||
+      installWindow.closing !== undefined
+    )
+      errors.push(
+        "Pre-encounter install window has invalid current ICE binding.",
+      );
     const installation = installWindow.installation;
-    if (installation && (!installation.originActionId || !state.cardInstances[installation.sourceCardId] ||
-        state.cardInstances[installation.sourceCardId]?.definitionId !== installation.sourceDefinitionId ||
+    if (
+      installation &&
+      (!installation.originActionId ||
+        !state.cardInstances[installation.sourceCardId] ||
+        state.cardInstances[installation.sourceCardId]?.definitionId !==
+          installation.sourceDefinitionId ||
         !state.runner.grip.includes(installation.programCardId) ||
-        !Number.isSafeInteger(installation.capabilityId) || installation.capabilityId <= 0))
-      errors.push("Pre-encounter installation has invalid paid-source continuation.");
+        !Number.isSafeInteger(installation.capabilityId) ||
+        installation.capabilityId <= 0)
+    )
+      errors.push(
+        "Pre-encounter installation has invalid paid-source continuation.",
+      );
   }
 
   if (
