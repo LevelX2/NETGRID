@@ -2408,6 +2408,17 @@ projizierten Abwurf werden Duplikate und Kartenwerte neu bewertet;
 Main-Action-Ausführungsboni gelten dabei nicht. Eine anschließend wieder
 abgeworfene Zielkarte rechtfertigt keine generische Recovery. Die Projektion
 erzeugt keine zukünftige LegalAction oder Choice-Bindung.
+
+Auch eine aktivierte kanonische Heap-Suche bleibt beim Development-Owner,
+wenn ihre exakte Engine-Zielliste keine sinnvoll behaltene Rückholung ergibt.
+`development-recovery-dispositions.ts` klassifiziert diese aktuelle Action
+mit `runner_heap_recovery_has_no_retained_hand_value`. Gebundene
+Development-, Coverage-, Handpuffer- und Funding-Routen sowie vorhandene
+Dispositionen behalten ihre Zuständigkeit. Unaufgelöste Fähigkeitsprojektionen
+bleiben fail-closed. Der API-Checkpoint aus Match
+`match_24f44370ddbd6a2a`, D40, prüft dies mit einer redundanten Breakerkopie
+bei voller Hand und erhält die legale Informationsroute samt Step und Executor.
+
 Ein späterer Filterwert benötigt daher einen belegten planlokalen
 Draw-vs.-Alternativen-Fall und eine side-sichere Bedarfs-/Qualitätsverteilung
 an der privaten Beobachtungsgrenze. Er darf keine garantierte Folgekarte,
