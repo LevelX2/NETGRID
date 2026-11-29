@@ -803,6 +803,15 @@ müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
 
+Am Zwei-Punkte-Matchpoint kann bereits ein einzelnes ICE ein verdecktes,
+noch nicht avanciertes Wertungsziel schützen. Der öffentliche Terminalfakt
+verwendet dafür keine Mindestzahl von zwei ICE. Er gibt die gewöhnliche
+Zukunftsreserve für den bedrohten Remote frei; tatsächliche Pfadkosten,
+Coverage und Sicherheit bleiben bei der aktuellen Runquote. Weder die
+verdeckte Kartenidentität noch ein sicherer Agendaertrag werden behauptet.
+Der unveränderte API-Checkpoint B815/D57 prüft den einzelnen Keeper sowie
+die Gegenfälle ohne Wertungsfrist und mit fehlendem Zahlungsbudget.
+
 Eine öffentliche terminale Remote-Frist mit zwei verbleibenden Aktionen kann
 eine aktuelle vollständige, verpflichtende Stack-Suche als Vorbereitung tragen.
 Der Remote-Owner setzt dafür einen durch Sicht und Decksnapshot vollständig
