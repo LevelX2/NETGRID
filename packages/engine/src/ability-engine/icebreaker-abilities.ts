@@ -10,6 +10,7 @@ import type {
   CardDefinitionId,
   CardInstanceId,
   LegalAction,
+  MaintenanceEntryCostDefinition,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import {
@@ -69,6 +70,8 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
     amount: 1;
   }[];
   breakAllMatchingSubroutines?: boolean;
+  strengthRequirement?: "ignore";
+  additionalCost?: MaintenanceEntryCostDefinition;
   special?:
     | "run_start_random_strength_bonus"
     | "blink_random_break_or_net_damage"
@@ -316,6 +319,12 @@ function abilityForImplementation(
         ? Number.MAX_SAFE_INTEGER
         : (ability.count ?? 1),
     timingPoint: "run.encounter_ice",
+    ...(ability.strengthRequirement
+      ? { strengthRequirement: ability.strengthRequirement }
+      : {}),
+    ...(ability.additionalCost
+      ? { additionalCost: ability.additionalCost }
+      : {}),
     ...(ability.breakTarget === "all_matching_subroutines"
       ? { breakAllMatchingSubroutines: true }
       : {}),

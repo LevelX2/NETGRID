@@ -5,8 +5,9 @@ import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 export function runnerRigAfterEncounter(
   rig: readonly VisibleCard[],
   carriedStrengths: Readonly<Record<string, number>> = {},
+  maintenanceSourceIds: readonly string[] = [],
 ): VisibleCard[] {
-  return rig.map((card) =>
+  const boundary = rig.map((card) =>
     carriedStrengths[card.instanceId] !== undefined
       ? {
           ...projectPublicBreakerStrength(
@@ -20,6 +21,13 @@ export function runnerRigAfterEncounter(
       : card.strengthAfterEncounter !== undefined
         ? projectPublicBreakerStrength(card, card.strengthAfterEncounter)
         : card,
+  );
+  if (!maintenanceSourceIds.length) return boundary;
+  const inactive = new Set(maintenanceSourceIds);
+  return boundary.map((card) =>
+    inactive.has(card.instanceId)
+      ? { ...card, maintenance: true as const }
+      : card,
   );
 }
 
