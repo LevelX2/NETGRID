@@ -8213,18 +8213,10 @@ function mergedCardResolverEventEffect(
     effects.map((effect) => sideValue(effect.side)).filter(Boolean),
   );
   const includeSideForGainCredits = effectSides.size > 1;
-  const drawEffectCount = effects.filter(
-    (effect) => effect.kind === "draw_cards",
-  ).length;
-  const requestedDrawCount =
-    drawEffectCount === 1
-      ? numberValue(event.publicPayload.drawCardsAmount)
-      : undefined;
   const parts = effects
     .map((effect) =>
       cardResolverPlayEffectPart(effect, {
         includeSideForGainCredits,
-        ...(requestedDrawCount !== undefined ? { requestedDrawCount } : {}),
       }),
     )
     .filter((part): part is EffectSummary => Boolean(part));
@@ -8253,13 +8245,9 @@ function cardResolverPlayEffectPart(
   effect: PublicResolvedGameEffect,
   options: {
     includeSideForGainCredits?: boolean;
-    requestedDrawCount?: number;
   } = {},
 ): EffectSummary | undefined {
-  const amount =
-    effect.kind === "draw_cards" && options.requestedDrawCount !== undefined
-      ? Math.max(numberValue(effect.amount) ?? 0, options.requestedDrawCount)
-      : (numberValue(effect.amount) ?? 0);
+  const amount = numberValue(effect.amount) ?? 0;
   if (effect.kind === "draw_cards")
     return {
       category: "card",
