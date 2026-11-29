@@ -1,3 +1,4 @@
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   type CardDefinition,
@@ -217,7 +218,7 @@ export function installCard(
   const runnerInstallCostsPrepaid =
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid === true;
   if (legalAction.side === "runner" && !runnerInstallCostsPrepaid) {
-    const installCost = definition.installCost ?? 0;
+    const installCost = runnerInstallCreditCost(host.state, cardId, definition);
     if (
       host.payment.openRunnerCostPenaltySupportWindow(
         legalAction,
@@ -366,7 +367,7 @@ function installRunnerCard(
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
   ) {
     const paymentResult = host.payment.spendRunnerInstallCredits(
-      definition.installCost ?? 0,
+      runnerInstallCreditCost(state, cardId, definition),
       definition.type,
       legalAction.payload,
     );
@@ -541,6 +542,45 @@ function installRunnerResource(
       redactedKind: "hidden_runner_resource",
     };
   }
+}
+
+/** Effect-owned action costs; installation uses the ordinary root lifecycle and payment. */
+export function installCorpRootCardFromEffect(
+  host: InstallCardHost,
+  legalAction: LegalAction,
+  cardId: CardInstanceId,
+  serverId: ServerId,
+): void {
+  const definition = host.cards.definitionFor(cardId);
+  if (definition.type !== "asset" && definition.type !== "upgrade")
+    throw new Error("Der Effekt braucht eine Node oder ein Upgrade.");
+  if (
+    host.cards.isUniqueCard(definition) &&
+    host.cards.hasInstalledUniqueCardDefinition("corp", definition.id)
+  )
+    throw new Error(
+      "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
+    );
+  if (serverId === "new_remote") host.servers.assertCorpCanCreateNewDataFort();
+  const installCredits = host.servers.rootInstallRezzesOnInstall(definition)
+    ? host.payment.rezCostForCard(cardId)
+    : 0;
+  if (host.state.corp.credits < installCredits)
+    throw new Error("Die normalen Installationskosten sind nicht bezahlbar.");
+  const installAction: LegalAction = {
+    ...legalAction,
+    costs: [{ credits: installCredits }],
+    payload: { ...legalAction.payload, serverId, placement: "root" },
+  };
+  installCorpCard(host, installAction, cardId, definition, undefined);
+  if (installAction.payload) legalAction.payload = installAction.payload;
+  if (installAction.resolvedEffects)
+    legalAction.resolvedEffects = installAction.resolvedEffects;
+  if (installAction.counterMutations)
+    legalAction.counterMutations = installAction.counterMutations;
+  if (installAction.publicVisibilityTransitions)
+    legalAction.publicVisibilityTransitions =
+      installAction.publicVisibilityTransitions;
 }
 
 function installCorpCard(

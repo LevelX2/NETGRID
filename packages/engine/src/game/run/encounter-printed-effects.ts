@@ -1,3 +1,4 @@
+import { openTraceStartReaction } from "../trace/trace-start-reaction";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   type CardDefinition,
@@ -182,7 +183,12 @@ export function resolvePrintedDamageSubroutine(
     damageType,
     amount: damageAmount,
     source: `subroutine:${definition.id}:${subroutine.id}`,
-    randomSource: ["s", run.runId, run.encounteredIceId!, requireSubroutineProvenance(subroutine)],
+    randomSource: [
+      "s",
+      run.runId,
+      run.encounteredIceId!,
+      requireSubroutineProvenance(subroutine),
+    ],
   });
   if (microtechApNetReduction && legalAction) {
     legalAction.payload = {
@@ -263,10 +269,12 @@ export function resolvePrintedRandomDamageSubroutine(
   const dieFaces = subroutine.dieFaces ?? 6;
   if (dieFaces !== 6)
     throw new Error("Gedruckter Zufallsschaden unterstützt nur W6.");
-  const dieRoll = rollDie(
-    host,
-    [16, run.runId, run.encounteredIceId!, subroutineIndex],
-  );
+  const dieRoll = rollDie(host, [
+    16,
+    run.runId,
+    run.encounteredIceId!,
+    subroutineIndex,
+  ]);
   const damageOnResults = subroutine.damageOnResults ?? [1];
   const damageApplies = damageOnResults.includes(dieRoll);
   legalActionPayload(legalAction, {
@@ -312,7 +320,12 @@ export function resolvePrintedRandomDamageSubroutine(
     damageType,
     amount: damageAmount,
     source: `subroutine:${definition.id}:${subroutine.id}:random_damage`,
-    randomSource: ["s", run.runId, run.encounteredIceId!, requireSubroutineProvenance(subroutine)],
+    randomSource: [
+      "s",
+      run.runId,
+      run.encounteredIceId!,
+      requireSubroutineProvenance(subroutine),
+    ],
   });
   if (
     legalAction &&
@@ -451,22 +464,24 @@ export function startTraceFromPrintedSubroutine(
     status: "corp_bid",
     successEffect,
   };
-  state.pendingChoice = {
-    ...host.callbacks.traceBidChoice(
-      "corp",
-      traceId,
-      rules.resolutionMode === "hidden_commit_reveal"
-        ? `Verdecktes Korp-Gebot wählen (Trace-Limit ${effectiveBaseTraceLimit})`
-        : `Offenes Korp-Payment wählen (Basisstärke ${traceLimit})`,
-      corpBidMax,
-    ),
-    visibility:
-      rules.resolutionMode === "hidden_commit_reveal"
-        ? "hidden_info_barrier"
-        : "public",
-  };
-  state.activeSide = "corp";
-  state.timingPoint = "run.encounter_ice";
+  if (!openTraceStartReaction(state)) {
+    state.pendingChoice = {
+      ...host.callbacks.traceBidChoice(
+        "corp",
+        traceId,
+        rules.resolutionMode === "hidden_commit_reveal"
+          ? `Verdecktes Korp-Gebot wählen (Trace-Limit ${effectiveBaseTraceLimit})`
+          : `Offenes Korp-Payment wählen (Basisstärke ${traceLimit})`,
+        corpBidMax,
+      ),
+      visibility:
+        rules.resolutionMode === "hidden_commit_reveal"
+          ? "hidden_info_barrier"
+          : "public",
+    };
+    state.activeSide = "corp";
+    state.timingPoint = "run.encounter_ice";
+  }
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -509,7 +524,7 @@ export function applyPrintedTraceSuccessFollowups(
   host: EncounterPrintedEffectHost,
   options: {
     trace: CurrentTrace;
-    traceStep: "runner_bid" | "post_bid_link";
+    traceStep: "start_reaction" | "runner_bid" | "post_bid_link";
     legalAction: LegalAction;
     runnerLinkFallback?: number;
     extraPayload?: Record<string, unknown> | undefined;
@@ -520,18 +535,24 @@ export function applyPrintedTraceSuccessFollowups(
 ): TraceSuccessFollowupResult {
   const { state } = host;
   const { trace, traceStep, legalAction } = options;
-  const runOrigin = trace.sourceRunId === undefined
-    ? {}
-    : { traceSourceRunId: trace.sourceRunId };
-  const result = describeTraceResultFromTrace(trace, {
-    runnerLinkFallback:
-      options.runnerLinkFallback ?? host.callbacks.calculateRunnerLink(),
-  });
-  const traceValue = result.traceValue;
-  const runnerLink = result.runnerLink;
-  const runnerBid = result.runnerBid;
-  const runnerStrength = result.runnerStrength;
-  const successful = result.successful;
+  const runOrigin =
+    trace.sourceRunId === undefined
+      ? {}
+      : { traceSourceRunId: trace.sourceRunId };
+  const beforePayments = traceStep === "start_reaction";
+  if (beforePayments && trace.successful !== false)
+    throw new Error(
+      "Trace begin completion requires its explicit unsuccessful final result.",
+    );
+  // This outcome never selected a Link source or made a payment. Do not query
+  // private, unselected Link data or manufacture a numeric payment descriptor.
+  const result = beforePayments
+    ? undefined
+    : describeTraceResultFromTrace(trace, {
+        runnerLinkFallback:
+          options.runnerLinkFallback ?? host.callbacks.calculateRunnerLink(),
+      });
+  const successful = beforePayments ? false : result!.successful;
   if (
     successful &&
     trace.successEffect.type === "end_run_trash_program_and_run_lock" &&
@@ -678,8 +699,13 @@ export function applyPrintedTraceSuccessFollowups(
       trace.successEffect.type ===
         "end_run_trash_hardware_and_unpreventable_meat_damage"
     ) {
-      if (trace.sourceRunId !== state.run.runId || trace.subroutineIndex === undefined)
-        throw new Error("Trace-Hardware-Auswahl benötigt ihre genaue Encounter-Herkunft.");
+      if (
+        trace.sourceRunId !== state.run.runId ||
+        trace.subroutineIndex === undefined
+      )
+        throw new Error(
+          "Trace-Hardware-Auswahl benötigt ihre genaue Encounter-Herkunft.",
+        );
       if (!state.winner && state.run)
         host.callbacks.finishRun(false, legalAction);
       const hardwareWrecker = host.callbacks.resolveTraceHardwareWreckerSuccess(
@@ -744,12 +770,16 @@ export function applyPrintedTraceSuccessFollowups(
     traceStep,
     traceLimit: trace.traceLimit,
     sourceDefinitionId: trace.sourceDefinitionId,
-    corpBid: trace.corpBid ?? 0,
-    traceValue,
-    runnerLink,
-    runnerBid,
+    ...(result
+      ? {
+          corpBid: result.corpBid,
+          traceValue: result.traceValue,
+          runnerLink: result.runnerLink,
+          runnerBid: result.runnerBid,
+          runnerStrength: result.runnerStrength,
+        }
+      : {}),
     ...(options.extraPayload ?? {}),
-    runnerStrength,
     ...(traceStep === "post_bid_link"
       ? { postBidTraceLinkBonus: trace.postBidLinkBonus ?? 0 }
       : {}),
@@ -859,9 +889,13 @@ function applyTraceAvoidRewards(
 function traceSuccessTagAmount(
   successEffect: TraceSuccessEffect,
   successful: boolean,
-  result: ReturnType<typeof describeTraceResultFromTrace>,
+  result: ReturnType<typeof describeTraceResultFromTrace> | undefined,
 ): number {
   if (!successful) return 0;
+  if (!result)
+    throw new Error(
+      "Trace success requires its actual payment result descriptor.",
+    );
   if (successEffect.type === "add_tag_and_counter")
     return successEffect.tagAmount;
   if (successEffect.type === "add_tag") return successEffect.amount;
@@ -900,7 +934,10 @@ function mustRun(state: GameState): ActiveRun {
   return state.run;
 }
 
-function rollDie(host: EncounterPrintedEffectHost, purpose: RandomPurpose): number {
+function rollDie(
+  host: EncounterPrintedEffectHost,
+  purpose: RandomPurpose,
+): number {
   const die = host.callbacks.rollDie?.(purpose) ?? 1;
   if (!Number.isInteger(die) || die < 1 || die > 6)
     throw new Error("Gedruckter Zufallsschaden hat einen ungültigen W6-Wurf.");

@@ -3,7 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(621),
+    cardDefinitionId: cardDefinitionId(629),
     title: "Lattice",
     side: "runner",
     cardType: "program",
@@ -11,22 +11,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 credit: Break 1 code gate subroutine.\n2 credits: +3 strength for the current encounter.",
+      "1 credit: Break a code gate subroutine.\n\n2 credits: +3 strength for the current encounter.",
     localizations: {
       de: {
-        title: "Lattice",
+        title: "Flechtwerk",
         rulesText:
-          "1 Credit: Brich 1 Code-Gate-Subroutine.\n2 Credits: +3 Stärke für diese Begegnung.",
+          "1 Credit: Brich eine Code-Gate-Subroutine.\n\n2 Credits: +3 Stärke für die aktuelle Begegnung.",
       },
     },
   },
   rules: {
     schemaVersion: "card-rules-v1",
     references: [
-      { source: "card_text", reference: "maintenance_window_pilot_001_lattice" },
+      {
+        source: "card_text",
+        reference: "maintenance_window_basic_lattice",
+      },
       {
         source: "project_ruling",
-        reference: "maintenance-window-pilot-contract",
+        reference:
+          "studio:card:mw-r01:43faed20ad6d45c2f3cda6c64e7a787aceb2e0521ea948ab9b5ab8ee364f8e74",
       },
     ],
   },
@@ -34,7 +38,7 @@ export const cardSpec = {
     schemaVersion: "card-mechanical-spec-v1",
     characteristics: {
       faction: "neutral_demo",
-      subtypes: ["icebreaker", "decoder"],
+      subtypes: ["icebreaker"],
       numeric: {
         installCost: 3,
         memoryCost: 1,
@@ -44,22 +48,34 @@ export const cardSpec = {
         agendaPoints: null,
       },
       playCost: null,
-      strength: { kind: "fixed", value: 1 },
+      strength: {
+        kind: "fixed",
+        value: 1,
+      },
     },
     icebreakerAbilities: [
       {
-        capabilityKey: capabilityKey("break_code_gate_subroutine"),
+        capabilityKey: capabilityKey("icebreaker_abilities_break_subroutine"),
         addressability: ["plan", "action", "quote", "debug"],
         kind: "break_subroutine",
-        cost: { kind: "credit", amount: 1 },
-        matches: { kind: "ice_subtype", subtype: "code_gate" },
+        cost: {
+          kind: "credit",
+          amount: 1,
+        },
+        matches: {
+          kind: "ice_subtype",
+          subtype: "code_gate",
+        },
         visibility: "public",
       },
       {
-        capabilityKey: capabilityKey("pump_strength_three"),
+        capabilityKey: capabilityKey("icebreaker_abilities_increase_strength"),
         addressability: ["plan", "action", "quote", "debug"],
         kind: "increase_strength",
-        cost: { kind: "credit", amount: 2 },
+        cost: {
+          kind: "credit",
+          amount: 2,
+        },
         amount: 3,
         duration: "current_encounter",
         visibility: "public",
@@ -69,8 +85,14 @@ export const cardSpec = {
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",
     card: [
-      { kind: "plan_role", role: "build_rig" },
-      { kind: "plan_role", role: "safe_probe_run" },
+      {
+        kind: "plan_role",
+        role: "build_rig",
+      },
+      {
+        kind: "plan_role",
+        role: "safe_probe_run",
+      },
       {
         kind: "tactic_interpretation",
         signal: "coverage.breaker",
@@ -82,10 +104,14 @@ export const cardSpec = {
   printings: [
     {
       schemaVersion: "printing-spec-v1",
-      printingId: "maintenance_window_pilot_001_lattice",
-      setId: "testset",
-      collectorNumber: "MW-P001",
+      printingId: "maintenance_window_basic_lattice",
+      setId: "maintenance-window",
+      collectorNumber: "MW-R01",
+      rarity: "common",
     },
   ],
-  publication: { schemaVersion: "card-publication-v1", status: "active" },
+  publication: {
+    schemaVersion: "card-publication-v1",
+    status: "active",
+  },
 } satisfies CardSpec;

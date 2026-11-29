@@ -6,14 +6,14 @@ import {
 import { cardSectionFingerprints } from "../fingerprints";
 import { projectEngineCard, projectPublicCard } from "../projections";
 import { projectCardSpecImplementation } from "./card-spec-engine-projections";
-import { cardSpec } from "../specs/testset/maintenance_window_pilot_004_pressure-valve.card-spec";
+import { cardSpec } from "../specs/maintenance-window/mw_c21_pressure-valve.card-spec";
 
 function copySpec(): typeof cardSpec {
   return JSON.parse(JSON.stringify(cardSpec)) as typeof cardSpec;
 }
 
-describe("Pressure Valve: bound experimental CardSpec", () => {
-  it("keeps the canonical bilingual text, unique header and testset-only printing", () => {
+describe("Pressure Valve: canonical active CardSpec", () => {
+  it("keeps the canonical bilingual text, unique header and normal set printing", () => {
     const spec = finalizeCardSpec(cardSpec);
     const fingerprints = cardSectionFingerprints(spec);
     const view = projectPublicCard(spec, fingerprints);
@@ -33,7 +33,7 @@ describe("Pressure Valve: bound experimental CardSpec", () => {
     });
     expect(view.subtypes).toEqual([]);
     expect(view.printings.map((printing) => printing.setId)).toEqual([
-      "testset",
+      "maintenance-window",
     ]);
     expect(spec.engine.unique).toEqual({
       kind: "unique_by_title",

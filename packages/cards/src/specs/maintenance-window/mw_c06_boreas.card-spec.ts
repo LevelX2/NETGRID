@@ -1,5 +1,4 @@
 import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
-
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
@@ -11,22 +10,26 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While Boreas is the outermost ice protecting its data fort, it has +2 strength.\n[Subroutine] End the run.",
+      "While Boreas is the outermost piece of ice on its data fort, it has +2 strength.\n\n→ End the run.",
     localizations: {
       de: {
         title: "Boreas",
         rulesText:
-          "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +2 Stärke.\n[Subroutine] Beende den Run.",
+          "Solange Boreas das äußerste ICE seines Datenforts ist, hat es +2 Stärke.\n\n→ Beende den Run.",
       },
     },
   },
   rules: {
     schemaVersion: "card-rules-v1",
     references: [
-      { source: "card_text", reference: "maintenance_window_pilot_002_boreas" },
+      {
+        source: "card_text",
+        reference: "card:mw-c06",
+      },
       {
         source: "project_ruling",
-        reference: "maintenance-window-pilot-contract",
+        reference:
+          "studio:card:mw-c06:7e9e0426be019108e6c4c1dbbe3fff169893a029d237479bc2e3a7323a4c62e4",
       },
     ],
   },
@@ -44,7 +47,10 @@ export const cardSpec = {
         agendaPoints: null,
       },
       playCost: null,
-      strength: { kind: "fixed", value: 1 },
+      strength: {
+        kind: "fixed",
+        value: 1,
+      },
     },
     modifiers: [
       {
@@ -73,8 +79,14 @@ export const cardSpec = {
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",
     card: [
-      { kind: "plan_role", role: "protect_hq" },
-      { kind: "plan_role", role: "protect_rnd" },
+      {
+        kind: "plan_role",
+        role: "protect_hq",
+      },
+      {
+        kind: "plan_role",
+        role: "protect_rnd",
+      },
       {
         kind: "tactic_interpretation",
         signal: "corp.remote_protection",
@@ -86,10 +98,14 @@ export const cardSpec = {
   printings: [
     {
       schemaVersion: "printing-spec-v1",
-      printingId: "maintenance_window_pilot_002_boreas",
-      setId: "testset",
-      collectorNumber: "MW-P002",
+      printingId: "maintenance_window_mw-c06",
+      setId: "maintenance-window",
+      collectorNumber: "MW-C06",
+      rarity: "common",
     },
   ],
-  publication: { schemaVersion: "card-publication-v1", status: "active" },
+  publication: {
+    schemaVersion: "card-publication-v1",
+    status: "active",
+  },
 } satisfies CardSpec;

@@ -3,7 +3,10 @@ import type { LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate";
 
-import { applyTagEffectSemantics, currentRunnerTagReduction } from "./tag-effect-semantics";
+import {
+  applyTagEffectSemantics,
+  currentRunnerTagReduction,
+} from "./tag-effect-semantics";
 
 const UNRELATED_DEFINITION_ID = syntheticCardDefinitionId("different-card-id");
 
@@ -37,19 +40,35 @@ describe("applyTagEffectSemantics", () => {
   it.each([
     {},
     { cardImplementationTagMode: "up_to_amount" },
-    { cardImplementationTagMode: "up_to_amount", cardImplementationTagAmount: -1 },
-    { cardImplementationTagMode: "up_to_amount", cardImplementationTagAmount: 1.5 },
-    { cardImplementationTagMode: "up_to_amount", cardImplementationTagAmount: Infinity },
+    {
+      cardImplementationTagMode: "up_to_amount",
+      cardImplementationTagAmount: -1,
+    },
+    {
+      cardImplementationTagMode: "up_to_amount",
+      cardImplementationTagAmount: 1.5,
+    },
+    {
+      cardImplementationTagMode: "up_to_amount",
+      cardImplementationTagAmount: Infinity,
+    },
     { cardImplementationTagMode: "all", cardImplementationTagAmount: 2 },
     { cardImplementationTagMode: "amount", cardImplementationTagAmount: "all" },
-  ])("fails closed on an incomplete or inconsistent Engine quantity: %j", (quote) => {
-    expect(() =>
-      applyTagEffectSemantics(
-        semanticCandidate(UNRELATED_DEFINITION_ID),
-        action("play_event", { cardImplementationEffectKind: "remove_tags", ...quote }),
-      ),
-    ).toThrow(/missing_action_semantics/);
-  });
+    { cardImplementationTagMode: "amount", cardImplementationTagAmount: 0 },
+  ])(
+    "fails closed on an incomplete or inconsistent Engine quantity: %j",
+    (quote) => {
+      expect(() =>
+        applyTagEffectSemantics(
+          semanticCandidate(UNRELATED_DEFINITION_ID),
+          action("play_event", {
+            cardImplementationEffectKind: "remove_tags",
+            ...quote,
+          }),
+        ),
+      ).toThrow(/missing_action_semantics/);
+    },
+  );
 
   it("caps an exact remove-all quote at the current tags", () => {
     const candidate = applyTagEffectSemantics(
@@ -61,6 +80,25 @@ describe("applyTagEffectSemantics", () => {
       }),
     );
     expect(currentRunnerTagReduction(candidate, 3)).toBe(3);
+    expect(currentRunnerTagReduction(candidate, 0)).toBe(0);
+  });
+
+  it("preserves a selected zero as exact optional removal rather than a missing quote", () => {
+    const candidate = applyTagEffectSemantics(
+      semanticCandidate(UNRELATED_DEFINITION_ID),
+      action("play_event", {
+        cardImplementationEffectKind: "remove_tags",
+        cardImplementationTagMode: "up_to_amount",
+        cardImplementationTagAmount: 0,
+      }),
+    );
+    expect(candidate.tagEffectProfile).toMatchObject({
+      mode: "up_to_amount",
+      amount: 0,
+      currentTagReduction: 0,
+      source: "legal_action_payload",
+    });
+    expect(currentRunnerTagReduction(candidate, 3)).toBe(0);
     expect(currentRunnerTagReduction(candidate, 0)).toBe(0);
   });
 });

@@ -48,14 +48,14 @@ function write(path: string, value: string | Buffer): void {
 }
 const profile = "data/decks/deck-format-profiles-1.3.0.json";
 const spec =
-  "packages/cards/src/specs/testset/maintenance_window_pilot_003_liquidity-release.card-spec.ts";
+  "packages/cards/src/specs/maintenance-window/mw_c02_liquidity-release.card-spec.ts";
 const fixture = join(temporary, "fixture");
 mkdirSync(fixture);
 for (const path of [profile, spec])
   write(join(fixture, path), readFileSync(join(root, path)));
 const artifactSource = "source/artifact.json",
   artifactHash =
-    "911d8c67369d8565eaf9c1fdb3c1bd7f5589fe5e25f48af5b434975918df268f",
+    "21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
   revisionId = "test-revision";
 const artifactContent = {
   kind: "card",
@@ -164,7 +164,7 @@ function assignment() {
   const candidate = structuredClone(control);
   candidate.id = "candidate";
   candidate.cards = candidate.cards.map((card: any) =>
-    card.id === 63 ? { ...card, id: 623 } : card,
+    card.id === 63 ? { ...card, id: 638 } : card,
   );
   return {
     schemaVersion: "netgrid.set-design-playtest-assignment.v2",
@@ -180,7 +180,7 @@ function assignment() {
         artifactId: "card:mw-c02",
         revisionId,
         artifactHash,
-        definitionId: 623,
+        definitionId: 638,
         artifactSource: ref(artifactSource),
         spec: ref(spec),
       },
@@ -220,7 +220,7 @@ test("strict assignment binds seeds, exact file digests and immutable legal deck
   assert.equal(validated.snapshots.candidate!.validation.ok, true);
   assert.equal(validated.snapshots.candidate!.immutable, true);
   assert.equal(
-    validated.decks.candidate!.cards.find((card) => card.id === 623)!.quantity,
+    validated.decks.candidate!.cards.find((card) => card.id === 638)!.quantity,
     3,
   );
   assert.equal(validated.snapshots[CONTROL_CORP_ID]!.validation.ok, true);
@@ -289,7 +289,7 @@ test("bound source reads reject drift and path escapes", () => {
   assert.throws(() => parsePlaytestAssignment(value), /UNSAFE_PATH/);
 });
 
-test("another declared author revision from the same packet cannot be paired with Spec623", () => {
+test("another declared author revision from the same packet cannot be paired with Spec638", () => {
   const value = assignment();
   value.cards[0] = {
     ...value.cards[0]!,
@@ -691,7 +691,7 @@ test("Registry registration/allocation/import is isolated and idempotent against
 });
 
 const runnerSpec =
-  "packages/cards/src/specs/testset/maintenance_window_pilot_005_service-retainer.card-spec.ts";
+  "packages/cards/src/specs/maintenance-window/mw_r17_service-retainer.card-spec.ts";
 const runnerArtifactSource = "source/runner-artifact.json";
 write(join(fixture, runnerSpec), readFileSync(join(root, runnerSpec)));
 write(
@@ -827,19 +827,17 @@ test("deck references reject missing, duplicate, unused and wrong-side declarati
   }
 });
 
-test("Runner control remains normal-pool only and every declared experimental target is in a candidate", () => {
+test("normal set cards are valid in controls and every declared target occurs in a candidate", () => {
   const withExperimentalControl = runnerAssignment();
   withExperimentalControl.variants[0]!.runnerDeckId = "runner-candidate";
   withExperimentalControl.decks = withExperimentalControl.decks.filter(
     (entry) => entry.id !== RUNNER_ID,
   );
-  assert.throws(
-    () =>
-      validateAssignmentDecks(
-        fixture,
-        parsePlaytestAssignment(withExperimentalControl),
-      ),
-    /CONTROL_NOT_BASELINE/,
+  assert.doesNotThrow(() =>
+    validateAssignmentDecks(
+      fixture,
+      parsePlaytestAssignment(withExperimentalControl),
+    ),
   );
   const absent = runnerAssignment();
   const candidate = absent.decks.find(

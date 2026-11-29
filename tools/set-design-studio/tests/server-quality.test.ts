@@ -291,15 +291,17 @@ async function artFixture(t: TestContext) {
   return { ...f, directory, asset, manifest, writeManifest, bytes };
 }
 
-test("Fünf reale Bildentwürfe besitzen prüfbare PNG-, Prompt- und Manifestquellen", () => {
+test("Sieben reale Bildentwürfe besitzen prüfbare PNG-, Prompt- und Manifestquellen", () => {
   const catalog = artworkCatalog(
     path.join(repository, "docs/ui-designsets/maintenance-window-studio/art"),
   );
-  assert.equal(catalog.assets.length, 5);
+  assert.equal(catalog.assets.length, 7);
   assert.deepEqual(catalog.assets.map((asset) => asset.cardId).sort(), [
     "card:mw-c02",
     "card:mw-c04",
     "card:mw-c21",
+    "card:mw-c22",
+    "card:mw-r17",
     "card:mw-r20",
     "card:mw-r21",
   ]);

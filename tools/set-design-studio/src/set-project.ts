@@ -77,6 +77,11 @@ export type SetSlot = {
 export type SetArtifactContent =
   | { kind: "set_skeleton"; slots: SetSlot[] }
   | {
+      kind: "set_rules";
+      texts: { de: LocaleText; en: LocaleText };
+      designNotes: string;
+    }
+  | {
       kind: "card";
       slotId: string;
       side: "corp" | "runner";
@@ -85,6 +90,12 @@ export type SetArtifactContent =
       texts: { de: LocaleText; en: LocaleText };
       designNotes: string;
     };
+export const DESIGN_TEXT_LIMITS = Object.freeze({
+  title: 160,
+  subtitle: 250,
+  rulesText: 30000,
+  designNotes: 12000,
+});
 export type ArtifactRevision = {
   id: string;
   projectId: string;
@@ -181,11 +192,11 @@ function object(
     );
   return value as Record<string, unknown>;
 }
-function text(value: unknown, max = 12000): string {
+function text(value: unknown, max = 12000, field = "text"): string {
   check(
     typeof value === "string" && value.trim().length > 0 && value.length <= max,
     "INVALID_TEXT",
-    "Konkreter nicht leerer Text innerhalb der Feldlänge erforderlich.",
+    `${field}: nicht leerer Text mit höchstens ${max} Zeichen erforderlich; erhalten: ${typeof value === "string" ? `${value.length} Zeichen` : typeof value}.`,
   );
   return value;
 }
@@ -327,16 +338,20 @@ function settings(value: unknown): SetProjectSettings {
     ]),
   };
 }
-function locale(value: unknown): LocaleText {
+function locale(value: unknown, field: string): LocaleText {
   const data = object(value, ["title", "subtitle", "rulesText"]);
   check(
-    typeof data.rulesText === "string" && data.rulesText.length <= 30000,
+    typeof data.rulesText === "string" &&
+      data.rulesText.length <= DESIGN_TEXT_LIMITS.rulesText,
     "INVALID_TEXT",
-    "Regeltext muss als String vorliegen; fachlich leere Regeln sind erlaubt.",
+    `${field}.rulesText: String mit höchstens ${DESIGN_TEXT_LIMITS.rulesText} Zeichen erforderlich; fachlich leere Regeln sind erlaubt. Erhalten: ${typeof data.rulesText === "string" ? `${data.rulesText.length} Zeichen` : typeof data.rulesText}.`,
   );
   return {
-    title: text(data.title, 160),
-    subtitle: data.subtitle === null ? null : text(data.subtitle, 250),
+    title: text(data.title, DESIGN_TEXT_LIMITS.title, `${field}.title`),
+    subtitle:
+      data.subtitle === null
+        ? null
+        : text(data.subtitle, DESIGN_TEXT_LIMITS.subtitle, `${field}.subtitle`),
     rulesText: data.rulesText,
   };
 }
@@ -426,6 +441,28 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
     );
     return { kind: "set_skeleton", slots };
   }
+  if (data.kind === "set_rules") {
+    object(value, ["kind", "texts", "designNotes"]);
+    const texts = object(data.texts, ["de", "en"]);
+    const de = locale(texts.de, "texts.de");
+    const en = locale(texts.en, "texts.en");
+    check(
+      de.rulesText.trim().length > 0 &&
+        en.rulesText.trim().length > 0 &&
+        (de.subtitle === null) === (en.subtitle === null),
+      "INCOMPLETE_LOCALIZATION",
+      "Gemeinsame Setregeln benötigen vollständige DE/EN-Texte und übereinstimmende Untertitelbelegung.",
+    );
+    return {
+      kind: "set_rules",
+      texts: { de, en },
+      designNotes: text(
+        data.designNotes,
+        DESIGN_TEXT_LIMITS.designNotes,
+        "designNotes",
+      ),
+    };
+  }
   object(value, [
     "kind",
     "slotId",
@@ -438,11 +475,11 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
   check(
     data.kind === "card",
     "INVALID_ARTIFACT",
-    "Nur Setgerüst und Kartenfassungen werden unterstützt.",
+    "Nur Setgerüst, gemeinsame Setregeln und Kartenfassungen werden unterstützt.",
   );
   const texts = object(data.texts, ["de", "en"]);
-  const de = locale(texts.de),
-    en = locale(texts.en);
+  const de = locale(texts.de, "texts.de"),
+    en = locale(texts.en, "texts.en");
   check(
     (de.subtitle === null) === (en.subtitle === null),
     "INCOMPLETE_LOCALIZATION",
@@ -461,13 +498,19 @@ export function validateSetArtifactContent(value: unknown): SetArtifactContent {
     cardType: choice(data.cardType, CARD_TYPES[side]),
     characteristics: characteristics(data.characteristics),
     texts: { de, en },
-    designNotes: text(data.designNotes),
+    designNotes: text(
+      data.designNotes,
+      DESIGN_TEXT_LIMITS.designNotes,
+      "designNotes",
+    ),
   };
 }
 function artifactId(content: SetArtifactContent): string {
   return content.kind === "set_skeleton"
     ? "set-skeleton"
-    : `card:${content.slotId}`;
+    : content.kind === "set_rules"
+      ? "set-rules"
+      : `card:${content.slotId}`;
 }
 function revisionBasis(revision: ArtifactRevision) {
   const { id: _id, hash: _hash, ...basis } = revision;
@@ -652,7 +695,7 @@ export class SetProjectRepository {
           409,
         );
       }
-    } else {
+    } else if (content.kind === "card") {
       const slot = skeleton?.slots.find((slot) => slot.id === content.slotId);
       check(
         slot &&
@@ -894,7 +937,11 @@ export class SetProjectRepository {
   planningState(
     projectId: string,
     ownerReviewStateHash: string,
-  ): { binding: WorkPlanBinding; cardIds: readonly string[] } {
+  ): {
+    binding: WorkPlanBinding;
+    cardIds: readonly string[];
+    artifactIds: readonly string[];
+  } {
     const project = this.getProject(projectId);
     digest(ownerReviewStateHash);
     return freeze({
@@ -919,6 +966,7 @@ export class SetProjectRepository {
         .filter((slot) => slot.state === "active")
         .map((slot) => `card:${slot.id}`)
         .sort(),
+      artifactIds: ["set-skeleton", "set-rules"],
     });
   }
   getCheckpoint(projectId: string, checkpointId: string): SetCheckpoint | null {

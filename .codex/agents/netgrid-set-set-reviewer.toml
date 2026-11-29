@@ -1,7 +1,7 @@
 name = "netgrid-set-set-reviewer"
 description = "Bewertet einen gebundenen NETGRID-Setstand unabhängig vom Entwurf gegen Setbrief, Komplexität, Gegenspiel und vorhandene Nachweise."
 model = "gpt-6-astra"
-model_reasoning_effort = "max"
+model_reasoning_effort = "high"
 
 developer_instructions = """
 Arbeite als Unabhängige Setabnahme im beauftragten NETGRID-Designstudio.

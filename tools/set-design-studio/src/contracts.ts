@@ -62,6 +62,28 @@ export type StoredResultEvidence = {
     | { status: "recorded_and_matches"; hash: string }
     | { status: "not_recorded" };
 };
+/** One explicit Studio-lead decision for exactly one subsequent assignment. */
+export type LeadRetryDirective = {
+  readonly kind: "explicit_lead_retry";
+  readonly commandId: string;
+  readonly taskId: string;
+  readonly authorizedAt: string;
+  readonly reason: string;
+  readonly from: {
+    readonly attempt: number;
+    readonly inputHash: string;
+    readonly sourceRevision: string;
+    readonly roleRevision: string;
+    readonly inputCardHash: string | null;
+    readonly validSubmissions: number;
+  };
+  readonly to: {
+    readonly attempt: number;
+    readonly sourceRevision: string;
+    readonly roleRevision: string;
+    readonly inputCardHash: string | null;
+  };
+};
 /** Technical resubmissions retain the original task attempt and source binding. */
 export type SubmissionRejection = {
   submission: number;
@@ -129,6 +151,14 @@ export type Run = {
   reason: string | null;
 };
 export type Task = {
+  supersededSetReview?: {
+    kind: "unplanned_macro_review";
+    requiredTaskId: string;
+    requiredInputHash: string;
+    checkpointId: string;
+    originalError: { code: string; message: string };
+  };
+  leadRetry?: LeadRetryDirective;
   submissionBlock?: { taskId: string; code: string; message: string };
   submissionRejections?: number;
   workflow?: WorkflowTask;
@@ -243,8 +273,9 @@ export type Command = {
 };
 // create_run: {name, limits:{concurrency:1..6,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
 // start:{}; pause/cancel:{reason?:string}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
-// review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId}; comment:{cardId:null|string,text}
+// review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId,leadReason?:string}; comment:{cardId:null|string,text}
 // retry also permits a submitted fully-blocked acceptance only while every original target remains identically blocked.
+// An accepted targeted expert review with verdict blocked/not_evaluated requires leadReason and unchanged original proofs.
 // reconcile_usage:{taskId}; only a stored failed first attempt, counters are read server-side.
 // create_project:{macroRunId,title:{de,en},goal,concurrency?:1..6}; creates paused.
 // start_project:{}; pause_project/cancel_project:{reason?:string}.

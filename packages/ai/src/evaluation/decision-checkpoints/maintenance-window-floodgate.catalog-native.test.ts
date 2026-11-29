@@ -61,15 +61,15 @@ function decks() {
   candidate.cards.push({ id: 626, quantity: 2 });
   return { runner, control, candidate };
 }
-it("keeps the named prototype outside the ordinary pool and validates all three exact 45-card decks under the unchanged normal profile", () => {
+it("includes Floodgate in the ordinary pool and validates all three exact 45-card decks under the normal profile", () => {
   const { runner, control, candidate } = decks(),
     all = createRuntimeCardsById(),
     base = createRuntimeCardPool({ excludedSetIds: ["testset"] }).cardsById;
   expect(all[626]).toMatchObject({
-    setId: "testset",
+    setId: "maintenance-window",
     statuses: { ai_supported: true, engine_supported: true },
   });
-  expect(base[626]).toBeUndefined();
+  expect(base[626]).toEqual(all[626]);
   expect(AI_HINTS_BY_CARD.get(626)?.effects).toContainEqual(
     expect.objectContaining({
       target:
@@ -85,7 +85,7 @@ it("keeps the named prototype outside the ordinary pool and validates all three 
   ).find(
     (p) => p.profileId === "netgrid_private_local_classic_proteus_playtest_v1",
   )!;
-  const pool = { ...base, 626: all[626]! };
+  const pool = base;
   for (const d of [runner, control, candidate]) {
     expect(d.cards.reduce((n, c) => n + c.quantity, 0)).toBe(45);
     const snapshot = createDeckSnapshot(

@@ -3,7 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(623),
+    cardDefinitionId: cardDefinitionId(638),
     title: "Liquidity Release",
     side: "corp",
     cardType: "agenda",
@@ -23,16 +23,12 @@ export const cardSpec = {
     references: [
       {
         source: "card_text",
-        reference: "maintenance_window_pilot_003_liquidity-release",
-      },
-      {
-        source: "project_ruling",
-        reference: "maintenance-window-pilot-contract",
+        reference: "card:mw-c02",
       },
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-c02:911d8c67369d8565eaf9c1fdb3c1bd7f5589fe5e25f48af5b434975918df268f",
+          "studio:card:mw-c02:21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
       },
     ],
   },
@@ -50,7 +46,9 @@ export const cardSpec = {
         agendaPoints: 2,
       },
       playCost: null,
-      strength: { kind: "not_applicable" },
+      strength: {
+        kind: "not_applicable",
+      },
     },
     scoredAgenda: {
       capabilityKey: capabilityKey("scored_agenda_gain_credits_on_score"),
@@ -64,8 +62,14 @@ export const cardSpec = {
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",
     card: [
-      { kind: "plan_role", role: "build_scoring_remote" },
-      { kind: "plan_role", role: "score_next_turn" },
+      {
+        kind: "plan_role",
+        role: "build_scoring_remote",
+      },
+      {
+        kind: "plan_role",
+        role: "score_next_turn",
+      },
       {
         kind: "tactic_interpretation",
         signal: "economy.card",
@@ -77,11 +81,14 @@ export const cardSpec = {
   printings: [
     {
       schemaVersion: "printing-spec-v1",
-      printingId: "maintenance_window_pilot_003_liquidity-release",
-      setId: "testset",
-      collectorNumber: "MW-P003",
+      printingId: "maintenance_window_mw-c02",
+      setId: "maintenance-window",
+      collectorNumber: "MW-C02",
       rarity: "common",
     },
   ],
-  publication: { schemaVersion: "card-publication-v1", status: "active" },
+  publication: {
+    schemaVersion: "card-publication-v1",
+    status: "active",
+  },
 } satisfies CardSpec;

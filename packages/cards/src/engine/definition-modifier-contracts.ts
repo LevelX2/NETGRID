@@ -42,6 +42,16 @@ export type CardRezCostModifierImplementation = {
   };
 };
 
+export type CardRunnerInstallCostModifierImplementation = {
+  kind: "runner_install_cost";
+  operation: "reduce";
+  amount: number;
+  activeWhile: "installed";
+  sourceZone: "runner_installed";
+  appliesTo: { cardType: "program"; fromZone: "grip" };
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 export type CardInstallCostModifierImplementation = {
   kind: "install_cost";
   operation: "increase" | "reduce";

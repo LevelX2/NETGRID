@@ -364,6 +364,7 @@ import {
 } from "../runner/run-window/run-window-start-continuation";
 import {
   resolvePlanBoundRunnerTraceBaseLinkChoice,
+  resolvePlanBoundRunnerTraceStartFailureChoice,
   resolvePlanBoundRunnerTraceSuccessCancelChoice,
 } from "../runner/run-window/run-window-trace-continuation";
 import {
@@ -625,6 +626,10 @@ export function choosePlanFirstLiveAction(
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
+      resolvePlanBoundRunnerTraceStartFailureChoice(
+        schedulerContext,
+        previous,
+      ) ??
       resolvePlanBoundRunnerTraceBaseLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceSuccessCancelChoice(
         schedulerContext,
@@ -1692,10 +1697,12 @@ export function runnerActionDispositions(
         coverageGaps: domain.coverageGaps,
         developments: cardDevelopmentAdmissions.flatMap(({ development }) =>
           typeof development.definitionId === "number"
-            ? [{
-                definitionId: development.definitionId,
-                assignedDomainPlanIds: development.assignedDomainPlanIds,
-              }]
+            ? [
+                {
+                  definitionId: development.definitionId,
+                  assignedDomainPlanIds: development.assignedDomainPlanIds,
+                },
+              ]
             : [],
         ),
       },
@@ -3045,9 +3052,7 @@ function prepareRunnerDomain(
                 : [];
             })
         : [];
-    function centralAndDefense(
-      currentGaps: RunnerPlanDomain["coverageGaps"],
-    ) {
+    function centralAndDefense(currentGaps: RunnerPlanDomain["coverageGaps"]) {
       const baseCentralPressure = buildRunnerCentralPressureSignals({
         input,
         candidates,
@@ -4090,7 +4095,9 @@ function resolveEngineWindow(
     ) ||
     context.input.playerView.pendingChoice?.source.startsWith(
       "trace_success.hardware_wrecker:",
-    )
+    ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp.archives_root_install_rez"
   ) {
     return undefined;
   }
@@ -4435,9 +4442,10 @@ function decisionFromScheduler(
     const candidateTargets = semanticCandidate
       ? candidateTargetIds(semanticCandidate)
       : [];
-    const sourceDefinitionTargetId = semanticCandidate?.sourceDefinitionId !== undefined
-      ? String(semanticCandidate.sourceDefinitionId)
-      : undefined;
+    const sourceDefinitionTargetId =
+      semanticCandidate?.sourceDefinitionId !== undefined
+        ? String(semanticCandidate.sourceDefinitionId)
+        : undefined;
     const relatedResidentPlans = (result.portfolio?.instances ?? []).filter(
       (instance) =>
         instance.instanceId !== planId &&

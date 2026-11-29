@@ -22,6 +22,10 @@ import {
   quoteCorpRootRezCost,
 } from "../payment";
 import type { CostQuote } from "../payment";
+import {
+  operationIceRezCreditReduction,
+  type CorpRezCostOptions,
+} from "../payment/corp-rez-cost";
 import { buildLegalAction } from "../turn/action-builders";
 import { credits } from "../state/economy-mutation";
 import { quoteCorpRootRezDiscountedIce } from "../payment/root-rez-discounted-ice-quote";
@@ -124,19 +128,58 @@ export function buildCorpApproachActions(
 export function buildCanonicalPaidIceRezActions(
   host: RunRezWindowHost,
   iceId: CardInstanceId,
+  options: CorpRezCostOptions = {},
 ): LegalAction[] {
   const ice = host.cards.cardInstanceFor(iceId);
   const definition = host.cards.definitionFor(iceId);
-  if (ice.rezzed || definition.type !== "ice") return [];
-  const rezQuote = quoteCorpRezCost(host.state, iceId);
+  if (
+    ice.rezzed ||
+    definition.type !== "ice" ||
+    ice.controller !== "corp" ||
+    ice.zone.side !== "corp" ||
+    ice.zone.zone !== "serverIce" ||
+    !host.state.corp.servers.some((server) => server.ice.includes(iceId))
+  )
+    return [];
+  const rezQuote = quoteCorpRezCost(host.state, iceId, options);
   if (!rezQuote.canPay) return [];
+  const operationSourceId = options.operationCreditReductionSourceCardId;
+  const regularQuote = operationSourceId
+    ? quoteCorpRezCost(host.state, iceId)
+    : rezQuote;
   const variableRezActions = variableIceRezActions(
     host,
     iceId,
     definition,
-    rezQuote,
+    regularQuote,
+    operationSourceId
+      ? operationIceRezCreditReduction(host.state, operationSourceId)
+      : 0,
   );
-  if (variableRezActions.length > 0) return variableRezActions;
+  if (variableRezForDefinition(definition))
+    return variableRezActions.map((candidate) => {
+      if (!operationSourceId) return candidate;
+      const additionalCreditCost = candidate.payload?.variableRezAdditionalCost;
+      if (typeof additionalCreditCost !== "number")
+        throw new Error("Variable Rez-Kosten fehlen.");
+      const quote = quoteCorpRezCost(host.state, iceId, {
+        ...options,
+        additionalCreditCost,
+      });
+      return buildLegalAction(
+        host.state,
+        "corp",
+        "rez_ice",
+        candidate.label,
+        iceId,
+        costQuoteToLegalActionCosts(quote),
+        {
+          ...candidate.payload,
+          ...costQuotePublicPayload(quote),
+          rezCostPaid: quote.finalCredits,
+        },
+      );
+    });
   return [
     buildLegalAction(
       host.state,
@@ -795,12 +838,14 @@ function variableIceRezActions(
   iceId: CardInstanceId,
   definition: CardDefinition,
   rezQuote: CostQuote,
+  creditReduction = 0,
 ): LegalAction[] {
   const variableRez = variableRezForDefinition(definition);
   if (!variableRez) return [];
   const baseRezCost = rezQuote.finalCredits;
   const rezQuotePayload = costQuotePublicPayload(rezQuote);
-  const availableAdditionalCredits = host.state.corp.credits - baseRezCost;
+  const availableAdditionalCredits =
+    host.state.corp.credits + creditReduction - baseRezCost;
   if (availableAdditionalCredits < 0) return [];
   if (variableRez.kind === "x_strength") {
     const maxX = Math.min(

@@ -291,6 +291,7 @@ export type CounterType =
   | "ablative"
   | "trauma"
   | "boon"
+  | "rebuild"
   | "pdca"
   | "remap"
   | "kludge"
@@ -1062,6 +1063,7 @@ export type ChoicePresentationKey =
   | "trace_base_link"
   | "trace_corp_payment"
   | "trace_post_bid_link"
+  | "trace_start_reaction"
   | "trace_success_cancel"
   | "vacuum_link";
 
@@ -1130,6 +1132,19 @@ export type CorpForcedIceRezChoiceQuote = {
 };
 
 export type ChoiceOption = {
+  corpArchivesRootRezQuote?: {
+    targetCardId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    targetServerId: Exclude<ServerId, "new_remote">;
+    expiresAtStateVersion: number;
+    regularCreditsAvailable: number;
+    costs: Cost[];
+    costPayload: Record<string, string | number | boolean>;
+    creditOutcome?: Pick<
+      CorpRootRezCreditOutcomeQuote,
+      "resolution" | "grossCreditGain" | "netCreditGain"
+    >;
+  };
   id: string;
   label: string;
   publicLabel?: string;
@@ -1229,6 +1244,17 @@ export type ChoiceRequest = {
 };
 
 export type ChoiceContinuation =
+  | {
+      family: "corp_archives_root_install_rez";
+      originActionId: string;
+      sourceCardInstanceId: CardInstanceId;
+      sourceCardDefinitionId: CardDefinitionId;
+      sourceCapabilityKey: string;
+      targetCardInstanceId: CardInstanceId;
+      targetCardDefinitionId: CardDefinitionId;
+      targetServerId: Exclude<ServerId, "new_remote">;
+      createdAtStateVersion: number;
+    }
   | {
       family: "corp_fort_capacity_cleanup";
       originActionId: string;
@@ -2096,7 +2122,10 @@ export type TraceState = {
   fortTraceBitPoolServerId?: Exclude<ServerId, "new_remote">;
   encounterTemporaryTraceCreditSourceIceId?: CardInstanceId;
   encounterTemporaryTraceCreditSourceDefinitionId?: CardDefinitionId;
+  /** Bound only while the current pre-payment reaction is offered. */
+  startReactionRunId?: RunId;
   status:
+    | "start_reaction"
     | "corp_bid"
     | "base_link"
     | "runner_bid"
@@ -2434,7 +2463,7 @@ export type GameState = {
   };
   pendingTraceProgramTrashContinuation?: {
     traceId: TraceId;
-    traceStep: "runner_bid" | "post_bid_link";
+    traceStep: "start_reaction" | "runner_bid" | "post_bid_link";
     additionalTagAmount?: number;
   };
   pendingTraceHardwareWreckerContinuation?: {
@@ -2796,6 +2825,8 @@ export type LegalAction = EncounterActionTargets & {
   /** Corp-private current access cost projection; never a public offer field. */
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
+  /** Actor-private Engine certificate for one exact Archives root installation. */
+  corpArchivesRootInstallQuote?: CorpArchivesRootInstallQuote;
   /** Actor-private Engine quote for recovery of unconditional score support. */
   corpScoreRecoveryQuote?: import("./corp-score-recovery-quote").CorpScoreRecoveryQuote;
   actionId: string;
@@ -2815,6 +2846,24 @@ export type LegalAction = EncounterActionTargets & {
   visibility: "public" | "private_to_actor";
   expiresAtStateVersion: number;
   payload?: LegalActionPayload;
+};
+
+export type CorpArchivesRootInstallQuote = {
+  schemaVersion: "corp-archives-root-install-v1";
+  sourceCardInstanceId: CardInstanceId;
+  sourceCapabilityKey: string;
+  actionId: string;
+  expiresAtStateVersion: number;
+  targetCardInstanceId: CardInstanceId;
+  targetDefinitionId: CardDefinitionId;
+  targetServerId: ServerId;
+  normalInstallCredits: number;
+  mandatoryRezOnInstall: boolean;
+  normalRezCostQuote: VisibleCorpRezCostQuote;
+  normalRezCreditOutcome?: Pick<
+    CorpRootRezCreditOutcomeQuote,
+    "resolution" | "grossCreditGain" | "netCreditGain"
+  >;
 };
 
 export const CORP_FORT_RUN_REZ_SUPPORT_QUOTE_SCHEMA_VERSION =
@@ -4661,7 +4710,36 @@ export type VisibleCard = {
   effectiveStealCostQuote?: VisibleAgendaStealCostQuote;
 };
 
+export type VisibleTraceStartFailureQuote = {
+  schemaVersion: "trace-start-final-failure-v1";
+  stateVersion: number;
+  runId: RunId;
+  traceId: TraceId;
+  traceSourceCardInstanceId: CardInstanceId;
+  traceSourceDefinitionId: CardDefinitionId;
+  sourceSubroutineIndex: number | null;
+  actionId: string;
+  choiceId: string;
+  beforeBothPayments: true;
+  finalResult: "unsuccessful";
+  automaticSuccess: boolean;
+  /** Exact public fixed effect; all other payoffs deliberately remain open. */
+  successExposure:
+    | { kind: "net_damage"; amount: number }
+    | { kind: "tags"; amount: number }
+    | { kind: "not_evaluated" };
+  options: Array<{
+    optionId: string;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    abilityIndex: number;
+    creditCost: 0;
+    trashSource: true;
+  }>;
+};
+
 export type VisibleTraceState = {
+  startFailureQuote?: VisibleTraceStartFailureQuote;
   traceId: TraceId;
   sourceRunId?: RunId;
   sourceCardInstanceId?: CardInstanceId;

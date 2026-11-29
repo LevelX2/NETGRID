@@ -53,6 +53,10 @@ import {
   quoteTraceBaseLinkChoices,
   traceBaseLinkChoicePublicPayload,
 } from "./base-link";
+import {
+  openTraceStartReaction,
+  resolveTraceStartReaction,
+} from "./trace-start-reaction";
 import { traceAutoSuccessSource } from "./trace-auto-success";
 import { describeTraceResultFromTrace } from "./trace-result";
 import {
@@ -140,7 +144,7 @@ export type TraceOrchestrationHost = {
     ) => void;
     applyPrintedTraceSuccessFollowups: (options: {
       trace: CurrentTrace;
-      traceStep: "runner_bid" | "post_bid_link";
+      traceStep: "start_reaction" | "runner_bid" | "post_bid_link";
       legalAction: LegalAction;
       runnerLinkFallback?: number;
       extraPayload?: Record<string, unknown> | undefined;
@@ -226,16 +230,18 @@ export function startTraceFromOperation(
     returnTimingPoint: state.timingPoint,
     returnActiveSide: state.activeSide,
   };
-  state.pendingChoice = traceBidChoice(
-    state,
-    "corp",
-    traceId,
-    rules.resolutionMode === "hidden_commit_reveal"
-      ? `Verdecktes Korp-Gebot wählen (Trace-Limit ${traceLimit})`
-      : `Offenes Korp-Payment wählen (Basisstärke ${traceLimit})`,
-    corpBidMax,
-  );
-  state.activeSide = "corp";
+  if (!openTraceStartReaction(state)) {
+    state.pendingChoice = traceBidChoice(
+      state,
+      "corp",
+      traceId,
+      rules.resolutionMode === "hidden_commit_reveal"
+        ? `Verdecktes Korp-Gebot wählen (Trace-Limit ${traceLimit})`
+        : `Offenes Korp-Payment wählen (Basisstärke ${traceLimit})`,
+      corpBidMax,
+    );
+    state.activeSide = "corp";
+  }
   const publicPayload = {
     traceStarted: true,
     traceId,
@@ -268,6 +274,43 @@ export function resolveTraceChoice(
   playerAction: PlayerAction,
 ): void {
   const { state } = host;
+  if (traceIsInPhase(state, "start_reaction")) {
+    resolveTraceStartReaction(state, legalAction, playerAction, {
+      trashSource: (id, action) =>
+        payTraceSourceCost(
+          host,
+          id,
+          { tapSource: false, trashSource: true },
+          action,
+        ),
+      resumeCorpBid: () => {
+        const trace = state.trace!;
+        if (trace.corpBidMax === undefined)
+          throw Error("trace_start_missing_current_payment_capacity");
+        const rules = traceRulesDefinitionForTrace(trace);
+        state.pendingChoice = traceBidChoice(
+          state,
+          "corp",
+          trace.traceId,
+          rules.resolutionMode === "hidden_commit_reveal"
+            ? `Verdecktes Korp-Gebot wählen (Trace-Limit ${trace.effectiveTraceLimit ?? trace.traceLimit})`
+            : `Offenes Korp-Payment wählen (Basisstärke ${trace.traceLimit})`,
+          trace.corpBidMax,
+        );
+        state.activeSide = "corp";
+      },
+      finishUnsuccessfully: (trace) => {
+        if (!state.run) throw Error("trace_start_failure_requires_bound_run");
+        host.run.applyPrintedTraceSuccessFollowups({
+          trace,
+          traceStep: "start_reaction",
+          legalAction,
+          deletePendingChoice: true,
+        });
+      },
+    });
+    return;
+  }
   if (traceIsInPhase(state, "corp_bid")) {
     resolveTraceCorpBid(host, legalAction, playerAction);
     return;
@@ -345,7 +388,12 @@ function resolveTraceCorpBid(
   )
     return;
   const specializedSelections = pendingPaymentSelection
-    ? selectedCorpTracePaymentAllocation(state.pendingChoice, trace, bid, playerAction)
+    ? selectedCorpTracePaymentAllocation(
+        state.pendingChoice,
+        trace,
+        bid,
+        playerAction,
+      )
     : undefined;
   const tracePaymentQuote = specializedSelections
     ? quoteCorpTraceBidPayment(
@@ -1400,7 +1448,7 @@ function traceAutoSuccessAdditionalTagPayload(source: {
 function completeTraceWithoutRun(
   host: TraceOrchestrationHost,
   trace: CurrentTrace,
-  traceStep: "runner_bid" | "post_bid_link",
+  traceStep: "start_reaction" | "runner_bid" | "post_bid_link",
   legalAction: LegalAction,
   options: {
     runnerLinkFallback?: number;

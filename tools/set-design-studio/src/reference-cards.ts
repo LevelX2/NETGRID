@@ -128,6 +128,158 @@ export type SelectedCardReferences = {
   readonly index: CompactCardReferenceIndex;
   readonly cards: readonly PrintedCardReference[];
 };
+export type ReferenceCardInputMetadata = Omit<
+  SelectedCardReferences,
+  "schemaVersion" | "index" | "cards" | "criteria" | "coverage"
+> & {
+  readonly schemaVersion: "printed-card-reference-input-v2";
+  readonly criteria: Omit<
+    SelectedCardReferences["criteria"],
+    "literalTitleMatches"
+  > & {
+    readonly literalTitleMatches: readonly {
+      readonly title: string;
+      readonly sourceIndices: readonly number[];
+    }[];
+  };
+  readonly coverage: Omit<SelectedCardReferences["coverage"], "sources"> & {
+    readonly sources: {
+      readonly field: "referenceCardFacts";
+      readonly member: "source";
+    };
+  };
+};
+
+/** Compact only repeated provenance. Full facts and native selection audits
+ * are unchanged; every source label and source record remains recoverable. */
+export function referenceMetadataForInput(
+  selection: SelectedCardReferences,
+): ReferenceCardInputMetadata {
+  const { index: _index, cards, ...metadata } = selection;
+  const labels = metadata.criteria.textSources;
+  check(
+    new Set(labels).size === labels.length,
+    "INPUT_METADATA_BINDING",
+    "Quellenlabels sind nicht eindeutig.",
+    409,
+  );
+  check(
+    JSON.stringify(metadata.coverage.sources) ===
+      JSON.stringify(cards.map((card) => card.source)),
+    "INPUT_METADATA_BINDING",
+    "Auswahlquellen stimmen nicht mit den vollständigen Kartenfakten überein.",
+    409,
+  );
+  const indices = new Map(labels.map((label, index) => [label, index]));
+  const projected: ReferenceCardInputMetadata = structuredClone({
+    ...metadata,
+    schemaVersion: "printed-card-reference-input-v2",
+    criteria: {
+      ...metadata.criteria,
+      literalTitleMatches: metadata.criteria.literalTitleMatches.map(
+        (match) => ({
+          title: match.title,
+          sourceIndices: match.labels.map((label) => {
+            const index = indices.get(label);
+            check(
+              index !== undefined,
+              "INPUT_METADATA_BINDING",
+              "Titelabgleich verweist auf ein nicht geliefertes Quellenlabel.",
+              409,
+            );
+            return index;
+          }),
+        }),
+      ),
+    },
+    coverage: {
+      ...metadata.coverage,
+      sources: { field: "referenceCardFacts", member: "source" },
+    },
+  });
+  check(
+    JSON.stringify(resolveReferenceMetadata(projected, cards)) ===
+      JSON.stringify(metadata),
+    "INPUT_METADATA_BINDING",
+    "Metadatenreferenzen erhalten die vollständige Originalauswahl nicht.",
+    409,
+  );
+  return freeze(projected);
+}
+
+export function resolveReferenceMetadata(
+  metadata: ReferenceCardInputMetadata,
+  facts: readonly PrintedCardReference[],
+): Omit<SelectedCardReferences, "index" | "cards"> {
+  check(
+    metadata?.schemaVersion === "printed-card-reference-input-v2" &&
+      metadata.coverage?.sources?.field === "referenceCardFacts" &&
+      metadata.coverage.sources.member === "source",
+    "INPUT_METADATA_BINDING",
+    "Ungültiger Verweis auf die vollständigen gedruckten Kartenquellen.",
+    409,
+  );
+  check(
+    Array.isArray(facts) &&
+      facts.length === metadata.coverage.totalSelected &&
+      facts.every(
+        (fact) =>
+          fact &&
+          typeof fact.source?.path === "string" &&
+          /^[a-f0-9]{64}$/.test(fact.source.hash),
+      ),
+    "INPUT_METADATA_BINDING",
+    "Vollständige gebundene Kartenfakten fehlen.",
+    409,
+  );
+  const labels = metadata.criteria?.textSources;
+  check(
+    Array.isArray(labels) &&
+      labels.every((label) => typeof label === "string") &&
+      new Set(labels).size === labels.length &&
+      Array.isArray(metadata.criteria.literalTitleMatches),
+    "INPUT_METADATA_BINDING",
+    "Eindeutige vollständige Quellenlabels fehlen.",
+    409,
+  );
+  return structuredClone({
+    ...metadata,
+    schemaVersion: "printed-card-reference-selection-v1" as const,
+    criteria: {
+      ...metadata.criteria,
+      literalTitleMatches: metadata.criteria.literalTitleMatches.map(
+        (match) => {
+          check(
+            typeof match.title === "string" &&
+              Array.isArray(match.sourceIndices) &&
+              new Set(match.sourceIndices).size === match.sourceIndices.length,
+            "INPUT_METADATA_BINDING",
+            "Titelabgleich besitzt ungültige Quellenindizes.",
+            409,
+          );
+          return {
+            title: match.title,
+            labels: match.sourceIndices.map((index: number) => {
+              check(
+                Number.isSafeInteger(index) &&
+                  index >= 0 &&
+                  index < labels.length,
+                "INPUT_METADATA_BINDING",
+                "Titelabgleich verweist auf ein nicht geliefertes Quellenlabel.",
+                409,
+              );
+              return labels[index]!;
+            }),
+          };
+        },
+      ),
+    },
+    coverage: {
+      ...metadata.coverage,
+      sources: facts.map((fact) => fact.source),
+    },
+  });
+}
 
 const rootPrefix = "packages/cards/src/specs/";
 const excludedSegments = ["system", "testset"] as const;

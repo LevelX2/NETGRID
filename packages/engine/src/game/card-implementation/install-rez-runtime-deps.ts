@@ -11,6 +11,9 @@ import {
 } from "../state/restricted-action-grants";
 
 export type InstallRezRuntimeDepsKey =
+  | "corpArchivesRootInstallOptions"
+  | "validateCorpArchivesRootInstall"
+  | "installCorpRootFromFaceupArchives"
   | "rezzedIceTargetCount"
   | "unrezzedIceTargetCount"
   | "rezzedBlackIceTargetCount"
@@ -41,6 +44,9 @@ export type InstallRezRuntimeDepsHost = {
     ) => CardDefinition;
   };
   install: {
+    corpArchivesRootInstallOptions: InstallRezCardImplementationRuntimeDeps["corpArchivesRootInstallOptions"];
+    validateCorpArchivesRootInstall: InstallRezCardImplementationRuntimeDeps["validateCorpArchivesRootInstall"];
+    installCorpRootFromFaceupArchives: InstallRezCardImplementationRuntimeDeps["installCorpRootFromFaceupArchives"];
     runnerInstallableProgramIdsForValuPak: (
       state: RuntimeState,
     ) => CardInstanceId[];
@@ -79,6 +85,11 @@ export function createInstallRezCardImplementationRuntimeDeps(
   host: InstallRezRuntimeDepsHost,
 ): InstallRezCardImplementationRuntimeDeps {
   return {
+    corpArchivesRootInstallOptions: host.install.corpArchivesRootInstallOptions,
+    validateCorpArchivesRootInstall:
+      host.install.validateCorpArchivesRootInstall,
+    installCorpRootFromFaceupArchives:
+      host.install.installCorpRootFromFaceupArchives,
     rezzedIceTargetCount: (state) =>
       host.rez.affordableRezzedInstalledIceIdsForRunner(state).length,
     unrezzedIceTargetCount: (state) =>

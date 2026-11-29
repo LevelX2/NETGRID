@@ -22,7 +22,7 @@ import {
 import { addRezzedCorpRootForTest } from "../../test-fixtures/index-test-helpers";
 
 const BOREAS = 622;
-const LATTICE = 621;
+const LATTICE = 629;
 const CODE_GATE = 590;
 const WALL = 491;
 const JACKHAMMER = 248;
