@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:e4d93213c2cc46af"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:e3d1e25d78029109"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -50,7 +50,7 @@
     610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 622, 624, 625, 626,
     627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
-    657, 658, 659, 660, 661, 662, 663, 664, 665, 666
+    657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669
   ],
   "cards": [
     {
@@ -53096,6 +53096,160 @@
           "current_encounter_ice",
           "install_program",
           "trash_source"
+        ]
+      }
+    },
+    {
+      "cardId": 667,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ad716af7d703ad03",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:9b10fff77688d2db",
+      "hint": {
+        "cardId": 667,
+        "side": "corp",
+        "cardType": "agenda",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["build_scoring_remote"],
+        "valueHints": {},
+        "conditions": [
+          { "kind": "requires_score_window" },
+          { "kind": "requires_scored_agenda" }
+        ],
+        "riskTags": ["hidden_info_barrier"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "advance",
+          "install_remote",
+          "score_agenda",
+          "score_install_hq_ice_on_distinct_forts",
+          "scoredAgenda"
+        ]
+      }
+    },
+    {
+      "cardId": 668,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f9df0e22f1a74d96",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:26fcffd8046269b4",
+      "hint": {
+        "cardId": 668,
+        "side": "runner",
+        "cardType": "hardware",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["hardware", "run_support", "recurring_credit"],
+        "planRoles": [
+          "run_pressure",
+          "memory_support",
+          "icebreaker_credit_support"
+        ],
+        "valueHints": {},
+        "strategicExchangeKinds": ["score_progress"],
+        "effects": [
+          {
+            "kind": "global_modifier",
+            "scope": "runner",
+            "timing": "persistent",
+            "resource": "memory",
+            "amount": 1
+          },
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "persistent",
+            "resource": "credits",
+            "target": "icebreaker",
+            "finite": true,
+            "economyMode": "restricted_credit",
+            "repeatable": false
+          },
+          {
+            "kind": "finite_economy_pool",
+            "scope": "runner",
+            "timing": "install",
+            "resource": "credits",
+            "target": "economy.hosted_credit_bank",
+            "amount": 3,
+            "amountKind": "fixed",
+            "economyMode": "fixed_pool",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.recurring",
+          "economy.recurring_breaker_credit",
+          "setup.memory",
+          "economy.finite_pool",
+          "economy.hosted_credit_bank",
+          "economy.temporary_resource_bank"
+        ],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect:finite_economy_pool",
+          "effect:global_modifier",
+          "effect_scope:corp",
+          "effect_scope:runner",
+          "effect_timing:install",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 3 },
+        "riskTags": [
+          "future_agenda_point_forfeit",
+          "deck_replacement_conflict",
+          "install_runner",
+          "restricted_credits"
+        ],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "hosted_counters",
+          "install_hardware",
+          "memory_modifier",
+          "restricted_credit_pool"
+        ]
+      }
+    },
+    {
+      "cardId": 669,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f38bd48772b8c813",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 669,
+        "side": "corp",
+        "cardType": "operation",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          { "capabilityKey": "abilities_on_play_repair_maintained_cards" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 0 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "abilities",
+          "on_play",
+          "play_operation",
+          "printed_repair_credits",
+          "repair_maintained_cards"
         ]
       }
     }

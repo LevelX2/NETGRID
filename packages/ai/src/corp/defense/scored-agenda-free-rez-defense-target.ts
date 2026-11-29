@@ -89,7 +89,7 @@ export function corpScoredAgendaFreeRezDefenseTarget(
   const serverIds = [...new Set(targets.map((target) => target.serverId))];
   const needs =
     serverIds.length > 1
-      ? currentFreeRezServerNeeds(input, sourceAgendaId, serverIds)
+      ? currentScoredAgendaServerDefenseNeeds(input, sourceAgendaId, serverIds)
       : undefined;
   return targets.sort(
     (left, right) =>
@@ -213,14 +213,17 @@ function corpScoredAgendaIceSubtypeIsBreakable(
 
 type DefenseNeed = Readonly<{ numerator: number; denominator: number }>;
 
-function compareDefenseNeed(left: DefenseNeed, right: DefenseNeed): number {
+export function compareDefenseNeed(
+  left: DefenseNeed,
+  right: DefenseNeed,
+): number {
   const delta =
     BigInt(left.numerator) * BigInt(right.denominator) -
     BigInt(right.numerator) * BigInt(left.denominator);
   return delta < 0n ? -1 : delta > 0n ? 1 : 0;
 }
 
-function currentFreeRezServerNeeds(
+export function currentScoredAgendaServerDefenseNeeds(
   input: AiDecisionInput,
   sourceAgendaId: string,
   serverIds: readonly string[],

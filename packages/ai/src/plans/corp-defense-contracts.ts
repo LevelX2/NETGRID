@@ -26,6 +26,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_program_trash"
     | "resolve_hardware_trash"
     | "resolve_subroutine_mode"
+    | "resolve_scored_ice_install"
     | "resolve_post_pass_ice_lifecycle"
     | "draw_for_ice"
     | "fund_rez_reserve"
@@ -89,6 +90,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     recoveredCardId: string;
   }>;
   choiceResolution?:
+    | {
+        kind: "scored_ice_install";
+        choiceId: string;
+        choiceSource: string;
+        sourceStateVersion: number;
+        sourceCardId: string;
+        selection: import("../corp/defense/scored-ice-install").ScoredIceInstallSelection;
+      }
     | {
         kind: "ice_rez_payment";
         choiceId: string;

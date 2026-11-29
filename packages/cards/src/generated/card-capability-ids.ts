@@ -779,4 +779,6 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [665, "break_code_gate_subroutines"],
   [665, "pump_strength_three"],
   [666, "reduce_current_encounter_ice_strength"],
+  [667, "scored_agenda_install_hq_ice_on_distinct_forts"],
+  [669, "abilities_on_play_repair_maintained_cards"],
 ];
