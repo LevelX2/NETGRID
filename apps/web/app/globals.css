@@ -15840,6 +15840,30 @@ select,
   background: color-mix(in srgb, var(--primary-bg), white 8%);
 }
 
+.runActionButton.otherServer {
+  --run-other-server-shade: black;
+  border-color: color-mix(in srgb, var(--primary-border), black 18%);
+  background: color-mix(
+    in srgb,
+    var(--primary-bg),
+    var(--run-other-server-shade) 24%
+  );
+}
+
+.runActionButton.otherServer:hover,
+.runActionButton.otherServer:focus-visible {
+  border-color: var(--primary-border);
+  background: color-mix(
+    in srgb,
+    var(--primary-bg),
+    var(--run-other-server-shade) 14%
+  );
+}
+
+:root[data-theme="white"] .runActionButton.otherServer {
+  --run-other-server-shade: var(--primary-border);
+}
+
 .runActionButton .actionButtonLabel {
   grid-column: 3;
   justify-self: start;
