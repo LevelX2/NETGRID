@@ -1,4 +1,4 @@
-# C22-P10-R3-Reservefix: vorbereiteter Vier-Spiele-Gegenversuch
+# C22-P10-R3-Reservefix: vorbereiteter Vier-Spiele-Gegenversuch R2
 
 Dieser aktive Prüfplan bereitet genau einen Versuch vor. Spiele,
 Registryreservierung, Studioveröffentlichung und Integration sind noch nicht
@@ -6,10 +6,25 @@ freigegeben. Root prüft das konkrete Paket; nur `/root/studio_qualitaet` führt
 den später gegebenenfalls einmalig freigegebenen Versuch aus.
 
 Job: `mw-c22-floodgate-maintenance-countertrial-p10-r3-reservefix-20261129-a`.
-Eigener Branch: `codex/c22-p10-r3-four-game-preparation-20261129`.
+Eigener Branch: `codex/c22-p10-r3-four-game-preparation-r2-20261129`.
 Basis: `5b751d47e732f1514978fd5a2717a540ec7225a4`, ausschließlich ergänzt um
 die Vorbereitungsskripte und diesen Prüfplan. Engine- und KI-Verhalten werden
 bei der Vorbereitung nicht verändert.
+
+R2 folgt auf den Vorbereitungscommit
+`edd3945ab61d2cab109ea52c8377b6c02392cebf`. Der frühere Starter scheiterte
+vor Marker, Registry und Spielprozess: `ConvertFrom-Json` projizierte
+`expiresAt` als `System.DateTime`, dessen kulturelle Stringdarstellung der
+anschließende Parse nicht verstand. Der aktuelle PowerShell-Vertrag verlangt
+jetzt beim tatsächlichen Admissionleser `-DateKind String`. Ein expliziter
+ISO-8601-Zeitstempel mit Offset wird über `InvariantCulture` gelesen;
+ungültige oder abgelaufene Werte scheitern sichtbar. Es gibt keinen
+Ersatzwert und keinen Kompatibilitätszweig. Ein fokussierter Test lädt nur
+diesen echten Leser aus dem Starter-AST und prüft Zukunft, Ablauf und
+Fehlwert unter `de-DE` und `en-US`, ohne den Launcher auszuführen.
+Job, Fragestellung, Decks, Seeds und sämtliche Produktquellen bleiben gleich.
+Die R1-Archive, Admission, Fensterdatei und Fehlerbelege bleiben unverändert;
+R2 benötigt anschließend eine neue reale Rootfreigabe.
 
 Der Ausgangsfreeze besitzt SHA-256
 `7340e3a622fa70b4e7aec3c6588c1926ade74dffa4fd909e4649ef23bd25446c`,
@@ -77,7 +92,7 @@ Workspaceabhängigkeiten müssen in diesen eigenen Checkout auflösen.
 ## Vorbereitung und spätere Einmalfreigabe
 
 Die ignorierten, lokal benötigten Eingaben liegen unter
-`data/local/c22-p10-r3-four-game-preparation/`. `input-provenance.json` bindet
+`data/local/c22-p10-r3-four-game-preparation-r2/`. `input-provenance.json` bindet
 jede Kopie an Originalpfad, Bytezahl und SHA-256 sowie jeden aus dem
 R3-Archiv materialisierten Quellenmember an dessen Archivhash. Alle 5139
 ZIP-Member werden physisch geprüft. Die 1107 geschützten Originalnachweise
@@ -86,7 +101,7 @@ alten Reservierungen, RunStates oder Tracepräfixe kopiert.
 
 Das neue Assignment, die Decksnapshots, SourceManifest, vollständige
 `source-snapshot.tar.gz` und der Preflight liegen lokal unter
-`docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-2026-11-29/`.
+`docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-R2-2026-11-29/`.
 `review-handoff.json` führt die endgültigen Hashes und den Vorbereitungscommit.
 Der vollständige Archiveinhalt wird ausgelesen und gegen sämtliche Memberhashes
 geprüft. Vor einem tatsächlichen Start wiederholt der Starter die
@@ -97,6 +112,12 @@ Checkout:
 
 ```powershell
 ./scripts/start-c22-p10-r3-countertrial.ps1 -PreflightOnly
+```
+
+Der fokussierte Datumstest lautet:
+
+```powershell
+./scripts/test-c22-p10-r3-admission-expiry.ps1
 ```
 
 Der tatsächliche Start benötigt eine neue Datei

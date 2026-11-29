@@ -12,13 +12,13 @@ import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-EXPECTED_ROOT = Path("C:/Users/Lui/.codex/worktrees/c22-p10-r3-four-game-preparation-20261129/NETGRID")
+EXPECTED_ROOT = Path("C:/Users/Lui/.codex/worktrees/c22-p10-r3-four-game-preparation-r2-20261129/NETGRID")
 AUTHOR = Path("C:/Users/Lui/.codex/worktrees/c22-paid-profile-reserve-fix-20261129/NETGRID")
 CORE = Path("C:/Users/Lui/.codex/worktrees/c22-maintenance-core/NETGRID")
 PEER = Path("C:/Users/Lui/.codex/worktrees/c22-p10-peer-r3-20261129/NETGRID")
 BASE = "5b751d47e732f1514978fd5a2717a540ec7225a4"
-BRANCH = "codex/c22-p10-r3-four-game-preparation-20261129"
-LOCAL = ROOT / "data/local/c22-p10-r3-four-game-preparation"
+BRANCH = "codex/c22-p10-r3-four-game-preparation-r2-20261129"
+LOCAL = ROOT / "data/local/c22-p10-r3-four-game-preparation-r2"
 FREEZE = AUTHOR / "data/local/c22-paid-profile-reserve-fix/freeze-p10-r3"
 MANIFEST_SHA = "7340e3a622fa70b4e7aec3c6588c1926ade74dffa4fd909e4649ef23bd25446c"
 PEER_SHA = "f84274332abf375ddbee25c502f3e2130b6ca32757ebcadce804320ecc212bb8"
@@ -133,7 +133,7 @@ with zipfile.ZipFile(Path(archive_ref["path"])) as archive:
                                  "originMember": entry["path"]})
         bound(target, entry["sha256"])
 verify_inventory(ROOT, inventory)
-inputs = "data/local/c22-p10-r3-four-game-preparation/inputs"
+inputs = "data/local/c22-p10-r3-four-game-preparation-r2/inputs"
 for source, name, expected in [
     (FREEZE / "manifest.json", "freeze-p10-r3.manifest.json", MANIFEST_SHA),
     (Path(inventory_ref["path"]), "product-source-inventory.json", inventory_ref["sha256"]),

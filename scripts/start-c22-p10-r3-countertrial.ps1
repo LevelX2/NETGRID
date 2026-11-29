@@ -4,10 +4,21 @@ param(
   [string]$RegistryPath
 )
 $ErrorActionPreference = 'Stop'
-$pilotRoot = 'C:\Users\Lui\.codex\worktrees\c22-p10-r3-four-game-preparation-20261129\NETGRID'
-$pilotBranch = 'codex/c22-p10-r3-four-game-preparation-20261129'
+function Read-C22CountertrialAdmission {
+  param([Parameter(Mandatory)][string]$Json)
+  $admission = ConvertFrom-Json -InputObject $Json -DateKind String
+  if ($admission.expiresAt -isnot [string] -or
+      $admission.expiresAt -cnotmatch '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,7})?(?:Z|[+-]\d{2}:\d{2})$') {
+    throw 'Invalid admission expiresAt: expected an ISO 8601 timestamp string with an explicit offset'
+  }
+  $expiry = [DateTimeOffset]::Parse($admission.expiresAt, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::None)
+  if ($expiry -le [DateTimeOffset]::UtcNow) { throw 'Admission expired' }
+  return $admission
+}
+$pilotRoot = 'C:\Users\Lui\.codex\worktrees\c22-p10-r3-four-game-preparation-r2-20261129\NETGRID'
+$pilotBranch = 'codex/c22-p10-r3-four-game-preparation-r2-20261129'
 $pilotJob = 'mw-c22-floodgate-maintenance-countertrial-p10-r3-reservefix-20261129-a'
-$pilotReport = Join-Path $pilotRoot 'docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-2026-11-29'
+$pilotReport = Join-Path $pilotRoot 'docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-R2-2026-11-29'
 if ((Get-Location).Path -ne $pilotRoot) { throw 'Wrong checkout; use the bound preparation worktree' }
 if ((& git branch --show-current).Trim() -ne $pilotBranch) { throw 'Wrong branch' }
 if (-not $PreflightOnly -and (-not $AdmissionPath -or -not $RegistryPath)) {
@@ -34,7 +45,7 @@ try {
 
   $admissionFull = (Resolve-Path -LiteralPath $AdmissionPath).Path
   $registryFull = (Resolve-Path -LiteralPath $RegistryPath).Path
-  $admission = Get-Content -LiteralPath $admissionFull -Raw | ConvertFrom-Json
+  $admission = Read-C22CountertrialAdmission -Json (Get-Content -LiteralPath $admissionFull -Raw)
   $preflightHash = (Get-FileHash -LiteralPath $pilotPreflightPath -Algorithm SHA256).Hash.ToLowerInvariant()
   if ($admission.schemaVersion -ne 'netgrid.c22-p10-r3-countertrial-admission.v1' -or
       $admission.decision -ne 'released_for_exact_single_job' -or
@@ -50,8 +61,6 @@ try {
       $admission.allowResume -ne $false -or $admission.allowAdditionalGames -ne $false) {
     throw 'Admission does not release exactly this reviewed one-shot package'
   }
-  $expiry = [DateTimeOffset]::Parse($admission.expiresAt)
-  if ($expiry -le [DateTimeOffset]::UtcNow) { throw 'Admission expired' }
   $window = $admission.serialRegistryWindow
   if (-not $window.path -or -not $window.sha256 -or -not [IO.Path]::IsPathRooted($window.path)) { throw 'Fresh serial registry window is missing' }
   if ((Get-FileHash -LiteralPath $window.path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $window.sha256) { throw 'Registry window binding changed' }
@@ -62,7 +71,7 @@ try {
     throw 'Serial registry window is not fresh and exclusive for this job'
   }
   $existing = @(Get-CimInstance Win32_Process -Filter "Name='node.exe'" | Where-Object {
-    $_.CommandLine -like '*c22-p10-r3-four-game-preparation-20261129*run-set-design-playtest*'
+    $_.CommandLine -like '*c22-p10-r3-four-game-preparation-r2-20261129*run-set-design-playtest*'
   })
   if ($existing.Count -ne 0) { throw "This adapter already has a process: $($existing.ProcessId -join ', ')" }
   $attemptPath = Join-Path $pilotReport 'start-attempt.json'
