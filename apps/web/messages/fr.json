@@ -2604,6 +2604,7 @@
       "sneakSource": "{subject} : {zone} choisi comme source pour Sneak Preview.",
       "shortCircuitChosen": "{subject} : {program} choisi dans la pile avec The Short Circuit et ajouté à la main.",
       "stackSearchOpened": "{subject} : recherche dans la pile ouverte avec {source}.",
+      "stackSearchPlayed": "{subject} : {source} joué ; recherche dans la pile commencée.",
       "heapToGrip": "{subject} : {card} déplacé du tas vers la main avec {source} ({count} {count, select, 1 {carte} other {cartes}}).",
       "stackToHand": "{subject} : {card} révélé depuis la pile et ajouté à la main.",
       "privateStackToHand": "{subject} : {count} {count, select, 1 {carte} other {cartes}} cachées prises depuis la pile et ajoutées à la main.",

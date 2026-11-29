@@ -2520,6 +2520,7 @@
       "sneakSource": "{subject}: chose {zone} as the source for Sneak Preview.",
       "shortCircuitChosen": "{subject}: selected {program} from the stack with The Short Circuit and added it to hand.",
       "stackSearchOpened": "{subject}: opened a stack search with {source}.",
+      "stackSearchPlayed": "{subject}: played {source}; opened a stack search.",
       "heapToGrip": "{subject}: moved {card} from the heap to the grip with {source} ({count} {count, select, 1 {card} other {cards}}).",
       "stackToHand": "{subject}: revealed {card} from the stack and added it to hand.",
       "privateStackToHand": "{subject}: took {count} hidden cards from the stack into hand.",
