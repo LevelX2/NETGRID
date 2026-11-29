@@ -27,7 +27,18 @@ export type RunnerInstalledCardLiquidationChoiceSignal = {
 
 export type EconomyState =
   | { kind: "economy"; need: RunnerFundingNeedSignal }
+  | { kind: "restore_income"; signal: RunnerMaintenanceIncomeRepairSignal }
   | {
       kind: "installed_card_liquidation_choice";
       signal: RunnerInstalledCardLiquidationChoiceSignal;
     };
+
+export type RunnerMaintenanceIncomeRepairSignal = {
+  actionId: string;
+  sourceCardInstanceId: string;
+  sourceDefinitionId: number;
+  stateVersion: number;
+  status: "restore_income" | "deferred";
+  value: number;
+  evidenceCode: string;
+};

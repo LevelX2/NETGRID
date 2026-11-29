@@ -57,7 +57,9 @@ import { visibleEncounterStrengthPreparationQuote } from "./view/visible-encount
 
 import { visibleMaintenanceAccessQuote } from "./view/visible-maintenance-access-quote";
 import { visibleMaintenancePreparationQuote } from "./view/visible-maintenance-preparation-quote";
+import { visibleRunnerMaintenanceIncomeRepairQuote } from "./view/visible-runner-maintenance-income-repair-quote";
 import { maintenanceAccessProtectionActions } from "./access/maintenance-access-protection";
+import { prepaidRunPaymentContinuationAction } from "./card-implementation/prepaid-run-route";
 
 type HostFn<T = unknown> = () => T;
 
@@ -132,10 +134,7 @@ function buildRunnerActionsForCostPenaltySupportWindow(
   const { state } = host;
   if (state.run?.pendingEncounterEntryIceId) {
     const window = state.runnerCostPenaltySupportWindow;
-    if (
-      window?.originalActionId !== "r5" ||
-      window.kind !== "cost"
-    )
+    if (window?.originalActionId !== "r5" || window.kind !== "cost")
       throw new Error(
         "Der ausstehende Encounter-Eintritt hat keine passende Zahlungsbindung.",
       );
@@ -157,6 +156,8 @@ function buildRunnerActionsForCostPenaltySupportWindow(
     return state.pendingChoice.side === "runner"
       ? [host.actions.buildChoiceAction(state.pendingChoice)]
       : [];
+  const prepaidRun = prepaidRunPaymentContinuationAction(state);
+  if (prepaidRun) return [prepaidRun];
   if (state.run?.postPassCancellableFutureIceStrength)
     return buildRunnerPostPassFutureStrengthActions(
       host.hosts.runMovementHost(),
@@ -383,6 +384,11 @@ export function buildLegalActions(
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
   for (const action of actions) {
+    const incomeRepair = visibleRunnerMaintenanceIncomeRepairQuote(
+      host.state,
+      action,
+    );
+    if (incomeRepair) action.runnerMaintenanceIncomeRepairQuote = incomeRepair;
     const maintenance = visibleMaintenanceAccessQuote(host.state, action, () =>
       host.hosts.runnerAccessActionHost(),
     );

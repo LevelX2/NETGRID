@@ -313,7 +313,7 @@ function availableRunnerRunStartCreditsWithoutSupport(
   return host.state.runner.credits + runnerRunRecurringCredits(host);
 }
 
-function spendRunnerRunStartCredits(
+export function payRunnerRunStartCreditAmount(
   host: RunDurationPaymentHost,
   amount: number,
   legalAction: LegalAction,
@@ -484,7 +484,7 @@ export function payRunStartTaxCredits(
   );
   const payment =
     taxCredits > 0
-      ? spendRunnerRunStartCredits(host, taxCredits, legalAction)
+      ? payRunnerRunStartCreditAmount(host, taxCredits, legalAction)
       : { handled: false, paid: false, amount: 0 };
   if (payment.handled && payment.paid === false)
     return {

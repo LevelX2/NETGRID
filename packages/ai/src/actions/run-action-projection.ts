@@ -561,7 +561,8 @@ function runActionStructure(
     booleanPayloadValue(action, "bonusRunNoClick")
   )
     return "bonus_run";
-  if (action.type === "start_run") return "direct_start_run";
+  if (action.type === "start_run" || action.runnerPrepaidRunQuote)
+    return "direct_start_run";
   if (runActionHasStructuredSignal(signals, ["multi_run_sequence"]))
     return "multi_run_sequence";
   if (
@@ -774,11 +775,19 @@ function sourceCardIdForRunAction(
   action: LegalAction,
   candidate: ActionSemanticCandidate | undefined,
 ): number | undefined {
-  for (const key of ["sourceDefinitionId", "sourceCardDefinitionId", "cardDefinitionId", "definitionId"] as const) {
+  for (const key of [
+    "sourceDefinitionId",
+    "sourceCardDefinitionId",
+    "cardDefinitionId",
+    "definitionId",
+  ] as const) {
     const id = cardDefinitionIdValue(action.payload?.[key]);
     if (id !== undefined && AI_HINTS_BY_CARD.has(id)) return id;
   }
-  if (candidate?.sourceDefinitionId !== undefined && AI_HINTS_BY_CARD.has(candidate.sourceDefinitionId))
+  if (
+    candidate?.sourceDefinitionId !== undefined &&
+    AI_HINTS_BY_CARD.has(candidate.sourceDefinitionId)
+  )
     return candidate.sourceDefinitionId;
   for (const id of payloadStringValues(action, [
     "sourceCardInstanceId",
@@ -1041,7 +1050,9 @@ function tokensIncludePhrase(
   );
 }
 
-function successfulRunSelfTagsForRunAction(effects: RunCapabilityEffects): number {
+function successfulRunSelfTagsForRunAction(
+  effects: RunCapabilityEffects,
+): number {
   return effects.reduce((sum, effect) => {
     if (
       effect.kind !== "tag" ||

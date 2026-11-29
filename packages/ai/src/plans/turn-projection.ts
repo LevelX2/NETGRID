@@ -3,6 +3,7 @@ import type { AiDecisionInput, Side, VisibleCard } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { validateMaintenanceAccessQuote } from "../actions/maintenance-access-facts";
 import { validateMaintenancePreparationQuote } from "../actions/maintenance-preparation-facts";
+import { currentRunnerPrepaidRunQuote } from "../actions/runner-prepaid-run-facts";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
@@ -160,7 +161,8 @@ export function boundCurrentStepProjection(
     !input.legalActions.some(
       (a) =>
         a.actionId === candidate.actionId &&
-        a.corpMaintenancePreparationQuote !== undefined,
+        (a.corpMaintenancePreparationQuote !== undefined ||
+          a.runnerPrepaidRunQuote !== undefined),
     ) &&
     cost.additionalCosts.every((field) => field === "agendaPointCost")
   )
@@ -193,6 +195,29 @@ export function boundCurrentStepProjection(
     )
   )
     return undefined;
+
+  if (input.side === "runner" && action.runnerPrepaidRunQuote !== undefined) {
+    const q = currentRunnerPrepaidRunQuote(input, action);
+    if (
+      q &&
+      !input.playerView.run &&
+      input.playerView.timingPoint === "runner_action.main" &&
+      (q.stage === "activation"
+        ? extras.length === 1 && extras[0] === "maintenanceSourceCardId"
+        : extras.length === 0) &&
+      (quoted.agendaPointCost ?? 0) === 0 &&
+      quoted.clickCost === q.activationCost.clicks &&
+      quoted.creditCost === q.activationCost.credits
+    )
+      return {
+        liquidCreditCost: Math.max(
+          quoted.creditCost,
+          q.creditsBeforeActivation - q.guaranteedNormalCreditsAfterStart,
+        ),
+        boundaryKind: "engine_continuation",
+      };
+    return undefined;
+  }
 
   if (
     input.side === "corp" &&

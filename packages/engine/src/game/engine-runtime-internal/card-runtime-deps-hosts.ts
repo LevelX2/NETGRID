@@ -30,7 +30,10 @@ import {
   spendHostedPaymentCredits,
   spendRunnerRunCredits,
 } from "../run/run-duration-payment";
-import { breakAbilityMatchesIce, breakAbilityMatchesSubroutine } from "../run/encounter-actions";
+import {
+  breakAbilityMatchesIce,
+  breakAbilityMatchesSubroutine,
+} from "../run/encounter-actions";
 import {
   applyPostBreakStealthLoss,
   shouldOpenAardvarkInterception,
@@ -46,6 +49,10 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { pushActivatedCardImplementationActionsForTiming } from "../../ability-engine/card-implementation-runtime";
 import type { ActivatedCardAbilityImplementation } from "../../ability-engine/definition-types";
 import type { RuntimeDeps } from "./runtime-shared";
+import {
+  runStartCreditLossForServer as quoteRunStartCreditLoss,
+  runStartTaxForCorpRootAssets as quoteRunStartTax,
+} from "../run/run-start-cost-facts";
 
 export function createCardRuntimeDepsHosts(
   deps: RuntimeDeps,
@@ -595,44 +602,14 @@ export function createCardRuntimeDepsHosts(
     amount: number;
     sourceDefinitionIds: CardDefinitionId[];
   } {
-    const server = mustServer(state, serverId);
-    const tagLoss = Math.max(0, Math.floor(state.runner.tags));
-    const sourceDefinitionIds: CardDefinitionId[] = [];
-    if (tagLoss <= 0) return { amount: 0, sourceDefinitionIds };
-    for (const cardId of server.root.slice().sort()) {
-      const instance = mustInstance(state.cardInstances, cardId);
-      if (!instance.rezzed) continue;
-      if (
-        !deps.hasCorpUtilityKind(
-          state,
-          cardId,
-          "run_start_lose_runner_credits_per_tag",
-        )
-      )
-        continue;
-      sourceDefinitionIds.push(instance.definitionId);
-    }
-    return {
-      amount: tagLoss * sourceDefinitionIds.length,
-      sourceDefinitionIds,
-    };
+    return quoteRunStartCreditLoss(state, serverId);
   }
 
   function runStartTaxForCorpRootAssets(state: GameState): {
     amount: number;
     sourceDefinitionIds: CardDefinitionId[];
   } {
-    const sourceDefinitionIds = deps
-      .rezzedCorpRootCardIds(state)
-      .filter(
-        (cardId: CardInstanceId) =>
-          deps.hasCorpUtilityKind(state, cardId, "run_start_tax"),
-      )
-      .map((cardId: CardInstanceId) => definitionFor(state, cardId).id);
-    return {
-      amount: sourceDefinitionIds.length,
-      sourceDefinitionIds,
-    };
+    return quoteRunStartTax(state);
   }
 
   function spendRunnerAccessTrashCredits(

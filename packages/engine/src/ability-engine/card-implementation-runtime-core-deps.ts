@@ -8,6 +8,7 @@ import type {
   GameState,
   LegalAction,
   ResolvedGameEffect,
+  RunnerPrepaidRunRoute,
   ServerId,
   Side,
 } from "@netgrid/shared";
@@ -18,11 +19,20 @@ import type {
   CardEffectMakeRunOptions,
   CardEffectMakeRunResult,
 } from "./effect-execution-types";
-import type { CardTraceSuccessEffectImplementation } from "./definition-types";
+import type {
+  ActivatedCardAbilityImplementation,
+  CardTraceSuccessEffectImplementation,
+} from "./definition-types";
 
 export type RuntimeEffectCollector = ResolvedGameEffect[];
 
 export type CardImplementationRuntimeCoreDependencies = {
+  quotePrepaidRunRoutes?: (
+    state: GameState,
+    sourceId: CardInstanceId,
+    ability: ActivatedCardAbilityImplementation,
+  ) => RunnerPrepaidRunRoute[] | undefined;
+  resumePrepaidRunPayment?: (state: GameState, action: LegalAction) => boolean;
   corpGeneralCreditAvailability: (state: GameState) => number;
   definitionFor: (state: GameState, cardId: CardInstanceId) => CardDefinition;
   effectiveIceRunSubroutines: (
