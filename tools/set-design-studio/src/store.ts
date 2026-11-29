@@ -4662,10 +4662,17 @@ export class StudioStore {
                 target.acceptance.decision === "blocked"
               );
             });
+          const returnedQueuedPlan =
+            task.status === "queued" &&
+            task.roleId === "coordinator" &&
+            task.workflow?.kind === "planning" &&
+            task.attempt > 0 &&
+            p.leadReason !== undefined;
           ensure(
             ["failed", "stale", "changes_requested"].includes(task.status) ||
               blockedReview ||
-              unresolvedExpert,
+              unresolvedExpert ||
+              returnedQueuedPlan,
             "TASK_STATE",
             "Nur offene Fehler, Rückgaben, unveränderte blockierte Abnahmen oder ausdrücklich neu beauftragte offene Fachprüfungen können wiederholt werden.",
             409,
@@ -4675,6 +4682,39 @@ export class StudioStore {
             p.leadReason === undefined
               ? undefined
               : textValue(p.leadReason, "Leitungsbegründung", 6000);
+          if (returnedQueuedPlan) {
+            ensure(
+              !task.leadRetry,
+              "LEAD_RETRY_ALREADY_PENDING",
+              "Dieser wartende Plan besitzt bereits eine gebundene Leitungsentscheidung für den nächsten Versuch.",
+              409,
+            );
+            ensure(
+              task.acceptance &&
+                task.reviewFeedback &&
+                task.result === null &&
+                task.sessionId === null &&
+                task.attemptToken === null &&
+                task.leaseUntil === null,
+              "TASK_STATE",
+              "Nur ein noch ungeclaimter unabhängig zurückgegebener Koordinatorplan erhält diesen neuen Leitungszuschnitt.",
+              409,
+            );
+            ensure(
+              !this.db
+                .prepare("SELECT 1 FROM inputs WHERE taskId=? AND attempt=?")
+                .get(task.id, task.attempt + 1),
+              "RETURNED_PLAN_ALREADY_CLAIMED",
+              "Für den nächsten Planversuch existiert bereits ein Originalclaim.",
+              409,
+            );
+            ensure(
+              this.returnedPlanSource(state, task),
+              "PLAN_REWORK_SOURCE_INVALID",
+              "Die neue Leitungsentscheidung benötigt die unveränderte unabhängig zurückgegebene Originalvorlage.",
+              409,
+            );
+          }
           ensure(
             !unresolvedExpert || leadReason !== undefined,
             "EXPERT_RETRY_REASON_REQUIRED",

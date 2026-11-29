@@ -836,3 +836,11 @@ aktuelles `feedback` bleibt getrennt und es entsteht keine neue
 Retryfreigabe. Fehlende oder veränderte Originale sperren vor der nächsten
 Vergabe. Decoderhinweise im SDK-Prompt folgen den tatsächlich enthaltenen
 Transportblöcken, unabhängig von der Rolle; die Inhalte bleiben vollständig.
+
+Eine ausdrückliche neue Studioleitungsentscheidung darf über `retry` mit
+`leadReason` auch einen noch ungeclaimten, unabhängig zurückgegebenen
+wartenden Koordinatorplan neu binden. Vorher werden dessen tatsächliche
+Original- und Readerbindungen geprüft. Der Versuchszähler, die Rückgabe und
+alle Originale bleiben erhalten; erst der nächste Claim erhöht den Versuch.
+Eine bereits wartende Leitungsbindung wird nicht überschrieben. Andere
+wartende oder laufende Aufgaben erhalten diese Ausnahme nicht.
