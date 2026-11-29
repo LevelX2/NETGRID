@@ -5042,6 +5042,8 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
+    case "corp_draw_extra_then_bottom_one":
+      return actionPresentationText(locale, "choicePromptCorpDrawBottomOne");
     case "scored_agenda_hq_shuffle_credits": {
       const presentation = choice.hqAgendaShuffleCreditsPresentation;
       if (

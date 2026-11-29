@@ -9,8 +9,14 @@ import {
   cardChoiceReadonlyPositionBadge,
   cardChoiceReadonlyPositionHint,
 } from "../features/actions/card-choice-order-badge";
-import { cardChoiceCounterLabel } from "../features/actions/CardChoicePanel";
+import {
+  cardChoiceCounterLabel,
+  cardChoiceQuestion,
+  cardChoiceSubmitLabel,
+} from "../features/actions/CardChoicePanel";
 import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
 
 type VisibleChoice = NonNullable<PlayerView["pendingChoice"]>;
 
@@ -159,5 +165,30 @@ describe("cardChoiceCounterLabel", () => {
   ] as const)("shows the selection range %i–%i in the dialog", (min, max, label) => {
     expect(cardChoiceCounterLabel(orderedChoice("search_stack"), min, max, translate))
       .toBe(label);
+  });
+});
+
+describe("draw replacement confirmation", () => {
+  it.each([
+    ["de", de, "Keeper unter R&D legen", "Unter R&D legen"],
+    ["en", en, "Put Keeper on the bottom of R&D", "Put on the bottom of R&D"],
+    ["fr", fr, "Placer Keeper sous R&D", "Placer sous R&D"],
+  ] as const)("names the selected card and its destination in %s", (locale, messages, question, submit) => {
+    const translate = createTranslator({
+      locale,
+      messages,
+      namespace: "Actions.cardChoice",
+    });
+    const choice: VisibleChoice = {
+      ...orderedChoice("card_implementation.strategic_planning_group_draw:source:1"),
+      presentationKey: "corp_draw_extra_then_bottom_one",
+      minSelections: 1,
+      maxSelections: 1,
+      options: [{ id: "bottom_keeper", label: "Keeper", value: "keeper" }],
+    };
+    expect(cardChoiceQuestion(choice, [choice.options[0]!], translate)).toContain(question);
+    expect(cardChoiceQuestion(choice, [], translate)).not.toContain("Keeper");
+    expect(cardChoiceQuestion(choice, [], translate)).toContain("R&D");
+    expect(cardChoiceSubmitLabel(choice, 1, translate)).toBe(submit);
   });
 });
