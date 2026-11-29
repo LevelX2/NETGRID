@@ -1,8 +1,8 @@
 # Wartungsfenster: vollständige Kartenproben
 
 Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
-`docs/ui-designsets/maintenance-window/frames.mjs`. Rahmen, Feldgeometrie und
-Außenformat bleiben erhalten. Der ältere Agenda-Renderer
+`docs/ui-designsets/maintenance-window/frames.mjs`. Das Außenformat bleibt
+einheitlich; Rahmen und Textfelder werden pro Typ geführt. Der ältere Agenda-Renderer
 `localized/de/project-frame-v1` ist keine Vorlage für die anderen Typen.
 Agenden besitzen eine breite kobaltblaue, gemusterte Textplatte mit einem
 opaken hellen Innenfenster und durchgehenden blauen Seiten. Derselbe Rahmen
@@ -26,6 +26,13 @@ zur Laufzeit zusammengesetzt. Einzelne Satz- und Motiveinstellungen lassen
 sich vor erneutem Rendern korrigieren. Eine spätere französische Fassung
 nutzt denselben Weg mit eigenen übersetzten Texten.
 
+Normale Kartenbilder lesen Typ, gedruckte Werte und DE-/EN-Texte direkt aus
+den registrierten aktuellen CardSpecs. Die Studiofassung bindet die Herkunft
+der eigenen Illustration. Spätere redaktionelle Korrekturen im normalen
+Kartentext werden dadurch ebenfalls gedruckt. Jede normale Bildfassung
+enthält den SHA-256 ihrer CardSpec-Quelle; der Publisher prüft ihn vor der
+Übernahme erneut. Studioentwurfsproben drucken weiterhin die Studiofassung.
+
 Aktions- und Creditsbeträge verwenden dieselben eigenen Symbole wie der
 bestehende deutsche Kartenrenderer. Ihre gemeinsame Quelle ist
 `scripts/lib/card-rule-symbols.mjs`. Die Rohtexte bleiben unverändert; die
@@ -40,6 +47,22 @@ beziehungsweise Stärkefeld. Der Umbruch folgt dessen Rundung mit Abstand;
 Nodes und Upgrades sparen das Trashfeld aus. Diese Geometrie wird bereits
 beim Messen der Zeilen berücksichtigt, nicht erst beim Zeichnen überdeckt.
 
+Upgrades verwenden einen eigenen kühl silbernen Metallrahmen: gebürstete
+Außenkante, abgestufter Querträger, seitliche Metallschienen und ein opakes
+hellgraues Regelfeld. Titelkante und Trashgehäuse gehören zur gleichen
+Silberpalette; das grüne Rezkostenfeld bleibt der gemeinsame Corp-Hinweis.
+Die normale Illustration und ihre Bildgeometrie bleiben erhalten.
+
+Einzigartige Karten erhalten bei freiem Platz unten eine kleinere
+Regelerinnerung in ihrer Bildsprache: „Einzigartig: Du darfst nur ein Exemplar
+dieser Karte gleichzeitig installiert haben.“ beziehungsweise „Unique: You
+may have only one copy of this card installed at a time.“ Maßgeblich ist
+`characteristics.unique`, nicht die Typbeschriftung. Der Satz misst den
+vollständigen Regeltext zuerst und fügt die Erinnerung nur mit Abstand zu
+Text und Zahlenfeldern ein. Sie verkleinert oder verdrängt keinen Regeltext
+und entfällt auf vollen Karten. Auch die Satzquelle
+`scripts/lib/card-face-layout.mjs` gehört zum gemeinsamen Rahmenhash.
+
 ## Typen und Bildfenster
 
 Außenformat für alle Typen: **63 × 88 mm**, Studienauflösung **756 × 1056 px**.
@@ -51,7 +74,7 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 | Agenda     |      5 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
 | ICE        |     10 | 366/42 · 350 × 964              | 65/259 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
 | Node       |      5 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
-| Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
+| Upgrade    |      4 | 40/42 · 676 × 528               | 76/694 · 600 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
 | Operation  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 | Programm   |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
 | Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
@@ -134,7 +157,8 @@ im kanonischen Kartenentwurf entstehen; der Renderer entscheidet das nicht.
 
 ## Erzeugung und Studioanzeige
 
-Im Checkout mit installiertem Workspace und vorhandenem Chromium:
+Im Checkout mit installiertem Workspace, installierten Studio-Abhängigkeiten
+und vorhandenem Chromium:
 
 ```powershell
 node tools/set-design-studio/scripts/render-type-card-previews.mjs

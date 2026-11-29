@@ -15,7 +15,7 @@ const PALETTES = {
   agenda: { accent: "#205bb8", light: "#f0f3e6", ink: "#172a32", metal: "#718eb6" },
   ice: { accent: "#85cdbb", light: "#d7f0dc", ink: "#152f2b", metal: "#80afa2" },
   node: { accent: "#7cb242", light: "#e8efb9", ink: "#1c3021", metal: "#7e9b51" },
-  upgrade: { accent: "#b8904b", light: "#f1e7bf", ink: "#33291c", metal: "#9b8d62" },
+  upgrade: { accent: "#c4cdd4", light: "#e3e8ec", ink: "#20272d", metal: "#8998a5" },
   operation: { accent: "#a35d33", light: "#f1e5c8", ink: "#2a180e", metal: "#a85c2b" },
   program: { accent: "#a4b49e", light: "#0d1b14", ink: "#c4e7ac", metal: "#9cae9b" },
   icebreaker: { accent: "#a4b49e", light: "#0d1b14", ink: "#c4e7ac", metal: "#9cae9b" },
@@ -48,14 +48,15 @@ export function geometry(family) {
     };
   const agenda = family === "agenda";
   const operation = family === "operation";
+  const upgrade = family === "upgrade";
   return {
     art: { x: 40, y: 42, w: 676, h: 528 },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: operation ? 104 : agenda ? 103 : 70, y: operation ? 669 : agenda ? 660 : 645, width: operation ? 548 : agenda ? 568 : 610, max: 33 },
+    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 76 : 70, y: operation ? 669 : agenda ? 660 : 645, width: operation ? 548 : agenda ? 568 : upgrade ? 600 : 610, max: 33 },
     rules: {
-      x: operation ? 104 : agenda ? 103 : 72,
+      x: operation ? 104 : agenda ? 103 : upgrade ? 76 : 72,
       y: operation ? 717 : agenda ? 708 : 694,
-      width: operation ? 548 : agenda ? 563 : 606,
+      width: operation ? 548 : agenda ? 563 : upgrade ? 600 : 606,
       bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
         ? [{ shape: "circle", cx: 654, cy: 946, radius: 53, padding: 10 }]
@@ -63,7 +64,7 @@ export function geometry(family) {
           ? [
               {
                 shape: "rectangle",
-                left: 628,
+                left: upgrade ? 607 : 628,
                 top: 916,
                 right: 708,
                 bottom: 1006,
@@ -97,9 +98,14 @@ function definitions(id, p) {
   const darkRules = ["program", "icebreaker", "hardware", "resource", "prep"].includes(p.family);
   const operation = p.family === "operation";
   const agenda = p.family === "agenda";
+  const upgrade = p.family === "upgrade";
   const paperEnd = darkRules ? "#26392a" : operation ? "#dbc492" : agenda ? "#dbe7e8" : p.metal;
   return `<defs>
     <linearGradient id="${id}-metal" x1="0" x2="1" y1="0" y2="0.8"><stop stop-color="#c0c7b8"/><stop offset=".24" stop-color="#53665b"/><stop offset=".48" stop-color="#aeb8a3"/><stop offset=".76" stop-color="#3d5046"/><stop offset="1" stop-color="#9daa94"/></linearGradient>
+    ${upgrade ? `<linearGradient id="${id}-silver" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="#8c9ba7"/><stop offset=".18" stop-color="#dce4ea"/><stop offset=".37" stop-color="#a9b6c0"/><stop offset=".57" stop-color="#e4ebf0"/><stop offset=".8" stop-color="#8a99a5"/><stop offset="1" stop-color="#c1ccd4"/></linearGradient>
+    <linearGradient id="${id}-silver-bevel" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#f0f4f7"/><stop offset=".3" stop-color="#aab7c1"/><stop offset=".7" stop-color="#d3dde4"/><stop offset="1" stop-color="#70818e"/></linearGradient>
+    <pattern id="${id}-brushed" width="96" height="8" patternUnits="userSpaceOnUse"><path d="M0 1H96M12 5H81" stroke="#fff" stroke-width=".7" opacity=".19"/><path d="M0 3H74M23 7H96" stroke="#26343f" stroke-width=".6" opacity=".16"/></pattern>
+    <filter id="${id}-silver-bin"><feColorMatrix type="saturate" values="0"/></filter>` : ""}
     <linearGradient id="${id}-plate" x2="0.2" y2="1"><stop stop-color="${p.accent}"/><stop offset=".5" stop-color="${p.metal}"/><stop offset="1" stop-color="#23372c"/></linearGradient>
     <linearGradient id="${id}-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p.light}"/><stop offset=".5" stop-color="${p.light}"/><stop offset="1" stop-color="${paperEnd}" stop-opacity="${darkRules || operation || agenda ? '1' : '.45'}"/></linearGradient>
     <linearGradient id="${id}-art" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#071b24"/><stop offset=".55" stop-color="#183b3a"/><stop offset="1" stop-color="#051416"/></linearGradient>
@@ -142,6 +148,18 @@ function bolts(p) {
 }
 
 function frameBase(card, id, p) {
+  if (card.family === "upgrade") {
+    return `<g id="${id}-frame-base" data-frame-material="brushed-silver">` +
+      rect(6, 6, 744, 1044, `url(#${id}-silver)`, 'rx="29" stroke="#6b7c89" stroke-width="4"') +
+      rect(6, 6, 744, 1044, `url(#${id}-brushed)`, 'rx="29"') +
+      rect(12, 12, 732, 1032, "none", 'rx="24" stroke="#edf3f7" stroke-width="1.5"') +
+      rect(32, 32, 692, 992, "#202a32", 'rx="10" stroke="#566773" stroke-width="2"') +
+      rect(40, 568, 676, 438, `url(#${id}-silver)`) +
+      rect(40, 568, 676, 438, `url(#${id}-brushed)`) +
+      `<path d="M78 613H678l20 20v347l-20 20H78l-20-20V633Z" fill="${p.light}" stroke="#34434e" stroke-width="4"/>
+      <path d="M79 617H677l17 18v343l-18 18H80l-18-18V635Z" fill="none" stroke="#f3f6f8" stroke-width="1.5"/>` +
+      `</g>`;
+  }
   let result = rect(6, 6, 744, 1044, "#b7c0ba", 'rx="29" stroke="#7f9088" stroke-width="4"');
   result += rect(32, 32, 692, 992, "#101f18", 'rx="10"');
   if (card.family === "ice") {
@@ -172,7 +190,22 @@ function frameBase(card, id, p) {
 
 function frameOverlay(card, id, p) {
   let content = "";
-  if (card.family === "ice") {
+  if (card.family === "upgrade") {
+    content += `<path d="M40 570H716v33H470l-16-16H306l-16 16H40Z" fill="url(#${id}-silver-bevel)" stroke="#34434e" stroke-width="3"/>`;
+    content += path("M43 574H712M44 599H288l16-16h152l16 16h240", "#f0f4f7", 2);
+    for (const [x, mirror] of [[32, false], [724, true]]) {
+      const transform = `translate(${x} 0) scale(${mirror ? -1 : 1} 1)`;
+      content += `<g transform="${transform}">
+        <path d="M0 568l44 32-20 23L0 600Z" fill="url(#${id}-silver-bevel)" stroke="#354550" stroke-width="2"/>
+        <path d="M2 572l37 28-16 18" fill="none" stroke="#f0f4f7" stroke-width="2"/>
+        <path d="M0 753h24v221l24 28-24 22H0Z" fill="url(#${id}-silver-bevel)" stroke="#455764" stroke-width="2"/>
+        <path d="M3 757h17v219l22 26" fill="none" stroke="#e6eef4" stroke-width="1.5"/>
+        ${[661, 678, 695].map(y => rect(-14, y, 27, 7, "#26343e", 'rx="2" stroke="#e4ebf0" stroke-width="1"')).join("")}
+      </g>`;
+    }
+    content += `<path d="M632 921h76v85h-91v-70Z" fill="url(#${id}-silver-bevel)" stroke="#34434e" stroke-width="3"/>`;
+    content += path("M634 925h69v76h-81v-63Z", "#f0f4f7", 1.5);
+  } else if (card.family === "ice") {
     content += path("M368 117v137h-14v81h14v158h-18v85h18v147h-15v93h15v188", "#102e26", 7);
     for (let i=0; i<10; i++) content += path(`M${56+i*26} 999V${816+(i%4)*21}h${32+(i%3)*23}v-50`, "#79aa8f", 4, 'opacity=".8"');
   } else {
@@ -199,7 +232,7 @@ function frameOverlay(card, id, p) {
       content += path("M700 672v99h-14v54h15v79h-11v81", "#8eac6e", 6);
     }
   }
-  content += `<path d="M38 38H629L583 114H38Z" fill="#09140f" stroke="${p.accent}" stroke-width="4"/>`;
+  content += `<path d="M38 38H629L583 114H38Z" fill="${card.family === "upgrade" ? "#10181e" : "#09140f"}" stroke="${p.accent}" stroke-width="4"/>`;
   content += `<path d="M640 36H716V128l-39 16l-37 -15Z" fill="#172e19" stroke="#86a943" stroke-width="3"/>`;
   for(let i=0;i<7;i++) content += path(`M${648+i*9} 40v${30+(i%3)*10}`, i%2 ? "#426c31" : "#9cba4b", 3);
   return `<g id="${id}-frame-overlay">${content}</g>`;
@@ -235,13 +268,17 @@ function fieldLayer(card, layout, id, p, mode) {
         : `<text x="${g.rules.x}" y="${l.y}">${xml(l.text)}</text>`,
     )
     .join("")}</g>`;
+  if (layout.reminder) {
+    const reminder = layout.reminder;
+    out += `<g id="${id}-field-reminder" data-card-reminder="unique" fill="${g.rules.color}" opacity=".82" font-family="Arial,sans-serif" font-size="${reminder.font}">${reminder.lines.map(line => `<text x="${g.rules.x}" y="${line.y}">${xml(line.text)}</text>`).join("")}</g>`;
+  }
   if (card.strength !== null && card.strength !== undefined)
     out += `<g id="${id}-field-strength">${badge(card.family === "ice" ? 116 : 654, 946, "STR", card.strength, id)}</g>`;
   if (card.points !== null && card.points !== undefined)
     out += `<g id="${id}-field-points">${badge(654, 946, card.pointsLabel ?? "POINTS", card.points, id)}</g>`;
   if (card.trash !== null && card.trash !== undefined)
-    out += `<g id="${id}-field-trash">${trashBadge(668, 963, card.trash)}</g>`;
-  out += `<text x="378" y="1020" text-anchor="middle" fill="#b7c7b8" font-family="Arial" font-size="14" font-weight="700">${card.footer !== undefined ? xml(card.footer) : mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
+    out += `<g id="${id}-field-trash"${card.family === "upgrade" ? ` filter="url(#${id}-silver-bin)"` : ""}>${trashBadge(668, 963, card.trash)}</g>`;
+  out += `<text x="378" y="1020" text-anchor="middle" fill="${card.family === "upgrade" ? "#d7e0e6" : "#b7c7b8"}" font-family="Arial" font-size="14" font-weight="700">${card.footer !== undefined ? xml(card.footer) : mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
   return out;
 }
 

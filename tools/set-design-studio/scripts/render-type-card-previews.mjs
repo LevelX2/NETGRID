@@ -5,6 +5,8 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
+import { normalCardImplementations } from "../src/normal-card-implementations.ts";
+import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 
 const repository = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -77,6 +79,14 @@ const revisions = snapshot.setProject?.artifacts.filter(
 );
 if (!revisions?.length)
   throw Error("The current canonical card draft is required.");
+const printedSources = normalCardImages
+  ? new Map(
+      normalCardImplementations(
+        snapshot.sourceRepository,
+        revisions,
+      ).records.map((record) => [record.cardId, record]),
+    )
+  : null;
 const familyFor = (card) =>
   card.cardType === "asset"
     ? "node"
@@ -130,8 +140,37 @@ const subtypeLabel = (value) => {
 };
 const cards = [];
 for (const revision of revisions) {
-  const content = revision.content,
-    header = content.characteristics,
+  const registration = printedSources?.get(revision.artifactId);
+  let content = revision.content;
+  if (normalCardImages) {
+    if (!registration?.matchesStudioReference)
+      throw Error(
+        `Missing registered printed card binding: ${revision.artifactId}`,
+      );
+    const spec = await readFile(
+      path.join(snapshot.sourceRepository, registration.specPath),
+      "utf8",
+    );
+    if (sha(spec) !== registration.specSHA256)
+      throw Error(
+        `Printed card source changed during rendering: ${revision.artifactId}`,
+      );
+    const printed = readPrintedCardSpecBinding(
+      spec,
+      registration.specPath,
+      "maintenance-window",
+    );
+    // Studio revisions identify the own illustration's origin. Normal faces
+    // print the current CardSpec, including later editorial corrections.
+    content = {
+      ...content,
+      side: printed.side,
+      cardType: printed.cardType,
+      characteristics: printed.characteristics,
+      texts: printed.texts,
+    };
+  }
+  const header = content.characteristics,
     family = familyFor(content);
   if (!FAMILIES.includes(family))
     throw Error(`No original type frame for ${content.slotId}: ${family}`);
@@ -170,6 +209,10 @@ for (const revision of revisions) {
       artifactRevisionId: revision.id,
       artifactHash: revision.hash,
       locale,
+      unique: header.unique,
+      ...(normalCardImages
+        ? { printedSpecSHA256: registration.specSHA256 }
+        : {}),
       title: text.title,
       subtitle: text.subtitle,
       family,
@@ -286,6 +329,9 @@ try {
       cardId: card.cardId,
       artifactRevisionId: card.artifactRevisionId,
       artifactHash: card.artifactHash,
+      ...(normalCardImages
+        ? { printedSpecSHA256: card.printedSpecSHA256 }
+        : {}),
       locale: card.locale,
       title: card.title,
       frameFamily: card.family,
@@ -335,9 +381,20 @@ try {
               ),
             ),
           },
+          {
+            source: "card-face-layout.mjs",
+            sha256: sha(
+              await readFile(
+                path.join(repository, "scripts/lib/card-face-layout.mjs"),
+              ),
+            ),
+          },
         ]),
       ),
-      sourceDependencies: ["scripts/lib/card-rule-symbols.mjs"],
+      sourceDependencies: [
+        "scripts/lib/card-rule-symbols.mjs",
+        "scripts/lib/card-face-layout.mjs",
+      ],
     },
     physicalSizeMm: { width: 63, height: 88 },
     templates: FAMILIES.map((family) => ({
