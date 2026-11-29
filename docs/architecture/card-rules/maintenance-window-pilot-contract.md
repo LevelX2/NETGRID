@@ -11,9 +11,27 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 30 Karten: Boreas 622 und 624–652. Lattice 629 und
+Integrationsstand enthält 32 Karten: Boreas 622, 624–652 sowie
+Waran 654 und Schichtwall 655. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Weitere beauftragte Karten werden über dieselbe normale Discovery ergänzt.
+
+Waran und Schichtwall verwenden denselben aktuellen ICE-Stärkeowner wie Boreas.
+Waran erhält seinen Bonus nur als einziges installiertes ICE seines Forts;
+Schichtwall zählt alle außerhalb installierten ICE desselben Forts. Unrezzte,
+verdeckte und wartende äußere ICE zählen als Positionen. Installation, Umordnung
+und Verschiebung ändern die Quote unmittelbar. Quellenfähigkeiten in Wartung
+bleiben deaktiviert. Der Hintcompiler behandelt diese Eigenboni nicht als
+Unterstützung für andere ICE. Die nativen Tests belegen die normalen
+Defense-Rezentscheidungen samt Plan, Step, Route und Executor sowie echte
+Teilbrüche und Stellwerk-Fortsetzungen; sie belegen keine optimale Verteilung
+dieser ICE über zukünftige Forts oder Deckbalance.
+
+Die gemeinsame feste Mehr-ICE-Rezprojektion unterstützt Schichtwalls
+positionsgebundenen Bonus. Warans Creditverlust liegt außerhalb des bestehenden
+geschlossenen Routinenbereichs dieser Mehr-ICE-Zertifizierung; sie bleibt dafür
+`not_certified/non_fixed_run_facts`. Die aktuelle Stärkequote, legale Einzelrez-
+Entscheidung und tatsächlich ausgeführte Runauflösung bleiben davon getrennt.
 
 Importindex, Capability-Identitäten und KI-Hints entstehen mit den bestehenden
 Generatoren. Katalog, Support und Deckbau verwenden diese Projektionen und das

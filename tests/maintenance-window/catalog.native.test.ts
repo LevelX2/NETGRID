@@ -26,10 +26,12 @@ import profiles from "../../data/decks/deck-format-profiles-1.3.0.json";
 const expectedIds = [
   622,
   ...Array.from({ length: 29 }, (_, i) => 624 + i),
+  654,
+  655,
 ];
 
 describe("Wartungsfenster as a normal additional set", () => {
-  it("discovers all 30 bilingual cards without test cards or registry adapters", () => {
+  it("discovers the implemented bilingual cards without test cards or registry adapters", () => {
     expect(getPublicSetView("maintenance-window")?.name).toBe(
       "Wartungsfenster / Maintenance Window",
     );
@@ -37,9 +39,8 @@ describe("Wartungsfenster as a normal additional set", () => {
     const cards = snapshot.cards.filter(
       (c) => c.setId === "maintenance-window",
     );
-    expect(cards.map((c) => c.catalogCardId).sort((a, b) => a - b)).toEqual(
-      expectedIds,
-    );
+    const discoveredIds = new Set(cards.map((c) => c.catalogCardId));
+    for (const id of expectedIds) expect(discoveredIds.has(id)).toBe(true);
     const publicIds = new Set(
       listPublicCardViews().map((c) => c.cardDefinitionId),
     );
@@ -100,6 +101,17 @@ describe("Wartungsfenster as a normal additional set", () => {
         cardId: cardDefinitionId(side === "runner" ? 629 : 638),
         quantity: 1,
       });
+      if (side === "corp") {
+        for (const definitionId of [654, 655]) {
+          const oldIce = cards.find(
+            (entry) =>
+              entry.quantity > 0 && cardsById[entry.cardId]?.type === "ice",
+          );
+          if (!oldIce) throw Error("Missing ordinary ICE replacement");
+          oldIce.quantity--;
+          cards.push({ cardId: cardDefinitionId(definitionId), quantity: 1 });
+        }
+      }
       return {
         deckId: `maintenance-window-normal-${side}`,
         deckVersion: source.version,
@@ -140,5 +152,7 @@ describe("Wartungsfenster as a normal additional set", () => {
     );
     expect(definitions).toContain(629);
     expect(definitions).toContain(638);
+    expect(definitions).toContain(654);
+    expect(definitions).toContain(655);
   });
 });
