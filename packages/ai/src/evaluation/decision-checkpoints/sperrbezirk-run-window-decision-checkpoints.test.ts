@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
-import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../plans/resident-plan-portfolio-memory";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -60,6 +63,47 @@ function chooseOwned(input: AiDecisionInput) {
 }
 
 describe("Sperrbezirk public run windows", () => {
+  it("retains the admitted first HQ setup with a useful removal payoff", () => {
+    const input = checkpoint("cp-meta-434-r8-hq-window-g27");
+    const decision = chooseOwned(input);
+    expect(decision.actionId).toBe("rs.hq");
+    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+      selectedPlan: { moduleId: "runner.pressure_central" },
+      route: { actionId: "rs.hq", stateVersion: input.playerView.stateVersion },
+    });
+    expect(
+      decision.decisionDebug?.planFirstDecision?.selectedPlan.evidenceCodes,
+    ).toContain("runner_hq_success_window_setup:292");
+  });
+
+  it.each(["cp-5c95-hq-first-preparation", "cp-5c95-hq-repeated-preparation"])(
+    "removes the fictional HQ setup payoff at %s",
+    (name) => {
+      const input = checkpoint(name);
+      chooseOwned(input);
+      const owner = residentPlanPortfolioSnapshot(input)!.instances.find(
+        (p) =>
+          p.moduleId === "runner.pressure_central" && p.target?.id === "hq",
+      )!;
+      expect(owner).toBeDefined();
+      const signal = (
+        owner.moduleState as {
+          signal: {
+            evidenceCode: string;
+            marginalValue: number;
+            runActionEvidence?: Record<string, string[]>;
+          };
+        }
+      ).signal;
+      expect(signal.evidenceCode).not.toContain("hq_success_window_setup");
+      expect(signal.marginalValue).toBeLessThan(320);
+      expect(JSON.stringify(signal.runActionEvidence)).not.toContain(
+        "success_window_setup",
+      );
+    },
+  );
+
   it("contests the protected two-point scoring window through the single Keeper (B815 D57)", () => {
     const input = checkpoint("cp-b815-remote-credit-reserve");
     const target = evaluateRunnerRunTargets({ input }).find(

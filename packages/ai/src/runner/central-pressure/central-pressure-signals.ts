@@ -1239,7 +1239,8 @@ export function buildRunnerCentralPressureSignals({
               const setup = runnerHqSuccessWindowSetupAssessment(
                 input,
                 action,
-                candidateEvaluation.targetServerId,
+                candidateEvaluation,
+                runTargets,
               );
               return setup
                 ? [
