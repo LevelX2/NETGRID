@@ -1,6 +1,18 @@
-import { type CardDefinitionId, type CardInstanceId, type GameState } from "@netgrid/shared";
-import { definitionFor, mustInstance, mustServer } from "../state/card-server-lookup";
-import { spendClick, spendClicks, spendCredits } from "../state/economy-mutation";
+import {
+  type CardDefinitionId,
+  type CardInstanceId,
+  type GameState,
+} from "@netgrid/shared";
+import {
+  definitionFor,
+  mustInstance,
+  mustServer,
+} from "../state/card-server-lookup";
+import {
+  spendClick,
+  spendClicks,
+  spendCredits,
+} from "../state/economy-mutation";
 import {
   addCardCounter,
   cardCounter,
@@ -43,6 +55,7 @@ import {
   startHqIceSwapChoice,
 } from "../run/fort-pass-window";
 import { runnerMemoryLimit } from "../../ability-engine/effective-values";
+import { resolvePostPassOtherFortIceMove } from "../run/post-pass-other-fort-ice-move";
 import { publicServerLabel } from "../view/server-view";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { executeCardImplementationLifecycleEffects } from "../../ability-engine/card-implementation-runtime";
@@ -168,6 +181,11 @@ export function createTriggerAbilityRuntimeHosts(
           ),
         resolveFortPassAdvancementWindow: (legalAction) =>
           resolveFortPassAdvancementWindow(
+            deps.fortPassWindowHostForState(state),
+            legalAction,
+          ),
+        resolvePostPassOtherFortIceMove: (legalAction) =>
+          resolvePostPassOtherFortIceMove(
             deps.fortPassWindowHostForState(state),
             legalAction,
           ),

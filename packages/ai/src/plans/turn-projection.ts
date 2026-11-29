@@ -3,6 +3,7 @@ import type { AiDecisionInput, Side, VisibleCard } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { validateMaintenanceAccessQuote } from "../actions/maintenance-access-facts";
 import { validateMaintenancePreparationQuote } from "../actions/maintenance-preparation-facts";
+import { validatePostPassIceMoveQuote } from "../actions/post-pass-ice-move-quote";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
@@ -210,6 +211,20 @@ export function boundCurrentStepProjection(
     )
       return {
         liquidCreditCost: quoted.creditCost,
+        boundaryKind: "engine_continuation",
+      };
+    return undefined;
+  }
+  if (
+    action.payload?.fortRunWindowAbility ===
+      "move_rezzed_ice_from_other_fort_to_innermost" &&
+    extras.length === 1 &&
+    extras[0] === "maintenanceSourceCardId"
+  ) {
+    const q = validatePostPassIceMoveQuote(input, action);
+    if (q && quoted.clickCost === 0 && q.creditCost === quoted.creditCost)
+      return {
+        liquidCreditCost: q.creditCost,
         boundaryKind: "engine_continuation",
       };
     return undefined;

@@ -11,7 +11,7 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 27 Karten: Boreas 622 und 624–649. Lattice 629 und
+Integrationsstand enthält 28 Karten: Boreas 622, 624–649 und Stellwerk 652. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Weitere beauftragte Karten werden über dieselbe normale Discovery ergänzt.
 
