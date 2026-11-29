@@ -1854,7 +1854,7 @@ test("Pause und Neustart bleiben klebrig; Checkpoint und Folgeaufträge werden g
   );
 });
 
-test("Runtimefix erhält kanonische Fassungen, semantischer Quellenwechsel meldet Drift statt sie umzudeuten", async (t) => {
+test("Ausdrückliches Fortsetzen übernimmt aktuelle Quellen und erhält kanonische Fassungen", async (t) => {
   const setup = fixture(t);
   command(setup.store, "start_project");
   const team = new FakeTeam();
@@ -1892,14 +1892,329 @@ test("Runtimefix erhält kanonische Fassungen, semantischer Quellenwechsel melde
   t.after(() => {
     if (!semantic.closed) semantic.close();
   });
-  assert.equal(semantic.snapshot().setProject!.status, "attention");
+  assert.equal(semantic.snapshot().setProject!.status, "paused");
   assert.deepEqual(semantic.snapshot().setProject!.artifacts, before.artifacts);
-  assert.throws(
-    () => command(semantic, "start_project"),
-    (error: unknown) =>
-      error instanceof StudioError && error.code === "PROJECT_SOURCE_DRIFT",
+  command(semantic, "start_project");
+  assert.equal(semantic.snapshot().setProject!.status, "active");
+  assert.deepEqual(semantic.snapshot().setProject!.artifacts, before.artifacts);
+  assert.equal(
+    semantic.snapshot().setProject!.project.binding.sourceRevision,
+    before.project.binding.sourceRevision,
+  );
+  assert.equal(
+    semantic.snapshot().setProject!.project.binding.setBriefHash,
+    before.project.binding.setBriefHash,
+  );
+  const claim = semantic.claim({})!;
+  assert.ok(claim);
+  assert.equal(claim.input.setBrief.hash, changed.setBrief.hash);
+  assert.equal(
+    claim.task.sourceRevision,
+    semantic.readMeta<{ sourceRevision: string }>("state")!.sourceRevision,
   );
 });
+
+async function submittedExpert(
+  store: StudioStore,
+  team: FakeTeam,
+): Promise<Task> {
+  command(store, "start_project");
+  await drive(
+    store,
+    team,
+    () => store.snapshot().setProject!.action === "work",
+  );
+  for (let step = 0; step < 10; step++) {
+    const claim = store.claim({ fixture: "already-submitted-expert" });
+    assert.ok(claim);
+    const output = await team.execute(
+      claim.input,
+      claim.task.sessionId,
+      {
+        session: (id) =>
+          store.updateWorker(
+            claim.task.id,
+            claim.task.attemptToken!,
+            "session",
+            id,
+          ),
+      },
+      new AbortController().signal,
+    );
+    const expert = store.projectExpertReview(claim.task);
+    // Deliver a real validated report in the pre-change submitted state. The
+    // original claim, session, artifact references and output are all real.
+    const direct = store.projectExpertReview;
+    if (expert) store.projectExpertReview = () => false;
+    try {
+      store.finish(claim.task.id, claim.task.attemptToken!, output);
+    } finally {
+      store.projectExpertReview = direct;
+    }
+    if (expert) {
+      const task = store
+        .snapshot()
+        .tasks.find((task) => task.id === claim.task.id)!;
+      assert.equal(task.status, "submitted");
+      store.transaction((state) =>
+        store.enqueue(
+          state,
+          {
+            roleId: "review-acceptance",
+            cardId: null,
+            objective:
+              "Vor dem Update eingeplante zusätzliche Abnahme eines Fachreviews.",
+            reviewOf: [task.id],
+            dependsOn: [task.id],
+            workflow: store.workflowTask(
+              store.workflow()!,
+              "review",
+              task.workflow!.targetIds,
+            ),
+          },
+          true,
+        ),
+      );
+      command(store, "pause_project");
+      return task;
+    }
+  }
+  throw new Error("Expected real specialist submission");
+}
+
+test("Ausdrückliches Fortsetzen übernimmt bereits eingereichte aktuelle Fachreviews und beendet ihren wartenden Metaauftrag", async (t) => {
+  const { store } = fixture(t);
+  const team = new FakeTeam();
+  const original = await submittedExpert(store, team);
+  command(store, "start_project");
+  const retained = store
+    .snapshot()
+    .tasks.find((task) => task.id === original.id)!;
+  assert.equal(retained.status, "accepted");
+  assert.equal(retained.acceptance, null);
+  assert.equal(retained.inputHash, original.inputHash);
+  assert.equal(retained.sessionId, original.sessionId);
+  assert.deepEqual(retained.result, original.result);
+  const meta = store
+    .snapshot()
+    .tasks.find(
+      (task) =>
+        task.roleId === "review-acceptance" &&
+        task.reviewOf.includes(original.id),
+    )!;
+  assert.equal(meta.status, "cancelled");
+  assert.equal(meta.attempt, 0);
+  await drive(
+    store,
+    team,
+    () => store.snapshot().setProject!.status === "design_ready",
+  );
+  assert.ok(
+    !team.inputs.some(
+      (input) =>
+        input.role === "review-acceptance" &&
+        input.task.reviewOf.includes(original.id),
+    ),
+  );
+});
+
+test("Neue Leitlinien erhalten Originalberichte, kanonische Quellen und Befunde; neue Arbeit verwendet aktuelle Vorgaben", async (t) => {
+  const setup = fixture(t, true);
+  const team = new FakeTeam();
+  team.change = (input, output) => {
+    if (cardReviewRoles.some((role) => role === input.role)) {
+      output.verdict = "not_evaluated";
+      output.nextStep =
+        "Die konkrete Interaktion benötigt noch einen Mechaniknachweis.";
+    }
+    return output;
+  };
+  const original = await submittedExpert(setup.store, team);
+  const before = setup.store.snapshot().setProject!;
+  const row = setup.store.db
+    .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=?")
+    .get(original.id, original.attempt);
+  const drafts = setup.store
+    .snapshot()
+    .tasks.flatMap((task) => task.workflow?.proposedRevisionIds ?? []);
+  const previousInputs = team.inputs.length;
+  setup.store.close();
+  const revised = structuredClone(roles).map((role) => ({
+    ...role,
+    instructions: `${role.instructions}\nPraktische Arbeit statt wiederholter Meta-Abnahmen.`,
+    revision: hash(`${role.revision}:new-guidelines`),
+  }));
+  const source = structuredClone(setup.source);
+  source.framework +=
+    "\nKarten aus dem normalen zusätzlichen Set sind direkt spielbar.";
+  const settings = options(source, "current-normal-source");
+  settings.designDefaults.body +=
+    "\nMechanik kurz prüfen, normal implementieren, dann spielen.";
+  settings.designDefaults.hash = hash(settings.designDefaults.body);
+  const reopened = new StudioStore(setup.file, source, revised, settings);
+  setup.openStores.push(reopened);
+  assert.equal(
+    reopened.snapshot().tasks.find((task) => task.id === original.id)!.status,
+    "submitted",
+  );
+  command(reopened, "start_project");
+  const snapshot = reopened.snapshot();
+  assert.equal(snapshot.setProject!.status, "active");
+  assert.equal(
+    snapshot.setProject!.runId,
+    before.runId,
+    "Ein Leitlinienwechsel erzeugt keine neue Planungs-/Abnahmerunde.",
+  );
+  assert.deepEqual(snapshot.setProject!.artifacts, before.artifacts);
+  assert.deepEqual(
+    snapshot.setProject!.project.artifactHeads,
+    before.project.artifactHeads,
+  );
+  assert.deepEqual(
+    snapshot.setProject!.project.binding,
+    before.project.binding,
+  );
+  const retained = reopened
+    .runDetail(original.runId)
+    .tasks.find((task) => task.id === original.id)!;
+  assert.equal(retained.status, "accepted");
+  assert.equal(retained.acceptance, null);
+  assert.equal(retained.result!.verdict, "not_evaluated");
+  assert.equal(retained.sourceRevision, original.sourceRevision);
+  assert.equal(retained.roleRevision, original.roleRevision);
+  assert.equal(retained.inputHash, original.inputHash);
+  assert.deepEqual(retained.result, original.result);
+  assert.deepEqual(
+    reopened.db
+      .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=?")
+      .get(original.id, original.attempt),
+    row,
+  );
+  assert.ok(
+    snapshot.setProject!.issues.some(
+      (issue) => issue.open && issue.message.includes("Ankerdossier"),
+    ),
+  );
+  const claim = reopened.claim({})!;
+  assert.ok(claim);
+  assert.equal(
+    claim.task.roleRevision,
+    revised.find((role) => role.id === claim.task.roleId)!.revision,
+  );
+  assert.equal(
+    claim.input.instructions,
+    revised.find((role) => role.id === claim.task.roleId)!.instructions,
+  );
+  assert.equal(
+    claim.input.project!.designDefaults.hash,
+    settings.designDefaults.hash,
+  );
+  assert.notEqual(claim.input.project!.taskKind, "planning");
+  assert.ok(
+    !team.inputs
+      .slice(previousInputs)
+      .some((input) => input.project!.taskKind === "planning"),
+  );
+  assert.ok(
+    drafts.every((id) =>
+      claim.input.project!.proposals.some((revision) => revision.id === id),
+    ),
+  );
+  const output = await team.execute(
+    claim.input,
+    claim.task.sessionId,
+    {
+      session: (id) =>
+        reopened.updateWorker(
+          claim.task.id,
+          claim.task.attemptToken!,
+          "session",
+          id,
+        ),
+    },
+    new AbortController().signal,
+  );
+  reopened.finish(claim.task.id, claim.task.attemptToken!, output);
+  await drive(
+    reopened,
+    team,
+    () => reopened.snapshot().setProject!.counts.cards === 1,
+  );
+  assert.ok(
+    reopened
+      .snapshot()
+      .setProject!.issues.some(
+        (issue) => issue.open && issue.taskId === original.id,
+      ),
+  );
+});
+
+for (const changed of ["card", "rules"] as const)
+  test(`Tatsächlicher ${changed}-Drift verhindert die Direktübernahme eines alten eingereichten Fachreviews`, async (t) => {
+    const { store } = fixture(t);
+    const original = await submittedExpert(store, new FakeTeam());
+    const workflow = store.workflow()!;
+    const project = store.projects.getProject(workflow.projectId);
+    store.transaction(() => {
+      const content: SetArtifactContent =
+        changed === "card"
+          ? card(original.workflow!.targetIds[0]!)
+          : {
+              kind: "set_rules",
+              texts: {
+                de: {
+                  title: "Neue Reparatur",
+                  subtitle: null,
+                  rulesText: "Reparatur kostet 9 Credits.",
+                },
+                en: {
+                  title: "New Repair",
+                  subtitle: null,
+                  rulesText: "Repair costs 9 credits.",
+                },
+              },
+              designNotes: "Eine tatsächlich neue gemeinsame Regel.",
+            };
+      if (content.kind === "card") {
+        content.texts.de.rulesText = "Erhalte 9 Credits.";
+        content.texts.en.rulesText = "Gain 9 credits.";
+      }
+      const next = store.projects.proposeArtifact(project.id, {
+        expectedSetRevision: project.setRevision,
+        predecessorRevisionId: null,
+        author: {
+          taskId: randomUUID(),
+          inputHash: hash("changed-card"),
+          roleId: "designer-world",
+          sessionId: randomUUID(),
+        },
+        content,
+      });
+      store.projects.applyDesignDecisions(project.id, project.setRevision, [
+        {
+          kind: "design_revision_commit",
+          revisionId: next.id,
+          revisionHash: next.hash,
+          authorInputHash: next.author.inputHash,
+          decision: "commit",
+          reason: "Eine tatsächlich andere Kartenfassung.",
+          reviewer: {
+            taskId: randomUUID(),
+            inputHash: hash("changed-review"),
+            roleId: "review-acceptance",
+            sessionId: randomUUID(),
+          },
+        },
+      ]);
+    });
+    assert.throws(() => command(store, "start_project"), {
+      code: changed === "card" ? "INPUT_CHANGED" : "PROJECT_PARENT_DRIFT",
+    });
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === original.id)!.status,
+      "submitted",
+    );
+  });
 
 test("Neuer Brief mit formalem Umfangsblock übernimmt historische Makrobelege samt Originalbrief", (t) => {
   const setup = fixture(t, true);
@@ -2340,15 +2655,26 @@ test("Fachliche Rollentexte gehören zur semantischen Quelle, reine Modellauswah
     options(setup.source, "newrule"),
   );
   setup.openStores.push(semantic);
-  assert.equal(semantic.snapshot().setProject!.status, "attention");
+  assert.equal(semantic.snapshot().setProject!.status, "paused");
   assert.deepEqual(
     semantic.snapshot().setProject!.artifacts,
     original.artifacts,
   );
-  assert.throws(
-    () => command(semantic, "start_project"),
-    (error: unknown) =>
-      error instanceof StudioError && error.code === "PROJECT_SOURCE_DRIFT",
+  command(semantic, "start_project");
+  assert.equal(semantic.snapshot().setProject!.status, "active");
+  assert.equal(
+    semantic.snapshot().setProject!.project.binding.sourceRevision,
+    original.project.binding.sourceRevision,
+  );
+  assert.deepEqual(
+    semantic.snapshot().setProject!.artifacts,
+    original.artifacts,
+  );
+  const next = semantic.claim({})!;
+  assert.ok(next);
+  assert.deepEqual(
+    next.input.project!.project.binding,
+    semantic.snapshot().setProject!.project.binding,
   );
 });
 
