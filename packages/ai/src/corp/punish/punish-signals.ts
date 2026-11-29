@@ -1,5 +1,9 @@
+import { corpFaceupResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
-import { compactCampaignId, compareCampaignIdentities } from "../../plans/compact-plan-identity";
+import {
+  compactCampaignId,
+  compareCampaignIdentities,
+} from "../../plans/compact-plan-identity";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import { corpReservedScoreServerIds } from "../../runtime/corp-scoreline/score-hand-support";
 import { immediateCorpLiquidCreditGain } from "../economy/economy-routes";
@@ -66,7 +70,10 @@ export function punishSignals(
   if (!need) return [...quoted, ...preparationAndTrash];
   const development: CorpPunishCampaignSignal = {
     campaignId: PUNISH_PAYOFF_CAMPAIGN_ID,
-    identity: { ownerModuleId: "corp.punish_campaign", objectiveKey: "engine-certified-payoff" },
+    identity: {
+      ownerModuleId: "corp.punish_campaign",
+      objectiveKey: "engine-certified-payoff",
+    },
     phase: "assemble_components",
     sourceDefinitionIds: [],
     actionIds: [],
@@ -643,7 +650,10 @@ function quotedPunishSignal(
     : 0;
   return {
     campaignId,
-    identity: { ownerModuleId: "corp.punish_campaign", objectiveKey: "engine-certified-payoff" },
+    identity: {
+      ownerModuleId: "corp.punish_campaign",
+      objectiveKey: "engine-certified-payoff",
+    },
     phase,
     sourceDefinitionIds: [
       ...new Set(route.steps.map((step) => step.sourceCardDefinitionId)),
@@ -738,6 +748,51 @@ function preparationAndResourceTrashSignals(
     );
     if (!legalAction || !actionIsCurrentlyAffordable(input, legalAction))
       return [];
+    const resourceProfile = corpFaceupResourceTrashOperationProfile(
+      candidate.sourceDefinitionId,
+    );
+    if (
+      resourceProfile &&
+      legalAction.type === "play_operation" &&
+      legalAction.source === candidate.sourceCardInstanceId &&
+      legalAction.payload?.cardId === legalAction.source &&
+      input.playerView.own.gripOrHq.some(
+        (card) =>
+          card.known &&
+          card.instanceId === legalAction.source &&
+          card.definitionId === candidate.sourceDefinitionId,
+      )
+    ) {
+      const targets = (input.playerView.opponent.rig ?? []).filter(
+        (card) =>
+          card.known &&
+          card.controller === "runner" &&
+          card.type === "resource",
+      );
+      if (targets.length < resourceProfile.minimumFaceupResources) return [];
+      return [
+        {
+          campaignId: compactCampaignId({
+            ownerModuleId: "corp.punish_campaign",
+            objectiveKey: `faceup-resource-trash:${legalAction.source}`,
+          }),
+          identity: {
+            ownerModuleId: "corp.punish_campaign",
+            objectiveKey: `faceup-resource-trash:${legalAction.source}`,
+          },
+          phase: "damage",
+          sourceDefinitionIds: [candidate.sourceDefinitionId!],
+          actionIds: [candidate.actionId],
+          initiatingSemanticActionType: candidate.semanticActionType,
+          feasible: true,
+          guarantee: "robust_but_reactive",
+          visibleTerminalProjection: false,
+          priorityClass: "P4",
+          value: 200,
+          evidenceCode: "corp_engine_legal_faceup_resource_trash",
+        },
+      ];
+    }
     if (
       candidate.semanticActionType === "tag.trash_runner_resource" &&
       runnerTagged
@@ -758,8 +813,14 @@ function preparationAndResourceTrashSignals(
       );
       return [
         {
-          campaignId: compactCampaignId({ ownerModuleId: "corp.punish_campaign", objectiveKey: `resource-trash:${targetId}` }),
-          identity: { ownerModuleId: "corp.punish_campaign", objectiveKey: `resource-trash:${targetId}` },
+          campaignId: compactCampaignId({
+            ownerModuleId: "corp.punish_campaign",
+            objectiveKey: `resource-trash:${targetId}`,
+          }),
+          identity: {
+            ownerModuleId: "corp.punish_campaign",
+            objectiveKey: `resource-trash:${targetId}`,
+          },
           phase: "damage",
           sourceDefinitionIds: [],
           actionIds: [candidate.actionId],
@@ -850,8 +911,14 @@ function preparationAndResourceTrashSignals(
         : 150;
     return [
       {
-        campaignId: compactCampaignId({ ownerModuleId: "corp.punish_campaign", objectiveKey: `prepare:${stableSourceId}:${stablePurpose}` }),
-        identity: { ownerModuleId: "corp.punish_campaign", objectiveKey: `prepare:${stableSourceId}:${stablePurpose}` },
+        campaignId: compactCampaignId({
+          ownerModuleId: "corp.punish_campaign",
+          objectiveKey: `prepare:${stableSourceId}:${stablePurpose}`,
+        }),
+        identity: {
+          ownerModuleId: "corp.punish_campaign",
+          objectiveKey: `prepare:${stableSourceId}:${stablePurpose}`,
+        },
         phase: "prepare",
         sourceDefinitionIds: candidate.sourceDefinitionId
           ? [candidate.sourceDefinitionId]

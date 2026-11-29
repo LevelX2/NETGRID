@@ -128,7 +128,7 @@ export type RunnerDevelopmentSignal = (
   recoverySearchCommitment?: {
     sourceCardInstanceId: string;
     sourceDefinitionId: number;
-    searchFilter: "program" | "any_card";
+    searchFilter: "program" | "faceup_program" | "any_card";
     targetCardInstanceId: string;
     targetDefinitionId: number;
     targetPurpose: "generic_heap_recovery" | "generic_hosted_program_recovery";

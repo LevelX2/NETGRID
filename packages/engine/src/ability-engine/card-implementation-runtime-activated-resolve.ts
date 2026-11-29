@@ -216,7 +216,12 @@ export function resolveActivatedCardImplementationAbility(
           match.definition.id,
           filter,
         ),
-      startSearchStackToGrip: (filter, revealToCorp, shuffleAfterwards) =>
+      startSearchStackToGrip: (
+        filter,
+        revealToCorp,
+        shuffleAfterwards,
+        optional,
+      ) =>
         deps.startSearchStackToGripChoice(
           state,
           legalAction,
@@ -225,6 +230,7 @@ export function resolveActivatedCardImplementationAbility(
           filter,
           revealToCorp,
           shuffleAfterwards,
+          optional,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(

@@ -31,6 +31,24 @@ export function applyCardImplementationEffectSemantics(
       ],
     };
   }
+  if (isCanonicalHeapSearchAction(candidate, action)) {
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      actionTacticSignals: [
+        ...new Set([...candidate.actionTacticSignals, "setup.recovery"]),
+      ],
+      evidence: [
+        ...candidate.evidence,
+        "Canonical pure Heap-to-hand search preserves the current source, filter and Engine target binding",
+      ],
+    };
+  }
   if (isCanonicalRunnerDrawAction(candidate, action)) {
     return {
       ...candidate,
@@ -165,7 +183,10 @@ export function applyCardImplementationEffectSemantics(
   }
   const effectKind = action.payload?.cardImplementationEffectKind;
   const searchFilter = action.payload?.cardImplementationSearchFilter;
-  if (effectKind !== "search_stack_to_grip" || searchFilter !== "program") {
+  if (
+    effectKind !== "search_stack_to_grip" ||
+    (searchFilter !== "program" && searchFilter !== "non_icebreaker_program")
+  ) {
     return candidate;
   }
   const projectionIssues = new Set(candidate.projectionIssues);
@@ -285,5 +306,44 @@ function isCanonicalCorpArchivesRootAction(
     ability.capabilityKey === q.sourceCapabilityKey &&
     ability.effects.length === 1 &&
     ability.effects[0]?.kind === "install_corp_root_from_faceup_archives"
+  );
+}
+
+function isCanonicalHeapSearchAction(
+  candidate: ActionSemanticCandidate,
+  action: LegalAction,
+): boolean {
+  const source = action.payload?.cardId;
+  if (
+    action.side !== "runner" ||
+    action.type !== "activated_card_ability" ||
+    action.timingPoint !== "runner_action.main" ||
+    candidate.stateVersion !== action.expiresAtStateVersion ||
+    candidate.abilityBindingMethod !== "canonical_capability_id" ||
+    typeof source !== "string" ||
+    source !== action.source ||
+    source !== action.abilityRef?.sourceCardInstanceId ||
+    source !== candidate.sourceCardInstanceId ||
+    candidate.sourceDefinitionId === undefined ||
+    action.payload?.cardImplementationEffectKind !== "search_trash_to_grip"
+  )
+    return false;
+  const card = planningCardByDefinitionId(candidate.sourceDefinitionId),
+    ability = card?.engine.abilities?.find(
+      (entry) =>
+        canonicalCapabilityId(card.cardDefinitionId, entry.capabilityKey) ===
+        candidate.abilityId,
+    );
+  const effect = ability?.effects[0];
+  return (
+    card?.side === "runner" &&
+    ability?.kind === "activated" &&
+    ability.timing === "runner_main" &&
+    ability.effects.length === 1 &&
+    effect?.kind === "search_trash_to_grip" &&
+    effect.filter === action.payload.cardImplementationSearchFilter &&
+    (effect.filter !== "faceup_program" ||
+      (typeof action.payload.cardImplementationSearchTargetIds === "string" &&
+        action.payload.cardImplementationSearchTargetIds.length > 0))
   );
 }

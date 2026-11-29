@@ -411,13 +411,14 @@ export type ShowHqAgendasForCreditsEffectImplementation = {
 
 export type SearchTrashToGripEffectImplementation = {
   kind: "search_trash_to_grip";
-  filter: "program" | "any_card";
+  filter: "program" | "faceup_program" | "any_card";
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
 };
 
 export type SearchStackToGripEffectImplementation = {
   kind: "search_stack_to_grip";
-  filter: "program" | "any_card";
+  filter: "program" | "non_icebreaker_program" | "any_card";
+  optional?: true;
   revealToCorp: boolean;
   shuffleAfterwards: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;

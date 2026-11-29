@@ -10,7 +10,11 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
         throw new Error(
           "search_stack_to_grip visibility must be hidden_info_barrier.",
         );
-      if (effect.filter !== "program" && effect.filter !== "any_card")
+      if (
+        effect.filter !== "program" &&
+        effect.filter !== "any_card" &&
+        effect.filter !== "non_icebreaker_program"
+      )
         throw new Error("search_stack_to_grip filter is invalid.");
       if (effect.shuffleAfterwards !== true)
         throw new Error("search_stack_to_grip must shuffle afterwards.");
@@ -22,6 +26,7 @@ export function executeSearchRunEffect(input: CardEffectFamilyInput): boolean {
         effect.filter,
         effect.revealToCorp,
         effect.shuffleAfterwards,
+        effect.optional,
       );
       mergePublicPayload(publicPayload, searchResult.publicPayload);
       return true;

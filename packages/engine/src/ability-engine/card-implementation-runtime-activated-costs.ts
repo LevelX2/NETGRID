@@ -46,10 +46,10 @@ export function activatedAbilityLegalActionCosts(
         throw new Error(
           "Activated CardImplementation source counter cost must use source.",
         );
-    } else if (cost.kind === "trash_source") {
+    } else if (cost.kind === "trash_source" || cost.kind === "remove_source") {
       if (cost.amount !== 1)
         throw new Error(
-          "Activated CardImplementation trash_source cost amount must be 1.",
+          "Activated CardImplementation source consumption cost amount must be 1.",
         );
     } else if (cost.kind === "tap_source") {
       if (cost.amount !== 1)
@@ -209,6 +209,12 @@ export function hasTrashSourceCostForActivatedAbility(
   return ability.costs.some((cost) => cost.kind === "trash_source");
 }
 
+export function hasRemoveSourceCostForActivatedAbility(
+  ability: ActivatedCardAbilityImplementation,
+): boolean {
+  return ability.costs.some((cost) => cost.kind === "remove_source");
+}
+
 export function hasTapSourceCostForActivatedAbility(
   ability: ActivatedCardAbilityImplementation,
 ): boolean {
@@ -293,10 +299,14 @@ export function canPayActivatedCardImplementationCosts(
     const counters = source?.counters?.[cost.counterType] ?? 0;
     if (!source || counters < cost.amount) return false;
   }
-  if (hasTrashSourceCostForActivatedAbility(ability)) {
+  if (
+    hasTrashSourceCostForActivatedAbility(ability) ||
+    hasRemoveSourceCostForActivatedAbility(ability)
+  ) {
     const source = state.cardInstances[cardId];
     if (
       !source ||
+      (hasRemoveSourceCostForActivatedAbility(ability) && side !== "runner") ||
       source.controller !== side ||
       source.zone.side !== side ||
       (side === "runner" && source.zone.zone !== "rig") ||
@@ -388,6 +398,13 @@ export function payActivatedCardImplementationCosts(
     if (!trashResult.sourceTrashed)
       throw new Error("Die Quelle konnte nicht getrasht werden.");
     Object.assign(publicPayload, trashResult.publicPayload);
+  }
+  if (hasRemoveSourceCostForActivatedAbility(ability)) {
+    const removed = deps.removeSource(state, cardId, legalAction);
+    if (!removed.sourceRemoved)
+      throw new Error("Die Quelle konnte nicht aus dem Spiel entfernt werden.");
+    Object.assign(publicPayload, removed.publicPayload);
+    publicPayload.cardImplementationRemoveSourceCost = true;
   }
   if (hasTapSourceCostForActivatedAbility(ability)) {
     const source = state.cardInstances[cardId];

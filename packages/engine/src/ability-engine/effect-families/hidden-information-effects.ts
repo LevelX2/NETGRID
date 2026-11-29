@@ -3,12 +3,7 @@ import type { CardEffectFamilyInput } from "./family-runtime";
 export function executeHiddenInformationEffect(
   input: CardEffectFamilyInput,
 ): boolean {
-  const {
-    context,
-    effect,
-    publicPayload,
-    runtime,
-  } = input;
+  const { context, effect, publicPayload, runtime } = input;
   const {
     assertPositiveIntegerAmount,
     assertPublicVisibility,
@@ -135,7 +130,11 @@ export function executeHiddenInformationEffect(
         throw new Error(
           "search_trash_to_grip visibility must be hidden_info_barrier.",
         );
-      if (effect.filter !== "program" && effect.filter !== "any_card")
+      if (
+        effect.filter !== "program" &&
+        effect.filter !== "any_card" &&
+        effect.filter !== "faceup_program"
+      )
         throw new Error("search_trash_to_grip filter is invalid.");
       if (!context.startSearchTrashToGrip)
         throw new Error(

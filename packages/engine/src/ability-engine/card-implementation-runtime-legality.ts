@@ -43,7 +43,10 @@ export function canResolveOnPlayCardImplementationAbility(
     if (effect.kind === "search_trash_to_grip")
       return deps.searchTrashToGripTargetCount(state, effect.filter) > 0;
     if (effect.kind === "search_stack_to_grip")
-      return deps.searchStackToGripTargetCount(state, effect.filter) > 0;
+      return (
+        effect.optional === true ||
+        deps.searchStackToGripTargetCount(state, effect.filter) > 0
+      );
     if (effect.kind === "move_top_trash_to_grip")
       return deps.topTrashToGripTargetCount(state) > 0;
     if (effect.kind === "search_stack_install")
@@ -139,7 +142,10 @@ export function canResolveActivatedCardImplementationAbility(
     if (effect.kind === "search_trash_to_grip")
       return deps.searchTrashToGripTargetCount(state, effect.filter) > 0;
     if (effect.kind === "search_stack_to_grip")
-      return deps.searchStackToGripTargetCount(state, effect.filter) > 0;
+      return (
+        effect.optional === true ||
+        deps.searchStackToGripTargetCount(state, effect.filter) > 0
+      );
     if (effect.kind === "move_top_trash_to_grip")
       return deps.topTrashToGripTargetCount(state) > 0;
     if (effect.kind === "move_top_hosted_program_to_grip")

@@ -109,6 +109,15 @@ export type CardCorpUtilityImplementation = (
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "trash_runner_resources";
+      minimumFaceupResources: number;
+      faceupOnly: true;
+      min: number;
+      max: number;
+      selectionOrdering: "unordered";
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "installed_hardware_trash_by_counter";
       excludesSubtype: "cybernetics";
       visibility: Extract<EventVisibilityClass, "public">;

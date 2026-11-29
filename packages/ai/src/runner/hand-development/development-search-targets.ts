@@ -190,9 +190,10 @@ export function runnerCandidateExecutesTopHeapRecovery(
 }
 
 type RunnerRecoveryActionContract = {
-  searchFilter: "program" | "any_card";
+  searchFilter: "program" | "faceup_program" | "any_card";
   exactTargetCardId?: string;
   hostedTarget?: VisibleCard;
+  exactTargetCardIds?: string[];
 };
 
 export function runnerRecoveryActionContract(
@@ -256,6 +257,12 @@ export function runnerRecoveryActionContract(
     action?.payload?.cardImplementationEffectKind === "search_trash_to_grip"
   ) {
     const searchFilter = action.payload.cardImplementationSearchFilter;
+    if (searchFilter === "faceup_program") {
+      const ids = exactCommaSeparatedTokens(
+        action.payload.cardImplementationSearchTargetIds,
+      );
+      return ids ? { searchFilter, exactTargetCardIds: ids } : undefined;
+    }
     return searchFilter === "program" || searchFilter === "any_card"
       ? { searchFilter }
       : undefined;
@@ -287,6 +294,8 @@ export function runnerRecoveryActionTargets(
       card.known &&
       typeof card.definitionId === "number" &&
       (contract.searchFilter === "any_card" || card.type === "program") &&
+      (contract.exactTargetCardIds === undefined ||
+        contract.exactTargetCardIds.includes(card.instanceId)) &&
       (contract.exactTargetCardId === undefined ||
         card.instanceId === contract.exactTargetCardId),
   );
@@ -314,7 +323,9 @@ export function runnerRecoverySearchCommitment(
   );
   if (
     !recoveryContract ||
-    (searchFilter !== "program" && searchFilter !== "any_card") ||
+    (searchFilter !== "program" &&
+      searchFilter !== "faceup_program" &&
+      searchFilter !== "any_card") ||
     !sourceCardInstanceId ||
     !sourceDefinitionId
   ) {

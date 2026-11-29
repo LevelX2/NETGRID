@@ -1,3 +1,4 @@
+import { searchToGripCardMatches } from "../mechanics/search-to-grip-filter";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -413,8 +414,38 @@ export function pushActivatedCardImplementationActionsForTiming(
     actions.push(
       createBoundAction(
         ability.label ?? `${definition.title}: Fähigkeit nutzen`,
-        activatedAbilityPayload(sourceCardId, ability, binding, state),
+        {
+          ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+          ...heapSearchTargetPayload(deps, state, ability),
+        },
       ),
     );
   }
+}
+
+function heapSearchTargetPayload(
+  deps: CardImplementationRuntimeDependencies,
+  state: GameState,
+  ability: ActivatedCardAbilityImplementation,
+): Record<string, string> {
+  const search = ability.effects.find(
+    (effect) => effect.kind === "search_trash_to_grip",
+  );
+  if (
+    search?.kind !== "search_trash_to_grip" ||
+    search.filter !== "faceup_program"
+  )
+    return {};
+  return {
+    cardImplementationSearchTargetIds: state.runner.heap
+      .filter((id) =>
+        searchToGripCardMatches(
+          search.filter,
+          deps.definitionFor(state, id),
+          state.cardInstances[id],
+        ),
+      )
+      .sort()
+      .join(","),
+  };
 }
