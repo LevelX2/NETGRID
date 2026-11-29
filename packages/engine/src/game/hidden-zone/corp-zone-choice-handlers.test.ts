@@ -316,6 +316,24 @@ describe("corp zone choice handlers", () => {
     expect(host.state.pendingChoice?.source).toBe(
       "scored_agenda.hq_agenda_shuffle_credits:downsizing_source:2:8",
     );
+    expect(host.state.pendingChoice?.presentationKey).toBe(
+      "scored_agenda_hq_shuffle_credits",
+    );
+    expect(host.legalAction.payload?.hiddenZoneAction).toBe(
+      "scored_agenda_hq_agenda_shuffle_credits_choice",
+    );
+    for (const key of [
+      "shownCount",
+      "shuffledIntoRndCount",
+      "combinedAgendaPoints",
+      "gainedCredits",
+      "publicRevealDefinitionIds",
+      "publicRevealTitles",
+    ])
+      expect(host.legalAction.payload).not.toHaveProperty(key);
+    expect(host.state.corp.credits).toBe(4);
+    expect(host.state.corp.hq).toEqual(["hq_agenda_1", "hq_agenda_2"]);
+    expect(shuffleInputs).toEqual([]);
 
     host.playerAction = playerAction(["card_hq_agenda_1", "card_hq_agenda_2"]);
     const result = handleCorpZoneChoice(host);
@@ -345,6 +363,28 @@ describe("corp zone choice handlers", () => {
       combinedAgendaPoints: 5,
       gainedCredits: 10,
       randomCounterAfter: 3,
+    });
+  });
+
+  it("publishes a complete zero result when Corporate Downsizing has no HQ agendas to choose", () => {
+    const host = makeHost({
+      hq: ["hq_operation"] as CardInstanceId[],
+      scoreArea: ["downsizing_source"] as CardInstanceId[],
+      scoredKinds: {
+        downsizing_source: "shuffle_selected_hq_agendas_into_rd_gain_credits",
+      },
+    });
+    startScoredAgendaHqShuffleCreditsChoice(host, {
+      sourceCardId: "downsizing_source" as CardInstanceId,
+      creditPerAgendaPoint: 2,
+    });
+    expect(host.state.pendingChoice).toBeUndefined();
+    expect(host.legalAction.payload).toMatchObject({
+      hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits",
+      shownCount: 0,
+      combinedAgendaPoints: 0,
+      shuffledIntoRndCount: 0,
+      gainedCredits: 0,
     });
   });
 

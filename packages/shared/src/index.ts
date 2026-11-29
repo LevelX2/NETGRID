@@ -1030,6 +1030,7 @@ export type ChoicePresentationKey =
   | "classic_runner_bid_without_base_link"
   | "generic_confirm"
   | "generic_select_cards"
+  | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "generic_select_option"
   | "aardvark_rez"
@@ -1359,6 +1360,9 @@ export type VisibleAgendaPurgeArchivesProtectionQuote = {
 export type VisibleChoiceRequest = Omit<ChoiceRequest, "side" | "options"> & {
   side: Side;
   options: VisibleChoiceOption[];
+  hqAgendaShuffleCreditsPresentation?: {
+    creditPerAgendaPoint: number;
+  };
   agendaPurgeArchivesProtectionQuote?: VisibleAgendaPurgeArchivesProtectionQuote;
 };
 

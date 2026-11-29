@@ -195,6 +195,7 @@ export function startScoredAgendaHqShuffleCreditsChoice(
       hiddenZoneChangesRd: false,
       shownCount: 0,
       shuffledIntoRndCount: 0,
+      combinedAgendaPoints: 0,
       gainedCredits: 0,
       corpCreditsAfter: host.state.corp.credits,
     };
@@ -214,6 +215,7 @@ export function startScoredAgendaHqShuffleCreditsChoice(
       createdAtStateVersion: host.state.stateVersion + 1,
     },
     prompt: "Scored Agenda: HQ-Agenden zeigen",
+    presentationKey: "scored_agenda_hq_shuffle_credits",
     kind: "select_cards",
     options: agendaChoiceOptions(host, agendaIds),
     minSelections: 0,
@@ -225,7 +227,7 @@ export function startScoredAgendaHqShuffleCreditsChoice(
     ...(host.legalAction.payload ?? {}),
     agendaAbility: "scored_agenda_hq_agenda_shuffle_credits_choice",
     hiddenZoneBarrier: true,
-    hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits",
+    hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits_choice",
     hqAgendaChoiceCount: agendaIds.length,
   };
 }
