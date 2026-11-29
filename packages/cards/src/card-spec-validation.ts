@@ -394,37 +394,54 @@ export function assertCardSpecContract(spec: CardSpec): void {
     }
     if (repair.timing !== "owner_main_outside_run")
       invalid(path + ".repair.timing", "invalid timing");
-    const a = closedObject(
-      m.accessProtection,
-      new Set(["timing", "targets", "cost", "contribution"]),
-      path + ".accessProtection",
-    );
+    if (m.accessProtection !== undefined) {
+      const a = closedObject(
+        m.accessProtection,
+        new Set(["timing", "targets", "cost", "contribution"]),
+        path + ".accessProtection",
+      );
+      if (
+        a.timing !== "before_runner_trash_decision" ||
+        a.targets !== "other_installed_nodes_and_upgrades_on_source_fort"
+      )
+        invalid(path, "unsupported access scope");
+      const cost = closedObject(
+        a.cost,
+        new Set(["kind"]),
+        path + ".accessProtection.cost",
+      );
+      if (cost.kind !== "enter_maintenance")
+        invalid(path, "invalid maintenance cost");
+      const contribution = closedObject(
+        a.contribution,
+        new Set(["amount", "duration", "replacesOwnPassive"]),
+        path + ".accessProtection.contribution",
+      );
+      if (
+        !Number.isSafeInteger(contribution.amount) ||
+        Number(contribution.amount) <= 0 ||
+        contribution.duration !== "current_access" ||
+        contribution.replacesOwnPassive !== true
+      )
+        invalid(path, "invalid contribution");
+      if (
+        identity.side !== "corp" ||
+        !["asset", "upgrade"].includes(String(identity.cardType))
+      )
+        invalid(path, "access protection requires a Corp root card");
+    }
     if (
-      a.timing !== "before_runner_trash_decision" ||
-      a.targets !== "other_installed_nodes_and_upgrades_on_source_fort"
+      (identity.side === "runner" &&
+        !["program", "hardware", "resource"].includes(
+          String(identity.cardType),
+        )) ||
+      (identity.side === "corp" &&
+        !["asset", "upgrade"].includes(String(identity.cardType)))
     )
-      invalid(path, "unsupported access scope");
-    const cost = closedObject(
-      a.cost,
-      new Set(["kind"]),
-      path + ".accessProtection.cost",
-    );
-    if (cost.kind !== "enter_maintenance")
-      invalid(path, "invalid maintenance cost");
-    const contribution = closedObject(
-      a.contribution,
-      new Set(["amount", "duration", "replacesOwnPassive"]),
-      path + ".accessProtection.contribution",
-    );
-    if (
-      !Number.isSafeInteger(contribution.amount) ||
-      Number(contribution.amount) <= 0 ||
-      contribution.duration !== "current_access" ||
-      contribution.replacesOwnPassive !== true
-    )
-      invalid(path, "invalid contribution");
-    if (identity.side !== "corp" || identity.cardType !== "upgrade")
-      invalid(path, "prototype requires a Corp upgrade");
+      invalid(
+        path,
+        "maintenance requires an installed Runner or Corp root card",
+      );
   }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);

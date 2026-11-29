@@ -1,3 +1,4 @@
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import type { CardInstanceId, GameState } from "@netgrid/shared";
 
 /** Installation and public operational state are distinct from rez and tap. */
@@ -15,6 +16,36 @@ export function isInstalledCorpRoot(
   );
 }
 
+/** Hosted Runner programs remain rig installations; ownership and zones must agree. */
+export function isInstalledRunnerCard(
+  state: GameState,
+  id: CardInstanceId,
+): boolean {
+  const source = state.cardInstances[id];
+  return (
+    source?.zone.side === "runner" &&
+    source.zone.zone === "rig" &&
+    [
+      ...state.runner.rig.programs,
+      ...state.runner.rig.hardware,
+      ...state.runner.rig.resources,
+    ].includes(id)
+  );
+}
+
+export function isInstalledMaintenanceSource(
+  state: GameState,
+  id: CardInstanceId,
+): boolean {
+  const source = state.cardInstances[id];
+  return (
+    !!source &&
+    source.owner === source.controller &&
+    ((source.controller === "corp" && isInstalledCorpRoot(state, id)) ||
+      (source.controller === "runner" && isInstalledRunnerCard(state, id)))
+  );
+}
+
 /** Only the current operational installation can pay this state cost. */
 export function payMaintenanceEntryCost(
   state: GameState,
@@ -23,11 +54,10 @@ export function payMaintenanceEntryCost(
   const source = state.cardInstances[id];
   if (
     !source ||
-    source.owner !== "corp" ||
-    source.controller !== "corp" ||
+    !cardImplementationForDefinitionId(source.definitionId)?.maintenance ||
     !source.rezzed ||
     source.maintenance ||
-    !isInstalledCorpRoot(state, id)
+    !isInstalledMaintenanceSource(state, id)
   )
     throw new Error("maintenance_cost_source_unavailable");
   source.maintenance = true;
@@ -36,7 +66,7 @@ export function payMaintenanceEntryCost(
 /** Central post-transition leave-install cleanup; installed relocation preserves it. */
 export function cleanupUninstalledMaintenance(state: GameState): void {
   for (const [id, instance] of Object.entries(state.cardInstances)) {
-    if (instance.maintenance && !isInstalledCorpRoot(state, id))
+    if (instance.maintenance && !isInstalledMaintenanceSource(state, id))
       delete instance.maintenance;
   }
 }

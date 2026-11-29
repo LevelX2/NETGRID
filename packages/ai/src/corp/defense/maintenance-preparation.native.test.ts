@@ -590,6 +590,7 @@ it("does not certify an additional nested background lifecycle or source contrib
   ).mockImplementation((id) => {
     const impl = original(id);
     if (id !== 626 || !impl) return impl;
+    if (!impl.maintenance?.accessProtection) throw new Error("Floodgate access contract missing in fixture");
     return {
       ...impl,
       maintenance: {

@@ -32,18 +32,44 @@ export function deriveMaintenanceHintOverlay(
     functionSignals: [],
   };
   if (maintenance === undefined) return empty;
-  if (!closed(maintenance, ["repair", "accessProtection"]))
+  if (
+    maintenance === null ||
+    typeof maintenance !== "object" ||
+    !closed(
+      maintenance,
+      maintenance.accessProtection === undefined
+        ? ["repair"]
+        : ["repair", "accessProtection"],
+    )
+  )
     throw new Error("card_spec_unknown_maintenance_shape");
   const repair = maintenance.repair,
     access = maintenance.accessProtection;
   if (
-    entry.facts.side !== "corp" ||
-    !["asset", "upgrade"].includes(entry.facts.type) ||
+    !(
+      (["program", "hardware", "resource"].includes(entry.facts.type) &&
+        entry.facts.side === "runner") ||
+      (["asset", "upgrade"].includes(entry.facts.type) &&
+        entry.facts.side === "corp")
+    ) ||
     !closed(repair, ["actions", "credits", "timing"]) ||
     !integer(repair.actions) ||
     repair.actions === 0 ||
     !integer(repair.credits) ||
-    repair.timing !== "owner_main_outside_run" ||
+    repair.timing !== "owner_main_outside_run"
+  )
+    throw new Error("card_spec_unknown_maintenance_shape");
+  if (access === undefined)
+    return {
+      ...empty,
+      conditions: [{ kind: "requires_installed_card" }],
+      functionSignals: [
+        "maintenance.cost_disables_source",
+        "maintenance.explicit_paid_repair",
+      ],
+    };
+  if (
+    entry.facts.side !== "corp" ||
     !closed(access, ["timing", "targets", "cost", "contribution"]) ||
     access.timing !== "before_runner_trash_decision" ||
     access.targets !== "other_installed_nodes_and_upgrades_on_source_fort" ||

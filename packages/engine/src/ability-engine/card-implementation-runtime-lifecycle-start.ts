@@ -52,7 +52,7 @@ export function isActiveCardImplementationStartOfCorpTurnSource(
   definition: CardDefinition,
 ): boolean {
   const instance = state.cardInstances[cardId];
-  if (!instance || instance.controller !== "corp") return false;
+  if (!instance || instance.maintenance || instance.controller !== "corp") return false;
   if (
     definition.type === "agenda" &&
     instance.zone.side === "corp" &&
@@ -77,6 +77,7 @@ export function isActiveCardImplementationStartOfRunnerTurnSource(
   const instance = state.cardInstances[cardId];
   return (
     instance?.controller === "runner" &&
+    !instance.maintenance &&
     instance.zone.side === "runner" &&
     instance.zone.zone === "rig" &&
     deps.runnerInstalledCardIds(state).includes(cardId)

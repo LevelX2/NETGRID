@@ -322,6 +322,7 @@ export function activeCardImplementationModifiersForCorpInstalled<
     Extract<CardModifierImplementation, { kind: TKind }>
   >[] = [];
   for (const sourceCardInstanceId of rezzedCorpInstalledCardIds(state)) {
+    if (state.cardInstances[sourceCardInstanceId]?.maintenance) continue;
     const sourceDefinition = cardDefinitionForInstance(
       state,
       sourceCardInstanceId,
@@ -360,6 +361,7 @@ export function activeCardImplementationModifiersForRunnerInstalled<
     Extract<CardModifierImplementation, { kind: TKind }>
   >[] = [];
   for (const sourceCardInstanceId of runnerInstalledCardIds(state).sort()) {
+    if (state.cardInstances[sourceCardInstanceId]?.maintenance) continue;
     const sourceDefinition = cardDefinitionForInstance(
       state,
       sourceCardInstanceId,
