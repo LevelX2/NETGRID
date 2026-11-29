@@ -1994,7 +1994,10 @@ nicht als garantierter Creditverlust ausgewiesen.
 Die Schutzprojektion nutzt `encounterStrength` aus der Engine-Runquote für
 öffentliche installierte ICE-Stärkemodifikatoren wie Clown. Die normale
 `effectiveStrength` bleibt der aktuelle Wert außerhalb beziehungsweise
-innerhalb der tatsächlichen Begegnung. Ohne passende Begegnungsquote bleibt
+innerhalb der tatsächlichen Begegnung. Postinstall- und Quellen-Rez-Reader
+erhalten `strength`, `effectiveStrength` und `encounterStrength` als
+vorzeichenbehaftete sichere Ganzzahlen. Kosten, Indizes und
+Finanzierungsbeträge bleiben nichtnegativ. Ohne passende Begegnungsquote bleibt
 die exakte Schutzbewertung unbekannt. Der Rezvergleich übernimmt die exakt
 gebundene Post-Rez-Quote; X-Stärke erhält je LegalAction eine eigene
 `effectivePostRezActionRunQuotes`-Projektion. Andere nicht modellierte

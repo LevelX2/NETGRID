@@ -80,6 +80,62 @@ function fixture(
 }
 
 describe("exact native source-rez branch receipts", () => {
+  it("preserves signed installed and source strengths from the actual Engine branches", () => {
+    const { state, params } = fixture(491);
+    for (const card of [params.currentIce[0]!, params.source]) {
+      if (typeof card.strength !== "number")
+        throw new Error("Missing native fixed ICE strength");
+      state.cardInstances[card.instanceId]!.strengthModifier -= card.strength + 1;
+    }
+    const action = getLegalActions(state, "corp").find(
+      (offer) => offer.actionId === params.action.actionId,
+    )!;
+    const view = getPlayerView(state, "corp");
+    const current = {
+      ...params,
+      action,
+      source: view.own.gripOrHq.find(
+        (card) => card.instanceId === params.source.instanceId,
+      )!,
+      currentIce: view.servers.find((server) => server.id === "r1")!.ice,
+    };
+    const before = hashState(state);
+    const read = readPostInstallSourceRezBranches(current);
+    expect(read.status).toBe("known");
+    if (read.status !== "known") throw new Error(JSON.stringify(read));
+    expect(read.quote.installedIce.map((ice) => ice.strength)).toEqual([-1, -1]);
+    expect(
+      read.quote.branches[0]!.ice.map(
+        (ice) => ice.effectiveRunQuote?.effectiveStrength,
+      ),
+    ).toEqual([-1, -1]);
+    expect(hashState(state)).toBe(before);
+  });
+
+  it.each([-1.5, null])(
+    "rejects a noninteger encounter strength %s in an otherwise current branch",
+    (strength) => {
+      const { params } = fixture(491);
+      const quote = JSON.parse(
+        String(params.action.payload!.postInstallSourceRezBranchesQuoteJson),
+      );
+      quote.branches[0].ice[0].effectiveRunQuote.encounterStrength = strength;
+      const action = {
+        ...params.action,
+        payload: {
+          ...params.action.payload,
+          postInstallSourceRezBranchesQuoteJson: JSON.stringify(quote),
+        },
+      };
+      expect(
+        readPostInstallSourceRezBranches({ ...params, action }),
+      ).toMatchObject({
+        status: "unknown",
+        reason: "post_install_source_rez_branches_drift",
+      });
+    },
+  );
+
   it.each([
     {
       source: 491,

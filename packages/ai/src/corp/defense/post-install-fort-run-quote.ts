@@ -156,7 +156,7 @@ export function readPostInstallFortRunQuote(
       ice.type !== "ice" ||
       ice.owner !== "corp" ||
       ice.rezzed !== (expected.rezzed === true) ||
-      !nonnegativeInteger(ice.strength) ||
+      !Number.isSafeInteger(ice.strength) ||
       !Array.isArray(ice.subtypes) ||
       ice.subtypes.some((subtype) => typeof subtype !== "string")
     )
@@ -295,8 +295,8 @@ export function validRunQuote(
     object(value) &&
     value.iceInstanceId === ice.instanceId &&
     value.iceDefinitionId === ice.definitionId &&
-    nonnegativeInteger(value.effectiveStrength) &&
-    nonnegativeInteger(value.encounterStrength) &&
+    Number.isSafeInteger(value.effectiveStrength) &&
+    Number.isSafeInteger(value.encounterStrength) &&
     Array.isArray(value.subroutines) &&
     value.subroutines.every(
       (subroutine) =>

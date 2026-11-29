@@ -3272,7 +3272,9 @@ gegen sämtliche belegten Schadensquellen aktiv; eine reine Net-/Core-Gefahr
 erzeugt jedoch keinen Meat-Präventionsparent. Die kanonischen strukturierten
 Hints liefern den Präventionsumfang, der bestehende Schadens-Fact-Service
 filtert bekannte Quellen und öffentliche Schadensereignisse vor der
-Bedarfsbildung. Untypisierte Textsignale begründen keinen typgebundenen
+Bedarfsbildung. Der gemischte kanonische Scope
+`prevent.meat_and_net_damage` umfasst ausschließlich Meat und Net, nicht Core.
+Untypisierte Textsignale begründen keinen typgebundenen
 Präventionsnutzen. Universelle Flatline- und Runprävention behalten ihren
 allgemeinen Umfang; unbekannte Präventionshints scheitern sichtbar.
 
