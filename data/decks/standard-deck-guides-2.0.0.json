@@ -443,111 +443,137 @@
     },
     {
       "standardDeckId": "standard_classic_corp_superserum_control_grid_2026_07_01",
-      "sourceDeckVersion": "1.1.0",
-      "sourceDeckHash": "standard-deck:1b6572cb",
-      "sourceAnalysisHash": "deck-analysis:a823706a",
-      "reviewedAt": "2026-11-05",
+      "sourceDeckVersion": "1.2.0",
+      "sourceDeckHash": "standard-deck:82083cc5",
+      "sourceAnalysisHash": "deck-analysis:ee2c39f8",
+      "reviewedAt": "2026-11-29",
       "analysis": {
         "primaryStrategyIds": [
-          "corp.damage_kill",
           "corp.remote_scoring",
-          "corp.tag_trace_punish"
+          "corp.tag_trace_punish",
+          "corp.damage_kill"
         ],
         "secondaryStrategyIds": [
           "corp.draw_engine",
           "corp.ambush_bluff",
           "corp.rush_score"
         ],
-        "reviewStatus": "plausible"
+        "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:a16abe4d",
+      "sourceAnalysisInputHash": "deck-analysis-input:358b257f",
       "contentByLocale": {
         "en": {
-          "summary": "Classic Corp - Superserum Control Grid relies primarily on concrete flatline pressure, tag and trace punishment and a protected remote scoring line. Additionally, the deck utilizes a repeatable draw engine, uncertain remotes with ambush pressure, and early rush scoring windows.",
-          "deckIdea": "Classic Corp - Superserum Control Grid combines concrete flatline pressure, tag and trace punishment and a protected remote scoring line. Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Only create tags or robust trace windows when real punishment can follow. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
+          "summary": "Sperrbezirk (Restricted Area) scores agendas behind affordable protection and redirects runs into prepared, rezzed ICE. Indiscriminate Response Team and City Surveillance add a linked control package: the Runner pays for the redrawn grip or takes tags.",
+          "deckIdea": "Establish income and lasting run stoppers first. A protected scoring remote also becomes the destination for Entrapment, Trapdoor and Vortex. Baskerville, Deadeye or Bolter Swarm make the extra encounter costly. After a successful run, Response Team redraws the Runner grip; City Surveillance demands one credit or one tag for each card. Convert the credit drain into a scoring window and actual tags into Badtimes or Shock Treatment. Noisy discounts provide additional savings.",
           "gamePlan": {
-            "opening": "First secure economy, a sensible early ICE pattern and a credit reserve. Pay particular attention to Data Fort Remapping and Baskerville without leaving an unbalanced starting hand.",
-            "midgame": "Keep damage cards and credits together so hand pressure turns into a credible flatline threat. Only create tags or robust trace windows when real punishment can follow. Establish a credible scoring remote and only deploy agendas when protection and follow-up moves match up.",
-            "endgame": "Complete using the safest available scoring or flatline window. Have enough reserves so that the decisive move doesn't fail due to Rez, Trace or Advancement costs."
+            "opening": "Look for Night Shift or BBS Whispering Campaign and an affordable lasting stopper such as Data Wall 2.0 or Wall of Static. Keeper provides a code-gate stop for four credits. Protect HQ and R&D according to the threat. Accounts Receivable needs five credits up front. Hands consisting of deflectors, expensive sentries and specialist cards develop too slowly.",
+            "midgame": "Install a threatening destination ICE in the scoring remote and rez it in a legal window before relying on a redirect. Deflectors lead to the outermost rezzed ICE; without one, the Runner reaches the server behind its ICE. Reserve another two credits for Entrapment or Vortex. Establish City Surveillance and Response Team while retaining the money to protect them and score.",
+            "endgame": "Score when defense, advancement and redirect reserves fit together. Scored Data Fort Remapping can end one run. Badtimes costs four credits. Play it only against a tagged Runner with a real MU shortfall. Shock Treatment requires four tags when accessed. The tag package supports agenda scoring; the Runner can choose to pay City Surveillance."
           },
           "keyCards": [
             {
-              "cardId": 5,
-              "title": "Data Fort Remapping",
-              "role": "Carries remote scoring as a concrete deck line and should be saved for a suitable execution window."
+              "cardId": 6,
+              "title": "Superserum",
+              "role": "Three copies of a 3/2 agenda: scoring removes Virus counters and prevents the next two. It produces neither tags nor income."
+            },
+            {
+              "cardId": 14,
+              "title": "Entrapment",
+              "role": "Redirects to a chosen fort for another two credits. Prepare rezzed destination ICE first. Trapdoor and Vortex provide related routes."
             },
             {
               "cardId": 9,
               "title": "Baskerville",
-              "role": "Carries Rez-Reserve as a concrete deck line and should be kept for a suitable execution window."
+              "role": "An expensive redirect destination with net damage, a recurring-damage counter and end the run. Its trace gives a Baskerville counter, not a tag."
             },
             {
-              "cardId": 7,
-              "title": "Unlisted Research Lab",
-              "role": "Carries draw engine as a concrete deck line and should be saved for a suitable execution window."
+              "cardId": 23,
+              "title": "Indiscriminate Response Team",
+              "role": "Optional grip reshuffle after a successful run. City Surveillance makes the redraw cost credits or generate tags. Without that partner, the new grip can help the Runner."
             },
             {
-              "cardId": 26,
-              "title": "Self-Destruct",
-              "role": "Carries Ambush and Bluff as a concrete deck line and should be saved for a suitable execution window."
+              "cardId": 525,
+              "title": "City Surveillance",
+              "role": "Each active copy demands one credit or one tag for every Runner card drawn, including Response Team redraws. The Corp does not receive those credits."
             },
             {
-              "cardId": 8,
-              "title": "Theorem Proof",
-              "role": "Carries remote scoring as a concrete deck line and should be saved for a suitable execution window."
+              "cardId": 27,
+              "title": "Shock Treatment",
+              "role": "A single specialist slot: at four or more tags, accessing it trashes all hardware and two programs. Grip-reset tags can arise before that access."
             }
           ],
           "pilotingTips": [
-            "Before each move, check whether remote scoring still fits the current board or whether an additional line is better prepared.",
-            "Don't just rezz because you can; every expenditure should improve a specific access, tempo or score window."
+            "Budget expensive ICE against quiet breakers as well. Baskerville and Bolter Swarm receive their discount only after a Noisy breaker has already been used during the current run.",
+            "Jack Attack prevents jacking out for the rest of the run if its first subroutine resolves. Bolter Swarm alone does not prevent jacking out before the next encounter.",
+            "One active City Surveillance and one Response Team establish the package. Extra copies require space and protection; choose the optional grip reset deliberately.",
+            "Chance Observation follows an attempted run on the preceding Runner turn and can trace a tag for Badtimes during the Corp turn. Earlier Runner-turn tags may have been removed.",
+            "Puzzle is a temporary stop. Reclamation Project can recover it later; like the large Corporate Shuffle draw, this costs two actions.",
+            "London City Grid taxes Noisy breakers only at its fort. Self-Destruct sacrifices the other cards at its remote; compare the damage with the defense you would lose.",
+            "Bolter Swarm deals four net damage and prohibits breaking during the immediately following ICE encounter if that subroutine resolves. An intervening deflector consumes that next encounter.",
+            "Sterdroid costs three credits and trashes itself: strength 4 becomes 8 until turn end, while Deadeye stays at 0. The target ICE may be in another fort."
           ],
           "weaknesses": [
-            "If Data Fort Remapping and Baskerville fail or come too late, the deck loses part of its clearest line.",
-            "Multiple simultaneous main lines can disperse credits and actions. Decide for each turn which plan actually fits the current board."
+            "Only 15 ICE must cover centrals, the scoring remote and important assets. An unprepared deflector and Brain Drain dice rolls do not provide a reliable run stop.",
+            "City Surveillance and Response Team need to be established together and can be trashed on access. A paying Runner need not take tags; four tags for Shock Treatment are not guaranteed.",
+            "Baskerville and Bolter Swarm remain expensive without Noisy use. Sterdroid, traces and redirects compete with agenda scoring for the same credits.",
+            "Scoring Unlisted Research Lab increases mandatory draw. Watch HQ capacity and remaining R&D with Corporate Shuffle; several specialist cards in hand can delay setup."
           ]
         },
         "de": {
-          "summary": "Classic Corp - Superserum Control Grid setzt vor allem auf konkreten Flatline-Druck, Tag- und Trace-Bestrafung und eine geschützte Remote-Scorelinie. Ergänzend nutzt das Deck eine wiederholbare Draw-Engine, unsichere Remotes mit Ambush-Druck und frühe Rush-Scorefenster.",
-          "deckIdea": "Classic Corp - Superserum Control Grid verbindet konkreten Flatline-Druck, Tag- und Trace-Bestrafung und eine geschützte Remote-Scorelinie. Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
+          "summary": "Sperrbezirk wertet Agenden hinter bezahlbarem Schutz und lenkt Runs auf vorbereitete, gerezzte ICE um. Indiscriminate Response Team und City Surveillance ergänzen den Plan: Der Runner bezahlt für seine neu gezogene Hand oder nimmt Tags.",
+          "deckIdea": "Baue zuerst Einkommen und dauerhafte Run-Stopper auf. Ein geschützter Wertungs-Remote dient zugleich als Ziel für Entrapment, Trapdoor und Vortex. Baskerville, Deadeye oder Bolter Swarm machen die zusätzliche Begegnung unangenehm. Nach erfolgreichen Runs lässt das Response Team die Runnerhand neu ziehen; City Surveillance verlangt für jede Karte einen Credit oder einen Tag. Nutze den Geldverlust für ein Scorefenster und tatsächlich vorhandene Tags für Badtimes oder Shock Treatment. Noisy-Rabatte sind eine zusätzliche Ersparnis.",
           "gamePlan": {
-            "opening": "Sichere zuerst Economy, ein sinnvolles frühes ICE-Muster und eine Creditreserve. Achte besonders auf Data Fort Remapping und Baskerville, ohne dafür eine unausgewogene Starthand zu behalten.",
-            "midgame": "Halte Schadenskarten und Credits zusammen, damit Handdruck in eine glaubwürdige Flatline-Drohung mündet. Erzeuge Tags oder belastbare Tracefenster erst dann, wenn eine echte Bestrafung folgen kann. Errichte einen glaubwürdigen Scoring-Remote und lege Agendas erst aus, wenn Schutz und Folgezug zusammenpassen.",
-            "endgame": "Schließe über das sicherste reale Score- oder Flatlinefenster ab. Halte genug Reserve, damit der entscheidende Zug nicht an Rez-, Trace- oder Advancement-Kosten scheitert."
+            "opening": "Suche Night Shift oder BBS Whispering Campaign und einen günstigen dauerhaften Stopp wie Data Wall 2.0 oder Wall of Static. Keeper liefert für vier Credits einen Code-Gate-Stopp. Sichere HQ und R&D passend zur Bedrohung. Accounts Receivable benötigt fünf Credits Vorleistung. Reine Hände aus Umleitern, teuren Sentries und Spezialkarten bauen zu langsam auf.",
+            "midgame": "Installiere ein unangenehmes Ziel-ICE im Wertungs-Remote und rezze es im zulässigen Fenster, bevor du auf eine Umleitung dorthin vertraust. Die Umleiter führen zum äußersten gerezzten ICE; ohne gerezztes Ziel gelangt der Runner hinter die ICE zum Server. Halte für Entrapment und Vortex zusätzlich zwei Credits bereit. Baue City Surveillance und Response Team auf, wenn ihr Schutz und das nächste Wertungsfenster finanziert bleiben.",
+            "endgame": "Werte Agenden, sobald Verteidigung, Entwicklungskosten und Umleitungsreserve zusammenpassen. Data Fort Remapping kann nach der Wertung einmal einen Run beenden. Badtimes kostet vier Credits. Nutze es nur gegen einen getaggten Runner mit echtem MU-Überhang. Shock Treatment braucht vier Tags beim Zugriff. Die Taglinie ergänzt das Werten; der Runner kann City Surveillance auch bezahlen."
           },
           "keyCards": [
             {
-              "cardId": 5,
-              "title": "Data Fort Remapping",
-              "role": "Trägt Remote Scoring als konkrete Decklinie und sollte für ein passendes Umsetzungsfenster aufbewahrt werden."
+              "cardId": 6,
+              "title": "Superserum",
+              "role": "Dreifache 3/2-Agenda: Beim Werten verschwinden Virusmarker; die nächsten zwei werden verhindert. Sie erzeugt weder Tags noch Einkommen."
+            },
+            {
+              "cardId": 14,
+              "title": "Entrapment",
+              "role": "Lenkt für zwei weitere Credits zu einem gewählten Fort um. Bereite dort zuerst ein gerezztes Ziel-ICE vor. Trapdoor und Vortex ergänzen diese Funktion."
             },
             {
               "cardId": 9,
               "title": "Baskerville",
-              "role": "Trägt Rez-Reserve als konkrete Decklinie und sollte für ein passendes Umsetzungsfenster aufbewahrt werden."
+              "role": "Teures Umleitungsziel mit Netzschaden, einem eigenen Folgeschaden-Marker und Run-Ende. Sein Trace gibt einen Baskerville-Marker, keinen Tag."
             },
             {
-              "cardId": 7,
-              "title": "Unlisted Research Lab",
-              "role": "Trägt Draw-Engine als konkrete Decklinie und sollte für ein passendes Umsetzungsfenster aufbewahrt werden."
+              "cardId": 23,
+              "title": "Indiscriminate Response Team",
+              "role": "Optionale Handmischung nach einem erfolgreichen Run. Zusammen mit City Surveillance kostet das erneute Ziehen Credits oder erzeugt Tags. Ohne diese Verbindung kann die neue Hand dem Runner helfen."
             },
             {
-              "cardId": 26,
-              "title": "Self-Destruct",
-              "role": "Trägt Ambush und Bluff als konkrete Decklinie und sollte für ein passendes Umsetzungsfenster aufbewahrt werden."
+              "cardId": 525,
+              "title": "City Surveillance",
+              "role": "Jede aktive Kopie verlangt pro gezogener Runnerkarte einen Credit oder einen Tag. Das gilt auch für das Nachziehen durch Response Team; die Credits erhält die Corp nicht."
             },
             {
-              "cardId": 8,
-              "title": "Theorem Proof",
-              "role": "Trägt Remote Scoring als konkrete Decklinie und sollte für ein passendes Umsetzungsfenster aufbewahrt werden."
+              "cardId": 27,
+              "title": "Shock Treatment",
+              "role": "Ein einzelner Techslot: Bei mindestens vier Tags trasht der Zugriff alle Hardware und zwei Programme. Tags aus dem Handreset können noch vor dem Zugriff entstehen."
             }
           ],
           "pilotingTips": [
-            "Prüfe vor jedem Zug, ob Remote Scoring noch zum aktuellen Board passt oder eine Ergänzungslinie besser vorbereitet ist.",
-            "Rezze nicht nur, weil es möglich ist; jede Ausgabe soll ein konkretes Zugriffs-, Tempo- oder Scorefenster verbessern."
+            "Bezahle teure ICE auch gegen leise Breaker aus dem echten Vorrat. Baskerville und Bolter Swarm erhalten ihren Rabatt erst, wenn im laufenden Run bereits ein Noisy-Breaker benutzt wurde.",
+            "Jack Attacks aufgelöste erste Subroutine verbietet das Aussteigen für den restlichen Run. Bolter Swarm allein verhindert das Aussteigen vor der nächsten Begegnung nicht.",
+            "Eine aktive City Surveillance und ein Response Team reichen für den Aufbau. Weitere Kopien kosten Platz und Schutz; aktiviere die optionale Handmischung bewusst.",
+            "Chance Observation folgt einem Runversuch im letzten Runnerzug und kann einen Tag für Badtimes im eigenen Zug ertracen. Tags aus dem Runnerzug können vorher entfernt werden.",
+            "Puzzle ist ein temporärer Stopp. Reclamation Project kann es später zurückholen; der große Draw durch Corporate Shuffle kostet ebenso zwei Aktionen.",
+            "London City Grid besteuert Noisy-Breaker nur an seinem Fort. Self-Destruct opfert die übrigen Karten seines Remotes; rechne den Verteidigungsverlust gegen den Zugriffsschaden.",
+            "Bolter Swarm verursacht vier Netzschaden und macht die unmittelbar nächste ICE-Begegnung unbrechbar, wenn die entsprechende Subroutine aufgelöst wird. Ein Umleiter dazwischen verbraucht diese nächste Begegnung.",
+            "Sterdroid kostet drei Credits und sich selbst: Stärke 4 wird bis Zugende zu 8, Deadeyes Stärke 0 bleibt 0. Das Ziel-ICE darf in einem anderen Fort liegen."
           ],
           "weaknesses": [
-            "Fallen Data Fort Remapping und Baskerville aus oder kommen zu spät, verliert das Deck einen Teil seiner klarsten Linie.",
-            "Mehrere gleichzeitige Hauptlinien können Credits und Aktionen zerstreuen. Entscheide pro Zug, welcher Plan tatsächlich zum aktuellen Board passt."
+            "Nur 15 ICE müssen Zentralen, Wertungs-Remote und wichtige Assets schützen. Ein unvorbereiteter Umleiter und Brain Drains Würfelwurf ersetzen keinen zuverlässigen Run-Stopp.",
+            "City Surveillance und Response Team müssen gemeinsam aufgebaut werden und können beim Zugriff getrasht werden. Ein zahlender Runner muss keine Tags akzeptieren; vier Tags für Shock Treatment sind kein sicherer Ablauf.",
+            "Baskerville und Bolter Swarm bleiben ohne Noisy teuer. Sterdroid, Traces und Umleitungen konkurrieren mit Agendawertung um dieselbe Creditreserve.",
+            "Unlisted Research Lab erhöht nach der Wertung den Pflichtdraw. Achte mit Corporate Shuffle auf HQ-Kapazität und das verbleibende R&D; mehrere Spezialkarten auf der Hand können den Aufbau bremsen."
           ]
         }
       }
@@ -2450,36 +2476,48 @@
     },
     {
       "standardDeckId": "standard_corp_mp6g9eku",
-      "sourceDeckVersion": "1.2.0",
-      "sourceDeckHash": "standard-deck:8c5c6296",
-      "sourceAnalysisHash": "deck-analysis:cfadc01a",
-      "sourceAnalysisInputHash": "deck-analysis-input:71bd5bf5",
-      "reviewedAt": "2026-11-05",
+      "sourceDeckVersion": "1.3.0",
+      "sourceDeckHash": "standard-deck:1689c48f",
+      "sourceAnalysisHash": "deck-analysis:4f75722a",
+      "sourceAnalysisInputHash": "deck-analysis-input:373d1c30",
+      "reviewedAt": "2026-11-26",
       "analysis": {
         "primaryStrategyIds": [
           "corp.tag_trace_punish",
           "corp.remote_scoring",
-          "corp.rush_score"
+          "corp.asset_economy"
         ],
         "secondaryStrategyIds": [
+          "corp.rush_score",
+          "corp.ice_tax_glacier",
           "corp.damage_kill"
         ],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
         "en": {
-          "summary": "Use an affordable scoring remote and turn spare advancement into extra points with Project Babylon.",
-          "deckIdea": "Protect early scoring with cheap ICE. Project Babylon gives the deck an agenda that can yield extra points when the remote and the turn allow additional advancement.",
+          "summary": "Score early behind cheap ICE and use the proceeds to protect higher-value agendas.",
+          "deckIdea": "Filter, Data Wall and Quandary keep early rez costs low. Hunter and Data Raven can tag the Runner. A scored On-Call Solo Team can then spend clicks to deal meat damage.",
           "gamePlan": {
-            "opening": "Establish a small, affordable remote and keep enough income to rez its ICE.",
+            "opening": "Cover HQ and R&D while building an affordable scoring remote. Night Shift funds the next rez while drawing a card. An early Hostile Takeover pays five credits when scored.",
             "midgame": "Score the early window when the Runner cannot contest it. Advance Babylon further when the extra point and the additional exposure fit the position.",
-            "endgame": "Close with the safest funded agenda line. Use a tag and damage finish when the necessary pieces are already available."
+            "endgame": "Tycho Extension and a three-point agenda reach seven points together. Choose the scoring line you can protect and fund."
           },
           "keyCards": [
             {
               "cardId": 426,
               "title": "Project Babylon",
               "role": "Offers extra points from advancement beyond its scoring requirement."
+            },
+            {
+              "cardId": 432,
+              "title": "Tycho Extension",
+              "role": "Worth four points after four advancements. Give it the strongest remote you can afford."
+            },
+            {
+              "cardId": 578,
+              "title": "Red Herrings",
+              "role": "Adds five credits to the cost of stealing an agenda from its server. Use it where a steal would cost the most points."
             }
           ],
           "pilotingTips": [
@@ -2488,22 +2526,32 @@
           ],
           "weaknesses": [
             "Babylon can expose an agenda for longer if you seek its bonus.",
-            "A visible scoring route gives the Runner time to build the relevant breakers."
+            "Once the Runner has the matching breakers, cheap ICE layers may offer little protection. A stolen Tycho Extension gives the Runner four points."
           ]
         },
         "de": {
-          "summary": "Nutze ein bezahlbares Wertungs-Remote und verwandle freie Advancement-Aktionen mit Project Babylon in Zusatzpunkte.",
-          "deckIdea": "Günstiges ICE schützt frühe Wertungen. Project Babylon kann zusätzliche Punkte bringen, wenn das Remote und die verbleibenden Aktionen weiteres Advancement erlauben.",
+          "summary": "Sichere frühe Wertungen mit günstigem ICE und finanziere damit den Schutz der wertvolleren Agenden.",
+          "deckIdea": "Filter, Data Wall und Quandary halten die frühen Rez-Kosten niedrig. Hunter und Data Raven können Tags setzen. Ein gewertetes On-Call Solo Team kann dann für eine Aktion Fleischschaden verursachen.",
           "gamePlan": {
-            "opening": "Baue ein kleines, bezahlbares Remote und halte Einkommen für den Rez bereit.",
+            "opening": "Decke HQ und R&D ab, während du ein bezahlbares Wertungs-Remote aufbaust. Night Shift bringt Geld für den nächsten Rez und zieht eine Karte. Ein früh gewertetes Hostile Takeover bringt fünf Credits.",
             "midgame": "Nutze das frühe Wertungsfenster, wenn der Runner es nicht angreifen kann. Gib Babylon weitere Advancement-Marker, wenn der Zusatzpunkt die längere Angriffsfrist rechtfertigt.",
-            "endgame": "Schließe über die sicherste finanzierte Agendafolge ab. Nutze einen Tag- und Schadensabschluss, wenn die nötigen Bausteine schon bereitliegen."
+            "endgame": "Eine Tycho Extension und eine 3-Punkte-Agenda ergeben zusammen sieben Punkte. Wähle die Wertungsfolge, die du finanzieren und schützen kannst."
           },
           "keyCards": [
             {
               "cardId": 426,
               "title": "Project Babylon",
               "role": "Ermöglicht Zusatzpunkte durch Advancement über die Wertungsvoraussetzung hinaus."
+            },
+            {
+              "cardId": 432,
+              "title": "Tycho Extension",
+              "role": "Gibt bei vier Entwicklungsmarkern vier Punkte. Schütze sie im stärksten Remote, das du dir leisten kannst."
+            },
+            {
+              "cardId": 578,
+              "title": "Red Herrings",
+              "role": "Verteuert den Agendadiebstahl an seinem Server um fünf Credits. Setze es dort ein, wo ein Diebstahl die meisten Punkte kosten würde."
             }
           ],
           "pilotingTips": [
@@ -2512,7 +2560,7 @@
           ],
           "weaknesses": [
             "Babylon kann länger angreifbar bleiben, wenn du den Bonus vorbereitest.",
-            "Eine sichtbare Wertungsroute gibt dem Runner Zeit für die passenden Breaker."
+            "Sobald die passenden Breaker liegen, bieten günstige ICE-Schichten wenig Schutz. Eine gestohlene Tycho Extension bringt dem Runner vier Punkte."
           ]
         }
       }

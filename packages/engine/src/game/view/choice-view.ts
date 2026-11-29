@@ -44,6 +44,13 @@ export function visibleChoice(
         ? { sourceCardDefinitionId: choice.sourceCardDefinitionId }
         : {}),
       ...(choice.continuation ? { continuation: choice.continuation } : {}),
+      ...(choice.continuation?.family === "corp_scored_agenda_hq_shuffle"
+        ? {
+            hqAgendaShuffleCreditsPresentation: {
+              creditPerAgendaPoint: choice.continuation.creditPerAgendaPoint,
+            },
+          }
+        : {}),
       ...(choice.corpStartDrawQuote
         ? { corpStartDrawQuote: { ...choice.corpStartDrawQuote } }
         : {}),

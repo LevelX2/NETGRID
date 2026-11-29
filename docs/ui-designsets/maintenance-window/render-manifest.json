@@ -1,0 +1,1354 @@
+{
+  "schemaVersion": 1,
+  "setTitle": "Maintenance Window",
+  "draft": "0.2",
+  "illustrationMode": "generated",
+  "artworkManifest": "artwork/manifest.json",
+  "sourceRelativePath": "../../architecture/card-rules/wartungsfenster-pilot-card-designs.md",
+  "sourceSha256": "95ad6490b3ca0c3ea64c99a952eaab089a12db38e500d43e6a16d42be5a5d944",
+  "width": 756,
+  "height": 1056,
+  "physicalWidthMm": 63,
+  "physicalHeightMm": 88,
+  "cards": [
+    {
+      "id": "K1",
+      "title": "Contingency Reserve",
+      "family": "agenda",
+      "side": "corp",
+      "cost": 4,
+      "costLabel": "ADV",
+      "advancement": 4,
+      "strength": null,
+      "points": 2,
+      "trash": null,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": false,
+      "typeLabel": "Agenda",
+      "paragraphs": [
+        "Wenn du Contingency Reserve wertest, lege 3 Credits aus der Bank auf diese Agenda.",
+        "Du darfst diese Credits zum Bezahlen der Rezkosten deiner ICE verwenden."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "K1",
+        "title": "Contingency Reserve",
+        "literal": "Contingency bezeichnet einen möglichen, noch ungewissen Bedarf; eine contingency reserve ist die dafür bereitgehaltene Rücklage. Der Titel klingt nach einem nüchternen Konzernbeschluss und passt deshalb zu einer Agenda statt zu einem offensiven Programm.",
+        "effect": "Mit der Wertung wird die Rücklage bewilligt: Drei Credits liegen anschließend sichtbar auf der Agenda. Sie können Verteidigung finanzieren, werden aber nicht laufend neu verdient. Genau diese Endlichkeit unterscheidet eine Reserve von einer Einkommensquelle. Die Korp entscheidet erst beim konkreten ICE-Rez, wann sie die Rücklage wirklich braucht.",
+        "world": "Hostile Takeover und Corporate Downsizing verbinden bereits Unternehmensentscheidungen mit Geld und Agendapunkten. Contingency Reserve schließt an diese betriebswirtschaftliche Sprache an. Als Bildidee passt ein gesicherter Fonds in einem Konzernrechenzentrum; dafür wird keine neue Firma oder offizielle Hintergrundfigur erfunden.",
+        "motif": "Ein gesicherter Tresor mit drei goldenen Reservekartuschen vor der regennassen Konzernstadt.",
+        "references": [
+          "Hostile Takeover",
+          "Corporate Downsizing",
+          "Project Venice"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/k1-contingency-reserve.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "d0e5a298dcb76bbab189cc9b59f0983a72b42299d91ddbaf009d41d00fa71247",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Wenn du Contingency Reserve wertest,",
+            "y": 694
+          },
+          {
+            "text": "lege 3 Credits aus der Bank auf diese",
+            "y": 732.13
+          },
+          {
+            "text": "Agenda.",
+            "y": 770.26
+          },
+          {
+            "text": "Du darfst diese Credits zum Bezahlen",
+            "y": 822.65
+          },
+          {
+            "text": "der Rezkosten deiner ICE verwenden.",
+            "y": 860.78
+          }
+        ],
+        "bottom": 868.22,
+        "limit": 893
+      }
+    },
+    {
+      "id": "K2",
+      "title": "Boreas",
+      "family": "ice",
+      "side": "corp",
+      "cost": 3,
+      "costLabel": "REZ",
+      "advancement": null,
+      "strength": 1,
+      "points": null,
+      "trash": null,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": false,
+      "typeLabel": "ICE - Wall",
+      "paragraphs": [
+        "Solange Boreas das äußerste ICE seines Datenforts ist, hat Boreas +2 Stärke.",
+        "→ Beende den Run."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "K2",
+        "title": "Boreas",
+        "literal": "Boreas ist in der griechischen Mythologie die Verkörperung des Nordwinds. Der Name ruft Kälte, Anprall und eine schwer zu durchdringende äußere Grenze hervor. Er gibt dem ICE einen eigenen Charakter, ohne seinen Regeltext als Funktionsnamen zu wiederholen.",
+        "effect": "Der Bezug ist räumlich: An der äußersten Verteidigungslinie trifft der Runner auf den vollen kalten Gegenwind, also Stärke drei. Im Inneren ist Boreas abgeschirmt und besitzt nur Grundstärke eins. Dasselbe gilt jederzeit aus der sichtbaren Position heraus. Der Name soll keine Erinnerung an einen früheren Kälteschub oder eine erste Begegnung voraussetzen.",
+        "world": "Glacier, Iceberg, Snowbank und Wall of Ice zeigen bereits, dass Naturgewalten und Kältebilder zu ICE passen. Mythologische Wesen wie Cerberus und Galatea liefern eine zweite Namensverwandtschaft. Boreas verbindet beide Richtungen als neuer Codename eines Schutzprogramms.",
+        "motif": "Eine eisige, personifizierte Schutzwand; das Gesicht des Nordwinds wächst aus Glas und verwehten Kristallschichten.",
+        "references": [
+          "Glacier",
+          "Iceberg",
+          "Snowbank",
+          "Wall of Ice",
+          "Cerberus",
+          "Galatea"
+        ],
+        "sources": [
+          {
+            "label": "Getty CONA: Boreas",
+            "url": "https://www.getty.edu/cona/CONAIconographyRecord.aspx?iconid=901001826"
+          }
+        ]
+      },
+      "artwork": {
+        "file": "artwork/k2-boreas.jpg",
+        "width": 822,
+        "height": 1914,
+        "sha256": "08b9c4d22002a44786eb004b9c78a6ae5572bd9168d30dcc9b883cbf3f8ea89f",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 31,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Solange Boreas das",
+            "y": 259
+          },
+          {
+            "text": "äußerste ICE seines",
+            "y": 297.13
+          },
+          {
+            "text": "Datenforts ist, hat",
+            "y": 335.26
+          },
+          {
+            "text": "Boreas +2 Stärke.",
+            "y": 373.39
+          },
+          {
+            "text": "→ Beende den Run.",
+            "y": 425.78
+          }
+        ],
+        "bottom": 433.21999999999997,
+        "limit": 746
+      }
+    },
+    {
+      "id": "K3",
+      "title": "Sibyl",
+      "family": "ice",
+      "side": "corp",
+      "cost": 1,
+      "costLabel": "REZ",
+      "advancement": null,
+      "strength": 3,
+      "points": null,
+      "trash": null,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": false,
+      "typeLabel": "ICE - Code Gate",
+      "paragraphs": [
+        "→ Beende den Run, es sei denn, der Runner zahlt 2 Credits."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "K3",
+        "title": "Sibyl",
+        "literal": "Sibyl ist die englische Bezeichnung für eine Sibylle, eine Orakelgestalt. Die antike Erzählung von den sibyllinischen Büchern verbindet wertvolles Wissen ausdrücklich mit einem geforderten Preis. Diese Verbindung macht den Namen für eine Zugangshürde brauchbar.",
+        "effect": "Sibyl verlangt einen Preis für das Weiterkommen: zwei Credits bezahlen oder die Subroutine mit einem Breaker überwinden; sonst endet der Run. Die Zuordnung ist metaphorisch. Das ICE liest keine zukünftigen Karten und trifft keine Vorhersage. Sein Name steht hier für den kostenpflichtigen Zugang zu geschützter Erkenntnis.",
+        "world": "Riddler, Puzzle und Quandary benennen Code Gates als Fragen und geistige Hindernisse. Die mythologische Tonlage passt außerdem neben Namen wie Galatea oder Minotaur. Sibyl wirkt dadurch eher wie eine eigenständige Sicherheitsintelligenz als wie ein Verwaltungsformular. Unter den zwölf Namen ist dieser Bezug bewusst weniger wörtlich.",
+        "motif": "Eine bronzene und porzellanene Orakelgestalt über einem schmalen Datentor mit zwei bernsteinfarbenen Zahlungssiegeln.",
+        "references": [
+          "Riddler",
+          "Puzzle",
+          "Quandary",
+          "Galatea",
+          "Minotaur"
+        ],
+        "sources": [
+          {
+            "label": "Aulus Gellius, Attic Nights 1.19",
+            "url": "https://penelope.uchicago.edu/Thayer/e/roman/texts/gellius/1%2A.html#19"
+          }
+        ]
+      },
+      "artwork": {
+        "file": "artwork/k3-sibyl.jpg",
+        "width": 822,
+        "height": 1914,
+        "sha256": "6c6129930258015f47b93b173e4283721268616cd872ff70e49f11552fb94db6",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 31,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "→ Beende den Run,",
+            "y": 259
+          },
+          {
+            "text": "es sei denn, der",
+            "y": 297.13
+          },
+          {
+            "text": "Runner zahlt 2",
+            "y": 335.26
+          },
+          {
+            "text": "Credits.",
+            "y": 373.39
+          }
+        ],
+        "bottom": 380.83,
+        "limit": 746
+      }
+    },
+    {
+      "id": "K4",
+      "title": "Reserve Substation",
+      "family": "node",
+      "side": "corp",
+      "cost": 2,
+      "costLabel": "REZ",
+      "advancement": null,
+      "strength": null,
+      "points": null,
+      "trash": 3,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": true,
+      "typeLabel": "Node - Unique",
+      "paragraphs": [
+        "Wenn du Reserve Substation rezzst, lege 5 Credits aus der Bank auf diese Karte.",
+        "Du darfst diese Credits zum Bezahlen der Rezkosten deiner ICE verwenden.",
+        "Wenn keine Credits mehr auf Reserve Substation liegen, trashe diese Karte."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "K4",
+        "title": "Reserve Substation",
+        "literal": "Eine substation ist eine Umspann- oder Verteilerstation. Reserve Substation bezeichnet hier eine zusätzliche, begrenzt verfügbare Versorgungseinrichtung. Der Name beschreibt Infrastruktur im Hintergrund und passt damit zu einer Node.",
+        "effect": "Die fünf Credits sind als bereitgestelltes Versorgungsbudget für ICE-Rezkosten lesbar. Die Korp bezahlt zunächst die Inbetriebnahme und nutzt den Vorrat anschließend dort, wo Verteidigung aktiviert werden muss. Nach der letzten Einheit ist die Station aufgebraucht und wird getrasht. Die Karte erzeugt keinen laufenden Strom neuer Credits.",
+        "world": "Netrunner stellt Konzernverteidigung als Zusammenspiel von Servern, Einrichtungen, Personal und Geld dar. Government Contract, Investment Firm und die verschiedenen Campaigns übernehmen bereits unterstützende Rollen hinter den ICE. Die Substation ergänzt diese Welt um eine technische statt rein finanzielle Bildidee.",
+        "motif": "Eine industrielle Versorgungsstation mit fünf Reserveakkumulatoren und schweren Leitungen zu den Sicherheitsrechnern.",
+        "references": [
+          "Government Contract",
+          "Investment Firm",
+          "Braindance Campaign"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/k4-reserve-substation.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "cfe74e2285948bdaa3d784ad8d7492362fc00477d6730e5a929e41585dc9e53d",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Wenn du Reserve Substation rezzst, lege 5",
+            "y": 694
+          },
+          {
+            "text": "Credits aus der Bank auf diese Karte.",
+            "y": 732.13
+          },
+          {
+            "text": "Du darfst diese Credits zum Bezahlen der",
+            "y": 784.52
+          },
+          {
+            "text": "Rezkosten deiner ICE verwenden.",
+            "y": 822.65
+          },
+          {
+            "text": "Wenn keine Credits mehr auf Reserve",
+            "y": 875.04
+          },
+          {
+            "text": "Substation liegen, trashe diese Karte.",
+            "y": 913.17
+          }
+        ],
+        "bottom": 920.61,
+        "limit": 940
+      }
+    },
+    {
+      "id": "K5",
+      "title": "Pressure Valve",
+      "family": "upgrade",
+      "side": "corp",
+      "cost": 1,
+      "costLabel": "REZ",
+      "advancement": null,
+      "strength": null,
+      "points": null,
+      "trash": 2,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": true,
+      "typeLabel": "Upgrade - Unique",
+      "paragraphs": [
+        "1 Credit, trashe Pressure Valve: Das ICE auf diesem Datenfort, dem der Runner gerade begegnet, erhält bis zum Ende dieser Begegnung +2 Stärke."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "K5",
+        "title": "Pressure Valve",
+        "literal": "Pressure valve bedeutet Druckventil. Gemeint ist ein Bauteil, das ein belastetes System kurzfristig entlastet oder einen vorhandenen Strom gezielt umlenkt. Das Bild passt zu einem kleinen lokalen Upgrade statt zu einem ganzen Verteidigungsplan.",
+        "effect": "Unter Angriff wird eine letzte Schutzreserve in genau die aktuelle Begegnung geleitet. Das ICE erhält zwei Stärke; das Upgrade wird beim Einsatz verbraucht. Die Entlastung gehört zur Korp-Verteidigung. Der Titel behauptet keine dauerhafte Verstärkung und keinen wiederaufladbaren Motor. Der sichtbare Selbsttrash erklärt, warum der Vorteil einmalig bleibt.",
+        "world": "Sterdroid und die City Grids beeinflussen vorhandene ICE von einer zusätzlichen Einrichtung aus. Pressure Valve verwendet dieselbe Vorstellung einer technisch veränderbaren Schutzschicht, aber mit einem greifbaren Wartungsbauteil als Motiv. Das entspricht der Verbindung von Netzmetapher und körperlicher Technik in den klassischen Karten.",
+        "motif": "Ein rotes Notventil mit Messinstrument, Dampf und einer verbrauchten Sicherung im Leitungssystem.",
+        "references": [
+          "Sterdroid",
+          "Jerusalem City Grid",
+          "Data Masons"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/k5-pressure-valve.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "9b63ef6d8f306722fe572a4024ec13b80efce90683081ccec420d9724163eeca",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "1 Credit, trashe Pressure Valve: Das ICE",
+            "y": 694
+          },
+          {
+            "text": "auf diesem Datenfort, dem der Runner",
+            "y": 732.13
+          },
+          {
+            "text": "gerade begegnet, erhält bis zum Ende",
+            "y": 770.26
+          },
+          {
+            "text": "dieser Begegnung +2 Stärke.",
+            "y": 808.39
+          }
+        ],
+        "bottom": 815.83,
+        "limit": 940
+      }
+    },
+    {
+      "id": "K6",
+      "title": "Work Order",
+      "family": "operation",
+      "side": "corp",
+      "cost": 0,
+      "costLabel": "COST",
+      "advancement": null,
+      "strength": null,
+      "points": null,
+      "trash": null,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": false,
+      "typeLabel": "Operation",
+      "paragraphs": [
+        "Rezze ein installiertes, ungerezztes ICE unter deiner Kontrolle. Verringere die Rezkosten für diesen Rez um 3 Credits, mindestens auf 0."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "K6",
+        "title": "Work Order",
+        "literal": "Ein work order ist ein konkreter Arbeitsauftrag an eine zuständige Stelle. Der Titel gehört zur sachlichen Sprache eines Konzerns und passt daher zu einer Operation. Er bezeichnet eine jetzt veranlasste Maßnahme.",
+        "effect": "Die Operation nimmt ein bereits installiertes ICE sofort in Betrieb und reduziert den dafür nötigen Creditaufwand. Nach der Auflösung ist der Auftrag erledigt. Es bleibt kein Termin für den nächsten Zug offen. Die gesparte Summe ist ein günstiger ausgeführter Auftrag und keine allgemeine Auszahlung.",
+        "world": "Rent-to-Own Contract und Emergency Rig zeigen bereits, wie Beschaffung, technische Arbeit und Finanzierung das Rezzen beeinflussen. Work Order fügt sich als kurze, ordentliche Wartungsmaßnahme ein. Die Korp gewinnt Effizienz und gibt im Gegenzug die verdeckte ICE-Identität früher preis.",
+        "motif": "Eine Wartungstechnikerin nimmt mit Arbeits-Tablet und Serviceschalter einen Sicherheitsrechner in Betrieb.",
+        "references": [
+          "Rent-to-Own Contract",
+          "Emergency Rig",
+          "Night Shift"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/k6-work-order.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "ba9b769d2972ba66204292a5eb425582dee70b89f1397caf040d3aff13c0e085",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Rezze ein installiertes, ungerezztes ICE",
+            "y": 694
+          },
+          {
+            "text": "unter deiner Kontrolle. Verringere die",
+            "y": 732.13
+          },
+          {
+            "text": "Rezkosten für diesen Rez um 3 Credits,",
+            "y": 770.26
+          },
+          {
+            "text": "mindestens auf 0.",
+            "y": 808.39
+          }
+        ],
+        "bottom": 815.83,
+        "limit": 977
+      }
+    },
+    {
+      "id": "R1",
+      "title": "Lattice",
+      "family": "icebreaker",
+      "side": "runner",
+      "cost": 3,
+      "costLabel": "COST",
+      "advancement": null,
+      "strength": 1,
+      "points": null,
+      "trash": null,
+      "mu": 1,
+      "memoryBonus": null,
+      "unique": false,
+      "typeLabel": "Program - Icebreaker - 1 MU",
+      "paragraphs": [
+        "1 Credit: Brich eine Code-Gate-Subroutine.",
+        "2 Credits: +3 Stärke für die aktuelle Begegnung."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "R1",
+        "title": "Lattice",
+        "literal": "Lattice bedeutet Gitter oder Gitterstruktur. In einer technischen Bildsprache steht es für geordnete Verbindungen und wiederholbare Schritte. Der Name passt zu einem Programm, das ein Code Gate strukturiert zerlegt.",
+        "effect": "Die Stärke steigt in festen Dreierschritten für zwei Credits. Das ist als Aufbau eines tragfähigen Gitters lesbar. Einzelne Subroutinen werden anschließend getrennt für je einen Credit gebrochen. Der Name soll diese systematische Arbeitsweise vermitteln, ohne einen universell überlegenen oder kostenlosen Breaker zu versprechen.",
+        "world": "Codecracker und Skeleton Passkeys verwenden bereits unterschiedliche Bilder für den Zugang zu geschütztem Code. Lattice ergänzt die Werkzeugsprache durch ein mathematisch-technisches Motiv. Es klingt nach einem benannten Runner-Programm, nicht nach einer neuen Fraktion oder einer offiziellen künstlichen Person.",
+        "motif": "Ein goldenes räumliches Gitter entfaltet einen Weg durch die verschachtelten Ebenen eines blauen Datentors.",
+        "references": [
+          "Codecracker",
+          "Skeleton Passkeys",
+          "Wizard’s Book"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/r1-lattice.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "3640c36149c8d70f0b8f9f2ade9a1c5f2419282655ba4c80022daf72e72b54f7",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "1 Credit: Brich eine Code-Gate-Subroutine.",
+            "y": 694
+          },
+          {
+            "text": "2 Credits: +3 Stärke für die aktuelle",
+            "y": 746.39
+          },
+          {
+            "text": "Begegnung.",
+            "y": 784.52
+          }
+        ],
+        "bottom": 791.96,
+        "limit": 893
+      }
+    },
+    {
+      "id": "R2",
+      "title": "Faultline",
+      "family": "program",
+      "side": "runner",
+      "cost": 2,
+      "costLabel": "COST",
+      "advancement": null,
+      "strength": null,
+      "points": null,
+      "trash": null,
+      "mu": 1,
+      "memoryBonus": null,
+      "unique": false,
+      "typeLabel": "Program - 1 MU",
+      "paragraphs": [
+        "Trashe Faultline: Das ICE, dem du gerade begegnest, erhält bis zum Ende dieser Begegnung −3 Stärke."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "R2",
+        "title": "Faultline",
+        "literal": "Eine fault line ist eine Bruch- oder Störungslinie. Der Begriff bezeichnet eine vorhandene Schwäche, an der Belastung besonders wirksam wird. Auf ein Sicherheitsprogramm übertragen ist das ein passendes Bild für einen gezielt genutzten Exploit.",
+        "effect": "Faultline senkt die Stärke des aktuellen ICE um drei und verbraucht sich dabei selbst. Es bricht keine Subroutine eigenständig. Der eigentliche Breaker nutzt den geöffneten Schwachpunkt. Nach dieser Begegnung ist das kurze Angriffsfenster wieder geschlossen; eine dauerhafte Beschädigung muss nicht nachgehalten werden.",
+        "world": "Clown und Lockjaw unterstützen vorhandene Breaker, statt selbst jede Schutzroutine zu überwinden. Gleichzeitig machen Namen wie Fragmentation Storm oder Neural Blade die digitale Auseinandersetzung körperlich vorstellbar. Faultline verbindet beide Richtungen: ein Unterstützungsprogramm mit einem klaren Bruchbild.",
+        "motif": "Ein ausbrennendes Angriffsmodul öffnet eine leuchtende Bruchlinie in einer dunklen virtuellen Schutzschicht.",
+        "references": [
+          "Clown",
+          "Lockjaw",
+          "Fragmentation Storm",
+          "Neural Blade"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/r2-faultline.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "0a700f490df30b9bd75070ebc507c9efbd76369480334fa60849d233bccd937b",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Trashe Faultline: Das ICE, dem du gerade",
+            "y": 694
+          },
+          {
+            "text": "begegnest, erhält bis zum Ende dieser",
+            "y": 732.13
+          },
+          {
+            "text": "Begegnung −3 Stärke.",
+            "y": 770.26
+          }
+        ],
+        "bottom": 777.7,
+        "limit": 977
+      }
+    },
+    {
+      "id": "R3",
+      "title": "Buffer Core",
+      "family": "hardware",
+      "side": "runner",
+      "cost": 3,
+      "costLabel": "COST",
+      "advancement": null,
+      "strength": null,
+      "points": null,
+      "trash": null,
+      "mu": null,
+      "memoryBonus": 1,
+      "unique": false,
+      "typeLabel": "Hardware - +1 MU",
+      "paragraphs": [
+        "Du hast +1 MU.",
+        "Wenn du Buffer Core installierst, lege 3 Credits aus der Bank darauf.",
+        "Du darfst diese Credits zum Bezahlen der Fähigkeiten deiner Icebreaker verwenden."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "R3",
+        "title": "Buffer Core",
+        "literal": "Buffer steht für einen Puffer, core für einen technischen Kern oder ein zentrales Modul. Zusammen klingt der Titel nach einem kompakten Hardwarebauteil, das Kapazität und eine kleine Arbeitsreserve bereitstellt.",
+        "effect": "Die zusätzliche MU stellt die dauerhafte Kapazität dar. Die drei Credits sind der endliche Puffer für Breaker-Fähigkeiten. Nach dessen Verbrauch bleibt das Modul als Speichererweiterung nutzbar. Der Name passt damit zu beiden verbundenen Funktionen, ohne eine automatische Wiederaufladung anzudeuten.",
+        "world": "WuTech Mem Chip, Parraline 5750 und Cortical Cybermodem behandeln das Runner-Rig als modular erweiterbare Technik. Buffer Core bleibt in dieser handfesten Hardwarewelt. Es ist kein neu eingeführtes Spezialgeldsystem; die sichtbaren Credits auf dem Modul zeigen einfach die verbleibende Reserve.",
+        "motif": "Ein geöffnetes Speichermodul mit drei Reserveelementen und blauen Speicherbänken auf einer abgenutzten Werkbank.",
+        "references": [
+          "WuTech Mem Chip",
+          "Parraline 5750",
+          "Cortical Cybermodem"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/r3-buffer-core.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "e6899446c62bafc9dfd019048e7fddd3bb28d8d2de3faeed70c96a06d3147ab3",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Du hast +1 MU.",
+            "y": 694
+          },
+          {
+            "text": "Wenn du Buffer Core installierst, lege 3",
+            "y": 746.39
+          },
+          {
+            "text": "Credits aus der Bank darauf.",
+            "y": 784.52
+          },
+          {
+            "text": "Du darfst diese Credits zum Bezahlen der",
+            "y": 836.91
+          },
+          {
+            "text": "Fähigkeiten deiner Icebreaker verwenden.",
+            "y": 875.04
+          }
+        ],
+        "bottom": 882.48,
+        "limit": 977
+      }
+    },
+    {
+      "id": "R4",
+      "title": "Rig Doctor",
+      "family": "resource",
+      "side": "runner",
+      "cost": 2,
+      "costLabel": "COST",
+      "advancement": null,
+      "strength": null,
+      "points": null,
+      "trash": null,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": true,
+      "typeLabel": "Resource - Unique",
+      "paragraphs": [
+        "Die Installationskosten von Programmen, die du aus deiner Hand installierst, sind um 1 Credit reduziert, mindestens auf 0."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "R4",
+        "title": "Rig Doctor",
+        "literal": "Rig bezeichnet hier die technische Ausrüstung des Runners. Doctor ist die umgangssprachliche Bezeichnung für jemanden, der diese Ausrüstung zuverlässig zum Laufen bringt. Gemeint ist Werkstattkompetenz, keine medizinische Behandlung.",
+        "effect": "Ein dauerhaft erreichbarer Spezialist erleichtert die Installation von Programmen aus der Hand. Der eine Credit Rabatt entsteht bei der gerade ausgeführten Arbeit; es gibt weder einen Auftrag für später noch ein Nutzungslimit pro Zug. Einzigartigkeit hält die Person oder Dienstleistung als einzelne Unterstützung lesbar.",
+        "world": "Crash Everett, Inventive Fixer und The Shell Traders zeigen, dass Kontakte und technische Helfer Teil der Runner-Ressourcen sind. Rig Doctor ergänzt diese soziale Seite des Spiels. Die Karte hilft alten Programmen ebenso wie den neuen Entwürfen und behauptet keine Zugehörigkeit zu einer erfundenen offiziellen Organisation.",
+        "motif": "Eine erfahrene Technikerin mit kybernetischem Auge setzt in ihrer Werkstatt ein Programmmodul in ein geöffnetes Runner-Rig ein.",
+        "references": [
+          "Crash Everett, Inventive Fixer",
+          "The Shell Traders",
+          "Hijack"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/r4-rig-doctor.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "adbb7c47420dbe126068f72b0f0ef084b520d8ecfe4f47fa701cb7a4e9f357f9",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Die Installationskosten von Programmen,",
+            "y": 694
+          },
+          {
+            "text": "die du aus deiner Hand installierst, sind um",
+            "y": 732.13
+          },
+          {
+            "text": "1 Credit reduziert, mindestens auf 0.",
+            "y": 770.26
+          }
+        ],
+        "bottom": 777.7,
+        "limit": 977
+      }
+    },
+    {
+      "id": "R5",
+      "title": "Crosswire",
+      "family": "prep",
+      "side": "runner",
+      "cost": 2,
+      "costLabel": "COST",
+      "advancement": null,
+      "strength": null,
+      "points": null,
+      "trash": null,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": false,
+      "typeLabel": "Prep",
+      "paragraphs": [
+        "Führe einen Run durch. Während dieses Runs begegnest du jedem ICE mit um 1 verminderter Stärke."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "R5",
+        "title": "Crosswire",
+        "literal": "Crosswire weckt das Bild gekreuzter oder falsch verbundener Leitungen. Es klingt nach einem kurzen technischen Eingriff, der die normale Zusammenarbeit eines Systems stört. Der Name passt zu einer Prep, die einen Angriff vorbereitet und zugleich ausführt.",
+        "effect": "Für den laufenden Run verlieren alle angetroffenen ICE einen Stärkepunkt. Die Störung wirkt also durch die angegriffene Verteidigung, ohne ein einzelnes ICE vorher benennen zu müssen. Mit dem Ende dieses Runs endet auch die Fehlverdrahtung. Weder ein zweiter Erfolg noch eine spätere Zahlung muss erinnert werden.",
+        "world": "Inside Job, Running Interference und Demolition Run benennen konkrete Eingriffe während eines Angriffs. Crosswire steht in derselben aktiven Sprache. Das Kabelmotiv passt zugleich zu den körperlichen Interfaces und improvisierten technischen Mitteln der klassischen Netrunner-Bilder.",
+        "motif": "Eine behandschuhte Hand kreuzt Signalleitungen in einem Verteiler; ein Funke und gestörte Anzeigeformen zeigen den Eingriff.",
+        "references": [
+          "Inside Job",
+          "Running Interference",
+          "Demolition Run"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/r5-crosswire.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "944df022c3dbbc1e2505c7291aa3578045180a5511821f228b78b298bdaf77df",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Führe einen Run durch. Während dieses",
+            "y": 694
+          },
+          {
+            "text": "Runs begegnest du jedem ICE mit um 1",
+            "y": 732.13
+          },
+          {
+            "text": "verminderter Stärke.",
+            "y": 770.26
+          }
+        ],
+        "bottom": 777.7,
+        "limit": 977
+      }
+    },
+    {
+      "id": "R6",
+      "title": "Cashout",
+      "family": "prep",
+      "side": "runner",
+      "cost": 1,
+      "costLabel": "COST",
+      "advancement": null,
+      "strength": null,
+      "points": null,
+      "trash": null,
+      "mu": null,
+      "memoryBonus": null,
+      "unique": false,
+      "typeLabel": "Prep",
+      "paragraphs": [
+        "Wenn du Cashout spielst, entferne die Karte aus dem Spiel.",
+        "Führe einen Run auf HQ oder R&D durch.",
+        "Ist dieser Run auf HQ oder R&D erfolgreich, darfst du, bevor auf Karten zugegriffen wird, stattdessen auf sämtliche Zugriffe dieses Runs verzichten und 4 Credits erhalten."
+      ],
+      "draft": "0.2",
+      "note": {
+        "id": "R6",
+        "title": "Cashout",
+        "literal": "Cashout bezeichnet das Auszahlen oder Mitnehmen eines Geldwerts. Der Titel benennt damit eine bewusste Verwertung einer Gelegenheit. Er ist kurz, direkt und als Name eines finanziell motivierten Runner-Eingriffs verständlich.",
+        "effect": "Nach dem erfolgreichen Zentralrun kann der Runner die Gelegenheit in vier Credits verwandeln und auf sämtliche Zugriffe verzichten. Alternativ bleiben die normalen Zugriffe möglich. Diese Wahl fällt vor dem ersten Blick auf eine Karte. Die Entfernung aus dem Spiel macht die einmalig genutzte Auszahlungsgelegenheit sichtbar endgültig.",
+        "world": "Edited Shipping Manifests verbindet bereits einen erfolgreichen HQ-Run mit finanzieller Verwertung statt Zugriff. Cashout schließt an diese Form der Runner-Ökonomie an, zahlt aber weniger und gibt keinen Tag. Die Karte passt zur Beschaffung von Mitteln für weitere Runs, ohne Agendapunkte in Geld umzudeuten.",
+        "motif": "Ein Runner entnimmt einem Auszahlungsterminal einen Creditstick; vier Kontrolllichter leuchten im Regen der Servicegasse.",
+        "references": [
+          "Edited Shipping Manifests",
+          "Livewire’s Contacts",
+          "Score!"
+        ],
+        "sources": []
+      },
+      "artwork": {
+        "file": "artwork/r6-cashout.jpg",
+        "width": 1448,
+        "height": 1086,
+        "sha256": "bf3ebd784978a5a52c2f308075e0b53efe0dfbb1ea22a3fee064f6a1619e0049",
+        "fit": "xMidYMid slice"
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "Wenn du Cashout spielst, entferne die",
+            "y": 694
+          },
+          {
+            "text": "Karte aus dem Spiel.",
+            "y": 732.13
+          },
+          {
+            "text": "Führe einen Run auf HQ oder R&D durch.",
+            "y": 784.52
+          },
+          {
+            "text": "Ist dieser Run auf HQ oder R&D erfolgreich,",
+            "y": 836.91
+          },
+          {
+            "text": "darfst du, bevor auf Karten zugegriffen wird,",
+            "y": 875.04
+          },
+          {
+            "text": "stattdessen auf sämtliche Zugriffe dieses",
+            "y": 913.17
+          },
+          {
+            "text": "Runs verzichten und 4 Credits erhalten.",
+            "y": 951.3
+          }
+        ],
+        "bottom": 958.74,
+        "limit": 977
+      }
+    }
+  ],
+  "templates": [
+    {
+      "family": "agenda",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 103,
+          "y": 645,
+          "width": 572,
+          "max": 33
+        },
+        "rules": {
+          "x": 103,
+          "y": 694,
+          "width": 567,
+          "bottom": 893,
+          "max": 31,
+          "min": 28,
+          "color": "#182b28"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 893
+      }
+    },
+    {
+      "family": "ice",
+      "geometry": {
+        "art": {
+          "x": 366,
+          "y": 42,
+          "w": 350,
+          "h": 964
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 66,
+          "y": 198,
+          "width": 280,
+          "max": 31
+        },
+        "rules": {
+          "x": 65,
+          "y": 259,
+          "width": 281,
+          "bottom": 746,
+          "max": 31,
+          "min": 28,
+          "color": "#152f2b"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 31,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 259
+          },
+          {
+            "text": "EFFECTS AND",
+            "y": 311.39
+          },
+          {
+            "text": "SUBROUTINES",
+            "y": 349.52
+          }
+        ],
+        "bottom": 356.96,
+        "limit": 746
+      }
+    },
+    {
+      "family": "node",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 70,
+          "y": 645,
+          "width": 610,
+          "max": 33
+        },
+        "rules": {
+          "x": 72,
+          "y": 694,
+          "width": 606,
+          "bottom": 940,
+          "max": 31,
+          "min": 28,
+          "color": "#1c3021"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 940
+      }
+    },
+    {
+      "family": "upgrade",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 70,
+          "y": 645,
+          "width": 610,
+          "max": 33
+        },
+        "rules": {
+          "x": 72,
+          "y": 694,
+          "width": 606,
+          "bottom": 940,
+          "max": 31,
+          "min": 28,
+          "color": "#33291c"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 940
+      }
+    },
+    {
+      "family": "operation",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 70,
+          "y": 645,
+          "width": 610,
+          "max": 33
+        },
+        "rules": {
+          "x": 72,
+          "y": 694,
+          "width": 606,
+          "bottom": 977,
+          "max": 31,
+          "min": 28,
+          "color": "#2a2532"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 977
+      }
+    },
+    {
+      "family": "program",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 70,
+          "y": 645,
+          "width": 610,
+          "max": 33
+        },
+        "rules": {
+          "x": 72,
+          "y": 694,
+          "width": 606,
+          "bottom": 977,
+          "max": 31,
+          "min": 28,
+          "color": "#c4e7ac"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 977
+      }
+    },
+    {
+      "family": "icebreaker",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 70,
+          "y": 645,
+          "width": 610,
+          "max": 33
+        },
+        "rules": {
+          "x": 72,
+          "y": 694,
+          "width": 606,
+          "bottom": 893,
+          "max": 31,
+          "min": 28,
+          "color": "#c4e7ac"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 893
+      }
+    },
+    {
+      "family": "hardware",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 70,
+          "y": 645,
+          "width": 610,
+          "max": 33
+        },
+        "rules": {
+          "x": 72,
+          "y": 694,
+          "width": 606,
+          "bottom": 977,
+          "max": 31,
+          "min": 28,
+          "color": "#c7e7a3"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 977
+      }
+    },
+    {
+      "family": "resource",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 70,
+          "y": 645,
+          "width": 610,
+          "max": 33
+        },
+        "rules": {
+          "x": 72,
+          "y": 694,
+          "width": 606,
+          "bottom": 977,
+          "max": 31,
+          "min": 28,
+          "color": "#c5e5ac"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 977
+      }
+    },
+    {
+      "family": "prep",
+      "geometry": {
+        "art": {
+          "x": 40,
+          "y": 42,
+          "w": 676,
+          "h": 528
+        },
+        "title": {
+          "x": 54,
+          "y": 98,
+          "width": 514,
+          "max": 57,
+          "min": 38
+        },
+        "type": {
+          "x": 70,
+          "y": 645,
+          "width": 610,
+          "max": 33
+        },
+        "rules": {
+          "x": 72,
+          "y": 694,
+          "width": 606,
+          "bottom": 977,
+          "max": 31,
+          "min": 28,
+          "color": "#c9e8aa"
+        }
+      },
+      "layout": {
+        "titleFont": 57,
+        "typeFont": 33,
+        "ruleFont": 31,
+        "lines": [
+          {
+            "text": "RULES TEXT",
+            "y": 694
+          },
+          {
+            "text": "EFFECTS AND SUBROUTINES",
+            "y": 746.39
+          }
+        ],
+        "bottom": 753.83,
+        "limit": 977
+      }
+    }
+  ]
+}

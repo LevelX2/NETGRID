@@ -26,6 +26,11 @@ Karten-Einstellungshooks. Gemeinsame Darstellungsdefaults liegen in
 `apps/web/features/settings/settings-model.ts`; Replay und Kartenkontexte
 verwenden dieselben Vorgaben. Die Browserwerte werden pro Origin gespeichert.
 
+Die Kartengröße „Archive“ steuert den gesamten Archivbereich einschließlich
+abgelegter Karten, ICE-Karten und leerer Root-/ICE-Platzhalter. Das gilt für
+beide Spielerseiten im aktiven Spiel und im Replay. Die übrigen Serverbereiche
+verwenden für Root und ICE weiterhin „Spielfeld/Remotes“.
+
 „Kopfzeile fixieren“ steuert die Kopfzeile. Ein sichtbarer Spielstandsstreifen
 bleibt beim Scrollen direkt darunter oder übernimmt den oberen Rand, sobald
 die unfixierte Kopfzeile wegscrollt. Das gilt für das aktive Spiel und Replays.

@@ -1,9 +1,9 @@
 # UI-Designsets
 
-Stand: 2026-10-11
+Stand: 2026-11-27
 
-Dieser Bereich enthält die weiterhin benötigte NETGRID-Markenrichtung unter
-`branding/`. Die früheren UI-Mockups und ihre Realismusprüfung wurden auf
+Dieser Bereich enthält die NETGRID-Markenrichtung unter `branding/` und
+aktive Kartenstudien. Die früheren UI-Mockups und ihre Realismusprüfung wurden auf
 Nutzerwunsch entfernt. Die aktuelle Oberfläche und ihr
 [Strukturguide](../architecture/ui/ui-structure-guide.md) sind der Einstieg für
 UI-Arbeit. Historische Entwürfe bleiben über Git nachvollziehbar.
@@ -22,3 +22,9 @@ UI-Arbeit. Historische Entwürfe bleiben über Git nachvollziehbar.
 - [Vorläufige Branding-Entscheidung](branding/BRANDING_DECISION.md)
 - [Ausgewählter NETGRID-Lockup](branding/selected-netgrid/netgrid-lockup-selected.png)
 - [Aktuelles rechtes Kachel-Icon](branding/selected-netgrid/netgrid-icon-right-tile-redraw-v2.svg)
+
+## Kartenstudien
+
+- [Maintenance Window Kartenmuster](maintenance-window/README.md): zehn eigene
+  Rahmen, zwölf gesetzte Pilotkarten, Druckbogen und Erläuterungen zu Namen,
+  Effekten und Bezügen zum bestehenden Kartenpool. Reine Entwurfsartefakte.
