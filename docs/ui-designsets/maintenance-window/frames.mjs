@@ -1,5 +1,8 @@
 // Own vector study frames. No imported card imagery or official frame assets.
-import { frameRuleSymbolSvg } from "../../../scripts/lib/card-rule-symbols.mjs";
+import {
+  frameRuleSymbolSvg,
+  trashSymbolSvg,
+} from "../../../scripts/lib/card-rule-symbols.mjs";
 
 export const WIDTH = 756;
 export const HEIGHT = 1056;
@@ -177,13 +180,7 @@ function badge(x, y, label, value, id, round = true) {
 }
 
 function trashBadge(x, y, value) {
-  return `<g transform="translate(${x} ${y})" fill="none" stroke="#203b2e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M-10 -31v-6h20v6"/>
-    <path d="M-30 -27h60" stroke-width="5"/>
-    <path d="M-25 -22l4 51q0 4 5 4h32q5 0 5-4l4-51Z" fill="#dce4c6"/>
-    <path d="M-18 -15l2 35M18 -15l-2 35" stroke="#9eae8c" stroke-width="2"/>
-    <text x="0" y="20" text-anchor="middle" fill="#152e21" stroke="none" font-family="Impact,Arial Narrow,Arial" font-size="42">${xml(value)}</text>
-  </g>`;
+  return trashSymbolSvg(x - 35, y - 37, 70, { value });
 }
 
 function fieldLayer(card, layout, id, p, mode) {

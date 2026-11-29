@@ -195,7 +195,9 @@ for (const revision of revisions) {
       rulesText: text.rulesText,
       ruleGroups: text.rulesText
         .split(/\n\s*\n/)
-        .map((p) => ruleTextGroups(p.replace(/\n/g, " "))),
+        .map((p) =>
+          ruleTextGroups(p.replace(/\n/g, " "), { cardTitle: text.title }),
+        ),
       draft: `${snapshot.setProject.project.setRevision}`,
       geometry: geometry(family),
     });
@@ -287,12 +289,14 @@ try {
               ? width(item.text, "Arial", font)
               : item.symbol === "action"
                 ? ((item.amount * 78) / 64) * size
-                : (item.amount > 1
-                    ? String(item.amount).length * 0.78 * 0.58 +
-                      0.42 +
-                      0.92 +
-                      0.08
-                    : 1.02) * size;
+                : item.symbol === "trash"
+                  ? size
+                  : (item.amount > 1
+                      ? String(item.amount).length * 0.78 * 0.58 +
+                        0.42 +
+                        0.92 +
+                        0.08
+                      : 1.02) * size;
           const groupWidth = (group) =>
               group.items.reduce((n, item) => n + itemWidth(item), 0),
             space = width(" ", "Arial", font);
