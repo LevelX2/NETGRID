@@ -39,6 +39,51 @@ function event(
 }
 
 describe("semantic chronicle localization", () => {
+  it.each(["de", "en", "fr"] as const)(
+    "reports scoring before the HQ choice and its result only after confirmation in %s",
+    (locale) => {
+      const t = translate(locale);
+      const context = {
+        translate: t,
+        cardPresentationsById: { 406: { title: "Corporate Downsizing" } },
+      };
+      const scored = event("score_agenda", {
+        actor: "corp",
+        cardDefinitionId: 406,
+        agendaPoints: 2,
+        hiddenZoneBarrier: true,
+        hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits_choice",
+      });
+      const scoredItem = formatChronicleEvent(scored, "corp", context);
+      expect(scoredItem.title).toBe(
+        t("event.agendaScored", {
+          subject: t("actor.you"),
+          card: "Corporate Downsizing",
+        }),
+      );
+      expect(scoredItem.title).not.toMatch(/unbekannt|unknown|inconnu/);
+
+      for (const count of [0, 2]) {
+        const resolved = event("resolve_choice", {
+          actor: "corp",
+          sourceDefinitionId: 406,
+          hiddenZoneBarrier: true,
+          hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits",
+          shownCount: count,
+          shuffledIntoRndCount: count,
+          combinedAgendaPoints: count * 2,
+          gainedCredits: count * 4,
+        });
+        const item = formatChronicleEvent(resolved, "corp", context);
+        expect(item.title).toContain(String(count * 4));
+        expect(item.title).toContain("R&D");
+        expect(item.title).not.toBe(scoredItem.title);
+        expect(item.title).not.toMatch(/unbekannt|unknown|inconnu/);
+        expect(shouldSuppressChronicleEventItem(resolved)).toBe(false);
+      }
+    },
+  );
+
   it.each([
     ["de", "ICE 2", "würfelt 1", "Run beendet"],
     ["en", "ICE 2", "rolls 1", "run ended"],

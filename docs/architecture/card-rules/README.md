@@ -19,3 +19,21 @@ in CardSpec, Regressionen und aktuelle Fachverträge entfernt.
 ## Regel
 
 Diese Dokumente beschreiben Regeln, Gates und Architekturgrenzen. Kartenpromotionen und Releasefreigaben bleiben an konkrete Releaseartefakte, Datenänderungen und Tests gebunden.
+
+## Entwurfsgrundlagen
+
+- [Kriterien und Vorgehen für eigene Erweiterungssets](custom-expansion-design-framework.md):
+  Vorschlag für Setzuschnitt, Kartendesign, Mechanikpilot und Balancing;
+  keine bestehende Karten- oder Mechanikfreigabe.
+- [Maintenance Window Pilotkarten](wartungsfenster-pilot-card-designs.md):
+  zwölf englisch benannte Entwürfe mit deutschen Regeltexten, Werten und
+  Vergleichskarten als Grundlage der Layout- und Druckstudie. Der
+  [Laufzeitvertrag](maintenance-window-pilot-contract.md) führt den spielbaren
+  Kartenstand.
+- [Maintenance Window: Redline und Override](maintenance-window-redline-failsafe-card-concepts.md):
+  zwölf zusätzliche Funktionsentwürfe mit Grundfunktion, Leistungsspitze,
+  Ausfall und Reparatur; unterschiedliche Ausgestaltung für Runner und Korp,
+  zur Beurteilung vor Bildern, Kartenlayouts und Umsetzung.
+- [Maintenance Window Kartenmuster](../../ui-designsets/maintenance-window/README.md):
+  wiederverwendbare Rahmen und gesetzte Karten zur visuellen Beurteilung,
+  mit Namens- und Motivbegründungen.

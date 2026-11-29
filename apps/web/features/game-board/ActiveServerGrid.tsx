@@ -25,10 +25,14 @@ import {
 } from "../../app/action-board-ui";
 import { IcePositionBadge } from "../cards/CardBadges";
 import { CardView } from "../cards/CardView";
+import { useCardScaleSettings } from "../cards/card-display-settings";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import { scoreCardStateBadges } from "../cards/ScoredAgendaState";
-import type { CardDisplayMode } from "../settings/settings-model";
+import {
+  CARD_SCALE_PERCENT_MIN,
+  type CardDisplayMode,
+} from "../settings/settings-model";
 import { ArchivesDualStackLane } from "./ArchivesDualStackLane";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import { ServerCounterStrip, ServerStatusStrip } from "./CounterStrips";
@@ -121,6 +125,13 @@ export function ActiveServerGrid({
   const t = useTranslations("Board.servers");
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = useLocale();
+  const { archivePercent } = useCardScaleSettings();
+  const archiveLaneStyle = {
+    ...boardLaneStyle,
+    "--lane-card-scale": String(
+      Math.max(CARD_SCALE_PERCENT_MIN / 100, archivePercent / 100),
+    ),
+  } as CSSProperties;
   const handCardWidth =
     Number.parseFloat(
       String(
@@ -183,6 +194,8 @@ export function ActiveServerGrid({
                       : null;
               const runAction = runActionForServer(server.id);
               const lanes = serverLanesForSide(view.side, server);
+              const serverLaneStyle =
+                server.id === "archives" ? archiveLaneStyle : boardLaneStyle;
               const isOwnCorpHq = view.side === "corp" && server.id === "hq";
               const isOpponentCorpHq =
                 view.side === "runner" && server.id === "hq";
@@ -485,7 +498,7 @@ export function ActiveServerGrid({
                               <ServerLanes
                                 lanes={lanes}
                                 laneClassName={laneClassName}
-                                boardLaneStyle={boardLaneStyle}
+                                boardLaneStyle={serverLaneStyle}
                                 renderLaneCards={renderLaneCards}
                                 wrapForCorpHq
                               />
@@ -545,7 +558,7 @@ export function ActiveServerGrid({
                               <ServerLanes
                                 lanes={lanes}
                                 laneClassName={laneClassName}
-                                boardLaneStyle={boardLaneStyle}
+                                boardLaneStyle={serverLaneStyle}
                                 renderLaneCards={renderLaneCards}
                                 wrapForCorpHq
                               />
@@ -554,7 +567,7 @@ export function ActiveServerGrid({
                             <ServerLanes
                               lanes={lanes}
                               laneClassName={laneClassName}
-                              boardLaneStyle={boardLaneStyle}
+                              boardLaneStyle={serverLaneStyle}
                               renderLaneCards={renderLaneCards}
                             />
                           )}

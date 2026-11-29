@@ -192,6 +192,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptScoredAgendaHqShuffleCredits:
+    "Choose any number of agendas from HQ and show them to the Runner. Gain credits equal to {rate} times their combined agenda points. Then shuffle the chosen cards into R&D.",
   choicePromptTrashInstalledProgram:
     "Choose an installed Runner program to trash.",
   choicePromptGenericBidAmount: "Choose an amount",
@@ -572,6 +574,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptScoredAgendaHqShuffleCredits:
+    "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in R&D gemischt.",
   choicePromptTrashInstalledProgram:
     "Wähle ein installiertes Runner-Programm zum Trashen.",
   choicePromptGenericBidAmount: "Betrag auswählen",
@@ -951,6 +955,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptScoredAgendaHqShuffleCredits:
+    "Choisissez autant de projets du QG que vous le souhaitez et montrez-les au Runner. Gagnez un nombre de crédits égal à {rate} fois la somme de leurs points de projet. Mélangez ensuite les cartes choisies dans R&D.",
   choicePromptTrashInstalledProgram:
     "Choisissez un programme installé du Runner à effacer.",
   choicePromptGenericBidAmount: "Choisir un montant",

@@ -89,6 +89,19 @@ Der Engine-Strukturguard verbietet neue Type Assertions auf
 `ResolvedGameEffect`. Ein Effekt muss damit beim Producer vollständig gegen den
 gemeinsamen Vertrag typgeprüft werden.
 
+## Auswahlbeginn und Effektergebnis
+
+Eine offene Auswahl veröffentlicht noch kein abgeschlossenes Effektergebnis.
+Beim Werten von Corporate Downsizing kennzeichnet
+`hiddenZoneAction: scored_agenda_hq_agenda_shuffle_credits_choice` ausschließlich
+den Auswahlbeginn. Der Chronikeintrag meldet die bereits erfolgte Wertung.
+Erst die bestätigte Auswahl veröffentlicht
+`hiddenZoneAction: scored_agenda_hq_agenda_shuffle_credits` mit vorgezeigten
+Agenden, kombinierter Punktesumme, tatsächlich erhaltenen Credits und der Zahl
+der nach R&D gemischten Karten. Das gilt auch für eine bestätigte leere Auswahl.
+Gibt es keine wählbare HQ-Agenda, ist keine Auswahl nötig und das sofortige
+Ergebnis enthält für alle vier Mengen ausdrücklich null.
+
 ## Sichtbarkeit und Determinismus
 
 `PublicGameEvent.eventId` ist eine positive Ganzzahl pro Partie. Die Engine

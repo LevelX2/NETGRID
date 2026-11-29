@@ -59,7 +59,12 @@ export function visibleKnownCardIds(view: PlayerView | undefined): CardDefinitio
 export function enrichVisibleCard(
   card: VisibleCard,
   detailsById: Record<string, CardViewCatalogDetail>,
+  context?: Pick<PlayerView, "run" | "servers">,
 ): DisplayVisibleCard {
+  const installedIce = context?.servers
+    .flatMap((server) => server.ice)
+    .find((ice) => ice.instanceId === card.instanceId);
+  if (installedIce) card = installedIce;
   if (!card.known || !card.definitionId) return card;
   const detail = detailsById[card.definitionId];
   const imageUrl = localCardImageUrl(card.definitionId);
@@ -67,6 +72,8 @@ export function enrichVisibleCard(
     ...card,
     ...(imageUrl ? { imageUrl } : {}),
   };
+  const displayStrength = remainingIceEncounterStrength(card, context);
+  if (displayStrength !== undefined) enriched.strength = displayStrength;
   if (!detail) return enriched;
   addCatalogSetDisplay(enriched, detail);
   enriched.printedSubtypes = detail.subtypes.slice();
@@ -105,13 +112,49 @@ export function enrichVisibleCard(
     detail.numeric.agendaPoints,
   );
   if (
-    typeof card.strength === "number" &&
-    typeof detail.numeric.strength === "number" &&
-    card.strength !== detail.numeric.strength
+    typeof enriched.strength === "number" &&
+    typeof detail.numeric.strength === "number"
   ) {
-    enriched.strengthModifier = card.strength - detail.numeric.strength;
+    const modifier = enriched.strength - detail.numeric.strength;
+    if (modifier === 0) delete enriched.strengthModifier;
+    else enriched.strengthModifier = modifier;
   }
   return enriched;
+}
+
+function remainingIceEncounterStrength(
+  card: VisibleCard,
+  context: Pick<PlayerView, "run" | "servers"> | undefined,
+): number | undefined {
+  const run = context?.run;
+  if (
+    !context ||
+    card.type !== "ice" ||
+    !card.rezzed ||
+    run?.position?.kind !== "ice" ||
+    run.position.serverId !== run.attackedServerId
+  )
+    return undefined;
+  const server = context.servers.find(
+    (candidate) => candidate.id === run.attackedServerId,
+  );
+  const index = server?.ice.findIndex(
+    (ice) => ice.instanceId === card.instanceId,
+  );
+  if (index === undefined || index < 0 || index > run.position.iceIndex)
+    return undefined;
+  const quote = card.effectiveRunQuote;
+  const encounterStrength = quote?.encounterStrength;
+  if (
+    !quote ||
+    quote.iceInstanceId !== card.instanceId ||
+    quote.iceDefinitionId !== card.definitionId ||
+    typeof encounterStrength !== "number" ||
+    !Number.isSafeInteger(encounterStrength) ||
+    encounterStrength < 0
+  )
+    throw new Error("ice_display_encounter_strength_quote_invalid");
+  return encounterStrength;
 }
 
 export function visibleCardFromCatalogDetail(

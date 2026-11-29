@@ -27,6 +27,15 @@ Seitenbindung bleiben erhalten.
 
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 
+Die HQ-Agenda-Auswahl von Corporate Downsizing verwendet den Deskriptor
+`scored_agenda_hq_shuffle_credits`. Die Engine projiziert den Creditfaktor aus
+der gebundenen Fortsetzung als `hqAgendaShuffleCreditsPresentation` in die
+eigene ChoiceView. Diese Anzeigefakten bleiben im nummerierten Matchangebot
+erhalten, während die interne Fortsetzung dort entfernt wird. DE/EN/FR erklären
+das freiwillige Vorzeigen an den Runner, die Credits je Agendapunkt und das
+anschließende Zurückmischen nach R&D. Die UI liest dafür weder rohe Prompts
+noch technische Source-Strings als Regelfakten.
+
 Die freiwillige Handmischung nach einem erfolgreichen Run bindet ihre
 öffentliche Quellenkarte über `sourceCardInstanceId` und
 `sourceCardDefinitionId` an die ChoiceView. Der lokalisierte Dialog nennt

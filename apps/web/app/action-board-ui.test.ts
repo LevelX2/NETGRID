@@ -813,6 +813,73 @@ describe("localized action presentation", () => {
     ).toBe("Krash");
   });
 
+  it.each([
+    [
+      "de",
+      "2-fache Summe ihrer Agendapunkte",
+      "zeige sie dem Runner",
+      "in R&D gemischt",
+    ],
+    [
+      "en",
+      "2 times their combined agenda points",
+      "show them to the Runner",
+      "shuffle the chosen cards into R&D",
+    ],
+    [
+      "fr",
+      "2 fois la somme de leurs points de projet",
+      "montrez-les au Runner",
+      "Mélangez ensuite les cartes choisies dans R&D",
+    ],
+  ])(
+    "explains the HQ agenda credit and shuffle choice in %s",
+    (locale, payout, reveal, shuffle) => {
+      const pendingChoice = {
+        ...choice("corp"),
+        presentationKey: "scored_agenda_hq_shuffle_credits" as const,
+        hqAgendaShuffleCreditsPresentation: { creditPerAgendaPoint: 2 },
+        prompt: "Technical prompt must not supply the explanation",
+      };
+      const before = structuredClone(pendingChoice);
+      const prompt = choicePromptPresentationLabel(pendingChoice, locale);
+      expect(prompt).toContain(payout);
+      expect(prompt).toContain(reveal);
+      expect(prompt).toContain(shuffle);
+      expect(prompt).not.toContain(pendingChoice.prompt);
+      expect(pendingChoice).toEqual(before);
+      expect(
+        choicePromptPresentationLabel(
+          {
+            ...pendingChoice,
+            hqAgendaShuffleCreditsPresentation: { creditPerAgendaPoint: 3 },
+          },
+          locale,
+        ),
+      ).toContain("3");
+    },
+  );
+
+  it("reports missing HQ agenda credit facts instead of guessing the payout", () => {
+    const pendingChoice = {
+      ...choice("corp"),
+      presentationKey: "scored_agenda_hq_shuffle_credits" as const,
+    };
+    for (const presentation of [
+      undefined,
+      { creditPerAgendaPoint: 0 },
+      { creditPerAgendaPoint: Number.NaN },
+    ])
+      expect(
+        choicePromptPresentationLabel({
+          ...pendingChoice,
+          ...(presentation
+            ? { hqAgendaShuffleCreditsPresentation: presentation }
+            : {}),
+        }),
+      ).toBe("[missing choice context: scored_agenda_hq_shuffle_credits]");
+  });
+
   it("reports missing source presentation instead of attributing an ability to a guessed card", () => {
     expect(
       choicePromptPresentationLabel(
