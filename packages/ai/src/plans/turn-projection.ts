@@ -1,6 +1,7 @@
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
+import { currentMaintenanceRepairEffectFacts } from "../actions/maintenance-repair-effect-facts";
 import { currentRunnerProgramSwapInstallProjection } from "../actions/runner-program-swap-facts";
 import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
 import {
@@ -223,6 +224,9 @@ export function boundCurrentStepProjection(
     )
   )
     return undefined;
+
+  const maintenanceRepair = currentMaintenanceRepairEffectFacts(input, action);
+  if (maintenanceRepair && (maintenanceRepair.sourceEntersMaintenance ? extras.length === 1 && extras[0] === "maintenanceSourceCardId" : extras.length === 0)) return { liquidCreditCost: maintenanceRepair.cost.credits, boundaryKind: "engine_continuation" };
 
   if (input.side === "runner" && action.runnerProgramSwapQuote !== undefined) {
     const f = currentRunnerProgramSwapInstallProjection(input, action);

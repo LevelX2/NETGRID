@@ -198,6 +198,7 @@ export function makeActionId(
   if (payload?.counterType) parts.push(String(payload.counterType));
   if (payload?.hostOnCardId) parts.push(String(payload.hostOnCardId));
   if (payload?.targetCardId) parts.push(String(payload.targetCardId));
+  if (payload?.maintenanceRepairTargetId) parts.push("maintenance_repair", String(payload.maintenanceRepairTargetId), String(payload.maintenanceRepairSecondTargetId ?? "single"));
   if (payload?.runnerProgramTrashBeforeInstall)
     parts.push("runner_program_trash_before_install");
   if (payload?.runnerInstallPaymentSourceIds !== undefined)

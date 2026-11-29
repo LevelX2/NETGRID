@@ -1,0 +1,1 @@
+{"extends":"../../../tsconfig.base.json","compilerOptions":{"noEmit":true},"files":["./repair-facts.native.test.ts","./ai.native.test.ts","./fixture.ts"]}

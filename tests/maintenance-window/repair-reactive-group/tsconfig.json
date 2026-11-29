@@ -1,0 +1,1 @@
+{"extends":"../../../tsconfig.base.json","compilerOptions":{"noEmit":true},"files":["./runner-engine.test.ts","./corp-engine.test.ts","./fixture.ts"]}

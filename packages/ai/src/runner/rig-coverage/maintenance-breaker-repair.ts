@@ -1,5 +1,6 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import { currentRunnerBreakerRepairFacts } from "../../actions/maintenance-breaker-repair-facts";
+import { currentMaintenanceRepairEffectFacts } from "../../actions/maintenance-repair-effect-facts";
 import {
   runnerRolesCoverCoverageGap,
   type RunnerCoverageGapSignal,
@@ -17,7 +18,9 @@ export function bindRunnerCoverageRepairPreparations<
 >(input: AiDecisionInput, domain: T): T {
   const repairs = input.legalActions.flatMap((action) => {
     const q = currentRunnerBreakerRepairFacts(input, action);
-    return q ? [{ action, q }] : [];
+    if (q) return [{ action, cost: q.cost, restored: [q.source], inactiveSourceId: undefined as string | undefined }];
+    const bundle = currentMaintenanceRepairEffectFacts(input, action);
+    return bundle ? [{ action, cost: bundle.cost, restored: bundle.targets.map((t) => t.card), inactiveSourceId: bundle.sourceEntersMaintenance ? bundle.sourceCardInstanceId : undefined }] : [];
   });
   if (!repairs.length) return domain;
   return {
@@ -26,21 +29,17 @@ export function bindRunnerCoverageRepairPreparations<
       if (gap.needKind !== undefined && gap.needKind !== "missing_coverage")
         return gap;
       const choices = repairs
-        .filter(({ q }) => {
+        .filter(({ cost, restored, inactiveSourceId }) => {
           if (
-            input.playerView.own.clicks <= q.cost.clicks ||
-            input.playerView.own.credits < q.cost.credits ||
-            !runnerRolesCoverCoverageGap(
-              rolesForDeckDoctrineCard(q.sourceDefinitionId),
-              gap.requiredRole,
-            ) ||
+            input.playerView.own.clicks <= cost.clicks ||
+            input.playerView.own.credits < cost.credits ||
+            !restored.some((card) => card.definitionId && runnerRolesCoverCoverageGap(rolesForDeckDoctrineCard(card.definitionId), gap.requiredRole)) ||
             (gap.answerInstallCost !== undefined &&
-              q.cost.credits > gap.answerInstallCost)
+              restored.length === 1 && cost.credits > gap.answerInstallCost)
           )
             return false;
-          const { maintenance: _maintenance, ...restored } = q.source;
           const rig = (input.playerView.own.rig ?? []).map((card) =>
-            card.instanceId === q.sourceCardInstanceId ? restored : card,
+            restored.some((target) => target.instanceId === card.instanceId) ? (() => { const { maintenance: _m, ...active } = card; return active; })() : card.instanceId === inactiveSourceId ? { ...card, maintenance: true as const } : card,
           );
           return input.playerView.servers.some((server) => {
             if (
@@ -59,7 +58,7 @@ export function bindRunnerCoverageRepairPreparations<
             const path = assessKnownRezzedIcePath(
               server.ice,
               rig,
-              input.playerView.own.credits - q.cost.credits,
+              input.playerView.own.credits - cost.credits,
               server.root,
               input.playerView.opponent.credits,
               visibleRunnerPathTraceContext(input),
@@ -73,8 +72,8 @@ export function bindRunnerCoverageRepairPreparations<
         })
         .sort(
           (left, right) =>
-            left.q.cost.credits - right.q.cost.credits ||
-            left.q.cost.clicks - right.q.cost.clicks ||
+            left.cost.credits - right.cost.credits ||
+            left.cost.clicks - right.cost.clicks ||
             technicalIdCompare(left.action.actionId, right.action.actionId),
         );
       const selected = choices[0];

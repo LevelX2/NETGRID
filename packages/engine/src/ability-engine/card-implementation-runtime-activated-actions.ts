@@ -43,6 +43,8 @@ import {
   bindPrepaidRunQuote,
   currentPrepaidRunRoutes,
 } from "./prepaid-run-profile";
+import { maintenanceRepairSelections } from "../mechanics/maintenance-repair";
+import { maintenanceRepairAbilityWithPayment, maintenanceRepairEffect, maintenanceRepairPayload } from "./activated-maintenance-repair";
 
 export function activatedCardImplementationAbilitiesForTiming(
   definition: CardDefinition,
@@ -165,6 +167,17 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
+    const repairEffect = maintenanceRepairEffect(ability);
+    if (repairEffect) {
+      for (const selection of maintenanceRepairSelections(state, side, sourceCardId, repairEffect)) {
+        const withPayment = maintenanceRepairAbilityWithPayment(ability, selection);
+        if (!canPayActivatedCardImplementationCosts(state, side, sourceCardId, withPayment)) continue;
+        const action = createBoundAction(`${definition.title}: reparieren (${selection.creditCost} Credits)`, { ...activatedAbilityPayload(sourceCardId, ability, binding, state), ...maintenanceRepairPayload(selection) });
+        action.costs = activatedAbilityLegalActionCosts(withPayment, sourceCardId);
+        actions.push(action);
+      }
+      continue;
+    }
     const prepaidRoutes = currentPrepaidRunRoutes(
       deps,
       state,

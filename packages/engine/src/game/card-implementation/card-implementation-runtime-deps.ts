@@ -1,5 +1,6 @@
 import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { canStartCorpHandArchiveAbility, startCorpHandArchiveAbility } from "../hidden-zone/corp-hand-archive";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime";
 import {
   createCounterLifecycleCardImplementationRuntimeDeps,
@@ -52,6 +53,8 @@ export function createGameCardImplementationRuntimeDeps(
   assertRequiredHostGroups(host);
 
   const result: CardImplementationRuntimeDependencies = {
+    canStartCorpHandArchiveAbility,
+    startCorpHandArchiveAbility,
     corpGeneralCreditAvailability,
     definitionFor: host.cards.definitionFor,
     effectiveIceRunSubroutines: host.run.effectiveIceRunSubroutines,

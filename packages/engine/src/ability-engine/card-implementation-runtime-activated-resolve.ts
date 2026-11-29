@@ -22,6 +22,8 @@ import {
 import { activatedAbilityBindingForPersistedIdentity } from "./card-capability-binding";
 import { markCardImplementationAbilityLimitUsed } from "./card-implementation-ability-limits";
 import { requireSubroutineProvenance } from "./subroutine-provenance";
+import { maintenanceRepairAbilityWithPayment, maintenanceRepairEffect, maintenanceRepairSelectionForAction } from "./activated-maintenance-repair";
+import { resolveMaintenanceRepairSelection } from "../mechanics/maintenance-repair";
 
 /**
  * Revalidates and resolves one activated CardImplementation ability.
@@ -45,6 +47,26 @@ export function resolveActivatedCardImplementationAbility(
     ? undefined
     : activatedAbilityForLegalAction(deps, state, legalAction);
   if (!continuation && !initialMatch) return false;
+  if (initialMatch) {
+    const archiveEffect = initialMatch.ability.effects.find((e) => e.kind === "corp_draw_then_discard" || e.kind === "corp_faceup_archives_card_to_rd_bottom");
+    if (archiveEffect) {
+      if (initialMatch.ability.effects.length !== 1 || initialMatch.ability.limit || !deps.startCorpHandArchiveAbility) throw Error("corp_hand_archive_activation_contract_invalid");
+      validateActivatedCardImplementationAbility(deps, state, legalAction, initialMatch);
+      const payment = payActivatedCardImplementationCosts(deps, state, legalAction, legalAction.side, initialMatch.cardId, initialMatch.ability);
+      deps.startCorpHandArchiveAbility(state, legalAction, initialMatch.cardId, archiveEffect);
+      legalAction.payload = { ...(legalAction.payload ?? {}), ...payment };
+      return true;
+    }
+    const selection = maintenanceRepairSelectionForAction(state, initialMatch.ability, legalAction);
+    if (selection) {
+      const ability = maintenanceRepairAbilityWithPayment(initialMatch.ability, selection);
+      validateActivatedCardImplementationAbility(deps, state, legalAction, { ...initialMatch, ability });
+      const payment = payActivatedCardImplementationCosts(deps, state, legalAction, legalAction.side, initialMatch.cardId, ability);
+      resolveMaintenanceRepairSelection(state, maintenanceRepairEffect(ability)!, selection);
+      legalAction.payload = { ...(legalAction.payload ?? {}), ...payment, repairedCardCount: selection.targets.length, paidRepairCredits: selection.creditCost };
+      return true;
+    }
+  }
   const match = continuation
     ? activatedMatchForCorpDrawContinuation(deps, state, continuation)
     : initialMatch!;
