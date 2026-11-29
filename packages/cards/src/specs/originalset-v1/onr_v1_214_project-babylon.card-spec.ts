@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
+    localizations: {
+      de: {
+        title: "Projekt Babylon",
+        rulesText:
+          "Wenn du Projekt Babylon wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

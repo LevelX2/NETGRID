@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "9e464019502dba4f648a12f258e4df0b065e4383f21a6ad4d13f58e2dbb42b82",
+  "frameSHA256": "0de4934f25095f7c9e507cedb8140a0d3c4aa9f9043704cfc43830552e6c314d",
   "cards": [
     {
       "cardId": 622,
@@ -268,12 +268,12 @@
       },
       "artifactHash": "21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c02-en-b7f883225ce5913e.png",
-        "sha256": "b7f883225ce5913eecc02799ea6ec803ad9d58a9071a7f1a15743c60920a1d21"
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-en-ff92e9c7adeb74a6.png",
+        "sha256": "ff92e9c7adeb74a6a556c84eabf861930bcaa848000deb041b76cebf191543f2"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c02-de-d95231ea0d8edc5b.png",
-        "sha256": "d95231ea0d8edc5b08a181ac496795e964e6924a4ac8c3c254944f1a9b5d5796"
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-de-60c1e4a9adebc906.png",
+        "sha256": "60c1e4a9adebc9066cd03ab116ddfb63b1f7e1b52591eb07c243a9e058185814"
       }
     },
     {
@@ -404,12 +404,12 @@
       },
       "artifactHash": "c722c78070cf047c8b6e78df125aa3889789017fc1589d4b276c3a6b94044d33",
       "en": {
-        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-en-3a9e58e9920171f1.png",
-        "sha256": "3a9e58e9920171f1568b4f879cbb7a991bca1936d9e8a70b5e8842ca8cad4723"
+        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-en-5bda0a3163e2900a.png",
+        "sha256": "5bda0a3163e2900a7629be94e7232beab8b4cba7ce7112785d41c16235cc3956"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-de-b38a3c6c0c7d2444.png",
-        "sha256": "b38a3c6c0c7d244409e1b6373f9da6e5e9e7c50f75029058e91f97ded75165ea"
+        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-de-3ed567ca09f3af5f.png",
+        "sha256": "3ed567ca09f3af5f7b7d9fa82dffbc2a046321c24c0c39775358969ee38fb7b7"
       }
     },
     {
@@ -438,12 +438,12 @@
       },
       "artifactHash": "2104e9848f1c4b212c79bdfb30801721930350b79cf5db3d1a5d1d1f3441d088",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c05-en-8674016e09e804c5.png",
-        "sha256": "8674016e09e804c5b83ad7705fcc70f755650013760d44e640d675eff676c292"
+        "file": "generated-maintenance-window/maintenance_window_mw-c05-en-fbf76b4da0ab72d0.png",
+        "sha256": "fbf76b4da0ab72d065b411d2bc44d446930a29f7dba52b65e29f0bd935cb05b1"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c05-de-4d75b5b55826e3c0.png",
-        "sha256": "4d75b5b55826e3c0c424c5201900147a0ffe7a8b771e5134f2baca9fe00274eb"
+        "file": "generated-maintenance-window/maintenance_window_mw-c05-de-549919089c7d9110.png",
+        "sha256": "549919089c7d9110409c5fb9857a5779d4250ab59f939cc5f62ddb6675742762"
       }
     },
     {
@@ -574,12 +574,12 @@
       },
       "artifactHash": "158834a613d6bd9c992285100b155691488462e090857fa814dac2c05657419f",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c01-en-7f3d7970fbf450bd.png",
-        "sha256": "7f3d7970fbf450bdfbbe3ced22ee4c687e77024e0b650ff4caa0013720239fc3"
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-en-68ec7042946b2c94.png",
+        "sha256": "68ec7042946b2c94c74fd418461711713efbceebe31d6f61c9c419166da5c5a8"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c01-de-8358ff6842828cc6.png",
-        "sha256": "8358ff6842828cc6b89fd73aaf3a9ac4e70d31fd111ad462bbc0996c11942ab6"
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-de-b5d6da8aa607eca7.png",
+        "sha256": "b5d6da8aa607eca7a6e015f752acca5d88375442ef0132568b0c683c6c2cadd0"
       }
     },
     {
@@ -761,12 +761,12 @@
       },
       "artifactHash": "3332a45670c516a1862fafcef36fd657ce253ba1f87925162e729b3433f395c6",
       "en": {
-        "file": "generated-maintenance-window/mw_c03_network_expansion-en-d8f1593169ef14ea.png",
-        "sha256": "d8f1593169ef14eaf06bc7548c43fcc28bd2fff4a3902ff5f092f9c0cd134aba"
+        "file": "generated-maintenance-window/mw_c03_network_expansion-en-eb92cd1c0a6387a4.png",
+        "sha256": "eb92cd1c0a6387a46f01b5b7e1b74e950aeff87cc8cb352de85031da5de88035"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_c03_network_expansion-de-5d40e090ecf73b30.png",
-        "sha256": "5d40e090ecf73b30d9e13e7eef96094854bac9837515ff37864e705b2218fd5b"
+        "file": "generated-maintenance-window/mw_c03_network_expansion-de-769df95faa4c1bea.png",
+        "sha256": "769df95faa4c1bea49cc6e0c3b6109dbd1a43d37a86f459ca1a7865850aa12f4"
       }
     },
     {

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "You may rez a piece of ice, at no cost, when you score Priority Requisition.",
+    localizations: {
+      de: {
+        title: "Priorisierte Anforderung",
+        rulesText:
+          "Wenn du Priorisierte Anforderung wertest, darfst du ein ICE kostenlos rezzen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

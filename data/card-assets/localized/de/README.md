@@ -1,64 +1,83 @@
-# Deutsche display-only Karten-Skins
+# Deutsche Kartenbilder für Originalset-Agenden
 
-Dieses Verzeichnis enthält die lokale deutsche Kartenbild-Schicht für selbst gerenderte Anzeigeersatzkarten. Ziel dieses Stands ist, alle 33 Agenda-/Projektkarten aus der kanonischen CardSpec-Registry als deutsche Projektkarten-Drafts verfügbar zu machen.
+Stand: 29.11.2026
 
-Diese Artefakte sind reine Anzeige- und Asset-Daten. Engine, LegalActions, Replay, StateHash, KI und Decklegalität bleiben ausschließlich an die stabilen `cardId`s, CardSpecs und Engine-Verträge gebunden. Die Assetidentität ist davon getrennt und wird durch `printingId` bestimmt.
+Der Bestand umfasst alle 33 Originalset-Agenden mit je einer eigenen separaten
+Illustration und einem vollständigen deutschen Kartenbild. Die Kartenbilder
+sind reine Anzeigequellen; CardSpecs und Rules Engine führen weiterhin die
+Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
-## Trennung der Ebenen
+## Erste Tranche im gemeinsamen Agenda-Rahmen
 
-- Originalkarte: Die CardSpecs unter `packages/cards/src/specs/originalset-v1/` sind Quelle für `cardId`, Printing, Originaltitel, Subtypen, Entwicklungskosten, Projektpunkte und Originaltext; der Generator liest ihre öffentliche Katalogprojektion.
-- Deutsche Anzeige: `cards.de.json` enthält deutsche Titel, deutsche Projekttypzeilen, deutschen Draft-Regeltext, Symbolsegmente, Originalreferenzen und Renderpfade.
-- Grundbild: `art/` enthält separate Illustrationen ohne Frame, Regeltext, Zahlen, Logos oder sichtbaren Bildtext.
-- Frame: `frames/project-frame-v1.*` bleibt ein wiederverwendbarer deutscher Projekt-Frame mit Layoutkoordinaten.
-- Gerenderte Karte: `rendered/svg/`, `rendered/full/`, `rendered/preview/` und `rendered/thumb/` enthalten vorgerenderte Kartenfronten, in denen Grundbild und Frame bereits kombiniert sind.
+| Definition | Originaltitel              | Deutscher Titel          | Entwicklung / Punkte |
+| ---------- | -------------------------- | ------------------------ | -------------------- |
+| 400        | AI Chief Financial Officer | KI-Finanzvorstand        | 5 / 2                |
+| 415        | Hostile Takeover           | Feindliche Übernahme     | 3 / 1                |
+| 424        | Priority Requisition       | Priorisierte Anforderung | 5 / 3                |
+| 426        | Project Babylon            | Projekt Babylon          | 3 / 1                |
+| 432        | Tycho Extension            | Tycho-Erweiterung        | 4 / 4                |
 
-## Fallback-Prinzip
+Die fünf Namen bleiben nach Prüfung von Bedeutung, deutscher Form und lokalen
+Titelkollisionen erhalten. Ihre vollständigen deutschen Texte stehen als
+`text.localizations.de` in den jeweiligen Originalset-CardSpecs. Bildmanifest
+und deutscher Tooltipkatalog enthalten denselben Wortlaut. Originaltitel und
+Mechanik bleiben erhalten. Bei Tycho Extension bedeutet „Keine zusätzliche
+Fähigkeit.“ dieselbe fähigkeitslose Agenda wie im englischen CardSpec.
 
-Die internen `cardId`s bleiben unverändert und verweisen weiter auf die Regelidentität. Eine Anzeigeauswahl darf eine deutsche Skin-Karte bevorzugen, wenn für deren `printingId` ein deutscher Eintrag vorhanden ist. Fehlt der deutsche Skin-Eintrag oder ein gerendertes Asset, muss die Anzeige auf die Standarddarstellung zurückfallen. Aus der deutschen Skin darf keine Spielbarkeit, Decklegalität, KI-Fähigkeit oder Regelentscheidung abgeleitet werden.
+`frameId: maintenance-window-agenda-v1` wählt für diese fünf Karten den
+gemeinsamen eigenen Rahmen aus
+`docs/ui-designsets/maintenance-window/frames.mjs`. Eine breite gemusterte
+kobaltblaue Platte umschließt das opake helle Textfenster. Der erhöhte Ansatz
+oben rechts und die blauen Seiten erzeugen das gewünschte Agenda-Signal.
+Die Form greift die allgemeine Lesestruktur der privat vorhandenen
+Originalagenda auf; Textur und Rahmen sind eigene Vektorgeometrie. Die fünf
+Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
-## Projekttyp-Zeile
+Die übrigen 28 Originalset-Agenden behalten ihren älteren blauen
+`project-frame-v1` mit Draft-Übersetzung. Dessen Begriffe wie „Gridmark“ und
+„aktivieren“ sind kein Maßstab für weitere Tranchen. Neue Bildtexte erhalten
+ausdrückliche Wertungszeitpunkte und verwenden Credits, rezzen,
+Entwicklungsbedarf, Entwicklungsmarker und Agendapunkte.
 
-Die Projekteinordnung steht im Regeltextkasten oben und ist in `cards.de.json` strukturiert hinterlegt:
+## Quellen und Renderprozess
 
-- `gray-ops`: `Projekt - Graue Operation`
-- `black-ops`: `Projekt - Schwarze Operation`
-- `research`: `Projekt - Forschung`
-- `asset`: `Projekt - Anlage`
-- mehrere Klassen: `Projekt - Schwarze Operation / Forschung`
-- ohne Untergruppe: `Projekt`
+- `cards.de.json`: Bindung von Definition, Printing, Titel, Text, Werten,
+  Bildquelle, Rahmenfamilie und vollständigem Kartenbild.
+- `art/`: 33 unveränderte eigene Illustrationen ohne Rahmen und Beschriftung.
+- `rendered/full/`: einzige versionierte Laufzeitbilder.
+- `frames/project-frame-v1.*`: älterer Rahmen und seine Koordinaten.
+- `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
+  Textumbruch für Studio und Agenda-Kartenbilder.
+- `scripts/lib/agenda-card-renderer.mjs`: gemeinsamer Agenda-Rahmen und Satz.
 
-Die Daten führen dafür `sourceProjectClass`, `sourceProjectClasses` und `localizedProjectClass`.
+Gezielt eine Originalset-Karte aus ihrer aktuellen Quelle aktualisieren:
 
-## Übersetzungs- und Symbolregeln
+```powershell
+node --import tsx scripts/generate-localized-agenda-skin-data.mjs --card 424
+node scripts/render-localized-card-assets.mjs --card 424
+```
 
-- Titel werden deutsch, eindeutig und stimmungsvoll übersetzt.
-- Der eigentliche Projekttext wird als deutscher Draft wiedergegeben; die Standardformel "Wenn du dieses Projekt abschließt ..." wird nicht verwendet.
-- Normale Agenda-Auslöser wie "When scored" werden entfernt, sofern sie nur die übliche Agenda-Auslösung beschreiben.
-- `Runner` und `Run` bleiben erhalten.
-- `Trace` wird `Ortung`, `Tag` wird `Markierung`.
-- `Credits` und `Bits` werden als `Gridmark` übersetzt; feste Beträge werden nach Möglichkeit als eigenes Gridmark-Symbol gerendert.
-- `HQ` wird möglichst als `Hauptquartier` übersetzt, `Data Fort` als `Datenfestung`.
-- Action-Kosten werden nicht als `[A]` oder `A:` gerendert, sondern als eigenes rechtsweisendes Aktionssymbol. Mehrere Action-Kosten werden als mehrere Symbole dargestellt.
-- Lange Texte werden für die Karte verdichtet, ohne den Regelkern absichtlich zu verändern. Die Originalfunktion bleibt trotzdem die lokale Originalkarte.
+Ohne `--card` wird der gesamte Agenda-Bestand aktualisiert beziehungsweise
+gerendert. Für die fünf neuen Fassungen sind vollständige deutsche CardSpec-
+Texte erforderlich. Eine unbekannte Rahmenfamilie oder fehlende Fassung
+bricht den betroffenen Renderpfad mit einer konkreten Diagnose ab.
 
-## Asset-Struktur und Renderprozess
+Die vorhandenen Wartungsfenster-Agenden werden separat aus normalem Katalog,
+gebundener eigener Illustration und dem gemeinsamen Rahmen aktualisiert:
 
-1. `node scripts/generate-localized-agenda-skin-data.mjs`
-   - liest alle Agenda-Karten aus der öffentlichen CardSpec-Katalogprojektion,
-   - schreibt `cards.de.json`,
-   - erzeugt fehlende eigene Grundbilder unter `art/`,
-   - ersetzt vorhandene Grundbilder nicht automatisch.
-2. `node scripts/render-localized-card-assets.mjs`
-   - rendert alle Einträge aus `cards.de.json`,
-   - unterstützt Aktions- und Gridmark-Symbole,
-   - rendert Typzeile, Titel, Projektpunkte und Entwicklungskosten,
-   - schreibt SVG sowie PNGs in `full`, `preview` und `thumb`,
-   - erzeugt `rendered/agenda-preview-contact-sheet.png` zur schnellen Sichtprüfung.
+```powershell
+node --import tsx scripts/render-maintenance-window-agendas.mjs
+```
 
-`rendered/full/` bleibt exakt `1488x2079`. `preview` und `thumb` werden aus demselben SVG vorgerendert.
+Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
+Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die fünf neuen
+Fassungen und Wartungsfenster 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
+SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-## Warnung
+`node scripts/check-card-asset-retention.mjs` prüft die 33 Bildbindungen.
+`node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
+fünf kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
+und das sichtbare Blau der gerenderten Karten.
 
-Diese Schicht ist keine Engine-Regelautorität. Sie darf keine LegalActions, PlayerActions, Resolver, Replay-Daten, StateHashes, KI-Inputs, Decklegalität, Hidden-Info-Sichtbarkeit oder Spielzustände beeinflussen.
-
-Es werden keine offiziellen Artworks, offiziellen Card Frames, Logos, Card Backs oder externen Kartendatenbankbilder verwendet. Die Grundbilder sind lokale Draft-Assets beziehungsweise strukturierte Prompts für spätere Bildgenerierung.
+Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
+Originalrahmen in diese eigenen Kartenbilder übernommen.

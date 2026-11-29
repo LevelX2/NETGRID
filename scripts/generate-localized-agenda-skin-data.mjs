@@ -25,6 +25,7 @@ const agendas = Object.values(createRuntimeCardsById())
     subtypes: card.subtypes,
     numeric: card.numeric,
     text: card.text,
+    localizations: card.localizations,
   }))
   .sort((a, b) => Number(a.collectorNumber) - Number(b.collectorNumber));
 
@@ -54,19 +55,11 @@ const paragraph = (...segments) => ({ type: "paragraph", segments });
 
 const localizations = {
   "onr_v1_188_ai-chief-financial-officer": {
-    localizedTitle: "KI-Finanzvorstand",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "finance-ai",
     palette: ["#10233c", "#00d4ff", "#39f4a2", "#f7d35a"],
     artPrompt:
       "Cyberpunk corporate finance command room with an abstract AI executive presence, holographic ledgers, secure vault geometry, no readable text.",
-    localizedRules: [
-      paragraph(
-        action(),
-        text(
-          "Mische Karten aus Hauptquartier und Archiv in F&E; ziehe dann 5 Karten.",
-        ),
-      ),
-    ],
   },
   "onr_v1_189_artificial-security-directors": {
     localizedTitle: "Künstliche Sicherheitsdirektion",
@@ -259,12 +252,11 @@ const localizations = {
     ],
   },
   "onr_v1_203_hostile-takeover": {
-    localizedTitle: "Feindliche Übernahme",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "hostile-takeover",
     palette: ["#171d2b", "#ff4d6d", "#ffd166", "#2ce7ff"],
     artPrompt:
       "Cyberpunk hostile takeover, corporate skyscraper seized by red acquisition lines and cold blue network grids, no readable text.",
-    localizedRules: [paragraph(text("Erhalte "), gridmark(5), text("."))],
   },
   "onr_v1_204_ice-transmutation": {
     localizedTitle: "ICE-Transmutation",
@@ -364,12 +356,11 @@ const localizations = {
     ],
   },
   "onr_v1_212_priority-requisition": {
-    localizedTitle: "Priorisierte Anforderung",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "requisition",
     palette: ["#152033", "#29d8ff", "#ffd166", "#8ef06a"],
     artPrompt:
       "Priority corporate requisition, heavy ICE hardware deployed from a secure logistics bay into a network corridor, no readable text.",
-    localizedRules: [paragraph(text("Du darfst 1 ICE kostenlos aktivieren."))],
   },
   "onr_v1_213_private-cybernet-police": {
     localizedTitle: "Private Cybernet-Polizei",
@@ -385,18 +376,11 @@ const localizations = {
     ],
   },
   "onr_v1_214_project-babylon": {
-    localizedTitle: "Projekt Babylon",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "babylon",
     palette: ["#17142d", "#b86cff", "#ffd166", "#38d8ff"],
     artPrompt:
       "Project Babylon as a towering cyberpunk megastructure rising through network clouds and corporate scaffolds, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Erhalte 1 zusätzlichen Projektpunkt für je 2 Advancement-Counter über der Entwicklungskosten-Schwelle.",
-        ),
-      ),
-    ],
   },
   "onr_v1_215_security-net-optimization": {
     localizedTitle: "Sicherheitsnetz-Optimierung",
@@ -465,12 +449,11 @@ const localizations = {
     ],
   },
   "onr_v1_220_tycho-extension": {
-    localizedTitle: "Tycho-Erweiterung",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "tycho",
     palette: ["#10172b", "#b86cff", "#29d8ff", "#f4d35e"],
     artPrompt:
       "Tycho space extension as a corporate lunar network facility, orbital infrastructure and violet-blue data beams, no readable text.",
-    localizedRules: [],
   },
 };
 
@@ -490,6 +473,10 @@ for (const sourceCard of agendas) {
     throw new Error(`Missing German localization for ${sourceCard.cardId}.`);
   }
 
+  const modern = localization.frameId === "maintenance-window-agenda-v1";
+  const german = modern ? sourceCard.localizations?.de : null;
+  if (modern && (!german?.title || !german.rulesText))
+    throw Error(`Canonical German text missing for ${sourceCard.printingId}`);
   const classes = sourceCard.subtypes.filter(
     (subtype) => projectClassLabels[subtype],
   );
@@ -507,19 +494,27 @@ for (const sourceCard of agendas) {
     cardId: sourceCard.cardId,
     printingId: sourceCard.printingId,
     sourceTitle: sourceCard.title,
-    localizedTitle: localization.localizedTitle,
-    frameId: "project-frame-v1",
+    localizedTitle: modern ? german.title : localization.localizedTitle,
+    frameId: modern ? localization.frameId : "project-frame-v1",
     type: "project",
     displayOnly: true,
     sourceProjectClass: classes.join("/"),
     sourceProjectClasses: classes,
     sourceSubtypes: sourceCard.subtypes,
-    localizedProjectClass: localizedClass,
+    localizedProjectClass: modern
+      ? localizedClass
+          .replace(/^Projekt - /, "Agenda – ")
+          .replace(/^Projekt$/, "Agenda")
+      : localizedClass,
     advancementRequirement: sourceCard.numeric.advancementRequirement,
     projectPoints: sourceCard.numeric.agendaPoints,
     sourceText: sourceCard.text,
-    localizedRules: localization.localizedRules,
-    localizedRulesText: plainText(localization.localizedRules),
+    localizedRules: modern
+      ? [paragraph(text(german.rulesText))]
+      : localization.localizedRules,
+    localizedRulesText: modern
+      ? german.rulesText
+      : plainText(localization.localizedRules),
     artPrompt: localization.artPrompt,
     artGeneration: {
       method: "project-local generated or preserved raster draft",
@@ -564,6 +559,23 @@ const out = {
   cards,
 };
 
+const cardArgument = process.argv.indexOf("--card");
+if (cardArgument >= 0) {
+  const id = Number(process.argv[cardArgument + 1]);
+  const selected = cards.find((card) => card.cardId === id);
+  if (!selected) throw Error(`Unknown agenda definition ${id}`);
+  const previous = JSON.parse(await readFile(cardsOutPath, "utf8"));
+  if (
+    previous.cards.length !== 33 ||
+    !previous.cards.some((card) => card.cardId === id)
+  )
+    throw Error(
+      "Targeted agenda update requires the complete existing manifest",
+    );
+  out.cards = previous.cards.map((card) =>
+    card.cardId === id ? selected : card,
+  );
+}
 await writeFile(cardsOutPath, `${JSON.stringify(out, null, 2)}\n`, "utf8");
 console.log(
   `Wrote ${path.relative(repoRoot, cardsOutPath)} with ${cards.length} cards.`,

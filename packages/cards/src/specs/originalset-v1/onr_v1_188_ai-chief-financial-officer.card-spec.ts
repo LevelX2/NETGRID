@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "A: Shuffle cards stored in HQ and the Archives into R&D; then draw five cards.",
+    localizations: {
+      de: {
+        title: "KI-Finanzvorstand",
+        rulesText:
+          "1 Aktion: Mische alle Karten aus HQ und den Archiven in R&D. Ziehe dann 5 Karten.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
