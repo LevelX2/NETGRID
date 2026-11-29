@@ -35,6 +35,9 @@ Reparatur an einer bereits gerezzten Quelle bleiben diese aktuellen Fakten
 auch dann verfügbar, wenn die spätere Hintergrundprojektion unbekannt ist.
 Fehlende aktuelle Voraussetzungen können dadurch eine Vorbereitung begründet
 zurückstellen; aus der unbekannten Zukunft entsteht kein zusätzlicher Nutzen.
+Das gilt auch für eine bekannte, noch deaktivierte Empfängerfunktion ohne
+aktuell gebundene Aktivierungsroute. Unbekannte Funktionsfamilien bleiben
+inhaltlich unbekannt und werden dadurch nicht als nützlich angenommen.
 
 Die direkten Integrationstests unter `tests/maintenance-window/` benutzen
 reguläre Discovery ohne Registry-, Capability-, Support- oder Hint-Mocks. Sie
