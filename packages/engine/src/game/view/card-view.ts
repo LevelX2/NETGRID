@@ -195,6 +195,7 @@ function visibleKnownCardWithReferenceViewer(
   return {
     instanceId: id,
     known: true,
+    faceup: instance.faceup,
     title: definition.title,
     definitionId: definition.id,
     type: definition.type,

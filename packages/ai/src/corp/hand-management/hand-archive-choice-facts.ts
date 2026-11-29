@@ -1,0 +1,153 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import {
+  corpFaceupNonAgendaArchives,
+  corpHandArchiveFunction,
+} from "../../actions/corp-hand-archive-facts";
+import {
+  exactCurrentChoiceAction,
+  unresolvedChoiceFailure,
+} from "../../runtime/plan-bound-choice-contract";
+
+export function currentCorpHandArchiveChoiceFacts(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  const c = input.playerView.pendingChoice;
+  const fail = () => {
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Bind the current private hand/archive choice to its exact installed source and complete known own-card options.",
+    );
+  };
+  if (
+    input.side !== "corp" ||
+    !c ||
+    !c.source.startsWith("corp_hand_archive.") ||
+    exactCurrentChoiceAction(input, c)?.actionId !== action.actionId
+  )
+    return fail();
+  const source = input.playerView.servers
+    .flatMap((s) => s.root)
+    .find((x) => x.instanceId === c.sourceCardInstanceId);
+  if (
+    !source?.known ||
+    !source.definitionId ||
+    source.definitionId !== c.sourceCardDefinitionId ||
+    source.controller !== "corp" ||
+    source.owner !== "corp" ||
+    c.source.split(":")[1] !== source.instanceId
+  )
+    return fail();
+  const mode = c.source.slice("corp_hand_archive.".length).split(":")[0],
+    engine = planningCardByDefinitionId(source.definitionId)!.engine;
+  if (
+    ![
+      "draw_discard",
+      "archives_bottom",
+      "hq_before_access",
+      "access_recovery",
+    ].includes(mode!)
+  )
+    return fail();
+  if (mode === "access_recovery") {
+    if (
+      !input.playerView.run ||
+      c.kind !== "select_option" ||
+      source.maintenance ||
+      !source.rezzed ||
+      !engine.accessHooks?.some(
+        (h) =>
+          h.kind ===
+          "recover_other_node_or_upgrade_trashed_by_runner_during_access",
+      )
+    )
+      return fail();
+    const recover = c.options.find((o) => o.id === "recover"),
+      pass = c.options.find((o) => o.id === "pass"),
+      m = recover?.metadata,
+      target = input.playerView.own.heapOrArchives.find(
+        (x) => x.instanceId === recover?.value,
+      );
+    if (
+      !recover ||
+      !pass ||
+      c.options.length !== 2 ||
+      !target?.known ||
+      !target.definitionId ||
+      m?.creditCost !== 1 ||
+      m.maintenanceSourceCardId !== source.instanceId ||
+      m.sourceCardInstanceId !== source.instanceId ||
+      target.instanceId !== m.targetCardInstanceId ||
+      target.definitionId !== m.targetDefinitionId ||
+      (target.type !== "upgrade" &&
+        !(target.type === "asset" && target.subtypes?.includes("node")))
+    )
+      return fail();
+    return {
+      choice: c,
+      source,
+      mode,
+      cards: [{ option: recover, card: target }],
+    };
+  }
+  const ability = corpHandArchiveFunction(source.definitionId),
+    effect = ability?.effects[0];
+  if (
+    c.kind !== "select_cards" ||
+    (mode === "draw_discard" && effect?.kind !== "corp_draw_then_discard") ||
+    (mode === "archives_bottom" &&
+      effect?.kind !== "corp_faceup_archives_card_to_rd_bottom") ||
+    (mode === "hq_before_access" &&
+      (!input.playerView.run ||
+        !engine.successfulRunFollowups?.some(
+          (f) => f.kind === "corp_hq_bottom_then_draw",
+        )))
+  )
+    return fail();
+  const pool =
+    mode === "archives_bottom"
+      ? corpFaceupNonAgendaArchives(input)
+      : input.playerView.own.gripOrHq;
+  const cards = c.options
+    .filter((o) => o.selectable !== false)
+    .map((option) => {
+      const card = pool.find((x) => x.instanceId === option.value);
+      if (!card?.known || !card.definitionId) return fail();
+      return { option, card };
+    });
+  if (
+    cards.length < c.minSelections ||
+    (mode === "hq_before_access" &&
+      (c.selectionOrdering !== "ordered" ||
+        c.minSelections !== 0 ||
+        c.maxSelections > 2))
+  )
+    return fail();
+  return { choice: c, source, mode, cards };
+}
+export function corpHandArchiveRecoveryDecision(input: AiDecisionInput) {
+  return input.playerView.own.gripOrHq.length <
+    input.playerView.own.maxHandSize && input.playerView.own.credits >= 1
+    ? "recover"
+    : "pass";
+}
+export function currentCorpHandArchiveChoicePrice(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  if (
+    input.side !== "corp" ||
+    !input.playerView.pendingChoice?.source.startsWith("corp_hand_archive.")
+  )
+    return;
+  const q = currentCorpHandArchiveChoiceFacts(input, action);
+  return {
+    credits:
+      q.mode === "access_recovery" &&
+      corpHandArchiveRecoveryDecision(input) === "recover"
+        ? 1
+        : 0,
+  };
+}

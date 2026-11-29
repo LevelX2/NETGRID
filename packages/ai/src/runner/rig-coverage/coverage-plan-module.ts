@@ -351,7 +351,9 @@ function coveragePhase(
   installs = coverageInstallCandidates(context, gap, rolesForDefinitionId),
 ): CoverageState["phase"] {
   if (
-    preparations.some(({ candidate }) => candidate.semanticActionType === "card_state.repair")
+    preparations.some(
+      ({ candidate }) => candidate.semanticActionType === "card_state.repair",
+    )
   )
     return "prepare_coverage";
   const sameTurnConversionNeedsFunding =
@@ -512,7 +514,17 @@ function coveragePreparationCandidates(
         memorySupportActionIds.has(candidate.actionId) &&
         action.type === "install_card";
       return (
-        (currentMaintenanceRepairEffectFacts(context.input, action)?.targets.some(({ card }) => card.definitionId && runnerRolesCoverCoverageGap(rolesForDeckDoctrineCard(card.definitionId), gap.requiredRole)) === true) ||
+        currentMaintenanceRepairEffectFacts(
+          context.input,
+          action,
+        )?.targets.some(
+          ({ card }) =>
+            card.definitionId &&
+            runnerRolesCoverCoverageGap(
+              rolesForDeckDoctrineCard(card.definitionId),
+              gap.requiredRole,
+            ),
+        ) === true ||
         (currentRunnerBreakerRepairFacts(context.input, action) !== undefined &&
           candidate.sourceDefinitionId !== undefined &&
           runnerRolesCoverCoverageGap(

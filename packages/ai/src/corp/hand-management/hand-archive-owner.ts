@@ -1,0 +1,236 @@
+import {
+  currentCorpHandArchiveChoiceFacts,
+  corpHandArchiveRecoveryDecision,
+} from "./hand-archive-choice-facts";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  VisibleCard,
+} from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import {
+  corpFaceupNonAgendaArchives,
+  corpHandArchiveFunction,
+  currentCorpHandArchiveAbility,
+  currentCorpHandArchiveRestoration,
+} from "../../actions/corp-hand-archive-facts";
+import type { CorpHandManagementSignal } from "./hand-management-types";
+import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import {
+  exactCurrentChoiceAction,
+  unresolvedChoiceFailure,
+} from "../../runtime/plan-bound-choice-contract";
+import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
+import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
+
+function currentNeed(input: AiDecisionInput, card: VisibleCard) {
+  const ability = card.definitionId
+      ? corpHandArchiveFunction(card.definitionId)
+      : undefined,
+    e = ability?.effects[0];
+  if (
+    e?.kind === "corp_draw_then_discard" &&
+    input.playerView.own.gripOrHq.length <= 2 &&
+    input.playerView.own.stackOrRdCount >= e.drawCount + 1
+  )
+    return "refill_thin_hq" as const;
+  if (
+    e?.kind === "corp_faceup_archives_card_to_rd_bottom" &&
+    input.playerView.own.stackOrRdCount < 2 &&
+    corpFaceupNonAgendaArchives(input).length > 0
+  )
+    return "restore_mandatory_draw_horizon" as const;
+  return undefined;
+}
+/** Both real normal repair and the real operation compete for the same specific restored function. */
+export function corpHandArchiveFunctionSignals(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+): CorpHandManagementSignal[] {
+  if (
+    input.side !== "corp" ||
+    input.playerView.run ||
+    input.playerView.pendingChoice
+  )
+    return [];
+  const repairs = input.legalActions
+    .flatMap((action) => {
+      const r = currentCorpHandArchiveRestoration(input, action),
+        need = r && currentNeed(input, r.target);
+      return r &&
+        need &&
+        input.playerView.own.clicks >= r.cost.clicks + 1 &&
+        input.playerView.own.credits >= r.cost.credits &&
+        candidates.some((c) => c.actionId === action.actionId)
+        ? [{ action, r, need }]
+        : [];
+    })
+    .sort(
+      (a, b) =>
+        a.r.cost.clicks - b.r.cost.clicks ||
+        a.r.cost.credits - b.r.cost.credits ||
+        a.action.actionId.localeCompare(b.action.actionId),
+    );
+  const chosenTargets = new Set<string>(),
+    result: CorpHandManagementSignal[] = [];
+  const shape = {
+    agendaCount: input.playerView.own.gripOrHq.filter(
+      (c) => c.type === "agenda",
+    ).length,
+    handSize: input.playerView.own.gripOrHq.length,
+    maximumHandSize: input.playerView.own.maxHandSize,
+  };
+  for (const { action, r, need } of repairs) {
+    if (chosenTargets.has(r.target.instanceId)) continue;
+    chosenTargets.add(r.target.instanceId);
+    result.push({
+      ...shape,
+      handPlanId: `restore-hand-archive:${r.target.instanceId}`,
+      phase: "hand_archive_restoration",
+      actionIds: [action.actionId],
+      exactActionRoute: true,
+      routeAllowed: true,
+      concretePurposeCode: `Restore the installed function for ${need}, using its exact current legal payment.`,
+      priorityClass: need === "restore_mandatory_draw_horizon" ? "P3" : "P5",
+      value: 200 - r.cost.credits,
+      evidenceCode: `corp_hand_archive_restoration:${need}:${r.mode}`,
+    });
+  }
+  for (const action of input.legalActions) {
+    const q = currentCorpHandArchiveAbility(input, action),
+      need = q && currentNeed(input, q.source);
+    if (!q || !need || !candidates.some((c) => c.actionId === action.actionId))
+      continue;
+    result.push({
+      ...shape,
+      handPlanId: `use-hand-archive:${q.source.instanceId}`,
+      phase: "hand_archive_restoration",
+      actionIds: [action.actionId],
+      exactActionRoute: true,
+      routeAllowed: true,
+      concretePurposeCode: `Use the available installed function for ${need}, then observe the actual new hand/deck.`,
+      priorityClass: need === "restore_mandatory_draw_horizon" ? "P3" : "P5",
+      value: 250,
+      evidenceCode: `corp_hand_archive_current_function:${need}`,
+    });
+  }
+  return result;
+}
+export function corpHandArchiveChoiceSignal(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+  keep: DiscardKeepScorer | undefined,
+): CorpHandManagementSignal | undefined {
+  const c = input.playerView.pendingChoice;
+  if (input.side !== "corp" || !c?.source.startsWith("corp_hand_archive."))
+    return;
+  const action = exactCurrentChoiceAction(input, c);
+  if (
+    !action ||
+    !keep ||
+    !candidates.some(
+      (x) =>
+        x.actionId === action.actionId &&
+        x.semanticActionType === "choice.resolve",
+    )
+  )
+    throw Error("corp_hand_archive_choice_plan_missing");
+  const q = currentCorpHandArchiveChoiceFacts(input, action);
+  let selected: string[];
+  if (q.mode === "draw_discard") {
+    const batch = selectedCorpDiscardChoiceOptionIds(input, c, c.options, keep);
+    if (!batch)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Use the current Corp hand owner's exact safe discard batch.",
+      );
+    selected = batch.selectedOptionIds;
+  } else if (q.mode === "hq_before_access") {
+    const agendas = q.cards
+      .filter(({ card }) => card.type === "agenda")
+      .sort(
+        (a, b) =>
+          (b.card.agendaPoints ?? 0) - (a.card.agendaPoints ?? 0) ||
+          a.card.instanceId.localeCompare(b.card.instanceId),
+      );
+    const count = Math.min(
+      c.maxSelections,
+      input.playerView.own.stackOrRdCount,
+      agendas.length,
+    );
+    selected = agendas.slice(0, count).map((x) => x.option.id);
+  } else if (q.mode === "access_recovery") {
+    selected = [corpHandArchiveRecoveryDecision(input)];
+  } else {
+    selected = q.cards
+      .slice()
+      .sort(
+        (a, b) =>
+          keep(input, b.card).total - keep(input, a.card).total ||
+          a.card.instanceId.localeCompare(b.card.instanceId),
+      )
+      .slice(0, 1)
+      .map((x) => x.option.id);
+  }
+  return {
+    handPlanId: `hand-archive-choice:${c.choiceId}`,
+    phase: "hand_archive_window",
+    actionIds: [action.actionId],
+    exactActionRoute: true,
+    routeAllowed: true,
+    agendaCount: input.playerView.own.gripOrHq.filter(
+      (x) => x.type === "agenda",
+    ).length,
+    handSize: input.playerView.own.gripOrHq.length,
+    maximumHandSize: input.playerView.own.maxHandSize,
+    concretePurposeCode:
+      "Resolve the exact current hand/archive choice with the existing hand owner.",
+    priorityClass: "P5",
+    value: 1000,
+    evidenceCode: `corp_hand_archive_choice:${q.mode}`,
+    handArchiveChoiceBinding: {
+      actionId: action.actionId,
+      choiceId: c.choiceId,
+      stateVersion: input.playerView.stateVersion,
+      sourceId: q.source.instanceId,
+      selectedOptionIds: selected,
+    },
+  };
+}
+export function selectedCorpHandArchiveOptions(
+  input: AiDecisionInput,
+  action: LegalAction,
+  portfolio: ResidentPlanPortfolio | undefined,
+) {
+  const e = portfolio?.instances.find(
+      (x) => x.instanceId === portfolio.executorInstanceId,
+    ),
+    state = e?.moduleState as
+      | { kind?: unknown; signal?: CorpHandManagementSignal }
+      | undefined,
+    b = state?.signal?.handArchiveChoiceBinding,
+    q = currentCorpHandArchiveChoiceFacts(input, action);
+  if (
+    e?.moduleId !== "corp.hand_and_agenda_management" ||
+    state?.kind !== "hand" ||
+    state.signal?.phase !== "hand_archive_window" ||
+    !b ||
+    b.actionId !== action.actionId ||
+    b.choiceId !== q.choice.choiceId ||
+    b.stateVersion !== input.playerView.stateVersion ||
+    b.sourceId !== q.source.instanceId ||
+    b.selectedOptionIds.length < q.choice.minSelections ||
+    b.selectedOptionIds.length > q.choice.maxSelections ||
+    b.selectedOptionIds.some(
+      (id) =>
+        !q.choice.options.some((o) => o.id === id && o.selectable !== false),
+    )
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Transfer only the unchanged current hand executor's bound private choice payload.",
+    );
+  return [...b.selectedOptionIds];
+}

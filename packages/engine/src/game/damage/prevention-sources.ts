@@ -2,13 +2,17 @@ import type {
   CardDefinition,
   CardInstanceId,
   CardType,
+  ChoiceOption,
   EventModificationCandidate,
   EventModificationWindow,
   GameState,
   ImminentEvent,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { canPayMaintenanceEntryCost, payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
+import {
+  canPayMaintenanceEntryCost,
+  payMaintenanceEntryCost,
+} from "../../mechanics/maintenance-state";
 import type {
   CardDamagePreventionSourceImplementation,
   CardTagPreventionSourceImplementation,
@@ -171,6 +175,49 @@ export function damagePreventionSourcesForDefinition(
   );
 }
 
+/** Exact current optional prices for maintenance modes and paid avoidance draws. */
+export function currentMaintenancePreventionMetadata(
+  state: GameState,
+  candidate: EventModificationCandidate,
+): ChoiceOption["metadata"] {
+  const id = candidate.sourceRef.instanceId;
+  if (!id || candidate.sourceRef.kind !== "card") return;
+  const definition = definitionFor(state, id);
+  const damage = cardImplementationDamagePreventionSourceForCandidate(
+    definition,
+    candidate,
+  );
+  if (
+    damage &&
+    damagePreventionSourcesForDefinition(definition).some(
+      (s) => s.additionalCost?.kind === "enter_maintenance",
+    )
+  ) {
+    if (damage.cost.kind !== "credit")
+      throw Error("maintenance_prevention_quote_cost_unsupported");
+    return {
+      sourceCardInstanceId: id,
+      preventionSourceIndex: candidate.preventionSourceIndex!,
+      creditCost: damage.cost.amount,
+      ...(damage.additionalCost ? { maintenanceSourceCardId: id } : {}),
+    };
+  }
+  const tag = cardImplementationTagPreventionSourceForCandidate(
+    definition,
+    candidate,
+  );
+  if (tag?.onAvoid) {
+    if (tag.cost.kind !== "trash_source")
+      throw Error("tag_avoidance_draw_quote_cost_unsupported");
+    return {
+      sourceCardInstanceId: id,
+      preventionSourceIndex: candidate.tagPreventionSourceIndex!,
+      creditCost: 0,
+      tagAvoidanceDrawAmount: tag.onAvoid.amount,
+    };
+  }
+}
+
 export function tagPreventionSourcesForDefinition(
   definition: CardDefinition,
 ): readonly CardTagPreventionSourceImplementation[] {
@@ -270,9 +317,23 @@ export function cardImplementationDamagePreventionSourceCanPay(
   cardId: CardInstanceId,
   source: CardDamagePreventionSourceImplementation,
 ): boolean {
-  if (!runnerInstalledCardIds(state).includes(cardId) || state.cardInstances[cardId]?.maintenance) return false;
-  if (source.activeOnlyDuring === "own_run" && (!state.run || state.activeSide !== "runner")) return false;
-  if (source.additionalCost && (source.additionalCost.kind !== "enter_maintenance" || source.additionalCost.amount !== 1 || !canPayMaintenanceEntryCost(state, cardId))) return false;
+  if (
+    !runnerInstalledCardIds(state).includes(cardId) ||
+    state.cardInstances[cardId]?.maintenance
+  )
+    return false;
+  if (
+    source.activeOnlyDuring === "own_run" &&
+    (!state.run || state.activeSide !== "runner")
+  )
+    return false;
+  if (
+    source.additionalCost &&
+    (source.additionalCost.kind !== "enter_maintenance" ||
+      source.additionalCost.amount !== 1 ||
+      !canPayMaintenanceEntryCost(state, cardId))
+  )
+    return false;
   if (source.cost.kind === "none") return true;
   if (source.cost.kind === "trash_source") return true;
   if (source.cost.kind === "tap_source")
@@ -417,8 +478,16 @@ export function cardImplementationTagPreventionSourceCanPay(
   cardId: CardInstanceId,
   source: CardTagPreventionSourceImplementation,
 ): boolean {
-  if (!runnerInstalledCardIds(state).includes(cardId) || state.cardInstances[cardId]?.maintenance) return false;
-  if (source.activeOnlyDuring === "own_run" && (!state.run || state.activeSide !== "runner")) return false;
+  if (
+    !runnerInstalledCardIds(state).includes(cardId) ||
+    state.cardInstances[cardId]?.maintenance
+  )
+    return false;
+  if (
+    source.activeOnlyDuring === "own_run" &&
+    (!state.run || state.activeSide !== "runner")
+  )
+    return false;
   if (source.cost.kind === "trash_source") return true;
   if (source.cost.kind === "credit_and_trash_source")
     return state.runner.credits >= source.cost.amount;
@@ -523,13 +592,25 @@ export function applyRuntimeDamagePreventionCost(
   const implementationSource =
     cardImplementationDamagePreventionSourceForCandidate(definition, candidate);
   if (implementationSource) {
-    if (!cardImplementationDamagePreventionSourceCanPay(state, sourceCardId, implementationSource)) throw Error("damage_prevention_full_cost_unavailable");
+    if (
+      !cardImplementationDamagePreventionSourceCanPay(
+        state,
+        sourceCardId,
+        implementationSource,
+      )
+    )
+      throw Error("damage_prevention_full_cost_unavailable");
     if (implementationSource.additionalCost) {
       // This source cost is paid before prevention; the bound current packet still resolves.
-      if (implementationSource.cost.kind !== "credit") throw Error("damage_prevention_maintenance_cost_contract_invalid");
+      if (implementationSource.cost.kind !== "credit")
+        throw Error("damage_prevention_maintenance_cost_contract_invalid");
       spendCredits(state, "runner", implementationSource.cost.amount);
       payMaintenanceEntryCost(state, sourceCardId);
-      return { paidCredits: implementationSource.cost.amount, runnerCreditsAfter: state.runner.credits, maintenanceSourceCardId: sourceCardId };
+      return {
+        paidCredits: implementationSource.cost.amount,
+        runnerCreditsAfter: state.runner.credits,
+        maintenanceSourceCardId: sourceCardId,
+      };
     }
     if (implementationSource.cost.kind === "none") return {};
     if (implementationSource.cost.kind === "trash_source") {

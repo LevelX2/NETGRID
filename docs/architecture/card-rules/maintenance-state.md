@@ -47,3 +47,19 @@ Nach-Aktions-Abschluss entfernt den Zustand beim Verlassen der Installation;
 eine spätere Installation trägt keine alte Wartung weiter. PlayerViews zeigen
 nur den bereits sichtbaren Zustand, öffentliche und private Ereignisse folgen
 den bestehenden Sichtbarkeitsregeln. Replay verwendet dieselben Aktionen.
+
+## Gedruckte Sonderreparatur und normale Ermäßigung
+
+`mechanics/maintenance-repair.ts` quotiert für `repair_maintained_cards` ein
+oder zwei unterschiedliche eigene installierte Wartungsziele vollständig vor
+der Zahlung. Grundlage ist ihr gedruckter Reparaturpreis; die deklarierte
+Reduktion und der Mindestpreis gelten pro Ziel, Modifikatoren bleiben außen
+vor. Der vorhandene Aktivierungs- beziehungsweise Operationsowner bezahlt
+zusätzlich seine normalen Aktions-, Credit- und Quellwartungskosten. Erst die
+gebundene, erneut geprüfte Auswahl beendet die Wartung aller Ziele. Reparatur
+installiert und rezzt keine Karte.
+
+Der passive Modifikator `maintenance_repair_cost` verändert ausschließlich
+die normale Zustandsaktion für andere eigene installierte Karten. Eine
+inaktive Quelle liefert keinen Rabatt; ihre eigene Reparatur und explizit
+modifierfreie Sonderreparaturen bleiben unverändert.

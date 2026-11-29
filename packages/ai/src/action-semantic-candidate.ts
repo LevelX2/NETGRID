@@ -190,13 +190,16 @@ function projectActionSemanticCandidate(
     runAccessCandidate,
     action,
   );
-  return applyMaintenanceBundleSemantics(applyRunnerBreakerRepairFacts(
-    applyRunnerHandRepairFacts(
-      applyHiddenResourceVirusModel(randomBadPublicityCandidate, action),
+  return applyMaintenanceBundleSemantics(
+    applyRunnerBreakerRepairFacts(
+      applyRunnerHandRepairFacts(
+        applyHiddenResourceVirusModel(randomBadPublicityCandidate, action),
+        action,
+      ),
       action,
     ),
     action,
-  ), action);
+  );
 }
 
 export function buildNeutralActionSemanticCandidate(

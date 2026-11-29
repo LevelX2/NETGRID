@@ -61,7 +61,10 @@ export type DamageCoreHost = {
     ) => void;
   };
   runner: {
-    drawRunnerCards?: (state: GameState, amount: number) => { drawnCount: number };
+    drawRunnerCards?: (
+      state: GameState,
+      amount: number,
+    ) => { drawnCount: number };
     drawRunnerCard: (state: GameState, drawTaxDecision?: "none") => unknown;
     ensureRunnerTurnFlags: (
       state: GameState,
@@ -199,8 +202,12 @@ export function drawRunnerCard(
   return requireDamageCoreHost().runner.drawRunnerCard(state, drawTaxDecision);
 }
 
-export function drawRunnerCardsForPaidAvoidance(state: GameState, amount: number): number {
-  if (!Number.isSafeInteger(amount) || amount <= 0) throw Error("tag_avoidance_draw_amount_invalid");
+export function drawRunnerCardsForPaidAvoidance(
+  state: GameState,
+  amount: number,
+): number {
+  if (!Number.isSafeInteger(amount) || amount <= 0)
+    throw Error("tag_avoidance_draw_amount_invalid");
   const draw = requireDamageCoreHost().runner.drawRunnerCards;
   if (!draw) throw Error("tag_avoidance_draw_owner_missing");
   return draw(state, amount).drawnCount;

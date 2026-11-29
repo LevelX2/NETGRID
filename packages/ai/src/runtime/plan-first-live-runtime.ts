@@ -1,4 +1,10 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { bindCurrentCorpHandArchiveSemantics } from "../actions/corp-hand-archive-facts";
+import {
+  corpHandArchiveChoiceSignal,
+  corpHandArchiveFunctionSignals,
+} from "../corp/hand-management/hand-archive-owner";
+import { isMaintenancePreventionChoice } from "../runner/run-window/maintenance-prevention-choice";
 import { runnerBankRunFundingContinuation } from "../run-analysis/runner-bank-run-funding-continuation";
 import {
   candidateTargetIds,
@@ -1616,6 +1622,7 @@ export function runnerActionDispositions(
           deferrals: coverageInstallDeferrals,
         },
         add,
+        addUnknown,
       )
     )
       continue;
@@ -3593,24 +3600,35 @@ function corpContext(
   previous: ResidentPlanPortfolio | undefined,
   discardKeepScore: DiscardKeepScorer | undefined,
 ): PlanSchedulerContext {
-  const sourceBoundCandidates = candidates.map((candidate) => {
-    if (candidate.sourceDefinitionId || !candidate.sourceCardInstanceId) {
-      return candidate;
-    }
-    const visibleSource = visibleOwnCardByInstanceId(
-      input,
-      candidate.sourceCardInstanceId,
-    );
-    return visibleSource?.definitionId
-      ? { ...candidate, sourceDefinitionId: visibleSource.definitionId }
-      : candidate;
-  });
-  const discoveredDomain = buildCorpDomain(
+  const sourceBoundCandidates = bindCurrentCorpHandArchiveSemantics(
     input,
-    sourceBoundCandidates,
-    previous,
+    candidates.map((candidate) => {
+      if (candidate.sourceDefinitionId || !candidate.sourceCardInstanceId) {
+        return candidate;
+      }
+      const visibleSource = visibleOwnCardByInstanceId(
+        input,
+        candidate.sourceCardInstanceId,
+      );
+      return visibleSource?.definitionId
+        ? { ...candidate, sourceDefinitionId: visibleSource.definitionId }
+        : candidate;
+    }),
   );
+  const rawDomain = buildCorpDomain(input, sourceBoundCandidates, previous);
+  const discoveredDomain = {
+    ...rawDomain,
+    handManagement: [
+      ...corpHandArchiveFunctionSignals(input, sourceBoundCandidates),
+      ...rawDomain.handManagement,
+    ],
+  };
   const forcedHandChoiceSignal =
+    corpHandArchiveChoiceSignal(
+      input,
+      sourceBoundCandidates,
+      discardKeepScore,
+    ) ??
     corpRdReorderChoiceSignal(input, sourceBoundCandidates, discardKeepScore) ??
     corpOptionalStartDrawSignal(input, sourceBoundCandidates) ??
     corpStrategicPlanningGroupDrawChoiceSignal(
@@ -4018,6 +4036,14 @@ function recentServerAccessCount(
 function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
+  if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "corp_hand_archive.",
+    )
+  )
+    return undefined;
+  if (isMaintenancePreventionChoice(context.input)) return undefined;
   if (
     context.input.side === "corp" &&
     context.input.playerView.pendingChoice?.source.startsWith(

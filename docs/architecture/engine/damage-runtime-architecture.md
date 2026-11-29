@@ -92,3 +92,18 @@ Verträge direkt.
 setzt pro Verantwortung ein Zeilenlimit. Dadurch kann die Fassade nicht erneut
 zum Damage-Monolithen anwachsen; neue Regeln müssen dem fachlich passenden
 Modul zugeordnet werden.
+
+## Bezahlte Verhinderung mit Wartung oder Ziehfortsetzung
+
+`prevention-sources.ts` prüft bei deklarierter `activeOnlyDuring: own_run`
+den wirklichen eigenen Run. Zusätzliche Quellwartung wird gemeinsam mit dem
+Creditpreis vor der fest gebundenen Verhinderung bezahlt. Die danach inaktive
+Quelle kann diese Wirkung abschließen, aber kein neues Angebot erzeugen.
+
+Eine Tagvermeidung mit `onAvoid: draw_cards` verwendet den normalen
+Runner-Ziehowner. `tag-avoidance-followup.ts` hält dafür verschachtelte Frames
+mit genau dem unterbrochenen Ereignis, Ziehzustand und Tagfortsetzung.
+City-Surveillance-Zahlungen, eine darin erneut gewählte Vermeidung und private
+Zieh-Choices laufen vollständig durch ihre bestehenden Owner. Nur der
+abgeschlossene innerste Frame setzt seinen Elternzustand fort; weder Ziehen
+noch Tags werden durch direkte Handmutation oder einen Ersatzresolver erzeugt.

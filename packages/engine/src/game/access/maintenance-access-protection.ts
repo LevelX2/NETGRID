@@ -10,7 +10,10 @@ import {
 } from "../state/maintenance-state";
 import { buildLegalAction } from "../turn/action-builders";
 import type { ResolvedTrashContribution } from "../../ability-engine/trash-cost-modifiers";
-import { endInstalledMaintenance, normalMaintenanceRepairCost } from "../../mechanics/maintenance-repair";
+import {
+  endInstalledMaintenance,
+  normalMaintenanceRepairCost,
+} from "../../mechanics/maintenance-repair";
 
 /** Bind an effect before payment; a live access or explicit conditional frame owns timing. */
 export function bindMaintenanceTrashContribution(

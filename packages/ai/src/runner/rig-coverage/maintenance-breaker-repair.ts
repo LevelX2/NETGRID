@@ -18,9 +18,28 @@ export function bindRunnerCoverageRepairPreparations<
 >(input: AiDecisionInput, domain: T): T {
   const repairs = input.legalActions.flatMap((action) => {
     const q = currentRunnerBreakerRepairFacts(input, action);
-    if (q) return [{ action, cost: q.cost, restored: [q.source], inactiveSourceId: undefined as string | undefined }];
+    if (q)
+      return [
+        {
+          action,
+          cost: q.cost,
+          restored: [q.source],
+          inactiveSourceId: undefined as string | undefined,
+        },
+      ];
     const bundle = currentMaintenanceRepairEffectFacts(input, action);
-    return bundle ? [{ action, cost: bundle.cost, restored: bundle.targets.map((t) => t.card), inactiveSourceId: bundle.sourceEntersMaintenance ? bundle.sourceCardInstanceId : undefined }] : [];
+    return bundle
+      ? [
+          {
+            action,
+            cost: bundle.cost,
+            restored: bundle.targets.map((t) => t.card),
+            inactiveSourceId: bundle.sourceEntersMaintenance
+              ? bundle.sourceCardInstanceId
+              : undefined,
+          },
+        ]
+      : [];
   });
   if (!repairs.length) return domain;
   return {
@@ -33,13 +52,28 @@ export function bindRunnerCoverageRepairPreparations<
           if (
             input.playerView.own.clicks <= cost.clicks ||
             input.playerView.own.credits < cost.credits ||
-            !restored.some((card) => card.definitionId && runnerRolesCoverCoverageGap(rolesForDeckDoctrineCard(card.definitionId), gap.requiredRole)) ||
+            !restored.some(
+              (card) =>
+                card.definitionId &&
+                runnerRolesCoverCoverageGap(
+                  rolesForDeckDoctrineCard(card.definitionId),
+                  gap.requiredRole,
+                ),
+            ) ||
             (gap.answerInstallCost !== undefined &&
-              restored.length === 1 && cost.credits > gap.answerInstallCost)
+              restored.length === 1 &&
+              cost.credits > gap.answerInstallCost)
           )
             return false;
           const rig = (input.playerView.own.rig ?? []).map((card) =>
-            restored.some((target) => target.instanceId === card.instanceId) ? (() => { const { maintenance: _m, ...active } = card; return active; })() : card.instanceId === inactiveSourceId ? { ...card, maintenance: true as const } : card,
+            restored.some((target) => target.instanceId === card.instanceId)
+              ? (() => {
+                  const { maintenance: _m, ...active } = card;
+                  return active;
+                })()
+              : card.instanceId === inactiveSourceId
+                ? { ...card, maintenance: true as const }
+                : card,
           );
           return input.playerView.servers.some((server) => {
             if (
