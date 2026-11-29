@@ -16,15 +16,9 @@ function installedIds(state: GameState, side: "corp" | "runner") {
     : state.corp.servers.flatMap((s) => s.root);
 }
 
-function incomeFunctions(state: GameState, sourceId: string) {
+function incomeAbilities(state: GameState, sourceId: string) {
   const source = state.cardInstances[sourceId];
-  if (
-    !source ||
-    !CARD_DEFINITIONS_BY_ID[source.definitionId] ||
-    source.rezzed !== true ||
-    source.maintenance
-  )
-    return [];
+  if (!source || !CARD_DEFINITIONS_BY_ID[source.definitionId]) return [];
   return activatedAbilityBindingsForDefinition(
     CARD_DEFINITIONS_BY_ID[source.definitionId]!,
   ).flatMap((binding) => {
@@ -44,6 +38,14 @@ function incomeFunctions(state: GameState, sourceId: string) {
       effect.visibility !== "public"
     )
       return [];
+    return [{ binding, effect }];
+  });
+}
+
+function incomeFunctions(state: GameState, sourceId: string) {
+  const source = state.cardInstances[sourceId];
+  if (!source || source.rezzed !== true || source.maintenance) return [];
+  return incomeAbilities(state, sourceId).map(({ binding, effect }) => {
     const projected = cloneGameStateForAction(state);
     const gain = applyCreditGain(projected, {
       side: source.controller,
@@ -56,14 +58,12 @@ function incomeFunctions(state: GameState, sourceId: string) {
         reason: "card_resolver",
       },
     });
-    return [
-      {
-        sourceAbilityId: binding.sourceAbilityId,
-        actionCost: 1 as const,
-        baseCreditGain: effect.amount,
-        creditedGain: gain.creditedAmount,
-      },
-    ];
+    return {
+      sourceAbilityId: binding.sourceAbilityId,
+      actionCost: 1 as const,
+      baseCreditGain: effect.amount,
+      creditedGain: gain.creditedAmount,
+    };
   });
 }
 
@@ -74,6 +74,9 @@ export function visibleMaintenanceIncomeRepairQuote(
   if (action.type !== "repair_card") return;
   const side = action.side;
   const source = state.cardInstances[action.source];
+  // Other repair families do not advertise an unconditional income function.
+  // Their own Engine repair owner validates their installation and payment.
+  if (source && incomeAbilities(state, source.instanceId).length === 0) return;
   if (
     !source?.maintenance ||
     source.controller !== side ||

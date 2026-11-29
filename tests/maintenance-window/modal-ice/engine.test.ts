@@ -360,6 +360,7 @@ it.each([false, true])(
         (action) => action.source === fixture.source,
       );
     expect(action.costs).toEqual([{ clicks: 1, credits: 2 }]);
+    expect(action.maintenanceIncomeRepairQuote).toBeUndefined();
     const after = apply(state, action);
     expect(after.cardInstances[fixture.source]!.maintenance).toBeUndefined();
     expect(after.cardInstances[fixture.source]!.rezzed).toBe(!derez);
