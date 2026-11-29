@@ -130,6 +130,12 @@ Eine Bild- oder Satzkorrektur erzeugt ohne Regeländerung keinen neuen
 Balanceauftrag. Neue Settitel, Kartennamen und geführte Untertitel sind
 zweisprachig; die Übersetzung alter Sets gehört zu einem eigenen Auftrag.
 
+Zu lange Texte zuerst redaktionell prüfen. Gemeinsam definierte Grundbegriffe
+und technische Ausführungsgarantien müssen nicht auf jeder Karte wiederholt
+werden. Die Wartungsfenster-Proben haben gerade dadurch zu kleine Schriften
+sichtbar gemacht. Eine Kürzung behält alle besonderen Bedingungen und Kosten;
+der Renderer lässt keine Regeln weg und bestätigt keine ungelesenen Kleinsttexte.
+
 ## Aus Partien lernen
 
 Jeder Versuch beantwortet eine konkrete Frage: Funktioniert die Deckidee?

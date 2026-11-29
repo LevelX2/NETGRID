@@ -147,6 +147,14 @@ Wenige zusammengehörige Regeln und sichtbare Zustände halten die Merklast
 überschaubar. Anspruchsvollere Wechselwirkungen bekommen bewusst gewählte
 Plätze. Neue Mechaniken brauchen einen spielerischen Mehrwert für ihren Aufwand.
 
+Gedruckte Kartentexte beschreiben die spielerischen Regeln und Entscheidungen.
+Gemeinsam definierte Begriffe wie Wartung und Reparatur werden konsequent
+verwendet. Ihre unveränderten Grundregeln müssen nicht auf jeder Karte erneut
+ausgeschrieben werden. Technische Kostenvorprüfungen, atomare Ausführung und
+fehlgeschlagene Engine-Aktionen gehören in die Implementierung; sie verlängern
+den Kartentext nur, wenn daraus eine besondere Spielregel entsteht. Beim
+Kürzen bleiben tatsächliche Bedingungen, Kosten, Ziele und Ausnahmen erhalten.
+
 Karten sollen konkurrenzfähige Alternativen und neue Deckideen ermöglichen.
 Kosten, Nachteile und Gegenmittel werden mit mehreren gesunden Vergleichskarten
 kurz eingeordnet. Konkrete Testdecks zeigen anschließend die Nutzung und das
