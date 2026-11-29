@@ -5,6 +5,39 @@ import { publicInstalledPositionContext } from "./game/events/public-installed-p
 import { publicContextForAction } from "./public-context";
 
 describe("publicContextForAction", () => {
+  it.each([
+    "sourceDefinitionId",
+    "paidCredits",
+    "originalServerId",
+    "redirectedServerId",
+  ])("rejects an incomplete run redirect result missing %s", (field) => {
+    const state = {
+      corp: {
+        servers: [
+          { id: "hq", label: "HQ" },
+          { id: "r1", label: "Remote 1" },
+        ],
+      },
+      cardInstances: {},
+    } as unknown as GameState;
+    const payload: Record<string, string | number> = {
+      startOfRunRedirectDecision: "apply",
+      sourceDefinitionId: 132,
+      paidCredits: 1,
+      originalServerId: "hq",
+      redirectedServerId: "r1",
+    };
+    delete payload[field];
+    const action = {
+      type: "resolve_choice",
+      side: "corp",
+      payload,
+    } as LegalAction;
+    expect(() => publicContextForAction(state, action, traceTestDeps())).toThrow(
+      new RegExp(`^public_run_redirect_result_(?:missing|invalid):${field}$`),
+    );
+  });
+
   it("does not report a Blind Trace start as a bid commitment", () => {
     const state = {
       traceRulesProfile: "classic_blind",

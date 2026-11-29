@@ -23,6 +23,7 @@ import {
   isSecurityPurgePayload,
   payloadAbilityId,
   payloadRandomRoll,
+  runStartRedirectResult,
 } from "./action-payload";
 import { lowercaseInitial } from "../i18n/format";
 import {
@@ -1064,7 +1065,11 @@ function formatSemanticChronicleEvent(
     ...item,
     ...chronicleEventDetail(event, side, context, subject, server),
   };
-  if (result.visibility === "redacted") {
+  if (
+    result.visibility === "redacted" ||
+    (actionType === "resolve_choice" &&
+      runStartRedirectResult(payload)?.decision === "pass")
+  ) {
     delete result.cardDefinitionId;
     delete result.cardTitle;
     delete result.cardText;
@@ -1226,6 +1231,59 @@ export function formatChronicleEvent(
       chips.push("Spielstart");
       break;
     case "resolve_choice":
+      {
+        const redirect = runStartRedirectResult(payload);
+        if (redirect) {
+          const original = displayServerLabel(
+            redirect.originalServer ?? undefined,
+          );
+          const destination = displayServerLabel(
+            redirect.redirectedServer ?? undefined,
+          );
+          const redirectSource =
+            titleForDefinitionId(sourceDefinitionId) ?? sourceTitle ?? cardTitle;
+          const passed = redirect.decision === "pass" && original;
+          const applied =
+            redirect.decision === "apply" &&
+            sourceDefinitionId !== undefined &&
+            redirectSource !== undefined &&
+            original &&
+            destination &&
+            redirect.paidCredits !== undefined &&
+            redirect.paidCredits >= 0;
+          const redirectTitle = passed
+            ? phrase(
+                subject,
+                `den Run auf ${original} ohne Umleitung fortgesetzt`,
+              )
+            : applied
+              ? phrase(
+                  subject,
+                  `mit ${redirectSource} ${creditText(redirect.paidCredits!)} bezahlt und den Run von ${original} auf ${destination} umgeleitet`,
+                )
+              : "Die Angaben zur Runumleitung am Runstart sind unvollständig";
+          return {
+            id: String(event.eventId),
+            ...(actor ? { actor } : {}),
+            category: "run",
+            importance: applied ? "important" : "normal",
+            visibility: "public",
+            title: ensurePeriod(redirectTitle),
+            chips,
+            ...(applied
+              ? { cardDefinitionId: sourceDefinitionId, cardTitle: redirectSource }
+              : {}),
+            cardDetailLines: applied ? cardDetailLines : [],
+            groupLabel: groupLabelFor(
+              "run",
+              actor,
+              undefined,
+              applied ? destination : original,
+              turnNumber,
+            ),
+          };
+        }
+      }
       if (
         isRunCreditLossReplacementPayload(payload) &&
         payload.choiceVisibility === "public"
@@ -6572,6 +6630,7 @@ export function shouldSuppressChronicleEventItem(
   )
     return true;
   if (actionType === "resolve_choice") {
+    if (runStartRedirectResult(payload)) return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;
     const item = formatChronicleEvent(event, "runner");
     if (item.title.includes("eine Entscheidung beantwortet")) return true;
@@ -9634,6 +9693,18 @@ export function chronicleRunGroupLabelFromEvent(
   translate?: ChronicleTranslate,
 ): string | null {
   const actionType = stringValue(event.publicPayload.actionType) ?? event.type;
+  const redirect =
+    actionType === "resolve_choice"
+      ? runStartRedirectResult(event.publicPayload)
+      : null;
+  if (redirect?.decision === "apply" && redirect.redirectedServer) {
+    const target = translate
+      ? semanticServerLabel(redirect.redirectedServer, translate)
+      : displayServerLabel(redirect.redirectedServer);
+    return translate
+      ? translate("group.run", { server: target! })
+      : `Run auf ${target}`;
+  }
   const redirectsRun =
     event.publicPayload.classicDeflector === true &&
     event.publicPayload.deflectedRun === true;

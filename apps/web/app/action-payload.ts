@@ -9,6 +9,36 @@ export function isRunCreditLossReplacementPayload(
   return payload?.accessReplacement === "runner_spend_corp_lose_credits";
 }
 
+export function runStartRedirectResult(payload: PayloadLike) {
+  const targets = payload?.targets;
+  const targetFields =
+    targets && typeof targets === "object" && !Array.isArray(targets)
+      ? (targets as Record<string, unknown>)
+      : undefined;
+  const text = (key: string) =>
+    stringValue(payload?.[key]) ?? stringValue(targetFields?.[key]);
+  const decision = text("startOfRunRedirectDecision");
+  if (
+    payloadAbilityId(payload) !== "start_run_redirect_to_source_fort" &&
+    decision !== "apply" &&
+    decision !== "pass"
+  )
+    return null;
+  const amounts = payload?.amounts;
+  const amountFields =
+    amounts && typeof amounts === "object" && !Array.isArray(amounts)
+      ? (amounts as Record<string, unknown>)
+      : undefined;
+  return {
+    decision,
+    originalServer: text("originalServerLabel") ?? text("originalServerId"),
+    redirectedServer:
+      text("redirectedServerLabel") ?? text("redirectedServerId"),
+    paidCredits:
+      numberValue(payload?.paidCredits) ?? numberValue(amountFields?.paidCredits),
+  };
+}
+
 export function payloadAbilityId(payload: PayloadLike): string | null {
   const stable = stringValue(payload?.abilityId);
   if (stable) return stable;

@@ -1,7 +1,7 @@
 # PublicEvent- und Payload-Architektur
 
 Status: Current State nach Engine Architecture Refresh E10  
-Stand: 18.07.2026
+Stand: 29.11.2026
 
 ## Ergebnis
 
@@ -103,6 +103,20 @@ Gibt es keine wählbare HQ-Agenda, ist keine Auswahl nötig und das sofortige
 Ergebnis enthält für alle vier Mengen ausdrücklich null.
 
 ## Sichtbarkeit und Determinismus
+
+Die öffentliche Run-Projektion erhält die abgeschlossene Startentscheidung
+`startOfRunRedirectDecision`, den ursprünglichen Server und bei einer
+Umleitung den neuen Server samt öffentlichen Labels. Sirens Aktivierung
+verwendet `abilityId: start_run_redirect_to_source_fort`,
+`abilityFamily: run-access` und `effectKind: redirect_run`. Die normalisierten
+`targets` enthalten Entscheidung und Server-IDs; `amounts.paidCredits` nennt
+die tatsächlichen Kosten. Die bekannte Quellenkarte bleibt über
+`sourceDefinitionId` gebunden, ihre interne Instanz-ID wird nicht publiziert.
+Ein Verzicht nennt keine ungewählte Quellenkarte. Die Chronik hält beide
+Ergebnisse sichtbar, bindet eine Umleitung an die neue Rungruppe und meldet
+unvollständige Ergebnisdaten ausdrücklich. `chronicle-siren.test.tsx` prüft
+echte PlayerView-Ereignisse beider Seiten in DE/EN/FR einschließlich des
+einfachen Chronikmodus; die Engine-Regressionsfolge prüft den Replay.
 
 `PublicGameEvent.eventId` ist eine positive Ganzzahl pro Partie. Die Engine
 vergibt `stateVersionAfter + 1`, beginnend mit `1` für `game_created`. Der
