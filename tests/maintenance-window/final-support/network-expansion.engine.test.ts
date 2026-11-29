@@ -1,24 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
-  createGameAfterSetup,
-  getLegalActions,
   getPlayerView,
   hashState,
   replayEvents,
+  toPublicEventForSide,
 } from "../../../packages/engine/src/index";
-import {
-  DEMO_DECKS,
-  type GameState,
-  type LegalAction,
-  type Side,
-} from "../../../packages/shared/src/index";
-import {
-  applyChoices,
-  moveCorpCardToHq,
-  putCorpIceOnServer,
-  putCorpRootInRemote,
-} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import type { GameState } from "../../../packages/shared/src/index";
+import { applyChoices } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 import { networkExpansionFixture as fixture, offered } from "./fixture";
 function replay(before: GameState, after: GameState) {
@@ -68,6 +57,14 @@ describe("scored optional HQ ice installation on distinct forts", () => {
     expect(s.corp.servers.find((x) => x.id === "rd")!.ice).toContain(f.second);
     expect(s.cardInstances[f.first]!.rezzed).toBe(false);
     expect(s.corp.scoreArea).toContain(f.agenda);
+    const runnerEvents = s.eventLog
+      .slice(f.before.eventLog.length)
+      .map((e) => toPublicEventForSide(e, "runner"));
+    const publicText = JSON.stringify(runnerEvents);
+    expect(publicText).not.toContain("Simple Barrier ICE");
+    expect(publicText).not.toContain("Simple Code Gate ICE");
+    for (const event of runnerEvents)
+      expect(event).not.toHaveProperty("privatePayload");
     replay(f.before, s);
   });
   it("can decline before either installation", () => {
