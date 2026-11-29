@@ -510,7 +510,7 @@ it("uses the canonical pre-clamp contribution and matches an actual later activa
     q = offered(f).quote;
   expect(q).toMatchObject({
     complete: true,
-    before: { effectiveStrength: 0, encounterStrength: 0 },
+    before: { effectiveStrength: -1, encounterStrength: -1 },
     after: { effectiveStrength: 1, encounterStrength: 1 },
   });
   let state = approach(f);

@@ -101,12 +101,12 @@ describe("Crosswire encounter strength", () => {
     );
     replay(before, state);
   });
-  it("clamps a zero-strength ICE at zero", () => {
+  it("preserves signed strength when reducing a zero-strength ICE", () => {
     const f = fixture(680);
     addRezzedCorpIceForTest(f.state, 12, "hq", "zero");
     const state = play(f.state, f.id, "hq");
     expect(getPlayerView(state, "runner").run?.encounteredIce?.strength).toBe(
-      0,
+      -1,
     );
   });
 });
@@ -210,6 +210,11 @@ describe("Cashout source disposition and optional total replacement", () => {
     expect(state.pendingChoice?.source).toContain(
       "successful_run.credit_gain_replacement:",
     );
+    expect(getPlayerView(state, "runner").pendingChoice).toMatchObject({
+      presentationKey: "successful_run_credit_replacement",
+      sourceCardInstanceId: f.id,
+      sourceCardDefinitionId: 681,
+    });
     state = applyChoices(state, "runner", ["gain_credits"]);
     expect(state.run).toBeUndefined();
     expect(state.runner.credits).toBe(33);

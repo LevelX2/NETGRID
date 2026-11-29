@@ -37,6 +37,11 @@ describe("finite hosted ICE rez reserves", () => {
     const state = apply(f.state, "corp", (a) => a.type === "rez_ice"),
       offer = buildMatchPlayerOffer(getPlayerView(state, "corp")),
       choice = offer.pendingChoice!;
+    expect(choice).toMatchObject({
+      presentationKey: "corp_ice_rez_payment",
+      source: "corp.ice_rez_payment",
+    });
+    expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
     const action = offer.legalActions.find((a) => a.type === "resolve_choice")!,
       source = choice.options.find(
         (o) =>
