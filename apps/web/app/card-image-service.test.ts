@@ -108,7 +108,7 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-11-29-localized-de-assets-4");
+    ).toBe("/api/card-images/400?skin=de&v=2026-11-29-localized-de-assets-5");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
