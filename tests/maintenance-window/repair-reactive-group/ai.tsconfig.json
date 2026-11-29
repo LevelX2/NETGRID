@@ -1,1 +1,13 @@
-{"extends":"../../../tsconfig.base.json","compilerOptions":{"noEmit":true},"files":["./repair-facts.native.test.ts","./ai.native.test.ts","./fixture.ts"]}
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "files": [
+    "./repair-facts.native.test.ts",
+    "./ai.native.test.ts",
+    "./corp-ai.native.test.ts",
+    "./fixture.ts",
+    "./choice-bindings.native.test.ts"
+  ]
+}

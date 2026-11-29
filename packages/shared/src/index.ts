@@ -1043,6 +1043,10 @@ export type ChoiceKind =
   | "confirm";
 
 export type ChoicePresentationKey =
+  | "corp_hand_archive_discard"
+  | "corp_hand_archive_bottom"
+  | "corp_hand_archive_hq"
+  | "corp_hand_archive_recovery"
   | "delayed_install_destination"
   | "access_ability"
   | "generic_bid_amount"
@@ -2344,7 +2348,11 @@ export type TagAvoidanceDrawFrame = {
 };
 
 export type CorpDrawContinuation =
-  | { kind: "corp_hand_archive"; sourceCardId: CardInstanceId; sourceDefinitionId: CardDefinitionId }
+  | {
+      kind: "corp_hand_archive";
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+    }
   | {
       kind: "card_effect_on_play";
       sourceCardId: CardInstanceId;
@@ -2589,10 +2597,37 @@ export type GameState = {
   pendingAddTagContinuation?: PendingAddTagContinuation;
   tagAvoidanceDrawFrames?: TagAvoidanceDrawFrame[];
   corpHandArchiveSequence?:
-    | { kind: "draw_discard"; sourceId: CardInstanceId; sourceDefinitionId: CardDefinitionId; discardCount: number; stage: "drawing" | "choose" }
-    | { kind: "archives_bottom"; sourceId: CardInstanceId; sourceDefinitionId: CardDefinitionId }
-    | { kind: "hq_before_access"; sourceId: CardInstanceId; sourceDefinitionId: CardDefinitionId; runId: RunId; stage: "choose" | "drawing" }
-    | { kind: "access_recovery"; runId: RunId; sourceId: CardInstanceId; sourceDefinitionId: CardDefinitionId; targets: Array<{ cardId: CardInstanceId; definitionId: CardDefinitionId }>; decidedSources: CardInstanceId[]; completeCurrentAccess: boolean };
+    | {
+        kind: "draw_discard";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        discardCount: number;
+        stage: "drawing" | "choose";
+      }
+    | {
+        kind: "archives_bottom";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+      }
+    | {
+        kind: "hq_before_access";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        runId: RunId;
+        stage: "choose" | "drawing";
+      }
+    | {
+        kind: "access_recovery";
+        runId: RunId;
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        targets: Array<{
+          cardId: CardInstanceId;
+          definitionId: CardDefinitionId;
+        }>;
+        decidedSources: CardInstanceId[];
+        completeCurrentAccess: boolean;
+      };
   pendingAccessEffectDamageContinuation?: {
     sourceCardId: CardInstanceId;
     effectIndex: number;
@@ -4814,6 +4849,8 @@ export type VisibleAgendaStealCostQuote = {
 };
 
 export type VisibleCard = {
+  /** Printed visibility of a known card, including own face-down Archives cards. */
+  faceup?: boolean;
   instanceId: CardInstanceId;
   known: boolean;
   /** Stable owner-side shorthand for consumers that do not need controller. */

@@ -1,5 +1,9 @@
 import { parseRunIdToken } from "@netgrid/shared";
-import { finishCorpHandArchiveDraw, resolveCorpHandArchiveChoice, type CorpHandArchiveResumeHost } from "../hidden-zone/corp-hand-archive";
+import {
+  finishCorpHandArchiveDraw,
+  resolveCorpHandArchiveChoice,
+  type CorpHandArchiveResumeHost,
+} from "../hidden-zone/corp-hand-archive";
 import { completeCurrentBreachAccess } from "../access/access-breach-lifecycle";
 import { resolveCorpArchivesRootRezChoice } from "../install/corp-archives-root-install";
 import { resolveCorpRootRezEffect } from "../run/run-rez-window";
@@ -41,7 +45,10 @@ import {
   resumeOnPlayCardImplementationAfterTagPrevention,
 } from "../../ability-engine/card-implementation-runtime";
 import { startCorpHqCardToRdChoice } from "../hidden-zone/nonsearch-choice-handlers";
-import { enterAccessFromSuccessfulRun, resumeSuccessfulRunAccessReplacementAfterTagPrevention } from "../run/run-access-transition";
+import {
+  enterAccessFromSuccessfulRun,
+  resumeSuccessfulRunAccessReplacementAfterTagPrevention,
+} from "../run/run-access-transition";
 import { enterRunStartApproach } from "../run/run-core-execution";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
 import {
@@ -212,7 +219,10 @@ export function createPendingChoiceRuntimeHosts(
         throw new Error("Es laeuft kein Run fuer die Spend-Cap-Ansage.");
       const [, runId = "", sourceCardId = "", serverId = ""] =
         choice.source.split(":");
-      if (run.runId !== parseRunIdToken(runId) || run.attackedServerId !== serverId)
+      if (
+        run.runId !== parseRunIdToken(runId) ||
+        run.attackedServerId !== serverId
+      )
         throw new Error("Die Spend-Cap-Choice passt nicht mehr zum Run.");
       const selected =
         deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
@@ -421,7 +431,10 @@ export function createPendingChoiceRuntimeHosts(
       if (!run) throw new Error("Es laeuft kein Run fuer Fort-Reorder.");
       const [, runId = "", sourceCardId = "", serverId = ""] =
         choice.source.split(":");
-      if (run.runId !== parseRunIdToken(runId) || run.attackedServerId !== serverId)
+      if (
+        run.runId !== parseRunIdToken(runId) ||
+        run.attackedServerId !== serverId
+      )
         throw new Error("Die Reorder-Choice passt nicht mehr zum Run.");
       const selectedIds = selectedChoiceCardIds(choice, playerAction);
       const server = deps.mustServer(state, serverId);
@@ -604,8 +617,18 @@ export function createPendingChoiceRuntimeHosts(
   ): void {
     switch (continuation.kind) {
       case "corp_hand_archive":
-        if (state.corpHandArchiveSequence?.sourceId !== continuation.sourceCardId || state.corpHandArchiveSequence.sourceDefinitionId !== continuation.sourceDefinitionId) throw Error("corp_hand_archive_draw_binding_invalid");
-        finishCorpHandArchiveDraw(state, legalAction, corpHandArchiveResumeHost(state, legalAction));
+        if (
+          state.corpHandArchiveSequence?.sourceId !==
+            continuation.sourceCardId ||
+          state.corpHandArchiveSequence.sourceDefinitionId !==
+            continuation.sourceDefinitionId
+        )
+          throw Error("corp_hand_archive_draw_binding_invalid");
+        finishCorpHandArchiveDraw(
+          state,
+          legalAction,
+          corpHandArchiveResumeHost(state, legalAction),
+        );
         return;
       case "card_effect_on_play":
         resumeOnPlayCardImplementationAfterCorpDraw(
@@ -686,10 +709,24 @@ export function createPendingChoiceRuntimeHosts(
     }
   }
 
-  function corpHandArchiveResumeHost(state: GameState, legalAction: LegalAction): CorpHandArchiveResumeHost {
+  function corpHandArchiveResumeHost(
+    state: GameState,
+    legalAction: LegalAction,
+  ): CorpHandArchiveResumeHost {
     return {
-      beforeAccess: () => { enterAccessFromSuccessfulRun(deps.runAccessTransitionHost(state), legalAction); },
-      afterAccessTrash: () => { completeCurrentBreachAccess(deps.accessFlow.accessFlowHost(state), "trashed", legalAction); },
+      beforeAccess: () => {
+        enterAccessFromSuccessfulRun(
+          deps.runAccessTransitionHost(state),
+          legalAction,
+        );
+      },
+      afterAccessTrash: () => {
+        completeCurrentBreachAccess(
+          deps.accessFlow.accessFlowHost(state),
+          "trashed",
+          legalAction,
+        );
+      },
     };
   }
 
@@ -751,7 +788,13 @@ export function createPendingChoiceRuntimeHosts(
               playerAction,
             ),
           ),
-        resolveCorpHandArchiveChoice: (state, legalAction, playerAction) => resolveCorpHandArchiveChoice(state, legalAction, playerAction, corpHandArchiveResumeHost(state, legalAction)),
+        resolveCorpHandArchiveChoice: (state, legalAction, playerAction) =>
+          resolveCorpHandArchiveChoice(
+            state,
+            legalAction,
+            playerAction,
+            corpHandArchiveResumeHost(state, legalAction),
+          ),
         handleCorpZoneChoice: (state, legalAction, playerAction) =>
           deps.handleCorpZoneChoice(
             corpZoneChoiceHandlerHost(state, legalAction, playerAction),

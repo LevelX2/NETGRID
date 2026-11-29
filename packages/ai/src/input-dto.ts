@@ -1913,6 +1913,7 @@ function sanitizeVisibleCardWithOptions(
     ...(card.rezCost !== undefined ? { rezCost: card.rezCost } : {}),
     ...(card.baseLink !== undefined ? { baseLink: card.baseLink } : {}),
     ...(card.rezzed !== undefined ? { rezzed: card.rezzed } : {}),
+    ...(card.faceup !== undefined ? { faceup: card.faceup } : {}),
     ...(card.maintenance === true ? { maintenance: true as const } : {}),
     ...(card.advancementCounters !== undefined
       ? { advancementCounters: card.advancementCounters }
@@ -2944,6 +2945,47 @@ function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source.startsWith("corp_hand_archive.") &&
+        option.metadata?.targetCardInstanceId !== undefined
+      ) {
+        const m = option.metadata;
+        if (
+          typeof value !== "string" ||
+          m.targetCardInstanceId !== value ||
+          !isCardDefinitionId(m.targetDefinitionId)
+        )
+          throw Error("invalid_corp_hand_archive_target_metadata");
+        metadata = {
+          ...metadata,
+          targetCardInstanceId: m.targetCardInstanceId,
+          targetDefinitionId: m.targetDefinitionId,
+        };
+        if (choice.source.startsWith("corp_hand_archive.access_recovery:")) {
+          if (
+            m.sourceCardInstanceId !== choice.sourceCardInstanceId ||
+            m.maintenanceSourceCardId !== choice.sourceCardInstanceId ||
+            m.creditCost !== 1 ||
+            !servers.some((s) =>
+              s.root.some(
+                (c) =>
+                  c.instanceId === m.sourceCardInstanceId &&
+                  c.known &&
+                  c.controller === "corp",
+              ),
+            )
+          )
+            throw Error("invalid_corp_hand_archive_recovery_cost");
+          metadata = {
+            ...metadata,
+            sourceCardInstanceId: m.sourceCardInstanceId!,
+            maintenanceSourceCardId: m.maintenanceSourceCardId!,
+            creditCost: 1,
+          };
+        }
+      }
       const scoredInstallServerId = option.metadata?.targetServerId;
       if (
         playerViewSide === "corp" &&
@@ -2997,6 +3039,48 @@ function sanitizeVisibleChoiceRequest(
         metadata = { ...metadata, runnerStartDelayedAgendaPoints };
       }
       const optionKind = option.metadata?.optionKind;
+      if (
+        playerViewSide === "runner" &&
+        choice.side === "runner" &&
+        [
+          "v120.event_modification.prevent",
+          "v120.event_modification.avoid",
+        ].includes(choice.source) &&
+        option.metadata?.preventionSourceIndex !== undefined
+      ) {
+        const m = option.metadata;
+        if (
+          !Number.isSafeInteger(m.preventionSourceIndex) ||
+          m.preventionSourceIndex! < 0 ||
+          typeof m.sourceCardInstanceId !== "string" ||
+          !ownRig.some(
+            (c) => c.instanceId === m.sourceCardInstanceId && c.known,
+          ) ||
+          !Number.isSafeInteger(m.creditCost) ||
+          m.creditCost! < 0 ||
+          !Number.isSafeInteger(m.amount) ||
+          m.amount! <= 0 ||
+          (m.maintenanceSourceCardId !== undefined &&
+            m.maintenanceSourceCardId !== m.sourceCardInstanceId) ||
+          (m.tagAvoidanceDrawAmount !== undefined &&
+            (!Number.isSafeInteger(m.tagAvoidanceDrawAmount) ||
+              m.tagAvoidanceDrawAmount <= 0))
+        )
+          throw Error("invalid_current_maintenance_prevention_option");
+        metadata = {
+          ...metadata,
+          sourceCardInstanceId: m.sourceCardInstanceId,
+          preventionSourceIndex: m.preventionSourceIndex!,
+          creditCost: m.creditCost!,
+          amount: m.amount!,
+          ...(m.maintenanceSourceCardId
+            ? { maintenanceSourceCardId: m.maintenanceSourceCardId }
+            : {}),
+          ...(m.tagAvoidanceDrawAmount !== undefined
+            ? { tagAvoidanceDrawAmount: m.tagAvoidanceDrawAmount }
+            : {}),
+        };
+      }
       if (
         playerViewSide === "runner" &&
         choice.side === "runner" &&

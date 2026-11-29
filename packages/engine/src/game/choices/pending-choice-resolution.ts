@@ -23,22 +23,41 @@ export function resolvePendingChoice(
 ): void {
   resolvePendingChoiceCore(host, legalAction, playerAction);
   while (!host.state.pendingChoice && !host.state.eventModificationWindow) {
-    const frame = host.state.tagAvoidanceDrawFrames?.at(-1), tag = host.state.pendingAddTagContinuation;
+    const frame = host.state.tagAvoidanceDrawFrames?.at(-1),
+      tag = host.state.pendingAddTagContinuation;
     resumeTagAvoidanceDraws(host.state, legalAction);
-    if (!host.state.pendingChoice && !host.state.eventModificationWindow && host.state.pendingAddTagContinuation) host.replacement.resumeAddTagContinuation(host.state, legalAction);
-    if (frame === host.state.tagAvoidanceDrawFrames?.at(-1) && tag === host.state.pendingAddTagContinuation) break;
+    if (
+      !host.state.pendingChoice &&
+      !host.state.eventModificationWindow &&
+      host.state.pendingAddTagContinuation
+    )
+      host.replacement.resumeAddTagContinuation(host.state, legalAction);
+    if (
+      frame === host.state.tagAvoidanceDrawFrames?.at(-1) &&
+      tag === host.state.pendingAddTagContinuation
+    )
+      break;
   }
 }
 
-function resolvePendingChoiceCore(host: PendingChoiceResolutionHost, legalAction: LegalAction, playerAction: PlayerAction): void {
+function resolvePendingChoiceCore(
+  host: PendingChoiceResolutionHost,
+  legalAction: LegalAction,
+  playerAction: PlayerAction,
+): void {
   const state = host.state;
 
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
   if (state.pendingChoice.source.startsWith("corp_hand_archive.")) {
-    if (!host.hiddenZone.resolveCorpHandArchiveChoice) throw Error("corp_hand_archive_choice_owner_missing");
-    host.hiddenZone.resolveCorpHandArchiveChoice(state, legalAction, playerAction);
+    if (!host.hiddenZone.resolveCorpHandArchiveChoice)
+      throw Error("corp_hand_archive_choice_owner_missing");
+    host.hiddenZone.resolveCorpHandArchiveChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
     return;
   }
   if (state.pendingChoice.continuation?.family === "corp_ice_rez_payment") {

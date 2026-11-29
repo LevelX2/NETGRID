@@ -1,6 +1,9 @@
 import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
-import { canStartCorpHandArchiveAbility, startCorpHandArchiveAbility } from "../hidden-zone/corp-hand-archive";
+import {
+  canStartCorpHandArchiveAbility,
+  startCorpHandArchiveAbility,
+} from "../hidden-zone/corp-hand-archive";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime";
 import {
   createCounterLifecycleCardImplementationRuntimeDeps,

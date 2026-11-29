@@ -294,7 +294,8 @@ export function resolveMercenaryCurrentAccessTrashChoice(
   for (const cardId of selectedIds) {
     const definition = host.cards.definitionFor(cardId);
     const instance = host.cards.cardInstanceFor(cardId);
-    if (instance.zone.side === "corp" && instance.zone.zone === "serverRoot") installedTrashedIds.push(cardId);
+    if (instance.zone.side === "corp" && instance.zone.zone === "serverRoot")
+      installedTrashedIds.push(cardId);
     if (
       instance.zone.side === "corp" &&
       instance.zone.zone === "serverRoot" &&
@@ -318,8 +319,12 @@ export function resolveMercenaryCurrentAccessTrashChoice(
     currentAccessTrashDefinitionIds: trashedDefinitionIds.join(","),
   };
 
-  const completesCurrent = !!currentCardId && selectedIds.includes(currentCardId);
-  if (startCorpAccessRecovery(host.state, installedTrashedIds, completesCurrent)) return;
+  const completesCurrent =
+    !!currentCardId && selectedIds.includes(currentCardId);
+  if (
+    startCorpAccessRecovery(host.state, installedTrashedIds, completesCurrent)
+  )
+    return;
   if (completesCurrent) {
     completeCurrentBreachAccess(host, "trashed", legalAction);
     return;
@@ -821,7 +826,13 @@ export function trashAccessedCard(
   );
   recordAccessTrashConsequences(host, cardId as CardInstanceId, definition);
   consumeAccessTrashCounters(host, definition, legalAction);
-  if (legalAction?.side === "runner" && sourceZone.side === "corp" && sourceZone.zone === "serverRoot" && startCorpAccessRecovery(host.state, [targetCardId], true)) return { handled: true, stateChanged: true, trashedCardId: targetCardId };
+  if (
+    legalAction?.side === "runner" &&
+    sourceZone.side === "corp" &&
+    sourceZone.zone === "serverRoot" &&
+    startCorpAccessRecovery(host.state, [targetCardId], true)
+  )
+    return { handled: true, stateChanged: true, trashedCardId: targetCardId };
   if (host.state.run?.breach) {
     return {
       ...completeCurrentBreachAccess(host, "trashed", legalAction),

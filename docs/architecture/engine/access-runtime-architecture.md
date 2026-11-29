@@ -133,3 +133,21 @@ Regressionen sichern die Ausführung ab.
 Access-Module und setzt pro Verantwortung ein Zeilenlimit. Die vorhandenen
 Access-, Breach-, Archives-, Hidden-Info-, Replay- und vollständigen
 Engine-Tests schützen die Verhaltensparität.
+
+## HQ-Umschichtung und Archivreaktion
+
+`game/hidden-zone/corp-hand-archive.ts` besitzt die private Auswahl für
+`corp_draw_then_discard`, `corp_faceup_archives_card_to_rd_bottom`,
+`corp_hq_bottom_then_draw` und die Wiederaufnahme einer während des Zugriffs
+vom Runner getrashten anderen installierten Node-/Upgrade-Karte.
+
+Die HQ-Reaktion liegt nach dem erfolgreichen Run und vor dem ersten Zugriff,
+auch vor Root-Zugriffen. Passen bezahlt nichts. Eine Auswahl bezahlt
+Quellwartung vor dem geordneten Verschieben und verwendet danach den normalen
+Corp-Ziehowner einschließlich Strategic Planning Group. Erst dessen Abschluss
+setzt den Zugriff fort. Die Archivreaktion bindet das tatsächlich getrashte
+installierte Ziel, seine aktuelle Archivlage und die weiterhin aktive Quelle;
+Credit und Quellwartung werden vor der Rücknahme bezahlt. Weitere Quellen
+prüfen dasselbe Ziel erneut. Eigener Trash und uninstallierte HQ-Karten lösen
+diese Reaktion nicht aus. Ziele und Reihenfolge bleiben private Choice-Daten;
+öffentliche Ergebnisse tragen nur zulässige Quellen- und Mengenangaben.

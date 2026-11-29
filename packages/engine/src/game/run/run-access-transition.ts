@@ -182,7 +182,12 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   markSuccessfulRunForTurn(host, run);
-  if (openCorpHqBeforeAccess(host.state)) return { handled: true, stateChanged: true, ...resolvedPayloadFor(legalAction) };
+  if (openCorpHqBeforeAccess(host.state))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
   if (
     run.successfulRunAccessReplacement === "corp_lose_credits" &&
     (!run.successfulRunRequiresCorpCredits || host.state.corp.credits > 0)
@@ -1317,10 +1322,7 @@ function applyArchivesFaceupToRdReplacement(
   const faceupIds = host.state.corp.archives.filter(
     (cardId) => host.cards.cardInstanceFor(cardId).faceup,
   );
-  const shuffled = host.rng.shuffleStateIds(
-    faceupIds,
-    [36, run.runId],
-  );
+  const shuffled = host.rng.shuffleStateIds(faceupIds, [36, run.runId]);
   const moveCount = Math.min(
     Math.max(0, Math.floor(run.successfulRunArchivesMoveCount ?? 2)),
     shuffled.length,

@@ -21,8 +21,17 @@ import type {
 } from "./effect-execution-types";
 
 export type CardImplementationRuntimeExtendedDependencies = {
-  canStartCorpHandArchiveAbility?: (state: GameState, sourceId: CardInstanceId, effect: import("@netgrid/cards/engine").CorpHandArchiveEffectImplementation) => boolean;
-  startCorpHandArchiveAbility?: (state: GameState, action: LegalAction, sourceId: CardInstanceId, effect: import("@netgrid/cards/engine").CorpHandArchiveEffectImplementation) => void;
+  canStartCorpHandArchiveAbility?: (
+    state: GameState,
+    sourceId: CardInstanceId,
+    effect: import("@netgrid/cards/engine").CorpHandArchiveEffectImplementation,
+  ) => boolean;
+  startCorpHandArchiveAbility?: (
+    state: GameState,
+    action: LegalAction,
+    sourceId: CardInstanceId,
+    effect: import("@netgrid/cards/engine").CorpHandArchiveEffectImplementation,
+  ) => void;
   corpArchivesRootInstallOptions: (
     state: GameState,
   ) => Array<

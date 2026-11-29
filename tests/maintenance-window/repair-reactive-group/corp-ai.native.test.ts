@@ -1,0 +1,150 @@
+import { afterEach, expect, it } from "vitest";
+import { chooseCorpAction } from "../../../packages/ai/src/index";
+import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { getLegalActions } from "../../../packages/engine/src/index";
+import {
+  apply,
+  assertReplay,
+  corpFixture,
+  offer,
+  runRemote,
+  toRunner,
+} from "./fixture";
+import { emptyRdToFaceupArchives, exactHq, input } from "./ai-fixture";
+import type { GameState } from "../../../packages/shared/src/index";
+afterEach(resetResidentPlanPortfolioMemory);
+function step(state: GameState) {
+  const d = chooseCorpAction(input(state, "corp")),
+    debug = d.decisionDebug!.planFirstDecision!;
+  expect(d.fallbackUsed).toBe(false);
+  expect(d.timeoutUsed).toBe(false);
+  expect(debug.selectedPlan?.moduleId, JSON.stringify(debug)).toBe(
+    "corp.hand_and_agenda_management",
+  );
+  expect(debug.route).toMatchObject({
+    actionId: d.actionId,
+    stepId: debug.selectedStep.stepId,
+    planInstanceId: debug.selectedStep.planInstanceId,
+  });
+  return {
+    decision: d,
+    action: offer(state, "corp", (a) => a.actionId === d.actionId),
+    after: apply(
+      state,
+      offer(state, "corp", (a) => a.actionId === d.actionId),
+      d.selectedChoices,
+    ),
+  };
+}
+it("the native hand owner uses Records Vault to refill a thin HQ, then binds its real discard", () => {
+  const f = corpFixture([674]),
+    source = f.installed[674]![0]!;
+  exactHq(f.state, []);
+  const before = structuredClone(f.state);
+  let s = step(f.state);
+  expect(s.action.source).toBe(source);
+  expect(s.action.type).toBe("activated_card_ability");
+  s = step(s.after);
+  expect(s.after.corp.hq).toHaveLength(1);
+  expect(s.after.corp.archives).toHaveLength(before.corp.archives.length + 1);
+  assertReplay(before, s.after);
+});
+it("the native hand owner binds the ordered current HQ relocation before access", () => {
+  const f = corpFixture([674]);
+  const agendas = Object.values(f.state.cardInstances)
+    .filter((c) => c.definitionId === 599)
+    .slice(0, 2)
+    .map((c) => c.instanceId);
+  exactHq(f.state, agendas);
+  let state = toRunner(f.state),
+    before = structuredClone(state);
+  state = apply(
+    state,
+    offer(
+      state,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    ),
+  );
+  const s = step(state);
+  expect(s.decision.selectedChoices?.selectedOptionIds).toHaveLength(2);
+  expect(s.after.cardInstances[f.installed[674]![0]!]!.maintenance).toBe(true);
+  expect(s.after.run?.breach).toBeDefined();
+  assertReplay(before, s.after);
+});
+it("the native hand owner recovers the exact already-trashed node through its real paid access choice", () => {
+  const f = corpFixture([675, 674]),
+    target = f.installed[674]![0]!;
+  exactHq(f.state, []);
+  let state = runRemote(toRunner(f.state), target),
+    before = structuredClone(state);
+  state = apply(
+    state,
+    offer(state, "runner", (a) => a.type === "trash_accessed_card"),
+  );
+  const s = step(state);
+  expect(s.decision.selectedChoices?.selectedOptionIds).toEqual(["recover"]);
+  expect(s.after.corp.hq).toContain(target);
+  expect(s.after.run).toBeUndefined();
+  assertReplay(before, s.after);
+});
+it("the native hand owner uses Cold Storage's real Archives choice to restore an empty draw pile", () => {
+  const f = corpFixture([675]),
+    source = f.installed[675]![0]!;
+  exactHq(f.state, []);
+  emptyRdToFaceupArchives(f.state);
+  const before = structuredClone(f.state);
+  let s = step(f.state);
+  expect(s.action.source).toBe(source);
+  s = step(s.after);
+  expect(s.after.corp.rd).toHaveLength(1);
+  assertReplay(before, s.after);
+});
+it.each([674, 675])(
+  "the native hand owner uses actual Overhaul as the cheaper restoration of %s's concrete function",
+  (targetDef) => {
+    const f = corpFixture([targetDef]),
+      target = f.installed[targetDef]![0]!,
+      operation = Object.values(f.state.cardInstances).find(
+        (c) => c.definitionId === 669,
+      )!.instanceId;
+    f.state.cardInstances[target]!.maintenance = true;
+    exactHq(f.state, [operation]);
+    if (targetDef === 675) emptyRdToFaceupArchives(f.state);
+    f.state.corp.credits = 1;
+    f.state.corp.clicks = 2;
+    const before = structuredClone(f.state);
+    expect(
+      getLegalActions(f.state, "corp").some(
+        (a) => a.type === "repair_card" && a.source === target,
+      ),
+    ).toBe(false);
+    let s = step(f.state);
+    expect(s.action.type).toBe("play_operation");
+    expect(s.action.source).toBe(operation);
+    expect(s.action.payload?.targetCardId).toBe(target);
+    expect(s.after.cardInstances[target]!.maintenance).toBeUndefined();
+    expect(s.after.corp.credits).toBe(0);
+    s = step(s.after);
+    expect(s.action.source).toBe(target);
+    s = step(s.after);
+    expect(
+      targetDef === 675 ? s.after.corp.rd.length : s.after.corp.hq.length,
+    ).toBe(1);
+    assertReplay(before, s.after);
+  },
+);
+it("the same hand owner restores the needed installed draw source through the real normal repair when no operation is held", () => {
+  const f = corpFixture([674]),
+    target = f.installed[674]![0]!;
+  f.state.cardInstances[target]!.maintenance = true;
+  exactHq(f.state, []);
+  f.state.corp.credits = 2;
+  f.state.corp.clicks = 2;
+  const before = structuredClone(f.state);
+  const s = step(f.state);
+  expect(s.action.type).toBe("repair_card");
+  expect(s.action.source).toBe(target);
+  expect(s.after.cardInstances[target]!.maintenance).toBeUndefined();
+  assertReplay(before, s.after);
+});
