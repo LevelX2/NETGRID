@@ -1,3 +1,7 @@
+import {
+  actionSymbolSvg,
+  gridmarkSymbolSvg,
+} from "./lib/card-rule-symbols.mjs";
 import { chromium } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -285,39 +289,6 @@ function renderRuleTextItems(layout, fill, stroke, strokeWidth) {
       : `fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round"`;
   return `<g font-family="Arial, Helvetica, sans-serif" font-size="${layout.fontSize}" font-weight="800" letter-spacing="0">
     ${textItems.map((item) => `<text x="${item.x}" y="${item.y}" ${paint}>${escapeXml(item.text)}</text>`).join("")}
-  </g>`;
-}
-
-function actionSymbolSvg(x, y, size) {
-  const pointX = x + size * 1.05;
-  const midY = y + size / 2;
-  const leftTopX = x + size * 0.18;
-  const leftBottomX = x;
-  const leftTopY = y + size * 0.08;
-  const leftBottomY = y + size * 0.92;
-  return `<g filter="url(#softGlow)">
-    <path d="M${leftTopX} ${leftTopY} L${pointX} ${midY} L${leftBottomX} ${leftBottomY} Z" fill="#062238" stroke="#09243d" stroke-width="8" stroke-linejoin="round"/>
-    <path d="M${leftTopX + 7} ${leftTopY + 8} L${pointX - 9} ${midY} L${leftBottomX + 10} ${leftBottomY - 8} Z" fill="#0d77a0" stroke="#effcff" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M${leftTopX + 18} ${leftTopY + 18} L${pointX - 22} ${midY} L${leftBottomX + 24} ${leftBottomY - 19} Z" fill="#d9fbff" opacity="0.88"/>
-    <path d="M${leftTopX + 9} ${leftTopY + 12} L${leftBottomX + 12} ${leftBottomY - 12}" stroke="#06344f" stroke-width="5" stroke-linecap="round" opacity="0.9"/>
-  </g>`;
-}
-
-function gridmarkSymbolSvg(x, y, size, amount) {
-  const symbolSize = Math.round(size * 0.92);
-  const numberSize = size * 0.78;
-  const label = amount && amount > 1 ? String(amount) : "";
-  const numberWidth = label ? measureText(label, numberSize, 0.58) : 0;
-  const symbolX = label ? x + numberWidth + size * 0.42 : x;
-  const symbolY = y + size * 0.06;
-  const centerX = symbolX + symbolSize / 2;
-  const centerY = symbolY + symbolSize / 2;
-  const numberY = y + size * 0.73;
-  return `<g>
-    ${label ? `<text x="${x}" y="${numberY}" font-family="Arial Narrow, Bahnschrift Condensed, Arial, sans-serif" font-size="${numberSize}" font-weight="950" fill="#04111d">${escapeXml(label)}</text>` : ""}
-    <circle cx="${centerX}" cy="${centerY}" r="${symbolSize * 0.5}" fill="#e8ae16"/>
-    <circle cx="${centerX - symbolSize * 0.07}" cy="${centerY - symbolSize * 0.08}" r="${symbolSize * 0.38}" fill="#ffd65f"/>
-    <circle cx="${centerX - symbolSize * 0.2}" cy="${centerY - symbolSize * 0.2}" r="${symbolSize * 0.11}" fill="#fff4b0" opacity="0.9"/>
   </g>`;
 }
 

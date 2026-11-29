@@ -1,4 +1,6 @@
 // Own vector study frames. No imported card imagery or official frame assets.
+import { frameRuleSymbolSvg } from "../../../scripts/lib/card-rule-symbols.mjs";
+
 export const WIDTH = 756;
 export const HEIGHT = 1056;
 export const FAMILIES = [
@@ -11,7 +13,7 @@ const PALETTES = {
   ice: { accent: "#85cdbb", light: "#d7f0dc", ink: "#152f2b", metal: "#80afa2" },
   node: { accent: "#7cb242", light: "#e8efb9", ink: "#1c3021", metal: "#7e9b51" },
   upgrade: { accent: "#b8904b", light: "#f1e7bf", ink: "#33291c", metal: "#9b8d62" },
-  operation: { accent: "#8c79a7", light: "#eee3d6", ink: "#2a2532", metal: "#928194" },
+  operation: { accent: "#a35d33", light: "#e9c18c", ink: "#2a180e", metal: "#a85c2b" },
   program: { accent: "#a4b49e", light: "#0d1b14", ink: "#c4e7ac", metal: "#9cae9b" },
   icebreaker: { accent: "#a4b49e", light: "#0d1b14", ink: "#c4e7ac", metal: "#9cae9b" },
   hardware: { accent: "#b9b874", light: "#111c13", ink: "#c7e7a3", metal: "#9d9f79" },
@@ -25,21 +27,48 @@ export const xml = (s) => String(s).replace(/[&<>"']/g, c => ({
 
 export function geometry(family) {
   if (!PALETTES[family]) throw new Error(`Unknown frame family: ${family}`);
-  if (family === "ice") return {
-    art: { x: 366, y: 42, w: 350, h: 964 },
-    title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: 66, y: 198, width: 280, max: 31 },
-    rules: { x: 65, y: 259, width: 281, bottom: 746, max: 31, min: 28, color: PALETTES.ice.ink },
-  };
+  if (family === "ice")
+    return {
+      art: { x: 366, y: 42, w: 350, h: 964 },
+      title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
+      type: { x: 66, y: 198, width: 280, max: 31 },
+      rules: {
+        x: 65,
+        y: 259,
+        width: 281,
+        bottom: 746,
+        max: 31,
+        min: 28,
+        color: PALETTES.ice.ink,
+        exclusions: [],
+      },
+    };
   const agenda = family === "agenda";
   return {
     art: { x: 40, y: 42, w: 676, h: 528 },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
     type: { x: agenda ? 103 : 70, y: 645, width: agenda ? 572 : 610, max: 33 },
     rules: {
-      x: agenda ? 103 : 72, y: 694, width: agenda ? 567 : 606,
-      bottom: ["agenda", "icebreaker"].includes(family) ? 893 : ["node", "upgrade"].includes(family) ? 940 : 977,
-      max: 31, min: 28, color: PALETTES[family].ink,
+      x: agenda ? 103 : 72,
+      y: 694,
+      width: agenda ? 567 : 606,
+      bottom: 977,
+      exclusions: ["agenda", "icebreaker"].includes(family)
+        ? [{ shape: "circle", cx: 654, cy: 946, radius: 53, padding: 10 }]
+        : ["node", "upgrade"].includes(family)
+          ? [
+              {
+                shape: "rectangle",
+                left: 628,
+                top: 916,
+                right: 708,
+                bottom: 1006,
+              },
+            ]
+          : [],
+      max: 31,
+      min: 28,
+      color: PALETTES[family].ink,
     },
   };
 }
@@ -162,12 +191,27 @@ function fieldLayer(card, layout, id, p, mode) {
   const g = geometry(card.family);
   let out = `<g id="${id}-field-title"><text x="${g.title.x}" y="${g.title.y}" fill="#f5f4e6" font-family="Impact,Arial Narrow,Arial" font-size="${layout.titleFont}">${xml(card.title)}</text></g>`;
   out += `<g id="${id}-field-cost"><text x="677" y="92" text-anchor="middle" fill="#fbf9db" font-family="Impact,Arial Narrow,Arial" font-size="54">${xml(card.cost)}</text><text x="677" y="119" text-anchor="middle" fill="#bbd295" font-family="Arial" font-size="15" font-weight="700">${xml(card.costLabel)}</text></g>`;
-  out += `<g id="${id}-field-type"><text x="${g.type.x}" y="${g.type.y}" fill="${p.ink}" font-family="${card.family==='ice'?'Georgia,serif':'Arial,sans-serif'}" font-size="${layout.typeFont}" font-weight="700">${xml(card.typeLabel)}</text></g>`;
-  out += `<g id="${id}-field-rules" fill="${g.rules.color}" font-family="Arial,sans-serif" font-size="${layout.ruleFont}">${layout.lines.map(l=>`<text x="${g.rules.x}" y="${l.y}">${xml(l.text)}</text>`).join("")}</g>`;
-  if(card.strength!==null && card.strength!==undefined) out += `<g id="${id}-field-strength">${badge(card.family==='ice'?116:654,946,"STR",card.strength,id)}</g>`;
-  if(card.points!==null && card.points!==undefined) out += `<g id="${id}-field-points">${badge(654,946,"POINTS",card.points,id)}</g>`;
-  if(card.trash!==null && card.trash!==undefined) out += `<g id="${id}-field-trash">${trashBadge(668,963,card.trash)}</g>`;
-  out += `<text x="378" y="1020" text-anchor="middle" fill="#42574b" font-family="Arial" font-size="14" font-weight="700">${mode==='blueprint' ? 'MAINTENANCE WINDOW / FRAME BLUEPRINT' : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
+  out += `<g id="${id}-field-type"><text x="${g.type.x}" y="${g.type.y}" fill="${p.ink}" font-family="${card.family === "ice" ? "Georgia,serif" : "Arial,sans-serif"}" font-size="${layout.typeFont}" font-weight="700">${xml(card.typeLabel)}</text></g>`;
+  out += `<g id="${id}-field-rules" fill="${g.rules.color}" font-family="Arial,sans-serif" font-size="${layout.ruleFont}">${layout.lines
+    .map((l) =>
+      l.items
+        ? l.items
+            .map((item) =>
+              item.kind === "symbol"
+                ? frameRuleSymbolSvg({ ...item, color: g.rules.color })
+                : `<text x="${item.x}" y="${l.y}">${xml(item.text)}</text>`,
+            )
+            .join("")
+        : `<text x="${g.rules.x}" y="${l.y}">${xml(l.text)}</text>`,
+    )
+    .join("")}</g>`;
+  if (card.strength !== null && card.strength !== undefined)
+    out += `<g id="${id}-field-strength">${badge(card.family === "ice" ? 116 : 654, 946, "STR", card.strength, id)}</g>`;
+  if (card.points !== null && card.points !== undefined)
+    out += `<g id="${id}-field-points">${badge(654, 946, "POINTS", card.points, id)}</g>`;
+  if (card.trash !== null && card.trash !== undefined)
+    out += `<g id="${id}-field-trash">${trashBadge(668, 963, card.trash)}</g>`;
+  out += `<text x="378" y="1020" text-anchor="middle" fill="#42574b" font-family="Arial" font-size="14" font-weight="700">${mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
   return out;
 }
 

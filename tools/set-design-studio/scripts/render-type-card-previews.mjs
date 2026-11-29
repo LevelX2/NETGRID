@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
+import { ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
 
 const repository = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -192,6 +193,9 @@ for (const revision of revisions) {
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.replace(/\n/g, " ")),
       rulesText: text.rulesText,
+      ruleGroups: text.rulesText
+        .split(/\n\s*\n/)
+        .map((p) => ruleTextGroups(p.replace(/\n/g, " "))),
       draft: `${snapshot.setProject.project.setRevision}`,
       geometry: geometry(family),
     });
@@ -249,28 +253,83 @@ try {
           const lines = [];
           let y = g.rules.y,
             wordOverflow = false;
-          // Preserve the original trash badge at x639..697/y928..998.
-          // Only the final text lines beside that existing badge become narrower.
-          const lineWidth = () =>
-            ["node", "upgrade"].includes(card.family) && y + font * 0.24 > 928
-              ? Math.min(g.rules.width, 639 - g.rules.x - 10)
-              : g.rules.width;
-          for (let p = 0; p < card.paragraphs.length; p++) {
-            let line = "";
-            for (const word of card.paragraphs[p].split(/\s+/)) {
-              const proposed = line ? line + " " + word : word;
-              if (line && width(proposed, "Arial", font) > lineWidth()) {
-                lines.push({ text: line, y });
-                y += font * 1.23;
-                line = word;
-              } else line = proposed;
-              if (width(line, "Arial", font) > lineWidth()) wordOverflow = true;
+          const lineWidth = () => {
+            let right = g.rules.x + g.rules.width;
+            const top = y - font * 0.84,
+              bottom = y + font * 0.24;
+            for (const cut of g.rules.exclusions) {
+              if (
+                cut.shape === "rectangle" &&
+                bottom >= cut.top &&
+                top <= cut.bottom
+              )
+                right = Math.min(right, cut.left);
+              if (cut.shape === "circle") {
+                const radius = cut.radius + cut.padding,
+                  dy =
+                    cut.cy < top
+                      ? top - cut.cy
+                      : cut.cy > bottom
+                        ? cut.cy - bottom
+                        : 0;
+                if (dy < radius)
+                  right = Math.min(
+                    right,
+                    cut.cx - Math.sqrt(radius * radius - dy * dy),
+                  );
+              }
             }
-            if (line) {
-              lines.push({ text: line, y });
+            return right - g.rules.x;
+          };
+          const size = font * 0.92;
+          const itemWidth = (item) =>
+            item.kind === "text"
+              ? width(item.text, "Arial", font)
+              : item.symbol === "action"
+                ? ((item.amount * 78) / 64) * size
+                : (item.amount > 1
+                    ? String(item.amount).length * 0.78 * 0.58 +
+                      0.42 +
+                      0.92 +
+                      0.08
+                    : 1.02) * size;
+          const groupWidth = (group) =>
+              group.items.reduce((n, item) => n + itemWidth(item), 0),
+            space = width(" ", "Arial", font);
+          for (let p = 0; p < card.ruleGroups.length; p++) {
+            let line = [],
+              used = 0;
+            const finish = () => {
+              let x = g.rules.x;
+              const items = [];
+              for (const [index, group] of line.entries()) {
+                if (index) x += space;
+                for (const item of group.items) {
+                  const advance = itemWidth(item);
+                  items.push({ ...item, x, y, size, width: advance });
+                  x += advance;
+                }
+              }
+              lines.push({
+                text: line.map((group) => group.raw).join(" "),
+                y,
+                items,
+                width: used,
+                availableWidth: lineWidth(),
+              });
               y += font * 1.23;
+              line = [];
+              used = 0;
+            };
+            for (const group of card.ruleGroups[p]) {
+              const advance = groupWidth(group);
+              if (line.length && used + space + advance > lineWidth()) finish();
+              if (advance > lineWidth()) wordOverflow = true;
+              used += (line.length ? space : 0) + advance;
+              line.push(group);
             }
-            if (p < card.paragraphs.length - 1) y += font * 0.46;
+            if (line.length) finish();
+            if (p < card.ruleGroups.length - 1) y += font * 0.46;
           }
           return {
             lines,
@@ -426,7 +485,23 @@ try {
     setId: "maintenance-window",
     setRevision: snapshot.setProject.project.setRevision,
     purpose: normalCardImages ? "normal-card-images" : "studio-preview",
-    frames: { sourceFile: framesFile, sha256: sha(await readFile(framesFile)) },
+    frames: {
+      sourceFile: framesFile,
+      sha256: sha(
+        JSON.stringify([
+          { source: "frames.mjs", sha256: sha(await readFile(framesFile)) },
+          {
+            source: "card-rule-symbols.mjs",
+            sha256: sha(
+              await readFile(
+                path.join(repository, "scripts/lib/card-rule-symbols.mjs"),
+              ),
+            ),
+          },
+        ]),
+      ),
+      sourceDependencies: ["scripts/lib/card-rule-symbols.mjs"],
+    },
     physicalSizeMm: { width: 63, height: 88 },
     templates: FAMILIES.map((family) => ({
       family,
