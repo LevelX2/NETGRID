@@ -14,6 +14,7 @@ const fields = (v: unknown, keys: string[]): v is Record<string, unknown> =>
   Object.keys(v).every((k) => keys.includes(k));
 const unique = (v: unknown, check: (x: unknown) => boolean): v is unknown[] =>
   Array.isArray(v) && v.every(check) && new Set(v).size === v.length;
+const uniqueText = (v: unknown): v is string[] => unique(v, text);
 function same(a: unknown, b: unknown): boolean {
   if (Array.isArray(a))
     return (
@@ -170,11 +171,12 @@ export function validMaintenanceEntryFacts(
       !text(ice.instanceId) ||
       !integer(ice.definitionId) ||
       ice.definitionId === 0 ||
-      !unique(ice.subtypes, text) ||
+      !uniqueText(ice.subtypes) ||
       !Array.isArray(ice.breakers)
     )
       return false;
     const run = sanitizeVisibleEffectiveIceRunQuote(ice.runQuote);
+    const iceSubtypes = ice.subtypes;
     if (
       !run ||
       !same(run, ice.runQuote) ||
@@ -269,10 +271,10 @@ export function validMaintenanceEntryFacts(
               breakerDefinitionId: c.definitionId,
               breakerInstanceId: c.instanceId,
               breakerStrength: c.strength,
-              iceDefinitionId: ice.definitionId,
-              iceInstanceId: ice.instanceId,
+              iceDefinitionId: run.iceDefinitionId,
+              iceInstanceId: run.iceInstanceId,
               outerIceCount: run.outerIceCount,
-              iceSubtypes: ice.subtypes,
+              iceSubtypes,
               subroutines: run.subroutines,
             })?.effectiveStrength === b.effectiveStrength &&
             same(c.subtypes, b.subtypes),
