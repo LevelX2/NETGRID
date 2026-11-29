@@ -25,6 +25,16 @@ die 24 Kandidaten und CardSpec-Titel aus dem primären Checkout; Setbrief,
 Studiovertrag, Skills und Rollenprofile kommen ausdrücklich aus dem
 Studio-Checkout. Fehlende Quellen führen zu einer konkreten Diagnose.
 
+Der Aktivzähler des Studios zählt die vom Studio-Controller gestarteten
+Design- und Prüfaufträge. Native Programmieragenten eines Codex-Chats gehören
+nicht zu diesem Zähler. Sie implementieren und integrieren Karten in ihren
+Entwicklungszweigen; das Studio startet diese Codearbeiten nicht selbst.
+Die Implementierungsanzeige liest ausschließlich das beim Start gewählte
+`SourceRepository`. Zeigt dieses auf den primären `main`-Checkout, werden dort
+erst integrierte Karten gezählt. Ein neuerer gemeinsamer Entwicklungsstand
+in einem anderen Worktree ist deshalb noch kein neuer Stand der laufenden
+Spielanwendung.
+
 Der Leitstand ist standardmäßig unter `http://localhost:4891` ausschließlich
 lokal erreichbar. `-Port` erlaubt einen anderen nachweislich freien Port; 3100
 und 8787 sind gesperrt. Ein belegter Port wird nicht übernommen.
