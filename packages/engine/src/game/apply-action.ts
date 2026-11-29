@@ -8,7 +8,10 @@ import type {
   MatchActionSubmission,
   PlayerAction,
 } from "@netgrid/shared";
-import { MissingChoiceResolverError, validateChoiceAction } from "./choices/choice-validation";
+import {
+  MissingChoiceResolverError,
+  validateChoiceAction,
+} from "./choices/choice-validation";
 import { buildEvent } from "./events/build-event";
 import { getLegalActions } from "./legal-actions";
 import { cloneGameStateForAction } from "./apply-action-state";
@@ -133,7 +136,6 @@ function applyLegalAction(
   playerAction: PlayerAction,
   options: ApplyActionOptions,
 ): EngineResult {
-
   const choiceError = validateChoiceAction(
     state.pendingChoice,
     legalAction,
@@ -158,7 +160,11 @@ function applyLegalAction(
     next.stateVersion = before + 1;
     if (next.pendingChoice) {
       next.pendingChoice.stateVersion = next.stateVersion;
-      const continuation = choiceContinuation(next.pendingChoice, legalAction);
+      const continuation = choiceContinuation(
+        next.pendingChoice,
+        legalAction,
+        next,
+      );
       if (continuation) next.pendingChoice.continuation = continuation;
       else delete next.pendingChoice.continuation;
     }
@@ -207,13 +213,18 @@ function applyLegalAction(
     };
   } catch (error) {
     if (!(error instanceof UnsafeEventPayloadError)) throw error;
-    return fail(state, "ERR_INVARIANT_FAILED", "Das Spielereignis konnte nicht sicher veröffentlicht werden.");
+    return fail(
+      state,
+      "ERR_INVARIANT_FAILED",
+      "Das Spielereignis konnte nicht sicher veröffentlicht werden.",
+    );
   }
 }
 
 function choiceContinuation(
   choice: NonNullable<GameState["pendingChoice"]>,
   legalAction: LegalAction,
+  state: GameState,
 ): NonNullable<GameState["pendingChoice"]>["continuation"] | undefined {
   const archives = choice.continuation;
   if (archives?.family === "corp_archives_root_install_rez") {
@@ -288,6 +299,38 @@ function choiceContinuation(
       continuation.allowedTypes.length > 0 &&
       new Set(continuation.allowedTypes).size ===
         continuation.allowedTypes.length
+    )
+      return continuation;
+    const swap = state.pendingRunnerProgramSwap;
+    if (
+      continuation?.family === "runner_program_trash_before_install" &&
+      swap &&
+      continuation.programSwapOriginActionId === swap.originActionId &&
+      continuation.originActionId === swap.installAction.actionId &&
+      continuation.sourceCardInstanceId === swap.programCardId &&
+      continuation.sourceCardDefinitionId ===
+        state.cardInstances[swap.programCardId]?.definitionId &&
+      choice.sourceCardInstanceId === swap.programCardId &&
+      choice.sourceCardDefinitionId === continuation.sourceCardDefinitionId &&
+      continuation.createdAtStateVersion === choice.stateVersion &&
+      legalAction.side === "runner" &&
+      legalAction.payload?.runnerProgramTrashBeforeInstall === true &&
+      ((legalAction.type === "play_event" &&
+        legalAction.actionId === swap.originActionId &&
+        legalAction.source === swap.eventCardId &&
+        legalAction.payload.secondTargetCardId === swap.programCardId &&
+        legalAction.abilityRef?.sourceAbilityId === swap.capabilityId) ||
+        (legalAction.type === "install_card" &&
+          legalAction.actionId === swap.installAction.actionId &&
+          legalAction.payload.cardId === swap.programCardId &&
+          legalAction.payload.runnerProgramSwapOriginActionId ===
+            swap.originActionId)) &&
+      legalAction.payload.selectedCardId === continuation.selectedCardId &&
+      legalAction.payload.selectedSubtype === continuation.selectedSubtype &&
+      choice.kind === "select_cards" &&
+      choice.visibility === "hidden_info_barrier" &&
+      choice.minSelections === 1 &&
+      choice.maxSelections === choice.options.length
     )
       return continuation;
     if (

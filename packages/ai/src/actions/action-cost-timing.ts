@@ -132,8 +132,24 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
     additionalCosts: [
       ...additionalCostFields(action, grossCreditCost),
       ...maintenanceCostFields(action),
+      ...programReturnCostFields(action),
     ],
   };
+}
+
+function programReturnCostFields(action: LegalAction): string[] {
+  const costs = action.costs.filter(
+    (c) => c.returnProgramToGripCardId !== undefined,
+  );
+  if (!costs.length) return [];
+  if (
+    costs.length !== 1 ||
+    typeof costs[0]!.returnProgramToGripCardId !== "string" ||
+    !costs[0]!.returnProgramToGripCardId.length ||
+    costs[0]!.returnProgramToGripCardId !== action.payload?.targetCardId
+  )
+    throw Error("invalid_program_return_cost_source");
+  return ["returnProgramToGripCardId"];
 }
 
 function maintenanceCostFields(action: LegalAction): string[] {

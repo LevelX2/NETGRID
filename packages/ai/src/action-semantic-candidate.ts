@@ -17,6 +17,7 @@ import { applyRunAccessDecisionModel } from "./actions/run-access-decision-model
 import { applyRandomBadPublicityModel } from "./actions/random-bad-publicity-model";
 import { applyHiddenResourceVirusModel } from "./actions/hidden-resource-virus-model";
 import { applyRunnerHazardCounterSemantics } from "./actions/runner-hazard-counter-semantics";
+import { applyRunnerProgramSwapSemantics } from "./actions/runner-program-swap-facts";
 import { applyCardImplementationEffectSemantics } from "./actions/card-implementation-effect-semantics";
 import type {
   ActionSemanticVisibilityScope,
@@ -162,8 +163,8 @@ function projectActionSemanticCandidate(
     tagEffectCandidate,
     action,
   );
-  const implementationEffectCandidate = applyCardImplementationEffectSemantics(
-    traceCounterCandidate,
+  const implementationEffectCandidate = applyRunnerProgramSwapSemantics(
+    applyCardImplementationEffectSemantics(traceCounterCandidate, action),
     action,
   );
   const cardSemanticCandidate = applyCardSemanticJoin(
@@ -187,7 +188,10 @@ function projectActionSemanticCandidate(
     runAccessCandidate,
     action,
   );
-  return applyRunnerHandRepairFacts(applyHiddenResourceVirusModel(randomBadPublicityCandidate, action), action);
+  return applyRunnerHandRepairFacts(
+    applyHiddenResourceVirusModel(randomBadPublicityCandidate, action),
+    action,
+  );
 }
 
 export function buildNeutralActionSemanticCandidate(

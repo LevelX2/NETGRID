@@ -1,4 +1,8 @@
 import {
+  runnerInstallSourceInstanceId,
+  runnerInstallTargetDefinitionId,
+} from "../../runtime/runner-action-source-facts";
+import {
   runnerRolesCoverCoverageGap,
   type RunnerCoverageGapSignal,
 } from "../../plans/runner-coverage-contracts";
@@ -271,22 +275,27 @@ export function createRunnerCoverageModule(
         };
       }
       if (current.phase === "install_answer") {
+        const installCandidates = coverageInstallCandidates(
+          context,
+          current.gap,
+          rolesForDefinitionId,
+        );
         return {
           step: {
             stepId: `${instance.instanceId}:install:${current.gap.requiredRole}`,
             capability: {
               capabilityId: `install_${current.gap.requiredRole}`,
               semanticActionTypes: ["install.card"],
-              legalActionTypes: ["install_card"],
+              legalActionTypes: [
+                ...new Set(
+                  installCandidates.map((entry) => entry.candidate.actionType),
+                ),
+              ],
               requiredSourceRoles: [current.gap.requiredRole],
             },
             purpose: `Install an exact answer for ${current.gap.requiredRole}.`,
           },
-          candidates: coverageInstallCandidates(
-            context,
-            current.gap,
-            rolesForDefinitionId,
-          ),
+          candidates: installCandidates,
         };
       }
       if (current.phase === "fund_answer") {
@@ -528,23 +537,21 @@ function runnerInstallSourceCardInstanceId(
   context: PlanSchedulerContext,
   candidate: ActionSemanticCandidate,
 ): string | undefined {
-  if (candidate.sourceCardInstanceId) return candidate.sourceCardInstanceId;
-  const action = context.input.legalActions.find(
-    (entry) => entry.actionId === candidate.actionId,
+  return runnerInstallSourceInstanceId(
+    candidate,
+    context.input.legalActions.find((a) => a.actionId === candidate.actionId),
   );
-  const cardId = action?.payload?.cardId;
-  if (typeof cardId === "string" && cardId.length > 0) return cardId;
-  return typeof action?.source === "string" &&
-    action.source.length > 0 &&
-    action.source !== "basic_action"
-    ? action.source
-    : undefined;
 }
 
 function runnerInstallSourceDefinitionId(
   context: PlanSchedulerContext,
   candidate: ActionSemanticCandidate,
 ): number | undefined {
+  const action = context.input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  if (action?.runnerProgramSwapQuote !== undefined)
+    return runnerInstallTargetDefinitionId(context.input, candidate);
   if (candidate.sourceDefinitionId) return candidate.sourceDefinitionId;
   const sourceCardInstanceId = runnerInstallSourceCardInstanceId(
     context,

@@ -1,3 +1,8 @@
+import {
+  currentRunnerProgramSwapInstallProjection,
+  hasCurrentDirectProgramInstallAlternative,
+} from "../../actions/runner-program-swap-facts";
+import { runnerInstallTargetDefinitionId } from "../../runtime/runner-action-source-facts";
 import { RUNNER_BREAKER_COVERAGE_ROLES } from "../../plans/runner-coverage-contracts";
 import {
   runnerCandidateSourceDefinitionId,
@@ -494,7 +499,7 @@ export function runnerCostEffectiveDeckCoverageAlternative(
     .sort(
       (left, right) =>
         left.totalCost - right.totalCost ||
-        (left.breaker.cardId - right.breaker.cardId),
+        left.breaker.cardId - right.breaker.cardId,
     )[0];
 }
 
@@ -511,7 +516,7 @@ export function runnerCoverageInstallActionValues(
       (entry) => entry.actionId === candidate.actionId,
     );
     if (!action) continue;
-    const definitionId = runnerCandidateSourceDefinitionId(input, candidate);
+    const definitionId = runnerInstallTargetDefinitionId(input, candidate);
     if (
       !definitionId ||
       !runnerInstallDefinitionCoversCoverageGap(
@@ -522,7 +527,22 @@ export function runnerCoverageInstallActionValues(
       )
     )
       continue;
-    const sourceInstanceId = candidate.sourceCardInstanceId;
+    const swap =
+      action.runnerProgramSwapQuote !== undefined
+        ? currentRunnerProgramSwapInstallProjection(input, action)
+        : undefined;
+    if (action.runnerProgramSwapQuote !== undefined && !swap) continue;
+    if (
+      swap &&
+      hasCurrentDirectProgramInstallAlternative(
+        input,
+        action,
+        swap.target.instanceId,
+        swap.cost,
+      )
+    )
+      continue;
+    const sourceInstanceId = runnerInstallSourceInstanceId(candidate, action);
     const card = input.playerView.own.gripOrHq.find(
       (entry) => entry.instanceId === sourceInstanceId,
     );
@@ -534,7 +554,9 @@ export function runnerCoverageInstallActionValues(
       values[candidate.actionId] = 100 - cost;
       continue;
     }
-    const targetId = candidate.targetContext?.selectedTargets?.[0]?.targetId;
+    const targetId = swap
+      ? undefined
+      : candidate.targetContext?.selectedTargets?.[0]?.targetId;
     const projectedCard = {
       ...card,
       ...(typeof action.payload?.selectedSubtype === "string"
@@ -559,7 +581,10 @@ export function runnerCoverageInstallActionValues(
       ...eligibleServers.map((server) => {
         const path = assessKnownRezzedIcePath(
           server.ice,
-          [...(input.playerView.own.rig ?? []), projectedCard],
+          swap?.rigAfter ?? [
+            ...(input.playerView.own.rig ?? []),
+            projectedCard,
+          ],
           input.playerView.own.credits - cost,
           server.root,
           input.playerView.opponent.credits,

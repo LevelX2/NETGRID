@@ -1,3 +1,5 @@
+import { runnerInstallCapabilitiesMet } from "./runner-install-capabilities";
+import { isPaidRunnerProgramSwapInstall } from "./runner-program-swap-state";
 import { payPreEncounterInstallCost } from "../run/pre-encounter-install-window";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -183,7 +185,12 @@ export function installCard(
     definition,
     legalAction,
   );
-  const noAdditionalAction = payPreEncounterInstallCost(host.state, legalAction);
+  const programSwapInstall = isPaidRunnerProgramSwapInstall(
+    host.state,
+    legalAction,
+  );
+  const noAdditionalAction =
+    payPreEncounterInstallCost(host.state, legalAction) || programSwapInstall;
   if (
     legalAction.side === "runner" &&
     definition.type === "program" &&
@@ -242,6 +249,8 @@ export function installCard(
   if (!noAdditionalAction) host.payment.spendClick(legalAction.side);
   if (legalAction.side === "runner") {
     installRunnerCard(host, legalAction, cardId, definition);
+    // Installation has completed even if its normal lifecycle immediately moves the card again.
+    if (programSwapInstall) delete host.state.pendingRunnerProgramSwap;
     return;
   }
   installCorpCard(host, legalAction, cardId, definition, corpIceInstallQuote);
@@ -438,22 +447,10 @@ function validateRunnerInstallCapabilities(
   host: InstallCardHost,
   definition: CardDefinition,
 ): void {
-  const installCapabilities =
-    cardImplementationForDefinitionId(definition.id)?.installCapabilities ?? [];
-  for (const capability of installCapabilities) {
-    if (capability.kind !== "runner_made_successful_run_on_server_this_turn")
-      continue;
-    const flags = host.runner.ensureTurnFlags();
-    const allowed =
-      (capability.server === "hq" && flags.successfulHqRunThisTurn === true) ||
-      (capability.server === "rd" && flags.successfulRdRunThisTurn === true) ||
-      (capability.server === "any_data_fort" &&
-        flags.successfulRunThisTurn === true);
-    if (!allowed)
-      throw new Error(
-        "Diese Karte darf erst nach einem passenden erfolgreichen Run in diesem Zug installiert werden.",
-      );
-  }
+  if (!runnerInstallCapabilitiesMet(host.state, definition))
+    throw new Error(
+      "Diese Karte darf erst nach einem passenden erfolgreichen Run in diesem Zug installiert werden.",
+    );
 }
 
 function installRunnerHardware(
@@ -863,7 +860,13 @@ function applyArmageddonDoomCounterInstallRolls(
   let hits = 0;
   const dieRolls: number[] = [];
   for (let index = 0; index < countersBefore; index += 1) {
-    const randomPurpose: RandomPurpose = [14, owner.cardDefinitionId, state.stateVersion, installedCardId, index];
+    const randomPurpose: RandomPurpose = [
+      14,
+      owner.cardDefinitionId,
+      state.stateVersion,
+      installedCardId,
+      index,
+    ];
     const dieRoll = host.counters.rollDeterministicDie(randomPurpose);
     dieRolls.push(dieRoll);
     if (dieRoll === trigger.successDieValue) hits += 1;

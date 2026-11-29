@@ -49,7 +49,10 @@ import {
   buildRunnerRemoveTagAction,
 } from "../turn/runner-basic-actions";
 import { buildRunnerDrawCardActions } from "../turn/runner-draw-actions";
-import { corpActionDebtPending, purgeableRunnerVirusCounterTotal } from "../turn/turn-basic-execution";
+import {
+  corpActionDebtPending,
+  purgeableRunnerVirusCounterTotal,
+} from "../turn/turn-basic-execution";
 import {
   delayedInstallCounterCost,
   delayedInstallPreparedTargetIds,
@@ -89,8 +92,14 @@ import {
   configureApplyActionHostComposition,
   type ApplyActionHostCompositionHost,
 } from "../apply/apply-action-hosts";
-import { hiddenRunnerResourceSlotId, isConcealedRunnerResource } from "../view/card-view";
-import { effectiveAgendaDifficulty, runnerMemoryLimit } from "../../ability-engine/effective-values";
+import {
+  hiddenRunnerResourceSlotId,
+  isConcealedRunnerResource,
+} from "../view/card-view";
+import {
+  effectiveAgendaDifficulty,
+  runnerMemoryLimit,
+} from "../../ability-engine/effective-values";
 import { serverChoiceDisplayLabel } from "../view/server-view";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
@@ -230,6 +239,9 @@ export function configureActionRuntimeBootstrap({
       runStartTaxForCorpRootAssets: runtimePorts.runStartTaxForCorpRootAssets,
     },
     install: {
+      returnInstalledProgramToGrip: (state, id) => {
+        runtimePorts.returnRunnerInstalledProgramsToGripForAccess(state, [id]);
+      },
       corpNewDataFortCreationLocked,
       corpIceInstallTotalCost: runtimePorts.corpIceInstallTotalCost,
       canInstallCorpRootCardInServer:
@@ -350,7 +362,8 @@ export function configureActionRuntimeBootstrap({
         runtimePorts.corpRunnerActionPaidWindowActions,
       runnerRunSpecialEffectActions: runtimePorts.runnerRunSpecialEffectActions,
       resolveActivatedAbilityForQuote: (state, action) =>
-        runtimePorts.activatedCardImplementationExecutionHost(state, action)
+        runtimePorts
+          .activatedCardImplementationExecutionHost(state, action)
           .callbacks.resolveActivatedCardImplementationAbility(action),
     },
     counters: {
