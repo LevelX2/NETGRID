@@ -33,7 +33,8 @@ import {
 } from "../src/adapter.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "../src/contracts.ts";
 import { protocolFor, type ProjectAgentContext } from "../src/workflow.ts";
-import { loadRoles, roleIds } from "../src/sources.ts";
+import { hash, loadRoles, roleIds, type SourceBundle } from "../src/sources.ts";
+import { StudioStore } from "../src/store.ts";
 import { resultSchema, StudioError } from "../src/validation.ts";
 import { buildReviewEvidence } from "../src/review-evidence.ts";
 
@@ -768,6 +769,239 @@ for (const phase of [
     }
   });
 }
+
+test("Drei gepufferte SDK-Quellenstreams lassen den echten 15-Sekunden-Lease rechtzeitig erneuern", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  const ids = Array.from({ length: 3 }, () => randomUUID());
+  for (const id of ids) sessionFile(f, id, [turn("requested-model", "high")]);
+  let clock = Date.parse("2026-11-28T09:00:00Z");
+  const source: SourceBundle = {
+    repository: f.repository,
+    framework: "Isolierte Streamprüfung.",
+    setBrief: {
+      title: "Streamprüfung",
+      body: "Nur technische Liveness.",
+      hash: hash("brief"),
+      sourcePath: "brief.md",
+    },
+    manifest: [],
+    titles: [],
+    cards: [],
+  };
+  const store = new StudioStore(
+    path.join(f.temporary, "stream.sqlite"),
+    source,
+    [
+      {
+        id: "studio-quality",
+        name: "Studioqualität",
+        description: "Technische Prüfung.",
+        instructions: "Prüfe den gelieferten Stand.",
+        skillPath: "fixture",
+        revision: hash("role"),
+        executable: true,
+        execution: {
+          model: "requested-model",
+          reasoningEffort: "high",
+          source: "fixture",
+        },
+      },
+    ],
+    { now: () => clock },
+  );
+  const command = (name: string, payload: Record<string, unknown> = {}) =>
+    store.command({
+      command: name,
+      payload,
+      idempotencyKey: randomUUID(),
+      expectedRevision: store.snapshot().revision,
+    } as Parameters<StudioStore["command"]>[0]);
+  command("create_run", {
+    name: "Gepufferter Quellenstream",
+    limits: { concurrency: 3, maxTasks: 10, maxMinutes: 20, tokenBudget: null },
+  });
+  for (let n = 0; n < 3; n++)
+    command("enqueue", {
+      roleId: "studio-quality",
+      cardId: null,
+      objective: `Technische Streamprüfung ${n}.`,
+    });
+  command("start");
+  const claims = Array.from({ length: 3 }, () => store.claim({ sources: [] })!);
+  assert.ok(claims.every(Boolean));
+  let activities = 0,
+    heartbeats = 0,
+    pumping = true;
+  let heartbeatError: unknown = null;
+  const heartbeat = () => {
+    if (!pumping) return;
+    try {
+      store.heartbeat();
+      heartbeats++;
+    } catch (error) {
+      heartbeatError = error;
+      return;
+    }
+  };
+  const heartbeatHandle = setInterval(heartbeat, 1);
+  let sdkStarts = 0;
+  t.mock.method(Codex.prototype, "startThread", () => {
+    const id = ids[sdkStarts++]!;
+    return {
+      async runStreamed() {
+        return {
+          events: (async function* () {
+            yield { type: "thread.started", thread_id: id };
+            yield { type: "turn.started" };
+            // The SDK can already have these events buffered: awaited iterator
+            // promises alone do not yield to Node's heartbeat/HTTP event loop.
+            for (let n = 0; n < 70; n++)
+              yield {
+                type: "item.started",
+                item: {
+                  id: `source-${n}`,
+                  type: "mcp_tool_call",
+                  server: "netgrid_bound_input",
+                  tool: "read_input",
+                  arguments: {},
+                  status: "in_progress",
+                },
+              };
+            yield {
+              type: "item.completed",
+              item: {
+                id: "answer",
+                type: "agent_message",
+                text: JSON.stringify(validAgentResult),
+              },
+            };
+            yield {
+              type: "turn.completed",
+              usage: {
+                input_tokens: 5,
+                cached_input_tokens: 0,
+                output_tokens: 3,
+                cache_write_input_tokens: 0,
+                reasoning_output_tokens: 0,
+              },
+            };
+          })(),
+        };
+      },
+    } as unknown as Thread;
+  });
+  try {
+    const outputs = await Promise.all(
+      claims.map((selected) =>
+        new CodexAdapter(f.repository).execute(
+          selected.input,
+          null,
+          {
+            session(value) {
+              store.updateWorker(
+                selected.task.id,
+                selected.task.attemptToken!,
+                "session",
+                value,
+              );
+            },
+            activity(message) {
+              if (message === "Aktivität: mcp_tool_call") {
+                clock += 100;
+                activities++;
+                // Scale the observed ~100ms persistence cost down for this test,
+                // while making the real 1ms heartbeat timer due during each callback.
+                const busyUntil = performance.now() + 2;
+                while (performance.now() < busyUntil) {
+                  /* intentional bounded synchronous work */
+                }
+              }
+              store.updateWorker(
+                selected.task.id,
+                selected.task.attemptToken!,
+                "activity",
+                message,
+              );
+            },
+          },
+          new AbortController().signal,
+        ),
+      ),
+    );
+    assert.ok(outputs.every((output) => output.result.verdict === "pass"));
+    assert.equal(activities, 210, "Keine Aktivität darf verworfen werden.");
+    assert.ok(
+      heartbeats > 1,
+      "Tatsächlich geplanter Heartbeat muss während des Bursts laufen.",
+    );
+    assert.equal(heartbeatError, null);
+    store.heartbeat();
+    assert.equal(
+      store.readMeta<{ expiresAt: number }>("owner")!.expiresAt - clock,
+      15_000,
+      "Die fachliche Leasegrenze bleibt unverändert.",
+    );
+  } finally {
+    pumping = false;
+    clearInterval(heartbeatHandle);
+    store.close();
+  }
+});
+
+test("Ein Abbruch stoppt auch einen schon gepufferten SDK-Quellenstream", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  const id = randomUUID();
+  sessionFile(f, id, [turn("requested-model", "high")]);
+  const abort = new AbortController(),
+    reason = new Error("Gezielter Streamabbruch");
+  let activities = 0;
+  t.mock.method(
+    Codex.prototype,
+    "startThread",
+    () =>
+      ({
+        async runStreamed() {
+          return {
+            events: (async function* () {
+              yield { type: "thread.started", thread_id: id };
+              for (let n = 0; n < 200; n++)
+                yield {
+                  type: "item.started",
+                  item: {
+                    id: `buffered-${n}`,
+                    type: "mcp_tool_call",
+                    server: "netgrid_bound_input",
+                    tool: "read_input",
+                    arguments: {},
+                    status: "in_progress",
+                  },
+                };
+            })(),
+          };
+        },
+      }) as unknown as Thread,
+  );
+  await assert.rejects(
+    new CodexAdapter(f.repository).execute(
+      agentInput(),
+      null,
+      {
+        session() {},
+        activity() {
+          if (++activities === 1) abort.abort(reason);
+        },
+      },
+      abort.signal,
+    ),
+    (error) => {
+      const cause = (error as Error).cause as Error;
+      return cause?.name === "AbortError" && cause.cause === reason;
+    },
+  );
+  assert.equal(activities, 1);
+});
 
 function boundReviewInput(): AgentInput {
   const input = agentInput();
