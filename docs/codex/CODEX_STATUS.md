@@ -60,9 +60,12 @@ ein ICE pro Run vergünstigen. Die Liste bleibt bei 45 Karten und
 Analysebindungen sind aktualisiert. Eine vergleichende Siegquote der neuen
 Fassung ist damit nicht belegt.
 
-„Sperrbezirk“ 1.2.0 ersetzt den bisherigen Namen „Superserum Control Grid“.
-Das Originalset-/Classic-Deck enthält 45 Karten und 20 Agendapunkte, acht
-Einkommenskarten und 15 ICE mit vier Umleitern. Es verbindet geschützte
+„Sperrbezirk“ 1.3.0 enthält eine Superserum sowie je eine Priority Requisition
+und Data Fort Reclamation. Die beiden Aufbauagenden liefern kostenlosen
+ICE-Rez beziehungsweise einen neuen Remote aus bis zu vier HQ-Karten mit
+zehn zweckgebundenen Installations-/Rezcredits. Das Originalset-/Classic-Deck
+enthält 45 Karten und 21 Agendapunkte, acht Einkommenskarten und 15 ICE mit
+vier Umleitern. Es verbindet geschützte
 Agendawertung mit vorbereiteten gerezzten Umleitungszielen sowie der
 Ziehsteuer von City Surveillance nach Indiscriminate Response Team.
 Brain Drain, das Response Team, Shock Treatment und Sterdroid bleiben als
