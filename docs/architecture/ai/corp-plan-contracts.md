@@ -1393,6 +1393,9 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 Experimenteller Wartungsschutz wird als konditionale Vorbereitung im vorhandenen
 Defense-Portfolio bewertet. `maintenance-preparation.ts` bindet den aktuellen
+Zugriffsschutz aus `maintenance.accessProtection`. Ein reiner Reparaturvertrag
+wird im jeweiligen Funktionsowner bewertet und verlangt keine konditionale
+Zugriffsschutzquote. Der Zugriffsschutzreader bindet den aktuellen
 Installations-, Rez- oder Reparaturkopf an die private Enginequote, Quellkarte,
 physisches Fort, Root-/ICE-Reihenfolge, Version und tatsächliche Kosten. Der
 begrenzte erste Zuschnitt betrachtet vorhandenes gehostetes Node-Einkommen auf
