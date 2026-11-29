@@ -95,3 +95,30 @@ export function nativeInput(state: GameState, side: Side) {
     },
   });
 }
+
+export function overhaulFixture(targetDefinitionId = 652) {
+  let state = createGameAfterSetup({
+    seed: "normal-overhaul-20261129",
+    runnerDeck: DEMO_DECKS.demo_runner_001,
+    corpDeck: {
+      ...DEMO_DECKS.demo_corp_001,
+      cards: [
+        ...DEMO_DECKS.demo_corp_001.cards,
+        { id: 669, quantity: 3 },
+        { id: 652, quantity: 2 },
+        { id: 626, quantity: 2 },
+      ],
+    },
+  });
+  state = apply(
+    state,
+    getLegalActions(state, "corp").find((a) => a.type === "mandatory_draw")!,
+  );
+  state.corp.credits = 30;
+  const source = moveCorpCardToHq(state, 669),
+    target = putCorpRootInRemote(state, targetDefinitionId);
+  state.cardInstances[target]!.rezzed = true;
+  state.cardInstances[target]!.faceup = true;
+  state.cardInstances[target]!.maintenance = true;
+  return { state, source, target };
+}
