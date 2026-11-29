@@ -241,8 +241,7 @@ function runnerStrategicProgramSearchTargets(
     })
     .sort(
       (left, right) =>
-        right.rank - left.rank ||
-        (left.definitionId - right.definitionId),
+        right.rank - left.rank || left.definitionId - right.definitionId,
     );
 }
 
@@ -613,7 +612,10 @@ export function runnerProgramSearchStrategyDevelopmentSignals(
         setup === "runner.search_breaker_setup" ||
         setup === "runner.draw_or_search_setup",
     ) &&
-    strategicState?.primaryStrategy.strategyId !== "runner.search.breaker"
+    strategicState?.primaryStrategy.strategyId !== "runner.search.breaker" &&
+    !strategicIntent.engineLineIds?.includes(
+      "runner.engine.compatible_recurring_economy",
+    )
   ) {
     return [];
   }

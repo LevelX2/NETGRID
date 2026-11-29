@@ -1,5 +1,7 @@
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
+import { selectedCorpFaceupResourceTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
+import { corpFaceupResourceTrashOperationProfile } from "./corp-canonical-card-facts";
 import {
   parseCardDefinitionId,
   validOptionalCardDefinitionIds,
@@ -729,6 +731,23 @@ export function selectedChoicesForDecision(
       ),
       "resident_corp_start_rez_economy",
     );
+  }
+  if (
+    input.side === "corp" &&
+    choice.source === "card_implementation.runner_installed_multi_trash" &&
+    corpFaceupResourceTrashOperationProfile(choice.sourceCardDefinitionId)
+  ) {
+    const selected = selectedCorpFaceupResourceTrashChoiceOptionIds(
+      input,
+      action,
+    );
+    if (!selected)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "The public resource-trash choice requires exact current Engine options and visible Runner resources.",
+      );
+    return resolved(selected, "corp_faceup_resource_trash");
   }
   if (
     input.side === "corp" &&

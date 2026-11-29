@@ -151,11 +151,12 @@ export type CorpOperationResolutionHost = {
   operations: {
     hardwareTrashByCounterEligibleHardwareIds: () => CardInstanceId[];
     resolveHardwareTrashByCounterOperation: (legalAction: LegalAction) => void;
-    resolveTaggedRunnerResourceMultiTrashOperation: (
+    resolveRunnerResourceMultiTrashOperation: (
       legalAction: LegalAction,
       minimumTargets: number,
       maximumTargets: number,
       selectionOrdering: "ordered" | "unordered",
+      faceupOnly?: true,
     ) => void;
   };
   cardImplementation: {
@@ -289,6 +290,17 @@ export function canPlayCorpUtilityOperation(
       return host.corp.runnerStoleAgendaLastTurn();
     case "trash_runner_resources_if_tagged":
       return host.state.runner.tags > 0;
+    case "trash_runner_resources":
+      return (
+        host.state.runner.rig.resources.filter((id) => {
+          const instance = host.state.cardInstances[id];
+          return (
+            instance?.controller === "runner" &&
+            instance.faceup &&
+            definitionFor(host.state, id).type === "resource"
+          );
+        }).length >= utility.minimumFaceupResources
+      );
     case "installed_hardware_trash_by_counter": {
       const playCost = playCostForDefinition(_definition);
       if (playCost.kind !== "variable_x") return false;
@@ -489,17 +501,22 @@ export function resolveCorpUtilityOperation(
       };
       return;
     }
+    case "trash_runner_resources":
     case "trash_runner_resources_if_tagged": {
-      host.runner.requireRunnerTagged();
-      host.operations.resolveTaggedRunnerResourceMultiTrashOperation(
+      if (utility.kind === "trash_runner_resources_if_tagged")
+        host.runner.requireRunnerTagged();
+      host.operations.resolveRunnerResourceMultiTrashOperation(
         legalAction,
         utility.min,
         utility.max,
         utility.selectionOrdering,
+        ...(utility.kind === "trash_runner_resources"
+          ? ([utility.faceupOnly] as const)
+          : []),
       );
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
-        v1951CorpUtilityAbility: "trash_runner_resources_if_tagged",
+        v1951CorpUtilityAbility: utility.kind,
       };
       return;
     }

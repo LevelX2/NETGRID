@@ -181,6 +181,14 @@ export type CardImplementationRuntimeExtendedDependencies = {
     sourceCardId: CardInstanceId,
     legalAction?: LegalAction,
   ) => CardEffectTrashSourceResult;
+  removeSource: (
+    state: GameState,
+    sourceCardId: CardInstanceId,
+    legalAction?: LegalAction,
+  ) => {
+    sourceRemoved: boolean;
+    publicPayload?: Record<string, string | number | boolean>;
+  };
   revealHiddenRunnerResource: (
     state: GameState,
     sourceCardId: CardInstanceId,
