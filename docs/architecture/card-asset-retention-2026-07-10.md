@@ -4,11 +4,24 @@ Stand: 2026-07-10
 
 ## Current-State-Vertrag
 
-Die Web-Runtime liefert für den deutschen Display-Skin ausschließlich
+Der bestehende deutsche Display-Skin nutzt weiterhin ausschließlich
 `data/card-assets/localized/de/rendered/full/*.png` aus. Diese Full-PNGs sind
 zusammen mit den Art-Rohbildern, dem Frame und `cards.de.json` versioniert.
 Sie sind keine Regelautorität und verändern weder LegalActions noch Replay,
 StateHash, KI oder Decklegalität.
+
+Zusätzliche vollständige Setkarten werden für Deutsch und Englisch unter
+`data/local-assets/card-images/generated-maintenance-window/` ausgeliefert.
+`data/card-assets/maintenance-window/cards.images.json` bindet ihre normale
+Printing-ID, Sprache und den SHA256 der jeweiligen PNG-Datei. Der Export läuft
+über `@netgrid/runtime-data/display-assets`; Manifest und diese präzise
+PNG-Pfadfamilie sind als `product_optional` klassifiziert. Die bestehende
+Einstellung „Deutsche Kartenbilder bevorzugen“ wählt die DE-Fassung,
+ansonsten die EN-Fassung. Die URL-Version und der ETag verwenden den
+jeweiligen Contenthash. Diese Vollkarten enthalten bereits Rahmen, Titel,
+Werte, Text und Symbole; die UI ergänzt keine gedruckten Kartenoverlays und
+keinen zweiten Set-Badge. Tatsächliche Spielzustände bleiben die bestehenden
+separaten Zustandsanzeigen.
 
 Der Renderer `scripts/render-localized-card-assets.mjs` erzeugt deshalb nur
 noch die benötigten Full-PNGs direkt aus Art, Frame und Kartendaten. SVG-

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { localizedDeCardTitle } from "./card-image-manifest";
+import {
+  localizedDeCardTitle,
+  fullCardImageAsset,
+  isGeneratedCardImageId,
+} from "./card-image-manifest";
+import { maintenanceWindowCardImageData } from "@netgrid/runtime-data/display-assets";
+import { hasGeneratedCardArt } from "../features/cards/CardTextRendering";
 import {
   localCardImageUrl,
   withCardImageCollectionRevision,
@@ -8,6 +14,43 @@ import {
 import { readFileSync } from "node:fs";
 
 describe("card image client service", () => {
+  it("refuses a full face whose path no longer binds its printing, language and hash", () => {
+    const card = maintenanceWindowCardImageData.cards[0]!,
+      original = card.en.file;
+    try {
+      for (const file of [
+        "../outside.png",
+        "C:/outside.png",
+        original.replace("-en-", "-de-"),
+        original.replace(card.en.sha256.slice(0, 16), "0".repeat(16)),
+      ]) {
+        card.en.file = file;
+        expect(fullCardImageAsset(card.cardId, "en")).toBeUndefined();
+        expect(localCardImageUrl(card.cardId)).toBeUndefined();
+      }
+    } finally {
+      card.en.file = original;
+    }
+  });
+  it("uses each complete face's own content hash and keeps full faces free of demo overlays", () => {
+    for (const card of maintenanceWindowCardImageData.cards) {
+      expect(isGeneratedCardImageId(card.cardId)).toBe(true);
+      expect(hasGeneratedCardArt(card.cardId)).toBe(false);
+      expect(localCardImageUrl(card.cardId)).toBe(
+        `/api/card-images/${card.cardId}?v=${card.en.sha256}`,
+      );
+      expect(localCardImageUrl(card.cardId, { preferGerman: true })).toBe(
+        `/api/card-images/${card.cardId}?skin=de&v=${card.de.sha256}`,
+      );
+      expect(fullCardImageAsset(card.cardId, "de")).toEqual({
+        printingId: card.printingId,
+        ...card.de,
+      });
+    }
+    expect(hasGeneratedCardArt(602)).toBe(true);
+    expect(hasGeneratedCardArt(593)).toBe(true);
+    expect(fullCardImageAsset(602, "de")).toBeUndefined();
+  });
   it("keeps generated and local O:NR image URLs versioned", () => {
     expect(localCardImageUrl(588)).toBe(
       "/api/card-images/588?v=2026-05-23-local-onr-assets-3",
@@ -34,18 +77,14 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         preferGerman: true,
       }),
-    ).toBe(
-      "/api/card-images/400?skin=de&v=2026-05-24-localized-de-assets-1",
-    );
+    ).toBe("/api/card-images/400?skin=de&v=2026-05-24-localized-de-assets-1");
     expect(localCardImageUrl(213, { preferGerman: true })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
   });
 
   it("exposes German display-only titles for registered skin cards", () => {
-    expect(localizedDeCardTitle(400)).toBe(
-      "KI-Finanzvorstand",
-    );
+    expect(localizedDeCardTitle(400)).toBe("KI-Finanzvorstand");
     expect(localizedDeCardTitle(213)).toBeUndefined();
   });
 

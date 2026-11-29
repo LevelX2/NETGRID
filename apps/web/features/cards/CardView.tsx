@@ -1,3 +1,4 @@
+import { isFullCardImageId } from "../../app/card-image-manifest";
 import {
   Check,
   Clipboard,
@@ -987,6 +988,7 @@ export function CardView({
         ) : null}
         {visualImageUrl &&
         setBadgeLabel &&
+        !isFullCardImageId(card.definitionId) &&
         !isHardwareImageCard &&
         !isOperationImageCard ? (
           <span

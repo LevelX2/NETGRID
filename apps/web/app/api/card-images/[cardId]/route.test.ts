@@ -16,6 +16,7 @@ const { lookupCardImage } = vi.hoisted(() => ({ lookupCardImage: vi.fn() }));
 vi.mock("../card-image-lookup", () => ({ lookupCardImage }));
 
 import { GET, cacheControlForCardImage, clientHasFreshImage } from "./route";
+import { fullCardImageAsset } from "../../../card-image-manifest";
 
 let temporaryDirectory = "";
 let imagePath = "";
@@ -46,6 +47,35 @@ beforeEach(() => {
 });
 
 describe("card image route cache contract", () => {
+  it("uses the chosen full-card language's content hash for ETags even with equal file timestamps", async () => {
+    const tags: string[] = [];
+    for (const language of ["en", "de"] as const) {
+      const asset = fullCardImageAsset(622, language)!;
+      lookupCardImage.mockResolvedValueOnce({
+        cardId: 622,
+        printingId: asset.printingId,
+        kind: "generated",
+        relativePath: asset.file,
+        absolutePath: imagePath,
+        mediaType: "image/png",
+        contentHash: asset.sha256,
+        versioned: true,
+      });
+      const response = await GET(
+        new Request(
+          `http://netgrid.local/api/card-images/622?${language === "de" ? "skin=de&" : ""}v=${asset.sha256}`,
+          tags[0] ? { headers: { "If-None-Match": tags[0] } } : undefined,
+        ),
+        { params: Promise.resolve({ cardId: "622" }) },
+      );
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe(
+        "private, max-age=31536000, immutable",
+      );
+      tags.push(response.headers.get("etag")!);
+    }
+    expect(tags[0]).not.toBe(tags[1]);
+  });
   it("uses immutable private caching only for versioned image URLs", () => {
     expect(
       cacheControlForCardImage({ kind: "generated", versioned: true }),
