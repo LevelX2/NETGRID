@@ -1448,6 +1448,17 @@ Access-Count-Modifikatoren beweisen keinen Fort-Eintritt; unbekannte Formen oder
 zusätzliche verschachtelte Felder verhindern die Preisquote. Es wird kein Run
 simuliert und keine verdeckte HQ-Wahl einer Fortfähigkeit eingesehen.
 
+Der Entry-Reader erhält den optionalen `outerIceCount` unverändert und
+validiert dessen Zahlenform im bestehenden Runquote-Sanitizer. Ist der Wert
+vorhanden, bindet der Actor-Owner ihn zusätzlich an die tatsächliche
+Fortreihenfolge einschließlich ungerezzter äußerer ICE. Fehlende Positionswerte
+werden nicht durch `0` ersetzt. Die Begegnungsstärke
+eines Breakers stammt aus dem öffentlichen Engineprojektor
+`visibleBreakerEncounterQuote`, mit unveränderter sichtbarer Rig-Stärke und
+der exakt gebundenen ICE-Zeile. Rig-Stärke und positionsabhängige
+Begegnungsstärke sind keine allgemeine Gleichheitsinvariante. Quellen-,
+Options-, Subtyp-, RNG- und die getrennten Zahlungsdomänen bleiben geschlossen.
+
 Der getrennte `entryFacts`-Teil kann trotz vollständiger Preise unavailable
 sein. Er stammt vom bezahlten vorbereiteten Klon und bindet Fort-/Root-/ICE-
 Reihenfolge, öffentliche Identitäten und Counter, Rig, Pools und kanonische
