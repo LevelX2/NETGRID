@@ -53,13 +53,14 @@ function prepared(state = structuredClone(f.state)) {
       buildActionCardSemanticProfilesByDefinitionId(),
   });
   const candidate = candidates.find((c) => c.actionId === action.actionId)!;
+  const preparation = assessMaintenancePreparation(input, candidate, [])!;
   return {
     state,
     input,
     action,
     candidate,
-    assessment: assessMaintenancePreparation(input, candidate, [])!
-      .futureAssessment,
+    currentHead: preparation.currentHead,
+    assessment: preparation.futureAssessment,
   };
 }
 function execute(state: GameState, action: LegalAction) {
@@ -77,6 +78,27 @@ function execute(state: GameState, action: LegalAction) {
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(result.state));
   return result.state;
+}
+
+function expectDeferredCurrentHeadToComplete(p: ReturnType<typeof prepared>) {
+  expect(p.currentHead.status).toBe("deferred");
+  expect(p.state.corp.clicks).toBe(0);
+  const decision = chooseAiAction(p.input);
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  const selected = p.input.legalActions.find(
+    (action) => action.actionId === decision.actionId,
+  )!;
+  expect(selected).toMatchObject({ actionId: "c9", type: "end_turn" });
+  expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
+  expect(plan.route).toMatchObject({
+    actionId: selected.actionId,
+    stateVersion: p.state.stateVersion,
+    planInstanceId: plan.selectedStep!.planInstanceId,
+    stepId: plan.selectedStep!.stepId,
+  });
+  expect(decision.fallbackUsed).toBe(false);
+  expect(decision.timeoutUsed).toBe(false);
+  execute(p.state, selected);
 }
 it("covers the physical234 source/receiver/price using inactive stolen-agenda lifecycle eligibility and its real complete-turn route", () => {
   const p = prepared();
@@ -251,7 +273,7 @@ it("uses the normative zone eligibility and keeps the same undeclared active Cor
     conditionalPriceKnown: false,
     currentSetupRejected: false,
   });
-  expect(() => chooseAiAction(p.input)).toThrow("missing_plan_module_coverage");
+  expectDeferredCurrentHeadToComplete(p);
 });
 
 // Declaration-extension fixtures only. All offered actions, costs, facts and
@@ -329,9 +351,7 @@ it.each([
       unknown: true,
       currentSetupRejected: false,
     });
-    expect(() => chooseAiAction(p.input)).toThrow(
-      "missing_plan_module_coverage",
-    );
+    expectDeferredCurrentHeadToComplete(p);
   },
 );
 
