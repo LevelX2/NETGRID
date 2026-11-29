@@ -37,6 +37,11 @@ export function traceStartFailureCandidates(state: GameState) {
       trace.startReactionRunId !== run.runId)
   )
     return [];
+  return installedTraceStartFailureSources(state);
+}
+
+/** Eligibility shared by the real trace window and public pre-resolution quotes. */
+export function installedTraceStartFailureSources(state: GameState) {
   return runnerInstalledCardIds(state)
     .slice()
     .sort()
@@ -235,10 +240,12 @@ export function traceStartFailureQuote(
   const successExposure: VisibleTraceStartFailureQuote["successExposure"] =
     effect.type === "net_damage"
       ? { kind: "net_damage", amount: effect.amount }
-      : effect.type === "add_tag"
+      : effect.type === "add_tag" || effect.type === "add_tags_and_lose_credits"
         ? {
             kind: "tags",
-            amount: effect.amount + (automatic?.additionalTagAmount ?? 0),
+            amount:
+              (effect.type === "add_tag" ? effect.amount : effect.tagAmount) +
+              (automatic?.additionalTagAmount ?? 0),
           }
         : { kind: "not_evaluated" };
   return {

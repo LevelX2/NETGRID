@@ -26,6 +26,8 @@ import profiles from "../../data/decks/deck-format-profiles-1.3.0.json";
 const expectedIds = [
   622,
   ...Array.from({ length: 32 }, (_, i) => 624 + i),
+  658,
+  659,
 ];
 
 describe("Wartungsfenster as a normal additional set", () => {

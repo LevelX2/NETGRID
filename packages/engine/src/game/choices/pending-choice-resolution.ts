@@ -26,6 +26,15 @@ export function resolvePendingChoice(
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
   if (
+    state.pendingChoice.source === "printed_subroutine.mode" ||
+    state.pendingChoice.source === "printed_subroutine.payment"
+  ) {
+    if (!host.run.resolvePrintedSubroutineChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.run.resolvePrintedSubroutineChoice(state, legalAction, playerAction);
+    return;
+  }
+  if (
     state.pendingChoice.source === "card_implementation.fort_capacity_cleanup"
   ) {
     host.lifecycle.resolveFortCapacityCleanupChoice(

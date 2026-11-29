@@ -1,0 +1,261 @@
+import {
+  createGameAfterSetup,
+  getLegalActions,
+  applyAction,
+  validateGameState,
+} from "../../../packages/engine/src/index";
+import {
+  DEMO_DECKS,
+  type GameState,
+  type LegalAction,
+  type PlayerAction,
+  type Side,
+} from "../../../packages/shared/src/index";
+import {
+  toRunnerTurnFromCorpMain,
+  putCorpIceOnServer,
+  moveRunnerCardToGrip,
+  moveCorpCardToHq,
+  scoreCorpAgendaForTest,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { enterEncounterFromMovementWindow } from "../../../packages/engine/src/test-fixtures/index-test-helpers";
+
+export function offer(
+  state: GameState,
+  side: Side,
+  type: LegalAction["type"],
+  predicate: (action: LegalAction) => boolean = () => true,
+): LegalAction {
+  const result = getLegalActions(state, side).find(
+    (action) => action.type === type && predicate(action),
+  );
+  if (!result)
+    throw Error(
+      JSON.stringify({
+        missing: type,
+        side,
+        timing: state.timingPoint,
+        active: state.activeSide,
+        actions: getLegalActions(state, side),
+      }),
+    );
+  return result;
+}
+export function apply(
+  state: GameState,
+  action: LegalAction,
+  selectedChoices?: PlayerAction["selectedChoices"],
+): GameState {
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: action.side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+    ...(selectedChoices ? { selectedChoices } : {}),
+  });
+  if (!result.ok) throw Error(`${result.error.code}: ${result.error.message}`);
+  const validation=validateGameState(result.state);
+  if(!validation.ok)throw Error(JSON.stringify(validation));
+  return result.state;
+}
+export function choose(state: GameState, optionId: string): GameState {
+  const choice = state.pendingChoice;
+  if (!choice || !choice.options.some((option) => option.id === optionId))
+    throw Error(`No current option ${optionId}`);
+  return apply(state, offer(state, choice.side, "resolve_choice"), {
+    choiceId: choice.choiceId,
+    selectedOptionIds: [optionId],
+  });
+}
+export function chooseValue(
+  state: GameState,
+  value: string | number | boolean,
+): GameState {
+  const option = state.pendingChoice?.options.find(
+    (option) => option.value === value && option.selectable !== false,
+  );
+  if (!option)
+    throw Error(
+      JSON.stringify({ missingValue: value, choice: state.pendingChoice }),
+    );
+  return choose(state, option.id);
+}
+export function encounter(
+  id: 658 | 659,
+  credits = 5,
+  options: {
+    transmitter?: boolean;
+    crash?: boolean;
+    breaker?: 266 | 629;
+    support?: 373 | 223 | 210;
+    traceRulesProfile?: GameState["traceRulesProfile"];
+  } = {},
+) {
+  let state = createGameAfterSetup({
+    seed: `modal-ice-${id}-${credits}`,
+    corpDeck: {
+      ...DEMO_DECKS.demo_corp_001,
+      cards: [
+        ...DEMO_DECKS.demo_corp_001.cards,
+        { id: 658, quantity: 2 },
+        { id: 659, quantity: 2 },
+      ],
+    },
+    runnerDeck: {
+      ...DEMO_DECKS.demo_runner_001,
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards.filter(
+          (card) => ![644, 48, 266, 629, 373, 223, 210].includes(card.id),
+        ),
+        { id: 644, quantity: 1 },
+        { id: 48, quantity: 1 },
+        { id: 266, quantity: 1 },
+        { id: 629, quantity: 1 },
+        { id: 373, quantity: 1 },
+        { id: 223, quantity: 1 },
+          { id: 210, quantity: 1 },
+      ],
+    },
+    ...(options.traceRulesProfile
+      ? { traceRulesProfile: options.traceRulesProfile }
+      : {}),
+  });
+  state = apply(state, offer(state, "corp", "mandatory_draw"));
+  state.corp.credits = 20;
+  const source = putCorpIceOnServer(state, "rd", id);
+  state = toRunnerTurnFromCorpMain(state);
+  state.runner.credits = 30;
+  const installed: Record<string, string> = {};
+  for (const cardId of [
+    ...(options.transmitter ? [644] : []),
+    ...(options.crash ? [48] : []),
+    ...(options.breaker ? [options.breaker] : []),
+    ...(options.support ? [options.support] : []),
+  ]) {
+    const card = moveRunnerCardToGrip(state, cardId);
+    state = apply(
+      state,
+      offer(
+        state,
+        "runner",
+        "install_card",
+        (action) => action.source === card,
+      ),
+    );
+    installed[String(cardId)] = card;
+  }
+  state.runner.credits = credits;
+  state = apply(
+    state,
+    offer(
+      state,
+      "runner",
+      "start_run",
+      (action) => action.payload?.serverId === "rd",
+    ),
+  );
+  state = apply(
+    state,
+    offer(state, "corp", "rez_ice", (action) => action.source === source),
+  );
+  state = enterEncounterFromMovementWindow(state);
+  return { state, source, installed };
+}
+export function openModes(state: GameState): GameState {
+  return apply(
+    state,
+    offer(
+      state,
+      "runner",
+      "continue_run",
+      (action) => action.payload?.encounterContinue === true,
+    ),
+  );
+}
+
+/** Controlled remote threat: two real scored agendas, normal installs/advance,
+ * before the native Runner chooses its own plan and Run. No full-game claim. */
+export function prepareNativeRunnerRun(
+  id: 658 | 659,
+  credits: number,
+  options: { crash?: boolean; transmitter?: boolean } = {},
+) {
+  let state = createGameAfterSetup({
+    seed: `modal-native-run-${id}-${credits}`,
+    corpDeck: {
+      ...DEMO_DECKS.demo_corp_001,
+      cards: [
+        ...DEMO_DECKS.demo_corp_001.cards,
+        { id, quantity: 1 },
+        { id: 599, quantity: 1 },
+        { id: 617, quantity: 1 },
+      ],
+    },
+    runnerDeck: {
+      ...DEMO_DECKS.demo_runner_001,
+      cards: [
+        ...DEMO_DECKS.demo_runner_001.cards.filter(
+          (card) => ![644, 48].includes(card.id),
+        ),
+        { id: 644, quantity: 1 },
+        { id: 48, quantity: 1 },
+      ],
+    },
+    traceRulesProfile: "modern_open",
+  });
+  state = apply(state, offer(state, "corp", "mandatory_draw"));
+  state.corp.credits = 30;
+  state.corp.clicks = 10;
+  const source = moveCorpCardToHq(state, id);
+  state = apply(
+    state,
+    offer(
+      state,
+      "corp",
+      "install_card",
+      (action) =>
+        action.source === source && action.payload?.serverId === "new_remote",
+    ),
+  );
+  const zone = state.cardInstances[source]!.zone;
+  if (zone.zone !== "serverIce")
+    throw Error("native installed ICE source missing");
+  const serverId = zone.serverId;
+  const agenda = moveCorpCardToHq(state, 588);
+  state = apply(
+    state,
+    offer(
+      state,
+      "corp",
+      "install_card",
+      (action) =>
+        action.source === agenda && action.payload?.serverId === serverId,
+    ),
+  );
+  state = apply(
+    state,
+    offer(state, "corp", "advance_card", (action) => action.source === agenda),
+  );
+  scoreCorpAgendaForTest(state, 599);
+  scoreCorpAgendaForTest(state, 617);
+  state = toRunnerTurnFromCorpMain(state);
+  state.runner.credits = 30;
+  for (const cardId of [
+    ...(options.transmitter ? [644] : []),
+    ...(options.crash ? [48] : []),
+  ]) {
+    const card = moveRunnerCardToGrip(state, cardId);
+    state = apply(
+      state,
+      offer(
+        state,
+        "runner",
+        "install_card",
+        (action) => action.source === card,
+      ),
+    );
+  }
+  state.runner.credits = credits;
+  state.runner.clicks = 4;
+  return { state, source, serverId };
+}

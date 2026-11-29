@@ -24,6 +24,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_rez_or_trash"
     | "resolve_program_trash"
     | "resolve_hardware_trash"
+    | "resolve_subroutine_mode"
     | "resolve_post_pass_ice_lifecycle"
     | "draw_for_ice"
     | "fund_rez_reserve"
@@ -81,6 +82,17 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     recoveredCardId: string;
   }>;
   choiceResolution?:
+    | {
+        kind: "subroutine_mode";
+        choiceId: string;
+        choiceSource: "printed_subroutine.mode";
+        sourceStateVersion: number;
+        runId: RunId;
+        sourceIceInstanceId: string;
+        sourceDefinitionId: number;
+        subroutineIndex: number;
+        selectedOptionId: string;
+      }
     | {
         kind: "archives_root_rez";
         choiceId: string;

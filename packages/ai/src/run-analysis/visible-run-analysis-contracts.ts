@@ -251,6 +251,9 @@ export type VisibleIceRunHazard = {
 
 export type VisibleIceRunHazardProjection = {
   hazard: VisibleIceRunHazard;
+  /** Conservative cash debit if this trace can still succeed; tag prevention
+   * does not cancel the independent loss. Never a guaranteed-payoff claim. */
+  conditionalCreditLoss?: number;
   /** Exact restricted trace credits consumed while avoiding this hazard. */
   traceCreditPoolSpent?: number;
   /** Trace sources tapped or trashed while avoiding this hazard. */

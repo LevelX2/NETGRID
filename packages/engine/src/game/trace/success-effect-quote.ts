@@ -34,7 +34,11 @@ export function traceSuccessEffectCardImplementationQuotesForDefinition(
     printedSubroutinesForCardImplementation(definition) ??
     definition.subroutines ??
     [];
-  for (const subroutine of printedSubroutines) {
+  for (const subroutine of printedSubroutines.flatMap((subroutine) =>
+    subroutine.type === "choose_mode"
+      ? (subroutine.modes ?? []).map((mode) => mode.subroutine)
+      : [subroutine],
+  )) {
     if (
       subroutine.type !== "initiate_trace" ||
       typeof subroutine.traceLimit !== "number" ||

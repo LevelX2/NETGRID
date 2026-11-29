@@ -12,6 +12,7 @@ import type {
   EventVisibilityClass,
   ServerId,
   Side,
+  MaintenanceEntryCostDefinition,
 } from "@netgrid/shared";
 import type {
   CardAccessZone,
@@ -498,7 +499,7 @@ export type CardTrashPreventionSourceImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
-export type CardPrintedSubroutineImplementation =
+export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "end_the_run";
       text: "*End the run.";
@@ -651,6 +652,27 @@ export type CardPrintedSubroutineImplementation =
       target: "archives" | "any_data_fort" | "subsidiary_data_fort";
       cost?: { kind: "credit"; amount: number };
       autoBreakIfNoTarget?: true;
+      text: string;
+      breakTags?: readonly string[];
+    };
+
+export type CardPrintedSubroutineImplementation =
+  | CardResolvedPrintedSubroutineImplementation
+  | {
+      kind: "choose_mode";
+      modes: readonly {
+        id: string;
+        costs: readonly MaintenanceEntryCostDefinition[];
+        subroutine: Extract<
+          CardResolvedPrintedSubroutineImplementation,
+          {
+            kind:
+              | "runner_lose_credits"
+              | "trace"
+              | "end_the_run_unless_runner_pays";
+          }
+        >;
+      }[];
       text: string;
       breakTags?: readonly string[];
     };

@@ -436,12 +436,9 @@ export function assertCardSpecContract(spec: CardSpec): void {
           String(identity.cardType),
         )) ||
       (identity.side === "corp" &&
-        !["asset", "upgrade"].includes(String(identity.cardType)))
+        !["ice", "asset", "upgrade"].includes(String(identity.cardType)))
     )
-      invalid(
-        path,
-        "maintenance requires an installed Runner or Corp root card",
-      );
+      invalid(path, "maintenance requires an installed Runner or Corp card");
   }
   if (Array.isArray(engine.fortRunWindows)) {
     for (const [index, value] of engine.fortRunWindows.entries()) {

@@ -17,6 +17,29 @@ export function traceSuccessEffectForCardImplementation(
   options: TraceTargetOptions = {},
 ): TraceSuccessEffect {
   const tagEffects = effects.filter((effect) => effect.kind === "add_tags");
+  const creditLossEffects = effects.filter(
+    (effect) => effect.kind === "lose_credits",
+  );
+  if (creditLossEffects.length > 0) {
+    if (
+      effects.length !== 2 ||
+      tagEffects.length !== 1 ||
+      creditLossEffects.length !== 1 ||
+      effects[0]?.kind !== "add_tags" ||
+      effects[1]?.kind !== "lose_credits"
+    )
+      throw Error("Invalid trace tag/credit-loss sequence.");
+    const tagAmount = tagEffects[0]!.amount,
+      creditAmount = creditLossEffects[0]!.amount;
+    if (
+      !Number.isSafeInteger(tagAmount) ||
+      tagAmount <= 0 ||
+      !Number.isSafeInteger(creditAmount) ||
+      creditAmount <= 0
+    )
+      throw Error("Trace tag/credit-loss amounts must be positive integers.");
+    return { type: "add_tags_and_lose_credits", tagAmount, creditAmount };
+  }
   const counterEffects = effects.filter(
     (effect) => effect.kind === "add_counter",
   );

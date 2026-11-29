@@ -41,8 +41,24 @@ export function isInstalledMaintenanceSource(
   return (
     !!source &&
     source.owner === source.controller &&
-    ((source.controller === "corp" && isInstalledCorpRoot(state, id)) ||
+    ((source.controller === "corp" &&
+      (isInstalledCorpRoot(state, id) || isInstalledCorpIce(state, id))) ||
       (source.controller === "runner" && isInstalledRunnerCard(state, id)))
+  );
+}
+
+/** ICE movement preserves its installation; both the zone and board must agree. */
+export function isInstalledCorpIce(
+  state: GameState,
+  id: CardInstanceId,
+): boolean {
+  const zone = state.cardInstances[id]?.zone;
+  return (
+    zone?.side === "corp" &&
+    zone.zone === "serverIce" &&
+    state.corp.servers.some(
+      (server) => server.id === zone.serverId && server.ice.includes(id),
+    )
   );
 }
 

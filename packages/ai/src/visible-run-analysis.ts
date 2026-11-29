@@ -1,3 +1,4 @@
+import { isConditionalModalProjection } from "./run-analysis/visible-modal-subroutine";
 import { carryProjectedBreakerStrength } from "./run-analysis/visible-run-breaker-path";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import {
@@ -545,6 +546,7 @@ function assessKnownRezzedIcePathInternal(
     spendBreakerCreditsAndApplySideEffects(creditBudget, assessment);
   };
   const conditionalRiskReasons = new Set<string>();
+  const conditionalModeSources: Array<{iceInstanceId: string; subroutineId: string}> = [];
   let visibleCorpCreditsThroughPath = visibleCorpBidCapacity;
   let netOrCoreDamagePreventionRemaining =
     deflectorContext.netOrCoreDamagePreventionRemaining ?? 0;
@@ -656,6 +658,8 @@ function assessKnownRezzedIcePathInternal(
     assessedKnownIceCount += 1;
     const quote = requireEffectiveRunQuoteForKnownRezzedIce(effectiveIce);
     if (!quote) continue;
+    for (const subroutine of quote.subroutines.filter(isConditionalModalProjection))
+      conditionalModeSources.push({iceInstanceId:quote.iceInstanceId,subroutineId:subroutine.id});
     for (const effect of quote.conditionalEncounterEffects ?? []) {
       if (
         effect.kind === "corp_paid_add_end_the_run_subroutine" &&
@@ -967,6 +971,7 @@ function assessKnownRezzedIcePathInternal(
       }
       visibleBreakCost += payment.cost;
       if (payment.breakAssessment) {
+        if (isConditionalModalProjection(subroutine)) paidSubroutineBreaks.push({iceInstanceId:quote.iceInstanceId,subroutineId:subroutine.id});
         futureClicksLost += payment.breakAssessment.futureClicksLost ?? 0;
         spendPathBreak(payment.breakAssessment);
         if (isVisibleTrashUnlessRunnerPaysSubroutine(subroutine)) {
@@ -1067,6 +1072,16 @@ function assessKnownRezzedIcePathInternal(
           runnerTraceSupportQuote,
           projection.traceSupportSourceIdsConsumed,
         );
+      }
+      if (projection.conditionalCreditLoss !== undefined) {
+        const loss = Math.min(
+          creditBudget.credits,
+          creditBudget.traceEligibleCredits,
+          projection.conditionalCreditLoss,
+        );
+        spendGeneralCredits(creditBudget, loss, false);
+        visibleBreakCost += loss;
+        conditionalRiskReasons.add("visible_trace_success_bounded_cash_loss");
       }
       creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
     }
@@ -1444,6 +1459,8 @@ function assessKnownRezzedIcePathInternal(
     const failure = payPassFees(1, pendingPassIndex);
     if (failure) return failure;
   }
+  if (conditionalModeSources.some(source => !fullyBrokenIceInstanceIds.includes(source.iceInstanceId) && !paidSubroutineBreaks.some(broken => broken.iceInstanceId === source.iceInstanceId && broken.subroutineId === source.subroutineId)))
+    conditionalRiskReasons.add("visible_corp_exclusive_subroutine_mode");
   if (damageOnlyBlock) {
     return {
       ...damageOnlyBlock,
