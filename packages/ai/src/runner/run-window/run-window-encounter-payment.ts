@@ -1,4 +1,5 @@
 import { runnerRunPathCreditBudgetAfterEncounter } from "../../run-analysis/visible-run-credit-budget";
+import { currentMaintenanceBreakFacts } from "../../actions/maintenance-break-facts";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -38,11 +39,16 @@ type CompleteEncounterPayment = {
   budget: ReturnType<typeof runnerRunPathCreditBudgetAfterEncounter>;
 };
 
-function currentRunnerEncounterOffer(input: AiDecisionInput, action: LegalAction): boolean {
-  return input.side === "runner" &&
+function currentRunnerEncounterOffer(
+  input: AiDecisionInput,
+  action: LegalAction,
+): boolean {
+  return (
+    input.side === "runner" &&
     action.side === "runner" &&
     action.expiresAtStateVersion === input.playerView.stateVersion &&
-    input.legalActions.includes(action);
+    input.legalActions.includes(action)
+  );
 }
 
 /** Complete, general-credit payment for a pure program-preservation encounter. */
@@ -320,12 +326,20 @@ export function completeEncounterBreakerPayment(
     (c) => c.instanceId === action.source,
   );
   if (!breaker) return undefined;
+  const maintenanceCost = action.costs.some(
+    (cost) => cost.maintenanceSourceCardId !== undefined,
+  );
+  if (maintenanceCost && !currentMaintenanceBreakFacts(input, action))
+    return undefined;
   const quote = creditsToBreakVisibleSubroutinesWithBreaker(
     breaker,
     { ...ice, strength: ice.effectiveRunQuote.effectiveStrength },
     subroutines,
     breaker.strength,
     ice.effectiveRunQuote.breakSubroutineAdditionalCostPerSubroutine ?? 0,
+    false,
+    undefined,
+    maintenanceCost ? "enter_maintenance" : "preserve_source",
   );
   // At the innermost ICE, this already-bound check is shared by every
   // complete payment. Using the same source again adds no random check.
@@ -368,9 +382,11 @@ export function completeEncounterBreakerPayment(
     return undefined;
   const rig = runnerRigAfterEncounter(input.playerView.own.rig ?? []).map(
     (c) =>
-      c.instanceId === breaker.instanceId && quote.carriesStrengthAcrossIce
-        ? { ...c, strength: quote.endingStrength }
-        : c,
+      c.instanceId === breaker.instanceId && quote.sourceEntersMaintenance
+        ? { ...c, maintenance: true as const }
+        : c.instanceId === breaker.instanceId && quote.carriesStrengthAcrossIce
+          ? { ...c, strength: quote.endingStrength }
+          : c,
   );
   return {
     cost: quote.cost,

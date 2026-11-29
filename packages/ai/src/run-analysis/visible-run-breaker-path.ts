@@ -1,4 +1,5 @@
 import { projectBreakerCreditPayment } from "./visible-run-credit-budget";
+import { visibleBreakerStrengthPayment } from "./visible-breaker-strength-payment";
 import {
   projectVisibleModalSubroutines,
   printedModeBreakIdentity,
@@ -310,7 +311,7 @@ export function minimumCreditsToBreakVisibleSubroutines(
               [targetSubroutines[freeIndex]!],
               additionalBreakCostPerSubroutine,
             );
-            if (!free) return undefined;
+            if (!free || free.sourceEntersMaintenance) return undefined;
             const remainder = targetSubroutines.filter(
               (_, index) => index !== freeIndex,
             );
@@ -359,6 +360,7 @@ export function creditsToBreakVisibleSubroutinesWithBreaker(
   additionalBreakCostPerSubroutine = 0,
   allowRandomBreakAttempt = false,
   runStartStrength?: "minimum_roll",
+  sourceStateCost?: "preserve_source" | "enter_maintenance",
 ): BreakAssessment | undefined {
   targetSubroutines = targetSubroutines.map(printedModeBreakIdentity);
   if (
@@ -382,6 +384,7 @@ export function creditsToBreakVisibleSubroutinesWithBreaker(
     additionalBreakCostPerSubroutine,
     allowRandomBreakAttempt,
     runStartStrength,
+    ...(sourceStateCost ? { sourceStateCost } : {}),
   });
   if (engineBreakAssessment) return engineBreakAssessment;
   return undefined;
@@ -458,7 +461,7 @@ export function minimumCreditsToBreakEndTheRunSubroutines(
               [allTargets[freeIndex]!],
               additionalBreakCostPerSubroutine,
             );
-            if (!free) return undefined;
+            if (!free || free.sourceEntersMaintenance) return undefined;
             const remainder = allTargets.filter(
               (_, index) => index !== freeIndex,
             );
@@ -588,8 +591,13 @@ export function structuredBreakerAssessment(params: {
   allowRandomBreakAttempt?: boolean;
   runStartStrength?: "minimum_roll" | undefined;
   freeBreakUses?: number;
+  sourceStateCost?: "preserve_source" | "enter_maintenance";
 }): BreakAssessment | undefined {
-  if (!params.breakerCard.definitionId || !params.ice.definitionId)
+  if (
+    !params.breakerCard.definitionId ||
+    !params.ice.definitionId ||
+    params.breakerCard.maintenance === true
+  )
     return undefined;
   let randomRunStrengthState = params.breakerCard.randomRunStrengthState;
   if (randomRunStrengthState?.status === "resolved") {
@@ -634,6 +642,13 @@ export function structuredBreakerAssessment(params: {
     ...(params.subroutines ? { subroutines: params.subroutines } : {}),
   });
   if (!quote) return undefined;
+  const iceStrength = params.ice.strength;
+  if (iceStrength === undefined) return undefined;
+  const strength = visibleBreakerStrengthPayment(
+    quote,
+    iceStrength,
+    params.runStartStrength,
+  );
   const remainingIndexes = new Set(
     Array.from(
       { length: Math.max(1, params.subroutineCount) },
@@ -648,10 +663,23 @@ export function structuredBreakerAssessment(params: {
   let mayTrashBreakerAfterPass = false;
   let runEndTrashSourceIfUsed = false;
   let dependsOnRandomBreakAttempt = false;
+  let sourceEntersMaintenance = false;
+  let requiresStrengthComparison = false;
   while (remainingIndexes.size > 0) {
     const option = quote.breakOptions
       .filter(
         (candidate) =>
+          (candidate.strengthRequirement === "ignore" || strength.payable) &&
+          (params.sourceStateCost !== "enter_maintenance" ||
+            candidate.consequences.some(
+              (effect) => effect.kind === "enter_maintenance",
+            )) &&
+          (!candidate.consequences.some(
+            (effect) => effect.kind === "enter_maintenance",
+          ) ||
+            (params.sourceStateCost !== "preserve_source" &&
+              params.subroutineCount === 1 &&
+              candidate.maximumSubroutinesPerUse === 1)) &&
           !candidate.consequences.some(
             (effect) =>
               effect.kind === "end_run_after_use" ||
@@ -669,9 +697,21 @@ export function structuredBreakerAssessment(params: {
           ).length -
             left.breakableSubroutineIndexes.filter((index) =>
               remainingIndexes.has(index),
-            ).length || left.creditCost - right.creditCost,
+            ).length ||
+          left.creditCost +
+            (left.strengthRequirement === "ignore"
+              ? 0
+              : (strength.pumpOption?.totalCost ?? 0)) -
+            (right.creditCost +
+              (right.strengthRequirement === "ignore"
+                ? 0
+                : (strength.pumpOption?.totalCost ?? 0))),
       )[0];
     if (!option) return undefined;
+    sourceEntersMaintenance ||= option.consequences.some(
+      (effect) => effect.kind === "enter_maintenance",
+    );
+    requiresStrengthComparison ||= option.strengthRequirement !== "ignore";
     runEndTrashSourceIfUsed ||= option.consequences.some(
       (effect) => effect.kind === "run_end_trash_source_if_used",
     );
@@ -710,53 +750,10 @@ export function structuredBreakerAssessment(params: {
       mayTrashBreakerAfterPass = true;
     for (const index of coveredIndexes) remainingIndexes.delete(index);
   }
-  const iceStrength = params.ice.strength;
-  if (iceStrength === undefined) return undefined;
-  const unresolvedStrength =
-    quote.randomRunStrength?.status === "unresolved"
-      ? quote.randomRunStrength
-      : undefined;
-  // The public minimum is the rolled base. The current effective strength
-  // still contributes public modifiers and encounter-specific strength.
-  const minimumRoll =
-    params.runStartStrength === "minimum_roll"
-      ? (unresolvedStrength?.minimumStrength ?? 0)
-      : 0;
-  const effectiveStrength = quote.effectiveStrength + minimumRoll;
-  const quotedStrength =
-    unresolvedStrength && minimumRoll === 0
-      ? Math.max(effectiveStrength, unresolvedStrength.expectedStrength)
-      : effectiveStrength;
-  const strengthDeficit = Math.max(0, iceStrength - quotedStrength);
-  const pumpOption = quote.pumpOptions
-    .map((option) => {
-      const uses = Math.ceil(strengthDeficit / option.strengthGain);
-      const futureClicksLost = option.consequences
-        .filter((effect) => effect.kind === "lose_future_clicks")
-        .reduce((sum, effect) => sum + uses * effect.amountPerStrength, 0);
-      return {
-        option,
-        uses,
-        totalCost: uses * option.creditCost,
-        futureClicksLost,
-      };
-    })
-    .sort(
-      (left, right) =>
-        left.totalCost - right.totalCost ||
-        left.futureClicksLost - right.futureClicksLost ||
-        right.option.strengthGain - left.option.strengthGain,
-    )[0];
-  const randomStrengthCanCover =
-    minimumRoll === 0 &&
-    unresolvedStrength !== undefined &&
-    unresolvedStrength.maximumStrength >= iceStrength;
-  if (
-    effectiveStrength < iceStrength &&
-    !pumpOption &&
-    !randomStrengthCanCover
-  )
-    return undefined;
+  const { effectiveStrength, minimumRoll, unresolvedStrength } = strength;
+  const pumpOption = requiresStrengthComparison
+    ? strength.pumpOption
+    : undefined;
   const pumpStrengthAmount = pumpOption?.option.strengthGain ?? 0;
   const requiredPumps = pumpOption?.uses ?? 0;
   const runStrengthGain = quote.stateChangesAfterUse
@@ -767,6 +764,9 @@ export function structuredBreakerAssessment(params: {
       0,
     );
   return {
+    ...(sourceEntersMaintenance
+      ? { sourceEntersMaintenance: true as const }
+      : {}),
     cost:
       (pumpOption?.totalCost ?? 0) +
       breakCost +
@@ -804,7 +804,10 @@ export function structuredBreakerAssessment(params: {
     ...(dependsOnRandomBreakAttempt
       ? { conditionalAccessReason: "probabilistic_breaker_route" as const }
       : {}),
-    ...(unresolvedStrength && minimumRoll === 0 && effectiveStrength < iceStrength
+    ...(requiresStrengthComparison &&
+    unresolvedStrength &&
+    minimumRoll === 0 &&
+    effectiveStrength < iceStrength
       ? { conditionalAccessReason: "visible_random_breaker_strength" as const }
       : {}),
     ...(mayTrashBreakerAfterPass

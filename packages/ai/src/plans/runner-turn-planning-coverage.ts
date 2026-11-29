@@ -133,7 +133,11 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
       moduleId: "runner.rig_and_coverage",
       horizonCapability: "context_dependent",
       ownerKind: "breaker",
-      semanticActionPatterns: [...DEVELOPMENT_SEMANTICS, "tag.remove"],
+      semanticActionPatterns: [
+        ...DEVELOPMENT_SEMANTICS,
+        "tag.remove",
+        "card_state.repair",
+      ],
     },
     {
       moduleId: "runner.defense_and_recovery",
