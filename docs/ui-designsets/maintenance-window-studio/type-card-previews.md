@@ -2,11 +2,10 @@
 
 Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Rahmen, Feldgeometrie und
-Außenformat bleiben erhalten. Der ältere Agenda-Renderer
-`localized/de/project-frame-v1` ist keine Vorlage für die anderen Typen.
+Außenformat bleiben erhalten.
 Agenden besitzen eine breite kobaltblaue, gemusterte Textplatte mit einem
 opaken hellen Innenfenster und durchgehenden blauen Seiten. Derselbe Rahmen
-setzt auch die erste deutsche Originalset-Tranche mit fünf Agenden.
+setzt auch alle 33 deutschen Originalset-Agenden.
 Das gemeinsame Trashfeld verwendet ein gezeichnetes Abfalleimer-Symbol mit
 der Zahl im Behälter anstelle des früheren beschrifteten Rechtecks.
 
