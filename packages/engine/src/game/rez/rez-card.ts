@@ -1,3 +1,6 @@
+import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
+import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
+import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
 import {
   type CardDefinition,
   type CardDefinitionId,
@@ -123,6 +126,8 @@ export function rezCard(
   },
 ): boolean {
   const definition = host.cards.definitionFor(cardId);
+  const derezDiscount =
+    legalAction && iceRezDerezDiscountForAction(host.state, legalAction);
   const standardRezCost = host.payment.rezCostForCard(cardId);
   const waivedBaseRezCost = Math.max(0, definition.rezCost ?? 0);
   let creditCost = options?.waiveBaseCreditCost === true ? 0 : standardRezCost;
@@ -161,7 +166,15 @@ export function rezCard(
       quotedVariableCreditCost = quote.finalCredits;
       operationCreditReduction = reduction;
       creditCost = baseCredits;
+    } else if (derezDiscount) {
+      const base = quote.publicPayload.iceRezDerezBaseCredits;
+      if (typeof base !== "number" || !Number.isSafeInteger(base) || base < 0)
+        throw Error("ice_rez_derez_variable_base_missing");
+      quotedVariableCreditCost = quote.finalCredits;
+      creditCost = base;
     } else creditCost = quote.finalCredits;
+    if (derezDiscount)
+      operationCreditReduction += derezDiscount.discountCredits;
   }
   const variableIceState = variableIceStateForRezAction(
     host,
@@ -344,6 +357,16 @@ export function rezCard(
       ...(legalAction.payload ?? {}),
       rezBaseCreditCostWaived: waivedBaseRezCost,
       rezCostPaid: creditCost,
+    };
+  }
+  if (derezDiscount && legalAction) {
+    payMaintenanceEntryCost(host.state, derezDiscount.sourceCardInstanceId);
+    derezInstalledCorpIce(host.state, derezDiscount.donorIceInstanceId);
+    legalAction.payload = {
+      ...legalAction.payload,
+      iceRezDerezSourceCardId: derezDiscount.sourceCardInstanceId,
+      iceRezDerezDonorIceId: derezDiscount.donorIceInstanceId,
+      iceRezDerezCostPaid: true,
     };
   }
   finalizeCorpRezAfterPayment(

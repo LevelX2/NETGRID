@@ -674,7 +674,11 @@ export function currentEncounterIceStrengthEffect(
 ):
   | Extract<
       CardEffectImplementation,
-      { kind: "add_current_encounter_ice_strength" }
+      {
+        kind:
+          | "add_current_encounter_ice_strength"
+          | "ignore_runner_ice_strength_reductions";
+      }
     >
   | undefined {
   return ability.effects.find(
@@ -682,8 +686,14 @@ export function currentEncounterIceStrengthEffect(
       effect,
     ): effect is Extract<
       CardEffectImplementation,
-      { kind: "add_current_encounter_ice_strength" }
-    > => effect.kind === "add_current_encounter_ice_strength",
+      {
+        kind:
+          | "add_current_encounter_ice_strength"
+          | "ignore_runner_ice_strength_reductions";
+      }
+    > =>
+      effect.kind === "add_current_encounter_ice_strength" ||
+      effect.kind === "ignore_runner_ice_strength_reductions",
   );
 }
 

@@ -1,4 +1,5 @@
 import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
+import { captureEncounterStartSources } from "../../mechanics/encounter-start-window";
 import type { RandomPurpose } from "@netgrid/shared";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import type {
@@ -86,7 +87,9 @@ export function beginEncounter(
   // Runner payment, so any optional bank support resumes a Runner action,
   // never the already completed Corp rez/decline action.
   const paymentAction =
-    legalAction && (legalAction.side !== "runner" || legalAction.payload?.preEncounterInstallContinue === true)
+    legalAction &&
+    (legalAction.side !== "runner" ||
+      legalAction.payload?.preEncounterInstallContinue === true)
       ? buildLegalAction(
           host.state,
           "runner",
@@ -134,6 +137,7 @@ export function beginEncounter(
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
   cleanupEncounterDurationMarkers({ state: host.state });
+  captureEncounterStartSources(host.state);
   run.brokenSubroutineIndexes = [];
   run.resolvedSubroutineIndexes = [];
   run.ignoredSubroutineIndexes = [];
@@ -270,9 +274,12 @@ function resolveRandomStrengthOrDerezAutoPassEncounter(
     throw new Error(
       "Random-Encounter braucht einen deterministischen Wuerfel.",
     );
-  const dieRoll = host.callbacks.rollDie(
-    [15, encounteredDefinition.id, run.runId, encounteredIceId],
-  );
+  const dieRoll = host.callbacks.rollDie([
+    15,
+    encounteredDefinition.id,
+    run.runId,
+    encounteredIceId,
+  ]);
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

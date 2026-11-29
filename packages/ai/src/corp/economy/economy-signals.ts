@@ -53,14 +53,16 @@ export function corpOpenEconomyPlanOwnsAction(
   return domain.economyNeeds.some(
     (signal) =>
       signal.actionIds.includes(actionId) &&
-      (signal.kind === "develop_campaign" ||
+      ((signal.kind === "restore_income" &&
+        signal.status === "restore_income") ||
+        signal.kind === "develop_campaign" ||
         signal.kind === "convert_immediate_operation" ||
         signal.kind === "convert_visible_card_payout" ||
         signal.kind === "prepare_immediate_operation" ||
         signal.kind === "develop_liquidity" ||
         signal.kind === "resolve_start_rez_choice" ||
         signal.kind === "resolve_optional_action_capacity_offer" ||
-        signal.gap > 0),
+        ("gap" in signal && signal.gap > 0)),
   );
 }
 
@@ -118,7 +120,8 @@ export function corpOptionalActionCapacityConversions(
         action.source === accept.source &&
         action.timingPoint === accept.timingPoint &&
         action.expiresAtStateVersion === accept.expiresAtStateVersion &&
-        action.payload?.restrictedActionFamily === accept.payload?.restrictedActionFamily &&
+        action.payload?.restrictedActionFamily ===
+          accept.payload?.restrictedActionFamily &&
         action.payload?.actionEconomyAbility === "decline_extra_action_offer",
     );
     const declineCandidate = candidates.find(
@@ -1421,17 +1424,19 @@ export function corpRequiredEconomyNeeds(
               project,
               scoreProjects,
               project.sameTurnFundingActionIds?.filter((id) =>
-                candidates.some((candidate) =>
-                  candidate.actionId === id &&
-                  corpCandidatePreservesVoluntaryDrawHorizon(
-                    input,
-                    candidate,
-                    corpScoreClosesBeforeMandatoryDraw(project),
-                  ),
+                candidates.some(
+                  (candidate) =>
+                    candidate.actionId === id &&
+                    corpCandidatePreservesVoluntaryDrawHorizon(
+                      input,
+                      candidate,
+                      corpScoreClosesBeforeMandatoryDraw(project),
+                    ),
                 ),
-              ) ?? (corpScoreClosesBeforeMandatoryDraw(project)
-                ? terminalFundingActionIds
-                : immediateFundingActionIds),
+              ) ??
+                (corpScoreClosesBeforeMandatoryDraw(project)
+                  ? terminalFundingActionIds
+                  : immediateFundingActionIds),
             ),
             parentPlanModuleId: "corp.score_agenda" as const,
             parentPlanInstanceId: planInstanceIdForProposal({

@@ -6,6 +6,7 @@ import {
   currentCorpHandArchiveAbility,
   currentCorpHandArchiveRestoration,
 } from "../actions/corp-hand-archive-facts";
+import { currentIncomeRepairQuote } from "../actions/maintenance-income-repair-facts";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
 import { currentMaintenanceRepairEffectFacts } from "../actions/maintenance-repair-effect-facts";
@@ -223,6 +224,7 @@ export function boundCurrentStepProjection(
       (a) =>
         a.actionId === candidate.actionId &&
         (a.corpMaintenancePreparationQuote !== undefined ||
+          a.maintenanceIncomeRepairQuote !== undefined ||
           a.runnerPrepaidRunQuote !== undefined),
     ) &&
     cost.additionalCosts.every((field) => field === "agendaPointCost")
@@ -289,6 +291,19 @@ export function boundCurrentStepProjection(
       liquidCreditCost: archiveChoicePrice.credits,
       boundaryKind: "engine_continuation",
     };
+  if (
+    input.side === "corp" &&
+    action.type === "repair_card" &&
+    extras.length === 0
+  ) {
+    const q = currentIncomeRepairQuote(input, action);
+    if (q)
+      return {
+        liquidCreditCost: q.currentCost.credits,
+        boundaryKind: "engine_continuation",
+      };
+  }
+
   if (encounterStrength && extras.length === 0 && quoted.clickCost === 0)
     return {
       liquidCreditCost: encounterStrength.creditCost,
@@ -378,15 +393,23 @@ export function boundCurrentStepProjection(
   if (
     input.side === "corp" &&
     action.corpIceRezPaymentQuote !== undefined &&
-    extras.length === 0
+    (extras.length === 0 ||
+      (extras.length === 2 &&
+        extras.includes("maintenanceSourceCardId") &&
+        extras.includes("derezCardId")))
   ) {
     const payment = currentDefenseIceRezPayment(input, action);
-    if (payment)
+    if (
+      payment &&
+      (extras.length === 0 || payment.quote.derezDiscount !== undefined)
+    )
       return {
         liquidCreditCost:
           action.type === "play_operation"
             ? action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
-            : 0,
+            : payment.quote.sources.length > 0
+              ? 0
+              : payment.regularCredits,
         boundaryKind: "engine_continuation",
       };
   }

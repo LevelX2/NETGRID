@@ -794,4 +794,11 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [676, "damage_prevention_sources_net_credit"],
   [677, "abilities_activated_runner_main_repair_maintained_cards"],
   [678, "tag_prevention_sources_avoid_tag"],
+  [670, "end_the_run"],
+  [670, "faceup_program_strength"],
+  [670, "trash_faceup_program"],
+  [671, "derez_other_fort_ice_for_discount"],
+  [671, "gain_two_credits"],
+  [672, "protect_encounter_ice_strength"],
+  [673, "flanking_run"],
 ];

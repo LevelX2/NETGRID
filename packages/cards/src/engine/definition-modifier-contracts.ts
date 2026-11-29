@@ -578,6 +578,7 @@ export type CardResolvedPrintedSubroutineImplementation =
     }
   | {
       kind: "trash_program";
+      programTarget?: "faceup_runner_controlled_programs";
       text: "*Trash a program.";
     }
   | {

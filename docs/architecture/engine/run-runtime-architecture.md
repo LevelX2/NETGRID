@@ -118,7 +118,7 @@ ihnen aber nicht zurückimportiert.
   von `encounterStrength`: Letztere wendet die aktuellen öffentlichen
   Encounter-Modifikatoren über dieselbe Stärkeberechnung an, ohne Trigger
   oder Lifecycle-Effekte auszuführen. Mehrere Clowns kumulieren, die Stärke
-  bleibt mindestens null. Eine unbekannte zukünftige Zufallswirkung wird
+  darf negativ werden. Eine unbekannte zukünftige Zufallswirkung wird
   damit nicht vorweggenommen; die bedingten Effekte bleiben separat sichtbar.
 - Aktuelle Rez-Break-Austauschquotes berechnen passive Subroutinen auf
   derselben lokalen Post-Rez-Zustandsprojektion wie die Runquote.
@@ -368,7 +368,6 @@ Runner-sichtbare Projektion der verdeckten inneren Karte.
 Importzyklen mehr und begrenzt die neuen Run-Module. Die vollständige
 Engine-Suite deckt Run, Window, Successful-Run, Replay, StateHash und
 Run-End-Continuations gemeinsam ab.
-
 
 ## Gebundene Runstart-Aufklärung und Run-Events
 

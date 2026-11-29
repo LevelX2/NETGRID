@@ -1,3 +1,4 @@
+import { iceRezDerezDiscountForAction } from "./corp-ice-rez-derez-discount";
 import type {
   CardInstanceId,
   CorpIceRezPaymentQuote,
@@ -107,14 +108,19 @@ export function quoteCorpIceRezPayment(
       s.ice.includes(target.instanceId),
   );
   if (!server) return undefined;
+  const derezDiscount = iceRezDerezDiscountForAction(state, action);
   if (
     action.costs.some(
       (c) =>
         (c.clicks !== undefined && c.clicks !== 0) ||
-        c.maintenanceSourceCardId !== undefined,
+        (c.maintenanceSourceCardId !== undefined &&
+          c.maintenanceSourceCardId !== derezDiscount?.sourceCardInstanceId) ||
+        (c.derezCardId !== undefined &&
+          c.derezCardId !== derezDiscount?.donorIceInstanceId),
     )
   )
-    return undefined;
+    return;
+
   const creditCost = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
   if (
     !Number.isSafeInteger(creditCost) ||
@@ -124,7 +130,8 @@ export function quoteCorpIceRezPayment(
   )
     throw new Error("corp_ice_rez_payment_cost_invalid");
   const sources = corpIceRezPaymentSources(state);
-  if (creditCost === 0 || sources.length === 0) return undefined;
+  if (!derezDiscount && (creditCost === 0 || sources.length === 0))
+    return undefined;
   return {
     schemaVersion: "corp-ice-rez-payment-v1",
     actionId: action.actionId,
@@ -136,6 +143,7 @@ export function quoteCorpIceRezPayment(
     creditCost,
     regularCreditsAvailable: state.corp.credits,
     sources,
+    ...(derezDiscount ? { derezDiscount } : {}),
   };
 }
 

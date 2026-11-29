@@ -106,7 +106,8 @@ export type CardEffectImplementation =
   | RezInstalledIceWithCreditReductionEffectImplementation
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
-  | AddCurrentEncounterIceStrengthEffectImplementation;
+  | AddCurrentEncounterIceStrengthEffectImplementation
+  | IgnoreRunnerIceStrengthReductionsEffectImplementation;
 
 /** The owning action pays its ordinary costs; target repair actions are omitted. */
 export type RepairMaintainedCardsEffectImplementation = {
@@ -124,8 +125,17 @@ export type RepairMaintainedCardsEffectImplementation = {
 };
 
 export type CorpHandArchiveEffectImplementation =
-  | { kind: "corp_draw_then_discard"; drawCount: number; discardCount: number; visibility: "hidden_info_barrier" }
-  | { kind: "corp_faceup_archives_card_to_rd_bottom"; excludeAgendas: true; visibility: "hidden_info_barrier" };
+  | {
+      kind: "corp_draw_then_discard";
+      drawCount: number;
+      discardCount: number;
+      visibility: "hidden_info_barrier";
+    }
+  | {
+      kind: "corp_faceup_archives_card_to_rd_bottom";
+      excludeAgendas: true;
+      visibility: "hidden_info_barrier";
+    };
 
 export type GainCreditsEffectImplementation = {
   kind: "gain_credits";
@@ -392,6 +402,13 @@ export type AddCurrentEncounterIceStrengthEffectImplementation = {
   kind: "add_current_encounter_ice_strength";
   target: "encountered_ice_on_source_fort" | "encountered_ice";
   amount: number;
+  expires: "encounter_end";
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+export type IgnoreRunnerIceStrengthReductionsEffectImplementation = {
+  kind: "ignore_runner_ice_strength_reductions";
+  target: "encountered_ice_on_source_fort";
   expires: "encounter_end";
   visibility: Extract<EventVisibilityClass, "public">;
 };
@@ -689,9 +706,7 @@ export type MakeRunEffectImplementation = {
     kind: "no_noisy_icebreaker_or_trace";
     amount: number;
   };
-  corpRezCostSurcharge?: {
-    kind: "matching_printed_rez_cost";
-  };
+  corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition;
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;

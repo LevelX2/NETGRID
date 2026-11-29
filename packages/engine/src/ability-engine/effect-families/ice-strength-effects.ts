@@ -1,6 +1,9 @@
 import type { CardInstanceId } from "@netgrid/shared";
 import type { CardEffectFamilyInput } from "./family-runtime";
-import { addEncounterIceStrengthBonus } from "../encounter-ice-strength";
+import {
+  addEncounterIceStrengthBonus,
+  protectEncounterFromRunnerStrengthReductions,
+} from "../encounter-ice-strength";
 
 export function executeIceStrengthEffect(
   input: CardEffectFamilyInput,
@@ -11,6 +14,31 @@ export function executeIceStrengthEffect(
     assertPublicVisibility,
     mergePublicPayload,
   } = runtime;
+
+  if (effect.kind === "ignore_runner_ice_strength_reductions") {
+    assertPublicVisibility(effect.kind, effect.visibility);
+    if (
+      effect.target !== "encountered_ice_on_source_fort" ||
+      effect.expires !== "encounter_end" ||
+      !context.encounterIceStrengthBinding ||
+      context.sourceDefinitionId === undefined
+    )
+      throw Error("encounter_strength_protection_missing_pre_cost_binding");
+    protectEncounterFromRunnerStrengthReductions(
+      input.state,
+      context.encounterIceStrengthBinding,
+      context.sourceCardId,
+      context.sourceDefinitionId,
+    );
+    mergePublicPayload(publicPayload, {
+      sourceDefinitionId: context.sourceDefinitionId,
+      targetCardDefinitionId:
+        context.encounterIceStrengthBinding.targetDefinitionId,
+      runnerIceStrengthReductionsIgnored: true,
+      iceStrengthProtectionExpires: "encounter_end",
+    });
+    return true;
+  }
 
   if (effect.kind === "add_current_encounter_ice_strength") {
     assertPublicVisibility(effect.kind, effect.visibility);

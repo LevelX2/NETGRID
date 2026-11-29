@@ -59,7 +59,10 @@ export function visibleCorpEncounterDefenseQuotes(
       sourceDefinition,
       action,
     );
-    if (ability.effects[0]?.kind === "add_current_encounter_ice_strength")
+    if (
+      ability.effects[0]?.kind === "add_current_encounter_ice_strength" ||
+      ability.effects[0]?.kind === "ignore_runner_ice_strength_reductions"
+    )
       return [
         currentEncounterStrengthQuote(
           state,
@@ -139,8 +142,12 @@ function currentEncounterStrengthQuote(
     (sum, cost) => sum + (cost.credits ?? 0),
     0,
   );
+  const protection =
+    ability.effects[0]?.kind === "ignore_runner_ice_strength_reductions";
   const binding = {
-    kind: "ice_strength" as const,
+    kind: (protection ? "ice_strength_protection" : "ice_strength") as
+      | "ice_strength"
+      | "ice_strength_protection",
     schemaVersion: 1 as const,
     actionId: action.actionId,
     capabilityKey,
@@ -186,18 +193,28 @@ function currentEncounterStrengthQuote(
       "costs",
       "effects",
       "label",
+      ...(protection ? ["condition"] : []),
     ]) ||
     ability.kind !== "activated" ||
     ability.timing !== "corp_encounter" ||
     ability.effects.length !== 1 ||
     !effect ||
-    !closed(effect, ["kind", "target", "amount", "expires", "visibility"]) ||
-    effect.kind !== "add_current_encounter_ice_strength" ||
+    !closed(
+      effect,
+      protection
+        ? ["kind", "target", "expires", "visibility"]
+        : ["kind", "target", "amount", "expires", "visibility"],
+    ) ||
+    (effect.kind !== "add_current_encounter_ice_strength" &&
+      effect.kind !== "ignore_runner_ice_strength_reductions") ||
+    (protection &&
+      (ability.condition?.kind !== "current_encounter_start_for_source" ||
+        !closed(ability.condition, ["kind"]))) ||
     effect.target !== "encountered_ice_on_source_fort" ||
     effect.expires !== "encounter_end" ||
     effect.visibility !== "public" ||
-    !Number.isSafeInteger(effect.amount) ||
-    effect.amount <= 0 ||
+    (effect.kind === "add_current_encounter_ice_strength" &&
+      (!Number.isSafeInteger(effect.amount) || effect.amount <= 0)) ||
     ability.costs.filter(
       (cost) => cost.kind === "trash_source" && cost.amount === 1,
     ).length !== 1 ||

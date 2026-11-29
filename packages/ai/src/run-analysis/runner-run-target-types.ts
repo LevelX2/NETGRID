@@ -106,8 +106,7 @@ export type RunActionProjection = {
   temporaryRunCredits?: number;
   postRunSelfDamage?: number;
   runTraceLinkBonus?: number;
-  corpRezCostSurcharge?: {
-    kind: "matching_printed_rez_cost";
+  corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition & {
     sourceDefinitionId?: number;
   };
   runnerCreditGainOnCorpRez?: number;

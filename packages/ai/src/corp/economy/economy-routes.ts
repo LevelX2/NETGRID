@@ -1,4 +1,5 @@
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { currentIncomeRepairQuote } from "../../actions/maintenance-income-repair-facts";
 import { isRemoteServerId } from "@netgrid/shared";
 import {
   candidateTargetIds,
@@ -47,6 +48,20 @@ export function economyCandidates(
   context: PlanSchedulerContext,
   signal: CorpEconomyNeedSignal,
 ): PlanMaterialization["candidates"] {
+  if (signal.kind === "restore_income") {
+    if (signal.status !== "restore_income") return [];
+    return context.actionCandidates.flatMap((candidate) => {
+      const action = context.input.legalActions.find(
+        (a) => a.actionId === candidate.actionId,
+      );
+      const q = action && currentIncomeRepairQuote(context.input, action);
+      return candidate.actionId === signal.actionIds[0] &&
+        q &&
+        JSON.stringify(q) === JSON.stringify(signal.quote)
+        ? [{ candidate, stepValue: signal.improvement }]
+        : [];
+    });
+  }
   if (
     signal.kind === "parent_funding" &&
     signal.fundingRouteAssessment?.freeRezPayoutPreparation
@@ -559,7 +574,9 @@ function currentTerminalDefenseBankFunding(
   gap: number,
 ): CorpEconomyFundingRouteAssessment["currentTurnDefenseFunding"] {
   const view = input.playerView;
-  const head = input.legalActions.find((action) => action.actionId === headActionId);
+  const head = input.legalActions.find(
+    (action) => action.actionId === headActionId,
+  );
   if (
     !actionMatchesCurrentDecision(input, head) ||
     head.type !== "activated_card_ability" ||
@@ -584,7 +601,9 @@ function currentTerminalDefenseBankFunding(
     head.payload.hostedCreditTakeAmount !== profile.payoutCredits ||
     head.costs.length !== 1 ||
     head.costs[0]?.clicks !== 1 ||
-    Object.entries(head.costs[0]).some(([key, value]) => key !== "clicks" && value !== 0)
+    Object.entries(head.costs[0]).some(
+      ([key, value]) => key !== "clicks" && value !== 0,
+    )
   ) {
     return undefined;
   }
@@ -594,7 +613,8 @@ function currentTerminalDefenseBankFunding(
     stateVersion: view.stateVersion,
     clickCost,
     projectedCredits:
-      view.own.credits + Math.min(poolCredits, clickCost * profile.payoutCredits),
+      view.own.credits +
+      Math.min(poolCredits, clickCost * profile.payoutCredits),
   };
 }
 
@@ -705,38 +725,41 @@ export function economyMaterialization(
         ],
       },
       purpose:
-        signal.kind === "parent_funding" &&
-        signal.fundingRouteAssessment?.freeRezPayoutPreparation
-          ? "Prepare the admitted free finite-pool source for the exact funding parent; revalidate rez and liquid payout after each Engine transition."
-          : signal.kind === "develop_campaign"
-            ? `Advance the admitted ${signal.sourceDefinitionId} economy campaign from ${signal.phase} to ${signal.completion.expectedState}.`
-            : signal.kind === "convert_immediate_operation"
-              ? `Convert the Engine-certified immediate ${signal.sourceDefinitionId} operation once, consuming its exact HQ source.`
-              : signal.kind === "convert_visible_card_payout"
-                ? `Take the exact currently quoted visible-card payout from ${signal.sourceDefinitionId}, then revalidate the source.`
-                : signal.kind === "prepare_immediate_operation"
-                  ? `Take the exact Engine-certified Basic Credit once to make the reviewed ${signal.sourceDefinitionId} operation legal, then revalidate its new LegalAction.`
-                  : signal.kind === "develop_liquidity"
-                    ? signal.residualCapacityOnly
-                      ? `Use one otherwise unbound normal click for explicitly nonstrategic residual capacity in ${signal.turnKey}; claim no campaign or parent progress.`
-                      : `Convert the exact Engine-certified Basic Credit action toward the stable, visible-demand target of ${signal.targetCredits} credits.`
-                    : signal.kind === "resolve_start_rez_choice"
-                      ? "Decline the exact current Corp start-of-turn rez choice because no reviewed economy campaign is admitted."
-                      : signal.kind === "resolve_optional_action_capacity_offer"
-                        ? signal.decision === "accept"
-                          ? `Accept the exact current optional action-capacity offer from ${signal.sourceDefinitionId}; the granted action is replanned by its normal domain owner.`
-                          : `Decline the exact current optional action-capacity offer from ${signal.sourceDefinitionId} because its restricted follow-up has no admitted productive route.`
-                        : signal.kind === "parent_funding" &&
-                            signal.restrictedCreditPreparations?.length
-                          ? "Prepare conditional stored install/rez capacity or liquid funding for the bound installed-ICE reserve; revalidate the remaining gap after this current head."
+        signal.kind === "restore_income"
+          ? "Restore the current Engine-quoted installed income function; future activations require fresh offers."
+          : signal.kind === "parent_funding" &&
+              signal.fundingRouteAssessment?.freeRezPayoutPreparation
+            ? "Prepare the admitted free finite-pool source for the exact funding parent; revalidate rez and liquid payout after each Engine transition."
+            : signal.kind === "develop_campaign"
+              ? `Advance the admitted ${signal.sourceDefinitionId} economy campaign from ${signal.phase} to ${signal.completion.expectedState}.`
+              : signal.kind === "convert_immediate_operation"
+                ? `Convert the Engine-certified immediate ${signal.sourceDefinitionId} operation once, consuming its exact HQ source.`
+                : signal.kind === "convert_visible_card_payout"
+                  ? `Take the exact currently quoted visible-card payout from ${signal.sourceDefinitionId}, then revalidate the source.`
+                  : signal.kind === "prepare_immediate_operation"
+                    ? `Take the exact Engine-certified Basic Credit once to make the reviewed ${signal.sourceDefinitionId} operation legal, then revalidate its new LegalAction.`
+                    : signal.kind === "develop_liquidity"
+                      ? signal.residualCapacityOnly
+                        ? `Use one otherwise unbound normal click for explicitly nonstrategic residual capacity in ${signal.turnKey}; claim no campaign or parent progress.`
+                        : `Convert the exact Engine-certified Basic Credit action toward the stable, visible-demand target of ${signal.targetCredits} credits.`
+                      : signal.kind === "resolve_start_rez_choice"
+                        ? "Decline the exact current Corp start-of-turn rez choice because no reviewed economy campaign is admitted."
+                        : signal.kind ===
+                            "resolve_optional_action_capacity_offer"
+                          ? signal.decision === "accept"
+                            ? `Accept the exact current optional action-capacity offer from ${signal.sourceDefinitionId}; the granted action is replanned by its normal domain owner.`
+                            : `Decline the exact current optional action-capacity offer from ${signal.sourceDefinitionId} because its restricted follow-up has no admitted productive route.`
                           : signal.kind === "parent_funding" &&
-                              signal.restrictedCreditFunding
-                            ? "Take the exact restricted payout for the bound current install/rez consumer, then return control to its resident parent."
+                              signal.restrictedCreditPreparations?.length
+                            ? "Prepare conditional stored install/rez capacity or liquid funding for the bound installed-ICE reserve; revalidate the remaining gap after this current head."
                             : signal.kind === "parent_funding" &&
-                                signal.fundingRouteAssessment
-                                  ?.hostedCreditBankCycle
-                              ? "Execute the current Engine-quoted hosted-bank head for the bound Corp funding need; revalidate the source and remaining rest-turn cycle after this transition."
-                              : "Convert an immediate positive liquid-credit route for the bound Corp funding need.",
+                                signal.restrictedCreditFunding
+                              ? "Take the exact restricted payout for the bound current install/rez consumer, then return control to its resident parent."
+                              : signal.kind === "parent_funding" &&
+                                  signal.fundingRouteAssessment
+                                    ?.hostedCreditBankCycle
+                                ? "Execute the current Engine-quoted hosted-bank head for the bound Corp funding need; revalidate the source and remaining rest-turn cycle after this transition."
+                                : "Convert an immediate positive liquid-credit route for the bound Corp funding need.",
     },
     candidates,
   };
