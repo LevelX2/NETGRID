@@ -139,6 +139,35 @@ Der Setbrief und die Art Direction wählen eine zusammenhängende Bildsprache.
 Verwandte Darstellung, Lesbarkeit und Gestaltung schaffen Zusammenhang,
 ohne denselben Gegenstand auf jeder Karte zu verlangen.
 
+## Kartentyp, Bildformat und fertiges Layout
+
+Die vorhandene NETGRID-Designsprache wird mit passenden Layoutprofilen für
+die jeweiligen Kartentypen fortgeführt. Das gemeinsame äußere Kartenformat
+legt weder die Bildfläche noch die Anordnung aller Wertefelder fest.
+
+| Kartentyp | Im passenden Layout zu berücksichtigen |
+| --- | --- |
+| Agenda/Projekt | Entwicklungsvoraussetzung, Agendapunkte und Regeltext |
+| ICE | Rez-Kosten, Stärke, getrennte Subroutinen und ihre Lesereihenfolge |
+| Node und Upgrade | Rez- und Trashkosten sowie typgerechte Kennzeichnung |
+| Programm | Installationskosten, MU und gegebenenfalls Stärke |
+| Hardware und Ressource | Installationskosten, Typ und dauerhafte Fähigkeiten |
+| Operation und Event/Prep | Spielkosten, Spielbedingungen und Effekttext |
+
+Vor einem endgültigen Bildzuschnitt wird das Bildfenster des jeweiligen
+Layouts bestimmt. Art Briefs benennen Kartentyp, Bildfenster und freizuhaltende
+Randbereiche. Ein einheitliches Seitenverhältnis der Rohillustrationen
+belegt noch keine Eignung für alle Kartentypen. Wichtige Figuren, Hände und
+technische Verbindungen müssen im tatsächlichen Ausschnitt erhalten bleiben.
+
+Rohillustration, Rahmen, Werte und Text bleiben getrennte Bestandteile.
+Vor der Fertigstellung wird für jeden verwendeten Kartentyp eine vollständige
+Probekarte deutsch und englisch geprüft, einschließlich langer Titel und
+umfangreicher Regeltexte. Dabei zählen Motivlesbarkeit, unverdeckte
+Wertefelder, korrekte Symbole und lesbarer Text in der tatsächlichen
+Spielanzeige. Ein Layoutproblem wird durch passenden Satz, Zuschnitt oder
+eine überarbeitete Illustration gelöst.
+
 ## Unabhängige Gesamtprüfung
 
 Die Setabnahme betrachtet den wirksamen Gesamtauftrag aus Defaults und
