@@ -574,6 +574,14 @@ export type CardSuccessfulRunFollowupImplementation =
 
 export type CardFortRunWindowImplementation =
   | {
+      kind: "move_rezzed_ice_from_other_fort_to_innermost";
+      timing: "pass_last_ice_on_this_fort";
+      cost: { kind: "credit"; amount: number };
+      maintenanceCost: { kind: "enter_maintenance" };
+      target: "rezzed_non_maintenance_ice_on_other_own_fort";
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "discounted_rez_ice_on_this_fort";
       timing: "during_run_on_this_fort";
       discount: "half_rez_cost_rounded_down";
