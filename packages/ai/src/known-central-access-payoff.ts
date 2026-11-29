@@ -34,6 +34,29 @@ export type KnownCentralAccessPayoff = {
   evidence: string[];
 };
 
+/** Current public access value for an alternative to ordinary central access.
+ * This owner supplies payoff facts; the run owner chooses the offered effect. */
+export function knownCentralAccessCreditAlternativeFacts(
+  input: AiDecisionInput,
+  serverId: "hq" | "rd",
+): { hasKnownAccessPayoff: boolean; netAccessValue: number } {
+  const payoff = evaluateKnownCentralAccessPayoff(input, serverId);
+  const root = input.playerView.servers.find((s) => s.id === serverId)?.root ?? [];
+  return {
+    hasKnownAccessPayoff:
+      payoff.payoff === "agenda" ||
+      payoff.payoff === "trash_affordable" ||
+      root.some(
+        (card) =>
+          card.known &&
+          (card.type === "agenda" ||
+            (typeof card.trashCost === "number" &&
+              card.trashCost <= input.playerView.own.credits)),
+      ),
+    netAccessValue: Math.max(0, payoff.score - payoff.penalty),
+  };
+}
+
 export type HqKnownnessAssessment = {
   handCount: number;
   safeKnownCount: number;

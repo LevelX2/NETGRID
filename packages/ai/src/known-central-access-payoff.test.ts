@@ -10,10 +10,42 @@ import { describe, expect, it } from "vitest";
 import type { BeliefState, RunnerOpponentModel } from "./belief-state";
 import {
   evaluateKnownCentralAccessPayoff,
+  knownCentralAccessCreditAlternativeFacts,
   hqMemoryInvalidationReasonMatches,
 } from "./known-central-access-payoff";
 
 describe("known central access payoff HQ knownness", () => {
+  it.each([
+    { credits: 3, known: true, hasKnownAccessPayoff: true },
+    { credits: 2, known: true, hasKnownAccessPayoff: false },
+    { credits: 3, known: false, hasKnownAccessPayoff: false },
+  ])(
+    "keeps visible root value at the actual trash-money boundary ($credits, $known)",
+    ({ credits, known, hasKnownAccessPayoff }) => {
+      const root: VisibleCard = known
+        ? {
+            instanceId: "visible-floodgate",
+            definitionId: 626,
+            title: "Floodgate",
+            type: "upgrade",
+            owner: "corp",
+            controller: "corp",
+            known: true,
+            trashCost: 3,
+          }
+        : { instanceId: "hidden-upgrade", known: false };
+      const input = aiInput({
+        handCount: 0,
+        credits,
+        servers: [{ id: "hq", label: "HQ", ice: [], root: [root] }],
+      });
+
+      expect(knownCentralAccessCreditAlternativeFacts(input, "hq")).toMatchObject({
+        hasKnownAccessPayoff,
+      });
+    },
+  );
+
   it("suppresses HQ access when the visible HQ count is zero", () => {
     const payoff = evaluateKnownCentralAccessPayoff(
       aiInput({ handCount: 0 }),
