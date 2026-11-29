@@ -2670,6 +2670,8 @@
       "iceNotPassed": "La glace n'est pas considérée comme passée.",
       "passedIce": "Glace {number} passée.",
       "selectedIce": "Cible choisie : {card} – {server}, glace {number}.",
+      "selectedIcePosition": "Cible choisie : {server}, glace {number}.",
+      "selectedIceServerMissing": "Cible de glace incomplète : le serveur cible de la glace {number} est manquant.",
       "selectedServer": "Serveur choisi : {server}.",
       "exposedPosition": "Position : {area} {number}.",
       "root": "racine",
