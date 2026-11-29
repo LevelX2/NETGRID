@@ -8,40 +8,72 @@ import { layoutCardFaces } from "./card-face-layout.mjs";
 import { ruleTextGroups } from "./card-rule-symbols.mjs";
 
 export const AGENDA_FRAME_ID = "maintenance-window-agenda-v1";
+export const UPGRADE_FRAME_ID = "maintenance-window-upgrade-v1";
 export { WIDTH, HEIGHT };
 
-/** One shared frame, symbol source and complete-text layout for published agendas. */
-export async function renderAgendaCardSvg(page, source, artBytes) {
+export function renderAgendaCardSvg(page, source, artBytes) {
+  return renderCorpCardSvg(
+    page,
+    {
+      ...source,
+      family: "agenda",
+      cost: source.advancementRequirement,
+      points: source.points,
+      trash: null,
+    },
+    artBytes,
+  );
+}
+
+export function renderUpgradeCardSvg(page, source, artBytes) {
+  return renderCorpCardSvg(
+    page,
+    {
+      ...source,
+      family: "upgrade",
+      cost: source.rezCost,
+      points: null,
+      trash: source.trashCost,
+    },
+    artBytes,
+  );
+}
+
+async function renderCorpCardSvg(page, source, artBytes) {
   for (const key of ["id", "title", "rulesText", "typeLabel", "footer"])
     if (typeof source[key] !== "string" || !source[key].trim())
-      throw Error(`Missing agenda presentation field ${key}`);
-  for (const key of ["advancementRequirement", "points"])
+      throw Error(`Missing ${source.family} presentation field ${key}`);
+  for (const key of source.family === "agenda"
+    ? ["cost", "points"]
+    : ["cost", "trash"])
     if (!Number.isSafeInteger(source[key]) || source[key] < 0)
-      throw Error(`Invalid printed agenda value ${key}: ${source.id}`);
+      throw Error(
+        `Invalid printed ${source.family} value ${key}: ${source.id}`,
+      );
   if (!["de", "en"].includes(source.locale))
-    throw Error(`Unsupported agenda locale: ${source.locale}`);
-  if (artBytes.readUInt32BE(0) !== 0x89504e47)
-    throw Error(`Agenda illustration must be a PNG: ${source.id}`);
+    throw Error(`Unsupported card locale: ${source.locale}`);
+  if (artBytes.length < 24 || artBytes.readUInt32BE(0) !== 0x89504e47)
+    throw Error(`Card illustration must be a PNG: ${source.id}`);
   const paragraphs = source.rulesText
     .split(/\n\s*\n/)
     .map((text) => text.replace(/\n/g, " "));
   const card = {
     ...source,
-    family: "agenda",
     side: "corp",
-    cost: source.advancementRequirement,
-    costLabel: "ADV",
+    costLabel: source.family === "agenda" ? "ADV" : "REZ",
     pointsLabel: source.locale === "de" ? "PUNKTE" : "POINTS",
     strength: null,
-    trash: null,
     paragraphs,
     ruleGroups: paragraphs.map((text) =>
       ruleTextGroups(text, { cardTitle: source.title }),
     ),
-    geometry: geometry("agenda"),
+    geometry: geometry(source.family),
   };
-  const layouts = await layoutCardFaces(page, [card]);
-  const layout = layouts[card.id];
+  const layout = (await layoutCardFaces(page, [card]))[card.id];
+  if (layout.belowProfileMinimum)
+    throw Error(
+      `Published card text is below the frame minimum: ${source.id}: ${layout.ruleFont}px`,
+    );
   const svg = cardSvg(card, layout, {
     illustration: "generated",
     artDataUrl: `data:image/png;base64,${artBytes.toString("base64")}`,

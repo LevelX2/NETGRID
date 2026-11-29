@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "The cost to install ice on this fort is reduced by [2].",
+    localizations: {
+      de: {
+        title: "Chester Mix",
+        rulesText:
+          "Die Installationskosten für ICE auf diesem Datenfort sind um 2 Credits reduziert.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

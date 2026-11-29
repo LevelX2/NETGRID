@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      562,
-    ),
+    cardDefinitionId: cardDefinitionId(562),
     title: "Antiquated Interface Routines",
     side: "corp",
     cardType: "upgrade",
@@ -13,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "All ice on this fort has +1 strength.",
+    localizations: {
+      de: {
+        title: "Veraltete Schnittstellenroutinen",
+        rulesText: "Alle ICE auf diesem Datenfort haben +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

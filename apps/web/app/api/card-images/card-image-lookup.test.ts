@@ -92,6 +92,32 @@ describe("card image lookup", () => {
     expect(image?.absolutePath).toContain("card-assets");
   });
 
+  it.each([
+    [561, "onr_v1_349_aardvark"],
+    [562, "onr_v1_350_antiquated-interface-routines"],
+    [563, "onr_v1_351_bizarre-encryption-scheme"],
+    [564, "onr_v1_352_chester-mix"],
+    [565, "onr_v1_353_chimera"],
+  ] as const)(
+    "resolves German upgrade %s to its complete silver face",
+    async (id, printingId) => {
+      const store = new CardImageStore({ root: await temporaryRoot() });
+      await expect(
+        lookupCardImage(
+          String(id),
+          `http://netgrid.local/api/card-images/${id}?skin=de`,
+          { personalStore: store },
+        ),
+      ).resolves.toMatchObject({
+        cardId: id,
+        printingId,
+        kind: "localized_de",
+        relativePath: `rendered/full/${printingId}.png`,
+        mediaType: "image/png",
+      });
+    },
+  );
+
   it("does not invent German skin assets for cards outside the localized registry", async () => {
     const root = await temporaryRoot();
     await expect(

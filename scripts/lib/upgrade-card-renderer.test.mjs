@@ -1,0 +1,146 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { chromium } from "@playwright/test";
+import { createRuntimeCardsById } from "../../packages/catalog/src/index.ts";
+import {
+  UPGRADE_FRAME_ID,
+  renderUpgradeCardSvg,
+} from "./corp-card-renderer.mjs";
+
+const root = new URL("../../data/card-assets/localized/de/", import.meta.url);
+const skin = JSON.parse(await readFile(new URL("cards.de.json", root), "utf8"));
+const catalog = createRuntimeCardsById();
+const expected = new Map([
+  [561, ["Erdferkel", 0, 4]],
+  [562, ["Veraltete Schnittstellenroutinen", 2, 1]],
+  [563, ["Bizarre Verschlüsselung", 0, 1]],
+  [564, ["Chester Mix", 0, 3]],
+  [565, ["Chimäre", 2, 3]],
+]);
+const cards = skin.cards.filter((card) => card.type === "upgrade");
+const presentation = (card) => ({
+  id: card.printingId,
+  title: card.localizedTitle,
+  rulesText: card.localizedRulesText,
+  typeLabel: card.localizedTypeLabel,
+  rezCost: card.rezCost,
+  trashCost: card.trashCost,
+  locale: "de",
+  footer: `ORIGINALSET / ${card.printingId.split("_")[2]}`,
+});
+
+test("German upgrade faces bind canonical text, original costs and actual illustration bytes", async () => {
+  assert.deepEqual(
+    cards.map((card) => card.cardId),
+    [...expected.keys()],
+  );
+  assert.deepEqual(skin.scope.counts, {
+    agenda: { expected: 33, actual: 33 },
+    upgrade: { expected: 26, actual: cards.length },
+  });
+  assert.equal(skin.cards.length, 33 + cards.length);
+  const otherTitles = Object.values(catalog)
+    .filter((card) => !expected.has(card.catalogCardId))
+    .flatMap((card) => [card.title, card.localizations?.de?.title]);
+  for (const card of cards) {
+    const source = catalog[card.cardId];
+    assert.equal(card.frameId, UPGRADE_FRAME_ID);
+    assert.deepEqual(
+      [card.localizedTitle, card.rezCost, card.trashCost],
+      expected.get(card.cardId),
+    );
+    assert.equal(card.printingId, source.printingId);
+    assert.equal(card.sourceText, source.text);
+    assert.equal(card.localizedTitle, source.localizations.de.title);
+    assert.equal(card.localizedRulesText, source.localizations.de.rulesText);
+    assert.equal(card.rezCost, source.numeric.rezCost);
+    assert.equal(card.trashCost, source.numeric.trashCost);
+    assert(!otherTitles.includes(card.localizedTitle));
+    const art = await readFile(new URL(card.art, root));
+    assert.equal(
+      createHash("sha256").update(art).digest("hex"),
+      card.artGeneration.sha256,
+    );
+  }
+});
+
+test("complete German upgrade rules fit the silver frame without covering trash costs", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    for (const card of cards) {
+      const face = await renderUpgradeCardSvg(
+        page,
+        presentation(card),
+        await readFile(new URL(card.art, root)),
+      );
+      assert(face.svg.includes('data-frame-material="brushed-silver"'));
+      assert.match(face.svg, /id="[^"]+-field-trash"/);
+      assert(face.layout.ruleFont >= 28);
+      assert(face.layout.titleFont >= 38);
+      assert(face.layout.bottom <= face.layout.limit);
+      assert.equal(
+        face.layout.lines
+          .map((line) => line.text)
+          .join(" ")
+          .replace(/\s/g, ""),
+        card.localizedRulesText.replace(/\s/g, ""),
+      );
+      assert(
+        face.layout.lines.every((line) => line.width <= line.availableWidth),
+      );
+      const png = await readFile(new URL(card.rendered.full, root));
+      assert.deepEqual(
+        [png.readUInt32BE(16), png.readUInt32BE(20)],
+        [756, 1056],
+      );
+      const pixels = await page.evaluate(async (data) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${data}`;
+        await img.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        return [
+          [20, 400],
+          [740, 400],
+          [400, 850],
+        ].map(([x, y]) => [...ctx.getImageData(x, y, 1, 1).data]);
+      }, png.toString("base64"));
+      for (const [r, g, b, a] of pixels) {
+        assert.equal(a, 255);
+        assert(
+          Math.max(r, g, b) - Math.min(r, g, b) < 45,
+          `Silver/pale window missing: ${card.cardId}`,
+        );
+      }
+    }
+    const sample = cards[0];
+    const art = await readFile(new URL(sample.art, root));
+    await assert.rejects(
+      renderUpgradeCardSvg(
+        page,
+        { ...presentation(sample), rezCost: undefined },
+        art,
+      ),
+      /Invalid printed upgrade value/,
+    );
+    await assert.rejects(
+      renderUpgradeCardSvg(
+        page,
+        {
+          ...presentation(sample),
+          rulesText: sample.localizedRulesText.repeat(4),
+        },
+        art,
+      ),
+      /below the frame minimum/,
+    );
+  } finally {
+    await browser.close();
+  }
+});

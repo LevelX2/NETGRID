@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "When Runner accesses Chimera, trash a daemon.",
+    localizations: {
+      de: {
+        title: "Chimäre",
+        rulesText:
+          "Wenn der Runner auf Chimäre zugreift, trashe einen installierten Daemon des Runners.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -4,11 +4,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   AGENDA_FRAME_ID,
+  UPGRADE_FRAME_ID,
   WIDTH,
   HEIGHT,
   renderAgendaCardSvg,
+  renderUpgradeCardSvg,
   writeCardFace,
-} from "./lib/agenda-card-renderer.mjs";
+} from "./lib/corp-card-renderer.mjs";
 
 const repoRoot = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -29,7 +31,10 @@ const cards =
 if (!cards.length)
   throw Error(`Unknown localized card id: ${process.argv[index + 1]}`);
 for (const card of cards) {
-  if (card.frameId !== AGENDA_FRAME_ID)
+  if (
+    card.frameId !==
+    { agenda: AGENDA_FRAME_ID, upgrade: UPGRADE_FRAME_ID }[card.type]
+  )
     throw Error(
       `Unsupported localized card frame: ${card.printingId}: ${card.frameId}`,
     );
@@ -48,15 +53,19 @@ try {
   });
   for (const card of cards) {
     const art = await readFile(path.join(skinRoot, card.art));
-    const face = await renderAgendaCardSvg(
+    const render =
+      card.type === "agenda" ? renderAgendaCardSvg : renderUpgradeCardSvg;
+    const face = await render(
       page,
       {
         id: card.printingId,
         title: card.localizedTitle,
         rulesText: card.localizedRulesText,
-        typeLabel: card.localizedProjectClass,
+        typeLabel: card.localizedTypeLabel,
         advancementRequirement: card.advancementRequirement,
-        points: card.projectPoints,
+        points: card.agendaPoints,
+        rezCost: card.rezCost,
+        trashCost: card.trashCost,
         locale: "de",
         footer: `ORIGINALSET / ${card.printingId.split("_")[2]}`,
       },
@@ -64,7 +73,7 @@ try {
     );
     await writeCardFace(page, face, path.join(skinRoot, card.rendered.full));
     console.log(
-      `${card.cardId}: ${face.layout.ruleFont}px, complete German agenda text`,
+      `${card.cardId}: ${face.layout.ruleFont}px, complete German ${card.type} text`,
     );
   }
 } finally {

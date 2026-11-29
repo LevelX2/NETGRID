@@ -45,25 +45,37 @@ Renderer ist `tools/set-design-studio/scripts/render-type-card-previews.mjs`.
 und Agenda-Kartenbilder gemeinsam. Der Asset-Einstieg führt die gezielten
 Generierungs- und Renderkommandos.
 
-## Originalset-Upgrades: Ausgangsbestand
+## Originalset-Upgrades
 
 Das Originalset enthält 26 Upgrades, Collector-Nummern 349–374 und
-Definitions-IDs 561–586. Für diese Karten sind bisher keine eigenen
-Illustrationen oder deutschen Vollkarten gebunden. In den lokalen
-Illustrationsbeständen wurden ebenfalls keine eigenen Upgrade-Motive gefunden.
+Definitions-IDs 561–586. Die ersten fünf, Collector-Nummern 349–353 und
+Definitions-IDs 561–565, besitzen eigene Illustrationen und vollständige
+deutsche Kartenbilder im vorhandenen silbernen Wartungsfenster-Rahmen.
+Die Motive stehen auf ausdrücklichen Nutzerwunsch groß, scharf und klar im
+Vordergrund. Erdferkel übernimmt die bestätigte Stilprobe. Die
+[Motiv- und Promptquelle](../ui-designsets/originalset-upgrades/README.md)
+bindet alle fünf mit dem integrierten Imagegen-Werkzeug erzeugten Bilder.
+
+Deutsche Namen, vollständige Regeln, Typen und gedruckte Werte stammen aus
+den CardSpecs. Der deutsche Tooltipkatalog und das Bildmanifest enthalten
+identische Texte. Bizarre Verschlüsselung verwendet die Errata mit
+verzögerter direkter Wertung statt dem abweichenden alten Drucktext.
+Erdferkel verwendet 28 px, die übrigen vier Regeltexte 31 px.
+Der [Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt die
+Kartenbilder und Originalkosten.
+
+`cards.de.json` bindet insgesamt 38 Karten: alle 33 Agenden und fünf von
+26 Upgrades. Seine Typ- und Umfangsangaben unterscheiden verfügbare und
+lokalisierte Karten. `scripts/generate-localized-card-skin-data.mjs` erhält
+die vorhandenen Illustrationsbindungen und aktualisiert die Anzeige aus
+den kanonischen Autorenquellen. Weitere Upgrades benötigen ihre eigene
+Illustration und vollständige deutsche CardSpec-Fassung, bevor ihre
+Bildbindung hinzukommt. Die übrigen 21 Upgrades zeigen weiterhin Englisch.
 
 Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
-Die 26 verwalteten Master der Sammlung `personal` sind nach dem Decodieren
-pixelgleich mit diesen Importbildern; sie sind keine eigenen Illustrationen.
-Der eigene silberne Upgrade-Rahmen ist bereits vorhanden und im
-[Typrahmenvertrag](../ui-designsets/maintenance-window-studio/type-card-previews.md)
-beschrieben. Für die deutschen Originalset-Upgrades müssen eigene Motive
-erstellt und die deutschen Namen und vollständigen Regeltexte je Karte
-redaktionell geprüft und an ihre Autorenquelle gebunden werden.
-
-Für die ersten fünf Karten, Collector-Nummern 349–353, liegt ein gebundener
-[Text- und Motivvorschlag](../ui-designsets/originalset-upgrades/README.md)
-vor. Diese Illustrationen und deutschen Vollkarten sind noch nicht erzeugt.
+Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren
+pixelgleich mit diesen Importbildern. Sie dienen als Originalreferenz und
+werden nicht als eigene Illustrationen übernommen.
 
 ## Vollkarten und Renderprozess
 
@@ -88,13 +100,15 @@ lokale Review-Derivate und werden nicht versioniert.
 
 Einzelne Karten können ohne einen vollständigen Binär-Rewrite mit
 `node scripts/render-localized-card-assets.mjs --card <cardId>` regeneriert
-werden. `frameId: maintenance-window-agenda-v1` bindet den gemeinsamen Rahmen.
+werden. `frameId` bindet den blauen Agenda- oder silbernen Upgrade-Rahmen.
+`scripts/lib/corp-card-renderer.mjs` verwendet dafür dieselbe Typgeometrie,
+Symbolquelle und vollständige Satzmessung wie das Wartungsfenster-Studio.
 Der Generator bezieht deutsche Namen, Texte und Zahlen aus dem Katalog und
 erhält die vorhandenen Illustrationsbindungen samt Herkunft aus dem Manifest.
 Fehlende Illustrationen oder kanonische deutsche Texte sowie unbekannte
 Rahmen brechen den Pfad ab; es entstehen keine Ersatzbilder.
 
 `corepack pnpm check:card-asset-retention` prüft fail-closed, dass jede Karte
-genau eine vorhandene Art-Quelle und ein Full-PNG im gemeinsamen Rahmen mit
-756 × 1056 px besitzt, der Bestand alle 33 Agenden umfasst und Git keine
-weiteren Renderformate führt.
+genau eine vorhandene Art-Quelle und ein Full-PNG im passenden Typrahmen mit
+756 × 1056 px besitzt, alle 33 Agenden erhalten sind, der Upgrade-Umfang zum
+Manifest passt und Git keine weiteren Renderformate führt.

@@ -2,8 +2,8 @@
 
 Datum: 29.11.2026
 Methode: integriertes Imagegen-Werkzeug, neue Illustration ohne Bildreferenz.
-Status: erste Stilprobe für Rückmeldung; kein gesetztes Kartenbild.
-Bild: [erdferkel-v1.png](../art/erdferkel-v1.png)
+Status: vom Nutzer bestätigte Illustration; getrennte Quelle für das gesetzte Kartenbild.
+Bild: [Erdferkel](../../../../data/card-assets/localized/de/art/onr_v1_349_aardvark.png)
 
 ## Verwendeter Prompt
 
@@ -16,4 +16,3 @@ Scene and backdrop: restrained dark navy network infrastructure immediately behi
 Style: premium tightly rendered science-fiction game illustration, precise hard-surface character design, clear graphic forms and controlled realistic material textures. Keep the character, claws, face and data worm all in sharp focus. Detailed but not noisy. Purposeful large shapes remain readable at card size.
 Lighting and palette: controlled crisp studio-like directional light on the subject, cool silver and charcoal surfaces, turquoise circuitry accents and a restrained warm amber eye. Orange worm against deep navy. Strong local contrast with visible midtones on the armor, no crushed muddy silhouette.
 Constraints: Entirely original character and scene. No lettering, numbers, symbols resembling readable interface text, logos, watermark, card borders, frame, rule box or UI overlays. No fog, smoke, bloom haze, motion blur, shallow depth of field, soft painterly smearing, distant tiny protagonist, extra creatures or people. Opaque illustrated background.
-
