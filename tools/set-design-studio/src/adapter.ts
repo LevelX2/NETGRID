@@ -2,6 +2,7 @@ import { Codex, type ModelReasoningEffort } from "@openai/codex-sdk";
 import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import path from "node:path";
+import { setImmediate as yieldToEventLoop } from "node:timers/promises";
 import { parse } from "smol-toml";
 import type {
   Card,
@@ -378,6 +379,10 @@ export class CodexAdapter implements AgentAdapter {
         signal,
       });
       for await (const event of events) {
+        // Buffered SDK events may resolve only through microtasks. Give the
+        // controller heartbeat, deadlines and HTTP an actual event-loop turn
+        // before synchronously persisting each next event. Preserve every event.
+        await yieldToEventLoop(undefined, { signal });
         if (
           (event.type === "item.started" ||
             event.type === "item.updated" ||
