@@ -99,6 +99,832 @@
       "sha256": "54d4e67d69ec6afcb4c967122ba8ac8905aa52f1c6570b159d28e527c94fae81",
       "promptFile": "mw-c22-floodgate-v1.prompt.txt",
       "brief": "Ein schweres Flutschott verriegelt den Zugang zu anderen intakten Konzernanlagen. Seitlich nimmt eine kleine technische Fachkraft die verbrauchte Antriebskassette aus dem offenen Wartungsgehäuse; das mechanische Schloss bleibt geschlossen. Helle keramische Schottfläche, Indigo-/Petroltiefen und begrenztes Bernsteinlicht zeigen Schutz trotz eigener Wartungsabschaltung. Keine Darstellung von Spielzahlen, Text oder zusätzlicher Mechanik."
+    },
+    {
+      "id": "mw-r15-hot-plug-bay-v1",
+      "cardId": "card:mw-r15",
+      "title": {
+        "de": "Wechselschacht",
+        "en": "Hot-Plug Bay"
+      },
+      "artifactHash": "3a0c3a271336a16f03e11cd7ed195e4610c8687d8487d52d5cbd16d6c48e2af8",
+      "status": "draft",
+      "file": "mw-r15-hot-plug-bay-v1.png",
+      "sha256": "67c872d0ce9f3d560dc6dc7c26437d625e736ebdf64e6bea77125dc83ca6ab31",
+      "promptFile": "mw-r15-hot-plug-bay-v1.prompt.txt",
+      "brief": "Ein Runner richtet am bekannten, noch intakten Sicherheitshindernis ein einzelnes Programm-Modul im geöffneten Anschlussfach seines Cyberdecks aus. Ein kleiner warmer Kontaktbereich, Ersatzmodule und die lesbare entfernte ICE-Barriere zeigen vorbereitete Auswahl und sofortigen Einbau statt Suche, Rabatt oder bereits gewonnenem Angriff."
+    },
+    {
+      "id": "mw-c23-switchyard-v1",
+      "cardId": "card:mw-c23",
+      "title": {
+        "de": "Stellwerk",
+        "en": "Switchyard"
+      },
+      "artifactHash": "bbf0baba82b2121b5adc7791a720d6e3aa223a0b25e3d5cc30911dad00cc77d3",
+      "status": "draft",
+      "file": "mw-c23-switchyard-v1.png",
+      "sha256": "a829b269f56c6153448017bb221adec34542d6d7c40964e821e9076a8e1bd12e",
+      "promptFile": "mw-c23-switchyard-v1.prompt.txt",
+      "brief": "Eine schwere Konzern-Schaltanlage verlegt einen einzelnen Verteidigungsemitter vom nun dunklen, offenen Spenderanschluss auf die innere Empfangsposition eines anderen Zugangs. Die zusammenhängende Schiene und Hauptleitung zeigen die Umleitung; es entsteht keine zweite Kopie der Verteidigung."
+    },
+    {
+      "id": "mw-c01-startup-reserve-v1",
+      "cardId": "card:mw-c01",
+      "title": {
+        "de": "Anlaufreserve",
+        "en": "Startup Reserve"
+      },
+      "artifactHash": "158834a613d6bd9c992285100b155691488462e090857fa814dac2c05657419f",
+      "status": "draft",
+      "file": "mw-c01-startup-reserve-v1.png",
+      "sha256": "7aaf1b53cbc443b9fce3ebdd8efc9d18e948150454bb1e295a89def51e66c79e",
+      "promptFile": "mw-c01-startup-reserve-v1.prompt.txt",
+      "brief": "Ein klar begrenztes Reservegestell mit schweren, einzeln entnehmbaren keramischen Energieeinsätzen und sichtbaren leeren Buchsen hält Startenergie für eine noch ruhende Verteidigungsanlage bereit. Keine Bargeldkassette, automatische Auffüllung oder unbegrenzte Energiequelle."
+    },
+    {
+      "id": "mw-r11-buffer-core-v1",
+      "cardId": "card:mw-r11",
+      "title": {
+        "de": "Pufferkern",
+        "en": "Buffer Core"
+      },
+      "artifactHash": "fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443",
+      "status": "draft",
+      "file": "mw-r11-buffer-core-v1.png",
+      "sha256": "40170c8019c7def1f1f48e8e98beb3d7c40f6d71edf21824c3879dbaec856e09",
+      "promptFile": "mw-r11-buffer-core-v1.prompt.txt",
+      "brief": "Eine kompakte am Runner-Gurt befestigte Einheit kombiniert ein kühles, festes Speichergitter mit einem begrenzten Satz kleiner warmer Pufferzellen. Ein einzelnes Anschlusskabel versorgt das bereits aufgebaute Cyberdeck. Persönliche Hardware für Speicherplatz und endliche Werkzeugnutzung, keine Programminstallation, Geldbörse oder automatische Auffüllung."
+    },
+    {
+      "id": "mw-r12-memory-bank-v1",
+      "cardId": "card:mw-r12",
+      "title": {
+        "de": "Speicherbank",
+        "en": "Memory Bank"
+      },
+      "artifactHash": "a5d2a177f4513976e3caec3433cd328cbb7f6580b86cb5128a79f7d87d9178e8",
+      "status": "draft",
+      "file": "mw-r12-memory-bank-v1.png",
+      "sha256": "b78c78c1a38cc9f0a0a87612c852f0393b438b1bf2d15ff1ae4565623f5a3fe6",
+      "promptFile": "mw-r12-memory-bank-v1.prompt.txt",
+      "brief": "Vier fest eingesetzte Speicherkassetten bilden einen großen gemeinsamen Erweiterungsblock im robusten Runner-Träger. Ein geordnetes Datenkabel verbindet ihn mit dem vorhandenen Deck; Stoffgurt und städtischer Arbeitsplatz geben Nutzungskontext. Dauerhafter markerfreier Speicher statt Energiereserve, Modulwechsel oder Reparatur."
+    },
+    {
+      "id": "mw-c06-boreas-v1",
+      "cardId": "card:mw-c06",
+      "title": {
+        "de": "Boreas",
+        "en": "Boreas"
+      },
+      "artifactHash": "7e9e0426be019108e6c4c1dbbe3fff169893a029d237479bc2e3a7323a4c62e4",
+      "status": "draft",
+      "file": "mw-c06-boreas-v1.png",
+      "sha256": "9b09bb1e801eb7e6156823e0277ae42318fb63194206d0c828fec29aea70909a",
+      "promptFile": "mw-c06-boreas-v1.prompt.txt",
+      "brief": "Eine kalte windverdichtete Verteidigungsmembran steht an der frei liegenden Außengrenze eines Datenforts. Helle Böen legen sich dicht um ihre keramischen Halterungen, während hinter ihr geschützte Galerien zurücktreten. Ein einzelner intakter äußerer Schutz, keine Wartungsanlage oder zusätzliche Wächter."
+    },
+    {
+      "id": "mw-c08-mongoose-v1",
+      "cardId": "card:mw-c08",
+      "title": {
+        "de": "Mungo",
+        "en": "Mongoose"
+      },
+      "artifactHash": "9ddb5a3e0f55e0946216521ebf8a8a56cfcc40754f652b561ea8cf943c135bc0",
+      "status": "draft",
+      "file": "mw-c08-mongoose-v1.png",
+      "sha256": "f2071714a863714a33e83a40166c31671f7330766dc7ef6e1ee2e477e4b38e2d",
+      "promptFile": "mw-c08-mongoose-v1.prompt.txt",
+      "brief": "Ein einzelnes langgestrecktes mungoartiges Sicherheitswesen aus dunkler Struktur, keramischen Platten und Kupfergelenken lauert an einem transparenten Programmfragment. Der Korridor bleibt dahinter offen. Virtuelle Programmbedrohung ohne Gewalt gegen Menschen, endgültige Zerstörung oder zusätzliche Run-Ende-Sperre."
+    },
+    {
+      "id": "mw-r18-night-desk-v1",
+      "cardId": "card:mw-r18",
+      "title": {
+        "de": "Nachtredaktion",
+        "en": "Night Desk"
+      },
+      "artifactHash": "0ecef101cd1c52ebdfe7425d99c1de353d7af3b0e84df6cf2fd779714cf8bb15",
+      "status": "draft",
+      "file": "mw-r18-night-desk-v1.png",
+      "sha256": "f3f6584f0c4b53e40e97262f1adb18423576383e29b6d58a771f4637578ad357",
+      "promptFile": "mw-r18-night-desk-v1.prompt.txt",
+      "brief": "Eine kleine unabhängige Nachtredaktion bereitet Informationsmappen für einen wartenden Runner vor. Ein Redakteur vergleicht zwei unbeschriftete Datensleeves, während eine Kollegin im Hintergrund Quellen sichtet. Warmes Schreibtischlicht und kühle Stadtfenster verbinden menschliche Information mit der Setwelt, ohne Geldtausch oder Reparaturwerkstatt."
+    },
+    {
+      "id": "mw-c03-network-expansion-v1",
+      "cardId": "card:mw-c03",
+      "title": {
+        "de": "Verbundausbau",
+        "en": "Network Expansion"
+      },
+      "artifactHash": "3332a45670c516a1862fafcef36fd657ce253ba1f87925162e729b3433f395c6",
+      "status": "draft",
+      "file": "mw-c03-network-expansion-v1.png",
+      "sha256": "b625f769115b82b1db1a1cf329d8d05d02a0bbe752cac32902cbfb4e93eefe17",
+      "promptFile": "mw-c03-network-expansion-v1.prompt.txt",
+      "brief": "Zwei separate Transportgeräte bringen je ein geschlossenes Verteidigungsgehäuse an zwei unterschiedliche Datenfort-Eingänge. Der gemeinsame Versandbereich und die getrennten Montageplätze zeigen verteilten Ausbau. Beide Einheiten bleiben dunkel und anonym; Installation wird weder als kostenlos noch als bereits gerezzte Verteidigung dargestellt."
+    },
+    {
+      "id": "mw-c05-generational-project-v1",
+      "cardId": "card:mw-c05",
+      "title": {
+        "de": "Generationenprojekt",
+        "en": "Generational Project"
+      },
+      "artifactHash": "2104e9848f1c4b212c79bdfb30801721930350b79cf5db3d1a5d1d1f3441d088",
+      "status": "draft",
+      "file": "mw-c05-generational-project-v1.png",
+      "sha256": "3f263d2671c9dcc70ccb148cb6ccd11fa65ef6ab282302c2c3a05498e23f6bb5",
+      "promptFile": "mw-c05-generational-project-v1.prompt.txt",
+      "brief": "Eine ältere Architektin und eine jüngere Ingenieurin betrachten den Ausbau einer über mehrere Stadtbezirke reichenden Infrastruktur. Alte patinierte Fundamente tragen neue helle Verbindungsrippen; am fernen Abschnitt arbeiten noch Kräne. Langfristige Investition und weitergegebenes Wissen statt kurzfristiger Wartungsleistung oder Geldvorrat."
+    },
+    {
+      "id": "mw-r22-alibi-contact-v1",
+      "cardId": "card:mw-r22",
+      "title": {
+        "de": "Alibikontakt",
+        "en": "Alibi Contact"
+      },
+      "artifactHash": "263b76007d050a4949cc80854de433cb3e7d56e4870b1aa898ff01f73b5c146e",
+      "status": "draft",
+      "file": "mw-r22-alibi-contact-v1.png",
+      "sha256": "2fbef2233197300a3e8154904cd470455bc6c1a9d436bfb937c1a5720870e825",
+      "promptFile": "mw-r22-alibi-contact-v1.prompt.txt",
+      "brief": "Ein gelassener Kontakt zieht an einer überwachten Servicetür Aufmerksamkeit auf sich und reicht einem seitlich gedeckten Runner diskret eine unbeschriftete Informationsmappe. Eine kleine Kamera stellt den Beobachtungskontext her. Einmalige menschliche Deckung und Unterlagen, keine Tagübertragung, dauerhafte Unsichtbarkeit oder Geldübergabe."
+    },
+    {
+      "id": "mw-r01-lattice-v1",
+      "cardId": "card:mw-r01",
+      "title": {
+        "de": "Flechtwerk",
+        "en": "Lattice"
+      },
+      "artifactHash": "43faed20ad6d45c2f3cda6c64e7a787aceb2e0521ea948ab9b5ab8ee364f8e74",
+      "status": "draft",
+      "file": "mw-r01-lattice-v1.png",
+      "sha256": "1d1f34c7790a92935c848adc67f1ae540e5824a404f030d0d338ac8ee85b6c15",
+      "promptFile": "mw-r01-lattice-v1.prompt.txt",
+      "brief": "Ein digitales Geflecht aus Kupfer- und Petrolbändern legt sich über die verschränkten Rippen eines Code-Gates und löst genau eine Verbindung. Das übrige Tor bleibt intakt. Konkrete Netzmetapher für gezielte Einzelbrüche statt physischer Hardwareinstallation, universellem Zugang oder Wartung."
+    },
+    {
+      "id": "mw-r02-wedge-v1",
+      "cardId": "card:mw-r02",
+      "title": {
+        "de": "Keil",
+        "en": "Wedge"
+      },
+      "artifactHash": "2bf8acba111c85c2211f5086aee22151407b242464c79cd9873030c5c5d90fde",
+      "status": "draft",
+      "file": "mw-r02-wedge-v1.png",
+      "sha256": "4b5ecb976fdca3539d0502db644d6211407f0444cad41b23a306805bcb3e32d8",
+      "promptFile": "mw-r02-wedge-v1.prompt.txt",
+      "brief": "Ein kompakter keilförmiger Netzwurm aus keramischen Segmenten und Kupfer drückt eine einzelne Fuge einer großen Wall auseinander. Die restliche Barriere steht weiter; ein kurzer gegliederter Nachlauf und feine Datenfäden kennzeichnen das Programm. Präziser lokaler Eingriff ohne Abriss, Gratisdurchgang oder Reparaturmarker."
+    },
+    {
+      "id": "mw-r03-fencer-v1",
+      "cardId": "card:mw-r03",
+      "title": {
+        "de": "Fechter",
+        "en": "Fencer"
+      },
+      "artifactHash": "e704b9772a3bea2c079a2814c43a30f004d623562baad600298ecef8a6e9fcf2",
+      "status": "draft",
+      "file": "mw-r03-fencer-v1.png",
+      "sha256": "045e587f163ecdaa2aa5d3e2fbeaef5a679d9f623268eb59718886e41859368c",
+      "promptFile": "mw-r03-fencer-v1.prompt.txt",
+      "brief": "Eine schlanke digitale Fechtfigur aus Indigo- und Kupferfilamenten pariert mit einer einzelnen Klinge einen einzelnen abstrakten Sicherheitsangriff. Leere helle Maske und virtuelle Korridortiefe machen sie als Programmgestalt lesbar. Kein menschliches Opfer, dauerhafter Schutzschirm oder pauschaler Sieg über alle Bedrohungen."
+    },
+    {
+      "id": "mw-c07-sibyl-v1",
+      "cardId": "card:mw-c07",
+      "title": {
+        "de": "Sibyl",
+        "en": "Sibyl"
+      },
+      "artifactHash": "dbf96bb0df43766d06e3aaf57b8ff80120270bf19840b6e4eebc5a137c483a93",
+      "status": "draft",
+      "file": "mw-c07-sibyl-v1.png",
+      "sha256": "fc3577bf2c6497ce3bb5adff7e846ebef9048f1a088743fb2f7bf57b299fbcb5",
+      "promptFile": "mw-c07-sibyl-v1.prompt.txt",
+      "brief": "Ein ruhiger orakelhafter Code-Gate-Konstruktkopf ist mit einem geschlossenen keramischen Tor verbunden. Eine offene virtuelle Hand erwartet die angebotene unbeschriftete Kreditkapsel des Runners. Die bedingte Passage bleibt als noch offene Entscheidung sichtbar; keine Vorhersagefähigkeit oder garantierte Öffnung."
+    },
+    {
+      "id": "mw-c09-composite-wall-v1",
+      "cardId": "card:mw-c09",
+      "title": {
+        "de": "Verbundwall",
+        "en": "Composite Wall"
+      },
+      "artifactHash": "ae53c056ae279e515689bd1fe6f991cca8b4c9e25d5dac3bcec71db9346b3e7f",
+      "status": "draft",
+      "file": "mw-c09-composite-wall-v1.png",
+      "sha256": "18ac8fc065882ef65b202ac31c62dcf7b3311ee3e25f46e6a0c894a3314c4183",
+      "promptFile": "mw-c09-composite-wall-v1.prompt.txt",
+      "brief": "Eine einzelne massive Netzbarriere verbindet versetzte keramische Platten, dichte Kupferverstärkung und dunkle Datenlagen in einem gemeinsamen Tragwerk. Die natürliche Schrägansicht zeigt gebundene Schichten derselben Wall, keine zwei separat installierten ICE oder Wartungstüren."
+    },
+    {
+      "id": "mw-c10-turnstile-v1",
+      "cardId": "card:mw-c10",
+      "title": {
+        "de": "Drehkreuz",
+        "en": "Turnstile"
+      },
+      "artifactHash": "944b4a0366ed8a17e9e9a510081d51483019f47d87cd5a1e765c176b6747ca57",
+      "status": "draft",
+      "file": "mw-c10-turnstile-v1.png",
+      "sha256": "ee02dffaeaf56b27a87b62f741f50b5cf40e570dac680cfb99d244ab22f92910",
+      "promptFile": "mw-c10-turnstile-v1.prompt.txt",
+      "brief": "Ein gemeinsames zweistufiges virtuelles Drehkreuz streift kleine Lichtfragmente aus einem vorbeiziehenden Datenstrom, der danach weiterläuft. Die Route bleibt offen. Automatische begrenzte Ressourcenbelastung, keine Zahlungswahl, Run-Ende-Sperre oder Gutschrift an die Korp."
+    },
+    {
+      "id": "mw-r04-nightjar-v2",
+      "cardId": "card:mw-r04",
+      "title": {
+        "de": "Nachtschwalbe",
+        "en": "Nightjar"
+      },
+      "artifactHash": "3e57ef4bbc042c155905aed858bafaa869eb5862de1c3856697632f0c3a2c181",
+      "status": "draft",
+      "file": "mw-r04-nightjar-v2.png",
+      "sha256": "29087f9af2dea8e6f5d946d60f811237a53cabff9af4d4996e59aa21e85136ae",
+      "promptFile": "mw-r04-nightjar-v2.prompt.txt",
+      "brief": "Eine kompakte digitale Nachtschwalbe beantwortet einen einzelnen Sicherheitsfaden; dessen getrennte Lichtsegmente liegen außerhalb der intakten Programmfigur. Indigo-Datenfedern und Kupferadern führen in eine dunkler werdende nachlaufende Flügelform. Bezahlter Einzel-Sondereinsatz mit anschließendem Ausfall, keine echte Vogelverletzung, Wiedergeburt oder automatische Reparatur."
+    },
+    {
+      "id": "mw-r05-deep-bore-v1",
+      "cardId": "card:mw-r05",
+      "title": {
+        "de": "Tiefenbohrer",
+        "en": "Deep Bore"
+      },
+      "artifactHash": "f488c64715cf37bf73930f2ab620f5b42a3c9a4324bf15a44146ef5bf383a4ff",
+      "status": "draft",
+      "file": "mw-r05-deep-bore-v1.png",
+      "sha256": "1d615f7a4f1a5d17d791074965bb3a92ecaa75d51b36507b8eecd9f051236adc",
+      "promptFile": "mw-r05-deep-bore-v1.prompt.txt",
+      "brief": "Ein großer helikaler Netzwurm aus keramischen und kupfernen Spiralflächen konzentriert sich auf eine einzelne innere Wall. Intakte äußere Strukturen geben dem virtuellen Schacht Tiefe, ohne zerstörte oder erinnerte frühere Hindernisse zu zeigen. Gegenwärtige Position statt Fortschrittszähler oder Wartung."
+    },
+    {
+      "id": "mw-r06-master-key-v1",
+      "cardId": "card:mw-r06",
+      "title": {
+        "de": "Generalschlüssel",
+        "en": "Master Key"
+      },
+      "artifactHash": "eade02cbd321e3c243fecf51821973b7284c733e0f2b706256569574496bb490",
+      "status": "draft",
+      "file": "mw-r06-master-key-v1.png",
+      "sha256": "2952759170956c04fd937c6a4db6a9e4908a732a16d0c3818fe072b9a6bb0c7d",
+      "promptFile": "mw-r06-master-key-v1.prompt.txt",
+      "brief": "Ein gemeinsamer kupferner Programmschaft fächert sich in anpassbare transparente Schlüsselzähne auf, die mehrere Verbindungen desselben Code-Gates ansprechen. Die größere Torstruktur bleibt als Gegenstand erkennbar. Gebündelter gezielter Zugriff innerhalb eines Hindernisses, kein universelles Öffnen verschiedener ICE-Typen."
+    },
+    {
+      "id": "mw-c11-argus-v1",
+      "cardId": "card:mw-c11",
+      "title": {
+        "de": "Argus",
+        "en": "Argus"
+      },
+      "artifactHash": "bbc6c6c444b7bdd229d69024482271e9903ab9cc140757ce370ad426da887352",
+      "status": "draft",
+      "file": "mw-c11-argus-v1.png",
+      "sha256": "d20f0cc0ff423617e22219d4ead8b9f119b378448460cf4c3112c7bc6fc9564b",
+      "promptFile": "mw-c11-argus-v1.prompt.txt",
+      "brief": "Ein einzelner schwebender Sentry bildet eine Sichel aus verbundenen Keramikaugen. Nur die Hauptlinse konzentriert einen Suchfaden in die leere Halle, während Nebenlinsen und Verbindungen dunkel bleiben. Bezahlter Trackingversuch mit aufgegebener Bereitschaft, kein garantierter Trace-Erfolg, öffentliches Identitätswissen oder geschlossener Runweg."
+    },
+    {
+      "id": "mw-c12-iris-v1",
+      "cardId": "card:mw-c12",
+      "title": {
+        "de": "Iris",
+        "en": "Iris"
+      },
+      "artifactHash": "bc271f328f3d6c22d6c9e748467efeed60f523b262b8d7e4b3e2618f109f63ae",
+      "status": "draft",
+      "file": "mw-c12-iris-v1.png",
+      "sha256": "a3743c03da967ae031286748e7d671bd2fa4160b9af4d4c52c2f6da566bf0d59",
+      "promptFile": "mw-c12-iris-v1.prompt.txt",
+      "brief": "Eine einzige radiale Code-Gate-Blende zieht überlappende keramische Lamellen um eine schmale Öffnung zusammen. Seitlich ist die Antriebskupplung bereits getrennt und ruhig. Ein kurzer kontrollierter Spitzenmoment mit eigenem Ausfall, keine permanente Zusatzmauer oder automatisch wiederkehrende Bereitschaft."
+    },
+    {
+      "id": "mw-c13-monitor-lizard-v1",
+      "cardId": "card:mw-c13",
+      "title": {
+        "de": "Waran",
+        "en": "Monitor Lizard"
+      },
+      "artifactHash": "233903958a480f3cea4a2be5fb32776d4093a497a93b3aa09eaa211fc5e3c4bd",
+      "status": "draft",
+      "file": "mw-c13-monitor-lizard-v1.png",
+      "sha256": "c71333055da413e50941e86e1fcd1647e84871e3f8aa875f46fea3006f2920e3",
+      "promptFile": "mw-c13-monitor-lizard-v1.prompt.txt",
+      "brief": "Ein einzelner kräftiger Waran-Konstruktwächter steht breit vor dem sonst leeren Zugang eines Datenforts. Muskulöser Schuppenkörper, schwere Schwanzkurve und einzelne keramische Rückenkanten machen ihn vom Mungo unterscheidbar. Alleinige räumliche Abdeckung ohne weitere ICE, Programmfragment, Taggerät oder Wartung."
+    },
+    {
+      "id": "mw-r13-crash-cart-v2",
+      "cardId": "card:mw-r13",
+      "title": {
+        "de": "Notfallwagen",
+        "en": "Crash Cart"
+      },
+      "artifactHash": "fe19ac18fc7e37746a59d7587c8fc1d630b206de4f4a986a12d14106741d065a",
+      "status": "draft",
+      "file": "mw-r13-crash-cart-v2.png",
+      "sha256": "cefff2a97cff750de10fead3dd332f58d4cb6b9f7f650e1c3a1bc3158030185b",
+      "promptFile": "mw-r13-crash-cart-v2.prompt.txt",
+      "brief": "Ein improvisierter medizinischer Notfallwagen fängt am Schutzmodul eine aktuelle Störung ab, bevor sie die angeschlossene Runnerstation erreicht. Eine Fachkraft setzt die Schutzklemme; der unverletzte Runner bleibt im Hintergrund. Begrenzte Zellen und eine geöffnete Servicekupplung tragen den einmaligen starken Eingriff mit anschließendem Ausfall, keine Heilung oder dauerhafte Unverwundbarkeit."
+    },
+    {
+      "id": "mw-r14-reserve-compartment-v1",
+      "cardId": "card:mw-r14",
+      "title": {
+        "de": "Reservefach",
+        "en": "Reserve Compartment"
+      },
+      "artifactHash": "68c9da0e606c93cb5cd94c90eb4a912178d5d350a7b239141657624c8ab6d0bb",
+      "status": "draft",
+      "file": "mw-r14-reserve-compartment-v1.png",
+      "sha256": "0068259666ee95ea9091cb960bc91568cee782699e6b03ab3b21fe0813a62c66",
+      "promptFile": "mw-r14-reserve-compartment-v1.prompt.txt",
+      "brief": "Ein ausziehbares Seitenfach am tragbaren Runnerdeck hält mehrere voneinander getrennte, noch unverbundene Datenkassetten bereit. Eine ruhige Auswahlhandlung zeigt aufbewahrte Optionen und zusätzlichen Vorratsraum, nicht MU, Ziehen, Credits oder kostenlose Installation. Vom leuchtenden Speicherbankraster und Pufferkern-Energievorrat klar abgegrenzt."
+    },
+    {
+      "id": "mw-r16-phantom-transmitter-v1",
+      "cardId": "card:mw-r16",
+      "title": {
+        "de": "Phantomsender",
+        "en": "Phantom Transmitter"
+      },
+      "artifactHash": "6c5abd24376e55b6cafbb3c454a79618f933fa60c7d4af79c115ce6b7dc2948a",
+      "status": "draft",
+      "file": "mw-r16-phantom-transmitter-v1.png",
+      "sha256": "c7a03c25b8766a3ef3daedb95dea721deb792efb08cc87dca3c46c578142bd82",
+      "promptFile": "mw-r16-phantom-transmitter-v1.prompt.txt",
+      "brief": "Ein kleiner physischer Wegwerfsender erzeugt einen einzigen blassen menschlichen Signaltrug im verzweigten Netzgang. Ein Suchfaden wendet sich der leeren Projektion zu; sein endgültiger Ausgang bleibt offen. Verbrauchte Sicherung und auslaufender Puls zeigen den verbrauchten Täuschungsversuch. Die neu gemeldete Vorrangfrage gegenüber Crash Space bleibt ausdrücklich offen; keine universelle Tracegarantie, Tagentfernung oder automatische ICE-Passage."
+    },
+    {
+      "id": "mw-c14-layered-wall-v1",
+      "cardId": "card:mw-c14",
+      "title": {
+        "de": "Schichtwall",
+        "en": "Layered Wall"
+      },
+      "artifactHash": "481fff2fce9bfd94497284757494401ae91475b4189bf72ee20cddb8bd3999ac",
+      "status": "draft",
+      "file": "mw-c14-layered-wall-v1.png",
+      "sha256": "bf47c1b8f052292d4672489bffe431bbbea676e2f797cfa2282701785a6106e3",
+      "promptFile": "mw-c14-layered-wall-v1.prompt.txt",
+      "brief": "Eine massive innere Sperre steht hinter klar räumlich getrennten äußeren Verteidigungsgrenzen desselben Fortzugangs. Licht und tragende Rippen verdichten ihre geschützte Tiefe. Anders als Verbundwalls eine Verbundplatte zeigt Schichtwall mehrere eigenständige Positionen; weder Stellwerks Umleitung noch ein gespeicherter Bonus werden behauptet."
+    },
+    {
+      "id": "mw-c15-millipede-v1",
+      "cardId": "card:mw-c15",
+      "title": {
+        "de": "Tausendfüßler",
+        "en": "Millipede"
+      },
+      "artifactHash": "c5984c34f2adc190abb53710c7058fba252aeeac5009f273a79c819fb1ec8547",
+      "status": "draft",
+      "file": "mw-c15-millipede-v1.png",
+      "sha256": "27e89d144382655f9936ac924c8f76a4c9f93c5ba9d76734f8219128546e13ec",
+      "promptFile": "mw-c15-millipede-v1.prompt.txt",
+      "brief": "Ein einziges zusammenhängendes segmentiertes Sicherheitswesen folgt mehreren offen sichtbaren Programmleitungen. Der klare Kopf bedroht einen angeschlossenen Datenbaustein, während der lange gepanzerte Körper den Zugang deckt. Eine eigenständige Sentry-Metapher für breite öffentliche Werkzeugauslagen, ohne verdeckte Programme zu zeigen oder ein bestimmtes Trashing als bereits aufgelöst auszugeben."
+    },
+    {
+      "id": "mw-c16-reserve-substation-v1",
+      "cardId": "card:mw-c16",
+      "title": {
+        "de": "Reservestation",
+        "en": "Reserve Substation"
+      },
+      "artifactHash": "2239acbdaf2dc7d44232e47b2c9a2f6c68a0ce2ef5756779f8f7f205e50f8df2",
+      "status": "draft",
+      "file": "mw-c16-reserve-substation-v1.png",
+      "sha256": "cc0f870742928fdb560dce6bc6b3562c80f78db6a36b6c30965affcd5c36af59",
+      "promptFile": "mw-c16-reserve-substation-v1.prompt.txt",
+      "brief": "Eine kleine lokale Versorgungsstation hält einzelne versiegelte Energiekartuschen in endlichen Steckplätzen bereit. Eine Fachkraft koppelt eine davon gezielt an einen zuvor dunklen Verteidigungsemitter. Die Nahszene zeigt zweckgebundene Rezversorgung statt Anlaufreserves großem Infrastrukturvorrat oder freiem Einkommen; sie verneint keinen späteren regelkonformen erneuten Rez."
+    },
+    {
+      "id": "mw-r07-faultline-v1",
+      "cardId": "card:mw-r07",
+      "title": {
+        "de": "Bruchlinie",
+        "en": "Faultline"
+      },
+      "artifactHash": "a34a2a0f314a660f93b72f86d4b3450bd976c4807731cc088df5b8ff20d97ebc",
+      "status": "draft",
+      "file": "mw-r07-faultline-v1.png",
+      "sha256": "a093dc7e9a92ff0c0bf8ff552bb00149079ee4590a495d31e8b9076dc3966a0d",
+      "promptFile": "mw-r07-faultline-v1.prompt.txt",
+      "brief": "Ein verbrauchtes schmales Programmband zeichnet eine feine leuchtende Bruchlinie in genau die aktuelle Netzsperre. Einzelne tragende Verbindungen werden schwächer, die Sperre bleibt jedoch geschlossen und aufrecht. Kein automatischer Bruch, keine Runpassage und keine dauerhafte Schwächung weiterer Verteidiger."
+    },
+    {
+      "id": "mw-r08-arc-lamp-v1",
+      "cardId": "card:mw-r08",
+      "title": {
+        "de": "Lichtbogenlampe",
+        "en": "Arc Lamp"
+      },
+      "artifactHash": "3fa3911cc477ac67dfd56ad89ab19f82c25ee611dbeae84a568f8dfe07e32b67",
+      "status": "draft",
+      "file": "mw-r08-arc-lamp-v1.png",
+      "sha256": "dcef3cf96d2eadbea8b33fa7c747a05deeb789379a0341a2b1e00d5b31e9ba17",
+      "promptFile": "mw-r08-arc-lamp-v1.prompt.txt",
+      "brief": "Ein virtuelles Lichtbogenprogramm fächert sein Suchlicht über zwei getrennte, weiterhin dunkle Verteidigungsformen im Nebel. Die Beleuchtung macht Formen sichtbar, ohne sie zu rezzen, zu brechen oder zu passieren. Eine geöffnete ruhige Antriebskupplung am Lampenkörper deutet die begrenzte Leistungsspitze mit Ausfall an; jenseits des Lichtkegels bleibt Unbekanntes."
+    },
+    {
+      "id": "mw-r09-tool-index-v1",
+      "cardId": "card:mw-r09",
+      "title": {
+        "de": "Werkzeugindex",
+        "en": "Tool Index"
+      },
+      "artifactHash": "5d52a5517468a3770659ab5e51c441a6feeca4a36a534fb2ea94358e22aedaf6",
+      "status": "draft",
+      "file": "mw-r09-tool-index-v1.png",
+      "sha256": "2a53e8dbce9c8c7d96f7218a43a34fb703eb4e4626d4360e71302eda5d2e3f99",
+      "promptFile": "mw-r09-tool-index-v1.prompt.txt",
+      "brief": "Ein digitales Verzeichnis zieht aus geschlossenen Archivkapseln genau ein kleines Diagnosewerkzeug hervor. Wartende Hände nehmen den Fund entgegen, ohne ihn zu installieren; der verbrauchte Indexfaden löst sich dabei auf. Andere Inhalte bleiben opak. Die Szene steht für gezielte Vorbereitung eines Hilfsprogramms, nicht direkten universellen Breakerzugriff oder sofortige Runinstallation."
+    },
+    {
+      "id": "mw-c17-bandwidth-exchange-v1",
+      "cardId": "card:mw-c17",
+      "title": {
+        "de": "Leitungsbörse",
+        "en": "Bandwidth Exchange"
+      },
+      "artifactHash": "fa54430cc992248326d7ac668e133b359797608d40a5b8d1da62982973b35fd6",
+      "status": "draft",
+      "file": "mw-c17-bandwidth-exchange-v1.png",
+      "sha256": "66a87b2cb4059132ea781baee928093068c16a07be1968bca977403155e87271",
+      "promptFile": "mw-c17-bandwidth-exchange-v1.prompt.txt",
+      "brief": "Eine helle Netzhandelsbörse betreibt bereits verbundene optische Mietleitungen über der Stadt. Eine ruhige routinemäßige Zahlung am Tresen begleitet den stetigen laufenden Dienst. Die Szene betont langfristigen allgemeinen Ertrag und eine angreifbare Einrichtung, nicht einen endlichen Rezvorrat oder eine Wartungsleistungsspitze."
+    },
+    {
+      "id": "mw-c18-priority-relay-v1",
+      "cardId": "card:mw-c18",
+      "title": {
+        "de": "Vorrangrelais",
+        "en": "Priority Relay"
+      },
+      "artifactHash": "de5317fc479730bfcbb17da441f85f1e585100fe6e7306f107d606e447818f78",
+      "status": "draft",
+      "file": "mw-c18-priority-relay-v1.png",
+      "sha256": "81974db91f6ad806d39595221d1f8e16ddeb6cccf9bb9c6b79dc079547896509",
+      "promptFile": "mw-c18-priority-relay-v1.prompt.txt",
+      "brief": "Ein Vorrangrelais leitet einen einzigen konzentrierten Versorgungspuls zwischen zwei getrennten Verteidigungshallen. Der ortsfeste Spender steht dunkel, der ortsfeste Empfänger wird bereit, und die Hilfsringe des Relais ruhen. Der sichtbare Schutzverzicht grenzt das Motiv von Stellwerks tatsächlichem ICE-Ortswechsel und Reservestations Vorratskartuschen ab; kein Creditgewinn oder Gratisdoppelbetrieb."
+    },
+    {
+      "id": "mw-c19-records-vault-v1",
+      "cardId": "card:mw-c19",
+      "title": {
+        "de": "Aktentresor",
+        "en": "Records Vault"
+      },
+      "artifactHash": "5504f227667e1eabbc30240ff7dde4c35f9ff52d43fc6f53f5cb984d01cee9e6",
+      "status": "draft",
+      "file": "mw-c19-records-vault-v1.png",
+      "sha256": "1db1ba0e870982b434f4d3b38436b5161ed971aa56467eb3ac2ebe326bcc361b",
+      "promptFile": "mw-c19-records-vault-v1.prompt.txt",
+      "brief": "Eine Aktenkraft senkt zwei versiegelte Datenkassetten mit verdeckten Inhalten in die unterste Ebene eines tiefen Förderarchivs. Ein getrennter Rückgabeschub zeigt Kartenumlauf, ohne Inhalte oder garantiert neuen Ersatz preiszugeben. Die Bearbeitungsstation dimmt nach dem Eingriff, der normale Korridor bleibt offen: Handumschichtung statt Zugriffssperre."
+    },
+    {
+      "id": "mw-c20-cold-storage-v1",
+      "cardId": "card:mw-c20",
+      "title": {
+        "de": "Kaltarchiv",
+        "en": "Cold Storage"
+      },
+      "artifactHash": "991004ad4afe33a87563fc25a5f537b9b47afd93ac765a262b46bd81dbb39106",
+      "status": "draft",
+      "file": "mw-c20-cold-storage-v1.png",
+      "sha256": "31d760e3571a9bfe54a80a59b0bb48857d85c7e50f4cccb1084311aadd68d8c8",
+      "promptFile": "mw-c20-cold-storage-v1.prompt.txt",
+      "brief": "In einer kleinen gekühlten Bergungsstelle hebt ein Archivar genau ein ausgefallenes versiegeltes Technikmodul aus einer frostigen Schublade in einen Transportkoffer. Das Modul bleibt stromlos und wird nur für späteren Wiederaufbau bewahrt. Vom tiefen Aktenförderarchiv klar verschieden: konkrete Infrastrukturrettung, keine Sofortreparatur, Gratisinstallation oder Agenda-Bergung."
+    },
+    {
+      "id": "mw-r10-afterimage-v1",
+      "cardId": "card:mw-r10",
+      "title": {
+        "de": "Nachbild",
+        "en": "Afterimage"
+      },
+      "artifactHash": "859ae04b60b964ba21d7c81940d90935086db8537d8efa686cd202e2bca9ffaa",
+      "status": "draft",
+      "file": "mw-r10-afterimage-v1.png",
+      "sha256": "074e973e3a62d506b13ffaa023b5b696ba3ffb72523911ccc4c4c21366aa7578",
+      "promptFile": "mw-r10-afterimage-v1.prompt.txt",
+      "brief": "Eine verblassende digitale Greifkontur hebt genau ein offen verlorenes Hilfsprogramm aus einer flachen Ablage zur wartenden Hand. Die Kontur selbst löst sich endgültig auf, andere Fundstücke bleiben unberührt. Einmalige gezielte Rückholung zur Vorbereitung, keine Verdopplung, Runreaktion oder sofortige Installation."
+    },
+    {
+      "id": "mw-r19-rig-doctor-v1",
+      "cardId": "card:mw-r19",
+      "title": {
+        "de": "Rig-Doktor",
+        "en": "Rig Doctor"
+      },
+      "artifactHash": "4ec78a74b3ee79b0a08a4dcea9e219199b91b479a82bcb7e3c76d82233f561f8",
+      "status": "draft",
+      "file": "mw-r19-rig-doctor-v1.png",
+      "sha256": "8616ee1647616544ae61a47e93d2202b07df61b9f43bf7b12461a3ff9f7fc90f",
+      "promptFile": "mw-r19-rig-doctor-v1.prompt.txt",
+      "brief": "Ein erfahrener Rig-Techniker richtet an einer improvisierten Werkbank einen effizienten Installationsadapter ein. Der Runner reicht das neue Programm unmittelbar aus der eigenen Hand. Wiederverwendbares Fachwissen senkt Aufbauaufwand; das intakte Rig wird regulär bestückt, nicht medizinisch geheilt, aus Wartung repariert oder kostenlos aus dem Stack versorgt."
+    },
+    {
+      "id": "mw-c24-integrity-anchor-v1",
+      "cardId": "card:mw-c24",
+      "title": {
+        "de": "Integritätsanker",
+        "en": "Integrity Anchor"
+      },
+      "artifactHash": "47b28b9292fd5ca5ca4b2bbce46fff6dcaf957d02cb5016f5be15f8df247cdf4",
+      "status": "draft",
+      "file": "mw-c24-integrity-anchor-v1.png",
+      "sha256": "58c42937fdcd6cb2cfcfa8c0fbfacc7265a7717d55de5a299075d4a8be23d42b",
+      "promptFile": "mw-c24-integrity-anchor-v1.prompt.txt",
+      "brief": "Ein versiegelter Kalibrierkern hält eine einzige gerade Bezugsleitung durch die normale Geometrie eines Verteidigers. Fremde Störwellen bleiben außen, die eigene Sicherung ist verbraucht, die gebundene Stabilisierung besteht weiter. Keine zusätzliche Größe oder neue Subroutine: örtliche Bewahrung gegen Senkung statt Überdruckventils Leistungserhöhung oder Reparatur."
+    },
+    {
+      "id": "mw-c25-work-order-v1",
+      "cardId": "card:mw-c25",
+      "title": {
+        "de": "Arbeitsauftrag",
+        "en": "Work Order"
+      },
+      "artifactHash": "05d105b4e49498002d7d7ace5f13741f831e29c50fd5fddeee4b37f496d1fe15",
+      "status": "draft",
+      "file": "mw-c25-work-order-v1.png",
+      "sha256": "4f32b7a877a25196d98360bd31a630fa51ad8546d4f566b28310f96b47180d0f",
+      "promptFile": "mw-c25-work-order-v1.prompt.txt",
+      "brief": "Eine Schichtleitung und eine Elektrikkraft nehmen eine bereits installierte Sperre in ihrem normalen Montageort vorzeitig in Betrieb. Ein kleiner unbeschrifteter Auftragsbaustein und ein lokaler Schalter tragen den abgeschlossenen Arbeitsvorgang. Keine neue Installation, dauerhafte Schuld, Verteidigungsverschiebung oder Wartungsreparatur."
+    },
+    {
+      "id": "mw-c26-bridge-funding-v1",
+      "cardId": "card:mw-c26",
+      "title": {
+        "de": "Überbrückungszahlung",
+        "en": "Bridge Funding"
+      },
+      "artifactHash": "608078d12088258e82e9f64955db0a85f33d484765039d376072de005ddae4d6",
+      "status": "draft",
+      "file": "mw-c26-bridge-funding-v1.png",
+      "sha256": "2d76482f7eb2435cca852b071975491f429d44f313f6421fa6c4d5aac36880af",
+      "promptFile": "mw-c26-bridge-funding-v1.prompt.txt",
+      "brief": "Eine fast leere Firmenkasse erhält im normalen Tagesbetrieb ein kleines begrenztes Zahlungspaket. Der sichtbare knappe Rest macht die Liquiditätslücke deutlich, ohne Gesamtarmut oder das Fehlen anderer Zweckreserven zu behaupten. Einmalige freie Überbrückungszahlung statt großer Anlaufreserve, laufendem Ertrag oder Darlehenspflicht."
+    },
+    {
+      "id": "mw-r23-crosswire-v1",
+      "cardId": "card:mw-r23",
+      "title": {
+        "de": "Querverdrahtung",
+        "en": "Crosswire"
+      },
+      "artifactHash": "38b0858b11d2adc7e01248c26f7111f525966a25c40c998c1ebc2195a86632dd",
+      "status": "draft",
+      "file": "mw-r23-crosswire-v1.png",
+      "sha256": "124462971738b164dda75d649a548743ba95ce4cb2b8fcad82cc8adcd3faec17",
+      "promptFile": "mw-r23-crosswire-v1.prompt.txt",
+      "brief": "Zu Beginn eines Angriffs kreuzt ein Runner zwei kurze Überbrückungsleitungen. Ein begrenzter Impuls lässt die nächstbegegnete geschlossene Sperre leicht flimmern; weitere Grenzen bleiben als eigener Weg bestehen. Rungebundene Begegnungshilfe, kein automatisches Passieren, dauerhafter Stromausfall oder zerstörte Verteidigung."
+    },
+    {
+      "id": "mw-r24-cashout-v1",
+      "cardId": "card:mw-r24",
+      "title": {
+        "de": "Auszahlung",
+        "en": "Cashout"
+      },
+      "artifactHash": "f666a5b295049b0158b3a163e0f46b153f2cdd0088974199fc07ad11047e717b",
+      "status": "draft",
+      "file": "mw-r24-cashout-v1.png",
+      "sha256": "8cdd6cb9f47a9dede4e1529f5249c25f538b706245425b3561a37747c59d61c7",
+      "promptFile": "mw-r24-cashout-v1.prompt.txt",
+      "brief": "Nach erreichtem zentralem Datenkern nimmt ein Runner eine begrenzte Auszahlung aus einem getrennten Escrow-Schacht und lässt die versiegelten Daten vollständig unangetastet. Bewusster Tausch von Zugriffschancen gegen spätere Liquidität, keine gleichzeitige Beute, Vorfinanzierung oder wiederkehrende Geldquelle."
+    },
+    {
+      "id": "mw-r25-project-settlement-v1",
+      "cardId": "card:mw-r25",
+      "title": {
+        "de": "Projektabrechnung",
+        "en": "Project Settlement"
+      },
+      "artifactHash": "171cda75b43b931726ea22cebb6d1e6789aca9f1ced0b12d76df201f98b87858",
+      "status": "draft",
+      "file": "mw-r25-project-settlement-v1.png",
+      "sha256": "be13b67a86745fb0413bfaf275c7e6a6d268618f9d249909a6071500e7a45683",
+      "promptFile": "mw-r25-project-settlement-v1.prompt.txt",
+      "brief": "Vor einer fertiggestellten optischen Infrastruktur übergibt ein Kunde einen einzigen größeren versiegelten Abrechnungskoffer an einen unabhängigen Auftragnehmer. Der weite abgeschlossene Baukontext unterscheidet die einmalige Projektabrechnung von kleiner Servicepauschale, Vorschuss und laufendem Ertrag. Keine Run- oder Zugriffsvoraussetzung wird behauptet."
+    },
+    {
+      "id": "mw-c27-supply-requisition-v1",
+      "cardId": "card:mw-c27",
+      "title": {
+        "de": "Materialanforderung",
+        "en": "Supply Requisition"
+      },
+      "artifactHash": "a9ef470b14aba06cedc8f21a562f25f77f090c528e4c596549c53dec29850a2b",
+      "status": "draft",
+      "file": "mw-c27-supply-requisition-v1.png",
+      "sha256": "b1daad72fbf5c690e845e27f8cff664a800add70fef81e31e7fac11ed8c6a24f",
+      "promptFile": "mw-c27-supply-requisition-v1.prompt.txt",
+      "brief": "Im Korp-Wareneingang treffen vier getrennte geschlossene Materialkoffer für spätere Arbeit ein. Eine freie Bereitstellungsfläche und geordnete Logistik zeigen Kartennachschub, ohne bestimmte Inhalte zu suchen, offenzulegen, sofort zu installieren oder zu finanzieren. Neutrale Aufbaukarte mit eigener Alltagsszene."
+    },
+    {
+      "id": "mw-c28-expansion-financing-v1",
+      "cardId": "card:mw-c28",
+      "title": {
+        "de": "Ausbaufinanzierung",
+        "en": "Expansion Financing"
+      },
+      "artifactHash": "d10bc5a1dcee13c96d8b4a74ddc3914c2dfbf0e1c6eea3f99490cbb16b4e708a",
+      "status": "draft",
+      "file": "mw-c28-expansion-financing-v1.png",
+      "sha256": "cac8c1d0f525e5ac89f476f02795cf5a0168232f2d900f73d49fe7f2c1e6d1e1",
+      "promptFile": "mw-c28-expansion-financing-v1.prompt.txt",
+      "brief": "Ein größeres vorbereitetes Investitionsbudget wird in einem Planungsraum vor einer noch unvollständigen Erweiterungsbaustelle freigegeben. Bereits vorhandene Reserven und ein einzelner großer Finanzierungskoffer machen die Anfangshürde und den einmaligen freien Geldstoß erfahrbar, ohne Ausbauten automatisch auszuführen oder laufenden Ertrag zu versprechen."
+    },
+    {
+      "id": "mw-c29-overhaul-v1",
+      "cardId": "card:mw-c29",
+      "title": {
+        "de": "Generalüberholung",
+        "en": "Overhaul"
+      },
+      "artifactHash": "7a0e196acdd990d2701b2c20344284d8e30fea42a2c9b4963d858d02bff845dd",
+      "status": "draft",
+      "file": "mw-c29-overhaul-v1.png",
+      "sha256": "d7c787c3833e608e4364ae25faccc8ad9387b807c174b0b891a2981453f40790",
+      "promptFile": "mw-c29-overhaul-v1.prompt.txt",
+      "brief": "Ein planmäßiger bezahlter Werkstatteingriff schließt genau eine weiterhin installierte Anlage. Die Wartungskennzeichnung liegt entfernt auf der Bank; das Hauptaggregat bleibt dunkel. Beendigung des Wartungszustands, keine zusätzliche Installation, Rückholung oder kostenlose Rezbereitschaft anderer Ziele."
+    },
+    {
+      "id": "mw-r26-data-delivery-v2",
+      "cardId": "card:mw-r26",
+      "title": {
+        "de": "Datenlieferung",
+        "en": "Data Delivery"
+      },
+      "artifactHash": "98377f3ca706e502653a6700b8c10db5cc7548b9c3ac411d09b4a3b19f1b763d",
+      "status": "draft",
+      "file": "mw-r26-data-delivery-v2.png",
+      "sha256": "3c5a315519be56ebf3975f39767670cbc5fe3424e37815ddb7946e2f87ea971d",
+      "promptFile": "mw-r26-data-delivery-v2.prompt.txt",
+      "brief": "Ein Fahrrad-Datenkurier bringt vier kleine versiegelte Datenhüllen an ein improvisiertes Runnerterminal. Ankunft neuer unbestimmter Optionen, keine gezielte Werkzeugsuche oder Sofortinstallation. Der informelle persönliche Weg grenzt die Szene vom geordneten Korp-Wareneingang der Materialanforderung ab."
+    },
+    {
+      "id": "mw-r27-cover-your-tracks-v1",
+      "cardId": "card:mw-r27",
+      "title": {
+        "de": "Spurenverwischung",
+        "en": "Cover Your Tracks"
+      },
+      "artifactHash": "730296489de4ec6394ca2b8469fe56ccbbc9edd25af437a2f18f4ad50179c94c",
+      "status": "draft",
+      "file": "mw-r27-cover-your-tracks-v1.png",
+      "sha256": "6cbe8ae1caab98e46f8aa728de370fc5e1bc8d799d744ea7f10f43734347f2b5",
+      "promptFile": "mw-r27-cover-your-tracks-v1.prompt.txt",
+      "brief": "Nach einem Angriff bereinigt ein Runner bestehende Bewegungsprofile an einem geschützten Straßenterminal. Zwei anonyme Spurzüge zerfallen, die Person bleibt sichtbar und eine ferne Patrouille weiterhin aktiv. Erholung von vorhandenen Tags, keine Traceverhinderung, rückwirkende Rettung oder garantierte Sicherheit vor neuer Verfolgung."
+    },
+    {
+      "id": "mw-r28-data-sampling-v1",
+      "cardId": "card:mw-r28",
+      "title": {
+        "de": "Datenstichprobe",
+        "en": "Data Sampling"
+      },
+      "artifactHash": "8a455b7affaa78219507f4108e6a23d2ac0f36f15e39ff6ae0bd7ee456222aae",
+      "status": "draft",
+      "file": "mw-r28-data-sampling-v1.png",
+      "sha256": "3387020d3e37a8f97671a42e2caa4b1a9ade68a5773b779fcea4046d2dc82fdb",
+      "promptFile": "mw-r28-data-sampling-v1.prompt.txt",
+      "brief": "Ein Runner zieht mit einer feinen Probenklemme einen einzigen zusätzlichen Datenstrang aus einem dichten zentralen Speicher in einen opaken Träger. Begrenzter Zusatzfund nach erreichtem Ziel, keine gezielte Agenda, vollständige Durchsuchung oder Gratispassage. Die übrigen Inhalte bleiben unlesbar und unbestimmt."
+    },
+    {
+      "id": "mw-c30-forced-divestment-v1",
+      "cardId": "card:mw-c30",
+      "title": {
+        "de": "Entflechtung",
+        "en": "Forced Divestment"
+      },
+      "artifactHash": "546aca268523f55566f8fd76a6913a0572597cc634d0157b88094d4d89341083",
+      "status": "draft",
+      "file": "mw-c30-forced-divestment-v1.png",
+      "sha256": "ddb1c88067e1a42473cce896f357196377843025b4e68155ec7c21896090c879",
+      "promptFile": "mw-c30-forced-divestment-v1.prompt.txt",
+      "brief": "Ein Korp-Prüfer trennt in einem breiten sichtbaren Unterstützernetz genau eine Serviceverbindung; nur die zugehörige Stelle schließt, andere bleiben aktiv. Konzern-Noir-Metapher für gezielte Ressourcenentfernung bei breitem Aufbau, ohne Personen zu verletzen, verdeckte Kontakte zu identifizieren oder das gesamte Netz dauerhaft zu sperren."
+    },
+    {
+      "id": "mw-r29-module-swap-v2",
+      "cardId": "card:mw-r29",
+      "title": {
+        "de": "Modulwechsel",
+        "en": "Module Swap"
+      },
+      "artifactHash": "5c9a64ca650610cab14938355c18912ad9cebb6155b02764a4e2fea3c71f07ab",
+      "status": "draft",
+      "file": "mw-r29-module-swap-v2.png",
+      "sha256": "065f2268f74efe88dce8746e0713d37d3c9eee279bde23abc26620623af26b51",
+      "promptFile": "mw-r29-module-swap-v2.prompt.txt",
+      "brief": "Vereinfachter intakter Modulaustausch vor dem Run: Eine zusammenhängend sichtbare Runnerin sitzt frontal schräg am Tisch, beide normalen Hände und Arme sind eindeutig mit ihrem Körper verbunden. Ein blaues altes Modul wird über einer auf dem Tisch liegenden Polsterschale erhalten, ein anderes kupferfarbenes Modul in den einzigen freien Deckplatz eingesetzt. Klarere Konturen und ruhigere Flächen verbinden die älteren technischen Illustrationen mit der Indigo-/Petrol-/Keramik-/Kupferpalette und dem warmen Arbeitslicht der neuen Serie. Keine Zerstörung, zusätzliche Hand, Suche oder Reparatur."
+    },
+    {
+      "id": "mw-r29-module-swap-v1",
+      "cardId": "card:mw-r29",
+      "title": {
+        "de": "Modulwechsel",
+        "en": "Module Swap"
+      },
+      "artifactHash": "5c9a64ca650610cab14938355c18912ad9cebb6155b02764a4e2fea3c71f07ab",
+      "status": "draft",
+      "file": "mw-r29-module-swap-v1.png",
+      "sha256": "e87d20e9a137f9a364434b4f354ebd1f80a3c8902179cf14c689e658abe10d3b",
+      "promptFile": "mw-r29-module-swap-v1.prompt.txt",
+      "brief": "Vor dem Run wird ein intaktes installiertes Programm sicher zur Hand zurückgenommen und ein anderes vorhandenes Handprogramm in den freigewordenen Platz eingesetzt. Zwei klar verschiedene Module und eine geschützte Rücknahme zeigen Erhalt statt Trashing, ohne Suche, Reparatur oder kostenlose Zielinstallation zu behaupten."
+    },
+    {
+      "id": "mw-r30-flanking-run-v1",
+      "cardId": "card:mw-r30",
+      "title": {
+        "de": "Flankenangriff",
+        "en": "Flanking Run"
+      },
+      "artifactHash": "90abc4c85d718941550676376bf952fa247e17a14acdbb4e75e534bb5b986cbd",
+      "status": "draft",
+      "file": "mw-r30-flanking-run-v1.png",
+      "sha256": "82ef5298665302fde69cfc07c7913c351feda83bd46656b01a544aec36a18089",
+      "promptFile": "mw-r30-flanking-run-v1.prompt.txt",
+      "brief": "Ein einzelner Runner setzt an einer noch ungerezzten Flanke an, während zwei andere sichtbare Forts bereits aktiv verteidigt sind. Alle bestehenden Verteidiger bleiben an ihrem Ort und beleuchtet; der neue Ansatz belastet die Bereitschaft am Ziel. Kein automatisches Passieren, keine ICE-Verschiebung und kein zugleich gestarteter Zusatzrun."
+    },
+    {
+      "id": "mw-c02-liquidity-release-reuse-v2",
+      "cardId": "card:mw-c02",
+      "title": {
+        "de": "Liquiditätsfreigabe",
+        "en": "Liquidity Release"
+      },
+      "artifactHash": "21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
+      "status": "draft",
+      "file": "mw-c02-liquidity-release-v1.png",
+      "sha256": "bddbb47e9f3592c7fcc576f611f241749cbc16a5515d1f93f8b7904356a1ba5e",
+      "promptFile": "mw-c02-liquidity-release-v1.prompt.txt",
+      "brief": "Gesperrte Konzernmittel werden mit einem mechanischen Hebel aus einer Escrowkassette freigegeben. Der warme Strom verbindet die Auszahlung mit normalem Firmenbetrieb."
+    },
+    {
+      "id": "mw-c04-restoration-blueprint-reuse-v2",
+      "cardId": "card:mw-c04",
+      "title": {
+        "de": "Wiederaufbauplan",
+        "en": "Restoration Blueprint"
+      },
+      "artifactHash": "c722c78070cf047c8b6e78df125aa3889789017fc1589d4b276c3a6b94044d33",
+      "status": "draft",
+      "file": "mw-c04-restoration-blueprint-v1.png",
+      "sha256": "5fa5cf4d1c872f843520b2faddb6738dadb8a3a486d6a56ac623ff584ca28c9f",
+      "promptFile": "mw-c04-restoration-blueprint-v1.prompt.txt",
+      "brief": "Eine Technikerin setzt ein gebrauchtes Modul aus einer offenen gepolsterten Archivschublade in einen passenden freien Installationsplatz ein."
+    },
+    {
+      "id": "mw-r20-pit-crew-reuse-v2",
+      "cardId": "card:mw-r20",
+      "title": {
+        "de": "Boxenteam",
+        "en": "Pit Crew"
+      },
+      "artifactHash": "d3a88a0e5d74df68b43d036461431c745e9b2426f4ef894a8af1de2e5688e24e",
+      "status": "draft",
+      "file": "mw-r20-pit-crew-v1.png",
+      "sha256": "74e1c5f0be171c921cbbaab47c2e26a09110ad52bc791a703c4b2ffd813c9fb7",
+      "promptFile": "mw-r20-pit-crew-v1.prompt.txt",
+      "brief": "Drei zusammenarbeitende Techniker bearbeiten zwei voneinander getrennte Runnerwerkzeuge; der Runner wartet im Hintergrund auf den nächsten Einsatz."
+    },
+    {
+      "id": "mw-r21-front-money-reuse-v2",
+      "cardId": "card:mw-r21",
+      "title": {
+        "de": "Vorschuss",
+        "en": "Front Money"
+      },
+      "artifactHash": "4cc15d3cb27fb07da8780c6264a31f43d89d354dcfc30d11ac02144b3c3a9eeb",
+      "status": "draft",
+      "file": "mw-r21-front-money-v1.png",
+      "sha256": "fb5e69907397b943c8030d1fb99c37ef5a32f4de396bb7663089416eeb423138",
+      "promptFile": "mw-r21-front-money-v1.prompt.txt",
+      "brief": "Ein Kontakt reicht einem unmittelbar aufbrechenden Runner eine unbeschriftete Creditkapsel; der Runner greift sein Deck und steht vor der offenen Tür zur Infrastruktur."
+    },
+    {
+      "id": "mw-r16-phantom-transmitter-reuse-v2",
+      "cardId": "card:mw-r16",
+      "title": {
+        "de": "Phantomsender",
+        "en": "Phantom Transmitter"
+      },
+      "artifactHash": "392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd",
+      "status": "draft",
+      "file": "mw-r16-phantom-transmitter-v1.png",
+      "sha256": "c7a03c25b8766a3ef3daedb95dea721deb792efb08cc87dca3c46c578142bd82",
+      "promptFile": "mw-r16-phantom-transmitter-v1.prompt.txt",
+      "brief": "Ein kleiner physischer Wegwerfsender erzeugt einen einzelnen blassen Signaltrug in einem verzweigten Netzgang. Der Suchfaden richtet sich auf das Phantom, der echte Runner bleibt auf einem anderen Weg. Gelöste Sicherung und auslaufender Puls zeigen den verbrauchten Eingriff in genau eine Verfolgung, keine Unsichtbarkeit oder fortdauernden Schutz."
     }
   ]
 }
