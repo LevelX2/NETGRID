@@ -19,6 +19,20 @@ export const cardSpec = {
         actionLabel: "Political Overthrow: 3 Credits nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Politischer Umsturz",
+        rulesText: "1 Aktion: Erhalte 3 Credits.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits",
+            ),
+            actionLabel: "Politischer Umsturz: 3 Credits erhalten",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
