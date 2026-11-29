@@ -38,7 +38,7 @@ function readConditionalMaintenancePreparation(
     ) ||
     !candidate.sourceDefinitionId ||
     !planningCardByDefinitionId(candidate.sourceDefinitionId)?.engine
-      .maintenance
+      .maintenance?.accessProtection
   )
     return;
   const action = input.legalActions.find(
