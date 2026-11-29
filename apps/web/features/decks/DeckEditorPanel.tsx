@@ -2014,13 +2014,6 @@ export function DeckEditorPanel({
                           }
                           readOnly={standardPreviewActive}
                           stackIndex={index + 1}
-                          onAddToFirstPile={() =>
-                            tableLayout &&
-                            addTableCardToPile(
-                              card.catalogCardId,
-                              tableLayout.piles[0]?.id ?? "pile-1",
-                            )
-                          }
                           onSelect={() => setPreviewCardId(card.catalogCardId)}
                         />
                       ) : (

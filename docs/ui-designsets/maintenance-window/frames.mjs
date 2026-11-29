@@ -16,7 +16,7 @@ const PALETTES = {
   ice: { accent: "#85cdbb", light: "#d7f0dc", ink: "#152f2b", metal: "#80afa2" },
   node: { accent: "#7cb242", light: "#e8efb9", ink: "#1c3021", metal: "#7e9b51" },
   upgrade: { accent: "#b8904b", light: "#f1e7bf", ink: "#33291c", metal: "#9b8d62" },
-  operation: { accent: "#a35d33", light: "#e9c18c", ink: "#2a180e", metal: "#a85c2b" },
+  operation: { accent: "#a35d33", light: "#f1e5c8", ink: "#2a180e", metal: "#a85c2b" },
   program: { accent: "#a4b49e", light: "#0d1b14", ink: "#c4e7ac", metal: "#9cae9b" },
   icebreaker: { accent: "#a4b49e", light: "#0d1b14", ink: "#c4e7ac", metal: "#9cae9b" },
   hardware: { accent: "#b9b874", light: "#111c13", ink: "#c7e7a3", metal: "#9d9f79" },
@@ -47,15 +47,16 @@ export function geometry(family) {
       },
     };
   const agenda = family === "agenda";
+  const operation = family === "operation";
   return {
     art: { x: 40, y: 42, w: 676, h: 528 },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: agenda ? 103 : 70, y: 645, width: agenda ? 572 : 610, max: 33 },
+    type: { x: operation ? 104 : agenda ? 103 : 70, y: operation ? 669 : 645, width: operation ? 548 : agenda ? 572 : 610, max: 33 },
     rules: {
-      x: agenda ? 103 : 72,
-      y: 694,
-      width: agenda ? 567 : 606,
-      bottom: 977,
+      x: operation ? 104 : agenda ? 103 : 72,
+      y: operation ? 717 : 694,
+      width: operation ? 548 : agenda ? 567 : 606,
+      bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
         ? [{ shape: "circle", cx: 654, cy: 946, radius: 53, padding: 10 }]
         : ["node", "upgrade"].includes(family)
@@ -94,14 +95,23 @@ export function templateCard(family) {
 
 function definitions(id, p) {
   const darkRules = ["program", "icebreaker", "hardware", "resource", "prep"].includes(p.family);
-  const paperEnd = darkRules ? "#26392a" : p.metal;
+  const operation = p.family === "operation";
+  const paperEnd = darkRules ? "#26392a" : operation ? "#dbc492" : p.metal;
   return `<defs>
     <linearGradient id="${id}-metal" x1="0" x2="1" y1="0" y2="0.8"><stop stop-color="#c0c7b8"/><stop offset=".24" stop-color="#53665b"/><stop offset=".48" stop-color="#aeb8a3"/><stop offset=".76" stop-color="#3d5046"/><stop offset="1" stop-color="#9daa94"/></linearGradient>
     <linearGradient id="${id}-plate" x2="0.2" y2="1"><stop stop-color="${p.accent}"/><stop offset=".5" stop-color="${p.metal}"/><stop offset="1" stop-color="#23372c"/></linearGradient>
-    <linearGradient id="${id}-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p.light}"/><stop offset=".5" stop-color="${p.light}"/><stop offset="1" stop-color="${paperEnd}" stop-opacity="${darkRules ? '1' : '.45'}"/></linearGradient>
+    <linearGradient id="${id}-paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${p.light}"/><stop offset=".5" stop-color="${p.light}"/><stop offset="1" stop-color="${paperEnd}" stop-opacity="${darkRules || operation ? '1' : '.45'}"/></linearGradient>
     <linearGradient id="${id}-art" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#071b24"/><stop offset=".55" stop-color="#183b3a"/><stop offset="1" stop-color="#051416"/></linearGradient>
     <radialGradient id="${id}-glow"><stop stop-color="#d0f7bd" stop-opacity=".85"/><stop offset=".25" stop-color="#8bc4af" stop-opacity=".25"/><stop offset="1" stop-color="#83d2bb" stop-opacity="0"/></radialGradient>
     <pattern id="${id}-mesh" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0V23" fill="none" stroke="#e1f9cd" stroke-width=".65" opacity=".14"/></pattern>
+    ${operation ? `<pattern id="${id}-operation-copper" width="64" height="64" patternUnits="userSpaceOnUse">
+      <rect width="64" height="64" fill="#98602f"/>
+      <path d="M-8 18H18V4H44V20H72M10 72V46H30V32H58V54H72" fill="none" stroke="#59351f" stroke-width="9" stroke-linejoin="round"/>
+      <path d="M-8 16H16V2H42V18H72M8 72V44H28V30H56V52H72" fill="none" stroke="#d0a466" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="43" cy="48" r="7" fill="#74451f" stroke="#c99550" stroke-width="3"/>
+      <circle cx="43" cy="48" r="2" fill="#e4c48b"/>
+      <path d="M0 61H20M51 7H64" stroke="#c79654" stroke-width="2"/>
+    </pattern>` : ""}
     <filter id="${id}-grain"><feTurbulence type="fractalNoise" baseFrequency=".42" numOctaves="2" seed="29"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".13"/></feComponentTransfer><feBlend in="SourceGraphic" mode="soft-light"/></filter>
     <clipPath id="${id}-outer"><rect x="32" y="32" width="692" height="992" rx="10"/></clipPath>
     <clipPath id="${id}-artclip"><rect x="${geometry(p.family).art.x}" y="${geometry(p.family).art.y}" width="${geometry(p.family).art.w}" height="${geometry(p.family).art.h}" rx="8"/></clipPath>
@@ -136,9 +146,16 @@ function frameBase(card, id, p) {
     }
   } else {
     result += rect(40, 567, 676, 439, p.accent);
-    result += rect(40, 567, 676, 439, `url(#${id}-mesh)`);
-    const x = card.family === "agenda" ? 88 : 58;
-    result += rect(x, 604, 716-x, 402, `url(#${id}-paper)`, 'rx="10"');
+    if (card.family === "operation") {
+      // The opaque inset keeps the type pattern on the enclosing plate only.
+      result += rect(40, 567, 676, 439, `url(#${id}-operation-copper)`);
+      result += rect(86, 630, 584, 348, `url(#${id}-paper)`, 'rx="10" stroke="#3d2919" stroke-width="7"');
+      result += rect(90, 634, 576, 340, "none", 'rx="7" stroke="#edd5a3" stroke-width="2.5"');
+    } else {
+      result += rect(40, 567, 676, 439, `url(#${id}-mesh)`);
+      const x = card.family === "agenda" ? 88 : 58;
+      result += rect(x, 604, 716-x, 402, `url(#${id}-paper)`, 'rx="10"');
+    }
   }
   return `<g id="${id}-frame-base">${result}</g>`;
 }
@@ -151,6 +168,10 @@ function frameOverlay(card, id, p) {
   } else {
     content += rect(40, 568, 676, 38, `url(#${id}-metal)`);
     content += path("M48 588H280l18 -13h128l19 20h258", p.accent, 5);
+    if (card.family === "operation") {
+      content += `<path d="M548 606l20 -17h148v45h-23v-18H548Z" fill="url(#${id}-operation-copper)" stroke="#59351f" stroke-width="3"/>`;
+      content += path("M553 604l17 -12h142v37", "#e4bd7a", 2);
+    }
     content += bolts(p);
     if (card.family === "agenda") {
       for (let i=0; i<4; i++) content += rect(48, 696+i*67, 28, 30, "#9ac959", 'stroke="#243c35" stroke-width="3" rx="3"');
