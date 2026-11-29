@@ -528,12 +528,12 @@ describe("card set support catalog source", () => {
       activeAiApprovedCardIds.length,
     );
     expect(assertCatalogPayloadSafe(index)).toEqual({ ok: true, errors: [] });
-    expect(snapshot.cards).toHaveLength(647);
+    expect(snapshot.cards).toHaveLength(648);
     expect(new Set(snapshot.cards.map((card) => card.catalogCardId)).size).toBe(
-      647,
+      648,
     );
     expect(new Set(snapshot.cards.map((card) => card.printingId)).size).toBe(
-      647,
+      648,
     );
   });
 

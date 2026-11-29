@@ -447,6 +447,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertIceStrengthModifierBindings(engine.modifiers);
   assertCharacteristicOwnership(identity.cardType, characteristics, numeric);
   assertCreditPoolConditions(engine, "$cardSpec.engine");
+  assertPostPassIceMoveWindows(engine);
   if (engine.variableRez !== undefined) {
     const variableRez = closedObject(
       engine.variableRez,
@@ -1194,6 +1195,71 @@ function assertCreditPoolConditions(value: unknown, path: string): void {
   }
   for (const [key, entry] of Object.entries(record))
     assertCreditPoolConditions(entry, `${path}.${key}`);
+}
+
+function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
+  if (engine.fortRunWindows === undefined) return;
+  for (const [i, entry] of denseArray(
+    engine.fortRunWindows,
+    "$cardSpec.engine.fortRunWindows",
+  ).entries()) {
+    if (
+      (entry as Record<string, unknown>).kind !==
+      "move_rezzed_ice_from_other_fort_to_innermost"
+    )
+      continue;
+    const path = `$cardSpec.engine.fortRunWindows[${i}]`;
+    const fortWindow = closedObject(
+      entry,
+      new Set([
+        "kind",
+        "timing",
+        "costs",
+        "target",
+        "visibility",
+        "capabilityKey",
+        "addressability",
+      ]),
+      path,
+    );
+    if (
+      engine.maintenance === undefined ||
+      fortWindow.timing !== "pass_last_ice_on_this_fort" ||
+      fortWindow.target !== "rezzed_non_maintenance_ice_on_other_own_fort" ||
+      fortWindow.visibility !== "public"
+    )
+      invalid(
+        path,
+        "requires a maintenance source and the exact post-pass public movement window",
+      );
+    const costs = denseArray(fortWindow.costs, `${path}.costs`);
+    if (costs.length !== 2)
+      invalid(
+        `${path}.costs`,
+        "requires exactly credit and source maintenance costs",
+      );
+    const credit = closedObject(
+      costs[0],
+      new Set(["kind", "amount"]),
+      `${path}.costs[0]`,
+    );
+    const maintenance = closedObject(
+      costs[1],
+      new Set(["kind", "amount"]),
+      `${path}.costs[1]`,
+    );
+    if (
+      credit.kind !== "credit" ||
+      !Number.isSafeInteger(credit.amount) ||
+      Number(credit.amount) < 0 ||
+      maintenance.kind !== "enter_maintenance" ||
+      maintenance.amount !== 1
+    )
+      invalid(
+        `${path}.costs`,
+        "requires non-negative exact credits and one source maintenance payment",
+      );
+  }
 }
 
 function assertActivatedAbilityTimingExtensions(value: unknown): void {

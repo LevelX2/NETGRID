@@ -235,6 +235,7 @@ function testHost(
         (() => undefined),
       resolveFullyBrokenPassedIceTrash:
         overrides.resolveFullyBrokenPassedIceTrash ?? (() => undefined),
+      resolvePostPassOtherFortIceMove: () => undefined,
       resolveFortPassAdvancementWindow:
         overrides.resolveFortPassAdvancementWindow ?? (() => undefined),
       resolveStartRunIceRepositionWindow:

@@ -25,6 +25,7 @@ import { certifyCurrentTerminalHqStealTaxRez } from "./current-terminal-hq-steal
 import { assessCorpPaidEncounterDefense } from "./corp-paid-encounter-defense";
 import { assessEncounterStrengthPreparation } from "./encounter-strength-preparation";
 import { assessMobileIceRunDefense } from "./mobile-ice-run-defense";
+import { assessPostPassIceMoveDefense } from "./post-pass-ice-move-defense";
 import { assessCorpTemporaryIceStrengthPulse } from "./corp-temporary-ice-strength-pulse";
 import { corpPassTaxRezAssessment } from "../../runtime/corp-pass-tax-rez-assessment";
 import { corpRootRezDiscountedIceAssessment } from "./corp-root-rez-discounted-ice";
@@ -282,6 +283,8 @@ export function corpRunDefenseAbilityAssessment(
   if (strengthPulse) return strengthPulse;
   const mobileDefense = assessMobileIceRunDefense(input, legalAction);
   if (mobileDefense) return mobileDefense;
+  const postPassDefense = assessPostPassIceMoveDefense(input, legalAction);
+  if (postPassDefense) return postPassDefense;
   const paidEncounterDefense = assessCorpPaidEncounterDefense(
     input,
     legalAction,
@@ -611,7 +614,11 @@ export function corpExactCardRezSupportAssessment(
   const pulseAction = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
-  const encounterStrength = assessEncounterStrengthPreparation(input, candidate, []);
+  const encounterStrength = assessEncounterStrengthPreparation(
+    input,
+    candidate,
+    [],
+  );
   if (encounterStrength) return encounterStrength;
   const strengthPulse =
     pulseAction && assessCorpTemporaryIceStrengthPulse(input, pulseAction);
@@ -699,7 +706,8 @@ export function corpExactCardRezSupportAssessment(
       : undefined;
     if (!timing || timing.value <= 0) {
       const terminalTaxEvidence =
-        action && certifyCurrentTerminalHqStealTaxRez(input, action, sourceCard);
+        action &&
+        certifyCurrentTerminalHqStealTaxRez(input, action, sourceCard);
       if (terminalTaxEvidence) {
         return {
           productive: true,
@@ -868,7 +876,9 @@ export function corpConditionalRezSupportWithoutCurrentRouteEvidence(
       return "corp_rez_exact_card_support_breaks_score_reserve";
     }
   }
-  const definition = planningCardFactsByDefinitionId(candidate.sourceDefinitionId);
+  const definition = planningCardFactsByDefinitionId(
+    candidate.sourceDefinitionId,
+  );
   if (definition?.mechanics.includes("ice_install_cost_mod_server"))
     return "corp_rez_fort_ice_discount_has_no_same_fort_install_route";
   const hint = AI_HINTS_BY_CARD.get(candidate.sourceDefinitionId);
