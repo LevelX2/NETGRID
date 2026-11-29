@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
+  AccountDeckError,
   AccountDeckService,
   InMemoryAccountDeckStorage,
 } from "./account-decks";
@@ -17,6 +18,51 @@ const PASSWORD_A = "Sehr sichere Alpha Passphrase 2026";
 const PASSWORD_B = "Sehr sichere Beta Passphrase 2026";
 
 describe("account deck HTTP API", () => {
+  it("returns a structured storage error without exposing private deck diagnostics", async () => {
+    const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
+      tokenSalt: "account-deck-storage-error",
+      passwordKdf: TEST_ACCOUNT_PASSWORD_KDF,
+    });
+    await accountAuth.bootstrapAdmin({
+      loginName: "alpha",
+      displayName: "Alpha",
+      password: PASSWORD_A,
+    });
+    const storage = new InMemoryAccountDeckStorage();
+    vi.spyOn(storage, "listForOwner").mockRejectedValue(
+      new AccountDeckError("account_deck_storage_invalid", {
+        cloudDeckId: "private-deck-reference",
+        field: "deck.cards[0]",
+      }),
+    );
+    const handle = createNetgridHttpServer(
+      new MultiplayerService(new InMemoryMatchStorage(), {
+        tokenSalt: "account-deck-storage-error-match",
+      }),
+      {
+        deploymentConfig: loadDeploymentConfig({} as NodeJS.ProcessEnv),
+        accountAuth,
+        accountDecks: new AccountDeckService(storage),
+      },
+    );
+    const baseUrl = await listen(handle);
+    try {
+      const alpha = await login(baseUrl, "alpha", PASSWORD_A);
+      const response = await fetch(`${baseUrl}/api/account/decks`, {
+        headers: { cookie: alpha.cookie },
+      });
+      expect(response.status).toBe(500);
+      expect(await response.json()).toEqual({
+        error: {
+          code: "account_deck_storage_invalid",
+          message: "Die gespeicherten Deckdaten sind ungültig.",
+        },
+      });
+    } finally {
+      await handle.close();
+    }
+  });
+
   it("exposes only standards and enforces owner, CSRF, version and quota boundaries", async () => {
     const accountAuth = new AccountAuthService(new InMemoryAccountStorage(), {
       tokenSalt: "account-decks-http",

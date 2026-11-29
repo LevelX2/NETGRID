@@ -1,4 +1,4 @@
-import type { CardDefinitionId } from "@netgrid/shared";
+import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
 import {
   deckFormatProfiles08Data as profilesData,
   deckFormatProfiles130Data as profilesData130,
@@ -14,6 +14,8 @@ import { createRuntimeCardsById } from "@netgrid/catalog";
 import {
   computeStandardDeckGuideAnalysisInputHash,
   createDeckSnapshot,
+  isDeckCardEntry,
+  isDeckTableLayout,
   resolveStandardDeckGuide,
   validateEditableDeck,
   type DeckCardEntry,
@@ -114,10 +116,16 @@ export class AccountDeckError extends Error {
       | "account_deck_limit_reached"
       | "account_deck_version_conflict"
       | "account_deck_invalid"
+      | "account_deck_storage_invalid"
       | "standard_deck_not_found"
       | "account_deck_input_invalid",
+    readonly diagnostic?: { cloudDeckId: string; field: string },
   ) {
-    super(code);
+    super(
+      diagnostic
+        ? `${code}: ${diagnostic.cloudDeckId} ${diagnostic.field}`
+        : code,
+    );
     this.name = "AccountDeckError";
   }
 }
@@ -750,16 +758,34 @@ function accountDeckFromRow(row: AccountDeckRow): AccountDeckRecord {
   };
   if (parsed.schemaVersion !== "netgrid-account-deck-v1")
     throw new Error("account_deck_schema_invalid");
+  const deck = parsed.deck;
+  const invalidField = invalidStoredDeckField(deck);
+  if (invalidField)
+    throw new AccountDeckError("account_deck_storage_invalid", {
+      cloudDeckId: row.cloud_deck_id,
+      field: invalidField,
+    });
   return {
     cloudDeckId: row.cloud_deck_id,
     ownerAccountId: row.owner_account_id,
     deckVersion: Number(row.deck_version),
-    deck: parsed.deck,
+    deck,
     validationStatus: row.validation_status,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     ...(row.deleted_at ? { deletedAt: row.deleted_at } : {}),
   };
+}
+
+function invalidStoredDeckField(deck: EditableDeck): string | undefined {
+  if (!deck || typeof deck !== "object") return "deck";
+  if (!isCardDefinitionId(deck.identityCardId)) return "deck.identityCardId";
+  if (!Array.isArray(deck.cards)) return "deck.cards";
+  const invalidEntry = deck.cards.findIndex((entry) => !isDeckCardEntry(entry));
+  if (invalidEntry !== -1) return `deck.cards[${invalidEntry}]`;
+  if (deck.tableLayout !== undefined && !isDeckTableLayout(deck.tableLayout))
+    return "deck.tableLayout";
+  return undefined;
 }
 
 type AccountDeckRow = {
