@@ -2,10 +2,12 @@ import type {
   CardInstanceId,
   CorpMaintenanceReceiverFunction,
   GameState,
+  LegalAction,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { fortIceSwapPrerequisites } from "../run/fort-ice-swap-prerequisites";
 import { definitionFor } from "../state/card-server-lookup";
+import { maintenanceIceSupportFunction } from "./maintenance-ice-support-function";
 import {
   creditLifecycle,
   unchangedMaintenancePreparationRunWindow,
@@ -15,6 +17,7 @@ export function maintenanceReceiverFunctions(
   state: GameState,
   serverId: string,
   ids: readonly CardInstanceId[],
+  currentActions: readonly LegalAction[],
 ): CorpMaintenanceReceiverFunction[] {
   const server = state.corp.servers.find((s) => s.id === serverId);
   if (!server && ids.length) throw Error("maintenance_receiver_fort_unbound");
@@ -26,6 +29,13 @@ export function maintenanceReceiverFunctions(
       definitionId: card.definitionId,
       active: card.rezzed === true && card.maintenance !== true,
     };
+    const iceSupport = maintenanceIceSupportFunction(
+      state,
+      server!,
+      id,
+      currentActions,
+    );
+    if (iceSupport) return { ...base, ...iceSupport };
     if (
       impl?.lifecycle &&
       creditLifecycle(impl.lifecycle) &&

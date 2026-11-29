@@ -1,5 +1,5 @@
 import { canonicalCapabilityId } from "@netgrid/cards/engine";
-import type { CardInstanceId, LegalAction } from "@netgrid/shared";
+import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activatedAbilityLegalActionCosts } from "../../ability-engine/card-implementation-runtime-activated-costs";
 import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
@@ -10,14 +10,55 @@ import {
 import { buildLegalAction } from "../turn/action-builders";
 import { afterPassingLastIceWindowContext } from "./windows/after-passing-last-ice-window";
 import type { FortPassWindowHost } from "./windows/fort-pass-window-contracts";
+import { definitionFor } from "../state/card-server-lookup";
 
 export const POST_PASS_ICE_MOVE =
   "move_rezzed_ice_from_other_fort_to_innermost";
 
-function windowFor(host: FortPassWindowHost, id: CardInstanceId) {
-  return cardImplementationForDefinitionId(
-    host.cards.definitionFor(id).id,
-  )?.fortRunWindows?.find((window) => window.kind === POST_PASS_ICE_MOVE);
+/** Shared factual prerequisites, not an action or a strategic recommendation. */
+export function currentPostPassOtherFortIceMove(
+  state: GameState,
+  sourceId: CardInstanceId,
+) {
+  const context = afterPassingLastIceWindowContext(state);
+  const source = state.cardInstances[sourceId];
+  const window =
+    source &&
+    cardImplementationForDefinitionId(
+      source.definitionId,
+    )?.fortRunWindows?.find(
+      (candidate) => candidate.kind === POST_PASS_ICE_MOVE,
+    );
+  if (
+    !context ||
+    state.pendingChoice ||
+    !window ||
+    !context.server.root.includes(sourceId) ||
+    context.run.attackedServerId !== context.server.id ||
+    context.run.phase !== "movement" ||
+    context.run.successful ||
+    !canPayMaintenanceEntryCost(state, sourceId) ||
+    corpGeneralCreditAvailability(state) < window.costs[0].amount
+  )
+    return undefined;
+  const targets = state.corp.servers.flatMap((origin) =>
+    origin.id === context.server.id
+      ? []
+      : origin.ice.flatMap((iceId, sourceIceIndex) => {
+          const ice = state.cardInstances[iceId];
+          return ice &&
+            ice.controller === "corp" &&
+            ice.rezzed &&
+            !ice.maintenance &&
+            ice.zone.side === "corp" &&
+            ice.zone.zone === "serverIce" &&
+            ice.zone.serverId === origin.id &&
+            definitionFor(state, iceId).type === "ice"
+            ? [{ iceId, sourceIceIndex, origin }]
+            : [];
+        }),
+  );
+  return { context, window, targets };
 }
 
 /** Only a genuinely passed last ICE opens this pre-success window. */
@@ -35,65 +76,49 @@ export function buildPostPassOtherFortIceMoveActions(
     return [];
   const actions: LegalAction[] = [];
   for (const sourceId of server.root.slice().sort()) {
-    const window = windowFor(host, sourceId);
-    if (!window || !canPayMaintenanceEntryCost(host.state, sourceId)) continue;
+    const current = currentPostPassOtherFortIceMove(host.state, sourceId);
+    if (!current) continue;
+    const { window } = current;
     const creditCost = window.costs[0].amount;
-    if (corpGeneralCreditAvailability(host.state) < creditCost) continue;
-    for (const origin of host.state.corp.servers) {
-      if (origin.id === server.id) continue;
-      for (const [sourceIceIndex, iceId] of origin.ice.entries()) {
-        const ice = host.state.cardInstances[iceId];
-        if (
-          !ice ||
-          ice.controller !== "corp" ||
-          !ice.rezzed ||
-          ice.maintenance ||
-          ice.zone.side !== "corp" ||
-          ice.zone.zone !== "serverIce" ||
-          ice.zone.serverId !== origin.id ||
-          host.cards.definitionFor(iceId).type !== "ice"
-        )
-          continue;
-        const definition = host.cards.definitionFor(sourceId);
-        const abilityId = canonicalCapabilityId(
-          definition.id,
-          window.capabilityKey,
-        );
-        actions.push(
-          buildLegalAction(
-            host.state,
-            "corp",
-            "trigger_ability",
-            `${definition.title}: ${host.cards.definitionFor(iceId).title} nach ${server.label} verschieben`,
-            sourceId,
-            activatedAbilityLegalActionCosts(window, sourceId),
-            {
-              cardId: sourceId,
-              targetCardId: iceId,
-              sourceDefinitionId: definition.id,
-              sourceServerId: origin.id,
-              targetServerId: server.id,
-              serverId: server.id,
-              sourceIceIndex,
-              targetIceIndex: 0,
-              passedIceId,
-              runId: run.runId,
-              fortRunWindowAbility: POST_PASS_ICE_MOVE,
-              creditCost,
-              cardImplementationCapabilityBindingKind:
-                "card_spec_capability_key",
-              cardImplementationAbilityId: abilityId,
-              cardImplementationAbilityKey: window.capabilityKey,
+    for (const { origin, sourceIceIndex, iceId } of current.targets) {
+      const definition = host.cards.definitionFor(sourceId);
+      const abilityId = canonicalCapabilityId(
+        definition.id,
+        window.capabilityKey,
+      );
+      actions.push(
+        buildLegalAction(
+          host.state,
+          "corp",
+          "trigger_ability",
+          `${definition.title}: ${host.cards.definitionFor(iceId).title} nach ${server.label} verschieben`,
+          sourceId,
+          activatedAbilityLegalActionCosts(window, sourceId),
+          {
+            cardId: sourceId,
+            targetCardId: iceId,
+            sourceDefinitionId: definition.id,
+            sourceServerId: origin.id,
+            targetServerId: server.id,
+            serverId: server.id,
+            sourceIceIndex,
+            targetIceIndex: 0,
+            passedIceId,
+            runId: run.runId,
+            fortRunWindowAbility: POST_PASS_ICE_MOVE,
+            creditCost,
+            cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+            cardImplementationAbilityId: abilityId,
+            cardImplementationAbilityKey: window.capabilityKey,
+          },
+          {
+            abilityRef: {
+              sourceCardInstanceId: sourceId,
+              sourceAbilityId: abilityId,
             },
-            {
-              abilityRef: {
-                sourceCardInstanceId: sourceId,
-                sourceAbilityId: abilityId,
-              },
-            },
-          ),
-        );
-      }
+          },
+        ),
+      );
     }
   }
   return actions;
