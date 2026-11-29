@@ -210,6 +210,14 @@ Arrayhash und danach den gesamten Originalinputhash. Der Encoder verwendet
 diese Darstellung nur bei tatsächlich kleinerer UTF-8-Darstellung. Gespeicherte
 Originalinputs und die native Kartenauswahl bleiben unverändert.
 
+Auswahlmetadaten der Originale teilen ebenfalls ihre unveränderten Teilbäume.
+Kleine Quellenlabel- und Indexlisten sowie kompakte Metadatenobjekte bleiben
+vollständig als Hashobjekte gebunden, wenn ihre gesamte neue Payload samt
+Referenz bereits kleiner ist als der reine Referenzbaum. Auch skalare Werte
+können exakte aktuelle Own-Property-Pfade nutzen. Nicht verwendete spekulative
+Hashobjekte werden verworfen; große gemeinsam verwendete Fakten bleiben atomar
+teilbar.
+
 Normale Folgeaufträge erhalten die aktuelle unabhängig angenommene Leistung
 ihrer Abhängigkeiten. Vollständige verworfene technische Einreichungen gehören
 ausschließlich in deren unabhängige Leistungsabnahme; sie werden nicht als

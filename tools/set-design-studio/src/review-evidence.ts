@@ -332,10 +332,10 @@ export function buildReviewEvidence(
   // values are checked again through the reconstructed original input hash.
   const currentTrees = new Map<string, (string | number)[]>();
   function indexCurrent(value: unknown, path: (string | number)[]): void {
-    if (value === null || typeof value !== "object") return;
     const serialized = json(value, `currentInput.${path.join(".")}`);
     if (path.length && !currentTrees.has(serialized))
       currentTrees.set(serialized, path);
+    if (value === null || typeof value !== "object") return;
     for (const [key, child] of Object.entries(value))
       indexCurrent(child, [...path, Array.isArray(value) ? Number(key) : key]);
   }
@@ -381,7 +381,10 @@ export function buildReviewEvidence(
     const input = record(entry.input, "target.input");
     for (const field of granular) countArrayEntries(input[field]);
   }
-  function objectRef(value: unknown, location: string): EvidenceRef {
+  function objectRef(
+    value: unknown,
+    location: string,
+  ): Extract<EvidenceRef, { kind: "object" | "table" }> {
     const serialized = json(value, location);
     const table = recordTable(value, serialized);
     const payload = table ? json(table, location) : serialized;
@@ -453,6 +456,43 @@ export function buildReviewEvidence(
         }
       : objectRef(value, location);
   }
+  function usesHash(ref: EvidenceRef, hash: string): boolean {
+    if ("hash" in ref) return ref.hash === hash;
+    if (ref.kind === "record")
+      return Object.values(ref.fields).some((child) => usesHash(child, hash));
+    if (ref.kind === "array")
+      return ref.items.some((child) => usesHash(child, hash));
+    return ref.kind === "text" && usesHash(ref.middle, hash);
+  }
+  function costBoundedRef(
+    value: unknown,
+    location: string,
+    divide: () => EvidenceRef,
+  ): EvidenceRef {
+    const previous = new Set(Object.keys(evidence.objects));
+    const divided = divide();
+    const whole = objectRef(value, location);
+    const wholeCost =
+      Buffer.byteLength(JSON.stringify(whole)) +
+      (previous.has(whole.hash)
+        ? 0
+        : Buffer.byteLength(
+            JSON.stringify({ [whole.hash]: evidence.objects[whole.hash] }),
+          ) -
+          2 +
+          (previous.size ? 1 : 0));
+    // This lower bound excludes every new child payload. A whole value that
+    // already beats the bare reference tree is strictly smaller.
+    if (wholeCost < Buffer.byteLength(JSON.stringify(divided))) {
+      for (const key of Object.keys(evidence.objects))
+        if (!previous.has(key) && key !== whole.hash)
+          delete evidence.objects[key];
+      return whole;
+    }
+    if (!previous.has(whole.hash) && !usesHash(divided, whole.hash))
+      delete evidence.objects[whole.hash];
+    return divided;
+  }
   function granularRef(value: unknown, location: string): EvidenceRef {
     const path = currentTrees.get(json(value, location));
     if (path) return { kind: "current_path", path: [...path] };
@@ -470,15 +510,15 @@ export function buildReviewEvidence(
         );
       });
       if (!sharedEntries) return objectRef(value, location);
-      return {
+      return costBoundedRef(value, location, () => ({
         kind: "array",
         items: value.map((entry, index) =>
           wholeRef(entry, `${location}[${index}]`),
         ),
-      };
+      }));
     }
     if (isRecord(value))
-      return {
+      return costBoundedRef(value, location, () => ({
         kind: "record",
         fields: Object.fromEntries(
           Object.entries(value).map(([key, entry]) => [
@@ -486,7 +526,7 @@ export function buildReviewEvidence(
             granularRef(entry, `${location}.${key}`),
           ]),
         ),
-      };
+      }));
     return typeof value === "string"
       ? textRef(value, location)
       : objectRef(value, location);
