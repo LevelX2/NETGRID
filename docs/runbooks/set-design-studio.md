@@ -201,6 +201,30 @@ und `project.proposals`. Verweise gelten im jeweiligen Input einschließlich
 rekonstruierter Originalinputs. Kartentexte, Werte, Quellenhashes und
 historische Eingaben werden dabei nicht gekürzt oder überschrieben.
 
+Abnahmebelege können gleich aufgebaute ursprüngliche Objektlisten als
+`kind=table` referenzieren. Ein gehashter Feldbaum enthält die unveränderte
+Feldreihenfolge und gemeinsame Konstanten; jede Zeile enthält alle variierenden
+Werte einschließlich vollständiger Texte und Quellenauszüge. Der Decoder
+prüft vollständige eindeutige Spalten, jede Zeilenlänge, den ursprünglichen
+Arrayhash und danach den gesamten Originalinputhash. Der Encoder verwendet
+diese Darstellung nur bei tatsächlich kleinerer UTF-8-Darstellung. Gespeicherte
+Originalinputs und die native Kartenauswahl bleiben unverändert.
+
+Auswahlmetadaten der Originale teilen ebenfalls ihre unveränderten Teilbäume.
+Kleine Quellenlabel- und Indexlisten sowie kompakte Metadatenobjekte bleiben
+vollständig als Hashobjekte gebunden, wenn ihre gesamte neue Payload samt
+Referenz bereits kleiner ist als der reine Referenzbaum. Auch skalare Werte
+können exakte aktuelle Own-Property-Pfade nutzen. Nicht verwendete spekulative
+Hashobjekte werden verworfen; große gemeinsam verwendete Fakten bleiben atomar
+teilbar.
+
+Normale Folgeaufträge erhalten die aktuelle unabhängig angenommene Leistung
+ihrer Abhängigkeiten. Vollständige verworfene technische Einreichungen gehören
+ausschließlich in deren unabhängige Leistungsabnahme; sie werden nicht als
+Arbeitsinhalt an Fachprüfer oder Autoren weitergereicht. Alle Rohantworten,
+Einreichungsdiagnosen und früheren Originalinputs bleiben unverändert in der
+Datenbank und im jeweiligen Abnahmebeleg erhalten.
+
 Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
 unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
 Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
@@ -258,9 +282,14 @@ Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
 Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
 vollständige 60-Karten-Prüfung mit `max` am bisherigen einheitlichen
 15-Minuten-Fenster abbrach. Ihre fachlichen Prüfpflichten bleiben gleich.
-Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) erhalten
-ein begrenztes Fenster von 45 Minuten; alle anderen Einzelaufträge weiterhin
-15 Minuten. Das Fenster umfasst auch technische Wiedereinreichungen desselben
+Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) sowie
+die Balance- und Regelprüfung des gemeinsamen Vertrags (`balance-reviewer`
+oder `rules-editor`, `review`, genau das Ziel `set-rules`) erhalten ein
+begrenztes Fenster von 45 Minuten.
+Alle anderen Einzelaufträge behalten 15 Minuten, auch normale
+Karten-Balance- und Regelprüfungen sowie die Sprachprüfung des Vertrags.
+Die Rollenprofile und deren bereits angenommene Fachleistungen bleiben dabei unverändert.
+Das Fenster umfasst auch technische Wiedereinreichungen desselben
 Claims. Ein Ablauf erzeugt weiterhin `TASK_TIMEOUT`, erhält Originale und
 Teilnachweise und verlangt eine ausdrückliche Wiederholung.
 
@@ -277,7 +306,16 @@ den vollständigen Prüfbericht. Eine unabhängige Abnahme liefert einen knappen
 vollständigen Abnahmebericht mit konkreten Entscheidungsgründen, ohne die
 gesamte Fachprüfung erneut zu schreiben. DesignNotes dienen als vollständiges
 Designerbriefing für Funktion, Kosten, Kombinationen, Gegenspiel und offene
-Fragen; sie nehmen keine späteren Fachprüfberichte vorweg. Es gibt keine feste Wortzahl; alle Targets
+Fragen; sie nehmen keine späteren Fachprüfberichte vorweg. Die Anwendung
+validiert `summary` mit höchstens 40.000 Zeichen. Das an das SDK übergebene
+Generierungsschema enthält für dieses Berichtsfeld keine `maxLength`:
+Eine syntaktisch passende Feldlänge darf keinen vollständig abgeschlossenen
+Bericht ersetzen. Die Promptvorgabe bleibt begrenzt; eine zu lange Antwort
+wird nach Empfang sichtbar abgewiesen und für die bestehende technische
+Wiedereinreichung mit exakten Rohdaten und Verbrauch erhalten, niemals
+abgeschnitten oder automatisch angenommen. Alle übrigen Schemabindungen,
+insbesondere Claimpaare und `proposal.body`, bleiben unverändert.
+Es gibt keine feste Wortzahl; alle Targets
 und Prüfkriterien bleiben verbindlich. Höchstens vier Befunde und die
 24.000 Zeichen in `proposal.body` gelten weiterhin für SDK-Schema,
 Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme.
@@ -813,3 +851,68 @@ Originalfehler, Inputs und Outputs bleiben erhalten; es gibt weder eine
 Ergebnisannahme noch einen Retry dieses ersetzten Zweigs. Fehlende oder
 geänderte Belege sowie Fehler des tatsächlich geplanten Pflichtprüfers
 bleiben geschlossen gesperrt.
+
+Ein unabhängig zurückgegebener Koordinatorplan wird bei der normalen
+Überarbeitung als `returnedPlan` aus dem unveränderten SQL-Original erneut
+bereitgestellt. Task, Versuch, Input- und Ergebnishash sowie die tatsächliche
+unabhängige Leistungs- und Planrückgabe müssen übereinstimmen. Die frühere
+Leitungsbegründung ist ausschließlich historischer Auftragskontext;
+aktuelles `feedback` bleibt getrennt und es entsteht keine neue
+Retryfreigabe. Fehlende oder veränderte Originale sperren vor der nächsten
+Vergabe. Der gebundene Quellenleser stellt diese Originale vollständig
+bereit; der Worker liest sie am jeweils benötigten Quellenpfad.
+
+Eine ausdrückliche neue Studioleitungsentscheidung darf über `retry` mit
+`leadReason` auch einen noch ungeclaimten, unabhängig zurückgegebenen
+wartenden Koordinatorplan neu binden. Vorher werden dessen tatsächliche
+Original- und Readerbindungen geprüft. Der Versuchszähler, die Rückgabe und
+alle Originale bleiben erhalten; erst der nächste Claim erhöht den Versuch.
+Eine bereits wartende Leitungsbindung wird nicht überschrieben. Andere
+wartende oder laufende Aufgaben erhalten diese Ausnahme nicht.
+
+Der SDK-Prompt enthält einen Aufgabenbrief und verweist auf den vollständigen
+unveränderten AgentInput. Der Adapter materialisiert genau diesen Claim unter
+`data/local/set-design-studio/sdk-input-sources/<inputHash>.json`, validiert
+seinen Selbsthash und bindet die Dateibytes zusätzlich per SHA256. Bereits
+vorhandene abweichende Bytes werden nicht überschrieben. SQL-Input,
+Claimhash, Rohkorrekturen und innere Originalinputs bleiben unverändert.
+
+Der erforderliche lokale stdio-MCP-Server `netgrid_bound_input` kann nur
+diese eine beim Start gebundene Datei lesen. Er rekonstruiert und validiert
+die inneren Originalinputs deterministisch mit dem bestehenden
+Tabellen-/Referenzcodec. Die zwei Werkzeuge `describe_input` und `read_input`
+liefern den aktuellen Claim oder ausdrücklich gebundene `reviewOf`-Originale
+an exakten JSON-Pfaden. Jeder Abschnitt weist aktuelle und ursprüngliche
+Auftrags-/Inputidentität sowie seinen Hash aus. Containerindizes sind mit
+`nextStart` paginiert; Texte mit `nextOffset` in ausdrücklich benannten
+UTF-16-Codeeinheiten. Kein Inhalt wird still abgeschnitten.
+
+Der Worker prüft fachliche Leistung und Quellen. Hashberechnung und
+Originalrekonstruktion sind Aufgaben des deterministischen Quellenlesers.
+Dieser besitzt keine allgemeinen Datei-, Shell-, Schreib-, Ausführungs-
+oder Netzwerkwerkzeuge. Andere MCP-Server bleiben deaktiviert; der Adapter
+weist fremde Werkzeugaufrufe in jeder Streamphase zurück. Der ausführbare
+Quellenserver gehört zum Runtime-Fingerprint. Eine bereits automatisch
+gekürzte oder mit dem alten Transport gescheiterte Sitzung wird nach einer
+Reparatur nicht fortgesetzt: Ein ausdrücklicher Retry bindet einen neuen
+Versuch mit neuer Sitzung und erhält die Originale.
+
+Reine Autorenhinweise werden nur an strukturierte Autoren geroutet; deren
+Originalaufträge bleiben in der Abnahme vollständig lesbar. Die beobachtete
+SDK-Promptgrenze beträgt 1.048.576 Zeichen. Ein weiterhin zu großer
+Aufgabenbrief scheitert vor dem SDK-Turn mit `AGENT_INPUT_TOO_LARGE`; diese
+Zeichengrenze ist kein Nachweis, dass ein Input ins Modellkontextfenster passt.
+Dieser konkret bekannte Kapazitätsfehler hält ausschließlich den betroffenen
+Zweig und seine Nachfolger an. Unabhängige bereite Aufträge laufen weiter.
+Fehler an Transport-, Quellen- oder Inputbindung bleiben harte Stopps.
+
+Der SDK-Adapter gibt vor jedem weiteren Streamereignis eine tatsächliche
+Eventloop-Runde frei und beachtet dabei das Abbruchsignal.
+Bereits vom Iterator gelieferte Rohantworten und validierte SDK-Verbrauchsdaten
+werden vor dieser abbrechbaren Grenze gesichert; die fachliche Annahme und
+die Callbacks folgen weiterhin erst danach. Gepufferte
+SDK-Ereignisse können sonst ausschließlich über Microtasks abgearbeitet
+werden; synchrone Aktivitätsspeicherung verhindert dann rechtzeitige
+Heartbeat- und HTTP-Timer. Die Controller-Lease bleibt bei 15 Sekunden,
+sämtliche Aktivitätsereignisse werden gespeichert. Ein echter Leaseverlust
+bleibt ein Fencingfehler und erlaubt keine nachträgliche Ergebnisübernahme.

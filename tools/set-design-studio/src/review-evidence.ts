@@ -4,6 +4,7 @@ import { StudioError } from "./validation.ts";
 export type EvidenceRef =
   | { kind: "current_input"; field: string }
   | { kind: "object"; hash: string }
+  | { kind: "table"; hash: string }
   | { kind: "current_path"; path: (string | number)[] }
   | { kind: "record"; fields: Record<string, EvidenceRef> }
   | { kind: "array"; items: EvidenceRef[] }
@@ -29,6 +30,123 @@ type TargetInput = {
   inputHash: string;
   input: Record<string, unknown>;
 };
+
+type TableShape =
+  | { kind: "constant"; value: unknown }
+  | { kind: "column"; index: number }
+  | { kind: "record"; fields: [string, TableShape][] };
+
+/** Shares only exact field structure and constant JSON values, never facts. */
+function recordTable(value: unknown, serialized: string) {
+  if (!Array.isArray(value) || value.length < 2 || !value.every(isRecord))
+    return null;
+  const columns: unknown[][] = [];
+  function shape(values: unknown[]): TableShape {
+    const first = JSON.stringify(values[0]);
+    if (values.every((entry) => JSON.stringify(entry) === first))
+      return { kind: "constant", value: values[0] };
+    if (
+      values.every(isRecord) &&
+      values.every(
+        (entry) =>
+          JSON.stringify(Object.keys(entry)) ===
+          JSON.stringify(Object.keys(values[0] as Record<string, unknown>)),
+      )
+    )
+      return {
+        kind: "record",
+        fields: Object.keys(values[0] as Record<string, unknown>).map((key) => [
+          key,
+          shape(values.map((entry) => (entry as Record<string, unknown>)[key])),
+        ]),
+      };
+    const index = columns.length;
+    columns.push(values);
+    return { kind: "column", index };
+  }
+  const structure = shape(value);
+  const table = {
+    arrayHash: sha256(serialized),
+    shape: structure,
+    rows: value.map((_, index) => columns.map((column) => column[index])),
+  };
+  return Buffer.byteLength(JSON.stringify(table)) <
+    Buffer.byteLength(serialized)
+    ? table
+    : null;
+}
+
+function resolveTable(value: unknown, location: string): unknown[] {
+  const table = record(value, location);
+  exactKeys(table, ["arrayHash", "shape", "rows"], location);
+  if (!validHash(table.arrayHash) || !Array.isArray(table.rows))
+    failure("INVALID_TABLE", `${location}: Arraybindung oder Zeilen fehlen.`);
+  const columns = new Set<number>();
+  function inspect(value: unknown, where: string): TableShape {
+    const node = record(value, where);
+    if (node.kind === "constant") {
+      exactKeys(node, ["kind", "value"], where);
+      return { kind: "constant", value: node.value };
+    }
+    if (node.kind === "column") {
+      exactKeys(node, ["kind", "index"], where);
+      if (
+        !Number.isSafeInteger(node.index) ||
+        (node.index as number) < 0 ||
+        columns.has(node.index as number)
+      )
+        failure("INVALID_TABLE", `${where}: Spaltenbindung ist ungültig.`);
+      columns.add(node.index as number);
+      return { kind: "column", index: node.index as number };
+    }
+    if (node.kind === "record") {
+      exactKeys(node, ["kind", "fields"], where);
+      if (!Array.isArray(node.fields))
+        failure("INVALID_TABLE", `${where}: geordnete Feldbindungen fehlen.`);
+      const keys = new Set<string>();
+      return {
+        kind: "record",
+        fields: node.fields.map((entry, index) => {
+          if (
+            !Array.isArray(entry) ||
+            entry.length !== 2 ||
+            typeof entry[0] !== "string" ||
+            keys.has(entry[0])
+          )
+            failure("INVALID_TABLE", `${where}: Feldbindung ist ungültig.`);
+          keys.add(entry[0]);
+          return [entry[0], inspect(entry[1], `${where}.fields[${index}]`)];
+        }),
+      };
+    }
+    failure("INVALID_TABLE", `${where}: unbekannte Feldbindung.`);
+  }
+  const structure = inspect(table.shape, `${location}.shape`);
+  if ([...columns].some((index) => index >= columns.size))
+    failure("INVALID_TABLE", `${location}: Spalten sind nicht vollständig.`);
+  function expand(node: TableShape, row: unknown[]): unknown {
+    if (node.kind === "constant") return node.value;
+    if (node.kind === "column") return row[node.index];
+    return Object.fromEntries(
+      node.fields.map(([key, child]) => [key, expand(child, row)]),
+    );
+  }
+  const restored = table.rows.map((row, index) => {
+    if (!Array.isArray(row) || row.length !== columns.size)
+      failure(
+        "INVALID_TABLE",
+        `${location}.rows[${index}]: Zellen fehlen oder sind überzählig.`,
+      );
+    return expand(structure, row);
+  });
+  if (sha256(json(restored, location)) !== table.arrayHash)
+    failure(
+      "TABLE_HASH_MISMATCH",
+      `${location}: ursprüngliches Array wurde verändert.`,
+      409,
+    );
+  return restored;
+}
 
 function failure(code: string, message: string, status = 422): never {
   throw new StudioError(`REVIEW_EVIDENCE_${code}`, message, status);
@@ -214,10 +332,10 @@ export function buildReviewEvidence(
   // values are checked again through the reconstructed original input hash.
   const currentTrees = new Map<string, (string | number)[]>();
   function indexCurrent(value: unknown, path: (string | number)[]): void {
-    if (value === null || typeof value !== "object") return;
     const serialized = json(value, `currentInput.${path.join(".")}`);
     if (path.length && !currentTrees.has(serialized))
       currentTrees.set(serialized, path);
+    if (value === null || typeof value !== "object") return;
     for (const [key, child] of Object.entries(value))
       indexCurrent(child, [...path, Array.isArray(value) ? Number(key) : key]);
   }
@@ -263,12 +381,17 @@ export function buildReviewEvidence(
     const input = record(entry.input, "target.input");
     for (const field of granular) countArrayEntries(input[field]);
   }
-  function objectRef(value: unknown, location: string): EvidenceRef {
+  function objectRef(
+    value: unknown,
+    location: string,
+  ): Extract<EvidenceRef, { kind: "object" | "table" }> {
     const serialized = json(value, location);
-    const hash = sha256(serialized);
+    const table = recordTable(value, serialized);
+    const payload = table ? json(table, location) : serialized;
+    const hash = sha256(payload);
     if (
       Object.hasOwn(evidence.objects, hash) &&
-      json(evidence.objects[hash], `objects.${hash}`) !== serialized
+      json(evidence.objects[hash], `objects.${hash}`) !== payload
     )
       failure(
         "HASH_COLLISION",
@@ -276,8 +399,8 @@ export function buildReviewEvidence(
         409,
       );
     if (!Object.hasOwn(evidence.objects, hash))
-      evidence.objects[hash] = JSON.parse(serialized) as unknown;
-    return { kind: "object", hash };
+      evidence.objects[hash] = JSON.parse(payload) as unknown;
+    return { kind: table ? "table" : "object", hash };
   }
   function wholeRef(value: unknown, location: string): EvidenceRef {
     const path = currentTrees.get(json(value, location));
@@ -333,6 +456,43 @@ export function buildReviewEvidence(
         }
       : objectRef(value, location);
   }
+  function usesHash(ref: EvidenceRef, hash: string): boolean {
+    if ("hash" in ref) return ref.hash === hash;
+    if (ref.kind === "record")
+      return Object.values(ref.fields).some((child) => usesHash(child, hash));
+    if (ref.kind === "array")
+      return ref.items.some((child) => usesHash(child, hash));
+    return ref.kind === "text" && usesHash(ref.middle, hash);
+  }
+  function costBoundedRef(
+    value: unknown,
+    location: string,
+    divide: () => EvidenceRef,
+  ): EvidenceRef {
+    const previous = new Set(Object.keys(evidence.objects));
+    const divided = divide();
+    const whole = objectRef(value, location);
+    const wholeCost =
+      Buffer.byteLength(JSON.stringify(whole)) +
+      (previous.has(whole.hash)
+        ? 0
+        : Buffer.byteLength(
+            JSON.stringify({ [whole.hash]: evidence.objects[whole.hash] }),
+          ) -
+          2 +
+          (previous.size ? 1 : 0));
+    // This lower bound excludes every new child payload. A whole value that
+    // already beats the bare reference tree is strictly smaller.
+    if (wholeCost < Buffer.byteLength(JSON.stringify(divided))) {
+      for (const key of Object.keys(evidence.objects))
+        if (!previous.has(key) && key !== whole.hash)
+          delete evidence.objects[key];
+      return whole;
+    }
+    if (!previous.has(whole.hash) && !usesHash(divided, whole.hash))
+      delete evidence.objects[whole.hash];
+    return divided;
+  }
   function granularRef(value: unknown, location: string): EvidenceRef {
     const path = currentTrees.get(json(value, location));
     if (path) return { kind: "current_path", path: [...path] };
@@ -350,15 +510,15 @@ export function buildReviewEvidence(
         );
       });
       if (!sharedEntries) return objectRef(value, location);
-      return {
+      return costBoundedRef(value, location, () => ({
         kind: "array",
         items: value.map((entry, index) =>
           wholeRef(entry, `${location}[${index}]`),
         ),
-      };
+      }));
     }
     if (isRecord(value))
-      return {
+      return costBoundedRef(value, location, () => ({
         kind: "record",
         fields: Object.fromEntries(
           Object.entries(value).map(([key, entry]) => [
@@ -366,7 +526,7 @@ export function buildReviewEvidence(
             granularRef(entry, `${location}.${key}`),
           ]),
         ),
-      };
+      }));
     return typeof value === "string"
       ? textRef(value, location)
       : objectRef(value, location);
@@ -497,14 +657,16 @@ export function resolveReviewEvidence(
         value.slice(value.length - (reference.suffix as number))
       );
     }
-    if (reference.kind === "object") {
+    if (reference.kind === "object" || reference.kind === "table") {
       exactKeys(reference, ["kind", "hash"], location);
       if (!validHash(reference.hash) || !Object.hasOwn(objects, reference.hash))
         failure(
           "SOURCE_MISSING",
           `${location}: gebundenes ursprüngliches Reviewobjekt fehlt.`,
         );
-      return objects[reference.hash];
+      return reference.kind === "table"
+        ? resolveTable(objects[reference.hash], `${location}.table`)
+        : objects[reference.hash];
     }
     if (reference.kind === "array") {
       exactKeys(reference, ["kind", "items"], location);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   appendFileSync,
   existsSync,
@@ -28,13 +28,20 @@ import {
 } from "../src/execution.ts";
 import {
   CodexAdapter,
+  WorkerFailure,
   resultSchemaForInput,
   type AgentInput,
 } from "../src/adapter.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "../src/contracts.ts";
 import { protocolFor, type ProjectAgentContext } from "../src/workflow.ts";
-import { loadRoles, roleIds } from "../src/sources.ts";
-import { resultSchema, StudioError } from "../src/validation.ts";
+import { hash, loadRoles, roleIds, type SourceBundle } from "../src/sources.ts";
+import { StudioStore } from "../src/store.ts";
+import {
+  resultSchema,
+  StudioError,
+  validateResult,
+} from "../src/validation.ts";
+import { buildReviewEvidence } from "../src/review-evidence.ts";
 
 function fixture(t: TestContext) {
   const temporary = mkdtempSync(
@@ -532,7 +539,7 @@ const validAgentResult = {
   localizations: null,
 };
 function agentInput(): AgentInput {
-  return {
+  return boundAgentInput({
     inspirationCards: null,
     referenceCardIndex: null,
     referenceCardFacts: null,
@@ -569,7 +576,15 @@ function agentInput(): AgentInput {
     titles: null,
     dependencies: [],
     environment: null,
-  };
+  });
+}
+function boundAgentInput(input: AgentInput): AgentInput {
+  const bound = structuredClone(input);
+  bound.task.inputHash = "";
+  bound.task.inputHash = createHash("sha256")
+    .update(JSON.stringify(bound))
+    .digest("hex");
+  return bound;
 }
 function fakeThread(
   id: string,
@@ -619,23 +634,492 @@ function temporaryCodexHome(t: TestContext, home: string): void {
   });
 }
 
+test("Autoren und Fachprüfer erhalten denselben gebundenen Quellenzugriff statt Modell-Decodern", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  const schemaBefore = JSON.stringify(resultSchema);
+  for (const [role, review, resultEvidence] of [
+    ["coordinator", false, false],
+    ["rules-editor", false, false],
+    ["coordinator", true, false],
+    ["rules-editor", true, false],
+    ["coordinator", false, true],
+    ["rules-editor", true, true],
+  ] as const) {
+    const input = agentInput();
+    input.role = role;
+    input.project = {
+      taskKind: role === "coordinator" ? "planning" : "review",
+      protocol: protocolFor(role === "coordinator" ? "planning" : "review"),
+    } as ProjectAgentContext;
+    if (review) input.reviewEvidence = { targets: [], objects: {} };
+    if (resultEvidence)
+      input.dependencies = [
+        {
+          id: "source",
+          resultEvidence: { kind: "exact_stored_worker_result" },
+        },
+      ];
+    // A mention in ordinary prose is not a structured transport block.
+    input.feedback =
+      "reviewEvidence und resultEvidence sind gegebenenfalls gebundene Quellen.";
+    const id = randomUUID();
+    sessionFile(f, id, [turn("requested-model", "high")]);
+    let prompt = "";
+    t.mock.method(Codex.prototype, "startThread", () =>
+      fakeThread(id, true, (value) => {
+        prompt = String(value);
+      }),
+    );
+    await new CodexAdapter(f.repository).execute(
+      boundAgentInput(input),
+      null,
+      { session: () => {}, activity: () => {} },
+      new AbortController().signal,
+    );
+    assert.ok(prompt.includes("netgrid_bound_input"));
+    assert.ok(prompt.includes("describe_input/read_input"));
+    assert.ok(prompt.includes("sourceLinkedInput"));
+    assert.equal(prompt.includes("kind=text rekonstruiert"), false);
+    assert.equal(prompt.includes("sdkInputTransport"), false);
+    assert.equal(
+      prompt.includes("dependencies[].resultEvidence belegt"),
+      resultEvidence,
+      role,
+    );
+  }
+  assert.equal(JSON.stringify(resultSchema), schemaBefore);
+});
+
+for (const phase of [
+  "item.started",
+  "item.updated",
+  "item.completed",
+] as const) {
+  test(`SDK-Stream erlaubt nur die beiden gebundenen Quellenwerkzeuge: ${phase}`, async (t) => {
+    const f = fixture(t);
+    temporaryCodexHome(t, f.home);
+    const id = randomUUID();
+    sessionFile(f, id, [turn("requested-model", "high")]);
+    const ordinary = fakeThread(id);
+    t.mock.method(
+      Codex.prototype,
+      "startThread",
+      () =>
+        ({
+          async runStreamed(prompt: string, options: unknown) {
+            const base = await ordinary.runStreamed(prompt, options as never);
+            return {
+              events: (async function* () {
+                for (const tool of ["describe_input", "read_input"])
+                  yield {
+                    type: phase,
+                    item: {
+                      id: tool,
+                      type: "mcp_tool_call",
+                      server: "netgrid_bound_input",
+                      tool,
+                      arguments: {},
+                      status: "completed",
+                    },
+                  };
+                yield* base.events;
+              })(),
+            };
+          },
+        }) as unknown as Thread,
+    );
+    const result = await new CodexAdapter(f.repository).execute(
+      agentInput(),
+      null,
+      { session() {}, activity() {} },
+      new AbortController().signal,
+    );
+    assert.equal(result.result.verdict, "pass");
+  });
+
+  test(`SDK-Stream sperrt fremde Werkzeuge schon bei ${phase}`, async (t) => {
+    const f = fixture(t);
+    temporaryCodexHome(t, f.home);
+    for (const item of [
+      { type: "mcp_tool_call", server: "external", tool: "read_input" },
+      { type: "mcp_tool_call", server: "netgrid_bound_input", tool: "exec" },
+      { type: "command_execution" },
+      { type: "file_change" },
+      { type: "web_search" },
+    ]) {
+      t.mock.method(
+        Codex.prototype,
+        "startThread",
+        () =>
+          ({
+            async runStreamed() {
+              return {
+                events: (async function* () {
+                  yield { type: phase, item: { id: "forbidden", ...item } };
+                })(),
+              };
+            },
+          }) as unknown as Thread,
+      );
+      await assert.rejects(
+        new CodexAdapter(f.repository).execute(
+          agentInput(),
+          null,
+          { session() {}, activity() {} },
+          new AbortController().signal,
+        ),
+        { code: "UNEXPECTED_TOOL_USE" },
+      );
+    }
+  });
+}
+
+test("Drei gepufferte SDK-Quellenstreams lassen den echten 15-Sekunden-Lease rechtzeitig erneuern", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  const ids = Array.from({ length: 3 }, () => randomUUID());
+  for (const id of ids) sessionFile(f, id, [turn("requested-model", "high")]);
+  let clock = Date.parse("2026-11-28T09:00:00Z");
+  const source: SourceBundle = {
+    repository: f.repository,
+    framework: "Isolierte Streamprüfung.",
+    setBrief: {
+      title: "Streamprüfung",
+      body: "Nur technische Liveness.",
+      hash: hash("brief"),
+      sourcePath: "brief.md",
+    },
+    manifest: [],
+    titles: [],
+    cards: [],
+  };
+  const store = new StudioStore(
+    path.join(f.temporary, "stream.sqlite"),
+    source,
+    [
+      {
+        id: "studio-quality",
+        name: "Studioqualität",
+        description: "Technische Prüfung.",
+        instructions: "Prüfe den gelieferten Stand.",
+        skillPath: "fixture",
+        revision: hash("role"),
+        executable: true,
+        execution: {
+          model: "requested-model",
+          reasoningEffort: "high",
+          source: "fixture",
+        },
+      },
+    ],
+    { now: () => clock },
+  );
+  const command = (name: string, payload: Record<string, unknown> = {}) =>
+    store.command({
+      command: name,
+      payload,
+      idempotencyKey: randomUUID(),
+      expectedRevision: store.snapshot().revision,
+    } as Parameters<StudioStore["command"]>[0]);
+  command("create_run", {
+    name: "Gepufferter Quellenstream",
+    limits: { concurrency: 3, maxTasks: 10, maxMinutes: 20, tokenBudget: null },
+  });
+  for (let n = 0; n < 3; n++)
+    command("enqueue", {
+      roleId: "studio-quality",
+      cardId: null,
+      objective: `Technische Streamprüfung ${n}.`,
+    });
+  command("start");
+  const claims = Array.from({ length: 3 }, () => store.claim({ sources: [] })!);
+  assert.ok(claims.every(Boolean));
+  let activities = 0,
+    heartbeats = 0,
+    pumping = true;
+  let heartbeatError: unknown = null;
+  const heartbeat = () => {
+    if (!pumping) return;
+    try {
+      store.heartbeat();
+      heartbeats++;
+    } catch (error) {
+      heartbeatError = error;
+      return;
+    }
+  };
+  const heartbeatHandle = setInterval(heartbeat, 1);
+  let sdkStarts = 0;
+  t.mock.method(Codex.prototype, "startThread", () => {
+    const id = ids[sdkStarts++]!;
+    return {
+      async runStreamed() {
+        return {
+          events: (async function* () {
+            yield { type: "thread.started", thread_id: id };
+            yield { type: "turn.started" };
+            // The SDK can already have these events buffered: awaited iterator
+            // promises alone do not yield to Node's heartbeat/HTTP event loop.
+            for (let n = 0; n < 70; n++)
+              yield {
+                type: "item.started",
+                item: {
+                  id: `source-${n}`,
+                  type: "mcp_tool_call",
+                  server: "netgrid_bound_input",
+                  tool: "read_input",
+                  arguments: {},
+                  status: "in_progress",
+                },
+              };
+            yield {
+              type: "item.completed",
+              item: {
+                id: "answer",
+                type: "agent_message",
+                text: JSON.stringify(validAgentResult),
+              },
+            };
+            yield {
+              type: "turn.completed",
+              usage: {
+                input_tokens: 5,
+                cached_input_tokens: 0,
+                output_tokens: 3,
+                cache_write_input_tokens: 0,
+                reasoning_output_tokens: 0,
+              },
+            };
+          })(),
+        };
+      },
+    } as unknown as Thread;
+  });
+  try {
+    const outputs = await Promise.all(
+      claims.map((selected) =>
+        new CodexAdapter(f.repository).execute(
+          selected.input,
+          null,
+          {
+            session(value) {
+              store.updateWorker(
+                selected.task.id,
+                selected.task.attemptToken!,
+                "session",
+                value,
+              );
+            },
+            activity(message) {
+              if (message === "Aktivität: mcp_tool_call") {
+                clock += 100;
+                activities++;
+                // Scale the observed ~100ms persistence cost down for this test,
+                // while making the real 1ms heartbeat timer due during each callback.
+                const busyUntil = performance.now() + 2;
+                while (performance.now() < busyUntil) {
+                  /* intentional bounded synchronous work */
+                }
+              }
+              store.updateWorker(
+                selected.task.id,
+                selected.task.attemptToken!,
+                "activity",
+                message,
+              );
+            },
+          },
+          new AbortController().signal,
+        ),
+      ),
+    );
+    assert.ok(outputs.every((output) => output.result.verdict === "pass"));
+    assert.equal(activities, 210, "Keine Aktivität darf verworfen werden.");
+    assert.ok(
+      heartbeats > 1,
+      "Tatsächlich geplanter Heartbeat muss während des Bursts laufen.",
+    );
+    assert.equal(heartbeatError, null);
+    store.heartbeat();
+    assert.equal(
+      store.readMeta<{ expiresAt: number }>("owner")!.expiresAt - clock,
+      15_000,
+      "Die fachliche Leasegrenze bleibt unverändert.",
+    );
+  } finally {
+    pumping = false;
+    clearInterval(heartbeatHandle);
+    store.close();
+  }
+});
+
+test("Ein Abbruch stoppt auch einen schon gepufferten SDK-Quellenstream", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  const id = randomUUID();
+  sessionFile(f, id, [turn("requested-model", "high")]);
+  const abort = new AbortController(),
+    reason = new Error("Gezielter Streamabbruch");
+  let activities = 0;
+  t.mock.method(
+    Codex.prototype,
+    "startThread",
+    () =>
+      ({
+        async runStreamed() {
+          return {
+            events: (async function* () {
+              yield { type: "thread.started", thread_id: id };
+              for (let n = 0; n < 200; n++)
+                yield {
+                  type: "item.started",
+                  item: {
+                    id: `buffered-${n}`,
+                    type: "mcp_tool_call",
+                    server: "netgrid_bound_input",
+                    tool: "read_input",
+                    arguments: {},
+                    status: "in_progress",
+                  },
+                };
+            })(),
+          };
+        },
+      }) as unknown as Thread,
+  );
+  await assert.rejects(
+    new CodexAdapter(f.repository).execute(
+      agentInput(),
+      null,
+      {
+        session() {},
+        activity() {
+          if (++activities === 1) abort.abort(reason);
+        },
+      },
+      abort.signal,
+    ),
+    (error) => {
+      const cause = (error as Error).cause as Error;
+      return cause?.name === "AbortError" && cause.cause === reason;
+    },
+  );
+  assert.equal(activities, 1);
+});
+
 function boundReviewInput(): AgentInput {
   const input = agentInput();
   input.role = "review-acceptance";
   input.task.reviewOf = ["00aed783-3c60-4ae1-88f7-46f39b22087d"];
-  input.reviewEvidence = {
-    targets: [
-      {
-        taskId: input.task.reviewOf[0]!,
-        inputHash:
-          "2fff4cec2661b7eb4bed678e3513ec5e0fd7ced2e93985d3e1e29d8398d29feb",
-        sources: {},
-      },
-    ],
-    objects: {},
-  };
+  const source = agentInput();
+  source.task.id = input.task.reviewOf[0]!;
+  const original = boundAgentInput(source);
+  input.reviewEvidence = buildReviewEvidence({}, [
+    {
+      taskId: original.task.id,
+      inputHash: original.task.inputHash,
+      input: original,
+    },
+  ]);
   return input;
 }
+
+test("Vollständige Fachberichte dürfen die frühere Grenze überschreiten; die Anwendung validiert weiterhin begrenzt", () => {
+  for (const length of [10001, 40000]) {
+    const result = {
+      ...validAgentResult,
+      summary: "B".repeat(length - 1) + ".",
+    };
+    assert.equal(validateResult(result), result);
+  }
+  assert.throws(
+    () => validateResult({ ...validAgentResult, summary: "B".repeat(40001) }),
+    { code: "INVALID_WORKER_RESULT" },
+  );
+  assert.throws(() => validateResult({ ...validAgentResult, summary: "" }), {
+    code: "INVALID_WORKER_RESULT",
+  });
+});
+
+test("Das angebotene SDK-Schema begrenzt Berichte nicht während der Generierung und erhält alle übrigen Grenzen", async (t) => {
+  const f = fixture(t);
+  const id = randomUUID();
+  temporaryCodexHome(t, f.home);
+  sessionFile(f, id, [turn("requested-model", "high")]);
+  let outputSchema: unknown;
+  const result = {
+    ...validAgentResult,
+    summary: "Vollständiger Prüfpunkt. ".repeat(650) + "Abschließendes Urteil.",
+  };
+  t.mock.method(Codex.prototype, "startThread", () =>
+    fakeThread(
+      id,
+      true,
+      (_prompt, options) => {
+        outputSchema = options?.outputSchema;
+      },
+      result,
+    ),
+  );
+  const output = await new CodexAdapter(f.repository).execute(
+    agentInput(),
+    null,
+    { session() {}, activity() {} },
+    new AbortController().signal,
+  );
+  const expected = structuredClone(resultSchema) as Record<string, any>;
+  delete expected.properties.summary.maxLength;
+  expected.properties.reviewDecisions.maxItems = 0;
+  assert.deepEqual(outputSchema, expected);
+  assert.equal(resultSchema.properties.summary.maxLength, 40000);
+  assert.ok(result.summary.length > 10000);
+  assert.equal(output.rawResponse, JSON.stringify(result));
+  assert.equal(output.result.summary, result.summary);
+});
+
+test("Ein überlanger Bericht wird mit exakten Rohdaten und Verbrauch abgewiesen statt abgeschnitten", async (t) => {
+  const f = fixture(t);
+  const id = randomUUID();
+  temporaryCodexHome(t, f.home);
+  sessionFile(f, id, [turn("requested-model", "high")]);
+  const result = {
+    ...validAgentResult,
+    summary: "B".repeat(40000) + ".",
+  };
+  let offeredSchema: unknown;
+  t.mock.method(Codex.prototype, "startThread", () =>
+    fakeThread(
+      id,
+      true,
+      (_prompt, options) => {
+        offeredSchema = options?.outputSchema;
+      },
+      result,
+    ),
+  );
+  await assert.rejects(
+    new CodexAdapter(f.repository).execute(
+      agentInput(),
+      null,
+      { session() {}, activity() {} },
+      new AbortController().signal,
+    ),
+    (error: unknown) => {
+      assert.ok(error instanceof WorkerFailure);
+      assert.equal(error.code, "INVALID_WORKER_RESULT");
+      assert.equal(error.submission?.response, JSON.stringify(result));
+      assert.equal(error.submission?.execution?.model, "requested-model");
+      assert.deepEqual(error.observedUsage, {
+        usage: { input: 5, cached: 0, output: 3 },
+        source: "sdk_turn",
+        complete: true,
+      });
+      return true;
+    },
+  );
+  assert.ok(new Ajv().compile(offeredSchema as object)(result));
+});
 
 test("Das echte SDK-Outputschema bindet den Originalclaim und verhindert den beobachteten Einzeichen-Hashfehler", async (t) => {
   const f = fixture(t);
@@ -663,7 +1147,7 @@ test("Das echte SDK-Outputschema bindet den Originalclaim und verhindert den beo
     ),
   );
   const output = await new CodexAdapter(f.repository).execute(
-    input,
+    boundAgentInput(input),
     null,
     { session: () => {}, activity: () => {} },
     new AbortController().signal,
@@ -804,6 +1288,35 @@ test("Der echte Adapter setzt die gepinnten SDK-Optionen und liefert nur beobach
   });
 });
 
+test("Ein weiterhin zu großer vollständiger Transport scheitert vor jedem bezahlten SDK-Turn", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  const input = agentInput();
+  input.framework = "V".repeat(1_048_577);
+  let sdkTurns = 0;
+  t.mock.method(
+    Codex.prototype,
+    "startThread",
+    () =>
+      ({
+        async runStreamed() {
+          sdkTurns++;
+          throw Error("Unexpected SDK invocation");
+        },
+      }) as unknown as Thread,
+  );
+  await assert.rejects(
+    new CodexAdapter(f.repository).execute(
+      boundAgentInput(input),
+      null,
+      { session: () => {}, activity: () => {} },
+      new AbortController().signal,
+    ),
+    { code: "AGENT_INPUT_TOO_LARGE" },
+  );
+  assert.equal(sdkTurns, 0);
+});
+
 test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und knappe unabhängige Abnahme", async (t) => {
   const f = fixture(t);
   temporaryCodexHome(t, f.home);
@@ -834,7 +1347,7 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
       protocol: protocolFor(taskKind),
     } as ProjectAgentContext;
     await new CodexAdapter(f.repository).execute(
-      input,
+      boundAgentInput(input),
       null,
       { session: () => {}, activity: () => {} },
       new AbortController().signal,
@@ -868,13 +1381,13 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
     );
     assert.match(prompt, /proposal\.body enthält höchstens 24000 Zeichen/);
     assert.ok(!prompt.includes("1200 Wörtern"));
-    assert.match(prompt, /kind=text.*UTF-16-Codeeinheiten/);
+    assert.doesNotMatch(prompt, /kind=text.*UTF-16-Codeeinheiten/);
     assert.ok(!prompt.includes("die konkrete beantwortete Teilfrage"));
     if (author) {
       assert.match(prompt, /summary bietet nur eine knappe Orientierung/);
       assert.match(
         prompt,
-        /höchstens 10000 Zeichen; die Obergrenze ist kein Längenziel/,
+        /höchstens 40000 Zeichen; die Obergrenze ist kein Längenziel/,
       );
       assert.match(
         prompt,
@@ -919,13 +1432,13 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
     } else {
       assert.match(
         prompt,
-        /summary enthält den vollständigen auftragsgerechten Bericht mit höchstens 10000 Zeichen/,
+        /summary enthält den vollständigen auftragsgerechten Bericht mit höchstens 40000 Zeichen/,
       );
       assert.match(
         prompt,
         /Einzelprüfungen aller ausdrücklich beauftragten Targets und Kriterien/,
       );
-      assert.match(prompt, /harte Schemaobergrenze ist kein Längenziel/);
+      assert.match(prompt, /Validierungsobergrenze ist kein Längenziel/);
       assert.match(
         prompt,
         /6000–8000 Zeichen eine Schreiborientierung mit Abschlussreserve/,
@@ -987,12 +1500,16 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
       /erforderlichen engeren Zuschnitt und liefere blocked/,
     );
     assert.match(prompt, /Behaupte weder Vollständigkeit noch pass/);
-    assert.ok(
+    assert.equal(
       prompt.includes(
         "Ausdrücklich gebundene freie Slots dieses Gerüsts dürfen neu entworfen werden",
       ),
+      author,
     );
-    assert.ok(prompt.includes("neue unfreigegebene Slots sind nicht erlaubt"));
+    assert.equal(
+      prompt.includes("neue unfreigegebene Slots sind nicht erlaubt"),
+      author,
+    );
     if (taskKind === "design")
       assert.ok(
         prompt.includes(
@@ -1000,9 +1517,9 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
         ),
       );
   }
-  // This is a prompt allocation fix; the accepted schema limits stay unchanged.
+  // Building prompts must not mutate the application validation schema.
   assert.equal(JSON.stringify(resultSchema), schemaBefore);
-  assert.equal(resultSchema.properties.summary.maxLength, 10000);
+  assert.equal(resultSchema.properties.summary.maxLength, 40000);
   assert.equal(
     resultSchema.properties.proposal.anyOf[1]!.properties!.rationale.maxLength,
     4000,
