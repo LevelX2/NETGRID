@@ -262,6 +262,9 @@ describe("type-bound prevention development", () => {
     expect(
       runnerEffectsDamagePreventionTypes(AI_HINTS_BY_CARD.get(240)?.effects),
     ).toEqual(["core", "net"]);
+    expect(
+      runnerEffectsDamagePreventionTypes(AI_HINTS_BY_CARD.get(676)?.effects),
+    ).toEqual(["meat", "net"]);
     for (const hint of AI_HINTS_BY_CARD.values())
       expect(() =>
         runnerEffectsDamagePreventionTypes(hint.effects),

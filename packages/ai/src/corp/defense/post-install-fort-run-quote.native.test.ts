@@ -101,6 +101,39 @@ function withQuote(action: LegalAction, quote: unknown): LegalAction {
 }
 
 describe("bound native post-install fort facts", () => {
+  it("preserves negative strength on the actual after-install board", () => {
+    const { state, params } = fixture();
+    state.cardInstances[params.currentIce[0]!.instanceId]!.strengthModifier = -5;
+    const action = getLegalActions(state, "corp").find(
+      (offer) => offer.actionId === params.action.actionId,
+    )!;
+    const view = getPlayerView(state, "corp");
+    const read = readPostInstallFortRunQuote({
+      ...params,
+      action,
+      currentIce: view.servers.find((server) => server.id === "hq")!.ice,
+    });
+    expect(read.status).toBe("known");
+    if (read.status !== "known") throw new Error(JSON.stringify(read));
+    expect(read.quote.ice[0]!.strength).toBe(-4);
+    expect(read.quote.ice[0]!.effectiveRunQuote).toMatchObject({
+      effectiveStrength: -4,
+      encounterStrength: -4,
+    });
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!applied.ok) throw new Error(JSON.stringify(applied.error));
+    expect(
+      getPlayerView(applied.state, "corp").servers.find(
+        (server) => server.id === "hq",
+      )!.ice[0]!.effectiveRunQuote,
+    ).toEqual(read.quote.ice[0]!.effectiveRunQuote);
+  });
+
   it("reads Boreas at strength one on the actual after-install board", () => {
     const { state, params } = fixture();
     expect(params.currentIce[0]!.effectiveRunQuote!.effectiveStrength).toBe(3);

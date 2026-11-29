@@ -234,6 +234,9 @@ export function runnerEffectsDamagePreventionTypes(
     } else if (effect.target === "prevent.core_and_net_damage") {
       types.add("core");
       types.add("net");
+    } else if (effect.target === "prevent.meat_and_net_damage") {
+      types.add("meat");
+      types.add("net");
     } else if (
       effect.kind === "meat_damage_prevention" ||
       effect.target === "prevent.meat_damage" ||

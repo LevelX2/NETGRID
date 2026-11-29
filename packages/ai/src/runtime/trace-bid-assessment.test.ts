@@ -83,7 +83,13 @@ describe("Blind Trace bid assessment", () => {
       instanceId: "unrelated_ice",
       definitionId: trace.sourceDefinitionId,
       effectiveRunQuote: {
-        subroutines: [{ traceSuccessEffect: tag }] as Array<{
+        subroutines: [
+          {
+            type: "initiate_trace",
+            traceSuccessEffect: tag,
+          },
+        ] as Array<{
+          type: "initiate_trace";
           traceSuccessEffect: typeof tag | typeof damage;
         }>,
       },
@@ -95,9 +101,14 @@ describe("Blind Trace bid assessment", () => {
     expect(visibleTraceSuccessEffect(input, context)?.type).toBe(
       "end_run_trash_hardware_and_unpreventable_meat_damage",
     );
-    ice.effectiveRunQuote.subroutines.push({ traceSuccessEffect: damage });
-    trace.sourceSubroutineIndex = 1;
+    ice.effectiveRunQuote.subroutines.push({
+      type: "initiate_trace",
+      traceSuccessEffect: damage,
+    });
     trace.sourceCardInstanceId = "unrelated_ice";
+    trace.sourceSubroutineIndex = 0;
+    expect(visibleTraceSuccessEffect(input, context)).toEqual(tag);
+    trace.sourceSubroutineIndex = 1;
     expect(visibleTraceSuccessEffect(input, context)).toEqual(damage);
   });
 
