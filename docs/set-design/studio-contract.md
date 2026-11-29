@@ -222,6 +222,15 @@ Fachprüfungen und eine frische unabhängige Gesamtprüfung erforderlich.
 Bilder, Engineumsetzung, Partien und menschliche Rückmeldung bleiben eigene
 Stufen des übergeordneten Setauftrags.
 
+Die normale Codeanzeige liest den generierten CardSpec-Importindex und die
+aktiven Set-Specs aus `snapshot.sourceRepository`. Sie benötigt keine zweite
+Kartenliste und keine Native-/Peerarchive. Definition, Slot, aktuelle Quellbytes
+und gedruckte DE/EN-Felder werden getrennt von Prüfungen und gespielten Partien
+angezeigt. Vorhandene externe Nachweise behalten ihre eigene Fassung und
+Quellenbindung; Codepräsenz erzeugt weder Testzahlen noch neue Spielbelege.
+Der bestehende Live-Refresh liest diese Quelle jedes Mal neu, auch bei gleicher
+Set- und Datenbankrevision. „Oberfläche neu laden“ lädt zusätzlich die UI neu.
+
 Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart
 bleibt das Projekt pausiert, bis die Studioleitung es ausdrücklich
 fortsetzt. Fachliche Quellenänderungen werden getrennt von reinen

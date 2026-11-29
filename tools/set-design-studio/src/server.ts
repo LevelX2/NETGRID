@@ -15,6 +15,7 @@ import {
   externalCardEvidence,
 } from "./art-assets.ts";
 import { hash } from "./sources.ts";
+import { normalCardImplementations } from "./normal-card-implementations.ts";
 import {
   createStudioNetworkAccess,
   type StudioNetworkAccess,
@@ -30,7 +31,7 @@ export function createStudioServer(
     network?: StudioNetworkAccess;
   } = {},
 ) {
-  const repository = path.resolve(webDirectory, "../../..");
+  const runtimeRepository = path.resolve(webDirectory, "../../..");
   const artDirectory =
     options.artDirectory ??
     path.resolve(
@@ -40,7 +41,7 @@ export function createStudioServer(
   const evidenceFile =
     options.evidenceFile ??
     path.join(
-      repository,
+      runtimeRepository,
       "data/local/set-design-studio/external-card-evidence.json",
     );
   const network = options.network ?? createStudioNetworkAccess(port);
@@ -176,8 +177,31 @@ export function createStudioServer(
           json(
             response,
             200,
-            externalCardEvidence(evidenceFile, repository, (id) =>
-              controller.store.projects.getArtifactRevision(id),
+            externalCardEvidence(
+              evidenceFile,
+              controller.store.snapshot().sourceRepository,
+              (id) => controller.store.projects.getArtifactRevision(id),
+            ),
+          );
+          return;
+        }
+        if (
+          url.pathname === "/api/card-implementations" &&
+          request.method === "GET"
+        ) {
+          ensure(
+            !url.search,
+            "INVALID_IMPLEMENTATION_QUERY",
+            "Normale Karten werden ausschließlich aus dem Projektquellstand gelesen.",
+            400,
+          );
+          const snapshot = controller.store.snapshot();
+          json(
+            response,
+            200,
+            normalCardImplementations(
+              snapshot.sourceRepository,
+              snapshot.setProject?.artifacts ?? [],
             ),
           );
           return;

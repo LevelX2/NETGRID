@@ -105,7 +105,7 @@
   let proposalState = null;
   let cardResourcesPromise = null;
   let cardResources = Object.fromEntries(
-    ["artworks", "evidence", "proposals"].map((key) => [
+    ["artworks", "evidence", "proposals", "implementations"].map((key) => [
       key,
       { data: null, error: "Noch kein bestätigter Nachweis geladen." },
     ]),
@@ -1679,7 +1679,7 @@
         "info-line",
         current.counts.cards > 0
           ? "Diese Fassungen sind als Designentwurf übernommen. Spielbarkeit, Balance und Illustrationen benötigen eigene Nachweise."
-          : "Noch keine Kartenfassung wurde in den Setentwurf übernommen. Vorgelegte Vorschläge, experimentelle Umsetzungen und erste Partien werden getrennt nachgewiesen.",
+          : "Noch keine Kartenfassung wurde in den Setentwurf übernommen. Vorgelegte Vorschläge, normale Umsetzungen und gespielte Partien haben einen eigenen Stand.",
       ),
       controls,
       el(
@@ -1964,7 +1964,7 @@
           !Array.isArray(value.records)
         )
           throw new Error(
-            "Ungültiger Vertrag für experimentelle Kartennachweise.",
+            "Ungültiger Vertrag für gebundene Kartenprüfungen und Spielnachweise.",
           );
         for (const record of value.records) {
           if (
@@ -2029,11 +2029,42 @@
           throw new Error("Gespeicherte Vorschlagsbelege sind unvollständig.");
         return value;
       }),
+      request("/api/card-implementations").then((value) => {
+        if (
+          value?.schemaVersion !==
+            "netgrid.set-design-normal-implementations.v1" ||
+          !Array.isArray(value.records)
+        )
+          throw new Error(
+            "Ungültiger Vertrag für normale Kartenimplementierungen.",
+          );
+        const ids = new Set();
+        for (const record of value.records) {
+          if (
+            !/^card:mw-[cr]\d{2}$/.test(record.cardId) ||
+            ids.has(record.cardId) ||
+            record.setId !== "maintenance-window" ||
+            !Number.isSafeInteger(record.cardDefinitionId) ||
+            record.cardDefinitionId <= 0 ||
+            !/^[0-9a-f]{64}$/.test(record.artifactHash) ||
+            !/^[0-9a-f]{64}$/.test(record.specSHA256) ||
+            typeof record.artifactRevisionId !== "string" ||
+            typeof record.matchesPrintedDraft !== "boolean" ||
+            typeof record.matchesStudioReference !== "boolean"
+          )
+            throw new Error(
+              "Normale Kartenregistrierung oder Entwurfsbindung ist widersprüchlich.",
+            );
+          ids.add(record.cardId);
+        }
+        return value;
+      }),
     ]).then((results) => {
       for (const [index, key] of [
         "artworks",
         "evidence",
         "proposals",
+        "implementations",
       ].entries()) {
         const result = results[index];
         cardResources[key] =
@@ -2092,8 +2123,21 @@
           : "Regelprüfung: noch kein aktueller Nachweis",
       returned ? "text-warning" : "",
     );
+    const implementation = cardResources.implementations.data?.records.find(
+      (record) => record.cardId === cardId,
+    );
+    if (cardResources.implementations.error)
+      line("Normale Umsetzung nicht prüfbar", "text-warning");
+    else if (implementation)
+      line(
+        implementation.artifactHash === hash &&
+          implementation.matchesPrintedDraft
+          ? "Im normalen Set verfügbar"
+          : "Im normalen Set vorhanden · andere Entwurfsfassung",
+      );
+    else line("Normale Umsetzung: noch nicht vorhanden");
     if (cardResources.evidence.error)
-      line("Umsetzungs-/Spielnachweise nicht prüfbar", "text-warning");
+      line("Prüf-/Spielnachweise nicht prüfbar", "text-warning");
     else {
       const records = cardResources.evidence.data.records.filter(
         (r) => r.cardId === cardId,
@@ -2102,8 +2146,8 @@
         records.find((r) => r.artifactHash === hash) || records[0];
       if (evidence) {
         const prefix =
-          evidence.artifactHash === hash ? "" : "Frühere Fassung: ";
-        line(prefix + "Experimentell im Testset implementiert");
+          evidence.artifactHash === hash ? "Teststand: " : "Frühere Fassung: ";
+        line(prefix + "Nachweise einer Testumsetzung vorhanden");
         for (const [kind, label] of [
           ["engine", "Engine-Prüfungen"],
           ["ai", "KI-Prüfungen"],
@@ -2124,7 +2168,7 @@
               : "Partien: noch kein Nachweis"),
         );
       } else {
-        line("Experimentelle Umsetzung: noch kein Nachweis");
+        line("Technische Prüfungen: noch kein gebundener Nachweis");
         line("Erste Spieltests: noch kein Nachweis");
       }
     }
@@ -2215,10 +2259,49 @@
       artworkArea.append(grid);
     }
     if (context.kind === "tested") return;
+    const normal = cardResources.implementations.data?.records.find(
+      (record) => record.cardId === cardId,
+    );
+    const implementationSection = el(
+      "section",
+      "result-section",
+      el("h3", "", "Normale Umsetzung"),
+    );
+    if (cardResources.implementations.error)
+      implementationSection.append(
+        el("p", "form-error", cardResources.implementations.error),
+      );
+    else if (normal)
+      implementationSection.append(
+        el(
+          "p",
+          "info-line",
+          "Im normalen Set verfügbar · Katalog, Deckbau und Spiel",
+        ),
+        definitions([
+          ["Definition", String(normal.cardDefinitionId)],
+          [
+            "Entwurfsabgleich",
+            normal.artifactHash === revision?.hash && normal.matchesPrintedDraft
+              ? "Deutsche und englische Texte sowie gedruckte Werte stimmen überein."
+              : "Die normale Umsetzung und die angezeigte Entwurfsfassung weichen voneinander ab.",
+          ],
+        ]),
+        el(
+          "p",
+          "info-line",
+          "Codepräsenz ist kein Nachweis für bestandene Prüfungen oder gespielte Partien.",
+        ),
+      );
+    else
+      implementationSection.append(
+        el("p", "info-line", "Noch keine normale Umsetzung registriert."),
+      );
+    body.append(implementationSection);
     const section = el(
       "section",
       "result-section experimental-evidence",
-      el("h3", "", "Experimentelle Umsetzung und Nachweise"),
+      el("h3", "", "Prüfungen und Spielnachweise"),
     );
     if (cardResources.evidence.error)
       section.append(el("p", "form-error", cardResources.evidence.error));
@@ -2231,7 +2314,7 @@
           el(
             "p",
             "info-line",
-            "Für diese Karte liegen hier noch keine experimentellen Implementierungs- oder Spielnachweise vor.",
+            "Für diese Karte liegen hier noch keine gebundenen Prüfungs- oder Spielnachweise vor.",
           ),
         );
       for (const record of records) {
@@ -2241,13 +2324,13 @@
             "p",
             exact ? "info-line" : "review-note",
             exact
-              ? "Nachweise für genau diese Entwurfsfassung. Keine Set- oder Produktionsfreigabe."
+              ? "Die Prüfungen und Partien beziehen sich auf diese Entwurfsfassung und den unten benannten Teststand."
               : "Nachweise einer früheren Entwurfsfassung. Sie gelten nicht pauschal für den aktuellen Vorschlag oder die übrigen Setkarten.",
           ),
           definitions([
             [
-              "Experimentelle Umsetzung",
-              `Definition ${record.implementation.cardDefinitionId} · ausschließlich Testset`,
+              "Nachgewiesene Testumsetzung",
+              `Definition ${record.implementation.cardDefinitionId} · damaliger Testsetstand`,
             ],
             [
               "Technische Prüfungen",
@@ -2376,7 +2459,7 @@
       el(
         "p",
         "info-line",
-        `${num(snapshot.setProject.counts.cards)}/${num(snapshot.setProject.counts.slots)} übernommen zählt ausschließlich den kanonischen Setentwurf. Vorgelegte Entwürfe und experimentelle Umsetzungen haben einen eigenen Stand.`,
+        `${num(snapshot.setProject.counts.cards)}/${num(snapshot.setProject.counts.slots)} übernommen zählt ausschließlich den kanonischen Setentwurf. Vorgelegte Entwürfe, normale Umsetzungen und Prüfungen haben jeweils einen eigenen Stand.`,
       ),
       state.cards.length
         ? el(
@@ -2687,13 +2770,13 @@
         cardCollection === "accepted"
           ? setProjectPanel(false)
           : proposalCardsView(),
-        ...["artworks", "evidence"]
+        ...["artworks", "evidence", "implementations"]
           .filter((key) => cardResources[key].error)
           .map((key) =>
             el(
               "p",
               "form-error",
-              `${key === "artworks" ? "Bildnachweise" : "Experimentelle Nachweise"}: ${cardResources[key].error}`,
+              `${key === "artworks" ? "Bildnachweise" : key === "implementations" ? "Normale Umsetzung" : "Prüf-/Spielnachweise"}: ${cardResources[key].error}`,
             ),
           ),
       );

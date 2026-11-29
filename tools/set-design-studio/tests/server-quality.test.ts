@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { createHash, randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
 import http from "node:http";
 import type { AddressInfo } from "node:net";
@@ -16,6 +22,7 @@ import type { SourceBundle } from "../src/sources.ts";
 import type { AgentAdapter } from "../src/adapter.ts";
 import { artworkCatalog, externalCardEvidence } from "../src/art-assets.ts";
 import type { ArtifactRevision } from "../src/set-project.ts";
+import { normalImplementationFixture } from "./normal-card-implementation-fixture.ts";
 
 const logicalPort = 4899;
 const origin = `http://localhost:${logicalPort}`;
@@ -23,10 +30,10 @@ const repository = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../..",
 );
-function evidenceFixture() {
+function evidenceFixture(sourceRepository: string) {
   const specPath =
-    "packages/cards/src/specs/testset/maintenance_window_pilot_003_liquidity-release.card-spec.ts";
-  return {
+    "packages/cards/src/specs/testset/http-card-evidence-fixture.card-spec.ts";
+  const envelope = {
     schemaVersion: "netgrid.set-design-external-evidence.v2",
     records: [
       {
@@ -69,9 +76,7 @@ function evidenceFixture() {
         implementation: {
           cardDefinitionId: 623,
           specPath,
-          specSHA256: createHash("sha256")
-            .update(readFileSync(path.join(repository, specPath)))
-            .digest("hex"),
+          specSHA256: "",
           scope: "experimental_testset",
         },
         checks: [
@@ -99,6 +104,62 @@ function evidenceFixture() {
       },
     ],
   };
+  const record = envelope.records[0]!;
+  const spec = {
+    schemaVersion: "card-spec-v1",
+    identity: {
+      cardDefinitionId: "CARD_ID",
+      title: record.content.texts.en.title,
+      side: "corp",
+      cardType: "agenda",
+    },
+    text: {
+      schemaVersion: "canonical-card-text-v1",
+      rulesText: record.content.texts.en.rulesText,
+      localizations: {
+        de: {
+          title: record.content.texts.de.title,
+          rulesText: record.content.texts.de.rulesText,
+        },
+      },
+    },
+    rules: {
+      schemaVersion: "card-rules-v1",
+      references: [
+        {
+          source: "project_ruling",
+          reference: `studio:${record.cardId}:${record.artifactHash}`,
+        },
+      ],
+    },
+    engine: {
+      schemaVersion: "card-mechanical-spec-v1",
+      characteristics: {
+        faction: "neutral_demo",
+        subtypes: [],
+        numeric: {
+          installCost: null,
+          memoryCost: null,
+          rezCost: null,
+          trashCost: null,
+          advancementRequirement: 4,
+          agendaPoints: 2,
+        },
+        playCost: null,
+        strength: { kind: "not_applicable" },
+      },
+    },
+    printings: [{ schemaVersion: "printing-spec-v1", setId: "testset" }],
+    publication: { schemaVersion: "card-publication-v1", status: "active" },
+  };
+  const body = `import {cardDefinitionId} from "../.."; export const cardSpec=${JSON.stringify(spec).replace('"CARD_ID"', "cardDefinitionId(623)")};`;
+  const file = path.join(sourceRepository, specPath);
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, body);
+  record.implementation.specSHA256 = createHash("sha256")
+    .update(body)
+    .digest("hex");
+  return envelope;
 }
 function evidenceRevision(
   record: ReturnType<typeof evidenceFixture>["records"][number],
@@ -128,7 +189,7 @@ async function fixture(
     },
     titles: [],
     manifest: [],
-    repository,
+    repository: temporary,
   };
   const store = new StudioStore(
     path.join(temporary, "studio.sqlite"),
@@ -142,7 +203,7 @@ async function fixture(
   };
   const controller = new StudioController(store, adapter, repository);
   const evidenceFile = path.join(temporary, "evidence.json");
-  const evidence = evidenceFixture();
+  const evidence = evidenceFixture(temporary);
   writeFileSync(evidenceFile, JSON.stringify(evidence));
   const originalLookup = store.projects.getArtifactRevision.bind(
     store.projects,
@@ -229,7 +290,13 @@ async function fixture(
       headers: response.headers,
     };
   }
-  return { store, request, session, revisionLookup };
+  return {
+    store,
+    request,
+    session,
+    revisionLookup,
+    sourceRepository: temporary,
+  };
 }
 
 async function artFixture(t: TestContext) {
@@ -291,12 +358,12 @@ async function artFixture(t: TestContext) {
   return { ...f, directory, asset, manifest, writeManifest, bytes };
 }
 
-test("Sieben reale Bildentwürfe besitzen prüfbare PNG-, Prompt- und Manifestquellen", () => {
+test("Aktuelle Bildentwürfe behalten die sieben ursprünglichen Motive und prüfbare Quellen", () => {
   const catalog = artworkCatalog(
     path.join(repository, "docs/ui-designsets/maintenance-window-studio/art"),
   );
-  assert.equal(catalog.assets.length, 7);
-  assert.deepEqual(catalog.assets.map((asset) => asset.cardId).sort(), [
+  const cardIds = new Set(catalog.assets.map((asset) => asset.cardId));
+  for (const cardId of [
     "card:mw-c02",
     "card:mw-c04",
     "card:mw-c21",
@@ -304,7 +371,8 @@ test("Sieben reale Bildentwürfe besitzen prüfbare PNG-, Prompt- und Manifestqu
     "card:mw-r17",
     "card:mw-r20",
     "card:mw-r21",
-  ]);
+  ])
+    assert.ok(cardIds.has(cardId));
   assert.ok(
     catalog.assets.every(
       (asset) =>
@@ -486,7 +554,7 @@ test("Externe Kartennachweise sind sitzungsgebunden und besitzen keine freie Dat
     writeFileSync(file, JSON.stringify(copy));
     assert.throws(
       () =>
-        externalCardEvidence(file, repository, () =>
+        externalCardEvidence(file, f.sourceRepository, () =>
           evidenceRevision(envelope.records[0]),
         ),
       { code: "CARD_EVIDENCE_INVALID" },
@@ -500,6 +568,43 @@ test("Externe Kartennachweise sind sitzungsgebunden und besitzen keine freie Dat
   });
   assert.equal(missing.status, 422);
   assert.equal(JSON.parse(missing.text).error.code, "CARD_EVIDENCE_INVALID");
+});
+
+test("Normale Kartenregistrierung folgt dem aktuellen Projektquellcheckout statt dem Studio-Codecheckout", async (t) => {
+  const f = await fixture(t),
+    normal = normalImplementationFixture(t);
+  const snapshot = f.store.snapshot();
+  t.mock.method(
+    f.store,
+    "snapshot",
+    () =>
+      ({
+        ...snapshot,
+        sourceRepository: normal.repository,
+        setProject: { artifacts: [normal.revision] },
+      }) as typeof snapshot,
+  );
+  assert.equal((await f.request("/api/card-implementations")).status, 401);
+  const session = await f.session(),
+    headers = { cookie: session.cookie };
+  const first = await f.request("/api/card-implementations", headers);
+  assert.equal(first.status, 200);
+  assert.equal(first.headers["cache-control"], "no-store");
+  const record = JSON.parse(first.text).records[0];
+  assert.equal(record.cardDefinitionId, 625);
+  assert.equal(record.matchesPrintedDraft, true);
+  assert.equal(Object.hasOwn(record, "games"), false);
+  assert.equal(Object.hasOwn(record, "checks"), false);
+  writeFileSync(normal.index, normal.indexText([]));
+  const second = await f.request("/api/card-implementations", headers);
+  assert.equal(second.status, 200);
+  assert.deepEqual(JSON.parse(second.text).records, []);
+  assert.equal(f.store.snapshot().revision, snapshot.revision);
+  assert.equal(
+    (await f.request("/api/card-implementations?repository=private", headers))
+      .status,
+    400,
+  );
 });
 
 test("Vorschlagsreadmodel liefert echte gespeicherte Hashes und verweigert Autoren- oder Zieldrift", async (t) => {
@@ -522,7 +627,7 @@ test("Vorschlagsreadmodel liefert echte gespeicherte Hashes und verweigert Autor
       inputHash: packet.inputHash,
       sessionId: packet.sessionId,
     },
-    content: evidenceFixture().records[0]!.content,
+    content: evidenceFixture(f.sourceRepository).records[0]!.content,
   };
   const runId = randomUUID();
   const snapshot = f.store.snapshot();

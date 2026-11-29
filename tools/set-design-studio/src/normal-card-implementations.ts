@@ -1,0 +1,166 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import ts from "typescript";
+import type { ArtifactRevision } from "./set-project.ts";
+import { readPrintedCardSpecBinding } from "./reference-cards.ts";
+import { ensure } from "./validation.ts";
+
+const setId = "maintenance-window";
+const indexPath = "packages/cards/src/generated/card-spec-import-index.ts";
+type CurrentRevision = Pick<
+  ArtifactRevision,
+  "id" | "artifactId" | "hash" | "content"
+>;
+export type NormalCardImplementation = {
+  cardId: string;
+  artifactRevisionId: string;
+  artifactHash: string;
+  cardDefinitionId: number;
+  setId: typeof setId;
+  specPath: string;
+  specSHA256: string;
+  matchesPrintedDraft: boolean;
+  matchesStudioReference: boolean;
+};
+
+function valid(condition: unknown, message: string): asserts condition {
+  ensure(condition, "NORMAL_CARD_REGISTRATION_INVALID", message, 422);
+}
+function expression(node: ts.Expression): ts.Expression {
+  while (
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isParenthesizedExpression(node)
+  )
+    node = node.expression;
+  return node;
+}
+
+/** Uses the generated registry's own source references, never a second card list. */
+function registeredSources(repository: string) {
+  const source = ts.createSourceFile(
+    indexPath,
+    readFileSync(path.join(repository, indexPath), "utf8"),
+    ts.ScriptTarget.Latest,
+    true,
+  );
+  const declarations = source.statements.flatMap((statement) =>
+    ts.isVariableStatement(statement)
+      ? [...statement.declarationList.declarations]
+      : [],
+  );
+  const declaration = declarations.find(
+    (item) =>
+      ts.isIdentifier(item.name) &&
+      item.name.text === "GENERATED_CARD_SPEC_SOURCE_REFS",
+  );
+  valid(
+    declaration?.initializer,
+    "Der generierte CardSpec-Importindex enthält keine Quellenreferenzen.",
+  );
+  const list = expression(declaration.initializer);
+  valid(
+    ts.isArrayLiteralExpression(list),
+    "Die registrierten CardSpec-Quellen sind kein Literalarray.",
+  );
+  return list.elements.map((item) => {
+    valid(
+      ts.isObjectLiteralExpression(item),
+      "Ungültige registrierte CardSpec-Quelle.",
+    );
+    const fields = new Map<string, ts.Expression>();
+    for (const member of item.properties) {
+      valid(
+        ts.isPropertyAssignment(member) &&
+          (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)),
+        "CardSpec-Quellreferenzen müssen eindeutige Literalwerte besitzen.",
+      );
+      valid(!fields.has(member.name.text), "Doppelte CardSpec-Quellbindung.");
+      fields.set(member.name.text, member.initializer);
+    }
+    const id = fields.get("cardDefinitionId"),
+      file = fields.get("sourcePath");
+    valid(
+      fields.size === 2 &&
+        id &&
+        ts.isNumericLiteral(id) &&
+        file &&
+        ts.isStringLiteral(file),
+      "Definition-ID oder Quellpfad im Importindex ist nicht belegt.",
+    );
+    return { cardDefinitionId: Number(id.text), sourcePath: file.text };
+  });
+}
+
+/** Current code presence only. This endpoint makes no test or game claim. */
+export function normalCardImplementations(
+  repository: string,
+  revisions: readonly CurrentRevision[],
+) {
+  const records: NormalCardImplementation[] = [];
+  const slots = new Set<string>();
+  for (const ref of registeredSources(repository)) {
+    if (
+      !ref.sourcePath.startsWith("packages/cards/src/specs/maintenance-window/")
+    )
+      continue;
+    valid(
+      /^packages\/cards\/src\/specs\/maintenance-window\/[a-z0-9_-]+\.card-spec\.ts$/.test(
+        ref.sourcePath,
+      ),
+      "Ungültiger normaler CardSpec-Quellpfad.",
+    );
+    const bytes = readFileSync(path.join(repository, ref.sourcePath));
+    const printed = readPrintedCardSpecBinding(
+      new TextDecoder("utf-8", { fatal: true }).decode(bytes),
+      ref.sourcePath,
+      setId,
+    );
+    valid(
+      printed.cardDefinitionId === ref.cardDefinitionId,
+      "CardSpec und generierte Definition-ID stimmen nicht überein.",
+    );
+    const collector = printed.printings[0]?.collectorNumber;
+    valid(
+      collector && /^mw-[cr]\d{2}$/.test(collector.toLowerCase()),
+      `${ref.sourcePath}: eindeutige normale Slotbindung fehlt.`,
+    );
+    const cardId = `card:${collector.toLowerCase()}`;
+    valid(
+      !slots.has(cardId),
+      `Mehrere normale Implementierungen für ${cardId}.`,
+    );
+    slots.add(cardId);
+    const revision = revisions.find(
+      (revision) =>
+        revision.artifactId === cardId && revision.content.kind === "card",
+    );
+    if (!revision || revision.content.kind !== "card") continue;
+    records.push({
+      cardId,
+      artifactRevisionId: revision.id,
+      artifactHash: revision.hash,
+      cardDefinitionId: printed.cardDefinitionId,
+      setId,
+      specPath: ref.sourcePath,
+      specSHA256: createHash("sha256").update(bytes).digest("hex"),
+      matchesPrintedDraft:
+        printed.side === revision.content.side &&
+        printed.cardType === revision.content.cardType &&
+        isDeepStrictEqual(
+          printed.characteristics,
+          revision.content.characteristics,
+        ) &&
+        isDeepStrictEqual(printed.texts, revision.content.texts),
+      matchesStudioReference: printed.studioReferences.includes(
+        `studio:${cardId}:${revision.hash}`,
+      ),
+    });
+  }
+  return {
+    schemaVersion: "netgrid.set-design-normal-implementations.v1" as const,
+    records,
+  };
+}
