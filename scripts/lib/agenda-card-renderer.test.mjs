@@ -46,11 +46,17 @@ const expected = new Map([
   [426, "Projekt Babylon"],
   [427, "Sicherheitsnetz-Optimierung"],
   [428, "Sicherheitssäuberung"],
+  [429, "Einsatzgruppe Kali"],
+  [430, "Zweigniederlassung"],
+  [431, "Überlegene Netzbarrieren"],
   [432, "Tycho-Erweiterung"],
 ]);
 
 test("reviewed German agenda faces bind complete canonical text and original printed values", async () => {
+  assert.equal(skin.cards.length, 33);
+  assert.equal(skin.status, "complete_originalset_agendas_display_only");
   const modern = skin.cards.filter((card) => card.frameId === AGENDA_FRAME_ID);
+  assert.equal(modern.length, 33);
   assert.deepEqual(
     modern.map((card) => card.cardId),
     [...expected.keys()],

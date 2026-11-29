@@ -18,6 +18,21 @@ export const cardSpec = {
         actionLabel: "Strike Force Kali: 2 Meat Damage verursachen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Einsatzgruppe Kali",
+        rulesText:
+          "1 Aktion: Verursache beim Runner 2 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_damage",
+            ),
+            actionLabel: "Einsatzgruppe Kali: 2 Fleischschaden verursachen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
