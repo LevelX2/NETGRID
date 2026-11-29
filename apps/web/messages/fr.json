@@ -1924,6 +1924,7 @@
     "hiddenCard": "Carte cachée",
     "hidden": "Caché",
     "tapped": "Exploité",
+    "maintenance": "En maintenance",
     "currentIce": "Actuel ICE",
     "beingViewed": "La carte est actuellement en cours de visualisation",
     "targetIce": "Cible ICE : {target}",

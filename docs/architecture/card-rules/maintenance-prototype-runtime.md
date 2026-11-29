@@ -20,6 +20,12 @@ Trashentscheidung angeboten wird. `applyAction` erzeugt das Angebot erneut;
 der Resolver bindet Quelle, Ziel, Fort, Run, Breach, Eintrag, Version und Kosten.
 Der öffentliche Zustand `CardInstance.maintenance` ist unabhängig vom Rezstatus.
 
+Die Spieloberfläche zeigt den gelieferten Wartungszustand auf bekannten
+Kartenflächen beider Seiten als lokalisierten Badge. Verdeckte Karten,
+Vorschauen und Ablagestapel erhalten diesen Badge nicht. Eine angebotene
+`Cost.maintenanceSourceCardId` erscheint neben Aktionen und Credits als eigener
+Zustandskostenchip; die UI leitet daraus keine Regelentscheidung ab.
+
 Die Zahlung schaltet den passiven Beitrag aus. Erst anschließend entsteht ein
 aufgelöster `RunState.accessTrashContributions`-Eintrag mit dem vollständigen
 Quellbeitrag. `quoteAccessTrashCost` addiert ihn zu anderen Quellen; der Zustand

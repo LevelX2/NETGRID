@@ -7500,6 +7500,11 @@ select {
   background: color-mix(in srgb, var(--credit), var(--section-bg) 88%);
 }
 
+.costChip.maintenance {
+  border-color: color-mix(in srgb, var(--cue), var(--line) 34%);
+  background: color-mix(in srgb, var(--cue), var(--section-bg) 88%);
+}
+
 .costActionIcon {
   width: 11px;
   height: 11px;
@@ -9870,6 +9875,28 @@ section[data-testid="legal-actions"].cueHighlight {
   min-height: clamp(12px, 5.2cqw, 22px);
   padding: clamp(1px, 0.65cqw, 3px) clamp(4px, 2.2cqw, 8px);
   font-size: clamp(6px, 2.45cqw, 10px);
+}
+
+.cardTappedBadge.maintenance {
+  border-color: color-mix(in srgb, var(--cue), white 32%);
+  background: color-mix(in srgb, var(--cue), var(--section-bg) 82%);
+  color: var(--text);
+  text-shadow: none;
+}
+
+.cardTappedBadge.stacked {
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cardMaintenanceState {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cardMaintenanceState svg {
+  flex: 0 0 auto;
 }
 
 .lane .cardTappedBadge {

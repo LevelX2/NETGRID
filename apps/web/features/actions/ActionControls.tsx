@@ -7,6 +7,7 @@ import {
   Pause,
   Play,
   Route,
+  Wrench,
   X,
   Zap,
 } from "lucide-react";
@@ -14,7 +15,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { ButtonHTMLAttributes, CSSProperties } from "react";
 import type { LegalAction } from "../../lib/presented-player-view";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 import {
   actionConsumesClick,
   actionCostChips,
@@ -185,7 +186,18 @@ export function CostChips({
   displayCostChips?: CostChipView[] | undefined;
 }) {
   const t = useTranslations("Actions.controls");
-  const chips = displayCostChips ?? actionCostChips(action);
+  const locale = useLocale();
+  const actionChips = actionCostChips(action, locale);
+  const chips = displayCostChips
+    ? [
+        ...displayCostChips,
+        ...actionChips.filter(
+          (chip) =>
+            chip.kind === "maintenance" &&
+            !displayCostChips.some((display) => display.kind === "maintenance"),
+        ),
+      ]
+    : actionChips;
   if (chips.length === 0) return null;
   return (
     <span
@@ -208,6 +220,11 @@ export function CostChips({
                 key={`action-${index}`}
               />
             ))
+          ) : chip.kind === "maintenance" ? (
+            <>
+              <Wrench size={12} aria-hidden="true" />
+              {chip.label}
+            </>
           ) : (
             <>
               <span className="costCreditIcon" aria-hidden="true" />
