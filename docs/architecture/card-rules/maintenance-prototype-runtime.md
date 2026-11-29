@@ -1,11 +1,12 @@
-# Wartung: isolierter C22-Engine-Prototyp
+# Wartung: C22-Laufzeitvertrag
 
 Der aktive [Prototypvertrag v1](maintenance-prototype-contract-v1.json) bindet
 die unabhängig geprüfte C22-Fassung `a17be86c-38b8-4b04-84d2-ba6ea5c03082`
 mit Hash `e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd`.
-Seine Regeln M1–M10 gelten ausschließlich für diesen experimentellen
-Testset-Prototyp. Die globale Setbindung und das offene Studio-Vertragsissue
-bleiben unverändert. Andere Karten erhalten dadurch keine Wartungsmechanik.
+Seine Regeln M1–M10 führen die C22-Mechanik des normalen Zusatzsets
+`maintenance-window`. Der historische Vertragsbezeichner bleibt die konkrete
+Regelbindung; er erzeugt keine gesonderte Testset- oder Publikationssperre.
+Andere Karten erhalten dadurch keine Wartungsmechanik.
 
 `CardMechanicalDefinition.maintenance` führt den vollständigen mechanischen
 Reparatur- und Zugriffsschutzvertrag. CardSpec 626 bewahrt Header und DE/EN
@@ -44,12 +45,12 @@ Derez/Ortswechsel/Quellentfernung ist ausdrücklich eine Owner-Gegenprobe;
 dadurch wird keine zusätzliche Spieleraktion für diese Übergänge erfunden.
 Zusätzlich bleiben unbekannte Laufzeitbindungen und Hidden-Identitäten gesperrt.
 
-Die unabhängig angenommene Engine-Stufe allein belegt keine KI-Nutzung, keine Vollpartien, keine globale
-Wartungsannahme und keine Freischaltung des normalen Kartenpools. Runner-/ICE-
-Wartung, Kontrollwechsel und weitere Reparatur-/Wartungskarten brauchen einen
-eigenen beauftragten Opt-in samt passenden Nachweisen.
+Die Engine-Nachweise allein belegen keine Vollpartien oder allgemeine
+Kartenbalance. Weitere Wartungsformen werden in ihren generischen Ownern mit
+passenden inhaltlichen Tests ergänzt; normale Setverfügbarkeit verlangt keine
+zusätzliche Publikationszeremonie.
 
-Der getrennte experimentelle KI-Schnitt ergänzt private, geschlossene
+Der KI-Schnitt ergänzt private, geschlossene
 `LegalAction.corpMaintenanceAccessQuote`- und
 `LegalAction.corpMaintenancePreparationQuote`-Fakten. Der PublicOffer entfernt
 sie vollständig. Ambush bewertet den echten aktuellen Zugriff; Defense führt
@@ -63,19 +64,12 @@ Der davon unabhängige
 bedingte Preis verlangt keine Fort-Erreichbarkeit, aber einen vollständig
 geprüften Zahlungsweg und geschlossene Hintergrundformen.
 
-Die unabhängig angenommene P3-Stufe wurde mit ausdrücklich gesperrtem
-Testkatalog geprüft. Ihr gesonderter experimenteller Katalogabschluss ergänzt
-die tatsächliche Szenarioevidence und einen geschlossenen generischen
-Maintenance-Hinttranslator. Der endliche Zugriffszuschlag beschreibt den
-ersetzenden Beitrag, erzeugt aber keine Fähigkeit oder Aktion. Regeln,
-Zahlungen und Entscheidungen behalten ihre bisherigen Owner.
-
-Die normale Registry-/Katalog-/Hintverdrahtung wird zusätzlich ohne Mocks mit
-legalen 45-Karten-Decks geprüft. Der Spieltestadapter fügt ausschließlich die
-benannte Testkarte dem unveränderten normalen Format hinzu; der gewöhnliche
-Pool ohne Testset bleibt unverändert. Installation, Rez, aktuelle Wartung,
-Decline und bezahlte Reparatur erhalten eigene native Nachweise. Der begrenzte
-Vorbereitungsschnitt bleibt bei seinen ausdrücklichen unavailable-Grenzen.
+Die normale Registry-, Katalog-, Support- und Hintverdrahtung wird ohne Mocks
+mit legalen 45-Karten-Decks geprüft. Installation, Rez, aktuelle Wartung,
+Decline und bezahlte Reparatur besitzen eigene native Nachweise. Der begrenzte
+Vorbereitungsschnitt behält seine ausdrücklichen unavailable-Grenzen. Der
+generische Maintenance-Hinttranslator beschreibt den endlichen ersetzenden
+Zugriffszuschlag; er erzeugt keine Fähigkeit oder Aktion.
 
 Die private Vorbereitungsquote v6 enthält einen getrennten aktuellen
 Empfängernachweis samt Kostenbindung. Eine verifizierte leere Empfängerliste

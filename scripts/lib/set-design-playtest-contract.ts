@@ -591,8 +591,8 @@ export function validateAssignmentDecks(
       `${card.artifactId}/${card.revisionId}: expected one exact source revision`,
     );
     requireFact(
-      all[card.definitionId]?.setId === "testset",
-      "EXPERIMENT_SCOPE",
+      all[card.definitionId]?.statuses.playable === true,
+      "CARD_NOT_PLAYABLE",
       String(card.definitionId),
     );
     // Bind the implemented ID to the actual card-spec source, never a sibling spec.
@@ -618,7 +618,7 @@ export function validateAssignmentDecks(
       definition.cards.every((entry) => cardsById[entry.id]) &&
         cardsById[definition.identity],
       "EXPERIMENT_SCOPE",
-      `${key}: unknown or unnamed test card`,
+      `${key}: unknown card in assignment pool`,
     );
     const editable: EditableDeck = {
       deckId: definition.id,

@@ -1,0 +1,87 @@
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(643),
+    title: "Cover Your Tracks",
+    side: "runner",
+    cardType: "event",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText: "Remove up to 2 tags.",
+    localizations: {
+      de: {
+        title: "Spurenverwischung",
+        rulesText: "Entferne bis zu 2 Tags.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [
+      {
+        source: "card_text",
+        reference: "card:mw-r27",
+      },
+      {
+        source: "project_ruling",
+        reference:
+          "studio:card:mw-r27:730296489de4ec6394ca2b8469fe56ccbbc9edd25af437a2f18f4ad50179c94c",
+      },
+    ],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "neutral_demo",
+      subtypes: [],
+      numeric: {
+        installCost: null,
+        memoryCost: null,
+        rezCost: null,
+        trashCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: {
+        kind: "fixed",
+        credits: 1,
+      },
+      strength: {
+        kind: "not_applicable",
+      },
+    },
+    abilities: [
+      {
+        capabilityKey: capabilityKey("abilities_on_play_remove_tags"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "on_play",
+        costs: "printed",
+        effects: [
+          {
+            kind: "remove_tags",
+            recipient: "runner",
+            mode: "up_to_amount",
+            amount: 2,
+            visibility: "public",
+          },
+        ],
+      },
+    ],
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "maintenance_window_mw-r27",
+      setId: "maintenance-window",
+      collectorNumber: "MW-R27",
+      rarity: "common",
+    },
+  ],
+  publication: {
+    schemaVersion: "card-publication-v1",
+    status: "active",
+  },
+} satisfies CardSpec;

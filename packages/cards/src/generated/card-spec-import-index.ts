@@ -621,17 +621,39 @@ import { cardSpec as cardSpec616 } from "../specs/testset/v08_project_agenda.car
 import { cardSpec as cardSpec617 } from "../specs/testset/v08_steady_fracter.card-spec";
 import { cardSpec as cardSpec618 } from "../specs/testset/v08_wall_ice.card-spec";
 import { cardSpec as cardSpec619 } from "../specs/testset/v08_watchdog_ice.card-spec";
-import { cardSpec as cardSpec620 } from "../specs/testset/maintenance_window_pilot_001_lattice.card-spec";
-import { cardSpec as cardSpec621 } from "../specs/testset/maintenance_window_pilot_002_boreas.card-spec";
-import { cardSpec as cardSpec622 } from "../specs/testset/maintenance_window_pilot_003_liquidity-release.card-spec";
-import { cardSpec as cardSpec623 } from "../specs/testset/maintenance_window_pilot_004_pressure-valve.card-spec";
-import { cardSpec as cardSpec624 } from "../specs/testset/maintenance_window_pilot_005_service-retainer.card-spec";
-import { cardSpec as cardSpec625 } from "../specs/testset/maintenance_window_pilot_006_floodgate.card-spec";
+import { cardSpec as cardSpec620 } from "../specs/maintenance-window/mw_c06_boreas.card-spec";
+import { cardSpec as cardSpec621 } from "../specs/maintenance-window/mw_c21_pressure-valve.card-spec";
+import { cardSpec as cardSpec622 } from "../specs/maintenance-window/mw_r17_service-retainer.card-spec";
+import { cardSpec as cardSpec623 } from "../specs/maintenance-window/mw_c22_floodgate.card-spec";
+import { cardSpec as cardSpec624 } from "../specs/maintenance-window/mw_c26_bridge-funding.card-spec";
+import { cardSpec as cardSpec625 } from "../specs/maintenance-window/mw_c27_supply-requisition.card-spec";
+import { cardSpec as cardSpec626 } from "../specs/maintenance-window/mw_r01_lattice.card-spec";
+import { cardSpec as cardSpec627 } from "../specs/maintenance-window/mw_r02_wedge.card-spec";
+import { cardSpec as cardSpec628 } from "../specs/maintenance-window/mw_r03_fencer.card-spec";
+import { cardSpec as cardSpec629 } from "../specs/maintenance-window/mw_r25_project-settlement.card-spec";
+import { cardSpec as cardSpec630 } from "../specs/maintenance-window/mw_r26_data-delivery.card-spec";
+import { cardSpec as cardSpec631 } from "../specs/maintenance-window/mw_r18_night-desk.card-spec";
+import { cardSpec as cardSpec632 } from "../specs/maintenance-window/mw_c09_composite-wall.card-spec";
+import { cardSpec as cardSpec633 } from "../specs/maintenance-window/mw_c10_turnstile.card-spec";
+import { cardSpec as cardSpec634 } from "../specs/maintenance-window/mw_c17_bandwidth-exchange.card-spec";
+import { cardSpec as cardSpec635 } from "../specs/maintenance-window/mw_c02_liquidity-release.card-spec";
+import { cardSpec as cardSpec636 } from "../specs/maintenance-window/mw_c28_expansion-financing.card-spec";
+import { cardSpec as cardSpec637 } from "../specs/maintenance-window/mw_r12_memory-bank.card-spec";
+import { cardSpec as cardSpec638 } from "../specs/maintenance-window/mw_r14_reserve-compartment.card-spec";
+import { cardSpec as cardSpec639 } from "../specs/maintenance-window/mw_c07_sibyl.card-spec";
+import { cardSpec as cardSpec640 } from "../specs/maintenance-window/mw_r27_cover-your-tracks.card-spec";
+import { cardSpec as cardSpec641 } from "../specs/maintenance-window/mw_r16_phantom-transmitter.card-spec";
+import { cardSpec as cardSpec642 } from "../specs/maintenance-window/mw_c08_mongoose.card-spec";
+import { cardSpec as cardSpec643 } from "../specs/maintenance-window/mw_c04_restoration-blueprint.card-spec";
+import { cardSpec as cardSpec644 } from "../specs/maintenance-window/mw_r19_rig-doctor.card-spec";
+import { cardSpec as cardSpec645 } from "../specs/maintenance-window/mw_c05_generational-project.card-spec";
+import { cardSpec as cardSpec646 } from "../specs/maintenance-window/mw_c25_work-order.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
-import { setSpec as setSpec1 } from "../sets/originalset-v1.set-spec";
-import { setSpec as setSpec2 } from "../sets/proteus.set-spec";
-import { setSpec as setSpec3 } from "../sets/system.set-spec";
-import { setSpec as setSpec4 } from "../sets/testset.set-spec";
+import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
+import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
+import { setSpec as setSpec3 } from "../sets/proteus.set-spec";
+import { setSpec as setSpec4 } from "../sets/system.set-spec";
+import { setSpec as setSpec5 } from "../sets/testset.set-spec";
 
 export const GENERATED_CARD_SPECS = [
   cardSpec0,
@@ -1260,6 +1282,27 @@ export const GENERATED_CARD_SPECS = [
   cardSpec623,
   cardSpec624,
   cardSpec625,
+  cardSpec626,
+  cardSpec627,
+  cardSpec628,
+  cardSpec629,
+  cardSpec630,
+  cardSpec631,
+  cardSpec632,
+  cardSpec633,
+  cardSpec634,
+  cardSpec635,
+  cardSpec636,
+  cardSpec637,
+  cardSpec638,
+  cardSpec639,
+  cardSpec640,
+  cardSpec641,
+  cardSpec642,
+  cardSpec643,
+  cardSpec644,
+  cardSpec645,
+  cardSpec646,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4354,34 +4397,139 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
       "packages/cards/src/specs/testset/v08_watchdog_ice.card-spec.ts",
   },
   {
-    cardDefinitionId: 621,
-    sourcePath:
-      "packages/cards/src/specs/testset/maintenance_window_pilot_001_lattice.card-spec.ts",
-  },
-  {
     cardDefinitionId: 622,
     sourcePath:
-      "packages/cards/src/specs/testset/maintenance_window_pilot_002_boreas.card-spec.ts",
-  },
-  {
-    cardDefinitionId: 623,
-    sourcePath:
-      "packages/cards/src/specs/testset/maintenance_window_pilot_003_liquidity-release.card-spec.ts",
+      "packages/cards/src/specs/maintenance-window/mw_c06_boreas.card-spec.ts",
   },
   {
     cardDefinitionId: 624,
     sourcePath:
-      "packages/cards/src/specs/testset/maintenance_window_pilot_004_pressure-valve.card-spec.ts",
+      "packages/cards/src/specs/maintenance-window/mw_c21_pressure-valve.card-spec.ts",
   },
   {
     cardDefinitionId: 625,
     sourcePath:
-      "packages/cards/src/specs/testset/maintenance_window_pilot_005_service-retainer.card-spec.ts",
+      "packages/cards/src/specs/maintenance-window/mw_r17_service-retainer.card-spec.ts",
   },
   {
     cardDefinitionId: 626,
     sourcePath:
-      "packages/cards/src/specs/testset/maintenance_window_pilot_006_floodgate.card-spec.ts",
+      "packages/cards/src/specs/maintenance-window/mw_c22_floodgate.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 627,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c26_bridge-funding.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 628,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c27_supply-requisition.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 629,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r01_lattice.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 630,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r02_wedge.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 631,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r03_fencer.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 632,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r25_project-settlement.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 633,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r26_data-delivery.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 634,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r18_night-desk.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 635,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c09_composite-wall.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 636,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c10_turnstile.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 637,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c17_bandwidth-exchange.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 638,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c02_liquidity-release.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 639,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c28_expansion-financing.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 640,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r12_memory-bank.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 641,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r14_reserve-compartment.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 642,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c07_sibyl.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 643,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r27_cover-your-tracks.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 644,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r16_phantom-transmitter.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 645,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c08_mongoose.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 646,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c04_restoration-blueprint.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 647,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r19_rig-doctor.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 648,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c05_generational-project.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 649,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c25_work-order.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [
@@ -4390,4 +4538,5 @@ export const GENERATED_SET_SPECS = [
   setSpec2,
   setSpec3,
   setSpec4,
+  setSpec5,
 ] as const satisfies readonly SetSpec[];

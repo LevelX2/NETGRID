@@ -3509,6 +3509,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : {}),
     ...(maintenancePreparationQuote
       ? { corpMaintenancePreparationQuote: maintenancePreparationQuote }
+      : {}),
     ...(archivesInstallQuote
       ? { corpArchivesRootInstallQuote: archivesInstallQuote }
       : {}),

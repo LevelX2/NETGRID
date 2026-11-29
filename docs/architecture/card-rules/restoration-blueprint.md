@@ -91,7 +91,7 @@ wählt der Owner die angebotene Ablehnung; fehlen Bindungen, scheitert er sichtb
 
 ## Nachweise und Grenzen
 
-Die vorhandenen Native-Tests unter `tests/prototypes/restoration-blueprint/`
+Die vorhandenen Native-Tests unter `tests/maintenance-window/restoration-blueprint/`
 enthalten normale Wertung und echten
 Diebstahl, endliche/getrennte Quellen, Typ-/Timing-/Geldgrenzen, normale
 Regionkosten, Fortbelegung und Uniqueness, optionale Rez-Zweige, Source-/Quote-/
@@ -103,10 +103,10 @@ wird damit nicht als implementiert oder getestet ausgegeben.
 Kontrollierte Vorzustände verwenden echte GameState-Felder und werden validiert.
 Adversarielle Quellen-/Quote-/Actor-Manipulationen sind ausdrücklich Negativfälle;
 sie sind keine behaupteten natürlichen Spielereignisse. Der enge dauerhafte
-Typecheck erfasst alle Prototypdateien und ihre produktive Importclosure.
+Typecheck erfasst alle mechanischen Testdateien und ihre produktive Importclosure.
 
 Die Tests sind keine vollständigen Partien oder allgemeine Deckbalanceaussage.
 Nicht modellierte strategische Root-Funktionen sind oben ausdrücklich benannt.
-Die normale Setintegration übernimmt Root zentral; anschließend können reguläre
-Decks und Spieltests die Kartenqualität weiter prüfen. Dieser Auftrag verändert
+Die Karte gehört zum normalen Zusatzset `maintenance-window`; reguläre Decks
+und Spieltests können ihre Qualität weiter prüfen. Dieser Auftrag verändert
 keine Liveinstanz oder Spielregistry und erzeugt keine neue Illustration.
