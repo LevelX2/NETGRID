@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "All walls have +1 strength. When you score Superior Net Barriers, reveal as many walls as you wish. Then, gain [1] for each revealed or rezzed wall.",
+    localizations: {
+      de: {
+        title: "Überlegene Netzbarrieren",
+        rulesText:
+          "Alle Walls haben +1 Stärke.\n\nWenn du Überlegene Netzbarrieren wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
