@@ -366,6 +366,13 @@ export function executeOnPlayCardImplementationAbility(
           definition.id,
           input,
         ),
+      rezInstalledIceWithCreditReduction: (reduction) =>
+        deps.rezInstalledIceWithCreditReduction(
+          state,
+          legalAction,
+          cardId,
+          reduction,
+        ),
       replaceFortCardsFromHq: () =>
         deps.replaceFortCardsFromHq(state, legalAction, cardId, definition.id),
     },

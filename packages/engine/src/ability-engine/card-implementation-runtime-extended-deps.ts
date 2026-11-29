@@ -190,6 +190,12 @@ export type CardImplementationRuntimeExtendedDependencies = {
         | "rent_to_own_start_corp_turn";
     },
   ) => CardEffectHiddenInfoResult;
+  rezInstalledIceWithCreditReduction: (
+    state: GameState,
+    legalAction: LegalAction,
+    sourceCardId: CardInstanceId,
+    reduction: number,
+  ) => CardEffectHiddenInfoResult;
   replaceFortCardsFromHq: (
     state: GameState,
     legalAction: LegalAction,

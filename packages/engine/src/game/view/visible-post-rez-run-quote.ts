@@ -33,7 +33,7 @@ export function visibleCorpIcePostRezRunQuote(
   return projectCorpIcePostRezRunQuote(state, iceId, visibleIce, action);
 }
 
-function projectCorpIcePostRezRunQuote(
+export function projectCorpIcePostRezRunQuote(
   state: GameState,
   iceId: CardInstanceId,
   visibleIce: VisibleCard,
@@ -44,6 +44,7 @@ function projectCorpIcePostRezRunQuote(
     counterAmount: number;
     creditCost: number;
   },
+  paidOperationCreditCost?: number,
 ): VisibleCorpIcePostRezRunQuote | undefined {
   const source = state.cardInstances[iceId];
   const definitionId = visibleIce.definitionId;
@@ -87,18 +88,25 @@ function projectCorpIcePostRezRunQuote(
   const value = action?.payload?.variableRezValue;
   const exactVariableAction =
     variable?.kind === "x_strength" &&
-    action?.type === "rez_ice" &&
+    (action?.type === "rez_ice" ||
+      (action?.type === "play_operation" &&
+        paidOperationCreditCost !== undefined &&
+        action.payload?.operationRezEffect === true)) &&
     action.side === "corp" &&
-    action.source === iceId &&
+    (action.type === "rez_ice"
+      ? action.source === iceId
+      : action.payload?.targetCardId === iceId) &&
     action.expiresAtStateVersion === state.stateVersion &&
-    action.payload?.cardId === iceId &&
-    action.payload.variableRezKind === "x_strength" &&
+    (action.type === "rez_ice"
+      ? action.payload?.cardId === iceId
+      : action.payload?.targetCardId === iceId) &&
+    action.payload?.variableRezKind === "x_strength" &&
     typeof value === "number" &&
     Number.isSafeInteger(value) &&
     value >= variable.minValue &&
     value <= variable.maxValue &&
-    action.payload.effectiveStrengthAfterRez === value &&
-    action.payload.variableRezAdditionalCost ===
+    action.payload?.effectiveStrengthAfterRez === value &&
+    action.payload?.variableRezAdditionalCost ===
       value * variable.additionalCostPerValue;
   // Installation cost quotes bind alternate-subtype ICE to its explicit
   // no-surcharge base branch. This internal projection never chooses an
@@ -166,7 +174,9 @@ function projectCorpIcePostRezRunQuote(
     continuationState &&
     projectFixedCorpIcePostRezState(continuationState, iceId);
   const projectedStartingCredits =
-    state.corp.credits - (freeRez?.creditCost ?? 0);
+    state.corp.credits - (freeRez?.creditCost ?? paidOperationCreditCost ?? 0);
+  if (projectedState && paidOperationCreditCost !== undefined)
+    projectedState.corp = { ...state.corp, credits: projectedStartingCredits };
   if (projectedState && freeRez) {
     projectedState.corp = { ...state.corp, credits: projectedStartingCredits };
     addCardCounter(

@@ -1,4 +1,5 @@
 import { type GameState } from "@netgrid/shared";
+import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { rezCostForCard } from "../payment";
 import { definitionFor, mustServer } from "../state/card-server-lookup";
 import { drawCorpCards } from "../state/draw-random";
@@ -153,6 +154,16 @@ export function createPlayBoardRuntimeHosts(
             )
             .map(([cardId]) => cardId),
         rezCostForCard: (cardId) => rezCostForCard(state, cardId),
+        operationIceRezActions: (sourceCardId) =>
+          state.corp.servers.flatMap((server) =>
+            server.ice.flatMap((iceId) =>
+              buildCanonicalPaidIceRezActions(
+                deps.runRezWindowHostForState(state),
+                iceId,
+                { operationCreditReductionSourceCardId: sourceCardId },
+              ),
+            ),
+          ),
       },
       corp: {
         drawCorpCards: (amount, continuation) =>

@@ -57,6 +57,7 @@ import {
 import type { AiHintStructuredEffect } from "../hint-ontology";
 import { selectedBoundRunnerCoverageMultiSearchChoiceOptionIds } from "../runner/rig-coverage/coverage-multi-search-choice";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+import { selectedCorpScoreDrawOption } from "../corp/score/score-draw-choice";
 import type { ResidentPlanPortfolio } from "../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
 import type { RequiredCapabilityKind } from "../plans/tactical-plan-types";
@@ -1111,6 +1112,22 @@ export function selectedChoicesForDecision(
         currentPortfolio,
       ),
       "resident_corp_scored_agenda_free_rez",
+    );
+  }
+  if (
+    input.side === "corp" &&
+    choice.kind === "select_option" &&
+    choice.source.startsWith("scored_agenda.score_draw:")
+  ) {
+    return resolved(
+      selectedCorpScoreDrawOption(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "resident_corp_score_draw",
     );
   }
   if (

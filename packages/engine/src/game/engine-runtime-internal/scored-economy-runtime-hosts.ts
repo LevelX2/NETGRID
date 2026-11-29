@@ -18,7 +18,11 @@ import {
   mustInstance,
   mustServer,
 } from "../state/card-server-lookup";
-import { drawCorpCard, rollDeterministicDie } from "../state/draw-random";
+import {
+  drawCorpCard,
+  drawCorpCards,
+  rollDeterministicDie,
+} from "../state/draw-random";
 import { credits, loseAllCorpCredits, spendClick, spendCredits } from "../state/economy-mutation";
 import {
   addCardCounter,
@@ -768,6 +772,7 @@ export function createScoredEconomyRuntimeHosts(
       },
       draw: {
         drawCorpCard: () => drawCorpCard(state),
+        drawCorpCards: (amount) => drawCorpCards(state, amount),
       },
       choices: {
         startHqToNewRemoteInstallRez: (cardId) => {
