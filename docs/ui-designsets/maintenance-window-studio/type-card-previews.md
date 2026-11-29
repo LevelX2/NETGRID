@@ -15,8 +15,8 @@ Alle Proben bleiben Entwürfe; ein vollständiger Satz ist kein Nachweis guter
 Lesbarkeit oder fertiger Druckdaten.
 
 Mit `--normal-card-images` erzeugt derselbe Renderer vollständige normale
-Kartenbilder ohne Entwurfsfußzeile. Für die 35 normal implementierten Karten
-liegen 70 DE/EN-Bilder vor. Der Publisher
+Kartenbilder ohne Entwurfsfußzeile. Für die 37 normal implementierten Karten
+liegen 74 DE/EN-Bilder vor. Der Publisher
 `tools/set-design-studio/scripts/publish-normal-card-images.mjs` übernimmt
 diese Fassungen unter ihren normalen Printing-IDs. Die Oberfläche wählt die
 Bildsprache und skaliert nur das fertige PNG; Frame und Text werden nicht

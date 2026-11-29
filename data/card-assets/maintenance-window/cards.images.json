@@ -598,6 +598,40 @@
         "file": "generated-maintenance-window/maintenance_window_mw-c16-de-786b24b3f40c1ce5.png",
         "sha256": "786b24b3f40c1ce5f44a4fe870a39727bb0460a9a2bcea0d6b68e038d69cbc93"
       }
+    },
+    {
+      "cardId": 658,
+      "printingId": "maintenance_window_mw-c11",
+      "title": {
+        "de": "Argus",
+        "en": "Argus"
+      },
+      "artifactHash": "bbc6c6c444b7bdd229d69024482271e9903ab9cc140757ce370ad426da887352",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c11-en-868de0fd61a59749.png",
+        "sha256": "868de0fd61a5974991a1eda3ba018791faa5ddb85218228e92a812361eaa59e6"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c11-de-4e2684d57772d272.png",
+        "sha256": "4e2684d57772d272daa78f9b5fad9bb1acb1f2cd088308c08453f4d1ab7adfed"
+      }
+    },
+    {
+      "cardId": 659,
+      "printingId": "maintenance_window_mw-c12",
+      "title": {
+        "de": "Iris",
+        "en": "Iris"
+      },
+      "artifactHash": "bc271f328f3d6c22d6c9e748467efeed60f523b262b8d7e4b3e2618f109f63ae",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c12-en-ce68849be4e79da8.png",
+        "sha256": "ce68849be4e79da8e57338ab516dd377601c72d9cadb8561eda721a3fe261a92"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c12-de-75403ac61d7ae311.png",
+        "sha256": "75403ac61d7ae3117deb455cf7588637ee4f13f2f67a4e2d47c124e944f548dd"
+      }
     }
   ]
 }
