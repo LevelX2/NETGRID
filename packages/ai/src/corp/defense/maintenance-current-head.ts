@@ -9,6 +9,7 @@ import type { CorpCentralDefenseAllocation } from "./corp-central-defense-alloca
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { assessPostPassIceMoveDefense } from "./post-pass-ice-move-defense";
 
 export type MaintenanceReceiverSupport = Readonly<{
   actionId: string;
@@ -165,6 +166,112 @@ export function assessMaintenanceCurrentHead(
       fail();
     if (f.kind === "unknown") {
       unresolved = true;
+      continue;
+    }
+    if (f.kind === "fort_ice_install_and_postpass_move") {
+      const bound = supports.filter(
+        (support) =>
+          support.ownerModuleId === "corp.defend_servers" &&
+          support.stateVersion === q.stateVersion &&
+          support.serverId === q.targetServerId,
+      );
+      const currentInstallations = f.installTargets.map((target) => {
+        const card = input.playerView.own.gripOrHq.find(
+          (card) => card.instanceId === target.cardInstanceId,
+        );
+        const action = input.legalActions.find(
+          (action) =>
+            action.type === "install_card" &&
+            action.source === target.cardInstanceId &&
+            action.payload?.placement === "ice" &&
+            action.payload.serverId === q.targetServerId,
+        );
+        if (
+          !f.active ||
+          !card?.known ||
+          card.type !== "ice" ||
+          card.owner !== "corp" ||
+          card.controller !== "corp" ||
+          !action ||
+          !action.payload ||
+          action.side !== "corp" ||
+          action.timingPoint !== input.playerView.timingPoint ||
+          action.expiresAtStateVersion !== q.stateVersion ||
+          input.playerView.activeSide !== "corp" ||
+          input.playerView.timingPoint !== "corp_action.main" ||
+          input.playerView.run ||
+          input.playerView.own.clicks < 1 ||
+          action.payload.cardId !== target.cardInstanceId ||
+          action.payload.iceInstallTotalCost !== target.creditsWithSource ||
+          typeof action.payload.iceInstallReductionSourceDefinitionIds !==
+            "string" ||
+          !action.payload.iceInstallReductionSourceDefinitionIds
+            .split(",")
+            .includes(String(f.definitionId)) ||
+          action.costs.some(
+            (cost) =>
+              Object.keys(cost).some(
+                (key) => !["clicks", "credits"].includes(key),
+              ) ||
+              (cost.credits !== undefined &&
+                (!Number.isSafeInteger(cost.credits) || cost.credits < 0)) ||
+              (cost.clicks !== undefined &&
+                (!Number.isSafeInteger(cost.clicks) || cost.clicks < 0)),
+          ) ||
+          action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0) !==
+            1 ||
+          action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) !==
+            target.creditsWithSource
+        )
+          fail();
+        return { target, action: action! };
+      });
+      const currentMoves = f.postPassTargetIceIds.map((iceId) => {
+        const action = input.legalActions.find(
+          (action) =>
+            action.type === "trigger_ability" &&
+            action.source === f.cardInstanceId &&
+            action.payload?.fortRunWindowAbility ===
+              "move_rezzed_ice_from_other_fort_to_innermost" &&
+            action.payload.targetCardId === iceId &&
+            action.payload.targetServerId === q.targetServerId,
+        );
+        if (
+          !f.active ||
+          !action ||
+          action.side !== "corp" ||
+          action.expiresAtStateVersion !== q.stateVersion ||
+          action.timingPoint !== input.playerView.timingPoint
+        )
+          fail();
+        return action!;
+      });
+      // A passive saving needs an already admitted real installation; movement
+      // needs the existing current-run Defense assessment and its bound route.
+      // Neither an inactive receiver nor a future window creates current value.
+      const installationPurpose = currentInstallations.some(
+        ({ target, action }) =>
+          bound.some(
+            (support) =>
+              support.actionId === action.actionId &&
+              support.sourceCardInstanceId === target.cardInstanceId,
+          ) &&
+          input.playerView.own.clicks - q.currentCost!.clicks >= 1 &&
+          input.playerView.own.credits -
+            q.currentPreparationExpenses!.credits -
+            q.currentPreparationExpenses!.remainingRezCredits >=
+            target.creditsWithSource,
+      );
+      const movementPurpose = currentMoves.some(
+        (action) =>
+          bound.some(
+            (support) =>
+              support.actionId === action.actionId &&
+              support.sourceCardInstanceId === f.cardInstanceId,
+          ) && assessPostPassIceMoveDefense(input, action)?.productive === true,
+      );
+      if (installationPurpose || movementPurpose)
+        purposes.push(f.cardInstanceId);
       continue;
     }
     if (

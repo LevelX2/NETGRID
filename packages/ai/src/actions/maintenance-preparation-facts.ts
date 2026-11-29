@@ -32,7 +32,7 @@ const price = (v: unknown) =>
 const receiverFunction = (v: unknown): boolean => {
   if (!v || typeof v !== "object") return false;
   const f = v as Record<string, unknown>;
-  const ids = (a: unknown) =>
+  const ids = (a: unknown): a is string[] =>
     Array.isArray(a) && a.every(text) && new Set(a).size === a.length;
   return (
     closed(f, [
@@ -41,9 +41,11 @@ const receiverFunction = (v: unknown): boolean => {
       "active",
       ...(f.kind === "fort_ice_swap"
         ? ["kind", "unrezzedFortIceIds", "hqIceIds"]
-        : f.kind === "hosted_credit_income"
-          ? ["kind", "hostedCredits"]
-          : ["kind"]),
+        : f.kind === "fort_ice_install_and_postpass_move"
+          ? ["kind", "installTargets", "postPassTargetIceIds"]
+          : f.kind === "hosted_credit_income"
+            ? ["kind", "hostedCredits"]
+            : ["kind"]),
     ]) &&
     text(f.cardInstanceId) &&
     integer(f.definitionId) &&
@@ -53,7 +55,27 @@ const receiverFunction = (v: unknown): boolean => {
       (f.kind === "hosted_credit_income" && integer(f.hostedCredits)) ||
       (f.kind === "fort_ice_swap" &&
         ids(f.unrezzedFortIceIds) &&
-        ids(f.hqIceIds)))
+        ids(f.hqIceIds)) ||
+      (f.kind === "fort_ice_install_and_postpass_move" &&
+        ids(f.postPassTargetIceIds) &&
+        Array.isArray(f.installTargets) &&
+        f.installTargets.every(
+          (target: unknown) =>
+            closed(target, [
+              "cardInstanceId",
+              "creditsWithSource",
+              "creditsWithoutSource",
+            ]) &&
+            text(target.cardInstanceId) &&
+            integer(target.creditsWithSource) &&
+            integer(target.creditsWithoutSource) &&
+            target.creditsWithSource < target.creditsWithoutSource,
+        ) &&
+        new Set(f.installTargets.map((target) => target.cardInstanceId))
+          .size === f.installTargets.length &&
+        (f.active ||
+          (f.installTargets.length === 0 &&
+            f.postPassTargetIceIds.length === 0))))
   );
 };
 const frame = [
