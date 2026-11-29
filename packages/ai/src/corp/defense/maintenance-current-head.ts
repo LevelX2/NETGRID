@@ -10,6 +10,7 @@ import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support"
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { assessPostPassIceMoveDefense } from "./post-pass-ice-move-defense";
+import { assessCorpPaidEncounterDefense } from "./corp-paid-encounter-defense";
 
 export type MaintenanceReceiverSupport = Readonly<{
   actionId: string;
@@ -166,6 +167,42 @@ export function assessMaintenanceCurrentHead(
       fail();
     if (f.kind === "unknown") {
       unresolved = true;
+      continue;
+    }
+    if (f.kind === "encounter_ice_strength_response") {
+      const actions = input.legalActions.filter(
+        (action) =>
+          action.source === f.cardInstanceId &&
+          action.type === "activated_card_ability",
+      );
+      if (
+        !same(
+          f.actionIds,
+          actions.map((action) => action.actionId),
+        ) ||
+        (actions.length > 0 && !f.active) ||
+        actions.some(
+          (action) =>
+            action.side !== "corp" ||
+            action.timingPoint !== input.playerView.timingPoint ||
+            action.expiresAtStateVersion !== q.stateVersion ||
+            action.abilityRef?.sourceCardInstanceId !== f.cardInstanceId,
+        )
+      )
+        fail();
+      const purposeful = actions.some(
+        (action) =>
+          supports.some(
+            (support) =>
+              support.ownerModuleId === "corp.defend_servers" &&
+              support.stateVersion === q.stateVersion &&
+              support.serverId === q.targetServerId &&
+              support.sourceCardInstanceId === f.cardInstanceId &&
+              support.actionId === action.actionId,
+          ) &&
+          assessCorpPaidEncounterDefense(input, action)?.productive === true,
+      );
+      if (purposeful) purposes.push(f.cardInstanceId);
       continue;
     }
     if (f.kind === "fort_ice_install_and_postpass_move") {

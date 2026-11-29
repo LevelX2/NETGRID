@@ -41,17 +41,22 @@ const receiverFunction = (v: unknown): boolean => {
       "active",
       ...(f.kind === "fort_ice_swap"
         ? ["kind", "unrezzedFortIceIds", "hqIceIds"]
-        : f.kind === "fort_ice_install_and_postpass_move"
-          ? ["kind", "installTargets", "postPassTargetIceIds"]
-          : f.kind === "hosted_credit_income"
-            ? ["kind", "hostedCredits"]
-            : ["kind"]),
+        : f.kind === "encounter_ice_strength_response"
+          ? ["kind", "actionIds"]
+          : f.kind === "fort_ice_install_and_postpass_move"
+            ? ["kind", "installTargets", "postPassTargetIceIds"]
+            : f.kind === "hosted_credit_income"
+              ? ["kind", "hostedCredits"]
+              : ["kind"]),
     ]) &&
     text(f.cardInstanceId) &&
     integer(f.definitionId) &&
     f.definitionId > 0 &&
     typeof f.active === "boolean" &&
     (f.kind === "unknown" ||
+      (f.kind === "encounter_ice_strength_response" &&
+        ids(f.actionIds) &&
+        (f.active || f.actionIds.length === 0)) ||
       (f.kind === "hosted_credit_income" && integer(f.hostedCredits)) ||
       (f.kind === "fort_ice_swap" &&
         ids(f.unrezzedFortIceIds) &&
