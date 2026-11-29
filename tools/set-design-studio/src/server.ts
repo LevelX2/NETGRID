@@ -16,6 +16,7 @@ import {
 } from "./art-assets.ts";
 import { hash } from "./sources.ts";
 import { normalCardImplementations } from "./normal-card-implementations.ts";
+import { cardPreviewBytes, cardPreviewCatalog } from "./card-preview-assets.ts";
 import {
   createStudioNetworkAccess,
   type StudioNetworkAccess,
@@ -27,6 +28,7 @@ export function createStudioServer(
   port: number,
   options: {
     artDirectory?: string;
+    cardPreviewDirectory?: string;
     evidenceFile?: string;
     network?: StudioNetworkAccess;
   } = {},
@@ -45,6 +47,9 @@ export function createStudioServer(
       "data/local/set-design-studio/external-card-evidence.json",
     );
   const network = options.network ?? createStudioNetworkAccess(port);
+  const cardPreviewDirectory =
+    options.cardPreviewDirectory ??
+    path.join(runtimeRepository, "data/local/set-design-studio/card-previews");
   const sessions = new Map<string, string>();
   const clients = new Set<ServerResponse>();
   let lastRevision = -1;
@@ -165,6 +170,16 @@ export function createStudioServer(
         }
         if (url.pathname === "/api/artworks" && request.method === "GET") {
           json(response, 200, artworkCatalog(artDirectory));
+          return;
+        }
+        if (url.pathname === "/api/card-previews" && request.method === "GET") {
+          ensure(
+            !url.search,
+            "CARD_PREVIEW_ROUTE_INVALID",
+            "Kartenproben werden aus dem bestehenden Probenverzeichnis gelesen.",
+            400,
+          );
+          json(response, 200, cardPreviewCatalog(cardPreviewDirectory));
           return;
         }
         if (url.pathname === "/api/card-evidence" && request.method === "GET") {
@@ -288,6 +303,33 @@ export function createStudioServer(
               : [],
             proposals,
           });
+          return;
+        }
+        if (
+          url.pathname.startsWith("/api/card-previews/") &&
+          (request.method === "GET" || request.method === "HEAD")
+        ) {
+          const match =
+            /^\/api\/card-previews\/(mw-[cr]\d{2}-(?:de|en))\/([0-9a-f]{64})\.png$/.exec(
+              url.pathname,
+            );
+          ensure(
+            match && !url.search,
+            "CARD_PREVIEW_ROUTE_INVALID",
+            "Vollständige gebundene Kartenprobenadresse erforderlich.",
+            400,
+          );
+          const bytes = cardPreviewBytes(
+            cardPreviewDirectory,
+            match[1]!,
+            match[2]!,
+          );
+          response.writeHead(200, {
+            "Content-Type": "image/png",
+            "Content-Length": bytes.length,
+            "Cache-Control": "private, max-age=31536000, immutable",
+          });
+          response.end(request.method === "HEAD" ? undefined : bytes);
           return;
         }
         if (

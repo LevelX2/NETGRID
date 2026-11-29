@@ -37,6 +37,12 @@ Jeder Checkout verwendet seine eigene Datei
 Controllerlogs liegen daneben. Keine dieser Dateien wird versioniert.
 Der Starter verwendet ein verborgenes Fenster für Hintergrundprozesse.
 
+Vollständige deutsche und englische Kartenproben verwenden die vorhandenen
+zehn Typrahmen. Erzeugung, Bildfenster, Motivzuschnitte und offene Satzbefunde:
+[Typkartenproben](../ui-designsets/maintenance-window-studio/type-card-previews.md).
+Die Proben erscheinen im Kartendialog; sie ersetzen weder den aktuellen
+Kartentext noch technische Prüfungen oder Spielnachweise.
+
 ## Zugriff vom Handy im Heimnetz
 
 Der Starter unterstützt den ausdrücklich beauftragten LAN-Zugriff:

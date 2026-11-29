@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { crc32 } from "node:zlib";
 import { isDeepStrictEqual } from "node:util";
@@ -166,7 +166,7 @@ function manifest(directory: string): ArtAsset[] {
     return asset as ArtAsset;
   });
 }
-function png(bytes: Buffer): void {
+export function validateArtworkPng(bytes: Buffer): void {
   ensure(
     bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])),
     "ART_PNG_INVALID",
@@ -238,7 +238,7 @@ function verifiedBytes(directory: string, asset: ArtAsset): Buffer {
     "Bilddatei stimmt nicht mit ihrem Manifesthash überein.",
     409,
   );
-  png(bytes);
+  validateArtworkPng(bytes);
   try {
     const prompt = new TextDecoder("utf-8", { fatal: true }).decode(
       fileBytes(directory, asset.promptFile, 64000),
@@ -302,18 +302,32 @@ function verifyCatalogAsset(directory: string, asset: ArtAsset): void {
   );
   verifiedAssets.set(key, { binding, stamp: before });
 }
+function artworkCollections(directory: string): string[] {
+  const variants = path.join(directory, "type-variants");
+  return existsSync(path.join(variants, "manifest.json"))
+    ? [directory, variants]
+    : [directory];
+}
 export function artworkCatalog(directory: string) {
+  const ids = new Set<string>();
   return {
     schemaVersion,
     setId: "maintenance-window",
-    assets: manifest(directory).map((asset): Artwork => {
-      verifyCatalogAsset(directory, asset);
-      const { file: _file, promptFile: _prompt, ...metadata } = asset;
-      return {
-        ...metadata,
-        imageUrl: `/api/artworks/${asset.id}/${asset.sha256}.png`,
-      };
-    }),
+    assets: artworkCollections(directory).flatMap((collection) =>
+      manifest(collection).map((asset): Artwork => {
+        valid(
+          !ids.has(asset.id),
+          "Bildkennung ist über die vorhandenen Bildsammlungen nicht eindeutig.",
+        );
+        ids.add(asset.id);
+        verifyCatalogAsset(collection, asset);
+        const { file: _file, promptFile: _prompt, ...metadata } = asset;
+        return {
+          ...metadata,
+          imageUrl: `/api/artworks/${asset.id}/${asset.sha256}.png`,
+        };
+      }),
+    ),
   };
 }
 export function artworkBytes(
@@ -327,7 +341,16 @@ export function artworkBytes(
     "Bildkennung und vollständiger Bildhash erforderlich.",
     400,
   );
-  const asset = manifest(directory).find((entry) => entry.id === id);
+  const matches = artworkCollections(directory).flatMap((collection) =>
+    manifest(collection)
+      .filter((entry) => entry.id === id)
+      .map((asset) => ({ collection, asset })),
+  );
+  valid(
+    matches.length <= 1,
+    "Bildkennung ist über die vorhandenen Bildsammlungen nicht eindeutig.",
+  );
+  const asset = matches[0]?.asset;
   ensure(
     asset,
     "ART_NOT_FOUND",
@@ -340,7 +363,7 @@ export function artworkBytes(
     "Bildadresse gehört nicht zur gebundenen Manifestfassung.",
     409,
   );
-  return verifiedBytes(directory, asset);
+  return verifiedBytes(matches[0]!.collection, asset);
 }
 
 export type CardEvidenceGames = {

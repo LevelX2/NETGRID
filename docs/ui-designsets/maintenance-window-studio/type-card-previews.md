@@ -1,0 +1,136 @@
+# Wartungsfenster: vollständige Kartenproben
+
+Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
+`docs/ui-designsets/maintenance-window/frames.mjs`. Rahmen, Feldgeometrie und
+Außenformat bleiben erhalten. Der ältere Agenda-Renderer
+`localized/de/project-frame-v1` ist keine Vorlage für die anderen Typen.
+
+Der aktuelle kanonische Studioentwurf umfasst 60 Karten in Setfassung 8. Daraus
+entstehen 120 vollständige Proben, je eine deutsche und englische Fassung.
+Titel, Regeltext, gedruckte Werte, Untertypen, MU und Einzigartigkeit kommen
+aus den aktuellen Kartenartefakten. Die alten Pilottexte werden nicht benutzt.
+Alle Proben bleiben Entwürfe; ein vollständiger Satz ist kein Nachweis guter
+Lesbarkeit oder fertiger Druckdaten.
+
+## Typen und Bildfenster
+
+Außenformat für alle Typen: **63 × 88 mm**, Studienauflösung **756 × 1056 px**.
+Koordinaten und Maße der folgenden Tabelle sind Pixel dieser Studienauflösung.
+Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
+
+| Typvorlage | Karten | Bildfenster x/y · Breite × Höhe | Regelfeld x/y · Breite · Untergrenze | Gedruckte Zusatzfelder                      |
+| ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
+| Agenda     |      5 | 40/42 · 676 × 528               | 103/694 · 567 · 893                  | Entwicklungsbedarf, Agendapunkte            |
+| ICE        |     10 | 366/42 · 350 × 964              | 65/259 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
+| Node       |      5 | 40/42 · 676 × 528               | 72/694 · 606 · 940                   | Rezkosten, Trashkosten                      |
+| Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 940                   | Rezkosten, Trashkosten                      |
+| Operation  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
+| Programm   |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
+| Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 893                   | Installationskosten, MU, Untertypen, Stärke |
+| Hardware   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
+| Ressource  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
+| Prep       |      8 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
+
+ICE erhält den vorhandenen geteilten Hochkantaufbau mit Regeln links und
+Illustration rechts. Alle anderen Typen behalten Bild oben und Regeln unten.
+Die letzten Node-/Upgrade-Regelzeilen werden neben dem vorhandenen Trashfeld
+schmaler gesetzt, damit Text und Zahlenfeld sich nicht überdecken.
+
+## Motivzuschnitt
+
+Die 66 ursprünglichen Studioillustrationen haben jeweils 1448 × 1086 px. Das
+normale Bildfenster erhält beim mittigen Füllen etwa 96 % ihrer Breite. Das
+ICE-Fenster erhielte nur **27,2 %**: Ein beliebiger mittiger Ausschnitt ist dort
+keine tragfähige Bildentscheidung. Die obere Titelleiste überdeckt zudem einen
+Teil des Bildfensters; wichtige Gesichter gehören unter diese Überdeckung.
+
+| ICE-Slot                         | Gewählte Bildquelle                                   | Konkrete Motivprüfung im schmalen Fenster                                                                 |
+| -------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| C06 Boreas                       | ursprüngliches Querbild                               | Wind und durchgehende Eiswand bleiben erkennbar.                                                          |
+| C07 Sibyl                        | `type-variants/mw-c07-sibyl-portrait-v1.png`          | Gesicht, empfangende Hand sowie menschliche Zahlung mit Kapsel bleiben zusammen.                          |
+| C08 Mungo / Mongoose             | `type-variants/mw-c08-mongoose-portrait-v1.png`       | Kopf, Auge, greifende Pfote, Creditwafer und gebogener Schwanz bleiben sichtbar.                          |
+| C09 Verbundwall / Composite Wall | ursprüngliches Querbild                               | Das wiederholte Verbundplattenmotiv verträgt den schmalen Ausschnitt.                                     |
+| C10 Drehkreuz / Turnstile        | `type-variants/mw-c10-turnstile-portrait-v1.png`      | Hauptspindel, drei Dreharme und die Energielinie bleiben erkennbar.                                       |
+| C11 Argus                        | `type-variants/mw-c11-argus-portrait-v1.png`          | Hauptauge und mehrere verbundene Nebenaugen ersetzen den zuvor weitgehend leeren Hallenausschnitt.        |
+| C12 Iris                         | `type-variants/mw-c12-iris-portrait-v1.png`           | Vollständiger Irisring, Lamellenöffnung und unterer Antrieb passen hinein.                                |
+| C13 Waran / Monitor Lizard       | `type-variants/mw-c13-monitor-lizard-portrait-v1.png` | Kopf, Rückenpanzer, greifende Klauen und geschwungener Schwanz bleiben zusammen.                          |
+| C14 Schichtwall / Layered Wall   | ursprüngliches Querbild                               | Mehrere hintereinanderliegende Wand-/Energieschichten bleiben ablesbar.                                   |
+| C15 Tausendfüßer / Millipede     | `type-variants/mw-c15-millipede-portrait-v1.png`      | Kopf, nach innen gerichtete Antennen, viele Körpersegmente und berührter Datenanschluss bleiben zusammen. |
+
+Die sieben gezielten Hochkantvarianten bearbeiten die vorhandenen eigenen
+Motive. Sie erfinden keine Rahmen. Originale bleiben erhalten; die Prompts
+liegen neben den Varianten. Das bestehende Bildmanifest wird um diese
+Sammlung ergänzt, sodass rohe Illustration und vollständige Karte im selben
+Kartendialog sichtbar sind. Eine passende Komposition ist noch keine
+endgültige Bildauswahl.
+
+Bei C19, C20 und R11 überdeckt die Titelleiste Teile der Köpfe. Die
+Aktenhandlung beziehungsweise Hardware bleiben erkennbar; für die endgültige
+Bildauswahl sollte die Kopfposition unterhalb der Leiste liegen. Diese
+kleineren Satz-/Motivbefunde sind neben der offenen Textlesbarkeit zu beachten.
+
+## Satzbefund
+
+Das bisherige Regeltextminimum der Vorlagen beträgt **28 px**, entsprechend
+etwa **6,6 pt** bei 63 × 88 mm. **83 der 120 Sprachfassungen** passen innerhalb
+dieser bestehenden Größen. **37 Fassungen** benötigen einen kleineren
+Kompaktsatz. Dessen tatsächliche Größe und offener Lesbarkeitsbefund erscheinen
+am Bild im Studio. Kein Wort wird ausgelassen, keine Mechanik gekürzt und
+keine abweichende Übersetzung als Ersatz benutzt.
+
+| Slot | DE / EN in px        | Weiterer Bedarf                               |
+| ---- | -------------------- | --------------------------------------------- |
+| C04  | 21 / 24,5            | Regeltext redaktionell verkürzen              |
+| C11  | 21 / 21,5            | Regeltext redaktionell verkürzen              |
+| C12  | 26 / 27              | Satz und Text verdichten                      |
+| C18  | 14 / 15              | Vorrangig überarbeiten: nur etwa 3,3 / 3,5 pt |
+| C19  | 21 / 22              | Regeltext redaktionell verkürzen              |
+| C20  | 20 / 22              | Regeltext redaktionell verkürzen              |
+| C22  | 22 / 23              | Regeltext redaktionell verkürzen              |
+| C23  | 19 / 20              | Regeltext redaktionell verkürzen              |
+| C24  | 27,5 / mindestens 28 | Deutschen Satz prüfen                         |
+| C29  | 26 / 27              | Satz und Text verdichten                      |
+| R04  | 17 / 18              | Vorrangig überarbeiten: etwa 4,0 / 4,3 pt     |
+| R05  | 27 / 27              | Satz und Text verdichten                      |
+| R08  | 22,5 / 23            | Regeltext redaktionell verkürzen              |
+| R13  | 20 / 20,5            | Regeltext redaktionell verkürzen              |
+| R15  | 21 / 21              | Regeltext redaktionell verkürzen              |
+| R16  | 24 / 24,5            | Regeltext redaktionell verkürzen              |
+| R20  | 17 / 18,5            | Vorrangig überarbeiten: etwa 4,0 / 4,4 pt     |
+| R21  | 19 / 20,5            | Regeltext redaktionell verkürzen              |
+| R29  | 25,5 / 26            | Satz und Text verdichten                      |
+
+Diese langen Texte sind eine konkrete offene Entwurfsaufgabe. Die Proben
+machen sie sichtbar. Eine fachlich gleiche kürzere DE-/EN-Regelfassung muss
+im kanonischen Kartenentwurf entstehen; der Renderer entscheidet das nicht.
+
+## Erzeugung und Studioanzeige
+
+Im Checkout mit installiertem Workspace und vorhandenem Chromium:
+
+```powershell
+node tools/set-design-studio/scripts/render-type-card-previews.mjs
+```
+
+Der Renderer liest ausschließlich die normale Studio-Sitzung und den aktuellen
+Setstand über `http://127.0.0.1:4891`. Er startet keine Agenten und verändert
+keine Studioartefakte. `--studio-url` ändert die Adresse; `--snapshot` liest
+stattdessen einen ausdrücklich gewählten JSON-Snapshot.
+
+Die Rahmenquelle wird standardmäßig aus `snapshot.sourceRepository` gelesen.
+`--frames-source` erlaubt denselben vorhandenen Rahmen aus einem anderen
+Checkout. `--art-directory` und `--output` bestimmen Bildquellen und Ausgabe.
+`--measure-only` erzeugt nur den Satzplan.
+
+Ausgaben bleiben als abgeleitete Laufzeitdaten unter
+`data/local/set-design-studio/card-previews/`: 120 PNGs und `manifest.json` mit
+Kartenfassung, Sprache, Bildhash, tatsächlicher Satzgröße, verwendeter eigener
+Bildquelle und Rahmenhash. Im Studio-Codecheckout rendern oder `--output` auf
+dessen Probenverzeichnis setzen. Es gibt keine zweite Kartenregistry.
+
+Der normale Kartendialog lädt diese Daten über `/api/card-previews` und bietet
+beide Sprachfassungen in Originalauflösung an. Aktuelle und abweichende
+Entwurfsfassungen werden ausdrücklich unterschieden. Live-Refresh und
+„Oberfläche neu laden“ lesen das Manifest neu, auch wenn die Studio-Datenbank
+unverändert bleibt. Fehlende Proben zeigen den Zustand „noch nicht gerendert“;
+kaputte vorhandene Quellen zeigen die konkrete Diagnose.

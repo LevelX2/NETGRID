@@ -14,6 +14,8 @@ import { StudioController } from "../src/controller.ts";
 import { createStudioServer } from "../src/server.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import { StudioStore } from "../src/store.ts";
+import { cardPreviewCatalog } from "../src/card-preview-assets.ts";
+import { cardPreviewFixture } from "./card-preview-fixture.ts";
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -393,6 +395,148 @@ test(
     f.runThree();
     await expect.poll(() => implementationLoads).toBeGreaterThan(beforeLive);
     assert.equal(await f.page.evaluate("performance.timeOrigin"), timeOrigin);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
+
+test(
+  "Firefox zeigt DE/EN-Kartenproben und offene Lesbarkeit im zugehörigen Kartendialog",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t),
+      previews = cardPreviewFixture(t);
+    await f.page.setViewportSize({ width: 1280, height: 900 });
+    let loads = 0;
+    await f.page.route("**/api/card-previews", async (route) => {
+      loads++;
+      await route.fulfill({ json: cardPreviewCatalog(previews.directory) });
+    });
+    await f.page.route("**/api/card-previews/*/*.png", async (route) =>
+      route.fulfill({ body: previews.bytes, contentType: "image/png" }),
+    );
+    await f.page.route("**/api/state", async (route) => {
+      const response = await route.fetch(),
+        snapshot = await response.json();
+      const binding = {
+        setBriefHash: snapshot.setBrief.hash,
+        defaultsHash: hash("defaults"),
+        sourceRevision: hash("source"),
+      };
+      const slot = {
+        id: "mw-r17",
+        side: "runner",
+        cardType: "resource",
+        state: "active",
+        rarity: "common",
+        function: "Wiederkehrende Wirtschaft",
+        complexityTarget: "simple",
+        deckIdeas: [],
+      };
+      const revision = {
+        id: previews.manifest.records[0]!.artifactRevisionId,
+        artifactId: "card:mw-r17",
+        hash: "1".repeat(64),
+        author: {
+          roleId: "designer-systems",
+          taskId: "fixture-only",
+          sessionId: randomUUID(),
+          inputHash: hash("input"),
+        },
+        content: {
+          kind: "card",
+          slotId: slot.id,
+          side: "runner",
+          cardType: "resource",
+          characteristics: {
+            installCost: 2,
+            rezCost: null,
+            playCost: null,
+            trashCost: null,
+            memoryCost: null,
+            advancementRequirement: null,
+            agendaPoints: null,
+            strength: null,
+            subtypes: [],
+            unique: false,
+          },
+          texts: {
+            de: {
+              title: "Servicepauschale",
+              subtitle: null,
+              rulesText: "Isolierter deutscher Testtext.",
+            },
+            en: {
+              title: "Service Retainer",
+              subtitle: null,
+              rulesText: "Isolated English fixture text.",
+            },
+          },
+          designNotes: "Explizite Browserfixture, keine echte Kartenprüfung.",
+        },
+      };
+      snapshot.setProject = {
+        project: {
+          schemaVersion: 1,
+          id: "preview-ui",
+          version: 1,
+          setRevision: 8,
+          title: { de: "Kartensatzprobe", en: "Card type study" },
+          goal: "Vollständige Kartenproben im Kontext",
+          binding,
+          phase: "work",
+          artifactHeads: { "card:mw-r17": revision.id },
+          lastCheckpointId: null,
+        },
+        status: "paused",
+        reason: null,
+        runId: snapshot.run.id,
+        action: "work",
+        artifacts: [
+          revision,
+          {
+            id: "skeleton-fixture",
+            artifactId: "set-skeleton",
+            content: { kind: "set_skeleton", slots: [slot] },
+          },
+        ],
+        counts: { slots: 1, cards: 1, open: 0 },
+        issues: [],
+      };
+      await route.fulfill({ response, json: snapshot });
+    });
+    await f.page.goto(f.url + "/#cards");
+    await f.page
+      .getByRole("button", { name: "1/1 übernommen", exact: true })
+      .click();
+    await f.page.locator(".card-tile").click();
+    const section = f.page.locator("dialog .card-previews");
+    await expect(
+      section.getByRole("heading", {
+        name: "Vollständige Kartenproben · DE / EN",
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(
+      section.getByAltText(
+        "Servicepauschale – vollständige deutsche Kartenprobe",
+      ),
+    ).toBeVisible();
+    await expect(
+      section.getByAltText(
+        "Service Retainer – vollständige englische Kartenprobe",
+      ),
+    ).toBeVisible();
+    await expect(
+      section.getByText(/Unter dem bisherigen Vorlagenminimum/),
+    ).toBeVisible();
+    await expect(section.getByText(/Regeltext passt innerhalb/)).toBeVisible();
+    assert.equal(await section.locator("a[target=_blank]").count(), 2);
+    await f.page
+      .getByRole("button", { name: "Schließen", exact: true })
+      .click();
+    const before = loads;
+    await f.page.locator("#refresh-button").click();
+    await expect.poll(() => loads).toBeGreaterThan(before);
     assert.deepEqual(f.pageErrors, []);
   },
 );

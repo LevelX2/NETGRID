@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "netgrid.set-design-art-assets.v1",
+  "setId": "maintenance-window",
+  "assets": [
+    {
+      "id": "mw-c07-sibyl-portrait-v1",
+      "cardId": "card:mw-c07",
+      "title": {
+        "de": "Sibyl",
+        "en": "Sibyl"
+      },
+      "artifactHash": "dbf96bb0df43766d06e3aaf57b8ff80120270bf19840b6e4eebc5a137c483a93",
+      "status": "draft",
+      "file": "mw-c07-sibyl-portrait-v1.png",
+      "sha256": "abebdb4cd6197daa07fefd9c0351405b1e304fc74ab532a6f317bd9d9b288d2a",
+      "promptFile": "mw-c07-sibyl-portrait-v1.prompt.txt",
+      "brief": "Hochkantvariante für das vorhandene ICE-Bildfenster 350 × 964; Hauptmotiv im vollständigen Kartenkontext zu prüfen."
+    },
+    {
+      "id": "mw-c08-mongoose-portrait-v1",
+      "cardId": "card:mw-c08",
+      "title": {
+        "de": "Mungo",
+        "en": "Mongoose"
+      },
+      "artifactHash": "9ddb5a3e0f55e0946216521ebf8a8a56cfcc40754f652b561ea8cf943c135bc0",
+      "status": "draft",
+      "file": "mw-c08-mongoose-portrait-v1.png",
+      "sha256": "c7a58cf3a1305b899bca73e644213f71a37702fb127dc2107766fb3564d0bff2",
+      "promptFile": "mw-c08-mongoose-portrait-v1.prompt.txt",
+      "brief": "Hochkantvariante für das vorhandene ICE-Bildfenster 350 × 964; Motiv und Zuschnitt im vollständigen Kartenkontext geprüft."
+    },
+    {
+      "id": "mw-c10-turnstile-portrait-v1",
+      "cardId": "card:mw-c10",
+      "title": {
+        "de": "Drehkreuz",
+        "en": "Turnstile"
+      },
+      "artifactHash": "944b4a0366ed8a17e9e9a510081d51483019f47d87cd5a1e765c176b6747ca57",
+      "status": "draft",
+      "file": "mw-c10-turnstile-portrait-v1.png",
+      "sha256": "aaa6fadf1a70279c53ee5d99ea70d7957432bed896b646ce042f25c5acd8c321",
+      "promptFile": "mw-c10-turnstile-portrait-v1.prompt.txt",
+      "brief": "Hochkantvariante für das vorhandene ICE-Bildfenster 350 × 964; Motiv und Zuschnitt im vollständigen Kartenkontext geprüft."
+    },
+    {
+      "id": "mw-c11-argus-portrait-v1",
+      "cardId": "card:mw-c11",
+      "title": {
+        "de": "Argus",
+        "en": "Argus"
+      },
+      "artifactHash": "bbc6c6c444b7bdd229d69024482271e9903ab9cc140757ce370ad426da887352",
+      "status": "draft",
+      "file": "mw-c11-argus-portrait-v1.png",
+      "sha256": "0f5118bd3546bdbf2fcdd3cfb8a4614d546265530bc0064e0fbcffff2255d1c9",
+      "promptFile": "mw-c11-argus-portrait-v1.prompt.txt",
+      "brief": "Hochkantvariante für das vorhandene ICE-Bildfenster 350 × 964; Motiv und Zuschnitt im vollständigen Kartenkontext geprüft."
+    },
+    {
+      "id": "mw-c12-iris-portrait-v1",
+      "cardId": "card:mw-c12",
+      "title": {
+        "de": "Iris",
+        "en": "Iris"
+      },
+      "artifactHash": "bc271f328f3d6c22d6c9e748467efeed60f523b262b8d7e4b3e2618f109f63ae",
+      "status": "draft",
+      "file": "mw-c12-iris-portrait-v1.png",
+      "sha256": "689107155c1143abf75c4c53ddf35b445576d47bc587cf374b5faf3538efe0a2",
+      "promptFile": "mw-c12-iris-portrait-v1.prompt.txt",
+      "brief": "Hochkantvariante für das vorhandene ICE-Bildfenster 350 × 964; Motiv und Zuschnitt im vollständigen Kartenkontext geprüft."
+    },
+    {
+      "id": "mw-c13-monitor-lizard-portrait-v1",
+      "cardId": "card:mw-c13",
+      "title": {
+        "de": "Waran",
+        "en": "Monitor Lizard"
+      },
+      "artifactHash": "233903958a480f3cea4a2be5fb32776d4093a497a93b3aa09eaa211fc5e3c4bd",
+      "status": "draft",
+      "file": "mw-c13-monitor-lizard-portrait-v1.png",
+      "sha256": "ae0f7f2af75781787376831735bb8e90d8cfbdce4fb02b1368fac5f0c3ff4f0e",
+      "promptFile": "mw-c13-monitor-lizard-portrait-v1.prompt.txt",
+      "brief": "Hochkantvariante für das vorhandene ICE-Bildfenster 350 × 964; Hauptmotiv im vollständigen Kartenkontext zu prüfen."
+    },
+    {
+      "id": "mw-c15-millipede-portrait-v1",
+      "cardId": "card:mw-c15",
+      "title": {
+        "de": "Tausendfüßler",
+        "en": "Millipede"
+      },
+      "artifactHash": "c5984c34f2adc190abb53710c7058fba252aeeac5009f273a79c819fb1ec8547",
+      "status": "draft",
+      "file": "mw-c15-millipede-portrait-v1.png",
+      "sha256": "b4bfc019c8253072c5eb8dc1047174c51b2042fa33937c70950624df62489288",
+      "promptFile": "mw-c15-millipede-portrait-v1.prompt.txt",
+      "brief": "Hochkantvariante für das vorhandene ICE-Bildfenster 350 × 964; Motiv und Zuschnitt im vollständigen Kartenkontext geprüft."
+    }
+  ]
+}
