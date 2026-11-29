@@ -29,6 +29,7 @@ import {
   apply,
   applyChoice,
   applyChoices,
+  drawRunnerCardsForTest,
   emptyRunnerGripForTest,
   installRunnerHardwareForTest,
   installRunnerProgramForTest,
@@ -1445,6 +1446,68 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     expect(state.randomDrawRecords.length).toBeGreaterThan(randomBefore);
     expectValid(state);
   });
+
+  it.each([
+    { decision: "pay_credit", credits: 5, tags: 0, rigTrashed: false },
+    { decision: "take_tag", credits: 0, tags: 5, rigTrashed: true },
+  ])(
+    "resolves IRT redraw taxes before Shock Treatment access: $decision",
+    ({ decision, credits, tags, rigTrashed }) => {
+      let state = toRunnerClassic08Game(`classic-irt-city-shock-${decision}`);
+      emptyRunnerGripForTest(state);
+      state.runner.credits = credits;
+      state.runner.tags = 0;
+      const hardwareId = installRunnerHardwareForTest(state, 602);
+      const firstProgramId = installRunnerProgramForTest(state, 597);
+      const secondProgramId = installRunnerProgramForTest(state, 591);
+      drawRunnerCardsForTest(state, 5);
+      addRezzedCorpRootForTest(state, IRT, "r1", "irt_city_team");
+      addRezzedCorpRootForTest(state, 525, "r2", "irt_city_surveillance");
+      addRezzedCorpRootForTest(state, SHOCK_TREATMENT, "r3", "irt_city_shock");
+      expectValid(state);
+      const initial = structuredClone(state);
+      const replayStart = state.eventLog.length;
+
+      state = apply(
+        state,
+        "runner",
+        (action) =>
+          action.type === "start_run" && action.payload?.serverId === "r3",
+      );
+      expect(state.pendingChoice?.source).toContain(
+        "classic.indiscriminate_response_team:",
+      );
+      state = applyChoice(state, "corp", "shuffle_grip");
+
+      for (let index = 0; index < 5; index += 1) {
+        expect(state.pendingChoice?.source).toContain("runner_draw.draw_tax:");
+        state = applyChoice(state, "runner", decision);
+      }
+      expect(state.runnerDrawSequence).toBeUndefined();
+      expect(state.runner.grip).toHaveLength(5);
+      expect(state.runner.credits).toBe(0);
+      expect(state.runner.tags).toBe(tags);
+      expect(state.runner.rig.hardware).toContain(hardwareId);
+      expect(state.runner.rig.programs).toEqual(
+        expect.arrayContaining([firstProgramId, secondProgramId]),
+      );
+
+      state = passRootRezWindowBeforeAccessIfOpen(state);
+      state = apply(state, "runner", (action) => action.type === "access_card");
+      for (const cardId of [hardwareId, firstProgramId, secondProgramId])
+        expect(state.runner.heap.includes(cardId)).toBe(rigTrashed);
+      if (!rigTrashed) {
+        expect(state.runner.rig.hardware).toContain(hardwareId);
+        expect(state.runner.rig.programs).toEqual(
+          expect.arrayContaining([firstProgramId, secondProgramId]),
+        );
+      }
+      expectValid(state);
+      const replay = replayEvents(initial, state.eventLog.slice(replayStart));
+      expect(replay.ok).toBe(true);
+      expect(hashState(replay.state)).toBe(hashState(state));
+    },
+  );
 
   it("publishes an explicit decline of the optional grip shuffle", () => {
     let state = toRunnerClassic08Game("classic-08-irt-declined");
