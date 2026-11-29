@@ -2891,8 +2891,19 @@ Defense eine Installation mit ausschließlich passivem Handlimitgewinn
 zurück. Das höhere Limit füllt die Hand vor dem Corp-Zug erst mit einem
 weiteren Draw. P862 G7/D20 prüft die Wahl bei drei Handkarten und einem Tag.
 Eine sofort mögliche vollständige Tag-Entfernung
-hat Vorrang, wenn sie den bekannten Gegenschlag abwendet. Eine freiwillige
-Informationsroute kann entfallen, wenn genau dieser Run den bekannten, mit
+hat Vorrang, wenn sie den bekannten Gegenschlag abwendet.
+
+Die aktuelle LegalAction bindet bei optionaler Tag-Entfernung die tatsächlich
+gewählte Menge in `cardImplementationTagAmount`, nicht das gedruckte Maximum.
+Die Semantik erhält auch eine explizite Nullauswahl als bekanntes Ergebnis.
+Fehlende, negative oder gebrochene Mengen bleiben ungültig; der feste Modus
+`amount` verlangt weiterhin eine positive Menge. Auswahl und Bewertung bleiben
+bei `runner.defense_and_recovery` und den vorhandenen Planrouten. Es entsteht
+kein nachträglicher Mengenentscheider. Der akteursseitige DTO benötigt für
+diese Wirkung ausschließlich das aktuelle semantische Mengenfeld und die
+unveränderte Action-ID; die Engine revalidiert deren vollständiges Angebot.
+
+Eine freiwillige Informationsroute kann entfallen, wenn genau dieser Run den bekannten, mit
 der Hand nicht abfangbaren Gegenschlag auslöst. Unmittelbare Siegoptionen
 und konkrete Agenda- oder Scorefenster behalten ihre eigene Zuständigkeit.
 Der gespeicherte Entscheidungspunkt D12 aus `match_e38d41799172088f` prüft
@@ -4193,7 +4204,7 @@ Fortsetzung weiterhin fail-closed.
 
 ## 9. `runner.expose_information`
 
-Bei *Ice and Data Special Report* kann die Runner-KI das Event ausspielen und
+Bei _Ice and Data Special Report_ kann die Runner-KI das Event ausspielen und
 anschließend an der optionalen Serverwahl mit `window_origin_missing` stoppen.
 Der Informationsplan bindet die Folgeauswahl
 `expose_installed_cards_fort_select` dann nicht an einen konkreten Server.

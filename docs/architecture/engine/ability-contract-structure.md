@@ -237,6 +237,26 @@ unmarkierte oder mehrdeutige Mengen bleiben fail-closed bei der regelkonformen
 Spielerwahl. Der Vertrag autorisiert weder Karten-ID-Sonderfälle noch eine
 allgemeine Äquivalenzanalyse beliebiger Effekte.
 
+## Optionale Tag-Entfernung beim Spielen
+
+Ein gedruckter Runner-On-Play-Effekt `remove_tags/up_to_amount` bietet jede
+zulässige Menge von null bis zum kleineren Wert aus vorhandenen Tags und
+gedrucktem Maximum als eigene `play_event`-Aktion an. Die Auswahl bleibt an
+Quelle, kanonische Fähigkeit, `removeTagAmount`, Action-ID und StateVersion
+gebunden. Die Engine erzeugt diese Angebote; der Spieler sendet ausschließlich
+die gewählte Action-ID. Die Credit- und Aktionskosten bleiben für alle Mengen
+gleich. Nachfolgende normale Effekte werden unverändert ausgeführt.
+
+Der aktuelle Mengengenerator behandelt genau einen Tag-Entfernungseffekt an
+erster Effektposition. Mehrdeutige oder vorangehende Effekte scheitern mit
+einer strukturierten Diagnose. Die Ausführung revalidiert die gewählte Menge
+gegen die aktuelle Tagzahl und dasselbe gedruckte Maximum. Die Modi `amount`
+und `all` erhalten keine zusätzliche Mengenauswahl. Null ist eine ausdrücklich
+gewählte Wirkung; ein fehlender oder ungültiger Wert ist keine Nullauswahl.
+Die normalen Testfälle für Classic Meat Upgrade erhalten damit Draw und
+Double-Kosten bei jeder erlaubten Entfernung. Das schaltet keine neuen
+Karten in den normalen Pool frei.
+
 ## Guard
 
 `check:engine-source-structure` begrenzt `definition-types.ts` auf 20 Zeilen,
