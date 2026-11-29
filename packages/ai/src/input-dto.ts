@@ -1,4 +1,5 @@
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
+import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
@@ -3539,6 +3540,7 @@ import {
 import { validateCorpIceRezReservePreparation } from "./actions/corp-ice-rez-reserve-preparation-facts";
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
@@ -3557,6 +3559,19 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
+    ...(encounterStrength
+      ? {
+          runnerEncounterIceStrengthQuote: {
+            ...encounterStrength,
+            projectedIce: sanitizeVisibleCardWithOptions(
+              encounterStrength.projectedIce,
+              { allowEncounteredIceRunQuote: true },
+            ),
+            projectedRig:
+              encounterStrength.projectedRig.map(sanitizeVisibleCard),
+          },
+        }
+      : {}),
     ...(reservePreparation
       ? { corpIceRezReservePreparationQuote: reservePreparation }
       : {}),

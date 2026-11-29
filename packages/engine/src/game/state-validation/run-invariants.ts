@@ -11,16 +11,30 @@ export function validateRunState(errors: string[], state: GameState): void {
   const installWindow = state.run?.preEncounterInstallWindow;
   if (installWindow) {
     const run = state.run!;
-    if (run.phase !== "approach_ice" || state.timingPoint !== "run.approach_ice" ||
-        run.approachedIceId !== installWindow.iceId || !state.cardInstances[installWindow.iceId]?.rezzed ||
-        installWindow.closing !== undefined)
-      errors.push("Pre-encounter install window has invalid current ICE binding.");
+    if (
+      run.phase !== "approach_ice" ||
+      state.timingPoint !== "run.approach_ice" ||
+      run.approachedIceId !== installWindow.iceId ||
+      !state.cardInstances[installWindow.iceId]?.rezzed ||
+      installWindow.closing !== undefined
+    )
+      errors.push(
+        "Pre-encounter install window has invalid current ICE binding.",
+      );
     const installation = installWindow.installation;
-    if (installation && (!installation.originActionId || !state.cardInstances[installation.sourceCardId] ||
-        state.cardInstances[installation.sourceCardId]?.definitionId !== installation.sourceDefinitionId ||
+    if (
+      installation &&
+      (!installation.originActionId ||
+        !state.cardInstances[installation.sourceCardId] ||
+        state.cardInstances[installation.sourceCardId]?.definitionId !==
+          installation.sourceDefinitionId ||
         !state.runner.grip.includes(installation.programCardId) ||
-        !Number.isSafeInteger(installation.capabilityId) || installation.capabilityId <= 0))
-      errors.push("Pre-encounter installation has invalid paid-source continuation.");
+        !Number.isSafeInteger(installation.capabilityId) ||
+        installation.capabilityId <= 0)
+    )
+      errors.push(
+        "Pre-encounter installation has invalid paid-source continuation.",
+      );
   }
 
   if (
@@ -67,7 +81,7 @@ export function validateRunState(errors: string[], state: GameState): void {
       !target ||
       bonus.expires !== "encounter_end" ||
       !Number.isSafeInteger(bonus.amount) ||
-      bonus.amount <= 0 ||
+      bonus.amount === 0 ||
       !Number.isSafeInteger(bonus.activationStateVersion) ||
       bonus.activationStateVersion < 0 ||
       bonus.activationStateVersion > state.stateVersion

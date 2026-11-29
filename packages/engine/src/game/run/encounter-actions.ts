@@ -834,7 +834,10 @@ function multiBreakSubroutineActions(
           .map((index) => subroutineBreakEffectSignature(subroutines[index]!))
           .sort(),
       );
-      if (!emittedEffectSelections.has(effectSelection)) {
+      if (
+        breakAbility.breakAnyMatchingSubset ||
+        !emittedEffectSelections.has(effectSelection)
+      ) {
         emittedEffectSelections.add(effectSelection);
         const firstIndex = subroutineIndexes[0] ?? 0;
         const label =

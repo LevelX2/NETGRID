@@ -214,6 +214,7 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
         ? { selectedSubtype: breaker.selectedSubtype }
         : {}),
       iceDefinitionId: ice.definitionId,
+      outerIceCount: quote.outerIceCount,
       iceInstanceId: ice.instanceId,
       iceSubtypes: ice.subtypes!,
       subroutines: quote.subroutines,
@@ -749,9 +750,9 @@ function validEffectiveRunQuote(
   return (
     quote.iceInstanceId === card.instanceId &&
     quote.iceDefinitionId === card.definitionId &&
-    nonNegativeSafeInteger(quote.effectiveStrength) &&
+    Number.isSafeInteger(quote.effectiveStrength) &&
     (quote.encounterStrength === undefined ||
-      nonNegativeSafeInteger(quote.encounterStrength)) &&
+      Number.isSafeInteger(quote.encounterStrength)) &&
     (quote.breakSubroutineAdditionalCostPerSubroutine === undefined ||
       nonNegativeSafeInteger(
         quote.breakSubroutineAdditionalCostPerSubroutine,
@@ -1122,6 +1123,7 @@ function randomBreakRiskProfileForEncounter(params: {
       ? { randomRunStrengthState: params.breaker.randomRunStrengthState }
       : {}),
     iceDefinitionId: params.ice.card.definitionId,
+    outerIceCount: params.ice.card.effectiveRunQuote?.outerIceCount,
     iceInstanceId: params.ice.card.instanceId,
     iceSubtypes: params.ice.effectiveSubtypes,
     subroutines: params.requiredSubroutines,
@@ -1342,8 +1344,8 @@ export function visibleRunnerInRunStackInstallPotential(
     ) {
       return false;
     }
-    const abilities = planningCardByDefinitionId(card.definitionId)
-      ?.engine.abilities;
+    const abilities = planningCardByDefinitionId(card.definitionId)?.engine
+      .abilities;
     return (
       abilities?.some(
         (ability) =>
@@ -1370,9 +1372,7 @@ function runnerRigCardRequiresUnsupportedAccessProjection(
   const hint = AI_HINTS_BY_CARD.get(card.definitionId);
   const strengthModifiers = planningCardByDefinitionId(
     card.definitionId,
-  )?.engine.modifiers?.filter(
-    (modifier) => modifier.kind === "ice_strength",
-  );
+  )?.engine.modifiers?.filter((modifier) => modifier.kind === "ice_strength");
   const strengthIsQuoted =
     (strengthModifiers?.length ?? 0) > 0 &&
     strengthModifiers!.every(
@@ -1385,7 +1385,7 @@ function runnerRigCardRequiresUnsupportedAccessProjection(
       (ice) =>
         ice.effectiveRunQuote !== undefined &&
         validEffectiveRunQuote(ice, ice.effectiveRunQuote) &&
-        nonNegativeSafeInteger(ice.effectiveRunQuote.encounterStrength),
+        Number.isSafeInteger(ice.effectiveRunQuote.encounterStrength),
     );
   return (
     (hint?.functionSignals?.includes("ice.strength_modifier") === true &&

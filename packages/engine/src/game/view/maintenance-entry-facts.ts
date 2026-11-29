@@ -165,6 +165,7 @@ export function maintenanceEntryFacts(
         "iceDefinitionId",
         "effectiveStrength",
         "encounterStrength",
+        "outerIceCount",
         "subroutines",
       ]) ||
       runQuote.effectiveStrength !== runQuote.encounterStrength ||
@@ -220,6 +221,7 @@ export function maintenanceEntryFacts(
         breakerInstanceId: runner.instanceId,
         breakerStrength: runner.strength,
         iceDefinitionId: card.definitionId,
+        outerIceCount: runQuote.outerIceCount,
         iceInstanceId: id,
         iceSubtypes: card.subtypes,
         subroutines: runQuote.subroutines,

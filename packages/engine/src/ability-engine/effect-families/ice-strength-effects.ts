@@ -14,9 +14,13 @@ export function executeIceStrengthEffect(
 
   if (effect.kind === "add_current_encounter_ice_strength") {
     assertPublicVisibility(effect.kind, effect.visibility);
-    assertPositiveIntegerAmount(effect.kind, effect.amount);
+    if (!Number.isSafeInteger(effect.amount) || effect.amount === 0)
+      throw new Error(
+        "Encounter strength change requires a nonzero signed integer.",
+      );
     if (
-      effect.target !== "encountered_ice_on_source_fort" ||
+      (effect.target !== "encountered_ice_on_source_fort" &&
+        effect.target !== "encountered_ice") ||
       effect.expires !== "encounter_end" ||
       !context.encounterIceStrengthBinding ||
       context.sourceDefinitionId === undefined

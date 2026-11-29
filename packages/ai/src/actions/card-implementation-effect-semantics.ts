@@ -5,11 +5,14 @@ import {
 } from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { runnerDrawProjectionFor } from "./action-economy-projection";
+import { applyRunnerEncounterIceStrengthFacts } from "./runner-encounter-ice-strength-facts";
 
 export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (action.runnerEncounterIceStrengthQuote)
+    return applyRunnerEncounterIceStrengthFacts(candidate, action);
   if (isCanonicalCorpArchivesRootAction(candidate, action)) {
     const quote = action.corpArchivesRootInstallQuote!;
     return {

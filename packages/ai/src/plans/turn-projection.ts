@@ -1,6 +1,7 @@
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
+import { currentRunnerEncounterIceStrengthFacts } from "../actions/runner-encounter-ice-strength-facts";
 import { currentRunnerProgramSwapInstallProjection } from "../actions/runner-program-swap-facts";
 import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
 import {
@@ -167,7 +168,14 @@ export function boundCurrentStepProjection(
     candidate.actionType === "remove_tag" &&
     input.playerView.own.tags > 0 &&
     (cost.creditCost ?? 0) > 0;
+  const encounterStrengthAction = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  const encounterStrength =
+    encounterStrengthAction &&
+    currentRunnerEncounterIceStrengthFacts(input, encounterStrengthAction);
   if (
+    !encounterStrength &&
     !runPayment &&
     !breakerPayment &&
     !programInstallPayment &&
@@ -210,6 +218,7 @@ export function boundCurrentStepProjection(
     action.expiresAtStateVersion !== input.playerView.stateVersion
   )
     return undefined;
+
   const quoted = costProfileForAction(action);
   if (
     !isNonNegativeInteger(quoted.creditCost) ||
@@ -223,6 +232,19 @@ export function boundCurrentStepProjection(
     )
   )
     return undefined;
+
+  if (encounterStrength && extras.length === 0 && quoted.clickCost === 0)
+    return {
+      liquidCreditCost: encounterStrength.creditCost,
+      boundaryKind: "engine_continuation",
+      knownZoneMoves: [
+        {
+          instanceId: encounterStrength.sourceCardInstanceId,
+          fromZoneId: "own_rig",
+          toZoneId: "projected_committed",
+        },
+      ],
+    };
 
   if (input.side === "runner" && action.runnerProgramSwapQuote !== undefined) {
     const f = currentRunnerProgramSwapInstallProjection(input, action);

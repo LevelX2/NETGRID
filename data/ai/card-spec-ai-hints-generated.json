@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:85568458ff1fec04"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:e4d93213c2cc46af"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -50,7 +50,7 @@
     610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 622, 624, 625, 626,
     627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
-    657, 658, 659, 660, 661, 662, 663
+    657, 658, 659, 660, 661, 662, 663, 664, 665, 666
   ],
   "cards": [
     {
@@ -50288,8 +50288,8 @@
           }
         ],
         "functionSignals": [
-          "ice.corp_strength_support",
           "ice.strength_modifier",
+          "ice.corp_strength_support",
           "risk.self_trash"
         ],
         "actionTacticSignals": [
@@ -52904,6 +52904,199 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": ["play_operation"]
+      }
+    },
+    {
+      "cardId": 664,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1eda9fff9d709bcb",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:17b6d6c8acf5533c",
+      "hint": {
+        "cardId": 664,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["icebreaker", "program", "breaker_fracter"],
+        "planRoles": [],
+        "valueHints": {},
+        "breakerProfile": {
+          "coverage": ["wall"],
+          "breakCost": 1,
+          "pumpCost": 2,
+          "pumpStrengthAmount": 3,
+          "targetedIceBonus": false,
+          "strengthBonusVsChosenIce": false
+        },
+        "effects": [
+          { "kind": "breaker", "scope": "runner", "timing": "persistent" }
+        ],
+        "functionSignals": ["breaker.wall"],
+        "tacticSignals": ["coverage.breaker"],
+        "actionTacticSignals": [
+          "coverage.breaker",
+          "effect:breaker",
+          "effect_scope:runner",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 6, "memory": 2 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "break_subroutine",
+          "credit",
+          "ice_subtype",
+          "icebreakerAbilities",
+          "icebreakerEncounterStrengthBonus",
+          "increase_strength",
+          "install_program",
+          "per_outer_ice_on_target_fort"
+        ]
+      }
+    },
+    {
+      "cardId": 665,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:b5cd709712e083db",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:17b6d6c8acf5533c",
+      "hint": {
+        "cardId": 665,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["icebreaker", "program", "breaker_decoder"],
+        "planRoles": ["break_ice"],
+        "valueHints": {},
+        "breakerProfile": {
+          "coverage": ["code_gate"],
+          "breakCost": 2,
+          "baseStrength": 3,
+          "maxSubroutinesPerBreak": 9007199254740991,
+          "multiSubroutineBreak": true,
+          "pumpCost": 3,
+          "pumpStrengthAmount": 3,
+          "targetedIceBonus": false,
+          "strengthBonusVsChosenIce": false
+        },
+        "effects": [
+          { "kind": "breaker", "scope": "runner", "timing": "persistent" }
+        ],
+        "functionSignals": ["breaker.code_gate"],
+        "tacticSignals": ["coverage.breaker"],
+        "actionTacticSignals": [
+          "coverage.breaker",
+          "effect:breaker",
+          "effect_scope:runner",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "clicks": 1, "credits": 6, "memory": 2 },
+        "riskTags": ["encounter"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "break_code_gate_subroutine",
+          "install_program",
+          "pump_icebreaker_strength",
+          "subtype_icebreaker"
+        ]
+      }
+    },
+    {
+      "cardId": 666,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:9e79306b9db14b37",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ebc06817281534a3",
+      "hint": {
+        "cardId": 666,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["build_rig"],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "reduce_current_encounter_ice_strength",
+            "effects": [
+              {
+                "kind": "program_trash",
+                "scope": "installed_program",
+                "timing": "during_run",
+                "target": "source.trash",
+                "finite": true
+              },
+              {
+                "kind": "global_modifier",
+                "scope": "ice",
+                "timing": "during_run",
+                "resource": "strength",
+                "target": "ice.current_encounter_strength_bonus",
+                "amount": -3,
+                "finite": true
+              }
+            ],
+            "functionSignals": ["ice.strength_modifier", "risk.self_trash"],
+            "conditions": [
+              { "kind": "requires_encounter" },
+              { "kind": "requires_rezzed_ice" }
+            ]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "program_trash",
+            "scope": "installed_program",
+            "timing": "during_run",
+            "target": "source.trash",
+            "finite": true
+          },
+          {
+            "kind": "global_modifier",
+            "scope": "ice",
+            "timing": "during_run",
+            "resource": "strength",
+            "target": "ice.current_encounter_strength_bonus",
+            "amount": -3,
+            "finite": true
+          }
+        ],
+        "functionSignals": ["risk.self_trash", "ice.strength_modifier"],
+        "actionTacticSignals": [
+          "effect:global_modifier",
+          "effect:program_trash",
+          "effect_scope:ice",
+          "effect_scope:installed_program",
+          "effect_timing:during_run"
+        ],
+        "conditions": [
+          { "kind": "requires_encounter" },
+          { "kind": "requires_rezzed_ice" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 2, "memory": 1 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "abilities",
+          "activated",
+          "add_current_encounter_ice_strength",
+          "current_encounter_ice",
+          "install_program",
+          "trash_source"
+        ]
       }
     }
   ]

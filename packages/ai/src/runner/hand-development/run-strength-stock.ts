@@ -11,6 +11,52 @@ import type {
 } from "../../runner-run-target-evaluation";
 import type { RunnerHandDevelopmentEvaluation } from "./runner-hand-development-types";
 
+function strengthStockProfile(definitionId: number | undefined) {
+  const engine =
+    definitionId && planningCardByDefinitionId(definitionId)?.engine;
+  if (!engine) return;
+  const boost = engine.runnerRunStrengthBoost;
+  if (boost)
+    return {
+      amount: boost.amount,
+      supported:
+        boost.cost.trashSelf === true &&
+        boost.cost.tap !== true &&
+        boost.amount > 0 &&
+        boost.target === "installed_runner_icebreaker" &&
+        boost.timing === "during_ice_encounter" &&
+        boost.duration === "current_run",
+      horizon: "one_conditional_future_run",
+    };
+  const reductions = engine.abilities?.flatMap((a) => {
+    if (
+      a.kind !== "activated" ||
+      a.timing !== "during_run" ||
+      a.condition?.kind !== "current_encounter_ice" ||
+      a.effects.length !== 1 ||
+      a.costs.length !== 1 ||
+      a.costs[0]?.kind !== "trash_source" ||
+      a.costs[0].amount !== 1
+    )
+      return [];
+    const e = a.effects[0];
+    return e?.kind === "add_current_encounter_ice_strength" &&
+      e.target === "encountered_ice" &&
+      e.expires === "encounter_end" &&
+      Number.isSafeInteger(e.amount) &&
+      e.amount < 0
+      ? [
+          {
+            amount: -e.amount,
+            supported: true,
+            horizon: "one_conditional_future_encounter",
+          },
+        ]
+      : [];
+  });
+  return reductions?.length === 1 ? reductions[0] : undefined;
+}
+
 /** A bounded inventory option owned by development, not a current run quote.
  * Installation buys readiness for one later run; no future saving is cash.
  */
@@ -20,9 +66,7 @@ export function assessRunStrengthStock(
   targets: readonly RunnerRunTargetEvaluation[],
   economy: RunnerEconomyPosture,
 ) {
-  const mechanic = evaluation.definitionId
-    ? planningCardByDefinitionId(evaluation.definitionId)?.engine.runnerRunStrengthBoost
-    : undefined;
+  const mechanic = strengthStockProfile(evaluation.definitionId);
   if (!mechanic) return undefined;
   const defer = (reason: string) => ({
     admitted: false,
@@ -83,25 +127,13 @@ export function assessRunStrengthStock(
     )
   )
     return defer("urgent_or_short_horizon");
-  if (
-    mechanic.cost.trashSelf !== true ||
-    mechanic.cost.tap === true ||
-    mechanic.amount <= 0 ||
-    mechanic.target !== "installed_runner_icebreaker" ||
-    mechanic.timing !== "during_ice_encounter" ||
-    mechanic.duration !== "current_run"
-  )
-    return defer("unsupported_stock_cost");
+  if (!mechanic.supported) return defer("unsupported_stock_cost");
   const rig = own.rig ?? [];
   // One unspent consumable is inventory already. Reassess after it is used;
   // do not consume the rest of the rig's MU with speculative extra copies.
   if (
     rig.some(
-      (c) =>
-        c.known &&
-        c.definitionId &&
-        planningCardByDefinitionId(c.definitionId)?.engine
-          .runnerRunStrengthBoost,
+      (c) => c.known && c.definitionId && strengthStockProfile(c.definitionId),
     )
   )
     return defer("stock_already_installed");
@@ -131,7 +163,7 @@ export function assessRunStrengthStock(
       "runner_run_strength_stock_option",
       `runner_run_strength_stock_consumer:${consumer.instanceId}`,
       `runner_run_strength_stock_amount:${mechanic.amount}`,
-      "runner_run_strength_stock_horizon:one_conditional_future_run",
+      `runner_run_strength_stock_horizon:${mechanic.horizon}`,
       "runner_run_strength_stock_future_savings_not_spendable",
     ],
   };

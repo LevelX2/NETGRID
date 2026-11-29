@@ -72,6 +72,7 @@ export type RuntimeIcebreakerAbility = Omit<AbilityDefinition, "id"> & {
   breakAllMatchingSubroutines?: boolean;
   strengthRequirement?: "ignore";
   additionalCost?: MaintenanceEntryCostDefinition;
+  breakAnyMatchingSubset?: boolean;
   special?:
     | "run_start_random_strength_bonus"
     | "blink_random_break_or_net_damage"
@@ -315,7 +316,7 @@ function abilityForImplementation(
     type: "break_subroutine",
     cost: { credits: ability.cost.amount },
     count:
-      ability.breakTarget === "all_matching_subroutines"
+      ability.breakTarget !== undefined
         ? Number.MAX_SAFE_INTEGER
         : (ability.count ?? 1),
     timingPoint: "run.encounter_ice",
@@ -327,6 +328,9 @@ function abilityForImplementation(
       : {}),
     ...(ability.breakTarget === "all_matching_subroutines"
       ? { breakAllMatchingSubroutines: true }
+      : {}),
+    ...(ability.breakTarget === "one_or_more_matching_subroutines"
+      ? { breakAnyMatchingSubset: true }
       : {}),
     ...(stealthLoss
       ? {

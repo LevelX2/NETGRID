@@ -774,4 +774,9 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [661, "search_nonbreaker_program_to_grip"],
   [662, "recover_faceup_heap_program"],
   [663, "trash_resource_from_wide_faceup_board"],
+  [664, "break_wall_subroutines"],
+  [664, "pump_strength_three"],
+  [665, "break_code_gate_subroutines"],
+  [665, "pump_strength_three"],
+  [666, "reduce_current_encounter_ice_strength"],
 ];
