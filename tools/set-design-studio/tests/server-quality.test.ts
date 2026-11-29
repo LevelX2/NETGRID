@@ -417,21 +417,28 @@ test("ICE-Hochkantvarianten ergänzen das bestehende Bildmanifest im Kartenkonte
   );
 });
 
-test("Aktuelle Bildentwürfe behalten die sieben ursprünglichen Motive und prüfbare Quellen", () => {
+test("Aktuelle Bildentwürfe decken alle Setplätze ab und binden wiederverwendete Motive an die neue Fassung", () => {
   const catalog = artworkCatalog(
     path.join(repository, "docs/ui-designsets/maintenance-window-studio/art"),
   );
   const cardIds = new Set(catalog.assets.map((asset) => asset.cardId));
-  for (const cardId of [
-    "card:mw-c02",
-    "card:mw-c04",
-    "card:mw-c21",
-    "card:mw-c22",
-    "card:mw-r17",
-    "card:mw-r20",
-    "card:mw-r21",
-  ])
-    assert.ok(cardIds.has(cardId));
+  for (const side of ["c", "r"])
+    for (let slot = 1; slot <= 30; slot++)
+      assert.ok(cardIds.has(`card:mw-${side}${String(slot).padStart(2, "0")}`));
+  for (const [originalId, reuseId] of [
+    ["mw-c02-liquidity-release-v1", "mw-c02-liquidity-release-reuse-v2"],
+    ["mw-c04-restoration-blueprint-v1", "mw-c04-restoration-blueprint-reuse-v2"],
+    ["mw-r16-phantom-transmitter-v1", "mw-r16-phantom-transmitter-reuse-v2"],
+    ["mw-r20-pit-crew-v1", "mw-r20-pit-crew-reuse-v2"],
+    ["mw-r21-front-money-v1", "mw-r21-front-money-reuse-v2"],
+  ]) {
+    const original = catalog.assets.find((asset) => asset.id === originalId)!;
+    const reuse = catalog.assets.find((asset) => asset.id === reuseId)!;
+    assert.ok(original && reuse);
+    assert.equal(reuse.cardId, original.cardId);
+    assert.equal(reuse.sha256, original.sha256);
+    assert.notEqual(reuse.artifactHash, original.artifactHash);
+  }
   assert.ok(
     catalog.assets.every(
       (asset) =>
