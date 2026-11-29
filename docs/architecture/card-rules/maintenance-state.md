@@ -5,6 +5,9 @@ Karte. Reguläre Wartungskarten deklarieren `engine.maintenance.repair` mit
 `actions`, `credits` und `timing: owner_main_outside_run`. Zugriffsschutz ist ein
 optionaler eigener Corp-Root-Vertrag und keine Voraussetzung für Wartung.
 
+Der neutrale Engineowner `mechanics/maintenance-state.ts` führt die gemeinsame
+Prüfung; `game/state/maintenance-state.ts` reicht sie an seine Game-Consumer weiter.
+Abilityausführung importiert die neutrale Mechanik ohne Rückkante in die Gameschicht.
 `payMaintenanceEntryCost` prüft die tatsächliche eigene Corp-Root- oder
 Runner-Rig-Installation. Gehostete Programme gehören weiterhin zum Rig.
 Der Zustand wird vor der bereits gebundenen Wirkung bezahlt; weitere Kosten

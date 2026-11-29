@@ -10,7 +10,7 @@ import type { CardImplementationRuntimeDependencies } from "./card-implementatio
 import {
   canPayMaintenanceEntryCost,
   payMaintenanceEntryCost,
-} from "../game/state/maintenance-state";
+} from "../mechanics/maintenance-state";
 import type {
   ActivatedCardAbilityImplementation,
   CardAbilityCostImplementation,
