@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:e3d1e25d78029109"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:bc0590e63c522ffa"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -50,7 +50,8 @@
     610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 622, 624, 625, 626,
     627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
-    657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669
+    657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 679, 680,
+    681, 682
   ],
   "cards": [
     {
@@ -53251,6 +53252,441 @@
           "printed_repair_credits",
           "repair_maintained_cards"
         ]
+      }
+    },
+    {
+      "cardId": 679,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:3c9e06516004971d",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:5d5c8f4a9813123e",
+      "hint": {
+        "cardId": 679,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["information"],
+        "valueHints": {},
+        "strategicRole": ["enabler"],
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "expose_unrezzed_ice",
+            "costProfile": { "clicks": 1, "credits": 1 },
+            "effects": [
+              {
+                "kind": "expose_info",
+                "scope": "ice",
+                "timing": "action",
+                "resource": "cards",
+                "target": "info.expose_installed_card",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["info.expose_installed_card"],
+            "targetProfiles": [
+              {
+                "schemaVersion": "target-profile-v1",
+                "kind": "use_target",
+                "timing": "activated_ability",
+                "targetType": "card",
+                "purpose": "expose_installed_card:expose_unrezzed_ice",
+                "hiddenInfoPolicy": "legal_targets_only"
+              }
+            ]
+          }
+        ],
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "activated_ability",
+            "targetType": "card",
+            "purpose": "expose_installed_card:expose_unrezzed_ice",
+            "hiddenInfoPolicy": "legal_targets_only"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "expose_info",
+            "scope": "ice",
+            "timing": "action",
+            "resource": "cards",
+            "target": "info.expose_installed_card",
+            "finite": true
+          },
+          {
+            "kind": "expose_info",
+            "scope": "installed_card",
+            "timing": "during_run",
+            "target": "info.expose_installed_card",
+            "amount": 2,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "ice.future_pressure",
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair",
+          "info.expose_installed_card"
+        ],
+        "actionTacticSignals": [
+          "effect:expose_info",
+          "effect_scope:ice",
+          "effect_scope:installed_card",
+          "effect_timing:action",
+          "effect_timing:during_run"
+        ],
+        "conditions": [
+          { "kind": "requires_installed_ice" },
+          { "kind": "requires_installed_card" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 2, "memory": 1 },
+        "riskTags": ["credit_cost"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "activated_ability",
+          "credit_cost",
+          "decline_maintenance",
+          "enter_maintenance",
+          "install_program",
+          "maintenance_state",
+          "repair_card",
+          "source_text_disable",
+          "subtype_detection"
+        ]
+      }
+    },
+    {
+      "cardId": 680,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f7f975030f86826f",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f13bb79b1495e407",
+      "hint": {
+        "cardId": 680,
+        "side": "runner",
+        "cardType": "event",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["event", "run_pressure"],
+        "planRoles": ["safe_probe_run", "contest_remote"],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "run_with_encounter_strength_reduction",
+            "effects": [
+              {
+                "kind": "future_run_effect",
+                "scope": "runner",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "future_encounter_effect",
+                "scope": "ice",
+                "timing": "during_run",
+                "target": "run.encounter_ice_strength_delta",
+                "amount": -1,
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "ice.strength_modifier",
+              "run.any_server",
+              "run.make_run"
+            ],
+            "targetProfiles": [
+              {
+                "schemaVersion": "target-profile-v1",
+                "kind": "use_target",
+                "timing": "on_play",
+                "targetType": "server",
+                "purpose": "make_run:run_with_encounter_strength_reduction",
+                "hiddenInfoPolicy": "legal_targets_only"
+              }
+            ]
+          }
+        ],
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "on_play",
+            "targetType": "server",
+            "purpose": "make_run:run_with_encounter_strength_reduction",
+            "hiddenInfoPolicy": "legal_targets_only"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "future_encounter_effect",
+            "scope": "ice",
+            "timing": "during_run",
+            "target": "run.encounter_ice_strength_delta",
+            "amount": -1,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "run.make_run",
+          "run.any_server",
+          "ice.strength_modifier"
+        ],
+        "actionTacticSignals": [
+          "effect:future_encounter_effect",
+          "effect:future_run_effect",
+          "effect_scope:ice",
+          "effect_scope:runner",
+          "effect_timing:action",
+          "effect_timing:during_run"
+        ],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "riskTags": ["run"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["play_event", "start_run"]
+      }
+    },
+    {
+      "cardId": 681,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:2fb47c685f32ddcc",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f13bb79b1495e407",
+      "hint": {
+        "cardId": 681,
+        "side": "runner",
+        "cardType": "event",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["event", "economy", "access_replacement"],
+        "planRoles": ["safe_probe_run", "contest_remote"],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "central_run_with_optional_credit_replacement",
+            "effects": [
+              {
+                "kind": "future_run_effect",
+                "scope": "runner",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "economy",
+                "scope": "runner",
+                "timing": "successful_run",
+                "resource": "credits",
+                "target": "run.successful_run_credit_gain",
+                "amount": 4,
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "economy.burst_credit",
+              "run.hq",
+              "run.make_run",
+              "run.rnd"
+            ],
+            "targetProfiles": [
+              {
+                "schemaVersion": "target-profile-v1",
+                "kind": "use_target",
+                "timing": "on_play",
+                "targetType": "server",
+                "purpose": "make_run:central_run_with_optional_credit_replacement",
+                "hiddenInfoPolicy": "legal_targets_only"
+              }
+            ]
+          }
+        ],
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "on_play",
+            "targetType": "server",
+            "purpose": "make_run:central_run_with_optional_credit_replacement",
+            "hiddenInfoPolicy": "legal_targets_only"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_chosen_server_run",
+            "finite": true
+          },
+          {
+            "kind": "access_replacement",
+            "scope": "server",
+            "timing": "successful_run",
+            "target": "optional_runner_gain_credits",
+            "finite": true
+          },
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "successful_run",
+            "resource": "credits",
+            "target": "run.successful_run_credit_gain",
+            "amount": 4,
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "run.event_tempo",
+          "run.make_run",
+          "run.hq",
+          "run.rnd",
+          "economy.burst_credit"
+        ],
+        "actionTacticSignals": [
+          "access.payoff",
+          "effect:access_replacement",
+          "effect:economy",
+          "effect:future_run_effect",
+          "effect_scope:runner",
+          "effect_scope:server",
+          "effect_timing:action",
+          "effect_timing:successful_run"
+        ],
+        "conditions": [{ "kind": "requires_successful_run" }],
+        "costProfile": { "clicks": 1, "credits": 1 },
+        "riskTags": ["run", "run_success_dependency", "access_replacement"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "play_event",
+          "start_run",
+          "successful_run_access_replacement"
+        ]
+      }
+    },
+    {
+      "cardId": 682,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:64044f30592a5fac",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:f13bb79b1495e407",
+      "hint": {
+        "cardId": 682,
+        "side": "runner",
+        "cardType": "event",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["event", "run_pressure"],
+        "planRoles": ["safe_probe_run", "contest_remote"],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "central_run_with_one_extra_access",
+            "effects": [
+              {
+                "kind": "future_run_effect",
+                "scope": "runner",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              },
+              {
+                "kind": "multiaccess",
+                "scope": "runner",
+                "timing": "successful_run",
+                "resource": "cards",
+                "target": "run.additional_access",
+                "amount": 1,
+                "finite": true
+              }
+            ],
+            "functionSignals": ["run.hq", "run.make_run", "run.rnd"],
+            "targetProfiles": [
+              {
+                "schemaVersion": "target-profile-v1",
+                "kind": "use_target",
+                "timing": "on_play",
+                "targetType": "server",
+                "purpose": "make_run:central_run_with_one_extra_access",
+                "hiddenInfoPolicy": "legal_targets_only"
+              }
+            ]
+          }
+        ],
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "on_play",
+            "targetType": "server",
+            "purpose": "make_run:central_run_with_one_extra_access",
+            "hiddenInfoPolicy": "legal_targets_only"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          },
+          {
+            "kind": "multiaccess",
+            "scope": "runner",
+            "timing": "successful_run",
+            "resource": "cards",
+            "target": "run.additional_access",
+            "amount": 1,
+            "finite": true
+          }
+        ],
+        "functionSignals": ["run.make_run", "run.hq", "run.rnd"],
+        "actionTacticSignals": [
+          "access.rnd_multiaccess",
+          "effect:future_run_effect",
+          "effect:multiaccess",
+          "effect_scope:runner",
+          "effect_timing:action",
+          "effect_timing:successful_run"
+        ],
+        "costProfile": { "clicks": 1, "credits": 1 },
+        "riskTags": ["run"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["play_event", "start_run"]
       }
     }
   ]

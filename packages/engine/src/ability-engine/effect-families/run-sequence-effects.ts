@@ -7,13 +7,7 @@ import type { CardEffectFamilyInput } from "./family-runtime";
 export function executeRunSequenceEffect(
   input: CardEffectFamilyInput,
 ): boolean {
-  const {
-    state,
-    context,
-    effect,
-    publicPayload,
-    runtime,
-  } = input;
+  const { state, context, effect, publicPayload, runtime } = input;
   const {
     assertPositiveIntegerAmount,
     assertPublicVisibility,
@@ -74,8 +68,29 @@ export function executeRunSequenceEffect(
           : context.chosenRunServerId?.();
       if (!serverId)
         throw new Error("make_run effect requires a chosen run server.");
+      if (
+        "allowedServers" in effect.target &&
+        effect.target.allowedServers &&
+        !effect.target.allowedServers.some((id) => id === serverId)
+      )
+        throw new Error("make_run target is outside its allowed servers.");
+      if (
+        effect.encounterIceStrengthDelta !== undefined &&
+        (!Number.isSafeInteger(effect.encounterIceStrengthDelta) ||
+          effect.encounterIceStrengthDelta >= 0)
+      )
+        throw new Error(
+          "make_run encounter strength delta must be a negative integer.",
+        );
       const runResult = context.startRun(serverId, {
-        ...(effect.target.kind === "central_server"
+        ...(effect.successfulRunAllowedServers
+          ? { successfulRunAllowedServers: effect.successfulRunAllowedServers }
+          : {}),
+        ...(effect.encounterIceStrengthDelta !== undefined
+          ? { encounterIceStrengthDelta: effect.encounterIceStrengthDelta }
+          : {}),
+        ...(effect.target.kind === "central_server" ||
+        effect.successfulRunMustMatchChosenTarget
           ? { successfulRunEffectTargetServerId: serverId }
           : {}),
         ...(effect.accessCount !== undefined

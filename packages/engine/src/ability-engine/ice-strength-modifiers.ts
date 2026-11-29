@@ -188,6 +188,25 @@ export function iceStrengthModifierBonusFor(
   const iceDefinition = cardDefinitionForInstance(state, iceId);
   if (iceDefinition.type !== "ice") return 0;
   let bonus = encounterIceStrengthBonusFor(state, iceId);
+  if (
+    encounteredIceId === iceId &&
+    state.run?.encounterIceStrengthDelta !== undefined
+  ) {
+    const delta = state.run.encounterIceStrengthDelta;
+    const sourceId = state.run.successfulRunSourceCardId,
+      definitionId = state.run.successfulRunSourceDefinitionId;
+    if (
+      !Number.isSafeInteger(delta) ||
+      delta >= 0 ||
+      !sourceId ||
+      !definitionId ||
+      state.cardInstances[sourceId]?.definitionId !== definitionId ||
+      state.cardInstances[sourceId]?.owner !== "runner" ||
+      state.cardInstances[sourceId]?.controller !== "runner"
+    )
+      throw new Error("RUN_ENCOUNTER_STRENGTH_DELTA_INVALID");
+    bonus += delta;
+  }
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,
     "ice_strength",

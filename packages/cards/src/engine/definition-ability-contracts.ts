@@ -57,11 +57,13 @@ export type OnPlayCardAbilityImplementation = {
   kind: "on_play";
   costs: OnPlayCardAbilityCostImplementation;
   condition?: CardConditionImplementation;
-  sourceDisposition?: {
-    kind: "return_to_grip_instead_of_trash";
-    additionalCreditCost: number;
-    decisionTiming: "when_played";
-  };
+  sourceDisposition?:
+    | {
+        kind: "return_to_grip_instead_of_trash";
+        additionalCreditCost: number;
+        decisionTiming: "when_played";
+      }
+    | { kind: "remove_from_game_when_played" };
   effects: CardEffectImplementation[];
 };
 

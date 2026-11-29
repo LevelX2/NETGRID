@@ -15,6 +15,8 @@ export type RunnerExposeInformationSignal = {
     | "decline_known_ice"
     | "play_information_event"
     | "install_information_tool"
+    | "activate_information_tool"
+    | "repair_information_tool"
     | "defer_known_information";
   selectedActionId: string;
   actionIds?: string[];

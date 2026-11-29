@@ -1,3 +1,4 @@
+import { currentRunnerInformationRepairFacts } from "../../actions/runner-information-repair-facts";
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -79,7 +80,24 @@ function runnerProactiveExposeInformationSignals(
       candidate.actionType === "play_event" &&
       candidate.abilityKey === "abilities_on_play_expose_installed_cards";
     const installTool = candidate.actionType === "install_card";
-    return guide || multiExpose || installTool;
+    const activation =
+      candidate.actionType === "activated_card_ability" &&
+      candidate.semanticActionType === "card_ability.trigger" &&
+      input.legalActions.some(
+        (a) =>
+          a.actionId === candidate.actionId &&
+          typeof a.payload?.targetServerId === "string" &&
+          Number.isSafeInteger(a.payload.targetIceIndex),
+      );
+    const repair =
+      candidate.actionType === "repair_card" &&
+      candidate.semanticActionType === "card_state.repair" &&
+      input.legalActions.some(
+        (a) =>
+          a.actionId === candidate.actionId &&
+          currentRunnerInformationRepairFacts(input, a) !== undefined,
+      );
+    return guide || multiExpose || installTool || activation || repair;
   });
   const bySource = new Map<string, ActionSemanticCandidate[]>();
   for (const candidate of informationCandidates) {
@@ -100,8 +118,16 @@ function runnerProactiveExposeInformationSignals(
       const rightTrash = rightAction?.payload?.runnerProgramTrashBeforeInstall
         ? 1
         : 0;
+      const unseen = (action: typeof leftAction) =>
+        unknownIcePositions.some(
+          (p) =>
+            p.serverId === action?.payload?.targetServerId &&
+            p.index === action?.payload?.targetIceIndex,
+        );
       return (
-        leftTrash - rightTrash || left.actionId.localeCompare(right.actionId)
+        Number(unseen(rightAction)) - Number(unseen(leftAction)) ||
+        leftTrash - rightTrash ||
+        left.actionId.localeCompare(right.actionId)
       );
     })[0]!;
     const guide =
@@ -112,11 +138,35 @@ function runnerProactiveExposeInformationSignals(
       candidate.actionType === "play_event" &&
       candidate.abilityKey === "abilities_on_play_expose_installed_cards";
     const installTool = candidate.actionType === "install_card";
-    const targetPositions = guide
-      ? unknownOutermostPositions
-      : multiExpose
-        ? opportunity.unseenPositions
-        : unknownIcePositions;
+    const activation = candidate.actionType === "activated_card_ability";
+    const repair = candidate.actionType === "repair_card";
+    const action = input.legalActions.find(
+      (a) => a.actionId === candidate.actionId,
+    );
+    const activatedActionIds = sourceCandidates
+      .filter((c) =>
+        input.legalActions.some(
+          (a) =>
+            a.actionId === c.actionId &&
+            unknownIcePositions.some(
+              (p) =>
+                p.serverId === a.payload?.targetServerId &&
+                p.index === a.payload?.targetIceIndex,
+            ),
+        ),
+      )
+      .map((c) => c.actionId);
+    const targetPositions = activation
+      ? unknownIcePositions.filter(
+          (p) =>
+            p.serverId === action?.payload?.targetServerId &&
+            p.index === action.payload?.targetIceIndex,
+        )
+      : guide
+        ? unknownOutermostPositions
+        : multiExpose
+          ? opportunity.unseenPositions
+          : unknownIcePositions;
     const admissible = targetPositions.length > 0;
     return {
       kind: "proactive" as const,
@@ -127,13 +177,25 @@ function runnerProactiveExposeInformationSignals(
         (position) => `${position.serverId}:${position.area}:${position.index}`,
       ),
       phase: admissible
-        ? installTool
-          ? ("install_information_tool" as const)
-          : ("play_information_event" as const)
+        ? repair
+          ? ("repair_information_tool" as const)
+          : activation
+            ? ("activate_information_tool" as const)
+            : installTool
+              ? ("install_information_tool" as const)
+              : ("play_information_event" as const)
         : ("defer_known_information" as const),
       selectedActionId: candidate.actionId,
-      actionIds: sourceCandidates.map((entry) => entry.actionId).sort(),
-      rejectedActionIds: [],
+      actionIds:
+        activation && admissible
+          ? activatedActionIds
+          : sourceCandidates.map((entry) => entry.actionId).sort(),
+      rejectedActionIds:
+        activation && admissible
+          ? sourceCandidates
+              .filter((c) => !activatedActionIds.includes(c.actionId))
+              .map((c) => c.actionId)
+          : [],
       admissible,
       evidenceCodes: [
         admissible
@@ -344,7 +406,9 @@ function runnerCurrentExposeInformationSignal(
       executorState?.kind === "remote_contest" ||
       executorState?.kind === "run_window") &&
     executorState.signal?.serverId === input.playerView.run.attackedServerId &&
-    (exactSelectedOrigin || exactTurnPlanLease || exactEncounterContinuationLease);
+    (exactSelectedOrigin ||
+      exactTurnPlanLease ||
+      exactEncounterContinuationLease);
   const previousExpose =
     executor?.moduleId === "runner.expose_information"
       ? (executor.moduleState as ExposeInformationState).signal
@@ -451,15 +515,19 @@ function runnerCurrentExposeInformationSignal(
       record.serverId === attackedServerId &&
       record.selectedAtStateVersion < input.playerView.stateVersion,
   );
-  const previousUnfundedRezCredits = previousViewing?.previouslyUnfundedRezCredits;
+  const previousUnfundedRezCredits =
+    previousViewing?.previouslyUnfundedRezCredits;
   const priorRezObservationNeedsReview =
     previousUnfundedRezCredits !== undefined &&
     (input.playerView.opponent.credits >= previousUnfundedRezCredits ||
       runnerExposedIceHasRezSupport(approachedServer));
-  const previouslyExitedLethalIce = previousViewing?.previouslyExitedLethalIce === true;
+  const previouslyExitedLethalIce =
+    previousViewing?.previouslyExitedLethalIce === true;
   const exposeUnknownIce =
     approachedIce.known === false &&
-    (!rememberedTargetIds.has(iceId) || priorRezObservationNeedsReview || previouslyExitedLethalIce);
+    (!rememberedTargetIds.has(iceId) ||
+      priorRezObservationNeedsReview ||
+      previouslyExitedLethalIce);
   const action = exposeUnknownIce ? expose : decline;
   const rejectedAction = exposeUnknownIce ? decline : expose;
   return {

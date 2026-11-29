@@ -127,7 +127,7 @@ export type PendingChoiceResolutionHost = {
     resumeAccessEffectAfterDamagePrevention: ResumeChoice;
     resolveAccessProgramInstallMemoryChoice: ResolveChoice;
     resolveMercenaryCurrentAccessTrashChoice: ResolveChoice;
-    resolveSuccessfulRunCreditLossSpendChoice: ResolveChoice;
+    resolveSuccessfulRunCreditReplacementChoice: ResolveChoice;
     resolvePreAccessTopRdReorderChoice: ResolveChoice;
     resolveRevealRdUntilAgendaStoreInHqChoice: ResolveChoice;
   };

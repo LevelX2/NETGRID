@@ -180,6 +180,7 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
       horizonCapability: "current_turn_only",
       ownerKind: "information",
       semanticActionPatterns: [
+        "card_state.repair",
         "card_ability.*",
         "install.card",
         "play.runner_event",

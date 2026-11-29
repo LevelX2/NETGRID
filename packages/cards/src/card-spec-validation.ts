@@ -481,6 +481,62 @@ export function assertCardSpecContract(spec: CardSpec): void {
         invalid(path, "unsupported pre-encounter installation contract");
     }
   }
+  if (Array.isArray(engine.fortRunWindows))
+    for (const [index, value] of engine.fortRunWindows.entries()) {
+      if (
+        typeof value !== "object" ||
+        value === null ||
+        !("kind" in value) ||
+        value.kind !== "expose_unrezzed_ice_at_run_start"
+      )
+        continue;
+      const path = `$cardSpec.engine.fortRunWindows[${index}]`;
+      const rule = closedObject(
+        value,
+        new Set([
+          "capabilityKey",
+          "addressability",
+          "kind",
+          "timing",
+          "costs",
+          "min",
+          "max",
+          "target",
+          "visibility",
+        ]),
+        path,
+      );
+      const costs = denseArray(rule.costs, `${path}.costs`);
+      if (
+        identity.side !== "runner" ||
+        engine.maintenance === undefined ||
+        rule.timing !== "run_start_before_first_approach" ||
+        rule.target !== "unrezzed_ice_on_attacked_fort" ||
+        rule.min !== 1 ||
+        rule.max !== 2 ||
+        rule.visibility !== "public" ||
+        costs.length !== 2
+      )
+        invalid(path, "unsupported run-start exposure contract");
+      const credit = closedObject(
+        costs[0],
+        new Set(["kind", "amount"]),
+        `${path}.costs[0]`,
+      );
+      const maintenance = closedObject(
+        costs[1],
+        new Set(["kind", "amount"]),
+        `${path}.costs[1]`,
+      );
+      if (
+        credit.kind !== "credit" ||
+        !Number.isSafeInteger(credit.amount) ||
+        Number(credit.amount) <= 0 ||
+        maintenance.kind !== "enter_maintenance" ||
+        maintenance.amount !== 1
+      )
+        invalid(path, "requires credit and source maintenance costs");
+    }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertCharacteristicOwnership(identity.cardType, characteristics, numeric);

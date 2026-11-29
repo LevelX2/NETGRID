@@ -139,6 +139,7 @@ export function createRunAccessLegalActionHostComposition(
       applyRunnerTraceCounterRunStartEffects:
         run.applyRunnerTraceCounterRunStartEffects,
       applyRunStartRandomStrengthBonus: run.applyRunStartRandomStrengthBonus,
+      exposeRunStartTarget: run.exposeRunStartTarget,
       openStartOfRunFortUtilityWindow: run.openStartOfRunFortUtilityWindow,
     },
     trace: callbacks.trace,
