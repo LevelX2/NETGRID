@@ -10,6 +10,14 @@ import {
   creditGainPublicPayload,
   prepareRunnerRunTemporaryCreditGain,
 } from "../economy/credit-gain";
+import {
+  payRunnerRunStartCreditAmount,
+  runDurationPaymentHost,
+} from "../run/run-duration-payment";
+import {
+  applyRunStartCreditLoss,
+  runStartTaxForCorpRootAssets,
+} from "../run/run-start-cost-facts";
 
 export function startRunForCardImplementation(
   host: GameCardImplementationRuntimeDepsHost,
@@ -18,6 +26,39 @@ export function startRunForCardImplementation(
   serverId: Exclude<ServerId, "new_remote">,
   options: CardEffectMakeRunOptions,
 ): { publicPayload: RuntimePublicPayload } {
+  const prepaid = legalAction.runnerPrepaidRunQuote;
+  if (prepaid) {
+    if (
+      prepaid.stateVersion !== state.stateVersion ||
+      prepaid.targetServerId !== serverId ||
+      prepaid.runStartCreditCost !== runStartTaxForCorpRootAssets(state).amount
+    )
+      throw Error("prepaid_run_payment_binding_invalid");
+    const payment = payRunnerRunStartCreditAmount(
+      runDurationPaymentHost(state),
+      prepaid.runStartCreditCost,
+      legalAction,
+    );
+    if (payment.handled && payment.paid === false) {
+      if (
+        prepaid.stage !== "activation" ||
+        !state.runnerCostPenaltySupportWindow
+      )
+        throw Error("prepaid_run_payment_continuation_invalid");
+      state.runnerCostPenaltySupportWindow.prepaidRunContinuation = {
+        sourceCardInstanceId: prepaid.sourceCardInstanceId,
+        sourceDefinitionId: prepaid.sourceDefinitionId,
+        sourceAbilityId: prepaid.sourceAbilityId,
+        targetServerId: serverId,
+        paidActivationStateVersion: state.stateVersion,
+      };
+      return { publicPayload: legalAction.payload ?? {} };
+    }
+    legalAction.payload = {
+      ...legalAction.payload,
+      runStartTaxPaid: prepaid.runStartCreditCost,
+    };
+  }
   const sourceCardId =
     typeof legalAction.source === "string" &&
     state.cardInstances[legalAction.source]
@@ -218,6 +259,13 @@ export function startRunForCardImplementation(
     ordinarySuccessBonusCredits,
     legalAction,
   );
+  if (prepaid)
+    applyRunStartCreditLoss(
+      state,
+      legalAction,
+      serverId,
+      prepaid.runStartCreditLoss,
+    );
   legalAction.payload = {
     ...(legalAction.payload ?? {}),
     ...(options.followupRunOnEnd === "optional"

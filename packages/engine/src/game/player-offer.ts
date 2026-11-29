@@ -139,6 +139,8 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         corpScoreRecoveryQuote: _corpScoreRecoveryQuote,
         corpMaintenanceAccessQuote: _corpMaintenanceAccessQuote,
         corpMaintenancePreparationQuote: _corpMaintenancePreparationQuote,
+        runnerPrepaidRunQuote: _runnerPrepaidRunQuote,
+        runnerMaintenanceIncomeRepairQuote: _runnerMaintenanceIncomeRepairQuote,
         corpArchivesRootInstallQuote: _corpArchivesRootInstallQuote,
         ...actionFacts
       } = action;

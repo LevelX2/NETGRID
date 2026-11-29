@@ -389,6 +389,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "noNoisyBreakers",
   "runTraceLinkBonus",
   "runTemporaryCredits",
+  "runStartTaxCredits",
+  "runStartLossCredits",
   "afterRunUnpreventableCoreDamage",
   "conditionalAccessBonusKind",
   "conditionalAccessBonusAmount",
@@ -3500,10 +3502,14 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
 
 import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-facts";
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
+import { validateRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
+import { validateRunnerIncomeRepairQuote } from "./actions/runner-income-repair-facts";
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
+  const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
+  const incomeRepairQuote = validateRunnerIncomeRepairQuote(action);
   const maintenancePreparationQuote =
     validateMaintenancePreparationQuote(action);
   if (action.abilityRef) assertAbilityRefIdentity(action.abilityRef);
@@ -3516,6 +3522,10 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   return {
     actionId: action.actionId,
     ...(handRepairQuote ? { runnerMaintenanceHandRepairQuote: handRepairQuote } : {}),
+    ...(prepaidRunQuote ? { runnerPrepaidRunQuote: prepaidRunQuote } : {}),
+    ...(incomeRepairQuote
+      ? { runnerMaintenanceIncomeRepairQuote: incomeRepairQuote }
+      : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }
       : {}),

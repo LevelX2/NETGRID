@@ -18,6 +18,7 @@ import {
   type InstallRezRuntimeDepsHost,
 } from "./install-rez-runtime-deps";
 import { startRunForCardImplementation } from "./card-implementation-run-deps";
+import { prepaidRunRoutes, resumePrepaidRunPayment } from "./prepaid-run-route";
 import type {
   GameCardImplementationRuntimeDepsHost,
   RuntimeLegalAction,
@@ -50,7 +51,7 @@ export function createGameCardImplementationRuntimeDeps(
 ): CardImplementationRuntimeDependencies {
   assertRequiredHostGroups(host);
 
-  return {
+  const result: CardImplementationRuntimeDependencies = {
     corpGeneralCreditAvailability,
     definitionFor: host.cards.definitionFor,
     effectiveIceRunSubroutines: host.run.effectiveIceRunSubroutines,
@@ -235,6 +236,11 @@ export function createGameCardImplementationRuntimeDeps(
         amount,
       ),
   };
+  result.quotePrepaidRunRoutes = (state, sourceId, ability) =>
+    prepaidRunRoutes(result, state, sourceId, ability);
+  result.resumePrepaidRunPayment = (state, action) =>
+    resumePrepaidRunPayment(host, state, action);
+  return result;
 }
 
 function addCurrentEncounterAdditionalSubroutineForCardImplementation(
