@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:07b0e30af94e021e"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:70cb1c8fbbe21493"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -49,7 +49,7 @@
     595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609,
     610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 622, 624, 625, 626,
     627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
-    642, 643, 644, 645, 646, 647, 648, 649, 652
+    642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652
   ],
   "cards": [
     {
@@ -51801,6 +51801,255 @@
           "on_play",
           "play_operation",
           "rez_installed_ice_with_credit_reduction"
+        ]
+      }
+    },
+    {
+      "cardId": 650,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:c607152b796fc93f",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ba2d4a3e979c090a",
+      "hint": {
+        "cardId": 650,
+        "side": "runner",
+        "cardType": "hardware",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["hardware", "unique"],
+        "planRoles": [],
+        "valueHints": {},
+        "strategicRole": ["payoff_anchor"],
+        "effects": [
+          {
+            "kind": "hand_size_modifier",
+            "scope": "runner",
+            "timing": "persistent",
+            "resource": "hand_size",
+            "amount": 1
+          },
+          {
+            "kind": "install",
+            "scope": "runner",
+            "timing": "during_run",
+            "target": "program",
+            "installCost": "normal"
+          }
+        ],
+        "functionSignals": [
+          "ice.future_pressure",
+          "setup.hand_size",
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair",
+          "runner.pre_encounter_grip_program_install"
+        ],
+        "actionTacticSignals": [
+          "effect:hand_size_modifier",
+          "effect:install",
+          "effect_scope:runner",
+          "effect_timing:during_run",
+          "effect_timing:persistent"
+        ],
+        "conditions": [
+          { "kind": "requires_installed_ice" },
+          { "kind": "requires_installed_card" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 3 },
+        "riskTags": ["install_runner"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "decline_maintenance",
+          "enter_maintenance",
+          "hand_size_modifier",
+          "install_hardware",
+          "maintenance_state",
+          "repair_card",
+          "source_text_disable",
+          "unique"
+        ]
+      }
+    },
+    {
+      "cardId": 651,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:cbdc3072a40ef6c6",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:e8f64a28f57f4c6c",
+      "hint": {
+        "cardId": 651,
+        "side": "runner",
+        "cardType": "resource",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["economy", "resource"],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "abilities_activated_runner_main_gain_credits",
+            "costProfile": { "clicks": 1 },
+            "effects": [
+              {
+                "kind": "action_economy",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amount": 2,
+                "economyMode": "liquid_payout",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["economy.burst_credit", "economy.generic"]
+          },
+          {
+            "capabilityKey": "abilities_activated_runner_main_gain_credits_make_run",
+            "costProfile": { "clicks": 1 },
+            "effects": [
+              {
+                "kind": "action_economy",
+                "scope": "runner",
+                "timing": "action",
+                "resource": "credits",
+                "target": "economy.burst_credit",
+                "amount": 4,
+                "economyMode": "liquid_payout",
+                "finite": true
+              },
+              {
+                "kind": "future_run_effect",
+                "scope": "runner",
+                "timing": "action",
+                "target": "make_run",
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "economy.burst_credit",
+              "economy.generic",
+              "run.any_server",
+              "run.make_run"
+            ],
+            "targetProfiles": [
+              {
+                "schemaVersion": "target-profile-v1",
+                "kind": "use_target",
+                "timing": "activated_ability",
+                "targetType": "server",
+                "purpose": "make_run:abilities_activated_runner_main_gain_credits_make_run",
+                "hiddenInfoPolicy": "legal_targets_only"
+              }
+            ]
+          }
+        ],
+        "targetProfiles": [
+          {
+            "schemaVersion": "target-profile-v1",
+            "kind": "use_target",
+            "timing": "activated_ability",
+            "targetType": "server",
+            "purpose": "make_run:abilities_activated_runner_main_gain_credits_make_run",
+            "hiddenInfoPolicy": "legal_targets_only"
+          }
+        ],
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "burst_credit",
+            "amount": 2,
+            "finite": true
+          },
+          {
+            "kind": "economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "burst_credit",
+            "amount": 4,
+            "finite": true
+          },
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_chosen_server_run",
+            "finite": true
+          },
+          {
+            "kind": "action_economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amount": 2,
+            "economyMode": "liquid_payout",
+            "finite": true
+          },
+          {
+            "kind": "action_economy",
+            "scope": "runner",
+            "timing": "action",
+            "resource": "credits",
+            "target": "economy.burst_credit",
+            "amount": 4,
+            "economyMode": "liquid_payout",
+            "finite": true
+          },
+          {
+            "kind": "future_run_effect",
+            "scope": "runner",
+            "timing": "action",
+            "target": "make_run",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.burst_credit",
+          "economy.controller_credit_burst",
+          "economy.generic",
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair",
+          "run.make_run",
+          "run.any_server"
+        ],
+        "tacticSignals": ["economy.card", "economy.controller_credit_burst"],
+        "actionTacticSignals": [
+          "economy.card",
+          "effect:action_economy",
+          "effect:economy",
+          "effect:future_run_effect",
+          "effect_scope:runner",
+          "effect_timing:action"
+        ],
+        "conditions": [{ "kind": "requires_installed_card" }],
+        "costProfile": { "clicks": 1, "credits": 4 },
+        "riskTags": ["run", "run_success_dependency", "unique_resource"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "activated_ability",
+          "decline_maintenance",
+          "enter_maintenance",
+          "gain_credits",
+          "install_resource",
+          "maintenance_state",
+          "repair_card",
+          "source_text_disable",
+          "start_run",
+          "unique",
+          "unique_resource"
         ]
       }
     },

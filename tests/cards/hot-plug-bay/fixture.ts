@@ -1,4 +1,3 @@
-import "./adapter";
 import {
   apply,
   moveCorpCardToHq,
