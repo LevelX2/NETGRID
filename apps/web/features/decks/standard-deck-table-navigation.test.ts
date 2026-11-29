@@ -43,7 +43,9 @@ describe("standard deck table navigation contract", () => {
       ".deckBuilderGridTableMode.deckBuilderGridStandardPreview",
     );
     expect(builderCardsSource).toContain("draggable={!readOnly}");
-    expect(builderCardsSource).toContain("if (readOnly) return;");
+    expect(builderCardsSource).toMatch(
+      /if \(readOnly\) \{\s*event\.preventDefault\(\);/,
+    );
     expect(globalStyles).toContain(
       ".deckBuilderGridStandardPreview .deckTableSaveButton",
     );

@@ -38,7 +38,6 @@ export function DeckTableLibraryCard({
   selected,
   readOnly = false,
   stackIndex,
-  onAddToFirstPile,
   onSelect,
 }: {
   card: DeckBuilderCard;
@@ -48,7 +47,6 @@ export function DeckTableLibraryCard({
   selected: boolean;
   readOnly?: boolean;
   stackIndex: number;
-  onAddToFirstPile(): void;
   onSelect(): void;
 }) {
   return (
@@ -62,11 +60,6 @@ export function DeckTableLibraryCard({
     >
       <div
         draggable={!readOnly}
-        onDoubleClick={(event) => {
-          event.stopPropagation();
-          if (readOnly) return;
-          onAddToFirstPile();
-        }}
         onDragStart={(event) => {
           if (readOnly) {
             event.preventDefault();

@@ -138,6 +138,11 @@ wie das Agenda-Fenster.
 Karten-Hover-Tooltips in der Chronik, auf dem Brett und im Deckeditor bleiben
 bei Layoutverschiebungen unter einem stehenden Zeiger offen. Zum Schließen
 zählt die tatsächliche Zeigerbewegung aus Auslöser und Tooltip heraus.
+Der Deckeditor rendert Karten-Tooltips über ein Portal auf `document.body`,
+damit Stapel und scrollende Listen sie nicht verdecken. Doppelklick oder
+doppeltes Antippen heftet die Ansicht an; erneutes Auslösen, ein Klick auf die
+Ansicht oder außerhalb sowie Escape schließen sie. Das gilt auch für die
+Tisch-Bibliothek; Karten werden dort per Drag-and-drop hinzugefügt.
 Chronikgruppen behalten beim Voranstellen neuer Einträge den ältesten
 Eintrag als Teil ihres React-Schlüssels.
 
@@ -284,6 +289,12 @@ das tatsächlich getrashte Programm aus den öffentlichen `resolvedEffects`
 (`cardsTrashed`, `cardDefinitionId`, `cardTitle`). Eine offene Zielauswahl,
 eine Zahlung gegen das Trashing und ein Ergebnis ohne Trash werden getrennt
 benannt; fehlende Zielidentität bei bestätigtem Trash wird sichtbar diagnostiziert.
+
+Bei einer zusammengefassten einzelnen Runner-Ziehsequenz verwendet die
+lokalisierte Chronik die öffentliche Bruttozahl `drawCardsAmount` aus der
+Engine-Quote. Unterbrechungen durch City Surveillance begrenzen den Eintrag
+dadurch nicht auf den ersten Teilschritt. Ein kurzer Stack und eine
+verpflichtende Zusatzziehung bleiben über dieselbe Quote berücksichtigt.
 
 Die lokalisierte Chronik zeigt eine Subroutine vom Typ
 `set_runner_run_lock_actions` mit Quelle, Subroutinennummer und der Dauer aus
