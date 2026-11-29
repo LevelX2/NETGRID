@@ -372,6 +372,18 @@ export function completeEncounterBreakerPayment(
       // while proven current savings need no speculative future boost benefit.
     };
   }
+  const continuation = input.legalActions.find(
+    (entry) =>
+      entry.type === "continue_run" &&
+      entry.payload?.encounterContinue === true &&
+      currentRunnerEncounterOffer(input, entry),
+  );
+  if (
+    !continuation ||
+    Number(continuation.payload?.encounterFullBreakDamage ?? 0) > 0 ||
+    !currentEncounteredIceCard(input)?.effectiveRunQuote
+  )
+    return undefined;
   const unbroken = currentEncounterCompleteSubroutineIndexes(input);
   if (!unbroken) return;
   if (action.type === "break_subroutine") {
