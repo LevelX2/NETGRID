@@ -30,11 +30,11 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-r06:eade02cbd321e3c243fecf51821973b7284c733e0f2b706256569574496bb490",
+          "studio:card:mw-r06:80c775550ef9bf5732f8c0d630cd742bcb73328617b8a06d2de3a30dc9b7766a",
       },
       {
         source: "project_ruling",
-        reference: "studio-revision:78270857-9cd8-4bcb-97fc-08e0faeeb392",
+        reference: "studio-revision:258ee66d-06af-4711-8bea-d753168f7268",
       },
     ],
   },
