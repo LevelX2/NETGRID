@@ -209,6 +209,19 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptCorpEconomyCreditChoice:
     "Take 1 credit or place 2 credits on an economy card?",
   choicePromptCorpStartRez: "Rez a card at the start of the turn?",
+  choicePromptCorpScoredIceInstall:
+    "Optional: Install an ICE from HQ on another data fort.",
+  choicePromptCorpArchivesRootRez:
+    "Rez the newly installed card at normal cost?",
+  choicePromptCorpIceRezPayment:
+    "Pay ICE rez costs: choose reserve sources and amounts; pay the rest from your regular credit pool.",
+  choicePromptSuccessfulRunCreditReplacement:
+    "Give up all accesses in exchange for credits?",
+  choiceInstallCardAtServerForCredits:
+    "Install {card} in {server} for {amount} {credits}",
+  choiceAccessNormally: "Access normally",
+  choiceGainCreditsInsteadOfAccess:
+    "Give up all accesses and gain {amount} {credits}",
   choicePromptCounterPrevention: "Prevent the virus counter?",
   choicePromptCrashDraw: "Crash Everett: choose the drawn card",
   choicePromptCreditLossSpend: "Choose the amount to pay for credit loss",
@@ -574,6 +587,19 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpEconomyCreditChoice:
     "1 Credit nehmen oder 2 Credits auf eine Economy-Karte legen?",
   choicePromptCorpStartRez: "Karte am Beginn des Zuges rezzen?",
+  choicePromptCorpScoredIceInstall:
+    "Optional: Ein ICE aus HQ auf einem weiteren Datenfort installieren.",
+  choicePromptCorpArchivesRootRez:
+    "Die soeben installierte Karte zu normalen Kosten rezzen?",
+  choicePromptCorpIceRezPayment:
+    "ICE-Rezkosten bezahlen: Wähle Vorräte und Beträge; den Rest bezahlt der normale Creditpool.",
+  choicePromptSuccessfulRunCreditReplacement:
+    "Alle Zugriffe gegen Credits eintauschen?",
+  choiceInstallCardAtServerForCredits:
+    "{card} auf {server} für {amount} {credits} installieren",
+  choiceAccessNormally: "Regulär zugreifen",
+  choiceGainCreditsInsteadOfAccess:
+    "Auf alle Zugriffe verzichten und {amount} {credits} erhalten",
   choicePromptCounterPrevention: "Virus-Counter vermeiden?",
   choicePromptCrashDraw: "Crash Everett: gezogene Karte wählen",
   choicePromptCreditLossSpend: "Betrag für den Credit-Verlust wählen",
@@ -938,6 +964,19 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpEconomyCreditChoice:
     "Prendre 1 crédit ou placer 2 crédits sur une carte économique ?",
   choicePromptCorpStartRez: "Activer une carte au début du tour ?",
+  choicePromptCorpScoredIceInstall:
+    "Facultatif : installer une glace du QG sur un autre fort de données.",
+  choicePromptCorpArchivesRootRez:
+    "Activer la carte qui vient d'être installée à son coût normal ?",
+  choicePromptCorpIceRezPayment:
+    "Payer l'activation de la glace : choisir les réserves et les montants ; payer le reste avec les crédits ordinaires.",
+  choicePromptSuccessfulRunCreditReplacement:
+    "Renoncer à tous les accès en échange de crédits ?",
+  choiceInstallCardAtServerForCredits:
+    "Installer {card} sur {server} pour {amount} {credits}",
+  choiceAccessNormally: "Effectuer les accès normaux",
+  choiceGainCreditsInsteadOfAccess:
+    "Renoncer à tous les accès et gagner {amount} {credits}",
   choicePromptCounterPrevention: "Éviter le pion Virus ?",
   choicePromptCrashDraw: "Crash Everett : choisir la carte piochée",
   choicePromptCreditLossSpend:

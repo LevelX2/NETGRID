@@ -44,7 +44,11 @@ function optionsFor(
         value: cardId,
         label: `${host.cards.definitionFor(cardId).title} → ${label} (${cost} Credits)`,
         publicLabel: "ICE installieren",
-        metadata: { creditCost: cost, targetServerId: serverId },
+        metadata: {
+          cardTitle: host.cards.definitionFor(cardId).title,
+          creditCost: cost,
+          targetServerId: serverId,
+        },
       });
     }
   }
@@ -84,6 +88,7 @@ export function startDistinctFortIceInstall(
     source: `${source}:${agendaId}`,
     sourceCardInstanceId: agendaId,
     sourceCardDefinitionId: host.cards.definitionFor(agendaId).id,
+    presentationKey: "corp_scored_ice_install",
     prompt:
       "Optional: ein ICE aus HQ auf einem weiteren Datenfort installieren.",
     kind: "select_option",

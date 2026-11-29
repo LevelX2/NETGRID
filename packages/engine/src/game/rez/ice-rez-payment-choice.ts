@@ -32,6 +32,7 @@ export function openCorpIceRezPaymentChoice(
     choiceId: `corp_ice_rez_payment_${state.stateVersion + 1}`,
     side: "corp",
     source: CORP_ICE_REZ_PAYMENT_CHOICE_SOURCE,
+    presentationKey: "corp_ice_rez_payment",
     sourceCardInstanceId: quote.targetCardInstanceId,
     sourceCardDefinitionId: quote.targetDefinitionId,
     prompt:

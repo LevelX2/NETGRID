@@ -19,6 +19,15 @@ describe("scored optional HQ ice installation on distinct forts", () => {
   it("does not advertise the empty fort vacated by the scored agenda", () => {
     const f = fixture(),
       view = getPlayerView(f.state, "corp");
+    expect(view.pendingChoice).toMatchObject({
+      presentationKey: "corp_scored_ice_install",
+      sourceCardInstanceId: f.agenda,
+    });
+    for (const option of view.pendingChoice!.options)
+      expect(option.metadata?.cardTitle).toBe(
+        view.own.gripOrHq.find((card) => card.instanceId === option.value)?.title,
+      );
+    expect(getPlayerView(f.state, "runner").pendingChoice).toBeUndefined();
     expect(
       f.state.pendingChoice!.options.some(
         (o) => o.metadata?.targetServerId === "r1",

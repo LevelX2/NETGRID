@@ -212,6 +212,7 @@ export function installCorpRootFromFaceupArchives(
     state.pendingChoice = {
       choiceId: `corp.archives_root_rez:${action.actionId}:${state.stateVersion + 1}`,
       source: "corp.archives_root_install_rez",
+      presentationKey: "corp_archives_root_rez",
       side: "corp",
       kind: "select_option",
       sourceCardInstanceId: quote.sourceCardInstanceId,
@@ -242,6 +243,7 @@ export function installCorpRootFromFaceupArchives(
                 label: "Zu normalen Kosten rezzen",
                 value: "rez",
                 metadata: {
+                  cardTitle: definitionFor(state, target.instanceId).title,
                   creditCost: rezQuote.finalCredits,
                   targetCardInstanceId: target.instanceId,
                   targetServerId: target.zone.serverId,

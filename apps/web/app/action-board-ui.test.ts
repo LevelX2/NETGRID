@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { buildMatchPlayerOffer } from "@netgrid/engine";
 import { runHeaderIceTitle } from "../features/game-board/run-header";
 import { runHeaderTargetLabel } from "../features/game-board/run-header";
 import deMessages from "../messages/de.json";
@@ -627,6 +628,98 @@ describe("localized action presentation", () => {
           "en",
         ),
       ).toBe("[missing choice option: generic_bid_amount/guess_2]");
+    }
+  });
+
+  it.each(["de", "en", "fr"] as const)(
+    "names the four maintenance choice windows and their actual options in %s",
+    (locale) => {
+      const scored: NonNullable<PlayerView["pendingChoice"]> = {
+        ...choice("corp"),
+        kind: "select_option" as const,
+        source: "card_implementation.score_install_hq_ice_on_distinct_forts:agenda",
+        sourceCardInstanceId: "agenda",
+        presentationKey: "corp_scored_ice_install" as const,
+        prompt: "RAW ENGINE PROMPT",
+        options: [{
+          id: "install_0", value: "hq-ice", label: "RAW ENGINE OPTION",
+          metadata: { cardTitle: "Wall of Static", creditCost: 1, targetServerId: "hq" },
+        }],
+      };
+      const archives: NonNullable<PlayerView["pendingChoice"]> = {
+        ...choice("corp"),
+        kind: "select_option",
+        source: "corp.archives_root_install_rez",
+        presentationKey: "corp_archives_root_rez" as const,
+        prompt: "RAW ENGINE PROMPT",
+        options: [
+          { id: "rez", label: "RAW ENGINE OPTION", metadata: { cardTitle: "Sterdroid", creditCost: 3 } },
+          { id: "decline", label: "RAW ENGINE OPTION" },
+        ],
+      };
+      const payment: NonNullable<PlayerView["pendingChoice"]> = {
+        ...choice("corp"),
+        kind: "select_option",
+        source: "corp.ice_rez_payment",
+        presentationKey: "corp_ice_rez_payment" as const,
+        prompt: "RAW ENGINE PROMPT",
+        options: [{ id: "ice_rez_credit:reserve", label: "Startup Reserve" }],
+      };
+      const cashout: NonNullable<PlayerView["pendingChoice"]> = {
+        ...choice("runner"),
+        kind: "select_option",
+        source: "successful_run.credit_gain_replacement:run:1",
+        presentationKey: "successful_run_credit_replacement" as const,
+        prompt: "RAW ENGINE PROMPT",
+        options: [
+          { id: "access", value: "access", label: "RAW ENGINE OPTION" },
+          { id: "gain_credits", value: 4, label: "RAW ENGINE OPTION", metadata: { amount: 4 } },
+        ],
+      };
+      const choices = [scored, archives, payment, cashout];
+      const before = structuredClone(choices);
+      for (const pending of choices) {
+        const prompt = choicePromptPresentationLabel(pending, locale);
+        expect(prompt).not.toContain("RAW ENGINE");
+        expect(prompt).not.toContain("[missing");
+        for (const option of pending.options) {
+          const label = choiceOptionPresentationLabel(pending, option, locale);
+          expect(label).not.toContain("RAW ENGINE");
+          expect(label).not.toContain("[missing");
+        }
+        const offered = buildMatchPlayerOffer({
+          ...view(pending.side),
+          pendingChoice: pending,
+        }).pendingChoice!;
+        expect(typeof offered.options[0]!.id).toBe("number");
+        expect(choicePromptPresentationLabel(offered, locale)).toBe(prompt);
+        for (let index = 0; index < pending.options.length; index += 1)
+          expect(choiceOptionPresentationLabel(offered, offered.options[index]!, locale))
+            .toBe(choiceOptionPresentationLabel(pending, pending.options[index]!, locale));
+      }
+      expect(choiceOptionPresentationLabel(scored, scored.options[0]!, locale))
+        .toContain("Wall of Static");
+      expect(choiceOptionPresentationLabel(archives, archives.options[0]!, locale))
+        .toContain("Sterdroid");
+      expect(choiceOptionPresentationLabel(payment, payment.options[0]!, locale))
+        .toBe("Startup Reserve");
+      const gain = choiceOptionPresentationLabel(cashout, cashout.options[1]!, locale);
+      expect(gain).toContain("4");
+      expect(gain).toContain(locale === "de" ? "Credits" : locale === "en" ? "credits" : "crédits");
+      expect(choiceOptionPresentationLabel(cashout, cashout.options[0]!, locale))
+        .toBe(locale === "de" ? "Regulär zugreifen" : locale === "en" ? "Access normally" : "Effectuer les accès normaux");
+      expect(choices).toEqual(before);
+    },
+  );
+
+  it("does not invent a price or target for incomplete maintenance choice data", () => {
+    const scored = { ...choice("corp"), presentationKey: "corp_scored_ice_install" as const };
+    const cashout = { ...choice("runner"), presentationKey: "successful_run_credit_replacement" as const };
+    for (const locale of ["de", "en", "fr"]) {
+      expect(choiceOptionPresentationLabel(scored, { id: "install_0", label: "raw" }, locale))
+        .toBe("[missing choice option: corp_scored_ice_install/install_0]");
+      expect(choiceOptionPresentationLabel(cashout, { id: "gain_credits", label: "raw" }, locale))
+        .toBe("[missing choice option: successful_run_credit_replacement/gain_credits]");
     }
   });
 

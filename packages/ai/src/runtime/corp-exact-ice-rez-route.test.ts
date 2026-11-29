@@ -234,7 +234,7 @@ describe("exact Corp ICE rez route", () => {
         throw new Error("Expected an Engine-certified numeric X value");
       expect(quote).toMatchObject({
         complete: true,
-        effectiveRunQuote: { encounterStrength: Math.max(0, value - 1) },
+        effectiveRunQuote: { encounterStrength: value - 1 },
       });
       const rezzed = applyEngineAction(
         fixture.state,
@@ -245,7 +245,7 @@ describe("exact Corp ICE rez route", () => {
       const actual = getPlayerView(rezzed, "corp").servers.find(
         (s) => s.id === "rd",
       )!.ice[0]!;
-      expect(actual.strength).toBe(Math.max(0, value - 1));
+      expect(actual.strength).toBe(value - 1);
     }
     expect(
       getPlayerView(fixture.state, "runner").servers.find((s) => s.id === "rd")!
