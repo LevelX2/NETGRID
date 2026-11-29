@@ -45,6 +45,26 @@ Renderer ist `tools/set-design-studio/scripts/render-type-card-previews.mjs`.
 und Agenda-Kartenbilder gemeinsam. Der Asset-Einstieg führt die gezielten
 Generierungs- und Renderkommandos.
 
+## Originalset-Upgrades: Ausgangsbestand
+
+Das Originalset enthält 26 Upgrades, Collector-Nummern 349–374 und
+Definitions-IDs 561–586. Für diese Karten sind bisher keine eigenen
+Illustrationen oder deutschen Vollkarten gebunden. In den lokalen
+Illustrationsbeständen wurden ebenfalls keine eigenen Upgrade-Motive gefunden.
+
+Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
+Die 26 verwalteten Master der Sammlung `personal` sind nach dem Decodieren
+pixelgleich mit diesen Importbildern; sie sind keine eigenen Illustrationen.
+Der eigene silberne Upgrade-Rahmen ist bereits vorhanden und im
+[Typrahmenvertrag](../ui-designsets/maintenance-window-studio/type-card-previews.md)
+beschrieben. Für die deutschen Originalset-Upgrades müssen eigene Motive
+erstellt und die deutschen Namen und vollständigen Regeltexte je Karte
+redaktionell geprüft und an ihre Autorenquelle gebunden werden.
+
+Für die ersten fünf Karten, Collector-Nummern 349–353, liegt ein gebundener
+[Text- und Motivvorschlag](../ui-designsets/originalset-upgrades/README.md)
+vor. Diese Illustrationen und deutschen Vollkarten sind noch nicht erzeugt.
+
 ## Vollkarten und Renderprozess
 
 Zusätzliche vollständige Setkarten werden für Deutsch und Englisch unter
