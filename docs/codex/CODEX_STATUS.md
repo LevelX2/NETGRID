@@ -45,8 +45,9 @@ deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
 Text. Die bestehende Option „Deutsche Kartenbilder bevorzugen“ wählt die
 Fassung; Browser und Spieloberfläche skalieren das fertige Bild. Das
 gemeinsame Trash-Symbol ist überarbeitet. Die 120 vollständigen Kartenbilder
-verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, deutlich braun-orange
-Operationsflächen und Textumfluss um Punkte-, Stärke- und Trashanzeigen.
+verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, gemusterte
+braun-goldene Operationsrahmen um ein helles Textfenster und Textumfluss um
+Punkte-, Stärke- und Trashanzeigen.
 Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
 führt Quellen und fokussierte Prüfungen; die Weiterentwicklung des ungefähr

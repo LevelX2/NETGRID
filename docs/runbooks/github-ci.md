@@ -14,9 +14,9 @@ Webprozesse auf freien Ports. Der Webprozess erhält die gewählte Serveradresse
 Der Starter setzt es für die Maintenance-Oberfläche auf denselben Testserver.
 
 Server, Account-Bootstrap, Webprozess und Browserprüfung erhalten dieselbe
-explizite Testumgebung. Match- und Account-SQLite, Backups, Verbindungslog
-und Maintenance-Authentifizierung liegen unter dem eigenen
-`tmp/e2e-runtime-*`-Verzeichnis; geerbte Betreiberpfade werden überschrieben.
+explizite Testumgebung. Match- und Account-SQLite, lokale Deckbibliothek,
+Backups, Verbindungslog und Maintenance-Authentifizierung liegen unter dem
+eigenen `tmp/e2e-runtime-*`-Verzeichnis; geerbte Betreiberpfade werden überschrieben.
 Die normalen Ports `3100` und `8787` bleiben frei vom Testaufbau. Nach dem
 Lauf beendet der Starter nur seine eigenen Prozesse und entfernt deren
 Runtime- und Next-Verzeichnisse.

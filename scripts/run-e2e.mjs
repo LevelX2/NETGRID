@@ -63,6 +63,7 @@ const runtimeEnvironment = {
   NETGRID_STORAGE_KIND: "sqlite",
   NETGRID_SQLITE_STORAGE_PATH: runtimePath,
   NETGRID_ACCOUNT_SQLITE_PATH: runtimePath,
+  NETGRID_DECK_LIBRARY_PATH: path.join(runtimeDir, "decks"),
   NETGRID_STORAGE_BACKUP_DIR: backupDir,
   NETGRID_CONNECTION_AUDIT_LOG_PATH: path.join(
     runtimeDir,
