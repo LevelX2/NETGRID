@@ -65,6 +65,14 @@ describe("registry-derived card pools", () => {
     expect(isApiMatchCardPool(pool)).toBe(false);
   });
 
+  it("rejects an old pool before splitting it into nonexistent set IDs", () => {
+    expect(() =>
+      matchCardPoolSetIds("originalset_classic_proteus_maintenance_window"),
+    ).toThrow(
+      "match_card_pool_invalid:originalset_classic_proteus_maintenance_window",
+    );
+  });
+
   it("rejects an unknown selected set at its producer", () => {
     expect(() => matchCardPoolFromAddons({ unknown: true })).toThrow(
       "match_card_pool_invalid",

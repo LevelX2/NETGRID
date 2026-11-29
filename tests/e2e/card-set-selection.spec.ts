@@ -5,6 +5,77 @@ import en from "../../apps/web/messages/en.json" with { type: "json" };
 import fr from "../../apps/web/messages/fr.json" with { type: "json" };
 import { BASE_URL } from "./helpers/match-flow";
 
+test("Eine ungültige Account-Setauswahl gelangt nicht in den Seitenzustand", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  const serverUrl = process.env.NETGRID_E2E_SERVER_URL;
+  if (!serverUrl) throw new Error("isolated_e2e_server_url_missing");
+  await context.addCookies([
+    { name: "netgrid.locale", value: "de", url: BASE_URL },
+  ]);
+  const login = await page.request.post(`${serverUrl}/api/account/login`, {
+    headers: { origin: BASE_URL },
+    data: {
+      loginName: "stats_alpha",
+      password: "Statistik Browser Alpha 2026!",
+    },
+  });
+  expect(login.ok()).toBe(true);
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.route("**/api/account/match-start-preferences", (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    return route.fulfill({
+      json: {
+        preferences: {
+          schemaVersion: "netgrid-account-match-start-preferences-v1",
+          playMode: "human_vs_ai",
+          humanSideSelection: "runner",
+          humanAiSideSelection: "runner",
+          matchFormat: "rules_match",
+          seriesGamesPlanned: 2,
+          matchCardPool: "originalset_classic_proteus_maintenance_window",
+          traceRulesProfile: "modern_open",
+          runnerDifficulty: "normal",
+          corpDifficulty: "normal",
+          aiDeckPolicy: "selected",
+          countdownSeconds: 3,
+          playerClockMode: "none",
+          playerClockMinutes: 15,
+          playerClockGraceSeconds: 5,
+        },
+        invalidDeckSlots: [],
+      },
+    });
+  });
+  await page.goto(BASE_URL);
+  await expect(
+    page.getByText("Account-Vorbelegungen konnten nicht geladen werden.", {
+      exact: true,
+    }),
+  ).toBeVisible({ timeout: 45_000 });
+  await expect(page.getByTestId("setup-screen")).toBeVisible();
+  const disclosure = page.locator(".cardSetPickerDisclosure");
+  await disclosure.locator("summary").click();
+  await page.getByTestId("match-card-pool-maintenance-window").check();
+  await expect(
+    page.getByTestId("match-card-pool-maintenance-window"),
+  ).toBeChecked();
+  expect(errors).toEqual([]);
+  await page.unroute("**/api/account/match-start-preferences");
+  await page.reload();
+  await expect(page.getByTestId("setup-screen")).toBeVisible();
+  await expect(disclosure.locator("summary")).toContainText("Originalset");
+  await expect(
+    page.getByText("Account-Vorbelegungen konnten nicht geladen werden.", {
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 async function expectContained(picker: Locator, viewportWidth: number) {
   const bounds = await picker.evaluate((element) => ({
     right: element.getBoundingClientRect().right,

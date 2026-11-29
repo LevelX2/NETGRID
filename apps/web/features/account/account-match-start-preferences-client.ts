@@ -1,4 +1,9 @@
-import { accountRequest, type AccountFetch } from "./account-client";
+import {
+  AccountClientError,
+  accountRequest,
+  type AccountFetch,
+} from "./account-client";
+import { isApiMatchCardPool } from "@netgrid/shared";
 import type { ApiMatchCardPool, TraceRulesProfile } from "@netgrid/shared";
 
 export const ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION =
@@ -38,24 +43,73 @@ export type AccountMatchStartPreferencesResponse = {
   invalidDeckSlots: Array<"runner" | "corp">;
 };
 
-export function loadAccountMatchStartPreferences(
+export async function loadAccountMatchStartPreferences(
   fetcher: AccountFetch = fetch,
 ): Promise<AccountMatchStartPreferencesResponse> {
-  return accountRequest(fetcher, "/api/account/match-start-preferences", {
-    method: "GET",
-  });
+  const response = await accountRequest<unknown>(
+    fetcher,
+    "/api/account/match-start-preferences",
+    {
+      method: "GET",
+    },
+  );
+  return parsePreferencesResponse(response);
 }
 
-export function saveAccountMatchStartPreferences(
+export async function saveAccountMatchStartPreferences(
   preferences: AccountMatchStartPreferences,
   csrfToken: string,
   fetcher: AccountFetch = fetch,
 ): Promise<AccountMatchStartPreferencesResponse> {
-  return accountRequest(fetcher, "/api/account/match-start-preferences", {
-    method: "PUT",
-    headers: csrf(csrfToken),
-    body: JSON.stringify({ preferences }),
-  });
+  const response = await accountRequest<unknown>(
+    fetcher,
+    "/api/account/match-start-preferences",
+    {
+      method: "PUT",
+      headers: csrf(csrfToken),
+      body: JSON.stringify({ preferences }),
+    },
+  );
+  return parsePreferencesResponse(response);
+}
+
+function parsePreferencesResponse(
+  payload: unknown,
+): AccountMatchStartPreferencesResponse {
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    !("preferences" in payload) ||
+    !("invalidDeckSlots" in payload) ||
+    !Array.isArray(payload.invalidDeckSlots) ||
+    payload.invalidDeckSlots.some(
+      (slot) => slot !== "runner" && slot !== "corp",
+    )
+  ) {
+    throw new AccountClientError(
+      "account_match_start_preferences_invalid",
+      "account_match_start_preferences_response_invalid",
+      200,
+    );
+  }
+  const preferences = payload.preferences;
+  if (
+    preferences !== null &&
+    (!preferences ||
+      typeof preferences !== "object" ||
+      !("schemaVersion" in preferences) ||
+      preferences.schemaVersion !==
+        ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION ||
+      !("matchCardPool" in preferences) ||
+      !isApiMatchCardPool(preferences.matchCardPool))
+  ) {
+    throw new AccountClientError(
+      "account_match_start_preferences_invalid",
+      "account_match_start_preferences_card_pool_invalid",
+      200,
+    );
+  }
+  return payload as AccountMatchStartPreferencesResponse;
 }
 
 export function resetAccountMatchStartPreferences(
