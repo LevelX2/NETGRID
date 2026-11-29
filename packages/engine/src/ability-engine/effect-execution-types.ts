@@ -27,6 +27,7 @@ export type CardEffectExecutionContext = {
   xValue?: number;
   targetRezCost?: number;
   controller: Side;
+  installCorpRootFromFaceupArchives?: () => CardEffectHiddenInfoResult;
   reason?: string;
   effectIndexOffset?: number;
   creditGainOrdinalOffset?: number;

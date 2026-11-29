@@ -95,6 +95,13 @@ export function visibleChoice(
                 },
               }
             : {}),
+          ...(choice.side === "corp" && option.corpArchivesRootRezQuote
+            ? {
+                corpArchivesRootRezQuote: structuredClone(
+                  option.corpArchivesRootRezQuote,
+                ),
+              }
+            : {}),
           ...(card ? { card } : {}),
           ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
           ...(choice.side === "corp" && option.forcedIceRezQuote

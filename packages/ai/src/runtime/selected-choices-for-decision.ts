@@ -45,6 +45,7 @@ import type { CorpHandManagementSignal } from "../corp/hand-management/hand-mana
 import { isExactScoreRecoveryChoiceOwner } from "../corp/score/score-recovery-choice-owner";
 import { isExactDefenseRecoveryChoiceOwner } from "../corp/defense/defense-recovery-choice-owner";
 import { selectedCorpDelayedSuccessOptionId } from "../corp/defense/delayed-success-choice-binding";
+import { selectedCorpArchivesRootRezOptionIds } from "./corp-archives-root-choice-binding";
 import {
   selectedCorpScoreAdvancementOptionId,
   residentCorpScoredAgendaHqShuffleBinding,
@@ -598,6 +599,20 @@ export function selectedChoicesForDecision(
       "setup_mulligan",
     );
   }
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.archives_root_install_rez"
+  )
+    return resolved(
+      selectedCorpArchivesRootRezOptionIds(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "corp_archives_root_rez",
+    );
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&

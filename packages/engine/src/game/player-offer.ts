@@ -55,6 +55,7 @@ function offerChoiceOption(
     metadata,
     forcedIceRezQuote: _forcedIceRezQuote,
     hqInstallRezOptionQuote: _hqInstallRezOptionQuote,
+    corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
     ...facts
   } = option;
   const presentation = choiceOptionPresentationForEngineKey(engineKey);
@@ -128,6 +129,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         choiceRequirements,
         payload,
         corpScoreRecoveryQuote: _corpScoreRecoveryQuote,
+        corpArchivesRootInstallQuote: _corpArchivesRootInstallQuote,
         ...actionFacts
       } = action;
       const offeredPayload = payload && { ...payload };

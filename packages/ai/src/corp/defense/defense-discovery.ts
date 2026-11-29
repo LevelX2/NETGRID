@@ -1,4 +1,8 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import {
+  corpArchivesRootRecoverySignal,
+  corpArchivesRootRezChoiceSignal,
+} from "./archives-root-recovery";
 import { buildCorpRezDefenseSignals } from "./defense-rez-discovery";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpProgramTrashDefenseSignals } from "./program-trash-signal";
@@ -146,6 +150,17 @@ export function buildCorpDefenseNeeds({
 
   const mergedDefenseNeeds: CorpCorePlanDomain["defenseNeeds"] =
     mergeDefenseSignals([
+      ...candidates.flatMap((candidate) => {
+        const recovery = corpArchivesRootRecoverySignal(
+          input,
+          candidate,
+          centralDefenseAllocation,
+        );
+        return recovery ? [recovery] : [];
+      }),
+      ...[corpArchivesRootRezChoiceSignal(input, candidates)].filter(
+        (signal): signal is CorpGenericDefenseSignal => signal !== undefined,
+      ),
       ...corpResidentDelayedSuccessDefenseSignals(input),
       ...terminalRezReserveSignals,
       ...candidates.flatMap((candidate) => {

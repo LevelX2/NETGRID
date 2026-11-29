@@ -21,6 +21,28 @@ import type {
 } from "./effect-execution-types";
 
 export type CardImplementationRuntimeExtendedDependencies = {
+  corpArchivesRootInstallOptions: (
+    state: GameState,
+  ) => Array<
+    Pick<
+      import("@netgrid/shared").CorpArchivesRootInstallQuote,
+      | "targetCardInstanceId"
+      | "targetDefinitionId"
+      | "targetServerId"
+      | "normalInstallCredits"
+      | "mandatoryRezOnInstall"
+      | "normalRezCostQuote"
+      | "normalRezCreditOutcome"
+    >
+  >;
+  validateCorpArchivesRootInstall: (
+    state: GameState,
+    action: LegalAction,
+  ) => void;
+  installCorpRootFromFaceupArchives: (
+    state: GameState,
+    action: LegalAction,
+  ) => CardEffectHiddenInfoResult;
   rezzedIceTargetCount: (state: GameState) => number;
   unrezzedIceTargetCount: (state: GameState) => number;
   rezzedBlackIceTargetCount: (state: GameState) => number;

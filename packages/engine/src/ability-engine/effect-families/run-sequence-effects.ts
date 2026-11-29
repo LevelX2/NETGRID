@@ -22,6 +22,21 @@ export function executeRunSequenceEffect(
   } = runtime;
 
   switch (effect.kind) {
+    case "install_corp_root_from_faceup_archives": {
+      if (
+        effect.installPayment !== "normal" ||
+        effect.optionalRez !== "normal" ||
+        effect.allowedTypes.join(",") !== "asset,upgrade" ||
+        effect.visibility !== "private_to_side" ||
+        !context.installCorpRootFromFaceupArchives
+      )
+        throw new Error(
+          "ARCHIVES_INSTALL_EFFECT: Der normale Installationsvertrag fehlt.",
+        );
+      const result = context.installCorpRootFromFaceupArchives();
+      mergePublicPayload(publicPayload, result.publicPayload);
+      return true;
+    }
     case "start_runner_program_install_action_bundle": {
       assertPublicVisibility(
         "start_runner_program_install_action_bundle",

@@ -164,7 +164,7 @@ export function advancementCounterCostForActivatedAbility(
 export function sourceCounterCostsForActivatedAbility(
   ability: ActivatedCardAbilityImplementation,
 ): Array<{
-  counterType: Extract<CounterType, "boon" | "remap">;
+  counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
   amount: number;
 }> {
   return ability.costs

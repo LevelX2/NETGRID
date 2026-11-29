@@ -1031,7 +1031,7 @@ export type CardScoredAgendaImplementation =
     }
   | {
       kind: "add_counters_on_score";
-      counterType: Extract<CounterType, "boon" | "remap">;
+      counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
       amount: number;
       visibility: Extract<EventVisibilityClass, "public">;
     }

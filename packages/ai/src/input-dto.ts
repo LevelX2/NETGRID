@@ -1,4 +1,9 @@
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
+import {
+  sanitizeCorpArchivesRootInstallQuote,
+  sanitizeCorpArchivesRootRezQuote,
+  isCorpArchivesRootContinuation,
+} from "./runtime/corp-archives-root-input";
 import { toPublicEventForSide } from "@netgrid/engine";
 import { isCardDefinitionId, isMatchEventId, isRunId, type RunId } from "@netgrid/shared";
 import { sanitizeCurrentCorpPunishQuoteSet } from "./corp/punish/punish-route-quote-sanitizer";
@@ -2565,6 +2570,7 @@ const TRACE_COUNTER_TYPES = {
   ablative: true,
   trauma: true,
   boon: true,
+  rebuild: true,
   pdca: true,
   remap: true,
   kludge: true,
@@ -3421,6 +3427,12 @@ function sanitizeVisibleChoiceRequest(
               sanitizeVisibleEffectiveIceRunQuote,
             )
           : undefined;
+      const archivesRezQuote =
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source === "corp.archives_root_install_rez"
+          ? sanitizeCorpArchivesRootRezQuote(option, playerViewStateVersion)
+          : undefined;
       return {
         id: option.id,
         label: option.label,
@@ -3435,6 +3447,9 @@ function sanitizeVisibleChoiceRequest(
         ...(option.card ? { card: sanitizeVisibleCard(option.card) } : {}),
         ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
         ...(forcedIceRezQuote ? { forcedIceRezQuote } : {}),
+        ...(archivesRezQuote
+          ? { corpArchivesRootRezQuote: archivesRezQuote }
+          : {}),
       };
     }),
     minSelections: choice.minSelections,
@@ -3469,6 +3484,16 @@ function sanitizeChoiceContinuation(
     value.family === "corp_advancement_counter" &&
     playerViewSide === "corp" &&
     choiceSide === "corp"
+  )
+    return { ...value };
+  if (
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    isCorpArchivesRootContinuation(
+      value,
+      sourceCardInstanceId,
+      sourceCardDefinitionId,
+    )
   )
     return { ...value };
   if (
@@ -3782,12 +3807,16 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
 function sanitizeLegalAction(action: LegalAction): LegalAction {
   if (action.abilityRef) assertAbilityRefIdentity(action.abilityRef);
   const scoreRecoveryQuote = sanitizeCorpScoreRecoveryQuote(action);
+  const archivesInstallQuote = sanitizeCorpArchivesRootInstallQuote(action);
   const payload =
     action.payload || action.abilityRef
       ? sanitizeLegalActionPayload(action)
       : undefined;
   return {
     actionId: action.actionId,
+    ...(archivesInstallQuote
+      ? { corpArchivesRootInstallQuote: archivesInstallQuote }
+      : {}),
     ...sanitizeSubroutineTargets(action),
     ...(scoreRecoveryQuote
       ? { corpScoreRecoveryQuote: scoreRecoveryQuote }
