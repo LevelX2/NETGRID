@@ -284,6 +284,12 @@ das tatsächlich getrashte Programm aus den öffentlichen `resolvedEffects`
 eine Zahlung gegen das Trashing und ein Ergebnis ohne Trash werden getrennt
 benannt; fehlende Zielidentität bei bestätigtem Trash wird sichtbar diagnostiziert.
 
+Bei einer zusammengefassten einzelnen Runner-Ziehsequenz verwendet die
+lokalisierte Chronik die öffentliche Bruttozahl `drawCardsAmount` aus der
+Engine-Quote. Unterbrechungen durch City Surveillance begrenzen den Eintrag
+dadurch nicht auf den ersten Teilschritt. Ein kurzer Stack und eine
+verpflichtende Zusatzziehung bleiben über dieselbe Quote berücksichtigt.
+
 Die lokalisierte Chronik zeigt eine Subroutine vom Typ
 `set_runner_run_lock_actions` mit Quelle, Subroutinennummer und der Dauer aus
 `resolvedEffects.amount`. Haunting Inquisitions Sperre für die nächsten sechs
