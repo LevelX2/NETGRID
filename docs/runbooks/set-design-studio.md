@@ -301,7 +301,16 @@ den vollständigen Prüfbericht. Eine unabhängige Abnahme liefert einen knappen
 vollständigen Abnahmebericht mit konkreten Entscheidungsgründen, ohne die
 gesamte Fachprüfung erneut zu schreiben. DesignNotes dienen als vollständiges
 Designerbriefing für Funktion, Kosten, Kombinationen, Gegenspiel und offene
-Fragen; sie nehmen keine späteren Fachprüfberichte vorweg. Es gibt keine feste Wortzahl; alle Targets
+Fragen; sie nehmen keine späteren Fachprüfberichte vorweg. Die Anwendung
+validiert `summary` mit höchstens 40.000 Zeichen. Das an das SDK übergebene
+Generierungsschema enthält für dieses Berichtsfeld keine `maxLength`:
+Eine syntaktisch passende Feldlänge darf keinen vollständig abgeschlossenen
+Bericht ersetzen. Die Promptvorgabe bleibt begrenzt; eine zu lange Antwort
+wird nach Empfang sichtbar abgewiesen und für die bestehende technische
+Wiedereinreichung mit exakten Rohdaten und Verbrauch erhalten, niemals
+abgeschnitten oder automatisch angenommen. Alle übrigen Schemabindungen,
+insbesondere Claimpaare und `proposal.body`, bleiben unverändert.
+Es gibt keine feste Wortzahl; alle Targets
 und Prüfkriterien bleiben verbindlich. Höchstens vier Befunde und die
 24.000 Zeichen in `proposal.body` gelten weiterhin für SDK-Schema,
 Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme.
