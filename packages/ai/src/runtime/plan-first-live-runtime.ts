@@ -191,6 +191,7 @@ import {
   type RunnerRunRiskReassessmentSignal,
 } from "../plans/runner-tactical-plan-contracts";
 import { runnerDevelopmentProgramTrashInstallDispositions } from "../runner/hand-development/development-install-dispositions";
+import { runnerDevelopmentHeapRecoveryDispositions } from "../runner/hand-development/development-recovery-dispositions";
 import { createRunnerTacticalPlanModules } from "../plans/runner-tactical-plan-modules";
 import { prepareRunnerTurnPlanner } from "../plans/runner-turn-planner-shadow";
 import { assertRunnerTurnPlanningModuleRegistry } from "../plans/runner-turn-planning-coverage";
@@ -2451,6 +2452,19 @@ export function runnerActionDispositions(
         continue;
       add(actionId, "runner.develop_board_and_hand", evidenceCode);
     }
+  }
+  for (const disposition of runnerDevelopmentHeapRecoveryDispositions({
+    input,
+    candidates,
+    boundActionIds: new Set([
+      ...developmentOwnedActionIds,
+      ...defenseHandBufferActionIds,
+      ...coverageOwnedActionIds,
+      ...delegatedFundingActionIds,
+    ]),
+    existingDispositions: dispositions,
+  })) {
+    addDisposition(disposition);
   }
   for (const candidate of candidates) {
     const structuredTopHeapRecovery =
