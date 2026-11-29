@@ -13,6 +13,7 @@ import {
   isDataFortReclamationRezPayload,
   isRunCreditLossReplacementPayload,
   isSecurityPurgePayload,
+  runStartRedirectResult,
 } from "./action-payload";
 import {
   type PublicCardPresentationsById,
@@ -59,11 +60,11 @@ export function chronicleEventDetail(
   const sourceId = d("sourceDefinitionId", "cardDefinitionId");
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
-  const source =
+  const knownSource =
     name(sourceId) ??
     s("sourceTitle", "title") ??
-    context.cardTitle ??
-    t("card.unknown");
+    context.cardTitle;
+  const source = knownSource ?? t("card.unknown");
   const targetId = d(
     "targetCardDefinitionId",
     "installedProgramDefinitionId",
@@ -104,6 +105,48 @@ export function chronicleEventDetail(
   const detail = (key: string, values: Record<string, string | number> = {}) =>
     t(`details.${key}`, values);
   const roll = payloadRandomRoll(p);
+
+  const redirect = action === "resolve_choice" ? runStartRedirectResult(p) : null;
+  if (redirect) {
+    if (redirect.decision === "pass" && redirect.originalServer) {
+      const originalServer = semanticServerLabel(redirect.originalServer, t);
+      return {
+        ...say(
+          "runStartRedirectPassed",
+          { server: originalServer },
+          undefined,
+          "run",
+        ),
+        cardDetailLines: [],
+        groupLabel: t("group.run", { server: originalServer }),
+      };
+    }
+    if (
+      redirect.decision !== "apply" ||
+      !sourceId ||
+      !knownSource ||
+      !redirect.originalServer ||
+      !redirect.redirectedServer ||
+      redirect.paidCredits === undefined ||
+      redirect.paidCredits < 0
+    )
+      return say("runStartRedirectMissing", {}, undefined, "run");
+    const destination = semanticServerLabel(redirect.redirectedServer, t);
+    return {
+      ...say(
+        "runStartRedirect",
+        {
+          originalServer: semanticServerLabel(redirect.originalServer, t),
+          server: destination,
+          amount: redirect.paidCredits,
+        },
+        undefined,
+        "run",
+      ),
+      importance: "important",
+      groupLabel: t("group.run", { server: destination }),
+    };
+  }
 
   if (action === "break_subroutine" && b("breakerEndsRunAfterBreak") === true)
     return say(

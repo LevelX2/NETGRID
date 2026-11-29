@@ -370,6 +370,15 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
 
     state = applyChoice(state, "corp", "pass");
     expect(state.run?.attackedServerId).toBe("hq");
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      startOfRunRedirectDecision: "pass",
+      originalServerId: "hq",
+      targets: {
+        startOfRunRedirectDecision: "pass",
+        originalServerId: "hq",
+      },
+    });
+    expectReplayStable(before, state);
     expect(state.run?.runStartInterventions).toBeUndefined();
     expect(
       getLegalActions(state, "runner").some(
@@ -387,6 +396,24 @@ describe("Proteus PRO014 Corp asset/upgrade utility suite", () => {
     );
     redirected = applyChoice(redirected, "corp", "redirect_siren_2");
     expect(redirected.run?.attackedServerId).toBe("r1");
+    expect(redirected.eventLog.at(-1)?.publicPayload).toMatchObject({
+      abilityId: "start_run_redirect_to_source_fort",
+      abilityFamily: "run-access",
+      effectKind: "redirect_run",
+      sourceDefinitionId: SIREN,
+      startOfRunRedirectDecision: "apply",
+      originalServerId: "hq",
+      originalServerLabel: "HQ",
+      redirectedServerId: "r1",
+      redirectedServerLabel: "Remote 1",
+      paidCredits: 1,
+      amounts: { paidCredits: 1 },
+      targets: {
+        startOfRunRedirectDecision: "apply",
+        originalServerId: "hq",
+        redirectedServerId: "r1",
+      },
+    });
     expect(redirected.run?.position).toEqual({
       kind: "server",
       serverId: "r1",

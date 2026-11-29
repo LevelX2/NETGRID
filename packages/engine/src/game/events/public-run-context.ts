@@ -1,4 +1,9 @@
-import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  type CardInstanceId,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { publicServerLabel } from "../view/server-view";
 import type { PublicContextForActionDependencies } from "./public-context-dependencies";
 
@@ -89,6 +94,44 @@ export function applyPublicRunStartAndAccessContext(
       legalAction.payload.installedAccessBonusSourceDefinitionIds;
   if (legalAction.payload?.runnerEventRun === true)
     context.runnerEventRun = true;
+  const redirectDecision = legalAction.payload?.startOfRunRedirectDecision;
+  if (
+    legalAction.type === "resolve_choice" &&
+    redirectDecision !== undefined
+  ) {
+    if (redirectDecision !== "apply" && redirectDecision !== "pass")
+      throw new Error("public_run_redirect_result_invalid:decision");
+    context.startOfRunRedirectDecision = redirectDecision;
+    context.abilityFamily = "run-access";
+    if (redirectDecision === "apply") {
+      if (!isCardDefinitionId(legalAction.payload?.sourceDefinitionId))
+        throw new Error("public_run_redirect_result_missing:sourceDefinitionId");
+      const paidCredits = legalAction.payload?.paidCredits;
+      if (
+        typeof paidCredits !== "number" ||
+        !Number.isFinite(paidCredits) ||
+        paidCredits < 0
+      )
+        throw new Error("public_run_redirect_result_invalid:paidCredits");
+      context.abilityId = "start_run_redirect_to_source_fort";
+      context.effectKind = "redirect_run";
+    }
+    for (const [idKey, labelKey] of [
+      ["originalServerId", "originalServerLabel"],
+      ["redirectedServerId", "redirectedServerLabel"],
+    ] as const) {
+      if (idKey === "redirectedServerId" && redirectDecision !== "apply")
+        continue;
+      const serverId = legalAction.payload?.[idKey];
+      if (typeof serverId !== "string")
+        throw new Error(`public_run_redirect_result_missing:${idKey}`);
+      context[idKey] = serverId;
+      const label = publicServerLabel(state, serverId);
+      if (!label)
+        throw new Error(`public_run_redirect_result_unknown_server:${idKey}`);
+      context[labelKey] = label;
+    }
+  }
 }
 
 export function applyPublicSubroutineBreakContext(
