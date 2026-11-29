@@ -68,8 +68,8 @@ export function applyPublicInstallContext(
       "runnerInstallTemporaryCreditsPaid",
       "runnerInstallPaymentSourceDefinitionIds",
       "recurringCreditsLoaded",
-      "rootReplacement",
-      "replacedRootCardType",
+      "replacedRootIndices",
+      "rootReplacementSingleMainSlot",
     ]) {
       const value = legalAction.payload?.[key];
       if (value !== undefined) context[key] = value;

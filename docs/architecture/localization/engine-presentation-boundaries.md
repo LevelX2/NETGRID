@@ -27,6 +27,14 @@ Seitenbindung bleiben erhalten.
 
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 
+Die freiwillige Handmischung nach einem erfolgreichen Run bindet ihre
+öffentliche Quellenkarte über `sourceCardInstanceId` und
+`sourceCardDefinitionId` an die ChoiceView. Der lokalisierte Dialog nennt
+diese Karte. Indiscriminate Response Teams abgeschlossene Wahl veröffentlicht
+`interventionDecision`; ihre Chronik bleibt sichtbar und nennt die tatsächlich
+eingemischte und nachgezogene Kartenanzahl oder den ausdrücklichen Verzicht.
+Verdeckte Runner-Kartenidentitäten werden dabei nicht veröffentlicht.
+
 ## Gates und begrenzte Nacharbeit
 
 `check:i18n` prüft 2444 gleiche Message-Keys in drei Sprachen und 68
@@ -91,6 +99,12 @@ darauffolgende Auflösungseintrag nennt die tatsächlich gezahlten und
 verlorenen Credits aus den beiden öffentlichen Ergebnisfeldern.
 Geplante Mengen sind kein Ergebnis: Bei unterbrochenem Kartenziehen zählt
 `resolvedEffects[].amount`, nicht die ursprünglich geplante `drawCardsAmount`.
+Eine gespielte Karte mit Stack-Suche nennt beim Suchbeginn die öffentliche
+Quellenkarte und das Ausspielen. Erst die anschließende `resolve_choice`
+meldet die tatsächlich gewählte Kartenanzahl und das erfolgte Mischen.
+Private Suchergebnisse bleiben verdeckt; ein öffentlich vorgezeigtes Programm
+wird erst im Auflösungseintrag benannt. `chronicle-stack-search.test.ts`
+prüft diesen Ablauf für Mantis und Temple Microcode Outlet in DE/EN/FR.
 Verzögertes Agenda-Stehlen darf noch keine gewonnenen Agendapunkte melden.
 Die Chronik zeigt beim Jack-out den öffentlichen Server und die nächste
 ICE-Position beziehungsweise den Ausstieg vor dem Zugriff im Titel. Sie

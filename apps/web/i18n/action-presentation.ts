@@ -36,6 +36,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionInstallProtectServer: "Protect {server}",
   actionInstallInServer: "Install in {server}",
   actionInstallReplaceAsset: "Install in {server} (replace asset)",
+  actionInstallReplaceNamedAsset: "Install in {server} (replace {card}, installed as card {position})",
   actionInstallOnServer: "Install: {server}",
   actionSelectInstallServer: "Target {server}",
   actionCreateRemote: "Create new remote",
@@ -253,7 +254,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptSecurityPurgeTargets:
     "Security Purge: choose target servers for the revealed ICE",
   choicePromptSetupMulligan: "Choose what to do with the starting hand",
-  choicePromptShuffleGrip: "Shuffle the Runner's grip?",
+  choicePromptShuffleGrip:
+    "{card}: Shuffle the Runner's grip into the stack and redraw?",
   choicePromptStartRunRedirect: "Redirect the run?",
   choicePromptTraceBaseLink: "Use a base-link card for the trace?",
   choicePromptTraceStartReaction: "React before either trace bid?",
@@ -412,6 +414,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallProtectServer: "Vor {server}",
   actionInstallInServer: "In {server}",
   actionInstallReplaceAsset: "In {server} (Node ersetzen)",
+  actionInstallReplaceNamedAsset: "In {server} ({card} ersetzen, als {position}. Karte installiert)",
   actionInstallOnServer: "Installieren: {server}",
   actionSelectInstallServer: "Auf {server} ausrichten",
   actionCreateRemote: "Neues Remote erstellen",
@@ -632,7 +635,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptSecurityPurgeTargets:
     "Security Purge: Zielserver für die aufgedeckten ICE wählen",
   choicePromptSetupMulligan: "Über die Starthand entscheiden",
-  choicePromptShuffleGrip: "Runner-Grip mischen?",
+  choicePromptShuffleGrip:
+    "{card}: Runner-Hand in den Stack mischen und neu ziehen lassen?",
   choicePromptStartRunRedirect: "Run umlenken?",
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
@@ -788,6 +792,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallProtectServer: "Devant {server}",
   actionInstallInServer: "Installer dans {server}",
   actionInstallReplaceAsset: "Installer dans {server} (remplacer l’actif)",
+  actionInstallReplaceNamedAsset: "Installer dans {server} (remplacer {card}, ordre d’installation {position})",
   actionInstallOnServer: "Installer : {server}",
   actionSelectInstallServer: "Cibler {server}",
   actionCreateRemote: "Créer un serveur distant",
@@ -1012,7 +1017,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptSecurityPurgeTargets:
     "Security Purge : choisir les serveurs cibles des glaces révélées",
   choicePromptSetupMulligan: "Choisir quoi faire de la main de départ",
-  choicePromptShuffleGrip: "Mélanger la main du Runner ?",
+  choicePromptShuffleGrip:
+    "{card} : Mélanger la main du Runner dans la pile et repiocher ?",
   choicePromptStartRunRedirect: "Rediriger le piratage ?",
   choicePromptTraceBaseLink:
     "Utiliser une carte de lien de base pour la traque ?",

@@ -43,7 +43,7 @@ function choose(json: unknown) {
 
 describe("meta 410 current remote identity and access purpose", () => {
   it.each([true, false])(
-    "preserves shifted upgrade memory only with an observed lower prefix (%s)",
+    "shifts observed upgrade memory using the public removal position (observed prefix: %s)",
     (knownPrefix) => {
       const { input } = capture(replacementJson);
       const asset = structuredClone(
@@ -53,7 +53,7 @@ describe("meta 410 current remote identity and access purpose", () => {
       );
       const replacement = structuredClone(
         input.eventTail.find(
-          (e) => e.publicPayload.rootReplacement === "asset_to_agenda",
+          (e) => e.publicPayload.replacedRootIndices === "0",
         )!,
       );
       const upgrade = {
@@ -75,7 +75,7 @@ describe("meta 410 current remote identity and access purpose", () => {
         (x) => x.zone === "r1" && x.positionKey.startsWith("root:"),
       );
       expect(roots.map((x) => [x.positionKey, x.definitionId])).toEqual(
-        knownPrefix ? [["root:0", 578]] : [],
+        [["root:0", 578]],
       );
     },
   );
@@ -84,7 +84,7 @@ describe("meta 410 current remote identity and access purpose", () => {
     const { input } = capture(replacementJson);
     expect(
       input.eventTail.some(
-        (e) => e.publicPayload.rootReplacement === "asset_to_agenda",
+        (e) => e.publicPayload.replacedRootIndices === "0",
       ),
     ).toBe(true);
     expect(

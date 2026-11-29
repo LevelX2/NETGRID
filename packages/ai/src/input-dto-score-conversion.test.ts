@@ -1278,8 +1278,8 @@ describe("AI input DTO score-conversion contract", () => {
         actionType: "install_card",
         serverLabel: "Remote 1",
         installPlacement: "root",
-        rootReplacement: "asset_to_agenda",
-        replacedRootCardType: "asset",
+        replacedRootIndices: "0",
+        rootReplacementSingleMainSlot: true,
         replacedRootCardId: "must-not-cross-dto",
       }),
       publicEvent(3, {
@@ -1304,8 +1304,8 @@ describe("AI input DTO score-conversion contract", () => {
     });
 
     expect(input.eventTail[0]?.publicPayload).toMatchObject({
-      rootReplacement: "asset_to_agenda",
-      replacedRootCardType: "asset",
+      replacedRootIndices: "0",
+      rootReplacementSingleMainSlot: true,
     });
     expect(input.eventTail[0]?.publicPayload).not.toHaveProperty(
       "replacedRootCardId",

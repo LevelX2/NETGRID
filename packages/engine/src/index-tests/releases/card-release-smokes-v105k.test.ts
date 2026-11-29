@@ -736,17 +736,25 @@ describe("V1.0.5K Card Release", () => {
     ).toBe(true);
   });
 
-  it("lets the Corp install an agenda over an installed asset in a remote root", () => {
+  it.each([
+    { replacement: "agenda", definitionId: 588, faceup: false },
+    { replacement: "asset", definitionId: 594, faceup: false },
+    { replacement: "asset", definitionId: 594, faceup: true },
+  ])("installs $replacement over an asset in the same remote root (faceup: $faceup)", ({
+    replacement,
+    definitionId,
+    faceup,
+  }) => {
     const corpDeck: DeckDefinition = {
       ...ONR_V1_0_5K_CORP_DECK,
-      id: "v105k_agenda_over_node_corp",
+      id: "v105k_overwrite_node_corp",
       cards: [
         ...ONR_V1_0_5K_CORP_DECK.cards,
         { id: 594, quantity: 1 },
       ],
     };
     let state = createGameAfterSetup({
-      seed: "v105k-agenda-over-node",
+      seed: "v105k-overwrite-node",
       runnerDeck: ONR_V1_0_5K_RUNNER_DECK,
       corpDeck,
       agendaPointsToWin: 7,
@@ -754,72 +762,72 @@ describe("V1.0.5K Card Release", () => {
     state = apply(state, "corp", (action) => action.type === "mandatory_draw");
     state.corp.credits = 20;
     state.corp.clicks = 10;
-    const assetId = moveCorpCardToHq(state, 594);
-    const agendaId = moveCorpCardToHq(state, 588);
+    const oldNodeId = moveCorpCardToHq(state, 594);
+    const replacementId = addCorpCardToHqForTest(state, definitionId, "overwrite_node");
 
     state = apply(
       state,
       "corp",
       (action) =>
         action.type === "install_card" &&
-        action.payload?.cardId === assetId &&
+        action.payload?.cardId === oldNodeId &&
         action.payload?.serverId === "new_remote",
     );
-    state.cardInstances[assetId] = {
-      ...state.cardInstances[assetId]!,
+    state.cardInstances[oldNodeId] = {
+      ...state.cardInstances[oldNodeId]!,
+      faceup,
+      rezzed: faceup,
       advancementCounters: 2,
       counters: { power: 1 },
     };
-    const installAgenda = mustAction(
+    const overwrite = mustAction(
       state,
       "corp",
       (action) =>
         action.type === "install_card" &&
-        action.payload?.cardId === agendaId &&
+        action.payload?.cardId === replacementId &&
         action.payload?.serverId === "r1" &&
-        action.payload?.rootReplacement === "asset_to_agenda",
+        action.payload?.rootReplacement === `asset_to_${replacement}`,
     );
-    expect(
-      getLegalActions(state, "corp").some(
-        (action) =>
-          action.type === "install_card" &&
-          sourceDefinition(state, action) === 594 &&
-          action.payload?.serverId === "r1",
-      ),
-    ).toBe(false);
+    expect(overwrite.costs).toEqual([{ clicks: 1 }]);
+    if (replacement === "asset")
+      expect(overwrite.payload?.replacedRootCardId).toBe(oldNodeId);
 
     const initial = structuredClone(state);
     const replayStart = state.eventLog.length;
-    state = apply(
-      state,
-      "corp",
-      (action) => action.actionId === installAgenda.actionId,
-    );
-    const remote = state.corp.servers.find(
-      (server) => server.id === "r1",
-    );
-    expect(remote?.root).toContain(agendaId);
-    expect(remote?.root).not.toContain(assetId);
-    expect(state.corp.archives).toContain(assetId);
-    expect(state.cardInstances[assetId]?.zone).toEqual({
-      side: "corp",
-      zone: "archives",
+    state = apply(state, "corp", (action) => action.actionId === overwrite.actionId);
+    expect(state.corp.clicks).toBe(initial.corp.clicks - 1);
+    expect(state.corp.credits).toBe(initial.corp.credits);
+    expect(state.corp.servers.find((server) => server.id === "r1")?.root).toEqual([
+      replacementId,
+    ]);
+    expect(state.corp.archives).toContain(oldNodeId);
+    expect(state.cardInstances[oldNodeId]).toMatchObject({
+      zone: { side: "corp", zone: "archives" },
+      faceup,
+      advancementCounters: 0,
     });
-    expect(state.cardInstances[assetId]?.advancementCounters).toBe(0);
-    expect(state.cardInstances[assetId]?.counters).toBeUndefined();
-    expect(state.cardInstances[agendaId]?.zone).toEqual({
-      side: "corp",
-      zone: "serverRoot",
-      serverId: "r1",
+    expect(state.cardInstances[oldNodeId]?.counters).toBeUndefined();
+    expect(state.cardInstances[replacementId]).toMatchObject({
+      zone: { side: "corp", zone: "serverRoot", serverId: "r1" },
+      faceup: false,
+      rezzed: false,
     });
-    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+    const payload = state.eventLog.at(-1)?.publicPayload;
+    expect(payload).toMatchObject({
       actionType: "install_card",
-      rootReplacement: "asset_to_agenda",
-      replacedRootCardType: "asset",
+      replacedRootIndices: "0",
+      rootReplacementSingleMainSlot: true,
     });
-    expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
-      agendaId,
-    );
+    expect(payload).not.toHaveProperty("rootReplacement");
+    expect(payload).not.toHaveProperty("replacedRootCardId");
+    expect(payload).not.toHaveProperty("cardDefinitionId");
+    const runnerView = getPlayerView(state, "runner");
+    expect(runnerView.servers.find((server) => server.id === "r1")?.root[0]?.known)
+      .toBe(false);
+    expect(JSON.stringify(runnerView)).not.toContain(replacementId);
+    if (!faceup) expect(JSON.stringify(runnerView)).not.toContain(oldNodeId);
+
     const replay = replayEvents(initial, state.eventLog.slice(replayStart));
     expect(replay.ok).toBe(true);
     expect(replay.actualFinalStateHash).toBe(hashState(state));

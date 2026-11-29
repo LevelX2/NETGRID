@@ -26,6 +26,7 @@ export function createInstallRezRuntimeHosts(
     state: GameState,
     definition: CardDefinition,
     server: CorpServer,
+    nodeToReplace?: CardInstanceId,
   ): boolean {
     const installCapabilities = deps.cardInstallCapabilitiesForDefinition(
       definition.id,
@@ -52,13 +53,19 @@ export function createInstallRezRuntimeHosts(
       server.kind !== "remote"
     )
       return false;
-    if (definition.type === "upgrade") return server.kind !== "archives";
+    if (definition.type === "upgrade")
+      return nodeToReplace === undefined && server.kind !== "archives";
     if (server.kind !== "remote") return false;
     if (definition.type !== "agenda" && definition.type !== "asset")
       return false;
     const capacity = corpRootAgendaOrNodeCapacityInServer(state, server);
     const mainIds = corpRootMainCardIdsInServer(state, server);
-    if (mainIds.length < capacity) return true;
+    if (mainIds.length < capacity) return nodeToReplace === undefined;
+    if (nodeToReplace !== undefined)
+      return (
+        definition.type === "asset" &&
+        corpRootAssetIdsInServer(state, server).includes(nodeToReplace)
+      );
     if (definition.type === "agenda") {
       const hasAgenda = server.root.some(
         (id) => definitionFor(state, id).type === "agenda",
