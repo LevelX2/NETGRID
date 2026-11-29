@@ -990,7 +990,7 @@ describe("V1.9.19 Agenda/Overadvance WIP", () => {
     expect(actions).toHaveLength(1);
     const oliviaRez = actions[0]!;
     expect(oliviaRez.label).toContain("Olivia Salazar");
-    expect(oliviaRez.label).toContain("2 Credits");
+    expect(oliviaRez.label).toContain("Crystal Wall");
     expect(oliviaRez.costs[0]?.credits).toBe(2);
     expect(oliviaRez.payload).toMatchObject({
       cardId: iceId,

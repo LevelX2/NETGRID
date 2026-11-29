@@ -372,6 +372,8 @@ describe("game card implementation runtime deps root", () => {
     expect(Object.keys(deps).sort()).toEqual(
       [
         "definitionFor",
+        "canStartCorpHandArchiveAbility",
+        "startCorpHandArchiveAbility",
         "corpGeneralCreditAvailability",
         "corpArchivesRootInstallOptions",
         "validateCorpArchivesRootInstall",
@@ -403,6 +405,8 @@ describe("game card implementation runtime deps root", () => {
         "unpreventableDamageRunner",
         "startTrace",
         "startRun",
+        "quotePrepaidRunRoutes",
+        "resumePrepaidRunPayment",
         "finishRun",
         "gainCredits",
         "grantSourceBoundActions",
@@ -440,7 +444,6 @@ describe("game card implementation runtime deps root", () => {
         "unrezzedIceTargetCount",
         "rezzedBlackIceTargetCount",
         "corpHqCardCount",
-        "corpGeneralCreditAvailability",
         "runnerValuPakInstallableProgramCount",
         "startPayRezCostToTrashRezzedIceChoice",
         "startTrashUnrezzedIceChoice",
@@ -465,6 +468,7 @@ describe("game card implementation runtime deps root", () => {
         "takeHostedCredits",
         "trashSourceWhenEmpty",
         "trashSource",
+        "removeSource",
         "startDistributeAdvancementCounters",
         "startMoveAdvancementCounters",
         "rezInstalledIceWithLifecycleCounters",
