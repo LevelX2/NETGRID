@@ -1,0 +1,569 @@
+{
+  "schemaVersion": "generated-set-card-images-v1",
+  "setId": "maintenance-window",
+  "imageFormat": "full_card",
+  "frameSHA256": "5111ad8a0e579d89e38f3ad143b0f5e68fce3af43367748be3d1a8201b3e5f05",
+  "cards": [
+    {
+      "cardId": 622,
+      "printingId": "maintenance_window_mw-c06",
+      "title": {
+        "de": "Boreas",
+        "en": "Boreas"
+      },
+      "artifactHash": "7e9e0426be019108e6c4c1dbbe3fff169893a029d237479bc2e3a7323a4c62e4",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c06-en-259ea142bd6a86f8.png",
+        "sha256": "259ea142bd6a86f850e4ca128bd666deb25cf3d60623fdb9e31940c610c54697"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c06-de-72cead9dd971eded.png",
+        "sha256": "72cead9dd971eded8f5af6868661a0d13e8611ca7143a67ee5fd0a0bff0de2be"
+      }
+    },
+    {
+      "cardId": 624,
+      "printingId": "maintenance_window_pilot_004_pressure-valve",
+      "title": {
+        "de": "Überdruckventil",
+        "en": "Pressure Valve"
+      },
+      "artifactHash": "870187aabd19bdef1cdec9eb6856fd756c646982622a1e7a6f7d6fbbf541f851",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-92d58ec3c374c19d.png",
+        "sha256": "92d58ec3c374c19d75793c0163efc91404fd4f70d3e67eb018259ead65c2095c"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-d86ee7fe06f015f3.png",
+        "sha256": "d86ee7fe06f015f30553745c8d0ddf8586b604efea0dc3e13bacf28ccf88637c"
+      }
+    },
+    {
+      "cardId": 625,
+      "printingId": "maintenance_window_pilot_005_service-retainer",
+      "title": {
+        "de": "Servicepauschale",
+        "en": "Service Retainer"
+      },
+      "artifactHash": "64b8e884c49b87c497b00c8670fbce0aa047dd3043b4618ada4e249535225bc2",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-5b3a7c0180006e9b.png",
+        "sha256": "5b3a7c0180006e9b88011d97d440143fc76ae03d3ad0b0a03d3fac538a4265bd"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-140e29d8687dd26b.png",
+        "sha256": "140e29d8687dd26bdf264fe65d4c2635b48fa8d97c4e7f1cbe58ea0b287c4a10"
+      }
+    },
+    {
+      "cardId": 626,
+      "printingId": "maintenance_window_pilot_006_floodgate",
+      "title": {
+        "de": "Flutschott",
+        "en": "Floodgate"
+      },
+      "artifactHash": "e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-6aae034a0a71edf2.png",
+        "sha256": "6aae034a0a71edf28c4a95d3ec97c76dbecb8be73be2a7eea1f777a3854d8e73"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-544d3c4962fc4dba.png",
+        "sha256": "544d3c4962fc4dba78b833d6864cbcea1f66fe068563aa66b31452b41d4a93e0"
+      }
+    },
+    {
+      "cardId": 627,
+      "printingId": "maintenance_window_627",
+      "title": {
+        "de": "Überbrückungszahlung",
+        "en": "Bridge Funding"
+      },
+      "artifactHash": "608078d12088258e82e9f64955db0a85f33d484765039d376072de005ddae4d6",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_627-en-4b04bf2be9ff7850.png",
+        "sha256": "4b04bf2be9ff7850d36a3ce8aef86517011edde73e966b9de14a43e63e5c11b5"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_627-de-461f63561f750a7a.png",
+        "sha256": "461f63561f750a7a8bf9a78508afacebf12fa7846b376339ccd06f9c0a4906c0"
+      }
+    },
+    {
+      "cardId": 628,
+      "printingId": "maintenance_window_628",
+      "title": {
+        "de": "Materialanforderung",
+        "en": "Supply Requisition"
+      },
+      "artifactHash": "a9ef470b14aba06cedc8f21a562f25f77f090c528e4c596549c53dec29850a2b",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_628-en-47c3943630742072.png",
+        "sha256": "47c3943630742072f46d6bbe5f0d4063b345c0baea355b4ab2e2eb3225a789d0"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_628-de-868b43cd40908016.png",
+        "sha256": "868b43cd409080168f19c4aec0f11ddb9b32e4b558feac29a7524140d4373897"
+      }
+    },
+    {
+      "cardId": 629,
+      "printingId": "maintenance_window_basic_lattice",
+      "title": {
+        "de": "Flechtwerk",
+        "en": "Lattice"
+      },
+      "artifactHash": "43faed20ad6d45c2f3cda6c64e7a787aceb2e0521ea948ab9b5ab8ee364f8e74",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_basic_lattice-en-8cd1fefc196764ac.png",
+        "sha256": "8cd1fefc196764ac5269c1f9d6a3688e7077908f0f69fdd7889d22d054349987"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_basic_lattice-de-9bdbb475d3b033d5.png",
+        "sha256": "9bdbb475d3b033d5411b9b527c2d84c17efe387dadad19cfec8fbf93fb45df12"
+      }
+    },
+    {
+      "cardId": 630,
+      "printingId": "maintenance_window_basic_wedge",
+      "title": {
+        "de": "Keil",
+        "en": "Wedge"
+      },
+      "artifactHash": "2bf8acba111c85c2211f5086aee22151407b242464c79cd9873030c5c5d90fde",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_basic_wedge-en-9d1abb5b2644cab4.png",
+        "sha256": "9d1abb5b2644cab4adf98055aa3c28c7e4e91d9c9a5a641afe083f86b28fbba7"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_basic_wedge-de-e94e9b41352c248a.png",
+        "sha256": "e94e9b41352c248ae83e7536e50fd64e513171c49485f8a7701f4ccfd391f7df"
+      }
+    },
+    {
+      "cardId": 631,
+      "printingId": "maintenance_window_basic_fencer",
+      "title": {
+        "de": "Fechter",
+        "en": "Fencer"
+      },
+      "artifactHash": "e704b9772a3bea2c079a2814c43a30f004d623562baad600298ecef8a6e9fcf2",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_basic_fencer-en-98d07ac56233228c.png",
+        "sha256": "98d07ac56233228ce86440ade0677bbcefabfc23e5d96b46cfddf1df5f8f0ea7"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_basic_fencer-de-fadac6370724c4b2.png",
+        "sha256": "fadac6370724c4b2104be90945dd24ddccc379f218afc4faecf85b37d95eeefc"
+      }
+    },
+    {
+      "cardId": 632,
+      "printingId": "maintenance_window_mw-r25",
+      "title": {
+        "de": "Projektabrechnung",
+        "en": "Project Settlement"
+      },
+      "artifactHash": "171cda75b43b931726ea22cebb6d1e6789aca9f1ced0b12d76df201f98b87858",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r25-en-a5616dac602d7625.png",
+        "sha256": "a5616dac602d762512ae085eb1ec1845a8e794e91219727b0fe69fc7ca909343"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r25-de-a5792e70e1602785.png",
+        "sha256": "a5792e70e1602785a3a2e8764f700a460bf192b34cde4b403d592fbabc6e721f"
+      }
+    },
+    {
+      "cardId": 633,
+      "printingId": "maintenance_window_mw-r26",
+      "title": {
+        "de": "Datenlieferung",
+        "en": "Data Delivery"
+      },
+      "artifactHash": "98377f3ca706e502653a6700b8c10db5cc7548b9c3ac411d09b4a3b19f1b763d",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r26-en-33b1825eed82e387.png",
+        "sha256": "33b1825eed82e3873ba47d8b80b39dbd623ec1a99017550ecf24d5908766fe27"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r26-de-e0b842f9241bd535.png",
+        "sha256": "e0b842f9241bd53549a3b7d16d8e44434ef771172314be6ff11402b3ffb8362a"
+      }
+    },
+    {
+      "cardId": 634,
+      "printingId": "maintenance_window_mw-r18",
+      "title": {
+        "de": "Nachtredaktion",
+        "en": "Night Desk"
+      },
+      "artifactHash": "0ecef101cd1c52ebdfe7425d99c1de353d7af3b0e84df6cf2fd779714cf8bb15",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r18-en-43d5da1bf84bbd3e.png",
+        "sha256": "43d5da1bf84bbd3ea38e93b963b516e7847fb37a4922cb1f9ff1c52386c0e26a"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r18-de-7bdf3132ed37e920.png",
+        "sha256": "7bdf3132ed37e920facf64585b3716a62933cfb2e008a37325abebec6cd8aa44"
+      }
+    },
+    {
+      "cardId": 635,
+      "printingId": "maintenance_window_mw-c09",
+      "title": {
+        "de": "Verbundwall",
+        "en": "Composite Wall"
+      },
+      "artifactHash": "ae53c056ae279e515689bd1fe6f991cca8b4c9e25d5dac3bcec71db9346b3e7f",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c09-en-39798a9b81fffd54.png",
+        "sha256": "39798a9b81fffd541afe4715a3825ecaab632d91ed480f4067d91ab0d04662ba"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c09-de-074068d0786505c7.png",
+        "sha256": "074068d0786505c71ac6e6f5696f431d9006a4dd0989a621ae42ff99457b40e7"
+      }
+    },
+    {
+      "cardId": 636,
+      "printingId": "maintenance_window_mw-c10",
+      "title": {
+        "de": "Drehkreuz",
+        "en": "Turnstile"
+      },
+      "artifactHash": "944b4a0366ed8a17e9e9a510081d51483019f47d87cd5a1e765c176b6747ca57",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c10-en-cd813912314efbdb.png",
+        "sha256": "cd813912314efbdba6adf567f1232fddc7fb343f1ff23470ed8120a6da4b9b03"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c10-de-65d0500a371e74aa.png",
+        "sha256": "65d0500a371e74aa5540791de51030e385c33ed9fef33c416278b06c988d2703"
+      }
+    },
+    {
+      "cardId": 637,
+      "printingId": "maintenance_window_mw-c17",
+      "title": {
+        "de": "Leitungsbörse",
+        "en": "Bandwidth Exchange"
+      },
+      "artifactHash": "fa54430cc992248326d7ac668e133b359797608d40a5b8d1da62982973b35fd6",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c17-en-c41a0b5cd0ca38ee.png",
+        "sha256": "c41a0b5cd0ca38ee687ff18d8b979c427e71d2010ebc78bb20c89b75206ad5b2"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c17-de-cc948de8f064c11f.png",
+        "sha256": "cc948de8f064c11fccdd7a10c46548941aea1dbaa4202bef837522fd9b548687"
+      }
+    },
+    {
+      "cardId": 638,
+      "printingId": "maintenance_window_mw-c02",
+      "title": {
+        "de": "Liquiditätsfreigabe",
+        "en": "Liquidity Release"
+      },
+      "artifactHash": "21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-en-4c43e0f7182b37b1.png",
+        "sha256": "4c43e0f7182b37b1ebc312b08092a0df0bda3d4dc5f943f965425d45f39a3dc9"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-de-cd915b8b33ca6ed9.png",
+        "sha256": "cd915b8b33ca6ed98d3c143f2e1528b30419d9ed3c335941ac86c72a20a17048"
+      }
+    },
+    {
+      "cardId": 639,
+      "printingId": "maintenance_window_mw-c28",
+      "title": {
+        "de": "Ausbaufinanzierung",
+        "en": "Expansion Financing"
+      },
+      "artifactHash": "d10bc5a1dcee13c96d8b4a74ddc3914c2dfbf0e1c6eea3f99490cbb16b4e708a",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c28-en-878c462b9d99dcc9.png",
+        "sha256": "878c462b9d99dcc97d6af5f34a1b00219697b084120bfac14e2fb93bd3840987"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c28-de-726358332f921084.png",
+        "sha256": "726358332f9210846cdbdc932b475d05ed6d8a33f861b5464241ab911eec7ade"
+      }
+    },
+    {
+      "cardId": 640,
+      "printingId": "maintenance_window_mw-r12",
+      "title": {
+        "de": "Speicherbank",
+        "en": "Memory Bank"
+      },
+      "artifactHash": "a5d2a177f4513976e3caec3433cd328cbb7f6580b86cb5128a79f7d87d9178e8",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r12-en-11ef52295589d3eb.png",
+        "sha256": "11ef52295589d3eb03e2c16eb759db3db383efbb522fc219da916dcdab74af9a"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r12-de-cec362aea3c8ff6d.png",
+        "sha256": "cec362aea3c8ff6d4676ae2a7d54ef666ab2f0f9c02ee1551ecd3431a3b8f2da"
+      }
+    },
+    {
+      "cardId": 641,
+      "printingId": "maintenance_window_mw-r14",
+      "title": {
+        "de": "Reservefach",
+        "en": "Reserve Compartment"
+      },
+      "artifactHash": "68c9da0e606c93cb5cd94c90eb4a912178d5d350a7b239141657624c8ab6d0bb",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r14-en-1b53dd538c627141.png",
+        "sha256": "1b53dd538c627141f72592622883d54c53e33ed0e7eda886943b5331a66e75d3"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r14-de-43e4fb3ec8f94cbc.png",
+        "sha256": "43e4fb3ec8f94cbcd8cc1642ebc878aabc5fa0377ba132dcdd74e7d23c05c597"
+      }
+    },
+    {
+      "cardId": 642,
+      "printingId": "maintenance_window_mw-c07",
+      "title": {
+        "de": "Sibyl",
+        "en": "Sibyl"
+      },
+      "artifactHash": "dbf96bb0df43766d06e3aaf57b8ff80120270bf19840b6e4eebc5a137c483a93",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c07-en-664d16d8b3b7e0c9.png",
+        "sha256": "664d16d8b3b7e0c940ba807794eba50bc75963a965678d7f9a1444ac33021936"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c07-de-90cb2966d2806421.png",
+        "sha256": "90cb2966d2806421f251432199a7133c3166522649d3dcc1373b7300d6fec60d"
+      }
+    },
+    {
+      "cardId": 643,
+      "printingId": "maintenance_window_mw-r27",
+      "title": {
+        "de": "Spurenverwischung",
+        "en": "Cover Your Tracks"
+      },
+      "artifactHash": "730296489de4ec6394ca2b8469fe56ccbbc9edd25af437a2f18f4ad50179c94c",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r27-en-f1ae8054ee5c338d.png",
+        "sha256": "f1ae8054ee5c338d18f13578348176ea464cacc54187959a523ad324d9b42cbc"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r27-de-7ec03c41fc3c7019.png",
+        "sha256": "7ec03c41fc3c7019e9e6014488e29707dc467050bd642e2727ded51a80ffd7eb"
+      }
+    },
+    {
+      "cardId": 644,
+      "printingId": "maintenance_window_mw-r16",
+      "title": {
+        "de": "Phantomsender",
+        "en": "Phantom Transmitter"
+      },
+      "artifactHash": "392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r16-en-a36ad41d4620f139.png",
+        "sha256": "a36ad41d4620f139e5299f6d9f62cca88b3ee0f177d1da9bd51f2cb64e9b9367"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r16-de-a5f0e03cf5296f6d.png",
+        "sha256": "a5f0e03cf5296f6d02a55cef0d02ea7601dc0af5a142902d389f805cfce04db2"
+      }
+    },
+    {
+      "cardId": 645,
+      "printingId": "mw_c08_mongoose_prototype",
+      "title": {
+        "de": "Mungo",
+        "en": "Mongoose"
+      },
+      "artifactHash": "9ddb5a3e0f55e0946216521ebf8a8a56cfcc40754f652b561ea8cf943c135bc0",
+      "en": {
+        "file": "generated-maintenance-window/mw_c08_mongoose_prototype-en-8d5c77e934d19d37.png",
+        "sha256": "8d5c77e934d19d37c8cb2b2992b9e631259be6182b0698ad3df449602ca2b5d7"
+      },
+      "de": {
+        "file": "generated-maintenance-window/mw_c08_mongoose_prototype-de-71baa46e9252f342.png",
+        "sha256": "71baa46e9252f342693d146f461670117d716a0f9f2241d2214fdbd1c03ab7c5"
+      }
+    },
+    {
+      "cardId": 646,
+      "printingId": "mw_c04_restoration_blueprint",
+      "title": {
+        "de": "Wiederaufbauplan",
+        "en": "Restoration Blueprint"
+      },
+      "artifactHash": "c722c78070cf047c8b6e78df125aa3889789017fc1589d4b276c3a6b94044d33",
+      "en": {
+        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-en-dc27515e0c6c7e05.png",
+        "sha256": "dc27515e0c6c7e0517de7b20b81c8f85cd9772ba5052540243a5990e0d5ad1e7"
+      },
+      "de": {
+        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-de-b80ce4e90c7f4a29.png",
+        "sha256": "b80ce4e90c7f4a2994ea7c9ebd17da8ff465caf09a09cd8166189da44a542983"
+      }
+    },
+    {
+      "cardId": 647,
+      "printingId": "maintenance_window_mw-r19",
+      "title": {
+        "de": "Rig-Doktor",
+        "en": "Rig Doctor"
+      },
+      "artifactHash": "4ec78a74b3ee79b0a08a4dcea9e219199b91b479a82bcb7e3c76d82233f561f8",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r19-en-3a5da430b2259304.png",
+        "sha256": "3a5da430b2259304e23eedf191876617a108045ba75eee4689f4dfd0f086e352"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r19-de-f5ebc59a1ccca467.png",
+        "sha256": "f5ebc59a1ccca46773335516a4afcf4bc0145cd60b5b3b0f378f251670cb36e0"
+      }
+    },
+    {
+      "cardId": 648,
+      "printingId": "maintenance_window_mw-c05",
+      "title": {
+        "de": "Generationenprojekt",
+        "en": "Generational Project"
+      },
+      "artifactHash": "2104e9848f1c4b212c79bdfb30801721930350b79cf5db3d1a5d1d1f3441d088",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c05-en-8c48f8a0ac743a94.png",
+        "sha256": "8c48f8a0ac743a94dfb0b669b941df720bc5709f37fe8de5f78d9837fa29635f"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c05-de-db3b5d86f034e78b.png",
+        "sha256": "db3b5d86f034e78bfaa42a312a56b420ed74abac04de64e1753360a3b314e00f"
+      }
+    },
+    {
+      "cardId": 649,
+      "printingId": "maintenance_window_mw-c25",
+      "title": {
+        "de": "Arbeitsauftrag",
+        "en": "Work Order"
+      },
+      "artifactHash": "05d105b4e49498002d7d7ace5f13741f831e29c50fd5fddeee4b37f496d1fe15",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c25-en-7e617728c7d96038.png",
+        "sha256": "7e617728c7d96038ba55c5029843a6e22c7616398ab541656b0b3f5f22295ce0"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c25-de-2faef13ecc651ff0.png",
+        "sha256": "2faef13ecc651ff079887e336a9defb12a4c0e485be6243aec95b0dea8b5ba6f"
+      }
+    },
+    {
+      "cardId": 650,
+      "printingId": "mw_r15_hot_plug_bay",
+      "title": {
+        "de": "Wechselschacht",
+        "en": "Hot-Plug Bay"
+      },
+      "artifactHash": "3a0c3a271336a16f03e11cd7ed195e4610c8687d8487d52d5cbd16d6c48e2af8",
+      "en": {
+        "file": "generated-maintenance-window/mw_r15_hot_plug_bay-en-bed43c1bf0015431.png",
+        "sha256": "bed43c1bf00154313363930b75cff9eb4a540fd0ddace064a472d4a8e45d1281"
+      },
+      "de": {
+        "file": "generated-maintenance-window/mw_r15_hot_plug_bay-de-45c0a9a8d86d574d.png",
+        "sha256": "45c0a9a8d86d574db2ba771d18d7f61aa880ff585e603d2dce4bc69a04d61307"
+      }
+    },
+    {
+      "cardId": 651,
+      "printingId": "maintenance_window_mw-r21",
+      "title": {
+        "de": "Vorschuss",
+        "en": "Front Money"
+      },
+      "artifactHash": "4cc15d3cb27fb07da8780c6264a31f43d89d354dcfc30d11ac02144b3c3a9eeb",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r21-en-12c82669750f2603.png",
+        "sha256": "12c82669750f260331cefb5fd5886d55476fc46a3ea97ceb201541f64eaecec4"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r21-de-7a70b0092f5bd587.png",
+        "sha256": "7a70b0092f5bd5876f8c8ec669d9fab62a35eb1e544829c67bbca787223e3fac"
+      }
+    },
+    {
+      "cardId": 652,
+      "printingId": "maintenance_window_mw-c23",
+      "title": {
+        "de": "Stellwerk",
+        "en": "Switchyard"
+      },
+      "artifactHash": "bbf0baba82b2121b5adc7791a720d6e3aa223a0b25e3d5cc30911dad00cc77d3",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-972400b028ad5070.png",
+        "sha256": "972400b028ad507034ed0b84b384582eeb0ff05b6b2f71566dcddc1f62d6b740"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-4757170f22049bc3.png",
+        "sha256": "4757170f22049bc30431bcc4ca5679e4c9291c0269370367a5bacfad5601572a"
+      }
+    },
+    {
+      "cardId": 653,
+      "printingId": "mw_r29_module_swap",
+      "title": {
+        "de": "Modulwechsel",
+        "en": "Module Swap"
+      },
+      "artifactHash": "5c9a64ca650610cab14938355c18912ad9cebb6155b02764a4e2fea3c71f07ab",
+      "en": {
+        "file": "generated-maintenance-window/mw_r29_module_swap-en-a15e659d14b7bb49.png",
+        "sha256": "a15e659d14b7bb49240549318c44159aba173bb50335d909a961c1256cebaed4"
+      },
+      "de": {
+        "file": "generated-maintenance-window/mw_r29_module_swap-de-e7f171ba641780ef.png",
+        "sha256": "e7f171ba641780efbac934c1218b74b0d04770d8dd4702aea2cad96629463e61"
+      }
+    },
+    {
+      "cardId": 654,
+      "printingId": "maintenance_window_mw-c13",
+      "title": {
+        "de": "Waran",
+        "en": "Monitor Lizard"
+      },
+      "artifactHash": "233903958a480f3cea4a2be5fb32776d4093a497a93b3aa09eaa211fc5e3c4bd",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c13-en-27f6bce5de048718.png",
+        "sha256": "27f6bce5de048718906fd10724692118c1f9f6994575f7ee76a7d672eb02186e"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c13-de-0114a9143c7ce3c0.png",
+        "sha256": "0114a9143c7ce3c0644018ad09f5e7d61a2c78d8e81222c863407d401eb6b8d5"
+      }
+    },
+    {
+      "cardId": 655,
+      "printingId": "maintenance_window_mw-c14",
+      "title": {
+        "de": "Schichtwall",
+        "en": "Layered Wall"
+      },
+      "artifactHash": "481fff2fce9bfd94497284757494401ae91475b4189bf72ee20cddb8bd3999ac",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c14-en-ad202c627d99f3dc.png",
+        "sha256": "ad202c627d99f3dcb0b23ce08a4785fec6ba1d189802cc930a130f134f4ca096"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c14-de-ed30b70542eea00c.png",
+        "sha256": "ed30b70542eea00c2733b71fdd1dc197db5c2123a666dfc719864cacb4820384"
+      }
+    }
+  ]
+}

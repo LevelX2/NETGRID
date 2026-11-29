@@ -1,0 +1,165 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { createHash, randomUUID } from "node:crypto";
+import { normalCardImplementations } from "../src/normal-card-implementations.ts";
+import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
+
+// Run with `node --import tsx`: publishing reads the target repository's normal
+// TypeScript catalog, including its registered printing identities.
+const root = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "../../..",
+);
+const option = (name, value) => {
+  const index = process.argv.indexOf(name);
+  return index < 0 ? value : process.argv[index + 1];
+};
+const repository = path.resolve(option("--repository", root));
+const input = path.resolve(
+  option(
+    "--input",
+    path.join(root, "data/local/maintenance-window-normal-faces"),
+  ),
+);
+const assetRoot = path.resolve(
+  option(
+    "--asset-root",
+    path.join(repository, "data/local-assets/card-images"),
+  ),
+);
+const output = path.resolve(
+  option(
+    "--output-manifest",
+    path.join(
+      repository,
+      "data/card-assets/maintenance-window/cards.images.json",
+    ),
+  ),
+);
+const origin = option("--studio-url", "http://127.0.0.1:4891");
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+const session = await fetch(new URL("/api/session", origin));
+if (!session.ok) throw Error(`Studio session unavailable: ${session.status}`);
+const cookie = session.headers
+  .getSetCookie()
+  .map((value) => value.split(";")[0])
+  .join("; ");
+const response = await fetch(new URL("/api/state", origin), {
+  headers: { cookie },
+});
+if (!response.ok)
+  throw Error(`Current canonical cards unavailable: ${response.status}`);
+const snapshot = await response.json();
+const faces = JSON.parse(
+  await fs.readFile(path.join(input, "manifest.json"), "utf8"),
+);
+if (faces.purpose !== "normal-card-images" || !Array.isArray(faces.records))
+  throw Error("Render normal card faces before publishing them.");
+const registrations = normalCardImplementations(
+  repository,
+  snapshot.setProject.artifacts,
+).records;
+if (!registrations.length)
+  throw Error("No normally registered set cards found.");
+const { createRuntimeCardsById } = await import(
+  pathToFileURL(path.join(repository, "packages/catalog/src/index.ts")).href
+);
+const catalog = createRuntimeCardsById();
+const cards = [],
+  images = [];
+for (const registration of registrations) {
+  if (!registration.matchesPrintedDraft || !registration.matchesStudioReference)
+    throw Error(
+      `Printed normal card and current draft differ: ${registration.cardId}`,
+    );
+  const spec = await fs.readFile(
+    path.join(repository, registration.specPath),
+    "utf8",
+  );
+  const printed = readPrintedCardSpecBinding(
+    spec,
+    registration.specPath,
+    "maintenance-window",
+  );
+  const catalogCard = catalog[registration.cardDefinitionId];
+  const printingId =
+    catalogCard?.setId === "maintenance-window"
+      ? catalogCard.printingId
+      : undefined;
+  if (!printingId || !/^[a-z0-9_-]+$/.test(printingId))
+    throw Error(`Invalid normal printing identity: ${registration.cardId}`);
+  const card = {
+    cardId: registration.cardDefinitionId,
+    printingId,
+    title: { de: printed.texts.de.title, en: printed.texts.en.title },
+    artifactHash: registration.artifactHash,
+  };
+  for (const locale of ["en", "de"]) {
+    const record = faces.records.find(
+      (record) =>
+        record.cardId === registration.cardId && record.locale === locale,
+    );
+    if (
+      !record ||
+      record.artifactHash !== registration.artifactHash ||
+      record.artifactRevisionId !== registration.artifactRevisionId
+    )
+      throw Error(
+        `Current ${locale} card face missing: ${registration.cardId}`,
+      );
+    if (!/^[a-z0-9-]+\.png$/.test(record.file))
+      throw Error("Invalid rendered card filename.");
+    const bytes = await fs.readFile(path.join(input, record.file));
+    if (
+      sha(bytes) !== record.sha256 ||
+      bytes.readUInt32BE(16) !== 756 ||
+      bytes.readUInt32BE(20) !== 1056
+    )
+      throw Error(`Rendered card image changed: ${record.id}`);
+    const file = `generated-maintenance-window/${printingId}-${locale}-${record.sha256.slice(0, 16)}.png`;
+    card[locale] = { file, sha256: record.sha256 };
+    images.push({ file, bytes, sha256: record.sha256 });
+  }
+  cards.push(card);
+}
+cards.sort((a, b) => a.cardId - b.cardId);
+for (const image of images) {
+  const target = path.resolve(assetRoot, image.file);
+  if (!target.startsWith(assetRoot + path.sep))
+    throw Error("Image target leaves its explicit asset root.");
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  try {
+    const existing = await fs.readFile(target);
+    if (sha(existing) !== image.sha256)
+      throw Error(`Existing immutable image differs: ${image.file}`);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    await fs.writeFile(target, image.bytes, { flag: "wx" });
+  }
+}
+await fs.mkdir(path.dirname(output), { recursive: true });
+const temporary = `${output}.${randomUUID()}.tmp`;
+await fs.writeFile(
+  temporary,
+  JSON.stringify(
+    {
+      schemaVersion: "generated-set-card-images-v1",
+      setId: "maintenance-window",
+      imageFormat: "full_card",
+      frameSHA256: faces.frames.sha256,
+      cards,
+    },
+    null,
+    2,
+  ) + "\n",
+);
+await fs.rename(temporary, output);
+console.log(
+  JSON.stringify({
+    cards: cards.length,
+    images: images.length,
+    manifest: output,
+    assetRoot,
+  }),
+);

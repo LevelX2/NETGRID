@@ -147,6 +147,16 @@ function badge(x, y, label, value, id, round = true) {
   return base + `<text x="${x}" y="${y-13}" text-anchor="middle" fill="${round ? '#b4d19b':'#28422c'}" font-family="Arial" font-size="13" font-weight="700">${xml(label)}</text><text x="${x}" y="${y+26}" text-anchor="middle" fill="${round ? '#f0f4dc':'#11271d'}" font-family="Impact,Arial Narrow,Arial" font-size="49">${xml(value)}</text>`;
 }
 
+function trashBadge(x, y, value) {
+  return `<g transform="translate(${x} ${y})" fill="none" stroke="#203b2e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-10 -31v-6h20v6"/>
+    <path d="M-30 -27h60" stroke-width="5"/>
+    <path d="M-25 -22l4 51q0 4 5 4h32q5 0 5-4l4-51Z" fill="#dce4c6"/>
+    <path d="M-18 -15l2 35M18 -15l-2 35" stroke="#9eae8c" stroke-width="2"/>
+    <text x="0" y="20" text-anchor="middle" fill="#152e21" stroke="none" font-family="Impact,Arial Narrow,Arial" font-size="42">${xml(value)}</text>
+  </g>`;
+}
+
 function fieldLayer(card, layout, id, p, mode) {
   if (mode === "background") return `<g id="${id}-fields"/>`;
   const g = geometry(card.family);
@@ -156,7 +166,7 @@ function fieldLayer(card, layout, id, p, mode) {
   out += `<g id="${id}-field-rules" fill="${g.rules.color}" font-family="Arial,sans-serif" font-size="${layout.ruleFont}">${layout.lines.map(l=>`<text x="${g.rules.x}" y="${l.y}">${xml(l.text)}</text>`).join("")}</g>`;
   if(card.strength!==null && card.strength!==undefined) out += `<g id="${id}-field-strength">${badge(card.family==='ice'?116:654,946,"STR",card.strength,id)}</g>`;
   if(card.points!==null && card.points!==undefined) out += `<g id="${id}-field-points">${badge(654,946,"POINTS",card.points,id)}</g>`;
-  if(card.trash!==null && card.trash!==undefined) out += `<g id="${id}-field-trash">${badge(668,963,"TRASH",card.trash,id,false)}</g>`;
+  if(card.trash!==null && card.trash!==undefined) out += `<g id="${id}-field-trash">${trashBadge(668,963,card.trash)}</g>`;
   out += `<text x="378" y="1020" text-anchor="middle" fill="#42574b" font-family="Arial" font-size="14" font-weight="700">${mode==='blueprint' ? 'MAINTENANCE WINDOW / FRAME BLUEPRINT' : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
   return out;
 }
