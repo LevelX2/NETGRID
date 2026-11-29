@@ -124,6 +124,11 @@ it("pays an affordable current fort toll under the run owner and really preserve
   const initial = structuredClone(s),
     start = s.eventLog.length,
     before = hashState(s);
+  expect(
+    getLegalActions(s, "runner").some(
+      (action) => typeof action.payload?.passedIceId === "string",
+    ),
+  ).toBe(true);
   const projected = input(s);
   for (const action of projected.legalActions) {
     expect(action.payload?.fortRunWindowAbility).toBe(tollKind);
