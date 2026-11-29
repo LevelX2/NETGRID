@@ -4208,7 +4208,7 @@ Fortsetzung weiterhin fail-closed.
 
 ## 9. `runner.expose_information`
 
-Bei *Ice and Data Special Report* kann die Runner-KI das Event ausspielen und
+Bei _Ice and Data Special Report_ kann die Runner-KI das Event ausspielen und
 anschließend an der optionalen Serverwahl mit `window_origin_missing` stoppen.
 Der Informationsplan bindet die Folgeauswahl
 `expose_installed_cards_fort_select` dann nicht an einen konkreten Server.
@@ -4564,6 +4564,16 @@ freiwilligen Runner-Plan. Ein fehlender oder fremder Ursprung wird auch dann
 nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Paarung 561
 prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
+
+Der isolierte [frühe Trace-Failure-Prototyp](../card-rules/reactive-trace-final-failure-prototype.md)
+ergänzt im eigenen Run ein optionales Fenster vor beiden Zahlungen. Der bereits
+aktive Run-Executor bindet die aktuelle Engine-Quote, Action und Choice an seine
+Root-/Executor-Kette. Er bewertet zunächst ausschließlich mindestens zwei
+automatisch erfolgreiche feste Tags auf einem ungetaggten Runner und erhält
+kostenlose installierte Vermeidung ohne Quellverlust. Andere Folgen und unsichere
+Gebote bleiben strategisch offen. Der Resolver reicht nur die zuvor gebundene
+Option weiter; eine fehlende Ursprungsbindung eröffnet keinen zweiten Chooser.
+Die vier Testkataloghooks sind keine normale Support- oder Poolpromotion.
 
 Im Regelfenster zum Beginn des Runner-Zugs kann neben Effekten des Rigs
 eine zuvor im Zugriff verzögerte Agenda-Wertung fällig sein. Die Engine

@@ -22,7 +22,11 @@ export * from "./match-offer-contracts";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";
 import type { ServerId } from "./server-ids";
-export { isRemoteServerId, type RemoteServerId, type ServerId } from "./server-ids";
+export {
+  isRemoteServerId,
+  type RemoteServerId,
+  type ServerId,
+} from "./server-ids";
 export {
   PLAYER_CLOCK_VISIBILITY_LEASE_MS,
   PLAYER_CLOCK_VISIBILITY_RENEW_MS,
@@ -204,7 +208,9 @@ export function isTraceId(value: unknown): value is TraceId {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
-export function parseTraceIdToken(value: string | undefined): TraceId | undefined {
+export function parseTraceIdToken(
+  value: string | undefined,
+): TraceId | undefined {
   const id = Number(value);
   return isTraceId(id) && String(id) === value ? id : undefined;
 }
@@ -529,7 +535,9 @@ export type RunnerVirusPurgeWindowState = {
 
 export type RunnerPaymentWindowId = number;
 
-export function isRunnerPaymentWindowId(value: unknown): value is RunnerPaymentWindowId {
+export function isRunnerPaymentWindowId(
+  value: unknown,
+): value is RunnerPaymentWindowId {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
@@ -800,7 +808,9 @@ export type ModifierDefinition = {
 
 export type CanonicalCapabilityId = number;
 
-export function isCanonicalCapabilityId(value: unknown): value is CanonicalCapabilityId {
+export function isCanonicalCapabilityId(
+  value: unknown,
+): value is CanonicalCapabilityId {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0;
 }
 
@@ -1049,6 +1059,7 @@ export type ChoicePresentationKey =
   | "trace_base_link"
   | "trace_corp_payment"
   | "trace_post_bid_link"
+  | "trace_start_reaction"
   | "trace_success_cancel"
   | "vacuum_link";
 
@@ -2058,7 +2069,10 @@ export type TraceState = {
   fortTraceBitPoolServerId?: Exclude<ServerId, "new_remote">;
   encounterTemporaryTraceCreditSourceIceId?: CardInstanceId;
   encounterTemporaryTraceCreditSourceDefinitionId?: CardDefinitionId;
+  /** Bound only while the current pre-payment reaction is offered. */
+  startReactionRunId?: RunId;
   status:
+    | "start_reaction"
     | "corp_bid"
     | "base_link"
     | "runner_bid"
@@ -2140,7 +2154,9 @@ export type GameEvent = PublicGameEvent & {
 export type GameJournalEvent = Readonly<
   Omit<GameEvent, "publicPayload" | "privatePayload"> & {
     publicPayload: Readonly<PublicEventPayload>;
-    privatePayload?: Readonly<Partial<Record<Side, Readonly<Record<string, unknown>>>>>;
+    privatePayload?: Readonly<
+      Partial<Record<Side, Readonly<Record<string, unknown>>>>
+    >;
   }
 >;
 
@@ -2394,7 +2410,7 @@ export type GameState = {
   };
   pendingTraceProgramTrashContinuation?: {
     traceId: TraceId;
-    traceStep: "runner_bid" | "post_bid_link";
+    traceStep: "start_reaction" | "runner_bid" | "post_bid_link";
     additionalTagAmount?: number;
   };
   pendingTraceHardwareWreckerContinuation?: {
@@ -4368,7 +4384,36 @@ export type VisibleCard = {
   effectiveStealCostQuote?: VisibleAgendaStealCostQuote;
 };
 
+export type VisibleTraceStartFailureQuote = {
+  schemaVersion: "trace-start-final-failure-v1";
+  stateVersion: number;
+  runId: RunId;
+  traceId: TraceId;
+  traceSourceCardInstanceId: CardInstanceId;
+  traceSourceDefinitionId: CardDefinitionId;
+  sourceSubroutineIndex: number | null;
+  actionId: string;
+  choiceId: string;
+  beforeBothPayments: true;
+  finalResult: "unsuccessful";
+  automaticSuccess: boolean;
+  /** Exact public fixed effect; all other payoffs deliberately remain open. */
+  successExposure:
+    | { kind: "net_damage"; amount: number }
+    | { kind: "tags"; amount: number }
+    | { kind: "not_evaluated" };
+  options: Array<{
+    optionId: string;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    abilityIndex: number;
+    creditCost: 0;
+    trashSource: true;
+  }>;
+};
+
 export type VisibleTraceState = {
+  startFailureQuote?: VisibleTraceStartFailureQuote;
   traceId: TraceId;
   sourceRunId?: RunId;
   sourceCardInstanceId?: CardInstanceId;
@@ -6084,12 +6129,9 @@ function isAiTurnPlanningCampaigns(value: unknown): boolean {
           "targetCardInstanceId",
           "evidenceCode",
         ]) &&
-        [
-          "outcomeId",
-          "eventType",
-          "milestoneId",
-          "evidenceCode",
-        ].every((field) => typeof record[field] === "string") &&
+        ["outcomeId", "eventType", "milestoneId", "evidenceCode"].every(
+          (field) => typeof record[field] === "string",
+        ) &&
         isMatchEventId(record.eventId) &&
         typeof record.stateVersionAfter === "number" &&
         Number.isFinite(record.stateVersionAfter) &&
@@ -7331,4 +7373,8 @@ export {
   type ServerBuildInfo,
 } from "./product-version";
 export type { CorpScoreRecoveryQuote } from "./corp-score-recovery-quote";
-export { isDamageRandomSource, isSubroutineProvenance, type DamageRandomSource } from "./damage-random-source";
+export {
+  isDamageRandomSource,
+  isSubroutineProvenance,
+  type DamageRandomSource,
+} from "./damage-random-source";

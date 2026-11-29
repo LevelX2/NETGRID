@@ -1,4 +1,7 @@
-import { parseCardDefinitionId, validOptionalCardDefinitionIds } from "../card-definition-id-input";
+import {
+  parseCardDefinitionId,
+  validOptionalCardDefinitionIds,
+} from "../card-definition-id-input";
 import { isCardDefinitionId, traceCorpPaymentBalance } from "@netgrid/shared";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
 import {
@@ -59,6 +62,7 @@ import { selectedBoundRunnerCoverageMultiSearchChoiceOptionIds } from "../runner
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 import type { ResidentPlanPortfolio } from "../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
+import { selectedRunnerTraceStartFailureOptionId } from "../runner/run-window/run-window-trace-start-failure-binding";
 import type { RequiredCapabilityKind } from "../plans/tactical-plan-types";
 import { selectedRunnerExposeInstalledCardChoiceOptionIds } from "../runner/expose-information/expose-installed-card-choice";
 import { selectedRunnerRemoteExposeChoiceOptionIds } from "../runner/remote-contest/remote-expose-choice";
@@ -148,7 +152,9 @@ export type SelectedChoicesForDecisionDependencies = {
   readonly extractAiFeatures: (
     input: AiDecisionInput,
   ) => SearchChoiceFeatureSnapshot;
-  readonly rolesForCardId: (cardId: CardDefinitionId | undefined) => readonly string[];
+  readonly rolesForCardId: (
+    cardId: CardDefinitionId | undefined,
+  ) => readonly string[];
   readonly effectsForCardId: (
     cardId: CardDefinitionId | undefined,
   ) => readonly AiHintStructuredEffect[];
@@ -1557,6 +1563,22 @@ export function selectedChoicesForDecision(
   if (
     input.side === "runner" &&
     choice.kind === "select_option" &&
+    choice.source.startsWith("trace_start_reaction:")
+  ) {
+    return resolved(
+      selectedRunnerTraceStartFailureOptionId(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "resident_runner_trace_start_failure",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.kind === "select_option" &&
     choice.source.startsWith("trace_base_link:")
   ) {
     return resolved(
@@ -2877,7 +2899,11 @@ function runnerCoverageSearchChoiceBinding(
     );
   }
   const binding = bindings[0];
-  if (!binding || typeof binding.actionId !== "string" || !isCardDefinitionId(binding.sourceDefinitionId)) {
+  if (
+    !binding ||
+    typeof binding.actionId !== "string" ||
+    !isCardDefinitionId(binding.sourceDefinitionId)
+  ) {
     throw coverageSearchChoiceBindingFailure(
       input,
       executor.instanceId,
