@@ -1,0 +1,79 @@
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(641),
+    title: "Reserve Compartment",
+    side: "runner",
+    cardType: "hardware",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText: "Your maximum hand size is increased by 4.",
+    localizations: {
+      de: {
+        title: "Reservefach",
+        rulesText: "Deine maximale Handgröße ist um 4 erhöht.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [
+      {
+        source: "card_text",
+        reference: "card:mw-r14",
+      },
+      {
+        source: "project_ruling",
+        reference:
+          "studio:card:mw-r14:68c9da0e606c93cb5cd94c90eb4a912178d5d350a7b239141657624c8ab6d0bb",
+      },
+    ],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "neutral_demo",
+      subtypes: [],
+      numeric: {
+        installCost: 3,
+        memoryCost: null,
+        rezCost: null,
+        trashCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: null,
+      strength: {
+        kind: "not_applicable",
+      },
+      maxHandSizeBonus: 4,
+    },
+    modifiers: [
+      {
+        kind: "hand_size",
+        operation: "increase",
+        amount: 4,
+        activeWhile: "installed",
+        sourceZone: "runner_installed",
+        side: "runner",
+        visibility: "public",
+      },
+    ],
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "maintenance_window_mw-r14",
+      setId: "testset",
+      collectorNumber: "MW-R14",
+      rarity: "uncommon",
+    },
+  ],
+  publication: {
+    schemaVersion: "card-publication-v1",
+    status: "experimental",
+  },
+} satisfies CardSpec;
