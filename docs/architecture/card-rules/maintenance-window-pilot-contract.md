@@ -87,8 +87,8 @@ werden nicht nochmals darübergelegt. Aktuelle Spielzustände wie Wartung und
 Entwicklungszähler bleiben eigene Anzeigen. Änderungen am Satz, Symbol oder
 Motivausschnitt erzeugen neue Bilddateien mit neuem Inhalts-Hash.
 
-Die 120 vollständigen DE-/EN-Bilder verwenden die gemeinsame Aktions- und
-Creditsymbolquelle `scripts/lib/card-rule-symbols.mjs`. Operations besitzen
+Die 120 vollständigen DE-/EN-Bilder verwenden die gemeinsame Aktions-, Credit-
+und Selbsttrash-Symbolquelle `scripts/lib/card-rule-symbols.mjs`. Operations besitzen
 eine erkennbare braun-orange Textfläche; Text umfließt Punkte-, Stärke- und
 Trashanzeigen. Wiederholte gemeinsame Wartungs- und Reparaturregeln sind bei
 Vorrangrelais, Nachtschwalbe und Boxenteam redaktionell gekürzt, ohne ihre

@@ -143,12 +143,14 @@ zusätzlicher Set-Schalter ist nicht nötig. Bereits vollständig gerenderte
 Karten erhalten keine Demo-Text- oder Kosten-Overlays. Bildfassungen verwenden
 ihren Inhalts-Hash für den Browsercache.
 
-Bekannte Aktions- und Creditsymbole stammen aus derselben gemeinsamen
+Bekannte Aktions-, Credit- und Selbsttrash-Symbole stammen aus derselben gemeinsamen
 Symbolquelle wie die bestehenden Karten. Typfarben bleiben ein deutliches
 Erkennungsmerkmal, insbesondere die braun-orange Textfläche der Operations.
 Der Textsatz berücksichtigt Punkte-, Stärke- und Trashanzeigen als
 Aussparungen und nutzt den übrigen Platz für größere Schrift. Die vollständige
 DE-/EN-Probekarte wird nach solchen Änderungen tatsächlich angesehen.
+Das Trash-Symbol ersetzt nur eindeutige Selbsttrash-Kosten; andere Trash-Effekte
+und fremde Ziele bleiben Text. Der vollständige kanonische Regeltext bleibt erhalten.
 
 Für Wartungsfenster liegt die gemeinsame Vorlage unter
 `docs/ui-designsets/maintenance-window/frames.mjs`, einschließlich des
