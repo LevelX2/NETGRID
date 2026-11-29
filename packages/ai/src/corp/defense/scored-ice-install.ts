@@ -1,0 +1,172 @@
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
+import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
+import {
+  exactCurrentChoiceAction,
+  unresolvedChoiceFailure,
+  type PendingChoice,
+} from "../../runtime/plan-bound-choice-contract";
+import {
+  compareDefenseNeed,
+  currentScoredAgendaServerDefenseNeeds,
+} from "./scored-agenda-free-rez-defense-target";
+
+export const scoredIceInstallSource =
+  "card_implementation.score_install_hq_ice_on_distinct_forts:";
+export type ScoredIceInstallSelection = Readonly<
+  | { kind: "decline" }
+  | {
+      kind: "install";
+      optionId: string;
+      cardId: string;
+      definitionId: number;
+      serverId: string;
+      credits: number;
+    }
+>;
+
+/** Exact current private Engine offers; no hypothetical install action is made. */
+export function scoredIceInstallFacts(
+  input: AiDecisionInput,
+  action: LegalAction,
+  choice: PendingChoice,
+) {
+  const fail = () => {
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Bind the scored ICE install to its current scored agenda, private HQ, fort and complete Engine payment.",
+    );
+  };
+  const source = input.playerView.own.scoreArea.find(
+    (c) => c.instanceId === choice.sourceCardInstanceId,
+  );
+  const spec =
+    source?.definitionId === undefined
+      ? undefined
+      : planningCardByDefinitionId(source.definitionId)?.engine.scoredAgenda;
+  if (
+    input.side !== "corp" ||
+    !source?.known ||
+    source.type !== "agenda" ||
+    source.definitionId !== choice.sourceCardDefinitionId ||
+    spec?.kind !== "score_install_hq_ice_on_distinct_forts" ||
+    choice.source !== scoredIceInstallSource + source.instanceId ||
+    choice.kind !== "select_option" ||
+    choice.minSelections !== 0 ||
+    choice.maxSelections !== 1 ||
+    exactCurrentChoiceAction(input, choice)?.actionId !== action.actionId
+  )
+    return fail();
+  const options = choice.options
+    .filter((o) => o.selectable !== false)
+    .map((o) => {
+      const card = input.playerView.own.gripOrHq.find(
+          (c) => c.instanceId === o.value,
+        ),
+        serverId = o.metadata?.targetServerId,
+        credits = o.metadata?.creditCost;
+      if (
+        !card?.known ||
+        card.type !== "ice" ||
+        card.definitionId === undefined ||
+        typeof serverId !== "string" ||
+        !(
+          serverId === "new_remote" ||
+          input.playerView.servers.some((s) => s.id === serverId)
+        ) ||
+        !Number.isSafeInteger(credits) ||
+        credits! < 0 ||
+        credits! > input.playerView.own.credits
+      )
+        return fail();
+      return {
+        kind: "install" as const,
+        optionId: o.id,
+        cardId: card.instanceId,
+        definitionId: card.definitionId,
+        serverId,
+        credits: credits!,
+      };
+    });
+  return { source, options };
+}
+
+/** The existing Defense need service allocates these optional installations.
+ * This stages ICE at current agenda exposure; it does not certify a later rez. */
+export function currentScoredIceInstallSelection(
+  input: AiDecisionInput,
+): ScoredIceInstallSelection | undefined {
+  const choice = input.playerView.pendingChoice;
+  if (
+    input.side !== "corp" ||
+    !choice?.source.startsWith(scoredIceInstallSource)
+  )
+    return undefined;
+  const action = exactCurrentChoiceAction(input, choice);
+  if (!action) throw Error("scored_ice_install_current_action_missing");
+  const facts = scoredIceInstallFacts(input, action, choice),
+    existing = facts.options.filter((o) => o.serverId !== "new_remote"),
+    serverIds = [...new Set(existing.map((o) => o.serverId))];
+  const needs = currentScoredAgendaServerDefenseNeeds(
+    input,
+    facts.source.instanceId,
+    serverIds,
+  );
+  const selected = existing
+    .filter((o) => needs.get(o.serverId)!.numerator > 0)
+    .sort(
+      (a, b) =>
+        compareDefenseNeed(needs.get(b.serverId)!, needs.get(a.serverId)!) ||
+        a.credits - b.credits ||
+        a.cardId.localeCompare(b.cardId),
+    )[0];
+  return selected ?? { kind: "decline" };
+}
+
+export function corpScoredIceInstallDefenseSignals(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+): CorpGenericDefenseSignal[] {
+  const selection = currentScoredIceInstallSelection(input);
+  if (!selection) return [];
+  const choice = input.playerView.pendingChoice!,
+    action = exactCurrentChoiceAction(input, choice)!;
+  if (
+    !candidates.some(
+      (c) =>
+        c.actionId === action.actionId &&
+        c.semanticActionType === "choice.resolve",
+    )
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      action,
+      "Materialize scored ICE allocation through its selected Defense route.",
+    );
+  return [
+    {
+      kind: "generic",
+      defenseId: `scored-ice-install:${choice.choiceId}`,
+      serverId: selection.kind === "install" ? selection.serverId : "declined",
+      phase: "resolve_scored_ice_install",
+      sourceDefinitionIds: [choice.sourceCardDefinitionId!],
+      actionIds: [action.actionId],
+      urgent: true,
+      value: 1000,
+      evidenceCode:
+        selection.kind === "install"
+          ? "corp_scored_ice_install_current_agenda_exposure"
+          : "corp_scored_ice_install_declines_without_current_agenda_exposure",
+      choiceResolution: {
+        kind: "scored_ice_install",
+        choiceId: choice.choiceId,
+        choiceSource: choice.source,
+        sourceStateVersion: input.playerView.stateVersion,
+        sourceCardId: choice.sourceCardInstanceId!,
+        selection,
+      },
+    },
+  ];
+}

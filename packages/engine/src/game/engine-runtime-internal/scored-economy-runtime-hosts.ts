@@ -1,4 +1,5 @@
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
+import { startDistinctFortIceInstall } from "../corp/scored-agenda/distinct-fort-ice-install-sequence";
 import { cloneGameStateForAction } from "../apply-action-state";
 import {
   type CardInstanceId,
@@ -345,6 +346,16 @@ export function createScoredEconomyRuntimeHosts(
         spendCorpCredits: (amount) => spendCredits(state, "corp", amount),
       },
       callbacks: {
+        quoteHqIceInstallCost: (cardId,serverId) => {
+          if(!state.corp.hq.includes(cardId))return undefined;
+          const definition=definitionFor(state,cardId);
+          if(definition.type!=="ice")return undefined;
+          if(serverId==="new_remote"&&corpNewDataFortCreationLocked(state))return undefined;
+          const server:CorpServer=serverId==="new_remote"?{id:"new_remote_preview" as CorpServer["id"],label:"Neues Datenfort",kind:"remote",ice:[],root:[]}:mustServer(state,serverId);
+          if(!canInstallCorpIceInServer(definition,server))return undefined;
+          const cost=deps.corpIceInstallTotalCost(state,cardId,server).totalCost;
+          return state.corp.credits>=cost?cost:undefined;
+        },
         payHqInstallCost: (cardId, server, temporaryCreditsAvailable) => {
           const definition = definitionFor(state, cardId);
           const installCost =
@@ -775,6 +786,10 @@ export function createScoredEconomyRuntimeHosts(
         drawCorpCards: (amount) => drawCorpCards(state, amount),
       },
       choices: {
+        startDistinctFortIceInstall: (cardId) => {
+          if(!legalAction)throw Error("score_ice_install_action_missing");
+          startDistinctFortIceInstall(corpInstallRezSequenceHandlerHost(state,legalAction),cardId);
+        },
         startHqToNewRemoteInstallRez: (cardId) => {
           if (!legalAction)
             throw new Error("Data Fort Reclamation braucht eine LegalAction.");

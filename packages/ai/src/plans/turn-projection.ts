@@ -1,4 +1,8 @@
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
+import {
+  currentScoredIceInstallSelection,
+  scoredIceInstallSource,
+} from "../corp/defense/scored-ice-install";
 import { currentRunnerProgramSwapInstallProjection } from "../actions/runner-program-swap-facts";
 import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
 import {
@@ -281,6 +285,20 @@ export function boundCurrentStepProjection(
             : 0,
         boundaryKind: "engine_continuation",
       };
+  }
+  if (
+    input.side === "corp" &&
+    action.type === "resolve_choice" &&
+    input.playerView.pendingChoice?.source.startsWith(scoredIceInstallSource) &&
+    extras.length === 0
+  ) {
+    const selection = currentScoredIceInstallSelection(input);
+    if (selection)
+      return {
+        liquidCreditCost: selection.kind === "install" ? selection.credits : 0,
+        boundaryKind: "engine_continuation",
+      };
+    return undefined;
   }
   if (
     input.side === "corp" &&

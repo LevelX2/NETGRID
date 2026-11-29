@@ -768,4 +768,6 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [653, "return_program_and_install_grip_program"],
   [658, "modal_subroutine"],
   [659, "modal_subroutine"],
+  [667, "scored_agenda_install_hq_ice_on_distinct_forts"],
+  [669, "abilities_on_play_repair_maintained_cards"],
 ];
