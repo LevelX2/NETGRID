@@ -11,6 +11,7 @@ import type {
   Command,
   Role,
   SubmissionRepair,
+  Task,
   WorkerResult,
 } from "../src/contracts.ts";
 import { StudioController } from "../src/controller.ts";
@@ -900,6 +901,111 @@ test("Ausgeschöpfte Kartentextkorrekturen blockieren lokal ohne neue Autoren- o
   );
 });
 
+test("Eine unveränderte vollständige Setfassung benötigt keine zweite Gesamtprüfung oder Prüfung ihrer Fachreviews", async (t) => {
+  const { store } = fixture(t);
+  command(store, "start_project");
+  const team = new FakeTeam();
+  await drive(
+    store,
+    team,
+    () => store.snapshot().setProject!.status === "design_ready",
+  );
+  const snapshot = store.snapshot();
+  assert.deepEqual(snapshot.setProject!.counts, {
+    slots: 3,
+    cards: 3,
+    open: 0,
+  });
+  assert.equal(
+    team.inputs.filter((input) => input.project!.taskKind === "final_review")
+      .length,
+    0,
+    "Die tatsächlich identisch geprüfte Fassung ist bereits vollständig geprüft.",
+  );
+  const tasks = store
+    .readMeta<{ tasks: Task[] }>("state")!
+    .tasks.filter(
+      (task) => task.workflow?.projectId === snapshot.setProject!.project.id,
+    );
+  const specialists = tasks.filter((task) => store.projectExpertReview(task));
+  assert.ok(specialists.length > 0);
+  assert.ok(
+    specialists.every(
+      (task) => task.status === "accepted" && task.acceptance === null,
+    ),
+  );
+  const expertIds = new Set(specialists.map((task) => task.id));
+  assert.ok(
+    tasks
+      .filter((task) => task.roleId === "review-acceptance")
+      .every((task) => task.reviewOf.every((id) => !expertIds.has(id))),
+    "Kein weiterer Modellauftrag prüft eine bereits unabhängige Fachprüfung.",
+  );
+  assert.ok(
+    snapshot.tasks.some(
+      (task) =>
+        task.workflow?.kind === "design" &&
+        task.acceptance?.decision === "accept",
+    ),
+    "Autorenrevisionen behalten ihre unabhängige Inhaltsprüfung.",
+  );
+  const currentReview = specialists.find(
+    (task) =>
+      task.roleId === "set-reviewer" &&
+      store.projectSetReviewMatchesArtifacts(task, store.workflow()!),
+  );
+  assert.ok(currentReview);
+  assert.equal(currentReview.result!.verdict, "pass");
+  assert.ok(
+    snapshot.events.some(
+      (event) =>
+        event.type === "project.design_ready" &&
+        event.taskId === currentReview.id,
+    ),
+  );
+});
+
+for (const verdict of ["revise", "blocked", "not_evaluated"] as const)
+  test(`Eine direkt übernommene Gesamtprüfung mit ${verdict} bleibt offene Facharbeit`, async (t) => {
+    const { store } = fixture(t);
+    command(store, "start_project");
+    const team = new FakeTeam();
+    team.change = (input, output) => {
+      const cards = new Set(
+        [...input.project!.artifacts, ...input.project!.proposals]
+          .filter((artifact) => artifact.content.kind === "card")
+          .map((artifact) => artifact.artifactId),
+      );
+      if (input.role === "set-reviewer" && cards.size === 3) {
+        output.verdict = verdict;
+        output.nextStep = "Die konkrete Setfrage benötigt weitere Bearbeitung.";
+      }
+      return output;
+    };
+    await drive(
+      store,
+      team,
+      () => store.snapshot().setProject!.counts.cards === 3,
+    );
+    const snapshot = store.snapshot();
+    assert.notEqual(snapshot.setProject!.status, "design_ready");
+    assert.ok(snapshot.setProject!.counts.open > 0);
+    const review = store
+      .readMeta<{ tasks: Task[] }>("state")!
+      .tasks.find(
+        (task) =>
+          task.roleId === "set-reviewer" && task.result?.verdict === verdict,
+      )!;
+    assert.ok(review);
+    assert.equal(review.status, "accepted");
+    assert.equal(review.acceptance, null);
+    assert.ok(
+      snapshot.setProject!.issues.some(
+        (issue) => issue.open && issue.taskId === review.id,
+      ),
+    );
+  });
+
 test("Ein Fake-Team liefert ohne manuelle Folgerunde einen vollständigen mehrstufigen Theorieentwurf", async (t) => {
   const { store } = fixture(t, true);
   const before = store.snapshot();
@@ -1000,7 +1106,9 @@ test("Ein Fake-Team liefert ohne manuelle Folgerunde einen vollständigen mehrst
     snapshot.setProject!.issues.every(
       (issue) =>
         !issue.open &&
-        issue.resolution?.reviewerTaskId &&
+        issue.resolution?.taskId &&
+        issue.resolution.reviewerTaskId === null &&
+        issue.resolution.reviewerSessionId === null &&
         issue.resolution.revisionHashes.length === 4,
     ),
   );
@@ -1179,6 +1287,14 @@ test("Setregeln durchlaufen Plan, Autorenrevision, Fachprüfung und Inhaltsannah
       ),
   );
   const workflow = store.workflow()!;
+  const currentReview = store
+    .snapshot()
+    .tasks.find(
+      (task) =>
+        task.roleId === "set-reviewer" &&
+        store.projectSetReviewMatchesArtifacts(task, workflow),
+    )!;
+  assert.ok(currentReview);
   const originalSlots = store.currentSlotHashes(workflow);
   assert.equal(
     store.projectReadyForFinal(store.readMeta<any>("state")!, workflow),
@@ -1227,6 +1343,10 @@ test("Setregeln durchlaufen Plan, Autorenrevision, Fachprüfung und Inhaltsannah
     store.projectReadyForFinal(store.readMeta<any>("state")!, workflow),
     false,
     "Ein geänderter globaler Vertrag darf alte Fachpässe nicht weiterverwenden.",
+  );
+  assert.equal(
+    store.projectSetReviewMatchesArtifacts(currentReview, workflow),
+    false,
   );
   const nextSlots = store.currentSlotHashes(workflow);
   for (const [id, prior] of originalSlots)
@@ -2456,9 +2576,17 @@ for (const change of ["card", "slot"] as const)
     await drive(
       store,
       team,
-      () => store.snapshot().setProject!.action === "final_review",
+      () => store.snapshot().setProject!.status === "design_ready",
     );
     const workflow = store.workflow()!;
+    const currentReview = store
+      .snapshot()
+      .tasks.find(
+        (task) =>
+          task.roleId === "set-reviewer" &&
+          store.projectSetReviewMatchesArtifacts(task, workflow),
+      )!;
+    assert.ok(currentReview);
     const project = store.projects.getProject(workflow.projectId);
     const original = store.projects.getArtifactRevision(
       project.artifactHeads[change === "card" ? "card:s1" : "set-skeleton"]!,
@@ -2511,14 +2639,9 @@ for (const change of ["card", "slot"] as const)
       store.projectReadyForFinal(store.readMeta<any>("state")!, workflow),
       false,
     );
-    await drive(
-      store,
-      team,
-      () => store.snapshot().setProject!.status === "attention",
-    );
-    assert.match(
-      store.snapshot().setProject!.reason!,
-      /PROJECT_FINAL_REVIEW_STALE/,
+    assert.equal(
+      store.projectSetReviewMatchesArtifacts(currentReview, workflow),
+      false,
     );
   });
 
@@ -2603,20 +2726,20 @@ test("Globaler Naming-Befund wird nach echter Scope-Ablehnung vom selben Agenten
     () =>
       !!team.rejectedTaskId &&
       store
-        .snapshot()
+        .readMeta<{ tasks: Task[] }>("state")!
         .tasks.some(
           (task) =>
-            task.id === team.rejectedTaskId && task.status === "submitted",
+            task.id === team.rejectedTaskId && task.status === "accepted",
         ),
   );
   const corrected = store
-    .snapshot()
+    .readMeta<{ tasks: Task[] }>("state")!
     .tasks.find((task) => task.id === team.rejectedTaskId)!;
   assert.equal(corrected.attempt, 1);
   assert.equal(
     corrected.acceptance,
     null,
-    "Technische Korrektur ersetzt keine unabhängige Fachannahme.",
+    "Die korrigierte unabhängige Fachprüfung benötigt keinen Review ihres Reviews.",
   );
   assert.equal(corrected.result!.proposal, null);
   assert.equal(team.repairs.length, 1);
@@ -2639,11 +2762,12 @@ test("Globaler Naming-Befund wird nach echter Scope-Ablehnung vom selben Agenten
     team,
     () => store.snapshot().setProject!.counts.cards === 1,
   );
-  assert.equal(
-    store
-      .runDetail(corrected.runId)
-      .tasks.find((task) => task.id === corrected.id)!.acceptance!.decision,
-    "accept",
+  assert.ok(
+    store.acceptedProjectTask(
+      store
+        .runDetail(corrected.runId)
+        .tasks.find((task) => task.id === corrected.id)!,
+    ),
   );
   assert.equal(store.snapshot().setProject!.issues[0]!.open, true);
 });
@@ -2777,12 +2901,10 @@ test("Kartenreview-Leseprojektion erhält unabhängige Regelpässe über den nor
     reviewed[0]!.workflow!.reviewedSlotHashes[card.artifactId],
     hash(JSON.stringify(slot)),
   );
-  assert.equal(reviewed[0]!.acceptance!.decision, "accept");
-  assert.notEqual(
-    reviewed[0]!.acceptance!.reviewerSessionId,
-    reviewed[0]!.sessionId,
-  );
-  assert.notEqual(reviewed[0]!.acceptance!.reviewerRoleId, reviewed[0]!.roleId);
+  assert.ok(store.acceptedProjectTask(reviewed[0]!));
+  assert.equal(reviewed[0]!.acceptance, null);
+  assert.notEqual(card.author.sessionId, reviewed[0]!.sessionId);
+  assert.notEqual(card.author.roleId, reviewed[0]!.roleId);
   reviewed[0]!.result!.summary = "Darstellung darf die Quelle nicht ändern.";
   assert.notEqual(
     store.projectCardReviews(project.project.id)[0]!.result!.summary,
