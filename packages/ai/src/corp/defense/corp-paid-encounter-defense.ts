@@ -33,7 +33,10 @@ export function assessCorpPaidEncounterDefense(
             ability.capabilityKey ===
             action.payload?.cardImplementationAbilityKey,
         );
-  if (sourceAbility?.effects[0]?.kind === "add_current_encounter_ice_strength")
+  if (
+    sourceAbility?.effects[0]?.kind === "add_current_encounter_ice_strength" ||
+    sourceAbility?.effects[0]?.kind === "ignore_runner_ice_strength_reductions"
+  )
     return assessCurrentEncounterStrength(input, action);
   const run = input.playerView.run;
   const source = input.playerView.servers

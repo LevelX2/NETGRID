@@ -1,3 +1,5 @@
+import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
+import { relativeIceStrengthBonusFor } from "../../mechanics/relative-ice-strength";
 import { isRemoteServerId } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -1564,7 +1566,9 @@ function iceStrengthFor(
           corpServerIdForInstalledCard(state, iceId)))
       ? Math.max(0, Math.floor(state.run.futureEncounterIceStrengthBonus ?? 0))
       : 0;
-  const pattelsReduction = cardCounter(state, iceId, "pattel");
+  const pattelsReduction = runnerIceStrengthReductionsIgnored(state, iceId)
+    ? 0
+    : cardCounter(state, iceId, "pattel");
   const baseStrength =
     instance.variableIceState?.family === "x_strength" &&
     typeof instance.variableIceState.strength === "number"
@@ -1725,42 +1729,6 @@ function alternateIceSubtypeIsActive(instance: CardInstance): boolean {
     instance.variableIceState?.family === "alternate_subtype" &&
     instance.variableIceState.value === 1
   );
-}
-
-function rezzedIceOutsideThisIceCount(
-  state: GameState,
-  iceId: CardInstanceId,
-): number {
-  const instance = state.cardInstances[iceId];
-  if (
-    !instance ||
-    instance.zone.side !== "corp" ||
-    instance.zone.zone !== "serverIce"
-  )
-    return 0;
-  const serverId = instance.zone.serverId;
-  const server = state.corp.servers.find(
-    (candidate) => candidate.id === serverId,
-  );
-  if (!server) return 0;
-  const iceIndex = server.ice.indexOf(iceId);
-  if (iceIndex < 0) return 0;
-  return server.ice
-    .slice(iceIndex + 1)
-    .filter((candidateId) => state.cardInstances[candidateId]?.rezzed === true)
-    .length;
-}
-
-function relativeIceStrengthBonusFor(
-  state: GameState,
-  iceId: CardInstanceId,
-): number {
-  const relativeIce = cardImplementationForDefinitionId(
-    definitionFor(state, iceId).id,
-  )?.relativeIce;
-  const bonusPerCount = relativeIce?.strengthBonusPerCount;
-  if (!bonusPerCount) return 0;
-  return rezzedIceOutsideThisIceCount(state, iceId) * bonusPerCount;
 }
 
 export function definitionFor(

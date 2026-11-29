@@ -143,7 +143,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         corpMaintenanceAccessQuote: _corpMaintenanceAccessQuote,
         corpMaintenancePreparationQuote: _corpMaintenancePreparationQuote,
         runnerPrepaidRunQuote: _runnerPrepaidRunQuote,
-        runnerMaintenanceIncomeRepairQuote: _runnerMaintenanceIncomeRepairQuote,
+        maintenanceIncomeRepairQuote: _maintenanceIncomeRepairQuote,
         corpArchivesRootInstallQuote: _corpArchivesRootInstallQuote,
         corpIceRezPaymentQuote: _corpIceRezPaymentQuote,
         corpIceRezReservePreparationQuote: _corpIceRezReservePreparationQuote,

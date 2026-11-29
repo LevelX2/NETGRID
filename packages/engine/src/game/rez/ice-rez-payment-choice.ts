@@ -18,7 +18,8 @@ export function openCorpIceRezPaymentChoice(
   originAction = action,
 ): boolean {
   const quote = quoteCorpIceRezPayment(state, action, originAction.actionId);
-  if (!quote) return false;
+  if (!quote || quote.creditCost === 0 || quote.sources.length === 0)
+    return false;
   if (state.pendingChoice)
     throw new Error("corp_ice_rez_payment_choice_already_open");
   if (

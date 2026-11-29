@@ -139,7 +139,9 @@ export function buildPlayerViewProjection(
         side === "corp"
           ? rezIceActions
               .filter(
-                (action) => action.payload?.variableRezKind === "x_strength",
+                (action) =>
+                  action.payload?.variableRezKind === "x_strength" ||
+                  action.corpIceRezPaymentQuote?.derezDiscount !== undefined,
               )
               .flatMap((action) => {
                 const quote = visibleCorpIcePostRezRunQuote(

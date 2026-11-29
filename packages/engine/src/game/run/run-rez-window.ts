@@ -1,3 +1,7 @@
+import {
+  currentIceRezDerezDiscounts,
+  exactIceRezDerezDiscount,
+} from "../payment/corp-ice-rez-derez-discount";
 import type {
   CardCreditGainContinuation,
   CardDefinition,
@@ -92,21 +96,10 @@ export function buildCorpApproachActions(
       host.state,
       run.approachedIceId,
     )) {
-      const oliviaRezQuote = quoteCorpRezCost(host.state, run.approachedIceId, {
-        discountedRezSourceCardId: sourceId,
-      });
-      if (!oliviaRezQuote.canPay) continue;
-      const oliviaRezCost = oliviaRezQuote.finalCredits;
       actions.push(
-        buildLegalAction(
-          host.state,
-          "corp",
-          "rez_ice",
-          `Olivia Salazar: ${definition.title} für ${oliviaRezCost} ${oliviaRezCost === 1 ? "Credit" : "Credits"} rezzen`,
-          run.approachedIceId,
-          costQuoteToLegalActionCosts(oliviaRezQuote),
-          costQuotePublicPayload(oliviaRezQuote),
-        ),
+        ...buildCanonicalPaidIceRezActions(host, run.approachedIceId, {
+          discountedRezSourceCardId: sourceId,
+        }),
       );
     }
   }
@@ -131,62 +124,109 @@ export function buildCanonicalPaidIceRezActions(
   iceId: CardInstanceId,
   options: CorpRezCostOptions = {},
 ): LegalAction[] {
-  const ice = host.cards.cardInstanceFor(iceId);
-  const definition = host.cards.definitionFor(iceId);
+  const variants: CorpRezCostOptions[] = [options];
+  if (!options.derezDiscount)
+    for (const route of currentIceRezDerezDiscounts(host.state, iceId))
+      variants.push({
+        ...options,
+        derezDiscount: {
+          sourceCardInstanceId: route.sourceCardInstanceId,
+          donorIceInstanceId: route.donorIceInstanceId,
+        },
+      });
+  return variants.flatMap((variant) =>
+    buildCanonicalPaidIceRezVariant(host, iceId, variant),
+  );
+}
+
+function buildCanonicalPaidIceRezVariant(
+  host: RunRezWindowHost,
+  iceId: CardInstanceId,
+  options: CorpRezCostOptions,
+): LegalAction[] {
+  const ice = host.cards.cardInstanceFor(iceId),
+    definition = host.cards.definitionFor(iceId);
   if (
     ice.rezzed ||
     definition.type !== "ice" ||
     ice.controller !== "corp" ||
     ice.zone.side !== "corp" ||
     ice.zone.zone !== "serverIce" ||
-    !host.state.corp.servers.some((server) => server.ice.includes(iceId))
+    !host.state.corp.servers.some((s) => s.ice.includes(iceId))
   )
     return [];
   const rezQuote = quoteCorpRezCost(host.state, iceId, options);
   if (!rezQuote.canPay) return [];
   const operationSourceId = options.operationCreditReductionSourceCardId;
-  const regularQuote = operationSourceId
-    ? quoteCorpRezCost(host.state, iceId)
-    : rezQuote;
-  const variableRezActions = variableIceRezActions(
+  const derezDiscount =
+    options.derezDiscount &&
+    exactIceRezDerezDiscount(
+      host.state,
+      iceId,
+      options.derezDiscount.sourceCardInstanceId,
+      options.derezDiscount.donorIceInstanceId,
+    );
+  const reductions =
+    Number(
+      operationSourceId
+        ? operationIceRezCreditReduction(host.state, operationSourceId)
+        : 0,
+    ) + (derezDiscount?.discountCredits ?? 0);
+  const regularQuote =
+    operationSourceId || derezDiscount
+      ? quoteCorpRezCost(host.state, iceId, {
+          ...(options.discountedRezSourceCardId
+            ? { discountedRezSourceCardId: options.discountedRezSourceCardId }
+            : {}),
+        })
+      : rezQuote;
+  const variableActions = variableIceRezActions(
     host,
     iceId,
     definition,
     regularQuote,
-    operationSourceId
-      ? operationIceRezCreditReduction(host.state, operationSourceId)
-      : 0,
+    reductions,
   );
   if (variableRezForDefinition(definition))
-    return variableRezActions.map((candidate) => {
-      if (!operationSourceId) return candidate;
+    return variableActions.flatMap((candidate) => {
+      if (!operationSourceId && !derezDiscount) return [candidate];
       const additionalCreditCost = candidate.payload?.variableRezAdditionalCost;
       if (typeof additionalCreditCost !== "number")
-        throw new Error("Variable Rez-Kosten fehlen.");
+        throw Error("Variable Rez-Kosten fehlen.");
       const quote = quoteCorpRezCost(host.state, iceId, {
         ...options,
         additionalCreditCost,
       });
-      return buildLegalAction(
-        host.state,
-        "corp",
-        "rez_ice",
-        candidate.label,
-        iceId,
-        costQuoteToLegalActionCosts(quote),
-        {
-          ...candidate.payload,
-          ...costQuotePublicPayload(quote),
-          rezCostPaid: quote.finalCredits,
-        },
-      );
+      if (!quote.canPay) return [];
+      return [
+        buildLegalAction(
+          host.state,
+          "corp",
+          "rez_ice",
+          candidate.label,
+          iceId,
+          costQuoteToLegalActionCosts(quote),
+          {
+            ...candidate.payload,
+            ...costQuotePublicPayload(quote),
+            rezCostPaid: quote.finalCredits,
+          },
+        ),
+      ];
     });
+  const sourceId =
+    derezDiscount?.sourceCardInstanceId ?? options.discountedRezSourceCardId;
+  const label = derezDiscount
+    ? `${host.cards.definitionFor(derezDiscount.sourceCardInstanceId).title}: ${host.cards.definitionFor(derezDiscount.donorIceInstanceId).title} (${derezDiscount.donorServerId}) derezzen, ${definition.title} rezzen`
+    : sourceId
+      ? `${host.cards.definitionFor(sourceId).title}: ${definition.title} rezzen`
+      : `${definition.title} rezzen`;
   return [
     buildLegalAction(
       host.state,
       "corp",
       "rez_ice",
-      `${definition.title} rezzen`,
+      label,
       iceId,
       costQuoteToLegalActionCosts(rezQuote),
       costQuotePublicPayload(rezQuote),
@@ -252,8 +292,7 @@ export function buildCorpRunRootRezActions(
         continue;
       const rezQuote = quoteCorpRootRezCost(host.state, cardId);
       if (!rezQuote.canPay) continue;
-      if (!rootRezLifecycleIsSolvable(host, definition, server))
-        continue;
+      if (!rootRezLifecycleIsSolvable(host, definition, server)) continue;
       const action = buildLegalAction(
         host.state,
         "corp",
@@ -341,7 +380,8 @@ function rootRezDelaysAgendaAccess(
     (id) =>
       host.cards.cardInstanceFor(id).rezzed &&
       cardImplementationForDefinitionId(host.cards.definitionFor(id).id)
-        ?.hiddenReplacementLongtail?.kind === "delayed_agenda_access_replacement",
+        ?.hiddenReplacementLongtail?.kind ===
+        "delayed_agenda_access_replacement",
   );
   return server.root.some(
     (id, index) =>

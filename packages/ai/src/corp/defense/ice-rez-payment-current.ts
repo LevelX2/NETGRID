@@ -9,6 +9,7 @@ import {
   validateCorpIceRezPaymentFacts,
   validateCorpIceRezPaymentQuote,
 } from "../../actions/corp-ice-rez-payment-facts";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 export type CorpDefenseIceRezPayment = Readonly<{
   quote: CorpIceRezPaymentQuote;
@@ -29,6 +30,36 @@ export function allocateCurrentIceRezPayment(
     quote.regularCreditsAvailable !== normalCredits
   )
     return undefined;
+  const discount = quote.derezDiscount;
+  if (discount) {
+    const source = input.playerView.servers
+      .find((s) => s.id === discount.sourceServerId)
+      ?.root.find((c) => c.instanceId === discount.sourceCardInstanceId);
+    const donor = input.playerView.servers
+      .find((s) => s.id === discount.donorServerId)
+      ?.ice.find((c) => c.instanceId === discount.donorIceInstanceId);
+    if (
+      input.playerView.run?.runId !== discount.runId ||
+      !source?.known ||
+      source.definitionId !== discount.sourceDefinitionId ||
+      source.rezzed !== true ||
+      source.maintenance ||
+      !donor?.known ||
+      donor.definitionId !== discount.donorDefinitionId ||
+      donor.rezzed !== true ||
+      donor.maintenance ||
+      donor.rezCost !== discount.donorPrintedRezCredits ||
+      !planningCardByDefinitionId(
+        discount.sourceDefinitionId,
+      )?.engine.fortRunWindows?.some(
+        (w) =>
+          w.capabilityKey === discount.sourceCapabilityKey &&
+          w.kind === "derez_other_fort_ice_for_rez_discount",
+      ) ||
+      discount.donorServerId === quote.serverId
+    )
+      return undefined;
+  }
   const server = input.playerView.servers.find((s) => s.id === quote.serverId);
   const target = server?.ice.find(
     (i) => i.instanceId === quote.targetCardInstanceId,

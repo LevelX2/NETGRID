@@ -49,6 +49,7 @@ export type CardConditionImplementation =
   | { kind: "runner_made_successful_hq_and_rd_runs_this_turn" }
   | { kind: "corp_rezzed_black_ice_this_turn" }
   | { kind: "current_encounter_ice" }
+  | { kind: "current_encounter_start_for_source" }
   | {
       kind: "current_encounter_ice_subtype";
       subtype: "ap";

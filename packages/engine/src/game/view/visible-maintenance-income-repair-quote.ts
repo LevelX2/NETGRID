@@ -1,7 +1,7 @@
 import type {
   GameState,
   LegalAction,
-  RunnerMaintenanceIncomeRepairQuote,
+  MaintenanceIncomeRepairQuote,
 } from "@netgrid/shared";
 import { activatedAbilityBindingsForDefinition } from "../../ability-engine/card-capability-binding";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
@@ -10,11 +10,17 @@ import { cloneGameStateForAction } from "../apply-action-state";
 import { applyCreditGain } from "../economy/credit-gain";
 import { runnerInstalledCardIds } from "../state/card-server-lookup";
 
+function installedIds(state: GameState, side: "corp" | "runner") {
+  return side === "runner"
+    ? runnerInstalledCardIds(state)
+    : state.corp.servers.flatMap((s) => s.root);
+}
+
 function incomeFunctions(state: GameState, sourceId: string) {
   const source = state.cardInstances[sourceId];
   if (
     !source ||
-    source.controller !== "runner" ||
+    !CARD_DEFINITIONS_BY_ID[source.definitionId] ||
     source.rezzed !== true ||
     source.maintenance
   )
@@ -25,7 +31,8 @@ function incomeFunctions(state: GameState, sourceId: string) {
     const a = binding.ability,
       effect = a.effects[0];
     if (
-      a.timing !== "runner_main" ||
+      a.timing !==
+        (source.controller === "runner" ? "runner_main" : "corp_main") ||
       a.condition ||
       a.limit ||
       a.costs.length !== 1 ||
@@ -33,13 +40,13 @@ function incomeFunctions(state: GameState, sourceId: string) {
       a.costs[0].amount !== 1 ||
       a.effects.length !== 1 ||
       effect?.kind !== "gain_credits" ||
-      !["controller", "runner"].includes(effect.recipient) ||
+      !["controller", source.controller].includes(effect.recipient) ||
       effect.visibility !== "public"
     )
       return [];
     const projected = cloneGameStateForAction(state);
     const gain = applyCreditGain(projected, {
-      side: "runner",
+      side: source.controller,
       baseAmount: effect.amount,
       source: {
         kind: "card_effect",
@@ -60,18 +67,19 @@ function incomeFunctions(state: GameState, sourceId: string) {
   });
 }
 
-export function visibleRunnerMaintenanceIncomeRepairQuote(
+export function visibleMaintenanceIncomeRepairQuote(
   state: GameState,
   action: LegalAction,
-): RunnerMaintenanceIncomeRepairQuote | undefined {
-  if (action.type !== "repair_card" || action.side !== "runner") return;
+): MaintenanceIncomeRepairQuote | undefined {
+  if (action.type !== "repair_card") return;
+  const side = action.side;
   const source = state.cardInstances[action.source];
   if (
     !source?.maintenance ||
-    source.controller !== "runner" ||
-    !runnerInstalledCardIds(state).includes(source.instanceId) ||
-    state.activeSide !== "runner" ||
-    state.timingPoint !== "runner_action.main" ||
+    source.controller !== side ||
+    !installedIds(state, side).includes(source.instanceId) ||
+    state.activeSide !== side ||
+    state.timingPoint !== `${side}_action.main` ||
     state.run ||
     state.pendingChoice ||
     action.expiresAtStateVersion !== state.stateVersion
@@ -85,29 +93,30 @@ export function visibleRunnerMaintenanceIncomeRepairQuote(
   )[0];
   if (!restoredIncome) return;
   const basic = applyCreditGain(cloneGameStateForAction(state), {
-    side: "runner",
+    side: source.controller,
     baseAmount: 1,
     source: { kind: "basic_action", reason: "gain_credit" },
   }).creditedAmount;
   const currentIncomePerAction = Math.max(
     basic,
-    ...runnerInstalledCardIds(state).flatMap((id) =>
+    ...installedIds(state, side).flatMap((id) =>
       incomeFunctions(state, id).map((a) => a.creditedGain),
     ),
   );
   return {
-    schemaVersion: "runner-maintenance-income-repair-v1",
+    schemaVersion: "maintenance-income-repair-v1",
+    side,
     actionId: action.actionId,
     stateVersion: state.stateVersion,
     sourceCardInstanceId: source.instanceId,
     sourceDefinitionId: source.definitionId,
     currentCost: {
-      clicks: state.runner.clicks - prepared.runner.clicks,
-      credits: state.runner.credits - prepared.runner.credits,
+      clicks: state[side].clicks - prepared[side].clicks,
+      credits: state[side].credits - prepared[side].credits,
     },
-    creditsBeforeRepair: state.runner.credits,
-    creditsAfterRepair: prepared.runner.credits,
-    actionsAfterRepair: prepared.runner.clicks,
+    creditsBeforeRepair: state[side].credits,
+    creditsAfterRepair: prepared[side].credits,
+    actionsAfterRepair: prepared[side].clicks,
     currentIncomePerAction,
     restoredIncome,
     futureActivations: "require_fresh_engine_offer",

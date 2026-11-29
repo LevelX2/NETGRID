@@ -2650,7 +2650,7 @@ einen zweiten Gewinn noch einen weiteren Run-Aktionspreis.
 
 `maintenance-income-repair.ts` bindet Reparatur als gewöhnliche P5-Entwicklung
 einer bereits installierten Einkommensfunktion. Voraussetzung ist die aktuelle
-Enginequote `runnerMaintenanceIncomeRepairQuote`: tatsächlicher Reparaturpreis,
+Enginequote `maintenanceIncomeRepairQuote`: tatsächlicher Reparaturpreis,
 verbleibende Aktionen und eine danach wieder aktive, unbedingte, unbegrenzte
 öffentliche Ein-Aktions-Einnahme. Der reguläre Economy-Owner bewertet ausschließlich
 die Verbesserung gegenüber dem aktuell nutzbaren Einkommen. Der erhaltene
@@ -5549,7 +5549,6 @@ die aktuelle Zielinstanzliste des Engine-Angebots; verdeckte Programme werden
 nicht aus einer allgemeinen Recovery-Kartenrolle abgeleitet. Entfernen der
 Quelle ist endlich und wird nicht als Trash- oder Heap-Erzeugung projiziert.
 
-
 ## ICE-Information und optionale Run-Choices
 
 Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und
@@ -5606,3 +5605,16 @@ Routen tragen beim bestehenden Development-Owner sichtbar
 `assessment_unknown`; normale bereits Engine-quotierte Einkommensreparatur
 behält ihren Economy-Owner. Eine allgemeine Optimierung gemischter Reparaturen
 ist damit ausdrücklich nicht nachgewiesen.
+
+### Bedingter aktueller Zweck eines Rezaufschlag-Runs
+
+Die normale Runprojektion erhält den Engine-Aufschlagtyp und seinen festen
+Parameter unverändert durch das DTO. Der Runowner unterscheidet einen
+Aufschlag nach gedrucktem Preis von einem Aufschlag je anderem Fort mit gerezztem
+ICE. Nur ein gegenwärtig unrezztes ICE auf dem Zielpfad begründet dessen
+aktuellen Zweck; die zweite Familie benötigt zusätzlich ein tatsächlich anderes
+Fort mit gerezztem ICE. Vollständig gerezzte Zielpfade und fehlende andere
+Quellenforts erhalten daraus keinen Nutzen. Der bestehende bedingte
+Corp-Tax-Entwicklungswert darf als Zukunftspotential konkurrieren. Er ist weder
+zugesicherte Corpzahlung noch Runnergeld oder garantierter Zugang; die üblichen
+Run-, Hand-, Credit- und Kartenopportunitätsprüfungen bleiben bestehen.

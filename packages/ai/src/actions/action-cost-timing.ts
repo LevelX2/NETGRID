@@ -1,6 +1,9 @@
 import { exactCostDimension } from "../runtime/action-cost";
 import { operationIceRezCreditCost } from "./operation-ice-rez-cost";
-import { corpIceRezHostedCreditCost } from "./corp-ice-rez-payment-facts";
+import {
+  corpIceRezHostedCreditCost,
+  validateCorpIceRezPaymentQuote,
+} from "./corp-ice-rez-payment-facts";
 import type { LegalAction } from "@netgrid/shared";
 import type {
   ActionCostProfile,
@@ -132,6 +135,7 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
     additionalCosts: [
       ...additionalCostFields(action, grossCreditCost),
       ...maintenanceCostFields(action),
+      ...derezCostFields(action),
       ...programReturnCostFields(action),
     ],
   };
@@ -161,10 +165,25 @@ function maintenanceCostFields(action: LegalAction): string[] {
     costs.length !== 1 ||
     typeof costs[0]!.maintenanceSourceCardId !== "string" ||
     !costs[0]!.maintenanceSourceCardId.length ||
-    costs[0]!.maintenanceSourceCardId !== action.source
+    (costs[0]!.maintenanceSourceCardId !== action.source &&
+      costs[0]!.maintenanceSourceCardId !==
+        validateCorpIceRezPaymentQuote(action)?.derezDiscount
+          ?.sourceCardInstanceId)
   )
     throw Error("invalid_maintenance_cost_source");
   return ["maintenanceSourceCardId"];
+}
+
+function derezCostFields(action: LegalAction): string[] {
+  const costs = action.costs.filter((c) => c.derezCardId !== undefined);
+  if (!costs.length) return [];
+  if (
+    costs.length !== 1 ||
+    costs[0]!.derezCardId !==
+      validateCorpIceRezPaymentQuote(action)?.derezDiscount?.donorIceInstanceId
+  )
+    throw Error("invalid_ice_rez_derez_cost_source");
+  return ["derezCardId"];
 }
 
 function runnerInstallHostedCreditCost(

@@ -1,3 +1,4 @@
+import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
 import { type CardInstanceId, type GameState } from "@netgrid/shared";
 import { corpServerIdForInstalledCard } from "../payment";
 import {
@@ -56,7 +57,9 @@ export function createCardStrengthCostRuntimeServices(
             Math.floor(state.run.futureEncounterIceStrengthBonus ?? 0),
           )
         : 0;
-    const pattelsReduction = cardCounter(state, iceId, "pattel");
+    const pattelsReduction = runnerIceStrengthReductionsIgnored(state, iceId)
+      ? 0
+      : cardCounter(state, iceId, "pattel");
     const baseStrength =
       instance.variableIceState?.family === "x_strength" &&
       typeof instance.variableIceState.strength === "number"

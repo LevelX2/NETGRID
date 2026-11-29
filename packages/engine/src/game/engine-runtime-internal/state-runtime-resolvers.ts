@@ -1,3 +1,4 @@
+import { withoutVariableIceState as stripVariableIceState } from "../../mechanics/corp-ice-derez";
 import {
   CARD_VIRUS_COUNTER_TYPES,
   type CardDefinition,
@@ -154,8 +155,10 @@ export function createStateRuntimeResolvers(
     if (
       !continuation ||
       continuation.stage !== "select_hardware" ||
-      choice?.source !== `trace_success.hardware_wrecker:${continuation.traceId}` ||
-      choice.choiceId !== `trace_hardware_wrecker_${continuation.traceId}_${choice.stateVersion}`
+      choice?.source !==
+        `trace_success.hardware_wrecker:${continuation.traceId}` ||
+      choice.choiceId !==
+        `trace_hardware_wrecker_${continuation.traceId}_${choice.stateVersion}`
     )
       throw new Error("Es ist keine Trace-Hardware-Auswahl offen.");
     if (legalAction.side !== "corp" || playerAction.side !== "corp")
@@ -443,9 +446,7 @@ export function createStateRuntimeResolvers(
   }
 
   function withoutVariableIceState(instance: CardInstance): CardInstance {
-    const { variableIceState: _variableIceState, ...rest } = instance;
-    void _variableIceState;
-    return rest;
+    return stripVariableIceState(instance);
   }
 
   function clickCostForAction(legalAction: LegalAction): number {

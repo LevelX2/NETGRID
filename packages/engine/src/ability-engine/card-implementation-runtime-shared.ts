@@ -264,6 +264,13 @@ export function deterministicOnPlayResourcePayload(
             ? {
                 corpRezCostSurchargeKind:
                   makeRunEffect.corpRezCostSurcharge.kind,
+                ...(makeRunEffect.corpRezCostSurcharge.kind ===
+                "per_other_fort_with_rezzed_ice"
+                  ? {
+                      corpRezCostSurchargeAmountPerFort:
+                        makeRunEffect.corpRezCostSurcharge.amountPerFort,
+                    }
+                  : {}),
               }
             : {}),
           ...(makeRunEffect.runnerCreditGainOnCorpRez !== undefined
@@ -422,6 +429,31 @@ export function cardImplementationConditionMet(
         state.run?.phase === "encounter_ice" &&
         Boolean(state.run.encounteredIceId)
       );
+    case "current_encounter_start_for_source": {
+      const run = state.run,
+        source = sourceCardId && state.cardInstances[sourceCardId];
+      if (
+        state.timingPoint !== "run.encounter_ice" ||
+        run?.phase !== "encounter_ice" ||
+        !source ||
+        source.zone.side !== "corp" ||
+        source.zone.zone !== "serverRoot" ||
+        run.position.kind !== "ice"
+      )
+        return false;
+      const sourceServerId = source.zone.serverId,
+        targetServerId = run.position.serverId;
+      return (
+        run.encounterStartSources?.some(
+          (entry) =>
+            entry.sourceCardInstanceId === sourceCardId &&
+            entry.sourceDefinitionId === source.definitionId &&
+            entry.targetIceId === run.encounteredIceId &&
+            entry.serverId === targetServerId &&
+            entry.serverId === sourceServerId,
+        ) === true
+      );
+    }
     case "current_encounter_ice_subtype": {
       if (
         state.timingPoint !== "run.encounter_ice" ||

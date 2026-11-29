@@ -214,6 +214,7 @@ const NUMERIC_FIELDS = {
   agendaPoints: true,
 } as const satisfies Record<keyof CardDefinitionNumericFields, true>;
 const FIXED_ROUTINE_FIELDS = {
+  programTarget: true,
   id: true,
   provenance: true,
   type: true,
@@ -249,6 +250,8 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
   "set_next_encounter_no_break_subroutines",
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
+  programTarget: false,
+  eligibleProgramTargetCount: false,
   modes: false,
   id: true,
   type: true,

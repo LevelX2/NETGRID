@@ -258,286 +258,296 @@ export function projectPrintedSubroutines(
   engine: DeepReadonly<CardMechanicalSpec>,
 ): SubroutineDefinition[] {
   assertDynamicDamageSubroutineBinding(engine);
-  return (engine.printedSubroutines ?? []).map((subroutine): SubroutineDefinition => {
-    if (subroutine.kind === "choose_mode") {
-      if (
-        subroutine.modes.length < 2 ||
-        subroutine.modes.length > 4 ||
-        new Set(subroutine.modes.map((mode) => mode.id)).size !==
-          subroutine.modes.length
-      )
-        throw Error("card_spec_invalid_subroutine_modes");
-      return {
-        id: subroutine.capabilityKey,
-        type: "choose_mode",
-        ...projectBreakTags(subroutine.breakTags),
-        modes: subroutine.modes.map((mode) => {
-          if (
-            !/^[a-z][a-z0-9_]{0,31}$/.test(mode.id) ||
-            mode.costs.length > 1 ||
-            mode.costs.some(
-              (cost) => cost.kind !== "enter_maintenance" || cost.amount !== 1,
+  return (engine.printedSubroutines ?? []).map(
+    (subroutine): SubroutineDefinition => {
+      if (subroutine.kind === "choose_mode") {
+        if (
+          subroutine.modes.length < 2 ||
+          subroutine.modes.length > 4 ||
+          new Set(subroutine.modes.map((mode) => mode.id)).size !==
+            subroutine.modes.length
+        )
+          throw Error("card_spec_invalid_subroutine_modes");
+        return {
+          id: subroutine.capabilityKey,
+          type: "choose_mode",
+          ...projectBreakTags(subroutine.breakTags),
+          modes: subroutine.modes.map((mode) => {
+            if (
+              !/^[a-z][a-z0-9_]{0,31}$/.test(mode.id) ||
+              mode.costs.length > 1 ||
+              mode.costs.some(
+                (cost) =>
+                  cost.kind !== "enter_maintenance" || cost.amount !== 1,
+              )
             )
-          )
-            throw Error("card_spec_invalid_subroutine_mode_cost");
-          return {
-            id: mode.id,
-            costs: mode.costs.map((cost) => ({ ...cost })),
-            subroutine: projectPrintedSubroutines({
-              schemaVersion: engine.schemaVersion,
-              characteristics: engine.characteristics,
-              printedSubroutines: [{
-                ...mode.subroutine,
-                capabilityKey: subroutine.capabilityKey,
-                addressability: subroutine.addressability,
-              }],
-            })[0]!,
-          };
-        }),
-      };
-    }
-    if (subroutine.kind === "damage") {
-      const amount =
-        typeof subroutine.amount === "number"
-          ? { amount: subroutine.amount }
-          : {
-              derivedAmount: {
-                kind: "relative_ice_dynamic_damage" as const,
-                ownerCapabilityKey: String(
-                  subroutine.amount.ownerCapabilityKey,
-                ),
-              },
+              throw Error("card_spec_invalid_subroutine_mode_cost");
+            return {
+              id: mode.id,
+              costs: mode.costs.map((cost) => ({ ...cost })),
+              subroutine: projectPrintedSubroutines({
+                schemaVersion: engine.schemaVersion,
+                characteristics: engine.characteristics,
+                printedSubroutines: [
+                  {
+                    ...mode.subroutine,
+                    capabilityKey: subroutine.capabilityKey,
+                    addressability: subroutine.addressability,
+                  },
+                ],
+              })[0]!,
             };
-      return {
-        id: subroutine.capabilityKey,
-        type: "do_damage",
-        damageType:
-          subroutine.damageType === "brain" ? "core" : subroutine.damageType,
-        ...amount,
-      } satisfies SubroutineDefinition;
-    }
-    if (subroutine.kind === "end_the_run")
-      return {
-        id: subroutine.capabilityKey,
-        type: "end_the_run",
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn")
-      return {
-        id: subroutine.capabilityKey,
-        type: "end_the_run_and_trash_source_at_end_of_turn",
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "trash_program")
-      return {
-        id: subroutine.capabilityKey,
-        type: "trash_installed_program",
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "trash_program_unless_runner_pays")
-      return {
-        id: subroutine.capabilityKey,
-        type: "trash_installed_program_unless_runner_pays",
-        amount: subroutine.amount,
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "end_the_run_unless_runner_pays")
-      return {
-        id: subroutine.capabilityKey,
-        type: "end_the_run_unless_runner_pays",
-        amount: subroutine.amount,
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "run_duration_ice_strength") {
-      const cancelPayment = subroutine.runnerMayCancelOnPassingSource?.amount;
+          }),
+        };
+      }
+      if (subroutine.kind === "damage") {
+        const amount =
+          typeof subroutine.amount === "number"
+            ? { amount: subroutine.amount }
+            : {
+                derivedAmount: {
+                  kind: "relative_ice_dynamic_damage" as const,
+                  ownerCapabilityKey: String(
+                    subroutine.amount.ownerCapabilityKey,
+                  ),
+                },
+              };
+        return {
+          id: subroutine.capabilityKey,
+          type: "do_damage",
+          damageType:
+            subroutine.damageType === "brain" ? "core" : subroutine.damageType,
+          ...amount,
+        } satisfies SubroutineDefinition;
+      }
+      if (subroutine.kind === "end_the_run")
+        return {
+          id: subroutine.capabilityKey,
+          type: "end_the_run",
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "end_the_run_and_trash_source_at_end_of_turn")
+        return {
+          id: subroutine.capabilityKey,
+          type: "end_the_run_and_trash_source_at_end_of_turn",
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "trash_program")
+        return {
+          id: subroutine.capabilityKey,
+          type: "trash_installed_program",
+          ...(subroutine.programTarget
+            ? { programTarget: subroutine.programTarget }
+            : {}),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "trash_program_unless_runner_pays")
+        return {
+          id: subroutine.capabilityKey,
+          type: "trash_installed_program_unless_runner_pays",
+          amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "end_the_run_unless_runner_pays")
+        return {
+          id: subroutine.capabilityKey,
+          type: "end_the_run_unless_runner_pays",
+          amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "run_duration_ice_strength") {
+        const cancelPayment = subroutine.runnerMayCancelOnPassingSource?.amount;
+        if (
+          cancelPayment !== undefined &&
+          (!Number.isInteger(cancelPayment) || cancelPayment <= 0)
+        )
+          throw new Error("card_spec_invalid_run_strength_cancel_payment");
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_future_strength_bonus",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          ...(cancelPayment === undefined
+            ? {}
+            : { runFutureStrengthCancelPaymentAmount: cancelPayment }),
+        } satisfies SubroutineDefinition;
+      }
+      if (subroutine.kind === "prohibit_break_and_jack_out_next_ice")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_next_encounter_lock",
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "run_duration_additional_subroutine") {
+        if (
+          subroutine.append !== "after_existing" ||
+          subroutine.subroutine.kind !== "end_the_run"
+        )
+          throw new Error(
+            "card_spec_invalid_run_duration_additional_subroutine",
+          );
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_future_end_the_run_subroutine",
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      }
+      if (subroutine.kind === "run_duration_break_subroutine_cost")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_break_subroutine_cost_modifier",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "run_duration_cannot_jack_out")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_jack_out_lock",
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "run_duration_encounter_cost_or_end_run")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_encounter_tax",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "run_duration_jack_out_cost")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_jack_out_additional_cost",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
       if (
-        cancelPayment !== undefined &&
-        (!Number.isInteger(cancelPayment) || cancelPayment <= 0)
+        subroutine.kind ===
+        "run_duration_trash_program_after_passing_rezzed_ice_unless_jack_out"
       )
-        throw new Error("card_spec_invalid_run_strength_cancel_payment");
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_run_future_strength_bonus",
-        amount: requirePositiveSubroutineAmount(
-          subroutine.amount,
-          subroutine.kind,
-        ),
-        ...(cancelPayment === undefined
-          ? {}
-          : { runFutureStrengthCancelPaymentAmount: cancelPayment }),
-      } satisfies SubroutineDefinition;
-    }
-    if (subroutine.kind === "prohibit_break_and_jack_out_next_ice")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_next_encounter_lock",
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "run_duration_additional_subroutine") {
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_run_pass_rezzed_ice_program_trash",
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
       if (
-        subroutine.append !== "after_existing" ||
-        subroutine.subroutine.kind !== "end_the_run"
-      )
-        throw new Error("card_spec_invalid_run_duration_additional_subroutine");
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_run_future_end_the_run_subroutine",
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    }
-    if (subroutine.kind === "run_duration_break_subroutine_cost")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_run_break_subroutine_cost_modifier",
-        amount: requirePositiveSubroutineAmount(
-          subroutine.amount,
-          subroutine.kind,
-        ),
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "run_duration_cannot_jack_out")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_run_jack_out_lock",
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "run_duration_encounter_cost_or_end_run")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_run_encounter_tax",
-        amount: requirePositiveSubroutineAmount(
-          subroutine.amount,
-          subroutine.kind,
-        ),
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "run_duration_jack_out_cost")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_run_jack_out_additional_cost",
-        amount: requirePositiveSubroutineAmount(
-          subroutine.amount,
-          subroutine.kind,
-        ),
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (
-      subroutine.kind ===
-      "run_duration_trash_program_after_passing_rezzed_ice_unless_jack_out"
-    )
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_run_pass_rezzed_ice_program_trash",
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (
-      subroutine.kind ===
-      "secret_spend_compare_end_run_unless_corp_spent_at_least_runner"
-    ) {
-      if (subroutine.allowedAmounts.join(",") !== "0,1,2")
-        throw new Error("card_spec_invalid_secret_spend_allowed_amounts");
-      return {
-        id: subroutine.capabilityKey,
-        type: "secret_spend_compare_end_run_unless_corp_spent_at_least_runner",
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    }
-    if (subroutine.kind === "random_resume_from_rezzed_ice_back_or_jack_out")
-      return {
-        id: subroutine.capabilityKey,
-        type: "rewind_run_to_rezzed_ice_by_die",
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "next_encounter_unless_fully_break_damage")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_next_encounter_unless_fully_break_damage",
-        damageType: subroutine.damageType,
-        amount: requirePositiveSubroutineAmount(
-          subroutine.amount,
-          subroutine.kind,
-        ),
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "runner_run_lock_actions")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_runner_run_lock_actions",
-        amount: requirePositiveSubroutineAmount(
-          subroutine.amount,
-          subroutine.kind,
-        ),
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "runner_forgoes_next_action")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_runner_forgo_next_action",
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "end_the_run_and_runner_forgoes_next_action") {
+        subroutine.kind ===
+        "secret_spend_compare_end_run_unless_corp_spent_at_least_runner"
+      ) {
+        if (subroutine.allowedAmounts.join(",") !== "0,1,2")
+          throw new Error("card_spec_invalid_secret_spend_allowed_amounts");
+        return {
+          id: subroutine.capabilityKey,
+          type: "secret_spend_compare_end_run_unless_corp_spent_at_least_runner",
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      }
+      if (subroutine.kind === "random_resume_from_rezzed_ice_back_or_jack_out")
+        return {
+          id: subroutine.capabilityKey,
+          type: "rewind_run_to_rezzed_ice_by_die",
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "next_encounter_unless_fully_break_damage")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_next_encounter_unless_fully_break_damage",
+          damageType: subroutine.damageType,
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "runner_run_lock_actions")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_runner_run_lock_actions",
+          amount: requirePositiveSubroutineAmount(
+            subroutine.amount,
+            subroutine.kind,
+          ),
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "runner_forgoes_next_action")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_runner_forgo_next_action",
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "end_the_run_and_runner_forgoes_next_action") {
+        if (
+          subroutine.sequence.join(",") !==
+          "end_the_run,runner_forgoes_next_action"
+        )
+          throw new Error("card_spec_invalid_end_run_action_forgo_sequence");
+        return {
+          id: subroutine.capabilityKey,
+          type: "end_the_run_and_runner_forgoes_next_action",
+          ...projectBreakTags(subroutine.breakTags),
+        } satisfies SubroutineDefinition;
+      }
+      if (subroutine.kind === "prohibit_break_next_ice")
+        return {
+          id: subroutine.capabilityKey,
+          type: "set_next_encounter_no_break_subroutines",
+          ...(subroutine.breakTags === undefined
+            ? {}
+            : { breakTags: [...subroutine.breakTags] }),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "deflect_run")
+        return {
+          id: subroutine.capabilityKey,
+          type: "deflect_run",
+          deflectorTarget: subroutine.target,
+          ...(subroutine.cost?.kind === "credit"
+            ? { deflectorCost: subroutine.cost.amount }
+            : {}),
+          ...(subroutine.autoBreakIfNoTarget
+            ? { deflectorAutoBreakIfNoTarget: true }
+            : {}),
+          ...(subroutine.breakTags === undefined
+            ? {}
+            : { breakTags: [...subroutine.breakTags] }),
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "random_damage")
+        return {
+          id: subroutine.capabilityKey,
+          type: "random_damage",
+          dieFaces: subroutine.dieFaces,
+          damageOnResults: [...subroutine.damageOnResults],
+          damageType: "core",
+          amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      if (subroutine.kind === "trace")
+        return {
+          id: subroutine.capabilityKey,
+          type: "initiate_trace",
+          traceLimit: subroutine.traceLimit,
+          traceSuccessEffect: projectTraceSuccessEffect(subroutine.onSuccess),
+          ...(subroutine.breakTags === undefined
+            ? {}
+            : { breakTags: [...subroutine.breakTags] }),
+        } satisfies SubroutineDefinition;
       if (
-        subroutine.sequence.join(",") !==
-        "end_the_run,runner_forgoes_next_action"
+        subroutine.kind === "corp_gain_credit" ||
+        subroutine.kind === "runner_lose_credits" ||
+        subroutine.kind === "give_runner_tag"
       )
-        throw new Error("card_spec_invalid_end_run_action_forgo_sequence");
-      return {
-        id: subroutine.capabilityKey,
-        type: "end_the_run_and_runner_forgoes_next_action",
-        ...projectBreakTags(subroutine.breakTags),
-      } satisfies SubroutineDefinition;
-    }
-    if (subroutine.kind === "prohibit_break_next_ice")
-      return {
-        id: subroutine.capabilityKey,
-        type: "set_next_encounter_no_break_subroutines",
-        ...(subroutine.breakTags === undefined
-          ? {}
-          : { breakTags: [...subroutine.breakTags] }),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "deflect_run")
-      return {
-        id: subroutine.capabilityKey,
-        type: "deflect_run",
-        deflectorTarget: subroutine.target,
-        ...(subroutine.cost?.kind === "credit"
-          ? { deflectorCost: subroutine.cost.amount }
-          : {}),
-        ...(subroutine.autoBreakIfNoTarget
-          ? { deflectorAutoBreakIfNoTarget: true }
-          : {}),
-        ...(subroutine.breakTags === undefined
-          ? {}
-          : { breakTags: [...subroutine.breakTags] }),
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "random_damage")
-      return {
-        id: subroutine.capabilityKey,
-        type: "random_damage",
-        dieFaces: subroutine.dieFaces,
-        damageOnResults: [...subroutine.damageOnResults],
-        damageType: "core",
-        amount: subroutine.amount,
-      } satisfies SubroutineDefinition;
-    if (subroutine.kind === "trace")
-      return {
-        id: subroutine.capabilityKey,
-        type: "initiate_trace",
-        traceLimit: subroutine.traceLimit,
-        traceSuccessEffect: projectTraceSuccessEffect(subroutine.onSuccess),
-        ...(subroutine.breakTags === undefined
-          ? {}
-          : { breakTags: [...subroutine.breakTags] }),
-      } satisfies SubroutineDefinition;
-    if (
-      subroutine.kind === "corp_gain_credit" ||
-      subroutine.kind === "runner_lose_credits" ||
-      subroutine.kind === "give_runner_tag"
-    )
-      return {
-        id: subroutine.capabilityKey,
-        type: subroutine.kind,
-        amount: subroutine.amount,
-      } satisfies SubroutineDefinition;
-    throw new Error(
-      `card_spec_unsupported_printed_subroutine:${(subroutine as { kind: string }).kind}`,
-    );
-  });
+        return {
+          id: subroutine.capabilityKey,
+          type: subroutine.kind,
+          amount: subroutine.amount,
+        } satisfies SubroutineDefinition;
+      throw new Error(
+        `card_spec_unsupported_printed_subroutine:${(subroutine as { kind: string }).kind}`,
+      );
+    },
+  );
 }
 
 function assertDynamicDamageSubroutineBinding(

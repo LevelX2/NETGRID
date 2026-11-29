@@ -612,6 +612,15 @@ export type CardFortRunWindowImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     })
   | (AddressableCapabilityContract & {
+      kind: "derez_other_fort_ice_for_rez_discount";
+      timing: "during_runner_run";
+      target: "installed_own_ice";
+      donor: "active_rezzed_own_ice_on_other_target_fort";
+      maximumDiscount: number;
+      cost: import("@netgrid/shared").MaintenanceEntryCostDefinition;
+      visibility: Extract<EventVisibilityClass, "public">;
+    })
+  | (AddressableCapabilityContract & {
       kind: "move_rezzed_ice_from_other_fort_to_innermost";
       timing: "pass_last_ice_on_this_fort";
       costs: readonly [
@@ -824,7 +833,10 @@ export type CardVariableRezImplementation =
 export type CardRelativeIceImplementation = {
   /** Present on canonical CardSpec projections; legacy declarations may omit it. */
   capabilityKey?: CapabilityKey;
-  kind: "rezzed_ice_outside_this_ice";
+  kind:
+    | "rezzed_ice_outside_this_ice"
+    | "faceup_runner_controlled_programs_above_threshold";
+  threshold?: number;
   strengthBonusPerCount?: number;
   dynamicDamageSubroutine?: {
     subroutineCapabilityKey: CapabilityKey;
