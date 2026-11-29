@@ -268,14 +268,29 @@ describe("hidden-zone card implementation runtime deps", () => {
       stack: [stackProgram],
       heap: [heapProgram],
     });
+    const definitions = {
+      [stackProgram]: card("stack_program_def", "program", "Stack Program"),
+      [heapProgram]: card("heap_program_def", "program", "Heap Program"),
+    };
+    for (const [cardId, zone] of [
+      [stackProgram, "stack"],
+      [heapProgram, "heap"],
+    ] as const) {
+      gameState.cardInstances[cardId] = {
+        instanceId: cardId,
+        definitionId: definitions[cardId]!.id,
+        owner: "runner",
+        controller: "runner",
+        faceup: zone === "heap",
+        rezzed: false,
+        advancementCounters: 0,
+        strengthModifier: 0,
+        zone: { side: "runner", zone },
+      };
+    }
     const legalAction = action();
     const deps = createHiddenZoneCardImplementationRuntimeDeps(
-      host({
-        definitions: {
-          [stackProgram]: card("stack_program_def", "program", "Stack Program"),
-          [heapProgram]: card("heap_program_def", "program", "Heap Program"),
-        },
-      }),
+      host({ definitions }),
     );
 
     expect(deps.searchStackToGripTargetCount(gameState, "program")).toBe(1);
