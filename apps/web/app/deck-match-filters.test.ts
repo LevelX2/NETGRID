@@ -26,6 +26,26 @@ const baseDeck = {
 };
 
 describe("deck match card-pool filters", () => {
+  it("requires an arbitrary future set without adding another special-case filter", () => {
+    const cards = { ...cardSetsById, 213: { setId: "future-set" } };
+    expect(
+      editableDeckAllowedForMatchCardPool(baseDeck, "originalset", cards),
+    ).toBe(false);
+    expect(
+      editableDeckAllowedForMatchCardPool(
+        baseDeck,
+        "originalset_future-set",
+        cards,
+      ),
+    ).toBe(true);
+    expect(
+      snapshotAllowedForMatchCardPool(
+        baseDeck,
+        "originalset_future-set",
+        cards,
+      ),
+    ).toBe(true);
+  });
   it("includes the normal new set only when selected, while retaining the usual deck format", () => {
     const deck = { ...baseDeck, cards: [{ cardId: 651, quantity: 1 }] };
     expect(
@@ -34,7 +54,7 @@ describe("deck match card-pool filters", () => {
     expect(
       editableDeckAllowedForMatchCardPool(
         deck,
-        "originalset_maintenance_window",
+        "originalset_maintenance-window",
         cardSetsById,
       ),
     ).toBe(true);
@@ -48,19 +68,19 @@ describe("deck match card-pool filters", () => {
     expect(
       snapshotAllowedForMatchCardPool(
         deck,
-        "originalset_classic_proteus_maintenance_window",
+        "originalset_classic_maintenance-window_proteus",
         cardSetsById,
       ),
     ).toBe(true);
     expect(
       deckProfileForMatchCardPool(
-        "originalset_classic_proteus_maintenance_window",
+        "originalset_classic_maintenance-window_proteus",
       ),
     ).toEqual(deckProfileForMatchCardPool("originalset_classic_proteus"));
     expect(
       editableDeckAllowedForMatchCardPool(
         { ...deck, cards: [{ cardId: 45, quantity: 1 }] },
-        "originalset_maintenance_window",
+        "originalset_maintenance-window",
         cardSetsById,
       ),
     ).toBe(false);

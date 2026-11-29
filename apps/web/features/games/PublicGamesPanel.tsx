@@ -10,6 +10,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { matchCardPoolDisplayName } from "@netgrid/shared";
 import { Fragment, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 
@@ -254,7 +255,7 @@ function PublicGameCard({
             {entry.seriesGamesPlanned
               ? ` · ${t("gameCount", { count: entry.seriesGamesPlanned })}`
               : ""}
-            {` · ${t(`cardPool.${entry.cardPool}`)}`}
+            {` · ${matchCardPoolDisplayName(entry.cardPool, locale as AppLocale)}`}
           </p>
           {entry.status === "open" ? (
             <p className="publicGameJoinInfo">

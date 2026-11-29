@@ -36,6 +36,8 @@ const setSpec = (overrides: Partial<SetSpec> = {}): SetSpec => ({
   schemaVersion: "set-spec-v1",
   setId: "testset",
   name: "Test Set",
+  displayNames: { de: "Test", en: "Test", fr: "Test" },
+  cardPoolRole: "internal",
   sortOrder: 1,
   publication: { status: "experimental" },
   ...overrides,

@@ -367,10 +367,6 @@ function deckMatchesCardPool(
 ): boolean {
   const hasClassic = matchCardPoolIncludes(cardPool, "classic");
   const hasProteus = matchCardPoolIncludes(cardPool, "proteus");
-  const hasMaintenanceWindow = matchCardPoolIncludes(
-    cardPool,
-    "maintenance-window",
-  );
   if (
     deck.formatProfileId === "netgrid_private_local_classic_playtest_v1" &&
     !hasClassic
@@ -391,9 +387,7 @@ function deckMatchesCardPool(
     const card = cardsById[entry.cardId];
     return (
       card !== undefined &&
-      (card.setId !== "classic" || hasClassic) &&
-      (card.setId !== "proteus" || hasProteus) &&
-      (card.setId !== "maintenance-window" || hasMaintenanceWindow)
+      (card.setId === "system" || matchCardPoolIncludes(cardPool, card.setId))
     );
   });
 }

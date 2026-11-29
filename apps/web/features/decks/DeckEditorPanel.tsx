@@ -33,6 +33,7 @@ import { deckAgendaStatusForEditor } from "./deck-editor-model";
 import { type DeckStrategyProfileViewerResponse } from "../../app/deck-strategy-profile-ui";
 import {
   CATALOG_RARITY_FILTERS,
+  allCatalogProductSets,
   filterCatalogCardsByProductSets,
   filterCatalogCardsByRarity,
   catalogCardMatchesTypeFilters,
@@ -295,12 +296,7 @@ export function DeckEditorPanel({
   const [builderTypeFilters, setBuilderTypeFilters] =
     useState<CatalogTypeFilterState>({ ...ALL_CATALOG_TYPE_FILTERS });
   const [builderSetAddons, setBuilderSetAddons] =
-    useState<CatalogProductSetSelection>({
-      original: true,
-      classic: true,
-      proteus: true,
-      "maintenance-window": true,
-    });
+    useState<CatalogProductSetSelection>(allCatalogProductSets);
   const [builderRarityFilter, setBuilderRarityFilter] =
     useState<CatalogRarityFilterKey>("all");
   const [builderOnlyInDeck, setBuilderOnlyInDeck] = useState(false);
@@ -1835,29 +1831,10 @@ export function DeckEditorPanel({
                   {builderFiltersOpen ? (
                     <div className="deckBuilderTypes">
                       <CardSetPicker
-                        original={builderSetAddons.original}
-                        originalSelectable
-                        classic={builderSetAddons.classic}
-                        proteus={builderSetAddons.proteus}
-                        maintenanceWindow={
-                          builderSetAddons["maintenance-window"]
-                        }
-                        baseDescription={t("setPicker.alwaysIncluded")}
-                        addonDescription={t("setPicker.includeAddon")}
-                        baseCount={builderSetCounts.original}
-                        classicCount={builderSetCounts.classic}
-                        proteusCount={builderSetCounts.proteus}
-                        maintenanceWindowCount={
-                          builderSetCounts["maintenance-window"]
-                        }
-                        ariaLabel={t("showCardSet")}
+                        selection={builderSetAddons}
+                        counts={builderSetCounts}
                         testIdPrefix="deck-editor-card-pool"
-                        onSetChange={(addon, enabled) =>
-                          setBuilderSetAddons((current) => ({
-                            ...current,
-                            [addon]: enabled,
-                          }))
-                        }
+                        onSelectionChange={setBuilderSetAddons}
                       />
                       <div
                         className="deckSourceFilter deckRarityFilter"

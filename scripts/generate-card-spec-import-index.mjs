@@ -17,6 +17,8 @@ const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPOSITORY_ROOT = path.resolve(SCRIPT_DIR, "..");
 const OUTPUT_RELATIVE =
   "packages/cards/src/generated/card-spec-import-index.ts";
+const SET_METADATA_OUTPUT_RELATIVE =
+  "packages/shared/src/generated/card-set-metadata.ts";
 
 function discoverFiles(root, relativeDirectory, suffix) {
   const directory = path.join(root, relativeDirectory);
@@ -94,8 +96,20 @@ function extractId(file, exportName, pathSegments) {
       throw new Error(`expected_single_${segment}:${file}`);
     current = unwrapExpression(matches[0].initializer);
   }
-  if (pathSegments.at(-1) !== "cardDefinitionId" && ts.isStringLiteralLike(current)) return current.text;
-  if (pathSegments.at(-1) === "cardDefinitionId" && ts.isNumericLiteral(current))
+  if (
+    pathSegments.at(-1) !== "cardDefinitionId" &&
+    ts.isStringLiteralLike(current)
+  )
+    return current.text;
+  if (
+    pathSegments.at(-1) !== "cardDefinitionId" &&
+    ts.isNumericLiteral(current)
+  )
+    return Number(current.text);
+  if (
+    pathSegments.at(-1) === "cardDefinitionId" &&
+    ts.isNumericLiteral(current)
+  )
     return positiveId(current.text, file);
   if (
     pathSegments.at(-1) === "cardDefinitionId" &&
@@ -210,7 +224,62 @@ export async function writeCardSpecImportIndex(root) {
   const output = path.join(root, OUTPUT_RELATIVE);
   mkdirSync(path.dirname(output), { recursive: true });
   writeFileSync(output, await generateCardSpecImportIndex(root));
+  const metadataOutput = path.join(root, SET_METADATA_OUTPUT_RELATIVE);
+  mkdirSync(path.dirname(metadataOutput), { recursive: true });
+  writeFileSync(metadataOutput, await generateCardSetMetadata(root));
   return output;
+}
+
+export async function generateCardSetMetadata(root) {
+  const entries = discoverFiles(root, "packages/cards/src/sets", ".set-spec.ts")
+    .filter((file) => {
+      const status = extractId(file, "setSpec", ["publication", "status"]);
+      if (!["active", "experimental", "disabled"].includes(status))
+        throw new Error(`invalid_set_publication:${file}`);
+      return status !== "disabled";
+    })
+    .map((file) => {
+      const setId = extractId(file, "setSpec", ["setId"]);
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(setId))
+        throw new Error(`invalid_selectable_set_id:${setId}`);
+      const displayNames = Object.fromEntries(
+        ["de", "en", "fr"].map((locale) => {
+          const name = extractId(file, "setSpec", ["displayNames", locale]);
+          if (typeof name !== "string" || !name.trim())
+            throw new Error(`missing_set_display_name:${setId}:${locale}`);
+          return [locale, name];
+        }),
+      );
+      const cardPoolRole = extractId(file, "setSpec", ["cardPoolRole"]);
+      if (!["base", "addon", "internal"].includes(cardPoolRole))
+        throw new Error(`invalid_set_card_pool_role:${setId}`);
+      return {
+        setId,
+        displayNames,
+        cardPoolRole,
+        sortOrder: extractId(file, "setSpec", ["sortOrder"]),
+      };
+    })
+    .sort(
+      (left, right) =>
+        left.sortOrder - right.sortOrder ||
+        compareText(left.setId, right.setId),
+    );
+  assertUnique(
+    [...entries]
+      .sort((left, right) => compareText(left.setId, right.setId))
+      .map((entry) => ({ id: entry.setId })),
+    "setId",
+  );
+  return formatWithPrettier(
+    [
+      "// Generated from SetSpecs by scripts/generate-card-spec-import-index.mjs. Do not edit.",
+      'import type { CardSetMetadata } from "../card-sets";',
+      `export const GENERATED_CARD_SET_METADATA = ${JSON.stringify(entries)} as const satisfies readonly CardSetMetadata[];`,
+      "",
+    ].join("\n"),
+    { parser: "typescript" },
+  );
 }
 
 export async function checkCardSpecImportIndex(root) {
@@ -221,7 +290,19 @@ export async function checkCardSpecImportIndex(root) {
   } catch (error) {
     if (!error || error.code !== "ENOENT") throw error;
   }
-  return current === (await generateCardSpecImportIndex(root));
+  let metadata = "";
+  try {
+    metadata = readFileSync(
+      path.join(root, SET_METADATA_OUTPUT_RELATIVE),
+      "utf8",
+    );
+  } catch (error) {
+    if (!error || error.code !== "ENOENT") throw error;
+  }
+  return (
+    current === (await generateCardSpecImportIndex(root)) &&
+    metadata === (await generateCardSetMetadata(root))
+  );
 }
 
 export async function generateReleaseCardSpecImportIndex(root, outputRelative) {
@@ -256,19 +337,19 @@ async function runSelfTest() {
     );
     writeFileSync(
       path.join(cards, "a.card-spec.ts"),
-      'export const cardSpec = { identity: { cardDefinitionId: 2 } };\n',
+      "export const cardSpec = { identity: { cardDefinitionId: 2 } };\n",
     );
     writeFileSync(
       path.join(sets, "base.set-spec.ts"),
-      'export const setSpec = { setId: "base" };\n',
+      'export const setSpec = { setId: "base", displayNames: { de: "Basis", en: "Base", fr: "Base" }, cardPoolRole: "base", sortOrder: 10, publication: { status: "active" } };\n',
     );
     writeFileSync(
       path.join(testCards, "excluded.card-spec.ts"),
-      'export const cardSpec = { identity: { cardDefinitionId: 5 } };\n',
+      "export const cardSpec = { identity: { cardDefinitionId: 5 } };\n",
     );
     writeFileSync(
       path.join(sets, "testset.set-spec.ts"),
-      'export const setSpec = { setId: "testset" };\n',
+      'export const setSpec = { setId: "testset", displayNames: { de: "Test", en: "Test", fr: "Test" }, cardPoolRole: "internal", sortOrder: 0, publication: { status: "active" } };\n',
     );
     const first = await generateCardSpecImportIndex(root);
     const second = await generateCardSpecImportIndex(root);
@@ -282,8 +363,8 @@ async function runSelfTest() {
       first,
       /export const GENERATED_SET_SPECS = \[\s*setSpec0,\s*setSpec1,\s*\] as const satisfies readonly SetSpec\[\];/,
     );
-    assert.ok(first.includes('cardDefinitionId: 2'));
-    assert.ok(first.includes('cardDefinitionId: 5'));
+    assert.ok(first.includes("cardDefinitionId: 2"));
+    assert.ok(first.includes("cardDefinitionId: 5"));
     assert.ok(
       first.includes('sourcePath: "packages/cards/src/specs/a.card-spec.ts"'),
     );
@@ -301,12 +382,33 @@ async function runSelfTest() {
     await writeCardSpecImportIndex(root);
     assert.equal(readFileSync(output, "utf8"), firstWrite);
     assert.equal(await checkCardSpecImportIndex(root), true);
+    const futureSet = path.join(sets, "future-set.set-spec.ts");
+    const futureSetSource =
+      'export const setSpec = { setId: "future-set", displayNames: { de: "Neues Set", en: "New Set", fr: "Nouveau set" }, cardPoolRole: "addon", sortOrder: 50, publication: { status: "active" } };\n';
+    writeFileSync(futureSet, futureSetSource);
+    const metadata = await generateCardSetMetadata(root);
+    assert.ok(metadata.includes('setId: "future-set"'));
+    assert.ok(metadata.includes('fr: "Nouveau set"'));
+    assert.equal(await checkCardSpecImportIndex(root), false);
+    await writeCardSpecImportIndex(root);
+    assert.equal(await checkCardSpecImportIndex(root), true);
+    writeFileSync(
+      futureSet,
+      futureSetSource.replace('status: "active"', 'status: "experimental"'),
+    );
+    assert.ok((await generateCardSetMetadata(root)).includes('setId: "future-set"'));
+    writeFileSync(
+      futureSet,
+      futureSetSource.replace('fr: "Nouveau set"', 'other: "Nouveau set"'),
+    );
+    await assert.rejects(generateCardSetMetadata(root), /expected_single_fr/);
+    writeFileSync(futureSet, futureSetSource);
     writeFileSync(output, "stale\n");
     assert.equal(await checkCardSpecImportIndex(root), false);
     await writeCardSpecImportIndex(root);
     writeFileSync(
       path.join(cards, "untracked.card-spec.ts"),
-      'export const cardSpec = { identity: { cardDefinitionId: 9 } };\n',
+      "export const cardSpec = { identity: { cardDefinitionId: 9 } };\n",
     );
     assert.ok((await generateCardSpecImportIndex(root)).includes("cardDefinitionId: 9"));
     assert.ok(
@@ -340,7 +442,7 @@ async function runSelfTest() {
     rmSync(invalid);
     writeFileSync(
       path.join(cards, "duplicate.card-spec.ts"),
-      'export const cardSpec = { identity: { cardDefinitionId: 2 } };\n',
+      "export const cardSpec = { identity: { cardDefinitionId: 2 } };\n",
     );
     await assert.rejects(
       generateCardSpecImportIndex(root),

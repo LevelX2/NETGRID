@@ -37,9 +37,10 @@ export async function fetchJoinCardPool(
   if ("code" in payload && typeof payload.code === "string") {
     if (
       "diagnosticCode" in payload &&
-      payload.diagnosticCode === "join_info_card_pool_missing"
+      (payload.diagnosticCode === "join_info_card_pool_missing" ||
+        payload.diagnosticCode === "join_info_card_pool_invalid")
     )
-      throw new JoinCardPoolError("join_info_card_pool_missing");
+      throw new JoinCardPoolError(payload.diagnosticCode);
     throw new JoinCardPoolError(
       isApiUserErrorCode(payload.code) ? payload.code : "join_info_rejected",
     );

@@ -180,6 +180,8 @@ const SET_KEYS = new Set([
   "name",
   "code",
   "sortOrder",
+  "displayNames",
+  "cardPoolRole",
   "publication",
 ]);
 const SET_PUBLICATION_KEYS = new Set(["status", "blockReason"]);
@@ -1283,6 +1285,21 @@ export function assertSetSpecContract(spec: unknown): asserts spec is SetSpec {
     invalid("$setSpec.schemaVersion", "invalid version");
   assertNonEmptyString(root.setId, "$setSpec.setId");
   assertNonEmptyString(root.name, "$setSpec.name");
+  const displayNames = closedObject(
+    root.displayNames,
+    new Set(["de", "en", "fr"]),
+    "$setSpec.displayNames",
+  );
+  for (const locale of ["de", "en", "fr"])
+    assertNonEmptyString(
+      displayNames[locale],
+      `$setSpec.displayNames.${locale}`,
+    );
+  enumValue(
+    root.cardPoolRole,
+    ["base", "addon", "internal"],
+    "$setSpec.cardPoolRole",
+  );
   optionalStringValue(root.code, "$setSpec.code");
   if (
     typeof root.sortOrder !== "number" ||

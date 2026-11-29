@@ -7,6 +7,15 @@ enthält die deklarative Mechanik. Die Rules Engine validiert und vollzieht
 Aktionen. Generische Engine-Primitive, Tests, Szenarien, Set-Metadaten und
 Bilddateien gehören zu ihren jeweiligen Verträgen.
 
+SetSpecs führen die sichtbaren Set-Namen für Deutsch, Englisch und Französisch
+in `displayNames` sowie die Auswahlrolle `cardPoolRole`. Der vorhandene
+Importindex-Generator projiziert die verfügbaren Set-Metadaten zusätzlich nach
+`packages/shared/src/generated/card-set-metadata.ts`. Diese reine Datenquelle
+versorgt Set-Auswahl, Kartenpool-Parser und lokalisierte Zusammenfassungen,
+ohne CardSpecs oder mechanische Registry-Daten in den Browser zu laden. Der
+praktische Vertrag steht in
+[Neue Sets einführen](../runbooks/set-introduction-and-expansion.md).
+
 Die Registry erstellt pro JavaScript-Isolat unveränderliche Sichten für Engine, KI,
 Katalog und Editor. Karten-Lookups verwenden die kurze numerische
 `cardDefinitionId`. Spielzustände halten nur Instanz- und

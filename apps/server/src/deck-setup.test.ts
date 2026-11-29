@@ -54,12 +54,12 @@ describe("AI deck readiness stages", () => {
     ).toThrow("deck_snapshot_card_pool_mismatch");
     expect(
       resolveParticipantDeckPair(input, {
-        cardPool: "originalset_maintenance_window",
+        cardPool: "originalset_maintenance-window",
       }).runnerSnapshot.cards,
     ).toContainEqual({ cardId: 651, quantity: 1 });
     expect(
       resolveParticipantDeckPair(input, {
-        cardPool: "originalset_classic_proteus_maintenance_window",
+        cardPool: "originalset_classic_maintenance-window_proteus",
       }).runnerDeck,
     ).toBeDefined();
   });
