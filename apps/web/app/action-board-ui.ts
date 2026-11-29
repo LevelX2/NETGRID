@@ -84,6 +84,8 @@ const DECISION_ACTION_TYPES = new Set<LegalAction["type"]>([
   "rez_ice",
   "rez_card",
   "decline_rez",
+  "enter_maintenance",
+  "decline_maintenance",
   "pump_breaker",
   "break_subroutine",
   "move_to_set_aside",
@@ -108,6 +110,9 @@ const ACTION_GROUP_LABELS: Record<LegalAction["type"], string> = {
   rez_ice: "Begegnung",
   rez_card: "Begegnung",
   decline_rez: "Begegnung",
+  enter_maintenance: "Wartung",
+  decline_maintenance: "Wartung",
+  repair_card: "Wartung",
   pump_breaker: "Begegnung",
   break_subroutine: "Begegnung",
   continue_run: "Run",
@@ -1411,6 +1416,12 @@ export function actionGroupLabel(
     return actionPresentationText(locale, "groupCredits");
   if (type === "activated_card_ability")
     return actionPresentationText(locale, "groupCardAbility");
+  if (
+    type === "enter_maintenance" ||
+    type === "decline_maintenance" ||
+    type === "repair_card"
+  )
+    return actionPresentationText(locale, "groupMaintenance");
   if (type === "install_card")
     return actionPresentationText(locale, "groupInstall");
   if (type === "play_event" || type === "play_operation")
@@ -1616,6 +1627,12 @@ function localizedActionButtonLabel(
       return named("actionRezCard", "actionRez");
     case "decline_rez":
       return actionPresentationText(locale, "actionDeclineRez");
+    case "enter_maintenance":
+      return actionPresentationText(locale, "actionEnterMaintenance");
+    case "decline_maintenance":
+      return actionPresentationText(locale, "actionDeclineMaintenance");
+    case "repair_card":
+      return actionPresentationText(locale, "actionRepairCard");
     case "continue_run":
       return actionPresentationText(locale, "actionContinueRun");
     case "access_card":
@@ -4685,6 +4702,14 @@ export function choiceOptionPresentationLabel(
         });
       break;
     }
+    case "trace_start_reaction":
+      if (optionPresentation(option) === "pass")
+        return actionPresentationText(locale, "choiceContinueTrace");
+      if (cardTitle)
+        return actionPresentationText(locale, "choiceFailTraceWithCard", {
+          card: cardTitle,
+        });
+      break;
     case "trace_success_cancel":
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceDoNotCancelTrace");
@@ -4948,6 +4973,8 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptStartRunRedirect");
     case "trace_base_link":
       return actionPresentationText(locale, "choicePromptTraceBaseLink");
+    case "trace_start_reaction":
+      return actionPresentationText(locale, "choicePromptTraceStartReaction");
     case "trace_corp_payment":
       return actionPresentationText(locale, "choicePromptTraceCorpPayment");
     case "trace_post_bid_link":
