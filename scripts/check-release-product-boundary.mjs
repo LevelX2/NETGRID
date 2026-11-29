@@ -146,6 +146,22 @@ function runSelfTest() {
     ["data/decks/deck-format-profiles-0.8.json", "product_runtime"],
     ["data/decks/deck-snapshots-0.8.json", "development_gate"],
     ["data/scenarios/ai-vs-ai-smoke-replay.json", "development_gate"],
+    [
+      "data/card-assets/maintenance-window/cards.images.json",
+      "product_optional",
+    ],
+    [
+      "data/local-assets/card-images/generated-maintenance-window/card-de-0123456789abcdef.png",
+      "product_optional",
+    ],
+    [
+      "data/local-assets/card-images/generated-maintenance-window/review.json",
+      "development_gate",
+    ],
+    [
+      "data/local-assets/card-images/generated-agendas/simple_agenda.png",
+      "development_gate",
+    ],
     ["data/local/example.json", "local_runtime"],
     ["data/local-assets/private/source.png", "private_asset"],
   ]);

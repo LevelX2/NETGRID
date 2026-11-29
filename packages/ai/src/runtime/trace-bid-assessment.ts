@@ -110,8 +110,11 @@ export function assessTraceBidCandidates(
         "The bid assessment requires selectable nonnegative options bound to the current Trace LegalAction.",
     });
   }
-  const fixedAutomaticSuccess =
-    trace.bidEffect === "automatic_success_fixed_effect";
+  // For bounded cash loss, bid + min(cash - bid, loss) is nondecreasing:
+  // paying a larger bid cannot improve either side's immediate outcome.
+  const automaticBidsDominated =
+    trace.bidEffect === "automatic_success_fixed_effect" ||
+    trace.bidEffect === "automatic_success_bounded_credit_loss";
   const effect = visibleTraceSuccessEffect(input, traceContext);
   const maximumRunnerStrength = comparableClassicRunnerMaximum(
     input,
@@ -131,7 +134,7 @@ export function assessTraceBidCandidates(
     guaranteedBid === undefined
       ? undefined
       : allOptions.find((option) => option.bid >= guaranteedBid)?.bid;
-  const options = fixedAutomaticSuccess
+  const options = automaticBidsDominated
     ? [allOptions[0]!]
     : allOptions.filter(
         (option) => ceiling === undefined || option.bid <= ceiling,
@@ -171,7 +174,7 @@ export function assessTraceBidCandidates(
       }),
     ),
   }));
-  const minimumSafeStrength = fixedAutomaticSuccess
+  const minimumSafeStrength = automaticBidsDominated
     ? undefined
     : runnerMinimumSafeStrength({
         input,
@@ -291,7 +294,10 @@ function corpSuccessProbability(input: {
   maximumRunnerStrength?: number | undefined;
 }): number {
   if (
-    input.input.playerView.trace?.bidEffect === "automatic_success_fixed_effect"
+    input.input.playerView.trace?.bidEffect ===
+      "automatic_success_fixed_effect" ||
+    input.input.playerView.trace?.bidEffect ===
+      "automatic_success_bounded_credit_loss"
   )
     return 1;
   const visibleRunnerBidCapacity =
@@ -348,7 +354,10 @@ function runnerPreventionProbability(input: {
   effectiveTraceLimit: number;
 }): number {
   if (
-    input.input.playerView.trace?.bidEffect === "automatic_success_fixed_effect"
+    input.input.playerView.trace?.bidEffect ===
+      "automatic_success_fixed_effect" ||
+    input.input.playerView.trace?.bidEffect ===
+      "automatic_success_bounded_credit_loss"
   )
     return 0;
   const visibleCorpCapacity = Math.min(
@@ -377,6 +386,8 @@ function traceOutcomeValue(
         return 1;
       case "add_tag":
         return 4 + Math.max(0, effect.amount - 1) * 2;
+      case "add_tags_and_lose_credits":
+        return 4 + Math.max(0, effect.tagAmount - 1) * 2 + effect.creditAmount;
       case "net_damage":
         return 4 + Math.max(0, effect.amount) * 2;
       case "add_tags_by_trace_margin_over_runner_link":
@@ -406,6 +417,7 @@ function effectCreatesTag(
   if (!effect) return false;
   return (
     effect.type === "add_tag" ||
+    effect.type === "add_tags_and_lose_credits" ||
     effect.type === "add_tags_by_trace_margin_over_runner_link" ||
     effect.type === "add_tag_and_counter" ||
     effect.type === "trash_runner_resource_and_add_tag"
@@ -703,9 +715,10 @@ export function visibleTraceSuccessEffect(
     encountered?.instanceId === trace.sourceCardInstanceId &&
     encountered?.definitionId === trace.sourceDefinitionId
   ) {
-    return encountered.effectiveRunQuote?.subroutines[
-      trace.sourceSubroutineIndex
-    ]?.traceSuccessEffect;
+    const subroutine =
+      encountered.effectiveRunQuote?.subroutines[trace.sourceSubroutineIndex];
+    if (subroutine?.type === "initiate_trace")
+      return subroutine.traceSuccessEffect;
   }
   const sourceDefinitionId =
     trace?.sourceDefinitionId ?? traceContext.sourceDefinitionId;

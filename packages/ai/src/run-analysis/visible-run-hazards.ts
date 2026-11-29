@@ -433,6 +433,10 @@ export function visibleIceRunHazardsForQuote(params: {
     };
     hazards.push({
       hazard,
+      ...(successEffect?.type === "add_tags_and_lose_credits" &&
+      (unavoidable || selectedTagAvoidance)
+        ? { conditionalCreditLoss: successEffect.creditAmount }
+        : {}),
       ...(usesTraceLinkAvoidance &&
       visibleCorpMaxTraceAvoidance?.cheapestAffordableSafe
         ? {
@@ -565,6 +569,16 @@ export function visibleIceRunHazardForTraceEffect(
   | undefined {
   if (!effect || effect.type === "none") return undefined;
   switch (effect.type) {
+    case "add_tags_and_lose_credits":
+      return {
+        kind: "trace_tag",
+        severity: "high",
+        effectType: effect.type,
+        effectTiming: "before_access",
+        preventsAccess: false,
+        canCauseFlatlineBeforeAccess: false,
+        expectedTags: effect.tagAmount,
+      };
     case "add_tag":
       return {
         kind: "trace_tag",

@@ -81,6 +81,8 @@ export type HardUnbrokenRunEffectKind =
 
 export type BreakAssessment = {
   cost: number;
+  /** Paid once for the selected break; the installed source stays in the rig. */
+  sourceEntersMaintenance?: true;
   breakerInstanceId: string;
   breakerDefinitionId: number;
   breakerSubtypes: string[];
@@ -251,6 +253,9 @@ export type VisibleIceRunHazard = {
 
 export type VisibleIceRunHazardProjection = {
   hazard: VisibleIceRunHazard;
+  /** Conservative cash debit if this trace can still succeed; tag prevention
+   * does not cancel the independent loss. Never a guaranteed-payoff claim. */
+  conditionalCreditLoss?: number;
   /** Exact restricted trace credits consumed while avoiding this hazard. */
   traceCreditPoolSpent?: number;
   /** Trace sources tapped or trashed while avoiding this hazard. */
@@ -270,6 +275,8 @@ export type DeferredNextEncounterDamage = {
 
 export type KnownRezzedIcePathAssessment = {
   blocked: boolean;
+  /** Sources paid into maintenance by this projected path; still installed. */
+  maintenanceSourceIds?: string[];
   /** Run-end trash obligations of the selected path; sources remain usable inside it. */
   runEndTrashSourceIds?: string[];
   /** ICE fully broken by the selected, already paid visible path. */

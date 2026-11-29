@@ -226,6 +226,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptStartRunRedirect: "Redirect the run?",
   choicePromptTraceBaseLink: "Use a base-link card for the trace?",
   choicePromptTraceStartReaction: "React before either trace bid?",
+  choicePrintedNormalMode: "Normal mode",
+  choicePrintedMaintenanceMode:
+    "Maintenance mode — put the source into maintenance",
+  choicePrintedEndRun: "End the run",
+  choicePromptPrintedSubroutineMode:
+    "Choose one mode for the unbroken subroutine",
+  choicePromptPrintedSubroutinePayment: "Pay the selected fee or end the run",
   choiceContinueTrace: "Keep the source; continue the trace normally",
   choiceFailTraceWithCard: "{card}: trash to end the trace unsuccessfully",
   choicePromptTraceCorpPayment: "Choose payment sources for the trace bid",
@@ -567,6 +574,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptStartRunRedirect: "Run umlenken?",
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
+  choicePrintedNormalMode: "Grundmodus",
+  choicePrintedMaintenanceMode: "Wartungsmodus — Quelle in Wartung versetzen",
+  choicePrintedEndRun: "Run beenden",
+  choicePromptPrintedSubroutineMode:
+    "Einen Modus der ungebrochenen Subroutine wählen",
+  choicePromptPrintedSubroutinePayment:
+    "Gewählte Kosten zahlen oder den Run beenden",
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
   choiceFailTraceWithCard: "{card}: trashen und Trace endgültig erfolglos beenden",
   choicePromptTraceCorpPayment: "Zahlungsquellen für den Trace-Bid wählen",
@@ -910,6 +924,14 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceBaseLink:
     "Utiliser une carte de lien de base pour la traque ?",
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
+  choicePrintedNormalMode: "Mode normal",
+  choicePrintedMaintenanceMode:
+    "Mode maintenance — mettre la source en maintenance",
+  choicePrintedEndRun: "Terminer le piratage",
+  choicePromptPrintedSubroutineMode:
+    "Choisir un mode de la sous-routine non neutralisée",
+  choicePromptPrintedSubroutinePayment:
+    "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
   choiceFailTraceWithCard: "{card} : détruire pour terminer la traque par un échec",
   choicePromptTraceCorpPayment:

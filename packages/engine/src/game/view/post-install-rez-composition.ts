@@ -230,6 +230,7 @@ const FIXED_ROUTINE_FIELDS = {
   deflectorCost: false,
   deflectorAutoBreakIfNoTarget: false,
   breakTags: false,
+  modes: false,
 } as const satisfies Record<keyof SubroutineDefinition, boolean>;
 const NO_BREAK_ROUTINE_FIELDS = {
   ...FIXED_ROUTINE_FIELDS,
@@ -248,6 +249,7 @@ const FIXED_ROUTINE_TYPES: ReadonlySet<SubroutineDefinition["type"]> = new Set([
   "set_next_encounter_no_break_subroutines",
 ]);
 const NO_BREAK_VISIBLE_FIELDS = {
+  modes: false,
   id: true,
   type: true,
   amount: false,

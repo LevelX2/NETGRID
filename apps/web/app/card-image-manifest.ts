@@ -1,5 +1,8 @@
 import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
-import { localizedDeCardSkinData as localizedDeCardSkin } from "@netgrid/runtime-data/display-assets";
+import {
+  localizedDeCardSkinData as localizedDeCardSkin,
+  maintenanceWindowCardImageData,
+} from "@netgrid/runtime-data/display-assets";
 
 export const LOCAL_CARD_IMAGE_VERSION = "2026-05-23-local-onr-assets-3";
 export const LOCALIZED_DE_CARD_IMAGE_VERSION =
@@ -44,9 +47,55 @@ const GENERATED_CARD_IMAGE_ENTRIES = [
   [620, "v08_watchdog_ice", "generated-ice/v08_watchdog_ice.png"],
 ] as const;
 
-export const GENERATED_CARD_IMAGES: Readonly<Record<string, string>> = Object.fromEntries(
-  GENERATED_CARD_IMAGE_ENTRIES.map(([, printingId, asset]) => [printingId, asset]),
+export const GENERATED_CARD_IMAGES: Readonly<Record<string, string>> =
+  Object.fromEntries([
+    ...GENERATED_CARD_IMAGE_ENTRIES.map(([, printingId, asset]) => [
+      printingId,
+      asset,
+    ]),
+    ...maintenanceWindowCardImageData.cards.map((card) => [
+      card.printingId,
+      card.en.file,
+    ]),
+  ]);
+
+const FULL_CARD_IMAGES_BY_ID = new Map(
+  maintenanceWindowCardImageData.cards.map((card) => [card.cardId, card]),
 );
+
+export function isFullCardImageId(
+  cardId: CardDefinitionId | undefined | null,
+): cardId is CardDefinitionId {
+  return isCardDefinitionId(cardId) && FULL_CARD_IMAGES_BY_ID.has(cardId);
+}
+
+/** Complete faces already contain their frame, title, values and rules. */
+export function fullCardImageAsset(
+  cardId: CardDefinitionId | undefined | null,
+  language: "de" | "en",
+): { printingId: string; file: string; sha256: string } | undefined {
+  if (!isCardDefinitionId(cardId)) return undefined;
+  const card = FULL_CARD_IMAGES_BY_ID.get(cardId),
+    asset = card?.[language];
+  if (
+    !card ||
+    !asset ||
+    maintenanceWindowCardImageData.schemaVersion !==
+      "generated-set-card-images-v1" ||
+    maintenanceWindowCardImageData.setId !== "maintenance-window" ||
+    maintenanceWindowCardImageData.imageFormat !== "full_card" ||
+    !/^[a-z0-9_-]+$/.test(card.printingId) ||
+    !/^[a-f0-9]{64}$/.test(asset.sha256) ||
+    asset.file !==
+      `generated-maintenance-window/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.png`
+  )
+    return undefined;
+  return {
+    printingId: card.printingId,
+    file: asset.file,
+    sha256: asset.sha256,
+  };
+}
 
 export const LOCALIZED_DE_CARD_IMAGES: Record<string, string> =
   localizedDeCardImages();
@@ -65,7 +114,10 @@ const LOCALIZED_DE_CARD_IMAGE_IDS = new Set(
 export function isGeneratedCardImageId(
   cardId: CardDefinitionId | undefined | null,
 ): cardId is CardDefinitionId {
-  return isCardDefinitionId(cardId) && GENERATED_CARD_IMAGE_IDS.has(cardId);
+  return (
+    isCardDefinitionId(cardId) &&
+    (GENERATED_CARD_IMAGE_IDS.has(cardId) || isFullCardImageId(cardId))
+  );
 }
 
 export function isLocalizedDeCardImageId(
@@ -85,7 +137,10 @@ export function localizedDeCardTitle(
   cardId: CardDefinitionId | undefined | null,
 ): string | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
-  return LOCALIZED_DE_CARD_TITLES[cardId];
+  return (
+    FULL_CARD_IMAGES_BY_ID.get(cardId)?.title.de ??
+    LOCALIZED_DE_CARD_TITLES[cardId]
+  );
 }
 
 type LocalizedDeCardSkin = {

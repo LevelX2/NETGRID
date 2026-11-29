@@ -11,7 +11,7 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 35 Karten: Boreas 622 und 624–657, einschließlich
+Integrationsstand enthält 38 Karten: Boreas 622 und 624–660, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
@@ -60,6 +60,16 @@ Englisch steht in den primären CardSpec-Textfeldern, Deutsch in
 `text.localizations.de`. Die öffentliche vollständige DE/EN-Sicht wird daraus
 abgeleitet. Alte Sets werden hier nicht übersetzt. Kartentext bleibt Anzeige
 und Herkunft; allein die deklarative Engine-Sektion führt die Mechanik.
+
+Die normalen Kartenbilder sind fertig gerenderte PNG-Dateien pro Sprache:
+Illustration, typgerechter Rahmen, Symbole, gedruckte Werte und Regeltext
+bilden eine Bilddatei. `data/card-assets/maintenance-window/cards.images.json`
+verknüpft die normalen Printing-IDs mit den deutschen und englischen
+Bildfassungen. Die vorhandene Einstellung `preferGermanCardImages` wählt
+die Fassung; die Oberfläche skaliert das fertige Bild. Statische Kartendaten
+werden nicht nochmals darübergelegt. Aktuelle Spielzustände wie Wartung und
+Entwicklungszähler bleiben eigene Anzeigen. Änderungen am Satz, Symbol oder
+Motivausschnitt erzeugen neue Bilddateien mit neuem Inhalts-Hash.
 
 Die Rules Engine bietet LegalActions an und revalidiert vor Ausführung
 Seite, Zustand, Version, Timing, Kosten, Ziele und Choices. Generische

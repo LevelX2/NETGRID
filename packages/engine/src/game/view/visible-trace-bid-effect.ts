@@ -86,6 +86,18 @@ export function visibleTraceBidEffect(
 ): VisibleTraceState["bidEffect"] {
   const trace = state.trace;
   if (!trace) return undefined;
+  // Success is automatic, but the bounded credit loss still depends on the
+  // Runner's remaining cash. Do not certify this as a fixed effect amount.
+  if (trace.successEffect.type === "add_tags_and_lose_credits") {
+    const automatic = traceAutoSuccessSource({
+      runnerInstalledCardIds: () =>
+        runnerInstalledCardIds(state).filter(
+          (id) => state.cardInstances[id]?.faceup === true,
+        ),
+      definitionFor: (id) => definitionFor(state, id),
+    });
+    return automatic ? "automatic_success_bounded_credit_loss" : undefined;
+  }
   switch (trace.successEffect.type) {
     case "add_tag":
     case "net_damage":
