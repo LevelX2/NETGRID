@@ -195,6 +195,7 @@ const ACTIVATED_ABILITY_TIMINGS = new Set([
   "corp_during_run",
   "corp_trace_window",
   "corp_start_run_window",
+  "trace_start_window",
   "trace_base_link_window",
   "trace_post_bid_link_window",
   "trace_success_cancel_window",
@@ -561,6 +562,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertDynamicDamageSubroutineBinding(engine);
   assertActivatedAbilityTimingExtensions(engine.abilities);
   assertTraceSuccessCancelEffects(engine.abilities);
+  assertTraceStartFailureEffects(engine.abilities);
   assertRunnerForcedRandomActionTable(engine.uniqueDirectLongtail);
 
   const capabilityKeys = assertCapabilityIdentities(engine, "$cardSpec.engine");
@@ -1214,6 +1216,71 @@ function assertTraceSuccessCancelEffects(value: unknown): void {
       if (!Number.isInteger(amount) || (amount as number) <= 0)
         invalid(`${effectPath}.amount`, "must be a positive integer");
     }
+  }
+}
+
+function assertTraceStartFailureEffects(value: unknown): void {
+  if (value === undefined) return;
+  for (const [index, ability] of denseArray(
+    value,
+    "$cardSpec.engine.abilities",
+  ).entries()) {
+    const a = ability as Record<string, unknown>,
+      path = `$cardSpec.engine.abilities[${index}]`;
+    const effects = Array.isArray(a.effects) ? a.effects : [];
+    if (
+      a.timing !== "trace_start_window" &&
+      !effects.some(
+        (e) =>
+          (e as Record<string, unknown>).kind === "finish_trace_unsuccessfully",
+      )
+    )
+      continue;
+    closedObject(
+      a,
+      new Set([
+        "kind",
+        "timing",
+        "costs",
+        "effects",
+        "label",
+        "capabilityKey",
+        "addressability",
+      ]),
+      path,
+    );
+    if (
+      a.kind !== "activated" ||
+      a.timing !== "trace_start_window" ||
+      a.condition !== undefined ||
+      a.additionalTimings !== undefined ||
+      a.limit !== undefined ||
+      !Array.isArray(a.costs) ||
+      a.costs.length !== 1 ||
+      effects.length !== 1
+    )
+      invalid(
+        path,
+        "trace-start final failure requires its sole exact self-trash cost, effect and window",
+      );
+    const cost = closedObject(
+      (a.costs as unknown[])[0],
+      new Set(["kind", "amount"]),
+      `${path}.costs[0]`,
+    );
+    const effect = closedObject(
+      effects[0],
+      new Set(["kind", "priorityOver", "visibility"]),
+      `${path}.effects[0]`,
+    );
+    if (
+      cost.kind !== "trash_source" ||
+      cost.amount !== 1 ||
+      effect.kind !== "finish_trace_unsuccessfully" ||
+      effect.priorityOver !== "trace_attempts_auto_success_add_tag" ||
+      effect.visibility !== "public"
+    )
+      invalid(path, "invalid trace-start cost/result precedence");
   }
 }
 

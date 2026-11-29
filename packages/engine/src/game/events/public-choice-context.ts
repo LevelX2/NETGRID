@@ -64,10 +64,12 @@ export function applyPublicChoiceContext(
       "modern_open";
     const blindTrace = traceRulesProfile !== "modern_open";
     const traceBidsRevealed =
-      state.trace?.bidsRevealed === true ||
-      legalAction.payload?.traceBidsRevealed === true ||
-      typeof legalAction.payload?.runnerStrength === "number" ||
-      typeof legalAction.payload?.traceSuccessful === "boolean";
+      legalAction.payload?.traceResolvedBeforePayments === true
+        ? false
+        : state.trace?.bidsRevealed === true ||
+          legalAction.payload?.traceBidsRevealed === true ||
+          typeof legalAction.payload?.runnerStrength === "number" ||
+          typeof legalAction.payload?.traceSuccessful === "boolean";
     const hiddenTraceCommit =
       blindTrace &&
       isTraceId(legalAction.payload?.traceId) &&
@@ -242,6 +244,9 @@ export function applyPublicChoiceContext(
       "postBidTraceLinkDelta",
       "postBidTraceLinkBonus",
       "traceEffectCanceled",
+      "traceResolvedBeforePayments",
+      "traceFinalFailureSourceCardId",
+      "traceFinalFailureSourceDefinitionId",
       "traceSuccessCancelCostPaid",
       "traceSuccessful",
       "tagsAdded",

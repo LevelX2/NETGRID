@@ -29,6 +29,7 @@ export type ActivatedCardAbilityTiming =
   | "corp_during_run"
   | "corp_trace_window"
   | "corp_start_run_window"
+  | "trace_start_window"
   | "trace_base_link_window"
   | "trace_post_bid_link_window"
   | "trace_success_cancel_window";

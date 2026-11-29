@@ -7,8 +7,10 @@ import type {
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
 import { visibleRunnerTraceSupport } from "../../run-analysis/visible-run-hazards";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
+import { currentTraceStartFailureQuote } from "../../actions/trace-start-failure-facts";
+import { quoteInstalledFixedTagAvoidance } from "../../run-analysis/installed-tag-avoidance-quote";
 
-type TraceChoicePhase = "base_link" | "trace_success_cancel";
+type TraceChoicePhase = "base_link" | "trace_success_cancel" | "start_reaction";
 
 type TraceChoiceBinding = {
   choiceId: string;
@@ -23,7 +25,15 @@ type TraceChoiceExecutorState = {
   signal?: { serverId?: unknown };
   traceBaseLinkChoiceBinding?: TraceChoiceBinding;
   traceSuccessCancelChoiceBinding?: TraceChoiceBinding;
+  traceStartFailureChoiceBinding?: TraceChoiceBinding;
 };
+
+export function resolvePlanBoundRunnerTraceStartFailureChoice(
+  context: PlanSchedulerContext,
+  previous: ResidentPlanPortfolio | undefined,
+): EngineWindowResolution | undefined {
+  return resolvePlanBoundRunnerTraceChoice(context, previous, "start_reaction");
+}
 
 export function resolvePlanBoundRunnerTraceBaseLinkChoice(
   context: PlanSchedulerContext,
@@ -57,7 +67,11 @@ function resolvePlanBoundRunnerTraceChoice(
     timingPoint,
   } = input.playerView;
   const baseLink = phase === "base_link";
-  const prefix = baseLink ? "trace_base_link:" : "trace_success_cancel:";
+  const prefix = baseLink
+    ? "trace_base_link:"
+    : phase === "start_reaction"
+      ? "trace_start_reaction:"
+      : "trace_success_cancel:";
   if (input.side !== "runner" || !choice?.source.startsWith(prefix))
     return undefined;
   const executor = previous?.instances.find(
@@ -78,7 +92,9 @@ function resolvePlanBoundRunnerTraceChoice(
   const action = exactCurrentChoiceAction(input, choice);
   const selected = baseLink
     ? planBoundRunnerTraceBaseLinkOption(input, choice)
-    : planBoundRunnerTraceSuccessCancelOption(input, choice);
+    : phase === "start_reaction"
+      ? planBoundRunnerTraceStartFailureOption(input, choice)
+      : planBoundRunnerTraceSuccessCancelOption(input, choice);
   const failedChecks = [
     [
       "previous",
@@ -98,7 +114,10 @@ function resolvePlanBoundRunnerTraceChoice(
         executorState?.kind === "remote_contest",
     ],
     ["server", run && executorState?.signal?.serverId === run.attackedServerId],
-    ["trace", trace?.phase === phase && choice.source === `${prefix}${trace.traceId}`],
+    [
+      "trace",
+      trace?.phase === phase && choice.source === `${prefix}${trace.traceId}`,
+    ],
     [
       "choice",
       choice.kind === "select_option" &&
@@ -144,12 +163,16 @@ function resolvePlanBoundRunnerTraceChoice(
     observedAtStateVersion: stateVersion,
   };
   if (baseLink) executorState.traceBaseLinkChoiceBinding = binding;
+  else if (phase === "start_reaction")
+    executorState.traceStartFailureChoiceBinding = binding;
   else executorState.traceSuccessCancelChoiceBinding = binding;
   return {
     actionId: action.actionId,
     reasonCode: baseLink
       ? "plan_bound_runner_trace_base_link_choice"
-      : "plan_bound_runner_trace_success_cancel_choice",
+      : phase === "start_reaction"
+        ? "plan_bound_runner_trace_start_failure_choice"
+        : "plan_bound_runner_trace_success_cancel_choice",
     origin: {
       rootPlanInstanceId: root.instanceId,
       leafPlanInstanceId: executor.instanceId,
@@ -160,6 +183,46 @@ function resolvePlanBoundRunnerTraceChoice(
       timingPoint,
     },
   };
+}
+
+function planBoundRunnerTraceStartFailureOption(
+  input: AiDecisionInput,
+  choice: NonNullable<AiDecisionInput["playerView"]["pendingChoice"]>,
+): { optionId: string; sourceCardInstanceId?: string } | undefined {
+  const q = currentTraceStartFailureQuote(input.playerView, input.legalActions);
+  if (!q) return undefined;
+  const pass = choice.options.find(
+    (o) => o.id === "pass" && o.selectable !== false,
+  );
+  if (!pass) return undefined;
+  // A bounded current reaction: sacrifice a source to prevent at least two
+  // guaranteed gross tags on an untagged Runner; preserve free installed
+  // avoidance. Uncertain bids and other/future payoffs remain unevaluated.
+  const exposure = q.successExposure;
+  const avoidance =
+    exposure.kind === "tags"
+      ? quoteInstalledFixedTagAvoidance(
+          input.playerView.own.rig ?? [],
+          exposure.amount,
+          input.playerView.own.credits,
+          new Set(),
+        )
+      : undefined;
+  const use =
+    q.automaticSuccess &&
+    exposure.kind === "tags" &&
+    exposure.amount >= 2 &&
+    input.playerView.own.tags === 0 &&
+    !(avoidance?.cost === 0 && avoidance.trashedSourceIds.length === 0);
+  const selected = use
+    ? q.options.slice().sort((a, b) => a.optionId.localeCompare(b.optionId))[0]
+    : undefined;
+  return selected
+    ? {
+        optionId: selected.optionId,
+        sourceCardInstanceId: selected.sourceCardInstanceId,
+      }
+    : { optionId: pass.id };
 }
 
 function planBoundRunnerTraceBaseLinkOption(
