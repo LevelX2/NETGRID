@@ -7,6 +7,10 @@ import type {
   Side,
 } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
+import {
+  canPayMaintenanceEntryCost,
+  payMaintenanceEntryCost,
+} from "../mechanics/maintenance-state";
 import type {
   ActivatedCardAbilityImplementation,
   CardAbilityCostImplementation,
@@ -23,7 +27,8 @@ export function assertActivatedCostAmount(
 }
 
 export function activatedAbilityLegalActionCosts(
-  ability: ActivatedCardAbilityImplementation,
+  ability: Pick<ActivatedCardAbilityImplementation, "costs">,
+  sourceCardId?: CardInstanceId,
 ): LegalAction["costs"] {
   let clicks = 0;
   let credits = 0;
@@ -51,6 +56,11 @@ export function activatedAbilityLegalActionCosts(
         throw new Error(
           "Activated CardImplementation tap_source cost amount must be 1.",
         );
+    } else if (cost.kind === "enter_maintenance") {
+      if (cost.amount !== 1)
+        throw new Error(
+          "Activated maintenance cost must be exactly one source shutdown.",
+        );
     } else if (cost.kind === "corp_random_discard_hq") {
       if (cost.amount <= 0)
         throw new Error(
@@ -75,14 +85,24 @@ export function activatedAbilityLegalActionCosts(
       );
     }
   }
-  return clicks > 0 || credits > 0
-    ? [
-        {
-          ...(clicks > 0 ? { clicks } : {}),
-          ...(credits > 0 ? { credits } : {}),
-        },
-      ]
-    : [];
+  const costs: LegalAction["costs"] =
+    clicks > 0 || credits > 0
+      ? [
+          {
+            ...(clicks > 0 ? { clicks } : {}),
+            ...(credits > 0 ? { credits } : {}),
+          },
+        ]
+      : [];
+  const maintenanceCosts = ability.costs.filter(
+    (cost) => cost.kind === "enter_maintenance",
+  );
+  if (maintenanceCosts.length) {
+    if (maintenanceCosts.length !== 1 || !sourceCardId)
+      throw new Error("Activated maintenance cost requires one exact source.");
+    costs.push({ maintenanceSourceCardId: sourceCardId });
+  }
+  return costs;
 }
 
 function corpPurgeableRunnerVirusCounterCostsForActivatedAbility(
@@ -150,7 +170,15 @@ function preflightPurgeableVirusCounterCosts(
 export function creditCostForActivatedAbility(
   ability: ActivatedCardAbilityImplementation,
 ): number {
-  return activatedAbilityLegalActionCosts(ability)[0]?.credits ?? 0;
+  return ability.costs
+    .filter((cost) => cost.kind === "credit")
+    .reduce((sum, cost) => sum + assertActivatedCostAmount(cost), 0);
+}
+
+export function hasMaintenanceSourceCostForActivatedAbility(
+  ability: ActivatedCardAbilityImplementation,
+): boolean {
+  return ability.costs.some((cost) => cost.kind === "enter_maintenance");
 }
 
 export function advancementCounterCostForActivatedAbility(
@@ -207,11 +235,19 @@ export function validateActivatedAbilityCosts(
   ability: ActivatedCardAbilityImplementation,
   legalAction: LegalAction,
 ): void {
-  const expectedCosts = activatedAbilityLegalActionCosts(ability);
+  const expectedCosts = activatedAbilityLegalActionCosts(
+    ability,
+    legalAction.source as CardInstanceId,
+  );
   const expectedFirst = expectedCosts[0] ?? {};
   const actualFirst = legalAction.costs[0] ?? {};
   if (
     legalAction.costs.length !== expectedCosts.length ||
+    expectedCosts.some(
+      (cost, index) =>
+        cost.maintenanceSourceCardId !==
+        legalAction.costs[index]?.maintenanceSourceCardId,
+    ) ||
     (actualFirst.clicks ?? 0) !== (expectedFirst.clicks ?? 0) ||
     (actualFirst.credits ?? 0) !== (expectedFirst.credits ?? 0)
   )
@@ -224,10 +260,16 @@ export function canPayActivatedCardImplementationCosts(
   cardId: CardInstanceId,
   ability: ActivatedCardAbilityImplementation,
 ): boolean {
-  const legalCosts = activatedAbilityLegalActionCosts(ability);
+  const legalCosts = activatedAbilityLegalActionCosts(ability, cardId);
   const clicks = legalCosts[0]?.clicks ?? 0;
   const credits = legalCosts[0]?.credits ?? 0;
   if ((side === "corp" ? state.corp.clicks : state.runner.clicks) < clicks)
+    return false;
+  if (
+    hasMaintenanceSourceCostForActivatedAbility(ability) &&
+    (state.cardInstances[cardId]?.controller !== side ||
+      !canPayMaintenanceEntryCost(state, cardId))
+  )
     return false;
   const corpReservedInstallRezCredits = Math.max(
     0,
@@ -298,6 +340,11 @@ export function payActivatedCardImplementationCosts(
   ability: ActivatedCardAbilityImplementation,
 ): Record<string, string | number | boolean> {
   const publicPayload: Record<string, string | number | boolean> = {};
+  if (
+    hasMaintenanceSourceCostForActivatedAbility(ability) &&
+    !canPayActivatedCardImplementationCosts(state, side, cardId, ability)
+  )
+    throw new Error("maintenance_activation_cost_not_payable");
   const virusCounterCosts =
     corpPurgeableRunnerVirusCounterCostsForActivatedAbility(ability);
   const virusCounterPayment = preflightPurgeableVirusCounterCosts(
@@ -306,13 +353,18 @@ export function payActivatedCardImplementationCosts(
   );
   if (virusCounterCosts.length > 0 && virusCounterPayment === undefined)
     throw new Error("Die Korp hat nicht genug zentrale Virus-Counter.");
-  const legalCosts = activatedAbilityLegalActionCosts(ability);
+  const legalCosts = activatedAbilityLegalActionCosts(ability, cardId);
   const clicks = legalCosts[0]?.clicks ?? 0;
   const creditCost = legalCosts[0]?.credits ?? 0;
   for (let spentClicks = 0; spentClicks < clicks; spentClicks += 1) {
     deps.spendClick(state, side);
   }
   if (creditCost > 0) deps.spendCredits(state, side, creditCost);
+  if (hasMaintenanceSourceCostForActivatedAbility(ability)) {
+    payMaintenanceEntryCost(state, cardId);
+    publicPayload.cardImplementationMaintenanceSourceCost = true;
+    publicPayload.maintenanceSourceCardId = cardId;
+  }
   const advancementCounterCost =
     advancementCounterCostForActivatedAbility(ability);
   if (advancementCounterCost > 0) {

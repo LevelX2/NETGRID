@@ -36,6 +36,7 @@ export type RunFortTriggerExecutionHost = {
     resolveFullyBrokenPassedIceDerez?: (legalAction: LegalAction) => void;
     resolveFullyBrokenPassedIceTrash: (legalAction: LegalAction) => void;
     resolveFortPassAdvancementWindow: (legalAction: LegalAction) => void;
+    resolvePostPassOtherFortIceMove: (legalAction: LegalAction) => void;
     resolveStartRunIceRepositionWindow: (legalAction: LegalAction) => void;
     resolveApproachIceExposeAbility: (legalAction: LegalAction) => void;
     resolveApproachIceExposeViewingDecision: (legalAction: LegalAction) => void;
@@ -53,6 +54,14 @@ export function handleRunFortTriggerExecution(
   legalAction: LegalAction,
 ): RunFortTriggerExecutionResult {
   if (legalAction.type !== "trigger_ability") return { handled: false };
+
+  if (
+    legalAction.payload?.fortRunWindowAbility ===
+    "move_rezzed_ice_from_other_fort_to_innermost"
+  ) {
+    host.run.resolvePostPassOtherFortIceMove(legalAction);
+    return handled(legalAction);
+  }
 
   if (host.run.resolveSuccessfulRunFollowupAbility(legalAction).handled)
     return handled(legalAction);

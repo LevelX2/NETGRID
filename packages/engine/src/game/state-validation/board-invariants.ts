@@ -2,7 +2,7 @@ import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
 import { corpServerIdsAreCanonicalAndUnique } from "../state/remote-server-id";
 
-import { isInstalledCorpRoot } from "../state/maintenance-state";
+import { isInstalledMaintenanceSource } from "../state/maintenance-state";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
 export function validateCardPlacement(
@@ -54,9 +54,7 @@ export function validateCardPlacement(
     if (
       instance.maintenance !== undefined &&
       (instance.maintenance !== true ||
-        !isInstalledCorpRoot(state, id) ||
-        instance.owner !== "corp" ||
-        instance.controller !== "corp" ||
+        !isInstalledMaintenanceSource(state, id) ||
         !cardImplementationForDefinitionId(instance.definitionId)?.maintenance)
     )
       errors.push(`CardInstance ${id} has invalid maintenance state.`);

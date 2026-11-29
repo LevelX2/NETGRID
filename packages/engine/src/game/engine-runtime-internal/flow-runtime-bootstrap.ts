@@ -1,3 +1,4 @@
+import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import * as runtimePorts from "./runtime-port-bindings";
 import {
@@ -42,7 +43,11 @@ import {
   setCardCounter,
   spendCardCounter,
 } from "../state/turn-flags-counters";
-import { cleanupEmptyRemotes, ensureSpecialZones, removeFromAllZones } from "../state/zone-mutation";
+import {
+  cleanupEmptyRemotes,
+  ensureSpecialZones,
+  removeFromAllZones,
+} from "../state/zone-mutation";
 import { configureEventContextHostComposition } from "../events/event-context-hosts";
 import { BAD_PUBLICITY_LOSS_THRESHOLD } from "../win-conditions";
 import {
@@ -648,37 +653,6 @@ export function configureFlowRuntimeBootstrap() {
     return visit(0, []);
   }
 
-  function spendCorpRunTemporaryCreditsForCurrentRunCost(
-    state: GameState,
-    amount: number,
-  ): void {
-    if (amount <= 0) return;
-    if (!state.run) throw new Error("Run-Kosten brauchen einen laufenden Run.");
-    const installRezReserved = Math.max(
-      0,
-      Math.floor(state.corpTemporaryInstallRezCredits?.remaining ?? 0),
-    );
-    const spendableCorpCredits = Math.max(
-      0,
-      state.corp.credits - installRezReserved,
-    );
-    if (spendableCorpCredits < amount)
-      throw new Error("Die Korp kann die Run-Kosten nicht bezahlen.");
-    const runTemporarySpend = Math.min(
-      amount,
-      Math.max(
-        0,
-        Math.floor(state.run.corpRunTemporaryCredits?.remaining ?? 0),
-      ),
-    );
-    if (runTemporarySpend > 0 && state.run.corpRunTemporaryCredits)
-      state.run.corpRunTemporaryCredits.remaining = Math.max(
-        0,
-        state.run.corpRunTemporaryCredits.remaining - runTemporarySpend,
-      );
-    state.corp.credits -= amount;
-  }
-
   function resolveTestSpinRunEnd(
     state: GameState,
     run: NonNullable<GameState["run"]>,
@@ -709,10 +683,7 @@ export function configureFlowRuntimeBootstrap() {
         rezzed: false,
         zone: { side: "runner", zone: "stack" },
       };
-      runtimePorts.shuffleRunnerStack(
-        state,
-        [37, run.runId, pending.cardId],
-      );
+      runtimePorts.shuffleRunnerStack(state, [37, run.runId, pending.cardId]);
       if (legalAction) {
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
