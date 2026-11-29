@@ -265,7 +265,7 @@ export type ActionSlotDisplay = {
 export type AiPacingTriggerMode = "fast" | "paced" | "manual";
 
 export type CostChipView = {
-  kind: "action" | "credit";
+  kind: "action" | "credit" | "maintenance";
   amount: number;
   label: string;
 };
@@ -2492,6 +2492,7 @@ function accessedAgendaTitleFromStealActionLabel(label: string): string | null {
 export function actionCostChips(
   action: Pick<LegalAction, "costs"> &
     Partial<Pick<LegalAction, "type" | "payload">>,
+  locale: AppLocale | string = "de",
 ): CostChipView[] {
   if (isSelfModifyingCodeAction(action)) return [];
   const totals = action.costs.reduce<{ clicks: number; credits: number }>(
@@ -2515,6 +2516,26 @@ export function actionCostChips(
       kind: "credit",
       amount: totals.credits,
       label: `${totals.credits} ${totals.credits === 1 ? "Credit" : "Credits"}`,
+    });
+  }
+  const maintenanceSources = new Set(
+    action.costs.flatMap((cost) =>
+      cost.maintenanceSourceCardId !== undefined
+        ? [cost.maintenanceSourceCardId]
+        : [],
+    ),
+  );
+  if (maintenanceSources.size > 0) {
+    chips.push({
+      kind: "maintenance",
+      amount: maintenanceSources.size,
+      label: actionPresentationText(
+        locale,
+        maintenanceSources.size === 1
+          ? "costSourceMaintenance"
+          : "costSourcesMaintenance",
+        { count: maintenanceSources.size },
+      ),
     });
   }
   return chips;
