@@ -604,6 +604,7 @@ function defenseCandidates(
       signal.phase === "resolve_rez_or_trash" ||
       signal.phase === "resolve_program_trash" ||
       signal.phase === "resolve_subroutine_mode" ||
+      signal.phase === "resolve_scored_ice_install" ||
       signal.phase === "resolve_hardware_trash") &&
     signal.choiceResolution
   ) {
@@ -1424,7 +1425,10 @@ function selectedDirectDefenseRoute(
   const terminalStealBlock = signals.find(
     (signal) => signal.blocksCurrentTerminalSteal === true,
   );
-  if (terminalStealBlock && exactRezRoutes[0]?.projection.effect !== "satisfied") {
+  if (
+    terminalStealBlock &&
+    exactRezRoutes[0]?.projection.effect !== "satisfied"
+  ) {
     const taxRez = defenseCandidates(context, terminalStealBlock);
     if (taxRez.length > 0) return taxRez;
   }

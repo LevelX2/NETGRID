@@ -1116,6 +1116,12 @@ export function runnerDevelopmentSearchChoiceBinding(
           option.card === undefined,
       )
     : undefined;
+  const optionalNonbreakerSearch =
+    programCommitment !== undefined &&
+    choice.cardSearchPresentation?.selectableFilter ===
+      "non_icebreaker_program" &&
+    choice.minSelections === 0 &&
+    choice.maxSelections === 1;
   const matchingTargetOptions =
     typeof recoveryCommitment?.targetCardInstanceId === "string"
       ? choice.options.filter(
@@ -1157,13 +1163,18 @@ export function runnerDevelopmentSearchChoiceBinding(
     choice.kind === "select_cards" &&
     (partialProfile
       ? choice.minSelections === 0
-      : choice.minSelections === 1 && choice.maxSelections === 1) &&
+      : optionalNonbreakerSearch ||
+        (choice.minSelections === 1 && choice.maxSelections === 1)) &&
     action.side === "runner" &&
     action.type === "resolve_choice" &&
     action.expiresAtStateVersion === input.playerView.stateVersion &&
     (programCommitment === undefined ||
       choice.cardSearchPresentation?.selectableFilter ===
-        (partialProfile ? "matching_cards" : "program")) &&
+        (partialProfile
+          ? "matching_cards"
+          : optionalNonbreakerSearch
+            ? "non_icebreaker_program"
+            : "program")) &&
     (recoveryCommitment === undefined ||
       (choice.cardSearchPresentation?.sourceZone === "heap" &&
         choice.cardSearchPresentation.destination === "grip" &&

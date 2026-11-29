@@ -882,3 +882,32 @@ function mechanicalRecordsByKind(
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
+
+/** A normal paid operation; eligibility and targets are certified by the Engine. */
+export function corpFaceupResourceTrashOperationProfile(
+  definitionId: number | undefined,
+) {
+  const card = planningCard(definitionId);
+  const utility = card?.engine.corpUtility;
+  if (
+    card?.side !== "corp" ||
+    card.cardType !== "operation" ||
+    utility?.kind !== "trash_runner_resources" ||
+    utility.faceupOnly !== true ||
+    utility.min !== 1 ||
+    utility.max !== 1 ||
+    utility.selectionOrdering !== "unordered" ||
+    utility.visibility !== "public" ||
+    !Number.isSafeInteger(utility.minimumFaceupResources) ||
+    utility.minimumFaceupResources < 1
+  )
+    return undefined;
+  return {
+    capabilityKey: utility.capabilityKey,
+    sourceCapabilityId: canonicalCapabilityId(
+      card.cardDefinitionId,
+      utility.capabilityKey,
+    ),
+    minimumFaceupResources: utility.minimumFaceupResources,
+  };
+}

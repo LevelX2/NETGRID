@@ -6,6 +6,7 @@ import type {
   RunId,
   ServerId,
 } from "@netgrid/shared";
+import { isInstalledRunnerCard } from "../mechanics/maintenance-state";
 
 export type EncounterIceStrengthBinding = {
   runId: RunId;
@@ -55,8 +56,21 @@ function currentTarget(
 export function currentEncounterIceStrengthTarget(
   state: GameState,
   sourceId: CardInstanceId,
+  targetMode:
+    | "encountered_ice_on_source_fort"
+    | "encountered_ice" = "encountered_ice_on_source_fort",
 ): EncounterIceStrengthBinding | undefined {
   const source = state.cardInstances[sourceId];
+  if (targetMode === "encountered_ice") {
+    if (
+      source?.controller !== "runner" ||
+      source.maintenance ||
+      !isInstalledRunnerCard(state, sourceId) ||
+      state.run?.position.kind !== "ice"
+    )
+      return undefined;
+    return currentTarget(state, state.run.position.serverId);
+  }
   if (
     !source?.rezzed ||
     source.controller !== "corp" ||
@@ -79,8 +93,15 @@ export function validateEncounterIceStrengthAction(
   state: GameState,
   action: LegalAction,
   sourceId: CardInstanceId,
+  targetMode:
+    | "encountered_ice_on_source_fort"
+    | "encountered_ice" = "encountered_ice_on_source_fort",
 ): EncounterIceStrengthBinding {
-  const binding = currentEncounterIceStrengthTarget(state, sourceId);
+  const binding = currentEncounterIceStrengthTarget(
+    state,
+    sourceId,
+    targetMode,
+  );
   if (
     !binding ||
     action.payload?.targetCardId !== binding.targetIceId ||
@@ -116,11 +137,11 @@ export function addEncounterIceStrengthBonus(
     );
   if (
     !Number.isSafeInteger(amount) ||
-    amount <= 0 ||
+    amount === 0 ||
     state.cardInstances[sourceId]?.definitionId !== sourceDefinitionId
   )
     throw new Error(
-      "Encounter-Stärkebonus benötigt eine gebundene Quelle und einen positiven ganzzahligen Betrag.",
+      "Encounter-Stärkeänderung benötigt eine gebundene Quelle und einen ganzzahligen Betrag ungleich null.",
     );
   const run = state.run!;
   run.encounterIceStrengthBonuses = [
@@ -151,7 +172,7 @@ export function encounterIceStrengthBonusFor(
       record.targetIceId !== iceId ||
       record.expires !== "encounter_end" ||
       !Number.isSafeInteger(record.amount) ||
-      record.amount <= 0 ||
+      record.amount === 0 ||
       !Number.isSafeInteger(record.activationStateVersion) ||
       record.activationStateVersion > state.stateVersion
     )

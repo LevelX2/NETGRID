@@ -8,7 +8,16 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { CARD_VIRUS_COUNTER_TYPES } from "@netgrid/shared";
+import {
+  onPlayAbilityBindingForDefinition,
+  onPlayAbilityBindingPayload,
+} from "../../ability-engine/card-capability-binding";
 import { corpIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
+import {
+  maintenanceRepairSelections,
+  quoteMaintenanceRepairTargets,
+  resolveMaintenanceRepairSelection,
+} from "../../mechanics/maintenance-repair";
 import type {
   CardCorpUtilityImplementation,
   CardEffectImplementation,
@@ -151,11 +160,12 @@ export type CorpOperationResolutionHost = {
   operations: {
     hardwareTrashByCounterEligibleHardwareIds: () => CardInstanceId[];
     resolveHardwareTrashByCounterOperation: (legalAction: LegalAction) => void;
-    resolveTaggedRunnerResourceMultiTrashOperation: (
+    resolveRunnerResourceMultiTrashOperation: (
       legalAction: LegalAction,
       minimumTargets: number,
       maximumTargets: number,
       selectionOrdering: "ordered" | "unordered",
+      faceupOnly?: true,
     ) => void;
   };
   cardImplementation: {
@@ -213,6 +223,25 @@ export function resolveCorpOperation(
   legalAction: LegalAction,
 ): void {
   if (hasPrintedCostOnPlayCardImplementation(definition)) {
+    const repair = onPlayCardImplementationEffects(definition).find(
+      (e) => e.kind === "repair_maintained_cards",
+    );
+    if (repair?.kind === "repair_maintained_cards") {
+      const source = sourceCardIdFromAction(legalAction),
+        target = legalAction.payload?.targetCardId;
+      if (repair.maxTargets !== 1 || typeof target !== "string")
+        throw Error("operation_repair_target_binding_invalid");
+      const selection = quoteMaintenanceRepairTargets(
+        host.state,
+        "corp",
+        source,
+        repair,
+        [target],
+      );
+      if (!selection) throw Error("operation_repair_target_unavailable");
+      resolveMaintenanceRepairSelection(host.state, repair, selection);
+      return;
+    }
     host.cardImplementation.executeOnPlayAbility(
       legalAction,
       definition,
@@ -289,6 +318,17 @@ export function canPlayCorpUtilityOperation(
       return host.corp.runnerStoleAgendaLastTurn();
     case "trash_runner_resources_if_tagged":
       return host.state.runner.tags > 0;
+    case "trash_runner_resources":
+      return (
+        host.state.runner.rig.resources.filter((id) => {
+          const instance = host.state.cardInstances[id];
+          return (
+            instance?.controller === "runner" &&
+            instance.faceup &&
+            definitionFor(host.state, id).type === "resource"
+          );
+        }).length >= utility.minimumFaceupResources
+      );
     case "installed_hardware_trash_by_counter": {
       const playCost = playCostForDefinition(_definition);
       if (playCost.kind !== "variable_x") return false;
@@ -489,17 +529,22 @@ export function resolveCorpUtilityOperation(
       };
       return;
     }
+    case "trash_runner_resources":
     case "trash_runner_resources_if_tagged": {
-      host.runner.requireRunnerTagged();
-      host.operations.resolveTaggedRunnerResourceMultiTrashOperation(
+      if (utility.kind === "trash_runner_resources_if_tagged")
+        host.runner.requireRunnerTagged();
+      host.operations.resolveRunnerResourceMultiTrashOperation(
         legalAction,
         utility.min,
         utility.max,
         utility.selectionOrdering,
+        ...(utility.kind === "trash_runner_resources"
+          ? ([utility.faceupOnly] as const)
+          : []),
       );
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
-        v1951CorpUtilityAbility: "trash_runner_resources_if_tagged",
+        v1951CorpUtilityAbility: utility.kind,
       };
       return;
     }
@@ -576,7 +621,29 @@ export function onPlayCardImplementationAdditionalOperationCost(
 export function onPlayCardImplementationVariableOperationCreditCostForAction(
   definition: CardDefinition,
   legalAction: LegalAction,
+  state: GameState,
 ): number | undefined {
+  const repair = onPlayCardImplementationEffects(definition).find(
+    (e) => e.kind === "repair_maintained_cards",
+  );
+  if (repair?.kind === "repair_maintained_cards") {
+    const target = legalAction.payload?.targetCardId;
+    if (repair.maxTargets !== 1 || typeof target !== "string")
+      throw Error("operation_repair_target_binding_invalid");
+    const selection = quoteMaintenanceRepairTargets(
+      state,
+      "corp",
+      sourceCardIdFromAction(legalAction),
+      repair,
+      [target],
+    );
+    if (!selection) throw Error("operation_repair_target_unavailable");
+    return (
+      fixedPlayCostCredits(definition) +
+      onPlayCardImplementationAdditionalOperationCost(definition) +
+      selection.creditCost
+    );
+  }
   const freeRezEffect = onPlayCardImplementationEffects(definition).find(
     (effect) => effect.kind === "free_rez_installed_ice_with_counters",
   );
@@ -694,6 +761,44 @@ export function cardImplementationOperationLegalActions(
   if (host.state.corp.clicks < clickCost) return [];
   const additionalCost =
     onPlayCardImplementationAdditionalOperationCost(definition);
+  const repair = onPlayCardImplementationEffects(definition).find(
+    (e) => e.kind === "repair_maintained_cards",
+  );
+  if (repair?.kind === "repair_maintained_cards") {
+    if (repair.maxTargets !== 1)
+      throw Error("operation_repair_multiplicity_unsupported");
+    const binding = onPlayAbilityBindingForDefinition(definition);
+    if (!binding) throw Error("operation_repair_capability_missing");
+    const normalCredits = fixedPlayCostCredits(definition) + additionalCost;
+    return maintenanceRepairSelections(host.state, "corp", cardId, repair)
+      .filter(
+        (q) =>
+          normalCredits + q.creditCost <=
+          corpGeneralCreditAvailability(host.state),
+      )
+      .map((q) => {
+        const action = host.actions.buildLegalAction(
+          host.state,
+          "corp",
+          "play_operation",
+          `${definition.title}: ${definitionFor(host.state, q.targets[0]!.cardInstanceId).title} reparieren`,
+          cardId,
+          [{ clicks: clickCost, credits: normalCredits + q.creditCost }],
+          {
+            ...onPlayAbilityBindingPayload(binding),
+            cardId,
+            targetCardId: q.targets[0]!.cardInstanceId,
+            cardImplementationEffectKind: "repair_maintained_cards",
+            maintenanceRepairCredits: q.creditCost,
+          },
+        );
+        action.abilityRef = {
+          sourceCardInstanceId: cardId,
+          sourceAbilityId: binding.sourceAbilityId,
+        };
+        return action;
+      });
+  }
   const reducedRezEffect = onPlayCardImplementationEffects(definition).find(
     (effect) => effect.kind === "rez_installed_ice_with_credit_reduction",
   );
@@ -936,6 +1041,22 @@ function onPlayCardImplementationChoicesAreAvailable(
   definition: CardDefinition,
 ): boolean {
   for (const effect of onPlayCardImplementationEffects(definition)) {
+    if (effect.kind === "repair_maintained_cards") {
+      const source = host.state.corp.hq.find(
+        (id) => definitionFor(host.state, id).id === definition.id,
+      );
+      if (
+        !source ||
+        !maintenanceRepairSelections(host.state, "corp", source, effect).some(
+          (q) =>
+            q.creditCost +
+              fixedPlayCostCredits(definition) +
+              onPlayCardImplementationAdditionalOperationCost(definition) <=
+            corpGeneralCreditAvailability(host.state),
+        )
+      )
+        return false;
+    }
     if (
       effect.kind === "distribute_advancement_counters" &&
       host.board.advancementDistributionOptions(

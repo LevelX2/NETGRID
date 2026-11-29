@@ -48,6 +48,16 @@ export function runnerDevelopmentSearchTargetIsExecutable(
       "A development search requires known nonnegative source and available credits.",
     );
   }
+  const filter = action!.payload?.cardImplementationSearchFilter;
+  if (filter === "non_icebreaker_program") {
+    const target = planningCardFactsByDefinitionId(targetDefinitionId);
+    if (
+      !target ||
+      target.type !== "program" ||
+      target.subtypes.includes("icebreaker")
+    )
+      return false;
+  }
   const installEffects = candidate.functionalEffects!.filter(
     (effect) =>
       effect.kind === "install" &&

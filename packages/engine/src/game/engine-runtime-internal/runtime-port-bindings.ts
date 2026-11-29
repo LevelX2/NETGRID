@@ -70,7 +70,7 @@ export let hardwareTrashByCounterEligibleHardwareIds: RuntimePortGroups["corpRun
 export let hardwareTrashByCounterLegalActions: RuntimePortGroups["corpRuntimeResolvers"]["hardwareTrashByCounterLegalActions"];
 export let hardwareTrashByCounterTrashCountFromPayload: RuntimePortGroups["corpRuntimeResolvers"]["hardwareTrashByCounterTrashCountFromPayload"];
 export let resolveHardwareTrashByCounterOperation: RuntimePortGroups["corpRuntimeResolvers"]["resolveHardwareTrashByCounterOperation"];
-export let resolveTaggedRunnerResourceMultiTrashOperation: RuntimePortGroups["corpRuntimeResolvers"]["resolveTaggedRunnerResourceMultiTrashOperation"];
+export let resolveRunnerResourceMultiTrashOperation: RuntimePortGroups["corpRuntimeResolvers"]["resolveRunnerResourceMultiTrashOperation"];
 export let startRunnerInstalledMultiTrashChoice: RuntimePortGroups["corpRuntimeResolvers"]["startRunnerInstalledMultiTrashChoice"];
 export let resolveRunnerInstalledMultiTrashChoice: RuntimePortGroups["corpRuntimeResolvers"]["resolveRunnerInstalledMultiTrashChoice"];
 export let advancementPlacementLegalActions: RuntimePortGroups["corpRuntimeResolvers"]["advancementPlacementLegalActions"];
@@ -377,6 +377,7 @@ export let runnerProgramUsesMemory: RuntimePortGroups["lifecycleRuntime"]["runne
 export let trashRunnerInstalledCardToHeap: RuntimePortGroups["lifecycleRuntime"]["trashRunnerInstalledCardToHeap"];
 export let trashRunnerInstalledCardsToHeapBatch: RuntimePortGroups["lifecycleRuntime"]["trashRunnerInstalledCardsToHeapBatch"];
 export let returnRunnerInstalledCardToGrip: RuntimePortGroups["lifecycleRuntime"]["returnRunnerInstalledCardToGrip"];
+export let removeRunnerInstalledCardFromGame: RuntimePortGroups["lifecycleRuntime"]["removeRunnerInstalledCardFromGame"];
 export let returnRunnerInstalledProgramsToGripForAccess: RuntimePortGroups["lifecycleRuntime"]["returnRunnerInstalledProgramsToGripForAccess"];
 export let trashCorpInstalledCardToArchives: RuntimePortGroups["lifecycleRuntime"]["trashCorpInstalledCardToArchives"];
 export let cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay: RuntimePortGroups["lifecycleRuntime"]["cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay"];
@@ -546,8 +547,8 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.corpRuntimeResolvers.hardwareTrashByCounterTrashCountFromPayload;
   resolveHardwareTrashByCounterOperation =
     ports.corpRuntimeResolvers.resolveHardwareTrashByCounterOperation;
-  resolveTaggedRunnerResourceMultiTrashOperation =
-    ports.corpRuntimeResolvers.resolveTaggedRunnerResourceMultiTrashOperation;
+  resolveRunnerResourceMultiTrashOperation =
+    ports.corpRuntimeResolvers.resolveRunnerResourceMultiTrashOperation;
   startRunnerInstalledMultiTrashChoice =
     ports.corpRuntimeResolvers.startRunnerInstalledMultiTrashChoice;
   resolveRunnerInstalledMultiTrashChoice =
@@ -1092,6 +1093,7 @@ export function installRuntimePortBindings(ports: RuntimePortGroups): void {
     ports.lifecycleRuntime.trashRunnerInstalledCardsToHeapBatch;
   returnRunnerInstalledCardToGrip =
     ports.lifecycleRuntime.returnRunnerInstalledCardToGrip;
+  removeRunnerInstalledCardFromGame = ports.lifecycleRuntime.removeRunnerInstalledCardFromGame;
   returnRunnerInstalledProgramsToGripForAccess =
     ports.lifecycleRuntime.returnRunnerInstalledProgramsToGripForAccess;
   trashCorpInstalledCardToArchives =

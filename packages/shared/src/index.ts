@@ -1,3 +1,4 @@
+export type { RunnerEncounterIceStrengthQuote } from "./runner-encounter-ice-strength-quote";
 import type { DamageRandomSource } from "./damage-random-source";
 export * from "./random-purpose";
 import type { RandomDrawRecord, RandomPurposeCode } from "./random-purpose";
@@ -1242,10 +1243,18 @@ export type StackSearchResolution = {
   publicRevealKind?: string;
 };
 
+export type CardToGripSearchFilter =
+  | "program"
+  | "non_icebreaker_program"
+  | "faceup_program"
+  | "any_card";
+
 export type CardSearchPresentation = StackSearchResolution & {
   sourceZone: "stack" | "heap";
   selectableFilter:
     | "program"
+    | "non_icebreaker_program"
+    | "faceup_program"
     | "any_card"
     | "event"
     | "resource"
@@ -1266,6 +1275,10 @@ export type VisibleChoiceOption = ChoiceOption & {
 };
 
 export type ChoiceRequest = {
+  corpScoredIceInstall?: {
+    remaining: number;
+    usedServerIds: Exclude<ServerId, "new_remote">[];
+  };
   corpIceRezPayment?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
   /** Server-owned receipt: a paid mode survives the source's maintenance. */
   printedSubroutineResolution?: {
@@ -2668,10 +2681,12 @@ export type GameState = {
     sourceDefinitionId: CardDefinitionId;
     effectKind:
       | "trash_runner_resources_if_tagged"
+      | "trash_runner_resources"
       | "installed_hardware_trash_by_counter"
       | "access_hardware_trash_by_advancement"
       | "access_program_trash_by_advancement"
       | "access_daemon_trash";
+    faceupOnly?: true;
     targetCardType: "resource" | "hardware" | "program" | "daemon";
     minimumTargets: number;
     maximumTargets: number;
@@ -2982,6 +2997,7 @@ export type RunnerProgramSwapQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
@@ -3785,6 +3801,8 @@ export type VisibleEffectiveIceRunQuote = {
   iceInstanceId: CardInstanceId;
   iceDefinitionId: CardDefinitionId;
   effectiveStrength: number;
+  /** Public current fort geometry; unrezzed and maintained outer ICE still count. */
+  outerIceCount?: number;
   /** Public current-board strength with encounter-only modifiers applied; no lifecycle simulation. */
   encounterStrength?: number;
   subroutines: VisibleEffectiveSubroutine[];

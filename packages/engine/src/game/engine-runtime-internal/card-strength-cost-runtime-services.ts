@@ -1,6 +1,11 @@
 import { type CardInstanceId, type GameState } from "@netgrid/shared";
 import { corpServerIdForInstalledCard } from "../payment";
-import { definitionFor, mustInstance, mustRun, scoredCorpAgendaIds } from "../state/card-server-lookup";
+import {
+  definitionFor,
+  mustInstance,
+  mustRun,
+  scoredCorpAgendaIds,
+} from "../state/card-server-lookup";
 import { cardCounter } from "../state/turn-flags-counters";
 import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-subroutine-cost-modifiers";
 import { iceStrengthModifierBonusFor } from "../../ability-engine/ice-strength-modifiers";
@@ -64,7 +69,7 @@ export function createCardStrengthCostRuntimeServices(
       runtime.relativeIceStrengthBonusFor(state, iceId) +
       runEncounterBonus -
       pattelsReduction;
-    return Math.max(0, total);
+    return total;
   }
 
   function runRemainderStrengthBonusForBreaker(
@@ -119,9 +124,10 @@ export function createCardStrengthCostRuntimeServices(
     const encounteredIceId = run.encounteredIceId;
     if (!encounteredIceId)
       throw new Error("Break-Subroutine-Kosten brauchen ein encountered ICE.");
-    const legacyRunAdditionalCost = runBreakSubroutineAdditionalCost(run);
+    const legacyRunAdditionalCost =
+      runBreakSubroutineAdditionalCost(run) * subroutineCount;
     const runnerHardwareAdditionalCost =
-      runnerHardwareBreakSubroutineAdditionalCost(state);
+      runnerHardwareBreakSubroutineAdditionalCost(state) * subroutineCount;
     const cardImplementationQuote = quoteBreakSubroutineCostModifiers(
       state,
       encounteredIceId,

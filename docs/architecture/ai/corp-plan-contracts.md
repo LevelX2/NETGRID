@@ -4342,3 +4342,14 @@ weder ausführbar ist noch einen aktuellen Same-Turn-Abschluss besitzt.
 Erreichbare, lediglich noch zu finanzierende oder zu schützende Linien und
 aktuelle Abschlüsse behalten ihren bestehenden Anspruch. Der Punish-Owner
 kann dadurch seine tatsächlich veröffentlichte Installationspräferenz nutzen.
+
+## Öffentliche Ressourcenentfernung ohne Tagbedingung
+
+Eine aktuell legale bezahlte Operation mit dem kanonischen Vertrag
+`trash_runner_resources` gehört zum vorhandenen `corp.punish_campaign`.
+Die Engine zertifiziert Mindestzahl und Spielkosten; der Owner bindet die
+aktuelle HQ-Quellinstanz, ohne Tags zu erfinden. Die anschließende öffentliche
+Rules-Choice verwendet ausschließlich ihre aktuellen offenen Ressourcenoptionen
+und eine deterministische Bewertung gespeicherter Counter. Verdeckte
+Ressourcen werden weder gezählt noch als wählbare Ziele ergänzt. Bestehende
+Tag-Payoffs behalten ihre eigenen Bedingungen.

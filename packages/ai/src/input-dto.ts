@@ -1,4 +1,5 @@
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
+import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
@@ -385,6 +386,9 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "creditLoss",
   "targetCount",
   "cardImplementationSearchFilter",
+  "cardImplementationSearchTargetIds",
+  "cardImplementationOptionalSearch",
+  "cardImplementationRemoveSourceCost",
   "runActionKind",
   "runServerId",
   "runTargetChoiceRequired",
@@ -2940,6 +2944,17 @@ function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      const scoredInstallServerId = option.metadata?.targetServerId;
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source ===
+          `card_implementation.score_install_hq_ice_on_distinct_forts:${choice.sourceCardInstanceId}` &&
+        typeof scoredInstallServerId === "string" &&
+        (scoredInstallServerId === "new_remote" ||
+          servers.some((server) => server.id === scoredInstallServerId))
+      )
+        metadata = { ...metadata, targetServerId: scoredInstallServerId };
       const source = option.metadata?.traceCorpPaymentSource;
       const iceRezSource = option.metadata?.corpIceRezPaymentSource;
       if (iceRezPayment && iceRezSource) {
@@ -3542,6 +3557,7 @@ import {
 import { validateCorpIceRezReservePreparation } from "./actions/corp-ice-rez-reserve-preparation-facts";
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const encounterStrength = validateRunnerEncounterIceStrengthQuote(action);
   const reservePreparation = validateCorpIceRezReservePreparation(action);
   const iceRezPayment = validateCorpIceRezPaymentQuote(action);
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
@@ -3560,6 +3576,19 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
+    ...(encounterStrength
+      ? {
+          runnerEncounterIceStrengthQuote: {
+            ...encounterStrength,
+            projectedIce: sanitizeVisibleCardWithOptions(
+              encounterStrength.projectedIce,
+              { allowEncounteredIceRunQuote: true },
+            ),
+            projectedRig:
+              encounterStrength.projectedRig.map(sanitizeVisibleCard),
+          },
+        }
+      : {}),
     ...(reservePreparation
       ? { corpIceRezReservePreparationQuote: reservePreparation }
       : {}),

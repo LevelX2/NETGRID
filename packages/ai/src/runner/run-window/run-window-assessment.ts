@@ -16,7 +16,11 @@ import {
   pureEndRunEncounterPayment,
   pureEndRunEncounterEconomics,
 } from "./run-window-pure-etr-economics";
-import { type AiDecisionInput, type LegalAction, type VisibleCard } from "@netgrid/shared";
+import {
+  type AiDecisionInput,
+  type LegalAction,
+  type VisibleCard,
+} from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import {
@@ -102,6 +106,7 @@ import { runnerTargetHasTerminalContestThreat } from "../../runtime/runner-termi
 import { optionalDamageBreakContinuationPayments } from "./run-window-encounter-budget";
 import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
 import { runnerRunStrengthCurrentPumpSavings } from "./run-window-strength-preparation";
+import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import { runnerRunProgramSearchAssessment } from "./run-window-program-search";
 import {
   isRunnerRunWindowCandidate,
@@ -402,11 +407,16 @@ function unpaidTagEncounterKeepsKnownAccess(
   )
     return false;
   const subroutines = current.subroutines.filter((_, index) => open.has(index));
-  if (subroutines.some((subroutine) =>
-    subroutine.type !== "set_run_jack_out_lock" &&
-    !(subroutine.type === "initiate_trace" &&
-      subroutine.traceSuccessEffect?.type === "add_tag"),
-  ))
+  if (
+    subroutines.some(
+      (subroutine) =>
+        subroutine.type !== "set_run_jack_out_lock" &&
+        !(
+          subroutine.type === "initiate_trace" &&
+          subroutine.traceSuccessEffect?.type === "add_tag"
+        ),
+    )
+  )
     return false;
 
   const path = assessKnownRezzedIcePath(
@@ -663,8 +673,14 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
-  const preEncounterInstall = runnerPreEncounterInstallAssessment(input, action, runOrigin, payment =>
-    runnerRunRiskContractReassessment(input, runOrigin, payment)?.decision === "preserve_continuation");
+  const preEncounterInstall = runnerPreEncounterInstallAssessment(
+    input,
+    action,
+    runOrigin,
+    (payment) =>
+      runnerRunRiskContractReassessment(input, runOrigin, payment)?.decision ===
+      "preserve_continuation",
+  );
   if (preEncounterInstall) return preEncounterInstall;
   if (action.payload?.approachIceExposeViewDecision === "finish") {
     const binding = runOrigin?.exposeViewingContinuation;
@@ -926,6 +942,19 @@ function runnerRunWindowActionAssessment(
   const preparedProgramPayment = runOrigin?.runRiskContract
     ? preparedProgramEncounterPayment(input, action)
     : undefined;
+  const currentReduction = currentRunnerEncounterIceStrengthFacts(
+    input,
+    action,
+  );
+  const currentReductionPayment =
+    currentReduction && completeEncounterBreakerPayment(input, action);
+  if (currentReduction && !currentReductionPayment)
+    return {
+      admissible: false,
+      evidenceCodes: [
+        "runner_current_ice_reduction_has_no_proven_payment_improvement",
+      ],
+    };
   const supportedRunAction =
     preparedProgramPayment !== undefined ||
     accessAction ||
@@ -935,6 +964,7 @@ function runnerRunWindowActionAssessment(
     candidate.semanticActionType === "breaker.boost_strength" ||
     candidate.semanticActionType === "breaker.break_subroutine" ||
     postPassDerezAndEndRun !== undefined ||
+    currentReductionPayment !== undefined ||
     runnerRunRemainderStrengthBoostAction(input, candidate) !== undefined;
   if (!supportedRunAction) {
     return {
@@ -1204,7 +1234,8 @@ function runnerRunWindowActionAssessment(
   if (
     preparedProgramPayment &&
     !exclusion &&
-    (!pureEncounterEconomics || paidRunRisk?.decision !== "preserve_continuation")
+    (!pureEncounterEconomics ||
+      paidRunRisk?.decision !== "preserve_continuation")
   )
     return {
       admissible: false,
@@ -1527,8 +1558,13 @@ export function runnerExactRunWindowPhaseActionIds(
   const admissibleRunWindowCandidates = windowCandidates.filter(
     (candidate) => assessments[candidate.actionId]?.admissible === true,
   );
-  if (run.phase === "approach_ice" && input.legalActions.some(action => action.payload?.preEncounterInstallContinue === true))
-    return admissibleRunWindowCandidates.map(candidate => candidate.actionId);
+  if (
+    run.phase === "approach_ice" &&
+    input.legalActions.some(
+      (action) => action.payload?.preEncounterInstallContinue === true,
+    )
+  )
+    return admissibleRunWindowCandidates.map((candidate) => candidate.actionId);
   const fortToll = runnerFortPassTollWindow(input);
   if (fortToll) {
     const selected =
@@ -1581,6 +1617,11 @@ export function runnerExactRunWindowPhaseActionIds(
         (candidate) =>
           candidate.actionType === "pump_breaker" ||
           candidate.actionType === "break_subroutine" ||
+          (actionsById.get(candidate.actionId) !== undefined &&
+            currentRunnerEncounterIceStrengthFacts(
+              input,
+              actionsById.get(candidate.actionId)!,
+            ) !== undefined) ||
           actionsById.get(candidate.actionId)?.payload
             ?.delayedInstallCompletesPlainBreaker === true ||
           runnerRunRemainderStrengthBoostAction(
@@ -1659,9 +1700,7 @@ function runnerExactPayOrEndRunAccessRouteActionIds(
     )
     .map((action) => ({
       action,
-      indexes: parseSubroutineIndexes(
-        action.payOrEndRunSubroutineIndexes,
-      ),
+      indexes: parseSubroutineIndexes(action.payOrEndRunSubroutineIndexes),
       unbrokenSubroutineCount: Number(
         action.payload?.unbrokenSubroutineCount ?? 0,
       ),

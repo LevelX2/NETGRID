@@ -43,7 +43,10 @@ export function canResolveOnPlayCardImplementationAbility(
     if (effect.kind === "search_trash_to_grip")
       return deps.searchTrashToGripTargetCount(state, effect.filter) > 0;
     if (effect.kind === "search_stack_to_grip")
-      return deps.searchStackToGripTargetCount(state, effect.filter) > 0;
+      return (
+        effect.optional === true ||
+        deps.searchStackToGripTargetCount(state, effect.filter) > 0
+      );
     if (effect.kind === "move_top_trash_to_grip")
       return deps.topTrashToGripTargetCount(state) > 0;
     if (effect.kind === "search_stack_install")
@@ -143,7 +146,10 @@ export function canResolveActivatedCardImplementationAbility(
     if (effect.kind === "search_trash_to_grip")
       return deps.searchTrashToGripTargetCount(state, effect.filter) > 0;
     if (effect.kind === "search_stack_to_grip")
-      return deps.searchStackToGripTargetCount(state, effect.filter) > 0;
+      return (
+        effect.optional === true ||
+        deps.searchStackToGripTargetCount(state, effect.filter) > 0
+      );
     if (effect.kind === "move_top_trash_to_grip")
       return deps.topTrashToGripTargetCount(state) > 0;
     if (effect.kind === "move_top_hosted_program_to_grip")
@@ -193,7 +199,11 @@ export function canResolveActivatedCardImplementationAbility(
     if (effect.kind === "add_current_encounter_ice_strength")
       return (
         sourceCardId !== undefined &&
-        currentEncounterIceStrengthTarget(state, sourceCardId) !== undefined
+        currentEncounterIceStrengthTarget(
+          state,
+          sourceCardId,
+          effect.target,
+        ) !== undefined
       );
     if (effect.kind === "gain_credits_for_runner_trash_history")
       return (

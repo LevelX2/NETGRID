@@ -31,10 +31,7 @@ export function createLifecycleRuntime(
     const discarded: CardInstanceId[] = [];
     const limit = Math.min(Math.max(0, Math.floor(maxCount)), available.length);
     for (let index = 0; index < limit; index += 1) {
-      const value = deps.nextRandom(
-        state,
-        [...purposePrefix, index],
-      );
+      const value = deps.nextRandom(state, [...purposePrefix, index]);
       const selectedIndex = Math.floor(value * available.length);
       const cardId = deps.mustArrayValue(
         available,
@@ -308,6 +305,35 @@ export function createLifecycleRuntime(
     state: GameState,
     cardId: CardInstanceId,
   ): void {
+    moveRunnerInstalledCardToDestination(state, cardId, "grip");
+  }
+
+  function removeRunnerInstalledCardFromGame(
+    state: GameState,
+    cardId: CardInstanceId,
+    legalAction?: LegalAction,
+  ): void {
+    if (!deps.runnerInstalledCardIds(state).includes(cardId))
+      throw new Error("Die zu entfernende Quelle ist nicht mehr installiert.");
+    const definition = deps.definitionFor(state, cardId);
+    deps.executeCardImplementationLifecycleEffects(
+      deps.cardImplementationRuntimeDeps,
+      state,
+      legalAction,
+      definition,
+      cardId,
+      "on_leave_play",
+    );
+    for (const hostedId of deps.hostedCardsOn(state, cardId))
+      trashRunnerInstalledCardToHeap(state, hostedId, legalAction);
+    moveRunnerInstalledCardToDestination(state, cardId, "removed_from_game");
+  }
+
+  function moveRunnerInstalledCardToDestination(
+    state: GameState,
+    cardId: CardInstanceId,
+    destination: "grip" | "removed_from_game",
+  ): void {
     const definition = deps.definitionFor(state, cardId);
     if (!deps.runnerInstalledCardIds(state).includes(cardId)) return;
     const sourceInstance = deps.mustInstance(state.cardInstances, cardId);
@@ -319,8 +345,18 @@ export function createLifecycleRuntime(
       );
     }
     if (
-      state.runner.rig.programs.includes(cardId) &&
-      sourceInstance.installedAsRunnerProgram?.removeFromGameOnLeavePlay
+      definition.type === "hardware" &&
+      !deps.hasCardImplementationMemoryUnitModifier(definition) &&
+      (definition.memoryLimitBonus ?? 0) > 0
+    )
+      state.runner.memoryLimit = Math.max(
+        0,
+        state.runner.memoryLimit - (definition.memoryLimitBonus ?? 0),
+      );
+    if (
+      destination === "removed_from_game" ||
+      (state.runner.rig.programs.includes(cardId) &&
+        sourceInstance.installedAsRunnerProgram?.removeFromGameOnLeavePlay)
     ) {
       const {
         hostedOn: _hostedOn,
@@ -345,15 +381,6 @@ export function createLifecycleRuntime(
       clearDepartedBreakerStrength(state, cardId);
       return;
     }
-    if (
-      definition.type === "hardware" &&
-      !deps.hasCardImplementationMemoryUnitModifier(definition) &&
-      (definition.memoryLimitBonus ?? 0) > 0
-    )
-      state.runner.memoryLimit = Math.max(
-        0,
-        state.runner.memoryLimit - (definition.memoryLimitBonus ?? 0),
-      );
     const instanceAfterLifecycle = deps.mustInstance(
       state.cardInstances,
       cardId,
@@ -1202,6 +1229,7 @@ export function createLifecycleRuntime(
     trashRunnerInstalledCardToHeap,
     trashRunnerInstalledCardsToHeapBatch,
     returnRunnerInstalledCardToGrip,
+    removeRunnerInstalledCardFromGame,
     returnRunnerInstalledProgramsToGripForAccess,
     trashCorpInstalledCardToArchives,
     cleanupCorpRootAgendaOrNodeCapacityAfterLeavePlay,

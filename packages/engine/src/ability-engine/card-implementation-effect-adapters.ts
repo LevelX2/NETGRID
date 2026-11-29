@@ -87,6 +87,11 @@ export type CardImplementationEffectAdapterHost = {
     sourceCardId: CardInstanceId,
     legalAction?: LegalAction,
   ) => void;
+  removeRunnerInstalledCardFromGame: (
+    state: GameState,
+    sourceCardId: CardInstanceId,
+    legalAction?: LegalAction,
+  ) => void;
 };
 
 export type CardImplementationEffectAdapters = Pick<
@@ -97,6 +102,7 @@ export type CardImplementationEffectAdapters = Pick<
   | "takeHostedCredits"
   | "trashSourceWhenEmpty"
   | "trashSource"
+  | "removeSource"
 >;
 
 /**
@@ -254,5 +260,29 @@ export function createCardImplementationEffectAdapters(
     takeHostedCredits: takeHostedCreditsForCardImplementationEffect,
     trashSourceWhenEmpty: trashSourceWhenEmptyForCardImplementationEffect,
     trashSource: trashSourceForCardImplementationEffect,
+    removeSource: (state, sourceCardId, legalAction) => {
+      const source = host.mustInstance(state.cardInstances, sourceCardId);
+      if (
+        source.controller !== "runner" ||
+        !host.runnerInstalledCardIds(state).includes(sourceCardId)
+      )
+        return { sourceRemoved: false };
+      host.removeRunnerInstalledCardFromGame(state, sourceCardId, legalAction);
+      const current = host.mustInstance(state.cardInstances, sourceCardId);
+      if (
+        current.zone.side !== "special" ||
+        current.zone.zone !== "removed_from_game"
+      )
+        throw new Error("Die Kostenquelle wurde nicht aus dem Spiel entfernt.");
+      return {
+        sourceRemoved: true,
+        publicPayload: {
+          sourceRemoved: true,
+          removedCardDefinitionId: source.definitionId,
+          specialZone: "removed_from_game",
+          specialZoneVisibility: "public",
+        },
+      };
+    },
   };
 }

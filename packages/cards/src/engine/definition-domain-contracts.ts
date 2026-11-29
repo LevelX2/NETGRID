@@ -109,6 +109,15 @@ export type CardCorpUtilityImplementation = (
       visibility: Extract<EventVisibilityClass, "public">;
     }
   | {
+      kind: "trash_runner_resources";
+      minimumFaceupResources: number;
+      faceupOnly: true;
+      min: number;
+      max: number;
+      selectionOrdering: "unordered";
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "installed_hardware_trash_by_counter";
       excludesSubtype: "cybernetics";
       visibility: Extract<EventVisibilityClass, "public">;
@@ -1185,6 +1194,13 @@ export type CardScoredAgendaImplementation =
   | {
       kind: "reveal_top_rd_install_and_rez_ice_trash_rest";
       count: 3;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
+      kind: "score_install_hq_ice_on_distinct_forts";
+      sourceZone: "hq";
+      maxCards: 2;
+      payNormalInstallCosts: true;
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
   | {

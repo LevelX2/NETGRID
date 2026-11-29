@@ -4,6 +4,7 @@ import {
 } from "../../run-analysis/visible-run-credit-budget";
 
 import { completeEncounterBreakerPayment } from "./run-window-encounter-payment";
+import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import {
   actionClickCost,
   nonNegativeActionCreditCost,
@@ -44,6 +45,7 @@ export function pureEndRunEncounterPayment(
     (action.type !== "pump_breaker" &&
       action.type !== "break_subroutine" &&
       action.type !== "continue_run" &&
+      !currentRunnerEncounterIceStrengthFacts(input, action) &&
       !(
         action.type === "trigger_ability" &&
         action.payload?.runnerAbility === "boost_icebreaker_for_run"
@@ -79,9 +81,7 @@ export function pureEndRunEncounterPayment(
     const nextSubroutines = ice.effectiveRunQuote.subroutines.filter((_, i) =>
       next.has(i),
     );
-    const indexes = parseSubroutineIndexes(
-      action.payOrEndRunSubroutineIndexes,
-    );
+    const indexes = parseSubroutineIndexes(action.payOrEndRunSubroutineIndexes);
     const cost = subroutines.reduce((sum, s) => sum + (s.amount ?? 0), 0);
     const immediateCost = nextSubroutines.reduce(
       (sum, s) => sum + (s.amount ?? 0),
@@ -95,9 +95,12 @@ export function pureEndRunEncounterPayment(
       nextSubroutines.some((s) => !isVisiblePayEndRunSubroutine(s)) ||
       indexes.size !== next.size ||
       [...next].some((index) => !indexes.has(index)) ||
-      [...next].sort((a, b) => a - b).some(
-        (index, position) => action.payOrEndRunSubroutineIndexes?.[position] !== index,
-      ) ||
+      [...next]
+        .sort((a, b) => a - b)
+        .some(
+          (index, position) =>
+            action.payOrEndRunSubroutineIndexes?.[position] !== index,
+        ) ||
       action.payload?.unbrokenSubroutineCount !== next.size ||
       !Number.isSafeInteger(cost) ||
       cost <= 0 ||
@@ -151,7 +154,12 @@ export function preparedProgramEncounterPayment(
     return undefined;
   const ice = currentEncounteredIceCard(input);
   const complete = currentEncounterCompleteSubroutineIndexes(input);
-  if (!ice?.known || ice.rezzed !== true || !ice.effectiveRunQuote || !complete?.size)
+  if (
+    !ice?.known ||
+    ice.rezzed !== true ||
+    !ice.effectiveRunQuote ||
+    !complete?.size
+  )
     return undefined;
   const remaining = ice.effectiveRunQuote.subroutines.filter((_, index) =>
     complete.has(index),
@@ -186,8 +194,10 @@ export function preparedProgramEncounterPayment(
     !payment ||
     direct.some(
       (alternative) =>
-        payment.liquidCreditsAfterPayment < alternative.liquidCreditsAfterPayment ||
-        (payment.liquidCreditsAfterPayment === alternative.liquidCreditsAfterPayment &&
+        payment.liquidCreditsAfterPayment <
+          alternative.liquidCreditsAfterPayment ||
+        (payment.liquidCreditsAfterPayment ===
+          alternative.liquidCreditsAfterPayment &&
           payment.cost >= alternative.cost),
     )
   )

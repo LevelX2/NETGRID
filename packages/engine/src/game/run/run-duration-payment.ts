@@ -706,7 +706,7 @@ function restrictedHostedCreditSourceMatchesUse(
   const source = restrictedHostedCreditSourceForDefinition(definition);
   if (
     !source ||
-    !source.refresh ||
+    (!source.refresh && source.availability !== "runner_installed") ||
     source.counterType !== "bit" ||
     !source.usableFor.includes(use)
   )

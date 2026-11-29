@@ -52,9 +52,15 @@ export function visibleEffectiveIceRunQuote(
   return {
     iceInstanceId: visibleIce.instanceId,
     iceDefinitionId: definitionId,
+    ...(() => {
+      const server = state.corp.servers.find((s) => s.ice.includes(iceId));
+      return server
+        ? { outerIceCount: server.ice.length - server.ice.indexOf(iceId) - 1 }
+        : {};
+    })(),
     effectiveStrength:
       conditionalEncounterStrength === undefined
-        ? Math.max(0, Math.floor(visibleIce.strength ?? 0))
+        ? Math.floor(visibleIce.strength ?? 0)
         : visibleConditionalEncounterIceStrength(
             state,
             iceId,

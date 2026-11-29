@@ -293,6 +293,7 @@ function host(calls: string[] = []): GameCardImplementationRuntimeDepsHost {
         }),
         trashSourceWhenEmpty: () => ({ sourceTrashed: false }),
         trashSource: () => ({ sourceTrashed: true, publicPayload: {} }),
+        removeSource: () => ({ sourceRemoved: true, publicPayload: {} }),
       },
       shuffleSourceIntoCorpRd: () => ({ publicPayload: { shuffled: true } }),
       trashCorpInstalledCardsInSourceServer: () => ({

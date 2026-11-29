@@ -3679,6 +3679,26 @@ Encounter- und Accessbewertung sowie die exakte Phasenroute.
 `run-window-dispositions.ts` veröffentlicht planlokale Ausschlüsse unter
 Erhalt bereits ausführbarer Remote-Routen.
 
+Aktuelle positionsabhängige Breakerstärke konsumiert die öffentliche Engine-
+Geometrie `outerIceCount`, keine Identitäten verdeckter ICE und keinen
+erinnerten Runpfad. Ein Gruppenbruch mit frei wählbarer nichtleerer Teilmenge
+behält die exakten aktuellen Subroutinen-IDs; der Fähigkeitspreis fällt pro
+Benutzung an, normale Zuschläge pro gebrochener Subroutine. ICE-Stärke ist
+vorzeichenbehaftet und wird auch in sichtbaren Quotes nicht auf null begrenzt.
+Eine angebotene reine aktuelle ICE-Stärkereduktion mit Selbsttrash erhält ihre
+Quelle, Zielkarte, Run-, Zustands- und Kostenbindung sowie das tatsächliche
+Rig-/ICE-Ergebnis vom bestehenden Engine-Resolver auf einer isolierten Kopie.
+Der Run-Window-Owner vergleicht damit vollständige aktuelle Breakzahlungen und
+erhält die bisherigen Runreserven und Fortsetzungsgrenzen. Er verbraucht die
+Quelle nur bei einem konkret nachgewiesenen aktuellen Zahlungsvorteil; fehlende
+Quotes oder unbekannte Folgefunktionen sind kein behaupteter Nutzen. Nach der
+echten Action erzwingt die Engine-Fortsetzung neue aktuelle Angebote und Inputs.
+Der bestehende Entwicklungsowner für verbrauchbare Stärkeunterstützung darf die
+kanonische reine Selbsttrash-Reduktion als begrenzten Vorrat für eine spätere
+Begegnung vorbereiten. Ein tatsächlicher pumpender Breaker, MU und Reserven
+bleiben Voraussetzung; die Option ist kein heutiges Guthaben oder garantierter
+späterer Zahlungsvorteil.
+
 `run-window-origin.ts` erhält Root, Parent, Zugriffsreserve und
 Informationsgrenzen. Die Dateien `run-window-*-continuation.ts` sowie
 `run-window-selected-origin.ts` und `run-window-choice-binding.ts` binden
@@ -5514,3 +5534,17 @@ residente Run-Owner bindet diese Quelle an das gewählte Ersatzziel. Bei
 Pumpen und Breaks zählt die wirksame ICE-Entfernung als konkreter
 Fortsetzungszweck. Die gewöhnliche Remote-Root-Prüfung und die übrigen
 Sicherheits- und Zahlungsgrenzen behalten ihre eigenen Zuständigkeiten.
+
+## Eingeschränkte Programmsuche und Quellenentfernung
+
+Der bestehende Development-Owner darf eine Nicht-Icebreaker-Suche für einen
+konkret fehlenden Strategiebaustein binden. Eine bereits kohärent belegte
+Recurring-Engine genügt dabei auch ohne eigenen starken Siegstrategieanker;
+die konkrete kompatible Breakernachfrage und das fehlende Suchziel bleiben
+Pflicht. Der Suchfilter bleibt bis zur
+aktuellen Choice erhalten; er erzeugt keine Breaker-Suchfähigkeit und keine
+Coverage-Antwort. Eine freiwillige Suche darf den zuvor gebundenen nützlichen
+Zielbaustein wählen. Heap-Rückholung mit `faceup_program` verwendet ausschließlich
+die aktuelle Zielinstanzliste des Engine-Angebots; verdeckte Programme werden
+nicht aus einer allgemeinen Recovery-Kartenrolle abgeleitet. Entfernen der
+Quelle ist endlich und wird nicht als Trash- oder Heap-Erzeugung projiziert.
