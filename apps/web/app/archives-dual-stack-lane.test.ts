@@ -1,48 +1,99 @@
 import { readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import type { Side, VisibleCard } from "@netgrid/shared";
+import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
 
-import { archiveCardStepPx } from "../features/game-board/archive-stack-layout";
+import { ArchivesDualStackLane } from "../features/game-board/ArchivesDualStackLane";
+import de from "../messages/de.json";
 
 const globalsCss = readFileSync(
   new URL("./globals.css", import.meta.url),
   "utf8",
 );
 
-describe("archiveCardStepPx", () => {
-  it("keeps the default card step while the archive stack fits", () => {
-    expect(
-      archiveCardStepPx({
-        availableWidth: 1320,
-        archiveCardScale: 1,
-        faceupItemCount: 18,
-        facedownItemCount: 5,
-        hasToggleColumn: true,
+const archiveCards = (count: number, faceup: boolean): VisibleCard[] =>
+  Array.from({ length: count }, (_, index) => ({
+    instanceId: `${faceup ? "open" : "concealed"}-${index}`,
+    title: `${faceup ? "Public" : "Private"} archive card ${index}`,
+    known: true,
+    rezzed: faceup,
+    type: "operation",
+  }));
+
+function renderArchives(
+  viewerSide: Side,
+  visibleCards: VisibleCard[],
+  totalArchivesCount = visibleCards.length,
+) {
+  return renderToStaticMarkup(
+    createElement(IntlProvider, {
+      locale: "de",
+      messages: de,
+      timeZone: "UTC",
+      children: createElement(ArchivesDualStackLane, {
+        viewerSide,
+        visibleCards,
+        totalArchivesCount,
+        collapsed: false,
+        displayMode: "compact",
+        selectedContext: null,
+        actionDisabled: false,
+        cardActionsFor: () => [],
+        onAction: () => {},
+        onFocus: () => {},
+        onActionContextSelect: () => {},
+        enrichCard: (card) => card,
       }),
-    ).toBe(50);
+    }),
+  );
+}
+
+describe("Archives card flow", () => {
+  it("continues nine public and three concealed cards in one wrapping flow", () => {
+    const markup = renderArchives("corp", [
+      ...archiveCards(9, true),
+      ...archiveCards(3, false),
+    ]);
+
+    expect(markup.match(/class="archivesOverlapRow"/g)).toHaveLength(1);
+    expect(markup.match(/class="cardSlot"/g)).toHaveLength(12);
+    expect(markup).toContain("--archive-visible-steps:11");
+    expect(markup.indexOf("Public archive card 8")).toBeLessThan(
+      markup.indexOf("Private archive card 0"),
+    );
+    expect(markup.match(/class="archivesViewToggle"/g)).toHaveLength(1);
   });
 
-  it("compresses the archive card step when both archive piles would exceed the lane", () => {
-    expect(
-      archiveCardStepPx({
-        availableWidth: 850,
-        archiveCardScale: 1,
-        faceupItemCount: 18,
-        facedownItemCount: 5,
-        hasToggleColumn: true,
-      }),
-    ).toBe(28);
+  it("keeps the Corp toggle available when every card is concealed", () => {
+    const markup = renderArchives("corp", archiveCards(3, false));
+
+    expect(markup.match(/class="archivesViewToggle"/g)).toHaveLength(1);
+    expect(markup).toContain("Private archive card 0");
   });
 
-  it("clamps to a small visible step instead of returning a negative overlap", () => {
-    expect(
-      archiveCardStepPx({
-        availableWidth: 300,
-        archiveCardScale: 1,
-        faceupItemCount: 18,
-        facedownItemCount: 18,
-        hasToggleColumn: true,
-      }),
-    ).toBe(8);
+  it("uses anonymous backs for the Runner's concealed cards in the same flow", () => {
+    const markup = renderArchives("runner", archiveCards(9, true), 12);
+
+    expect(markup.match(/class="archivesOverlapRow"/g)).toHaveLength(1);
+    expect(markup.match(/class="cardSlot"/g)).toHaveLength(12);
+    expect(markup.match(/hiddenBack corpHiddenBack/g)).toHaveLength(3);
+    expect(markup).not.toContain("Private archive card");
+    expect(markup).not.toContain("archivesViewToggle");
+  });
+
+  it("preserves separate overflow counts in the shared flow", () => {
+    const markup = renderArchives("corp", [
+      ...archiveCards(21, true),
+      ...archiveCards(20, false),
+    ]);
+
+    expect(markup.match(/class="cardSlot"/g)).toHaveLength(36);
+    expect(markup).toContain('class="archivesOverflowBadge">+3</span>');
+    expect(markup).toContain('class="archivesOverflowBadge">+2</span>');
+    expect(markup).not.toContain("Public archive card 18");
+    expect(markup).not.toContain("Private archive card 18");
   });
 });
 

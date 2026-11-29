@@ -121,6 +121,13 @@ ICE-Karten innerhalb einer Serverreihe haben unabhängig vom Rez-Status
 denselben horizontalen Versatz. Der Versatz skaliert mit der Kartengröße;
 gemischte Reihen behalten gleichmäßige Abstände zwischen den ICE-Positionen.
 
+Archives zeigt aufgedeckte und danach verdeckte Karten in einer gemeinsamen
+überlappenden Kartenfolge. Der Zeilenumbruch richtet sich nach der verfügbaren
+Breite; die verdeckten Karten nutzen auch den Rest einer bereits begonnenen
+Zeile. Der Korp-Schalter für Details oder Rückseiten sitzt auf der ersten
+verdeckten Karte und belegt keinen eigenen Platz in der Kartenfolge.
+Die Runner-Ansicht zeigt dafür ausschließlich anonyme Kartenrückseiten.
+
 Im Root eines Remotes stehen öffentliche Agenden und Knoten links, verdeckte
 Karten in der Mitte und öffentliche Upgrades rechts. Innerhalb jeder Gruppe
 steht die neueste Installation links. Beide Spielbretter verwenden dafür
