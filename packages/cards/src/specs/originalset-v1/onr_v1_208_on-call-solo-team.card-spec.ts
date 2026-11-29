@@ -18,6 +18,21 @@ export const cardSpec = {
         actionLabel: "On-Call Solo Team: 1 Meat Damage verursachen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Solo-Einsatzteam",
+        rulesText:
+          "1 Aktion: Verursache beim Runner 1 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_damage",
+            ),
+            actionLabel: "Solo-Einsatzteam: 1 Fleischschaden verursachen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

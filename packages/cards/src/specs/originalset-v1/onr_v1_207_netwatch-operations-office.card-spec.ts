@@ -17,6 +17,18 @@ export const cardSpec = {
         actionLabel: "Netwatch Operations Office: Trace 2 starten",
       },
     ],
+    localizations: {
+      de: {
+        title: "Netwatch-Einsatzzentrale",
+        rulesText: "1 Aktion: Trace 2 – Bei Erfolg erhält der Runner 1 Tag.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_trace"),
+            actionLabel: "Netwatch-Einsatzzentrale: Trace 2 starten",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

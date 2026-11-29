@@ -19,6 +19,20 @@ export const cardSpec = {
         actionLabel: "Marine Arcology: 3 Credits nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Meeresarkologie",
+        rulesText: "2 Aktionen: Erhalte 3 Credits.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_credits",
+            ),
+            actionLabel: "Meeresarkologie: 3 Credits erhalten",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

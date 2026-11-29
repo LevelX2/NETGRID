@@ -174,63 +174,39 @@ const localizations = {
       "Cyberpunk ICE transmutation, crystalline code defense morphing into repeated subroutine prisms, no readable text.",
   },
   "onr_v1_205_main-office-relocation": {
-    localizedTitle: "Hauptquartier-Verlegung",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "relocation",
     palette: ["#12243a", "#37d8ff", "#f9c74f", "#90f06a"],
     artPrompt:
       "Corporate headquarters relocation, mobile tower modules and secure transit corridors over a neon city, no readable text.",
-    localizedRules: [paragraph(text("Handlimit +2."))],
   },
   "onr_v1_206_marine-arcology": {
-    localizedTitle: "Meeres-Arkologie",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "arcology",
     palette: ["#062033", "#24c6dc", "#5fffa2", "#ffd166"],
     artPrompt:
       "Marine cyberpunk arcology above dark water, corporate habitat domes and undersea fiber-optic networks, no readable text.",
-    localizedRules: [
-      paragraph(action(2), text("Erhalte "), gridmark(3), text(".")),
-    ],
   },
   "onr_v1_207_netwatch-operations-office": {
-    localizedTitle: "Netwatch-Einsatzzentrale",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "netwatch",
     palette: ["#101a2a", "#2ce7ff", "#ff4d6d", "#e4f8ff"],
     artPrompt:
       "Cyberpunk network operations office, trace consoles, signal triangulation beams and corporate security glass, no readable text.",
-    localizedRules: [
-      paragraph(
-        action(),
-        text("Ortung 2 - bei Erfolg erhält der Runner 1 Markierung."),
-      ),
-    ],
   },
   "onr_v1_208_on-call-solo-team": {
-    localizedTitle: "Solo-Einsatzteam",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "solo-team",
     palette: ["#15141c", "#ff6b35", "#ffd166", "#42d9ff"],
     artPrompt:
       "On-call cyberpunk solo response team in a corporate armory, tactical silhouettes and amber alert lighting, no readable text.",
-    localizedRules: [
-      paragraph(
-        action(),
-        text("Verursache 1 Fleischschaden. Nur wenn der Runner markiert ist."),
-      ),
-    ],
   },
   "onr_v1_209_political-coup": {
-    localizedTitle: "Politischer Putsch",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "political-coup",
     palette: ["#211320", "#ff4d6d", "#ffd166", "#43d8ff"],
     artPrompt:
       "Cyberpunk political coup, corporate influence over a government chamber with neon red control lines, no readable text.",
-    localizedRules: [
-      paragraph(
-        text("Lege "),
-        gridmark(12),
-        text(" aus der Bank auf dieses Projekt."),
-      ),
-      paragraph(action(), text("Nimm "), gridmark(3), text(" davon.")),
-    ],
   },
   "onr_v1_210_political-overthrow": {
     localizedTitle: "Politischer Umsturz",
