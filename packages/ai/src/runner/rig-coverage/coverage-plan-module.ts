@@ -25,6 +25,8 @@ import {
 import type { CoverageState } from "./coverage-types";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { runnerAffordableCoverageSearchActionIds } from "./coverage-search-alternatives";
+import { currentRunnerBreakerRepairFacts } from "../../actions/maintenance-breaker-repair-facts";
+import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
 export function runnerCoveragePlanHandDisposition(
   input: AiDecisionInput,
   card: VisibleCard,
@@ -347,6 +349,10 @@ function coveragePhase(
   preparations = coveragePreparationCandidates(context, gap),
   installs = coverageInstallCandidates(context, gap, rolesForDefinitionId),
 ): CoverageState["phase"] {
+  if (
+    preparations.some(({ candidate }) => candidate.actionType === "repair_card")
+  )
+    return "prepare_coverage";
   const sameTurnConversionNeedsFunding =
     gap.sameTurnRunConversion !== undefined && (gap.fundingGap ?? 0) > 0;
   return sameTurnConversionNeedsFunding
@@ -505,6 +511,12 @@ function coveragePreparationCandidates(
         memorySupportActionIds.has(candidate.actionId) &&
         action.type === "install_card";
       return (
+        (currentRunnerBreakerRepairFacts(context.input, action) !== undefined &&
+          candidate.sourceDefinitionId !== undefined &&
+          runnerRolesCoverCoverageGap(
+            rolesForDeckDoctrineCard(candidate.sourceDefinitionId),
+            gap.requiredRole,
+          )) ||
         exactMemorySupportInstall ||
         (gap.installCreditPreparation?.actionId === candidate.actionId &&
           gap.installCreditPreparation.stateVersion ===

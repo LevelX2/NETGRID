@@ -251,21 +251,32 @@ export type CardAccessCountModifierImplementation = {
   visibility: EventVisibilityClass;
 };
 
-export type CardIcebreakerAbilityImplementation =
+type CardIcebreakerBreakMultiplicity =
   | {
+      count?: number;
+      breakTarget?: "all_matching_subroutines";
+      additionalCost?: never;
+    }
+  | {
+      count?: 1;
+      breakTarget?: never;
+      additionalCost: MaintenanceEntryCostDefinition;
+    };
+
+export type CardIcebreakerAbilityImplementation =
+  | ({
       kind: "break_subroutine";
       cost: {
         kind: "credit";
         amount: number;
       };
       matches: CardIcebreakerBreakMatcherImplementation;
-      count?: number;
-      breakTarget?: "all_matching_subroutines";
+      strengthRequirement?: "ignore";
       onSuccessfulBreak?: readonly CardIcebreakerBreakSideEffectImplementation[];
       special?: CardIcebreakerBreakSpecialImplementation;
       onUse?: readonly CardIcebreakerUseSideEffectImplementation[];
       visibility: Extract<EventVisibilityClass, "public">;
-    }
+    } & CardIcebreakerBreakMultiplicity)
   | {
       kind: "increase_strength";
       cost: {

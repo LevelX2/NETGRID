@@ -491,6 +491,9 @@ function assessKnownRezzedIcePathInternal(
   deflectorContext: VisibleDeflectorContext = {},
 ): KnownRezzedIcePathAssessment {
   const creditBudget = normalizeRunnerRunPathCreditBudget(runnerCredits);
+  // A projected source-state payment belongs to this analysis only. Cards
+  // remain installed, occupying MU; callers' observed views stay immutable.
+  rigCards = rigCards.map((card) => ({ ...card }));
   const consumedTagPreventionSourceIds = new Set(
     options.consumedTagPreventionSourceIds,
   );
@@ -535,8 +538,18 @@ function assessKnownRezzedIcePathInternal(
   let activeRunPathEffects = initialRunPathEffects.slice();
   const conditionalAccessReasons = new Set<string>();
   const runEndTrashSourceIds = new Set<string>();
+  const maintenanceSourceIds = new Set<string>();
   const carryingBreakerIds = new Set<string>();
   const spendPathBreak = (assessment: BreakAssessment) => {
+    if (assessment.sourceEntersMaintenance) {
+      const source = rigCards.find(
+        (card) => card.instanceId === assessment.breakerInstanceId,
+      );
+      if (!source || source.maintenance === true)
+        throw Error("projected_maintenance_break_source_unavailable");
+      source.maintenance = true;
+      maintenanceSourceIds.add(source.instanceId);
+    }
     if (assessment.carriesStrengthAcrossIce)
       carryingBreakerIds.add(assessment.breakerInstanceId);
     if (assessment.runEndTrashSourceIfUsed)
@@ -546,7 +559,10 @@ function assessKnownRezzedIcePathInternal(
     spendBreakerCreditsAndApplySideEffects(creditBudget, assessment);
   };
   const conditionalRiskReasons = new Set<string>();
-  const conditionalModeSources: Array<{iceInstanceId: string; subroutineId: string}> = [];
+  const conditionalModeSources: Array<{
+    iceInstanceId: string;
+    subroutineId: string;
+  }> = [];
   let visibleCorpCreditsThroughPath = visibleCorpBidCapacity;
   let netOrCoreDamagePreventionRemaining =
     deflectorContext.netOrCoreDamagePreventionRemaining ?? 0;
@@ -639,6 +655,7 @@ function assessKnownRezzedIcePathInternal(
       ? []
       : rigCards.filter(
           (card) =>
+            card.maintenance !== true &&
             !breakersAtRiskOfBeingTrashed.has(card.instanceId) &&
             !(
               deflectorContext.prohibitNoisyIcebreakers === true &&
@@ -1459,7 +1476,17 @@ function assessKnownRezzedIcePathInternal(
     const failure = payPassFees(1, pendingPassIndex);
     if (failure) return failure;
   }
-  if (conditionalModeSources.some(source => !fullyBrokenIceInstanceIds.includes(source.iceInstanceId) && !paidSubroutineBreaks.some(broken => broken.iceInstanceId === source.iceInstanceId && broken.subroutineId === source.subroutineId)))
+  if (
+    conditionalModeSources.some(
+      (source) =>
+        !fullyBrokenIceInstanceIds.includes(source.iceInstanceId) &&
+        !paidSubroutineBreaks.some(
+          (broken) =>
+            broken.iceInstanceId === source.iceInstanceId &&
+            broken.subroutineId === source.subroutineId,
+        ),
+    )
+  )
     conditionalRiskReasons.add("visible_corp_exclusive_subroutine_mode");
   if (damageOnlyBlock) {
     return {
@@ -1470,6 +1497,9 @@ function assessKnownRezzedIcePathInternal(
         : {}),
       ...(runEndTrashSourceIds.size
         ? { runEndTrashSourceIds: [...runEndTrashSourceIds] }
+        : {}),
+      ...(maintenanceSourceIds.size
+        ? { maintenanceSourceIds: [...maintenanceSourceIds] }
         : {}),
       ...(fullyBrokenIceInstanceIds.length
         ? { fullyBrokenIceInstanceIds }
@@ -1499,6 +1529,9 @@ function assessKnownRezzedIcePathInternal(
     blocked: false,
     ...(runEndTrashSourceIds.size
       ? { runEndTrashSourceIds: [...runEndTrashSourceIds] }
+      : {}),
+    ...(maintenanceSourceIds.size
+      ? { maintenanceSourceIds: [...maintenanceSourceIds] }
       : {}),
     ...(fullyBrokenIceInstanceIds.length ? { fullyBrokenIceInstanceIds } : {}),
     ...(paidSubroutineBreaks.length ? { paidSubroutineBreaks } : {}),

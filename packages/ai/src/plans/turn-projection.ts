@@ -1,4 +1,6 @@
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
+import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
+import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
 import { currentRunnerProgramSwapInstallProjection } from "../actions/runner-program-swap-facts";
 import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
 import {
@@ -181,7 +183,8 @@ export function boundCurrentStepProjection(
     !input.legalActions.some(
       (a) =>
         a.actionId === candidate.actionId &&
-        a.runnerMaintenanceHandRepairQuote !== undefined,
+        (a.runnerMaintenanceHandRepairQuote !== undefined ||
+          currentRunnerBreakerRepairFacts(input, a) !== undefined),
     ) &&
     !input.legalActions.some(
       (a) =>
@@ -256,9 +259,30 @@ export function boundCurrentStepProjection(
   }
   if (
     input.side === "runner" &&
+    action.type === "break_subroutine" &&
+    extras.length === 1 &&
+    extras[0] === "maintenanceSourceCardId" &&
+    quoted.clickCost === 0
+  ) {
+    const fact = currentMaintenanceBreakFacts(input, action);
+    if (fact)
+      return {
+        liquidCreditCost: quoted.creditCost,
+        boundaryKind: "engine_continuation",
+      };
+    return undefined;
+  }
+  if (
+    input.side === "runner" &&
     action.type === "repair_card" &&
     extras.length === 0
   ) {
+    const breaker = currentRunnerBreakerRepairFacts(input, action);
+    if (breaker)
+      return {
+        liquidCreditCost: breaker.cost.credits,
+        boundaryKind: "engine_continuation",
+      };
     const q = currentRunnerHandRepairFacts(input, action);
     if (q)
       return {
