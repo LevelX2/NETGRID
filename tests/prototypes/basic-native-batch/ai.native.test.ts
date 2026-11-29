@@ -1,0 +1,195 @@
+import "./adapter";
+import { afterEach, expect, it } from "vitest";
+import {
+  chooseCorpAction,
+  chooseRunnerAction,
+} from "../../../packages/ai/src/index";
+import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
+import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import { AI_HINTS_BY_CARD } from "../../../packages/ai/src/ai-hints";
+import { costProfileForAction } from "../../../packages/ai/src/actions/action-cost-timing";
+import { selectedCorpScoreDrawOption } from "../../../packages/ai/src/corp/score/score-draw-choice";
+import { corpIceRezSupportOperationHasPositiveCurrentIncome } from "../../../packages/ai/src/corp/defense/corp-defense-rez-support-facts";
+import type { GameState, Side } from "../../../packages/shared/src/index";
+import {
+  apply,
+  assertReplay,
+  corpDeck,
+  definitionId,
+  hashState,
+  moveRunnerCardToGrip,
+  offered,
+  operation,
+  rezFixture,
+  runnerDeck,
+  runnerInitial,
+  scoreFixture,
+  scoreRunnerAgendaForTest,
+} from "./fixture";
+afterEach(resetResidentPlanPortfolioMemory);
+export function nativeInput(state: GameState, side: Side) {
+  const deck = side === "corp" ? corpDeck : runnerDeck;
+  return buildAiDecisionInput(state, side, {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: deck.id,
+      side,
+      cards: deck.cards.map((card) => ({
+        cardId: card.id,
+        quantity: card.quantity,
+      })),
+    },
+  });
+}
+
+it("retains actual discounted install facts through the native Runner owner and application", () => {
+  const before = runnerInitial();
+  moveRunnerCardToGrip(before, definitionId("Corrosion"));
+  const input = nativeInput(before, "runner"),
+    hash = hashState(before),
+    decision = chooseRunnerAction(input);
+  const action = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  )!;
+  expect(hashState(before)).toBe(hash);
+  expect(decision.fallbackUsed).toBe(false);
+  expect(decision.timeoutUsed).toBe(false);
+  expect(action.type).toBe("install_card");
+  expect(before.cardInstances[action.source]?.definitionId).toBe(
+    definitionId("Corrosion"),
+  );
+  expect(action.costs).toEqual([{ clicks: 1, credits: 2 }]);
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(plan.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
+  expect(plan.route).toMatchObject({
+    actionId: action.actionId,
+    stateVersion: before.stateVersion,
+    planInstanceId: plan.selectedStep!.planInstanceId,
+    stepId: plan.selectedStep!.stepId,
+  });
+  expect(AI_HINTS_BY_CARD.get(647)?.effects).toContainEqual(
+    expect.objectContaining({ kind: "install_discount", amount: 1 }),
+  );
+  const after = apply(before, action, decision.selectedChoices);
+  assertReplay(before, after);
+});
+it.each([3, 1, 0])(
+  "scores and resolves its real follow-up under the native score executor at %s cards in R&D",
+  (rdCount) => {
+    const before = scoreFixture(rdCount),
+      input = nativeInput(before, "corp"),
+      decision = chooseCorpAction(input);
+    const action = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+    expect(action.type).toBe("score_agenda");
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
+    expect(plan.route).toMatchObject({
+      actionId: action.actionId,
+      stateVersion: before.stateVersion,
+      planInstanceId: plan.selectedStep!.planInstanceId,
+      stepId: plan.selectedStep!.stepId,
+    });
+    const state = apply(before, action, decision.selectedChoices),
+      nextInput = nativeInput(state, "corp"),
+      next = chooseCorpAction(nextInput);
+    const resolution = nextInput.legalActions.find(
+      (a) => a.actionId === next.actionId,
+    )!;
+    expect(resolution.type).toBe("resolve_choice");
+    expect(next.fallbackUsed).toBe(false);
+    expect(next.timeoutUsed).toBe(false);
+    expect(next.selectedChoices).toMatchObject({
+      choiceId: state.pendingChoice!.choiceId,
+      selectedOptionIds: [`draw_${Math.max(0, rdCount - 1)}`],
+    });
+    const after = apply(state, resolution, next.selectedChoices);
+    expect(after.winner).toBeFalsy();
+    assertReplay(before, after);
+  },
+);
+it("projects every real Work Order rez credit and uses the native Defense decision path", () => {
+  const before = rezFixture("Cerberus", 8),
+    action = operation(before)!;
+  scoreRunnerAgendaForTest(before, definitionId("Main-Office Relocation"));
+  scoreRunnerAgendaForTest(before, definitionId("Corporate Retreat"));
+  before.runner.credits = 0;
+  expect(costProfileForAction(action).creditCost).toBe(8);
+  const input = nativeInput(before, "corp"),
+    decision = chooseCorpAction(input),
+    selected = input.legalActions.find(
+      (a) => a.actionId === decision.actionId,
+    )!;
+  expect(selected.type).toBe("play_operation");
+  expect(before.cardInstances[selected.source]!.definitionId).toBe(649);
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(plan.route).toMatchObject({
+    actionId: selected.actionId,
+    stateVersion: before.stateVersion,
+    planInstanceId: plan.selectedStep!.planInstanceId,
+    stepId: plan.selectedStep!.stepId,
+  });
+  expect(decision.fallbackUsed).toBe(false);
+  expect(decision.timeoutUsed).toBe(false);
+  assertReplay(before, apply(before, selected, decision.selectedChoices));
+});
+it.each(["source", "amount", "reduction", "missing"])(
+  "rejects a broken current Work Order cost binding: %s",
+  (kind) => {
+    const action = structuredClone(operation(rezFixture("Cerberus", 8))!);
+    if (kind === "source")
+      action.payload!.operationRezSourceCardId = "wrong-source";
+    if (kind === "amount") action.payload!.operationRezCreditCost = -1;
+    if (kind === "reduction") action.payload!.operationRezCreditReduction = 4;
+    if (kind === "missing") delete action.payload!.operationRezEffect;
+    expect(() => costProfileForAction(action)).toThrow(
+      expect.objectContaining({
+        code: "invalid_operation_ice_rez_cost",
+        owner: "action_semantics",
+      }),
+    );
+  },
+);
+it.each(["state", "target", "price", "missing"])(
+  "rejects a broken current Work Order downstream quote: %s",
+  (kind) => {
+    const input = nativeInput(rezFixture("Cerberus", 8), "corp"),
+      action = input.legalActions.find((a) => a.type === "play_operation")!;
+    const quote = JSON.parse(
+      String(action.payload!.operationPaidRezRunQuoteJson),
+    );
+    if (kind === "state") quote.stateVersion--;
+    if (kind === "target") quote.postRez.cardId = "wrong-target";
+    if (kind === "price") quote.creditCost--;
+    action.payload!.operationPaidRezRunQuoteJson = JSON.stringify(quote);
+    if (kind === "missing") delete action.payload!.operationPaidRezRunQuoteJson;
+    expect(() =>
+      corpIceRezSupportOperationHasPositiveCurrentIncome(input, action),
+    ).toThrow();
+  },
+);
+it.each(["source", "options", "version"])(
+  "rejects current on-score draw drift: %s",
+  (kind) => {
+    const before = scoreFixture(3),
+      input = nativeInput(before, "corp"),
+      decision = chooseCorpAction(input);
+    const state = apply(
+        before,
+        input.legalActions.find((a) => a.actionId === decision.actionId)!,
+        decision.selectedChoices,
+      ),
+      next = nativeInput(state, "corp");
+    const action = next.legalActions.find((a) => a.type === "resolve_choice")!,
+      request = next.playerView.pendingChoice!;
+    if (kind === "source")
+      request.source = request.source.replace(/:[^:]+:([0-9]+)$/, ":wrong:$1");
+    if (kind === "options") request.options[0]!.value = 3;
+    if (kind === "version") request.stateVersion--;
+    expect(() =>
+      selectedCorpScoreDrawOption(next, action, request, request.options),
+    ).toThrow();
+  },
+);

@@ -1,3 +1,4 @@
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   type CardDefinition,
@@ -401,9 +402,14 @@ export function buildRunnerMainActions(
       restrictedHostedCredits(state, "play_events") + availableCostPenaltyCredits());
   const pushRunnerProgramInstallAction = (
     installAction: LegalAction,
-    definition: { installCost?: number },
+    definition: CardDefinition,
   ) => {
-    const installCost = definition.installCost ?? 0;
+    const installCost = runnerInstallCreditCost(state, installAction.source, definition);
+    // All normal, hosted and trash-before-install program offers share the
+    // same current price before the payment owner enumerates funding routes.
+    installAction.costs = installAction.costs.map((cost) =>
+      cost.credits === undefined ? cost : { ...cost, credits: installCost },
+    );
     const availableProgramInstallCredits =
       availableProgramCredits();
     const paymentActions = expandRunnerProgramInstallPaymentActions(
@@ -663,9 +669,8 @@ export function buildRunnerMainActions(
       hasClicks &&
       definition.type === "program" &&
       !uniqueBlocked &&
-      availableProgramCredits() +
-        availableCostPenaltyCredits() >=
-        (definition.installCost ?? 0) &&
+      availableProgramCredits() + availableCostPenaltyCredits() >=
+        runnerInstallCreditCost(state, id) &&
       state.runner.memoryUsed + (definition.memoryCost ?? 0) <=
         runnerMemoryLimit(state)
     ) {
@@ -681,7 +686,7 @@ export function buildRunnerMainActions(
               "install_card",
               `${definition.title}: installiertes ICE wählen`,
               id,
-              [{ clicks: 1, credits: definition.installCost ?? 0 }],
+              [{ clicks: 1, credits: runnerInstallCreditCost(state, id) }],
               { cardId: id, selectedCardId: targetIceId },
               {
                 targetRequirements: [
@@ -713,7 +718,7 @@ export function buildRunnerMainActions(
               "install_card",
               `${definition.title}: ${icebreakerSubtypeLabel(subtype)} wählen`,
               id,
-              [{ clicks: 1, credits: definition.installCost ?? 0 }],
+              [{ clicks: 1, credits: runnerInstallCreditCost(state, id) }],
               { cardId: id, selectedSubtype: subtype },
             ),
             definition,
@@ -730,8 +735,7 @@ export function buildRunnerMainActions(
       hasClicks &&
       definition.type === "program" &&
       !uniqueBlocked &&
-      availableProgramCredits() >=
-        (definition.installCost ?? 0) &&
+      availableProgramCredits() >= runnerInstallCreditCost(state, id) &&
       shouldOfferRunnerProgramTrashBeforeInstall(state, definition)
     ) {
       const installBinding = cardImplementationForDefinitionId(
@@ -774,8 +778,7 @@ export function buildRunnerMainActions(
       hasClicks &&
       definition.type === "program" &&
       !uniqueBlocked &&
-      availableProgramCredits() >=
-        (definition.installCost ?? 0)
+      availableProgramCredits() >= runnerInstallCreditCost(state, id)
     ) {
       for (const hostId of [
         ...state.runner.rig.programs,
@@ -799,7 +802,7 @@ export function buildRunnerMainActions(
       definition.type === "hardware" &&
       !uniqueBlocked &&
       state.runner.credits + availableCostPenaltyCredits() >=
-        (definition.installCost ?? 0)
+        runnerInstallCreditCost(state, id)
     ) {
       const installAgendaPointCost =
         cardImplementationAgendaPointInstallCost(definition);
@@ -824,7 +827,7 @@ export function buildRunnerMainActions(
       definition.type === "resource" &&
       !uniqueBlocked &&
       state.runner.credits + availableCostPenaltyCredits() >=
-        (definition.installCost ?? 0)
+        runnerInstallCreditCost(state, id)
     ) {
       if (!runnerInstallCapabilitiesMet(host, definition)) continue;
       const installAgendaPointCost =

@@ -222,6 +222,9 @@ export type CardEffectExecutionContext = {
       | "remove_one_counter_start_corp_turn_trash_on_last"
       | "rent_to_own_start_corp_turn";
   }) => CardEffectHiddenInfoResult;
+  rezInstalledIceWithCreditReduction?: (
+    reduction: number,
+  ) => CardEffectHiddenInfoResult;
   replaceFortCardsFromHq?: () => CardEffectHiddenInfoResult;
   doubleChosenIceStrengthUntilEndOfTurn?: (
     targetIceId: CardInstanceId,

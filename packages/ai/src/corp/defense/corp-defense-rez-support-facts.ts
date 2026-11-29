@@ -8,6 +8,7 @@ import type { ActionSemanticCandidate } from "../../action-semantic-candidate-ty
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { AI_HINTS_BY_CARD } from "../../ai-hints";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { operationIceRezCreditCost } from "../../actions/operation-ice-rez-cost";
 
 export type CorpActionIceRezSupportLiability =
   | "bounded"
@@ -68,7 +69,8 @@ export function corpIceRezSupportTargetHasNoCurrentEffect(
   operation?: LegalAction,
 ): boolean {
   const post =
-    operation?.payload?.operationFreeRezRunQuoteJson !== undefined
+    operation?.payload?.operationFreeRezRunQuoteJson !== undefined ||
+    operation?.payload?.operationPaidRezRunQuoteJson !== undefined
       ? boundOperationFreeRezQuote(input, operation)
       : ice.effectivePostRezRunQuote;
   return (
@@ -155,9 +157,12 @@ function boundOperationFreeRezQuote(
         "Supply the canonical operationFreeRezRunQuoteJson with exact source, action, target, costs and current StateVersion.",
     });
   let decoded: unknown;
+  const paidRezCreditCost = operationIceRezCreditCost(action);
   try {
     decoded = JSON.parse(
-      action.payload!.operationFreeRezRunQuoteJson as string,
+      (paidRezCreditCost === undefined
+        ? action.payload!.operationFreeRezRunQuoteJson
+        : action.payload!.operationPaidRezRunQuoteJson) as string,
     );
   } catch {
     throw invalid();
@@ -170,6 +175,8 @@ function boundOperationFreeRezQuote(
     counterType?: unknown;
     counterAmount?: unknown;
     creditCost?: unknown;
+    reduction?: unknown;
+    targetCardId?: unknown;
     postRez?: VisibleCorpIcePostRezRunQuote;
   } | null;
   const source = input.playerView.own.gripOrHq.find(
@@ -187,13 +194,17 @@ function boundOperationFreeRezQuote(
     quote.sourceCardId !== action.source ||
     quote.sourceDefinitionId !== source?.definitionId ||
     quote.stateVersion !== input.playerView.stateVersion ||
-    (quote.counterType !== "term" && quote.counterType !== "kludge") ||
-    quote.counterAmount !==
-      (quote.counterType === "term"
-        ? action.payload?.targetRezCost
-        : action.payload?.xValue) ||
+    (paidRezCreditCost === undefined
+      ? (quote.counterType !== "term" && quote.counterType !== "kludge") ||
+        quote.counterAmount !==
+          (quote.counterType === "term"
+            ? action.payload?.targetRezCost
+            : action.payload?.xValue)
+      : quote.reduction !== action.payload?.operationRezCreditReduction ||
+        quote.targetCardId !== action.payload?.targetCardId) ||
     quote.creditCost !==
-      action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) ||
+      action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0) +
+        (paidRezCreditCost ?? 0) ||
     quote.postRez?.cardId !== action.payload?.targetCardId ||
     quote.postRez?.iceDefinitionId !== action.payload?.targetDefinitionId
   )

@@ -1,4 +1,5 @@
 import { exactCostDimension } from "../runtime/action-cost";
+import { operationIceRezCreditCost } from "./operation-ice-rez-cost";
 import type { LegalAction } from "@netgrid/shared";
 import type {
   ActionCostProfile,
@@ -63,12 +64,19 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
     numberPayload(action, "rezCostPaid") ??
     numberPayload(action, "corpCreditsSpent") ??
     numberPayload(action, "runnerCreditsSpent");
-  const grossCreditCost =
+  const printedCreditCost =
     creditCostDimension.status === "known"
       ? creditCostDimension.explicit
         ? creditCostDimension.value
         : (payloadCreditCost ?? creditCostDimension.value)
       : payloadCreditCost;
+  const operationRezCreditCost = operationIceRezCreditCost(action);
+  if (operationRezCreditCost !== undefined && printedCreditCost === undefined)
+    throw new Error("Operation play cost is not known.");
+  const grossCreditCost =
+    operationRezCreditCost === undefined
+      ? printedCreditCost
+      : printedCreditCost! + operationRezCreditCost;
   const hostedCreditCost = runnerInstallHostedCreditCost(
     action,
     grossCreditCost,

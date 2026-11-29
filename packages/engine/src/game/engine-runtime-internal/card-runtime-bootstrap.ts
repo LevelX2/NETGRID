@@ -12,6 +12,9 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { rezCostForCard } from "../payment";
+import { operationIceRezCreditReduction } from "../payment/corp-rez-cost";
+import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
+import { rezCard as executeRezCard } from "../rez/rez-card";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import {
   definitionFor,
@@ -64,6 +67,54 @@ import {
   scoreInstalledRunnerProgramAsAgenda,
 } from "./runtime-bootstrap-support";
 export function configureCardRuntimeBootstrap() {
+  function rezInstalledIceWithCreditReduction(
+    state: GameState,
+    legalAction: LegalAction,
+    sourceCardId: CardInstanceId,
+    reduction: number,
+  ) {
+    const target = legalAction.payload?.targetCardId;
+    if (
+      typeof target !== "string" ||
+      legalAction.type !== "play_operation" ||
+      legalAction.side !== "corp" ||
+      legalAction.source !== sourceCardId ||
+      legalAction.payload?.cardId !== sourceCardId ||
+      state.cardInstances[sourceCardId]?.zone.zone !== "archives" ||
+      operationIceRezCreditReduction(state, sourceCardId) !== reduction
+    )
+      throw new Error("OPERATION_REZ_SOURCE_BINDING_INVALID");
+    const candidate = buildCanonicalPaidIceRezActions(
+      runtimePorts.runRezWindowHostForState(state),
+      target,
+      { operationCreditReductionSourceCardId: sourceCardId },
+    ).find((rez) => rez.actionId === legalAction.payload?.operationRezActionId);
+    if (
+      !candidate ||
+      candidate.payload?.operationRezSourceCardId !== sourceCardId ||
+      legalAction.payload?.targetDefinitionId !==
+        definitionFor(state, target).id ||
+      legalAction.payload.operationRezCreditCost !==
+        candidate.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)
+    )
+      throw new Error("OPERATION_REZ_TARGET_QUOTE_INVALID");
+    executeRezCard(runtimePorts.rezCardHost(state), target, false, candidate, {
+      runContinuation: "none",
+    });
+    const payload = { ...candidate.payload };
+    delete payload.cardId;
+    legalAction.resolvedEffects = [
+      ...(legalAction.resolvedEffects ?? []),
+      ...(candidate.resolvedEffects ?? []),
+    ];
+    return {
+      publicPayload: {
+        ...payload,
+        targetCardId: target,
+        targetDefinitionId: definitionFor(state, target).id,
+      },
+    };
+  }
   // CardImplementation effect adapters are the mutation boundary for effects that
   // still need host primitives. The adapters may call these functions, but card
   // files and runtime code stay free of index.ts imports and card-specific logic.
@@ -686,11 +737,10 @@ export function configureCardRuntimeBootstrap() {
             minimumAmount,
           ).length,
         discardRandomCorpHqCards: (state, sourceDefinitionId, count) =>
-          runtimePorts.discardRandomCorpHqCards(
-            state,
-            count,
-            [51, sourceDefinitionId],
-          ),
+          runtimePorts.discardRandomCorpHqCards(state, count, [
+            51,
+            sourceDefinitionId,
+          ]),
         startDistributeAdvancementCounters:
           runtimePorts.startCardImplementationAdvancementDistributionChoice,
         startMoveAdvancementCounters:
@@ -700,6 +750,7 @@ export function configureCardRuntimeBootstrap() {
         addCurrentRunAccessCount: runtimePorts.addCurrentRunAccessCount,
         passCurrentEncounteredIce: runtimePorts.passCurrentEncounteredIce,
         rezInstalledIceWithLifecycleCounters,
+        rezInstalledIceWithCreditReduction,
         replaceFortCardsFromHq,
         doubleChosenIceStrengthUntilEndOfTurn,
         trashTopCorpRdCards,

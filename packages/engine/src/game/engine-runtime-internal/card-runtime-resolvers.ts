@@ -292,7 +292,8 @@ export function createCardRuntimeResolvers(
           return false;
       }
       return (
-        state.runner.credits + temporaryCredits >= (definition.installCost ?? 0)
+        state.runner.credits + temporaryCredits >=
+        runnerInstallCreditCost(state, cardId)
       );
     });
   }
@@ -1134,3 +1135,4 @@ export function createCardRuntimeResolvers(
     runnerDrawSummaryPublicPayload,
   };
 }
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";

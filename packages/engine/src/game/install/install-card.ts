@@ -1,3 +1,4 @@
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
   type CardDefinition,
@@ -217,7 +218,7 @@ export function installCard(
   const runnerInstallCostsPrepaid =
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid === true;
   if (legalAction.side === "runner" && !runnerInstallCostsPrepaid) {
-    const installCost = definition.installCost ?? 0;
+    const installCost = runnerInstallCreditCost(host.state, cardId, definition);
     if (
       host.payment.openRunnerCostPenaltySupportWindow(
         legalAction,
@@ -366,7 +367,7 @@ function installRunnerCard(
     legalAction.payload?.runnerProgramTrashBeforeInstallCostsPrepaid !== true
   ) {
     const paymentResult = host.payment.spendRunnerInstallCredits(
-      definition.installCost ?? 0,
+      runnerInstallCreditCost(state, cardId, definition),
       definition.type,
       legalAction.payload,
     );
