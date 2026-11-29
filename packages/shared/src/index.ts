@@ -1198,6 +1198,10 @@ export type ChoiceOption = {
   forcedIceRezQuote?: CorpForcedIceRezChoiceQuote;
   metadata?: {
     creditCost?: number;
+    maintenanceSourceCardId?: CardInstanceId;
+    targetDefinitionId?: CardDefinitionId;
+    preventionSourceIndex?: number;
+    tagAvoidanceDrawAmount?: number;
     /** Corp-private certificate: this exact paid access effect has no target or other effect. False makes no optimality claim. */
     accessPaymentNoOpCertified?: boolean;
     /** Runner-private fact on an offered tag reaction. This choice trashes a usable meat-prevention source and cannot leave the Runner untagged. */
@@ -1735,6 +1739,7 @@ export type RunState = {
     accessId: string;
     sourceCardIds: CardInstanceId[];
   };
+  corpHqBeforeAccessDecidedSourceIds?: CardInstanceId[];
   accessTrashContributions?: Array<{
     accessId: string;
     sourceCardInstanceId: CardInstanceId;
@@ -2316,7 +2321,17 @@ export type RunnerDrawSequence = {
   crashEverettSourceCardId?: CardInstanceId;
 };
 
+/** A tag avoidance's paid follow-up draw may itself suspend for normal draw rules. */
+export type TagAvoidanceDrawFrame = {
+  event: ImminentEvent;
+  preventedTags: number;
+  decisionPayload: Record<string, string | number | boolean>;
+  parentDrawSequence?: RunnerDrawSequence;
+  parentTagContinuation?: PendingAddTagContinuation;
+};
+
 export type CorpDrawContinuation =
+  | { kind: "corp_hand_archive"; sourceCardId: CardInstanceId; sourceDefinitionId: CardDefinitionId }
   | {
       kind: "card_effect_on_play";
       sourceCardId: CardInstanceId;
@@ -2559,6 +2574,12 @@ export type GameState = {
   };
   hqInstallRezSequence?: HqInstallRezSequenceState;
   pendingAddTagContinuation?: PendingAddTagContinuation;
+  tagAvoidanceDrawFrames?: TagAvoidanceDrawFrame[];
+  corpHandArchiveSequence?:
+    | { kind: "draw_discard"; sourceId: CardInstanceId; sourceDefinitionId: CardDefinitionId; discardCount: number; stage: "drawing" | "choose" }
+    | { kind: "archives_bottom"; sourceId: CardInstanceId; sourceDefinitionId: CardDefinitionId }
+    | { kind: "hq_before_access"; sourceId: CardInstanceId; sourceDefinitionId: CardDefinitionId; runId: RunId; stage: "choose" | "drawing" }
+    | { kind: "access_recovery"; runId: RunId; sourceId: CardInstanceId; sourceDefinitionId: CardDefinitionId; targets: Array<{ cardId: CardInstanceId; definitionId: CardDefinitionId }>; decidedSources: CardInstanceId[]; completeCurrentAccess: boolean };
   pendingAccessEffectDamageContinuation?: {
     sourceCardId: CardInstanceId;
     effectIndex: number;

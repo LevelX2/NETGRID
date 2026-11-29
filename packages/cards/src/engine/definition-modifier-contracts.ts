@@ -53,6 +53,18 @@ export type CardRunnerInstallCostModifierImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
+export type CardMaintenanceRepairCostModifierImplementation = {
+  kind: "maintenance_repair_cost";
+  operation: "reduce";
+  amount: number;
+  minimum: number;
+  target: "other_own_installed_cards";
+  activeWhile: "installed";
+  sourceZone: "runner_installed";
+  appliesTo: { side: "runner"; repairAction: "normal"; cardType?: never };
+  visibility: "public";
+};
+
 export type CardInstallCostModifierImplementation = {
   kind: "install_cost";
   operation: "increase" | "reduce";
@@ -385,6 +397,8 @@ export type CardInstallAdditionalCostImplementation = {
 
 export type CardDamagePreventionSourceImplementation = {
   kind: "damage_prevention";
+  activeOnlyDuring?: "own_run";
+  additionalCost?: MaintenanceEntryCostDefinition;
   damageTypes: readonly Extract<DamageType, "net" | "meat" | "core">[];
   amount: number | "all";
   /** A source that says "up to" offers every positive amount through amount. */
@@ -474,6 +488,8 @@ export type CardInstalledFlatlinePreventionResolution = {
 
 export type CardTagPreventionSourceImplementation = {
   kind: "avoid_tag";
+  activeOnlyDuring?: "own_run";
+  onAvoid?: { kind: "draw_cards"; recipient: "runner"; amount: number };
   amount: 1;
   cost:
     | {

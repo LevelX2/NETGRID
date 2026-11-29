@@ -1,0 +1,163 @@
+import type { CorpHandArchiveEffectImplementation } from "@netgrid/cards/engine";
+import type { CardInstanceId, GameState, LegalAction, PlayerAction } from "@netgrid/shared";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { canPayMaintenanceEntryCost, isInstalledCorpRoot, payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
+import { selectedChoiceIds } from "../choices/choice-validation";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { definitionFor } from "../state/card-server-lookup";
+import { drawCorpCards } from "../state/draw-random";
+import { spendCredits } from "../state/economy-mutation";
+
+const PREFIX = "corp_hand_archive";
+type Sequence = NonNullable<GameState["corpHandArchiveSequence"]>;
+export type CorpHandArchiveResumeHost = { beforeAccess: () => void; afterAccessTrash: () => void };
+function operational(state: GameState, id: string) {
+  const c = state.cardInstances[id];
+  return !!c && c.owner === "corp" && c.controller === "corp" && c.rezzed === true && !c.maintenance && isInstalledCorpRoot(state, id);
+}
+export function corpFaceupArchivesBottomTargets(state: GameState) {
+  return state.corp.archives.filter((id) => {
+    const c = state.cardInstances[id];
+    return c?.faceup === true && c.zone.side === "corp" && c.zone.zone === "archives" && definitionFor(state, id).type !== "agenda";
+  });
+}
+export function canStartCorpHandArchiveAbility(state: GameState, sourceId: string, effect: CorpHandArchiveEffectImplementation) {
+  if (state.activeSide !== "corp" || state.run || state.pendingChoice || state.corpHandArchiveSequence || state.timingPoint !== "corp_action.main" || !operational(state, sourceId)) return false;
+  return effect.kind === "corp_draw_then_discard" || corpFaceupArchivesBottomTargets(state).length > 0;
+}
+function cardOptions(state: GameState, ids: string[]) {
+  return ids.map((id) => ({ id, value: id, label: definitionFor(state, id).title, publicLabel: "Karte", metadata: { targetCardInstanceId: id, targetDefinitionId: definitionFor(state, id).id } }));
+}
+function choiceForCards(state: GameState, sequence: Sequence, ids: string[], min: number, max: number, prompt: string, ordered = false) {
+  if (state.pendingChoice) throw Error("corp_hand_archive_choice_already_open");
+  state.pendingChoice = { choiceId: `${PREFIX}:${sequence.kind}:${sequence.sourceId}:${state.stateVersion + 1}`, side: "corp", source: `${PREFIX}.${sequence.kind}:${sequence.sourceId}`, kind: "select_cards", prompt, options: cardOptions(state, ids), minSelections: min, maxSelections: max, ...(ordered ? { selectionOrdering: "ordered" as const } : {}), stateVersion: state.stateVersion + 1, visibility: "hidden_info_barrier" };
+}
+function publicResult(action: LegalAction, sequence: Sequence, count: number) {
+  action.payload = { ...(action.payload ?? {}), hiddenZoneBarrier: true, hiddenZoneAction: sequence.kind, sourceDefinitionId: sequence.sourceDefinitionId, movedCount: count, hiddenZoneContentsChanged: count > 0 };
+}
+export function startCorpHandArchiveAbility(state: GameState, action: LegalAction, sourceId: string, effect: CorpHandArchiveEffectImplementation) {
+  if (!operational(state, sourceId) || state.corpHandArchiveSequence || state.pendingChoice) throw Error("corp_hand_archive_source_unavailable");
+  const sourceDefinitionId = definitionFor(state, sourceId).id;
+  if (effect.kind === "corp_draw_then_discard") {
+    if (!Number.isSafeInteger(effect.drawCount) || effect.drawCount < 1 || !Number.isSafeInteger(effect.discardCount) || effect.discardCount < 1) throw Error("corp_draw_discard_contract_invalid");
+    state.corpHandArchiveSequence = { kind: "draw_discard", sourceId, sourceDefinitionId, discardCount: effect.discardCount, stage: "drawing" };
+    drawCorpCards(state, effect.drawCount, { kind: "corp_hand_archive", sourceCardId: sourceId, sourceDefinitionId });
+    if (!state.pendingCorpDraw) finishCorpHandArchiveDraw(state, action);
+    return;
+  }
+  const targets = corpFaceupArchivesBottomTargets(state);
+  if (!targets.length) throw Error("corp_archives_bottom_target_missing");
+  const sequence: Sequence = { kind: "archives_bottom", sourceId, sourceDefinitionId };
+  state.corpHandArchiveSequence = sequence;
+  choiceForCards(state, sequence, targets, 1, 1, "Eine offenliegende Nichtagenda unter R&D legen");
+}
+export function openCorpHqBeforeAccess(state: GameState): boolean {
+  const run = state.run;
+  if (!run || run.attackedServerId !== "hq" || run.breach || state.pendingChoice || state.corpHandArchiveSequence || !state.corp.hq.length) return false;
+  for (const id of state.corp.servers.flatMap((s) => s.root).slice().sort()) {
+    if (!operational(state, id) || run.corpHqBeforeAccessDecidedSourceIds?.includes(id)) continue;
+    const rule = cardImplementationForDefinitionId(state.cardInstances[id]!.definitionId)?.successfulRunFollowups?.find((f) => f.kind === "corp_hq_bottom_then_draw");
+    if (!rule) continue;
+    if (rule.min !== 1 || rule.max !== 2 || rule.cost.kind !== "enter_maintenance" || !canPayMaintenanceEntryCost(state, id)) throw Error("corp_hq_before_access_contract_invalid");
+    (run.corpHqBeforeAccessDecidedSourceIds ??= []).push(id);
+    const sequence: Sequence = { kind: "hq_before_access", sourceId: id, sourceDefinitionId: state.cardInstances[id]!.definitionId, runId: run.runId, stage: "choose" };
+    state.corpHandArchiveSequence = sequence;
+    choiceForCards(state, sequence, state.corp.hq, 0, Math.min(2, state.corp.hq.length), "HQ-Karten in gewählter Reihenfolge unter R&D legen; leer lassen zum Passen", true);
+    return true;
+  }
+  return false;
+}
+export function finishCorpHandArchiveDraw(state: GameState, action: LegalAction, host?: CorpHandArchiveResumeHost) {
+  const sequence = state.corpHandArchiveSequence;
+  if (!sequence || state.pendingCorpDraw || state.pendingChoice) throw Error("corp_hand_archive_draw_continuation_invalid");
+  if (state.winner) { delete state.corpHandArchiveSequence; return; }
+  if (sequence.kind === "draw_discard" && sequence.stage === "drawing") {
+    const count = Math.min(sequence.discardCount, state.corp.hq.length);
+    if (!count) { delete state.corpHandArchiveSequence; return; }
+    sequence.stage = "choose";
+    choiceForCards(state, sequence, state.corp.hq, count, count, `Wirf ${count} Karte(n) aus HQ ab`);
+    return;
+  }
+  if (sequence.kind !== "hq_before_access" || sequence.stage !== "drawing" || state.run?.runId !== sequence.runId || !host) throw Error("corp_hq_before_access_resume_invalid");
+  delete state.corpHandArchiveSequence;
+  host.beforeAccess();
+}
+export function accessTrashRecoveryTargets(state: GameState, ids: string[]) {
+  return ids.flatMap((cardId) => {
+    const card = state.cardInstances[cardId], d = card && definitionFor(state, cardId);
+    return card?.zone.side === "corp" && card.zone.zone === "archives" && state.corp.archives.includes(cardId) && (d?.type === "upgrade" || (d?.type === "asset" && d.subtypes?.includes("node"))) ? [{ cardId, definitionId: d.id }] : [];
+  });
+}
+function recoverySources(state: GameState, targetId: string) {
+  return state.corp.servers.flatMap((s) => s.root).slice().sort().filter((id) => id !== targetId && operational(state, id) && canPayMaintenanceEntryCost(state, id) && cardImplementationForDefinitionId(state.cardInstances[id]!.definitionId)?.accessHooks?.some((h) => h.kind === "recover_other_node_or_upgrade_trashed_by_runner_during_access"));
+}
+function nextRecoveryChoice(state: GameState): boolean {
+  const seq = state.corpHandArchiveSequence;
+  if (seq?.kind !== "access_recovery" || state.run?.runId !== seq.runId || !state.run.breach || state.run.phase !== "access") throw Error("corp_access_recovery_window_invalid");
+  while (seq.targets.length) {
+    const target = seq.targets[0]!;
+    if (!accessTrashRecoveryTargets(state, [target.cardId]).some((t) => t.definitionId === target.definitionId)) { seq.targets.shift(); seq.decidedSources = []; continue; }
+    const sourceId = corpGeneralCreditAvailability(state) >= 1 ? recoverySources(state, target.cardId).find((id) => !seq.decidedSources.includes(id)) : undefined;
+    if (!sourceId) { seq.targets.shift(); seq.decidedSources = []; continue; }
+    seq.sourceId = sourceId; seq.sourceDefinitionId = state.cardInstances[sourceId]!.definitionId;
+    state.pendingChoice = { choiceId: `${PREFIX}:access_recovery:${sourceId}:${state.stateVersion + 1}`, source: `${PREFIX}.access_recovery:${sourceId}`, side: "corp", kind: "select_option", prompt: "Diese getrashte Karte für 1 Credit und Wartung nach HQ nehmen?", options: [{ id: "recover", label: "1 Credit und Wartung: Karte nach HQ", value: target.cardId, metadata: { sourceCardInstanceId: sourceId, targetCardInstanceId: target.cardId, targetDefinitionId: target.definitionId, creditCost: 1, maintenanceSourceCardId: sourceId } }, { id: "pass", label: "Passen" }], minSelections: 1, maxSelections: 1, stateVersion: state.stateVersion + 1, visibility: "hidden_info_barrier" };
+    return true;
+  }
+  return false;
+}
+/** Called only for real Runner access trash of targets that were installed. */
+export function startCorpAccessRecovery(state: GameState, installedTrashedIds: string[], completeCurrentAccess: boolean): boolean {
+  if (!state.run?.breach || state.run.phase !== "access" || state.pendingChoice || state.corpHandArchiveSequence) return false;
+  const targets = accessTrashRecoveryTargets(state, installedTrashedIds);
+  const first = targets[0]; if (!first) return false;
+  state.corpHandArchiveSequence = { kind: "access_recovery", runId: state.run.runId, sourceId: first.cardId, sourceDefinitionId: first.definitionId, targets, decidedSources: [], completeCurrentAccess };
+  if (nextRecoveryChoice(state)) return true;
+  delete state.corpHandArchiveSequence; return false;
+}
+export function resolveCorpHandArchiveChoice(state: GameState, action: LegalAction, player: PlayerAction, host: CorpHandArchiveResumeHost) {
+  const seq = state.corpHandArchiveSequence, choice = state.pendingChoice;
+  if (!seq || !choice || choice.side !== "corp" || action.side !== "corp" || choice.source !== `${PREFIX}.${seq.kind}:${seq.sourceId}` || state.cardInstances[seq.sourceId]?.definitionId !== seq.sourceDefinitionId) throw Error("corp_hand_archive_choice_binding_invalid");
+  const ids = selectedChoiceIds(player.selectedChoices);
+  if (new Set(ids).size !== ids.length || ids.some((id) => !choice.options.some((o) => o.id === id)) || ids.length < choice.minSelections || ids.length > choice.maxSelections) throw Error("corp_hand_archive_selection_invalid");
+  if (seq.kind === "access_recovery") {
+    const target = seq.targets[0]!;
+    if (state.run?.runId !== seq.runId || !accessTrashRecoveryTargets(state, [target.cardId]).some((t) => t.definitionId === target.definitionId) || !recoverySources(state, target.cardId).includes(seq.sourceId)) throw Error("corp_access_recovery_target_changed");
+    if (ids[0] === "recover") {
+      if (corpGeneralCreditAvailability(state) < 1) throw Error("corp_access_recovery_cost_unavailable");
+      spendCredits(state, "corp", 1); payMaintenanceEntryCost(state, seq.sourceId);
+      state.corp.archives = state.corp.archives.filter((id) => id !== target.cardId); state.corp.hq.push(target.cardId);
+      Object.assign(state.cardInstances[target.cardId]!, { zone: { side: "corp", zone: "hq" }, faceup: false, rezzed: false });
+      publicResult(action, seq, 1);
+    } else if (ids[0] !== "pass") throw Error("corp_access_recovery_decision_invalid");
+    seq.decidedSources.push(seq.sourceId); delete state.pendingChoice;
+    if (nextRecoveryChoice(state)) return;
+    const complete = seq.completeCurrentAccess; delete state.corpHandArchiveSequence;
+    if (complete) host.afterAccessTrash();
+    return;
+  }
+  if (seq.kind === "archives_bottom") {
+    const target = ids[0]!; if (!corpFaceupArchivesBottomTargets(state).includes(target)) throw Error("corp_archives_bottom_target_changed");
+    state.corp.archives = state.corp.archives.filter((id) => id !== target); state.corp.rd.push(target);
+    Object.assign(state.cardInstances[target]!, { zone: { side: "corp", zone: "rd" }, faceup: false, rezzed: false });
+    publicResult(action, seq, 1); delete state.pendingChoice; delete state.corpHandArchiveSequence; return;
+  }
+  if (ids.some((id) => !state.corp.hq.includes(id) || state.cardInstances[id]?.zone.side !== "corp" || state.cardInstances[id]?.zone.zone !== "hq")) throw Error("corp_hq_selected_target_changed");
+  if (seq.kind === "draw_discard") {
+    if (seq.stage !== "choose" || ids.length !== Math.min(seq.discardCount, state.corp.hq.length)) throw Error("corp_draw_discard_amount_invalid");
+    state.corp.hq = state.corp.hq.filter((id) => !ids.includes(id));
+    for (const id of ids) { state.corp.archives.push(id); Object.assign(state.cardInstances[id]!, { zone: { side: "corp", zone: "archives" }, faceup: true, rezzed: false }); }
+    publicResult(action, seq, ids.length); delete state.pendingChoice; delete state.corpHandArchiveSequence; return;
+  }
+  if (state.run?.runId !== seq.runId || seq.stage !== "choose" || state.run.breach || !operational(state, seq.sourceId) || ids.length > 2) throw Error("corp_hq_before_access_binding_changed");
+  if (ids.length) {
+    if (!canPayMaintenanceEntryCost(state, seq.sourceId)) throw Error("corp_hq_before_access_cost_unavailable");
+    payMaintenanceEntryCost(state, seq.sourceId);
+    state.corp.hq = state.corp.hq.filter((id) => !ids.includes(id));
+    for (const id of ids) { state.corp.rd.push(id); Object.assign(state.cardInstances[id]!, { zone: { side: "corp", zone: "rd" }, faceup: false, rezzed: false }); }
+  }
+  delete state.pendingChoice; publicResult(action, seq, ids.length);
+  if (!ids.length) { delete state.corpHandArchiveSequence; host.beforeAccess(); return; }
+  seq.stage = "drawing";
+  drawCorpCards(state, ids.length, { kind: "corp_hand_archive", sourceCardId: seq.sourceId, sourceDefinitionId: seq.sourceDefinitionId });
+  if (!state.pendingCorpDraw) finishCorpHandArchiveDraw(state, action, host);
+}

@@ -23,6 +23,7 @@ import {
   successfulRunServerId,
 } from "./run-server-identities";
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
+import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 type SuccessfulRunTagContinuation = Extract<
@@ -181,6 +182,7 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   markSuccessfulRunForTurn(host, run);
+  if (openCorpHqBeforeAccess(host.state)) return { handled: true, stateChanged: true, ...resolvedPayloadFor(legalAction) };
   if (
     run.successfulRunAccessReplacement === "corp_lose_credits" &&
     (!run.successfulRunRequiresCorpCredits || host.state.corp.credits > 0)

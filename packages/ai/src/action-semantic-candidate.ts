@@ -1,5 +1,6 @@
 import { applyRunnerHandRepairFacts } from "./actions/runner-maintenance-hand-repair-facts";
 import { applyRunnerBreakerRepairFacts } from "./actions/maintenance-breaker-repair-facts";
+import { applyMaintenanceBundleSemantics } from "./actions/maintenance-bundle-semantics";
 import type { CardDefinitionId, LegalAction } from "@netgrid/shared";
 import { applyCardSemanticJoin } from "./actions/action-card-semantic-join";
 import { applyCostAndTimingProfiles } from "./actions/action-cost-timing";
@@ -189,13 +190,13 @@ function projectActionSemanticCandidate(
     runAccessCandidate,
     action,
   );
-  return applyRunnerBreakerRepairFacts(
+  return applyMaintenanceBundleSemantics(applyRunnerBreakerRepairFacts(
     applyRunnerHandRepairFacts(
       applyHiddenResourceVirusModel(randomBadPublicityCandidate, action),
       action,
     ),
     action,
-  );
+  ), action);
 }
 
 export function buildNeutralActionSemanticCandidate(

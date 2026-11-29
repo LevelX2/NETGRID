@@ -8,6 +8,7 @@ import type {
   ImminentEvent,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { canPayMaintenanceEntryCost, payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
 import type {
   CardDamagePreventionSourceImplementation,
   CardTagPreventionSourceImplementation,
@@ -269,7 +270,9 @@ export function cardImplementationDamagePreventionSourceCanPay(
   cardId: CardInstanceId,
   source: CardDamagePreventionSourceImplementation,
 ): boolean {
-  if (!runnerInstalledCardIds(state).includes(cardId)) return false;
+  if (!runnerInstalledCardIds(state).includes(cardId) || state.cardInstances[cardId]?.maintenance) return false;
+  if (source.activeOnlyDuring === "own_run" && (!state.run || state.activeSide !== "runner")) return false;
+  if (source.additionalCost && (source.additionalCost.kind !== "enter_maintenance" || source.additionalCost.amount !== 1 || !canPayMaintenanceEntryCost(state, cardId))) return false;
   if (source.cost.kind === "none") return true;
   if (source.cost.kind === "trash_source") return true;
   if (source.cost.kind === "tap_source")
@@ -414,7 +417,8 @@ export function cardImplementationTagPreventionSourceCanPay(
   cardId: CardInstanceId,
   source: CardTagPreventionSourceImplementation,
 ): boolean {
-  if (!runnerInstalledCardIds(state).includes(cardId)) return false;
+  if (!runnerInstalledCardIds(state).includes(cardId) || state.cardInstances[cardId]?.maintenance) return false;
+  if (source.activeOnlyDuring === "own_run" && (!state.run || state.activeSide !== "runner")) return false;
   if (source.cost.kind === "trash_source") return true;
   if (source.cost.kind === "credit_and_trash_source")
     return state.runner.credits >= source.cost.amount;
@@ -519,6 +523,14 @@ export function applyRuntimeDamagePreventionCost(
   const implementationSource =
     cardImplementationDamagePreventionSourceForCandidate(definition, candidate);
   if (implementationSource) {
+    if (!cardImplementationDamagePreventionSourceCanPay(state, sourceCardId, implementationSource)) throw Error("damage_prevention_full_cost_unavailable");
+    if (implementationSource.additionalCost) {
+      // This source cost is paid before prevention; the bound current packet still resolves.
+      if (implementationSource.cost.kind !== "credit") throw Error("damage_prevention_maintenance_cost_contract_invalid");
+      spendCredits(state, "runner", implementationSource.cost.amount);
+      payMaintenanceEntryCost(state, sourceCardId);
+      return { paidCredits: implementationSource.cost.amount, runnerCreditsAfter: state.runner.credits, maintenanceSourceCardId: sourceCardId };
+    }
     if (implementationSource.cost.kind === "none") return {};
     if (implementationSource.cost.kind === "trash_source") {
       const hiddenRevealPayload = hiddenRunnerResourceRevealPayload(
@@ -644,7 +656,7 @@ export function applyRuntimeTagPreventionCost(
   state: GameState,
   candidate: EventModificationCandidate,
   preventedAmount: number,
-): Record<string, unknown> {
+): Record<string, string | number | boolean> {
   if (
     preventedAmount <= 0 ||
     candidate.sourceRef.kind !== "card" ||

@@ -136,6 +136,10 @@ export function canResolveActivatedCardImplementationAbility(
     sourceCardId,
   );
   return ability.effects.every((effect) => {
+    if (effect.kind === "corp_draw_then_discard" || effect.kind === "corp_faceup_archives_card_to_rd_bottom") {
+      if (!deps.canStartCorpHandArchiveAbility || !sourceCardId) throw Error("corp_hand_archive_legality_owner_missing");
+      return deps.canStartCorpHandArchiveAbility(state, sourceCardId, effect);
+    }
     if (effect.kind === "search_trash_to_grip")
       return deps.searchTrashToGripTargetCount(state, effect.filter) > 0;
     if (effect.kind === "search_stack_to_grip")

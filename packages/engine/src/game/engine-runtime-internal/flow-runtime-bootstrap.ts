@@ -1082,6 +1082,7 @@ export function configureFlowRuntimeBootstrap() {
     },
     runner: {
       drawRunnerCard: runtimePorts.drawRunnerCard,
+      drawRunnerCards: runtimePorts.drawRunnerCards,
       ensureRunnerTurnFlags,
       addFutureActionDebt: runtimePorts.addRunnerFutureActionDebt,
     },

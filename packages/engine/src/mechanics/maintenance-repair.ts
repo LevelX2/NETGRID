@@ -21,6 +21,24 @@ export type MaintenanceRepairSelection = {
   creditCost: number;
 };
 
+/** Ordinary repair has its own modifier policy, separate from printed-price effects. */
+export function normalMaintenanceRepairCost(state: GameState, targetId: CardInstanceId) {
+  const target = state.cardInstances[targetId];
+  if (!target) throw Error("maintenance_repair_target_missing");
+  const repair = cardImplementationForDefinitionId(target.definitionId)?.maintenance?.repair;
+  if (!repair) throw Error("maintenance_repair_contract_missing");
+  let reduction = 0, minimum = 0;
+  for (const [id, source] of Object.entries(state.cardInstances)) {
+    if (id === targetId || source.controller !== target.controller || source.owner !== target.controller || source.rezzed !== true || source.maintenance || !isInstalledMaintenanceSource(state, id)) continue;
+    for (const modifier of cardImplementationForDefinitionId(source.definitionId)?.modifiers ?? []) {
+      if (modifier.kind !== "maintenance_repair_cost") continue;
+      if (!Number.isSafeInteger(modifier.amount) || modifier.amount < 0 || !Number.isSafeInteger(modifier.minimum) || modifier.minimum < 0 || modifier.operation !== "reduce" || modifier.target !== "other_own_installed_cards" || modifier.appliesTo.repairAction !== "normal" || modifier.activeWhile !== "installed" || modifier.sourceZone !== "runner_installed") throw Error("maintenance_repair_modifier_invalid");
+      reduction += modifier.amount; minimum = Math.max(minimum, modifier.minimum);
+    }
+  }
+  return { actions: repair.actions, credits: Math.max(minimum, repair.credits - reduction) };
+}
+
 function printedRepair(state: GameState, side: Side, id: CardInstanceId) {
   const card = state.cardInstances[id];
   if (

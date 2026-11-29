@@ -1,0 +1,25 @@
+import type { GameState, ImminentEvent, LegalAction, TagAvoidanceDrawFrame } from "@netgrid/shared";
+import { clearEventModificationState, drawRunnerCardsForPaidAvoidance } from "./damage-runtime-context";
+
+/** Nest the ordinary draw owner, including City Surveillance / Crash Everett. */
+export function startTagAvoidanceDraw(state: GameState, legalAction: LegalAction, event: ImminentEvent, preventedTags: number, decisionPayload: Record<string, string | number | boolean>, amount: number): void {
+  const frame: TagAvoidanceDrawFrame = { event, preventedTags, decisionPayload, ...(state.runnerDrawSequence ? { parentDrawSequence: state.runnerDrawSequence } : {}), ...(state.pendingAddTagContinuation ? { parentTagContinuation: state.pendingAddTagContinuation } : {}) };
+  clearEventModificationState(state);
+  delete state.runnerDrawSequence;
+  delete state.pendingAddTagContinuation;
+  (state.tagAvoidanceDrawFrames ??= []).push(frame);
+  const drawn = drawRunnerCardsForPaidAvoidance(state, amount);
+  legalAction.payload = { ...(legalAction.payload ?? {}), ...decisionPayload, tagAvoidanceDrawStarted: true, tagAvoidanceCardsDrawn: drawn };
+}
+
+/** Only the innermost completed draw can restore its exact suspended parent. */
+export function takeCompletedTagAvoidanceDraw(state: GameState): TagAvoidanceDrawFrame | undefined {
+  if (state.pendingChoice || state.runnerDrawSequence || state.eventModificationWindow) return;
+  const frame = state.tagAvoidanceDrawFrames?.pop();
+  if (!frame) return;
+  if (!state.tagAvoidanceDrawFrames!.length) delete state.tagAvoidanceDrawFrames;
+  if (state.pendingAddTagContinuation) throw Error("tag_avoidance_draw_child_continuation_pending");
+  if (frame.parentDrawSequence) state.runnerDrawSequence = frame.parentDrawSequence;
+  if (frame.parentTagContinuation) state.pendingAddTagContinuation = frame.parentTagContinuation;
+  return frame;
+}
