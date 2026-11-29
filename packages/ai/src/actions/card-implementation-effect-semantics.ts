@@ -1,10 +1,33 @@
 import type { LegalAction } from "@netgrid/shared";
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import { runnerDrawProjectionFor } from "./action-economy-projection";
 
 export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (isCanonicalRunnerDrawAction(candidate, action)) {
+    return {
+      ...candidate,
+      semanticActionType: "draw.card",
+      actionTacticSignals: [
+        ...new Set([...candidate.actionTacticSignals, "setup.draw"]),
+      ],
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Canonical runner ability has only own draw effects and a current Engine draw projection",
+      ],
+    };
+  }
   if (
     action.side === "corp" &&
     action.type === "activated_card_ability" &&
@@ -144,4 +167,39 @@ export function applyCardImplementationEffectSemantics(
       "CardImplementation effect projects a visible program search from stack to grip",
     ],
   };
+}
+
+/** Classify the exact offered capability, never the card's aggregate draw hint. */
+function isCanonicalRunnerDrawAction(
+  candidate: ActionSemanticCandidate,
+  action: LegalAction,
+): boolean {
+  if (
+    action.side !== "runner" ||
+    action.type !== "activated_card_ability" ||
+    action.timingPoint !== "runner_action.main" ||
+    candidate.stateVersion !== action.expiresAtStateVersion ||
+    candidate.semanticActionType !== "card_ability.unknown" ||
+    candidate.abilityBindingMethod !== "canonical_capability_id" ||
+    candidate.sourceDefinitionId === undefined ||
+    runnerDrawProjectionFor(action) === undefined
+  )
+    return false;
+  const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
+  if (card?.side !== "runner") return false;
+  const ability = card.engine.abilities?.find(
+    (entry) =>
+      canonicalCapabilityId(card.cardDefinitionId, entry.capabilityKey) ===
+      candidate.abilityId,
+  );
+  return (
+    ability?.kind === "activated" &&
+    ability.timing === "runner_main" &&
+    ability.effects.length > 0 &&
+    ability.effects.every(
+      (effect) =>
+        effect.kind === "draw_cards" &&
+        (effect.recipient === "controller" || effect.recipient === "runner"),
+    )
+  );
 }
