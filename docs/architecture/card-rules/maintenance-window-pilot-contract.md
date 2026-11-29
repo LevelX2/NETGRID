@@ -95,6 +95,13 @@ Vorrangrelais, Nachtschwalbe und Boxenteam redaktionell gekürzt, ohne ihre
 besondere Mechanik zu ändern. Der Renderer erhält den vollständigen
 kanonischen Regeltext und setzt daraus die Symbole.
 
+Die gemeinsame Symbolquelle enthält auch die vorhandene Papierkorbgeometrie
+für Trashanzeigen und Fließtext. Der Textlexer bindet Selbsttrash ausschließlich
+an den ungeschmückten kanonischen Titel der jeweiligen Sprache und eine
+ausdrückliche Kostensyntax. Andere Trashziele, unklare Formulierungen und spätere
+Pflichttrash-Effekte bleiben Text. Alle Tokens erhalten den Originalwortlaut;
+auch Leerraum, Zahlen und Punktuation lassen sich exakt rekonstruieren.
+
 Die Rules Engine bietet LegalActions an und revalidiert vor Ausführung
 Seite, Zustand, Version, Timing, Kosten, Ziele und Choices. Generische
 Mechanikverträge ersetzen Namens- oder ID-Sonderpfade. Hidden-Information-

@@ -1,9 +1,19 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ruleTextGroups, frameRuleSymbolSvg } from "./card-rule-symbols.mjs";
+import {
+  ruleTextGroups,
+  ruleTextFromGroups,
+  frameRuleSymbolSvg,
+  trashSymbolSvg,
+} from "./card-rule-symbols.mjs";
+import {
+  cardSvg,
+  templateCard,
+} from "../../docs/ui-designsets/maintenance-window/frames.mjs";
 
-const symbols = (text) =>
-  ruleTextGroups(text)
+const symbols = (text, options) =>
+  ruleTextGroups(text, options)
     .flatMap((g) => g.items)
     .filter((i) => i.kind === "symbol")
     .map((i) => ({ symbol: i.symbol, amount: i.amount }));
@@ -66,4 +76,176 @@ test("credit numbers remain readable on the dark Runner rules panel", () => {
   });
   assert.match(svg, /fill="#c4e7ac"/);
   assert.match(svg, />12<\/text>/);
+});
+
+// Read the actual literal DE/EN texts and unadorned titles of these CardSpecs.
+function canonicalSample(filename, locale) {
+  const source = readFileSync(
+    new URL(
+      `../../packages/cards/src/specs/maintenance-window/${filename}.card-spec.ts`,
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  const section =
+    locale === "de" ? source.slice(source.indexOf("localizations:")) : source;
+  const literal = (name) => {
+    const match = new RegExp(
+      `\\b${name}:\\s*("(?:\\\\.|[^"\\\\])*")`,
+      "u",
+    ).exec(section);
+    assert.ok(match, `Missing canonical ${locale}/${filename}/${name}`);
+    return JSON.parse(match[1]);
+  };
+  return { cardTitle: literal("title"), text: literal("rulesText") };
+}
+
+function assertRawRoundTrip(text, groups) {
+  assert.equal(ruleTextFromGroups(groups), text);
+}
+
+for (const locale of ["de", "en"]) {
+  for (const [filename, credits] of [
+    ["mw_r07_faultline", 0],
+    ["mw_c21_pressure-valve", 1],
+    ["mw_c24_integrity-anchor", 1],
+    ["mw_r16_phantom-transmitter", 0],
+    ["mw_r22_alibi-contact", 0],
+  ]) {
+    test(`${locale}/${filename}: only its explicit self-trash cost becomes a bin`, () => {
+      const { text, cardTitle } = canonicalSample(filename, locale);
+      const groups = ruleTextGroups(text, { cardTitle });
+      const items = groups.flatMap((group) => group.items);
+      assert.equal(items.filter((item) => item.symbol === "trash").length, 1);
+      assert.equal(
+        items.filter((item) => item.symbol === "gridmark").length,
+        credits,
+      );
+      assertRawRoundTrip(text, groups);
+    });
+  }
+  for (const filename of [
+    "mw_c08_mongoose",
+    "mw_c15_millipede",
+    "mw_c16_reserve-substation",
+    "mw_c30_forced-divestment",
+  ]) {
+    test(`${locale}/${filename}: enemy-card and later mandatory trash effects stay text`, () => {
+      const { text, cardTitle } = canonicalSample(filename, locale);
+      const groups = ruleTextGroups(text, { cardTitle });
+      assert.equal(
+        groups
+          .flatMap((group) => group.items)
+          .filter((item) => item.symbol === "trash").length,
+        0,
+      );
+      assertRawRoundTrip(text, groups);
+    });
+  }
+  test(`${locale}: native frame and inline costs use the same existing bin geometry`, () => {
+    const { text, cardTitle } = canonicalSample(
+      "mw_c21_pressure-valve",
+      locale,
+    );
+    const cost = ruleTextGroups(text, { cardTitle })
+      .flatMap((group) => group.items)
+      .find((item) => item.symbol === "trash");
+    const item = { ...cost, x: 60, y: 600, size: 24 };
+    const svg = cardSvg(
+      {
+        ...templateCard("upgrade"),
+        title: cardTitle,
+        trash: 3,
+        paragraphs: [text],
+      },
+      {
+        titleFont: 40,
+        typeFont: 24,
+        ruleFont: 24,
+        lines: [{ y: 600, items: [item] }],
+      },
+      { illustration: "placeholder" },
+    );
+    assert.ok(svg.includes(frameRuleSymbolSvg(item)));
+    assert.ok(svg.includes(trashSymbolSvg(633, 926, 70, { value: 3 })));
+    assert.equal([...svg.matchAll(/data-card-symbol="trash"/gu)].length, 2);
+    assert.match(svg, />3<\/text>/);
+  });
+}
+
+test("mixed costs preserve amounts, punctuation and exact literal card-title binding", () => {
+  const text =
+    "2 actions, pay 12 credits and trash A+B (v2): Draw 3 cards; then gain 0 credits.";
+  const options = { cardTitle: "A+B (v2)" };
+  assert.deepEqual(symbols(text, options), [
+    { symbol: "action", amount: 2 },
+    { symbol: "gridmark", amount: 12 },
+    { symbol: "trash", amount: 1 },
+  ]);
+  assertRawRoundTrip(text, ruleTextGroups(text, options));
+  assert.equal(symbols("Trash Faultline:").length, 0);
+  assert.equal(
+    symbols("Trash Faultline:", { cardTitle: "Master Key" }).length,
+    0,
+  );
+});
+
+test("self-trash can precede another explicit action or credit cost", () => {
+  for (const [text, cardTitle, other] of [
+    [
+      "Trash Faultline and spend an action: Draw 3 cards.",
+      "Faultline",
+      { symbol: "action", amount: 1 },
+    ],
+    [
+      "Trashe Bruchlinie und bezahle 2 Credits: Ziehe 3 Karten.",
+      "Bruchlinie",
+      { symbol: "gridmark", amount: 2 },
+    ],
+  ]) {
+    assert.deepEqual(symbols(text, { cardTitle }), [
+      { symbol: "trash", amount: 1 },
+      other,
+    ]);
+    assertRawRoundTrip(text, ruleTextGroups(text, { cardTitle }));
+  }
+});
+
+test("mentioning the source title does not certify a trash cost", () => {
+  for (const [text, cardTitle] of [
+    ["Action: Trash Faultline.", "Faultline"],
+    ["At the end of the run, trash Faultline.", "Faultline"],
+    ["Draw a card, then trash Faultline: Gain 1 credit.", "Faultline"],
+    ["Do not trash Faultline: Keep it installed.", "Faultline"],
+    [
+      "The Runner may trash Integrity Anchor as costs: Gain 1 credit.",
+      "Integrity Anchor",
+    ],
+    [
+      "You may force the Runner to trash Faultline as a cost: Draw a card.",
+      "Faultline",
+    ],
+    ["Nach dem Run musst du Bruchlinie trashen.", "Bruchlinie"],
+    ["Eine Aktion: Trashe Bruchlinie.", "Bruchlinie"],
+  ]) {
+    const groups = ruleTextGroups(text, { cardTitle });
+    assert.equal(
+      groups
+        .flatMap((group) => group.items)
+        .filter((item) => item.symbol === "trash").length,
+      0,
+      text,
+    );
+    assertRawRoundTrip(text, groups);
+  }
+});
+
+test("raw reconstruction preserves whitespace as well as Unicode, numbers and punctuation", () => {
+  for (const text of [
+    "",
+    "  \n\t",
+    "\n\tTrashe Bruchlinie:  Das ICE erhält −3 Stärke; 0 Credits.\n",
+  ]) {
+    assertRawRoundTrip(text, ruleTextGroups(text, { cardTitle: "Bruchlinie" }));
+  }
 });
