@@ -30,6 +30,8 @@ export type CardImplementationStartRunOptions = Pick<
   | "grantBonusRunOnFinish"
   | "accessServerOverride"
   | "successfulRunEffectTargetServerId"
+  | "successfulRunAllowedServers"
+  | "encounterIceStrengthDelta"
   | "successfulRunServerOverride"
   | "successfulRunAccessReplacement"
   | "conditionalAccessBonus"

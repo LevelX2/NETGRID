@@ -1,3 +1,7 @@
+import {
+  resolvePlanBoundRunnerOptionalRunChoice,
+  bindRunnerOptionalRunChoice,
+} from "../runner/run-window/run-window-optional-choices";
 import { isRemoteServerId } from "@netgrid/shared";
 import { runnerBankRunFundingContinuation } from "../run-analysis/runner-bank-run-funding-continuation";
 import {
@@ -629,6 +633,7 @@ export function choosePlanFirstLiveAction(
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerSubroutinePayment(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
+      resolvePlanBoundRunnerOptionalRunChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceStartFailureChoice(
         schedulerContext,
@@ -850,6 +855,7 @@ export function choosePlanFirstLiveAction(
   bindSelectedRunnerExposeInformationMemory(input, result);
   bindSelectedEngineWindowRunnerVacuumLinkOrigin(input, result, previous);
   reconcileSelectedRunnerCostPenaltySupportOrigin(input, result, previous);
+  bindRunnerOptionalRunChoice(input, result, previous);
   bindSelectedRunnerCoverageMultiSearchChoice(input, result);
   bindSelectedRunnerDelayedProgramSearchChoice(
     input,

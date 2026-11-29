@@ -1,3 +1,4 @@
+import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
 import { selectedCorpFaceupResourceTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
 import { corpFaceupResourceTrashOperationProfile } from "./corp-canonical-card-facts";
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
@@ -1541,6 +1542,14 @@ export function selectedChoicesForDecision(
     );
     if (remoteExpose)
       return resolved(remoteExpose, "bound_runner_remote_expose");
+    const optionalRunChoice = selectedRunnerOptionalRunChoice(
+      input,
+      action,
+      choice,
+      currentPortfolio,
+    );
+    if (optionalRunChoice)
+      return resolved(optionalRunChoice, "bound_runner_optional_run_choice");
     const exposeSelected = selectedRunnerExposeInstalledCardChoiceOptionIds(
       input,
       choice,
@@ -1791,6 +1800,14 @@ export function selectedChoicesForDecision(
       "runner_draw_tax_rez",
     );
   }
+  const optionalRunChoice = selectedRunnerOptionalRunChoice(
+    input,
+    action,
+    choice,
+    currentPortfolio,
+  );
+  if (optionalRunChoice)
+    return resolved(optionalRunChoice, "bound_runner_optional_run_choice");
   if (
     input.side === "runner" &&
     choice.source.startsWith("successful_run.credit_loss_spend:")

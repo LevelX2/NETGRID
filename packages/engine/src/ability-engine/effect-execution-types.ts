@@ -314,11 +314,17 @@ export type CardEffectTraceResult = {
 
 export type CardEffectMakeRunOptions = {
   successfulRunEffectTargetServerId?: Exclude<ServerId, "new_remote">;
+  successfulRunAllowedServers?: readonly Extract<
+    ServerId,
+    "hq" | "rd" | "archives"
+  >[];
+  encounterIceStrengthDelta?: number;
   accessCount?: number;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:
+    | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
     | "private_look_top_rd"

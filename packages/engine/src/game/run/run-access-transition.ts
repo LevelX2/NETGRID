@@ -1,3 +1,4 @@
+import { creditGainPublicPayload } from "../economy/credit-gain";
 import type { RandomPurpose } from "@netgrid/shared";
 import { parseRunIdToken, type RunId } from "@netgrid/shared";
 import type {
@@ -134,10 +135,7 @@ export function enterAccessFromSuccessfulRun(
   legalAction?: LegalAction,
 ): RunAccessTransitionResult {
   let run = mustRun(host);
-  if (
-    run.successfulRunEffectTargetServerId !== undefined &&
-    !successfulRunEffectTargetMatches(run)
-  ) {
+  if (!successfulRunEffectTargetMatches(run)) {
     // A deflected run succeeds on its actual fort, without the fixed-fort
     // event's access replacement, bonus or successful-run identity override.
     run.accessCount =
@@ -160,8 +158,12 @@ export function enterAccessFromSuccessfulRun(
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         successfulRunEffectTargetMatched: false,
-        successfulRunEffectTargetServerId:
-          run.successfulRunEffectTargetServerId,
+        ...(run.successfulRunEffectTargetServerId
+          ? {
+              successfulRunEffectTargetServerId:
+                run.successfulRunEffectTargetServerId,
+            }
+          : {}),
         serverId: run.attackedServerId,
       };
     }
@@ -181,6 +183,53 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   markSuccessfulRunForTurn(host, run);
+  if (run.successfulRunAccessReplacement === "optional_runner_gain_credits") {
+    const amount = run.successfulRunRunnerCreditGain;
+    if (
+      !Number.isSafeInteger(amount) ||
+      (amount ?? 0) <= 0 ||
+      !run.successfulRunSourceCardId ||
+      !run.successfulRunSourceDefinitionId
+    )
+      throw new Error("RUN_CREDIT_REPLACEMENT_BINDING_INVALID");
+    if (host.state.pendingChoice)
+      throw new Error("RUN_CREDIT_REPLACEMENT_CHOICE_ALREADY_OPEN");
+    host.state.run = { ...run, phase: "access", successful: true };
+    host.state.pendingChoice = {
+      choiceId: `successful_run_credit_gain_${run.runId}_${host.state.stateVersion + 1}`,
+      side: "runner",
+      source: `successful_run.credit_gain_replacement:${run.runId}:${host.state.stateVersion + 1}`,
+      sourceCardInstanceId: run.successfulRunSourceCardId,
+      sourceCardDefinitionId: run.successfulRunSourceDefinitionId,
+      prompt: "Alle Zugriffe gegen Credits eintauschen?",
+      kind: "select_option",
+      options: [
+        { id: "access", label: "Regulär zugreifen", value: "access" },
+        {
+          id: "gain_credits",
+          label: `Auf alle Zugriffe verzichten und ${amount} Credits erhalten`,
+          value: amount!,
+          metadata: { amount: amount! },
+        },
+      ],
+      minSelections: 1,
+      maxSelections: 1,
+      stateVersion: host.state.stateVersion + 1,
+      visibility: "public",
+    };
+    if (legalAction)
+      legalAction.payload = {
+        ...legalAction.payload,
+        creditAccessReplacementChoiceOpened: true,
+        hiddenZoneBarrier: true,
+        ...sourcePayloadForSuccessfulRunReplacement(run),
+      };
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
+  }
   if (
     run.successfulRunAccessReplacement === "corp_lose_credits" &&
     (!run.successfulRunRequiresCorpCredits || host.state.corp.credits > 0)
@@ -367,11 +416,23 @@ export function sourcePayloadForSuccessfulRunReplacement(
   };
 }
 
-export function resolveSuccessfulRunCreditLossSpendChoice(
+export function resolveSuccessfulRunCreditReplacementChoice(
   host: RunAccessTransitionHost,
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ): void {
+  if (
+    host.state.pendingChoice?.source.startsWith(
+      "successful_run.credit_gain_replacement:",
+    )
+  ) {
+    resolveSuccessfulRunCreditGainReplacementChoice(
+      host,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
   const choice = host.state.pendingChoice;
   const run = host.state.run;
   if (
@@ -1315,10 +1376,7 @@ function applyArchivesFaceupToRdReplacement(
   const faceupIds = host.state.corp.archives.filter(
     (cardId) => host.cards.cardInstanceFor(cardId).faceup,
   );
-  const shuffled = host.rng.shuffleStateIds(
-    faceupIds,
-    [36, run.runId],
-  );
+  const shuffled = host.rng.shuffleStateIds(faceupIds, [36, run.runId]);
   const moveCount = Math.min(
     Math.max(0, Math.floor(run.successfulRunArchivesMoveCount ?? 2)),
     shuffled.length,
@@ -1370,4 +1428,83 @@ function mustRun(host: RunAccessTransitionHost): ActiveRun {
 
 function sanitizeId(value: string): string {
   return value.replace(/[^a-zA-Z0-9_-]/g, "_");
+}
+
+function resolveSuccessfulRunCreditGainReplacementChoice(
+  host: RunAccessTransitionHost,
+  legalAction: LegalAction,
+  playerAction: PlayerAction,
+): void {
+  const run = mustRun(host),
+    choice = host.state.pendingChoice;
+  const amount = run.successfulRunRunnerCreditGain,
+    sourceCardId = run.successfulRunSourceCardId,
+    sourceDefinitionId = run.successfulRunSourceDefinitionId;
+  if (
+    !choice ||
+    legalAction.side !== "runner" ||
+    legalAction.type !== "resolve_choice" ||
+    choice.kind !== "select_option" ||
+    choice.visibility !== "public" ||
+    choice.minSelections !== 1 ||
+    choice.maxSelections !== 1 ||
+    choice.sourceCardInstanceId !== sourceCardId ||
+    choice.sourceCardDefinitionId !== sourceDefinitionId ||
+    choice.options.length !== 2 ||
+    !choice.options.some((option) => option.id === "access") ||
+    !choice.options.some((option) => option.id === "gain_credits" && option.value === amount) ||
+    choice.source !==
+      `successful_run.credit_gain_replacement:${run.runId}:${host.state.stateVersion}` ||
+    choice.side !== "runner" ||
+    choice.stateVersion !== host.state.stateVersion ||
+    run.successfulRunAccessReplacement !== "optional_runner_gain_credits" ||
+    !successfulRunEffectTargetMatches(run) ||
+    run.breach !== undefined ||
+    !run.successful ||
+    !sourceCardId ||
+    !sourceDefinitionId ||
+    host.state.cardInstances[sourceCardId]?.definitionId !==
+      sourceDefinitionId ||
+    host.state.cardInstances[sourceCardId]?.owner !== "runner" ||
+    host.state.cardInstances[sourceCardId]?.controller !== "runner" ||
+    !Number.isSafeInteger(amount) ||
+    amount! <= 0
+  )
+    throw new Error("RUN_CREDIT_REPLACEMENT_BINDING_INVALID");
+  const selected = host.choices.selectedChoiceIds(playerAction.selectedChoices);
+  if (
+    selected.length !== 1 ||
+    (selected[0] !== "access" && selected[0] !== "gain_credits")
+  )
+    throw new Error("RUN_CREDIT_REPLACEMENT_SELECTION_INVALID");
+  delete host.state.pendingChoice;
+  delete run.successfulRunAccessReplacement;
+  delete run.successfulRunRunnerCreditGain;
+  if (selected[0] === "access") {
+    legalAction.payload = {
+      ...legalAction.payload,
+      creditAccessReplacementDeclined: true,
+      hiddenZoneBarrier: true,
+    };
+    enterAccessFromSuccessfulRun(host, legalAction);
+    return;
+  }
+  const gain = credits(host.state, "runner", amount!, {
+    kind: "card_effect",
+    sourceCardId,
+    sourceDefinitionId,
+    gainOrdinal: 1,
+    reason: "successful_run_access_replacement",
+  });
+  legalAction.payload = {
+    ...legalAction.payload,
+    ...creditGainPublicPayload(gain),
+    accessReplacement: "optional_runner_gain_credits",
+    hiddenZoneBarrier: true,
+    accessSkipped: true,
+    runSuccessful: true,
+    serverId: run.attackedServerId,
+    ...sourcePayloadForSuccessfulRunReplacement(run),
+  };
+  host.run.finishRun(true, legalAction);
 }

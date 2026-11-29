@@ -386,6 +386,7 @@ export type ExposeInstalledCardEffectImplementation = {
   kind: "expose_installed_card";
   target: "chosen_installed_corp_card";
   scope: "inside_data_fort" | "any_installed";
+  cardType?: "ice";
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
@@ -642,12 +643,20 @@ export type MakeRunEffectImplementation = {
       }
     | {
         kind: "chosen_server";
+        allowedServers?: readonly Extract<ServerId, "hq" | "rd" | "archives">[];
       };
   accessCount?: number;
+  successfulRunMustMatchChosenTarget?: true;
+  successfulRunAllowedServers?: readonly Extract<
+    ServerId,
+    "hq" | "rd" | "archives"
+  >[];
+  encounterIceStrengthDelta?: number;
   freeTrashAccessZones?: readonly Extract<ServerId, "hq" | "rd">[];
   accessServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunServerOverride?: Extract<ServerId, "hq" | "rd" | "archives">;
   successfulRunAccessReplacement?:
+    | "optional_runner_gain_credits"
     | "corp_lose_credits"
     | "runner_spend_corp_lose_credits"
     | "private_look_top_rd"

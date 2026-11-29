@@ -5528,3 +5528,32 @@ Zielbaustein wählen. Heap-Rückholung mit `faceup_program` verwendet ausschlie�
 die aktuelle Zielinstanzliste des Engine-Angebots; verdeckte Programme werden
 nicht aus einer allgemeinen Recovery-Kartenrolle abgeleitet. Entfernen der
 Quelle ist endlich und wird nicht als Trash- oder Heap-Erzeugung projiziert.
+
+
+## ICE-Information und optionale Run-Choices
+
+Reine ICE-Aufklärung wird als `expose_info` mit Bereich `ice` projiziert und
+gehört dem vorhandenen Informationsplan. Die Remote-Vorbereitung verlangt
+weiterhin einen verdeckten Root-Zweck und verwirft keine ICE-Aufklärung.
+Aktuelle aktivierte Angebote binden nur öffentliche Fortpositionen. Derselbe
+Informationsowner darf eine normale Reparatur eines kanonischen
+ICE-Aufklärungstools bei weiterhin unbekannten ICE übernehmen. Der aktuelle
+Engine-Reparaturpreis und die installierte gewartete Quelle müssen passen;
+andere Reparaturfamilien erhalten daraus keine allgemeine Freigabe.
+
+Optionale Runstart-Aufklärung und der Credit-Ersatz vor Zugriff behalten den
+tatsächlich gewählten Run-Parent und Executor. Der Runwindow-Owner bindet die
+aktuellen Optionswerte und StateVersion vor der Payload-Vervollständigung.
+Die Aufklärung wählt ausschließlich bislang unbekannte öffentliche Positionen
+am angegriffenen Fort. Der Credit-Ersatz verwendet die bestehende zentrale
+Zugriffsbewertung und erhält bekannte Agenda- oder bezahlbare Root-Zwecke.
+Zugriff und Ersatzgewinn werden als Alternativen bewertet. Resolver eröffnen
+keine zweite Planentscheidung. Fehlende Preis-, Quellen-, Positions- oder
+Runbindungen scheitern sichtbar.
+
+Ein negativer Begegnungsstärkebeitrag eines reinen Run-Events wird nur aus
+seiner aktuellen Engine-Metadatenquote und identischer kanonischer Fähigkeit,
+Quelleninstanz und Regelprojektion übernommen. Die bekannte Pfadprojektion
+verändert ausschließlich die Begegnungsquote dieser Route; sie erzeugt
+weder einen Spielzustand noch künftige Actions. Nach Runbeginn verwendet der
+Runwindow-Owner die tatsächlichen aktuellen Engine-Stärkewerte.

@@ -1,3 +1,4 @@
+import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
@@ -184,7 +185,8 @@ export function boundCurrentStepProjection(
       (a) =>
         a.actionId === candidate.actionId &&
         (a.runnerMaintenanceHandRepairQuote !== undefined ||
-          currentRunnerBreakerRepairFacts(input, a) !== undefined),
+          currentRunnerBreakerRepairFacts(input, a) !== undefined ||
+          currentRunnerInformationRepairFacts(input, a) !== undefined),
     ) &&
     !input.legalActions.some(
       (a) =>
@@ -277,6 +279,12 @@ export function boundCurrentStepProjection(
     action.type === "repair_card" &&
     extras.length === 0
   ) {
+    const information = currentRunnerInformationRepairFacts(input, action);
+    if (information)
+      return {
+        liquidCreditCost: information.cost.credits,
+        boundaryKind: "engine_continuation",
+      };
     const breaker = currentRunnerBreakerRepairFacts(input, action);
     if (breaker)
       return {

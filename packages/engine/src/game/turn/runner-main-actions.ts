@@ -904,6 +904,13 @@ export function buildRunnerMainActions(
         }
         if (makeRunEffect?.target.kind === "chosen_server") {
           for (const server of state.corp.servers) {
+            if (
+              makeRunEffect.target.allowedServers &&
+              !makeRunEffect.target.allowedServers.some(
+                (id) => id === server.id,
+              )
+            )
+              continue;
             if (!evaluateRunStartEligibility(state, server.id).allowed)
               continue;
             actions.push(

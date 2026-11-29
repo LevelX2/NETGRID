@@ -13,6 +13,8 @@ import { payActivatedCardImplementationCosts } from "./card-implementation-runti
 import {
   sameFortSubroutineTargetForLegalAction,
   currentEncounterIceStrengthEffect,
+  exposeInstalledCardEffect,
+  boundExposeIceTarget,
 } from "./card-implementation-runtime-activated-targets";
 import { validateEncounterIceStrengthAction } from "./encounter-ice-strength";
 import {
@@ -169,9 +171,10 @@ export function resolveActivatedCardImplementationAbility(
           count,
         ),
       exposeInstalledCard: (scope) => {
-        const targetId = String(
-          effectPayload.cardImplementationExposeTargetId ?? "",
-        );
+        const targetId =
+          exposeInstalledCardEffect(match.ability)?.cardType === "ice"
+            ? boundExposeIceTarget(state, legalAction)
+            : String(effectPayload.cardImplementationExposeTargetId ?? "");
         return targetId
           ? deps.exposeInstalledCorpCard(
               state,
