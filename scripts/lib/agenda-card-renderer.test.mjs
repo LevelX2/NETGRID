@@ -18,13 +18,23 @@ const skin = JSON.parse(
 const catalog = createRuntimeCardsById();
 const expected = new Map([
   [400, "KI-Finanzvorstand"],
+  [401, "KI-Sicherheitsdirektoren"],
+  [402, "Biowaffenentwicklung"],
+  [403, "Schwarz-ICE-Qualitätssicherung"],
+  [404, "Konzernbonus"],
+  [405, "Konzernputsch"],
+  [406, "Personalabbau"],
+  [407, "Betriebsausflug"],
+  [408, "Konzernkrieg"],
+  [409, "Datenfort-Rückgewinnung"],
+  [410, "Polizeivertrag Detroit"],
   [415, "Feindliche Übernahme"],
   [424, "Priorisierte Anforderung"],
   [426, "Projekt Babylon"],
   [432, "Tycho-Erweiterung"],
 ]);
 
-test("the five German agenda faces bind complete canonical text and original printed values", async () => {
+test("reviewed German agenda faces bind complete canonical text and original printed values", async () => {
   const modern = skin.cards.filter((card) => card.frameId === AGENDA_FRAME_ID);
   assert.deepEqual(
     modern.map((card) => card.cardId),
@@ -54,6 +64,11 @@ test("the five German agenda faces bind complete canonical text and original pri
   const otherTitles = Object.values(catalog)
     .filter((card) => !expected.has(card.catalogCardId))
     .flatMap((card) => [card.title, card.localizations?.de?.title]);
+  otherTitles.push(
+    ...skin.cards
+      .filter((card) => !expected.has(card.cardId))
+      .map((card) => card.localizedTitle),
+  );
   for (const name of names)
     assert(!otherTitles.includes(name), `German title collision: ${name}`);
 });

@@ -7,24 +7,61 @@ Illustration und einem vollständigen deutschen Kartenbild. Die Kartenbilder
 sind reine Anzeigequellen; CardSpecs und Rules Engine führen weiterhin die
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
-## Erste Tranche im gemeinsamen Agenda-Rahmen
+## Geprüfte Fassungen im gemeinsamen Agenda-Rahmen
 
-| Definition | Originaltitel              | Deutscher Titel          | Entwicklung / Punkte |
-| ---------- | -------------------------- | ------------------------ | -------------------- |
-| 400        | AI Chief Financial Officer | KI-Finanzvorstand        | 5 / 2                |
-| 415        | Hostile Takeover           | Feindliche Übernahme     | 3 / 1                |
-| 424        | Priority Requisition       | Priorisierte Anforderung | 5 / 3                |
-| 426        | Project Babylon            | Projekt Babylon          | 3 / 1                |
-| 432        | Tycho Extension            | Tycho-Erweiterung        | 4 / 4                |
+| Definition | Originaltitel                 | Deutscher Titel                                                                            | Entwicklung / Punkte |
+| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------ | -------------------- |
+| 400        | AI Chief Financial Officer    | [KI-Finanzvorstand](rendered/full/onr_v1_188_ai-chief-financial-officer.png)               | 5 / 2                |
+| 401        | Artificial Security Directors | [KI-Sicherheitsdirektoren](rendered/full/onr_v1_189_artificial-security-directors.png)     | 3 / 1                |
+| 402        | Bioweapons Engineering        | [Biowaffenentwicklung](rendered/full/onr_v1_190_bioweapons-engineering.png)                | 4 / 3                |
+| 403        | Black Ice Quality Assurance   | [Schwarz-ICE-Qualitätssicherung](rendered/full/onr_v1_191_black-ice-quality-assurance.png) | 5 / 2                |
+| 404        | Corporate Boon                | [Konzernbonus](rendered/full/onr_v1_192_corporate-boon.png)                                | 6 / 2                |
+| 405        | Corporate Coup                | [Konzernputsch](rendered/full/onr_v1_193_corporate-coup.png)                               | 5 / 2                |
+| 406        | Corporate Downsizing          | [Personalabbau](rendered/full/onr_v1_194_corporate-downsizing.png)                         | 3 / 2                |
+| 407        | Corporate Retreat             | [Betriebsausflug](rendered/full/onr_v1_195_corporate-retreat.png)                          | 4 / 3                |
+| 408        | Corporate War                 | [Konzernkrieg](rendered/full/onr_v1_196_corporate-war.png)                                 | 3 / 3                |
+| 409        | Data Fort Reclamation         | [Datenfort-Rückgewinnung](rendered/full/onr_v1_197_data-fort-reclamation.png)              | 4 / 2                |
+| 410        | Detroit Police Contract       | [Polizeivertrag Detroit](rendered/full/onr_v1_198_detroit-police-contract.png)             | 4 / 1                |
+| 415        | Hostile Takeover              | [Feindliche Übernahme](rendered/full/onr_v1_203_hostile-takeover.png)                      | 3 / 1                |
+| 424        | Priority Requisition          | [Priorisierte Anforderung](rendered/full/onr_v1_212_priority-requisition.png)              | 5 / 3                |
+| 426        | Project Babylon               | [Projekt Babylon](rendered/full/onr_v1_214_project-babylon.png)                            | 3 / 1                |
+| 432        | Tycho Extension               | [Tycho-Erweiterung](rendered/full/onr_v1_220_tycho-extension.png)                          | 4 / 4                |
 
-Die fünf Namen bleiben nach Prüfung von Bedeutung, deutscher Form und lokalen
-Titelkollisionen erhalten. Ihre vollständigen deutschen Texte stehen als
+Die fünfzehn deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
+lokale Titelkollisionen geprüft. Ihre vollständigen deutschen Texte stehen als
 `text.localizations.de` in den jeweiligen Originalset-CardSpecs. Bildmanifest
 und deutscher Tooltipkatalog enthalten denselben Wortlaut. Originaltitel und
 Mechanik bleiben erhalten. Bei Tycho Extension bedeutet „Keine zusätzliche
 Fähigkeit.“ dieselbe fähigkeitslose Agenda wie im englischen CardSpec.
 
-`frameId: maintenance-window-agenda-v1` wählt für diese fünf Karten den
+„KI-Sicherheitsdirektoren“ erhält die Mehrzahl der maschinellen Führungskräfte.
+„Biowaffenentwicklung“ benennt das Forschungsprogramm auf Deutsch.
+„Schwarz-ICE-Qualitätssicherung“ erhält den fachlichen Zweck des Originaltitels.
+„Konzernbonus“ und „Konzernputsch“ passen als eigenständige Konzernprojekte.
+
+Konzernbonus lädt beim Werten vier Bonusmarker. Ein Marker ist der Preis für
+eine zusätzliche Aktion; das Limit gilt einmal pro Zug und nur im eigenen Zug.
+Konzernputsch lädt beim Werten 15 Credits. Eine Aktion entnimmt drei Credits
+oder den kleineren Rest. Die Fähigkeit setzt einen positiven Restvorrat voraus.
+Diese Bedingungen stehen vollständig auf den Karten und im deutschen Tooltip.
+
+„Personalabbau“ übersetzt Corporate Downsizing in natürliches Deutsch.
+Corporate Retreat meint nach Originalmotiv und Flavortext eine Firmenauszeit;
+die Karte heißt deshalb „Betriebsausflug“. Dessen Creditfähigkeit geht nach
+einer Installation oder einem Rez dauerhaft verloren. „Konzernkrieg“ behält
+den bisherigen Namen. „Datenfort-Rückgewinnung“ verwendet den gemeinsamen
+Begriff Datenfort. „Polizeivertrag Detroit“ erhält den Ortsnamen und die
+Vertragsbedeutung in einer lesbaren deutschen Wortfolge.
+
+Bei Personalabbau bleiben die beliebige Agenda-Auswahl, doppelte Punktsumme
+und das anschließende Einmischen in R&D erhalten. Konzernkrieg prüft die
+12-Credit-Grenze beim Werten. Datenfort-Rückgewinnung installiert höchstens
+vier HQ-Karten einzeln in dasselbe neue Datenfort und erlaubt jeweils den
+Rez bei der Installation; der ungenutzte Rest der zehn Aufbaucredits geht
+an die Bank zurück. Polizeivertrag Detroit entnimmt automatisch zu Beginn
+jedes eigenen Zuges zwei Credits oder den kleineren Rest vom positiven Vorrat.
+
+`frameId: maintenance-window-agenda-v1` wählt für diese fünfzehn Karten den
 gemeinsamen eigenen Rahmen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Eine breite gemusterte
 kobaltblaue Platte umschließt das opake helle Textfenster. Der erhöhte Ansatz
@@ -33,7 +70,7 @@ Die Form greift die allgemeine Lesestruktur der privat vorhandenen
 Originalagenda auf; Textur und Rahmen sind eigene Vektorgeometrie. Die fünf
 Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
-Die übrigen 28 Originalset-Agenden behalten ihren älteren blauen
+Die übrigen 18 Originalset-Agenden behalten ihren älteren blauen
 `project-frame-v1` mit Draft-Übersetzung. Dessen Begriffe wie „Gridmark“ und
 „aktivieren“ sind kein Maßstab für weitere Tranchen. Neue Bildtexte erhalten
 ausdrückliche Wertungszeitpunkte und verwenden Credits, rezzen,
@@ -58,7 +95,7 @@ node scripts/render-localized-card-assets.mjs --card 424
 ```
 
 Ohne `--card` wird der gesamte Agenda-Bestand aktualisiert beziehungsweise
-gerendert. Für die fünf neuen Fassungen sind vollständige deutsche CardSpec-
+gerendert. Für die neu gesetzten Fassungen sind vollständige deutsche CardSpec-
 Texte erforderlich. Eine unbekannte Rahmenfamilie oder fehlende Fassung
 bricht den betroffenen Renderpfad mit einer konkreten Diagnose ab.
 
@@ -70,13 +107,13 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die fünf neuen
+Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die fünfzehn neu gesetzten
 Fassungen und Wartungsfenster 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
 `node scripts/check-card-asset-retention.mjs` prüft die 33 Bildbindungen.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
-fünf kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
+fünfzehn kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder

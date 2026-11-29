@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      401,
-    ),
+    cardDefinitionId: cardDefinitionId(401),
     title: "Artificial Security Directors",
     side: "corp",
     cardType: "agenda",
@@ -13,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Difficulty of Black Ops agendas is reduced by 1.",
+    localizations: {
+      de: {
+        title: "KI-Sicherheitsdirektoren",
+        rulesText:
+          "Der Entwicklungsbedarf von Agenden mit dem Untertyp Schwarze Operation ist um 1 reduziert.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
