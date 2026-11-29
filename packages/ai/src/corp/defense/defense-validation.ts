@@ -363,7 +363,6 @@ export function selectedRezAgendaPointCost(
   return total;
 }
 
-
 export function definitionIdListsAreDisjoint(
   left: readonly number[],
   right: readonly number[],
@@ -399,7 +398,6 @@ export function validPostInstallProjectedServerBinding(
         /^r[1-9]\d*$/.test(projectedServerId)
     : projectedServerId === targetServerId;
 }
-
 
 export function knownExactInstallRouteCreditCost(
   projection: KnownCorpFundedIceInstallRouteProjection,
@@ -610,6 +608,7 @@ export function genericDefensePhase(
     value === "resolve_ice_rez_payment" ||
     value === "resolve_program_trash" ||
     value === "resolve_hardware_trash" ||
+    value === "resolve_subroutine_mode" ||
     value === "resolve_post_pass_ice_lifecycle" ||
     value === "draw_for_ice" ||
     value === "fund_rez_reserve" ||
@@ -1362,6 +1361,37 @@ function validDefenseChoiceResolution(
 ): boolean {
   const resolution = signal.choiceResolution;
   switch (signal.phase) {
+    case "resolve_subroutine_mode": {
+      const r = defenseRecord(resolution);
+      return (
+        r !== undefined &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "runId",
+            "sourceIceInstanceId",
+            "sourceDefinitionId",
+            "subroutineIndex",
+            "selectedOptionId",
+          ]),
+        ) &&
+        r.kind === "subroutine_mode" &&
+        r.choiceSource === "printed_subroutine.mode" &&
+        [r.choiceId, r.sourceIceInstanceId, r.selectedOptionId].every(
+          nonEmptyString,
+        ) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        knownNonNegativeInteger(r.subroutineIndex) &&
+        isRunId(r.runId) &&
+        isCardDefinitionId(r.sourceDefinitionId) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1
+      );
+    }
     case "resolve_ice_rez_payment": {
       const value = defenseRecord(resolution);
       return (

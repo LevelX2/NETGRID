@@ -25,6 +25,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_ice_rez_payment"
     | "resolve_program_trash"
     | "resolve_hardware_trash"
+    | "resolve_subroutine_mode"
     | "resolve_post_pass_ice_lifecycle"
     | "draw_for_ice"
     | "fund_rez_reserve"
@@ -95,6 +96,17 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceStateVersion: number;
         targetIceInstanceId: string;
         payment: import("../corp/defense/ice-rez-payment-current").CorpDefenseIceRezPayment;
+      }
+    | {
+        kind: "subroutine_mode";
+        choiceId: string;
+        choiceSource: "printed_subroutine.mode";
+        sourceStateVersion: number;
+        runId: RunId;
+        sourceIceInstanceId: string;
+        sourceDefinitionId: number;
+        subroutineIndex: number;
+        selectedOptionId: string;
       }
     | {
         kind: "archives_root_rez";

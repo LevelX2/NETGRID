@@ -314,6 +314,11 @@ export const CARD_VIRUS_COUNTER_TYPES = [
 
 export type TraceSuccessEffect =
   | { type: "add_tag"; amount: number }
+  | {
+      type: "add_tags_and_lose_credits";
+      tagAmount: number;
+      creditAmount: number;
+    }
   | { type: "net_damage"; amount: number }
   | { type: "add_tags_by_trace_margin_over_runner_link" }
   | { type: "add_counter"; counterType: CounterType; amount: number }
@@ -336,6 +341,7 @@ export type TraceSuccessEffect =
   | { type: "none" };
 
 export type SubroutineType =
+  | "choose_mode"
   | "end_the_run"
   | "end_the_run_unless_runner_pays"
   | "corp_gain_credit"
@@ -394,6 +400,18 @@ export type SubroutineDefinition = {
   deflectorCost?: number;
   deflectorAutoBreakIfNoTarget?: boolean;
   breakTags?: string[];
+  /** One printed, breakable subroutine; the Corp selects one exclusive resolution. */
+  modes?: readonly {
+    id: string;
+    costs: readonly MaintenanceEntryCostDefinition[];
+    subroutine: SubroutineDefinition;
+  }[];
+};
+
+/** Shared source-state cost, used by activated abilities and printed modes. */
+export type MaintenanceEntryCostDefinition = {
+  kind: "enter_maintenance";
+  amount: 1;
 };
 
 export type EventVisibilityClass =
@@ -1032,6 +1050,8 @@ export type ChoicePresentationKey =
   | "generic_select_cards"
   | "trash_installed_program"
   | "generic_select_option"
+  | "printed_subroutine_mode"
+  | "printed_subroutine_payment"
   | "aardvark_rez"
   | "advancement_move"
   | "advancement_placement"
@@ -1141,6 +1161,22 @@ export type CorpForcedIceRezChoiceQuote = {
 };
 
 export type ChoiceOption = {
+  /** Exact public mechanics of an option in a committed ICE subroutine choice. */
+  subroutineModeQuote?: {
+    schemaVersion: 1;
+    choiceId: string;
+    optionId: string;
+    stateVersion: number;
+    runId: RunId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    subroutineIndex: number;
+    costs: readonly MaintenanceEntryCostDefinition[];
+    subroutine: VisibleEffectiveSubroutine;
+    runnerCanPay?: boolean;
+    fixedTagsOnAutomaticSuccess?: number;
+    runnerHasTraceStartFailureResponse?: boolean;
+  };
   corpArchivesRootRezQuote?: {
     targetCardId: CardInstanceId;
     targetDefinitionId: CardDefinitionId;
@@ -1227,6 +1263,17 @@ export type VisibleChoiceOption = ChoiceOption & {
 
 export type ChoiceRequest = {
   corpIceRezPayment?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
+  /** Server-owned receipt: a paid mode survives the source's maintenance. */
+  printedSubroutineResolution?: {
+    phase: "mode" | "payment";
+    runId: RunId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    subroutineIndex: number;
+    originalSubroutine: SubroutineDefinition;
+    selectedModeId?: string;
+    committedSubroutine?: SubroutineDefinition;
+  };
   choiceId: string;
   side: Side;
   source: string;
@@ -2351,6 +2398,11 @@ export type CorpDrawTransaction = {
 };
 
 export type PendingAddTagContinuation =
+  | {
+      kind: "trace_lose_credits";
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }
   | {
       kind: "terminal";
       sourceDefinitionId: CardDefinitionId;
@@ -3674,6 +3726,11 @@ export type VisibleEffectiveSubroutine = {
   deflectorCost?: number;
   deflectorAutoBreakIfNoTarget?: boolean;
   breakTags?: readonly string[];
+  modes?: readonly {
+    id: string;
+    costs: readonly MaintenanceEntryCostDefinition[];
+    subroutine: VisibleEffectiveSubroutine;
+  }[];
   sourceDefinitionId?: CardDefinitionId;
   sourceTitle?: string;
   dynamicSourceKind?:
@@ -4840,9 +4897,11 @@ export type VisibleTraceState = {
   sourceRunId?: RunId;
   sourceCardInstanceId?: CardInstanceId;
   sourceSubroutineIndex?: number;
-  /** Public Engine fact: neither bid changes success or the fixed effect amount. */
+  /** Public Engine fact. The bounded-loss case guarantees success, while the
+   * final loss is still clamped to the Runner's cash after payments. */
   bidEffect?:
     | "automatic_success_fixed_effect"
+    | "automatic_success_bounded_credit_loss"
     | "zero_corp_bid_guaranteed_fixed_effect";
   sourceDefinitionId: CardDefinitionId;
   profile: TraceRulesProfile;

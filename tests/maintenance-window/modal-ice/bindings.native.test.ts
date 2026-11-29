@@ -1,0 +1,120 @@
+import { expect, it } from "vitest";
+import {
+  getLegalActions,
+  getPlayerView,
+} from "../../../packages/engine/src/index";
+import { buildMatchPlayerOffer } from "../../../packages/engine/src/game/player-offer";
+import { buildAiDecisionInputDto } from "../../../packages/ai/src/input-dto";
+import { printedSubroutineChoiceFacts } from "../../../packages/ai/src/actions/printed-subroutine-choice-facts";
+import {
+  choiceOptionPresentationLabel,
+  choicePromptPresentationLabel,
+} from "../../../apps/web/app/action-board-ui";
+import type { PlayerView } from "../../../packages/shared/src/index";
+import { choose, encounter, openModes } from "./fixture";
+
+const mutations: [string, (view: PlayerView) => void][] = [
+  [
+    "missing quote",
+    (view) => {
+      delete view.pendingChoice!.options[0]!.subroutineModeQuote;
+    },
+  ],
+  [
+    "wrong version",
+    (view) => {
+      view.pendingChoice!.options[0]!.subroutineModeQuote!.stateVersion++;
+    },
+  ],
+  [
+    "wrong run",
+    (view) => {
+      view.pendingChoice!.options[0]!.subroutineModeQuote!.runId++;
+    },
+  ],
+  [
+    "wrong source",
+    (view) => {
+      view.pendingChoice!.options[0]!.subroutineModeQuote!.sourceCardInstanceId =
+        "foreign";
+    },
+  ],
+  [
+    "wrong option",
+    (view) => {
+      view.pendingChoice!.options[0]!.subroutineModeQuote!.optionId = "foreign";
+    },
+  ],
+  [
+    "changed fee",
+    (view) => {
+      view.pendingChoice!.options[0]!.subroutineModeQuote!.subroutine.amount = 99;
+    },
+  ],
+  [
+    "removed cost",
+    (view) => {
+      view.pendingChoice!.options[1]!.subroutineModeQuote!.costs = [];
+    },
+  ],
+];
+it.each(mutations)("rejects modal AI binding drift: %s", (_, mutate) => {
+  const state = openModes(encounter(659, 5).state),
+    view = getPlayerView(state, "corp"),
+    legalActions = getLegalActions(state, "corp");
+  mutate(view);
+  const input = buildAiDecisionInputDto({
+    side: "corp",
+    difficulty: "hard",
+    playerView: view,
+    legalActions,
+    eventTail: view.publicEvents,
+    seed: "modal-binding",
+    decisionId: "modal-binding",
+    actionNumber: 0,
+    profileId: "hard",
+  });
+  expect(() =>
+    printedSubroutineChoiceFacts(
+      input,
+      input.legalActions[0]!,
+      input.playerView.pendingChoice!,
+    ),
+  ).toThrow();
+});
+it.each(["de", "en"] as const)(
+  "normal numeric offers localize both modal windows in %s and omit internal bindings",
+  (locale) => {
+    const state = openModes(encounter(659, 5).state),
+      offered = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+    const choice = offered.pendingChoice!;
+    expect(choicePromptPresentationLabel(choice, locale)).toContain(
+      locale === "de" ? "Modus" : "mode",
+    );
+    expect(
+      choice.options.every(
+        (option) =>
+          typeof option.id === "number" &&
+          !Object.hasOwn(option, "subroutineModeQuote"),
+      ),
+    ).toBe(true);
+    expect(
+      choiceOptionPresentationLabel(choice, choice.options[0]!, locale),
+    ).toBe(locale === "de" ? "Grundmodus" : "Normal mode");
+    expect(
+      choiceOptionPresentationLabel(choice, choice.options[1]!, locale),
+    ).toContain(locale === "de" ? "Wartungsmodus" : "Maintenance mode");
+    const payment = buildMatchPlayerOffer(
+      getPlayerView(choose(state, "maintenance"), "runner"),
+    ).pendingChoice!;
+    expect(choicePromptPresentationLabel(payment, locale)).toContain(
+      locale === "de" ? "Run" : "run",
+    );
+    expect(
+      choiceOptionPresentationLabel(payment, payment.options[0]!, locale),
+    ).toContain("4");
+    expect(
+      choiceOptionPresentationLabel(payment, payment.options[1]!, locale),
+    ).toBe(locale === "de" ? "Run beenden" : "End the run");
+  },
+);

@@ -617,6 +617,60 @@ function deriveGenericTypedHintOverlay(
     }
 
   for (const subroutine of engine.printedSubroutines ?? []) {
+    if (subroutine.kind === "choose_mode") {
+      overlay.conditions.push({ kind: "requires_unbroken_subroutine" });
+      overlay.targetProfiles.push({
+        schemaVersion: "target-profile-v1",
+        kind: "mode_choice",
+        timing: "encounter_resolution",
+        targetType: "mode_choice",
+        purpose: "Choose one currently offered printed mode",
+        hiddenInfoPolicy: "legal_options_only",
+      });
+      overlay.functionSignals.push("corp_ice.exclusive_mode_choice");
+      for (const mode of subroutine.modes) {
+        const effect = mode.subroutine;
+        if (effect.kind === "trace") {
+          overlay.effects.push({
+            kind: "trace",
+            scope: "trace",
+            timing: "encounter_resolution",
+            target: "corp_ice.optional_trace_mode",
+            finite: true,
+          });
+          // Potential trace outcomes describe this option only; amounts from
+          // alternative modes are never added into a guaranteed path cost.
+          for (const success of effect.onSuccess)
+            appendTraceOutcome(
+              overlay,
+              success,
+              "encounter_resolution",
+              "corp_ice.optional_mode",
+            );
+        } else if (effect.kind === "end_the_run_unless_runner_pays") {
+          overlay.functionSignals.push(
+            "corp_ice.end_run",
+            "corp_ice.encounter_tax",
+            "ice.etr",
+          );
+          if (
+            !overlay.effects.some(
+              (effect) =>
+                effect.target === "corp_ice.exclusive_pay_or_end_run_modes",
+            )
+          )
+            overlay.effects.push({
+              kind: "etr",
+              scope: "run_path",
+              timing: "encounter_resolution",
+              resource: "credits",
+              target: "corp_ice.exclusive_pay_or_end_run_modes",
+              amountKind: "dynamic",
+              finite: true,
+            });
+        }
+      }
+    }
     if (subroutine.kind === "trace") {
       overlay.effects.push({
         kind: "trace",
@@ -5030,6 +5084,25 @@ function deriveRoles(
   }
   for (const subroutine of entry.planning.engine.printedSubroutines ?? []) {
     roles.add("ice");
+    if (subroutine.kind === "choose_mode") {
+      roles.add("taxing_ice");
+      if (
+        subroutine.modes.some(
+          (mode) => mode.subroutine.kind === "end_the_run_unless_runner_pays",
+        )
+      )
+        roles.add("etr_ice");
+      if (
+        subroutine.modes.some(
+          (mode) =>
+            mode.subroutine.kind === "trace" &&
+            mode.subroutine.onSuccess.some(
+              (effect) => effect.kind === "add_tags",
+            ),
+        )
+      )
+        roles.add("tag_ice");
+    }
     if (subroutine.kind === "damage") roles.add("damage_ice");
     if (subroutine.kind === "end_the_run") roles.add("etr_ice");
     if (subroutine.kind === "give_runner_tag") roles.add("tag_ice");
@@ -7250,6 +7323,18 @@ function deriveClosedExtendedTargetProfile(
       timing: "on_score",
       targetType: "program",
       hiddenInfoPolicy: "legal_targets_only",
+    };
+  if (
+    engine.printedSubroutines?.some(
+      (subroutine) => subroutine.kind === "choose_mode",
+    )
+  )
+    return {
+      ...planningFields,
+      kind: "mode_choice",
+      timing: "encounter_resolution",
+      targetType: "mode_choice",
+      hiddenInfoPolicy: "legal_options_only",
     };
   if (engine.variableRez?.kind === "alternate_subtype")
     return {
