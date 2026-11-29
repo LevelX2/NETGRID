@@ -25,7 +25,9 @@ const runner = catalog.decks.find(
     d.standardDeckId ===
     "standard_runner_krashkurs_clown_kreditmaschine_2026_07_11",
 )!;
-const corp = catalog.decks.find((d) => d.name === "Vom Tablet")!;
+const corp = catalog.decks.find(
+  (d) => d.standardDeckId === "standard_corp_mp6g9eku",
+)!;
 const snapshot = {
   deckSnapshotId: runner.standardDeckId,
   side: "runner" as const,

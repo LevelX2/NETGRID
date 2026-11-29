@@ -116,6 +116,19 @@ entwickelter Spender und ein anderes entwickelbares Ziel aus, als die Corp
 den Expert spielen konnte. Die KI spielte ihn keinmal und gewann eine der
 zehn Partien (Paarungen 843–844).
 
+„Nachtschicht am Sperrwerk“ 1.3.0 ersetzt je ein Exemplar von Hunter und
+Annual Reviews durch Red Herrings und eine dritte Night Shift. Die Liste
+enthält 45 Karten und 20 Agendapunkte. Beide Fassungen wurden auf KI-Stand
+`d231c412d` mit den je 40 ursprünglichen Seeds gegen R&D Express, Purge
+Window und Deep Market Engine gespielt (Paarungen 943–948). In den 119
+Paaren mit zwei geprüften Endergebnissen gewann die Korp 19 → 18 Spiele.
+Gegen Purge Window stieg die Zahl der Siege von 7 auf 11, gegen Deep Market
+Engine sank sie von 11 auf 6. Niederlagen mit leerem R&D sanken insgesamt
+von 22 auf 14. Gegen R&D Express steht in 39 Paaren je ein Korp-Sieg fest.
+Der offene Seed 24 erreichte mit 1.3.0 bei 3:6 Punkten die Grenze von
+8.000 Aktionen. Seit Zug 93 fiel kein weiterer Agendapunkt. Der offene
+Spielstand ist per Replay geprüft und separat dokumentiert.
+
 Seit `a7180a402` installiert die Corp in dieser Kontrollstellung auch
 Project Zurich selbst. Der Score-Owner erhält die einzige finanzierte
 Wertungsroute, wenn die Agenda im vorhandenen Remote ihren Markenspender
