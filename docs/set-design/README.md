@@ -1,15 +1,22 @@
 # NETGRID-Designstudio
 
-Das lokale Studio verbindet getrennte Codex-Sitzungen mit einem persistenten
-Auftragsstand und einem Leitstand in Firefox. Dauerhafte Setaufträge verbinden
-Setgerüst, zweisprachige Kartenfassungen, unabhängige Prüfungen und konkrete
-Überarbeitungen über mehrere selbstständig geplante Runden. Der gemeinsame
-Entwurfsbestand und offene Befunde bleiben nachvollziehbar. Die normale
-NETGRID-Engine und ihr Kartenpool werden durch lesende Studioworker nicht
-verändert; ausführende Adapter sind eigene Ausbaustufen.
+Neue Sets und der Ausbau bestehender Sets folgen dem
+[praktischen Leitfaden](../runbooks/set-introduction-and-expansion.md):
+stimmiger Entwurf, kurzer Mechanikcheck, normale Implementierung, echte
+Testdecks und Partien, danach anpassen oder verwerfen. Die
+[globalen Designvorgaben](knowledge/set-design-defaults.md) führen diese
+Priorität. Eine Wiederholungsprüfung braucht einen konkreten Anlass.
+
+Das lokale Studio verbindet getrennte Codex-Sitzungen mit persistenten
+Entwurfsständen, Aufgaben und Befunden. Daneben arbeiten Kartenautoren und
+Tester mit den normalen Entwicklungswerkzeugen. Implementierte Karten gehen
+über reguläre CardSpecs und Generatoren in Katalog, Deckbau und Spiel;
+Studioreviews und der theoretische Status `design_ready` sind eigene
+Sachstände. Laufende SDK-Jobs zeigen nicht automatisch sämtliche außerhalb
+des Controllers tätigen Agenten.
 
 - [Betrieb und Bedienung](../runbooks/set-design-studio.md)
-- [Arbeitsplan bis zum getesteten Set](../runbooks/set-design-studio.md#arbeitsplan-bis-zum-getesteten-set)
+- [Neue Sets einführen und bestehende Sets ausbauen](../runbooks/set-introduction-and-expansion.md)
 - [Gemeinsamer Studiovertrag](studio-contract.md)
 - [Globale Designvorgaben](knowledge/set-design-defaults.md)
 - [Setbrief für Maintenance Window](sets/maintenance-window/brief.md)
@@ -19,8 +26,10 @@ verändert; ausführende Adapter sind eigene Ausbaustufen.
 Ein erkennbares Setmotiv wird zusammen mit ergänzenden und thematisch
 neutralen Funktionskarten betrachtet. Einzelkarten brauchen weder einen
 erzwungenen Motivbezug noch eine feste Themenquote. Der gemeinsame Setbrief
-und der aktuelle Kandidatenpool gehören zu jedem Agentenauftrag; die globale
-Setprüfung ist ein eigener Arbeitsschritt.
+und der aktuelle Kandidatenpool bilden den gemeinsamen Zusammenhang.
+Gezielte Gesamtbetrachtungen beziehen die vorhandenen Spielbeobachtungen ein;
+ein zusätzlicher kompletter Theoriepass entsteht nicht durch jeden neuen
+Arbeitsblock oder jede kleine Textänderung.
 
 Rollenprofile liegen unter `.codex/agents/netgrid-set-*.toml`, wiederverwendbare
 Abläufe unter `.agents/skills/netgrid-set-*/SKILL.md`. Der Controller lädt
