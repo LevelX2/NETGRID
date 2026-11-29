@@ -174,6 +174,7 @@ import { runnerRolesCoverCoverageGap } from "../plans/runner-coverage-contracts"
 import { runnerDevelopmentCardAdmission } from "../plans/runner-development-contracts";
 
 import type { RunnerFundingNeedSignal } from "../plans/runner-funding-contracts";
+import { runnerMaintenanceIncomeRepairSignals } from "../runner/economy/maintenance-income-repair";
 import { ActiveRunnerRunRoot } from "../plans/runner-run-origin-contract";
 import {
   type RunnerPlanDomain,
@@ -1510,6 +1511,15 @@ export function runnerActionDispositions(
     });
   };
   addRunnerCoverageMemoryDispositions(domain, add);
+  for (const repair of domain.maintenanceIncomeRepairs ?? []) {
+    if (repair.status === "deferred")
+      addDisposition({
+        actionId: repair.actionId,
+        disposition: "explicitly_nonproductive",
+        ownerModuleId: "runner.economy",
+        evidenceCode: repair.evidenceCode,
+      });
+  }
   const specializedEconomyActionIds = new Set([
     ...domain.creditBanks.flatMap((signal) => [
       ...signal.actionIds,
@@ -3537,6 +3547,10 @@ function prepareRunnerDomain(
         });
       return {
         fundingNeeds,
+        maintenanceIncomeRepairs: runnerMaintenanceIncomeRepairSignals(
+          input,
+          candidates,
+        ),
         coverageGaps: coverageGapsWithResidentRequesters,
         creditBanks,
         recurringEconomy,

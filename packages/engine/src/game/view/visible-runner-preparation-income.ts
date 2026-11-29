@@ -40,7 +40,12 @@ export function visibleRunnerPreparationIncomePerClick(
 ): number {
   let income = 1;
   for (const card of rig) {
-    if (!card.known || !card.definitionId || card.controller !== "runner")
+    if (
+      !card.known ||
+      !card.definitionId ||
+      card.controller !== "runner" ||
+      card.maintenance
+    )
       continue;
     const definition = CARD_DEFINITIONS_BY_ID[card.definitionId];
     if (!definition) continue;
@@ -93,6 +98,7 @@ export function visibleRunnerNextTurnPreparationCreditGain(
       !card.known ||
       !card.definitionId ||
       card.controller !== "runner" ||
+      card.maintenance ||
       card.rezzed !== true
     )
       continue;

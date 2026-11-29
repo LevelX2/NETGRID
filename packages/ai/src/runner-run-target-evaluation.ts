@@ -7,6 +7,7 @@ import {
   runnerRemoteScoreThreat,
 } from "./run-analysis/runner-visible-economy-facts";
 import { runnerPostRunSelfTagHandSafety } from "./run-analysis/runner-self-tag-safety";
+import { currentRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
 import type { RunnerAccessFacts } from "./access/runner-access-facts";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { runnerTargetHasTerminalContestThreat } from "./runtime/runner-terminal-contest-threat";
@@ -267,7 +268,8 @@ export function assessRunnerRunAfterAccessPreparation(params: {
       !(
         preparation.type === "install_card" &&
         consumedCard?.definitionId !== undefined &&
-        planningCardByDefinitionId(consumedCard.definitionId)?.engine.tagPreventionSources?.length
+        planningCardByDefinitionId(consumedCard.definitionId)?.engine
+          .tagPreventionSources?.length
       )) ||
     !consumedCard ||
     preparation.expiresAtStateVersion !== params.input.playerView.stateVersion
@@ -351,7 +353,10 @@ export function quoteRunnerRunAfterHandBufferDraws(
   const run = input.legalActions.find(
     (action) => action.actionId === target.actionId,
   );
-  if (gap === undefined || !runnerCanFitHandBufferDrawsBeforeRun(input, run, gap))
+  if (
+    gap === undefined ||
+    !runnerCanFitHandBufferDrawsBeforeRun(input, run, gap)
+  )
     return undefined;
   const quotedInput: AiDecisionInput = {
     ...input,
@@ -569,10 +574,13 @@ function evaluateRunnerRunTarget(
     (sum, cost) => sum + Math.max(0, cost.clicks ?? 0),
     0,
   );
-  const creditsAfterAction = Math.max(
-    0,
-    params.input.playerView.own.credits - actionCreditCost,
+  const prepaidRun = currentRunnerPrepaidRunQuote(
+    params.input,
+    projection.action,
   );
+  const creditsAfterAction =
+    prepaidRun?.guaranteedNormalCreditsAfterStart ??
+    Math.max(0, params.input.playerView.own.credits - actionCreditCost);
   const temporaryRunCredits = Math.max(0, projection.temporaryRunCredits ?? 0);
   const badPublicityRunCredits = Math.max(
     0,
@@ -1083,7 +1091,8 @@ function evaluateRunnerRunTarget(
     multiaccessAvailable,
     runnerMatchpointCentralAccess,
     knownPathCost: routeQuote.guaranteedKnownCost,
-    knownPathHasGuaranteedAccess: routeQuote.reachability === "guaranteed_access",
+    knownPathHasGuaranteedAccess:
+      routeQuote.reachability === "guaranteed_access",
     creditsAfterKnownPath: creditsAfterRun,
     unknownIceCount: unknownUnrezzedIceCount,
     unknownIcePositions: unknownUnrezzedIcePositions,
@@ -2427,7 +2436,8 @@ function quoteRunnerPrerunReserve(params: {
   const unknownAccessFloor = runnerCriticalUnknownAccessRequiredHandFloor(
     params.input,
     params.targetServerId,
-    params.accessPayoff === "agenda" || (scoreThreat && !openBasicTerminalContest),
+    params.accessPayoff === "agenda" ||
+      (scoreThreat && !openBasicTerminalContest),
     params.runnerGripCount,
     params.projectedKnownDamage,
   );
@@ -2986,8 +2996,8 @@ function installedRunPayoffForTarget(
   for (const card of input.playerView.own.rig ?? []) {
     if (card.known === false) continue;
     if (!card.definitionId) continue;
-    const abilities = planningCardByDefinitionId(card.definitionId)
-      ?.engine.abilities;
+    const abilities = planningCardByDefinitionId(card.definitionId)?.engine
+      .abilities;
     // A card whose only mechanics start their own activated runs grants no
     // passive payoff to this different route. Its own effect is evaluated
     // through that exact LegalAction's run projection instead.

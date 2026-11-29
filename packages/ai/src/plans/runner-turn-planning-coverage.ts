@@ -127,7 +127,7 @@ export const RUNNER_TURN_PLANNING_MODULE_COVERAGE: readonly RunnerTurnPlanningMo
       moduleId: "runner.economy",
       horizonCapability: "context_dependent",
       ownerKind: "economy",
-      semanticActionPatterns: [...ECONOMY_SEMANTICS],
+      semanticActionPatterns: [...ECONOMY_SEMANTICS, "card_state.repair"],
     },
     {
       moduleId: "runner.rig_and_coverage",

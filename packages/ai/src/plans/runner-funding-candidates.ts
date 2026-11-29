@@ -3,6 +3,7 @@ export function runnerFundingRouteCandidateIsMaterializable(
   candidate: ActionSemanticCandidate,
 ): boolean {
   return (
+    candidate.semanticActionType !== "run.make_run" &&
     !candidate.effectTargets?.some((target) =>
       [
         "economy.bank_cashout_all",

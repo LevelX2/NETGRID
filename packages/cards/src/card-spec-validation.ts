@@ -643,6 +643,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
     );
   assertDynamicDamageSubroutineBinding(engine);
   assertActivatedAbilityTimingExtensions(engine.abilities);
+  assertActivatedMaintenanceCosts(engine);
   assertTraceSuccessCancelEffects(engine.abilities);
   assertTraceStartFailureEffects(engine.abilities);
   assertCurrentEncounterIceStrengthEffects(engine.abilities);
@@ -1272,6 +1273,37 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
         "requires non-negative exact credits and one source maintenance payment",
       );
   }
+}
+
+function assertActivatedMaintenanceCosts(
+  engine: Record<string, unknown>,
+): void {
+  if (!Array.isArray(engine.abilities)) return;
+  engine.abilities.forEach((entry, index) => {
+    const ability = entry as Record<string, unknown>;
+    const costs = Array.isArray(ability.costs) ? ability.costs : [];
+    const maintenanceCosts = costs.filter(
+      (c) => c && typeof c === "object" && c.kind === "enter_maintenance",
+    );
+    if (!maintenanceCosts.length) return;
+    const path = `$cardSpec.engine.abilities[${index}].costs`;
+    if (
+      ability.kind !== "activated" ||
+      maintenanceCosts.length !== 1 ||
+      engine.maintenance === undefined
+    )
+      invalid(
+        path,
+        "one maintenance entry cost requires the source's maintenance contract",
+      );
+    const cost = closedObject(
+      maintenanceCosts[0],
+      new Set(["kind", "amount"]),
+      path,
+    );
+    if (cost.amount !== 1)
+      invalid(path, "maintenance entry is a unit source cost");
+  });
 }
 
 function assertActivatedAbilityTimingExtensions(value: unknown): void {

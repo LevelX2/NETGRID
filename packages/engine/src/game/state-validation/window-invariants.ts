@@ -5,6 +5,7 @@ import {
   type GameState,
 } from "@netgrid/shared";
 import { parseCanonicalCapabilityId } from "@netgrid/cards/engine";
+import { isInstalledRunnerCard } from "../../mechanics/maintenance-state";
 
 export function validatePendingDrawAndPayment(
   errors: string[],
@@ -17,6 +18,41 @@ export function validatePendingDrawAndPayment(
       paymentWindow.windowId !== paymentWindow.createdAtStateVersion + 1)
   )
     errors.push("Runner payment window requires its opening state version.");
+  const prepaid = paymentWindow?.prepaidRunContinuation;
+  if (prepaid) {
+    const source = state.cardInstances[prepaid.sourceCardInstanceId];
+    if (
+      !source ||
+      source.definitionId !== prepaid.sourceDefinitionId ||
+      source.controller !== "runner" ||
+      source.maintenance !== true ||
+      !isInstalledRunnerCard(state, source.instanceId) ||
+      !Number.isSafeInteger(prepaid.paidActivationStateVersion) ||
+      prepaid.paidActivationStateVersion !==
+        paymentWindow.createdAtStateVersion ||
+      prepaid.paidActivationStateVersion >= state.stateVersion ||
+      state.activeSide !== "runner" ||
+      state.run ||
+      state.timingPoint !== "runner_action.main" ||
+      paymentWindow.paymentContext !== "runner_run_start" ||
+      paymentWindow.kind !== "cost" ||
+      !state.corp.servers.some((s) => s.id === prepaid.targetServerId)
+    )
+      errors.push(
+        "Prepaid run payment requires its installed, paid maintenance source and target.",
+      );
+    try {
+      if (
+        parseCanonicalCapabilityId(prepaid.sourceAbilityId).cardDefinitionId !==
+        prepaid.sourceDefinitionId
+      )
+        errors.push(
+          "Prepaid run continuation capability belongs to another definition.",
+        );
+    } catch {
+      errors.push("Prepaid run continuation capability identity is invalid.");
+    }
+  }
 
   if (state.pendingCorpDraw) {
     const transaction = state.pendingCorpDraw;

@@ -23,6 +23,18 @@ Einnahmen und weiteren Wirkungen bezahlt. Kein reparierbarer Zustand, fremde
 Quelle oder wiederholte Abschaltung erhält einen Ersatzpreis. Timing, konkrete
 Ziele und vollständige zusammengesetzte Wirkungen bleiben beim Ability-/Runowner.
 
+Der aktivierbare Verbund aus Abschaltung, festem öffentlichem Creditgewinn und
+normalem Run bestätigt seine ganze aktuelle Route vor der ersten Zahlung.
+`game/card-implementation/prepaid-run-route.ts` verwendet dazu die tatsächlichen
+Kosten-, Gewinn-, Runstart- und Zahlungsowner auf einem privaten Zustandsklon.
+Kein legaler/bezahlbarer Zielserver bedeutet kein Angebot und keinen Teilgewinn.
+Nach Gewinn und Abschaltung kann das normale Bank-Zahlungsfenster den bereits
+bezahlten Rest halten. Dann sind ausschließlich normaler Zahlungs-Support und die
+exakt gebundene Runfortsetzung erlaubt. Diese Fortsetzung aktiviert die nun
+inaktive Quelle nicht neu und verbraucht weder eine zweite Aktion noch einen
+zweiten Gewinn. Quelle, Fähigkeit, Ziel, Gebühren, Phase und aktueller Zustand
+werden erneut geprüft. Ein Runstartpreis kann den gerade erhaltenen Gewinn nutzen.
+
 Aktivierte Fähigkeiten, neue Lifecycle-Auslösungen und passive Modifikatoren
 in Wartung sind inaktiv. Einzigartigkeit und Installation bleiben Eigenschaften
 der Karte. Reparatur ist deshalb eine Zustandsaktion, keine Kartenfähigkeit.

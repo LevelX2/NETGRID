@@ -9,6 +9,7 @@ import {
 import type { StartRunOptions } from "./run-core-execution";
 import type { RunTaxPaymentResult } from "./run-duration-payment";
 import { assertRunStartEligible } from "./run-start-eligibility";
+import { applyRunStartCreditLoss } from "./run-start-cost-facts";
 
 export type StartRunActionExecutionHost = {
   state: GameState;
@@ -135,25 +136,12 @@ export function executeStartRunAction(
     Math.floor(Number(legalAction.payload?.runStartLossCredits ?? 0)),
   );
   if (runStartLossCredits > 0) {
-    const lost = Math.min(host.state.runner.credits, runStartLossCredits);
-    host.state.runner.credits -= lost;
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
+    applyRunStartCreditLoss(
+      host.state,
+      legalAction,
+      serverId,
       runStartLossCredits,
-      runStartLossApplied: lost,
-      runnerCreditsAfter: host.state.runner.credits,
-    };
-    legalAction.resolvedEffects = [
-      ...(legalAction.resolvedEffects ?? []),
-      {
-        effectId: `run.start.lose_runner_credits.${serverId}`,
-        kind: "lose_credits",
-        visibility: "public",
-        side: "runner",
-        amount: lost,
-        reason: "start_of_run",
-      },
-    ];
+    );
   }
   if (legalAction.payload?.runOnlyAction === true && host.state.run) {
     if (!runOnlyActionSourceCardId)

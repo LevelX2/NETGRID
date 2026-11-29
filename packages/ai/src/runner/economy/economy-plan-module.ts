@@ -19,6 +19,7 @@ import {
 import type {
   EconomyState,
   RunnerInstalledCardLiquidationChoiceSignal,
+  RunnerMaintenanceIncomeRepairSignal,
 } from "./economy-types";
 import {
   runnerFundingRouteCandidateIsMaterializable,
@@ -29,12 +30,33 @@ export function createRunnerEconomyModule(): PlanModule {
     moduleId: "runner.economy",
     side: "runner",
     discover: (context) => {
-      const { fundingNeeds, installedCardLiquidationChoices = [] } =
-        runnerPlanDomain<{
-          fundingNeeds: RunnerFundingNeedSignal[];
-          installedCardLiquidationChoices?: RunnerInstalledCardLiquidationChoiceSignal[];
-        }>(context);
+      const {
+        fundingNeeds,
+        installedCardLiquidationChoices = [],
+        maintenanceIncomeRepairs = [],
+      } = runnerPlanDomain<{
+        fundingNeeds: RunnerFundingNeedSignal[];
+        installedCardLiquidationChoices?: RunnerInstalledCardLiquidationChoiceSignal[];
+        maintenanceIncomeRepairs?: RunnerMaintenanceIncomeRepairSignal[];
+      }>(context);
       return [
+        ...maintenanceIncomeRepairs
+          .filter((signal) => signal.status === "restore_income")
+          .map((signal) =>
+            proposal({
+              moduleId: "runner.economy",
+              dedupeKey: `restore_income:${signal.sourceCardInstanceId}`,
+              moduleState: {
+                kind: "restore_income",
+                signal,
+              } satisfies EconomyState,
+              priorityClass: "P5",
+              target: { kind: "card", id: String(signal.sourceDefinitionId) },
+              routeExists: incomeRepairCandidates(context, signal).length > 0,
+              blockerCode: "installed_income_repair_no_current_route",
+              evidenceCode: signal.evidenceCode,
+            }),
+          ),
         ...fundingNeeds
           .filter((need) => need.gap > 0)
           .map((need) => {
@@ -96,6 +118,15 @@ export function createRunnerEconomyModule(): PlanModule {
     },
     assess: (instance, context, portfolio) => {
       const economyState = instance.moduleState as EconomyState;
+      if (economyState.kind === "restore_income") {
+        return assessment(
+          instance,
+          "P5",
+          incomeRepairCandidates(context, economyState.signal).length > 0,
+          economyState.signal.value,
+          portfolio.executorInstanceId,
+        );
+      }
       if (economyState.kind === "installed_card_liquidation_choice") {
         const signal = economyState.signal;
         return assessment(
@@ -163,6 +194,20 @@ export function createRunnerEconomyModule(): PlanModule {
     },
     materialize: (instance, currentAssessment, context) => {
       const economyState = instance.moduleState as EconomyState;
+      if (economyState.kind === "restore_income") {
+        return {
+          step: {
+            stepId: `${instance.instanceId}:restore_income`,
+            capability: {
+              capabilityId: "restore_installed_repeatable_income",
+              semanticActionTypes: ["card_state.repair"],
+            },
+            purpose:
+              "Restore this exact installed income function; revalidate all later activations without crediting future income now.",
+          },
+          candidates: incomeRepairCandidates(context, economyState.signal),
+        };
+      }
       if (economyState.kind === "installed_card_liquidation_choice") {
         const signal = economyState.signal;
         const candidates = installedCardLiquidationChoiceCandidates(
@@ -214,6 +259,34 @@ export function createRunnerEconomyModule(): PlanModule {
       };
     },
   };
+}
+
+function incomeRepairCandidates(
+  context: PlanSchedulerContext,
+  signal: RunnerMaintenanceIncomeRepairSignal,
+): PlanMaterialization["candidates"] {
+  const domain = runnerPlanDomain<{
+    maintenanceIncomeRepairs?: RunnerMaintenanceIncomeRepairSignal[];
+  }>(context);
+  const current = domain.maintenanceIncomeRepairs?.find(
+    (entry) =>
+      entry.actionId === signal.actionId &&
+      entry.sourceCardInstanceId === signal.sourceCardInstanceId &&
+      entry.sourceDefinitionId === signal.sourceDefinitionId &&
+      entry.stateVersion === context.input.playerView.stateVersion &&
+      entry.status === "restore_income",
+  );
+  if (!current) return [];
+  return context.actionCandidates
+    .filter(
+      (c) =>
+        c.actionId === current.actionId &&
+        c.semanticActionType === "card_state.repair" &&
+        c.stateVersion === current.stateVersion &&
+        c.sourceCardInstanceId === current.sourceCardInstanceId &&
+        c.costProfile.costKnownStatus === "known",
+    )
+    .map((candidate) => ({ candidate, stepValue: current.value }));
 }
 
 function installedCardLiquidationChoiceCandidates(
