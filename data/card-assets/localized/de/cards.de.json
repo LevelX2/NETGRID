@@ -498,14 +498,14 @@
       "cardId": 411,
       "printingId": "onr_v1_199_employee-empowerment",
       "sourceTitle": "Employee Empowerment",
-      "localizedTitle": "Mitarbeiterermächtigung",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Stärkung der Belegschaft",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 4,
       "projectPoints": 3,
       "sourceText": "You may choose to draw an additional card at the start of each of your turns. [A]: Draw two cards.",
@@ -515,26 +515,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Du darfst zu Zugbeginn 1 zusätzliche Karte ziehen."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": "Ziehe 2 Karten."
+              "text": "Zu Beginn jedes deiner Züge darfst du 1 zusätzliche Karte ziehen.\n\n1 Aktion: Ziehe 2 Karten."
             }
           ]
         }
       ],
-      "localizedRulesText": "Du darfst zu Zugbeginn 1 zusätzliche Karte ziehen.\n1 Aktion Ziehe 2 Karten.",
+      "localizedRulesText": "Zu Beginn jedes deiner Züge darfst du 1 zusätzliche Karte ziehen.\n\n1 Aktion: Ziehe 2 Karten.",
       "artPrompt": "Cyberpunk corporate workforce empowerment, employees at luminous terminals connected by green-blue network lanes, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -556,46 +542,28 @@
       "printingId": "onr_v1_200_encryption-breakthrough",
       "sourceTitle": "Encryption Breakthrough",
       "localizedTitle": "Verschlüsselungsdurchbruch",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "research",
       "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Projekt - Forschung",
+      "localizedProjectClass": "Agenda – Forschung",
       "advancementRequirement": 5,
       "projectPoints": 2,
-      "sourceText": "All code gates have +1 strength. When you score Encryption Breakthrough, reveal as many code gates as you wish. Then, gain 1 for each revealed or rezzed code gate.",
+      "sourceText": "All code gates have +1 strength. When you score Encryption Breakthrough, reveal as many code gates as you wish. Then, gain [1] for each revealed or rezzed code gate.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
               "type": "text",
-              "text": "Alle Code-Gates haben +1 Stärke."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Zeige beliebig viele Code-Gates; erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": " je gezeigtem oder aktiviertem Code-Gate."
+              "text": "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate."
             }
           ]
         }
       ],
-      "localizedRulesText": "Alle Code-Gates haben +1 Stärke.\nZeige beliebig viele Code-Gates; erhalte 1 Gridmark je gezeigtem oder aktiviertem Code-Gate.",
+      "localizedRulesText": "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
       "artPrompt": "Cyberpunk encryption breakthrough, code-gate lattice cracking open into clean corporate light, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -617,13 +585,13 @@
       "printingId": "onr_v1_201_executive-extraction",
       "sourceTitle": "Executive Extraction",
       "localizedTitle": "Führungskräfte-Extraktion",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops",
       "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Projekt - Schwarze Operation",
+      "localizedProjectClass": "Agenda – Schwarze Operation",
       "advancementRequirement": 3,
       "projectPoints": 1,
       "sourceText": "Difficulty of Gray Ops agendas is reduced by 1.",
@@ -633,12 +601,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Entwicklungskosten von Projekten der Klasse Graue Operation sind um 1 reduziert."
+              "text": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert."
             }
           ]
         }
       ],
-      "localizedRulesText": "Entwicklungskosten von Projekten der Klasse Graue Operation sind um 1 reduziert.",
+      "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert.",
       "artPrompt": "Cyberpunk executive extraction from a corporate tower, stealth VTOL silhouettes and encrypted escape corridors, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -659,14 +627,14 @@
       "cardId": 414,
       "printingId": "onr_v1_202_genetics-visionary-acquisition",
       "sourceTitle": "Genetics-Visionary Acquisition",
-      "localizedTitle": "Übernahme von Genetics-Visionary",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Genetikpionier-Abwerbung",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 3,
       "projectPoints": 1,
       "sourceText": "Difficulty of Research agendas is reduced by 1.",
@@ -676,12 +644,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Entwicklungskosten von Projekten der Klasse Forschung sind um 1 reduziert."
+              "text": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Forschung ist um 1 reduziert."
             }
           ]
         }
       ],
-      "localizedRulesText": "Entwicklungskosten von Projekten der Klasse Forschung sind um 1 reduziert.",
+      "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Forschung ist um 1 reduziert.",
       "artPrompt": "Corporate acquisition of a futuristic genetics company, clean biotech tower and merger network streams, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -746,13 +714,13 @@
       "printingId": "onr_v1_204_ice-transmutation",
       "sourceTitle": "Ice Transmutation",
       "localizedTitle": "ICE-Transmutation",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "research",
       "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Projekt - Forschung",
+      "localizedProjectClass": "Agenda – Forschung",
       "advancementRequirement": 5,
       "projectPoints": 3,
       "sourceText": "Choose a piece of rezzed ice when you score Ice Transmutation. That ice now has +1 strength, and each subroutine on it is repeated once. Treat this as if each repeated subroutine appeared immediately after the original subroutine.",
@@ -762,12 +730,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Wähle ein aktiviertes ICE: Es erhält +1 Stärke; jede Subroutine darauf wird einmal direkt wiederholt."
+              "text": "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original."
             }
           ]
         }
       ],
-      "localizedRulesText": "Wähle ein aktiviertes ICE: Es erhält +1 Stärke; jede Subroutine darauf wird einmal direkt wiederholt.",
+      "localizedRulesText": "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
       "artPrompt": "Cyberpunk ICE transmutation, crystalline code defense morphing into repeated subroutine prisms, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",

@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      414,
-    ),
+    cardDefinitionId: cardDefinitionId(414),
     title: "Genetics-Visionary Acquisition",
     side: "corp",
     cardType: "agenda",
@@ -13,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Difficulty of Research agendas is reduced by 1.",
+    localizations: {
+      de: {
+        title: "Genetikpionier-Abwerbung",
+        rulesText:
+          "Der Entwicklungsbedarf von Agenden mit dem Untertyp Forschung ist um 1 reduziert.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

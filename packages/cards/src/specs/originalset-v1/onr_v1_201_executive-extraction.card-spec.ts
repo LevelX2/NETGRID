@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Difficulty of Gray Ops agendas is reduced by 1.",
+    localizations: {
+      de: {
+        title: "Führungskräfte-Extraktion",
+        rulesText:
+          "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

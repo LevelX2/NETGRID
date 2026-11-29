@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Choose a piece of rezzed ice when you score Ice Transmutation. That ice now has +1 strength, and each subroutine on it is repeated once. Treat this as if each repeated subroutine appeared immediately after the original subroutine.",
+    localizations: {
+      de: {
+        title: "ICE-Transmutation",
+        rulesText:
+          "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
