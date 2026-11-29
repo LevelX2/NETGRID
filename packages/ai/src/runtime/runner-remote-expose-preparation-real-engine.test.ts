@@ -22,6 +22,7 @@ import {
   type AiRuntimeCheckpointV1,
 } from "../evaluation/decision-checkpoints/runtime-checkpoint";
 import { selectedRunnerRemoteExposeChoiceOptionIds } from "../runner/remote-contest/remote-expose-choice";
+import { evaluateRunnerRunTargets } from "../runner-run-target-evaluation";
 
 const decks = Object.fromEntries(
   (["runner", "corp"] as const).map((side) => {
@@ -86,6 +87,9 @@ function fixture(credits = 9, clicks = 4, advanced = 1) {
     .withRunnerProgramInstalled(270)
     .withRunnerProgramInstalled(251)
     .withRunnerCardInGrip(373)
+    // The information preparation requires a currently admissible follow-up
+    // run, including its two-card reserve for the unknown advanced root.
+    .withRunnerCardInGrip(366)
     .withCorpRemoteRoot("r1", 535, advanced);
   state.runner.memoryUsed = 2;
   state.corp.credits = 8;
@@ -181,6 +185,22 @@ it.each([5, 9])(
     expect(hashGameState(replay.state)).toBe(hashGameState(state));
   },
 );
+it("preserves the native hand reserve before an unknown-root information preparation", () => {
+  const state = fixture();
+  RealEngineFixtureBuilder.forState(state).withRunnerGripSize(1);
+  const current = input(state);
+  const target = evaluateRunnerRunTargets({ input: current }).find(
+    (evaluation) => evaluation.actionId === "rs.r1",
+  )!;
+  expect(target.prerunReserveQuote).toMatchObject({
+    status: "blocked",
+    requiredHandBuffer: 2,
+    handBufferGap: 1,
+  });
+  const decision = chooseAiAction(current);
+  expect(referencesDefaultDeckCard(decision.actionId, 270)).toBe(false);
+  expect(decision.fallbackUsed).toBe(false);
+});
 it.each([
   [0, 4],
   [3, 4],
