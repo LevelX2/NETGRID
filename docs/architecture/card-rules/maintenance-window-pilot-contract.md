@@ -11,11 +11,27 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 38 Karten: Boreas 622 und 624–660, einschließlich
+Integrationsstand enthält 47 Karten: Boreas 622 und 624–669, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Weitere beauftragte Karten werden über dieselbe normale Discovery ergänzt.
+
+Verbundausbau installiert nach der Wertung optional höchstens zwei HQ-ICE auf
+verschiedenen Forts. Jede Installation zahlt den normalen aktuellen Preis
+ohne zusätzliche Aktion. Ein nach der Wertung leeres Fort wird nicht mehr
+angeboten. Der Defense-Owner verteilt die ICE anhand aktueller eigener
+Agendaexposition und bindet die tatsächliche private Option samt Zahlung an
+Plan, Step, Route und aktuellen Zustand. Die spätere Rezentscheidung bleibt
+eine neue Beobachtungsgrenze.
+
+Pufferkern lädt bei der normalen Installation drei endliche Breakercredits
+und liefert einen MU. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
+leere Hardware und ihr MU bleiben installiert. Generalüberholung nutzt den
+gemeinsamen Reparaturkern mit gedruckten Reparaturcredits minus zwei,
+mindestens einem Credit. Diese Zielzahlung verwendet keine Kostenmodifikatoren
+und keinen Installations-/Rezvorrat. Operation und reparierte Karte behalten
+getrennte Quellen- und Zielbindungen.
 
 Wartungsfenster besitzt in Katalog, Deckbau und Spielstart einen eigenen
 Setschalter neben Classic und Proteus. Im Katalog und Deckbau sind alle vier

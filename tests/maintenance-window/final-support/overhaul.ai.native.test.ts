@@ -52,7 +52,7 @@ it.each(["source", "target", "payment", "capability", "version"])(
     if (drift === "target")
       input.playerView.servers.forEach((s) =>
         s.root.forEach((c) => {
-          if (c.instanceId === f.target) c.maintenance = false;
+          if (c.instanceId === f.target) delete c.maintenance;
         }),
       );
     if (drift === "payment") action.costs[0]!.credits = 0;

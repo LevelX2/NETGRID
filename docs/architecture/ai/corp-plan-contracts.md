@@ -1391,6 +1391,14 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Optionale HQ-ICE-Installationen nach einer Wertung verwenden den vorhandenen
+Defense-Service für aktuelle Agendaexposition. Der aktuelle Choice-Plan bindet
+Quellagenda, HQ-ICE, Fort, Enginepreis, Option und StateVersion; die Zugprojektion
+berücksichtigt denselben tatsächlich gewählten Preis. Der Payloadresolver
+überträgt nur diese Auswahl. Ein leeres neues Fort ohne aktuellen Bedarf wird
+ausdrücklich abgelehnt. Die erste begrenzte Bewertung verspricht weder die
+optimale ICE-/Fortkombination noch eine spätere Rezfinanzierung.
+
 Experimenteller Wartungsschutz wird als konditionale Vorbereitung im vorhandenen
 Defense-Portfolio bewertet. `maintenance-preparation.ts` bindet den aktuellen
 Zugriffsschutz aus `maintenance.accessProtection`. Ein reiner Reparaturvertrag
