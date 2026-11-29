@@ -682,15 +682,22 @@ function restrictedPoolCounterDisplays(
         kind: "restricted_credit",
         ...(restrictedSource
           ? {
-              capacity: Math.max(0, Math.floor(restrictedSource.capacity)),
               uses: restrictedSource.usableFor.slice(),
               ...(restrictedSource.requireHostedBreakerForIcebreakerUse
                 ? { requireHostedBreakerForIcebreakerUse: true as const }
                 : {}),
-              refresh: {
-                timing: restrictedSource.refresh.timing,
-                behavior: restrictedSource.refresh.mode,
-              },
+              ...(restrictedSource.refresh
+                ? {
+                    capacity: Math.max(
+                      0,
+                      Math.floor(restrictedSource.capacity),
+                    ),
+                    refresh: {
+                      timing: restrictedSource.refresh.timing,
+                      behavior: restrictedSource.refresh.mode,
+                    },
+                  }
+                : {}),
             }
           : {}),
       },
@@ -742,6 +749,7 @@ function restrictedPoolDisplayLabel(
   if (uses.includes("install_programs")) return "Installations-Bits";
   if (uses.includes("remove_tags")) return "Tag-Entfernungs-Bits";
   if (uses.includes("play_events")) return "Prep-Bits";
+  if (uses.includes("rez_ice")) return "ICE-Rezcredits";
   if (uses.includes("trash_nodes") || uses.includes("trash_upgrades"))
     return "Trash-Bits";
   if (

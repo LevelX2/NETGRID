@@ -1347,6 +1347,15 @@
       "turnActions": "Turn: {turn}  {actor} actions",
       "remainingActions": "{count} remaining"
     },
+    "iceRezPayment": {
+      "price": "Ice rez cost: {amount}",
+      "optional": "Choose any reserves and amounts you wish to use. The normal credit pool pays the remainder.",
+      "available": "up to {amount}",
+      "remaining": "Normal credit pool: {amount} of {available}",
+      "invalidAmount": "Check the amounts and the ice rez cost.",
+      "unavailable": "The payment sources are currently unavailable.",
+      "confirm": "Confirm payment"
+    },
     "tracePayment": {
       "bid": "Trace bid: {amount}",
       "available": "up to {amount}",

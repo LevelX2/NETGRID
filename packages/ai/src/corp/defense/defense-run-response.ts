@@ -2,6 +2,7 @@ import {
   corpStructuredIceSupportAssessment,
   corpSupportRetainsFundedIce,
 } from "./corp-structured-ice-support";
+import { corpIceRezReservePreparationAssessment } from "./ice-rez-reserve-preparation";
 import {
   CORP_FORT_RUN_TEMPORARY_ENCOUNTER_REZ_SUPPORT_KIND,
   type AiDecisionInput,
@@ -599,6 +600,12 @@ export function corpExactCardRezSupportAssessment(
   sourceCard: VisibleCard,
   serverId: string,
 ): CorpExactCardRezSupportAssessment | undefined {
+  const reserve = corpIceRezReservePreparationAssessment(
+    input,
+    candidate,
+    serverId,
+  );
+  if (reserve) return reserve;
   if (
     candidate.sourceCardInstanceId !== sourceCard.instanceId ||
     serverForInstalledCard(input, sourceCard.instanceId) !== serverId

@@ -142,6 +142,8 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
         runnerPrepaidRunQuote: _runnerPrepaidRunQuote,
         runnerMaintenanceIncomeRepairQuote: _runnerMaintenanceIncomeRepairQuote,
         corpArchivesRootInstallQuote: _corpArchivesRootInstallQuote,
+        corpIceRezPaymentQuote: _corpIceRezPaymentQuote,
+        corpIceRezReservePreparationQuote: _corpIceRezReservePreparationQuote,
         ...actionFacts
       } = action;
       const offeredPayload = payload && { ...payload };
@@ -219,7 +221,7 @@ export function bindMatchActionOffer(
     }
     const amounts = selection.selectedOptionAmounts;
     if (
-      choice.traceCorpPayment
+      choice.traceCorpPayment || choice.corpIceRezPayment
         ? !Array.isArray(amounts) ||
           amounts.length !== selectedOptionIds.length ||
           !amounts.every(isPositiveSafeInteger)

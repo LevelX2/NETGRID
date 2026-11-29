@@ -62,6 +62,8 @@ import { visibleMaintenancePreparationQuote } from "./view/visible-maintenance-p
 import { visibleRunnerMaintenanceIncomeRepairQuote } from "./view/visible-runner-maintenance-income-repair-quote";
 import { maintenanceAccessProtectionActions } from "./access/maintenance-access-protection";
 import { prepaidRunPaymentContinuationAction } from "./card-implementation/prepaid-run-route";
+import { quoteCorpIceRezPayment } from "./payment/corp-ice-rez-payment";
+import { quoteCorpIceRezReservePreparation } from "./payment/corp-ice-rez-reserve-preparation";
 
 type HostFn<T = unknown> = () => T;
 
@@ -171,7 +173,9 @@ function buildRunnerActionsForCostPenaltySupportWindow(
     return buildRunnerMainActions(host.hosts.runnerMainActionGenerationHost());
   if (state.timingPoint === "run.approach_ice") {
     if (state.run?.preEncounterInstallWindow)
-      return buildPreEncounterInstallActions(host.hosts.runnerMainActionGenerationHost());
+      return buildPreEncounterInstallActions(
+        host.hosts.runnerMainActionGenerationHost(),
+      );
     const encounterEntryHost = host.hosts.encounterEntryHost();
     if (isApproachIceExposeViewingWindowOpen(encounterEntryHost))
       return runnerApproachIceExposeViewingActions(encounterEntryHost);
@@ -310,7 +314,11 @@ function buildLegalActionsUnchecked(
   }
   if (state.timingPoint === "run.approach_ice") {
     if (state.run?.preEncounterInstallWindow)
-      return side === "runner" ? buildPreEncounterInstallActions(host.hosts.runnerMainActionGenerationHost()) : [];
+      return side === "runner"
+        ? buildPreEncounterInstallActions(
+            host.hosts.runnerMainActionGenerationHost(),
+          )
+        : [];
     const encounterEntryHost = host.hosts.encounterEntryHost();
     if (isApproachIceExposeViewingWindowOpen(encounterEntryHost))
       return side === "runner"
@@ -390,7 +398,18 @@ export function buildLegalActions(
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
   for (const action of actions) {
-    const handRepair = visibleRunnerMaintenanceHandRepairQuote(host.state, action);
+    const rezPayment = quoteCorpIceRezPayment(host.state, action);
+    if (rezPayment) action.corpIceRezPaymentQuote = rezPayment;
+    const reservePreparation = quoteCorpIceRezReservePreparation(
+      host.state,
+      action,
+    );
+    if (reservePreparation)
+      action.corpIceRezReservePreparationQuote = reservePreparation;
+    const handRepair = visibleRunnerMaintenanceHandRepairQuote(
+      host.state,
+      action,
+    );
     if (handRepair) action.runnerMaintenanceHandRepairQuote = handRepair;
     const incomeRepair = visibleRunnerMaintenanceIncomeRepairQuote(
       host.state,

@@ -25,6 +25,10 @@ export function resolvePendingChoice(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.continuation?.family === "corp_ice_rez_payment") {
+    host.corp.resolveIceRezPaymentChoice(state, legalAction, playerAction);
+    return;
+  }
   if (
     state.pendingChoice.source === "card_implementation.fort_capacity_cleanup"
   ) {

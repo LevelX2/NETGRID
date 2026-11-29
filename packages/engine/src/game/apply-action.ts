@@ -8,7 +8,10 @@ import type {
   MatchActionSubmission,
   PlayerAction,
 } from "@netgrid/shared";
-import { MissingChoiceResolverError, validateChoiceAction } from "./choices/choice-validation";
+import {
+  MissingChoiceResolverError,
+  validateChoiceAction,
+} from "./choices/choice-validation";
 import { buildEvent } from "./events/build-event";
 import { getLegalActions } from "./legal-actions";
 import { cloneGameStateForAction } from "./apply-action-state";
@@ -207,7 +210,11 @@ function applyLegalAction(
     };
   } catch (error) {
     if (!(error instanceof UnsafeEventPayloadError)) throw error;
-    return fail(state, "ERR_INVARIANT_FAILED", "Das Spielereignis konnte nicht sicher veröffentlicht werden.");
+    return fail(
+      state,
+      "ERR_INVARIANT_FAILED",
+      "Das Spielereignis konnte nicht sicher veröffentlicht werden.",
+    );
   }
 }
 
@@ -216,6 +223,43 @@ function choiceContinuation(
   legalAction: LegalAction,
 ): NonNullable<GameState["pendingChoice"]>["continuation"] | undefined {
   const archives = choice.continuation;
+  if (archives?.family === "corp_ice_rez_payment") {
+    const quote = choice.corpIceRezPayment;
+    if (
+      choice.source !== "corp.ice_rez_payment" ||
+      choice.side !== "corp" ||
+      choice.kind !== "select_option" ||
+      choice.visibility !== "private_to_side" ||
+      archives.createdAtStateVersion !== choice.stateVersion ||
+      archives.originActionId !== legalAction.actionId ||
+      legalAction.side !== "corp" ||
+      !quote ||
+      quote.actionId !== archives.rezAction.actionId ||
+      quote.originActionId !== legalAction.actionId ||
+      quote.stateVersion !== choice.stateVersion ||
+      (legalAction.type === "rez_ice"
+        ? quote.targetCardInstanceId !== legalAction.source ||
+          quote.actionId !== legalAction.actionId
+        : legalAction.type === "play_operation"
+          ? legalAction.payload?.operationRezEffect !== true ||
+            legalAction.payload.operationRezActionId !== quote.actionId ||
+            legalAction.payload.targetCardId !== quote.targetCardInstanceId
+          : legalAction.type !== "resolve_choice" ||
+            legalAction.payload?.corpDecision !== "rez_ice" ||
+            typeof legalAction.payload.corpIceRezOriginChoiceSource !==
+              "string" ||
+            !legalAction.payload.corpIceRezOriginChoiceSource.startsWith(
+              "card_implementation.corp_choice_rez_or_trash_ice_decision:" +
+                quote.targetCardInstanceId +
+                ":",
+            ) ||
+            legalAction.payload.cardId !== quote.targetCardInstanceId) ||
+      quote.targetDefinitionId !== choice.sourceCardDefinitionId ||
+      quote.targetCardInstanceId !== choice.sourceCardInstanceId
+    )
+      throw new Error("corp_ice_rez_payment_origin_binding_invalid");
+    return archives;
+  }
   if (archives?.family === "corp_archives_root_install_rez") {
     if (
       choice.source !== "corp.archives_root_install_rez" ||

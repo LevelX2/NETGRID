@@ -29,7 +29,11 @@ import {
   ensureRunnerTurnFlags,
   setCardCounter,
 } from "../state/turn-flags-counters";
-import { createRemote, ensureSpecialZones, removeFromAllZones } from "../state/zone-mutation";
+import {
+  createRemote,
+  ensureSpecialZones,
+  removeFromAllZones,
+} from "../state/zone-mutation";
 import { assertCorpCanCreateNewDataFort } from "../turn/corp-data-fort-lock";
 import {
   installCard as executeInstallCard,
@@ -46,9 +50,18 @@ import {
   damagePreventionSourcesForDefinition,
   isRunnerHardwareDeckDefinition,
 } from "../damage/damage-core";
-import { hostedPaymentCredits, shouldLoadLegacyRecurringCredits } from "../run/run-duration-payment";
-import { beginEncounter, continueAfterCorpRootRezIfWindowIsComplete } from "../run/encounter-entry";
-import { corpRunRootRezActionsAvailable, handleRunRootRezPostRez } from "../run/run-rez-window";
+import {
+  hostedPaymentCredits,
+  shouldLoadLegacyRecurringCredits,
+} from "../run/run-duration-payment";
+import {
+  beginEncounter,
+  continueAfterCorpRootRezIfWindowIsComplete,
+} from "../run/encounter-entry";
+import {
+  corpRunRootRezActionsAvailable,
+  handleRunRootRezPostRez,
+} from "../run/run-rez-window";
 import {
   isFortTraceBitPoolSource,
   markFortActivityForRunGate,
@@ -355,6 +368,8 @@ export function createCardLifecycleRuntimeHosts(
           setCardCounter(state, cardId, counterType as CounterType, amount),
       },
       lifecycle: {
+        trashCorpInstalledCardToArchives: (cardId, legalAction) =>
+          deps.trashCorpInstalledCardToArchives(state, cardId, legalAction),
         executeOnRez: (legalAction, definition, cardId) =>
           executeCardImplementationLifecycleEffects(
             deps.cardImplementationRuntimeDeps,
@@ -497,11 +512,11 @@ export function createCardLifecycleRuntimeHosts(
     ].filter((id) => id !== cardId);
     state.runner.grip = [];
     state.runner.heap = [];
-    state.runner.stack = shuffleStateIds(
-      state,
-      allIds,
-      [30, sourceDefinitionId, state.stateVersion + 1],
-    );
+    state.runner.stack = shuffleStateIds(state, allIds, [
+      30,
+      sourceDefinitionId,
+      state.stateVersion + 1,
+    ]);
     for (const id of state.runner.stack) {
       state.cardInstances[id] = {
         ...mustInstance(state.cardInstances, id),
@@ -557,11 +572,11 @@ export function createCardLifecycleRuntimeHosts(
     ].filter((id) => id !== sourceCardId);
     state.runner.grip = [];
     state.runner.heap = [];
-    state.runner.stack = shuffleStateIds(
-      state,
-      allIds,
-      [30, sourceDefinitionId, state.stateVersion + 1],
-    );
+    state.runner.stack = shuffleStateIds(state, allIds, [
+      30,
+      sourceDefinitionId,
+      state.stateVersion + 1,
+    ]);
     for (const id of state.runner.stack) {
       state.cardInstances[id] = {
         ...mustInstance(state.cardInstances, id),
@@ -748,9 +763,12 @@ export function createCardLifecycleRuntimeHosts(
       (definition.memoryCost ?? 0) -
       uniqueTrashIds.reduce((sum, cardId) => {
         if (!deps.runnerProgramUsesMemory(state, cardId)) return sum;
-        return sum + runnerInstalledProgramMemoryCost(
-          state.cardInstances[cardId],
-          definitionFor(state, cardId),
+        return (
+          sum +
+          runnerInstalledProgramMemoryCost(
+            state.cardInstances[cardId],
+            definitionFor(state, cardId),
+          )
         );
       }, 0);
     const needsMemory = memoryAfterSelection > runnerMemoryLimit(state);

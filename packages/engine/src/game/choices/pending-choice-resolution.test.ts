@@ -136,7 +136,9 @@ describe("pending choice resolution", () => {
   it("rejects an unresolved choice through the public action entry point", () => {
     const state = stateWithChoice("unhandled_choice", "unhandled.source");
     const before = structuredClone(state);
-    const offered = getLegalActions(state, "runner").find((action) => action.type === "resolve_choice");
+    const offered = getLegalActions(state, "runner").find(
+      (action) => action.type === "resolve_choice",
+    );
     expect(offered).toBeDefined();
 
     const result = applyAction(state, {
@@ -149,7 +151,10 @@ describe("pending choice resolution", () => {
 
     expect(result).toMatchObject({
       ok: false,
-      error: { code: "ERR_INVALID_CHOICE", message: "Diese Auswahl kann nicht aufgelöst werden." },
+      error: {
+        code: "ERR_INVALID_CHOICE",
+        message: "Diese Auswahl kann nicht aufgelöst werden.",
+      },
     });
     expect(state).toEqual(before);
   });
@@ -452,10 +457,13 @@ function pendingChoiceHost(
       resolveSenatorialFieldTripChoice: unexpected(
         "resolveSenatorialFieldTripChoice",
       ),
-      resolveFortHqReplacementChoice: unexpected("resolveFortHqReplacementChoice"),
+      resolveFortHqReplacementChoice: unexpected(
+        "resolveFortHqReplacementChoice",
+      ),
       ...overrides.hiddenZone,
     },
     corp: {
+      resolveIceRezPaymentChoice: unexpected("resolveIceRezPaymentChoice"),
       handleCorpInstallRezSequenceChoice: unhandled,
       handleScoredAgendaFlowChoice: unhandled,
     },
@@ -523,7 +531,9 @@ function pendingChoiceHost(
         "resumeRunnerTraceCounterRunStartEffects",
       ),
       resumeRunStart: unexpected("resumeRunStart"),
-      resumeRunEndTrashUsedBreakers: unexpected("resumeRunEndTrashUsedBreakers"),
+      resumeRunEndTrashUsedBreakers: unexpected(
+        "resumeRunEndTrashUsedBreakers",
+      ),
       resolveRunnerRunStartOrderChoice: unexpected(
         "resolveRunnerRunStartOrderChoice",
       ),
@@ -544,7 +554,9 @@ function pendingChoiceHost(
       resolveSuccessfulRunCreditLossSpendChoice: unexpected(
         "resolveSuccessfulRunCreditLossSpendChoice",
       ),
-      resolveRevealRdUntilAgendaStoreInHqChoice: unexpected("resolveRevealRdUntilAgendaStoreInHqChoice"),
+      resolveRevealRdUntilAgendaStoreInHqChoice: unexpected(
+        "resolveRevealRdUntilAgendaStoreInHqChoice",
+      ),
       resolvePreAccessTopRdReorderChoice: unexpected(
         "resolvePreAccessTopRdReorderChoice",
       ),

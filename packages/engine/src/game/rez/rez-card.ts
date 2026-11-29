@@ -6,6 +6,8 @@ import {
   type GameState,
   type LegalAction,
   type Side,
+  corpIceRezPaymentBalance,
+  type CorpIceRezPaymentSelection,
 } from "@netgrid/shared";
 import { costQuotePublicPayload, type CostQuote } from "../payment";
 import type {
@@ -14,6 +16,12 @@ import type {
 } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { credits } from "../state/economy-mutation";
+import { spendCardCounter } from "../state/turn-flags-counters";
+import {
+  corpIceRezCreditsAvailable,
+  quoteCorpIceRezPayment,
+} from "../payment/corp-ice-rez-payment";
+import { openCorpIceRezPaymentChoice } from "./ice-rez-payment-choice";
 
 type CorpAgendaPointCostResult = {
   paidPoints: number;
@@ -79,6 +87,10 @@ export type RezCardHost = {
     ) => void;
   };
   lifecycle: {
+    trashCorpInstalledCardToArchives?: (
+      cardId: CardInstanceId,
+      legalAction: LegalAction,
+    ) => void;
     executeOnRez: (
       legalAction: LegalAction,
       definition: CardDefinition,
@@ -106,14 +118,17 @@ export function rezCard(
   options?: {
     runContinuation?: "default" | "none";
     waiveBaseCreditCost?: true;
+    selectedRezPayment?: readonly CorpIceRezPaymentSelection[];
+    originAction?: LegalAction;
   },
-): void {
+): boolean {
   const definition = host.cards.definitionFor(cardId);
   const standardRezCost = host.payment.rezCostForCard(cardId);
   const waivedBaseRezCost = Math.max(0, definition.rezCost ?? 0);
   let creditCost = options?.waiveBaseCreditCost === true ? 0 : standardRezCost;
   let quotedVariableCreditCost: number | undefined;
   let operationCreditReduction = 0;
+  let discountedSourceId: CardInstanceId | undefined;
   const variableRez = host.cards.variableRezForDefinition(definition);
   if (
     variableRez &&
@@ -178,19 +193,40 @@ export function rezCard(
         ? (quotePayload.discountedRezSourceCardId as CardInstanceId)
         : undefined;
     if (sourceId) {
-      const run = host.run.mustRun();
-      run.discountedRezUsedSourceIdsThisRun = [
-        ...(run.discountedRezUsedSourceIdsThisRun ?? []),
-        sourceId,
-      ].sort();
-      run.temporaryDiscountedRezzedIceIds = [
-        ...new Set([...(run.temporaryDiscountedRezzedIceIds ?? []), iceId]),
-      ].sort();
-      quotePayload.serverId = run.attackedServerId;
+      discountedSourceId = sourceId;
     }
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
       ...quotePayload,
+    };
+  }
+  if (
+    legalAction &&
+    definition.type === "ice" &&
+    !rootRez &&
+    options?.waiveBaseCreditCost !== true &&
+    options?.selectedRezPayment === undefined &&
+    openCorpIceRezPaymentChoice(
+      host.state,
+      legalAction,
+      options?.runContinuation ?? "default",
+      options?.originAction ?? legalAction,
+    )
+  )
+    return false;
+  if (discountedSourceId && legalAction) {
+    const sourceId = discountedSourceId;
+    const run = host.run.mustRun();
+    run.discountedRezUsedSourceIdsThisRun = [
+      ...(run.discountedRezUsedSourceIdsThisRun ?? []),
+      sourceId,
+    ].sort();
+    run.temporaryDiscountedRezzedIceIds = [
+      ...new Set([...(run.temporaryDiscountedRezzedIceIds ?? []), cardId]),
+    ].sort();
+    legalAction.payload = {
+      ...legalAction.payload,
+      serverId: run.attackedServerId,
     };
   }
   const shouldUseCorpRootRezCostQuote =
@@ -258,7 +294,51 @@ export function rezCard(
         : {}),
     };
   }
-  host.payment.spendCredits("corp", creditCost);
+  if (options?.selectedRezPayment !== undefined) {
+    if (
+      !legalAction ||
+      definition.type !== "ice" ||
+      rootRez ||
+      options.waiveBaseCreditCost
+    )
+      throw new Error("corp_ice_rez_payment_context_invalid");
+    const quote = quoteCorpIceRezPayment(host.state, legalAction);
+    const balance =
+      quote && corpIceRezPaymentBalance(quote, options.selectedRezPayment);
+    if (!quote || !balance?.canPay || quote.creditCost !== creditCost)
+      throw new Error("corp_ice_rez_payment_cost_drift");
+    for (const source of options.selectedRezPayment)
+      spendCardCounter(
+        host.state,
+        source.sourceCardInstanceId,
+        "bit",
+        source.amount,
+      );
+    host.payment.spendCredits("corp", balance.regularCredits);
+    for (const paid of options.selectedRezPayment) {
+      const source = quote.sources.find(
+        (s) => s.sourceCardInstanceId === paid.sourceCardInstanceId,
+      )!;
+      if (
+        source.onEmpty === "trash_source" &&
+        (host.state.cardInstances[paid.sourceCardInstanceId]?.counters?.bit ??
+          0) === 0
+      ) {
+        if (!host.lifecycle.trashCorpInstalledCardToArchives)
+          throw new Error("corp_ice_rez_empty_source_trash_owner_missing");
+        host.lifecycle.trashCorpInstalledCardToArchives(
+          paid.sourceCardInstanceId,
+          legalAction,
+        );
+      }
+    }
+    legalAction.payload = {
+      ...legalAction.payload,
+      corpIceRezHostedCreditsPaid: balance.hostedCredits,
+      corpIceRezRegularCreditsPaid: balance.regularCredits,
+      rezCostPaid: creditCost,
+    };
+  } else host.payment.spendCredits("corp", creditCost);
   if (options?.waiveBaseCreditCost === true && legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),
@@ -273,14 +353,15 @@ export function rezCard(
     legalAction,
     variableIceState,
   );
-  if (legalAction?.payload?.traceWindowSelfRez === true) return;
-  if (options?.runContinuation === "none") return;
+  if (legalAction?.payload?.traceWindowSelfRez === true) return true;
+  if (options?.runContinuation === "none") return true;
   if (rootRez) {
     host.run.handleRunRootRezPostRez(cardId, legalAction);
-    return;
+    return true;
   }
-  if (host.run.handlePostIceRezContinuation?.(cardId, legalAction)) return;
+  if (host.run.handlePostIceRezContinuation?.(cardId, legalAction)) return true;
   host.run.beginEncounter(cardId, legalAction);
+  return true;
 }
 
 export function effectDrivenCorpIceRezVariants(
@@ -568,7 +649,8 @@ function variableIceStateForRezAction(
     rezCostPaid !==
       Math.max(0, baseRezCost + additionalCost - creditReduction) ||
     (!baseCreditCostWaived && actionCreditCost !== rezCostPaid) ||
-    host.state.corp.credits < rezCostPaid
+    host.state.corp.credits + corpIceRezCreditsAvailable(host.state) <
+      rezCostPaid
   )
     throw new Error("Variable Rez-Kosten sind nicht mehr gueltig.");
   if (variableRez.kind === "x_strength") {
