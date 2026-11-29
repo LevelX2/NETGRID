@@ -60,6 +60,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   installTargetBinding: "requires_engine_quote",
   leavePlayCleanup: "statically_compilable",
   lifecycle: "requires_engine_quote",
+  maintenance: "requires_engine_quote",
   modifiers: "statically_compilable",
   printedSubroutines: "requires_engine_quote",
   regionBaseline: "unknown",

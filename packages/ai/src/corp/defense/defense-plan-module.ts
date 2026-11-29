@@ -1,4 +1,9 @@
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
+import { assessMaintenancePreparation } from "./maintenance-preparation";
+import {
+  maintenanceCurrentDomainFacts,
+  maintenanceReceiverSupports,
+} from "./maintenance-current-head";
 import { corpIceRezSupportEmptyTargetDispositionEvidence } from "./corp-defense-rez-support-facts";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
@@ -628,6 +633,25 @@ function defenseCandidates(
           !signal.sourceDefinitionIds.includes(candidate.sourceDefinitionId))
       )
         return false;
+      if (signal.phase === "prepare_access_protection") {
+        const facts = maintenanceCurrentDomainFacts(
+          context.input,
+          context.domain,
+        );
+        const actual = assessMaintenancePreparation(
+          context.input,
+          candidate,
+          facts.scoreProjects,
+          facts.centralDefenseAllocation,
+          maintenanceReceiverSupports(context.input, facts),
+        );
+        return (
+          actual?.currentHead.status === "admitted" &&
+          actual.quote.actionId === candidate.actionId &&
+          actual.quote.targetServerId === signal.serverId &&
+          candidate.sourceCardInstanceId === signal.sourceCardInstanceId
+        );
+      }
       if (signal.phase === "install_defense_support")
         return (
           candidate.semanticActionType === "install.card" &&
@@ -1452,7 +1476,11 @@ function selectedExactGenericDefenseRoutes(
     );
   const supportRoutes = dedupeDefenseCandidates(
     context,
-    signals.filter((signal) => signal.phase === "install_defense_support"),
+    signals.filter(
+      (signal) =>
+        signal.phase === "install_defense_support" ||
+        signal.phase === "prepare_access_protection",
+    ),
   );
   if (exactIceRoutes.length === 0) {
     return supportRoutes
@@ -2317,6 +2345,7 @@ function isDefensePlacementPhase(phase: CorpDefenseSignal["phase"]): boolean {
   return (
     phase === "install_ice" ||
     phase === "install_defense_support" ||
+    phase === "prepare_access_protection" ||
     phase === "resolve_install_targets"
   );
 }

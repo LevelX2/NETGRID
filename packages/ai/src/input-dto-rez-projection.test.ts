@@ -690,9 +690,14 @@ function iceInstallAction(): LegalAction {
       iceInstallBaseCost: 1,
       iceInstallAdditionalCost: 2,
       iceInstallReduction: 1,
-      iceInstallReductionSourceDefinitionIds: String(syntheticCardDefinitionId("rez-reducer")),
-      iceInstallIncreaseSourceDefinitionIds: String(syntheticCardDefinitionId("rez-increaser")),
+      iceInstallReductionSourceDefinitionIds: String(
+        syntheticCardDefinitionId("rez-reducer"),
+      ),
+      iceInstallIncreaseSourceDefinitionIds: String(
+        syntheticCardDefinitionId("rez-increaser"),
+      ),
       iceInstallTotalCost: 2,
+      postInstallRezQuoteDomain: "joint_rez_composition",
       postInstallRezQuoteCardId: "ice-in-hq",
       postInstallRezQuoteTargetServerId: "hq",
       postInstallRezQuoteProjectedServerId: "hq",
@@ -709,8 +714,12 @@ function iceInstallAction(): LegalAction {
       postInstallRezQuoteFinalCredits: 3,
       postInstallRezQuoteMandatoryAgendaPointCost: 1,
       postInstallRezQuoteMandatoryAdditionalCostKind: "agenda_point",
-      postInstallRezQuoteReductionSourceDefinitionIds: String(syntheticCardDefinitionId("rez-reducer")),
-      postInstallRezQuoteIncreaseSourceDefinitionIds: String(syntheticCardDefinitionId("rez-increaser")),
+      postInstallRezQuoteReductionSourceDefinitionIds: String(
+        syntheticCardDefinitionId("rez-reducer"),
+      ),
+      postInstallRezQuoteIncreaseSourceDefinitionIds: String(
+        syntheticCardDefinitionId("rez-increaser"),
+      ),
     },
   };
 }

@@ -1,0 +1,203 @@
+{
+  "schemaVersion": "netgrid.maintenance-prototype-contract.v1",
+  "id": "mw-c22-maintenance-prototype",
+  "revision": 1,
+  "status": "active_isolated_engine_prototype",
+  "scope": "experimental_testset_C22_only",
+  "authorAgent": "/root/studio_rollen",
+  "card": {
+    "artifactId": "card:mw-c22",
+    "revisionId": "a17be86c-38b8-4b04-84d2-ba6ea5c03082",
+    "hash": "e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
+    "slotHash": "b3691f99d3b1bb4615423bffa0c2981f5acb39d249515d62188245dc5db20787",
+    "characteristics": {
+      "installCost": null,
+      "rezCost": 1,
+      "playCost": null,
+      "trashCost": 3,
+      "memoryCost": null,
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "strength": null,
+      "subtypes": [],
+      "unique": true
+    },
+    "texts": {
+      "de": {
+        "title": "Flutschott",
+        "subtitle": null,
+        "rulesText": "Andere Nodes und Upgrades auf diesem Datenfort kosten den Runner beim Zugriff 1 Credit mehr zum Trashing.\n\nWenn der Runner auf eine dieser Karten zugreift, bevor er über ihr Trashing entscheidet, darfst du Flutschott als Kosten in Wartung versetzen. Für diesen einzelnen Zugriff beträgt Flutschotts Zuschlag stattdessen 4 Credits und gilt bis zum Ende dieses Zugriffs auch bei Abschaltung oder Entfernen von Flutschott.\n\nReparatur: 1 Aktion und 2 Credits."
+      },
+      "en": {
+        "title": "Floodgate",
+        "subtitle": null,
+        "rulesText": "Other nodes and upgrades on this data fort cost the Runner 1 additional credit to trash when accessed.\n\nWhen the Runner accesses one of those cards, before they decide whether to trash it, you may put Floodgate into maintenance as a cost. For this single access, Floodgate's surcharge is 4 credits instead and lasts until that access ends even if Floodgate is disabled or leaves play.\n\nRepair: 1 action and 2 credits."
+      }
+    }
+  },
+  "projectBinding": {
+    "projectId": "f7597447-4637-43d4-9248-9b1f676b4197",
+    "setRevision": 4,
+    "binding": {
+      "setBriefHash": "5551d449bffec91661a1e6722bb88760dada88151e056ff50c5f34a831d5eb40",
+      "defaultsHash": "9c75fd1c8840ed7b2d75e9dd7b63d45366a0e0b0e12dcbe59edb0d7f36eb5ac3",
+      "sourceRevision": "13296988b893bbb8944ab19a06eb99819a73132e138f22d4d7d06e7364d329f8"
+    },
+    "skeletonRevisionId": "eed33afc-751f-41a8-bade-d5837b6ba31f",
+    "skeletonHash": "f6d437acca7223dc98334bf722deeb4c87fd4c924fb341bdc782b80187c2db78"
+  },
+  "sources": {
+    "reviewedCycle": {
+      "sourcePath": "docs/architecture/card-rules/maintenance-window-redline-failsafe-card-concepts.md",
+      "sourceContextGroup": "imported-inspiration:redline-override",
+      "sourceBodySHA256": "1df13ad960c53b975bf2428cfba64bc51b6bf323f8a7f5f64a70e2d89007c46a",
+      "sectionSHA256": "cace0cbe83a48329c003fb20ed00479875d4c51e123634aa4b1f2c299d5989a7",
+      "section": "Der gemeinsame Zyklus\n\n1. **Betriebsbereit:** Die Grundfunktion ist verfügbar. Die Karte kann\n   zusätzlich ihre einmalige Redline- beziehungsweise Override-Funktion\n   auslösen, wenn deren Timing und Kosten erfüllt sind.\n2. **Auslösen:** Die Kosten werden vollständig bezahlt; dazu gehört der\n   Wechsel in Wartung. Der gebundene starke Effekt wird anschließend\n   ausgeführt. Eine gegnerische Antwort oder ein erfolgloser Trace gibt\n   den Einsatz nicht zurück.\n3. **In Wartung:** Ein sichtbarer Marker kennzeichnet den Zustand. Die\n   Grundfunktion, andere Fähigkeiten und ein weiterer Sondereinsatz sind\n   abgeschaltet. Bereits ausgelöste Effekte werden für ihre ausdrücklich\n   angegebene Dauer beziehungsweise ihr Ereignis fertig aufgelöst.\n4. **Reparatur:** Im eigenen Hauptzug kann der Besitzer eine Aktion und\n   die aufgedruckten Reparaturcredits bezahlen. Der Marker wird entfernt;\n   die normale Funktion und ein neuer Sondereinsatz sind wieder verfügbar.\n\nDie Reparatur ist eine Regel des Zustands und bleibt verfügbar, obwohl der\neigentliche Kartentext in Wartung nicht wirkt. Sie ist keine Aktivierungs-\noder Rezfähigkeit der abgeschalteten Karte.\n\n### Zustands- und Kostenregeln für diese Entwürfe\n\n- Alle zwölf Karten bleiben im Spiel. Programme belegen auch in Wartung\n  ihre normalen MU; installierte Karten bleiben angreifbar. Kartentyp,\n  gedruckte Werte und Einzigartigkeit bleiben erhalten.\n- Eine ICE in Wartung besitzt keine aktiven Subroutinen. Sie wird nach\n  den normalen Run-Fenstern passiert. Wartung darf keinen unsichtbaren\n  zusätzlichen Run-Abbruch erzeugen.\n- Nur bereits gerezzte Korp-Karten können Override auslösen. Der Marker\n  entsteht deshalb niemals auf einer bislang unbekannten verdeckten Karte.\n  Wartung ist nicht dasselbe wie Derezzen. Derezzen und erneutes Rezzen\n  entfernen den Wartungszustand nicht.\n- Der Marker zeigt einen Zustand, keinen verbrauchbaren Credit-, Virus-\n  oder Entwicklungszähler. Es gibt keine automatische Erholung am Zugbeginn\n  und keine zusätzlich zu erinnernde Nutzung pro Zug.\n- Normale Reparaturen sind während eines Runs oder im gegnerischen Zug\n  nicht erlaubt. Ausdrückliche kartenspezifische Reparatureffekte können\n  innerhalb ihres eigenen Timings davon abweichen.\n- Verlässt eine Karte ihre Installation in Richtung Hand, Trash oder\n  einer anderen nicht installierten Zone, endet der Zustand nach den\n  normalen Instanzregeln. Eine spätere Neuinstallation ist ein neuer\n  Einsatz und benötigt ihre normalen Kosten. Verschieben innerhalb der\n  installierten Kartenlage entfernt den Zustand nicht. Ein zusätzlicher\n  Defektverlauf über Hand, Trash und Neuinstallation wird nicht eingeführt.\n  Rückhol- und Gratisinstallationswege sind damit notwendige Gegenproben.\n- Ersetzungen und Zuschläge für ein aktuelles Ereignis gelten nur dort.\n  Es gibt keine früher gewählten Server, später fälligen Ziele oder\n  dauerhaft zu merkenden Fortsetzungen.\n"
+    },
+    "artifactPacket": {
+      "file": "c22-bound-packet.json",
+      "sha256": "1fe753a8291ea84936091d9955e39eb821909f7ee87ef2aca4562ad09e18a77d"
+    },
+    "reviews": {
+      "rulesAndDeEn": {
+        "taskId": "45f72ed4-c165-472e-a974-23f51372e9d1",
+        "inputHash": "04c48559957350f989f70d2f7cba60c909b04dcc4821b2ee6e28b6285d4319e9",
+        "roleId": "rules-editor",
+        "sessionId": "01a22287-8ea5-74b1-87a2-ef7128a06c50",
+        "verdict": "pass",
+        "reviewedRevisionHash": "e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
+        "reviewedSlotHash": "b3691f99d3b1bb4615423bffa0c2981f5acb39d249515d62188245dc5db20787",
+        "acceptance": {
+          "reviewerTaskId": "401d1145-cace-418f-8bb5-0a22473c47d7",
+          "reviewerInputHash": "57ebbd6860f73500937ed1ad1f56c37e9b81f9df63f72854d2f877be8acddae9",
+          "reviewerRoleId": "review-acceptance",
+          "reviewerSessionId": "01a222a9-a4cb-7212-833d-1dc9c429e011",
+          "decision": "accept"
+        },
+        "scope": "Prüfe Upgrade-Regeln und DE/EN-Semantik.\nPrüfkriterien:\n- Serverbindung, Rezfenster, Verschieben versus Installation, Annäherung/Ausstieg, Selbsttrash, Wartung und Zugriffszuschläge eindeutig; fortdauernde Effekte von abgeschalteten Fähigkeiten trennen."
+      },
+      "theoreticalBalance": {
+        "taskId": "23f8f92b-50c2-4f3d-a6af-476460cb82ca",
+        "inputHash": "21b8810ea53a1880bbc1ff2bcb95d2e4a538a7b370863cd912a926e587f2717d",
+        "roleId": "balance-reviewer",
+        "sessionId": "01a22287-8ea6-7f01-ab70-dc9ee8f7cbce",
+        "verdict": "pass",
+        "reviewedRevisionHash": "e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
+        "reviewedSlotHash": "b3691f99d3b1bb4615423bffa0c2981f5acb39d249515d62188245dc5db20787",
+        "acceptance": {
+          "reviewerTaskId": "401d1145-cace-418f-8bb5-0a22473c47d7",
+          "reviewerInputHash": "57ebbd6860f73500937ed1ad1f56c37e9b81f9df63f72854d2f877be8acddae9",
+          "reviewerRoleId": "review-acceptance",
+          "reviewerSessionId": "01a222a9-a4cb-7212-833d-1dc9c429e011",
+          "decision": "accept"
+        },
+        "scope": "Prüfe ausschließlich theoretisch Upgrade-Kosten, Stapelung und mobilen Deckbauanker.\nPrüfkriterien:\n- Je Karte 2–3 belegte Altvergleiche; insbesondere Jenny Jett/Dr. Dreff, New Galveston City Grid/Red Herrings und Sterdroid/Jerusalem City Grid passend abgrenzen.\n- Rez, Aktivierung, Reparatur, entblößten Ursprungsfort und gewöhnliche Antworten gemeinsam bewerten; keine Spielbalance behaupten."
+      },
+      "naming": {
+        "taskId": "d8f1a0aa-0d70-4d00-b61c-457e811e3495",
+        "inputHash": "6235b20ac9a1935dfff8fd1601260285ac33062166cd0afda17f772c1c08b68c",
+        "roleId": "naming-editor",
+        "sessionId": "01a222a8-ef94-7692-8c72-b52be1a0bf59",
+        "verdict": "pass",
+        "reviewedRevisionHash": "e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
+        "reviewedSlotHash": "b3691f99d3b1bb4615423bffa0c2981f5acb39d249515d62188245dc5db20787",
+        "acceptance": {
+          "reviewerTaskId": "a610a30a-3116-4d77-85a2-6254e90ec196",
+          "reviewerInputHash": "bcc8515c24e7498e3f7dce43567959c34435b7ef1a39c6bb8cb0b02539e117f9",
+          "reviewerRoleId": "review-acceptance",
+          "reviewerSessionId": "01a222aa-b0ee-7792-8404-e15dc7c78777",
+          "decision": "accept"
+        },
+        "scope": "Prüfe Upgrade-Titelpaare und Untertitel auf Typ-, Motiv- und Sprachpassung.\nPrüfkriterien:\n- referenceCardIndex, Importtitel und sämtliche Rundenentwürfe auf exakte und ähnliche Titel vergleichen; Übernahmen historischer Namen einzeln begründen, Prüfgrenzen ausweisen."
+      }
+    }
+  },
+  "rules": [
+    {
+      "id": "M1",
+      "rule": "Wartung ist ein sichtbarer Zustand einer weiterhin installierten Karte, kein Credit-, Virus-, Entwicklungs-, Tap- oder Zugzähler. Der C22-Prototyp aktiviert diesen Vertrag ausschließlich für die explizit gebundene C22-Installation."
+    },
+    {
+      "id": "M2",
+      "rule": "Der Eintritt als Kosten verlangt die aktuell gerezzte, betriebsbereite eigene Korpquelle und das exakte aktuell zugriffene andere installierte Node-/Upgrade-Ziel auf demselben Fort. Kein Ziel, falsche Quelle oder bereits bestehende Wartung: kein Angebot und keine Kosten. Erst alle Kosten validieren und vollständig bezahlen, dann den gebundenen Effekt ausführen."
+    },
+    {
+      "id": "M3",
+      "rule": "Während Wartung sind die Grundfunktion und sämtliche Kartenfähigkeiten abgeschaltet. Gedruckte Werte, Typ, Installation und Einzigartigkeit bleiben erhalten. Bereits bezahlte gebundene Wirkungen enden nur an ihrer eigenen Grenze. Die Reparatur ist eine Zustandsaktion und wird nicht als abgeschaltete Kartenfähigkeit angeboten."
+    },
+    {
+      "id": "M4",
+      "rule": "Der aktuelle Flutschott-Beitrag beträgt nach dem Einsatz insgesamt +4 statt +1 für genau den gebundenen Zugriff. Nach Kostenzahlung ist der passive +1-Beitrag aus; ein unabhängig aufgelöster +4-Beitrag bleibt. Andere Preisquellen addieren sich normal. Weder +5 aus derselben Quelle noch ein Gesamttrashpreis von 4 sind gemeint."
+    },
+    {
+      "id": "M5",
+      "rule": "Der +4-Beitrag bindet Quelle/Quellinstallation zum Auslösezeitpunkt, Zielinstanz, tatsächlichen Zugriffsfort und eine eindeutige aktuelle Zugriffsidentität aus Run/Breach/Zugriffsindex. Er bleibt bei Derezzen, Wartung oder Entfernen der Quelle bestehen. Bei Ende dieses Zugriffs, einschließlich Abbruch/Runende, wird er im gemeinsamen Access-Abschluss gelöscht. Keine Vererbung an Folgezugriffe oder neue Runs."
+    },
+    {
+      "id": "M6",
+      "rule": "Reparatur kostet für C22 eine normale Aktion und 2 Credits, ist nur bei bestehender Wartung und weiterhin eigener installierter Karte im eigenen Korp-Hauptzug außerhalb eines Runs verfügbar und entfernt den Wartungszustand. Der erste Prototyp setzt Eigentümer und Controller Korp voraus; Kontrollwechsel werden nicht stillschweigend bewertet. Die Zustandsaktion verlangt keinen aktiven Kartentext und keinen gerezzten Zustand; nach Reparatur einer derezzten Quelle wirken deren Fähigkeiten weiterhin erst nach legalem Rez."
+    },
+    {
+      "id": "M7",
+      "rule": "Es gibt keine automatische Erholung am Zugbeginn und kein zusätzliches Einmal-pro-Zug- oder Einmal-pro-Run-Limit. Derezzen, erneutes Rezzen und ein legaler Ortswechsel innerhalb der Installation reparieren nicht. Verlassen der Installation beendet den Wartungszustand; eine spätere Neuinstallation ist ein neuer Einsatz nach den normalen Instanz- und Kostenregeln."
+    },
+    {
+      "id": "M8",
+      "rule": "Die normale bestehende Reihenfolge des Zugriffseintritts und gleichzeitig fälliger Zugriffswirkungen bleibt maßgeblich. Der C22-Eingriff muss vor der betroffenen Runner-Trashentscheidung abgewickelt werden. Andere fällige Wirkungen dürfen nicht übersprungen oder durch eine erfundene Reihenfolge ersetzt werden. Ein vom bestehenden Owner nicht eindeutig modellierter Konflikt ist vor der Integration anhand der führenden Regelquellen zu schließen."
+    },
+    {
+      "id": "M9",
+      "rule": "Die normale Access-Aufdeckung bleibt alleinige Identitätsfreigabe. Öffentliche Projektionen zeigen Wartung und den aktuellen aufgelösten Zuschlag nur ohne zusätzliche Hidden-Info-Freigaben. Nicht installierte HQ-/R&D-/Archives-Karten, Agenden, ICE, Flutschott selbst und andere Forts sind keine Ziele seines Schutzes."
+    },
+    {
+      "id": "M10",
+      "rule": "Jede echte Ausführung bleibt an angebotene LegalAction beziehungsweise Choice, Seite, StateVersion, Quelle, Kosten, konkreten Zugriff und Ziel gebunden und wird durch applyAction erneut geprüft. Replay/StateHash und Cleanup müssen das echte Ergebnis tragen. Diese Datei ist weder Setbriefänderung noch setweite Regelannahme oder Poolfreigabe."
+    }
+  ],
+  "existingCapabilities": [
+    "Generische passive örtliche trash_cost-Modifikatoren; quoteAccessTrashCost überspringt Selbstschutz und addiert fremde Quellen.",
+    "Normale Credit-/Aktionskosten, LegalAction-/Choice-/StateVersion-Revalidierung, Access-Aufdeckung, Access-Abschluss und Replay."
+  ],
+  "newCapabilities": [
+    "Instanzgebundene Wartung samt generischer Betriebsbereitschaftsabfrage und Verlassen-der-Installation-Cleanup.",
+    "Wartungseintritt als vollständige Kosten; ein bezahlter gebundener Effekt bleibt trotz nun abgeschalteter Quelle ausführbar.",
+    "Explizite Zustandsaktion Reparatur mit gedrucktem Kostenvertrag.",
+    "Typisierter eigener Korp-Eingriff beim Zugriff auf eine andere örtliche Installation, vor der Runner-Trashentscheidung.",
+    "Aufgelöster zugriffsgebundener Quellbeitrag samt frischer normaler Trashkostenquote und zentralem Access-Cleanup."
+  ],
+  "owners": {
+    "cardSpec": "packages/cards/src/engine/definition-core-contracts.ts; definition-ability-contracts.ts; definition-effect-contracts.ts; definition-card-contracts.ts; zugehörige Schema-/Projektionen/Validation",
+    "maintenanceState": "Neuer neutraler Engine-Blattowner, vorgeschlagen ability-engine/card-operational-state.ts; Shared enthält nur neutrale serialisierbare Zustandstypen.",
+    "costs": "packages/engine/src/ability-engine/card-implementation-runtime-activated-costs.ts und kanonischer Fähigkeitsresolver; Ziel/Wirksamkeit vor Zahlung binden, danach nicht erneut aktive Quelle verlangen.",
+    "passiveAndPrice": "packages/engine/src/ability-engine/card-implementation-modifiers.ts und trash-cost-modifiers.ts",
+    "access": "packages/engine/src/game/access/access-breach-lifecycle.ts, access-effect-handlers.ts, access-actions.ts, access-resolution-actions.ts; bestehende Runtime-Port-Komposition",
+    "repair": "Bestehender Corp-Main-Actionbuilder, kanonischer Zahlungs-/Dispatchpfad und neuer Zustandsowner; Reparatur ist keine aktivierte Fähigkeit der abgeschalteten Karte.",
+    "aiAccess": "corp.ambush_and_bluff: bestehender Owner bezahlter Zugriffseffekte; neue geschlossene access_protection-Variante statt Missbrauch der bestehenden reinen Credit-Zahlchoice.",
+    "aiSetupAndRepair": "corp.defend_servers: örtliche Installation/Rez/Schutz und zweckgebundener Reparaturbedarf; vorhandene Economy liefert gegebenenfalls Funding und behält Score-/Centralreserven.",
+    "runner": "Vorhandener Runner-Access-/Trashowner liest frische LegalAction-Kosten, keine neue eigene Regelberechnung."
+  },
+  "nonScope": [
+    "Keine zweite Karte und keine Kernmechanik aller anderen Slots automatisch aktivieren.",
+    "Runner-MU-/Host-, ICE-Subroutinen-, zusätzliche Reparaturmodifikator- und Kontrollwechselmechaniken nicht aus diesem C22-Piloten als umgesetzt behaupten. Die Herkunftsregeln zu MU/ICE bleiben erhalten, erfordern bei späterem Opt-in eigene Nachweise.",
+    "Kein Tap-/Derez-/Counter-/Zugdauerersatz, keine stillen Fallbacks, keine IDs/Namen in Runtime/KI.",
+    "Keine normalen Pool-, Set-, Balance- oder KI-Supported-Freigaben aus diesem Entwurf."
+  ],
+  "globalIssue": {
+    "id": "fd35d535bbbc02c817ecd0c9b153a35b2e86ec177bb2a7abceaf984e70f50dcb",
+    "taskId": "497bf338-f928-489a-9f51-e3218b0c2836",
+    "roleId": "coordinator",
+    "targets": [],
+    "revisionHashes": [],
+    "message": "major: Das vorgeschriebene Artefaktformat enthält ausschließlich Gerüstslots. Für einen gemeinsamen, versionierten Wartungsvertrag fehlt ein zulässiger Vertragsträger. Eine Erläuterung in rationale ersetzt diese Bindung nicht.\nBeleg: project.protocol: set_artifact_batch mit content.kind=set_skeleton und slots; task.objective verlangt die ausdrückliche gemeinsame Bindung für mw-c22/mw-c23/mw-r20/mw-r21.\nÜberarbeitung: Der Controller muss einen zulässigen Vertragsträger bereitstellen. Den unten vollständig vorgeschlagenen Vertrag anschließend unabhängig prüfen und ausdrücklich als design_only-Inhalt übernehmen. Keine Regeln in Funktions- oder Komplexitätsfelder einschleusen.",
+    "open": true,
+    "resolution": null,
+    "resolvedByThisPrototype": false
+  },
+  "gate": "Nur C22 im isolierten Testset. Engine-Implementierung wird separat unabhängig abgenommen; keine globale Setregel, KI-, Spiel- oder Poolfreigabe.",
+  "approval": {
+    "decision": "accepted_for_isolated_engine_prototype",
+    "reviewSHA256": "e5a7f2618d75ea5d4e20f90b3f68a2b23ab83e938ac3b0ae61c40ebf05425375",
+    "reviewedContractSHA256": "b6b6ea3b950b4a4a1fe6b907eaab9916b6034af5fcc10cc1c551e39fbe58a9b9",
+    "reviewer": "/root/pilot_preflight"
+  }
+}

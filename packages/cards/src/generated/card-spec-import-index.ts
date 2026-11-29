@@ -621,6 +621,12 @@ import { cardSpec as cardSpec616 } from "../specs/testset/v08_project_agenda.car
 import { cardSpec as cardSpec617 } from "../specs/testset/v08_steady_fracter.card-spec";
 import { cardSpec as cardSpec618 } from "../specs/testset/v08_wall_ice.card-spec";
 import { cardSpec as cardSpec619 } from "../specs/testset/v08_watchdog_ice.card-spec";
+import { cardSpec as cardSpec620 } from "../specs/testset/maintenance_window_pilot_001_lattice.card-spec";
+import { cardSpec as cardSpec621 } from "../specs/testset/maintenance_window_pilot_002_boreas.card-spec";
+import { cardSpec as cardSpec622 } from "../specs/testset/maintenance_window_pilot_003_liquidity-release.card-spec";
+import { cardSpec as cardSpec623 } from "../specs/testset/maintenance_window_pilot_004_pressure-valve.card-spec";
+import { cardSpec as cardSpec624 } from "../specs/testset/maintenance_window_pilot_005_service-retainer.card-spec";
+import { cardSpec as cardSpec625 } from "../specs/testset/maintenance_window_pilot_006_floodgate.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/originalset-v1.set-spec";
 import { setSpec as setSpec2 } from "../sets/proteus.set-spec";
@@ -1248,6 +1254,12 @@ export const GENERATED_CARD_SPECS = [
   cardSpec617,
   cardSpec618,
   cardSpec619,
+  cardSpec620,
+  cardSpec621,
+  cardSpec622,
+  cardSpec623,
+  cardSpec624,
+  cardSpec625,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4340,6 +4352,36 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 620,
     sourcePath:
       "packages/cards/src/specs/testset/v08_watchdog_ice.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 621,
+    sourcePath:
+      "packages/cards/src/specs/testset/maintenance_window_pilot_001_lattice.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 622,
+    sourcePath:
+      "packages/cards/src/specs/testset/maintenance_window_pilot_002_boreas.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 623,
+    sourcePath:
+      "packages/cards/src/specs/testset/maintenance_window_pilot_003_liquidity-release.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 624,
+    sourcePath:
+      "packages/cards/src/specs/testset/maintenance_window_pilot_004_pressure-valve.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 625,
+    sourcePath:
+      "packages/cards/src/specs/testset/maintenance_window_pilot_005_service-retainer.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 626,
+    sourcePath:
+      "packages/cards/src/specs/testset/maintenance_window_pilot_006_floodgate.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

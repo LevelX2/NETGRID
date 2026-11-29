@@ -349,6 +349,9 @@ export function configureActionRuntimeBootstrap({
       corpRunnerActionPaidWindowActions:
         runtimePorts.corpRunnerActionPaidWindowActions,
       runnerRunSpecialEffectActions: runtimePorts.runnerRunSpecialEffectActions,
+      resolveActivatedAbilityForQuote: (state, action) =>
+        runtimePorts.activatedCardImplementationExecutionHost(state, action)
+          .callbacks.resolveActivatedCardImplementationAbility(action),
     },
     counters: {
       corpActionDebtPending,

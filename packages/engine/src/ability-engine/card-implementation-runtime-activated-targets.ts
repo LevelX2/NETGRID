@@ -622,6 +622,24 @@ export function doubleChosenIceStrengthEffect(
     : undefined;
 }
 
+export function currentEncounterIceStrengthEffect(
+  ability: ActivatedCardAbilityImplementation,
+):
+  | Extract<
+      CardEffectImplementation,
+      { kind: "add_current_encounter_ice_strength" }
+    >
+  | undefined {
+  return ability.effects.find(
+    (
+      effect,
+    ): effect is Extract<
+      CardEffectImplementation,
+      { kind: "add_current_encounter_ice_strength" }
+    > => effect.kind === "add_current_encounter_ice_strength",
+  );
+}
+
 export function distributeAdvancementCountersEffect(
   ability: ActivatedCardAbilityImplementation,
 ):

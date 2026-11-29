@@ -613,6 +613,7 @@ function installCorpCard(
       replacedRootCardType: "asset",
     };
   }
+  delete host.cards.mustInstance(cardId).maintenance;
   server.root.push(cardId);
   const rootRezOnInstall = host.servers.rootInstallRezzesOnInstall(definition);
   if (rootRezOnInstall) {
@@ -744,6 +745,7 @@ export function finalizeCorpRootInstallAfterExternalPayment(
     };
   }
   host.zones.removeFromAllZones(cardId);
+  delete host.cards.mustInstance(cardId).maintenance;
   server.root.push(cardId);
   host.state.cardInstances[cardId] = {
     ...host.cards.mustInstance(cardId),

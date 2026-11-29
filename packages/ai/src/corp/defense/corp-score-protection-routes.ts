@@ -44,6 +44,8 @@ import { assessCorpScoreRushRisk } from "../../runtime/corp-score-rush-risk";
 import { finiteNonNegativeIntegerOrResolutionFailure } from "../../runtime/exact-action-cost-facts";
 import { visibleOwnCardByInstanceId } from "../../runtime/runner-action-source-facts";
 import { candidateIsVisibleCorpIceInstall } from "../../runtime/visible-action-facts";
+import { readPostInstallFortRunQuote } from "./post-install-fort-run-quote";
+import { readPostInstallSourceRezBranches } from "./post-install-source-rez-branches";
 type CorpProductiveScoreProtectionInstallRoute = Readonly<{
   project: CorpScoreProjectSignal;
   candidate: ActionSemanticCandidate;
@@ -65,6 +67,12 @@ function isProductiveKnownScoreProtectionInstallProjection(
 
 type CorpScoreProtectionInstallRouteScan = Readonly<{
   productiveRoutes: readonly CorpProductiveScoreProtectionInstallRoute[];
+  boundedInstallPreparations: readonly Readonly<{
+    actionId: string;
+    sourceCardInstanceId: string;
+    targetServerId: string;
+    stateVersion: number;
+  }>[];
   fundingGap?: number;
   directInstallRouteState:
     | Readonly<{
@@ -88,6 +96,7 @@ export function corpScoreProtectionInstallRouteScan(
   ) {
     return {
       productiveRoutes: [],
+      boundedInstallPreparations: [],
       directInstallRouteState: {
         knowledge: "known",
         disposition: "effect_missing",
@@ -97,6 +106,7 @@ export function corpScoreProtectionInstallRouteScan(
   if (need.baseline.knowledge === "unknown") {
     return {
       productiveRoutes: [],
+      boundedInstallPreparations: [],
       directInstallRouteState: { knowledge: "unknown" },
     };
   }
@@ -136,6 +146,39 @@ export function corpScoreProtectionInstallRouteScan(
       candidate.costProfile.clickCost,
       `Provide exact ICE-install clicks for ${candidate.actionId}.`,
     );
+    const source = action.source
+      ? visibleOwnCardByInstanceId(input, action.source)
+      : undefined;
+    // A current after-install board can certify bounded installation staging
+    // without certifying any composition of future rez branches. Keep this
+    // admission separate from the complete funded-protection route below.
+    const snapshotBinding = source
+      ? {
+          action,
+          source,
+          currentIce: currentServer?.ice ?? [],
+          targetServerId: need.targetServerId,
+          stateVersion: input.playerView.stateVersion,
+        }
+      : undefined;
+    const installSnapshot = snapshotBinding
+      ? action.payload?.postInstallRezQuoteCostKind === "variable"
+        ? readPostInstallSourceRezBranches({
+            ...snapshotBinding,
+            availableCreditsAfterInstall:
+              input.playerView.own.credits - projectedInstallCredits,
+          })
+        : readPostInstallFortRunQuote(snapshotBinding)
+      : undefined;
+    const boundedInstallPreparation =
+      source && installSnapshot?.status === "known"
+        ? {
+            actionId: action.actionId,
+            sourceCardInstanceId: source.instanceId,
+            targetServerId: need.targetServerId,
+            stateVersion: input.playerView.stateVersion,
+          }
+        : undefined;
     const projection = projectCorpFundedIceInstallRoute({
       need,
       action,
@@ -181,6 +224,7 @@ export function corpScoreProtectionInstallRouteScan(
       {
         candidate,
         projection,
+        boundedInstallPreparation,
       },
     ];
   });
@@ -214,6 +258,10 @@ export function corpScoreProtectionInstallRouteScan(
     });
   return {
     productiveRoutes,
+    boundedInstallPreparations: evaluatedRoutes.flatMap(
+      ({ boundedInstallPreparation }) =>
+        boundedInstallPreparation ? [boundedInstallPreparation] : [],
+    ),
     ...(exactFundingGaps.length > 0
       ? { fundingGap: Math.min(...exactFundingGaps) }
       : {}),
@@ -271,7 +319,13 @@ export function corpScoreProtectionStagingInstallSignal(
     // unbounded third-or-later protection lifecycle from an unknown quote.
     boundedStagingLayerLimitReached ||
     need.targetServerId !== serverId ||
-    !scoreProtectionStagingMayBackstopDirectRoute(project, need, scan) ||
+    !scoreProtectionStagingMayBackstopDirectRoute(
+      input,
+      project,
+      need,
+      scan,
+      candidate,
+    ) ||
     !candidateIsVisibleCorpIceInstall(input, candidate) ||
     !candidate.sourceCardInstanceId ||
     !candidate.sourceDefinitionId
@@ -635,18 +689,24 @@ function corpScoreProtectionStagingRezPortfolioIsNearTermFundable(
 }
 
 function scoreProtectionStagingMayBackstopDirectRoute(
+  input: AiDecisionInput,
   project: CorpScoreProjectSignal,
   need: CorpFundedRemoteAccessRiskNeed,
   scan: CorpScoreProtectionInstallRouteScan,
+  candidate: ActionSemanticCandidate,
 ): boolean {
   if (scan.productiveRoutes.length > 0) return false;
   return (
     need.baseline.knowledge === "known" &&
     (need.baseline.protection.protectsScore === false ||
       corpScoreProjectNeedsProtectionMaturity(project)) &&
-    scan.directInstallRouteState.knowledge === "known" &&
-    (scan.directInstallRouteState.disposition === "effect_missing" ||
-      scan.directInstallRouteState.disposition === "funding_only")
+    scan.boundedInstallPreparations.some(
+      (preparation) =>
+        preparation.actionId === candidate.actionId &&
+        preparation.sourceCardInstanceId === candidate.sourceCardInstanceId &&
+        preparation.targetServerId === need.targetServerId &&
+        preparation.stateVersion === input.playerView.stateVersion,
+    )
   );
 }
 
