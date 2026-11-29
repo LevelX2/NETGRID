@@ -4,6 +4,19 @@ export function applyPublicCardAbilityContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  if (
+    legalAction.payload?.cardImplementationEffectKind ===
+    "return_installed_program_then_install_grip_program"
+  ) {
+    for (const key of [
+      "returnedProgramDefinitionId",
+      "installedProgramDefinitionId",
+    ] as const) {
+      const value = legalAction.payload[key];
+      if (typeof value === "number") context[key] = value;
+    }
+    context.returnedToGrip = legalAction.payload.returnedToGrip === true;
+  }
   if (legalAction.payload?.agendaAbility === "agenda_purge") {
     context.agendaAbility = "agenda_purge";
     context.hiddenZoneBarrier = true;

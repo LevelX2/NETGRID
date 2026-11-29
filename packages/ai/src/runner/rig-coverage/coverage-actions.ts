@@ -1,4 +1,4 @@
-import { runnerCandidateSourceDefinitionId } from "../../runtime/runner-action-source-facts";
+import { runnerInstallTargetDefinitionId } from "../../runtime/runner-action-source-facts";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { rolesForDeckDoctrineCard } from "../../deck-doctrine-card-roles";
@@ -38,15 +38,15 @@ export function runnerCoverageOwnedActionIds(
             ) {
               return false;
             }
-            const sourceDefinitionId = runnerCandidateSourceDefinitionId(
+            const targetDefinitionId = runnerInstallTargetDefinitionId(
               input,
               candidate,
             );
             return (
-              sourceDefinitionId !== undefined &&
+              targetDefinitionId !== undefined &&
               runnerInstallDefinitionCoversCoverageGap(
-                sourceDefinitionId,
-                rolesForDeckDoctrineCard(sourceDefinitionId),
+                targetDefinitionId,
+                rolesForDeckDoctrineCard(targetDefinitionId),
                 gap.requiredRole,
                 input.legalActions.find(
                   (action) => action.actionId === candidate.actionId,

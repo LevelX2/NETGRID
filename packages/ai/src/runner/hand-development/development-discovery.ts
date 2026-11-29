@@ -1,3 +1,4 @@
+import { runnerProgramSwapDevelopments } from "./program-swap-development";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
 import { type RunnerCorePlanDomain } from "../../plans/runner-core-plan-contracts";
 import { type AiDecisionInput } from "@netgrid/shared";
@@ -109,7 +110,11 @@ export function buildRunnerCardDevelopmentSignals({
   cardDevelopments: RunnerPlanDomain["developments"];
   developmentFundingNeeds: RunnerCorePlanDomain["fundingNeeds"];
 } {
+  const programSwaps = runnerProgramSwapDevelopments(input).filter(
+    (signal) => !signal.actionIds.some((id) => coverageOwnedActionIds.has(id)),
+  );
   const specialistOwnedActionIds = new Set([
+    ...programSwaps.flatMap((signal) => signal.actionIds),
     ...creditBanks.flatMap((signal) => [
       ...signal.actionIds,
       ...(signal.rejectedActionIds ?? []),
@@ -123,9 +128,7 @@ export function buildRunnerCardDevelopmentSignals({
     ...immediateAgendaPointTerminalWins.flatMap(
       (signal) => signal.actionIds ?? [],
     ),
-    ...immediateAgendaPointDevelopments.flatMap(
-      (signal) => signal.actionIds,
-    ),
+    ...immediateAgendaPointDevelopments.flatMap((signal) => signal.actionIds),
     ...shellTradersPipelines.flatMap((signal) => [
       ...signal.actionIds,
       ...(signal.rejectedActions ?? []).map(({ actionId }) => actionId),
@@ -311,8 +314,10 @@ export function buildRunnerCardDevelopmentSignals({
                 return false;
               }
               return (
-                runnerCandidateIsOptionalProgramTrashInstall(input, candidate) ||
-                !runnerCandidateIsOptionalProgramTrashInstall(input, entry)
+                runnerCandidateIsOptionalProgramTrashInstall(
+                  input,
+                  candidate,
+                ) || !runnerCandidateIsOptionalProgramTrashInstall(input, entry)
               );
             })
           : [];
@@ -732,6 +737,7 @@ export function buildRunnerCardDevelopmentSignals({
       : [];
   const cardDevelopments: RunnerPlanDomain["developments"] = [
     ...runnerHandRepairDevelopments(input),
+    ...programSwaps,
     ...handCardDevelopments,
     ...installedRecoveryDevelopments,
   ];

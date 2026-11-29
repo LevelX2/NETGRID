@@ -1,0 +1,134 @@
+import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import { buildLegalAction } from "../turn/action-builders";
+import { definitionFor } from "../state/card-server-lookup";
+import { fixedPlayCostCredits } from "../payment/play-cost";
+import { cleanupUninstalledMaintenance } from "../state/maintenance-state";
+import {
+  canReturnProgramForSwap,
+  runnerProgramSwapBinding,
+} from "../install/runner-program-swap-state";
+
+export type RunnerProgramSwapExecutionServices = {
+  returnInstalledProgramToGrip: (cardId: CardInstanceId) => void;
+  removeFromAllZones: (cardId: CardInstanceId) => void;
+  spendClick: () => void;
+  spendCredits: (amount: number) => void;
+  installProgram: (action: LegalAction) => void;
+};
+
+/** This additional-cost event enters the ordinary installer only after all targets are bound. */
+export function executeRunnerProgramSwapEvent(
+  state: GameState,
+  action: LegalAction,
+  services: RunnerProgramSwapExecutionServices,
+): boolean {
+  if (
+    action.type !== "play_event" ||
+    typeof action.payload?.cardId !== "string"
+  )
+    return false;
+  const binding = runnerProgramSwapBinding(state, action.payload.cardId);
+  if (!binding) return false;
+  const returnId = action.payload.targetCardId;
+  const programId = action.payload.secondTargetCardId;
+  const q = action.runnerProgramSwapQuote;
+  if (
+    action.side !== "runner" ||
+    state.activeSide !== "runner" ||
+    state.phase !== "runner_action_phase" ||
+    state.timingPoint !== "runner_action.main" ||
+    state.run ||
+    state.pendingRunnerProgramSwap ||
+    action.source !== binding.source.instanceId ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    action.abilityRef?.sourceCardInstanceId !== action.source ||
+    action.abilityRef.sourceAbilityId !== binding.capabilityId ||
+    action.payload.cardImplementationAbilityId !== binding.capabilityId ||
+    typeof returnId !== "string" ||
+    !canReturnProgramForSwap(state, returnId) ||
+    typeof programId !== "string" ||
+    returnId === programId ||
+    !state.runner.grip.includes(programId) ||
+    state.cardInstances[programId]?.owner !== "runner" ||
+    state.cardInstances[programId]?.controller !== "runner" ||
+    definitionFor(state, programId).type !== "program" ||
+    !q ||
+    q.actionId !== action.actionId ||
+    q.stateVersion !== state.stateVersion ||
+    q.eventCardId !== action.source ||
+    q.returnedProgramId !== returnId ||
+    q.programCardId !== programId ||
+    action.costs[0]?.returnProgramToGripCardId !== returnId ||
+    action.costs[0]?.clicks !== 1 ||
+    action.costs[0]?.credits !==
+      fixedPlayCostCredits(definitionFor(state, action.source))
+  )
+    throw new Error("runner_program_swap_event_binding_invalid");
+  const eventId = binding.source.instanceId;
+  const returnedDefinitionId = state.cardInstances[returnId]!.definitionId;
+  const installPayload: NonNullable<LegalAction["payload"]> = {
+    ...action.payload,
+    cardId: programId,
+    runnerProgramSwapOriginActionId: action.actionId,
+  };
+  delete installPayload.targetCardId;
+  delete installPayload.secondTargetCardId;
+  delete installPayload.cardImplementationCapabilityBindingKind;
+  delete installPayload.cardImplementationAbilityId;
+  delete installPayload.cardImplementationAbilityKey;
+  delete installPayload.cardImplementationEffectKind;
+  const install = buildLegalAction(
+    state,
+    "runner",
+    "install_card",
+    "Gewähltes Handprogramm installieren",
+    programId,
+    action.costs.slice(1),
+    installPayload,
+  );
+  if (install.actionId !== q.normalInstallActionId)
+    throw new Error("runner_program_swap_install_route_drift");
+  // A payment window can publish its continuation ID. Its identity therefore
+  // uses only this played source and version, never the still-hidden program.
+  install.actionId = `rc.program_swap.${eventId}.${state.stateVersion + 1}`;
+
+  // applyAction has rebuilt this exact complete offer before entering this transaction.
+  services.spendClick();
+  services.spendCredits(action.costs[0]!.credits!);
+  services.returnInstalledProgramToGrip(returnId);
+  cleanupUninstalledMaintenance(state);
+  if (!state.runner.grip.includes(returnId))
+    throw new Error("runner_program_swap_return_cost_failed");
+  services.removeFromAllZones(eventId);
+  state.runner.heap.push(eventId);
+  state.cardInstances[eventId] = {
+    ...binding.source,
+    faceup: true,
+    zone: { side: "runner", zone: "heap" },
+  };
+  state.pendingRunnerProgramSwap = {
+    originActionId: action.actionId,
+    eventCardId: eventId,
+    eventDefinitionId: binding.source.definitionId,
+    returnedProgramId: returnId,
+    programCardId: programId,
+    capabilityId: binding.capabilityId,
+    normalInstallActionId: q.normalInstallActionId,
+    installAction: structuredClone(install),
+  };
+  services.installProgram(install);
+  action.payload = {
+    ...action.payload,
+    returnedToGrip: true,
+    returnedProgramDefinitionId: returnedDefinitionId,
+    ...(state.runner.rig.programs.includes(programId)
+      ? {
+          installedProgramDefinitionId:
+            state.cardInstances[programId]!.definitionId,
+        }
+      : {}),
+    programInstallContinuationOpened:
+      !state.runner.rig.programs.includes(programId),
+  };
+  return true;
+}

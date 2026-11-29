@@ -765,4 +765,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [654, "printed_subroutines_runner_lose_credits"],
   [655, "printed_subroutines_end_the_run"],
   [655, "printed_subroutines_end_the_run_a"],
+  [653, "return_program_and_install_grip_program"],
 ];
