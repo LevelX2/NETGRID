@@ -49,8 +49,8 @@ export type SetProjectSettings = {
   binding: {
     setBriefHash: string;
     defaultsHash: string;
-    /** Semantic design-source digest. Runtime/task fencing remains with the
-     * outer StudioStore; a usage/controller fix does not revise card content. */
+    /** Original project-source digest. Actual instructions and sources are
+     * recorded in each task input; process updates do not revise card content. */
     sourceRevision: string;
   };
   allowedKinds: WorkKind[];
