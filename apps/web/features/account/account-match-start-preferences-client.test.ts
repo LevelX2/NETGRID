@@ -27,6 +27,67 @@ const preferences: AccountMatchStartPreferences = {
 };
 
 describe("account match-start preferences client", () => {
+  it.each([
+    "originalset_maintenance_window",
+    "originalset_classic_proteus_maintenance_window",
+    "originalset_unknown",
+  ])(
+    "rejects the invalid server pool %s before it reaches UI state",
+    async (matchCardPool) => {
+      const fetcher = vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({
+              preferences: { ...preferences, matchCardPool },
+              invalidDeckSlots: [],
+            }),
+            { status: 200 },
+          ),
+      );
+      await expect(
+        loadAccountMatchStartPreferences(fetcher),
+      ).rejects.toMatchObject({
+        code: "account_match_start_preferences_invalid",
+        message: "account_match_start_preferences_card_pool_invalid",
+      });
+      await expect(
+        saveAccountMatchStartPreferences(preferences, "csrf", fetcher),
+      ).rejects.toMatchObject({
+        code: "account_match_start_preferences_invalid",
+      });
+    },
+  );
+
+  it("loads the current Wartungsfenster selection unchanged", async () => {
+    const current = {
+      ...preferences,
+      matchCardPool: "originalset_classic_maintenance-window_proteus" as const,
+    };
+    const fetcher = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ preferences: current, invalidDeckSlots: [] }),
+          { status: 200 },
+        ),
+    );
+    expect(
+      (await loadAccountMatchStartPreferences(fetcher)).preferences,
+    ).toEqual(current);
+  });
+
+  it("accepts an account without saved preferences", async () => {
+    const fetcher = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({ preferences: null, invalidDeckSlots: [] }),
+          { status: 200 },
+        ),
+    );
+    await expect(loadAccountMatchStartPreferences(fetcher)).resolves.toEqual({
+      preferences: null,
+      invalidDeckSlots: [],
+    });
+  });
   it("uses the private endpoint, cookie credentials and CSRF only for mutations", async () => {
     const fetcher = vi.fn(
       async () =>
