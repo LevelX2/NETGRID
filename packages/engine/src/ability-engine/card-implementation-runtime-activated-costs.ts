@@ -27,7 +27,7 @@ export function assertActivatedCostAmount(
 }
 
 export function activatedAbilityLegalActionCosts(
-  ability: ActivatedCardAbilityImplementation,
+  ability: Pick<ActivatedCardAbilityImplementation, "costs">,
   sourceCardId?: CardInstanceId,
 ): LegalAction["costs"] {
   let clicks = 0;
