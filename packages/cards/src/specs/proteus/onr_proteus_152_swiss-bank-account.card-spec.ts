@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "You may use the following abilities whenever you pay any cost or penalty. [T]: Gain [2]. [3], [T]: Gain [6]. Hidden resources are installed face down, but are put into the trash face up.",
+      "You may use the following abilities whenever you pay any cost or penalty. [T]: Gain [2]. [3], [T]: Gain [6]. Hidden resources are installed face down, but are put into the heap face up.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trash_source_gain_two_credits"),

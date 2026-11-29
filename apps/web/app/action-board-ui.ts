@@ -2778,7 +2778,7 @@ export function accessRevealStatusLabel(
   const freeTrashSource = accessFreeTrashSourceLabel(actions);
   if (freeTrashSource)
     return withServer(
-      `${freeTrashSource}: Du kannst diese Karte kostenlos trashen, auch wenn sie normalerweise keine Trash-Kosten hat.`,
+      `${freeTrashSource}: Du kannst diese Karte kostenlos trashen, auch wenn sie normalerweise keine Trashkosten hat.`,
     );
   if (actions.some((action) => action.type === "trash_accessed_card"))
     return withServer(
@@ -2795,14 +2795,14 @@ export function accessRevealStatusLabel(
   }
   if (card.type === "asset" || card.type === "upgrade")
     return withServer(
-      "Du hast aktuell nicht genug Credits, um die Trash-Kosten zu bezahlen. Du kannst den Zugriff abschließen.",
+      "Du hast aktuell nicht genug Credits, um die Trashkosten zu bezahlen. Du kannst den Zugriff abschließen.",
     );
   if (actions.some((action) => action.type === "decline_trash"))
     return withServer(
-      "Diese Karte hat keine Trash-Kosten. Du kannst den Zugriff abschließen.",
+      "Diese Karte hat keine Trashkosten. Du kannst den Zugriff abschließen.",
     );
   return withServer(
-    "Diese Karte hat keine Trash-Kosten. Der Zugriff ist abgeschlossen.",
+    "Diese Karte hat keine Trashkosten. Der Zugriff ist abgeschlossen.",
   );
 }
 
@@ -2821,7 +2821,7 @@ function accessFreeTrashSourceLabel(actions: LegalAction[]): string | null {
     freeTrashAction?.payload?.proteusRunnerVirusFreeTrashCounterType;
   if (counterType === "garbage") return "Garbage In";
   if (counterType === "crumble") return "Crumble";
-  if (freeTrashAction) return "Gratis-Trash";
+  if (freeTrashAction) return "Gratis trashen";
   return null;
 }
 
@@ -3433,7 +3433,7 @@ export function runnerProgramInstallTrashChoiceInfo(
     ),
     effectHint: memoryRequired
       ? "Die Installation wird nur durchgeführt, wenn genug MU frei wird. Ohne Auswahl wird sie abgebrochen."
-      : "Du kannst ohne Trash installieren oder vorher installierte Programme trashen.",
+      : "Du kannst ohne Trashen installieren oder vorher installierte Programme trashen.",
     submitLabel: runnerProgramInstallTrashSubmitLabel(
       memoryRequired,
       selectedOptionIds.length,
@@ -3452,7 +3452,7 @@ function runnerProgramInstallTrashQuestion(
   selectedCount: number,
 ): string {
   if (!memoryRequired) {
-    if (selectedCount === 0) return "Ohne Trash installieren?";
+    if (selectedCount === 0) return "Ohne Trashen installieren?";
     return selectedCount === 1
       ? "Dieses Programm vorher trashen und dann installieren?"
       : `${selectedCount} Programme vorher trashen und dann installieren?`;
@@ -3470,7 +3470,7 @@ function runnerProgramInstallTrashSubmitLabel(
 ): string {
   if (memoryRequired && selectedCount === 0) return "Nicht installieren";
   if (memoryRequired) return "Auswahl bestätigen";
-  if (selectedCount === 0) return "Ohne Trash installieren";
+  if (selectedCount === 0) return "Ohne Trashen installieren";
   return "Installieren";
 }
 

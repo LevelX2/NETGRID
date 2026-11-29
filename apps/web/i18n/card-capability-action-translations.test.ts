@@ -18,8 +18,8 @@ import {
   cardCapabilityIdForAction,
 } from "./card-capability-action-translations";
 
-const EXPECTED_MULTI_CAPABILITY_CARD_COUNT = 21;
-const EXPECTED_MULTI_CAPABILITY_LABEL_COUNT = 46;
+const EXPECTED_MULTI_CAPABILITY_CARD_COUNT = 23;
+const EXPECTED_MULTI_CAPABILITY_LABEL_COUNT = 50;
 
 describe("card capability action translations", () => {
   it.each([
@@ -192,6 +192,65 @@ describe("card capability action translations", () => {
       ),
     ).toEqual(["place 3 credits on Broker", "take all credits from Broker"]);
   });
+
+  it.each([
+    {
+      cardId: 651,
+      de: ["Erhalte 2 Credits", "Erhalte 4 Credits und beginne einen Run"],
+      en: ["Gain 2 credits", "Gain 4 credits and initiate a run"],
+      fr: ["Gagner 2 crédits", "Gagner 4 crédits et lancer un piratage"],
+    },
+    {
+      cardId: 679,
+      de: ["Ungerezztes ICE exposen", "Bis zu zwei ICE beim Runstart exposen"],
+      en: ["Expose an unrezzed piece of ice", "Expose up to two ice at run start"],
+      fr: ["Exposer une glace non activée", "Exposer jusqu’à deux glaces au début du piratage"],
+    },
+  ])(
+    "keeps card $cardId's published capabilities distinct in DE/EN/FR",
+    (expected) => {
+      const card = listPublicCardViews().find(
+        (entry) => entry.cardDefinitionId === expected.cardId,
+      );
+      if (!card?.capabilityText) throw new Error("Missing public capabilities.");
+      const actions = card.capabilityText.map((entry): LegalAction => {
+        const capabilityId = canonicalCapabilityId(
+          card.cardDefinitionId,
+          entry.capabilityKey,
+        );
+        return {
+          actionId: `capability:${capabilityId}`,
+          side: "runner",
+          type: "activated_card_ability",
+          label: entry.actionLabel,
+          source: `card:${card.cardDefinitionId}`,
+          timingPoint: "runner_action.main",
+          costs: [],
+          targetRequirements: [],
+          visibility: "public",
+          expiresAtStateVersion: 7,
+          abilityRef: {
+            sourceCardInstanceId: `card:${card.cardDefinitionId}`,
+            sourceAbilityId: capabilityId,
+          },
+          payload: { cardImplementationAbilityId: capabilityId },
+        };
+      });
+      const original = structuredClone(actions);
+      expect(
+        card.localizations?.de.capabilityText?.map((entry) => entry.actionLabel),
+      ).toEqual(expected.de);
+      for (const locale of ["de", "en", "fr"] as const) {
+        expect(
+          actions.map((action) => actionButtonLabel(action, undefined, locale)),
+        ).toEqual(expected[locale]);
+        expect(
+          actions.map((action) => contextualCardActionLabel(action, undefined, locale)),
+        ).toEqual(expected[locale]);
+      }
+      expect(actions).toEqual(original);
+    },
+  );
 
   it("uses only a consistent canonical binding and leaves action identity unchanged", () => {
     const action = brokerAction(

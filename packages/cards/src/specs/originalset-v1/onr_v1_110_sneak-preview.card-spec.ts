@@ -13,11 +13,11 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Choose a program from your trash or search your stack for a program. Install that program, at no cost. Shuffle your stack afterwards. At the end of the turn, take the program into your hand.",
+      "Choose a program from your heap or search your stack for a program. Install that program, at no cost. Shuffle your stack afterwards. At the end of the turn, take the program into your hand.",
     capabilityText: [
       {
         capabilityKey: installProgram,
-        actionLabel: "Programm aus Stack oder Trash installieren",
+        actionLabel: "Programm aus Stack oder Heap installieren",
       },
     ],
   },

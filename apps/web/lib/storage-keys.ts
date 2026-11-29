@@ -13,6 +13,7 @@ export const CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY =
   "netgrid.cardImageSkinSettings.v1";
 export const CHRONICLE_DETAIL_MODE_STORAGE_KEY =
   "netgrid.chronicleDetailMode.v1";
+export const CHRONICLE_WIDTH_STORAGE_KEY = "netgrid.chronicleWidth.v1";
 export const CARD_PREVIEW_COLLAPSED_STORAGE_PREFIX =
   "netgrid.cardPreviewCollapsed.v1";
 export const AI_PACING_MODE_STORAGE_KEY = "netgrid.aiPacingMode.v1";

@@ -2,10 +2,7 @@
 
 import { importDeck } from "@netgrid/decks";
 import { type SelectionId } from "../lib/presented-player-view";
-import {
-  nextChronicleWidth,
-  type ChronicleWidth,
-} from "../features/chronicle/chronicle-width";
+import { useChronicleWidthPreference } from "../features/chronicle/useChronicleWidthPreference";
 import { localizedDeckValidationIssues } from "../i18n/deck-validation";
 
 import {
@@ -820,7 +817,8 @@ export default function Page() {
     runner: { kind: "default" },
     corp: { kind: "default" },
   });
-  const [chronicleWidth, setChronicleWidth] = useState<ChronicleWidth>("wide");
+  const chronicleWidthPreference = useChronicleWidthPreference(accountSession);
+  const chronicleWidth = chronicleWidthPreference.width;
   const rightRailCollapsed = chronicleWidth === "off";
   const [undoPanelOpen, setUndoPanelOpen] = useState(false);
   const [focusedCard, setFocusedCard] = useState<FocusedCard | null>(null);
@@ -1523,6 +1521,18 @@ export default function Page() {
       chronicleDetailMode,
     );
   }, [chronicleDetailModeLoaded, chronicleDetailMode]);
+
+  useEffect(() => {
+    if (chronicleWidthPreference.error) {
+      setNotice(
+        noticeT(
+          chronicleWidthPreference.error.operation === "load"
+            ? "chronicleWidthLoadFailed"
+            : "chronicleWidthSaveFailed",
+        ),
+      );
+    }
+  }, [chronicleWidthPreference.error, noticeT, setNotice]);
 
   useEffect(() => {
     if (!cardPreviewCollapsedStorageKey) {
@@ -7114,6 +7124,7 @@ export default function Page() {
                   canCancelSimulation={canCancelSimulation}
                   rightRailCollapsed={rightRailCollapsed}
                   chronicleWidth={chronicleWidth}
+                  rightRailToggleDisabled={chronicleWidthPreference.disabled}
                   canRequestHumanAiAdvice={canRequestHumanAiDecisionPreview}
                   canOpenDeckGuide={Boolean(activeStandardDeckGuide)}
                   humanAiAdvice={humanAiAdvice}
@@ -7129,9 +7140,7 @@ export default function Page() {
                   onLeaveMatch={returnToStartFromGame}
                   onRequestForfeitMatch={requestForfeitMatch}
                   onRequestCancelSimulation={requestCancelSimulation}
-                  onToggleRightRail={() =>
-                    setChronicleWidth(nextChronicleWidth)
-                  }
+                  onToggleRightRail={chronicleWidthPreference.cycle}
                   onRequestHumanAiAdvice={() =>
                     void requestHumanAiDecisionPreview()
                   }
