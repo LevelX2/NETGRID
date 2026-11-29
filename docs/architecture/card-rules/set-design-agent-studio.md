@@ -1,15 +1,24 @@
 # Agentengestütztes NETGRID-Designstudio
 
-Stand: 2026-11-28
+Stand: 2026-11-29
 
 Status: Lokales Designstudio mit dauerhaften Setaufträgen, versionierten
 Entwurfsfassungen, unabhängigen Reviews, Controller, Leitstand, dreizehn
-Rollenprofilen und Skills. Der operative Einstieg liegt im
+Rollenprofilen und Skills. Illustrationen sind im Kontext ihrer Karten
+sichtbar; native Implementierungsarbeiter ergänzen CardSpec, Engine und KI.
+Implementierte Karten stehen als normales Zusatzset `maintenance-window`
+in Katalog, Deckbau und Spiel zur Verfügung. Der aktuelle Implementierungs-
+und Prüfstand steht im [Projektstatus](../../codex/CODEX_STATUS.md) und im
+[Kartenvertrag](maintenance-window-pilot-contract.md). Der operative Einstieg liegt im
 [Studioverzeichnis](../../set-design/README.md), der Betrieb im
-[Runbook](../../runbooks/set-design-studio.md). Bildproduktion, tatsächliche
-Partien mit neuen Karten, autonome Codeänderungen und ein permanenter
-Prozesswächter sind weitere Ausbaustufen. Karten-, Mechanik- und
-Poolfreigaben entstehen aus diesem Ausbau nicht.
+[Runbook](../../runbooks/set-design-studio.md).
+
+Für diese private Einpersonen-Anwendung gibt es keine zusätzliche
+Quarantäne, Veröffentlichungserlaubnis oder Aufnahmeprüfung pro Karte.
+Fachliche Reviews benennen Regel-, Balance- und Gestaltungsprobleme und
+können eine Überarbeitung verlangen. Sie sind keine technische Sperre für
+das normale Implementieren und Erproben eines Entwurfs. Aus einem
+erfolgreichen Regeltest folgt weiterhin keine Aussage über die Balance.
 
 ## Ziel und Anschluss an den aktuellen Entwurf
 
@@ -29,8 +38,9 @@ Redline-/Override-Funktionsentwürfe in
 Die eigenen Illustrations- und Layoutstudien liegen im Quellcheckout unter
 `docs/ui-designsets/maintenance-window/`. Diese Entwurfsquellen werden
 nicht als zweite manuell gepflegte Fassung ins Studio-Checkout kopiert.
-Das sind 24 Kandidaten mit unterschiedlichem Prüfstand. Weder ihre gemeinsame
-Übernahme noch ihre Spielbarkeit oder Balance sind dadurch abgenommen.
+Diese 24 ursprünglichen Kandidaten bilden den Ausgangsbestand. Die aktuellen
+Kartenfassungen des ungefähr 60 Karten großen Sets werden im Studio geführt;
+sie sind nicht durch die ursprünglichen Konzeptdokumente auf 24 begrenzt.
 
 Der gemeinsame Zyklus aus Grundfunktion, Leistungsspitze, Ausfall und Reparatur
 ist als Entwurfsbasis bestätigt. Namen, Seitenzuschnitt und einzelne Funktionen
