@@ -281,3 +281,24 @@ prüft Timing, aktuelle Kosten, Counter, Ziele und Limits; eine fehlende
 Basisaktion sperrt nur tatsächlich aktionspflichtige Fähigkeiten. Vor dem
 Zugende stehen daher kostenlose Socket-Konversionen weiter zur Verfügung.
 `applyAction` revalidiert unverändert Seite, StateVersion und Kosten.
+
+## Suche auf die Hand und Entfernung als Aktivierungskosten
+
+`search_stack_to_grip` kann mit `non_icebreaker_program` und `optional: true`
+eine freiwillige Nicht-Icebreaker-Suche ausdrücken. Derselbe reine Filter
+prüft Angebote und aktuelle Choice-Ziele. Auch null gewählte Karten und ein
+leerer Stack führen durch den normalen Shuffle-/Replay-Pfad; es entsteht
+kein erfundenes Kartenziel. `search_trash_to_grip` mit `faceup_program` bindet
+nur aktuell offene Heap-Programme. Der aktive Offer-Owner veröffentlicht diese
+zulässigen Instanz-IDs für die eigene KI; die Choice prüft sie erneut.
+
+`remove_source` ist eine einmalige Kostenart für eine installierte
+Runnerquelle. Der normale Lifecycle-Owner führt Leave-Play-, Hosting-, MU-
+und Counter-Cleanup aus und bewegt die Quelle direkt in die öffentliche
+Removed-from-game-Zone. Das ist kein Trash und kein vorübergehender Heap-Zugriff.
+Währung, Aktion und Quellenzustand werden vor Bezahlung erneut geprüft.
+
+`trash_runner_resources` ist die öffentliche Corp-Operationsfamilie mit einer
+Mindestzahl offener Ressourcen und genau einem Ziel. Die vorhandene Multi-Trash-
+Choice und die normalen Prevention-Fenster lösen sie auf. Die getrennte
+getaggte Ressourcenfamilie behält ihre Tagbedingung und ihre bisherigen Grenzen.

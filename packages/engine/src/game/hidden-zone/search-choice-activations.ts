@@ -1,4 +1,5 @@
-import type { RandomPurpose } from "@netgrid/shared";
+import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
+import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -32,7 +33,6 @@ import {
 } from "./post-install-side-effects";
 
 type HiddenZonePayload = Record<string, string | number | boolean>;
-type SearchToGripFilter = "program" | "any_card";
 type SearchInstallCost = "normal" | "free";
 type SearchInstallSourceZone = "heap" | "stack";
 type RunnerSearchCardType = "program" | "event" | "hardware" | "resource";
@@ -40,7 +40,12 @@ type RunnerSearchCardType = "program" | "event" | "hardware" | "resource";
 export type HiddenZoneSearchActivationBaseHost = {
   state: Pick<
     GameState,
-    "runner" | "pendingChoice" | "stateVersion" | "run" | "randomCounter"
+    | "runner"
+    | "pendingChoice"
+    | "stateVersion"
+    | "run"
+    | "randomCounter"
+    | "cardInstances"
   >;
   cards: {
     definitionFor: (cardId: CardInstanceId) => CardDefinition;
@@ -127,7 +132,7 @@ export function startSearchTrashToGripActivation(
   input: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
-    filter: SearchToGripFilter;
+    filter: CardToGripSearchFilter;
   },
 ): HiddenZoneSearchActivationResult {
   if (host.state.pendingChoice)
@@ -168,16 +173,17 @@ export function startSearchStackToGripActivation(
   input: {
     sourceCardId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
-    filter: SearchToGripFilter;
+    filter: CardToGripSearchFilter;
     revealToCorp: boolean;
     shuffleAfterwards: true;
     selectionCount?: number;
+    optional?: true;
   },
 ): HiddenZoneSearchActivationResult {
   if (host.state.pendingChoice)
     throw new Error("Es ist bereits eine Choice offen.");
   const targets = searchStackToGripTargets(host, input.filter);
-  if (targets.length === 0)
+  if (targets.length === 0 && !input.optional)
     throw new Error("Im Stack liegt keine suchbare Karte.");
   host.state.pendingChoice = buildSearchStackToGripChoice({
     stateVersion: host.state.stateVersion,
@@ -186,6 +192,7 @@ export function startSearchStackToGripActivation(
     filter: input.filter,
     revealToCorp: input.revealToCorp,
     shuffleAfterwards: input.shuffleAfterwards,
+    ...(input.optional ? { optional: true } : {}),
     ...(input.selectionCount !== undefined
       ? { selectionCount: input.selectionCount }
       : {}),
@@ -596,9 +603,7 @@ export function handleTopFiveProgramInstallActivation(
     },
   });
   if (programIds.length === 0) {
-    host.shuffleRunnerStack(
-      [40, sourceCardId, run.runId],
-    );
+    host.shuffleRunnerStack([40, sourceCardId, run.runId]);
     host.legalAction.payload = {
       ...(host.legalAction.payload ?? {}),
       ...buildRevealedStackNoProgramInstallResolvedPayload(
@@ -646,24 +651,30 @@ export function handleTopFiveProgramInstallActivation(
 
 export function searchTrashToGripTargets(
   host: HiddenZoneSearchActivationBaseHost,
-  filter: SearchToGripFilter,
+  filter: CardToGripSearchFilter,
 ): CardInstanceId[] {
   return host.state.runner.heap
-    .filter((cardId) => {
-      if (filter === "any_card") return true;
-      return host.cards.definitionFor(cardId).type === "program";
-    })
+    .filter((cardId) =>
+      searchToGripCardMatches(
+        filter,
+        host.cards.definitionFor(cardId),
+        host.state.cardInstances[cardId],
+      ),
+    )
     .sort();
 }
 
 export function searchStackToGripTargets(
   host: HiddenZoneSearchActivationBaseHost,
-  filter: SearchToGripFilter,
+  filter: CardToGripSearchFilter,
 ): CardInstanceId[] {
-  return host.state.runner.stack.filter((cardId) => {
-    if (filter === "any_card") return true;
-    return host.cards.definitionFor(cardId).type === "program";
-  });
+  return host.state.runner.stack.filter((cardId) =>
+    searchToGripCardMatches(
+      filter,
+      host.cards.definitionFor(cardId),
+      host.state.cardInstances[cardId],
+    ),
+  );
 }
 
 export function runnerProgramInstallFromZoneTargets(

@@ -5514,3 +5514,17 @@ residente Run-Owner bindet diese Quelle an das gewählte Ersatzziel. Bei
 Pumpen und Breaks zählt die wirksame ICE-Entfernung als konkreter
 Fortsetzungszweck. Die gewöhnliche Remote-Root-Prüfung und die übrigen
 Sicherheits- und Zahlungsgrenzen behalten ihre eigenen Zuständigkeiten.
+
+## Eingeschränkte Programmsuche und Quellenentfernung
+
+Der bestehende Development-Owner darf eine Nicht-Icebreaker-Suche für einen
+konkret fehlenden Strategiebaustein binden. Eine bereits kohärent belegte
+Recurring-Engine genügt dabei auch ohne eigenen starken Siegstrategieanker;
+die konkrete kompatible Breakernachfrage und das fehlende Suchziel bleiben
+Pflicht. Der Suchfilter bleibt bis zur
+aktuellen Choice erhalten; er erzeugt keine Breaker-Suchfähigkeit und keine
+Coverage-Antwort. Eine freiwillige Suche darf den zuvor gebundenen nützlichen
+Zielbaustein wählen. Heap-Rückholung mit `faceup_program` verwendet ausschließlich
+die aktuelle Zielinstanzliste des Engine-Angebots; verdeckte Programme werden
+nicht aus einer allgemeinen Recovery-Kartenrolle abgeleitet. Entfernen der
+Quelle ist endlich und wird nicht als Trash- oder Heap-Erzeugung projiziert.

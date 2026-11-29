@@ -1746,6 +1746,19 @@ function appendGenericAbilityCosts(
       overlay.functionSignals.push("risk.random_outcome");
     }
   if (
+    Array.isArray(ability.costs) &&
+    ability.costs.some((cost) => cost.kind === "remove_source")
+  ) {
+    overlay.effects.push({
+      kind: "delayed_penalty",
+      scope: "installed_card",
+      timing: typedEffectTiming(ability),
+      target: "source.remove_from_game",
+      amount: 1,
+      finite: true,
+    });
+  }
+  if (
     entry.facts.side !== "runner" ||
     !Array.isArray(ability.costs) ||
     !ability.costs.some((cost) => cost.kind === "trash_source")
@@ -2187,7 +2200,7 @@ function appendGenericAbilityEffect(
   if (effect.kind === "search_trash_to_grip") {
     if (
       entry.facts.side !== "runner" ||
-      !["program", "any_card"].includes(effect.filter) ||
+      !["program", "faceup_program", "any_card"].includes(effect.filter) ||
       effect.visibility !== "hidden_info_barrier"
     )
       throw new Error("card_spec_unknown_heap_search_to_grip_shape");
@@ -2215,7 +2228,9 @@ function appendGenericAbilityEffect(
   }
   if (effect.kind === "search_stack_to_grip") {
     if (
-      !["program", "any_card"].includes(effect.filter) ||
+      !["program", "non_icebreaker_program", "any_card"].includes(
+        effect.filter,
+      ) ||
       effect.shuffleAfterwards !== true ||
       effect.visibility !== "hidden_info_barrier"
     )
@@ -3412,6 +3427,26 @@ function deriveClosedMechanicalHintOverlay(
     });
     overlay.functionSignals.push("corp_ice.rez_economy", "economy.generic");
     overlay.tacticSignals.push("corp_ice.rez_economy");
+  }
+  if (corpUtility?.kind === "trash_runner_resources") {
+    if (
+      !Number.isSafeInteger(corpUtility.minimumFaceupResources) ||
+      corpUtility.minimumFaceupResources < 1 ||
+      corpUtility.faceupOnly !== true ||
+      corpUtility.min !== 1 ||
+      corpUtility.max !== 1 ||
+      corpUtility.visibility !== "public"
+    )
+      throw new Error("card_spec_unknown_faceup_resource_trash_shape");
+    overlay.effects.push({
+      kind: "resource_trash",
+      scope: "installed_card",
+      timing: "action",
+      target: "runner.faceup_resource",
+      amount: 1,
+      finite: true,
+    });
+    overlay.functionSignals.push("target.runner_resource_trash");
   }
   if (corpUtility?.kind === "meat_damage_boost") {
     if (
@@ -7994,7 +8029,10 @@ function deriveClosedExtendedTargetProfile(
       targetType: "card",
       hiddenInfoPolicy: "current_access_only",
     };
-  if (engine.corpUtility?.kind === "trash_runner_resources_if_tagged")
+  if (
+    engine.corpUtility?.kind === "trash_runner_resources_if_tagged" ||
+    engine.corpUtility?.kind === "trash_runner_resources"
+  )
     return {
       ...planningFields,
       kind: "use_target",

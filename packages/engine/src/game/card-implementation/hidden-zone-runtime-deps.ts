@@ -187,6 +187,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
       filter,
       revealToCorp,
       shuffleAfterwards,
+      optional,
     ) =>
       startSearchStackToGripActivation(
         host.hiddenZone.searchActivationHandlerHost(state, legalAction),
@@ -196,6 +197,7 @@ export function createHiddenZoneCardImplementationRuntimeDeps(
           filter,
           revealToCorp,
           shuffleAfterwards,
+          ...(optional ? { optional: true } : {}),
         },
       ),
     moveTopTrashToGrip: (

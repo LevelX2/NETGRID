@@ -174,7 +174,12 @@ export function executeOnPlayCardImplementationAbility(
           definition.id,
           filter,
         ),
-      startSearchStackToGrip: (filter, revealToCorp, shuffleAfterwards) =>
+      startSearchStackToGrip: (
+        filter,
+        revealToCorp,
+        shuffleAfterwards,
+        optional,
+      ) =>
         deps.startSearchStackToGripChoice(
           state,
           legalAction,
@@ -183,6 +188,7 @@ export function executeOnPlayCardImplementationAbility(
           filter,
           revealToCorp,
           shuffleAfterwards,
+          optional,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(state, legalAction, cardId, definition.id),

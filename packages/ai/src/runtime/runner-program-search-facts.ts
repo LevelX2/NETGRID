@@ -1,4 +1,7 @@
-import { canonicalCapabilityId, planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import { runnerCandidateSourceDefinitionId } from "./runner-action-source-facts";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
@@ -45,14 +48,16 @@ function opensProgramInstallSourceChoice(
     action.abilityRef?.sourceCardInstanceId !== action.source
   )
     return false;
-  return card.engine.abilities?.some(
-    (ability) =>
-      canonicalCapabilityId(card.cardDefinitionId, ability.capabilityKey) ===
-        abilityId &&
-      ability.effects?.some(
-        (effect) => effect.kind === "choose_stack_or_trash_program_install",
-      ),
-  ) === true;
+  return (
+    card.engine.abilities?.some(
+      (ability) =>
+        canonicalCapabilityId(card.cardDefinitionId, ability.capabilityKey) ===
+          abilityId &&
+        ability.effects?.some(
+          (effect) => effect.kind === "choose_stack_or_trash_program_install",
+        ),
+    ) === true
+  );
 }
 
 function isProgramSearchEffect(
@@ -61,7 +66,7 @@ function isProgramSearchEffect(
   return (
     effect.kind === "search" &&
     effect.scope === "stack" &&
-    effect.target === "program"
+    (effect.target === "program" || effect.target === "non_icebreaker_program")
   );
 }
 

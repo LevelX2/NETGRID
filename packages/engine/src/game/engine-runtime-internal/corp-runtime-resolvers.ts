@@ -20,7 +20,10 @@ import { buildLegalAction as action } from "../turn/action-builders";
 import { openRunnerInstalledTrashPreventionWindow } from "../damage/damage-core";
 import { onPlayCardImplementationEffects } from "../play/corp-operation-resolution";
 import { scoreConversionCapabilityPayloadForEffects } from "../../ability-engine/card-implementation-runtime-activated-targets";
-import { hiddenRunnerResourceSlotId, isConcealedRunnerResource } from "../view/card-view";
+import {
+  hiddenRunnerResourceSlotId,
+  isConcealedRunnerResource,
+} from "../view/card-view";
 import { effectiveAgendaDifficulty } from "../../ability-engine/effective-values";
 import { CORP_ADVANCEMENT_COUNTER_OPERATION_SOURCES } from "../../mechanics/card-implementation-derived-sets";
 import type { CorpAgendaPointCostResult, RuntimeDeps } from "./runtime-shared";
@@ -276,14 +279,23 @@ export function createCorpRuntimeResolvers(
     );
   }
 
-  function resolveTaggedRunnerResourceMultiTrashOperation(
+  function resolveRunnerResourceMultiTrashOperation(
     state: GameState,
     legalAction: LegalAction,
     minimumTargets: number,
     maximumTargets: number,
     selectionOrdering: "ordered" | "unordered",
+    faceupOnly?: true,
   ): void {
-    const resourceIds = state.runner.rig.resources.slice();
+    const resourceIds = state.runner.rig.resources.filter(
+      (id) =>
+        !faceupOnly ||
+        (state.cardInstances[id]?.controller === "runner" &&
+          state.cardInstances[id]?.faceup === true &&
+          definitionFor(state, id).type === "resource"),
+    );
+    if (resourceIds.length < minimumTargets)
+      throw new Error("Nicht genügend legale Runner-Ressourcen.");
     const boundedMaximum = Math.min(maximumTargets, resourceIds.length);
     if (boundedMaximum === 0) {
       legalAction.payload = {
@@ -297,7 +309,10 @@ export function createCorpRuntimeResolvers(
       state,
       legalAction,
       {
-        effectKind: "trash_runner_resources_if_tagged",
+        effectKind: faceupOnly
+          ? "trash_runner_resources"
+          : "trash_runner_resources_if_tagged",
+        ...(faceupOnly ? { faceupOnly } : {}),
         targetCardType: "resource",
         minimumTargets: Math.min(minimumTargets, boundedMaximum),
         maximumTargets: boundedMaximum,
@@ -319,6 +334,7 @@ export function createCorpRuntimeResolvers(
       maximumTargets: number;
       selectionOrdering: "ordered" | "unordered";
       excludesSubtype?: string;
+      faceupOnly?: true;
     },
     eligibleCardIds: CardInstanceId[],
   ): void {
@@ -354,7 +370,7 @@ export function createCorpRuntimeResolvers(
       sourceCardInstanceId,
       sourceCardDefinitionId: sourceDefinitionId,
       prompt:
-        input.effectKind === "trash_runner_resources_if_tagged"
+        input.targetCardType === "resource"
           ? `Bis zu ${input.maximumTargets} Runner-Ressourcen trashen`
           : `${input.maximumTargets} ${input.targetCardType === "hardware" ? "Hardware" : input.targetCardType === "daemon" ? "Daemon" : "Programme"} in Trash-Reihenfolge auswählen`,
       kind: "select_cards",
@@ -446,7 +462,13 @@ export function createCorpRuntimeResolvers(
             ? state.runner.rig.programs.filter((cardId) =>
                 definitionFor(state, cardId).subtypes.includes("daemon"),
               )
-            : state.runner.rig.resources,
+            : state.runner.rig.resources.filter(
+                (id) =>
+                  !continuation.faceupOnly ||
+                  (state.cardInstances[id]?.controller === "runner" &&
+                    state.cardInstances[id]?.faceup === true &&
+                    definitionFor(state, id).type === "resource"),
+              ),
     );
     for (const cardId of selectedIds) {
       if (!currentLegalTargets.has(cardId))
@@ -1017,7 +1039,7 @@ export function createCorpRuntimeResolvers(
     hardwareTrashByCounterLegalActions,
     hardwareTrashByCounterTrashCountFromPayload,
     resolveHardwareTrashByCounterOperation,
-    resolveTaggedRunnerResourceMultiTrashOperation,
+    resolveRunnerResourceMultiTrashOperation,
     startRunnerInstalledMultiTrashChoice,
     resolveRunnerInstalledMultiTrashChoice,
     advancementPlacementLegalActions,

@@ -1,11 +1,11 @@
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import type {
+  CardToGripSearchFilter,
   CardDefinitionId,
   CardInstanceId,
   ChoiceRequest,
 } from "@netgrid/shared";
 
-type SearchToGripFilter = "program" | "any_card";
 type SearchSourceZone = "heap" | "stack";
 type SearchInstallCost = "normal" | "free";
 type SearchCardType = "program" | "event" | "hardware" | "resource";
@@ -13,7 +13,7 @@ type SearchCardType = "program" | "event" | "hardware" | "resource";
 export type SearchToGripSelectionResult = {
   sourceCardId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
-  filter: SearchToGripFilter;
+  filter: CardToGripSearchFilter;
   sourceZone: SearchSourceZone;
   selectedCardId: CardInstanceId;
   revealToCorp: boolean;
@@ -71,7 +71,7 @@ export function resolveSearchToGripSelection(input: {
   selectedCardId: CardInstanceId | undefined;
   legalTargetIdsFor: (input: {
     sourceZone: SearchSourceZone;
-    filter: SearchToGripFilter;
+    filter: CardToGripSearchFilter;
   }) => readonly CardInstanceId[];
 }): SearchToGripSelectionResult {
   const result = resolveSearchToGripSelections({
@@ -97,7 +97,7 @@ export function resolveSearchToGripSelections(input: {
   selectedCardIds: readonly CardInstanceId[];
   legalTargetIdsFor: (input: {
     sourceZone: SearchSourceZone;
-    filter: SearchToGripFilter;
+    filter: CardToGripSearchFilter;
   }) => readonly CardInstanceId[];
 }): SearchToGripSelectionsResult {
   const choice = input.choice;
@@ -107,13 +107,16 @@ export function resolveSearchToGripSelections(input: {
   const kind = sourceParts[0];
   const sourceCardId = sourceParts[1] as CardInstanceId | undefined;
   const sourceDefinitionId = parseCardDefinitionIdToken(sourceParts[2]);
-  const filter = sourceParts[3] as SearchToGripFilter | undefined;
+  const filter = sourceParts[3] as CardToGripSearchFilter | undefined;
   if (
     (kind !== "p3_37.search_trash_to_grip" &&
       kind !== "p3_37.search_stack_to_grip") ||
     !sourceCardId ||
     !sourceDefinitionId ||
-    (filter !== "program" && filter !== "any_card")
+    (filter !== "program" &&
+      filter !== "any_card" &&
+      filter !== "non_icebreaker_program" &&
+      filter !== "faceup_program")
   )
     throw new Error("Die CardImplementation-Search-Choice ist ungueltig.");
   const sourceZone = kind === "p3_37.search_trash_to_grip" ? "heap" : "stack";
@@ -128,10 +131,7 @@ export function resolveSearchToGripSelections(input: {
     );
   if (new Set(selectedCardIds).size !== selectedCardIds.length)
     throw new Error("Die gewaehlte Karte ist fuer diese Suche nicht legal.");
-  if (
-    selectedCardIds.length === 0 ||
-    selectedCardIds.some((cardId) => !legalTargetIds.includes(cardId))
-  )
+  if (selectedCardIds.some((cardId) => !legalTargetIds.includes(cardId)))
     throw new Error("Die gewaehlte Karte ist fuer diese Suche nicht legal.");
   const shuffleNeeded = sourceZone === "stack" && sourceParts[5] === "shuffle";
   return {

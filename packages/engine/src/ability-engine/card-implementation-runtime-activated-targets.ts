@@ -7,12 +7,16 @@ import type {
   SubroutineDefinition,
 } from "@netgrid/shared";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
-import { requireSubroutineProvenance, sameSubroutineProvenance } from "./subroutine-provenance";
+import {
+  requireSubroutineProvenance,
+  sameSubroutineProvenance,
+} from "./subroutine-provenance";
 import {
   advancementCounterCostForActivatedAbility,
   creditCostForActivatedAbility,
   hasTapSourceCostForActivatedAbility,
   hasTrashSourceCostForActivatedAbility,
+  hasRemoveSourceCostForActivatedAbility,
   randomCorpHqDiscardCostForActivatedAbility,
   sourceCounterCostsForActivatedAbility,
 } from "./card-implementation-runtime-activated-costs";
@@ -131,6 +135,9 @@ export function activatedAbilityPayload(
   const stackToGripSearchEffect = ability.effects.find(
     (effect) => effect.kind === "search_stack_to_grip",
   );
+  const trashToGripSearchEffect = ability.effects.find(
+    (effect) => effect.kind === "search_trash_to_grip",
+  );
   const removeTagsEffect = ability.effects.find(
     (effect) => effect.kind === "remove_tags",
   );
@@ -226,6 +233,9 @@ export function activatedAbilityPayload(
     ...(hasTrashSourceCostForActivatedAbility(ability)
       ? { cardImplementationTrashSourceCost: true }
       : {}),
+    ...(hasRemoveSourceCostForActivatedAbility(ability)
+      ? { cardImplementationRemoveSourceCost: true }
+      : {}),
     ...(hasTapSourceCostForActivatedAbility(ability)
       ? { cardImplementationTapSourceCost: true }
       : {}),
@@ -280,6 +290,15 @@ export function activatedAbilityPayload(
       ? {
           cardImplementationEffectKind: "search_stack_to_grip",
           cardImplementationSearchFilter: stackToGripSearchEffect.filter,
+          ...(stackToGripSearchEffect.optional
+            ? { cardImplementationOptionalSearch: true }
+            : {}),
+        }
+      : {}),
+    ...(trashToGripSearchEffect?.kind === "search_trash_to_grip"
+      ? {
+          cardImplementationEffectKind: "search_trash_to_grip",
+          cardImplementationSearchFilter: trashToGripSearchEffect.filter,
         }
       : {}),
     ...(removeTagsEffect?.kind === "remove_tags"

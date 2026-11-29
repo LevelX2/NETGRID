@@ -1,5 +1,6 @@
-import type { RandomPurpose } from "@netgrid/shared";
+import type { CardToGripSearchFilter, RandomPurpose } from "@netgrid/shared";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
+import { searchToGripCardMatches } from "../../mechanics/search-to-grip-filter";
 import type {
   CardDefinition,
   CardDefinitionId,
@@ -248,9 +249,7 @@ export function handleRevealedStackProgramInstallChoice(
     },
   });
   if (execution.shuffleNeeded)
-    host.shuffleRunnerStack(
-      [39, sourceCardId, execution.installedProgramId!],
-    );
+    host.shuffleRunnerStack([39, sourceCardId, execution.installedProgramId!]);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...buildRevealedStackProgramInstallResolvedPayload(plan, {
@@ -296,9 +295,7 @@ export function handleSearchStackInstallChoice(
   if (!installed)
     throw new Error("Das Programm kann nicht installiert werden.");
   if (selection.shuffleNeeded)
-    host.shuffleRunnerStack(
-      [41, choice.stateVersion],
-    );
+    host.shuffleRunnerStack([41, choice.stateVersion]);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
@@ -363,9 +360,7 @@ export function handleRevealedStackProgramInstallCorpReviewChoice(
       host.install.canInstallRunnerProgramFromZone(cardId, "stack", "free"),
   );
   if (!installableProgramIds.length) {
-    host.shuffleRunnerStack(
-      [42, sourceCardId, run.runId],
-    );
+    host.shuffleRunnerStack([42, sourceCardId, run.runId]);
     host.legalAction.payload = {
       ...(host.legalAction.payload ?? {}),
       hiddenZoneBarrier: true,
@@ -493,9 +488,7 @@ export function handleLookTopStackShowInstallChoice(
   );
   if (!installed)
     throw new Error("Das Programm kann nicht installiert werden.");
-  host.shuffleRunnerStack(
-    [43, choice.stateVersion],
-  );
+  host.shuffleRunnerStack([43, choice.stateVersion]);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     hiddenZoneBarrier: true,
@@ -608,9 +601,7 @@ function handleTemporaryProgramInstallChoice(
     },
   });
   if (execution.shuffleNeeded)
-    host.shuffleRunnerStack(
-      [44, choice.stateVersion],
-    );
+    host.shuffleRunnerStack([44, choice.stateVersion]);
   const sourceTitle = plan.sourceCardId
     ? host.cards.definitionFor(plan.sourceCardId).title
     : undefined;
@@ -766,9 +757,7 @@ function handleCardImplementationSearchToGripChoice(
     addToGrip: host.zones.addToGrip,
   });
   if (selection.shuffleNeeded)
-    host.shuffleRunnerStack(
-      [46, choice.stateVersion],
-    );
+    host.shuffleRunnerStack([46, choice.stateVersion]);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...move.payload,
@@ -893,9 +882,7 @@ function handleCardImplementationLookTopStackTakeMatchingChoice(
     addToGrip: host.zones.addToGrip,
   });
   if (moveResult.shuffleNeeded)
-    host.shuffleRunnerStack(
-      [48, choice.stateVersion],
-    );
+    host.shuffleRunnerStack([48, choice.stateVersion]);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...buildTopNTakeMatchingResolvedPayload(moveResult, {
@@ -935,10 +922,7 @@ function handlePaidStackProgramInstallStackChoice(
   });
   const cardId = plan.selectedCardId;
   if (plan.shouldOpenMemoryChoice) {
-    if (plan.shuffleNeeded)
-      host.shuffleRunnerStack(
-        [49, choice.stateVersion],
-      );
+    if (plan.shuffleNeeded) host.shuffleRunnerStack([49, choice.stateVersion]);
     const sourceCardId = choice.source.split(":")[1] as
       | CardInstanceId
       | undefined;
@@ -968,10 +952,7 @@ function handlePaidStackProgramInstallStackChoice(
   const installed = plan.canAttemptInstall
     ? host.installRunnerProgramFromStackWithoutClick(cardId)
     : false;
-  if (plan.shuffleNeeded)
-    host.shuffleRunnerStack(
-      [49, choice.stateVersion],
-    );
+  if (plan.shuffleNeeded) host.shuffleRunnerStack([49, choice.stateVersion]);
   host.legalAction.payload = {
     ...(host.legalAction.payload ?? {}),
     ...buildPaidStackProgramInstallResolvedPayload(plan, { installed }),
@@ -1227,23 +1208,27 @@ function selectedChoiceCardIds(
 
 function searchStackToGripTargets(
   host: HiddenZoneSearchChoiceHandlerHost,
-  filter: "program" | "any_card",
+  filter: CardToGripSearchFilter,
 ): CardInstanceId[] {
-  return host.state.runner.stack.filter(
-    (cardId) =>
-      filter === "any_card" ||
-      host.cards.definitionFor(cardId).type === "program",
+  return host.state.runner.stack.filter((cardId) =>
+    searchToGripCardMatches(
+      filter,
+      host.cards.definitionFor(cardId),
+      host.state.cardInstances[cardId],
+    ),
   );
 }
 
 function searchTrashToGripTargets(
   host: HiddenZoneSearchChoiceHandlerHost,
-  filter: "program" | "any_card",
+  filter: CardToGripSearchFilter,
 ): CardInstanceId[] {
-  return host.state.runner.heap.filter(
-    (cardId) =>
-      filter === "any_card" ||
-      host.cards.definitionFor(cardId).type === "program",
+  return host.state.runner.heap.filter((cardId) =>
+    searchToGripCardMatches(
+      filter,
+      host.cards.definitionFor(cardId),
+      host.state.cardInstances[cardId],
+    ),
   );
 }
 
