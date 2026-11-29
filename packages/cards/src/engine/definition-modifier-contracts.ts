@@ -334,19 +334,32 @@ export type RestrictedHostedCreditUse =
   | "trash_upgrades"
   | "install_programs"
   | "remove_tags"
-  | "play_events";
+  | "play_events"
+  | "rez_ice";
 
 export type RestrictedHostedCreditSourceImplementation = {
-  capacity: number;
   counterType: Extract<CounterType, "bit">;
   usableFor: readonly RestrictedHostedCreditUse[];
-  refresh: {
-    timing: "start_of_runner_turn";
-    mode: "refill_to_capacity_if_used";
-  };
   allowUseWhileOverwritingSource?: true;
   requireHostedBreakerForIcebreakerUse?: true;
-};
+} & (
+  | {
+      capacity: number;
+      refresh: {
+        timing: "start_of_runner_turn";
+        mode: "refill_to_capacity_if_used";
+      };
+      availability?: never;
+      onEmpty?: never;
+    }
+  | {
+      /** Finite public credits; loading remains with the normal lifecycle. */
+      availability: "corp_scored" | "corp_rezzed_root";
+      onEmpty: "retain" | "trash_source";
+      capacity?: never;
+      refresh?: never;
+    }
+);
 
 export type CardInstallAdditionalCostImplementation = {
   kind: "agenda_point";

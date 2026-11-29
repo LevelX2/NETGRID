@@ -1,6 +1,7 @@
 import {
   isPositiveSafeInteger,
   traceCorpPaymentBalance,
+  corpIceRezPaymentBalance,
   type ChoiceRequest,
   type LegalAction,
   type PlayerAction,
@@ -21,7 +22,8 @@ export function validateChoiceAction(
   const amounts = playerAction.selectedChoices?.selectedOptionAmounts;
   if (
     amounts !== undefined &&
-    (legalAction.type !== "resolve_choice" || !choice?.traceCorpPayment)
+    (legalAction.type !== "resolve_choice" ||
+      (!choice?.traceCorpPayment && !choice?.corpIceRezPayment))
   )
     return "Für diese Auswahl sind keine Beträge vorgesehen.";
   if (!choice)
@@ -63,7 +65,9 @@ export function validateChoiceAction(
     selectedOptionIds.length > choice.maxSelections
   )
     return "Die Anzahl der gewaehlten Optionen ist ungueltig.";
-  const optionsById = new Map(choice.options.map((option) => [option.id, option]));
+  const optionsById = new Map(
+    choice.options.map((option) => [option.id, option]),
+  );
   const selectedOptions = selectedOptionIds.map((id) => optionsById.get(id));
   if (selectedOptions.some((option) => option === undefined))
     return "Eine gewaehlte Option ist nicht legal.";
@@ -89,6 +93,25 @@ export function validateChoiceAction(
     }
     if (!traceCorpPaymentBalance(payment, selectedSources)?.canPay)
       return "Die gewählten Quellen decken das Trace-Gebot nicht regelkonform.";
+  }
+  if (choice.corpIceRezPayment) {
+    if (!Array.isArray(amounts) || amounts.length !== selectedOptions.length)
+      return "Die Beträge für die ICE-Rezzahlung fehlen oder passen nicht zur Auswahl.";
+    const sources = selectedOptions.map((option, index) => ({
+      sourceCardInstanceId:
+        option?.metadata?.corpIceRezPaymentSource?.sourceCardInstanceId,
+      amount: amounts[index],
+    }));
+    if (
+      sources.some(
+        (s) => !s.sourceCardInstanceId || !isPositiveSafeInteger(s.amount),
+      ) ||
+      !corpIceRezPaymentBalance(
+        choice.corpIceRezPayment,
+        sources as Parameters<typeof corpIceRezPaymentBalance>[1],
+      )?.canPay
+    )
+      return "Die gewählten Quellen decken die ICE-Rezkosten nicht regelkonform.";
   }
   return undefined;
 }

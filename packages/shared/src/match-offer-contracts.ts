@@ -125,7 +125,12 @@ export type OfferedChoiceRequirement = Omit<
 
 export type OfferedLegalAction = Omit<
   LegalAction,
-  "actionId" | "choiceRequirements" | "corpScoreRecoveryQuote" | "runnerMaintenanceHandRepairQuote"
+  | "actionId"
+  | "choiceRequirements"
+  | "corpScoreRecoveryQuote"
+  | "runnerMaintenanceHandRepairQuote"
+  | "corpIceRezPaymentQuote"
+  | "corpIceRezReservePreparationQuote"
 > & {
   actionId: MatchActionId;
   choiceRequirements?: OfferedChoiceRequirement[];

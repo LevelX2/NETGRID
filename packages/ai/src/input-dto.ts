@@ -2859,6 +2859,13 @@ function sanitizeVisibleChoiceRequest(
     playerViewSide,
   );
   const candidatePayment = choice.traceCorpPayment;
+  const iceRezPayment =
+    playerViewSide === "corp" &&
+    choice.side === "corp" &&
+    choice.source === "corp.ice_rez_payment" &&
+    choice.stateVersion === playerViewStateVersion
+      ? validateCorpIceRezPaymentFacts(choice.corpIceRezPayment)
+      : undefined;
   const traceCorpPayment =
     playerViewSide === "corp" &&
     choice.side === "corp" &&
@@ -2903,6 +2910,7 @@ function sanitizeVisibleChoiceRequest(
       : {}),
     ...(continuation ? { continuation } : {}),
     ...(corpStartDrawQuote ? { corpStartDrawQuote } : {}),
+    ...(iceRezPayment ? { corpIceRezPayment: iceRezPayment } : {}),
     ...(traceCorpPayment
       ? {
           traceCorpPayment: {
@@ -2925,6 +2933,14 @@ function sanitizeVisibleChoiceRequest(
         servers,
       );
       const source = option.metadata?.traceCorpPaymentSource;
+      const iceRezSource = option.metadata?.corpIceRezPaymentSource;
+      if (iceRezPayment && iceRezSource) {
+        const current = iceRezPayment.sources.find(
+          (s) => s.sourceCardInstanceId === iceRezSource.sourceCardInstanceId,
+        );
+        if (current && JSON.stringify(current) === JSON.stringify(iceRezSource))
+          metadata = { ...metadata, corpIceRezPaymentSource: { ...current } };
+      }
       if (
         traceCorpPayment &&
         source &&
@@ -3504,8 +3520,15 @@ import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-fac
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
 import { validateRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
 import { validateRunnerIncomeRepairQuote } from "./actions/runner-income-repair-facts";
+import {
+  validateCorpIceRezPaymentFacts,
+  validateCorpIceRezPaymentQuote,
+} from "./actions/corp-ice-rez-payment-facts";
+import { validateCorpIceRezReservePreparation } from "./actions/corp-ice-rez-reserve-preparation-facts";
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const reservePreparation = validateCorpIceRezReservePreparation(action);
+  const iceRezPayment = validateCorpIceRezPaymentQuote(action);
   const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
@@ -3521,7 +3544,13 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
-    ...(handRepairQuote ? { runnerMaintenanceHandRepairQuote: handRepairQuote } : {}),
+    ...(reservePreparation
+      ? { corpIceRezReservePreparationQuote: reservePreparation }
+      : {}),
+    ...(iceRezPayment ? { corpIceRezPaymentQuote: iceRezPayment } : {}),
+    ...(handRepairQuote
+      ? { runnerMaintenanceHandRepairQuote: handRepairQuote }
+      : {}),
     ...(prepaidRunQuote ? { runnerPrepaidRunQuote: prepaidRunQuote } : {}),
     ...(incomeRepairQuote
       ? { runnerMaintenanceIncomeRepairQuote: incomeRepairQuote }

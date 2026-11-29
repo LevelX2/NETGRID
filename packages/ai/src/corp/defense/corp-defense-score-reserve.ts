@@ -63,7 +63,7 @@ export function assessCorpExactIceRezAgainstScoreReserves(params: {
     ? params.restrictedCreditFunding.consumer
         .generalCreditsRemainingAfterConsumer
     : input.playerView.own.credits -
-      route.totalRezCredits +
+      (route.iceRezPayment?.regularCredits ?? route.totalRezCredits) +
       (route.immediateCorpCreditGain ?? 0);
   const exposure = corpCurrentRunAgendaExposure(input, route.targetServerId);
   if (

@@ -52,6 +52,7 @@ import {
 } from "./root-rez-credit-outcome";
 import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
 import type { CostModifierQuote, CostQuote } from "./cost-quote";
+import { corpIceRezCreditsAvailable } from "./corp-ice-rez-payment";
 
 export { corpServerIdForInstalledCard } from "../../ability-engine/card-implementation-modifiers";
 
@@ -1600,7 +1601,9 @@ export function quoteCorpRezCost(
     costs: [{ credits: finalCredits }],
     modifiers,
     canPay:
-      state.corp.credits >= finalCredits &&
+      state.corp.credits +
+        (definition.type === "ice" ? corpIceRezCreditsAvailable(state) : 0) >=
+        finalCredits &&
       corpAgendaPointTotalForRezCost(state) >= agendaPointCost,
     publicPayload,
   };
@@ -1939,7 +1942,10 @@ export function assertCorpRezCostQuoteValid(
     throw new Error("Zusaetzliche variable Rez-Kosten sind ungueltig.");
   const totalCreditCost =
     quote.finalCredits + (operationRezEffect ? 0 : additionalCreditCost);
-  if (!quote.canPay || state.corp.credits < totalCreditCost)
+  if (
+    !quote.canPay ||
+    state.corp.credits + corpIceRezCreditsAvailable(state) < totalCreditCost
+  )
     throw new Error("Corp kann die Rez-Kosten nicht zahlen.");
   if ((legalAction.costs[0]?.credits ?? 0) !== totalCreditCost)
     throw new Error("Corp-Rez-Kosten sind nicht mehr gueltig.");

@@ -30,6 +30,7 @@ import {
 } from "../../runtime/visible-action-facts";
 import { archivesHasVisibleKnownAgenda } from "../../runtime/visible-server-agenda-facts";
 import { assessCorpSpendAgainstScoreFundingMilestones } from "../score/corp-score-funding";
+import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { corpInstalledIceHasFreeFullBreak } from "./corp-free-full-break";
 
 export const CORP_DEFENSE_DOMAIN_SIGNAL_FACTS = {
@@ -225,6 +226,23 @@ function corpTerminalServerRezReserveSignals(
   if (!reserveCandidate) return [];
   if (
     input.playerView.own.clicks === 0 &&
+    !input.legalActions.some((action) => {
+      const quote = validateCorpIceRezReservePreparation(action);
+      return (
+        quote?.context === "rez" &&
+        quote.preparationPayable &&
+        quote.stateVersion === input.playerView.stateVersion &&
+        quote.regularCreditsBeforeActivation === input.playerView.own.credits &&
+        action.costs.every((c) => !c.clicks) &&
+        quote.targets.some(
+          (t) =>
+            t.targetCardInstanceId === reserveCandidate.ice.instanceId &&
+            t.serverId === serverId &&
+            t.rezCredits === reserveCandidate.requiredCredits &&
+            t.creditPayableAfter,
+        )
+      );
+    }) &&
     !corpRestrictedRezPreparationCandidates(input, candidates, {
       targetIceInstanceId: reserveCandidate.ice.instanceId,
       targetServerId: serverId,

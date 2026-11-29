@@ -286,6 +286,13 @@ function publicEventTypeForAction(
   state: GameState,
   legalAction: LegalAction,
 ): string {
+  if (
+    legalAction.payload?.corpIceRezPaymentChoiceOpened === true &&
+    legalAction.type === "rez_ice"
+  )
+    return "choice_opened";
+  if (legalAction.payload?.corpIceRezPaymentCompleted === true)
+    return "rez_ice";
   if (legalAction.type !== "rez_ice") return legalAction.type;
   const cardId = legalAction.payload?.cardId;
   if (typeof cardId !== "string" || !state.cardInstances[cardId])
@@ -298,6 +305,11 @@ function publicEventTypeForAction(
 export function eventVisibilityForAction(
   legalAction: LegalAction,
 ): EventVisibilityClass {
+  if (
+    legalAction.payload?.corpIceRezPaymentChoiceOpened === true &&
+    legalAction.type === "rez_ice"
+  )
+    return "private_to_side";
   if (
     legalAction.type === "move_to_set_aside" ||
     legalAction.type === "move_to_removed_from_game" ||
@@ -415,6 +427,12 @@ function runnerActionsPerTurn(state: GameState): number {
 }
 
 function publicLabel(legalAction: LegalAction): string {
+  if (legalAction.payload?.corpIceRezPaymentChoiceOpened === true)
+    return legalAction.type === "play_operation"
+      ? "Korp spielt eine Operation."
+      : "Korp wählt die ICE-Rezzahlung.";
+  if (legalAction.payload?.corpIceRezPaymentCompleted === true)
+    return "Korp rezzt ICE.";
   // Repair is a state action and may target a still-hidden derezzed source.
   // Public copy must never fall back to the actor-private card title.
   if (legalAction.type === "repair_card")
@@ -471,6 +489,11 @@ function revealForPublicEvent(
   state: GameState,
   legalAction: LegalAction,
 ): Record<string, unknown> {
+  if (
+    legalAction.payload?.corpIceRezPaymentChoiceOpened === true &&
+    legalAction.type === "rez_ice"
+  )
+    return {};
   if (
     legalAction.type === "install_card" &&
     legalAction.payload?.hiddenRunnerResourceInstall === true

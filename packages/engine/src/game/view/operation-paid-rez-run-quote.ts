@@ -5,6 +5,7 @@ import {
 } from "../payment/corp-rez-cost";
 import { visibleCorpCard } from "./card-view";
 import { projectCorpIcePostRezRunQuote } from "./visible-post-rez-run-quote";
+import { corpIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
 
 /** Facts for an actual operation offer, without a parallel choice or mutation. */
 export function operationPaidRezRunQuotePayload(
@@ -52,25 +53,36 @@ export function operationPaidRezRunQuotePayload(
     creditCost = playCost + quote.finalCredits;
   if (
     !quote.canPay ||
-    creditCost > state.corp.credits ||
+    playCost > state.corp.credits ||
+    creditCost > state.corp.credits + corpIceRezCreditsAvailable(state) ||
     action.payload.operationRezCreditReduction !== reduction ||
     action.payload.operationRezCreditCost !== quote.finalCredits ||
     action.payload.rezCostPaid !== quote.finalCredits
   )
     throw new Error("OPERATION_REZ_PROJECTION_COST_INVALID");
   const visible = visibleCorpCard(state, targetId, "corp", "ice"),
-    postRez =
-      visible &&
-      projectCorpIcePostRezRunQuote(
-        state,
-        targetId,
-        visible,
-        action,
-        "installed",
-        undefined,
-        undefined,
-        creditCost,
-      );
+    postRez = action.corpIceRezPaymentQuote
+      ? {
+          context: "installed_post_rez" as const,
+          cardId: targetId,
+          iceDefinitionId: state.cardInstances[targetId]!.definitionId,
+          targetServerId: action.corpIceRezPaymentQuote.serverId,
+          projectedServerId: action.corpIceRezPaymentQuote.serverId,
+          expiresAtStateVersion: state.stateVersion,
+          complete: false as const,
+          reason: "rez_payment_choice_required" as const,
+        }
+      : visible &&
+        projectCorpIcePostRezRunQuote(
+          state,
+          targetId,
+          visible,
+          action,
+          "installed",
+          undefined,
+          undefined,
+          creditCost,
+        );
   if (!postRez) throw new Error("OPERATION_REZ_PROJECTION_TARGET_INVALID");
   return {
     operationPaidRezRunQuoteJson: JSON.stringify({
@@ -80,6 +92,9 @@ export function operationPaidRezRunQuotePayload(
       targetCardId: targetId,
       stateVersion: state.stateVersion,
       creditCost,
+      ...(action.corpIceRezPaymentQuote
+        ? { currentPayment: action.corpIceRezPaymentQuote }
+        : {}),
       reduction,
       postRez,
     }),

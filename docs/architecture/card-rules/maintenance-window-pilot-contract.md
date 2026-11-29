@@ -11,7 +11,7 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 30 Karten: Boreas 622 und 624–652. Lattice 629 und
+Integrationsstand enthält 32 Karten: Boreas 622, 624–652 sowie 656 und 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Weitere beauftragte Karten werden über dieselbe normale Discovery ergänzt.
 
@@ -38,6 +38,16 @@ zurückstellen; aus der unbekannten Zukunft entsteht kein zusätzlicher Nutzen.
 Das gilt auch für eine bekannte, noch deaktivierte Empfängerfunktion ohne
 aktuell gebundene Aktivierungsroute. Unbekannte Funktionsfamilien bleiben
 inhaltlich unbekannt und werden dadurch nicht als nützlich angenommen.
+
+Anlaufreserve / Startup Reserve (656) lädt beim Werten fünf endliche Credits;
+Reservestation / Reserve Substation (657) lädt sie bei jedem regulären Rez
+und wird beim Verbrauch des letzten Credits normal getrasht. Der gemeinsame
+Zahlungsowner bietet für ICE-Rezkosten eine freiwillige Quellen-/Mengenwahl
+über mehrere aktive Vorräte plus normalen Rest an. Er zahlt weder andere
+Preise noch allgemeine Credits aus und revalidiert die tatsächlichen Rabatte,
+Pflichtkosten, Quellen und Beträge vor der Rezfortsetzung. Defense besitzt
+die aktuelle KI-Aufteilung und einen konkret an eine installierte ICE
+gebundenen Quellenaufbau; späterer Runerfolg bleibt unbekannt.
 
 Die direkten Integrationstests unter `tests/maintenance-window/` benutzen
 reguläre Discovery ohne Registry-, Capability-, Support- oder Hint-Mocks. Sie

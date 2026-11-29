@@ -70,8 +70,10 @@ export function runDurationPaymentHost(
 export function restrictedHostedCreditSourceForDefinition(
   definition: CardDefinition,
 ) {
-  return cardImplementationForDefinitionId(definition.id)
-    ?.restrictedHostedCreditSource;
+  const source = cardImplementationForDefinitionId(
+    definition.id,
+  )?.restrictedHostedCreditSource;
+  return source;
 }
 
 export function isRestrictedHostedCreditSource(
@@ -704,6 +706,7 @@ function restrictedHostedCreditSourceMatchesUse(
   const source = restrictedHostedCreditSourceForDefinition(definition);
   if (
     !source ||
+    !source.refresh ||
     source.counterType !== "bit" ||
     !source.usableFor.includes(use)
   )

@@ -36,6 +36,7 @@ import {
 } from "../payment/root-rez-credit-outcome";
 import { buildRegisteredRunWindowActions } from "./windows/run-window-registry";
 import { runIsAtServerAfterPassingLastIce } from "./windows/after-passing-last-ice-window";
+import { corpIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
 import type {
   RootRezContinuationResult,
   RootRezEffectResult,
@@ -845,7 +846,10 @@ function variableIceRezActions(
   const baseRezCost = rezQuote.finalCredits;
   const rezQuotePayload = costQuotePublicPayload(rezQuote);
   const availableAdditionalCredits =
-    host.state.corp.credits + creditReduction - baseRezCost;
+    host.state.corp.credits +
+    corpIceRezCreditsAvailable(host.state) +
+    creditReduction -
+    baseRezCost;
   if (availableAdditionalCredits < 0) return [];
   if (variableRez.kind === "x_strength") {
     const maxX = Math.min(

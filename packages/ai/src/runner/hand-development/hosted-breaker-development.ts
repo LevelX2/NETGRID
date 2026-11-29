@@ -32,7 +32,8 @@ function profile(
     pool.requireHostedBreakerForIcebreakerUse !== true ||
     pool.usableFor.length !== 1 ||
     pool.usableFor[0] !== "using_icebreaker_during_run" ||
-    pool.refresh?.timing !== "start_of_runner_turn" ||
+    !pool.refresh ||
+    pool.refresh.timing !== "start_of_runner_turn" ||
     pool.capacity <= 0
   )
     return undefined;
