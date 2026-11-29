@@ -7,7 +7,7 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../../packages
 import { visibleSourceDefinitionsByInstanceId } from "../../../packages/ai/src/runtime/visible-source-definitions";
 import { corpArchivesRootRecoverySignal } from "../../../packages/ai/src/corp/defense/archives-root-recovery";
 import { sanitizeCorpArchivesRootInstallQuote } from "../../../packages/ai/src/runtime/corp-archives-root-input";
-import { validateGameState } from "../../../packages/engine/src/index";
+import { hashState, validateGameState } from "../../../packages/engine/src/index";
 import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import type {
   AiDecisionInput,
