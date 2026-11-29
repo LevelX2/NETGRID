@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.",
+    localizations: {
+      de: {
+        title: "Sicherheitssäuberung",
+        rulesText:
+          "Wenn du Sicherheitssäuberung wertest, zeige dem Runner die obersten 3 Karten von R&D. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
