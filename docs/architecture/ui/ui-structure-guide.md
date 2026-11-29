@@ -213,6 +213,17 @@ Der Movement-Root-Rez-Pass
 heißt „Weiter zur Annäherung“ beziehungsweise vor dem Server „Weiter zum
 Zugriff“. Er ist kein Verzicht auf das anschließende ICE-Rezfenster.
 
+Entscheidungen nach dem Passieren eines ICE behalten ihren konkreten Effekt
+in Aktionsliste und Run-Fenster. Bei der Fähigkeit `return_passed_ice_to_hq`
+im Feld `corpPostPassIceAbility` bestimmen `decision`, `sourceDefinitionId`
+und die gebundenen `paymentAmount`-/`gainCredits`-Werte die Beschriftung in DE/EN/FR.
+Liegenlassen, Zahlung und HQ-Rücknahme bleiben unterscheidbar; ein Creditgewinn
+wird bei der Rücknahme ausdrücklich genannt. Die nächste Run-Position darf
+diese Entscheidungen nicht mit einer allgemeinen Fortsetzung überschreiben.
+Das gilt auch für die Runner-Wahl zwischen Fort-Pass-Zahlung und Run-Ende
+sowie zwischen Zahlung und Zulassen eines künftigen ICE-Stärkebonus.
+Fort-Pass-Kosten zeigen die gebundene Gesamtsumme auch bei mehreren Quellen.
+
 `RunTimelineOverlay` zeigt in jeder Stufe dauerhaft blasse Orientierungssymbole.
 Sie erklären typische Möglichkeiten und sind keine Legalitätsanzeige. Nur
 Symbole für aktuell angebotene `LegalActions` in der aktiven Stufe werden
