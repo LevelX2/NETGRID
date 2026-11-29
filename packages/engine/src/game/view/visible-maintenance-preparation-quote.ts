@@ -172,6 +172,19 @@ export function visibleMaintenancePreparationQuote(
       ["asset", "upgrade"].includes(definitionFor(state, id).type),
   );
   frame.currentReceiverIds = receiverIds;
+  // These facts describe the actual own board, before any preparation or
+  // hypothetical access. A later projection refusal must not erase them.
+  if (context === "rez" || source.rezzed === true) {
+    frame.currentReceiverFunctions = maintenanceReceiverFunctions(
+      state,
+      targetServerId,
+      receiverIds,
+    );
+    frame.currentPreparationExpenses = {
+      ...currentCost,
+      remainingRezCredits: 0,
+    };
+  }
   if (
     !maintenancePreparationBackgroundInvariant(state, source.instanceId) ||
     Object.values(state.cardInstances).some(

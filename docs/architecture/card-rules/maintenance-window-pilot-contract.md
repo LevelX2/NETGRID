@@ -29,6 +29,13 @@ Seite, Zustand, Version, Timing, Kosten, Ziele und Choices. Generische
 Mechanikverträge ersetzen Namens- oder ID-Sonderpfade. Hidden-Information-
 Grenzen, deterministisches Replay und StateHash bleiben verbindlich.
 
+Die Wartungsvorbereitung trennt tatsächliche Empfängerfunktionen und Kosten
+von konditionalen späteren Zugriffen. Bei einem angebotenen Rez oder einer
+Reparatur an einer bereits gerezzten Quelle bleiben diese aktuellen Fakten
+auch dann verfügbar, wenn die spätere Hintergrundprojektion unbekannt ist.
+Fehlende aktuelle Voraussetzungen können dadurch eine Vorbereitung begründet
+zurückstellen; aus der unbekannten Zukunft entsteht kein zusätzlicher Nutzen.
+
 Die direkten Integrationstests unter `tests/maintenance-window/` benutzen
 reguläre Discovery ohne Registry-, Capability-, Support- oder Hint-Mocks. Sie
 prüfen Mechaniken und Kosten, DE/EN, Choices, Hidden Information, Replay sowie
