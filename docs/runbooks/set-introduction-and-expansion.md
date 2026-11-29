@@ -53,6 +53,24 @@ sein; `printings[].setId` verbindet die Karte mit ihrem Set. Kosten, Typ,
 Seltenheit und Sprachfassungen stammen aus derselben aktuellen Kartenfassung.
 Entwürfe und Regelwissen werden verlinkt statt als zweite Registry gepflegt.
 
+Die SetSpec enthält außerdem `displayNames` mit vollständigen Namen für `de`,
+`en` und `fr` sowie `cardPoolRole`. Das Originalset verwendet `base`, normale
+Erweiterungen `addon`, technische System- und Testsets `internal`. Die bestehende
+Importindex-Generierung erzeugt daraus zugleich die kleine, neutrale Projektion
+`packages/shared/src/generated/card-set-metadata.ts`. Diese Datei wird nicht
+von Hand gepflegt. Fehlende Sprachfassungen scheitern bei der Generierung
+beziehungsweise SetSpec-Validierung.
+Auch ein nicht deaktiviertes Set im Entwurfsstatus erhält seine normale
+Auswahl. Die tatsächliche Spielbarkeit seiner Karten bestimmen weiterhin
+deren reguläre Implementierungs- und Deckverträge.
+
+Katalog und Deckbau verwenden direkte Schalter, der Spielstart eine kompakte
+aufklappbare Liste. Alle drei werden aus derselben Set-Projektion aufgebaut.
+Das Originalset bleibt nur beim Spielstart fest ausgewählt; im Katalog und
+Deckbau ist es ein normaler Anzeigefilter. Kartenzahlen beziehen sich auf den
+jeweiligen Such- und Seitenkontext. Neue normale Sets erhalten keine eigene
+UI-Verzweigung oder zusätzliche Aufnahmefreigabe.
+
 Nach dem Anlegen oder Ändern der normalen Specs im eigenen Checkout:
 
 ```powershell
@@ -86,8 +104,14 @@ wirklichen Weg durch die Anwendung prüfen:
 | Spiel und KI              | Die Engine bietet gültige Aktionen an, die Ausführung revalidiert sie und die KI benutzt ihre bestehenden Owner.   |
 | Spielanzeige              | UI-Filter, Titel, Werte, DE/EN-Regeltexte und Bilder zeigen den tatsächlich geladenen Stand.                       |
 
-Für Wartungsfenster bedeutet das die acht unabhängigen Kombinationen der
-Zusatzsets Proteus, Classic und Maintenance Window. Die üblichen Deckregeln
+Der Match-Kartenpool besteht aus dem festen Präfix `originalset` und den
+ausgewählten kanonischen Erweiterungs-IDs, alphabetisch sortiert und mit `_`
+getrennt, etwa `originalset_classic_maintenance-window_proteus`. Set-IDs
+enthalten selbst keine Unterstriche. Es gibt keine Liste aller Kombinationen.
+Parser und Deckfilter leiten die zulässigen IDs aus derselben Set-Projektion
+ab; unbekannte, doppelte oder nichtkanonisch geordnete IDs werden abgewiesen.
+Für Wartungsfenster werden die unabhängigen Kombinationen mit Proteus und
+Classic geprüft. Die üblichen Deckregeln
 und Profile nach Classic-/Proteus-Auswahl gelten weiter; das neutrale
 Zusatzset benötigt kein neues Format. Eine echte API-Deckvalidierung und ein
 nativer Server-Deckstart mit Setkarte werden jeweils mit ausgewähltem Set
@@ -110,13 +134,13 @@ Programme und Icebrecher besitzen unterschiedliche Profile. Typframes und
 ihre Bildfenster werden passend zur Karte verwendet; tatsächlich benötigte
 weitere Profile werden gezielt ergänzt. Ein Set muss nicht alle Typen enthalten.
 
-| Typframe                  | Im vollständigen Layout berücksichtigen             |
-| ------------------------- | --------------------------------------------------- |
-| Agenda/Projekt (`agenda`) | Entwicklungsvoraussetzung, Agendapunkte und Text    |
-| ICE (`ice`)               | Rez-Kosten, Stärke und getrennt lesbare Subroutinen |
-| Node (`asset`)            | Rez- und Trashkosten, Typ und Text                  |
-| Upgrade (`upgrade`)       | Rez- und Trashkosten, Typ und Text                  |
-| Programm (`program`)      | Installationskosten, MU und gegebenenfalls Stärke   |
+| Typframe                  | Im vollständigen Layout berücksichtigen              |
+| ------------------------- | ---------------------------------------------------- |
+| Agenda/Projekt (`agenda`) | Entwicklungsvoraussetzung, Agendapunkte und Text     |
+| ICE (`ice`)               | Rez-Kosten, Stärke und getrennt lesbare Subroutinen  |
+| Node (`asset`)            | Rez- und Trashkosten, Typ und Text                   |
+| Upgrade (`upgrade`)       | Rez- und Trashkosten, Typ und Text                   |
+| Programm (`program`)      | Installationskosten, MU und gegebenenfalls Stärke    |
 | Icebrecher (`program`)    | Installationskosten, MU, Stärke und Brechfähigkeiten |
 | Hardware (`hardware`)     | Installationskosten, Typ und dauerhafte Fähigkeiten |
 | Ressource (`resource`)    | Installationskosten, Typ und dauerhafte Fähigkeiten |

@@ -513,16 +513,6 @@
         "rules_match": "Match des règles"
       },
       "gameCount": "{count, plural, one {# partie} other {# parties}}",
-      "cardPool": {
-        "originalset": "Ensemble original",
-        "originalset_classic": "Ensemble d'origine + Classic",
-        "originalset_proteus": "Ensemble d'origine + Proteus",
-        "originalset_classic_proteus": "Ensemble d'origine + Classic + Proteus",
-        "originalset_maintenance_window": "Ensemble d'origine + Maintenance Window",
-        "originalset_classic_maintenance_window": "Ensemble d'origine + Classic + Maintenance Window",
-        "originalset_proteus_maintenance_window": "Ensemble d'origine + Proteus + Maintenance Window",
-        "originalset_classic_proteus_maintenance_window": "Ensemble d'origine + Classic + Proteus + Maintenance Window"
-      },
       "host": "Hôte",
       "participantA": "Participant A",
       "occupied": "occupé",
@@ -741,10 +731,7 @@
       "repeatHelp": "Les camps et les decks sélectionnés restent identiques à chaque partie.",
       "seriesAriaLabel": "Jeux dans la série de matchs",
       "gameCount": "{count, plural, one {# partie} other {# parties}}",
-      "cardPool": "Pool de cartes",
-      "alwaysIncluded": "Toujours inclus",
-      "addons": "Ensembles complémentaires",
-      "allowAddon": "Autoriser l'ensemble de modules complémentaires"
+      "cardPool": "Pool de cartes"
     },
     "catalogStatus": {
       "staleTitle": "Le catalogue de decks standard n'a pas pu être mis à jour",
@@ -835,16 +822,6 @@
         "series": "Jeux {count} avec échanges latéraux",
         "fixedPairingRepeat": "{count} parties avec les mêmes camps et decks",
         "rulesMatch": "Les règles correspondent à 7 points de l'ordre du jour",
-        "cardPool": {
-          "originalset": "Pool de cartes : jeu original uniquement",
-          "originalset_classic": "Pool de cartes : jeu d'origine et Classic",
-          "originalset_proteus": "Pool de cartes : jeu d'origine et Proteus",
-          "originalset_classic_proteus": "Pool de cartes : jeu d'origine & Classic & Proteus",
-          "originalset_maintenance_window": "Pool de cartes : jeu d'origine & Maintenance Window",
-          "originalset_classic_maintenance_window": "Pool de cartes : jeu d'origine & Classic & Maintenance Window",
-          "originalset_proteus_maintenance_window": "Pool de cartes : jeu d'origine & Proteus & Maintenance Window",
-          "originalset_classic_proteus_maintenance_window": "Pool de cartes : jeu d'origine & Classic & Proteus & Maintenance Window"
-        },
         "testSetup": "Testez la configuration avec les deux paires de platines",
         "joinerDecks": "Le participant B choisit les decks lors de son adhésion",
         "aiPolicy": {
@@ -858,7 +835,8 @@
           "selected": "Decks de simulation : sélectionnés",
           "seeded_random": "Decks de simulation : aléatoirement déterministe",
           "same_as_participant_a": "Decks de simulation : idem que la première sélection"
-        }
+        },
+        "cardPoolLabel": "Pool de cartes : {sets}"
       }
     },
     "advanced": {
@@ -1182,10 +1160,6 @@
       "view": "Voir",
       "filter": "Filtrer",
       "showCardSet": "Afficher le jeu de cartes",
-      "setPicker": {
-        "alwaysIncluded": "Toujours inclus",
-        "includeAddon": "Afficher le jeu"
-      },
       "showRarity": "Afficher la rareté",
       "rarityFilter": {
         "all": "Toutes les raretés",
@@ -1285,13 +1259,7 @@
     "noSpecialFilters": "Aucun filtre spécial actif",
     "resetSpecialFilters": "Réinitialiser les filtres spéciaux",
     "setPicker": {
-      "ariaLabel": "Filtrer les jeux de cartes",
-      "alwaysIncluded": "Toujours inclus",
-      "includeAddon": "Afficher le jeu",
-      "withoutOriginal": "Sans jeu Original",
-      "withoutClassic": "Sans Classic",
-      "withoutProteus": "Sans Proteus",
-      "withoutMaintenanceWindow": "Sans Maintenance Window"
+      "withoutSet": "Sans {set}"
     },
     "side": "Côté",
     "all": "Tout",
@@ -2789,5 +2757,14 @@
     "undoBlocked": "Cette action ne peut pas être annulée en raison d'informations cachées.",
     "undoNotAvailable": "L'annulation n'est pas disponible pour cette action.",
     "wrongSession": "Cette session ne peut pas effectuer cette action."
+  },
+  "CardSets": {
+    "title": "Sets",
+    "all": "Tous",
+    "none": "Aucun",
+    "baseOnly": "Set original seul",
+    "selectedCount": "{selected} sur {total}",
+    "baseAndAddons": "{base} + {count, plural, one {# extension} other {# extensions}}",
+    "alwaysIncluded": "Le {base} est toujours inclus dans les parties."
   }
 }

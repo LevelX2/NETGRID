@@ -28,15 +28,34 @@ async function invitation(cardPool: MatchCardPool, isPublic = false) {
 }
 
 describe("join-info deck-pool provenance", () => {
+  it("rejects an unknown selected set at match creation", async () => {
+    await expect(invitation("originalset_unknown")).rejects.toThrow(
+      "match_card_pool_invalid",
+    );
+  });
+
+  it("does not project an invalid stored pool as a valid invitation", async () => {
+    const { storage, service, created, token } =
+      await invitation("originalset");
+    const record = (await storage.load(created.matchId))!;
+    record.match.settings.cardPool = "originalset_unknown";
+    await storage.save(record);
+    const info = await service.getJoinInfo(created.matchId, token);
+    expect(info).toMatchObject({
+      code: "server_operation_failed",
+      diagnosticCode: "join_info_card_pool_invalid",
+    });
+    expect(info).not.toHaveProperty("cardPool");
+  });
   it.each([
     "originalset",
     "originalset_classic",
     "originalset_proteus",
     "originalset_classic_proteus",
-    "originalset_maintenance_window",
-    "originalset_classic_maintenance_window",
-    "originalset_proteus_maintenance_window",
-    "originalset_classic_proteus_maintenance_window",
+    "originalset_maintenance-window",
+    "originalset_classic_maintenance-window",
+    "originalset_maintenance-window_proteus",
+    "originalset_classic_maintenance-window_proteus",
   ] as const)(
     "projects only the validated invitation's pool %s",
     async (cardPool) => {

@@ -144,7 +144,7 @@ describe("V1.0.4 match start derivation", () => {
     });
     expect(matchCardPoolCardLabel("originalset_classic_proteus")).toEqual({
       title: "Originalset & Classic & Proteus",
-      description: "Beide Zusatzsets werden zugelassen",
+      description: "Die gewählten Zusatzsets werden zugelassen",
     });
   });
 

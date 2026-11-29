@@ -1,36 +1,73 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("./generated/card-set-metadata", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("./generated/card-set-metadata")>();
+  return {
+    GENERATED_CARD_SET_METADATA: [
+      ...actual.GENERATED_CARD_SET_METADATA,
+      {
+        setId: "future-set",
+        displayNames: { de: "Neues Set", en: "New Set", fr: "Nouveau set" },
+        cardPoolRole: "addon",
+        sortOrder: 50,
+      },
+    ],
+  };
+});
+
 import {
-  MATCH_CARD_POOL_OPTIONS,
-  isApiMatchCardPool,
+  matchCardPoolDisplayName,
   matchCardPoolFromAddons,
   matchCardPoolIncludes,
+  isApiMatchCardPool,
+  matchCardPoolSetIds,
 } from "./match-card-pool";
 
-describe("normal additional set selection", () => {
-  it.each(MATCH_CARD_POOL_OPTIONS)(
-    "round-trips every independent addon in %s",
-    (pool) => {
-      expect(isApiMatchCardPool(pool)).toBe(true);
-      expect(
-        matchCardPoolFromAddons({
-          classic: matchCardPoolIncludes(pool, "classic"),
-          proteus: matchCardPoolIncludes(pool, "proteus"),
-          "maintenance-window": matchCardPoolIncludes(
-            pool,
-            "maintenance-window",
-          ),
-        }),
-      ).toBe(pool);
-    },
-  );
+describe("registry-derived card pools", () => {
+  it("always contains the base and preserves independent selected set IDs", () => {
+    const pool = matchCardPoolFromAddons({
+      classic: true,
+      proteus: false,
+      "maintenance-window": true,
+    });
+    expect(pool).toBe("originalset_classic_maintenance-window");
+    expect(matchCardPoolSetIds(pool)).toEqual([
+      "originalset-v1",
+      "classic",
+      "maintenance-window",
+    ]);
+    expect(matchCardPoolIncludes(pool, "proteus")).toBe(false);
+    expect(matchCardPoolFromAddons({})).toBe("originalset");
+  });
+
+  it("accepts a newly discovered hyphenated set without a new pool combination or parser branch", () => {
+    const pool = matchCardPoolFromAddons({ "future-set": true, classic: true });
+    expect(pool).toBe("originalset_classic_future-set");
+    expect(isApiMatchCardPool(pool)).toBe(true);
+    expect(matchCardPoolDisplayName(pool, "fr")).toBe(
+      "Set original + Classic + Nouveau set",
+    );
+    expect(matchCardPoolIncludes(pool, "future-set")).toBe(true);
+  });
 
   it.each([
     undefined,
     null,
     "all",
     "originalset_unknown",
-    "originalset_maintenance_window_extra",
-  ])("rejects an undefined or unsupported pool %j", (pool) => {
+    "originalset_classic_classic",
+    "originalset_proteus_classic",
+    "originalset_system",
+    "originalset_maintenance_window",
+    "originalset_",
+  ])("rejects an invalid or noncanonical pool %j", (pool) => {
     expect(isApiMatchCardPool(pool)).toBe(false);
+  });
+
+  it("rejects an unknown selected set at its producer", () => {
+    expect(() => matchCardPoolFromAddons({ unknown: true })).toThrow(
+      "match_card_pool_invalid",
+    );
   });
 });

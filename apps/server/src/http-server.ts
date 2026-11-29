@@ -3489,6 +3489,17 @@ async function routeHttp(
           nextSettings.matchFormat = settings.matchFormat;
         if (typeof settings.seriesGamesPlanned === "number")
           nextSettings.seriesGamesPlanned = settings.seriesGamesPlanned;
+        if ("cardPool" in settings && !isMatchCardPool(settings.cardPool)) {
+          sendJson(
+            response,
+            400,
+            apiUserErrorPayload({
+              code: "bad_request",
+              diagnosticCode: "match_card_pool_invalid",
+            }),
+          );
+          return;
+        }
         if (isMatchCardPool(settings.cardPool))
           nextSettings.cardPool = settings.cardPool;
         if (

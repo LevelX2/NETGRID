@@ -1,5 +1,5 @@
+import { isApiMatchCardPool } from "@netgrid/shared";
 import {
-  MATCH_CARD_POOL_OPTIONS,
   MATCH_SERIES_GAMES_OPTIONS,
   type AiDeckPolicySelection,
   type HumanAiSideSelection,
@@ -175,10 +175,7 @@ function isMatchStartSeriesGames(
 function isMatchCardPoolSelection(
   value: unknown,
 ): value is MatchCardPoolSelection {
-  return (
-    typeof value === "string" &&
-    (MATCH_CARD_POOL_OPTIONS as readonly string[]).includes(value)
-  );
+  return isApiMatchCardPool(value);
 }
 
 function isMatchStartAiDifficulty(

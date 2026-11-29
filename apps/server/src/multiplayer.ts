@@ -66,6 +66,7 @@ import {
 import {
   AI_DECISION_DEBUG_SCHEMA_VERSION,
   CURRENT_RULES_BASELINE,
+  isApiMatchCardPool,
   isRemoteServerId,
   sanitizeAiDecisionDebug,
   type ApiAiPacingMode,
@@ -2251,6 +2252,14 @@ export class MultiplayerService {
           "Die Match-Freigabe ist nicht verfügbar.",
         ),
         diagnosticCode: "join_info_card_pool_missing",
+      };
+    if (!isApiMatchCardPool(cardPool))
+      return {
+        ...safeError(
+          "server_operation_failed",
+          "Die Match-Freigabe ist nicht verfügbar.",
+        ),
+        diagnosticCode: "join_info_card_pool_invalid",
       };
     return {
       matchId,
@@ -7214,7 +7223,9 @@ function normalizeSeriesGamesPlanned(value: number | undefined): number {
 function normalizeMatchCardPool(
   cardPool: MatchCardPool | undefined,
 ): MatchCardPool {
-  return cardPool ?? "originalset";
+  if (cardPool === undefined) return "originalset";
+  if (!isApiMatchCardPool(cardPool)) throw new Error("match_card_pool_invalid");
+  return cardPool;
 }
 
 function normalizePlayerClockConfig(

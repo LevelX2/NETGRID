@@ -1,6 +1,7 @@
 "use client";
 
-import { type CardDefinitionId } from "@netgrid/shared";
+import { SELECTABLE_CARD_SETS, type CardDefinitionId } from "@netgrid/shared";
+import type { AppLocale } from "../../i18n/locale";
 import {
   ChevronDown,
   ChevronUp,
@@ -18,6 +19,7 @@ import { CardSetPicker } from "../cards/CardSetPicker";
 import { CardTextPreview } from "../cards/CardTextPreview";
 import {
   CATALOG_RARITY_FILTERS,
+  allCatalogProductSets,
   catalogRarityLabel,
   type CatalogProductSetKey,
   type CatalogRarityFilterKey,
@@ -138,7 +140,7 @@ export function CatalogPanel({
   typeFilters,
   onSearch,
   onSide,
-  onSetAddon,
+  onSetSelectionChange,
   onSelect,
   onFiltersOpen,
   onRarity,
@@ -163,7 +165,7 @@ export function CatalogPanel({
   typeFilters: CatalogTypeFilterState;
   onSearch(value: string): void;
   onSide(value: Side | "all"): void;
-  onSetAddon(addon: keyof CatalogProductSetSelection, enabled: boolean): void;
+  onSetSelectionChange(selection: CatalogProductSetSelection): void;
   onSelect(value: CardDefinitionId): void;
   onFiltersOpen(value: boolean): void;
   onRarity(value: CatalogRarityFilterKey): void;
@@ -219,21 +221,15 @@ export function CatalogPanel({
     (selected) => !selected,
   );
   const activeSpecialFilterLabels = [
-    !setAddons.original ? t("setPicker.withoutOriginal") : null,
-    !setAddons.classic ? t("setPicker.withoutClassic") : null,
-    !setAddons.proteus ? t("setPicker.withoutProteus") : null,
-    !setAddons["maintenance-window"]
-      ? t("setPicker.withoutMaintenanceWindow")
-      : null,
+    ...SELECTABLE_CARD_SETS.filter((set) => !setAddons[set.setId]).map((set) =>
+      t("setPicker.withoutSet", { set: set.displayNames[locale as AppLocale] }),
+    ),
     side !== "all" ? side : null,
     rarityFilter !== "all" ? selectedRarityLabel : null,
     hasTypeFilter ? t("cardTypes") : null,
   ].filter((label): label is string => Boolean(label));
   const resetSpecialFilters = () => {
-    onSetAddon("original", true);
-    onSetAddon("classic", true);
-    onSetAddon("proteus", true);
-    onSetAddon("maintenance-window", true);
+    onSetSelectionChange(allCatalogProductSets());
     onSide("all");
     onRarity("all");
     onSelectAllTypes();
@@ -311,21 +307,11 @@ export function CatalogPanel({
             </button>
           </div>
           <CardSetPicker
-            original={setAddons.original}
-            originalSelectable
-            classic={setAddons.classic}
-            proteus={setAddons.proteus}
-            maintenanceWindow={setAddons["maintenance-window"]}
-            baseDescription={t("setPicker.alwaysIncluded")}
-            addonDescription={t("setPicker.includeAddon")}
-            baseCount={setCounts.original}
-            classicCount={setCounts.classic}
-            proteusCount={setCounts.proteus}
-            maintenanceWindowCount={setCounts["maintenance-window"]}
-            ariaLabel={t("setPicker.ariaLabel")}
+            selection={setAddons}
+            counts={setCounts}
             testIdPrefix="catalog-card-pool"
             className="catalogSetPicker"
-            onSetChange={onSetAddon}
+            onSelectionChange={onSetSelectionChange}
           />
           <label>
             {t("side")}

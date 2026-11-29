@@ -110,6 +110,8 @@ export type SetSpec = {
   name: string;
   code?: string;
   sortOrder: number;
+  displayNames: { de: string; en: string; fr: string };
+  cardPoolRole: "base" | "addon" | "internal";
   publication: SetPublicationSpec;
 };
 

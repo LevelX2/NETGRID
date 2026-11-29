@@ -179,13 +179,11 @@ function contextForProfile(
   const cardsById = matchCardPool
     ? Object.fromEntries(
         Object.entries(cards).filter(([, card]) => {
-          if (
-            card.setId === "classic" ||
-            card.setId === "proteus" ||
-            card.setId === "maintenance-window"
-          )
-            return matchCardPoolIncludes(matchCardPool, card.setId);
-          return true;
+          return (
+            card.setId === "system" ||
+            card.setId === TEST_CARD_SET_ID ||
+            matchCardPoolIncludes(matchCardPool, card.setId)
+          );
         }),
       )
     : cards;

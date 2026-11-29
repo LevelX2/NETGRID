@@ -848,10 +848,18 @@ describe("identity and set contracts", () => {
       schemaVersion: "set-spec-v1",
       setId: "testset",
       name: "Test Set",
+      displayNames: { de: "Test", en: "Test", fr: "Test" },
+      cardPoolRole: "internal",
       sortOrder: 0,
       publication: { status: "disabled", blockReason: "fixture only" },
     };
     expect(() => assertSetSpecContract(set)).not.toThrow();
+    expect(() =>
+      assertSetSpecContract({
+        ...set,
+        displayNames: { de: "Test", en: "Test" },
+      }),
+    ).toThrow(/displayNames.fr/);
     expect(() =>
       assertSetSpecContract({ ...set, publication: { status: "disabled" } }),
     ).toThrow();
