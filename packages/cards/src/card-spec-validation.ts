@@ -54,14 +54,21 @@ const IDENTITY_KEYS = new Set([
   "side",
   "cardType",
 ]);
-const TEXT_KEYS = new Set([
-  "schemaVersion",
+const TEXT_CONTENT_KEYS = new Set([
   "rulesText",
+  "subtitle",
   "flavorText",
   "reminderText",
   "markCounterDisplay",
   "capabilityText",
 ]);
+const TEXT_KEYS = new Set([
+  "schemaVersion",
+  ...TEXT_CONTENT_KEYS,
+  "localizations",
+]);
+const LOCALIZED_TEXT_KEYS = new Set(["title", ...TEXT_CONTENT_KEYS]);
+const LOCALIZATION_KEYS = new Set(["de"]);
 const MARK_COUNTER_DISPLAY_KEYS = new Set(["id", "label", "ariaLabelName"]);
 const CAPABILITY_TEXT_KEYS = new Set(["capabilityKey", "actionLabel"]);
 const RULES_KEYS = new Set(["schemaVersion", "references"]);
@@ -295,43 +302,9 @@ export function assertCardSpecContract(spec: CardSpec): void {
   const text = closedObject(root.text, TEXT_KEYS, "$cardSpec.text");
   if (text.schemaVersion !== "canonical-card-text-v1")
     invalid("$cardSpec.text.schemaVersion", "invalid version");
-  stringValue(text.rulesText, "$cardSpec.text.rulesText");
-  optionalStringValue(text.flavorText, "$cardSpec.text.flavorText");
-  optionalStringValue(text.reminderText, "$cardSpec.text.reminderText");
-  if (text.markCounterDisplay !== undefined) {
-    const markCounterDisplay = closedObject(
-      text.markCounterDisplay,
-      MARK_COUNTER_DISPLAY_KEYS,
-      "$cardSpec.text.markCounterDisplay",
-    );
-    assertNonEmptyString(
-      markCounterDisplay.id,
-      "$cardSpec.text.markCounterDisplay.id",
-    );
-    assertNonEmptyString(
-      markCounterDisplay.label,
-      "$cardSpec.text.markCounterDisplay.label",
-    );
-    assertNonEmptyString(
-      markCounterDisplay.ariaLabelName,
-      "$cardSpec.text.markCounterDisplay.ariaLabelName",
-    );
-  }
-  const capabilityTextKeys = new Set<CapabilityKey>();
-  if (text.capabilityText !== undefined)
-    denseArray(text.capabilityText, "$cardSpec.text.capabilityText").forEach(
-      (entry, index) => {
-        const path = `$cardSpec.text.capabilityText[${index}]`;
-        const record = closedObject(entry, CAPABILITY_TEXT_KEYS, path);
-        if (typeof record.capabilityKey !== "string")
-          invalid(`${path}.capabilityKey`, "must be a string");
-        const key = capabilityKey(record.capabilityKey);
-        if (capabilityTextKeys.has(key))
-          invalid(`${path}.capabilityKey`, "duplicate capability text key");
-        capabilityTextKeys.add(key);
-        assertNonEmptyString(record.actionLabel, `${path}.actionLabel`);
-      },
-    );
+  const capabilityTextKeys = assertCardTextContent(text, "$cardSpec.text");
+  if (text.localizations !== undefined)
+    assertCardTextLocalizations(text, capabilityTextKeys);
 
   const rules = closedObject(root.rules, RULES_KEYS, "$cardSpec.rules");
   if (rules.schemaVersion !== "card-rules-v1")
@@ -1044,6 +1017,93 @@ function assertEditorialPublication(
       `${path}.catalogBlockReason`,
     );
   }
+}
+
+function assertCardTextContent(
+  text: Record<string, unknown>,
+  path: string,
+  requireComplete = false,
+): ReadonlySet<CapabilityKey> {
+  if (requireComplete)
+    assertNonEmptyString(text.rulesText, `${path}.rulesText`);
+  else stringValue(text.rulesText, `${path}.rulesText`);
+  for (const key of ["subtitle", "flavorText", "reminderText"])
+    if (text[key] !== undefined) {
+      if (requireComplete || key === "subtitle")
+        assertNonEmptyString(text[key], `${path}.${key}`);
+      else stringValue(text[key], `${path}.${key}`);
+    }
+  if (text.markCounterDisplay !== undefined) {
+    const displayPath = `${path}.markCounterDisplay`;
+    const display = closedObject(
+      text.markCounterDisplay,
+      MARK_COUNTER_DISPLAY_KEYS,
+      displayPath,
+    );
+    for (const key of MARK_COUNTER_DISPLAY_KEYS)
+      assertNonEmptyString(display[key], `${displayPath}.${key}`);
+  }
+  const capabilityTextKeys = new Set<CapabilityKey>();
+  if (text.capabilityText !== undefined)
+    denseArray(text.capabilityText, `${path}.capabilityText`).forEach(
+      (entry, index) => {
+        const entryPath = `${path}.capabilityText[${index}]`;
+        const record = closedObject(entry, CAPABILITY_TEXT_KEYS, entryPath);
+        if (typeof record.capabilityKey !== "string")
+          invalid(`${entryPath}.capabilityKey`, "must be a string");
+        const key = capabilityKey(record.capabilityKey);
+        if (capabilityTextKeys.has(key))
+          invalid(
+            `${entryPath}.capabilityKey`,
+            "duplicate capability text key",
+          );
+        capabilityTextKeys.add(key);
+        assertNonEmptyString(record.actionLabel, `${entryPath}.actionLabel`);
+      },
+    );
+  return capabilityTextKeys;
+}
+
+function assertCardTextLocalizations(
+  text: Record<string, unknown>,
+  primaryCapabilityKeys: ReadonlySet<CapabilityKey>,
+): void {
+  const path = "$cardSpec.text.localizations";
+  const localizations = closedObject(
+    text.localizations,
+    LOCALIZATION_KEYS,
+    path,
+  );
+  const dePath = `${path}.de`;
+  const de = closedObject(localizations.de, LOCALIZED_TEXT_KEYS, dePath);
+  assertNonEmptyString(de.title, `${dePath}.title`);
+  assertCardTextContent(text, "$cardSpec.text", true);
+  const deCapabilityKeys = assertCardTextContent(de, dePath, true);
+  for (const key of TEXT_CONTENT_KEYS) {
+    if (key === "rulesText") continue;
+    if ((text[key] === undefined) !== (de[key] === undefined))
+      invalid(
+        de[key] === undefined ? `${dePath}.${key}` : `$cardSpec.text.${key}`,
+        "must be present in both English and German text",
+      );
+  }
+  if (
+    primaryCapabilityKeys.size !== deCapabilityKeys.size ||
+    [...primaryCapabilityKeys].some((key) => !deCapabilityKeys.has(key))
+  )
+    invalid(
+      `${dePath}.capabilityText`,
+      "must translate every primary capability key exactly once",
+    );
+  if (
+    text.markCounterDisplay !== undefined &&
+    (text.markCounterDisplay as Record<string, unknown>).id !==
+      (de.markCounterDisplay as Record<string, unknown>).id
+  )
+    invalid(
+      `${dePath}.markCounterDisplay.id`,
+      "must match the primary counter display identity",
+    );
 }
 
 function assertCreditPoolConditions(value: unknown, path: string): void {
