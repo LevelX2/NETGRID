@@ -6,6 +6,7 @@ import { parse } from "smol-toml";
 import type {
   Card,
   LeadRetryDirective,
+  ReturnedPlanSource,
   SubmissionRepair,
   Task,
   WorkerResult,
@@ -72,6 +73,7 @@ export type AgentInput = {
   task: Pick<Task, "id" | "objective" | "attempt" | "inputHash" | "reviewOf">;
   feedback: string | null;
   leadRetry?: LeadRetryDirective;
+  returnedPlan?: ReturnedPlanSource;
   role: string;
   instructions: string;
   card: unknown;
@@ -84,6 +86,16 @@ export type WorkerCallbacks = {
   session: (id: string) => void;
   activity: (message: string) => void;
 };
+function hasResultEvidence(value: unknown): boolean {
+  if (!value || typeof value !== "object") return false;
+  if (
+    Object.hasOwn(value, "resultEvidence") &&
+    (value as { resultEvidence: unknown }).resultEvidence !== null &&
+    typeof (value as { resultEvidence: unknown }).resultEvidence === "object"
+  )
+    return true;
+  return Object.values(value).some(hasResultEvidence);
+}
 export type WorkerOutput = {
   rawResponse?: string;
   execution?: ObservedExecution;
@@ -312,10 +324,23 @@ export class CodexAdapter implements AgentAdapter {
             "inspirationCards enthält im Projektmodus einmalig die vollständigen gebundenen historischen Importentwürfe mit exaktem body, hash und sourcePath. Diese Körper sind prüfbare Anregungsquellen für die verlangten Anker- und Kombinationsstellungen; sie sind keine kanonisch übernommenen Karten und überschreiben keine Projektfassung. Belege Aussagen über Switchyard/Boreas/Crosswire/PressureValve/Floodgate an diesen tatsächlich gelieferten Quellen und den aktuellen Artefakten. OriginalreviewEvidence rekonstruiert die exakt damals gelieferten Inspirationskörper.",
             "referenceCardIndex ist ausschließlich das kompakte Verzeichnis gedruckter englischer CardSpec-Titel/Seiten/Typen/RefIDs, kein Regel- oder Kostenbeleg. Vollständige ausgewählte gedruckte Texte und SourceExcerpts stehen einmal in referenceCardFacts; referenceCardSelection weist Quellenbindung, abgedeckte Zieltypen, wörtlich genannte Titel und offene SourceExpressions aus. source_expression/unresolvedFields bleiben unaufgelöst und erlauben keine geratenen Werte. Gedruckte Quellen sind keine Engineausführung, Partie-, Balance- oder Produktfreigabe. Bei not_configured fehlen diese Altset-Fachbelege sichtbar. Für review-acceptance gibt es keine neuen aktuellen Factkopien: rekonstruiere die exakten ursprünglichen drei Referenzfelder jedes Ziels aus reviewEvidence. Ein dort fehlender Beleg darf nicht durch den aktuellen Titelindex oder ähnliche neue Quellen ersetzt werden.",
             "reviewDecisions bleibt leer, außer deine Rolle ist review-acceptance. Diese Rolle entscheidet für jedes explizite reviewOf-Ziel genau einmal und bindet taskId und original inputHash. Prüfe den ursprünglichen Auftrag, seine Quellen und sein Ergebnis. accept bestätigt die Prüfleistung, keine Produktfreigabe. changes_requested benennt konkrete Schwächen und ein prüfbares Überarbeitungsziel. Niemand nimmt sein eigenes Ergebnis ab.",
-            "dependencies[].resultEvidence belegt beim Abnahmeziel die Identität des vollständig gespeicherten WorkerResult über taskId, Versuch, OriginalinputHash und resultHash. recorded_and_matches bedeutet zusätzlich, dass die gespeicherte SDK-Rohantwort denselben vollständigen Ergebniswert enthält; not_recorded behauptet keine Rohantwort. Das ist eine Bereitstellungsidentität, keine Aussage über fachliche Vollständigkeit oder Qualität. Endet ein so belegtes Original mitten im Wort oder fehlen Prüfinhalte, beurteile die tatsächlich gelieferte Leistung und verlange gegebenenfalls mit changes_requested die konkrete Ergänzung. Vermute aus einer Feldlänge allein keine verlorene Vollquelle. Bei fehlender oder widersprüchlicher Ergebnisprovenienz bleibt eine Bereitstellungslücke dagegen blocked; erfinde keine fehlenden Texte und erteile keine automatische Annahme.",
-            "reviewEvidence stellt den vollständigen ursprünglichen Input jedes Abnahmeziels verlustfrei und dedupliziert bereit. Rekonstruiere für jedes Ziel alle Felder aus targets[].sources rekursiv: kind=current_input verweist auf genau das benannte Feld dieses aktuellen AgentInput; kind=current_path durchläuft path vom Wurzelobjekt dieses aktuellen AgentInput aus (Strings sind eigene Objektschlüssel, Zahlen Arrayindizes); kind=object verweist auf den unveränderten JSON-Wert in reviewEvidence.objects[hash]; kind=record setzt ein Objekt aus den rekonstruierten fields in deren Reihenfolge zusammen; kind=array setzt eine Liste aus den rekonstruierten items in deren Reihenfolge zusammen. Diese Verweise erhalten die exakten ursprünglichen Inhalte, einschließlich aller Kartenfakten und damaliger Umgebungs-/Code-/Ereignisquellen. Ein referenzierter Teilbaum ist nicht weggelassen. Fehlt eine Referenz oder ist sie nicht prüfbar, entscheide reviewDecisions.decision=blocked mit konkretem fehlenden Nachweis. Das ist eine fehlende Prüfgrundlage und kein Autorenfehler; verwende dafür nicht changes_requested.",
-            "kind=text rekonstruiert einen ursprünglichen String: Lies den aktuellen String an path, übernimm seine ersten prefix und letzten suffix UTF-16-Codeeinheiten und setze das rekursiv rekonstruierte String-Mittelstück middle dazwischen. Bei suffix=0 ist der Schluss leer. Die Teile überlappen nicht. Es werden ausschließlich identische Textteile referenziert; der vollständige ursprüngliche Inputhash bleibt verbindlich. Fehlende Quellen oder ungültige Grenzen verlangen blocked, keine Ersatztexte.",
-            "kind=table verweist per hash auf objects[hash] mit arrayHash, shape und rows. Jede Zeile stellt ein vollständiges ursprüngliches Objekt dar: shape.kind=record setzt dessen fields als geordnete [Schlüssel,Teilform]-Paare zusammen; constant übernimmt value unverändert; column liest den Wert am ganzzahligen index der jeweiligen Zeile. Derselbe Feldkopf und identische Konstanten gelten für alle Zeilen. Sämtliche wechselnden Texte, Werte, Quellenhashes, Zeilen und Druckdaten stehen vollständig in rows. Das rekonstruierte Array muss arrayHash und der vollständige Originalinput seinen gebundenen Inputhash erfüllen. Fehlende/zusätzliche Zellen oder ungültige Bindungen verlangen blocked, keine Ersatzwerte.",
+            ...(hasResultEvidence(input)
+              ? [
+                  "dependencies[].resultEvidence belegt beim Abnahmeziel die Identität des vollständig gespeicherten WorkerResult über taskId, Versuch, OriginalinputHash und resultHash. recorded_and_matches bedeutet zusätzlich, dass die gespeicherte SDK-Rohantwort denselben vollständigen Ergebniswert enthält; not_recorded behauptet keine Rohantwort. Das ist eine Bereitstellungsidentität, keine Aussage über fachliche Vollständigkeit oder Qualität. Endet ein so belegtes Original mitten im Wort oder fehlen Prüfinhalte, beurteile die tatsächlich gelieferte Leistung und verlange gegebenenfalls mit changes_requested die konkrete Ergänzung. Vermute aus einer Feldlänge allein keine verlorene Vollquelle. Bei fehlender oder widersprüchlicher Ergebnisprovenienz bleibt eine Bereitstellungslücke dagegen blocked; erfinde keine fehlenden Texte und erteile keine automatische Annahme.",
+                ]
+              : []),
+            ...(input.reviewEvidence
+              ? [
+                  "reviewEvidence stellt den vollständigen ursprünglichen Input jedes Abnahmeziels verlustfrei und dedupliziert bereit. Rekonstruiere für jedes Ziel alle Felder aus targets[].sources rekursiv: kind=current_input verweist auf genau das benannte Feld dieses aktuellen AgentInput; kind=current_path durchläuft path vom Wurzelobjekt dieses aktuellen AgentInput aus (Strings sind eigene Objektschlüssel, Zahlen Arrayindizes); kind=object verweist auf den unveränderten JSON-Wert in reviewEvidence.objects[hash]; kind=record setzt ein Objekt aus den rekonstruierten fields in deren Reihenfolge zusammen; kind=array setzt eine Liste aus den rekonstruierten items in deren Reihenfolge zusammen. Diese Verweise erhalten die exakten ursprünglichen Inhalte, einschließlich aller Kartenfakten und damaliger Umgebungs-/Code-/Ereignisquellen. Ein referenzierter Teilbaum ist nicht weggelassen. Fehlt eine Referenz oder ist sie nicht prüfbar, entscheide reviewDecisions.decision=blocked mit konkretem fehlenden Nachweis. Das ist eine fehlende Prüfgrundlage und kein Autorenfehler; verwende dafür nicht changes_requested.",
+                  "kind=text rekonstruiert einen ursprünglichen String: Lies den aktuellen String an path, übernimm seine ersten prefix und letzten suffix UTF-16-Codeeinheiten und setze das rekursiv rekonstruierte String-Mittelstück middle dazwischen. Bei suffix=0 ist der Schluss leer. Die Teile überlappen nicht. Es werden ausschließlich identische Textteile referenziert; der vollständige ursprüngliche Inputhash bleibt verbindlich. Fehlende Quellen oder ungültige Grenzen verlangen blocked, keine Ersatztexte.",
+                  "kind=table verweist per hash auf objects[hash] mit arrayHash, shape und rows. Jede Zeile stellt ein vollständiges ursprüngliches Objekt dar: shape.kind=record setzt dessen fields als geordnete [Schlüssel,Teilform]-Paare zusammen; constant übernimmt value unverändert; column liest den Wert am ganzzahligen index der jeweiligen Zeile. Derselbe Feldkopf und identische Konstanten gelten für alle Zeilen. Sämtliche wechselnden Texte, Werte, Quellenhashes, Zeilen und Druckdaten stehen vollständig in rows. Das rekonstruierte Array muss arrayHash und der vollständige Originalinput seinen gebundenen Inputhash erfüllen. Fehlende/zusätzliche Zellen oder ungültige Bindungen verlangen blocked, keine Ersatzwerte.",
+                ]
+              : []),
+            ...(input.returnedPlan
+              ? [
+                  "returnedPlan ist eine gebundene historische Autorenquelle: planBody ist die unveränderte zurückgegebene Vorlage; historicalLeadReason belegt nur ihren früheren Zuschnitt und erteilt keine neue Retryfreigabe. Überarbeite die Vorlage anhand des aktuellen feedback. Die offenen fachlichen Pflichten bleiben erhalten.",
+                ]
+              : []),
             "Der Setbrief und setOverview bilden den gemeinsamen Zusammenhang. Die globalen Designvorgaben in instructions gelten für nicht spezifisch festgelegte Punkte. Konkrete Setfestlegungen ersetzen nur die betroffene Defaultvorgabe; alle übrigen gelten weiter. Eine Abweichung benötigt Vorgabe, Ersatz und Grund. Offene Vorschläge sind keine Überschreibung. Explizite Nutzervorgaben und die Projekt-/Regelverträge bleiben führend. Erkennbares Motiv, sinnvolle Ergänzung, prägende Deckideen und passende Raritätsstruktur gehören zur Gesamtprüfung. Thematisch neutral meint keine neue Fraktion.",
             "Für neue Sets gelten Deutsch UND Englisch gemäß Studiovertrag und Setbrief. Ältere Entwurfsquellen können noch nur deutschen Regeltext enthalten. localizations bleibt null, solange keine vollständige zweisprachige Textfassung vorgeschlagen wird. Ein Vorschlag liefert de und en mit gleichem Regelinhalt; subtitle=null wenn keiner geführt wird. Eigennamen dürfen gleich bleiben. Alte Sets werden nicht übersetzt. Ein Übersetzungsvorschlag ist keine Spielimplementierung oder Sprachabnahme.",
             "Feldverweise innerhalb von titles sind vollständig aufzulösen: registry mit field=referenceCardIndex bezeichnet den gelieferten Gesamtindex, candidates mit field=setOverview die vollständig gelieferte Kartenübersicht desselben Inputs. Das sind identische Quellen ohne zweite Textkopie, keine fehlenden Titelgrundlagen.",

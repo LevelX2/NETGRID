@@ -619,6 +619,71 @@ function temporaryCodexHome(t: TestContext, home: string): void {
   });
 }
 
+test("Transportdecoder folgen den tatsächlichen Eingabeblöcken auch bei Autoren und Fachprüfern", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  const schemaBefore = JSON.stringify(resultSchema);
+  for (const [role, review, resultEvidence] of [
+    ["coordinator", false, false],
+    ["rules-editor", false, false],
+    ["coordinator", true, false],
+    ["rules-editor", true, false],
+    ["coordinator", false, true],
+    ["rules-editor", true, true],
+  ] as const) {
+    const input = agentInput();
+    input.role = role;
+    input.project = {
+      taskKind: role === "coordinator" ? "planning" : "review",
+      protocol: protocolFor(role === "coordinator" ? "planning" : "review"),
+    } as ProjectAgentContext;
+    if (review) input.reviewEvidence = { targets: [], objects: {} };
+    if (resultEvidence)
+      input.dependencies = [
+        {
+          id: "source",
+          resultEvidence: { kind: "exact_stored_worker_result" },
+        },
+      ];
+    // A mention in ordinary prose is not a structured transport block.
+    input.feedback =
+      "reviewEvidence und resultEvidence sind gegebenenfalls gebundene Quellen.";
+    const id = randomUUID();
+    sessionFile(f, id, [turn("requested-model", "high")]);
+    let prompt = "";
+    t.mock.method(Codex.prototype, "startThread", () =>
+      fakeThread(id, true, (value) => {
+        prompt = String(value);
+      }),
+    );
+    await new CodexAdapter(f.repository).execute(
+      input,
+      null,
+      { session: () => {}, activity: () => {} },
+      new AbortController().signal,
+    );
+    assert.equal(
+      prompt.includes(
+        "reviewEvidence stellt den vollständigen ursprünglichen Input",
+      ),
+      review,
+      role,
+    );
+    assert.equal(
+      prompt.includes("kind=text rekonstruiert einen ursprünglichen String"),
+      review,
+      role,
+    );
+    assert.equal(prompt.includes("kind=table verweist per hash"), review, role);
+    assert.equal(
+      prompt.includes("dependencies[].resultEvidence belegt"),
+      resultEvidence,
+      role,
+    );
+  }
+  assert.equal(JSON.stringify(resultSchema), schemaBefore);
+});
+
 function boundReviewInput(): AgentInput {
   const input = agentInput();
   input.role = "review-acceptance";
@@ -868,7 +933,7 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
     );
     assert.match(prompt, /proposal\.body enthält höchstens 24000 Zeichen/);
     assert.ok(!prompt.includes("1200 Wörtern"));
-    assert.match(prompt, /kind=text.*UTF-16-Codeeinheiten/);
+    assert.doesNotMatch(prompt, /kind=text.*UTF-16-Codeeinheiten/);
     assert.ok(!prompt.includes("die konkrete beantwortete Teilfrage"));
     if (author) {
       assert.match(prompt, /summary bietet nur eine knappe Orientierung/);
