@@ -197,8 +197,8 @@ function validLayers(
       ice.instanceId !== identity.instanceId ||
       ice.definitionId !== identity.definitionId ||
       (rezzed
-        ? !nonnegativeInteger(ice.strength)
-        : ice.strength !== undefined && !nonnegativeInteger(ice.strength)) ||
+        ? !Number.isSafeInteger(ice.strength)
+        : ice.strength !== undefined && !Number.isSafeInteger(ice.strength)) ||
       !Array.isArray(ice.subtypes) ||
       ice.subtypes.some(
         (subtype) => typeof subtype !== "string" || subtype.length === 0,

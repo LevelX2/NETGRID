@@ -4,6 +4,7 @@ import type { AiHintStructuredEffect } from "./hint-ontology";
 import {
   runnerEffectsOnlyTaxCorpIceInstalls,
   runnerEffectsProvideDamagePrevention,
+  runnerEffectsDamagePreventionTypes,
   runnerEffectsProvideBreakerCredits,
   runnerEffectsProvideExposeInformation,
   runnerEffectsProvideMultiaccess,
@@ -22,6 +23,23 @@ function effect(
 }
 
 describe("canonical Runner hint semantics", () => {
+  it("binds mixed Meat/Net prevention without granting Core coverage or defaulting unknown scopes", () => {
+    const prevention = effect({
+      kind: "damage_prevention",
+      timing: "prevention_window",
+      scope: "runner",
+      target: "prevent.meat_and_net_damage",
+    });
+    expect(runnerEffectsDamagePreventionTypes([prevention])).toEqual([
+      "meat",
+      "net",
+    ]);
+    expect(() =>
+      runnerEffectsDamagePreventionTypes([
+        { ...prevention, target: "prevent.unknown_damage" },
+      ]),
+    ).toThrow("runner_damage_prevention_scope_missing");
+  });
   it("keeps pure opponent install taxes separate from mixed own-income effects", () => {
     const tax = effect({
       kind: "run_tax",
