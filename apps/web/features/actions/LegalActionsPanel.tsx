@@ -1,6 +1,9 @@
 "use client";
 
-import { optionPresentation, type SelectionId } from "../../lib/presented-player-view";
+import {
+  optionPresentation,
+  type SelectionId,
+} from "../../lib/presented-player-view";
 import {
   Building2,
   Check,
@@ -45,6 +48,7 @@ import {
 } from "./CardChoicePanel";
 import { DiscardChoicePanel, FieldCardChoicePanel } from "./ChoicePanels";
 import { TracePaymentChoice } from "./TracePaymentChoice";
+import { IceRezPaymentChoice } from "./IceRezPaymentChoice";
 import {
   SecurityPurgeChoicePanel,
   isSecurityPurgeInstallTargetChoice,
@@ -284,7 +288,21 @@ export function LegalActionsPanel({
             cardPresentationsById,
           )}
         </p>
-        {genericChoice.traceCorpPayment ? (
+        {genericChoice.corpIceRezPayment ? (
+          <IceRezPaymentChoice
+            key={`${genericChoice.choiceId}:${genericChoice.stateVersion}`}
+            choice={genericChoice}
+            disabled={disabled || connection !== "online"}
+            onSubmit={(ids, amounts) =>
+              onChoiceOptions(
+                genericChoiceAction,
+                genericChoice.choiceId,
+                ids,
+                { selectedOptionAmounts: amounts },
+              )
+            }
+          />
+        ) : genericChoice.traceCorpPayment ? (
           <TracePaymentChoice
             key={`${genericChoice.choiceId}:${genericChoice.stateVersion}`}
             choice={genericChoice}

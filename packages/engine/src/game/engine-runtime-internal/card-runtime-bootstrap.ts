@@ -46,7 +46,10 @@ import { addPurgeableRunnerVirusCounter } from "../run/run-end-counter-triggers"
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { syncPendingChoiceAfterRunnerCostPenaltySupport } from "../payment/runner-payment-support";
 import { topRunnerHeapCardId } from "../abilities/runner-special-trigger-execution";
-import { addRunnerTagsWithPrevention, hiddenRunnerResourceRevealPayload } from "../damage/damage-core";
+import {
+  addRunnerTagsWithPrevention,
+  hiddenRunnerResourceRevealPayload,
+} from "../damage/damage-core";
 import { startCorpDiscardHqWithRetainPaymentChoice } from "../hidden-zone/nonsearch-choice-handlers";
 import {
   createGameCardImplementationRuntimeDeps,
@@ -105,6 +108,7 @@ export function configureCardRuntimeBootstrap() {
       throw new Error("OPERATION_REZ_TARGET_QUOTE_INVALID");
     executeRezCard(runtimePorts.rezCardHost(state), target, false, candidate, {
       runContinuation: "none",
+      originAction: legalAction,
     });
     const payload = { ...candidate.payload };
     delete payload.cardId;

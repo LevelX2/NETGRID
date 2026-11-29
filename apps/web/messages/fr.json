@@ -1398,6 +1398,15 @@
       "turnActions": "Tour : actions {turn} {actor}",
       "remainingActions": "{count} restant"
     },
+    "iceRezPayment": {
+      "price": "Coût de rez de la glace : {amount}",
+      "optional": "Choisissez librement les réserves et les montants à utiliser. La réserve normale de crédits paie le reste.",
+      "available": "jusqu’à {amount}",
+      "remaining": "Réserve normale de crédits : {amount} sur {available}",
+      "invalidAmount": "Vérifiez les montants et le coût de rez de la glace.",
+      "unavailable": "Les sources de paiement sont actuellement indisponibles.",
+      "confirm": "Confirmer le paiement"
+    },
     "tracePayment": {
       "bid": "Mise de traque : {amount}",
       "available": "jusqu’à {amount}",

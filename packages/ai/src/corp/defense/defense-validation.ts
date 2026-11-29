@@ -3,6 +3,7 @@ import { isCardDefinitionId } from "@netgrid/shared";
 import { parseOptionalCardDefinitionIdCsv } from "../../card-definition-id-input";
 import type { AiDecisionInput, VisibleCorpRezCostQuote } from "@netgrid/shared";
 import { validCorpRezOrTrashChoiceResolution } from "./rez-or-trash-choice";
+import { validDefenseIceRezPayment } from "./ice-rez-payment";
 import {
   CorpDefenseSignal,
   CorpGenericDefenseSignal,
@@ -606,6 +607,7 @@ export function genericDefensePhase(
     value === "resolve_archives_root_rez" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
+    value === "resolve_ice_rez_payment" ||
     value === "resolve_program_trash" ||
     value === "resolve_hardware_trash" ||
     value === "resolve_post_pass_ice_lifecycle" ||
@@ -721,6 +723,11 @@ export function validKnownInstallProjection(
 export function validExactIceRezRoute(value: unknown): boolean {
   const route = defenseRecord(value);
   if (!route) return false;
+  if (
+    route.iceRezPayment !== undefined &&
+    !validDefenseIceRezPayment(route.iceRezPayment)
+  )
+    return false;
   const quote = defenseRecord(route.quote);
   const before = defenseRecord(route.before);
   const after = defenseRecord(route.after);
@@ -979,6 +986,7 @@ export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
   "rezRoute",
   "rezReserveAssessment",
   "restrictedRezFunding",
+  "iceRezReserveSourceSupport",
   "value",
   "evidenceCode",
   "choiceResolution",
@@ -1114,6 +1122,35 @@ export function isValidDefenseSignal(
       (value.phase === "install_defense_support" && installRoute !== undefined);
     return (
       hasOnlyKeys(value, GENERIC_DEFENSE_SIGNAL_KEYS) &&
+      (value.iceRezReserveSourceSupport === undefined ||
+        (() => {
+          const support = defenseRecord(value.iceRezReserveSourceSupport);
+          return (
+            !!support &&
+            hasOnlyKeys(
+              support,
+              new Set([
+                "context",
+                "sourceStateVersion",
+                "needId",
+                "targetIceInstanceId",
+              ]),
+            ) &&
+            (support.context === "rez"
+              ? value.phase === "rez_response"
+              : support.context === "install_then_rez" &&
+                value.phase === "install_defense_support") &&
+            knownNonNegativeInteger(support.sourceStateVersion) &&
+            nonEmptyString(support.needId) &&
+            nonEmptyString(support.targetIceInstanceId) &&
+            support.targetIceInstanceId === value.followupIceInstanceId &&
+            nonEmptyString(value.sourceCardInstanceId) &&
+            Array.isArray(value.actionIds) &&
+            value.actionIds.length === 1 &&
+            Array.isArray(value.sourceDefinitionIds) &&
+            value.sourceDefinitionIds.length === 1
+          );
+        })()) &&
       genericDefensePhase(value.phase) &&
       (value.protectedCentralServerId === undefined ||
         ((value.protectedCentralServerId === "hq" ||
@@ -1226,7 +1263,8 @@ export function isValidDefenseSignal(
       (value.parentKind === undefined
         ? value.parentProjectId === undefined &&
           value.parentNeedId === undefined &&
-          (value.phase === "prepare_access_protection"
+          (value.phase === "prepare_access_protection" ||
+          value.iceRezReserveSourceSupport !== undefined
             ? nonEmptyString(value.sourceCardInstanceId) &&
               Array.isArray(value.actionIds) &&
               value.actionIds.length === 1 &&
@@ -1324,6 +1362,33 @@ function validDefenseChoiceResolution(
 ): boolean {
   const resolution = signal.choiceResolution;
   switch (signal.phase) {
+    case "resolve_ice_rez_payment": {
+      const value = defenseRecord(resolution);
+      return (
+        !!value &&
+        hasOnlyKeys(
+          value,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "targetIceInstanceId",
+            "payment",
+          ]),
+        ) &&
+        value.kind === "ice_rez_payment" &&
+        nonEmptyString(value.choiceId) &&
+        value.choiceSource === "corp.ice_rez_payment" &&
+        knownNonNegativeInteger(value.sourceStateVersion) &&
+        nonEmptyString(value.targetIceInstanceId) &&
+        validDefenseIceRezPayment(value.payment) &&
+        value.payment.quote.stateVersion === value.sourceStateVersion &&
+        value.payment.quote.targetCardInstanceId ===
+          value.targetIceInstanceId &&
+        value.payment.quote.serverId === signal.serverId
+      );
+    }
     case "resolve_archives_root_rez": {
       const value = defenseRecord(resolution);
       return (

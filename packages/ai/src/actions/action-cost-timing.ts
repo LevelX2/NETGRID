@@ -1,5 +1,6 @@
 import { exactCostDimension } from "../runtime/action-cost";
 import { operationIceRezCreditCost } from "./operation-ice-rez-cost";
+import { corpIceRezHostedCreditCost } from "./corp-ice-rez-payment-facts";
 import type { LegalAction } from "@netgrid/shared";
 import type {
   ActionCostProfile,
@@ -77,10 +78,9 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
     operationRezCreditCost === undefined
       ? printedCreditCost
       : printedCreditCost! + operationRezCreditCost;
-  const hostedCreditCost = runnerInstallHostedCreditCost(
-    action,
-    grossCreditCost,
-  );
+  const hostedCreditCost =
+    corpIceRezHostedCreditCost(action) ??
+    runnerInstallHostedCreditCost(action, grossCreditCost);
   const creditCost =
     hostedCreditCost === undefined
       ? grossCreditCost

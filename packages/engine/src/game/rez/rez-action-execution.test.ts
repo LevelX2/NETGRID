@@ -41,6 +41,7 @@ function hostFor(calls: string[]): RezActionExecutionHost {
     rez: {
       executeRezCard: (cardId, rootRez, legalAction) => {
         calls.push(`rez:${cardId}:${rootRez}:${legalAction.type}`);
+        return true;
       },
       expireScoredAgendaInstallRezCreditAbilities: () => {
         calls.push("expire_scored_agenda_install_rez_credit");
@@ -108,6 +109,19 @@ describe("rez-action-execution", () => {
 
     expect(result).toEqual({ handled: true });
     expect(calls).toEqual(["pass_root:decline_rez"]);
+  });
+
+  it("retains existing scored-Agenda credit abilities until a suspended rez actually completes", () => {
+    const calls: string[] = [],
+      host = hostFor(calls);
+    host.rez.executeRezCard = () => {
+      calls.push("open_payment");
+      return false;
+    };
+    expect(handleRezActionExecution(host, rezAction())).toEqual({
+      handled: true,
+    });
+    expect(calls).toEqual(["open_payment"]);
   });
 
   it("preserves approached ICE decline continuation", () => {

@@ -130,6 +130,8 @@ export type OfferedLegalAction = Omit<
   | "corpScoreRecoveryQuote"
   | "runnerMaintenanceHandRepairQuote"
   | "runnerProgramSwapQuote"
+  | "corpIceRezPaymentQuote"
+  | "corpIceRezReservePreparationQuote"
 > & {
   actionId: MatchActionId;
   choiceRequirements?: OfferedChoiceRequirement[];

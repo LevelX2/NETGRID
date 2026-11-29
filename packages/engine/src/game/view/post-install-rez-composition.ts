@@ -326,6 +326,8 @@ const AGENDA_DIFFICULTY_TARGET_FIELDS = {
   true
 >;
 const HOSTED_INSTALL_FIELDS = {
+  availability: true,
+  onEmpty: true,
   capacity: true,
   counterType: true,
   usableFor: true,
@@ -499,6 +501,7 @@ function unchangedHostedCredits(
   source: RestrictedHostedCreditSourceImplementation,
 ): boolean {
   return (
+    source.refresh !== undefined &&
     onlyKnownFields(source, HOSTED_INSTALL_FIELDS) &&
     onlyKnownFields(source.refresh, HOSTED_REFRESH_FIELDS) &&
     fixedNonnegative(source.capacity) &&

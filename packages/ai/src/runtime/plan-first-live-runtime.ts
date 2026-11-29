@@ -4111,7 +4111,8 @@ function resolveEngineWindow(
       "trace_success.hardware_wrecker:",
     ) ||
     context.input.playerView.pendingChoice?.source ===
-      "corp.archives_root_install_rez"
+      "corp.archives_root_install_rez" ||
+    context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment"
   ) {
     return undefined;
   }

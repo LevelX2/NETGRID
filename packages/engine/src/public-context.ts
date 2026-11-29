@@ -29,6 +29,16 @@ export function publicContextForAction(
   legalAction: LegalAction,
   deps: PublicContextForActionDependencies,
 ): Record<string, unknown> {
+  if (legalAction.payload?.corpIceRezPaymentChoiceOpened === true) return {};
+  if (legalAction.payload?.corpIceRezPaymentCompleted === true)
+    return {
+      cardId: legalAction.payload.cardId,
+      corpIceRezHostedCreditsPaid:
+        legalAction.payload.corpIceRezHostedCreditsPaid,
+      corpIceRezRegularCreditsPaid:
+        legalAction.payload.corpIceRezRegularCreditsPaid,
+      rezCostPaid: legalAction.payload.rezCostPaid,
+    };
   const context: Record<string, unknown> = {};
   const cardId =
     typeof legalAction.payload?.cardId === "string"

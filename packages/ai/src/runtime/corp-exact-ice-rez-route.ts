@@ -29,8 +29,13 @@ import {
 } from "./semantic-runtime-corp-effective-defense";
 import type { CorpBluffDefenseNeed } from "../plans/corp-bluff-defense-types";
 import { visibleDeflectorSubroutineCanResolve } from "../visible-run-analysis";
+import {
+  currentDefenseIceRezPayment,
+  type CorpDefenseIceRezPayment,
+} from "../corp/defense/ice-rez-payment-current";
 
 export type CorpExactIceRezRouteProjection = Readonly<{
+  iceRezPayment?: CorpDefenseIceRezPayment;
   actionId: string;
   sourceCardInstanceId: string;
   sourceDefinitionId: number;
@@ -126,7 +131,9 @@ export function readExactCurrentInstalledCorpIceRezQuote(params: {
     !nonNegativeSafeInteger(quote.baseCredits) ||
     !nonNegativeSafeInteger(quote.finalCredits) ||
     !nonNegativeSafeInteger(quote.mandatoryAdditionalCosts?.agendaPoints) ||
-    !validOptionalRezModifierDefinitionIds(quote.reductionSourceDefinitionIds) ||
+    !validOptionalRezModifierDefinitionIds(
+      quote.reductionSourceDefinitionIds,
+    ) ||
     !validOptionalRezModifierDefinitionIds(quote.increaseSourceDefinitionIds) ||
     !definitionIdListsDisjoint(
       quote.reductionSourceDefinitionIds,
@@ -144,7 +151,20 @@ export function readExactCurrentInstalledCorpIceRezQuote(params: {
   };
 }
 
-export function projectExactCorpIceRezRoute(params: {
+export function projectExactCorpIceRezRoute(
+  params: Parameters<typeof projectExactCorpIceRezRouteFacts>[0],
+): CorpExactIceRezRouteProjection | undefined {
+  const action = params.input.legalActions.find(
+    (a) => a.actionId === params.candidate.actionId,
+  );
+  const payment = action && currentDefenseIceRezPayment(params.input, action);
+  if (action?.corpIceRezPaymentQuote !== undefined && !payment)
+    return undefined;
+  const route = projectExactCorpIceRezRouteFacts(params);
+  return route && payment ? { ...route, iceRezPayment: payment } : route;
+}
+
+function projectExactCorpIceRezRouteFacts(params: {
   input: AiDecisionInput;
   candidate: ActionSemanticCandidate;
   sourceCard: VisibleCard;
@@ -164,6 +184,12 @@ export function projectExactCorpIceRezRoute(params: {
   const quoteRead = readExactInstalledCorpIceRezQuote(params);
   if (!quoteRead) return undefined;
   const { quote, totalRezCredits } = quoteRead;
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  )!;
+  const regularRezCredits =
+    currentDefenseIceRezPayment(input, action)?.regularCredits ??
+    totalRezCredits;
   const firstEncounterBypassed =
     input.playerView.run?.attackedServerId === targetServerId &&
     input.playerView.run.bypassFirstIceRemaining === true;
@@ -262,7 +288,7 @@ export function projectExactCorpIceRezRoute(params: {
     input,
     server,
     outerIceInstanceId: sourceCard.instanceId,
-    outerRezCredits: totalRezCredits,
+    outerRezCredits: regularRezCredits,
   });
   const continuationRezCredits = bypassContinuation?.rezCredits ?? 0;
   const serverIce = server.ice.map((originalIce) => {
@@ -370,6 +396,7 @@ export function projectExactCorpIceRezRoute(params: {
         sourceCard,
         targetServerId,
         totalRezCredits,
+        regularRezCredits,
       });
   const currentEncounterDefense =
     currentEncounterActivationCredits !== undefined;
@@ -528,7 +555,11 @@ function currentInnerBypassContinuation(params: {
   ) return undefined;
 
   return {
-    ice: { ...innerIce, rezzed: true, effectiveRunQuote: continuation.effectiveRunQuote },
+    ice: {
+      ...innerIce,
+      rezzed: true,
+      effectiveRunQuote: continuation.effectiveRunQuote,
+    },
     rezCredits: cost.finalCredits,
   };
 }
@@ -637,6 +668,7 @@ function quoteQualitativeEncounterActivationCredits(params: {
   sourceCard: VisibleCard;
   targetServerId: string;
   totalRezCredits: number;
+  regularRezCredits?: number;
 }): number | undefined {
   const { input, sourceCard, targetServerId, totalRezCredits } = params;
   const run = input.playerView.run;
@@ -677,7 +709,8 @@ function quoteQualitativeEncounterActivationCredits(params: {
                 (candidate) => isRemoteServerId(candidate.id),
               ).length,
               visibleCorpCredits:
-                input.playerView.own.credits - totalRezCredits,
+                input.playerView.own.credits -
+                (params.regularRezCredits ?? totalRezCredits),
             }),
         )
       : undefined;
@@ -742,7 +775,8 @@ function quoteQualitativeEncounterActivationCredits(params: {
         ? 0
         : undefined;
   return activationCredits !== undefined &&
-    totalRezCredits + activationCredits <= input.playerView.own.credits
+    (params.regularRezCredits ?? totalRezCredits) + activationCredits <=
+      input.playerView.own.credits
     ? activationCredits
     : undefined;
 }
@@ -1151,7 +1185,8 @@ export function readExactInstalledCorpIceRezQuote(params: {
   if (
     !actionCertifiedQuote ||
     actionCredits !== actionCertifiedQuote.finalCredits ||
-    actionCredits > input.playerView.own.credits
+    (currentDefenseIceRezPayment(input, action)?.regularCredits ??
+      actionCredits) > input.playerView.own.credits
   ) {
     return undefined;
   }
@@ -1378,6 +1413,8 @@ export function exactCorpIceRezRoutesEqual(
     left.continuationRezCredits === right.continuationRezCredits &&
     left.effect === right.effect &&
     left.totalRezCredits === right.totalRezCredits &&
+    JSON.stringify(left.iceRezPayment) ===
+      JSON.stringify(right.iceRezPayment) &&
     left.bluffDefenseNeed?.sourceInstanceId ===
       right.bluffDefenseNeed?.sourceInstanceId &&
     left.bluffDefenseNeed?.iceInstanceId ===

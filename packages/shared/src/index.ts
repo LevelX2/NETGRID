@@ -27,6 +27,7 @@ export {
   type MatchCardPoolAddon,
 } from "./match-card-pool";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
+export * from "./corp-ice-rez-payment";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";
 import type { ServerId } from "./server-ids";
 export {
@@ -1175,6 +1176,7 @@ export type ChoiceOption = {
     optionKind?: string;
     placements?: Array<{ title: string; amount: number }>;
     traceCorpPaymentSource?: TraceCorpPaymentSourceOffer;
+    corpIceRezPaymentSource?: import("./corp-ice-rez-payment").CorpIceRezPaymentSource;
     postBidTraceLinkDelta?: number;
     /** Runner-private Engine value of this due, previously accessed agenda in the current start-order choice. */
     runnerStartDelayedAgendaPoints?: number;
@@ -1224,6 +1226,7 @@ export type VisibleChoiceOption = ChoiceOption & {
 };
 
 export type ChoiceRequest = {
+  corpIceRezPayment?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
   choiceId: string;
   side: Side;
   source: string;
@@ -1252,6 +1255,13 @@ export type ChoiceRequest = {
 };
 
 export type ChoiceContinuation =
+  | {
+      family: "corp_ice_rez_payment";
+      originActionId: string;
+      createdAtStateVersion: number;
+      rezAction: LegalAction;
+      runContinuation: "default" | "none";
+    }
   | {
       family: "corp_archives_root_install_rez";
       originActionId: string;
@@ -2900,6 +2910,8 @@ export type RunnerProgramSwapQuote = {
 
 export type LegalAction = EncounterActionTargets & {
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
+  corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
+  corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
@@ -3551,6 +3563,7 @@ export type CounterUsageHint =
   | "status_marker";
 
 export type CounterCreditUse =
+  | "rez_ice"
   | "using_icebreaker_during_run"
   | "using_icebreaker_during_run_non_noisy"
   | "using_killer_during_run"
@@ -3723,6 +3736,7 @@ export type VisibleCorpIcePostRezRunQuote =
       expiresAtStateVersion: number;
       complete: false;
       reason:
+        | "rez_payment_choice_required"
         | "variable_rez_choice_required"
         | "on_rez_lifecycle_projection_required"
         | "active_run_context"
@@ -3831,6 +3845,7 @@ export type VisibleCorpIcePostInstallFortRunQuote = {
       reason:
         | "ice_identity_unavailable"
         | "variable_rez_choice_required"
+        | "rez_payment_choice_required"
         | "on_rez_lifecycle_projection_required"
         | "on_install_lifecycle_projection_required"
         | "install_payment_projection_unavailable"

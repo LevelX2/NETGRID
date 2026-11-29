@@ -204,7 +204,7 @@ describe("joint rez proof for the actual EFA215 background variants", () => {
                 : modifier,
             ),
           };
-        if (id === 247)
+        if (id === 247 && value.restrictedHostedCreditSource?.refresh)
           return {
             ...value,
             restrictedHostedCreditSource: {
@@ -293,7 +293,11 @@ describe("joint rez proof for the actual EFA215 background variants", () => {
               visibility: "public",
             },
           };
-        if (kind === "credit_use" && id === 247)
+        if (
+          kind === "credit_use" &&
+          id === 247 &&
+          value.restrictedHostedCreditSource?.refresh
+        )
           return {
             ...value,
             restrictedHostedCreditSource: {

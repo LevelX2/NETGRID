@@ -66,6 +66,8 @@ import {
   corpGlobalIceSupportAssetInstallSignal,
 } from "./defense-install-discovery";
 import { corpAgendaPurgeDefenseChoiceSignal } from "./defense-choice-signals";
+import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
+import { corpIceRezReserveSupportSignals } from "./ice-rez-reserve-preparation";
 import {
   CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
   corpLayeredIceStagingParent,
@@ -164,6 +166,10 @@ export function buildCorpDefenseNeeds({
       ),
       ...corpResidentDelayedSuccessDefenseSignals(input),
       ...terminalRezReserveSignals,
+      ...corpIceRezReserveSupportSignals(input, candidates, scoreProjects, [
+        ...terminalRezReserveSignals,
+        ...selectedScoreProtectionSignals,
+      ]),
       ...candidates.flatMap((candidate) => {
         const recovery = corpArchivesAgendaRelocationSignal(input, candidate);
         return recovery ? [recovery] : [];
@@ -575,6 +581,9 @@ export function buildCorpDefenseNeeds({
         return [];
       }),
       ...selectedScoreProtectionSignals,
+      ...[corpIceRezPaymentChoiceSignal(input, candidates)].filter(
+        (s): s is CorpGenericDefenseSignal => s !== undefined,
+      ),
       ...corpRestrictedRezDefenseSignals(input, scoreProjects),
       ...defenseDrawSignals,
       ...consumedDefenseDrawSignals,

@@ -8,6 +8,7 @@ import type {
   LegalAction,
 } from "@netgrid/shared";
 import { CARD_VIRUS_COUNTER_TYPES } from "@netgrid/shared";
+import { corpIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
 import type {
   CardCorpUtilityImplementation,
   CardEffectImplementation,
@@ -705,7 +706,7 @@ export function cardImplementationOperationLegalActions(
       .operationIceRezActions(cardId)
       .filter(
         (rez) =>
-          host.state.corp.credits >=
+          host.state.corp.credits + corpIceRezCreditsAvailable(host.state) >=
           playCredits +
             rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
       )

@@ -303,6 +303,18 @@ unzulässig.
 
 ### Wann weiterhin Simulation oder Engine-Quote nötig ist
 
+`restrictedHostedCreditSource` unterscheidet erneuerbare Runner-Pools von
+endlichen, auf ICE-Rezkosten beschränkten Corp-Pools. Bei Letzteren bindet
+`availability` die tatsächliche gewertete beziehungsweise gerezzte Root-Zone;
+das normale Lifecycle legt Credits auf. Es gibt keine implizite Erneuerung,
+Kapazitätsauffüllung oder Auszahlung. `onEmpty` beschreibt das gedruckte
+Leertrashing. Der bestehende Engine-Rezzahlungsowner quotiert und revalidiert
+Rabatte, variable Preise, sonstige Pflichtkosten und eine frei wählbare
+Aufteilung über mehrere Quellen. Mengen laufen über den bestehenden
+`selectedOptionAmounts`-Choicevertrag mit einer exakt gebundenen Fortsetzung.
+Diese privaten aktuellen Zahlungsfakten bestehen unabhängig davon, ob eine
+anschließende Run-/Fortprojektion vollständig modelliert werden kann.
+
 Statische CardSpec-Auswertung genügt nicht für:
 
 - Zufallsergebnisse;

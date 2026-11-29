@@ -39,7 +39,10 @@ import { startCorpHqCardToRdChoice } from "../hidden-zone/nonsearch-choice-handl
 import { resumeSuccessfulRunAccessReplacementAfterTagPrevention } from "../run/run-access-transition";
 import { enterRunStartApproach } from "../run/run-core-execution";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
-import { resumeRunEndCleanupAfterTagPrevention, resumeRunEndTrashUsedBreakers } from "../run/run-end-cleanup";
+import {
+  resumeRunEndCleanupAfterTagPrevention,
+  resumeRunEndTrashUsedBreakers,
+} from "../run/run-end-cleanup";
 import {
   appendResolvedEffectsToPayload,
   applyCorpStartOfTurnEffects,
@@ -59,6 +62,8 @@ import { resolveStrategicPlanningGroupDrawChoice } from "../choices/strategic-pl
 import { addRunnerTagsWithPrevention } from "../damage/damage-core";
 import { rollDeterministicDie } from "../state/draw-random";
 import { resumeObligationDebtRootRezAfterCreditGain } from "../run/run-rez-window";
+import { resolveCorpIceRezPaymentChoice } from "../rez/ice-rez-payment-choice";
+import { rezCard } from "../rez/rez-card";
 
 export function createPendingChoiceRuntimeHosts(
   deps: RuntimeDeps,
@@ -763,6 +768,23 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
+        resolveIceRezPaymentChoice: (state, legalAction, playerAction) => {
+          resolveCorpIceRezPaymentChoice(
+            state,
+            legalAction,
+            playerAction,
+            (action, selection, runContinuation) => {
+              rezCard(
+                deps.rezCardHost(state),
+                String(action.payload?.cardId) as CardInstanceId,
+                false,
+                action,
+                { selectedRezPayment: selection, runContinuation },
+              );
+              deps.expireScoredAgendaInstallRezCreditAbilities(state);
+            },
+          );
+        },
         handleCorpInstallRezSequenceChoice: (
           state,
           legalAction,
@@ -1128,11 +1150,7 @@ export function createPendingChoiceRuntimeHosts(
       side === "corp" && deps.cockroachRandomHqDiscardActive(state);
     let selectedCards: CardInstanceId[] = [];
     if (cockroachRandomized) {
-      selectedCards = deps.discardRandomCorpHqCards(
-        state,
-        expectedCount,
-        [53],
-      );
+      selectedCards = deps.discardRandomCorpHqCards(state, expectedCount, [53]);
     } else {
       const selectedIds = deps.selectedChoiceIds(playerAction.selectedChoices);
       selectedCards = selectedIds.map((optionId) => {
@@ -1267,11 +1285,7 @@ export function createPendingChoiceRuntimeHosts(
           ...deps.mustInstance(state.cardInstances, id),
           zone: { side: "runner", zone: "stack" },
         };
-      const shuffled = deps.shuffleStateIds(
-        state,
-        allIds,
-        [5],
-      );
+      const shuffled = deps.shuffleStateIds(state, allIds, [5]);
       const grip = shuffled.splice(0, handSize);
       state.runner.grip = grip;
       state.runner.stack = shuffled;
@@ -1280,11 +1294,7 @@ export function createPendingChoiceRuntimeHosts(
           ...deps.mustInstance(state.cardInstances, id),
           zone: { side: "runner", zone: "grip" },
         };
-      deps.recordStateRandomMarkers(
-        state,
-        [7],
-        grip.length,
-      );
+      deps.recordStateRandomMarkers(state, [7], grip.length);
       return;
     }
 
@@ -1294,11 +1304,7 @@ export function createPendingChoiceRuntimeHosts(
         ...deps.mustInstance(state.cardInstances, id),
         zone: { side: "corp", zone: "rd" },
       };
-    const shuffled = deps.shuffleStateIds(
-      state,
-      allIds,
-      [6],
-    );
+    const shuffled = deps.shuffleStateIds(state, allIds, [6]);
     const hq = shuffled.splice(0, handSize);
     state.corp.hq = hq;
     state.corp.rd = shuffled;
@@ -1307,11 +1313,7 @@ export function createPendingChoiceRuntimeHosts(
         ...deps.mustInstance(state.cardInstances, id),
         zone: { side: "corp", zone: "hq" },
       };
-    deps.recordStateRandomMarkers(
-      state,
-      [8],
-      hq.length,
-    );
+    deps.recordStateRandomMarkers(state, [8], hq.length);
   }
 
   function resolveSatelliteMonitorsStartChoice(
@@ -1363,10 +1365,12 @@ export function createPendingChoiceRuntimeHosts(
     const rolls: number[] = [];
     let tagsAdded = 0;
     for (let index = 0; index < continuation.runAttemptsLastTurn; index += 1) {
-      const roll = rollDeterministicDie(
-        state,
-        [26, state.stateVersion, continuation.sourceCardId, index],
-      );
+      const roll = rollDeterministicDie(state, [
+        26,
+        state.stateVersion,
+        continuation.sourceCardId,
+        index,
+      ]);
       rolls.push(roll);
       if (roll === 1) tagsAdded += 1;
     }

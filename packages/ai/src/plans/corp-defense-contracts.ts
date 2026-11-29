@@ -22,6 +22,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "resolve_archives_root_rez"
     | "resolve_run_redirect"
     | "resolve_rez_or_trash"
+    | "resolve_ice_rez_payment"
     | "resolve_program_trash"
     | "resolve_hardware_trash"
     | "resolve_post_pass_ice_lifecycle"
@@ -74,6 +75,12 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     gap: number;
     quotes: CorpRestrictedCreditRouteQuote[];
   };
+  iceRezReserveSourceSupport?: Readonly<{
+    context: "rez" | "install_then_rez";
+    sourceStateVersion: number;
+    needId: string;
+    targetIceInstanceId: string;
+  }>;
   value: number;
   archivesRecovery?: Readonly<{
     stateVersion: number;
@@ -81,6 +88,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     recoveredCardId: string;
   }>;
   choiceResolution?:
+    | {
+        kind: "ice_rez_payment";
+        choiceId: string;
+        choiceSource: "corp.ice_rez_payment";
+        sourceStateVersion: number;
+        targetIceInstanceId: string;
+        payment: import("../corp/defense/ice-rez-payment-current").CorpDefenseIceRezPayment;
+      }
     | {
         kind: "archives_root_rez";
         choiceId: string;

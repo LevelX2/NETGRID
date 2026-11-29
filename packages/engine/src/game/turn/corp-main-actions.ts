@@ -62,6 +62,7 @@ import { corpScoreMandatoryDrawHorizonPayload } from "../corp/score-mandatory-dr
 import { corpScoreCreditOutcomeQuotePayload } from "../corp/scored-agenda/score-credit-outcome";
 import { operationFreeRezRunQuotePayload } from "../view/visible-post-rez-run-quote";
 import { operationPaidRezRunQuotePayload } from "../view/operation-paid-rez-run-quote";
+import { quoteCorpOperationIceRezPayment } from "../payment/corp-ice-rez-payment";
 
 export type CorpMainActionGenerationHost = {
   state: GameState;
@@ -888,6 +889,8 @@ export function buildCorpMainActions(
   actions.push(...maintenanceRepairActions(state));
   return filterActionsForRestrictedExtraActions(state, "corp", actions).map(
     (candidate) => {
+      const payment = quoteCorpOperationIceRezPayment(state, candidate);
+      if (payment) candidate.corpIceRezPaymentQuote = payment;
       const quote = quoteCorpHostedCreditBankCycle(state, candidate);
       const freeRez = operationFreeRezRunQuotePayload(state, candidate);
       const paidRez = operationPaidRezRunQuotePayload(state, candidate);

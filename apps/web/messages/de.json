@@ -1360,6 +1360,15 @@
       "turnActions": "Zug: {turn}  {actor} Aktionen",
       "remainingActions": "noch {count}"
     },
+    "iceRezPayment": {
+      "price": "ICE-Rezkosten: {amount}",
+      "optional": "Wähle freiwillig Vorräte und Beträge. Der normale Creditpool bezahlt den Rest.",
+      "available": "bis zu {amount}",
+      "remaining": "Normaler Creditpool: {amount} von {available}",
+      "invalidAmount": "Prüfe die Beträge und die ICE-Rezkosten.",
+      "unavailable": "Die Zahlungsquellen sind gerade nicht verfügbar.",
+      "confirm": "Zahlung bestätigen"
+    },
     "tracePayment": {
       "bid": "Trace-Gebot: {amount}",
       "available": "bis zu {amount}",
