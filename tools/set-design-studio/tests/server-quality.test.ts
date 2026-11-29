@@ -23,6 +23,7 @@ import type { AgentAdapter } from "../src/adapter.ts";
 import { artworkCatalog, externalCardEvidence } from "../src/art-assets.ts";
 import type { ArtifactRevision } from "../src/set-project.ts";
 import { normalImplementationFixture } from "./normal-card-implementation-fixture.ts";
+import { cardPreviewFixture } from "./card-preview-fixture.ts";
 
 const logicalPort = 4899;
 const origin = `http://localhost:${logicalPort}`;
@@ -357,6 +358,64 @@ async function artFixture(t: TestContext) {
   });
   return { ...f, directory, asset, manifest, writeManifest, bytes };
 }
+
+test("vollständige Kartenproben sind im normalen Studio an Sprache, Hash und Sitzung gebunden", async (t) => {
+  const previews = cardPreviewFixture(t),
+    f = await fixture(t, { cardPreviewDirectory: previews.directory });
+  assert.equal((await f.request("/api/card-previews")).status, 401);
+  const { cookie } = await f.session();
+  const headers = { cookie };
+  const response = await f.request("/api/card-previews", headers);
+  assert.equal(response.status, 200, response.text);
+  const result = JSON.parse(response.text);
+  assert.equal(result.records.length, 2);
+  const image = await f.request(result.records[0].imageUrl, headers);
+  assert.equal(image.status, 200, image.text);
+  assert.deepEqual(image.binary, previews.bytes);
+  const head = await f.request(result.records[1].imageUrl, headers, [], "HEAD");
+  assert.equal(head.status, 200);
+  assert.equal(head.binary.length, 0);
+  assert.equal(Number(head.headers["content-length"]), previews.bytes.length);
+  assert.equal(
+    (await f.request("/api/card-previews?directory=outside", headers)).status,
+    400,
+  );
+  assert.equal(
+    (
+      await f.request(
+        `/api/card-previews/mw-r17-de/${"0".repeat(64)}.png`,
+        headers,
+      )
+    ).status,
+    409,
+  );
+});
+
+test("ICE-Hochkantvarianten ergänzen das bestehende Bildmanifest im Kartenkontext", async (t) => {
+  const f = await artFixture(t),
+    variants = path.join(f.directory, "type-variants");
+  mkdirSync(variants);
+  const asset = { ...f.asset, id: "mw-c02-portrait-v1" };
+  writeFileSync(
+    path.join(variants, "manifest.json"),
+    JSON.stringify({ ...f.manifest, assets: [asset] }),
+  );
+  writeFileSync(path.join(variants, asset.file), f.bytes);
+  writeFileSync(
+    path.join(variants, asset.promptFile),
+    "Eigene Hochkantvariante.",
+  );
+  const { cookie } = await f.session(),
+    headers = { cookie },
+    response = await f.request("/api/artworks", headers);
+  assert.equal(response.status, 200, response.text);
+  const assets = JSON.parse(response.text).assets;
+  assert.equal(assets.length, 2);
+  assert.deepEqual(
+    (await f.request(assets[1].imageUrl, headers)).binary,
+    f.bytes,
+  );
+});
 
 test("Aktuelle Bildentwürfe behalten die sieben ursprünglichen Motive und prüfbare Quellen", () => {
   const catalog = artworkCatalog(

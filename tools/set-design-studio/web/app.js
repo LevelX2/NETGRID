@@ -105,10 +105,12 @@
   let proposalState = null;
   let cardResourcesPromise = null;
   let cardResources = Object.fromEntries(
-    ["artworks", "evidence", "proposals", "implementations"].map((key) => [
-      key,
-      { data: null, error: "Noch kein bestätigter Nachweis geladen." },
-    ]),
+    ["artworks", "evidence", "proposals", "implementations", "previews"].map(
+      (key) => [
+        key,
+        { data: null, error: "Noch kein bestätigter Nachweis geladen." },
+      ],
+    ),
   );
   let taskFilter = "all";
   let connected = false;
@@ -2059,12 +2061,46 @@
         }
         return value;
       }),
+      request("/api/card-previews").then((value) => {
+        if (
+          value?.schemaVersion !== "netgrid.set-design-card-previews.v1" ||
+          value.setId !== "maintenance-window" ||
+          !["rendered", "not_rendered"].includes(value.status) ||
+          !Array.isArray(value.records)
+        )
+          throw new Error("Ungültiger Vertrag für vollständige Kartenproben.");
+        const ids = new Set();
+        for (const record of value.records) {
+          if (
+            !/^mw-[cr]\d{2}-(de|en)$/.test(record.id) ||
+            ids.has(record.id) ||
+            record.cardId !== `card:${record.id.slice(0, -3)}` ||
+            record.locale !== record.id.slice(-2) ||
+            !/^[0-9a-f]{64}$/.test(record.artifactHash) ||
+            !/^[0-9a-f]{64}$/.test(record.sha256) ||
+            record.imageUrl !==
+              `/api/card-previews/${record.id}/${record.sha256}.png` ||
+            typeof record.title !== "string" ||
+            record.width !== 756 ||
+            record.height !== 1056 ||
+            record.completeRules !== true ||
+            typeof record.layout?.belowProfileMinimum !== "boolean" ||
+            !Number.isFinite(record.layout.printedFontPt)
+          )
+            throw new Error(
+              "Sprache, Entwurfsbindung oder Satzbefund der Kartenprobe ist widersprüchlich.",
+            );
+          ids.add(record.id);
+        }
+        return value;
+      }),
     ]).then((results) => {
       for (const [index, key] of [
         "artworks",
         "evidence",
         "proposals",
         "implementations",
+        "previews",
       ].entries()) {
         const result = results[index];
         cardResources[key] =
@@ -2203,6 +2239,91 @@
     await loadCardResources();
     if (!body.isConnected) return;
     const cardId = `card:${slot.id}`;
+    const previewSection = el(
+      "section",
+      "result-section card-previews",
+      el("h3", "", "Vollständige Kartenproben · DE / EN"),
+      el(
+        "p",
+        "info-line",
+        "Vorhandene Typvorlagen im Format 63 × 88 mm. Bild und vollständiger Regeltext im Kartenkontext; zum Vergrößern die Karte öffnen.",
+      ),
+    );
+    if (cardResources.previews.error)
+      previewSection.append(
+        el("p", "form-error", cardResources.previews.error),
+      );
+    else {
+      const previews = cardResources.previews.data.records
+        .filter((record) => record.cardId === cardId)
+        .sort((a, b) => a.locale.localeCompare(b.locale));
+      if (!previews.length)
+        previewSection.append(
+          el(
+            "p",
+            "info-line",
+            "Für diese Karte sind noch keine vollständigen Kartenproben gerendert.",
+          ),
+        );
+      const grid = el("div", "card-preview-grid");
+      for (const preview of previews) {
+        const exact = preview.artifactHash === revision?.hash;
+        const image = el("img", "card-preview-image");
+        image.alt = `${preview.title} – vollständige ${preview.locale === "de" ? "deutsche" : "englische"} Kartenprobe`;
+        image.loading = "lazy";
+        image.decoding = "async";
+        image.src = preview.imageUrl;
+        image.addEventListener("error", () =>
+          image.replaceWith(
+            el(
+              "p",
+              "form-error",
+              "Gebundene Kartenprobe konnte nicht geladen werden. Probenstand prüfen.",
+            ),
+          ),
+        );
+        const link = el("a", "card-preview-link", image);
+        link.href = preview.imageUrl;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.setAttribute(
+          "aria-label",
+          `${preview.title} (${preview.locale.toUpperCase()}) in voller Größe öffnen`,
+        );
+        grid.append(
+          el(
+            "figure",
+            "artwork-figure",
+            link,
+            el(
+              "figcaption",
+              "",
+              badge(preview.locale === "de" ? "Deutsch" : "English", "blue"),
+              el(
+                "p",
+                exact ? "text-small text-muted" : "review-note",
+                exact
+                  ? "Vollständiger Text dieser Entwurfsfassung."
+                  : "Probe einer anderen Entwurfsfassung; aktueller Textabgleich offen.",
+              ),
+              el(
+                "p",
+                preview.layout.belowProfileMinimum
+                  ? "review-note"
+                  : "text-small text-muted",
+                preview.layout.belowProfileMinimum
+                  ? `Kompaktsatz mit ${preview.layout.printedFontPt.toLocaleString("de-DE", { maximumFractionDigits: 1 })} pt. Unter dem bisherigen Vorlagenminimum; Lesbarkeit bei Kartengröße noch zu überarbeiten.`
+                  : "Regeltext passt innerhalb der bisherigen Schriftgrößen der Typvorlage. Bild- und Satzprobe, keine endgültige Druckfassung.",
+              ),
+            ),
+          ),
+        );
+      }
+      previewSection.append(grid);
+    }
+    const languageAndArt = body.querySelector(".card-language-and-art");
+    if (languageAndArt) languageAndArt.before(previewSection);
+    else body.append(previewSection);
     artworkArea.replaceChildren(el("h3", "", "Bildentwürfe"));
     if (cardResources.artworks.error)
       artworkArea.append(el("p", "form-error", cardResources.artworks.error));
@@ -2770,13 +2891,13 @@
         cardCollection === "accepted"
           ? setProjectPanel(false)
           : proposalCardsView(),
-        ...["artworks", "evidence", "implementations"]
+        ...["artworks", "evidence", "implementations", "previews"]
           .filter((key) => cardResources[key].error)
           .map((key) =>
             el(
               "p",
               "form-error",
-              `${key === "artworks" ? "Bildnachweise" : key === "implementations" ? "Normale Umsetzung" : "Prüf-/Spielnachweise"}: ${cardResources[key].error}`,
+              `${key === "artworks" ? "Bildnachweise" : key === "implementations" ? "Normale Umsetzung" : key === "previews" ? "Kartenproben" : "Prüf-/Spielnachweise"}: ${cardResources[key].error}`,
             ),
           ),
       );
