@@ -35,6 +35,7 @@ import { MAX_PROPOSAL_BODY_CHARACTERS } from "../src/contracts.ts";
 import { protocolFor, type ProjectAgentContext } from "../src/workflow.ts";
 import { loadRoles, roleIds } from "../src/sources.ts";
 import { resultSchema, StudioError } from "../src/validation.ts";
+import { buildReviewEvidence } from "../src/review-evidence.ts";
 
 function fixture(t: TestContext) {
   const temporary = mkdtempSync(
@@ -627,7 +628,7 @@ function temporaryCodexHome(t: TestContext, home: string): void {
   });
 }
 
-test("Transportdecoder folgen den tatsächlichen Eingabeblöcken auch bei Autoren und Fachprüfern", async (t) => {
+test("Autoren und Fachprüfer erhalten denselben gebundenen Quellenzugriff statt Modell-Decodern", async (t) => {
   const f = fixture(t);
   temporaryCodexHome(t, f.home);
   const schemaBefore = JSON.stringify(resultSchema);
@@ -670,20 +671,11 @@ test("Transportdecoder folgen den tatsächlichen Eingabeblöcken auch bei Autore
       { session: () => {}, activity: () => {} },
       new AbortController().signal,
     );
-    assert.equal(
-      prompt.includes(
-        "reviewEvidence stellt den vollständigen ursprünglichen Input",
-      ),
-      review,
-      role,
-    );
-    assert.equal(
-      prompt.includes("kind=text rekonstruiert einen ursprünglichen String"),
-      review,
-      role,
-    );
-    assert.equal(prompt.includes("kind=table verweist per hash"), true, role);
-    assert.ok(prompt.includes("sdkInputTransport"));
+    assert.ok(prompt.includes("netgrid_bound_input"));
+    assert.ok(prompt.includes("describe_input/read_input"));
+    assert.ok(prompt.includes("sourceLinkedInput"));
+    assert.equal(prompt.includes("kind=text rekonstruiert"), false);
+    assert.equal(prompt.includes("sdkInputTransport"), false);
     assert.equal(
       prompt.includes("dependencies[].resultEvidence belegt"),
       resultEvidence,
@@ -693,21 +685,104 @@ test("Transportdecoder folgen den tatsächlichen Eingabeblöcken auch bei Autore
   assert.equal(JSON.stringify(resultSchema), schemaBefore);
 });
 
+for (const phase of [
+  "item.started",
+  "item.updated",
+  "item.completed",
+] as const) {
+  test(`SDK-Stream erlaubt nur die beiden gebundenen Quellenwerkzeuge: ${phase}`, async (t) => {
+    const f = fixture(t);
+    temporaryCodexHome(t, f.home);
+    const id = randomUUID();
+    sessionFile(f, id, [turn("requested-model", "high")]);
+    const ordinary = fakeThread(id);
+    t.mock.method(
+      Codex.prototype,
+      "startThread",
+      () =>
+        ({
+          async runStreamed(prompt: string, options: unknown) {
+            const base = await ordinary.runStreamed(prompt, options as never);
+            return {
+              events: (async function* () {
+                for (const tool of ["describe_input", "read_input"])
+                  yield {
+                    type: phase,
+                    item: {
+                      id: tool,
+                      type: "mcp_tool_call",
+                      server: "netgrid_bound_input",
+                      tool,
+                      arguments: {},
+                      status: "completed",
+                    },
+                  };
+                yield* base.events;
+              })(),
+            };
+          },
+        }) as unknown as Thread,
+    );
+    const result = await new CodexAdapter(f.repository).execute(
+      agentInput(),
+      null,
+      { session() {}, activity() {} },
+      new AbortController().signal,
+    );
+    assert.equal(result.result.verdict, "pass");
+  });
+
+  test(`SDK-Stream sperrt fremde Werkzeuge schon bei ${phase}`, async (t) => {
+    const f = fixture(t);
+    temporaryCodexHome(t, f.home);
+    for (const item of [
+      { type: "mcp_tool_call", server: "external", tool: "read_input" },
+      { type: "mcp_tool_call", server: "netgrid_bound_input", tool: "exec" },
+      { type: "command_execution" },
+      { type: "file_change" },
+      { type: "web_search" },
+    ]) {
+      t.mock.method(
+        Codex.prototype,
+        "startThread",
+        () =>
+          ({
+            async runStreamed() {
+              return {
+                events: (async function* () {
+                  yield { type: phase, item: { id: "forbidden", ...item } };
+                })(),
+              };
+            },
+          }) as unknown as Thread,
+      );
+      await assert.rejects(
+        new CodexAdapter(f.repository).execute(
+          agentInput(),
+          null,
+          { session() {}, activity() {} },
+          new AbortController().signal,
+        ),
+        { code: "UNEXPECTED_TOOL_USE" },
+      );
+    }
+  });
+}
+
 function boundReviewInput(): AgentInput {
   const input = agentInput();
   input.role = "review-acceptance";
   input.task.reviewOf = ["00aed783-3c60-4ae1-88f7-46f39b22087d"];
-  input.reviewEvidence = {
-    targets: [
-      {
-        taskId: input.task.reviewOf[0]!,
-        inputHash:
-          "2fff4cec2661b7eb4bed678e3513ec5e0fd7ced2e93985d3e1e29d8398d29feb",
-        sources: {},
-      },
-    ],
-    objects: {},
-  };
+  const source = agentInput();
+  source.task.id = input.task.reviewOf[0]!;
+  const original = boundAgentInput(source);
+  input.reviewEvidence = buildReviewEvidence({}, [
+    {
+      taskId: original.task.id,
+      inputHash: original.task.inputHash,
+      input: original,
+    },
+  ]);
   return input;
 }
 

@@ -13,9 +13,13 @@ import type {
 } from "./contracts.ts";
 import type { ReviewEvidence } from "./review-evidence.ts";
 import {
-  agentInputTransport,
+  materializeInputSource,
+  sourceLinkedBrief,
+  inputSourceConfiguration,
+  INPUT_SOURCE_SERVER,
+  INPUT_SOURCE_TOOLS,
   MAX_SDK_PROMPT_CHARACTERS,
-} from "./agent-input-transport.ts";
+} from "./sdk-input-source.ts";
 import type { ProjectAgentContext } from "./workflow.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
 import type {
@@ -246,7 +250,11 @@ export class CodexAdapter implements AgentAdapter {
       if (sessionId) checkpoint = captureUsageCheckpoint(sessionId);
       checkpointReady = true;
       afterByteOffset = checkpoint?.afterByteOffset ?? 0;
-      const mcpServers: Record<string, { enabled: boolean }> = {};
+      const inputSource = materializeInputSource(this.repository, input);
+      const mcpServers: Record<
+        string,
+        { enabled: boolean } | ReturnType<typeof inputSourceConfiguration>
+      > = {};
       const configFiles = [
         path.join(
           process.env.CODEX_HOME ?? path.join(homedir(), ".codex"),
@@ -268,6 +276,10 @@ export class CodexAdapter implements AgentAdapter {
             for (const name of Object.keys(servers))
               mcpServers[name] = { enabled: false };
         }
+      mcpServers[INPUT_SOURCE_SERVER] = inputSourceConfiguration(
+        this.repository,
+        inputSource,
+      );
       const codex = new Codex({
         config: {
           features: {
@@ -338,14 +350,8 @@ export class CodexAdapter implements AgentAdapter {
                   "dependencies[].resultEvidence belegt beim Abnahmeziel die Identität des vollständig gespeicherten WorkerResult über taskId, Versuch, OriginalinputHash und resultHash. recorded_and_matches bedeutet zusätzlich, dass die gespeicherte SDK-Rohantwort denselben vollständigen Ergebniswert enthält; not_recorded behauptet keine Rohantwort. Das ist eine Bereitstellungsidentität, keine Aussage über fachliche Vollständigkeit oder Qualität. Endet ein so belegtes Original mitten im Wort oder fehlen Prüfinhalte, beurteile die tatsächlich gelieferte Leistung und verlange gegebenenfalls mit changes_requested die konkrete Ergänzung. Vermute aus einer Feldlänge allein keine verlorene Vollquelle. Bei fehlender oder widersprüchlicher Ergebnisprovenienz bleibt eine Bereitstellungslücke dagegen blocked; erfinde keine fehlenden Texte und erteile keine automatische Annahme.",
                 ]
               : []),
-            "Der letzte JSON-Block enthält sdkInputTransport im vorhandenen verlustfreien ReviewEvidence-Format. Rekonstruiere zuerst den vollständigen AgentInput aus targets[0].sources mit leerem currentInput={}: kind=object übernimmt objects[hash], kind=record setzt fields in ihrer Reihenfolge zusammen, kind=array setzt items zusammen; kind=table verwendet die folgende Tabellenregel. Erst danach gelten alle übrigen Feldverweise für den rekonstruierten AgentInput. Task-ID, vollständiger Inputhash, sämtliche Werte und ursprüngliche Feldreihenfolge bleiben unverändert. Innere reviewEvidence ist zunächst ein gewöhnlicher Datenwert und wird erst nach dieser äußeren Rekonstruktion für ihre eigenen Ziele aufgelöst.",
-            "kind=table verweist per hash auf objects[hash] mit arrayHash, shape und rows. Jede Zeile stellt ein vollständiges ursprüngliches Objekt dar: shape.kind=record setzt dessen fields als geordnete [Schlüssel,Teilform]-Paare zusammen; constant übernimmt value unverändert; column liest den Wert am ganzzahligen index der jeweiligen Zeile. Derselbe Feldkopf und identische Konstanten gelten für alle Zeilen. Sämtliche wechselnden Texte, Werte, Quellenhashes, Zeilen und Druckdaten stehen vollständig in rows. Das rekonstruierte Array muss arrayHash und der vollständige Originalinput seinen gebundenen Inputhash erfüllen. Fehlende/zusätzliche Zellen oder ungültige Bindungen verlangen blocked, keine Ersatzwerte.",
-            ...(input.reviewEvidence
-              ? [
-                  "reviewEvidence stellt den vollständigen ursprünglichen Input jedes Abnahmeziels verlustfrei und dedupliziert bereit. Derselbe Codec verwendet ihre eigenen objects und targets; zusätzlich verweist kind=current_input auf das benannte Feld des rekonstruierten aktuellen AgentInput, kind=current_path durchläuft dessen eigene Schlüssel/Arrayindizes an path. Alle ursprünglichen Kartenfakten, Umgebungs-/Code-/Ereignisquellen bleiben vollständig. Bei fehlenden Quellen oder ungültiger Rekonstruktion entscheide blocked mit konkretem fehlenden Nachweis; dies ist kein Autorenfehler und kein changes_requested.",
-                  "kind=text rekonstruiert einen ursprünglichen String: Lies den aktuellen String an path, übernimm seine ersten prefix und letzten suffix UTF-16-Codeeinheiten und setze das rekursiv rekonstruierte String-Mittelstück middle dazwischen. Bei suffix=0 ist der Schluss leer. Die Teile überlappen nicht. Es werden ausschließlich identische Textteile referenziert; der vollständige ursprüngliche Inputhash bleibt verbindlich. Fehlende Quellen oder ungültige Grenzen verlangen blocked, keine Ersatztexte.",
-                ]
-              : []),
+            "Der letzte JSON-Block ist ein Aufgabenbrief mit verlinkten Quellen. Der vollständige unveränderte AgentInput ist über genau den freigegebenen lokalen MCP-Server netgrid_bound_input lesbar: describe_input zeigt Felder, exakte Pfade, Identität und Hashes; read_input liest deren vollständigen Wert oder ausdrücklich fortsetzbare Textseiten. scope=current bezeichnet diesen Claim, scope=original mit originalTaskId eines expliziten reviewOf-Ziels dessen vollständig serverseitig rekonstruierten Originalinput. path besteht aus eigenen Schlüsseln und numerischen Arrayindizes. Große Container liefern einen paginierten Kindindex; lange Texte haben nextOffset. Lies alle für die konkreten Prüfkriterien benötigten Quellen vollständig und gezielt. Fehlende Quellen oder ungültige Bindungen verlangen blocked mit konkretem Grund, keine Ersatzwerte.",
+            "Der Quellenleser hat die Bereitstellungsidentität, JSON-exakte Originalrekonstruktion und kryptografischen Hashbindungen bereits deterministisch geprüft. Du prüfst unabhängig die fachliche Leistung, ihre konkreten Quellen und sichtbaren Bindungen; berechne keine Hashes und rekonstruiere keinen gesamten Inputdump im Modell. Diese technischen Identitätsbelege sind keine fachliche Annahme. Verwende ausschließlich describe_input/read_input dieses einen Servers. Keine Shell, Python-, Datei-, Ressourcen-, Such-, externen MCP- oder Agentenwerkzeuge beschaffen. Der Quellenleser besitzt keinerlei Schreib-, Ausführungs-, Netzwerk- oder allgemeinen Dateizugriff.",
             ...(input.returnedPlan
               ? [
                   "returnedPlan ist eine gebundene historische Autorenquelle: planBody ist die unveränderte zurückgegebene Vorlage; historicalLeadReason belegt nur ihren früheren Zuschnitt und erteilt keine neue Retryfreigabe. Überarbeite die Vorlage anhand des aktuellen feedback. Die offenen fachlichen Pflichten bleiben erhalten.",
@@ -355,7 +361,9 @@ export class CodexAdapter implements AgentAdapter {
             "Für neue Sets gelten Deutsch UND Englisch gemäß Studiovertrag und Setbrief. Ältere Entwurfsquellen können noch nur deutschen Regeltext enthalten. localizations bleibt null, solange keine vollständige zweisprachige Textfassung vorgeschlagen wird. Ein Vorschlag liefert de und en mit gleichem Regelinhalt; subtitle=null wenn keiner geführt wird. Eigennamen dürfen gleich bleiben. Alte Sets werden nicht übersetzt. Ein Übersetzungsvorschlag ist keine Spielimplementierung oder Sprachabnahme.",
             "Feldverweise innerhalb von titles sind vollständig aufzulösen: registry mit field=referenceCardIndex bezeichnet den gelieferten Gesamtindex, candidates mit field=setOverview die vollständig gelieferte Kartenübersicht desselben Inputs. Das sind identische Quellen ohne zweite Textkopie, keine fehlenden Titelgrundlagen.",
             "Bei printed-card-reference-input-v2 sind literalTitleMatches.sourceIndices Indizes in criteria.textSources; coverage.sources verweist auf die vollständige Liste referenceCardFacts[].source. titles.projectCandidates verweist auf Karten in project.artifacts und project.proposals; pro artifactId führt der Vorschlag. Titel, Untertitel, Revisions-ID und Hash stehen unverändert in diesen Revisionen. Verweise gelten jeweils innerhalb ihres eigenen Inputs, auch eines rekonstruierten Originalinputs. Native Auditdaten und ältere Originalinputs bleiben vollständig erhalten.",
-            JSON.stringify({ sdkInputTransport: agentInputTransport(input) }),
+            JSON.stringify({
+              sourceLinkedInput: sourceLinkedBrief(input, inputSource),
+            }),
           ].join("\n\n");
       ensure(
         prompt.length <= MAX_SDK_PROMPT_CHARACTERS,
@@ -370,6 +378,26 @@ export class CodexAdapter implements AgentAdapter {
         signal,
       });
       for await (const event of events) {
+        if (
+          (event.type === "item.started" ||
+            event.type === "item.updated" ||
+            event.type === "item.completed") &&
+          (["command_execution", "file_change", "web_search"].includes(
+            event.item.type,
+          ) ||
+            (event.item.type === "mcp_tool_call" &&
+              !(
+                event.item.server === INPUT_SOURCE_SERVER &&
+                (INPUT_SOURCE_TOOLS as readonly string[]).includes(
+                  event.item.tool,
+                )
+              )))
+        )
+          throw new StudioError(
+            "UNEXPECTED_TOOL_USE",
+            "Studioauftrag versuchte ein Werkzeug außerhalb seines gebundenen Quellenlesers.",
+            502,
+          );
         if (event.type === "thread.started") {
           if (sessionId && event.thread_id !== sessionId)
             throw new StudioError(
@@ -389,19 +417,6 @@ export class CodexAdapter implements AgentAdapter {
           response = output;
           callbacks.activity("Agentenantwort empfangen");
         } else if (event.type === "item.started") {
-          if (
-            [
-              "mcp_tool_call",
-              "command_execution",
-              "file_change",
-              "web_search",
-            ].includes(event.item.type)
-          )
-            throw new StudioError(
-              "UNEXPECTED_TOOL_USE",
-              "Studioauftrag versuchte einen nicht erlaubten Werkzeugaufruf.",
-              502,
-            );
           callbacks.activity(`Aktivität: ${event.item.type}`);
         } else if (event.type === "turn.completed")
           usage = observeSdkUsage(event.usage).usage;
