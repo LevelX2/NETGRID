@@ -1479,6 +1479,12 @@ export function actionButtonLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  const postPassLabel = postPassActionButtonLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (postPassLabel) return postPassLabel;
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
   if (capabilityLabel) return capabilityLabel;
   if (locale !== "de")
@@ -1536,6 +1542,90 @@ export function actionButtonLabel(
     default:
       return normalizeVisibleTerms(action.label);
   }
+}
+
+function postPassActionButtonLabel(
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  const payload = action.payload;
+  if (action.type !== "continue_run" || !payload) return null;
+  const returnsIce = payload.corpPostPassIceAbility === "return_passed_ice_to_hq";
+  const paysPassTax =
+    payload.fortRunWindowAbility ===
+    "runner_pay_or_end_run_after_passing_ice_on_this_fort";
+  const cancelsStrength =
+    payload.postPassFutureStrengthAbility === "cancel_future_ice_strength_bonus";
+  if (!returnsIce && !paysPassTax && !cancelsStrength) return null;
+  if (paysPassTax) {
+    if (payload.decision === "end_run") {
+      return actionPresentationText(locale, "actionPostPassEndRun");
+    }
+    if (payload.decision !== "pay") {
+      throw new Error("run_post_pass_label_invalid: invalid pass-tax decision");
+    }
+    const count = postPassActionAmount(payload.paymentAmount);
+    return actionPresentationText(locale, "actionPostPassPayTax", {
+      count,
+      credits: actionPresentationNoun(locale, "credit", count),
+    });
+  }
+  const card = localizedActionDefinitionTitle(
+    payload.sourceDefinitionId,
+    cardPresentationsById,
+  );
+  if (!card) {
+    throw new Error("run_post_pass_label_invalid: missing public source title");
+  }
+  if (cancelsStrength) {
+    const amount = postPassActionAmount(payload.strengthBonusAmount);
+    if (payload.decision === "continue") {
+      return actionPresentationText(locale, "actionPostPassAllowStrength", {
+        card,
+        amount,
+      });
+    }
+    if (payload.decision !== "pay") {
+      throw new Error("run_post_pass_label_invalid: invalid strength decision");
+    }
+    const count = postPassActionAmount(payload.paymentAmount);
+    return actionPresentationText(locale, "actionPostPassPreventStrength", {
+      card,
+      amount,
+      count,
+      credits: actionPresentationNoun(locale, "credit", count),
+    });
+  }
+  if (payload.decision === "decline") {
+    return actionPresentationText(locale, "actionPostPassKeepIce", { card });
+  }
+  if (payload.decision === "return_to_hq" && payload.gainCredits === undefined) {
+    return actionPresentationText(locale, "actionPostPassReturnIce", { card });
+  }
+  if (payload.decision !== "pay" && payload.decision !== "return_to_hq") {
+    throw new Error("run_post_pass_label_invalid: invalid ICE-return decision");
+  }
+  const count = postPassActionAmount(
+    payload.decision === "pay" ? payload.paymentAmount : payload.gainCredits,
+  );
+  if (payload.decision === "return_to_hq" && count === 0) {
+    return actionPresentationText(locale, "actionPostPassReturnIce", { card });
+  }
+  return actionPresentationText(
+    locale,
+    payload.decision === "pay"
+      ? "actionPostPassPayCredits"
+      : "actionPostPassReturnIceGain",
+    { card, count, credits: actionPresentationNoun(locale, "credit", count) },
+  );
+}
+
+function postPassActionAmount(value: unknown): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0) {
+    throw new Error("run_post_pass_label_invalid: invalid amount");
+  }
+  return value;
 }
 
 function localizedActionButtonLabel(
@@ -3630,6 +3720,12 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const postPassLabel = postPassActionButtonLabel(
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (postPassLabel) return postPassLabel;
   if (
     action.type === "decline_rez" &&
     action.payload?.runRootRezPass === true &&

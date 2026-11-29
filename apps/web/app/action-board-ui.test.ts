@@ -141,6 +141,267 @@ const contextualCardActionLabel: typeof contextualCardActionLabelWithoutCatalog 
     contextualCardActionLabelWithoutCatalog(action, TEST_CARD_PRESENTATIONS);
 
 describe("localized action presentation", () => {
+  it.each([
+    [
+      "de",
+      "Scaffolding: liegen lassen",
+      "Scaffolding: nach HQ zurücknehmen (+1 Credit)",
+    ],
+    [
+      "en",
+      "Scaffolding: leave installed",
+      "Scaffolding: return to HQ (+1 credit)",
+    ],
+    [
+      "fr",
+      "Scaffolding : laisser installé",
+      "Scaffolding : reprendre en HQ (+1 crédit)",
+    ],
+  ] as const)(
+    "keeps Scaffolding post-pass decisions distinct in %s",
+    (locale, keepLabel, returnLabel) => {
+      const presentations = { 95: { title: "Scaffolding", type: "ice" } };
+      const actions = ["decline", "return_to_hq"].map((decision) =>
+        legalAction(
+          "corp",
+          "continue_run",
+          `passed-scaffolding.${decision}`,
+          decision === "decline"
+            ? "Scaffolding: liegen lassen"
+            : "Scaffolding: nach HQ zurücknehmen",
+          {
+            corpPostPassIceAbility: "return_passed_ice_to_hq",
+            sourceCardId: "passed-scaffolding",
+            sourceDefinitionId: 95,
+            passedIceId: "passed-scaffolding",
+            passedIceDefinitionId: 95,
+            serverId: "r2",
+            decision,
+            ...(decision === "return_to_hq" ? { gainCredits: 1 } : {}),
+          },
+          "run.jack_out_window",
+        ),
+      );
+      const before = structuredClone(actions);
+      for (const position of [
+        { kind: "ice", serverId: "r2", iceIndex: 0 },
+        { kind: "server", serverId: "r2" },
+      ] as const) {
+        const running = view("corp", {
+          phase: "run",
+          timingPoint: "run.jack_out_window",
+          servers: [
+            {
+              id: "r2",
+              label: "Remote 2",
+              ice: [
+                card("next-scaffolding", "Scaffolding", "ice"),
+                card("passed-scaffolding", "Scaffolding", "ice"),
+              ],
+              root: [],
+            },
+          ],
+          run: {
+            attackedServerId: "r2",
+            phase: "movement",
+            position,
+            successful: false,
+          },
+        });
+        for (const label of [
+          (action: LegalAction) =>
+            actionButtonLabelWithoutCatalog(action, presentations, locale),
+          (action: LegalAction) =>
+            runAwareActionButtonLabel(running, action, presentations, locale),
+          (action: LegalAction) =>
+            runWindowActionButtonLabel(running, action, presentations, locale),
+        ]) {
+          expect(actions.map(label)).toEqual([keepLabel, returnLabel]);
+        }
+      }
+      expect(actions).toEqual(before);
+    },
+  );
+
+  it.each([
+    [
+      "de",
+      "Marionette: 1 Credit zahlen",
+      "Marionette: nach HQ zurücknehmen",
+    ],
+    ["en", "Marionette: pay 1 credit", "Marionette: return to HQ"],
+    ["fr", "Marionette : payer 1 crédit", "Marionette : reprendre en HQ"],
+  ] as const)(
+    "preserves paid post-pass decisions without inventing a return reward in %s",
+    (locale, payLabel, returnLabel) => {
+      const running = view("corp", {
+        phase: "run",
+        run: {
+          attackedServerId: "r2",
+          phase: "movement",
+          position: { kind: "ice", serverId: "r2", iceIndex: 0 },
+          successful: false,
+        },
+      });
+      const actions = ["pay", "return_to_hq"].map((decision) => ({
+        ...legalAction(
+          "corp",
+          "continue_run",
+          "marionette",
+          "Unused author label",
+          {
+            corpPostPassIceAbility: "return_passed_ice_to_hq",
+            sourceDefinitionId: 87,
+            decision,
+            ...(decision === "pay" ? { paymentAmount: 1 } : {}),
+          },
+        ),
+        costs: decision === "pay" ? [{ credits: 1 }] : [],
+      }));
+      expect(
+        actions.map((action) =>
+          runWindowActionButtonLabel(
+            running,
+            action,
+            { 87: { title: "Marionette" } },
+            locale,
+          ),
+        ),
+      ).toEqual([payLabel, returnLabel]);
+    },
+  );
+
+  it.each(["de", "en", "fr"] as const)(
+    "distinguishes Rasmin pass payments from ending the run in %s",
+    (locale) => {
+      const running = view("runner", {
+        run: {
+          attackedServerId: "r1",
+          phase: "movement",
+          position: { kind: "ice", serverId: "r1", iceIndex: 0 },
+          successful: false,
+        },
+      });
+      const labels = {
+        de: [
+          "Fort-Pass-Kosten zahlen (1 Credit)",
+          "Fort-Pass-Kosten zahlen (2 Credits)",
+          "Run beenden",
+        ],
+        en: [
+          "Pay fort-pass costs (1 credit)",
+          "Pay fort-pass costs (2 credits)",
+          "End the run",
+        ],
+        fr: [
+          "Payer les frais de passage (1 crédit)",
+          "Payer les frais de passage (2 crédits)",
+          "Terminer le piratage",
+        ],
+      }[locale];
+      for (const paymentAmount of [1, 2]) {
+        const actions = ["pay", "end_run"].map((decision) =>
+          legalAction(
+            "runner",
+            "continue_run",
+            "game_rule",
+            "Unused author label",
+            {
+              fortRunWindowAbility:
+                "runner_pay_or_end_run_after_passing_ice_on_this_fort",
+              sourceDefinitionId: 128,
+              sourceDefinitionIds: Array(paymentAmount).fill(128).join(","),
+              paymentAmount,
+              decision,
+            },
+          ),
+        );
+        expect(
+          actions.map((action) =>
+            runWindowActionButtonLabel(running, action, undefined, locale),
+          ),
+        ).toEqual([labels[paymentAmount - 1], labels[2]]);
+      }
+    },
+  );
+
+  it.each([
+    [
+      "de",
+      "Coyote: Stärke-Bonus +1 verhindern (2 Credits)",
+      "Coyote: Stärke-Bonus +1 zulassen",
+    ],
+    [
+      "en",
+      "Coyote: prevent +1 strength bonus (2 credits)",
+      "Coyote: allow +1 strength bonus",
+    ],
+    [
+      "fr",
+      "Coyote : empêcher le bonus de force +1 (2 crédits)",
+      "Coyote : autoriser le bonus de force +1",
+    ],
+  ] as const)(
+    "distinguishes optional Coyote strength payments in %s",
+    (locale, payLabel, continueLabel) => {
+      const running = view("runner", {
+        run: {
+          attackedServerId: "r1",
+          phase: "movement",
+          position: { kind: "ice", serverId: "r1", iceIndex: 0 },
+          successful: false,
+        },
+      });
+      const actions = ["pay", "continue"].map((decision) =>
+        legalAction(
+          "runner",
+          "continue_run",
+          "game_rule",
+          "Unused author label",
+          {
+            postPassFutureStrengthAbility: "cancel_future_ice_strength_bonus",
+            sourceDefinitionId: 74,
+            paymentAmount: 2,
+            strengthBonusAmount: 1,
+            decision,
+          },
+        ),
+      );
+      expect(
+        actions.map((action) =>
+          runWindowActionButtonLabel(
+            running,
+            action,
+            { 74: { title: "Coyote" } },
+            locale,
+          ),
+        ),
+      ).toEqual([payLabel, continueLabel]);
+    },
+  );
+
+  it.each([
+    { decision: "pay" },
+    { decision: "return_to_hq", gainCredits: -1 },
+    { decision: "other" },
+    { decision: "decline", sourceDefinitionId: 0 },
+  ])("rejects incomplete post-pass presentation data: %j", (payload) => {
+    const action = legalAction(
+      "corp",
+      "continue_run",
+      "scaffolding",
+      "Unused author label",
+      {
+        corpPostPassIceAbility: "return_passed_ice_to_hq",
+        sourceDefinitionId: 95,
+        ...payload,
+      },
+    );
+    expect(() =>
+      actionButtonLabelWithoutCatalog(action, { 95: { title: "Scaffolding" } }),
+    ).toThrow("run_post_pass_label_invalid:");
+  });
+
   it.each(["de", "en", "fr"] as const)(
     "keeps ICE, agenda, asset and upgrade installation destinations distinct in %s",
     (locale) => {
