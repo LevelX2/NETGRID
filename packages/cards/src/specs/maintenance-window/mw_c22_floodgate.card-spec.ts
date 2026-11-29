@@ -15,7 +15,7 @@ export const cardSpec = {
       de: {
         title: "Flutschott",
         rulesText:
-          "Andere Nodes und Upgrades auf diesem Datenfort kosten den Runner beim Zugriff 1 Credit mehr zum Trashing.\n\nWenn der Runner auf eine dieser Karten zugreift, bevor er über ihr Trashing entscheidet, darfst du Flutschott als Kosten in Wartung versetzen. Für diesen einzelnen Zugriff beträgt Flutschotts Zuschlag stattdessen 4 Credits und gilt bis zum Ende dieses Zugriffs auch bei Abschaltung oder Entfernen von Flutschott.\n\nReparatur: 1 Aktion und 2 Credits.",
+          "Andere Nodes und Upgrades auf diesem Datenfort kosten den Runner beim Zugriff 1 Credit mehr zum Trashen.\n\nWenn der Runner auf eine dieser Karten zugreift, bevor er über ihr Trashen entscheidet, darfst du Flutschott als Kosten in Wartung versetzen. Für diesen einzelnen Zugriff beträgt Flutschotts Zuschlag stattdessen 4 Credits und gilt bis zum Ende dieses Zugriffs auch bei Abschaltung oder Entfernen von Flutschott.\n\nReparatur: 1 Aktion und 2 Credits.",
       },
     },
   },

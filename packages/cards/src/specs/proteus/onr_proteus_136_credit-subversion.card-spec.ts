@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[T]: The Corp loses [3]. Use this ability immediately after a successful run on HQ. Hidden resources are installed face down, but are put into the trash face up.",
+      "[T]: The Corp loses [3]. Use this ability immediately after a successful run on HQ. Hidden resources are installed face down, but are put into the heap face up.",
   },
   rules: {
     schemaVersion: "card-rules-v1",

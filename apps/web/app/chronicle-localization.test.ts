@@ -656,7 +656,7 @@ describe("semantic chronicle localization", () => {
       const expected = {
         de: "Puzzle: Subroutine 1 beendet den Run. Puzzle wird am Ende des Zuges getrasht.",
         en: "Puzzle: subroutine 1 ends the run. Puzzle will be trashed at the end of the turn.",
-        fr: "Puzzle : le sous-programme 1 met fin au piratage. Puzzle sera détruit à la fin du tour.",
+        fr: "Puzzle : le sous-programme 1 met fin au piratage. Puzzle sera effacé à la fin du tour.",
       }[locale];
       for (const side of ["runner", "corp"] as const) {
         const [item] = formatChronicleEffectItems(
@@ -706,7 +706,7 @@ describe("semantic chronicle localization", () => {
       const expected = {
         de: "Puzzle wurde am Ende des Zuges getrasht.",
         en: "Puzzle was trashed at the end of the turn.",
-        fr: "Puzzle a été détruit à la fin du tour.",
+        fr: "Puzzle a été effacé à la fin du tour.",
       }[locale];
       const items = formatChronicleEffectItems(
         ended,

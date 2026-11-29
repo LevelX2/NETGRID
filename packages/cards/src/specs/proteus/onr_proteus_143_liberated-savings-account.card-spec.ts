@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[7], [T]: Gain [11]. You may use this ability whenever you pay any cost or penalty. Hidden resources are installed face down, but are put into the trash face up.",
+      "[7], [T]: Gain [11]. You may use this ability whenever you pay any cost or penalty. Hidden resources are installed face down, but are put into the heap face up.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(

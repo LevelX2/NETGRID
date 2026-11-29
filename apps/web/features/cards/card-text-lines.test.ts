@@ -24,6 +24,6 @@ describe("card text lines", () => {
           agendaPoints: undefined,
         },
       }),
-    ).toBe("Stärke 3 · Rez 4 · Trash 2");
+    ).toBe("Stärke 3 · Rez 4 · Trashkosten 2");
   });
 });

@@ -13,22 +13,22 @@ export const cardSpec = {
     capabilityText: [
       {
         capabilityKey: capabilityKey("recover_faceup_heap_program"),
-        actionLabel: "Recover a face-up program from trash",
+        actionLabel: "Recover a face-up program from the heap",
       },
     ],
     rulesText:
-      "Only during your main phase outside a run — Spend an action and 1 credit and remove Afterimage from the game: Add 1 face-up program of your choice from your trash to your hand.",
+      "Only during your main phase outside a run — Spend an action and 1 credit and remove Afterimage from the game: Add 1 face-up program of your choice from your heap to your hand.",
     localizations: {
       de: {
         capabilityText: [
           {
             capabilityKey: capabilityKey("recover_faceup_heap_program"),
-            actionLabel: "Offenes Programm aus dem Trash zurückholen",
+            actionLabel: "Offenes Programm aus dem Heap zurückholen",
           },
         ],
         title: "Nachbild",
         rulesText:
-          "Nur in deinem Hauptzug außerhalb eines Runs — Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deinem Trash auf die Hand.",
+          "Nur in deinem Hauptzug außerhalb eines Runs — Eine Aktion, 1 Credit, entferne Nachbild aus dem Spiel: Nimm 1 offenliegendes Programm deiner Wahl aus deinem Heap auf die Hand.",
       },
     },
   },

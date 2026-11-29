@@ -1019,7 +1019,7 @@
       "cost": "Cost",
       "install": "Install",
       "rez": "Rez",
-      "trash": "Trash",
+      "trash": "Trash cost",
       "strength": "Strength",
       "memory": "MU",
       "required": "Required"
@@ -1875,7 +1875,7 @@
       "cost": "Cost",
       "install": "Install",
       "rez": "Rez",
-      "trash": "Trash",
+      "trash": "Trash cost",
       "strength": "Strength",
       "memory": "MU"
     },
@@ -1889,7 +1889,7 @@
       "cost": "Cost {value}",
       "install": "Install {value}",
       "rez": "Rez {value}",
-      "trash": "Trash {value}",
+      "trash": "Trash cost {value}",
       "memory": "MU {value}",
       "strength": "Strength {value}"
     },
@@ -2146,7 +2146,7 @@
         "memoryCost": "MU {value}",
         "strength": "Strength {value}",
         "rezCost": "Rez {value}",
-        "trashCost": "Trash {value}",
+        "trashCost": "Trash cost {value}",
         "advancementRequirement": "Required {value}",
         "agendaPoints": "Agenda {value}"
       }
@@ -2310,7 +2310,7 @@
         "cost": "Cost",
         "installCost": "Install",
         "rezCost": "Rez",
-        "trashCost": "Trash",
+        "trashCost": "Trash cost",
         "strength": "Strength",
         "memoryCost": "MU"
       }
