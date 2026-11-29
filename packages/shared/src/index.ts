@@ -1277,6 +1277,7 @@ export type ChoiceContinuation =
     }
   | {
       family: "runner_program_trash_before_install";
+      preEncounterInstallOriginActionId?: string;
       originActionId: string;
       sourceCardInstanceId: CardInstanceId;
       sourceCardDefinitionId: CardDefinitionId;
@@ -1626,6 +1627,18 @@ export type MultiServerSuccessSequenceState = {
 };
 
 export type RunState = {
+  /** An approached rezzed ICE is held before encounter entry; paid installation retains its exact source. */
+  preEncounterInstallWindow?: {
+    iceId: CardInstanceId;
+    closing?: true;
+    installation?: {
+      originActionId: string;
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      programCardId: CardInstanceId;
+      capabilityId: CanonicalCapabilityId;
+    };
+  };
   accessProtectionDecisions?: {
     accessId: string;
     sourceCardIds: CardInstanceId[];
@@ -2792,7 +2805,19 @@ export type {
   CorpMaintenanceAccessQuote,
 } from "./maintenance-access-quote";
 
+export type RunnerMaintenanceHandRepairQuote = {
+  schemaVersion: "runner-maintenance-hand-repair-v1";
+  actionId: string;
+  stateVersion: number;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  cost: { clicks: number; credits: number };
+  handLimitBefore: number;
+  handLimitAfter: number;
+};
+
 export type LegalAction = EncounterActionTargets & {
+  runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;

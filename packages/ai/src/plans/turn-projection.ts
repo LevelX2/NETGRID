@@ -1,3 +1,5 @@
+import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
+import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
 import type { AiDecisionInput, Side, VisibleCard } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -115,6 +117,9 @@ export type BoundCurrentStepProjection = {
   liquidCreditCost: number;
   boundaryKind: TurnBoundaryKind;
   selfDamageOutcome?: CurrentSelfDamageOutcome;
+  /** One currently bound hand installation; the Engine continuation forces a fresh frame. */
+  handInstall?: { cardInstanceId: string; handCapacityDelta: number };
+  handCapacityDelta?: number;
 };
 
 /** Certifies the payment of one current action whose full result needs a fresh frame. */
@@ -157,6 +162,7 @@ export function boundCurrentStepProjection(
     !programInstallPayment &&
     !eventPayment &&
     !tagPayment &&
+    !input.legalActions.some(a => a.actionId === candidate.actionId && a.runnerMaintenanceHandRepairQuote !== undefined) &&
     !input.legalActions.some(
       (a) =>
         a.actionId === candidate.actionId &&
@@ -194,6 +200,19 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  if (input.side === "runner" && action.type === "repair_card" && extras.length === 0) {
+    const q = currentRunnerHandRepairFacts(input, action);
+    if (q) return { liquidCreditCost: q.cost.credits, boundaryKind: "engine_continuation", handCapacityDelta: q.handLimitAfter - q.handLimitBefore };
+  }
+  if (input.side === "runner" && action.type === "install_card" &&
+      extras.length === 1 && extras[0] === "maintenanceSourceCardId" && quoted.clickCost === 0 &&
+      action.payload?.runnerProgramTrashBeforeInstall !== true &&
+      (quoted.hostedCreditCost ?? 0) === 0) {
+    const facts = currentPreEncounterInstallFacts(input, action);
+    if (facts) return { liquidCreditCost: quoted.creditCost, boundaryKind: "engine_continuation",
+      handInstall: { cardInstanceId: facts.target.instanceId, handCapacityDelta: facts.handCapacityDelta } };
+    return undefined;
+  }
   if (
     input.side === "corp" &&
     action.corpMaintenancePreparationQuote !== undefined
@@ -638,7 +657,7 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
       ? { agendaPointDelta: exactRange(-exactAgendaPointCost(candidate)) }
       : {}),
     handCountDelta: exactRange(
-      selfDamage?.handCountDelta ?? exactImmediateHandDelta(candidate) ?? 0,
+      (params.currentStepProjection?.handInstall ? -1 : selfDamage?.handCountDelta) ?? exactImmediateHandDelta(candidate) ?? 0,
     ),
     ...(selfDamage
       ? {
@@ -646,7 +665,9 @@ export function certifiedTurnProjectionDeltaFromCandidate(params: {
           forgetHandIdentities: selfDamage.forgetHandIdentities,
         }
       : {}),
-    knownZoneMoves: [],
+    ...(params.currentStepProjection?.handInstall ? { handCapacityDelta: params.currentStepProjection.handInstall.handCapacityDelta } : {}),
+    ...(params.currentStepProjection?.handCapacityDelta !== undefined ? { handCapacityDelta: params.currentStepProjection.handCapacityDelta } : {}),
+    knownZoneMoves: params.currentStepProjection?.handInstall ? [{ instanceId: params.currentStepProjection.handInstall.cardInstanceId, fromZoneId: "own_hand", toZoneId: "projected_committed" }] : [],
     boardUpdates: [],
     usageAdds: [],
     publicEventFactAdds: [],

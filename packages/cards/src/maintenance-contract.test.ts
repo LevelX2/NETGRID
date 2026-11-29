@@ -114,7 +114,7 @@ describe("experimental maintenance CardSpec boundary", () => {
 
 describe("ordinary maintenance without access protection", () => {
   it("accepts the shared repair contract for a normal Corp root card", () => {
-    const candidate = structuredClone(cardSpec) as CardSpec;
+    const candidate = JSON.parse(JSON.stringify(cardSpec)) as CardSpec;
     delete candidate.engine.maintenance!.accessProtection;
     expect(() => finalizeCardSpec(candidate)).not.toThrow();
   });

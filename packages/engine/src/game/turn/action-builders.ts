@@ -183,6 +183,8 @@ export function makeActionId(
     `${side === "corp" ? "c" : "r"}${actionTypeCode[type]}`,
     source === "basic_action" || source === "game_rule" ? "" : source,
   ];
+  if (payload?.preEncounterInstallSourceId)
+    parts.push("pre_encounter_install", String(payload.preEncounterInstallSourceId), String(payload.preEncounterInstallCapabilityId));
   if (payload?.serverId) parts.push(String(payload.serverId));
   if (payload?.accessProtectionId)
     parts.push(String(payload.accessProtectionId));

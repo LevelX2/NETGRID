@@ -1,3 +1,4 @@
+import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { toPublicEventForSide } from "@netgrid/engine";
@@ -94,6 +95,7 @@ export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
 // Nested AI-input payloads are positive allowlists. New engine/public payload
 // shapes must be added here deliberately instead of being deep-copied.
 const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
+  "preEncounterInstallSourceId", "preEncounterInstallCapabilityId", "preEncounterInstallContinue",
   "accessProtectionId",
   "accessIndex",
   "runId",
@@ -3450,6 +3452,7 @@ import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-fac
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
 
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const handRepairQuote = validateRunnerMaintenanceHandRepairQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const maintenancePreparationQuote =
     validateMaintenancePreparationQuote(action);
@@ -3461,6 +3464,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
+    ...(handRepairQuote ? { runnerMaintenanceHandRepairQuote: handRepairQuote } : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }
       : {}),

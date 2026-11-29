@@ -1,3 +1,4 @@
+import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
 import type { RandomPurpose } from "@netgrid/shared";
 import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import type {
@@ -77,13 +78,15 @@ export function beginEncounter(
   legalAction?: LegalAction,
 ): EncounterEntryResult {
   const run = mustRun(host.state);
+  if (openPreEncounterInstallWindow(host.state, encounteredIceId))
+    return { handled: true, iceId: encounteredIceId, stateChanged: true };
   delete run.startOfRunIceRepositionOpen;
   const encounteredDefinition = host.cards.definitionFor(encounteredIceId);
   // Closing a Corp rez window can enter the next encounter. Its tax is a
   // Runner payment, so any optional bank support resumes a Runner action,
   // never the already completed Corp rez/decline action.
   const paymentAction =
-    legalAction && legalAction.side !== "runner"
+    legalAction && (legalAction.side !== "runner" || legalAction.payload?.preEncounterInstallContinue === true)
       ? buildLegalAction(
           host.state,
           "runner",
