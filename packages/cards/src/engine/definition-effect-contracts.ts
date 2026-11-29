@@ -24,6 +24,7 @@ export type InstallCorpRootFromFaceupArchivesEffectImplementation = {
 };
 
 export type CardEffectImplementation =
+  | RepairMaintainedCardsEffectImplementation
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
   | GainCreditsForRunnerTrashHistoryEffectImplementation
@@ -105,6 +106,21 @@ export type CardEffectImplementation =
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
   | AddCurrentEncounterIceStrengthEffectImplementation;
+
+/** The owning action pays its ordinary costs; target repair actions are omitted. */
+export type RepairMaintainedCardsEffectImplementation = {
+  kind: "repair_maintained_cards";
+  minTargets: 1;
+  maxTargets: 1 | 2;
+  excludeSource: boolean;
+  payment: {
+    kind: "printed_repair_credits";
+    reductionPerTarget: number;
+    minimumPerTarget: number;
+    modifiers: "ignore";
+  };
+  visibility: "public";
+};
 
 export type GainCreditsEffectImplementation = {
   kind: "gain_credits";
