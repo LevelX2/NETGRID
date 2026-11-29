@@ -15,8 +15,17 @@ export type CorpHandManagementSignal = {
     | "hq_shuffle_window"
     | "rd_reorder_window"
     | "optional_start_draw_window"
+    | "hand_archive_window"
+    | "hand_archive_restoration"
     | "preserve_draw_horizon";
   sourceDefinitionIds?: number[];
+  handArchiveChoiceBinding?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    sourceId: string;
+    selectedOptionIds: string[];
+  };
   sourceInstanceId?: string;
   actionIds?: string[];
   exactActionRoute?: boolean;

@@ -4361,3 +4361,24 @@ Rules-Choice verwendet ausschließlich ihre aktuellen offenen Ressourcenoptionen
 und eine deterministische Bewertung gespeicherter Counter. Verdeckte
 Ressourcen werden weder gezählt noch als wählbare Ziele ergänzt. Bestehende
 Tag-Payoffs behalten ihre eigenen Bedingungen.
+
+## Installierte HQ-/Archivfunktionen und ihre Reparatur
+
+`corp.hand_and_agenda_management` besitzt die aktuellen privaten
+Hand-/Archiv-Choices sowie konkrete Funktionen für dünnes HQ und den fehlenden
+nächsten normalen Ziehhorizont. `hand-archive-owner.ts` verwendet dafür nur
+aktuelle eigene bekannte Karten; offenliegende Archivziele werden über das
+echte `VisibleCard.faceup` unterschieden. Die normale Reparatur und die echte
+Operation `repair_maintained_cards` sind alternative bezahlte Routen zum selben
+benötigten installierten Effekt. Ein Reparaturklick und der folgende
+Funktionsklick müssen finanzierbar sein. Ein unabhängiger Reparaturplan oder
+eine synthetische Zustandsaktion entsteht nicht.
+
+Die geordnete HQ-Reaktion schützt aktuell sichtbare eigene Agendas bei
+vorhandenem Ersatz-Ziehvorrat. Die Zugriffsrücknahme nutzt verfügbaren
+Handplatz; Discard verwendet die vorhandene sichere Handbewertung. Das sind
+begrenzte aktuelle Policies, keine optimale Bewertung zukünftiger Deckreihenfolge
+oder sämtlicher Archivkombinationen. Der Hand-Executor bindet die konkreten
+Options-IDs; der Payloadresolver überträgt diese nur. CurrentStep quotiert die
+gewählte kostenpflichtige Rücknahme mit einem Credit und fordert danach einen
+frischen Engine-Frame.

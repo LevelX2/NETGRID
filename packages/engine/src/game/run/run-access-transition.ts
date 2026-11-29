@@ -24,6 +24,7 @@ import {
   successfulRunServerId,
 } from "./run-server-identities";
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
+import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 type SuccessfulRunTagContinuation = Extract<
@@ -312,6 +313,12 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   }
+  if (openCorpHqBeforeAccess(host.state))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
   const microtechSourceId = host.access.findPreAccessTopRdReorderSource(run);
   if (microtechSourceId) {
     startPreAccessTopRdReorderChoice(host, run, microtechSourceId, legalAction);
@@ -1452,7 +1459,9 @@ function resolveSuccessfulRunCreditGainReplacementChoice(
     choice.sourceCardDefinitionId !== sourceDefinitionId ||
     choice.options.length !== 2 ||
     !choice.options.some((option) => option.id === "access") ||
-    !choice.options.some((option) => option.id === "gain_credits" && option.value === amount) ||
+    !choice.options.some(
+      (option) => option.id === "gain_credits" && option.value === amount,
+    ) ||
     choice.source !==
       `successful_run.credit_gain_replacement:${run.runId}:${host.state.stateVersion}` ||
     choice.side !== "runner" ||

@@ -18,6 +18,7 @@ import type {
   RunnerRunTargetEvaluation,
 } from "../../runner-run-target-evaluation";
 import { currentRunRemainingIce } from "../../runtime/current-encounter";
+import { maintenancePreventionRunWindow } from "./maintenance-prevention-choice";
 import { currentAccessWindowCommitment } from "./run-window-access";
 import { runnerExposedIceSafetyAssessment } from "./run-window-expose-viewing";
 import {
@@ -56,6 +57,12 @@ export function buildRunnerRunWindowSignals({
   >;
   runTargets: readonly RunnerRunTargetEvaluation[];
 }) {
+  const prevention = maintenancePreventionRunWindow(
+    input,
+    candidates,
+    activeRunRoot,
+  );
+  if (prevention) return { runWindows: [prevention] };
   const actionsById = new Map(
     input.legalActions.map((action) => [action.actionId, action]),
   );
@@ -82,7 +89,10 @@ export function buildRunnerRunWindowSignals({
             activeRunRoot,
             visibleIceDamageSafetyAssessment,
           );
-        const exposedIceSafety = runnerExposedIceSafetyAssessment(input, activeRunRoot);
+        const exposedIceSafety = runnerExposedIceSafetyAssessment(
+          input,
+          activeRunRoot,
+        );
         const safetyAssessment =
           exposedIceSafety ??
           futureEncounterSafetyAssessment ??
@@ -163,7 +173,10 @@ export function buildRunnerRunWindowSignals({
             (restrictedRunSequence
               ? "rules.restricted_action_sequence"
               : "rules.access_window"),
-          leafPlanInstanceId: planInstanceIdForProposal({ moduleId: "runner.convert_run_window", dedupeKey: `run:${input.playerView.run?.runId ?? input.playerView.stateVersion}` }),
+          leafPlanInstanceId: planInstanceIdForProposal({
+            moduleId: "runner.convert_run_window",
+            dedupeKey: `run:${input.playerView.run?.runId ?? input.playerView.stateVersion}`,
+          }),
           semanticActionTypes: [
             ...new Set(
               windowCandidates.map((candidate) => candidate.semanticActionType),

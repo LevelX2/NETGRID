@@ -169,6 +169,24 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceSkip: "Skip",
   choiceDone: "Done",
   choicePass: "Pass",
+  choicePreventDamagePaid:
+    "{card}: pay {credits} {creditUnit} to prevent {amount} damage",
+  choicePreventDamageMaintenance:
+    "{card}: pay {credits} {creditUnit} and enter maintenance to prevent {amount} damage",
+  choiceAvoidTagTrashDraw:
+    "{card}: trash to avoid 1 tag, then draw {draw} cards",
+
+  choiceCorpHandArchiveRecovery:
+    "Pay 1 credit and put the source into maintenance: return the trashed card to HQ",
+  choicePromptCorpHandArchiveDiscard:
+    "Discard the required number of cards from HQ",
+  choicePromptCorpHandArchiveBottom:
+    "Put one face-up non-agenda from Archives at the bottom of R&D",
+  choicePromptCorpHandArchiveHq:
+    "Choose HQ cards in order to put at the bottom of R&D; choose none to pass",
+  choicePromptCorpHandArchiveRecovery:
+    "Return this trashed card to HQ for 1 credit and source maintenance?",
+
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
@@ -515,6 +533,24 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceSkip: "Überspringen",
   choiceDone: "Fertig",
   choicePass: "Passen",
+  choicePreventDamagePaid:
+    "{card}: {credits} {creditUnit} zahlen, um {amount} Schaden zu verhindern",
+  choicePreventDamageMaintenance:
+    "{card}: {credits} {creditUnit} zahlen und in Wartung gehen, um {amount} Schaden zu verhindern",
+  choiceAvoidTagTrashDraw:
+    "{card}: trashen, um 1 Tag zu vermeiden, dann {draw} Karten ziehen",
+
+  choiceCorpHandArchiveRecovery:
+    "1 Credit zahlen und Quelle in Wartung versetzen: getrashte Karte nach HQ nehmen",
+  choicePromptCorpHandArchiveDiscard:
+    "Die geforderte Anzahl Karten aus HQ abwerfen",
+  choicePromptCorpHandArchiveBottom:
+    "Eine offenliegende Nichtagenda aus dem Archiv unter R&D legen",
+  choicePromptCorpHandArchiveHq:
+    "HQ-Karten in gewählter Reihenfolge unter R&D legen; zum Passen keine auswählen",
+  choicePromptCorpHandArchiveRecovery:
+    "Diese getrashte Karte für 1 Credit und Wartung der Quelle nach HQ nehmen?",
+
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
   choicePromptRunnerDrawTax:
@@ -861,6 +897,24 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceSkip: "Passer",
   choiceDone: "Terminé",
   choicePass: "Passer",
+  choicePreventDamagePaid:
+    "{card} : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
+  choicePreventDamageMaintenance:
+    "{card} : payer {credits} {creditUnit} et entrer en maintenance pour prévenir {amount} dégâts",
+  choiceAvoidTagTrashDraw:
+    "{card} : détruire pour éviter 1 tag, puis piocher {draw} cartes",
+
+  choiceCorpHandArchiveRecovery:
+    "Payer 1 crédit et mettre la source en maintenance : reprendre la carte détruite en QG",
+  choicePromptCorpHandArchiveDiscard:
+    "Défausser le nombre requis de cartes du QG",
+  choicePromptCorpHandArchiveBottom:
+    "Mettre une carte non-projet face visible des Archives sous R&D",
+  choicePromptCorpHandArchiveHq:
+    "Choisir les cartes du QG dans l’ordre à mettre sous R&D ; ne rien choisir pour passer",
+  choicePromptCorpHandArchiveRecovery:
+    "Reprendre cette carte détruite en QG pour 1 crédit et la maintenance de la source ?",
+
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",
   choicePromptRunnerDrawTax:

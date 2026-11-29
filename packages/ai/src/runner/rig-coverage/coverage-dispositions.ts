@@ -14,6 +14,8 @@ import {
 } from "../../plans/plan-scheduler";
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
 import { runnerTerminalContestThreat } from "../../runtime/runner-terminal-contest-threat";
+import { currentRunnerBreakerRepairFacts } from "../../actions/maintenance-breaker-repair-facts";
+import { currentMaintenanceRepairEffectFacts } from "../../actions/maintenance-repair-effect-facts";
 type CoverageDispositionDomain = {
   coverageGaps: RunnerCoverageGapSignal[];
   developments: readonly {
@@ -123,6 +125,7 @@ export function applyRunnerCoverageCandidateDisposition(
     deferrals: ReturnType<typeof runnerCoverageInstallDeferrals>;
   },
   add: AddDisposition,
+  addUnknown: AddDisposition,
 ): boolean {
   const { input, candidate, domain, coverageOwnedActionIds } = params;
   const {
@@ -196,6 +199,43 @@ export function applyRunnerCoverageCandidateDisposition(
   const subtypeAction = input.legalActions.find(
     (action) => action.actionId === candidate.actionId,
   );
+  if (subtypeAction) {
+    const normalRepair = currentRunnerBreakerRepairFacts(input, subtypeAction);
+    const bundle = currentMaintenanceRepairEffectFacts(input, subtypeAction);
+    const repairedCards = normalRepair
+      ? [normalRepair.source]
+      : bundle?.targets.map(({ card }) => card);
+    if (
+      repairedCards?.length &&
+      repairedCards.every(
+        (card) =>
+          card.definitionId !== undefined &&
+          RUNNER_BREAKER_COVERAGE_ROLES.some((role) =>
+            runnerRolesCoverCoverageGap(
+              rolesForDeckDoctrineCard(card.definitionId!),
+              role,
+            ),
+          ),
+      )
+    ) {
+      if (!coverageOwnedActionIds.has(candidate.actionId)) {
+        add(
+          candidate.actionId,
+          "runner.rig_and_coverage",
+          "runner_breaker_repair_requires_funded_complete_current_coverage_route",
+        );
+      }
+      return true;
+    }
+    if (bundle && !coverageOwnedActionIds.has(candidate.actionId)) {
+      addUnknown(
+        candidate.actionId,
+        "runner.develop_board_and_hand",
+        "runner_maintenance_bundle_restoration_payoff_assessment_unknown",
+      );
+      return true;
+    }
+  }
   if (
     subtypeAction?.side === "runner" &&
     subtypeAction.type === "trigger_ability" &&

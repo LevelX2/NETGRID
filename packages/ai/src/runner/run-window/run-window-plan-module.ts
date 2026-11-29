@@ -40,7 +40,9 @@ export function runWindowModule(): PlanModule {
             : { kind: "window", id: signal.windowId },
           runWindowCandidates(context, signal).length > 0,
           signal.evidenceCode,
-          signal.rootPlanInstanceId,
+          signal.rootPlanInstanceId === signal.leafPlanInstanceId
+            ? undefined
+            : signal.rootPlanInstanceId,
         ),
       ),
     assess: (instance, context, portfolio) => {

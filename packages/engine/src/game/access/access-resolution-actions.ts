@@ -1,4 +1,5 @@
 import { parseRunIdToken } from "@netgrid/shared";
+import { startCorpAccessRecovery } from "../hidden-zone/corp-hand-archive";
 import { parseCardDefinitionIdToken } from "../choices/card-definition-id-token";
 import { delayedAgendaAccessReplacementEffect } from "./access-run-effects";
 import type {
@@ -289,9 +290,12 @@ export function resolveMercenaryCurrentAccessTrashChoice(
   }
 
   const trashedDefinitionIds: number[] = [];
+  const installedTrashedIds: string[] = [];
   for (const cardId of selectedIds) {
     const definition = host.cards.definitionFor(cardId);
     const instance = host.cards.cardInstanceFor(cardId);
+    if (instance.zone.side === "corp" && instance.zone.zone === "serverRoot")
+      installedTrashedIds.push(cardId);
     if (
       instance.zone.side === "corp" &&
       instance.zone.zone === "serverRoot" &&
@@ -315,7 +319,13 @@ export function resolveMercenaryCurrentAccessTrashChoice(
     currentAccessTrashDefinitionIds: trashedDefinitionIds.join(","),
   };
 
-  if (currentCardId && selectedIds.includes(currentCardId)) {
+  const completesCurrent =
+    !!currentCardId && selectedIds.includes(currentCardId);
+  if (
+    startCorpAccessRecovery(host.state, installedTrashedIds, completesCurrent)
+  )
+    return;
+  if (completesCurrent) {
     completeCurrentBreachAccess(host, "trashed", legalAction);
     return;
   }
@@ -816,6 +826,13 @@ export function trashAccessedCard(
   );
   recordAccessTrashConsequences(host, cardId as CardInstanceId, definition);
   consumeAccessTrashCounters(host, definition, legalAction);
+  if (
+    legalAction?.side === "runner" &&
+    sourceZone.side === "corp" &&
+    sourceZone.zone === "serverRoot" &&
+    startCorpAccessRecovery(host.state, [targetCardId], true)
+  )
+    return { handled: true, stateChanged: true, trashedCardId: targetCardId };
   if (host.state.run?.breach) {
     return {
       ...completeCurrentBreachAccess(host, "trashed", legalAction),

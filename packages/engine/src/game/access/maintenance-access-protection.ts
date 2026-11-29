@@ -10,7 +10,10 @@ import {
 } from "../state/maintenance-state";
 import { buildLegalAction } from "../turn/action-builders";
 import type { ResolvedTrashContribution } from "../../ability-engine/trash-cost-modifiers";
-import { endInstalledMaintenance } from "../../mechanics/maintenance-repair";
+import {
+  endInstalledMaintenance,
+  normalMaintenanceRepairCost,
+} from "../../mechanics/maintenance-repair";
 
 /** Bind an effect before payment; a live access or explicit conditional frame owns timing. */
 export function bindMaintenanceTrashContribution(
@@ -164,9 +167,7 @@ export function maintenanceRepairActions(state: GameState): LegalAction[] {
         !isInstalledMaintenanceSource(state, sourceId)
       )
         return [];
-      const repair = cardImplementationForDefinitionId(source.definitionId)
-        ?.maintenance?.repair;
-      if (!repair) throw new Error("maintenance_repair_contract_missing");
+      const repair = normalMaintenanceRepairCost(state, sourceId);
       if (
         state[side].clicks < repair.actions ||
         state[side].credits < repair.credits
@@ -222,8 +223,7 @@ export function executeMaintenanceAction(
   const sourceId = bound.source as CardInstanceId;
   const source = state.cardInstances[sourceId]!;
   if (action.type === "repair_card") {
-    const repair = cardImplementationForDefinitionId(source.definitionId)!
-      .maintenance!.repair;
+    const repair = normalMaintenanceRepairCost(state, sourceId);
     // Both requirements checked before either mutation, on the canonical offer.
     spendClicks(state, action.side, repair.actions);
     spendCredits(state, action.side, repair.credits);

@@ -1,0 +1,178 @@
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
+import type {
+  AiDecisionInput,
+  LegalAction,
+  VisibleCard,
+} from "@netgrid/shared";
+import { actionMatchesCurrentDecision } from "./current-legal-action";
+import { currentMaintenanceRepairEffectFacts } from "./maintenance-repair-effect-facts";
+import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+
+export function corpHandArchiveFunction(definitionId: number) {
+  const abilities = planningCardByDefinitionId(
+    definitionId,
+  )?.engine.abilities?.filter(
+    (a) =>
+      a.kind === "activated" &&
+      a.timing === "corp_main" &&
+      !a.condition &&
+      !a.limit &&
+      a.costs.length === 1 &&
+      a.costs[0]?.kind === "action" &&
+      a.costs[0].amount === 1 &&
+      a.effects.length === 1 &&
+      [
+        "corp_draw_then_discard",
+        "corp_faceup_archives_card_to_rd_bottom",
+      ].includes(a.effects[0]!.kind),
+  );
+  return abilities?.length === 1 ? abilities[0] : undefined;
+}
+function currentCorpMain(input: AiDecisionInput, action: LegalAction) {
+  return (
+    input.side === "corp" &&
+    input.playerView.activeSide === "corp" &&
+    !input.playerView.run &&
+    !input.playerView.pendingChoice &&
+    input.playerView.timingPoint === "corp_action.main" &&
+    actionMatchesCurrentDecision(input, action)
+  );
+}
+export function currentCorpHandArchiveAbility(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  if (
+    !currentCorpMain(input, action) ||
+    action.type !== "activated_card_ability"
+  )
+    return;
+  const source = input.playerView.servers
+    .flatMap((s) => s.root)
+    .find((c) => c.instanceId === action.source);
+  const a = source?.definitionId
+    ? corpHandArchiveFunction(source.definitionId)
+    : undefined;
+  if (
+    !source?.known ||
+    !source.definitionId ||
+    source.owner !== "corp" ||
+    source.controller !== "corp" ||
+    !source.rezzed ||
+    source.maintenance ||
+    !a ||
+    action.payload?.cardImplementationAbilityKey !== a.capabilityKey ||
+    action.payload.cardImplementationAbilityId !==
+      canonicalCapabilityId(source.definitionId, a.capabilityKey) ||
+    action.payload.cardImplementationAbilityTiming !== "corp_main" ||
+    action.costs.length !== 1 ||
+    action.costs[0]?.clicks !== 1 ||
+    (action.costs[0].credits ?? 0) !== 0 ||
+    Object.keys(action.costs[0]).some((k) => k !== "clicks" && k !== "credits")
+  )
+    return;
+  return {
+    source,
+    ability: a,
+    effect: a.effects[0]!,
+    cost: { clicks: 1, credits: 0 },
+  };
+}
+export function currentCorpHandArchiveRestoration(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  if (!currentCorpMain(input, action)) return;
+  const effect = currentMaintenanceRepairEffectFacts(input, action);
+  if (effect) {
+    if (effect.targets.length !== 1) return;
+    const card = effect.targets[0]!.card;
+    return card.rezzed === true &&
+      card.definitionId &&
+      corpHandArchiveFunction(card.definitionId)
+      ? {
+          target: card,
+          cost: effect.cost,
+          sourceCardInstanceId: effect.sourceCardInstanceId,
+          mode: "card_effect" as const,
+        }
+      : undefined;
+  }
+  if (
+    action.type !== "repair_card" ||
+    action.payload?.cardId !== action.source ||
+    action.costs.length !== 1 ||
+    Object.keys(action.costs[0]!).some((k) => k !== "clicks" && k !== "credits")
+  )
+    return;
+  const server = input.playerView.servers.find((s) =>
+      s.root.some((c) => c.instanceId === action.source),
+    ),
+    target = server?.root.find((c) => c.instanceId === action.source),
+    repair = target?.definitionId
+      ? planningCardByDefinitionId(target.definitionId)?.engine.maintenance
+          ?.repair
+      : undefined;
+  if (
+    !target?.known ||
+    !target.definitionId ||
+    target.owner !== "corp" ||
+    target.controller !== "corp" ||
+    target.rezzed !== true ||
+    target.maintenance !== true ||
+    !corpHandArchiveFunction(target.definitionId) ||
+    !repair ||
+    action.payload.serverId !== server!.id ||
+    action.costs[0]!.clicks !== repair.actions ||
+    (action.costs[0]!.credits ?? 0) !== repair.credits
+  )
+    return;
+  return {
+    target,
+    cost: { clicks: repair.actions, credits: repair.credits },
+    sourceCardInstanceId: target.instanceId,
+    mode: "normal_state_repair" as const,
+  };
+}
+export function corpFaceupNonAgendaArchives(
+  input: AiDecisionInput,
+): VisibleCard[] {
+  return input.playerView.own.heapOrArchives.filter(
+    (c) =>
+      c.known &&
+      c.faceup === true &&
+      c.definitionId !== undefined &&
+      c.type !== "agenda",
+  );
+}
+
+export function bindCurrentCorpHandArchiveSemantics(
+  input: AiDecisionInput,
+  candidates: readonly ActionSemanticCandidate[],
+) {
+  return candidates.map((candidate) => {
+    const action = input.legalActions.find(
+      (a) => a.actionId === candidate.actionId,
+    );
+    if (!action) return candidate;
+    const restoration = currentCorpHandArchiveRestoration(input, action),
+      active = currentCorpHandArchiveAbility(input, action);
+    if (!restoration && !active) return candidate;
+    return {
+      ...candidate,
+      ...(restoration && action.type === "repair_card"
+        ? { semanticActionType: "card_state.repair" }
+        : {}),
+      primaryProjectionStatus: "projected" as const,
+      projectionIssues: [],
+      confidence: "high" as const,
+      evidence: [
+        ...candidate.evidence,
+        "Exact current hand/archive function and full Engine payment; strategic need remains hand-owned",
+      ],
+    };
+  });
+}

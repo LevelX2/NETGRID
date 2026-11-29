@@ -1,4 +1,10 @@
 import { parseRunIdToken } from "@netgrid/shared";
+import {
+  finishCorpHandArchiveDraw,
+  resolveCorpHandArchiveChoice,
+  type CorpHandArchiveResumeHost,
+} from "../hidden-zone/corp-hand-archive";
+import { completeCurrentBreachAccess } from "../access/access-breach-lifecycle";
 import { resolveCorpArchivesRootRezChoice } from "../install/corp-archives-root-install";
 import { resolveCorpRootRezEffect } from "../run/run-rez-window";
 import type {
@@ -39,7 +45,10 @@ import {
   resumeOnPlayCardImplementationAfterTagPrevention,
 } from "../../ability-engine/card-implementation-runtime";
 import { startCorpHqCardToRdChoice } from "../hidden-zone/nonsearch-choice-handlers";
-import { resumeSuccessfulRunAccessReplacementAfterTagPrevention } from "../run/run-access-transition";
+import {
+  enterAccessFromSuccessfulRun,
+  resumeSuccessfulRunAccessReplacementAfterTagPrevention,
+} from "../run/run-access-transition";
 import { enterRunStartApproach } from "../run/run-core-execution";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
 import {
@@ -607,6 +616,20 @@ export function createPendingChoiceRuntimeHosts(
     continuation: CorpDrawContinuation,
   ): void {
     switch (continuation.kind) {
+      case "corp_hand_archive":
+        if (
+          state.corpHandArchiveSequence?.sourceId !==
+            continuation.sourceCardId ||
+          state.corpHandArchiveSequence.sourceDefinitionId !==
+            continuation.sourceDefinitionId
+        )
+          throw Error("corp_hand_archive_draw_binding_invalid");
+        finishCorpHandArchiveDraw(
+          state,
+          legalAction,
+          corpHandArchiveResumeHost(state, legalAction),
+        );
+        return;
       case "card_effect_on_play":
         resumeOnPlayCardImplementationAfterCorpDraw(
           deps.cardImplementationRuntimeDeps,
@@ -686,6 +709,27 @@ export function createPendingChoiceRuntimeHosts(
     }
   }
 
+  function corpHandArchiveResumeHost(
+    state: GameState,
+    legalAction: LegalAction,
+  ): CorpHandArchiveResumeHost {
+    return {
+      beforeAccess: () => {
+        enterAccessFromSuccessfulRun(
+          deps.runAccessTransitionHost(state),
+          legalAction,
+        );
+      },
+      afterAccessTrash: () => {
+        completeCurrentBreachAccess(
+          deps.accessFlow.accessFlowHost(state),
+          "trashed",
+          legalAction,
+        );
+      },
+    };
+  }
+
   let pendingChoiceServices:
     | Omit<PendingChoiceResolutionHost, "state">
     | undefined;
@@ -743,6 +787,13 @@ export function createPendingChoiceRuntimeHosts(
               legalAction,
               playerAction,
             ),
+          ),
+        resolveCorpHandArchiveChoice: (state, legalAction, playerAction) =>
+          resolveCorpHandArchiveChoice(
+            state,
+            legalAction,
+            playerAction,
+            corpHandArchiveResumeHost(state, legalAction),
           ),
         handleCorpZoneChoice: (state, legalAction, playerAction) =>
           deps.handleCorpZoneChoice(
