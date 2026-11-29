@@ -426,6 +426,19 @@ export function chronicleEventDetail(
       "danger",
     );
 
+  if (b("classicIndiscriminateResponseTeam") === true) {
+    if (s("interventionDecision") === "decline")
+      return { ...say("gripShuffleDeclined"), importance: "important" };
+    const count = n("runnerGripShuffledIntoStackCount");
+    const drawn = n("runnerCardsDrawnAfterGripShuffle");
+    return {
+      ...(count === undefined || drawn === undefined
+        ? say("gripShuffleResultMissing")
+        : say("gripShuffled", { count, drawn })),
+      importance: "important",
+    };
+  }
+
   const stackInstall =
     hidden === "search_stack" && s("searchDestination") === "install_program";
   if (

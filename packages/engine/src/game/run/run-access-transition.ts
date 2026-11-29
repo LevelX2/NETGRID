@@ -630,6 +630,8 @@ export function startCorpShuffleRunnerGripAfterSuccessfulRunChoice(
     choiceId: `classic_indiscriminate_response_team_${host.state.stateVersion + 1}`,
     side: "corp",
     source: `classic.indiscriminate_response_team:${sourceCardId}:${run.runId}:${host.state.stateVersion + 1}`,
+    sourceCardInstanceId: sourceCardId,
+    sourceCardDefinitionId: definition.id,
     prompt: `${definition.title}: Runner-Grip mischen?`,
     presentationKey: "shuffle_grip",
     kind: "select_option",

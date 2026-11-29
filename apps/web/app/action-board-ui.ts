@@ -4988,8 +4988,14 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(locale, "choicePromptSecurityPurgeTargets");
     case "setup_mulligan":
       return actionPresentationText(locale, "choicePromptSetupMulligan");
-    case "shuffle_grip":
-      return actionPresentationText(locale, "choicePromptShuffleGrip");
+    case "shuffle_grip": {
+      const card = publicCardTitle(
+        choice.sourceCardDefinitionId,
+        cardPresentationsById,
+      );
+      if (!card) return "[missing choice source: shuffle_grip]";
+      return actionPresentationText(locale, "choicePromptShuffleGrip", { card });
+    }
     case "start_run_redirect":
       return actionPresentationText(locale, "choicePromptStartRunRedirect");
     case "trace_base_link":

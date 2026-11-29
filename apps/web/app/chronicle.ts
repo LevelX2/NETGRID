@@ -6585,6 +6585,7 @@ export function shouldSuppressChronicleEventItem(
   )
     return true;
   if (actionType === "resolve_choice") {
+    if (payload.classicIndiscriminateResponseTeam === true) return false;
     const item = formatChronicleEvent(event, "runner");
     if (item.title.includes("eine Entscheidung beantwortet")) return true;
   }

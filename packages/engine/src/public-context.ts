@@ -631,6 +631,12 @@ export function publicContextForAction(
   }
   if (legalAction.payload?.bonusRunOnFinish === true)
     context.bonusRunOnFinish = true;
+  if (legalAction.payload?.classicIndiscriminateResponseTeam === true) {
+    const decision = legalAction.payload.interventionDecision;
+    if (decision !== "apply" && decision !== "decline")
+      throw new Error("IRT_POST_RUN_DECISION_INVALID");
+    context.interventionDecision = decision;
+  }
   if (legalAction.payload?.sourceVisibility === "redacted") {
     delete context.sourceDefinitionId;
     delete context.sourceTitle;
