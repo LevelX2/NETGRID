@@ -72,8 +72,8 @@ const variants = JSON.parse(
 const revisions = snapshot.setProject?.artifacts.filter(
   (revision) => revision.content.kind === "card",
 );
-if (!revisions || revisions.length !== 60)
-  throw Error("The complete current canonical 60-card draft is required.");
+if (!revisions?.length)
+  throw Error("The current canonical card draft is required.");
 const familyFor = (card) =>
   card.cardType === "asset"
     ? "node"
