@@ -1,6 +1,7 @@
 import {
   actionSymbolSvg,
   gridmarkSymbolSvg,
+  trashSymbolSvg,
 } from "./lib/card-rule-symbols.mjs";
 import { chromium } from "@playwright/test";
 import { mkdir, readFile } from "node:fs/promises";
@@ -271,6 +272,8 @@ function renderRuleSymbols(layout) {
           item.size,
           item.amount,
         );
+      if (item.symbol === "trash")
+        return trashSymbolSvg(item.x, item.y - item.size + 10, item.size);
       return "";
     })
     .join("");
@@ -442,6 +445,14 @@ function tokenizeRuleSegments(segments, fontSize, iconSize) {
         symbol: "gridmark",
         amount: segment.amount,
         width: gridmarkTokenWidth(segment.amount, iconSize, fontSize),
+      });
+    }
+    if (segment.type === "symbol" && segment.symbol === "trash") {
+      tokens.push({
+        kind: "symbol",
+        symbol: "trash",
+        amount: 1,
+        width: iconSize,
       });
     }
   }
