@@ -210,6 +210,31 @@ function choiceContinuation(
   choice: NonNullable<GameState["pendingChoice"]>,
   legalAction: LegalAction,
 ): NonNullable<GameState["pendingChoice"]>["continuation"] | undefined {
+  const archives = choice.continuation;
+  if (archives?.family === "corp_archives_root_install_rez") {
+    if (
+      choice.source !== "corp.archives_root_install_rez" ||
+      choice.side !== "corp" ||
+      choice.kind !== "select_option" ||
+      choice.visibility !== "private_to_side" ||
+      choice.minSelections !== 1 ||
+      choice.maxSelections !== 1 ||
+      archives.createdAtStateVersion !== choice.stateVersion ||
+      archives.originActionId !== legalAction.actionId ||
+      legalAction.type !== "activated_card_ability" ||
+      legalAction.side !== "corp" ||
+      legalAction.source !== archives.sourceCardInstanceId ||
+      legalAction.payload?.targetCardId !== archives.targetCardInstanceId ||
+      legalAction.payload?.cardImplementationAbilityKey !==
+        archives.sourceCapabilityKey ||
+      choice.sourceCardInstanceId !== archives.sourceCardInstanceId ||
+      choice.sourceCardDefinitionId !== archives.sourceCardDefinitionId
+    )
+      throw new Error(
+        "ARCHIVES_REZ_CONTINUATION_BINDING: Die Installation ist nicht an ihre Fortsetzung gebunden.",
+      );
+    return archives;
+  }
   if (choice.side === "runner") {
     const continuation = choice.continuation;
     if (

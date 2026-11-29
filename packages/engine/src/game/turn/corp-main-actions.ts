@@ -46,10 +46,7 @@ import {
   minimumPlayCostCredits,
 } from "../payment/play-cost";
 import { corpUtilityPlayClickCost } from "../play/corp-operation-resolution";
-import {
-  corpRootRezCreditOutcomeQuotePayload,
-  quoteCorpRootRezCreditOutcome,
-} from "../payment/root-rez-credit-outcome";
+import { buildCorpRootRezAction } from "./corp-root-rez-action";
 import {
   assertFortCounterExposeImplementation,
   persistentFortCounterExposeImplementation,
@@ -60,7 +57,6 @@ import {
   quoteHqShuffleRedrawZoneTransition,
 } from "../hidden-zone/corp-zone-transition-projection";
 import { quoteCorpScoreRecovery } from "../hidden-zone/corp-score-recovery-quote";
-import { quoteCorpRootRezIceInstallCosts } from "../payment/root-rez-ice-install-cost-quote";
 import { quoteCorpHostedCreditBankCycle } from "../payment/hosted-credit-bank-cycle-quote";
 import { corpScoreMandatoryDrawHorizonPayload } from "../corp/score-mandatory-draw-horizon";
 import { corpScoreCreditOutcomeQuotePayload } from "../corp/scored-agenda/score-credit-outcome";
@@ -328,37 +324,10 @@ export function buildCorpMainActions(
       mustInstance(state.cardInstances, id).rezzed
     )
       return undefined;
-    const rezQuote = quoteCorpRootRezCost(state, id);
-    if (!rezQuote.canPay) return undefined;
-    const rezAction = action(
-      state,
-      "corp",
-      "rez_card",
-      `Karte in ${serverLabel} rezzen`,
-      id,
-      rezQuote.costs.map((cost: Record<string, unknown>) => ({ ...cost })),
-      { ...rezQuote.publicPayload },
-    );
-    const creditOutcomeQuote = quoteCorpRootRezCreditOutcome(
-      state,
-      id,
-      rezAction.actionId,
-      rezQuote.finalCredits,
-    );
-    if (creditOutcomeQuote) {
-      rezAction.payload = {
-        ...(rezAction.payload ?? {}),
-        ...corpRootRezCreditOutcomeQuotePayload(creditOutcomeQuote),
-      };
-    }
-    const installCostQuote = quoteCorpRootRezIceInstallCosts(state, rezAction);
-    if (installCostQuote) {
-      rezAction.payload = {
-        ...rezAction.payload,
-        rootRezIceInstallCostQuoteJson: JSON.stringify(installCostQuote),
-      };
-    }
-    return rezAction;
+    return buildCorpRootRezAction(state, id, `Karte in ${serverLabel} rezzen`, {
+      quote: quoteCorpRootRezCost,
+      action,
+    });
   };
 
   const actions: LegalAction[] = [];

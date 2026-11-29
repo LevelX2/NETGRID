@@ -13,6 +13,7 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "install_defense_support" ||
           signal.phase === "fund_rez_reserve" ||
           signal.phase === "resolve_install_targets" ||
+          signal.phase === "resolve_archives_root_rez" ||
           signal.phase === "resolve_run_redirect" ||
           signal.phase === "resolve_rez_or_trash" ||
           signal.phase === "resolve_program_trash" ||

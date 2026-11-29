@@ -88,6 +88,8 @@ export function resolveActivatedCardImplementationAbility(
       targetRezCost: Math.floor(Number(effectPayload.targetRezCost ?? 0)),
       controller: deps.mustInstance(state.cardInstances, match.cardId)
         .controller,
+      installCorpRootFromFaceupArchives: () =>
+        deps.installCorpRootFromFaceupArchives(state, legalAction),
       effectIndexOffset: startEffectIndex,
       creditGainOrdinalOffset: continuation?.creditGainOrdinal ?? 0,
       isEffectSuspended: () =>

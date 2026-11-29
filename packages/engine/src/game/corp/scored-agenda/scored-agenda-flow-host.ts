@@ -52,12 +52,12 @@ export type ScoredAgendaFlowHost = {
     ) => void;
     addCardCounter: (
       cardId: CardInstanceId,
-      counterType: "boon" | "mark" | "remap",
+      counterType: "boon" | "mark" | "remap" | "rebuild",
       amount: number,
     ) => void;
     cardCounter: (
       cardId: CardInstanceId,
-      counterType: "boon" | "mark" | "remap",
+      counterType: "boon" | "mark" | "remap" | "rebuild",
     ) => number;
   };
   credits: {

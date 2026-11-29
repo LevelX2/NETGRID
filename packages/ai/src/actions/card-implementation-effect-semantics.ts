@@ -10,6 +10,27 @@ export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (isCanonicalCorpArchivesRootAction(candidate, action)) {
+    const quote = action.corpArchivesRootInstallQuote!;
+    return {
+      ...candidate,
+      semanticActionType: "corp.restore_root",
+      costProfile: {
+        ...candidate.costProfile,
+        creditCost:
+          candidate.costProfile.creditCost! + quote.normalInstallCredits,
+      },
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Canonical pure Archives root install with exact current Engine source/target/payment binding",
+      ],
+    };
+  }
   if (isCanonicalRunnerDrawAction(candidate, action)) {
     return {
       ...candidate,
@@ -207,5 +228,62 @@ function isCanonicalRunnerDrawAction(
         effect.kind === "draw_cards" &&
         (effect.recipient === "controller" || effect.recipient === "runner"),
     )
+  );
+}
+
+/** The source remains the agenda; the Engine quote names the separately installed card. */
+function isCanonicalCorpArchivesRootAction(
+  candidate: ActionSemanticCandidate,
+  action: LegalAction,
+): boolean {
+  const q = action.corpArchivesRootInstallQuote;
+  if (
+    !q ||
+    q.schemaVersion !== "corp-archives-root-install-v1" ||
+    action.side !== "corp" ||
+    action.type !== "activated_card_ability" ||
+    action.timingPoint !== "corp_action.main" ||
+    q.actionId !== action.actionId ||
+    q.sourceCardInstanceId !== action.source ||
+    action.payload?.cardId !== action.source ||
+    action.abilityRef?.sourceCardInstanceId !== action.source ||
+    candidate.sourceCardInstanceId !== action.source ||
+    action.abilityRef.sourceAbilityId !== candidate.abilityId ||
+    candidate.abilityBindingMethod !== "canonical_capability_id" ||
+    candidate.stateVersion !== q.expiresAtStateVersion ||
+    q.expiresAtStateVersion !== action.expiresAtStateVersion ||
+    q.targetCardInstanceId !== action.payload.targetCardId ||
+    q.targetServerId !== action.payload.serverId ||
+    q.sourceCapabilityKey !== action.payload.cardImplementationAbilityKey ||
+    !Number.isSafeInteger(q.normalInstallCredits) ||
+    q.normalInstallCredits < 0 ||
+    !Number.isSafeInteger(candidate.costProfile.creditCost) ||
+    candidate.costProfile.creditCost! < 0 ||
+    !q.normalRezCostQuote ||
+    q.normalRezCostQuote.cardId !== q.targetCardInstanceId ||
+    q.normalRezCostQuote.targetServerId !== q.targetServerId ||
+    q.normalRezCostQuote.expiresAtStateVersion !== q.expiresAtStateVersion ||
+    candidate.sourceDefinitionId === undefined
+  )
+    return false;
+  const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
+  const target = planningCardByDefinitionId(q.targetDefinitionId);
+  if (
+    card?.side !== "corp" ||
+    target?.side !== "corp" ||
+    (target.cardType !== "asset" && target.cardType !== "upgrade")
+  )
+    return false;
+  const ability = card.engine.abilities?.find(
+    (entry) =>
+      canonicalCapabilityId(card.cardDefinitionId, entry.capabilityKey) ===
+      candidate.abilityId,
+  );
+  return (
+    ability?.kind === "activated" &&
+    ability.timing === "corp_main" &&
+    ability.capabilityKey === q.sourceCapabilityKey &&
+    ability.effects.length === 1 &&
+    ability.effects[0]?.kind === "install_corp_root_from_faceup_archives"
   );
 }

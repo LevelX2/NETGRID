@@ -260,6 +260,21 @@ function contributeCorpActionDispositionForCandidate(
   const action = input.legalActions.find(
     (entry) => entry.actionId === candidate.actionId,
   );
+  if (candidate.semanticActionType === "corp.restore_root") {
+    if (
+      !domain.defenseNeeds.some(
+        (signal) =>
+          signal.kind === "generic" &&
+          signal.actionIds?.includes(candidate.actionId),
+      )
+    )
+      addUnknown(
+        candidate.actionId,
+        "corp.defend_servers",
+        "corp_archives_recovery_has_no_funded_modeled_target_value",
+      );
+    return;
+  }
   if (
     action?.side === "corp" &&
     action.type === "activated_card_ability" &&

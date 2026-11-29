@@ -4060,7 +4060,9 @@ function resolveEngineWindow(
     ) ||
     context.input.playerView.pendingChoice?.source.startsWith(
       "trace_success.hardware_wrecker:",
-    )
+    ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp.archives_root_install_rez"
   ) {
     return undefined;
   }

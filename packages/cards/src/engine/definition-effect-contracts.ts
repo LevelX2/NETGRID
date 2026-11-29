@@ -14,7 +14,17 @@ import type {
 } from "@netgrid/shared";
 import type { CardSubroutineImplementation } from "./definition-core-contracts";
 
+/** The owning activation pays its action; ordinary installation and rez costs remain due. */
+export type InstallCorpRootFromFaceupArchivesEffectImplementation = {
+  kind: "install_corp_root_from_faceup_archives";
+  allowedTypes: readonly ["asset", "upgrade"];
+  installPayment: "normal";
+  optionalRez: "normal";
+  visibility: "private_to_side";
+};
+
 export type CardEffectImplementation =
+  | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
   | GainCreditsForRunnerTrashHistoryEffectImplementation
   | AddBadPublicityEffectImplementation
