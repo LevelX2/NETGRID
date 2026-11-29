@@ -5624,7 +5624,7 @@ describe("formatChronicleEvent", () => {
     });
 
     expect(formatChronicleEvent(bodyweight, "corp").title).toBe(
-      "Der Runner hat Bodyweight™ Synthetic Blood gespielt und 5 Karten gezogen.",
+      "Der Runner hat Bodyweight™ Synthetic Blood gespielt und eine Karte gezogen.",
     );
     expect(formatChronicleEffectItems(bodyweight, "corp")).toEqual([]);
     expect(formatChronicleEvent(paid, "corp")).toMatchObject({
