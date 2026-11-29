@@ -586,10 +586,8 @@ ensure(
 const validated = validateAssignmentDecks(root, assignment);
 ensure(
   sha256(JSON.stringify(validated.snapshots)) === preflight.snapshotsHash &&
-    isDeepStrictEqual(
-      validated.snapshots,
-      read(`${report}/preflight-deck-snapshots.json`),
-    ),
+    sha256(JSON.stringify(read(`${report}/preflight-deck-snapshots.json`))) ===
+      preflight.snapshotsHash,
   "Snapshot changed",
 );
 for (const file of [
