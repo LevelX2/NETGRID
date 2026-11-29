@@ -51,11 +51,13 @@ describe("HQ prerequisite preparation shares the removal consumer's path facts",
         e.turnSerial === 27,
     )!;
     expect(successful).toBeDefined();
+    const turnSerial = input.playerView.turnSerial;
+    if (turnSerial === undefined) throw new Error("Fixture lacks current turn");
     input.eventTail = [
       {
         ...successful,
         eventId: 99999,
-        turnSerial: input.playerView.turnSerial,
+        turnSerial,
       },
     ];
     expect(assessment(input)).toBeUndefined();

@@ -63,6 +63,62 @@ function chooseOwned(input: AiDecisionInput) {
 }
 
 describe("Sperrbezirk public run windows", () => {
+  it.each(["cp-5c95-central-last-chance", "cp-5c95-last-click-preparation"])(
+    "keeps a live current-turn winning attempt ahead of future ICE preparation (%s)",
+    (name) => {
+      const input = checkpoint(name);
+      const remote = evaluateRunnerRunTargets({ input }).find(
+        (r) => r.actionId === "rs.r2",
+      )!;
+      expect(remote).toMatchObject({
+        pathPassability: "blocked_unpayable",
+        pathCost: 10,
+        knownAccessState: "known_payoff",
+      });
+      const decision = chooseOwned(input);
+      expect(decision.actionId).toBe("rs.hq");
+      expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+        rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+        selectedPlan: {
+          moduleId: "runner.pressure_central",
+          target: { id: "hq" },
+        },
+        priority: { effectiveClass: "P2", horizon: "current_turn" },
+        route: {
+          actionId: "rs.hq",
+          stateVersion: input.playerView.stateVersion,
+        },
+      });
+    },
+  );
+
+  it("does not admit a last-click ICE preparation beyond the public deadline", () => {
+    const input = checkpoint("cp-5c95-last-click-preparation");
+    chooseOwned(input);
+    const rd = residentPlanPortfolioSnapshot(input)!.instances.find(
+      (p) => p.moduleId === "runner.pressure_central" && p.target?.id === "rd",
+    )!;
+    expect(rd.phase).not.toBe("develop_payoff");
+    expect(JSON.stringify(rd.moduleState)).not.toContain(
+      '"routePreparation":"targeted_ice_trash"',
+    );
+  });
+
+  it("retains useful multi-turn ICE preparation without the imminent scoring deadline", () => {
+    const input = checkpoint("cp-5c95-last-click-preparation");
+    input.playerView.opponent.agendaPoints = 0;
+    const decision = chooseOwned(input);
+    expect(decision.actionId).toBe("rh.c1ub.c1ub.382");
+    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
+      selectedPlan: {
+        moduleId: "runner.pressure_central",
+        target: { id: "rd" },
+        phase: "develop_payoff",
+      },
+      priority: { effectiveClass: "P4", horizon: "multi_turn" },
+    });
+  });
+
   it("retains the admitted first HQ setup with a useful removal payoff", () => {
     const input = checkpoint("cp-meta-434-r8-hq-window-g27");
     const decision = chooseOwned(input);
@@ -73,7 +129,7 @@ describe("Sperrbezirk public run windows", () => {
       route: { actionId: "rs.hq", stateVersion: input.playerView.stateVersion },
     });
     expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan.evidenceCodes,
+      decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes,
     ).toContain("runner_hq_success_window_setup:292");
   });
 
