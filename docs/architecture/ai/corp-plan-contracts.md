@@ -1441,13 +1441,28 @@ Der getrennte `entryFacts`-Teil kann trotz vollständiger Preise unavailable
 sein. Er stammt vom bezahlten vorbereiteten Klon und bindet Fort-/Root-/ICE-
 Reihenfolge, öffentliche Identitäten und Counter, Rig, Pools und kanonische
 Encounteroptionen an denselben aktuellen Kopf und die StateVersion. Seine
-erste geschlossene Domäne umfasst gerezzte statische ICE mit festem ETR,
-Net-/Core-Schaden oder festem Paystop sowie zustandslose Gruppenbreaks und
-begegnungsgebundene feste Pumps. Ungerezzte Schichten, laufzeitabhängige
-Mechanik, Trace, RNG, Meat-Reaktionen, unbekannte Felder und Runstart-Sperren
-oder -Counter bleiben unavailable. Die Runstart-Zulassung verwendet die
+geschlossene V5-Domäne umfasst gerezzte statische ICE mit festem ETR,
+Net-/Core-Schaden, festem Paystop oder einer Sperre der nächsten tatsächlichen
+Begegnung sowie zustandslose Gruppenbreaks und begegnungsgebundene feste Pumps.
+Höchstens eine eigene ungerezzte ICE am Ziel gehört dazu, wenn ihre aktuelle
+feste, agenda- und lifecyclefreie Rezquote und ihre vollständigen Post-Rez-Fakten
+exakt gebunden sind. Das getrennte `current`-Profil lässt diese Schicht ungerezzt
+passieren; das konditionale `fixed_rez`-Profil bezahlt genau ihre gequoteten
+Rezcredits. Beide Profile halten getrennte Runner-Restbudgets und jeweils eigene
+aktuelle und Refill-Rahmen; ein Maximum über verschiedene eigene Rezentscheidungen ist
+kein verfügbares Budget. Mehrere ungerezzte Zielschichten, variable, agenda-
+oder lifecycleabhängige Rezpreise, andere laufzeitabhängige Mechanik, Trace,
+RNG, Meat-Reaktionen, unbekannte Felder und Runstart-Sperren oder -Counter
+bleiben unavailable. Die Runstart-Zulassung verwendet die
 normativen Lock- und Counter-Owner; es wird kein Run und keine spätere
 Action-ID erzeugt.
+
+Defense prüft Vorbereitungskosten und zusätzliche eigene Rezcredits gegen
+dieselben aktuellen Mittel und bestehenden Score-/Zentralreserven. Nur die im
+konkreten `fixed_rez`-Profil bereits bezahlte ICE-Instanz wird nicht doppelt
+reserviert. Finanzierbare Rezansprüche anderer Zentralquellen einschließlich
+der aktuellen exakten Basiscredit-Route bleiben erhalten. Der getrennte
+terminale Score-Scope behält seine bisherige engere Reservierungsregel.
 
 Die gemeinsame sichtbare Run-/Credit-Ledger-Schicht bewertet diese Fakten im
 ausdrücklichen `current`- und getrennten `next_runner_turn`-Poolmodell. Letzteres
@@ -1457,9 +1472,9 @@ zulässigen Teil-/Gruppenbreaks, Breaker-/Pumpkombinationen und Zahlungsverteilu
 der unterstützten Domäne bleiben erhalten. Allgemeine, Run-only-, Stealth-
 und andere Zweckcredits werden getrennt fortgeführt, niemals zu Trashgeld
 zusammengezählt. Ein einzelner nach Gesamtkosten bevorzugter Pfad ist kein
-Beweis maximal verbleibender allgemeiner Credits. Die Sperre der n�chsten Begegnung
-wird im selben vollst�ndigen Frontierzustand gef�hrt. Ein �bersprungenes
-ungerezzt gebliebenes ICE verbraucht sie nicht; beim n�chsten tats�chlichen
+Beweis maximal verbleibender allgemeiner Credits. Die Sperre der nächsten Begegnung
+wird im selben vollständigen Frontierzustand geführt. Ein übersprungenes
+ungerezzt gebliebenes ICE verbraucht sie nicht; beim nächsten tatsächlichen
 Encounter verhindert sie alle Breaks und endet mit genau dieser Begegnung.
 Eine am letzten ICE neu gesetzte Sperre erzeugt kein weiteres hypothetisches ICE. Nichtlethaler fester Schaden
 verbraucht nur den öffentlichen Handzähler; eine mögliche private Reaktion auf

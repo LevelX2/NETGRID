@@ -891,7 +891,9 @@ function centralRezReserveConsumedBySpend(
           Number.isSafeInteger(quote.finalCredits) &&
           ((quote.finalCredits <= input.playerView.own.credits &&
             quote.finalCredits > creditsAfterInstall) ||
-            (claimScope === undefined &&
+            // Only terminal score admission omits this funding horizon. A paid
+            // profile excludes its exact ICE above, not other central claims.
+            (claimScope?.kind !== "funded_terminal_score_admission" &&
               basicFunding.some(
                 (funding) =>
                   quote.finalCredits <=
