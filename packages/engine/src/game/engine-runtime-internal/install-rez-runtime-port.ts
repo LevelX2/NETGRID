@@ -12,6 +12,7 @@ export type InstallRezRuntimePort = {
     state: GameState,
     definition: CardDefinition,
     server: CorpServer,
+    nodeToReplace?: CardInstanceId,
   ) => boolean;
   corpRootAgendaOrNodeCapacityInServer: (
     state: GameState,

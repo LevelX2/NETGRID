@@ -68,6 +68,7 @@ export type InstallCardHost = {
     canInstallCorpRootCardInServer: (
       definition: CardDefinition,
       server: CorpServer,
+      nodeToReplace?: CardInstanceId,
     ) => boolean;
     corpRootAgendaOrNodeCapacityInServer: (server: CorpServer) => number;
     corpRootAssetIdsInServer: (server: CorpServer) => CardInstanceId[];
@@ -89,6 +90,7 @@ export type InstallCardHost = {
     trashCorpInstalledCardToArchives: (
       cardId: CardInstanceId,
       legalAction?: LegalAction,
+      visibility?: "preserve",
     ) => void;
   };
   runner: {
@@ -625,33 +627,16 @@ function installCorpCard(
     legalAction.payload?.serverId === "new_remote"
       ? host.servers.createRemote()
       : host.servers.mustServer(String(legalAction.payload?.serverId));
-  if (!host.servers.canInstallCorpRootCardInServer(definition, server)) {
-    throw new Error(
-      "In diesem Server darf diese Karte nicht im Root installiert sein.",
-    );
-  }
-  const rootCapacity =
-    host.servers.corpRootAgendaOrNodeCapacityInServer(server);
-  const replacedRootAssetIds =
-    definition.type === "agenda" &&
-    host.servers.corpRootMainCardIdsInServer(server).length >= rootCapacity
-      ? host.servers.corpRootAssetIdsInServer(server)
-      : [];
-  const replacedRootDefinitionIds = replacedRootAssetIds.map(
-    (replacedId) => host.cards.definitionFor(replacedId).id,
+  const nodeToReplace = legalAction.payload?.replacedRootCardId;
+  if (nodeToReplace !== undefined && typeof nodeToReplace !== "string")
+    throw new Error("Das gebundene Node-Ersatzziel ist ungültig.");
+  replaceCorpRootNodesForInstall(
+    host,
+    definition,
+    server,
+    legalAction,
+    nodeToReplace,
   );
-  for (const replacedId of replacedRootAssetIds) {
-    host.zones.trashCorpInstalledCardToArchives(replacedId, legalAction);
-  }
-  if (replacedRootAssetIds.length > 0) {
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      rootReplacement: "asset_to_agenda",
-      replacedRootCardIds: replacedRootAssetIds.join(","),
-      replacedRootDefinitionIds: replacedRootDefinitionIds.join(","),
-      replacedRootCardType: "asset",
-    };
-  }
   delete host.cards.mustInstance(cardId).maintenance;
   server.root.push(cardId);
   const rootRezOnInstall = host.servers.rootInstallRezzesOnInstall(definition);
@@ -758,31 +743,7 @@ export function finalizeCorpRootInstallAfterExternalPayment(
     throw new Error(
       "Eine Unique-Karte mit diesem Namen ist bereits installiert.",
     );
-  if (!host.servers.canInstallCorpRootCardInServer(definition, server))
-    throw new Error(
-      "In diesem Server darf diese Karte nicht im Root installiert sein.",
-    );
-  const rootCapacity =
-    host.servers.corpRootAgendaOrNodeCapacityInServer(server);
-  const replacedRootAssetIds =
-    definition.type === "agenda" &&
-    host.servers.corpRootMainCardIdsInServer(server).length >= rootCapacity
-      ? host.servers.corpRootAssetIdsInServer(server)
-      : [];
-  const replacedRootDefinitionIds = replacedRootAssetIds.map(
-    (replacedId) => host.cards.definitionFor(replacedId).id,
-  );
-  for (const replacedId of replacedRootAssetIds)
-    host.zones.trashCorpInstalledCardToArchives(replacedId, legalAction);
-  if (replacedRootAssetIds.length > 0) {
-    legalAction.payload = {
-      ...(legalAction.payload ?? {}),
-      rootReplacement: "asset_to_agenda",
-      replacedRootCardIds: replacedRootAssetIds.join(","),
-      replacedRootDefinitionIds: replacedRootDefinitionIds.join(","),
-      replacedRootCardType: "asset",
-    };
-  }
+  replaceCorpRootNodesForInstall(host, definition, server, legalAction);
   host.zones.removeFromAllZones(cardId);
   delete host.cards.mustInstance(cardId).maintenance;
   server.root.push(cardId);
@@ -799,6 +760,42 @@ export function finalizeCorpRootInstallAfterExternalPayment(
   host.servers.markFortActivityForRunGate(server.id, legalAction);
   host.corp.consumeEdgerunnerTempsInstallAction(legalAction);
   applyArmageddonDoomCounterInstallRolls(host, cardId, legalAction);
+}
+
+function replaceCorpRootNodesForInstall(
+  host: InstallCardHost,
+  definition: CardDefinition,
+  server: CorpServer,
+  legalAction: LegalAction,
+  nodeToReplace?: CardInstanceId,
+): void {
+  if (!host.servers.canInstallCorpRootCardInServer(definition, server, nodeToReplace))
+    throw new Error(
+      "In diesem Server darf diese Karte nicht im Root installiert sein.",
+    );
+  if (definition.type !== "agenda" && nodeToReplace === undefined) return;
+
+  const capacity = host.servers.corpRootAgendaOrNodeCapacityInServer(server);
+  const replacedNodes = nodeToReplace
+    ? [nodeToReplace]
+    : definition.type === "agenda" &&
+        host.servers.corpRootMainCardIdsInServer(server).length >= capacity
+      ? host.servers.corpRootAssetIdsInServer(server)
+      : [];
+  if (replacedNodes.length === 0) return;
+
+  const replacedRootIndices = server.root.flatMap((id, index) =>
+    replacedNodes.includes(id) ? [index] : [],
+  );
+  for (const id of replacedNodes) {
+    host.zones.trashCorpInstalledCardToArchives(id, legalAction, "preserve");
+  }
+  legalAction.payload = {
+    ...(legalAction.payload ?? {}),
+    rootReplacement: nodeToReplace ? "asset_to_asset" : "asset_to_agenda",
+    replacedRootIndices: replacedRootIndices.join(","),
+    rootReplacementSingleMainSlot: capacity === 1,
+  };
 }
 
 function appendRootRezOnInstallEffect(

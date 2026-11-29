@@ -772,10 +772,7 @@ function deriveRemoteRootTypeDeductions(
           entry.index < scoredAgenda.index &&
           entry.actionType === "install_card" &&
           installPlacementFromEvent(entry.event) === "root" &&
-          stringValue(entry.event.publicPayload.rootReplacement) ===
-            "asset_to_agenda" &&
-          stringValue(entry.event.publicPayload.replacedRootCardType) ===
-            "asset",
+          entry.event.publicPayload.rootReplacementSingleMainSlot === true,
       )
       .at(-1);
     if (!replacementInstall) continue;
@@ -803,7 +800,7 @@ function deriveRemoteRootTypeDeductions(
         scoredAgenda.event.eventId,
       ],
       basis: [
-        "public_root_replacement:asset_to_agenda",
+        "public_root_replacement:single_main_slot",
         `public_scored_agenda:${scoredAgenda.event.eventId}`,
         "no_later_remote_root_mutation:true",
         `current_unknown_root_count:${unknownRootCount}`,
@@ -1715,45 +1712,31 @@ function positionInvalidatesKey(
   return false;
 }
 
-/** A public asset replacement removes assets and appends an unknown agenda. */
+/** Keep observations aligned with the public positions removed during installation. */
 function reconcileObservedRootReplacement(
   memory: Map<string, KnownPositionMemory>,
   event: BeliefEventClassification,
   eventsById: Map<MatchEventId, PublicGameEvent>,
 ): void {
-  const raw = eventsById.get(event.eventId);
+  const indices = eventsById.get(event.eventId)?.publicPayload.replacedRootIndices;
   if (
     event.family !== "install" ||
     !event.serverId ||
-    raw?.publicPayload.rootReplacement !== "asset_to_agenda" ||
-    raw.publicPayload.replacedRootCardType !== "asset"
+    typeof indices !== "string" ||
+    !/^\d+(?:,\d+)*$/u.test(indices)
   )
     return;
-  const roots = new Map(
-    [...memory.values()]
-      .filter(
-        (entry) =>
-          entry.zone === event.serverId && /^root:\d+$/.test(entry.positionKey),
-      )
-      .map((entry) => [Number(entry.positionKey.slice(5)), entry]),
+
+  const removed = indices.split(",").map(Number);
+  const roots = [...memory.entries()].filter(
+    ([, entry]) =>
+      entry.zone === event.serverId && /^root:\d+$/u.test(entry.positionKey),
   );
-  for (const entry of roots.values())
-    memory.delete(`${entry.zone}:${entry.positionKey}`);
-  for (const [index, entry] of roots) {
-    if (planningCardFactsByDefinitionId(entry.definitionId)?.type === "asset") continue;
-    let removedBefore = 0;
-    let prefixKnown = true;
-    for (let lower = 0; lower < index; lower++) {
-      const lowerEntry = roots.get(lower);
-      if (!lowerEntry) {
-        prefixKnown = false;
-        break;
-      }
-      if (planningCardFactsByDefinitionId(lowerEntry.definitionId)?.type === "asset")
-        removedBefore++;
-    }
-    // An unobserved lower slot could contain another removed asset.
-    if (!prefixKnown) continue;
+  for (const [key] of roots) memory.delete(key);
+  for (const [, entry] of roots) {
+    const index = Number(entry.positionKey.slice(5));
+    if (removed.includes(index)) continue;
+    const removedBefore = removed.filter((position) => position < index).length;
     const positionKey = `root:${index - removedBefore}`;
     memory.set(`${entry.zone}:${positionKey}`, { ...entry, positionKey });
   }

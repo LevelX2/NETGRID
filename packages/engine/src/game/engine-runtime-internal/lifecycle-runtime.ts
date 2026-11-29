@@ -404,11 +404,17 @@ export function createLifecycleRuntime(
     state: GameState,
     cardId: CardInstanceId,
     legalAction?: LegalAction,
+    visibility?: "preserve",
   ): void {
     for (const hostedId of deps.hostedCardsOn(state, cardId)) {
       const hostedInstance = deps.mustInstance(state.cardInstances, hostedId);
       if (hostedInstance.owner === "corp")
-        trashCorpInstalledCardToArchives(state, hostedId, legalAction);
+        trashCorpInstalledCardToArchives(
+          state,
+          hostedId,
+          legalAction,
+          visibility,
+        );
     }
     const instance = deps.mustInstance(state.cardInstances, cardId);
     const definition = deps.definitionFor(state, cardId);
@@ -425,12 +431,13 @@ export function createLifecycleRuntime(
       );
     const { hostedOn: _hostedOn, ...withoutHost } = instance;
     void _hostedOn;
+    const faceup = visibility === "preserve" ? instance.faceup : true;
     deps.removeFromAllZones(state, cardId);
     state.corp.archives.push(cardId);
     state.cardInstances[cardId] = {
       ...deps.withoutVariableIceState(withoutHost),
-      faceup: true,
-      rezzed: true,
+      faceup,
+      rezzed: faceup,
       zone: { side: "corp", zone: "archives" },
     };
     deps.clearCardCounters(state, cardId);

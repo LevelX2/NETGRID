@@ -55,8 +55,9 @@ Action-Identität, Replay oder StateHash zu verändern.
 Servergebundene Installationsaktionen verwenden in allen drei Sprachen
 dieselbe strukturierte Zielprojektion: `serverId`, `placement` und gegebenenfalls
 `rootReplacement`. Kartenmenü und lokalisierte Aktionsbuttons unterscheiden
-ICE-Schutz, Root-Installation, Asset-Ersetzung und neues Remote ausdrücklich.
-Ein allgemeines „Install“ darf diese vorhandenen Zielangaben nicht ersetzen.
+ICE-Schutz, Root-Installation, Node-Ersetzung und neues Remote ausdrücklich.
+Bei mehreren ersetzbaren Nodes steht die gewählte Karte mit ihrer Position in der
+Installationsreihenfolge im Aktionslabel.
 Die Regression umfasst ICE, Agendas, Nodes/Assets und Upgrades; serverfreie
 Runner- und Host-Installationen behalten ihre eigenen Präsentationsverträge.
 
