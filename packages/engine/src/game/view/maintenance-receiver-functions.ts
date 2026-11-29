@@ -9,6 +9,11 @@ import { fortIceSwapPrerequisites } from "../run/fort-ice-swap-prerequisites";
 import { definitionFor } from "../state/card-server-lookup";
 import { maintenanceIceSupportFunction } from "./maintenance-ice-support-function";
 import {
+  closedEncounterStrengthResponse,
+  sameEncounterStrengthResponse,
+} from "../../ability-engine/encounter-strength-response-definition";
+import { activatedAbilityBindingForLegalAction } from "../../ability-engine/card-capability-binding";
+import {
   creditLifecycle,
   unchangedMaintenancePreparationRunWindow,
 } from "./maintenance-matching-access-proof";
@@ -36,6 +41,40 @@ export function maintenanceReceiverFunctions(
       currentActions,
     );
     if (iceSupport) return { ...base, ...iceSupport };
+    const response = closedEncounterStrengthResponse(impl);
+    if (response) {
+      const actions = currentActions.filter(
+        (action) =>
+          action.source === id && action.type === "activated_card_ability",
+      );
+      for (const action of actions) {
+        const binding = activatedAbilityBindingForLegalAction(
+          definitionFor(state, id),
+          action,
+        );
+        if (
+          !base.active ||
+          action.side !== "corp" ||
+          action.expiresAtStateVersion !== state.stateVersion ||
+          action.timingPoint !== state.timingPoint ||
+          action.payload?.cardImplementationAbilityId !==
+            binding.sourceAbilityId ||
+          action.payload.cardImplementationAbilityKey !==
+            binding.capabilityKey ||
+          action.abilityRef?.sourceCardInstanceId !== id ||
+          action.abilityRef.sourceAbilityId !== binding.sourceAbilityId ||
+          !sameEncounterStrengthResponse(response, binding.ability)
+        )
+          throw Error(
+            "maintenance_receiver_encounter_response_binding_invalid",
+          );
+      }
+      return {
+        ...base,
+        kind: "encounter_ice_strength_response" as const,
+        actionIds: actions.map((action) => action.actionId),
+      };
+    }
     if (
       impl?.lifecycle &&
       creditLifecycle(impl.lifecycle) &&

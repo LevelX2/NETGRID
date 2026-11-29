@@ -12,6 +12,10 @@ import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { validateEncounterIceStrengthAction } from "../../ability-engine/encounter-ice-strength";
+import {
+  closedEncounterStrengthResponse,
+  sameEncounterStrengthResponse,
+} from "../../ability-engine/encounter-strength-response-definition";
 import { projectCurrentActivatedAbilityForQuote } from "../legal-actions";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
 import { visibleCorpCard } from "./card-view";
@@ -111,15 +115,6 @@ function closed(value: object, keys: readonly string[]): boolean {
   return Object.keys(value).every((key) => keys.includes(key));
 }
 
-function mechanicalAbilityJson(value: object): string {
-  // The projected action label is presentation; all mechanical fields remain exact.
-  return JSON.stringify(
-    Object.fromEntries(
-      Object.entries(value).filter(([key]) => key !== "label"),
-    ),
-  );
-}
-
 function currentEncounterStrengthQuote(
   state: GameState,
   ice: VisibleCard,
@@ -175,56 +170,10 @@ function currentEncounterStrengthQuote(
   const implementation = cardImplementationForDefinitionId(
     source.definitionId,
   )!;
-  const effect = ability.effects[0];
+  const response = closedEncounterStrengthResponse(implementation);
   if (
-    !closed(implementation, ["cardDefinitionId", "unique", "abilities"]) ||
-    implementation.abilities?.length !== 1 ||
-    mechanicalAbilityJson(implementation.abilities[0]!) !==
-      mechanicalAbilityJson(ability) ||
-    (implementation.unique &&
-      (!closed(implementation.unique, ["kind", "controller"]) ||
-        implementation.unique.kind !== "unique_by_title" ||
-        implementation.unique.controller !== "corp")) ||
-    !closed(ability, [
-      "capabilityKey",
-      "addressability",
-      "kind",
-      "timing",
-      "costs",
-      "effects",
-      "label",
-      ...(protection ? ["condition"] : []),
-    ]) ||
-    ability.kind !== "activated" ||
-    ability.timing !== "corp_encounter" ||
-    ability.effects.length !== 1 ||
-    !effect ||
-    !closed(
-      effect,
-      protection
-        ? ["kind", "target", "expires", "visibility"]
-        : ["kind", "target", "amount", "expires", "visibility"],
-    ) ||
-    (effect.kind !== "add_current_encounter_ice_strength" &&
-      effect.kind !== "ignore_runner_ice_strength_reductions") ||
-    (protection &&
-      (ability.condition?.kind !== "current_encounter_start_for_source" ||
-        !closed(ability.condition, ["kind"]))) ||
-    effect.target !== "encountered_ice_on_source_fort" ||
-    effect.expires !== "encounter_end" ||
-    effect.visibility !== "public" ||
-    (effect.kind === "add_current_encounter_ice_strength" &&
-      (!Number.isSafeInteger(effect.amount) || effect.amount <= 0)) ||
-    ability.costs.filter(
-      (cost) => cost.kind === "trash_source" && cost.amount === 1,
-    ).length !== 1 ||
-    ability.costs.some(
-      (cost) =>
-        !closed(cost, ["kind", "amount"]) ||
-        !["credit", "trash_source"].includes(cost.kind) ||
-        !Number.isSafeInteger(cost.amount) ||
-        cost.amount < 0,
-    ) ||
+    !response ||
+    !sameEncounterStrengthResponse(response, ability) ||
     ability.costs.reduce(
       (sum, cost) => sum + (cost.kind === "credit" ? cost.amount : 0),
       0,

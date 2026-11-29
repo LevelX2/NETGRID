@@ -1564,6 +1564,13 @@ Diese aktuellen Fakten kommen vom ursprünglichen Board und den tatsächlichen
 Angeboten; der getrennte bezahlte Zugriffsschutzklon erweitert sie nicht um
 hypothetische Aktionen. Zusätzliche unmodellierte Mechanik bleibt `unknown`.
 
+Reine aktuelle Encounter-Stärkereaktionen verwenden dieselbe geschlossene
+Definitionsprüfung wie die vorhandene Defense-Quote. Nur echte angebotene
+Aktivierungen und ihre gebundene Defense-Route liefern einen aktuellen Zweck.
+Außerhalb des Fensters darf der aktuelle Schutzkopf aufgeschoben werden;
+künftige Begegnungen und Stärkesenkungen bleiben unbekannt. Bereits bezahlte
+Wirkungen behalten ihre normale Encounterbindung nach dem Selbsttrash.
+
 Fehlt bei einer ausschließlich geschlossenen Tauschfunktion eine aktuelle
 nutzbare Voraussetzung und existiert kein gebundener Setup-Support am Fort,
 darf genau der gegenwärtige Kopf `deferred`/`explicitly_nonproductive` sein.
