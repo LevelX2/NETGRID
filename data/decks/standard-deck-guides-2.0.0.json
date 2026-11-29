@@ -443,9 +443,9 @@
     },
     {
       "standardDeckId": "standard_classic_corp_superserum_control_grid_2026_07_01",
-      "sourceDeckVersion": "1.2.0",
-      "sourceDeckHash": "standard-deck:82083cc5",
-      "sourceAnalysisHash": "deck-analysis:ee2c39f8",
+      "sourceDeckVersion": "1.3.0",
+      "sourceDeckHash": "standard-deck:acbdcf91",
+      "sourceAnalysisHash": "deck-analysis:0a180ac0",
       "reviewedAt": "2026-11-29",
       "analysis": {
         "primaryStrategyIds": [
@@ -460,21 +460,21 @@
         ],
         "reviewStatus": "observe"
       },
-      "sourceAnalysisInputHash": "deck-analysis-input:358b257f",
+      "sourceAnalysisInputHash": "deck-analysis-input:8717c538",
       "contentByLocale": {
         "en": {
           "summary": "Sperrbezirk (Restricted Area) scores agendas behind affordable protection and redirects runs into prepared, rezzed ICE. Indiscriminate Response Team and City Surveillance add a linked control package: the Runner pays for the redrawn grip or takes tags.",
-          "deckIdea": "Establish income and lasting run stoppers first. A protected scoring remote also becomes the destination for Entrapment, Trapdoor and Vortex. Baskerville, Deadeye or Bolter Swarm make the extra encounter costly. After a successful run, Response Team redraws the Runner grip; City Surveillance demands one credit or one tag for each card. Convert the credit drain into a scoring window and actual tags into Badtimes or Shock Treatment. Noisy discounts provide additional savings.",
+          "deckIdea": "Establish income and lasting run stoppers first. A protected scoring remote also becomes the destination for Entrapment, Trapdoor and Vortex. Baskerville, Deadeye or Bolter Swarm make the extra encounter costly. After a successful run, Response Team redraws the Runner grip; City Surveillance demands one credit or one tag for each card. Convert the credit drain into a scoring window and actual tags into Badtimes or Shock Treatment. Noisy discounts provide additional savings. Scoring Priority Requisition rezzes an already installed ICE at no cost. Data Fort Reclamation prepares a new remote with HQ cards and ten temporary credits restricted to its installation and rez sequence.",
           "gamePlan": {
             "opening": "Look for Night Shift or BBS Whispering Campaign and an affordable lasting stopper such as Data Wall 2.0 or Wall of Static. Keeper provides a code-gate stop for four credits. Protect HQ and R&D according to the threat. Accounts Receivable needs five credits up front. Hands consisting of deflectors, expensive sentries and specialist cards develop too slowly.",
-            "midgame": "Install a threatening destination ICE in the scoring remote and rez it in a legal window before relying on a redirect. Deflectors lead to the outermost rezzed ICE; without one, the Runner reaches the server behind its ICE. Reserve another two credits for Entrapment or Vortex. Establish City Surveillance and Response Team while retaining the money to protect them and score.",
+            "midgame": "Install a threatening destination ICE in the scoring remote and rez it in a legal window before relying on a redirect. Deflectors lead to the outermost rezzed ICE; without one, the Runner reaches the server behind its ICE. Reserve another two credits for Entrapment or Vortex. Establish City Surveillance and Response Team while retaining the money to protect them and score. Prefer Baskerville or Bolter Swarm for Priority Requisition. Retain suitable installable HQ cards for Data Fort Reclamation: up to four can form the new remote and may be rezzed during that sequence.",
             "endgame": "Score when defense, advancement and redirect reserves fit together. Scored Data Fort Remapping can end one run. Badtimes costs four credits. Play it only against a tagged Runner with a real MU shortfall. Shock Treatment requires four tags when accessed. The tag package supports agenda scoring; the Runner can choose to pay City Surveillance."
           },
           "keyCards": [
             {
-              "cardId": 6,
-              "title": "Superserum",
-              "role": "Three copies of a 3/2 agenda: scoring removes Virus counters and prevents the next two. It produces neither tags nor income."
+              "cardId": 424,
+              "title": "Priority Requisition",
+              "role": "A 5/3 agenda: when scored, you may rez an installed ICE at no cost. This prepares expensive redirect destinations without spending the credit reserve."
             },
             {
               "cardId": 14,
@@ -510,28 +510,31 @@
             "Puzzle is a temporary stop. Reclamation Project can recover it later; like the large Corporate Shuffle draw, this costs two actions.",
             "London City Grid taxes Noisy breakers only at its fort. Self-Destruct sacrifices the other cards at its remote; compare the damage with the defense you would lose.",
             "Bolter Swarm deals four net damage and prohibits breaking during the immediately following ICE encounter if that subroutine resolves. An intervening deflector consumes that next encounter.",
-            "Sterdroid costs three credits and trashes itself: strength 4 becomes 8 until turn end, while Deadeye stays at 0. The target ICE may be in another fort."
+            "Sterdroid costs three credits and trashes itself: strength 4 becomes 8 until turn end, while Deadeye stays at 0. The target ICE may be in another fort.",
+            "Data Fort Reclamation is a 4/2 agenda. Its ten credits apply only to installing up to four HQ cards in the new remote and rezzing them during that sequence. Return unspent credits to the bank.",
+            "Superserum remains as a single 3/2 agenda with Virus defense. The other agendas support run control, draw, defensive setup or the Theorem Proof access and MU line."
           ],
           "weaknesses": [
             "Only 15 ICE must cover centrals, the scoring remote and important assets. An unprepared deflector and Brain Drain dice rolls do not provide a reliable run stop.",
             "City Surveillance and Response Team need to be established together and can be trashed on access. A paying Runner need not take tags; four tags for Shock Treatment are not guaranteed.",
             "Baskerville and Bolter Swarm remain expensive without Noisy use. Sterdroid, traces and redirects compete with agenda scoring for the same credits.",
-            "Scoring Unlisted Research Lab increases mandatory draw. Watch HQ capacity and remaining R&D with Corporate Shuffle; several specialist cards in hand can delay setup."
+            "Scoring Unlisted Research Lab increases mandatory draw. Watch HQ capacity and remaining R&D with Corporate Shuffle; several specialist cards in hand can delay setup.",
+            "The two setup agendas need four or five advancement counters. They improve further development after scoring; the initial affordable protection still needs to be funded first."
           ]
         },
         "de": {
           "summary": "Sperrbezirk wertet Agenden hinter bezahlbarem Schutz und lenkt Runs auf vorbereitete, gerezzte ICE um. Indiscriminate Response Team und City Surveillance ergänzen den Plan: Der Runner bezahlt für seine neu gezogene Hand oder nimmt Tags.",
-          "deckIdea": "Baue zuerst Einkommen und dauerhafte Run-Stopper auf. Ein geschützter Wertungs-Remote dient zugleich als Ziel für Entrapment, Trapdoor und Vortex. Baskerville, Deadeye oder Bolter Swarm machen die zusätzliche Begegnung unangenehm. Nach erfolgreichen Runs lässt das Response Team die Runnerhand neu ziehen; City Surveillance verlangt für jede Karte einen Credit oder einen Tag. Nutze den Geldverlust für ein Scorefenster und tatsächlich vorhandene Tags für Badtimes oder Shock Treatment. Noisy-Rabatte sind eine zusätzliche Ersparnis.",
+          "deckIdea": "Baue zuerst Einkommen und dauerhafte Run-Stopper auf. Ein geschützter Wertungs-Remote dient zugleich als Ziel für Entrapment, Trapdoor und Vortex. Baskerville, Deadeye oder Bolter Swarm machen die zusätzliche Begegnung unangenehm. Nach erfolgreichen Runs lässt das Response Team die Runnerhand neu ziehen; City Surveillance verlangt für jede Karte einen Credit oder einen Tag. Nutze den Geldverlust für ein Scorefenster und tatsächlich vorhandene Tags für Badtimes oder Shock Treatment. Noisy-Rabatte sind eine zusätzliche Ersparnis. Priority Requisition rezzt beim Werten ein bereits installiertes ICE kostenlos. Data Fort Reclamation bereitet einen neuen Remote mit Karten aus HQ und einem auf diese Installations-/Rezfolge begrenzten Vorrat von zehn Credits vor.",
           "gamePlan": {
             "opening": "Suche Night Shift oder BBS Whispering Campaign und einen günstigen dauerhaften Stopp wie Data Wall 2.0 oder Wall of Static. Keeper liefert für vier Credits einen Code-Gate-Stopp. Sichere HQ und R&D passend zur Bedrohung. Accounts Receivable benötigt fünf Credits Vorleistung. Reine Hände aus Umleitern, teuren Sentries und Spezialkarten bauen zu langsam auf.",
-            "midgame": "Installiere ein unangenehmes Ziel-ICE im Wertungs-Remote und rezze es im zulässigen Fenster, bevor du auf eine Umleitung dorthin vertraust. Die Umleiter führen zum äußersten gerezzten ICE; ohne gerezztes Ziel gelangt der Runner hinter die ICE zum Server. Halte für Entrapment und Vortex zusätzlich zwei Credits bereit. Baue City Surveillance und Response Team auf, wenn ihr Schutz und das nächste Wertungsfenster finanziert bleiben.",
+            "midgame": "Installiere ein unangenehmes Ziel-ICE im Wertungs-Remote und rezze es im zulässigen Fenster, bevor du auf eine Umleitung dorthin vertraust. Die Umleiter führen zum äußersten gerezzten ICE; ohne gerezztes Ziel gelangt der Runner hinter die ICE zum Server. Halte für Entrapment und Vortex zusätzlich zwei Credits bereit. Baue City Surveillance und Response Team auf, wenn ihr Schutz und das nächste Wertungsfenster finanziert bleiben. Nutze Priority Requisition möglichst für Baskerville oder Bolter Swarm. Halte für Data Fort Reclamation geeignete installierbare Karten in HQ bereit; bis zu vier davon können den neuen Remote bilden und währenddessen gerezzt werden.",
             "endgame": "Werte Agenden, sobald Verteidigung, Entwicklungskosten und Umleitungsreserve zusammenpassen. Data Fort Remapping kann nach der Wertung einmal einen Run beenden. Badtimes kostet vier Credits. Nutze es nur gegen einen getaggten Runner mit echtem MU-Überhang. Shock Treatment braucht vier Tags beim Zugriff. Die Taglinie ergänzt das Werten; der Runner kann City Surveillance auch bezahlen."
           },
           "keyCards": [
             {
-              "cardId": 6,
-              "title": "Superserum",
-              "role": "Dreifache 3/2-Agenda: Beim Werten verschwinden Virusmarker; die nächsten zwei werden verhindert. Sie erzeugt weder Tags noch Einkommen."
+              "cardId": 424,
+              "title": "Priority Requisition",
+              "role": "5/3-Agenda: Beim Werten darfst du ein installiertes ICE kostenlos rezzen. Das bereitet teure Umleitungsziele vor, ohne die Creditreserve aufzubrauchen."
             },
             {
               "cardId": 14,
@@ -567,13 +570,16 @@
             "Puzzle ist ein temporärer Stopp. Reclamation Project kann es später zurückholen; der große Draw durch Corporate Shuffle kostet ebenso zwei Aktionen.",
             "London City Grid besteuert Noisy-Breaker nur an seinem Fort. Self-Destruct opfert die übrigen Karten seines Remotes; rechne den Verteidigungsverlust gegen den Zugriffsschaden.",
             "Bolter Swarm verursacht vier Netzschaden und macht die unmittelbar nächste ICE-Begegnung unbrechbar, wenn die entsprechende Subroutine aufgelöst wird. Ein Umleiter dazwischen verbraucht diese nächste Begegnung.",
-            "Sterdroid kostet drei Credits und sich selbst: Stärke 4 wird bis Zugende zu 8, Deadeyes Stärke 0 bleibt 0. Das Ziel-ICE darf in einem anderen Fort liegen."
+            "Sterdroid kostet drei Credits und sich selbst: Stärke 4 wird bis Zugende zu 8, Deadeyes Stärke 0 bleibt 0. Das Ziel-ICE darf in einem anderen Fort liegen.",
+            "Data Fort Reclamation ist eine 4/2-Agenda. Ihre zehn Credits gelten ausschließlich für die Installation von bis zu vier HQ-Karten im neuen Remote und deren Rez während dieser Folge. Nicht verbrauchte Credits gehen zurück an die Bank.",
+            "Superserum bleibt als einzelne 3/2-Agenda mit Virusabwehr enthalten. Die übrigen Agenden unterstützen Run-Kontrolle, Nachschub, Verteidigungsaufbau oder die Zugriffs- und MU-Linie von Theorem Proof."
           ],
           "weaknesses": [
             "Nur 15 ICE müssen Zentralen, Wertungs-Remote und wichtige Assets schützen. Ein unvorbereiteter Umleiter und Brain Drains Würfelwurf ersetzen keinen zuverlässigen Run-Stopp.",
             "City Surveillance und Response Team müssen gemeinsam aufgebaut werden und können beim Zugriff getrasht werden. Ein zahlender Runner muss keine Tags akzeptieren; vier Tags für Shock Treatment sind kein sicherer Ablauf.",
             "Baskerville und Bolter Swarm bleiben ohne Noisy teuer. Sterdroid, Traces und Umleitungen konkurrieren mit Agendawertung um dieselbe Creditreserve.",
-            "Unlisted Research Lab erhöht nach der Wertung den Pflichtdraw. Achte mit Corporate Shuffle auf HQ-Kapazität und das verbleibende R&D; mehrere Spezialkarten auf der Hand können den Aufbau bremsen."
+            "Unlisted Research Lab erhöht nach der Wertung den Pflichtdraw. Achte mit Corporate Shuffle auf HQ-Kapazität und das verbleibende R&D; mehrere Spezialkarten auf der Hand können den Aufbau bremsen.",
+            "Die beiden Aufbauagenden brauchen vier beziehungsweise fünf Entwicklungsmarker. Sie verbessern den weiteren Ausbau nach der Wertung; den ersten bezahlbaren Schutz musst du vorher finanzieren."
           ]
         }
       }
