@@ -32,7 +32,7 @@ export class StudioController {
     this.onChange = onChange;
     const directory = path.join(this.repository, "tools/set-design-studio/src");
     this.environmentSources = readdirSync(directory)
-      .filter((name) => name.endsWith(".ts"))
+      .filter((name) => name.endsWith(".ts") || name.endsWith(".mjs"))
       .sort()
       .map((name) => ({
         path: `tools/set-design-studio/src/${name}`,
@@ -106,10 +106,14 @@ export class StudioController {
               "Zeitfenster des Agentenauftrags überschritten.",
             ),
           ),
-        task.roleId === "set-reviewer" &&
+        (task.roleId === "set-reviewer" &&
           (task.workflow?.kind === "review" ||
             task.workflow?.kind === "final_review") &&
-          task.workflow.targetIds.length === 0
+          task.workflow.targetIds.length === 0) ||
+          (["balance-reviewer", "rules-editor"].includes(task.roleId) &&
+            task.workflow?.kind === "review" &&
+            task.workflow.targetIds.length === 1 &&
+            task.workflow.targetIds[0] === "set-rules")
           ? 45 * 60000
           : 15 * 60000,
       );

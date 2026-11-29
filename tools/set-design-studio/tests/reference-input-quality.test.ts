@@ -423,6 +423,69 @@ function acceptClaim(
   f.finish(claim, value);
 }
 
+test("Mehrere Fachoriginale teilen vollständige Auswahlmetadaten und rekonstruieren jeden gespeicherten Input exakt", (t) => {
+  const f = fixture(t);
+  const balance = f.enqueue(
+    "balance-reviewer",
+    [],
+    "Prüfe Old ICE A im ganzen Set.",
+  );
+  const rules = f.enqueue(
+    "rules-editor",
+    [],
+    "Prüfe den vollständigen Regelbestand.",
+  );
+  const first = f.store.claim({})!;
+  const second = f.store.claim({})!;
+  assert.deepEqual(
+    new Set([first.task.id, second.task.id]),
+    new Set([balance.id, rules.id]),
+  );
+  assert.notDeepEqual(
+    first.input.referenceCardSelection,
+    second.input.referenceCardSelection,
+  );
+  const originals = [first, second].map((claim) => ({
+    claim,
+    bytes: (
+      f.store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+        .get(claim.task.id) as { value: string }
+    ).value,
+  }));
+  f.finish(first);
+  f.finish(second);
+  const acceptance = f.store.claim({})!;
+  assert.deepEqual(
+    new Set(acceptance.task.reviewOf),
+    new Set([balance.id, rules.id]),
+  );
+  for (const { claim, bytes } of originals) {
+    const target = acceptance.input.reviewEvidence!.targets.find(
+      (target) => target.taskId === claim.task.id,
+    )!;
+    assert.equal(target.sources.referenceCardSelection!.kind, "record");
+    assert.equal(
+      JSON.stringify(
+        resolveReviewEvidence(
+          acceptance.input as unknown as Record<string, unknown>,
+          acceptance.input.reviewEvidence!,
+          claim.task.id,
+        ),
+      ),
+      bytes,
+    );
+    assert.equal(
+      (
+        f.store.db
+          .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+          .get(claim.task.id) as { value: string }
+      ).value,
+      bytes,
+    );
+  }
+});
+
 test("Globale Leistungsabnahme überlagert ihren Originalbestand nicht mit einem parallelen fremden Entwurf", (t) => {
   const f = fixture(t);
   const task = f.enqueue(
@@ -998,18 +1061,24 @@ test("Abnahme rekonstruiert exakte alte Packs und Inspirationskörper; gleiche F
   );
   const targets = review.input.reviewEvidence!.targets;
   const refs = targets.map((target) => target.sources.referenceCardFacts!);
-  assert.ok(refs.every((ref) => ref.kind === "object"));
-  if (refs[0]!.kind !== "object" || refs[1]!.kind !== "object")
+  assert.ok(refs.every((ref) => ref.kind === "table"));
+  if (refs[0]!.kind !== "table" || refs[1]!.kind !== "table")
     throw new Error("Factreferenz fehlt.");
   assert.equal(refs[0]!.hash, refs[1]!.hash);
-  assert.deepEqual(
-    review.input.reviewEvidence!.objects[refs[0]!.hash],
-    first.input.referenceCardFacts,
-  );
   const exactFacts = JSON.stringify(first.input.referenceCardFacts);
+  const table = review.input.reviewEvidence!.objects[refs[0]!.hash] as {
+    arrayHash: string;
+    rows: unknown[][];
+  };
+  assert.equal(table.arrayHash, hash(exactFacts));
+  assert.equal(table.rows.length, first.input.referenceCardFacts!.length);
+  assert.ok(
+    Buffer.byteLength(JSON.stringify(table)) < Buffer.byteLength(exactFacts),
+  );
   assert.equal(
     Object.values(review.input.reviewEvidence!.objects).filter(
-      (value) => JSON.stringify(value) === exactFacts,
+      (value) =>
+        (value as { arrayHash?: string })?.arrayHash === hash(exactFacts),
     ).length,
     1,
   );

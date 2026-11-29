@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 import type { AgentAdapter, AgentInput, WorkerOutput } from "../src/adapter.ts";
+import { WorkerFailure } from "../src/adapter.ts";
 import type {
   Command,
   Role,
@@ -414,6 +415,338 @@ class FakeTeam implements AgentAdapter {
     return { result: this.change?.(input, output) ?? output, usage };
   }
 }
+
+async function returnedFourTaskPlan(t: TestContext, withLead = true) {
+  const setup = fixture(t);
+  const { store } = setup;
+  command(store, "start_project");
+  const team = new FakeTeam();
+  for (
+    let i = 0;
+    i < 30 && store.snapshot().setProject!.action !== "planning";
+    i++
+  ) {
+    store.advanceProject();
+    if (store.snapshot().setProject!.action === "planning") break;
+    const claim = store.claim({ fixture: "before-returned-plan" });
+    if (!claim) continue;
+    const output = await team.execute(
+      claim.input,
+      claim.task.sessionId,
+      {
+        session: (id) =>
+          store.updateWorker(
+            claim.task.id,
+            claim.task.attemptToken!,
+            "session",
+            id,
+          ),
+      },
+      new AbortController().signal,
+    );
+    store.finish(claim.task.id, claim.task.attemptToken!, output);
+  }
+  let author = store.claim({ fixture: "returned-plan" })!;
+  assert.equal(author.input.project!.taskKind, "planning");
+  const reason =
+    "Genau vier Aufgaben, volle Kriterien; den vollständigen Plan auf höchstens 8000 Zeichen verdichten.";
+  if (withLead) {
+    store.fail(
+      author.task.id,
+      author.task.attemptToken!,
+      new StudioError(
+        "AGENT_STREAM_ERROR",
+        "Unvollständige erste SDK-Antwort.",
+        502,
+      ),
+    );
+    command(store, "retry", { taskId: author.task.id, leadReason: reason });
+    author = store.claim({ fixture: "returned-plan-lead" })!;
+  }
+  const execute = (claim: NonNullable<ReturnType<StudioStore["claim"]>>) =>
+    team.execute(
+      claim.input,
+      claim.task.sessionId,
+      {
+        session: (id) =>
+          store.updateWorker(
+            claim.task.id,
+            claim.task.attemptToken!,
+            "session",
+            id,
+          ),
+      },
+      new AbortController().signal,
+    );
+  const authored = await execute(author);
+  assert.equal(JSON.parse(authored.result.proposal!.body).plan.tasks.length, 4);
+  store.finish(author.task.id, author.task.attemptToken!, {
+    ...authored,
+    rawResponse: JSON.stringify(authored.result),
+  });
+  const reader = store.claim({ fixture: "independent-plan-return" })!;
+  assert.deepEqual(reader.task.reviewOf, [author.task.id]);
+  const reviewed = await execute(reader);
+  reviewed.result.reviewDecisions[0]!.decision = "changes_requested";
+  reviewed.result.reviewDecisions[0]!.reason = reason;
+  const content = JSON.parse(reviewed.result.proposal!.body);
+  content.planDecisions[0].decision = "return";
+  content.planDecisions[0].reason =
+    "Den vollständigen Plan auf höchstens 8000 Zeichen verdichten.";
+  reviewed.result.proposal!.body = JSON.stringify(content);
+  store.finish(reader.task.id, reader.task.attemptToken!, {
+    ...reviewed,
+    rawResponse: JSON.stringify(reviewed.result),
+  });
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === author.task.id)!.status,
+    "queued",
+  );
+  return { ...setup, author, authored, reader, reason };
+}
+
+test("Planrückgabe T2 → unabhängiger Reader → T3 liefert unveränderte vier Originalaufgaben und historischen Zuschnitt", async (t) => {
+  const { store, author, authored, reader, reason } =
+    await returnedFourTaskPlan(t);
+  const originals = store.db
+    .prepare("SELECT * FROM inputs UNION ALL SELECT * FROM outputs")
+    .all();
+  const next = store.claim({ fixture: "plan-rework" })!;
+  assert.equal(next.task.id, author.task.id);
+  assert.equal(next.task.attempt, 3);
+  assert.equal(next.task.sessionId, null);
+  assert.equal(next.input.leadRetry, undefined);
+  assert.equal(next.input.returnedPlan!.authority, "historical_context_only");
+  assert.equal(
+    next.input.returnedPlan!.planBody,
+    authored.result.proposal!.body,
+  );
+  assert.equal(
+    JSON.parse(next.input.returnedPlan!.planBody).plan.tasks.length,
+    4,
+  );
+  assert.equal(next.input.returnedPlan!.historicalLeadReason, reason);
+  assert.equal(next.input.returnedPlan!.source.taskId, author.task.id);
+  assert.equal(next.input.returnedPlan!.source.attempt, 2);
+  assert.equal(
+    next.input.returnedPlan!.source.inputHash,
+    author.input.task.inputHash,
+  );
+  assert.equal(next.input.returnedPlan!.source.reviewerTaskId, reader.task.id);
+  assert.equal(
+    next.input.returnedPlan!.source.reviewerInputHash,
+    reader.input.task.inputHash,
+  );
+  assert.match(next.input.feedback!, /8000/);
+  assert.equal(
+    next.input.feedback,
+    "Den vollständigen Plan auf höchstens 8000 Zeichen verdichten.",
+  );
+  assert.deepEqual(
+    store.db
+      .prepare(
+        "SELECT * FROM inputs WHERE NOT(taskId=? AND attempt=3) UNION ALL SELECT * FROM outputs",
+      )
+      .all(author.task.id),
+    originals,
+  );
+});
+
+test("Planrückgabe ohne frühere Leitungsentscheidung erfindet keinen historischen Auftrag", async (t) => {
+  const { store, author, authored } = await returnedFourTaskPlan(t, false);
+  const next = store.claim({ fixture: "ordinary-plan-return" })!;
+  assert.equal(next.task.attempt, 2);
+  assert.equal(next.task.id, author.task.id);
+  assert.equal(next.input.returnedPlan!.historicalLeadReason, null);
+  assert.equal(
+    next.input.returnedPlan!.planBody,
+    authored.result.proposal!.body,
+  );
+  assert.equal(next.input.leadRetry, undefined);
+});
+
+test("Leitungsretry bindet genau einen noch ungeclaimten zurückgegebenen Plan ohne Originaländerung neu", async (t) => {
+  const { store, author, authored } = await returnedFourTaskPlan(t);
+  const before = store
+    .snapshot()
+    .tasks.find((task) => task.id === author.task.id)!;
+  const originals = store.db
+    .prepare("SELECT * FROM inputs UNION ALL SELECT * FROM outputs")
+    .all();
+  const count = store.validSubmissionCount(author.task.id);
+  const request = {
+    command: "retry" as const,
+    payload: {
+      taskId: author.task.id,
+      leadReason:
+        "Die zusätzliche 8000-Zeichen-Vorgabe entfällt prospektiv; vier vollständige Aufgaben und wahrheitsgemäße Zusammenfassung bleiben Pflicht.",
+    },
+    expectedRevision: store.snapshot().revision,
+    idempotencyKey: randomUUID(),
+  };
+  const revision = store.command(request);
+  assert.equal(
+    store.command(request),
+    revision,
+    "Derselbe Command bleibt idempotent.",
+  );
+  const pending = store
+    .snapshot()
+    .tasks.find((task) => task.id === author.task.id)!;
+  assert.equal(pending.status, "queued");
+  assert.equal(pending.attempt, before.attempt);
+  assert.equal(pending.inputHash, before.inputHash);
+  assert.equal(pending.sessionId, null);
+  assert.deepEqual(pending.acceptance, before.acceptance);
+  assert.equal(pending.reviewFeedback, before.reviewFeedback);
+  assert.equal(store.validSubmissionCount(author.task.id), count);
+  assert.deepEqual(
+    store.db
+      .prepare("SELECT * FROM inputs UNION ALL SELECT * FROM outputs")
+      .all(),
+    originals,
+  );
+  assert.equal(pending.leadRetry!.from.attempt, before.attempt);
+  assert.equal(pending.leadRetry!.from.inputHash, before.inputHash);
+  assert.equal(pending.leadRetry!.to.attempt, before.attempt + 1);
+  assert.equal(pending.leadRetry!.from.validSubmissions, count);
+  assert.throws(() => command(store, "retry", request.payload), {
+    code: "LEAD_RETRY_ALREADY_PENDING",
+  });
+  const next = store.claim({ fixture: "explicit-returned-plan-lead" })!;
+  assert.equal(next.task.id, before.id);
+  assert.equal(next.task.attempt, before.attempt + 1);
+  assert.equal(next.task.sessionId, null);
+  assert.equal(next.input.leadRetry!.reason, request.payload.leadReason);
+  assert.equal(
+    next.input.returnedPlan!.planBody,
+    authored.result.proposal!.body,
+  );
+  assert.equal(next.input.feedback, before.reviewFeedback);
+});
+
+for (const invalid of [
+  "ohne Leitungsbegründung",
+  "laufender Plan",
+  "keine unabhängige Rückgabe",
+  "anderer Rollentyp",
+  "bereits gespeicherter Folgeclaim",
+  "verändertes Original",
+] as const)
+  test(`Leitungsretry sperrt queued-Plan: ${invalid}`, async (t) => {
+    const { store, author } = await returnedFourTaskPlan(t);
+    if (invalid === "laufender Plan")
+      store.claim({ fixture: "already-running-plan" });
+    if (
+      invalid === "keine unabhängige Rückgabe" ||
+      invalid === "anderer Rollentyp"
+    ) {
+      const state = store.readMeta<any>("state")!;
+      const target = state.tasks.find(
+        (task: { id: string }) => task.id === author.task.id,
+      );
+      if (invalid === "keine unabhängige Rückgabe") target.acceptance = null;
+      else target.roleId = "rules-editor";
+      store.writeMeta("state", state);
+    }
+    if (invalid === "bereits gespeicherter Folgeclaim")
+      store.db
+        .prepare("INSERT INTO inputs(taskId,attempt,value) VALUES(?,?,?)")
+        .run(author.task.id, 3, "{}");
+    if (invalid === "verändertes Original") {
+      const row = store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=2")
+        .get(author.task.id) as { value: string };
+      const value = JSON.parse(row.value);
+      value.task.id = randomUUID();
+      store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=2")
+        .run(JSON.stringify(value), author.task.id);
+    }
+    const originalTask = store
+      .snapshot()
+      .tasks.find((task) => task.id === author.task.id)!;
+    assert.throws(
+      () =>
+        command(store, "retry", {
+          taskId: author.task.id,
+          ...(invalid === "ohne Leitungsbegründung"
+            ? {}
+            : {
+                leadReason:
+                  "Bewusster neuer Planungszuschnitt, Originalrückgabe unverändert.",
+              }),
+        }),
+      {
+        code:
+          invalid === "verändertes Original"
+            ? "PLAN_REWORK_SOURCE_INVALID"
+            : invalid === "bereits gespeicherter Folgeclaim"
+              ? "RETURNED_PLAN_ALREADY_CLAIMED"
+              : "TASK_STATE",
+      },
+    );
+    assert.deepEqual(
+      store.snapshot().tasks.find((task) => task.id === author.task.id),
+      originalTask,
+    );
+  });
+
+for (const corruption of [
+  "anderer Task",
+  "anderer Versuch",
+  "verändertes Ergebnis",
+  "fehlendes Ergebnis",
+  "Reader-Sitzung",
+] as const)
+  test(`Planrückgabe sperrt ${corruption} vor neuer Vergabe`, async (t) => {
+    const { store, author, reader } = await returnedFourTaskPlan(t);
+    if (corruption === "anderer Task" || corruption === "anderer Versuch") {
+      const row = store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=2")
+        .get(author.task.id) as { value: string };
+      const input = JSON.parse(row.value);
+      if (corruption === "anderer Task") input.task.id = randomUUID();
+      else input.task.attempt = 1;
+      store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=2")
+        .run(JSON.stringify(input), author.task.id);
+    } else if (corruption === "verändertes Ergebnis") {
+      const row = store.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=2")
+        .get(author.task.id) as { value: string };
+      const output = JSON.parse(row.value);
+      output.result.proposal.body += " ";
+      output.rawResponse = JSON.stringify(output.result);
+      store.db
+        .prepare("UPDATE outputs SET value=? WHERE taskId=? AND attempt=2")
+        .run(JSON.stringify(output), author.task.id);
+    } else if (corruption === "fehlendes Ergebnis") {
+      store.db
+        .prepare("DELETE FROM outputs WHERE taskId=? AND attempt=2")
+        .run(author.task.id);
+    } else {
+      const state = store.readMeta<any>("state")!;
+      state.tasks.find(
+        (task: { id: string }) => task.id === reader.task.id,
+      ).sessionId = randomUUID();
+      store.writeMeta("state", state);
+    }
+    assert.throws(() => store.claim({ fixture: "corrupted-plan-return" }), {
+      code: "PLAN_REWORK_SOURCE_INVALID",
+    });
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === author.task.id)!
+        .attempt,
+      2,
+    );
+    assert.equal(
+      store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=3")
+        .get(author.task.id),
+      undefined,
+    );
+  });
 async function settle(controller: StudioController) {
   for (let i = 0; i < 60 && controller.active.size; i++)
     await new Promise((resolve) => setTimeout(resolve, 1));
@@ -2456,3 +2789,240 @@ test("Kartenreview-Leseprojektion erhält unabhängige Regelpässe über den nor
     reviewed[0]!.result!.summary,
   );
 });
+
+for (const [reviewRole, targetKind] of [
+  ["balance-reviewer", "set-rules"],
+  ["balance-reviewer", "card"],
+  ["rules-editor", "set-rules"],
+  ["rules-editor", "card"],
+] as const)
+  test(
+    targetKind === "set-rules"
+      ? `Der echte gemeinsame Vertragsreview ${reviewRole} überlebt 15 Minuten und endet nach 45 mit Originalbeleg`
+      : `Der normale Kartenreview ${reviewRole} behält mit seinen Kollegen die 15-Minuten-Grenze`,
+    async (t) => {
+      const { store } = fixture(t);
+      const team = new FakeTeam();
+      const rules: SetArtifactContent = {
+        kind: "set_rules",
+        texts: {
+          de: {
+            title: "Wartung",
+            subtitle: null,
+            rulesText: "Reparatur kostet eine Aktion und 2 Credits.",
+          },
+          en: {
+            title: "Maintenance",
+            subtitle: null,
+            rulesText: "Repair costs one action and 2 credits.",
+          },
+        },
+        designNotes:
+          "Der gemeinsame Vertrag benötigt drei unabhängige Fachprüfungen.",
+      };
+      team.change = (input, output) => {
+        if (targetKind === "card") return output;
+        if (
+          input.project!.taskKind === "planning" &&
+          !input.project!.project.artifactHeads["set-rules"]
+        )
+          return result({
+            kind: "work_plan",
+            plan: {
+              binding: input.project!.planning.binding,
+              tasks: [
+                {
+                  key: "contract",
+                  roleId: "coordinator",
+                  targetIds: ["set-rules"],
+                  kind: "documentation",
+                  objective:
+                    "Formuliere den vollständigen gemeinsamen DE/EN-Vertrag.",
+                  acceptanceCriteria: ["Vollständiger versionierter Vertrag."],
+                  dependsOn: [],
+                },
+                ...cardReviewRoles.map((roleId) => ({
+                  key: roleId,
+                  roleId,
+                  targetIds: ["set-rules"],
+                  kind: "theory",
+                  objective:
+                    "Prüfe den gemeinsamen Vertrag in deiner unabhängigen Fachrolle.",
+                  acceptanceCriteria: ["Vollständige gebundene Fachprüfung."],
+                  dependsOn: ["contract"],
+                })),
+              ],
+            },
+          });
+        if (
+          input.project!.taskKind === "structure" &&
+          input.project!.targetIds.includes("set-rules")
+        )
+          return result({
+            kind: "set_artifact_batch",
+            artifacts: [{ predecessorRevisionId: null, content: rules }],
+          });
+        return output;
+      };
+      command(store, "start_project");
+      const ready = () => {
+        const state = store.snapshot();
+        return state.tasks.find(
+          (task) =>
+            task.roleId === reviewRole &&
+            task.status === "queued" &&
+            task.workflow?.targetIds.some((id) =>
+              targetKind === "set-rules"
+                ? id === "set-rules"
+                : id.startsWith("card:"),
+            ) &&
+            task.dependsOn.every(
+              (id) =>
+                state.tasks.find((parent) => parent.id === id)?.status ===
+                "accepted",
+            ),
+        );
+      };
+      await drive(store, team, () => Boolean(ready()));
+      const expectedTargets = ready()!.workflow!.targetIds;
+      const rolesBefore = JSON.stringify(store.snapshot().roles);
+      const author = store
+        .snapshot()
+        .tasks.find((task) => task.id === ready()!.dependsOn[0])!;
+      assert.equal(author.status, "accepted");
+      assert.equal(
+        author.workflow!.kind,
+        targetKind === "set-rules" ? "structure" : "design",
+      );
+      const entries: { input: AgentInput; signal: AbortSignal }[] = [];
+      const adapter: AgentAdapter = {
+        execute(input, _session, callbacks, signal) {
+          callbacks.session(randomUUID());
+          return new Promise((_resolve, reject) => {
+            entries.push({ input, signal });
+            signal.addEventListener(
+              "abort",
+              () => {
+                const aborted = new Error("The operation was aborted", {
+                  cause: signal.reason,
+                });
+                aborted.name = "AbortError";
+                reject(
+                  new WorkerFailure(
+                    aborted,
+                    {
+                      usage: { ...usage },
+                      source: "session_counters",
+                      complete: false,
+                    },
+                    null,
+                    {
+                      response: `Gelieferter Teilbeleg ${input.role}`,
+                      execution: null,
+                    },
+                  ),
+                );
+              },
+              { once: true },
+            );
+          });
+        },
+      };
+      t.mock.timers.enable({ apis: ["setTimeout"] });
+      const controller = new StudioController(store, adapter, repository);
+      const flush = async (predicate: () => boolean) => {
+        for (let i = 0; i < 100 && !predicate(); i++)
+          await new Promise<void>((resolve) => setImmediate(resolve));
+        assert.ok(predicate());
+      };
+      try {
+        controller.tick();
+        assert.equal(entries.length, 3);
+        const originals = new Map(
+          entries.map((entry) => [
+            entry.input.task.id,
+            store.db
+              .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+              .get(entry.input.task.id)!.value,
+          ]),
+        );
+        for (const entry of entries) {
+          assert.deepEqual(entry.input.project!.targetIds, expectedTargets);
+          assert.equal(entry.input.project!.taskKind, "review");
+        }
+        const balance = entries.find(
+          (entry) => entry.input.role === reviewRole,
+        )!;
+        t.mock.timers.tick(15 * 60000);
+        await flush(
+          () => controller.active.size === (targetKind === "set-rules" ? 2 : 0),
+        );
+        assert.equal(balance.signal.aborted, targetKind === "card");
+        assert.equal(
+          store
+            .snapshot()
+            .tasks.find((task) => task.id === balance.input.task.id)!.status,
+          targetKind === "set-rules" ? "running" : "failed",
+        );
+        for (const entry of entries) {
+          const longContractReview =
+            targetKind === "set-rules" &&
+            ["balance-reviewer", "rules-editor"].includes(entry.input.role);
+          assert.equal(entry.signal.aborted, !longContractReview);
+          if (!longContractReview)
+            assert.equal(
+              store
+                .snapshot()
+                .tasks.find((task) => task.id === entry.input.task.id)!.error!
+                .code,
+              "TASK_TIMEOUT",
+            );
+        }
+        if (targetKind === "set-rules") {
+          t.mock.timers.tick(30 * 60000 - 1);
+          assert.equal(balance.signal.aborted, false);
+          t.mock.timers.tick(1);
+        }
+        await flush(() => controller.active.size === 0);
+        const failed = store
+          .snapshot()
+          .tasks.find((task) => task.id === balance.input.task.id)!;
+        assert.equal(failed.status, "failed");
+        assert.equal(failed.error!.code, "TASK_TIMEOUT");
+        assert.equal(failed.attempt, 1);
+        for (const entry of entries) {
+          const id = entry.input.task.id;
+          assert.equal(
+            store.db
+              .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+              .get(id)!.value,
+            originals.get(id),
+          );
+          const output = JSON.parse(
+            String(
+              store.db
+                .prepare(
+                  "SELECT value FROM outputs WHERE taskId=? AND attempt=1",
+                )
+                .get(id)!.value,
+            ),
+          );
+          assert.equal(
+            output.rejectedSdkSubmission.response,
+            `Gelieferter Teilbeleg ${entry.input.role}`,
+          );
+          assert.deepEqual(output.usage, usage);
+        }
+        assert.equal(entries.length, 3);
+        assert.equal(JSON.stringify(store.snapshot().roles), rolesBefore);
+        assert.equal(
+          store.snapshot().tasks.find((task) => task.id === author.id)!.status,
+          "accepted",
+        );
+        assert.equal(controller.fatal, null);
+      } finally {
+        t.mock.timers.reset();
+        await controller.stop();
+      }
+    },
+  );
