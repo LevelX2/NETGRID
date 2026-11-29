@@ -4,7 +4,8 @@ import path from "node:path";
 import { CardImageStore } from "@netgrid/card-images/runtime";
 import { createRuntimeCardsById } from "@netgrid/catalog";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { lookupCardImage } from "./card-image-lookup";
+import { lookupCardImage, imageDir } from "./card-image-lookup";
+import { fullCardImageAsset } from "../../card-image-manifest";
 
 vi.mock("@netgrid/catalog", async (importOriginal) => {
   const catalog = await importOriginal<typeof import("@netgrid/catalog")>();
@@ -25,6 +26,31 @@ afterEach(async () => {
 });
 
 describe("card image lookup", () => {
+  it.each(["en", "de"] as const)(
+    "finds normal complete %s set faces under IMAGE_DIR with exact hash versions",
+    async (language) => {
+      const personalStore = new CardImageStore({ root: await temporaryRoot() }),
+        asset = fullCardImageAsset(622, language)!;
+      const url = `http://netgrid.local/api/card-images/622?${language === "de" ? "skin=de&" : ""}v=${asset.sha256}`;
+      expect(
+        await lookupCardImage("622", url, { personalStore }),
+      ).toMatchObject({
+        cardId: 622,
+        printingId: asset.printingId,
+        kind: "generated",
+        relativePath: asset.file,
+        absolutePath: path.resolve(imageDir(), asset.file),
+        mediaType: "image/png",
+        contentHash: asset.sha256,
+        versioned: true,
+      });
+      expect(
+        await lookupCardImage("622", url.replace(asset.sha256, "stale"), {
+          personalStore,
+        }),
+      ).toMatchObject({ contentHash: asset.sha256, versioned: false });
+    },
+  );
   it("reuses catalog identities across concurrent thumbnail and preview requests", async () => {
     const personalStore = new CardImageStore({ root: await temporaryRoot() });
     const images = await Promise.all(
@@ -39,7 +65,11 @@ describe("card image lookup", () => {
     expect(images.every((image) => image?.kind === "localized_de")).toBe(true);
     expect(createRuntimeCardsById).toHaveBeenCalledTimes(1);
     await expect(
-      lookupCardImage("function toString() { [native code] }", "http://netgrid.local", { personalStore }),
+      lookupCardImage(
+        "function toString() { [native code] }",
+        "http://netgrid.local",
+        { personalStore },
+      ),
     ).resolves.toBeNull();
   });
 
@@ -146,13 +176,9 @@ describe("card image lookup", () => {
     await store.removeBinding("personal", "simple_agenda");
 
     await expect(
-      lookupCardImage(
-        "588",
-        "http://netgrid.local/api/card-images/588",
-        {
-          personalStore: new CardImageStore({ root }),
-        },
-      ),
+      lookupCardImage("588", "http://netgrid.local/api/card-images/588", {
+        personalStore: new CardImageStore({ root }),
+      }),
     ).resolves.toMatchObject({ kind: "generated", mediaType: "image/png" });
   });
 
@@ -160,11 +186,9 @@ describe("card image lookup", () => {
     const root = await temporaryRoot();
 
     await expect(
-      lookupCardImage(
-        "213",
-        "http://netgrid.local/api/card-images/213",
-        { personalStore: new CardImageStore({ root }) },
-      ),
+      lookupCardImage("213", "http://netgrid.local/api/card-images/213", {
+        personalStore: new CardImageStore({ root }),
+      }),
     ).resolves.toBeNull();
   });
 });

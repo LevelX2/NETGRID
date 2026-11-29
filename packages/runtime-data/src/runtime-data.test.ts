@@ -13,7 +13,10 @@ import {
   standardDeckCurationData,
   standardDeckGuidesData,
 } from "./standard-decks";
-import { localizedDeCardSkinData } from "./display-assets";
+import {
+  localizedDeCardSkinData,
+  maintenanceWindowCardImageData,
+} from "./display-assets";
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
   PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
@@ -66,6 +69,35 @@ describe("product runtime data authority", () => {
     expect(standardDeckCurationData.schemaVersion).toBeTruthy();
     expect(standardDeckGuidesData.schemaVersion).toBeTruthy();
     expect(localizedDeCardSkinData.schemaVersion).toBeTruthy();
+    expect(maintenanceWindowCardImageData.schemaVersion).toBe(
+      "generated-set-card-images-v1",
+    );
+  });
+
+  it("binds both complete set-card faces to their printing and actual content hash", () => {
+    const data = maintenanceWindowCardImageData;
+    expect(data.setId).toBe("maintenance-window");
+    expect(data.imageFormat).toBe("full_card");
+    expect(data.frameSHA256).toMatch(/^[a-f0-9]{64}$/);
+    expect(data.cards.length).toBeGreaterThan(0);
+    expect(new Set(data.cards.map((c) => c.cardId)).size).toBe(
+      data.cards.length,
+    );
+    expect(new Set(data.cards.map((c) => c.printingId)).size).toBe(
+      data.cards.length,
+    );
+    for (const card of data.cards) {
+      expect(card.cardId).toBeGreaterThan(0);
+      expect(card.artifactHash).toMatch(/^[a-f0-9]{64}$/);
+      for (const language of ["de", "en"] as const) {
+        const asset = card[language];
+        expect(card.title[language].trim()).not.toBe("");
+        expect(asset.sha256).toMatch(/^[a-f0-9]{64}$/);
+        expect(asset.file).toBe(
+          `generated-maintenance-window/${card.printingId}-${language}-${asset.sha256.slice(0, 16)}.png`,
+        );
+      }
+    }
   });
 
   it("provides release substitutions without legacy demo decks", () => {

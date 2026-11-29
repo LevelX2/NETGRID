@@ -14,6 +14,8 @@ import {
   isLocalizedDeCardImageId,
   LOCAL_CARD_IMAGE_VERSION,
   LOCALIZED_DE_CARD_IMAGE_VERSION,
+  fullCardImageAsset,
+  isFullCardImageId,
 } from "../../app/card-image-manifest";
 
 type CardImageProps = Omit<
@@ -53,6 +55,13 @@ export function localCardImageUrl(
 ): string | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
   const encodedCardId = encodeURIComponent(cardId);
+  if (isFullCardImageId(cardId)) {
+    const language = options.preferGerman ? "de" : "en",
+      asset = fullCardImageAsset(cardId, language);
+    return asset
+      ? `/api/card-images/${encodedCardId}?${language === "de" ? "skin=de&" : ""}v=${asset.sha256}`
+      : undefined;
+  }
   if (options.preferGerman && isLocalizedDeCardImageId(cardId))
     return `/api/card-images/${encodedCardId}?skin=de&v=${LOCALIZED_DE_CARD_IMAGE_VERSION}`;
   return `/api/card-images/${encodedCardId}?v=${LOCAL_CARD_IMAGE_VERSION}`;
