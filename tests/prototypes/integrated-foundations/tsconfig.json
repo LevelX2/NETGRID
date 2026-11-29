@@ -1,0 +1,8 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": { "allowImportingTsExtensions": true },
+  "include": [
+    "./*.ts",
+    "../../../data/local/integrated-foundations/run-bound-job.test.ts"
+  ]
+}
