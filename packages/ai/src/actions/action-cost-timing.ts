@@ -129,8 +129,26 @@ export function costProfileForAction(action: LegalAction): ActionCostProfile {
         ? "not_applicable"
         : "unknown",
     ...(variableCost !== undefined ? { variableCost } : {}),
-    additionalCosts: additionalCostFields(action, grossCreditCost),
+    additionalCosts: [
+      ...additionalCostFields(action, grossCreditCost),
+      ...maintenanceCostFields(action),
+    ],
   };
+}
+
+function maintenanceCostFields(action: LegalAction): string[] {
+  const costs = action.costs.filter(
+    (c) => c.maintenanceSourceCardId !== undefined,
+  );
+  if (!costs.length) return [];
+  if (
+    costs.length !== 1 ||
+    typeof costs[0]!.maintenanceSourceCardId !== "string" ||
+    !costs[0]!.maintenanceSourceCardId.length ||
+    costs[0]!.maintenanceSourceCardId !== action.source
+  )
+    throw Error("invalid_maintenance_cost_source");
+  return ["maintenanceSourceCardId"];
 }
 
 function runnerInstallHostedCreditCost(

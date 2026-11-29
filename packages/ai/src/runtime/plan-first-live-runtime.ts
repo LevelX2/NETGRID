@@ -31,6 +31,8 @@ import type { ActionSemanticCandidate } from "../action-semantic-candidate-types
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
 import { projectRunnerEncounterCashCost } from "../actions/runner-encounter-cost-projection";
 import { buildCorpAmbushPlanSignals } from "../corp/ambush/corp-ambush-plan-signals";
+import { maintenancePreparationSignal } from "../corp/defense/maintenance-preparation";
+import { maintenanceReceiverSupports } from "../corp/defense/maintenance-current-head";
 import { corpAvailableRemoteRezCredits } from "../corp/defense/corp-defense-remote-rez-budget";
 import { resolvePlanBoundCorpDelayedSuccessChoice } from "../corp/defense/defense-choice-continuation";
 import { corpClassicDeflectorDefenseChoiceSignal } from "../corp/defense/defense-choice-signals";
@@ -40,7 +42,10 @@ import {
   buildCorpDefenseProtectionSignals,
   prepareCorpDefenseDiscovery,
 } from "../corp/defense/defense-discovery";
-import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS, corpDefenseSignalOwnsAction } from "../corp/defense/defense-discovery-support";
+import {
+  CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+  corpDefenseSignalOwnsAction,
+} from "../corp/defense/defense-discovery-support";
 import { corpDefensiveUpgradePlacement } from "../corp/defense/defense-install-discovery";
 import {
   bindSelectedCorpDefenseDrawAttempt,
@@ -3837,7 +3842,7 @@ function buildCorpDomain(
     ambushes,
     availableRemoteRezCredits: corpAvailableRemoteRezCredits(input),
   });
-  const { defenseNeeds } = buildCorpDefenseNeeds({
+  let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
     terminalRezReserveSignals,
     candidates,
@@ -3885,12 +3890,37 @@ function buildCorpDomain(
     deferredLastClickScoreProject,
   });
   const virusPressure = buildCorpVirusPressureSignals(input);
+  // Recipient support must be an existing current route from the complete
+  // ordinary domains, never another Maintenance head witnessing itself.
+  const receiverSupports = maintenanceReceiverSupports(input, {
+    defenseNeeds,
+    economyNeeds,
+  });
+  defenseNeeds = [
+    ...defenseNeeds,
+    ...candidates.flatMap((candidate) => {
+      const signal = maintenancePreparationSignal(
+        input,
+        candidate,
+        scoreProjects,
+        centralDefenseAllocation,
+        receiverSupports,
+      );
+      return signal ? [signal] : [];
+    }),
+  ];
   const defenseManagedActionIds = new Set([
     ...corpDefenseActionDispositions(
       {
         input,
         actionCandidates: candidates,
         turnKey: currentTurnKey,
+        domain: {
+          scoreProjects,
+          defenseNeeds,
+          economyNeeds,
+          centralDefenseAllocation,
+        },
       },
       defenseNeeds,
       centralDefenseAllocation,

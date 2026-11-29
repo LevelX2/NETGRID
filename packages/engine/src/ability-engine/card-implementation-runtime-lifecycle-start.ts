@@ -31,7 +31,6 @@ export function cardImplementationRunnerRunStartAbilities(
   return lifecycleForDefinition(definition)?.on_runner_run_start ?? [];
 }
 
-
 export function cardImplementationStartOfCorpTurnSourceIds(
   deps: CardImplementationRuntimeDependencies,
   state: GameState,
@@ -46,7 +45,8 @@ export function cardImplementationRunnerInstalledSourceIds(
   return deps.runnerInstalledCardIds(state).slice().sort();
 }
 
-function isActiveCardImplementationStartOfCorpTurnSource(
+/** Shared source eligibility for actual turnstart execution and private facts. */
+export function isActiveCardImplementationStartOfCorpTurnSource(
   state: GameState,
   cardId: CardInstanceId,
   definition: CardDefinition,
@@ -155,11 +155,7 @@ export function hasDueCardImplementationStartOfCorpTurnAbility(
 ): boolean {
   const definition = deps.definitionFor(state, cardId);
   if (
-    !isActiveCardImplementationStartOfCorpTurnSource(
-      state,
-      cardId,
-      definition,
-    )
+    !isActiveCardImplementationStartOfCorpTurnSource(state, cardId, definition)
   )
     return false;
   return cardImplementationStartOfCorpTurnAbilities(definition).some(

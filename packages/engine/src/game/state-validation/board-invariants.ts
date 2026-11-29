@@ -2,6 +2,9 @@ import type { CardInstance, CardInstanceId, GameState } from "@netgrid/shared";
 import { definitionFor } from "../state/card-server-lookup";
 import { corpServerIdsAreCanonicalAndUnique } from "../state/remote-server-id";
 
+import { isInstalledCorpRoot } from "../state/maintenance-state";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+
 export function validateCardPlacement(
   errors: string[],
   state: GameState,
@@ -48,6 +51,15 @@ export function validateCardPlacement(
   }
 
   for (const [id, instance] of Object.entries(state.cardInstances)) {
+    if (
+      instance.maintenance !== undefined &&
+      (instance.maintenance !== true ||
+        !isInstalledCorpRoot(state, id) ||
+        instance.owner !== "corp" ||
+        instance.controller !== "corp" ||
+        !cardImplementationForDefinitionId(instance.definitionId)?.maintenance)
+    )
+      errors.push(`CardInstance ${id} has invalid maintenance state.`);
     const placement = placements.get(id);
     const expected = placementForZoneRef(instance.zone);
     if (

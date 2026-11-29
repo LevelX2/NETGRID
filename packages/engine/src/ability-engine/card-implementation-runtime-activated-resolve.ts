@@ -10,7 +10,11 @@ import type {
 import { executeCardImplementationEffects } from "./effect-interpreter";
 import type { CardImplementationRuntimeDependencies } from "./card-implementation-runtime-dependency-types";
 import { payActivatedCardImplementationCosts } from "./card-implementation-runtime-activated-costs";
-import { sameFortSubroutineTargetForLegalAction } from "./card-implementation-runtime-activated-targets";
+import {
+  sameFortSubroutineTargetForLegalAction,
+  currentEncounterIceStrengthEffect,
+} from "./card-implementation-runtime-activated-targets";
+import { validateEncounterIceStrengthAction } from "./encounter-ice-strength";
 import {
   activatedAbilityForLegalAction,
   validateActivatedCardImplementationAbility,
@@ -57,6 +61,11 @@ export function resolveActivatedCardImplementationAbility(
     Math.floor(sourceBeforeCosts.advancementCounters),
   );
   const costPublicPayload: Record<string, string | number | boolean> = {};
+  const encounterIceStrengthBinding = currentEncounterIceStrengthEffect(
+    match.ability,
+  )
+    ? validateEncounterIceStrengthAction(state, legalAction, match.cardId)
+    : undefined;
   if (!continuation) {
     validateActivatedCardImplementationAbility(deps, state, legalAction, match);
     Object.assign(
@@ -79,6 +88,7 @@ export function resolveActivatedCardImplementationAbility(
       sourceDefinitionId: match.definition.id,
       sourceTitle: match.definition.title,
       sourceCapabilityKey: match.binding.capabilityKey,
+      ...(encounterIceStrengthBinding ? { encounterIceStrengthBinding } : {}),
       ...(sourceServerId ? { sourceServerId } : {}),
       sourceAdvancementCountersBeforeCosts,
       ...(typeof effectPayload.targetCardId === "string"
