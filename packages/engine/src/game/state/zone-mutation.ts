@@ -136,6 +136,7 @@ export function uninstallCorpInstalledCardToHq(
   mustInstance(state.cardInstances, cardId);
   removeFromAllZones(state, cardId);
   const instance = mustInstance(state.cardInstances, cardId);
+  delete instance.maintenance;
   state.corp.hq.unshift(cardId);
   state.cardInstances[cardId] = {
     ...instance,

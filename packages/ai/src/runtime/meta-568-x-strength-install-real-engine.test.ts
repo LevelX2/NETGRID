@@ -15,6 +15,13 @@ import type {
 import { afterEach, expect, it } from "vitest";
 import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
+import { buildActionSemanticCandidates } from "../action-semantic-candidate";
+import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
+import {
+  corpGlobalDefenseInstallRouteAssessment,
+  corpQualitativeIceStagingSignal,
+} from "../corp/defense/corp-defense-domain-signals";
+import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS } from "../corp/defense/defense-discovery-support";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
 import { selectedPostInstallRezCreditsFromCurrentQuote } from "../corp/defense/defense-validation";
@@ -297,24 +304,197 @@ it.each([
   },
 );
 
-it("keeps an unfunded minimum-X installation at the existing staging milestone", () => {
-  const s = fixture(78, 5),
-    i = input(s),
-    r = chooseAiAction(i);
-  const selected = i.legalActions.find((a) => a.actionId === r.actionId)!;
-  expect(selected.type).toBe("install_card");
-  expect(s.cardInstances[selected.source]?.definitionId).toBe(78);
-  expect(r.decisionDebug?.planFirstDecision?.selectedPlan).toMatchObject({
-    moduleId: "corp.defend_servers",
-    evidenceCodes: [
-      expect.stringContaining("corp_qualitative_ice_staging:hq:"),
+it("funds the exact minimum-X source before its fresh installation and rez", () => {
+  let s = fixture(78, 5);
+  const before = input(s);
+  const source = before.playerView.own.gripOrHq.find(
+    (card) => card.definitionId === 78,
+  )!;
+  const install = before.legalActions.find(
+    (action) =>
+      action.type === "install_card" &&
+      action.source === source.instanceId &&
+      action.payload?.serverId === "hq",
+  )!;
+  const candidateFor = (
+    current: ReturnType<typeof input>,
+    action: LegalAction,
+  ) =>
+    buildActionSemanticCandidates({
+      legalActions: [action],
+      observerSide: "corp",
+      stateVersion: current.playerView.stateVersion,
+      visibleSourceDefinitionsByInstanceId: { [source.instanceId]: 78 },
+    })[0]!;
+  const allocation = allocateCorpCentralDefenseFromAiFacts({ input: before });
+  expect(allocation).toMatchObject({ status: "known", selectedServerId: "hq" });
+  expect(
+    corpGlobalDefenseInstallRouteAssessment(
+      before,
+      candidateFor(before, install),
+      "hq",
+      allocation,
+      CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+    ),
+  ).toMatchObject({
+    knowledge: "known",
+    disposition: "funding_only",
+    rezFundingGap: 1,
+    projection: {
+      sourceCardInstanceId: source.instanceId,
+      sourceDefinitionId: 78,
+      targetServerId: "hq",
+      funded: false,
+      after: {
+        minimumSatisfyingRezCost: 6,
+        minimumAdditionalCreditsToSatisfy: 1,
+        minimumSatisfyingRezCosts: [
+          {
+            iceInstanceId: source.instanceId,
+            credits: 6,
+            variableRezChoice: { kind: "x_strength", value: 0 },
+          },
+        ],
+      },
+    },
+  });
+  // Today's bounded qualitative offer remains available. Exact funding knowledge
+  // owns selection ahead of the offer that was used when this route was unknown.
+  expect(
+    corpQualitativeIceStagingSignal(
+      before,
+      candidateFor(before, install),
+      "hq",
+      allocation,
+      CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+    ),
+  ).toMatchObject({
+    kind: "generic",
+    serverId: "hq",
+    actionIds: [install.actionId],
+    evidenceCode: expect.stringContaining("rez_gap_1"),
+  });
+  const funding = chooseAiAction(before);
+  const plan = funding.decisionDebug!.planFirstDecision!;
+  const parent = "penw02zfrkklof54c2nuye5att";
+  expect(plan).toMatchObject({
+    rootPlanInstanceId: parent,
+    selectedPlan: {
+      moduleId: "corp.economy",
+      parentInstanceId: parent,
+      parentNeedId: `install:hq:${install.actionId}`,
+    },
+    selectedStep: {
+      parentInstanceId: parent,
+      needId: `install:hq:${install.actionId}`,
+    },
+    route: {
+      actionId: funding.actionId,
+      actionType: "gain_credit",
+      stateVersion: before.playerView.stateVersion,
+    },
+  });
+  const credit = before.legalActions.find(
+    (action) => action.actionId === funding.actionId,
+  )!;
+  expect(credit).toMatchObject({
+    type: "gain_credit",
+    costs: [{ clicks: 1 }],
+    payload: { gainCreditsAmount: 1 },
+  });
+  expect(funding.fallbackUsed).toBe(false);
+  s = apply(s, credit);
+  expect(s.corp.credits).toBe(6);
+  expect(s.corp.clicks).toBe(0);
+
+  // The last-click prefix cannot install immediately. Advance through actual
+  // turn actions and obtain an entirely new install/receipt at the next Corp turn.
+  s = apply(
+    s,
+    getLegalActions(s, "corp").find((action) => action.type === "end_turn")!,
+  );
+  s = apply(
+    s,
+    getLegalActions(s, "runner").find((action) => action.type === "end_turn")!,
+  );
+  s = apply(
+    s,
+    getLegalActions(s, "corp").find(
+      (action) => action.type === "mandatory_draw",
+    )!,
+  );
+  const afterFunding = input(s);
+  const freshInstall = afterFunding.legalActions.find(
+    (action) =>
+      action.type === "install_card" &&
+      action.source === source.instanceId &&
+      action.payload?.serverId === "hq",
+  )!;
+  expect(freshInstall.expiresAtStateVersion).toBeGreaterThan(
+    install.expiresAtStateVersion,
+  );
+  const freshBranch = JSON.parse(
+    freshInstall.payload!.postInstallSourceRezBranchesQuoteJson as string,
+  );
+  expect(freshBranch).toMatchObject({
+    complete: true,
+    expiresAtStateVersion: s.stateVersion,
+    branches: [
+      {
+        sourceRez: {
+          cardId: source.instanceId,
+          credits: 6,
+          variableRezChoice: { kind: "x_strength", value: 0 },
+        },
+        funding: {
+          availableCreditsAfterInstall: 6,
+          requiredAdditionalCredits: 0,
+          creditsAfterSourceRez: 0,
+        },
+      },
     ],
   });
   expect(
-    r.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes[0],
-  ).toContain("rez_gap_1");
-  expect(apply(s, selected).corp.credits).toBe(5);
-  expect(r.fallbackUsed).toBe(false);
+    corpGlobalDefenseInstallRouteAssessment(
+      afterFunding,
+      candidateFor(afterFunding, freshInstall),
+      "hq",
+      allocateCorpCentralDefenseFromAiFacts({ input: afterFunding }),
+      CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+    ),
+  ).toMatchObject({
+    knowledge: "known",
+    disposition: "productive",
+    rezFundingGap: 0,
+  });
+  s = apply(s, freshInstall);
+  s = apply(
+    s,
+    getLegalActions(s, "corp").find((action) => action.type === "end_turn")!,
+  );
+  s = apply(
+    s,
+    getLegalActions(s, "runner").find(
+      (action) =>
+        action.type === "start_run" && action.payload?.serverId === "hq",
+    )!,
+  );
+  s = apply(
+    s,
+    getLegalActions(s, "corp").find(
+      (action) =>
+        action.type === "rez_ice" &&
+        action.source === source.instanceId &&
+        action.payload?.variableRezValue === 0,
+    )!,
+  );
+  expect(s.corp.credits).toBe(0);
+  const actual = getPlayerView(s, "corp")
+    .servers.find((server) => server.id === "hq")!
+    .ice.find((card) => card.instanceId === source.instanceId)!;
+  expect(actual.effectiveRunQuote).toEqual(
+    freshBranch.branches[0].ice[0].effectiveRunQuote,
+  );
 });
 
 it.each([
@@ -368,8 +548,7 @@ it.each([
       s.cardInstances[action.source]?.definitionId === 78,
   );
   expect(installs.length).toBeGreaterThan(0);
-  for (const a of installs)
-    delete a.payload![key];
+  for (const a of installs) delete a.payload![key];
   const r = chooseAiAction(i);
   const selected = i.legalActions.find((a) => a.actionId === r.actionId)!;
   expect(s.cardInstances[selected.source]?.definitionId).not.toBe(78);

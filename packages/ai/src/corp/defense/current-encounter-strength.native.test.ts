@@ -1,0 +1,509 @@
+import { afterEach, expect, it, vi } from "vitest";
+
+import {
+  applyAction,
+  buildMatchPlayerOffer,
+  createGameAfterSetup,
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  replayEvents,
+} from "@netgrid/engine";
+import type {
+  AiDecisionInput,
+  GameState,
+  LegalAction,
+  VisibleCorpEncounterStrengthQuote,
+} from "@netgrid/shared";
+import {
+  ONR_V1_1_2K_CORP_DECK,
+  ONR_V1_1_2K_RUNNER_DECK,
+  apply,
+  installRunnerProgramForTest,
+  moveCorpCardToHq,
+  putCorpIceOnServer,
+  toRunnerTurnFromCorpMain,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { assessCorpPaidEncounterDefense } from "./corp-paid-encounter-defense";
+import { buildAiDecisionInputDto } from "../../input-dto";
+import * as implementations from "../../../../engine/src/card-implementations/registry";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { deriveCardSpecAiHint } from "../../card-spec-ai-hint-compiler";
+import { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
+
+afterEach(() => {
+  resetResidentPlanPortfolioMemory();
+  vi.restoreAllMocks();
+});
+
+function native(seed: string, runnerCredits = 4) {
+  const corpDeck = {
+    ...ONR_V1_1_2K_CORP_DECK,
+    cards: [
+      { id: 624, quantity: 1 },
+      { id: 622, quantity: 1 },
+      ...ONR_V1_1_2K_CORP_DECK.cards,
+    ],
+  };
+  const runnerDeck = {
+    ...ONR_V1_1_2K_RUNNER_DECK,
+    cards: [
+      { id: 248, quantity: 1 },
+      ...ONR_V1_1_2K_RUNNER_DECK.cards.filter((c) => c.id !== 248),
+    ],
+  };
+  let state = createGameAfterSetup({ seed, corpDeck, runnerDeck });
+  state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+  state.corp.credits = 30;
+  state.runner.credits = runnerCredits;
+  const source = moveCorpCardToHq(state, 624),
+    ice = putCorpIceOnServer(state, "hq", 622),
+    breaker = installRunnerProgramForTest(state, 248);
+  const initial = structuredClone(state);
+  state = apply(
+    state,
+    "corp",
+    (a) =>
+      a.type === "install_card" &&
+      a.payload?.cardId === source &&
+      a.payload.serverId === "hq",
+  );
+  state = apply(
+    state,
+    "corp",
+    (a) => a.type === "rez_card" && a.source === source,
+  );
+  state = toRunnerTurnFromCorpMain(state);
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+  );
+  state = apply(state, "corp", (a) => a.type === "rez_ice" && a.source === ice);
+  const input = (s: GameState) =>
+    buildAiDecisionInput(s, "corp", {
+      difficulty: "hard",
+      decisionId: `${seed}:${s.stateVersion}`,
+      ownDeckSnapshot: {
+        deckSnapshotId: corpDeck.id,
+        side: "corp",
+        cards: corpDeck.cards.map((c) => ({
+          cardId: c.id,
+          quantity: c.quantity,
+        })),
+      },
+    });
+  return { state, source, ice, breaker, initial, input };
+}
+function ability(input: AiDecisionInput, source: string) {
+  const action = input.legalActions.find(
+    (a) => a.type === "activated_card_ability" && a.source === source,
+  );
+  if (!action)
+    throw new Error("Native current encounter source action missing");
+  return action;
+}
+function quote(
+  input: AiDecisionInput,
+  action: LegalAction,
+): VisibleCorpEncounterStrengthQuote {
+  const q = input.playerView.servers
+    .flatMap((s) => s.ice)
+    .flatMap((c) => c.currentEncounterDefenseQuotes ?? [])
+    .find((q) => q.actionId === action.actionId);
+  if (q?.kind !== "ice_strength")
+    throw new Error("Native current encounter strength quote missing");
+  return q;
+}
+function applied(state: GameState, action: LegalAction) {
+  const r = applyAction(state, {
+    matchId: state.matchId,
+    side: action.side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!r.ok) throw new Error(r.error.message);
+  return r.state;
+}
+function replay(initial: GameState, state: GameState) {
+  const r = replayEvents(
+    initial,
+    state.eventLog.slice(initial.eventLog.length),
+  );
+  expect(r.ok).toBe(true);
+  expect(r.actualFinalStateHash).toBe(hashState(state));
+}
+function decisionPath(input: AiDecisionInput) {
+  const d = chooseAiAction(input),
+    p = d.decisionDebug!.planFirstDecision!;
+  expect(d.fallbackUsed).toBe(false);
+  expect(d.timeoutUsed).toBe(false);
+  expect(p.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(p.route).toMatchObject({
+    actionId: d.actionId,
+    stateVersion: input.playerView.stateVersion,
+    planInstanceId: p.selectedStep!.planInstanceId,
+    stepId: p.selectedStep!.stepId,
+  });
+  return input.legalActions.find((a) => a.actionId === d.actionId)!;
+}
+
+it("chooses and executes the exact native paid strength action through Defense and changes actual break legality", () => {
+  const f = native("c21-ai-exact-paid-use"),
+    beforeProjection = hashState(f.state),
+    input = f.input(f.state),
+    offered = ability(input, f.source),
+    q = quote(input, offered);
+  expect(hashState(f.state)).toBe(beforeProjection);
+  expect(
+    JSON.stringify(buildMatchPlayerOffer(getPlayerView(f.state, "corp"))),
+  ).not.toContain("currentEncounterDefenseQuotes");
+  expect(q).toMatchObject({
+    complete: true,
+    sourceCardInstanceId: f.source,
+    targetIceInstanceId: f.ice,
+    sourceServerId: "hq",
+    targetServerId: "hq",
+    runId: f.state.run!.runId,
+    stateVersion: f.state.stateVersion,
+    creditCost: 1,
+    sourceTrashed: true,
+    expires: "encounter_end",
+    before: { effectiveStrength: 3 },
+    after: { effectiveStrength: 5 },
+    beforeExchange: {
+      runnerBreak: { requiredCredits: 3, canPayFromCurrentCredits: true },
+    },
+    afterExchange: {
+      runnerBreak: { requiredCredits: 5, canPayFromCurrentCredits: false },
+    },
+  });
+  const chosen = decisionPath(input);
+  expect(chosen.actionId).toBe(offered.actionId);
+  let state = applied(f.state, chosen);
+  expect(state.corp.credits).toBe(f.state.corp.credits - 1);
+  expect(state.corp.archives).toContain(f.source);
+  const actualIce = getPlayerView(state, "corp")
+    .servers.flatMap((s) => s.ice)
+    .find((c) => c.instanceId === f.ice)!;
+  if (!q.complete) throw new Error("Native complete quote required");
+  expect(actualIce.effectiveRunQuote).toEqual(q.after);
+  let control = f.state;
+  for (let n = 0; n < 3; n++) {
+    control = apply(control, "corp", (a) => a.type === "continue_run");
+    control = apply(
+      control,
+      "runner",
+      (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
+    );
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
+    );
+  }
+  control = apply(control, "corp", (a) => a.type === "continue_run");
+  expect(
+    getLegalActions(control, "runner").some(
+      (a) => a.type === "break_subroutine" && a.payload?.iceId === f.ice,
+    ),
+  ).toBe(true);
+  expect(
+    getLegalActions(state, "runner").some(
+      (a) => a.type === "break_subroutine" && a.payload?.iceId === f.ice,
+    ),
+  ).toBe(false);
+  state = apply(state, "runner", (a) => a.type === "continue_run");
+  expect(state.run).toBeUndefined();
+  expect(
+    JSON.stringify(state.eventLog.map((event) => event.publicPayload)),
+  ).not.toContain("currentEncounterDefenseQuotes");
+  replay(f.initial, state);
+  replay(f.initial, control);
+});
+
+it("passes the real encounter window instead of sacrificing the source after the ETR was already broken", () => {
+  const f = native("c21-ai-broken-etr", 20);
+  let state = f.state;
+  for (let n = 0; n < 3; n++) {
+    state = apply(state, "corp", (a) => a.type === "continue_run");
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
+    );
+  }
+  state = apply(state, "corp", (a) => a.type === "continue_run");
+  state = apply(
+    state,
+    "runner",
+    (a) => a.type === "break_subroutine" && a.payload?.iceId === f.ice,
+  );
+  const input = f.input(state),
+    offered = ability(input, f.source);
+  expect(quote(input, offered)).toMatchObject({
+    complete: true,
+    remainingEndTheRunCount: 0,
+    beforeExchange: null,
+    afterExchange: null,
+  });
+  expect(assessCorpPaidEncounterDefense(input, offered)).toMatchObject({
+    productive: false,
+  });
+  const chosen = decisionPath(input);
+  expect(chosen.type).toBe("continue_run");
+  const after = applied(state, chosen);
+  expect(after.corp.credits).toBe(state.corp.credits);
+  expect(after.corp.servers.find((s) => s.id === "hq")!.root).toContain(
+    f.source,
+  );
+  replay(f.initial, after);
+});
+
+it("does not pay when the visible break was already unaffordable", () => {
+  const f = native("c21-ai-already-denied", 2),
+    input = f.input(f.state),
+    offered = ability(input, f.source);
+  expect(assessCorpPaidEncounterDefense(input, offered)).toMatchObject({
+    productive: false,
+  });
+  expect(decisionPath(input).type).toBe("continue_run");
+});
+
+it("passes when the unbroken ETR stays payable both before and after the bonus", () => {
+  const f = native("c21-ai-payable-both", 20),
+    input = f.input(f.state),
+    action = ability(input, f.source);
+  expect(quote(input, action)).toMatchObject({
+    complete: true,
+    remainingEndTheRunCount: 1,
+    beforeExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
+    afterExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
+  });
+  expect(assessCorpPaidEncounterDefense(input, action)).toMatchObject({
+    productive: false,
+  });
+  const chosen = decisionPath(input);
+  expect(chosen.type).toBe("continue_run");
+  const state = applied(f.state, chosen);
+  expect(state.corp.credits).toBe(f.state.corp.credits);
+  expect(
+    state.corp.servers.find((server) => server.id === "hq")!.root,
+  ).toContain(f.source);
+  replay(f.initial, state);
+});
+
+it.each([
+  "action",
+  "source",
+  "target",
+  "fort",
+  "run",
+  "version",
+  "cost",
+  "negative_cost",
+  "after_credits",
+  "payment",
+  "unknown_nested",
+  "missing",
+])("fails closed on %s quote drift", (kind) => {
+  const f = native(`c21-ai-drift-${kind}`),
+    input = f.input(f.state),
+    action = ability(input, f.source),
+    q = quote(input, action);
+  if (!q.complete) throw new Error("Native complete quote required");
+  if (kind === "action") q.actionId += "changed";
+  if (kind === "source") q.sourceCardInstanceId = f.ice;
+  if (kind === "target") q.targetIceInstanceId = f.source;
+  if (kind === "fort") q.sourceServerId = "rd";
+  if (kind === "run") q.runId++;
+  if (kind === "version") q.stateVersion++;
+  if (kind === "cost") q.creditCost++;
+  if (kind === "negative_cost")
+    action.costs = [{ credits: -1 }, { credits: 2 }];
+  if (kind === "after_credits") q.corpCreditsAfter++;
+  if (
+    kind === "payment" &&
+    q.afterExchange?.complete &&
+    q.afterExchange.runnerBreak
+  )
+    q.afterExchange.runnerBreak.requiredCredits++;
+  if (
+    kind === "unknown_nested" &&
+    q.afterExchange?.complete &&
+    q.afterExchange.runnerBreak
+  )
+    Object.assign(q.afterExchange.runnerBreak, { futurePayment: true });
+  if (kind === "missing")
+    input.playerView.servers
+      .flatMap((s) => s.ice)
+      .find((c) => c.instanceId === f.ice)!.currentEncounterDefenseQuotes = [];
+  expect(() => assessCorpPaidEncounterDefense(input, action)).toThrow(
+    "engine_quote_contract_failed",
+  );
+});
+
+it.each([
+  "before_strength",
+  "after_strength",
+  "unknown_run_field",
+  "unknown_subroutine_field",
+  "invalid_subroutine_amount",
+  "unknown_trace_field",
+  "invalid_conditional_cost",
+  "invalid_modifier_source",
+])("rejects deep runfact drift %s in both DTO and Consumer", (kind) => {
+  const f = native(`c21-ai-deep-${kind}`),
+    input = f.input(f.state),
+    action = ability(input, f.source),
+    q = quote(input, action);
+  if (!q.complete) throw new Error("Native complete quote required");
+  if (kind === "before_strength")
+    Object.assign(q.before, { encounterStrength: "invalid" });
+  if (kind === "after_strength")
+    Object.assign(q.after, { encounterStrength: "invalid" });
+  if (kind === "unknown_run_field")
+    Object.assign(q.after, { unknownFutureField: true });
+  if (kind === "unknown_subroutine_field")
+    Object.assign(q.after.subroutines[0]!, { unknownFutureField: true });
+  if (kind === "invalid_subroutine_amount")
+    Object.assign(q.after.subroutines[0]!, { amount: "invalid" });
+  if (kind === "unknown_trace_field")
+    Object.assign(q.after.subroutines[0]!, {
+      traceSuccessEffect: { type: "none", unknownFutureField: true },
+    });
+  if (kind === "invalid_conditional_cost")
+    Object.assign(q.after, {
+      conditionalEncounterEffects: [
+        { kind: "corp_paid_add_end_the_run_subroutine", creditCost: "invalid" },
+      ],
+    });
+  if (kind === "invalid_modifier_source")
+    Object.assign(q.after, {
+      breakSubroutineCostSourceDefinitionIds: ["invalid"],
+    });
+  expect(() => assessCorpPaidEncounterDefense(input, action)).toThrow(
+    "engine_quote_contract_failed",
+  );
+  expect(() =>
+    buildAiDecisionInputDto({ ...input, playerView: input.playerView }),
+  ).toThrow("invalid_current_encounter_strength_quote");
+});
+
+it("rejects malformed packets in the DTO rather than silently dropping them", () => {
+  const f = native("c21-ai-dto-closed"),
+    input = f.input(f.state),
+    action = ability(input, f.source),
+    q = quote(input, action);
+  Object.assign(q, { unknownFutureField: true });
+  expect(() =>
+    buildAiDecisionInputDto({ ...input, playerView: input.playerView }),
+  ).toThrow("invalid_current_encounter_strength_quote");
+});
+
+it("keeps hidden installed identities outside the counterfactual quote", () => {
+  const f = native("c21-ai-hidden-scope");
+  const hidden = structuredClone(f.state);
+  hidden.cardInstances[f.breaker]!.faceup = false;
+  const first = f.input(hidden),
+    firstAction = ability(first, f.source);
+  const one = quote(first, firstAction);
+  expect(one).toMatchObject({
+    complete: false,
+    reason: "installed_runner_visibility_unproven",
+  });
+  expect(one).not.toHaveProperty("after");
+  hidden.cardInstances[f.breaker]!.definitionId = 249;
+  const second = f.input(hidden);
+  expect(quote(second, ability(second, f.source))).toEqual(one);
+  expect(assessCorpPaidEncounterDefense(first, firstAction)).toMatchObject({
+    productive: false,
+  });
+  expect(
+    getPlayerView(f.state, "runner")
+      .servers.flatMap((s) => s.ice)
+      .every((c) => c.currentEncounterDefenseQuotes === undefined),
+  ).toBe(true);
+});
+
+it.each(["top_level", "nested_effect"])(
+  "does not certify an unknown %s source field",
+  (kind) => {
+    const f = native(`c21-ai-source-shape-${kind}`),
+      lookup = implementations.cardImplementationForDefinitionId;
+    vi.spyOn(
+      implementations,
+      "cardImplementationForDefinitionId",
+    ).mockImplementation((id) => {
+      const value = lookup(id);
+      if (id !== 624 || !value) return value;
+      return kind === "top_level"
+        ? Object.assign({}, value, { unknownFutureMechanism: true })
+        : {
+            ...value,
+            abilities: value.abilities!.map((ability) => ({
+              ...ability,
+              effects: ability.effects.map((effect) =>
+                Object.assign({}, effect, { unknownFutureAmount: true }),
+              ),
+            })),
+          };
+    });
+    const input = f.input(f.state),
+      action = ability(input, f.source);
+    expect(quote(input, action)).toMatchObject({
+      complete: false,
+      reason: "source_cost_or_lifecycle_projection_required",
+    });
+    expect(assessCorpPaidEncounterDefense(input, action)).toMatchObject({
+      productive: false,
+    });
+  },
+);
+
+it("derives finite encounter semantics from the generic effect without claiming a future turn pulse", () => {
+  const entry = listPlanningCardsWithFacts().find(
+    (entry) => entry.facts.id === 624,
+  )!;
+  expect(planningCardByDefinitionId(624)).toBeDefined();
+  const hint = deriveCardSpecAiHint(entry);
+  expect(hint.actionCapabilitySemantics).toContainEqual(
+    expect.objectContaining({
+      capabilityKey: "boost_current_encounter_ice_strength",
+      effects: expect.arrayContaining([
+        expect.objectContaining({
+          kind: "global_modifier",
+          timing: "during_ice_encounter",
+          amount: 2,
+          finite: true,
+        }),
+      ]),
+    }),
+  );
+  expect(hint.functionSignals).toContain("risk.self_trash");
+});
+
+it("accepts permuted before-fact keys without changing values, ownership or the applied action", () => {
+  const f = native("c21-ai-permuted-runfacts"),
+    input = f.input(f.state),
+    action = ability(input, f.source),
+    q = quote(input, action);
+  if (!q.complete) throw new Error("Native complete quote required");
+  const reverse = <T extends object>(value: T): T =>
+    Object.fromEntries(Object.entries(value).reverse()) as T;
+  const original = JSON.stringify(q.before);
+  q.before = {
+    ...reverse(q.before),
+    subroutines: q.before.subroutines.map(reverse),
+  };
+  expect(JSON.stringify(q.before)).not.toBe(original);
+  expect(assessCorpPaidEncounterDefense(input, action)).toMatchObject({
+    productive: true,
+  });
+  const selected = decisionPath(input);
+  expect(selected.actionId).toBe(action.actionId);
+  replay(f.initial, applied(f.state, selected));
+});

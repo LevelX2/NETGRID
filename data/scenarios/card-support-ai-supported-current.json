@@ -43,6 +43,12 @@
         618,
         619,
         620,
+        621,
+        622,
+        623,
+        624,
+        625,
+        626,
         213,
         214,
         215,
@@ -634,6 +640,26 @@
         "score_agenda",
         "run_server",
         "end_turn"
+      ],
+      "sideSafetyAssertions": [
+        "legal_actions_only",
+        "side_safe_player_view_only",
+        "public_payload_only",
+        "no_hidden_info_payload"
+      ]
+    },
+    {
+      "id": "experimental_mw_c22_maintenance_native_ai",
+      "side": "corp",
+      "coversCards": [
+        626
+      ],
+      "expectedDecisionFamilies": [
+        "enter_maintenance",
+        "decline_maintenance",
+        "install_card",
+        "rez_card",
+        "repair_card"
       ],
       "sideSafetyAssertions": [
         "legal_actions_only",

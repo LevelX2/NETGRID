@@ -1391,6 +1391,104 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Experimenteller Wartungsschutz wird als konditionale Vorbereitung im vorhandenen
+Defense-Portfolio bewertet. `maintenance-preparation.ts` bindet den aktuellen
+Installations-, Rez- oder Reparaturkopf an die private Enginequote, Quellkarte,
+physisches Fort, Root-/ICE-Reihenfolge, Version und tatsächliche Kosten. Der
+begrenzte erste Zuschnitt betrachtet vorhandenes gehostetes Node-Einkommen auf
+einem ICE-freien Fort bei unverändertem sichtbarem Runnerbudget. Er behauptet
+weder einen künftigen Run noch dessen Erfolg oder eine zukünftige Action-ID.
+Unmodellierte Eintritts-, Zahlungs- oder Hintergrundfakten bleiben ausdrücklich
+offen. Score- und zentrale Rezreserven behalten Vorrang. Jeder bezahlte Schritt
+endet an einer Engine-Beobachtungsgrenze; die nächste Aktion wird frisch gelesen.
+
+Eine unvollständige konditionale Wartungsschutzquote sagt nichts gegen die
+bereits belegte aktuelle Installationssemantik aus. Die neutrale Projektion
+erhält deshalb deren Kosten-, Ziel- und Projektionsstatus einschließlich
+vorhandener Lücken. Der Hand-Owner darf eine exakt belegte Installation für
+HQ-Abbau nutzen; Defense behält denselben späteren Schutzwert ausdrücklich als
+unbekannt ohne produktives Signal. Fehlende Pflichtquotes und ungültige aktuelle
+Kosten oder Zielbindungen bleiben Fehler, keine Ersatzwerte.
+
+Der private Wartungsvorbereitungsvertrag v5 trennt zusätzlich die exakt
+gebundenen aktuellen Empfänger und aktuellen Aktionskosten von der
+konditionalen Preisberechnung. `currentReceiverIds: []` belegt ausschließlich,
+dass aktuell kein anderer Node beziehungsweise kein anderes Upgrade am Quellfort
+geschützt werden kann. `null` bedeutet fehlenden Nachweis. Der Defense-Owner
+prüft die vollständige Liste gegen die aktuelle eigene Root und darf eine
+Vorbereitung ohne aktuellen Empfänger ausdrücklich aufschieben. Die spätere
+Schutzbewertung bleibt bei unmodelliertem Eintritt oder Zahlungsweg unbekannt;
+es entsteht kein Schutzwert und keine neue Plan- oder Kernelautorität. Das gilt
+für Installation, Rez und Reparatur. Die konkrete HQ-Konversion bleibt beim
+vorhandenen Hand-Owner. Ein unmodellierter Zukunftspfad allein ist weiterhin
+keine belegte Ablehnung. Die neutrale
+Hidden-Vorprüfung läuft vor dem Empfängernachweis; fehlende Sicht oder ein
+unbekannter aktueller Quell-/Kosten-/Fenstervertrag liefern keine leere Liste.
+
+`complete:true` zertifiziert die vollständigen bedingten Zugriffspreise aller
+aktuellen Empfänger bei unverändertem vorbereitetem Board und unverändertem
+normalem Runner-Creditbudget. `projectionScope` ist
+`conditional_access_prices_and_static_entry_facts`, `entryStatus` auf dem
+Enginepaket weiterhin `not_evaluated`: Fakten sind noch keine Bewertung einer
+tatsächlichen zukünftigen Runneraktion. Die Engine bindet die bekannten Rig-Identitäten,
+prüft die beteiligten Laufzeitformen geschlossen und verwendet den bestehenden
+Owner für Trashpreise und verfügbare Trashzahlung. Breaker-Zweckcredits und
+Access-Count-Modifikatoren beweisen keinen Fort-Eintritt; unbekannte Formen oder
+zusätzliche verschachtelte Felder verhindern die Preisquote. Es wird kein Run
+simuliert und keine verdeckte HQ-Wahl einer Fortfähigkeit eingesehen.
+
+Der getrennte `entryFacts`-Teil kann trotz vollständiger Preise unavailable
+sein. Er stammt vom bezahlten vorbereiteten Klon und bindet Fort-/Root-/ICE-
+Reihenfolge, öffentliche Identitäten und Counter, Rig, Pools und kanonische
+Encounteroptionen an denselben aktuellen Kopf und die StateVersion. Seine
+erste geschlossene Domäne umfasst gerezzte statische ICE mit festem ETR,
+Net-/Core-Schaden oder festem Paystop sowie zustandslose Gruppenbreaks und
+begegnungsgebundene feste Pumps. Ungerezzte Schichten, laufzeitabhängige
+Mechanik, Trace, RNG, Meat-Reaktionen, unbekannte Felder und Runstart-Sperren
+oder -Counter bleiben unavailable. Die Runstart-Zulassung verwendet die
+normativen Lock- und Counter-Owner; es wird kein Run und keine spätere
+Action-ID erzeugt.
+
+Die gemeinsame sichtbare Run-/Credit-Ledger-Schicht bewertet diese Fakten im
+ausdrücklichen `current`- und getrennten `next_runner_turn`-Poolmodell. Letzteres
+verwendet nur die bereits öffentlich gequotete Refillkapazität; es behauptet
+keine tatsächliche künftige Einnahme, Handkarte, Aktion oder Runwahl. Alle
+zulässigen Teil-/Gruppenbreaks, Breaker-/Pumpkombinationen und Zahlungsverteilungen
+der unterstützten Domäne bleiben erhalten. Allgemeine, Run-only-, Stealth-
+und andere Zweckcredits werden getrennt fortgeführt, niemals zu Trashgeld
+zusammengezählt. Ein einzelner nach Gesamtkosten bevorzugter Pfad ist kein
+Beweis maximal verbleibender allgemeiner Credits. Die Sperre der n�chsten Begegnung
+wird im selben vollst�ndigen Frontierzustand gef�hrt. Ein �bersprungenes
+ungerezzt gebliebenes ICE verbraucht sie nicht; beim n�chsten tats�chlichen
+Encounter verhindert sie alle Breaks und endet mit genau dieser Begegnung.
+Eine am letzten ICE neu gesetzte Sperre erzeugt kein weiteres hypothetisches ICE. Nichtlethaler fester Schaden
+verbraucht nur den öffentlichen Handzähler; eine mögliche private Reaktion auf
+lethalen Schaden aus einer nichtleeren Grip bleibt unknown. Die Engine liest
+dafür keine gegnerischen Handidentitäten. Endliche Domänen-/Frontiergrenzen
+liefern ausdrückliche unvollständige Abdeckung, keine abgeschnittenen Ergebnisse.
+
+Der passende Zielzugriff wird als erster gewählter Rootzugriff ohne weitere
+zwischenzeitliche Zugriffe oder Aktionen betrachtet. Andere Zugriffswerte,
+Zugriffsreihenfolgen und daraus entstehende Einnahmen werden nicht als null
+unterstellt. Der native positive Kontrollpfad bestätigt diesen konkreten
+Übergang mit echten Breach-/Accessangeboten bis zur Wartungs-/Trashentscheidung.
+
+Defense vergleicht beide Trashpreise mit dem maximalen normalen Restbudget
+der vollständigen unterstützten Rahmen. Ein so belegter fehlender zusätzlicher
+Ausschluss kann diesen aktuellen Vorbereitungskopf aufschieben; er ist kein
+allgemeiner zukünftiger Schutzwert null. Anfangsguthaben allein genügt bei ICE
+auch dann nicht, wenn beide Preise zunächst bezahlbar sind: Nach dem Eintritt
+kann erst ein neuer Ausschluss entstehen. Eine unbekannte Eintrittsbewertung
+wird deshalb nicht durch diesen alten Vergleich ersetzt. Ein positives Signal
+verlangt weiterhin eine bekannte Einkommensexposition, ausreichende Reserven
+und den zusätzlichen bedingten Zahlungs-Ausschluss. Andere Empfängerwerte,
+weitere Einnahmen, Handkarten und tatsächlich gewählte Runs bleiben offen.
+Die bestehende engere ICE-freie Bewertung bleibt erhalten. Reparatursemantik und aktuelle
+Kosten stammen unabhängig von der Preisvollständigkeit aus dem gebundenen
+aktuellen Engine-Receipt. Sie ersetzen nur die konkrete unbelegte primitive
+Reparatursemantik; fremde Projektionslücken oder blockierte Aktionen bleiben
+erhalten. Die Turnprojektion endet auch dabei an der Engine-Beobachtungsgrenze.
+
 Bei der Security-Purge-Zielwahl gehört eine bereits aufgedeckte, demnächst
 offen in Archives liegende Gewinnagenda zur Verteidigungsentscheidung. Die
 Engine prüft vollständige aktuell angebotene feste Platzierungspakete auf
@@ -3656,6 +3754,15 @@ Mindestschaden den aktuellen Handpuffer übersteigt. Verdeckte installierte
 Runner-Ressourcen halten den Antwortausgang offen.
 
 ## 9. `corp.ambush_and_bluff`
+
+Die aktuelle Wartungsentscheidung beim Zugriff gehört diesem Owner.
+`corp-maintenance-access.ts` nutzt ausschließlich die real angebotene Enter-/
+Decline-Paarung mit vollständiger privater Enginequote. Neu verweigertes, vorher
+bezahlbares Trashing rechtfertigt die Wartung; bereits unbezahlbare oder auch
+danach bezahlbare Zugriffe verbrauchen die Quelle nicht. Quellzustandskosten,
+Ziel, Fort, Run, Breach, Zugriff und Version bleiben gebunden. Die neutrale
+DTO-Prüfung ersetzt keine Regeln. Unbekannte Runner-Sichtbarkeit beziehungsweise
+fehlende oder widersprüchliche Fakten erzeugen keine skalare Ersatzbewertung.
 
 Im letzten Root-Rez-Fenster vergleicht der residente Ambush-Owner die
 strukturierten installierten Zugriffseffekte vor und nach einem kostenlosen

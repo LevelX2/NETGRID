@@ -133,6 +133,7 @@ export function replaceFortCardsFromHq(
       if (!canInstallCorpRootCardInServer(state, definition, server))
         throw new Error("Eine Fort-Root-Ersatzkarte ist nicht legal.");
       removeFromAllZones(state, cardId);
+      delete mustInstance(state.cardInstances, cardId).maintenance;
       server.root.push(cardId);
       state.cardInstances[cardId] = {
         ...mustInstance(state.cardInstances, cardId),

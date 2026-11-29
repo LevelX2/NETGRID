@@ -19,6 +19,8 @@ import { toPublicEvent } from "./view/public-event-view";
 import { UnsafeEventPayloadError } from "./view/surface-policy";
 import { checkWinConditions } from "./win-conditions";
 
+import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
+
 export type ApplyActionCoreHost = {
   actions: {
     performAction: (
@@ -148,6 +150,7 @@ function applyLegalAction(
         next.runnerDrawSequence.originActionId = legalAction.actionId;
       }
       host.actions.afterPerformAction?.(next, legalAction);
+      cleanupUninstalledMaintenance(next);
     });
     checkWinConditions(next);
     next.stateVersion = before + 1;

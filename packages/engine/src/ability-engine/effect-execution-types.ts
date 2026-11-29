@@ -13,6 +13,7 @@ import type {
   CardBadPublicityRunAftermathImplementation,
   CardTraceSuccessEffectImplementation,
 } from "./definition-types";
+import type { EncounterIceStrengthBinding } from "./encounter-ice-strength";
 
 export type CardEffectExecutionContext = {
   sourceCardId: CardInstanceId;
@@ -21,6 +22,8 @@ export type CardEffectExecutionContext = {
   sourceCapabilityKey?: string;
   /** Captured before a trash-source cost moves the source out of its fort. */
   sourceServerId?: Exclude<ServerId, "new_remote">;
+  /** Fully validated before costs; retained if the source trashes itself. */
+  encounterIceStrengthBinding?: EncounterIceStrengthBinding;
   /** Captured before costs can move or clear counters from the source. */
   sourceAdvancementCountersBeforeCosts?: number;
   targetCardId?: CardInstanceId;

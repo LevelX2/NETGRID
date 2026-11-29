@@ -41,6 +41,9 @@ const ACTION_ID_ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS = [
 // Fixed codes, ordered by the existing action-family ordering. Append new
 // codes explicitly so future declarations cannot reassign an action family's identity.
 const actionTypeCode = {
+  enter_maintenance: "y",
+  decline_maintenance: "z",
+  repair_card: "A",
   access_card: "0",
   activated_card_ability: "1",
   advance_card: "2",
@@ -88,6 +91,9 @@ export function buildLegalAction(
   metadata: LegalActionMetadata = {},
 ): LegalAction {
   const visibility =
+    type === "enter_maintenance" ||
+    type === "decline_maintenance" ||
+    type === "repair_card" ||
     type.startsWith("rez") ||
     type === "score_agenda" ||
     type === "trash_resource" ||
@@ -178,6 +184,8 @@ export function makeActionId(
     source === "basic_action" || source === "game_rule" ? "" : source,
   ];
   if (payload?.serverId) parts.push(String(payload.serverId));
+  if (payload?.accessProtectionId)
+    parts.push(String(payload.accessProtectionId));
   if (payload?.bonusRunSource)
     parts.push("bonus_run", String(payload.bonusRunSource));
   if (payload?.selectedServerId) parts.push(String(payload.selectedServerId));

@@ -280,6 +280,7 @@ export function activeCardImplementationModifiersForCorpRoot<
     Extract<CardModifierImplementation, { kind: TKind }>
   >[] = [];
   for (const sourceCardInstanceId of rezzedCorpRootCardIds(state)) {
+    if (state.cardInstances[sourceCardInstanceId]?.maintenance) continue;
     const sourceDefinition = cardDefinitionForInstance(
       state,
       sourceCardInstanceId,

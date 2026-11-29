@@ -46,6 +46,13 @@ export type CorpAmbushSignal = {
     | "recycle_to_hq"
     | "trigger_on_access";
   accessThreatProjection?: KnownCorpCardAccessEffectProjection;
+  maintenanceAccessBinding?: {
+    rejectedActionId: string;
+    actionId: string;
+    observedAtStateVersion: number;
+    accessId: string;
+    targetCardInstanceId: string;
+  };
   accessPaymentChoiceBinding?: {
     actionId: string;
     choiceId: string;
