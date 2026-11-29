@@ -972,13 +972,13 @@
       "printingId": "onr_v1_210_political-overthrow",
       "sourceTitle": "Political Overthrow",
       "localizedTitle": "Politischer Umsturz",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops",
       "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Projekt - Schwarze Operation",
+      "localizedProjectClass": "Agenda – Schwarze Operation",
       "advancementRequirement": 9,
       "projectPoints": 6,
       "sourceText": "A: Gain [3].",
@@ -987,27 +987,13 @@
           "type": "paragraph",
           "segments": [
             {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
               "type": "text",
-              "text": "Erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 3
-            },
-            {
-              "type": "text",
-              "text": "."
+              "text": "1 Aktion: Erhalte 3 Credits."
             }
           ]
         }
       ],
-      "localizedRulesText": "1 Aktion Erhalte 3 Gridmark.",
+      "localizedRulesText": "1 Aktion: Erhalte 3 Credits.",
       "artPrompt": "Cyberpunk political overthrow, shattered public authority architecture replaced by corporate network control, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1029,37 +1015,28 @@
       "printingId": "onr_v1_211_polymer-breakthrough",
       "sourceTitle": "Polymer Breakthrough",
       "localizedTitle": "Polymer-Durchbruch",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "research",
       "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Projekt - Forschung",
+      "localizedProjectClass": "Agenda – Forschung",
       "advancementRequirement": 6,
       "projectPoints": 3,
-      "sourceText": "Gain 1 at the start of each of your turns.",
+      "sourceText": "Gain [1] at the start of each of your turns.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
               "type": "text",
-              "text": "Erhalte zu Beginn jedes deiner Züge "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": "."
+              "text": "Zu Beginn jedes deiner Züge: Erhalte 1 Credit."
             }
           ]
         }
       ],
-      "localizedRulesText": "Erhalte zu Beginn jedes deiner Züge 1 Gridmark.",
+      "localizedRulesText": "Zu Beginn jedes deiner Züge: Erhalte 1 Credit.",
       "artPrompt": "Futuristic polymer breakthrough lab, smart material sheets flowing through corporate fabrication rigs, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1124,33 +1101,28 @@
       "printingId": "onr_v1_213_private-cybernet-police",
       "sourceTitle": "Private Cybernet Police",
       "localizedTitle": "Private Cybernet-Polizei",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "asset",
       "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Projekt - Anlage",
+      "localizedProjectClass": "Agenda – Anlage",
       "advancementRequirement": 7,
       "projectPoints": 2,
-      "sourceText": "[A]: Trace 5 - If trace is successful, give Runner a tag.",
+      "sourceText": "A: Trace 5 - If trace is successful, give Runner a tag.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
               "type": "text",
-              "text": "Ortung 5 - bei Erfolg erhält der Runner 1 Markierung."
+              "text": "1 Aktion: Trace 5 – Bei Erfolg erhält der Runner 1 Tag."
             }
           ]
         }
       ],
-      "localizedRulesText": "1 Aktion Ortung 5 - bei Erfolg erhält der Runner 1 Markierung.",
+      "localizedRulesText": "1 Aktion: Trace 5 – Bei Erfolg erhält der Runner 1 Tag.",
       "artPrompt": "Private cybernet police unit, synthetic officers and trace drones in a corporate surveillance district, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1215,13 +1187,13 @@
       "printingId": "onr_v1_215_security-net-optimization",
       "sourceTitle": "Security Net Optimization",
       "localizedTitle": "Sicherheitsnetz-Optimierung",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 5,
       "projectPoints": 3,
       "sourceText": "Choose a fort when scored. Ice installed on that fort gets +1 strength.",
@@ -1231,12 +1203,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Wähle eine Datenfestung. ICE auf dieser Datenfestung erhält +1 Stärke."
+              "text": "Wenn du diese Agenda wertest, wähle ein Datenfort. Alles dort installierte ICE hat +1 Stärke."
             }
           ]
         }
       ],
-      "localizedRulesText": "Wähle eine Datenfestung. ICE auf dieser Datenfestung erhält +1 Stärke.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, wähle ein Datenfort. Alles dort installierte ICE hat +1 Stärke.",
       "artPrompt": "Optimized security net over a corporate data fort, reinforced ICE lines and luminous defensive mesh, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1258,13 +1230,13 @@
       "printingId": "onr_v1_216_security-purge",
       "sourceTitle": "Security Purge",
       "localizedTitle": "Sicherheitssäuberung",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 3,
       "projectPoints": 2,
       "sourceText": "Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.",
@@ -1274,12 +1246,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Zeige dem Runner die obersten 3 F&E-Karten. Installiere und aktiviere ICE daraus kostenlos; wirf den Rest ab."
+              "text": "Wenn du Sicherheitssäuberung wertest, zeige dem Runner die obersten 3 Karten von R&D. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten."
             }
           ]
         }
       ],
-      "localizedRulesText": "Zeige dem Runner die obersten 3 F&E-Karten. Installiere und aktiviere ICE daraus kostenlos; wirf den Rest ab.",
+      "localizedRulesText": "Wenn du Sicherheitssäuberung wertest, zeige dem Runner die obersten 3 Karten von R&D. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten.",
       "artPrompt": "Cyberpunk security purge, corporate firewall sweep burning through a network archive and exposing ICE shapes, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",

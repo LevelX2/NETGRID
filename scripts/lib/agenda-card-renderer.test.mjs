@@ -39,8 +39,13 @@ const expected = new Map([
   [419, "Netwatch-Einsatzzentrale"],
   [420, "Solo-Einsatzteam"],
   [421, "Politischer Putsch"],
+  [422, "Politischer Umsturz"],
+  [423, "Polymer-Durchbruch"],
   [424, "Priorisierte Anforderung"],
+  [425, "Private Cybernet-Polizei"],
   [426, "Projekt Babylon"],
+  [427, "Sicherheitsnetz-Optimierung"],
+  [428, "Sicherheitssäuberung"],
   [432, "Tycho-Erweiterung"],
 ]);
 

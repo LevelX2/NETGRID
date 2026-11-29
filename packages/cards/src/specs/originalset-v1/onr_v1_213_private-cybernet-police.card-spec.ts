@@ -17,6 +17,18 @@ export const cardSpec = {
         actionLabel: "Private Cybernet Police: Trace 5 starten",
       },
     ],
+    localizations: {
+      de: {
+        title: "Private Cybernet-Polizei",
+        rulesText: "1 Aktion: Trace 5 – Bei Erfolg erhält der Runner 1 Tag.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("abilities_activated_corp_main_trace"),
+            actionLabel: "Private Cybernet-Polizei: Trace 5 starten",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
