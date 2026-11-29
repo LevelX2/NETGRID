@@ -682,6 +682,8 @@ test("Technische Korrektur resümiert dieselbe Sitzung mit unverändertem Origin
       rows: [["r_fixture", "PRIVATE_BOUND_REFERENCE_CORPUS", "corp", "ice"]],
     },
   };
+  original.task.inputHash = "";
+  original.task.inputHash = createHash("sha256").update(JSON.stringify(original)).digest("hex");
   const serialized = JSON.stringify(original);
   const answer = {
     summary: "Lokale Prüfung, globale Befunde bleiben offen.",
