@@ -61,6 +61,9 @@ export function maintenanceEntryMatchesActor(
     const visible = fort?.ice.find((c) => c.instanceId === ice.instanceId);
     if (
       !visible?.known ||
+      (ice.runQuote.outerIceCount !== undefined &&
+        ice.runQuote.outerIceCount !==
+          fort!.ice.length - fort!.ice.indexOf(visible) - 1) ||
       (visible.rezzed === true) !== ice.currentRezzed ||
       visible.definitionId !== ice.definitionId ||
       !sameStructure(visible.subtypes ?? [], ice.subtypes) ||

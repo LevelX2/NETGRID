@@ -26,8 +26,8 @@ it.each([
     6,
     2,
     "rare",
-    "f8dafc9e-4d74-4375-ae82-7acde2e02ad6",
-    "481fff2fce9bfd94497284757494401ae91475b4189bf72ee20cddb8bd3999ac",
+    "729d1d1a-911e-45ad-9491-7ea32de5cd60",
+    "10c282601d1c1c74ada79aeb46fb321bc8a87ccb1638e1a37c39e1f22b820510",
   ],
 ] as const)(
   "discovers canonical active %s as a regular bilingual set card",

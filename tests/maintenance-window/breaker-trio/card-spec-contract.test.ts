@@ -27,8 +27,8 @@ const canonical = [
   {
     id: 665,
     artifact: "card:mw-r06",
-    hash: "eade02cbd321e3c243fecf51821973b7284c733e0f2b706256569574496bb490",
-    revision: "78270857-9cd8-4bcb-97fc-08e0faeeb392",
+    hash: "80c775550ef9bf5732f8c0d630cd742bcb73328617b8a06d2de3a30dc9b7766a",
+    revision: "258ee66d-06af-4711-8bea-d753168f7268",
     de: {
       title: "Generalschlüssel",
       subtitle: null,
@@ -45,8 +45,8 @@ const canonical = [
   {
     id: 666,
     artifact: "card:mw-r07",
-    hash: "a34a2a0f314a660f93b72f86d4b3450bd976c4807731cc088df5b8ff20d97ebc",
-    revision: "7ae26abc-3ba3-4db1-bcd2-c8567b25bc10",
+    hash: "18cd4c53c9bc2a9aa5b20eec9f77997c424802a197c8feee1791f68138e848bd",
+    revision: "5be9ed70-7f38-483d-bdfd-a861c15c8aa9",
     de: {
       title: "Bruchlinie",
       subtitle: null,

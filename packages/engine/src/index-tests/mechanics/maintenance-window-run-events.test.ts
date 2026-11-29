@@ -157,6 +157,44 @@ describe("Data Sampling selected-fort access", () => {
   });
 });
 describe("Cashout source disposition and optional total replacement", () => {
+  it("does not open Records Vault's preaccess reaction when all accesses are replaced", () => {
+    const f = fixture(681);
+    const vault = addRezzedCorpRootForTest(f.state, 674, "r1", "records_vault");
+    const before = structuredClone(f.state);
+    let state = access(play(f.state, f.id, "hq"));
+    expect(state.pendingChoice?.side).toBe("runner");
+    expect(state.corpHandArchiveSequence).toBeUndefined();
+    state = applyChoices(state, "runner", ["gain_credits"]);
+    expect(state.run).toBeUndefined();
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.corpHandArchiveSequence).toBeUndefined();
+    expect(state.corp.hq).toEqual(before.corp.hq);
+    expect(state.cardInstances[vault]!.maintenance).toBeUndefined();
+    expect(state.runner.credits).toBe(before.runner.credits + 3);
+    replay(before, state);
+  });
+  it.each([0, 1])(
+    "opens Records Vault exactly once after declining Cashout, choosing %s HQ cards",
+    (count) => {
+      const f = fixture(681);
+      const vault = addRezzedCorpRootForTest(f.state, 674, "r1", "records_vault");
+      const before = structuredClone(f.state);
+      let state = access(play(f.state, f.id, "hq"));
+      state = applyChoices(state, "runner", ["access"]);
+      expect(state.pendingChoice?.side).toBe("corp");
+      expect(state.pendingChoice?.source).toContain("corp_hand_archive.hq_before_access");
+      expect(state.run?.breach).toBeUndefined();
+      expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+      state = applyChoices(state, "corp", state.corp.hq.slice(0, count));
+      expect(state.pendingChoice).toBeUndefined();
+      expect(state.corpHandArchiveSequence).toBeUndefined();
+      expect(state.run?.breach).toBeDefined();
+      expect(state.run?.corpHqBeforeAccessDecidedSourceIds).toEqual([vault]);
+      expect(state.cardInstances[vault]!.maintenance === true).toBe(count > 0);
+      expect(state.corp.hq).toHaveLength(before.corp.hq.length);
+      replay(before, state);
+    },
+  );
   it("removes the played source immediately and can forgo stored, additional and root accesses for four credits", () => {
     const f = fixture(681);
     addRezzedCorpRootForTest(f.state, 28, "hq", "root");
