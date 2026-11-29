@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import {
   appendFileSync,
   existsSync,
@@ -532,7 +532,7 @@ const validAgentResult = {
   localizations: null,
 };
 function agentInput(): AgentInput {
-  return {
+  return boundAgentInput({
     inspirationCards: null,
     referenceCardIndex: null,
     referenceCardFacts: null,
@@ -569,7 +569,15 @@ function agentInput(): AgentInput {
     titles: null,
     dependencies: [],
     environment: null,
-  };
+  });
+}
+function boundAgentInput(input: AgentInput): AgentInput {
+  const bound = structuredClone(input);
+  bound.task.inputHash = "";
+  bound.task.inputHash = createHash("sha256")
+    .update(JSON.stringify(bound))
+    .digest("hex");
+  return bound;
 }
 function fakeThread(
   id: string,
@@ -657,7 +665,7 @@ test("Transportdecoder folgen den tatsächlichen Eingabeblöcken auch bei Autore
       }),
     );
     await new CodexAdapter(f.repository).execute(
-      input,
+      boundAgentInput(input),
       null,
       { session: () => {}, activity: () => {} },
       new AbortController().signal,
@@ -674,7 +682,8 @@ test("Transportdecoder folgen den tatsächlichen Eingabeblöcken auch bei Autore
       review,
       role,
     );
-    assert.equal(prompt.includes("kind=table verweist per hash"), review, role);
+    assert.equal(prompt.includes("kind=table verweist per hash"), true, role);
+    assert.ok(prompt.includes("sdkInputTransport"));
     assert.equal(
       prompt.includes("dependencies[].resultEvidence belegt"),
       resultEvidence,
@@ -728,7 +737,7 @@ test("Das echte SDK-Outputschema bindet den Originalclaim und verhindert den beo
     ),
   );
   const output = await new CodexAdapter(f.repository).execute(
-    input,
+    boundAgentInput(input),
     null,
     { session: () => {}, activity: () => {} },
     new AbortController().signal,
@@ -869,6 +878,35 @@ test("Der echte Adapter setzt die gepinnten SDK-Optionen und liefert nur beobach
   });
 });
 
+test("Ein weiterhin zu großer vollständiger Transport scheitert vor jedem bezahlten SDK-Turn", async (t) => {
+  const f = fixture(t);
+  temporaryCodexHome(t, f.home);
+  const input = agentInput();
+  input.framework = "V".repeat(1_048_577);
+  let sdkTurns = 0;
+  t.mock.method(
+    Codex.prototype,
+    "startThread",
+    () =>
+      ({
+        async runStreamed() {
+          sdkTurns++;
+          throw Error("Unexpected SDK invocation");
+        },
+      }) as unknown as Thread,
+  );
+  await assert.rejects(
+    new CodexAdapter(f.repository).execute(
+      boundAgentInput(input),
+      null,
+      { session: () => {}, activity: () => {} },
+      new AbortController().signal,
+    ),
+    { code: "AGENT_INPUT_TOO_LARGE" },
+  );
+  assert.equal(sdkTurns, 0);
+});
+
 test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und knappe unabhängige Abnahme", async (t) => {
   const f = fixture(t);
   temporaryCodexHome(t, f.home);
@@ -899,7 +937,7 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
       protocol: protocolFor(taskKind),
     } as ProjectAgentContext;
     await new CodexAdapter(f.repository).execute(
-      input,
+      boundAgentInput(input),
       null,
       { session: () => {}, activity: () => {} },
       new AbortController().signal,
@@ -1052,12 +1090,16 @@ test("Echte SDK-Prompts trennen Designerbriefing, vollständige Fachprüfung und
       /erforderlichen engeren Zuschnitt und liefere blocked/,
     );
     assert.match(prompt, /Behaupte weder Vollständigkeit noch pass/);
-    assert.ok(
+    assert.equal(
       prompt.includes(
         "Ausdrücklich gebundene freie Slots dieses Gerüsts dürfen neu entworfen werden",
       ),
+      author,
     );
-    assert.ok(prompt.includes("neue unfreigegebene Slots sind nicht erlaubt"));
+    assert.equal(
+      prompt.includes("neue unfreigegebene Slots sind nicht erlaubt"),
+      author,
+    );
     if (taskKind === "design")
       assert.ok(
         prompt.includes(

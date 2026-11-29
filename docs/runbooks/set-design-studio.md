@@ -844,3 +844,15 @@ Original- und Readerbindungen geprüft. Der Versuchszähler, die Rückgabe und
 alle Originale bleiben erhalten; erst der nächste Claim erhöht den Versuch.
 Eine bereits wartende Leitungsbindung wird nicht überschrieben. Andere
 wartende oder laufende Aufgaben erhalten diese Ausnahme nicht.
+
+Der SDK-Transport verwendet für den vollständigen aktuellen AgentInput
+denselben verlustfreien Tabellen-/Referenzcodec wie die Originalbelege.
+Vor Versand wird der gesamte logische Claim JSON-stringexakt rekonstruiert;
+SQL-Input, Claimhash, Rohkorrekturen und innere Originalinputs bleiben
+unverändert. Der Worker rekonstruiert zuerst den äußeren AgentInput und
+danach dessen innere Originalbelege. Reine Autorenhinweise werden nur an
+strukturierte Autoren geroutet; deren Originalaufträge bleiben in der
+Abnahme vollständig enthalten. Die beobachtete SDK-Grenze beträgt
+1.048.576 Zeichen; UTF-8-Bytes werden separat gemessen.
+Ein weiterhin zu großer vollständiger Prompt scheitert vor dem SDK-Turn
+mit `AGENT_INPUT_TOO_LARGE`; er wird niemals abgeschnitten.
