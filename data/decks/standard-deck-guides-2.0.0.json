@@ -2476,36 +2476,48 @@
     },
     {
       "standardDeckId": "standard_corp_mp6g9eku",
-      "sourceDeckVersion": "1.2.0",
-      "sourceDeckHash": "standard-deck:8c5c6296",
-      "sourceAnalysisHash": "deck-analysis:cfadc01a",
-      "sourceAnalysisInputHash": "deck-analysis-input:71bd5bf5",
-      "reviewedAt": "2026-11-05",
+      "sourceDeckVersion": "1.3.0",
+      "sourceDeckHash": "standard-deck:1689c48f",
+      "sourceAnalysisHash": "deck-analysis:4f75722a",
+      "sourceAnalysisInputHash": "deck-analysis-input:373d1c30",
+      "reviewedAt": "2026-11-26",
       "analysis": {
         "primaryStrategyIds": [
           "corp.tag_trace_punish",
           "corp.remote_scoring",
-          "corp.rush_score"
+          "corp.asset_economy"
         ],
         "secondaryStrategyIds": [
+          "corp.rush_score",
+          "corp.ice_tax_glacier",
           "corp.damage_kill"
         ],
         "reviewStatus": "observe"
       },
       "contentByLocale": {
         "en": {
-          "summary": "Use an affordable scoring remote and turn spare advancement into extra points with Project Babylon.",
-          "deckIdea": "Protect early scoring with cheap ICE. Project Babylon gives the deck an agenda that can yield extra points when the remote and the turn allow additional advancement.",
+          "summary": "Score early behind cheap ICE and use the proceeds to protect higher-value agendas.",
+          "deckIdea": "Filter, Data Wall and Quandary keep early rez costs low. Hunter and Data Raven can tag the Runner. A scored On-Call Solo Team can then spend clicks to deal meat damage.",
           "gamePlan": {
-            "opening": "Establish a small, affordable remote and keep enough income to rez its ICE.",
+            "opening": "Cover HQ and R&D while building an affordable scoring remote. Night Shift funds the next rez while drawing a card. An early Hostile Takeover pays five credits when scored.",
             "midgame": "Score the early window when the Runner cannot contest it. Advance Babylon further when the extra point and the additional exposure fit the position.",
-            "endgame": "Close with the safest funded agenda line. Use a tag and damage finish when the necessary pieces are already available."
+            "endgame": "Tycho Extension and a three-point agenda reach seven points together. Choose the scoring line you can protect and fund."
           },
           "keyCards": [
             {
               "cardId": 426,
               "title": "Project Babylon",
               "role": "Offers extra points from advancement beyond its scoring requirement."
+            },
+            {
+              "cardId": 432,
+              "title": "Tycho Extension",
+              "role": "Worth four points after four advancements. Give it the strongest remote you can afford."
+            },
+            {
+              "cardId": 578,
+              "title": "Red Herrings",
+              "role": "Adds five credits to the cost of stealing an agenda from its server. Use it where a steal would cost the most points."
             }
           ],
           "pilotingTips": [
@@ -2514,22 +2526,32 @@
           ],
           "weaknesses": [
             "Babylon can expose an agenda for longer if you seek its bonus.",
-            "A visible scoring route gives the Runner time to build the relevant breakers."
+            "Once the Runner has the matching breakers, cheap ICE layers may offer little protection. A stolen Tycho Extension gives the Runner four points."
           ]
         },
         "de": {
-          "summary": "Nutze ein bezahlbares Wertungs-Remote und verwandle freie Advancement-Aktionen mit Project Babylon in Zusatzpunkte.",
-          "deckIdea": "Günstiges ICE schützt frühe Wertungen. Project Babylon kann zusätzliche Punkte bringen, wenn das Remote und die verbleibenden Aktionen weiteres Advancement erlauben.",
+          "summary": "Sichere frühe Wertungen mit günstigem ICE und finanziere damit den Schutz der wertvolleren Agenden.",
+          "deckIdea": "Filter, Data Wall und Quandary halten die frühen Rez-Kosten niedrig. Hunter und Data Raven können Tags setzen. Ein gewertetes On-Call Solo Team kann dann für eine Aktion Fleischschaden verursachen.",
           "gamePlan": {
-            "opening": "Baue ein kleines, bezahlbares Remote und halte Einkommen für den Rez bereit.",
+            "opening": "Decke HQ und R&D ab, während du ein bezahlbares Wertungs-Remote aufbaust. Night Shift bringt Geld für den nächsten Rez und zieht eine Karte. Ein früh gewertetes Hostile Takeover bringt fünf Credits.",
             "midgame": "Nutze das frühe Wertungsfenster, wenn der Runner es nicht angreifen kann. Gib Babylon weitere Advancement-Marker, wenn der Zusatzpunkt die längere Angriffsfrist rechtfertigt.",
-            "endgame": "Schließe über die sicherste finanzierte Agendafolge ab. Nutze einen Tag- und Schadensabschluss, wenn die nötigen Bausteine schon bereitliegen."
+            "endgame": "Eine Tycho Extension und eine 3-Punkte-Agenda ergeben zusammen sieben Punkte. Wähle die Wertungsfolge, die du finanzieren und schützen kannst."
           },
           "keyCards": [
             {
               "cardId": 426,
               "title": "Project Babylon",
               "role": "Ermöglicht Zusatzpunkte durch Advancement über die Wertungsvoraussetzung hinaus."
+            },
+            {
+              "cardId": 432,
+              "title": "Tycho Extension",
+              "role": "Gibt bei vier Entwicklungsmarkern vier Punkte. Schütze sie im stärksten Remote, das du dir leisten kannst."
+            },
+            {
+              "cardId": 578,
+              "title": "Red Herrings",
+              "role": "Verteuert den Agendadiebstahl an seinem Server um fünf Credits. Setze es dort ein, wo ein Diebstahl die meisten Punkte kosten würde."
             }
           ],
           "pilotingTips": [
@@ -2538,7 +2560,7 @@
           ],
           "weaknesses": [
             "Babylon kann länger angreifbar bleiben, wenn du den Bonus vorbereitest.",
-            "Eine sichtbare Wertungsroute gibt dem Runner Zeit für die passenden Breaker."
+            "Sobald die passenden Breaker liegen, bieten günstige ICE-Schichten wenig Schutz. Eine gestohlene Tycho Extension bringt dem Runner vier Punkte."
           ]
         }
       }
