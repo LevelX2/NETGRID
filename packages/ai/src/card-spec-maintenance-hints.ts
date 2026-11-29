@@ -49,7 +49,7 @@ export function deriveMaintenanceHintOverlay(
     !(
       (["program", "hardware", "resource"].includes(entry.facts.type) &&
         entry.facts.side === "runner") ||
-      (["asset", "upgrade"].includes(entry.facts.type) &&
+      (["asset", "upgrade", "ice"].includes(entry.facts.type) &&
         entry.facts.side === "corp")
     ) ||
     !closed(repair, ["actions", "credits", "timing"]) ||
@@ -70,6 +70,7 @@ export function deriveMaintenanceHintOverlay(
     };
   if (
     entry.facts.side !== "corp" ||
+    !["asset", "upgrade"].includes(entry.facts.type) ||
     !closed(access, ["timing", "targets", "cost", "contribution"]) ||
     access.timing !== "before_runner_trash_decision" ||
     access.targets !== "other_installed_nodes_and_upgrades_on_source_fort" ||

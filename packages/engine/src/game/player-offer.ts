@@ -62,6 +62,7 @@ function offerChoiceOption(
     metadata,
     forcedIceRezQuote: _forcedIceRezQuote,
     hqInstallRezOptionQuote: _hqInstallRezOptionQuote,
+    subroutineModeQuote: _subroutineModeQuote,
     corpArchivesRootRezQuote: _corpArchivesRootRezQuote,
     ...facts
   } = option;

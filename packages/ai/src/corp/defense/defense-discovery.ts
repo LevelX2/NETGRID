@@ -11,6 +11,7 @@ import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation
 import { corpStartRunRedirectInstallSignal } from "./start-run-redirect-install";
 import { corpRezOrTrashDefenseChoiceSignal } from "./rez-or-trash-choice";
 import { corpTraceHardwareTrashDefenseSignals } from "./trace-hardware-trash-signal";
+import { corpSubroutineModeDefenseSignals } from "./subroutine-mode-signal";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { type CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
@@ -587,6 +588,7 @@ export function buildCorpDefenseNeeds({
       ),
       ...corpProgramTrashDefenseSignals(input, candidates),
       ...corpTraceHardwareTrashDefenseSignals(input, candidates),
+      ...corpSubroutineModeDefenseSignals(input, candidates),
     ]);
   const genuineCurrentDefenseThreat = mergedDefenseNeeds.some(
     (signal) =>

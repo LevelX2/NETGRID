@@ -1,4 +1,8 @@
 import { projectBreakerCreditPayment } from "./visible-run-credit-budget";
+import {
+  projectVisibleModalSubroutines,
+  printedModeBreakIdentity,
+} from "./visible-modal-subroutine";
 import { subtypeKey } from "./visible-run-subtype-key";
 export { subtypeKey } from "./visible-run-subtype-key";
 import { planningCardFactsByDefinitionId, type CardPlanningFacts } from "@netgrid/cards/planning";
@@ -235,7 +239,7 @@ export function effectiveRunQuoteForIce(
     quote.iceDefinitionId !== ice.definitionId
   )
     return undefined;
-  return quote;
+  return projectVisibleModalSubroutines(quote);
 }
 
 export function requireEffectiveRunQuoteForKnownRezzedIce(
@@ -356,6 +360,7 @@ export function creditsToBreakVisibleSubroutinesWithBreaker(
   allowRandomBreakAttempt = false,
   runStartStrength?: "minimum_roll",
 ): BreakAssessment | undefined {
+  targetSubroutines = targetSubroutines.map(printedModeBreakIdentity);
   if (
     targetSubroutines.length <= 0 ||
     !breakerCard.known ||
@@ -385,6 +390,7 @@ export function creditsToBreakVisibleSubroutinesWithBreaker(
 export function breakTagsForSubroutine(
   subroutine: VisibleEffectiveSubroutine,
 ): string[] {
+  subroutine = printedModeBreakIdentity(subroutine);
   const tags = new Set((subroutine.breakTags ?? []).map(subtypeKey));
   if (subroutine.type === "initiate_trace") tags.add("trace");
   if (subroutine.type === "end_the_run") tags.add("end_the_run");

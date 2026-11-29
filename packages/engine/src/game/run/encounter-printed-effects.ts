@@ -20,7 +20,7 @@ import { describeTraceResultFromTrace } from "../trace/trace-result";
 import { traceRulesDefinitionForState } from "../trace/trace-rules-profile";
 import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encounter-temporary-trace-credits";
 import { returnUnusedCorpTraceWindowCredits } from "../trace/temporary-trace-credit-lifecycle";
-import { credits } from "../state/economy-mutation";
+import { credits, spendCredits } from "../state/economy-mutation";
 import {
   appendResolvedSubroutineEffect,
   type DamageSummary,
@@ -831,6 +831,13 @@ export function applyPrintedTraceSuccessFollowups(
       counterAmount: trace.successEffect.amount,
     };
   }
+  if (successful && trace.successEffect.type === "add_tags_and_lose_credits") {
+    state.pendingAddTagContinuation = {
+      kind: "trace_lose_credits",
+      sourceDefinitionId: trace.sourceDefinitionId,
+      amount: trace.successEffect.creditAmount,
+    };
+  }
   const tagPreventionWindowOpened =
     tagAmount > 0
       ? host.callbacks.addRunnerTagsWithPrevention(
@@ -850,6 +857,19 @@ export function applyPrintedTraceSuccessFollowups(
       ...(legalAction.payload ?? {}),
       ...traceCounterPayload,
     };
+  }
+  if (
+    successful &&
+    trace.successEffect.type === "add_tags_and_lose_credits" &&
+    !tagPreventionWindowOpened
+  ) {
+    delete state.pendingAddTagContinuation;
+    applyPrintedTraceCreditLoss(
+      state,
+      trace.sourceDefinitionId,
+      trace.successEffect.creditAmount,
+      legalAction,
+    );
   }
   const tagsAdded = Number(legalAction.payload?.tagsAdded ?? 0);
   const finalPayload = legalAction.payload ?? payload;
@@ -898,11 +918,42 @@ function traceSuccessTagAmount(
     );
   if (successEffect.type === "add_tag_and_counter")
     return successEffect.tagAmount;
+  if (successEffect.type === "add_tags_and_lose_credits")
+    return successEffect.tagAmount;
   if (successEffect.type === "add_tag") return successEffect.amount;
   if (successEffect.type === "add_tags_by_trace_margin_over_runner_link")
     return Math.max(0, result.traceValue - result.runnerStrength);
   if (successEffect.type === "trash_runner_resource_and_add_tag") return 1;
   return 0;
+}
+
+/** Success continuation after any ordinary tag-avoidance window; no extra payment. */
+export function applyPrintedTraceCreditLoss(
+  state: GameState,
+  sourceDefinitionId: CardDefinition["id"],
+  amount: number,
+  action: LegalAction,
+): void {
+  if (!Number.isSafeInteger(amount) || amount <= 0)
+    throw Error("trace_credit_loss_amount_invalid");
+  const lost = Math.min(state.runner.credits, amount);
+  spendCredits(state, "runner", lost);
+  action.payload = {
+    ...action.payload,
+    runnerCreditsLost: lost,
+    runnerCreditsAfter: state.runner.credits,
+  };
+  action.resolvedEffects = [
+    ...(action.resolvedEffects ?? []),
+    {
+      effectId: `trace_success_credit_loss:${sourceDefinitionId}`,
+      kind: "lose_credits",
+      visibility: "public",
+      side: "runner",
+      sourceDefinitionId,
+      amount: lost,
+    },
+  ];
 }
 
 function applyTraceCounterSuccess(

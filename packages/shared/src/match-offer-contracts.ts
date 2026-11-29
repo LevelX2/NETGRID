@@ -34,6 +34,9 @@ export const MATCH_CHOICE_OPTION_PRESENTATIONS = [
   "keep",
   "leave_in_heap",
   "mulligan",
+  "normal",
+  "maintenance",
+  "end_run",
   "pass",
   "pay",
   "pay_1_return_to_grip",
@@ -100,7 +103,7 @@ export function choiceOptionServerForEngineKey(
 
 export type OfferedChoiceOption = Omit<
   VisibleChoiceOption,
-  "id" | "forcedIceRezQuote" | "hqInstallRezOptionQuote"
+  "id" | "forcedIceRezQuote" | "hqInstallRezOptionQuote" | "subroutineModeQuote"
 > & {
   id: MatchChoiceOptionId;
   presentation?: MatchChoiceOptionPresentation;

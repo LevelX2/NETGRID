@@ -1010,7 +1010,8 @@ export function serverStatusChips(
 ): ServerStatusChipView[] {
   const groups = new Map<
     string,
-    Exclude<VisibleServerStatus, VisibleServerCostModifierStatus> | CostModifierGroup
+    | Exclude<VisibleServerStatus, VisibleServerCostModifierStatus>
+    | CostModifierGroup
   >();
   for (const status of statuses ?? []) {
     if (status.kind !== "cost_modifier") {
@@ -4723,6 +4724,24 @@ export function choiceOptionPresentationLabel(
         });
       break;
     }
+    case "printed_subroutine_mode":
+      if (optionPresentation(option) === "normal")
+        return actionPresentationText(locale, "choicePrintedNormalMode");
+      if (optionPresentation(option) === "maintenance")
+        return actionPresentationText(locale, "choicePrintedMaintenanceMode");
+      break;
+    case "printed_subroutine_payment":
+      if (optionPresentation(option) === "end_run")
+        return actionPresentationText(locale, "choicePrintedEndRun");
+      if (
+        optionPresentation(option) === "pay" &&
+        typeof metadata?.creditCost === "number"
+      )
+        return actionPresentationText(locale, "choicePayCredits", {
+          amount: metadata.creditCost,
+          credits: creditLabel(metadata.creditCost),
+        });
+      break;
     case "trace_start_reaction":
       if (optionPresentation(option) === "pass")
         return actionPresentationText(locale, "choiceContinueTrace");
@@ -4882,6 +4901,16 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_option":
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
+    case "printed_subroutine_mode":
+      return actionPresentationText(
+        locale,
+        "choicePromptPrintedSubroutineMode",
+      );
+    case "printed_subroutine_payment":
+      return actionPresentationText(
+        locale,
+        "choicePromptPrintedSubroutinePayment",
+      );
     case "generic_confirm":
       return actionPresentationText(locale, "choicePromptGenericConfirm");
     case "access_ability":

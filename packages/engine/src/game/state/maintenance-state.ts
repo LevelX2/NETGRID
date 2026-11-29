@@ -3,6 +3,7 @@ import type { GameState } from "@netgrid/shared";
 // Game-state consumers and activated costs share the same neutral rule owner.
 export {
   isInstalledCorpRoot,
+  isInstalledCorpIce,
   isInstalledRunnerCard,
   isInstalledMaintenanceSource,
   canPayMaintenanceEntryCost,
