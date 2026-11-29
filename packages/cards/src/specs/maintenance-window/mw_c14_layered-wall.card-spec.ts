@@ -26,7 +26,7 @@ export const cardSpec = {
       {
         source: "card_text",
         reference: "card:mw-c14",
-        note: "Studio revision f8dafc9e-4d74-4375-ae82-7acde2e02ad6",
+        note: "Studio revision 729d1d1a-911e-45ad-9491-7ea32de5cd60",
       },
       {
         source: "project_ruling",
