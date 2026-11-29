@@ -1,4 +1,5 @@
 import type { RandomPurpose } from "@netgrid/shared";
+import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import type {
   CardDefinition,
   CardInstance,
@@ -129,6 +130,7 @@ export function beginEncounter(
   bindOrExpireNextSentryFreeBreak(run, encounteredIceId, host);
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
+  cleanupEncounterDurationMarkers({ state: host.state });
   run.brokenSubroutineIndexes = [];
   run.resolvedSubroutineIndexes = [];
   run.ignoredSubroutineIndexes = [];

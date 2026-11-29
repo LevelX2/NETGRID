@@ -1,6 +1,11 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { readPostInstallEffectiveRunQuote } from "../../runtime/post-install-ice-run-quote";
+import {
+  readPostInstallFortForRezPlanning,
+  readPostInstallRezQuoteDomain,
+} from "./post-install-fort-run-quote";
+import { readPostInstallSourceRezBranches } from "./post-install-source-rez-branches";
 import { visibleIcePathTraceContext } from "../../run-analysis/trace-rules-profile-planning";
 import type { CorpCorePlanDomain } from "../../plans/corp-core-plan-contracts";
 import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
@@ -609,6 +614,43 @@ export function corpOrderedRemoteInstallPathAssessment(
   const targetServerId = action.payload?.serverId;
   if (typeof targetServerId !== "string")
     return { knowledge: "unknown", reason: "missing_install_target" };
+  if (!actionMatchesCurrentDecision(input, action))
+    return { knowledge: "unknown", reason: "install_action_binding_drift" };
+  const quoteInput = {
+    action,
+    source: sourceIce,
+    currentIce,
+    targetServerId,
+    stateVersion: input.playerView.stateVersion,
+  };
+  const domain = readPostInstallRezQuoteDomain(action, currentIce);
+  if (domain.status === "unknown")
+    return { knowledge: "unknown", reason: domain.reason };
+  let afterPaths: VisibleCard[][];
+  if (domain.domain === "single_source_rez") {
+    const sourceBranches = readPostInstallSourceRezBranches({
+      ...quoteInput,
+      availableCreditsAfterInstall:
+        input.playerView.own.credits -
+        action.costs.reduce((total, cost) => total + (cost.credits ?? 0), 0),
+    });
+    if (sourceBranches.status === "unknown")
+      return { knowledge: "unknown", reason: sourceBranches.reason };
+    afterPaths = sourceBranches.quote.branches.map((branch) => branch.ice);
+  } else {
+    const fort = readPostInstallFortForRezPlanning(quoteInput);
+    if (fort.status === "unknown")
+      return { knowledge: "unknown", reason: fort.reason };
+    afterPaths = [
+      fort.quote.ice.map((ice) => ({
+        ...ice,
+        rezzed: true,
+        effectiveRunQuote: ice.rezzed
+          ? ice.effectiveRunQuote
+          : ice.effectivePostRezRunQuote.effectiveRunQuote,
+      })),
+    ];
+  }
   const stagedIce = currentIce.flatMap((ice) => {
     const quote =
       ice.rezzed === true
@@ -627,14 +669,6 @@ export function corpOrderedRemoteInstallPathAssessment(
     opponent.credits,
     runnerRig,
   );
-  const postInstallEffectiveRunQuote = currentPostInstallEffectiveRunQuote(
-    input,
-    action,
-    sourceIce,
-    targetServerId,
-  );
-  if (!postInstallEffectiveRunQuote)
-    return { knowledge: "unknown", reason: "incomplete_install_run_quote" };
   // Structural staging compares both paths before any Trace bid is funded.
   const traceContext = visibleIcePathTraceContext(input);
   const before = quoteCorpRemotePath({
@@ -649,27 +683,28 @@ export function corpOrderedRemoteInstallPathAssessment(
     expectedKnownIceCount: stagedIce.length,
     runnerCreditBudgetBefore: runnerCreditBudget,
   });
-  const after = quoteCorpRemotePath({
-    assessment: assessKnownRezzedIcePath(
-      [
-        ...stagedIce,
-        {
-          ...sourceIce,
-          rezzed: true,
-          effectiveRunQuote: postInstallEffectiveRunQuote,
-        },
-      ],
-      runnerRig,
-      runnerCreditBudget,
-      [],
-      0,
-      traceContext,
-    ),
-    expectedKnownIceCount: stagedIce.length + 1,
-    runnerCreditBudgetBefore: runnerCreditBudget,
-  });
-  if (before.accessStatus === "unknown" || after.accessStatus === "unknown")
+  const afterQuotes = afterPaths.map((ice) =>
+    quoteCorpRemotePath({
+      assessment: assessKnownRezzedIcePath(
+        ice,
+        runnerRig,
+        runnerCreditBudget,
+        [],
+        0,
+        traceContext,
+      ),
+      expectedKnownIceCount: stagedIce.length + 1,
+      runnerCreditBudgetBefore: runnerCreditBudget,
+    }),
+  );
+  if (
+    before.accessStatus === "unknown" ||
+    afterQuotes.some((quote) => quote.accessStatus === "unknown")
+  )
     return { knowledge: "unknown", reason: "path_assessment_unknown" };
+  let after = afterQuotes[0]!;
+  for (const quote of afterQuotes)
+    if (remoteProtectionPathImproves(after, quote)) after = quote;
   return {
     knowledge: "known",
     improves: remoteProtectionPathImproves(before, after),
@@ -745,10 +780,16 @@ export function corpSpendConsumesKnownCentralRezReserve(
   centralAllocation: CorpCorePlanDomain["centralDefenseAllocation"],
   creditsAfterInstall: number,
   clicksAfterInstall: number,
-  claimScope?: {
-    kind: "funded_terminal_score_admission";
-    leavingHqCardId?: string;
-  },
+  claimScope?:
+    | {
+        kind: "funded_terminal_score_admission";
+        leavingHqCardId?: string;
+      }
+    | {
+        /** Already paid in this exact profile's expense, not a second reserve. */
+        kind: "bound_fixed_rez_profile";
+        paidIceInstanceId: string;
+      },
 ): boolean {
   return (
     centralRezReserveConsumedBySpend(
@@ -827,6 +868,11 @@ function centralRezReserveConsumedBySpend(
     );
     return (
       server?.ice.some((ice) => {
+        if (
+          claimScope?.kind === "bound_fixed_rez_profile" &&
+          claimScope.paidIceInstanceId === ice.instanceId
+        )
+          return false;
         const quote = ice.effectiveRezCostQuote;
         const defense = visibleCorpIceDefenseProfile(ice);
         return (

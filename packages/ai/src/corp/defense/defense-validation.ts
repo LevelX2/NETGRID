@@ -601,6 +601,7 @@ export function genericDefensePhase(
   return (
     value === "install_ice" ||
     value === "install_defense_support" ||
+    value === "prepare_access_protection" ||
     value === "resolve_install_targets" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
@@ -1118,7 +1119,8 @@ export function isValidDefenseSignal(
           value.protectedCentralServerId === "rd") &&
           value.phase === "install_defense_support" &&
           value.centralPressure !== undefined &&
-          (value.serverId === "new_remote" || isRemoteServerId(value.serverId)) &&
+          (value.serverId === "new_remote" ||
+            isRemoteServerId(value.serverId)) &&
           Array.isArray(value.actionIds) &&
           value.actionIds.length === 1 &&
           Array.isArray(value.sourceDefinitionIds) &&
@@ -1223,7 +1225,12 @@ export function isValidDefenseSignal(
       (value.parentKind === undefined
         ? value.parentProjectId === undefined &&
           value.parentNeedId === undefined &&
-          value.sourceCardInstanceId === undefined
+          (value.phase === "prepare_access_protection"
+            ? nonEmptyString(value.sourceCardInstanceId) &&
+              Array.isArray(value.actionIds) &&
+              value.actionIds.length === 1 &&
+              value.sourceDefinitionIds.length === 1
+            : value.sourceCardInstanceId === undefined)
         : value.parentKind === "remote" &&
           value.phase === "install_defense_support" &&
           nonEmptyString(value.parentProjectId) &&

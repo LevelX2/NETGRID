@@ -66,6 +66,7 @@ function hostFor(calls: string[] = []): LegalActionHostCompositionHost {
   };
   return {
     actions: {
+      resolveActivatedAbilityForQuote: unusedHost,
       buildChoiceAction: (_state: GameState, choice: ChoiceRequest) => {
         calls.push(`choice:${choice.choiceId}`);
         return legalAction("resolve_choice");

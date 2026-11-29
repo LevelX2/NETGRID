@@ -110,7 +110,8 @@ export function buildRunnerAccessActions(
     };
   }
   if (!run.accessedCardId) {
-    const successfulRunActions = host.callbacks.successfulRunProgramActions(run);
+    const successfulRunActions =
+      host.callbacks.successfulRunProgramActions(run);
     const accessPending = hasPendingAccessCandidate(host, run);
     if (successfulRunActions.length > 0) {
       return {
@@ -645,8 +646,18 @@ export function effectiveAccessTrashCost(
   };
 }
 
+/** Minimal facts used by the same live/conditional access-payment owner. */
+export type RunnerAccessTrashPaymentHost = {
+  state: GameState;
+  cards: Pick<RunnerAccessActionHost["cards"], "definitionFor">;
+  payment: Pick<
+    RunnerAccessActionHost["payment"],
+    "restrictedHostedCreditSourceIds" | "hostedPaymentCredits"
+  >;
+};
+
 export function runnerAccessTrashRecurringCreditSourceIds(
-  host: RunnerAccessActionHost,
+  host: RunnerAccessTrashPaymentHost,
   accessedCardId: CardInstanceId,
 ): CardInstanceId[] {
   return [
@@ -656,7 +667,7 @@ export function runnerAccessTrashRecurringCreditSourceIds(
 }
 
 export function runnerAccessTrashRecurringCredits(
-  host: RunnerAccessActionHost,
+  host: RunnerAccessTrashPaymentHost,
   accessedCardId: CardInstanceId,
 ): number {
   return runnerAccessTrashRecurringCreditSourceIds(host, accessedCardId).reduce(
@@ -666,7 +677,7 @@ export function runnerAccessTrashRecurringCredits(
 }
 
 export function availableRunnerAccessTrashCredits(
-  host: RunnerAccessActionHost,
+  host: RunnerAccessTrashPaymentHost,
   accessedCardId: CardInstanceId,
 ): number {
   return (
@@ -720,7 +731,7 @@ function accessQueueZone(
 }
 
 function upgradeTrashRecurringCreditSourceIds(
-  host: RunnerAccessActionHost,
+  host: RunnerAccessTrashPaymentHost,
   accessedCardId: CardInstanceId,
 ): CardInstanceId[] {
   const accessedDefinition = host.cards.definitionFor(accessedCardId);
@@ -733,7 +744,7 @@ function upgradeTrashRecurringCreditSourceIds(
 }
 
 function poltergeistRecurringCreditSourceIds(
-  host: RunnerAccessActionHost,
+  host: RunnerAccessTrashPaymentHost,
   accessedCardId: CardInstanceId,
 ): CardInstanceId[] {
   const accessedDefinition = host.cards.definitionFor(accessedCardId);

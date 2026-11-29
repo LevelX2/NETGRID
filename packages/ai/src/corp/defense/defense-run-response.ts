@@ -23,6 +23,7 @@ import {
 import { assessCentralAccessReductionRez } from "./central-access-reduction-rez";
 import { certifyCurrentTerminalHqStealTaxRez } from "./current-terminal-hq-steal-tax";
 import { assessCorpPaidEncounterDefense } from "./corp-paid-encounter-defense";
+import { assessEncounterStrengthPreparation } from "./encounter-strength-preparation";
 import { assessMobileIceRunDefense } from "./mobile-ice-run-defense";
 import { assessCorpTemporaryIceStrengthPulse } from "./corp-temporary-ice-strength-pulse";
 import { corpPassTaxRezAssessment } from "../../runtime/corp-pass-tax-rez-assessment";
@@ -610,6 +611,8 @@ export function corpExactCardRezSupportAssessment(
   const pulseAction = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
+  const encounterStrength = assessEncounterStrengthPreparation(input, candidate, []);
+  if (encounterStrength) return encounterStrength;
   const strengthPulse =
     pulseAction && assessCorpTemporaryIceStrengthPulse(input, pulseAction);
   if (strengthPulse) return strengthPulse;
