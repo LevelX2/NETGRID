@@ -374,6 +374,15 @@ export class StudioStore {
         if (
           task.runId === state.run?.id &&
           !(task.supersededSetReview && obsoleteReview(task)) &&
+          // A completed project report keeps its original inputs and meaning.
+          // Current card/rule hashes decide whether it still covers the work;
+          // reloading process instructions does not erase that completed work.
+          !(
+            task.workflow &&
+            task.result &&
+            ["submitted", "accepted"].includes(task.status)
+          ) &&
+          !(task.workflow && task.status === "queued") &&
           !(
             task.workflow &&
             task.roleId === "review-acceptance" &&
@@ -402,15 +411,9 @@ export class StudioStore {
         projectWorkflow &&
         !["cancelled", "design_ready"].includes(projectWorkflow.status)
       ) {
-        projectWorkflow.status =
-          this.projects.getProject(projectWorkflow.projectId).binding
-            .sourceRevision === this.semanticSourceRevision()
-            ? "paused"
-            : "attention";
+        projectWorkflow.status = "paused";
         projectWorkflow.reason =
-          projectWorkflow.status === "paused"
-            ? "Controller neu geladen; Setauftrag wartet auf ausdrückliche Fortsetzung."
-            : "Fachliche Entwurfsquellen geändert; kanonische Fassungen bleiben erhalten, neue Arbeit benötigt eine geklärte Quellenbindung.";
+          "Controller neu geladen; ausdrücklich mit aktuellen Arbeitsvorgaben fortsetzen. Karten, Regeln und Fachberichte bleiben erhalten.";
         if (
           state.run?.id === projectWorkflow.runId &&
           state.run.status === "running"
@@ -507,6 +510,14 @@ export class StudioStore {
     );
   }
   sourceRevisionIsCurrent(task: Task, revision: string): boolean {
+    // Completed project work is bound to its original input and actual card /
+    // rule revisions. New process instructions do not invalidate that report.
+    if (
+      task.workflow &&
+      task.result &&
+      ["submitted", "accepted"].includes(task.status)
+    )
+      return true;
     // Use the roles actually loaded at startup, never a persisted old roster.
     // This also applies when a profile changes without a runtime hash change.
     if (!this.loadedRoleIsCurrent(task)) return false;
@@ -566,25 +577,25 @@ export class StudioStore {
     const workflow = this.workflow();
     ensure(
       role &&
-        role.revision === task.roleRevision &&
-        this.loadedRoleIsCurrent(task) &&
+        (task.workflow ||
+          (role.revision === task.roleRevision &&
+            this.loadedRoleIsCurrent(task))) &&
         task.inputCardHash === (this.taskCard(state, task)?.hash ?? null) &&
         (task.roleId !== "studio-quality" ||
           task.sourceRevision === state.sourceRevision) &&
-        this.runtimeSourceRevisionsEquivalent(
-          task.sourceRevision,
-          state.sourceRevision,
-        ) &&
-        (!task.workflow ||
-          (workflow?.projectId === task.workflow.projectId &&
-            this.projects.getProject(workflow.projectId).binding
-              .sourceRevision === this.semanticSourceRevision())),
+        (task.workflow ||
+          this.runtimeSourceRevisionsEquivalent(
+            task.sourceRevision,
+            state.sourceRevision,
+          )) &&
+        (!task.workflow || workflow?.projectId === task.workflow.projectId),
       "INPUT_CHANGED",
       "Unabhängige Rückgabe besitzt keine unveränderte fachliche Quellen-, Rollen- und Kartenbindung.",
       409,
     );
     // A new authorized assignment, never a rewrite of its stored prior attempt.
     task.sourceRevision = state.sourceRevision;
+    task.roleRevision = role.revision;
     task.sessionId = null;
     delete task.leadRetry;
     if (role.execution)
@@ -592,10 +603,16 @@ export class StudioStore {
         requested: structuredClone(role.execution),
         observed: null,
       };
+    else delete task.execution;
   }
   /** A source-limited review is valid work, not a failed card author. Reopen
    * only that review after an explicit lead decision and an unchanged proof. */
   validateUnresolvedExpertRetry(state: State, task: Task): void {
+    if (this.projectExpertReview(task) && task.acceptance === null) {
+      this.projectSubmissionClaim(state, task, this.workflow()!, true);
+      this.storedResultEvidence(task, task.result);
+      return;
+    }
     const invalid = () =>
       new StudioError(
         "EXPERT_RETRY_BINDING_CHANGED",
@@ -640,9 +657,7 @@ export class StudioStore {
         this.sourceRevisionIsCurrent(task, state.sourceRevision) &&
         task.inputCardHash === (this.taskCard(state, task)?.hash ?? null) &&
         workflow?.projectId === meta.projectId &&
-        workflow.runId === task.runId &&
-        this.projects.getProject(workflow.projectId).binding.sourceRevision ===
-          this.semanticSourceRevision(),
+        workflow.runId === task.runId,
     );
     const input = originalInput(task);
     check(
@@ -1298,22 +1313,100 @@ export class StudioStore {
       !["review", "final_review"].includes(meta.kind)
     )
       return false;
+    return this.projectReviewMatchesArtifacts(task, workflow, proposals);
+  }
+  projectReviewMatchesArtifacts(
+    task: Task,
+    workflow: ProjectWorkflow,
+    proposals: ArtifactRevision[] = [],
+  ): boolean {
+    const meta = task.workflow;
+    if (
+      !this.projectExpertReview(task) ||
+      meta?.projectId !== workflow.projectId
+    )
+      return false;
     const revisions = new Map(
       [...this.projectHeads(workflow), ...proposals].map((revision) => [
         revision.artifactId,
         revision,
       ]),
     );
+    const selected = [...revisions.values()].filter(
+      (revision) =>
+        !meta.targetIds.length || meta.targetIds.includes(revision.artifactId),
+    );
     return (
+      meta.targetIds.every((id) => revisions.has(id)) &&
       isDeepStrictEqual(
         [...meta.reviewedRevisionHashes].sort(),
-        [...revisions.values()].map((revision) => revision.hash).sort(),
+        selected.map((revision) => revision.hash).sort(),
       ) &&
       isDeepStrictEqual(
         meta.reviewedSlotHashes,
-        Object.fromEntries(this.currentSlotHashes(workflow, proposals)),
+        Object.fromEntries(
+          [...this.currentSlotHashes(workflow, proposals)].filter(
+            ([id]) => !meta.targetIds.length || meta.targetIds.includes(id),
+          ),
+        ),
       )
     );
+  }
+  redundantProjectMetaReview(state: State, task: Task): boolean {
+    return (
+      task.roleId === "review-acceptance" &&
+      task.status === "cancelled" &&
+      task.reviewOf.length > 0 &&
+      task.reviewOf.every((id) => {
+        const target = this.findTask(state, id);
+        return (
+          this.projectExpertReview(target) && this.acceptedProjectTask(target)
+        );
+      })
+    );
+  }
+  resumeProjectReviews(state: State, workflow: ProjectWorkflow): void {
+    for (const task of state.tasks.filter(
+      (task) =>
+        task.runId === workflow.runId &&
+        task.status === "submitted" &&
+        this.projectExpertReview(task),
+    )) {
+      // These are already delivered reports, not new executions on old inputs.
+      // Validate the original stored report and its actual current subjects.
+      this.storedResultEvidence(task, task.result);
+      validateResult(task.result);
+      this.projectSubmissionClaim(state, task, workflow, true);
+      task.status = "accepted";
+      task.acceptance = null;
+      task.updatedAt = this.iso();
+      this.event(
+        "task.accepted",
+        task.id,
+        `Bereits eingereichte unabhängige Fachprüfung direkt übernommen: ${task.result!.verdict}.`,
+      );
+    }
+    for (const task of state.tasks.filter(
+      (task) =>
+        task.runId === workflow.runId &&
+        task.roleId === "review-acceptance" &&
+        ["queued", "failed", "stale"].includes(task.status) &&
+        task.reviewOf.length &&
+        task.reviewOf.every((id) => {
+          const target = this.findTask(state, id);
+          return (
+            this.projectExpertReview(target) && this.acceptedProjectTask(target)
+          );
+        }),
+    )) {
+      task.status = "cancelled";
+      task.updatedAt = this.iso();
+      this.event(
+        "task.cancelled",
+        task.id,
+        "Die unabhängigen Fachreviews sind bereits übernommen; ihre zusätzliche Meta-Abnahme entfällt.",
+      );
+    }
   }
   /** Explicit resume repairs only an unplanned duplicate emitted by the old
    * generic run scheduler. The planned reader and all original rows survive. */
@@ -1733,7 +1826,6 @@ export class StudioStore {
         program.binding.projectId === project.id &&
         program.binding.setBriefHash === project.binding.setBriefHash &&
         program.binding.sourceRevision === project.binding.sourceRevision &&
-        project.binding.sourceRevision === this.semanticSourceRevision() &&
         program.binding.skeletonRevisionId === skeleton.id &&
         program.binding.skeletonHash === skeleton.hash &&
         program.binding.templateHash === reserveDigest(reserveTemplates) &&
@@ -2493,13 +2585,35 @@ export class StudioStore {
         "Nur pausierte oder geklärte Setaufträge können ausdrücklich gestartet werden.",
         409,
       );
-      ensure(
-        this.projects.getProject(workflow.projectId).binding.sourceRevision ===
-          this.semanticSourceRevision(),
-        "PROJECT_SOURCE_DRIFT",
-        "Fachliche Entwurfsquellen geändert; keine stille Neubindung des Setauftrags.",
-        409,
-      );
+      this.resumeProjectReviews(state, workflow);
+      // A queued assignment has no new execution yet. The explicit resume
+      // adopts current inputs in this same round, without another plan/review
+      // cycle merely because process instructions or normal sources changed.
+      for (const task of state.tasks.filter(
+        (task) => task.runId === workflow.runId && task.status === "queued",
+      )) {
+        const role = state.roles.find((role) => role.id === task.roleId)!;
+        task.sourceRevision = state.sourceRevision;
+        task.roleRevision = role.revision;
+        task.inputCardHash = this.taskCard(state, task)?.hash ?? null;
+        task.sessionId = null;
+        if (role.execution)
+          task.execution = {
+            requested: structuredClone(role.execution),
+            observed: null,
+          };
+        else delete task.execution;
+        if (task.leadRetry)
+          task.leadRetry = {
+            ...task.leadRetry,
+            to: {
+              attempt: task.attempt + 1,
+              sourceRevision: task.sourceRevision,
+              roleRevision: task.roleRevision,
+              inputCardHash: task.inputCardHash,
+            },
+          };
+      }
       this.supersedeUnplannedSetReview(state, workflow);
       ensure(
         !state.tasks.some(
@@ -2829,6 +2943,7 @@ export class StudioStore {
     state: State,
     task: Task,
     workflow: ProjectWorkflow,
+    completedReview = false,
   ): AgentInput {
     const original = (owner: Task): AgentInput => {
       const row = this.db
@@ -2876,9 +2991,13 @@ export class StudioStore {
     };
     const current = (owner: Task) => {
       ensure(
-        this.sourceRevisionIsCurrent(owner, state.sourceRevision) &&
-          state.roles.find((role) => role.id === owner.roleId)?.revision ===
-            owner.roleRevision &&
+        (((completedReview || owner !== task) &&
+          owner.workflow &&
+          owner.result &&
+          ["submitted", "accepted"].includes(owner.status)) ||
+          (this.sourceRevisionIsCurrent(owner, state.sourceRevision) &&
+            state.roles.find((role) => role.id === owner.roleId)?.revision ===
+              owner.roleRevision)) &&
           owner.inputCardHash === (this.taskCard(state, owner)?.hash ?? null),
         "INPUT_CHANGED",
         "Quellen-, Rollen- oder Kartenbindung wurde seit dem Claim geändert.",
@@ -2927,12 +3046,22 @@ export class StudioStore {
       this.validateReserveSource(workflow, meta.reserveCandidate);
     } else
       ensure(
-        meta.baseSetRevision === project.setRevision &&
-          claimed.project.setRevision === project.setRevision &&
-          isDeepStrictEqual(
-            claimed.project.artifactHeads,
-            project.artifactHeads,
-          ),
+        completedReview
+          ? isDeepStrictEqual(
+              claimed.project.artifactHeads,
+              project.artifactHeads,
+            ) &&
+              this.projectReviewMatchesArtifacts(
+                task,
+                workflow,
+                this.projectProposals(state, workflow),
+              )
+          : meta.baseSetRevision === project.setRevision &&
+              claimed.project.setRevision === project.setRevision &&
+              isDeepStrictEqual(
+                claimed.project.artifactHeads,
+                project.artifactHeads,
+              ),
         "PROJECT_PARENT_DRIFT",
         "Setrevision oder Elternheads wurden seit dem Claim geändert.",
         409,
@@ -5428,7 +5557,11 @@ export class StudioStore {
       )
         return null;
       const requiresSetReview = !workflow || workflow.runId !== state.run.id;
-      const tasks = state.tasks.filter((t) => t.runId === state.run!.id);
+      const tasks = state.tasks.filter(
+        (t) =>
+          t.runId === state.run!.id &&
+          !this.redundantProjectMetaReview(state, t),
+      );
       // A technical submission block follows the dependency graph, never an
       // unrelated job. Re-evaluate it after an explicit retry/acceptance.
       for (const candidate of tasks.filter((t) => t.status === "queued")) {
