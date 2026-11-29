@@ -117,13 +117,14 @@ const finished = new Set([
   "cancelled",
   "stale",
 ]);
-// Only errors emitted by a single SDK turn or the explicit worker deadline
+// Only errors emitted by a single SDK turn, its proven input capacity or deadline
 // are local. Unknown errors and source/input/lease/evidence failures stay hard
 // stops; never infer safety from a provider message or an AGENT_* prefix.
 const localWorkerErrorCodes = new Set([
   "AGENT_TURN_FAILED",
   "AGENT_STREAM_ERROR",
   "INCOMPLETE_AGENT_TURN",
+  "AGENT_INPUT_TOO_LARGE",
   "TASK_TIMEOUT",
 ]);
 function wholeSetInput(targetIds: readonly string[]): boolean {

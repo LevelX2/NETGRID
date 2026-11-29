@@ -856,3 +856,6 @@ Abnahme vollständig enthalten. Die beobachtete SDK-Grenze beträgt
 1.048.576 Zeichen; UTF-8-Bytes werden separat gemessen.
 Ein weiterhin zu großer vollständiger Prompt scheitert vor dem SDK-Turn
 mit `AGENT_INPUT_TOO_LARGE`; er wird niemals abgeschnitten.
+Dieser konkret bekannte Kapazitätsfehler hält ausschließlich den betroffenen
+Zweig und seine Nachfolger an. Unabhängige bereite Aufträge laufen weiter.
+Fehler an Transport-, Quellen- oder Inputbindung bleiben harte Stopps.
