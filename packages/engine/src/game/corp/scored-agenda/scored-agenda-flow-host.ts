@@ -83,6 +83,7 @@ export type ScoredAgendaFlowHost = {
   };
   draw: {
     drawCorpCard: () => void;
+    drawCorpCards: (amount: number) => void;
   };
   choices: {
     startHqToNewRemoteInstallRez: (cardId: CardInstanceId) => void;

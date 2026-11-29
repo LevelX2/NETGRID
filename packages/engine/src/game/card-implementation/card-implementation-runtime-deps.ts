@@ -200,6 +200,8 @@ export function createGameCardImplementationRuntimeDeps(
     },
     rezInstalledIceWithLifecycleCounters:
       host.callbacks.rezInstalledIceWithLifecycleCounters,
+    rezInstalledIceWithCreditReduction:
+      host.callbacks.rezInstalledIceWithCreditReduction,
     replaceFortCardsFromHq: host.callbacks.replaceFortCardsFromHq,
     doubleChosenIceStrengthUntilEndOfTurn:
       host.callbacks.doubleChosenIceStrengthUntilEndOfTurn,

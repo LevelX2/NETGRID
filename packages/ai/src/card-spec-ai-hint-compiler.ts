@@ -823,6 +823,29 @@ function deriveGenericTypedHintOverlay(
   }
 
   for (const modifier of engine.modifiers ?? []) {
+    if (modifier.kind === "runner_install_cost") {
+      if (
+        modifier.operation !== "reduce" ||
+        modifier.activeWhile !== "installed" ||
+        modifier.sourceZone !== "runner_installed" ||
+        modifier.visibility !== "public" ||
+        modifier.appliesTo.cardType !== "program" ||
+        modifier.appliesTo.fromZone !== "grip" ||
+        !Number.isSafeInteger(modifier.amount) ||
+        modifier.amount < 0
+      )
+        throw new Error("card_spec_unknown_runner_install_cost_shape");
+      overlay.effects.push({
+        kind: "install_discount",
+        scope: "runner",
+        timing: "persistent",
+        resource: "credits",
+        target: "program.install_from_grip_discount",
+        amount: modifier.amount,
+        repeatable: true,
+      });
+      overlay.functionSignals.push("setup.install_discount");
+    }
     if (
       modifier.kind === "break_ability_use_cost" &&
       modifier.appliesToRunner?.subtype === "noisy"
@@ -2658,6 +2681,15 @@ function appendGenericTargetProfile(
         ? ("activated_ability" as const)
         : ("activated_ability" as const);
   const purpose = `${effect.kind}:${ability.capabilityKey}`;
+  if (effect.kind === "rez_installed_ice_with_credit_reduction")
+    profiles.push({
+      schemaVersion: "target-profile-v1",
+      kind: "use_target",
+      timing: "on_play",
+      targetType: "installed_ice",
+      purpose,
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    });
   if (effect.kind === "make_run" && effect.target.kind === "chosen_server")
     profiles.push({
       schemaVersion: "target-profile-v1",
@@ -3044,6 +3076,25 @@ function appendScoredAgendaProjection(
       "economy.burst_credit",
       "info.expose_installed_card",
     );
+  if (scored.kind === "optional_draw_on_score") {
+    if (
+      !Number.isSafeInteger(scored.maximum) ||
+      scored.maximum < 0 ||
+      scored.visibility !== "public"
+    )
+      throw new Error("card_spec_unknown_on_score_draw_shape");
+    overlay.effects.push({
+      kind: "draw",
+      scope: "corp",
+      timing: "when_scored",
+      resource: "cards",
+      target: "score.optional_draw",
+      amount: scored.maximum,
+      amountKind: "dynamic",
+      finite: true,
+    });
+    overlay.functionSignals.push("draw.burst");
+  }
   if (scored.kind === "shuffle_selected_hq_agendas_into_rd_gain_credits")
     overlay.functionSignals.push("economy.burst_credit", "zone.shuffle");
   if (scored.kind === "score_install_hq_cards_into_new_remote_then_rez")
@@ -3208,6 +3259,26 @@ function deriveClosedMechanicalHintOverlay(
             "risk.temporary_rez_liability",
           );
         }
+        overlay.roles.push("operation");
+      }
+      if (effect.kind === "rez_installed_ice_with_credit_reduction") {
+        if (
+          ability.kind !== "on_play" ||
+          ability.costs !== "printed" ||
+          effect.target !== "chosen_own_unrezzed_installed_ice" ||
+          effect.visibility !== "public" ||
+          !Number.isSafeInteger(effect.reduction) ||
+          effect.reduction < 0
+        )
+          throw new Error("card_spec_unknown_reduced_rez_ice_shape");
+        overlay.effects.push({
+          kind: "rez",
+          scope: "ice",
+          timing: "action",
+          target: "corp_ice.discounted_rez",
+          amount: effect.reduction,
+          finite: true,
+        });
         overlay.roles.push("operation");
       }
     }

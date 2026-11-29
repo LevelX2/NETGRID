@@ -133,6 +133,7 @@ export type GameCardImplementationRuntimeDepsHost = {
     addCurrentRunAccessCount?: CardImplementationRuntimeDependencies["addCurrentRunAccessCount"];
     passCurrentEncounteredIce?: CardImplementationRuntimeDependencies["passCurrentEncounteredIce"];
     rezInstalledIceWithLifecycleCounters: CardImplementationRuntimeDependencies["rezInstalledIceWithLifecycleCounters"];
+    rezInstalledIceWithCreditReduction: CardImplementationRuntimeDependencies["rezInstalledIceWithCreditReduction"];
     replaceFortCardsFromHq: CardImplementationRuntimeDependencies["replaceFortCardsFromHq"];
     doubleChosenIceStrengthUntilEndOfTurn: CardImplementationRuntimeDependencies["doubleChosenIceStrengthUntilEndOfTurn"];
     trashTopCorpRdCards: CardImplementationRuntimeDependencies["trashTopCorpRdCards"];

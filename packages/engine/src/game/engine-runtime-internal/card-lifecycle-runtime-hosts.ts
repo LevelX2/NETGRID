@@ -1,3 +1,4 @@
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
   type CardDefinition,
   type CardDefinitionId,
@@ -612,7 +613,7 @@ export function createCardLifecycleRuntimeHosts(
       );
     if (
       deps.availableRunnerProgramInstallCredits(state) <
-      (definition.installCost ?? 0)
+      runnerInstallCreditCost(state, sourceCardId)
     )
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
     const options = deps
@@ -709,7 +710,7 @@ export function createCardLifecycleRuntimeHosts(
       );
     if (
       deps.availableRunnerProgramInstallCredits(state) <
-      (definition.installCost ?? 0)
+      runnerInstallCreditCost(state, sourceCardId)
     )
       throw new Error("Nicht genug Credits fuer die Programminstallation.");
 
@@ -787,7 +788,7 @@ export function createCardLifecycleRuntimeHosts(
     };
     const paymentResult = deps.spendRunnerInstallCredits(
       state,
-      definition.installCost ?? 0,
+      runnerInstallCreditCost(state, sourceCardId),
       definition.type,
       legalAction.payload,
     );

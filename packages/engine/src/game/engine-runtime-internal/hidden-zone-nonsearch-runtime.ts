@@ -1010,7 +1010,7 @@ export function createHiddenZoneNonSearchRuntime(
         deps.runnerMemoryLimit(state)
     )
       throw new Error("Der Runner hat nicht genug freien Speicher.");
-    const installCost = definition.installCost ?? 0;
+    const installCost = runnerInstallCreditCost(state, cardId);
     const temporarySpent = Math.min(temporaryCredits, installCost);
     const runnerPaid = installCost - temporarySpent;
     if (state.runner.credits < runnerPaid)
@@ -1317,3 +1317,4 @@ export function createHiddenZoneNonSearchRuntime(
     startTrashUnrezzedIceChoice,
   };
 }
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";

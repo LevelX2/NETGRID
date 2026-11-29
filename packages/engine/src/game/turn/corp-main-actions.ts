@@ -65,6 +65,7 @@ import { quoteCorpHostedCreditBankCycle } from "../payment/hosted-credit-bank-cy
 import { corpScoreMandatoryDrawHorizonPayload } from "../corp/score-mandatory-draw-horizon";
 import { corpScoreCreditOutcomeQuotePayload } from "../corp/scored-agenda/score-credit-outcome";
 import { operationFreeRezRunQuotePayload } from "../view/visible-post-rez-run-quote";
+import { operationPaidRezRunQuotePayload } from "../view/operation-paid-rez-run-quote";
 
 export type CorpMainActionGenerationHost = {
   state: GameState;
@@ -920,7 +921,8 @@ export function buildCorpMainActions(
     (candidate) => {
       const quote = quoteCorpHostedCreditBankCycle(state, candidate);
       const freeRez = operationFreeRezRunQuotePayload(state, candidate);
-      return quote || freeRez
+      const paidRez = operationPaidRezRunQuotePayload(state, candidate);
+      return quote || freeRez || paidRez
         ? {
             ...candidate,
             payload: {
@@ -929,6 +931,7 @@ export function buildCorpMainActions(
                 ? { hostedCreditBankCycleQuoteJson: JSON.stringify(quote) }
                 : {}),
               ...freeRez,
+              ...paidRez,
             },
           }
         : candidate;
@@ -1069,7 +1072,9 @@ function cardImplementationOwnsCorpOperationLegalActionProjection(
   return (
     implementation?.abilities?.some((ability) =>
       ability.effects?.some(
-        (effect) => effect.kind === "free_rez_installed_ice_with_counters",
+        (effect) =>
+          effect.kind === "free_rez_installed_ice_with_counters" ||
+          effect.kind === "rez_installed_ice_with_credit_reduction",
       ),
     ) === true
   );

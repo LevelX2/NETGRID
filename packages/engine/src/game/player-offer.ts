@@ -25,6 +25,8 @@ const internalOfferPayloadKeys = [
   "costPenaltySupportOriginalActionId",
   "hostedCreditBankCycleQuoteJson",
   "operationFreeRezRunQuoteJson",
+  "operationPaidRezRunQuoteJson",
+  "operationRezActionId",
   "postInstallEffectiveRunQuoteJson",
   "postInstallFortRunQuoteJson",
   "postInstallRezQuoteDomain",

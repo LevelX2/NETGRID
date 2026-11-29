@@ -322,6 +322,7 @@ function host(calls: string[] = []): GameCardImplementationRuntimeDepsHost {
       rezInstalledIceWithLifecycleCounters: () => ({
         publicPayload: { freeRez: true },
       }),
+      rezInstalledIceWithCreditReduction: () => ({ publicPayload: {} }),
       replaceFortCardsFromHq: () => ({
         publicPayload: { replacedFortCards: true },
       }),
@@ -423,6 +424,7 @@ describe("game card implementation runtime deps root", () => {
         "unrezzedIceTargetCount",
         "rezzedBlackIceTargetCount",
         "corpHqCardCount",
+        "corpGeneralCreditAvailability",
         "runnerValuPakInstallableProgramCount",
         "startPayRezCostToTrashRezzedIceChoice",
         "startTrashUnrezzedIceChoice",
@@ -450,6 +452,7 @@ describe("game card implementation runtime deps root", () => {
         "startDistributeAdvancementCounters",
         "startMoveAdvancementCounters",
         "rezInstalledIceWithLifecycleCounters",
+        "rezInstalledIceWithCreditReduction",
         "replaceFortCardsFromHq",
         "doubleChosenIceStrengthUntilEndOfTurn",
         "trashTopCorpRdCards",
