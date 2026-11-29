@@ -761,4 +761,8 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [650, "install_grip_program_before_encounter"],
   [651, "abilities_activated_runner_main_gain_credits"],
   [651, "abilities_activated_runner_main_gain_credits_make_run"],
+  [654, "printed_subroutines_end_the_run"],
+  [654, "printed_subroutines_runner_lose_credits"],
+  [655, "printed_subroutines_end_the_run"],
+  [655, "printed_subroutines_end_the_run_a"],
 ];

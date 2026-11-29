@@ -1610,9 +1610,36 @@ function assertIceStrengthModifierBindings(value: unknown): void {
     if (appliesTo.position !== undefined)
       enumValue(
         appliesTo.position,
-        ["outermost"],
+        ["outermost", "only"],
         `${path}.appliesTo.position`,
       );
+    if (modifier.repeat !== undefined) {
+      const repeat = closedObject(
+        modifier.repeat,
+        new Set(["kind", "scope", "excludeSource"]),
+        `${path}.repeat`,
+      );
+      enumValue(repeat.kind, ["for_each_installed_ice"], `${path}.repeat.kind`);
+      enumValue(
+        repeat.scope,
+        ["outside_source_same_server"],
+        `${path}.repeat.scope`,
+      );
+      if (
+        repeat.excludeSource !== true ||
+        !Number.isSafeInteger(modifier.amount) ||
+        Number(modifier.amount) < 0 ||
+        modifier.sourceZone !== "corp_installed" ||
+        appliesTo.side !== "corp" ||
+        appliesTo.cardType !== "ice" ||
+        appliesTo.sourceCardOnly !== true ||
+        appliesTo.position !== undefined
+      )
+        invalid(
+          path,
+          "ICE-count strength repeats require a nonnegative amount, a self-only installed Corp ICE source and exclude that source",
+        );
+    }
     if (
       modifier.sourceZone === "corp_installed" &&
       (modifier.activeWhile !== "rezzed" || modifier.visibility !== "public")

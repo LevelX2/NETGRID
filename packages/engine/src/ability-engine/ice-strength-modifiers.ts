@@ -52,6 +52,7 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
         modifier.appliesTo.sameServerAsSource === true ||
         modifier.appliesTo.sourceCardOnly === true ||
         modifier.appliesTo.position !== undefined ||
+        modifier.repeat !== undefined ||
         modifier.appliesTo.side !== "corp" ||
         modifier.appliesTo.cardType !== "ice" ||
         !Number.isSafeInteger(modifier.amount) ||
@@ -130,6 +131,13 @@ function iceStrengthModifierAppliesToIce(
   )
     return false;
   if (
+    modifier.appliesTo.position === "only" &&
+    !state.corp.servers.some(
+      (server) => server.ice.length === 1 && server.ice[0] === iceId,
+    )
+  )
+    return false;
+  if (
     !cardInstanceMatchesModifierAppliesTo(
       state,
       iceId,
@@ -144,6 +152,32 @@ function iceStrengthModifierAppliesToIce(
     iceId,
     modifier.appliesTo.sameServerAsSource,
   );
+}
+
+/** Installed order is public; unrezzed, unidentified and maintained ICE count. */
+function installedIceStrengthRepeatCount(
+  state: GameState,
+  sourceId: CardInstanceId,
+  modifier: CardIceStrengthModifierImplementation,
+): number {
+  if (!modifier.repeat) return 1;
+  if (
+    modifier.repeat.kind !== "for_each_installed_ice" ||
+    modifier.repeat.scope !== "outside_source_same_server" ||
+    modifier.repeat.excludeSource !== true ||
+    modifier.sourceZone !== "corp_installed" ||
+    modifier.appliesTo.sourceCardOnly !== true
+  )
+    throw new Error("ICE_STRENGTH_REPEAT_CONTRACT_INVALID");
+  const source = state.cardInstances[sourceId];
+  if (source?.zone.side !== "corp" || source.zone.zone !== "serverIce")
+    throw new Error("ICE_STRENGTH_REPEAT_SOURCE_NOT_INSTALLED");
+  const serverId = source.zone.serverId;
+  const server = state.corp.servers.find((entry) => entry.id === serverId);
+  const index = server?.ice.indexOf(sourceId);
+  if (!server || index === undefined || index < 0)
+    throw new Error("ICE_STRENGTH_REPEAT_SOURCE_POSITION_MISSING");
+  return server.ice.length - index - 1;
 }
 
 /**
@@ -199,10 +233,14 @@ export function iceStrengthModifierBonusFor(
       )
     )
       continue;
-    bonus +=
-      match.modifier.operation === "reduce"
-        ? -match.modifier.amount
-        : match.modifier.amount;
+    const amount =
+      match.modifier.amount *
+      installedIceStrengthRepeatCount(
+        state,
+        match.sourceCardInstanceId,
+        match.modifier,
+      );
+    bonus += match.modifier.operation === "reduce" ? -amount : amount;
   }
   for (const match of activeCardImplementationModifiersForRunnerInstalled(
     state,
