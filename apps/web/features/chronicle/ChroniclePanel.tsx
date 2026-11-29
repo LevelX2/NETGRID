@@ -31,6 +31,7 @@ import {
   type ChronicleTranslate,
 } from "../../app/chronicle";
 import { coalesceAiPumpPresentationEvents } from "../../app/ai-pump-presentation";
+import { coalesceForcedRezTargetPresentationEvents } from "../../app/forced-rez-presentation";
 import { payloadHasAbility } from "../../app/action-payload";
 import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
 import { localizedCardTitle } from "../../app/card-image-manifest";
@@ -316,13 +317,17 @@ export function ChroniclePanel({
     () => new Set(),
   );
   const entries = useMemo(() => {
-    const presentationEvents = coalesceAiPumpPresentationEvents(events);
+    const presentationEvents = coalesceAiPumpPresentationEvents(
+      coalesceForcedRezTargetPresentationEvents(events),
+    );
+    const presentationTurnContextEvents =
+      coalesceForcedRezTargetPresentationEvents(turnContextEvents);
     const projectionPlan = chronicleEventProjectionPlan(
-      turnContextEvents,
+      presentationTurnContextEvents,
       translate,
     );
     const contextByEventId = chronicleContextByEventId(
-      turnContextEvents,
+      presentationTurnContextEvents,
       cardDetailsById,
       {
         cardLanguage,
