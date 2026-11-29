@@ -3,9 +3,7 @@ import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
-    cardDefinitionId: cardDefinitionId(
-      403,
-    ),
+    cardDefinitionId: cardDefinitionId(403),
     title: "Black Ice Quality Assurance",
     side: "corp",
     cardType: "agenda",
@@ -13,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "All black ice has +2 strength.",
+    localizations: {
+      de: {
+        title: "Schwarz-ICE-Qualitätssicherung",
+        rulesText: "Alles schwarze ICE hat +2 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

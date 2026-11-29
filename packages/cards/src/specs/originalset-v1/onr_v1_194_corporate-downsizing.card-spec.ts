@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When you score Corporate Downsizing, show to Runner any number of agenda cards stored in HQ. Gain bits equal to twice the combined agenda points of these cards; then shuffle them into R&D.",
+    localizations: {
+      de: {
+        title: "Personalabbau",
+        rulesText:
+          "Wenn du Personalabbau wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

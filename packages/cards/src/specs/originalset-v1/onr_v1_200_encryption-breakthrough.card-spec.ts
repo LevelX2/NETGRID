@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "All code gates have +1 strength. When you score Encryption Breakthrough, reveal as many code gates as you wish. Then, gain [1] for each revealed or rezzed code gate.",
+    localizations: {
+      de: {
+        title: "Verschlüsselungsdurchbruch",
+        rulesText:
+          "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

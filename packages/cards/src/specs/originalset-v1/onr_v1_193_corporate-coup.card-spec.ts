@@ -20,6 +20,21 @@ export const cardSpec = {
         actionLabel: "Corporate Coup: bis zu 3 gehostete Credits nehmen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Konzernputsch",
+        rulesText:
+          "Wenn du Konzernputsch wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_take_hosted_credits",
+            ),
+            actionLabel: "Konzernputsch: bis zu 3 Credits nehmen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -68,14 +68,14 @@
       "cardId": 401,
       "printingId": "onr_v1_189_artificial-security-directors",
       "sourceTitle": "Artificial Security Directors",
-      "localizedTitle": "Künstliche Sicherheitsdirektion",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "KI-Sicherheitsdirektoren",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "research",
       "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Projekt - Forschung",
+      "localizedProjectClass": "Agenda – Forschung",
       "advancementRequirement": 3,
       "projectPoints": 1,
       "sourceText": "Difficulty of Black Ops agendas is reduced by 1.",
@@ -85,12 +85,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Entwicklungskosten von Projekten der Klasse Schwarze Operation sind um 1 reduziert."
+              "text": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Schwarze Operation ist um 1 reduziert."
             }
           ]
         }
       ],
-      "localizedRulesText": "Entwicklungskosten von Projekten der Klasse Schwarze Operation sind um 1 reduziert.",
+      "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Schwarze Operation ist um 1 reduziert.",
       "artPrompt": "Cyberpunk security boardroom run by abstract machine directors, surveillance panes and access-control glass, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -111,14 +111,14 @@
       "cardId": 402,
       "printingId": "onr_v1_190_bioweapons-engineering",
       "sourceTitle": "Bioweapons Engineering",
-      "localizedTitle": "Biowaffen-Engineering",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Biowaffenentwicklung",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "research",
       "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Projekt - Forschung",
+      "localizedProjectClass": "Agenda – Forschung",
       "advancementRequirement": 4,
       "projectPoints": 3,
       "sourceText": "Each source of meat damage inflicts +1 meat damage.",
@@ -128,12 +128,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Jede Quelle von Fleischschaden verursacht +1 Fleischschaden."
+              "text": "Jede Quelle von Fleischschaden verursacht 1 zusätzlichen Punkt Fleischschaden."
             }
           ]
         }
       ],
-      "localizedRulesText": "Jede Quelle von Fleischschaden verursacht +1 Fleischschaden.",
+      "localizedRulesText": "Jede Quelle von Fleischschaden verursacht 1 zusätzlichen Punkt Fleischschaden.",
       "artPrompt": "Corporate cyberpunk bioengineering lab with sealed vats, gene helix lights and hazard-glass architecture, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -154,14 +154,14 @@
       "cardId": 403,
       "printingId": "onr_v1_191_black-ice-quality-assurance",
       "sourceTitle": "Black Ice Quality Assurance",
-      "localizedTitle": "Qualitätssicherung für Schwarzes ICE",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Schwarz-ICE-Qualitätssicherung",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops/research",
       "sourceProjectClasses": ["black-ops", "research"],
       "sourceSubtypes": ["black-ops", "research"],
-      "localizedProjectClass": "Projekt - Schwarze Operation / Forschung",
+      "localizedProjectClass": "Agenda – Schwarze Operation / Forschung",
       "advancementRequirement": 5,
       "projectPoints": 2,
       "sourceText": "All black ice has +2 strength.",
@@ -198,13 +198,13 @@
       "printingId": "onr_v1_192_corporate-boon",
       "sourceTitle": "Corporate Boon",
       "localizedTitle": "Konzernbonus",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "asset",
       "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Projekt - Anlage",
+      "localizedProjectClass": "Agenda – Anlage",
       "advancementRequirement": 6,
       "projectPoints": 2,
       "sourceText": "Put four Boon counters on Corporate Boon when you score it.\nBoon counter: Gain an action. Use this ability only once per turn and only during your turn.",
@@ -214,21 +214,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Lege 4 Bonus-Zähler auf dieses Projekt."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Bonus-Zähler: Erhalte 1 Aktion. Nur 1x pro Zug in deinem Zug."
+              "text": "Wenn du Konzernbonus wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges."
             }
           ]
         }
       ],
-      "localizedRulesText": "Lege 4 Bonus-Zähler auf dieses Projekt.\nBonus-Zähler: Erhalte 1 Aktion. Nur 1x pro Zug in deinem Zug.",
+      "localizedRulesText": "Wenn du Konzernbonus wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges.",
       "artPrompt": "Prestige corporate benefit vault, executive reward circuitry and stacked luminous counters, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -250,60 +241,28 @@
       "printingId": "onr_v1_193_corporate-coup",
       "sourceTitle": "Corporate Coup",
       "localizedTitle": "Konzernputsch",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops",
       "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Projekt - Schwarze Operation",
+      "localizedProjectClass": "Agenda – Schwarze Operation",
       "advancementRequirement": 5,
       "projectPoints": 2,
-      "sourceText": "Put 15 from the bank on Corporate Coup when you score it.\n[A]: Take 3 from Corporate Coup, if it has any bits.",
+      "sourceText": "Put [15] from the bank on Corporate Coup when you score it.\nA: Take [3] from Corporate Coup, if it has any bits.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
               "type": "text",
-              "text": "Lege "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 15
-            },
-            {
-              "type": "text",
-              "text": " aus der Bank auf dieses Projekt."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": "Nimm "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 3
-            },
-            {
-              "type": "text",
-              "text": " davon."
+              "text": "Wenn du Konzernputsch wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen."
             }
           ]
         }
       ],
-      "localizedRulesText": "Lege 15 Gridmark aus der Bank auf dieses Projekt.\n1 Aktion Nimm 3 Gridmark davon.",
+      "localizedRulesText": "Wenn du Konzernputsch wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
       "artPrompt": "Cyberpunk hostile boardroom coup, corporate towers fractured by red security light and encrypted takeover lines, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -324,14 +283,14 @@
       "cardId": 406,
       "printingId": "onr_v1_194_corporate-downsizing",
       "sourceTitle": "Corporate Downsizing",
-      "localizedTitle": "Konzernabbau",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Personalabbau",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 3,
       "projectPoints": 2,
       "sourceText": "When you score Corporate Downsizing, show to Runner any number of agenda cards stored in HQ. Gain bits equal to twice the combined agenda points of these cards; then shuffle them into R&D.",
@@ -341,12 +300,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Zeige dem Runner Agendas aus dem Hauptquartier. Erhalte das Doppelte ihrer Projektpunkte als Gridmark; mische sie in F&E."
+              "text": "Wenn du Personalabbau wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D."
             }
           ]
         }
       ],
-      "localizedRulesText": "Zeige dem Runner Agendas aus dem Hauptquartier. Erhalte das Doppelte ihrer Projektpunkte als Gridmark; mische sie in F&E.",
+      "localizedRulesText": "Wenn du Personalabbau wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D.",
       "artPrompt": "Corporate downsizing in a neon operations floor, empty workstations and severed network lines, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -367,14 +326,14 @@
       "cardId": 407,
       "printingId": "onr_v1_195_corporate-retreat",
       "sourceTitle": "Corporate Retreat",
-      "localizedTitle": "Konzernrückzug",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Betriebsausflug",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 4,
       "projectPoints": 3,
       "sourceText": "You lose the following ability as soon as you rez or install any card. A: Gain [2].",
@@ -384,35 +343,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Bis du eine Karte installierst oder aktivierst:"
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": "Erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 2
-            },
-            {
-              "type": "text",
-              "text": "."
+              "text": "Sobald du eine Karte installierst oder rezzt, verliert diese Agenda dauerhaft die folgende Fähigkeit:\n\n1 Aktion: Erhalte 2 Credits."
             }
           ]
         }
       ],
-      "localizedRulesText": "Bis du eine Karte installierst oder aktivierst:\n1 Aktion Erhalte 2 Gridmark.",
+      "localizedRulesText": "Sobald du eine Karte installierst oder rezzt, verliert diese Agenda dauerhaft die folgende Fähigkeit:\n\n1 Aktion: Erhalte 2 Credits.",
       "artPrompt": "Corporate evacuation from a sealed headquarters, mobile command pods and retreating light trails, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -434,37 +370,28 @@
       "printingId": "onr_v1_196_corporate-war",
       "sourceTitle": "Corporate War",
       "localizedTitle": "Konzernkrieg",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops",
       "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Projekt - Schwarze Operation",
+      "localizedProjectClass": "Agenda – Schwarze Operation",
       "advancementRequirement": 3,
       "projectPoints": 3,
-      "sourceText": "If you have 12 or more bits in your pool when you score Corporate War, gain 12; otherwise, lose all bits.",
+      "sourceText": "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
               "type": "text",
-              "text": "Mit 12+ Gridmark im Vorrat: erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 12
-            },
-            {
-              "type": "text",
-              "text": ". Sonst verlierst du alle Gridmark."
+              "text": "Wenn du Konzernkrieg wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat."
             }
           ]
         }
       ],
-      "localizedRulesText": "Mit 12+ Gridmark im Vorrat: erhalte 12 Gridmark. Sonst verlierst du alle Gridmark.",
+      "localizedRulesText": "Wenn du Konzernkrieg wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat.",
       "artPrompt": "Corporate cyberwar command map with competing megacorp towers, red-orange alert grids and data salvos, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -485,14 +412,14 @@
       "cardId": 409,
       "printingId": "onr_v1_197_data-fort-reclamation",
       "sourceTitle": "Data Fort Reclamation",
-      "localizedTitle": "Datenfestung-Rückgewinnung",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Datenfort-Rückgewinnung",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 4,
       "projectPoints": 2,
       "sourceText": "Gain [10] and choose up to four cards stored in HQ when you score Data Fort Reclamation. Create a new data fort using the cards chosen. Install the cards one at a time; you may rez them when you install them. Then, return to the bank any of the [10] not spent.",
@@ -502,21 +429,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 10
-            },
-            {
-              "type": "text",
-              "text": " für bis zu 4 Karten aus dem Hauptquartier: installiere sie einzeln in einer neuen Datenfestung; Rest zurück."
+              "text": "Wenn du Datenfort-Rückgewinnung wertest, erhalte 10 Credits und wähle bis zu 4 Karten aus HQ.\n\nInstalliere sie einzeln in einem neuen Datenfort. Du darfst jede dabei rezzen. Gib danach den ungenutzten Rest der 10 Credits an die Bank zurück."
             }
           ]
         }
       ],
-      "localizedRulesText": "Erhalte 10 Gridmark für bis zu 4 Karten aus dem Hauptquartier: installiere sie einzeln in einer neuen Datenfestung; Rest zurück.",
+      "localizedRulesText": "Wenn du Datenfort-Rückgewinnung wertest, erhalte 10 Credits und wähle bis zu 4 Karten aus HQ.\n\nInstalliere sie einzeln in einem neuen Datenfort. Du darfst jede dabei rezzen. Gib danach den ungenutzten Rest der 10 Credits an die Bank zurück.",
       "artPrompt": "Cyberpunk data fortress reclamation, rebuilt server bastion and corporate installation rigs, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -537,14 +455,14 @@
       "cardId": 410,
       "printingId": "onr_v1_198_detroit-police-contract",
       "sourceTitle": "Detroit Police Contract",
-      "localizedTitle": "Detroit-Polizeivertrag",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Polizeivertrag Detroit",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops",
       "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Projekt - Schwarze Operation",
+      "localizedProjectClass": "Agenda – Schwarze Operation",
       "advancementRequirement": 4,
       "projectPoints": 1,
       "sourceText": "Put [12] from the bank on Detroit Police Contract when you score it. Take [2] from Detroit Police Contract, if it has any bits, at the start of each of your turns.",
@@ -554,39 +472,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Lege "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 12
-            },
-            {
-              "type": "text",
-              "text": " aus der Bank auf dieses Projekt."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Zu Beginn deines Zugs nimm "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 2
-            },
-            {
-              "type": "text",
-              "text": " davon."
+              "text": "Wenn du Polizeivertrag Detroit wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind)."
             }
           ]
         }
       ],
-      "localizedRulesText": "Lege 12 Gridmark aus der Bank auf dieses Projekt.\nZu Beginn deines Zugs nimm 2 Gridmark davon.",
+      "localizedRulesText": "Wenn du Polizeivertrag Detroit wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind).",
       "artPrompt": "Private cyberpunk police contract in Detroit, armored drones, rain, city grid and corporate badges without logos or text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -607,14 +498,14 @@
       "cardId": 411,
       "printingId": "onr_v1_199_employee-empowerment",
       "sourceTitle": "Employee Empowerment",
-      "localizedTitle": "Mitarbeiterermächtigung",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Stärkung der Belegschaft",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 4,
       "projectPoints": 3,
       "sourceText": "You may choose to draw an additional card at the start of each of your turns. [A]: Draw two cards.",
@@ -624,26 +515,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Du darfst zu Zugbeginn 1 zusätzliche Karte ziehen."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": "Ziehe 2 Karten."
+              "text": "Zu Beginn jedes deiner Züge darfst du 1 zusätzliche Karte ziehen.\n\n1 Aktion: Ziehe 2 Karten."
             }
           ]
         }
       ],
-      "localizedRulesText": "Du darfst zu Zugbeginn 1 zusätzliche Karte ziehen.\n1 Aktion Ziehe 2 Karten.",
+      "localizedRulesText": "Zu Beginn jedes deiner Züge darfst du 1 zusätzliche Karte ziehen.\n\n1 Aktion: Ziehe 2 Karten.",
       "artPrompt": "Cyberpunk corporate workforce empowerment, employees at luminous terminals connected by green-blue network lanes, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -665,46 +542,28 @@
       "printingId": "onr_v1_200_encryption-breakthrough",
       "sourceTitle": "Encryption Breakthrough",
       "localizedTitle": "Verschlüsselungsdurchbruch",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "research",
       "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Projekt - Forschung",
+      "localizedProjectClass": "Agenda – Forschung",
       "advancementRequirement": 5,
       "projectPoints": 2,
-      "sourceText": "All code gates have +1 strength. When you score Encryption Breakthrough, reveal as many code gates as you wish. Then, gain 1 for each revealed or rezzed code gate.",
+      "sourceText": "All code gates have +1 strength. When you score Encryption Breakthrough, reveal as many code gates as you wish. Then, gain [1] for each revealed or rezzed code gate.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
               "type": "text",
-              "text": "Alle Code-Gates haben +1 Stärke."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Zeige beliebig viele Code-Gates; erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": " je gezeigtem oder aktiviertem Code-Gate."
+              "text": "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate."
             }
           ]
         }
       ],
-      "localizedRulesText": "Alle Code-Gates haben +1 Stärke.\nZeige beliebig viele Code-Gates; erhalte 1 Gridmark je gezeigtem oder aktiviertem Code-Gate.",
+      "localizedRulesText": "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
       "artPrompt": "Cyberpunk encryption breakthrough, code-gate lattice cracking open into clean corporate light, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -726,13 +585,13 @@
       "printingId": "onr_v1_201_executive-extraction",
       "sourceTitle": "Executive Extraction",
       "localizedTitle": "Führungskräfte-Extraktion",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops",
       "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Projekt - Schwarze Operation",
+      "localizedProjectClass": "Agenda – Schwarze Operation",
       "advancementRequirement": 3,
       "projectPoints": 1,
       "sourceText": "Difficulty of Gray Ops agendas is reduced by 1.",
@@ -742,12 +601,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Entwicklungskosten von Projekten der Klasse Graue Operation sind um 1 reduziert."
+              "text": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert."
             }
           ]
         }
       ],
-      "localizedRulesText": "Entwicklungskosten von Projekten der Klasse Graue Operation sind um 1 reduziert.",
+      "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert.",
       "artPrompt": "Cyberpunk executive extraction from a corporate tower, stealth VTOL silhouettes and encrypted escape corridors, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -768,14 +627,14 @@
       "cardId": 414,
       "printingId": "onr_v1_202_genetics-visionary-acquisition",
       "sourceTitle": "Genetics-Visionary Acquisition",
-      "localizedTitle": "Übernahme von Genetics-Visionary",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Genetikpionier-Abwerbung",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 3,
       "projectPoints": 1,
       "sourceText": "Difficulty of Research agendas is reduced by 1.",
@@ -785,12 +644,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Entwicklungskosten von Projekten der Klasse Forschung sind um 1 reduziert."
+              "text": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Forschung ist um 1 reduziert."
             }
           ]
         }
       ],
-      "localizedRulesText": "Entwicklungskosten von Projekten der Klasse Forschung sind um 1 reduziert.",
+      "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Forschung ist um 1 reduziert.",
       "artPrompt": "Corporate acquisition of a futuristic genetics company, clean biotech tower and merger network streams, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -855,13 +714,13 @@
       "printingId": "onr_v1_204_ice-transmutation",
       "sourceTitle": "Ice Transmutation",
       "localizedTitle": "ICE-Transmutation",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "research",
       "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Projekt - Forschung",
+      "localizedProjectClass": "Agenda – Forschung",
       "advancementRequirement": 5,
       "projectPoints": 3,
       "sourceText": "Choose a piece of rezzed ice when you score Ice Transmutation. That ice now has +1 strength, and each subroutine on it is repeated once. Treat this as if each repeated subroutine appeared immediately after the original subroutine.",
@@ -871,12 +730,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Wähle ein aktiviertes ICE: Es erhält +1 Stärke; jede Subroutine darauf wird einmal direkt wiederholt."
+              "text": "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original."
             }
           ]
         }
       ],
-      "localizedRulesText": "Wähle ein aktiviertes ICE: Es erhält +1 Stärke; jede Subroutine darauf wird einmal direkt wiederholt.",
+      "localizedRulesText": "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
       "artPrompt": "Cyberpunk ICE transmutation, crystalline code defense morphing into repeated subroutine prisms, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",

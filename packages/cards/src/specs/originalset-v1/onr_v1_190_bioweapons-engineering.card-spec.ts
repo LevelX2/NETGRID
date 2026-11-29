@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Each source of meat damage inflicts +1 meat damage.",
+    localizations: {
+      de: {
+        title: "Biowaffenentwicklung",
+        rulesText:
+          "Jede Quelle von Fleischschaden verursacht 1 zusätzlichen Punkt Fleischschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

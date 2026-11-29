@@ -62,194 +62,102 @@ const localizations = {
       "Cyberpunk corporate finance command room with an abstract AI executive presence, holographic ledgers, secure vault geometry, no readable text.",
   },
   "onr_v1_189_artificial-security-directors": {
-    localizedTitle: "Künstliche Sicherheitsdirektion",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "security-board",
     palette: ["#211333", "#46f7ff", "#a58cff", "#ffdf73"],
     artPrompt:
       "Cyberpunk security boardroom run by abstract machine directors, surveillance panes and access-control glass, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Entwicklungskosten von Projekten der Klasse Schwarze Operation sind um 1 reduziert.",
-        ),
-      ),
-    ],
   },
   "onr_v1_190_bioweapons-engineering": {
-    localizedTitle: "Biowaffen-Engineering",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "bio-lab",
     palette: ["#102820", "#77ff88", "#18b6ff", "#f05a8a"],
     artPrompt:
       "Corporate cyberpunk bioengineering lab with sealed vats, gene helix lights and hazard-glass architecture, no readable text.",
-    localizedRules: [
-      paragraph(
-        text("Jede Quelle von Fleischschaden verursacht +1 Fleischschaden."),
-      ),
-    ],
   },
   "onr_v1_191_black-ice-quality-assurance": {
-    localizedTitle: "Qualitätssicherung für Schwarzes ICE",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "black-ice",
     palette: ["#090b18", "#27e2ff", "#7158ff", "#d7f7ff"],
     artPrompt:
       "Dark cyberpunk black ICE quality lab, crystalline defensive code structures under diagnostic light, no readable text.",
-    localizedRules: [paragraph(text("Alles schwarze ICE hat +2 Stärke."))],
   },
   "onr_v1_192_corporate-boon": {
-    localizedTitle: "Konzernbonus",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "corporate-boon",
     palette: ["#1f2630", "#39f4a2", "#ffd166", "#43b6ff"],
     artPrompt:
       "Prestige corporate benefit vault, executive reward circuitry and stacked luminous counters, no readable text.",
-    localizedRules: [
-      paragraph(text("Lege 4 Bonus-Zähler auf dieses Projekt.")),
-      paragraph(
-        text("Bonus-Zähler: Erhalte 1 Aktion. Nur 1x pro Zug in deinem Zug."),
-      ),
-    ],
   },
   "onr_v1_193_corporate-coup": {
-    localizedTitle: "Konzernputsch",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "coup",
     palette: ["#250f18", "#ff4d6d", "#ffd166", "#2be4ff"],
     artPrompt:
       "Cyberpunk hostile boardroom coup, corporate towers fractured by red security light and encrypted takeover lines, no readable text.",
-    localizedRules: [
-      paragraph(
-        text("Lege "),
-        gridmark(15),
-        text(" aus der Bank auf dieses Projekt."),
-      ),
-      paragraph(action(), text("Nimm "), gridmark(3), text(" davon.")),
-    ],
   },
   "onr_v1_194_corporate-downsizing": {
-    localizedTitle: "Konzernabbau",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "downsizing",
     palette: ["#23151d", "#ff8a3d", "#f6e05e", "#33d6ff"],
     artPrompt:
       "Corporate downsizing in a neon operations floor, empty workstations and severed network lines, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Zeige dem Runner Agendas aus dem Hauptquartier. Erhalte das Doppelte ihrer Projektpunkte als Gridmark; mische sie in F&E.",
-        ),
-      ),
-    ],
   },
   "onr_v1_195_corporate-retreat": {
-    localizedTitle: "Konzernrückzug",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "retreat",
     palette: ["#10243a", "#4fd1ff", "#8ee35d", "#f8c35d"],
     artPrompt:
       "Corporate evacuation from a sealed headquarters, mobile command pods and retreating light trails, no readable text.",
-    localizedRules: [
-      paragraph(text("Bis du eine Karte installierst oder aktivierst:")),
-      paragraph(action(), text("Erhalte "), gridmark(2), text(".")),
-    ],
   },
   "onr_v1_196_corporate-war": {
-    localizedTitle: "Konzernkrieg",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "war",
     palette: ["#1d0d13", "#ff394f", "#ffb84a", "#37c7ff"],
     artPrompt:
       "Corporate cyberwar command map with competing megacorp towers, red-orange alert grids and data salvos, no readable text.",
-    localizedRules: [
-      paragraph(
-        text("Mit 12+ Gridmark im Vorrat: erhalte "),
-        gridmark(12),
-        text(". Sonst verlierst du alle Gridmark."),
-      ),
-    ],
   },
   "onr_v1_197_data-fort-reclamation": {
-    localizedTitle: "Datenfestung-Rückgewinnung",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "data-fort",
     palette: ["#101d2c", "#45e8ff", "#7bffae", "#ffd166"],
     artPrompt:
       "Cyberpunk data fortress reclamation, rebuilt server bastion and corporate installation rigs, no readable text.",
-    localizedRules: [
-      paragraph(
-        text("Erhalte "),
-        gridmark(10),
-        text(
-          " für bis zu 4 Karten aus dem Hauptquartier: installiere sie einzeln in einer neuen Datenfestung; Rest zurück.",
-        ),
-      ),
-    ],
   },
   "onr_v1_198_detroit-police-contract": {
-    localizedTitle: "Detroit-Polizeivertrag",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "police-contract",
     palette: ["#101826", "#2b8dff", "#ff4d6d", "#dce8ff"],
     artPrompt:
       "Private cyberpunk police contract in Detroit, armored drones, rain, city grid and corporate badges without logos or text.",
-    localizedRules: [
-      paragraph(
-        text("Lege "),
-        gridmark(12),
-        text(" aus der Bank auf dieses Projekt."),
-      ),
-      paragraph(
-        text("Zu Beginn deines Zugs nimm "),
-        gridmark(2),
-        text(" davon."),
-      ),
-    ],
   },
   "onr_v1_199_employee-empowerment": {
-    localizedTitle: "Mitarbeiterermächtigung",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "empowerment",
     palette: ["#192336", "#2ce7ff", "#ffd166", "#8ef06b"],
     artPrompt:
       "Cyberpunk corporate workforce empowerment, employees at luminous terminals connected by green-blue network lanes, no readable text.",
-    localizedRules: [
-      paragraph(text("Du darfst zu Zugbeginn 1 zusätzliche Karte ziehen.")),
-      paragraph(action(), text("Ziehe 2 Karten.")),
-    ],
   },
   "onr_v1_200_encryption-breakthrough": {
-    localizedTitle: "Verschlüsselungsdurchbruch",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "encryption",
     palette: ["#07192b", "#21d4ff", "#b96cff", "#f8e16c"],
     artPrompt:
       "Cyberpunk encryption breakthrough, code-gate lattice cracking open into clean corporate light, no readable text.",
-    localizedRules: [
-      paragraph(text("Alle Code-Gates haben +1 Stärke.")),
-      paragraph(
-        text("Zeige beliebig viele Code-Gates; erhalte "),
-        gridmark(1),
-        text(" je gezeigtem oder aktiviertem Code-Gate."),
-      ),
-    ],
   },
   "onr_v1_201_executive-extraction": {
-    localizedTitle: "Führungskräfte-Extraktion",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "extraction",
     palette: ["#1b1727", "#ff5f7e", "#4de2ff", "#f6c85f"],
     artPrompt:
       "Cyberpunk executive extraction from a corporate tower, stealth VTOL silhouettes and encrypted escape corridors, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Entwicklungskosten von Projekten der Klasse Graue Operation sind um 1 reduziert.",
-        ),
-      ),
-    ],
   },
   "onr_v1_202_genetics-visionary-acquisition": {
-    localizedTitle: "Übernahme von Genetics-Visionary",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "acquisition-bio",
     palette: ["#17233a", "#64f2c8", "#f76fb2", "#f4d35e"],
     artPrompt:
       "Corporate acquisition of a futuristic genetics company, clean biotech tower and merger network streams, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Entwicklungskosten von Projekten der Klasse Forschung sind um 1 reduziert.",
-        ),
-      ),
-    ],
   },
   "onr_v1_203_hostile-takeover": {
     frameId: "maintenance-window-agenda-v1",
@@ -259,18 +167,11 @@ const localizations = {
       "Cyberpunk hostile takeover, corporate skyscraper seized by red acquisition lines and cold blue network grids, no readable text.",
   },
   "onr_v1_204_ice-transmutation": {
-    localizedTitle: "ICE-Transmutation",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "ice-transmutation",
     palette: ["#081426", "#45e8ff", "#9b5cff", "#d7f7ff"],
     artPrompt:
       "Cyberpunk ICE transmutation, crystalline code defense morphing into repeated subroutine prisms, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Wähle ein aktiviertes ICE: Es erhält +1 Stärke; jede Subroutine darauf wird einmal direkt wiederholt.",
-        ),
-      ),
-    ],
   },
   "onr_v1_205_main-office-relocation": {
     localizedTitle: "Hauptquartier-Verlegung",
