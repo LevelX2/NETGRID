@@ -10,6 +10,30 @@ import { observeSdkUsage } from "./execution.ts";
 import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
 
+export function workerTimeLimitMs(task: {
+  roleId: string;
+  workflow?: { kind: string; targetIds: string[] };
+}): number {
+  const review = task.workflow;
+  const fullSet =
+    review?.targetIds.length === 0 &&
+    [
+      "set-reviewer",
+      "balance-reviewer",
+      "rules-editor",
+      "naming-editor",
+    ].includes(task.roleId);
+  const sharedRules =
+    review?.targetIds.length === 1 &&
+    review.targetIds[0] === "set-rules" &&
+    ["balance-reviewer", "rules-editor"].includes(task.roleId);
+  return review &&
+    ["review", "final_review"].includes(review.kind) &&
+    (fullSet || sharedRules)
+    ? 45 * 60000
+    : 15 * 60000;
+}
+
 export class StudioController {
   store: StudioStore;
   adapter: AgentAdapter;
@@ -106,16 +130,7 @@ export class StudioController {
               "Zeitfenster des Agentenauftrags überschritten.",
             ),
           ),
-        (task.roleId === "set-reviewer" &&
-          (task.workflow?.kind === "review" ||
-            task.workflow?.kind === "final_review") &&
-          task.workflow.targetIds.length === 0) ||
-          (["balance-reviewer", "rules-editor"].includes(task.roleId) &&
-            task.workflow?.kind === "review" &&
-            task.workflow.targetIds.length === 1 &&
-            task.workflow.targetIds[0] === "set-rules")
-          ? 45 * 60000
-          : 15 * 60000,
+        workerTimeLimitMs(task),
       );
       const done = this.executeTask(task, input, token, abort)
         .catch((error) => {
