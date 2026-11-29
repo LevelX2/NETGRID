@@ -1852,6 +1852,7 @@
     "hiddenCard": "Hidden card",
     "hidden": "Hidden",
     "tapped": "Tapped",
+    "maintenance": "In maintenance",
     "currentIce": "Current ICE",
     "beingViewed": "Card is currently being viewed",
     "targetIce": "Target ICE: {target}",
