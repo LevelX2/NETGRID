@@ -1,14 +1,18 @@
 {
   "schemaVersion": "localized-card-skin-v1",
   "locale": "de",
-  "skinId": "de-originalset-agendas",
-  "status": "complete_originalset_agendas_display_only",
+  "skinId": "de-originalset-cards",
+  "status": "partial_originalset_cards_display_only",
   "sourceSetId": "originalset-v1",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "scope": {
-    "cardType": "agenda",
-    "expectedCount": 33,
-    "actualCount": 33,
+    "cardTypes": ["agenda", "upgrade"],
+    "expectedCount": 59,
+    "actualCount": 38,
+    "counts": {
+      "agenda": { "expected": 33, "actual": 33 },
+      "upgrade": { "expected": 26, "actual": 5 }
+    },
     "displayOnly": true,
     "engineRuleAuthority": false
   },
@@ -16,8 +20,8 @@
   "notes": [
     "cardId bleibt die Regelidentität; Bilddateien und Bildauflösung verwenden printingId.",
     "Diese Skin-Schicht ist keine Regelautorität und ändert keine LegalActions, Replay-, StateHash-, KI- oder Decklegalitätsdaten.",
-    "sourceText ist Originaltext für Nachvollziehbarkeit; lokalisiert gerendert werden nur localizedTitle, localizedProjectClass und localizedRules.",
-    "Agenda-Untertypen sind strukturiert als sourceProjectClasses und sichtbar als localizedProjectClass hinterlegt."
+    "Deutsche Titel, vollständige Regeln, Typen und Werte stammen aus den jeweiligen CardSpecs; Bildbindungen und Herkunft stammen aus diesem Manifest.",
+    "Agenden und Upgrades verwenden ihre eigenen Wartungsfenster-Typrahmen. Nicht lokalisierte Originalset-Upgrades bleiben bei ihrer englischen Bildfassung."
   ],
   "cards": [
     {
@@ -26,26 +30,15 @@
       "sourceTitle": "AI Chief Financial Officer",
       "localizedTitle": "KI-Finanzvorstand",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "asset",
-      "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Agenda – Anlage",
+      "localizedTypeLabel": "Agenda – Anlage",
       "advancementRequirement": 5,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "A: Shuffle cards stored in HQ and the Archives into R&D; then draw five cards.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "1 Aktion: Mische alle Karten aus HQ und den Archiven in R&D. Ziehe dann 5 Karten."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "1 Aktion: Mische alle Karten aus HQ und den Archiven in R&D. Ziehe dann 5 Karten.",
       "artPrompt": "Cyberpunk corporate finance command room with an abstract AI executive presence, holographic ledgers, secure vault geometry, no readable text.",
       "artGeneration": {
@@ -69,26 +62,15 @@
       "sourceTitle": "Artificial Security Directors",
       "localizedTitle": "KI-Sicherheitsdirektoren",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "research",
-      "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Agenda – Forschung",
+      "localizedTypeLabel": "Agenda – Forschung",
       "advancementRequirement": 3,
-      "projectPoints": 1,
+      "agendaPoints": 1,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Difficulty of Black Ops agendas is reduced by 1.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Schwarze Operation ist um 1 reduziert."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Schwarze Operation ist um 1 reduziert.",
       "artPrompt": "Cyberpunk security boardroom run by abstract machine directors, surveillance panes and access-control glass, no readable text.",
       "artGeneration": {
@@ -112,26 +94,15 @@
       "sourceTitle": "Bioweapons Engineering",
       "localizedTitle": "Biowaffenentwicklung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "research",
-      "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Agenda – Forschung",
+      "localizedTypeLabel": "Agenda – Forschung",
       "advancementRequirement": 4,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Each source of meat damage inflicts +1 meat damage.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Jede Quelle von Fleischschaden verursacht 1 zusätzlichen Punkt Fleischschaden."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Jede Quelle von Fleischschaden verursacht 1 zusätzlichen Punkt Fleischschaden.",
       "artPrompt": "Corporate cyberpunk bioengineering lab with sealed vats, gene helix lights and hazard-glass architecture, no readable text.",
       "artGeneration": {
@@ -155,23 +126,15 @@
       "sourceTitle": "Black Ice Quality Assurance",
       "localizedTitle": "Schwarz-ICE-Qualitätssicherung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "black-ops/research",
-      "sourceProjectClasses": ["black-ops", "research"],
       "sourceSubtypes": ["black-ops", "research"],
-      "localizedProjectClass": "Agenda – Schwarze Operation / Forschung",
+      "localizedTypeLabel": "Agenda – Schwarze Operation / Forschung",
       "advancementRequirement": 5,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "All black ice has +2 strength.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            { "type": "text", "text": "Alles schwarze ICE hat +2 Stärke." }
-          ]
-        }
-      ],
       "localizedRulesText": "Alles schwarze ICE hat +2 Stärke.",
       "artPrompt": "Dark cyberpunk black ICE quality lab, crystalline defensive code structures under diagnostic light, no readable text.",
       "artGeneration": {
@@ -195,26 +158,15 @@
       "sourceTitle": "Corporate Boon",
       "localizedTitle": "Konzernbonus",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "asset",
-      "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Agenda – Anlage",
+      "localizedTypeLabel": "Agenda – Anlage",
       "advancementRequirement": 6,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Put four Boon counters on Corporate Boon when you score it.\nBoon counter: Gain an action. Use this ability only once per turn and only during your turn.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Konzernbonus wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Konzernbonus wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges.",
       "artPrompt": "Prestige corporate benefit vault, executive reward circuitry and stacked luminous counters, no readable text.",
       "artGeneration": {
@@ -236,26 +188,15 @@
       "sourceTitle": "Corporate Coup",
       "localizedTitle": "Konzernputsch",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "black-ops",
-      "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Agenda – Schwarze Operation",
+      "localizedTypeLabel": "Agenda – Schwarze Operation",
       "advancementRequirement": 5,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Put [15] from the bank on Corporate Coup when you score it.\nA: Take [3] from Corporate Coup, if it has any bits.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Konzernputsch wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Konzernputsch wertest, lege 15 Credits aus der Bank auf diese Agenda.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
       "artPrompt": "Cyberpunk hostile boardroom coup, corporate towers fractured by red security light and encrypted takeover lines, no readable text.",
       "artGeneration": {
@@ -277,26 +218,15 @@
       "sourceTitle": "Corporate Downsizing",
       "localizedTitle": "Personalabbau",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 3,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "When you score Corporate Downsizing, show to Runner any number of agenda cards stored in HQ. Gain bits equal to twice the combined agenda points of these cards; then shuffle them into R&D.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Personalabbau wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Personalabbau wertest, zeige dem Runner beliebig viele Agenden aus HQ. Erhalte die doppelte Summe ihrer Agendapunkte als Credits. Mische diese Agenden danach in R&D.",
       "artPrompt": "Corporate downsizing in a neon operations floor, empty workstations and severed network lines, no readable text.",
       "artGeneration": {
@@ -320,26 +250,15 @@
       "sourceTitle": "Corporate Retreat",
       "localizedTitle": "Betriebsausflug",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 4,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "You lose the following ability as soon as you rez or install any card. A: Gain [2].",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Sobald du eine Karte installierst oder rezzt, verliert diese Agenda dauerhaft die folgende Fähigkeit:\n\n1 Aktion: Erhalte 2 Credits."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Sobald du eine Karte installierst oder rezzt, verliert diese Agenda dauerhaft die folgende Fähigkeit:\n\n1 Aktion: Erhalte 2 Credits.",
       "artPrompt": "Corporate evacuation from a sealed headquarters, mobile command pods and retreating light trails, no readable text.",
       "artGeneration": {
@@ -361,26 +280,15 @@
       "sourceTitle": "Corporate War",
       "localizedTitle": "Konzernkrieg",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "black-ops",
-      "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Agenda – Schwarze Operation",
+      "localizedTypeLabel": "Agenda – Schwarze Operation",
       "advancementRequirement": 3,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Konzernkrieg wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Konzernkrieg wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat.",
       "artPrompt": "Corporate cyberwar command map with competing megacorp towers, red-orange alert grids and data salvos, no readable text.",
       "artGeneration": {
@@ -402,26 +310,15 @@
       "sourceTitle": "Data Fort Reclamation",
       "localizedTitle": "Datenfort-Rückgewinnung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 4,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Gain [10] and choose up to four cards stored in HQ when you score Data Fort Reclamation. Create a new data fort using the cards chosen. Install the cards one at a time; you may rez them when you install them. Then, return to the bank any of the [10] not spent.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Datenfort-Rückgewinnung wertest, erhalte 10 Credits und wähle bis zu 4 Karten aus HQ.\n\nInstalliere sie einzeln in einem neuen Datenfort. Du darfst jede dabei rezzen. Gib danach den ungenutzten Rest der 10 Credits an die Bank zurück."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Datenfort-Rückgewinnung wertest, erhalte 10 Credits und wähle bis zu 4 Karten aus HQ.\n\nInstalliere sie einzeln in einem neuen Datenfort. Du darfst jede dabei rezzen. Gib danach den ungenutzten Rest der 10 Credits an die Bank zurück.",
       "artPrompt": "Cyberpunk data fortress reclamation, rebuilt server bastion and corporate installation rigs, no readable text.",
       "artGeneration": {
@@ -445,26 +342,15 @@
       "sourceTitle": "Detroit Police Contract",
       "localizedTitle": "Polizeivertrag Detroit",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "black-ops",
-      "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Agenda – Schwarze Operation",
+      "localizedTypeLabel": "Agenda – Schwarze Operation",
       "advancementRequirement": 4,
-      "projectPoints": 1,
+      "agendaPoints": 1,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Put [12] from the bank on Detroit Police Contract when you score it. Take [2] from Detroit Police Contract, if it has any bits, at the start of each of your turns.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Polizeivertrag Detroit wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind)."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Polizeivertrag Detroit wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind).",
       "artPrompt": "Private cyberpunk police contract in Detroit, armored drones, rain, city grid and corporate badges without logos or text.",
       "artGeneration": {
@@ -488,26 +374,15 @@
       "sourceTitle": "Employee Empowerment",
       "localizedTitle": "Stärkung der Belegschaft",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 4,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "You may choose to draw an additional card at the start of each of your turns. [A]: Draw two cards.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Zu Beginn jedes deiner Züge darfst du 1 zusätzliche Karte ziehen.\n\n1 Aktion: Ziehe 2 Karten."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Zu Beginn jedes deiner Züge darfst du 1 zusätzliche Karte ziehen.\n\n1 Aktion: Ziehe 2 Karten.",
       "artPrompt": "Cyberpunk corporate workforce empowerment, employees at luminous terminals connected by green-blue network lanes, no readable text.",
       "artGeneration": {
@@ -531,26 +406,15 @@
       "sourceTitle": "Encryption Breakthrough",
       "localizedTitle": "Verschlüsselungsdurchbruch",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "research",
-      "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Agenda – Forschung",
+      "localizedTypeLabel": "Agenda – Forschung",
       "advancementRequirement": 5,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "All code gates have +1 strength. When you score Encryption Breakthrough, reveal as many code gates as you wish. Then, gain [1] for each revealed or rezzed code gate.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Alle Code Gates haben +1 Stärke.\n\nWenn du Verschlüsselungsdurchbruch wertest, darfst du beliebig viele installierte Code Gates aufdecken. Erhalte dann 1 Credit für jedes aufgedeckte oder gerezzte Code Gate.",
       "artPrompt": "Cyberpunk encryption breakthrough, code-gate lattice cracking open into clean corporate light, no readable text.",
       "artGeneration": {
@@ -574,26 +438,15 @@
       "sourceTitle": "Executive Extraction",
       "localizedTitle": "Führungskräfte-Extraktion",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "black-ops",
-      "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Agenda – Schwarze Operation",
+      "localizedTypeLabel": "Agenda – Schwarze Operation",
       "advancementRequirement": 3,
-      "projectPoints": 1,
+      "agendaPoints": 1,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Difficulty of Gray Ops agendas is reduced by 1.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Graue Operation ist um 1 reduziert.",
       "artPrompt": "Cyberpunk executive extraction from a corporate tower, stealth VTOL silhouettes and encrypted escape corridors, no readable text.",
       "artGeneration": {
@@ -617,26 +470,15 @@
       "sourceTitle": "Genetics-Visionary Acquisition",
       "localizedTitle": "Genetikpionier-Abwerbung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 3,
-      "projectPoints": 1,
+      "agendaPoints": 1,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Difficulty of Research agendas is reduced by 1.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Forschung ist um 1 reduziert."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Der Entwicklungsbedarf von Agenden mit dem Untertyp Forschung ist um 1 reduziert.",
       "artPrompt": "Corporate acquisition of a futuristic genetics company, clean biotech tower and merger network streams, no readable text.",
       "artGeneration": {
@@ -660,26 +502,15 @@
       "sourceTitle": "Hostile Takeover",
       "localizedTitle": "Feindliche Übernahme",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 3,
-      "projectPoints": 1,
+      "agendaPoints": 1,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Gain [5] when you score Hostile Takeover.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Feindliche Übernahme wertest, erhalte 5 Credits."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Feindliche Übernahme wertest, erhalte 5 Credits.",
       "artPrompt": "Cyberpunk hostile takeover, corporate skyscraper seized by red acquisition lines and cold blue network grids, no readable text.",
       "artGeneration": {
@@ -701,26 +532,15 @@
       "sourceTitle": "Ice Transmutation",
       "localizedTitle": "ICE-Transmutation",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "research",
-      "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Agenda – Forschung",
+      "localizedTypeLabel": "Agenda – Forschung",
       "advancementRequirement": 5,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Choose a piece of rezzed ice when you score Ice Transmutation. That ice now has +1 strength, and each subroutine on it is repeated once. Treat this as if each repeated subroutine appeared immediately after the original subroutine.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du ICE-Transmutation wertest, wähle ein gerezztes ICE. Es erhält +1 Stärke und eine zusätzliche Kopie jeder seiner Subroutinen. Jede Kopie steht unmittelbar hinter ihrem Original.",
       "artPrompt": "Cyberpunk ICE transmutation, crystalline code defense morphing into repeated subroutine prisms, no readable text.",
       "artGeneration": {
@@ -742,23 +562,15 @@
       "sourceTitle": "Main-Office Relocation",
       "localizedTitle": "Hauptquartier-Verlegung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 4,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Hand size +2.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            { "type": "text", "text": "Dein Handlimit ist um 2 erhöht." }
-          ]
-        }
-      ],
       "localizedRulesText": "Dein Handlimit ist um 2 erhöht.",
       "artPrompt": "Corporate headquarters relocation, mobile tower modules and secure transit corridors over a neon city, no readable text.",
       "artGeneration": {
@@ -782,23 +594,15 @@
       "sourceTitle": "Marine Arcology",
       "localizedTitle": "Meeresarkologie",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "asset",
-      "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Agenda – Anlage",
+      "localizedTypeLabel": "Agenda – Anlage",
       "advancementRequirement": 3,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "A, A: Gain [3].",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            { "type": "text", "text": "2 Aktionen: Erhalte 3 Credits." }
-          ]
-        }
-      ],
       "localizedRulesText": "2 Aktionen: Erhalte 3 Credits.",
       "artPrompt": "Marine cyberpunk arcology above dark water, corporate habitat domes and undersea fiber-optic networks, no readable text.",
       "artGeneration": {
@@ -820,26 +624,15 @@
       "sourceTitle": "Netwatch Operations Office",
       "localizedTitle": "Netwatch-Einsatzzentrale",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "asset",
-      "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Agenda – Anlage",
+      "localizedTypeLabel": "Agenda – Anlage",
       "advancementRequirement": 5,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "A: Trace 2 - If trace is successful, give Runner a tag.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "1 Aktion: Trace 2 – Bei Erfolg erhält der Runner 1 Tag."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "1 Aktion: Trace 2 – Bei Erfolg erhält der Runner 1 Tag.",
       "artPrompt": "Cyberpunk network operations office, trace consoles, signal triangulation beams and corporate security glass, no readable text.",
       "artGeneration": {
@@ -863,26 +656,15 @@
       "sourceTitle": "On-Call Solo Team",
       "localizedTitle": "Solo-Einsatzteam",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "asset",
-      "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Agenda – Anlage",
+      "localizedTypeLabel": "Agenda – Anlage",
       "advancementRequirement": 4,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "A: Do 1 meat damage. Use this ability only if Runner is tagged.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "1 Aktion: Verursache beim Runner 1 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "1 Aktion: Verursache beim Runner 1 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat.",
       "artPrompt": "On-call cyberpunk solo response team in a corporate armory, tactical silhouettes and amber alert lighting, no readable text.",
       "artGeneration": {
@@ -904,26 +686,15 @@
       "sourceTitle": "Political Coup",
       "localizedTitle": "Politischer Putsch",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "black-ops",
-      "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Agenda – Schwarze Operation",
+      "localizedTypeLabel": "Agenda – Schwarze Operation",
       "advancementRequirement": 4,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Put [12] from the bank on Political Coup when you score it.\nA: Take [3] from Political Coup, if it has any bits.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du diese Agenda wertest, lege 12 Credits aus der Bank darauf.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du diese Agenda wertest, lege 12 Credits aus der Bank darauf.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
       "artPrompt": "Cyberpunk political coup, corporate influence over a government chamber with neon red control lines, no readable text.",
       "artGeneration": {
@@ -945,23 +716,15 @@
       "sourceTitle": "Political Overthrow",
       "localizedTitle": "Politischer Umsturz",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "black-ops",
-      "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Agenda – Schwarze Operation",
+      "localizedTypeLabel": "Agenda – Schwarze Operation",
       "advancementRequirement": 9,
-      "projectPoints": 6,
+      "agendaPoints": 6,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "A: Gain [3].",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            { "type": "text", "text": "1 Aktion: Erhalte 3 Credits." }
-          ]
-        }
-      ],
       "localizedRulesText": "1 Aktion: Erhalte 3 Credits.",
       "artPrompt": "Cyberpunk political overthrow, shattered public authority architecture replaced by corporate network control, no readable text.",
       "artGeneration": {
@@ -983,26 +746,15 @@
       "sourceTitle": "Polymer Breakthrough",
       "localizedTitle": "Polymer-Durchbruch",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "research",
-      "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Agenda – Forschung",
+      "localizedTypeLabel": "Agenda – Forschung",
       "advancementRequirement": 6,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Gain [1] at the start of each of your turns.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Zu Beginn jedes deiner Züge: Erhalte 1 Credit."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Zu Beginn jedes deiner Züge: Erhalte 1 Credit.",
       "artPrompt": "Futuristic polymer breakthrough lab, smart material sheets flowing through corporate fabrication rigs, no readable text.",
       "artGeneration": {
@@ -1026,26 +778,15 @@
       "sourceTitle": "Priority Requisition",
       "localizedTitle": "Priorisierte Anforderung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 5,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "You may rez a piece of ice, at no cost, when you score Priority Requisition.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Priorisierte Anforderung wertest, darfst du ein ICE kostenlos rezzen."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Priorisierte Anforderung wertest, darfst du ein ICE kostenlos rezzen.",
       "artPrompt": "Priority corporate requisition, heavy ICE hardware deployed from a secure logistics bay into a network corridor, no readable text.",
       "artGeneration": {
@@ -1069,26 +810,15 @@
       "sourceTitle": "Private Cybernet Police",
       "localizedTitle": "Private Cybernet-Polizei",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "asset",
-      "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Agenda – Anlage",
+      "localizedTypeLabel": "Agenda – Anlage",
       "advancementRequirement": 7,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "A: Trace 5 - If trace is successful, give Runner a tag.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "1 Aktion: Trace 5 – Bei Erfolg erhält der Runner 1 Tag."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "1 Aktion: Trace 5 – Bei Erfolg erhält der Runner 1 Tag.",
       "artPrompt": "Private cybernet police unit, synthetic officers and trace drones in a corporate surveillance district, no readable text.",
       "artGeneration": {
@@ -1112,26 +842,15 @@
       "sourceTitle": "Project Babylon",
       "localizedTitle": "Projekt Babylon",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "black-ops",
-      "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Agenda – Schwarze Operation",
+      "localizedTypeLabel": "Agenda – Schwarze Operation",
       "advancementRequirement": 3,
-      "projectPoints": 1,
+      "agendaPoints": 1,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Score 1 additional agenda point for every two advancement counters over Project Babylon's difficulty that are on Project Babylon when you score it.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Projekt Babylon wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Projekt Babylon wertest, erhältst du für je 2 Entwicklungsmarker auf dieser Agenda über ihrem Entwicklungsbedarf 1 zusätzlichen Agendapunkt.",
       "artPrompt": "Project Babylon as a towering cyberpunk megastructure rising through network clouds and corporate scaffolds, no readable text.",
       "artGeneration": {
@@ -1153,26 +872,15 @@
       "sourceTitle": "Security Net Optimization",
       "localizedTitle": "Sicherheitsnetz-Optimierung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 5,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Choose a fort when scored. Ice installed on that fort gets +1 strength.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du diese Agenda wertest, wähle ein Datenfort. Alles dort installierte ICE hat +1 Stärke."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du diese Agenda wertest, wähle ein Datenfort. Alles dort installierte ICE hat +1 Stärke.",
       "artPrompt": "Optimized security net over a corporate data fort, reinforced ICE lines and luminous defensive mesh, no readable text.",
       "artGeneration": {
@@ -1196,26 +904,15 @@
       "sourceTitle": "Security Purge",
       "localizedTitle": "Sicherheitssäuberung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 3,
-      "projectPoints": 2,
+      "agendaPoints": 2,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Show the top three cards of R&D to Runner when you score Security Purge. If any of those cards are ice, install and rez them, at no cost. Trash the rest of those cards.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Wenn du Sicherheitssäuberung wertest, zeige dem Runner die obersten 3 Karten von R&D. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Wenn du Sicherheitssäuberung wertest, zeige dem Runner die obersten 3 Karten von R&D. Installiere und rezze alle gezeigten ICE kostenlos. Trashe die übrigen gezeigten Karten.",
       "artPrompt": "Cyberpunk security purge, corporate firewall sweep burning through a network archive and exposing ICE shapes, no readable text.",
       "artGeneration": {
@@ -1237,26 +934,15 @@
       "sourceTitle": "Strike Force Kali",
       "localizedTitle": "Einsatzgruppe Kali",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "asset",
-      "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Agenda – Anlage",
+      "localizedTypeLabel": "Agenda – Anlage",
       "advancementRequirement": 6,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "A: Do 2 meat damage. Use this ability only if Runner is tagged.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "1 Aktion: Verursache beim Runner 2 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "1 Aktion: Verursache beim Runner 2 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat.",
       "artPrompt": "Cyberpunk strike force Kali, elite corporate tactical squad with crimson network targeting and no insignia text.",
       "artGeneration": {
@@ -1278,26 +964,15 @@
       "sourceTitle": "Subsidiary Branch",
       "localizedTitle": "Zweigniederlassung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "gray-ops",
-      "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Agenda – Graue Operation",
+      "localizedTypeLabel": "Agenda – Graue Operation",
       "advancementRequirement": 6,
-      "projectPoints": 1,
+      "agendaPoints": 1,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "Gain an action during each of your turns.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Du erhältst in jedem deiner Züge 1 zusätzliche Aktion."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Du erhältst in jedem deiner Züge 1 zusätzliche Aktion.",
       "artPrompt": "Corporate subsidiary branch office expanding through a city network, modular tower nodes and workflow channels, no readable text.",
       "artGeneration": {
@@ -1319,26 +994,15 @@
       "sourceTitle": "Superior Net Barriers",
       "localizedTitle": "Überlegene Netzbarrieren",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "research",
-      "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Agenda – Forschung",
+      "localizedTypeLabel": "Agenda – Forschung",
       "advancementRequirement": 6,
-      "projectPoints": 3,
+      "agendaPoints": 3,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "All walls have +1 strength. When you score Superior Net Barriers, reveal as many walls as you wish. Then, gain [1] for each revealed or rezzed wall.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Alle Walls haben +1 Stärke.\n\nWenn du Überlegene Netzbarrieren wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall."
-            }
-          ]
-        }
-      ],
       "localizedRulesText": "Alle Walls haben +1 Stärke.\n\nWenn du Überlegene Netzbarrieren wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall.",
       "artPrompt": "Superior cyberpunk net barriers, layered luminous wall ICE plates protecting a corporate server horizon, no readable text.",
       "artGeneration": {
@@ -1362,23 +1026,15 @@
       "sourceTitle": "Tycho Extension",
       "localizedTitle": "Tycho-Erweiterung",
       "frameId": "maintenance-window-agenda-v1",
-      "type": "project",
+      "type": "agenda",
       "displayOnly": true,
-      "sourceProjectClass": "asset",
-      "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Agenda – Anlage",
+      "localizedTypeLabel": "Agenda – Anlage",
       "advancementRequirement": 4,
-      "projectPoints": 4,
+      "agendaPoints": 4,
+      "rezCost": null,
+      "trashCost": null,
       "sourceText": "No additional ability.",
-      "localizedRules": [
-        {
-          "type": "paragraph",
-          "segments": [
-            { "type": "text", "text": "Keine zusätzliche Fähigkeit." }
-          ]
-        }
-      ],
       "localizedRulesText": "Keine zusätzliche Fähigkeit.",
       "artPrompt": "Tycho space extension as a corporate lunar network facility, orbital infrastructure and violet-blue data beams, no readable text.",
       "artGeneration": {
@@ -1393,6 +1049,170 @@
       },
       "art": "art/onr_v1_220_tycho-extension.png",
       "rendered": { "full": "rendered/full/onr_v1_220_tycho-extension.png" }
+    },
+    {
+      "cardId": 561,
+      "printingId": "onr_v1_349_aardvark",
+      "sourceTitle": "Aardvark",
+      "localizedTitle": "Erdferkel",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 4,
+      "sourceText": "Runner cannot use worms during runs on this fort. If Runner uses a worm during a run on this fort before Aardvark is rezzed, you may rez Aardvark to trash that worm, and any bits spent using that worm on the current piece of ice are lost to no effect. Runner may then use further icebreakers to break the ice.",
+      "localizedRulesText": "Während Runs auf dieses Datenfort darf der Runner keine Worms verwenden.\n\nVerwendet er dort einen Worm, solange Erdferkel ungerezzt ist, darfst du Erdferkel rezzen und den Worm trashen. Alle für diesen Worm am aktuellen ICE ausgegebenen Credits verfallen wirkungslos. Der Runner darf das ICE mit weiteren Icebreakern brechen.",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: one original standalone illustration, first style preview for a cyberpunk card-game upgrade named Erdferkel (Aardvark). Illustrate only the artwork, not a complete card.\nPrimary request: Make the upgrade character LARGE, crisp and immediately readable, with sharp edges and precise detail rather than a blurry atmospheric scene.\nFormat and composition: landscape, approximately 1.28:1 aspect ratio, ideally 1536 by 1200 pixels. Tight three-quarter side view at the character's eye level. A single mechanical aardvark dominates approximately 80% of the picture width and most of its height. Its head, long snout, large upright ears and strong front claws are clearly visible; keep the face, snout, tongue and worm comfortably inside the image. Place these essential details below the top 12% so a later card title will not cover them. Crop close to the character rather than showing a large room.\nSubject and action: An autonomous defensive program embodied as a powerful mechanical aardvark, with unmistakable aardvark anatomy: elongated tubular blunt snout, long ears, arched back and sturdy digging forelimbs. Charcoal joints and finely brushed titanium armor. It braces a claw on a dark metal data conduit and draws a single clearly segmented, glowing orange data worm out of an exposed fiber-optic socket using a thin cyan luminous tongue. The worm is large enough to read as the secondary subject, with a distinct curved silhouette, and is visibly caught by the tongue. A tiny number of localized orange glitch fragments marks its interception. This is a clean virtual-program confrontation.\nScene and backdrop: restrained dark navy network infrastructure immediately behind the character, a few clear conduit shapes, very little background clutter. The subject has strong tonal separation from the backdrop.\nStyle: premium tightly rendered science-fiction game illustration, precise hard-surface character design, clear graphic forms and controlled realistic material textures. Keep the character, claws, face and data worm all in sharp focus. Detailed but not noisy. Purposeful large shapes remain readable at card size.\nLighting and palette: controlled crisp studio-like directional light on the subject, cool silver and charcoal surfaces, turquoise circuitry accents and a restrained warm amber eye. Orange worm against deep navy. Strong local contrast with visible midtones on the armor, no crushed muddy silhouette.\nConstraints: Entirely original character and scene. No lettering, numbers, symbols resembling readable interface text, logos, watermark, card borders, frame, rule box or UI overlays. No fog, smoke, bloom haze, motion blur, shallow depth of field, soft painterly smearing, distant tiny protagonist, extra creatures or people. Opaque illustrated background.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/erdferkel-v1.md",
+        "sha256": "c1588ed1ff303df23bcf3af962d715a0162a828bc7d6b5c3be6a8191459181da",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_349_aardvark.png",
+      "rendered": { "full": "rendered/full/onr_v1_349_aardvark.png" }
+    },
+    {
+      "cardId": 562,
+      "printingId": "onr_v1_350_antiquated-interface-routines",
+      "sourceTitle": "Antiquated Interface Routines",
+      "localizedTitle": "Veraltete Schnittstellenroutinen",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 1,
+      "sourceText": "All ice on this fort has +1 strength.",
+      "localizedRulesText": "Alle ICE auf diesem Datenfort haben +1 Stärke.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original standalone illustration for a cyberpunk trading-card upgrade, artwork only.\nFormat: landscape approximately 1.28:1, ideally 1536 by 1200 pixels.\nVisual language: premium, tightly rendered science-fiction game illustration with precise hard-surface details, sharply defined edges, tactile metal, strong silhouettes and controlled neon accents. Large foreground subject taking 75–85% of the picture, immediately readable at card size. The complete main subject and action are crisp, with deep focus and useful midtones. Background is dark, restrained, simple and clearly subordinate. Compose for an art window with a title overlay across the top 12%: keep faces and the decisive interaction below this area and inside the side margins. Use clear large masses and avoid fine visual clutter.\nNo text, lettering, numbers, logos, watermark, UI, card frame or rule box. No fog, smoke, bloom haze, motion blur, shallow depth of field, muddy painterly smearing or tiny distant protagonists. Opaque illustrated background. Entirely original design, not a recreation of any existing card artwork.\nSubject and composition: A huge antiquated mainframe interface machine dominates the foreground in a tight three-quarter view. One substantial, coherent, bulky industrial console with curved CRT glass, chunky plug connectors, exposed organized relays, old ribbon cables and worn metal housings. Clearly retro computer hardware with physical controls, not a modern PC and not a wall of tiny screens. Large foreground connectors and one clearly visible CRT, no readable writing.\nAction and meaning: The old console is actively reinforcing a modern icy blue security gate immediately behind it. A few thick amber signal conduits visibly run from the old machine to the gate, where three additional interlocking geometric shield plates lock into place. The old, stubbornly robust machine remains the unmistakable primary subject.\nLighting and materials: Worn dark olive and charcoal painted metal, brushed steel edges, amber phosphor patterns without characters on the CRT and vivid warm signal traces. Cool cyan edges of the geometric gate in the restrained navy background. Precise, sharply rendered console, cables and shields, quiet industrial backdrop. No humans.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/schnittstellenroutinen-v1.md",
+        "sha256": "aa7b1968ef06d3f68799cf2998b1999618183bd76e615bb763bab082cc8d1704",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_350_antiquated-interface-routines.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_350_antiquated-interface-routines.png"
+      }
+    },
+    {
+      "cardId": 563,
+      "printingId": "onr_v1_351_bizarre-encryption-scheme",
+      "sourceTitle": "Bizarre Encryption Scheme",
+      "localizedTitle": "Bizarre Verschlüsselung",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 1,
+      "sourceText": "Bizarre Encryption Scheme may only be installed in a subsidiary data fort. Runner does not score any agenda (or agendas) that he or she accesses from this fort; return the agenda to the fort instead. Runner scores the agenda at the start of his or her next turn if it is still in the fort.",
+      "localizedRulesText": "Nur in einem Neben-Datenfort installierbar.\n\nDer Runner wertet Agenden, auf die er von diesem Datenfort aus zugreift, nicht sofort. Lege sie stattdessen in das Datenfort zurück. Zu Beginn seines nächsten Zuges wertet er jede dieser Agenden, die sich noch in diesem Datenfort befindet.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original standalone illustration for a cyberpunk trading-card upgrade, artwork only.\nFormat: landscape approximately 1.28:1, ideally 1536 by 1200 pixels.\nVisual language: premium, tightly rendered science-fiction game illustration with precise hard-surface details, sharply defined edges, tactile metal, strong silhouettes and controlled neon accents. Large foreground subject taking 75–85% of the picture, immediately readable at card size. The complete main subject and action are crisp, with deep focus and useful midtones. Background is dark, restrained, simple and clearly subordinate. Compose for an art window with a title overlay across the top 12%: keep faces and the decisive interaction below this area and inside the side margins. Use clear large masses and avoid fine visual clutter.\nNo text, lettering, numbers, logos, watermark, UI, card frame or rule box. No fog, smoke, bloom haze, motion blur, shallow depth of field, muddy painterly smearing or tiny distant protagonists. Opaque illustrated background. Entirely original design, not a recreation of any existing card artwork.\nSubject: A large intricate but clearly readable encryption lock fills almost the entire image: a polished gold data core caught inside five thick, impossibly interlocking mechanical rings and folded key-like geometric plates. Use a unique coherent physical mechanism, a striking impossible-object puzzle, rather than a diagram or generic cloud of code.\nAction and composition: Extreme close three-quarter view of the mechanism. One realistically proportioned black-gloved hand enters from the lower right and nearly touches the core; a single new angular lock plate slides firmly between fingertips and core, making the frustrated, delayed opening legible. The hand is secondary, only one hand, no visible person. The center, core and fingertips remain well below the top title zone.\nLighting and palette: Gold core and machined warm brass edges, cool silver ring faces, precise violet reflections and crisp white indicator seams. A calm dark plum/navy background, no floating text or glyphs. Solid, substantial mechanical forms, clean transitions, very controlled glow, no haze, no overwhelming fractal ornament.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/bizarre-verschluesselung-v1.md",
+        "sha256": "d4380f423aec4de592b20860b576bd734f0da38cc4ffb6ce808d9925c40125a2",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_351_bizarre-encryption-scheme.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_351_bizarre-encryption-scheme.png"
+      }
+    },
+    {
+      "cardId": 564,
+      "printingId": "onr_v1_352_chester-mix",
+      "sourceTitle": "Chester Mix",
+      "localizedTitle": "Chester Mix",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 3,
+      "sourceText": "The cost to install ice on this fort is reduced by [2].",
+      "localizedRulesText": "Die Installationskosten für ICE auf diesem Datenfort sind um 2 Credits reduziert.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original standalone illustration for a cyberpunk trading-card upgrade, artwork only.\nFormat: landscape approximately 1.28:1, ideally 1536 by 1200 pixels.\nVisual language: premium, tightly rendered science-fiction game illustration with precise hard-surface details, sharply defined edges, tactile metal, strong silhouettes and controlled neon accents. Large foreground subject taking 75–85% of the picture, immediately readable at card size. The complete main subject and action are crisp, with deep focus and useful midtones. Background is dark, restrained, simple and clearly subordinate. Compose for an art window with a title overlay across the top 12%: keep faces and the decisive interaction below this area and inside the side margins. Use clear large masses and avoid fine visual clutter.\nNo text, lettering, numbers, logos, watermark, UI, card frame or rule box. No fog, smoke, bloom haze, motion blur, shallow depth of field, muddy painterly smearing or tiny distant protagonists. Opaque illustrated background. Entirely original design, not a recreation of any existing card artwork.\nSubject and composition: An original male corporate sysop, Chester Mix, shown large from the chest up at his workbench, face and working hands clearly visible. A practical middle-aged technician with a distinctive broad face, short dark hair, subtle stubble, rectangular protective glasses and a worn utilitarian work jacket. A focused, faintly wry expression, not glamorous and not a soldier. Face sits around the upper-middle of the image below the top title zone; hands and one substantial modular apparatus fill the lower half. Create an original face, not a reproduction of any published portrait.\nAction and meaning: He is snapping a reused circuit module into a large simple tetrahedral ICE assembly with one hand while holding an angular cube component with the other. The finished geometric shapes have clean edges and simple economical construction. Organized spare boards and several thick cables on the bench tell the story of building defensive programs cheaply, without adding any labels or coin symbols.\nMaterials and light: Tactile skin and jacket fabric, precise brushed-metal apparatus, crisp turquoise and green seams on the cubes and tetrahedron. Warm amber work light on the face, cool silver hardware and a subdued deep blue workshop background. Human subject and his work are both sharply focused; clear, uncluttered silhouette.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/chester-mix-v1.md",
+        "sha256": "ec0f12c3f0010152e6b10be06e4b93feea1a695e1dcaeda75012d8cd632a39ab",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_352_chester-mix.png",
+      "rendered": { "full": "rendered/full/onr_v1_352_chester-mix.png" }
+    },
+    {
+      "cardId": 565,
+      "printingId": "onr_v1_353_chimera",
+      "sourceTitle": "Chimera",
+      "localizedTitle": "Chimäre",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush"],
+      "localizedTypeLabel": "Upgrade – Hinterhalt",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 3,
+      "sourceText": "When Runner accesses Chimera, trash a daemon.",
+      "localizedRulesText": "Wenn der Runner auf Chimäre zugreift, trashe einen installierten Daemon des Runners.",
+      "artPrompt": "Use case: stylized-concept. Asset type: original standalone illustration for a cyberpunk trading-card upgrade, artwork only.\nFormat: landscape approximately 1.28:1, ideally 1536 by 1200 pixels.\nVisual language: premium, tightly rendered science-fiction game illustration with precise hard-surface details, sharply defined edges, tactile metal, strong silhouettes and controlled neon accents. Large foreground subject taking 75–85% of the picture, immediately readable at card size. The complete main subject and action are crisp, with deep focus and useful midtones. Background is dark, restrained, simple and clearly subordinate. Compose for an art window with a title overlay across the top 12%: keep faces and the decisive interaction below this area and inside the side margins. Use clear large masses and avoid fine visual clutter.\nNo text, lettering, numbers, logos, watermark, UI, card frame or rule box. No fog, smoke, bloom haze, motion blur, shallow depth of field, muddy painterly smearing or tiny distant protagonists. Opaque illustrated background. Entirely original design, not a recreation of any existing card artwork.\nSubject and composition: A powerful digital chimera dominates the image in an aggressive close three-quarter view: one unmistakable lion-like head, prominent curved goat horns, a muscular segmented metallic feline body, strong front claws and a visible curved snake-like tail. The composite creature is a coherent original cybernetic security program, not a normal lion, not a dragon and not multiple separate animals. Titanium and charcoal armor, angular but anatomically convincing face, finely articulated joints, sharply defined horns and claws. Keep the face and horn tips within the image, below the top 12% overlay zone.\nAction: The creature is springing from a dark security doorway immediately behind it and one enormous foreground claw has just caught and shattered a single floating daemon program node. The daemon is a clearly defined icy blue luminous orb with a ring and a few connected satellite beads; its connections snap into a small number of crisp fragments around the claw. Make the ambush and the captured program immediately legible. No blood or flesh wounds, no humans, no additional creatures.\nLighting and palette: Dark petrol and violet in the body accents and doorway, cold silver metal and a controlled white-blue burst only at the caught program. Strong rim definition and visible midtones on the chimera, no smoky atmosphere, no sprawling distant setting. The predator is large and tack sharp, with strong graphic clarity.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/chimaere-v1.md",
+        "sha256": "bb153f53ab33fab4adfb42c20a063d08ddb19336851e165fe4b3a72a5f116b7c",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_353_chimera.png",
+      "rendered": { "full": "rendered/full/onr_v1_353_chimera.png" }
     }
   ]
 }

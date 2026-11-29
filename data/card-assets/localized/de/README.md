@@ -1,9 +1,10 @@
-# Deutsche Kartenbilder für Originalset-Agenden
+# Deutsche Kartenbilder für das Originalset
 
 Stand: 29.11.2026
 
-Der Bestand umfasst alle 33 Originalset-Agenden mit je einer eigenen separaten
-Illustration und einem vollständigen deutschen Kartenbild. Die Kartenbilder
+Der Bestand umfasst alle 33 Originalset-Agenden und die ersten fünf von 26
+Originalset-Upgrades: 38 separate eigene Illustrationen und 38 vollständige
+deutsche Kartenbilder. Die Kartenbilder
 sind reine Anzeigequellen; CardSpecs und Rules Engine führen weiterhin die
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
@@ -133,24 +134,59 @@ Die Form greift die allgemeine Lesestruktur der privat vorhandenen
 Originalagenda auf; Textur und Rahmen sind eigene Vektorgeometrie. Die fünf
 Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
+## Erste fünf Upgrades im silbernen Rahmen
+
+| Definition | Originaltitel                 | Deutscher Titel                                                                                | Rez / Trash |
+| ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------- | ----------- |
+| 561        | Aardvark                      | [Erdferkel](rendered/full/onr_v1_349_aardvark.png)                                             | 0 / 4       |
+| 562        | Antiquated Interface Routines | [Veraltete Schnittstellenroutinen](rendered/full/onr_v1_350_antiquated-interface-routines.png) | 2 / 1       |
+| 563        | Bizarre Encryption Scheme     | [Bizarre Verschlüsselung](rendered/full/onr_v1_351_bizarre-encryption-scheme.png)              | 0 / 1       |
+| 564        | Chester Mix                   | [Chester Mix](rendered/full/onr_v1_352_chester-mix.png)                                        | 0 / 3       |
+| 565        | Chimera                       | [Chimäre](rendered/full/onr_v1_353_chimera.png)                                                | 2 / 3       |
+
+Die fünf neuen Illustrationen zeigen das Upgrade groß, scharf und mit klarer
+Silhouette. Erdferkel folgt der vom Nutzer bestätigten Stilprobe. Eigene
+Röhrenrechner-, Schloss-, Sysop- und Chimärenmotive setzen die übrigen Karten
+um. Die vollständigen [Bildprompts und Motivbindungen](../../../../docs/ui-designsets/originalset-upgrades/README.md)
+bleiben als Herkunftsquelle erhalten; erzeugt wurde mit dem integrierten
+Imagegen-Werkzeug. `artGeneration.sha256` bindet die tatsächlichen Bildbytes.
+
+`frameId: maintenance-window-upgrade-v1` wählt den vorhandenen silbernen
+Wartungsfenster-Rahmen: gebürstete Außenkante, Metallschienen, opakes helles
+Regelfeld und eigenes Trashgehäuse. Rezkosten und Trashkosten entsprechen den
+Originalkarten. Erdferkels vollständiger Text hat 28 px, die übrigen 31 px.
+
+Die deutschen Namen und Regeln stehen in `text.localizations.de` ihrer
+CardSpecs und wortgleich im Tooltipkatalog. Bizarre Verschlüsselung folgt
+der Errata statt dem alten Drucktext: nur im Neben-Datenfort installierbar,
+Agenda-Wertung erst am nächsten Runner-Zugbeginn, sofern die Agenda noch
+dort liegt. Diese direkte Wertung ist kein erneuter Zugriff oder Stehlen.
+Chester Mix reduziert Installationskosten, nicht Rezkosten. Chimäre trasht
+einen installierten Daemon des Runners. Die übrigen 21 Upgrades verwenden
+weiter ihre englischen Originalbilder.
+
 ## Quellen und Renderprozess
 
 - `cards.de.json`: Bindung von Definition, Printing, Titel, Text, Werten,
-  Bildquelle, Rahmenfamilie und vollständigem Kartenbild.
-- `art/`: 33 unveränderte eigene Illustrationen ohne Rahmen und Beschriftung.
+  Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
+  `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
+  direkt aus `numeric` der jeweiligen Katalogkarte.
+- `art/`: 38 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+  Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
-  Textumbruch für Studio und Agenda-Kartenbilder.
-- `scripts/lib/agenda-card-renderer.mjs`: gemeinsamer Agenda-Rahmen und Satz.
+  Textumbruch für Studio und Corp-Kartenbilder.
+- `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda- und
+  Upgrade-Typrahmen.
 
 Gezielt eine Originalset-Karte aus ihrer aktuellen Quelle aktualisieren:
 
 ```powershell
-node --import tsx scripts/generate-localized-agenda-skin-data.mjs --card 424
+node --import tsx scripts/generate-localized-card-skin-data.mjs --card 424
 node scripts/render-localized-card-assets.mjs --card 424
 ```
 
-Ohne `--card` wird der gesamte Agenda-Bestand aktualisiert beziehungsweise
+Ohne `--card` wird der gesamte gebundene Kartenbestand aktualisiert beziehungsweise
 gerendert. Vollständige deutsche CardSpec-Texte und die vorhandenen Bildbindungen sind
 erforderlich. Der Generator erhält die Illustrationen und ihre Herkunftsangaben
 aus dem Manifest; er erzeugt keine Ersatzbilder. Fehlende Illustrationen,
@@ -166,14 +202,18 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 33 Originalset-Agenden und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 38 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft die 33 Bildbindungen.
+`node scripts/check-card-asset-retention.mjs` prüft alle 38 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
+`node --import tsx --test scripts/lib/upgrade-card-renderer.test.mjs` prüft
+die fünf Upgrade-Fassungen, Originalkosten, Illustrationshashes und den
+vollständigen Textsatz im Silberrahmen. Unterhalb der Mindestschriftgröße
+oder bei fehlenden gedruckten Werten bricht die Vollkartenproduktion ab.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
 Originalrahmen in diese eigenen Kartenbilder übernommen.

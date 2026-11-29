@@ -3,10 +3,7 @@ import { test } from "node:test";
 import { readFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 import { createRuntimeCardsById } from "../../packages/catalog/src/index.ts";
-import {
-  AGENDA_FRAME_ID,
-  renderAgendaCardSvg,
-} from "./agenda-card-renderer.mjs";
+import { AGENDA_FRAME_ID, renderAgendaCardSvg } from "./corp-card-renderer.mjs";
 
 const skinRoot = new URL(
   "../../data/card-assets/localized/de/",
@@ -53,8 +50,7 @@ const expected = new Map([
 ]);
 
 test("reviewed German agenda faces bind complete canonical text and original printed values", async () => {
-  assert.equal(skin.cards.length, 33);
-  assert.equal(skin.status, "complete_originalset_agendas_display_only");
+  assert.equal(skin.scope.counts.agenda.actual, 33);
   const modern = skin.cards.filter((card) => card.frameId === AGENDA_FRAME_ID);
   assert.equal(modern.length, 33);
   assert.deepEqual(
@@ -72,7 +68,7 @@ test("reviewed German agenda faces bind complete canonical text and original pri
       card.advancementRequirement,
       source.numeric.advancementRequirement,
     );
-    assert.equal(card.projectPoints, source.numeric.agendaPoints);
+    assert.equal(card.agendaPoints, source.numeric.agendaPoints);
     assert.equal(card.sourceText, source.text);
     assert(!names.has(card.localizedTitle));
     names.add(card.localizedTitle);
@@ -105,9 +101,9 @@ test("published German faces retain every rule and visibly enclose the text in b
           id: card.printingId,
           title: card.localizedTitle,
           rulesText: card.localizedRulesText,
-          typeLabel: card.localizedProjectClass,
+          typeLabel: card.localizedTypeLabel,
           advancementRequirement: card.advancementRequirement,
-          points: card.projectPoints,
+          points: card.agendaPoints,
           locale: "de",
           footer: "ORIGINALSET",
         },

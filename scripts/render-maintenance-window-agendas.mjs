@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   renderAgendaCardSvg,
   writeCardFace,
-} from "./lib/agenda-card-renderer.mjs";
+} from "./lib/corp-card-renderer.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const manifestFile = path.join(

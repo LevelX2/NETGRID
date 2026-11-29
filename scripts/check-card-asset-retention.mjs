@@ -3,7 +3,12 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { AGENDA_FRAME_ID, WIDTH, HEIGHT } from "./lib/agenda-card-renderer.mjs";
+import {
+  AGENDA_FRAME_ID,
+  UPGRADE_FRAME_ID,
+  WIDTH,
+  HEIGHT,
+} from "./lib/corp-card-renderer.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skinRoot = path.join(root, "data", "card-assets", "localized", "de");
@@ -19,15 +24,44 @@ if (manifest.sourceRegistry !== "@netgrid/catalog#createRuntimeCardsById") {
   );
 }
 
+const agendas = (manifest.cards ?? []).filter((card) => card.type === "agenda");
+const upgrades = (manifest.cards ?? []).filter(
+  (card) => card.type === "upgrade",
+);
 if (
-  manifest.cards?.length !== 33 ||
-  manifest.status !== "complete_originalset_agendas_display_only"
+  agendas.length !== 33 ||
+  upgrades.length > 26 ||
+  manifest.cards?.length !== 33 + upgrades.length
 )
-  findings.push("Erwartet werden alle 33 fertig gesetzten Originalset-Agenden");
+  findings.push(
+    "Erwartet werden alle 33 Agenden und höchstens 26 Originalset-Upgrades",
+  );
+if (
+  manifest.scope?.actualCount !== manifest.cards?.length ||
+  manifest.scope?.expectedCount !== 59 ||
+  manifest.scope?.counts?.agenda?.actual !== agendas.length ||
+  manifest.scope?.counts?.upgrade?.actual !== upgrades.length
+)
+  findings.push("Manifestumfang stimmt nicht mit den Bildbindungen überein");
+const expectedStatus =
+  upgrades.length === 26
+    ? "complete_originalset_cards_display_only"
+    : "partial_originalset_cards_display_only";
+if (manifest.status !== expectedStatus)
+  findings.push("Manifeststatus passt nicht zum Originalset-Bildbestand");
 
 for (const card of manifest.cards ?? []) {
-  if (card.frameId !== AGENDA_FRAME_ID)
-    findings.push(`${card.cardId}: falscher Agenda-Rahmen ${card.frameId}`);
+  const expectedFrame = { agenda: AGENDA_FRAME_ID, upgrade: UPGRADE_FRAME_ID }[
+    card.type
+  ];
+  if (!expectedFrame || card.frameId !== expectedFrame)
+    findings.push(`${card.cardId}: falscher Typrahmen ${card.frameId}`);
+  if (
+    !card.localizedTitle?.trim() ||
+    !card.localizedRulesText?.trim() ||
+    !card.localizedTypeLabel?.trim()
+  )
+    findings.push(`${card.cardId}: deutsche Kartenbeschriftung fehlt`);
   if (
     !Number.isSafeInteger(card.cardId) ||
     card.cardId <= 0 ||
@@ -98,8 +132,9 @@ if (findings.length > 0) {
   for (const finding of findings) console.error(`- ${finding}`);
   process.exitCode = 1;
 } else {
-  const fullBytes = trackedRenderedFiles.reduce(
-    (total, file) => total + statSync(path.join(root, file)).size,
+  const fullBytes = manifest.cards.reduce(
+    (total, card) =>
+      total + statSync(path.join(skinRoot, card.rendered.full)).size,
     0,
   );
   console.log(

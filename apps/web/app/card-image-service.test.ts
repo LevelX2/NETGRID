@@ -108,11 +108,28 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-11-29-localized-de-assets-7");
+    ).toBe("/api/card-images/400?skin=de&v=2026-11-29-localized-de-assets-8");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
   });
+
+  it.each([
+    [561, "Erdferkel"],
+    [562, "Veraltete Schnittstellenroutinen"],
+    [563, "Bizarre Verschlüsselung"],
+    [564, "Chester Mix"],
+    [565, "Chimäre"],
+  ] as const)(
+    "serves the authored German upgrade %s with its own title",
+    (id, title) => {
+      expect(localCardImageUrl(id, { language: "de" })).toBe(
+        `/api/card-images/${id}?skin=de&v=2026-11-29-localized-de-assets-8`,
+      );
+      expect(localizedDeCardTitle(id)).toBe(title);
+      expect(hasGeneratedCardArt(id)).toBe(false);
+    },
+  );
 
   it("exposes German display-only titles for registered skin cards", () => {
     expect(localizedDeCardTitle(400)).toBe("KI-Finanzvorstand");

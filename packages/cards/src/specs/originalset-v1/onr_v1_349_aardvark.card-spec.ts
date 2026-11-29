@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Runner cannot use worms during runs on this fort. If Runner uses a worm during a run on this fort before Aardvark is rezzed, you may rez Aardvark to trash that worm, and any bits spent using that worm on the current piece of ice are lost to no effect. Runner may then use further icebreakers to break the ice.",
+    localizations: {
+      de: {
+        title: "Erdferkel",
+        rulesText:
+          "Während Runs auf dieses Datenfort darf der Runner keine Worms verwenden.\n\nVerwendet er dort einen Worm, solange Erdferkel ungerezzt ist, darfst du Erdferkel rezzen und den Worm trashen. Alle für diesen Worm am aktuellen ICE ausgegebenen Credits verfallen wirkungslos. Der Runner darf das ICE mit weiteren Icebreakern brechen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
