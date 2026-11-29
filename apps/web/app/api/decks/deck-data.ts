@@ -21,6 +21,7 @@ import {
 } from "@netgrid/decks";
 import {
   TEST_CARD_SET_ID,
+  matchCardPoolIncludes,
   testCardsEnabledFromEnvironment,
   type ApiMatchCardPool,
 } from "@netgrid/shared";
@@ -104,7 +105,7 @@ export function deckValidationResponse(
       snapshot: null,
     });
   }
-  const context = contextForProfile(selectedProfile);
+  const context = contextForProfile(selectedProfile, options.matchCardPool);
   const validation = validateEditableDeck(deckForValidation, context);
   return safeDeckPayload({
     validation,
@@ -139,10 +140,11 @@ function deckForMatchCardPool(
 function profileForMatchCardPool(
   matchCardPool: ApiMatchCardPool,
 ): DeckFormatProfile | undefined {
-  if (matchCardPool === "originalset_classic") return classicPlaytestProfile;
-  if (matchCardPool === "originalset_proteus") return proteusPlaytestProfile;
-  if (matchCardPool === "originalset_classic_proteus")
-    return classicProteusPlaytestProfile;
+  const classic = matchCardPoolIncludes(matchCardPool, "classic");
+  const proteus = matchCardPoolIncludes(matchCardPool, "proteus");
+  if (classic && proteus) return classicProteusPlaytestProfile;
+  if (classic) return classicPlaytestProfile;
+  if (proteus) return proteusPlaytestProfile;
   return privateLocalProfile;
 }
 
@@ -171,8 +173,23 @@ function contextForSnapshot(snapshot: DeckSnapshot) {
 
 function contextForProfile(
   deckProfile: DeckFormatProfile,
+  matchCardPool?: ApiMatchCardPool,
 ): DeckValidationContext {
-  return { cardsById: availableCardsById(), profile: deckProfile };
+  const cards = availableCardsById();
+  const cardsById = matchCardPool
+    ? Object.fromEntries(
+        Object.entries(cards).filter(([, card]) => {
+          if (
+            card.setId === "classic" ||
+            card.setId === "proteus" ||
+            card.setId === "maintenance-window"
+          )
+            return matchCardPoolIncludes(matchCardPool, card.setId);
+          return true;
+        }),
+      )
+    : cards;
+  return { cardsById, profile: deckProfile };
 }
 
 function availableCardsById(): DeckValidationContext["cardsById"] {
@@ -210,7 +227,9 @@ function rulesBaselineForDeck(deck: EditableDeck): string {
   )
     return "rules-baseline-mvp-0.94";
   if (
-    deck.cards.some((entry) => cardsById[entry.cardId]?.printingId.startsWith("v08_")) ||
+    deck.cards.some((entry) =>
+      cardsById[entry.cardId]?.printingId.startsWith("v08_"),
+    ) ||
     deck.cardPoolSnapshotId === "card-snapshot-0.8"
   )
     return "rules-baseline-mvp-0.8";

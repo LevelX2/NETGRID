@@ -26,6 +26,45 @@ const baseDeck = {
 };
 
 describe("deck match card-pool filters", () => {
+  it("includes the normal new set only when selected, while retaining the usual deck format", () => {
+    const deck = { ...baseDeck, cards: [{ cardId: 651, quantity: 1 }] };
+    expect(
+      editableDeckAllowedForMatchCardPool(deck, "originalset", cardSetsById),
+    ).toBe(false);
+    expect(
+      editableDeckAllowedForMatchCardPool(
+        deck,
+        "originalset_maintenance_window",
+        cardSetsById,
+      ),
+    ).toBe(true);
+    expect(
+      snapshotAllowedForMatchCardPool(
+        deck,
+        "originalset_classic_proteus",
+        cardSetsById,
+      ),
+    ).toBe(false);
+    expect(
+      snapshotAllowedForMatchCardPool(
+        deck,
+        "originalset_classic_proteus_maintenance_window",
+        cardSetsById,
+      ),
+    ).toBe(true);
+    expect(
+      deckProfileForMatchCardPool(
+        "originalset_classic_proteus_maintenance_window",
+      ),
+    ).toEqual(deckProfileForMatchCardPool("originalset_classic_proteus"));
+    expect(
+      editableDeckAllowedForMatchCardPool(
+        { ...deck, cards: [{ cardId: 45, quantity: 1 }] },
+        "originalset_maintenance_window",
+        cardSetsById,
+      ),
+    ).toBe(false);
+  });
   it("maps additive match pools to explicit format profiles", () => {
     expect(deckProfileForMatchCardPool("originalset").formatProfileId).toBe(
       "netgrid_private_local_v1",
@@ -63,40 +102,67 @@ describe("deck match card-pool filters", () => {
     };
 
     expect(
-      editableDeckAllowedForMatchCardPool(classicDeck, "originalset", cardSetsById),
+      editableDeckAllowedForMatchCardPool(
+        classicDeck,
+        "originalset",
+        cardSetsById,
+      ),
     ).toBe(false);
     expect(
-      editableDeckAllowedForMatchCardPool(classicDeck, "originalset_classic", cardSetsById),
+      editableDeckAllowedForMatchCardPool(
+        classicDeck,
+        "originalset_classic",
+        cardSetsById,
+      ),
     ).toBe(true);
     expect(
       editableDeckAllowedForMatchCardPool(
         classicDeck,
-        "originalset_classic_proteus", cardSetsById,
+        "originalset_classic_proteus",
+        cardSetsById,
       ),
     ).toBe(true);
     expect(
-      editableDeckAllowedForMatchCardPool(classicDeck, "originalset_proteus", cardSetsById),
+      editableDeckAllowedForMatchCardPool(
+        classicDeck,
+        "originalset_proteus",
+        cardSetsById,
+      ),
     ).toBe(false);
     expect(
-      editableDeckAllowedForMatchCardPool(proteusDeck, "originalset_proteus", cardSetsById),
+      editableDeckAllowedForMatchCardPool(
+        proteusDeck,
+        "originalset_proteus",
+        cardSetsById,
+      ),
     ).toBe(true);
     expect(
       editableDeckAllowedForMatchCardPool(
         proteusDeck,
-        "originalset_classic_proteus", cardSetsById,
+        "originalset_classic_proteus",
+        cardSetsById,
       ),
     ).toBe(true);
     expect(
-      editableDeckAllowedForMatchCardPool(proteusDeck, "originalset_classic", cardSetsById),
+      editableDeckAllowedForMatchCardPool(
+        proteusDeck,
+        "originalset_classic",
+        cardSetsById,
+      ),
     ).toBe(false);
     expect(
       editableDeckAllowedForMatchCardPool(
         combinedDeck,
-        "originalset_classic_proteus", cardSetsById,
+        "originalset_classic_proteus",
+        cardSetsById,
       ),
     ).toBe(true);
     expect(
-      editableDeckAllowedForMatchCardPool(combinedDeck, "originalset_classic", cardSetsById),
+      editableDeckAllowedForMatchCardPool(
+        combinedDeck,
+        "originalset_classic",
+        cardSetsById,
+      ),
     ).toBe(false);
   });
 
@@ -109,14 +175,22 @@ describe("deck match card-pool filters", () => {
       ],
     };
 
-    expect(snapshotAllowedForMatchCardPool(snapshot, "originalset", cardSetsById)).toBe(
-      false,
-    );
     expect(
-      snapshotAllowedForMatchCardPool(snapshot, "originalset_proteus", cardSetsById),
+      snapshotAllowedForMatchCardPool(snapshot, "originalset", cardSetsById),
     ).toBe(false);
     expect(
-      snapshotAllowedForMatchCardPool(snapshot, "originalset_classic_proteus", cardSetsById),
+      snapshotAllowedForMatchCardPool(
+        snapshot,
+        "originalset_proteus",
+        cardSetsById,
+      ),
+    ).toBe(false);
+    expect(
+      snapshotAllowedForMatchCardPool(
+        snapshot,
+        "originalset_classic_proteus",
+        cardSetsById,
+      ),
     ).toBe(true);
   });
 });

@@ -1,19 +1,26 @@
 "use client";
 
 import { Check, Layers3, LockKeyhole } from "lucide-react";
+import { useLocale } from "use-intl/react";
 
-export type CardSetKey = "original" | "classic" | "proteus";
+export type CardSetKey =
+  | "original"
+  | "classic"
+  | "proteus"
+  | "maintenance-window";
 
 export function CardSetPicker({
   original = true,
   originalSelectable = false,
   classic,
   proteus,
+  maintenanceWindow,
   baseDescription,
   addonDescription,
   baseCount,
   classicCount,
   proteusCount,
+  maintenanceWindowCount,
   ariaLabel,
   testIdPrefix,
   className = "",
@@ -23,16 +30,19 @@ export function CardSetPicker({
   originalSelectable?: boolean;
   classic: boolean;
   proteus: boolean;
+  maintenanceWindow: boolean;
   baseDescription: string;
   addonDescription: string;
   baseCount?: number;
   classicCount?: number;
   proteusCount?: number;
+  maintenanceWindowCount?: number;
   ariaLabel: string;
   testIdPrefix: string;
   className?: string;
   onSetChange(set: CardSetKey, enabled: boolean): void;
 }) {
+  const locale = useLocale();
   const originalDisabled = baseCount === 0;
   return (
     <div
@@ -86,6 +96,15 @@ export function CardSetPicker({
           count={proteusCount}
           description={addonDescription}
           label="Proteus"
+          testIdPrefix={testIdPrefix}
+          onChange={onSetChange}
+        />
+        <AddonToggle
+          addon="maintenance-window"
+          checked={maintenanceWindow}
+          count={maintenanceWindowCount}
+          description={addonDescription}
+          label={locale === "de" ? "Wartungsfenster" : "Maintenance Window"}
           testIdPrefix={testIdPrefix}
           onChange={onSetChange}
         />

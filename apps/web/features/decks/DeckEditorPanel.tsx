@@ -45,7 +45,10 @@ import {
   type CatalogTypeFilterKey,
   type CatalogTypeFilterState,
 } from "../catalog/catalog-model";
-import type { CatalogDeckCard, CatalogLoadStatus } from "../catalog/catalog-types";
+import type {
+  CatalogDeckCard,
+  CatalogLoadStatus,
+} from "../catalog/catalog-types";
 import { DECK_TABLE_VIEW_SETTINGS_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
 import { formatCardTerm } from "../cards/card-text-lines";
@@ -296,6 +299,7 @@ export function DeckEditorPanel({
       original: true,
       classic: true,
       proteus: true,
+      "maintenance-window": true,
     });
   const [builderRarityFilter, setBuilderRarityFilter] =
     useState<CatalogRarityFilterKey>("all");
@@ -344,7 +348,9 @@ export function DeckEditorPanel({
   const [standardCopyDeckId, setStandardCopyDeckId] = useState("");
   const [standardCopyName, setStandardCopyName] = useState("");
   const [deckSideFilter, setDeckSideFilter] = useState<DeckSideFilter>("all");
-  const [previewCardId, setPreviewCardId] = useState<CardDefinitionId | null>(null);
+  const [previewCardId, setPreviewCardId] = useState<CardDefinitionId | null>(
+    null,
+  );
   const standardPreviewActive = Boolean(
     standardDeckPreview &&
     standardPreviewDraft?.deckId ===
@@ -1833,11 +1839,17 @@ export function DeckEditorPanel({
                         originalSelectable
                         classic={builderSetAddons.classic}
                         proteus={builderSetAddons.proteus}
+                        maintenanceWindow={
+                          builderSetAddons["maintenance-window"]
+                        }
                         baseDescription={t("setPicker.alwaysIncluded")}
                         addonDescription={t("setPicker.includeAddon")}
                         baseCount={builderSetCounts.original}
                         classicCount={builderSetCounts.classic}
                         proteusCount={builderSetCounts.proteus}
+                        maintenanceWindowCount={
+                          builderSetCounts["maintenance-window"]
+                        }
                         ariaLabel={t("showCardSet")}
                         testIdPrefix="deck-editor-card-pool"
                         onSetChange={(addon, enabled) =>

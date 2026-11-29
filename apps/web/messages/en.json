@@ -503,7 +503,11 @@
         "originalset": "Original set",
         "originalset_classic": "Original set + Classic",
         "originalset_proteus": "Original set + Proteus",
-        "originalset_classic_proteus": "Original set + Classic + Proteus"
+        "originalset_classic_proteus": "Original set + Classic + Proteus",
+        "originalset_maintenance_window": "Original set + Maintenance Window",
+        "originalset_classic_maintenance_window": "Original set + Classic + Maintenance Window",
+        "originalset_proteus_maintenance_window": "Original set + Proteus + Maintenance Window",
+        "originalset_classic_proteus_maintenance_window": "Original set + Classic + Proteus + Maintenance Window"
       },
       "host": "Host",
       "participantA": "Participant A",
@@ -811,7 +815,11 @@
           "originalset": "Card pool: Original set only",
           "originalset_classic": "Card pool: Original set & Classic",
           "originalset_proteus": "Card pool: Original set & Proteus",
-          "originalset_classic_proteus": "Card pool: Original set & Classic & Proteus"
+          "originalset_classic_proteus": "Card pool: Original set & Classic & Proteus",
+          "originalset_maintenance_window": "Card pool: Original set & Maintenance Window",
+          "originalset_classic_maintenance_window": "Card pool: Original set & Classic & Maintenance Window",
+          "originalset_proteus_maintenance_window": "Card pool: Original set & Proteus & Maintenance Window",
+          "originalset_classic_proteus_maintenance_window": "Card pool: Original set & Classic & Proteus & Maintenance Window"
         },
         "testSetup": "Test setup with both deck pairs",
         "joinerDecks": "Participant B chooses decks when joining",
@@ -1249,7 +1257,8 @@
       "includeAddon": "Show set",
       "withoutOriginal": "Without Original set",
       "withoutClassic": "Without Classic",
-      "withoutProteus": "Without Proteus"
+      "withoutProteus": "Without Proteus",
+      "withoutMaintenanceWindow": "Without Maintenance Window"
     },
     "side": "Side",
     "all": "All",

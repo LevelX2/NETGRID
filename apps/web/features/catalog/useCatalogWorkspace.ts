@@ -87,6 +87,7 @@ export function useCatalogWorkspace({
       original: true,
       classic: true,
       proteus: true,
+      "maintenance-window": true,
     });
   const [catalogFiltersOpen, setCatalogFiltersOpen] = useState(false);
   const [catalogRarityFilter, setCatalogRarityFilter] =
@@ -221,10 +222,8 @@ export function useCatalogWorkspace({
       typeFilters: catalogTypeFilters,
       onSearch: setCatalogSearch,
       onSide: setCatalogSide,
-      onSetAddon: (
-        addon: "original" | "classic" | "proteus",
-        enabled: boolean,
-      ) => setCatalogSetAddons((current) => ({ ...current, [addon]: enabled })),
+      onSetAddon: (addon: keyof CatalogProductSetSelection, enabled: boolean) =>
+        setCatalogSetAddons((current) => ({ ...current, [addon]: enabled })),
       onSelect: setSelectedCatalogId,
       onFiltersOpen: setCatalogFiltersOpen,
       onRarity: setCatalogRarityFilter,

@@ -4,11 +4,16 @@ import {
   deckTemplatesResponse,
   deckValidationResponse,
 } from "./deck-data";
-import type {
-  DeckSnapshot,
-  DeckValidationResult,
-  EditableDeck,
+import {
+  createDeckSnapshot,
+  type DeckFormatProfile,
+  type DeckSnapshot,
+  type DeckValidationResult,
+  type EditableDeck,
 } from "@netgrid/decks";
+import { createRuntimeCardsById } from "@netgrid/catalog";
+import { deckFormatProfiles130Data } from "@netgrid/runtime-data/deck-format-profiles";
+import standardDecks from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
 import { POST } from "./validate/route";
 
 const previousTestCardSetting = process.env.NETGRID_ENABLE_TEST_CARDS;
@@ -20,6 +25,52 @@ afterEach(() => {
 });
 
 describe("deck test-card availability", () => {
+  it("validates the selected normal Maintenance Window pool through the HTTP route", async () => {
+    const base = standardDecks.decks.find(
+      (deck) => deck.standardDeckId === "standard_runner_bit_denial_lock",
+    )!;
+    const profile = (
+      deckFormatProfiles130Data.profiles as DeckFormatProfile[]
+    ).find((profile) => profile.profileId === base.formatProfileId)!;
+    const cards = base.cards.map((entry) => ({ ...entry }));
+    cards[0]!.quantity -= 1;
+    cards.push({ cardId: 651, quantity: 1 });
+    const deck: EditableDeck = {
+      ...base,
+      side: "runner",
+      deckId: "new-set-selection",
+      deckVersion: "test",
+      cards,
+      createdAt: "2026-11-29",
+      updatedAt: "2026-11-29",
+    };
+    expect(
+      createDeckSnapshot(deck, { cardsById: createRuntimeCardsById(), profile })
+        .validation.ok,
+    ).toBe(true);
+    for (const [matchCardPool, expected] of [
+      ["originalset", false],
+      ["originalset_classic_proteus", false],
+      ["originalset_maintenance_window", true],
+      ["originalset_classic_proteus_maintenance_window", true],
+    ] as const) {
+      const response = await POST(
+        new Request("http://localhost/api/decks/validate", {
+          method: "POST",
+          body: JSON.stringify({ deck, matchCardPool }),
+        }),
+      );
+      expect(response.status).toBe(200);
+      const body = await response.json();
+      expect(body.validation.ok, matchCardPool).toBe(expected);
+      if (expected)
+        expect(body.snapshot.cards).toContainEqual({
+          cardId: 651,
+          quantity: 1,
+        });
+      else expect(body.snapshot).toBeNull();
+    }
+  });
   it("rejects a string ID on the validation route without dropping the entry", async () => {
     process.env.NETGRID_ENABLE_TEST_CARDS = "true";
     const { snapshots } = deckSnapshotsResponse().body as {

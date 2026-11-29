@@ -16,6 +16,16 @@ Waran 654 und Schichtwall 655. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Weitere beauftragte Karten werden über dieselbe normale Discovery ergänzt.
 
+Wartungsfenster besitzt in Katalog, Deckbau und Spielstart einen eigenen
+Setschalter neben Classic und Proteus. Im Katalog und Deckbau sind alle vier
+Sets zunächst sichtbar; beim Spielstart werden die zugelassenen Zusatzsets
+ausdrücklich gewählt. Der gemeinsame Kartenpoolvertrag in
+`packages/shared/src/match-card-pool.ts` führt die acht Kombinationen.
+Deckvalidierung, Matchstart, Präferenzen und Einladungen verwenden denselben
+Pool. Ein abgewähltes Set wird auch beim tatsächlichen Deckstart ausgeschlossen.
+Die bisherigen Deckregeln bleiben bestehen; Wartungsfenster benötigt kein
+zusätzliches Deckformat oder Freigabeflag.
+
 Waran und Schichtwall verwenden denselben aktuellen ICE-Stärkeowner wie Boreas.
 Waran erhält seinen Bonus nur als einziges installiertes ICE seines Forts;
 Schichtwall zählt alle außerhalb installierten ICE desselben Forts. Unrezzte,

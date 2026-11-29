@@ -1,4 +1,4 @@
-import { type CardDefinitionId } from "@netgrid/shared";
+import { matchCardPoolIncludes, type CardDefinitionId } from "@netgrid/shared";
 import type { Side } from "@netgrid/shared";
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
@@ -43,19 +43,13 @@ const ADDITIVE_FORMAT_PROFILE_IDS = new Set([
 export function matchCardPoolIncludesClassic(
   matchCardPool: MatchCardPoolSelection,
 ): boolean {
-  return (
-    matchCardPool === "originalset_classic" ||
-    matchCardPool === "originalset_classic_proteus"
-  );
+  return matchCardPoolIncludes(matchCardPool, "classic");
 }
 
 export function matchCardPoolIncludesProteus(
   matchCardPool: MatchCardPoolSelection,
 ): boolean {
-  return (
-    matchCardPool === "originalset_proteus" ||
-    matchCardPool === "originalset_classic_proteus"
-  );
+  return matchCardPoolIncludes(matchCardPool, "proteus");
 }
 
 export function deckProfileForMatchCardPool(
@@ -65,23 +59,26 @@ export function deckProfileForMatchCardPool(
   formatProfileId: string;
   formatProfileVersion: string;
 } {
-  if (matchCardPool === "originalset_classic")
+  if (
+    matchCardPoolIncludesClassic(matchCardPool) &&
+    matchCardPoolIncludesProteus(matchCardPool)
+  )
+    return {
+      cardPoolVersion: CLASSIC_PROTEUS_DECK_CARD_POOL_VERSION,
+      formatProfileId: CLASSIC_PROTEUS_DECK_FORMAT_PROFILE_ID,
+      formatProfileVersion: CLASSIC_PROTEUS_DECK_FORMAT_PROFILE_VERSION,
+    };
+  if (matchCardPoolIncludesClassic(matchCardPool))
     return {
       cardPoolVersion: CLASSIC_DECK_CARD_POOL_VERSION,
       formatProfileId: CLASSIC_DECK_FORMAT_PROFILE_ID,
       formatProfileVersion: CLASSIC_DECK_FORMAT_PROFILE_VERSION,
     };
-  if (matchCardPool === "originalset_proteus")
+  if (matchCardPoolIncludesProteus(matchCardPool))
     return {
       cardPoolVersion: PROTEUS_DECK_CARD_POOL_VERSION,
       formatProfileId: PROTEUS_DECK_FORMAT_PROFILE_ID,
       formatProfileVersion: PROTEUS_DECK_FORMAT_PROFILE_VERSION,
-    };
-  if (matchCardPool === "originalset_classic_proteus")
-    return {
-      cardPoolVersion: CLASSIC_PROTEUS_DECK_CARD_POOL_VERSION,
-      formatProfileId: CLASSIC_PROTEUS_DECK_FORMAT_PROFILE_ID,
-      formatProfileVersion: CLASSIC_PROTEUS_DECK_FORMAT_PROFILE_VERSION,
     };
   return {
     cardPoolVersion: DEFAULT_DECK_CARD_POOL_VERSION,
@@ -165,6 +162,11 @@ function cardIdAllowedForMatchCardPool(
 ): boolean {
   const cardSet = cardSetsById[cardId];
   if (!cardSet) return false;
+  if (
+    cardSet.setId === "maintenance-window" &&
+    !matchCardPoolIncludes(matchCardPool, "maintenance-window")
+  )
+    return false;
   if (
     cardSet.setId === "classic" &&
     !matchCardPoolIncludesClassic(matchCardPool)

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { deckValidationResponse } from "../deck-data";
 import { DeckCardIdentifierError, type EditableDeck } from "@netgrid/decks";
-import type { ApiMatchCardPool } from "@netgrid/shared";
+import { isApiMatchCardPool } from "@netgrid/shared";
 
 export async function POST(request: Request) {
   const body = (await request.json()) as {
@@ -28,13 +28,4 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
-}
-
-function isApiMatchCardPool(value: unknown): value is ApiMatchCardPool {
-  return (
-    value === "originalset" ||
-    value === "originalset_classic" ||
-    value === "originalset_proteus" ||
-    value === "originalset_classic_proteus"
-  );
 }

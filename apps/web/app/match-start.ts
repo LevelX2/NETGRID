@@ -1,4 +1,15 @@
-import type { ApiMatchStatus, ApiPlayerClockSnapshot } from "@netgrid/shared";
+import {
+  matchCardPoolIncludes,
+  type ApiMatchCardPool,
+  type ApiMatchStatus,
+  type ApiPlayerClockSnapshot,
+} from "@netgrid/shared";
+export {
+  MATCH_CARD_POOL_OPTIONS,
+  matchCardPoolIncludes,
+  matchCardPoolFromAddons,
+  type MatchCardPoolAddon,
+} from "@netgrid/shared";
 import { cardSetAiReadinessData as readinessData } from "@netgrid/runtime-data/card-set-ai-readiness";
 
 export type PlayMode = "human_vs_human" | "human_vs_ai" | "ai_vs_ai";
@@ -20,14 +31,7 @@ export const MATCH_FORMAT_OPTIONS: MatchFormatSelection[] = [
 ];
 export const MATCH_SERIES_GAMES_OPTIONS = [2, 3, 4, 5, 6] as const;
 export type MatchStartSeriesGames = (typeof MATCH_SERIES_GAMES_OPTIONS)[number];
-export const MATCH_CARD_POOL_OPTIONS = [
-  "originalset",
-  "originalset_classic",
-  "originalset_proteus",
-  "originalset_classic_proteus",
-] as const;
-export type MatchCardPoolSelection = (typeof MATCH_CARD_POOL_OPTIONS)[number];
-export type MatchCardPoolAddon = "classic" | "proteus";
+export type MatchCardPoolSelection = ApiMatchCardPool;
 export type AiDeckPolicySelection =
   | "selected"
   | "fixed"
@@ -38,9 +42,7 @@ export function aiDeckReadinessLabel(
   policy: AiDeckPolicySelection,
   cardPool: MatchCardPoolSelection,
 ): { title: string; detail: string; ready: boolean } {
-  const includesProteus =
-    cardPool === "originalset_proteus" ||
-    cardPool === "originalset_classic_proteus";
+  const includesProteus = matchCardPoolIncludes(cardPool, "proteus");
   const usesDefaultPool = policy === "fixed" || policy === "seeded_random";
   if (!includesProteus) {
     return {
@@ -172,35 +174,24 @@ export function matchFormatCardLabel(format: MatchFormatSelection): {
   return { title: "Regelmatch", description: "7 Agendapunkte, ein Spiel" };
 }
 
-export function matchCardPoolIncludes(
-  cardPool: MatchCardPoolSelection,
-  addon: MatchCardPoolAddon,
-): boolean {
-  if (addon === "classic")
-    return (
-      cardPool === "originalset_classic" ||
-      cardPool === "originalset_classic_proteus"
-    );
-  return (
-    cardPool === "originalset_proteus" ||
-    cardPool === "originalset_classic_proteus"
-  );
-}
-
-export function matchCardPoolFromAddons(input: {
-  classic: boolean;
-  proteus: boolean;
-}): MatchCardPoolSelection {
-  if (input.classic && input.proteus) return "originalset_classic_proteus";
-  if (input.classic) return "originalset_classic";
-  if (input.proteus) return "originalset_proteus";
-  return "originalset";
-}
-
 export function matchCardPoolCardLabel(cardPool: MatchCardPoolSelection): {
   title: string;
   description: string;
 } {
+  if (matchCardPoolIncludes(cardPool, "maintenance-window")) {
+    const addons = [
+      matchCardPoolIncludes(cardPool, "classic") ? "Classic" : null,
+      matchCardPoolIncludes(cardPool, "proteus") ? "Proteus" : null,
+      "Wartungsfenster",
+    ].filter((name): name is string => name !== null);
+    return {
+      title: ["Originalset", ...addons].join(" & "),
+      description:
+        addons.length === 1
+          ? "Wartungsfenster wird als Zusatzset zugelassen"
+          : "Die gewählten Zusatzsets werden zugelassen",
+    };
+  }
   if (cardPool === "originalset_classic")
     return {
       title: "Originalset & Classic",
@@ -225,6 +216,8 @@ export function matchCardPoolCardLabel(cardPool: MatchCardPoolSelection): {
 export function matchCardPoolSummaryLabel(
   cardPool: MatchCardPoolSelection | undefined,
 ): string {
+  if (cardPool && matchCardPoolIncludes(cardPool, "maintenance-window"))
+    return `Kartenpool: ${matchCardPoolCardLabel(cardPool).title}`;
   if (cardPool === "originalset_classic")
     return "Kartenpool: Originalset & Classic";
   if (cardPool === "originalset_proteus")

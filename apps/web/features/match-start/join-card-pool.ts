@@ -1,4 +1,8 @@
-import { isApiUserErrorCode, type ApiMatchCardPool } from "@netgrid/shared";
+import {
+  isApiMatchCardPool,
+  isApiUserErrorCode,
+  type ApiMatchCardPool,
+} from "@netgrid/shared";
 import { configuredServerHttp } from "../../lib/server-endpoint";
 
 export class JoinCardPoolError extends Error {
@@ -46,12 +50,7 @@ export async function fetchJoinCardPool(
   if (!("cardPool" in payload))
     throw new JoinCardPoolError("join_info_card_pool_missing");
   const pool = payload.cardPool;
-  if (
-    pool !== "originalset" &&
-    pool !== "originalset_classic" &&
-    pool !== "originalset_proteus" &&
-    pool !== "originalset_classic_proteus"
-  )
+  if (!isApiMatchCardPool(pool))
     throw new JoinCardPoolError("join_info_card_pool_invalid");
   return pool;
 }
