@@ -52,6 +52,7 @@ const output = path.resolve(
   ),
 );
 const measureOnly = process.argv.includes("--measure-only");
+const normalCardImages = process.argv.includes("--normal-card-images");
 const { FAMILIES, WIDTH, HEIGHT, geometry, cardSvg } = await import(
   pathToFileURL(framesFile).href
 );
@@ -365,7 +366,9 @@ try {
       });
       svg = svg.replace(
         `MAINTENANCE WINDOW / PLAYTEST ${card.draft} / ${card.id}`,
-        `${card.locale === "de" ? "WARTUNGSFENSTER / ENTWURF" : "MAINTENANCE WINDOW / DRAFT"} ${card.draft} / ${card.id.toUpperCase()}`,
+        normalCardImages
+          ? `${card.locale === "de" ? "WARTUNGSFENSTER" : "MAINTENANCE WINDOW"} / ${card.cardId.slice("card:".length).toUpperCase()}`
+          : `${card.locale === "de" ? "WARTUNGSFENSTER / ENTWURF" : "MAINTENANCE WINDOW / DRAFT"} ${card.draft} / ${card.id.toUpperCase()}`,
       );
       if (card.locale === "de")
         svg = svg.replace(">POINTS<", ">PUNKTE<").replace(">STR<", ">STÄRKE<");
@@ -422,6 +425,7 @@ try {
     schemaVersion: "netgrid.set-design-card-previews.v1",
     setId: "maintenance-window",
     setRevision: snapshot.setProject.project.setRevision,
+    purpose: normalCardImages ? "normal-card-images" : "studio-preview",
     frames: { sourceFile: framesFile, sha256: sha(await readFile(framesFile)) },
     physicalSizeMm: { width: 63, height: 88 },
     templates: FAMILIES.map((family) => ({

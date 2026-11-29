@@ -130,6 +130,23 @@ Eine Bild- oder Satzkorrektur erzeugt ohne Regeländerung keinen neuen
 Balanceauftrag. Neue Settitel, Kartennamen und geführte Untertitel sind
 zweisprachig; die Übersetzung alter Sets gehört zu einem eigenen Auftrag.
 
+Für neue Setkarten werden **zwei vollständige Kartenbilder** mit Illustration,
+Typframe und jeweiligem Regeltext erzeugt. Die bestehende Einstellung
+`preferGermanCardImages` wählt die deutsche oder englische Fassung; ein
+zusätzlicher Set-Schalter ist nicht nötig. Bereits vollständig gerenderte
+Karten erhalten keine Demo-Text- oder Kosten-Overlays. Bildfassungen verwenden
+ihren Inhalts-Hash für den Browsercache.
+
+Für Wartungsfenster liegt die gemeinsame Vorlage unter
+`docs/ui-designsets/maintenance-window/frames.mjs`, einschließlich des
+Trash-Symbols. Der Renderer erzeugt mit `--normal-card-images` normale Karten
+ohne Entwurfsfußzeile. Anschließend veröffentlicht
+`node --import tsx tools/set-design-studio/scripts/publish-normal-card-images.mjs`
+die DE/EN-Paare der aktuell normal registrierten Karten. Er liest Printing-IDs
+aus dem normalen Katalog und bindet die Bilder an denselben Kartenstand.
+Nach weiteren Implementierungen genügt erneutes Veröffentlichen, solange
+die bereits gerenderten Texte und Werte unverändert sind.
+
 Zu lange Texte zuerst redaktionell prüfen. Gemeinsam definierte Grundbegriffe
 und technische Ausführungsgarantien müssen nicht auf jeder Karte wiederholt
 werden. Die Wartungsfenster-Proben haben gerade dadurch zu kleine Schriften
