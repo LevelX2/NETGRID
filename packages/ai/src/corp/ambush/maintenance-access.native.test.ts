@@ -462,6 +462,7 @@ it("keeps inactive opposing Grip/Stack identities outside the quote and rejects 
   ).mockImplementation((id) => {
     const source = original(id);
     if (id !== 626 || !source) return source;
+    if (!source.maintenance?.accessProtection) throw new Error("Floodgate access contract missing in fixture");
     return {
       ...source,
       maintenance: {
