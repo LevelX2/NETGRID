@@ -9,6 +9,7 @@ import { visibleOwnCard } from "../view/card-view";
 import { visibleEffectiveEncounteredIceRunQuote } from "../view/visible-run-quote";
 import { visibleRunnerBreakExchangeFacts } from "../view/visible-rez-resource-exchange-quote";
 import { visibleRunnerMaximumTraceStrength } from "../view/visible-trace-ice-rez-quote";
+import { cleanupEncounterDurationMarkers } from "./encounter-resolution";
 import {
   traceComparisonIsSuccessful,
   traceCorpBaseStrength,
@@ -40,8 +41,6 @@ export function temporaryEncounterOptionFacts(
     ...state.run,
     phase: "encounter_ice" as const,
     encounteredIceId: iceId,
-    noBreakSubroutinesActive:
-      state.run.nextEncounterNoBreakSubroutines === true,
   };
   delete run.encounterAdditionalSubroutines;
   delete run.encounterTemporaryIceStrengthModifiers;
@@ -64,6 +63,9 @@ export function temporaryEncounterOptionFacts(
       },
     },
   };
+  cleanupEncounterDurationMarkers({ state: projected });
+  run.noBreakSubroutinesActive =
+    state.run.nextEncounterNoBreakSubroutines === true;
   const implementation = cardImplementationForDefinitionId(definition.id);
   const facts = {
     temporaryEncounterSubroutineTypes: effectiveIceRunSubroutines(

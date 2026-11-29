@@ -5,17 +5,36 @@ import {
   type LegalAction,
   type VisibleCard,
   type VisibleCorpIcePostRezRunQuote,
+  type VisibleCorpIcePostInstallFortIce,
+  type VisibleCorpIcePostInstallFortRunQuote,
+  type VisibleCorpIcePostInstallSourceRezBranchesQuote,
+  type VisibleCorpIcePostInstallSourceRezFortIce,
+  type VisibleCorpIceSourceRezChoice,
   type ServerId,
 } from "@netgrid/shared";
-import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import {
+  CARD_IMPLEMENTATIONS,
+  cardImplementationForDefinitionId,
+} from "../../card-implementations/registry";
 import { visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-quote";
 import { projectFixedCorpIcePostRezState } from "./fixed-ice-post-rez-state";
 import { executeCardImplementationEffects } from "../../ability-engine/effect-interpreter";
+import type { GainCreditsEffectImplementation } from "../../ability-engine/definition-types";
 import { applyCreditGain } from "../economy/credit-gain";
 import { addCardCounter } from "../state/turn-flags-counters";
 import { projectInstalledCorpIceRezCost } from "../payment";
+import { nextCanonicalRemoteServerId } from "../state/remote-server-id";
+import { certifyPostInstallRezComposition } from "./post-install-rez-composition";
+import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
+
+const gainOnRezFields = {
+  kind: true,
+  recipient: true,
+  amount: true,
+  visibility: true,
+} satisfies Record<keyof GainCreditsEffectImplementation, true>;
 
 /**
  * Quotes the run-facing state of one ICE without mutating GameState. Fixed
@@ -38,14 +57,47 @@ export function projectCorpIcePostRezRunQuote(
   iceId: CardInstanceId,
   visibleIce: VisibleCard,
   action?: LegalAction,
-  projectionContext: "installed" | "post_install_minimum" = "installed",
+  projectionContext: "installed" | "post_install_minimum" | "post_install_source_branch" = "installed",
+  freeRez?: { counterType: "term" | "kludge"; counterAmount: number; creditCost: number },
+  paidOperationCreditCost?: number,
+): VisibleCorpIcePostRezRunQuote | undefined {
+  return projectCorpIcePostRezRunState(
+    state, iceId, visibleIce, action, projectionContext, freeRez,
+    undefined, paidOperationCreditCost,
+  )?.quote;
+}
+
+type CorpIcePostRezProjection =
+  | {
+      complete: false;
+      quote: Extract<VisibleCorpIcePostRezRunQuote, { complete: false }>;
+    }
+  | {
+      complete: true;
+      quote: Extract<VisibleCorpIcePostRezRunQuote, { complete: true }>;
+      state: GameState;
+    };
+
+function projectCorpIcePostRezRunState(
+  state: GameState,
+  iceId: CardInstanceId,
+  visibleIce: VisibleCard,
+  action?: LegalAction,
+  projectionContext:
+    | "installed"
+    | "post_install_minimum"
+    | "post_install_source_branch" = "installed",
   freeRez?: {
     counterType: "term" | "kludge";
     counterAmount: number;
     creditCost: number;
   },
+  sourceBranch?: {
+    creditCost: number;
+    choice: VisibleCorpIceSourceRezChoice | null;
+  },
   paidOperationCreditCost?: number,
-): VisibleCorpIcePostRezRunQuote | undefined {
+): CorpIcePostRezProjection | undefined {
   const source = state.cardInstances[iceId];
   const definitionId = visibleIce.definitionId;
   const server = state.corp.servers.find((candidate) =>
@@ -81,11 +133,24 @@ export function projectCorpIcePostRezRunQuote(
     !isCurrentApproachedIce(state, iceId, server.id) &&
     !bypassContinuation
   ) {
-    return { ...binding, complete: false, reason: "active_run_context" };
+    return {
+      complete: false,
+      quote: { ...binding, complete: false, reason: "active_run_context" },
+    };
   }
   const implementation = cardImplementationForDefinitionId(definitionId);
   const variable = implementation?.variableRez;
   const value = action?.payload?.variableRezValue;
+  const branchChoice = sourceBranch?.choice;
+  const exactSourceBranch =
+    projectionContext === "post_install_source_branch" &&
+    action === undefined &&
+    freeRez === undefined &&
+    sourceBranch !== undefined &&
+    (variable ? branchChoice !== null : branchChoice === null) &&
+    Number.isSafeInteger(sourceBranch.creditCost) &&
+    sourceBranch.creditCost >= 0 &&
+    sourceBranch.creditCost <= state.corp.credits;
   const exactVariableAction =
     variable?.kind === "x_strength" &&
     (action?.type === "rez_ice" ||
@@ -112,7 +177,15 @@ export function projectCorpIcePostRezRunQuote(
   // no-surcharge base branch. This internal projection never chooses an
   // installed ICE's current rez action or promotes a paid alternate subtype.
   const exactPostInstallBaseSubtype =
-    projectionContext === "post_install_minimum" &&
+    (projectionContext === "post_install_minimum" ||
+      (exactSourceBranch &&
+        branchChoice?.kind === "alternate_subtype" &&
+        variable?.kind === "alternate_subtype" &&
+        [variable.baseSubtypes, variable.alternateSubtypes].some(
+          (subtypes) =>
+            [...subtypes].sort().join(",") ===
+            [...branchChoice.selectedSubtypes].sort().join(","),
+        ))) &&
     action === undefined &&
     variable?.kind === "alternate_subtype" &&
     variable.baseSubtypes.length > 0;
@@ -120,15 +193,24 @@ export function projectCorpIcePostRezRunQuote(
   // exact strength branch only for non-trace ICE; a future trace/bid exchange
   // needs its own complete projection. Current rez choices remain action-bound.
   const exactPostInstallMinimumStrength =
-    projectionContext === "post_install_minimum" &&
+    (projectionContext === "post_install_minimum" ||
+      (exactSourceBranch &&
+        branchChoice?.kind === "x_strength" &&
+        variable?.kind === "x_strength" &&
+        branchChoice.value === variable.minValue)) &&
     action === undefined &&
     variable?.kind === "x_strength" &&
-    variable.traceLimitFromValue !== true;
+    (variable.traceLimitFromValue !== true || exactSourceBranch);
   // The cost quote also identifies the first paid stopping branch. Bind the
   // projected routines to that same branch, rather than the zero-routine
   // minimum or an arbitrary larger future payment.
   const exactPostInstallFirstPaidStop =
-    projectionContext === "post_install_minimum" &&
+    (projectionContext === "post_install_minimum" ||
+      (exactSourceBranch &&
+        branchChoice?.kind === "paid_end_the_run_subroutines" &&
+        variable?.kind === "paid_end_the_run_subroutines" &&
+        branchChoice.subroutineCount ===
+          Math.max(1, variable.minSubroutines))) &&
     action === undefined &&
     variable?.kind === "paid_end_the_run_subroutines";
   if (
@@ -141,9 +223,12 @@ export function projectCorpIcePostRezRunQuote(
     source.variableIceState
   ) {
     return {
-      ...binding,
       complete: false,
-      reason: "variable_rez_choice_required",
+      quote: {
+        ...binding,
+        complete: false,
+        reason: "variable_rez_choice_required",
+      },
     };
   }
   const rezEffects = implementation?.lifecycle?.on_rez ?? [];
@@ -158,13 +243,21 @@ export function projectCorpIcePostRezRunQuote(
         (effect) =>
           effect.kind !== "gain_credits" ||
           effect.visibility !== "public" ||
-          (effect.recipient !== "corp" && effect.recipient !== "controller"),
+          (effect.recipient !== "corp" && effect.recipient !== "controller") ||
+          !Number.isSafeInteger(effect.amount) ||
+          effect.amount < 0 ||
+          Object.keys(effect).some(
+            (field) => !Object.hasOwn(gainOnRezFields, field),
+          ),
       ))
   ) {
     return {
-      ...binding,
       complete: false,
-      reason: "on_rez_lifecycle_projection_required",
+      quote: {
+        ...binding,
+        complete: false,
+        reason: "on_rez_lifecycle_projection_required",
+      },
     };
   }
   const continuationState = bypassContinuation
@@ -174,8 +267,9 @@ export function projectCorpIcePostRezRunQuote(
     continuationState &&
     projectFixedCorpIcePostRezState(continuationState, iceId);
   const projectedStartingCredits =
-    state.corp.credits - (freeRez?.creditCost ?? paidOperationCreditCost ?? 0);
-  if (projectedState && paidOperationCreditCost !== undefined)
+    state.corp.credits -
+    (freeRez?.creditCost ?? sourceBranch?.creditCost ?? paidOperationCreditCost ?? 0);
+  if (projectedState && (sourceBranch || paidOperationCreditCost !== undefined))
     projectedState.corp = { ...state.corp, credits: projectedStartingCredits };
   if (projectedState && freeRez) {
     projectedState.corp = { ...state.corp, credits: projectedStartingCredits };
@@ -223,9 +317,12 @@ export function projectCorpIcePostRezRunQuote(
     projectedState.timingPoint = originalTimingPoint;
     if (projectedState.pendingCorpCreditGainReplacement) {
       return {
-        ...binding,
         complete: false,
-        reason: "on_rez_lifecycle_projection_required",
+        quote: {
+          ...binding,
+          complete: false,
+          reason: "on_rez_lifecycle_projection_required",
+        },
       };
     }
   }
@@ -239,9 +336,12 @@ export function projectCorpIcePostRezRunQuote(
       : value!;
     if (typeof projectedValue !== "number") {
       return {
-        ...binding,
         complete: false,
-        reason: "variable_rez_choice_required",
+        quote: {
+          ...binding,
+          complete: false,
+          reason: "variable_rez_choice_required",
+        },
       };
     }
     projectedState.cardInstances[iceId]!.variableIceState = {
@@ -271,11 +371,18 @@ export function projectCorpIcePostRezRunQuote(
     exactPostInstallBaseSubtype &&
     variable?.kind === "alternate_subtype"
   ) {
+    const selectedSubtypes =
+      branchChoice?.kind === "alternate_subtype"
+        ? [...branchChoice.selectedSubtypes]
+        : [...variable.baseSubtypes];
+    const alternate =
+      [...selectedSubtypes].sort().join(",") !==
+      [...variable.baseSubtypes].sort().join(",");
     projectedState.cardInstances[iceId]!.variableIceState = {
       family: "alternate_subtype",
-      value: 0,
-      additionalCostPaid: 0,
-      selectedSubtypes: [...variable.baseSubtypes],
+      value: alternate ? 1 : 0,
+      additionalCostPaid: alternate ? variable.additionalCost : 0,
+      selectedSubtypes,
     };
   }
   const projectedVisibleIce = projectedState
@@ -284,11 +391,14 @@ export function projectCorpIcePostRezRunQuote(
   const effectiveRunQuote = projectedVisibleIce
     ? visibleEffectiveIceRunQuote(projectedState!, iceId, projectedVisibleIce)
     : undefined;
-  if (!effectiveRunQuote) {
+  if (!effectiveRunQuote || !projectedState) {
     return {
-      ...binding,
       complete: false,
-      reason: "effective_run_projection_unavailable",
+      quote: {
+        ...binding,
+        complete: false,
+        reason: "effective_run_projection_unavailable",
+      },
     };
   }
   const effect = effectiveRunQuote.conditionalEncounterEffects?.[0];
@@ -310,20 +420,25 @@ export function projectCorpIcePostRezRunQuote(
         }
       : undefined;
   return {
-    ...binding,
     complete: true,
-    effectiveRunQuote,
-    ...(bypassContinuation ? { bypassContinuation } : {}),
-    ...(projectedState && rezEffects.length > 0
-      ? {
-          creditGainOnRez: {
-            creditsBefore: projectedStartingCredits,
-            creditGain: projectedState.corp.credits - projectedStartingCredits,
-            creditsAfter: projectedState.corp.credits,
-          },
-        }
-      : {}),
-    ...(paidEncounterDefense ? { paidEncounterDefense } : {}),
+    state: projectedState,
+    quote: {
+      ...binding,
+      complete: true,
+      effectiveRunQuote,
+      ...(bypassContinuation ? { bypassContinuation } : {}),
+      ...(projectedState && rezEffects.length > 0
+        ? {
+            creditGainOnRez: {
+              creditsBefore: projectedStartingCredits,
+              creditGain:
+                projectedState.corp.credits - projectedStartingCredits,
+              creditsAfter: projectedState.corp.credits,
+            },
+          }
+        : {}),
+      ...(paidEncounterDefense ? { paidEncounterDefense } : {}),
+    },
   };
 }
 
@@ -461,6 +576,418 @@ export function visibleCorpIcePostInstallRunQuote(
   targetServerId: ServerId,
   projectedServerId: Exclude<ServerId, "new_remote">,
 ): VisibleCorpIcePostRezRunQuote | undefined {
+  if (hasUnprovenInstalledRunnerVisibility(state)) return undefined;
+  const projected = projectCorpIcePostInstallState(
+    state,
+    iceId,
+    targetServerId,
+    projectedServerId,
+  );
+  if (!projected) return undefined;
+  return projectCorpIcePostRezRunQuote(
+    projected,
+    iceId,
+    visibleCorpCard(projected, iceId, "corp", "ice"),
+    undefined,
+    "post_install_minimum",
+  );
+}
+
+/** A bounded, explicitly funded hypothetical: only the source is rezzed,
+ * at its fixed price / minimum X / first ETR / exact canonical subtype price. */
+export function visibleCorpIcePostInstallSourceRezBranchesQuote(
+  state: GameState,
+  action: LegalAction,
+): VisibleCorpIcePostInstallSourceRezBranchesQuote | undefined {
+  const context = postInstallFortProjectionContext(state, action);
+  if (!context) return undefined;
+  const fortBinding = context.binding;
+  const binding = {
+    ...fortBinding,
+    context: "post_install_source_rez_branches" as const,
+  };
+  const incomplete = (
+    reason: Extract<
+      VisibleCorpIcePostInstallSourceRezBranchesQuote,
+      { complete: false }
+    >["reason"],
+    unavailableIceId: CardInstanceId | null,
+  ): VisibleCorpIcePostInstallSourceRezBranchesQuote => ({
+    ...binding,
+    complete: false,
+    reason,
+    unavailableIceId,
+  });
+  // Before the fort producer, cost evaluation or any hypothetical mechanics:
+  // concealed installed Runner identities cannot influence private future facts.
+  if (hasUnprovenInstalledRunnerVisibility(state))
+    return incomplete("hidden_background_source", null);
+  const fort = visibleCorpIcePostInstallFortRunQuote(state, action);
+  if (!fort) return undefined;
+  if (
+    !fort.complete &&
+    (fort.reason !== "variable_rez_choice_required" ||
+      fort.unavailableIceId !== fort.cardId)
+  )
+    return incomplete(fort.reason, fort.unavailableIceId);
+  const projected = context.projected;
+  const installCredits = action.costs.reduce(
+    (total, cost) => total + (cost.credits ?? 0),
+    0,
+  );
+  projected.corp = {
+    ...projected.corp,
+    credits: state.corp.credits - installCredits,
+  };
+  const installedIce: Extract<
+    VisibleCorpIcePostInstallSourceRezBranchesQuote,
+    { complete: true }
+  >["installedIce"] = [];
+  for (const id of fort.iceOrder) {
+    const instance = projected.cardInstances[id];
+    if (
+      !instance ||
+      CARD_DEFINITIONS_BY_ID[instance.definitionId]?.type !== "ice"
+    )
+      return incomplete("ice_identity_unavailable", id);
+    if (id !== fort.cardId && !instance.rezzed)
+      return incomplete("other_ice_unrezzed", id);
+    const card = visibleCorpCard(projected, id, "corp", "ice");
+    if (
+      !card.known ||
+      card.type !== "ice" ||
+      card.definitionId !== instance.definitionId
+    )
+      return incomplete("ice_identity_unavailable", id);
+    const identity = {
+      ...card,
+      known: true as const,
+      type: "ice" as const,
+      definitionId: instance.definitionId,
+    };
+    if (id === fort.cardId) installedIce.push({ ...identity, rezzed: false });
+    else {
+      const effectiveRunQuote = visibleEffectiveIceRunQuote(
+        projected,
+        id,
+        card,
+      );
+      if (!effectiveRunQuote)
+        return incomplete("effective_run_projection_unavailable", id);
+      installedIce.push({ ...identity, rezzed: true, effectiveRunQuote });
+    }
+  }
+  const cost = projectInstalledCorpIceRezCost(projected, fort.cardId);
+  if (!cost?.complete)
+    return incomplete("rez_cost_projection_unavailable", fort.cardId);
+  if (cost.mandatoryAdditionalCosts.agendaPoints !== 0)
+    return incomplete("mandatory_rez_cost_projection_required", fort.cardId);
+  const choices: Array<{
+    credits: number;
+    choice: VisibleCorpIceSourceRezChoice | null;
+  }> =
+    cost.costKind === "fixed"
+      ? [{ credits: cost.finalCredits, choice: null }]
+      : cost.variableParameter.kind === "x_strength"
+        ? [
+            {
+              credits: cost.variableParameter.minValueFinalCredits,
+              choice: {
+                kind: "x_strength",
+                value: cost.variableParameter.minValue,
+              },
+            },
+          ]
+        : cost.variableParameter.kind === "paid_end_the_run_subroutines"
+          ? [
+              {
+                credits: cost.variableParameter.firstEndTheRunFinalCredits,
+                choice: {
+                  kind: "paid_end_the_run_subroutines",
+                  subroutineCount:
+                    cost.variableParameter.firstEndTheRunSubroutineCount,
+                },
+              },
+            ]
+          : [
+              {
+                credits: cost.variableParameter.baseSubtypesFinalCredits,
+                choice: {
+                  kind: "alternate_subtype",
+                  selectedSubtypes: [...cost.variableParameter.baseSubtypes],
+                },
+              },
+              {
+                credits: cost.variableParameter.alternateSubtypesFinalCredits,
+                choice: {
+                  kind: "alternate_subtype",
+                  selectedSubtypes: [
+                    ...cost.variableParameter.alternateSubtypes,
+                  ],
+                },
+              },
+            ];
+  const branches: Extract<
+    VisibleCorpIcePostInstallSourceRezBranchesQuote,
+    { complete: true }
+  >["branches"] = [];
+  for (const choice of choices) {
+    const requiredAdditionalCredits = Math.max(
+      0,
+      choice.credits - projected.corp.credits,
+    );
+    const creditsBeforeSourceRez =
+      projected.corp.credits + requiredAdditionalCredits;
+    // This is an explicit branch precondition, not a simulated credit action
+    // or a claim of current affordability. The projected state stays legal.
+    const funded: GameState = {
+      ...projected,
+      corp: { ...projected.corp, credits: creditsBeforeSourceRez },
+    };
+    const sourceProjection = projectCorpIcePostRezRunState(
+      funded,
+      fort.cardId,
+      visibleCorpCard(funded, fort.cardId, "corp", "ice"),
+      undefined,
+      "post_install_source_branch",
+      undefined,
+      { creditCost: choice.credits, choice: choice.choice },
+    );
+    if (!sourceProjection)
+      return incomplete("unsupported_source_branch", fort.cardId);
+    if (!sourceProjection.complete)
+      return incomplete(sourceProjection.quote.reason, fort.cardId);
+    const after = sourceProjection.state;
+    const ice: VisibleCorpIcePostInstallSourceRezFortIce[] = [];
+    for (const id of fort.iceOrder) {
+      const instance = after.cardInstances[id];
+      if (!instance?.rezzed)
+        return incomplete("effective_run_projection_unavailable", id);
+      const card = visibleCorpCard(after, id, "corp", "ice");
+      const effectiveRunQuote = visibleEffectiveIceRunQuote(after, id, card);
+      if (!card.known || card.type !== "ice" || !effectiveRunQuote)
+        return incomplete("effective_run_projection_unavailable", id);
+      ice.push({
+        ...card,
+        known: true,
+        type: "ice",
+        definitionId: instance.definitionId,
+        rezzed: true,
+        effectiveRunQuote,
+      });
+    }
+    branches.push({
+      sourceRez: {
+        actionId: fort.actionId,
+        cardId: fort.cardId,
+        iceDefinitionId: fort.iceDefinitionId,
+        targetServerId: fort.targetServerId,
+        projectedServerId: fort.projectedServerId,
+        expiresAtStateVersion: fort.expiresAtStateVersion,
+        credits: choice.credits,
+        mandatoryAdditionalCosts: { ...cost.mandatoryAdditionalCosts },
+        variableRezChoice: choice.choice,
+      },
+      funding: {
+        kind: "minimum_credit_precondition",
+        availableCreditsAfterInstall: projected.corp.credits,
+        requiredAdditionalCredits,
+        creditsBeforeSourceRez,
+        creditsAfterSourceRez: after.corp.credits,
+        creditGainOnSourceRez:
+          after.corp.credits - (creditsBeforeSourceRez - choice.credits),
+      },
+      ice,
+    });
+  }
+  return { ...binding, complete: true, installedIce, branches };
+}
+
+/** Identity/position binding needs only the own source and installed topology. */
+function postInstallFortProjectionContext(
+  state: GameState,
+  action: LegalAction,
+) {
+  const iceId = action.payload?.cardId;
+  const targetServerId = action.payload?.serverId;
+  if (
+    action.side !== "corp" ||
+    action.type !== "install_card" ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    action.timingPoint !== state.timingPoint ||
+    action.payload?.placement !== "ice" ||
+    typeof iceId !== "string" ||
+    action.source !== iceId ||
+    typeof targetServerId !== "string"
+  )
+    return undefined;
+  const projectedServerId =
+    targetServerId === "new_remote"
+      ? nextCanonicalRemoteServerId(state.corp.servers)
+      : state.corp.servers.find((server) => server.id === targetServerId)?.id;
+  if (!projectedServerId) return undefined;
+  const projected = projectCorpIcePostInstallState(
+    state,
+    iceId,
+    targetServerId as ServerId,
+    projectedServerId,
+  );
+  if (!projected) return undefined;
+  const source = projected.cardInstances[iceId]!;
+  const server = projected.corp.servers.find(
+    (entry) => entry.id === projectedServerId,
+  )!;
+  const binding = {
+    schemaVersion: 1 as const,
+    context: "post_install_fort" as const,
+    actionId: action.actionId,
+    cardId: iceId,
+    iceDefinitionId: source.definitionId,
+    targetServerId: targetServerId as ServerId,
+    projectedServerId,
+    expiresAtStateVersion: state.stateVersion,
+    iceOrder: [...server.ice],
+  };
+  return { projected, server, binding };
+}
+
+/** All layers are projected on the same board. Unrezzed layers use their own
+ * fixed-rez branch; they are not treated as jointly rezzed or as chosen X. */
+export function visibleCorpIcePostInstallFortRunQuote(
+  state: GameState,
+  action: LegalAction,
+): VisibleCorpIcePostInstallFortRunQuote | undefined {
+  const context = postInstallFortProjectionContext(state, action);
+  if (!context) return undefined;
+  const { projected, server, binding } = context;
+  const iceId = binding.cardId;
+  const source = projected.cardInstances[iceId]!;
+  const incomplete = (
+    reason: Extract<
+      VisibleCorpIcePostInstallFortRunQuote,
+      { complete: false }
+    >["reason"],
+    unavailableIceId: CardInstanceId | null,
+  ): VisibleCorpIcePostInstallFortRunQuote => ({
+    ...binding,
+    complete: false,
+    reason,
+    unavailableIceId,
+  });
+  if (hasUnprovenInstalledRunnerVisibility(state))
+    return incomplete("hidden_background_source", null);
+  if (state.run) return incomplete("active_run_context", null);
+  if (state.pendingChoice || state.pendingCorpCreditGainReplacement)
+    return incomplete("pending_choice", null);
+  if (
+    cardImplementationForDefinitionId(source.definitionId)?.lifecycle
+      ?.on_install?.length
+  )
+    return incomplete("on_install_lifecycle_projection_required", iceId);
+  if (
+    CARD_IMPLEMENTATIONS.some((implementation) => {
+      const virus = implementation.virusCounter;
+      return (
+        virus?.onCorpInstall &&
+        Object.entries(state.purgeableRunnerVirusCounters?.corp ?? {}).some(
+          ([kind, amount]) => kind === virus.counterKind && amount > 0,
+        )
+      );
+    })
+  )
+    return incomplete("install_trigger_projection_required", iceId);
+  const installCredits = action.costs.reduce(
+    (total, cost) => total + (cost.credits ?? 0),
+    0,
+  );
+  if (
+    !Number.isSafeInteger(installCredits) ||
+    installCredits < 0 ||
+    installCredits > state.corp.credits
+  )
+    return incomplete("install_payment_projection_unavailable", iceId);
+  // Lifecycle run facts can depend on the credit total. Use the exact legal
+  // installation payment before asking the existing fixed-rez producer.
+  projected.corp = {
+    ...projected.corp,
+    credits: state.corp.credits - installCredits,
+  };
+
+  const ice: VisibleCorpIcePostInstallFortIce[] = [];
+  for (const id of server.ice) {
+    const instance = projected.cardInstances[id];
+    if (
+      !instance ||
+      CARD_DEFINITIONS_BY_ID[instance.definitionId]?.type !== "ice"
+    )
+      return incomplete("ice_identity_unavailable", id);
+    const card = visibleCorpCard(projected, id, "corp", "ice");
+    if (
+      !card.known ||
+      card.definitionId !== instance.definitionId ||
+      card.type !== "ice"
+    )
+      return incomplete("ice_identity_unavailable", id);
+    const identity = {
+      ...card,
+      known: true as const,
+      definitionId: instance.definitionId,
+      type: "ice" as const,
+    };
+    if (instance.rezzed) {
+      if (
+        cardImplementationForDefinitionId(instance.definitionId)?.variableRez &&
+        !instance.variableIceState
+      )
+        return incomplete("variable_rez_choice_required", id);
+      const effectiveRunQuote = visibleEffectiveIceRunQuote(
+        projected,
+        id,
+        card,
+      );
+      if (!effectiveRunQuote)
+        return incomplete("effective_run_projection_unavailable", id);
+      ice.push({ ...identity, rezzed: true, effectiveRunQuote });
+      continue;
+    }
+    // Never elevate the source's separate minimum-X/base-subtype quote into
+    // a complete fort defense or choose a variable branch for existing ICE.
+    const effectivePostRezRunQuote = projectCorpIcePostRezRunQuote(
+      projected,
+      id,
+      card,
+    );
+    if (!effectivePostRezRunQuote)
+      return incomplete("effective_run_projection_unavailable", id);
+    if (!effectivePostRezRunQuote.complete)
+      return incomplete(effectivePostRezRunQuote.reason, id);
+    const effectiveRezCostQuote = projectInstalledCorpIceRezCost(projected, id);
+    if (!effectiveRezCostQuote?.complete)
+      return incomplete("rez_cost_projection_unavailable", id);
+    if (effectiveRezCostQuote.costKind !== "fixed")
+      return incomplete("variable_rez_choice_required", id);
+    ice.push({
+      ...identity,
+      rezzed: false,
+      effectivePostRezRunQuote,
+      effectiveRezCostQuote,
+    });
+  }
+  return {
+    ...binding,
+    complete: true,
+    ice,
+    rezComposition: certifyPostInstallRezComposition(projected, ice),
+  };
+}
+
+/** Shared hypothetical installation producer for source and whole-fort quotes. */
+function projectCorpIcePostInstallState(
+  state: GameState,
+  iceId: CardInstanceId,
+  targetServerId: ServerId,
+  projectedServerId: Exclude<ServerId, "new_remote">,
+): GameState | undefined {
   const source = state.cardInstances[iceId];
   if (
     !source ||
@@ -477,7 +1004,11 @@ export function visibleCorpIcePostInstallRunQuote(
   );
   let servers: GameState["corp"]["servers"];
   if (targetServerId === "new_remote") {
-    if (existingServer) return undefined;
+    if (
+      existingServer ||
+      nextCanonicalRemoteServerId(state.corp.servers) !== projectedServerId
+    )
+      return undefined;
     servers = [
       ...state.corp.servers,
       {
@@ -489,12 +1020,15 @@ export function visibleCorpIcePostInstallRunQuote(
       },
     ];
   } else {
-    if (!existingServer) return undefined;
+    if (!existingServer || targetServerId !== projectedServerId)
+      return undefined;
     servers = state.corp.servers.map((server) =>
-      server === existingServer ? { ...server, ice: [...server.ice, iceId] } : server,
+      server === existingServer
+        ? { ...server, ice: [...server.ice, iceId] }
+        : server,
     );
   }
-  const projected: GameState = {
+  return {
     ...state,
     corp: {
       ...state.corp,
@@ -511,16 +1045,6 @@ export function visibleCorpIcePostInstallRunQuote(
       },
     },
   };
-  const visibleIce = visibleCorpCard(projected, iceId, "corp", "ice");
-  return visibleIce
-    ? projectCorpIcePostRezRunQuote(
-        projected,
-        iceId,
-        visibleIce,
-        undefined,
-        "post_install_minimum",
-      )
-    : undefined;
 }
 
 function isCurrentApproachedIce(

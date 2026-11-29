@@ -40,6 +40,7 @@ export type CardSpecCardImplementation = {
   | "installTargetBinding"
   | "leavePlayCleanup"
   | "lifecycle"
+  | "maintenance"
   | "modifiers"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -202,6 +203,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "installTargetBinding",
   "leavePlayCleanup",
   "lifecycle",
+  "maintenance",
   "modifiers",
   "relativeIce",
   "remainingReplacementLongtail",

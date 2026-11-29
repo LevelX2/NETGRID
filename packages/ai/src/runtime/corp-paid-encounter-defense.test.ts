@@ -186,8 +186,11 @@ describe("paid encounter defense through normal Engine and plan ownership", () =
       (action) => action.type === "continue_run",
     )!;
     expect(
-      input(state).playerView.servers.find((server) => server.id === "hq")!
-        .ice[0]!.currentEncounterDefenseQuotes![0]!.exchange,
+      input(state)
+        .playerView.servers.find((server) => server.id === "hq")!
+        .ice[0]!.currentEncounterDefenseQuotes!.find(
+          (quote) => quote.kind === "add_end_the_run",
+        )!.exchange,
     ).toMatchObject({
       complete: true,
       runnerBreak: { requiredCredits: 1, normalCreditsRequired: 1 },
@@ -249,9 +252,11 @@ describe("paid encounter defense through normal Engine and plan ownership", () =
   it("keeps a choice-dependent breaker unresolved instead of claiming no eligible breaker [legacy_compare]", () => {
     const state = fixture();
     installDecoder(state, 2, 146);
-    const exchange = input(state).playerView.servers.find(
-      (server) => server.id === "hq",
-    )!.ice[0]!.currentEncounterDefenseQuotes![0]!.exchange;
+    const exchange = input(state)
+      .playerView.servers.find((server) => server.id === "hq")!
+      .ice[0]!.currentEncounterDefenseQuotes!.find(
+        (quote) => quote.kind === "add_end_the_run",
+      )!.exchange;
     expect(exchange).toMatchObject({
       complete: false,
       reason: "visible_runner_break_projection_unknown",

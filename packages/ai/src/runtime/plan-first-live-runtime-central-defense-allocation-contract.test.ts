@@ -1,3 +1,4 @@
+import { fixedSourceRezBranchFixture } from "../test-fixtures/fixed-source-rez-branch.test-support";
 import { describe, expect, it, vi } from "vitest";
 import type {
   AiDecisionInput,
@@ -6,6 +7,8 @@ import type {
   EngineRandomizedIceInstallSelectionRequest,
   LegalAction,
   VisibleCard,
+  VisibleCorpIcePostInstallFortIce,
+  VisibleCorpIcePostInstallFortRunQuote,
 } from "@netgrid/shared";
 import { ENGINE_RANDOMIZED_ICE_INSTALL_SELECTION_SCHEMA_VERSION } from "@netgrid/shared";
 
@@ -161,6 +164,7 @@ describe("plan-first live Corp central-defense allocation contract", () => {
     ];
     fixture.input.legalActions = [fixture.installHq, fixture.installRd, credit];
     fixture.input.playerView.legalActions = fixture.input.legalActions;
+    bindDataWallFortQuotes(fixture.input);
     attachOwnDeckSnapshot(fixture.input, {
       deckSnapshotId: "central-defense-funded-fallback-contract-deck",
       side: "corp",
@@ -192,9 +196,7 @@ describe("plan-first live Corp central-defense allocation contract", () => {
     const defenseParent = fundingPortfolio?.instances.find(
       (instance) => instance.moduleId === "corp.defend_servers",
     );
-    expect(defenseParent?.instanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
-    );
+    expect(defenseParent?.instanceId).toBe("penw02zfrkklof54c2nuye5att");
     expect(defenseParent?.moduleState).toMatchObject({
       kind: "defense",
       centralAllocation: {
@@ -243,6 +245,7 @@ describe("plan-first live Corp central-defense allocation contract", () => {
         action.payload.postInstallRezQuoteExpiresAtStateVersion = 2;
       }
     }
+    bindDataWallFortQuotes(fundedInput);
 
     expect(
       liveContext().chooseSemanticRuntimeAction(fundedInput, {}),
@@ -617,6 +620,7 @@ describe("plan-first live Corp central-defense allocation contract", () => {
         action.payload.postInstallRezQuoteExpiresAtStateVersion = 3;
       }
     }
+    bindDataWallFortQuotes(next);
     next.playerView.legalActions = next.legalActions;
 
     resetResidentPlanPortfolioMemory();
@@ -703,6 +707,7 @@ function centralDefenseInput(params: {
   for (const action of actions) action.expiresAtStateVersion = 1;
   input.legalActions = actions;
   input.playerView.legalActions = actions;
+  bindDataWallFortQuotes(input);
   attachOwnDeckSnapshot(input, {
     deckSnapshotId: "central-defense-runtime-contract-deck",
     side: "corp",
@@ -810,6 +815,140 @@ function iceInstall(source: VisibleCard, serverId: "hq" | "rd"): LegalAction {
       },
     },
   );
+}
+
+/** Explicit new-schema facts for this unit scene's fixed, zero-strength Data Walls. */
+function bindDataWallFortQuotes(input: AiDecisionInput): void {
+  for (const action of input.legalActions) {
+    if (action.type !== "install_card" || action.payload?.placement !== "ice")
+      continue;
+    const source = input.playerView.own.gripOrHq.find(
+      (card) => card.instanceId === action.source,
+    );
+    const targetServerId = action.payload.serverId;
+    const current = input.playerView.servers.find(
+      (currentServer) => currentServer.id === targetServerId,
+    );
+    if (
+      !source ||
+      !current ||
+      (targetServerId !== "hq" && targetServerId !== "rd")
+    )
+      throw new Error(
+        "Data Wall unit scene requires its exact source and central server",
+      );
+    const cards = [...current.ice, { ...source, rezzed: false }];
+    const ice = cards.map((card): VisibleCorpIcePostInstallFortIce => {
+      if (card.definitionId !== DATA_WALL_DEFINITION_ID)
+        throw new Error(
+          "Data Wall unit quote requires explicitly authored fixed Data Walls",
+        );
+      const identity = {
+        ...card,
+        owner: "corp" as const,
+        known: true as const,
+        definitionId: DATA_WALL_DEFINITION_ID,
+        type: "ice" as const,
+        strength: 0,
+        subtypes: ["wall"],
+      };
+      const effectiveRunQuote = {
+        iceInstanceId: card.instanceId,
+        iceDefinitionId: DATA_WALL_DEFINITION_ID,
+        effectiveStrength: 0,
+        encounterStrength: 0,
+        subroutines: [
+          {
+            id: "0",
+            type: "end_the_run" as const,
+            sourceDefinitionId: DATA_WALL_DEFINITION_ID,
+            sourceTitle: "Data Wall",
+          },
+        ],
+      };
+      if (card.rezzed) return { ...identity, rezzed: true, effectiveRunQuote };
+      return {
+        ...identity,
+        rezzed: false,
+        effectivePostRezRunQuote: {
+          context: "installed_post_rez",
+          complete: true,
+          cardId: card.instanceId,
+          iceDefinitionId: DATA_WALL_DEFINITION_ID,
+          targetServerId,
+          projectedServerId: targetServerId,
+          expiresAtStateVersion: input.playerView.stateVersion,
+          effectiveRunQuote,
+        },
+        effectiveRezCostQuote: {
+          context: "installed",
+          complete: true,
+          costKind: "fixed",
+          cardId: card.instanceId,
+          targetServerId,
+          projectedServerId: targetServerId,
+          expiresAtStateVersion: input.playerView.stateVersion,
+          baseCredits: 1,
+          finalCredits: 1,
+          mandatoryAdditionalCosts: { agendaPoints: 0 },
+        },
+      };
+    });
+    const quote: VisibleCorpIcePostInstallFortRunQuote = {
+      schemaVersion: 1,
+      context: "post_install_fort",
+      complete: true,
+      actionId: action.actionId,
+      cardId: source.instanceId,
+      iceDefinitionId: DATA_WALL_DEFINITION_ID,
+      targetServerId,
+      projectedServerId: targetServerId,
+      expiresAtStateVersion: input.playerView.stateVersion,
+      iceOrder: cards.map((card) => card.instanceId),
+      ice,
+      rezComposition: { status: "independent_fixed_branches" },
+    };
+    const singleSource = current.ice.every((card) => card.rezzed === true);
+    action.payload.postInstallRezQuoteDomain = singleSource
+      ? "single_source_rez"
+      : "joint_rez_composition";
+    action.payload.postInstallFortRunQuoteJson = JSON.stringify(quote);
+    if (singleSource) {
+      const {
+        context: _context,
+        complete: _complete,
+        ice: _ice,
+        rezComposition: _composition,
+        ...binding
+      } = quote;
+      action.payload.postInstallSourceRezBranchesQuoteJson = JSON.stringify(
+        fixedSourceRezBranchFixture({
+          binding,
+          installedIce: ice.map((card) => {
+            if (card.rezzed) return card;
+            const {
+              effectivePostRezRunQuote: _future,
+              effectiveRezCostQuote: _cost,
+              ...installed
+            } = card;
+            return installed;
+          }),
+          // This scene explicitly uses only invariant zero-strength Data Walls.
+          afterSourceRezIce: ice.map((card) => ({
+            ...card,
+            rezzed: true,
+            effectiveRunQuote: card.rezzed
+              ? card.effectiveRunQuote
+              : card.effectivePostRezRunQuote.effectiveRunQuote,
+          })),
+          availableCreditsAfterInstall:
+            input.playerView.own.credits -
+            action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+          sourceRezCredits: 1,
+        }),
+      );
+    }
+  }
 }
 
 function upgradeInstall(

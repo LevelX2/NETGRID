@@ -246,6 +246,8 @@ function corpOperationCapabilityBinding(
   };
 }
 
+import { maintenanceRepairActions } from "../access/maintenance-access-protection";
+
 export function buildCorpMainActions(
   host: CorpMainActionGenerationHost,
 ): LegalAction[] {
@@ -914,6 +916,7 @@ export function buildCorpMainActions(
         ),
     );
   }
+  actions.push(...maintenanceRepairActions(state));
   return filterActionsForRestrictedExtraActions(state, "corp", actions).map(
     (candidate) => {
       const quote = quoteCorpHostedCreditBankCycle(state, candidate);

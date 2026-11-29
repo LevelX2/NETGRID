@@ -269,6 +269,7 @@ function visibleKnownCardWithReferenceViewer(
       : {}),
     ...visibleCountersField(visibleCountersForKnownCard(definition, instance)),
     ...counterDisplaysField(counterDisplaysForKnownCard(definition, instance)),
+    ...(instance.maintenance ? { maintenance: true as const } : {}),
     ...(instance.tapped ? { tapped: true } : {}),
     ...(concealedHiddenRunnerResource
       ? { concealed: true, hiddenRunnerResource: true }
@@ -1319,6 +1320,7 @@ export function visibleCorpCard(
     return {
       instanceId: hiddenVisibleCardId(state, id),
       known: false,
+      ...(instance.maintenance ? { maintenance: true as const } : {}),
       rezzed: false,
       advancementCounters: area === "root" ? instance.advancementCounters : 0,
       ...(area === "root"
@@ -1526,10 +1528,23 @@ export function visibleIceEncounterStrength(
   return iceStrengthFor(state, iceId, true);
 }
 
+/** A conditional encounter contribution uses the same pre-clamp strength sum.
+ * It creates neither a run nor a persistent strength modifier. */
+export function visibleConditionalEncounterIceStrength(
+  state: GameState,
+  iceId: CardInstanceId,
+  additionalStrength: number,
+): number {
+  if (!Number.isSafeInteger(additionalStrength) || additionalStrength < 0)
+    throw new Error("Invalid conditional encounter strength contribution.");
+  return iceStrengthFor(state, iceId, true, additionalStrength);
+}
+
 function iceStrengthFor(
   state: GameState,
   iceId: CardInstanceId,
   assumeEncounter = false,
+  additionalEncounterStrength = 0,
 ): number {
   const definition = definitionFor(state, iceId);
   const instance = mustInstance(state.cardInstances, iceId);
@@ -1554,6 +1569,7 @@ function iceStrengthFor(
     instance.strengthModifier +
     iceStrengthBonusFor(state, iceId, assumeEncounter) +
     relativeIceStrengthBonusFor(state, iceId) +
+    additionalEncounterStrength +
     runEncounterBonus -
     pattelsReduction;
   return Math.max(0, total);

@@ -1,8 +1,16 @@
+import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { toPublicEventForSide } from "@netgrid/engine";
-import { isCardDefinitionId, isMatchEventId, isRunId, type RunId } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  isMatchEventId,
+  isRunId,
+  type RunId,
+} from "@netgrid/shared";
 import { sanitizeCurrentCorpPunishQuoteSet } from "./corp/punish/punish-route-quote-sanitizer";
 import { sanitizeCorpStartDrawQuote } from "./runtime/corp-start-draw-quote-input";
+import { validateCurrentEncounterStrengthQuote } from "./corp/defense/current-encounter-strength-quote";
+import { validateEncounterStrengthPreparationQuote } from "./corp/defense/encounter-strength-preparation-quote";
 import {
   forcedIceRezChoiceIceId,
   sanitizeForcedIceRezChoiceQuote,
@@ -41,6 +49,7 @@ import {
   type VisibleCorpCounterBankPreparationQuote,
   type VisibleCorpIceRezActionResourceExchangeQuote,
   type VisibleCorpIceRezResourceExchangeQuote,
+  type VisibleCorpEncounterDefenseQuote,
   type VisibleCorpRezCostQuote,
   type VisibleCorpScoreContinuationQuote,
   type VisibleEffectiveIceRunQuote,
@@ -85,6 +94,10 @@ export const AI_DECISION_INPUT_TOP_LEVEL_FIELDS = [
 // Nested AI-input payloads are positive allowlists. New engine/public payload
 // shapes must be added here deliberately instead of being deep-copied.
 const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
+  "accessProtectionId",
+  "accessIndex",
+  "runId",
+  "breachId",
   "corpScoreCreditOutcomeQuoteSchemaVersion",
   "corpScoreCreditOutcomeQuoteSourceCardId",
   "corpScoreCreditOutcomeQuoteStateVersion",
@@ -161,11 +174,15 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "agendaInstallScoreHorizonQuoteRemainingAdvancesAfterCurrentTurn",
   "agendaInstallScoreHorizonQuoteNextCorpTurnGuaranteedFlexibleClicks",
   "postInstallRezQuoteCardId",
+  "postInstallRezQuoteDomain",
   "postInstallRezQuoteTargetServerId",
   "postInstallRezQuoteProjectedServerId",
   "postInstallEffectiveRunQuoteJson",
+  "postInstallFortRunQuoteJson",
+  "postInstallSourceRezBranchesQuoteJson",
   "corpMobileIceMoveQuoteJson",
   "corpTemporaryIceStrengthPulseQuoteJson",
+  "corpEncounterStrengthPreparationQuoteJson",
   "postInstallRezQuoteExpiresAtStateVersion",
   "postInstallRezQuoteComplete",
   "postInstallRezQuoteCostKind",
@@ -227,6 +244,9 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "operationRezActionId",
   "operationRezCreditCost",
   "targetDefinitionId",
+  "encounterStrengthRunId",
+  "encounterStrengthStateVersion",
+  "encounterStrengthSourceServerId",
   "targetRezCost",
   "rootRez",
   "runnerPostBreakTrashQuoteJson",
@@ -955,7 +975,8 @@ function sanitizePlayerView(
   )
     throw new Error("Invalid Engine Runner next-turn credit-click forecast.");
   const mandatoryDraw = view.corpMandatoryBaseDrawQuote;
-  if (mandatoryDraw !== undefined &&
+  if (
+    mandatoryDraw !== undefined &&
     (view.side !== "corp" ||
       !isNonNegativeSafeInteger(mandatoryDraw.virusDrawCount) ||
       !isNonNegativeSafeInteger(mandatoryDraw.baseCount) ||
@@ -989,10 +1010,12 @@ function sanitizePlayerView(
     side: view.side,
     stateVersion: view.stateVersion,
     ...(mandatoryDraw
-      ? { corpMandatoryBaseDrawQuote: {
-        baseCount: mandatoryDraw.baseCount,
-        virusDrawCount: mandatoryDraw.virusDrawCount,
-      } }
+      ? {
+          corpMandatoryBaseDrawQuote: {
+            baseCount: mandatoryDraw.baseCount,
+            virusDrawCount: mandatoryDraw.virusDrawCount,
+          },
+        }
       : {}),
     ...(view.runnerNextTurnCreditClicks !== undefined
       ? { runnerNextTurnCreditClicks: view.runnerNextTurnCreditClicks }
@@ -1016,7 +1039,9 @@ function sanitizePlayerView(
         ? { installRezOnlyCredits: view.own.installRezOnlyCredits }
         : {}),
       ...(futureCorpClicks
-        ? { corpFutureFlexibleClicks: [...futureCorpClicks] as [number, number] }
+        ? {
+            corpFutureFlexibleClicks: [...futureCorpClicks] as [number, number],
+          }
         : {}),
       ...(obligation
         ? {
@@ -1509,15 +1534,49 @@ function sanitizeVisibleCardWithOptions(
     expectedCorpCounterBankStateVersion?: number;
   } = {},
 ): VisibleCard {
+  if (card.maintenance !== undefined && card.maintenance !== true)
+    throw Error("invalid_maintenance_marker");
   const randomRunStrengthState = sanitizeVisibleRandomRunStrength(card);
   const effectiveRunQuote = card.effectiveRunQuote;
   const effectivePostRezRunQuote = card.effectivePostRezRunQuote;
   const effectiveRezCostQuote = card.effectiveRezCostQuote;
   const effectiveRezResourceExchangeQuote =
     card.effectiveRezResourceExchangeQuote;
-  const currentEncounterDefenseQuotes =
+  const rawEncounterQuotes =
     options.allowCorpRezCostQuote === true
       ? (card.currentEncounterDefenseQuotes ?? [])
+      : [];
+  if (
+    rawEncounterQuotes.some(
+      (entry) =>
+        entry.kind !== "add_end_the_run" && entry.kind !== "ice_strength",
+    )
+  )
+    throw new Error("invalid_current_encounter_defense_quote_kind");
+  const strengthEncounterQuotes = rawEncounterQuotes
+    .filter((entry) => entry.kind === "ice_strength")
+    .map((entry) => {
+      const q = validateCurrentEncounterStrengthQuote(entry);
+      if (
+        q.targetIceInstanceId !== card.instanceId ||
+        q.targetDefinitionId !== card.definitionId ||
+        q.targetServerId !== options.expectedCorpRezServerId ||
+        q.stateVersion !== options.expectedCorpRezStateVersion
+      )
+        throw new Error("invalid_current_encounter_strength_target_binding");
+      return q;
+    });
+  const endRunEncounterQuotes =
+    options.allowCorpRezCostQuote === true
+      ? (card.currentEncounterDefenseQuotes ?? [])
+          .filter(
+            (
+              entry,
+            ): entry is Extract<
+              VisibleCorpEncounterDefenseQuote,
+              { kind: "add_end_the_run" }
+            > => entry.kind === "add_end_the_run",
+          )
           .filter(
             (entry) =>
               typeof entry.actionId === "string" &&
@@ -1536,6 +1595,7 @@ function sanitizeVisibleCardWithOptions(
                 options.expectedCorpRezStateVersion,
           )
           .map((entry) => ({
+            kind: "add_end_the_run" as const,
             actionId: entry.actionId,
             creditCost: entry.creditCost,
             existingUnbrokenEndTheRunCount:
@@ -1545,6 +1605,10 @@ function sanitizeVisibleCardWithOptions(
             ),
           }))
       : [];
+  const currentEncounterDefenseQuotes = [
+    ...endRunEncounterQuotes,
+    ...strengthEncounterQuotes,
+  ];
   const effectiveRezActionResourceExchangeQuotes =
     card.effectiveRezActionResourceExchangeQuotes;
   const scoreContinuationQuote = card.scoreContinuationQuote;
@@ -1802,6 +1866,7 @@ function sanitizeVisibleCardWithOptions(
     ...(card.rezCost !== undefined ? { rezCost: card.rezCost } : {}),
     ...(card.baseLink !== undefined ? { baseLink: card.baseLink } : {}),
     ...(card.rezzed !== undefined ? { rezzed: card.rezzed } : {}),
+    ...(card.maintenance === true ? { maintenance: true as const } : {}),
     ...(card.advancementCounters !== undefined
       ? { advancementCounters: card.advancementCounters }
       : {}),
@@ -1976,7 +2041,8 @@ function sanitizeCorpCounterBankPreparationQuote(
     quote.transfer.target !== "chosen_installed_advanceable_card" ||
     quote.transfer.maximum !== "all" ||
     (location.kind !== "corp_hq" &&
-      (location.kind !== "installed_root" || !isNonEmptyString(location.serverId)))
+      (location.kind !== "installed_root" ||
+        !isNonEmptyString(location.serverId)))
   ) {
     return undefined;
   }
@@ -2492,314 +2558,6 @@ function sanitizeCounterCreditPool(
   };
 }
 
-const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
-  end_the_run: true,
-  end_the_run_unless_runner_pays: true,
-  corp_gain_credit: true,
-  runner_lose_credits: true,
-  give_runner_tag: true,
-  do_damage: true,
-  random_damage: true,
-  initiate_trace: true,
-  end_the_run_and_trash_source_at_end_of_turn: true,
-  trash_installed_program: true,
-  trash_installed_program_unless_runner_pays: true,
-  set_run_encounter_tax: true,
-  set_run_break_subroutine_cost_modifier: true,
-  set_run_future_end_the_run_subroutine: true,
-  set_run_active_ice_program_trash: true,
-  set_run_future_strength_bonus: true,
-  set_next_encounter_unless_fully_break_damage: true,
-  set_next_encounter_lock: true,
-  set_next_encounter_no_break_subroutines: true,
-  set_run_jack_out_lock: true,
-  set_runner_forgo_next_action: true,
-  end_the_run_and_runner_forgoes_next_action: true,
-  set_runner_run_lock_actions: true,
-  set_run_jack_out_additional_cost: true,
-  set_run_pass_rezzed_ice_program_trash: true,
-  secret_spend_compare_end_run_unless_corp_spent_at_least_runner: true,
-  reveal_corp_rd_top: true,
-  reorder_corp_rd_top2: true,
-  deflect_run: true,
-  rewind_run_to_rezzed_ice_by_die: true,
-} satisfies Record<SubroutineType, true>;
-
-const TRACE_COUNTER_TYPES = {
-  advancement: true,
-  virus: true,
-  boardwalk: true,
-  successful_hq_run_pair_credit: true,
-  cockroach: true,
-  cascade: true,
-  doom: true,
-  crumble: true,
-  garbage: true,
-  highlighter: true,
-  thought: true,
-  gremlin: true,
-  incubate: true,
-  skivviss: true,
-  scaldan: true,
-  tax: true,
-  vienna: true,
-  socket_archives: true,
-  socket_hq: true,
-  socket_rd: true,
-  pipe: true,
-  spy: true,
-  doppelganger: true,
-  pattel: true,
-  link_reduction_counter: true,
-  breaker_strength_penalty: true,
-  baskerville: true,
-  cerberus: true,
-  trace_tag_counter: true,
-  mastiff: true,
-  militech: true,
-  power: true,
-  agenda: true,
-  recurring_credit: true,
-  bad_publicity: true,
-  install_cost_modifier: true,
-  charge: true,
-  mark: true,
-  dividend: true,
-  core_damage: true,
-  shell: true,
-  bit: true,
-  crying: true,
-  ablative: true,
-  trauma: true,
-  boon: true,
-  pdca: true,
-  remap: true,
-  kludge: true,
-  term: true,
-  drip: true,
-} satisfies Record<CounterType, true>;
-
-function sanitizeVisibleEffectiveIceRunQuote(
-  value: unknown,
-): VisibleEffectiveIceRunQuote | undefined {
-  if (!isPlainObjectRecord(value)) return undefined;
-  const subroutines = Array.isArray(value.subroutines)
-    ? value.subroutines.map(sanitizeVisibleEffectiveSubroutine)
-    : undefined;
-  const breakSubroutineCostSourceDefinitionIds =
-    value.breakSubroutineCostSourceDefinitionIds === undefined
-      ? undefined
-      : sanitizeCardDefinitionIds(
-          value.breakSubroutineCostSourceDefinitionIds,
-        );
-  const breakSubroutineCostSourceTitles =
-    value.breakSubroutineCostSourceTitles === undefined
-      ? undefined
-      : sanitizeNonEmptyStringArray(value.breakSubroutineCostSourceTitles);
-  const conditionalEncounterEffects =
-    value.conditionalEncounterEffects === undefined
-      ? undefined
-      : sanitizeVisibleConditionalEncounterEffects(
-          value.conditionalEncounterEffects,
-        );
-  if (
-    !isNonEmptyString(value.iceInstanceId) ||
-    !isCardDefinitionId(value.iceDefinitionId) ||
-    !isNonNegativeSafeInteger(value.effectiveStrength) ||
-    (value.encounterStrength !== undefined &&
-      !isNonNegativeSafeInteger(value.encounterStrength)) ||
-    !subroutines ||
-    subroutines.some((subroutine) => subroutine === undefined) ||
-    (value.breakSubroutineAdditionalCostPerSubroutine !== undefined &&
-      !isNonNegativeSafeInteger(
-        value.breakSubroutineAdditionalCostPerSubroutine,
-      )) ||
-    (value.breakSubroutineCostSourceDefinitionIds !== undefined &&
-      breakSubroutineCostSourceDefinitionIds === undefined) ||
-    (value.breakSubroutineCostSourceTitles !== undefined &&
-      breakSubroutineCostSourceTitles === undefined) ||
-    (value.encounterTemporaryTraceCredits !== undefined &&
-      !isNonNegativeSafeInteger(value.encounterTemporaryTraceCredits)) ||
-    (value.conditionalEncounterEffects !== undefined &&
-      conditionalEncounterEffects === undefined)
-  ) {
-    return undefined;
-  }
-  return {
-    iceInstanceId: value.iceInstanceId,
-    iceDefinitionId: value.iceDefinitionId,
-    effectiveStrength: value.effectiveStrength,
-    ...(value.encounterStrength !== undefined
-      ? { encounterStrength: value.encounterStrength }
-      : {}),
-    subroutines: subroutines as VisibleEffectiveSubroutine[],
-    ...(value.breakSubroutineAdditionalCostPerSubroutine !== undefined
-      ? {
-          breakSubroutineAdditionalCostPerSubroutine:
-            value.breakSubroutineAdditionalCostPerSubroutine,
-        }
-      : {}),
-    ...(breakSubroutineCostSourceDefinitionIds !== undefined
-      ? { breakSubroutineCostSourceDefinitionIds }
-      : {}),
-    ...(breakSubroutineCostSourceTitles !== undefined
-      ? { breakSubroutineCostSourceTitles }
-      : {}),
-    ...(value.encounterTemporaryTraceCredits !== undefined
-      ? {
-          encounterTemporaryTraceCredits: value.encounterTemporaryTraceCredits,
-        }
-      : {}),
-    ...(conditionalEncounterEffects !== undefined
-      ? { conditionalEncounterEffects }
-      : {}),
-  };
-}
-
-function sanitizeVisibleEffectiveSubroutine(
-  value: unknown,
-): VisibleEffectiveSubroutine | undefined {
-  if (!isPlainObjectRecord(value)) return undefined;
-  const traceSuccessEffect =
-    value.traceSuccessEffect === undefined
-      ? undefined
-      : sanitizeTraceSuccessEffect(value.traceSuccessEffect);
-  const breakTags =
-    value.breakTags === undefined
-      ? undefined
-      : sanitizeNonEmptyStringArray(value.breakTags);
-  const unbrokenRunEffect =
-    value.unbrokenRunEffect === undefined
-      ? undefined
-      : sanitizeVisibleUnbrokenRunEffect(value.unbrokenRunEffect);
-  if (
-    !isNonEmptyString(value.id) ||
-    !isVisibleEffectiveSubroutineType(value.type) ||
-    (value.amount !== undefined && !isNonNegativeSafeInteger(value.amount)) ||
-    (value.damageType !== undefined &&
-      value.damageType !== "net" &&
-      value.damageType !== "meat" &&
-      value.damageType !== "core") ||
-    (value.traceLimit !== undefined &&
-      !isNonNegativeSafeInteger(value.traceLimit)) ||
-    (value.runFutureStrengthCancelPaymentAmount !== undefined &&
-      !isNonNegativeSafeInteger(value.runFutureStrengthCancelPaymentAmount)) ||
-    (value.traceSuccessEffect !== undefined &&
-      traceSuccessEffect === undefined) ||
-    (value.deflectorTarget !== undefined &&
-      value.deflectorTarget !== "archives" &&
-      value.deflectorTarget !== "any_data_fort" &&
-      value.deflectorTarget !== "subsidiary_data_fort") ||
-    (value.deflectorCost !== undefined &&
-      !isNonNegativeSafeInteger(value.deflectorCost)) ||
-    (value.deflectorAutoBreakIfNoTarget !== undefined &&
-      typeof value.deflectorAutoBreakIfNoTarget !== "boolean") ||
-    (value.breakTags !== undefined && breakTags === undefined) ||
-    (value.sourceDefinitionId !== undefined &&
-      !isCardDefinitionId(value.sourceDefinitionId)) ||
-    (value.sourceTitle !== undefined && !isNonEmptyString(value.sourceTitle)) ||
-    (value.dynamicSourceKind !== undefined &&
-      value.dynamicSourceKind !== "additional_subroutine" &&
-      value.dynamicSourceKind !== "run_duration_additional_subroutine") ||
-    (value.unbrokenRunEffect !== undefined && unbrokenRunEffect === undefined)
-  ) {
-    return undefined;
-  }
-  return {
-    id: value.id,
-    type: value.type,
-    ...(value.amount !== undefined ? { amount: value.amount } : {}),
-    ...(value.damageType !== undefined ? { damageType: value.damageType } : {}),
-    ...(value.traceLimit !== undefined ? { traceLimit: value.traceLimit } : {}),
-    ...(value.runFutureStrengthCancelPaymentAmount !== undefined
-      ? {
-          runFutureStrengthCancelPaymentAmount:
-            value.runFutureStrengthCancelPaymentAmount,
-        }
-      : {}),
-    ...(traceSuccessEffect ? { traceSuccessEffect } : {}),
-    ...(value.deflectorTarget !== undefined
-      ? { deflectorTarget: value.deflectorTarget }
-      : {}),
-    ...(value.deflectorCost !== undefined
-      ? { deflectorCost: value.deflectorCost }
-      : {}),
-    ...(value.deflectorAutoBreakIfNoTarget !== undefined
-      ? {
-          deflectorAutoBreakIfNoTarget: value.deflectorAutoBreakIfNoTarget,
-        }
-      : {}),
-    ...(breakTags !== undefined ? { breakTags } : {}),
-    ...(value.sourceDefinitionId !== undefined
-      ? { sourceDefinitionId: value.sourceDefinitionId }
-      : {}),
-    ...(value.sourceTitle !== undefined
-      ? { sourceTitle: value.sourceTitle }
-      : {}),
-    ...(value.dynamicSourceKind !== undefined
-      ? { dynamicSourceKind: value.dynamicSourceKind }
-      : {}),
-    ...(unbrokenRunEffect !== undefined ? { unbrokenRunEffect } : {}),
-  };
-}
-
-function sanitizeVisibleUnbrokenRunEffect(
-  value: unknown,
-): NonNullable<VisibleEffectiveSubroutine["unbrokenRunEffect"]> | undefined {
-  if (!isPlainObjectRecord(value)) return undefined;
-  if (
-    (value.addsFutureEndTheRunSubroutines !== undefined &&
-      !isNonNegativeSafeInteger(value.addsFutureEndTheRunSubroutines)) ||
-    (value.increasesFutureBreakCostPerSubroutine !== undefined &&
-      !isNonNegativeSafeInteger(value.increasesFutureBreakCostPerSubroutine)) ||
-    (value.increasesFutureIceStrength !== undefined &&
-      !isNonNegativeSafeInteger(value.increasesFutureIceStrength)) ||
-    (value.preventsFutureBreaking !== undefined &&
-      typeof value.preventsFutureBreaking !== "boolean") ||
-    (value.addsFutureEncounterCost !== undefined &&
-      !isNonNegativeSafeInteger(value.addsFutureEncounterCost)) ||
-    (value.preventsJackOut !== undefined &&
-      typeof value.preventsJackOut !== "boolean") ||
-    (value.causesDamageOrProgramTrash !== undefined &&
-      typeof value.causesDamageOrProgramTrash !== "boolean") ||
-    (value.createsRunLockOrActionTax !== undefined &&
-      !isNonNegativeSafeInteger(value.createsRunLockOrActionTax))
-  ) {
-    return undefined;
-  }
-  return {
-    ...(value.addsFutureEndTheRunSubroutines !== undefined
-      ? {
-          addsFutureEndTheRunSubroutines: value.addsFutureEndTheRunSubroutines,
-        }
-      : {}),
-    ...(value.increasesFutureBreakCostPerSubroutine !== undefined
-      ? {
-          increasesFutureBreakCostPerSubroutine:
-            value.increasesFutureBreakCostPerSubroutine,
-        }
-      : {}),
-    ...(value.increasesFutureIceStrength !== undefined
-      ? { increasesFutureIceStrength: value.increasesFutureIceStrength }
-      : {}),
-    ...(value.preventsFutureBreaking !== undefined
-      ? { preventsFutureBreaking: value.preventsFutureBreaking }
-      : {}),
-    ...(value.addsFutureEncounterCost !== undefined
-      ? { addsFutureEncounterCost: value.addsFutureEncounterCost }
-      : {}),
-    ...(value.preventsJackOut !== undefined
-      ? { preventsJackOut: value.preventsJackOut }
-      : {}),
-    ...(value.causesDamageOrProgramTrash !== undefined
-      ? { causesDamageOrProgramTrash: value.causesDamageOrProgramTrash }
-      : {}),
-    ...(value.createsRunLockOrActionTax !== undefined
-      ? { createsRunLockOrActionTax: value.createsRunLockOrActionTax }
-      : {}),
-  };
-}
-
 function sanitizeVisibleCorpIcePostRezRunQuote(
   value: unknown,
 ): VisibleCorpIcePostRezRunQuote | undefined {
@@ -2921,105 +2679,6 @@ function sanitizeVisibleCorpIcePostRezRunQuote(
   };
 }
 
-function sanitizeVisibleConditionalEncounterEffects(
-  value: unknown,
-): VisibleConditionalEncounterEffect[] | undefined {
-  if (!Array.isArray(value)) return undefined;
-  const sanitized = value.map((effect) => {
-    if (!isPlainObjectRecord(effect)) return undefined;
-    if (effect.kind === "corp_paid_add_end_the_run_subroutine") {
-      return isNonNegativeSafeInteger(effect.creditCost)
-        ? {
-            kind: "corp_paid_add_end_the_run_subroutine" as const,
-            creditCost: effect.creditCost,
-          }
-        : undefined;
-    }
-    if (
-      effect.kind === "random_strength_or_derez_auto_pass" &&
-      effect.dieFaces === 6 &&
-      effect.autoPassResult === 6 &&
-      isNonNegativeSafeInteger(effect.maxStrengthBonus) &&
-      effect.maxStrengthBonus <= 5
-    ) {
-      return {
-        kind: "random_strength_or_derez_auto_pass" as const,
-        dieFaces: 6 as const,
-        autoPassResult: 6 as const,
-        maxStrengthBonus: effect.maxStrengthBonus,
-      };
-    }
-    return undefined;
-  });
-  return sanitized.every(
-    (effect): effect is VisibleConditionalEncounterEffect =>
-      effect !== undefined,
-  )
-    ? sanitized
-    : undefined;
-}
-
-function sanitizeTraceSuccessEffect(
-  value: unknown,
-): TraceSuccessEffect | undefined {
-  if (!isPlainObjectRecord(value)) return undefined;
-  switch (value.type) {
-    case "add_tag":
-    case "net_damage":
-    case "end_run_and_run_lock":
-    case "end_run_trash_program_and_run_lock":
-    case "end_run_trash_hardware_and_unpreventable_meat_damage":
-      return isNonNegativeSafeInteger(value.amount)
-        ? { type: value.type, amount: value.amount }
-        : undefined;
-    case "add_tags_by_trace_margin_over_runner_link":
-    case "none":
-      return { type: value.type };
-    case "add_counter":
-      return isCounterType(value.counterType) &&
-        isNonNegativeSafeInteger(value.amount)
-        ? {
-            type: "add_counter",
-            counterType: value.counterType,
-            amount: value.amount,
-          }
-        : undefined;
-    case "add_tag_and_counter":
-      return isNonNegativeSafeInteger(value.tagAmount) &&
-        isCounterType(value.counterType) &&
-        isNonNegativeSafeInteger(value.amount)
-        ? {
-            type: "add_tag_and_counter",
-            tagAmount: value.tagAmount,
-            counterType: value.counterType,
-            amount: value.amount,
-          }
-        : undefined;
-    case "trash_runner_resource_and_add_tag":
-      return isNonEmptyString(value.targetCardInstanceId)
-        ? {
-            type: "trash_runner_resource_and_add_tag",
-            targetCardInstanceId: value.targetCardInstanceId,
-          }
-        : undefined;
-    default:
-      return undefined;
-  }
-}
-
-function isVisibleEffectiveSubroutineType(
-  value: unknown,
-): value is SubroutineType {
-  return (
-    typeof value === "string" &&
-    Object.hasOwn(VISIBLE_EFFECTIVE_SUBROUTINE_TYPES, value)
-  );
-}
-
-function isCounterType(value: unknown): value is CounterType {
-  return typeof value === "string" && Object.hasOwn(TRACE_COUNTER_TYPES, value);
-}
-
 function isExistingRunServerId(
   value: unknown,
 ): value is Extract<
@@ -3032,18 +2691,6 @@ function isExistingRunServerId(
     value === "archives" ||
     (typeof value === "string" && /^r[1-9][0-9]*$/.test(value))
   );
-}
-
-function sanitizeNonEmptyStringArray(value: unknown): string[] | undefined {
-  return Array.isArray(value) && value.every(isNonEmptyString)
-    ? value.slice()
-    : undefined;
-}
-
-function sanitizeCardDefinitionIds(value: unknown): number[] | undefined {
-  return Array.isArray(value) && value.every(isCardDefinitionId)
-    ? value.slice()
-    : undefined;
 }
 
 function isPlainObjectRecord(value: unknown): value is Record<string, unknown> {
@@ -3198,12 +2845,15 @@ function sanitizeVisibleChoiceRequest(
     playerViewSide === "corp" && choice.side === "corp"
       ? forcedIceRezChoiceIceId(choice.source, playerViewStateVersion)
       : undefined;
-  const forcedServer = forcedIceId === undefined
-    ? undefined
-    : servers.find((server) =>
-        server.ice.some((ice) => ice.instanceId === forcedIceId),
-      );
-  const forcedIce = forcedServer?.ice.find((ice) => ice.instanceId === forcedIceId);
+  const forcedServer =
+    forcedIceId === undefined
+      ? undefined
+      : servers.find((server) =>
+          server.ice.some((ice) => ice.instanceId === forcedIceId),
+        );
+  const forcedIce = forcedServer?.ice.find(
+    (ice) => ice.instanceId === forcedIceId,
+  );
   return {
     choiceId: choice.choiceId,
     side: choice.side,
@@ -3293,7 +2943,11 @@ function sanitizeVisibleChoiceRequest(
         optionKind === "prevent_damage"
       ) {
         const amount = option.metadata?.amount;
-        if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0)
+        if (
+          typeof amount !== "number" ||
+          !Number.isSafeInteger(amount) ||
+          amount <= 0
+        )
           throw new Error("invalid_runner_damage_prevention_amount");
         metadata = { ...metadata, optionKind, amount };
       }
@@ -3301,7 +2955,8 @@ function sanitizeVisibleChoiceRequest(
         playerViewSide === "runner" &&
         choice.side === "runner" &&
         choice.source === "v120.event_modification.interrupt" &&
-        (optionKind === "backup_trashed_programs" || optionKind === "allow_trash")
+        (optionKind === "backup_trashed_programs" ||
+          optionKind === "allow_trash")
       ) {
         if (
           optionKind === "backup_trashed_programs" &&
@@ -3321,7 +2976,12 @@ function sanitizeVisibleChoiceRequest(
         const target = option.metadata?.targetCardInstanceId;
         if (
           !target ||
-          !ownRig.some((card) => card.known && card.type === "program" && card.instanceId === target)
+          !ownRig.some(
+            (card) =>
+              card.known &&
+              card.type === "program" &&
+              card.instanceId === target,
+          )
         )
           throw new Error("invalid_runner_program_backup_target_binding");
         metadata = { ...metadata, optionKind, targetCardInstanceId: target };
@@ -3786,7 +3446,13 @@ const OPTIONAL_REZ_COMPLETE_QUOTE_FIELDS = [
   "rezAndMandatoryContinuationExecutable",
 ] as const;
 
+import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-facts";
+import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
+
 function sanitizeLegalAction(action: LegalAction): LegalAction {
+  const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
+  const maintenancePreparationQuote =
+    validateMaintenancePreparationQuote(action);
   if (action.abilityRef) assertAbilityRefIdentity(action.abilityRef);
   const scoreRecoveryQuote = sanitizeCorpScoreRecoveryQuote(action);
   const payload =
@@ -3795,6 +3461,12 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : undefined;
   return {
     actionId: action.actionId,
+    ...(maintenanceAccessQuote
+      ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }
+      : {}),
+    ...(maintenancePreparationQuote
+      ? { corpMaintenancePreparationQuote: maintenancePreparationQuote }
+      : {}),
     ...sanitizeSubroutineTargets(action),
     ...(scoreRecoveryQuote
       ? { corpScoreRecoveryQuote: scoreRecoveryQuote }
@@ -3872,7 +3544,16 @@ function sanitizeSubroutineTargets(
 }
 
 function sanitizeCost(cost: Cost): Cost {
+  if (
+    cost.maintenanceSourceCardId !== undefined &&
+    (typeof cost.maintenanceSourceCardId !== "string" ||
+      !cost.maintenanceSourceCardId.length)
+  )
+    throw Error("invalid_maintenance_cost_source");
   return {
+    ...(cost.maintenanceSourceCardId !== undefined
+      ? { maintenanceSourceCardId: cost.maintenanceSourceCardId }
+      : {}),
     ...(cost.clicks !== undefined ? { clicks: cost.clicks } : {}),
     ...(cost.credits !== undefined ? { credits: cost.credits } : {}),
   };
@@ -4057,6 +3738,13 @@ function sanitizeLegalActionPayload(
       "Canonical CardSpec capability Action requires an exact payload binding.",
     );
   if (!payload) return {};
+  if (payload.corpEncounterStrengthPreparationQuoteJson !== undefined) {
+    if (typeof payload.corpEncounterStrengthPreparationQuoteJson !== "string")
+      throw new Error("Invalid encounter strength preparation payload.");
+    validateEncounterStrengthPreparationQuote(
+      JSON.parse(payload.corpEncounterStrengthPreparationQuoteJson),
+    );
+  }
   if (
     payload.damageRecipient !== undefined &&
     payload.damageRecipient !== "runner" &&
@@ -4079,7 +3767,8 @@ function sanitizeLegalActionPayload(
         typeof amount === "number" &&
         Number.isSafeInteger(amount) &&
         (key === "accessTrashCostModifier" || amount >= 0)
-      ) result[key] = amount;
+      )
+        result[key] = amount;
     }
   }
   const runSpendingCap = payload.runSpendingCap;
