@@ -414,6 +414,211 @@ class FakeTeam implements AgentAdapter {
     return { result: this.change?.(input, output) ?? output, usage };
   }
 }
+
+async function returnedFourTaskPlan(t: TestContext, withLead = true) {
+  const setup = fixture(t);
+  const { store } = setup;
+  command(store, "start_project");
+  const team = new FakeTeam();
+  for (
+    let i = 0;
+    i < 30 && store.snapshot().setProject!.action !== "planning";
+    i++
+  ) {
+    store.advanceProject();
+    if (store.snapshot().setProject!.action === "planning") break;
+    const claim = store.claim({ fixture: "before-returned-plan" });
+    if (!claim) continue;
+    const output = await team.execute(
+      claim.input,
+      claim.task.sessionId,
+      {
+        session: (id) =>
+          store.updateWorker(
+            claim.task.id,
+            claim.task.attemptToken!,
+            "session",
+            id,
+          ),
+      },
+      new AbortController().signal,
+    );
+    store.finish(claim.task.id, claim.task.attemptToken!, output);
+  }
+  let author = store.claim({ fixture: "returned-plan" })!;
+  assert.equal(author.input.project!.taskKind, "planning");
+  const reason =
+    "Genau vier Aufgaben, volle Kriterien; den vollständigen Plan auf höchstens 8000 Zeichen verdichten.";
+  if (withLead) {
+    store.fail(
+      author.task.id,
+      author.task.attemptToken!,
+      new StudioError(
+        "AGENT_STREAM_ERROR",
+        "Unvollständige erste SDK-Antwort.",
+        502,
+      ),
+    );
+    command(store, "retry", { taskId: author.task.id, leadReason: reason });
+    author = store.claim({ fixture: "returned-plan-lead" })!;
+  }
+  const execute = (claim: NonNullable<ReturnType<StudioStore["claim"]>>) =>
+    team.execute(
+      claim.input,
+      claim.task.sessionId,
+      {
+        session: (id) =>
+          store.updateWorker(
+            claim.task.id,
+            claim.task.attemptToken!,
+            "session",
+            id,
+          ),
+      },
+      new AbortController().signal,
+    );
+  const authored = await execute(author);
+  assert.equal(JSON.parse(authored.result.proposal!.body).plan.tasks.length, 4);
+  store.finish(author.task.id, author.task.attemptToken!, {
+    ...authored,
+    rawResponse: JSON.stringify(authored.result),
+  });
+  const reader = store.claim({ fixture: "independent-plan-return" })!;
+  assert.deepEqual(reader.task.reviewOf, [author.task.id]);
+  const reviewed = await execute(reader);
+  reviewed.result.reviewDecisions[0]!.decision = "changes_requested";
+  reviewed.result.reviewDecisions[0]!.reason = reason;
+  const content = JSON.parse(reviewed.result.proposal!.body);
+  content.planDecisions[0].decision = "return";
+  content.planDecisions[0].reason =
+    "Den vollständigen Plan auf höchstens 8000 Zeichen verdichten.";
+  reviewed.result.proposal!.body = JSON.stringify(content);
+  store.finish(reader.task.id, reader.task.attemptToken!, {
+    ...reviewed,
+    rawResponse: JSON.stringify(reviewed.result),
+  });
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === author.task.id)!.status,
+    "queued",
+  );
+  return { ...setup, author, authored, reader, reason };
+}
+
+test("Planrückgabe T2 → unabhängiger Reader → T3 liefert unveränderte vier Originalaufgaben und historischen Zuschnitt", async (t) => {
+  const { store, author, authored, reader, reason } =
+    await returnedFourTaskPlan(t);
+  const originals = store.db
+    .prepare("SELECT * FROM inputs UNION ALL SELECT * FROM outputs")
+    .all();
+  const next = store.claim({ fixture: "plan-rework" })!;
+  assert.equal(next.task.id, author.task.id);
+  assert.equal(next.task.attempt, 3);
+  assert.equal(next.task.sessionId, null);
+  assert.equal(next.input.leadRetry, undefined);
+  assert.equal(next.input.returnedPlan!.authority, "historical_context_only");
+  assert.equal(
+    next.input.returnedPlan!.planBody,
+    authored.result.proposal!.body,
+  );
+  assert.equal(
+    JSON.parse(next.input.returnedPlan!.planBody).plan.tasks.length,
+    4,
+  );
+  assert.equal(next.input.returnedPlan!.historicalLeadReason, reason);
+  assert.equal(next.input.returnedPlan!.source.taskId, author.task.id);
+  assert.equal(next.input.returnedPlan!.source.attempt, 2);
+  assert.equal(
+    next.input.returnedPlan!.source.inputHash,
+    author.input.task.inputHash,
+  );
+  assert.equal(next.input.returnedPlan!.source.reviewerTaskId, reader.task.id);
+  assert.equal(
+    next.input.returnedPlan!.source.reviewerInputHash,
+    reader.input.task.inputHash,
+  );
+  assert.match(next.input.feedback!, /8000/);
+  assert.equal(
+    next.input.feedback,
+    "Den vollständigen Plan auf höchstens 8000 Zeichen verdichten.",
+  );
+  assert.deepEqual(
+    store.db
+      .prepare(
+        "SELECT * FROM inputs WHERE NOT(taskId=? AND attempt=3) UNION ALL SELECT * FROM outputs",
+      )
+      .all(author.task.id),
+    originals,
+  );
+});
+
+test("Planrückgabe ohne frühere Leitungsentscheidung erfindet keinen historischen Auftrag", async (t) => {
+  const { store, author, authored } = await returnedFourTaskPlan(t, false);
+  const next = store.claim({ fixture: "ordinary-plan-return" })!;
+  assert.equal(next.task.attempt, 2);
+  assert.equal(next.task.id, author.task.id);
+  assert.equal(next.input.returnedPlan!.historicalLeadReason, null);
+  assert.equal(
+    next.input.returnedPlan!.planBody,
+    authored.result.proposal!.body,
+  );
+  assert.equal(next.input.leadRetry, undefined);
+});
+
+for (const corruption of [
+  "anderer Task",
+  "anderer Versuch",
+  "verändertes Ergebnis",
+  "fehlendes Ergebnis",
+  "Reader-Sitzung",
+] as const)
+  test(`Planrückgabe sperrt ${corruption} vor neuer Vergabe`, async (t) => {
+    const { store, author, reader } = await returnedFourTaskPlan(t);
+    if (corruption === "anderer Task" || corruption === "anderer Versuch") {
+      const row = store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=2")
+        .get(author.task.id) as { value: string };
+      const input = JSON.parse(row.value);
+      if (corruption === "anderer Task") input.task.id = randomUUID();
+      else input.task.attempt = 1;
+      store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=2")
+        .run(JSON.stringify(input), author.task.id);
+    } else if (corruption === "verändertes Ergebnis") {
+      const row = store.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=2")
+        .get(author.task.id) as { value: string };
+      const output = JSON.parse(row.value);
+      output.result.proposal.body += " ";
+      output.rawResponse = JSON.stringify(output.result);
+      store.db
+        .prepare("UPDATE outputs SET value=? WHERE taskId=? AND attempt=2")
+        .run(JSON.stringify(output), author.task.id);
+    } else if (corruption === "fehlendes Ergebnis") {
+      store.db
+        .prepare("DELETE FROM outputs WHERE taskId=? AND attempt=2")
+        .run(author.task.id);
+    } else {
+      const state = store.readMeta<any>("state")!;
+      state.tasks.find(
+        (task: { id: string }) => task.id === reader.task.id,
+      ).sessionId = randomUUID();
+      store.writeMeta("state", state);
+    }
+    assert.throws(() => store.claim({ fixture: "corrupted-plan-return" }), {
+      code: "PLAN_REWORK_SOURCE_INVALID",
+    });
+    assert.equal(
+      store.snapshot().tasks.find((task) => task.id === author.task.id)!
+        .attempt,
+      2,
+    );
+    assert.equal(
+      store.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=3")
+        .get(author.task.id),
+      undefined,
+    );
+  });
 async function settle(controller: StudioController) {
   for (let i = 0; i < 60 && controller.active.size; i++)
     await new Promise((resolve) => setTimeout(resolve, 1));

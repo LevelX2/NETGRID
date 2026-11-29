@@ -18,6 +18,7 @@ import type {
   UsageCoverage,
   StoredResultEvidence,
   LeadRetryDirective,
+  ReturnedPlanSource,
 } from "./contracts.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import { WorkerFailure } from "./adapter.ts";
@@ -805,6 +806,169 @@ export class StudioStore {
       resultHash: hash(JSON.stringify(saved.result)),
       rawResponse,
     };
+  }
+  /** The last independent return is an input source, not a new retry grant. */
+  returnedPlanSource(state: State, task: Task): ReturnedPlanSource | undefined {
+    if (
+      task.roleId !== "coordinator" ||
+      task.workflow?.kind !== "planning" ||
+      task.attempt === 0 ||
+      !task.reviewFeedback
+    )
+      return undefined;
+    const invalid = () =>
+      new StudioError(
+        "PLAN_REWORK_SOURCE_INVALID",
+        "Die zurückgegebene Planvorlage besitzt keine unveränderte Original-, Ergebnis- und unabhängige Rückgabebindung.",
+        409,
+      );
+    const check = (value: unknown) => {
+      if (!value) throw invalid();
+    };
+    try {
+      const row = this.db
+        .prepare(
+          "SELECT taskId,attempt,value FROM outputs WHERE taskId=? AND attempt=?",
+        )
+        .get(task.id, task.attempt) as
+        | { taskId: string; attempt: number; value: string }
+        | undefined;
+      check(row);
+      const saved = JSON.parse(row!.value) as WorkerOutput;
+      // A failed SDK turn has no completed plan to revise. Its explicit
+      // recovery remains governed by the ordinary retry/leadRetry contract.
+      if (!saved.result) {
+        check(!task.acceptance);
+        return undefined;
+      }
+      check(
+        row!.taskId === task.id &&
+          row!.attempt === task.attempt &&
+          task.acceptance &&
+          task.acceptance.decision !== "blocked" &&
+          this.loadedRoleIsCurrent(task),
+      );
+      const originalInput = (entry: Task): AgentInput => {
+        const stored = this.db
+          .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+          .get(entry.id, entry.attempt) as { value: string } | undefined;
+        check(stored);
+        const input = JSON.parse(stored!.value) as AgentInput;
+        check(
+          input.task.id === entry.id &&
+            input.task.attempt === entry.attempt &&
+            input.task.inputHash === entry.inputHash &&
+            input.task.objective === entry.objective &&
+            input.role === entry.roleId &&
+            input.project?.project.id === task.workflow!.projectId &&
+            isDeepStrictEqual(input.task.reviewOf, entry.reviewOf) &&
+            Array.isArray(input.dependencies) &&
+            isDeepStrictEqual(
+              input.dependencies.map((dep: { id: string }) => dep.id).sort(),
+              [...entry.dependsOn].sort(),
+            ) &&
+            hash(
+              JSON.stringify({
+                ...input,
+                task: { ...input.task, inputHash: "" },
+              }),
+            ) === entry.inputHash &&
+            input.instructions ===
+              state.roles.find((role) => role.id === entry.roleId)
+                ?.instructions &&
+            this.loadedRoleIsCurrent(entry) &&
+            this.runtimeSourceRevisionsEquivalent(
+              entry.sourceRevision,
+              state.sourceRevision,
+            ),
+        );
+        return input;
+      };
+      const original = originalInput(task);
+      check(original.project?.taskKind === "planning");
+      const evidence = this.storedResultEvidence(task, saved.result);
+      const plan = workPlanEnvelope(saved.result);
+      const assessment = assessProjectPlan(plan, original.project!.planning);
+      const acceptance = task.acceptance!;
+      const reviewer = this.findTask(state, acceptance.reviewerTaskId);
+      check(
+        reviewer.roleId === "review-acceptance" &&
+          reviewer.status === "submitted" &&
+          reviewer.sessionId &&
+          reviewer.sessionId === acceptance.reviewerSessionId &&
+          reviewer.roleId === acceptance.reviewerRoleId &&
+          this.sourceRevisionIsCurrent(reviewer, state.sourceRevision),
+      );
+      this.storedResultEvidence(reviewer, reviewer.result);
+      const readerInput = originalInput(reviewer);
+      const delivered = (
+        readerInput.dependencies as {
+          id: string;
+          result: Task["result"];
+          resultEvidence?: StoredResultEvidence;
+        }[]
+      ).find((dep) => dep.id === task.id);
+      check(
+        reviewer.reviewOf.includes(task.id) &&
+          delivered &&
+          isDeepStrictEqual(delivered.result, saved.result) &&
+          isDeepStrictEqual(delivered.resultEvidence, evidence) &&
+          JSON.stringify(
+            resolveReviewEvidence(
+              readerInput as unknown as Record<string, unknown>,
+              readerInput.reviewEvidence!,
+              task.id,
+            ),
+          ) === JSON.stringify(original),
+      );
+      const performance = reviewer.result!.reviewDecisions.filter(
+        (decision) => decision.taskId === task.id,
+      );
+      const decisions = contentEnvelope(reviewer.result!);
+      const returned = decisions.planDecisions.filter(
+        (decision) => decision.taskId === task.id,
+      );
+      check(
+        performance.length === 1 &&
+          performance[0]!.inputHash === task.inputHash &&
+          performance[0]!.decision === acceptance.decision &&
+          performance[0]!.reason === acceptance.reason &&
+          returned.length === 1 &&
+          returned[0]!.inputHash === task.inputHash &&
+          returned[0]!.planHash === assessment.planHash &&
+          returned[0]!.decision === "return" &&
+          returned[0]!.reason === task.reviewFeedback,
+      );
+      const lead = original.leadRetry;
+      if (lead)
+        check(
+          lead.kind === "explicit_lead_retry" &&
+            lead.taskId === task.id &&
+            lead.to.attempt === task.attempt &&
+            lead.from.attempt === task.attempt - 1 &&
+            typeof lead.reason === "string" &&
+            lead.reason.trim().length > 0,
+        );
+      return {
+        kind: "exact_returned_work_plan",
+        source: {
+          taskId: task.id,
+          attempt: task.attempt,
+          inputHash: task.inputHash,
+          outputHash: hash(row!.value),
+          resultHash: evidence.resultHash,
+          planHash: assessment.planHash,
+          reviewerSessionId: reviewer.sessionId!,
+          reviewerTaskId: reviewer.id,
+          reviewerInputHash: reviewer.inputHash,
+        },
+        planBody: saved.result.proposal!.body,
+        historicalLeadReason: lead?.reason ?? null,
+        authority: "historical_context_only",
+      };
+    } catch {
+      throw invalid();
+    }
   }
   projectHeads(workflow: ProjectWorkflow): ArtifactRevision[] {
     return Object.entries(
@@ -5503,6 +5667,7 @@ export class StudioStore {
         this.event("task.stale", task.id, task.error.message);
         return null;
       }
+      const returnedPlan = this.returnedPlanSource(state, task);
       task.attempt++;
       // No historical attempt exists for a preserved queued first assignment.
       task.sourceRevision = state.sourceRevision;
@@ -5601,6 +5766,7 @@ export class StudioStore {
         },
         feedback: task.reviewFeedback,
         ...(leadRetry ? { leadRetry: structuredClone(leadRetry) } : {}),
+        ...(returnedPlan ? { returnedPlan } : {}),
         role: role.id,
         instructions: role.instructions,
         card:

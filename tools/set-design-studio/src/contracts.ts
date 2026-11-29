@@ -62,6 +62,24 @@ export type StoredResultEvidence = {
     | { status: "recorded_and_matches"; hash: string }
     | { status: "not_recorded" };
 };
+/** Immutable material for an ordinary author correction, never retry authority. */
+export type ReturnedPlanSource = {
+  kind: "exact_returned_work_plan";
+  source: {
+    taskId: string;
+    attempt: number;
+    inputHash: string;
+    outputHash: string;
+    resultHash: string;
+    planHash: string;
+    reviewerSessionId: string;
+    reviewerTaskId: string;
+    reviewerInputHash: string;
+  };
+  planBody: string;
+  historicalLeadReason: string | null;
+  authority: "historical_context_only";
+};
 /** One explicit Studio-lead decision for exactly one subsequent assignment. */
 export type LeadRetryDirective = {
   readonly kind: "explicit_lead_retry";

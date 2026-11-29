@@ -826,3 +826,13 @@ Originalfehler, Inputs und Outputs bleiben erhalten; es gibt weder eine
 Ergebnisannahme noch einen Retry dieses ersetzten Zweigs. Fehlende oder
 geänderte Belege sowie Fehler des tatsächlich geplanten Pflichtprüfers
 bleiben geschlossen gesperrt.
+
+Ein unabhängig zurückgegebener Koordinatorplan wird bei der normalen
+Überarbeitung als `returnedPlan` aus dem unveränderten SQL-Original erneut
+bereitgestellt. Task, Versuch, Input- und Ergebnishash sowie die tatsächliche
+unabhängige Leistungs- und Planrückgabe müssen übereinstimmen. Die frühere
+Leitungsbegründung ist ausschließlich historischer Auftragskontext;
+aktuelles `feedback` bleibt getrennt und es entsteht keine neue
+Retryfreigabe. Fehlende oder veränderte Originale sperren vor der nächsten
+Vergabe. Decoderhinweise im SDK-Prompt folgen den tatsächlich enthaltenen
+Transportblöcken, unabhängig von der Rolle; die Inhalte bleiben vollständig.
