@@ -33,11 +33,16 @@ Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 | 419        | Netwatch Operations Office     | [Netwatch-Einsatzzentrale](rendered/full/onr_v1_207_netwatch-operations-office.png)        | 5 / 2                |
 | 420        | On-Call Solo Team              | [Solo-Einsatzteam](rendered/full/onr_v1_208_on-call-solo-team.png)                         | 4 / 3                |
 | 421        | Political Coup                 | [Politischer Putsch](rendered/full/onr_v1_209_political-coup.png)                          | 4 / 2                |
+| 422        | Political Overthrow            | [Politischer Umsturz](rendered/full/onr_v1_210_political-overthrow.png)                    | 9 / 6                |
+| 423        | Polymer Breakthrough           | [Polymer-Durchbruch](rendered/full/onr_v1_211_polymer-breakthrough.png)                    | 6 / 3                |
 | 424        | Priority Requisition           | [Priorisierte Anforderung](rendered/full/onr_v1_212_priority-requisition.png)              | 5 / 3                |
+| 425        | Private Cybernet Police        | [Private Cybernet-Polizei](rendered/full/onr_v1_213_private-cybernet-police.png)           | 7 / 2                |
 | 426        | Project Babylon                | [Projekt Babylon](rendered/full/onr_v1_214_project-babylon.png)                            | 3 / 1                |
+| 427        | Security Net Optimization      | [Sicherheitsnetz-Optimierung](rendered/full/onr_v1_215_security-net-optimization.png)      | 5 / 3                |
+| 428        | Security Purge                 | [Sicherheitssäuberung](rendered/full/onr_v1_216_security-purge.png)                        | 3 / 2                |
 | 432        | Tycho Extension                | [Tycho-Erweiterung](rendered/full/onr_v1_220_tycho-extension.png)                          | 4 / 4                |
 
-Die fünfundzwanzig deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
+Die dreißig deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
 lokale Titelkollisionen geprüft. Ihre vollständigen deutschen Texte stehen als
 `text.localizations.de` in den jeweiligen Originalset-CardSpecs. Bildmanifest
 und deutscher Tooltipkatalog enthalten denselben Wortlaut. Originaltitel und
@@ -96,7 +101,19 @@ Politischer Putsch lädt beim Werten zwölf Credits und entnimmt für eine Aktio
 drei Credits oder den kleineren Rest; ein positiver Vorrat ist Voraussetzung.
 Die Namen und die knappen Regeltexte bleiben auf denselben Originalwerten.
 
-`frameId: maintenance-window-agenda-v1` wählt für diese fünfundzwanzig Karten den
+Politischer Umsturz, Polymer-Durchbruch, Private Cybernet-Polizei,
+Sicherheitsnetz-Optimierung und Sicherheitssäuberung behalten die geprüften
+Namen. Politischer Umsturz hat wie im Original neun Entwicklungsbedarf und
+sechs Agendapunkte; eine Aktion liefert drei Credits. Polymer-Durchbruch
+gibt zu jedem eigenen Zugbeginn einen Credit. Die private Cybernet-Polizei
+startet für eine Aktion einen Trace 5 und gibt bei Erfolg einen Tag.
+Die Sicherheitsnetz-Optimierung bindet beim Werten ein Datenfort; alles dort
+installierte ICE hat einen Stärkepunkt mehr. Sicherheitssäuberung zeigt beim
+Werten die obersten drei R&D-Karten, installiert und rezzt alle gezeigten ICE
+kostenlos und trasht die übrigen gezeigten Karten. Trashen und Abwerfen
+bleiben dabei unterschiedliche Regelhandlungen.
+
+`frameId: maintenance-window-agenda-v1` wählt für diese dreißig Karten den
 gemeinsamen eigenen Rahmen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Eine breite gemusterte
 kobaltblaue Platte umschließt das opake helle Textfenster. Der erhöhte Ansatz
@@ -105,7 +122,7 @@ Die Form greift die allgemeine Lesestruktur der privat vorhandenen
 Originalagenda auf; Textur und Rahmen sind eigene Vektorgeometrie. Die fünf
 Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
-Die übrigen acht Originalset-Agenden behalten ihren älteren blauen
+Die übrigen drei Originalset-Agenden behalten ihren älteren blauen
 `project-frame-v1` mit Draft-Übersetzung. Dessen Begriffe wie „Gridmark“ und
 „aktivieren“ sind kein Maßstab für weitere Tranchen. Neue Bildtexte erhalten
 ausdrückliche Wertungszeitpunkte und verwenden Credits, rezzen,
@@ -142,13 +159,13 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die fünfundzwanzig neu gesetzten
+Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die dreißig neu gesetzten
 Fassungen und Wartungsfenster 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
 `node scripts/check-card-asset-retention.mjs` prüft die 33 Bildbindungen.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
-fünfundzwanzig kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
+dreißig kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
