@@ -8771,27 +8771,8 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .archivesDualStack {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 10px;
   width: fit-content;
   max-width: 100%;
-}
-
-.archivesPile {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: stretch;
-  width: fit-content;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.archivesPileBody {
-  width: fit-content;
-  max-width: 100%;
-  min-width: 0;
 }
 
 .archiveEmptyPlaceholder {
@@ -9396,21 +9377,15 @@ section[data-testid="legal-actions"].cueHighlight {
   cursor: pointer;
 }
 
-.archivesToggleColumn {
-  align-self: flex-start;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  margin: 2px -4px 0 -4px;
-  z-index: 44;
+.archivesFacedownStart {
+  position: relative;
+  width: var(--archive-card-width);
 }
 
-.archivesInlineToggle {
-  display: flex;
-  justify-content: flex-start;
-  height: 0;
-  overflow: visible;
-  position: relative;
+.archivesFacedownStart > .archivesViewToggle {
+  position: absolute;
+  bottom: 4px;
+  left: 2px;
   z-index: 44;
 }
 
