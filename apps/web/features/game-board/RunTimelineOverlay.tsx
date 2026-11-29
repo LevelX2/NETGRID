@@ -432,7 +432,7 @@ export function RunTimelineOverlay({
               return (
                 <OverflowAwareActionButton
                   action={action}
-                  className="button primary actionButton runActionButton"
+                  className="button primary actionButton runActionButton otherServer"
                   key={action.actionId}
                   label={runAwareActionButtonLabel(
                     view,
