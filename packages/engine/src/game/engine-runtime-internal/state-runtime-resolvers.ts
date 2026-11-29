@@ -71,7 +71,10 @@ import {
   runnerProgramInstallOptionalCreditSourceIds,
   type RunnerInstallCreditSpendResult,
 } from "../install/runner-program-install-payment";
-import { hiddenRunnerResourceSlotId, isConcealedRunnerResource } from "../view/card-view";
+import {
+  hiddenRunnerResourceSlotId,
+  isConcealedRunnerResource,
+} from "../view/card-view";
 import { publicServerLabel } from "../view/server-view";
 import type {
   AutomaticEffectCollector,
@@ -227,7 +230,11 @@ export function createStateRuntimeResolvers(
       damageType: "meat",
       amount: continuation.damageAmount,
       source: `trace_success:${continuation.sourceDefinitionId}`,
-      randomSource: ["c", continuation.sourceDefinitionId, continuation.sourceCardInstanceId],
+      randomSource: [
+        "c",
+        continuation.sourceDefinitionId,
+        continuation.sourceCardInstanceId,
+      ],
     });
     event.payload = { ...event.payload, cannotBePrevented: true };
     if (openDamageResolutionWindow(state, event, legalAction)) return;
@@ -1369,7 +1376,7 @@ export function createStateRuntimeResolvers(
       const definition = definitionFor(state, cardId);
       const restrictedSource =
         restrictedHostedCreditSourceForDefinition(definition);
-      if (restrictedSource) {
+      if (restrictedSource?.refresh) {
         if (
           restrictedSource.counterType !== "bit" ||
           restrictedSource.refresh.timing !== "start_of_runner_turn" ||

@@ -1826,6 +1826,49 @@ nur die Option des aktuellen Defense-Executors; fehlende Bindungen scheitern
 geschlossen. Paarung 475, Kontrolllauf 11, G37 D224 belegt den Reserveverlust
 durch Puzzle trotz bereits gerezzter Imperial Guard vor dem terminalen Lab-Score.
 
+Endliche gehostete ICE-Rezcredits bleiben Zweckmittel. Die aktuelle
+`corpIceRezPaymentQuote` bindet Normalpreis, Ziel, Fort, StateVersion sowie jede
+aktive Quelle mit ihrem tatsächlichen Restbestand. Defense ordnet diesem
+konkreten Rez höchstens dessen Creditpreis zu: installierte, angreifbare
+Vorräte vor gewerteten Vorräten, anschließend technische Gleichstandsordnung.
+Der Rest kommt aus dem normalen Creditpool. Es gibt weder eine Auszahlung noch
+eine Erhöhung allgemeiner Liquidität. Agendapunkte, Installationen,
+Entwicklungen, Operationspreise, Traces und Encounter-Aktivierungen behalten
+ihre eigenen Kosten. Score- und Centralreserven werden gegen den tatsächlich
+verbleibenden normalen Pool geprüft; dieselben Zweckcredits werden nicht
+nochmals für eine weitere ICE reserviert.
+
+Die Engine hält den gewählten Rez vor Zahlung und Offenlegung für eine
+Quellen-/Mengen-Choice an. Menschen dürfen auch null beziehungsweise beliebige
+zulässige Teilbeträge wählen. Die KI bindet die Aufteilung im bestehenden
+Defense-Plan; der Choice-Resolver übernimmt ausschließlich dessen aktuellen
+Step, Route und Executor. Die erste Aktion zahlt noch keinen Rezpreis; bei
+einer Operation bleiben ihr bereits bezahlter Klick und Spielpreis bestehen.
+Erst die erneut validierte Fortsetzung bezahlt den normalen Rest, verbraucht
+die gewählten Vorräte, führt gegebenenfalls deren Leertrashing aus und rezzt
+die ICE. An dieser Engine-Grenze endet die Restzugprojektion. Eine unbekannte
+spätere Runprojektion entfernt keine aktuellen Zahlungsfakten und begründet
+keinen garantierten künftigen Schutz.
+
+Der Rez einer endlichen Vorratsquelle benötigt einen konkret gebundenen
+aktuellen Finanzierungszweck an einer bereits installierten ICE mit aktuellem
+Preis und nachweisbarer Funktion. Die normalen Score-Reserven bleiben bindend.
+Fehlt bei vollständig bekannten Fakten ein solcher Bedarf, ist nur dieser
+gegenwärtige Vorbereitungskopf zurückgestellt; der spätere Vorrats- und
+Schutzwert bleibt unbekannt. Fehlende Preis-/Funktionsfakten sind kein
+Nachweis eines nutzlosen Empfängers.
+
+Der Aufbau einer solchen Quelle aus HQ verwendet denselben bestehenden
+Defense-Bedarf mit exakter ICE-, Preis- und StateVersion-Bindung. Die Engine
+quotiert den aktuellen Installationspreis und den anschließenden normalen
+Quellen-Rez getrennt; eine geschlossene Lifecycle-Familie verhindert dabei
+unmodellierte Installationsfolgen. Ein nicht bezahlbarer Aufbau besitzt
+ausdrücklich keinen verfügbaren Nachher-Pool (`null`). Nach jedem wirklichen
+Schritt werden Bedarf, Quellenort und Preise aus dem neuen Zustand geprüft.
+Die Vorbereitung zahlt keine ICE-Aktivierungen und verspricht keinen späteren
+Denial; dafür gelten weiterhin der normale Pool und die bekannten
+Funktionsgrenzen.
+
 Ein positiver, exakt belegter Breakpreis darf auch unter dem Rezpreis liegen;
 der erste Run muss den Rez nicht allein amortisieren. Nur temporäre
 Rez-Aktionen behalten den bisherigen Vergleich für einen einzelnen Run.

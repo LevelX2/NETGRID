@@ -6,7 +6,7 @@ export type RezActionExecutionHost = {
       cardId: CardInstanceId,
       rootRez: boolean,
       legalAction: LegalAction,
-    ) => void;
+    ) => boolean;
     expireScoredAgendaInstallRezCreditAbilities: () => void;
   };
   run: {
@@ -40,13 +40,13 @@ function executeRezIceAction(
   host: RezActionExecutionHost,
   legalAction: LegalAction,
 ): void {
-  host.rez.executeRezCard(
+  const complete = host.rez.executeRezCard(
     String(legalAction.payload?.cardId) as CardInstanceId,
     legalAction.payload?.rootRez === true ||
       legalAction.payload?.assetRez === true,
     legalAction,
   );
-  host.rez.expireScoredAgendaInstallRezCreditAbilities();
+  if (complete) host.rez.expireScoredAgendaInstallRezCreditAbilities();
 }
 
 function executeDeclineRezAction(

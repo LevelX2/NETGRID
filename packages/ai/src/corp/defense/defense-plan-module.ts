@@ -1,4 +1,10 @@
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
+import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
+import {
+  corpIceRezReservePreparationAssessment,
+  corpIceRezReserveSupportSignals,
+} from "./ice-rez-reserve-preparation";
+import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
 import {
   maintenanceCurrentDomainFacts,
@@ -17,7 +23,10 @@ import {
   proposal,
   state,
 } from "../../plans/corp-core-module-support";
-import { DefenseState } from "../../plans/corp-core-plan-contracts";
+import {
+  DefenseState,
+  type CorpCorePlanDomain,
+} from "../../plans/corp-core-plan-contracts";
 import {
   CorpDefenseSignal,
   CorpGenericDefenseSignal,
@@ -473,6 +482,55 @@ function defenseCandidates(
       .map((candidate) => ({ candidate, stepValue: 1 }));
   }
   if (signal.phase === "fund_rez_reserve") return [];
+  if (signal.iceRezReserveSourceSupport) {
+    const facts = context.domain as
+      | Partial<Pick<CorpCorePlanDomain, "scoreProjects" | "defenseNeeds">>
+      | undefined;
+    if (
+      !facts ||
+      !Array.isArray(facts.scoreProjects) ||
+      !Array.isArray(facts.defenseNeeds)
+    )
+      throw new PlanResolutionFailure("missing_plan_module_coverage", {
+        side: context.input.side,
+        stateVersion: context.input.playerView.stateVersion,
+        timingPoint: context.input.playerView.timingPoint,
+        legalActionTypes: context.input.legalActions.map((a) => a.type),
+        owner: "plan_module",
+        removalCondition:
+          "Provide actual current Score reserves and Defense needs before materializing finite ICE-rez reserve support.",
+      });
+    const current = corpIceRezReserveSupportSignals(
+      context.input,
+      context.actionCandidates,
+      facts.scoreProjects,
+      facts.defenseNeeds,
+    ).find((s) => s.defenseId === signal.defenseId);
+    if (
+      !current ||
+      JSON.stringify(current.iceRezReserveSourceSupport) !==
+        JSON.stringify(signal.iceRezReserveSourceSupport)
+    )
+      return [];
+    return context.actionCandidates
+      .filter((c) => current.actionIds?.includes(c.actionId))
+      .map((candidate) => ({ candidate, stepValue: 1 }));
+  }
+  if (signal.phase === "resolve_ice_rez_payment") {
+    const current = corpIceRezPaymentChoiceSignal(
+      context.input,
+      context.actionCandidates,
+    );
+    if (
+      !current ||
+      JSON.stringify(current.choiceResolution) !==
+        JSON.stringify(signal.choiceResolution)
+    )
+      return [];
+    return context.actionCandidates
+      .filter((c) => current.actionIds?.includes(c.actionId))
+      .map((candidate) => ({ candidate, stepValue: 1 }));
+  }
   if (signal.phase === "recover_exposed_agenda") {
     return context.actionCandidates
       .filter((candidate) => {
@@ -2085,6 +2143,44 @@ export function corpDefenseActionDispositions(
     .filter((signal) => isDefensePlacementPhase(signal.phase));
   const byActionId = new Map<string, CorpDefenseActionDisposition>();
   for (const candidate of context.actionCandidates) {
+    const sourceAction = context.input.legalActions.find(
+      (a) => a.actionId === candidate.actionId,
+    );
+    const quotedSource =
+      sourceAction && validateCorpIceRezReservePreparation(sourceAction);
+    const sourceServer = context.input.playerView.servers.find((s) =>
+      s.root.some((c) => c.instanceId === candidate.sourceCardInstanceId),
+    );
+    const reservePreparation =
+      (quotedSource || sourceServer) &&
+      corpIceRezReservePreparationAssessment(
+        context.input,
+        candidate,
+        quotedSource?.sourceServerId ?? sourceServer!.id,
+      );
+    if (
+      quotedSource?.context === "install_then_rez" &&
+      !validSignals.some(
+        (s) =>
+          s.kind === "generic" &&
+          s.iceRezReserveSourceSupport &&
+          s.actionIds?.includes(candidate.actionId),
+      )
+    ) {
+      byActionId.set(candidate.actionId, {
+        actionId: candidate.actionId,
+        evidenceCode:
+          "corp_ice_rez_reserve_install_has_no_bound_current_defense_need_future_unknown",
+      });
+      continue;
+    }
+    if (reservePreparation?.productive === false) {
+      byActionId.set(candidate.actionId, {
+        actionId: candidate.actionId,
+        evidenceCode: reservePreparation.evidenceCode,
+      });
+      continue;
+    }
     const emptyRezTargetEvidence =
       corpIceRezSupportEmptyTargetDispositionEvidence(context.input, candidate);
     if (emptyRezTargetEvidence) {

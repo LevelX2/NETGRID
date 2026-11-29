@@ -446,9 +446,14 @@ export function createHiddenZoneNonSearchRuntime(
       if (!rezAction)
         throw new Error("Die gewählte Rez-Option ist nicht mehr legal.");
       const rezCost = rezAction.costs[0]?.credits ?? 0;
+      legalAction.payload = {
+        ...legalAction.payload,
+        corpIceRezOriginChoiceSource: choice.source,
+      };
       delete state.pendingChoice;
       executeRezCard(deps.rezCardHost(state), targetIceId, false, rezAction, {
         runContinuation: "none",
+        originAction: legalAction,
       });
       const rezPayload = { ...(rezAction.payload ?? {}) };
       delete rezPayload.forcedRezOrTrashEffect;

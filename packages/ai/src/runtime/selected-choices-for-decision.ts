@@ -3,6 +3,7 @@ import {
   validOptionalCardDefinitionIds,
 } from "../card-definition-id-input";
 import { isCardDefinitionId, traceCorpPaymentBalance } from "@netgrid/shared";
+import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
 import {
   isRunnerProgramTrashBackupWindow,
@@ -566,6 +567,12 @@ export function selectedChoicesForDecision(
   }
   currentPortfolio ??= residentPlanPortfolioSnapshot(input);
   const selectableOptions = selectableChoiceOptions(choice.options);
+  if (choice.source === "corp.ice_rez_payment")
+    return selectedDefenseIceRezPayment(
+      input,
+      action,
+      currentPortfolio ?? residentPlanPortfolioSnapshot(input),
+    );
   const resolved = (
     selectedOptionIds: readonly string[],
     resolverId: string,

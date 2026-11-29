@@ -1,6 +1,10 @@
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
 import { currentRunnerProgramSwapInstallProjection } from "../actions/runner-program-swap-facts";
 import { currentPreEncounterInstallFacts } from "../actions/pre-encounter-install-facts";
+import {
+  currentDefenseIceRezPayment,
+  currentDefenseIceRezPaymentChoice,
+} from "../corp/defense/ice-rez-payment-current";
 import type { AiDecisionInput, Side, VisibleCard } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
@@ -170,6 +174,13 @@ export function boundCurrentStepProjection(
     !input.legalActions.some(
       (a) =>
         a.actionId === candidate.actionId &&
+        (a.corpIceRezPaymentQuote !== undefined ||
+          (a.type === "resolve_choice" &&
+            input.playerView.pendingChoice?.corpIceRezPayment !== undefined)),
+    ) &&
+    !input.legalActions.some(
+      (a) =>
+        a.actionId === candidate.actionId &&
         a.runnerMaintenanceHandRepairQuote !== undefined,
     ) &&
     !input.legalActions.some(
@@ -254,6 +265,34 @@ export function boundCurrentStepProjection(
         liquidCreditCost: q.cost.credits,
         boundaryKind: "engine_continuation",
         handCapacityDelta: q.handLimitAfter - q.handLimitBefore,
+      };
+  }
+  if (
+    input.side === "corp" &&
+    action.corpIceRezPaymentQuote !== undefined &&
+    extras.length === 0
+  ) {
+    const payment = currentDefenseIceRezPayment(input, action);
+    if (payment)
+      return {
+        liquidCreditCost:
+          action.type === "play_operation"
+            ? action.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
+            : 0,
+        boundaryKind: "engine_continuation",
+      };
+  }
+  if (
+    input.side === "corp" &&
+    action.type === "resolve_choice" &&
+    input.playerView.pendingChoice?.corpIceRezPayment !== undefined &&
+    extras.length === 0
+  ) {
+    const payment = currentDefenseIceRezPaymentChoice(input);
+    if (payment)
+      return {
+        liquidCreditCost: payment.regularCredits,
+        boundaryKind: "engine_continuation",
       };
   }
   if (

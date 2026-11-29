@@ -9779,14 +9779,14 @@ function appendClosedHardwareEffects(
     : [engine.restrictedHostedCreditSource])
     for (const use of source.usableFor)
       effects.push({
-        kind: "recurring_economy",
-        scope: "runner",
+        kind: source.refresh ? "recurring_economy" : "economy",
+        scope: source.refresh ? "runner" : "corp",
         timing: "persistent",
         resource: "credits",
         target: restrictedHostedCreditTarget(use),
-        amount: source.capacity,
+        ...(source.refresh ? { amount: source.capacity } : { finite: true }),
         economyMode: "restricted_credit",
-        repeatable: true,
+        repeatable: source.refresh !== undefined,
       });
   for (const source of engine.tagPreventionSources ?? [])
     if (source.cost.kind === "credit_and_forgo_next_action")
@@ -9882,6 +9882,8 @@ function restrictedHostedCreditTarget(
       return "tag_clear";
     case "play_events":
       return "play_events";
+    case "rez_ice":
+      return "ice_rez";
   }
 }
 

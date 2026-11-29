@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:409358a4693d1d80"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:e3754271ad0b550d"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -49,7 +49,8 @@
     595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609,
     610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 622, 624, 625, 626,
     627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
-    642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655
+    642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
+    657
   ],
   "cards": [
     {
@@ -52314,6 +52315,139 @@
           "modifiers",
           "rez_ice",
           "subtype_wall"
+        ]
+      }
+    },
+    {
+      "cardId": 656,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:c7003e4b2fe6ff5f",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:427931bfe9f422f3",
+      "hint": {
+        "cardId": 656,
+        "side": "corp",
+        "cardType": "agenda",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["agenda", "score_plan", "agenda_2pt"],
+        "planRoles": ["build_scoring_remote", "score_next_turn"],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "persistent",
+            "resource": "credits",
+            "target": "ice_rez",
+            "finite": true,
+            "economyMode": "restricted_credit",
+            "repeatable": false
+          },
+          {
+            "kind": "finite_economy_pool",
+            "scope": "corp",
+            "timing": "when_scored",
+            "resource": "credits",
+            "target": "economy.hosted_credit_bank",
+            "amount": 5,
+            "amountKind": "fixed",
+            "economyMode": "fixed_pool",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.recurring",
+          "economy.finite_pool",
+          "economy.hosted_credit_bank",
+          "economy.temporary_resource_bank"
+        ],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect:finite_economy_pool",
+          "effect_scope:corp",
+          "effect_timing:persistent",
+          "effect_timing:when_scored"
+        ],
+        "riskTags": ["hidden_until_score_or_access", "restricted_credits"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "hosted_counters",
+          "restricted_credit_pool",
+          "score_agenda"
+        ]
+      }
+    },
+    {
+      "cardId": 657,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:7a2bfc332308b42f",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:cf34ce69056b46a5",
+      "hint": {
+        "cardId": 657,
+        "side": "corp",
+        "cardType": "asset",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["asset", "unique"],
+        "planRoles": ["defend_servers"],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "economy",
+            "scope": "corp",
+            "timing": "persistent",
+            "resource": "credits",
+            "target": "ice_rez",
+            "finite": true,
+            "economyMode": "restricted_credit",
+            "repeatable": false
+          },
+          {
+            "kind": "finite_economy_pool",
+            "scope": "corp",
+            "timing": "on_rez",
+            "resource": "credits",
+            "target": "economy.hosted_credit_bank",
+            "amount": 5,
+            "amountKind": "fixed",
+            "economyMode": "fixed_pool",
+            "finite": true
+          }
+        ],
+        "functionSignals": [
+          "economy.recurring",
+          "economy.finite_pool",
+          "economy.hosted_credit_bank",
+          "economy.temporary_resource_bank"
+        ],
+        "actionTacticSignals": [
+          "effect:economy",
+          "effect:finite_economy_pool",
+          "effect_scope:corp",
+          "effect_timing:on_rez",
+          "effect_timing:persistent"
+        ],
+        "costProfile": { "credits": 2 },
+        "riskTags": ["restricted_credits"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "hosted_counters",
+          "install_asset",
+          "restricted_credit_pool",
+          "rez_card",
+          "subtype_node",
+          "trash_on_access",
+          "unique"
         ]
       }
     }

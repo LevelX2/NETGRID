@@ -89,6 +89,7 @@ export type PendingChoiceResolutionHost = {
     resolveFortHqReplacementChoice: ResolveChoice;
   };
   corp: {
+    resolveIceRezPaymentChoice: ResolveChoice;
     handleCorpInstallRezSequenceChoice: ResolveChoice<{ handled: boolean }>;
     handleScoredAgendaFlowChoice: ResolveChoice<{ handled: boolean }>;
   };

@@ -369,6 +369,8 @@ export function createCardLifecycleRuntimeHosts(
           setCardCounter(state, cardId, counterType as CounterType, amount),
       },
       lifecycle: {
+        trashCorpInstalledCardToArchives: (cardId, legalAction) =>
+          deps.trashCorpInstalledCardToArchives(state, cardId, legalAction),
         executeOnRez: (legalAction, definition, cardId) =>
           executeCardImplementationLifecycleEffects(
             deps.cardImplementationRuntimeDeps,

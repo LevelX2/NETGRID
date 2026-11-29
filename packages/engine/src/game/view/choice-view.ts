@@ -50,6 +50,9 @@ export function visibleChoice(
       ...(choice.traceCorpPayment
         ? { traceCorpPayment: { ...choice.traceCorpPayment } }
         : {}),
+      ...(choice.corpIceRezPayment
+        ? { corpIceRezPayment: structuredClone(choice.corpIceRezPayment) }
+        : {}),
       prompt: choice.prompt,
       ...(classicRunnerBidWithoutBaseLink
         ? { presentationKey: "classic_runner_bid_without_base_link" as const }
