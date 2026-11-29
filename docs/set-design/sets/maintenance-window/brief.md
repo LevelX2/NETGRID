@@ -145,6 +145,13 @@ Wartungswerkzeug oder denselben Bildgegenstand zeigen. Kartenrahmen,
 Lesbarkeit und eine verwandte Darstellungsweise schaffen zusätzlich Zusammenhang.
 Dies ist eine Gestaltungsrichtung, keine zusätzliche Freigabe neuer Bilder.
 
+Die bisher erzeugten Bilder sind Rohillustrationen. Die abschließende
+Gestaltung verwendet die zum jeweiligen Kartentyp passenden Bildfenster,
+Rahmen und Wertefelder gemäß den globalen Designvorgaben. Der vorhandene
+Projekt-/Agenda-Rahmen ist kein universeller Rahmen für sämtliche Karten.
+Bildzuschnitt und vollständiger DE/EN-Satz werden parallel zur mechanischen
+Entwicklung vorbereitet und vor dem fertigen Set für alle Typen geprüft.
+
 ## Maßvolle Gesamtprüfung
 
 Die unabhängige Setprüfung betrachtet den vollständigen aktuellen Kandidatenpool:
