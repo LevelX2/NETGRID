@@ -1,10 +1,54 @@
 import type { LegalAction } from "@netgrid/shared";
+import {
+  canonicalCapabilityId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import { runnerDrawProjectionFor } from "./action-economy-projection";
 
 export function applyCardImplementationEffectSemantics(
   candidate: ActionSemanticCandidate,
   action: LegalAction,
 ): ActionSemanticCandidate {
+  if (isCanonicalCorpArchivesRootAction(candidate, action)) {
+    const quote = action.corpArchivesRootInstallQuote!;
+    return {
+      ...candidate,
+      semanticActionType: "corp.restore_root",
+      costProfile: {
+        ...candidate.costProfile,
+        creditCost:
+          candidate.costProfile.creditCost! + quote.normalInstallCredits,
+      },
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Canonical pure Archives root install with exact current Engine source/target/payment binding",
+      ],
+    };
+  }
+  if (isCanonicalRunnerDrawAction(candidate, action)) {
+    return {
+      ...candidate,
+      semanticActionType: "draw.card",
+      actionTacticSignals: [
+        ...new Set([...candidate.actionTacticSignals, "setup.draw"]),
+      ],
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Canonical runner ability has only own draw effects and a current Engine draw projection",
+      ],
+    };
+  }
   if (
     action.side === "corp" &&
     action.type === "activated_card_ability" &&
@@ -144,4 +188,102 @@ export function applyCardImplementationEffectSemantics(
       "CardImplementation effect projects a visible program search from stack to grip",
     ],
   };
+}
+
+/** Classify the exact offered capability, never the card's aggregate draw hint. */
+function isCanonicalRunnerDrawAction(
+  candidate: ActionSemanticCandidate,
+  action: LegalAction,
+): boolean {
+  const source = action.payload?.cardId;
+  if (
+    action.side !== "runner" ||
+    action.type !== "activated_card_ability" ||
+    action.timingPoint !== "runner_action.main" ||
+    candidate.stateVersion !== action.expiresAtStateVersion ||
+    candidate.semanticActionType !== "card_ability.unknown" ||
+    candidate.abilityBindingMethod !== "canonical_capability_id" ||
+    candidate.sourceDefinitionId === undefined ||
+    typeof source !== "string" ||
+    source.length === 0 ||
+    source !== action.source ||
+    source !== action.abilityRef?.sourceCardInstanceId ||
+    source !== candidate.sourceCardInstanceId ||
+    runnerDrawProjectionFor(action) === undefined
+  )
+    return false;
+  const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
+  if (card?.side !== "runner") return false;
+  const ability = card.engine.abilities?.find(
+    (entry) =>
+      canonicalCapabilityId(card.cardDefinitionId, entry.capabilityKey) ===
+      candidate.abilityId,
+  );
+  return (
+    ability?.kind === "activated" &&
+    ability.timing === "runner_main" &&
+    ability.effects.length > 0 &&
+    ability.effects.every(
+      (effect) =>
+        effect.kind === "draw_cards" &&
+        (effect.recipient === "controller" || effect.recipient === "runner"),
+    )
+  );
+}
+
+/** The source remains the agenda; the Engine quote names the separately installed card. */
+function isCanonicalCorpArchivesRootAction(
+  candidate: ActionSemanticCandidate,
+  action: LegalAction,
+): boolean {
+  const q = action.corpArchivesRootInstallQuote;
+  if (
+    !q ||
+    q.schemaVersion !== "corp-archives-root-install-v1" ||
+    action.side !== "corp" ||
+    action.type !== "activated_card_ability" ||
+    action.timingPoint !== "corp_action.main" ||
+    q.actionId !== action.actionId ||
+    q.sourceCardInstanceId !== action.source ||
+    action.payload?.cardId !== action.source ||
+    action.abilityRef?.sourceCardInstanceId !== action.source ||
+    candidate.sourceCardInstanceId !== action.source ||
+    action.abilityRef.sourceAbilityId !== candidate.abilityId ||
+    candidate.abilityBindingMethod !== "canonical_capability_id" ||
+    candidate.stateVersion !== q.expiresAtStateVersion ||
+    q.expiresAtStateVersion !== action.expiresAtStateVersion ||
+    q.targetCardInstanceId !== action.payload.targetCardId ||
+    q.targetServerId !== action.payload.serverId ||
+    q.sourceCapabilityKey !== action.payload.cardImplementationAbilityKey ||
+    !Number.isSafeInteger(q.normalInstallCredits) ||
+    q.normalInstallCredits < 0 ||
+    !Number.isSafeInteger(candidate.costProfile.creditCost) ||
+    candidate.costProfile.creditCost! < 0 ||
+    !q.normalRezCostQuote ||
+    q.normalRezCostQuote.cardId !== q.targetCardInstanceId ||
+    q.normalRezCostQuote.targetServerId !== q.targetServerId ||
+    q.normalRezCostQuote.expiresAtStateVersion !== q.expiresAtStateVersion ||
+    candidate.sourceDefinitionId === undefined
+  )
+    return false;
+  const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
+  const target = planningCardByDefinitionId(q.targetDefinitionId);
+  if (
+    card?.side !== "corp" ||
+    target?.side !== "corp" ||
+    (target.cardType !== "asset" && target.cardType !== "upgrade")
+  )
+    return false;
+  const ability = card.engine.abilities?.find(
+    (entry) =>
+      canonicalCapabilityId(card.cardDefinitionId, entry.capabilityKey) ===
+      candidate.abilityId,
+  );
+  return (
+    ability?.kind === "activated" &&
+    ability.timing === "corp_main" &&
+    ability.capabilityKey === q.sourceCapabilityKey &&
+    ability.effects.length === 1 &&
+    ability.effects[0]?.kind === "install_corp_root_from_faceup_archives"
+  );
 }

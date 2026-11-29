@@ -2293,6 +2293,21 @@ Die Zulassung erfordert weiterhin das bekannte Rotationsziel; größere Draws
 und handkartenverbrauchende Ereignisse erhalten daraus keine allgemeine
 Überlaufzulassung.
 
+Eine aktuelle kanonisch gebundene Runner-Main-Aktivierung mit ausschließlich
+eigenen Draw-Effekten wird im gemeinsamen Aktionssemantik-Producer als
+`draw.card` projiziert. Grundlage sind die vollständigen Effekte genau dieser
+Fähigkeit aus der `PlanningCardView` und die gültige aktuelle Engine-Drawquote;
+ein Draw-Hint auf Kartenebene genügt nicht. Kosten, tatsächlicher Netto-Handgewinn,
+Draw-Steuern und Choices bleiben unverändert in ihren bisherigen Projektionen.
+Die vorhandene `payload.cardId` muss dieselbe Instanz wie `action.source`,
+`AbilityRef` und die kanonisch gebundene Aktionsquelle bezeichnen.
+Gemischte Fähigkeiten erhalten dadurch keine reine Draw-Semantik. Besteht kein
+aktueller Recovery-, Coverage-, Entwicklungs- oder sonstiger exakt gebundener
+Draw-Zweck, lehnt der vorhandene Development-Owner diese optionale Aktivierung
+wie einen gewöhnlichen Draw ausdrücklich ab. Das erweitert weder den
+Handpuffer noch die allgemeine Überlaufzulassung; nach dem privaten Draw wird
+der Bedarf am neuen Zustand erneut geprüft.
+
 Besteht die volle Hand vollständig aus solchen bekannten Rotationszielen und
 enthält keine geschützte Karte, darf die Handentwicklung vor einer optionalen
 Economy-Reserve auf P5 wechseln. Voraussetzung sind bereits gedeckter
@@ -2924,8 +2939,19 @@ Defense eine Installation mit ausschließlich passivem Handlimitgewinn
 zurück. Das höhere Limit füllt die Hand vor dem Corp-Zug erst mit einem
 weiteren Draw. P862 G7/D20 prüft die Wahl bei drei Handkarten und einem Tag.
 Eine sofort mögliche vollständige Tag-Entfernung
-hat Vorrang, wenn sie den bekannten Gegenschlag abwendet. Eine freiwillige
-Informationsroute kann entfallen, wenn genau dieser Run den bekannten, mit
+hat Vorrang, wenn sie den bekannten Gegenschlag abwendet.
+
+Die aktuelle LegalAction bindet bei optionaler Tag-Entfernung die tatsächlich
+gewählte Menge in `cardImplementationTagAmount`, nicht das gedruckte Maximum.
+Die Semantik erhält auch eine explizite Nullauswahl als bekanntes Ergebnis.
+Fehlende, negative oder gebrochene Mengen bleiben ungültig; der feste Modus
+`amount` verlangt weiterhin eine positive Menge. Auswahl und Bewertung bleiben
+bei `runner.defense_and_recovery` und den vorhandenen Planrouten. Es entsteht
+kein nachträglicher Mengenentscheider. Der akteursseitige DTO benötigt für
+diese Wirkung ausschließlich das aktuelle semantische Mengenfeld und die
+unveränderte Action-ID; die Engine revalidiert deren vollständiges Angebot.
+
+Eine freiwillige Informationsroute kann entfallen, wenn genau dieser Run den bekannten, mit
 der Hand nicht abfangbaren Gegenschlag auslöst. Unmittelbare Siegoptionen
 und konkrete Agenda- oder Scorefenster behalten ihre eigene Zuständigkeit.
 Der gespeicherte Entscheidungspunkt D12 aus `match_e38d41799172088f` prüft
@@ -4237,7 +4263,7 @@ Fortsetzung weiterhin fail-closed.
 
 ## 9. `runner.expose_information`
 
-Bei *Ice and Data Special Report* kann die Runner-KI das Event ausspielen und
+Bei _Ice and Data Special Report_ kann die Runner-KI das Event ausspielen und
 anschließend an der optionalen Serverwahl mit `window_origin_missing` stoppen.
 Der Informationsplan bindet die Folgeauswahl
 `expose_installed_cards_fort_select` dann nicht an einen konkreten Server.
@@ -4593,6 +4619,16 @@ freiwilligen Runner-Plan. Ein fehlender oder fremder Ursprung wird auch dann
 nicht rekonstruiert, wenn nur eine Bankaktivierung legal ist. Paarung 561
 prüft die vollständige native Folge Gebot sieben → Swiss-Auszahlung →
 derselbe bezahlte Gebotskopf sowie fremde Trace-/Optionsbindungen.
+
+Der isolierte [frühe Trace-Failure-Prototyp](../card-rules/reactive-trace-final-failure-prototype.md)
+ergänzt im eigenen Run ein optionales Fenster vor beiden Zahlungen. Der bereits
+aktive Run-Executor bindet die aktuelle Engine-Quote, Action und Choice an seine
+Root-/Executor-Kette. Er bewertet zunächst ausschließlich mindestens zwei
+automatisch erfolgreiche feste Tags auf einem ungetaggten Runner und erhält
+kostenlose installierte Vermeidung ohne Quellverlust. Andere Folgen und unsichere
+Gebote bleiben strategisch offen. Der Resolver reicht nur die zuvor gebundene
+Option weiter; eine fehlende Ursprungsbindung eröffnet keinen zweiten Chooser.
+Die vier Testkataloghooks sind keine normale Support- oder Poolpromotion.
 
 Im Regelfenster zum Beginn des Runner-Zugs kann neben Effekten des Rigs
 eine zuvor im Zugriff verzögerte Agenda-Wertung fällig sein. Die Engine

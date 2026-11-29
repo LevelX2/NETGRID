@@ -12,6 +12,7 @@ import {
 import {
   copySameFortIceSubroutineEffect,
   doubleChosenIceStrengthEffect,
+  currentEncounterIceStrengthEffect,
   exposeInstalledCardEffect,
   ownRezzedIceTargetIds,
   rezzedInstalledIceTargetIds,
@@ -32,6 +33,7 @@ import {
   assertAbilityRefMatchesActivatedBinding,
   type ActivatedAbilityBinding,
 } from "./card-capability-binding";
+import { validateEncounterIceStrengthAction } from "./encounter-ice-strength";
 
 export type ActivatedAbilityLegalActionMatch = {
   cardId: CardInstanceId;
@@ -83,6 +85,8 @@ export function validateActivatedCardImplementationAbility(
   match: ActivatedAbilityLegalActionMatch,
 ): void {
   const { cardId } = match;
+  if (state.cardInstances[cardId]?.maintenance)
+    throw new Error("Die Karte ist in Wartung.");
   const requestedTiming = legalAction.payload?.cardImplementationAbilityTiming;
   if (typeof requestedTiming !== "string")
     throw new Error("Der aktivierten Kartenfähigkeit fehlt ihr Timing.");
@@ -115,6 +119,12 @@ export function validateActivatedCardImplementationAbility(
       "Diese aktivierte Kartenfaehigkeit gehoert der anderen Seite.",
     );
   validateActivatedAbilityCosts(ability, legalAction);
+  if (
+    ability.effects.some(
+      (effect) => effect.kind === "install_corp_root_from_faceup_archives",
+    )
+  )
+    deps.validateCorpArchivesRootInstall(state, legalAction);
   if (
     timingCondition !== undefined &&
     !cardImplementationConditionMet(deps, state, timingCondition, cardId)
@@ -281,20 +291,29 @@ export function validateActivatedCardImplementationAbility(
     if (
       state.timingPoint !== "run.encounter_ice" ||
       state.run?.phase !== "encounter_ice" ||
-      state.run.encounteredIceId !== cardId
+      !state.run.encounteredIceId
     )
       throw new Error(
         "Diese Kartenfaehigkeit ist nur beim Encounter mit dieser ICE nutzbar.",
       );
     const instance = deps.mustInstance(state.cardInstances, cardId);
-    if (!instance.rezzed || match.definition.type !== "ice")
-      throw new Error("Die Encounter-Kartenfaehigkeit braucht gerezzte ICE.");
+    if (
+      !instance.rezzed ||
+      (match.definition.type === "ice"
+        ? state.run.encounteredIceId !== cardId
+        : !deps.rezzedCorpRootCardIds(state).includes(cardId))
+    )
+      throw new Error(
+        "Die Encounter-Kartenfähigkeit braucht die aktuelle gerezzte ICE oder eine aktive Korp-Rootquelle.",
+      );
     assertActivatedCardImplementationAbilityCanResolve(
       deps,
       state,
       ability,
       cardId,
     );
+    if (currentEncounterIceStrengthEffect(ability))
+      validateEncounterIceStrengthAction(state, legalAction, cardId);
     return;
   }
   if (ability.timing === "corp_during_run") {

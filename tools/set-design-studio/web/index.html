@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="Lokaler Leitstand für das NETGRID-Designstudio: Karten, Agenten, Reviews und Studioqualität."
+    />
+    <title>NETGRID · Designstudio</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Zum Arbeitsbereich</a>
+    <div class="studio-shell">
+      <aside class="sidebar" aria-label="Studio-Navigation">
+        <a
+          class="brand"
+          href="#overview"
+          aria-label="NETGRID Designstudio, Übersicht"
+        >
+          <svg viewBox="0 0 32 32" aria-hidden="true">
+            <path
+              d="M3 3h11v11H3zm15 0h11v11H18zM3 18h11v11H3zm15 0h11v11H18z"
+            />
+          </svg>
+          <span>NETGRID<small>DESIGNSTUDIO</small></span>
+        </a>
+        <div class="sidebar-section">Arbeitsbereich</div>
+        <nav id="navigation">
+          <a href="#overview" data-view="overview"
+            ><span aria-hidden="true">◫</span>Übersicht</a
+          >
+          <a href="#setline" data-view="setline"
+            ><span aria-hidden="true">◎</span>Setlinie</a
+          >
+          <a href="#cards" data-view="cards"
+            ><span aria-hidden="true">▤</span>Karten<span
+              id="nav-card-count"
+              class="nav-count"
+            ></span
+          ></a>
+          <a href="#team" data-view="team"
+            ><span aria-hidden="true">◉</span>Team &amp; Aufträge<span
+              id="nav-task-count"
+              class="nav-count"
+            ></span
+          ></a>
+          <a href="#quality" data-view="quality"
+            ><span aria-hidden="true">◇</span>Studioqualität</a
+          >
+          <a href="#events" data-view="events"
+            ><span aria-hidden="true">≡</span>Ereignisse</a
+          >
+          <a href="#runs" data-view="runs"
+            ><span aria-hidden="true">↻</span>Läufe</a
+          >
+        </nav>
+        <div class="sidebar-footer">
+          <div class="local-label">
+            <span class="local-dot" aria-hidden="true"></span>Lokale
+            Arbeitsumgebung
+          </div>
+          <p>Entwürfe und Reviews.<br />Spielabnahme separat.</p>
+          <button
+            id="refresh-button"
+            class="button button-subtle button-full"
+            type="button"
+          >
+            Oberfläche neu laden
+          </button>
+        </div>
+      </aside>
+      <div class="workspace">
+        <header class="topbar">
+          <div>
+            <p id="page-eyebrow" class="eyebrow">Arbeitsbereich</p>
+            <h1 id="page-title">Übersicht</h1>
+          </div>
+          <div class="topbar-actions">
+            <span id="connection-status" class="connection-status" role="status"
+              >Verbindung wird aufgebaut</span
+            ><button
+              id="new-run-button"
+              class="button button-primary"
+              type="button"
+              disabled
+            >
+              Lauf anlegen
+            </button>
+          </div>
+        </header>
+        <div id="alert-banner" class="alert-banner" role="alert" hidden></div>
+        <div id="notice" class="notice" role="status" hidden></div>
+        <main id="main" tabindex="-1">
+          <section class="initial-state">
+            <div class="loading-ring" aria-hidden="true"></div>
+            <h2>Studio wird geladen</h2>
+            <p>Der gespeicherte Arbeitsstand wird beim Controller angefragt.</p>
+          </section>
+        </main>
+        <footer class="workspace-footer">
+          <span id="snapshot-meta">Noch kein Arbeitsstand geladen</span
+          ><span>NETGRID / STUDIO</span>
+        </footer>
+      </div>
+    </div>
+    <div id="dialog-root"></div>
+    <noscript
+      ><div class="noscript">
+        Der Studio-Leitstand benötigt JavaScript, um den gespeicherten
+        Arbeitsstand und die Agentenaufträge anzuzeigen.
+      </div></noscript
+    >
+  </body>
+</html>

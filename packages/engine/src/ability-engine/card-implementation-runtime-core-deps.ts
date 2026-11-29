@@ -23,6 +23,7 @@ import type { CardTraceSuccessEffectImplementation } from "./definition-types";
 export type RuntimeEffectCollector = ResolvedGameEffect[];
 
 export type CardImplementationRuntimeCoreDependencies = {
+  corpGeneralCreditAvailability: (state: GameState) => number;
   definitionFor: (state: GameState, cardId: CardInstanceId) => CardDefinition;
   effectiveIceRunSubroutines: (
     state: GameState,

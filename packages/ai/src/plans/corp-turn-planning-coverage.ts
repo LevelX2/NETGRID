@@ -71,6 +71,8 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
       horizonCapability: "context_dependent",
       ownerKind: "defense",
       semanticActionPatterns: [
+        "card_state.repair",
+        "corp.restore_root",
         "install.card",
         "corp_window.rez",
         "corp_window.decline_rez",
@@ -152,6 +154,8 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
       horizonCapability: "campaign_capable",
       ownerKind: "ambush",
       semanticActionPatterns: [
+        "card_state.enter_maintenance",
+        "card_state.decline_maintenance",
         "install.card",
         "score.advance_card",
         "corp_window.rez",

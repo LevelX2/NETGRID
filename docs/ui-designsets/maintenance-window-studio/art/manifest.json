@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "netgrid.set-design-art-assets.v1",
+  "setId": "maintenance-window",
+  "assets": [
+    {
+      "id": "mw-c02-liquidity-release-v1",
+      "cardId": "card:mw-c02",
+      "title": {
+        "de": "Liquiditätsfreigabe",
+        "en": "Liquidity Release"
+      },
+      "artifactHash": "911d8c67369d8565eaf9c1fdb3c1bd7f5589fe5e25f48af5b434975918df268f",
+      "status": "draft",
+      "file": "mw-c02-liquidity-release-v1.png",
+      "sha256": "bddbb47e9f3592c7fcc576f611f241749cbc16a5515d1f93f8b7904356a1ba5e",
+      "promptFile": "mw-c02-liquidity-release-v1.prompt.txt",
+      "brief": "Freigabe zuvor gebundener Konzernmittel: Eine Hand im Anzug zieht den mechanischen Sperrhebel einer gepanzerten Escrowkassette zurück. Unbeschriftete Kreditwafer rücken in die offene Ausgabeschale; dezente bernsteinfarbene Leitungen verbinden den frei gewordenen Vorrat mit Büroarbeitsplätzen. Geordnete Konzernarchitektur, kühles Indigoblau, abgegriffener Stahl und warmes Messinglicht. Ruhige institutionelle Liquidität statt eines Notstromspeichers; keine Spielzahlen oder Beschriftungen."
+    },
+    {
+      "id": "mw-c04-restoration-blueprint-v1",
+      "cardId": "card:mw-c04",
+      "title": {
+        "de": "Wiederaufbauplan",
+        "en": "Restoration Blueprint"
+      },
+      "artifactHash": "abca809ed20ff7263c67a5e5fcb66c24415fb31100a5e4cc2ce4a38184147f43",
+      "status": "draft",
+      "file": "mw-c04-restoration-blueprint-v1.png",
+      "sha256": "5fa5cf4d1c872f843520b2faddb6738dadb8a3a486d6a56ac623ff584ca28c9f",
+      "promptFile": "mw-c04-restoration-blueprint-v1.prompt.txt",
+      "brief": "Konkreter Wiederaufbau aus einem Komponentenarchiv: Eine Wartungstechnikerin hebt ein gebrauchtes Keramik-Kupfer-Modul aus einer gepolsterten Archivschublade und schiebt es in den passenden freien Steckplatz einer beschädigten Anlage. Offene Schublade, altes Bauteil und passender Anschluss machen Rückholung und Wiederverwendung sichtbar. Industrielles Archiv, oxidiertes Grün, indigoferne Tiefe und warmes Werkbanklicht. Kein abstrakter Bauplan und keine zusätzliche Spielmechanik."
+    },
+    {
+      "id": "mw-r21-front-money-v1",
+      "cardId": "card:mw-r21",
+      "title": {
+        "de": "Vorschuss",
+        "en": "Front Money"
+      },
+      "artifactHash": "ef7d6f836ce8d971d33f7e2155773d039f5f715da511b76279e19023603d11e6",
+      "status": "draft",
+      "file": "mw-r21-front-money-v1.png",
+      "sha256": "fb5e69907397b943c8030d1fb99c37ef5a32f4de396bb7663089416eeb423138",
+      "promptFile": "mw-r21-front-money-v1.prompt.txt",
+      "brief": "Vorgezogene Finanzierung eines unmittelbar bevorstehenden Runs: Ein Kontakt reicht dem bereits aufbrechenden Runner über einen abgenutzten Vorbereitungstisch eine unbeschriftete Kreditkapsel. Der Runner nimmt sie entgegen und greift gleichzeitig den Gurt seines einsatzbereiten Cyberdecks; die offene Tür führt in die regennasse Infrastruktur. Violettblaues Straßenlicht, improvisierte Technik, warme Türbeleuchtung und menschliche Dringlichkeit unterscheiden das Motiv vom geordneten Konzern. Vorschuss vor dem Einsatz, keine Beute oder Erfolgsprämie."
+    },
+    {
+      "id": "mw-c21-pressure-valve-v1",
+      "cardId": "card:mw-c21",
+      "title": {
+        "de": "Überdruckventil",
+        "en": "Pressure Valve"
+      },
+      "artifactHash": "870187aabd19bdef1cdec9eb6856fd756c646982622a1e7a6f7d6fbbf541f851",
+      "status": "draft",
+      "file": "mw-c21-pressure-valve-v1.png",
+      "sha256": "124568a62547d262a3cc12902fac379389a7f9e8e561ea48298d0c1d029b33ab",
+      "promptFile": "mw-c21-pressure-valve-v1.prompt.txt",
+      "brief": "Ein gebrauchtes Überdruckventil entlädt einen kurzen Druckstoß über eine einzelne Leitung in eine einzelne Verteidigungsbarriere. Geordnete Konzernarchitektur, Indigo und Petrol mit begrenztem bernsteinfarbenem Impuls; hängender Verschluss und Dampf zeigen den verbrauchten Eingriff. Das helle Rissmuster kann auch Beschädigung suggerieren und bleibt ein Motivpunkt für eine spätere Bildabnahme."
+    },
+    {
+      "id": "mw-r20-pit-crew-v1",
+      "cardId": "card:mw-r20",
+      "title": {
+        "de": "Boxenteam",
+        "en": "Pit Crew"
+      },
+      "artifactHash": "97cc278dc5c3044c857146b794c0ac35a045a97ea449ae0ad2c44e233853a2e1",
+      "status": "draft",
+      "file": "mw-r20-pit-crew-v1.png",
+      "sha256": "74e1c5f0be171c921cbbaab47c2e26a09110ad52bc791a703c4b2ffd813c9fb7",
+      "promptFile": "mw-r20-pit-crew-v1.prompt.txt",
+      "brief": "Drei Techniker arbeiten gemeinsam an zwei unterscheidbaren Runnerwerkzeugen in einer improvisierten Werkstatt; im Hintergrund wartet der Runner auf den nächsten Einsatz. Warme bernsteinfarbene Arbeitsbeleuchtung vor Indigo-/Petrol-Stadtraum und sichtbarer Acryl-/Gouacheauftrag. Die Szene zeigt gemeinsame Reparatur und zeitliche Verfügbarkeit; sie legt keine endgültigen Reparaturkosten fest."
+    },
+    {
+      "id": "mw-r17-service-retainer-v1",
+      "cardId": "card:mw-r17",
+      "title": {
+        "de": "Servicepauschale",
+        "en": "Service Retainer"
+      },
+      "artifactHash": "64b8e884c49b87c497b00c8670fbce0aa047dd3043b4618ada4e249535225bc2",
+      "status": "draft",
+      "file": "mw-r17-service-retainer-v1.png",
+      "sha256": "b6d0c5361455cd8580f4bac5cf7a921c9d147cd5aba3f2d00e827ca701bcf326",
+      "promptFile": "mw-r17-service-retainer-v1.prompt.txt",
+      "brief": "Eine unabhängige Wartungsfachkraft gibt einem Stammkunden an einem kleinen Servicefenster sein gewartetes Cyberdeck zurück und erhält einen unbeschrifteten Kredittoken. Warmes Morgen- und Werklicht trennt die ruhige Dienstleistung von Indigo- und Petroltiefen der improvisierten Stadtinfrastruktur. Kleine regelmäßige Einnahmen aus einer verlässlichen Kundenbeziehung; keine Geldmenge oder Spielzahl im Bild."
+    },
+    {
+      "id": "mw-c22-floodgate-v1",
+      "cardId": "card:mw-c22",
+      "title": {
+        "de": "Flutschott",
+        "en": "Floodgate"
+      },
+      "artifactHash": "e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
+      "status": "draft",
+      "file": "mw-c22-floodgate-v1.png",
+      "sha256": "54d4e67d69ec6afcb4c967122ba8ac8905aa52f1c6570b159d28e527c94fae81",
+      "promptFile": "mw-c22-floodgate-v1.prompt.txt",
+      "brief": "Ein schweres Flutschott verriegelt den Zugang zu anderen intakten Konzernanlagen. Seitlich nimmt eine kleine technische Fachkraft die verbrauchte Antriebskassette aus dem offenen Wartungsgehäuse; das mechanische Schloss bleibt geschlossen. Helle keramische Schottfläche, Indigo-/Petroltiefen und begrenztes Bernsteinlicht zeigen Schutz trotz eigener Wartungsabschaltung. Keine Darstellung von Spielzahlen, Text oder zusätzlicher Mechanik."
+    }
+  ]
+}

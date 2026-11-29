@@ -112,6 +112,8 @@ export function rezCard(
   const standardRezCost = host.payment.rezCostForCard(cardId);
   const waivedBaseRezCost = Math.max(0, definition.rezCost ?? 0);
   let creditCost = options?.waiveBaseCreditCost === true ? 0 : standardRezCost;
+  let quotedVariableCreditCost: number | undefined;
+  let operationCreditReduction = 0;
   const variableRez = host.cards.variableRezForDefinition(definition);
   if (
     variableRez &&
@@ -127,7 +129,24 @@ export function rezCard(
       legalAction,
       additionalCreditCost,
     );
-    creditCost = quote.finalCredits;
+    if (quote.publicPayload.operationRezEffect === true) {
+      const baseCredits = quote.publicPayload.operationRezBaseCredits,
+        reduction = quote.publicPayload.operationRezCreditReduction;
+      if (
+        typeof baseCredits !== "number" ||
+        !Number.isSafeInteger(baseCredits) ||
+        baseCredits < 0 ||
+        typeof reduction !== "number" ||
+        !Number.isSafeInteger(reduction) ||
+        reduction < 0
+      )
+        throw new Error(
+          "Operation-Rez-Quote enthält keine vollständigen variablen Kosten.",
+        );
+      quotedVariableCreditCost = quote.finalCredits;
+      operationCreditReduction = reduction;
+      creditCost = baseCredits;
+    } else creditCost = quote.finalCredits;
   }
   const variableIceState = variableIceStateForRezAction(
     host,
@@ -136,9 +155,12 @@ export function rezCard(
     creditCost,
     legalAction,
     options?.waiveBaseCreditCost === true,
+    operationCreditReduction,
   );
   if (variableIceState) {
-    creditCost += variableIceState.additionalCostPaid;
+    creditCost =
+      quotedVariableCreditCost ??
+      creditCost + variableIceState.additionalCostPaid;
   }
   const shouldUseCorpRezCostQuote =
     options?.waiveBaseCreditCost !== true &&
@@ -527,6 +549,7 @@ function variableIceStateForRezAction(
   baseRezCost: number,
   legalAction?: LegalAction,
   baseCreditCostWaived = false,
+  creditReduction = 0,
 ): CardInstance["variableIceState"] | undefined {
   const variableRez = host.cards.variableRezForDefinition(definition);
   if (!variableRez) return undefined;
@@ -542,7 +565,8 @@ function variableIceStateForRezAction(
     additionalCost < 0 ||
     !Number.isInteger(value) ||
     value < 0 ||
-    rezCostPaid !== baseRezCost + additionalCost ||
+    rezCostPaid !==
+      Math.max(0, baseRezCost + additionalCost - creditReduction) ||
     (!baseCreditCostWaived && actionCreditCost !== rezCostPaid) ||
     host.state.corp.credits < rezCostPaid
   )
@@ -561,7 +585,7 @@ function variableIceStateForRezAction(
       throw new Error("Variable X-Staerke ist nicht legal.");
     return {
       family: "x_strength",
-      additionalCostPaid: additionalCost,
+      additionalCostPaid: Math.min(additionalCost, rezCostPaid),
       value,
       cap: variableRez.maxValue,
       strength: value,
@@ -596,7 +620,7 @@ function variableIceStateForRezAction(
       throw new Error("Variable Subtyp-Auswahl ist nicht legal.");
     return {
       family: "alternate_subtype",
-      additionalCostPaid: additionalCost,
+      additionalCostPaid: Math.min(additionalCost, rezCostPaid),
       value,
       selectedSubtypes,
     };
@@ -611,7 +635,7 @@ function variableIceStateForRezAction(
     throw new Error("Variable ETR-Zusatzkosten sind nicht legal.");
   return {
     family: "paid_end_the_run_subroutines",
-    additionalCostPaid: additionalCost,
+    additionalCostPaid: Math.min(additionalCost, rezCostPaid),
     value,
     subroutineCount: value,
   };

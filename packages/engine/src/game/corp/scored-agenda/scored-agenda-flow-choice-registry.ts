@@ -1,5 +1,9 @@
 import type { ScoredAgendaFlowHost } from "./scored-agenda-flow-host";
 import {
+  SCORE_DRAW_CHOICE_PREFIX,
+  resolveScoredAgendaScoreDrawChoice,
+} from "./scored-agenda-score-draw-sequence";
+import {
   isScoredAgendaStartDrawChoiceSource,
   resolveScoredAgendaStartDrawChoice,
 } from "./scored-agenda-start-draw-choice-sequence";
@@ -20,6 +24,11 @@ export type ScoredAgendaFlowChoiceResolver = {
 
 export const SCORED_AGENDA_FLOW_CHOICE_RESOLVERS: readonly ScoredAgendaFlowChoiceResolver[] =
   [
+    {
+      id: "optional_draw_on_score_choice",
+      matches: (source) => source.startsWith(SCORE_DRAW_CHOICE_PREFIX),
+      resolve: resolveScoredAgendaScoreDrawChoice,
+    },
     {
       id: "subtype_reveal_flow_choice",
       matches: isScoredSubtypeRevealChoiceSource,

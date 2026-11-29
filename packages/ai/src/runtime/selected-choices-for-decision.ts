@@ -1,4 +1,7 @@
-import { parseCardDefinitionId, validOptionalCardDefinitionIds } from "../card-definition-id-input";
+import {
+  parseCardDefinitionId,
+  validOptionalCardDefinitionIds,
+} from "../card-definition-id-input";
 import { isCardDefinitionId, traceCorpPaymentBalance } from "@netgrid/shared";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
 import {
@@ -45,6 +48,7 @@ import type { CorpHandManagementSignal } from "../corp/hand-management/hand-mana
 import { isExactScoreRecoveryChoiceOwner } from "../corp/score/score-recovery-choice-owner";
 import { isExactDefenseRecoveryChoiceOwner } from "../corp/defense/defense-recovery-choice-owner";
 import { selectedCorpDelayedSuccessOptionId } from "../corp/defense/delayed-success-choice-binding";
+import { selectedCorpArchivesRootRezOptionIds } from "./corp-archives-root-choice-binding";
 import {
   selectedCorpScoreAdvancementOptionId,
   residentCorpScoredAgendaHqShuffleBinding,
@@ -57,8 +61,10 @@ import {
 import type { AiHintStructuredEffect } from "../hint-ontology";
 import { selectedBoundRunnerCoverageMultiSearchChoiceOptionIds } from "../runner/rig-coverage/coverage-multi-search-choice";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
+import { selectedCorpScoreDrawOption } from "../corp/score/score-draw-choice";
 import type { ResidentPlanPortfolio } from "../plans/resident-plan-portfolio";
 import { residentPlanPortfolioSnapshot } from "../plans/resident-plan-portfolio-memory";
+import { selectedRunnerTraceStartFailureOptionId } from "../runner/run-window/run-window-trace-start-failure-binding";
 import type { RequiredCapabilityKind } from "../plans/tactical-plan-types";
 import { selectedRunnerExposeInstalledCardChoiceOptionIds } from "../runner/expose-information/expose-installed-card-choice";
 import { selectedRunnerRemoteExposeChoiceOptionIds } from "../runner/remote-contest/remote-expose-choice";
@@ -148,7 +154,9 @@ export type SelectedChoicesForDecisionDependencies = {
   readonly extractAiFeatures: (
     input: AiDecisionInput,
   ) => SearchChoiceFeatureSnapshot;
-  readonly rolesForCardId: (cardId: CardDefinitionId | undefined) => readonly string[];
+  readonly rolesForCardId: (
+    cardId: CardDefinitionId | undefined,
+  ) => readonly string[];
   readonly effectsForCardId: (
     cardId: CardDefinitionId | undefined,
   ) => readonly AiHintStructuredEffect[];
@@ -598,6 +606,20 @@ export function selectedChoicesForDecision(
       "setup_mulligan",
     );
   }
+  if (
+    input.side === "corp" &&
+    choice.source === "corp.archives_root_install_rez"
+  )
+    return resolved(
+      selectedCorpArchivesRootRezOptionIds(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "corp_archives_root_rez",
+    );
   if (
     input.side === "corp" &&
     choice.kind === "select_cards" &&
@@ -1115,6 +1137,22 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
+    choice.kind === "select_option" &&
+    choice.source.startsWith("scored_agenda.score_draw:")
+  ) {
+    return resolved(
+      selectedCorpScoreDrawOption(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "resident_corp_score_draw",
+    );
+  }
+  if (
+    input.side === "corp" &&
     choice.kind === "select_cards" &&
     choice.source.startsWith(
       "card_implementation_primitive.select_rezzed_ice_mark_modifier:",
@@ -1552,6 +1590,22 @@ export function selectedChoicesForDecision(
     return resolved(
       selectedOptionId !== undefined ? [selectedOptionId] : [],
       "playful_ai",
+    );
+  }
+  if (
+    input.side === "runner" &&
+    choice.kind === "select_option" &&
+    choice.source.startsWith("trace_start_reaction:")
+  ) {
+    return resolved(
+      selectedRunnerTraceStartFailureOptionId(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "resident_runner_trace_start_failure",
     );
   }
   if (
@@ -2877,7 +2931,11 @@ function runnerCoverageSearchChoiceBinding(
     );
   }
   const binding = bindings[0];
-  if (!binding || typeof binding.actionId !== "string" || !isCardDefinitionId(binding.sourceDefinitionId)) {
+  if (
+    !binding ||
+    typeof binding.actionId !== "string" ||
+    !isCardDefinitionId(binding.sourceDefinitionId)
+  ) {
     throw coverageSearchChoiceBindingFailure(
       input,
       executor.instanceId,

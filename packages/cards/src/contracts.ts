@@ -21,9 +21,9 @@ export type CardIdentitySpec = {
   cardType: CardType;
 };
 
-export type CanonicalCardTextSpec = {
-  schemaVersion: "canonical-card-text-v1";
+export type CardTextContentSpec = {
   rulesText: string;
+  subtitle?: string;
   flavorText?: string;
   reminderText?: string;
   markCounterDisplay?: {
@@ -32,6 +32,25 @@ export type CanonicalCardTextSpec = {
     ariaLabelName: string;
   };
   capabilityText?: readonly CapabilityTextSpec[];
+};
+
+export type LocalizedCardTextSpec = CardTextContentSpec & {
+  title: string;
+};
+
+export type CardTextLocalizations = {
+  de: LocalizedCardTextSpec;
+  en: LocalizedCardTextSpec;
+};
+
+export type CanonicalCardTextSpec = CardTextContentSpec & {
+  schemaVersion: "canonical-card-text-v1";
+  /**
+   * Opts a new card into complete DE/EN text. English is authored only in
+   * identity.title and the primary text fields; its public edition is derived.
+   * Cards without this field retain their existing single-language text.
+   */
+  localizations?: { de: LocalizedCardTextSpec };
 };
 
 export type CapabilityTextSpec = {

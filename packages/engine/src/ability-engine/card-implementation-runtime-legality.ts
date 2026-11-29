@@ -21,6 +21,7 @@ import type {
   ActivatedCardAbilityImplementation,
   OnPlayCardAbilityImplementation,
 } from "./definition-types";
+import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
 
 export function canResolveOnPlayCardImplementationAbility(
   deps: CardImplementationRuntimeDependencies,
@@ -185,6 +186,11 @@ export function canResolveActivatedCardImplementationAbility(
       return sameFortSubroutineTargets(deps, state, sourceCardId).length > 0;
     if (effect.kind === "double_chosen_ice_strength_until_end_of_turn")
       return ownRezzedIceTargetIds(state).length > 0;
+    if (effect.kind === "add_current_encounter_ice_strength")
+      return (
+        sourceCardId !== undefined &&
+        currentEncounterIceStrengthTarget(state, sourceCardId) !== undefined
+      );
     if (effect.kind === "gain_credits_for_runner_trash_history")
       return (
         state.runnerTurnFlags?.trashedAdvertisementThisTurn === true ||
@@ -238,6 +244,16 @@ export function assertOnPlayCardImplementationAbilityCanResolve(
   ability: OnPlayCardAbilityImplementation,
 ): void {
   if (canResolveOnPlayCardImplementationAbility(deps, state, ability)) return;
+  if (ability.condition?.kind === "corp_general_credits_at_most")
+    throw Object.assign(
+      new Error(
+        "Die Korp hat zu viele allgemeine Credits für diese Operation.",
+      ),
+      {
+        code: "on_play_credit_pool_condition_not_met",
+        owner: "assertOnPlayCardImplementationAbilityCanResolve",
+      },
+    );
   if (ability.condition?.kind === "runner_is_tagged")
     throw new Error("Der Runner muss getaggt sein.");
   if (ability.condition?.kind === "runner_attempted_run_last_turn")

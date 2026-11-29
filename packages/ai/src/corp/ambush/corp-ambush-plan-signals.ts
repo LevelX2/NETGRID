@@ -7,6 +7,7 @@ import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { accessInstalledTrashChoiceSignal } from "./corp-access-installed-trash-choice";
 import type { CorpAmbushSignal } from "../../plans/corp-tactical-plan-contracts";
 import { corpRdRecyclingSignals } from "./corp-access-zone-preparation";
+import { corpMaintenanceAccessSignal } from "./corp-maintenance-access";
 import { corpAccessPaymentChoiceSignal } from "./corp-access-payment-choice";
 import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -38,6 +39,10 @@ export function buildCorpAmbushPlanSignals(params: {
   candidates: readonly ActionSemanticCandidate[];
   previous: ResidentPlanPortfolio | undefined;
 }): CorpAmbushSignal[] {
+  const maintenanceAccess = corpMaintenanceAccessSignal(
+    params.input,
+    params.candidates,
+  );
   const accessPayment = corpAccessPaymentChoiceSignal(
     params.input,
     params.candidates,
@@ -53,6 +58,7 @@ export function buildCorpAmbushPlanSignals(params: {
   const continued = continuedAmbushSignals(params).filter(
     (signal) =>
       signal.sourceInstanceId !== accessProgramBounce?.sourceInstanceId &&
+      signal.sourceInstanceId !== maintenanceAccess?.sourceInstanceId &&
       signal.sourceInstanceId !== accessPayment?.sourceInstanceId &&
       signal.sourceInstanceId !== accessInstalledTrash?.sourceInstanceId,
   );
@@ -67,6 +73,7 @@ export function buildCorpAmbushPlanSignals(params: {
     .ownCorpStrategicIntent;
   if (!strategicIntent || !corpIntentSupportsAmbush(strategicIntent)) {
     return [
+      ...(maintenanceAccess ? [maintenanceAccess] : []),
       ...(accessPayment ? [accessPayment] : []),
       ...(accessProgramBounce ? [accessProgramBounce] : []),
       ...(accessInstalledTrash ? [accessInstalledTrash] : []),
@@ -122,6 +129,7 @@ export function buildCorpAmbushPlanSignals(params: {
   );
 
   return [
+    ...(maintenanceAccess ? [maintenanceAccess] : []),
     ...(accessPayment ? [accessPayment] : []),
     ...(accessProgramBounce ? [accessProgramBounce] : []),
     ...(accessInstalledTrash ? [accessInstalledTrash] : []),

@@ -1,3 +1,4 @@
+import { traceStartFailureQuote } from "../trace/trace-start-reaction";
 import { corpMandatoryBaseDrawQuote } from "../corp/score-mandatory-draw-horizon";
 import { accessProgressForBreach } from "../access/access-progress";
 // ARCH-5R extracts only the read-only PlayerView projection.
@@ -85,7 +86,9 @@ export function buildPlayerViewProjection(
     : undefined;
   const limit = options.publicEventLimit;
   if (limit !== undefined && (!Number.isSafeInteger(limit) || limit < 0))
-    throw new Error("PlayerView public event limit must be a nonnegative integer.");
+    throw new Error(
+      "PlayerView public event limit must be a nonnegative integer.",
+    );
   const runnerSide = side === "runner";
   const rezIceActionsBySource = new Map<string, LegalAction[]>();
   if (!runnerSide) {
@@ -160,8 +163,8 @@ export function buildPlayerViewProjection(
                       .filter((subtype) => subtype.length > 0)
                   : undefined;
               if (
-                ((!Number.isSafeInteger(count) || (count as number) < 0) &&
-                  (!selectedSubtypes || selectedSubtypes.length === 0))
+                (!Number.isSafeInteger(count) || (count as number) < 0) &&
+                (!selectedSubtypes || selectedSubtypes.length === 0)
               ) {
                 return [];
               }
@@ -327,7 +330,8 @@ export function buildPlayerViewProjection(
         ...(successfulRunSpendCreditsToDeny
           ? { successfulRunSpendCreditsToDeny: true as const }
           : {}),
-        ...(state.run.accessServerOverride && successfulRunEffectTargetMatches(state.run)
+        ...(state.run.accessServerOverride &&
+        successfulRunEffectTargetMatches(state.run)
           ? { accessServerOverride: state.run.accessServerOverride }
           : {}),
         ...(state.run.runEndTrashUsedBreakerIdsThisRun?.length
@@ -474,15 +478,23 @@ export function buildPlayerViewProjection(
     side === "corp" && traceBidEffect === undefined
       ? visibleCurrentRunLockBidQuote(state, legalActions)
       : undefined;
+  const startFailureQuote = traceStartFailureQuote(state, legalActions, side);
   const visibleTrace = trace
     ? {
         traceId: trace.traceId,
-        ...(trace.sourceRunId !== undefined ? { sourceRunId: trace.sourceRunId } : {}),
+        ...(startFailureQuote ? { startFailureQuote } : {}),
+        ...(trace.sourceRunId !== undefined
+          ? { sourceRunId: trace.sourceRunId }
+          : {}),
         sourceCardInstanceId: trace.sourceCardInstanceId,
         ...(trace.subroutineIndex !== undefined &&
-        ((run?.encounteredIce?.instanceId === trace.sourceCardInstanceId && run.encounteredIce.known) ||
-          (side === "corp" && trace.status === "trace_success_program_trash" &&
-            state.corp.servers.some((server) => server.ice.includes(trace.sourceCardInstanceId))))
+        ((run?.encounteredIce?.instanceId === trace.sourceCardInstanceId &&
+          run.encounteredIce.known) ||
+          (side === "corp" &&
+            trace.status === "trace_success_program_trash" &&
+            state.corp.servers.some((server) =>
+              server.ice.includes(trace.sourceCardInstanceId),
+            )))
           ? { sourceSubroutineIndex: trace.subroutineIndex }
           : {}),
         ...(traceBidEffect ? { bidEffect: traceBidEffect } : {}),
@@ -741,9 +753,12 @@ export function buildPlayerViewProjection(
           },
         }
       : {}),
-    publicEvents: (limit === undefined ? state.eventLog : limit === 0 ? [] : state.eventLog.slice(-limit)).map((event) =>
-      toPublicEventForSide(event, side),
-    ),
+    publicEvents: (limit === undefined
+      ? state.eventLog
+      : limit === 0
+        ? []
+        : state.eventLog.slice(-limit)
+    ).map((event) => toPublicEventForSide(event, side)),
     legalActions,
     winner: state.winner,
     agendaPointsToWin: state.agendaPointsToWin,

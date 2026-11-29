@@ -1,0 +1,43 @@
+# Wartungsfenster: normale Setintegration
+
+Stand: 29.11.2026
+
+`maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
+**Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
+Katalog, Deckbau und Engine-Spiel zur Verfügung. Der Nutzer hat diese normale
+Integration ausdrücklich beauftragt; Testset-Flags, Prototypquarantäne und
+zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
+
+Die einmaligen Autorenquellen liegen unter
+`packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
+`packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
+Integrationsstand enthält 27 Karten: Boreas 622 und 624–649. Lattice 629 und
+Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
+Weitere beauftragte Karten werden über dieselbe normale Discovery ergänzt.
+
+Importindex, Capability-Identitäten und KI-Hints entstehen mit den bestehenden
+Generatoren. Katalog, Support und Deckbau verwenden diese Projektionen und das
+reguläre Supportscenario; es gibt keine zweite manuelle Kartenregistry.
+
+Englisch steht in den primären CardSpec-Textfeldern, Deutsch in
+`text.localizations.de`. Die öffentliche vollständige DE/EN-Sicht wird daraus
+abgeleitet. Alte Sets werden hier nicht übersetzt. Kartentext bleibt Anzeige
+und Herkunft; allein die deklarative Engine-Sektion führt die Mechanik.
+
+Die Rules Engine bietet LegalActions an und revalidiert vor Ausführung
+Seite, Zustand, Version, Timing, Kosten, Ziele und Choices. Generische
+Mechanikverträge ersetzen Namens- oder ID-Sonderpfade. Hidden-Information-
+Grenzen, deterministisches Replay und StateHash bleiben verbindlich.
+
+Die direkten Integrationstests unter `tests/maintenance-window/` benutzen
+reguläre Discovery ohne Registry-, Capability-, Support- oder Hint-Mocks. Sie
+prüfen Mechaniken und Kosten, DE/EN, Choices, Hidden Information, Replay sowie
+die jeweils belegten KI-Owner. Der gemeinsame strikte Testgraph ist
+`corepack pnpm exec tsc -p tests/maintenance-window/tsconfig.json --noEmit`.
+Der fokussierte Lauf ist
+`corepack pnpm exec vitest run tests/maintenance-window --maxWorkers=1`.
+
+Normale Verfügbarkeit und technische Grünstände sind keine Behauptung über
+allgemeine Kartenstärke, Deckbalance oder bereits gespielte Partien. Die
+entsprechenden Spielversuche verwenden weiterhin die bestehende
+Selbstspiel-Evidence-Registry.

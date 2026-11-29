@@ -1,3 +1,6 @@
+import { assessMaintenancePreparation } from "../corp/defense/maintenance-preparation";
+import { maintenanceReceiverSupports } from "../corp/defense/maintenance-current-head";
+import { corpMaintenanceAccessDispositionEvidence } from "../corp/ambush/corp-maintenance-access";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpPunishPreparationConflictsScoreServer } from "../corp/punish/punish-preparation";
 import { corpReservedScoreServerIds } from "../runtime/corp-scoreline/score-hand-support";
@@ -260,6 +263,21 @@ function contributeCorpActionDispositionForCandidate(
   const action = input.legalActions.find(
     (entry) => entry.actionId === candidate.actionId,
   );
+  if (candidate.semanticActionType === "corp.restore_root") {
+    if (
+      !domain.defenseNeeds.some(
+        (signal) =>
+          signal.kind === "generic" &&
+          signal.actionIds?.includes(candidate.actionId),
+      )
+    )
+      addUnknown(
+        candidate.actionId,
+        "corp.defend_servers",
+        "corp_archives_recovery_has_no_funded_modeled_target_value",
+      );
+    return;
+  }
   if (
     action?.side === "corp" &&
     action.type === "activated_card_ability" &&
@@ -295,6 +313,31 @@ function contributeCorpActionDispositionForCandidate(
       candidate.actionId,
       "corp.economy",
       "corp_hosted_credit_load_has_no_certified_current_liquid_conversion",
+    );
+    return;
+  }
+  const maintenancePreparation = assessMaintenancePreparation(
+    input,
+    candidate,
+    domain.scoreProjects,
+    domain.centralDefenseAllocation,
+    maintenanceReceiverSupports(input, domain),
+  );
+  if (
+    maintenancePreparation &&
+    maintenancePreparation.currentHead.status !== "admitted" &&
+    // Unknown later protection does not reject a separately certified current
+    // HQ conversion. The exact hand route is still checked by its own owner.
+    !facts.corpExactOverflowHandConversionPlanOwnsCandidate(domain, candidate)
+  ) {
+    // A bound current refusal or known conditional comparison can defer this
+    // setup bid. Neither classification certifies actual future entry/value.
+    (maintenancePreparation.currentHead.status === "unknown"
+      ? addUnknown
+      : add)(
+      candidate.actionId,
+      "corp.defend_servers",
+      `corp_maintenance_current_head:${maintenancePreparation.currentHead.reason}`,
     );
     return;
   }
@@ -589,6 +632,14 @@ function contributeCorpActionDispositionForCandidate(
         signal.feasible &&
         signal.actionIds?.includes(candidate.actionId) === true,
     );
+  const maintenanceDisposition = corpMaintenanceAccessDispositionEvidence(
+    candidate,
+    domain.ambushes,
+  );
+  if (maintenanceDisposition) {
+    add(candidate.actionId, "corp.ambush_and_bluff", maintenanceDisposition);
+    return;
+  }
   const ambushAdvanceDisposition = exactScoreProjectOwnsAdvance
     ? undefined
     : corpAmbushAdvanceDispositionEvidence(candidate, domain.ambushes);
@@ -858,7 +909,8 @@ function contributeCorpActionDispositionForCandidate(
         signal.agendaInstanceId === candidate.sourceCardInstanceId &&
         signal.sameTurnCounterCashout?.stateVersion ===
           input.playerView.stateVersion &&
-        signal.sameTurnCounterCashout.replacedAdvanceActionId === candidate.actionId,
+        signal.sameTurnCounterCashout.replacedAdvanceActionId ===
+          candidate.actionId,
     );
     if (cashout) {
       add(

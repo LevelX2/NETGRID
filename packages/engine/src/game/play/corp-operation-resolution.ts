@@ -62,6 +62,7 @@ export type CorpOperationResolutionHost = {
     isCorpInstallableCardType: (definition: CardDefinition) => boolean;
     unrezzedInstalledIceIds?: () => CardInstanceId[];
     rezCostForCard?: (cardId: CardInstanceId) => number;
+    operationIceRezActions?: (sourceCardId: CardInstanceId) => LegalAction[];
   };
   corp: {
     drawCorpCards: (
@@ -692,6 +693,49 @@ export function cardImplementationOperationLegalActions(
   if (host.state.corp.clicks < clickCost) return [];
   const additionalCost =
     onPlayCardImplementationAdditionalOperationCost(definition);
+  const reducedRezEffect = onPlayCardImplementationEffects(definition).find(
+    (effect) => effect.kind === "rez_installed_ice_with_credit_reduction",
+  );
+  if (reducedRezEffect) {
+    if (!host.cards.operationIceRezActions)
+      throw new Error("Operation-Rez-Owner fehlt.");
+    const playCredits = fixedPlayCostCredits(definition) + additionalCost;
+    if (corpGeneralCreditAvailability(host.state) < playCredits) return [];
+    return host.cards
+      .operationIceRezActions(cardId)
+      .filter(
+        (rez) =>
+          host.state.corp.credits >=
+          playCredits +
+            rez.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      )
+      .map((rez) =>
+        host.actions.buildLegalAction(
+          host.state,
+          "corp",
+          "play_operation",
+          `${definition.title}: ${rez.label}`,
+          cardId,
+          [{ clicks: clickCost, credits: playCredits }],
+          {
+            ...rez.payload,
+            cardId,
+            targetCardId: rez.source,
+            targetDefinitionId: definitionFor(
+              host.state,
+              rez.source as CardInstanceId,
+            ).id,
+            operationRezActionId: rez.actionId,
+            operationRezCreditCost: rez.costs.reduce(
+              (sum, cost) => sum + (cost.credits ?? 0),
+              0,
+            ),
+            cardImplementationEffectKind:
+              "rez_installed_ice_with_credit_reduction",
+          },
+        ),
+      );
+  }
   const freeRezEffect = onPlayCardImplementationEffects(definition).find(
     (effect) => effect.kind === "free_rez_installed_ice_with_counters",
   ) as

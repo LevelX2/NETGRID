@@ -1,10 +1,13 @@
 import type {
   AiDecisionInput,
+  AiDecision,
   AiDifficulty,
   DeckDefinition,
   DeckPublicMetadata,
   GameState,
   Side,
+  LegalAction,
+  PlayerAction,
 } from "@netgrid/shared";
 import type { AiDeckStrategyDeckSnapshot } from "../deck-strategy-snapshot";
 import type { AiDecisionRuntimeOptions } from "../runtime/choose-ai-action";
@@ -17,6 +20,29 @@ export type AiSimulationDecisionCheckpointCapture = {
   state: GameState;
   input: AiDecisionInput;
   deckSnapshot: AiDeckStrategyDeckSnapshot;
+};
+
+type RandomizedDecision = Exclude<AiDecision, { selectionKind?: "direct" }>;
+
+/** Privileged local evidence only. Never attached to actor inputs or summaries. */
+export type AiSimulationAppliedActionCapture = {
+  seed: string;
+  actionIndex: number;
+  side: Side;
+  stateBefore: GameState;
+  stateAfter: GameState;
+  input: AiDecisionInput;
+  decision: AiDecision;
+  legalAction: LegalAction;
+  application:
+    | { kind: "direct"; command: PlayerAction }
+    | {
+        kind: RandomizedDecision["selectionKind"];
+        command: RandomizedDecision["engineCommand"] & {
+          idempotencyKey: string;
+        };
+        receipt: unknown;
+      };
 };
 
 export type AiSimulationConfig = {
@@ -53,4 +79,12 @@ export type AiSimulationConfig = {
     actionIndices: number[];
     capture: (snapshot: AiSimulationDecisionCheckpointCapture) => void;
   };
+  /**
+   * Optional local post-apply evidence sink. Receives defensive copies after a
+   * successful Engine action; throwing aborts capture visibly. Does not alter
+   * the chooser, actor inputs, public events, or redacted simulation summary.
+   */
+  diagnosticAppliedActionCapture?: (
+    snapshot: AiSimulationAppliedActionCapture,
+  ) => void;
 };

@@ -1,4 +1,9 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { encounterStrengthInstallSignal } from "./encounter-strength-preparation";
+import {
+  corpArchivesRootRecoverySignal,
+  corpArchivesRootRezChoiceSignal,
+} from "./archives-root-recovery";
 import { buildCorpRezDefenseSignals } from "./defense-rez-discovery";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpProgramTrashDefenseSignals } from "./program-trash-signal";
@@ -146,6 +151,17 @@ export function buildCorpDefenseNeeds({
 
   const mergedDefenseNeeds: CorpCorePlanDomain["defenseNeeds"] =
     mergeDefenseSignals([
+      ...candidates.flatMap((candidate) => {
+        const recovery = corpArchivesRootRecoverySignal(
+          input,
+          candidate,
+          centralDefenseAllocation,
+        );
+        return recovery ? [recovery] : [];
+      }),
+      ...[corpArchivesRootRezChoiceSignal(input, candidates)].filter(
+        (signal): signal is CorpGenericDefenseSignal => signal !== undefined,
+      ),
       ...corpResidentDelayedSuccessDefenseSignals(input),
       ...terminalRezReserveSignals,
       ...candidates.flatMap((candidate) => {
@@ -153,6 +169,13 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
+        const encounterStrength = encounterStrengthInstallSignal(
+          input,
+          candidate,
+          scoreProjects,
+          centralDefenseAllocation,
+        );
+        if (encounterStrength) return [encounterStrength];
         const postPassIceLifecycle = corpPostPassIceLifecycleDefenseSignal(
           input,
           candidate,

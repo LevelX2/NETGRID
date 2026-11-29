@@ -41,7 +41,8 @@ function tagEffectProfileFromPayload(
     ((mode === "amount" || mode === "up_to_amount") &&
       (typeof amount !== "number" ||
         !Number.isInteger(amount) ||
-        amount <= 0)) ||
+        amount < 0 ||
+        (mode === "amount" && amount === 0))) ||
     mode === undefined
   ) {
     throw new PlanResolutionFailure("missing_action_semantics", {
@@ -52,7 +53,7 @@ function tagEffectProfileFromPayload(
       unresolvedActionIds: [action.actionId],
       owner: "action_semantics",
       removalCondition:
-        "Preserve the Engine's exact tag-removal mode and positive integer amount (or all) for this current LegalAction.",
+        "Preserve the Engine's exact tag-removal mode and integer amount (positive for amount, nonnegative for up_to_amount, or all) for this current LegalAction.",
     });
   }
   return {
@@ -73,7 +74,12 @@ export function currentRunnerTagReduction(
 ): number {
   const amount = candidate.tagEffectProfile?.currentTagReduction;
   if (amount === "all") return activeTags;
-  if (typeof amount === "number" && Number.isInteger(amount) && amount > 0)
+  if (
+    typeof amount === "number" &&
+    Number.isInteger(amount) &&
+    (amount > 0 ||
+      (amount === 0 && candidate.tagEffectProfile?.mode === "up_to_amount"))
+  )
     return Math.min(activeTags, amount);
   throw new Error(
     JSON.stringify({

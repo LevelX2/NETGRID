@@ -1024,6 +1024,11 @@ export type CardVirusCounterImplementation = {
 
 export type CardScoredAgendaImplementation =
   | {
+      kind: "optional_draw_on_score";
+      maximum: number;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "gain_credits_on_score";
       recipient: "corp";
       amount: number;
@@ -1031,7 +1036,7 @@ export type CardScoredAgendaImplementation =
     }
   | {
       kind: "add_counters_on_score";
-      counterType: Extract<CounterType, "boon" | "remap">;
+      counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
       amount: number;
       visibility: Extract<EventVisibilityClass, "public">;
     }

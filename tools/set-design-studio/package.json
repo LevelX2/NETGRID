@@ -1,0 +1,24 @@
+{
+  "name": "netgrid-set-design-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node src/cli.ts serve",
+    "test": "node --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@openai/codex-sdk": "0.164.0",
+    "ajv": "8.20.0",
+    "smol-toml": "1.9.1",
+    "typescript": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.2",
+    "prettier": "3.8.3"
+  }
+}
