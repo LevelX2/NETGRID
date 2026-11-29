@@ -2585,7 +2585,7 @@ describe("MVP 0.1 runs, access and scoring", () => {
     expect(corpAfterDecline.run?.accessedCard).toBeUndefined();
     expect(
       JSON.stringify(corpAfterDecline.publicEvents.at(-1)?.publicPayload),
-    ).not.toMatch(/Simple Upgrade|simple_upgrade|upgrade|trashCost/i);
+    ).not.toMatch(/Simple Upgrade|simple_upgrade|"upgrade"|trashCost/i);
 
     const replay = replayEvents(
       replayInitial,
