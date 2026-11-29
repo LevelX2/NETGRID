@@ -1262,6 +1262,10 @@ export type VisibleChoiceOption = ChoiceOption & {
 };
 
 export type ChoiceRequest = {
+  corpScoredIceInstall?: {
+    remaining: number;
+    usedServerIds: Exclude<ServerId, "new_remote">[];
+  };
   corpIceRezPayment?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
   /** Server-owned receipt: a paid mode survives the source's maintenance. */
   printedSubroutineResolution?: {

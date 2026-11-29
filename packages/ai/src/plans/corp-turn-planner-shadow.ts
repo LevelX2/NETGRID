@@ -1,4 +1,5 @@
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
+import { planBoundCorpScoredIceInstallOptions } from "../runtime/corp-scored-ice-install-choice";
 import {
   AI_TURN_PLANNING_DEBUG_SCHEMA_VERSION,
   type AiDecision,
@@ -2564,6 +2565,20 @@ function planBoundCorpDefenseChoices(
         }>;
       }
     | undefined;
+  if (
+    input.playerView.pendingChoice?.source.startsWith(
+      "card_implementation.score_install_hq_ice_on_distinct_forts:",
+    )
+  )
+    return {
+      choiceId: input.playerView.pendingChoice.choiceId,
+      selectedOptionIds: planBoundCorpScoredIceInstallOptions(
+        input,
+        action,
+        input.playerView.pendingChoice,
+        moduleState,
+      ),
+    };
   if (
     input.playerView.pendingChoice?.source.startsWith(
       "corp.start_of_run_redirect:",

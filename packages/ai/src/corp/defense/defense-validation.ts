@@ -609,6 +609,7 @@ export function genericDefensePhase(
     value === "resolve_program_trash" ||
     value === "resolve_hardware_trash" ||
     value === "resolve_subroutine_mode" ||
+    value === "resolve_scored_ice_install" ||
     value === "resolve_post_pass_ice_lifecycle" ||
     value === "draw_for_ice" ||
     value === "fund_rez_reserve" ||
@@ -1361,6 +1362,46 @@ function validDefenseChoiceResolution(
 ): boolean {
   const resolution = signal.choiceResolution;
   switch (signal.phase) {
+    case "resolve_scored_ice_install": {
+      const r = defenseRecord(resolution),
+        s = defenseRecord(r?.selection);
+      return (
+        !!r &&
+        !!s &&
+        hasOnlyKeys(
+          r,
+          new Set([
+            "kind",
+            "choiceId",
+            "choiceSource",
+            "sourceStateVersion",
+            "sourceCardId",
+            "selection",
+          ]),
+        ) &&
+        r.kind === "scored_ice_install" &&
+        [r.choiceId, r.choiceSource, r.sourceCardId].every(nonEmptyString) &&
+        knownNonNegativeInteger(r.sourceStateVersion) &&
+        Array.isArray(signal.actionIds) &&
+        signal.actionIds.length === 1 &&
+        ((s.kind === "decline" && hasOnlyKeys(s, new Set(["kind"]))) ||
+          (s.kind === "install" &&
+            hasOnlyKeys(
+              s,
+              new Set([
+                "kind",
+                "optionId",
+                "cardId",
+                "definitionId",
+                "serverId",
+                "credits",
+              ]),
+            ) &&
+            [s.optionId, s.cardId, s.serverId].every(nonEmptyString) &&
+            isCardDefinitionId(s.definitionId) &&
+            knownNonNegativeInteger(s.credits)))
+      );
+    }
     case "resolve_subroutine_mode": {
       const r = defenseRecord(resolution);
       return (

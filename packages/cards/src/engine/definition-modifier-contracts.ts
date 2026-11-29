@@ -365,6 +365,12 @@ export type RestrictedHostedCreditSourceImplementation = {
       capacity?: never;
       refresh?: never;
     }
+  | {
+      availability: "runner_installed";
+      onEmpty: "retain";
+      capacity?: never;
+      refresh?: never;
+    }
 );
 
 export type CardInstallAdditionalCostImplementation = {

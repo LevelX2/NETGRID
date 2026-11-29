@@ -1,4 +1,8 @@
 import {
+  isDistinctFortIceInstallChoice,
+  resolveDistinctFortIceInstall,
+} from "./distinct-fort-ice-install-sequence";
+import {
   isHqToNewRemoteInstallRezChoiceSource,
   isHqToNewRemoteInstallRezRezChoiceSource,
   resolveHqToNewRemoteInstallRezChoice,
@@ -29,6 +33,11 @@ export type ScoredAgendaChoiceResolver = {
 
 export const SCORED_AGENDA_CHOICE_RESOLVERS: readonly ScoredAgendaChoiceResolver[] =
   [
+    {
+      id: "distinct_fort_hq_ice_install_choice",
+      matches: isDistinctFortIceInstallChoice,
+      resolve: resolveDistinctFortIceInstall,
+    },
     {
       id: "scored_agenda_free_rez_choice",
       matches: isScoredAgendaFreeRezChoiceSource,
