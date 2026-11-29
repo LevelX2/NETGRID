@@ -9,6 +9,8 @@ import {
 export type ApiMatchCardPool = "originalset" | `originalset_${string}`;
 
 export function matchCardPoolSetIds(pool: ApiMatchCardPool): readonly string[] {
+  if (!isApiMatchCardPool(pool))
+    throw new Error(`match_card_pool_invalid:${pool}`);
   return [BASE_CARD_SET_ID, ...pool.split("_").slice(1)];
 }
 

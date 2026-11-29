@@ -110,6 +110,10 @@ getrennt, etwa `originalset_classic_maintenance-window_proteus`. Set-IDs
 enthalten selbst keine Unterstriche. Es gibt keine Liste aller Kombinationen.
 Parser und Deckfilter leiten die zulässigen IDs aus derselben Set-Projektion
 ab; unbekannte, doppelte oder nichtkanonisch geordnete IDs werden abgewiesen.
+Account-Vorbelegungen werden auch beim Empfang im Webclient auf diesen
+Kartenpool-Vertrag geprüft, bevor sie den Seitenzustand verändern. Ein
+ungültiger Serverwert wird als Vorbelegungsfehler gemeldet; er darf weder als
+Setliste zerlegt noch durch einen anderen Kartenpool ersetzt werden.
 Für Wartungsfenster werden die unabhängigen Kombinationen mit Proteus und
 Classic geprüft. Die üblichen Deckregeln
 und Profile nach Classic-/Proteus-Auswahl gelten weiter; das neutrale
