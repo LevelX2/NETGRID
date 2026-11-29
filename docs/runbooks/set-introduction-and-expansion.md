@@ -67,6 +67,12 @@ separaten Testkatalog-, Registry- oder Hintadapter für normale Setkarten.
 Bei paralleler Arbeit integriert ein Bearbeiter die gemeinsamen Artefakte
 und regeneriert sie nach den Kartencommits gesammelt.
 
+Nach dem ersten spielbaren Stand werden die restlichen Karten in fachlichen
+Gruppen parallel umgesetzt und im Entwicklungszweig gesammelt. Unterwegs
+genügen die konkret nötigen Mechanik- und Regressionsprüfungen. Die breite
+Setprüfung und die Übernahme in die laufende Anwendung folgen am gemeinsamen
+Paketcheckpoint; nicht erneut nach jeder kleinen Kartengruppe.
+
 Eine Registrierung allein belegt noch keine durchgängige Nutzbarkeit. Den
 wirklichen Weg durch die Anwendung prüfen:
 
