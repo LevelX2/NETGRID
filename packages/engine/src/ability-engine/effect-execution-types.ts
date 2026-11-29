@@ -336,9 +336,7 @@ export type CardEffectMakeRunOptions = {
     kind: "no_noisy_icebreaker_or_trace";
     amount: number;
   };
-  corpRezCostSurcharge?: {
-    kind: "matching_printed_rez_cost";
-  };
+  corpRezCostSurcharge?: import("@netgrid/shared").CorpRunRezSurchargeDefinition;
   successfulRunCreditLoss?: number;
   successfulRunRunnerTagGain?: number;
   successfulRunRunnerCreditGain?: number;

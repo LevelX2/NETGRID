@@ -278,6 +278,12 @@ export function makeActionId(
     parts.push(String(payload.stealCostPersistedForCurrentAccess));
   if (payload?.discountedRezSourceCardId)
     parts.push(String(payload.discountedRezSourceCardId));
+  if (payload?.iceRezDerezSourceCardId)
+    parts.push(
+      "derez_discount",
+      String(payload.iceRezDerezSourceCardId),
+      String(payload.iceRezDerezDonorIceId),
+    );
   if (payload?.targetCardId) parts.push(String(payload.targetCardId));
   if (payload?.secondTargetCardId)
     parts.push(String(payload.secondTargetCardId));

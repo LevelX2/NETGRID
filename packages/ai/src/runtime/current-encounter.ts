@@ -65,6 +65,20 @@ export function currentEncounterNextOnlySubroutineHasNoTarget(
   input: AiDecisionInput,
   type: string | undefined,
 ): boolean {
+  if (type === "trash_installed_program") {
+    const targets = currentEncounteredIceCard(
+      input,
+    )?.effectiveRunQuote?.subroutines.filter((s) => s.type === type);
+    return (
+      targets !== undefined &&
+      targets.length > 0 &&
+      targets.every(
+        (s) =>
+          s.programTarget === "faceup_runner_controlled_programs" &&
+          s.eligibleProgramTargetCount === 0,
+      )
+    );
+  }
   if (
     type !== "set_next_encounter_no_break_subroutines" &&
     type !== "set_next_encounter_lock" &&

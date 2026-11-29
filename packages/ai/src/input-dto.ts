@@ -251,6 +251,13 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "rezCostReductionSourceDefinitionIds",
   "corpRezCostSurchargeAmount",
   "corpRezCostSurchargeSourceDefinitionId",
+  "corpRezCostSurchargeAmountPerFort",
+  "corpRezCostSurchargeKind",
+  "iceRezDerezSourceCardId",
+  "iceRezDerezDonorIceId",
+  "iceRezDerezDiscountCredits",
+  "iceRezDerezDiscountApplied",
+  "iceRezDerezBaseCredits",
   "rootRezCreditOutcomeQuoteSchemaVersion",
   "rootRezIceInstallCostQuoteJson",
   "hostedCreditBankCycleQuoteJson",
@@ -1597,12 +1604,18 @@ function sanitizeVisibleCardWithOptions(
   if (
     rawEncounterQuotes.some(
       (entry) =>
-        entry.kind !== "add_end_the_run" && entry.kind !== "ice_strength",
+        entry.kind !== "add_end_the_run" &&
+        entry.kind !== "ice_strength" &&
+        entry.kind !== "ice_strength_protection",
     )
   )
     throw new Error("invalid_current_encounter_defense_quote_kind");
   const strengthEncounterQuotes = rawEncounterQuotes
-    .filter((entry) => entry.kind === "ice_strength")
+    .filter(
+      (entry) =>
+        entry.kind === "ice_strength" ||
+        entry.kind === "ice_strength_protection",
+    )
     .map((entry) => {
       const q = validateCurrentEncounterStrengthQuote(entry);
       if (
@@ -3634,7 +3647,7 @@ import { validateMaintenanceAccessQuote } from "./actions/maintenance-access-fac
 import { validateMaintenancePreparationQuote } from "./actions/maintenance-preparation-facts";
 import { validateRunnerProgramSwapQuote } from "./actions/runner-program-swap-facts";
 import { validateRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
-import { validateRunnerIncomeRepairQuote } from "./actions/runner-income-repair-facts";
+import { validateIncomeRepairQuote } from "./actions/maintenance-income-repair-facts";
 import {
   validateCorpIceRezPaymentFacts,
   validateCorpIceRezPaymentQuote,
@@ -3649,7 +3662,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const programSwapQuote = validateRunnerProgramSwapQuote(action);
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
-  const incomeRepairQuote = validateRunnerIncomeRepairQuote(action);
+  const incomeRepairQuote = validateIncomeRepairQuote(action);
   const maintenancePreparationQuote =
     validateMaintenancePreparationQuote(action);
   if (action.abilityRef) assertAbilityRefIdentity(action.abilityRef);
@@ -3684,7 +3697,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(programSwapQuote ? { runnerProgramSwapQuote: programSwapQuote } : {}),
     ...(prepaidRunQuote ? { runnerPrepaidRunQuote: prepaidRunQuote } : {}),
     ...(incomeRepairQuote
-      ? { runnerMaintenanceIncomeRepairQuote: incomeRepairQuote }
+      ? { maintenanceIncomeRepairQuote: incomeRepairQuote }
       : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }
@@ -3773,6 +3786,11 @@ function sanitizeSubroutineTargets(
 
 function sanitizeCost(cost: Cost): Cost {
   if (
+    cost.derezCardId !== undefined &&
+    (typeof cost.derezCardId !== "string" || !cost.derezCardId.length)
+  )
+    throw Error("invalid_derez_cost_source");
+  if (
     cost.returnProgramToGripCardId !== undefined &&
     (typeof cost.returnProgramToGripCardId !== "string" ||
       !cost.returnProgramToGripCardId.length)
@@ -3785,6 +3803,9 @@ function sanitizeCost(cost: Cost): Cost {
   )
     throw Error("invalid_maintenance_cost_source");
   return {
+    ...(cost.derezCardId !== undefined
+      ? { derezCardId: cost.derezCardId }
+      : {}),
     ...(cost.maintenanceSourceCardId !== undefined
       ? { maintenanceSourceCardId: cost.maintenanceSourceCardId }
       : {}),

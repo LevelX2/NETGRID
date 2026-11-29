@@ -1,6 +1,7 @@
 import {
   isCardDefinitionId,
   type CorpIceRezPaymentQuote,
+  type CorpIceRezDerezDiscount,
   type LegalAction,
 } from "@netgrid/shared";
 
@@ -15,6 +16,46 @@ const closed = (
   typeof v === "object" &&
   !Array.isArray(v) &&
   Object.keys(v).every((k) => keys.includes(k));
+
+function derezDiscountFacts(
+  value: unknown,
+): CorpIceRezDerezDiscount | undefined {
+  if (
+    !closed(value, [
+      "runId",
+      "sourceCardInstanceId",
+      "sourceDefinitionId",
+      "sourceServerId",
+      "sourceCapabilityKey",
+      "donorIceInstanceId",
+      "donorDefinitionId",
+      "donorServerId",
+      "donorPrintedRezCredits",
+      "discountCredits",
+    ]) ||
+    !integer(value.runId) ||
+    value.runId <= 0 ||
+    !isCardDefinitionId(value.sourceDefinitionId) ||
+    !isCardDefinitionId(value.donorDefinitionId) ||
+    ![
+      "sourceCardInstanceId",
+      "sourceServerId",
+      "sourceCapabilityKey",
+      "donorIceInstanceId",
+      "donorServerId",
+    ].every((k) => text(value[k])) ||
+    value.sourceServerId === "new_remote" ||
+    value.donorServerId === "new_remote" ||
+    value.sourceCardInstanceId === value.donorIceInstanceId ||
+    !integer(value.donorPrintedRezCredits) ||
+    value.donorPrintedRezCredits <= 0 ||
+    !integer(value.discountCredits) ||
+    value.discountCredits <= 0 ||
+    value.discountCredits > value.donorPrintedRezCredits
+  )
+    return undefined;
+  return { ...value } as CorpIceRezDerezDiscount;
+}
 
 /** Validate the exact current contract. No historical aliases or estimated money. */
 export function validateCorpIceRezPaymentFacts(
@@ -32,6 +73,7 @@ export function validateCorpIceRezPaymentFacts(
       "creditCost",
       "regularCreditsAvailable",
       "sources",
+      "derezDiscount",
     ]) ||
     value.schemaVersion !== "corp-ice-rez-payment-v1" ||
     !text(value.actionId) ||
@@ -42,10 +84,20 @@ export function validateCorpIceRezPaymentFacts(
     !text(value.serverId) ||
     value.serverId === "new_remote" ||
     !integer(value.creditCost) ||
-    value.creditCost <= 0 ||
     !integer(value.regularCreditsAvailable) ||
-    !Array.isArray(value.sources) ||
-    value.sources.length === 0
+    !Array.isArray(value.sources)
+  )
+    return undefined;
+  const derezDiscount =
+    value.derezDiscount === undefined
+      ? undefined
+      : derezDiscountFacts(value.derezDiscount);
+  if (
+    (value.derezDiscount !== undefined && !derezDiscount) ||
+    (!derezDiscount &&
+      (value.creditCost === 0 || value.sources.length === 0)) ||
+    derezDiscount?.donorServerId === value.serverId ||
+    derezDiscount?.donorIceInstanceId === value.targetCardInstanceId
   )
     return undefined;
   const sources = [];
@@ -103,7 +155,33 @@ export function validateCorpIceRezPaymentQuote(
     q.stateVersion === action.expiresAtStateVersion &&
     q.targetCardInstanceId === action.source &&
     q.targetCardInstanceId === action.payload?.cardId &&
-    action.costs.every((c) => !c.clicks && !c.maintenanceSourceCardId) &&
+    action.costs.every(
+      (c) =>
+        !c.clicks &&
+        Object.keys(c).every((k) =>
+          [
+            "credits",
+            "clicks",
+            "maintenanceSourceCardId",
+            "derezCardId",
+          ].includes(k),
+        ) &&
+        (c.maintenanceSourceCardId === undefined ||
+          c.maintenanceSourceCardId ===
+            q.derezDiscount?.sourceCardInstanceId) &&
+        (c.derezCardId === undefined ||
+          c.derezCardId === q.derezDiscount?.donorIceInstanceId),
+    ) &&
+    (q.derezDiscount === undefined
+      ? action.payload?.iceRezDerezSourceCardId === undefined &&
+        action.payload?.iceRezDerezDonorIceId === undefined
+      : action.payload?.iceRezDerezSourceCardId ===
+          q.derezDiscount.sourceCardInstanceId &&
+        action.payload?.iceRezDerezDonorIceId ===
+          q.derezDiscount.donorIceInstanceId &&
+        action.costs.filter((c) => c.maintenanceSourceCardId !== undefined)
+          .length === 1 &&
+        action.costs.filter((c) => c.derezCardId !== undefined).length === 1) &&
     action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) === q.creditCost
     ? q
     : undefined;

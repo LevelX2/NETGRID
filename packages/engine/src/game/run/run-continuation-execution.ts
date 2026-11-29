@@ -112,6 +112,7 @@ export function continueRun(
       );
     }
     run.corpEncounterPassStateVersion = state.stateVersion + 1;
+    delete run.encounterStartSources;
     return;
   }
   if (run.phase !== "encounter_ice" || !run.encounteredIceId) {
@@ -371,9 +372,13 @@ function applyBartmossPostEncounterTrigger(
         "bartmoss_post_encounter_self_trash_check",
       );
     if (!sourceDefinitionId) continue;
-    const die = host.callbacks.rollDeterministicDie(
-      [19, sourceDefinitionId, run.runId, encounteredIceId, breakerId],
-    );
+    const die = host.callbacks.rollDeterministicDie([
+      19,
+      sourceDefinitionId,
+      run.runId,
+      encounteredIceId,
+      breakerId,
+    ]);
     const trashed = die === 1;
     if (trashed) host.callbacks.trashRunnerInstalledProgram(breakerId);
     outcomes.push({ breakerId, die, trashed });

@@ -94,6 +94,16 @@ export function runnerCardRunHasVisibleDifferentialPayoff(
       // The surcharge changes only a future rez; rezzed ICE cannot pay it again.
       return server.ice.some((ice) => ice.rezzed === false);
     }
+    if (target === "other_fort_rezzed_ice_surcharge") {
+      return (
+        server.ice.some((ice) => ice.rezzed === false) &&
+        input.playerView.servers.some(
+          (other) =>
+            other.id !== server.id &&
+            other.ice.some((ice) => ice.rezzed === true),
+        )
+      );
+    }
     if (target === "run.trace_link_bonus") {
       return visibleRunnerTraceThreatOnServer(input, serverId);
     }

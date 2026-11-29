@@ -1,5 +1,18 @@
 import type { CardDefinitionId, CardInstanceId, ServerId } from "./index";
 
+export type CorpIceRezDerezDiscount = {
+  runId: import("./index").RunId;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  sourceServerId: Exclude<ServerId, "new_remote">;
+  sourceCapabilityKey: string;
+  donorIceInstanceId: CardInstanceId;
+  donorDefinitionId: CardDefinitionId;
+  donorServerId: Exclude<ServerId, "new_remote">;
+  donorPrintedRezCredits: number;
+  discountCredits: number;
+};
+
 export type CorpIceRezPaymentSource = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
@@ -19,6 +32,7 @@ export type CorpIceRezPaymentQuote = {
   creditCost: number;
   regularCreditsAvailable: number;
   sources: CorpIceRezPaymentSource[];
+  derezDiscount?: CorpIceRezDerezDiscount;
 };
 
 export type CorpIceRezPaymentSelection = {

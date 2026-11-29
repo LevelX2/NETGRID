@@ -1828,6 +1828,29 @@ function appendGenericAbilityEffect(
     entry.facts.type === "agenda" && ability.kind === "activated"
       ? ("scored_activated" as const)
       : typedEffectTiming(ability);
+  if (effect.kind === "ignore_runner_ice_strength_reductions") {
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "ice",
+      timing,
+      resource: "strength",
+      target: "ice.current_encounter_runner_reduction_protection",
+      finite: true,
+    });
+    overlay.conditions.push(
+      { kind: "requires_encounter" },
+      { kind: "requires_rezzed_ice" },
+    );
+    overlay.functionSignals.push(
+      "ice.strength_modifier",
+      "ice.corp_strength_support",
+    );
+    if (
+      ability.kind === "activated" &&
+      ability.costs.some((c) => c.kind === "trash_source")
+    )
+      overlay.functionSignals.push("risk.self_trash");
+  }
   if (effect.kind === "add_current_encounter_ice_strength") {
     const runnerChange =
       entry.facts.side === "runner" &&
@@ -9025,7 +9048,11 @@ function deriveClosedExtendedHintEffects(
             scope: "corp",
             timing: "during_run",
             resource: "credits",
-            target: "matching_printed_rez_cost_surcharge",
+            target:
+              effect.corpRezCostSurcharge.kind ===
+              "per_other_fort_with_rezzed_ice"
+                ? "other_fort_rezzed_ice_surcharge"
+                : "matching_printed_rez_cost_surcharge",
             finite: true,
           });
       }
@@ -9212,7 +9239,9 @@ function deriveClosedExtendedHintEffects(
       );
   }
   if (
-    engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" &&
+    (engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" ||
+      engine.relativeIce?.kind ===
+        "faceup_runner_controlled_programs_above_threshold") &&
     engine.relativeIce.strengthBonusPerCount !== undefined
   ) {
     if (engine.relativeIce.strengthBonusPerCount <= 0)
@@ -10378,7 +10407,9 @@ function derivedFunctionSignals(
   )
     signals.add("corp_ice.multi_end_run");
   if (
-    engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" &&
+    (engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" ||
+      engine.relativeIce?.kind ===
+        "faceup_runner_controlled_programs_above_threshold") &&
     engine.relativeIce.strengthBonusPerCount !== undefined
   )
     signals.add("ice.strength_modifier");
@@ -11083,7 +11114,9 @@ function derivedTacticSignals(
         signals.add(signal);
   }
   if (
-    engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" &&
+    (engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" ||
+      engine.relativeIce?.kind ===
+        "faceup_runner_controlled_programs_above_threshold") &&
     engine.relativeIce.strengthBonusPerCount !== undefined
   )
     signals.add("ice.strength_modifier");
@@ -11702,7 +11735,9 @@ function derivedCardStrategyEvidence(
         "corp.ice_tax_glacier",
         "tax_tool",
         profile,
-        engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" &&
+        (engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" ||
+          engine.relativeIce?.kind ===
+            "faceup_runner_controlled_programs_above_threshold") &&
           engine.relativeIce.strengthBonusPerCount !== undefined,
         [
           "corp_ice.outer_ice_scaling",
@@ -11796,7 +11831,9 @@ function derivedCardStrategyEvidence(
         "corp.ice_tax_glacier",
         "tax_tool",
         profile,
-        engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" &&
+        (engine.relativeIce?.kind === "rezzed_ice_outside_this_ice" ||
+          engine.relativeIce?.kind ===
+            "faceup_runner_controlled_programs_above_threshold") &&
           engine.relativeIce.strengthBonusPerCount !== undefined,
         [
           "corp_ice.outer_ice_scaling",

@@ -34,6 +34,7 @@ import {
   corpVisibleCardEconomyWithdrawals,
 } from "./economy-signals";
 import { compareCorpScoreProtectionDrawWithCurrentPool } from "./score-funding-before-draw";
+import { corpMaintenanceIncomeRepairs } from "./maintenance-income-repair";
 
 export function corpEconomyFundingActionIds(
   input: AiDecisionInput,
@@ -156,6 +157,7 @@ export function buildCorpEconomySignals({
   const unboundEconomyNeeds: CorpCorePlanDomain["economyNeeds"] = uniqueBy(
     [
       ...requiredEconomyNeeds,
+      ...corpMaintenanceIncomeRepairs(input, candidates, scoreProjects),
       ...((): CorpCorePlanDomain["economyNeeds"] => {
         const due = currentCorpCreditObligation(input);
         if (due === undefined || input.playerView.own.credits >= due) return [];
@@ -243,6 +245,7 @@ export function buildCorpEconomySignals({
         if (signal.kind === "parent_funding" && signal.restrictedCreditFunding)
           return [signal];
         if (
+          signal.kind === "restore_income" ||
           signal.kind === "develop_campaign" ||
           signal.kind === "convert_immediate_operation" ||
           signal.kind === "convert_visible_card_payout" ||

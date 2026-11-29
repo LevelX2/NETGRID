@@ -1,6 +1,6 @@
 import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
-import { currentRunnerIncomeRepairQuote } from "../../actions/runner-income-repair-facts";
+import { currentRunnerIncomeRepairQuote } from "../../actions/maintenance-income-repair-facts";
 import {
   minimumCreditFloorForPersistentInstall,
   runnerVisibleRemoteScoreThreat,

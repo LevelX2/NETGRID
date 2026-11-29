@@ -25,7 +25,11 @@ import {
   sameServerAsSourceApplies,
 } from "./card-implementation-modifiers";
 import type { CardIceStrengthModifierImplementation } from "./definition-types";
-import { encounterIceStrengthBonusFor } from "./encounter-ice-strength";
+import {
+  encounterIceStrengthBonusFor,
+  runnerIceStrengthReductionsIgnored,
+} from "./encounter-ice-strength";
+import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
 
 /**
  * Marginal encounter quote for an additional passive Runner installation.
@@ -72,6 +76,11 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
     !Number.isSafeInteger(quote.encounterStrength)
   )
     return undefined;
+  if (
+    quote.runnerStrengthReductionsIgnored &&
+    CARD_DEFINITIONS_BY_ID[sourceDefinitionId]?.side === "runner"
+  )
+    return structuredClone(ice);
   const reduction = (encounter: boolean) =>
     modifiers.reduce((sum, modifier) => {
       if (modifier.kind !== "ice_strength") return sum;
@@ -178,6 +187,19 @@ function installedIceStrengthRepeatCount(
  * PlayerView, encounter, and revalidation callers must add this to the same
  * base strength they already use, rather than duplicating modifier traversal.
  */
+function currentStrengthContribution(
+  state: GameState,
+  iceId: CardInstanceId,
+  sourceId: CardInstanceId,
+  amount: number,
+) {
+  return amount < 0 &&
+    cardDefinitionForInstance(state, sourceId).side === "runner" &&
+    runnerIceStrengthReductionsIgnored(state, iceId)
+    ? 0
+    : amount;
+}
+
 export function iceStrengthModifierBonusFor(
   state: GameState,
   iceId: CardInstanceId,
@@ -205,7 +227,7 @@ export function iceStrengthModifierBonusFor(
       state.cardInstances[sourceId]?.controller !== "runner"
     )
       throw new Error("RUN_ENCOUNTER_STRENGTH_DELTA_INVALID");
-    bonus += delta;
+    bonus += currentStrengthContribution(state, iceId, sourceId, delta);
   }
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,
@@ -223,10 +245,14 @@ export function iceStrengthModifierBonusFor(
       )
     )
       continue;
-    bonus +=
+    bonus += currentStrengthContribution(
+      state,
+      iceId,
+      match.sourceCardInstanceId,
       match.modifier.operation === "reduce"
         ? -match.modifier.amount
-        : match.modifier.amount;
+        : match.modifier.amount,
+    );
   }
   for (const match of activeCardImplementationModifiersForCorpInstalled(
     state,
@@ -251,7 +277,12 @@ export function iceStrengthModifierBonusFor(
         match.sourceCardInstanceId,
         match.modifier,
       );
-    bonus += match.modifier.operation === "reduce" ? -amount : amount;
+    bonus += currentStrengthContribution(
+      state,
+      iceId,
+      match.sourceCardInstanceId,
+      match.modifier.operation === "reduce" ? -amount : amount,
+    );
   }
   for (const match of activeCardImplementationModifiersForRunnerInstalled(
     state,
@@ -268,10 +299,14 @@ export function iceStrengthModifierBonusFor(
       )
     )
       continue;
-    bonus +=
+    bonus += currentStrengthContribution(
+      state,
+      iceId,
+      match.sourceCardInstanceId,
       match.modifier.operation === "reduce"
         ? -match.modifier.amount
-        : match.modifier.amount;
+        : match.modifier.amount,
+    );
   }
   for (const match of activeCardImplementationModifiersForScoredCorpAgendas(
     state,
@@ -288,10 +323,14 @@ export function iceStrengthModifierBonusFor(
       )
     )
       continue;
-    bonus +=
+    bonus += currentStrengthContribution(
+      state,
+      iceId,
+      match.sourceCardInstanceId,
       match.modifier.operation === "reduce"
         ? -match.modifier.amount
-        : match.modifier.amount;
+        : match.modifier.amount,
+    );
   }
   return bonus;
 }

@@ -13,7 +13,7 @@ import { applyConditionalDefenseFollowupQuote } from "./actions/conditional-defe
 import { applyMaintenanceAccessFacts } from "./actions/maintenance-access-facts";
 import { applyMaintenancePreparationFacts } from "./actions/maintenance-preparation-facts";
 import { applyRunnerPrepaidRunFacts } from "./actions/runner-prepaid-run-facts";
-import { applyRunnerIncomeRepairFacts } from "./actions/runner-income-repair-facts";
+import { applyIncomeRepairFacts } from "./actions/maintenance-income-repair-facts";
 import { applyBasicActionSemantics } from "./actions/basic-action-semantics";
 import { applyRunAccessDecisionModel } from "./actions/run-access-decision-model";
 import { applyRandomBadPublicityModel } from "./actions/random-bad-publicity-model";
@@ -176,7 +176,7 @@ function projectActionSemanticCandidate(
   const runAccessCandidate = applyRunAccessDecisionModel(
     applyMaintenancePreparationFacts(
       applyMaintenanceAccessFacts(
-        applyRunnerIncomeRepairFacts(
+        applyIncomeRepairFacts(
           applyRunnerPrepaidRunFacts(cardSemanticCandidate, action),
           action,
         ),

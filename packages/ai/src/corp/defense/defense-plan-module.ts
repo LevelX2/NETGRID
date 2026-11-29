@@ -1485,6 +1485,22 @@ function compareExactIceRezRoutes(
     left.projection.sourceCardInstanceId ===
       right.projection.sourceCardInstanceId &&
     left.projection.targetServerId === right.projection.targetServerId;
+  if (
+    left.projection.sourceCardInstanceId ===
+      right.projection.sourceCardInstanceId &&
+    left.projection.targetServerId === right.projection.targetServerId &&
+    (probabilityComparison === 0 || probabilityComparison === undefined)
+  ) {
+    const leftAdditional =
+      left.projection.iceRezPayment?.quote.derezDiscount !== undefined;
+    const rightAdditional =
+      right.projection.iceRezPayment?.quote.derezDiscount !== undefined;
+    // An already admitted cash route retains the active donor and operational
+    // source. The optional state-cost route fills a real funding/reserve gap;
+    // a smaller credit figure alone does not make those state costs free.
+    if (leftAdditional !== rightAdditional)
+      return Number(leftAdditional) - Number(rightAdditional);
+  }
   const recurringCost = (route: typeof left) => {
     const action = context.input.legalActions.find(
       (a) => a.actionId === route.candidate.actionId,

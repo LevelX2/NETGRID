@@ -729,6 +729,51 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertTraceSuccessCancelEffects(engine.abilities);
   assertTraceStartFailureEffects(engine.abilities);
   assertCurrentEncounterIceStrengthEffects(engine.abilities, identity.side);
+  if (engine.relativeIce !== undefined) {
+    const relative = engine.relativeIce as Record<string, unknown>;
+    if (
+      relative.kind === "faceup_runner_controlled_programs_above_threshold" &&
+      (!Number.isSafeInteger(relative.threshold) ||
+        Number(relative.threshold) < 0 ||
+        !Number.isSafeInteger(relative.strengthBonusPerCount) ||
+        Number(relative.strengthBonusPerCount) <= 0 ||
+        relative.dynamicDamageSubroutine !== undefined ||
+        relative.dynamicTraceSubroutines !== undefined)
+    )
+      invalid(
+        "$cardSpec.engine.relativeIce",
+        "requires an exact current public program threshold and positive strength amount",
+      );
+  }
+  for (const ability of (engine.abilities ?? []) as Array<
+    Record<string, unknown>
+  >) {
+    for (const effect of (ability.effects ?? []) as Array<
+      Record<string, unknown>
+    >) {
+      if (
+        effect.kind !== "make_run" ||
+        effect.corpRezCostSurcharge === undefined
+      )
+        continue;
+      const surcharge = effect.corpRezCostSurcharge as Record<string, unknown>;
+      if (surcharge.kind === "per_other_fort_with_rezzed_ice") {
+        closedObject(
+          surcharge,
+          new Set(["kind", "amountPerFort"]),
+          "$cardSpec.engine.abilities.make_run.corpRezCostSurcharge",
+        );
+        if (
+          !Number.isSafeInteger(surcharge.amountPerFort) ||
+          Number(surcharge.amountPerFort) <= 0
+        )
+          invalid(
+            "$cardSpec.engine.abilities.make_run.corpRezCostSurcharge",
+            "requires a positive exact amount per other fort",
+          );
+      }
+    }
+  }
   if (engine.icebreakerEncounterStrengthBonus !== undefined) {
     const bonus = closedObject(
       engine.icebreakerEncounterStrengthBonus,
@@ -1004,6 +1049,7 @@ function assertDynamicDamageSubroutineBinding(
             "addressability",
             "kind",
             "strengthBonusPerCount",
+            "threshold",
             "dynamicDamageSubroutine",
             "dynamicTraceSubroutines",
           ]),
@@ -1320,6 +1366,48 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
     "$cardSpec.engine.fortRunWindows",
   ).entries()) {
     if (
+      (entry as Record<string, unknown>).kind ===
+      "derez_other_fort_ice_for_rez_discount"
+    ) {
+      const path = `$cardSpec.engine.fortRunWindows[${i}]`;
+      const w = closedObject(
+        entry,
+        new Set([
+          "kind",
+          "timing",
+          "target",
+          "donor",
+          "maximumDiscount",
+          "cost",
+          "visibility",
+          "capabilityKey",
+          "addressability",
+        ]),
+        path,
+      );
+      const cost = closedObject(
+        w.cost,
+        new Set(["kind", "amount"]),
+        `${path}.cost`,
+      );
+      if (
+        engine.maintenance === undefined ||
+        w.timing !== "during_runner_run" ||
+        w.target !== "installed_own_ice" ||
+        w.donor !== "active_rezzed_own_ice_on_other_target_fort" ||
+        w.visibility !== "public" ||
+        !Number.isSafeInteger(w.maximumDiscount) ||
+        Number(w.maximumDiscount) <= 0 ||
+        cost.kind !== "enter_maintenance" ||
+        cost.amount !== 1
+      )
+        invalid(
+          path,
+          "requires a current public ICE rez with a bound legal donor and source maintenance cost",
+        );
+      continue;
+    }
+    if (
       (entry as Record<string, unknown>).kind !==
       "move_rezzed_ice_from_other_fort_to_innermost"
     )
@@ -1498,7 +1586,12 @@ function assertCurrentEncounterIceStrengthEffects(
       );
     const effect = closedObject(
       effects[0],
-      new Set(["kind", "target", "amount", "expires", "visibility"]),
+      new Set(
+        (effects[0] as Record<string, unknown>).kind ===
+          "ignore_runner_ice_strength_reductions"
+          ? ["kind", "target", "expires", "visibility"]
+          : ["kind", "target", "amount", "expires", "visibility"],
+      ),
       `${path}.effects[0]`,
     );
     if (
@@ -1506,8 +1599,11 @@ function assertCurrentEncounterIceStrengthEffects(
         effect.target !== "encountered_ice") ||
       effect.expires !== "encounter_end" ||
       effect.visibility !== "public" ||
-      !Number.isSafeInteger(effect.amount) ||
-      (runnerTarget ? Number(effect.amount) === 0 : Number(effect.amount) <= 0)
+      (effect.kind !== "ignore_runner_ice_strength_reductions" &&
+        (!Number.isSafeInteger(effect.amount) ||
+          (runnerTarget
+            ? Number(effect.amount) === 0
+            : Number(effect.amount) <= 0)))
     )
       invalid(
         `${path}.effects[0]`,

@@ -1,3 +1,8 @@
+export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
+export type {
+  CorpRunRezSurcharge,
+  CorpRunRezSurchargeDefinition,
+} from "./corp-run-rez-surcharge";
 export type { RunnerEncounterIceStrengthQuote } from "./runner-encounter-ice-strength-quote";
 import type { DamageRandomSource } from "./damage-random-source";
 export * from "./random-purpose";
@@ -381,6 +386,7 @@ export type SubroutineProvenance =
   | readonly ["m", SubroutineProvenance, number];
 
 export type SubroutineDefinition = {
+  programTarget?: "faceup_runner_controlled_programs";
   id: string;
   /** Stable internal origin, independent of its current encounter slot. */
   provenance?: SubroutineProvenance;
@@ -1815,10 +1821,7 @@ export type RunState = {
     sourceDefinitionId: CardDefinitionId;
   };
   conditionalAccessBonusApplied?: boolean;
-  corpRezCostSurcharge?: {
-    kind: "matching_printed_rez_cost";
-    sourceDefinitionId: CardDefinitionId;
-  };
+  corpRezCostSurcharge?: import("./corp-run-rez-surcharge").CorpRunRezSurcharge;
   traceAttemptedThisRun?: boolean;
   badPublicityRunAftermath?:
     | {
@@ -1870,6 +1873,21 @@ export type RunState = {
     | { kind: "server"; serverId: Exclude<ServerId, "new_remote"> };
   approachedIceId?: CardInstanceId;
   encounteredIceId?: CardInstanceId;
+  /** Active printed beginning triggers, closed by the first pass/Runner action. */
+  encounterStartSources?: Array<{
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    serverId: Exclude<ServerId, "new_remote">;
+    targetIceId: CardInstanceId;
+  }>;
+  encounterIceRunnerReductionProtection?: {
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetIceId: CardInstanceId;
+    runId: RunId;
+    activationStateVersion: number;
+    expires: "encounter_end";
+  };
   /** Resolved bonuses owned by this encounter, not by a still-installed source. */
   encounterIceStrengthBonuses?: Array<{
     sourceCardInstanceId: CardInstanceId;
@@ -2992,6 +3010,7 @@ export type GameState = {
 };
 
 export type Cost = {
+  derezCardId?: CardInstanceId;
   maintenanceSourceCardId?: CardInstanceId;
   returnProgramToGripCardId?: CardInstanceId;
   clicks?: number;
@@ -3061,7 +3080,7 @@ export type LegalAction = EncounterActionTargets & {
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
-  runnerMaintenanceIncomeRepairQuote?: import("./runner-maintenance-income-repair-quote").RunnerMaintenanceIncomeRepairQuote;
+  maintenanceIncomeRepairQuote?: import("./maintenance-income-repair-quote").MaintenanceIncomeRepairQuote;
   /** Actor-private Engine certificate for one exact Archives root installation. */
   corpArchivesRootInstallQuote?: CorpArchivesRootInstallQuote;
   /** Actor-private Engine quote for recovery of unconditional score support. */
@@ -3806,6 +3825,8 @@ export type VisibleServerStatus =
   | VisibleServerDuringRunIceRezSupportStatus;
 
 export type VisibleEffectiveSubroutine = {
+  programTarget?: "faceup_runner_controlled_programs";
+  eligibleProgramTargetCount?: number;
   id: string;
   type: SubroutineType;
   amount?: number;
@@ -3853,6 +3874,8 @@ export type VisibleConditionalEncounterEffect =
     };
 
 export type VisibleEffectiveIceRunQuote = {
+  /** Exact current-encounter rule, never carried into a later encounter. */
+  runnerStrengthReductionsIgnored?: true;
   iceInstanceId: CardInstanceId;
   iceDefinitionId: CardDefinitionId;
   effectiveStrength: number;
@@ -4385,7 +4408,7 @@ export type VisibleCorpEncounterStrengthPreparationQuote = {
 
 /** Corp-private counterfactual of an offered, paid current-encounter ability. */
 export type VisibleCorpEncounterStrengthQuote = {
-  kind: "ice_strength";
+  kind: "ice_strength" | "ice_strength_protection";
   schemaVersion: 1;
   actionId: string;
   capabilityKey: string;
@@ -5177,10 +5200,7 @@ export type PlayerView = {
       amount: number;
     };
     runTraceLinkBonus?: number;
-    corpRezCostSurcharge?: {
-      kind: "matching_printed_rez_cost";
-      sourceDefinitionId: CardDefinitionId;
-    };
+    corpRezCostSurcharge?: import("./corp-run-rez-surcharge").CorpRunRezSurcharge;
     eventApproachIceExposeBeforeRez?: boolean;
     prohibitNoisyIcebreakers?: boolean;
     /** Public resolved restriction, consumed by the next actual encounter. */
@@ -7966,7 +7986,7 @@ export type {
   RunnerPrepaidRunQuote,
   RunnerPrepaidRunRoute,
 } from "./runner-prepaid-run-quote";
-export type { RunnerMaintenanceIncomeRepairQuote } from "./runner-maintenance-income-repair-quote";
+export type { MaintenanceIncomeRepairQuote } from "./maintenance-income-repair-quote";
 export {
   maintenanceEntryRigBasis,
   maintenanceEntryIdentityBasis,

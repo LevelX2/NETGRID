@@ -1556,6 +1556,26 @@ function runActionPayoffForTarget(
 ): RunnerInstalledRunPayoff {
   const values = emptyRunPayoffValues();
   const evidence = new Set<string>();
+  const surcharge = projection.corpRezCostSurcharge;
+  const taxServer = input.playerView.servers.find(
+    (s) => s.id === projection.targetServerId,
+  );
+  if (
+    surcharge &&
+    taxServer?.ice.some((ice) => ice.rezzed === false) &&
+    (surcharge.kind === "matching_printed_rez_cost" ||
+      input.playerView.servers.some(
+        (s) =>
+          s.id !== taxServer.id && s.ice.some((ice) => ice.rezzed === true),
+      ))
+  ) {
+    // The existing conditional Corp-tax development value expresses a current
+    // purpose. No future rez, denied credits or successful access is asserted.
+    values.futureSetupValue += conditionalCorpTaxSetupValue(targetKind);
+    evidence.add(
+      `run_action_payoff:${targetKind}:conditional_current_rez_tax_future_payment_unknown`,
+    );
+  }
   if (projectionHasAccessSignal(projection, targetKind, "multiaccess")) {
     values.immediateAccessValue += 90;
     evidence.add(`run_action_payoff:${targetKind}:multiaccess`);
@@ -3187,7 +3207,7 @@ function installedRunPayoffContributionForHint(
       effect.kind === "remote_tax" &&
       effectScopeMatchesTarget(effect.scope, targetKind)
     ) {
-      contribution.futureSetupValue += targetKind === "remote" ? 45 : 24;
+      contribution.futureSetupValue += conditionalCorpTaxSetupValue(targetKind);
       contribution.evidence.push(
         `installed_run_payoff:${targetKind}:remote_tax`,
       );
@@ -3337,4 +3357,8 @@ function isBankPayoutAction(action: LegalAction): boolean {
       action.type === "activated_card_ability") &&
     action.payload?.cardImplementationTakesHostedCredits === true
   );
+}
+
+function conditionalCorpTaxSetupValue(targetKind: RunnerRunTargetKind) {
+  return targetKind === "remote" ? 45 : 24;
 }

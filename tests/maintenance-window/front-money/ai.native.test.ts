@@ -197,7 +197,7 @@ it("restores real reusable income through Economy, paying repair before the next
   const action = routeIsReal(input, decision, "runner.economy");
   expect(action.type).toBe("repair_card");
   expect(action.source).toBe(source);
-  expect(action.runnerMaintenanceIncomeRepairQuote).toMatchObject({
+  expect(action.maintenanceIncomeRepairQuote).toMatchObject({
     currentCost: { clicks: 1, credits: 3 },
     currentIncomePerAction: 1,
     restoredIncome: { actionCost: 1, creditedGain: 2 },

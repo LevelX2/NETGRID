@@ -1,4 +1,8 @@
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import {
+  exactIceRezDerezDiscount,
+  iceRezDerezDiscountForAction,
+} from "./corp-ice-rez-derez-discount";
 /**
  * ARCH-7 Payment-/CostQuote-Helfer.
  * Keine State-Mutation, keine LegalAction-Erzeugung, keine Action-Ausführung.
@@ -57,6 +61,10 @@ import { corpIceRezCreditsAvailable } from "./corp-ice-rez-payment";
 export { corpServerIdForInstalledCard } from "../../ability-engine/card-implementation-modifiers";
 
 export type CorpRezCostOptions = {
+  derezDiscount?: {
+    sourceCardInstanceId: CardInstanceId;
+    donorIceInstanceId: CardInstanceId;
+  };
   discountedRezSourceCardId?: CardInstanceId;
   projectedServerId?: Exclude<ServerId, "new_remote">;
   operationCreditReductionSourceCardId?: CardInstanceId;
@@ -1526,7 +1534,9 @@ export function quoteCorpRezCost(
     publicPayload.rezCostReductionSourceDefinitionIds = [
       ...existingSourceDefinitionIds,
       sourceDefinitionId,
-    ].sort((left, right) => left - right).join(",");
+    ]
+      .sort((left, right) => left - right)
+      .join(",");
     publicPayload.rezCostReductionAmount = baseCredits - finalCredits;
     publicPayload.rezCostPaid = finalCredits;
     modifiers.push({
@@ -1544,7 +1554,7 @@ export function quoteCorpRezCost(
     publicPayload.rezCostReductionAmount = baseCredits - finalCredits;
     publicPayload.rezCostPaid = finalCredits;
   }
-  const runRezSurcharge = currentRunRezSurcharge(state, baseCredits);
+  const runRezSurcharge = currentRunRezSurcharge(state, iceId, baseCredits);
   if (runRezSurcharge && runRezSurcharge.amount > 0) {
     finalCredits += runRezSurcharge.amount;
     publicPayload.corpRezCostSurchargeAmount = runRezSurcharge.amount;
@@ -1592,13 +1602,49 @@ export function quoteCorpRezCost(
     publicPayload.selfRezAdditionalCostKind = "agenda_point";
   }
 
+  const derezDiscount =
+    options.derezDiscount &&
+    exactIceRezDerezDiscount(
+      state,
+      iceId,
+      options.derezDiscount.sourceCardInstanceId,
+      options.derezDiscount.donorIceInstanceId,
+    );
+  if (derezDiscount) {
+    const applied = Math.min(finalCredits, derezDiscount.discountCredits);
+    finalCredits -= applied;
+    Object.assign(publicPayload, {
+      iceRezDerezSourceCardId: derezDiscount.sourceCardInstanceId,
+      iceRezDerezDonorIceId: derezDiscount.donorIceInstanceId,
+      iceRezDerezDiscountCredits: derezDiscount.discountCredits,
+      iceRezDerezDiscountApplied: applied,
+      iceRezDerezBaseCredits: beforeVariableCredits,
+      rezCostPaid: finalCredits,
+    });
+    modifiers.push({
+      kind: "reduction",
+      sourceCardInstanceId: derezDiscount.sourceCardInstanceId,
+      sourceDefinitionId: derezDiscount.sourceDefinitionId,
+      label: definitionFor(state, derezDiscount.sourceCardInstanceId).title,
+      amount: applied,
+    });
+  }
+
   return {
     purpose: "corp_rez",
     side: "corp",
     targetCardId: iceId,
     baseCredits,
     finalCredits,
-    costs: [{ credits: finalCredits }],
+    costs: [
+      { credits: finalCredits },
+      ...(derezDiscount
+        ? [
+            { maintenanceSourceCardId: derezDiscount.sourceCardInstanceId },
+            { derezCardId: derezDiscount.donorIceInstanceId },
+          ]
+        : []),
+    ],
     modifiers,
     canPay:
       state.corp.credits +
@@ -1794,10 +1840,33 @@ export function corpFortRunRezSupportQuotePayload(
 
 function currentRunRezSurcharge(
   state: GameState,
+  cardId: CardInstanceId,
   printedRezCost: number,
 ): { amount: number; sourceDefinitionId: CardDefinitionId } | undefined {
   const surcharge = state.run?.corpRezCostSurcharge;
-  if (surcharge?.kind !== "matching_printed_rez_cost") return undefined;
+  if (!surcharge) return undefined;
+  if (surcharge.kind === "per_other_fort_with_rezzed_ice") {
+    if (
+      !Number.isSafeInteger(surcharge.amountPerFort) ||
+      surcharge.amountPerFort <= 0
+    )
+      throw Error("corp_run_rez_surcharge_amount_invalid");
+    if (
+      definitionFor(state, cardId).type !== "ice" ||
+      corpServerIdForInstalledCard(state, cardId) !==
+        state.run!.attackedServerId
+    )
+      return undefined;
+    return {
+      amount:
+        state.corp.servers.filter(
+          (s) =>
+            s.id !== state.run!.attackedServerId &&
+            s.ice.some((id) => state.cardInstances[id]?.rezzed === true),
+        ).length * surcharge.amountPerFort,
+      sourceDefinitionId: surcharge.sourceDefinitionId,
+    };
+  }
   return {
     amount: Math.max(0, Math.floor(printedRezCost)),
     sourceDefinitionId: surcharge.sourceDefinitionId,
@@ -1931,17 +2000,27 @@ export function assertCorpRezCostQuoteValid(
         "Die Discounted-Rez-Quelle gehoert nicht zu diesem Fort.",
       );
   }
+  const derezDiscount = iceRezDerezDiscountForAction(state, legalAction);
   const quote = quoteCorpRezCost(state, iceId, {
+    ...(derezDiscount
+      ? {
+          derezDiscount: {
+            sourceCardInstanceId: derezDiscount.sourceCardInstanceId,
+            donorIceInstanceId: derezDiscount.donorIceInstanceId,
+          },
+        }
+      : {}),
     ...(discountedRezSourceCardId ? { discountedRezSourceCardId } : {}),
     ...(operationRezEffect && typeof operationSourceId === "string"
       ? { operationCreditReductionSourceCardId: operationSourceId }
       : {}),
-    ...(operationRezEffect ? { additionalCreditCost } : {}),
+    ...(operationRezEffect || derezDiscount ? { additionalCreditCost } : {}),
   });
   if (!Number.isSafeInteger(additionalCreditCost) || additionalCreditCost < 0)
     throw new Error("Zusaetzliche variable Rez-Kosten sind ungueltig.");
   const totalCreditCost =
-    quote.finalCredits + (operationRezEffect ? 0 : additionalCreditCost);
+    quote.finalCredits +
+    (operationRezEffect || derezDiscount ? 0 : additionalCreditCost);
   if (
     !quote.canPay ||
     state.corp.credits + corpIceRezCreditsAvailable(state) < totalCreditCost
@@ -2022,7 +2101,8 @@ export function assertCorpRootRezCostQuoteValid(
     state.trace !== undefined &&
     state.pendingChoice?.side === "corp" &&
     (state.pendingChoice.source === `trace:${state.trace.traceId}` ||
-      state.pendingChoice.source === `trace:${state.trace.traceId}:corp_payment`) &&
+      state.pendingChoice.source ===
+        `trace:${state.trace.traceId}:corp_payment`) &&
     cardImplementationForDefinitionId(
       instance.definitionId,
     )?.selfRezWindows?.some((window) => window.kind === "trace_attempt") ===
