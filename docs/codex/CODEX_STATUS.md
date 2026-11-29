@@ -31,6 +31,16 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 ## Engine und Karten
 
+Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
+CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
+Stand enthält 27 aktive implementierte Karten: Boreas 622 und 624–649.
+Lattice 629 und Liquiditätsfreigabe 638 ersetzen die doppelten früheren
+Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
+ist nicht erforderlich. Der aktuelle
+[Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
+führt Quellen und fokussierte Prüfungen; die Weiterentwicklung des ungefähr
+60 Karten großen Sets und echte Balancepartien bleiben eigene Arbeit.
+
 Als Standarddecks stehen „Amt für Umleitungen“ 0.3.0 (Corp),
 „Redaktionsschluss“ 0.2.0 (Runner) und „Doppelte Buchführung“ 0.1.0 (Corp)
 mit je 45 Karten zur Verfügung. Im gepaarten Vergleich der beiden

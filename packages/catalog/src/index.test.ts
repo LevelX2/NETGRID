@@ -35,93 +35,12 @@ function createActiveCatalogAiSupportEvidence() {
 }
 
 const EXPECTED_PROTEUS_VISIBLE_BASELINE_CARD_IDS = [
-  60,
-  67,
-  69,
-  70,
-  71,
-  73,
-  75,
-  78,
-  79,
-  80,
-  81,
-  82,
-  83,
-  84,
-  86,
-  88,
-  89,
-  90,
-  91,
-  92,
-  94,
-  96,
-  97,
-  98,
-  99,
-  102,
-  105,
-  106,
-  108,
-  110,
-  111,
-  112,
-  115,
-  120,
-  123,
-  126,
-  128,
-  130,
-  133,
-  135,
-  136,
-  137,
-  138,
-  139,
-  140,
-  141,
-  142,
-  143,
-  144,
-  146,
-  147,
-  148,
-  149,
-  150,
-  151,
-  152,
-  153,
-  154,
-  155,
-  156,
-  157,
-  158,
-  159,
-  161,
-  162,
-  163,
-  164,
-  165,
-  166,
-  172,
-  173,
-  175,
-  176,
-  178,
-  179,
-  180,
-  182,
-  185,
-  188,
-  192,
-  193,
-  196,
-  197,
-  204,
-  206,
-  208,
-  209,
+  60, 67, 69, 70, 71, 73, 75, 78, 79, 80, 81, 82, 83, 84, 86, 88, 89, 90, 91,
+  92, 94, 96, 97, 98, 99, 102, 105, 106, 108, 110, 111, 112, 115, 120, 123, 126,
+  128, 130, 133, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 146, 147,
+  148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 161, 162, 163,
+  164, 165, 166, 172, 173, 175, 176, 178, 179, 180, 182, 185, 188, 192, 193,
+  196, 197, 204, 206, 208, 209,
 ] as const;
 
 describe("card set support catalog source", () => {
@@ -133,6 +52,7 @@ describe("card set support catalog source", () => {
       "originalset-v1",
       "proteus",
       "classic",
+      "maintenance-window",
     ]);
     expect(TESTSET_CARD_IDS).toHaveLength(36);
     expect(ORIGINALSET_V1_CARD_IDS).toHaveLength(374);
@@ -249,21 +169,13 @@ describe("card set support catalog source", () => {
 
   it("rejects incomplete, contradictory, foreign, or invalid playable numeric fields", () => {
     const cards = loadCardSets().flatMap(({ set }) => set.cards);
-    const hardware = structuredClone(
-      cards.find((card) => card.cardId === 602),
-    );
-    const event = structuredClone(
-      cards.find((card) => card.cardId === 289),
-    );
-    const agenda = structuredClone(
-      cards.find((card) => card.cardId === 588),
-    );
+    const hardware = structuredClone(cards.find((card) => card.cardId === 602));
+    const event = structuredClone(cards.find((card) => card.cardId === 289));
+    const agenda = structuredClone(cards.find((card) => card.cardId === 588));
     const variableBreaker = structuredClone(
       cards.find((card) => card.cardId === 214),
     );
-    const fixedIce = structuredClone(
-      cards.find((card) => card.cardId === 589),
-    );
+    const fixedIce = structuredClone(cards.find((card) => card.cardId === 589));
     expect(hardware).toBeDefined();
     expect(event).toBeDefined();
     expect(agenda).toBeDefined();
@@ -364,7 +276,9 @@ describe("card set support catalog source", () => {
           "credits",
           "kind",
         ]);
-        expect(Number.isInteger(card.playCost.credits), String(cardId)).toBe(true);
+        expect(Number.isInteger(card.playCost.credits), String(cardId)).toBe(
+          true,
+        );
         expect(card.playCost.credits, String(cardId)).toBeGreaterThanOrEqual(0);
         expect(card.numeric.cost, String(cardId)).toBe(card.playCost.credits);
         expect(definition.cost, String(cardId)).toBe(card.playCost.credits);
@@ -387,24 +301,19 @@ describe("card set support catalog source", () => {
       }
     }
 
-    expect(playablePlayCardCount).toBe(129);
-    expect(variableCostIds.sort()).toEqual([
-      107,
-      511,
-    ]);
+    expect(playablePlayCardCount).toBe(136);
+    expect(variableCostIds.sort()).toEqual([107, 511]);
   });
 
   it("keeps Priority Requisition text visibly optional", () => {
-    const priorityRequisition =
-      createRuntimeCardsById()[424];
+    const priorityRequisition = createRuntimeCardsById()[424];
     expect(priorityRequisition?.text).toBe(
       "You may rez a piece of ice, at no cost, when you score Priority Requisition.",
     );
   });
 
   it("keeps Superior Net Barriers text complete", () => {
-    const superiorNetBarriers =
-      createRuntimeCardsById()[431];
+    const superiorNetBarriers = createRuntimeCardsById()[431];
     expect(superiorNetBarriers?.text).toBe(
       "All walls have +1 strength. When you score Superior Net Barriers, reveal as many walls as you wish. Then, gain [1] for each revealed or rezzed wall.",
     );
@@ -423,17 +332,20 @@ describe("card set support catalog source", () => {
 
     expect(activeRuntimeCardIds.slice().sort()).toEqual(runtimeIdsFromCards);
     expect(activeAiApprovedCardIds.slice().sort()).toEqual(aiIdsFromCards);
-    expect(Object.values(runtimeGateByCardId).map((proof) => proof.cardId).sort()).toEqual(
-      runtimeIdsFromCards,
-    );
+    expect(
+      Object.values(runtimeGateByCardId)
+        .map((proof) => proof.cardId)
+        .sort(),
+    ).toEqual(runtimeIdsFromCards);
 
     for (const cardId of activeRuntimeCardIds) {
       const card = cardsById[cardId];
       expect(card?.statuses.human_playable, String(cardId)).toBe(true);
       expect(cardFactsById[cardId]?.runtimeGate, String(cardId)).toBeDefined();
-      expect(card?.implementationManifest?.manifestVersion, String(cardId)).toMatch(
-        /-card-support-v1$/,
-      );
+      expect(
+        card?.implementationManifest?.manifestVersion,
+        String(cardId),
+      ).toMatch(/-card-support-v1$/);
     }
   });
 
@@ -441,17 +353,27 @@ describe("card set support catalog source", () => {
     const cards = Object.values(createRuntimeCardsById());
     for (const card of cards) {
       if (card.statuses.deck_legal)
-        expect(card.statuses.human_playable, String(card.catalogCardId)).toBe(true);
+        expect(card.statuses.human_playable, String(card.catalogCardId)).toBe(
+          true,
+        );
       if (card.statuses.format_legal)
         expect(card.statuses.deck_legal, String(card.catalogCardId)).toBe(true);
       if (card.statuses.ai_supported) {
-        expect(card.statuses.human_playable, String(card.catalogCardId)).toBe(true);
+        expect(card.statuses.human_playable, String(card.catalogCardId)).toBe(
+          true,
+        );
         expect(card.statuses.deck_legal, String(card.catalogCardId)).toBe(true);
       }
       if (card.statuses.blocked) {
-        expect(card.statuses.deck_legal, String(card.catalogCardId)).toBe(false);
-        expect(card.statuses.format_legal, String(card.catalogCardId)).toBe(false);
-        expect(card.statuses.ai_supported, String(card.catalogCardId)).toBe(false);
+        expect(card.statuses.deck_legal, String(card.catalogCardId)).toBe(
+          false,
+        );
+        expect(card.statuses.format_legal, String(card.catalogCardId)).toBe(
+          false,
+        );
+        expect(card.statuses.ai_supported, String(card.catalogCardId)).toBe(
+          false,
+        );
       }
     }
   });
@@ -538,9 +460,7 @@ describe("card set support catalog source", () => {
       createActiveCatalogAiSupportEvidence().map((hint) => [hint.cardId, hint]),
     );
     const aiSupportedProteus = Object.values(cardsById).filter(
-      (card) =>
-        card.setId === "proteus" &&
-        card.statuses.ai_supported,
+      (card) => card.setId === "proteus" && card.statuses.ai_supported,
     );
     expect(aiSupportedProteus).toHaveLength(PROTEUS_CARD_IDS.length);
     for (const cardId of PROTEUS_CARD_IDS) {
@@ -549,7 +469,10 @@ describe("card set support catalog source", () => {
         String(cardId),
       ).toBe("ai_supported");
       expect(activeSupportEvidenceById.has(cardId), String(cardId)).toBe(true);
-      expect(cardsById[cardId]?.implementationManifest, String(cardId)).toBeDefined();
+      expect(
+        cardsById[cardId]?.implementationManifest,
+        String(cardId),
+      ).toBeDefined();
     }
   });
 
@@ -584,9 +507,7 @@ describe("card set support catalog source", () => {
       ).toBe("ai_supported");
       expect(activeSupportEvidenceById.has(cardId), String(cardId)).toBe(true);
     }
-    expect(cardsById[5]?.rarity?.code).toBe(
-      "common",
-    );
+    expect(cardsById[5]?.rarity?.code).toBe("common");
     expect(cardsById[58]?.title).toBe("Phone Freak");
   });
 
@@ -597,6 +518,7 @@ describe("card set support catalog source", () => {
     expect(validateSnapshot(snapshot)).toEqual({ ok: true, errors: [] });
     expect(index.filters.sets.sort()).toEqual([
       "classic",
+      "maintenance-window",
       "originalset-v1",
       "proteus",
       "system",
@@ -606,12 +528,12 @@ describe("card set support catalog source", () => {
       activeAiApprovedCardIds.length,
     );
     expect(assertCatalogPayloadSafe(index)).toEqual({ ok: true, errors: [] });
-    expect(snapshot.cards).toHaveLength(620);
+    expect(snapshot.cards).toHaveLength(647);
     expect(new Set(snapshot.cards.map((card) => card.catalogCardId)).size).toBe(
-      620,
+      647,
     );
     expect(new Set(snapshot.cards.map((card) => card.printingId)).size).toBe(
-      620,
+      647,
     );
   });
 
@@ -627,9 +549,7 @@ describe("card set support catalog source", () => {
     expect(resultIds("PROGRAM")).toContain(afreetId);
     expect(resultIds("DAEMON")).toContain(afreetId);
     expect(resultIds("daemon strength afreet")).toContain(afreetId);
-    expect(resultIds("Toughonium")).toContain(
-      99,
-    );
+    expect(resultIds("Toughonium")).toContain(99);
   });
 
   it("includes the resolved play-cost contract in the deterministic snapshot hash", () => {

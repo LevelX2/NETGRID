@@ -1,9 +1,8 @@
-# Frühes endgültiges Trace-Scheitern: isolierter Prototyp
+# Frühes endgültiges Trace-Scheitern
 
-Stand: 29.11.2026. Geltung ausschließlich für den experimentellen Native-Prototyp
-Phantomsender / Phantom Transmitter, Definition 644. Die Karte liegt außerhalb
-der normalen Discovery. Daraus entsteht keine normale Pool-, Support-, Set- oder
-Balancefreigabe.
+Stand: 29.11.2026. Phantomsender / Phantom Transmitter, Definition 644, ist
+eine normale aktive Karte des zusätzlichen Sets `maintenance-window`.
+Die folgende mechanische und KI-Geltung ist vom normalen Setzugang unabhängig.
 
 Die unveränderte Designquelle ist `card:mw-r16`, ArtifactRevision
 `5fbe1dfa-9214-4acd-b813-a91a5312b6c2`, Hash
@@ -65,19 +64,16 @@ Unsichere Gebote und andere Erfolgsfolgen bleiben strategisch offen; die Quelle
 wird dann erhalten. Ein Payloadresolver vervollständigt nur die gebundene
 Option desselben Executors. Fehlender oder fremder Ursprung bleibt fail-closed.
 
-Die vier Testhooks in `tests/prototypes/reactive-trace/adapter.ts` erlauben nur
-dem isolierten Nativekatalog die Capability-Identität, aktive Testregistry,
-lokale Supportmenge und vom echten Compiler erzeugte Hint-Artefaktfassung.
-LegalActions, Enginequotes, Kosten, Plans und Outcomes werden nicht ersetzt.
-Normale generierte Discovery-, Capability-, Hint- und Supportdateien enthalten
-644 nicht. Native Nachweise und Replay ersetzen keine vollständigen Partien;
-proaktive KI-Installation und allgemeine Trace-Strategie sind hier nicht
-freigegeben.
+Die Tests unter `tests/maintenance-window/reactive-trace/` verwenden die
+normale generierte Discovery, Capability-Identitäten, Supportdaten und
+Compiler-Hints ohne Testadapter. Native Nachweise und Replay ersetzen keine
+vollständigen Partien; proaktive KI-Installation und allgemeine Trace-Strategie
+bleiben in diesem Schnitt offen.
 
-Der vollständige enge Prototypgraph einschließlich Fixtures, Adapter und aller
-Tests wird mit `corepack pnpm exec tsc -p tests/prototypes/reactive-trace/tsconfig.json --noEmit`
-unter den unveränderten strikten Root-Compilerregeln geprüft. Der fokussierte
-Native-Lauf ist `corepack pnpm exec vitest run tests/prototypes/reactive-trace --maxWorkers=1`.
+Der vollständige strikte Testgraph wird mit
+`corepack pnpm exec tsc -p tests/maintenance-window/tsconfig.json --noEmit`
+geprüft. Der fokussierte Native-Lauf ist
+`corepack pnpm exec vitest run tests/maintenance-window/reactive-trace --maxWorkers=1`.
 Die Cerberus-Kontrolle vergleicht erfolgreiche Trace und frühes Scheitern am
 tatsächlichen Zähler der Runner-Identitätskarte, einschließlich vorhandener
 Zähler, getrenntem Schaden, ETR und Replay. Die native dringliche Remote

@@ -12,7 +12,7 @@ function entryFor(id: number) {
 
 describe("self-only ICE strength is not external board support", () => {
   it("derives the ordinary decoder costs from the Lattice capabilities", () => {
-    const entry = entryFor(621);
+    const entry = entryFor(629);
     const hint = deriveCardSpecAiHint(entry);
     expect(entry.facts.strength).toBe(1);
     expect(hint.breakerProfile).toMatchObject({

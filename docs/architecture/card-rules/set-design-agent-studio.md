@@ -608,9 +608,9 @@ Der Meilenstein `design_ready` bezeichnet einen vollständigen theoretischen
 Entwurf mit aktuellen Regel-/DEEN-, Namens- und theoretischen Balanceprüfungen
 je Kartenrevision sowie einer unabhängigen Gesamtprüfung. Bilder, ausführende
 CardSpec-/Enginearbeit und tatsächliche Partien sind weitere Adapterstufen
-des übergeordneten Auftrags. Der isolierte
-[Spielpilot](maintenance-window-pilot-contract.md) erprobt den nativen
-Nachweispfad bereits außerhalb der lesenden Studioworker.
+des übergeordneten Auftrags. Die [normale Setintegration](maintenance-window-pilot-contract.md)
+führt die implementierten Karten im regulären Katalog, Deckbau und Spiel;
+der native Nachweispfad liegt außerhalb der lesenden Studioworker.
 
 Das Studio weist für jede Stufe die tatsächlich vorhandenen Fähigkeiten und
 Nachweise aus. Rechner und Controller müssen für die fortlaufende Arbeit

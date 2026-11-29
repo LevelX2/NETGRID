@@ -94,6 +94,7 @@ const TRACE_COUNTER_TYPES = {
   kludge: true,
   term: true,
   drip: true,
+  rebuild: true,
 } satisfies Record<CounterType, true>;
 
 export function sanitizeVisibleEffectiveIceRunQuote(

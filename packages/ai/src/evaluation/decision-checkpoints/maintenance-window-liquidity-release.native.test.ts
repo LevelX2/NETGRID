@@ -36,7 +36,7 @@ it("scores Liquidity Release through the existing Score owner and receives its r
   const corpDeck = deck("standard_corp_code_rot_bitte_eintreten_2026_07_16");
   corpDeck.id = "mw-liquidity-native-corp";
   corpDeck.cards = corpDeck.cards.map((entry) =>
-    entry.id === 63 ? { ...entry, id: 623 } : entry,
+    entry.id === 63 ? { ...entry, id: 638 } : entry,
   );
   const runnerDeck = deck("standard_runner_rd_express_v2");
   let state = createGameAfterSetup({
@@ -56,7 +56,7 @@ it("scores Liquidity Release through the existing Score owner and receives its r
   if (!drawn.ok) throw new Error(JSON.stringify(drawn.error));
   state = drawn.state;
   RealEngineFixtureBuilder.forState(state)
-    .withCorpRemoteRoot("r1", 623, 4)
+    .withCorpRemoteRoot("r1", 638, 4)
     .withCorpHqSize(0)
     .withCorpCredits(0);
   const initial = structuredClone(state);
@@ -76,7 +76,7 @@ it("scores Liquidity Release through the existing Score owner and receives its r
     (action) => action.actionId === decision.actionId,
   )!;
   expect(selected.type).toBe("score_agenda");
-  expect(state.cardInstances[selected.source]!.definitionId).toBe(623);
+  expect(state.cardInstances[selected.source]!.definitionId).toBe(638);
   const plan = decision.decisionDebug!.planFirstDecision!;
   expect(
     plan.portfolio.find(
@@ -102,7 +102,7 @@ it("scores Liquidity Release through the existing Score owner and receives its r
   expect(state.corp.credits).toBe(3);
   expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
     onScoreGainCredits: 3,
-    cardDefinitionId: 623,
+    cardDefinitionId: 638,
   });
   const replay = replayEvents(
     initial,

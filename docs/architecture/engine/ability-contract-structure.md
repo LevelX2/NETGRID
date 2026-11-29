@@ -80,9 +80,10 @@ zieht die ausdrücklich zweckgebundene
 Installations-/Rezreserve ab. Die On-Play-Legalität wird beim Angebot und
 bei der Ausführung erneut geprüft; ein anschließender Creditgewinn muss die
 Schwelle nicht weiter erfüllen. Die Bedingung erzeugt weder neue Credits noch
-einen dauerhaften Status. Die wartungsfreien C26-/C27-Prototypen liegen
-außerhalb der produktiven CardSpec-Discovery und werden nur im expliziten
-Testadapter unter `tests/prototypes/neutral-operations/` aktiviert.
+einen dauerhaften Status. C26 und C27 gehören zur normalen CardSpec-Discovery
+des Sets `maintenance-window`; ihre direkten mechanischen Tests unter
+`tests/maintenance-window/neutral-operations/` verwenden den regulären Katalog
+ohne Testadapter.
 
 Bei Corp-ICE-Installkosten übernimmt die Engine die Richtung jedes aktiven
 Modifikators in `CostModifierQuote.kind`: `increase` bleibt Aufschlag,
