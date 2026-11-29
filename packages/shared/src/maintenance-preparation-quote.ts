@@ -8,6 +8,11 @@ export type CorpMaintenanceReceiverFunction = {
 } & (
   | { kind: "hosted_credit_income"; hostedCredits: number }
   | {
+      kind: "encounter_ice_strength_response";
+      /** Actual current response offers, not hypothetical future encounters. */
+      actionIds: string[];
+    }
+  | {
       kind: "fort_ice_swap";
       unrezzedFortIceIds: CardInstanceId[];
       hqIceIds: CardInstanceId[];
