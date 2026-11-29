@@ -2260,6 +2260,19 @@ Die Zulassung erfordert weiterhin das bekannte Rotationsziel; größere Draws
 und handkartenverbrauchende Ereignisse erhalten daraus keine allgemeine
 Überlaufzulassung.
 
+Eine aktuelle kanonisch gebundene Runner-Main-Aktivierung mit ausschließlich
+eigenen Draw-Effekten wird im gemeinsamen Aktionssemantik-Producer als
+`draw.card` projiziert. Grundlage sind die vollständigen Effekte genau dieser
+Fähigkeit aus der `PlanningCardView` und die gültige aktuelle Engine-Drawquote;
+ein Draw-Hint auf Kartenebene genügt nicht. Kosten, tatsächlicher Netto-Handgewinn,
+Draw-Steuern und Choices bleiben unverändert in ihren bisherigen Projektionen.
+Gemischte Fähigkeiten erhalten dadurch keine reine Draw-Semantik. Besteht kein
+aktueller Recovery-, Coverage-, Entwicklungs- oder sonstiger exakt gebundener
+Draw-Zweck, lehnt der vorhandene Development-Owner diese optionale Aktivierung
+wie einen gewöhnlichen Draw ausdrücklich ab. Das erweitert weder den
+Handpuffer noch die allgemeine Überlaufzulassung; nach dem privaten Draw wird
+der Bedarf am neuen Zustand erneut geprüft.
+
 Besteht die volle Hand vollständig aus solchen bekannten Rotationszielen und
 enthält keine geschützte Karte, darf die Handentwicklung vor einer optionalen
 Economy-Reserve auf P5 wechseln. Voraussetzung sind bereits gedeckter
