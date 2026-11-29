@@ -258,7 +258,44 @@ export function projectPrintedSubroutines(
   engine: DeepReadonly<CardMechanicalSpec>,
 ): SubroutineDefinition[] {
   assertDynamicDamageSubroutineBinding(engine);
-  return (engine.printedSubroutines ?? []).map((subroutine) => {
+  return (engine.printedSubroutines ?? []).map((subroutine): SubroutineDefinition => {
+    if (subroutine.kind === "choose_mode") {
+      if (
+        subroutine.modes.length < 2 ||
+        subroutine.modes.length > 4 ||
+        new Set(subroutine.modes.map((mode) => mode.id)).size !==
+          subroutine.modes.length
+      )
+        throw Error("card_spec_invalid_subroutine_modes");
+      return {
+        id: subroutine.capabilityKey,
+        type: "choose_mode",
+        ...projectBreakTags(subroutine.breakTags),
+        modes: subroutine.modes.map((mode) => {
+          if (
+            !/^[a-z][a-z0-9_]{0,31}$/.test(mode.id) ||
+            mode.costs.length > 1 ||
+            mode.costs.some(
+              (cost) => cost.kind !== "enter_maintenance" || cost.amount !== 1,
+            )
+          )
+            throw Error("card_spec_invalid_subroutine_mode_cost");
+          return {
+            id: mode.id,
+            costs: mode.costs.map((cost) => ({ ...cost })),
+            subroutine: projectPrintedSubroutines({
+              schemaVersion: engine.schemaVersion,
+              characteristics: engine.characteristics,
+              printedSubroutines: [{
+                ...mode.subroutine,
+                capabilityKey: subroutine.capabilityKey,
+                addressability: subroutine.addressability,
+              }],
+            })[0]!,
+          };
+        }),
+      };
+    }
     if (subroutine.kind === "damage") {
       const amount =
         typeof subroutine.amount === "number"
@@ -567,6 +604,28 @@ export function projectTraceSuccessEffect(
   >["onSuccess"],
 ): NonNullable<SubroutineDefinition["traceSuccessEffect"]> {
   const tagEffects = effects.filter((effect) => effect.kind === "add_tags");
+  const creditLossEffects = effects.filter(
+    (effect) => effect.kind === "lose_credits",
+  );
+  if (creditLossEffects.length > 0) {
+    if (
+      effects.length !== 2 ||
+      tagEffects.length !== 1 ||
+      creditLossEffects.length !== 1 ||
+      effects[0]?.kind !== "add_tags" ||
+      effects[1]?.kind !== "lose_credits"
+    )
+      throw Error("card_spec_invalid_trace_tag_credit_sequence");
+    const tagAmount = requirePositiveSubroutineAmount(
+      tagEffects[0]!.amount,
+      "trace_tag_amount",
+    );
+    const creditAmount = requirePositiveSubroutineAmount(
+      creditLossEffects[0]!.amount,
+      "trace_credit_loss",
+    );
+    return { type: "add_tags_and_lose_credits", tagAmount, creditAmount };
+  }
   const counterEffects = effects.filter(
     (effect) => effect.kind === "add_counter",
   );

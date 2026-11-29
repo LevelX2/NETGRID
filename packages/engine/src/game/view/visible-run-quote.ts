@@ -182,6 +182,15 @@ function visibleEffectiveSubroutine(
   return {
     id: subroutine.id,
     type: subroutine.type,
+    ...(subroutine.modes
+      ? {
+          modes: subroutine.modes.map((mode) => ({
+            id: mode.id,
+            costs: structuredClone(mode.costs),
+            subroutine: visibleEffectiveSubroutine(mode.subroutine, source),
+          })),
+        }
+      : {}),
     ...(subroutine.amount !== undefined ? { amount: subroutine.amount } : {}),
     ...(subroutine.damageType !== undefined
       ? { damageType: subroutine.damageType }

@@ -1,4 +1,5 @@
 import type { RandomPurpose } from "@netgrid/shared";
+import { openPrintedSubroutineModeChoice } from "./printed-subroutine-modes";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type {
   CardDefinition,
@@ -175,6 +176,16 @@ export function continueRun(
           run.resolvedSubroutineIndexes.push(index);
         continue;
       }
+    }
+    if (subroutine.type === "choose_mode") {
+      openPrintedSubroutineModeChoice(
+        state,
+        run.encounteredIceId,
+        index,
+        subroutine,
+        legalAction,
+      );
+      return;
     }
     appendResolvedSubroutineEffect(
       legalAction,

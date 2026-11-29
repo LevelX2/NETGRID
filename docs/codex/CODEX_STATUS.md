@@ -33,7 +33,7 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
-Stand enthält 35 aktive implementierte Karten: Boreas 622 und 624–657.
+Stand enthält 37 aktive implementierte Karten: Boreas 622 und 624–659.
 Anlaufreserve 656 und Reservestation 657 liefern freiwillige endliche ICE-Rezvorräte.
 Lattice 629 und Liquiditätsfreigabe 638 ersetzen die doppelten früheren
 Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter

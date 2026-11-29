@@ -146,7 +146,7 @@ export function maintenanceRepairActions(state: GameState): LegalAction[] {
     return [];
   const sourceIds =
     side === "corp"
-      ? state.corp.servers.flatMap((server) => server.root)
+      ? state.corp.servers.flatMap((server) => [...server.root, ...server.ice])
       : [
           ...state.runner.rig.programs,
           ...state.runner.rig.hardware,
@@ -181,7 +181,9 @@ export function maintenanceRepairActions(state: GameState): LegalAction[] {
           [{ clicks: repair.actions, credits: repair.credits }],
           {
             cardId: sourceId,
-            ...(source.zone.side === "corp" && source.zone.zone === "serverRoot"
+            ...(source.zone.side === "corp" &&
+            (source.zone.zone === "serverRoot" ||
+              source.zone.zone === "serverIce")
               ? { serverId: source.zone.serverId }
               : {}),
           },

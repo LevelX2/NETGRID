@@ -1,5 +1,6 @@
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
+import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
 import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
@@ -3146,6 +3147,11 @@ function sanitizeVisibleChoiceRequest(
         choice.source === "corp.archives_root_install_rez"
           ? sanitizeCorpArchivesRootRezQuote(option, playerViewStateVersion)
           : undefined;
+      const subroutineModeQuote =
+        choice.source === "printed_subroutine.mode" ||
+        choice.source === "printed_subroutine.payment"
+          ? sanitizeSubroutineModeQuote(option.subroutineModeQuote)
+          : undefined;
       return {
         id: option.id,
         label: option.label,
@@ -3163,6 +3169,7 @@ function sanitizeVisibleChoiceRequest(
         ...(archivesRezQuote
           ? { corpArchivesRootRezQuote: archivesRezQuote }
           : {}),
+        ...(subroutineModeQuote ? { subroutineModeQuote } : {}),
       };
     }),
     minSelections: choice.minSelections,

@@ -117,7 +117,8 @@ export function currentTraceStartFailureQuote(
   if (
     (exposure as Record<string, unknown>).kind !== "not_evaluated" &&
     q.automaticSuccess !==
-      (trace.bidEffect === "automatic_success_fixed_effect")
+      (trace.bidEffect === "automatic_success_fixed_effect" ||
+        trace.bidEffect === "automatic_success_bounded_credit_loss")
   )
     return fail();
   const actions = legalActions.filter((a) => a.type === "resolve_choice");

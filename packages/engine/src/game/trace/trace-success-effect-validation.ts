@@ -7,6 +7,13 @@ export function isSupportedTraceSuccessEffect(
     counterType: unknown,
   ) => unknown = traceCounterEffectDefinitionFor,
 ): boolean {
+  if (effect.type === "add_tags_and_lose_credits")
+    return (
+      Number.isSafeInteger(effect.tagAmount) &&
+      effect.tagAmount > 0 &&
+      Number.isSafeInteger(effect.creditAmount) &&
+      effect.creditAmount > 0
+    );
   if (effect.type === "none") return true;
   if (effect.type === "add_counter") {
     return (
