@@ -393,37 +393,54 @@ export function assertCardSpecContract(spec: CardSpec): void {
     }
     if (repair.timing !== "owner_main_outside_run")
       invalid(path + ".repair.timing", "invalid timing");
-    const a = closedObject(
-      m.accessProtection,
-      new Set(["timing", "targets", "cost", "contribution"]),
-      path + ".accessProtection",
-    );
+    if (m.accessProtection !== undefined) {
+      const a = closedObject(
+        m.accessProtection,
+        new Set(["timing", "targets", "cost", "contribution"]),
+        path + ".accessProtection",
+      );
+      if (
+        a.timing !== "before_runner_trash_decision" ||
+        a.targets !== "other_installed_nodes_and_upgrades_on_source_fort"
+      )
+        invalid(path, "unsupported access scope");
+      const cost = closedObject(
+        a.cost,
+        new Set(["kind"]),
+        path + ".accessProtection.cost",
+      );
+      if (cost.kind !== "enter_maintenance")
+        invalid(path, "invalid maintenance cost");
+      const contribution = closedObject(
+        a.contribution,
+        new Set(["amount", "duration", "replacesOwnPassive"]),
+        path + ".accessProtection.contribution",
+      );
+      if (
+        !Number.isSafeInteger(contribution.amount) ||
+        Number(contribution.amount) <= 0 ||
+        contribution.duration !== "current_access" ||
+        contribution.replacesOwnPassive !== true
+      )
+        invalid(path, "invalid contribution");
+      if (
+        identity.side !== "corp" ||
+        !["asset", "upgrade"].includes(String(identity.cardType))
+      )
+        invalid(path, "access protection requires a Corp root card");
+    }
     if (
-      a.timing !== "before_runner_trash_decision" ||
-      a.targets !== "other_installed_nodes_and_upgrades_on_source_fort"
+      (identity.side === "runner" &&
+        !["program", "hardware", "resource"].includes(
+          String(identity.cardType),
+        )) ||
+      (identity.side === "corp" &&
+        !["asset", "upgrade"].includes(String(identity.cardType)))
     )
-      invalid(path, "unsupported access scope");
-    const cost = closedObject(
-      a.cost,
-      new Set(["kind"]),
-      path + ".accessProtection.cost",
-    );
-    if (cost.kind !== "enter_maintenance")
-      invalid(path, "invalid maintenance cost");
-    const contribution = closedObject(
-      a.contribution,
-      new Set(["amount", "duration", "replacesOwnPassive"]),
-      path + ".accessProtection.contribution",
-    );
-    if (
-      !Number.isSafeInteger(contribution.amount) ||
-      Number(contribution.amount) <= 0 ||
-      contribution.duration !== "current_access" ||
-      contribution.replacesOwnPassive !== true
-    )
-      invalid(path, "invalid contribution");
-    if (identity.side !== "corp" || identity.cardType !== "upgrade")
-      invalid(path, "prototype requires a Corp upgrade");
+      invalid(
+        path,
+        "maintenance requires an installed Runner or Corp root card",
+      );
   }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
@@ -1159,93 +1176,6 @@ function assertEditorialPublication(
   }
 }
 
-function assertCardTextContent(
-  text: Record<string, unknown>,
-  path: string,
-  requireComplete = false,
-): ReadonlySet<CapabilityKey> {
-  if (requireComplete)
-    assertNonEmptyString(text.rulesText, `${path}.rulesText`);
-  else stringValue(text.rulesText, `${path}.rulesText`);
-  for (const key of ["subtitle", "flavorText", "reminderText"])
-    if (text[key] !== undefined) {
-      if (requireComplete || key === "subtitle")
-        assertNonEmptyString(text[key], `${path}.${key}`);
-      else stringValue(text[key], `${path}.${key}`);
-    }
-  if (text.markCounterDisplay !== undefined) {
-    const displayPath = `${path}.markCounterDisplay`;
-    const display = closedObject(
-      text.markCounterDisplay,
-      MARK_COUNTER_DISPLAY_KEYS,
-      displayPath,
-    );
-    for (const key of MARK_COUNTER_DISPLAY_KEYS)
-      assertNonEmptyString(display[key], `${displayPath}.${key}`);
-  }
-  const capabilityTextKeys = new Set<CapabilityKey>();
-  if (text.capabilityText !== undefined)
-    denseArray(text.capabilityText, `${path}.capabilityText`).forEach(
-      (entry, index) => {
-        const entryPath = `${path}.capabilityText[${index}]`;
-        const record = closedObject(entry, CAPABILITY_TEXT_KEYS, entryPath);
-        if (typeof record.capabilityKey !== "string")
-          invalid(`${entryPath}.capabilityKey`, "must be a string");
-        const key = capabilityKey(record.capabilityKey);
-        if (capabilityTextKeys.has(key))
-          invalid(
-            `${entryPath}.capabilityKey`,
-            "duplicate capability text key",
-          );
-        capabilityTextKeys.add(key);
-        assertNonEmptyString(record.actionLabel, `${entryPath}.actionLabel`);
-      },
-    );
-  return capabilityTextKeys;
-}
-
-function assertCardTextLocalizations(
-  text: Record<string, unknown>,
-  primaryCapabilityKeys: ReadonlySet<CapabilityKey>,
-): void {
-  const path = "$cardSpec.text.localizations";
-  const localizations = closedObject(
-    text.localizations,
-    LOCALIZATION_KEYS,
-    path,
-  );
-  const dePath = `${path}.de`;
-  const de = closedObject(localizations.de, LOCALIZED_TEXT_KEYS, dePath);
-  assertNonEmptyString(de.title, `${dePath}.title`);
-  assertCardTextContent(text, "$cardSpec.text", true);
-  const deCapabilityKeys = assertCardTextContent(de, dePath, true);
-  for (const key of TEXT_CONTENT_KEYS) {
-    if (key === "rulesText") continue;
-    if ((text[key] === undefined) !== (de[key] === undefined))
-      invalid(
-        de[key] === undefined ? `${dePath}.${key}` : `$cardSpec.text.${key}`,
-        "must be present in both English and German text",
-      );
-  }
-  if (
-    primaryCapabilityKeys.size !== deCapabilityKeys.size ||
-    [...primaryCapabilityKeys].some((key) => !deCapabilityKeys.has(key))
-  )
-    invalid(
-      `${dePath}.capabilityText`,
-      "must translate every primary capability key exactly once",
-    );
-  if (
-    text.markCounterDisplay !== undefined &&
-    (text.markCounterDisplay as Record<string, unknown>).id !==
-      (de.markCounterDisplay as Record<string, unknown>).id
-  )
-    invalid(
-      `${dePath}.markCounterDisplay.id`,
-      "must match the primary counter display identity",
-    );
-}
-
 function assertCreditPoolConditions(value: unknown, path: string): void {
   if (Array.isArray(value)) {
     value.forEach((entry, index) =>
@@ -1501,12 +1431,19 @@ function assertIceStrengthModifierBindings(value: unknown): void {
     )
       invalid(`${path}.appliesTo.sourceCardOnly`, "must be a boolean");
     if (appliesTo.position !== undefined)
-      enumValue(appliesTo.position, ["outermost"], `${path}.appliesTo.position`);
+      enumValue(
+        appliesTo.position,
+        ["outermost"],
+        `${path}.appliesTo.position`,
+      );
     if (
       modifier.sourceZone === "corp_installed" &&
       (modifier.activeWhile !== "rezzed" || modifier.visibility !== "public")
     )
-      invalid(path, "installed Corp ICE-strength sources require public rezzed activation");
+      invalid(
+        path,
+        "installed Corp ICE-strength sources require public rezzed activation",
+      );
   });
 }
 
