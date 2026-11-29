@@ -21,6 +21,7 @@ import {
   printedCostOnPlayImplementation,
 } from "../../ability-engine/card-implementation-runtime-shared";
 import { expandRunnerProgramInstallPaymentActions } from "../install/runner-program-install-payment";
+import { onPlayTagRemovalSelections } from "../../ability-engine/card-implementation-tag-selection";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { quoteRunnerCostPenaltySupportOpening } from "../payment/runner-payment-support";
 import { restrictedHostedCredits } from "../run/run-duration-payment";
@@ -391,21 +392,25 @@ export function buildRunnerMainActions(
   let runStartCredits: number | undefined;
   let eventCredits: number | undefined;
   const availableProgramCredits = () =>
-    (programCredits ??= host.runner.availableRunnerProgramInstallCredits(state));
+    (programCredits ??=
+      host.runner.availableRunnerProgramInstallCredits(state));
   const availableCostPenaltyCredits = () =>
-    (costPenaltyCredits ??= host.runner.runnerCostPenaltySupportCreditCapacity(state));
+    (costPenaltyCredits ??=
+      host.runner.runnerCostPenaltySupportCreditCapacity(state));
   const availableRunCredits = () =>
-    (runStartCredits ??= host.runner.availableRunnerRunStartCredits(runnerRunPayment));
+    (runStartCredits ??=
+      host.runner.availableRunnerRunStartCredits(runnerRunPayment));
   const availableEventCredits = () =>
-    (eventCredits ??= state.runner.credits +
-      restrictedHostedCredits(state, "play_events") + availableCostPenaltyCredits());
+    (eventCredits ??=
+      state.runner.credits +
+      restrictedHostedCredits(state, "play_events") +
+      availableCostPenaltyCredits());
   const pushRunnerProgramInstallAction = (
     installAction: LegalAction,
     definition: { installCost?: number },
   ) => {
     const installCost = definition.installCost ?? 0;
-    const availableProgramInstallCredits =
-      availableProgramCredits();
+    const availableProgramInstallCredits = availableProgramCredits();
     const paymentActions = expandRunnerProgramInstallPaymentActions(
       state,
       installAction,
@@ -449,7 +454,8 @@ export function buildRunnerMainActions(
     (sourceCardId) =>
       !flags?.runOnlyActionUsedSourceIdsThisTurn?.includes(sourceCardId),
   );
-  const bodyweightExtraRunPending = flags?.successfulRunExtraRunPending === true;
+  const bodyweightExtraRunPending =
+    flags?.successfulRunExtraRunPending === true;
   const pendingSequence = nextMultiServerSuccessSequence(flags);
   const nextSequenceServerId = bodyweightExtraRunPending
     ? undefined
@@ -510,10 +516,7 @@ export function buildRunnerMainActions(
     !bonusRunPending &&
     unusedRunOnlyActionSourceIds.length === 0
   ) {
-    pushCardImplementationEndOfRunnerTurnActions(
-      state,
-      actions,
-    );
+    pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(buildRunnerEndTurnAction(state));
     return actions;
   }
@@ -534,10 +537,7 @@ export function buildRunnerMainActions(
         definition,
       );
     }
-    pushCardImplementationEndOfRunnerTurnActions(
-      state,
-      actions,
-    );
+    pushCardImplementationEndOfRunnerTurnActions(state, actions);
     actions.push(
       buildRunnerValuPakSequenceEndAction(
         state,
@@ -663,8 +663,7 @@ export function buildRunnerMainActions(
       hasClicks &&
       definition.type === "program" &&
       !uniqueBlocked &&
-      availableProgramCredits() +
-        availableCostPenaltyCredits() >=
+      availableProgramCredits() + availableCostPenaltyCredits() >=
         (definition.installCost ?? 0) &&
       state.runner.memoryUsed + (definition.memoryCost ?? 0) <=
         runnerMemoryLimit(state)
@@ -730,8 +729,7 @@ export function buildRunnerMainActions(
       hasClicks &&
       definition.type === "program" &&
       !uniqueBlocked &&
-      availableProgramCredits() >=
-        (definition.installCost ?? 0) &&
+      availableProgramCredits() >= (definition.installCost ?? 0) &&
       shouldOfferRunnerProgramTrashBeforeInstall(state, definition)
     ) {
       const installBinding = cardImplementationForDefinitionId(
@@ -774,8 +772,7 @@ export function buildRunnerMainActions(
       hasClicks &&
       definition.type === "program" &&
       !uniqueBlocked &&
-      availableProgramCredits() >=
-        (definition.installCost ?? 0)
+      availableProgramCredits() >= (definition.installCost ?? 0)
     ) {
       for (const hostId of [
         ...state.runner.rig.programs,
@@ -924,12 +921,11 @@ export function buildRunnerMainActions(
       }
       const resolver = cardImplementationRunnerEventResolver(definition);
       if (!resolver && !canPlayCardImplementation) continue;
-      const resolverActionPayload =
-        resolver?.actionPayload?.({
-          state,
-          cardId: id,
-          definition,
-        });
+      const resolverActionPayload = resolver?.actionPayload?.({
+        state,
+        cardId: id,
+        definition,
+      });
       const makeRunEffect = canPlayCardImplementation
         ? printedCostCardImplementationMakeRunEffect(definition)
         : undefined;
@@ -1055,59 +1051,73 @@ export function buildRunnerMainActions(
           }
           continue;
         }
-        actions.push(
-          action(
-            state,
-            "runner",
-            "play_event",
-            `${definition.title} spielen`,
-            id,
-            [{ clicks: playEventClickCost, credits: eventPlayCost }],
-            {
-              cardId: id,
-              ...deterministicResourcePayload,
-              ...resolverActionPayload,
-              ...eventCapabilityBinding?.payload,
-            },
-            eventAbilityMetadata,
-          ),
-        );
-        if (
-          onPlaySourceDisposition?.kind === "return_to_grip_instead_of_trash" &&
-          onPlaySourceDisposition.decisionTiming === "when_played" &&
-          state.runner.credits +
-            restrictedHostedCredits(state, "play_events") +
-            availableCostPenaltyCredits() >=
-            eventPlayCost + onPlaySourceDisposition.additionalCreditCost
-        ) {
+        for (const selection of onPlayTagRemovalSelections(definition, state)) {
+          const selectedTagPayload = selection.selected
+            ? {
+                removeTagAmount: selection.amount,
+                cardImplementationTagAmount: selection.amount,
+              }
+            : {};
+          const tagSelectionLabel = selection.selected
+            ? ` (${selection.amount} ${selection.amount === 1 ? "Tag" : "Tags"} entfernen)`
+            : "";
           actions.push(
             action(
               state,
               "runner",
               "play_event",
-              `${definition.title} spielen und zurücknehmen`,
+              `${definition.title} spielen${tagSelectionLabel}`,
               id,
-              [
-                {
-                  clicks: playEventClickCost,
-                  credits:
-                    eventPlayCost +
-                    onPlaySourceDisposition.additionalCreditCost,
-                },
-              ],
+              [{ clicks: playEventClickCost, credits: eventPlayCost }],
               {
                 cardId: id,
                 ...deterministicResourcePayload,
                 ...resolverActionPayload,
                 ...eventCapabilityBinding?.payload,
-                onPlaySourceDisposition: "return_to_grip_instead_of_trash",
-                decision: "return_to_grip_instead_of_trash",
-                additionalSourceDispositionCreditCost:
-                  onPlaySourceDisposition.additionalCreditCost,
+                ...selectedTagPayload,
               },
               eventAbilityMetadata,
             ),
           );
+          if (
+            onPlaySourceDisposition?.kind ===
+              "return_to_grip_instead_of_trash" &&
+            onPlaySourceDisposition.decisionTiming === "when_played" &&
+            state.runner.credits +
+              restrictedHostedCredits(state, "play_events") +
+              availableCostPenaltyCredits() >=
+              eventPlayCost + onPlaySourceDisposition.additionalCreditCost
+          ) {
+            actions.push(
+              action(
+                state,
+                "runner",
+                "play_event",
+                `${definition.title} spielen und zurücknehmen${tagSelectionLabel}`,
+                id,
+                [
+                  {
+                    clicks: playEventClickCost,
+                    credits:
+                      eventPlayCost +
+                      onPlaySourceDisposition.additionalCreditCost,
+                  },
+                ],
+                {
+                  cardId: id,
+                  ...deterministicResourcePayload,
+                  ...resolverActionPayload,
+                  ...eventCapabilityBinding?.payload,
+                  ...selectedTagPayload,
+                  onPlaySourceDisposition: "return_to_grip_instead_of_trash",
+                  decision: "return_to_grip_instead_of_trash",
+                  additionalSourceDispositionCreditCost:
+                    onPlaySourceDisposition.additionalCreditCost,
+                },
+                eventAbilityMetadata,
+              ),
+            );
+          }
         }
       }
     }
@@ -1127,9 +1137,7 @@ export function buildRunnerMainActions(
       ) {
         const limitKey = "optional_extra_action_with_delayed_damage";
         const used = new Set(
-          flags?.abilityUsedSourceIdsByLimitKey?.[
-            limitKey
-          ] ?? [],
+          flags?.abilityUsedSourceIdsByLimitKey?.[limitKey] ?? [],
         );
         if (!used.has(cardId)) {
           actions.push(
@@ -1207,11 +1215,7 @@ export function buildRunnerMainActions(
             }),
           );
         }
-        if (
-          state.runner.credits +
-            availableCostPenaltyCredits() >=
-          1
-        ) {
+        if (state.runner.credits + availableCostPenaltyCredits() >= 1) {
           for (const targetCardId of delayedInstallPreparedTargetIds(state)) {
             const remainingCounters = cardCounter(state, targetCardId, "shell");
             actions.push(
@@ -1229,8 +1233,10 @@ export function buildRunnerMainActions(
       }
     }
   }
-  const { amount: runStartTaxCredits, sourceDefinitionIds: runStartTaxSources } =
-    runStartTaxForCorpRootAssets(state);
+  const {
+    amount: runStartTaxCredits,
+    sourceDefinitionIds: runStartTaxSources,
+  } = runStartTaxForCorpRootAssets(state);
   let bonusRunSourceDefinitionId: CardDefinitionId | undefined;
   for (const server of state.corp.servers) {
     const serverRunAllowed = evaluateRunStartEligibility(
@@ -1249,22 +1255,21 @@ export function buildRunnerMainActions(
       ...(runStartTaxCredits > 0
         ? {
             runStartTaxCredits,
-            runStartTaxSourceDefinitionIds:
-              runStartTaxSources.join(","),
+            runStartTaxSourceDefinitionIds: runStartTaxSources.join(","),
           }
         : {}),
       ...(runStartLoss.amount > 0
         ? {
             runStartLossCredits: runStartLoss.amount,
-            runStartLossSourceDefinitionIds: runStartLoss.sourceDefinitionIds.join(","),
+            runStartLossSourceDefinitionIds:
+              runStartLoss.sourceDefinitionIds.join(","),
           }
         : {}),
     };
     if (hasClicks && serverRunAllowed) {
       if (
         runStartTaxCredits === 0 ||
-        availableRunCredits() >=
-          runStartTaxCredits
+        availableRunCredits() >= runStartTaxCredits
       ) {
         actions.push(
           withRunnerPostBreakTrashQuote(
@@ -1287,8 +1292,7 @@ export function buildRunnerMainActions(
       if (
         serverRunAllowed &&
         (runStartTaxCredits === 0 ||
-          availableRunCredits() >=
-            runStartTaxCredits)
+          availableRunCredits() >= runStartTaxCredits)
       ) {
         actions.push(
           action(
@@ -1325,9 +1329,7 @@ export function buildRunnerMainActions(
       serverRunAllowed &&
       bonusRunPending &&
       (!nextSequenceServerId || nextSequenceServerId === server.id) &&
-      (runStartTaxCredits === 0 ||
-        availableRunCredits() >=
-          runStartTaxCredits)
+      (runStartTaxCredits === 0 || availableRunCredits() >= runStartTaxCredits)
     ) {
       actions.push(
         action(
@@ -1346,7 +1348,8 @@ export function buildRunnerMainActions(
               : {}),
             bonusRunSource: (bonusRunSourceDefinitionId ??=
               flags?.successfulRunExtraRunPending === true
-                ? uniqueInstalledSuccessfulRunFollowupOwner(state, host).definitionId
+                ? uniqueInstalledSuccessfulRunFollowupOwner(state, host)
+                    .definitionId
                 : uniqueOptionalRunOnPlayOwnerDefinitionId(state, host)),
             restrictedActionGrantActionType: "start_run",
             restrictedActionGrantCostProfile: "no_click",
@@ -1385,10 +1388,7 @@ export function buildRunnerMainActions(
     );
   }
   actions.push(...specialZoneHarnessActions(state, "runner"));
-  pushCardImplementationEndOfRunnerTurnActions(
-    state,
-    actions,
-  );
+  pushCardImplementationEndOfRunnerTurnActions(state, actions);
   actions.push(buildRunnerEndTurnAction(state));
   const filteredActions = filterActionsForRestrictedExtraActions(
     state,
@@ -1538,8 +1538,10 @@ function buildMultiServerSuccessSequenceForcedRunActions(
   if (!server) return [];
   if (!evaluateRunStartEligibility(state, server.id).allowed) return [];
   const runStartLoss = host.run.runStartCreditLossForServer(state, server.id);
-  const { amount: runStartTaxCredits, sourceDefinitionIds: runStartTaxSources } =
-    host.run.runStartTaxForCorpRootAssets(state);
+  const {
+    amount: runStartTaxCredits,
+    sourceDefinitionIds: runStartTaxSources,
+  } = host.run.runStartTaxForCorpRootAssets(state);
   if (
     runStartTaxCredits > 0 &&
     host.runner.availableRunnerRunStartCredits(input.runDurationPaymentHost) <
@@ -1551,14 +1553,14 @@ function buildMultiServerSuccessSequenceForcedRunActions(
     ...(runStartTaxCredits > 0
       ? {
           runStartTaxCredits,
-          runStartTaxSourceDefinitionIds:
-            runStartTaxSources.join(","),
+          runStartTaxSourceDefinitionIds: runStartTaxSources.join(","),
         }
       : {}),
     ...(runStartLoss.amount > 0
       ? {
           runStartLossCredits: runStartLoss.amount,
-          runStartLossSourceDefinitionIds: runStartLoss.sourceDefinitionIds.join(","),
+          runStartLossSourceDefinitionIds:
+            runStartLoss.sourceDefinitionIds.join(","),
         }
       : {}),
     bonusRunNoClick: true,
