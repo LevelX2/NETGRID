@@ -1,8 +1,9 @@
 "use client";
 
 import { type CardDefinitionId } from "@netgrid/shared";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "use-intl/react";
 
 import { catalogSetDetailLabel } from "../catalog/catalog-model";
@@ -24,6 +25,7 @@ import {
 } from "../cards/card-display-settings";
 import { useCardTooltipHover } from "../cards/useCardTooltipHover";
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
+import { CARD_TOOLTIP_PIN_EVENT } from "../settings/settings-model";
 
 type DeckTooltipCard = {
   catalogCardId: CardDefinitionId;
@@ -64,6 +66,10 @@ export function DeckCardTooltipTrigger({
   const { tooltipPercent } = useCardScaleSettings();
   const triggerRef = useRef<HTMLElement | null>(null);
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
+  const tooltipViewId = useId();
+  const lastTouchTapRef = useRef(0);
+  const lastTouchTooltipPinRef = useRef(0);
+  const pinnedRef = useRef(false);
   const hover = useCardTooltipHover(triggerRef, tooltipRef, hoverOpenDelayMs);
   const [tooltipPositionStyle, setTooltipPositionStyle] =
     useState<CSSProperties>({});
@@ -71,12 +77,15 @@ export function DeckCardTooltipTrigger({
     "below",
   );
   const [tooltipFocusVisible, setTooltipFocusVisible] = useState(false);
+  const [tooltipPinnedVisible, setTooltipPinnedVisible] = useState(false);
   const [tooltipImageUnavailable, setTooltipImageUnavailable] = useState(false);
 
   const detailLines = card && detail ? catalogDetailLines(detail) : [];
   const rulesText = card && detail ? detail.text : "";
   const hasRulesLines = rulesText.length > 0;
-  const tooltipText = card ? deckBuilderCardTooltip(card, detail) : String(cardId);
+  const tooltipText = card
+    ? deckBuilderCardTooltip(card, detail)
+    : String(cardId);
   const tooltipImageId =
     detail?.definitionId ??
     detail?.catalogCardId ??
@@ -104,7 +113,7 @@ export function DeckCardTooltipTrigger({
     Boolean(card) && (showImageTooltip || hasTooltipTextContent);
   const tooltipId =
     tooltipEnabled && card
-      ? `deck-card-tooltip-${String(card.catalogCardId)}`
+      ? `deck-card-tooltip-${card.catalogCardId}-${tooltipViewId}`
       : undefined;
   const nativeTitle = tooltipEnabled ? undefined : tooltipText;
   const tooltipStats = detail
@@ -178,7 +187,9 @@ export function DeckCardTooltipTrigger({
     isSubroutineRuleLine(card?.type ?? "", rulesText, line),
   );
   const tooltipScale = Math.max(0.5, tooltipPercent / 100);
-  const showTooltip = tooltipEnabled && (hover.visible || tooltipFocusVisible);
+  const showTooltip =
+    tooltipEnabled &&
+    (hover.visible || tooltipFocusVisible || tooltipPinnedVisible);
 
   const estimatedTooltipHeight = (): number => {
     if (showImageTooltip) return 320;
@@ -236,12 +247,72 @@ export function DeckCardTooltipTrigger({
     if (tooltipEnabled) setTooltipPlacement(nextTooltipPlacement);
   };
 
-  useEffect(() => {
-    if (tooltipEnabled) return;
+  const closeTooltip = () => {
     hover.close();
     setTooltipFocusVisible(false);
+    pinnedRef.current = false;
+    setTooltipPinnedVisible(false);
+  };
+
+  const togglePinnedTooltip = () => {
+    if (!tooltipEnabled) return;
+    hover.close();
+    setTooltipFocusVisible(false);
+    pinnedRef.current = !pinnedRef.current;
+    setTooltipPinnedVisible(pinnedRef.current);
+    if (pinnedRef.current) {
+      window.dispatchEvent(
+        new CustomEvent(CARD_TOOLTIP_PIN_EVENT, {
+          detail: { ownerId: tooltipId },
+        }),
+      );
+    }
+    updateTooltipPlacement();
+  };
+
+  useEffect(() => {
+    if (tooltipEnabled) return;
+    closeTooltip();
     setTooltipPositionStyle({});
   }, [tooltipEnabled]);
+
+  useEffect(() => {
+    const closeWhenOtherTooltipPins = (event: Event) => {
+      const ownerId =
+        event instanceof CustomEvent
+          ? (event.detail as { ownerId?: unknown } | null)?.ownerId
+          : undefined;
+      if (ownerId !== tooltipId) closeTooltip();
+    };
+    window.addEventListener(CARD_TOOLTIP_PIN_EVENT, closeWhenOtherTooltipPins);
+    return () =>
+      window.removeEventListener(
+        CARD_TOOLTIP_PIN_EVENT,
+        closeWhenOtherTooltipPins,
+      );
+  }, [tooltipId]);
+
+  useEffect(() => {
+    if (!tooltipPinnedVisible) return;
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        !triggerRef.current?.contains(target) &&
+        !tooltipRef.current?.contains(target)
+      )
+        closeTooltip();
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeTooltip();
+    };
+    window.addEventListener("click", closeOnOutsideClick, true);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("click", closeOnOutsideClick, true);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [tooltipPinnedVisible]);
 
   useEffect(() => {
     if (!showTooltip) return;
@@ -256,6 +327,43 @@ export function DeckCardTooltipTrigger({
       ref={triggerRef}
       title={nativeTitle}
       aria-describedby={tooltipId}
+      tabIndex={0}
+      onDoubleClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest("button, input, select, textarea, a")
+        )
+          return;
+        if (Date.now() - lastTouchTooltipPinRef.current < 700) return;
+        event.preventDefault();
+        event.stopPropagation();
+        togglePinnedTooltip();
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType !== "touch") return;
+        if (
+          event.target instanceof Element &&
+          event.target.closest("button, input, select, textarea, a")
+        )
+          return;
+        const now = Date.now();
+        const elapsed = now - lastTouchTapRef.current;
+        lastTouchTapRef.current = now;
+        if (elapsed > 60 && elapsed < 420) {
+          event.preventDefault();
+          lastTouchTooltipPinRef.current = now;
+          togglePinnedTooltip();
+        }
+      }}
+      onKeyDown={(event) => {
+        if (
+          event.target === event.currentTarget &&
+          (event.key === "Enter" || event.key === " ")
+        ) {
+          event.preventDefault();
+          togglePinnedTooltip();
+        }
+      }}
       onFocus={(event) => {
         updateTooltipPlacement();
         if (tooltipEnabled && event.currentTarget.matches(":focus-visible"))
@@ -271,91 +379,101 @@ export function DeckCardTooltipTrigger({
       onPointerLeave={hover.leave}
     >
       {children}
-      {showTooltip && tooltipId && card ? (
-        <span
-          ref={tooltipRef}
-          className={`cardTooltip cardTooltipType-${card.type} ${tooltipPlacement} mode-${effectiveTooltipMode}${showImageTooltip ? " imageOnly" : ""}${showTooltip ? " visible" : ""}`}
-          id={tooltipId}
-          role="tooltip"
-          style={tooltipPositionStyle}
-          onPointerEnter={(event) => hover.open(event, true)}
-        >
-          {showImageTooltip ? (
-            <>
-              {showHardwareOverlay ? (
-                <HardwareImageOverlay
-                  title={card.title}
-                  rulesText={rulesText}
-                  installCost={detail?.numeric.installCost}
-                />
-              ) : null}
-              {showOperationOverlay ? (
-                <OperationImageOverlay
-                  title={card.title}
-                  rulesText={rulesText}
-                  cost={detail?.numeric.cost}
-                />
-              ) : null}
-              <CardImage
-                className="cardTooltipImage"
-                src={tooltipImageUrl}
-                fallbackSrc={tooltipImageSource.fallbackSrc}
-                variant="preview"
-                priority
-                decorative
-                onUnavailable={() => setTooltipImageUnavailable(true)}
-              />
-            </>
-          ) : (
-            <>
-              <strong>{card.title}</strong>
-              {effectiveTooltipMode === "enhanced" ? (
-                <span className="cardTooltipStats">
-                  {tooltipStats.map((stat) => (
-                    <span
-                      key={`${card.catalogCardId}-tooltip-stat-${stat.label}`}
-                      className="cardTooltipStat"
-                      title={stat.label}
-                    >
-                      <span className="icon">{stat.icon}</span>
-                      <span>{stat.value}</span>
+      {showTooltip && tooltipId && card && typeof document !== "undefined"
+        ? createPortal(
+            <span
+              ref={tooltipRef}
+              className={`cardTooltip cardTooltipType-${card.type} ${tooltipPlacement} mode-${effectiveTooltipMode}${showImageTooltip ? " imageOnly" : ""}${tooltipPinnedVisible ? " pinned" : ""} visible`}
+              id={tooltipId}
+              role="tooltip"
+              style={tooltipPositionStyle}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                closeTooltip();
+              }}
+              onPointerEnter={(event) => hover.open(event, true)}
+            >
+              {showImageTooltip ? (
+                <>
+                  {showHardwareOverlay ? (
+                    <HardwareImageOverlay
+                      title={card.title}
+                      rulesText={rulesText}
+                      installCost={detail?.numeric.installCost}
+                    />
+                  ) : null}
+                  {showOperationOverlay ? (
+                    <OperationImageOverlay
+                      title={card.title}
+                      rulesText={rulesText}
+                      cost={detail?.numeric.cost}
+                    />
+                  ) : null}
+                  <CardImage
+                    className="cardTooltipImage"
+                    src={tooltipImageUrl}
+                    fallbackSrc={tooltipImageSource.fallbackSrc}
+                    variant="preview"
+                    priority
+                    decorative
+                    onUnavailable={() => setTooltipImageUnavailable(true)}
+                  />
+                </>
+              ) : (
+                <>
+                  <strong>{card.title}</strong>
+                  {effectiveTooltipMode === "enhanced" ? (
+                    <span className="cardTooltipStats">
+                      {tooltipStats.map((stat) => (
+                        <span
+                          key={`${card.catalogCardId}-tooltip-stat-${stat.label}`}
+                          className="cardTooltipStat"
+                          title={stat.label}
+                        >
+                          <span className="icon">{stat.icon}</span>
+                          <span>{stat.value}</span>
+                        </span>
+                      ))}
                     </span>
-                  ))}
-                </span>
-              ) : null}
-              {effectiveTooltipMode === "enhanced"
-                ? detailLines.map((line) => (
-                    <span key={`${card.catalogCardId}-tooltip-detail-${line}`}>
-                      {line}
-                    </span>
-                  ))
-                : null}
-              <span className="cardTooltipText">
-                {rulesTextLines(rulesText).map((line, index) => (
-                  <span
-                    key={`${card.catalogCardId}-tooltip-rules-${index}`}
-                    className={
-                      hasSubroutineMarkers ? "subroutineLine" : undefined
-                    }
-                  >
-                    {shouldAddFallbackSubroutineMarker(
-                      card.type,
-                      rulesText,
-                      line,
-                    ) ? (
-                      <SubroutineIcon />
-                    ) : null}
-                    {renderRuleTextSegments(
-                      line,
-                      `${card.catalogCardId}-tooltip-rules-${index}`,
-                    )}
+                  ) : null}
+                  {effectiveTooltipMode === "enhanced"
+                    ? detailLines.map((line) => (
+                        <span
+                          key={`${card.catalogCardId}-tooltip-detail-${line}`}
+                        >
+                          {line}
+                        </span>
+                      ))
+                    : null}
+                  <span className="cardTooltipText">
+                    {rulesTextLines(rulesText).map((line, index) => (
+                      <span
+                        key={`${card.catalogCardId}-tooltip-rules-${index}`}
+                        className={
+                          hasSubroutineMarkers ? "subroutineLine" : undefined
+                        }
+                      >
+                        {shouldAddFallbackSubroutineMarker(
+                          card.type,
+                          rulesText,
+                          line,
+                        ) ? (
+                          <SubroutineIcon />
+                        ) : null}
+                        {renderRuleTextSegments(
+                          line,
+                          `${card.catalogCardId}-tooltip-rules-${index}`,
+                        )}
+                      </span>
+                    ))}
                   </span>
-                ))}
-              </span>
-            </>
-          )}
-        </span>
-      ) : null}
+                </>
+              )}
+            </span>,
+            document.body,
+          )
+        : null}
     </article>
   );
 }
