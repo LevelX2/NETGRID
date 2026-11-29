@@ -222,7 +222,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptSecurityPurgeTargets:
     "Security Purge: choose target servers for the revealed ICE",
   choicePromptSetupMulligan: "Choose what to do with the starting hand",
-  choicePromptShuffleGrip: "Shuffle the Runner's grip?",
+  choicePromptShuffleGrip:
+    "{card}: Shuffle the Runner's grip into the stack and redraw?",
   choicePromptStartRunRedirect: "Redirect the run?",
   choicePromptTraceBaseLink: "Use a base-link card for the trace?",
   choicePromptTraceStartReaction: "React before either trace bid?",
@@ -563,7 +564,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptSecurityPurgeTargets:
     "Security Purge: Zielserver für die aufgedeckten ICE wählen",
   choicePromptSetupMulligan: "Über die Starthand entscheiden",
-  choicePromptShuffleGrip: "Runner-Grip mischen?",
+  choicePromptShuffleGrip:
+    "{card}: Runner-Hand in den Stack mischen und neu ziehen lassen?",
   choicePromptStartRunRedirect: "Run umlenken?",
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
@@ -905,7 +907,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptSecurityPurgeTargets:
     "Security Purge : choisir les serveurs cibles des glaces révélées",
   choicePromptSetupMulligan: "Choisir quoi faire de la main de départ",
-  choicePromptShuffleGrip: "Mélanger la main du Runner ?",
+  choicePromptShuffleGrip:
+    "{card} : Mélanger la main du Runner dans la pile et repiocher ?",
   choicePromptStartRunRedirect: "Rediriger le piratage ?",
   choicePromptTraceBaseLink:
     "Utiliser une carte de lien de base pour la traque ?",

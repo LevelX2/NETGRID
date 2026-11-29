@@ -18,6 +18,14 @@ keine pauschale Migration technischer Texte.
 
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 
+Die freiwillige Handmischung nach einem erfolgreichen Run bindet ihre
+öffentliche Quellenkarte über `sourceCardInstanceId` und
+`sourceCardDefinitionId` an die ChoiceView. Der lokalisierte Dialog nennt
+diese Karte. Indiscriminate Response Teams abgeschlossene Wahl veröffentlicht
+`interventionDecision`; ihre Chronik bleibt sichtbar und nennt die tatsächlich
+eingemischte und nachgezogene Kartenanzahl oder den ausdrücklichen Verzicht.
+Verdeckte Runner-Kartenidentitäten werden dabei nicht veröffentlicht.
+
 ## Gates und begrenzte Nacharbeit
 
 `check:i18n` prüft 2444 gleiche Message-Keys in drei Sprachen und 68
