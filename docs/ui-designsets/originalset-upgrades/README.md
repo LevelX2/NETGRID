@@ -3,15 +3,19 @@
 Stand: 29.11.2026
 
 Diese Quelle bindet die deutschen Textvorschläge und eigenen Bildmotive für
-die ersten fünf Originalset-Upgrades. Status: Text- und Motivvorschlag;
-Illustrationen und deutsche Kartenbilder sind noch nicht erzeugt. Die
+die ersten fünf Originalset-Upgrades. Status: Text- und Motivvorschläge mit
+einer ersten Erdferkel-Stilprobe zur Rückmeldung. Die übrigen vier
+Illustrationen und die deutschen Kartenbilder sind noch nicht erzeugt. Die
 bestehenden englischen CardSpecs und ihre Mechanik bleiben erhalten.
 
 ## Gemeinsame Bildrichtung
 
-Detailreiche, düstere Cyberpunk-Illustrationen mit einer klar lesbaren
-Hauptszene und gezielten Neonakzenten. Jede Karte erhält eine eigene Szene
-und Farbverteilung. Der vorhandene silberne Wartungsfenster-Upgrade-Rahmen
+Die Upgrade-Motive stehen groß im Vordergrund und bleiben mit scharfen
+Konturen, klarer Silhouette und präzisen Materialdetails erkennbar. Düstere
+Cyberpunk-Illustrationen mit gezielten Neonakzenten; ruhige Hintergründe
+ordnen sich dem Motiv unter. Keine verwaschene Malerei, Nebelschleier oder
+starke Tiefenunschärfe. Jede Karte erhält eine eigene Szene und
+Farbverteilung. Der vorhandene silberne Wartungsfenster-Upgrade-Rahmen
 aus `../maintenance-window/frames.mjs` setzt Titel, Werte und Regeln separat.
 Die Illustration enthält keine Beschriftung, Rahmen oder Logos. Gesichter
 und entscheidende Motivteile liegen unterhalb der späteren Titelleiste;
@@ -60,6 +64,13 @@ metallischen Erdferkels zieht mit einer leuchtenden Zunge einen segmentierten
 Datenwurm aus einer Glasfaserleitung. Lange Schnauze, große Ohren und kräftige
 Vorderklauen ergeben eine klare Silhouette. Tiefblau und Türkis gegen
 orangefarbene Störfunken; dynamische Seitenansicht mit gut sichtbarem Wurm.
+
+Erste Illustration zur Stilprüfung: [Erdferkel v1](art/erdferkel-v1.png).
+Das integrierte Imagegen-Werkzeug erzeugte sie am 29.11.2026 mit dem
+[gebundenen Prompt](prompts/erdferkel-v1.md). Das Motiv steht groß und scharf
+im Vordergrund; der silberne Rahmen und gesetzte Kartentexte folgen separat.
+Dies ist noch kein fertiger Kartenausschnitt: Vor dem Satz sind insbesondere
+die oberen Ohrspitzen gegen die überlagernde Titelleiste zu prüfen.
 
 ## 350: Veraltete Schnittstellenroutinen
 
