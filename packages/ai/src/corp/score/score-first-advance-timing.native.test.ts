@@ -16,6 +16,7 @@ import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { simulationEngineRuntimeOptions } from "../../simulation/engine-selection";
 import { assertAiInputIsSideSafe } from "../../simulation/side-safe-input";
+import { allocateCorpCentralDefenseFromAiFacts } from "../defense/corp-central-defense-facts-adapter";
 
 type Command = [Side, string, PlayerAction["selectedChoices"]?];
 type Position = { matchId: string; seed: string; stateHash: string };
@@ -293,13 +294,37 @@ it("keeps two Advances due and scores on the deadline after a quiet Runner turn"
 it("allows terminal central defense to preempt the deferred advancement at revalidation", () => {
   const { state } = firstCorpTurnAfterDeferral();
   state.agendaPointsToWin = 7;
-  const { action, portfolio, trace } = decide(state);
+  const initial = structuredClone(state);
+  const eventStart = state.eventLog.length;
+  const { action, portfolio, trace, input } = decide(state);
+  expect(allocateCorpCentralDefenseFromAiFacts({ input })).toMatchObject({
+    status: "known",
+    selectedServerId: "hq",
+    evidence: { hq: { threat: "terminal" } },
+  });
+  expect(
+    input.playerView.servers.find((server) => server.id === "hq")?.ice.find(
+      (ice) => ice.instanceId === "c2rx",
+    )?.effectiveRunQuote?.encounterStrength,
+  ).toBe(-1);
   expect(action).toMatchObject({
     type: "install_card",
     payload: { serverId: "hq" },
   });
   expect(trace.selectedPlan).toMatchObject({ moduleId: "corp.defend_servers" });
+  expect(trace.route).toMatchObject({
+    actionId: action.actionId,
+    stateVersion: state.stateVersion,
+    planInstanceId: trace.selectedStep.planInstanceId,
+    stepId: trace.selectedStep.stepId,
+  });
   expect(cfoProject(portfolio)?.deferredAdvanceBudget).toBeUndefined();
+  const after = execute(state, ["corp", action.actionId]);
+  expect(
+    after.corp.servers.find((server) => server.id === "hq")?.ice,
+  ).toHaveLength(4);
+  const replay = replayEvents(initial, after.eventLog.slice(eventStart));
+  expect(replay.ok && hashState(replay.state)).toBe(hashState(after));
 });
 
 it("requires the actual credit receipt before reserving the follow-up", () => {
