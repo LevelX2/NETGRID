@@ -64,12 +64,13 @@ function prepared(state = structuredClone(f.state)) {
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
   }).find((c) => c.actionId === action.actionId)!;
+  const preparation = assessMaintenancePreparation(actor, candidate, [])!;
   return {
     state,
     actor,
     action,
-    assessment: assessMaintenancePreparation(actor, candidate, [])!
-      .futureAssessment,
+    currentHead: preparation.currentHead,
+    assessment: preparation.futureAssessment,
   };
 }
 function candidateFor(
@@ -166,7 +167,7 @@ it("quotes the original245 prices/current offers and preserves the same owners w
       ownerModuleId: "corp.defend_servers",
       disposition: "explicitly_nonproductive",
       evidenceCode: expect.stringContaining(
-        "conditional_no_new_trash_denial_after_entry",
+        "corp_maintenance_current_head:receiver_current_function_has_no_prerequisites_or_bound_support",
       ),
     }),
   );
@@ -513,9 +514,30 @@ it.each(["fort window", "breaker", "trash payment"] as const)(
       conditionalPriceKnown: false,
       currentSetupRejected: false,
     });
-    expect(() => chooseAiAction(p.actor)).toThrow(
-      "missing_plan_module_coverage",
-    );
+    if (kind === "fort window") {
+      expect(() => chooseAiAction(p.actor)).toThrow(
+        "missing_plan_module_coverage",
+      );
+    } else {
+      expect(p.currentHead.status).toBe("deferred");
+      expect(p.state.corp.clicks).toBe(0);
+      const decision = chooseAiAction(p.actor);
+      const plan = decision.decisionDebug!.planFirstDecision!;
+      const selected = p.actor.legalActions.find(
+        (action) => action.actionId === decision.actionId,
+      )!;
+      expect(selected).toMatchObject({ actionId: "c9", type: "end_turn" });
+      expect(plan.selectedPlan?.moduleId).toBe("corp.complete_turn");
+      expect(plan.route).toMatchObject({
+        actionId: selected.actionId,
+        stateVersion: p.state.stateVersion,
+        planInstanceId: plan.selectedStep!.planInstanceId,
+        stepId: plan.selectedStep!.stepId,
+      });
+      expect(decision.fallbackUsed).toBe(false);
+      expect(decision.timeoutUsed).toBe(false);
+      execute(p.state, selected);
+    }
   },
 );
 
