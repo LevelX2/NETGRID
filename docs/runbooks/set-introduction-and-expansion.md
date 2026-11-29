@@ -1,0 +1,202 @@
+# Neue Sets einführen und bestehende Sets ausbauen
+
+Der praktische Ablauf ist: **stimmiger Entwurf → kurzer konkreter
+Mechanikcheck → normale Implementierung → echte Testdecks und Partien →
+anpassen oder verwerfen**. Eine perfekte theoretische Balance wird nicht
+vorausgesetzt. Die privaten Version-0-Regeln in [AGENTS.md](../../AGENTS.md)
+und die [globalen Designvorgaben](../set-design/knowledge/set-design-defaults.md)
+führen diesen Arbeitsmodus.
+
+## Ein neues Set beginnen
+
+1. **Den Auftrag knapp festlegen.** Setbrief mit Umfang oder Größenbereich,
+   Kartenpool, Zielgruppe, Setrolle und Gestaltungsspielraum anlegen. Der
+   Brief überschreibt einzelne globale Defaults ausdrücklich; die übrigen
+   gelten weiter. Eine Erweiterung braucht die Grundfunktionen ihres
+   Bezugspools nicht vollständig zu duplizieren. Ein eigenständig spielbarer
+   Grundpool muss legale, funktionsfähige Decks beider Seiten ermöglichen.
+2. **Eine erkennbare Linie entwerfen.** Motiv, gewünschtes Spielerlebnis und
+   wenige zusammengehörige Mechaniken festhalten. Themenkarten, Brücken und
+   neutrale Funktionskarten bilden gemeinsam das Set. Für etwa 60 Karten sind
+   drei bis vier innovative Anker ein Ausgangspunkt: echte Deckideen mit
+   Unterstützung, Kosten und Gegenmöglichkeiten. Das Gerüst berücksichtigt
+   Kartentypen, Komplexität und Raritäten. Eine Rare ist spezieller, nicht
+   automatisch stärker. Die Mischung orientiert sich am passenden Altset.
+3. **Die konkrete Mechanik klären.** Ein kurzer zweiter Blick benennt offene
+   Kosten-, Timing-, Ziel-, Zustands- und Interaktionsfragen. DE und EN müssen
+   dasselbe sagen. Konkrete problematische Kombinationen werden geprüft;
+   beantwortete Fragen benötigen vor der ersten Partie keine weitere Serie
+   theoretischer Balanceurteile. Die drei Designperspektiven helfen beim
+   Gesamtbild, bei Entscheidungen und Gegenargumenten.
+4. **Karten regulär implementieren.** Ein brauchbarer Entwurf geht in normale
+   CardSpecs und bestehende Engine-/KI-Owner. Regeln und wirklich betroffene
+   Fehlerpfade erhalten gezielte Tests. Die KI muss die Karte im vorhandenen
+   Plan-, Step-, Routen- und Ausführungspfad verwenden können; fehlende
+   strategische Unterstützung wird konkret benannt und bearbeitet.
+5. **Mit echten Decks spielen.** Ein frühes spielbares Paket reicht für erste
+   Versuche. Anker brauchen passende Decks und Gegner, die ihre Strategie
+   beantworten können. Danach werden Kosten, Texte, Unterstützung und
+   Kartenbestand anhand der Beobachtungen angepasst. Bilder und Layout
+   können dabei parallel entstehen.
+
+Der Koordinator hält den Gesamtentwurf zusammen und organisiert die nächste
+Aufgabe mit praktischem Erkenntnisgewinn. Eine Fachrolle wird für die aktuelle
+Frage eingesetzt. Ein weiterer Prüflauf braucht eine relevante Änderung,
+einen konkreten Befund oder eine neue Spielbeobachtung.
+
+## Normal im Produkt ankommen
+
+Die regulären Quellen sind `packages/cards/src/sets/<set-id>.set-spec.ts` und
+`packages/cards/src/specs/<set-id>/*.card-spec.ts`. Eine neue Set-ID bleibt
+stabil. Definition-IDs, Printing-IDs und Kollektornummern müssen eindeutig
+sein; `printings[].setId` verbindet die Karte mit ihrem Set. Kosten, Typ,
+Seltenheit und Sprachfassungen stammen aus derselben aktuellen Kartenfassung.
+Entwürfe und Regelwissen werden verlinkt statt als zweite Registry gepflegt.
+
+Nach dem Anlegen oder Ändern der normalen Specs im eigenen Checkout:
+
+```powershell
+corepack pnpm generate:card-spec-import-index
+corepack pnpm generate:card-capability-ids
+corepack pnpm generate:card-spec-ai-hints
+```
+
+Der Importindex kommt zuerst, damit der Capability-Generator die neuen Specs
+findet. Die regulären Supportdaten werden mitgeführt. Es entstehen keine
+separaten Testkatalog-, Registry- oder Hintadapter für normale Setkarten.
+Bei paralleler Arbeit integriert ein Bearbeiter die gemeinsamen Artefakte
+und regeneriert sie nach den Kartencommits gesammelt.
+
+Eine Registrierung allein belegt noch keine durchgängige Nutzbarkeit. Den
+wirklichen Weg durch die Anwendung prüfen:
+
+| Bereich                   | Praktischer Nachweis                                                                                               |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Katalog                   | Set und Karten erscheinen über die normalen Datenquellen und Filter.                                               |
+| Deckbau                   | Das Set lässt sich auswählen; seine Karten lassen sich unter den normalen Deckregeln hinzufügen und speichern.     |
+| Deck laden und validieren | Gespeicherte Decks, Imports und die üblichen Validatoren akzeptieren dieselben Set- und Karten-IDs.                |
+| Matchstart und Beitritt   | Spielstart, API-Pooltyp und Parser, gespeicherte Präferenzen sowie Einladungen verwenden denselben gewählten Pool. |
+| Server und Matchübersicht | Serverseitige Deckfilter und Matchübersichten zeigen und akzeptieren dieselbe Setauswahl.                          |
+| Spiel und KI              | Die Engine bietet gültige Aktionen an, die Ausführung revalidiert sie und die KI benutzt ihre bestehenden Owner.   |
+| Spielanzeige              | UI-Filter, Titel, Werte, DE/EN-Regeltexte und Bilder zeigen den tatsächlich geladenen Stand.                       |
+
+Für Wartungsfenster bedeutet das die acht unabhängigen Kombinationen der
+Zusatzsets Proteus, Classic und Maintenance Window. Die üblichen Deckregeln
+und Profile nach Classic-/Proteus-Auswahl gelten weiter; das neutrale
+Zusatzset benötigt kein neues Format. Eine echte API-Deckvalidierung und ein
+nativer Server-Deckstart mit Setkarte werden jeweils mit ausgewähltem Set
+positiv und mit abgewähltem Set negativ geprüft.
+
+Hart codierte Altset-Listen in Auswahlfeldern oder Validatoren können ein
+korrekt registriertes Set weiterhin unsichtbar machen. Solche Listen am
+zuständigen normalen Produzenten korrigieren. Ein zweiter Sonderladepfad
+würde diese Lücke lediglich verdecken.
+
+## Bilder, zehn Typframes und vollständige Karten
+
+Eine grob feststehende Mechanik und Bildidee genügt, um parallel originale
+Illustrationen zu entwerfen. Motive und Varianten gehören sichtbar zur
+jeweiligen Karte ins Studio. Bilder werden nicht als Bildserie in den Chat
+gestellt.
+
+Die Layoutbibliothek berücksichtigt die zehn `CardType`-Typen. Eigene
+Typframes und ihre Bildfenster werden pro Typ geführt und fehlende Profile
+gezielt ergänzt. Ein Set muss deshalb nicht künstlich alle Typen enthalten.
+
+| Typframe                  | Im vollständigen Layout berücksichtigen             |
+| ------------------------- | --------------------------------------------------- |
+| Identität (`identity`)    | Seitenkennzeichnung, Identitätsangaben und Text     |
+| Agenda/Projekt (`agenda`) | Entwicklungsvoraussetzung, Agendapunkte und Text    |
+| ICE (`ice`)               | Rez-Kosten, Stärke und getrennt lesbare Subroutinen |
+| Node (`asset`)            | Rez- und Trashkosten, Typ und Text                  |
+| Upgrade (`upgrade`)       | Rez- und Trashkosten, Typ und Text                  |
+| Programm (`program`)      | Installationskosten, MU und gegebenenfalls Stärke   |
+| Hardware (`hardware`)     | Installationskosten, Typ und dauerhafte Fähigkeiten |
+| Ressource (`resource`)    | Installationskosten, Typ und dauerhafte Fähigkeiten |
+| Operation (`operation`)   | Spielkosten, Bedingungen und Effekttext             |
+| Event/Prep (`event`)      | Spielkosten, Bedingungen und Effekttext             |
+
+Art Brief und Zuschnitt beziehen sich auf das konkrete Bildfenster. Figuren,
+Hände und wichtige Verbindungen müssen darin lesbar bleiben. Der vorhandene
+Agenda-Rahmen ist keine universelle Vorlage. Ein gemeinsames Rohbildformat
+ersetzt die typgerechte Anordnung von Bild, Werten, Symbolen und Text nicht.
+
+Für jeden tatsächlich verwendeten Typ eine vollständige Probekarte in DE und
+EN ansehen, auch mit langem Titel und umfangreichem Regeltext. Die echte
+Spielgröße und der große Kartendialog müssen lesbar sein. Rohillustration,
+gerenderte Karte und geprüfte Mechanik besitzen jeweils einen eigenen Stand.
+Eine Bild- oder Satzkorrektur erzeugt ohne Regeländerung keinen neuen
+Balanceauftrag. Neue Settitel, Kartennamen und geführte Untertitel sind
+zweisprachig; die Übersetzung alter Sets gehört zu einem eigenen Auftrag.
+
+## Aus Partien lernen
+
+Jeder Versuch beantwortet eine konkrete Frage: Funktioniert die Deckidee?
+Wann war die Karte sinnvoll spielbar? Wurde sie benutzt? Welche Kosten und
+welches Gegenspiel waren tatsächlich entscheidend? Bei ausbleibender Nutzung
+zwischen fehlendem Ziehen, fehlender Gelegenheit, Deckbauproblem, KI-Lücke
+und schwacher Karte unterscheiden.
+
+Decklisten und Änderungen, Kartenfassung beziehungsweise Codecommit,
+Spiel-IDs oder Seeds sowie beobachtete Züge festhalten. Berichte liegen unter
+`docs/Berichte/`; das [Studio-Runbook](set-design-studio.md) beschreibt die
+verfügbare Arbeitsumgebung. Gezielte Kontrollstellungen ergänzen Partien bei
+seltenen Regelfällen. Sie werden als Kontrollstellungen bezeichnet.
+
+Die nächste Spielzahl ergibt sich aus der offenen Frage. Es gibt keine
+allgemeine Pflichtquote, feste Zahl wiederholter Balanceprüfungen oder
+Nutzungsschwelle für jede Karte. Ein Vergleich mit unveränderter Deckliste
+hilft, wenn der Beitrag einer Änderung unklar ist. Wenige Partien, Siege,
+regelkonformer Code oder ein fertiges Rohbild beweisen keine abschließende
+Balance. Spielspaß braucht auch menschliche Rückmeldung.
+
+Ein konkreter Befund erhält eine konkrete Konsequenz: Preis oder Text ändern,
+eine Unterstützung oder Antwort ergänzen, ein Deck umbauen, einen Engine-/KI-
+Fehler beheben oder die Karte streichen. Danach nur die dadurch betroffenen
+Regelfälle, Kombinationen und Spielannahmen erneut prüfen. Der Gesamtblick
+achtet auf Motiv, Funktionen, Gegenspiel und Merklast; ein unveränderter
+bereits geprüfter Stand benötigt keinen weiteren Pass wegen eines neuen
+Phasennamens.
+
+## Ein bestehendes Set ausbauen
+
+Ein Ausbau beginnt mit einer benannten Lücke oder neuen Deckidee und dem
+aktuellen Setstand. **Die Set-ID bleibt dieselbe.** Neue Karten erhalten neue
+Definition- und Printing-IDs sowie neue, eindeutige Kollektornummern.
+Bestehende IDs werden nicht für andere Karten wiederverwendet.
+
+Das Gerüst wird um die neuen Funktionen ergänzt und bei Bedarf innerhalb des
+Auftrags angepasst. Erneut betrachten, was sich wirklich ändert: Unterstützung
+der Anker, neue Kombinationsmöglichkeiten, Gegenkarten, Kurve, Kartentypen,
+Raritätsmischung und gleichzeitige Regelkomplexität. Unveränderte Namen,
+Mechaniken und Layouts werden weiter genutzt.
+
+Die neuen Karten nehmen denselben normalen Implementierungs-, Deckbau- und
+Spielweg. Testdecks enthalten gezielt alte und neue Setkarten; relevante
+veränderte Kombinationen bekommen passende Gegenversuche. Daraus entsteht
+kein erneuter vollständiger Setstart mit sämtlichen früheren Theorieprüfungen.
+Ein eigenständiges Folgeset mit eigener Set-ID ist eine andere gestalterische
+Entscheidung und benötigt einen entsprechenden Auftrag.
+
+## Stand, Betrieb und tatsächliche Arbeit sichtbar halten
+
+Den Quellencheckout und seinen Commit, den integrierten `main`-Stand und den
+tatsächlich gestarteten Stand getrennt nennen. Ein Worktree-Commit ändert
+eine laufende Anwendung nicht. Der normale Spielbetrieb startet aus dem
+primären Checkout über `scripts/start-netgrid.ps1`; getrennte Worktrees
+übernehmen weder die Hauptports noch deren Datenbanken. Der
+[Studio-Starter](set-design-studio.md#start-und-isolation) ist ein eigener
+Prozess mit ausdrücklich benanntem Quellencheckout.
+
+Aktive Jobs mit Rolle und konkreter Aufgabe anzeigen. SDK-Studiojobs und
+außerhalb des Controllers arbeitende Kartenautoren oder Tester unterscheiden;
+die Studiozahl zählt diese externen Arbeiten nicht automatisch mit. Heartbeat
+und Verbindung zeigen Erreichbarkeit. Inhaltlicher Fortschritt zeigt sich an
+Kartenfassungen, normaler Implementierung, tatsächlich sichtbaren Karten,
+ausgeführten Tests, Partien, Bildern und erledigten Befunden.
+
+Eine Pause oder Störung erhält Ursache und nächste konkrete Handlung. Eine
+Oberflächenaktualisierung, ein Controllerneustart und das Laden einer neuen
+Anwendungsversion sind verschiedene Vorgänge. Der vorhandene Status wird
+abgelesen; es werden keine aktiven Agenten oder bereits gespielten Partien
+aus Rollenprofilen, geplanten Aufgaben oder grünen Entwurfsreviews abgeleitet.
