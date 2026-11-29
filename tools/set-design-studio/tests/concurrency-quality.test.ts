@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -112,6 +112,44 @@ function enqueue(store: StudioStore, roleId = "studio-quality") {
   });
   return store.snapshot().tasks.at(-1)!;
 }
+test("Studioqualität erhält den ausgeführten Quellenserver vollständig im gebundenen Environment", (t) => {
+  const f = fixture(t);
+  createRun(f.store);
+  const task = enqueue(f.store);
+  command(f.store, "start");
+  const adapter: AgentAdapter = {
+    async execute() {
+      throw Error("Dieser Producer-Test führt keinen SDK-Turn aus.");
+    },
+  };
+  const controller = new StudioController(f.store, adapter, repository);
+  const selected = f.store.claim(controller.environment());
+  assert.equal(selected?.task.id, task.id);
+  const environment = selected!.input.environment as {
+    sources: { path: string; body: string }[];
+  };
+  const serverPath = "tools/set-design-studio/src/sdk-input-source-server.mjs";
+  const servers = environment.sources.filter(
+    (source) => source.path === serverPath,
+  );
+  assert.equal(
+    servers.length,
+    1,
+    "Der Hash allein ersetzt den prüfbaren ausführbaren Quellenkörper nicht.",
+  );
+  assert.equal(
+    servers[0]!.body,
+    readFileSync(path.join(repository, serverPath), "utf8"),
+  );
+  assert.ok(
+    environment.sources.every((source) => /\.(ts|mjs)$/.test(source.path)),
+  );
+  assert.ok(
+    environment.sources.some((source) =>
+      source.path.endsWith("/sdk-input-source.ts"),
+    ),
+  );
+});
 function claim(store: StudioStore): Claim {
   const selected = store.claim({ fixture: "concurrency" });
   assert.ok(

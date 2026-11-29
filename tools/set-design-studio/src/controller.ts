@@ -32,7 +32,7 @@ export class StudioController {
     this.onChange = onChange;
     const directory = path.join(this.repository, "tools/set-design-studio/src");
     this.environmentSources = readdirSync(directory)
-      .filter((name) => name.endsWith(".ts"))
+      .filter((name) => name.endsWith(".ts") || name.endsWith(".mjs"))
       .sort()
       .map((name) => ({
         path: `tools/set-design-studio/src/${name}`,
