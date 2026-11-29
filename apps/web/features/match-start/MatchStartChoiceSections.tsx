@@ -7,9 +7,8 @@ import {
   MATCH_FORMAT_OPTIONS,
   MATCH_SERIES_GAMES_OPTIONS,
   matchCardPoolFromAddons,
-  matchCardPoolIncludes,
+  matchCardPoolSetIds,
   type MatchCardPoolSelection,
-  type MatchCardPoolAddon,
   type MatchFormatSelection,
   type MatchStartSeriesGames,
   type PlayMode,
@@ -36,22 +35,6 @@ export function MatchStartChoiceSections({
   onMatchCardPool(cardPool: MatchCardPoolSelection): void;
 }) {
   const t = useTranslations("MatchStart.choices");
-  const includesClassic = matchCardPoolIncludes(matchCardPool, "classic");
-  const includesProteus = matchCardPoolIncludes(matchCardPool, "proteus");
-  const includesMaintenanceWindow = matchCardPoolIncludes(
-    matchCardPool,
-    "maintenance-window",
-  );
-  const updateCardPool = (addon: MatchCardPoolAddon, enabled: boolean) => {
-    onMatchCardPool(
-      matchCardPoolFromAddons({
-        classic: addon === "classic" ? enabled : includesClassic,
-        proteus: addon === "proteus" ? enabled : includesProteus,
-        "maintenance-window":
-          addon === "maintenance-window" ? enabled : includesMaintenanceWindow,
-      }),
-    );
-  };
   return (
     <>
       <section className="matchStartSection" aria-label={t("playModeTitle")}>
@@ -139,16 +122,14 @@ export function MatchStartChoiceSections({
       <section className="matchStartSection" aria-label={t("cardPool")}>
         <p className="eyebrow">{t("cardPool")}</p>
         <CardSetPicker
-          classic={includesClassic}
-          proteus={includesProteus}
-          maintenanceWindow={includesMaintenanceWindow}
-          baseDescription={t("alwaysIncluded")}
-          addonDescription={t("allowAddon")}
-          ariaLabel={t("addons")}
+          variant="compact"
+          selection={Object.fromEntries(
+            matchCardPoolSetIds(matchCardPool).map((id) => [id, true]),
+          )}
           testIdPrefix="match-card-pool"
-          onSetChange={(set, enabled) => {
-            if (set !== "original") updateCardPool(set, enabled);
-          }}
+          onSelectionChange={(selection) =>
+            onMatchCardPool(matchCardPoolFromAddons(selection))
+          }
         />
       </section>
     </>

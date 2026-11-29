@@ -5,6 +5,7 @@ import type { PlayerView } from "../../lib/presented-player-view";
 import { revealedEventCardIds } from "../actions/access-review-derivation";
 import { visibleKnownCardIds } from "../cards/card-view-model";
 import {
+  allCatalogProductSets,
   filterCatalogCardsByRarity,
   filterCatalogCardsByProductSets,
   filterCatalogCardsByType,
@@ -83,12 +84,7 @@ export function useCatalogWorkspace({
   const [catalogTypeFilters, setCatalogTypeFilters] =
     useState<CatalogTypeFilterState>({ ...ALL_CATALOG_TYPE_FILTERS });
   const [catalogSetAddons, setCatalogSetAddons] =
-    useState<CatalogProductSetSelection>({
-      original: true,
-      classic: true,
-      proteus: true,
-      "maintenance-window": true,
-    });
+    useState<CatalogProductSetSelection>(allCatalogProductSets);
   const [catalogFiltersOpen, setCatalogFiltersOpen] = useState(false);
   const [catalogRarityFilter, setCatalogRarityFilter] =
     useState<CatalogRarityFilterKey>("all");
@@ -222,8 +218,7 @@ export function useCatalogWorkspace({
       typeFilters: catalogTypeFilters,
       onSearch: setCatalogSearch,
       onSide: setCatalogSide,
-      onSetAddon: (addon: keyof CatalogProductSetSelection, enabled: boolean) =>
-        setCatalogSetAddons((current) => ({ ...current, [addon]: enabled })),
+      onSetSelectionChange: setCatalogSetAddons,
       onSelect: setSelectedCatalogId,
       onFiltersOpen: setCatalogFiltersOpen,
       onRarity: setCatalogRarityFilter,

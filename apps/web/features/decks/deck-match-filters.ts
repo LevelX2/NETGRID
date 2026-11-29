@@ -162,20 +162,9 @@ function cardIdAllowedForMatchCardPool(
 ): boolean {
   const cardSet = cardSetsById[cardId];
   if (!cardSet) return false;
-  if (
-    cardSet.setId === "maintenance-window" &&
-    !matchCardPoolIncludes(matchCardPool, "maintenance-window")
-  )
-    return false;
-  if (
-    cardSet.setId === "classic" &&
-    !matchCardPoolIncludesClassic(matchCardPool)
-  )
-    return false;
-  if (
-    cardSet.setId === "proteus" &&
-    !matchCardPoolIncludesProteus(matchCardPool)
-  )
-    return false;
-  return true;
+  return (
+    cardSet.setId === "system" ||
+    cardSet.setId === "testset" ||
+    matchCardPoolIncludes(matchCardPool, cardSet.setId)
+  );
 }

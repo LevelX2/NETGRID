@@ -61,7 +61,7 @@ describe("catalog UI filtering", () => {
       { catalogCardId: 622, setId: "maintenance-window" },
     ];
     const selection = {
-      original: false,
+      "originalset-v1": false,
       classic: false,
       proteus: false,
       "maintenance-window": true,
@@ -190,22 +190,22 @@ describe("catalog UI filtering", () => {
   it("filters Originalset, Classic and Proteus independently", () => {
     const cards = [
       { catalogCardId: 9187, setId: "originalset-v1" },
-      { catalogCardId: 9186, setId: "classic-v1" },
-      { catalogCardId: 9188, setId: "proteus-v1" },
-      { catalogCardId: 9177, setId: "testset-v1" },
+      { catalogCardId: 9186, setId: "classic" },
+      { catalogCardId: 9188, setId: "proteus" },
+      { catalogCardId: 9177, setId: "testset" },
       { catalogCardId: 9181, setId: "future-private-set" },
     ];
 
     expect(cards.map(catalogProductSetKeyForCard)).toEqual([
-      "original",
+      "originalset-v1",
       "classic",
       "proteus",
-      "unsupported",
-      "unsupported",
+      "testset",
+      "future-private-set",
     ]);
     expect(
       filterCatalogCardsByProductSets(cards, {
-        original: true,
+        "originalset-v1": true,
         classic: false,
         proteus: false,
         "maintenance-window": false,
@@ -213,7 +213,7 @@ describe("catalog UI filtering", () => {
     ).toEqual([9187]);
     expect(
       filterCatalogCardsByProductSets(cards, {
-        original: true,
+        "originalset-v1": true,
         classic: true,
         proteus: false,
         "maintenance-window": false,
@@ -221,7 +221,7 @@ describe("catalog UI filtering", () => {
     ).toEqual([9187, 9186]);
     expect(
       filterCatalogCardsByProductSets(cards, {
-        original: true,
+        "originalset-v1": true,
         classic: true,
         proteus: true,
         "maintenance-window": false,
@@ -229,18 +229,24 @@ describe("catalog UI filtering", () => {
     ).toEqual([9187, 9186, 9188]);
     expect(
       filterCatalogCardsByProductSets(cards, {
-        original: false,
+        "originalset-v1": false,
         classic: false,
         proteus: true,
         "maintenance-window": false,
       }).map((card) => card.catalogCardId),
     ).toEqual([9188]);
+    expect(
+      filterCatalogCardsByProductSets(cards, {
+        "future-private-set": true,
+      }).map((card) => card.catalogCardId),
+    ).toEqual([9181]);
     expect(summarizeCatalogProductSets(cards)).toEqual({
-      original: 1,
+      "originalset-v1": 1,
       classic: 1,
       proteus: 1,
       "maintenance-window": 0,
-      unsupported: 2,
+      testset: 1,
+      "future-private-set": 1,
     });
   });
 
@@ -258,7 +264,7 @@ describe("catalog UI filtering", () => {
       { key: "all", label: "Alle Sets", count: 6 },
       { key: "android-custom-alpha", label: "Android: Netrunner", count: 1 },
       { key: "classic-v1", label: "Classic", count: 1 },
-      { key: "originalset-v1", label: "Original Version 1", count: 1 },
+      { key: "originalset-v1", label: "Originalset", count: 1 },
       { key: "proteus", label: "Proteus", count: 2 },
       { key: "testset", label: "Testkarten", count: 1 },
     ]);
@@ -291,7 +297,7 @@ describe("catalog UI filtering", () => {
         setId: "originalset-v1",
         collectorNumber: "219",
       }),
-    ).toBe("Original Version 1 #219");
+    ).toBe("Originalset #219");
     expect(catalogSetDetailLabel({ setId: "" })).toBeNull();
   });
 
