@@ -528,6 +528,17 @@ anderen Kartenrun auf demselben Server weitergeben. Kartenruns behalten ihren
 eigenen gequoteten Payoff; zulässige Basisruns können weiterhin die vorbereitete
 ICE-Entfernung begründen.
 
+Der Vorbereitungswert entfällt, sobald das HQ-Erfolgsfenster bereits erfüllt
+ist. Aktuelle LegalActions der Folgekarte und der öffentliche HQ-Zugriff im
+laufenden Zug belegen dies. Vor dem ersten HQ-Run verlangt die Vorbereitung
+denselben bepreisten, nützlichen ICE-Abriss wie dessen ausführender Consumer:
+einen bekannten relevanten Pfad, bezahlbare Entfernung und einen tatsächlich
+geöffneten oder günstiger gewordenen Restpfad. Run- und Kartenkosten sowie
+ein verbleibender Folge-Klick werden vorab berücksichtigt. Eine bloß bezahlbare
+ICE-Karte ohne zugelassenen Nutzen verleiht dem HQ-Run keinen Setupwert.
+Nach der HQ-Beobachtung werden Ziel und echte Folgeaction neu gebunden;
+gewöhnlicher HQ-Zugriff behält seinen eigenen Grenznutzen.
+
 Eine so zugelassene, vollständig finanzierte HQ-Erfolgsfenster-Vorbereitung
 besitzt den konkreten Runzweck `access`. Der Ein-Credit-Budgetdeckel einer
 reinen Informationsprobe darf ihren bereits quotierten Pfad und die
