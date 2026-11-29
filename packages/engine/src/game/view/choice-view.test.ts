@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyAction,
+  buildMatchPlayerOffer,
   createGame,
   createGameAfterSetup,
   CARD_DEFINITIONS_BY_ID,
@@ -9,18 +10,130 @@ import {
   replayEvents,
 } from "../../index";
 import {
+  apply,
   choiceRequest,
+  keepOnlyCorpHqCards,
+  moveCorpCardToHq,
   putCorpIceOnServer,
   putCorpRootInRemote,
   toRunnerTurn,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
-import type { CardInstanceId } from "@netgrid/shared";
+import { ORIGINALSET_DEFAULT_DECKS, type CardInstanceId } from "@netgrid/shared";
 import {
   buildLookTopStackShowToCorpThenInstallMatchingChoice,
   buildRevealedStackProgramInstallChoice,
 } from "../hidden-zone/search-choice-builders";
 
 describe("ChoiceView projection", () => {
+  it.each([false, true])(
+    "publishes Corporate Downsizing results only after confirming its private choice (select agendas: %s)",
+    (selectAgendas) => {
+      const state = apply(
+        createGameAfterSetup({
+          seed: "downsizing-choice-events",
+          corpDeck: {
+            ...ORIGINALSET_DEFAULT_DECKS.corp,
+            cards: [
+              ...ORIGINALSET_DEFAULT_DECKS.corp.cards,
+              { id: 406, quantity: 1 },
+              { id: 408, quantity: 1 },
+            ],
+          },
+        }),
+        "corp",
+        (action) => action.type === "mandatory_draw",
+      );
+      const agendaId = putCorpRootInRemote(state, 406);
+      state.cardInstances[agendaId]!.advancementCounters = 3;
+      const hqAgendas = [
+        moveCorpCardToHq(state, 408),
+        moveCorpCardToHq(state, 415),
+      ];
+      keepOnlyCorpHqCards(state, hqAgendas);
+      const creditsBefore = state.corp.credits;
+      const randomCounterBefore = state.randomCounter;
+      const scoreAction = getLegalActions(state, "corp").find(
+        (action) => action.type === "score_agenda",
+      );
+      expect(scoreAction).toBeDefined();
+      const scored = applyAction(state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: scoreAction!.actionId,
+        clientKnownStateVersion: state.stateVersion,
+      });
+      expect(scored.ok).toBe(true);
+      if (!scored.ok) throw new Error(scored.error.message);
+      expect(scored.event.publicPayload).toMatchObject({
+        actionType: "score_agenda",
+        hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits_choice",
+      });
+      for (const field of [
+        "shownCount",
+        "gainedCredits",
+        "shuffledIntoRndCount",
+        "combinedAgendaPoints",
+        "publicRevealDefinitionIds",
+        "publicRevealTitles",
+      ])
+        expect(scored.event.publicPayload).not.toHaveProperty(field);
+      expect(scored.state.corp.credits).toBe(creditsBefore);
+      expect(scored.state.randomCounter).toBe(randomCounterBefore);
+
+      const offered = buildMatchPlayerOffer(
+        getPlayerView(scored.state, "corp"),
+      );
+      expect(offered.pendingChoice).toMatchObject({
+        presentationKey: "scored_agenda_hq_shuffle_credits",
+        hqAgendaShuffleCreditsPresentation: { creditPerAgendaPoint: 2 },
+      });
+      expect(offered.pendingChoice).not.toHaveProperty("continuation");
+      const runnerView = getPlayerView(scored.state, "runner");
+      expect(runnerView.pendingChoice).toBeUndefined();
+      for (const title of ["Corporate War", "Hostile Takeover"])
+        expect(JSON.stringify(runnerView)).not.toContain(title);
+
+      const choice = scored.state.pendingChoice!;
+      const resolveAction = getLegalActions(scored.state, "corp").find(
+        (action) => action.type === "resolve_choice",
+      );
+      expect(resolveAction).toBeDefined();
+      const resolved = applyAction(scored.state, {
+        matchId: state.matchId,
+        side: "corp",
+        actionId: resolveAction!.actionId,
+        clientKnownStateVersion: scored.state.stateVersion,
+        selectedChoices: {
+          choiceId: choice.choiceId,
+          selectedOptionIds: selectAgendas
+            ? choice.options.map((option) => option.id)
+            : [],
+        },
+      });
+      expect(resolved.ok).toBe(true);
+      if (!resolved.ok) throw new Error(resolved.error.message);
+      expect(resolved.state.pendingChoice).toBeUndefined();
+      expect(resolved.event.publicPayload).toMatchObject({
+        hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits",
+        shownCount: selectAgendas ? 2 : 0,
+        combinedAgendaPoints: selectAgendas ? 4 : 0,
+        gainedCredits: selectAgendas ? 8 : 0,
+        shuffledIntoRndCount: selectAgendas ? 2 : 0,
+      });
+      expect(resolved.state.corp.credits).toBe(
+        creditsBefore + (selectAgendas ? 8 : 0),
+      );
+      expect(resolved.state.corp.hq).toEqual(selectAgendas ? [] : state.corp.hq);
+      for (const id of hqAgendas) {
+        expect(resolved.state.cardInstances[id]!.zone.zone).toBe(
+          selectAgendas ? "rd" : "hq",
+        );
+        if (selectAgendas) expect(resolved.state.corp.rd).toContain(id);
+      }
+      expect(replayEvents(state, [scored.event, resolved.event]).ok).toBe(true);
+    },
+  );
+
   it.each(["classic_blind", "classic_blind_corp_ties"] as const)(
     "explains a %s zero-only Runner bid without a selected Base Link",
     (traceRulesProfile) => {

@@ -4890,6 +4890,20 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
+    case "scored_agenda_hq_shuffle_credits": {
+      const presentation = choice.hqAgendaShuffleCreditsPresentation;
+      if (
+        !presentation ||
+        !Number.isSafeInteger(presentation.creditPerAgendaPoint) ||
+        presentation.creditPerAgendaPoint <= 0
+      )
+        return "[missing choice context: scored_agenda_hq_shuffle_credits]";
+      return actionPresentationText(
+        locale,
+        "choicePromptScoredAgendaHqShuffleCredits",
+        { rate: presentation.creditPerAgendaPoint },
+      );
+    }
     case "trash_installed_program":
       return actionPresentationText(locale, "choicePromptTrashInstalledProgram");
     case "generic_bid_amount":
