@@ -13,6 +13,8 @@ import { createRuntimeCardsById } from "@netgrid/catalog";
 import {
   GENERATED_CARD_IMAGES,
   localizedDeCardImagePath,
+  fullCardImageAsset,
+  isFullCardImageId,
 } from "../../card-image-manifest";
 import { PERSONAL_CARD_IMAGE_STORE } from "../../../server/card-image-runtime";
 
@@ -80,6 +82,21 @@ export async function lookupCardImage(
         request?.searchParams.get("collectionRevision") ===
         String(personalImage.collectionRevision),
     };
+  if (isFullCardImageId(cardId)) {
+    const asset = fullCardImageAsset(
+      cardId,
+      request?.searchParams.get("skin") === "de" ? "de" : "en",
+    );
+    if (!asset || asset.printingId !== printingId) return null;
+    return imageResult(
+      cardId,
+      printingId,
+      "generated",
+      asset.file,
+      request?.searchParams.get("v") === asset.sha256,
+      asset.sha256,
+    );
+  }
   if (request?.searchParams.get("skin") === "de") {
     const localizedPath = localizedDeCardImagePath(printingId);
     if (localizedPath)
@@ -114,6 +131,7 @@ function imageResult(
   kind: "generated" | "localized_de",
   relativePath: string,
   versioned: boolean,
+  contentHash?: string,
 ): CardImageLookupResult | null {
   if (!isSafeLocalImagePath(relativePath, kind)) return null;
   const baseDir = kind === "localized_de" ? LOCALIZED_DE_IMAGE_DIR : IMAGE_DIR;
@@ -127,6 +145,7 @@ function imageResult(
     absolutePath,
     mediaType: "image/png",
     versioned,
+    ...(contentHash ? { contentHash } : {}),
   };
 }
 

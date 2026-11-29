@@ -20,7 +20,11 @@
     {
       "id": "product_optional",
       "description": "Eigene redistribuierbare Anzeigeassets, die nur über einen ausdrücklichen Produktentscheid ausgeliefert werden.",
-      "patterns": ["data/card-assets/localized/de/**"]
+      "paths": ["data/card-assets/maintenance-window/cards.images.json"],
+      "patterns": [
+        "data/card-assets/localized/de/**",
+        "data/local-assets/card-images/generated-maintenance-window/*.png"
+      ]
     },
     {
       "id": "development_gate",
