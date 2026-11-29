@@ -10,6 +10,7 @@ import {
 } from "../state/maintenance-state";
 import { buildLegalAction } from "../turn/action-builders";
 import type { ResolvedTrashContribution } from "../../ability-engine/trash-cost-modifiers";
+import { endInstalledMaintenance } from "../../mechanics/maintenance-repair";
 
 /** Bind an effect before payment; a live access or explicit conditional frame owns timing. */
 export function bindMaintenanceTrashContribution(
@@ -226,7 +227,7 @@ export function executeMaintenanceAction(
     // Both requirements checked before either mutation, on the canonical offer.
     spendClicks(state, action.side, repair.actions);
     spendCredits(state, action.side, repair.credits);
-    delete source.maintenance;
+    endInstalledMaintenance(state, action.side, sourceId);
     return true;
   }
   const accessId = currentAccessIdentity(state)!;
