@@ -675,6 +675,19 @@ Nullnutzen, unvermeidbare Gefahr, fehlende Zugriffskonversion und veraltete
 Actions begründen keine solche Alternative. Ein unbekanntes Root wird dadurch
 nicht als bekannte Agenda behandelt.
 
+Diese aktuelle P2-Letztchance behält ihre Zulassung auch nach einem bereits
+erfolgten Zentralzugriff ohne Ertrag. Die gewöhnliche Zugriffskadenz darf
+eine weiterhin finanzierte, sichere Normalzugriffsroute mit offener
+Agenda-Chance vor der öffentlichen Verlustfrist nicht sperren. Bekannter
+Nullnutzen, gescheiterte Stop-Proben und ungebundene Zugriffsevents bleiben
+ausgeschlossen. Eine ausführbare Remote-Vorbereitung behält ihre eigene
+Bindung. Vor derselben Frist lässt Central einen vorbereitenden ICE-Abriss
+nur zu, wenn danach noch ein aktuell angebotener Normalzugriff auf das
+gebundene Fort in den Zug passt. Die Gegnerreaktion und der tatsächliche
+Restpfad werden danach neu geprüft. Ohne Verlustfrist bleibt mehrzügiger
+Abriss regulär bewertbar. Die API-Checkpoints 5C95/D209 und D214 sichern
+die unveränderte erste Chance und ihre Fortsetzung am letzten Klick.
+
 Im letzten Klick vergleicht der Zentraldruck aktuelle Basis- und Kartenruns
 mit normalem Zugriff auf HQ oder R&D, wenn eine öffentlich begründete
 terminale Bedrohung im Remote ansteht. Eine bekannte Remote-Agenda muss
