@@ -520,6 +520,24 @@ export class StudioStore {
       return false;
     return this.runtimeSourceRevisionsEquivalent(task.sourceRevision, revision);
   }
+  projectExpertReview(task: Task): boolean {
+    return (
+      !!task.workflow &&
+      ["review", "final_review"].includes(task.workflow.kind) &&
+      (task.roleId === "set-reviewer" ||
+        cardReviewRoles.some((role) => role === task.roleId))
+    );
+  }
+  acceptedProjectTask(task: Task): boolean {
+    return (
+      task.status === "accepted" &&
+      (task.acceptance?.decision === "accept" ||
+        (this.projectExpertReview(task) &&
+          task.acceptance === null &&
+          !!task.result &&
+          !!task.sessionId))
+    );
+  }
   runtimeSourceRevisionsEquivalent(from: string, to: string): boolean {
     if (from === to) return true;
     const sourceHash = hash(JSON.stringify(this.bundle));
@@ -703,6 +721,9 @@ export class StudioStore {
       );
     }
     this.storedResultEvidence(task, task.result);
+    // The specialist already reviewed another author's exact revision. Its
+    // validated original result needs no second model to review that review.
+    if (this.projectExpertReview(task) && task.acceptance === null) return;
     const acceptance = task.acceptance!;
     const reviewer = this.findTask(state, acceptance.reviewerTaskId);
     check(
@@ -1253,18 +1274,30 @@ export class StudioStore {
     task: Task,
     workflow: ProjectWorkflow,
   ): boolean {
+    return (
+      task.workflow?.baseSetRevision ===
+        this.projects.getProject(workflow.projectId).setRevision &&
+      this.projectSetReviewMatchesArtifacts(
+        task,
+        workflow,
+        this.projectProposals(state, workflow),
+      )
+    );
+  }
+  projectSetReviewMatchesArtifacts(
+    task: Task,
+    workflow: ProjectWorkflow,
+    proposals: ArtifactRevision[] = [],
+  ): boolean {
     const meta = task.workflow;
     if (
       task.roleId !== "set-reviewer" ||
       task.cardId !== null ||
       meta?.projectId !== workflow.projectId ||
       meta.targetIds.length !== 0 ||
-      !["review", "final_review"].includes(meta.kind) ||
-      meta.baseSetRevision !==
-        this.projects.getProject(workflow.projectId).setRevision
+      !["review", "final_review"].includes(meta.kind)
     )
       return false;
-    const proposals = this.projectProposals(state, workflow);
     const revisions = new Map(
       [...this.projectHeads(workflow), ...proposals].map((revision) => [
         revision.artifactId,
@@ -2552,8 +2585,7 @@ export class StudioStore {
     const accepted = state.tasks.filter(
       (candidate) =>
         candidate.workflow?.projectId === workflow.projectId &&
-        candidate.status === "accepted" &&
-        candidate.acceptance?.decision === "accept",
+        this.acceptedProjectTask(candidate),
     );
     return {
       ...(task.workflow?.reserveCandidate
@@ -3761,9 +3793,9 @@ export class StudioStore {
     this.validateIssueResolutions(task, workflow);
     const author = this.actor(task);
     ensure(
-      task.acceptance?.decision === "accept",
+      this.acceptedProjectTask(task),
       "PROJECT_ISSUE_REVIEW_MISSING",
-      "Befunderledigung benötigt unabhängig angenommene Fachleistung.",
+      "Befunderledigung benötigt eine gültig eingereichte unabhängige Fachprüfung.",
       409,
     );
     for (const resolution of task.workflow!.issueResolutions) {
@@ -3777,8 +3809,8 @@ export class StudioStore {
         inputHash: author.inputHash,
         roleId: author.roleId,
         sessionId: author.sessionId,
-        reviewerTaskId: task.acceptance.reviewerTaskId,
-        reviewerSessionId: task.acceptance.reviewerSessionId,
+        reviewerTaskId: task.acceptance?.reviewerTaskId ?? null,
+        reviewerSessionId: task.acceptance?.reviewerSessionId ?? null,
         revisionHashes: [...resolution.revisionHashes],
         evidence: resolution.evidence,
       };
@@ -3809,8 +3841,7 @@ export class StudioStore {
     const accepted = state.tasks.filter(
       (task) =>
         task.workflow?.projectId === workflow.projectId &&
-        task.status === "accepted" &&
-        task.acceptance?.decision === "accept",
+        this.acceptedProjectTask(task),
     );
     if (
       !designerRoles.every((role) =>
@@ -3847,8 +3878,7 @@ export class StudioStore {
     const accepted = state.tasks.filter(
       (task) =>
         task.workflow?.projectId === workflow.projectId &&
-        task.status === "accepted" &&
-        task.acceptance?.decision === "accept",
+        this.acceptedProjectTask(task),
     );
     const slots = this.currentSlotHashes(workflow);
     return hash(
@@ -3931,14 +3961,9 @@ export class StudioStore {
             !obsoleteReview(task),
         );
         ensure(
-          tasks.length &&
-            tasks.every(
-              (task) =>
-                task.status === "accepted" &&
-                task.acceptance?.decision === "accept",
-            ),
+          tasks.length && tasks.every((task) => this.acceptedProjectTask(task)),
           "PROJECT_INDEPENDENT_REVIEW_MISSING",
-          "Folgerunden benötigen unabhängige Prüfleistungsannahme aller Fachleistungen.",
+          "Folgerunden benötigen übernommene Autorenleistungen und gültige unabhängige Fachprüfungen.",
           409,
         );
         if (workflow.action === "planning") {
@@ -4011,6 +4036,18 @@ export class StudioStore {
           this.saveWorkflow(workflow);
           return true;
         }
+        // This work block has already had a full independent set review.
+        // Capture it while its original set revision and proposals are current;
+        // after committing, compare the actual heads rather than a phase name.
+        const completedSetReview =
+          workflow.action === "work"
+            ? tasks.find(
+                (task) =>
+                  task.result?.verdict === "pass" &&
+                  this.sourceRevisionIsCurrent(task, state.sourceRevision) &&
+                  this.projectSetReviewIsCurrent(state, task, workflow),
+              )
+            : undefined;
         const proposed = tasks.flatMap(
           (task) => task.workflow?.proposedRevisionIds ?? [],
         );
@@ -4119,7 +4156,23 @@ export class StudioStore {
                 (dispatch) => dispatch.packageKey === pack.key,
               ),
           );
-        if (reserveRemaining) {
+        if (
+          completedSetReview &&
+          !reserveRemaining &&
+          !workflow.issues.some((issue) => issue.open) &&
+          this.projectReadyForFinal(state, workflow) &&
+          this.projectSetReviewMatchesArtifacts(completedSetReview, workflow)
+        ) {
+          workflow.status = "design_ready";
+          workflow.reason =
+            "Vollständiger theoretischer Setentwurf; die unabhängige Gesamtprüfung dieser unveränderten Fassung liegt bereits vor. Bilder, Engineumsetzung und Partien bleiben eigene Arbeit.";
+          this.saveWorkflow(workflow);
+          this.event(
+            "project.design_ready",
+            completedSetReview.id,
+            workflow.reason,
+          );
+        } else if (reserveRemaining) {
           this.newProjectRound(state, workflow, "work");
           this.fillWorkReserve(state, workflow);
           this.ensureProjectSetReview(state, workflow);
@@ -4638,8 +4691,7 @@ export class StudioStore {
             cardReviewRoles.some((role) => role === task.roleId) &&
             task.workflow?.kind === "review" &&
             task.workflow.targetIds.length > 0 &&
-            task.status === "accepted" &&
-            task.acceptance?.decision === "accept" &&
+            this.acceptedProjectTask(task) &&
             ["blocked", "not_evaluated"].includes(task.result?.verdict ?? "");
           const blockedReview =
             task.roleId === "review-acceptance" &&
@@ -5428,8 +5480,7 @@ export class StudioStore {
         projectReviewRequired &&
         tasks.some(
           (task) =>
-            task.status === "accepted" &&
-            task.acceptance?.decision === "accept" &&
+            this.acceptedProjectTask(task) &&
             this.projectSetReviewIsCurrent(state, task, workflow!),
         );
       if (
@@ -6269,7 +6320,7 @@ export class StudioStore {
         output: (task.usage?.output ?? 0) + output.usage.output,
       };
       task.usageEvidence = { source: "sdk_turn", complete: true };
-      task.status = "submitted";
+      task.status = this.projectExpertReview(task) ? "accepted" : "submitted";
       task.attemptToken = null;
       task.leaseUntil = null;
       task.updatedAt = this.iso();
@@ -6291,6 +6342,12 @@ export class StudioStore {
       state.run!.usage.cached += output.usage.cached;
       state.run!.usage.output += output.usage.output;
       this.event("task.submitted", task.id, output.result.summary);
+      if (task.status === "accepted")
+        this.event(
+          "task.accepted",
+          task.id,
+          `Unabhängige Fachprüfung direkt übernommen: ${output.result.verdict}. Befunde und Überarbeitungen bleiben maßgeblich.`,
+        );
     });
   }
   fail(taskId: string, token: string, error: unknown): void {
