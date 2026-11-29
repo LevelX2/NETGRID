@@ -202,6 +202,7 @@ export function enterAccessFromSuccessfulRun(
       source: `successful_run.credit_gain_replacement:${run.runId}:${host.state.stateVersion + 1}`,
       sourceCardInstanceId: run.successfulRunSourceCardId,
       sourceCardDefinitionId: run.successfulRunSourceDefinitionId,
+      presentationKey: "successful_run_credit_replacement",
       prompt: "Alle Zugriffe gegen Credits eintauschen?",
       kind: "select_option",
       options: [

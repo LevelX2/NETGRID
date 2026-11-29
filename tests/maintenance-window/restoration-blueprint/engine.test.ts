@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { getLegalActions } from "../../../packages/engine/src/index";
+import { getLegalActions, getPlayerView } from "../../../packages/engine/src/index";
 import { apply, archives, choice, installation, scored } from "./fixture";
 
 it("puts exactly three rebuild counters on the genuinely scored agenda", () => {
@@ -12,6 +12,18 @@ it("pays one action and one source counter, installs a public Archives upgrade, 
   const cardId = archives(state);
   const before = { clicks: state.corp.clicks, credits: state.corp.credits };
   const installed = apply(state, installation(state, agendaId, cardId));
+  const corpChoice = getPlayerView(installed, "corp").pendingChoice!;
+  expect(corpChoice).toMatchObject({
+    presentationKey: "corp_archives_root_rez",
+    source: "corp.archives_root_install_rez",
+    sourceCardInstanceId: agendaId,
+  });
+  const installedCard = getPlayerView(installed, "corp").servers
+    .find((server) => server.id === "hq")!.root
+    .find((card) => card.instanceId === cardId)!;
+  expect(corpChoice.options.find((option) => option.id === "rez")?.metadata)
+    .toMatchObject({ cardTitle: installedCard.title, targetCardInstanceId: cardId });
+  expect(getPlayerView(installed, "runner").pendingChoice).toBeUndefined();
   expect(installed.corp.clicks).toBe(before.clicks - 1);
   expect(installed.corp.credits).toBe(before.credits);
   expect(installed.cardInstances[agendaId]!.counters?.rebuild).toBe(2);

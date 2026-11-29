@@ -1049,6 +1049,10 @@ export type ChoiceKind =
   | "confirm";
 
 export type ChoicePresentationKey =
+  | "corp_scored_ice_install"
+  | "corp_archives_root_rez"
+  | "corp_ice_rez_payment"
+  | "successful_run_credit_replacement"
   | "corp_hand_archive_discard"
   | "corp_hand_archive_bottom"
   | "corp_hand_archive_hq"

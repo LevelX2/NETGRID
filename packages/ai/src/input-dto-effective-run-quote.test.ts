@@ -44,7 +44,38 @@ describe("AI input DTO effective ICE run quote contract", () => {
     expect(
       buildInput(playerView("corp", unrezzedIce(quote))).playerView.servers[0]!
         .ice[0]!.effectivePostRezRunQuote,
-    ).toBeUndefined();
+    ).toMatchObject({
+      complete: true,
+      effectiveRunQuote: { encounterStrength: -1 },
+    });
+  });
+
+  it("preserves negative effective strength in current and post-rez quotes", () => {
+    const effectiveRunQuote = {
+      ...validEffectiveRunQuote(),
+      effectiveStrength: -1,
+    };
+    expect(
+      buildInput(playerView("runner", rezzedIce(effectiveRunQuote)))
+        .playerView.servers[0]!.ice[0]!.effectiveRunQuote?.effectiveStrength,
+    ).toBe(-1);
+    const postRez: VisibleCorpIcePostRezRunQuote = {
+      context: "installed_post_rez",
+      cardId: ICE_ID,
+      iceDefinitionId: ICE_DEFINITION_ID,
+      targetServerId: "hq",
+      projectedServerId: "hq",
+      expiresAtStateVersion: STATE_VERSION,
+      complete: true,
+      effectiveRunQuote,
+    };
+    expect(
+      buildInput(playerView("corp", unrezzedIce(postRez)))
+        .playerView.servers[0]!.ice[0]!.effectivePostRezRunQuote,
+    ).toMatchObject({
+      complete: true,
+      effectiveRunQuote: { effectiveStrength: -1 },
+    });
   });
 
   it("preserves the public converted-program role without unknown data and rejects malformed facts", () => {
@@ -394,8 +425,8 @@ function malformedQuoteCases(): Array<{
   return [
     { label: "blank ICE id", mutate: (quote) => (quote.iceInstanceId = " ") },
     {
-      label: "negative effective strength",
-      mutate: (quote) => (quote.effectiveStrength = -1),
+      label: "negative infinite effective strength",
+      mutate: (quote) => (quote.effectiveStrength = Number.NEGATIVE_INFINITY),
     },
     {
       label: "non-finite effective strength",
