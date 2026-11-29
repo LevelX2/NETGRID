@@ -15,7 +15,11 @@ import {
   type VisibleServerCostModifierStatus,
   type VisibleServerStatus,
 } from "@netgrid/shared";
-import type { LegalAction, PlayerView, VisibleChoiceOption } from "../lib/presented-player-view";
+import type {
+  LegalAction,
+  PlayerView,
+  VisibleChoiceOption,
+} from "../lib/presented-player-view";
 import { actionHasAbility } from "./action-payload";
 import {
   publicCardTitle,
@@ -2060,10 +2064,11 @@ function targetTitleFromDefinition(
 ): string | null {
   const explicitTitle = action.payload?.targetCardTitle;
   if (typeof explicitTitle === "string") return explicitTitle;
-  const targetDefinitionId =
-    isCardDefinitionId(action.payload?.targetCardDefinitionId)
-      ? action.payload.targetCardDefinitionId
-      : undefined;
+  const targetDefinitionId = isCardDefinitionId(
+    action.payload?.targetCardDefinitionId,
+  )
+    ? action.payload.targetCardDefinitionId
+    : undefined;
   return targetDefinitionId
     ? (publicCardTitle(targetDefinitionId, cardPresentationsById) ?? null)
     : null;
@@ -2649,7 +2654,9 @@ export function serverBoardRows<T extends { id: string }>(
     );
   const remotes = servers
     .filter((server) => isRemoteServerId(server.id))
-    .sort((left, right) => Number(left.id.slice(1)) - Number(right.id.slice(1)));
+    .sort(
+      (left, right) => Number(left.id.slice(1)) - Number(right.id.slice(1)),
+    );
   const other = servers.filter(
     (server) => !centralOrder.has(server.id) && !isRemoteServerId(server.id),
   );
@@ -2976,7 +2983,9 @@ function accessRevealCanBeRetainedPast(
   if (
     actionType === "resolve_choice" &&
     (isCardDefinitionId(newerEvent.publicPayload.ambushDefinitionId) ||
-      isCardDefinitionId(newerEvent.publicPayload.accessEffectSourceDefinitionId))
+      isCardDefinitionId(
+        newerEvent.publicPayload.accessEffectSourceDefinitionId,
+      ))
   )
     return true;
   return [
@@ -3140,7 +3149,9 @@ export function cardChoiceIsReadonlyPrivateLook(
   const doneOptions = choice.options.filter(
     (option) => optionPresentation(option) === "done" && option.selectable !== false,
   );
-  const cardOptions = choice.options.filter((option) => optionPresentation(option) !== "done");
+  const cardOptions = choice.options.filter(
+    (option) => optionPresentation(option) !== "done",
+  );
   return (
     doneOptions.length === 1 &&
     cardOptions.length > 0 &&
@@ -4310,6 +4321,12 @@ export function choiceOptionPresentationLabel(
   };
 
   switch (choice.presentationKey) {
+    case "corp_hand_archive_recovery":
+      if (option.id === "pass")
+        return actionPresentationText(locale, "choicePass");
+      if (option.id === "recover")
+        return actionPresentationText(locale, "choiceCorpHandArchiveRecovery");
+      break;
     case "delayed_install_destination":
       if (optionPresentation(option) === "rig")
         return actionPresentationText(locale, "choiceInstallInMemory");
@@ -4413,6 +4430,14 @@ export function choiceOptionPresentationLabel(
         return actionPresentationText(locale, "choiceSelectProtectedCards", {
           card: cardTitle ?? "Card",
         });
+      if (
+        kind === "prevent_tag" &&
+        metadata?.tagAvoidanceDrawAmount !== undefined
+      )
+        return actionPresentationText(locale, "choiceAvoidTagTrashDraw", {
+          card: cardTitle ?? "Card",
+          draw: metadata.tagAvoidanceDrawAmount,
+        });
       if (kind === "prevent_tag")
         return actionPresentationText(locale, "choicePreventTagsWithCard", {
           card: cardTitle ?? "Card",
@@ -4429,6 +4454,23 @@ export function choiceOptionPresentationLabel(
           card: cardTitle ?? "Card",
           amount,
         });
+      if (
+        kind === "prevent_damage" &&
+        metadata?.preventionSourceIndex !== undefined &&
+        typeof metadata.creditCost === "number"
+      )
+        return actionPresentationText(
+          locale,
+          metadata.maintenanceSourceCardId
+            ? "choicePreventDamageMaintenance"
+            : "choicePreventDamagePaid",
+          {
+            card: cardTitle ?? "Card",
+            amount,
+            credits: metadata.creditCost,
+            creditUnit: creditLabel(metadata.creditCost),
+          },
+        );
       if (kind === "prevent_damage")
         return actionPresentationText(locale, "choicePreventDamageWithCard", {
           card: cardTitle ?? "Card",
@@ -4883,6 +4925,23 @@ export function choicePromptPresentationLabel(
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
   switch (choice.presentationKey) {
+    case "corp_hand_archive_discard":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpHandArchiveDiscard",
+      );
+    case "corp_hand_archive_bottom":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpHandArchiveBottom",
+      );
+    case "corp_hand_archive_hq":
+      return actionPresentationText(locale, "choicePromptCorpHandArchiveHq");
+    case "corp_hand_archive_recovery":
+      return actionPresentationText(
+        locale,
+        "choicePromptCorpHandArchiveRecovery",
+      );
     case "delayed_install_destination":
       return actionPresentationText(
         locale,
@@ -4891,7 +4950,10 @@ export function choicePromptPresentationLabel(
     case "generic_select_cards":
       return actionPresentationText(locale, "choicePromptGenericSelectCards");
     case "trash_installed_program":
-      return actionPresentationText(locale, "choicePromptTrashInstalledProgram");
+      return actionPresentationText(
+        locale,
+        "choicePromptTrashInstalledProgram",
+      );
     case "generic_bid_amount":
       return actionPresentationText(locale, "choicePromptGenericBidAmount");
     case "classic_runner_bid_without_base_link":

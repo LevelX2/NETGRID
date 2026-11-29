@@ -40,7 +40,13 @@ import {
   revalidateTagPreventionCandidateSource,
   revalidateTrashPreventionCandidateSource,
   tagAvoidanceSpendsMeatProtectionWhileTagged,
+  cardImplementationTagPreventionSourceForCandidate,
+  currentMaintenancePreventionMetadata,
 } from "./prevention-sources";
+import {
+  startTagAvoidanceDraw,
+  takeCompletedTagAvoidanceDraw,
+} from "./tag-avoidance-followup";
 import {
   isMicrotechBackupDrive,
   placeProgramsOnMicrotechBackupDrive,
@@ -234,6 +240,7 @@ export function eventModificationChoice(
             value: preventedAmount,
             metadata: {
               optionKind: "prevent_damage",
+              ...currentMaintenancePreventionMetadata(state, stageCandidate),
               ...(stageCandidate.sourceRef.kind === "card"
                 ? { cardTitle: stageCandidate.sourceRef.label }
                 : {}),
@@ -260,6 +267,7 @@ export function eventModificationChoice(
                     : `${stageCandidate.preventAmount ?? amount} Schaden verhindern`,
           publicLabel: "Event Modification",
           metadata: {
+            ...currentMaintenancePreventionMetadata(state, stageCandidate),
             optionKind: corpDamagePreventionCancel
               ? "allow_prevention"
               : event.eventType === "add_tag"
@@ -558,10 +566,7 @@ export function resolveEventModificationChoice(
       continueEventModificationWindow(
         state,
         finalEvent,
-        remainingEventModificationCandidatesAfterStage(
-          window,
-          finalEvent,
-        ),
+        remainingEventModificationCandidatesAfterStage(window, finalEvent),
         legalAction,
         legalAction.payload,
       )
@@ -614,7 +619,10 @@ export function resolveEventModificationChoice(
           id: cardId,
           cardId,
           label: definitionFor(state, cardId).title,
-          metadata: { optionKind: "backup_program_target", targetCardInstanceId: cardId },
+          metadata: {
+            optionKind: "backup_program_target",
+            targetCardInstanceId: cardId,
+          },
         })),
         minSelections: 0,
         maxSelections: candidate.microtechBackupTargetIds.length,
@@ -726,6 +734,12 @@ export function resolveEventModificationChoice(
   }
   if (event.eventType === "add_tag") {
     revalidateTagPreventionCandidateSource(state, candidate);
+    const onAvoid = candidate.sourceRef.instanceId
+      ? cardImplementationTagPreventionSourceForCandidate(
+          definitionFor(state, candidate.sourceRef.instanceId),
+          candidate,
+        )?.onAvoid
+      : undefined;
     const originalAmount = numberPayload(event, "amount");
     const preventedTags = Math.min(
       candidate.preventedTags ?? 0,
@@ -753,6 +767,20 @@ export function resolveEventModificationChoice(
         : {}),
       ...preventionCostPayload,
     };
+    if (onAvoid) {
+      if (onAvoid.kind !== "draw_cards" || onAvoid.recipient !== "runner")
+        throw Error("tag_avoidance_followup_invalid");
+      startTagAvoidanceDraw(
+        state,
+        legalAction,
+        event,
+        preventedTags,
+        decisionPayload,
+        onAvoid.amount,
+      );
+      resumeTagAvoidanceDraws(state, legalAction);
+      return;
+    }
     if (remainingTags > 0) {
       const remainingEvent = {
         ...event,
@@ -1094,6 +1122,46 @@ export function continueEventModificationWindow(
     nextEventModificationKind: window.kind,
   };
   return true;
+}
+
+export function resumeTagAvoidanceDraws(
+  state: GameState,
+  legalAction: LegalAction,
+): void {
+  const frame = takeCompletedTagAvoidanceDraw(state);
+  if (!frame) return;
+  const originalAmount = numberPayload(frame.event, "amount"),
+    remainingTags = originalAmount - frame.preventedTags;
+  if (remainingTags > 0) {
+    const remainingEvent = {
+      ...frame.event,
+      payload: { ...frame.event.payload, amount: remainingTags },
+    };
+    if (
+      continueEventModificationWindow(
+        state,
+        remainingEvent,
+        collectEventModificationCandidates(state, remainingEvent),
+        legalAction,
+        {
+          ...frame.decisionPayload,
+          eventModificationOutcome: "next_window_opened",
+        },
+      )
+    )
+      return;
+  }
+  resolveAddTagImminentEvent(
+    state,
+    frame.event,
+    legalAction,
+    frame.preventedTags,
+  );
+  legalAction.payload = {
+    ...frame.decisionPayload,
+    ...(legalAction.payload ?? {}),
+  };
+  clearEventModificationState(state);
 }
 
 export function totalBypassCostPerDamage(

@@ -14,6 +14,7 @@ import {
   tryResolveDamageChoice,
 } from "./pending-choice-damage";
 import { dispatchPendingChoiceToDomains } from "./pending-choice-domain-dispatch";
+import { resumeTagAvoidanceDraws } from "../damage/prevention-window";
 export type { PendingChoiceResolutionHost } from "./pending-choice-resolution-host";
 
 export function resolvePendingChoice(
@@ -22,9 +23,26 @@ export function resolvePendingChoice(
   playerAction: PlayerAction,
 ): void {
   resolvePendingChoiceDomain(host, legalAction, playerAction);
+  while (!host.state.pendingChoice && !host.state.eventModificationWindow) {
+    const frame = host.state.tagAvoidanceDrawFrames?.at(-1),
+      tag = host.state.pendingAddTagContinuation;
+    resumeTagAvoidanceDraws(host.state, legalAction);
+    if (
+      !host.state.pendingChoice &&
+      !host.state.eventModificationWindow &&
+      host.state.pendingAddTagContinuation
+    )
+      host.replacement.resumeAddTagContinuation(host.state, legalAction);
+    if (
+      frame === host.state.tagAvoidanceDrawFrames?.at(-1) &&
+      tag === host.state.pendingAddTagContinuation
+    )
+      break;
+  }
   if (
     host.state.run?.runStartExposure?.stage === "optional_exposure" &&
     !host.state.pendingChoice &&
+    !host.state.eventModificationWindow &&
     !host.state.winner
   )
     host.run.resumeRunStart(host.state, legalAction);
@@ -43,6 +61,16 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source.startsWith("corp_hand_archive.")) {
+    if (!host.hiddenZone.resolveCorpHandArchiveChoice)
+      throw Error("corp_hand_archive_choice_owner_missing");
+    host.hiddenZone.resolveCorpHandArchiveChoice(
+      state,
+      legalAction,
+      playerAction,
+    );
+    return;
+  }
   if (state.pendingChoice.continuation?.family === "corp_ice_rez_payment") {
     host.corp.resolveIceRezPaymentChoice(state, legalAction, playerAction);
     return;

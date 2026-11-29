@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:bc0590e63c522ffa"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:b9eeced580fe52b1"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -50,8 +50,8 @@
     610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 622, 624, 625, 626,
     627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
-    657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 679, 680,
-    681, 682
+    657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 674, 675,
+    676, 677, 678, 679, 680, 681, 682
   ],
   "cards": [
     {
@@ -53251,6 +53251,276 @@
           "play_operation",
           "printed_repair_credits",
           "repair_maintained_cards"
+        ]
+      }
+    },
+    {
+      "cardId": 674,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f0313fba242a085e",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 674,
+        "side": "corp",
+        "cardType": "asset",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["asset", "unique"],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "abilities_activated_corp_main_corp_draw_then_discard",
+            "costProfile": { "clicks": 1 }
+          }
+        ],
+        "functionSignals": [
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair"
+        ],
+        "conditions": [
+          { "kind": "requires_successful_run" },
+          { "kind": "requires_installed_card" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "riskTags": ["successful_run", "hidden_zone"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "activated_ability",
+          "decline_maintenance",
+          "enter_maintenance",
+          "install_asset",
+          "maintenance_state",
+          "repair_card",
+          "rez_card",
+          "source_text_disable",
+          "subtype_node",
+          "successful_run_trigger",
+          "trash_on_access",
+          "unique"
+        ]
+      }
+    },
+    {
+      "cardId": 675,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:c21cc1d1f8b975d5",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 675,
+        "side": "corp",
+        "cardType": "asset",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "abilities_activated_corp_main_corp_faceup_archives_card_to_rd_bottom",
+            "costProfile": { "clicks": 1 }
+          }
+        ],
+        "functionSignals": [
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair"
+        ],
+        "conditions": [{ "kind": "requires_installed_card" }],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "activated_ability",
+          "decline_maintenance",
+          "enter_maintenance",
+          "install_asset",
+          "maintenance_state",
+          "repair_card",
+          "rez_card",
+          "source_text_disable",
+          "subtype_node",
+          "trash_on_access"
+        ]
+      }
+    },
+    {
+      "cardId": 676,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:0b58112b349d127f",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 676,
+        "side": "runner",
+        "cardType": "hardware",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["hardware", "damage_prevention"],
+        "planRoles": [],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "damage_prevention",
+            "scope": "runner",
+            "timing": "prevention_window",
+            "resource": "damage",
+            "target": "prevent.net_damage",
+            "amount": 1,
+            "repeatable": false
+          },
+          {
+            "kind": "damage_prevention",
+            "scope": "runner",
+            "timing": "prevention_window",
+            "resource": "damage",
+            "target": "prevent.meat_and_net_damage",
+            "amount": 3,
+            "repeatable": false
+          }
+        ],
+        "functionSignals": [
+          "defense.meat_damage_prevention",
+          "defense.net_damage_prevention",
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair",
+          "defense.damage_prevention"
+        ],
+        "actionTacticSignals": [
+          "effect:damage_prevention",
+          "effect_scope:runner",
+          "effect_timing:prevention_window"
+        ],
+        "conditions": [
+          { "kind": "requires_damage" },
+          { "kind": "requires_installed_card" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "riskTags": ["install_runner", "damage_window"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "damage_prevention_turn_limit",
+          "decline_maintenance",
+          "enter_maintenance",
+          "install_hardware",
+          "maintenance_state",
+          "repair_card",
+          "source_text_disable"
+        ]
+      }
+    },
+    {
+      "cardId": 677,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:b3973ef98487c29d",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 677,
+        "side": "runner",
+        "cardType": "resource",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["resource"],
+        "planRoles": [],
+        "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "abilities_activated_runner_main_repair_maintained_cards",
+            "costProfile": { "clicks": 1 }
+          }
+        ],
+        "functionSignals": [
+          "maintenance.cost_disables_source",
+          "maintenance.explicit_paid_repair"
+        ],
+        "conditions": [{ "kind": "requires_installed_card" }],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "riskTags": ["unique_resource"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "access_trash_contribution",
+          "activated_ability",
+          "decline_maintenance",
+          "enter_maintenance",
+          "install_resource",
+          "maintenance_state",
+          "repair_card",
+          "source_text_disable",
+          "unique",
+          "unique_resource"
+        ]
+      }
+    },
+    {
+      "cardId": 678,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:3e60a3c81906d0fc",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
+      "hint": {
+        "cardId": 678,
+        "side": "runner",
+        "cardType": "resource",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["resource", "tag_prevention"],
+        "planRoles": [],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "tag_prevention",
+            "scope": "runner",
+            "timing": "prevention_window",
+            "resource": "tags",
+            "target": "avoid_tag",
+            "amount": 1,
+            "finite": true
+          }
+        ],
+        "functionSignals": ["defense.tag_prevention", "resource.connection"],
+        "actionTacticSignals": [
+          "effect:tag_prevention",
+          "effect_scope:runner",
+          "effect_timing:prevention_window",
+          "survival.defense"
+        ],
+        "conditions": [{ "kind": "requires_prevention_window" }],
+        "costProfile": { "clicks": 1, "credits": 2 },
+        "riskTags": [
+          "resource_trash_if_tagged",
+          "tag_prevention",
+          "trash_source"
+        ],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "install_resource",
+          "prevent_tag",
+          "subtype_connection",
+          "trash_source"
         ]
       }
     },

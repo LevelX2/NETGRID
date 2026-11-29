@@ -169,6 +169,7 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
       horizonCapability: "context_dependent",
       ownerKind: "hand",
       semanticActionPatterns: [
+        "card_state.repair",
         "draw.*",
         "choice.resolve",
         "special_zone.*",

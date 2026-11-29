@@ -24,6 +24,7 @@ export type InstallCorpRootFromFaceupArchivesEffectImplementation = {
 };
 
 export type CardEffectImplementation =
+  | CorpHandArchiveEffectImplementation
   | RepairMaintainedCardsEffectImplementation
   | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
@@ -121,6 +122,10 @@ export type RepairMaintainedCardsEffectImplementation = {
   };
   visibility: "public";
 };
+
+export type CorpHandArchiveEffectImplementation =
+  | { kind: "corp_draw_then_discard"; drawCount: number; discardCount: number; visibility: "hidden_info_barrier" }
+  | { kind: "corp_faceup_archives_card_to_rd_bottom"; excludeAgendas: true; visibility: "hidden_info_barrier" };
 
 export type GainCreditsEffectImplementation = {
   kind: "gain_credits";

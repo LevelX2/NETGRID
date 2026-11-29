@@ -205,6 +205,17 @@ export type RunnerRunAccessCommitmentSignal = {
 };
 
 export type RunnerRunWindowSignal = {
+  maintenancePreventionChoice?: {
+    actionId: string;
+    choiceId: string;
+    stateVersion: number;
+    optionId: string;
+    sourceId: string;
+    sourceIndex: number;
+    creditCost: number;
+    entersMaintenance: boolean;
+    drawAmount: number;
+  };
   postBreakTrashCommitment?: RunnerPressureSignal["postBreakTrashCommitment"];
   windowId: string;
   serverId?: string;

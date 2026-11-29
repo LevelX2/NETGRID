@@ -1,4 +1,9 @@
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
+import { selectedCorpHandArchiveOptions } from "../corp/hand-management/hand-archive-owner";
+import {
+  isMaintenancePreventionChoice,
+  selectedMaintenancePreventionOption,
+} from "../runner/run-window/maintenance-prevention-choice";
 import { selectedCorpScoredIceInstallOptions } from "./corp-scored-ice-install-choice";
 import { scoredIceInstallSource } from "../corp/defense/scored-ice-install";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
@@ -591,6 +596,11 @@ export function selectedChoicesForDecision(
       selectableOptions,
       selectedOptionIds,
       resolverId,
+    );
+  if (input.side === "corp" && choice.source.startsWith("corp_hand_archive."))
+    return resolved(
+      selectedCorpHandArchiveOptions(input, action, currentPortfolio),
+      "resident_corp_hand_archive",
     );
   if (isRunnerProgramTrashBackupWindow(input))
     return resolved(
@@ -1834,6 +1844,11 @@ export function selectedChoicesForDecision(
     );
   }
   if (input.side === "runner") {
+    if (isMaintenancePreventionChoice(input))
+      return resolved(
+        selectedMaintenancePreventionOption(input, action, currentPortfolio),
+        "resident_run_paid_prevention",
+      );
     if (choice.source === "v120.event_modification.prevent") {
       const selectedDamagePreventionOptionId =
         selectedRunnerOptionalChoiceOptionId(

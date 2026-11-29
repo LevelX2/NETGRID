@@ -5577,3 +5577,32 @@ Quelleninstanz und Regelprojektion übernommen. Die bekannte Pfadprojektion
 verändert ausschließlich die Begegnungsquote dieser Route; sie erzeugt
 weder einen Spielzustand noch künftige Actions. Nach Runbeginn verwendet der
 Runwindow-Owner die tatsächlichen aktuellen Engine-Stärkewerte.
+
+## Gebundene Wartungsreparatur und reaktive Verhinderung
+
+Der bestehende Coverage-Owner darf eine echte normale Breakerreparatur oder
+die vollständige gedruckt bezahlte Mehrzielreparatur als Vorbereitung eines
+konkreten aktuell finanzierten bekannten Runpfads binden. Seine Projektion
+restauriert genau die Ziele und deaktiviert eine als Kosten gewartete Quelle.
+Nicht gebundene reine Breakerreparaturangebote bleiben beim Coverage-Owner
+mit Diagnose des fehlenden vollständigen aktuellen Runzwecks; daraus folgt
+keine pauschale Wertlosigkeit anderer Reparaturfunktionen.
+
+Neue bezahlte Verhinderungsoptionen mit Quellwartung oder anschließender
+Tagvermeidungs-Ziehfolge gehören während des eigenen Runs zum vorhandenen
+`runner.convert_run_window`. Der Owner bindet aktuelle Quelle, Modus,
+StateVersion, Options-ID und vollständigen Creditpreis vor der Ausführung.
+Ohne vorangehenden KI-Run-Root kann er das bereits tatsächlich laufende
+Enginefenster als eigenen aktuellen Plan übernehmen. Die Policy verhindert
+möglichst viel des gegenwärtigen Pakets; bei Gleichstand erhält sie die aktive
+Quelle, bevorzugt Ziehen und dann geringere Kosten. Sie optimiert weder
+zukünftige Pakete noch beliebige Kombinationen mit anderen Präventionskarten.
+Der Payloadtransfer darf diese Wahl nicht erneut bewerten. Normale Prävention
+außerhalb eines Runs behält ihren bestehenden Owner.
+
+Bei einer Mehrzielreparatur ohne aktuelle Coverage-Route werden zusätzliche
+Nicht-Breaker-Funktionen nicht als kostenloser Nutzen angenommen. Solche
+Routen tragen beim bestehenden Development-Owner sichtbar
+`assessment_unknown`; normale bereits Engine-quotierte Einkommensreparatur
+behält ihren Economy-Owner. Eine allgemeine Optimierung gemischter Reparaturen
+ist damit ausdrücklich nicht nachgewiesen.

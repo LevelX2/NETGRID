@@ -786,4 +786,12 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [680, "run_with_encounter_strength_reduction"],
   [681, "central_run_with_optional_credit_replacement"],
   [682, "central_run_with_one_extra_access"],
+  [674, "abilities_activated_corp_main_corp_draw_then_discard"],
+  [674, "successful_run_followups_corp_hq_bottom_then_draw"],
+  [675, "abilities_activated_corp_main_corp_faceup_archives_card_to_rd_bottom"],
+  [675, "access_hooks_recover_other_node_or_upgrade"],
+  [676, "damage_prevention_sources_maintenance_packet"],
+  [676, "damage_prevention_sources_net_credit"],
+  [677, "abilities_activated_runner_main_repair_maintained_cards"],
+  [678, "tag_prevention_sources_avoid_tag"],
 ];

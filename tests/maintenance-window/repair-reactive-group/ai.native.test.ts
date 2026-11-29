@@ -1,0 +1,125 @@
+import { afterEach, expect, it } from "vitest";
+import { chooseRunnerAction } from "../../../packages/ai/src/index";
+import { resetResidentPlanPortfolioMemory } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import {
+  apply,
+  assertReplay,
+  chooseValue,
+  encounter,
+  fire,
+  fixture,
+  offer,
+} from "./fixture";
+import { input, pairFixture } from "./ai-fixture";
+import { addKnownSentryForAiFixture } from "../nightjar/ai-fixture";
+afterEach(resetResidentPlanPortfolioMemory);
+it("the actual Runner executor uses the paid current damage-prevention option and finishes its source shutdown", () => {
+  const f = fixture([676]),
+    source = f.installed[676]![0]!;
+  // Exactly three cards in hand expose the packet as a concrete current threat.
+  while (f.state.runner.grip.length > 3) {
+    const id = f.state.runner.grip.pop()!;
+    f.state.runner.heap.push(id);
+    Object.assign(f.state.cardInstances[id]!, {
+      zone: { side: "runner", zone: "heap" },
+      faceup: true,
+    });
+  }
+  const before = structuredClone(f.state),
+    state = fire(encounter(f)),
+    d = chooseRunnerAction(input(state)),
+    debug = d.decisionDebug!.planFirstDecision!;
+  expect(d.fallbackUsed).toBe(false);
+  expect(d.timeoutUsed).toBe(false);
+  expect(debug, JSON.stringify(debug)).toMatchObject({
+    selectedPlan: { moduleId: "runner.convert_run_window" },
+  });
+  expect(debug.selectedStep?.stepId).toBeTruthy();
+  expect(debug.route?.actionId).toBe(d.actionId);
+  const after = apply(
+    state,
+    offer(state, "runner", (a) => a.actionId === d.actionId),
+    d.selectedChoices,
+  );
+  expect(after.cardInstances[source]!.maintenance).toBe(true);
+  expect(after.runner.grip).toHaveLength(3);
+  assertReplay(before, after);
+});
+it("the actual Runner executor consumes Alibi Contact and its completed draw without a second choice owner", () => {
+  const f = fixture([678], 461),
+    source = f.installed[678]![0]!,
+    before = structuredClone(f.state);
+  let state = fire(encounter(f));
+  state = chooseValue(state, 0);
+  state = chooseValue(state, 0);
+  const grip = state.runner.grip.length,
+    d = chooseRunnerAction(input(state)),
+    debug = d.decisionDebug!.planFirstDecision!;
+  expect(d.fallbackUsed).toBe(false);
+  expect(debug, JSON.stringify(debug)).toMatchObject({
+    selectedPlan: { moduleId: "runner.convert_run_window" },
+  });
+  expect(debug.selectedStep?.stepId).toBeTruthy();
+  expect(debug.route?.actionId).toBe(d.actionId);
+  state = apply(
+    state,
+    offer(state, "runner", (a) => a.actionId === d.actionId),
+    d.selectedChoices,
+  );
+  expect(state.runner.tags).toBe(0);
+  expect(state.runner.heap).toContain(source);
+  expect(state.runner.grip).toHaveLength(grip + 2);
+  assertReplay(before, state);
+});
+it("the actual Coverage executor restores two required installed killers together through Pit Crew", () => {
+  const f = fixture([677, 660, 660], 98),
+    crew = f.installed[677]![0]!,
+    killers = f.installed[660]!;
+  // Explicit public-board precondition: two known real installed Sentries per central.
+  f.state.cardInstances[f.ice]!.rezzed = true;
+  f.state.cardInstances[f.ice]!.faceup = true;
+  addKnownSentryForAiFixture(f.state, "hq");
+  for (const fort of ["rd", "archives"] as const) {
+    addKnownSentryForAiFixture(f.state, fort);
+    addKnownSentryForAiFixture(f.state, fort);
+  }
+  for (const id of killers) f.state.cardInstances[id]!.maintenance = true;
+  f.state.runner.clicks = 2;
+  f.state.runner.credits = 6;
+  const before = structuredClone(f.state);
+  const d = chooseRunnerAction(input(f.state));
+  const debug = d.decisionDebug!.planFirstDecision!,
+    action = offer(f.state, "runner", (a) => a.actionId === d.actionId);
+  expect(d.fallbackUsed).toBe(false);
+  expect(debug.selectedPlan?.moduleId, JSON.stringify(debug)).toBe(
+    "runner.rig_and_coverage",
+  );
+  expect(debug.route).toMatchObject({
+    actionId: d.actionId,
+    stepId: debug.selectedStep.stepId,
+  });
+  expect(action.source).toBe(crew);
+  expect(action.payload?.maintenanceRepairSecondTargetId).toBeTruthy();
+  const after = apply(f.state, action, d.selectedChoices);
+  expect(after.runner.credits).toBe(2);
+  expect(after.runner.clicks).toBe(1);
+  expect(after.cardInstances[crew]!.maintenance).toBe(true);
+  for (const id of killers)
+    expect(after.cardInstances[id]!.maintenance).toBeUndefined();
+  assertReplay(before, after);
+});
+
+it("keeps mixed repair payoff unassessed while other actual owned routes remain executable", () => {
+  const f = pairFixture(),
+    before = structuredClone(f.state),
+    i = input(f.state);
+  const d = chooseRunnerAction(i),
+    debug = d.decisionDebug!.planFirstDecision!;
+  expect(d.fallbackUsed).toBe(false);
+  expect(d.timeoutUsed).toBe(false);
+  expect(debug.selectedPlan?.moduleId).toBeTruthy();
+  const action = offer(f.state, "runner", (a) => a.actionId === d.actionId);
+  expect(action.actionId).not.toBe(f.action.actionId);
+  const after = apply(f.state, action, d.selectedChoices);
+  assertReplay(before, after);
+});

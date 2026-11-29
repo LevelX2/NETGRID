@@ -422,6 +422,12 @@ export type CardRunnerUtilityLongtailImplementation =
 
 export type CardAccessHookImplementation =
   | {
+      kind: "recover_other_node_or_upgrade_trashed_by_runner_during_access";
+      cost: { credits: 1; enterMaintenance: true };
+      destination: "hq";
+      visibility: "public";
+    }
+  | {
       kind: "pre_access_rd_cut";
       visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
     }
@@ -531,6 +537,16 @@ export type CardAccessEffectStepImplementation =
     };
 
 export type CardSuccessfulRunFollowupImplementation =
+  | {
+      kind: "corp_hq_bottom_then_draw";
+      timing: "after_successful_run_before_first_access";
+      server: "hq";
+      min: 1;
+      max: 2;
+      ordering: "chosen_order";
+      cost: { kind: "enter_maintenance" };
+      visibility: "hidden_info_barrier";
+    }
   | {
       kind: "optional_make_run_after_successful_run";
       limit: "once_per_turn_per_source";

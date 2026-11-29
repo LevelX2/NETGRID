@@ -1,7 +1,14 @@
 import { currentRunnerInformationRepairFacts } from "../actions/runner-information-repair-facts";
 import { currentRunnerHandRepairFacts } from "../actions/runner-maintenance-hand-repair-facts";
+import { currentMaintenancePreventionSelection } from "../runner/run-window/maintenance-prevention-choice";
+import { currentCorpHandArchiveChoicePrice } from "../corp/hand-management/hand-archive-choice-facts";
+import {
+  currentCorpHandArchiveAbility,
+  currentCorpHandArchiveRestoration,
+} from "../actions/corp-hand-archive-facts";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
+import { currentMaintenanceRepairEffectFacts } from "../actions/maintenance-repair-effect-facts";
 import { currentRunnerEncounterIceStrengthFacts } from "../actions/runner-encounter-ice-strength-facts";
 import {
   currentScoredIceInstallSelection,
@@ -181,6 +188,18 @@ export function boundCurrentStepProjection(
     currentRunnerEncounterIceStrengthFacts(input, encounterStrengthAction);
   if (
     !encounterStrength &&
+    !(
+      encounterStrengthAction &&
+      (currentMaintenancePreventionSelection(input)?.action.actionId ===
+        encounterStrengthAction.actionId ||
+        currentCorpHandArchiveChoicePrice(input, encounterStrengthAction))
+    ) &&
+    !input.legalActions.some(
+      (a) =>
+        a.actionId === candidate.actionId &&
+        (currentCorpHandArchiveAbility(input, a) ||
+          currentCorpHandArchiveRestoration(input, a)),
+    ) &&
     !runPayment &&
     !breakerPayment &&
     !programInstallPayment &&
@@ -239,6 +258,37 @@ export function boundCurrentStepProjection(
   )
     return undefined;
 
+  const maintenanceRepair = currentMaintenanceRepairEffectFacts(input, action);
+  if (
+    maintenanceRepair &&
+    (maintenanceRepair.sourceEntersMaintenance
+      ? extras.length === 1 && extras[0] === "maintenanceSourceCardId"
+      : extras.length === 0)
+  )
+    return {
+      liquidCreditCost: maintenanceRepair.cost.credits,
+      boundaryKind: "engine_continuation",
+    };
+  const handArchive =
+    currentCorpHandArchiveAbility(input, action) ??
+    currentCorpHandArchiveRestoration(input, action);
+  if (handArchive && extras.length === 0)
+    return {
+      liquidCreditCost: handArchive.cost.credits,
+      boundaryKind: "engine_continuation",
+    };
+  const prevention = currentMaintenancePreventionSelection(input);
+  if (prevention?.action.actionId === action.actionId && extras.length === 0)
+    return {
+      liquidCreditCost: prevention.selected.credits,
+      boundaryKind: "engine_continuation",
+    };
+  const archiveChoicePrice = currentCorpHandArchiveChoicePrice(input, action);
+  if (archiveChoicePrice && extras.length === 0)
+    return {
+      liquidCreditCost: archiveChoicePrice.credits,
+      boundaryKind: "engine_continuation",
+    };
   if (encounterStrength && extras.length === 0 && quoted.clickCost === 0)
     return {
       liquidCreditCost: encounterStrength.creditCost,
