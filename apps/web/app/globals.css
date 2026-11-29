@@ -2083,6 +2083,7 @@ select {
 .deckSlotSelect {
   --deck-slot-accent: var(--runner);
   display: grid;
+  align-content: start;
   width: 100%;
   min-width: 0;
   gap: 9px;
