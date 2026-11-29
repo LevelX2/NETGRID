@@ -14,6 +14,7 @@ import {
   activatedAbilityPayload,
   copySameFortIceSubroutineEffect,
   doubleChosenIceStrengthEffect,
+  currentEncounterIceStrengthEffect,
   distributeAdvancementCountersEffect,
   exposeInstalledCardEffect,
   moveTopTrashToGripEffect,
@@ -37,6 +38,7 @@ import {
   activatedAbilityBindingsForDefinition,
   type ActivatedAbilityBinding,
 } from "./card-capability-binding";
+import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
 
 export function activatedCardImplementationAbilitiesForTiming(
   definition: CardDefinition,
@@ -92,8 +94,10 @@ export function pushActivatedCardImplementationActionsForTiming(
     | readonly ActivatedCardAbilityImplementation["timing"][],
   options: { canStartRun?: boolean } = {},
 ): void {
+  if (state.cardInstances[sourceCardId]?.maintenance) return;
   if (deps.mustInstance(state.cardInstances, sourceCardId).controller !== side)
     return;
+  if (state.cardInstances[sourceCardId]?.maintenance) return;
   const timings =
     typeof requestedTimings === "string"
       ? [requestedTimings]
@@ -158,6 +162,40 @@ export function pushActivatedCardImplementationActionsForTiming(
     )
       continue;
     const exposeEffect = exposeInstalledCardEffect(ability);
+    if (
+      ability.effects.some(
+        (effect) => effect.kind === "install_corp_root_from_faceup_archives",
+      )
+    ) {
+      if (side !== "corp")
+        throw new Error("Die Archives-Installation gehört der Korp.");
+      for (const option of deps.corpArchivesRootInstallOptions(state)) {
+        const action = createBoundAction(
+          `${definition.title}: Karte aus Archives installieren`,
+          {
+            ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+            targetCardId: option.targetCardInstanceId,
+            serverId: option.targetServerId,
+            cardImplementationEffectKind:
+              "install_corp_root_from_faceup_archives",
+          },
+        );
+        if (!binding.capabilityKey)
+          throw new Error(
+            "Die Archives-Installation braucht eine kanonische Fähigkeit.",
+          );
+        action.corpArchivesRootInstallQuote = {
+          schemaVersion: "corp-archives-root-install-v1",
+          sourceCardInstanceId: sourceCardId,
+          sourceCapabilityKey: binding.capabilityKey,
+          actionId: action.actionId,
+          expiresAtStateVersion: state.stateVersion,
+          ...option,
+        };
+        actions.push(action);
+      }
+      continue;
+    }
     if (exposeEffect) {
       if (
         deps.exposeInstalledCorpCardTargets(state, exposeEffect.scope)
@@ -248,6 +286,24 @@ export function pushActivatedCardImplementationActionsForTiming(
           ),
         );
       }
+      continue;
+    }
+    if (currentEncounterIceStrengthEffect(ability)) {
+      const target = currentEncounterIceStrengthTarget(state, sourceCardId);
+      if (!target) continue;
+      actions.push(
+        createBoundAction(
+          ability.label ?? `${definition.title}: aktuelles ICE für diese Begegnung stärken`,
+          {
+            ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+            targetCardId: target.targetIceId,
+            targetDefinitionId: target.targetDefinitionId,
+            encounterStrengthRunId: target.runId,
+            encounterStrengthStateVersion: target.stateVersion,
+            encounterStrengthSourceServerId: target.sourceServerId,
+          },
+        ),
+      );
       continue;
     }
     const doubleIceStrengthEffect = doubleChosenIceStrengthEffect(ability);

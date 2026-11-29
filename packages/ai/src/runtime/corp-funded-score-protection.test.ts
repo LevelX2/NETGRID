@@ -1,13 +1,27 @@
 import { syntheticCardDefinitionId } from "@netgrid/engine/test-fixtures/synthetic-card-definition-id";
-import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import {
+  planningCardFactsByDefinitionId,
+  planningCardByDefinitionId,
+} from "@netgrid/cards/planning";
 import {
   type LegalAction,
   type VisibleCard,
   type VisibleCorpRezCostQuote,
   type VisibleEffectiveIceRunQuote,
   type VisibleVariableCorpRezCostParameter,
+  type VisibleCorpIcePostInstallFortRunQuote,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
+import { createGameAfterSetup } from "@netgrid/engine";
+import {
+  visibleCorpIcePostInstallSourceRezBranchesQuote,
+  visibleCorpIcePostInstallFortRunQuote,
+} from "../../../engine/src/game/view/visible-post-rez-run-quote";
+import {
+  ONR_V1_1_2K_CORP_DECK,
+  moveCorpCardToHq,
+  putCorpIceOnServer,
+} from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   assessBestFundedCorpScoreProtection,
   corpFundedScoreProtectionCertifiesBinding,
@@ -246,7 +260,9 @@ describe("assessBestFundedCorpScoreProtection", () => {
           effectiveRezCostQuote: {
             ...wall.effectiveRezCostQuote!,
             finalCredits: 5,
-            increaseSourceDefinitionIds: [syntheticCardDefinitionId("test_public_rez_surcharge")],
+            increaseSourceDefinitionIds: [
+              syntheticCardDefinitionId("test_public_rez_surcharge"),
+            ],
           },
         },
       ],
@@ -391,7 +407,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
     expect(
       assessBestFundedCorpScoreProtection({
         ...common,
-        postInstallQuoteCardId: "different-card",
+        installSourceCardId: "different-card",
       }),
     ).toMatchObject({
       knowledge: "unknown",
@@ -400,7 +416,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
     expect(
       assessBestFundedCorpScoreProtection({
         ...common,
-        postInstallQuoteCardId: "data-wall",
+        installSourceCardId: "data-wall",
       }),
     ).toMatchObject({
       knowledge: "known",
@@ -417,7 +433,10 @@ describe("assessBestFundedCorpScoreProtection", () => {
             ...wall,
             effectiveRezCostQuote: {
               ...wall.effectiveRezCostQuote!,
-              reductionSourceDefinitionIds: [syntheticCardDefinitionId("encoder"), syntheticCardDefinitionId("encoder")],
+              reductionSourceDefinitionIds: [
+                syntheticCardDefinitionId("encoder"),
+                syntheticCardDefinitionId("encoder"),
+              ],
             },
           },
         ],
@@ -434,11 +453,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
     const assessment = fundedAssessment({
       serverIce: [
         fundedIce("filter", 456, true),
-        variableFundedIce(
-          "sandstorm",
-          94,
-          sandstormRezParameter(),
-        ),
+        variableFundedIce("sandstorm", 94, sandstormRezParameter()),
       ],
       corpCredits: 5,
     });
@@ -475,11 +490,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
   it("selects the exact alternate subtype when only that Engine option protects", () => {
     const assessment = fundedAssessment({
       serverIce: [
-        variableFundedIce(
-          "credit-blocks",
-          75,
-          creditBlocksRezParameter(),
-        ),
+        variableFundedIce("credit-blocks", 75, creditBlocksRezParameter()),
       ],
       corpCredits: 7,
       runnerRig: [runnerProgram("codeslinger", 227)],
@@ -522,11 +533,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
   it("keeps alternate rez options mutually exclusive for one ICE", () => {
     const assessment = fundedAssessment({
       serverIce: [
-        variableFundedIce(
-          "credit-blocks",
-          75,
-          creditBlocksRezParameter(),
-        ),
+        variableFundedIce("credit-blocks", 75, creditBlocksRezParameter()),
       ],
       corpCredits: 7,
       threshold: QUARTER,
@@ -567,11 +574,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
     const assessment = fundedAssessment({
       serverIce: [
         fundedIce("filter", 456, true),
-        variableFundedIce(
-          "homing-missile",
-          83,
-          homingMissileRezParameter(),
-        ),
+        variableFundedIce("homing-missile", 83, homingMissileRezParameter()),
       ],
       corpCredits: 12,
       threshold: HALF,
@@ -594,9 +597,7 @@ describe("assessBestFundedCorpScoreProtection", () => {
       firstEndTheRunFinalCredits: 7,
     } satisfies VisibleVariableCorpRezCostParameter;
     const assessment = fundedAssessment({
-      serverIce: [
-        variableFundedIce("sandstorm", 94, malformed),
-      ],
+      serverIce: [variableFundedIce("sandstorm", 94, malformed)],
       corpCredits: 7,
       threshold: HALF,
     });
@@ -825,7 +826,7 @@ describe("projectCorpFundedIceInstallRoute", () => {
     });
   });
 
-  it("fails closed when a fixed ICE post-install run quote is malformed", () => {
+  it("fails closed when a fixed source whole-fort branch quote is malformed", () => {
     const setup = routeSetup({
       source: handIce("filter", 456),
       targetServerId: "r1",
@@ -836,7 +837,7 @@ describe("projectCorpFundedIceInstallRoute", () => {
       ...setup.action,
       payload: {
         ...setup.action.payload,
-        postInstallEffectiveRunQuoteJson: "{malformed",
+        postInstallSourceRezBranchesQuoteJson: "{malformed",
       },
     };
 
@@ -844,7 +845,7 @@ describe("projectCorpFundedIceInstallRoute", () => {
       projectCorpFundedIceInstallRoute({ ...setup, action }),
     ).toMatchObject({
       knowledge: "unknown",
-      unknownReason: "post_install_effective_run_quote_drift",
+      unknownReason: "post_install_source_rez_branches_drift",
     });
   });
 
@@ -1110,59 +1111,25 @@ describe("projectCorpFundedIceInstallRoute", () => {
     });
   });
 
-  it("projects a mandatory agenda-point cost in a post-install rez quote", () => {
-    const setup = routeSetup({
-      source: handIce("filter", 456),
-      targetServerId: "r1",
-      currentIce: [],
-      corpCredits: 5,
-      corpAgendaPoints: 1,
-    });
-    const action = {
-      ...setup.action,
-      payload: {
-        ...setup.action.payload,
-        postInstallRezQuoteMandatoryAgendaPointCost: 1,
-        postInstallRezQuoteMandatoryAdditionalCostKind: "agenda_point",
-      },
-    };
-
-    expect(
-      projectCorpFundedIceInstallRoute({ ...setup, action }),
-    ).toMatchObject({
-      knowledge: "known",
-      after: {
-        totalSelectedAgendaPointCost: 1,
-        agendaPointsAfterDefense: 0,
-      },
-    });
-    const insufficientSetup = routeSetup({
-      source: handIce("data-wall", 450),
-      targetServerId: "r1",
-      currentIce: [fundedIce("existing-filter", 456, true)],
-      corpCredits: 5,
-      corpAgendaPoints: 0,
-    });
-    expect(
-      projectCorpFundedIceInstallRoute({
-        ...insufficientSetup,
-        action: {
-          ...insufficientSetup.action,
-          payload: {
-            ...insufficientSetup.action.payload,
-            postInstallRezQuoteMandatoryAgendaPointCost: 1,
-            postInstallRezQuoteMandatoryAdditionalCostKind: "agenda_point",
-          },
-        },
-      }),
-    ).toMatchObject({
-      knowledge: "known",
-      after: {
-        totalSelectedAgendaPointCost: 0,
-        selectedRezCosts: [],
-      },
-    });
-  });
+  it.each([0, 1])(
+    "keeps a source agenda-point rez unprojected with %s available points",
+    (corpAgendaPoints) => {
+      const setup = routeSetup({
+        source: handIce("glacier", 15),
+        targetServerId: "r1",
+        currentIce: [],
+        corpCredits: 20,
+        corpAgendaPoints,
+      });
+      expect(projectCorpFundedIceInstallRoute(setup)).toMatchObject({
+        knowledge: "unknown",
+        unknownReason: "post_install_source_rez_branches_incomplete",
+        evidence: expect.arrayContaining([
+          "postInstallSourceRezEngineReason:mandatory_rez_cost_projection_required",
+        ]),
+      });
+    },
+  );
 
   it("binds a new remote rez quote to a positive concrete remote id", () => {
     const setup = routeSetup({
@@ -1205,7 +1172,10 @@ describe("projectCorpFundedIceInstallRoute", () => {
           ...setup.action,
           payload: {
             ...setup.action.payload,
-            postInstallRezQuoteReductionSourceDefinitionIds: [syntheticCardDefinitionId("encoder"), syntheticCardDefinitionId("encoder")].join(","),
+            postInstallRezQuoteReductionSourceDefinitionIds: [
+              syntheticCardDefinitionId("encoder"),
+              syntheticCardDefinitionId("encoder"),
+            ].join(","),
           },
         },
       }),
@@ -1396,6 +1366,28 @@ function routeSetup(params: {
     params.targetServerId,
     params.targetServerId === "new_remote" ? 0 : currentIce.length,
   );
+  const singleSource = currentIce.every((ice) => ice.rezzed === true);
+  action.payload!.postInstallRezQuoteDomain = singleSource
+    ? "single_source_rez"
+    : "joint_rez_composition";
+  if (singleSource) {
+    const quotes = nativeSingleSourceQuoteFixtures(
+      action,
+      params.source,
+      currentIce,
+      params.corpCredits,
+    );
+    action.payload!.postInstallSourceRezBranchesQuoteJson = JSON.stringify(
+      quotes.sourceBranches,
+    );
+    action.payload!.postInstallFortRunQuoteJson = JSON.stringify(quotes.fort);
+  } else {
+    // These joint consumer scenes explicitly author fixed-board facts. Native
+    // tests separately bind real Engine certificates and changing receivers.
+    action.payload!.postInstallFortRunQuoteJson = JSON.stringify(
+      fixedFortFixture(action, params.source, currentIce),
+    );
+  }
   return {
     need,
     action,
@@ -1420,6 +1412,177 @@ function routeSetup(params: {
     ...(params.preferPostInstallSourceProgress === true
       ? { preferPostInstallSourceProgress: true }
       : {}),
+  };
+}
+
+function nativeSingleSourceQuoteFixtures(
+  action: LegalAction,
+  source: VisibleCard,
+  currentIce: readonly CorpFundedScoreProtectionIceInput[],
+  corpCredits: number,
+) {
+  const required = [
+    ...new Set([
+      source.definitionId!,
+      ...currentIce.map((ice) => ice.definitionId!),
+    ]),
+  ];
+  const state = createGameAfterSetup({
+    seed: "funding-source-rez-receipt-fixture",
+    corpDeck: {
+      ...ONR_V1_1_2K_CORP_DECK,
+      cards: [
+        ...required.map((id) => ({ id, quantity: 1 })),
+        ...ONR_V1_1_2K_CORP_DECK.cards.filter(
+          (card) => !required.includes(card.id),
+        ),
+      ],
+    },
+  });
+  state.stateVersion = 7;
+  state.phase = "corp_action_phase";
+  state.timingPoint = "corp_action.main";
+  state.corp.credits = corpCredits;
+  const sourceId = moveCorpCardToHq(state, source.definitionId!);
+  const sourceInstance = state.cardInstances[sourceId]!;
+  delete state.cardInstances[sourceId];
+  state.cardInstances[source.instanceId] = {
+    ...sourceInstance,
+    instanceId: source.instanceId,
+  };
+  state.corp.hq = state.corp.hq.map((id) =>
+    id === sourceId ? source.instanceId : id,
+  );
+  if (action.payload!.serverId === "r1")
+    state.corp.servers.push({
+      id: "r1",
+      kind: "remote",
+      label: "Fixture remote",
+      ice: [],
+      root: [],
+    });
+  for (const ice of currentIce) {
+    const id = putCorpIceOnServer(state, "r1", ice.definitionId!);
+    const instance = state.cardInstances[id]!;
+    delete state.cardInstances[id];
+    state.cardInstances[ice.instanceId] = {
+      ...instance,
+      instanceId: ice.instanceId,
+      rezzed: ice.rezzed === true,
+      faceup: ice.rezzed === true,
+    };
+    const server = state.corp.servers.find((server) => server.id === "r1")!;
+    server.ice = server.ice.map((entry) =>
+      entry === id ? ice.instanceId : entry,
+    );
+  }
+  // Only opaque fixture IDs and initial zones are staged here. All branch
+  // mechanics, receipts and layer quotes come from the canonical Engine.
+  const quote = visibleCorpIcePostInstallSourceRezBranchesQuote(state, action);
+  const fort = visibleCorpIcePostInstallFortRunQuote(state, action);
+  if (!quote || !fort) throw new Error("missing_engine_single_source_fixture");
+  return { sourceBranches: quote, fort };
+}
+
+function fixedFortFixture(
+  action: LegalAction,
+  source: VisibleCard,
+  currentIce: readonly CorpFundedScoreProtectionIceInput[],
+): VisibleCorpIcePostInstallFortRunQuote {
+  const target = action.payload!.serverId as "new_remote" | "r1";
+  const projected = "r1" as const;
+  const binding = {
+    schemaVersion: 1 as const,
+    context: "post_install_fort" as const,
+    actionId: action.actionId,
+    cardId: source.instanceId,
+    iceDefinitionId: source.definitionId!,
+    targetServerId: target,
+    projectedServerId: projected,
+    expiresAtStateVersion: 7,
+    iceOrder: [...currentIce.map((ice) => ice.instanceId), source.instanceId],
+  };
+  const layers = [...currentIce, { ...source, rezzed: false }];
+  const variable = layers.find((card) => {
+    const cost = (card as CorpFundedScoreProtectionIceInput)
+      .effectiveRezCostQuote;
+    return (
+      planningCardByDefinitionId(card.definitionId!)?.engine.variableRez !==
+        undefined ||
+      (cost?.complete === true && cost.costKind === "variable")
+    );
+  });
+  if (variable)
+    return {
+      ...binding,
+      complete: false,
+      reason: "variable_rez_choice_required",
+      unavailableIceId: variable.instanceId,
+    };
+  const ice = layers.map((card) => {
+    const facts = definition(card.definitionId!);
+    const strength = card.strength ?? facts.strength!;
+    const quote: VisibleEffectiveIceRunQuote = card.effectiveRunQuote ?? {
+      iceInstanceId: card.instanceId,
+      iceDefinitionId: facts.id,
+      effectiveStrength: strength,
+      subroutines: (facts.subroutines ?? []).map((subroutine) => ({
+        ...subroutine,
+      })),
+    };
+    const effectiveRunQuote = {
+      ...quote,
+      encounterStrength: quote.encounterStrength ?? quote.effectiveStrength,
+    };
+    const identity = {
+      ...card,
+      known: true as const,
+      definitionId: facts.id,
+      type: "ice" as const,
+      owner: "corp" as const,
+      strength,
+      subtypes: [...(card.subtypes ?? facts.subtypes)],
+    };
+    if (card.rezzed === true)
+      return { ...identity, rezzed: true as const, effectiveRunQuote };
+    const cost =
+      card.instanceId === source.instanceId
+        ? {
+            context: "installed" as const,
+            cardId: card.instanceId,
+            targetServerId: projected,
+            projectedServerId: projected,
+            expiresAtStateVersion: 7,
+            complete: true as const,
+            costKind: "fixed" as const,
+            baseCredits: source.rezCost ?? 0,
+            finalCredits: source.rezCost ?? 0,
+            mandatoryAdditionalCosts: { agendaPoints: 0 },
+          }
+        : (card as CorpFundedScoreProtectionIceInput).effectiveRezCostQuote!;
+    if (!cost.complete || cost.costKind !== "fixed")
+      throw new Error("variable_fixed_fort_fixture");
+    return {
+      ...identity,
+      rezzed: false as const,
+      effectivePostRezRunQuote: {
+        context: "installed_post_rez" as const,
+        cardId: card.instanceId,
+        iceDefinitionId: facts.id,
+        targetServerId: projected,
+        projectedServerId: projected,
+        expiresAtStateVersion: 7,
+        complete: true as const,
+        effectiveRunQuote,
+      },
+      effectiveRezCostQuote: cost,
+    };
+  });
+  return {
+    ...binding,
+    complete: true,
+    rezComposition: { status: "independent_fixed_branches" },
+    ice,
   };
 }
 

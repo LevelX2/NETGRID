@@ -1,0 +1,815 @@
+# Lokales NETGRID-Designstudio
+
+Stand: 2026-11-28
+
+## Start und Isolation
+
+Voraussetzung sind Node 24 und eine funktionierende Codex-Anmeldung. Die
+eigenständige Werkzeugabhängigkeit ist auf SDK und CLI 0.164.0 gebunden.
+Im Verzeichnis `tools/set-design-studio/` einmalig ausführen:
+
+```powershell
+npm ci --ignore-scripts --workspaces=false
+```
+
+Der Studio-Starter ist ein eigenständiger lokaler Werkzeugstart. Er startet
+weder den NETGRID-Spielserver noch den Webclient neu. Im eigenen Checkout:
+
+```powershell
+./scripts/start-set-design-studio.ps1 -SourceRepository C:/Projekte/NETGRID -Background -OpenBrowser
+```
+
+`SourceRepository` bezeichnet den Checkout mit den aktuellen Entwurfsquellen.
+Ohne Parameter führt der eigene Checkout. Im ersten Studio-Worktree kommen
+die 24 Kandidaten und CardSpec-Titel aus dem primären Checkout; Setbrief,
+Studiovertrag, Skills und Rollenprofile kommen ausdrücklich aus dem
+Studio-Checkout. Fehlende Quellen führen zu einer konkreten Diagnose.
+
+Der Leitstand ist standardmäßig unter `http://localhost:4891` ausschließlich
+lokal erreichbar. `-Port` erlaubt einen anderen nachweislich freien Port; 3100
+und 8787 sind gesperrt. Ein belegter Port wird nicht übernommen.
+Firefox ist der vorgesehene Browser. Der optionale Zugriff im privaten
+Heimnetz wird ausdrücklich über den Studio-Starter eingerichtet; er gehört
+zur privilegierten Studioverwaltung.
+
+Jeder Checkout verwendet seine eigene Datei
+`data/local/set-design-studio/studio.sqlite`. `process.json` und die beiden
+Controllerlogs liegen daneben. Keine dieser Dateien wird versioniert.
+Der Starter verwendet ein verborgenes Fenster für Hintergrundprozesse.
+
+## Zugriff vom Handy im Heimnetz
+
+Der Starter unterstützt den ausdrücklich beauftragten LAN-Zugriff:
+
+```powershell
+./scripts/start-set-design-studio.ps1 -SourceRepository C:/Projekte/NETGRID -Lan -Background
+```
+
+Er ermittelt genau eine aktive private IPv4-Schnittstelle. Bei mehreren
+geeigneten Adaptern wählt `-LanAddress <tatsächliche Adresse>` den gewünschten
+Adapter. Der Starter prüft dessen privates Windows-Netzwerkprofil; die CLI
+prüft Adresse und Präfixlänge erneut gegen die lokalen Schnittstellen.
+Ein belegter Port wird weiterhin nicht übernommen.
+
+Die Ausgabe enthält die aktuelle LAN-Adresse. Das Handy öffnet diese im
+selben Heimnetz unmittelbar, ohne Kopplung oder Zugangscode. Alle Geräte im
+ausdrücklich freigegebenen Subnetz dürfen das Studio verwenden. Der Browser
+erhält seine HttpOnly-/SameSite-Strict-Sitzung mit eigener CSRF-Kennung
+automatisch über `GET /api/session`. Ein normaler Reload erhält die Sitzung;
+nach einem Controllerneustart beginnt sie automatisch neu. Es gibt keinen
+Kopplungsendpunkt, Zugriffsschlüssel oder gesonderten Anmeldemodus.
+
+Der HTTP-Listener akzeptiert im LAN-Modus nur Loopback sowie private
+Gegenstellen im ausdrücklich gebundenen Subnetz. Zulässige Hostnamen sind
+Loopback und die konkrete LAN-Adresse mit Studioport. Fremde Origins und
+websiteübergreifende Aufrufe werden weiterhin abgewiesen. Daten- und
+Befehlsrouten bleiben an die automatisch erzeugte Browsersitzung gebunden.
+Die Anwendung vertraut keinen Forwarded- oder Proxy-Headern. Der Start
+ändert keine Firewallregel; eine vorhandene Freigabe für Node im privaten
+Windows-Netzwerk ist die lokale Voraussetzung.
+
+Die mobile Ansicht ist bei 390 Pixeln auf echtem LAN-HTTP geprüft. Für
+Schreibbefehle und Dialog-IDs erzeugt der Client UUIDv4 aus
+`crypto.getRandomValues`; er benötigt nicht das nur im sicheren
+Browserkontext verfügbare `crypto.randomUUID`.
+
+Für den Zugriff außerhalb des Heimnetzes bleibt der vorhandene
+FRITZ!Box-VPN-Zugang ein gesonderter Netzwerkweg. Dieser LAN-Start richtet
+keine neue Router-, VPN- oder Internetfreigabe ein.
+
+## Bedienung
+
+Ein Lauf ist eine begrenzte Arbeitsrunde mit eigenem Ziel, gebundenen Quellen
+und Ressourcenrahmen. Die Chatleitung oder der Nutzer legt ihn an und startet
+ihn; der Controller vergibt danach selbstständig die abhängigen Aufgaben,
+Abnahmen und nötigen Autorenüberarbeitungen. Ein Lauf entspricht weder einem
+einzigen Agentenaufruf noch automatisch dem vollständigen Setauftrag.
+
+1. **Setlinie** zeigt den gemeinsamen gebundenen Setbrief und die jüngste
+   globale Setprüfung. Erkennbares Motiv und neutrale Funktionskarten
+   gehören zur gemeinsamen Betrachtung, ohne starre Themenquoten.
+2. **Lauf anlegen** bindet Name, Parallelität, maximale Auftragszahl,
+   aktive Laufzeit und optional gemessene Tokens. Die vorbereitete kleine
+   Prüfrunde erzeugt acht Fachaufträge für eine ausgewählte Karte: drei
+   unabhängige Designperspektiven, Regelredaktion, Namensredaktion,
+   Koordinator, globale Setprüfung und Studioqualität. Hinzu kommen
+   automatische unabhängige Abnahmeaufträge. Der Standardrahmen umfasst
+   24 Aufgaben; bei vorbereiteter Runde sind mindestens 16 einzuplanen.
+3. **Starten** vergibt ausführbare Aufgaben innerhalb der Grenzen.
+   **Pausieren** stoppt die Neuvergabe; aktive Aufträge dürfen ihre
+   Ergebnisse noch einreichen. **Abbrechen** entwertet aktive
+   Versuchstoken und bricht die eigenen SDK-Aufrufe ab.
+4. **Team und Aufträge** zeigt Aufgaben, Sitzungskennungen, konkrete
+   Eingabebindungen, Ergebnisse und Fehler. Ein vorgelegtes Ergebnis ist
+   noch keine fachliche Annahme.
+5. **Unabhängige Review-Abnahme** entscheidet über vorgelegte Facharbeit.
+   Annahme bestätigt ausschließlich die geleistete Prüfung. Eine Rückgabe
+   bindet konkrete Schwächen und das Überarbeitungsziel, entwertet betroffene
+   Folgearbeit und plant den ursprünglichen Autor erneut ein. Nach drei
+   erfolglosen Autorenfassungen wird eine Entscheidung verlangt.
+   Ein öffentlicher `retry` benötigt dann ausdrücklich `payload.leadReason`:
+   eine belegte Leitungsentscheidung nach Ursachenklärung für genau den
+   nächsten Versuch. Der Controller bindet sie an Task, bisherigen Inputhash,
+   Versuch und Quellenstand und liefert sie im neuen Input als `leadRetry`.
+   Frühere Ergebnisse und Fassungszahlen bleiben erhalten; unter drei
+   gültigen Ergebnissen bleibt der gewöhnliche Retry unverändert.
+   Manuelle Annahme und Rückgabe bleiben als ausdrücklich gekennzeichneter
+   Nutzereingriff möglich. Rolle, Sitzung, Auftrag und Begründung einer
+   Agentenannahme sind am Ergebnis sichtbar.
+   Eine unzureichende Prüfgrundlage wird als `blocked` ausgewiesen. Der
+   Controller hält die Arbeit zur Ursachenbehebung an; der Autor erhält
+   deshalb weder eine Rückgabe noch einen weiteren Versuch.
+6. **Studioqualität** zeigt die Befunde des unabhängigen Qualitätsagenten.
+   Seine Verbesserungsvorschläge werden vor einer Änderung am laufenden
+   Controller separat implementiert und geprüft.
+7. **Läufe** zeigt den aktuellen Lauf und die beim Wechsel gespeicherten
+   vorherigen Arbeitsrunden. Ihre lesenden Laufakten enthalten Aufgaben,
+   Ergebnisse, Verbrauch, Abnahmeherkunft und den ersten gebundenen Setbrief.
+   Ein früherer Nachweis gilt weiterhin nur für seine ursprüngliche Eingabe.
+
+Unter **Setlinie** steht der dauerhafte Setauftrag mit aktuellem Arbeitsschritt,
+übernommener Kartenanzahl und offenen Befunden. **Karten** zeigt seine
+kanonischen Entwurfsfassungen und offenen Slots. Die importierten Kandidaten
+bleiben über einen getrennten Schalter als Anregungsquellen erreichbar.
+
+Die Kartenakte hält importierten Quelltext und Änderungsvorschläge getrennt.
+Die Sprachwahl zeigt DE und EN getrennt. Ein fehlendes EN wird nicht durch
+deutschen Text ersetzt. Vollständige zweisprachige Vorschläge erscheinen
+im Reviewergebnis; ihre Annahme wird getrennt von Spielbarkeit ausgewiesen.
+Eine ausdrückliche unabhängige Inhaltsentscheidung kann eine neue kanonische
+Entwurfsrevision übernehmen. Sie überschreibt keine importierte Quelle oder CardSpec.
+Angenommene Reviews erzeugen keine Engine-, KI-, Balance- oder Poolfreigabe.
+Bildproduktion und tatsächliche Partien mit den neuen Karten sind im ersten
+Ausbau noch nicht angebunden und im Leitstand entsprechend ausgewiesen.
+
+## Dauerhaften Setauftrag ausführen
+
+**Setauftrag anlegen** übernimmt eine unabhängig geprüfte Makrogerüst-Runde
+mit ihren Originaleingaben und offenen Fachbefunden als historische
+Arbeitsquelle. Ein dortiges `revise` bleibt zu bearbeitende Arbeit. Der neue
+Auftrag bindet aktuellen Setbrief, Designvorgaben und fachliche Rollenregeln.
+Der Block `netgrid-set-assignment` des Setbriefs führt den Zielumfang:
+für Wartungsfenster bevorzugt 60 Karten, zulässig 50 bis 70. Browserbefehle
+und Worker können diesen Rahmen nicht überschreiben.
+
+Nach **Setauftrag fortsetzen** entwickelt der Koordinator das stabile
+Slotgerüst. Eine andere Rolle entscheidet ausdrücklich über die
+Inhaltsübernahme. Gegen den danach geltenden Stand entsteht ein neuer
+Arbeitsplan mit höchstens 32 Aufgaben und expliziten Kartenzielen.
+Unabhängige Planannahme, verfügbare Fähigkeiten und gültige Bindungen sind
+vor der atomaren Anlage von Checkpoint, Folgerunde und Aufgaben erforderlich.
+Autoren bearbeiten höchstens drei Karten je Paket. Regel-/DEEN-, Namens-
+und theoretische Balanceprüfungen folgen. Konkrete Rückgaben führen zum
+ursprünglichen Autor zurück; offene Befunde brauchen eigene Lösungsbelege
+gegen die betroffenen aktuellen Fassungen.
+
+Ein gezieltes Paket enthält Karten derselben Seite und desselben technischen
+Kartentyps. Dadurch bleibt der jeweils vollständige Altset-Vergleichsbestand
+auch für die unabhängige Prüfung verfügbar. Die Slotbindung wird bereits am
+Planvorschlag geprüft. Typübergreifende Kombinationen und die Setlinie sind
+weiterhin gemeinsame globale Prüfaufträge. Diese technische Paketgrenze
+ändert weder den Setumfang noch erlaubte Mechaniken oder Deckideen.
+
+Globale Projektaufträge erhalten auch nach der Gerüstphase den unveränderten
+historischen Makroblock mit Originalbrief, Ergebnissen und unabhängigen
+Annahmen. So können Koordination und Gesamtprüfung verbliebene globale
+Befunde gegen ihre tatsächlichen Quellen bearbeiten. Gezielte Kartenpakete
+erhalten diesen zusätzlichen historischen Bestand nicht. Bereits gespeicherte
+Originalinputs werden durch diese Auswahl nicht verändert.
+
+Ausdrückliche Dokumentziele `set-rules` und `set-skeleton` erhalten ebenfalls
+den Makroblock. Ihre gedruckten Vergleichsquellen berücksichtigen die Texte
+und Designnotizen aller aktiven Karten sowie die Gerüstfunktionen und
+Deckideen. Diese setweite Quellenbasis erweitert keine Befugnis zur
+Befundauflösung; gezielte Kartenaufträge behalten ihre begrenzte Auswahl.
+
+Leistungsabnahmen erhalten unter `project.proposals` ausschließlich eigene
+Autorenrevisionen ihrer Abnahmeziele oder im unveränderten Original tatsächlich
+geprüfte Alternativen. `setOverview` und `reviewCoverage` verwenden exakt
+denselben Bestand. Parallel entstandene fremde Entwürfe bleiben in ihren
+eigenen Paketen; alle damaligen Originalinputs bleiben vollständig und
+hashgebunden in `reviewEvidence` erhalten.
+
+Die gedruckte Kartenauswahl und ihr nativer Audit bleiben vollständig.
+Ihre AgentInput-Ansicht `printed-card-reference-input-v2` referenziert
+wiederholte Quellenlabels durch `sourceIndices` in der vollständigen Liste
+`criteria.textSources`; `coverage.sources` bezeichnet
+`referenceCardFacts[].source`. Die Projektion prüft ihre vollständige
+Rückauflösung gegen den nativen Audit. Titelübersichten verweisen auf
+`setOverview` sowie die vorhandenen Kartenrevisionen unter `project.artifacts`
+und `project.proposals`. Verweise gelten im jeweiligen Input einschließlich
+rekonstruierter Originalinputs. Kartentexte, Werte, Quellenhashes und
+historische Eingaben werden dabei nicht gekürzt oder überschrieben.
+
+Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
+unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
+Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
+weitere Stufen des Gesamtauftrags. Ein Theorieplan ersetzt keinen fehlenden
+ausführenden Adapter.
+
+Gemeinsame Mechanikregeln besitzen das eigene versionierte Artefakt
+`set-rules` mit deutschen und englischen Texten. Ein ausdrücklich darauf
+gebundener Koordinatorauftrag entwirft oder überarbeitet den Vertrag; Regeln,
+Namen und theoretische Balance prüfen ihn in abhängigen eigenen Aufträgen.
+Die unabhängige Inhaltsentscheidung und der gemeinsame Checkpoint übernehmen
+ihn, ohne dafür die Gerüstslots neu zu schreiben. Die Setlinie zeigt beide
+Sprachfassungen. Eine Änderung der gemeinsamen Regeln entwertet die bisherigen
+gezielten Fachpässe aller Karten; der nächste Plan muss sie gegen die neue
+Fassung prüfen lassen. Umsetzungs- und Spielnachweise gelten weiterhin nur
+für ihre tatsächlich gebundene Mechanikfassung.
+
+**Setauftrag pausieren** stoppt neue Vergaben. **Setauftrag stoppen** beendet
+eigene aktive Arbeit und bewahrt übernommene Entwürfe. Nach einem
+Controllerneustart bleibt der Auftrag pausiert. Technische Fehler und
+Quellenkonflikte behalten konkrete Diagnosen. Für die beauftragte Arbeit
+sind keine gesonderten Token- oder Tageskontingente gesetzt; die technische
+Einzelantwortgrenze bleibt davon unabhängig.
+
+Ein kompakter lesender Status einschließlich aktiver Rollen ist verfügbar mit:
+
+```powershell
+node tools/set-design-studio/src/cli.ts status --compact
+```
+
+Der Chat kann diesen Status auch unterwegs zusammenfassen, ohne den
+Netzwerkzugang umzustellen.
+
+## Bindungen, Unterbrechungen und Diagnose
+
+### Modell und Reasoning
+
+Die Rollenprofile unter `.codex/agents/netgrid-set-*.toml` setzen `model`
+und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
+
+| Rollen                                                  | Modell        | Reasoning |
+| ------------------------------------------------------- | ------------- | --------- |
+| Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
+| Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
+| Implementierung, Studioqualität                         | `gpt-6.1-sol` | `xhigh`   |
+| Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
+
+Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
+Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
+Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
+angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
+Die Modellauswahl verleiht einer Rolle keine zusätzlichen Werkzeuge.
+
+Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
+Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
+vollständige 60-Karten-Prüfung mit `max` am bisherigen einheitlichen
+15-Minuten-Fenster abbrach. Ihre fachlichen Prüfpflichten bleiben gleich.
+Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) erhalten
+ein begrenztes Fenster von 45 Minuten; alle anderen Einzelaufträge weiterhin
+15 Minuten. Das Fenster umfasst auch technische Wiedereinreichungen desselben
+Claims. Ein Ablauf erzeugt weiterhin `TASK_TIMEOUT`, erhält Originale und
+Teilnachweise und verlangt eine ausdrückliche Wiederholung.
+
+Die drei Designer bearbeiten begrenzte Entwurfsfragen mit `high`. Eine erste
+breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
+`max_output_tokens`, bevor ein gültiges Ergebnis vorlag. Das ist eine
+technische Grenze des Einzelaufrufs und keine Kontingentvorgabe des Nutzers.
+Der Adapter ordnet die Ausgabe nach Aufgabe zu: Bei strukturierten
+Autorenaufträgen enthält `proposal.body` den vollständigen Entwurf oder Plan
+samt fachlicher Begründung; `summary` bietet nur knappe Orientierung und
+offene Punkte. Kartentexte, DesignNotes und Kostenvergleiche werden nicht als
+zweiter Vollbericht wiederholt. Bei Fachreviews enthält dagegen `summary`
+den vollständigen Prüfbericht. Eine unabhängige Abnahme liefert einen knappen,
+vollständigen Abnahmebericht mit konkreten Entscheidungsgründen, ohne die
+gesamte Fachprüfung erneut zu schreiben. DesignNotes dienen als vollständiges
+Designerbriefing für Funktion, Kosten, Kombinationen, Gegenspiel und offene
+Fragen; sie nehmen keine späteren Fachprüfberichte vorweg. Es gibt keine feste Wortzahl; alle Targets
+und Prüfkriterien bleiben verbindlich. Höchstens vier Befunde und die
+24.000 Zeichen in `proposal.body` gelten weiterhin für SDK-Schema,
+Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme.
+Gebundene Autorenaufträge betreffen freigegebene Slots; reine Reviews
+erhalten dadurch keine Autoren- oder Übernahmebefugnis. Weder eine größere
+Provider-Ausgabegrenze noch ihre genaue Höhe ist über die gebundene
+SDK-Schnittstelle belegt. Ein abgebrochenes JSON bleibt Fehlerevidence und
+wird nicht zum WorkerResult ergänzt.
+
+`node src/cli.ts models` fragt den Katalog ausschließlich lesend ab.
+`node src/cli.ts inspect-execution` zeigt die aufgelösten Rollenwerte.
+Fehlende Profilwerte stammen nur aus ausdrücklich gesetzten Codex-Defaults;
+fehlen auch diese, bleibt die Konfiguration unvollständig. Änderungen an
+globalen Codex-Einstellungen sind für die Rollenprofile nicht erforderlich.
+
+Jeder neue Auftrag bindet seine Modellwerte vor der Ausführung. Der Adapter
+übergibt sie ausdrücklich an das SDK und prüft anschließend die Metadaten
+genau dieser bekannten Sitzung. Im Leitstand sind angeforderte und tatsächlich
+beobachtete Werte getrennt sichtbar. Eine fehlende oder abweichende Beobachtung
+wird als Fehler ausgewiesen. Frühere Aufträge ohne erfassten Ausführungsnachweis
+erhalten keine nachträglich geschätzten Modellangaben.
+
+Bei einer fortgesetzten Sitzung wird vor dem SDK-Aufruf ihre Dateigrenze
+gebunden. Der verwendete Sitzungskontext muss danach neu hinzugekommen sein.
+Ein älterer Kontext mit denselben Modellwerten belegt den neuen Versuch nicht.
+
+### Quellen und Wiederaufnahme
+
+Die Quellen werden beim Controllerstart vollständig gelesen und per Hash
+gebunden, einschließlich uncommitteter Entwürfe. Neue Quelldateien werden
+einem laufenden Auftrag nicht unbemerkt untergeschoben. Revieweingaben,
+Ergebnisse und verbrauchte Mengen bleiben pro Versuch nachvollziehbar.
+
+Projektaufträge erhalten die vollständigen historischen Importkarten einmalig
+als `inspirationCards`. Ihr `body`, Quellpfad und Hash bezeichnen Anregungen;
+kanonisch angenommene Karten bleiben in `project.artifacts`.
+Der CLI-Start liest außerdem die manifestgebundenen CardSpecs ohne ihre
+Ausführung. `referenceCardIndex` enthält das vollständige kompakte
+Titelverzeichnis. `referenceCardFacts` liefert die vollständigen gedruckten
+Fakten der expliziten Zieltypen und wörtlich benannten Vergleichskarten.
+`referenceCardSelection` weist Auswahl, Quellen, Umfang und unaufgelöste
+Quellausdrücke aus. Diese Belege ersetzen weder Engineprüfungen noch Partien.
+Fehlende oder widersprüchlich gebundene Quellen erzeugen eine konkrete
+Diagnose vor dem SDK-Aufruf.
+
+Die fachlichen Quellen besitzen führende Pfade und inhaltsgebundene Fassungen.
+Für einen Agentenaufruf werden die benötigten Inhalte bereitgestellt; ein
+Dateilink ersetzt den Modellkontext nicht. Abnahmen erhalten die vollständigen
+ursprünglichen Eingaben aus dem gespeicherten Versuch, einschließlich damaliger
+Codequellen und Ereignisse. Innerhalb dieses Pakets referenzieren gleiche
+Quellen das vorhandene Eingabefeld oder einen einmalig enthaltenen Objektwert
+mit Inhalts-Hash. Das vermeidet wiederholte Quelltexte im selben Prüfauftrag.
+Gespeicherte Eingabestände pro Versuch bleiben bewusst erhalten, damit eine
+Abnahme nach einem Quellenwechsel weiterhin genau zugeordnet werden kann.
+
+Projektteilbäume und Faktenlisten werden zusätzlich verlustfrei referenziert:
+`current_path` bezeichnet einen identischen eigenen Teilbaum des aktuellen
+Inputs, `record` die ursprünglichen Feldreferenzen und `array` die
+ursprüngliche Elementfolge. Einzelne Kartenfakten liegen einmalig unter ihrem
+Inhalts-Hash. Die Rekonstruktion prüft weiterhin den vollständigen
+Originalinput-Hash; fehlende oder veränderte Teilbäume werden nicht ersetzt.
+Identische Vertragsränder langer Anweisungen werden zusätzlich als `text`
+gebunden: Prefix und Suffix stammen über einen eigenen Current-Input-Pfad
+aus exakt derselben Zeichenfolge, das unterschiedliche Mittelstück bleibt
+ein Hashobjekt. Die UTF-16-Grenzen werden geprüft; die Rekonstruktion muss
+weiterhin den vollständigen Originalinputhash ergeben. Eindeutige kleine
+Metadatenlisten bleiben ganze Objekte, wenn Einzelreferenzen sie nur
+vergrößern würden. Titelkandidaten werden auf den identischen bereits
+gelieferten Kandidatenbestand referenziert. Quellen werden nicht gekürzt.
+Projektabnahmen bündeln nur denselben expliziten `targetIds`-Zuschnitt.
+Unterschiedliche Kartenpakete erhalten getrennte vollständige Abnahmen.
+
+`dependencies[].resultEvidence` bindet das ausgelieferte WorkerResult an
+seinen gespeicherten Versuch und Originalinput. Vor der Auslieferung werden
+SQL-Ergebnis, aktuelles Ergebnis und eine vorhandene SDK-Rohantwort
+verglichen. Diese Identität ist kein Urteil über die Qualität oder
+Vollständigkeit des geschriebenen Berichts. Endet bereits das belegte
+Original unvollständig, verlangt die unabhängige Abnahme die konkret
+fehlende Fachleistung; eine vermutete längere Vollquelle wird nicht erfunden.
+Eine vollständig `blocked` gebliebene Abnahme kann über den öffentlichen
+`retry`-Befehl mit unveränderten, weiterhin blockierten Zielen neu geprüft
+werden. Bereits angenommene Entscheidungen erhalten dadurch keine Wiederholung.
+
+Fehlende, beschädigte oder veränderte Originalinputs bleiben am betroffenen
+Abnahmeauftrag als konkrete Bereitstellungsdiagnose erhalten. Der Lauf hält
+die Neuvergabe an; andere laufende Fachaufträge dürfen einreichen. Auch eine
+bereits gestartete fehlgeschlagene Abnahme erzeugt bis zur bewussten
+Wiederaufnahme keine weiteren automatischen Abnahmeversuche.
+
+Aufträge erhalten atomare Claims, Versuchstoken und eine Controllergeneration.
+Verspätete oder doppelte Ergebnisse ändern den aktuellen Stand nicht. Nach
+einem Controllerabbruch bleiben bereits bestätigte Einreichungen erhalten;
+unterbrochene Versuche werden sichtbar als veraltet geführt. Sie müssen vor
+dem Fortsetzen ausdrücklich erneut eingeplant werden. Eine gespeicherte
+Sitzung wird nur bei weiterhin passenden Eingaben wiederverwendet.
+
+Bei einem kontrollierten Versionswechsel zuerst den Lauf pausieren und aktive
+Aufträge abschließen lassen. Nur den eigenen, anhand `process.json` und
+tatsächlicher Kommandozeile bestätigten Studioprozess beenden. Anschließend
+den Starter erneut ausführen. Eine lebende fremde Controllergeneration
+mit gültiger Lease sperrt die Datenbankübernahme. Hauptinstanz und fremde
+Listener bleiben unangetastet.
+
+Ein permanenter Prozesswächter mit automatischem Wiederanlauf nach
+Rechnerneustart ist noch nicht eingerichtet. Der erste Ausbau bietet
+persistente Wiederaufnahme über den Starter. Eine ausdrückliche Pause oder
+ein erreichtes Budget wird durch einen Neustart nicht aufgehoben.
+
+Die optionale Tokengrenze sperrt neue Aufträge anhand gemeldeten Verbrauchs.
+Noch laufende Aufrufe können weiteren Verbrauch melden; sie ist keine harte
+Abrechnungsgrenze. Für den beauftragten Setentwurf ist keine gesonderte
+Tokengrenze gesetzt. Das verfügbare Nutzerkontingent ist für die Arbeit
+freigegeben; es ist nicht mit der technischen Einzelantwortgrenze identisch.
+
+Bestätigte SDK-Verbrauchsmeldungen bleiben auch erhalten, wenn erst danach
+die Ergebnisvalidierung scheitert. Fehlt die Abschlussmeldung, können
+ausschließlich an diesen Aufruf gebundene Sitzungszähler als vorläufiger
+Nachweis erfasst werden. Wiederaufnahmen benötigen eine belegte kumulative
+Baseline und eine unveränderte Dateibindung. Der nachträgliche Befehl
+**Verbrauch abgleichen** liest nur einen gespeicherten fehlgeschlagenen
+Erstversuch; die UI übermittelt keine Zahlen.
+
+Laufende Aufrufe, vorläufige Zähler und gestartete Versuche ohne Nachweis
+werden separat angezeigt, auch nach Wiederholung, Abbruch oder Neustart.
+Bei unvollständigem Nachweis darf ein numerisch begrenzter Lauf keine neuen
+Aufrufe starten. Ein Lauf ohne Tokengrenze kann weiterarbeiten; der Hinweis
+bleibt bestehen. Der Leitstand zeigt belegte Mengen und schätzt weder
+fehlende Tokens noch Eurobeträge oder Kontokosten.
+
+Alle Verwaltungsbefehle erfordern eine gültige Sitzung, CSRF-Kennung und
+passende Revision. Host, Origin und browserübergreifende Anfragen werden
+geprüft. Rollen führen im ersten Ausbau keine Shell-, App-, MCP-, Websuch-
+oder Dateimutationsaufträge aus. Der Controller lädt ihre Quellen ausdrücklich
+in den lesenden SDK-Auftrag.
+
+## Arbeitsplan bis zum getesteten Set
+
+Der Gesamtauftrag endet bei einem spielbaren, überarbeiteten Setentwurf.
+`design_ready` ist der theoretische Zwischenstand. Die Studioleitung trägt
+die Verantwortung für den gesamten Weg und für tatsächlich bearbeitbare
+Folgeaufträge. Ein Rollenprofil, ein gestarteter Prozess und ein eingereichter
+Vorschlag sind unterschiedliche Sachstände.
+
+### Gleichzeitig laufende Arbeit
+
+Die folgenden Stränge bearbeiten unterschiedliche Kartenpakete gleichzeitig.
+Ein Paket umfasst höchstens drei Karten desselben technischen Typs; Autor,
+Revision, Setbrief, geltende Vorgaben und Quellen sind gebunden.
+
+| Strang                   | Verantwortung und konkrete Übergabe                                                                                                                                                                                                                                |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                  |
+| Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Abnahme erfolgt durch eine andere Rolle und Sitzung.                                                                     |
+| Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab. |
+| Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                     |
+| Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                               |
+| Gestaltung und Redaktion | Art Brief und eigene Illustration beginnen bei erkennbarem Motiv und grober Kartenfunktion parallel zur Regelarbeit. Rahmen und DE/EN-Satz folgen dem stabileren Textstand. Relevante Textänderungen lösen eine erneute Sprachprüfung aus.                         |
+| Umgebung                 | Studioqualität prüft verlorene Arbeit, wartende Übergaben, fehlerhafte Quellen, Leerlauf und aussagekräftige Anzeige. Sie darf vorgeschlagene Prozessverbesserungen nicht selbst abschließend abnehmen.                                                            |
+
+Die SDK-Arbeitsplätze sind ein gemeinsam genutzter Pool, keine dauerhaft
+belegten Rollen. Bis zu sechs passende Aufgaben dürfen gleichzeitig laufen.
+Unabhängige Abnahmen verschiedener Pakete dürfen bereits während anderer
+Entwurfs- oder Prüfaufträge starten. Der kanonische Inhalt wird weiter am
+gemeinsamen Checkpoint übernommen. Neue Ideen müssen nicht auf alle
+Spieltests warten; eine einzelne freigegebene Karte muss nicht auf das
+theoretisch vollständige Set warten, bevor ihre Umsetzung beginnt.
+
+### Reihenfolge der Übergaben
+
+1. Das bestehende 60er-Gerüst und die offenen Gesamtbefunde führen die
+   Auswahl. Die 24 importierten Ideen sind Anregungen; sie werden nicht als
+   24 angenommene neue Karten gezählt.
+2. Die erste echte Entwurfswelle mit neun Karten durchläuft die unabhängigen
+   Fachprüfungen. Kleine geschlossene Karten öffnen zuerst den ausführenden
+   Pfad; mindestens ein Träger der neuen Wartungsmechanik folgt im Pilot,
+   damit Grundfunktion und Innovation beide geprüft werden.
+3. Vor einer CardSpec-Umsetzung stehen die genaue Entwurfsrevision, offene
+   Einwände und Testhypothesen fest. Kosten-, Timing- oder Zieländerungen
+   erzeugen eine neue Fassung. Ein angenommener Prüfbericht ersetzt diese
+   Inhaltsentscheidung nicht.
+4. Engineprüfungen belegen die konkreten Aktionen, Kosten, Gegenfälle,
+   Timinggrenzen, Informationsschutz und Replay/StateHash. KI-Prüfungen
+   belegen Gelegenheit, Nutzung und Gegenreaktion. Fehlende Nutzung ist eine
+   offene Fähigkeit, kein Beleg für eine schwache Karte.
+5. Zuerst wird der ausführende Pfad mit vollständigen Pilotpartien geprüft.
+   Danach folgen legale Träger- und Angriffsdecks sowie vergleichbare
+   Kontrollläufe auf demselben KI-Stand. Alt/Alt, neu/Alt, Alt/neu und neu/neu
+   bleiben getrennt; nicht jede Karte benötigt sofort alle Kombinationen.
+6. Entwicklungsseeds helfen bei der Überarbeitung. Festgelegte Aussagen
+   werden anschließend gegen zuvor unberührte Bestätigungsseeds geprüft.
+   Gelegenheit, Angebot, Nutzung, Wirkung und Gegenmittel ergänzen das
+   Spielergebnis. Abbrüche und Aktionsgrenzen zählen nicht als reguläre Siege.
+7. Setreview prüft nach jeder übernommenen Welle den Gesamtstand. Lücken,
+   überflüssige Funktionen oder zu wenig tragfähige Anker erzeugen neue
+   konkrete Designaufträge. Nach ausreichender Stabilität folgen die übrigen
+   Illustrationen, Satzprüfung und der vollständige Setreview.
+
+### Noch fehlende technische Übergaben
+
+Der lesende SDK-Adapter führt heute Entwurf und Theorieprüfung aus. Er kann
+weder Dateien implementieren noch Spiele oder Bilder ausführen. Bis diese
+Übergaben im Controller verfügbar sind, übernimmt die Studioleitung sie
+ausdrücklich mit den ausführenden Chat-Agenten; sie bleiben als externe
+Leistung mit exakten Quellständen und Nachweisen erkennbar. Der Betrieb wird
+deshalb nicht als bereits vollständig automatisiertes Designteam bezeichnet.
+
+Die nächsten Adapter werden anhand ausgeführter Pilotarbeit gebaut:
+
+- Implementierungsauftrag mit exakter Kartenrevision, isoliertem Checkout,
+  klaren Dateizuständigkeiten und unabhängig geprüftem Patch. Gemeinsame
+  Generator- und Integrationsdateien erhalten einen einzelnen Owner.
+- Spieltestauftrag mit vollständigen Deck-Snapshots, Seeds, KI-/Regelstand,
+  ausdrücklich aktiviertem Testset und strukturiertem Ergebnis. Die Engine
+  entscheidet alle Aktionen; ein Tester simuliert keine Kartentexte selbst.
+- Rückimport ausgeführter Nachweise in den Auftrag, gebunden an Karten- und
+  Codefassung. Die bestehende Selbstspiel-Registry führt Spielergebnisse;
+  das Studio speichert Verweise. Eine neue Mechanikfassung übernimmt keine
+  veraltete positive Spielevidenz.
+- Bildauftrag mit angenommenem Art Brief und geprüftem lokalen Asset. Die
+  Verwendung des Bildwerkzeugs und das vorhandene Asset-Gate bleiben nötig.
+
+Jede dieser Fähigkeiten wird erst nach einem tatsächlichen vollständigen
+Durchlauf als verfügbar angezeigt. Fehlende Quellen oder Adapter erzeugen
+eine konkrete Diagnose; sie werden nicht durch einen Theoriebericht als
+erledigt dargestellt.
+
+### Steuerung des Durchsatzes
+
+Die Leitung belegt freie Plätze mit voneinander unabhängigen, aktuell
+bearbeitbaren Aufgaben. Blockierte Aufgaben halten andere Pakete nicht an.
+Prüf- und Rückgabeaufträge dürfen nicht hinter immer neuen Entwürfen
+verhungern; umgekehrt ersetzt eine lange Prüfung nicht die weitere
+Ideenarbeit. Wiederholter Leerlauf trotz verfügbarer Arbeit ist ein Fehler
+der Vergabe und erhält einen konkreten Ursachenfix.
+
+Die tasklokalen Codes `AGENT_STREAM_ERROR`, `AGENT_TURN_FAILED`,
+`INCOMPLETE_AGENT_TURN` und `TASK_TIMEOUT` lassen den betroffenen Auftrag
+sichtbar fehlgeschlagen. Seine Originalantwort, Teilantwort und
+Verbrauchsnachweise bleiben erhalten. Nur sein Abhängigkeitszweig wartet;
+unabhängige Aufgaben, Abnahmen und freigegebener Nachschub laufen weiter.
+Ein fehlgeschlagener Abnehmer wird nicht durch einen automatisch neu
+erzeugten Prüfer ersetzt. Wiederholung erfolgt ausdrücklich; es gibt keine
+stille Annahme, automatische Wiederholung oder neue Arbeitsrunde. Bleiben
+ausschließlich lokal blockierte Zweige übrig, zeigt der Lauf den konkreten
+Holdgrund und gibt den gemeinsamen Inhaltscheckpoint nicht frei. Unbekannte
+Fehler und Integritäts-, Quellen-, Input-, Lease- oder Speicherfehler bleiben
+globale Stopgründe. Ein SDK-Abort gilt nur bei exakt nachgewiesenem eigenen
+Deadline-Signal mit derselben Ursache als `TASK_TIMEOUT`.
+
+Der Leitstand trennt importierte Ideen, eingereichte Entwürfe, angenommene
+Designfassungen, regelgeprüfte Fassungen, Implementierungen und belegte
+Partien. Er zeigt laufende Rollen und Sitzungen, wartebereite Arbeit,
+Abhängigkeiten, nächste Übergabe, offene Rückgaben und Ereignisse mit klarer
+Sortierung. Diese Anzeige ist noch gegen die vollständige Kette zu prüfen;
+eine reine Quellenzahl beschreibt keinen Fortschritt des Sets.
+
+Für den beauftragten Setentwurf besteht keine zusätzliche Token- oder
+Laufzeitgrenze. Technische Einzelantwortgrenzen bleiben technische Diagnosen.
+Die Modellwahl wird an passenden Aufgaben und nachvollziehbaren Ergebnissen
+bewertet; eine Modellumstellung ersetzt keine funktionierende Vergabe.
+
+### Technische Einreichungskorrektur und Versionswechsel
+
+Eine formal oder im Befundumfang ungültige Agentenantwort wird mit der
+konkreten Diagnose an dieselbe Sitzung zurückgegeben. Auftrag, Inputhash,
+Fachquellen und Befugnisse bleiben gleich. Der Controller erlaubt höchstens
+zwei technische Korrekturen; sie verbrauchen keine fachlichen
+Autorenversuche. Originalantwort, Diagnose und Verbrauch jeder Einreichung
+bleiben erhalten. Ein fehlender Quellen-, Ausführungs- oder
+Unabhängigkeitsnachweis ist keine Erlaubnis zur technischen Korrektur.
+
+Der Entwurfsauftrag nennt die bestehenden Feldgrenzen einschließlich
+12.000 Zeichen pro DesignNotes und 24.000 Zeichen für das gesamte
+`proposal.body`-JSON. Der Artefaktvalidator benennt bei Textfehlern Feld,
+tatsächliche Länge und Grenze. Ausschließlich die neue, noch nicht
+angenommene Autorenhülle wird an ihrer Einreichungsgrenze als korrigierbar
+klassifiziert. Dieselben Fehler beim Lesen von Quellen oder gespeicherten
+Artefakten werden dadurch nicht zu Agentenfehlern umgedeutet.
+
+Bei Abnahmen bindet das SDK-Ausgabeschema jede Entscheidung an die im
+Originalclaim belegten Paare aus Auftrag und Inputhash. Der Server prüft
+weiterhin alle Originalinputs, Ergebnisse, Rollen und Sitzungen selbst.
+Nur ein falsch zurückgeschriebener Entscheidungshash bei ansonsten vollständig
+unverändertem Nachweis erhält `REVIEW_DECISION_HASH_MISMATCH` und gelangt in
+den bestehenden Korrekturpfad. Der Server ersetzt keinen Hash und nimmt kein
+Ergebnis dadurch an. Ist das Ziel inzwischen neu gebunden, wird der alte
+Prüfauftrag veraltet; die aktuelle Fassung benötigt einen neu gebundenen,
+unabhängigen Prüfer. Beschädigte Claims, Quellen oder Ergebnisse bleiben
+harte Fehler.
+
+Die neue Projektpayload wird erst nach Prüfung ihres gespeicherten
+Originalclaims klassifiziert. Dazu gehören Inputhash, aktuelle Quellen,
+Rollen und Lease, alle betroffenen Ergebnisse samt vorhandenem Rohantwortnachweis,
+Artefakt-/Elternrevisionen sowie unabhängige Autoren- und Prüfersitzungen.
+Aktuelle neue Heads oder Hashes werden niemals in einen alten Claim eingesetzt.
+Ein neuer Planfehler, ein falsch verfasster Slot-/Elternverweis oder eine
+fehlende/falsch kopierte Inhaltsentscheidung erhält erst danach
+`PROJECT_PAYLOAD_INVALID`. Dieser Herkunftscode nutzt dieselben höchstens
+zwei technischen Korrekturen und dieselbe lokale Erschöpfung. Die bestehenden
+Quellen-/Hash-/Zielcodes und `WORK_PLAN_*` werden nicht pauschal reparierbar.
+Beschädigte Originale, veränderte Ziele und fehlende Unabhängigkeit bleiben
+harte Fehler; eine fachliche Rückgabe wird nicht in eine Annahme umgedeutet.
+Das Planerprotokoll nennt die durchgesetzten Grenzen und Muster aus demselben
+Owner wie der Planparser, einschließlich Taskkeys, Text- und Kriteriengrenzen.
+
+Nach ausgeschöpften Korrekturen blockiert der einzelne Auftrag mit seinen
+Abhängigkeiten. Unabhängige bearbeitbare Aufgaben können weiterlaufen. Eine
+Inhaltsannahme erfolgt weiterhin erst durch die unabhängige Rolle und die
+unveränderten Gates. Insbesondere darf eine lokale Namensprüfung keinen
+globalen Makrobefund schließen; der Input führt die tatsächlich auflösbaren
+IssueIDs ausdrücklich auf.
+
+Ein reiner Runtimewechsel kann abgeschlossene theoretische Einreichungen
+erhalten, wenn das SourceBundle bytegleich ist und die fachliche
+Projektbindung weiterhin passt. Der Quellenzeuge bindet diese Fachquellen;
+jedes Ergebnis benötigt zusätzlich seine unveränderte konkrete Rolle aus den
+beim Start geladenen Profilen. Ein Modell-/Reasoningwechsel einer anderen
+Rolle entwertet deshalb keine unveränderten Fachprüfungen. Ein Wechsel der
+eigenen Ergebnisrolle oder ihrer Fachinstruktionen bleibt gesperrt. Das beim
+Quellenzeugen gespeicherte Rollenlistenhash bleibt als damaliger Nachweis
+unverändert erhalten. Der Controller speichert diese Äquivalenz
+separat; ursprüngliche Inputs, Sourcehashes, Antworten und Kartenrevisionen
+werden nicht umgeschrieben. Unterbrochene aktive Versuche werden dadurch
+nicht wiederbelebt. Ein Review der Studio-Runtime selbst bleibt bei einer
+Runtimeänderung veraltet.
+
+Eine unabhängige Inhalts- oder Prüfleistungsrückgabe bindet den nächsten
+Auftrag gezielt an die aktuelle nachgewiesene Runtime-, Rollen- und
+Kartenfassung und beginnt eine frische Sitzung. Frühere Inputs und Outputs
+bleiben unverändert; die zurückgegebenen Revisionen bleiben Vorgänger.
+Eine bereits vorliegende Runtimeäquivalenz berechtigt nicht pauschal zur
+Wiederverwendung beliebiger gestarteter oder veralteter Versuche.
+
+Oberfläche und Controller werden gemeinsam aus einem geprüften Stand
+bereitgestellt. Neue UI-Aufrufe gegen noch fehlende alte Endpunkte ergeben
+keinen brauchbaren Zwischenstand. Nach dem kontrollierten Neustart müssen
+die tatsächlich verwendeten Karten-, Vorschlags-, Bild- und Nachweisrouten
+erfolgreich antworten, bevor die Aktualisierung als übernommen gilt.
+
+### Sichtbare Kartenstände und Bilder
+
+Die Übersicht beginnt mit laufenden Aufträgen, ihren Karten, dem konkreten
+Arbeitsziel und belegten Aktivitätszeiten. Danach folgen anstehende Arbeit
+und neue fachliche Ergebnisse. Setlinie und globale Laufsteuerung bleiben
+über kompakte Knöpfe beziehungsweise aufklappbare Details erreichbar;
+große Verwaltungsblöcke stehen nicht vor der eigentlichen Arbeit.
+
+**Oberfläche neu laden** lädt das gesamte Browserdokument einschließlich
+JavaScript und CSS erneut. Die automatische Aktualisierung der Arbeitsdaten
+ist davon getrennt. Ein bereits geöffnetes Dokument benötigt nach einer
+neuen UI-Veröffentlichung einmal einen vollständigen Reload, bevor dessen
+neuer Buttonhandler verfügbar ist.
+
+Nach einer unterbrochenen Live-Verbindung stellt der Client Sitzung und
+CSRF-Kennung erneut über den bestehenden Sitzungsendpunkt her und öffnet
+anschließend einen neuen Ereignisstream. Ein einzelner Wiederverbindungsweg
+staffelt fehlgeschlagene Versuche von einer bis höchstens 15 Sekunden zurück.
+Antworten und Leseanfragen der vorherigen Verbindung dürfen den neuen Stand
+nicht überschreiben. Bis zur bestätigten aktuellen Antwort bleibt die
+Anzeige als veraltet gekennzeichnet und Schreiben gesperrt. Unterbrochene
+Schreibbefehle werden dadurch nicht automatisch wiederholt.
+Verspätete Fehlerantworten eines alten Schreibbefehls dürfen eine inzwischen
+bestätigte neue Verbindung oder deren CSRF-Kennung nicht entwerten; der
+Ausgang des alten Befehls bleibt davon getrennt sichtbar.
+
+Beim Verlassen der Seite wird der Stream geschlossen; die Rückkehr aus dem
+mobilen Seitenzwischenspeicher eröffnet die Verbindung erneut. Eine nach
+einem Controllerneustart ungültige Sitzung erfordert damit keinen manuellen
+Reload des schon aktuellen Clients.
+
+Die Kartenübersicht trennt die importierten Vorentwürfe, aktuelle Vorschläge
+und ausdrücklich übernommene Setkarten. Eine Anzeige wie `0 von 60` zählt
+ausschließlich die übernommene Belegung des Setgerüsts. Sie darf vorhandene
+Vorentwürfe oder noch nicht übernommene Vorschläge nicht verbergen.
+
+Jede Kartenkachel zeigt den belegbaren Stand von Entwurf, Prüfung,
+experimenteller Umsetzung, Spieltests und Illustration. Ein eingereichtes
+Reviewergebnis, eine angenommene Prüfleistung, eine zurückgegebene Karte und
+eine ins Set übernommene Fassung sind verschiedene Zustände. Fehlende
+Nachweise bleiben offen. Wenige Pilotpartien heißen nicht Endtest oder
+Balancefreigabe. Gehören Nachweise zu einer früheren Fassung, wird dieser
+Bezug ausdrücklich angezeigt; sie werden einer neuen Revision nicht
+pauschal angerechnet.
+
+Der lokale Vertrag `netgrid.set-design-external-evidence.v2` zeigt native
+Engine- und KI-Prüfungen unabhängig von Partien. `games: null` bedeutet, dass
+noch keine gespielten Partien belegt sind. Ein abgeschlossener Spielnachweis
+benötigt positive Kandidatenspielzahlen sowie Quellenhash, Paarungen und
+Replayzahlen. Die gespeicherte Entwurfsrevision wird zusätzlich gegen die
+hashgebundene CardSpec geprüft: Definition-ID, Seite, Typ, gedruckter Header,
+DE/EN-Texte und `studio:<artifactId>:<artifactHash>`-Provenienz müssen passen.
+Die CardSpec muss ausdrücklich `publication.status: "active"` deklarieren;
+fehlende, deaktivierte oder nur redaktionell experimentelle Quellen belegen
+keine aktive Testsetumsetzung.
+Diese Prüfung liest belegbare AST-Literale; sie führt keine CardSpec oder
+Engine aus und ersetzt keinen ausgeführten Regeltest.
+
+Der ausführbare lokale Spieltestadapter ist
+`scripts/run-set-design-playtest.ts`. Sein Auftrag
+`netgrid.set-design-playtest-assignment.v2` hält jedes vollständige Deck
+einmal unter `decks`; Varianten verweisen mit `runnerDeckId` und
+`corpDeckId` darauf. Damit können Testkarten auf beiden Seiten geprüft und
+unveränderte Gegnerdecks geteilt werden. Fehlende, seitenfalsche, doppelte
+oder unbenutzte Deckbindungen werden abgelehnt. Jede Partie, jeder
+Actorinput und jeder Registryeintrag ist an die exakten Decksnapshots und
+den archivierten Quellstand gebunden. Der Bericht ordnet Paarung, Variante
+und beide Deck-IDs mit Hashes ausdrücklich zu. Tatsächliche Kartennutzung
+und bloße Deckanwesenheit bleiben getrennte Nachweise.
+
+Der Quellabschluss umfasst auch zur Laufzeit importierte Werkzeuge außerhalb
+der Paketwurzeln, insbesondere den nativen CardSpec-Hintbuilder
+`scripts/lib/card-spec-ai-hint-artifact-builder.ts` in den Standardroots.
+Ein Harness benennt seine zusätzlich ausgeführten Producer ausdrücklich als
+`requiredRuntimeFiles` bei `verifySourceManifest`. Die Prüfung verlangt deren
+exakte Pfade in den gehashten Manifestdateien und verwirft eine ausgelassene
+Quelle vor dem Start. Ein an sich gültiges Teilsnapshot-Inventar ersetzt
+diesen Nachweis nicht. Quelle, physisches Archiv, Assignment, Preflight und
+Startentry müssen nach einer Änderung gemeinsam neu gebunden werden;
+ursprüngliche fehlgeschlagene Belege bleiben getrennt erhalten.
+
+Illustrationen beginnen parallel, sobald Motiv und grobe Funktion tragfähig
+sind. Zahlen und kleinere Regeländerungen erfordern nicht automatisch ein
+neues Bild; eine wesentliche Motivänderung benötigt eine erneute Prüfung.
+Bildkandidaten erscheinen bei ihrer Karte mit Namen, DE/EN-Text,
+Motivbeschreibung, Bezugsfassung und Entwurfsstatus. Mehrere Kandidaten sind
+vergleichbar; eine endgültige Auswahl oder Assetfreigabe wird nicht erfunden.
+Illustration, Rahmen und gesetzter Text bleiben getrennte Quellen.
+
+Im Chat werden standardmäßig nur Bildstatus und Ergebnisse gemeldet.
+Bilder werden dort ausschließlich auf ausdrücklichen Wunsch angezeigt.
+Projektdateien und die Kartenansicht des Studios führen die Bilddarstellung.
+
+## Prüfungen
+
+Im eigenständigen Werkzeugverzeichnis:
+
+```powershell
+npm run typecheck
+npm test
+node --check web/app.js
+npm audit --omit=dev
+```
+
+Die Tests prüfen Persistenz, konkurrierende Controller, Claim-Fencing,
+Idempotenz, Eingaberevisionen, Abhängigkeiten, Wiederaufnahme,
+Reviewrückgaben, globale Setprüfung, Budgetgrenzen und die HTTP-
+Verwaltungsgrenze einschließlich unverändertem UTF-8.
+
+Ein echter SDK- und Firefox-Durchlauf ergänzt diese Prüfungen. Er ist
+Review-Evidence für das Studio und keine Balance- oder Spielevidence für
+die entworfenen Karten. Engine- und produktive KI-Gates sind erst bei
+entsprechenden Änderungen erforderlich.
+
+## Unabhängig freigegebener Arbeitsvorrat
+
+Ein größerer angenommener Slotbestand erhält ein dauerhaft gespeichertes
+Vorratsprogramm, sobald mindestens drei unabhängige freie Kartenpakete übrig
+sind. Bereits kanonische Karten und Ziele der laufenden normalen Planarbeit
+werden nicht erneut beansprucht. Der Koordinator prüft die ausdrücklich
+aufgezählten Zielpakete und festen Design-/Fachreviewtemplates; eine andere
+Rolle und Sitzung nimmt dieses konkrete Programm unabhängig an. Die
+Programmannahme ersetzt keine Karten-, Spiel- oder Balanceprüfung.
+
+Das Programm bindet Projekt, Setbrief, semantische Quellen, konkrete
+Gerüstrevision, Slothashes und Templatehash. Jedes Autorenpaket führt ein bis
+drei Karten derselben Seite und desselben technischen Typs. Mindestens drei
+Pakete beteiligen alle drei Designerperspektiven. Ein Quellen-/Slotwechsel
+invalidiert die alte Freigabe sichtbar; historische Inputs, Revisionen und
+Sitzungsbindungen werden nicht umgeschrieben.
+
+Der Controller füllt aus dem angenommenen Programm höchstens sechs offene
+Kartenpakete einschließlich bestehender Autorenarbeit. Jedes Paket erhält
+den Autorenauftrag und explizit abhängige Regel-/DEEN-, Namens- und
+theoretische Balanceprüfungen. Vergabe und Paketcursor werden atomar im
+bestehenden Store gespeichert. Neustart oder wiederholter Tick erzeugen
+keinen zweiten Zielclaim. Die endliche interne Auftragsreserve folgt den
+explizit freigegebenen Paketen einschließlich begrenzter Rückgaben; sie ist
+keine zusätzliche Tokenfreigabe und erweitert den Kartenpool nicht.
+
+Konkrete Autorenrückgaben haben Vorrang. Unabhängige Abnahmen werden vor neu
+bereiten Ideen erzeugt; Fachreviews stehen ebenfalls vor weiteren neuen
+Autorenjobs. Ein Paket gibt seinen Pufferplatz erst frei, wenn die
+Autorenleistung und alle drei Fachprüfungen unabhängig angenommen wurden
+und die Fachurteile jeweils `pass` lauten. Dies setzt noch keinen
+kanonischen Inhaltscommit voraus.
+
+Ein `revise` der Vorrats-Fachprüfung benötigt die ausdrückliche gebundene
+Inhaltsrückgabe `design_revision_returns` mit Revisions-, Hash- und
+Autoreninputbindung. Erst nach unabhängiger Annahme der Fachprüfungen wird
+diese Rückgabe protokolliert, der frühere pending Commit entfernt und
+dasselbe Autorenpaket priorisiert überarbeitet. Die Nachfolger prüfen die
+neuen Revisionshashes; ursprüngliche Inputs und Ergebnisse bleiben erhalten.
+`blocked` und `not_evaluated` sind sichtbare Nachweis-Holds, keine
+Autorenfehler oder positiven Paketabschlüsse. Andere freigegebene Pakete
+dürfen weiterarbeiten.
+
+Nach Beschaffung einer fehlenden Prüfgrundlage kann die Studioleitung genau
+die betroffene, unabhängig angenommene gezielte Fachprüfung über `retry`
+mit ausdrücklichem `leadReason` neu beauftragen. Der nächste Input bindet
+diese neue Quellenbegründung, den bisherigen Inputhash und den nächsten
+Versuch; eine frische Sitzung prüft die unveränderten Kartenfassungen.
+Originale, unabhängige Annahme, Eltern, Slots, Quellen und Rollen werden
+vorher erneut geprüft. Angenommene `pass`- oder `revise`-Ergebnisse sind über
+diesen Weg nicht wiederholbar. Es entstehen weder eine Autorenrückgabe noch
+eine automatische Wiederholung. Der Hold endet erst nach neuer tatsächlich
+angenommener Fachprüfung mit geeignetem Urteil.
+
+Eine wartende globale Setprüfung sperrt die übrigen freigegebenen
+Entwurfspakete nicht. Sie startet mit dem dann tatsächlich vollständig
+gebundenen Prüfstand, nachdem die unabhängige Paketarbeit abgeschlossen
+ist. Ein bereits gestarteter globaler Auftrag erhält keine nachträglich
+untergeschobenen Vorschläge: Sein Checkpoint wird regulär abgeschlossen;
+ein inzwischen angenommenes Vorratsprogramm startet danach im nächsten
+Arbeitsblock ohne erneute allgemeine Planungsrunde. Kanonische Inhalte
+werden weiterhin ausschließlich am kontrollierten gemeinsamen Checkpoint
+übernommen.
+
+Für Projektarbeitsblöcke besitzt der Projektplan den globalen Prüfauftrag;
+fehlt er im angenommenen Plan, legt der Controller genau einen gebundenen
+Projekt-Pflichtprüfer an. Der generische Makroreview manueller Runden wird
+in Projektläufen nicht zusätzlich erzeugt. Die Bereitschaft verlangt alle
+zugeteilten Fachprüfungen und Vorratspakete; der Claim bindet den aktuellen
+vollständigen kanonischen Bestand samt Vorschlägen und gezielter
+Fachreviewabdeckung, ohne sämtliche Vollberichte als neue Dependencies
+zu duplizieren. Vorhandene gültige Readerinputs bleiben unverändert.
+
+Ein bereits fehlgeschlagener ungeplanter Makro-Doppelauftrag wird nur beim
+ausdrücklichen Projektstart und nach Beweis des unabhängig angenommenen
+Plans, beider unveränderter Originalclaims und desselben vollständigen
+aktuellen Setstands als `PROJECT_REVIEW_SUPERSEDED` markiert. Der geplante
+Prüfer muss tatsächlich laufen oder sein Ergebnis vorgelegt haben.
+Originalfehler, Inputs und Outputs bleiben erhalten; es gibt weder eine
+Ergebnisannahme noch einen Retry dieses ersetzten Zweigs. Fehlende oder
+geänderte Belege sowie Fehler des tatsächlich geplanten Pflichtprüfers
+bleiben geschlossen gesperrt.

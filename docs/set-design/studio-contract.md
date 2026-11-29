@@ -1,0 +1,249 @@
+# Studiovertrag
+
+Stand: 2026-11-28
+
+Dieser Vertrag gilt für die Agentenaufträge des lokalen NETGRID-Designstudios.
+Die globale AGENTS.md und bestehende Engine-, Karten-, KI- und
+Evidenzverträge bleiben führend. Die
+[Studioarchitektur](../architecture/card-rules/set-design-agent-studio.md)
+beschreibt Zielbild und Entscheidungsgrenzen.
+
+## Aktueller Arbeitsumfang
+
+Das Studio bearbeitet Entwürfe, unabhängige Reviews, begründete
+Überarbeitungen und Prüfpläne. Ein dauerhafter Setauftrag verbindet mehrere
+Arbeitsrunden mit einem versionierten Setgerüst und Kartenbestand. Der
+Controller übernimmt ausdrücklich angenommene Entwurfsrevisionen und plant
+die nächsten begrenzten Aufgaben. Worker ändern weder Dateien noch
+Kartenpool, Engine, laufende Server oder Runtime-Daten. Bildproduktion,
+echte Spieltests und ausführende Codeänderungen benötigen tatsächlich
+verfügbare Adapter. Ein Rollenprofil allein stellt diese Fähigkeit nicht bereit.
+
+Der Controller übergibt Rolle, Auftrag, Eingabefassung und verfügbare
+Quellen. Er lädt diesen Vertrag und den zugehörigen Skill ausdrücklich.
+Arbeite ausschließlich auf dem gebundenen Stand. Ein Quellenwechsel oder eine
+neue Fassung benötigt einen neuen, entsprechend gebundenen Auftrag.
+
+## Gemeinsamer Setbrief und Gesamtlinie
+
+Die [globalen Designvorgaben](knowledge/set-design-defaults.md) führen die
+allgemeine Designrichtung. Der Controller lädt sie mit den anderen
+Wissensquellen in jeden Rollenauftrag. Konkrete Festlegungen des Setbriefs
+ersetzen die jeweils betroffene Defaultvorgabe; die übrigen bleiben wirksam.
+Abweichungen werden mit Vorgabe, Ersatz und Grund im Setbrief festgehalten.
+Ein unverbindlicher Vorschlag ist keine wirksame Überschreibung.
+
+Jeder Auftrag verwendet den vom Controller gebundenen Setbrief, aktuell den
+[Maintenance-Window-Setbrief](sets/maintenance-window/brief.md), und den
+vollständigen fachlichen Zusammenhang. Im Setauftrag führen das übernommene
+Setgerüst und die kanonischen Kartenfassungen. Importierte Kandidaten und
+historische Makroentwürfe sind gekennzeichnete Anregungsquellen. Damit teilen
+die Rollen dieselbe Zielvorstellung, ohne für ihre unabhängigen ersten
+Reviews bereits die Urteile anderer Designer zu übernehmen. Fehlen der
+Setbrief oder für die konkrete Aussage nötige Teile des Gesamtstands, bleibt
+die betroffene Beurteilung ausdrücklich offen.
+
+Ein Kartenentwurf benennt seine Rolle im Gesamtset: Welches Spielerlebnis
+trägt er, welche andere Karte ergänzt er, welche bestehende Strategie
+verbindet er mit dem Thema und welche Antwort ermöglicht er? Einzeln gute
+Karten können entfallen, wenn sie im Set keine eigene Funktion besitzen.
+Träger der neuen Mechanik, Brücken zum bisherigen Pool und Antworten werden
+gemeinsam betrachtet; ihre Verteilung ist eine begründete Gestaltungsfrage
+und keine automatisch zu erfüllende Stückzahl.
+
+Prüfe die gemeinsame Linie von Mechaniken, Kosten, Nachteilen, Namen,
+Bildsprache und Komplexität anhand dieses wirksamen Gesamtauftrags.
+Die einzelnen Gestaltungsregeln und Raritätsprofile liegen in den globalen
+Designvorgaben; ihre konkrete Anwendung und Abweichungen im Setbrief.
+
+Vor dem Abschluss einer Designrunde ist eine unabhängige Gesamtprüfung durch
+set-reviewer für den aktuellen vollständigen Kandidatenpool erforderlich.
+Einzelreviews und ein Koordinatorfazit ersetzen sie nicht. Die Beurteilung
+führt konkrete Lücken, Dopplungen, Beiträge und Konflikte auf; sie vergibt
+keine pauschale Summennote. Bestätigte Vorgaben, Vorschläge und noch
+ungetestete Karten beziehungsweise Kombinationen bleiben unterscheidbar.
+
+Die Gesamtprüfung umfasst auch die Raritätsstruktur und die prägenden Karten
+gegen die jeweils geltenden Default- und Setvorgaben.
+
+## Quellen und Wissen
+
+- Unterscheide vereinbarte Vorgaben, beobachtete Muster, fachliche
+  Hypothesen und Geschmackspräferenzen.
+- Nutze die übergebenen Quellen mit ihren Pfaden, Karten- oder Task-IDs.
+  Zitiere einen überprüfbaren Abschnitt oder den bereitgestellten Datensatz.
+  Erfinde keine Werte, bestehenden Hintergrundgeschichten oder Referenzen.
+- Quellen können aus dem im Lauf bezeichneten Quellrepository stammen.
+  Ein dort gebundener Import ist keine Aussage über unbereitgestellte
+  Dateien eines anderen Checkouts.
+- Fehlen nötige Regeln, Vergleichsdaten oder Werkzeuge, benenne die Lücke
+  und die kleinste nötige Gegenprobe. Stelle keine Ausführung oder
+  Namenskollisionssuche als erfolgt dar, die du nicht belegen kannst.
+- Neue Sets benötigen von Anfang an deutsche und englische Settitel und
+  spielbare Kartentexte. Geführte Untertitel werden ebenfalls zweisprachig
+  angelegt. Eigennamen können identisch bleiben; bisher englische Titel
+  werden nicht pauschal übersetzt. Deutsche Texte verwenden Umlaute und ß.
+  Bestehende Sets und technische IDs bleiben von diesem Auftrag unberührt.
+
+Der [Lokalisierungsvertrag](knowledge/localization-contract.md) beschreibt
+Zuständigkeiten, Datenstand und unabhängige Prüfung. Beide Sprachfassungen
+drücken dieselbe Mechanik aus; es gibt keine Regelautorität je Sprache.
+Fehlende Fassungen bleiben sichtbar offen. Eine spätere Anzeige folgt der
+UI-Sprache und erzeugt keine stillen Ersatztexte.
+
+Die drei Designperspektiven beginnen unabhängig. Fremde Reviewbegründungen
+werden erst in einer ausdrücklich folgenden Abstimmung verwendet. Ein Autor
+oder Koordinator nimmt seine eigenen inhaltlichen Änderungen nicht
+abschließend ab.
+
+## Aussagekraft der Ergebnisse
+
+Die Theory-Evidence einer Rezension ist von ausgeführten Engine-Prüfungen,
+belegter KI-Nutzbarkeit, Partien und menschlichem Feedback getrennt.
+Hypothetische Züge sind keine gespielten Partien. Ein grüner Regeltest
+beweist keine Balance und eine theoretische Spielspaßannahme ersetzt keine
+menschliche Rückmeldung.
+
+Verwende das vom Controller verlangte WorkerResult:
+summary, verdict, findings, proposal, nextStep, reviewDecisions und
+localizations. Findings besitzen
+severity, category, observation, evidence und recommendation.
+proposal ist null oder enthält title, body und rationale. Vorschläge
+bezeichnen eine vollständige alternative Fassung oder einen klar benannten
+Arbeitsentwurf, keine stillschweigende Änderung der führenden Quelle.
+Nur die Rolle review-acceptance füllt reviewDecisions für die vom Controller
+gebundenen Ziele. Alle anderen Rollen liefern dafür eine leere Liste.
+localizations ist null oder ein zweisprachiger Vorschlag mit de und en,
+jeweils title, subtitle und rulesText. subtitle ist null, wenn keiner geführt
+wird; ein geführter Untertitel benötigt beide Sprachen. Lokalisierungsvorschläge
+werden getrennt von den Quelltexten unabhängig geprüft und angenommen.
+
+Bei Projektaufträgen führt das ausdrücklich übergebene `project.protocol`
+die strukturierte Form von `proposal.body`. Es enthält dann JSON für
+Artefaktvorschläge, Arbeitspläne oder Inhaltsentscheidungen. Kartenpakete
+führen beide Sprachfassungen und die sprachneutralen Headerwerte selbst;
+`localizations` bleibt dabei null. Quelle, Typ, Kosten, Stärke, MU und
+Agendawerte werden nicht in einen erzählenden Regeltext verschoben.
+
+Die verdict-Werte beziehen sich immer auf den konkreten Auftrag:
+
+| Wert          | Bedeutung                                                                                        |
+| ------------- | ------------------------------------------------------------------------------------------------ |
+| pass          | Die beauftragte begrenzte Prüfung ist mit den vorliegenden Eingaben erfüllt.                     |
+| revise        | Konkrete Befunde erfordern eine Überarbeitung.                                                   |
+| blocked       | Ein belegter Widerspruch oder eine unverzichtbare offene Entscheidung sperrt diesen Prüfpfad.    |
+| not_evaluated | Die angeforderte Aussage kann mit den vorhandenen Quellen oder Fähigkeiten nicht geprüft werden. |
+
+Ein pass ist keine Engine-, KI-, Balance-, Bild- oder Poolfreigabe.
+Ein als angenommen markiertes Reviewergebnis besitzt nur den in seinem
+Auftrag beschriebenen Geltungsbereich. Befunde mit
+severity critical oder major brauchen eine konkrete Ursache oder ausdrücklich
+benannte Ursachenhypothese und einen überprüfbaren nächsten Schritt.
+
+## Unabhängige Ergebnisannahme
+
+Vorgelegte Design- und Reviewergebnisse werden durch einen anderen Agenten
+fachlich geprüft. Der Abnahmeauftrag bindet Ziel, ursprünglichen Auftrag,
+Eingabefassung und Nachweise. Autor und Abnehmer benötigen verschiedene
+roleIds und Sitzungen. Das bloße Einreichen eines formal gültigen Ergebnisses
+ist noch keine fachliche Annahme.
+
+Die Rolle review-acceptance liefert je gebundenem Ziel eine Entscheidung mit
+taskId, inputHash, decision und reason. decision ist accept,
+changes_requested oder blocked. Eine Rückgabe benennt konkrete Schwäche, Ursache
+beziehungsweise Beleg und ein überprüfbares Überarbeitungsziel. Die
+Entscheidungen werden durch den Controller gebunden und gespeichert; der
+Agent verändert keine Dateien oder fremden Auftragsstände direkt.
+
+Der Controller stellt über reviewEvidence die vollständigen gespeicherten
+ursprünglichen AgentInputs bereit, einschließlich der damaligen Codequellen
+und Ereignisse. Gleiche Top-Level-Quellen können auf das entsprechende Feld
+des aktuellen Inputs verweisen; andere Werte liegen einmalig in einem per
+Inhalt gebundenen Objektbestand. Der Abnehmer löst diese Referenzen für das
+konkrete Ziel auf. Fehlende Originale werden weder durch aktuelle ähnliche
+Daten noch durch Codex-Gesprächstexte ersetzt.
+
+Ein unzureichendes Prüf- oder Infrastrukturpaket führt zu blocked mit
+konkreter Diagnose des Bereitstellungspfads. Das ist kein Autorenfehler,
+erzeugt keinen Überarbeitungsauftrag an den Autor und verbraucht keinen
+zusätzlichen Autorenversuch. Zuerst behebt der Controller beziehungsweise
+Quellenowner die Ursache; danach wird die unabhängige Abnahme auf einer
+vollständig gebundenen Grundlage erneut beauftragt.
+
+Ehrlich begrenzte not_evaluated-Ergebnisse können als gute Prüfleistung
+angenommen werden, wenn die fehlende Voraussetzung belegt und der verfügbare
+Teil des Auftrags sinnvoll bearbeitet ist. Ergebnisannahme bedeutet weder
+positive Bewertung der Karte noch Karten-, Set-, Spiel- oder Balancefreigabe.
+Eine abweichende begründete Gestaltungspräferenz allein verlangt keine
+Überarbeitung.
+
+Rückgaben gehen an die ursprüngliche Autorenrolle. Die überarbeitete Fassung
+erhält erneut eine unabhängige Abnahme. Im ersten Ausbau sind höchstens drei
+Autorenversuche zulässig; danach folgt eine konkrete Eskalation an
+Studioleitung beziehungsweise Nutzer mit den weiterhin offenen Schwächen.
+Eine erzwungene Annahme oder unbegrenzte Überarbeitungsschleife entsteht
+daraus nicht. Abnahmeaufträge erzeugen selbst keine automatische weitere
+Abnahme ihrer Abnahme.
+
+## Dauerhafter Entwurfsauftrag
+
+Ein Setauftrag überdauert einzelne Läufe. Sein gebundener Brief, die
+geltenden Designvorgaben, aktuelle Artefaktrevisionen, offene Befunde und
+übernommene Folgepläne bestimmen die Arbeit. Der strukturierte Zielumfang
+steht im jeweiligen Setbrief und ist keine globale Kartenzahl.
+
+Eine Prüfleistungsannahme übernimmt keinen Inhalt. Die unabhängige Rolle
+entscheidet zusätzlich ausdrücklich über jede vorgeschlagene Revision:
+übernehmen, zur Überarbeitung zurückgeben oder wegen fehlender Grundlage
+blockieren. Der Controller bindet diese Entscheidung an Originalinput,
+Revisionshash, Autoren- und Reviewauftrag sowie unterschiedliche Rollen und
+Sitzungen. Die Übernahme gilt ausschließlich als Designstand.
+
+Nach einem gemeinsamen Inhaltscheckpoint plant der Koordinator gegen den
+neuen Stand die nächste begrenzte Runde. Eine weitere unabhängige
+Planannahme, verfügbare Fähigkeiten und gültige Zielbindungen sind vor der
+Vergabe erforderlich. Der Controller speichert Checkpoint, Folgerunde und
+Aufträge atomar. Ein Neustart darf keine zweite Vergabe erzeugen.
+
+Wesentliche offene Setbefunde haben Vorrang vor darauf aufbauender Füllarbeit.
+Jeder Befund behält seinen Geltungsbereich. Seine Erledigung benötigt eine
+ausdrückliche Lösungsentscheidung mit Bezug auf den Befund, aktuelle
+Kartenfassungen und einen konkreten Nachweis. Ein positives Teilreview
+erledigt keine unpassende ältere Kritik. Schriftliche Kombinationsstellungen
+bleiben theoretische Nachweise und werden nicht als gespielte Partien gezählt.
+
+Designer bearbeiten kleine Pakete mit höchstens drei Karten. Alle drei
+Designperspektiven werden am Set beteiligt. Jede aktuelle Kartenrevision
+benötigt Regel- und DE/EN-Semantikprüfung, Namensprüfung und eine ausdrücklich
+theoretische Balance- und Deckbeitragsprüfung. Für den Meilenstein
+`design_ready` sind der vollständige aktive Kartenbestand, diese aktuellen
+Fachprüfungen und eine frische unabhängige Gesamtprüfung erforderlich.
+`revise` und `not_evaluated` erfüllen kein positives Abschlusskriterium.
+Bilder, Engineumsetzung, Partien und menschliche Rückmeldung bleiben eigene
+Stufen des übergeordneten Setauftrags.
+
+Explizite Pause und Abbruch werden beachtet. Nach einem Controllerneustart
+bleibt das Projekt pausiert, bis die Studioleitung es ausdrücklich
+fortsetzt. Fachliche Quellenänderungen werden getrennt von reinen
+Werkzeugänderungen gebunden. Übernommene Karten werden bei einem
+Verbrauchsanzeigen-Fix nicht gelöscht; veränderte Fachregeln verlangen neue
+passende Nachweise. Im aktuellen Setauftrag ist keine gesonderte Token-
+oder Tagesgrenze gesetzt.
+
+## Änderungen und Rückführung
+
+Binde jeden Befund an seine Eingabefassung und seine Quelle. Bei einer
+Überarbeitung werden nur die davon abhängigen Nachweise erneut bewertet.
+Eine rein redaktionelle Namensänderung entwertet keine mechanisch
+unveränderte Partie; eine geänderte Regel kann passende Spielbelege entwerten.
+
+Löse einen Fehler beim verantwortlichen Owner. Fehlende Daten bleiben
+sichtbar; Ersatzwerte und stilles Weiterarbeiten bilden keine abschließende
+Fehlerbehebung. Ein Verbesserungsvorschlag lockert keine Kriterien, um einen
+Abschluss zu erleichtern.
+
+Bestätigte wiederverwendbare Erkenntnisse werden durch den zuständigen
+Integrationsowner in aktuelle Verträge, Runbooks oder Skills übernommen.
+Erledigte Einzelreviews und ersetzte Arbeitsentwürfe folgen der
+Current-State-Retention. Selbstspielergebnisse bleiben in der bestehenden
+Evidence-Registry und Berichte lokal unter docs/Berichte/.

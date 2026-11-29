@@ -1,4 +1,5 @@
 import type { CardDefinitionId, CardInstanceId } from "@netgrid/shared";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
 import type { CardImplementationRuntimeDependencies } from "../../ability-engine/card-implementation-runtime";
 import {
   createCounterLifecycleCardImplementationRuntimeDeps,
@@ -50,6 +51,7 @@ export function createGameCardImplementationRuntimeDeps(
   assertRequiredHostGroups(host);
 
   return {
+    corpGeneralCreditAvailability,
     definitionFor: host.cards.definitionFor,
     effectiveIceRunSubroutines: host.run.effectiveIceRunSubroutines,
     mustInstance: host.cards.mustInstance,
@@ -198,6 +200,8 @@ export function createGameCardImplementationRuntimeDeps(
     },
     rezInstalledIceWithLifecycleCounters:
       host.callbacks.rezInstalledIceWithLifecycleCounters,
+    rezInstalledIceWithCreditReduction:
+      host.callbacks.rezInstalledIceWithCreditReduction,
     replaceFortCardsFromHq: host.callbacks.replaceFortCardsFromHq,
     doubleChosenIceStrengthUntilEndOfTurn:
       host.callbacks.doubleChosenIceStrengthUntilEndOfTurn,

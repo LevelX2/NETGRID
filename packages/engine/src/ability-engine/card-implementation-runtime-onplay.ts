@@ -12,6 +12,7 @@ import type { CardImplementationRuntimeDependencies } from "./card-implementatio
 import { assertOnPlayCardImplementationAbilityCanResolve } from "./card-implementation-runtime-legality";
 import { printedCostOnPlayImplementation } from "./card-implementation-runtime-shared";
 import { onPlayAbilityBindingForDefinition } from "./card-capability-binding";
+import { selectedOnPlayTagRemovalAmount } from "./card-implementation-tag-selection";
 
 /**
  * Resolves a printed-cost on-play CardImplementation ability after the host has
@@ -329,7 +330,13 @@ export function executeOnPlayCardImplementationAbility(
       addHostedCredits: (sourceCardId, amount) =>
         deps.addHostedCredits(state, sourceCardId, amount),
       removeRunnerTags: (mode, amount) =>
-        deps.removeRunnerTags(state, mode, amount),
+        mode === "up_to_amount"
+          ? deps.removeRunnerTags(
+              state,
+              "amount",
+              selectedOnPlayTagRemovalAmount(state, legalAction, amount),
+            )
+          : deps.removeRunnerTags(state, mode, amount),
       avoidNextTag: (amount) => deps.avoidNextTag(state, amount),
       returnSourceToGripIfPaid: (sourceCardId, amount) =>
         deps.returnSourceToGripIfPaid(state, legalAction, sourceCardId, amount),
@@ -365,6 +372,13 @@ export function executeOnPlayCardImplementationAbility(
           cardId,
           definition.id,
           input,
+        ),
+      rezInstalledIceWithCreditReduction: (reduction) =>
+        deps.rezInstalledIceWithCreditReduction(
+          state,
+          legalAction,
+          cardId,
+          reduction,
         ),
       replaceFortCardsFromHq: () =>
         deps.replaceFortCardsFromHq(state, legalAction, cardId, definition.id),

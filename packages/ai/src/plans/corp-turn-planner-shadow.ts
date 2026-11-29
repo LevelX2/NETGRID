@@ -2568,7 +2568,9 @@ function planBoundCorpDefenseChoices(
       ((s.phase === "resolve_program_trash" &&
         s.choiceResolution?.kind === "program_trash") ||
         (s.phase === "resolve_hardware_trash" &&
-          s.choiceResolution?.kind === "trace_hardware_trash")) &&
+          s.choiceResolution?.kind === "trace_hardware_trash") ||
+        (s.phase === "resolve_archives_root_rez" &&
+          s.choiceResolution?.kind === "archives_root_rez")) &&
       Array.isArray(s.actionIds) &&
       s.actionIds.length === 1 &&
       s.actionIds[0] === action.actionId,

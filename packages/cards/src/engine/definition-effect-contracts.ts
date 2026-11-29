@@ -14,11 +14,22 @@ import type {
 } from "@netgrid/shared";
 import type { CardSubroutineImplementation } from "./definition-core-contracts";
 
+/** The owning activation pays its action; ordinary installation and rez costs remain due. */
+export type InstallCorpRootFromFaceupArchivesEffectImplementation = {
+  kind: "install_corp_root_from_faceup_archives";
+  allowedTypes: readonly ["asset", "upgrade"];
+  installPayment: "normal";
+  optionalRez: "normal";
+  visibility: "private_to_side";
+};
+
 export type CardEffectImplementation =
+  | InstallCorpRootFromFaceupArchivesEffectImplementation
   | GainCreditsEffectImplementation
   | GainCreditsForRunnerTrashHistoryEffectImplementation
   | AddBadPublicityEffectImplementation
   | AddBadPublicityFromFrameUpHistoryEffectImplementation
+  | FinishTraceUnsuccessfullyEffectImplementation
   | CancelSuccessfulTraceEffectImplementation
   | AddBadPublicityIfCancelledTraceHasNonTagEffectImplementation
   | DrawCardsEffectImplementation
@@ -90,8 +101,10 @@ export type CardEffectImplementation =
   | CopySameFortIceSubroutineForRunEffectImplementation
   | TrashOwnRezzedIceForCreditsEffectImplementation
   | FreeRezInstalledIceWithCountersEffectImplementation
+  | RezInstalledIceWithCreditReductionEffectImplementation
   | ReplaceFortCardsFromHqEffectImplementation
-  | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation;
+  | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
+  | AddCurrentEncounterIceStrengthEffectImplementation;
 
 export type GainCreditsEffectImplementation = {
   kind: "gain_credits";
@@ -119,6 +132,14 @@ export type AddBadPublicityFromFrameUpHistoryEffectImplementation = {
   kind: "add_bad_publicity_from_frame_up_history";
   baseAmount: 1;
   additionalAmount: 1;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+/** Final unsuccessful result in the dedicated pre-payment begin window.
+ * Only this named automatic-result family is explicitly overridden. */
+export type FinishTraceUnsuccessfullyEffectImplementation = {
+  kind: "finish_trace_unsuccessfully";
+  priorityOver: "trace_attempts_auto_success_add_tag";
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
@@ -324,6 +345,13 @@ export type FreeRezInstalledIceWithCountersEffectImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
+export type RezInstalledIceWithCreditReductionEffectImplementation = {
+  kind: "rez_installed_ice_with_credit_reduction";
+  target: "chosen_own_unrezzed_installed_ice";
+  reduction: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
 export type ReplaceFortCardsFromHqEffectImplementation = {
   kind: "replace_source_fort_cards_from_hq";
   include: "root";
@@ -336,6 +364,14 @@ export type DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation = {
   kind: "double_chosen_ice_strength_until_end_of_turn";
   target: "chosen_installed_ice";
   maxStrength: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+export type AddCurrentEncounterIceStrengthEffectImplementation = {
+  kind: "add_current_encounter_ice_strength";
+  target: "encountered_ice_on_source_fort";
+  amount: number;
+  expires: "encounter_end";
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

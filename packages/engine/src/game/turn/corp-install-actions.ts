@@ -18,7 +18,11 @@ import {
 } from "../view/card-view";
 import { guaranteedNextCorpTurnFlexibleClicks } from "../view/visible-corp-score-continuation-quote";
 import { buildLegalAction } from "./action-builders";
-import { visibleCorpIcePostInstallRunQuote } from "../view/visible-post-rez-run-quote";
+import {
+  visibleCorpIcePostInstallRunQuote,
+  visibleCorpIcePostInstallFortRunQuote,
+  visibleCorpIcePostInstallSourceRezBranchesQuote,
+} from "../view/visible-post-rez-run-quote";
 import { projectGlobalRootSupportRezAfterInstall } from "../payment/root-support-post-install-rez-quote";
 
 export type CorpInstallServerRef = Pick<CorpServer, "id" | "label">;
@@ -54,7 +58,7 @@ export function buildCorpNewRemoteIceInstallAction(
         rezProjection.projectedServerId,
       )
     : undefined;
-  return buildLegalAction(
+  const action = buildLegalAction(
     state,
     "corp",
     "install_card",
@@ -75,6 +79,7 @@ export function buildCorpNewRemoteIceInstallAction(
         : {}),
     },
   );
+  return withIcePostInstallFortQuote(state, action);
 }
 
 export function buildCorpServerIceInstallAction(
@@ -96,7 +101,7 @@ export function buildCorpServerIceInstallAction(
         rezProjection.projectedServerId,
       )
     : undefined;
-  return buildLegalAction(
+  const action = buildLegalAction(
     state,
     "corp",
     "install_card",
@@ -133,6 +138,40 @@ export function buildCorpServerIceInstallAction(
         : {}),
     },
   );
+  return withIcePostInstallFortQuote(state, action);
+}
+
+function withIcePostInstallFortQuote(
+  state: GameState,
+  action: LegalAction,
+): LegalAction {
+  const quote = visibleCorpIcePostInstallFortRunQuote(state, action);
+  const sourceBranches = visibleCorpIcePostInstallSourceRezBranchesQuote(
+    state,
+    action,
+  );
+  const existingIce = quote?.iceOrder.filter((id) => id !== quote.cardId);
+  const domain = existingIce?.every(
+    (id) => state.cardInstances[id]?.rezzed === true,
+  )
+    ? ("single_source_rez" as const)
+    : ("joint_rez_composition" as const);
+  return quote
+    ? {
+        ...action,
+        payload: {
+          ...action.payload,
+          postInstallRezQuoteDomain: domain,
+          postInstallFortRunQuoteJson: JSON.stringify(quote),
+          ...(sourceBranches
+            ? {
+                postInstallSourceRezBranchesQuoteJson:
+                  JSON.stringify(sourceBranches),
+              }
+            : {}),
+        },
+      }
+    : action;
 }
 
 export function buildCorpNewRemoteRootInstallAction(

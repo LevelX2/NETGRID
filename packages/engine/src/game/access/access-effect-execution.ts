@@ -105,6 +105,7 @@ export function installedAccessActivationMet(
   effect: CardAccessEffectImplementation,
   accessZone: CardAccessZone,
 ): boolean {
+  if (host.cards.mustInstance(cardId).maintenance) return false;
   if (accessZone !== "installed") return true;
   const definition = host.cards.definitionFor(cardId);
   const rezzed = host.cards.mustInstance(cardId).rezzed === true;

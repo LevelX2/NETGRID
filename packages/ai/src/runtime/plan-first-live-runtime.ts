@@ -31,6 +31,8 @@ import type { ActionSemanticCandidate } from "../action-semantic-candidate-types
 import { buildActionCardSemanticProfilesByDefinitionId } from "../actions/action-card-semantic-profiles";
 import { projectRunnerEncounterCashCost } from "../actions/runner-encounter-cost-projection";
 import { buildCorpAmbushPlanSignals } from "../corp/ambush/corp-ambush-plan-signals";
+import { maintenancePreparationSignal } from "../corp/defense/maintenance-preparation";
+import { maintenanceReceiverSupports } from "../corp/defense/maintenance-current-head";
 import { corpAvailableRemoteRezCredits } from "../corp/defense/corp-defense-remote-rez-budget";
 import { resolvePlanBoundCorpDelayedSuccessChoice } from "../corp/defense/defense-choice-continuation";
 import { corpClassicDeflectorDefenseChoiceSignal } from "../corp/defense/defense-choice-signals";
@@ -40,7 +42,10 @@ import {
   buildCorpDefenseProtectionSignals,
   prepareCorpDefenseDiscovery,
 } from "../corp/defense/defense-discovery";
-import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS, corpDefenseSignalOwnsAction } from "../corp/defense/defense-discovery-support";
+import {
+  CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+  corpDefenseSignalOwnsAction,
+} from "../corp/defense/defense-discovery-support";
 import { corpDefensiveUpgradePlacement } from "../corp/defense/defense-install-discovery";
 import {
   bindSelectedCorpDefenseDrawAttempt,
@@ -359,6 +364,7 @@ import {
 } from "../runner/run-window/run-window-start-continuation";
 import {
   resolvePlanBoundRunnerTraceBaseLinkChoice,
+  resolvePlanBoundRunnerTraceStartFailureChoice,
   resolvePlanBoundRunnerTraceSuccessCancelChoice,
 } from "../runner/run-window/run-window-trace-continuation";
 import {
@@ -620,6 +626,10 @@ export function choosePlanFirstLiveAction(
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
+      resolvePlanBoundRunnerTraceStartFailureChoice(
+        schedulerContext,
+        previous,
+      ) ??
       resolvePlanBoundRunnerTraceBaseLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceSuccessCancelChoice(
         schedulerContext,
@@ -1687,10 +1697,12 @@ export function runnerActionDispositions(
         coverageGaps: domain.coverageGaps,
         developments: cardDevelopmentAdmissions.flatMap(({ development }) =>
           typeof development.definitionId === "number"
-            ? [{
-                definitionId: development.definitionId,
-                assignedDomainPlanIds: development.assignedDomainPlanIds,
-              }]
+            ? [
+                {
+                  definitionId: development.definitionId,
+                  assignedDomainPlanIds: development.assignedDomainPlanIds,
+                },
+              ]
             : [],
         ),
       },
@@ -3040,9 +3052,7 @@ function prepareRunnerDomain(
                 : [];
             })
         : [];
-    function centralAndDefense(
-      currentGaps: RunnerPlanDomain["coverageGaps"],
-    ) {
+    function centralAndDefense(currentGaps: RunnerPlanDomain["coverageGaps"]) {
       const baseCentralPressure = buildRunnerCentralPressureSignals({
         input,
         candidates,
@@ -3837,7 +3847,7 @@ function buildCorpDomain(
     ambushes,
     availableRemoteRezCredits: corpAvailableRemoteRezCredits(input),
   });
-  const { defenseNeeds } = buildCorpDefenseNeeds({
+  let { defenseNeeds } = buildCorpDefenseNeeds({
     input,
     terminalRezReserveSignals,
     candidates,
@@ -3885,12 +3895,37 @@ function buildCorpDomain(
     deferredLastClickScoreProject,
   });
   const virusPressure = buildCorpVirusPressureSignals(input);
+  // Recipient support must be an existing current route from the complete
+  // ordinary domains, never another Maintenance head witnessing itself.
+  const receiverSupports = maintenanceReceiverSupports(input, {
+    defenseNeeds,
+    economyNeeds,
+  });
+  defenseNeeds = [
+    ...defenseNeeds,
+    ...candidates.flatMap((candidate) => {
+      const signal = maintenancePreparationSignal(
+        input,
+        candidate,
+        scoreProjects,
+        centralDefenseAllocation,
+        receiverSupports,
+      );
+      return signal ? [signal] : [];
+    }),
+  ];
   const defenseManagedActionIds = new Set([
     ...corpDefenseActionDispositions(
       {
         input,
         actionCandidates: candidates,
         turnKey: currentTurnKey,
+        domain: {
+          scoreProjects,
+          defenseNeeds,
+          economyNeeds,
+          centralDefenseAllocation,
+        },
       },
       defenseNeeds,
       centralDefenseAllocation,
@@ -4060,7 +4095,9 @@ function resolveEngineWindow(
     ) ||
     context.input.playerView.pendingChoice?.source.startsWith(
       "trace_success.hardware_wrecker:",
-    )
+    ) ||
+    context.input.playerView.pendingChoice?.source ===
+      "corp.archives_root_install_rez"
   ) {
     return undefined;
   }
@@ -4405,9 +4442,10 @@ function decisionFromScheduler(
     const candidateTargets = semanticCandidate
       ? candidateTargetIds(semanticCandidate)
       : [];
-    const sourceDefinitionTargetId = semanticCandidate?.sourceDefinitionId !== undefined
-      ? String(semanticCandidate.sourceDefinitionId)
-      : undefined;
+    const sourceDefinitionTargetId =
+      semanticCandidate?.sourceDefinitionId !== undefined
+        ? String(semanticCandidate.sourceDefinitionId)
+        : undefined;
     const relatedResidentPlans = (result.portfolio?.instances ?? []).filter(
       (instance) =>
         instance.instanceId !== planId &&

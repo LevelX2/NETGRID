@@ -13,6 +13,7 @@ import {
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import { visibleInstalledCard } from "../../runtime/visible-action-facts";
 import { corpHandDispositionScore } from "../hand-management/hand-disposition-score";
+import { corpScoreDrawBinding } from "./score-draw-choice";
 export function bindSelectedCorpScoreChoiceContinuation(
   input: AiDecisionInput,
   result: PlanSchedulerResult,
@@ -62,6 +63,7 @@ export function bindSelectedCorpScoreChoiceContinuation(
           freeRezChoiceBinding?: unknown;
           iceMarkChoiceBinding?: unknown;
           hqAgendaShuffleChoiceBinding?: unknown;
+          scoreDrawChoiceBinding?: unknown;
         };
       }
     | undefined;
@@ -174,11 +176,17 @@ export function bindSelectedCorpScoreChoiceContinuation(
         discardKeepScore,
       })
     : undefined;
+  const scoreDrawChoiceBinding =
+    continuationFamily === "corp_scored_agenda_on_score" &&
+    moduleState.signal?.terminalScore !== true
+      ? corpScoreDrawBinding(input, sourceDefinitionId)
+      : undefined;
   moduleState.choiceContinuation = {
     family: continuationFamily,
     selectedActionId: result.route.head.actionId,
     selectedAtStateVersion: input.playerView.stateVersion,
     targetCardId,
+    ...(scoreDrawChoiceBinding ? { scoreDrawChoiceBinding } : {}),
     ...(moveBinding?.kind === "move_advancement"
       ? {
           sourceCardId: moveBinding.sourceCardId,

@@ -21,6 +21,7 @@ export type OnPlayCardAbilityCostImplementation =
     };
 
 export type CardConditionImplementation =
+  | { kind: "corp_general_credits_at_most"; amount: number }
   | { kind: "runner_is_tagged" }
   | { kind: "runner_tags_at_least"; amount: number }
   | { kind: "source_has_hosted_credits" }
@@ -90,7 +91,7 @@ export type CardAbilityCostImplementation =
     }
   | {
       kind: "source_counter";
-      counterType: Extract<CounterType, "boon" | "remap">;
+      counterType: Extract<CounterType, "boon" | "remap" | "rebuild">;
       amount: number;
       source: "source";
     }

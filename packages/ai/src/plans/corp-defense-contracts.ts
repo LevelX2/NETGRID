@@ -17,7 +17,9 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   phase:
     | "install_ice"
     | "install_defense_support"
+    | "prepare_access_protection"
     | "resolve_install_targets"
+    | "resolve_archives_root_rez"
     | "resolve_run_redirect"
     | "resolve_rez_or_trash"
     | "resolve_program_trash"
@@ -80,6 +82,14 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   }>;
   choiceResolution?:
     | {
+        kind: "archives_root_rez";
+        choiceId: string;
+        choiceSource: string;
+        sourceStateVersion: number;
+        selectedOptionId: string;
+        targetCardInstanceId: string;
+      }
+    | {
         kind: "rez_or_trash_ice";
         choiceId: string;
         choiceSource: string;
@@ -132,7 +142,12 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         runId: RunId;
         originalServerId: string;
         selectedOptionId: string;
-        target?: { sourceCardInstanceId: string; sourceDefinitionId: number; serverId: string; creditCost: number };
+        target?: {
+          sourceCardInstanceId: string;
+          sourceDefinitionId: number;
+          serverId: string;
+          creditCost: number;
+        };
       }
     | {
         kind: "classic_deflector_redirect";

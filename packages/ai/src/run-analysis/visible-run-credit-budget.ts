@@ -680,7 +680,7 @@ export function applicableRestrictedBreakerCredits(
 }
 
 export function breakerCanUseNonNoisyCredits(
-  breakAssessment: BreakAssessment,
+  breakAssessment: Pick<BreakAssessment, "breakerSubtypes">,
 ): boolean {
   return !breakAssessment.breakerSubtypes.some(
     (subtype) => subtypeKey(subtype) === "noisy",
@@ -688,11 +688,90 @@ export function breakerCanUseNonNoisyCredits(
 }
 
 export function breakerCanUseKillerCredits(
-  breakAssessment: BreakAssessment,
+  breakAssessment: Pick<BreakAssessment, "breakerSubtypes">,
 ): boolean {
   return breakAssessment.breakerSubtypes.some(
     (subtype) => subtypeKey(subtype) === "killer",
   );
+}
+
+/** Complete payment alternatives for the closed static entry domain. The
+ * normal/eligible run subset uses the existing ledger mutation. Different
+ * restricted pools must remain alternatives: greedy spending can starve a
+ * later breaker. A capacity limit is explicit incomplete coverage, not a
+ * truncated frontier or a replacement budget. */
+export function staticBreakerPaymentAlternatives(
+  budget: MutableRunnerRunPathCreditBudget,
+  cost: number,
+  breaker: Pick<BreakAssessment, "breakerSubtypes">,
+):
+  | { complete: true; budgets: MutableRunnerRunPathCreditBudget[] }
+  | {
+      complete: false;
+      reason:
+        | "static_payment_frontier_limit"
+        | "unsupported_static_payment_source";
+    } {
+  if (
+    budget.paymentSupportSources?.length ||
+    Object.values(budget.hostedIcebreakerCreditsByBreakerInstanceId).some(
+      (n) => n !== 0,
+    )
+  )
+    return { complete: false, reason: "unsupported_static_payment_source" };
+  if (!Number.isSafeInteger(cost) || cost < 0)
+    throw Error("invalid_static_entry_payment_cost");
+  const keys = [
+    ...(breakerCanUseKillerCredits(breaker) ? ["killerCredits" as const] : []),
+    ...(breakerCanUseNonNoisyCredits(breaker)
+      ? ["nonNoisyIcebreakerCredits" as const]
+      : []),
+    "icebreakerCredits" as const,
+  ];
+  const results: MutableRunnerRunPathCreditBudget[] = [];
+  let limited = false,
+    visited = 0;
+  const walk = (
+    current: MutableRunnerRunPathCreditBudget,
+    index: number,
+    remaining: number,
+  ) => {
+    if (limited) return;
+    if (++visited > 8192) {
+      limited = true;
+      return;
+    }
+    if (index === keys.length) {
+      if (remaining > current.credits) return;
+      const paid = cloneRunnerRunPathCreditBudget(current);
+      spendGeneralCredits(paid, remaining, false);
+      results.push(paid);
+      return;
+    }
+    const key = keys[index]!;
+    const maximum = Math.min(current[key], remaining);
+    if (maximum > 8192) {
+      limited = true;
+      return;
+    }
+    for (let amount = 0; amount <= maximum; amount++) {
+      const paid = cloneRunnerRunPathCreditBudget(current);
+      if (key === "nonNoisyIcebreakerCredits") {
+        const ordinary = Math.min(
+          amount,
+          paid.nonStealthNonNoisyIcebreakerCredits,
+        );
+        paid.nonStealthNonNoisyIcebreakerCredits -= ordinary;
+        spendStealthCredits(paid, amount - ordinary);
+        refreshNonNoisyCreditTotals(paid);
+      } else paid[key] -= amount;
+      walk(paid, index + 1, remaining - amount);
+    }
+  };
+  walk(budget, 0, cost);
+  return limited
+    ? { complete: false, reason: "static_payment_frontier_limit" }
+    : { complete: true, budgets: results };
 }
 
 export function bestAccessPreservingPayment(

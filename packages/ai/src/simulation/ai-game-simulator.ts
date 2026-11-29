@@ -15,6 +15,7 @@ import {
   type GameState,
   type LegalAction,
   type PublicGameEvent,
+  type PlayerAction,
   type Side,
 } from "@netgrid/shared";
 
@@ -36,7 +37,10 @@ import {
   targetCardIdsForSimulationAction,
   simulationActionLocation,
 } from "../runtime/simulation-action-target";
-import type { AiSimulationConfig } from "./ai-simulation-config";
+import type {
+  AiSimulationConfig,
+  AiSimulationAppliedActionCapture,
+} from "./ai-simulation-config";
 import type { AiSimulationSummary } from "./ai-simulation-summary";
 import { actionCapacityDiagnosticsForSimulationDecision } from "./action-capacity-simulation-diagnostics";
 import { validateSimulationDeckSupport } from "./deck-support";
@@ -382,7 +386,8 @@ export function createAiGameSimulator(
         `ai-sim-${index}`,
       );
       const action =
-        decision.selectionKind === undefined || decision.selectionKind === "direct"
+        decision.selectionKind === undefined ||
+        decision.selectionKind === "direct"
           ? input.legalActions.find(
               (candidate) => candidate.actionId === decision.actionId,
             )
@@ -406,18 +411,17 @@ export function createAiGameSimulator(
         break;
       }
       const stateBeforeAction = state;
-      const result =
-        randomizedResult ??
-        applyAction(state, {
-          matchId: state.matchId,
-          side,
-          actionId: action.actionId,
-          clientKnownStateVersion: state.stateVersion,
-          ...(decision.selectedChoices
-            ? { selectedChoices: decision.selectedChoices }
-            : {}),
-          idempotencyKey: `ai-sim-${index}`,
-        });
+      const directCommand: PlayerAction = {
+        matchId: state.matchId,
+        side,
+        actionId: action.actionId,
+        clientKnownStateVersion: state.stateVersion,
+        ...(decision.selectedChoices
+          ? { selectedChoices: decision.selectedChoices }
+          : {}),
+        idempotencyKey: `ai-sim-${index}`,
+      };
+      const result = randomizedResult ?? applyAction(state, directCommand);
       if (!result.ok) {
         const failure = classifiedSimulationRuntimeFailure({
           code: `engine_apply_action_rejected:${result.error.code}`,
@@ -431,8 +435,44 @@ export function createAiGameSimulator(
         errors.push(simulationRuntimeFailureToken(failure));
         break;
       }
+      if (config.diagnosticAppliedActionCapture) {
+        let application: AiSimulationAppliedActionCapture["application"] = {
+          kind: "direct",
+          command: directCommand,
+        };
+        if (decision.selectionKind && decision.selectionKind !== "direct") {
+          if (!decision.engineCommand || !randomizedResult?.ok)
+            throw new Error("simulation_capture_randomized_receipt_missing");
+          application = {
+            kind: decision.selectionKind,
+            command: {
+              ...decision.engineCommand,
+              idempotencyKey: `ai-sim-${index}`,
+            },
+            receipt: randomizedResult.receipt,
+          };
+        }
+        config.diagnosticAppliedActionCapture(
+          structuredClone({
+            seed,
+            actionIndex: index,
+            side,
+            stateBefore: stateBeforeAction,
+            stateAfter: result.state,
+            input,
+            decision,
+            legalAction: action,
+            application,
+          }),
+        );
+      }
       const { targetServerId, corpNewRemoteCreated, runnerRunStarted } =
-        simulationActionLocation(action, result.event, stateBeforeAction, result.state);
+        simulationActionLocation(
+          action,
+          result.event,
+          stateBeforeAction,
+          result.state,
+        );
       const targetCardIds = targetCardIdsForSimulationAction(
         input,
         decision,

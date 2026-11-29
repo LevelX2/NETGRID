@@ -24,6 +24,8 @@ import {
   type AccessFlowHost,
 } from "./access-flow-context";
 
+import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
+
 export function accessCurrentCard(
   host: AccessFlowHost,
   legalAction: LegalAction,
@@ -447,6 +449,7 @@ export function completeCurrentBreachAccess(
       cardDefinitionId: host.cards.definitionFor(current.cardInstanceId).id,
     },
   ];
+  cleanupCurrentAccessProtection(host.state);
   const { accessedCardId: _accessedCardId, ...runWithoutAccessedCard } = run;
   void _accessedCardId;
   if (nextIndex === -1) {

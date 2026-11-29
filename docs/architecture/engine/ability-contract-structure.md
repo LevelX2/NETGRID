@@ -73,6 +73,18 @@ Die Abhängigkeitsrichtung verläuft von den Blattverträgen zu Effekten und
 Modifikatoren, anschließend zu Ability-/Domänenverträgen und zuletzt zu den
 obersten Card-Unions. Zwischen den Familien existiert kein Importzyklus.
 
+`corp_general_credits_at_most` bindet eine nichtnegative ganzzahlige Schwelle
+an den aktuellen allgemeinen Corp-Creditvorrat. Der bestehende Producer
+`corpGeneralCreditAvailability` wird über die Runtime-Dependency injiziert und
+zieht die ausdrücklich zweckgebundene
+Installations-/Rezreserve ab. Die On-Play-Legalität wird beim Angebot und
+bei der Ausführung erneut geprüft; ein anschließender Creditgewinn muss die
+Schwelle nicht weiter erfüllen. Die Bedingung erzeugt weder neue Credits noch
+einen dauerhaften Status. C26 und C27 gehören zur normalen CardSpec-Discovery
+des Sets `maintenance-window`; ihre direkten mechanischen Tests unter
+`tests/maintenance-window/neutral-operations/` verwenden den regulären Katalog
+ohne Testadapter.
+
 Bei Corp-ICE-Installkosten übernimmt die Engine die Richtung jedes aktiven
 Modifikators in `CostModifierQuote.kind`: `increase` bleibt Aufschlag,
 `reduce` wird `reduction`. Quote, LegalAction-Kosten und Payload müssen dieselbe
@@ -225,6 +237,26 @@ trägt und keine Quelle einen zusätzlichen Startpfad besitzt. Gemischte,
 unmarkierte oder mehrdeutige Mengen bleiben fail-closed bei der regelkonformen
 Spielerwahl. Der Vertrag autorisiert weder Karten-ID-Sonderfälle noch eine
 allgemeine Äquivalenzanalyse beliebiger Effekte.
+
+## Optionale Tag-Entfernung beim Spielen
+
+Ein gedruckter Runner-On-Play-Effekt `remove_tags/up_to_amount` bietet jede
+zulässige Menge von null bis zum kleineren Wert aus vorhandenen Tags und
+gedrucktem Maximum als eigene `play_event`-Aktion an. Die Auswahl bleibt an
+Quelle, kanonische Fähigkeit, `removeTagAmount`, Action-ID und StateVersion
+gebunden. Die Engine erzeugt diese Angebote; der Spieler sendet ausschließlich
+die gewählte Action-ID. Die Credit- und Aktionskosten bleiben für alle Mengen
+gleich. Nachfolgende normale Effekte werden unverändert ausgeführt.
+
+Der aktuelle Mengengenerator behandelt genau einen Tag-Entfernungseffekt an
+erster Effektposition. Mehrdeutige oder vorangehende Effekte scheitern mit
+einer strukturierten Diagnose. Die Ausführung revalidiert die gewählte Menge
+gegen die aktuelle Tagzahl und dasselbe gedruckte Maximum. Die Modi `amount`
+und `all` erhalten keine zusätzliche Mengenauswahl. Null ist eine ausdrücklich
+gewählte Wirkung; ein fehlender oder ungültiger Wert ist keine Nullauswahl.
+Die normalen Testfälle für Classic Meat Upgrade erhalten damit Draw und
+Double-Kosten bei jeder erlaubten Entfernung. Das schaltet keine neuen
+Karten in den normalen Pool frei.
 
 ## Guard
 

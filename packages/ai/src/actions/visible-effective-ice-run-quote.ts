@@ -1,0 +1,440 @@
+import {
+  isCardDefinitionId,
+  type VisibleEffectiveIceRunQuote,
+  type VisibleEffectiveSubroutine,
+  type VisibleConditionalEncounterEffect,
+  type TraceSuccessEffect,
+  type CounterType,
+  type SubroutineType,
+} from "@netgrid/shared";
+
+// One shared read-only fact contract for current and hypothetical visible ICE.
+const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
+  end_the_run: true,
+  end_the_run_unless_runner_pays: true,
+  corp_gain_credit: true,
+  runner_lose_credits: true,
+  give_runner_tag: true,
+  do_damage: true,
+  random_damage: true,
+  initiate_trace: true,
+  end_the_run_and_trash_source_at_end_of_turn: true,
+  trash_installed_program: true,
+  trash_installed_program_unless_runner_pays: true,
+  set_run_encounter_tax: true,
+  set_run_break_subroutine_cost_modifier: true,
+  set_run_future_end_the_run_subroutine: true,
+  set_run_active_ice_program_trash: true,
+  set_run_future_strength_bonus: true,
+  set_next_encounter_unless_fully_break_damage: true,
+  set_next_encounter_lock: true,
+  set_next_encounter_no_break_subroutines: true,
+  set_run_jack_out_lock: true,
+  set_runner_forgo_next_action: true,
+  end_the_run_and_runner_forgoes_next_action: true,
+  set_runner_run_lock_actions: true,
+  set_run_jack_out_additional_cost: true,
+  set_run_pass_rezzed_ice_program_trash: true,
+  secret_spend_compare_end_run_unless_corp_spent_at_least_runner: true,
+  reveal_corp_rd_top: true,
+  reorder_corp_rd_top2: true,
+  deflect_run: true,
+  rewind_run_to_rezzed_ice_by_die: true,
+} satisfies Record<SubroutineType, true>;
+
+const TRACE_COUNTER_TYPES = {
+  advancement: true,
+  virus: true,
+  boardwalk: true,
+  successful_hq_run_pair_credit: true,
+  cockroach: true,
+  cascade: true,
+  doom: true,
+  crumble: true,
+  garbage: true,
+  highlighter: true,
+  thought: true,
+  gremlin: true,
+  incubate: true,
+  skivviss: true,
+  scaldan: true,
+  tax: true,
+  vienna: true,
+  socket_archives: true,
+  socket_hq: true,
+  socket_rd: true,
+  pipe: true,
+  spy: true,
+  doppelganger: true,
+  pattel: true,
+  link_reduction_counter: true,
+  breaker_strength_penalty: true,
+  baskerville: true,
+  cerberus: true,
+  trace_tag_counter: true,
+  mastiff: true,
+  militech: true,
+  power: true,
+  agenda: true,
+  recurring_credit: true,
+  bad_publicity: true,
+  install_cost_modifier: true,
+  charge: true,
+  mark: true,
+  dividend: true,
+  core_damage: true,
+  shell: true,
+  bit: true,
+  crying: true,
+  ablative: true,
+  trauma: true,
+  boon: true,
+  pdca: true,
+  remap: true,
+  kludge: true,
+  term: true,
+  drip: true,
+  rebuild: true,
+} satisfies Record<CounterType, true>;
+
+export function sanitizeVisibleEffectiveIceRunQuote(
+  value: unknown,
+): VisibleEffectiveIceRunQuote | undefined {
+  if (!isPlainObjectRecord(value)) return undefined;
+  const subroutines = Array.isArray(value.subroutines)
+    ? value.subroutines.map(sanitizeVisibleEffectiveSubroutine)
+    : undefined;
+  const breakSubroutineCostSourceDefinitionIds =
+    value.breakSubroutineCostSourceDefinitionIds === undefined
+      ? undefined
+      : sanitizeCardDefinitionIds(value.breakSubroutineCostSourceDefinitionIds);
+  const breakSubroutineCostSourceTitles =
+    value.breakSubroutineCostSourceTitles === undefined
+      ? undefined
+      : sanitizeNonEmptyStringArray(value.breakSubroutineCostSourceTitles);
+  const conditionalEncounterEffects =
+    value.conditionalEncounterEffects === undefined
+      ? undefined
+      : sanitizeVisibleConditionalEncounterEffects(
+          value.conditionalEncounterEffects,
+        );
+  if (
+    !isNonEmptyString(value.iceInstanceId) ||
+    !isCardDefinitionId(value.iceDefinitionId) ||
+    !isNonNegativeSafeInteger(value.effectiveStrength) ||
+    (value.encounterStrength !== undefined &&
+      !isNonNegativeSafeInteger(value.encounterStrength)) ||
+    !subroutines ||
+    subroutines.some((subroutine) => subroutine === undefined) ||
+    (value.breakSubroutineAdditionalCostPerSubroutine !== undefined &&
+      !isNonNegativeSafeInteger(
+        value.breakSubroutineAdditionalCostPerSubroutine,
+      )) ||
+    (value.breakSubroutineCostSourceDefinitionIds !== undefined &&
+      breakSubroutineCostSourceDefinitionIds === undefined) ||
+    (value.breakSubroutineCostSourceTitles !== undefined &&
+      breakSubroutineCostSourceTitles === undefined) ||
+    (value.encounterTemporaryTraceCredits !== undefined &&
+      !isNonNegativeSafeInteger(value.encounterTemporaryTraceCredits)) ||
+    (value.conditionalEncounterEffects !== undefined &&
+      conditionalEncounterEffects === undefined)
+  ) {
+    return undefined;
+  }
+  return {
+    iceInstanceId: value.iceInstanceId,
+    iceDefinitionId: value.iceDefinitionId,
+    effectiveStrength: value.effectiveStrength,
+    ...(value.encounterStrength !== undefined
+      ? { encounterStrength: value.encounterStrength }
+      : {}),
+    subroutines: subroutines as VisibleEffectiveSubroutine[],
+    ...(value.breakSubroutineAdditionalCostPerSubroutine !== undefined
+      ? {
+          breakSubroutineAdditionalCostPerSubroutine:
+            value.breakSubroutineAdditionalCostPerSubroutine,
+        }
+      : {}),
+    ...(breakSubroutineCostSourceDefinitionIds !== undefined
+      ? { breakSubroutineCostSourceDefinitionIds }
+      : {}),
+    ...(breakSubroutineCostSourceTitles !== undefined
+      ? { breakSubroutineCostSourceTitles }
+      : {}),
+    ...(value.encounterTemporaryTraceCredits !== undefined
+      ? {
+          encounterTemporaryTraceCredits: value.encounterTemporaryTraceCredits,
+        }
+      : {}),
+    ...(conditionalEncounterEffects !== undefined
+      ? { conditionalEncounterEffects }
+      : {}),
+  };
+}
+
+function sanitizeVisibleEffectiveSubroutine(
+  value: unknown,
+): VisibleEffectiveSubroutine | undefined {
+  if (!isPlainObjectRecord(value)) return undefined;
+  const traceSuccessEffect =
+    value.traceSuccessEffect === undefined
+      ? undefined
+      : sanitizeTraceSuccessEffect(value.traceSuccessEffect);
+  const breakTags =
+    value.breakTags === undefined
+      ? undefined
+      : sanitizeNonEmptyStringArray(value.breakTags);
+  const unbrokenRunEffect =
+    value.unbrokenRunEffect === undefined
+      ? undefined
+      : sanitizeVisibleUnbrokenRunEffect(value.unbrokenRunEffect);
+  if (
+    !isNonEmptyString(value.id) ||
+    !isVisibleEffectiveSubroutineType(value.type) ||
+    (value.amount !== undefined && !isNonNegativeSafeInteger(value.amount)) ||
+    (value.damageType !== undefined &&
+      value.damageType !== "net" &&
+      value.damageType !== "meat" &&
+      value.damageType !== "core") ||
+    (value.traceLimit !== undefined &&
+      !isNonNegativeSafeInteger(value.traceLimit)) ||
+    (value.runFutureStrengthCancelPaymentAmount !== undefined &&
+      !isNonNegativeSafeInteger(value.runFutureStrengthCancelPaymentAmount)) ||
+    (value.traceSuccessEffect !== undefined &&
+      traceSuccessEffect === undefined) ||
+    (value.deflectorTarget !== undefined &&
+      value.deflectorTarget !== "archives" &&
+      value.deflectorTarget !== "any_data_fort" &&
+      value.deflectorTarget !== "subsidiary_data_fort") ||
+    (value.deflectorCost !== undefined &&
+      !isNonNegativeSafeInteger(value.deflectorCost)) ||
+    (value.deflectorAutoBreakIfNoTarget !== undefined &&
+      typeof value.deflectorAutoBreakIfNoTarget !== "boolean") ||
+    (value.breakTags !== undefined && breakTags === undefined) ||
+    (value.sourceDefinitionId !== undefined &&
+      !isCardDefinitionId(value.sourceDefinitionId)) ||
+    (value.sourceTitle !== undefined && !isNonEmptyString(value.sourceTitle)) ||
+    (value.dynamicSourceKind !== undefined &&
+      value.dynamicSourceKind !== "additional_subroutine" &&
+      value.dynamicSourceKind !== "run_duration_additional_subroutine") ||
+    (value.unbrokenRunEffect !== undefined && unbrokenRunEffect === undefined)
+  ) {
+    return undefined;
+  }
+  return {
+    id: value.id,
+    type: value.type,
+    ...(value.amount !== undefined ? { amount: value.amount } : {}),
+    ...(value.damageType !== undefined ? { damageType: value.damageType } : {}),
+    ...(value.traceLimit !== undefined ? { traceLimit: value.traceLimit } : {}),
+    ...(value.runFutureStrengthCancelPaymentAmount !== undefined
+      ? {
+          runFutureStrengthCancelPaymentAmount:
+            value.runFutureStrengthCancelPaymentAmount,
+        }
+      : {}),
+    ...(traceSuccessEffect ? { traceSuccessEffect } : {}),
+    ...(value.deflectorTarget !== undefined
+      ? { deflectorTarget: value.deflectorTarget }
+      : {}),
+    ...(value.deflectorCost !== undefined
+      ? { deflectorCost: value.deflectorCost }
+      : {}),
+    ...(value.deflectorAutoBreakIfNoTarget !== undefined
+      ? {
+          deflectorAutoBreakIfNoTarget: value.deflectorAutoBreakIfNoTarget,
+        }
+      : {}),
+    ...(breakTags !== undefined ? { breakTags } : {}),
+    ...(value.sourceDefinitionId !== undefined
+      ? { sourceDefinitionId: value.sourceDefinitionId }
+      : {}),
+    ...(value.sourceTitle !== undefined
+      ? { sourceTitle: value.sourceTitle }
+      : {}),
+    ...(value.dynamicSourceKind !== undefined
+      ? { dynamicSourceKind: value.dynamicSourceKind }
+      : {}),
+    ...(unbrokenRunEffect !== undefined ? { unbrokenRunEffect } : {}),
+  };
+}
+
+function sanitizeVisibleUnbrokenRunEffect(
+  value: unknown,
+): NonNullable<VisibleEffectiveSubroutine["unbrokenRunEffect"]> | undefined {
+  if (!isPlainObjectRecord(value)) return undefined;
+  if (
+    (value.addsFutureEndTheRunSubroutines !== undefined &&
+      !isNonNegativeSafeInteger(value.addsFutureEndTheRunSubroutines)) ||
+    (value.increasesFutureBreakCostPerSubroutine !== undefined &&
+      !isNonNegativeSafeInteger(value.increasesFutureBreakCostPerSubroutine)) ||
+    (value.increasesFutureIceStrength !== undefined &&
+      !isNonNegativeSafeInteger(value.increasesFutureIceStrength)) ||
+    (value.preventsFutureBreaking !== undefined &&
+      typeof value.preventsFutureBreaking !== "boolean") ||
+    (value.addsFutureEncounterCost !== undefined &&
+      !isNonNegativeSafeInteger(value.addsFutureEncounterCost)) ||
+    (value.preventsJackOut !== undefined &&
+      typeof value.preventsJackOut !== "boolean") ||
+    (value.causesDamageOrProgramTrash !== undefined &&
+      typeof value.causesDamageOrProgramTrash !== "boolean") ||
+    (value.createsRunLockOrActionTax !== undefined &&
+      !isNonNegativeSafeInteger(value.createsRunLockOrActionTax))
+  ) {
+    return undefined;
+  }
+  return {
+    ...(value.addsFutureEndTheRunSubroutines !== undefined
+      ? {
+          addsFutureEndTheRunSubroutines: value.addsFutureEndTheRunSubroutines,
+        }
+      : {}),
+    ...(value.increasesFutureBreakCostPerSubroutine !== undefined
+      ? {
+          increasesFutureBreakCostPerSubroutine:
+            value.increasesFutureBreakCostPerSubroutine,
+        }
+      : {}),
+    ...(value.increasesFutureIceStrength !== undefined
+      ? { increasesFutureIceStrength: value.increasesFutureIceStrength }
+      : {}),
+    ...(value.preventsFutureBreaking !== undefined
+      ? { preventsFutureBreaking: value.preventsFutureBreaking }
+      : {}),
+    ...(value.addsFutureEncounterCost !== undefined
+      ? { addsFutureEncounterCost: value.addsFutureEncounterCost }
+      : {}),
+    ...(value.preventsJackOut !== undefined
+      ? { preventsJackOut: value.preventsJackOut }
+      : {}),
+    ...(value.causesDamageOrProgramTrash !== undefined
+      ? { causesDamageOrProgramTrash: value.causesDamageOrProgramTrash }
+      : {}),
+    ...(value.createsRunLockOrActionTax !== undefined
+      ? { createsRunLockOrActionTax: value.createsRunLockOrActionTax }
+      : {}),
+  };
+}
+
+function sanitizeVisibleConditionalEncounterEffects(
+  value: unknown,
+): VisibleConditionalEncounterEffect[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const sanitized = value.map((effect) => {
+    if (!isPlainObjectRecord(effect)) return undefined;
+    if (effect.kind === "corp_paid_add_end_the_run_subroutine") {
+      return isNonNegativeSafeInteger(effect.creditCost)
+        ? {
+            kind: "corp_paid_add_end_the_run_subroutine" as const,
+            creditCost: effect.creditCost,
+          }
+        : undefined;
+    }
+    if (
+      effect.kind === "random_strength_or_derez_auto_pass" &&
+      effect.dieFaces === 6 &&
+      effect.autoPassResult === 6 &&
+      isNonNegativeSafeInteger(effect.maxStrengthBonus) &&
+      effect.maxStrengthBonus <= 5
+    ) {
+      return {
+        kind: "random_strength_or_derez_auto_pass" as const,
+        dieFaces: 6 as const,
+        autoPassResult: 6 as const,
+        maxStrengthBonus: effect.maxStrengthBonus,
+      };
+    }
+    return undefined;
+  });
+  return sanitized.every(
+    (effect): effect is VisibleConditionalEncounterEffect =>
+      effect !== undefined,
+  )
+    ? sanitized
+    : undefined;
+}
+
+function sanitizeTraceSuccessEffect(
+  value: unknown,
+): TraceSuccessEffect | undefined {
+  if (!isPlainObjectRecord(value)) return undefined;
+  switch (value.type) {
+    case "add_tag":
+    case "net_damage":
+    case "end_run_and_run_lock":
+    case "end_run_trash_program_and_run_lock":
+    case "end_run_trash_hardware_and_unpreventable_meat_damage":
+      return isNonNegativeSafeInteger(value.amount)
+        ? { type: value.type, amount: value.amount }
+        : undefined;
+    case "add_tags_by_trace_margin_over_runner_link":
+    case "none":
+      return { type: value.type };
+    case "add_counter":
+      return isCounterType(value.counterType) &&
+        isNonNegativeSafeInteger(value.amount)
+        ? {
+            type: "add_counter",
+            counterType: value.counterType,
+            amount: value.amount,
+          }
+        : undefined;
+    case "add_tag_and_counter":
+      return isNonNegativeSafeInteger(value.tagAmount) &&
+        isCounterType(value.counterType) &&
+        isNonNegativeSafeInteger(value.amount)
+        ? {
+            type: "add_tag_and_counter",
+            tagAmount: value.tagAmount,
+            counterType: value.counterType,
+            amount: value.amount,
+          }
+        : undefined;
+    case "trash_runner_resource_and_add_tag":
+      return isNonEmptyString(value.targetCardInstanceId)
+        ? {
+            type: "trash_runner_resource_and_add_tag",
+            targetCardInstanceId: value.targetCardInstanceId,
+          }
+        : undefined;
+    default:
+      return undefined;
+  }
+}
+
+function isVisibleEffectiveSubroutineType(
+  value: unknown,
+): value is SubroutineType {
+  return (
+    typeof value === "string" &&
+    Object.hasOwn(VISIBLE_EFFECTIVE_SUBROUTINE_TYPES, value)
+  );
+}
+
+function isCounterType(value: unknown): value is CounterType {
+  return typeof value === "string" && Object.hasOwn(TRACE_COUNTER_TYPES, value);
+}
+
+function sanitizeNonEmptyStringArray(value: unknown): string[] | undefined {
+  return Array.isArray(value) && value.every(isNonEmptyString)
+    ? value.slice()
+    : undefined;
+}
+
+function sanitizeCardDefinitionIds(value: unknown): number[] | undefined {
+  return Array.isArray(value) && value.every(isCardDefinitionId)
+    ? value.slice()
+    : undefined;
+}
+
+function isPlainObjectRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function isNonNegativeSafeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}

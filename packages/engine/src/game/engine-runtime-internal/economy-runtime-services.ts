@@ -1,3 +1,4 @@
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
   type CardDefinition,
   type CardInstanceId,
@@ -158,7 +159,7 @@ export function createEconomyRuntimeServices(
         !uniqueBlocked &&
         deps.availableRunnerProgramInstallCredits(state) +
           prospectiveTemporaryCredit >=
-          (definition.installCost ?? 0) &&
+          runnerInstallCreditCost(state, cardId) &&
         runnerProgramInstallMemoryReachableAfterTrash(state, definition)
       );
     });

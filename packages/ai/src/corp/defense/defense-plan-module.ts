@@ -1,6 +1,12 @@
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
+import { assessMaintenancePreparation } from "./maintenance-preparation";
+import {
+  maintenanceCurrentDomainFacts,
+  maintenanceReceiverSupports,
+} from "./maintenance-current-head";
 import { corpIceRezSupportEmptyTargetDispositionEvidence } from "./corp-defense-rez-support-facts";
 import { corpArchivesAgendaRelocationSignal } from "./archives-agenda-relocation";
+import { corpArchivesRootRecoverySignal } from "./archives-root-recovery";
 import { assessCorpTerminalAgendaDefense } from "./corp-terminal-agenda-defense";
 import { isRemoteServerId, type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -535,6 +541,7 @@ function defenseCandidates(
   }
   if (
     (signal.phase === "resolve_install_targets" ||
+      signal.phase === "resolve_archives_root_rez" ||
       signal.phase === "resolve_run_redirect" ||
       signal.phase === "resolve_rez_or_trash" ||
       signal.phase === "resolve_program_trash" ||
@@ -628,11 +635,34 @@ function defenseCandidates(
           !signal.sourceDefinitionIds.includes(candidate.sourceDefinitionId))
       )
         return false;
-      if (signal.phase === "install_defense_support")
-        return (
-          candidate.semanticActionType === "install.card" &&
-          candidateTargetIds(candidate).includes(signal.serverId)
+      if (signal.phase === "prepare_access_protection") {
+        const facts = maintenanceCurrentDomainFacts(
+          context.input,
+          context.domain,
         );
+        const actual = assessMaintenancePreparation(
+          context.input,
+          candidate,
+          facts.scoreProjects,
+          facts.centralDefenseAllocation,
+          maintenanceReceiverSupports(context.input, facts),
+        );
+        return (
+          actual?.currentHead.status === "admitted" &&
+          actual.quote.actionId === candidate.actionId &&
+          actual.quote.targetServerId === signal.serverId &&
+          candidate.sourceCardInstanceId === signal.sourceCardInstanceId
+        );
+      }
+      if (signal.phase === "install_defense_support")
+        return candidate.semanticActionType === "corp.restore_root"
+          ? corpArchivesRootRecoverySignal(
+              context.input,
+              candidate,
+              corpDomainIfAvailable(context)?.centralDefenseAllocation,
+            )?.defenseId === signal.defenseId
+          : candidate.semanticActionType === "install.card" &&
+              candidateTargetIds(candidate).includes(signal.serverId);
       if (signal.phase === "draw_for_ice")
         return corpCandidateProjectsCardDraw(candidate);
       if (signal.phase === "pass_encounter")
@@ -1452,7 +1482,11 @@ function selectedExactGenericDefenseRoutes(
     );
   const supportRoutes = dedupeDefenseCandidates(
     context,
-    signals.filter((signal) => signal.phase === "install_defense_support"),
+    signals.filter(
+      (signal) =>
+        signal.phase === "install_defense_support" ||
+        signal.phase === "prepare_access_protection",
+    ),
   );
   if (exactIceRoutes.length === 0) {
     return supportRoutes
@@ -2317,6 +2351,7 @@ function isDefensePlacementPhase(phase: CorpDefenseSignal["phase"]): boolean {
   return (
     phase === "install_ice" ||
     phase === "install_defense_support" ||
+    phase === "prepare_access_protection" ||
     phase === "resolve_install_targets"
   );
 }

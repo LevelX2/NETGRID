@@ -137,10 +137,14 @@ export function ambushModule(): PlanModule {
                 ? "decoy_setup"
                 : "ambush_setup"
               : `ambush_${current.signal.phase}`,
-            semanticActionTypes: ambushSemanticTypes(current.signal.phase),
+            semanticActionTypes: ambushSemanticTypes(
+              current.signal.phase,
+              current.signal,
+            ),
             ...(current.signal.accessProgramBounceChoiceBinding ||
             current.signal.accessInstalledTrashChoiceBinding ||
-            current.signal.accessPaymentChoiceBinding
+            current.signal.accessPaymentChoiceBinding ||
+            current.signal.maintenanceAccessBinding
               ? {}
               : {
                   requiredSourceDefinitionIds: current.signal
@@ -157,7 +161,8 @@ export function ambushModule(): PlanModule {
           },
           ...(current.signal.accessProgramBounceChoiceBinding ||
           current.signal.accessInstalledTrashChoiceBinding ||
-          current.signal.accessPaymentChoiceBinding
+          current.signal.accessPaymentChoiceBinding ||
+          current.signal.maintenanceAccessBinding
             ? {}
             : {
                 target:
@@ -267,7 +272,12 @@ function ambushSetupNeedId(signal: CorpAmbushSignal): string {
   return `ambush-setup:${signal.sourceInstanceId}:${signal.serverId}`;
 }
 
-function ambushSemanticTypes(phase: CorpAmbushSignal["phase"]): string[] {
+function ambushSemanticTypes(
+  phase: CorpAmbushSignal["phase"],
+  signal?: CorpAmbushSignal,
+): string[] {
+  if (signal?.maintenanceAccessBinding)
+    return ["card_state.enter_maintenance", "card_state.decline_maintenance"];
   if (phase === "install" || phase === "install_support")
     return ["install.card"];
   if (phase === "advance") return ["score.advance_card"];

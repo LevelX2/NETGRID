@@ -316,6 +316,16 @@ export function cardImplementationConditionMet(
   sourceCardId?: CardInstanceId,
 ): boolean {
   switch (condition.kind) {
+    case "corp_general_credits_at_most":
+      if (!Number.isSafeInteger(condition.amount) || condition.amount < 0)
+        throw Object.assign(
+          new Error("Die Credit-Spielbedingung ist ungültig."),
+          {
+            code: "invalid_credit_pool_condition",
+            owner: "cardImplementationConditionMet",
+          },
+        );
+      return deps.corpGeneralCreditAvailability(state) <= condition.amount;
     case "runner_is_tagged":
       return state.runner.tags > 0;
     case "source_has_hosted_credits":

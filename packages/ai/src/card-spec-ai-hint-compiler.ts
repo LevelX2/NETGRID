@@ -22,6 +22,7 @@ import {
 } from "./ai-hint-contracts";
 
 import { deriveActionCapacityProfiles } from "./card-spec-ai-action-capacity";
+import { deriveMaintenanceHintOverlay } from "./card-spec-maintenance-hints";
 
 export {
   CARD_SPEC_AI_HINT_COMPILER_VERSION,
@@ -58,6 +59,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "installTargetBinding",
   "leavePlayCleanup",
   "lifecycle",
+  "maintenance",
   "modifiers",
   "printedSubroutines",
   "relativeIce",
@@ -83,6 +85,18 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "variableRez",
   "virusCounter",
 ]);
+
+/** Live self/position bonuses belong to Engine quotes, not board-support roles. */
+function isSelfOnlyIceStrengthModifier(
+  modifier: NonNullable<
+    ReturnType<typeof listPlanningCardsWithFacts>[number]["planning"]["engine"]["modifiers"]
+  >[number],
+): boolean {
+  return (
+    modifier.kind === "ice_strength" &&
+    modifier.appliesTo.sourceCardOnly === true
+  );
+}
 
 export function deriveCardSpecAiHint(
   entry: ReturnType<typeof listPlanningCardsWithFacts>[number],
@@ -266,8 +280,7 @@ export function deriveCardSpecAiHint(
               "remote_role",
             ),
             threatLevel: remoteRoleAnnotation.threatLevel,
-            serverScope:
-              entry.facts.type === "upgrade" ? "remote" : "server",
+            serverScope: entry.facts.type === "upgrade" ? "remote" : "server",
           },
         }
       : closedMechanicalHint.remoteRole === undefined
@@ -514,6 +527,10 @@ function deriveGenericTypedHintOverlay(
     targetProfiles: [],
   };
   const engine = entry.planning.engine;
+  const maintenance = deriveMaintenanceHintOverlay(entry);
+  overlay.effects.push(...maintenance.effects);
+  overlay.conditions.push(...maintenance.conditions);
+  overlay.functionSignals.push(...maintenance.functionSignals);
 
   for (const access of engine.accessEffects ?? [])
     for (const effect of access.effects)
@@ -806,6 +823,29 @@ function deriveGenericTypedHintOverlay(
   }
 
   for (const modifier of engine.modifiers ?? []) {
+    if (modifier.kind === "runner_install_cost") {
+      if (
+        modifier.operation !== "reduce" ||
+        modifier.activeWhile !== "installed" ||
+        modifier.sourceZone !== "runner_installed" ||
+        modifier.visibility !== "public" ||
+        modifier.appliesTo.cardType !== "program" ||
+        modifier.appliesTo.fromZone !== "grip" ||
+        !Number.isSafeInteger(modifier.amount) ||
+        modifier.amount < 0
+      )
+        throw new Error("card_spec_unknown_runner_install_cost_shape");
+      overlay.effects.push({
+        kind: "install_discount",
+        scope: "runner",
+        timing: "persistent",
+        resource: "credits",
+        target: "program.install_from_grip_discount",
+        amount: modifier.amount,
+        repeatable: true,
+      });
+      overlay.functionSignals.push("setup.install_discount");
+    }
     if (
       modifier.kind === "break_ability_use_cost" &&
       modifier.appliesToRunner?.subtype === "noisy"
@@ -899,7 +939,10 @@ function deriveGenericTypedHintOverlay(
         ...(isSameFortAgendaStealTax ? ["access.agenda_steal_tax"] : []),
       );
     }
-    if (modifier.kind === "ice_strength") {
+    if (
+      modifier.kind === "ice_strength" &&
+      !isSelfOnlyIceStrengthModifier(modifier)
+    ) {
       const runnerWeakensIce =
         entry.facts.side === "runner" && modifier.operation === "reduce";
       overlay.effects.push(
@@ -1675,6 +1718,43 @@ function appendGenericAbilityEffect(
     entry.facts.type === "agenda" && ability.kind === "activated"
       ? ("scored_activated" as const)
       : typedEffectTiming(ability);
+  if (effect.kind === "add_current_encounter_ice_strength") {
+    if (
+      entry.facts.side !== "corp" ||
+      ability.kind !== "activated" ||
+      ability.timing !== "corp_encounter" ||
+      ability.effects.length !== 1 ||
+      effect.target !== "encountered_ice_on_source_fort" ||
+      effect.expires !== "encounter_end" ||
+      effect.visibility !== "public" ||
+      !Number.isSafeInteger(effect.amount) ||
+      effect.amount <= 0 ||
+      Object.keys(effect).some(
+        (key) =>
+          !["kind", "target", "amount", "expires", "visibility"].includes(key),
+      )
+    )
+      throw new Error("card_spec_unknown_current_encounter_strength_shape");
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "ice",
+      timing,
+      resource: "strength",
+      target: "ice.current_encounter_strength_bonus",
+      amount: effect.amount,
+      finite: true,
+    });
+    overlay.conditions.push(
+      { kind: "requires_encounter" },
+      { kind: "requires_rezzed_ice" },
+    );
+    overlay.functionSignals.push(
+      "ice.corp_strength_support",
+      "ice.strength_modifier",
+    );
+    if (ability.costs.some((cost) => cost.kind === "trash_source"))
+      overlay.functionSignals.push("risk.self_trash");
+  }
   if (effect.kind === "private_look") {
     const consumed =
       ability.kind === "on_play" ||
@@ -2254,7 +2334,10 @@ function appendGenericAbilityEffect(
     );
     overlay.functionSignals.push("setup.search", "info.stack_top");
   }
-  if (effect.kind === "cancel_successful_trace_effect") {
+  if (
+    effect.kind === "cancel_successful_trace_effect" ||
+    effect.kind === "finish_trace_unsuccessfully"
+  ) {
     overlay.functionSignals.push("defense.trace_defense");
   }
   if (effect.kind === "use_base_link") {
@@ -2598,6 +2681,15 @@ function appendGenericTargetProfile(
         ? ("activated_ability" as const)
         : ("activated_ability" as const);
   const purpose = `${effect.kind}:${ability.capabilityKey}`;
+  if (effect.kind === "rez_installed_ice_with_credit_reduction")
+    profiles.push({
+      schemaVersion: "target-profile-v1",
+      kind: "use_target",
+      timing: "on_play",
+      targetType: "installed_ice",
+      purpose,
+      hiddenInfoPolicy: "public_or_controller_known_only",
+    });
   if (effect.kind === "make_run" && effect.target.kind === "chosen_server")
     profiles.push({
       schemaVersion: "target-profile-v1",
@@ -2984,6 +3076,25 @@ function appendScoredAgendaProjection(
       "economy.burst_credit",
       "info.expose_installed_card",
     );
+  if (scored.kind === "optional_draw_on_score") {
+    if (
+      !Number.isSafeInteger(scored.maximum) ||
+      scored.maximum < 0 ||
+      scored.visibility !== "public"
+    )
+      throw new Error("card_spec_unknown_on_score_draw_shape");
+    overlay.effects.push({
+      kind: "draw",
+      scope: "corp",
+      timing: "when_scored",
+      resource: "cards",
+      target: "score.optional_draw",
+      amount: scored.maximum,
+      amountKind: "dynamic",
+      finite: true,
+    });
+    overlay.functionSignals.push("draw.burst");
+  }
   if (scored.kind === "shuffle_selected_hq_agendas_into_rd_gain_credits")
     overlay.functionSignals.push("economy.burst_credit", "zone.shuffle");
   if (scored.kind === "score_install_hq_cards_into_new_remote_then_rez")
@@ -3007,7 +3118,8 @@ function deriveClosedMechanicalHintOverlay(
     roles: [],
   };
   if (
-    engine.hiddenReplacementLongtail?.kind === "delayed_agenda_access_replacement"
+    engine.hiddenReplacementLongtail?.kind ===
+    "delayed_agenda_access_replacement"
   ) {
     overlay.effects.push({
       kind: "remote_protection",
@@ -3147,6 +3259,26 @@ function deriveClosedMechanicalHintOverlay(
             "risk.temporary_rez_liability",
           );
         }
+        overlay.roles.push("operation");
+      }
+      if (effect.kind === "rez_installed_ice_with_credit_reduction") {
+        if (
+          ability.kind !== "on_play" ||
+          ability.costs !== "printed" ||
+          effect.target !== "chosen_own_unrezzed_installed_ice" ||
+          effect.visibility !== "public" ||
+          !Number.isSafeInteger(effect.reduction) ||
+          effect.reduction < 0
+        )
+          throw new Error("card_spec_unknown_reduced_rez_ice_shape");
+        overlay.effects.push({
+          kind: "rez",
+          scope: "ice",
+          timing: "action",
+          target: "corp_ice.discounted_rez",
+          amount: effect.reduction,
+          finite: true,
+        });
         overlay.roles.push("operation");
       }
     }
@@ -3937,6 +4069,7 @@ function usesClosedExtendedMechanicalProfile(
     ) === true;
   return (
     simpleReviewedBreaker ||
+    engine.maintenance !== undefined ||
     closedCurrentRunAdditionalAccess(entry) !== null ||
     engine.agendaAccessReplacement?.kind === "install_as_runner_program" ||
     engine.corpUtility !== undefined ||
@@ -4022,6 +4155,16 @@ function deriveExtendedRequiredMechanics(
   const engine = entry.planning.engine;
   const mechanics = new Set<string>();
   const cardType = entry.facts.type;
+  if (engine.maintenance !== undefined)
+    for (const token of [
+      "maintenance_state",
+      "enter_maintenance",
+      "decline_maintenance",
+      "repair_card",
+      "access_trash_contribution",
+      "source_text_disable",
+    ])
+      mechanics.add(token);
   if (cardType === "agenda") mechanics.add("score_agenda");
   if (cardType === "asset") {
     mechanics.add("install_asset");
@@ -4773,7 +4916,10 @@ function deriveRoles(
       roles.add("efficient_breaker");
   }
   for (const modifier of entry.planning.engine.modifiers ?? [])
-    if (modifier.kind === "rez_cost" || modifier.kind === "ice_strength") {
+    if (
+      (modifier.kind === "rez_cost" || modifier.kind === "ice_strength") &&
+      !isSelfOnlyIceStrengthModifier(modifier)
+    ) {
       roles.add("ice_modifier");
       if (entry.facts.side === "corp") {
         roles.add("economy_asset");
@@ -4843,8 +4989,7 @@ function deriveRoles(
       roles.add("taxing_ice");
   }
   if (entry.facts.subtypes.includes("barrier")) roles.add("barrier_ice");
-  if (entry.facts.subtypes.includes("code_gate"))
-    roles.add("code_gate_ice");
+  if (entry.facts.subtypes.includes("code_gate")) roles.add("code_gate_ice");
   if (
     (entry.planning.engine.printedSubroutines !== undefined ||
       engine.relativeIce?.dynamicTraceSubroutines !== undefined) &&
@@ -5695,10 +5840,7 @@ function applyStaticCardCosts(
 ): AiCardHint["costProfile"] {
   const result: NonNullable<AiCardHint["costProfile"]> = { ...(current ?? {}) };
   const characteristics = entry.planning.engine.characteristics;
-  if (
-    entry.facts.type === "event" ||
-    entry.facts.type === "operation"
-  ) {
+  if (entry.facts.type === "event" || entry.facts.type === "operation") {
     const engine = entry.planning.engine;
     const additionalPlayActions = Math.max(
       engine.corpUtility?.playCost?.additionalClicks ?? 0,
@@ -5796,10 +5938,7 @@ function deriveClosedExtendedCostProfile(
     if (subroutine.kind === "deflect_run" && subroutine.cost !== undefined)
       result.credits = subroutine.cost.amount;
 
-  if (
-    engine.corpUtility !== undefined &&
-    entry.facts.type === "operation"
-  ) {
+  if (engine.corpUtility !== undefined && entry.facts.type === "operation") {
     result.clicks =
       engine.corpUtility.playCost?.kind === "printed"
         ? 1 + engine.corpUtility.playCost.additionalClicks
@@ -6255,6 +6394,7 @@ function deriveTargetProfiles(
   const requiredSubtype = entry.planning.engine.modifiers?.flatMap(
     (modifier) =>
       (modifier.kind === "rez_cost" || modifier.kind === "ice_strength") &&
+      !isSelfOnlyIceStrengthModifier(modifier) &&
       modifier.appliesTo.subtype !== undefined
         ? [modifier.appliesTo.subtype]
         : [],
@@ -8080,7 +8220,11 @@ function deriveHintEffects(
         amount: modifier.amount,
         resource: "credits",
       });
-    if (modifier.kind === "ice_strength" && entry.facts.side === "corp")
+    if (
+      modifier.kind === "ice_strength" &&
+      entry.facts.side === "corp" &&
+      !isSelfOnlyIceStrengthModifier(modifier)
+    )
       effects.push({
         kind: "remote_protection",
         scope: "ice",
@@ -10463,7 +10607,11 @@ function derivedTacticSignals(
     signals.add("economy.corp_credit_burst");
   for (const modifier of engine.modifiers ?? []) {
     if (modifier.kind === "rez_cost") signals.add("ice.corp_rez_discount");
-    if (modifier.kind === "ice_strength" && entry.facts.side === "corp")
+    if (
+      modifier.kind === "ice_strength" &&
+      entry.facts.side === "corp" &&
+      !isSelfOnlyIceStrengthModifier(modifier)
+    )
       signals.add("ice.corp_strength_support");
     if (modifier.kind === "ice_strength" && entry.facts.side === "corp")
       signals.add("tax.ice");
@@ -12252,7 +12400,8 @@ function derivedStrategyEvidence(
       );
     if (modifier.kind === "rez_cost") evidence.add("ice.corp_rez_discount");
     if (modifier.kind === "ice_strength") {
-      evidence.add("ice.corp_strength_support");
+      if (!isSelfOnlyIceStrengthModifier(modifier))
+        evidence.add("ice.corp_strength_support");
       evidence.add("tax.ice");
     }
     if (modifier.kind === "additional_subroutine") evidence.add("tax.ice");

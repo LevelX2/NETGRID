@@ -6,9 +6,20 @@ import type {
   ScoredAgendaScoreTimeResolver,
 } from "./scored-agenda-score-time-types";
 import { startScoredSubtypeRevealChoiceOrResolve } from "./subtype-reveal-economy-sequence";
+import { startScoredAgendaScoreDrawChoice } from "./scored-agenda-score-draw-sequence";
 
 export const SCORED_AGENDA_SCORE_TIME_RESOLVERS: readonly ScoredAgendaScoreTimeResolver[] =
   [
+    {
+      id: "optional_draw_on_score_start",
+      kind: "optional_draw_on_score",
+      mode: "choice_start",
+      resolveOnScore: ({ host, cardId, scoredAgenda }) => {
+        if (scoredAgenda.kind !== "optional_draw_on_score")
+          throw new Error("SCORE_DRAW_PROFILE_INVALID");
+        startScoredAgendaScoreDrawChoice(host, cardId, scoredAgenda.maximum);
+      },
+    },
     {
       id: "hq_to_new_remote_install_rez_score_start",
       kind: "score_install_hq_cards_into_new_remote_then_rez",

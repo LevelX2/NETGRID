@@ -84,6 +84,15 @@ function host(
       definitionFor: () => definition(),
     },
     install: {
+      corpArchivesRootInstallOptions: () => {
+        throw new Error("Unexpected Archives target query");
+      },
+      validateCorpArchivesRootInstall: () => {
+        throw new Error("Unexpected Archives validation");
+      },
+      installCorpRootFromFaceupArchives: () => {
+        throw new Error("Unexpected Archives install");
+      },
       runnerInstallableProgramIdsForValuPak: () =>
         input.installablePrograms ?? [programId],
     },
@@ -123,6 +132,9 @@ describe("install/rez card implementation runtime deps", () => {
     const deps = createInstallRezCardImplementationRuntimeDeps(host());
 
     expect(Object.keys(deps)).toEqual([
+      "corpArchivesRootInstallOptions",
+      "validateCorpArchivesRootInstall",
+      "installCorpRootFromFaceupArchives",
       "rezzedIceTargetCount",
       "unrezzedIceTargetCount",
       "rezzedBlackIceTargetCount",
@@ -133,6 +145,20 @@ describe("install/rez card implementation runtime deps", () => {
       "startDerezRezzedBlackIceChoice",
       "startRunnerProgramInstallActionBundle",
     ]);
+  });
+
+  it("preserves the exact owning Archives callbacks without an alternate installer", () => {
+    const current = host();
+    const deps = createInstallRezCardImplementationRuntimeDeps(current);
+    expect(deps.corpArchivesRootInstallOptions).toBe(
+      current.install.corpArchivesRootInstallOptions,
+    );
+    expect(deps.validateCorpArchivesRootInstall).toBe(
+      current.install.validateCorpArchivesRootInstall,
+    );
+    expect(deps.installCorpRootFromFaceupArchives).toBe(
+      current.install.installCorpRootFromFaceupArchives,
+    );
   });
 
   it("delegates target counts to install/rez host queries", () => {
