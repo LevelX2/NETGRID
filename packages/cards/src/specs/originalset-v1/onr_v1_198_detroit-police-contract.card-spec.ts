@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Put [12] from the bank on Detroit Police Contract when you score it. Take [2] from Detroit Police Contract, if it has any bits, at the start of each of your turns.",
+    localizations: {
+      de: {
+        title: "Polizeivertrag Detroit",
+        rulesText:
+          "Wenn du Polizeivertrag Detroit wertest, lege 12 Credits aus der Bank auf diese Agenda.\n\nZu Beginn jedes deiner Züge: Liegen Credits auf dieser Agenda, nimm 2 Credits davon (oder den Rest, falls weniger übrig sind).",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

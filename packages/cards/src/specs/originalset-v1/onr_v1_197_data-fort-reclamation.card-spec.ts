@@ -20,6 +20,19 @@ export const cardSpec = {
         actionLabel: "HQ-Karten in einem neuen Data Fort installieren",
       },
     ],
+    localizations: {
+      de: {
+        title: "Datenfort-Rückgewinnung",
+        rulesText:
+          "Wenn du Datenfort-Rückgewinnung wertest, erhalte 10 Credits und wähle bis zu 4 Karten aus HQ.\n\nInstalliere sie einzeln in einem neuen Datenfort. Du darfst jede dabei rezzen. Gib danach den ungenutzten Rest der 10 Credits an die Bank zurück.",
+        capabilityText: [
+          {
+            capabilityKey: buildNewRemote,
+            actionLabel: "HQ-Karten in einem neuen Datenfort installieren",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

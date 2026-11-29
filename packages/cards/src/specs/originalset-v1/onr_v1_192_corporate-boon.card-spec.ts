@@ -20,6 +20,21 @@ export const cardSpec = {
         actionLabel: "Corporate Boon: Boon-Counter für Aktion ausgeben",
       },
     ],
+    localizations: {
+      de: {
+        title: "Konzernbonus",
+        rulesText:
+          "Wenn du Konzernbonus wertest, lege 4 Bonusmarker auf diese Agenda.\n\nEntferne 1 Bonusmarker von dieser Agenda: Erhalte 1 Aktion. Verwende diese Fähigkeit nur einmal pro Zug und nur während deines eigenen Zuges.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_gain_actions",
+            ),
+            actionLabel: "Konzernbonus: Bonusmarker für 1 Aktion ausgeben",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

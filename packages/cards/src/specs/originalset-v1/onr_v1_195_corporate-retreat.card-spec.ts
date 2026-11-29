@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "You lose the following ability as soon as you rez or install any card. A: Gain [2].",
+    localizations: {
+      de: {
+        title: "Betriebsausflug",
+        rulesText:
+          "Sobald du eine Karte installierst oder rezzt, verliert diese Agenda dauerhaft die folgende Fähigkeit:\n\n1 Aktion: Erhalte 2 Credits.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

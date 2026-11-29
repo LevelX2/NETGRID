@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "If you have [12] or more bits in your pool when you score Corporate War, gain [12]; otherwise, lose all bits.",
+    localizations: {
+      de: {
+        title: "Konzernkrieg",
+        rulesText:
+          "Wenn du Konzernkrieg wertest, erhältst du 12 Credits, falls du mindestens 12 Credits im Vorrat hast. Andernfalls verlierst du alle Credits in deinem Vorrat.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
