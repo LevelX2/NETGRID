@@ -62,7 +62,7 @@ export function visibleMaintenancePreparationQuote(
   const source = state.cardInstances[action.source],
     impl = source && cardImplementationForDefinitionId(source.definitionId),
     rule = impl?.maintenance;
-  if (!source || !rule) return;
+  if (!source || !rule?.accessProtection) return;
   const context: "install" | "rez" | "repair" =
     action.type === "install_card"
       ? "install"

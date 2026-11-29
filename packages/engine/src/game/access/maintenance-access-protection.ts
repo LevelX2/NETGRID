@@ -5,6 +5,7 @@ import { spendClicks, spendCredits } from "../state/economy-mutation";
 import {
   currentAccessIdentity,
   isInstalledCorpRoot,
+  isInstalledMaintenanceSource,
   payMaintenanceEntryCost,
 } from "../state/maintenance-state";
 import { buildLegalAction } from "../turn/action-builders";
@@ -136,44 +137,57 @@ export function maintenanceAccessProtectionActions(
 
 /** State action: does not require operational text or a rezzed source. */
 export function maintenanceRepairActions(state: GameState): LegalAction[] {
+  const side = state.activeSide;
   if (
-    state.activeSide !== "corp" ||
-    state.timingPoint !== "corp_action.main" ||
+    state.timingPoint !== `${side}_action.main` ||
     state.run ||
     state.pendingChoice
   )
     return [];
-  return state.corp.servers.flatMap((server) =>
-    server.root.flatMap((sourceId) => {
+  const sourceIds =
+    side === "corp"
+      ? state.corp.servers.flatMap((server) => server.root)
+      : [
+          ...state.runner.rig.programs,
+          ...state.runner.rig.hardware,
+          ...state.runner.rig.resources,
+        ];
+  return sourceIds
+    .slice()
+    .sort()
+    .flatMap((sourceId) => {
       const source = state.cardInstances[sourceId];
       if (
         !source?.maintenance ||
-        source.owner !== "corp" ||
-        source.controller !== "corp" ||
-        !isInstalledCorpRoot(state, sourceId)
+        source.controller !== side ||
+        !isInstalledMaintenanceSource(state, sourceId)
       )
         return [];
       const repair = cardImplementationForDefinitionId(source.definitionId)
         ?.maintenance?.repair;
       if (!repair) throw new Error("maintenance_repair_contract_missing");
       if (
-        state.corp.clicks < repair.actions ||
-        state.corp.credits < repair.credits
+        state[side].clicks < repair.actions ||
+        state[side].credits < repair.credits
       )
         return [];
       return [
         buildLegalAction(
           state,
-          "corp",
+          side,
           "repair_card",
           `${definitionFor(state, sourceId).title}: reparieren`,
           sourceId,
           [{ clicks: repair.actions, credits: repair.credits }],
-          { cardId: sourceId, serverId: server.id },
+          {
+            cardId: sourceId,
+            ...(source.zone.side === "corp" && source.zone.zone === "serverRoot"
+              ? { serverId: source.zone.serverId }
+              : {}),
+          },
         ),
       ];
-    }),
-  );
+    });
 }
 
 export function executeMaintenanceAction(
@@ -208,8 +222,8 @@ export function executeMaintenanceAction(
     const repair = cardImplementationForDefinitionId(source.definitionId)!
       .maintenance!.repair;
     // Both requirements checked before either mutation, on the canonical offer.
-    spendClicks(state, "corp", repair.actions);
-    spendCredits(state, "corp", repair.credits);
+    spendClicks(state, action.side, repair.actions);
+    spendCredits(state, action.side, repair.credits);
     delete source.maintenance;
     return true;
   }
