@@ -113,11 +113,18 @@ export type CardMechanicalDefinition = {
   restrictedHostedCreditSource?: RestrictedHostedCreditSourceImplementation;
   installAdditionalCosts?: readonly CardInstallAdditionalCostImplementation[];
   installTargetBinding?: CardInstallTargetBindingImplementation;
-  icebreakerEncounterStrengthBonus?: {
-    kind: "against_selected_installed_ice";
-    amount: number;
-    visibility: "public";
-  };
+  icebreakerEncounterStrengthBonus?:
+    | {
+        kind: "against_selected_installed_ice";
+        amount: number;
+        visibility: "public";
+      }
+    | {
+        kind: "per_outer_ice_on_target_fort";
+        amount: number;
+        iceSubtype: string;
+        visibility: "public";
+      };
   icebreakerSubtypeChange?: {
     timing:
       | "runner_main"

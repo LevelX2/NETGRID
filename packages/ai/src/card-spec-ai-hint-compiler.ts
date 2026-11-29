@@ -1748,16 +1748,22 @@ function appendGenericAbilityEffect(
       ? ("scored_activated" as const)
       : typedEffectTiming(ability);
   if (effect.kind === "add_current_encounter_ice_strength") {
+    const runnerChange =
+      entry.facts.side === "runner" &&
+      ability.kind === "activated" &&
+      ability.timing === "during_run" &&
+      effect.target === "encountered_ice" &&
+      effect.amount < 0;
     if (
-      entry.facts.side !== "corp" ||
+      (!runnerChange && entry.facts.side !== "corp") ||
       ability.kind !== "activated" ||
-      ability.timing !== "corp_encounter" ||
+      (!runnerChange && ability.timing !== "corp_encounter") ||
       ability.effects.length !== 1 ||
-      effect.target !== "encountered_ice_on_source_fort" ||
+      (!runnerChange && effect.target !== "encountered_ice_on_source_fort") ||
       effect.expires !== "encounter_end" ||
       effect.visibility !== "public" ||
       !Number.isSafeInteger(effect.amount) ||
-      effect.amount <= 0 ||
+      (!runnerChange && effect.amount <= 0) ||
       Object.keys(effect).some(
         (key) =>
           !["kind", "target", "amount", "expires", "visibility"].includes(key),
@@ -1777,10 +1783,9 @@ function appendGenericAbilityEffect(
       { kind: "requires_encounter" },
       { kind: "requires_rezzed_ice" },
     );
-    overlay.functionSignals.push(
-      "ice.corp_strength_support",
-      "ice.strength_modifier",
-    );
+    overlay.functionSignals.push("ice.strength_modifier");
+    if (!runnerChange)
+      overlay.functionSignals.push("ice.corp_strength_support");
     if (ability.costs.some((cost) => cost.kind === "trash_source"))
       overlay.functionSignals.push("risk.self_trash");
   }
@@ -8027,11 +8032,14 @@ function deriveBreakerProfile(
           : (engine.icebreakerSubtypeChange?.choices ?? [])),
       ],
       breakCost: breaker.cost.amount,
-      ...(breaker.count === undefined
+      ...(breaker.count === undefined && breaker.breakTarget === undefined
         ? { maxSubroutinesPerBreak: 1 }
         : {
-            maxSubroutinesPerBreak: breaker.count,
-            multiSubroutineBreak: breaker.count > 1,
+            maxSubroutinesPerBreak: breaker.breakTarget
+              ? Number.MAX_SAFE_INTEGER
+              : breaker.count!,
+            multiSubroutineBreak:
+              breaker.breakTarget !== undefined || breaker.count! > 1,
           }),
       pumpCost: pump.cost.amount,
       pumpStrengthAmount: pump.amount,
@@ -8090,11 +8098,14 @@ function deriveBreakerProfile(
     ...(engine.installTargetBinding === undefined &&
     engine.icebreakerEncounterStrengthBonus === undefined &&
     engine.icebreakerSubtypeChange === undefined
-      ? breaker.count === undefined
+      ? breaker.count === undefined && breaker.breakTarget === undefined
         ? { maxSubroutinesPerBreak: 1 }
         : {
-            maxSubroutinesPerBreak: breaker.count,
-            multiSubroutineBreak: breaker.count > 1,
+            maxSubroutinesPerBreak: breaker.breakTarget
+              ? Number.MAX_SAFE_INTEGER
+              : breaker.count!,
+            multiSubroutineBreak:
+              breaker.breakTarget !== undefined || breaker.count! > 1,
           }
       : {}),
     pumpCost: pump.cost.amount,
@@ -8153,11 +8164,14 @@ function breakerProfileWithoutPump(
     ...(engine.characteristics.strength.kind === "fixed"
       ? { baseStrength: engine.characteristics.strength.value }
       : {}),
-    ...(breaker.count === undefined
+    ...(breaker.count === undefined && breaker.breakTarget === undefined
       ? { maxSubroutinesPerBreak: 1 }
       : {
-          maxSubroutinesPerBreak: breaker.count,
-          multiSubroutineBreak: breaker.count > 1,
+          maxSubroutinesPerBreak: breaker.breakTarget
+            ? Number.MAX_SAFE_INTEGER
+            : breaker.count!,
+          multiSubroutineBreak:
+            breaker.breakTarget !== undefined || breaker.count! > 1,
         }),
   };
 }
@@ -10081,7 +10095,10 @@ function derivedFunctionSignals(
   }
   if (engine.icebreakerSubtypeChange !== undefined)
     signals.add("breaker.reconfigurable_type");
-  if (engine.icebreakerEncounterStrengthBonus !== undefined) {
+  if (
+    engine.icebreakerEncounterStrengthBonus?.kind ===
+    "against_selected_installed_ice"
+  ) {
     signals.add("breaker.strength_bonus_vs_chosen_ice");
     signals.add("breaker.targeted_ice_bonus");
   }

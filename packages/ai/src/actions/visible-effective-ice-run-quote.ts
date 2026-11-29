@@ -121,9 +121,11 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   if (
     !isNonEmptyString(value.iceInstanceId) ||
     !isCardDefinitionId(value.iceDefinitionId) ||
-    !isNonNegativeSafeInteger(value.effectiveStrength) ||
+    !isSignedSafeInteger(value.effectiveStrength) ||
     (value.encounterStrength !== undefined &&
-      !isNonNegativeSafeInteger(value.encounterStrength)) ||
+      !isSignedSafeInteger(value.encounterStrength)) ||
+    (value.outerIceCount !== undefined &&
+      !isNonNegativeSafeInteger(value.outerIceCount)) ||
     !subroutines ||
     subroutines.some((subroutine) => subroutine === undefined) ||
     (value.breakSubroutineAdditionalCostPerSubroutine !== undefined &&
@@ -145,6 +147,9 @@ export function sanitizeVisibleEffectiveIceRunQuote(
     iceInstanceId: value.iceInstanceId,
     iceDefinitionId: value.iceDefinitionId,
     effectiveStrength: value.effectiveStrength,
+    ...(value.outerIceCount !== undefined
+      ? { outerIceCount: value.outerIceCount }
+      : {}),
     ...(value.encounterStrength !== undefined
       ? { encounterStrength: value.encounterStrength }
       : {}),
@@ -437,4 +442,8 @@ function isNonEmptyString(value: unknown): value is string {
 
 function isNonNegativeSafeInteger(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isSignedSafeInteger(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value);
 }

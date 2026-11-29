@@ -17,9 +17,9 @@ const forbiddenActiveRunFallbacks = [
 const failures = forbiddenActiveRunFallbacks
   .filter((symbol) => activeRunPath.includes(symbol))
   .map((symbol) => `aktiver Icebreaker-Run nutzt weiterhin ${symbol}`);
-if (cards.length !== 54)
+if (cards.length !== 59)
   failures.push(
-    `effektiver Icebreaker-Pool hat ${cards.length} statt 54 Karten`,
+    `effektiver Icebreaker-Pool hat ${cards.length} statt 59 Karten`,
   );
 for (const cardId of [
   138,

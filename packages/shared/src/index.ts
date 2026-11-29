@@ -1,3 +1,4 @@
+export type { RunnerEncounterIceStrengthQuote } from "./runner-encounter-ice-strength-quote";
 import type { DamageRandomSource } from "./damage-random-source";
 export * from "./random-purpose";
 import type { RandomDrawRecord, RandomPurposeCode } from "./random-purpose";
@@ -2909,6 +2910,7 @@ export type RunnerProgramSwapQuote = {
 };
 
 export type LegalAction = EncounterActionTargets & {
+  runnerEncounterIceStrengthQuote?: import("./runner-encounter-ice-strength-quote").RunnerEncounterIceStrengthQuote;
   runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   corpIceRezReservePreparationQuote?: import("./corp-ice-rez-payment").CorpIceRezReservePreparationQuote;
   corpIceRezPaymentQuote?: import("./corp-ice-rez-payment").CorpIceRezPaymentQuote;
@@ -3707,6 +3709,8 @@ export type VisibleEffectiveIceRunQuote = {
   iceInstanceId: CardInstanceId;
   iceDefinitionId: CardDefinitionId;
   effectiveStrength: number;
+  /** Public current fort geometry; unrezzed and maintained outer ICE still count. */
+  outerIceCount?: number;
   /** Public current-board strength with encounter-only modifiers applied; no lifecycle simulation. */
   encounterStrength?: number;
   subroutines: VisibleEffectiveSubroutine[];

@@ -766,4 +766,9 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [655, "printed_subroutines_end_the_run"],
   [655, "printed_subroutines_end_the_run_a"],
   [653, "return_program_and_install_grip_program"],
+  [664, "break_wall_subroutines"],
+  [664, "pump_strength_three"],
+  [665, "break_code_gate_subroutines"],
+  [665, "pump_strength_three"],
+  [666, "reduce_current_encounter_ice_strength"],
 ];

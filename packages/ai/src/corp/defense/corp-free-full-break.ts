@@ -59,6 +59,7 @@ export function corpInstalledIceHasFreeFullBreak(
         : {}),
       iceDefinitionId: ice.definitionId!,
       iceInstanceId: ice.instanceId,
+      outerIceCount: run.outerIceCount,
       ...(ice.subtypes ? { iceSubtypes: ice.subtypes } : {}),
       subroutines: run.subroutines,
     });

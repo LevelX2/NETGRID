@@ -3657,6 +3657,26 @@ Encounter- und Accessbewertung sowie die exakte Phasenroute.
 `run-window-dispositions.ts` veröffentlicht planlokale Ausschlüsse unter
 Erhalt bereits ausführbarer Remote-Routen.
 
+Aktuelle positionsabhängige Breakerstärke konsumiert die öffentliche Engine-
+Geometrie `outerIceCount`, keine Identitäten verdeckter ICE und keinen
+erinnerten Runpfad. Ein Gruppenbruch mit frei wählbarer nichtleerer Teilmenge
+behält die exakten aktuellen Subroutinen-IDs; der Fähigkeitspreis fällt pro
+Benutzung an, normale Zuschläge pro gebrochener Subroutine. ICE-Stärke ist
+vorzeichenbehaftet und wird auch in sichtbaren Quotes nicht auf null begrenzt.
+Eine angebotene reine aktuelle ICE-Stärkereduktion mit Selbsttrash erhält ihre
+Quelle, Zielkarte, Run-, Zustands- und Kostenbindung sowie das tatsächliche
+Rig-/ICE-Ergebnis vom bestehenden Engine-Resolver auf einer isolierten Kopie.
+Der Run-Window-Owner vergleicht damit vollständige aktuelle Breakzahlungen und
+erhält die bisherigen Runreserven und Fortsetzungsgrenzen. Er verbraucht die
+Quelle nur bei einem konkret nachgewiesenen aktuellen Zahlungsvorteil; fehlende
+Quotes oder unbekannte Folgefunktionen sind kein behaupteter Nutzen. Nach der
+echten Action erzwingt die Engine-Fortsetzung neue aktuelle Angebote und Inputs.
+Der bestehende Entwicklungsowner für verbrauchbare Stärkeunterstützung darf die
+kanonische reine Selbsttrash-Reduktion als begrenzten Vorrat für eine spätere
+Begegnung vorbereiten. Ein tatsächlicher pumpender Breaker, MU und Reserven
+bleiben Voraussetzung; die Option ist kein heutiges Guthaben oder garantierter
+späterer Zahlungsvorteil.
+
 `run-window-origin.ts` erhält Root, Parent, Zugriffsreserve und
 Informationsgrenzen. Die Dateien `run-window-*-continuation.ts` sowie
 `run-window-selected-origin.ts` und `run-window-choice-binding.ts` binden

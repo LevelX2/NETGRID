@@ -189,7 +189,11 @@ export function canResolveActivatedCardImplementationAbility(
     if (effect.kind === "add_current_encounter_ice_strength")
       return (
         sourceCardId !== undefined &&
-        currentEncounterIceStrengthTarget(state, sourceCardId) !== undefined
+        currentEncounterIceStrengthTarget(
+          state,
+          sourceCardId,
+          effect.target,
+        ) !== undefined
       );
     if (effect.kind === "gain_credits_for_runner_trash_history")
       return (
