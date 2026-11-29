@@ -39,6 +39,7 @@ describe("scored agenda sequence contract matrix", () => {
       SCORED_AGENDA_SCORE_TIME_RESOLVERS.map((resolver) => resolver.id).sort(),
     ).toEqual([
       "agenda_purge_score_start",
+      "distinct_fort_ice_install_score_start",
       "hq_to_new_remote_install_rez_score_start",
       "optional_draw_on_score_start",
       "scored_agenda_free_rez_score_start",

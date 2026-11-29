@@ -16,12 +16,12 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Spend an action: Gain 2 credits.\n\nDuring a Runner run, when determining the costs to rez an installed piece of ice you control, you may choose another rezzed piece of ice you control that is not in maintenance and is on a different data fort from the target ice. The chosen ice must have a positive printed rez cost and must be legal to derez. Reduce the credit cost of the target rez by the lesser of 4 and the chosen ice's printed rez cost, to a minimum of 0. As additional costs of that same rez, derez the chosen ice and put Priority Relay into maintenance.\n\nApply the discount before checking and paying the full rez costs. Use it only if you can pay all costs of that rez, including the additional costs, in full. The discount applies only to that rez and does not generate credits.\n\nRepair — Only while this card is installed and in maintenance, during your main phase outside a run: Spend an action and 2 credits: End its maintenance.",
+      "Action: Gain 2 credits.\n\nDuring a Runner run, as additional costs to rez ice you control, you may derez another rezzed ice you control on a different data fort and put Priority Relay into maintenance. The donor must not be in maintenance and must have a positive printed rez cost. Reduce this rez's credit cost by the donor's printed rez cost, to a maximum reduction of 4 and a minimum cost of 0.\n\nRepair: 1 action and 2 credits.",
     localizations: {
       de: {
         title: "Vorrangrelais",
         rulesText:
-          "Eine Aktion: Erhalte 2 Credits.\n\nWährend eines Runner-Runs darfst du bei der Kostenermittlung für das Rezzen eines eigenen installierten ICE ein anderes gerezztes eigenes ICE ohne Wartungszustand auf einem anderen Datenfort als dem Ziel-ICE wählen. Das gewählte ICE muss positive gedruckte Rezkosten haben und legal derezzt werden können. Verringere die Creditkosten des Ziel-Rez um den kleineren Wert aus 4 und den gedruckten Rezkosten des gewählten ICE, mindestens auf 0. Als zusätzliche Kosten desselben Rez derezze das gewählte ICE und versetze Vorrangrelais in Wartung.\n\nBerücksichtige den Rabatt vor der Prüfung und Bezahlung der vollständigen Rezkosten. Verwende ihn nur, wenn du sämtliche Kosten dieses Rez einschließlich der zusätzlichen Kosten vollständig bezahlen kannst. Der Rabatt gilt ausschließlich für diesen Rez und erzeugt keine Credits.\n\nReparatur — Nur solange diese Karte installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 2 Credits: Beende ihre Wartung.",
+          "Eine Aktion: Erhalte 2 Credits.\n\nWährend eines Runner-Runs darfst du als zusätzliche Rezkosten eines eigenen ICE ein anderes eigenes gerezztes ICE ohne Wartungszustand auf einem anderen Datenfort derezzen und Vorrangrelais in Wartung versetzen. Der Spender muss positive gedruckte Rezkosten haben. Verringere die Creditkosten dieses Rez um die gedruckten Rezkosten des Spenders, höchstens um 4 Credits, mindestens auf 0.\n\nReparatur: 1 Aktion und 2 Credits.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("gain_two_credits"),
@@ -41,7 +41,7 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-c18:de5317fc479730bfcbb17da441f85f1e585100fe6e7306f107d606e447818f78",
+          "studio:card:mw-c18:ee5919d3ed76d87d7a0acf611f73b647f927acd45865b75d7a78f2686fbcbd6b",
       },
       {
         source: "project_ruling",

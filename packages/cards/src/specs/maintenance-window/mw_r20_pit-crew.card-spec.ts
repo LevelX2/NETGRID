@@ -19,7 +19,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "The credit cost of normally repairing another card you control is reduced by 1, to a minimum of 1 credit.\n\nOnly during your main phase, outside a run: Spend an action, put Pit Crew into maintenance, and pay the printed repair credit costs of one or two different other cards you control in maintenance: Repair those cards. Choose only cards with printed repair credit costs. Cost modifiers do not apply to this payment; omit the normal repair action for each target.\n\nMark maintenance with a visible marker. While in maintenance, all abilities are inactive; Repair remains available as a state action.\n\nRepair — Only while Pit Crew is installed and in maintenance, during your main phase outside a run: Spend an action and 2 credits: End its maintenance.",
+      "Normal repair credit costs of other cards you control are reduced by 1, to a minimum of 1 credit.\n\nDuring your main phase outside a run, spend an action, put Pit Crew into maintenance and pay the printed repair credit costs of one or two different other installed cards you control in maintenance: Repair those cards without additional actions. Cost modifiers do not apply to this payment.\n\nRepair: 1 action and 2 credits.",
     localizations: {
       de: {
         capabilityText: [
@@ -32,7 +32,7 @@ export const cardSpec = {
         ],
         title: "Boxenteam",
         rulesText:
-          "Die Creditkosten der normalen Reparatur einer anderen eigenen Karte sind um 1 reduziert, mindestens auf 1 Credit.\n\nNur in deinem Hauptzug außerhalb eines Runs: Eine Aktion, versetze Boxenteam in Wartung und bezahle die aufgedruckten Reparaturcredits von ein oder zwei verschiedenen anderen eigenen Karten in Wartung: Repariere diese Karten. Wähle nur Karten mit aufgedruckten Reparaturcredits. Kostenmodifikatoren gelten für diese Zahlung nicht; die normale Reparaturaktion je Ziel entfällt.\n\nKennzeichne Wartung mit einem sichtbaren Marker. In Wartung sind alle Fähigkeiten abgeschaltet; Reparatur bleibt als Zustandsaktion verfügbar.\n\nReparatur — Nur wenn Boxenteam installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 2 Credits: Beende seine Wartung.",
+          "Die normalen Reparaturcredits anderer eigener Karten sind um 1 reduziert, mindestens auf 1 Credit.\n\nNur im eigenen Hauptzug außerhalb eines Runs: Eine Aktion, versetze Boxenteam in Wartung und bezahle ohne Modifikatoren die Summe der gedruckten Reparaturcredits von ein oder zwei verschiedenen anderen eigenen installierten Karten in Wartung: Repariere diese Karten ohne zusätzliche Aktionen.\n\nReparatur: 1 Aktion und 2 Credits.",
       },
     },
   },
@@ -42,12 +42,12 @@ export const cardSpec = {
       {
         source: "card_text",
         reference: "card:mw-r20",
-        note: "Revision a5dfaf68-5191-46ba-b776-6c0648e0d765",
+        note: "Revision d7e683b0-275b-4be4-b760-506d3a7b86a5",
       },
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-r20:d3a88a0e5d74df68b43d036461431c745e9b2426f4ef894a8af1de2e5688e24e",
+          "studio:card:mw-r20:04cd03cfb5f5a72f0ca5588fbf8a9a8ddad62a509ed107bc0e0e7b64b1ceffd2",
       },
     ],
   },

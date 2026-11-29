@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "2 credits: Break a sentry subroutine.\n\n1 credit: +1 strength for the current encounter.\n\nDuring an encounter with a sentry: Pay 1 credit and put Nightjar into maintenance as costs: Break exactly one unbroken sentry subroutine on the encountered ice without comparing Nightjar's strength to that ice's strength.\n\nRepair — Only while Nightjar is installed and in maintenance, during your main phase outside a run: Spend an action and 2 credits: End its maintenance.",
+      "2 credits: Break a sentry subroutine.\n\n1 credit: +1 strength for the current encounter.\n\n1 credit, put Nightjar into maintenance as costs: Break a sentry subroutine, ignoring strength.\n\nRepair: 1 action and 2 credits.",
     localizations: {
       de: {
         title: "Nachtschwalbe",
         rulesText:
-          "2 Credits: Brich eine Sentry-Subroutine.\n\n1 Credit: +1 Stärke für die aktuelle Begegnung.\n\nWährend einer Begegnung mit einem Sentry: 1 Credit, versetze Nachtschwalbe als Kosten in Wartung: Brich genau eine noch ungebrochene Sentry-Subroutine des angetroffenen ICE, ohne die Stärke von Nachtschwalbe mit dessen Stärke zu vergleichen.\n\nReparatur — Nur solange Nachtschwalbe installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 2 Credits: Beende ihre Wartung.",
+          "2 Credits: Brich eine Sentry-Subroutine.\n\n1 Credit: +1 Stärke für die aktuelle Begegnung.\n\n1 Credit, versetze Nachtschwalbe als Kosten in Wartung: Brich eine Sentry-Subroutine ohne Stärkevergleich.\n\nReparatur: 1 Aktion und 2 Credits.",
       },
     },
   },
@@ -30,7 +30,7 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-r04:3e57ef4bbc042c155905aed858bafaa869eb5862de1c3856697632f0c3a2c181",
+          "studio:card:mw-r04:f744213da2b4c9f50b47caca92ea1576431509d6a2162ea07f97329f0c570fda",
       },
     ],
   },

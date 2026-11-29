@@ -1,4 +1,5 @@
 import type { MaintenanceEntryFacts } from "@netgrid/shared";
+import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./visible-effective-ice-run-quote";
 
 const integer = (v: unknown): v is number =>
@@ -13,6 +14,7 @@ const fields = (v: unknown, keys: string[]): v is Record<string, unknown> =>
   Object.keys(v).every((k) => keys.includes(k));
 const unique = (v: unknown, check: (x: unknown) => boolean): v is unknown[] =>
   Array.isArray(v) && v.every(check) && new Set(v).size === v.length;
+const uniqueText = (v: unknown): v is string[] => unique(v, text);
 function same(a: unknown, b: unknown): boolean {
   if (Array.isArray(a))
     return (
@@ -169,11 +171,12 @@ export function validMaintenanceEntryFacts(
       !text(ice.instanceId) ||
       !integer(ice.definitionId) ||
       ice.definitionId === 0 ||
-      !unique(ice.subtypes, text) ||
+      !uniqueText(ice.subtypes) ||
       !Array.isArray(ice.breakers)
     )
       return false;
     const run = sanitizeVisibleEffectiveIceRunQuote(ice.runQuote);
+    const iceSubtypes = ice.subtypes;
     if (
       !run ||
       !same(run, ice.runQuote) ||
@@ -188,6 +191,7 @@ export function validMaintenanceEntryFacts(
             "iceDefinitionId",
             "effectiveStrength",
             "encounterStrength",
+            "outerIceCount",
             "subroutines",
           ].includes(k),
       ) ||
@@ -262,7 +266,17 @@ export function validMaintenanceEntryFacts(
           (c) =>
             c.instanceId === b.instanceId &&
             c.definitionId === b.definitionId &&
-            c.strength === b.effectiveStrength &&
+            c.strength !== null &&
+            visibleBreakerEncounterQuote({
+              breakerDefinitionId: c.definitionId,
+              breakerInstanceId: c.instanceId,
+              breakerStrength: c.strength,
+              iceDefinitionId: run.iceDefinitionId,
+              iceInstanceId: run.iceInstanceId,
+              outerIceCount: run.outerIceCount,
+              iceSubtypes,
+              subroutines: run.subroutines,
+            })?.effectiveStrength === b.effectiveStrength &&
             same(c.subtypes, b.subtypes),
         )
       )

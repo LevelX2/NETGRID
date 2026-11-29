@@ -37,7 +37,7 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-r28:8a455b7affaa78219507f4108e6a23d2ac0f36f15e39ff6ae0bd7ee456222aae",
+          "studio:card:mw-r28:49e90720ee288a2232f0f8a2c688ecf10264a6f9fc730c2ac6d11428110f6ff8",
         note: "Canonical revision 7b580d91-d031-4881-ba2b-28e2e934c5f3",
       },
     ],
