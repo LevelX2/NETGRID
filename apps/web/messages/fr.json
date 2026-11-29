@@ -1978,6 +1978,8 @@
     "fileDeckLibraryUnavailable": "La bibliothèque de decks basée sur des fichiers n'est pas disponible.",
     "savedDeckSelectionInvalid": "Une sélection de deck enregistrée n'est plus valide. La sélection par défaut sera utilisée.",
     "preferencesLoadFailed": "Les préréglages du compte n'ont pas pu être chargés.",
+    "chronicleWidthLoadFailed": "La largeur enregistrée de l’aperçu de carte et de la chronique de partie n’a pas pu être chargée. Veuillez recharger la page.",
+    "chronicleWidthSaveFailed": "La largeur de l’aperçu de carte et de la chronique de partie n’a pas pu être enregistrée. La dernière largeur confirmée est conservée. Veuillez réessayer.",
     "preferencesSaveFailed": "Les préréglages du compte n'ont pas pu être enregistrés.",
     "preferencesReset": "Les préréglages de compte enregistrés ont été réinitialisés.",
     "preferencesResetFailed": "Les préréglages du compte n'ont pas pu être réinitialisés.",

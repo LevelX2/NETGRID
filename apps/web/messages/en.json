@@ -1906,6 +1906,8 @@
     "fileDeckLibraryUnavailable": "The file-based deck library is unavailable.",
     "savedDeckSelectionInvalid": "A saved deck selection is no longer valid. The default selection will be used.",
     "preferencesLoadFailed": "Account presets could not be loaded.",
+    "chronicleWidthLoadFailed": "The saved width of the card preview and game chronicle could not be loaded. Please reload the page.",
+    "chronicleWidthSaveFailed": "The width of the card preview and game chronicle could not be saved. The last confirmed width is retained. Please try again.",
     "preferencesSaveFailed": "Account presets could not be saved.",
     "preferencesReset": "Saved account presets were reset.",
     "preferencesResetFailed": "Account presets could not be reset.",

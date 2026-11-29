@@ -619,6 +619,15 @@ export function configureSqliteConnection(
   if (options.enableWal) database.exec("PRAGMA journal_mode = WAL");
 }
 
+const ACCOUNT_UI_PREFERENCES_SCHEMA = `
+  CREATE TABLE IF NOT EXISTS account_ui_preferences (
+    account_id TEXT PRIMARY KEY,
+    preferences_json TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
+  );
+`;
+
 export function openSqliteAccountDatabase(options: {
   dbPath: string;
   backupDir?: string;
@@ -657,6 +666,7 @@ export function openSqliteAccountDatabase(options: {
         "schema_missing",
         "Die Kontodatenbank nutzt kein unterstütztes Kontoschema.",
       );
+    runSqliteStorageOperation(() => db.exec(ACCOUNT_UI_PREFERENCES_SCHEMA));
     return db;
   } catch (error) {
     db.close();
@@ -2309,6 +2319,7 @@ export class SqliteMatchStorage implements MultiplayerStorage {
           updated_at TEXT NOT NULL,
           FOREIGN KEY (account_id) REFERENCES accounts(account_id) ON DELETE CASCADE
         );
+        ${ACCOUNT_UI_PREFERENCES_SCHEMA}
         CREATE TABLE IF NOT EXISTS matches (
           match_id TEXT PRIMARY KEY,
           status TEXT NOT NULL,

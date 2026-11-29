@@ -53,6 +53,7 @@ export function ActiveMatchTopbar({
   canCancelSimulation,
   rightRailCollapsed,
   chronicleWidth,
+  rightRailToggleDisabled,
   canRequestHumanAiAdvice,
   canOpenDeckGuide,
   humanAiAdvice,
@@ -91,6 +92,7 @@ export function ActiveMatchTopbar({
   canCancelSimulation: boolean;
   rightRailCollapsed: boolean;
   chronicleWidth: ChronicleWidth;
+  rightRailToggleDisabled: boolean;
   canRequestHumanAiAdvice: boolean;
   canOpenDeckGuide: boolean;
   humanAiAdvice: string | null;
@@ -248,6 +250,7 @@ export function ActiveMatchTopbar({
           <button
             className={`button iconOnly rightRailHeaderToggle ${rightRailCollapsed ? "is-hidden" : "is-visible"}`}
             onClick={onToggleRightRail}
+            disabled={rightRailToggleDisabled}
             title={rightRailLabel}
             aria-label={rightRailLabel}
             aria-expanded={!rightRailCollapsed}

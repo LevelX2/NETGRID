@@ -1914,6 +1914,8 @@
     "fileDeckLibraryUnavailable": "Datei-Deckbibliothek nicht erreichbar.",
     "savedDeckSelectionInvalid": "Eine gespeicherte Deckauswahl ist nicht mehr gültig. Die Standardauswahl wird verwendet.",
     "preferencesLoadFailed": "Account-Vorbelegungen konnten nicht geladen werden.",
+    "chronicleWidthLoadFailed": "Die gespeicherte Breite von Kartenvorschau und Spielchronik konnte nicht geladen werden. Bitte lade die Seite neu.",
+    "chronicleWidthSaveFailed": "Die Breite von Kartenvorschau und Spielchronik konnte nicht gespeichert werden. Die zuletzt bestätigte Breite bleibt erhalten. Bitte versuche es erneut.",
     "preferencesSaveFailed": "Account-Vorbelegungen konnten nicht gespeichert werden.",
     "preferencesReset": "Gespeicherte Account-Vorbelegungen wurden zurückgesetzt.",
     "preferencesResetFailed": "Account-Vorbelegungen konnten nicht zurückgesetzt werden.",
