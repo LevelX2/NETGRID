@@ -1,5 +1,26 @@
 import { createRuntimeCardsById } from "@netgrid/catalog";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock(
+  "../../../packages/shared/src/generated/card-set-metadata",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("../../../packages/shared/src/generated/card-set-metadata")
+      >();
+    return {
+      GENERATED_CARD_SET_METADATA: [
+        ...actual.GENERATED_CARD_SET_METADATA,
+        {
+          setId: "future-set",
+          displayNames: { de: "Neues Set", en: "New Set", fr: "Nouveau set" },
+          cardPoolRole: "addon",
+          sortOrder: 50,
+        },
+      ],
+    };
+  },
+);
 
 import {
   CLASSIC_DECK_FORMAT_PROFILE_ID,
