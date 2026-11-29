@@ -1418,6 +1418,7 @@
       "confirm": "Confirmer le paiement"
     },
     "cardChoice": {
+      "source": "Déclenché par : {card}",
       "cardDisplay": "Affichage de la carte",
       "all": "Tout",
       "selectable": "Sélectionnable",
@@ -1429,6 +1430,7 @@
       "done": "Terminé",
       "rezWindow": "Rez la fenêtre",
       "title": {
+        "bottomRd": "Placer une carte sous R&D",
         "dataFortOrder": "Récupération de Data Fort : ordre de construction",
         "dataFortRez": "Récupération de Data Fort : carte rez",
         "searchHeap": "Rechercher dans le tas",
@@ -1455,6 +1457,8 @@
         "finishViewing": "Terminer la visualisation"
       },
       "question": {
+        "bottomRd": "Placer {title} sous R&D et ajouter les autres cartes au QG ?",
+        "chooseBottomRd": "Choisissez la carte à placer sous R&D.",
         "skipRez": "Ne pas activer cette carte et continuer avec la carte suivante ?",
         "rezNow": "Rez {title} maintenant ?",
         "noSource": "Aucune source sélectionnée pour l'instant.",
@@ -1471,6 +1475,7 @@
         "acceptCards": "Accepter les cartes {count} ?"
       },
       "submit": {
+        "bottomRd": "Placer sous R&D",
         "rez": "Rez",
         "doNotRez": "Ne pas rez",
         "buildFort": "Construisez le fort dans cet ordre",
