@@ -211,7 +211,7 @@ function fieldLayer(card, layout, id, p, mode) {
     out += `<g id="${id}-field-points">${badge(654, 946, "POINTS", card.points, id)}</g>`;
   if (card.trash !== null && card.trash !== undefined)
     out += `<g id="${id}-field-trash">${trashBadge(668, 963, card.trash)}</g>`;
-  out += `<text x="378" y="1020" text-anchor="middle" fill="#42574b" font-family="Arial" font-size="14" font-weight="700">${mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
+  out += `<text x="378" y="1020" text-anchor="middle" fill="#b7c7b8" font-family="Arial" font-size="14" font-weight="700">${mode === "blueprint" ? "MAINTENANCE WINDOW / FRAME BLUEPRINT" : `MAINTENANCE WINDOW / PLAYTEST ${xml(card.draft)} / ${xml(card.id)}`}</text>`;
   return out;
 }
 
