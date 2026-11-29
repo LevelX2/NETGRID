@@ -40,9 +40,12 @@ Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 | 426        | Project Babylon                | [Projekt Babylon](rendered/full/onr_v1_214_project-babylon.png)                            | 3 / 1                |
 | 427        | Security Net Optimization      | [Sicherheitsnetz-Optimierung](rendered/full/onr_v1_215_security-net-optimization.png)      | 5 / 3                |
 | 428        | Security Purge                 | [Sicherheitssäuberung](rendered/full/onr_v1_216_security-purge.png)                        | 3 / 2                |
+| 429        | Strike Force Kali              | [Einsatzgruppe Kali](rendered/full/onr_v1_217_strike-force-kali.png)                       | 6 / 3                |
+| 430        | Subsidiary Branch              | [Zweigniederlassung](rendered/full/onr_v1_218_subsidiary-branch.png)                       | 6 / 1                |
+| 431        | Superior Net Barriers          | [Überlegene Netzbarrieren](rendered/full/onr_v1_219_superior-net-barriers.png)             | 6 / 3                |
 | 432        | Tycho Extension                | [Tycho-Erweiterung](rendered/full/onr_v1_220_tycho-extension.png)                          | 4 / 4                |
 
-Die dreißig deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
+Alle 33 deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
 lokale Titelkollisionen geprüft. Ihre vollständigen deutschen Texte stehen als
 `text.localizations.de` in den jeweiligen Originalset-CardSpecs. Bildmanifest
 und deutscher Tooltipkatalog enthalten denselben Wortlaut. Originaltitel und
@@ -113,7 +116,15 @@ Werten die obersten drei R&D-Karten, installiert und rezzt alle gezeigten ICE
 kostenlos und trasht die übrigen gezeigten Karten. Trashen und Abwerfen
 bleiben dabei unterschiedliche Regelhandlungen.
 
-`frameId: maintenance-window-agenda-v1` wählt für diese dreißig Karten den
+„Einsatzgruppe Kali“ erhält den Eigennamen und die Bedeutung einer
+Einsatzgruppe. Eine Aktion verursacht zwei Fleischschaden beim Runner und
+setzt mindestens einen Tag voraus. „Zweigniederlassung“ ersetzt das sperrige
+„Tochterfiliale“ und gewährt in jedem eigenen Zug eine zusätzliche Aktion.
+„Überlegene Netzbarrieren“ erhält den Namen und erhöht die Stärke aller Walls
+um eins. Beim Werten dürfen beliebig viele installierte Walls aufgedeckt
+werden; jede aufgedeckte oder gerezzte Wall bringt einen Credit.
+
+`frameId: maintenance-window-agenda-v1` wählt für alle 33 Karten den
 gemeinsamen eigenen Rahmen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Eine breite gemusterte
 kobaltblaue Platte umschließt das opake helle Textfenster. Der erhöhte Ansatz
@@ -122,19 +133,12 @@ Die Form greift die allgemeine Lesestruktur der privat vorhandenen
 Originalagenda auf; Textur und Rahmen sind eigene Vektorgeometrie. Die fünf
 Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
-Die übrigen drei Originalset-Agenden behalten ihren älteren blauen
-`project-frame-v1` mit Draft-Übersetzung. Dessen Begriffe wie „Gridmark“ und
-„aktivieren“ sind kein Maßstab für weitere Tranchen. Neue Bildtexte erhalten
-ausdrückliche Wertungszeitpunkte und verwenden Credits, rezzen,
-Entwicklungsbedarf, Entwicklungsmarker und Agendapunkte.
-
 ## Quellen und Renderprozess
 
 - `cards.de.json`: Bindung von Definition, Printing, Titel, Text, Werten,
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild.
 - `art/`: 33 unveränderte eigene Illustrationen ohne Rahmen und Beschriftung.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
-- `frames/project-frame-v1.*`: älterer Rahmen und seine Koordinaten.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
   Textumbruch für Studio und Agenda-Kartenbilder.
 - `scripts/lib/agenda-card-renderer.mjs`: gemeinsamer Agenda-Rahmen und Satz.
@@ -147,9 +151,12 @@ node scripts/render-localized-card-assets.mjs --card 424
 ```
 
 Ohne `--card` wird der gesamte Agenda-Bestand aktualisiert beziehungsweise
-gerendert. Für die neu gesetzten Fassungen sind vollständige deutsche CardSpec-
-Texte erforderlich. Eine unbekannte Rahmenfamilie oder fehlende Fassung
-bricht den betroffenen Renderpfad mit einer konkreten Diagnose ab.
+gerendert. Vollständige deutsche CardSpec-Texte und die vorhandenen Bildbindungen sind
+erforderlich. Der Generator erhält die Illustrationen und ihre Herkunftsangaben
+aus dem Manifest; er erzeugt keine Ersatzbilder. Fehlende Illustrationen,
+fehlende deutsche Fassungen oder eine unbekannte Rahmenfamilie brechen mit
+einer konkreten Diagnose ab. `--check-source` am Generator prüft alle Quellen,
+ohne das Manifest zu schreiben. Der alte Rahmen und Renderpfad sind entfernt.
 
 Die vorhandenen Wartungsfenster-Agenden werden separat aus normalem Katalog,
 gebundener eigener Illustration und dem gemeinsamen Rahmen aktualisiert:
@@ -159,13 +166,13 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die dreißig neu gesetzten
-Fassungen und Wartungsfenster 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
+Layoutmessung. Alle 33 Originalset-Agenden und die Wartungsfenster-Kartenbilder
+haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
 `node scripts/check-card-asset-retention.mjs` prüft die 33 Bildbindungen.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
-dreißig kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
+33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder
