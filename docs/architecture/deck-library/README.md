@@ -8,6 +8,21 @@
 - `standard-deck-guide-validation.md`
 - `format-validation.md`: gemeinsame Profil- und Corp-Agenda-Validierung
 
+## Zweck und Kuration der Standarddecks
+
+Standarddecks sollen spielbare Konzepte vermitteln und den Kartenpool zum
+Ausprobieren erschließen. Auch selten gespielte Karten sollen einen passenden
+Platz in der Bibliothek erhalten. Die Kartenbreite wird über alle
+Standarddecks verteilt; jedes einzelne Deck braucht einen verständlichen
+Hauptplan und die Mittel, ihn auszuführen.
+
+Bei einem Umbau wird deshalb mitgeprüft, welche Karten nur in diesem Deck
+vorkommen. Solche Karten werden sinnvoll unterstützt oder erhalten einen
+konkreten anderen Einsatzplatz. Bloße Aufnahme ohne erreichbare Bedingung,
+finanzierbare Nutzung oder Beitrag zum Spielplan erfüllt den Testzweck nicht.
+Diese redaktionelle Prüfung gehört zum Deckumbau und benötigt keinen
+zusätzlichen Freigabeprozess.
+
 ## Profile für Standarddecks
 
 `scripts/score-standard-decks.ts` erzeugt einen sortierbaren HTML-Bericht mit

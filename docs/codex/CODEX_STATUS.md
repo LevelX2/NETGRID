@@ -52,6 +52,18 @@ ein ICE pro Run vergünstigen. Die Liste bleibt bei 45 Karten und
 Analysebindungen sind aktualisiert. Eine vergleichende Siegquote der neuen
 Fassung ist damit nicht belegt.
 
+„Sperrbezirk“ 1.2.0 ersetzt den bisherigen Namen „Superserum Control Grid“.
+Das Originalset-/Classic-Deck enthält 45 Karten und 20 Agendapunkte, acht
+Einkommenskarten und 15 ICE mit vier Umleitern. Es verbindet geschützte
+Agendawertung mit vorbereiteten gerezzten Umleitungszielen sowie der
+Ziehsteuer von City Surveillance nach Indiscriminate Response Team.
+Brain Drain, das Response Team, Shock Treatment und Sterdroid bleiben als
+bisher nur hier vertretene Standarddeckkarten erhalten; vollständig entfernte
+Kartentypen bleiben in anderen Standarddecks enthalten. Die DE-/EN-Anleitung
+erklärt Aufbau, Kosten und Grenzen der Kombinationen. Die Tag-/Zugriffsfolge
+ist mit Zahlungs- und Tagannahmefall einschließlich Replay geprüft. Eine
+vergleichende Siegquote der neuen Fassung ist damit nicht belegt.
+
 Als Standarddecks stehen „Amt für Umleitungen“ 0.3.0 (Corp),
 „Redaktionsschluss“ 0.2.0 (Runner) und „Doppelte Buchführung“ 0.1.0 (Corp)
 mit je 45 Karten zur Verfügung. Im gepaarten Vergleich der beiden
