@@ -564,6 +564,40 @@
         "file": "generated-maintenance-window/maintenance_window_mw-c14-de-ed30b70542eea00c.png",
         "sha256": "ed30b70542eea00c2733b71fdd1dc197db5c2123a666dfc719864cacb4820384"
       }
+    },
+    {
+      "cardId": 656,
+      "printingId": "maintenance_window_mw-c01",
+      "title": {
+        "de": "Anlaufreserve",
+        "en": "Startup Reserve"
+      },
+      "artifactHash": "158834a613d6bd9c992285100b155691488462e090857fa814dac2c05657419f",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-en-8db04ca249377439.png",
+        "sha256": "8db04ca24937743906f0493f81a512de1a128989c6d969fb52d6b82b350354c8"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-de-b5a71a60f72cb95f.png",
+        "sha256": "b5a71a60f72cb95f7c514b90a737a790c9af8e06a83a31a0eaffd50cd539401d"
+      }
+    },
+    {
+      "cardId": 657,
+      "printingId": "maintenance_window_mw-c16",
+      "title": {
+        "de": "Reservestation",
+        "en": "Reserve Substation"
+      },
+      "artifactHash": "2239acbdaf2dc7d44232e47b2c9a2f6c68a0ce2ef5756779f8f7f205e50f8df2",
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c16-en-b1c42f0dd21864fe.png",
+        "sha256": "b1c42f0dd21864fe41927c953a9f5e4b02d173e341ecc4adac53a8cd8c3028c7"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c16-de-786b24b3f40c1ce5.png",
+        "sha256": "786b24b3f40c1ce5f44a4fe870a39727bb0460a9a2bcea0d6b68e038d69cbc93"
+      }
     }
   ]
 }
