@@ -25,12 +25,11 @@ import profiles from "../../data/decks/deck-format-profiles-1.3.0.json";
 
 const expectedIds = [
   622,
-  ...Array.from({ length: 26 }, (_, i) => 624 + i),
-  652,
+  ...Array.from({ length: 29 }, (_, i) => 624 + i),
 ];
 
 describe("Wartungsfenster as a normal additional set", () => {
-  it("discovers all 28 bilingual cards without test cards or registry adapters", () => {
+  it("discovers all 30 bilingual cards without test cards or registry adapters", () => {
     expect(getPublicSetView("maintenance-window")?.name).toBe(
       "Wartungsfenster / Maintenance Window",
     );
