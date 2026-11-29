@@ -1,11 +1,39 @@
 # Globale Vorgaben für das Setdesign
 
-Stand: 2026-11-28
+Stand: 2026-11-29
 
 Diese Grundlage gilt für neue NETGRID-Sets, soweit ihr Setbrief keine
 spezifische Festlegung trifft. Sie beschreibt die gemeinsame Designrichtung.
-Der [Studiovertrag](../studio-contract.md) führt Zusammenarbeit und Abnahme,
-der [Lokalisierungsvertrag](localization-contract.md) die Sprachfassungen.
+Für die praktische Einführung und den Ausbau gilt der
+[Leitfaden](../../runbooks/set-introduction-and-expansion.md). Der
+[Studiovertrag](../studio-contract.md) beschreibt die bestehenden
+Studioaufträge und deren Ergebniszustände, der
+[Lokalisierungsvertrag](localization-contract.md) die Sprachfassungen.
+
+## Führender Arbeitsmodus: früh spielen, gezielt verbessern
+
+Ein stimmiger Entwurf geht nach einem kurzen konkreten Mechanikcheck in die
+normale Implementierung, dann in echte Testdecks und Partien. Aus deren
+Beobachtungen folgen Überarbeitung, Ersatz oder Verwerfen. Diese praktische
+Reihenfolge hat Vorrang vor älteren Beschreibungen einer vollständigen
+Theorie- und Abnahmekette vor jeder Umsetzung. Ein zusätzlicher theoretischer
+Balancepass allein zum Erreichen eines Phasenstatus gehört nicht zum Default.
+
+Die verschiedenen Designperspektiven bleiben erhalten. Sie bearbeiten die
+aktuelle Frage und konkrete Widersprüche; jede Miniänderung benötigt weder
+alle Fachrollen neu noch eine feste Zahl von Reviewrunden. Eine erneute
+Prüfung braucht eine relevante Änderung, einen konkreten Befund oder eine
+neue Spielbeobachtung. Unveränderte bereits beantwortete Fragen werden weiter
+verwendet. Namen, Bilder oder Formatkorrekturen entwerten ohne entsprechende
+Regeländerung keine Mechanik- oder Balancebeobachtung.
+
+Die Engine bleibt Regelautorität. Kosten, Timing, Ziele, verdeckte Information,
+deterministischer Replay und tatsächlich geänderte Ausführungspfade werden
+konkret geprüft. Solche Korrektheitsprüfungen begründen keinen zusätzlichen
+Publikations-, Quarantäne- oder Freigabeprozess für normale Setkarten.
+Ein grüner Regeltest, ein Rohbild und ein theoretisches Urteil belegen jeweils
+ihren eigenen Gegenstand. Die Balance eines Sets wird durch praktische
+Versuche verbessert; eine perfekte theoretische Balance wird nicht behauptet.
 
 ## Geltung und Abweichungen
 
@@ -17,10 +45,10 @@ keine beschlossenen Abweichungen.
 
 Der Setbrief nennt bei einer Abweichung knapp die betroffene Vorgabe, den
 gewählten Ersatz und den gestalterischen Grund. Das Team entscheidet solche
-Gestaltungsfragen innerhalb des beauftragten Spielraums und lässt sie
-unabhängig prüfen. Explizite Nutzergrenzen werden dadurch nicht geändert.
-Engine-Korrektheit, Schutz verdeckter Information, deterministischer Replay
-und die bestehenden Freigabeverträge bleiben verbindlich.
+Gestaltungsfragen innerhalb des beauftragten Spielraums und holt bei einer
+konkreten Unsicherheit den passenden zweiten Blick hinzu. Explizite
+Nutzergrenzen werden dadurch nicht geändert. Engine-Korrektheit, Schutz
+verdeckter Information und deterministischer Replay bleiben verbindlich.
 
 ## Rolle des Sets und Kartenpool
 
@@ -32,9 +60,11 @@ fehlende gestalterische Festlegungen aus diesen Defaults konkretisieren.
 Eine Erweiterung ergänzt vorhandene Karten und darf ihre Grundfunktionen
 nutzen. Ein eigenständig spielbarer Grundpool braucht selbst ausreichend
 Economy, Agenden, Verteidigung, Breaker, Antworten und legale Deckmöglichkeiten
-auf beiden Seiten. Ein späterer Ausbau oder neuer Pool erhält einen
-entsprechenden Auftrag und eigene Balanceprüfungen. Eine Erweiterung wird
-nicht an einem unausgesprochenen Autarkieziel gemessen.
+auf beiden Seiten. Ein beauftragter Ausbau bleibt unter derselben Set-ID,
+ergänzt neue eindeutige Karten- und Printing-IDs und betrachtet die dadurch
+veränderten Wechselwirkungen mit gezielten Spielversuchen. Er eröffnet
+keinen erneuten vollständigen Setstart. Eine Erweiterung wird nicht an einem
+unausgesprochenen Autarkieziel gemessen.
 
 ## Gemeinsames Motiv und Kartenfunktionen
 
@@ -64,18 +94,20 @@ eine starre symmetrische Verteilung ist nicht vorgeschrieben.
 
 Auch die übrigen Karten brauchen einen lohnenden Einsatzgrund. Einfache
 Economy, grundlegende Breaker und gewöhnliche Antworten dürfen diesen Nutzen
-durch klare Funktionen und passende Kosten bereitstellen.
+durch klare Funktionen und passende Kosten bereitstellen. Das Team darf
+Kandidaten innerhalb des beauftragten Umfangs überarbeiten, ersetzen und
+streichen; das Gerüst wird entsprechend aktuell gehalten.
 
 ## Raritätsprofile
 
 Rarität gehört auch ohne zufällige Kartenverteilung zum Setgerüst. Sie
 beschreibt die redaktionelle Rolle einer Karte und ersetzt keine Balanceprüfung.
 
-| Rarität | Allgemeines Gestaltungsprofil |
-| --- | --- |
-| Common | Zugängliche, verständliche Funktionen mit eigener Aufgabe im normalen Spiel. |
-| Uncommon | Gezieltere Synergien, Verbindungen zwischen Karten und einzelne anspruchsvollere Wechselwirkungen. |
-| Rare | Besondere, spezialisierte oder ungewöhnliche Spielansätze; dazu können prägende Deckideen ebenso wie situative Werkzeuge und schmale Antworten gehören. |
+| Rarität  | Allgemeines Gestaltungsprofil                                                                                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Common   | Zugängliche, verständliche Funktionen mit eigener Aufgabe im normalen Spiel.                                                                            |
+| Uncommon | Gezieltere Synergien, Verbindungen zwischen Karten und einzelne anspruchsvollere Wechselwirkungen.                                                      |
+| Rare     | Besondere, spezialisierte oder ungewöhnliche Spielansätze; dazu können prägende Deckideen ebenso wie situative Werkzeuge und schmale Antworten gehören. |
 
 Eine Rare muss nicht stärker als eine Common sein. Besonderheit verlangt
 weder langen Text noch hohe Regelkomplexität. Die Zahl der prägenden Karten
@@ -90,11 +122,11 @@ Anforderungen dürfen eine andere Mischung erhalten.
 
 Als Referenz dienen die Raritätsangaben der aktuellen NETGRID-CardSpecs:
 
-| Set | Unterschiedliche Karten | Common | Uncommon | Rare | Vital | Ohne Angabe |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Originalset V1 | 374 | 88 | 132 | 110 | 44 | 0 |
-| Proteus | 154 | 66 | 44 | 44 | 0 | 0 |
-| Classic | 54 | 26 | 0 | 26 | 0 | 2 |
+| Set            | Unterschiedliche Karten | Common | Uncommon | Rare | Vital | Ohne Angabe |
+| -------------- | ----------------------: | -----: | -------: | ---: | ----: | ----------: |
+| Originalset V1 |                     374 |     88 |      132 |  110 |    44 |           0 |
+| Proteus        |                     154 |     66 |       44 |   44 |     0 |           0 |
+| Classic        |                      54 |     26 |        0 |   26 |     0 |           2 |
 
 Referenzstand 28.11.2026: `printings[].rarity` unter
 `packages/cards/src/specs/originalset-v1/`, `proteus/` und `classic/` im
@@ -117,13 +149,18 @@ Plätze. Neue Mechaniken brauchen einen spielerischen Mehrwert für ihren Aufwan
 
 Karten sollen konkurrenzfähige Alternativen und neue Deckideen ermöglichen.
 Kosten, Nachteile und Gegenmittel werden mit mehreren gesunden Vergleichskarten
-geprüft. Eine außergewöhnlich starke Altkarte definiert keinen allgemeinen
+kurz eingeordnet. Konkrete Testdecks zeigen anschließend die Nutzung und das
+Gegenspiel. Eine außergewöhnlich starke Altkarte definiert keinen allgemeinen
 Zielwert. Universelle Pflichtkarten und Vorteile ohne wirksame Gegenmöglichkeiten
-werden besonders kritisch geprüft.
+sind gezielte Fragen für weitere Versuche.
 
 Theoretische Einschätzung, Regeltests, nachgewiesene KI-Nutzung, ausgeführte
 Partien und menschliche Rückmeldung bleiben getrennte Nachweise. Eine
-Rarität oder ein positives Einzelreview ersetzt keine Gesamtprüfung.
+Rarität oder ein positives Einzelreview belegt keine abschließende Balance.
+Spielnachweise beschreiben Kartenfassung, Decks und tatsächlich beobachtete
+Nutzung, verpasste Gelegenheiten, Wirkung und Gegenspiel. Eine feste
+Nutzungsquote oder Zahl wiederholter Balanceprüfungen ersetzt diese
+Beobachtung nicht.
 
 ## Namen und Gestaltung
 
@@ -141,18 +178,21 @@ ohne denselben Gegenstand auf jeder Karte zu verlangen.
 
 ## Kartentyp, Bildformat und fertiges Layout
 
-Die vorhandene NETGRID-Designsprache wird mit passenden Layoutprofilen für
-die jeweiligen Kartentypen fortgeführt. Das gemeinsame äußere Kartenformat
+Die vorhandene NETGRID-Designsprache wird für die zehn Kartentypen mit
+eigenen Typframeprofilen und passenden Bildfenstern fortgeführt; die
+vollständige Typenliste steht im [Leitfaden](../../runbooks/set-introduction-and-expansion.md#bilder-zehn-typframes-und-vollständige-karten).
+Fehlende Profile werden konkret ergänzt. Das gemeinsame äußere Kartenformat
 legt weder die Bildfläche noch die Anordnung aller Wertefelder fest.
 
-| Kartentyp | Im passenden Layout zu berücksichtigen |
-| --- | --- |
-| Agenda/Projekt | Entwicklungsvoraussetzung, Agendapunkte und Regeltext |
-| ICE | Rez-Kosten, Stärke, getrennte Subroutinen und ihre Lesereihenfolge |
-| Node und Upgrade | Rez- und Trashkosten sowie typgerechte Kennzeichnung |
-| Programm | Installationskosten, MU und gegebenenfalls Stärke |
-| Hardware und Ressource | Installationskosten, Typ und dauerhafte Fähigkeiten |
-| Operation und Event/Prep | Spielkosten, Spielbedingungen und Effekttext |
+| Kartentyp                | Im passenden Layout zu berücksichtigen                             |
+| ------------------------ | ------------------------------------------------------------------ |
+| Identität                | Seitenkennzeichnung, Identitätsangaben und Regeltext               |
+| Agenda/Projekt           | Entwicklungsvoraussetzung, Agendapunkte und Regeltext              |
+| ICE                      | Rez-Kosten, Stärke, getrennte Subroutinen und ihre Lesereihenfolge |
+| Node und Upgrade         | Rez- und Trashkosten sowie typgerechte Kennzeichnung               |
+| Programm                 | Installationskosten, MU und gegebenenfalls Stärke                  |
+| Hardware und Ressource   | Installationskosten, Typ und dauerhafte Fähigkeiten                |
+| Operation und Event/Prep | Spielkosten, Spielbedingungen und Effekttext                       |
 
 Vor einem endgültigen Bildzuschnitt wird das Bildfenster des jeweiligen
 Layouts bestimmt. Art Briefs benennen Kartentyp, Bildfenster und freizuhaltende
@@ -168,10 +208,18 @@ Wertefelder, korrekte Symbole und lesbarer Text in der tatsächlichen
 Spielanzeige. Ein Layoutproblem wird durch passenden Satz, Zuschnitt oder
 eine überarbeitete Illustration gelöst.
 
-## Unabhängige Gesamtprüfung
+## Gezielter Blick auf das Gesamtset
 
-Die Setabnahme betrachtet den wirksamen Gesamtauftrag aus Defaults und
-Setfestlegungen. Sie prüft Motiv, Funktionsabdeckung, prägende Deckideen,
-Raritätsstruktur, Komplexität, Unterstützung und Gegenmöglichkeiten zusammen.
-Begründete Setabweichungen werden an ihrem Zweck geprüft. Erkannte Schwächen
-gehen mit konkretem Überarbeitungsziel an den zuständigen Bearbeiter zurück.
+Der Gesamtblick betrachtet den wirksamen Auftrag aus Defaults und
+Setfestlegungen: Motiv, Funktionsabdeckung, prägende Deckideen,
+Raritätsstruktur, Komplexität, Unterstützung und Gegenmöglichkeiten.
+Begründete Setabweichungen werden an ihrem Zweck betrachtet. Konkrete
+Schwächen gehen mit einem Überarbeitungsziel an den passenden Bearbeiter.
+
+Ein brauchbarer erster Gesamtentwurf wird früh spielbar gemacht. Spätere
+Gesamtbetrachtungen verbinden vorhandene Befunde und echte Spielbeobachtungen.
+Ein unveränderter erfolgreich geprüfter fachlicher Stand benötigt keinen
+weiteren vollständigen Pass wegen eines Phasenwechsels. Ein Ausbau prüft
+gezielt die neue Verteilung und die veränderten Interaktionen. Der aktuelle
+Stand nennt offen, welche Karten bereits implementiert, im normalen Produkt
+sichtbar, tatsächlich gespielt oder vollständig gestaltet sind.
