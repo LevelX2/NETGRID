@@ -225,8 +225,10 @@ export function assessMaintenanceCurrentHead(
         activation && !f.active
           ? activation.costs.reduce((n, c) => n + (c.credits ?? 0), 0)
           : 0;
-    } else if (f.kind !== "fort_ice_swap" || bound.length > 0 || prerequisites)
-      unresolved = true;
+    }
+    // A known function without its current prerequisites or a ready bound
+    // activation supplies no current protection purpose. Defer this head;
+    // its later value remains a separate, possibly unknown assessment.
   }
   if (!q.currentReceiverIds.length) return defer("no_current_receiver");
   if (!purposes.length)

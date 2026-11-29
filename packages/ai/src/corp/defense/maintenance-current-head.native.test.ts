@@ -247,7 +247,7 @@ it("requires a real current portfolio/support binding for an inactive but concre
       (a) => a.type === "rez_card" && a.source === "c3k5",
     )!;
   expect(activation).toBeDefined();
-  expect(p.assessment.currentHead.status).toBe("unknown");
+  expect(p.assessment.currentHead.status).toBe("deferred");
   const supports = maintenanceReceiverSupports(p.input, {
     defenseNeeds: [
       {
@@ -271,13 +271,13 @@ it("requires a real current portfolio/support binding for an inactive but concre
       s,
       supports.map((binding) => ({ ...binding, stateVersion: 270 })),
     ).assessment.currentHead.status,
-  ).toBe("unknown");
+  ).toBe("deferred");
   expect(
     inspect(
       s,
       supports.map((binding) => ({ ...binding, serverId: "rd" })),
     ).assessment.currentHead.status,
-  ).toBe("unknown");
+  ).toBe("deferred");
 });
 
 it("does not turn an unmodeled receiver family or a mere root presence into current relevance", () => {
