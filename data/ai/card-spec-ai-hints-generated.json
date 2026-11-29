@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:07b0e30af94e021e"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:e65230f3a862e0e7"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -49,7 +49,7 @@
     595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609,
     610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 622, 624, 625, 626,
     627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
-    642, 643, 644, 645, 646, 647, 648, 649, 652
+    642, 643, 644, 645, 646, 647, 648, 649, 652, 654, 655
   ],
   "cards": [
     {
@@ -51875,6 +51875,155 @@
           "source_text_disable",
           "trash_on_access",
           "unique"
+        ]
+      }
+    },
+    {
+      "cardId": 654,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:96c896402d7e5d04",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:33dd08d78d095603",
+      "hint": {
+        "cardId": 654,
+        "side": "corp",
+        "cardType": "ice",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["ice", "taxing_ice", "etr_ice", "sentry_ice"],
+        "planRoles": ["protect_hq", "protect_rnd"],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "run_tax",
+            "scope": "runner",
+            "timing": "encounter_resolution",
+            "resource": "credits",
+            "amount": 2,
+            "finite": true,
+            "target": "corp_ice.credit_loss"
+          },
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter_resolution",
+            "target": "corp_ice.end_run"
+          }
+        ],
+        "functionSignals": [
+          "corp_ice.credit_loss",
+          "corp_ice.end_run",
+          "ice.etr",
+          "ice.strength_modifier",
+          "tax.ice",
+          "tax.runner_credit"
+        ],
+        "tacticSignals": [
+          "corp.remote_protection",
+          "corp_ice.end_run",
+          "economy.runner_credit_loss",
+          "tax.ice",
+          "tax.runner_credit"
+        ],
+        "actionTacticSignals": [
+          "corp.remote_protection",
+          "effect:etr",
+          "effect:run_tax",
+          "effect_scope:run_path",
+          "effect_scope:runner",
+          "effect_timing:encounter_resolution"
+        ],
+        "conditions": [
+          { "kind": "requires_installed_ice" },
+          { "kind": "requires_encounter" },
+          { "kind": "requires_unbroken_subroutine" }
+        ],
+        "costProfile": { "credits": 4 },
+        "riskTags": ["hidden_ice"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "encounter_ice",
+          "end_the_run",
+          "ice_strength",
+          "install_ice",
+          "modifiers",
+          "rez_ice",
+          "runner_lose_credits",
+          "subtype_sentry"
+        ]
+      }
+    },
+    {
+      "cardId": 655,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:815278f0d89fe634",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:33dd08d78d095603",
+      "hint": {
+        "cardId": 655,
+        "side": "corp",
+        "cardType": "ice",
+        "aiSupportStatus": "ai_supported",
+        "roles": ["ice", "etr_ice"],
+        "planRoles": ["protect_hq", "protect_rnd"],
+        "valueHints": {},
+        "effects": [
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter_resolution",
+            "target": "corp_ice.end_run"
+          },
+          {
+            "kind": "etr",
+            "scope": "run_path",
+            "timing": "encounter_resolution",
+            "target": "corp_ice.end_run"
+          }
+        ],
+        "functionSignals": [
+          "corp_ice.end_run",
+          "corp_ice.multi_end_run",
+          "ice.etr",
+          "ice.strength_modifier"
+        ],
+        "tacticSignals": [
+          "corp.remote_protection",
+          "corp_ice.end_run",
+          "tax.ice"
+        ],
+        "actionTacticSignals": [
+          "corp.remote_protection",
+          "effect:etr",
+          "effect_scope:run_path",
+          "effect_timing:encounter_resolution"
+        ],
+        "conditions": [
+          { "kind": "requires_installed_ice" },
+          { "kind": "requires_encounter" },
+          { "kind": "requires_unbroken_subroutine" }
+        ],
+        "costProfile": { "credits": 6 },
+        "riskTags": ["hidden_ice"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": [
+          "encounter_ice",
+          "end_the_run",
+          "for_each_installed_ice",
+          "ice_strength",
+          "install_ice",
+          "modifiers",
+          "rez_ice",
+          "subtype_wall"
         ]
       }
     }

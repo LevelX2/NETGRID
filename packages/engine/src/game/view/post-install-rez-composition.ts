@@ -144,7 +144,16 @@ const SELF_STRENGTH_FIELDS = {
   sourceZone: true,
   visibility: true,
   appliesTo: true,
+  repeat: true,
 } as const satisfies Record<keyof CardIceStrengthModifierImplementation, true>;
+const SELF_STRENGTH_REPEAT_FIELDS = {
+  kind: true,
+  scope: true,
+  excludeSource: true,
+} as const satisfies Record<
+  keyof NonNullable<CardIceStrengthModifierImplementation["repeat"]>,
+  true
+>;
 const SELF_STRENGTH_TARGET_FIELDS = {
   side: true,
   cardType: true,
@@ -641,7 +650,15 @@ function fixedSelfStrength(
     (modifier.appliesTo.encounteredOnly === undefined ||
       typeof modifier.appliesTo.encounteredOnly === "boolean") &&
     (modifier.appliesTo.position === undefined ||
-      modifier.appliesTo.position === "outermost")
+      modifier.appliesTo.position === "outermost" ||
+      modifier.appliesTo.position === "only") &&
+    // Rezzing an existing ICE changes no installed positions or counts.
+    (modifier.repeat === undefined ||
+      (onlyKnownFields(modifier.repeat, SELF_STRENGTH_REPEAT_FIELDS) &&
+        modifier.repeat.kind === "for_each_installed_ice" &&
+        modifier.repeat.scope === "outside_source_same_server" &&
+        modifier.repeat.excludeSource === true &&
+        modifier.appliesTo.position === undefined))
   );
 }
 
