@@ -119,7 +119,7 @@ it("uses the real three-credit installation cost, rejects unaffordable/duplicate
   ).toBe(false);
   expect(
     getLegalActions(state, "runner").some(
-      (a) => a.type === "activate_ability" && a.source === f.transmitter,
+      (a) => a.type === "trigger_ability" && a.source === f.transmitter,
     ),
   ).toBe(false);
 });
@@ -176,25 +176,65 @@ it("revalidates side, state, choice and source before paying any self-trash cost
   expect(stale.ok).toBe(false);
   replayMatches(f.initial, advanced);
 });
-it("prevents the one Cerberus counter trace without cancelling its separate damage or later End the Run", () => {
-  const f = fixture(439, true);
-  let state = beginRun(f);
-  expect(f.state.runner.grip.length - state.runner.grip.length).toBe(3);
-  expect(state.trace?.subroutineIndex).toBe(1);
-  state = select(
-    state,
-    state.pendingChoice!.options.find((o) => o.value === f.transmitter)!.id,
-  );
-  expect(state.runner.tags).toBe(0);
-  expect(state.runner.cerberusCounters ?? 0).toBe(0);
-  expect(state.run).toBeDefined();
-  state = apply(
-    state,
-    action(state, "runner", (a) => a.type === "continue_run"),
-  );
-  expect(state.run).toBeUndefined();
-  replayMatches(f.initial, state);
-});
+it.each([0, 2])(
+  "distinguishes real Cerberus success from early failure while preserving %s existing identity counters, damage and ETR",
+  (existingCounters) => {
+    const f = fixture(439, true, "modern_open", false, {
+      initialCerberusCounters: existingCounters,
+      runnerGripSize: 10,
+    });
+    const opened = beginRun(f),
+      identityId = opened.runner.identity;
+    expect(f.state.cardInstances[identityId]!.counters?.cerberus).toBe(
+      existingCounters,
+    );
+    expect(opened.cardInstances[identityId]!.counters?.cerberus).toBe(
+      existingCounters,
+    );
+    // Existing counters cause their real run-start damage in addition to the
+    // separate printed three-Net-damage routine before this Trace.
+    expect(f.state.runner.grip.length - opened.runner.grip.length).toBe(
+      3 + 2 * existingCounters,
+    );
+    expect(opened.trace).toMatchObject({
+      status: "start_reaction",
+      subroutineIndex: 1,
+    });
+    const sacrifice = opened.pendingChoice!.options.find(
+      (o) => o.value === f.transmitter,
+    )!;
+    expect(sacrifice).toBeDefined();
+
+    const prevented = select(opened, sacrifice.id);
+    expect(prevented.cardInstances[identityId]!.counters?.cerberus).toBe(
+      existingCounters,
+    );
+    expect(prevented.runner.tags).toBe(0);
+    expect(prevented.runner.heap).toContain(f.transmitter);
+    expect(prevented.run?.traceSuccessBySubroutineIndex?.[1]).toBe(false);
+
+    const passed = select(opened, "pass");
+    expect(passed.trace?.status).toBe("corp_bid");
+    const successful = finishTraceWithZeroBids(passed);
+    expect(successful.cardInstances[identityId]!.counters?.cerberus).toBe(
+      existingCounters + 1,
+    );
+    expect(successful.run?.traceSuccessBySubroutineIndex?.[1]).toBe(true);
+    expect(successful.runner.rig.hardware).toContain(f.transmitter);
+    expect(successful.runner.grip.length).toBe(prevented.runner.grip.length);
+
+    for (const branch of [prevented, successful]) {
+      expect(branch.trace).toBeUndefined();
+      expect(branch.run).toBeDefined();
+      const ended = apply(
+        branch,
+        action(branch, "runner", (a) => a.type === "continue_run"),
+      );
+      expect(ended.run).toBeUndefined();
+      replayMatches(f.initial, ended);
+    }
+  },
+);
 it("the sacrificed source supplies no marker or replacement reaction for a later Trace", () => {
   const f = fixture(461, true, "modern_open", false, { secondTrace: true });
   let state = beginRun(f);
@@ -287,7 +327,8 @@ it("does not derive current quotes from unrelated concealed opponent identities"
   const before = getPlayerView(state, "runner"),
     after = getPlayerView(other, "runner");
   expect(after.trace).toEqual(before.trace);
-  expect(after.opponent.gripOrHq).toEqual(before.opponent.gripOrHq);
+  expect(before.opponent.handCount).toBe(state.corp.hq.length);
+  expect(after.opponent).toEqual(before.opponent);
   expect(after.trace!.startFailureQuote).toEqual(
     before.trace!.startFailureQuote,
   );

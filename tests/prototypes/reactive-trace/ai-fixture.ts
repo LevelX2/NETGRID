@@ -1,7 +1,10 @@
 import { chooseRunnerAction } from "../../../packages/ai/src/index";
 import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
 import { residentPlanPortfolioSnapshot } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { getLegalActions } from "../../../packages/engine/src/index";
+import {
+  getLegalActions,
+  getPlayerView,
+} from "../../../packages/engine/src/index";
 import { fixture, runnerDeck, apply, action } from "./fixture";
 
 export function input(state: ReturnType<typeof fixture>["state"]) {
@@ -20,8 +23,13 @@ export function input(state: ReturnType<typeof fixture>["state"]) {
 /** The plan, Run invocation and encounter choices are all actual AI decisions. */
 export function nativeBoundTrace(crash: boolean) {
   const f = fixture(461, crash, "modern_open", true),
-    first = input(f.state),
-    decision = chooseRunnerAction(first);
+    first = input(f.state);
+  if (
+    getPlayerView(f.state, "corp").own.agendaPoints !== 5 ||
+    first.playerView.opponent.agendaPoints !== 5
+  )
+    throw Error("native urgent remote requires five real Corp agenda points");
+  const decision = chooseRunnerAction(first);
   const offer = getLegalActions(f.state, "runner").find(
     (a) => a.actionId === decision.actionId,
   )!;
