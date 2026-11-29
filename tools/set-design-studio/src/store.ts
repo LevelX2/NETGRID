@@ -17,15 +17,20 @@ import type {
   SubmissionRepair,
   UsageCoverage,
   StoredResultEvidence,
+  LeadRetryDirective,
 } from "./contracts.ts";
 import type { AgentInput, WorkerOutput } from "./adapter.ts";
 import { WorkerFailure } from "./adapter.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
 import { reconcileFirstAttemptUsage, type ObservedUsage } from "./execution.ts";
 import { hash, type SourceBundle } from "./sources.ts";
-import { buildReviewEvidence } from "./review-evidence.ts";
+import {
+  buildReviewEvidence,
+  resolveReviewEvidence,
+} from "./review-evidence.ts";
 import {
   selectCardReferences,
+  referenceMetadataForInput,
   type CardReferenceCorpus,
   type CardReferenceRequest,
 } from "./reference-cards.ts";
@@ -34,6 +39,7 @@ import {
   type ArtifactRevision,
   type DesignActor,
   type SetArtifactContent,
+  type SetCheckpoint,
 } from "./set-project.ts";
 import {
   artifactEnvelope,
@@ -52,7 +58,16 @@ import {
   type SetProjectSnapshot,
   type ProjectAgentContext,
 } from "./workflow.ts";
-import type { WorkPlanContext } from "./work-plan.ts";
+import {
+  assessWorkPlan,
+  assertWorkPlanContext,
+  type WorkPlanContext,
+} from "./work-plan.ts";
+import {
+  assertedProjectPayload,
+  assertClaimedContentPayload,
+  invalidProjectPayload,
+} from "./project-submission-payload.ts";
 import {
   reserveCandidate,
   assessReserveProgram,
@@ -101,6 +116,43 @@ const finished = new Set([
   "cancelled",
   "stale",
 ]);
+// Only errors emitted by a single SDK turn or the explicit worker deadline
+// are local. Unknown errors and source/input/lease/evidence failures stay hard
+// stops; never infer safety from a provider message or an AGENT_* prefix.
+const localWorkerErrorCodes = new Set([
+  "AGENT_TURN_FAILED",
+  "AGENT_STREAM_ERROR",
+  "INCOMPLETE_AGENT_TURN",
+  "TASK_TIMEOUT",
+]);
+function wholeSetInput(targetIds: readonly string[]): boolean {
+  return (
+    targetIds.length === 0 ||
+    targetIds.some((id) => id === "set-rules" || id === "set-skeleton")
+  );
+}
+function localWorkerFailure(task: Task): boolean {
+  return (
+    task.status === "failed" &&
+    task.error !== null &&
+    localWorkerErrorCodes.has(task.error.code)
+  );
+}
+function obsoleteReview(task: Task): boolean {
+  return (
+    (task.roleId === "review-acceptance" &&
+      task.status === "stale" &&
+      task.error?.code === "REVIEW_TARGET_CHANGED") ||
+    (task.roleId === "set-reviewer" &&
+      task.status === "stale" &&
+      task.error?.code === "PROJECT_REVIEW_SUPERSEDED" &&
+      task.supersededSetReview?.kind === "unplanned_macro_review" &&
+      !!task.supersededSetReview.requiredTaskId &&
+      !!task.supersededSetReview.requiredInputHash)
+  );
+}
+export const AUTO_SET_REVIEW_OBJECTIVE =
+  "Prüfe die Gesamtlinie des Kandidatenpools gegen den Setbrief und die nicht überschriebenen globalen Designvorgaben. Benenne Ergänzung, Lücken, Dopplungen, Funktionskarten, prägende Deckideen und Raritätsstruktur. Prüfe konkrete Setabweichungen an ihrem begründeten Zweck; erfinde keine zusätzlichen Quoten.";
 export class StudioStore {
   db: DatabaseSync;
   bundle: SourceBundle;
@@ -117,7 +169,7 @@ export class StudioStore {
     setBriefHash: string;
   } | null;
   semanticRoles: { id: string; instructions: string }[];
-  runtimeRolesHash: string;
+  private readonly loadedRoleRevisions: ReadonlyMap<string, string>;
   referenceCorpus: CardReferenceCorpus | null;
   referenceIndex: AgentInput["referenceCardIndex"];
   constructor(
@@ -139,7 +191,9 @@ export class StudioStore {
     } = {},
   ) {
     this.bundle = bundle;
-    this.runtimeRolesHash = hash(JSON.stringify(roles));
+    this.loadedRoleRevisions = new Map(
+      roles.map((role) => [role.id, role.revision]),
+    );
     this.now = options.now ?? Date.now;
     this.pid = options.pid ?? process.pid;
     this.designDefaults = options.designDefaults ?? null;
@@ -243,7 +297,9 @@ export class StudioStore {
       };
       // A runtime release does not invalidate a completed theoretical result.
       // Preserve the original task/input/output; certify only exact unchanged
-      // source/role material, separately from the runtime lease and attempt.
+      // source material, separately from each result's own role revision and
+      // from the runtime lease/attempt. Another role's execution profile is
+      // not a change to these sources.
       const priorSources = this.readMeta<SourceBundle>("sources");
       const priorWorkflow = this.workflow();
       if (
@@ -251,7 +307,6 @@ export class StudioStore {
         saved.sourceRevision !== sourceRevision &&
         priorSources &&
         JSON.stringify(priorSources) === JSON.stringify(bundle) &&
-        JSON.stringify(saved.roles) === JSON.stringify(roles) &&
         (priorWorkflow
           ? this.projects.getProject(priorWorkflow.projectId).binding
               .sourceRevision === this.semanticSourceRevision()
@@ -278,7 +333,7 @@ export class StudioStore {
           this.event(
             "controller.runtime_sources_retained",
             null,
-            `Reiner Runtimewechsel ${proof.from} → ${proof.to}: bytegleiche Fachquellen und Rollen belegt. Abgeschlossene Originale bleiben unverändert; aktive Versuche werden nicht wiederaufgenommen.`,
+            `Runtimewechsel ${proof.from} → ${proof.to}: bytegleiche Fachquellen belegt. Jede Ergebnisrolle wird gesondert geprüft; Originale bleiben unverändert und aktive Versuche werden nicht wiederaufgenommen.`,
           );
         }
       }
@@ -316,6 +371,7 @@ export class StudioStore {
       for (const task of state.tasks)
         if (
           task.runId === state.run?.id &&
+          !(task.supersededSetReview && obsoleteReview(task)) &&
           !(
             task.workflow &&
             task.roleId === "review-acceptance" &&
@@ -440,7 +496,18 @@ export class StudioStore {
       }),
     );
   }
+  private loadedRoleIsCurrent(task: Task): boolean {
+    const revision = this.loadedRoleRevisions.get(task.roleId);
+    return (
+      typeof revision === "string" &&
+      revision.length > 0 &&
+      revision === task.roleRevision
+    );
+  }
   sourceRevisionIsCurrent(task: Task, revision: string): boolean {
+    // Use the roles actually loaded at startup, never a persisted old roster.
+    // This also applies when a profile changes without a runtime hash change.
+    if (!this.loadedRoleIsCurrent(task)) return false;
     if (task.sourceRevision === revision) return true;
     // This role reviews the actual runtime/code, not only card-design sources.
     if (task.roleId === "studio-quality") return false;
@@ -458,11 +525,11 @@ export class StudioStore {
       this.readMeta<RuntimeSourceEquivalence[]>(
         "runtime-source-equivalences",
       ) ?? []
-    ).filter(
-      (proof) =>
-        proof.sourceHash === sourceHash &&
-        proof.rolesHash === this.runtimeRolesHash,
-    );
+    )
+      // rolesHash records the roster observed when the source proof was made;
+      // it is not authorization for a different result role. Callers bind that
+      // role independently (centrally in sourceRevisionIsCurrent for results).
+      .filter((proof) => proof.sourceHash === sourceHash);
     const reached = new Set([from]);
     for (let changed = true; changed; ) {
       changed = false;
@@ -478,7 +545,9 @@ export class StudioStore {
     const role = state.roles.find((entry) => entry.id === task.roleId);
     const workflow = this.workflow();
     ensure(
-      role?.revision === task.roleRevision &&
+      role &&
+        role.revision === task.roleRevision &&
+        this.loadedRoleIsCurrent(task) &&
         task.inputCardHash === (this.taskCard(state, task)?.hash ?? null) &&
         (task.roleId !== "studio-quality" ||
           task.sourceRevision === state.sourceRevision) &&
@@ -497,11 +566,182 @@ export class StudioStore {
     // A new authorized assignment, never a rewrite of its stored prior attempt.
     task.sourceRevision = state.sourceRevision;
     task.sessionId = null;
+    delete task.leadRetry;
     if (role.execution)
       task.execution = {
         requested: structuredClone(role.execution),
         observed: null,
       };
+  }
+  /** A source-limited review is valid work, not a failed card author. Reopen
+   * only that review after an explicit lead decision and an unchanged proof. */
+  validateUnresolvedExpertRetry(state: State, task: Task): void {
+    const invalid = () =>
+      new StudioError(
+        "EXPERT_RETRY_BINDING_CHANGED",
+        "Die angenommene offene Fachprüfung besitzt keine unveränderte Original-, Quellen-, Revisions- und unabhängige Abnahmebindung.",
+        409,
+      );
+    const check = (condition: unknown) => {
+      if (!condition) throw invalid();
+    };
+    const originalInput = (entry: Task): AgentInput => {
+      const row = this.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(entry.id, entry.attempt) as { value: string } | undefined;
+      check(row);
+      let input: AgentInput;
+      try {
+        input = JSON.parse(row!.value) as AgentInput;
+      } catch {
+        throw invalid();
+      }
+      check(
+        input?.task?.id === entry.id &&
+          input.task.attempt === entry.attempt &&
+          input.task.inputHash === entry.inputHash &&
+          input.task.objective === entry.objective &&
+          isDeepStrictEqual(input.task.reviewOf, entry.reviewOf) &&
+          input.role === entry.roleId &&
+          hash(
+            JSON.stringify({
+              ...input,
+              task: { ...input.task, inputHash: "" },
+            }),
+          ) === entry.inputHash,
+      );
+      return input;
+    };
+    const role = state.roles.find((role) => role.id === task.roleId);
+    const workflow = this.workflow();
+    const meta = task.workflow!;
+    check(
+      role?.revision === task.roleRevision &&
+        this.sourceRevisionIsCurrent(task, state.sourceRevision) &&
+        task.inputCardHash === (this.taskCard(state, task)?.hash ?? null) &&
+        workflow?.projectId === meta.projectId &&
+        workflow.runId === task.runId &&
+        this.projects.getProject(workflow.projectId).binding.sourceRevision ===
+          this.semanticSourceRevision(),
+    );
+    const input = originalInput(task);
+    check(
+      input.instructions === role!.instructions &&
+        input.project?.taskKind === "review" &&
+        isDeepStrictEqual(input.project.targetIds, meta.targetIds) &&
+        Array.isArray(input.dependencies),
+    );
+    const dependencies = input.dependencies as {
+      id: string;
+      inputHash: string;
+      result: Task["result"];
+    }[];
+    check(
+      isDeepStrictEqual(
+        dependencies.map((entry) => entry.id),
+        task.dependsOn,
+      ),
+    );
+    for (const entry of dependencies) {
+      const parent = this.findTask(state, entry.id);
+      check(
+        parent.status === "accepted" &&
+          parent.inputHash === entry.inputHash &&
+          parent.inputCardHash ===
+            (this.taskCard(state, parent)?.hash ?? null) &&
+          this.sourceRevisionIsCurrent(parent, state.sourceRevision) &&
+          parent.roleRevision ===
+            state.roles.find((role) => role.id === parent.roleId)?.revision &&
+          isDeepStrictEqual(parent.result, entry.result),
+      );
+      originalInput(parent);
+      this.storedResultEvidence(parent, entry.result);
+    }
+    const current = new Map(
+      [
+        ...this.projectHeads(workflow!),
+        ...this.projectProposals(state, workflow!),
+      ].map((revision) => [revision.artifactId, revision]),
+    );
+    const original = new Map(
+      [...input.project!.artifacts, ...input.project!.proposals].map(
+        (revision) => [revision.artifactId, revision],
+      ),
+    );
+    const slots = this.currentSlotHashes(
+      workflow!,
+      this.projectProposals(state, workflow!),
+    );
+    check(
+      isDeepStrictEqual(
+        [...meta.reviewedRevisionHashes].sort(),
+        meta.targetIds.map((id) => current.get(id)?.hash).sort(),
+      ) &&
+        meta.targetIds.every(
+          (id) =>
+            current.has(id) &&
+            isDeepStrictEqual(current.get(id), original.get(id)) &&
+            meta.reviewedSlotHashes[id] === slots.get(id),
+        ),
+    );
+    for (const id of meta.targetIds) {
+      const revision = original.get(id)!;
+      const author = state.tasks.find(
+        (entry) => entry.id === revision.author.taskId,
+      );
+      check(
+        author?.status === "accepted" &&
+          author.inputHash === revision.author.inputHash &&
+          author.roleId === revision.author.roleId &&
+          author.sessionId === revision.author.sessionId &&
+          task.roleId !== author.roleId &&
+          task.sessionId &&
+          author.sessionId &&
+          task.sessionId !== author.sessionId,
+      );
+    }
+    this.storedResultEvidence(task, task.result);
+    const acceptance = task.acceptance!;
+    const reviewer = this.findTask(state, acceptance.reviewerTaskId);
+    check(
+      reviewer.roleId === "review-acceptance" &&
+        reviewer.status === "submitted" &&
+        reviewer.roleRevision ===
+          state.roles.find((role) => role.id === reviewer.roleId)?.revision &&
+        acceptance.reviewerRoleId === reviewer.roleId &&
+        reviewer.sessionId === acceptance.reviewerSessionId &&
+        task.sessionId &&
+        reviewer.sessionId &&
+        task.sessionId !== reviewer.sessionId &&
+        this.sourceRevisionIsCurrent(reviewer, state.sourceRevision),
+    );
+    this.storedResultEvidence(reviewer, reviewer.result);
+    const reviewerInput = originalInput(reviewer);
+    check(
+      reviewerInput.instructions ===
+        state.roles.find((role) => role.id === reviewer.roleId)?.instructions,
+    );
+    const decisions = reviewer.result!.reviewDecisions.filter(
+      (entry) => entry.taskId === task.id,
+    );
+    check(
+      reviewer.reviewOf.includes(task.id) &&
+        decisions.length === 1 &&
+        decisions.every(
+          (decision) =>
+            decision.inputHash === task.inputHash &&
+            decision.decision === "accept" &&
+            decision.reason === acceptance.reason,
+        ) &&
+        isDeepStrictEqual(
+          resolveReviewEvidence(
+            reviewerInput as unknown as Record<string, unknown>,
+            reviewerInput.reviewEvidence!,
+            task.id,
+          ),
+          input,
+        ),
+    );
   }
   storedResultEvidence(
     task: Task,
@@ -590,15 +830,120 @@ export class StudioStore {
         ),
       );
   }
+  projectInputProposals(
+    state: State,
+    workflow: ProjectWorkflow,
+    task: Task,
+  ): ArtifactRevision[] {
+    const proposals = this.projectProposals(state, workflow);
+    if (task.roleId !== "review-acceptance") return proposals;
+    const selected = new Set<string>();
+    for (const id of task.reviewOf) {
+      const target = this.findTask(state, id);
+      for (const revisionId of target.workflow?.proposedRevisionIds ?? [])
+        selected.add(revisionId);
+      if (
+        !target.workflow ||
+        !["review", "final_review"].includes(target.workflow.kind)
+      )
+        continue;
+      const saved = this.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(target.id, target.attempt) as { value: string } | undefined;
+      ensure(
+        saved,
+        "REVIEW_ORIGINAL_INPUT_MISSING",
+        `Abnahmeziel ${id}: gespeicherter Originalinput fehlt.`,
+        409,
+      );
+      let original: AgentInput;
+      try {
+        original = JSON.parse(saved.value) as AgentInput;
+      } catch {
+        throw new StudioError(
+          "REVIEW_ORIGINAL_INPUT_INVALID_JSON",
+          `Abnahmeziel ${id}: gespeicherter Originalinput ist kein gültiges JSON.`,
+          409,
+        );
+      }
+      ensure(
+        original?.task?.id === target.id &&
+          original.task.inputHash === target.inputHash &&
+          hash(
+            JSON.stringify({
+              ...original,
+              task: { ...original.task, inputHash: "" },
+            }),
+          ) === target.inputHash,
+        "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH",
+        `Abnahmeziel ${id}: ursprüngliche Eingabe wurde verändert.`,
+        409,
+      );
+      ensure(
+        original.project &&
+          original.project.taskKind === target.workflow.kind &&
+          isDeepStrictEqual(
+            original.project.targetIds,
+            target.workflow.targetIds,
+          ),
+        "REVIEW_ORIGINAL_SCOPE_CHANGED",
+        `Abnahmeziel ${id}: ursprünglicher Prüfzuschnitt wurde verändert.`,
+        409,
+      );
+      for (const revision of original.project.proposals)
+        if (
+          !original.project.targetIds.length ||
+          original.project.targetIds.includes(revision.artifactId)
+        ) {
+          ensure(
+            target.workflow.reviewedRevisionHashes.includes(revision.hash),
+            "REVIEW_ORIGINAL_SCOPE_CHANGED",
+            `Abnahmeziel ${id}: ursprüngliche geprüfte Revision ist nicht mehr gebunden.`,
+            409,
+          );
+          selected.add(revision.id);
+        }
+      const rules = [...original.project.proposals]
+        .reverse()
+        .find((revision) => revision.content.kind === "set_rules");
+      if (rules) {
+        const originalSlots = Object.fromEntries(
+          [
+            ...this.currentSlotHashes(
+              workflow,
+              original.project.proposals,
+              original.project.artifacts,
+            ),
+          ].filter(
+            ([id]) =>
+              !original.project!.targetIds.length ||
+              original.project!.targetIds.includes(id),
+          ),
+        );
+        ensure(
+          isDeepStrictEqual(target.workflow.reviewedSlotHashes, originalSlots),
+          "REVIEW_ORIGINAL_SCOPE_CHANGED",
+          `Abnahmeziel ${id}: ursprüngliche Karten-/Regelvertragsbindung wurde verändert.`,
+          409,
+        );
+        selected.add(rules.id);
+      }
+    }
+    // A performance review owns its authors' proposals and the actual reviewed
+    // alternatives. Concurrent unrelated drafts remain in their own packages;
+    // every historical original input is still provided through reviewEvidence.
+    return proposals.filter((revision) => selected.has(revision.id));
+  }
   projectOverview(
     state: State,
     workflow: ProjectWorkflow,
+    task: Task,
   ): AgentInput["setOverview"] {
     const heads = this.projectHeads(workflow);
     const overlays = new Map(
       heads.map((artifact) => [artifact.artifactId, artifact]),
     );
-    const proposals = this.projectProposals(state, workflow);
+    const proposals = this.projectInputProposals(state, workflow, task);
     for (const artifact of proposals)
       overlays.set(artifact.artifactId, artifact);
     const skeleton = overlays.get("set-skeleton")?.content;
@@ -672,21 +1017,51 @@ export class StudioStore {
   currentSlotHashes(
     workflow: ProjectWorkflow,
     proposals: ArtifactRevision[] = [],
+    originalHeads?: readonly ArtifactRevision[],
   ): Map<string, string> {
-    const headId = this.projects.getProject(workflow.projectId).artifactHeads[
-      "set-skeleton"
-    ];
+    const head = (artifactId: string): ArtifactRevision | null => {
+      if (originalHeads)
+        return (
+          originalHeads.find(
+            (revision) => revision.artifactId === artifactId,
+          ) ?? null
+        );
+      const id = this.projects.getProject(workflow.projectId).artifactHeads[
+        artifactId
+      ];
+      return id ? this.projects.getArtifactRevision(id) : null;
+    };
     const skeleton =
       [...proposals]
         .reverse()
         .find((revision) => revision.content.kind === "set_skeleton")
-        ?.content ??
-      (headId ? this.projects.getArtifactRevision(headId).content : null);
+        ?.content ?? head("set-skeleton")?.content;
+    const rules =
+      [...proposals]
+        .reverse()
+        .find((revision) => revision.content.kind === "set_rules") ??
+      head("set-rules");
+    ensure(
+      !rules ||
+        (rules.projectId === workflow.projectId &&
+          rules.artifactId === "set-rules" &&
+          rules.content.kind === "set_rules"),
+      "PROJECT_RULES_CORRUPT",
+      "Der gemeinsame Regelvertrag besitzt keine gültige Projekt-/Artefaktbindung.",
+      409,
+    );
     return new Map(
       skeleton?.kind === "set_skeleton"
         ? skeleton.slots
             .filter((slot) => slot.state === "active")
-            .map((slot) => [`card:${slot.id}`, hash(JSON.stringify(slot))])
+            .map((slot) => [
+              `card:${slot.id}`,
+              hash(
+                JSON.stringify(
+                  rules ? { slot, rulesRevisionHash: rules.hash } : slot,
+                ),
+              ),
+            ])
         : [],
     );
   }
@@ -707,6 +1082,309 @@ export class StudioStore {
           task.workflow!.reviewedSlotHashes[artifact.artifactId] === slotHash,
       )
     );
+  }
+  projectSetReviewIsCurrent(
+    state: State,
+    task: Task,
+    workflow: ProjectWorkflow,
+  ): boolean {
+    const meta = task.workflow;
+    if (
+      task.roleId !== "set-reviewer" ||
+      task.cardId !== null ||
+      meta?.projectId !== workflow.projectId ||
+      meta.targetIds.length !== 0 ||
+      !["review", "final_review"].includes(meta.kind) ||
+      meta.baseSetRevision !==
+        this.projects.getProject(workflow.projectId).setRevision
+    )
+      return false;
+    const proposals = this.projectProposals(state, workflow);
+    const revisions = new Map(
+      [...this.projectHeads(workflow), ...proposals].map((revision) => [
+        revision.artifactId,
+        revision,
+      ]),
+    );
+    return (
+      isDeepStrictEqual(
+        [...meta.reviewedRevisionHashes].sort(),
+        [...revisions.values()].map((revision) => revision.hash).sort(),
+      ) &&
+      isDeepStrictEqual(
+        meta.reviewedSlotHashes,
+        Object.fromEntries(this.currentSlotHashes(workflow, proposals)),
+      )
+    );
+  }
+  /** Explicit resume repairs only an unplanned duplicate emitted by the old
+   * generic run scheduler. The planned reader and all original rows survive. */
+  supersedeUnplannedSetReview(state: State, workflow: ProjectWorkflow): void {
+    if (workflow.action !== "work") return;
+    const candidates = state.tasks.filter(
+      (task) =>
+        task.runId === workflow.runId &&
+        task.roleId === "set-reviewer" &&
+        task.workflow?.kind === "review" &&
+        task.workflow.targetIds.length === 0 &&
+        task.status === "failed" &&
+        !task.result &&
+        task.reviewOf.length === 0 &&
+        task.objective === AUTO_SET_REVIEW_OBJECTIVE,
+    );
+    if (!candidates.length) return;
+    const rows = this.db
+      .prepare(
+        "SELECT value,context FROM set_project_checkpoints WHERE project_id=?",
+      )
+      .all(workflow.projectId) as { value: string; context: string }[];
+    const reservations = rows
+      .map((row) => ({
+        checkpoint: JSON.parse(row.value) as SetCheckpoint,
+        context: JSON.parse(row.context) as WorkPlanContext,
+      }))
+      .filter(({ checkpoint }) => checkpoint.nextRoundId === workflow.runId);
+    ensure(
+      reservations.length === 1,
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Kein eindeutiger unabhängig angenommener Rundenplan für den doppelten Review.",
+      409,
+    );
+    const { checkpoint, context } = reservations[0]!;
+    const assessment = assessWorkPlan(checkpoint.plan, context);
+    ensure(
+      checkpoint.scope === "design_only" &&
+        checkpoint.projectId === workflow.projectId &&
+        assessment.planHash === checkpoint.planHash &&
+        checkpoint.independentlyAcceptedPlan.planHash === checkpoint.planHash,
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Gespeicherter Rundenplan ist nicht unverändert gebunden.",
+      409,
+    );
+    const objectives = checkpoint.plan.tasks
+      .filter(
+        (task) => task.roleId === "set-reviewer" && task.targetIds.length === 0,
+      )
+      .map(
+        (task) =>
+          `${task.objective}\nPrüfkriterien:\n${task.acceptanceCriteria.map((criterion) => `- ${criterion}`).join("\n")}`,
+      );
+    const readBoundInput = (task: Task) => {
+      const row = this.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(task.id, task.attempt) as { value: string } | undefined;
+      ensure(
+        row,
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Originalclaim des Setreviews fehlt.",
+        409,
+      );
+      const input = JSON.parse(row.value) as AgentInput;
+      ensure(
+        input?.task?.id === task.id &&
+          input.task.attempt === task.attempt &&
+          input.task.inputHash === task.inputHash &&
+          input.task.objective === task.objective &&
+          input.role === task.roleId &&
+          input.project?.project.id === workflow.projectId &&
+          isDeepStrictEqual(input.task.reviewOf, task.reviewOf) &&
+          Array.isArray(input.dependencies) &&
+          isDeepStrictEqual(
+            input.dependencies
+              .map((dependency: { id: string }) => dependency.id)
+              .sort(),
+            [...task.dependsOn].sort(),
+          ) &&
+          hash(
+            JSON.stringify({
+              ...input,
+              task: { ...input.task, inputHash: "" },
+            }),
+          ) === task.inputHash &&
+          // Historical failed readers are not runnable under a new runtime.
+          // This proof only preserves/discards the obsolete branch; it must
+          // establish exact source equivalence without authorizing a retry.
+          this.runtimeSourceRevisionsEquivalent(
+            task.sourceRevision,
+            state.sourceRevision,
+          ) &&
+          task.roleRevision ===
+            state.roles.find((role) => role.id === task.roleId)?.revision &&
+          this.loadedRoleIsCurrent(task) &&
+          input.instructions ===
+            state.roles.find((role) => role.id === task.roleId)?.instructions,
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Originalclaim, Quellen oder tatsächlicher Setprüfstand sind verändert.",
+        409,
+      );
+      return input;
+    };
+    const readClaim = (task: Task) => {
+      const input = readBoundInput(task);
+      ensure(
+        input.project!.targetIds.length === 0 &&
+          this.projectSetReviewIsCurrent(state, task, workflow),
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Der ursprüngliche Reader bindet nicht den aktuellen vollständigen Setstand.",
+        409,
+      );
+      const hashes = [
+        ...new Map(
+          [...input.project!.artifacts, ...input.project!.proposals].map(
+            (revision) => [revision.artifactId, revision.hash],
+          ),
+        ).values(),
+      ].sort();
+      ensure(
+        isDeepStrictEqual(
+          hashes,
+          [...task.workflow!.reviewedRevisionHashes].sort(),
+        ),
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Gespeicherter Claim belegt nicht den aktuellen vollständigen Setstand.",
+        409,
+      );
+      return input;
+    };
+    const proof = checkpoint.independentlyAcceptedPlan;
+    const planner = state.tasks.find(
+      (task) => task.id === proof.author?.taskId,
+    );
+    const reviewer = state.tasks.find(
+      (task) => task.id === proof.reviewer?.taskId,
+    );
+    ensure(
+      planner &&
+        reviewer &&
+        planner.runId === checkpoint.checkpointId &&
+        reviewer.runId === checkpoint.checkpointId &&
+        planner.workflow?.kind === "planning" &&
+        planner.workflow.projectId === workflow.projectId &&
+        planner.roleId === "coordinator" &&
+        reviewer.roleId === "review-acceptance" &&
+        planner.status === "accepted" &&
+        ["submitted", "accepted"].includes(reviewer.status) &&
+        planner.sessionId &&
+        reviewer.sessionId &&
+        planner.sessionId !== reviewer.sessionId &&
+        isDeepStrictEqual(proof.author, this.actor(planner)) &&
+        isDeepStrictEqual(proof.reviewer, this.actor(reviewer)) &&
+        planner.acceptance?.decision === "accept" &&
+        planner.acceptance.reviewerTaskId === reviewer.id &&
+        planner.acceptance.reviewerRoleId === reviewer.roleId &&
+        planner.acceptance.reviewerSessionId === reviewer.sessionId &&
+        reviewer.reviewOf.includes(planner.id),
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Plancommit besitzt keine unveränderten unabhängigen gespeicherten Autoren-/Abnahmeakteure.",
+      409,
+    );
+    const plannerInput = readBoundInput(planner);
+    const reviewerInput = readBoundInput(reviewer);
+    this.storedResultEvidence(planner, planner.result);
+    this.storedResultEvidence(reviewer, reviewer.result);
+    const originalPlan = workPlanEnvelope(planner.result!);
+    const originalAssessment = assessWorkPlan(originalPlan.plan, context);
+    const originalCommit = contentEnvelope(reviewer.result!);
+    const planDecisions = originalCommit.planDecisions.filter(
+      (decision) => decision.taskId === planner.id,
+    );
+    const performance = reviewer.result!.reviewDecisions.filter(
+      (decision) => decision.taskId === planner.id,
+    );
+    ensure(
+      originalAssessment.planHash === checkpoint.planHash &&
+        isDeepStrictEqual(originalAssessment.plan, checkpoint.plan) &&
+        isDeepStrictEqual(planner.workflow.plan, {
+          kind: "work_plan",
+          plan: originalAssessment.plan,
+        }) &&
+        planner.workflow.planHash === checkpoint.planHash &&
+        reviewerInput.reviewEvidence &&
+        isDeepStrictEqual(
+          resolveReviewEvidence(
+            reviewerInput as unknown as Record<string, unknown>,
+            reviewerInput.reviewEvidence,
+            planner.id,
+          ),
+          plannerInput,
+        ) &&
+        planDecisions.length === 1 &&
+        planDecisions[0]!.decision === "commit" &&
+        planDecisions[0]!.inputHash === planner.inputHash &&
+        planDecisions[0]!.planHash === checkpoint.planHash &&
+        planDecisions[0]!.reason === proof.reason &&
+        performance.length === 1 &&
+        performance[0]!.inputHash === planner.inputHash &&
+        performance[0]!.decision === "accept" &&
+        performance[0]!.reason === planner.acceptance.reason,
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Plan- und Leistungsannahme sind nicht durch ihre exakten gespeicherten Originalinputs und Inhaltsentscheide belegt.",
+      409,
+    );
+    // Re-run the repository owner's shape/actor/independence and idempotency
+    // contract against its existing checkpoint; this must reserve nothing new.
+    ensure(
+      this.projects.recordCheckpoint(
+        workflow.projectId,
+        {
+          checkpointId: checkpoint.checkpointId,
+          expectedSetRevision: checkpoint.setRevision,
+          ownerReviewStateHash: checkpoint.ownerReviewStateHash,
+          plan: checkpoint.plan,
+          independentlyAcceptedPlan: proof,
+        },
+        { roles: context.roles, capabilities: context.capabilities },
+      ).replayed,
+      "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+      "Ursprünglicher Checkpoint wurde nicht als unveränderte bestehende Reservation bestätigt.",
+      409,
+    );
+    for (const task of candidates) {
+      // An explicitly planned task is never discarded, even if its wording
+      // happens to equal the generic scheduler's objective.
+      if (objectives.includes(task.objective)) continue;
+      readClaim(task);
+      const required = state.tasks.find(
+        (candidate) =>
+          candidate.runId === workflow.runId &&
+          candidate.id !== task.id &&
+          objectives.includes(candidate.objective) &&
+          ["running", "submitted", "accepted"].includes(candidate.status) &&
+          this.projectSetReviewIsCurrent(state, candidate, workflow),
+      );
+      ensure(
+        required,
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Der tatsächlich geplante unabhängige Setreview liegt nicht für denselben aktuellen Kartenstand vor.",
+        409,
+      );
+      readClaim(required);
+      const failure = this.db
+        .prepare("SELECT value FROM outputs WHERE taskId=? AND attempt=?")
+        .get(task.id, task.attempt) as { value: string } | undefined;
+      ensure(
+        failure && !JSON.parse(failure.value).result && task.error,
+        "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
+        "Ein vorhandenes fachliches Ergebnis darf nicht als technisches Duplikat entwertet werden.",
+        409,
+      );
+      task.supersededSetReview = {
+        kind: "unplanned_macro_review",
+        requiredTaskId: required.id,
+        requiredInputHash: required.inputHash,
+        checkpointId: checkpoint.checkpointId,
+        originalError: { ...task.error },
+      };
+      task.status = "stale";
+      task.attemptToken = null;
+      task.leaseUntil = null;
+      task.updatedAt = this.iso();
+      task.error = {
+        code: "PROJECT_REVIEW_SUPERSEDED",
+        message: `Ungeplanter doppelter Makroreview; der gebundene Projektreview ${required.id} prüft exakt denselben vollständigen Kartenstand. Originalfehler und Antwort bleiben gespeichert; keine Annahme oder erneute Vergabe.`,
+      };
+      this.event("task.review_superseded", task.id, task.error.message);
+    }
   }
   taskCard(
     state: State,
@@ -1098,6 +1776,30 @@ export class StudioStore {
           other.roleId !== "studio-quality",
       )
       .every((other) => other.status === "accepted");
+  }
+  ensureProjectSetReview(state: State, workflow: ProjectWorkflow): void {
+    if (
+      workflow.action !== "work" ||
+      state.tasks.some(
+        (task) =>
+          task.runId === workflow.runId &&
+          task.roleId === "set-reviewer" &&
+          task.workflow?.projectId === workflow.projectId &&
+          task.workflow.targetIds.length === 0 &&
+          !obsoleteReview(task),
+      )
+    )
+      return;
+    // This is the project's mandatory checkpoint review, not the manual-run
+    // macro scheduler. globalReviewReady waits for every assigned expert and
+    // reserve package; projectInput then binds the complete current set once.
+    this.enqueue(state, {
+      roleId: "set-reviewer",
+      cardId: null,
+      objective:
+        "Prüfe den vollständigen aktuellen Projektbestand vor der gemeinsamen Inhaltsübernahme: alle aktiven Slots, kanonischen Karten und aktuellen Vorschläge, DE/EN-Header/-Texte, gezielte Fachreviewabdeckung, Motiv und Funktionskarten, Raritäten, Deckideen, Komplexität und offene Pflichtbefunde. Kontext ist keine Befunderledigung; ausdrücklich bezeugte Entscheidungen benötigen aktuelle Revisionshashes. Keine Engine-, Bild- oder Partiefreigabe behaupten.",
+      workflow: this.workflowTask(workflow, "review"),
+    });
   }
   reservePackageComplete(state: State, taskIds: string[]): boolean {
     return taskIds.every((id) => {
@@ -1600,11 +2302,14 @@ export class StudioStore {
         "Fachliche Entwurfsquellen geändert; keine stille Neubindung des Setauftrags.",
         409,
       );
+      this.supersedeUnplannedSetReview(state, workflow);
       ensure(
         !state.tasks.some(
           (task) =>
             task.runId === workflow.runId &&
-            ["failed", "stale", "changes_requested"].includes(task.status),
+            ["failed", "stale", "changes_requested"].includes(task.status) &&
+            !localWorkerFailure(task) &&
+            !obsoleteReview(task),
         ),
         "PROJECT_TASKS_UNRESOLVED",
         "Fehlgeschlagene oder veraltete Aufträge zuerst konkret klären und ausdrücklich wiederholen.",
@@ -1653,10 +2358,10 @@ export class StudioStore {
     task: Task,
     workflow: ProjectWorkflow,
   ): ProjectAgentContext {
-    const proposals = this.projectProposals(state, workflow);
+    const proposals = this.projectInputProposals(state, workflow, task);
     const artifacts = this.projectHeads(workflow);
     const targets = task.workflow?.targetIds ?? [];
-    const currentSlots = this.currentSlotHashes(workflow);
+    const currentSlots = this.currentSlotHashes(workflow, proposals);
     const reviewed = new Map(
       artifacts.map((artifact) => [artifact.artifactId, artifact]),
     );
@@ -1718,7 +2423,9 @@ export class StudioStore {
       },
       planning: this.projectPlanContext(state, workflow),
       macroEvidence:
-        workflow.action === "structure" ? workflow.macroEvidence : null,
+        workflow.action === "structure" || wholeSetInput(targets)
+          ? workflow.macroEvidence
+          : null,
       reviewTargets: task.reviewOf.map((id) => {
         const target = this.findTask(state, id);
         return {
@@ -1742,10 +2449,15 @@ export class StudioStore {
                 task.roleId === "review-acceptance"
                   ? "acceptance"
                   : task.workflow!.kind,
+                targets,
               )) +
         (task.roleId !== "review-acceptance" &&
         task.workflow!.kind === "planning"
           ? " Jeder gezielte Auftrag bündelt höchstens drei Karten desselben technischen Kartentyps und derselben Seite. Teile typübergreifende Entwürfe und Fachprüfungen in mehrere Aufträge; zusätzliche globale Regel-, Namens- und Balanceprüfungen mit targetIds:[] dürfen Kombinationen oder gemeinsame Leitlinien betrachten. Pro Designpaket bleiben abhängige gezielte Regeln/DEEN-, Namens- und theoretische Balanceprüfungen für alle Kartenziele Pflicht; ein globaler pass ersetzt sie nicht. So bleiben die vollständigen Altset-Vergleichsbestände im Kontext der unabhängig prüfenden Modelle. Dies ist ein technischer Auftragszuschnitt, keine Einschränkung von Setthemen oder Kartenwechselwirkungen."
+          : "") +
+        (task.roleId !== "review-acceptance" &&
+        task.workflow!.kind === "planning"
+          ? " Setweite Dokumentziele stehen getrennt unter project.planning.artifactIds. Ein coordinator-Auftrag benennt genau set-skeleton oder set-rules. Der zweisprachige gemeinsame Regelvertrag set-rules benötigt eigene abhängige rules-editor-, naming-editor- und balance-reviewer-Aufträge mit demselben Dokumentziel. Diese Aufträge liefern keine Karten. Eine Vertragsänderung macht bisherige gezielte Fachpässe ungültig; gezielte Nachprüfungen müssen auf die neue gemeinsame Fassung gebunden sein."
           : ""),
       assignmentTarget: {
         preferred: workflow.targetSlots,
@@ -1759,7 +2471,7 @@ export class StudioStore {
             .map((candidate) => candidate.roleId),
         ),
       ],
-      reviewCoverage: artifacts
+      reviewCoverage: [...reviewed.values()]
         .filter(
           (artifact) =>
             artifact.content.kind === "card" &&
@@ -1810,6 +2522,7 @@ export class StudioStore {
       };
     const project = input.project;
     const targetIds = task.workflow?.targetIds ?? [];
+    const wholeSet = wholeSetInput(targetIds);
     const skeleton = project?.artifacts.find(
       (artifact) => artifact.content.kind === "set_skeleton",
     )?.content;
@@ -1817,8 +2530,9 @@ export class StudioStore {
       skeleton?.kind === "set_skeleton"
         ? skeleton.slots.filter((slot) => slot.state === "active")
         : [];
-    const targetSlots: CardReferenceRequest["targetSlots"] = targetIds.map(
-      (id) => {
+    const targetSlots: CardReferenceRequest["targetSlots"] = targetIds
+      .filter((id) => id.startsWith("card:"))
+      .map((id) => {
         const slot = slots.find((slot) => `card:${slot.id}` === id);
         ensure(
           slot,
@@ -1827,8 +2541,7 @@ export class StudioStore {
           409,
         );
         return { id: slot.id, side: slot.side, cardType: slot.cardType };
-      },
-    );
+      });
     const textSources: { label: string; text: string }[] = [];
     const append = (label: string, value: unknown): void => {
       if (typeof value === "string") {
@@ -1857,19 +2570,19 @@ export class StudioStore {
           const prefix = `project.${collection}:${artifact.id}`;
           if (content.kind === "card") {
             if (
-              targetIds.length
-                ? targetIds.includes(artifact.artifactId)
-                : activeIds.has(artifact.artifactId) ||
+              wholeSet
+                ? activeIds.has(artifact.artifactId) ||
                   collection === "predecessors"
+                : targetIds.includes(artifact.artifactId)
             ) {
               append(`${prefix}.texts`, content.texts);
               append(`${prefix}.designNotes`, content.designNotes);
             }
-          } else
+          } else if (content.kind === "set_skeleton")
             for (const slot of content.slots.filter(
               (slot) =>
                 slot.state === "active" &&
-                (!targetIds.length || targetIds.includes(`card:${slot.id}`)),
+                (wholeSet || targetIds.includes(`card:${slot.id}`)),
             )) {
               append(`${prefix}.slot:${slot.id}.function`, slot.function);
               append(
@@ -1878,11 +2591,15 @@ export class StudioStore {
               );
               append(`${prefix}.slot:${slot.id}.deckIdeas`, slot.deckIdeas);
             }
+          else {
+            append(`${prefix}.texts`, content.texts);
+            append(`${prefix}.designNotes`, content.designNotes);
+          }
         }
       }
       for (const issue of project.issues.filter(
         (issue) =>
-          !targetIds.length ||
+          wholeSet ||
           !issue.targets.length ||
           issue.targets.some((id) => targetIds.includes(id)),
       ))
@@ -1901,12 +2618,286 @@ export class StudioStore {
       targetSlots,
       textSources,
     });
-    const { index: _index, cards, ...metadata } = selection;
     return {
       referenceCardIndex: this.referenceIndex,
-      referenceCardFacts: cards,
-      referenceCardSelection: { status: "selected", ...metadata },
+      referenceCardFacts: selection.cards,
+      referenceCardSelection: {
+        status: "selected",
+        ...referenceMetadataForInput(selection),
+      },
     };
+  }
+  /** Verify immutable evidence before classifying any new project payload. */
+  projectSubmissionClaim(
+    state: State,
+    task: Task,
+    workflow: ProjectWorkflow,
+  ): AgentInput {
+    const original = (owner: Task): AgentInput => {
+      const row = this.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+        .get(owner.id, owner.attempt) as { value: string } | undefined;
+      ensure(
+        row,
+        "PROJECT_SUBMISSION_CLAIM_MISSING",
+        "Originalclaim fehlt.",
+        409,
+      );
+      let input: AgentInput;
+      try {
+        input = JSON.parse(row.value) as AgentInput;
+      } catch {
+        throw new StudioError(
+          "PROJECT_SUBMISSION_CLAIM_INVALID",
+          "Originalclaim ist kein gültiges JSON.",
+          409,
+        );
+      }
+      ensure(
+        input.role === owner.roleId &&
+          input.task?.id === owner.id &&
+          input.task.attempt === owner.attempt &&
+          input.task.objective === owner.objective &&
+          input.task.inputHash === owner.inputHash &&
+          isDeepStrictEqual(input.task.reviewOf, owner.reviewOf) &&
+          Array.isArray(input.dependencies) &&
+          isDeepStrictEqual(
+            input.dependencies.map((dependency) => dependency.id),
+            owner.dependsOn,
+          ) &&
+          hash(
+            JSON.stringify({
+              ...input,
+              task: { ...input.task, inputHash: "" },
+            }),
+          ) === owner.inputHash,
+        "PROJECT_SUBMISSION_CLAIM_CHANGED",
+        "Originalclaim und gebundener Auftrag widersprechen sich.",
+        409,
+      );
+      return input;
+    };
+    const current = (owner: Task) => {
+      ensure(
+        this.sourceRevisionIsCurrent(owner, state.sourceRevision) &&
+          state.roles.find((role) => role.id === owner.roleId)?.revision ===
+            owner.roleRevision &&
+          owner.inputCardHash === (this.taskCard(state, owner)?.hash ?? null),
+        "INPUT_CHANGED",
+        "Quellen-, Rollen- oder Kartenbindung wurde seit dem Claim geändert.",
+        409,
+      );
+      this.actor(owner);
+    };
+    current(task);
+    const input = original(task);
+    // Preserve the existing strict obsolete-reader diagnosis before generic
+    // dependency checks; this never rebinds a reader to a new target.
+    const reviewTargets =
+      task.roleId === "review-acceptance"
+        ? this.reviewClaimTargets(state, task)
+        : undefined;
+    const meta = task.workflow!;
+    const claimed = input.project;
+    const project = this.projects.getProject(workflow.projectId);
+    ensure(
+      claimed &&
+        meta.projectId === workflow.projectId &&
+        claimed.project.id === project.id &&
+        claimed.taskKind ===
+          (task.roleId === "review-acceptance" ? "acceptance" : meta.kind) &&
+        isDeepStrictEqual(claimed.targetIds, meta.targetIds) &&
+        isDeepStrictEqual(
+          claimed.predecessors.map((revision) => revision.id),
+          meta.predecessorRevisionIds,
+        ) &&
+        isDeepStrictEqual(claimed.project.binding, project.binding),
+      "PROJECT_SUBMISSION_CLAIM_CHANGED",
+      "Projekt-, Target- oder Elternbindung widerspricht dem Originalclaim.",
+      409,
+    );
+    if (meta.kind === "reserve") {
+      ensure(
+        meta.reserveCandidate &&
+          isDeepStrictEqual(
+            claimed.reserveCandidate?.program,
+            meta.reserveCandidate,
+          ),
+        "PROJECT_RESERVE_SOURCE_DRIFT",
+        "Der ursprüngliche Vorratscandidate wurde geändert.",
+        409,
+      );
+      this.validateReserveSource(workflow, meta.reserveCandidate);
+    } else
+      ensure(
+        meta.baseSetRevision === project.setRevision &&
+          claimed.project.setRevision === project.setRevision &&
+          isDeepStrictEqual(
+            claimed.project.artifactHeads,
+            project.artifactHeads,
+          ),
+        "PROJECT_PARENT_DRIFT",
+        "Setrevision oder Elternheads wurden seit dem Claim geändert.",
+        409,
+      );
+    for (const revision of [
+      ...claimed.artifacts,
+      ...claimed.proposals,
+      ...claimed.predecessors,
+    ])
+      ensure(
+        isDeepStrictEqual(
+          this.projects.getArtifactRevision(revision.id),
+          revision,
+        ),
+        "PROJECT_SUBMISSION_REVISION_CHANGED",
+        "Eine ursprüngliche Artefakt-/Elternrevision wurde geändert.",
+        409,
+      );
+    ensure(
+      Array.isArray(input.dependencies),
+      "PROJECT_SUBMISSION_CLAIM_INVALID",
+      "Ursprüngliche Abhängigkeiten fehlen.",
+      409,
+    );
+    const currentClaimRevisions = new Map(
+      [...claimed.artifacts, ...claimed.proposals].map((revision) => [
+        revision.id,
+        revision,
+      ]),
+    );
+    for (const dependency of input.dependencies as {
+      id: string;
+      roleId: string;
+      inputHash: string;
+      result: Task["result"];
+    }[]) {
+      const owner = this.findTask(state, dependency.id);
+      current(owner);
+      original(owner);
+      ensure(
+        ["submitted", "accepted"].includes(owner.status) &&
+          owner.roleId === dependency.roleId &&
+          owner.inputHash === dependency.inputHash &&
+          isDeepStrictEqual(owner.result, dependency.result),
+        "PROJECT_SUBMISSION_TARGET_CHANGED",
+        "Ein ursprünglich bereitgestelltes Zielresultat wurde geändert.",
+        409,
+      );
+      this.storedResultEvidence(owner, owner.result);
+      // Only receipts from this dependency's current input. Historical parent
+      // revisions are not rebound to a later attempt of the same task.
+      const authored = [...currentClaimRevisions.values()].filter(
+        (revision) =>
+          revision.author.taskId === owner.id &&
+          revision.author.inputHash === owner.inputHash,
+      );
+      ensure(
+        isDeepStrictEqual(
+          authored.map((revision) => revision.id).sort(),
+          [...(owner.workflow?.proposedRevisionIds ?? [])].sort(),
+        ) &&
+          authored.every((revision) =>
+            isDeepStrictEqual(revision.author, this.actor(owner)),
+          ),
+        "PROJECT_SUBMISSION_AUTHOR_CHANGED",
+        "Ursprüngliche Autorenrevision und aktuelle Rollen-/Input-/Sitzungsbindung widersprechen sich.",
+        409,
+      );
+      if (meta.kind === "review" && authored.length)
+        ensure(
+          task.roleId !== owner.roleId && task.sessionId !== owner.sessionId,
+          "PROJECT_SUBMISSION_AUTHOR_NOT_INDEPENDENT",
+          "Fachprüfung und tatsächlich geprüfter Karten-/Gerüstautor benötigen unabhängige Rollen und Sitzungen.",
+          409,
+        );
+    }
+    if (meta.kind === "planning") {
+      const context = this.projectPlanContext(state, workflow);
+      assertWorkPlanContext(context);
+      ensure(
+        isDeepStrictEqual(context, claimed.planning),
+        "PROJECT_SUBMISSION_CONTEXT_CHANGED",
+        "Der ursprüngliche Planungs-/Reviewkontext wurde geändert.",
+        409,
+      );
+    }
+    if (task.roleId === "review-acceptance") {
+      const targets = reviewTargets!;
+      for (const reference of claimed.reviewTargets) {
+        const owner = targets.get(reference.taskId);
+        ensure(
+          owner &&
+            reference.inputHash === owner.inputHash &&
+            isDeepStrictEqual(
+              reference.revisionIds,
+              owner.workflow?.proposedRevisionIds ?? [],
+            ) &&
+            reference.planHash === (owner.workflow?.planHash ?? null) &&
+            reference.reserveProgramHash ===
+              (owner.workflow?.reserveProgramHash ?? null),
+          "PROJECT_SUBMISSION_TARGET_CHANGED",
+          "Ursprüngliche Inhaltsziele/Plan-/Programmhashes wurden geändert.",
+          409,
+        );
+        for (const id of reference.revisionIds) {
+          const revision = claimed.proposals.find(
+            (revision) => revision.id === id,
+          );
+          ensure(
+            revision && isDeepStrictEqual(revision.author, this.actor(owner)),
+            "PROJECT_SUBMISSION_REVISION_CHANGED",
+            "Originalrevision und Autoren-/Sitzungsnachweis widersprechen sich.",
+            409,
+          );
+        }
+        if (owner.workflow?.plan) {
+          const source = original(owner);
+          ensure(
+            source.project,
+            "PROJECT_SUBMISSION_SOURCE_INVALID",
+            "Ursprünglicher Planungskontext fehlt.",
+            409,
+          );
+          const assessment = assessProjectPlan(
+            workPlanEnvelope(owner.result!),
+            source.project.planning,
+          );
+          ensure(
+            assessment.planHash === owner.workflow.planHash &&
+              isDeepStrictEqual(assessment.plan, owner.workflow.plan.plan),
+            "PROJECT_SUBMISSION_SOURCE_INVALID",
+            "Gespeicherter Plan widerspricht seinem Originalergebnis.",
+            409,
+          );
+        }
+        if (owner.workflow?.reserveProgram) {
+          const source = original(owner);
+          ensure(
+            owner.workflow.reserveCandidate &&
+              isDeepStrictEqual(
+                source.project?.reserveCandidate?.program,
+                owner.workflow.reserveCandidate,
+              ) &&
+              reserveDigest(owner.workflow.reserveProgram) ===
+                reference.reserveProgramHash,
+            "PROJECT_SUBMISSION_SOURCE_INVALID",
+            "Gespeichertes Vorratsprogramm widerspricht seiner Originalbindung.",
+            409,
+          );
+          this.validateReserveSource(workflow, owner.workflow.reserveCandidate);
+        }
+      }
+      ensure(
+        claimed.reviewTargets.length === targets.size &&
+          new Set(claimed.reviewTargets.map((target) => target.taskId)).size ===
+            targets.size,
+        "PROJECT_SUBMISSION_TARGET_CHANGED",
+        "Ursprüngliche Inhaltszielmenge wurde geändert.",
+        409,
+      );
+    }
+    return input;
   }
   finishProjectAuthor(
     state: State,
@@ -1942,10 +2933,8 @@ export class StudioStore {
         );
       }
       const skeleton = this.reserveSkeleton(workflow)!;
-      meta.reserveProgram = assessReserveProgram(
-        value,
-        meta.reserveCandidate,
-        skeleton,
+      meta.reserveProgram = assertedProjectPayload("proposal.body", () =>
+        assessReserveProgram(value, meta.reserveCandidate!, skeleton),
       );
       meta.reserveProgramHash = reserveDigest(meta.reserveProgram);
       return;
@@ -1958,30 +2947,29 @@ export class StudioStore {
     );
     if (meta.kind === "planning") {
       const envelope = workPlanEnvelope(result);
-      const assessment = assessProjectPlan(
-        envelope,
-        this.projectPlanContext(state, workflow),
+      const assessment = assertedProjectPayload("proposal.body.plan", () =>
+        assessProjectPlan(envelope, this.projectPlanContext(state, workflow)),
       );
       const slots = this.projectHeads(workflow).flatMap((artifact) =>
         artifact.content.kind === "set_skeleton" ? artifact.content.slots : [],
       );
       for (const planned of assessment.plan.tasks) {
-        const groups = planned.targetIds.map((id) => {
-          const slot = slots.find((slot) => `card:${slot.id}` === id);
-          ensure(
-            slot,
-            "PROJECT_PLAN_SLOT_UNBOUND",
-            "Gezielter Auftrag benötigt einen gebundenen Kartenplatz.",
-            409,
+        const groups = planned.targetIds
+          .filter((id) => id.startsWith("card:"))
+          .map((id) => {
+            const slot = slots.find((slot) => `card:${slot.id}` === id);
+            ensure(
+              slot,
+              "PROJECT_PLAN_SLOT_UNBOUND",
+              "Gezielter Auftrag benötigt einen gebundenen Kartenplatz.",
+              409,
+            );
+            return `${slot.side}:${slot.cardType}`;
+          });
+        if (new Set(groups).size > 1)
+          invalidProjectPayload(
+            `${planned.key}: Kartenpaket nach Seite und technischem Kartentyp aufteilen; globale Kombinationen separat prüfen.`,
           );
-          return `${slot.side}:${slot.cardType}`;
-        });
-        ensure(
-          new Set(groups).size <= 1,
-          "PROJECT_PLAN_REFERENCE_SCOPE",
-          `${planned.key}: Gezielte Kartenpakete nach Seite und technischem Kartentyp aufteilen; sämtliche Vergleichsfakten bleiben vollständig. Globale Kombinationen separat prüfen.`,
-          422,
-        );
       }
       // Persist the normalized plan that was actually assessed. The batch map
       // remains part of the original input/output evidence and later validation.
@@ -2003,23 +2991,26 @@ export class StudioStore {
     }
     const envelope = artifactEnvelope(result);
     if (meta.kind === "structure") {
-      ensure(
-        envelope.artifacts.length === 1 &&
-          envelope.artifacts[0]!.content.kind === "set_skeleton",
-        "PROJECT_STRUCTURE_REQUIRED",
-        "Gerüstauftrag benötigt genau ein Setgerüst ohne Kartenregelpaket.",
-        422,
-      );
+      const expectedKind = meta.targetIds.includes("set-rules")
+        ? "set_rules"
+        : "set_skeleton";
+      if (
+        envelope.artifacts.length !== 1 ||
+        envelope.artifacts[0]!.content.kind !== expectedKind
+      )
+        invalidProjectPayload(
+          `proposal.body.artifacts: Setauftrag benötigt genau ein ${expectedKind}-Artefakt.`,
+        );
       const skeleton = envelope.artifacts[0]!.content;
-      const active = skeleton.slots.filter(
-        (slot) => slot.state === "active",
-      ).length;
-      ensure(
-        active >= workflow.slotRange.min && active <= workflow.slotRange.max,
-        "PROJECT_SLOT_SCOPE",
-        "Gerüstumfang liegt außerhalb des im Setbrief beauftragten Bereichs.",
-        422,
-      );
+      if (skeleton.kind === "set_skeleton") {
+        const active = skeleton.slots.filter(
+          (slot) => slot.state === "active",
+        ).length;
+        if (active < workflow.slotRange.min || active > workflow.slotRange.max)
+          invalidProjectPayload(
+            "proposal.body.artifacts: Gerüstumfang liegt außerhalb des beauftragten Bereichs.",
+          );
+      }
     } else {
       const ids = envelope.artifacts
         .map((artifact) =>
@@ -2028,30 +3019,57 @@ export class StudioStore {
             : "set-skeleton",
         )
         .sort();
+      if (JSON.stringify(ids) !== JSON.stringify([...meta.targetIds].sort()))
+        invalidProjectPayload(
+          "proposal.body.artifacts: Kartenfassungen müssen genau die ursprünglichen targetIds abdecken.",
+        );
+      const skeleton = this.projectHeads(workflow).find(
+        (revision) => revision.content.kind === "set_skeleton",
+      )?.content;
       ensure(
-        JSON.stringify(ids) === JSON.stringify([...meta.targetIds].sort()),
-        "PROJECT_TARGET_DRIFT",
-        "Kartenfassungen müssen genau das beauftragte kleine Slotpaket abdecken.",
-        422,
+        skeleton?.kind === "set_skeleton",
+        "PROJECT_SUBMISSION_SOURCE_INVALID",
+        "Gebundenes Setgerüst fehlt.",
+        409,
       );
+      for (const artifact of envelope.artifacts) {
+        const content = artifact.content;
+        ensure(
+          content.kind === "card",
+          "PROJECT_SUBMISSION_SOURCE_INVALID",
+          "Gebundenes Kartenziel fehlt.",
+          409,
+        );
+        const slot = skeleton.slots.find((slot) => slot.id === content.slotId);
+        ensure(
+          slot?.state === "active",
+          "PROJECT_SUBMISSION_SOURCE_INVALID",
+          "Gebundener aktiver Slot fehlt.",
+          409,
+        );
+        if (content.side !== slot.side || content.cardType !== slot.cardType)
+          invalidProjectPayload(
+            "proposal.body.artifacts.content: Seite und technischer Kartentyp müssen dem unveränderten gebundenen Slot entsprechen.",
+          );
+      }
     }
     const revisions = envelope.artifacts.map((artifact) => {
       const key =
         artifact.content.kind === "card"
           ? `card:${artifact.content.slotId}`
-          : "set-skeleton";
+          : artifact.content.kind === "set_rules"
+            ? "set-rules"
+            : "set-skeleton";
       const prior =
         meta.predecessorRevisionIds
           .map((id) => this.projects.getArtifactRevision(id))
           .find((revision) => revision.artifactId === key)?.id ??
         project.artifactHeads[key] ??
         null;
-      ensure(
-        artifact.predecessorRevisionId === prior,
-        "PROJECT_PARENT_DRIFT",
-        "Vorgänger ist nicht die gebundene übernommene oder zuletzt zurückgegebene Fassung.",
-        409,
-      );
+      if (artifact.predecessorRevisionId !== prior)
+        invalidProjectPayload(
+          "proposal.body.artifacts.predecessorRevisionId: Exakten ursprünglich gebundenen Vorgänger übernehmen.",
+        );
       const head = project.artifactHeads[key];
       ensure(
         !head ||
@@ -2412,14 +3430,24 @@ export class StudioStore {
     }
     this.saveWorkflow(workflow);
   }
-  authorSubmissionCount(taskId: string): number {
+  validSubmissionCount(taskId: string): number {
     const { count } = this.db
       .prepare(
         "SELECT COUNT(*) AS count FROM outputs WHERE taskId=? AND json_type(value,'$.result')='object'",
       )
       .get(taskId) as { count: number };
     ensure(
-      Number.isSafeInteger(count) && count > 0,
+      Number.isSafeInteger(count) && count >= 0,
+      "AUTHOR_SUBMISSION_EVIDENCE_INVALID",
+      "Gespeicherte Einreichungszahl ist ungültig.",
+      409,
+    );
+    return count;
+  }
+  authorSubmissionCount(taskId: string): number {
+    const count = this.validSubmissionCount(taskId);
+    ensure(
+      count > 0,
       "AUTHOR_SUBMISSION_EVIDENCE_MISSING",
       "Die vorgelegte Autorenleistung benötigt einen gespeicherten Ergebnisnachweis.",
       409,
@@ -2726,6 +3754,7 @@ export class StudioStore {
           return true;
         }
         if (workflow.action === "work" && state.run.status === "running") {
+          this.ensureProjectSetReview(state, workflow);
           this.ensureWorkReserve(state, workflow);
           this.fillWorkReserve(state, workflow);
         }
@@ -2733,7 +3762,8 @@ export class StudioStore {
         const tasks = state.tasks.filter(
           (task) =>
             task.runId === workflow.runId &&
-            task.roleId !== "review-acceptance",
+            task.roleId !== "review-acceptance" &&
+            !obsoleteReview(task),
         );
         ensure(
           tasks.length &&
@@ -2798,7 +3828,10 @@ export class StudioStore {
             const task = this.enqueue(state, {
               roleId: planned.roleId,
               cardId:
-                planned.targetIds.length === 1 ? planned.targetIds[0] : null,
+                planned.targetIds.length === 1 &&
+                planned.targetIds[0]!.startsWith("card:")
+                  ? planned.targetIds[0]
+                  : null,
               objective: `${planned.objective}\nPrüfkriterien:\n${planned.acceptanceCriteria.map((criterion) => `- ${criterion}`).join("\n")}`,
               dependsOn: planned.dependsOn.map((key) => ids.get(key)!),
               workflow: this.workflowTask(
@@ -2809,6 +3842,7 @@ export class StudioStore {
             });
             ids.set(key, task.id);
           }
+          this.ensureProjectSetReview(state, workflow);
           this.saveWorkflow(workflow);
           return true;
         }
@@ -2923,6 +3957,7 @@ export class StudioStore {
         if (reserveRemaining) {
           this.newProjectRound(state, workflow, "work");
           this.fillWorkReserve(state, workflow);
+          this.ensureProjectSetReview(state, workflow);
         } else if (
           workflow.action !== "final_review" &&
           this.projectReadyForFinal(state, workflow, true)
@@ -3428,6 +4463,19 @@ export class StudioStore {
           if (run.status === "review_ready") run.status = "ready";
         } else if (input.command === "retry") {
           const task = this.findTask(state, p.taskId);
+          ensure(
+            !task.supersededSetReview,
+            "PROJECT_REVIEW_SUPERSEDED",
+            "Dieser nachgewiesene ungeplante Doppelauftrag wird nicht erneut vergeben; der gebundene Projektreview bleibt der Prüfauftrag.",
+            409,
+          );
+          const unresolvedExpert =
+            cardReviewRoles.some((role) => role === task.roleId) &&
+            task.workflow?.kind === "review" &&
+            task.workflow.targetIds.length > 0 &&
+            task.status === "accepted" &&
+            task.acceptance?.decision === "accept" &&
+            ["blocked", "not_evaluated"].includes(task.result?.verdict ?? "");
           const blockedReview =
             task.roleId === "review-acceptance" &&
             task.status === "submitted" &&
@@ -3452,11 +4500,55 @@ export class StudioStore {
             });
           ensure(
             ["failed", "stale", "changes_requested"].includes(task.status) ||
-              blockedReview,
+              blockedReview ||
+              unresolvedExpert,
             "TASK_STATE",
-            "Nur zurückgegebene, fehlgeschlagene, veraltete Aufgaben oder vollständig blockierte unveränderte Abnahmen können wiederholt werden.",
+            "Nur offene Fehler, Rückgaben, unveränderte blockierte Abnahmen oder ausdrücklich neu beauftragte offene Fachprüfungen können wiederholt werden.",
             409,
           );
+          const validSubmissions = this.validSubmissionCount(task.id);
+          const leadReason =
+            p.leadReason === undefined
+              ? undefined
+              : textValue(p.leadReason, "Leitungsbegründung", 6000);
+          ensure(
+            !unresolvedExpert || leadReason !== undefined,
+            "EXPERT_RETRY_REASON_REQUIRED",
+            "Eine gültig angenommene offene Fachprüfung benötigt eine ausdrückliche Leitungsbegründung mit der neu verfügbaren Prüfgrundlage.",
+            409,
+          );
+          if (unresolvedExpert) this.validateUnresolvedExpertRetry(state, task);
+          ensure(
+            validSubmissions < 3 || leadReason !== undefined,
+            "LEAD_RETRY_REASON_REQUIRED",
+            "Nach drei gültigen Autorenfassungen benötigt ein weiterer Auftrag eine ausdrückliche Leitungsbegründung.",
+            409,
+          );
+          const pendingLead =
+            task.leadRetry && task.leadRetry.to.attempt > task.attempt
+              ? task.leadRetry
+              : null;
+          ensure(
+            !pendingLead ||
+              (pendingLead.taskId === task.id &&
+                pendingLead.to.attempt === task.attempt + 1 &&
+                pendingLead.from.attempt === task.attempt &&
+                pendingLead.from.inputHash === task.inputHash &&
+                pendingLead.from.validSubmissions === validSubmissions),
+            "LEAD_RETRY_BINDING_CHANGED",
+            "Die noch nicht ausgeführte Leitungsentscheidung besitzt widersprüchliche Ursprungsbindungen.",
+            409,
+          );
+          const priorBinding: LeadRetryDirective["from"] = pendingLead
+            ? structuredClone(pendingLead.from)
+            : {
+                attempt: task.attempt,
+                inputHash: task.inputHash,
+                sourceRevision: task.sourceRevision,
+                roleRevision: task.roleRevision,
+                inputCardHash: task.inputCardHash,
+                validSubmissions,
+              };
           if (
             task.status === "failed" &&
             task.attempt > 0 &&
@@ -3467,7 +4559,9 @@ export class StudioStore {
             !state.tasks.some(
               (t) =>
                 t.roleId !== "review-acceptance" &&
-                t.dependsOn.includes(task.id) &&
+                (unresolvedExpert
+                  ? this.dependsTransitivelyOn(state.tasks, t, task.id)
+                  : t.dependsOn.includes(task.id)) &&
                 ["running", "submitted", "accepted"].includes(t.status),
             ),
             "DEPENDENT_RESULT_EXISTS",
@@ -3499,6 +4593,7 @@ export class StudioStore {
           const currentRole = state.roles.find((r) => r.id === task.roleId)!;
           const newRoleRevision = currentRole.revision;
           if (
+            leadReason !== undefined ||
             blockedReview ||
             task.inputCardHash !== newCardHash ||
             task.roleRevision !== newRoleRevision ||
@@ -3512,6 +4607,7 @@ export class StudioStore {
               };
           }
           task.status = "queued";
+          delete task.leadRetry;
           delete task.submissionBlock;
           task.error = null;
           task.result = null;
@@ -3521,6 +4617,28 @@ export class StudioStore {
             (r) => r.id === task.roleId,
           )!.revision;
           task.updatedAt = this.iso();
+          if (leadReason !== undefined) {
+            task.leadRetry = {
+              kind: "explicit_lead_retry",
+              commandId: key,
+              taskId: task.id,
+              authorizedAt: task.updatedAt,
+              reason: leadReason,
+              from: priorBinding,
+              to: {
+                attempt: task.attempt + 1,
+                sourceRevision: task.sourceRevision,
+                roleRevision: task.roleRevision,
+                inputCardHash: task.inputCardHash,
+              },
+            };
+            this.event(
+              "task.lead_retry_authorized",
+              task.id,
+              `Studioleitung beauftragt Versuch ${task.attempt + 1} nach ${validSubmissions} gültigen Fassungen: ${leadReason}`,
+              task.cardId,
+            );
+          }
           this.event(
             "task.retry",
             task.id,
@@ -3646,11 +4764,120 @@ export class StudioStore {
     ensure(task, "UNKNOWN_TASK", "Unbekannter Auftrag.");
     return task;
   }
-  applyAcceptance(
+  reviewClaimTargets(state: State, reviewer: Task): Map<string, Task> {
+    const row = this.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+      .get(reviewer.id, reviewer.attempt) as { value: string } | undefined;
+    ensure(
+      row,
+      "REVIEW_CLAIM_MISSING",
+      "Gespeicherter Originalclaim der Abnahme fehlt.",
+      409,
+    );
+    let input: AgentInput;
+    try {
+      input = JSON.parse(row.value) as AgentInput;
+    } catch {
+      throw new StudioError(
+        "REVIEW_CLAIM_INVALID",
+        "Gespeicherter Abnahmeclaim ist kein gültiges JSON.",
+        409,
+      );
+    }
+    ensure(
+      input?.role === "review-acceptance" &&
+        input.task?.id === reviewer.id &&
+        input.task.attempt === reviewer.attempt &&
+        input.task.inputHash === reviewer.inputHash &&
+        JSON.stringify(input.task.reviewOf) ===
+          JSON.stringify(reviewer.reviewOf) &&
+        hash(
+          JSON.stringify({ ...input, task: { ...input.task, inputHash: "" } }),
+        ) === reviewer.inputHash,
+      "REVIEW_CLAIM_HASH_MISMATCH",
+      "Gespeicherter Originalclaim und gebundene Abnahme stimmen nicht überein.",
+      409,
+    );
+    const evidence = input.reviewEvidence?.targets;
+    ensure(
+      Array.isArray(evidence) &&
+        evidence.length === reviewer.reviewOf.length &&
+        new Set(evidence.map((entry) => entry.taskId)).size ===
+          evidence.length &&
+        evidence.every((entry) => reviewer.reviewOf.includes(entry.taskId)) &&
+        Array.isArray(input.dependencies),
+      "REVIEW_CLAIM_TARGETS_INVALID",
+      "Originalclaim besitzt keinen eindeutigen vollständigen Zielnachweis.",
+      409,
+    );
+    return new Map(
+      evidence.map((entry) => {
+        const dependencies = input.dependencies as {
+          id: string;
+          inputHash: string;
+          result: unknown;
+        }[];
+        ensure(
+          dependencies.some(
+            (dependency) =>
+              dependency.id === entry.taskId &&
+              dependency.inputHash === entry.inputHash,
+          ),
+          "REVIEW_CLAIM_TARGETS_INVALID",
+          "Zielhashes im Originalclaim widersprechen sich.",
+          409,
+        );
+        const target = this.findTask(state, entry.taskId);
+        ensure(
+          target.id !== reviewer.id &&
+            target.roleId !== reviewer.roleId &&
+            target.roleId !== "review-acceptance",
+          "SELF_REVIEW",
+          "Eigene Ergebnisse oder weitere Abnahmeentscheidungen dürfen nicht selbst abgenommen werden.",
+          422,
+        );
+        ensure(
+          reviewer.sessionId &&
+            target.sessionId &&
+            reviewer.sessionId !== target.sessionId,
+          "REVIEW_SESSION_NOT_INDEPENDENT",
+          "Autor und Abnahme benötigen unterschiedliche belegte Agentensitzungen.",
+          422,
+        );
+        ensure(
+          this.sourceRevisionIsCurrent(target, state.sourceRevision) &&
+            this.sourceRevisionIsCurrent(reviewer, state.sourceRevision),
+          "REVIEW_HASH_MISMATCH",
+          "Abnahme gehört nicht zum aktuellen gebundenen Quellenstand.",
+          409,
+        );
+        ensure(
+          target.status === "submitted" &&
+            target.result &&
+            target.inputHash === entry.inputHash,
+          "REVIEW_TARGET_CHANGED",
+          "Abnahmeziel wurde seit dem Originalclaim geändert; keine Korrektur gegen eine neue Zielfassung.",
+          409,
+        );
+        const original = dependencies.find(
+          (dependency) => dependency.id === target.id,
+        )!;
+        ensure(
+          isDeepStrictEqual(original.result, target.result),
+          "REVIEW_ORIGINAL_RESULT_MISMATCH",
+          "Aktuelles Zielergebnis widerspricht dem unveränderten Originalclaim.",
+          409,
+        );
+        this.storedResultEvidence(target, target.result);
+        return [entry.taskId, target];
+      }),
+    );
+  }
+  reviewDecisionTargets(
     state: State,
     reviewer: Task,
     decisions: WorkerOutput["result"]["reviewDecisions"],
-  ): void {
+  ) {
     ensure(
       reviewer.roleId === "review-acceptance" && reviewer.reviewOf.length > 0,
       "INVALID_REVIEWER",
@@ -3664,6 +4891,7 @@ export class StudioStore {
       "Abnahme muss jedes gebundene Ziel genau einmal entscheiden.",
       422,
     );
+    const claimedTargets = this.reviewClaimTargets(state, reviewer);
     const targets = decisions.map((decision) => {
       ensure(
         reviewer.reviewOf.includes(decision.taskId),
@@ -3671,15 +4899,7 @@ export class StudioStore {
         "Abnahmeziel gehört nicht zum Auftrag.",
         422,
       );
-      const target = this.findTask(state, decision.taskId);
-      ensure(
-        target.id !== reviewer.id &&
-          target.roleId !== reviewer.roleId &&
-          target.roleId !== "review-acceptance",
-        "SELF_REVIEW",
-        "Eigene Ergebnisse oder weitere Abnahmeentscheidungen dürfen nicht selbst abgenommen werden.",
-        422,
-      );
+      const target = claimedTargets.get(decision.taskId)!;
       ensure(
         target.status === "submitted" && target.result,
         "REVIEW_TARGET_CHANGED",
@@ -3687,23 +4907,21 @@ export class StudioStore {
         409,
       );
       ensure(
-        decision.inputHash === target.inputHash &&
-          this.sourceRevisionIsCurrent(target, state.sourceRevision) &&
-          this.sourceRevisionIsCurrent(reviewer, state.sourceRevision),
-        "REVIEW_HASH_MISMATCH",
-        "Abnahme gehört nicht zur aktuellen gebundenen Ergebnisfassung.",
-        409,
-      );
-      ensure(
-        reviewer.sessionId &&
-          target.sessionId &&
-          reviewer.sessionId !== target.sessionId,
-        "REVIEW_SESSION_NOT_INDEPENDENT",
-        "Autor und Abnahme benötigen unterschiedliche belegte Agentensitzungen.",
+        decision.inputHash === target.inputHash,
+        "REVIEW_DECISION_HASH_MISMATCH",
+        `Eingereichte Entscheidung für ${target.id} enthält nicht den unveränderten Claimhash ${target.inputHash}. Übernimm die Kennung exakt aus dependencies und reviewEvidence; keine Entscheidung zu einer anderen Fassung.`,
         422,
       );
       return { target, decision };
     });
+    return targets;
+  }
+  applyAcceptance(
+    state: State,
+    reviewer: Task,
+    decisions: WorkerOutput["result"]["reviewDecisions"],
+  ): void {
+    const targets = this.reviewDecisionTargets(state, reviewer, decisions);
     for (const { target, decision } of targets) {
       if (decision.decision !== "blocked")
         target.reviewFeedback = decision.reason;
@@ -3952,10 +5170,7 @@ export class StudioStore {
         workflow.status !== "active"
       )
         return null;
-      const requiresSetReview =
-        !workflow ||
-        workflow.runId !== state.run.id ||
-        workflow.action !== "planning";
+      const requiresSetReview = !workflow || workflow.runId !== state.run.id;
       const tasks = state.tasks.filter((t) => t.runId === state.run!.id);
       // A technical submission block follows the dependency graph, never an
       // unrelated job. Re-evaluate it after an explicit retry/acceptance.
@@ -4001,14 +5216,29 @@ export class StudioStore {
           ["queued", "running", "submitted", "accepted"].includes(t.status) &&
           coversDesign(t),
       );
+      const projectReviewRequired =
+        workflow?.runId === state.run.id &&
+        ["work", "final_review"].includes(workflow.action);
+      const currentProjectReview =
+        projectReviewRequired &&
+        tasks.some(
+          (task) =>
+            task.status === "accepted" &&
+            task.acceptance?.decision === "accept" &&
+            this.projectSetReviewIsCurrent(state, task, workflow!),
+        );
       if (
         tasks.length &&
-        tasks.every((t) =>
-          t.roleId === "review-acceptance"
-            ? ["submitted", "accepted"].includes(t.status)
-            : t.status === "accepted",
+        tasks.every(
+          (t) =>
+            obsoleteReview(t) ||
+            (t.roleId === "review-acceptance"
+              ? ["submitted", "accepted"].includes(t.status) ||
+                obsoleteReview(t)
+              : t.status === "accepted"),
         ) &&
-        (!requiresSetReview || !designTasks.length || currentSetReview)
+        (!requiresSetReview || !designTasks.length || currentSetReview) &&
+        (!projectReviewRequired || currentProjectReview)
       ) {
         this.chargeTime(state);
         state.chargedAt = null;
@@ -4051,8 +5281,7 @@ export class StudioStore {
           this.enqueue(state, {
             roleId: "set-reviewer",
             cardId: null,
-            objective:
-              "Prüfe die Gesamtlinie des Kandidatenpools gegen den Setbrief und die nicht überschriebenen globalen Designvorgaben. Benenne Ergänzung, Lücken, Dopplungen, Funktionskarten, prägende Deckideen und Raritätsstruktur. Prüfe konkrete Setabweichungen an ihrem begründeten Zweck; erfinde keine zusätzlichen Quoten.",
+            objective: AUTO_SET_REVIEW_OBJECTIVE,
             dependsOn: designTasks.map((t) => t.id),
             ...(workflow?.runId === state.run.id
               ? { workflow: this.workflowTask(workflow, "review") }
@@ -4087,7 +5316,10 @@ export class StudioStore {
             .filter(
               (candidate) =>
                 candidate.roleId === "review-acceptance" &&
-                ["queued", "running"].includes(candidate.status),
+                (["queued", "running"].includes(candidate.status) ||
+                  localWorkerFailure(candidate) ||
+                  (candidate.status === "failed" &&
+                    candidate.submissionBlock?.taskId === candidate.id)),
             )
             .flatMap((candidate) => candidate.reviewOf),
         );
@@ -4146,40 +5378,82 @@ export class StudioStore {
           state.chargedAt = null;
           if (
             tasks.length &&
-            tasks.every((t) =>
-              t.roleId === "review-acceptance"
-                ? ["submitted", "accepted"].includes(t.status)
-                : t.status === "accepted",
-            )
+            tasks.every(
+              (t) =>
+                obsoleteReview(t) ||
+                (t.roleId === "review-acceptance"
+                  ? ["submitted", "accepted"].includes(t.status) ||
+                    obsoleteReview(t)
+                  : t.status === "accepted"),
+            ) &&
+            (!projectReviewRequired || currentProjectReview)
           ) {
             state.run.status = "review_ready";
             state.run.reason =
               "Alle Aufträge liegen vor; fachliche Annahme und Folgeauftrag stehen aus.";
           } else {
+            const workerFailures = tasks.filter(localWorkerFailure);
             const localBlocks = tasks.filter(
-              (candidate) => candidate.submissionBlock?.taskId === candidate.id,
+              (candidate) =>
+                candidate.submissionBlock?.taskId === candidate.id ||
+                localWorkerFailure(candidate),
             );
+            // An unavailable acceptance also holds the submitted author's
+            // descendants. It is not permission to create a replacement
+            // reviewer or to treat that author's result as accepted.
+            const blockedIds = localBlocks.flatMap((source) => [
+              source.id,
+              ...(source.roleId === "review-acceptance" ? source.reviewOf : []),
+            ]);
             if (
               localBlocks.length &&
               tasks.every(
                 (candidate) =>
                   ["submitted", "accepted"].includes(candidate.status) ||
-                  candidate.submissionBlock,
+                  obsoleteReview(candidate) ||
+                  localBlocks.includes(candidate) ||
+                  (candidate.status === "queued" &&
+                    (candidate.submissionBlock ||
+                      blockedIds.some((id) =>
+                        this.dependsTransitivelyOn(tasks, candidate, id),
+                      ) ||
+                      (workflow?.action === "work" &&
+                        candidate.roleId === "set-reviewer" &&
+                        candidate.workflow?.targetIds.length === 0))),
               )
             ) {
-              const reason = `Lokale Einreichungssperre nach ausgeschöpfter technischer Korrektur: ${localBlocks.map((candidate) => candidate.id).join(", ")}. Abhängige Aufträge bleiben in der Queue; keine fachliche Annahme oder automatische neue Runde.`;
+              const reason = workerFailures.length
+                ? `Lokale Workerfehler: ${workerFailures.map((candidate) => `${candidate.id} (${candidate.error!.code})`).join(", ")}. Betroffene und abhängige Aufträge warten auf ausdrückliche Klärung; unabhängige Arbeit bleibt freigegeben. Keine automatische Wiederholung, Annahme oder Folgerunde.`
+                : `Lokale Einreichungssperre nach ausgeschöpfter technischer Korrektur: ${localBlocks.map((candidate) => candidate.id).join(", ")}. Abhängige Aufträge bleiben in der Queue; keine fachliche Annahme oder automatische neue Runde.`;
               if (state.run.reason !== reason)
-                this.event("run.submission_blocked", null, reason);
+                this.event(
+                  workerFailures.length
+                    ? "run.worker_blocked"
+                    : "run.submission_blocked",
+                  null,
+                  reason,
+                );
               state.run.reason = reason;
               return null;
             }
             state.run.status = "attention";
             const reserveHolds = workflow?.workReserve?.holds;
             state.run.reason =
-              reserveHolds && Object.keys(reserveHolds).length
-                ? "Fehlende fachliche Prüfgrundlage im Vorrat: " +
-                  Object.values(reserveHolds).join(" ")
-                : "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
+              projectReviewRequired &&
+              !currentProjectReview &&
+              tasks.every(
+                (t) =>
+                  t.status === "accepted" ||
+                  t.roleId === "review-acceptance" ||
+                  obsoleteReview(t),
+              )
+                ? workflow?.action === "final_review"
+                  ? "PROJECT_FINAL_REVIEW_STALE: Die Schlussprüfung bindet nicht mehr den aktuellen vollständigen Setstand; ausdrücklich neu prüfen."
+                  : "PROJECT_SET_REVIEW_MISSING: Der aktuelle vollständige Setstand benötigt seine ausdrücklich gebundene unabhängig angenommene Projektgesamtprüfung."
+                : reserveHolds && Object.keys(reserveHolds).length
+                  ? "Fehlende fachliche Prüfgrundlage im Vorrat: " +
+                    Object.values(reserveHolds).join(" ")
+                  : "Aufträge sind fehlgeschlagen, zurückgegeben oder warten auf nicht erfüllte Abhängigkeiten.";
           }
           this.event("run.checkpoint", null, state.run.reason);
         }
@@ -4197,6 +5471,34 @@ export class StudioStore {
           code: "INPUT_CHANGED",
           message:
             "Karten- oder Rollenfassung seit Auftragserstellung geändert.",
+        };
+        this.event("task.stale", task.id, task.error.message);
+        return null;
+      }
+      const leadRetry = task.leadRetry;
+      const validSubmissions = this.validSubmissionCount(task.id);
+      if (
+        (validSubmissions >= 3 && !leadRetry) ||
+        (leadRetry &&
+          (leadRetry.kind !== "explicit_lead_retry" ||
+            leadRetry.taskId !== task.id ||
+            !leadRetry.commandId ||
+            typeof leadRetry.reason !== "string" ||
+            !leadRetry.reason.trim() ||
+            leadRetry.reason.length > 6000 ||
+            leadRetry.from?.attempt !== task.attempt ||
+            leadRetry.from?.inputHash !== task.inputHash ||
+            leadRetry.from?.validSubmissions !== validSubmissions ||
+            leadRetry.to?.attempt !== task.attempt + 1 ||
+            leadRetry.to?.sourceRevision !== state.sourceRevision ||
+            leadRetry.to?.roleRevision !== role.revision ||
+            leadRetry.to?.inputCardHash !== (card?.hash ?? null)))
+      ) {
+        task.status = "stale";
+        task.error = {
+          code: "LEAD_RETRY_BINDING_CHANGED",
+          message:
+            "Leitungsentscheidung gehört nicht genau zu diesem Auftrag, Quellenstand und nächsten Versuch.",
         };
         this.event("task.stale", task.id, task.error.message);
         return null;
@@ -4275,7 +5577,7 @@ export class StudioStore {
           ).values(),
         ],
         setOverview: task.workflow
-          ? this.projectOverview(state, workflow!)
+          ? this.projectOverview(state, workflow!, task)
           : state.cards.map((c) => ({
               id: c.id,
               title: c.title,
@@ -4291,6 +5593,7 @@ export class StudioStore {
           reviewOf: task.reviewOf,
         },
         feedback: task.reviewFeedback,
+        ...(leadRetry ? { leadRetry: structuredClone(leadRetry) } : {}),
         role: role.id,
         instructions: role.instructions,
         card:
@@ -4317,7 +5620,7 @@ export class StudioStore {
                   ? { field: "referenceCardIndex" }
                   : this.bundle.titles,
                 candidates: task.workflow
-                  ? this.projectOverview(state, workflow!)
+                  ? { field: "setOverview" }
                   : state.cards.map((c) => ({
                       id: c.id,
                       title: c.title,
@@ -4342,31 +5645,11 @@ export class StudioStore {
                         },
                         sourcePath: card.sourcePath,
                       })),
-                      projectCandidates: [
-                        ...this.projectHeads(workflow!),
-                        ...this.projectProposals(state, workflow!),
-                      ]
-                        .filter((artifact) => artifact.content.kind === "card")
-                        .map((artifact) => ({
-                          artifactId: artifact.artifactId,
-                          revisionId: artifact.id,
-                          hash: artifact.hash,
-                          names:
-                            artifact.content.kind === "card"
-                              ? {
-                                  de: {
-                                    title: artifact.content.texts.de.title,
-                                    subtitle:
-                                      artifact.content.texts.de.subtitle,
-                                  },
-                                  en: {
-                                    title: artifact.content.texts.en.title,
-                                    subtitle:
-                                      artifact.content.texts.en.subtitle,
-                                  },
-                                }
-                              : null,
-                        })),
+                      projectCandidates: {
+                        fields: ["project.artifacts", "project.proposals"],
+                        kind: "card",
+                        precedence: "proposal_per_artifactId",
+                      },
                     }
                   : {}),
               }
@@ -4462,6 +5745,9 @@ export class StudioStore {
           input.reviewEvidence = buildReviewEvidence(sharedFields, originals, [
             "project",
             "referenceCardFacts",
+            "titles",
+            "instructions",
+            "setOverview",
           ]);
         } catch (error) {
           if (
@@ -4586,6 +5872,10 @@ export class StudioStore {
           "Setgrundlage hat sich vor technischer Korrektur verändert.",
           409,
         );
+      if (error.code === "REVIEW_DECISION_HASH_MISMATCH")
+        this.reviewClaimTargets(state, task);
+      if (task.workflow && workflow)
+        this.projectSubmissionClaim(state, task, workflow);
       // Without a bound session/execution this is an infrastructure failure,
       // never permission to start a fresh agent with a guessed context.
       if (
@@ -4719,6 +6009,23 @@ export class StudioStore {
         );
         task.execution.observed = structuredClone(output.execution);
       }
+      const workflow = this.workflow();
+      let projectClaim: AgentInput | undefined;
+      if (task.workflow) {
+        ensure(
+          workflow?.runId === task.runId &&
+            workflow.projectId === task.workflow.projectId,
+          "PROJECT_TASK_UNBOUND",
+          "Ergebnis gehört nicht zur aktuellen Setauftragsrunde.",
+          409,
+        );
+        projectClaim = this.projectSubmissionClaim(state, task, workflow);
+      }
+      if (task.roleId === "review-acceptance" && projectClaim) {
+        // Check every independent decision before inspecting the new body.
+        this.reviewDecisionTargets(state, task, output.result.reviewDecisions);
+        assertClaimedContentPayload(projectClaim, output.result);
+      }
       if (task.roleId === "review-acceptance")
         this.applyAcceptance(state, task, output.result.reviewDecisions);
       else
@@ -4728,7 +6035,6 @@ export class StudioStore {
           "Fachagenten dürfen keine Abnahmeentscheidungen einschleusen.",
           422,
         );
-      const workflow = this.workflow();
       if (task.workflow) {
         ensure(
           workflow?.runId === task.runId &&
@@ -4804,6 +6110,21 @@ export class StudioStore {
         task,
         error instanceof WorkerFailure ? error.submission : null,
       );
+      if (
+        task.roleId === "review-acceptance" &&
+        task.error.code === "REVIEW_TARGET_CHANGED"
+      ) {
+        task.status = "stale";
+        this.event(
+          "task.review_stale",
+          task.id,
+          "Originalclaim bleibt erhalten; geändertes Abnahmeziel benötigt einen neu gebundenen Reader.",
+        );
+        return;
+      }
+      // A failed call is retained as a failed attempt, never as a result or
+      // an automatic retry. Only its dependency branch is unavailable.
+      if (localWorkerFailure(task)) return;
       if (task.roleId === "review-acceptance")
         this.holdReview(state, task, message);
       const workflow = this.workflow();

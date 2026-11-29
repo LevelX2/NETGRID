@@ -8,6 +8,18 @@ export type WorkKind =
   | "playtest"
   | "implementation";
 
+export const WORK_PLAN_LIMITS = {
+  tasks: 32,
+  key: 64,
+  keyPattern: "^[a-z][a-z0-9_-]*$",
+  roleId: 100,
+  targetId: 160,
+  targets: 3,
+  objective: 12000,
+  criteria: 8,
+  criterion: 4000,
+} as const;
+
 export type WorkPlanBinding = {
   readonly setBriefHash: string;
   readonly sourceRevision: string;
@@ -39,6 +51,8 @@ export type WorkPlanContext = {
     readonly executable: boolean;
   }[];
   readonly cardIds: readonly string[];
+  /** Explicit non-card targets offered by the controller; absent means none. */
+  readonly artifactIds?: readonly string[];
   readonly capabilities: readonly {
     readonly id: string;
     readonly available: boolean;
@@ -131,7 +145,11 @@ function fields(
     reject("INVALID_SHAPE", `${field}: unerwartete oder fehlende Felder.`);
 }
 
-function text(value: unknown, field: string, max = 12000): string {
+function text(
+  value: unknown,
+  field: string,
+  max: number = WORK_PLAN_LIMITS.objective,
+): string {
   if (
     typeof value !== "string" ||
     value.trim().length === 0 ||
@@ -222,6 +240,16 @@ function contextValues(context: WorkPlanContext) {
     roles.set(id, role.executable);
   }
   const cardIds = new Set(strings(root.cardIds, "context.cardIds", 160));
+  const artifactIds = new Set(
+    root.artifactIds === undefined
+      ? []
+      : strings(root.artifactIds, "context.artifactIds", 160),
+  );
+  if ([...artifactIds].some((id) => cardIds.has(id)))
+    reject(
+      "INVALID_CONTEXT",
+      "Karten- und Setartefaktziele müssen getrennt bezeichnet sein.",
+    );
   const capabilities = new Map<
     string,
     { available: boolean; reason: string }
@@ -251,9 +279,15 @@ function contextValues(context: WorkPlanContext) {
     binding: currentBinding,
     roles,
     cardIds,
+    artifactIds,
     capabilities,
     allowed: new Set(allowed),
   };
+}
+
+/** Controller evidence is validated outside the new-payload error boundary. */
+export function assertWorkPlanContext(context: WorkPlanContext): void {
+  contextValues(context);
 }
 
 /**
@@ -277,7 +311,7 @@ export function assessWorkPlan(
         409,
       );
   const entries = list(root.tasks, "plan.tasks");
-  if (entries.length < 1 || entries.length > 32)
+  if (entries.length < 1 || entries.length > WORK_PLAN_LIMITS.tasks)
     reject(
       "BATCH_SIZE",
       "Ein Folgeplan benötigt 1 bis 32 konkrete Aufträge; eine leere Liste belegt keinen Setabschluss.",
@@ -299,8 +333,8 @@ export function assessWorkPlan(
       ],
       "plan.tasks[]",
     );
-    const key = text(task.key, "task.key", 64);
-    if (!/^[a-z][a-z0-9_-]*$/.test(key))
+    const key = text(task.key, "task.key", WORK_PLAN_LIMITS.key);
+    if (!new RegExp(WORK_PLAN_LIMITS.keyPattern).test(key))
       reject(
         "INVALID_KEY",
         `${key}: benannter Taskkey mit Kleinbuchstaben, Ziffern, Bindestrichen oder Unterstrichen erforderlich.`,
@@ -308,7 +342,7 @@ export function assessWorkPlan(
     if (keys.has(key))
       reject("DUPLICATE_TASK", `Auftrag ${key} ist mehrfach definiert.`);
     keys.add(key);
-    const roleId = text(task.roleId, `${key}.roleId`, 100);
+    const roleId = text(task.roleId, `${key}.roleId`, WORK_PLAN_LIMITS.roleId);
     if (roleId === "review-acceptance")
       reject(
         "RESERVED_ROLE",
@@ -316,11 +350,15 @@ export function assessWorkPlan(
       );
     if (!current.roles.has(roleId))
       reject("UNKNOWN_ROLE", `${key}: Rolle ${roleId} ist nicht bekannt.`);
-    const targetIds = strings(task.targetIds, `${key}.targetIds`, 160).sort();
-    if (targetIds.length > 3)
+    const targetIds = strings(
+      task.targetIds,
+      `${key}.targetIds`,
+      WORK_PLAN_LIMITS.targetId,
+    ).sort();
+    if (targetIds.length > WORK_PLAN_LIMITS.targets)
       reject("TARGET_BATCH_SIZE", `${key}: maximal drei Karten pro Auftrag.`);
     for (const targetId of targetIds)
-      if (!current.cardIds.has(targetId))
+      if (!current.cardIds.has(targetId) && !current.artifactIds.has(targetId))
         reject(
           "UNKNOWN_CARD",
           `${key}: Karte ${targetId} gehört nicht zum aktuellen aktiven Slotbestand.`,
@@ -328,9 +366,12 @@ export function assessWorkPlan(
     const acceptanceCriteria = strings(
       task.acceptanceCriteria,
       `${key}.acceptanceCriteria`,
-      4000,
+      WORK_PLAN_LIMITS.criterion,
     );
-    if (acceptanceCriteria.length < 1 || acceptanceCriteria.length > 8)
+    if (
+      acceptanceCriteria.length < 1 ||
+      acceptanceCriteria.length > WORK_PLAN_LIMITS.criteria
+    )
       reject(
         "INVALID_CRITERIA",
         `${key}: ein bis acht konkrete Abnahmekriterien erforderlich.`,
@@ -342,7 +383,11 @@ export function assessWorkPlan(
       kind: kind(task.kind, `${key}.kind`),
       objective: text(task.objective, `${key}.objective`),
       acceptanceCriteria,
-      dependsOn: strings(task.dependsOn, `${key}.dependsOn`, 64).sort(),
+      dependsOn: strings(
+        task.dependsOn,
+        `${key}.dependsOn`,
+        WORK_PLAN_LIMITS.key,
+      ).sort(),
     });
   }
   tasks.sort((left, right) =>

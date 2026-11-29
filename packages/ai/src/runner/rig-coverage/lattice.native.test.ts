@@ -14,7 +14,7 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { assessKnownRezzedIcePath } from "../../visible-run-analysis";
 
-const LATTICE = 621;
+const LATTICE = 629;
 const CODE_GATE = 100; // Tumblers: printed strength 4, one hard ETR.
 const WALL = 491;
 

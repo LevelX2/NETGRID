@@ -196,6 +196,7 @@ const ACTIVATED_ABILITY_TIMINGS = new Set([
   "corp_during_run",
   "corp_trace_window",
   "corp_start_run_window",
+  "trace_start_window",
   "trace_base_link_window",
   "trace_post_bid_link_window",
   "trace_success_cancel_window",
@@ -428,6 +429,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertCharacteristicOwnership(identity.cardType, characteristics, numeric);
+  assertCreditPoolConditions(engine, "$cardSpec.engine");
   if (engine.variableRez !== undefined) {
     const variableRez = closedObject(
       engine.variableRez,
@@ -612,6 +614,7 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertDynamicDamageSubroutineBinding(engine);
   assertActivatedAbilityTimingExtensions(engine.abilities);
   assertTraceSuccessCancelEffects(engine.abilities);
+  assertTraceStartFailureEffects(engine.abilities);
   assertCurrentEncounterIceStrengthEffects(engine.abilities);
   assertRunnerForcedRandomActionTable(engine.uniqueDirectLongtail);
 
@@ -1158,6 +1161,24 @@ function assertEditorialPublication(
   }
 }
 
+function assertCreditPoolConditions(value: unknown, path: string): void {
+  if (Array.isArray(value)) {
+    value.forEach((entry, index) =>
+      assertCreditPoolConditions(entry, `${path}[${index}]`),
+    );
+    return;
+  }
+  if (value === null || typeof value !== "object") return;
+  const record = value as Record<string, unknown>;
+  if (record.kind === "corp_general_credits_at_most") {
+    const condition = closedObject(value, new Set(["kind", "amount"]), path);
+    if (!Number.isSafeInteger(condition.amount) || Number(condition.amount) < 0)
+      invalid(`${path}.amount`, "must be a non-negative safe integer");
+  }
+  for (const [key, entry] of Object.entries(record))
+    assertCreditPoolConditions(entry, `${path}.${key}`);
+}
+
 function assertActivatedAbilityTimingExtensions(value: unknown): void {
   if (value === undefined) return;
   for (const [index, ability] of denseArray(
@@ -1297,6 +1318,71 @@ function assertTraceSuccessCancelEffects(value: unknown): void {
   }
 }
 
+function assertTraceStartFailureEffects(value: unknown): void {
+  if (value === undefined) return;
+  for (const [index, ability] of denseArray(
+    value,
+    "$cardSpec.engine.abilities",
+  ).entries()) {
+    const a = ability as Record<string, unknown>,
+      path = `$cardSpec.engine.abilities[${index}]`;
+    const effects = Array.isArray(a.effects) ? a.effects : [];
+    if (
+      a.timing !== "trace_start_window" &&
+      !effects.some(
+        (e) =>
+          (e as Record<string, unknown>).kind === "finish_trace_unsuccessfully",
+      )
+    )
+      continue;
+    closedObject(
+      a,
+      new Set([
+        "kind",
+        "timing",
+        "costs",
+        "effects",
+        "label",
+        "capabilityKey",
+        "addressability",
+      ]),
+      path,
+    );
+    if (
+      a.kind !== "activated" ||
+      a.timing !== "trace_start_window" ||
+      a.condition !== undefined ||
+      a.additionalTimings !== undefined ||
+      a.limit !== undefined ||
+      !Array.isArray(a.costs) ||
+      a.costs.length !== 1 ||
+      effects.length !== 1
+    )
+      invalid(
+        path,
+        "trace-start final failure requires its sole exact self-trash cost, effect and window",
+      );
+    const cost = closedObject(
+      (a.costs as unknown[])[0],
+      new Set(["kind", "amount"]),
+      `${path}.costs[0]`,
+    );
+    const effect = closedObject(
+      effects[0],
+      new Set(["kind", "priorityOver", "visibility"]),
+      `${path}.effects[0]`,
+    );
+    if (
+      cost.kind !== "trash_source" ||
+      cost.amount !== 1 ||
+      effect.kind !== "finish_trace_unsuccessfully" ||
+      effect.priorityOver !== "trace_attempts_auto_success_add_tag" ||
+      effect.visibility !== "public"
+    )
+      invalid(path, "invalid trace-start cost/result precedence");
+  }
+}
+
 function assertRunnerForcedRandomActionTable(value: unknown): void {
   if (value === undefined) return;
   const record = value as Record<string, unknown>;
@@ -1395,12 +1481,19 @@ function assertIceStrengthModifierBindings(value: unknown): void {
     )
       invalid(`${path}.appliesTo.sourceCardOnly`, "must be a boolean");
     if (appliesTo.position !== undefined)
-      enumValue(appliesTo.position, ["outermost"], `${path}.appliesTo.position`);
+      enumValue(
+        appliesTo.position,
+        ["outermost"],
+        `${path}.appliesTo.position`,
+      );
     if (
       modifier.sourceZone === "corp_installed" &&
       (modifier.activeWhile !== "rezzed" || modifier.visibility !== "public")
     )
-      invalid(path, "installed Corp ICE-strength sources require public rezzed activation");
+      invalid(
+        path,
+        "installed Corp ICE-strength sources require public rezzed activation",
+      );
   });
 }
 

@@ -112,8 +112,8 @@ export const cardSpec = {
     {
       schemaVersion: "printing-spec-v1",
       printingId: "maintenance_window_pilot_006_floodgate",
-      setId: "testset",
-      collectorNumber: "MW-P006",
+      setId: "maintenance-window",
+      collectorNumber: "MW-C22",
       rarity: "uncommon",
     },
   ],

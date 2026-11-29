@@ -1,4 +1,6 @@
 import { parseRunIdToken } from "@netgrid/shared";
+import { resolveCorpArchivesRootRezChoice } from "../install/corp-archives-root-install";
+import { resolveCorpRootRezEffect } from "../run/run-rez-window";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -765,14 +767,32 @@ export function createPendingChoiceRuntimeHosts(
           state,
           legalAction,
           playerAction,
-        ) =>
-          deps.handleCorpInstallRezSequenceChoice(
+        ) => {
+          if (
+            resolveCorpArchivesRootRezChoice(
+              {
+                state,
+                rez: deps.rezCardHost(state),
+                resolveRootRez: (cardId, action) =>
+                  resolveCorpRootRezEffect(
+                    deps.runRezWindowHostForState(state),
+                    cardId,
+                    action,
+                  ),
+              },
+              legalAction,
+              playerAction,
+            )
+          )
+            return { handled: true };
+          return deps.handleCorpInstallRezSequenceChoice(
             deps.corpInstallRezSequenceHandlerHost(
               state,
               legalAction,
               playerAction,
             ),
-          ),
+          );
+        },
         handleScoredAgendaFlowChoice: (state, legalAction, playerAction) =>
           deps.handleScoredAgendaFlowChoice(
             deps.scoredAgendaFlowHost(state, legalAction, playerAction),

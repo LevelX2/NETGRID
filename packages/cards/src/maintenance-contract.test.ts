@@ -6,10 +6,10 @@ import {
 import { cardSectionFingerprints } from "./fingerprints";
 import { projectEngineCard } from "./projections";
 import { projectCardSpecImplementation } from "./engine/card-spec-engine-projections";
-import { cardSpec } from "./specs/testset/maintenance_window_pilot_006_floodgate.card-spec";
+import { cardSpec } from "./specs/maintenance-window/mw_c22_floodgate.card-spec";
 import type { CardSpec } from "./contracts";
 
-describe("experimental maintenance CardSpec boundary", () => {
+describe("Maintenance Window CardSpec boundary", () => {
   it("preserves the exact bilingual source, printed values and executable descriptor", () => {
     const finalized = finalizeCardSpec(cardSpec);
     expect(finalized.text.localizations?.de?.title).toBe("Flutschott");
@@ -29,7 +29,9 @@ describe("experimental maintenance CardSpec boundary", () => {
     );
     expect(projected.maintenance).toEqual(finalized.engine.maintenance);
     expect(Object.isFrozen(projected.maintenance?.repair)).toBe(true);
-    expect(finalized.printings.map((p) => p.setId)).toEqual(["testset"]);
+    expect(finalized.printings.map((p) => p.setId)).toEqual([
+      "maintenance-window",
+    ]);
     expect(finalized.printings[0]!.rarity).toBe("uncommon");
   });
   it.each([

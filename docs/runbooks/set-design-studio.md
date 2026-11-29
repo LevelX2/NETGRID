@@ -107,6 +107,12 @@ einzigen Agentenaufruf noch automatisch dem vollständigen Setauftrag.
    bindet konkrete Schwächen und das Überarbeitungsziel, entwertet betroffene
    Folgearbeit und plant den ursprünglichen Autor erneut ein. Nach drei
    erfolglosen Autorenfassungen wird eine Entscheidung verlangt.
+   Ein öffentlicher `retry` benötigt dann ausdrücklich `payload.leadReason`:
+   eine belegte Leitungsentscheidung nach Ursachenklärung für genau den
+   nächsten Versuch. Der Controller bindet sie an Task, bisherigen Inputhash,
+   Versuch und Quellenstand und liefert sie im neuen Input als `leadRetry`.
+   Frühere Ergebnisse und Fassungszahlen bleiben erhalten; unter drei
+   gültigen Ergebnissen bleibt der gewöhnliche Retry unverändert.
    Manuelle Annahme und Rückgabe bleiben als ausdrücklich gekennzeichneter
    Nutzereingriff möglich. Rolle, Sitzung, Auftrag und Begründung einer
    Agentenannahme sind am Ergebnis sichtbar.
@@ -164,11 +170,53 @@ Planvorschlag geprüft. Typübergreifende Kombinationen und die Setlinie sind
 weiterhin gemeinsame globale Prüfaufträge. Diese technische Paketgrenze
 ändert weder den Setumfang noch erlaubte Mechaniken oder Deckideen.
 
+Globale Projektaufträge erhalten auch nach der Gerüstphase den unveränderten
+historischen Makroblock mit Originalbrief, Ergebnissen und unabhängigen
+Annahmen. So können Koordination und Gesamtprüfung verbliebene globale
+Befunde gegen ihre tatsächlichen Quellen bearbeiten. Gezielte Kartenpakete
+erhalten diesen zusätzlichen historischen Bestand nicht. Bereits gespeicherte
+Originalinputs werden durch diese Auswahl nicht verändert.
+
+Ausdrückliche Dokumentziele `set-rules` und `set-skeleton` erhalten ebenfalls
+den Makroblock. Ihre gedruckten Vergleichsquellen berücksichtigen die Texte
+und Designnotizen aller aktiven Karten sowie die Gerüstfunktionen und
+Deckideen. Diese setweite Quellenbasis erweitert keine Befugnis zur
+Befundauflösung; gezielte Kartenaufträge behalten ihre begrenzte Auswahl.
+
+Leistungsabnahmen erhalten unter `project.proposals` ausschließlich eigene
+Autorenrevisionen ihrer Abnahmeziele oder im unveränderten Original tatsächlich
+geprüfte Alternativen. `setOverview` und `reviewCoverage` verwenden exakt
+denselben Bestand. Parallel entstandene fremde Entwürfe bleiben in ihren
+eigenen Paketen; alle damaligen Originalinputs bleiben vollständig und
+hashgebunden in `reviewEvidence` erhalten.
+
+Die gedruckte Kartenauswahl und ihr nativer Audit bleiben vollständig.
+Ihre AgentInput-Ansicht `printed-card-reference-input-v2` referenziert
+wiederholte Quellenlabels durch `sourceIndices` in der vollständigen Liste
+`criteria.textSources`; `coverage.sources` bezeichnet
+`referenceCardFacts[].source`. Die Projektion prüft ihre vollständige
+Rückauflösung gegen den nativen Audit. Titelübersichten verweisen auf
+`setOverview` sowie die vorhandenen Kartenrevisionen unter `project.artifacts`
+und `project.proposals`. Verweise gelten im jeweiligen Input einschließlich
+rekonstruierter Originalinputs. Kartentexte, Werte, Quellenhashes und
+historische Eingaben werden dabei nicht gekürzt oder überschrieben.
+
 Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
 unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
 Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
 weitere Stufen des Gesamtauftrags. Ein Theorieplan ersetzt keinen fehlenden
 ausführenden Adapter.
+
+Gemeinsame Mechanikregeln besitzen das eigene versionierte Artefakt
+`set-rules` mit deutschen und englischen Texten. Ein ausdrücklich darauf
+gebundener Koordinatorauftrag entwirft oder überarbeitet den Vertrag; Regeln,
+Namen und theoretische Balance prüfen ihn in abhängigen eigenen Aufträgen.
+Die unabhängige Inhaltsentscheidung und der gemeinsame Checkpoint übernehmen
+ihn, ohne dafür die Gerüstslots neu zu schreiben. Die Setlinie zeigt beide
+Sprachfassungen. Eine Änderung der gemeinsamen Regeln entwertet die bisherigen
+gezielten Fachpässe aller Karten; der nächste Plan muss sie gegen die neue
+Fassung prüfen lassen. Umsetzungs- und Spielnachweise gelten weiterhin nur
+für ihre tatsächlich gebundene Mechanikfassung.
 
 **Setauftrag pausieren** stoppt neue Vergaben. **Setauftrag stoppen** beendet
 eigene aktive Arbeit und bewahrt übernommene Entwürfe. Nach einem
@@ -193,11 +241,12 @@ Netzwerkzugang umzustellen.
 Die Rollenprofile unter `.codex/agents/netgrid-set-*.toml` setzen `model`
 und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 
-| Rollen                                                                  | Modell        | Reasoning |
-| ----------------------------------------------------------------------- | ------------- | --------- |
-| Koordinator, Regelredaktion, Balanceprüfung, Setabnahme, Review-Abnahme | `gpt-6-astra` | `max`     |
-| Implementierung, Studioqualität                                         | `gpt-6.1-sol` | `xhigh`   |
-| Drei Designer, Namen, Art Direction, Playtestauswertung                 | `gpt-6.1-sol` | `high`    |
+| Rollen                                                  | Modell        | Reasoning |
+| ------------------------------------------------------- | ------------- | --------- |
+| Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
+| Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
+| Implementierung, Studioqualität                         | `gpt-6.1-sol` | `xhigh`   |
+| Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
 
 Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
 Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
@@ -205,14 +254,38 @@ Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
 angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
 Die Modellauswahl verleiht einer Rolle keine zusätzlichen Werkzeuge.
 
+Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
+Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
+vollständige 60-Karten-Prüfung mit `max` am bisherigen einheitlichen
+15-Minuten-Fenster abbrach. Ihre fachlichen Prüfpflichten bleiben gleich.
+Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) erhalten
+ein begrenztes Fenster von 45 Minuten; alle anderen Einzelaufträge weiterhin
+15 Minuten. Das Fenster umfasst auch technische Wiedereinreichungen desselben
+Claims. Ein Ablauf erzeugt weiterhin `TASK_TIMEOUT`, erhält Originale und
+Teilnachweise und verlangt eine ausdrückliche Wiederholung.
+
 Die drei Designer bearbeiten begrenzte Entwurfsfragen mit `high`. Eine erste
 breite Setgerüst-Runde mit `xhigh` endete bei allen drei Aufrufen mit
 `max_output_tokens`, bevor ein gültiges Ergebnis vorlag. Das ist eine
 technische Grenze des Einzelaufrufs und keine Kontingentvorgabe des Nutzers.
-Der Adapter verlangt deshalb konkrete Ergebnisse bis etwa 1.200 Wörter,
-höchstens vier Befunde und 24.000 Zeichen in `proposal.body`. Dieselbe zentrale Grenze gilt für SDK-Schema, Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme. Gebundene Autorenaufträge erstellen theoretische Vorschläge für ausdrücklich freigegebene Slots; reine Reviews erhalten dadurch keine Autoren- oder Übernahmebefugnis. Weitere Fragen
-erhalten eigene Folgeaufträge. Weder eine größere Einzelgrenze noch ihre
-genaue Höhe ist über die gebundene SDK-Schnittstelle belegt.
+Der Adapter ordnet die Ausgabe nach Aufgabe zu: Bei strukturierten
+Autorenaufträgen enthält `proposal.body` den vollständigen Entwurf oder Plan
+samt fachlicher Begründung; `summary` bietet nur knappe Orientierung und
+offene Punkte. Kartentexte, DesignNotes und Kostenvergleiche werden nicht als
+zweiter Vollbericht wiederholt. Bei Fachreviews enthält dagegen `summary`
+den vollständigen Prüfbericht. Eine unabhängige Abnahme liefert einen knappen,
+vollständigen Abnahmebericht mit konkreten Entscheidungsgründen, ohne die
+gesamte Fachprüfung erneut zu schreiben. DesignNotes dienen als vollständiges
+Designerbriefing für Funktion, Kosten, Kombinationen, Gegenspiel und offene
+Fragen; sie nehmen keine späteren Fachprüfberichte vorweg. Es gibt keine feste Wortzahl; alle Targets
+und Prüfkriterien bleiben verbindlich. Höchstens vier Befunde und die
+24.000 Zeichen in `proposal.body` gelten weiterhin für SDK-Schema,
+Projekt-Envelopeparser, Kartenpakete, Arbeitspläne und Vorratsprogramme.
+Gebundene Autorenaufträge betreffen freigegebene Slots; reine Reviews
+erhalten dadurch keine Autoren- oder Übernahmebefugnis. Weder eine größere
+Provider-Ausgabegrenze noch ihre genaue Höhe ist über die gebundene
+SDK-Schnittstelle belegt. Ein abgebrochenes JSON bleibt Fehlerevidence und
+wird nicht zum WorkerResult ergänzt.
 
 `node src/cli.ts models` fragt den Katalog ausschließlich lesend ab.
 `node src/cli.ts inspect-execution` zeigt die aufgelösten Rollenwerte.
@@ -266,6 +339,14 @@ Inputs, `record` die ursprünglichen Feldreferenzen und `array` die
 ursprüngliche Elementfolge. Einzelne Kartenfakten liegen einmalig unter ihrem
 Inhalts-Hash. Die Rekonstruktion prüft weiterhin den vollständigen
 Originalinput-Hash; fehlende oder veränderte Teilbäume werden nicht ersetzt.
+Identische Vertragsränder langer Anweisungen werden zusätzlich als `text`
+gebunden: Prefix und Suffix stammen über einen eigenen Current-Input-Pfad
+aus exakt derselben Zeichenfolge, das unterschiedliche Mittelstück bleibt
+ein Hashobjekt. Die UTF-16-Grenzen werden geprüft; die Rekonstruktion muss
+weiterhin den vollständigen Originalinputhash ergeben. Eindeutige kleine
+Metadatenlisten bleiben ganze Objekte, wenn Einzelreferenzen sie nur
+vergrößern würden. Titelkandidaten werden auf den identischen bereits
+gelieferten Kandidatenbestand referenziert. Quellen werden nicht gekürzt.
 Projektabnahmen bündeln nur denselben expliziten `targetIds`-Zuschnitt.
 Unterschiedliche Kartenpakete erhalten getrennte vollständige Abnahmen.
 
@@ -432,6 +513,20 @@ verhungern; umgekehrt ersetzt eine lange Prüfung nicht die weitere
 Ideenarbeit. Wiederholter Leerlauf trotz verfügbarer Arbeit ist ein Fehler
 der Vergabe und erhält einen konkreten Ursachenfix.
 
+Die tasklokalen Codes `AGENT_STREAM_ERROR`, `AGENT_TURN_FAILED`,
+`INCOMPLETE_AGENT_TURN` und `TASK_TIMEOUT` lassen den betroffenen Auftrag
+sichtbar fehlgeschlagen. Seine Originalantwort, Teilantwort und
+Verbrauchsnachweise bleiben erhalten. Nur sein Abhängigkeitszweig wartet;
+unabhängige Aufgaben, Abnahmen und freigegebener Nachschub laufen weiter.
+Ein fehlgeschlagener Abnehmer wird nicht durch einen automatisch neu
+erzeugten Prüfer ersetzt. Wiederholung erfolgt ausdrücklich; es gibt keine
+stille Annahme, automatische Wiederholung oder neue Arbeitsrunde. Bleiben
+ausschließlich lokal blockierte Zweige übrig, zeigt der Lauf den konkreten
+Holdgrund und gibt den gemeinsamen Inhaltscheckpoint nicht frei. Unbekannte
+Fehler und Integritäts-, Quellen-, Input-, Lease- oder Speicherfehler bleiben
+globale Stopgründe. Ein SDK-Abort gilt nur bei exakt nachgewiesenem eigenen
+Deadline-Signal mit derselben Ursache als `TASK_TIMEOUT`.
+
 Der Leitstand trennt importierte Ideen, eingereichte Entwürfe, angenommene
 Designfassungen, regelgeprüfte Fassungen, Implementierungen und belegte
 Partien. Er zeigt laufende Rollen und Sitzungen, wartebereite Arbeit,
@@ -454,6 +549,40 @@ Autorenversuche. Originalantwort, Diagnose und Verbrauch jeder Einreichung
 bleiben erhalten. Ein fehlender Quellen-, Ausführungs- oder
 Unabhängigkeitsnachweis ist keine Erlaubnis zur technischen Korrektur.
 
+Der Entwurfsauftrag nennt die bestehenden Feldgrenzen einschließlich
+12.000 Zeichen pro DesignNotes und 24.000 Zeichen für das gesamte
+`proposal.body`-JSON. Der Artefaktvalidator benennt bei Textfehlern Feld,
+tatsächliche Länge und Grenze. Ausschließlich die neue, noch nicht
+angenommene Autorenhülle wird an ihrer Einreichungsgrenze als korrigierbar
+klassifiziert. Dieselben Fehler beim Lesen von Quellen oder gespeicherten
+Artefakten werden dadurch nicht zu Agentenfehlern umgedeutet.
+
+Bei Abnahmen bindet das SDK-Ausgabeschema jede Entscheidung an die im
+Originalclaim belegten Paare aus Auftrag und Inputhash. Der Server prüft
+weiterhin alle Originalinputs, Ergebnisse, Rollen und Sitzungen selbst.
+Nur ein falsch zurückgeschriebener Entscheidungshash bei ansonsten vollständig
+unverändertem Nachweis erhält `REVIEW_DECISION_HASH_MISMATCH` und gelangt in
+den bestehenden Korrekturpfad. Der Server ersetzt keinen Hash und nimmt kein
+Ergebnis dadurch an. Ist das Ziel inzwischen neu gebunden, wird der alte
+Prüfauftrag veraltet; die aktuelle Fassung benötigt einen neu gebundenen,
+unabhängigen Prüfer. Beschädigte Claims, Quellen oder Ergebnisse bleiben
+harte Fehler.
+
+Die neue Projektpayload wird erst nach Prüfung ihres gespeicherten
+Originalclaims klassifiziert. Dazu gehören Inputhash, aktuelle Quellen,
+Rollen und Lease, alle betroffenen Ergebnisse samt vorhandenem Rohantwortnachweis,
+Artefakt-/Elternrevisionen sowie unabhängige Autoren- und Prüfersitzungen.
+Aktuelle neue Heads oder Hashes werden niemals in einen alten Claim eingesetzt.
+Ein neuer Planfehler, ein falsch verfasster Slot-/Elternverweis oder eine
+fehlende/falsch kopierte Inhaltsentscheidung erhält erst danach
+`PROJECT_PAYLOAD_INVALID`. Dieser Herkunftscode nutzt dieselben höchstens
+zwei technischen Korrekturen und dieselbe lokale Erschöpfung. Die bestehenden
+Quellen-/Hash-/Zielcodes und `WORK_PLAN_*` werden nicht pauschal reparierbar.
+Beschädigte Originale, veränderte Ziele und fehlende Unabhängigkeit bleiben
+harte Fehler; eine fachliche Rückgabe wird nicht in eine Annahme umgedeutet.
+Das Planerprotokoll nennt die durchgesetzten Grenzen und Muster aus demselben
+Owner wie der Planparser, einschließlich Taskkeys, Text- und Kriteriengrenzen.
+
 Nach ausgeschöpften Korrekturen blockiert der einzelne Auftrag mit seinen
 Abhängigkeiten. Unabhängige bearbeitbare Aufgaben können weiterlaufen. Eine
 Inhaltsannahme erfolgt weiterhin erst durch die unabhängige Rolle und die
@@ -462,8 +591,14 @@ globalen Makrobefund schließen; der Input führt die tatsächlich auflösbaren
 IssueIDs ausdrücklich auf.
 
 Ein reiner Runtimewechsel kann abgeschlossene theoretische Einreichungen
-erhalten, wenn SourceBundle und Rollen bytegleich sind und die fachliche
-Projektbindung weiterhin passt. Der Controller speichert diese Äquivalenz
+erhalten, wenn das SourceBundle bytegleich ist und die fachliche
+Projektbindung weiterhin passt. Der Quellenzeuge bindet diese Fachquellen;
+jedes Ergebnis benötigt zusätzlich seine unveränderte konkrete Rolle aus den
+beim Start geladenen Profilen. Ein Modell-/Reasoningwechsel einer anderen
+Rolle entwertet deshalb keine unveränderten Fachprüfungen. Ein Wechsel der
+eigenen Ergebnisrolle oder ihrer Fachinstruktionen bleibt gesperrt. Das beim
+Quellenzeugen gespeicherte Rollenlistenhash bleibt als damaliger Nachweis
+unverändert erhalten. Der Controller speichert diese Äquivalenz
 separat; ursprüngliche Inputs, Sourcehashes, Antworten und Kartenrevisionen
 werden nicht umgeschrieben. Unterbrochene aktive Versuche werden dadurch
 nicht wiederbelebt. Ein Review der Studio-Runtime selbst bleibt bei einer
@@ -495,6 +630,23 @@ JavaScript und CSS erneut. Die automatische Aktualisierung der Arbeitsdaten
 ist davon getrennt. Ein bereits geöffnetes Dokument benötigt nach einer
 neuen UI-Veröffentlichung einmal einen vollständigen Reload, bevor dessen
 neuer Buttonhandler verfügbar ist.
+
+Nach einer unterbrochenen Live-Verbindung stellt der Client Sitzung und
+CSRF-Kennung erneut über den bestehenden Sitzungsendpunkt her und öffnet
+anschließend einen neuen Ereignisstream. Ein einzelner Wiederverbindungsweg
+staffelt fehlgeschlagene Versuche von einer bis höchstens 15 Sekunden zurück.
+Antworten und Leseanfragen der vorherigen Verbindung dürfen den neuen Stand
+nicht überschreiben. Bis zur bestätigten aktuellen Antwort bleibt die
+Anzeige als veraltet gekennzeichnet und Schreiben gesperrt. Unterbrochene
+Schreibbefehle werden dadurch nicht automatisch wiederholt.
+Verspätete Fehlerantworten eines alten Schreibbefehls dürfen eine inzwischen
+bestätigte neue Verbindung oder deren CSRF-Kennung nicht entwerten; der
+Ausgang des alten Befehls bleibt davon getrennt sichtbar.
+
+Beim Verlassen der Seite wird der Stream geschlossen; die Rückkehr aus dem
+mobilen Seitenzwischenspeicher eröffnet die Verbindung erneut. Eine nach
+einem Controllerneustart ungültige Sitzung erfordert damit keinen manuellen
+Reload des schon aktuellen Clients.
 
 Die Kartenübersicht trennt die importierten Vorentwürfe, aktuelle Vorschläge
 und ausdrücklich übernommene Setkarten. Eine Anzeige wie `0 von 60` zählt
@@ -534,6 +686,17 @@ Actorinput und jeder Registryeintrag ist an die exakten Decksnapshots und
 den archivierten Quellstand gebunden. Der Bericht ordnet Paarung, Variante
 und beide Deck-IDs mit Hashes ausdrücklich zu. Tatsächliche Kartennutzung
 und bloße Deckanwesenheit bleiben getrennte Nachweise.
+
+Der Quellabschluss umfasst auch zur Laufzeit importierte Werkzeuge außerhalb
+der Paketwurzeln, insbesondere den nativen CardSpec-Hintbuilder
+`scripts/lib/card-spec-ai-hint-artifact-builder.ts` in den Standardroots.
+Ein Harness benennt seine zusätzlich ausgeführten Producer ausdrücklich als
+`requiredRuntimeFiles` bei `verifySourceManifest`. Die Prüfung verlangt deren
+exakte Pfade in den gehashten Manifestdateien und verwirft eine ausgelassene
+Quelle vor dem Start. Ein an sich gültiges Teilsnapshot-Inventar ersetzt
+diesen Nachweis nicht. Quelle, physisches Archiv, Assignment, Preflight und
+Startentry müssen nach einer Änderung gemeinsam neu gebunden werden;
+ursprüngliche fehlgeschlagene Belege bleiben getrennt erhalten.
 
 Illustrationen beginnen parallel, sobald Motiv und grobe Funktion tragfähig
 sind. Zahlen und kleinere Regeländerungen erfordern nicht automatisch ein
@@ -611,6 +774,17 @@ neuen Revisionshashes; ursprüngliche Inputs und Ergebnisse bleiben erhalten.
 Autorenfehler oder positiven Paketabschlüsse. Andere freigegebene Pakete
 dürfen weiterarbeiten.
 
+Nach Beschaffung einer fehlenden Prüfgrundlage kann die Studioleitung genau
+die betroffene, unabhängig angenommene gezielte Fachprüfung über `retry`
+mit ausdrücklichem `leadReason` neu beauftragen. Der nächste Input bindet
+diese neue Quellenbegründung, den bisherigen Inputhash und den nächsten
+Versuch; eine frische Sitzung prüft die unveränderten Kartenfassungen.
+Originale, unabhängige Annahme, Eltern, Slots, Quellen und Rollen werden
+vorher erneut geprüft. Angenommene `pass`- oder `revise`-Ergebnisse sind über
+diesen Weg nicht wiederholbar. Es entstehen weder eine Autorenrückgabe noch
+eine automatische Wiederholung. Der Hold endet erst nach neuer tatsächlich
+angenommener Fachprüfung mit geeignetem Urteil.
+
 Eine wartende globale Setprüfung sperrt die übrigen freigegebenen
 Entwurfspakete nicht. Sie startet mit dem dann tatsächlich vollständig
 gebundenen Prüfstand, nachdem die unabhängige Paketarbeit abgeschlossen
@@ -620,3 +794,22 @@ ein inzwischen angenommenes Vorratsprogramm startet danach im nächsten
 Arbeitsblock ohne erneute allgemeine Planungsrunde. Kanonische Inhalte
 werden weiterhin ausschließlich am kontrollierten gemeinsamen Checkpoint
 übernommen.
+
+Für Projektarbeitsblöcke besitzt der Projektplan den globalen Prüfauftrag;
+fehlt er im angenommenen Plan, legt der Controller genau einen gebundenen
+Projekt-Pflichtprüfer an. Der generische Makroreview manueller Runden wird
+in Projektläufen nicht zusätzlich erzeugt. Die Bereitschaft verlangt alle
+zugeteilten Fachprüfungen und Vorratspakete; der Claim bindet den aktuellen
+vollständigen kanonischen Bestand samt Vorschlägen und gezielter
+Fachreviewabdeckung, ohne sämtliche Vollberichte als neue Dependencies
+zu duplizieren. Vorhandene gültige Readerinputs bleiben unverändert.
+
+Ein bereits fehlgeschlagener ungeplanter Makro-Doppelauftrag wird nur beim
+ausdrücklichen Projektstart und nach Beweis des unabhängig angenommenen
+Plans, beider unveränderter Originalclaims und desselben vollständigen
+aktuellen Setstands als `PROJECT_REVIEW_SUPERSEDED` markiert. Der geplante
+Prüfer muss tatsächlich laufen oder sein Ergebnis vorgelegt haben.
+Originalfehler, Inputs und Outputs bleiben erhalten; es gibt weder eine
+Ergebnisannahme noch einen Retry dieses ersetzten Zweigs. Fehlende oder
+geänderte Belege sowie Fehler des tatsächlich geplanten Pflichtprüfers
+bleiben geschlossen gesperrt.

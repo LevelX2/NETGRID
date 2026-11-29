@@ -231,6 +231,9 @@ function makeHost(input: MakeHostInput = {}): ScoredAgendaFlowHost {
       appendScoredAgendaStartDrawChoiceEffect: () => undefined,
     },
     draw: {
+      drawCorpCards: (amount) => {
+        state.corp.rd.splice(0, amount);
+      },
       drawCorpCard: () => {
         state.corp.rd.shift();
       },

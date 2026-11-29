@@ -74,7 +74,7 @@ Die Szene trägt jeweils den groben Kartencharakter. Finanzmittel erscheinen als
 
 ## Zweite Bildrunde: Überdruckventil und Boxenteam
 
-Am 28.11.2026 wurden mit dem integrierten `image_gen` zwei weitere Originalillustrationen erzeugt und unverändert als Projektassets übernommen. Bildaufrufe und Sichtprüfungen erfolgen ausschließlich in einem separaten Agentenkontext; im Hauptchat erscheinen nur Textstatus und Studioverweise.
+Am 28.11.2026 wurden mit dem integrierten `image_gen` zwei weitere Originalillustrationen erzeugt und unverändert als Projektassets übernommen. Für weitere Bildaufrufe und Sichtprüfungen gilt: ausschließlich ein separater Agentenkontext; im Hauptchat erscheinen nur Textstatus und Studioverweise.
 
 Die Sichtprüfung durch einen unabhängigen Agenten (`studio_rollen`) stuft beide Bilder als für einen Entwurf geeignet ein. Es wurden keine groben Anatomie- oder Technikfehler, Texte, Logos oder Rahmen erkannt. Die Palette und der sichtbare Acryl-/Gouacheauftrag passen zu den ersten drei Bildern. Endgültige Asset-/Setfreigabe bleibt offen.
 
@@ -101,3 +101,15 @@ Drei Techniker arbeiten gemeinsam an zwei unterscheidbaren Runnerwerkzeugen in e
 - Exakter Prompt: [mw-r20-pit-crew-v1.prompt.txt](mw-r20-pit-crew-v1.prompt.txt); SHA-256 `cb5db455cb8500cf23dc3a9a74e5ec4375b1743e29a0cf09bd25007783b68943`
 
 Die Bildbindung von Boxenteam gehört zur oben angegebenen gespeicherten Kartenrevision. Während der Erzeugung entstand eine neue Textrevision; deren Bildabnahme wird nicht automatisch behauptet. Die Galerie kann den Entwurf im Kontext der früheren Fassung anzeigen.
+
+## Servicepauschale / Service Retainer
+
+Eine unabhängige Wartungsfachkraft gibt einem Stammkunden sein gewartetes Cyberdeck zurück und erhält einen unbeschrifteten Kredittoken. Warmes Morgen- und Werklicht trennt die kleine Dienstleistung von Indigo- und Petroltiefen der Stadtinfrastruktur. Die Szene zeigt verlässliche regelmäßige Einnahmen ohne Spielzahlen oder Beschriftungen.
+
+Ein einzelner `image_gen`-Aufruf erfolgte im separaten Kontext von `pilot_preflight`. `studio_qualitaet` hat die unveränderte Originalillustration unabhängig als Bildentwurf angenommen. Beim späteren Ausschnitt bleiben Token, beide Übergabehände und Gerät gemeinsam erhalten. Eine endgültige Asset-, Set- oder Kartenfreigabe folgt daraus nicht.
+
+- Karte / originale Revision: `card:mw-r17` / `118b1064-9146-4ea5-bcf6-d488e4d1a24b`
+- Originaler Artefakthash: `64b8e884c49b87c497b00c8670fbce0aa047dd3043b4618ada4e249535225bc2`
+- Projektasset: `mw-r17-service-retainer-v1.png`; 1448 × 1086 Pixel; 3255311 Bytes; Status `draft`
+- Bild-SHA-256: `b6d0c5361455cd8580f4bac5cf7a921c9d147cd5aba3f2d00e827ca701bcf326`
+- Exakter Prompt: [mw-r17-service-retainer-v1.prompt.txt](mw-r17-service-retainer-v1.prompt.txt); SHA-256 `26d2f03cbf7966d9126f5b680afe263718de2ed4bb78ed60c7e5e015138deff4`

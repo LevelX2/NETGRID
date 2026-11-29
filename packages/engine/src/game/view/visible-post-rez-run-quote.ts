@@ -52,7 +52,7 @@ export function visibleCorpIcePostRezRunQuote(
   return projectCorpIcePostRezRunQuote(state, iceId, visibleIce, action);
 }
 
-function projectCorpIcePostRezRunQuote(
+export function projectCorpIcePostRezRunQuote(
   ...args: Parameters<typeof projectCorpIcePostRezRunState>
 ): VisibleCorpIcePostRezRunQuote | undefined {
   return projectCorpIcePostRezRunState(...args)?.quote;
@@ -87,6 +87,7 @@ function projectCorpIcePostRezRunState(
     creditCost: number;
     choice: VisibleCorpIceSourceRezChoice | null;
   },
+  paidOperationCreditCost?: number,
 ): CorpIcePostRezProjection | undefined {
   const source = state.cardInstances[iceId];
   const definitionId = visibleIce.definitionId;
@@ -143,18 +144,25 @@ function projectCorpIcePostRezRunState(
     sourceBranch.creditCost <= state.corp.credits;
   const exactVariableAction =
     variable?.kind === "x_strength" &&
-    action?.type === "rez_ice" &&
+    (action?.type === "rez_ice" ||
+      (action?.type === "play_operation" &&
+        paidOperationCreditCost !== undefined &&
+        action.payload?.operationRezEffect === true)) &&
     action.side === "corp" &&
-    action.source === iceId &&
+    (action.type === "rez_ice"
+      ? action.source === iceId
+      : action.payload?.targetCardId === iceId) &&
     action.expiresAtStateVersion === state.stateVersion &&
-    action.payload?.cardId === iceId &&
-    action.payload.variableRezKind === "x_strength" &&
+    (action.type === "rez_ice"
+      ? action.payload?.cardId === iceId
+      : action.payload?.targetCardId === iceId) &&
+    action.payload?.variableRezKind === "x_strength" &&
     typeof value === "number" &&
     Number.isSafeInteger(value) &&
     value >= variable.minValue &&
     value <= variable.maxValue &&
-    action.payload.effectiveStrengthAfterRez === value &&
-    action.payload.variableRezAdditionalCost ===
+    action.payload?.effectiveStrengthAfterRez === value &&
+    action.payload?.variableRezAdditionalCost ===
       value * variable.additionalCostPerValue;
   // Installation cost quotes bind alternate-subtype ICE to its explicit
   // no-surcharge base branch. This internal projection never chooses an
@@ -250,8 +258,8 @@ function projectCorpIcePostRezRunState(
     continuationState &&
     projectFixedCorpIcePostRezState(continuationState, iceId);
   const projectedStartingCredits =
-    state.corp.credits - (freeRez?.creditCost ?? sourceBranch?.creditCost ?? 0);
-  if (projectedState && sourceBranch)
+    state.corp.credits - (freeRez?.creditCost ?? sourceBranch?.creditCost ?? paidOperationCreditCost ?? 0);
+  if (projectedState && (sourceBranch || paidOperationCreditCost !== undefined))
     projectedState.corp = { ...state.corp, credits: projectedStartingCredits };
   if (projectedState && freeRez) {
     projectedState.corp = { ...state.corp, credits: projectedStartingCredits };

@@ -1,5 +1,12 @@
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
+import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
+import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
+import {
+  sanitizeCorpArchivesRootInstallQuote,
+  sanitizeCorpArchivesRootRezQuote,
+  isCorpArchivesRootContinuation,
+} from "./runtime/corp-archives-root-input";
 import { toPublicEventForSide } from "@netgrid/engine";
 import {
   isCardDefinitionId,
@@ -236,6 +243,13 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "rootRezIceInstallCostQuoteJson",
   "hostedCreditBankCycleQuoteJson",
   "operationFreeRezRunQuoteJson",
+  "operationPaidRezRunQuoteJson",
+  "operationRezEffect",
+  "operationRezSourceCardId",
+  "operationRezSourceDefinitionId",
+  "operationRezCreditReduction",
+  "operationRezActionId",
+  "operationRezCreditCost",
   "targetDefinitionId",
   "encounterStrengthRunId",
   "encounterStrengthStateVersion",
@@ -804,6 +818,10 @@ export function buildAiDecisionInputDto(
   params: BuildAiDecisionInputDtoParams,
 ): AiDecisionInput {
   assertActorSideContract(params);
+  const startFailureQuote = currentTraceStartFailureQuote(
+    params.playerView,
+    params.legalActions,
+  );
   const cached = projectedAiHistories.get(params.playerView.publicEvents);
   if (cached && cached.side !== params.side)
     throw new Error("AI input chronicle actor side mismatch.");
@@ -822,7 +840,11 @@ export function buildAiDecisionInputDto(
         }
       : {}),
     side: params.side,
-    playerView: sanitizePlayerView(params.playerView, sanitizedPublicEvents),
+    playerView: sanitizePlayerView(
+      params.playerView,
+      sanitizedPublicEvents,
+      startFailureQuote,
+    ),
     eventTail: sanitizeEventTail(
       params.playerView.publicEvents,
       sanitizedPublicEvents,
@@ -872,6 +894,7 @@ function sanitizeEventTail(
 function sanitizePlayerView(
   view: PlayerView,
   publicEvents: PublicGameEvent[],
+  startFailureQuote?: VisibleTraceStartFailureQuote,
 ): PlayerView {
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
@@ -1024,7 +1047,14 @@ function sanitizePlayerView(
     timingPoint: view.timingPoint,
     activeSide: view.activeSide,
     phase: view.phase,
-    ...(view.trace ? { trace: { ...view.trace } } : {}),
+    ...(view.trace
+      ? {
+          trace: {
+            ...view.trace,
+            ...(startFailureQuote ? { startFailureQuote } : {}),
+          },
+        }
+      : {}),
     own: {
       identity: sanitizeVisibleCard(view.own.identity),
       credits: view.own.credits,
@@ -3081,6 +3111,12 @@ function sanitizeVisibleChoiceRequest(
               sanitizeVisibleEffectiveIceRunQuote,
             )
           : undefined;
+      const archivesRezQuote =
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source === "corp.archives_root_install_rez"
+          ? sanitizeCorpArchivesRootRezQuote(option, playerViewStateVersion)
+          : undefined;
       return {
         id: option.id,
         label: option.label,
@@ -3095,6 +3131,9 @@ function sanitizeVisibleChoiceRequest(
         ...(option.card ? { card: sanitizeVisibleCard(option.card) } : {}),
         ...(hqInstallRezOptionQuote ? { hqInstallRezOptionQuote } : {}),
         ...(forcedIceRezQuote ? { forcedIceRezQuote } : {}),
+        ...(archivesRezQuote
+          ? { corpArchivesRootRezQuote: archivesRezQuote }
+          : {}),
       };
     }),
     minSelections: choice.minSelections,
@@ -3129,6 +3168,16 @@ function sanitizeChoiceContinuation(
     value.family === "corp_advancement_counter" &&
     playerViewSide === "corp" &&
     choiceSide === "corp"
+  )
+    return { ...value };
+  if (
+    playerViewSide === "corp" &&
+    choiceSide === "corp" &&
+    isCorpArchivesRootContinuation(
+      value,
+      sourceCardInstanceId,
+      sourceCardDefinitionId,
+    )
   )
     return { ...value };
   if (
@@ -3448,6 +3497,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     validateMaintenancePreparationQuote(action);
   if (action.abilityRef) assertAbilityRefIdentity(action.abilityRef);
   const scoreRecoveryQuote = sanitizeCorpScoreRecoveryQuote(action);
+  const archivesInstallQuote = sanitizeCorpArchivesRootInstallQuote(action);
   const payload =
     action.payload || action.abilityRef
       ? sanitizeLegalActionPayload(action)
@@ -3459,6 +3509,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
       : {}),
     ...(maintenancePreparationQuote
       ? { corpMaintenancePreparationQuote: maintenancePreparationQuote }
+      : {}),
+    ...(archivesInstallQuote
+      ? { corpArchivesRootInstallQuote: archivesInstallQuote }
       : {}),
     ...sanitizeSubroutineTargets(action),
     ...(scoreRecoveryQuote

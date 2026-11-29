@@ -25,6 +25,31 @@ export function validateTraceState(errors: string[], state: GameState): void {
       errors.push(
         "Encounter Trace must identify its originating run and subroutine.",
       );
+    if (
+      state.trace.status === "start_reaction" &&
+      (!state.run ||
+        state.trace.startReactionRunId !== state.run.runId ||
+        state.pendingChoice?.side !== "runner" ||
+        state.pendingChoice.source !==
+          `trace_start_reaction:${state.trace.traceId}` ||
+        state.activeSide !== "runner" ||
+        state.pendingChoice.stateVersion !== state.stateVersion ||
+        state.trace.corpBid !== undefined ||
+        state.trace.runnerBid !== undefined ||
+        state.trace.corpBidPaymentCommitment ||
+        state.trace.runnerBidPaymentCommitment ||
+        state.trace.corpBidPaymentSelection ||
+        state.trace.runnerBidPaymentSelection ||
+        state.trace.bidsRevealed)
+    )
+      errors.push(
+        "Trace begin reaction must precede both payments and retain its exact run.",
+      );
+    if (
+      state.trace.status !== "start_reaction" &&
+      state.trace.startReactionRunId !== undefined
+    )
+      errors.push("Trace begin reaction run binding must end with its window.");
     const traceRules = traceRulesDefinitionForTrace(state.trace);
     if (
       normalizeTraceRulesProfile(state.trace.traceRulesProfile) !==

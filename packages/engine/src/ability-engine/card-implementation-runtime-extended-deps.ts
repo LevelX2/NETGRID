@@ -21,6 +21,28 @@ import type {
 } from "./effect-execution-types";
 
 export type CardImplementationRuntimeExtendedDependencies = {
+  corpArchivesRootInstallOptions: (
+    state: GameState,
+  ) => Array<
+    Pick<
+      import("@netgrid/shared").CorpArchivesRootInstallQuote,
+      | "targetCardInstanceId"
+      | "targetDefinitionId"
+      | "targetServerId"
+      | "normalInstallCredits"
+      | "mandatoryRezOnInstall"
+      | "normalRezCostQuote"
+      | "normalRezCreditOutcome"
+    >
+  >;
+  validateCorpArchivesRootInstall: (
+    state: GameState,
+    action: LegalAction,
+  ) => void;
+  installCorpRootFromFaceupArchives: (
+    state: GameState,
+    action: LegalAction,
+  ) => CardEffectHiddenInfoResult;
   rezzedIceTargetCount: (state: GameState) => number;
   unrezzedIceTargetCount: (state: GameState) => number;
   rezzedBlackIceTargetCount: (state: GameState) => number;
@@ -189,6 +211,12 @@ export type CardImplementationRuntimeExtendedDependencies = {
         | "remove_one_counter_start_corp_turn_trash_on_last"
         | "rent_to_own_start_corp_turn";
     },
+  ) => CardEffectHiddenInfoResult;
+  rezInstalledIceWithCreditReduction: (
+    state: GameState,
+    legalAction: LegalAction,
+    sourceCardId: CardInstanceId,
+    reduction: number,
   ) => CardEffectHiddenInfoResult;
   replaceFortCardsFromHq: (
     state: GameState,

@@ -17,7 +17,7 @@ import {
   toRunnerTurn,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 
-const LIQUIDITY_RELEASE = 623;
+const LIQUIDITY_RELEASE = 638;
 
 function fixture(seed: string): GameState {
   return createGameAfterSetup({

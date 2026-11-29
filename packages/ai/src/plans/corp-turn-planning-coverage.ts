@@ -72,6 +72,7 @@ export const CORP_TURN_PLANNING_MODULE_COVERAGE: readonly CorpTurnPlanningModule
       ownerKind: "defense",
       semanticActionPatterns: [
         "card_state.repair",
+        "corp.restore_root",
         "install.card",
         "corp_window.rez",
         "corp_window.decline_rez",

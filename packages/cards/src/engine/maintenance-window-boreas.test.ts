@@ -5,7 +5,7 @@ import {
 } from "../card-spec-validation";
 import { cardSectionFingerprints } from "../fingerprints";
 import { projectEngineCard } from "../projections";
-import { cardSpec } from "../specs/testset/maintenance_window_pilot_002_boreas.card-spec";
+import { cardSpec } from "../specs/maintenance-window/mw_c06_boreas.card-spec";
 import {
   projectCardSpecImplementation,
   projectEngineCardDefinition,

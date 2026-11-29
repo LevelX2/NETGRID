@@ -1,0 +1,86 @@
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(628),
+    title: "Supply Requisition",
+    side: "corp",
+    cardType: "operation",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText: "Draw 4 cards.",
+    localizations: {
+      de: {
+        title: "Materialanforderung",
+        rulesText: "Ziehe 4 Karten.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [
+      {
+        source: "card_text",
+        reference: "card:mw-c27",
+        note: "Revision aebb67c0-ad0c-4c14-930d-2c594349caab; content SHA256 a9ef470b14aba06cedc8f21a562f25f77f090c528e4c596549c53dec29850a2b; AgentInput 54ecad400bec087a5ad979f7b734e2b200c141137ed9ad7058c8833461add275",
+      },
+      {
+        source: "project_ruling",
+        reference:
+          "studio:card:mw-c27:a9ef470b14aba06cedc8f21a562f25f77f090c528e4c596549c53dec29850a2b",
+      },
+    ],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "neutral_demo",
+      subtypes: [],
+      numeric: {
+        installCost: null,
+        memoryCost: null,
+        rezCost: null,
+        trashCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: {
+        kind: "fixed",
+        credits: 1,
+      },
+      strength: {
+        kind: "not_applicable",
+      },
+    },
+    abilities: [
+      {
+        capabilityKey: capabilityKey("abilities_on_play_draw_cards"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "on_play",
+        costs: "printed",
+        effects: [
+          {
+            kind: "draw_cards",
+            recipient: "controller",
+            amount: 4,
+            visibility: "public",
+          },
+        ],
+      },
+    ],
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "maintenance_window_628",
+      setId: "maintenance-window",
+      collectorNumber: "mw-c27",
+      rarity: "common",
+    },
+  ],
+  publication: {
+    schemaVersion: "card-publication-v1",
+    status: "active",
+  },
+} satisfies CardSpec;

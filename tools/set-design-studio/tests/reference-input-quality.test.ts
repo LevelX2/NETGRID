@@ -8,7 +8,10 @@ import { StudioStore } from "../src/store.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import type { Command, Role, Task } from "../src/contracts.ts";
 import type { AgentInput, WorkerOutput } from "../src/adapter.ts";
-import { loadCardReferences } from "../src/reference-cards.ts";
+import {
+  loadCardReferences,
+  resolveReferenceMetadata,
+} from "../src/reference-cards.ts";
 import { resolveReviewEvidence } from "../src/review-evidence.ts";
 import type { ProjectWorkflow } from "../src/workflow.ts";
 import type { SetArtifactContent, SetSlot } from "../src/set-project.ts";
@@ -302,7 +305,10 @@ function fixture(t: TestContext, configured = true) {
     return store.transaction((state) =>
       store.enqueue(state, {
         roleId,
-        cardId: targets.length === 1 ? targets[0] : null,
+        cardId:
+          targets.length === 1 && targets[0]!.startsWith("card:")
+            ? targets[0]
+            : null,
         objective,
         dependsOn,
         workflow: store.workflowTask(store.workflow()!, "review", targets),
@@ -333,6 +339,396 @@ function fixture(t: TestContext, configured = true) {
   };
 }
 
+function claimCardAuthor(f: ReturnType<typeof fixture>, slotId: string) {
+  const task = f.store.transaction((state) =>
+    f.store.enqueue(state, {
+      roleId: "designer-world",
+      cardId: `card:${slotId}`,
+      objective: "Überarbeite genau diese gebundene Karte in DE/EN.",
+      workflow: f.store.workflowTask(f.store.workflow()!, "design", [
+        `card:${slotId}`,
+      ]),
+    }),
+  );
+  const claim = f.store.claim({})!;
+  assert.equal(claim.task.id, task.id);
+  return claim;
+}
+function finishCardAuthor(
+  f: ReturnType<typeof fixture>,
+  claim: NonNullable<ReturnType<StudioStore["claim"]>>,
+) {
+  const parent = claim.input.project!.artifacts.find(
+    (revision) => revision.artifactId === claim.task.cardId,
+  )!;
+  const content = structuredClone(parent.content);
+  if (content.kind !== "card") throw new Error("Karte fehlt.");
+  content.texts.de.title = `Geänderte Karte ${content.slotId}`;
+  content.texts.en.title = `Changed card ${content.slotId}`;
+  const value = output();
+  value.result.proposal = {
+    title: "Gebundene alternative Kartenfassung",
+    rationale: "Konkret im eigenen Autorenauftrag überarbeitet.",
+    body: JSON.stringify({
+      kind: "set_artifact_batch",
+      artifacts: [{ predecessorRevisionId: parent.id, content }],
+    }),
+  };
+  f.finish(claim, value);
+}
+function acceptClaim(
+  f: ReturnType<typeof fixture>,
+  claim: NonNullable<ReturnType<StudioStore["claim"]>>,
+) {
+  const value = output();
+  value.result.reviewDecisions = claim.input.project!.reviewTargets.map(
+    (target) => ({
+      taskId: target.taskId,
+      inputHash: target.inputHash!,
+      decision: "accept",
+      reason: "Vollständige gebundene Leistung unabhängig geprüft.",
+    }),
+  );
+  const revisionDecisions = claim.input.project!.reviewTargets.flatMap(
+    (target) =>
+      target.revisionIds.map((revisionId) => {
+        const revision = claim.input.project!.proposals.find(
+          (candidate) => candidate.id === revisionId,
+        )!;
+        assert.ok(
+          revision,
+          "Eigene Inhaltsentscheidung benötigt die vollständige Revision.",
+        );
+        return {
+          taskId: target.taskId,
+          inputHash: target.inputHash,
+          revisionId,
+          revisionHash: revision.hash,
+          decision: "commit",
+          reason: "Diese konkrete gebundene Entwurfsfassung übernehmen.",
+        };
+      }),
+  );
+  if (revisionDecisions.length)
+    value.result.proposal = {
+      title: "Unabhängige Inhaltsentscheidung",
+      rationale:
+        "Fachlich konkret gebundene Revision zur Übernahme entschieden.",
+      body: JSON.stringify({
+        kind: "design_revision_commits",
+        revisionDecisions,
+        planDecisions: [],
+      }),
+    };
+  f.finish(claim, value);
+}
+
+test("Globale Leistungsabnahme überlagert ihren Originalbestand nicht mit einem parallelen fremden Entwurf", (t) => {
+  const f = fixture(t);
+  const task = f.enqueue(
+    "rules-editor",
+    [],
+    "Prüfe den exakt vorliegenden Gesamtbestand.",
+  );
+  const original = f.store.claim({})!;
+  assert.equal(original.task.id, task.id);
+  const parallel = claimCardAuthor(f, "s1");
+  f.finish(original);
+  finishCardAuthor(f, parallel);
+  const acceptance = f.store.claim({})!;
+  assert.deepEqual(acceptance.task.reviewOf, [original.task.id]);
+  assert.deepEqual(acceptance.input.project!.proposals, []);
+  assert.deepEqual(acceptance.input.setOverview, original.input.setOverview);
+  assert.deepEqual(
+    acceptance.input.project!.reviewCoverage,
+    original.input.project!.reviewCoverage,
+  );
+  assert.deepStrictEqual(
+    resolveReviewEvidence(
+      acceptance.input as unknown as Record<string, unknown>,
+      acceptance.input.reviewEvidence!,
+      original.task.id,
+    ),
+    original.input,
+  );
+  acceptClaim(f, acceptance);
+  assert.equal(
+    f.store
+      .snapshot()
+      .tasks.find((candidate) => candidate.id === original.task.id)!.status,
+    "accepted",
+  );
+  assert.equal(
+    f.store
+      .snapshot()
+      .tasks.find((candidate) => candidate.id === parallel.task.id)!.status,
+    "submitted",
+  );
+});
+
+test("Autorenabnahme behält vollständige eigene Revisionen und kann deren explizite Inhaltsübernahme entscheiden", (t) => {
+  const f = fixture(t);
+  const author = claimCardAuthor(f, "s1");
+  finishCardAuthor(f, author);
+  const acceptance = f.store.claim({})!;
+  assert.deepEqual(acceptance.task.reviewOf, [author.task.id]);
+  const proposed = acceptance.input.project!.proposals;
+  assert.equal(proposed.length, 1);
+  assert.equal(proposed[0]!.artifactId, "card:s1");
+  assert.equal(proposed[0]!.content.kind, "card");
+  assert.ok(
+    acceptance.input.setOverview
+      .find((card) => card.id === "card:s1")!
+      .title.includes("Geänderte Karte"),
+  );
+  acceptClaim(f, acceptance);
+  assert.equal(
+    f.store
+      .snapshot()
+      .tasks.find((candidate) => candidate.id === author.task.id)!.status,
+    "accepted",
+  );
+  assert.ok(
+    f.store
+      .workflow()!
+      .pendingDecisions.some(
+        (decision) =>
+          decision.revisionId === proposed[0]!.id &&
+          decision.decision === "commit",
+      ),
+  );
+});
+
+test("Fachleistungsabnahme behält die tatsächlich geprüfte Alternative und trennt spätere fremde Vorschläge", (t) => {
+  const f = fixture(t);
+  const author = claimCardAuthor(f, "s1");
+  finishCardAuthor(f, author);
+  acceptClaim(f, f.store.claim({})!);
+  const reviewedTask = f.enqueue(
+    "rules-editor",
+    ["card:s1"],
+    "Prüfe diese aktuelle Alternative.",
+    [author.task.id],
+  );
+  const reviewed = f.store.claim({})!;
+  assert.equal(reviewed.task.id, reviewedTask.id);
+  assert.equal(reviewed.input.project!.proposals.length, 1);
+  const parallel = claimCardAuthor(f, "s2");
+  f.finish(reviewed);
+  finishCardAuthor(f, parallel);
+  const acceptance = f.store.claim({})!;
+  assert.deepEqual(acceptance.task.reviewOf, [reviewed.task.id]);
+  assert.deepEqual(
+    acceptance.input.project!.proposals,
+    reviewed.input.project!.proposals,
+  );
+  assert.deepEqual(acceptance.input.setOverview, reviewed.input.setOverview);
+  assert.deepStrictEqual(
+    resolveReviewEvidence(
+      acceptance.input as unknown as Record<string, unknown>,
+      acceptance.input.reviewEvidence!,
+      reviewed.task.id,
+    ),
+    reviewed.input,
+  );
+  assert.ok(
+    !acceptance.input.project!.proposals.some(
+      (revision) => revision.artifactId === "card:s2",
+    ),
+  );
+});
+
+for (const bindingCase of [
+  "original",
+  "slot_binding_drift",
+  "slot_binding_empty",
+  "slot_binding_missing",
+  "later_unreviewed_rules",
+] as const) {
+  test(`Karten-Leistungsabnahme bindet den tatsächlich mitgeprüften vorgeschlagenen Regelvertrag (${bindingCase})`, (t) => {
+    const f = fixture(t);
+    const author = f.store.transaction((state) =>
+      f.store.enqueue(state, {
+        roleId: "coordinator",
+        cardId: null,
+        objective:
+          "Entwirf den ausdrücklich gebundenen gemeinsamen Regelvertrag.",
+        workflow: f.store.workflowTask(f.store.workflow()!, "structure", [
+          "set-rules",
+        ]),
+      }),
+    );
+    const source = f.store.claim({})!;
+    assert.equal(source.task.id, author.id);
+    const value = output();
+    value.result.proposal = {
+      title: "Gemeinsamer Regelentwurf",
+      rationale: "Versionierter gemeinsamer Tatbestand.",
+      body: JSON.stringify({
+        kind: "set_artifact_batch",
+        artifacts: [
+          {
+            predecessorRevisionId: null,
+            content: {
+              kind: "set_rules",
+              texts: {
+                de: {
+                  title: "Gemeinsame Regeln",
+                  subtitle: null,
+                  rulesText:
+                    "Wartung ist ein ausdrücklich definierter Zustand.",
+                },
+                en: {
+                  title: "Shared rules",
+                  subtitle: null,
+                  rulesText: "Maintenance is an expressly defined state.",
+                },
+              },
+              designNotes:
+                "Dieser gemeinsame Regelentwurf ist Teil der Fachprüfgrundlage.",
+            },
+          },
+        ],
+      }),
+    };
+    f.finish(source, value);
+    acceptClaim(f, f.store.claim({})!);
+    f.enqueue(
+      "rules-editor",
+      ["card:s1"],
+      "Prüfe diese Karte unter dem vorgelegten gemeinsamen Regelvertrag.",
+    );
+    const reviewed = f.store.claim({})!;
+    const rules = reviewed.input.project!.proposals.find(
+      (revision) => revision.content.kind === "set_rules",
+    )!;
+    assert.ok(rules);
+    let newerRulesId: string | null = null;
+    if (bindingCase === "later_unreviewed_rules") {
+      const later = f.store.transaction((state) =>
+        f.store.enqueue(state, {
+          roleId: "coordinator",
+          cardId: null,
+          objective:
+            "Verfasse einen separat zu prüfenden neueren Vertragsentwurf.",
+          workflow: f.store.workflowTask(f.store.workflow()!, "structure", [
+            "set-rules",
+          ]),
+        }),
+      );
+      const laterClaim = f.store.claim({})!;
+      assert.equal(laterClaim.task.id, later.id);
+      const newer = structuredClone(value);
+      const envelope = JSON.parse(newer.result.proposal!.body);
+      envelope.artifacts[0].content.texts.de.rulesText =
+        "Dies ist ein anderer, im älteren Kartenreview nicht geprüfter Vertragsentwurf.";
+      envelope.artifacts[0].content.texts.en.rulesText =
+        "This is a different rules draft not examined in the older card review.";
+      newer.result.proposal!.body = JSON.stringify(envelope);
+      f.finish(laterClaim, newer);
+      newerRulesId = f.store
+        .snapshot()
+        .tasks.find((task) => task.id === later.id)!.workflow!
+        .proposedRevisionIds[0]!;
+      assert.notEqual(newerRulesId, rules.id);
+    }
+    f.finish(reviewed);
+    if (bindingCase.startsWith("slot_binding_")) {
+      f.store.transaction((state) => {
+        const meta = state.tasks.find(
+          (task) => task.id === reviewed.task.id,
+        )!.workflow!;
+        if (bindingCase === "slot_binding_empty") meta.reviewedSlotHashes = {};
+        else if (bindingCase === "slot_binding_missing")
+          (meta as unknown as Record<string, unknown>).reviewedSlotHashes =
+            undefined;
+        else
+          meta.reviewedSlotHashes["card:s1"] = hash(
+            "Geänderte ursprüngliche Slotbindung",
+          );
+      });
+      assert.throws(() => f.store.claim({}), {
+        code: "REVIEW_ORIGINAL_SCOPE_CHANGED",
+      });
+      assert.equal(
+        f.store.snapshot().tasks.find((task) => task.id === reviewed.task.id)!
+          .status,
+        "submitted",
+      );
+      return;
+    }
+    const acceptance = f.store.claim({})!;
+    assert.deepEqual(acceptance.task.reviewOf, [reviewed.task.id]);
+    assert.ok(
+      acceptance.input.project!.proposals.some(
+        (revision) => revision.id === rules.id,
+      ),
+      "Der gemeinsame Vertrag ist über die gebundenen Slothashes tatsächlich mitgeprüfte Quelle, kein fremder Kartenvorschlag.",
+    );
+    assert.ok(
+      !newerRulesId ||
+        !acceptance.input.project!.proposals.some(
+          (revision) => revision.id === newerRulesId,
+        ),
+    );
+    assert.deepStrictEqual(
+      resolveReviewEvidence(
+        acceptance.input as unknown as Record<string, unknown>,
+        acceptance.input.reviewEvidence!,
+        reviewed.task.id,
+      ),
+      reviewed.input,
+    );
+  });
+}
+
+for (const drift of ["target_scope", "original_input"] as const) {
+  test(`Abnahmeprojektion ersetzt keine veränderte Originalbindung (${drift})`, (t) => {
+    const f = fixture(t);
+    const task = f.enqueue(
+      "rules-editor",
+      [],
+      "Prüfe den gebundenen Gesamtbestand.",
+    );
+    const claim = f.store.claim({})!;
+    assert.equal(claim.task.id, task.id);
+    f.finish(claim);
+    if (drift === "target_scope")
+      f.store.transaction((state) => {
+        state.tasks.find(
+          (candidate) => candidate.id === task.id,
+        )!.workflow!.targetIds = ["card:s1"];
+      });
+    else {
+      const changed = structuredClone(claim.input);
+      changed.project!.issues.push({
+        id: "injected",
+        roleId: "rules-editor",
+        taskId: task.id,
+        targets: [],
+        severity: "major",
+        message: "Veränderte gespeicherte Originalquelle.",
+        open: true,
+      } as never);
+      f.store.db
+        .prepare("UPDATE inputs SET value=? WHERE taskId=? AND attempt=?")
+        .run(JSON.stringify(changed), task.id, claim.task.attempt);
+    }
+    assert.throws(() => f.store.claim({}), {
+      code:
+        drift === "target_scope"
+          ? "REVIEW_ORIGINAL_SCOPE_CHANGED"
+          : "REVIEW_EVIDENCE_INPUT_HASH_MISMATCH",
+    });
+    const unchanged = f.store
+      .snapshot()
+      .tasks.find((candidate) => candidate.id === task.id)!;
+    assert.equal(unchanged.status, "submitted");
+    assert.equal(unchanged.acceptance, null);
+    assert.equal(unchanged.submissionRejections, 0);
+  });
+}
+
 test("Echte Storeclaims erhalten getrennten gemeinsamen Index, vollständige Zieltypfacts und belegte Auswahl", (t) => {
   const f = fixture(t);
   f.enqueue();
@@ -359,11 +755,132 @@ test("Echte Storeclaims erhalten getrennten gemeinsamen Index, vollständige Zie
     metadata.criteria.literalTitleMatches.some(
       (match) =>
         match.title === "Old Upgrade" &&
-        match.labels.some((label) => label.startsWith("inspirationCards:")),
+        match.sourceIndices.some((index) =>
+          metadata.criteria.textSources[index]!.startsWith("inspirationCards:"),
+        ),
     ),
   );
   assert.equal(Object.hasOwn(metadata, "cards"), false);
   assert.equal(Object.hasOwn(metadata, "index"), false);
+});
+
+test("Setregel-Review bindet Dokument und gedruckte Vergleiche ohne einen Kartenslot zu erfinden", (t) => {
+  const f = fixture(t);
+  f.store.transaction(() => {
+    const project = f.store.projects.getProject(f.projectId);
+    const revision = f.store.projects.proposeArtifact(f.projectId, {
+      expectedSetRevision: project.setRevision,
+      predecessorRevisionId: null,
+      author: actor("coordinator"),
+      content: {
+        kind: "set_rules",
+        texts: {
+          de: {
+            title: "Gemeinsame Regeln",
+            subtitle: null,
+            rulesText: "Prüfe den Regelanschluss an Old Event.",
+          },
+          en: {
+            title: "Shared rules",
+            subtitle: null,
+            rulesText: "Check the rules interaction with Old Event.",
+          },
+        },
+        designNotes: "Versionierter gemeinsamer Entwurf ohne Kartentyp.",
+      },
+    });
+    f.store.projects.applyDesignDecisions(f.projectId, project.setRevision, [
+      {
+        kind: "design_revision_commit",
+        revisionId: revision.id,
+        revisionHash: revision.hash,
+        authorInputHash: revision.author.inputHash,
+        reviewer: actor("review-acceptance"),
+        decision: "commit",
+        reason: "Unabhängig gebundener isolierter Regelentwurf.",
+      },
+    ]);
+  });
+  f.enqueue(
+    "rules-editor",
+    ["set-rules"],
+    "Prüfe ausschließlich den gemeinsamen Regelvertrag.",
+  );
+  const claim = f.store.claim({})!;
+  assert.ok(claim);
+  assert.equal(claim.input.card, null);
+  assert.ok(
+    claim.input.project!.artifacts.some(
+      (entry) => entry.artifactId === "set-rules",
+    ),
+  );
+  const selection = claim.input.referenceCardSelection;
+  assert.equal(selection.status, "selected");
+  if (selection.status !== "selected") throw Error("Keine gebundene Auswahl");
+  assert.deepEqual(selection.coverage.types, []);
+  assert.deepEqual(
+    claim.input.referenceCardFacts!.map((card) => card.title).sort(),
+    ["Old Event", "Old Program", "Old Resource", "Old Upgrade"],
+  );
+  assert.deepEqual(
+    claim.input.project!.macroEvidence,
+    f.store.workflow()!.macroEvidence,
+  );
+});
+
+test("Setgerüst-Aufträge behalten Makrogrundlage und die benannten aktuellen Setvergleiche", (t) => {
+  const f = fixture(t);
+  f.enqueue(
+    "coordinator",
+    ["set-skeleton"],
+    "Prüfe den gesamten Gerüstzusammenhang.",
+  );
+  const claim = f.store.claim({})!;
+  assert.ok(claim);
+  assert.equal(claim.input.card, null);
+  assert.deepEqual(
+    claim.input.project!.macroEvidence,
+    f.store.workflow()!.macroEvidence,
+  );
+  assert.equal(claim.input.referenceCardSelection.status, "selected");
+  if (claim.input.referenceCardSelection.status !== "selected")
+    throw Error("Keine gebundene Auswahl");
+  assert.deepEqual(claim.input.referenceCardSelection.coverage.types, []);
+  assert.deepEqual(
+    claim.input.referenceCardFacts!.map((card) => card.title).sort(),
+    ["Old Program", "Old Resource", "Old Upgrade"],
+  );
+});
+
+test("Namensprüfung erhält vollständige Kartennamen über die vorhandenen Revisionsquellen", (t) => {
+  const f = fixture(t);
+  f.enqueue(
+    "naming-editor",
+    ["card:s1"],
+    "Prüfe die gebundenen deutschen und englischen Namen.",
+  );
+  const claim = f.store.claim({})!;
+  const titles = claim.input.titles as {
+    projectCandidates: { fields: string[]; kind: string; precedence: string };
+    candidates: { field: string };
+  };
+  assert.deepEqual(titles.projectCandidates, {
+    fields: ["project.artifacts", "project.proposals"],
+    kind: "card",
+    precedence: "proposal_per_artifactId",
+  });
+  assert.deepEqual(titles.candidates, { field: "setOverview" });
+  const names = [
+    ...claim.input.project!.artifacts,
+    ...claim.input.project!.proposals,
+  ]
+    .filter((revision) => revision.content.kind === "card")
+    .map((revision) =>
+      revision.content.kind === "card" ? revision.content.texts : null,
+    );
+  assert.equal(names.length, 3);
+  assert.equal(names[0]!.de.subtitle, null);
+  assert.ok(names.every((text) => text!.de.title && text!.en.title));
 });
 
 test("Ohne explizite Corpusoption bleiben fehlende gedruckte Altset-Belege im tatsächlichen Input sichtbar", (t) => {
@@ -439,14 +956,20 @@ test("Vorgelegte Fassungen, Vorgänger und Feedback liefern neue konkrete Fremdt
   if (claim.input.referenceCardSelection.status !== "selected")
     throw new Error("Auswahl fehlt.");
   assert.ok(
-    claim.input.referenceCardSelection.criteria.literalTitleMatches.some(
+    resolveReferenceMetadata(
+      claim.input.referenceCardSelection,
+      claim.input.referenceCardFacts!,
+    ).criteria.literalTitleMatches.some(
       (match) =>
         match.title === "Old Event" &&
         match.labels.some((label) => label.startsWith("project.proposals:")),
     ),
   );
   assert.ok(
-    claim.input.referenceCardSelection.criteria.literalTitleMatches.some(
+    resolveReferenceMetadata(
+      claim.input.referenceCardSelection,
+      claim.input.referenceCardFacts!,
+    ).criteria.literalTitleMatches.some(
       (match) =>
         match.title === "Old Agenda" &&
         match.labels.some((label) => label.startsWith("project.predecessors:")),
@@ -478,10 +1001,18 @@ test("Abnahme rekonstruiert exakte alte Packs und Inspirationskörper; gleiche F
   assert.ok(refs.every((ref) => ref.kind === "object"));
   if (refs[0]!.kind !== "object" || refs[1]!.kind !== "object")
     throw new Error("Factreferenz fehlt.");
-  assert.equal(refs[0]!.hash,refs[1]!.hash);
-  assert.deepEqual(review.input.reviewEvidence!.objects[refs[0]!.hash],first.input.referenceCardFacts);
-  const exactFacts=JSON.stringify(first.input.referenceCardFacts);
-  assert.equal(Object.values(review.input.reviewEvidence!.objects).filter(value=>JSON.stringify(value)===exactFacts).length,1);
+  assert.equal(refs[0]!.hash, refs[1]!.hash);
+  assert.deepEqual(
+    review.input.reviewEvidence!.objects[refs[0]!.hash],
+    first.input.referenceCardFacts,
+  );
+  const exactFacts = JSON.stringify(first.input.referenceCardFacts);
+  assert.equal(
+    Object.values(review.input.reviewEvidence!.objects).filter(
+      (value) => JSON.stringify(value) === exactFacts,
+    ).length,
+    1,
+  );
   assert.ok(
     targets.every(
       (target) => target.sources.referenceCardIndex!.kind === "current_input",
@@ -599,7 +1130,10 @@ test("Ausdrücklich benannte Vergleiche aus gebundenen Abhängigkeitsergebnissen
   if (next.input.referenceCardSelection.status !== "selected")
     throw new Error("Auswahl fehlt.");
   assert.ok(
-    next.input.referenceCardSelection.criteria.literalTitleMatches.some(
+    resolveReferenceMetadata(
+      next.input.referenceCardSelection,
+      next.input.referenceCardFacts!,
+    ).criteria.literalTitleMatches.some(
       (match) =>
         match.title === "Old Event" &&
         match.labels.includes("dependencies[0].result.summary"),

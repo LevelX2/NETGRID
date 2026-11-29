@@ -68,6 +68,31 @@ function task(key: string, changes: Partial<WorkPlanTask> = {}): WorkPlanTask {
   };
 }
 
+test("Setartefaktziele sind nur nach ausdrücklichem Angebot des Controllers planbar", () => {
+  const current = context();
+  const value = {
+    binding: current.binding,
+    tasks: [
+      task("contract", {
+        roleId: "coordinator",
+        targetIds: ["set-rules"],
+        kind: "documentation",
+      }),
+    ],
+  };
+  assert.throws(() => assessWorkPlan(value, current), {
+    code: "WORK_PLAN_UNKNOWN_CARD",
+  });
+  assert.equal(
+    assessWorkPlan(value, { ...current, artifactIds: ["set-rules"] }).status,
+    "proposal_ready",
+  );
+  assert.throws(
+    () => assessWorkPlan(value, { ...current, artifactIds: ["K2"] }),
+    { code: "WORK_PLAN_INVALID_CONTEXT" },
+  );
+});
+
 function plan(tasks: readonly WorkPlanTask[], current = context()): WorkPlan {
   return { binding: { ...current.binding }, tasks };
 }

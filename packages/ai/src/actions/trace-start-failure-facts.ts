@@ -1,0 +1,192 @@
+import {
+  isCardDefinitionId,
+  isRunId,
+  isTraceId,
+  type LegalAction,
+  type PlayerView,
+  type VisibleTraceStartFailureQuote,
+} from "@netgrid/shared";
+
+function closed(
+  value: unknown,
+  keys: readonly string[],
+): value is Record<string, unknown> {
+  return (
+    value !== null &&
+    typeof value === "object" &&
+    !Array.isArray(value) &&
+    Object.getPrototypeOf(value) === Object.prototype &&
+    Object.keys(value).length === keys.length &&
+    keys.every((key) => Object.hasOwn(value, key))
+  );
+}
+function text(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0;
+}
+function integer(value: unknown): value is number {
+  return Number.isSafeInteger(value) && (value as number) >= 0;
+}
+
+/** Validate current Engine facts and their complete offer binding; never infer rules or value. */
+export function currentTraceStartFailureQuote(
+  view: PlayerView,
+  legalActions: readonly LegalAction[],
+): VisibleTraceStartFailureQuote | undefined {
+  const trace = view.trace,
+    q: unknown = trace?.startFailureQuote;
+  const choice = view.pendingChoice,
+    run = view.run;
+  if (view.side !== "runner") {
+    if (q !== undefined)
+      throw new Error("trace_start_failure_quote_wrong_side");
+    return undefined;
+  }
+  if (q === undefined && trace?.phase !== "start_reaction") return undefined;
+  const fail = (): never => {
+    throw new Error("trace_start_failure_quote_invalid_or_unbound");
+  };
+  if (
+    !trace ||
+    !closed(q, [
+      "schemaVersion",
+      "stateVersion",
+      "runId",
+      "traceId",
+      "traceSourceCardInstanceId",
+      "traceSourceDefinitionId",
+      "sourceSubroutineIndex",
+      "actionId",
+      "choiceId",
+      "beforeBothPayments",
+      "finalResult",
+      "automaticSuccess",
+      "successExposure",
+      "options",
+    ]) ||
+    view.side !== "runner" ||
+    view.activeSide !== "runner" ||
+    !run ||
+    trace.phase !== "start_reaction" ||
+    trace.corpBidCommitted ||
+    trace.runnerBidCommitted ||
+    trace.bidsRevealed ||
+    trace.corpBid !== undefined ||
+    trace.runnerBid !== undefined ||
+    trace.ownCommittedPayment !== undefined ||
+    q.schemaVersion !== "trace-start-final-failure-v1" ||
+    q.stateVersion !== view.stateVersion ||
+    !isRunId(q.runId) ||
+    q.runId !== run.runId ||
+    !isTraceId(q.traceId) ||
+    q.traceId !== trace.traceId ||
+    (trace.sourceRunId !== undefined && trace.sourceRunId !== q.runId) ||
+    !text(q.traceSourceCardInstanceId) ||
+    q.traceSourceCardInstanceId !== trace.sourceCardInstanceId ||
+    !isCardDefinitionId(q.traceSourceDefinitionId) ||
+    q.traceSourceDefinitionId !== trace.sourceDefinitionId ||
+    (q.sourceSubroutineIndex !== null && !integer(q.sourceSubroutineIndex)) ||
+    q.sourceSubroutineIndex !== (trace.sourceSubroutineIndex ?? null) ||
+    !text(q.actionId) ||
+    !text(q.choiceId) ||
+    q.beforeBothPayments !== true ||
+    q.finalResult !== "unsuccessful" ||
+    typeof q.automaticSuccess !== "boolean" ||
+    !choice ||
+    choice.choiceId !== q.choiceId ||
+    choice.source !== `trace_start_reaction:${q.traceId}` ||
+    choice.kind !== "select_option" ||
+    choice.side !== "runner" ||
+    choice.stateVersion !== view.stateVersion ||
+    choice.visibility !== "hidden_info_barrier" ||
+    choice.minSelections !== 1 ||
+    choice.maxSelections !== 1 ||
+    !Array.isArray(q.options) ||
+    q.options.length === 0
+  )
+    return fail();
+  const exposure = q.successExposure;
+  if (
+    !(closed(exposure, ["kind"]) && exposure.kind === "not_evaluated") &&
+    !(
+      closed(exposure, ["kind", "amount"]) &&
+      ["net_damage", "tags"].includes(exposure.kind as string) &&
+      integer(exposure.amount)
+    )
+  )
+    return fail();
+  if (
+    (exposure as Record<string, unknown>).kind !== "not_evaluated" &&
+    q.automaticSuccess !==
+      (trace.bidEffect === "automatic_success_fixed_effect")
+  )
+    return fail();
+  const actions = legalActions.filter((a) => a.type === "resolve_choice");
+  const action = actions[0],
+    requirement = action?.choiceRequirements?.[0];
+  if (
+    actions.length !== 1 ||
+    action?.actionId !== q.actionId ||
+    action.side !== "runner" ||
+    action.source !== "game_rule" ||
+    action.timingPoint !== view.timingPoint ||
+    action.expiresAtStateVersion !== view.stateVersion ||
+    action.costs.length !== 0 ||
+    action.choiceRequirements?.length !== 1 ||
+    requirement?.choiceId !== choice.choiceId ||
+    requirement.minSelections !== 1 ||
+    requirement.maxSelections !== 1 ||
+    new Set(requirement.optionIds).size !== requirement.optionIds.length ||
+    requirement.optionIds.length !== choice.options.length ||
+    !choice.options.every((o) => requirement.optionIds.includes(o.id))
+  )
+    return fail();
+  const ids = new Set<string>(),
+    sources = new Set<string>();
+  for (const option of q.options) {
+    if (
+      !closed(option, [
+        "optionId",
+        "sourceCardInstanceId",
+        "sourceDefinitionId",
+        "abilityIndex",
+        "creditCost",
+        "trashSource",
+      ]) ||
+      !text(option.optionId) ||
+      !text(option.sourceCardInstanceId) ||
+      !isCardDefinitionId(option.sourceDefinitionId) ||
+      !integer(option.abilityIndex) ||
+      option.creditCost !== 0 ||
+      option.trashSource !== true ||
+      option.optionId !==
+        `trace_start_failure_${option.sourceCardInstanceId}_${option.abilityIndex}` ||
+      ids.has(option.optionId) ||
+      sources.has(option.sourceCardInstanceId)
+    )
+      return fail();
+    const offered = choice.options.find((o) => o.id === option.optionId);
+    const source = view.own.rig?.find(
+      (c) => c.instanceId === option.sourceCardInstanceId,
+    );
+    if (
+      !offered ||
+      offered.selectable === false ||
+      offered.value !== option.sourceCardInstanceId ||
+      !source?.known ||
+      source.definitionId !== option.sourceDefinitionId ||
+      source.controller !== "runner" ||
+      source.owner !== "runner"
+    )
+      return fail();
+    ids.add(option.optionId);
+    sources.add(option.sourceCardInstanceId);
+  }
+  if (
+    choice.options.length !== ids.size + 1 ||
+    new Set(choice.options.map((o) => o.id)).size !== choice.options.length ||
+    !choice.options.some((o) => o.id === "pass" && o.selectable !== false) ||
+    !choice.options.every((o) => o.id === "pass" || ids.has(o.id))
+  )
+    return fail();
+  return structuredClone(q) as VisibleTraceStartFailureQuote;
+}

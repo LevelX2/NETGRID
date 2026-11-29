@@ -96,8 +96,8 @@ export const cardSpec = {
     {
       schemaVersion: "printing-spec-v1",
       printingId: "maintenance_window_pilot_005_service-retainer",
-      setId: "testset",
-      collectorNumber: "MW-P005",
+      setId: "maintenance-window",
+      collectorNumber: "MW-R17",
       rarity: "common",
     },
   ],

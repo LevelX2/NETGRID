@@ -555,7 +555,7 @@ describe("C22: experimental maintenance and exact access contribution", () => {
 
   it("does not protect agendas and never offers repair in the opposing turn or during a run", () => {
     let { state, source, target, initial } = prepare("floodgate-agenda", {
-      targetDefinitionId: 623,
+      targetDefinitionId: 638,
     });
     state = accessTarget(state, target);
     expect(getLegalActions(state, "corp")).toEqual([]);

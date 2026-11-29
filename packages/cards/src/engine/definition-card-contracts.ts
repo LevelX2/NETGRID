@@ -17,6 +17,7 @@ import type {
   CardHandSizeModifierImplementation,
   CardIceStrengthModifierImplementation,
   CardInstallCostModifierImplementation,
+  CardRunnerInstallCostModifierImplementation,
   CardMemoryUnitsModifierImplementation,
   CardNewDataFortCreationLockModifierImplementation,
   CardRezCostModifierImplementation,
@@ -27,6 +28,7 @@ import type {
 export type CardModifierImplementation =
   | CardRezCostModifierImplementation
   | CardInstallCostModifierImplementation
+  | CardRunnerInstallCostModifierImplementation
   | CardNewDataFortCreationLockModifierImplementation
   | CardStealCostModifierImplementation
   | CardIceStrengthModifierImplementation

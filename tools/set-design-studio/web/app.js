@@ -116,6 +116,12 @@
   let refreshPromise = null;
   let refreshAgain = false;
   let eventSource = null;
+  let reconnectPromise = null;
+  let reconnectTimer = null;
+  let reconnectDelay = 1000;
+  let connectionEpoch = 0;
+  let connectionAbort = new AbortController();
+  let pageSuspended = false;
   let notificationTimer = null;
   const ambiguousCommands = new Map();
 
@@ -276,6 +282,9 @@
       response = await fetch(path, {
         credentials: "same-origin",
         cache: "no-store",
+        ...((options.method || "GET") === "GET"
+          ? { signal: connectionAbort.signal }
+          : {}),
         ...options,
       });
     } catch (error) {
@@ -334,22 +343,29 @@
       return refreshPromise;
     }
     refreshPromise = (async () => {
+      const epoch = connectionEpoch;
       try {
         const [state] = await Promise.all([
           request("/api/state"),
           loadCardResources(true),
         ]);
+        if (epoch !== connectionEpoch || pageSuspended) return;
         const next = validateSnapshot(state);
         snapshot = next;
         connected = true;
         $("#alert-banner").hidden = true;
         render();
       } catch (error) {
+        if (epoch !== connectionEpoch || pageSuspended) return;
         connected = false;
         setError(
           `${error.message}${snapshot ? "\nDer zuletzt geladene Stand bleibt sichtbar. Schreibbefehle sind bis zur erneuten Verbindung gesperrt." : "\nPrüfe, ob der lokale Studio-Controller läuft, und aktualisiere den Stand."}`,
         );
         updateConnection();
+        if (error.network || error.code === "NO_SESSION") {
+          invalidateConnection();
+          scheduleReconnect();
+        }
         if (!snapshot)
           $("#main").replaceChildren(
             empty(
@@ -369,51 +385,103 @@
     return refreshPromise;
   }
 
-  async function establishSession() {
+  function invalidateConnection() {
+    connectionEpoch++;
+    connectionAbort.abort();
+    connectionAbort = new AbortController();
+    connected = false;
+    csrfToken = null;
+    refreshAgain = false;
+    if (eventSource) eventSource.close();
+    eventSource = null;
+  }
+
+  function scheduleReconnect() {
+    if (pageSuspended || reconnectTimer !== null) return;
+    reconnectTimer = setTimeout(() => {
+      reconnectTimer = null;
+      void reconnect();
+    }, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, 15000);
+  }
+
+  async function establishSession(epoch) {
     const session = await request("/api/session");
+    if (epoch !== connectionEpoch || pageSuspended) return;
     if (typeof session.csrfToken !== "string" || session.csrfToken.length < 16)
       throw new Error(
         "Der Controller hat keine gültige Sitzung für Schreibbefehle geliefert.",
       );
     csrfToken = session.csrfToken;
     await refresh();
-    if (connected && !eventSource) connectEvents();
+    if (connected && epoch === connectionEpoch && !eventSource) connectEvents();
   }
 
-  async function reconnect() {
-    try {
-      await establishSession();
-    } catch (error) {
-      connected = false;
-      csrfToken = null;
-      setError(error.message);
+  function reconnect() {
+    if (pageSuspended) return Promise.resolve();
+    if (reconnectPromise) return reconnectPromise;
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+    invalidateConnection();
+    const epoch = connectionEpoch;
+    reconnectPromise = (async () => {
       updateConnection();
-      if (!snapshot)
-        $("#main").replaceChildren(
-          empty(
-            "Studio nicht erreichbar",
-            "Es liegen noch keine bestätigten Daten für die Anzeige vor.",
-            button("Erneut verbinden", reconnect, "button button-primary"),
-          ),
-        );
-    }
+      try {
+        // A pre-disconnect response must settle without publishing its old
+        // snapshot before the new session and CSRF token are established.
+        if (refreshPromise) await refreshPromise;
+        if (epoch !== connectionEpoch || pageSuspended) return;
+        await establishSession(epoch);
+        if (connected) {
+          reconnectDelay = 1000;
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        } else scheduleReconnect();
+      } catch (error) {
+        if (epoch !== connectionEpoch || pageSuspended) return;
+        connected = false;
+        csrfToken = null;
+        setError(error.message);
+        updateConnection();
+        scheduleReconnect();
+        if (!snapshot)
+          $("#main").replaceChildren(
+            empty(
+              "Studio nicht erreichbar",
+              "Es liegen noch keine bestätigten Daten für die Anzeige vor.",
+              button("Erneut verbinden", reconnect, "button button-primary"),
+            ),
+          );
+      }
+    })().finally(() => {
+      reconnectPromise = null;
+      // pagehide/pageshow may occur in one turn while the old handshake is
+      // being aborted. Its completion must not swallow the resume request.
+      if (!pageSuspended && !connected && !eventSource) scheduleReconnect();
+    });
+    return reconnectPromise;
   }
 
   function connectEvents() {
-    eventSource = new EventSource("/api/events");
-    eventSource.addEventListener("change", () => {
+    const source = new EventSource("/api/events");
+    eventSource = source;
+    source.addEventListener("change", () => {
+      if (eventSource !== source) return;
       void refresh();
     });
-    eventSource.addEventListener("open", () => {
+    source.addEventListener("open", () => {
+      if (eventSource !== source) return;
       void refresh();
     });
-    eventSource.addEventListener("error", () => {
-      connected = false;
+    source.addEventListener("error", () => {
+      if (eventSource !== source) return;
+      invalidateConnection();
       setError(
         "Die Live-Verbindung ist unterbrochen. Der angezeigte Stand ist möglicherweise veraltet. Die Verbindung wird erneut aufgebaut.",
       );
       updateConnection();
       render();
+      scheduleReconnect();
     });
   }
 
@@ -423,6 +491,7 @@
         "Schreibbefehle sind erst mit einer aktuellen Controller-Verbindung und gültiger Sitzung möglich.",
       );
     const identity = JSON.stringify({ command: name, payload });
+    const epoch = connectionEpoch;
     const idempotencyKey = ambiguousCommands.get(identity) || uuidV4();
     ambiguousCommands.set(identity, idempotencyKey);
     busy = true;
@@ -457,9 +526,23 @@
           `${error.message} Der Arbeitsstand wurde neu geladen. Bitte die Eingaben prüfen und erneut senden.`,
         );
       }
-      if (error.status === 401 || error.status === 403) csrfToken = null;
+      // An old POST keeps its own outcome/idempotency record, but cannot
+      // revoke the authority of a newer successful session handshake.
+      if (
+        epoch === connectionEpoch &&
+        (error.status === 401 || error.status === 403)
+      ) {
+        csrfToken = null;
+        if (error.code === "NO_SESSION" || error.code === "INVALID_CSRF") {
+          invalidateConnection();
+          scheduleReconnect();
+        }
+      }
       if (error.network) {
-        connected = false;
+        if (epoch === connectionEpoch) {
+          invalidateConnection();
+          scheduleReconnect();
+        }
         setError(
           `${error.message} Die Befehlsannahme ist unklar. Ein erneuter identischer Auftrag verwendet dieselbe Befehlskennung.`,
         );
@@ -1190,6 +1273,37 @@
     );
   }
 
+  function sharedRulesPanel() {
+    const revision = snapshot.setProject?.artifacts.find(
+      (entry) => entry.content.kind === "set_rules",
+    );
+    if (!revision) return null;
+    const body = el("div", "panel-body");
+    for (const [locale, label] of [
+      ["de", "Deutsch"],
+      ["en", "English"],
+    ]) {
+      const text = revision.content.texts[locale];
+      const details = el(
+        "details",
+        "result-section",
+        el("summary", "", `${label} · ${text.title}`),
+        text.subtitle === null ? null : el("p", "", text.subtitle),
+        el("pre", "source-text", text.rulesText),
+      );
+      details.open = locale === "de";
+      body.append(details);
+    }
+    body.append(
+      el("p", "text-small text-muted", `Bezugsfassung ${revision.hash}`),
+    );
+    return panel(
+      "Gemeinsame Setregeln",
+      body,
+      "Übernommener Regelentwurf · Umsetzung und Spieltests haben eigene Nachweise",
+    );
+  }
+
   function setlineView() {
     const brief = snapshot.setBrief;
     if (
@@ -1332,6 +1446,7 @@
         ),
       ),
       setProjectPanel(true),
+      sharedRulesPanel(),
       el(
         "div",
         "metric-grid",
@@ -4435,7 +4550,26 @@
   $("#new-run-button").addEventListener("click", showRunDialog);
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", () => {
-    if (eventSource) eventSource.close();
+    pageSuspended = true;
+    invalidateConnection();
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  });
+  window.addEventListener("pageshow", () => {
+    pageSuspended = false;
+    reconnectDelay = 1000;
+    void reconnect();
+  });
+  window.addEventListener("online", () => void reconnect());
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || pageSuspended) return;
+    if (
+      !connected ||
+      !eventSource ||
+      eventSource.readyState === EventSource.CLOSED
+    )
+      void reconnect();
+    else void refresh();
   });
   route();
   void reconnect();

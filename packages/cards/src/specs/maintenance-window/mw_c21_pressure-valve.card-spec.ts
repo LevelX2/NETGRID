@@ -91,8 +91,8 @@ export const cardSpec = {
     {
       schemaVersion: "printing-spec-v1",
       printingId: "maintenance_window_pilot_004_pressure-valve",
-      setId: "testset",
-      collectorNumber: "MW-P004",
+      setId: "maintenance-window",
+      collectorNumber: "MW-C21",
       rarity: "common",
     },
   ],
