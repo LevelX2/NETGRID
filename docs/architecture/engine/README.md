@@ -156,3 +156,6 @@ Regel 8.5.6a von Null Signal Games erlaubt der Corp, beim Installieren einer
 Agenda, eines Assets oder eines Upgrades bereits installierte Karten im
 selben Root zu trashen.
 [Comprehensive Rules v26.03](../../source/Null_Signal_Games_NETGRID_Comprehensive_Rules_v26.03.pdf)
+
+Der aktuelle Vertrag für exklusive gedruckte Modi, Quellenwartung und die
+gebundenen KI-Fortsetzungen liegt in [printed-subroutine-modes.md](printed-subroutine-modes.md).

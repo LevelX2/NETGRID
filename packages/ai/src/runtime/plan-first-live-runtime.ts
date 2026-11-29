@@ -354,6 +354,8 @@ import {
 import { buildRunnerRunWindowSignals } from "../runner/run-window/run-window-discovery";
 import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-dispositions";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
+import { bindRunnerCoverageRepairPreparations } from "../runner/rig-coverage/maintenance-breaker-repair";
+import { resolvePlanBoundRunnerSubroutinePayment } from "../runner/run-window/run-window-subroutine-payment";
 import {
   activeRunRootPlan,
   reassessActiveInformationRunParent,
@@ -625,6 +627,7 @@ export function choosePlanFirstLiveAction(
         previous,
       ) ??
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
+      resolvePlanBoundRunnerSubroutinePayment(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceStartFailureChoice(
@@ -1269,7 +1272,10 @@ function runnerContext(
     activeRunRoot,
     runRiskReassessment,
   );
-  const unboundDomain = prepared.finish(runWindowActionAssessments);
+  const unboundDomain = bindRunnerCoverageRepairPreparations(
+    input,
+    prepared.finish(runWindowActionAssessments),
+  );
   const domain = bindRunnerCoverageSearchProgramTrashSacrifices(
     input,
     unboundDomain,
@@ -4012,6 +4018,12 @@ function recentServerAccessCount(
 function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
+  if (
+    ["printed_subroutine.mode", "printed_subroutine.payment"].includes(
+      context.input.playerView.pendingChoice?.source ?? "",
+    )
+  )
+    return undefined;
   if (
     isRunnerGripDamageReplacementWindow(context.input) ||
     isRunnerProgramTrashBackupWindow(context.input)

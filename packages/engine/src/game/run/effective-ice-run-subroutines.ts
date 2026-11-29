@@ -31,6 +31,7 @@ export function effectiveIceRunSubroutines(
   definition: CardDefinition,
 ): SubroutineDefinition[] {
   if (definition.type !== "ice") return [];
+  if (state.cardInstances[iceId]?.maintenance === true) return [];
   const printedSubroutines =
     printedSubroutinesForCardImplementation(definition) ??
     definition.subroutines ??

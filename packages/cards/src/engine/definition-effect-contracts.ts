@@ -560,6 +560,12 @@ export type DamageEffectImplementation = {
 
 export type CardTraceSuccessEffectImplementation =
   | {
+      kind: "lose_credits";
+      recipient: "runner";
+      amount: number;
+      visibility: EventVisibilityClass;
+    }
+  | {
       kind: "add_tags";
       recipient: "runner";
       amount: number;

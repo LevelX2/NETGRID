@@ -9,6 +9,7 @@ import type {
   PurgeableRunnerVirusCounterType,
   EventVisibilityClass,
   ServerId,
+  MaintenanceEntryCostDefinition,
 } from "@netgrid/shared";
 
 export type CardAccessZone = "installed" | "hq" | "rd" | "archives";
@@ -107,10 +108,7 @@ export type CardAbilityCostImplementation =
       kind: "tap_source";
       amount: 1;
     }
-  | {
-      kind: "enter_maintenance";
-      amount: 1;
-    }
+  | MaintenanceEntryCostDefinition
   | {
       kind: "corp_random_discard_hq";
       amount: number;

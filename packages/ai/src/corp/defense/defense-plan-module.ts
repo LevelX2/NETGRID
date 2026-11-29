@@ -603,6 +603,7 @@ function defenseCandidates(
       signal.phase === "resolve_run_redirect" ||
       signal.phase === "resolve_rez_or_trash" ||
       signal.phase === "resolve_program_trash" ||
+      signal.phase === "resolve_subroutine_mode" ||
       signal.phase === "resolve_hardware_trash") &&
     signal.choiceResolution
   ) {

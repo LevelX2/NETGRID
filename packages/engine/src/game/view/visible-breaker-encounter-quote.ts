@@ -11,6 +11,7 @@ import {
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 
 export type VisibleBreakerConsequence =
+  | { kind: "enter_maintenance"; sourceBecomesInactive: true }
   | {
       kind: "lose_stealth_credits";
       amount: number;
@@ -82,6 +83,7 @@ export type VisibleBreakerEncounterQuote = {
     consequences: VisibleBreakerConsequence[];
   }>;
   breakOptions: Array<{
+    strengthRequirement?: "ignore";
     breakableSubroutineIndexes: number[];
     creditCost: number;
     maximumSubroutinesPerUse: number;
@@ -242,6 +244,9 @@ export function visibleBreakerCoverageQuote(params: {
         breakableSubroutineIndexes: indexes,
         creditCost: ability.cost.credits ?? 0,
         maximumSubroutinesPerUse: Math.max(1, ability.count ?? 1),
+        ...(ability.strengthRequirement
+          ? { strengthRequirement: ability.strengthRequirement }
+          : {}),
         consequences: consequencesFor(ability),
       },
     ];
@@ -343,6 +348,8 @@ function consequencesFor(
   ability: RuntimeIcebreakerAbility,
 ): VisibleBreakerConsequence[] {
   const result: VisibleBreakerConsequence[] = [];
+  if (ability.additionalCost?.kind === "enter_maintenance")
+    result.push({ kind: "enter_maintenance", sourceBecomesInactive: true });
   if (ability.postBreakStealthLoss !== undefined)
     result.push({
       kind: "lose_stealth_credits",

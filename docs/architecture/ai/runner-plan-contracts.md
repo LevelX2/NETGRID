@@ -1234,6 +1234,15 @@ Registry, Live-Runtime oder Central-Implementierung zurück.
 
 ## 4. `runner.rig_and_coverage`
 
+Eine normale Reparatur kann die bestehende Phase `prepare_coverage` erfüllen,
+wenn die installierte gewartete Quelle die konkrete Breaker-Lücke schließt.
+Der Owner bindet das aktuelle Engine-Angebot mit vollem Preis und quotiert den
+vollständig bekannten Zielpfad erneut nach dieser Zahlung und Wiederherstellung.
+Eine teurere Reparatur ersetzt keine bereits günstigere Handantwort. Eine
+ungebundene allgemeine Reparatur erhält dadurch keine neue Prioritätsklasse;
+Handpufferreparatur bleibt bei Development. Der normale Step erzwingt danach
+einen frischen Engine-Frame.
+
 Die Finanzierung des allgemeinen Rig-Aufbaus erhält denselben aktuellen
 Handpuffer wie die Zulassung einer Handkartenentwicklung. Ein Einkommen aus
 einer Handkarte darf nicht als aktueller Funding-Kopf delegiert werden, wenn
@@ -3367,6 +3376,19 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Ein gequoteter einzelner Break kann als Zusatzpreis seine installierte Quelle
+in Wartung versetzen und den Stärkenvergleich ausdrücklich auslassen. Die
+Pfadbewertung bezahlt dann keine unnötigen Pumps, verbraucht die Quelle einmal
+und erhält ihre Rig- und MU-Präsenz. Neue Wartungsquellen werden aus dem
+gequoteten Pfad in jede anschließende Rig-Projektion übernommen. Ein bereits
+gewarteter Breaker liefert keine weiteren Fähigkeiten. Die aktuelle Action
+bindet Sourcepreis, Capability, Zielindex und Zustand; normale Pump-/Break-
+Alternativen behalten ihre source-erhaltende vollständige Zahlung. Die enge
+Projektion kombiniert den Wartungsbruch derzeit nicht mit weiteren Brüchen
+desselben Encounters oder mehrfacher Nutzung auf folgenden ICE. Sie kann
+deshalb eine mögliche teurere Normalroute konservativ offen lassen; daraus
+entsteht kein garantiertes Mehr-ICE-Zertifikat.
 
 Eine normal gewährte Hand-Programminstallation unmittelbar vor dem aktuellen
 Encounter gehört diesem Run-Owner. Er bindet die installierte Wartungsquelle

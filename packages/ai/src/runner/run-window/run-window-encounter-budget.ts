@@ -88,6 +88,7 @@ export function optionalDamageBreakContinuationPayments(
   );
   if (
     !optionalCost ||
+    optionalCost.sourceEntersMaintenance ||
     optionalCost.conditionalRiskReason ||
     optionalCost.conditionalAccessReason ||
     optionalCost.postBreakStealthLosses?.length ||

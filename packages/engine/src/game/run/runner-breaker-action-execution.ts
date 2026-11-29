@@ -13,6 +13,10 @@ import {
 import { addTemporaryBreakerStrengthModifierUntilEndOfTurn } from "../state/temporary-breaker-strength";
 import type { RunnerRunCreditSpendResult } from "./run-duration-payment";
 import {
+  canPayMaintenanceEntryCost,
+  payMaintenanceEntryCost,
+} from "../../mechanics/maintenance-state";
+import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
 } from "./trode-set";
@@ -375,6 +379,22 @@ function executeBreakSubroutineAction(
     legalAction,
     currentSubroutine,
   );
+  if (breakAbility?.additionalCost?.kind === "enter_maintenance") {
+    const costs = legalAction.costs.filter(
+      (cost) => cost.maintenanceSourceCardId !== undefined,
+    );
+    if (
+      !breakerId ||
+      costs.length !== 1 ||
+      costs[0]!.maintenanceSourceCardId !== breakerId
+    )
+      throw new Error("breaker_maintenance_cost_binding_invalid");
+    if (
+      !options.costAlreadyPaid &&
+      !canPayMaintenanceEntryCost(host.state, breakerId)
+    )
+      throw new Error("maintenance_cost_source_unavailable");
+  }
   if (!options.costAlreadyPaid) {
     const payment = host.payment.spendRunnerRunCredits(
       legalAction.costs[0]?.credits ?? 1,
@@ -382,6 +402,17 @@ function executeBreakSubroutineAction(
       legalAction,
     );
     if (payment.handled && payment.paid === false) return;
+    if (
+      breakerId &&
+      breakAbility?.additionalCost?.kind === "enter_maintenance"
+    ) {
+      payMaintenanceEntryCost(host.state, breakerId);
+      legalAction.payload = {
+        ...legalAction.payload,
+        cardImplementationMaintenanceSourceCost: true,
+        maintenanceSourceCardId: breakerId,
+      };
+    }
   }
   if (breakerId && !options.skipInitialUseTracking) {
     recordFortBoundBreakerUse(host, breakerId, breakAbility, false);

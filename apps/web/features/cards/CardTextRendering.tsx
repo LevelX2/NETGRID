@@ -1,5 +1,8 @@
 import { type CardDefinitionId } from "@netgrid/shared";
-import { isGeneratedCardImageId } from "./card-image-service";
+import {
+  isGeneratedCardImageId,
+  isFullCardImageId,
+} from "../../app/card-image-manifest";
 
 export function rulesTextLines(text: string): string[] {
   return text
@@ -96,7 +99,8 @@ export function isOperationCardType(type: string | undefined | null): boolean {
 export function hasGeneratedCardArt(
   cardId: CardDefinitionId | undefined | null,
 ): boolean {
-  return isGeneratedCardImageId(cardId);
+  // Bare demo art needs these overlays; full card faces already include them.
+  return isGeneratedCardImageId(cardId) && !isFullCardImageId(cardId);
 }
 
 function CardImageOverlay({

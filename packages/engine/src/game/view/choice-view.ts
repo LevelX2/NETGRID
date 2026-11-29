@@ -83,6 +83,14 @@ export function visibleChoice(
           label: option.label,
           ...(option.publicLabel ? { publicLabel: option.publicLabel } : {}),
           ...(option.selectable === false ? { selectable: false } : {}),
+          ...(option.subroutineModeQuote
+            ? {
+                subroutineModeQuote: {
+                  ...structuredClone(option.subroutineModeQuote),
+                  stateVersion: state.stateVersion,
+                },
+              }
+            : {}),
           ...(value !== undefined ? { value } : {}),
           ...(option.metadata
             ? {

@@ -18,6 +18,39 @@ export function printedSubroutineDefinitionForImplementation(
     id: index.toString(36),
     provenance: ["p", definition.id, index] as const,
   };
+  if (subroutine.kind === "choose_mode") {
+    if (
+      subroutine.modes.length < 2 ||
+      subroutine.modes.length > 4 ||
+      new Set(subroutine.modes.map((mode) => mode.id)).size !==
+        subroutine.modes.length
+    )
+      throw Error("Invalid printed subroutine modes.");
+    return {
+      ...identity,
+      type: "choose_mode",
+      ...(subroutine.breakTags ? { breakTags: [...subroutine.breakTags] } : {}),
+      modes: subroutine.modes.map((mode) => {
+        if (
+          !/^[a-z][a-z0-9_]{0,31}$/.test(mode.id) ||
+          mode.costs.length > 1 ||
+          mode.costs.some(
+            (cost) => cost.kind !== "enter_maintenance" || cost.amount !== 1,
+          )
+        )
+          throw Error("Invalid printed subroutine mode cost.");
+        return {
+          id: mode.id,
+          costs: mode.costs.map((cost) => ({ ...cost })),
+          subroutine: printedSubroutineDefinitionForImplementation(
+            definition,
+            mode.subroutine,
+            index,
+          ),
+        };
+      }),
+    };
+  }
   if (subroutine.kind === "end_the_run") {
     return {
       ...identity,

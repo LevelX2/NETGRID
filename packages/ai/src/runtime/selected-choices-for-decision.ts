@@ -1,5 +1,7 @@
 import { selectedCorpFaceupResourceTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
 import { corpFaceupResourceTrashOperationProfile } from "./corp-canonical-card-facts";
+import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
+import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
 import {
   parseCardDefinitionId,
   validOptionalCardDefinitionIds,
@@ -1349,6 +1351,27 @@ export function selectedChoicesForDecision(
       "corp_trace_hardware_trash_subroutine",
     );
   }
+  if (input.side === "corp" && choice.source === "printed_subroutine.mode")
+    return resolved(
+      selectedCorpSubroutineModeOptionIds(
+        input,
+        action,
+        choice,
+        selectableOptions,
+        currentPortfolio,
+      ),
+      "corp_printed_subroutine_mode",
+    );
+  if (input.side === "runner" && choice.source === "printed_subroutine.payment")
+    return resolved(
+      selectedRunnerSubroutinePaymentOptionIds(
+        input,
+        action,
+        choice,
+        currentPortfolio,
+      ),
+      "runner_printed_subroutine_payment",
+    );
   if (
     choice.kind === "select_cards" &&
     isHqToNewRemoteOptionalRezChoice(choice)

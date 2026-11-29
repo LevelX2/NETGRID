@@ -1,0 +1,251 @@
+import { afterEach, expect, it } from "vitest";
+import {
+  chooseCorpAction,
+  chooseRunnerAction,
+} from "../../../packages/ai/src/index";
+import { buildAiDecisionInput } from "../../../packages/ai/src/runtime/ai-decision-input";
+import {
+  resetResidentPlanPortfolioMemory,
+  residentPlanPortfolioSnapshot,
+} from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
+import {
+  getLegalActions,
+  hashState,
+  replayEvents,
+} from "../../../packages/engine/src/index";
+import type { GameState, Side } from "../../../packages/shared/src/index";
+import {
+  apply,
+  encounter,
+  openModes,
+  prepareNativeRunnerRun,
+  offer,
+  choose,
+} from "./fixture";
+
+afterEach(resetResidentPlanPortfolioMemory);
+export function nativeInput(state: GameState, side: Side) {
+  const counts = new Map<number, number>();
+  for (const instance of Object.values(state.cardInstances).filter(
+    (instance) => instance.owner === side,
+  ))
+    counts.set(
+      instance.definitionId,
+      (counts.get(instance.definitionId) ?? 0) + 1,
+    );
+  return buildAiDecisionInput(state, side, {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: `modal-${side}`,
+      side,
+      cards: [...counts].map(([cardId, quantity]) => ({ cardId, quantity })),
+    },
+  });
+}
+it.each([
+  [0, "normal"],
+  [1, "maintenance"],
+  [3, "maintenance"],
+  [4, "normal"],
+  [5, "normal"],
+] as const)(
+  "Iris' actual Defense executor selects %s credits / %s and applies exactly one mode",
+  (credits, optionId) => {
+    const { state: before, source } = encounter(659, credits);
+    const state = openModes(before),
+      original = hashState(state),
+      input = nativeInput(state, "corp");
+    const d = chooseCorpAction(input);
+    expect(hashState(state)).toBe(original);
+    expect(d.fallbackUsed).toBe(false);
+    expect(d.timeoutUsed).toBe(false);
+    expect(d.selectedChoices?.selectedOptionIds).toEqual([optionId]);
+    const debug = d.decisionDebug!.planFirstDecision!;
+    expect(debug.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    expect(debug.selectedStep?.planInstanceId).toBe(
+      debug.selectedPlan?.instanceId,
+    );
+    expect(debug.route).toMatchObject({
+      actionId: d.actionId,
+      stateVersion: state.stateVersion,
+      planInstanceId: debug.selectedStep!.planInstanceId,
+      stepId: debug.selectedStep!.stepId,
+    });
+    const a = getLegalActions(state, "corp").find(
+      (a) => a.actionId === d.actionId,
+    )!;
+    const after = apply(state, a, d.selectedChoices);
+    expect(after.cardInstances[source]!.maintenance === true).toBe(
+      optionId === "maintenance",
+    );
+    expect(after.pendingChoice?.side).toBe("runner");
+    expect(after.pendingChoice?.options[0]?.metadata?.creditCost).toBe(
+      optionId === "maintenance" ? 4 : 1,
+    );
+    const replay = replayEvents(
+      before,
+      after.eventLog.slice(before.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(after));
+  },
+);
+it.each([
+  [false, false, "normal"],
+  [true, false, "maintenance"],
+  [true, true, "normal"],
+] as const)(
+  "Argus' Defense mode policy binds automatic success %s and final failure response %s",
+  (crash, transmitter, optionId) => {
+    const { state: before, source } = encounter(658, 5, {
+      crash,
+      transmitter,
+      traceRulesProfile: "modern_open",
+    });
+    const state = openModes(before),
+      input = nativeInput(state, "corp"),
+      d = chooseCorpAction(input);
+    expect(d.fallbackUsed).toBe(false);
+    expect(d.timeoutUsed).toBe(false);
+    expect(d.selectedChoices?.selectedOptionIds).toEqual([optionId]);
+    expect(d.decisionDebug!.planFirstDecision!.selectedPlan?.moduleId).toBe(
+      "corp.defend_servers",
+    );
+    const a = getLegalActions(state, "corp").find(
+      (a) => a.actionId === d.actionId,
+    )!;
+    const after = apply(state, a, d.selectedChoices);
+    expect(after.cardInstances[source]!.maintenance === true).toBe(
+      optionId === "maintenance",
+    );
+    expect(!!after.trace).toBe(optionId === "maintenance");
+    expect(after.runner.credits).toBe(optionId === "normal" ? 4 : 5);
+  },
+);
+
+function actualRunnerModeWindow(
+  id: 658 | 659,
+  credits: number,
+  options: { crash?: boolean; transmitter?: boolean } = {},
+) {
+  const f = prepareNativeRunnerRun(id, credits, options),
+    before = nativeInput(f.state, "runner"),
+    first = chooseRunnerAction(before);
+  expect(first.fallbackUsed).toBe(false);
+  expect(first.timeoutUsed).toBe(false);
+  const start = getLegalActions(f.state, "runner").find(
+    (action) => action.actionId === first.actionId,
+  )!;
+  expect(
+    start.type === "start_run" || start.payload?.runnerEventRun === true,
+  ).toBe(true);
+  expect(start.payload?.serverId).toBe(f.serverId);
+  const initial = residentPlanPortfolioSnapshot(before)!;
+  let state = apply(f.state, start, first.selectedChoices);
+  expect(state.run?.attackedServerId).toBe(f.serverId);
+  for (
+    let n = 0;
+    n < 8 && state.pendingChoice?.source !== "printed_subroutine.mode";
+    n++
+  ) {
+    const side = state.pendingChoice?.side ?? state.activeSide;
+    if (side === "corp")
+      state = apply(
+        state,
+        offer(state, "corp", "rez_ice", (action) => action.source === f.source),
+      );
+    else {
+      const input = nativeInput(state, "runner"),
+        d = chooseRunnerAction(input);
+      expect(d.fallbackUsed).toBe(false);
+      expect(d.timeoutUsed).toBe(false);
+      const a = getLegalActions(state, "runner").find(
+        (action) => action.actionId === d.actionId,
+      )!;
+      state = apply(state, a, d.selectedChoices);
+    }
+  }
+  expect(state.pendingChoice?.source).toBe("printed_subroutine.mode");
+  return { f, state, initial };
+}
+
+it.each([
+  ["normal", 5, "pay"],
+  ["maintenance", 5, "pay"],
+  ["maintenance", 3, "end_run"],
+] as const)(
+  "Runner's genuine run owner resolves Iris %s at %s credits as %s",
+  (mode, credits, option) => {
+    const fixture = actualRunnerModeWindow(659, credits);
+    const before = fixture.state,
+      state = choose(before, mode),
+      input = nativeInput(state, "runner"),
+      previous = residentPlanPortfolioSnapshot(input)!;
+    const d = chooseRunnerAction(input);
+    expect(d.fallbackUsed).toBe(false);
+    expect(d.timeoutUsed).toBe(false);
+    expect(d.selectedChoices?.selectedOptionIds).toEqual([option]);
+    const portfolio = residentPlanPortfolioSnapshot(input)!;
+    expect(portfolio.rootForegroundInstanceId).toBe(
+      previous.rootForegroundInstanceId,
+    );
+    expect(portfolio.executorInstanceId).toBe(previous.executorInstanceId);
+    expect(
+      portfolio.instances.find(
+        (instance) => instance.instanceId === portfolio.executorInstanceId,
+      )?.moduleId,
+    ).toBe("runner.contest_remote");
+    const a = getLegalActions(state, "runner").find(
+      (action) => action.actionId === d.actionId,
+    )!;
+    const after = apply(state, a, d.selectedChoices);
+    expect(!!after.run).toBe(option === "pay");
+    expect(after.runner.credits).toBe(
+      option === "pay" ? credits - (mode === "normal" ? 1 : 4) : credits,
+    );
+    const replay = replayEvents(
+      before,
+      after.eventLog.slice(before.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(after));
+  },
+);
+it("the actual Runner root uses Phantom at Argus' trace start under Crash Space", () => {
+  const f = actualRunnerModeWindow(658, 8, { crash: true, transmitter: true });
+  const before = f.state,
+    state = choose(before, "maintenance"),
+    input = nativeInput(state, "runner"),
+    previous = residentPlanPortfolioSnapshot(input)!;
+  const d = chooseRunnerAction(input);
+  expect(d.fallbackUsed).toBe(false);
+  expect(d.timeoutUsed).toBe(false);
+  const a = getLegalActions(state, "runner").find(
+    (action) => action.actionId === d.actionId,
+  )!;
+  const after = apply(state, a, d.selectedChoices);
+  expect(after.trace).toBeUndefined();
+  expect(after.runner.tags).toBe(0);
+  expect(after.runner.credits).toBe(8);
+  expect(after.cardInstances[f.f.source]!.maintenance).toBe(true);
+  expect(residentPlanPortfolioSnapshot(input)?.rootForegroundInstanceId).toBe(
+    previous.rootForegroundInstanceId,
+  );
+});
+it("real native actors conserve both automatic trace bids without calling bounded loss a fixed amount",()=>{
+  const f=actualRunnerModeWindow(658,8,{crash:true}),before=f.state;
+  const modeInput=nativeInput(before,"corp"),mode=chooseCorpAction(modeInput);
+  expect(mode.selectedChoices?.selectedOptionIds).toEqual(["maintenance"]);
+  let state=apply(before,getLegalActions(before,"corp").find(action=>action.actionId===mode.actionId)!,mode.selectedChoices);
+  expect(nativeInput(state,"corp").playerView.trace?.bidEffect).toBe("automatic_success_bounded_credit_loss");
+  for(const side of ["corp","runner"] as const) {
+    const input=nativeInput(state,side),d=side==="corp"?chooseCorpAction(input):chooseRunnerAction(input);
+    expect(d.fallbackUsed).toBe(false);expect(d.timeoutUsed).toBe(false);
+    const ids=d.selectedChoices?.selectedOptionIds;
+    const selected=state.pendingChoice!.options.find(option=>Array.isArray(ids) && option.id===ids[0]);
+    expect(selected?.value,side).toBe(0);
+    state=apply(state,getLegalActions(state,side).find(action=>action.actionId===d.actionId)!,d.selectedChoices);
+  }
+  expect(state.trace).toBeUndefined();expect(state.runner.tags).toBe(2);expect(state.runner.credits).toBe(6);
+  const replay=replayEvents(before,state.eventLog.slice(before.eventLog.length));expect(replay.ok).toBe(true);expect(hashState(replay.state)).toBe(hashState(state));
+});

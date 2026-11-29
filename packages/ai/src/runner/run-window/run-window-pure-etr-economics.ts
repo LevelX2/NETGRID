@@ -264,7 +264,11 @@ function completeEncounterAfterFixedPayment(
     liquidCreditsAfterPayment: after,
     carriesStrengthAcrossIce:
       Object.keys(path.carriedBreakerStrengthAfterPath).length > 0,
-    rig: runnerRigAfterEncounter(rig, path.carriedBreakerStrengthAfterPath),
+    rig: runnerRigAfterEncounter(
+      rig,
+      path.carriedBreakerStrengthAfterPath,
+      path.maintenanceSourceIds,
+    ),
     runEndTrashSourceIds: path.runEndTrashSourceIds ?? [],
     budget: path.creditBudgetAfterPath,
   };

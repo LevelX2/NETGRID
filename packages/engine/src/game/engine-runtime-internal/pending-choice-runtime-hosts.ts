@@ -22,7 +22,10 @@ import {
   resolveClassicDeflectorChoice as resolveClassicDeflectorChoiceInRunModule,
   resolveTrashProgramChoice as resolveTrashProgramChoiceInRunModule,
 } from "../run/encounter-printed-nontrace-effects";
-import { applyPrintedTraceSuccessFollowups } from "../run/encounter-printed-effects";
+import {
+  applyPrintedTraceSuccessFollowups,
+  applyPrintedTraceCreditLoss,
+} from "../run/encounter-printed-effects";
 import {
   resumeAccessEffectAfterDamagePrevention,
   resumeAccessEffectAfterTagPrevention,
@@ -64,6 +67,7 @@ import { rollDeterministicDie } from "../state/draw-random";
 import { resumeObligationDebtRootRezAfterCreditGain } from "../run/run-rez-window";
 import { resolveCorpIceRezPaymentChoice } from "../rez/ice-rez-payment-choice";
 import { rezCard } from "../rez/rez-card";
+import { resolvePrintedSubroutineChoice } from "../run/printed-subroutine-modes";
 
 export function createPendingChoiceRuntimeHosts(
   deps: RuntimeDeps,
@@ -549,6 +553,16 @@ export function createPendingChoiceRuntimeHosts(
       case "runner_start_turn":
         resumeStartOfTurnAfterTagPrevention(state, legalAction);
         return;
+      case "trace_lose_credits": {
+        delete state.pendingAddTagContinuation;
+        applyPrintedTraceCreditLoss(
+          state,
+          continuation.sourceDefinitionId,
+          continuation.amount,
+          legalAction,
+        );
+        return;
+      }
       case "trace_add_counter": {
         const effect = deps.traceCounterEffectDefinitionFor(
           continuation.counterType,
@@ -885,6 +899,19 @@ export function createPendingChoiceRuntimeHosts(
         },
       },
       run: {
+        resolvePrintedSubroutineChoice: (state, legalAction, playerAction) => {
+          const core = deps.runFlow.runContinuationExecutionHost(state);
+          resolvePrintedSubroutineChoice(
+            {
+              state,
+              printedEffectHost: core.encounter.printedEffectHost,
+              printedNonTraceHost: core.encounter.printedNonTraceHost,
+              finishRun: core.callbacks.finishRun,
+            },
+            legalAction,
+            playerAction,
+          );
+        },
         resolveHqIceSwapChoice: (state, legalAction, playerAction) =>
           deps.resolveHqIceSwapChoice(
             deps.fortPassWindowHostForState(state),

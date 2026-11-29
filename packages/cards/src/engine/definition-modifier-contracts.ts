@@ -12,6 +12,7 @@ import type {
   EventVisibilityClass,
   ServerId,
   Side,
+  MaintenanceEntryCostDefinition,
 } from "@netgrid/shared";
 import type {
   CardAccessZone,
@@ -250,21 +251,32 @@ export type CardAccessCountModifierImplementation = {
   visibility: EventVisibilityClass;
 };
 
-export type CardIcebreakerAbilityImplementation =
+type CardIcebreakerBreakMultiplicity =
   | {
+      count?: number;
+      breakTarget?: "all_matching_subroutines";
+      additionalCost?: never;
+    }
+  | {
+      count?: 1;
+      breakTarget?: never;
+      additionalCost: MaintenanceEntryCostDefinition;
+    };
+
+export type CardIcebreakerAbilityImplementation =
+  | ({
       kind: "break_subroutine";
       cost: {
         kind: "credit";
         amount: number;
       };
       matches: CardIcebreakerBreakMatcherImplementation;
-      count?: number;
-      breakTarget?: "all_matching_subroutines";
+      strengthRequirement?: "ignore";
       onSuccessfulBreak?: readonly CardIcebreakerBreakSideEffectImplementation[];
       special?: CardIcebreakerBreakSpecialImplementation;
       onUse?: readonly CardIcebreakerUseSideEffectImplementation[];
       visibility: Extract<EventVisibilityClass, "public">;
-    }
+    } & CardIcebreakerBreakMultiplicity)
   | {
       kind: "increase_strength";
       cost: {
@@ -511,7 +523,7 @@ export type CardTrashPreventionSourceImplementation = {
   visibility: Extract<EventVisibilityClass, "public">;
 };
 
-export type CardPrintedSubroutineImplementation =
+export type CardResolvedPrintedSubroutineImplementation =
   | {
       kind: "end_the_run";
       text: "*End the run.";
@@ -664,6 +676,27 @@ export type CardPrintedSubroutineImplementation =
       target: "archives" | "any_data_fort" | "subsidiary_data_fort";
       cost?: { kind: "credit"; amount: number };
       autoBreakIfNoTarget?: true;
+      text: string;
+      breakTags?: readonly string[];
+    };
+
+export type CardPrintedSubroutineImplementation =
+  | CardResolvedPrintedSubroutineImplementation
+  | {
+      kind: "choose_mode";
+      modes: readonly {
+        id: string;
+        costs: readonly MaintenanceEntryCostDefinition[];
+        subroutine: Extract<
+          CardResolvedPrintedSubroutineImplementation,
+          {
+            kind:
+              | "runner_lose_credits"
+              | "trace"
+              | "end_the_run_unless_runner_pays";
+          }
+        >;
+      }[];
       text: string;
       breakTags?: readonly string[];
     };

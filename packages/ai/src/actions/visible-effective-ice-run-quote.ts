@@ -10,6 +10,7 @@ import {
 
 // One shared read-only fact contract for current and hypothetical visible ICE.
 const VISIBLE_EFFECTIVE_SUBROUTINE_TYPES = {
+  choose_mode: true,
   end_the_run: true,
   end_the_run_unless_runner_pays: true,
   corp_gain_credit: true,
@@ -102,7 +103,9 @@ export function sanitizeVisibleEffectiveIceRunQuote(
 ): VisibleEffectiveIceRunQuote | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
   const subroutines = Array.isArray(value.subroutines)
-    ? value.subroutines.map(sanitizeVisibleEffectiveSubroutine)
+    ? value.subroutines.map((subroutine) =>
+        sanitizeVisibleEffectiveSubroutine(subroutine),
+      )
     : undefined;
   const breakSubroutineCostSourceDefinitionIds =
     value.breakSubroutineCostSourceDefinitionIds === undefined
@@ -172,8 +175,9 @@ export function sanitizeVisibleEffectiveIceRunQuote(
   };
 }
 
-function sanitizeVisibleEffectiveSubroutine(
+export function sanitizeVisibleEffectiveSubroutine(
   value: unknown,
+  depth = 0,
 ): VisibleEffectiveSubroutine | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
   const traceSuccessEffect =
@@ -188,6 +192,8 @@ function sanitizeVisibleEffectiveSubroutine(
     value.unbrokenRunEffect === undefined
       ? undefined
       : sanitizeVisibleUnbrokenRunEffect(value.unbrokenRunEffect);
+  const modes =
+    value.modes === undefined ? undefined : sanitizeModes(value.modes, depth);
   if (
     !isNonEmptyString(value.id) ||
     !isVisibleEffectiveSubroutineType(value.type) ||
@@ -217,7 +223,11 @@ function sanitizeVisibleEffectiveSubroutine(
     (value.dynamicSourceKind !== undefined &&
       value.dynamicSourceKind !== "additional_subroutine" &&
       value.dynamicSourceKind !== "run_duration_additional_subroutine") ||
-    (value.unbrokenRunEffect !== undefined && unbrokenRunEffect === undefined)
+    (value.unbrokenRunEffect !== undefined &&
+      unbrokenRunEffect === undefined) ||
+    (value.type === "choose_mode"
+      ? modes === undefined
+      : value.modes !== undefined)
   ) {
     return undefined;
   }
@@ -256,7 +266,64 @@ function sanitizeVisibleEffectiveSubroutine(
       ? { dynamicSourceKind: value.dynamicSourceKind }
       : {}),
     ...(unbrokenRunEffect !== undefined ? { unbrokenRunEffect } : {}),
+    ...(modes !== undefined ? { modes } : {}),
   };
+}
+
+function sanitizeModes(
+  value: unknown,
+  depth: number,
+): VisibleEffectiveSubroutine["modes"] {
+  if (
+    depth !== 0 ||
+    !Array.isArray(value) ||
+    value.length < 2 ||
+    value.length > 4
+  )
+    return undefined;
+  const modes = value.map((mode) => {
+    if (
+      !isPlainObjectRecord(mode) ||
+      !isNonEmptyString(mode.id) ||
+      !/^[a-z][a-z0-9_]*$/.test(mode.id) ||
+      !Array.isArray(mode.costs) ||
+      mode.costs.length > 1 ||
+      !mode.costs.every(
+        (cost) =>
+          isPlainObjectRecord(cost) &&
+          Object.keys(cost).length === 2 &&
+          cost.kind === "enter_maintenance" &&
+          cost.amount === 1,
+      )
+    )
+      return undefined;
+    const subroutine = sanitizeVisibleEffectiveSubroutine(
+      mode.subroutine,
+      depth + 1,
+    );
+    if (
+      !subroutine ||
+      ![
+        "runner_lose_credits",
+        "initiate_trace",
+        "end_the_run_unless_runner_pays",
+      ].includes(subroutine.type)
+    )
+      return undefined;
+    return {
+      id: mode.id,
+      costs: mode.costs.map(() => ({
+        kind: "enter_maintenance" as const,
+        amount: 1 as const,
+      })),
+      subroutine,
+    };
+  });
+  return modes.every(
+    (mode): mode is NonNullable<typeof mode> => mode !== undefined,
+  ) && new Set(modes.map((mode) => mode.id)).size === modes.length
+    ? modes
+    : undefined;
 }
 
 function sanitizeVisibleUnbrokenRunEffect(
@@ -359,6 +426,17 @@ function sanitizeTraceSuccessEffect(
 ): TraceSuccessEffect | undefined {
   if (!isPlainObjectRecord(value)) return undefined;
   switch (value.type) {
+    case "add_tags_and_lose_credits":
+      return isNonNegativeSafeInteger(value.tagAmount) &&
+        value.tagAmount > 0 &&
+        isNonNegativeSafeInteger(value.creditAmount) &&
+        value.creditAmount > 0
+        ? {
+            type: value.type,
+            tagAmount: value.tagAmount,
+            creditAmount: value.creditAmount,
+          }
+        : undefined;
     case "add_tag":
     case "net_damage":
     case "end_run_and_run_lock":
