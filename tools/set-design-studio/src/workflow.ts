@@ -114,8 +114,8 @@ export type WorkflowIssue = {
     inputHash: string;
     roleId: string;
     sessionId: string;
-    reviewerTaskId: string;
-    reviewerSessionId: string;
+    reviewerTaskId: string | null;
+    reviewerSessionId: string | null;
     revisionHashes: string[];
     evidence: string;
   };
