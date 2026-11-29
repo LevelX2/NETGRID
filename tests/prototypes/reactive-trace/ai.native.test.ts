@@ -5,11 +5,30 @@ import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
 } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
-import { getLegalActions } from "../../../packages/engine/src/index";
+import {
+  getLegalActions,
+  getPlayerView,
+  validateGameState,
+} from "../../../packages/engine/src/index";
 import { AI_HINTS_BY_CARD } from "../../../packages/ai/src/ai-hints";
-import { apply, replayMatches } from "./fixture";
+import { apply, replayMatches, fixture } from "./fixture";
 import { input, nativeBoundTrace } from "./ai-fixture";
 afterEach(resetResidentPlanPortfolioMemory);
+it("establishes five actual scored Corp points before the native urgent Run, with a real zero-point control", () => {
+  const urgent = fixture(461, true, "modern_open", true);
+  const ordinary = fixture(461, true);
+  expect(validateGameState(urgent.state)).toEqual({ ok: true, errors: [] });
+  expect(
+    urgent.state.corp.scoreArea
+      .map((id) => urgent.state.cardInstances[id]!.definitionId)
+      .sort(),
+  ).toEqual([599, 617]);
+  expect(getPlayerView(urgent.state, "corp").own.agendaPoints).toBe(5);
+  expect(input(urgent.state).playerView.opponent.agendaPoints).toBe(5);
+  expect(getPlayerView(ordinary.state, "corp").own.agendaPoints).toBe(0);
+  expect(ordinary.state.corp.scoreArea).toEqual([]);
+  replayMatches(urgent.initial, urgent.state);
+});
 it.each([false, true])(
   "keeps the real Run owner and makes a bounded current reaction (automatic success=%s)",
   (crash) => {
@@ -29,6 +48,10 @@ it.each([false, true])(
     expect(d.fallbackUsed || d.timeoutUsed).toBe(false);
     expect(p.rootForegroundInstanceId).toBe(origin.rootForegroundInstanceId);
     expect(p.executorInstanceId).toBe(origin.executorInstanceId);
+    expect(
+      p.instances.find((x) => x.instanceId === p.rootForegroundInstanceId)
+        ?.moduleId,
+    ).toBe("runner.contest_remote");
     expect(
       p.instances.find((x) => x.instanceId === p.executorInstanceId)?.moduleId,
     ).toBe("runner.contest_remote");

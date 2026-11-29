@@ -73,3 +73,15 @@ Normale generierte Discovery-, Capability-, Hint- und Supportdateien enthalten
 644 nicht. Native Nachweise und Replay ersetzen keine vollständigen Partien;
 proaktive KI-Installation und allgemeine Trace-Strategie sind hier nicht
 freigegeben.
+
+Der vollständige enge Prototypgraph einschließlich Fixtures, Adapter und aller
+Tests wird mit `corepack pnpm exec tsc -p tests/prototypes/reactive-trace/tsconfig.json --noEmit`
+unter den unveränderten strikten Root-Compilerregeln geprüft. Der fokussierte
+Native-Lauf ist `corepack pnpm exec vitest run tests/prototypes/reactive-trace --maxWorkers=1`.
+Die Cerberus-Kontrolle vergleicht erfolgreiche Trace und frühes Scheitern am
+tatsächlichen Zähler der Runner-Identitätskarte, einschließlich vorhandener
+Zähler, getrenntem Schaden, ETR und Replay. Die native dringliche Remote
+beginnt mit zwei echten, durch die normale Fixture-Autorität gewerteten
+Agendakarten für zusammen fünf Punkte. Dieser kontrollierte Anfang ist kein
+nachträglich behaupteter Scoring-Spielverlauf; Root, Executor und die folgende
+Run-/Trace-Fortsetzung entstehen weiterhin durch den normalen Entscheider.

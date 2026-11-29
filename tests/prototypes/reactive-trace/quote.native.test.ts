@@ -205,10 +205,12 @@ it("never exports Runner-private capability choices to a Corp actor", () => {
   expect(
     currentTraceStartFailureQuote(view, getLegalActions(state, "corp")),
   ).toBeUndefined();
+  const runnerQuote = getPlayerView(state, "runner").trace?.startFailureQuote;
+  if (!runnerQuote)
+    throw Error(
+      "actual Runner-private quote required by the wrong-side control",
+    );
   const bad = structuredClone(view);
-  bad.trace!.startFailureQuote = getPlayerView(
-    state,
-    "runner",
-  ).trace!.startFailureQuote;
+  bad.trace!.startFailureQuote = runnerQuote;
   expect(() => currentTraceStartFailureQuote(bad, [])).toThrow(/wrong_side/);
 });

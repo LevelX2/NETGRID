@@ -5,6 +5,7 @@ import {
   hashState,
   replayEvents,
   validateGameState,
+  getPlayerView,
 } from "../../../packages/engine/src/index";
 import {
   DEMO_DECKS,
@@ -17,6 +18,7 @@ import {
   moveRunnerCardToGrip,
   toRunnerTurnFromCorpMain,
   apply as smokeApply,
+  scoreCorpAgendaForTest,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 export const runnerDeck = {
   ...DEMO_DECKS.demo_runner_001,
@@ -76,6 +78,8 @@ export function apply(
     ...(selectedChoices ? { selectedChoices } : {}),
   });
   if (!result.ok) throw Error(result.error.code + ":" + result.error.message);
+  const validation = validateGameState(result.state);
+  if (!validation.ok) throw Error(JSON.stringify(validation));
   return result.state;
 }
 export function select(state: GameState, id: string) {
@@ -97,12 +101,23 @@ export function fixture(
     secondTrace?: boolean;
     runnerCredits?: number;
     operation?: boolean;
+    initialCerberusCounters?: number;
+    runnerGripSize?: number;
   } = {},
 ) {
   let state = createGameAfterSetup({
     seed: `r16-native-${iceDefinition}-${crash}-${profile}`,
     runnerDeck,
-    corpDeck,
+    corpDeck: urgentRemote
+      ? {
+          ...corpDeck,
+          cards: [
+            ...corpDeck.cards,
+            { id: 599, quantity: 1 },
+            { id: 617, quantity: 1 },
+          ],
+        }
+      : corpDeck,
     traceRulesProfile: profile,
   });
   state = smokeApply(state, "corp", (a) => a.type === "mandatory_draw");
@@ -163,7 +178,12 @@ export function fixture(
         (a) => a.type === "advance_card" && a.source === agenda,
       ),
     );
-    state.corp.agendaPoints = 5;
+    // Two actual neutral agenda copies establish the authored scoring premise.
+    // This controlled fixture starts before Runner installs, not before scoring.
+    scoreCorpAgendaForTest(state, 599);
+    scoreCorpAgendaForTest(state, 617);
+    if (getPlayerView(state, "corp").own.agendaPoints !== 5)
+      throw Error("urgent remote fixture requires five actual scored points");
   }
   state = toRunnerTurnFromCorpMain(state);
   const operation = extra.operation ? moveCorpCardToHq(state, 111) : undefined;
@@ -177,6 +197,28 @@ export function fixture(
     : undefined;
   state.runner.credits = extra.runnerCredits ?? 20;
   state.runner.clicks = 4;
+  if (extra.initialCerberusCounters !== undefined) {
+    if (
+      !Number.isSafeInteger(extra.initialCerberusCounters) ||
+      extra.initialCerberusCounters < 0
+    )
+      throw Error("invalid authored Cerberus counter count");
+    const identity = state.cardInstances[state.runner.identity]!;
+    identity.counters = {
+      ...identity.counters,
+      cerberus: extra.initialCerberusCounters,
+    };
+  }
+  if (extra.runnerGripSize !== undefined) {
+    while (state.runner.grip.length < extra.runnerGripSize) {
+      const id = state.runner.stack.shift();
+      if (!id) throw Error("authored grip exceeds actual fixture deck");
+      state.runner.grip.push(id);
+      state.cardInstances[id]!.zone = { side: "runner", zone: "grip" };
+    }
+  }
+  const validation = validateGameState(state);
+  if (!validation.ok) throw Error(JSON.stringify(validation));
   // Initial fixture is authored before the real install/run sequence.
   const initial = structuredClone(state);
   if (!extra.withoutTransmitter)
