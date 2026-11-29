@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Choose a fort when scored. Ice installed on that fort gets +1 strength.",
+    localizations: {
+      de: {
+        title: "Sicherheitsnetz-Optimierung",
+        rulesText:
+          "Wenn du diese Agenda wertest, wähle ein Datenfort. Alles dort installierte ICE hat +1 Stärke.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -209,28 +209,18 @@ const localizations = {
       "Cyberpunk political coup, corporate influence over a government chamber with neon red control lines, no readable text.",
   },
   "onr_v1_210_political-overthrow": {
-    localizedTitle: "Politischer Umsturz",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "overthrow",
     palette: ["#1d1225", "#e84dff", "#ffb84a", "#29d8ff"],
     artPrompt:
       "Cyberpunk political overthrow, shattered public authority architecture replaced by corporate network control, no readable text.",
-    localizedRules: [
-      paragraph(action(), text("Erhalte "), gridmark(3), text(".")),
-    ],
   },
   "onr_v1_211_polymer-breakthrough": {
-    localizedTitle: "Polymer-Durchbruch",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "polymer",
     palette: ["#14212c", "#8ef06a", "#29d8ff", "#f4d35e"],
     artPrompt:
       "Futuristic polymer breakthrough lab, smart material sheets flowing through corporate fabrication rigs, no readable text.",
-    localizedRules: [
-      paragraph(
-        text("Erhalte zu Beginn jedes deiner Züge "),
-        gridmark(1),
-        text("."),
-      ),
-    ],
   },
   "onr_v1_212_priority-requisition": {
     frameId: "maintenance-window-agenda-v1",
@@ -240,17 +230,11 @@ const localizations = {
       "Priority corporate requisition, heavy ICE hardware deployed from a secure logistics bay into a network corridor, no readable text.",
   },
   "onr_v1_213_private-cybernet-police": {
-    localizedTitle: "Private Cybernet-Polizei",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "cybernet-police",
     palette: ["#0f1724", "#2b8dff", "#ff4d6d", "#d8f8ff"],
     artPrompt:
       "Private cybernet police unit, synthetic officers and trace drones in a corporate surveillance district, no readable text.",
-    localizedRules: [
-      paragraph(
-        action(),
-        text("Ortung 5 - bei Erfolg erhält der Runner 1 Markierung."),
-      ),
-    ],
   },
   "onr_v1_214_project-babylon": {
     frameId: "maintenance-window-agenda-v1",
@@ -260,32 +244,18 @@ const localizations = {
       "Project Babylon as a towering cyberpunk megastructure rising through network clouds and corporate scaffolds, no readable text.",
   },
   "onr_v1_215_security-net-optimization": {
-    localizedTitle: "Sicherheitsnetz-Optimierung",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "security-net",
     palette: ["#091b2f", "#21d4ff", "#8ef06a", "#ffd166"],
     artPrompt:
       "Optimized security net over a corporate data fort, reinforced ICE lines and luminous defensive mesh, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Wähle eine Datenfestung. ICE auf dieser Datenfestung erhält +1 Stärke.",
-        ),
-      ),
-    ],
   },
   "onr_v1_216_security-purge": {
-    localizedTitle: "Sicherheitssäuberung",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "purge",
     palette: ["#111827", "#ff6b35", "#f9c74f", "#33d6ff"],
     artPrompt:
       "Cyberpunk security purge, corporate firewall sweep burning through a network archive and exposing ICE shapes, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Zeige dem Runner die obersten 3 F&E-Karten. Installiere und aktiviere ICE daraus kostenlos; wirf den Rest ab.",
-        ),
-      ),
-    ],
   },
   "onr_v1_217_strike-force-kali": {
     localizedTitle: "Einsatzgruppe Kali",
