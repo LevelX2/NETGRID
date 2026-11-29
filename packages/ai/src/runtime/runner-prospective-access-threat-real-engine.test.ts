@@ -76,6 +76,9 @@ function fixture(credits = 9, clicks = 4, advanced = 1) {
     .withRunnerProgramInstalled(270)
     .withRunnerProgramInstalled(251)
     .withRunnerCardInGrip(373)
+    // Supply the current unknown-root access reserve before asking the
+    // information owner to prepare this run.
+    .withRunnerCardInGrip(366)
     .withCorpRemoteRoot("r1", 535, advanced);
   state.runner.memoryUsed = 2;
   state.corp.credits = 8;
