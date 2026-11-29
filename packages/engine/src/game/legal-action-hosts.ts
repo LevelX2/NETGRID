@@ -12,6 +12,10 @@ export type LegalActionHostCompositionHost = {
     buildChoiceAction: (state: GameState, choice: ChoiceRequest) => LegalAction;
     corpRunnerActionPaidWindowActions: StateHostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: StateHostFn<LegalAction[]>;
+    resolveActivatedAbilityForQuote: (
+      state: GameState,
+      action: LegalAction,
+    ) => boolean;
   };
   counters: {
     corpActionDebtPending: StateHostFn<number>;
@@ -128,6 +132,8 @@ export function createLegalActionHostComposition(
           actions.corpRunnerActionPaidWindowActions(state),
         runnerRunSpecialEffectActions: () =>
           actions.runnerRunSpecialEffectActions(state),
+        resolveActivatedAbilityForQuote: (action) =>
+          actions.resolveActivatedAbilityForQuote(state, action),
       },
       counters: {
         purgeableRunnerVirusCounterTotal: () =>

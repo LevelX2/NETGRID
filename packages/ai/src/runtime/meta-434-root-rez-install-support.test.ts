@@ -1,265 +1,510 @@
-import { referencesDefaultDeckCard } from "../evaluation/decision-checkpoints/compact-card-reference.test-support";
-import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  applyAction,
+  createGameAfterSetup,
+  getLegalActions,
+  getPlayerView,
+  hashState,
+  replayGameEvents,
+  validateGameState,
+} from "@netgrid/engine";
 import type {
   AiDecisionInput,
   CorpRootRezIceInstallCostQuote,
+  GameState,
+  LegalAction,
 } from "@netgrid/shared";
+import catalog from "../../../../data/decks/standard-deck-catalog-1.0.0.json";
+import { RealEngineFixtureBuilder } from "../evaluation/real-engine-fixture-builder";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "../evaluation/decision-checkpoints/runtime-checkpoint";
+import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
+import { buildAiDecisionInput } from "./ai-decision-input";
 
-function checkpoint(game: number, decision: number) {
-  return JSON.parse(
-    readFileSync(
-      new URL(
-        `../../../../data/scenarios/ai-decision-checkpoints/cp-meta-434-r5-sp337-g${game}-d${decision}.json`,
-        import.meta.url,
-      ),
-      "utf8",
-    ),
-  ) as {
-    input: AiDecisionInput & { ownDeckSnapshot: { deckSnapshotId: string } };
-    runtime: AiRuntimeCheckpointV1;
-  };
+const ROOT = 564;
+const ICE = 445;
+const decks = Object.fromEntries(
+  (["corp", "runner"] as const).map((side) => {
+    const id =
+      side === "corp"
+        ? "standard_corp_cheap_bag_tricks"
+        : "standard_runner_last_call_at_rd";
+    const entry = catalog.decks.find((d) => d.standardDeckId === id)!;
+    return [
+      side,
+      {
+        id: `meta434-native-${id}`,
+        name: entry.name,
+        side,
+        identity: entry.identityCardId,
+        cards: [
+          ...entry.cards.map((c) => ({ id: c.cardId, quantity: c.quantity })),
+          ...(side === "corp" ? [{ id: ROOT, quantity: 1 }] : []),
+        ],
+      },
+    ];
+  }),
+);
+
+function apply(state: GameState, action: LegalAction): GameState {
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: action.side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.error));
+  return result.state;
 }
 
-// Exact LegalAction additions independently checked against real Engine rez →
-// install transitions in root-rez-ice-install-cost-quote.test.ts.
-function addCostQuotes(input: AiDecisionInput) {
-  const quotes: CorpRootRezIceInstallCostQuote[] = [];
-  for (const action of input.legalActions) {
-    if (action.type !== "rez_card" || !referencesDefaultDeckCard(action.source, 564))
-      continue;
-    const server = input.playerView.servers.find((s) =>
-      s.root.some((c) => c.instanceId === action.source),
-    )!;
-    const installs = input.legalActions.filter(
-      (a) =>
-        a.type === "install_card" &&
-        a.payload?.placement === "ice" &&
-        a.payload.serverId === server.id &&
-        typeof a.payload.iceInstallTotalCost === "number" &&
-        a.payload.iceInstallTotalCost > 0,
-    );
-    const quote: CorpRootRezIceInstallCostQuote = {
-      schemaVersion: "corp-root-rez-ice-install-cost-quote-v2",
-      actionId: action.actionId,
-      sourceCardInstanceId: action.source,
-      sourceServerId: server.id,
-      stateVersion: input.playerView.stateVersion,
-      installs: installs.map((a) => ({
-        cardInstanceId: a.source!,
-        targetServerId: server.id,
-        beforeCredits: a.payload!.iceInstallTotalCost as number,
-        afterCredits: Math.max(
-          0,
-          (a.payload!.iceInstallTotalCost as number) - 2,
-        ),
-      })),
-    };
-    action.payload = {
-      ...action.payload,
-      rootRezIceInstallCostQuoteJson: JSON.stringify(quote),
-    };
-    quotes.push(quote);
-  }
-  input.playerView.legalActions = input.legalActions;
-  return quotes;
-}
-
-function choose(cp: ReturnType<typeof checkpoint>) {
-  restoreAiRuntimeCheckpoint(
-    cp.input,
-    cp.input.ownDeckSnapshot!.deckSnapshotId,
-    cp.runtime,
+function fixture(credits = 10, rootServer: "hq" | "rd" = "hq") {
+  let state = createGameAfterSetup({
+    seed: "meta434-native-root-install-support",
+    corpDeck: decks.corp!,
+    runnerDeck: decks.runner!,
+  });
+  state = apply(
+    state,
+    getLegalActions(state, "corp").find((a) => a.type === "mandatory_draw")!,
   );
-  return chooseAiAction(cp.input);
+  state = apply(
+    state,
+    getLegalActions(state, "corp").find((a) => a.type === "gain_credit")!,
+  );
+  const builder = RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCredits(credits)
+    .withRunnerCredits(6)
+    .withRunnerProgramInstalled(257)
+    .withRunnerProgramInstalled(266)
+    .withRunnerProgramInstalled(286)
+    .withCorpIceOnServer("hq", 449)
+    .withRezzedCorpIceOnServer("rd", 483)
+    .withCorpIceOnServer("rd", 482)
+    .withRezzedCorpIceOnServer("r1", 461)
+    .withCorpRemoteRoot(rootServer, ROOT);
+  for (const id of [411, 518, 419, ICE, 575]) builder.withCorpCardInHq(id);
+  state.turnSerial = 10;
+  state.runner.memoryUsed = 4;
+  expect(validateGameState(state)).toMatchObject({ ok: true });
+  return state;
 }
 
-describe("meta 434 SP-337 root rez before selected ICE installation", () => {
-  for (const [game, decision] of [
-    [1, 82],
-    [38, 154],
-  ]) {
-    it(`prepares the same defense allocation at G${game} D${decision}`, () => {
-      const cp = checkpoint(game!, decision!);
-      const before = choose(cp);
-      expect(before.actionId).toContain("cc.");
-      const quotes = addCostQuotes(cp.input);
-      Object.assign(cp.input, buildAiDecisionInputDto(cp.input));
-      const after = choose(cp);
-      expect(quotes.map((q) => q.actionId)).toContain(after.actionId);
-      expect(after.reasonCode).toBe("plan_first.corp.defend_servers");
-      expect(after.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-        "penw02zfrkklof54c2nuye5att",
-      );
-      expect(after.decisionDebug?.planFirstDecision?.selectedStep).toEqual(
-        before.decisionDebug?.planFirstDecision?.selectedStep,
-      );
-      expect(after.decisionDebug?.planFirstDecision?.priority).toEqual(
-        before.decisionDebug?.planFirstDecision?.priority,
-      );
-      expect(after.decisionDebug?.fallbackUsed).toBe(false);
-    });
-  }
+function inputFor(state: GameState) {
+  const input = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: decks.corp!.id,
+      side: "corp",
+      cards: decks.corp!.cards.map((c) => ({
+        cardId: c.id,
+        quantity: c.quantity,
+      })),
+    },
+  });
+  Object.assign(input, buildAiDecisionInputDto(input));
+  input.planningStateIdentity = buildPlanningStateIdentity(input);
+  return input;
+}
 
-  it("preserves the current HQ allocation and its priority when preparing its exact cost support", () => {
-    const cp = checkpoint(5, 148);
-    const before = choose(cp);
-    const selected = cp.input.legalActions.find(
-      (action) => action.actionId === before.actionId,
+function rootAction(input: AiDecisionInput): LegalAction {
+  const root = input.playerView.servers
+    .flatMap((server) => server.root)
+    .find((card) => card.definitionId === ROOT)!;
+  const action = input.legalActions.find(
+    (a) => a.type === "rez_card" && a.source === root.instanceId,
+  )!;
+  expect(action).toBeDefined();
+  return action;
+}
+
+function changeRootQuote(
+  input: ReturnType<typeof inputFor>,
+  change: (quote: CorpRootRezIceInstallCostQuote) => void,
+) {
+  const action = rootAction(input);
+  const quote = JSON.parse(
+    String(action.payload?.rootRezIceInstallCostQuoteJson),
+  ) as CorpRootRezIceInstallCostQuote;
+  change(quote);
+  for (const copy of new Set([
+    ...input.legalActions,
+    ...input.playerView.legalActions,
+  ])) {
+    if (copy.actionId === action.actionId)
+      copy.payload!.rootRezIceInstallCostQuoteJson = JSON.stringify(quote);
+  }
+  input.planningStateIdentity = buildPlanningStateIdentity(input);
+  return quote;
+}
+
+function withoutRootQuote(input: ReturnType<typeof inputFor>) {
+  const actionId = rootAction(input).actionId;
+  for (const copy of new Set([
+    ...input.legalActions,
+    ...input.playerView.legalActions,
+  ])) {
+    if (copy.actionId === actionId)
+      delete copy.payload!.rootRezIceInstallCostQuoteJson;
+  }
+  input.planningStateIdentity = buildPlanningStateIdentity(input);
+  return input;
+}
+
+beforeEach(resetResidentPlanPortfolioMemory);
+
+describe("meta 434 native root rez before selected ICE installation", () => {
+  for (const credits of [8, 10])
+    it(`prepares the same native defense allocation with ${credits} credits`, () => {
+      const state = fixture(credits);
+      const baseline = directInstallation(state);
+      const hash = hashState(state);
+      const input = inputFor(state);
+      const serialized = JSON.stringify(input);
+      const root = rootAction(input);
+      const quote = readQuote(root);
+      const entry = quote.installs.find(
+        (entry) =>
+          entry.cardInstanceId === baseline.install.source &&
+          entry.targetServerId === baseline.install.payload!.serverId,
+      );
+      expect(entry).toMatchObject({ beforeCredits: 1, afterCredits: 0 });
+      for (const actions of [input.legalActions, input.playerView.legalActions])
+        expect(
+          readQuote(
+            actions.find((action) => action.actionId === root.actionId)!,
+          ),
+        ).toEqual(quote);
+      expect(quote).toMatchObject({
+        schemaVersion: "corp-root-rez-ice-install-cost-quote-v2",
+        actionId: root.actionId,
+        sourceCardInstanceId: root.source,
+        sourceServerId: "hq",
+        stateVersion: state.stateVersion,
+      });
+      const decision = independentDecision(input);
+      expect(decision.actionId).toBe(root.actionId);
+      sameAllocation(baseline.decision, decision, input);
+      expect(JSON.stringify(input)).toBe(serialized);
+      expect(hashState(state)).toBe(hash);
+    });
+
+  it("preserves the selected ICE, fort and Defense parent through real rez, fresh install and replay", () => {
+    const initial = fixture();
+    const baseline = directInstallation(initial);
+    const input = inputFor(initial);
+    const decision = independentDecision(input);
+    const root = rootAction(input);
+    expect(decision.actionId).toBe(root.actionId);
+    sameAllocation(baseline.decision, decision, input);
+    const entry = readQuote(root).installs.find(
+      (entry) =>
+        entry.cardInstanceId === baseline.install.source &&
+        entry.targetServerId === baseline.install.payload!.serverId,
+    )!;
+    // Both branches are legal Engine transitions from the same real state.
+    // The quote is never rebuilt from scalar prices or pasted into a later view.
+    const direct = apply(initial, baseline.install);
+    const rezzed = apply(initial, root);
+    expect(rezzed.cardInstances[root.source!]!.rezzed).toBe(true);
+    expect(rezzed.corp.credits).toBe(initial.corp.credits);
+    expect(rezzed.corp.clicks).toBe(initial.corp.clicks);
+    expect(initial.corp.credits - direct.corp.credits).toBe(
+      entry.beforeCredits,
     );
-    expect(selected).toMatchObject({
+
+    const afterInput = inputFor(rezzed);
+    const next = chooseAiAction(afterInput);
+    const install = getLegalActions(rezzed, "corp").find(
+      (action) => action.actionId === next.actionId,
+    )!;
+    expect(install).toMatchObject({
       type: "install_card",
-      payload: { serverId: "hq", placement: "ice" },
+      source: baseline.install.source,
+      expiresAtStateVersion: rezzed.stateVersion,
+      payload: {
+        serverId: baseline.install.payload!.serverId,
+        placement: "ice",
+      },
     });
-    const quotes = addCostQuotes(cp.input);
-    expect(quotes).toHaveLength(1);
-    expect(quotes[0]?.sourceServerId).toBe("hq");
-    Object.assign(cp.input, buildAiDecisionInputDto(cp.input));
-    const after = choose(cp);
-    expect(quotes.map((q) => q.actionId)).toContain(after.actionId);
-    expect(after.reasonCode).toBe("plan_first.corp.defend_servers");
-    expect(after.decisionDebug?.planFirstDecision?.selectedStep).toEqual(
-      before.decisionDebug?.planFirstDecision?.selectedStep,
+    const nextPlan = defensePlan(next, afterInput);
+    const parent = defensePlan(decision, input);
+    expect(nextPlan.rootPlanInstanceId).toBe(parent.rootPlanInstanceId);
+    expect(nextPlan.leafExecutorInstanceId).toBe(parent.leafExecutorInstanceId);
+    expect(nextPlan.priority).toEqual(parent.priority);
+    const installed = apply(rezzed, install);
+    expect(rezzed.corp.credits - installed.corp.credits).toBe(
+      entry.afterCredits,
     );
-    expect(after.decisionDebug?.planFirstDecision?.priority).toEqual(
-      before.decisionDebug?.planFirstDecision?.priority,
+    expect(installed.corp.credits - direct.corp.credits).toBe(
+      entry.beforeCredits - entry.afterCredits,
     );
-    expect(after.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      before.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
-    );
-    expect(after.decisionDebug?.planFirstDecision?.leafExecutorInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
-    );
-    expect(after.decisionDebug?.planFirstDecision?.route).toMatchObject({
-      actionId: after.actionId,
-      stateVersion: cp.input.playerView.stateVersion,
+    expect(installed.corp.clicks).toBe(direct.corp.clicks);
+    expect(installed.cardInstances[install.source!]!.zone).toEqual({
+      side: "corp",
+      zone: "serverIce",
+      serverId: "hq",
     });
-    expect(after.fallbackUsed).toBe(false);
+    expect(validateGameState(direct)).toMatchObject({ ok: true });
+    expect(validateGameState(installed)).toMatchObject({ ok: true });
+    expect(JSON.stringify(getPlayerView(initial, "runner"))).not.toContain(
+      "rootRezIceInstallCostQuoteJson",
+    );
+    const events = installed.eventLog.slice(initial.eventLog.length);
+    expect(
+      JSON.stringify(events.map((event) => event.publicPayload)),
+    ).not.toContain("rootRezIceInstallCostQuoteJson");
+    const replay = replayGameEvents(initial, events);
+    expect(replay.errors).toEqual([]);
+    expect(hashState(replay.state)).toBe(hashState(installed));
   });
 
-  for (const [name, mutate] of [
-    [
-      "another installation destination",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.installs.forEach((i) => {
-          i.targetServerId = "rd";
-        });
+  const invalidQuotes: Array<{
+    name: string;
+    mutate: (
+      quote: CorpRootRezIceInstallCostQuote,
+      selected: LegalAction,
+    ) => void;
+  }> = [
+    {
+      name: "another installation destination",
+      mutate: (quote, selected) => {
+        quote.installs.find(
+          (entry) =>
+            entry.cardInstanceId === selected.source &&
+            entry.targetServerId === "hq",
+        )!.targetServerId = "rd";
       },
-    ],
-    [
-      "ambiguous destination entry",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.installs.push(...structuredClone(q.installs));
-      },
-    ],
-    [
-      "stale state",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.stateVersion--;
-      },
-    ],
-    [
-      "another fort",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.sourceServerId = "rd";
-      },
-    ],
-    [
-      "another installation fort",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.installs.forEach((i) => {
-          i.targetServerId = "rd";
-        });
-      },
-    ],
-    [
-      "duplicate exact installation",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.installs.push(...q.installs.map((i) => ({ ...i })));
-      },
-    ],
-    [
-      "another action",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.actionId += "-stale";
-      },
-    ],
-    [
-      "no saving",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.installs.forEach((i) => {
-          i.afterCredits = i.beforeCredits;
-        });
-      },
-    ],
-    [
-      "wrong original cost",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.installs.forEach((i) => {
-          i.beforeCredits++;
-        });
-      },
-    ],
-    [
-      "no bound ICE",
-      (q: CorpRootRezIceInstallCostQuote) => {
-        q.installs = [];
-      },
-    ],
-  ] as const) {
-    it(`does not authorize preparation with ${name}`, () => {
-      const cp = checkpoint(1, 82),
-        quotes = addCostQuotes(cp.input);
-      for (const q of quotes) {
-        const action = cp.input.legalActions.find(
-          (a) => a.actionId === q.actionId,
+    },
+    {
+      name: "an ambiguous destination entry",
+      mutate: (quote, selected) => {
+        const entry = quote.installs.find(
+          (entry) =>
+            entry.cardInstanceId === selected.source &&
+            entry.targetServerId === "hq",
         )!;
-        mutate(q);
-        action.payload!.rootRezIceInstallCostQuoteJson = JSON.stringify(q);
-      }
-      expect(choose(cp).actionId).toContain("cc.");
+        quote.installs.push({ ...entry, afterCredits: entry.beforeCredits });
+      },
+    },
+    {
+      name: "a stale state",
+      mutate: (quote) => {
+        quote.stateVersion--;
+      },
+    },
+    {
+      name: "another source fort",
+      mutate: (quote) => {
+        quote.sourceServerId = "rd";
+      },
+    },
+    {
+      name: "another source card",
+      mutate: (quote) => {
+        quote.sourceCardInstanceId += "-other";
+      },
+    },
+    {
+      name: "a duplicate exact installation",
+      mutate: (quote, selected) => {
+        quote.installs.push({
+          ...quote.installs.find(
+            (entry) =>
+              entry.cardInstanceId === selected.source &&
+              entry.targetServerId === "hq",
+          )!,
+        });
+      },
+    },
+    {
+      name: "another action",
+      mutate: (quote) => {
+        quote.actionId += "-stale";
+      },
+    },
+    {
+      name: "no saving",
+      mutate: (quote) => {
+        quote.installs.forEach((entry) => {
+          entry.afterCredits = entry.beforeCredits;
+        });
+      },
+    },
+    {
+      name: "the wrong original cost",
+      mutate: (quote) => {
+        quote.installs.forEach((entry) => {
+          entry.beforeCredits++;
+        });
+      },
+    },
+    {
+      name: "no bound ICE",
+      mutate: (quote) => {
+        quote.installs = [];
+      },
+    },
+  ];
+
+  for (const { name, mutate } of invalidQuotes)
+    it(`does not authorize preparation with ${name}`, () => {
+      const state = fixture();
+      const baseline = directInstallation(state);
+      const input = inputFor(state);
+      const hash = hashState(state);
+      // Negative input-contract probe: change only this current Engine quote.
+      changeRootQuote(input, (quote) => mutate(quote, baseline.install));
+      const decision = independentDecision(input);
+      expect(decision.actionId).toBe(baseline.install.actionId);
+      sameAllocation(baseline.decision, decision, input);
+      expect(hashState(state)).toBe(hash);
     });
-  }
+
+  it("does not authorize preparation without the current cost quote", () => {
+    const state = fixture();
+    const baseline = directInstallation(state);
+    const input = withoutRootQuote(inputFor(state));
+    const decision = independentDecision(input);
+    expect(decision.actionId).toBe(baseline.install.actionId);
+    sameAllocation(baseline.decision, decision, input);
+  });
 
   it("rejects malformed quote JSON at its rules-contract boundary", () => {
-    const cp = checkpoint(1, 82),
-      quotes = addCostQuotes(cp.input);
-    cp.input.legalActions.find(
-      (a) => a.actionId === quotes[0]!.actionId,
-    )!.payload!.rootRezIceInstallCostQuoteJson = "{";
-    expect(() => choose(cp)).toThrow("missing_action_semantics");
+    const input = inputFor(fixture());
+    const root = rootAction(input);
+    for (const copy of new Set([
+      ...input.legalActions,
+      ...input.playerView.legalActions,
+    ]))
+      if (copy.actionId === root.actionId)
+        copy.payload!.rootRezIceInstallCostQuoteJson = "{";
+    input.planningStateIdentity = buildPlanningStateIdentity(input);
+    expect(() => independentDecision(input)).toThrow(
+      "missing_action_semantics",
+    );
   });
 
-  it("does not replace the selected ICE with another quoted installation", () => {
-    const cp = checkpoint(38, 154);
-    const original = choose(cp);
-    const selected = cp.input.legalActions.find(
-      (a) => a.actionId === original.actionId,
-    )!;
-    for (const quote of addCostQuotes(cp.input)) {
+  it("does not replace the selected ICE with a different natively quoted installation", () => {
+    const state = fixture();
+    // Supply a second actual ICE before obtaining any view or cost quote. The
+    // remaining offer must be real, rather than an invented positive entry.
+    RealEngineFixtureBuilder.forState(state).withCorpCardInHq(450);
+    const baseline = directInstallation(state);
+    const input = inputFor(state);
+    const quote = changeRootQuote(input, (quote) => {
       quote.installs = quote.installs.filter(
-        (i) => i.cardInstanceId !== selected.source,
+        (entry) => entry.cardInstanceId !== baseline.install.source,
       );
-      cp.input.legalActions.find(
-        (a) => a.actionId === quote.actionId,
-      )!.payload!.rootRezIceInstallCostQuoteJson = JSON.stringify(quote);
-    }
-    expect(choose(cp).actionId).toBe(original.actionId);
+    });
+    expect(quote.installs.length).toBeGreaterThan(0);
+    expect(
+      input.legalActions.some(
+        (action) =>
+          action.type === "install_card" &&
+          quote.installs.some(
+            (entry) =>
+              entry.cardInstanceId === action.source &&
+              entry.targetServerId === action.payload?.serverId,
+          ),
+      ),
+    ).toBe(true);
+    const decision = independentDecision(input);
+    expect(decision.actionId).toBe(baseline.install.actionId);
+    sameAllocation(baseline.decision, decision, input);
   });
 
-  it("does not use a paid rez as the free preparation", () => {
-    const cp = checkpoint(1, 82);
-    const original = choose(cp);
-    for (const quote of addCostQuotes(cp.input)) {
-      cp.input.legalActions.find((a) => a.actionId === quote.actionId)!.costs =
-        [{ credits: 1 }];
-    }
-    expect(choose(cp).actionId).toBe(original.actionId);
+  it("does not use a costed offer as free preparation", () => {
+    const state = fixture();
+    const baseline = directInstallation(state);
+    const input = inputFor(state);
+    const root = rootAction(input);
+    // Deliberate input-contract corruption of the offered cost only. A paid
+    // quote cannot authorize this route even when its installation saving is real.
+    for (const copy of new Set([
+      ...input.legalActions,
+      ...input.playerView.legalActions,
+    ]))
+      if (copy.actionId === root.actionId) copy.costs = [{ credits: 1 }];
+    input.planningStateIdentity = buildPlanningStateIdentity(input);
+    const decision = independentDecision(input);
+    expect(decision.actionId).toBe(baseline.install.actionId);
+    sameAllocation(baseline.decision, decision, input);
+  });
+
+  it("keeps the chosen HQ installation when the real local discount is installed on another fort", () => {
+    // This is a state variant, so place the source before all Engine projection.
+    const state = fixture(10, "rd");
+    const baseline = directInstallation(state);
+    const input = inputFor(state);
+    const quote = readQuote(rootAction(input));
+    expect(quote.sourceServerId).toBe("rd");
+    expect(quote.installs.length).toBeGreaterThan(0);
+    expect(quote.installs.every((entry) => entry.targetServerId === "rd")).toBe(
+      true,
+    );
+    const decision = independentDecision(input);
+    expect(decision.actionId).toBe(baseline.install.actionId);
+    sameAllocation(baseline.decision, decision, input);
   });
 });
+
+function readQuote(action: LegalAction): CorpRootRezIceInstallCostQuote {
+  expect(action.payload?.rootRezIceInstallCostQuoteJson).toBeTypeOf("string");
+  return JSON.parse(String(action.payload!.rootRezIceInstallCostQuoteJson));
+}
+
+function independentDecision(input: ReturnType<typeof inputFor>) {
+  resetResidentPlanPortfolioMemory();
+  return chooseAiAction(input);
+}
+
+function directInstallation(state: GameState) {
+  const input = withoutRootQuote(inputFor(state));
+  const decision = independentDecision(input);
+  const install = input.legalActions.find(
+    (action) => action.actionId === decision.actionId,
+  )!;
+  expect(install).toMatchObject({
+    type: "install_card",
+    payload: { serverId: "hq", placement: "ice" },
+  });
+  defensePlan(decision, input);
+  return { input, decision, install };
+}
+
+function defensePlan(
+  decision: ReturnType<typeof chooseAiAction>,
+  input: AiDecisionInput,
+) {
+  expect(decision.reasonCode).toBe("plan_first.corp.defend_servers");
+  expect(decision.fallbackUsed).toBe(false);
+  expect(decision.timeoutUsed).toBe(false);
+  const plan = decision.decisionDebug!.planFirstDecision!;
+  expect(plan).toBeDefined();
+  expect(
+    plan.portfolio.find((entry) => entry.instanceId === plan.rootPlanInstanceId)
+      ?.moduleId,
+  ).toBe("corp.defend_servers");
+  expect(plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
+  expect(plan.route).toMatchObject({
+    actionId: decision.actionId,
+    stateVersion: input.playerView.stateVersion,
+  });
+  return plan;
+}
+
+function sameAllocation(
+  baseline: ReturnType<typeof chooseAiAction>,
+  decision: ReturnType<typeof chooseAiAction>,
+  input: AiDecisionInput,
+) {
+  const plan = defensePlan(decision, input);
+  const before = baseline.decisionDebug!.planFirstDecision!;
+  expect(plan.rootPlanInstanceId).toBe(before.rootPlanInstanceId);
+  expect(plan.leafExecutorInstanceId).toBe(before.leafExecutorInstanceId);
+  expect(plan.selectedStep).toEqual(before.selectedStep);
+  expect(plan.priority).toEqual(before.priority);
+}

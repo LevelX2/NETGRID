@@ -21,6 +21,7 @@ import type {
   ActivatedCardAbilityImplementation,
   OnPlayCardAbilityImplementation,
 } from "./definition-types";
+import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
 
 export function canResolveOnPlayCardImplementationAbility(
   deps: CardImplementationRuntimeDependencies,
@@ -185,6 +186,11 @@ export function canResolveActivatedCardImplementationAbility(
       return sameFortSubroutineTargets(deps, state, sourceCardId).length > 0;
     if (effect.kind === "double_chosen_ice_strength_until_end_of_turn")
       return ownRezzedIceTargetIds(state).length > 0;
+    if (effect.kind === "add_current_encounter_ice_strength")
+      return (
+        sourceCardId !== undefined &&
+        currentEncounterIceStrengthTarget(state, sourceCardId) !== undefined
+      );
     if (effect.kind === "gain_credits_for_runner_trash_history")
       return (
         state.runnerTurnFlags?.trashedAdvertisementThisTurn === true ||
