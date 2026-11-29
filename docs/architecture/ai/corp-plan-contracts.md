@@ -1548,6 +1548,22 @@ klickende Reparatur oder weiterer Setup ohne eigene typisierte Ressourcenroute
 bleiben `unknown`. Normal erzeugte Supportsignale werden vor der
 Maintenance-Discovery gelesen; ein Schutzsignal bezeugt sich nicht selbst.
 
+Für die geschlossene Kombination aus eigenem Fort-ICE-Installationsrabatt und
+Postpass-ICE-Bewegung bindet die Engine die tatsächlichen aktuellen Angebote.
+Installationsziele besitzen eine positive marginale Ersparnis nach dem normalen
+Kostenowner, einschließlich Nullfloor; Schuld-, Unique-, Platzierungs- und
+Aktionsbeschränkungen bleiben beim normalen LegalAction-Generator. Eine aktive
+Rabattquelle braucht zusätzlich eine bereits zugelassene echte Installation
+des Defense-Owners am selben Fort. Vorbereitungskosten dürfen weder deren
+letzten Credit noch deren letzte Aktion verbrauchen. Postpass-Ziele stammen
+aus demselben aktuellen Fenster-/Zielowner wie das normale Bewegungsangebot;
+ihren Nutzen beurteilt weiterhin `post-pass-ice-move-defense.ts`. Inaktive
+Quellen und künftige Fenster erzeugen keine aktuellen Ziele. Eine bereits
+bezahlte Bewegung bleibt trotz anschließender Wartung ihrer Quelle bestehen.
+Diese aktuellen Fakten kommen vom ursprünglichen Board und den tatsächlichen
+Angeboten; der getrennte bezahlte Zugriffsschutzklon erweitert sie nicht um
+hypothetische Aktionen. Zusätzliche unmodellierte Mechanik bleibt `unknown`.
+
 Fehlt bei einer ausschließlich geschlossenen Tauschfunktion eine aktuelle
 nutzbare Voraussetzung und existiert kein gebundener Setup-Support am Fort,
 darf genau der gegenwärtige Kopf `deferred`/`explicitly_nonproductive` sein.

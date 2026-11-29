@@ -431,6 +431,7 @@ export function buildLegalActions(
     const maintenancePreparation = visibleMaintenancePreparationQuote(
       host.state,
       action,
+      actions,
     );
     if (maintenancePreparation)
       action.corpMaintenancePreparationQuote = maintenancePreparation;

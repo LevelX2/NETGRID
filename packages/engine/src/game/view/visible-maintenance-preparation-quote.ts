@@ -53,6 +53,7 @@ const closed = (
 export function visibleMaintenancePreparationQuote(
   state: GameState,
   action: LegalAction,
+  currentActions: readonly LegalAction[],
 ): CorpMaintenancePreparationQuote | undefined {
   if (
     action.side !== "corp" ||
@@ -179,6 +180,7 @@ export function visibleMaintenancePreparationQuote(
       state,
       targetServerId,
       receiverIds,
+      currentActions,
     );
     frame.currentPreparationExpenses = {
       ...currentCost,
@@ -256,9 +258,10 @@ export function visibleMaintenancePreparationQuote(
   spendCredits(ready, "corp", remainingRezCredits);
   ready.cardInstances[source.instanceId]!.rezzed = true;
   frame.currentReceiverFunctions = maintenanceReceiverFunctions(
-    ready,
+    state,
     targetServerId,
     receiverIds,
+    currentActions,
   );
   frame.currentPreparationExpenses = { ...currentCost, remainingRezCredits };
   if (!maintenanceMatchingAccessUsesNormalCredits(state))
