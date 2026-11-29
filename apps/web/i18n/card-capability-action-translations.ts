@@ -7,12 +7,18 @@ import {
 } from "./action-presentation";
 import type { AppLocale } from "./locale";
 
-type TranslatedCapabilityActionLocale = Exclude<AppLocale, "de">;
 const BBS_PAYOUT_CAPABILITY_ID: CanonicalCapabilityId = 635;
 
 export type CardCapabilityActionTranslationCatalog = Readonly<
   Partial<Record<CanonicalCapabilityId, string>>
 >;
+
+const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  759: "Erhalte 2 Credits",
+  760: "Erhalte 4 Credits und beginne einen Run",
+  781: "Ungerezztes ICE exposen",
+  782: "Bis zu zwei ICE beim Runstart exposen",
+} as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   4:
@@ -99,6 +105,10 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
     "Vapor Ops: spend 1 advancement counter for 1 credit",
   666:
     "Vapor Ops: move an advancement counter",
+  759: "Gain 2 credits",
+  760: "Gain 4 credits and initiate a run",
+  781: "Expose an unrezzed piece of ice",
+  782: "Expose up to two ice at run start",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -189,14 +199,19 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
     "Vapor Ops : dépenser 1 pion Avancement pour 1 crédit",
   666:
     "Vapor Ops : déplacer un pion Avancement",
+  759: "Gagner 2 crédits",
+  760: "Gagner 4 crédits et lancer un piratage",
+  781: "Exposer une glace non activée",
+  782: "Exposer jusqu’à deux glaces au début du piratage",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<
   Record<
-    TranslatedCapabilityActionLocale,
+    AppLocale,
     CardCapabilityActionTranslationCatalog
   >
 > = {
+  de: DE_CARD_CAPABILITY_ACTION_TRANSLATIONS,
   en: EN_CARD_CAPABILITY_ACTION_TRANSLATIONS,
   fr: FR_CARD_CAPABILITY_ACTION_TRANSLATIONS,
 };
@@ -242,7 +257,7 @@ export function localizedCardCapabilityActionLabel(
       credits: actionPresentationNoun(locale, "credit", count),
     });
   }
-  return capabilityId && locale !== "de"
+  return capabilityId
     ? (CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][capabilityId] ??
         null)
     : null;

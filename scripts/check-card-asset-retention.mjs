@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { AGENDA_FRAME_ID, WIDTH, HEIGHT } from "./lib/agenda-card-renderer.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const skinRoot = path.join(root, "data", "card-assets", "localized", "de");
@@ -18,8 +19,20 @@ if (manifest.sourceRegistry !== "@netgrid/catalog#createRuntimeCardsById") {
   );
 }
 
+if (
+  manifest.cards?.length !== 33 ||
+  manifest.status !== "complete_originalset_agendas_display_only"
+)
+  findings.push("Erwartet werden alle 33 fertig gesetzten Originalset-Agenden");
+
 for (const card of manifest.cards ?? []) {
-  if (!Number.isSafeInteger(card.cardId) || card.cardId <= 0 || cardIds.has(card.cardId))
+  if (card.frameId !== AGENDA_FRAME_ID)
+    findings.push(`${card.cardId}: falscher Agenda-Rahmen ${card.frameId}`);
+  if (
+    !Number.isSafeInteger(card.cardId) ||
+    card.cardId <= 0 ||
+    cardIds.has(card.cardId)
+  )
     findings.push(`${card.cardId}: ungueltige oder doppelte Definitions-ID`);
   cardIds.add(card.cardId);
   if (typeof card.printingId !== "string" || card.printingId.length === 0) {
@@ -47,6 +60,17 @@ for (const card of manifest.cards ?? []) {
   }
   if (!existsSync(path.join(skinRoot, card.rendered.full))) {
     findings.push(`${card.cardId}: Full-PNG fehlt`);
+  } else {
+    const png = readFileSync(path.join(skinRoot, card.rendered.full));
+    if (
+      png.length < 24 ||
+      png.readUInt32BE(0) !== 0x89504e47 ||
+      png.readUInt32BE(16) !== WIDTH ||
+      png.readUInt32BE(20) !== HEIGHT
+    )
+      findings.push(
+        `${card.cardId}: Full-PNG muss ${WIDTH} × ${HEIGHT} px haben`,
+      );
   }
   if (card.art !== `art/${card.printingId}.png`)
     findings.push(

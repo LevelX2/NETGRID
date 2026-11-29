@@ -13,7 +13,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[1], [T]: Avoid receiving a tag. Hidden resources are installed face down, but are put into the trash face up.",
+      "[1], [T]: Avoid receiving a tag. Hidden resources are installed face down, but are put into the heap face up.",
   },
   rules: {
     schemaVersion: "card-rules-v1",

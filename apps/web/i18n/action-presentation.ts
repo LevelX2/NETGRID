@@ -546,7 +546,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceApplySelection: "Auswahl übernehmen",
   choiceFreeMemory: "MU freimachen",
   choiceTrashProgramsFirst: "Programme vorher trashen?",
-  choiceInstallWithoutTrash: "Ohne Trash installieren",
+  choiceInstallWithoutTrash: "Ohne Trashen installieren",
   choiceDoNotInstall: "Nicht installieren",
   choiceKeepHand: "Hand behalten",
   choiceMulligan: "Mulligan nehmen",
@@ -737,7 +737,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceEnforceSpendCapWithCard: "{card}: Ansage erzwingen",
   choiceRezAndEnforceSpendCapWithCard: "{card} rezzen und Ansage erzwingen",
   choiceReceiveTag: "Tag erhalten",
-  choiceAllowTrash: "Trash zulassen",
+  choiceAllowTrash: "Trashen zulassen",
   choiceDoNotIncrease: "Schaden nicht erhöhen",
   choiceAllowPrevention: "Prevention wirken lassen",
   choiceCancelPrevention: "1 Agenda-Punkt zahlen und Prevention canceln",
@@ -769,7 +769,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptDelayedInstallDestination:
     "The Shell Traders : choisir où installer le programme",
   choiceInstallInMemory:
-    "Installer en mémoire (détruire des programmes si nécessaire)",
+    "Installer en mémoire (effacer des programmes si nécessaire)",
   choiceInstallOnHost: "Installer sur {card}",
   choiceInstallIceAtServer: "Installer dans {server}",
   choiceInstallLocationArchives: "les Archives",
@@ -805,12 +805,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionSelectInstallServer: "Cibler {server}",
   actionCreateRemote: "Créer un serveur distant",
   actionInstallNormal: "Installer normalement",
-  actionInstallWithProgramTrash: "Installer avec remplacement de programme",
+  actionInstallWithProgramTrash: "Effacer des programmes et installer",
   actionPlay: "Jouer",
   actionAdvance: "Avancer",
   actionScore: "Valider",
   actionRez: "Activer",
-  actionTrash: "Détruire",
+  actionTrash: "Effacer",
   actionSteal: "Voler",
   actionSearchProgram: "Chercher un programme",
   actionGeneric: "Utiliser l'action",
@@ -820,7 +820,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionAdvanceNamedCard: "Avancer {card}",
   actionScoreCard: "Valider {card}",
   actionRezCard: "Activer {card}",
-  actionTrashCard: "Détruire {card}",
+  actionTrashCard: "Effacer {card}",
   actionStealCard: "Voler {card}",
   actionRemoveTag: "Retirer un tag",
   actionPurgeVirusCounters: "Purger les pions Virus",
@@ -868,7 +868,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   groupRez: "Activation",
   groupEncounter: "Rencontre",
   groupAccess: "Accès",
-  groupTrash: "Destruction",
+  groupTrash: "Effacement",
   groupTagsResources: "Tags/ressources",
   groupVirusCounters: "Pions Virus",
   groupTurn: "Tour",
@@ -928,8 +928,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceApplyWithoutSelection: "Appliquer sans sélection",
   choiceApplySelection: "Appliquer la sélection",
   choiceFreeMemory: "Libérer des UM",
-  choiceTrashProgramsFirst: "Détruire des programmes d'abord ?",
-  choiceInstallWithoutTrash: "Installer sans destruction",
+  choiceTrashProgramsFirst: "Effacer des programmes d'abord ?",
+  choiceInstallWithoutTrash: "Installer sans effacement",
   choiceDoNotInstall: "Ne pas installer",
   choiceKeepHand: "Garder la main",
   choiceMulligan: "Faire un mulligan",
@@ -941,10 +941,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePreventDamageMaintenance:
     "{card} : payer {credits} {creditUnit} et entrer en maintenance pour prévenir {amount} dégâts",
   choiceAvoidTagTrashDraw:
-    "{card} : détruire pour éviter 1 tag, puis piocher {draw} cartes",
+    "{card} : effacer pour éviter 1 tag, puis piocher {draw} cartes",
 
   choiceCorpHandArchiveRecovery:
-    "Payer 1 crédit et mettre la source en maintenance : reprendre la carte détruite en QG",
+    "Payer 1 crédit et mettre la source en maintenance : reprendre la carte effacée en QG",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
   choicePromptCorpHandArchiveBottom:
@@ -952,7 +952,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpHandArchiveHq:
     "Choisir les cartes du QG dans l’ordre à mettre sous R&D ; ne rien choisir pour passer",
   choicePromptCorpHandArchiveRecovery:
-    "Reprendre cette carte détruite en QG pour 1 crédit et la maintenance de la source ?",
+    "Reprendre cette carte effacée en QG pour 1 crédit et la maintenance de la source ?",
 
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",
@@ -973,7 +973,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTaxRez:
     "Activer City Surveillance juste avant de piocher ?",
   choicePromptAccessAbility: "Résoudre la capacité d'accès",
-  choicePromptAardvarkRez: "Activer Aardvark et détruire Worm ?",
+  choicePromptAardvarkRez: "Activer Aardvark et effacer Worm ?",
   choicePromptAdvancementMove: "Déplacer des pions Avancement",
   choicePromptAdvancementPlacement: "Placer des pions Avancement",
   choicePromptBlackIceOrBadPublicity:
@@ -1019,10 +1019,10 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Playful AI : choisir comment répartir le résultat du dé",
   choicePromptRdCut: "Placer des cartes sous R&D avant l'accès",
   choicePromptResourceTrashForCredits:
-    "Détruire une autre carte installée pour prendre 2 crédits ?",
+    "Effacer une autre carte installée pour prendre 2 crédits ?",
   choicePromptReviewCard: "Examiner la carte",
   choicePromptReviewInstalledCorpCards: "Examiner les cartes Corpo installées",
-  choicePromptRezOrTrashIce: "Activer ou détruire la glace sélectionnée ?",
+  choicePromptRezOrTrashIce: "Activer ou effacer la glace sélectionnée ?",
   choicePromptRunBitSpend: "Annoncer la dépense de bits de piratage",
   choicePromptSatelliteMonitors:
     "Résoudre la série de dés de Satellite Monitors ?",
@@ -1044,7 +1044,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
-  choiceFailTraceWithCard: "{card} : détruire pour terminer la traque par un échec",
+  choiceFailTraceWithCard: "{card} : effacer pour terminer la traque par un échec",
   choicePromptTraceCorpPayment:
     "Choisir les sources de paiement pour l'enchère de traque",
   choicePromptTracePostBidLink:
@@ -1057,7 +1057,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRezCardForCredits: "Activer {card} pour {amount} {credits}",
   choicePayCredits: "Payer {amount} {credits}",
   choiceUseAbility: "Utiliser la capacité",
-  choiceUseAbilityAndTrashSource: "Utiliser la capacité et détruire la source",
+  choiceUseAbilityAndTrashSource: "Utiliser la capacité et effacer la source",
   choiceUseAbilityAndTapSource: "Utiliser la capacité et engager la source",
   choiceDrawAdditionalCard: "Piocher une carte supplémentaire",
   choiceDoNotReplace: "Ne pas remplacer",
@@ -1079,7 +1079,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceReorderIceWithCard: "{card} : réorganiser les glaces",
   choiceTakeCreditsSetAsideDice:
     "Prendre {creditsTaken} {credits} ; mettre de côté {dice} {diceLabel}",
-  choiceTrashCard: "Détruire {card}",
+  choiceTrashCard: "Effacer {card}",
   choiceLeaveInHeap: "Laisser dans le Tas",
   choicePayOneReturnToGrip: "Payer 1 crédit et reprendre dans la main",
   choiceReceiveVirusCounter: "Recevoir le pion Virus",
@@ -1110,7 +1110,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePreventDamageWithCard: "{card} : prévenir {amount} dégâts",
   choicePreventTagsWithCard: "{card} : éviter {amount} {tags}",
   choicePreventTrashWithCard:
-    "{card} : empêcher {amount} effet(s) de destruction",
+    "{card} : empêcher {amount} effet(s) d’effacement",
   choiceIncreaseDamageWithCard: "{card} : augmenter les dégâts de {amount}",
   choiceDoNotPrevent: "Ne pas prévenir",
   choiceAllowMeatDamage:
@@ -1132,7 +1132,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceRezAndEnforceSpendCapWithCard:
     "Activer {card} et imposer la déclaration de dépense",
   choiceReceiveTag: "Prendre le tag",
-  choiceAllowTrash: "Autoriser la destruction",
+  choiceAllowTrash: "Autoriser l’effacement",
   choiceDoNotIncrease: "Ne pas augmenter les dégâts",
   choiceAllowPrevention: "Laisser agir la prévention",
   choiceCancelPrevention: "Payer 1 point d'agenda et annuler la prévention",

@@ -149,11 +149,21 @@ describe.each(Object.keys(locales) as Locale[])(
       expect(render(67, locale)[0]!.title).not.toBe(redirected.title);
     });
 
-    it("reports performed draws even when the planned draw count is larger", () => {
-      const item = render(257, locale)[0]!;
-      expect(item.title).toContain("1");
-      expect(item.title).not.toContain("5");
-    });
+    it.each([1, 3])(
+      "reports %i performed draws when five were planned",
+      (amount) => {
+        const row = corpus.cases.find((entry) => entry.id === 257)!;
+        const item = render(257, locale, {
+          drawnCount: amount,
+          resolvedEffects: row.payload.resolvedEffects!.map((effect) => ({
+            ...effect,
+            amount,
+          })),
+        })[0]!;
+        expect(item.title).toContain(String(amount));
+        expect(item.title).not.toContain("5");
+      },
+    );
 
     it("names cards from the public outcome even without a catalog entry", () => {
       for (const [id, title] of [

@@ -1,6 +1,6 @@
 # Präsentation an Engine- und Servergrenzen
 
-Stand: 2026-09-13. Klassifikation des verbleibenden Präsentationsvertrags,
+Stand: 2026-11-29. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.
 
 | Familie | Erzeuger und Consumer | Einordnung und Entscheidung |
@@ -55,9 +55,9 @@ Verdeckte Runner-Kartenidentitäten werden dabei nicht veröffentlicht.
 
 ## Gates und begrenzte Nacharbeit
 
-`check:i18n` prüft 2444 gleiche Message-Keys in drei Sprachen und 68
-kontrollierte Oberflächen: JSX-Literale, ausgewählte sichtbare Attribute,
-unmittelbare `setNotice`-Literale sowie jetzt die gemeinsame Issue-Darstellung
+`check:i18n` prüft gleiche Message-Keys in drei Sprachen und die im Gate
+inventarisierten Oberflächen: JSX-Literale, ausgewählte sichtbare Attribute,
+unmittelbare `setNotice`-Literale sowie die gemeinsame Issue-Darstellung
 in Decksummary und lokalem Matchstart. Eine vollständige dynamische
 Datenflussanalyse ist das nicht. Neue Nutzerflächen benötigen weiterhin
 einen geprüften Producer-/Consumer-Vertrag.
@@ -117,6 +117,10 @@ darauffolgende Auflösungseintrag nennt die tatsächlich gezahlten und
 verlorenen Credits aus den beiden öffentlichen Ergebnisfeldern.
 Geplante Mengen sind kein Ergebnis: Bei unterbrochenem Kartenziehen zählt
 `resolvedEffects[].amount`, nicht die ursprünglich geplante `drawCardsAmount`.
+Diese Bindung gilt für den lokalisierten und den deutschen Standardformatter.
+Die Regression erhält bei fünf geplanten Karten die tatsächlich ausgeführten
+Einzelschritte mit einer oder drei Karten; spätere Ziehschritte werden durch
+ihre eigenen öffentlichen Ereignisse beschrieben.
 Eine gespielte Karte mit Stack-Suche nennt beim Suchbeginn die öffentliche
 Quellenkarte und das Ausspielen. Erst die anschließende `resolve_choice`
 meldet die tatsächlich gewählte Kartenanzahl und das erfolgte Mischen.

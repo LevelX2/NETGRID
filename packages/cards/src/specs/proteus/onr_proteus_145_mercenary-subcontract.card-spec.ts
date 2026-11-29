@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[4], [T]: Trash, at no cost, one or more cards that you are currently accessing, even if those cards cannot normally be trashed. Hidden resources are installed face down, but are put into the trash face up.",
+      "[4], [T]: Trash, at no cost, one or more cards that you are currently accessing, even if those cards cannot normally be trashed. Hidden resources are installed face down, but are put into the heap face up.",
   },
   rules: {
     schemaVersion: "card-rules-v1",

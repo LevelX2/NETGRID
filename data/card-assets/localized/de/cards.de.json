@@ -1,9 +1,8 @@
 {
   "schemaVersion": "localized-card-skin-v1",
   "locale": "de",
-  "skinId": "de-project-frame-v1-originalset-agendas",
-  "status": "draft_complete_originalset_agendas_display_only",
-  "generatedAt": "2026-05-24",
+  "skinId": "de-originalset-agendas",
+  "status": "complete_originalset_agendas_display_only",
   "sourceSetId": "originalset-v1",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "scope": {
@@ -18,7 +17,7 @@
     "cardId bleibt die Regelidentität; Bilddateien und Bildauflösung verwenden printingId.",
     "Diese Skin-Schicht ist keine Regelautorität und ändert keine LegalActions, Replay-, StateHash-, KI- oder Decklegalitätsdaten.",
     "sourceText ist Originaltext für Nachvollziehbarkeit; lokalisiert gerendert werden nur localizedTitle, localizedProjectClass und localizedRules.",
-    "Projektklassen sind strukturiert als sourceProjectClasses und sichtbar als localizedProjectClass hinterlegt."
+    "Agenda-Untertypen sind strukturiert als sourceProjectClasses und sichtbar als localizedProjectClass hinterlegt."
   ],
   "cards": [
     {
@@ -169,10 +168,7 @@
         {
           "type": "paragraph",
           "segments": [
-            {
-              "type": "text",
-              "text": "Alles schwarze ICE hat +2 Stärke."
-            }
+            { "type": "text", "text": "Alles schwarze ICE hat +2 Stärke." }
           ]
         }
       ],
@@ -232,9 +228,7 @@
         ]
       },
       "art": "art/onr_v1_192_corporate-boon.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_192_corporate-boon.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_192_corporate-boon.png" }
     },
     {
       "cardId": 405,
@@ -275,9 +269,7 @@
         ]
       },
       "art": "art/onr_v1_193_corporate-coup.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_193_corporate-coup.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_193_corporate-coup.png" }
     },
     {
       "cardId": 406,
@@ -361,9 +353,7 @@
         ]
       },
       "art": "art/onr_v1_195_corporate-retreat.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_195_corporate-retreat.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_195_corporate-retreat.png" }
     },
     {
       "cardId": 408,
@@ -404,9 +394,7 @@
         ]
       },
       "art": "art/onr_v1_196_corporate-war.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_196_corporate-war.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_196_corporate-war.png" }
     },
     {
       "cardId": 409,
@@ -705,9 +693,7 @@
         ]
       },
       "art": "art/onr_v1_203_hostile-takeover.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_203_hostile-takeover.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_203_hostile-takeover.png" }
     },
     {
       "cardId": 416,
@@ -748,9 +734,7 @@
         ]
       },
       "art": "art/onr_v1_204_ice-transmutation.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_204_ice-transmutation.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_204_ice-transmutation.png" }
     },
     {
       "cardId": 417,
@@ -771,10 +755,7 @@
         {
           "type": "paragraph",
           "segments": [
-            {
-              "type": "text",
-              "text": "Dein Handlimit ist um 2 erhöht."
-            }
+            { "type": "text", "text": "Dein Handlimit ist um 2 erhöht." }
           ]
         }
       ],
@@ -814,10 +795,7 @@
         {
           "type": "paragraph",
           "segments": [
-            {
-              "type": "text",
-              "text": "2 Aktionen: Erhalte 3 Credits."
-            }
+            { "type": "text", "text": "2 Aktionen: Erhalte 3 Credits." }
           ]
         }
       ],
@@ -834,9 +812,7 @@
         ]
       },
       "art": "art/onr_v1_206_marine-arcology.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_206_marine-arcology.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_206_marine-arcology.png" }
     },
     {
       "cardId": 419,
@@ -920,9 +896,7 @@
         ]
       },
       "art": "art/onr_v1_208_on-call-solo-team.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_208_on-call-solo-team.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_208_on-call-solo-team.png" }
     },
     {
       "cardId": 421,
@@ -963,9 +937,7 @@
         ]
       },
       "art": "art/onr_v1_209_political-coup.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_209_political-coup.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_209_political-coup.png" }
     },
     {
       "cardId": 422,
@@ -986,10 +958,7 @@
         {
           "type": "paragraph",
           "segments": [
-            {
-              "type": "text",
-              "text": "1 Aktion: Erhalte 3 Credits."
-            }
+            { "type": "text", "text": "1 Aktion: Erhalte 3 Credits." }
           ]
         }
       ],
@@ -1006,9 +975,7 @@
         ]
       },
       "art": "art/onr_v1_210_political-overthrow.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_210_political-overthrow.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_210_political-overthrow.png" }
     },
     {
       "cardId": 423,
@@ -1178,9 +1145,7 @@
         ]
       },
       "art": "art/onr_v1_214_project-babylon.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_214_project-babylon.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_214_project-babylon.png" }
     },
     {
       "cardId": 427,
@@ -1264,42 +1229,35 @@
         ]
       },
       "art": "art/onr_v1_216_security-purge.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_216_security-purge.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_216_security-purge.png" }
     },
     {
       "cardId": 429,
       "printingId": "onr_v1_217_strike-force-kali",
       "sourceTitle": "Strike Force Kali",
       "localizedTitle": "Einsatzgruppe Kali",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "asset",
       "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Projekt - Anlage",
+      "localizedProjectClass": "Agenda – Anlage",
       "advancementRequirement": 6,
       "projectPoints": 3,
-      "sourceText": "[A]: Do 2 meat damage. Use this ability only if Runner is tagged.",
+      "sourceText": "A: Do 2 meat damage. Use this ability only if Runner is tagged.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
               "type": "text",
-              "text": "Verursache 2 Fleischschaden. Nur wenn der Runner markiert ist."
+              "text": "1 Aktion: Verursache beim Runner 2 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat."
             }
           ]
         }
       ],
-      "localizedRulesText": "1 Aktion Verursache 2 Fleischschaden. Nur wenn der Runner markiert ist.",
+      "localizedRulesText": "1 Aktion: Verursache beim Runner 2 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat.",
       "artPrompt": "Cyberpunk strike force Kali, elite corporate tactical squad with crimson network targeting and no insignia text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1312,22 +1270,20 @@
         ]
       },
       "art": "art/onr_v1_217_strike-force-kali.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_217_strike-force-kali.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_217_strike-force-kali.png" }
     },
     {
       "cardId": 430,
       "printingId": "onr_v1_218_subsidiary-branch",
       "sourceTitle": "Subsidiary Branch",
-      "localizedTitle": "Tochterfiliale",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Zweigniederlassung",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 6,
       "projectPoints": 1,
       "sourceText": "Gain an action during each of your turns.",
@@ -1337,12 +1293,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Erhalte in jedem deiner Züge 1 zusätzliche Aktion."
+              "text": "Du erhältst in jedem deiner Züge 1 zusätzliche Aktion."
             }
           ]
         }
       ],
-      "localizedRulesText": "Erhalte in jedem deiner Züge 1 zusätzliche Aktion.",
+      "localizedRulesText": "Du erhältst in jedem deiner Züge 1 zusätzliche Aktion.",
       "artPrompt": "Corporate subsidiary branch office expanding through a city network, modular tower nodes and workflow channels, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1355,55 +1311,35 @@
         ]
       },
       "art": "art/onr_v1_218_subsidiary-branch.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_218_subsidiary-branch.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_218_subsidiary-branch.png" }
     },
     {
       "cardId": 431,
       "printingId": "onr_v1_219_superior-net-barriers",
       "sourceTitle": "Superior Net Barriers",
       "localizedTitle": "Überlegene Netzbarrieren",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "research",
       "sourceProjectClasses": ["research"],
       "sourceSubtypes": ["research"],
-      "localizedProjectClass": "Projekt - Forschung",
+      "localizedProjectClass": "Agenda – Forschung",
       "advancementRequirement": 6,
       "projectPoints": 3,
-      "sourceText": "All walls have +1 strength. When you score Superior Net Barriers, reveal as many walls as you wish. Then, gain 1 for each revealed or rezzed wall.",
+      "sourceText": "All walls have +1 strength. When you score Superior Net Barriers, reveal as many walls as you wish. Then, gain [1] for each revealed or rezzed wall.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
               "type": "text",
-              "text": "Alle Barriere-ICE haben +1 Stärke."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "text",
-              "text": "Zeige beliebig viele Barriere-ICE; erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": " je gezeigtem oder aktiviertem Barriere-ICE."
+              "text": "Alle Walls haben +1 Stärke.\n\nWenn du Überlegene Netzbarrieren wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall."
             }
           ]
         }
       ],
-      "localizedRulesText": "Alle Barriere-ICE haben +1 Stärke.\nZeige beliebig viele Barriere-ICE; erhalte 1 Gridmark je gezeigtem oder aktiviertem Barriere-ICE.",
+      "localizedRulesText": "Alle Walls haben +1 Stärke.\n\nWenn du Überlegene Netzbarrieren wertest, darfst du beliebig viele installierte Walls aufdecken. Erhalte dann 1 Credit für jede aufgedeckte oder gerezzte Wall.",
       "artPrompt": "Superior cyberpunk net barriers, layered luminous wall ICE plates protecting a corporate server horizon, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -1439,10 +1375,7 @@
         {
           "type": "paragraph",
           "segments": [
-            {
-              "type": "text",
-              "text": "Keine zusätzliche Fähigkeit."
-            }
+            { "type": "text", "text": "Keine zusätzliche Fähigkeit." }
           ]
         }
       ],
@@ -1459,9 +1392,7 @@
         ]
       },
       "art": "art/onr_v1_220_tycho-extension.png",
-      "rendered": {
-        "full": "rendered/full/onr_v1_220_tycho-extension.png"
-      }
+      "rendered": { "full": "rendered/full/onr_v1_220_tycho-extension.png" }
     }
   ]
 }

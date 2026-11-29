@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Whenever one or more installed programs are being sent to the trash at the same time, you may instead choose to put any or all of the programs on top of Microtech Backup Drive in any order you choose. If Backup Drive is removed from play, trash any cards on it.\nA: Bring the top card on Backup Drive into your hand.",
+      "Whenever one or more installed programs are being sent to the heap at the same time, you may instead choose to put any or all of the programs on top of Microtech Backup Drive in any order you choose. If Backup Drive is removed from play, trash any cards on it.\nA: Bring the top card on Backup Drive into your hand.",
     capabilityText: [
       {
         capabilityKey: capabilityKey(

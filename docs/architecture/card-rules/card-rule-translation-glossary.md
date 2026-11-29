@@ -1,11 +1,11 @@
 # Glossar für lokalisierte Kartenregeltexte
 
-Stand: 21.08.2026  
-Status: verbindlich für bestätigte deutsche und französische Tooltip-Regeltexte
+Stand: 29.11.2026  
+Status: verbindlich für Kartenregeltexte, Aktionslabels und Oberfläche in DE/EN/FR
 
 ## Zweck
 
-Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-Quelle in deutschen und französischen Tooltip-Texten stabil. Es ist eine reine Anzeigekonvention und keine Regelautorität.
+Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-Quelle, ihrer Übersetzungen und der Oberfläche stabil. Es ist eine reine Anzeigekonvention und keine Regelautorität.
 
 ## Stil
 
@@ -37,7 +37,8 @@ Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-
 | break a subroutine   | eine Subroutine brechen     | neutraliser une routine    |
 | rez / rezzed         | rezzen / gerezzt            | rezzer / rezzé             |
 | derez / derezzed     | derezzen / derezzt          | dérezzer / dérezzé         |
-| trash (verb)         | trashen                     | mettre à la casse          |
+| trash (verb)         | trashen                     | effacer                    |
+| trash cost           | Trashkosten                 | coût d’effacement          |
 | discard from hand    | aus der Hand abwerfen       | défausser depuis la main   |
 | remove from the game | aus dem Spiel entfernen     | retirer de la partie       |
 | bit / bits           | Credit / Credits            | crédit / crédits           |
@@ -54,6 +55,7 @@ Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-
 | turn                 | Zug                         | tour                       |
 | hand                 | Hand                        | main                       |
 | stack                | Stack                       | pile                       |
+| heap                 | Heap                        | tas                        |
 | Archives             | Archive                     | Archives                   |
 | HQ                   | HQ                          | HQ                         |
 | R&D                  | R&D                         | R&D                        |
@@ -72,6 +74,57 @@ Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-
 - `may`, `must`, `cannot` und `only` behalten ihre Verbindlichkeit.
 - Zeitpunkte wie `at the start`, `after`, `when`, `whenever`, `until end of turn` und `during` bleiben explizit erhalten.
 - Singular, Plural, Zielseite und Besitzerbezug werden pro Karte gegen die englische Quelle geprüft.
+
+## Runner-Ablage und Trash: aktueller Begriffsstand
+
+### Herkunft und Bedeutung
+
+Das originale Netrunner von 1996 verwendet `trash` sowohl für die Handlung als
+auch für den Runner-Ablagestapel. Das steht ausdrücklich in den
+[Originalregeln, Quick Definitions](https://www.arasaka.de/content/introduction/playingrules/playingrules.html).
+Die heutige englische Terminologie nennt die Zone `heap` und die Handlung
+weiterhin `trash`; die Korp-Ablage heißt `Archives`. Siehe
+[NSG-Regeln, 1.19 und 4.4](https://rules.nullsignal.games/?r=subsec_heap).
+Diese Quellen erklären die Wortwahl; sie führen keine zusätzliche
+Regelautorität oder Mechanikänderung in NETGRID ein.
+
+### Verbindliche Anzeige
+
+| Bedeutung | Deutsch | Englisch | Französisch |
+| --- | --- | --- | --- |
+| Runner-Ablagestapel | Heap | heap | tas |
+| Korp-Ablagestapel | Archive | Archives | Archives |
+| Trash-Handlung | trashen | trash | effacer |
+| gedruckte Trashkosten | Trashkosten | trash cost | coût d’effacement |
+| aus der Hand abwerfen | abwerfen | discard | défausser |
+| aus dem Spiel entfernen | aus dem Spiel entfernen | remove from the game | retirer de la partie |
+
+Die Oberflächenkataloge `apps/web/messages/{de,en,fr}.json`, die
+Aktionspräsentation, die englischen CardSpec-Texte und die bestätigten
+DE-/FR-Übersetzungen verwenden diese Belegung. Eigenständige Zonenlabels
+beginnen mit einem Großbuchstaben: `Heap` beziehungsweise `Tas`.
+Französisch `effacer`, `tas` und `coût d’effacement` folgen den
+[französischen FFG-Spielunterlagen, FAQ 4.0](https://cdn.1j1ju.com/medias/79/2c/36-android-netrunner-faq.pdf).
+
+Eine Änderung erfolgt an der verantwortlichen Textquelle. Eigene
+Wartungsfenster-Kartenbilder werden daraus neu gerendert und mit ihrem
+aktuellen Inhalts-Hash im Bildmanifest gebunden. Historische Originalquellen
+unter `docs/source/` und importierte Originalbilder behalten ihre originale
+Wortwahl. Die Anzeige verwendet keine nachgelagerten Regex-Ersetzungen.
+Technische IDs und ausführbare Mechanik bleiben sprachneutral.
+
+Oberflächen-, Karten- und Tooltip-Sprache sind unabhängig. Ein Wechsel der
+Oberfläche ändert die beiden Kartenpräferenzen nicht. Fehlende Sprachfassungen
+zeigen gemäß Produktvertrag Englisch. Der vollständige Auswahlvertrag steht
+in [Übersetzbare Oberfläche](../localization/translatable-ui.md#karten--und-tooltip-sprache).
+
+`apps/web/i18n/trash-terminology.test.ts` prüft die Produkttexte aller vier Sets,
+Zonennamen, Aktionslabels und Kostenanzeigen in DE/EN/FR. Die Regression
+unterscheidet ausdrücklich Trashen der Hand (Boostergang Connections),
+Abwerfen aus HQ (Get Ready to Rumble), Entfernen aus dem Spiel (MIT West Tier
+und Nachbild) und Brechen von Subroutinen (Superglue). Die bestehenden
+Übersetzungsgates prüfen ergänzend alle 582 Einträge je Sprache auf
+Abdeckung, Zahlen, Regelmarker und Kartennamen.
 
 ## Format
 

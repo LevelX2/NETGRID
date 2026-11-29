@@ -21,35 +21,29 @@ unter `rendered/full/` sind vorhanden. Die ursprünglichen Entwürfe stammen
 vom 24.05.2026. Der Bestand ist über
 `apps/web/app/card-image-manifest.ts` in die deutsche Kartensprache eingebunden.
 
-Im gemeinsamen Rahmen sind **dreißig Originalset-Agenden** neu gesetzt:
-Definitions-IDs 400–428 und 432. Der
+Alle **33 Originalset-Agenden** sind im gemeinsamen Wartungsfenster-Rahmen
+neu gesetzt, Definitions-IDs 400–432. Der
 [Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt die
 vollständige Tabelle aus Originaltiteln, deutschen Namen und gedruckten Werten.
-Sie verwenden unveränderte eigene Illustrationen
-und den gemeinsamen Wartungsfenster-Agenda-Rahmen mit breiter kobaltblauer
+Sie verwenden unveränderte eigene Illustrationen und die breite kobaltblaue
 Einfassung um ein opakes helles Textfenster. Die vollständigen deutschen
 Namen und Regeln stammen aus `text.localizations.de` der jeweiligen CardSpec.
 Entwicklungsbedarf und Punkte entsprechen den Originalkarten. Setidentität
-und Printing bleiben Originalset. Die dreißig Bilder haben 756 × 1056 px.
+und Printing bleiben Originalset. Alle Bilder haben 756 × 1056 px.
 
-Die übrigen drei Bildtexte bleiben redaktionelle Entwürfe im älteren eigenen
-`project-frame-v1` mit 1488 × 2079 px. Sie sind teilweise verkürzt und
-verwenden ältere Begriffe wie „Gridmark“, „aktivieren“ und „Projekt“.
-Davon getrennt enthält
-`apps/web/i18n/card-rule-translations/originalset-v1.de.json` 374 deutsche
-Regeltexteinträge für das Originalset; dieser Katalog enthält keine deutschen
-Kartentitel und keine Kartenbilder.
+Der Tooltipkatalog
+`apps/web/i18n/card-rule-translations/originalset-v1.de.json` enthält für diese
+33 Karten exakt denselben deutschen Regeltext wie die CardSpecs und das
+Bildmanifest. Insgesamt führt er 374 deutsche Originalset-Regeltexte, keine
+Kartentitel oder Bilder. Der alte Agenda-Rahmen mit redaktionellen Drafttexten
+und sein Renderpfad sind entfernt.
 
-Für eine spätere Neuauflage mit der Optik von Wartungsfenster sind die
-separaten Illustrationen wiederverwendbares Ausgangsmaterial. Die aktuelle
-Familie aus zehn Typrahmen liegt in
+Die Familie aus zehn Typrahmen liegt in
 `docs/ui-designsets/maintenance-window/frames.mjs`; der zugehörige Vollkarten-
 Renderer ist `tools/set-design-studio/scripts/render-type-card-previews.mjs`.
 `scripts/lib/card-face-layout.mjs` misst den vollständigen Text für Studio
-und Agenda-Kartenbilder gemeinsam. Weitere Tranchen prüfen Titel,
-vollständige Regelbedeutung, aktuelle Begriffe und Motivzuschnitt je Karte.
-Der [Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt
-die dreißig Fassungen und die gezielten Generierungs- und Renderkommandos.
+und Agenda-Kartenbilder gemeinsam. Der Asset-Einstieg führt die gezielten
+Generierungs- und Renderkommandos.
 
 ## Vollkarten und Renderprozess
 
@@ -74,36 +68,13 @@ lokale Review-Derivate und werden nicht versioniert.
 
 Einzelne Karten können ohne einen vollständigen Binär-Rewrite mit
 `node scripts/render-localized-card-assets.mjs --card <cardId>` regeneriert
-werden. `frameId` bindet die jeweilige Rahmenfamilie; unbekannte Rahmen oder
-fehlende kanonische deutsche Texte der neuen Fassungen brechen den Renderpfad ab.
+werden. `frameId: maintenance-window-agenda-v1` bindet den gemeinsamen Rahmen.
+Der Generator bezieht deutsche Namen, Texte und Zahlen aus dem Katalog und
+erhält die vorhandenen Illustrationsbindungen samt Herkunft aus dem Manifest.
+Fehlende Illustrationen oder kanonische deutsche Texte sowie unbekannte
+Rahmen brechen den Pfad ab; es entstehen keine Ersatzbilder.
 
 `corepack pnpm check:card-asset-retention` prüft fail-closed, dass jede Karte
-genau eine vorhandene Art-Quelle und Full-PNG besitzt und Git keine weiteren
-Renderformate führt.
-
-## Bereinigungsmatrix
-
-| Bestand vor Cleanup           |    Größe | Entscheidung                                   |
-| ----------------------------- | -------: | ---------------------------------------------- |
-| Art-Rohbilder                 |  93,0 MB | behalten; Quelle für reproduzierbare Full-PNGs |
-| Full-PNGs                     | 113,3 MB | behalten; einziger Runtime-Consumer            |
-| SVG-Zwischenstände            | 124,5 MB | entfernen                                      |
-| Preview-PNGs                  |  10,1 MB | entfernen                                      |
-| Thumb-PNGs                    |   2,9 MB | entfernen                                      |
-| Kontaktbögen und Einzelchecks |  17,9 MB | entfernen                                      |
-| Style-Varianten               |  27,1 MB | entfernen; abgeschlossener visueller Prototyp  |
-| Generierte Basis-Kartenbilder |  49,2 MB | behalten; aktiver Manifest-/Fallback-Consumer  |
-
-Damit sinkt der versionierte Kartenasset-Bestand von rund 438,1 MB auf rund
-255,5 MB. Die Git-Historie wird nicht umgeschrieben; die Reduktion wirkt auf
-aktuelle Checkouts und künftige Änderungen.
-
-## Worktrees
-
-Fremde Worktrees werden nicht anhand ihres Namens oder Alters gelöscht. Ein
-Worktree darf erst entfernt werden, wenn sein Arbeitsstatus sauber ist und
-sein Eigentümer beziehungsweise der zugehörige Prozess nachweislich beendet
-ist. Am 2026-07-10 existieren mehrere Worktrees mit uncommittetem oder nicht
-normal auflösbarem HEAD sowie ein aktiver paralleler Teststand auf `main`.
-Sie bleiben deshalb unangetastet. Nur der diesem Cleanup gehörende Worktree
-wird nach erfolgreicher Main-Integration entfernt.
+genau eine vorhandene Art-Quelle und ein Full-PNG im gemeinsamen Rahmen mit
+756 × 1056 px besitzt, der Bestand alle 33 Agenden umfasst und Git keine
+weiteren Renderformate führt.
