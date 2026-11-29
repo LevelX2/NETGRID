@@ -104,6 +104,10 @@ export type CardAbilityCostImplementation =
       amount: 1;
     }
   | {
+      kind: "enter_maintenance";
+      amount: 1;
+    }
+  | {
       kind: "corp_random_discard_hq";
       amount: number;
     }

@@ -47,20 +47,27 @@ export function isInstalledMaintenanceSource(
 }
 
 /** Only the current operational installation can pay this state cost. */
+export function canPayMaintenanceEntryCost(
+  state: GameState,
+  id: CardInstanceId,
+): boolean {
+  const source = state.cardInstances[id];
+  return (
+    !!source &&
+    !!cardImplementationForDefinitionId(source.definitionId)?.maintenance &&
+    source.rezzed === true &&
+    source.maintenance !== true &&
+    isInstalledMaintenanceSource(state, id)
+  );
+}
+
 export function payMaintenanceEntryCost(
   state: GameState,
   id: CardInstanceId,
 ): void {
-  const source = state.cardInstances[id];
-  if (
-    !source ||
-    !cardImplementationForDefinitionId(source.definitionId)?.maintenance ||
-    !source.rezzed ||
-    source.maintenance ||
-    !isInstalledMaintenanceSource(state, id)
-  )
+  if (!canPayMaintenanceEntryCost(state, id))
     throw new Error("maintenance_cost_source_unavailable");
-  source.maintenance = true;
+  state.cardInstances[id]!.maintenance = true;
 }
 
 /** Central post-transition leave-install cleanup; installed relocation preserves it. */
