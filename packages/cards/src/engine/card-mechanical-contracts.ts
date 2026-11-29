@@ -72,14 +72,14 @@ export type CorpRootRezCreditOutcomeImplementation = {
  * below. Remove this container after the final set cutover.
  */
 export type CardMechanicalDefinition = {
-  /** Opt-in to the active experimental maintenance state contract. */
+  /** Persistent installed-card maintenance with an explicit state-action repair. */
   maintenance?: {
     repair: {
       actions: number;
       credits: number;
       timing: "owner_main_outside_run";
     };
-    accessProtection: {
+    accessProtection?: {
       timing: "before_runner_trash_decision";
       targets: "other_installed_nodes_and_upgrades_on_source_fort";
       cost: { kind: "enter_maintenance" };

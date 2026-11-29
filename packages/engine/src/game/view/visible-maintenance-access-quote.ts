@@ -134,7 +134,7 @@ export function visibleMaintenanceAccessQuote(
   if (
     !source ||
     !target ||
-    !rule ||
+    !rule?.accessProtection ||
     source.zone.side !== "corp" ||
     source.zone.zone !== "serverRoot" ||
     !state.run

@@ -57,13 +57,26 @@ export function projectCorpIcePostRezRunQuote(
   iceId: CardInstanceId,
   visibleIce: VisibleCard,
   action?: LegalAction,
-  projectionContext: "installed" | "post_install_minimum" | "post_install_source_branch" = "installed",
-  freeRez?: { counterType: "term" | "kludge"; counterAmount: number; creditCost: number },
+  projectionContext:
+    | "installed"
+    | "post_install_minimum"
+    | "post_install_source_branch" = "installed",
+  freeRez?: {
+    counterType: "term" | "kludge";
+    counterAmount: number;
+    creditCost: number;
+  },
   paidOperationCreditCost?: number,
 ): VisibleCorpIcePostRezRunQuote | undefined {
   return projectCorpIcePostRezRunState(
-    state, iceId, visibleIce, action, projectionContext, freeRez,
-    undefined, paidOperationCreditCost,
+    state,
+    iceId,
+    visibleIce,
+    action,
+    projectionContext,
+    freeRez,
+    undefined,
+    paidOperationCreditCost,
   )?.quote;
 }
 
@@ -268,7 +281,10 @@ function projectCorpIcePostRezRunState(
     projectFixedCorpIcePostRezState(continuationState, iceId);
   const projectedStartingCredits =
     state.corp.credits -
-    (freeRez?.creditCost ?? sourceBranch?.creditCost ?? paidOperationCreditCost ?? 0);
+    (freeRez?.creditCost ??
+      sourceBranch?.creditCost ??
+      paidOperationCreditCost ??
+      0);
   if (projectedState && (sourceBranch || paidOperationCreditCost !== undefined))
     projectedState.corp = { ...state.corp, credits: projectedStartingCredits };
   if (projectedState && freeRez) {
