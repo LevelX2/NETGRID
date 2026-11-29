@@ -254,7 +254,9 @@ export type CardAccessCountModifierImplementation = {
 type CardIcebreakerBreakMultiplicity =
   | {
       count?: number;
-      breakTarget?: "all_matching_subroutines";
+      breakTarget?:
+        | "all_matching_subroutines"
+        | "one_or_more_matching_subroutines";
       additionalCost?: never;
     }
   | {

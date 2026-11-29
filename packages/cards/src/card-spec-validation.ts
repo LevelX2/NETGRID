@@ -442,14 +442,43 @@ export function assertCardSpecContract(spec: CardSpec): void {
   }
   if (Array.isArray(engine.fortRunWindows)) {
     for (const [index, value] of engine.fortRunWindows.entries()) {
-      if (typeof value !== "object" || value === null || !("kind" in value) || value.kind !== "install_grip_program_before_encounter") continue;
+      if (
+        typeof value !== "object" ||
+        value === null ||
+        !("kind" in value) ||
+        value.kind !== "install_grip_program_before_encounter"
+      )
+        continue;
       const path = `$cardSpec.engine.fortRunWindows[${index}]`;
-      const rule = closedObject(value, new Set(["capabilityKey", "addressability", "kind", "timing", "cost", "fromZone", "cardType", "installCost", "additionalActions", "visibility"]), path);
+      const rule = closedObject(
+        value,
+        new Set([
+          "capabilityKey",
+          "addressability",
+          "kind",
+          "timing",
+          "cost",
+          "fromZone",
+          "cardType",
+          "installCost",
+          "additionalActions",
+          "visibility",
+        ]),
+        path,
+      );
       const cost = closedObject(rule.cost, new Set(["kind"]), path + ".cost");
-      if (identity.side !== "runner" || engine.maintenance === undefined ||
-          rule.timing !== "after_approach_rezzed_ice_before_encounter" || cost.kind !== "enter_maintenance" ||
-          rule.fromZone !== "grip" || rule.cardType !== "program" || rule.installCost !== "normal" ||
-          rule.additionalActions !== 0 || rule.visibility !== "public") invalid(path, "unsupported pre-encounter installation contract");
+      if (
+        identity.side !== "runner" ||
+        engine.maintenance === undefined ||
+        rule.timing !== "after_approach_rezzed_ice_before_encounter" ||
+        cost.kind !== "enter_maintenance" ||
+        rule.fromZone !== "grip" ||
+        rule.cardType !== "program" ||
+        rule.installCost !== "normal" ||
+        rule.additionalActions !== 0 ||
+        rule.visibility !== "public"
+      )
+        invalid(path, "unsupported pre-encounter installation contract");
     }
   }
   assertVirusCounterScope(engine.virusCounter);
@@ -643,7 +672,28 @@ export function assertCardSpecContract(spec: CardSpec): void {
   assertActivatedMaintenanceCosts(engine);
   assertTraceSuccessCancelEffects(engine.abilities);
   assertTraceStartFailureEffects(engine.abilities);
-  assertCurrentEncounterIceStrengthEffects(engine.abilities);
+  assertCurrentEncounterIceStrengthEffects(engine.abilities, identity.side);
+  if (engine.icebreakerEncounterStrengthBonus !== undefined) {
+    const bonus = closedObject(
+      engine.icebreakerEncounterStrengthBonus,
+      new Set(["kind", "amount", "visibility", "iceSubtype"]),
+      "$cardSpec.engine.icebreakerEncounterStrengthBonus",
+    );
+    if (
+      !Number.isSafeInteger(bonus.amount) ||
+      Number(bonus.amount) <= 0 ||
+      bonus.visibility !== "public" ||
+      (bonus.kind !== "against_selected_installed_ice" &&
+        bonus.kind !== "per_outer_ice_on_target_fort") ||
+      (bonus.kind === "per_outer_ice_on_target_fort"
+        ? typeof bonus.iceSubtype !== "string" || !bonus.iceSubtype
+        : bonus.iceSubtype !== undefined)
+    )
+      invalid(
+        "$cardSpec.engine.icebreakerEncounterStrengthBonus",
+        "requires a positive public bonus and its exact target or current-position family",
+      );
+  }
   assertRunnerForcedRandomActionTable(engine.uniqueDirectLongtail);
 
   const capabilityKeys = assertCapabilityIdentities(engine, "$cardSpec.engine");
@@ -1353,7 +1403,10 @@ function assertActivatedAbilityTimingExtensions(value: unknown): void {
   }
 }
 
-function assertCurrentEncounterIceStrengthEffects(value: unknown): void {
+function assertCurrentEncounterIceStrengthEffects(
+  value: unknown,
+  side: unknown,
+): void {
   if (value === undefined) return;
   for (const [index, ability] of denseArray(
     value,
@@ -1370,11 +1423,18 @@ function assertCurrentEncounterIceStrengthEffects(value: unknown): void {
     )
       continue;
     const path = `$cardSpec.engine.abilities[${index}]`;
+    const runnerTarget =
+      (effects[0] as Record<string, unknown> | undefined)?.target ===
+      "encountered_ice";
     if (
       record.kind !== "activated" ||
-      record.timing !== "corp_encounter" ||
+      side !== (runnerTarget ? "runner" : "corp") ||
+      record.timing !== (runnerTarget ? "during_run" : "corp_encounter") ||
       record.additionalTimings !== undefined ||
-      effects.length !== 1
+      effects.length !== 1 ||
+      (runnerTarget &&
+        (record.condition as Record<string, unknown> | undefined)?.kind !==
+          "current_encounter_ice")
     )
       invalid(
         path,
@@ -1386,11 +1446,12 @@ function assertCurrentEncounterIceStrengthEffects(value: unknown): void {
       `${path}.effects[0]`,
     );
     if (
-      effect.target !== "encountered_ice_on_source_fort" ||
+      (effect.target !== "encountered_ice_on_source_fort" &&
+        effect.target !== "encountered_ice") ||
       effect.expires !== "encounter_end" ||
       effect.visibility !== "public" ||
       !Number.isSafeInteger(effect.amount) ||
-      Number(effect.amount) <= 0
+      (runnerTarget ? Number(effect.amount) === 0 : Number(effect.amount) <= 0)
     )
       invalid(
         `${path}.effects[0]`,

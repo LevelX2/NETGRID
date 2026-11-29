@@ -69,7 +69,12 @@ export function resolveActivatedCardImplementationAbility(
   const encounterIceStrengthBinding = currentEncounterIceStrengthEffect(
     match.ability,
   )
-    ? validateEncounterIceStrengthAction(state, legalAction, match.cardId)
+    ? validateEncounterIceStrengthAction(
+        state,
+        legalAction,
+        match.cardId,
+        currentEncounterIceStrengthEffect(match.ability)!.target,
+      )
     : undefined;
   if (!continuation) {
     validateActivatedCardImplementationAbility(deps, state, legalAction, match);

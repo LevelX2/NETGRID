@@ -1500,7 +1500,6 @@ export function serverDifficultyIncreaseFromRunCounters(
   );
 }
 
-
 function hostedProgramStrengthModifier(
   state: GameState,
   cardId: CardInstanceId,
@@ -1580,7 +1579,7 @@ function iceStrengthFor(
     additionalEncounterStrength +
     runEncounterBonus -
     pattelsReduction;
-  return Math.max(0, total);
+  return total;
 }
 
 function visibleStrengthModifierForKnownCard(

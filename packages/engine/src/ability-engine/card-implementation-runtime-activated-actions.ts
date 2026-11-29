@@ -323,7 +323,11 @@ export function pushActivatedCardImplementationActionsForTiming(
       continue;
     }
     if (currentEncounterIceStrengthEffect(ability)) {
-      const target = currentEncounterIceStrengthTarget(state, sourceCardId);
+      const target = currentEncounterIceStrengthTarget(
+        state,
+        sourceCardId,
+        currentEncounterIceStrengthEffect(ability)!.target,
+      );
       if (!target) continue;
       actions.push(
         createBoundAction(

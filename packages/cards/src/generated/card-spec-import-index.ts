@@ -662,6 +662,9 @@ import { cardSpec as cardSpec657 } from "../specs/maintenance-window/mw_r04_nigh
 import { cardSpec as cardSpec658 } from "../specs/maintenance-window/mw_r09_tool-index.card-spec";
 import { cardSpec as cardSpec659 } from "../specs/maintenance-window/mw_r10_afterimage.card-spec";
 import { cardSpec as cardSpec660 } from "../specs/maintenance-window/mw_c30_forced-divestment.card-spec";
+import { cardSpec as cardSpec661 } from "../specs/maintenance-window/mw_r05_deep-bore.card-spec";
+import { cardSpec as cardSpec662 } from "../specs/maintenance-window/mw_r06_master-key.card-spec";
+import { cardSpec as cardSpec663 } from "../specs/maintenance-window/mw_r07_faultline.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1331,6 +1334,9 @@ export const GENERATED_CARD_SPECS = [
   cardSpec658,
   cardSpec659,
   cardSpec660,
+  cardSpec661,
+  cardSpec662,
+  cardSpec663,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4628,6 +4634,21 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 663,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c30_forced-divestment.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 664,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r05_deep-bore.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 665,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r06_master-key.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 666,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r07_faultline.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

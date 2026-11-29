@@ -329,7 +329,12 @@ export function validateActivatedCardImplementationAbility(
       cardId,
     );
     if (currentEncounterIceStrengthEffect(ability))
-      validateEncounterIceStrengthAction(state, legalAction, cardId);
+      validateEncounterIceStrengthAction(
+        state,
+        legalAction,
+        cardId,
+        currentEncounterIceStrengthEffect(ability)!.target,
+      );
     return;
   }
   if (ability.timing === "corp_during_run") {
