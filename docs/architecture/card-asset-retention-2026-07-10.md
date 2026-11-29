@@ -21,20 +21,18 @@ unter `rendered/full/` sind vorhanden. Die ursprünglichen Entwürfe stammen
 vom 24.05.2026. Der Bestand ist über
 `apps/web/app/card-image-manifest.ts` in die deutsche Kartensprache eingebunden.
 
-Im gemeinsamen Rahmen sind **fünfzehn Originalset-Agenden** neu gesetzt:
-Definitions-IDs 400–410, 415, 424, 426 und 432. Dazu gehören
-KI-Sicherheitsdirektoren, Biowaffenentwicklung, Schwarz-ICE-Qualitätssicherung,
-Konzernbonus und Konzernputsch (Collector-Nummern 189–193) sowie Personalabbau,
-Betriebsausflug, Konzernkrieg, Datenfort-Rückgewinnung und Polizeivertrag
-Detroit (194–198).
+Im gemeinsamen Rahmen sind **zwanzig Originalset-Agenden** neu gesetzt:
+Definitions-IDs 400–416, 424, 426 und 432. Der
+[Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt die
+vollständige Tabelle aus Originaltiteln, deutschen Namen und gedruckten Werten.
 Sie verwenden unveränderte eigene Illustrationen
 und den gemeinsamen Wartungsfenster-Agenda-Rahmen mit breiter kobaltblauer
 Einfassung um ein opakes helles Textfenster. Die vollständigen deutschen
 Namen und Regeln stammen aus `text.localizations.de` der jeweiligen CardSpec.
 Entwicklungsbedarf und Punkte entsprechen den Originalkarten. Setidentität
-und Printing bleiben Originalset. Die fünfzehn Bilder haben 756 × 1056 px.
+und Printing bleiben Originalset. Die zwanzig Bilder haben 756 × 1056 px.
 
-Die übrigen 18 Bildtexte bleiben redaktionelle Entwürfe im älteren eigenen
+Die übrigen 13 Bildtexte bleiben redaktionelle Entwürfe im älteren eigenen
 `project-frame-v1` mit 1488 × 2079 px. Sie sind teilweise verkürzt und
 verwenden ältere Begriffe wie „Gridmark“, „aktivieren“ und „Projekt“.
 Davon getrennt enthält
@@ -51,7 +49,7 @@ Renderer ist `tools/set-design-studio/scripts/render-type-card-previews.mjs`.
 und Agenda-Kartenbilder gemeinsam. Weitere Tranchen prüfen Titel,
 vollständige Regelbedeutung, aktuelle Begriffe und Motivzuschnitt je Karte.
 Der [Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt
-die fünfzehn Fassungen und die gezielten Generierungs- und Renderkommandos.
+die zwanzig Fassungen und die gezielten Generierungs- und Renderkommandos.
 
 ## Vollkarten und Renderprozess
 

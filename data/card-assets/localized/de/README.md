@@ -9,25 +9,30 @@ Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
 ## Geprüfte Fassungen im gemeinsamen Agenda-Rahmen
 
-| Definition | Originaltitel                 | Deutscher Titel                                                                            | Entwicklung / Punkte |
-| ---------- | ----------------------------- | ------------------------------------------------------------------------------------------ | -------------------- |
-| 400        | AI Chief Financial Officer    | [KI-Finanzvorstand](rendered/full/onr_v1_188_ai-chief-financial-officer.png)               | 5 / 2                |
-| 401        | Artificial Security Directors | [KI-Sicherheitsdirektoren](rendered/full/onr_v1_189_artificial-security-directors.png)     | 3 / 1                |
-| 402        | Bioweapons Engineering        | [Biowaffenentwicklung](rendered/full/onr_v1_190_bioweapons-engineering.png)                | 4 / 3                |
-| 403        | Black Ice Quality Assurance   | [Schwarz-ICE-Qualitätssicherung](rendered/full/onr_v1_191_black-ice-quality-assurance.png) | 5 / 2                |
-| 404        | Corporate Boon                | [Konzernbonus](rendered/full/onr_v1_192_corporate-boon.png)                                | 6 / 2                |
-| 405        | Corporate Coup                | [Konzernputsch](rendered/full/onr_v1_193_corporate-coup.png)                               | 5 / 2                |
-| 406        | Corporate Downsizing          | [Personalabbau](rendered/full/onr_v1_194_corporate-downsizing.png)                         | 3 / 2                |
-| 407        | Corporate Retreat             | [Betriebsausflug](rendered/full/onr_v1_195_corporate-retreat.png)                          | 4 / 3                |
-| 408        | Corporate War                 | [Konzernkrieg](rendered/full/onr_v1_196_corporate-war.png)                                 | 3 / 3                |
-| 409        | Data Fort Reclamation         | [Datenfort-Rückgewinnung](rendered/full/onr_v1_197_data-fort-reclamation.png)              | 4 / 2                |
-| 410        | Detroit Police Contract       | [Polizeivertrag Detroit](rendered/full/onr_v1_198_detroit-police-contract.png)             | 4 / 1                |
-| 415        | Hostile Takeover              | [Feindliche Übernahme](rendered/full/onr_v1_203_hostile-takeover.png)                      | 3 / 1                |
-| 424        | Priority Requisition          | [Priorisierte Anforderung](rendered/full/onr_v1_212_priority-requisition.png)              | 5 / 3                |
-| 426        | Project Babylon               | [Projekt Babylon](rendered/full/onr_v1_214_project-babylon.png)                            | 3 / 1                |
-| 432        | Tycho Extension               | [Tycho-Erweiterung](rendered/full/onr_v1_220_tycho-extension.png)                          | 4 / 4                |
+| Definition | Originaltitel                  | Deutscher Titel                                                                            | Entwicklung / Punkte |
+| ---------- | ------------------------------ | ------------------------------------------------------------------------------------------ | -------------------- |
+| 400        | AI Chief Financial Officer     | [KI-Finanzvorstand](rendered/full/onr_v1_188_ai-chief-financial-officer.png)               | 5 / 2                |
+| 401        | Artificial Security Directors  | [KI-Sicherheitsdirektoren](rendered/full/onr_v1_189_artificial-security-directors.png)     | 3 / 1                |
+| 402        | Bioweapons Engineering         | [Biowaffenentwicklung](rendered/full/onr_v1_190_bioweapons-engineering.png)                | 4 / 3                |
+| 403        | Black Ice Quality Assurance    | [Schwarz-ICE-Qualitätssicherung](rendered/full/onr_v1_191_black-ice-quality-assurance.png) | 5 / 2                |
+| 404        | Corporate Boon                 | [Konzernbonus](rendered/full/onr_v1_192_corporate-boon.png)                                | 6 / 2                |
+| 405        | Corporate Coup                 | [Konzernputsch](rendered/full/onr_v1_193_corporate-coup.png)                               | 5 / 2                |
+| 406        | Corporate Downsizing           | [Personalabbau](rendered/full/onr_v1_194_corporate-downsizing.png)                         | 3 / 2                |
+| 407        | Corporate Retreat              | [Betriebsausflug](rendered/full/onr_v1_195_corporate-retreat.png)                          | 4 / 3                |
+| 408        | Corporate War                  | [Konzernkrieg](rendered/full/onr_v1_196_corporate-war.png)                                 | 3 / 3                |
+| 409        | Data Fort Reclamation          | [Datenfort-Rückgewinnung](rendered/full/onr_v1_197_data-fort-reclamation.png)              | 4 / 2                |
+| 410        | Detroit Police Contract        | [Polizeivertrag Detroit](rendered/full/onr_v1_198_detroit-police-contract.png)             | 4 / 1                |
+| 411        | Employee Empowerment           | [Stärkung der Belegschaft](rendered/full/onr_v1_199_employee-empowerment.png)              | 4 / 3                |
+| 412        | Encryption Breakthrough        | [Verschlüsselungsdurchbruch](rendered/full/onr_v1_200_encryption-breakthrough.png)         | 5 / 2                |
+| 413        | Executive Extraction           | [Führungskräfte-Extraktion](rendered/full/onr_v1_201_executive-extraction.png)             | 3 / 1                |
+| 414        | Genetics-Visionary Acquisition | [Genetikpionier-Abwerbung](rendered/full/onr_v1_202_genetics-visionary-acquisition.png)    | 3 / 1                |
+| 415        | Hostile Takeover               | [Feindliche Übernahme](rendered/full/onr_v1_203_hostile-takeover.png)                      | 3 / 1                |
+| 416        | Ice Transmutation              | [ICE-Transmutation](rendered/full/onr_v1_204_ice-transmutation.png)                        | 5 / 3                |
+| 424        | Priority Requisition           | [Priorisierte Anforderung](rendered/full/onr_v1_212_priority-requisition.png)              | 5 / 3                |
+| 426        | Project Babylon                | [Projekt Babylon](rendered/full/onr_v1_214_project-babylon.png)                            | 3 / 1                |
+| 432        | Tycho Extension                | [Tycho-Erweiterung](rendered/full/onr_v1_220_tycho-extension.png)                          | 4 / 4                |
 
-Die fünfzehn deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
+Die zwanzig deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
 lokale Titelkollisionen geprüft. Ihre vollständigen deutschen Texte stehen als
 `text.localizations.de` in den jeweiligen Originalset-CardSpecs. Bildmanifest
 und deutscher Tooltipkatalog enthalten denselben Wortlaut. Originaltitel und
@@ -61,7 +66,21 @@ Rez bei der Installation; der ungenutzte Rest der zehn Aufbaucredits geht
 an die Bank zurück. Polizeivertrag Detroit entnimmt automatisch zu Beginn
 jedes eigenen Zuges zwei Credits oder den kleineren Rest vom positiven Vorrat.
 
-`frameId: maintenance-window-agenda-v1` wählt für diese fünfzehn Karten den
+„Stärkung der Belegschaft“ gibt Employee Empowerment als natürliches Deutsch
+wieder. „Genetikpionier-Abwerbung“ benennt den im Originaltitel und dessen
+personenbezogenem Flavortext gemeinten Forscher. Die Titel
+Verschlüsselungsdurchbruch, Führungskräfte-Extraktion und ICE-Transmutation
+bleiben nach der Bedeutungsprüfung erhalten.
+
+Bei Stärkung der Belegschaft ist das zusätzliche Kartenziehen zu Beginn jedes
+eigenen Zuges freiwillig. Zwei Karten zu ziehen kostet eine Aktion. Verschlüsselungsdurchbruch trennt
+den Stärkeeffekt von der einmaligen Aufdeck- und Creditwirkung beim Werten;
+die aufdeckbaren Code Gates sind installiert. Die beiden Rekrutierungsagenden
+reduzieren den Entwicklungsbedarf des jeweiligen Untertyps um eins.
+ICE-Transmutation wählt beim Werten ein gerezztes ICE. Die zusätzlichen
+Subroutinen stehen als Kopien jeweils unmittelbar hinter ihrem Original.
+
+`frameId: maintenance-window-agenda-v1` wählt für diese zwanzig Karten den
 gemeinsamen eigenen Rahmen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Eine breite gemusterte
 kobaltblaue Platte umschließt das opake helle Textfenster. Der erhöhte Ansatz
@@ -70,7 +89,7 @@ Die Form greift die allgemeine Lesestruktur der privat vorhandenen
 Originalagenda auf; Textur und Rahmen sind eigene Vektorgeometrie. Die fünf
 Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
-Die übrigen 18 Originalset-Agenden behalten ihren älteren blauen
+Die übrigen 13 Originalset-Agenden behalten ihren älteren blauen
 `project-frame-v1` mit Draft-Übersetzung. Dessen Begriffe wie „Gridmark“ und
 „aktivieren“ sind kein Maßstab für weitere Tranchen. Neue Bildtexte erhalten
 ausdrückliche Wertungszeitpunkte und verwenden Credits, rezzen,
@@ -107,13 +126,13 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die fünfzehn neu gesetzten
+Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die zwanzig neu gesetzten
 Fassungen und Wartungsfenster 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
 `node scripts/check-card-asset-retention.mjs` prüft die 33 Bildbindungen.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
-fünfzehn kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
+zwanzig kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder

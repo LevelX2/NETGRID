@@ -132,58 +132,32 @@ const localizations = {
       "Private cyberpunk police contract in Detroit, armored drones, rain, city grid and corporate badges without logos or text.",
   },
   "onr_v1_199_employee-empowerment": {
-    localizedTitle: "Mitarbeiterermächtigung",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "empowerment",
     palette: ["#192336", "#2ce7ff", "#ffd166", "#8ef06b"],
     artPrompt:
       "Cyberpunk corporate workforce empowerment, employees at luminous terminals connected by green-blue network lanes, no readable text.",
-    localizedRules: [
-      paragraph(text("Du darfst zu Zugbeginn 1 zusätzliche Karte ziehen.")),
-      paragraph(action(), text("Ziehe 2 Karten.")),
-    ],
   },
   "onr_v1_200_encryption-breakthrough": {
-    localizedTitle: "Verschlüsselungsdurchbruch",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "encryption",
     palette: ["#07192b", "#21d4ff", "#b96cff", "#f8e16c"],
     artPrompt:
       "Cyberpunk encryption breakthrough, code-gate lattice cracking open into clean corporate light, no readable text.",
-    localizedRules: [
-      paragraph(text("Alle Code-Gates haben +1 Stärke.")),
-      paragraph(
-        text("Zeige beliebig viele Code-Gates; erhalte "),
-        gridmark(1),
-        text(" je gezeigtem oder aktiviertem Code-Gate."),
-      ),
-    ],
   },
   "onr_v1_201_executive-extraction": {
-    localizedTitle: "Führungskräfte-Extraktion",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "extraction",
     palette: ["#1b1727", "#ff5f7e", "#4de2ff", "#f6c85f"],
     artPrompt:
       "Cyberpunk executive extraction from a corporate tower, stealth VTOL silhouettes and encrypted escape corridors, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Entwicklungskosten von Projekten der Klasse Graue Operation sind um 1 reduziert.",
-        ),
-      ),
-    ],
   },
   "onr_v1_202_genetics-visionary-acquisition": {
-    localizedTitle: "Übernahme von Genetics-Visionary",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "acquisition-bio",
     palette: ["#17233a", "#64f2c8", "#f76fb2", "#f4d35e"],
     artPrompt:
       "Corporate acquisition of a futuristic genetics company, clean biotech tower and merger network streams, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Entwicklungskosten von Projekten der Klasse Forschung sind um 1 reduziert.",
-        ),
-      ),
-    ],
   },
   "onr_v1_203_hostile-takeover": {
     frameId: "maintenance-window-agenda-v1",
@@ -193,18 +167,11 @@ const localizations = {
       "Cyberpunk hostile takeover, corporate skyscraper seized by red acquisition lines and cold blue network grids, no readable text.",
   },
   "onr_v1_204_ice-transmutation": {
-    localizedTitle: "ICE-Transmutation",
+    frameId: "maintenance-window-agenda-v1",
     artTheme: "ice-transmutation",
     palette: ["#081426", "#45e8ff", "#9b5cff", "#d7f7ff"],
     artPrompt:
       "Cyberpunk ICE transmutation, crystalline code defense morphing into repeated subroutine prisms, no readable text.",
-    localizedRules: [
-      paragraph(
-        text(
-          "Wähle ein aktiviertes ICE: Es erhält +1 Stärke; jede Subroutine darauf wird einmal direkt wiederholt.",
-        ),
-      ),
-    ],
   },
   "onr_v1_205_main-office-relocation": {
     localizedTitle: "Hauptquartier-Verlegung",

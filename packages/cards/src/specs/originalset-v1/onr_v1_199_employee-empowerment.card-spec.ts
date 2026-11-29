@@ -20,6 +20,21 @@ export const cardSpec = {
         actionLabel: "Employee Empowerment: 2 Karten ziehen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Stärkung der Belegschaft",
+        rulesText:
+          "Zu Beginn jedes deiner Züge darfst du 1 zusätzliche Karte ziehen.\n\n1 Aktion: Ziehe 2 Karten.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey(
+              "abilities_activated_corp_main_draw_cards",
+            ),
+            actionLabel: "Stärkung der Belegschaft: 2 Karten ziehen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
