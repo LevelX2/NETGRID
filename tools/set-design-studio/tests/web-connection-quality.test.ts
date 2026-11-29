@@ -341,11 +341,9 @@ test("Firefox zeigt gemeinsame Setregeln vollständig in getrennten Sprachansich
       exact: true,
     }),
   ).toBeVisible();
-  const english = f.page
-    .locator("details")
-    .filter({
-      has: f.page.locator("summary", { hasText: "English · Maintenance" }),
-    });
+  const english = f.page.locator("details").filter({
+    has: f.page.locator("summary", { hasText: "English · Maintenance" }),
+  });
   await english.locator("summary").click();
   await expect(
     english.getByText("Repair costs one action and 2 credits.", {
@@ -358,6 +356,46 @@ test("Firefox zeigt gemeinsame Setregeln vollständig in getrennten Sprachansich
   assert.deepEqual(f.pageErrors, []);
   assert.equal(f.stats().commandRequests, 0);
 });
+
+test(
+  "Firefox lädt normale Implementierungen bei Stand aktualisieren und Live-Refresh erneut",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t);
+    await f.page.setViewportSize({ width: 1280, height: 900 });
+    let implementationLoads = 0;
+    await f.page.route("**/api/card-implementations", async (route) => {
+      implementationLoads++;
+      await route.fulfill({
+        json: {
+          schemaVersion: "netgrid.set-design-normal-implementations.v1",
+          records: [],
+        },
+      });
+    });
+    await f.page.goto(f.url);
+    await expect.poll(() => implementationLoads).toBeGreaterThan(0);
+    const snapshot = await (
+      await f.page.request.get(f.url + "/api/state")
+    ).json();
+    const first = implementationLoads;
+    await f.page.locator("#refresh-button").click();
+    await expect.poll(() => implementationLoads).toBeGreaterThan(first);
+    const unchanged = await (
+      await f.page.request.get(f.url + "/api/state")
+    ).json();
+    assert.equal(unchanged.revision, snapshot.revision);
+    await expect(f.page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    const timeOrigin = await f.page.evaluate("performance.timeOrigin");
+    const beforeLive = implementationLoads;
+    f.runThree();
+    await expect.poll(() => implementationLoads).toBeGreaterThan(beforeLive);
+    assert.equal(await f.page.evaluate("performance.timeOrigin"), timeOrigin);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
 
 test(
   "Firefox verbindet sich nach echtem Server-/Sitzungswechsel ohne Reload und ohne erneuten Schreibbefehl",

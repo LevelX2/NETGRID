@@ -709,15 +709,22 @@ export type PrintedCardSpecBinding = {
   readonly texts: { readonly de: LocaleText; readonly en: LocaleText };
   readonly studioReferences: readonly string[];
 };
+export type PrintedCardSpecSourceBinding = PrintedCardSpecBinding & {
+  readonly printings: readonly {
+    readonly setId: string;
+    readonly collectorNumber: string | null;
+  }[];
+};
 
-/** Strict printed-field projection for externally supplied native evidence.
- * Reads the already hash-checked source bytes; never imports or evaluates the
+/** Strict printed-field projection for registered code and external evidence.
+ * Reads the supplied source bytes; never imports or evaluates the
  * CardSpec. Unlike the comparison corpus, unresolved expressions cannot prove
  * an exact artifact/spec binding and are rejected here. */
 export function readPrintedCardSpecBinding(
   body: string,
   file: string,
-): PrintedCardSpecBinding {
+  expectedSetId = "testset",
+): PrintedCardSpecSourceBinding {
   const { syntax, spec } = specDocument(body, file);
   const fields = (
     parent: Map<string, ts.Expression>,
@@ -973,10 +980,10 @@ export function readPrintedCardSpecBinding(
           item !== null &&
           typeof item === "object" &&
           item.schemaVersion === "printing-spec-v1" &&
-          item.setId === "testset",
+          item.setId === expectedSetId,
       ),
     "BINDING_SCOPE_INVALID",
-    `${file}: experimenteller Testsetscope ist nicht belegt.`,
+    `${file}: der erwartete Setscope ${expectedSetId} ist nicht belegt.`,
   );
   const publication = fields(spec, "publication", "cardSpec");
   check(
@@ -985,7 +992,7 @@ export function readPrintedCardSpecBinding(
         "card-publication-v1" &&
       textField(publication, "status", "publication") === "active",
     "BINDING_PUBLICATION_INACTIVE",
-    `${file}: eine aktive experimentelle Umsetzung benötigt den belegten aktiven Publication-Vertrag.`,
+    `${file}: eine aktive Umsetzung benötigt den belegten aktiven Publication-Vertrag.`,
   );
   return freeze({
     cardDefinitionId,
@@ -996,6 +1003,11 @@ export function readPrintedCardSpecBinding(
     studioReferences: references
       .filter((item) => item.source === "project_ruling")
       .map((item) => item.reference as string),
+    printings: printings.map((item) => ({
+      setId: item.setId as string,
+      collectorNumber:
+        typeof item.collectorNumber === "string" ? item.collectorNumber : null,
+    })),
   });
 }
 

@@ -266,6 +266,8 @@ export type UsageCoverage = {
 };
 /** All writes use POST /api/commands, JSON, same-origin and a server-issued CSRF token.
  * GET /api/state -> Snapshot; GET /api/session -> {csrfToken}; GET /api/events -> SSE 'change'.
+ * GET /api/card-implementations -> current normal registrations from sourceRepository,
+ * with printed-draft comparison but no test/game claims; refreshed independently of DB revision.
  * A command returns {ok:true, revision:number}; failures {error:{code,message}} and 4xx/5xx.
  */
 export type Command = {
