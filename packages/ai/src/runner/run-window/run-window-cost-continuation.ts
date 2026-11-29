@@ -1,4 +1,9 @@
-import { isRunnerPaymentWindowId, isTraceId, type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import {
+  isRunnerPaymentWindowId,
+  isTraceId,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import type { PlanSchedulerResult } from "../../plans/plan-scheduler";
 import {
@@ -16,6 +21,7 @@ import { preserveSelectedRunnerDevelopmentSearchAcrossPaymentStep } from "../han
 import { preserveSelectedRunnerCoverageBindingAcrossPaymentStep } from "../rig-coverage/coverage-bindings";
 
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
+import { currentRunnerPrepaidRunQuote } from "../../actions/runner-prepaid-run-facts";
 import { originalPaymentSelectionReachesWindow } from "./run-window-cost-offers";
 
 export { resolvePlanBoundRunnerCostPenaltyContinuation } from "./run-window-cost-offers";
@@ -37,19 +43,21 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
   );
   const continuation =
     continuationActions.length === 1 ? continuationActions[0] : undefined;
-  const supportWindowId =
-    isRunnerPaymentWindowId(selectedAction?.payload?.costPenaltySupportWindowId)
-      ? selectedAction.payload.costPenaltySupportWindowId
-      : undefined;
+  const supportWindowId = isRunnerPaymentWindowId(
+    selectedAction?.payload?.costPenaltySupportWindowId,
+  )
+    ? selectedAction.payload.costPenaltySupportWindowId
+    : undefined;
   const supportOriginalActionId =
     typeof selectedAction?.payload?.costPenaltySupportOriginalActionId ===
     "string"
       ? selectedAction.payload.costPenaltySupportOriginalActionId
       : undefined;
-  const continuationWindowId =
-    isRunnerPaymentWindowId(continuation?.payload?.runnerCostPenaltySupportWindowId)
-      ? continuation.payload.runnerCostPenaltySupportWindowId
-      : undefined;
+  const continuationWindowId = isRunnerPaymentWindowId(
+    continuation?.payload?.runnerCostPenaltySupportWindowId,
+  )
+    ? continuation.payload.runnerCostPenaltySupportWindowId
+    : undefined;
   const selectedPaymentSupport =
     selectedAction !== undefined &&
     supportWindowId !== undefined &&
@@ -486,11 +494,15 @@ export function reconcileSelectedRunnerCostPenaltySupportOrigin(
     (total, cost) => total + Math.max(0, Number(cost.credits ?? 0)),
     0,
   );
+  const prepaidRun =
+    selectedAction && currentRunnerPrepaidRunQuote(input, selectedAction);
   if (
     selectedAction !== undefined &&
     actionMatchesCurrentDecision(input, selectedAction) &&
     Number.isFinite(creditCost) &&
     (Number(creditCost) > 0 ||
+      (prepaidRun?.stage === "activation" &&
+        prepaidRun.runStartCreditCost > 0) ||
       (selectedAction.type === "continue_run" &&
         input.playerView.run !== undefined))
   ) {

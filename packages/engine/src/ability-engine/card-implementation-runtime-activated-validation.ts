@@ -34,6 +34,10 @@ import {
   type ActivatedAbilityBinding,
 } from "./card-capability-binding";
 import { validateEncounterIceStrengthAction } from "./encounter-ice-strength";
+import {
+  bindPrepaidRunQuote,
+  currentPrepaidRunRoutes,
+} from "./prepaid-run-profile";
 
 export type ActivatedAbilityLegalActionMatch = {
   cardId: CardInstanceId;
@@ -178,6 +182,18 @@ export function validateActivatedCardImplementationAbility(
       ability,
       cardId,
     );
+    const routes = currentPrepaidRunRoutes(deps, state, cardId, ability);
+    if (routes !== undefined) {
+      const route = routes.find(
+        (r) => r.targetServerId === legalAction.payload?.serverId,
+      );
+      if (
+        !route ||
+        JSON.stringify(legalAction.runnerPrepaidRunQuote) !==
+          JSON.stringify(bindPrepaidRunQuote(legalAction, route))
+      )
+        throw Error("prepaid_run_route_binding_invalid");
+    }
     const exposeEffect = exposeInstalledCardEffect(ability);
     if (exposeEffect) {
       const targetCardId = String(

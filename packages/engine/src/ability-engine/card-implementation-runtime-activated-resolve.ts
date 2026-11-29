@@ -36,6 +36,11 @@ export function resolveActivatedCardImplementationAbility(
   legalAction: LegalAction,
   continuation?: ActivatedCardEffectContinuation,
 ): boolean {
+  if (legalAction.runnerPrepaidRunQuote?.stage === "run_payment_continuation") {
+    if (!deps.resumePrepaidRunPayment)
+      throw Error("prepaid_run_payment_owner_missing");
+    return deps.resumePrepaidRunPayment(state, legalAction);
+  }
   const initialMatch = continuation
     ? undefined
     : activatedAbilityForLegalAction(deps, state, legalAction);
@@ -374,7 +379,9 @@ export function resolveActivatedCardImplementationAbility(
             sourceDefinitionId: match.definition.id,
             sourceTitle: match.definition.title,
             targetIceId: target.iceId,
-            originalSubroutineProvenance: requireSubroutineProvenance(target.subroutine),
+            originalSubroutineProvenance: requireSubroutineProvenance(
+              target.subroutine,
+            ),
             subroutineKind: target.subroutine.type,
             copiedSubroutine: copiedSubroutineSnapshot(target.subroutine),
           },

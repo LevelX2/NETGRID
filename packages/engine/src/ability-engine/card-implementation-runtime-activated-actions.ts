@@ -39,6 +39,10 @@ import {
   type ActivatedAbilityBinding,
 } from "./card-capability-binding";
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
+import {
+  bindPrepaidRunQuote,
+  currentPrepaidRunRoutes,
+} from "./prepaid-run-profile";
 
 export function activatedCardImplementationAbilitiesForTiming(
   definition: CardDefinition,
@@ -161,6 +165,32 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
+    const prepaidRoutes = currentPrepaidRunRoutes(
+      deps,
+      state,
+      sourceCardId,
+      ability,
+    );
+    if (prepaidRoutes !== undefined) {
+      for (const route of prepaidRoutes) {
+        const server = state.corp.servers.find(
+          (s) => s.id === route.targetServerId,
+        )!;
+        const action = createBoundAction(
+          `${definition.title}: ${route.creditedGain} Credits und Run auf ${server.label}`,
+          {
+            ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+            gainCreditsAmount: route.creditedGain,
+            serverId: server.id,
+            runStartTaxCredits: route.runStartCreditCost,
+            runStartLossCredits: route.runStartCreditLoss,
+          },
+        );
+        action.runnerPrepaidRunQuote = bindPrepaidRunQuote(action, route);
+        actions.push(action);
+      }
+      continue;
+    }
     const exposeEffect = exposeInstalledCardEffect(ability);
     if (
       ability.effects.some(
@@ -232,7 +262,10 @@ export function pushActivatedCardImplementationActionsForTiming(
     const moveTopHostedProgramEffect =
       moveTopHostedProgramToGripEffect(ability);
     if (moveTopHostedProgramEffect) {
-      const targetCardId = deps.topHostedProgramToGripTargetId(state, sourceCardId);
+      const targetCardId = deps.topHostedProgramToGripTargetId(
+        state,
+        sourceCardId,
+      );
       if (!targetCardId) continue;
       actions.push(
         createBoundAction(
@@ -293,7 +326,8 @@ export function pushActivatedCardImplementationActionsForTiming(
       if (!target) continue;
       actions.push(
         createBoundAction(
-          ability.label ?? `${definition.title}: aktuelles ICE für diese Begegnung stärken`,
+          ability.label ??
+            `${definition.title}: aktuelles ICE für diese Begegnung stärken`,
           {
             ...activatedAbilityPayload(sourceCardId, ability, binding, state),
             targetCardId: target.targetIceId,

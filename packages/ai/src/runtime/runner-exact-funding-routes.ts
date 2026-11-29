@@ -754,6 +754,7 @@ export function runnerImmediateGeneralLiquidEconomyRoute(
 ): boolean {
   const projection = candidate.economyProjection;
   return (
+    candidate.semanticActionType !== "run.make_run" &&
     projection?.kind === "immediate_liquid" &&
     projection.timing === "immediate" &&
     projection.creditRestriction === "general" &&

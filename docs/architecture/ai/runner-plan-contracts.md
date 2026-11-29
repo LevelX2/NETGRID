@@ -2576,6 +2576,33 @@ pauschaler Aktionswert darf diese vergleichbaren Zahlungen nicht überstimmen.
 
 ## 6. `runner.economy`
 
+Ein gebundener Einkommens-/Run-Verbund ist vollständig eine Runroute des
+zuständigen Runowners. Die Engine quotiert vor jeder Aktivierung die tatsächliche
+eigene Quelle, ihren Abschaltpreis, den wirklichen Gewinn nach Modifikatoren,
+einen aktuell legalen Zielserver sowie normale Rungebühr und Eintrittsverlust.
+`runner-prepaid-run-facts.ts` übernimmt diese aktuelle Bindung; die Runzielbewertung
+verwendet die garantierte verbleibende normale Credituntergrenze der Engine.
+Der Einkommenspräfix ist keine eigenständige Funding- oder P6-Liquiditätsroute.
+`boundCurrentStepProjection` erlaubt ausschließlich den zu dieser Quote passenden
+aktuellen Preis und endet an der Engine-Fortsetzung. Spätere Runergebnisse und
+erneute Fähigkeiten werden dadurch nicht vorweggenommen. Normaler Bank-Support
+bleibt ein gebundenes Zahlungsfenster; seine Pflichtfortsetzung erhält weder
+einen zweiten Gewinn noch einen weiteren Run-Aktionspreis.
+
+`maintenance-income-repair.ts` bindet Reparatur als gewöhnliche P5-Entwicklung
+einer bereits installierten Einkommensfunktion. Voraussetzung ist die aktuelle
+Enginequote `runnerMaintenanceIncomeRepairQuote`: tatsächlicher Reparaturpreis,
+verbleibende Aktionen und eine danach wieder aktive, unbedingte, unbegrenzte
+öffentliche Ein-Aktions-Einnahme. Der reguläre Economy-Owner bewertet ausschließlich
+die Verbesserung gegenüber dem aktuell nutzbaren Einkommen. Der erhaltene
+Creditboden, Tags, sichtbare Remote-Scoregefahr, aktuelle Schadensabwehr und
+Matchpointgrenzen bleiben verpflichtend. Fehlende aktuelle Folgekapazität,
+fehlende Verbesserung oder diese aktuellen Schutzgründe begründen nur die
+gegenwärtige Zurückstellung. Spätere Aktivierungen bleiben
+`require_fresh_engine_offer`; weder zukünftige Einnahmen noch erfolgreiche Runs
+werden als aktuelles Geld verbucht. Andere Reparaturfamilien ohne diesen
+geschlossenen Funktionsnachweis erhalten hier keine Economy-Zulassung.
+
 Der vertikale Owner liegt in `packages/ai/src/runner/economy/`.
 `economy-signals.ts` bildet endliche Zugliquidität und die durch bestehende
 Verbindlichkeiten angepasste Reserve. `installed-card-liquidation.ts` bindet

@@ -2599,6 +2599,13 @@ export type GameState = {
     kind: "cost" | "penalty";
     createdAtStateVersion: number;
     runnerCreditTarget?: number;
+    prepaidRunContinuation?: {
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      sourceAbilityId: CanonicalCapabilityId;
+      targetServerId: Exclude<ServerId, "new_remote">;
+      paidActivationStateVersion: number;
+    };
     paymentContext?:
       | "runner_pool"
       | "runner_install"
@@ -2825,6 +2832,8 @@ export type LegalAction = EncounterActionTargets & {
   /** Corp-private current access cost projection; never a public offer field. */
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
+  runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
+  runnerMaintenanceIncomeRepairQuote?: import("./runner-maintenance-income-repair-quote").RunnerMaintenanceIncomeRepairQuote;
   /** Actor-private Engine certificate for one exact Archives root installation. */
   corpArchivesRootInstallQuote?: CorpArchivesRootInstallQuote;
   /** Actor-private Engine quote for recovery of unconditional score support. */
@@ -7710,6 +7719,11 @@ export type {
   CorpMaintenancePreparationFrame,
   CorpMaintenanceReceiverFunction,
 } from "./maintenance-preparation-quote";
+export type {
+  RunnerPrepaidRunQuote,
+  RunnerPrepaidRunRoute,
+} from "./runner-prepaid-run-quote";
+export type { RunnerMaintenanceIncomeRepairQuote } from "./runner-maintenance-income-repair-quote";
 export {
   maintenanceEntryRigBasis,
   maintenanceEntryIdentityBasis,
