@@ -2273,7 +2273,7 @@
               : [
                   [
                     "Partien",
-                    "Noch keine Partien für diese Entwurfsfassung belegt.",
+                    "Kein vollständiger Spielvergleich für diese Entwurfsfassung belegt.",
                   ],
                 ]),
             ["Gebundene Fassung", record.artifactHash],
