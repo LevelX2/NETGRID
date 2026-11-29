@@ -266,8 +266,7 @@ export function deriveCardSpecAiHint(
               "remote_role",
             ),
             threatLevel: remoteRoleAnnotation.threatLevel,
-            serverScope:
-              entry.facts.type === "upgrade" ? "remote" : "server",
+            serverScope: entry.facts.type === "upgrade" ? "remote" : "server",
           },
         }
       : closedMechanicalHint.remoteRole === undefined
@@ -2254,7 +2253,10 @@ function appendGenericAbilityEffect(
     );
     overlay.functionSignals.push("setup.search", "info.stack_top");
   }
-  if (effect.kind === "cancel_successful_trace_effect") {
+  if (
+    effect.kind === "cancel_successful_trace_effect" ||
+    effect.kind === "finish_trace_unsuccessfully"
+  ) {
     overlay.functionSignals.push("defense.trace_defense");
   }
   if (effect.kind === "use_base_link") {
@@ -3007,7 +3009,8 @@ function deriveClosedMechanicalHintOverlay(
     roles: [],
   };
   if (
-    engine.hiddenReplacementLongtail?.kind === "delayed_agenda_access_replacement"
+    engine.hiddenReplacementLongtail?.kind ===
+    "delayed_agenda_access_replacement"
   ) {
     overlay.effects.push({
       kind: "remote_protection",
@@ -4843,8 +4846,7 @@ function deriveRoles(
       roles.add("taxing_ice");
   }
   if (entry.facts.subtypes.includes("barrier")) roles.add("barrier_ice");
-  if (entry.facts.subtypes.includes("code_gate"))
-    roles.add("code_gate_ice");
+  if (entry.facts.subtypes.includes("code_gate")) roles.add("code_gate_ice");
   if (
     (entry.planning.engine.printedSubroutines !== undefined ||
       engine.relativeIce?.dynamicTraceSubroutines !== undefined) &&
@@ -5695,10 +5697,7 @@ function applyStaticCardCosts(
 ): AiCardHint["costProfile"] {
   const result: NonNullable<AiCardHint["costProfile"]> = { ...(current ?? {}) };
   const characteristics = entry.planning.engine.characteristics;
-  if (
-    entry.facts.type === "event" ||
-    entry.facts.type === "operation"
-  ) {
+  if (entry.facts.type === "event" || entry.facts.type === "operation") {
     const engine = entry.planning.engine;
     const additionalPlayActions = Math.max(
       engine.corpUtility?.playCost?.additionalClicks ?? 0,
@@ -5796,10 +5795,7 @@ function deriveClosedExtendedCostProfile(
     if (subroutine.kind === "deflect_run" && subroutine.cost !== undefined)
       result.credits = subroutine.cost.amount;
 
-  if (
-    engine.corpUtility !== undefined &&
-    entry.facts.type === "operation"
-  ) {
+  if (engine.corpUtility !== undefined && entry.facts.type === "operation") {
     result.clicks =
       engine.corpUtility.playCost?.kind === "printed"
         ? 1 + engine.corpUtility.playCost.additionalClicks

@@ -19,6 +19,7 @@ export type CardEffectImplementation =
   | GainCreditsForRunnerTrashHistoryEffectImplementation
   | AddBadPublicityEffectImplementation
   | AddBadPublicityFromFrameUpHistoryEffectImplementation
+  | FinishTraceUnsuccessfullyEffectImplementation
   | CancelSuccessfulTraceEffectImplementation
   | AddBadPublicityIfCancelledTraceHasNonTagEffectImplementation
   | DrawCardsEffectImplementation
@@ -119,6 +120,14 @@ export type AddBadPublicityFromFrameUpHistoryEffectImplementation = {
   kind: "add_bad_publicity_from_frame_up_history";
   baseAmount: 1;
   additionalAmount: 1;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+/** Final unsuccessful result in the dedicated pre-payment begin window.
+ * Only this named automatic-result family is explicitly overridden. */
+export type FinishTraceUnsuccessfullyEffectImplementation = {
+  kind: "finish_trace_unsuccessfully";
+  priorityOver: "trace_attempts_auto_success_add_tag";
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

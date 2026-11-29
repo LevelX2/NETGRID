@@ -40,7 +40,10 @@ import {
   buildCorpDefenseProtectionSignals,
   prepareCorpDefenseDiscovery,
 } from "../corp/defense/defense-discovery";
-import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS, corpDefenseSignalOwnsAction } from "../corp/defense/defense-discovery-support";
+import {
+  CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
+  corpDefenseSignalOwnsAction,
+} from "../corp/defense/defense-discovery-support";
 import { corpDefensiveUpgradePlacement } from "../corp/defense/defense-install-discovery";
 import {
   bindSelectedCorpDefenseDrawAttempt,
@@ -359,6 +362,7 @@ import {
 } from "../runner/run-window/run-window-start-continuation";
 import {
   resolvePlanBoundRunnerTraceBaseLinkChoice,
+  resolvePlanBoundRunnerTraceStartFailureChoice,
   resolvePlanBoundRunnerTraceSuccessCancelChoice,
 } from "../runner/run-window/run-window-trace-continuation";
 import {
@@ -620,6 +624,10 @@ export function choosePlanFirstLiveAction(
       resolvePlanBoundRunnerHiddenDrawChoice(schedulerContext, previous) ??
       resolvePlanBoundCorpArchivesToHqChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunStartOrderChoice(schedulerContext, previous) ??
+      resolvePlanBoundRunnerTraceStartFailureChoice(
+        schedulerContext,
+        previous,
+      ) ??
       resolvePlanBoundRunnerTraceBaseLinkChoice(schedulerContext, previous) ??
       resolvePlanBoundRunnerTraceSuccessCancelChoice(
         schedulerContext,
@@ -1687,10 +1695,12 @@ export function runnerActionDispositions(
         coverageGaps: domain.coverageGaps,
         developments: cardDevelopmentAdmissions.flatMap(({ development }) =>
           typeof development.definitionId === "number"
-            ? [{
-                definitionId: development.definitionId,
-                assignedDomainPlanIds: development.assignedDomainPlanIds,
-              }]
+            ? [
+                {
+                  definitionId: development.definitionId,
+                  assignedDomainPlanIds: development.assignedDomainPlanIds,
+                },
+              ]
             : [],
         ),
       },
@@ -3040,9 +3050,7 @@ function prepareRunnerDomain(
                 : [];
             })
         : [];
-    function centralAndDefense(
-      currentGaps: RunnerPlanDomain["coverageGaps"],
-    ) {
+    function centralAndDefense(currentGaps: RunnerPlanDomain["coverageGaps"]) {
       const baseCentralPressure = buildRunnerCentralPressureSignals({
         input,
         candidates,
@@ -4405,9 +4413,10 @@ function decisionFromScheduler(
     const candidateTargets = semanticCandidate
       ? candidateTargetIds(semanticCandidate)
       : [];
-    const sourceDefinitionTargetId = semanticCandidate?.sourceDefinitionId !== undefined
-      ? String(semanticCandidate.sourceDefinitionId)
-      : undefined;
+    const sourceDefinitionTargetId =
+      semanticCandidate?.sourceDefinitionId !== undefined
+        ? String(semanticCandidate.sourceDefinitionId)
+        : undefined;
     const relatedResidentPlans = (result.portfolio?.instances ?? []).filter(
       (instance) =>
         instance.instanceId !== planId &&

@@ -41,6 +41,7 @@ export type TraceWindowDescriptor = {
 };
 
 const TRACE_PHASE_MESSAGES: Record<TracePhase, string> = {
+  start_reaction: "Es ist keine Tracebeginn-Reaktion offen.",
   corp_bid: "Es ist kein Korp-Trace-Bid offen.",
   base_link: "Es ist kein Base-Link-Fenster offen.",
   runner_bid: "Es ist kein Runner-Trace-Bid offen.",
