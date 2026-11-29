@@ -7,7 +7,7 @@ Außenformat bleiben erhalten. Der ältere Agenda-Renderer
 Das gemeinsame Trashfeld verwendet ein gezeichnetes Abfalleimer-Symbol mit
 der Zahl im Behälter anstelle des früheren beschrifteten Rechtecks.
 
-Der aktuelle kanonische Studioentwurf umfasst 60 Karten in Setfassung 8. Daraus
+Der kanonische Studioentwurf umfasst 60 Karten. Daraus
 entstehen 120 vollständige Proben, je eine deutsche und englische Fassung.
 Titel, Regeltext, gedruckte Werte, Untertypen, MU und Einzigartigkeit kommen
 aus den aktuellen Kartenartefakten. Die alten Pilottexte werden nicht benutzt.
@@ -15,14 +15,27 @@ Alle Proben bleiben Entwürfe; ein vollständiger Satz ist kein Nachweis guter
 Lesbarkeit oder fertiger Druckdaten.
 
 Mit `--normal-card-images` erzeugt derselbe Renderer vollständige normale
-Kartenbilder ohne Entwurfsfußzeile. Für die 37 normal implementierten Karten
-liegen 74 DE/EN-Bilder vor. Der Publisher
+Kartenbilder ohne Entwurfsfußzeile. Der Publisher
 `tools/set-design-studio/scripts/publish-normal-card-images.mjs` übernimmt
 diese Fassungen unter ihren normalen Printing-IDs. Die Oberfläche wählt die
 Bildsprache und skaliert nur das fertige PNG; Frame und Text werden nicht
 zur Laufzeit zusammengesetzt. Einzelne Satz- und Motiveinstellungen lassen
 sich vor erneutem Rendern korrigieren. Eine spätere französische Fassung
 nutzt denselben Weg mit eigenen übersetzten Texten.
+
+Aktions- und Creditsbeträge verwenden dieselben eigenen Symbole wie der
+bestehende deutsche Kartenrenderer. Ihre gemeinsame Quelle ist
+`scripts/lib/card-rule-symbols.mjs`. Die Rohtexte bleiben unverändert; die
+Satzdaten erhalten das vollständige Originalwort jeder symbolischen Stelle.
+Unbezifferte Phasenangaben bleiben Text, Null-Creditangaben behalten ihre Null.
+Mehrere Aktionen erscheinen als mehrere Aktionssymbole. Ziffern und Umrandung
+der Creditsymbole verwenden die jeweilige helle oder dunkle Textfarbe.
+
+Operations besitzen eine durchgehende braun-orange Textmaske. Agenda- und
+Icebreakertexte nutzen den unteren Platz links neben ihrem runden Punkte-
+beziehungsweise Stärkefeld. Der Umbruch folgt dessen Rundung mit Abstand;
+Nodes und Upgrades sparen das Trashfeld aus. Diese Geometrie wird bereits
+beim Messen der Zeilen berücksichtigt, nicht erst beim Zeichnen überdeckt.
 
 ## Typen und Bildfenster
 
@@ -32,13 +45,13 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 
 | Typvorlage | Karten | Bildfenster x/y · Breite × Höhe | Regelfeld x/y · Breite · Untergrenze | Gedruckte Zusatzfelder                      |
 | ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
-| Agenda     |      5 | 40/42 · 676 × 528               | 103/694 · 567 · 893                  | Entwicklungsbedarf, Agendapunkte            |
+| Agenda     |      5 | 40/42 · 676 × 528               | 103/694 · 567 · 977, Rundung rechts   | Entwicklungsbedarf, Agendapunkte            |
 | ICE        |     10 | 366/42 · 350 × 964              | 65/259 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
-| Node       |      5 | 40/42 · 676 × 528               | 72/694 · 606 · 940                   | Rezkosten, Trashkosten                      |
-| Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 940                   | Rezkosten, Trashkosten                      |
+| Node       |      5 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts  | Rezkosten, Trashkosten                      |
+| Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts  | Rezkosten, Trashkosten                      |
 | Operation  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 | Programm   |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
-| Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 893                   | Installationskosten, MU, Untertypen, Stärke |
+| Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts    | Installationskosten, MU, Untertypen, Stärke |
 | Hardware   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
 | Ressource  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
 | Prep       |      8 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
