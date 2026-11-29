@@ -3100,6 +3100,72 @@ select {
   padding: 12px;
 }
 
+@media (min-width: 1081px) {
+  .app:has(.catalogPanel) {
+    height: 100dvh;
+    min-height: 640px;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .setup.v07Entry:has(.catalogPanel) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding-bottom: 16px;
+  }
+
+  .entryContent:has(> .catalogPanel) {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    width: min(1640px, 100%);
+    min-height: 0;
+  }
+
+  .activeMatchWorkspace:has(> .catalogPanel) {
+    min-height: 0;
+    align-content: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .activeMatchWorkspace > .catalogPanel {
+    width: min(1640px, 100%);
+  }
+
+  .catalogPanel {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .catalogPanel > .catalogHeader,
+  .catalogPanel > .catalogControls {
+    flex: 0 0 auto;
+  }
+
+  .catalogLayout {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-columns: minmax(280px, min(34%, 460px)) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .catalogList {
+    max-height: none;
+  }
+
+  .catalogDetail {
+    min-height: 0;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .catalogImagePreview {
+    width: min(100%, clamp(230px, 25dvh, 360px));
+  }
+}
+
 .deckPanel {
   width: 100%;
 }
