@@ -282,9 +282,13 @@ Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
 Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
 vollständige 60-Karten-Prüfung mit `max` am bisherigen einheitlichen
 15-Minuten-Fenster abbrach. Ihre fachlichen Prüfpflichten bleiben gleich.
-Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) erhalten
-ein begrenztes Fenster von 45 Minuten; alle anderen Einzelaufträge weiterhin
-15 Minuten. Das Fenster umfasst auch technische Wiedereinreichungen desselben
+Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) sowie
+die Balanceprüfung des gemeinsamen Vertrags (`balance-reviewer`, `review`,
+genau das Ziel `set-rules`) erhalten ein begrenztes Fenster von 45 Minuten.
+Alle anderen Einzelaufträge behalten 15 Minuten, auch normale
+Karten-Balanceprüfungen sowie die Regel- und Sprachprüfung des Vertrags.
+Die Rollenprofile und deren bereits angenommene Fachleistungen bleiben dabei unverändert.
+Das Fenster umfasst auch technische Wiedereinreichungen desselben
 Claims. Ein Ablauf erzeugt weiterhin `TASK_TIMEOUT`, erhält Originale und
 Teilnachweise und verlangt eine ausdrückliche Wiederholung.
 
