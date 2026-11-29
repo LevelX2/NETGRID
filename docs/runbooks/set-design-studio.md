@@ -882,7 +882,10 @@ Zweig und seine Nachfolger an. Unabhängige bereite Aufträge laufen weiter.
 Fehler an Transport-, Quellen- oder Inputbindung bleiben harte Stopps.
 
 Der SDK-Adapter gibt vor jedem weiteren Streamereignis eine tatsächliche
-Eventloop-Runde frei und beachtet dabei das Abbruchsignal. Gepufferte
+Eventloop-Runde frei und beachtet dabei das Abbruchsignal.
+Bereits vom Iterator gelieferte Rohantworten und validierte SDK-Verbrauchsdaten
+werden vor dieser abbrechbaren Grenze gesichert; die fachliche Annahme und
+die Callbacks folgen weiterhin erst danach. Gepufferte
 SDK-Ereignisse können sonst ausschließlich über Microtasks abgearbeitet
 werden; synchrone Aktivitätsspeicherung verhindert dann rechtzeitige
 Heartbeat- und HTTP-Timer. Die Controller-Lease bleibt bei 15 Sekunden,

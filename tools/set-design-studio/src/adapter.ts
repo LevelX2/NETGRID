@@ -379,6 +379,16 @@ export class CodexAdapter implements AgentAdapter {
         signal,
       });
       for await (const event of events) {
+        // The iterator has already delivered these bytes/counters. Retain them
+        // even if cancellation arrives during the following event-loop yield;
+        // result validation and callbacks still run only after that boundary.
+        if (event.type === "turn.completed")
+          usage = observeSdkUsage(event.usage).usage;
+        if (
+          event.type === "item.completed" &&
+          event.item.type === "agent_message"
+        )
+          response = event.item.text;
         // Buffered SDK events may resolve only through microtasks. Give the
         // controller heartbeat, deadlines and HTTP an actual event-loop turn
         // before synchronously persisting each next event. Preserve every event.
@@ -423,9 +433,7 @@ export class CodexAdapter implements AgentAdapter {
           callbacks.activity("Agentenantwort empfangen");
         } else if (event.type === "item.started") {
           callbacks.activity(`Aktivität: ${event.item.type}`);
-        } else if (event.type === "turn.completed")
-          usage = observeSdkUsage(event.usage).usage;
-        else if (event.type === "turn.failed")
+        } else if (event.type === "turn.failed")
           throw new StudioError("AGENT_TURN_FAILED", event.error.message, 502);
         else if (event.type === "error")
           throw new StudioError("AGENT_STREAM_ERROR", event.message, 502);
