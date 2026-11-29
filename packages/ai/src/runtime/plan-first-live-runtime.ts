@@ -354,6 +354,7 @@ import {
 import { buildRunnerRunWindowSignals } from "../runner/run-window/run-window-discovery";
 import { addRunnerRunWindowDispositions } from "../runner/run-window/run-window-dispositions";
 import { resolvePlanBoundRunnerHiddenDrawChoice } from "../runner/run-window/run-window-hidden-draw-continuation";
+import { bindRunnerCoverageRepairPreparations } from "../runner/rig-coverage/maintenance-breaker-repair";
 import { resolvePlanBoundRunnerSubroutinePayment } from "../runner/run-window/run-window-subroutine-payment";
 import {
   activeRunRootPlan,
@@ -1271,7 +1272,10 @@ function runnerContext(
     activeRunRoot,
     runRiskReassessment,
   );
-  const unboundDomain = prepared.finish(runWindowActionAssessments);
+  const unboundDomain = bindRunnerCoverageRepairPreparations(
+    input,
+    prepared.finish(runWindowActionAssessments),
+  );
   const domain = bindRunnerCoverageSearchProgramTrashSacrifices(
     input,
     unboundDomain,

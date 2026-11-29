@@ -19,6 +19,7 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { icebreakerStrengthModifierFromDeclarativeCounters } from "../../ability-engine/effective-values";
 import { temporaryBreakerStrengthBonusUntilEndOfTurn } from "../state/temporary-breaker-strength";
 import { encounterWasFullyBrokenByRunner } from "./encounter-resolution";
+import { canPayMaintenanceEntryCost } from "../../mechanics/maintenance-state";
 import {
   subroutineIsUnavailable,
   trodeSetIgnoresSubroutine,
@@ -139,6 +140,7 @@ export function buildRunnerEncounterActions(
   actions.push(...host.run.runnerDuringRunCardImplementationLegalActions());
   for (const breakerId of host.state.runner.rig.programs) {
     const breaker = host.cards.definitionFor(breakerId);
+    if (host.cards.cardInstanceFor(breakerId).maintenance === true) continue;
     if (run.prohibitNoisyIcebreakers && breaker.subtypes.includes("noisy"))
       continue;
     if (!host.run.canUseBreakerOnCurrentFort(breakerId)) continue;
@@ -295,7 +297,17 @@ export function buildRunnerEncounterActions(
         );
       }
     }
-    const canPayAtLeastOneBreakAbility = breakAbilities.some((ability) => {
+    const usableBreakAbilities = breakAbilities.filter((ability) => {
+      if (
+        breakerStrength < encounteredIceStrength &&
+        ability.strengthRequirement !== "ignore"
+      )
+        return false;
+      if (
+        ability.additionalCost?.kind === "enter_maintenance" &&
+        !canPayMaintenanceEntryCost(host.state, breakerId)
+      )
+        return false;
       const cost = host.costs.breakSubroutineCostBreakdown(
         ability.cost.credits,
         1,
@@ -305,105 +317,107 @@ export function buildRunnerEncounterActions(
         host.payment.availableRunnerRunCredits(breakerId) >= cost.totalCost
       );
     });
-    if (
-      !run.noBreakSubroutinesActive &&
-      breakAbilities.length > 0 &&
-      breakerStrength >= encounteredIceStrength &&
-      canPayAtLeastOneBreakAbility
-    ) {
+    if (!run.noBreakSubroutinesActive && usableBreakAbilities.length > 0) {
       const blinkUsedSubroutines =
         run.blinkUsedSubroutinesByBreakerThisEncounter?.[breakerId] ?? [];
       const subroutines = encounterSubroutines;
-      const multiBreakAbility = breakAbilities.find(
-        (ability) =>
-          ability.breakAllMatchingSubroutines || (ability.count ?? 1) > 1,
-      );
-      if (multiBreakAbility) {
-        actions.push(
-          ...multiBreakSubroutineActions(
-            host,
-            breakerId,
-            breaker.title,
-            encounteredIceId,
-            iceDefinition,
-            subroutines,
-            multiBreakAbility,
-          ),
-        );
-        continue;
-      }
-      subroutines.forEach((subroutine, index) => {
-        const breakAbility = breakAbilities.find((candidate) =>
-          breakAbilityMatchesSubroutine(
-            candidate,
-            subroutine,
-            encounteredIceSubtypes,
-          ),
-        );
-        if (!breakAbility) return;
+      for (const breakAbility of usableBreakAbilities) {
         if (
-          icebreakerAbilityHasSpecialEffect(
-            breakAbility,
-            "random_break_or_damage",
-          ) &&
-          blinkUsedSubroutines.includes(index)
-        )
-          return;
-        const singleBreakCost = host.costs.breakSubroutineCostBreakdown(
-          breakAbility.cost.credits,
-          1,
-          breakerId,
-        );
-        if (
-          host.payment.availableRunnerRunCredits(breakerId) <
-          singleBreakCost.totalCost
-        )
-          return;
-        if (
-          !subroutineIsUnavailable(run, index) &&
-          !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
+          breakAbility.breakAllMatchingSubroutines ||
+          (breakAbility.count ?? 1) > 1
         ) {
-          const subroutineLabel =
-            subroutines.length > 1
-              ? `Subroutine ${index + 1} brechen`
-              : "Subroutine brechen";
           actions.push(
-            host.actions.buildLegalAction(
-              "break_subroutine",
-              `${breaker.title}: ${subroutineLabel}`,
+            ...multiBreakSubroutineActions(
+              host,
               breakerId,
-              [{ credits: singleBreakCost.totalCost }],
-              {
-                breakerId,
-                iceId: encounteredIceId,
-                subroutineIndex: index,
-                subroutineId: subroutine.id,
-                ...(breakHasNoDamageOrSecondaryPurpose(
-                  host,
-                  subroutine,
-                  breakAbility,
-                )
-                  ? {
-                      breakSubroutinePurpose: "zero_damage_no_secondary_effect",
-                    }
-                  : {}),
-                targetIceDefinitionId: iceDefinition.id,
-                targetIceTitle: iceDefinition.title,
-                ...dynamicSubroutinePayload(subroutine),
-                ...(singleBreakCost?.publicPayload ?? {
-                  breakSubroutineBaseCost: breakAbility.cost.credits,
-                }),
-                ...icebreakerAbilityBindingPayload(breakAbility, breakerId),
-              },
-              host.actions.abilityMetadata(
-                breakerId,
-                breakAbility.id,
-                encounteredIceId,
-              ),
+              breaker.title,
+              encounteredIceId,
+              iceDefinition,
+              subroutines,
+              breakAbility,
             ),
           );
+          continue;
         }
-      });
+        subroutines.forEach((subroutine, index) => {
+          if (
+            !breakAbilityMatchesSubroutine(
+              breakAbility,
+              subroutine,
+              encounteredIceSubtypes,
+            )
+          )
+            return;
+          if (
+            icebreakerAbilityHasSpecialEffect(
+              breakAbility,
+              "random_break_or_damage",
+            ) &&
+            blinkUsedSubroutines.includes(index)
+          )
+            return;
+          const singleBreakCost = host.costs.breakSubroutineCostBreakdown(
+            breakAbility.cost.credits,
+            1,
+            breakerId,
+          );
+          if (
+            host.payment.availableRunnerRunCredits(breakerId) <
+            singleBreakCost.totalCost
+          )
+            return;
+          if (
+            !subroutineIsUnavailable(run, index) &&
+            !trodeSetIgnoresSubroutine(host.state, iceDefinition, subroutine)
+          ) {
+            const subroutineLabel =
+              subroutines.length > 1
+                ? `Subroutine ${index + 1} brechen`
+                : "Subroutine brechen";
+            actions.push(
+              host.actions.buildLegalAction(
+                "break_subroutine",
+                `${breaker.title}: ${subroutineLabel}${breakAbility.additionalCost ? " (Wartung)" : ""}`,
+                breakerId,
+                [
+                  { credits: singleBreakCost.totalCost },
+                  ...(breakAbility.additionalCost
+                    ? [{ maintenanceSourceCardId: breakerId }]
+                    : []),
+                ],
+                {
+                  breakerId,
+                  iceId: encounteredIceId,
+                  subroutineIndex: index,
+                  subroutineId: subroutine.id,
+                  ...(breakHasNoDamageOrSecondaryPurpose(
+                    host,
+                    subroutine,
+                    breakAbility,
+                  )
+                    ? {
+                        breakSubroutinePurpose:
+                          "zero_damage_no_secondary_effect",
+                      }
+                    : {}),
+                  targetIceDefinitionId: iceDefinition.id,
+                  targetIceTitle: iceDefinition.title,
+                  ...dynamicSubroutinePayload(subroutine),
+                  ...(singleBreakCost?.publicPayload ?? {
+                    breakSubroutineBaseCost: breakAbility.cost.credits,
+                  }),
+                  ...icebreakerAbilityBindingPayload(breakAbility, breakerId),
+                },
+                host.actions.abilityMetadata(
+                  breakerId,
+                  breakAbility.id,
+                  encounteredIceId,
+                ),
+              ),
+            );
+          }
+        });
+      }
     }
   }
   const nextSubroutines = encounterSubroutinesForNextContinue(

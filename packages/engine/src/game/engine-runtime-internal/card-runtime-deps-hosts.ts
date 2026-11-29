@@ -294,7 +294,10 @@ export function createCardRuntimeDepsHosts(
       selectedServerIcebreakerStrengthCounterBonus(state, breakerId) +
       temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
       deps.runRemainderStrengthBonusForBreaker(run, breakerId);
-    if (breakerStrength < deps.iceStrengthFor(state, iceId))
+    if (
+      ability.strengthRequirement !== "ignore" &&
+      breakerStrength < deps.iceStrengthFor(state, iceId)
+    )
       throw new Error("Der Icebreaker ist nicht stark genug fuer dieses ICE.");
     const subroutineIndexes = legalAction.subroutineIndexes;
     if (!Array.isArray(subroutineIndexes))
@@ -493,7 +496,10 @@ export function createCardRuntimeDepsHosts(
       selectedServerIcebreakerStrengthCounterBonus(state, breakerId) +
       temporaryBreakerStrengthBonusUntilEndOfTurn(state, breakerId) +
       deps.runRemainderStrengthBonusForBreaker(run, breakerId);
-    if (breakerStrength < deps.iceStrengthFor(state, run.encounteredIceId))
+    if (
+      ability.strengthRequirement !== "ignore" &&
+      breakerStrength < deps.iceStrengthFor(state, run.encounteredIceId)
+    )
       throw new Error("Der Icebreaker ist nicht stark genug fuer dieses ICE.");
     const expectedCost = deps.breakSubroutineCostBreakdown(
       state,
