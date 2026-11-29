@@ -12,19 +12,21 @@ import type {
   Side,
 } from "@netgrid/shared";
 import type { CardVariableRezImplementation } from "../../ability-engine/definition-types";
-import type { CostQuote } from "../payment";
+import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { assertCorpRezCostQuoteValid, type CostQuote } from "../payment";
 
 describe("rez card execution", () => {
   it("rezzes installed ICE by mutating the existing card instance and continuing the encounter", () => {
     const iceId = "ice_1" as CardInstanceId;
-    const iceDefinition = definition(1663273972, "ice", { rezCost: 3 });
+    const iceDefinition = CARD_DEFINITIONS_BY_ID[491]!;
     const state = minimalState({
       cardInstances: {
         [iceId]: instance(iceId, iceDefinition.id, "serverIce"),
       },
     });
     const calls = testCalls();
-    const action = rezAction(iceId);
+    const action = rezAction(iceId, { rezCostPaid: 3 });
 
     rezCard(
       testHost(state, { [iceDefinition.id]: iceDefinition }, calls),
@@ -35,7 +37,7 @@ describe("rez card execution", () => {
 
     expect(state.corp.credits).toBe(7);
     expect(state.cardInstances[iceId]).toMatchObject({
-      id: iceId,
+      instanceId: iceId,
       rezzed: true,
       faceup: true,
     });
@@ -47,7 +49,7 @@ describe("rez card execution", () => {
 
   it("preserves variable ICE rez payload validation and stored variable state", () => {
     const iceId = "variable_ice" as CardInstanceId;
-    const iceDefinition = definition(3265875237, "ice", { rezCost: 2 });
+    const iceDefinition = CARD_DEFINITIONS_BY_ID[78]!;
     const state = minimalState({
       cardInstances: {
         [iceId]: instance(iceId, iceDefinition.id, "serverIce"),
@@ -57,17 +59,13 @@ describe("rez card execution", () => {
       variableRezKind: "x_strength",
       variableRezAdditionalCost: 3,
       variableRezValue: 3,
-      variableRezCap: 5,
+      variableRezCap: 6,
       effectiveStrengthAfterRez: 3,
-      rezCostPaid: 5,
+      rezCostPaid: 9,
     });
-    action.costs = [{ credits: 5 }];
-    const variableRez = {
-      kind: "x_strength",
-      additionalCostPerValue: 1,
-      minValue: 0,
-      maxValue: 5,
-    } as CardVariableRezImplementation;
+    const variableRez = cardImplementationForDefinitionId(
+      iceDefinition.id,
+    )!.variableRez!;
     const calls = testCalls();
 
     rezCard(
@@ -79,55 +77,58 @@ describe("rez card execution", () => {
       action,
     );
 
-    expect(state.corp.credits).toBe(5);
+    expect(state.corp.credits).toBe(1);
     expect(state.cardInstances[iceId]?.variableIceState).toEqual({
       family: "x_strength",
       additionalCostPaid: 3,
       value: 3,
-      cap: 5,
+      cap: 6,
       strength: 3,
     });
   });
 
   it("uses the current quoted base cost when a run surcharge affects variable ICE", () => {
     const iceId = "surcharged_variable_ice" as CardInstanceId;
-    const iceDefinition = definition(1542369052, "ice", {
-      rezCost: 2,
-    });
+    const iceDefinition = CARD_DEFINITIONS_BY_ID[78]!;
     const state = minimalState({
       cardInstances: {
         [iceId]: instance(iceId, iceDefinition.id, "serverIce"),
       },
     });
     state.corp.credits = 20;
+    state.run!.corpRezCostSurcharge = {
+      kind: "matching_printed_rez_cost",
+      sourceDefinitionId: 47 as CardDefinitionId,
+    };
     const action = rezAction(iceId, {
       variableRezKind: "x_strength",
       variableRezAdditionalCost: 3,
       variableRezValue: 3,
-      variableRezCap: 5,
+      variableRezCap: 6,
       effectiveStrengthAfterRez: 3,
-      baseRezCost: 8,
-      rezCostPaid: 11,
+      baseRezCost: 12,
+      rezCostPaid: 15,
     });
-    action.costs = [{ credits: 11 }];
-    const variableRez = {
-      kind: "x_strength",
-      additionalCostPerValue: 1,
-      minValue: 0,
-      maxValue: 5,
-    } as CardVariableRezImplementation;
+    const variableRez = cardImplementationForDefinitionId(
+      iceDefinition.id,
+    )!.variableRez!;
+    const price = assertCorpRezCostQuoteValid(state, iceId, action, 3);
+    expect(price.finalCredits).toBe(12);
+    expect(price.publicPayload).toMatchObject({
+      corpRezCostSurchargeAmount: 6,
+      corpRezCostSurchargeSourceDefinitionId: 47,
+    });
 
     rezCard(
       testHost(state, { [iceDefinition.id]: iceDefinition }, testCalls(), {
         variableRez,
-        quotedRezCost: 8,
       }),
       iceId,
       false,
       action,
     );
 
-    expect(state.corp.credits).toBe(9);
+    expect(state.corp.credits).toBe(5);
     expect(state.cardInstances[iceId]?.variableIceState).toMatchObject({
       additionalCostPaid: 3,
       value: 3,
@@ -249,9 +250,7 @@ describe("rez card execution", () => {
 
   it("spends Glacier's public agenda-point self-rez cost", () => {
     const glacierId = "glacier" as CardInstanceId;
-    const glacierDefinition = definition(15, "ice", {
-      rezCost: 0,
-    });
+    const glacierDefinition = CARD_DEFINITIONS_BY_ID[15]!;
     const state = minimalState({
       cardInstances: {
         [glacierId]: instance(glacierId, glacierDefinition.id, "serverIce"),
@@ -351,12 +350,14 @@ function instance(
   zone: "serverIce" | "serverRoot",
 ): CardInstance {
   return {
-    id,
+    instanceId: id,
     definitionId,
     owner: "corp",
     controller: "corp",
     faceup: false,
     rezzed: false,
+    advancementCounters: 0,
+    strengthModifier: 0,
     zone: { side: "corp", zone, serverId: "r1" },
   } as unknown as CardInstance;
 }
@@ -364,12 +365,29 @@ function instance(
 function minimalState(input: {
   cardInstances: Record<CardInstanceId, CardInstance>;
 }): GameState {
+  const ice = Object.values(input.cardInstances)
+    .filter((card) => card.zone.zone === "serverIce")
+    .map((card) => card.instanceId);
+  const root = Object.values(input.cardInstances)
+    .filter((card) => card.zone.zone === "serverRoot")
+    .map((card) => card.instanceId);
   return {
     stateVersion: 1,
     randomCounter: 0,
-    activeSide: "corp",
-    phase: "corp_action_phase",
-    timingPoint: "corp_action.main",
+    activeSide: ice.length > 0 ? "runner" : "corp",
+    phase: ice.length > 0 ? "run" : "corp_action_phase",
+    timingPoint: ice.length > 0 ? "run.approach_ice" : "corp_action.main",
+    ...(ice.length > 0
+      ? {
+          run: {
+            runId: 1,
+            attackedServerId: "r1",
+            phase: "approach_ice",
+            approachedIceId: ice[0],
+            position: { kind: "ice", serverId: "r1", iceIndex: 0 },
+          },
+        }
+      : {}),
     runner: {
       clicks: 4,
       credits: 5,
@@ -395,8 +413,8 @@ function minimalState(input: {
           id: "r1",
           kind: "remote",
           label: "Remote 1",
-          ice: [],
-          root: [],
+          ice,
+          root,
         },
       ],
     },
@@ -416,7 +434,9 @@ function rezAction(
     side: "corp",
     label: "Rez",
     source: cardId,
-    timing: "run",
+    timingPoint: type === "rez_ice" ? "run.approach_ice" : "corp_action.main",
+    expiresAtStateVersion: 1,
+    targetRequirements: [],
     costs: [{ credits: Number(payload.rezCostPaid ?? 0) }],
     payload: { cardId, ...payload },
   } as unknown as LegalAction;
@@ -440,7 +460,6 @@ function testCalls(): TestCalls {
 
 type HostOptions = {
   variableRez?: CardVariableRezImplementation;
-  quotedRezCost?: number;
   acmeDefinitions?: Set<CardDefinitionId>;
   parisCapacity?: Map<CardInstanceId, number>;
 };
@@ -468,14 +487,7 @@ function testHost(
     },
     run: {
       mustRun: () => {
-        state.run ??= {
-          runId: 1,
-          attackedServerId: "r1",
-          phase: "encounter_ice",
-          approachedIceId: undefined,
-          encounteredIceId: undefined,
-          position: 0,
-        } as unknown as NonNullable<GameState["run"]>;
+        if (!state.run) throw new Error("Run fixture fehlt.");
         return state.run;
       },
       handleRunRootRezPostRez: (cardId) => {
@@ -487,11 +499,12 @@ function testHost(
     },
     payment: {
       rezCostForCard: (cardId) => definitionFor(cardId).rezCost ?? 0,
-      assertCorpRezCostQuoteValid: (cardId, legalAction) =>
-        quote(
+      assertCorpRezCostQuoteValid: (cardId, legalAction, additionalCreditCost) =>
+        assertCorpRezCostQuoteValid(
+          state,
           cardId,
-          options.quotedRezCost ?? Number(definitionFor(cardId).rezCost ?? 0),
           legalAction,
+          additionalCreditCost,
         ),
       assertCorpRootRezCostQuoteValid: (cardId, legalAction) => {
         calls.rootQuote.push(cardId);
