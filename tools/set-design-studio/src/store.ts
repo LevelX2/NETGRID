@@ -5530,10 +5530,17 @@ export class StudioStore {
             .description,
           inputHash: dependency.inputHash,
           result: dependency.result,
-          submissionRejections: this.rejectedSubmissions(
-            dependency.id,
-            dependency.attempt,
-          ),
+          // Only the independent performance reader audits technical repair
+          // turns. Specialists work from the accepted current result, while
+          // every rejected original remains in SQL and in its own review.
+          ...(task.roleId === "review-acceptance"
+            ? {
+                submissionRejections: this.rejectedSubmissions(
+                  dependency.id,
+                  dependency.attempt,
+                ),
+              }
+            : {}),
         };
       });
       const input: AgentInput = {
