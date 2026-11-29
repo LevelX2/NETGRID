@@ -1,4 +1,5 @@
 import type { MaintenanceEntryFacts } from "@netgrid/shared";
+import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./visible-effective-ice-run-quote";
 
 const integer = (v: unknown): v is number =>
@@ -188,6 +189,7 @@ export function validMaintenanceEntryFacts(
             "iceDefinitionId",
             "effectiveStrength",
             "encounterStrength",
+            "outerIceCount",
             "subroutines",
           ].includes(k),
       ) ||
@@ -262,7 +264,17 @@ export function validMaintenanceEntryFacts(
           (c) =>
             c.instanceId === b.instanceId &&
             c.definitionId === b.definitionId &&
-            c.strength === b.effectiveStrength &&
+            c.strength !== null &&
+            visibleBreakerEncounterQuote({
+              breakerDefinitionId: c.definitionId,
+              breakerInstanceId: c.instanceId,
+              breakerStrength: c.strength,
+              iceDefinitionId: ice.definitionId,
+              iceInstanceId: ice.instanceId,
+              outerIceCount: run.outerIceCount,
+              iceSubtypes: ice.subtypes,
+              subroutines: run.subroutines,
+            })?.effectiveStrength === b.effectiveStrength &&
             same(c.subtypes, b.subtypes),
         )
       )
