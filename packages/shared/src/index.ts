@@ -26,12 +26,13 @@ export {
 } from "./ability-payload";
 export * from "./match-offer-contracts";
 export {
-  MATCH_CARD_POOL_OPTIONS,
   isApiMatchCardPool,
   matchCardPoolIncludes,
   matchCardPoolFromAddons,
-  type MatchCardPoolAddon,
+  matchCardPoolSetIds,
+  matchCardPoolDisplayName,
 } from "./match-card-pool";
+export * from "./card-sets";
 export { traceCorpPaymentBalance } from "./trace-payment-choice";
 export * from "./corp-ice-rez-payment";
 import type { AbilityPayloadDiscriminators } from "./ability-payload";

@@ -105,10 +105,12 @@ async function createHumanVsHumanLobbyWithOptions(
     await page.getByTestId("match-series-games").selectOption("2");
   }
   if (options.cardPool === "originalset_classic_proteus") {
+    await page.locator(".cardSetPickerDisclosure > summary").click();
     await page.getByTestId("match-card-pool-classic").press("Space");
     await page.getByTestId("match-card-pool-proteus").press("Space");
     await expect(page.getByTestId("match-card-pool-classic")).toBeChecked();
     await expect(page.getByTestId("match-card-pool-proteus")).toBeChecked();
+    await page.locator(".cardSetPickerDisclosure > summary").click();
   }
   await selectE2eDecks(page, "Dein Runner-Deck", "Dein Korp-Deck");
   const advancedOptions = page.getByTestId("advanced-match-options");

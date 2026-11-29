@@ -51,8 +51,8 @@ describe("deck test-card availability", () => {
     for (const [matchCardPool, expected] of [
       ["originalset", false],
       ["originalset_classic_proteus", false],
-      ["originalset_maintenance_window", true],
-      ["originalset_classic_proteus_maintenance_window", true],
+      ["originalset_maintenance-window", true],
+      ["originalset_classic_maintenance-window_proteus", true],
     ] as const) {
       const response = await POST(
         new Request("http://localhost/api/decks/validate", {

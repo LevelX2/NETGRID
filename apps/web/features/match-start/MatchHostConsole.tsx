@@ -9,7 +9,9 @@ import {
   UserRound,
   Zap,
 } from "lucide-react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
+import { matchCardPoolDisplayName } from "@netgrid/shared";
+import type { AppLocale } from "../../i18n/locale";
 
 import {
   type HumanAiSideSelection,
@@ -223,6 +225,7 @@ export function MatchHostConsole({
   onSelectedParticipantBCorpLocalDeckId(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.host");
+  const locale = useLocale() as AppLocale;
   const isAiVsAiSeries =
     gameMode === "ai_vs_ai" && matchFormat === "two_game_side_swap";
   const localizedStartSummary = [
@@ -245,7 +248,9 @@ export function MatchHostConsole({
       : matchFormat === "fixed_pairing_repeat"
         ? t("summary.fixedPairingRepeat", { count: seriesGamesPlanned })
         : t("summary.rulesMatch"),
-    t(`summary.cardPool.${matchCardPool}`),
+    t("summary.cardPoolLabel", {
+      sets: matchCardPoolDisplayName(matchCardPool, locale),
+    }),
     playMode === "human_vs_human"
       ? testSetupMode
         ? t("summary.testSetup")

@@ -1,14 +1,16 @@
 import {
   matchCardPoolIncludes,
+  matchCardPoolSetIds,
+  cardSetDisplayName,
   type ApiMatchCardPool,
   type ApiMatchStatus,
   type ApiPlayerClockSnapshot,
 } from "@netgrid/shared";
 export {
-  MATCH_CARD_POOL_OPTIONS,
   matchCardPoolIncludes,
+  matchCardPoolSetIds,
+  cardSetDisplayName,
   matchCardPoolFromAddons,
-  type MatchCardPoolAddon,
 } from "@netgrid/shared";
 import { cardSetAiReadinessData as readinessData } from "@netgrid/runtime-data/card-set-ai-readiness";
 
@@ -178,53 +180,26 @@ export function matchCardPoolCardLabel(cardPool: MatchCardPoolSelection): {
   title: string;
   description: string;
 } {
-  if (matchCardPoolIncludes(cardPool, "maintenance-window")) {
-    const addons = [
-      matchCardPoolIncludes(cardPool, "classic") ? "Classic" : null,
-      matchCardPoolIncludes(cardPool, "proteus") ? "Proteus" : null,
-      "Wartungsfenster",
-    ].filter((name): name is string => name !== null);
-    return {
-      title: ["Originalset", ...addons].join(" & "),
-      description:
-        addons.length === 1
-          ? "Wartungsfenster wird als Zusatzset zugelassen"
-          : "Die gewählten Zusatzsets werden zugelassen",
-    };
-  }
-  if (cardPool === "originalset_classic")
-    return {
-      title: "Originalset & Classic",
-      description: "Classic wird als Zusatzset zugelassen",
-    };
-  if (cardPool === "originalset_proteus")
-    return {
-      title: "Originalset & Proteus",
-      description: "Proteus wird als Zusatzset zugelassen",
-    };
-  if (cardPool === "originalset_classic_proteus")
-    return {
-      title: "Originalset & Classic & Proteus",
-      description: "Beide Zusatzsets werden zugelassen",
-    };
+  const addons = matchCardPoolSetIds(cardPool)
+    .slice(1)
+    .map((id) => cardSetDisplayName(id, "de"));
   return {
-    title: "Nur Originalset",
-    description: "Zusatzsets werden nicht zugelassen",
+    title: addons.length
+      ? [cardSetDisplayName("originalset-v1", "de"), ...addons].join(" & ")
+      : "Nur Originalset",
+    description:
+      addons.length === 0
+        ? "Zusatzsets werden nicht zugelassen"
+        : addons.length === 1
+          ? `${addons[0]} wird als Zusatzset zugelassen`
+          : "Die gewählten Zusatzsets werden zugelassen",
   };
 }
 
 export function matchCardPoolSummaryLabel(
   cardPool: MatchCardPoolSelection | undefined,
 ): string {
-  if (cardPool && matchCardPoolIncludes(cardPool, "maintenance-window"))
-    return `Kartenpool: ${matchCardPoolCardLabel(cardPool).title}`;
-  if (cardPool === "originalset_classic")
-    return "Kartenpool: Originalset & Classic";
-  if (cardPool === "originalset_proteus")
-    return "Kartenpool: Originalset & Proteus";
-  if (cardPool === "originalset_classic_proteus")
-    return "Kartenpool: Originalset & Classic & Proteus";
-  return "Kartenpool: nur Originalset";
+  return `Kartenpool: ${cardPool && cardPool !== "originalset" ? matchCardPoolCardLabel(cardPool).title : "nur Originalset"}`;
 }
 
 export function parseJoinLinkInput(

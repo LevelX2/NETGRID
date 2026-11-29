@@ -1,4 +1,8 @@
-import { type CardDefinitionId } from "@netgrid/shared";
+import {
+  CARD_SETS,
+  SELECTABLE_CARD_SETS,
+  type CardDefinitionId,
+} from "@netgrid/shared";
 import { createAppCollator } from "../../i18n/format";
 import { DEFAULT_APP_LOCALE, type AppLocale } from "../../i18n/locale";
 
@@ -16,18 +20,13 @@ export type CatalogTypeFilterKey =
 
 export type CatalogTypeFilterState = Record<CatalogTypeFilterKey, boolean>;
 export type CatalogSetFilterKey = "all" | "original" | "test" | "other";
-export type CatalogProductSetKey =
-  | "original"
-  | "classic"
-  | "proteus"
-  | "maintenance-window"
-  | "unsupported";
-export type CatalogProductSetSelection = {
-  original: boolean;
-  classic: boolean;
-  proteus: boolean;
-  "maintenance-window": boolean;
-};
+export type CatalogProductSetKey = string;
+export type CatalogProductSetSelection = Record<string, boolean>;
+export function allCatalogProductSets(): CatalogProductSetSelection {
+  return Object.fromEntries(
+    SELECTABLE_CARD_SETS.map((set) => [set.setId, true]),
+  );
+}
 export type CatalogRarityFilterKey =
   | "all"
   | "common"
@@ -334,26 +333,14 @@ export function summarizeCatalogSetFilters(
 export function catalogProductSetKeyForCard(
   card: CatalogCardForSetFilter,
 ): CatalogProductSetKey {
-  const setId = card.setId.trim().toLowerCase();
-  if (ORIGINAL_SET_PREFIXES.some((prefix) => setId.startsWith(prefix)))
-    return "original";
-  if (setId === "classic" || setId.startsWith("classic-")) return "classic";
-  if (setId === "proteus" || setId.startsWith("proteus-")) return "proteus";
-  if (setId === "maintenance-window") return "maintenance-window";
-  return "unsupported";
+  return card.setId;
 }
 
 export function catalogCardMatchesProductSets(
   card: CatalogCardForSetFilter,
   selection: CatalogProductSetSelection,
 ): boolean {
-  const set = catalogProductSetKeyForCard(card);
-  return (
-    (set === "original" && selection.original) ||
-    (set === "classic" && selection.classic) ||
-    (set === "proteus" && selection.proteus) ||
-    (set === "maintenance-window" && selection["maintenance-window"])
-  );
+  return selection[card.setId] === true;
 }
 
 export function filterCatalogCardsByProductSets<
@@ -365,18 +352,19 @@ export function filterCatalogCardsByProductSets<
 export function summarizeCatalogProductSets(
   cards: CatalogCardForSetFilter[],
 ): Record<CatalogProductSetKey, number> {
-  const counts: Record<CatalogProductSetKey, number> = {
-    original: 0,
-    classic: 0,
-    proteus: 0,
-    "maintenance-window": 0,
-    unsupported: 0,
-  };
-  for (const card of cards) counts[catalogProductSetKeyForCard(card)] += 1;
+  const counts: Record<string, number> = Object.fromEntries(
+    SELECTABLE_CARD_SETS.map((set) => [set.setId, 0]),
+  );
+  for (const card of cards) counts[card.setId] = (counts[card.setId] ?? 0) + 1;
   return counts;
 }
 
-export function catalogSetLabelForSetId(setId: string): string {
+export function catalogSetLabelForSetId(
+  setId: string,
+  locale: AppLocale = DEFAULT_APP_LOCALE,
+): string {
+  const metadata = CARD_SETS.find((set) => set.setId === setId);
+  if (metadata) return metadata.displayNames[locale];
   const normalizedSetId = setId.trim().toLowerCase();
   if (!normalizedSetId) return "Ohne Set";
   if (CATALOG_SET_LABELS[normalizedSetId])

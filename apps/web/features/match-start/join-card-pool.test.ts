@@ -6,10 +6,10 @@ const pools = [
   "originalset_classic",
   "originalset_proteus",
   "originalset_classic_proteus",
-  "originalset_maintenance_window",
-  "originalset_classic_maintenance_window",
-  "originalset_proteus_maintenance_window",
-  "originalset_classic_proteus_maintenance_window",
+  "originalset_maintenance-window",
+  "originalset_classic_maintenance-window",
+  "originalset_maintenance-window_proteus",
+  "originalset_classic_maintenance-window_proteus",
 ] as const;
 const signal = () => new AbortController().signal;
 function responder(payload: unknown, status = 200) {

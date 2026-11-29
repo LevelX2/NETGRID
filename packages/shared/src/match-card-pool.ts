@@ -1,39 +1,54 @@
-export const MATCH_CARD_POOL_OPTIONS = [
-  "originalset",
-  "originalset_classic",
-  "originalset_proteus",
-  "originalset_classic_proteus",
-  "originalset_maintenance_window",
-  "originalset_classic_maintenance_window",
-  "originalset_proteus_maintenance_window",
-  "originalset_classic_proteus_maintenance_window",
-] as const;
+import {
+  BASE_CARD_SET_ID,
+  SELECTABLE_CARD_SETS,
+  cardSetDisplayName,
+  type CardSetLocale,
+} from "./card-sets";
 
-export type ApiMatchCardPool = (typeof MATCH_CARD_POOL_OPTIONS)[number];
-export type MatchCardPoolAddon = "classic" | "proteus" | "maintenance-window";
+/** Required base pool followed by the selected canonical expansion IDs. */
+export type ApiMatchCardPool = "originalset" | `originalset_${string}`;
+
+export function matchCardPoolSetIds(pool: ApiMatchCardPool): readonly string[] {
+  return [BASE_CARD_SET_ID, ...pool.split("_").slice(1)];
+}
+
+export function matchCardPoolDisplayName(
+  pool: ApiMatchCardPool,
+  locale: CardSetLocale,
+): string {
+  return matchCardPoolSetIds(pool)
+    .map((id) => cardSetDisplayName(id, locale))
+    .join(" + ");
+}
 
 export function isApiMatchCardPool(value: unknown): value is ApiMatchCardPool {
-  return (
-    typeof value === "string" &&
-    (MATCH_CARD_POOL_OPTIONS as readonly string[]).includes(value)
+  if (typeof value !== "string") return false;
+  const [base, ...addons] = value.split("_");
+  if (base !== "originalset") return false;
+  const available = new Set(
+    SELECTABLE_CARD_SETS.filter((set) => set.cardPoolRole === "addon").map(
+      (set) => set.setId,
+    ),
   );
+  if (addons.some((id) => !available.has(id))) return false;
+  return [...new Set(addons)].sort().join("_") === addons.join("_");
 }
 
 export function matchCardPoolIncludes(
   pool: ApiMatchCardPool,
-  addon: MatchCardPoolAddon,
+  addon: string,
 ): boolean {
-  return addon === "maintenance-window"
-    ? pool.endsWith("_maintenance_window")
-    : pool.split("_").includes(addon);
+  return matchCardPoolSetIds(pool).includes(addon);
 }
 
 export function matchCardPoolFromAddons(
-  addons: Record<MatchCardPoolAddon, boolean>,
+  addons: Readonly<Record<string, boolean>>,
 ): ApiMatchCardPool {
-  return MATCH_CARD_POOL_OPTIONS[
-    Number(addons.classic) +
-      2 * Number(addons.proteus) +
-      4 * Number(addons["maintenance-window"])
-  ]!;
+  const selected = Object.keys(addons)
+    .filter((id) => addons[id] && id !== BASE_CARD_SET_ID)
+    .sort();
+  const pool = ["originalset", ...selected].join("_");
+  if (!isApiMatchCardPool(pool))
+    throw new Error(`match_card_pool_invalid:${pool}`);
+  return pool;
 }

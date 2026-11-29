@@ -503,16 +503,6 @@
         "rules_match": "Regelmatch"
       },
       "gameCount": "{count, plural, one {# Spiel} other {# Spiele}}",
-      "cardPool": {
-        "originalset": "Originalset",
-        "originalset_classic": "Originalset + Classic",
-        "originalset_proteus": "Originalset + Proteus",
-        "originalset_classic_proteus": "Originalset + Classic + Proteus",
-        "originalset_maintenance_window": "Originalset + Wartungsfenster",
-        "originalset_classic_maintenance_window": "Originalset + Classic + Wartungsfenster",
-        "originalset_proteus_maintenance_window": "Originalset + Proteus + Wartungsfenster",
-        "originalset_classic_proteus_maintenance_window": "Originalset + Classic + Proteus + Wartungsfenster"
-      },
       "host": "Host",
       "participantA": "Teilnehmer A",
       "occupied": "belegt",
@@ -724,10 +714,7 @@
       "repeatHelp": "Seiten und gewählte Decks bleiben in jedem Spiel gleich.",
       "seriesAriaLabel": "Spiele in der Matchserie",
       "gameCount": "{count, plural, one {# Spiel} other {# Spiele}}",
-      "cardPool": "Kartenpool",
-      "alwaysIncluded": "Immer enthalten",
-      "addons": "Zusatzsets",
-      "allowAddon": "Zusatzset zulassen"
+      "cardPool": "Kartenpool"
     },
     "catalogStatus": {
       "staleTitle": "Standarddeck-Katalog konnte nicht aktualisiert werden",
@@ -815,16 +802,6 @@
         "series": "{count} Spiele mit Seitenwechsel",
         "fixedPairingRepeat": "{count} Spiele mit gleichen Seiten und Decks",
         "rulesMatch": "Regelmatch bis 7 Agendapunkte",
-        "cardPool": {
-          "originalset": "Kartenpool: nur Originalset",
-          "originalset_classic": "Kartenpool: Originalset & Classic",
-          "originalset_proteus": "Kartenpool: Originalset & Proteus",
-          "originalset_classic_proteus": "Kartenpool: Originalset & Classic & Proteus",
-          "originalset_maintenance_window": "Kartenpool: Originalset & Wartungsfenster",
-          "originalset_classic_maintenance_window": "Kartenpool: Originalset & Classic & Wartungsfenster",
-          "originalset_proteus_maintenance_window": "Kartenpool: Originalset & Proteus & Wartungsfenster",
-          "originalset_classic_proteus_maintenance_window": "Kartenpool: Originalset & Classic & Proteus & Wartungsfenster"
-        },
         "testSetup": "Testkonstellation mit beiden Deckpaaren",
         "joinerDecks": "Teilnehmer B wählt Decks beim Beitritt",
         "aiPolicy": {
@@ -838,7 +815,8 @@
           "selected": "Simulationsdecks: ausgewählt",
           "seeded_random": "Simulationsdecks: deterministisch zufällig",
           "same_as_participant_a": "Simulationsdecks: wie erste Auswahl"
-        }
+        },
+        "cardPoolLabel": "Kartenpool: {sets}"
       }
     },
     "advanced": {
@@ -1153,10 +1131,6 @@
       "view": "Ansicht",
       "filter": "Filter",
       "showCardSet": "Kartenset anzeigen",
-      "setPicker": {
-        "alwaysIncluded": "Immer enthalten",
-        "includeAddon": "Set anzeigen"
-      },
       "showRarity": "Rarität anzeigen",
       "rarityFilter": {
         "all": "Alle Raritäten",
@@ -1256,13 +1230,7 @@
     "noSpecialFilters": "Keine Spezialfilter aktiv",
     "resetSpecialFilters": "Spezialfilter zurücksetzen",
     "setPicker": {
-      "ariaLabel": "Kartensets filtern",
-      "alwaysIncluded": "Immer enthalten",
-      "includeAddon": "Set anzeigen",
-      "withoutOriginal": "Ohne Originalset",
-      "withoutClassic": "Ohne Classic",
-      "withoutProteus": "Ohne Proteus",
-      "withoutMaintenanceWindow": "Ohne Wartungsfenster"
+      "withoutSet": "Ohne {set}"
     },
     "side": "Seite",
     "all": "Alle",
@@ -2713,5 +2681,14 @@
     "undoBlocked": "Diese Aktion kann wegen verdeckter Informationen nicht zurückgenommen werden.",
     "undoNotAvailable": "Für diese Aktion ist kein Undo verfügbar.",
     "wrongSession": "Diese Session darf diese Aktion nicht ausführen."
+  },
+  "CardSets": {
+    "title": "Sets",
+    "all": "Alle",
+    "none": "Keine",
+    "baseOnly": "Nur Originalset",
+    "selectedCount": "{selected} von {total}",
+    "baseAndAddons": "{base} + {count, plural, one {# Erweiterung} other {# Erweiterungen}}",
+    "alwaysIncluded": "{base} ist beim Spielen immer enthalten."
   }
 }

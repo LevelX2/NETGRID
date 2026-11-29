@@ -1,40 +1,102 @@
+import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl";
 import { describe, expect, it } from "vitest";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
 import { CardSetPicker } from "./CardSetPicker";
 
-describe("normal set picker", () => {
+const messages = { de, en, fr };
+function render(
+  locale: "de" | "en" | "fr",
+  variant: "direct" | "compact",
+  extra = false,
+) {
+  return renderToStaticMarkup(
+    createElement(IntlProvider, {
+      locale,
+      messages: messages[locale],
+      children: createElement(CardSetPicker, {
+        variant,
+        selection: {
+          "originalset-v1": true,
+          classic: false,
+          proteus: true,
+          "maintenance-window": true,
+          "future-set": true,
+        },
+        ...(variant === "direct"
+          ? {
+              counts: {
+                "originalset-v1": 374,
+                classic: 0,
+                proteus: 154,
+                "maintenance-window": 60,
+              },
+            }
+          : {}),
+        sets: extra
+          ? [
+              ...SELECTABLE_CARD_SETS,
+              {
+                setId: "future-set",
+                displayNames: {
+                  de: "Neues Set",
+                  en: "New Set",
+                  fr: "Nouveau set",
+                },
+                cardPoolRole: "addon",
+                sortOrder: 50,
+              },
+            ]
+          : SELECTABLE_CARD_SETS,
+        testIdPrefix: "sets",
+        onSelectionChange: () => {},
+      }),
+    }),
+  );
+}
+
+describe("shared set selection", () => {
   it.each([
-    ["de", "Wartungsfenster"],
-    ["en", "Maintenance Window"],
+    ["de", "Originalset", "Wartungsfenster", "Neues Set"],
+    ["en", "Original Set", "Maintenance Window", "New Set"],
+    ["fr", "Set original", "Fenêtre de maintenance", "Nouveau set"],
   ] as const)(
-    "shows the selectable new set and its card count in %s",
-    (locale, label) => {
-      const markup = renderToStaticMarkup(
-        createElement(IntlProvider, {
-          locale,
-          messages: {},
-          children: createElement(CardSetPicker, {
-            classic: false,
-            proteus: true,
-            maintenanceWindow: true,
-            maintenanceWindowCount: 32,
-            baseDescription: "Base",
-            addonDescription: "Include",
-            ariaLabel: "Sets",
-            testIdPrefix: "sets",
-            onSetChange: () => {},
-          }),
-        }),
-      );
-      expect(markup).toContain(`<strong>${label}</strong>`);
-      expect(markup).toContain("Include · 32");
+    "localizes existing and newly supplied sets in %s",
+    (locale, base, maintenance, future) => {
+      const markup = render(locale, "direct", true);
+      for (const name of [base, maintenance, future])
+        expect(markup).toContain(`>${name}</span>`);
+      expect(markup).toContain('data-testid="sets-future-set"');
+      expect(markup).not.toContain("Set anzeigen");
+    },
+  );
+
+  it("keeps the base selectable in filters and disables sets without matching cards", () => {
+    const markup = render("de", "direct");
+    expect(markup).toMatch(
+      /<input(?=[^>]*data-testid="sets-originalset-v1")(?=[^>]*checked="")(?![^>]*disabled)/,
+    );
+    expect(markup).toMatch(
+      /<input(?=[^>]*data-testid="sets-classic")(?=[^>]*disabled="")/,
+    );
+    expect(markup).not.toContain("<details");
+  });
+
+  it.each(["de", "en", "fr"] as const)(
+    "uses a collapsed, accessible list and the same checked base control in %s",
+    (locale) => {
+      const markup = render(locale, "compact");
+      expect(markup).toMatch(/<details class="cardSetPickerDisclosure">/);
+      expect(markup).toContain("<summary>");
       expect(markup).toMatch(
-        /<input[^>]*data-testid="sets-maintenance-window"[^>]*checked=""/,
+        /<input(?=[^>]*data-testid="sets-originalset-v1")(?=[^>]*disabled="")(?=[^>]*checked="")(?=[^>]*aria-describedby)/,
       );
-      expect(markup).toContain('data-testid="sets-classic"');
-      expect(markup).toContain('data-testid="sets-proteus"');
+      expect(markup).toContain('class="cardSetOptionCheck"');
+      expect(markup).toContain('class="cardSetPickerHelp"');
     },
   );
 });
