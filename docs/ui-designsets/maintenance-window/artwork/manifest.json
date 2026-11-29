@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "setTitle": "Maintenance Window",
+  "draft": "0.2",
+  "generator": "built-in image_gen",
+  "promptFile": "../illustration-prompts.json",
+  "cards": [
+    {
+      "id": "K1",
+      "title": "Contingency Reserve",
+      "original": "originals/k1-contingency-reserve.png",
+      "file": "k1-contingency-reserve.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "a847f29c5cffa17cfc133a7d65538571927036dd64babe868f147b5ac01a34d6",
+      "sha256": "d0e5a298dcb76bbab189cc9b59f0983a72b42299d91ddbaf009d41d00fa71247"
+    },
+    {
+      "id": "K2",
+      "title": "Boreas",
+      "original": "originals/k2-boreas.png",
+      "file": "k2-boreas.jpg",
+      "fit": "xMidYMid slice",
+      "width": 822,
+      "height": 1914,
+      "originalSha256": "bb2b7a4f0a4aacf3b3fd50274e0dfa5c19a253917aacf3a894982ab7016c92c7",
+      "sha256": "08b9c4d22002a44786eb004b9c78a6ae5572bd9168d30dcc9b883cbf3f8ea89f"
+    },
+    {
+      "id": "K3",
+      "title": "Sibyl",
+      "original": "originals/k3-sibyl.png",
+      "file": "k3-sibyl.jpg",
+      "fit": "xMidYMid slice",
+      "width": 822,
+      "height": 1914,
+      "originalSha256": "bb8a7154ba2ff6bff046060abd601aa434568003c5e3db03c8954820566d4a12",
+      "sha256": "6c6129930258015f47b93b173e4283721268616cd872ff70e49f11552fb94db6"
+    },
+    {
+      "id": "K4",
+      "title": "Reserve Substation",
+      "original": "originals/k4-reserve-substation.png",
+      "file": "k4-reserve-substation.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "a16ad763a1f478063d5723a883f739427e51e8c64759dbe3acbe8cbe6909eb18",
+      "sha256": "cfe74e2285948bdaa3d784ad8d7492362fc00477d6730e5a929e41585dc9e53d"
+    },
+    {
+      "id": "K5",
+      "title": "Pressure Valve",
+      "original": "originals/k5-pressure-valve.png",
+      "file": "k5-pressure-valve.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "cd43e423b8d6b953d0a5a516ef65746823dc1e71a2bf0649b86704539e0c6110",
+      "sha256": "9b63ef6d8f306722fe572a4024ec13b80efce90683081ccec420d9724163eeca"
+    },
+    {
+      "id": "K6",
+      "title": "Work Order",
+      "original": "originals/k6-work-order.png",
+      "file": "k6-work-order.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "62fd17d3d0f644b7bc7e86ceb19c07bae23fa4beb5c9d85225887acaa87456d1",
+      "sha256": "ba9b769d2972ba66204292a5eb425582dee70b89f1397caf040d3aff13c0e085"
+    },
+    {
+      "id": "R1",
+      "title": "Lattice",
+      "original": "originals/r1-lattice.png",
+      "file": "r1-lattice.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "96a77e1ad025811b5a02d8631f58db67b80786e67e6434b3af45ae4aa76462ac",
+      "sha256": "3640c36149c8d70f0b8f9f2ade9a1c5f2419282655ba4c80022daf72e72b54f7"
+    },
+    {
+      "id": "R2",
+      "title": "Faultline",
+      "original": "originals/r2-faultline.png",
+      "file": "r2-faultline.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "cf2f7b84472c228225cea1c227d8d7c83025e9932cf03c938d77d4705ad05bb7",
+      "sha256": "0a700f490df30b9bd75070ebc507c9efbd76369480334fa60849d233bccd937b"
+    },
+    {
+      "id": "R3",
+      "title": "Buffer Core",
+      "original": "originals/r3-buffer-core.png",
+      "file": "r3-buffer-core.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "66d5e77aa0131c4166417882152777d05d792f3dcadbdceb0cdc6488c3f00aeb",
+      "sha256": "e6899446c62bafc9dfd019048e7fddd3bb28d8d2de3faeed70c96a06d3147ab3"
+    },
+    {
+      "id": "R4",
+      "title": "Rig Doctor",
+      "original": "originals/r4-rig-doctor.png",
+      "file": "r4-rig-doctor.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "dcba747f0bb5d82c832f5aaca7ac489238f333a0b26e24b558cf5770d7edc814",
+      "sha256": "adbb7c47420dbe126068f72b0f0ef084b520d8ecfe4f47fa701cb7a4e9f357f9"
+    },
+    {
+      "id": "R5",
+      "title": "Crosswire",
+      "original": "originals/r5-crosswire.png",
+      "file": "r5-crosswire.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "1215e415486251a350d805e7ffc854dd2059819ff3adb238e17069d92f80e537",
+      "sha256": "944df022c3dbbc1e2505c7291aa3578045180a5511821f228b78b298bdaf77df"
+    },
+    {
+      "id": "R6",
+      "title": "Cashout",
+      "original": "originals/r6-cashout.png",
+      "file": "r6-cashout.jpg",
+      "fit": "xMidYMid slice",
+      "width": 1448,
+      "height": 1086,
+      "originalSha256": "f9db8584e591c07585751a3d9963e6c5b98a0dd67977d6b7b7f9bcc8f3294877",
+      "sha256": "bf3ebd784978a5a52c2f308075e0b53efe0dfbb1ea22a3fee064f6a1619e0049"
+    }
+  ]
+}
