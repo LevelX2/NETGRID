@@ -1,5 +1,9 @@
 import { selectedCorpSubroutineModeOptionIds } from "./corp-subroutine-mode-choice";
+import { selectedCorpScoredIceInstallOptions } from "./corp-scored-ice-install-choice";
+import { scoredIceInstallSource } from "../corp/defense/scored-ice-install";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
+import { selectedCorpFaceupResourceTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
+import { corpFaceupResourceTrashOperationProfile } from "./corp-canonical-card-facts";
 import {
   parseCardDefinitionId,
   validOptionalCardDefinitionIds,
@@ -732,6 +736,23 @@ export function selectedChoicesForDecision(
   }
   if (
     input.side === "corp" &&
+    choice.source === "card_implementation.runner_installed_multi_trash" &&
+    corpFaceupResourceTrashOperationProfile(choice.sourceCardDefinitionId)
+  ) {
+    const selected = selectedCorpFaceupResourceTrashChoiceOptionIds(
+      input,
+      action,
+    );
+    if (!selected)
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "The public resource-trash choice requires exact current Engine options and visible Runner resources.",
+      );
+    return resolved(selected, "corp_faceup_resource_trash");
+  }
+  if (
+    input.side === "corp" &&
     choice.kind === "select_cards" &&
     choice.source === "card_implementation.runner_installed_multi_trash" &&
     !corpInstalledHardwareTrashOperationProfile(choice.sourceCardDefinitionId)
@@ -1332,6 +1353,16 @@ export function selectedChoicesForDecision(
       "corp_trace_hardware_trash_subroutine",
     );
   }
+  if (input.side === "corp" && choice.source.startsWith(scoredIceInstallSource))
+    return resolved(
+      selectedCorpScoredIceInstallOptions(
+        input,
+        action,
+        choice,
+        currentPortfolio,
+      ),
+      "corp_scored_ice_install",
+    );
   if (input.side === "corp" && choice.source === "printed_subroutine.mode")
     return resolved(
       selectedCorpSubroutineModeOptionIds(

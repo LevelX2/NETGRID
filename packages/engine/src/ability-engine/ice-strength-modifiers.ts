@@ -69,9 +69,7 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
     quote.iceInstanceId !== ice.instanceId ||
     quote.iceDefinitionId !== ice.definitionId ||
     !Number.isSafeInteger(quote.effectiveStrength) ||
-    quote.effectiveStrength < 0 ||
-    !Number.isSafeInteger(quote.encounterStrength) ||
-    quote.encounterStrength! < 0
+    !Number.isSafeInteger(quote.encounterStrength)
   )
     return undefined;
   const reduction = (encounter: boolean) =>
@@ -89,14 +87,8 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
     ...ice,
     effectiveRunQuote: {
       ...quote,
-      effectiveStrength: Math.max(
-        0,
-        quote.effectiveStrength - reduction(false),
-      ),
-      encounterStrength: Math.max(
-        0,
-        quote.encounterStrength! - reduction(true),
-      ),
+      effectiveStrength: quote.effectiveStrength - reduction(false),
+      encounterStrength: quote.encounterStrength! - reduction(true),
     },
   };
 }

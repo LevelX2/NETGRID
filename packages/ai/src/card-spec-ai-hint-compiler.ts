@@ -1746,6 +1746,19 @@ function appendGenericAbilityCosts(
       overlay.functionSignals.push("risk.random_outcome");
     }
   if (
+    Array.isArray(ability.costs) &&
+    ability.costs.some((cost) => cost.kind === "remove_source")
+  ) {
+    overlay.effects.push({
+      kind: "delayed_penalty",
+      scope: "installed_card",
+      timing: typedEffectTiming(ability),
+      target: "source.remove_from_game",
+      amount: 1,
+      finite: true,
+    });
+  }
+  if (
     entry.facts.side !== "runner" ||
     !Array.isArray(ability.costs) ||
     !ability.costs.some((cost) => cost.kind === "trash_source")
@@ -1802,16 +1815,22 @@ function appendGenericAbilityEffect(
       ? ("scored_activated" as const)
       : typedEffectTiming(ability);
   if (effect.kind === "add_current_encounter_ice_strength") {
+    const runnerChange =
+      entry.facts.side === "runner" &&
+      ability.kind === "activated" &&
+      ability.timing === "during_run" &&
+      effect.target === "encountered_ice" &&
+      effect.amount < 0;
     if (
-      entry.facts.side !== "corp" ||
+      (!runnerChange && entry.facts.side !== "corp") ||
       ability.kind !== "activated" ||
-      ability.timing !== "corp_encounter" ||
+      (!runnerChange && ability.timing !== "corp_encounter") ||
       ability.effects.length !== 1 ||
-      effect.target !== "encountered_ice_on_source_fort" ||
+      (!runnerChange && effect.target !== "encountered_ice_on_source_fort") ||
       effect.expires !== "encounter_end" ||
       effect.visibility !== "public" ||
       !Number.isSafeInteger(effect.amount) ||
-      effect.amount <= 0 ||
+      (!runnerChange && effect.amount <= 0) ||
       Object.keys(effect).some(
         (key) =>
           !["kind", "target", "amount", "expires", "visibility"].includes(key),
@@ -1831,10 +1850,9 @@ function appendGenericAbilityEffect(
       { kind: "requires_encounter" },
       { kind: "requires_rezzed_ice" },
     );
-    overlay.functionSignals.push(
-      "ice.corp_strength_support",
-      "ice.strength_modifier",
-    );
+    overlay.functionSignals.push("ice.strength_modifier");
+    if (!runnerChange)
+      overlay.functionSignals.push("ice.corp_strength_support");
     if (ability.costs.some((cost) => cost.kind === "trash_source"))
       overlay.functionSignals.push("risk.self_trash");
   }
@@ -2187,7 +2205,7 @@ function appendGenericAbilityEffect(
   if (effect.kind === "search_trash_to_grip") {
     if (
       entry.facts.side !== "runner" ||
-      !["program", "any_card"].includes(effect.filter) ||
+      !["program", "faceup_program", "any_card"].includes(effect.filter) ||
       effect.visibility !== "hidden_info_barrier"
     )
       throw new Error("card_spec_unknown_heap_search_to_grip_shape");
@@ -2215,7 +2233,9 @@ function appendGenericAbilityEffect(
   }
   if (effect.kind === "search_stack_to_grip") {
     if (
-      !["program", "any_card"].includes(effect.filter) ||
+      !["program", "non_icebreaker_program", "any_card"].includes(
+        effect.filter,
+      ) ||
       effect.shuffleAfterwards !== true ||
       effect.visibility !== "hidden_info_barrier"
     )
@@ -3412,6 +3432,26 @@ function deriveClosedMechanicalHintOverlay(
     });
     overlay.functionSignals.push("corp_ice.rez_economy", "economy.generic");
     overlay.tacticSignals.push("corp_ice.rez_economy");
+  }
+  if (corpUtility?.kind === "trash_runner_resources") {
+    if (
+      !Number.isSafeInteger(corpUtility.minimumFaceupResources) ||
+      corpUtility.minimumFaceupResources < 1 ||
+      corpUtility.faceupOnly !== true ||
+      corpUtility.min !== 1 ||
+      corpUtility.max !== 1 ||
+      corpUtility.visibility !== "public"
+    )
+      throw new Error("card_spec_unknown_faceup_resource_trash_shape");
+    overlay.effects.push({
+      kind: "resource_trash",
+      scope: "installed_card",
+      timing: "action",
+      target: "runner.faceup_resource",
+      amount: 1,
+      finite: true,
+    });
+    overlay.functionSignals.push("target.runner_resource_trash");
   }
   if (corpUtility?.kind === "meat_damage_boost") {
     if (
@@ -7994,7 +8034,10 @@ function deriveClosedExtendedTargetProfile(
       targetType: "card",
       hiddenInfoPolicy: "current_access_only",
     };
-  if (engine.corpUtility?.kind === "trash_runner_resources_if_tagged")
+  if (
+    engine.corpUtility?.kind === "trash_runner_resources_if_tagged" ||
+    engine.corpUtility?.kind === "trash_runner_resources"
+  )
     return {
       ...planningFields,
       kind: "use_target",
@@ -8112,11 +8155,14 @@ function deriveBreakerProfile(
           : (engine.icebreakerSubtypeChange?.choices ?? [])),
       ],
       breakCost: breaker.cost.amount,
-      ...(breaker.count === undefined
+      ...(breaker.count === undefined && breaker.breakTarget === undefined
         ? { maxSubroutinesPerBreak: 1 }
         : {
-            maxSubroutinesPerBreak: breaker.count,
-            multiSubroutineBreak: breaker.count > 1,
+            maxSubroutinesPerBreak: breaker.breakTarget
+              ? Number.MAX_SAFE_INTEGER
+              : breaker.count!,
+            multiSubroutineBreak:
+              breaker.breakTarget !== undefined || breaker.count! > 1,
           }),
       pumpCost: pump.cost.amount,
       pumpStrengthAmount: pump.amount,
@@ -8175,11 +8221,14 @@ function deriveBreakerProfile(
     ...(engine.installTargetBinding === undefined &&
     engine.icebreakerEncounterStrengthBonus === undefined &&
     engine.icebreakerSubtypeChange === undefined
-      ? breaker.count === undefined
+      ? breaker.count === undefined && breaker.breakTarget === undefined
         ? { maxSubroutinesPerBreak: 1 }
         : {
-            maxSubroutinesPerBreak: breaker.count,
-            multiSubroutineBreak: breaker.count > 1,
+            maxSubroutinesPerBreak: breaker.breakTarget
+              ? Number.MAX_SAFE_INTEGER
+              : breaker.count!,
+            multiSubroutineBreak:
+              breaker.breakTarget !== undefined || breaker.count! > 1,
           }
       : {}),
     pumpCost: pump.cost.amount,
@@ -8238,11 +8287,14 @@ function breakerProfileWithoutPump(
     ...(engine.characteristics.strength.kind === "fixed"
       ? { baseStrength: engine.characteristics.strength.value }
       : {}),
-    ...(breaker.count === undefined
+    ...(breaker.count === undefined && breaker.breakTarget === undefined
       ? { maxSubroutinesPerBreak: 1 }
       : {
-          maxSubroutinesPerBreak: breaker.count,
-          multiSubroutineBreak: breaker.count > 1,
+          maxSubroutinesPerBreak: breaker.breakTarget
+            ? Number.MAX_SAFE_INTEGER
+            : breaker.count!,
+          multiSubroutineBreak:
+            breaker.breakTarget !== undefined || breaker.count! > 1,
         }),
   };
 }
@@ -10166,7 +10218,10 @@ function derivedFunctionSignals(
   }
   if (engine.icebreakerSubtypeChange !== undefined)
     signals.add("breaker.reconfigurable_type");
-  if (engine.icebreakerEncounterStrengthBonus !== undefined) {
+  if (
+    engine.icebreakerEncounterStrengthBonus?.kind ===
+    "against_selected_installed_ice"
+  ) {
     signals.add("breaker.strength_bonus_vs_chosen_ice");
     signals.add("breaker.targeted_ice_bonus");
   }

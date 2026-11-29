@@ -224,7 +224,7 @@ function hostFor(
       hardwareTrashByCounterEligibleHardwareIds: () => [RESOURCE_ID],
       resolveHardwareTrashByCounterOperation: () =>
         calls.push("hardwareTrashByCounter"),
-      resolveTaggedRunnerResourceMultiTrashOperation: () =>
+      resolveRunnerResourceMultiTrashOperation: () =>
         calls.push("runnerResourceMultiTrash"),
     },
     cardImplementation: {

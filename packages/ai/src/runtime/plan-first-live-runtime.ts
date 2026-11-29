@@ -4019,6 +4019,13 @@ function resolveEngineWindow(
   context: PlanSchedulerContext,
 ): EngineWindowResolution | undefined {
   if (
+    context.input.side === "corp" &&
+    context.input.playerView.pendingChoice?.source.startsWith(
+      "card_implementation.score_install_hq_ice_on_distinct_forts:",
+    )
+  )
+    return undefined;
+  if (
     ["printed_subroutine.mode", "printed_subroutine.payment"].includes(
       context.input.playerView.pendingChoice?.source ?? "",
     )

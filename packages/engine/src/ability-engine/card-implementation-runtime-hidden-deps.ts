@@ -1,4 +1,5 @@
 import type {
+  CardToGripSearchFilter,
   CardDefinition,
   CardInstanceId,
   GameState,
@@ -56,11 +57,11 @@ export type CardImplementationRuntimeHiddenDependencies = {
   ) => CardEffectHiddenInfoResult;
   searchTrashToGripTargetCount: (
     state: GameState,
-    filter: "program" | "any_card",
+    filter: CardToGripSearchFilter,
   ) => number;
   searchStackToGripTargetCount: (
     state: GameState,
-    filter: "program" | "any_card",
+    filter: CardToGripSearchFilter,
   ) => number;
   topTrashToGripTargetCount: (state: GameState) => number;
   topTrashToGripTargetId: (state: GameState) => CardInstanceId | undefined;
@@ -93,16 +94,17 @@ export type CardImplementationRuntimeHiddenDependencies = {
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinition["id"],
-    filter: "program" | "any_card",
+    filter: CardToGripSearchFilter,
   ) => CardEffectHiddenInfoResult;
   startSearchStackToGripChoice: (
     state: GameState,
     legalAction: LegalAction,
     sourceCardId: CardInstanceId,
     sourceDefinitionId: CardDefinition["id"],
-    filter: "program" | "any_card",
+    filter: CardToGripSearchFilter,
     revealToCorp: boolean,
     shuffleAfterwards: true,
+    optional?: true,
   ) => CardEffectHiddenInfoResult;
   moveTopTrashToGrip: (
     state: GameState,

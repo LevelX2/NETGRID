@@ -7,6 +7,7 @@ import {
   type Side,
 } from "@netgrid/shared";
 import { rezCostForCard } from "../payment";
+import { icebreakerEncounterStrengthFromFacts } from "../../ability-engine/icebreaker-encounter-strength";
 import {
   corpInstalledCardIds,
   definitionFor,
@@ -272,12 +273,32 @@ export function createLookupRuntimeServices(): import("./lookup-runtime-port").L
     encounteredIceId: CardInstanceId,
   ): number {
     const instance = state.cardInstances[breakerId];
-    if (!instance || instance.selectedCardId !== encounteredIceId) return 0;
+    if (!instance) throw new Error("encounter_breaker_strength_source_missing");
     const bonus = cardImplementationForDefinitionId(
       definitionFor(state, breakerId).id,
     )?.icebreakerEncounterStrengthBonus;
-    if (bonus?.kind !== "against_selected_installed_ice") return 0;
-    return Math.max(0, Math.floor(bonus.amount));
+    if (!bonus) return 0;
+    const server = state.corp.servers.find((s) =>
+      s.ice.includes(encounteredIceId),
+    );
+    const value = icebreakerEncounterStrengthFromFacts(instance.definitionId, {
+      selectedTargetCardId: instance.selectedCardId,
+      iceInstanceId: encounteredIceId,
+      iceSubtypes: effectiveSubtypesForCard(
+        state,
+        encounteredIceId,
+        definitionFor(state, encounteredIceId),
+      ),
+      ...(server
+        ? {
+            outerIceCount:
+              server.ice.length - server.ice.indexOf(encounteredIceId) - 1,
+          }
+        : {}),
+    });
+    if (value === undefined)
+      throw new Error("encounter_breaker_strength_current_position_missing");
+    return value;
   }
 
   function rezzedCorpRootCardIds(state: GameState): CardInstanceId[] {

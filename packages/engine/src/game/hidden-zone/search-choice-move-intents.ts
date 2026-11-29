@@ -182,7 +182,34 @@ export function applyResolvedSearchToGripMoves(input: {
   });
   return {
     results,
-    payload: buildSearchToGripResolvedPayloadForResults(results),
+    payload:
+      results.length > 0
+        ? buildSearchToGripResolvedPayloadForResults(results)
+        : buildDeclinedStackSearchPayload(selection),
+  };
+}
+
+function buildDeclinedStackSearchPayload(
+  selection: SearchToGripSelectionsResult,
+): HiddenZonePayload {
+  if (
+    selection.sourceZone !== "stack" ||
+    !selection.shuffleNeeded ||
+    selection.selectedCardIds.length !== 0
+  )
+    throw new Error(
+      "Empty search selection requires the current optional Stack search.",
+    );
+  return {
+    hiddenZoneBarrier: true,
+    hiddenZoneAction: "p3_37_search_stack_to_grip",
+    sourceDefinitionId: selection.sourceDefinitionId,
+    searchedZone: "runner_stack",
+    selectedCount: 0,
+    movedCardCount: 0,
+    searchDestination: "runner_grip",
+    shufflePerformed: true,
+    shuffled: true,
   };
 }
 

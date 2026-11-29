@@ -91,7 +91,12 @@ export function resolveActivatedCardImplementationAbility(
   const encounterIceStrengthBinding = currentEncounterIceStrengthEffect(
     match.ability,
   )
-    ? validateEncounterIceStrengthAction(state, legalAction, match.cardId)
+    ? validateEncounterIceStrengthAction(
+        state,
+        legalAction,
+        match.cardId,
+        currentEncounterIceStrengthEffect(match.ability)!.target,
+      )
     : undefined;
   if (!continuation) {
     validateActivatedCardImplementationAbility(deps, state, legalAction, match);
@@ -238,7 +243,12 @@ export function resolveActivatedCardImplementationAbility(
           match.definition.id,
           filter,
         ),
-      startSearchStackToGrip: (filter, revealToCorp, shuffleAfterwards) =>
+      startSearchStackToGrip: (
+        filter,
+        revealToCorp,
+        shuffleAfterwards,
+        optional,
+      ) =>
         deps.startSearchStackToGripChoice(
           state,
           legalAction,
@@ -247,6 +257,7 @@ export function resolveActivatedCardImplementationAbility(
           filter,
           revealToCorp,
           shuffleAfterwards,
+          optional,
         ),
       moveTopTrashToGrip: () =>
         deps.moveTopTrashToGrip(

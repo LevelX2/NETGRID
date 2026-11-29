@@ -659,11 +659,20 @@ import { cardSpec as cardSpec654 } from "../specs/maintenance-window/mw_c16_rese
 import { cardSpec as cardSpec655 } from "../specs/maintenance-window/mw_c11_argus.card-spec";
 import { cardSpec as cardSpec656 } from "../specs/maintenance-window/mw_c12_iris.card-spec";
 import { cardSpec as cardSpec657 } from "../specs/maintenance-window/mw_r04_nightjar.card-spec";
-import { cardSpec as cardSpec658 } from "../specs/maintenance-window/mw_c19_records-vault.card-spec";
-import { cardSpec as cardSpec659 } from "../specs/maintenance-window/mw_c20_cold-storage.card-spec";
-import { cardSpec as cardSpec660 } from "../specs/maintenance-window/mw_r13_crash-cart.card-spec";
-import { cardSpec as cardSpec661 } from "../specs/maintenance-window/mw_r20_pit-crew.card-spec";
-import { cardSpec as cardSpec662 } from "../specs/maintenance-window/mw_r22_alibi-contact.card-spec";
+import { cardSpec as cardSpec658 } from "../specs/maintenance-window/mw_r09_tool-index.card-spec";
+import { cardSpec as cardSpec659 } from "../specs/maintenance-window/mw_r10_afterimage.card-spec";
+import { cardSpec as cardSpec660 } from "../specs/maintenance-window/mw_c30_forced-divestment.card-spec";
+import { cardSpec as cardSpec661 } from "../specs/maintenance-window/mw_r05_deep-bore.card-spec";
+import { cardSpec as cardSpec662 } from "../specs/maintenance-window/mw_r06_master-key.card-spec";
+import { cardSpec as cardSpec663 } from "../specs/maintenance-window/mw_r07_faultline.card-spec";
+import { cardSpec as cardSpec664 } from "../specs/maintenance-window/mw_c03_network-expansion.card-spec";
+import { cardSpec as cardSpec665 } from "../specs/maintenance-window/mw_r11_buffer-core.card-spec";
+import { cardSpec as cardSpec666 } from "../specs/maintenance-window/mw_c29_overhaul.card-spec";
+import { cardSpec as cardSpec667 } from "../specs/maintenance-window/mw_c19_records-vault.card-spec";
+import { cardSpec as cardSpec668 } from "../specs/maintenance-window/mw_c20_cold-storage.card-spec";
+import { cardSpec as cardSpec669 } from "../specs/maintenance-window/mw_r13_crash-cart.card-spec";
+import { cardSpec as cardSpec670 } from "../specs/maintenance-window/mw_r20_pit-crew.card-spec";
+import { cardSpec as cardSpec671 } from "../specs/maintenance-window/mw_r22_alibi-contact.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1335,6 +1344,15 @@ export const GENERATED_CARD_SPECS = [
   cardSpec660,
   cardSpec661,
   cardSpec662,
+  cardSpec663,
+  cardSpec664,
+  cardSpec665,
+  cardSpec666,
+  cardSpec667,
+  cardSpec668,
+  cardSpec669,
+  cardSpec670,
+  cardSpec671,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4617,6 +4635,51 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 660,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_r04_nightjar.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 661,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r09_tool-index.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 662,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r10_afterimage.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 663,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c30_forced-divestment.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 664,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r05_deep-bore.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 665,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r06_master-key.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 666,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r07_faultline.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 667,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c03_network-expansion.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 668,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r11_buffer-core.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 669,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c29_overhaul.card-spec.ts",
   },
   {
     cardDefinitionId: 674,

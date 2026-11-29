@@ -1,5 +1,6 @@
 import { runnerRunPathCreditBudgetAfterEncounter } from "../../run-analysis/visible-run-credit-budget";
 import { currentMaintenanceBreakFacts } from "../../actions/maintenance-break-facts";
+import { currentRunnerEncounterIceStrengthFacts } from "../../actions/runner-encounter-ice-strength-facts";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -20,6 +21,7 @@ import {
   runnerEncounterCreditBudgetForInput,
   spendRunnerEncounterGeneralCost,
   spendRunnerEncounterActionCost,
+  spendRunnerEncounterBreakerCost,
 } from "../../runtime/runner-encounter-credit-budget";
 import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
 import {
@@ -233,6 +235,79 @@ export function completeEncounterBreakerPayment(
   action: LegalAction,
 ): CompleteEncounterPayment | undefined {
   if (!currentRunnerEncounterOffer(input, action)) return undefined;
+  const reduction = currentRunnerEncounterIceStrengthFacts(input, action);
+  if (reduction) {
+    const preparation = spendRunnerEncounterActionCost({
+      input,
+      action,
+      budget: runnerEncounterCreditBudgetForInput(input),
+      cost: reduction.creditCost,
+    });
+    if (!preparation.affordable || preparation.restrictedSpent > 0) return;
+    const projectedInput: AiDecisionInput = {
+      ...input,
+      playerView: {
+        ...input.playerView,
+        own: {
+          ...input.playerView.own,
+          credits: preparation.budget.credits,
+          rig: reduction.projectedRig,
+        },
+        run: {
+          ...input.playerView.run!,
+          encounteredIce: reduction.projectedIce,
+        },
+      },
+    };
+    const originalIce = currentEncounteredIceCard(input);
+    const indexes = currentEncounterCompleteSubroutineIndexes(input);
+    if (!originalIce?.effectiveRunQuote || !indexes?.size) return;
+    const remaining = originalIce.effectiveRunQuote.subroutines.filter((_, i) =>
+      indexes.has(i),
+    );
+    const ordinaryCosts = (input.playerView.own.rig ?? []).flatMap(
+      (breaker) => {
+        const quote = creditsToBreakVisibleSubroutinesWithBreaker(
+          breaker,
+          {
+            ...originalIce,
+            strength: originalIce.effectiveRunQuote!.effectiveStrength,
+          },
+          remaining,
+          breaker.strength,
+          originalIce.effectiveRunQuote!
+            .breakSubroutineAdditionalCostPerSubroutine ?? 0,
+        );
+        return quote &&
+          !quote.conditionalRiskReason &&
+          !quote.conditionalAccessReason &&
+          !quote.futureClicksLost
+          ? [quote.cost]
+          : [];
+      },
+    );
+    if (!ordinaryCosts.length) return;
+    const ordinaryCost = Math.min(...ordinaryCosts);
+    const payments = reduction.projectedRig
+      .flatMap((breaker) => {
+        const payment = completeEncounterPaymentForBreaker(
+          projectedInput,
+          breaker,
+        );
+        return payment && reduction.creditCost + payment.cost < ordinaryCost
+          ? [payment]
+          : [];
+      })
+      .sort((a, b) => a.cashCost - b.cashCost || a.cost - b.cost);
+    const payment = payments[0];
+    return payment
+      ? {
+          ...payment,
+          cost: reduction.creditCost + payment.cost,
+          cashCost: preparation.cashCost + payment.cashCost,
+        }
+      : undefined;
+  }
   const strengthPreparation = runStrengthPreparation(input, action);
   if (
     input.playerView.run?.phase !== "encounter_ice" ||
@@ -297,6 +372,36 @@ export function completeEncounterBreakerPayment(
       // while proven current savings need no speculative future boost benefit.
     };
   }
+  const unbroken = currentEncounterCompleteSubroutineIndexes(input);
+  if (!unbroken) return;
+  if (action.type === "break_subroutine") {
+    const targets = breakSubroutineIndexesForAction(action);
+    if (!targets.size || [...targets].some((index) => !unbroken.has(index)))
+      return;
+  }
+  const breaker = input.playerView.own.rig?.find(
+    (c) => c.instanceId === action.source,
+  );
+  const maintenanceCost = action.costs.some(
+    (cost) => cost.maintenanceSourceCardId !== undefined,
+  );
+  if (maintenanceCost && !currentMaintenanceBreakFacts(input, action)) return;
+  return breaker
+    ? completeEncounterPaymentForBreaker(
+        input,
+        breaker,
+        maintenanceCost ? "enter_maintenance" : "preserve_source",
+      )
+    : undefined;
+}
+
+/** Same complete payment owner for a current offered breaker action or the
+ * Engine-certified rig/ICE result of a current preparation. No offer is made. */
+function completeEncounterPaymentForBreaker(
+  input: AiDecisionInput,
+  breaker: VisibleCard,
+  sourceStateCost: "enter_maintenance" | "preserve_source" = "preserve_source",
+): CompleteEncounterPayment | undefined {
   const continuation = input.legalActions.find(
     (entry) =>
       entry.type === "continue_run" &&
@@ -312,25 +417,10 @@ export function completeEncounterBreakerPayment(
   if (!ice?.effectiveRunQuote) return undefined;
   const unbroken = currentEncounterCompleteSubroutineIndexes(input);
   if (!unbroken) return undefined;
-  // The selected break must belong to the entire quoted remaining scope.
-  if (action.type === "break_subroutine") {
-    const targets = breakSubroutineIndexesForAction(action);
-    if (!targets.size || [...targets].some((index) => !unbroken.has(index)))
-      return undefined;
-  }
   const subroutines = ice.effectiveRunQuote.subroutines.filter((_, i) =>
     unbroken.has(i),
   );
   if (subroutines.length === 0) return undefined;
-  const breaker = input.playerView.own.rig?.find(
-    (c) => c.instanceId === action.source,
-  );
-  if (!breaker) return undefined;
-  const maintenanceCost = action.costs.some(
-    (cost) => cost.maintenanceSourceCardId !== undefined,
-  );
-  if (maintenanceCost && !currentMaintenanceBreakFacts(input, action))
-    return undefined;
   const quote = creditsToBreakVisibleSubroutinesWithBreaker(
     breaker,
     { ...ice, strength: ice.effectiveRunQuote.effectiveStrength },
@@ -339,16 +429,16 @@ export function completeEncounterBreakerPayment(
     ice.effectiveRunQuote.breakSubroutineAdditionalCostPerSubroutine ?? 0,
     false,
     undefined,
-    maintenanceCost ? "enter_maintenance" : "preserve_source",
+    sourceStateCost,
   );
   // At the innermost ICE, this already-bound check is shared by every
   // complete payment. Using the same source again adds no random check.
   // Inner ICE still need a full retained/trashed continuation assessment.
   const alreadyBoundPostPassRisk =
     quote?.conditionalRiskReason === "visible_breaker_may_trash_after_pass" &&
-    input.playerView.run.position?.kind === "ice" &&
-    input.playerView.run.position.iceIndex === 0 &&
-    input.playerView.run.postPassTrashCheckUsedBreakerIdsThisEncounter?.includes(
+    input.playerView.run?.position?.kind === "ice" &&
+    input.playerView.run!.position!.iceIndex === 0 &&
+    input.playerView.run?.postPassTrashCheckUsedBreakerIdsThisEncounter?.includes(
       breaker.instanceId,
     ) === true;
   if (
@@ -358,9 +448,9 @@ export function completeEncounterBreakerPayment(
     quote.futureClicksLost
   )
     return undefined;
-  const payment = spendRunnerEncounterActionCost({
+  const payment = spendRunnerEncounterBreakerCost({
     input,
-    action,
+    breakerId: breaker.instanceId,
     budget: runnerEncounterCreditBudgetForInput(input),
     cost: quote.cost,
   });

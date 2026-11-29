@@ -86,6 +86,7 @@ export type ScoredAgendaFlowHost = {
     drawCorpCards: (amount: number) => void;
   };
   choices: {
+    startDistinctFortIceInstall?: (cardId: CardInstanceId) => void;
     startHqToNewRemoteInstallRez: (cardId: CardInstanceId) => void;
     startScoredAgendaFreeRez: (cardId: CardInstanceId) => void;
     startScoredAgendaHqShuffleCredits: (

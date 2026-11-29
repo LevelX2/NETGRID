@@ -1,4 +1,5 @@
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
+import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
 import type {
   ChoiceRequest,
@@ -398,6 +399,13 @@ export function buildLegalActions(
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
   for (const action of actions) {
+    const encounterStrength = visibleRunnerEncounterIceStrengthQuote(
+      host.state,
+      action,
+      () => projectCurrentActivatedAbilityForQuote(host.state, action),
+    );
+    if (encounterStrength)
+      action.runnerEncounterIceStrengthQuote = encounterStrength;
     const rezPayment = quoteCorpIceRezPayment(host.state, action);
     if (rezPayment) action.corpIceRezPaymentQuote = rezPayment;
     const reservePreparation = quoteCorpIceRezReservePreparation(

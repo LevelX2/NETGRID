@@ -1,5 +1,4 @@
-import { canonicalCapabilityId } from "@netgrid/cards";
-import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import { canonicalCapabilityId, planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { visibleBreakerEncounterQuote } from "@netgrid/engine";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "./current-legal-action";

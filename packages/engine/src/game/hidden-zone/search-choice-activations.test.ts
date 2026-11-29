@@ -35,7 +35,12 @@ function card(
     title,
     type,
     memoryCost,
-  } as CardDefinition;
+    subtypes: [],
+    side: "runner",
+    implementationStatus: "playable_mvp",
+    rulesText: "",
+    mechanics: [],
+  };
 }
 
 function makeHost(
@@ -57,6 +62,25 @@ function makeHost(
       payload: { cardId: sourceCardId },
     } as unknown as LegalAction,
     state: {
+      cardInstances: Object.fromEntries(
+        Object.entries(definitions).map(([id, definition]) => [
+          id,
+          {
+            instanceId: id,
+            definitionId: definition.id,
+            owner: "runner",
+            controller: "runner",
+            zone: {
+              side: "runner",
+              zone: input.heap?.includes(id) ? "heap" : "stack",
+            },
+            faceup: input.heap?.includes(id) === true,
+            rezzed: false,
+            advancementCounters: 0,
+            strengthModifier: 0,
+          },
+        ]),
+      ),
       stateVersion: 10,
       pendingChoice: undefined,
       randomCounter: 3,

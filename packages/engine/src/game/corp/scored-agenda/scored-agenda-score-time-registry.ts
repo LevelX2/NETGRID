@@ -11,6 +11,16 @@ import { startScoredAgendaScoreDrawChoice } from "./scored-agenda-score-draw-seq
 export const SCORED_AGENDA_SCORE_TIME_RESOLVERS: readonly ScoredAgendaScoreTimeResolver[] =
   [
     {
+      id: "distinct_fort_ice_install_score_start",
+      kind: "score_install_hq_ice_on_distinct_forts",
+      mode: "delegated_host_choice",
+      resolveOnScore: ({ host, cardId }) => {
+        if (!host.choices.startDistinctFortIceInstall)
+          throw Error("score_ice_install_start_owner_missing");
+        host.choices.startDistinctFortIceInstall(cardId);
+      },
+    },
+    {
       id: "optional_draw_on_score_start",
       kind: "optional_draw_on_score",
       mode: "choice_start",

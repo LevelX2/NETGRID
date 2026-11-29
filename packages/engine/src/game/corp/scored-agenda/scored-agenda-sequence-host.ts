@@ -80,6 +80,10 @@ export type CorpInstallRezSequenceHandlerHost = {
     spendCorpCredits: (amount: number) => void;
   };
   callbacks: {
+    quoteHqIceInstallCost?: (
+      cardId: CardInstanceId,
+      serverId: import("@netgrid/shared").ServerId,
+    ) => number | undefined;
     payHqInstallCost: (
       cardId: CardInstanceId,
       server: CorpServer,

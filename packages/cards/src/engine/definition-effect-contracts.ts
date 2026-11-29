@@ -390,7 +390,7 @@ export type DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation = {
 
 export type AddCurrentEncounterIceStrengthEffectImplementation = {
   kind: "add_current_encounter_ice_strength";
-  target: "encountered_ice_on_source_fort";
+  target: "encountered_ice_on_source_fort" | "encountered_ice";
   amount: number;
   expires: "encounter_end";
   visibility: Extract<EventVisibilityClass, "public">;
@@ -432,13 +432,14 @@ export type ShowHqAgendasForCreditsEffectImplementation = {
 
 export type SearchTrashToGripEffectImplementation = {
   kind: "search_trash_to_grip";
-  filter: "program" | "any_card";
+  filter: "program" | "faceup_program" | "any_card";
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
 };
 
 export type SearchStackToGripEffectImplementation = {
   kind: "search_stack_to_grip";
-  filter: "program" | "any_card";
+  filter: "program" | "non_icebreaker_program" | "any_card";
+  optional?: true;
   revealToCorp: boolean;
   shuffleAfterwards: true;
   visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;

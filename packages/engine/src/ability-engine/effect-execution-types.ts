@@ -1,4 +1,5 @@
 import type {
+  CardToGripSearchFilter,
   CardDefinitionId,
   CardInstanceId,
   CounterType,
@@ -138,12 +139,13 @@ export type CardEffectExecutionContext = {
     creditPerAgenda: number,
   ) => CardEffectHiddenInfoResult;
   startSearchTrashToGrip?: (
-    filter: "program" | "any_card",
+    filter: CardToGripSearchFilter,
   ) => CardEffectHiddenInfoResult;
   startSearchStackToGrip?: (
-    filter: "program" | "any_card",
+    filter: CardToGripSearchFilter,
     revealToCorp: boolean,
     shuffleAfterwards: true,
+    optional?: true,
   ) => CardEffectHiddenInfoResult;
   moveTopTrashToGrip?: () => CardEffectHiddenInfoResult;
   moveTopHostedProgramToGrip?: () => CardEffectHiddenInfoResult;

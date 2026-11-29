@@ -266,7 +266,9 @@ export type CardAccessCountModifierImplementation = {
 type CardIcebreakerBreakMultiplicity =
   | {
       count?: number;
-      breakTarget?: "all_matching_subroutines";
+      breakTarget?:
+        | "all_matching_subroutines"
+        | "one_or_more_matching_subroutines";
       additionalCost?: never;
     }
   | {
@@ -385,6 +387,12 @@ export type RestrictedHostedCreditSourceImplementation = {
       /** Finite public credits; loading remains with the normal lifecycle. */
       availability: "corp_scored" | "corp_rezzed_root";
       onEmpty: "retain" | "trash_source";
+      capacity?: never;
+      refresh?: never;
+    }
+  | {
+      availability: "runner_installed";
+      onEmpty: "retain";
       capacity?: never;
       refresh?: never;
     }
