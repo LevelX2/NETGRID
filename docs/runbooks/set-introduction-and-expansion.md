@@ -227,6 +227,11 @@ primären Checkout über `scripts/start-netgrid.ps1`; getrennte Worktrees
 [Studio-Starter](set-design-studio.md#start-und-isolation) ist ein eigener
 Prozess mit ausdrücklich benanntem Quellencheckout.
 
+Bei Bildkorrekturen auch den normalen Kartenbild-Endpunkt der laufenden
+Spielanwendung prüfen: Das gelieferte Bild muss zur aktuellen Datei und ihrem
+Inhalts-Hash im Bildmanifest passen. Eine korrigierte Studiovorschau belegt
+noch nicht, dass die Spielanwendung dieselbe Fassung ausliefert.
+
 Aktive Jobs mit Rolle und konkreter Aufgabe anzeigen. SDK-Studiojobs und
 außerhalb des Controllers arbeitende Kartenautoren oder Tester unterscheiden;
 die Studiozahl zählt diese externen Arbeiten nicht automatisch mit. Heartbeat
