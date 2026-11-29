@@ -7729,3 +7729,4 @@ export {
   type MaintenanceEntryRigCard,
   type MaintenanceEntryBreaker,
 } from "./maintenance-entry-facts";
+export type { CorpPostPassIceMoveQuote } from "./post-pass-ice-move-quote";

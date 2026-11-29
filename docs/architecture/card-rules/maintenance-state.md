@@ -1,0 +1,37 @@
+# Gemeinsamer Wartungszustand
+
+`CardInstance.maintenance` bezeichnet eine weiterhin installierte, abgeschaltete
+Karte. Reguläre Wartungskarten deklarieren `engine.maintenance.repair` mit
+`actions`, `credits` und `timing: owner_main_outside_run`. Zugriffsschutz ist ein
+optionaler eigener Corp-Root-Vertrag und keine Voraussetzung für Wartung.
+
+Der neutrale Engineowner `mechanics/maintenance-state.ts` führt die gemeinsame
+Prüfung; `game/state/maintenance-state.ts` reicht sie an seine Game-Consumer weiter.
+Abilityausführung importiert die neutrale Mechanik ohne Rückkante in die Gameschicht.
+`payMaintenanceEntryCost` prüft die tatsächliche eigene Corp-Root- oder
+Runner-Rig-Installation. Gehostete Programme gehören weiterhin zum Rig.
+Der Zustand wird vor der bereits gebundenen Wirkung bezahlt; weitere Kosten
+und die Wirkung bleiben Sache ihres ausführenden Owners. Wartung darf nicht
+noch einmal bezahlt werden. Bereits bezahlte Fortsetzungen laufen weiter.
+
+Aktivierte Fähigkeiten verwenden denselben Zustandsowner über den generischen
+Preis `{ kind: enter_maintenance, amount: 1 }`. Das aktuelle Angebot bindet
+`maintenanceSourceCardId` an genau diese Quelle. Der Kostenowner prüft über
+`canPayMaintenanceEntryCost` sowohl die aktive Installation als auch die gesamten
+Aktions-/Creditkosten vor der ersten Zahlung. Danach wird der Zustand vor
+Einnahmen und weiteren Wirkungen bezahlt. Kein reparierbarer Zustand, fremde
+Quelle oder wiederholte Abschaltung erhält einen Ersatzpreis. Timing, konkrete
+Ziele und vollständige zusammengesetzte Wirkungen bleiben beim Ability-/Runowner.
+
+Aktivierte Fähigkeiten, neue Lifecycle-Auslösungen und passive Modifikatoren
+in Wartung sind inaktiv. Einzigartigkeit und Installation bleiben Eigenschaften
+der Karte. Reparatur ist deshalb eine Zustandsaktion, keine Kartenfähigkeit.
+`repair_card` wird im eigenen normalen Hauptaktionsfenster außerhalb eines Runs
+angeboten und prüft beide Ressourcen vor ihrer Zahlung. Eine derezzte Quelle
+wird durch Reparatur nicht gerezzt.
+
+Installierte Orts-/Hostwechsel erhalten Wartung. Der zentrale
+Nach-Aktions-Abschluss entfernt den Zustand beim Verlassen der Installation;
+eine spätere Installation trägt keine alte Wartung weiter. PlayerViews zeigen
+nur den bereits sichtbaren Zustand, öffentliche und private Ereignisse folgen
+den bestehenden Sichtbarkeitsregeln. Replay verwendet dieselben Aktionen.

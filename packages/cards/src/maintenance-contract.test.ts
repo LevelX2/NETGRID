@@ -113,3 +113,27 @@ describe("Maintenance Window CardSpec boundary", () => {
     expect(() => assertCardSpecContract(spec as CardSpec)).toThrow();
   });
 });
+
+describe("ordinary maintenance without access protection", () => {
+  it("accepts the shared repair contract for a normal Corp root card", () => {
+    const candidate = JSON.parse(JSON.stringify(cardSpec)) as CardSpec;
+    delete candidate.engine.maintenance!.accessProtection;
+    expect(() => finalizeCardSpec(candidate)).not.toThrow();
+  });
+  it("accepts an installed Runner hardware contract without inventing a Corp ability", async () => {
+    const { cardSpec: hardware } =
+      await import("./specs/originalset-v1/onr_v1_145_wutech-mem-chip.card-spec");
+    const candidate: CardSpec = {
+      ...hardware,
+      engine: {
+        ...hardware.engine,
+        maintenance: {
+          repair: { actions: 1, credits: 1, timing: "owner_main_outside_run" },
+        },
+      },
+    };
+    expect(
+      finalizeCardSpec(candidate).engine.maintenance?.accessProtection,
+    ).toBeUndefined();
+  });
+});

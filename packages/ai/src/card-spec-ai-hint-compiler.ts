@@ -89,7 +89,9 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
 /** Live self/position bonuses belong to Engine quotes, not board-support roles. */
 function isSelfOnlyIceStrengthModifier(
   modifier: NonNullable<
-    ReturnType<typeof listPlanningCardsWithFacts>[number]["planning"]["engine"]["modifiers"]
+    ReturnType<
+      typeof listPlanningCardsWithFacts
+    >[number]["planning"]["engine"]["modifiers"]
   >[number],
 ): boolean {
   return (
@@ -1001,6 +1003,19 @@ function deriveGenericTypedHintOverlay(
     }
   }
   for (const window of engine.fortRunWindows ?? []) {
+    if (window.kind === "move_rezzed_ice_from_other_fort_to_innermost") {
+      overlay.effects.push({
+        kind: "future_encounter_effect",
+        scope: "run_path",
+        timing: "during_run",
+        target: "ice.corp_relocate_after_last_ice",
+        finite: true,
+      });
+      overlay.functionSignals.push(
+        "ice.corp_fort_defense",
+        "remote.scoring_protection",
+      );
+    }
     if (window.kind === "corp_trace_bits_during_runs_on_this_fort") {
       overlay.effects.push({
         kind: "trace_credit",

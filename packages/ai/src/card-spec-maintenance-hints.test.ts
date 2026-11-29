@@ -103,3 +103,26 @@ it.each([null, [], 3])(
     );
   },
 );
+
+it("describes plain maintenance repair without claiming access protection", () => {
+  const original = entry();
+  const maintenance = original.planning.engine.maintenance;
+  if (!maintenance) throw new Error("Missing maintenance fixture");
+  const value = {
+    ...original,
+    planning: {
+      ...original.planning,
+      engine: {
+        ...original.planning.engine,
+        maintenance: { repair: maintenance.repair },
+      },
+    },
+  };
+  const hint = deriveMaintenanceHintOverlay(value);
+  expect(hint.effects).toEqual([]);
+  expect(hint.functionSignals).toEqual([
+    "maintenance.cost_disables_source",
+    "maintenance.explicit_paid_repair",
+  ]);
+  expect(hint.conditions).toEqual([{ kind: "requires_installed_card" }]);
+});

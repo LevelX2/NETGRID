@@ -1,4 +1,5 @@
 import type { CorpServer, GameState, LegalAction } from "@netgrid/shared";
+import { buildPostPassOtherFortIceMoveActions } from "../post-pass-other-fort-ice-move";
 import {
   buildCorpFortPassWindowActions,
   buildHqIceSwapRunActions,
@@ -21,6 +22,11 @@ export type RunWindowActionResolver = {
 };
 
 export const RUN_WINDOW_ACTION_RESOLVERS: readonly RunWindowActionResolver[] = [
+  {
+    id: "fort_pass_move_rezzed_other_ice",
+    window: "corp_fort_pass_window",
+    buildActions: ({ host }) => buildPostPassOtherFortIceMoveActions(host),
+  },
   {
     id: "hq_ice_swap_run_window",
     window: "corp_root_rez_window",
