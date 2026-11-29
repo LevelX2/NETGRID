@@ -82,6 +82,19 @@ Für jede Änderung an produktivem KI-Verhalten, Entscheidungen, Choice-Auflösu
 
 NETGRID ist bis auf Weiteres eine private Version-0-/Vor-Produktionsumgebung. Es gibt keinen Produktivbetrieb, keine externen Nutzer, keine stabilen Datenmigrationszusagen und keine Pflicht zur Rückwärtskompatibilität für Code, APIs, Datenformate, lokale Runtime-/SQLite-Daten, Replays, Testdaten, UI-Zustände oder Dokumentationsstände.
 
+Lui ist der einzige Nutzer und arbeitet im Interesse der Anwendung. Die
+Grundannahme ist ein vertrauenswürdiger privater Nutzer, kein feindlicher
+Benutzer und kein kommerzieller Mehrnutzer- oder Mehrmandantenbetrieb.
+
+Normale Funktionen, Karten und zusätzliche Sets werden direkt als reguläre
+Bestandteile der Anwendung implementiert. Keine vorsorglichen Freigabe-,
+Publikations-, Quarantäne- oder zusätzlichen Nachweisketten darum bauen.
+Ein zusätzlicher Schutz- oder Prozessschritt braucht einen konkreten Nutzen
+für diese private Anwendung oder einen ausdrücklichen Nutzerauftrag;
+hypothetische Angreifer und bloße formale Absicherung reichen nicht.
+Tests und fachliche Reviews konzentrieren sich auf Korrektheit, Spielbarkeit
+und tatsächlich betroffene Fehlerpfade.
+
 Wenn ein neuer Stand fachlich besser ist, darf der alte Stand ersetzt, gelöscht oder ignoriert werden. Historische Daten, Legacy-Artefakte, Migrationspfade oder Verweise auf historische Stände werden nicht aus Prinzip erhalten; sie bleiben nur dann relevant, wenn sie ausdrücklich als aktuelle Entscheidungs-, Regel-, Gate- oder Review-Evidence gebraucht werden. Default-Annahme ist: keine Legacy-Pflege, keine History-Konservierung und keine Rückwärtskompatibilitätsarbeit ohne ausdrücklichen aktuellen Nutzen.
 
 Ohne ausdrücklichen Nutzerauftrag entstehen insbesondere keine
