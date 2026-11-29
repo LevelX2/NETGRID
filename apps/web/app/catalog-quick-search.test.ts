@@ -43,7 +43,7 @@ describe("catalog quick search", () => {
     const resetBody = panelSource.slice(
       panelSource.indexOf("const resetSpecialFilters"),
       panelSource.indexOf(
-        "useEffect(() =>",
+        "\n  return (",
         panelSource.indexOf("const resetSpecialFilters"),
       ),
     );

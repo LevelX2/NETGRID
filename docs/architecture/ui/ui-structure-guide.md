@@ -368,6 +368,18 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 
+## Kataloglayout
+
+Der Katalog nutzt ab 1081 Pixel Fensterbreite bis zu 1640 Pixel Breite und
+die verbleibende Fensterhöhe unter Kopfzeile und Navigation. Das gilt auf
+der Startseite und als Workspace einer laufenden Partie. Suche und geöffnete
+Filter behalten ihren Platz; Trefferliste und Kartendetails scrollen
+unabhängig. Die Kartenvorschau wächst mit der Fensterhöhe bis auf 360 Pixel
+Breite. Die Höhe der ausgewählten Karte bestimmt nicht mehr die Listenhöhe.
+Unterhalb von 640 Pixel Fensterhöhe darf die Desktopseite insgesamt scrollen.
+Auf schmaleren Displays bleiben Liste und Details untereinander und die
+gesamte Seite scrollbar.
+
 ## Kartenabrufe und Spieluhr
 
 - Startseite und Replay laden den Präsentationsindex über

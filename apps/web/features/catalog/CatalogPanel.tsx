@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
 import type { Side } from "@netgrid/shared";
 
@@ -214,10 +214,6 @@ export function CatalogPanel({
         ? detail.rarity?.labelEn || detail.rarity?.labelDe
         : detail.rarity?.labelDe) ?? catalogRarityLabel(detail))
     : null;
-  const detailRef = useRef<HTMLElement | null>(null);
-  const [catalogListHeight, setCatalogListHeight] = useState<number | null>(
-    null,
-  );
   const selectedRarityLabel = t(`rarityFilter.${rarityFilter}`);
   const hasTypeFilter = Object.values(typeFilters).some(
     (selected) => !selected,
@@ -242,28 +238,6 @@ export function CatalogPanel({
     onRarity("all");
     onSelectAllTypes();
   };
-
-  useEffect(() => {
-    const detailElement = detailRef.current;
-    if (!detailElement) return;
-    const syncListHeight = () => {
-      if (!window.matchMedia("(min-width: 1081px)").matches) {
-        setCatalogListHeight(null);
-        return;
-      }
-      setCatalogListHeight(
-        Math.max(380, Math.ceil(detailElement.getBoundingClientRect().height)),
-      );
-    };
-    syncListHeight();
-    const observer = new ResizeObserver(syncListHeight);
-    observer.observe(detailElement);
-    window.addEventListener("resize", syncListHeight);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", syncListHeight);
-    };
-  }, [detail?.catalogCardId]);
 
   return (
     <section className="catalogPanel panel">
@@ -426,14 +400,7 @@ export function CatalogPanel({
         </div>
       ) : null}
       <div className="catalogLayout">
-        <div
-          className="catalogList"
-          style={
-            catalogListHeight
-              ? { maxHeight: `${catalogListHeight}px` }
-              : undefined
-          }
-        >
+        <div className="catalogList">
           {cards.map((card) => (
             <button
               className={`catalogItem ${selectedId === card.catalogCardId ? "active" : ""}`}
@@ -458,7 +425,7 @@ export function CatalogPanel({
             <p className="meta catalogEmpty">{t("noResults")}</p>
           ) : null}
         </div>
-        <article className="catalogDetail" ref={detailRef}>
+        <article className="catalogDetail">
           {detail ? (
             <>
               <div className="catalogDetailHead">
