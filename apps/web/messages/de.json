@@ -2528,6 +2528,7 @@
       "sneakSource": "{subject}: {zone} als Quelle für Sneak Preview gewählt.",
       "shortCircuitChosen": "{subject}: {program} mit The Short Circuit aus dem Stack gewählt und auf die Hand genommen.",
       "stackSearchOpened": "{subject}: mit {source} eine Stack-Suche geöffnet.",
+      "stackSearchPlayed": "{subject}: {source} gespielt; Stack-Suche begonnen.",
       "heapToGrip": "{subject}: mit {source} {card} aus dem Heap in den Grip genommen ({count} {count, select, 1 {Karte} other {Karten}}).",
       "stackToHand": "{subject}: {card} aus dem Stack vorgezeigt und auf die Hand genommen.",
       "privateStackToHand": "{subject}: {count} {count, select, 1 {Karte} other {Karten}} verdeckt aus dem Stack auf die Hand genommen.",
