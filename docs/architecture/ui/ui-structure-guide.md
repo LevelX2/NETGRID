@@ -101,6 +101,18 @@ ergibt ×2, zwei Marker ergeben ×3. Der Tooltip erklärt die Wiederholung der
 eigenen Subroutinen und nennt die Gesamtzahl aus `effectiveRunQuote`, wenn
 sie vorliegt. Unter der gewerteten Korp-Agenda steht der Effekt der Wertung.
 
+Während eines Runs verwendet die Kartenanzeige für bekanntes, gerezztes ICE
+an der aktuellen oder einer noch kommenden Position die `encounterStrength`
+aus seiner Engine-Quote `effectiveRunQuote`. Dadurch erscheinen auch
+kumulierte laufbezogene Stärkeboni wie die von Coyote im normalen
+Stärke-Badge. Bereits passierte ICE und andere Server behalten ihre aktuelle
+Stärke. Bei Bezahlung zum Aufheben eines Bonus sowie bei Runende aktualisiert
+sich die Anzeige aus dem neuen PlayerView. Spieltisch, Run-Fenster, Tooltip
+und Replay verwenden dieselbe Darstellung; der autoritative PlayerView bleibt
+unverändert. Verdecktes oder ungerezztes ICE erhält keine Begegnungsvorschau.
+Fehlende oder ungültig gebundene Begegnungsquotes für ein bekanntes gerezztes
+ICE im verbleibenden Run scheitern mit `ice_display_encounter_strength_quote_invalid`.
+
 Über jedem Server zeigt das Spielbrett die Summe seiner sichtbaren Kostenmodifikatoren
 je Kostenart und Richtung. Zwei aktive Chester Mix ergeben ein Badge „ICE-Install −4“.
 Im Tooltip stehen die beteiligten Karten, gleichnamige Quellen mit ihrer Anzahl.

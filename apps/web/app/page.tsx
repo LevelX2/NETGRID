@@ -2803,7 +2803,7 @@ export default function Page() {
   const previewCard = previewSelection?.card ?? null;
   const previewHiddenSide = previewSelection?.hiddenSide;
   const enrichCard = (card: VisibleCard) =>
-    enrichVisibleCard(card, catalogDetailsById);
+    enrichVisibleCard(card, catalogDetailsById, activeView);
   const enrichedPreviewCard = previewCard ? enrichCard(previewCard) : null;
   const focusCard = (card: DisplayVisibleCard, hiddenSide?: Side) => {
     if (!payload?.matchId) return;

@@ -132,7 +132,7 @@ export function ReplayBoard({
   );
 
   const enrichCard = (card: VisibleCard): DisplayVisibleCard =>
-    enrichVisibleCard(card, cardDetailsById);
+    enrichVisibleCard(card, cardDetailsById, view);
   const focusCard = (card: DisplayVisibleCard, hiddenSide?: Side) =>
     setFocusedCard({ card, ...(hiddenSide ? { hiddenSide } : {}) });
   const scoreAreaCardsBySide = (side: Side): VisibleCard[] =>
