@@ -23,7 +23,7 @@ import {
 import standardDecks from "../../data/decks/standard-deck-catalog-1.0.0.json";
 import profiles from "../../data/decks/deck-format-profiles-1.3.0.json";
 
-const expectedIds = [622, ...Array.from({ length: 43 }, (_, i) => 624 + i)];
+const expectedIds = [622, ...Array.from({ length: 59 }, (_, i) => 624 + i)];
 
 describe("Wartungsfenster as a normal additional set", () => {
   it("discovers the implemented bilingual cards without test cards or registry adapters", () => {
@@ -35,7 +35,7 @@ describe("Wartungsfenster as a normal additional set", () => {
       (c) => c.setId === "maintenance-window",
     );
     const discoveredIds = new Set(cards.map((c) => c.catalogCardId));
-    for (const id of expectedIds) expect(discoveredIds.has(id)).toBe(true);
+    expect([...discoveredIds].sort((a, b) => a - b)).toEqual(expectedIds);
     const publicIds = new Set(
       listPublicCardViews().map((c) => c.cardDefinitionId),
     );
