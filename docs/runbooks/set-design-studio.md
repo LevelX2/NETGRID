@@ -210,6 +210,13 @@ Arrayhash und danach den gesamten Originalinputhash. Der Encoder verwendet
 diese Darstellung nur bei tatsächlich kleinerer UTF-8-Darstellung. Gespeicherte
 Originalinputs und die native Kartenauswahl bleiben unverändert.
 
+Normale Folgeaufträge erhalten die aktuelle unabhängig angenommene Leistung
+ihrer Abhängigkeiten. Vollständige verworfene technische Einreichungen gehören
+ausschließlich in deren unabhängige Leistungsabnahme; sie werden nicht als
+Arbeitsinhalt an Fachprüfer oder Autoren weitergereicht. Alle Rohantworten,
+Einreichungsdiagnosen und früheren Originalinputs bleiben unverändert in der
+Datenbank und im jeweiligen Abnahmebeleg erhalten.
+
 Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
 unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
 Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
