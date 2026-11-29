@@ -12987,6 +12987,13 @@ section[data-testid="legal-actions"].cueHighlight {
   max-width: 100%;
 }
 
+/* Compact zones gather first; expanded zones keep Grip / Stack / Rig / Heap. */
+.runnerGripHeapLayout > .sideZoneFrameCountOnly,
+.runnerOpponentZonesStrip > .sideZoneFrameCountOnly,
+.opponentRunnerBoardStrip > .sideZoneFrameCountOnly {
+  order: 0;
+}
+
 .runnerRigZone .sideZoneBody {
   width: fit-content;
   max-width: 100%;
