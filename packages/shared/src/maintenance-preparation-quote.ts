@@ -12,6 +12,18 @@ export type CorpMaintenanceReceiverFunction = {
       unrezzedFortIceIds: CardInstanceId[];
       hqIceIds: CardInstanceId[];
     }
+  | {
+      kind: "fort_ice_install_and_postpass_move";
+      /** Actual current installations with a positive marginal source saving.
+       * An inactive source or a closed install window supplies no targets. */
+      installTargets: Array<{
+        cardInstanceId: CardInstanceId;
+        creditsWithSource: number;
+        creditsWithoutSource: number;
+      }>;
+      /** Eligible moves from the existing current post-pass rule owner only. */
+      postPassTargetIceIds: CardInstanceId[];
+    }
   | { kind: "unknown" }
 );
 export type CorpMaintenancePreparationFrame = {
