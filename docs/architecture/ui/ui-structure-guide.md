@@ -179,6 +179,12 @@ auch wenn der vorherige R&D-Zugriff für die Korp redigiert war. Das
 Ergebnisfenster erscheint erst nach dieser Bestätigung. Die Spielformat-ID
 `rules_match` heißt dort Standardspiel / Standard game / Partie standard.
 
+Eingeklappte Runner-Zonen sammeln sich vor den geöffneten Zonen und stehen
+bei ausreichender Breite zusammen in der ersten Zeile. Geöffnete Zonen behalten
+die feste Reihenfolge Grip → Stack → Rig → Heap; beim Aufklappen kehrt jede
+Zone an ihre Position zurück. Das gilt für die eigene Runner-Seite und die
+Runner-Auslage aus Korp-Sicht, einschließlich Replay.
+
 Der eigene Runner-Grip verwendet seine kompakte Handbreite als Grundlage
 für den Flex-Umbruch mit Stack, Rig und Heap. Erst danach nimmt der geöffnete
 Grip mit mehreren Karten den freien Platz seiner Zeile auf.
