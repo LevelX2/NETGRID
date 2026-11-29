@@ -8,20 +8,20 @@ import { CardImagePreferenceContext } from "./card-display-settings";
 import { CardView } from "./CardView";
 import { DeckCardThumb } from "../decks/DeckCardThumb";
 
-describe("complete set card faces follow the existing image preference", () => {
+describe("complete set card faces follow the selected card language", () => {
   it.each([
     { cardId: 650, type: "hardware" as const, title: "Hot-Plug Bay" },
     { cardId: 649, type: "operation" as const, title: "Work Order" },
   ])(
     "switches $type deck and game faces without adding a second template",
     ({ cardId, type, title }) => {
-      for (const preferGermanCardImages of [false, true]) {
-        const language = preferGermanCardImages ? "de" : "en",
+      for (const cardLanguage of ["en", "de", "fr"] as const) {
+        const language = cardLanguage === "de" ? "de" : "en",
           asset = fullCardImageAsset(cardId, language)!;
         const html = renderToStaticMarkup(
           <IntlProvider locale="en" messages={messages} timeZone="UTC">
             <CardImagePreferenceContext.Provider
-              value={{ preferGermanCardImages, showSetBadges: true }}
+              value={{ cardLanguage, showSetBadges: true }}
             >
               <DeckCardThumb
                 cardId={cardId}
@@ -46,7 +46,7 @@ describe("complete set card faces follow the existing image preference", () => {
         expect(html).not.toContain("hardwareImageOverlay");
         expect(html).not.toContain("operationImageOverlay");
         expect(html.match(/variant=thumb/g)?.length).toBeGreaterThanOrEqual(2);
-        if (preferGermanCardImages) expect(html).toContain("skin=de");
+        if (cardLanguage === "de") expect(html).toContain("skin=de");
         else expect(html).not.toContain("skin=de");
       }
     },

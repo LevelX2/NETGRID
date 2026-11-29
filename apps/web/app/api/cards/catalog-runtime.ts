@@ -32,12 +32,15 @@ export function catalogPresentationResponse() {
   const { snapshot, validation } = createCatalogRuntime();
   if (!validation.ok) return invalidCatalog();
   return safeCatalogPayload({
-    cards: snapshot.cards.map(({ catalogCardId, title, type, setId }) => ({
-      catalogCardId,
-      title,
-      type,
-      setId,
-    })),
+    cards: snapshot.cards.map(
+      ({ catalogCardId, title, type, setId, localizations }) => ({
+        catalogCardId,
+        title,
+        type,
+        setId,
+        ...(localizations ? { localizations } : {}),
+      }),
+    ),
   } satisfies CatalogCardList<CatalogPresentationCard>);
 }
 

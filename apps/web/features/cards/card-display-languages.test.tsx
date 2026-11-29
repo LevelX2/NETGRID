@@ -1,0 +1,141 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { describe, expect, it } from "vitest";
+import { APP_LOCALES } from "../../i18n/locale";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
+import {
+  normalizeCardLanguage,
+  type CardLanguage,
+} from "../settings/settings-model";
+import { CardView } from "./CardView";
+import {
+  CardImagePreferenceContext,
+  CardTooltipSettingsContext,
+  useCardTooltipSettings,
+  useCardDisplayText,
+  usePreferredCardImageSource,
+} from "./card-display-settings";
+
+const messages = { de, en, fr };
+const presentation = {
+  title: "Hot-Plug Bay",
+  localizations: {
+    de: {
+      title: "Wechselschacht",
+      rulesText: "Deine maximale Handgröße ist um 1 erhöht.",
+    },
+  },
+};
+
+function TooltipProbe() {
+  const { language } = useCardTooltipSettings();
+  const { src } = usePreferredCardImageSource(650, language);
+  const { title, rulesText } = useCardDisplayText(
+    650,
+    presentation.title,
+    "Your maximum hand size is increased by 1.",
+    language,
+  );
+  return (
+    <output data-tooltip-src={src}>
+      {title}: {rulesText}
+    </output>
+  );
+}
+
+describe("independent interface, card and tooltip languages", () => {
+  for (const interfaceLanguage of APP_LOCALES) {
+    for (const cardLanguage of APP_LOCALES) {
+      it.each(APP_LOCALES)(
+        `keeps ${interfaceLanguage} UI, ${cardLanguage} cards and %s tooltips independent`,
+        (tooltipLanguage) => {
+          const html = renderToStaticMarkup(
+            <IntlProvider
+              locale={interfaceLanguage}
+              messages={messages[interfaceLanguage]}
+              timeZone="UTC"
+            >
+              <CatalogCardPresentationsProvider value={{ 650: presentation }}>
+                <CardImagePreferenceContext.Provider
+                  value={{ cardLanguage, showSetBadges: true }}
+                >
+                  <CardTooltipSettingsContext.Provider
+                    value={{
+                      language: tooltipLanguage,
+                      mode: "image",
+                      hoverOpenDelayMs: 1000,
+                    }}
+                  >
+                    <CardView
+                      card={{
+                        instanceId: "visible",
+                        definitionId: 650,
+                        title: presentation.title,
+                        rulesText: "Your maximum hand size is increased by 1.",
+                        known: true,
+                        type: "hardware",
+                      }}
+                      displayMode="text-card"
+                    />
+                    <TooltipProbe />
+                  </CardTooltipSettingsContext.Provider>
+                </CardImagePreferenceContext.Provider>
+              </CatalogCardPresentationsProvider>
+            </IntlProvider>,
+          );
+          const [cardHtml, tooltipHtml] = html.split("<output");
+          expect(cardHtml).toContain(
+            cardLanguage === "de"
+              ? "Deine maximale Handgröße"
+              : "Your maximum hand size",
+          );
+          expect(cardHtml).toContain(
+            cardLanguage === "de" ? "Wechselschacht" : "Hot-Plug Bay",
+          );
+          expect(tooltipHtml).toContain(
+            tooltipLanguage === "de"
+              ? "Deine maximale Handgröße"
+              : "Your maximum hand size",
+          );
+          expect(tooltipHtml?.includes("skin=de")).toBe(
+            tooltipLanguage === "de",
+          );
+        },
+      );
+    }
+  }
+
+  it("keeps missing preferences English and accepts all three explicit choices", () => {
+    for (const value of [undefined, null, false, true, "unknown"])
+      expect(normalizeCardLanguage(value)).toBe("en");
+    for (const value of APP_LOCALES)
+      expect(normalizeCardLanguage(value)).toBe(value);
+  });
+
+  it.each(APP_LOCALES)(
+    "does not reveal a hidden card through %s text or images",
+    (language: CardLanguage) => {
+      const html = renderToStaticMarkup(
+        <IntlProvider locale="en" messages={en} timeZone="UTC">
+          <CatalogCardPresentationsProvider value={{ 650: presentation }}>
+            <CardImagePreferenceContext.Provider
+              value={{ cardLanguage: language, showSetBadges: true }}
+            >
+              <CardView
+                card={{ instanceId: "hidden", definitionId: 650, known: false }}
+                displayMode="text-card"
+              />
+            </CardImagePreferenceContext.Provider>
+          </CatalogCardPresentationsProvider>
+        </IntlProvider>,
+      );
+      expect(html).not.toContain("Wechselschacht");
+      expect(html).not.toContain("Hot-Plug Bay");
+      expect(html).not.toContain("/api/card-images/650");
+      expect(html).not.toContain("maximale Handgröße");
+    },
+  );
+});

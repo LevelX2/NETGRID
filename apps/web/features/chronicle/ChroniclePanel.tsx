@@ -33,7 +33,7 @@ import {
 import { coalesceAiPumpPresentationEvents } from "../../app/ai-pump-presentation";
 import { payloadHasAbility } from "../../app/action-payload";
 import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
-import { localizedDeCardTitle } from "../../app/card-image-manifest";
+import { localizedCardTitle } from "../../app/card-image-manifest";
 import {
   chronicleActionTypeBelongsToRunContext,
   chronicleAccessCompletesRun,
@@ -47,6 +47,7 @@ import {
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import {
   type CardDisplayMode,
+  type CardLanguage,
   type ChronicleDetailMode,
 } from "../settings/settings-model";
 import { ChronicleEntry, type ChronicleGroupKind } from "./ChronicleEntry";
@@ -216,7 +217,7 @@ export function chronicleContextByEventId(
   events: PublicGameEvent[],
   detailsById: Record<string, CatalogCardDetail>,
   options: {
-    preferGermanCardImages?: boolean;
+    cardLanguage?: CardLanguage;
     cardPresentationsById?: PublicCardPresentationsById;
     translate?: ChronicleTranslate;
     projectionPlan?: ChronicleEventProjectionPlan;
@@ -240,9 +241,15 @@ export function chronicleContextByEventId(
     events.map((event) => {
       const card = eventCardDetail(event, detailsById);
       const cardId = card?.catalogCardId ?? revealedEventCardId(event);
-      const cardTitle = options.preferGermanCardImages
-        ? (localizedDeCardTitle(cardId) ?? card?.title ?? null)
-        : (card?.title ?? null);
+      const language = options.cardLanguage ?? "en";
+      const cardTitle =
+        (cardId
+          ? options.cardPresentationsById?.[cardId]?.localizations?.[language]
+              ?.title
+          : undefined) ??
+        localizedCardTitle(cardId, language) ??
+        card?.title ??
+        null;
       const serverTurnNumber = payloadPositiveInteger(
         event.publicPayload,
         "chronicleTurnNumber",
@@ -289,7 +296,7 @@ export function ChroniclePanel({
   cardPresentationsById,
   displayMode,
   detailMode,
-  preferGermanCardImages,
+  cardLanguage,
   onFocusCard,
 }: {
   events: PublicGameEvent[];
@@ -299,7 +306,7 @@ export function ChroniclePanel({
   cardPresentationsById?: PublicCardPresentationsById;
   displayMode: CardDisplayMode;
   detailMode: ChronicleDetailMode;
-  preferGermanCardImages: boolean;
+  cardLanguage: CardLanguage;
   onFocusCard(card: DisplayVisibleCard): void;
 }) {
   const t = useTranslations("Chronicle");
@@ -318,7 +325,7 @@ export function ChroniclePanel({
       turnContextEvents,
       cardDetailsById,
       {
-        preferGermanCardImages,
+        cardLanguage,
         translate,
         projectionPlan,
         ...(cardPresentationsById ? { cardPresentationsById } : {}),
@@ -340,7 +347,7 @@ export function ChroniclePanel({
     cardDetailsById,
     cardPresentationsById,
     translate,
-    preferGermanCardImages,
+    cardLanguage,
   ]);
   const groupedEntries = useMemo(
     () =>

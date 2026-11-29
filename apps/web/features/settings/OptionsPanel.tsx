@@ -17,7 +17,7 @@ import { useLocale, useTranslations } from "use-intl/react";
 import type { PlayerView } from "../../lib/presented-player-view";
 
 import type { SessionInfo } from "../../app/session-recovery";
-import { normalizeAppLocale } from "../../i18n/locale";
+import { APP_LOCALES, normalizeAppLocale } from "../../i18n/locale";
 import { LocaleSelect } from "../../i18n/LocaleSelect";
 import type {
   CuePositionPreference,
@@ -34,11 +34,13 @@ import {
   CUE_AUTO_DISMISS_MIN_MS,
   CUE_AUTO_DISMISS_STEP_MS,
   normalizeCardScalePercent,
+  normalizeCardLanguage,
   normalizeCardTooltipHoverDelayMs,
   normalizeCueAutoDismissMs,
   type ActionPanelMode,
   type AiPacingMode,
   type CardDisplayMode,
+  type CardLanguage,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -67,7 +69,7 @@ export function OptionsPanel({
   audioVolume,
   cardTooltipHoverDelayMs,
   cardTooltipMode,
-  translateCardRulesToSelectedLanguage,
+  cardTooltipLanguage,
   cardTooltipScalePercent,
   cardHandScalePercent,
   cardArchiveScalePercent,
@@ -76,7 +78,7 @@ export function OptionsPanel({
   cardRigScalePercent,
   cardSpecialZoneScalePercent,
   cardDisplayMode,
-  preferGermanCardImages,
+  cardLanguage,
   showSetBadges,
   chronicleDetailMode,
   colorScheme,
@@ -102,7 +104,7 @@ export function OptionsPanel({
   onAudioVolume,
   onCardTooltipHoverDelayMs,
   onCardTooltipMode,
-  onTranslateCardRulesToSelectedLanguage,
+  onCardTooltipLanguage,
   onCardTooltipScalePercent,
   onCardHandScalePercent,
   onCardArchiveScalePercent,
@@ -111,7 +113,7 @@ export function OptionsPanel({
   onCardRigScalePercent,
   onCardSpecialZoneScalePercent,
   onCardDisplayMode,
-  onPreferGermanCardImages,
+  onCardLanguage,
   onShowSetBadges,
   onChronicleDetailMode,
   onColorScheme,
@@ -137,7 +139,7 @@ export function OptionsPanel({
   audioVolume: number;
   cardTooltipHoverDelayMs: CardTooltipHoverDelayMs;
   cardTooltipMode: CardTooltipMode;
-  translateCardRulesToSelectedLanguage: boolean;
+  cardTooltipLanguage: CardLanguage;
   cardTooltipScalePercent: number;
   cardHandScalePercent: number;
   cardArchiveScalePercent: number;
@@ -146,7 +148,7 @@ export function OptionsPanel({
   cardRigScalePercent: number;
   cardSpecialZoneScalePercent: number;
   cardDisplayMode: CardDisplayMode;
-  preferGermanCardImages: boolean;
+  cardLanguage: CardLanguage;
   showSetBadges: boolean;
   chronicleDetailMode: ChronicleDetailMode;
   colorScheme: ColorScheme;
@@ -172,7 +174,7 @@ export function OptionsPanel({
   onAudioVolume(value: number): void;
   onCardTooltipHoverDelayMs(value: CardTooltipHoverDelayMs): void;
   onCardTooltipMode(value: CardTooltipMode): void;
-  onTranslateCardRulesToSelectedLanguage(value: boolean): void;
+  onCardTooltipLanguage(value: CardLanguage): void;
   onCardTooltipScalePercent(value: number): void;
   onCardHandScalePercent(value: number): void;
   onCardArchiveScalePercent(value: number): void;
@@ -181,7 +183,7 @@ export function OptionsPanel({
   onCardRigScalePercent(value: number): void;
   onCardSpecialZoneScalePercent(value: number): void;
   onCardDisplayMode(value: CardDisplayMode): void;
-  onPreferGermanCardImages(value: boolean): void;
+  onCardLanguage(value: CardLanguage): void;
   onShowSetBadges(value: boolean): void;
   onChronicleDetailMode(value: ChronicleDetailMode): void;
   onColorScheme(value: ColorScheme): void;
@@ -309,23 +311,19 @@ export function OptionsPanel({
               mode={cardDisplayMode}
               onChange={onCardDisplayMode}
             />
+            <CardImageSkinSettings
+              cardLanguage={cardLanguage}
+              showSetBadges={showSetBadges}
+              onCardLanguage={onCardLanguage}
+              onShowSetBadges={onShowSetBadges}
+            />
             <CardTooltipSettings
               mode={cardTooltipMode}
               hoverOpenDelayMs={cardTooltipHoverDelayMs}
-              translateRulesToSelectedLanguage={
-                translateCardRulesToSelectedLanguage
-              }
+              language={cardTooltipLanguage}
               onMode={onCardTooltipMode}
               onHoverOpenDelayMs={onCardTooltipHoverDelayMs}
-              onTranslateRulesToSelectedLanguage={
-                onTranslateCardRulesToSelectedLanguage
-              }
-            />
-            <CardImageSkinSettings
-              preferGermanCardImages={preferGermanCardImages}
-              showSetBadges={showSetBadges}
-              onPreferGermanCardImages={onPreferGermanCardImages}
-              onShowSetBadges={onShowSetBadges}
+              onLanguage={onCardTooltipLanguage}
             />
             <ChronicleDetailSettings
               mode={chronicleDetailMode}
@@ -656,14 +654,14 @@ export function CardDisplayModeSelector({
 }
 
 function CardImageSkinSettings({
-  preferGermanCardImages,
+  cardLanguage,
   showSetBadges,
-  onPreferGermanCardImages,
+  onCardLanguage,
   onShowSetBadges,
 }: {
-  preferGermanCardImages: boolean;
+  cardLanguage: CardLanguage;
   showSetBadges: boolean;
-  onPreferGermanCardImages(value: boolean): void;
+  onCardLanguage(value: CardLanguage): void;
   onShowSetBadges(value: boolean): void;
 }) {
   const t = useTranslations("Settings.cardImages");
@@ -673,25 +671,55 @@ function CardImageSkinSettings({
         <span className="settingsTitle">{t("title")}</span>
         <span className="meta">{t("localHelp")}</span>
       </div>
-      <label
-        className={`deckBuilderToggle ${preferGermanCardImages ? "checked" : ""}`}
-      >
-        <input
-          checked={preferGermanCardImages}
-          onChange={(event) => onPreferGermanCardImages(event.target.checked)}
-          type="checkbox"
+      <div className="cardImageSkinControls">
+        <CardLanguageSelect
+          label={t("language")}
+          value={cardLanguage}
+          onChange={onCardLanguage}
         />
-        {t("preferGerman")}
-      </label>
-      <label className={`deckBuilderToggle ${showSetBadges ? "checked" : ""}`}>
-        <input
-          checked={showSetBadges}
-          onChange={(event) => onShowSetBadges(event.target.checked)}
-          type="checkbox"
-        />
-        {t("showSetBadges")}
-      </label>
+        <label
+          className={`deckBuilderToggle ${showSetBadges ? "checked" : ""}`}
+        >
+          <input
+            checked={showSetBadges}
+            onChange={(event) => onShowSetBadges(event.target.checked)}
+            type="checkbox"
+          />
+          {t("showSetBadges")}
+        </label>
+      </div>
     </div>
+  );
+}
+
+function CardLanguageSelect({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: CardLanguage;
+  onChange(value: CardLanguage): void;
+}) {
+  const t = useTranslations("LocaleSettings");
+  const languageKeys = { de: "german", en: "english", fr: "french" } as const;
+  return (
+    <label className="cardLanguageControl">
+      <span>{label}</span>
+      <select
+        aria-label={label}
+        value={value}
+        onChange={(event) =>
+          onChange(normalizeCardLanguage(event.target.value))
+        }
+      >
+        {APP_LOCALES.map((language) => (
+          <option key={language} value={language}>
+            {t(languageKeys[language])}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 
@@ -746,17 +774,17 @@ function ChronicleDetailSettings({
 function CardTooltipSettings({
   mode,
   hoverOpenDelayMs,
-  translateRulesToSelectedLanguage,
+  language,
   onMode,
   onHoverOpenDelayMs,
-  onTranslateRulesToSelectedLanguage,
+  onLanguage,
 }: {
   mode: CardTooltipMode;
   hoverOpenDelayMs: CardTooltipHoverDelayMs;
-  translateRulesToSelectedLanguage: boolean;
+  language: CardLanguage;
   onMode(value: CardTooltipMode): void;
   onHoverOpenDelayMs(value: CardTooltipHoverDelayMs): void;
-  onTranslateRulesToSelectedLanguage(value: boolean): void;
+  onLanguage(value: CardLanguage): void;
 }) {
   const t = useTranslations("Settings.tooltip");
   return (
@@ -786,21 +814,13 @@ function CardTooltipSettings({
               <option value={1500}>{t("seconds", { seconds: "1.5" })}</option>
             </select>
           </label>
-          <label
-            className={`deckBuilderToggle cardTooltipTranslateToggle ${translateRulesToSelectedLanguage ? "checked" : ""} ${mode === "image" ? "disabled" : ""}`}
-            title={t("translateRulesHelp")}
-          >
-            <input
-              checked={translateRulesToSelectedLanguage}
-              disabled={mode === "image"}
-              onChange={(event) =>
-                onTranslateRulesToSelectedLanguage(event.target.checked)
-              }
-              type="checkbox"
-            />
-            <span>{t("translateRules")}</span>
-          </label>
+          <CardLanguageSelect
+            label={t("language")}
+            value={language}
+            onChange={onLanguage}
+          />
         </div>
+        <span className="meta">{t("languageHelp")}</span>
       </div>
     </div>
   );

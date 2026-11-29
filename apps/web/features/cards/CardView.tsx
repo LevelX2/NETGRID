@@ -15,7 +15,6 @@ import type { CSSProperties } from "react";
 import type { Side } from "@netgrid/shared";
 import type { LegalAction } from "../../lib/presented-player-view";
 import { useLocale, useTranslations } from "use-intl/react";
-import { tooltipCardRulesText } from "../../i18n/card-rule-translations";
 
 import {
   CARD_TOOLTIP_OUTSIDE_CARD_CLICK_CLOSE_DELAY_MS,
@@ -50,6 +49,7 @@ import {
 } from "./CardTextRendering";
 import {
   useCardImagePreference,
+  useCardDisplayText,
   useCardScaleSettings,
   useCardTooltipSettings,
   usePreferredCardImageSource,
@@ -181,8 +181,9 @@ export function CardView({
   const {
     hoverOpenDelayMs,
     mode: tooltipMode,
-    translateRulesToSelectedLanguage,
+    language: tooltipLanguage,
   } = useCardTooltipSettings();
+  const { cardLanguage, showSetBadges } = useCardImagePreference();
   const { tooltipPercent } = useCardScaleSettings();
   const tooltipViewId = useId();
   const cardRef = useRef<HTMLButtonElement | null>(null);
@@ -203,6 +204,7 @@ export function CardView({
   const [tooltipFocusVisible, setTooltipFocusVisible] = useState(false);
   const [tooltipPinnedVisible, setTooltipPinnedVisible] = useState(false);
   const [cardImageUnavailable, setCardImageUnavailable] = useState(false);
+  const [tooltipImageUnavailable, setTooltipImageUnavailable] = useState(false);
   const hasCardActions = actions.length > 0;
   const showCardActions = selected && hasCardActions && Boolean(onAction);
   const typeClass = card.known && card.type ? ` ${card.type}` : "";
@@ -251,15 +253,20 @@ export function CardView({
   const detailLines = card.known
     ? cardDetailLines(detailCard, t as unknown as CardDetailTranslate)
     : [];
-  const rulesText = card.known ? (card.rulesText ?? "") : "";
-  const tooltipRulesText = card.known
-    ? tooltipCardRulesText({
-        definitionId: card.definitionId,
-        englishRulesText: rulesText,
-        locale,
-        translateToSelectedLanguage: translateRulesToSelectedLanguage,
-      })
-    : "";
+  const visibleDefinitionId = card.known ? card.definitionId : undefined;
+  const { title: displayTitle, rulesText } = useCardDisplayText(
+    visibleDefinitionId,
+    card.known ? (card.title ?? "") : "",
+    card.known ? (card.rulesText ?? "") : "",
+    cardLanguage,
+  );
+  const { title: tooltipTitle, rulesText: tooltipRulesText } =
+    useCardDisplayText(
+      visibleDefinitionId,
+      card.known ? (card.title ?? "") : "",
+      card.known ? (card.rulesText ?? "") : "",
+      tooltipLanguage,
+    );
   const hasRulesText = rulesText.length > 0;
   const hasRulesLines = rulesTextLines(tooltipRulesText).length > 0;
   const hasSubroutineMarkers = rulesTextLines(rulesText).some((line) =>
@@ -270,7 +277,7 @@ export function CardView({
   );
   const tooltipText = card.known
     ? [
-        card.title,
+        tooltipTitle,
         maintenance ? t("maintenance") : undefined,
         ...detailLines,
         tooltipRulesText,
@@ -281,12 +288,19 @@ export function CardView({
         .filter(Boolean)
         .join("\n")
     : undefined;
-  const preferredImageSource = usePreferredCardImageSource(card.definitionId);
-  const preferredImageUrl = preferredImageSource.src ?? card.imageUrl;
+  const preferredImageSource = usePreferredCardImageSource(visibleDefinitionId);
+  const tooltipImageSource = usePreferredCardImageSource(
+    visibleDefinitionId,
+    tooltipLanguage,
+  );
+  const preferredImageUrl = preferredImageSource.src;
   const preferredImageFallbackUrl = preferredImageSource.fallbackSrc;
   useEffect(() => {
     setCardImageUnavailable(false);
   }, [preferredImageUrl, preferredImageFallbackUrl]);
+  useEffect(() => {
+    setTooltipImageUnavailable(false);
+  }, [tooltipImageSource.src, tooltipImageSource.fallbackSrc]);
 
   const candidateCardImageUrl =
     card.known && displayMode === "placeholder" && !forceCardBack
@@ -302,8 +316,7 @@ export function CardView({
       ? " compactCard"
       : " placeholderCard";
   const tooltipImageUrl =
-    card.known && !cardImageUnavailable ? preferredImageUrl : undefined;
-  const { showSetBadges } = useCardImagePreference();
+    card.known && !tooltipImageUnavailable ? tooltipImageSource.src : undefined;
   const showImageTooltip = tooltipMode === "image" && Boolean(tooltipImageUrl);
   const effectiveTooltipMode = showImageTooltip
     ? "image"
@@ -311,7 +324,7 @@ export function CardView({
       ? "enhanced"
       : tooltipMode;
   const hasTooltipTextContent =
-    Boolean(card.title) || detailLines.length > 0 || hasRulesLines;
+    Boolean(displayTitle) || detailLines.length > 0 || hasRulesLines;
   const tooltipAvailable =
     card.known &&
     !showCardActions &&
@@ -436,7 +449,13 @@ export function CardView({
       observer?.disconnect();
       if (animationFrame !== null) cancelAnimationFrame(animationFrame);
     };
-  }, [usesTextCardLayout, card.title, metaText, rulesText, card.setShortLabel]);
+  }, [
+    usesTextCardLayout,
+    displayTitle,
+    metaText,
+    rulesText,
+    card.setShortLabel,
+  ]);
 
   const cardStyle = usesTextCardLayout
     ? ({ "--text-card-scale": String(textCardScale) } as CSSProperties)
@@ -572,10 +591,10 @@ export function CardView({
   const cardAriaLabel =
     showAdvancementCounters && advancementLabel
       ? card.known
-        ? `${t("card")} ${card.title}, ${advancementLabel}${instanceMarkerAriaSuffix}${lifecycleMarkerAriaSuffix}${setBadgeAriaSuffix}${archiveFacedown ? `, ${t("archiveFacedown")}` : ""}${inactiveZoneAriaSuffix}${forceCardBack ? `, ${t("backShown")}` : ""}${viewMarkerActive ? `, ${t("beingViewed")}` : ""}${cardStateAria}${modifierBadgeAriaSuffix}`
+        ? `${t("card")} ${displayTitle}, ${advancementLabel}${instanceMarkerAriaSuffix}${lifecycleMarkerAriaSuffix}${setBadgeAriaSuffix}${archiveFacedown ? `, ${t("archiveFacedown")}` : ""}${inactiveZoneAriaSuffix}${forceCardBack ? `, ${t("backShown")}` : ""}${viewMarkerActive ? `, ${t("beingViewed")}` : ""}${cardStateAria}${modifierBadgeAriaSuffix}`
         : `${t("hiddenCard")}, ${advancementLabel}`
       : card.known
-        ? `${t("card")} ${card.title}${instanceMarkerAriaSuffix}${lifecycleMarkerAriaSuffix}${setBadgeAriaSuffix}${archiveFacedown ? `, ${t("archiveFacedown")}` : ""}${inactiveZoneAriaSuffix}${forceCardBack ? `, ${t("backShown")}` : ""}${viewMarkerActive ? `, ${t("beingViewed")}` : ""}${cardStateAria}${modifierBadgeAriaSuffix}`
+        ? `${t("card")} ${displayTitle}${instanceMarkerAriaSuffix}${lifecycleMarkerAriaSuffix}${setBadgeAriaSuffix}${archiveFacedown ? `, ${t("archiveFacedown")}` : ""}${inactiveZoneAriaSuffix}${forceCardBack ? `, ${t("backShown")}` : ""}${viewMarkerActive ? `, ${t("beingViewed")}` : ""}${cardStateAria}${modifierBadgeAriaSuffix}`
         : `${t("hiddenCard")}${inactiveZoneAriaSuffix}${modifierBadgeAriaSuffix}`;
 
   const estimatedTooltipHeight = (): number => {
@@ -772,15 +791,15 @@ export function CardView({
           <CardImage
             className="cardTooltipImage"
             src={tooltipImageUrl}
-            fallbackSrc={preferredImageFallbackUrl}
+            fallbackSrc={tooltipImageSource.fallbackSrc}
             variant="preview"
             priority
             decorative
-            onUnavailable={() => setCardImageUnavailable(true)}
+            onUnavailable={() => setTooltipImageUnavailable(true)}
           />
         ) : (
           <>
-            <strong>{card.title}</strong>
+            <strong>{tooltipTitle}</strong>
             {effectiveTooltipMode === "enhanced" ? (
               <span className="cardTooltipStats">
                 {tooltipStats.map((stat) => (
@@ -834,14 +853,14 @@ export function CardView({
           className="cardInstanceMarker"
           tabIndex={0}
           aria-label={t("instanceLabel", {
-            card: card.title ?? t("card"),
+            card: displayTitle ?? t("card"),
             instance: instanceMarker,
           })}
           data-tooltip={t("instanceTooltip", {
-            card: card.title ?? t("card"),
+            card: displayTitle ?? t("card"),
             instance: instanceMarker,
           })}
-          title={`${card.title ?? t("card")} ${instanceMarker}`}
+          title={`${displayTitle ?? t("card")} ${instanceMarker}`}
         >
           {instanceMarker}
         </span>
@@ -1001,7 +1020,7 @@ export function CardView({
         ) : null}
         {isHardwareImageCard ? (
           <HardwareImageOverlay
-            title={card.title ?? "Hardware"}
+            title={displayTitle}
             rulesText={rulesText}
             {...(setBadgeLabel ? { setBadgeLabel } : {})}
             {...(setBadgeTitle ? { setBadgeTitle } : {})}
@@ -1011,7 +1030,7 @@ export function CardView({
           />
         ) : isOperationImageCard ? (
           <OperationImageOverlay
-            title={card.title ?? "Operation"}
+            title={displayTitle}
             rulesText={rulesText}
             {...(setBadgeLabel ? { setBadgeLabel } : {})}
             {...(setBadgeTitle ? { setBadgeTitle } : {})}
@@ -1021,7 +1040,7 @@ export function CardView({
         {showArtBlock ? <span className="cardArt" aria-hidden="true" /> : null}
         {visualImageUrl ? null : (
           <span className="cardTitle">
-            {card.known ? card.title : t("hiddenCard")}
+            {card.known ? displayTitle : t("hiddenCard")}
           </span>
         )}
         {!visualImageUrl && setBadgeLabel ? (

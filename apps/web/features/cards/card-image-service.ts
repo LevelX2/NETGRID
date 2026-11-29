@@ -11,12 +11,13 @@ import {
 } from "react";
 import {
   isGeneratedCardImageId,
-  isLocalizedDeCardImageId,
+  cardImageLanguage,
   LOCAL_CARD_IMAGE_VERSION,
   LOCALIZED_DE_CARD_IMAGE_VERSION,
   fullCardImageAsset,
   isFullCardImageId,
 } from "../../app/card-image-manifest";
+import type { CardLanguage } from "../settings/settings-model";
 
 type CardImageProps = Omit<
   ImgHTMLAttributes<HTMLImageElement>,
@@ -51,18 +52,18 @@ export function CardImageCollectionRevisionProvider({
 
 export function localCardImageUrl(
   cardId: CardDefinitionId | undefined | null,
-  options: { preferGerman?: boolean } = {},
+  options: { language?: CardLanguage } = {},
 ): string | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
   const encodedCardId = encodeURIComponent(cardId);
+  const language = cardImageLanguage(cardId, options.language ?? "en");
   if (isFullCardImageId(cardId)) {
-    const language = options.preferGerman ? "de" : "en",
-      asset = fullCardImageAsset(cardId, language);
+    const asset = fullCardImageAsset(cardId, language);
     return asset
-      ? `/api/card-images/${encodedCardId}?${language === "de" ? "skin=de&" : ""}v=${asset.sha256}`
+      ? `/api/card-images/${encodedCardId}?${language !== "en" ? `skin=${language}&` : ""}v=${asset.sha256}`
       : undefined;
   }
-  if (options.preferGerman && isLocalizedDeCardImageId(cardId))
+  if (language === "de")
     return `/api/card-images/${encodedCardId}?skin=de&v=${LOCALIZED_DE_CARD_IMAGE_VERSION}`;
   return `/api/card-images/${encodedCardId}?v=${LOCAL_CARD_IMAGE_VERSION}`;
 }
@@ -117,6 +118,7 @@ export function CardImage({
   );
   return createElement("img", {
     ...props,
+    key: variantSrc,
     src: variantSrc,
     alt: decorative ? "" : alt,
     "aria-hidden": decorative ? "true" : props["aria-hidden"],

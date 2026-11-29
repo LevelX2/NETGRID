@@ -368,7 +368,7 @@ import {
   normalizeCardDisplayMode,
   normalizeCardTooltipHoverDelayMs,
   normalizeCardTooltipMode,
-  normalizeCardTooltipRuleTranslation,
+  normalizeCardLanguage,
   normalizeChronicleDetailMode,
   normalizeCueAutoDismissMs,
   normalizeCueDisplayMode,
@@ -376,6 +376,7 @@ import {
   type ActionPanelMode,
   type AiPacingMode,
   type CardDisplayMode,
+  type CardLanguage,
   type CardScaleSettings,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
@@ -804,7 +805,7 @@ export default function Page() {
   const [deckExportText, setDeckExportText] = useState("");
   const [cardDisplayMode, setCardDisplayMode] =
     useState<CardDisplayMode>("placeholder");
-  const [preferGermanCardImages, setPreferGermanCardImages] = useState(false);
+  const [cardLanguage, setCardLanguage] = useState<CardLanguage>("en");
   const [showSetBadges, setShowSetBadges] = useState(true);
   const [cardPreviewCollapsed, setCardPreviewCollapsed] = useState(false);
   const [boardZoneCollapsed, setBoardZoneCollapsed] = useState<
@@ -979,10 +980,8 @@ export default function Page() {
   const [cardTooltipMode, setCardTooltipMode] = useState<CardTooltipMode>(() =>
     normalizeCardTooltipMode(undefined),
   );
-  const [
-    translateCardRulesToSelectedLanguage,
-    setTranslateCardRulesToSelectedLanguage,
-  ] = useState(false);
+  const [cardTooltipLanguage, setCardTooltipLanguage] =
+    useState<CardLanguage>("en");
   const [cardTooltipSettingsLoaded, setCardTooltipSettingsLoaded] =
     useState(false);
   const {
@@ -1487,11 +1486,10 @@ export default function Page() {
     if (stored) {
       try {
         const parsed = JSON.parse(stored) as {
-          preferGermanCardImages?: unknown;
+          cardLanguage?: unknown;
           showSetBadges?: unknown;
         };
-        if (typeof parsed.preferGermanCardImages === "boolean")
-          setPreferGermanCardImages(parsed.preferGermanCardImages);
+        setCardLanguage(normalizeCardLanguage(parsed.cardLanguage));
         if (typeof parsed.showSetBadges === "boolean")
           setShowSetBadges(parsed.showSetBadges);
       } catch {
@@ -1505,9 +1503,9 @@ export default function Page() {
     if (!cardImageSkinSettingsLoaded) return;
     window.localStorage.setItem(
       CARD_IMAGE_SKIN_SETTINGS_STORAGE_KEY,
-      JSON.stringify({ preferGermanCardImages, showSetBadges }),
+      JSON.stringify({ cardLanguage, showSetBadges }),
     );
-  }, [cardImageSkinSettingsLoaded, preferGermanCardImages, showSetBadges]);
+  }, [cardImageSkinSettingsLoaded, cardLanguage, showSetBadges]);
 
   useEffect(() => {
     setChronicleDetailMode(
@@ -1894,17 +1892,13 @@ export default function Page() {
         const parsed = JSON.parse(stored) as {
           hoverOpenDelayMs?: unknown;
           mode?: unknown;
-          translateRulesToSelectedLanguage?: unknown;
+          language?: unknown;
         };
         setCardTooltipHoverDelayMs(
           normalizeCardTooltipHoverDelayMs(parsed.hoverOpenDelayMs),
         );
         setCardTooltipMode(normalizeCardTooltipMode(parsed.mode));
-        setTranslateCardRulesToSelectedLanguage(
-          normalizeCardTooltipRuleTranslation(
-            parsed.translateRulesToSelectedLanguage,
-          ),
-        );
+        setCardTooltipLanguage(normalizeCardLanguage(parsed.language));
       } catch {
         removeLocalStorageKey(CARD_TOOLTIP_SETTINGS_STORAGE_KEY);
       }
@@ -1919,14 +1913,14 @@ export default function Page() {
       JSON.stringify({
         hoverOpenDelayMs: cardTooltipHoverDelayMs,
         mode: cardTooltipMode,
-        translateRulesToSelectedLanguage: translateCardRulesToSelectedLanguage,
+        language: cardTooltipLanguage,
       }),
     );
   }, [
     cardTooltipSettingsLoaded,
     cardTooltipHoverDelayMs,
     cardTooltipMode,
-    translateCardRulesToSelectedLanguage,
+    cardTooltipLanguage,
   ]);
 
   useEffect(() => {
@@ -3972,7 +3966,7 @@ export default function Page() {
       payload.playerView.publicEvents,
       catalogDetailsById,
       {
-        preferGermanCardImages,
+        cardLanguage,
         cardPresentationsById: catalogCardPresentationsById,
       },
     );
@@ -4057,7 +4051,7 @@ export default function Page() {
     catalogDetailsById,
     catalogCardPresentationsById,
     chronicleTranslate,
-    preferGermanCardImages,
+    cardLanguage,
   ]);
 
   useEffect(() => {
@@ -6459,14 +6453,13 @@ export default function Page() {
       >
         <CatalogCardPresentationsProvider value={catalogCardPresentationsById}>
           <CardImagePreferenceContext.Provider
-            value={{ preferGermanCardImages, showSetBadges }}
+            value={{ cardLanguage, showSetBadges }}
           >
             <CardTooltipSettingsContext.Provider
               value={{
                 hoverOpenDelayMs: cardTooltipHoverDelayMs,
                 mode: cardTooltipMode,
-                translateRulesToSelectedLanguage:
-                  translateCardRulesToSelectedLanguage,
+                language: cardTooltipLanguage,
               }}
             >
               <main
@@ -6970,9 +6963,7 @@ export default function Page() {
                         audioVolume={audioVolume}
                         cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
                         cardTooltipMode={cardTooltipMode}
-                        translateCardRulesToSelectedLanguage={
-                          translateCardRulesToSelectedLanguage
-                        }
+                        cardTooltipLanguage={cardTooltipLanguage}
                         cardTooltipScalePercent={cardTooltipScalePercent}
                         cardHandScalePercent={cardHandScalePercent}
                         cardArchiveScalePercent={cardArchiveScalePercent}
@@ -6983,7 +6974,7 @@ export default function Page() {
                           cardSpecialZoneScalePercent
                         }
                         cardDisplayMode={cardDisplayMode}
-                        preferGermanCardImages={preferGermanCardImages}
+                        cardLanguage={cardLanguage}
                         showSetBadges={showSetBadges}
                         chronicleDetailMode={chronicleDetailMode}
                         colorScheme={colorScheme}
@@ -7016,9 +7007,7 @@ export default function Page() {
                         onAudioVolume={setAudioVolume}
                         onCardTooltipHoverDelayMs={setCardTooltipHoverDelayMs}
                         onCardTooltipMode={setCardTooltipMode}
-                        onTranslateCardRulesToSelectedLanguage={
-                          setTranslateCardRulesToSelectedLanguage
-                        }
+                        onCardTooltipLanguage={setCardTooltipLanguage}
                         onCardTooltipScalePercent={setCardTooltipScalePercent}
                         onCardHandScalePercent={setCardHandScalePercent}
                         onCardArchiveScalePercent={setCardArchiveScalePercent}
@@ -7029,7 +7018,7 @@ export default function Page() {
                           setCardSpecialZoneScalePercent
                         }
                         onCardDisplayMode={setCardDisplayMode}
-                        onPreferGermanCardImages={setPreferGermanCardImages}
+                        onCardLanguage={setCardLanguage}
                         onShowSetBadges={setShowSetBadges}
                         onChronicleDetailMode={setChronicleDetailMode}
                         onColorScheme={setColorScheme}
@@ -7064,14 +7053,13 @@ export default function Page() {
     >
       <CatalogCardPresentationsProvider value={catalogCardPresentationsById}>
         <CardImagePreferenceContext.Provider
-          value={{ preferGermanCardImages, showSetBadges }}
+          value={{ cardLanguage, showSetBadges }}
         >
           <CardTooltipSettingsContext.Provider
             value={{
               hoverOpenDelayMs: cardTooltipHoverDelayMs,
               mode: cardTooltipMode,
-              translateRulesToSelectedLanguage:
-                translateCardRulesToSelectedLanguage,
+              language: cardTooltipLanguage,
             }}
           >
             <main className={activeMatchClassName} data-theme={colorScheme}>
@@ -7708,7 +7696,7 @@ export default function Page() {
                           cardPresentationsById={catalogCardPresentationsById}
                           displayMode={cardDisplayMode}
                           detailMode={chronicleDetailMode}
-                          preferGermanCardImages={preferGermanCardImages}
+                          cardLanguage={cardLanguage}
                           onFocusCard={focusCard}
                         />
                         <section className="section">
@@ -7815,7 +7803,7 @@ export default function Page() {
                     audioVolume,
                     cardTooltipHoverDelayMs,
                     cardTooltipMode,
-                    translateCardRulesToSelectedLanguage,
+                    cardTooltipLanguage,
                     cardTooltipScalePercent,
                     cardHandScalePercent,
                     cardArchiveScalePercent,
@@ -7824,7 +7812,7 @@ export default function Page() {
                     cardRigScalePercent,
                     cardSpecialZoneScalePercent,
                     cardDisplayMode,
-                    preferGermanCardImages,
+                    cardLanguage,
                     showSetBadges,
                     chronicleDetailMode,
                     colorScheme,
@@ -7853,8 +7841,7 @@ export default function Page() {
                     onAudioVolume: setAudioVolume,
                     onCardTooltipHoverDelayMs: setCardTooltipHoverDelayMs,
                     onCardTooltipMode: setCardTooltipMode,
-                    onTranslateCardRulesToSelectedLanguage:
-                      setTranslateCardRulesToSelectedLanguage,
+                    onCardTooltipLanguage: setCardTooltipLanguage,
                     onCardTooltipScalePercent: setCardTooltipScalePercent,
                     onCardHandScalePercent: setCardHandScalePercent,
                     onCardArchiveScalePercent: setCardArchiveScalePercent,
@@ -7864,7 +7851,7 @@ export default function Page() {
                     onCardSpecialZoneScalePercent:
                       setCardSpecialZoneScalePercent,
                     onCardDisplayMode: setCardDisplayMode,
-                    onPreferGermanCardImages: setPreferGermanCardImages,
+                    onCardLanguage: setCardLanguage,
                     onShowSetBadges: setShowSetBadges,
                     onChronicleDetailMode: setChronicleDetailMode,
                     onColorScheme: setColorScheme,
@@ -8005,9 +7992,7 @@ export default function Page() {
                     audioVolume={audioVolume}
                     cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
                     cardTooltipMode={cardTooltipMode}
-                    translateCardRulesToSelectedLanguage={
-                      translateCardRulesToSelectedLanguage
-                    }
+                    cardTooltipLanguage={cardTooltipLanguage}
                     cardTooltipScalePercent={cardTooltipScalePercent}
                     cardHandScalePercent={cardHandScalePercent}
                     cardArchiveScalePercent={cardArchiveScalePercent}
@@ -8016,7 +8001,7 @@ export default function Page() {
                     cardRigScalePercent={cardRigScalePercent}
                     cardSpecialZoneScalePercent={cardSpecialZoneScalePercent}
                     cardDisplayMode={cardDisplayMode}
-                    preferGermanCardImages={preferGermanCardImages}
+                    cardLanguage={cardLanguage}
                     showSetBadges={showSetBadges}
                     chronicleDetailMode={chronicleDetailMode}
                     colorScheme={colorScheme}
@@ -8050,9 +8035,7 @@ export default function Page() {
                     onAudioVolume={setAudioVolume}
                     onCardTooltipHoverDelayMs={setCardTooltipHoverDelayMs}
                     onCardTooltipMode={setCardTooltipMode}
-                    onTranslateCardRulesToSelectedLanguage={
-                      setTranslateCardRulesToSelectedLanguage
-                    }
+                    onCardTooltipLanguage={setCardTooltipLanguage}
                     onCardTooltipScalePercent={setCardTooltipScalePercent}
                     onCardHandScalePercent={setCardHandScalePercent}
                     onCardArchiveScalePercent={setCardArchiveScalePercent}
@@ -8063,7 +8046,7 @@ export default function Page() {
                       setCardSpecialZoneScalePercent
                     }
                     onCardDisplayMode={setCardDisplayMode}
-                    onPreferGermanCardImages={setPreferGermanCardImages}
+                    onCardLanguage={setCardLanguage}
                     onShowSetBadges={setShowSetBadges}
                     onChronicleDetailMode={setChronicleDetailMode}
                     onColorScheme={setColorScheme}

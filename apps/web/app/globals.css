@@ -13709,7 +13709,6 @@ select,
 
 .colorSchemeSettings,
 .cardDisplaySettings,
-.cardImageSkinSettings,
 .chronicleDetailSettings {
   display: flex;
   align-items: center;
@@ -13717,7 +13716,8 @@ select,
   gap: 10px;
 }
 
-.cardTooltipSettings {
+.cardTooltipSettings,
+.cardImageSkinSettings {
   display: grid;
   grid-template-columns: minmax(170px, 0.8fr) minmax(360px, 1.4fr);
   gap: 10px;
@@ -13730,10 +13730,11 @@ select,
   gap: 9px;
 }
 
-.cardTooltipSecondaryControls {
+.cardTooltipSecondaryControls,
+.cardImageSkinControls {
   min-width: 0;
   display: grid;
-  grid-template-columns: minmax(150px, 0.65fr) minmax(240px, 1.35fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: end;
   gap: 9px;
 }
@@ -13746,38 +13747,36 @@ select,
   white-space: nowrap;
 }
 
-.cardTooltipSettings label {
+.cardTooltipSettings label,
+.cardLanguageControl {
   display: grid;
   gap: 5px;
   color: var(--muted);
   font-size: 12px;
 }
 
-.cardTooltipSettings select {
+.cardTooltipSettings select,
+.cardLanguageControl select {
   min-width: 0;
   min-height: 34px;
   border: 1px solid var(--line);
   border-radius: 6px;
   color: var(--text);
   background: var(--field-bg);
+  padding: 6px 10px;
 }
 
 .cardTooltipSettingsControls label {
   width: 100%;
 }
 
-.cardTooltipSecondaryControls .cardTooltipTranslateToggle {
+.cardLanguageControl {
   min-width: 0;
-  min-height: 34px;
-  display: flex;
-  align-items: center;
-  align-self: end;
-  line-height: 1.25;
 }
 
-.cardTooltipTranslateToggle.disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
+.cardImageSkinControls .deckBuilderToggle {
+  min-height: 34px;
+  padding: 6px 10px;
 }
 
 .cardSizeSettings {
@@ -17796,7 +17795,8 @@ select,
     grid-template-columns: 1fr;
   }
 
-  .cardTooltipSettings {
+  .cardTooltipSettings,
+  .cardImageSkinSettings {
     grid-template-columns: 1fr;
   }
 
@@ -17804,7 +17804,8 @@ select,
     grid-template-columns: 1fr;
   }
 
-  .cardTooltipSecondaryControls {
+  .cardTooltipSecondaryControls,
+  .cardImageSkinControls {
     grid-template-columns: 1fr;
   }
 

@@ -81,8 +81,9 @@ Die normalen Kartenbilder sind fertig gerenderte PNG-Dateien pro Sprache:
 Illustration, typgerechter Rahmen, Symbole, gedruckte Werte und Regeltext
 bilden eine Bilddatei. `data/card-assets/maintenance-window/cards.images.json`
 verknüpft die normalen Printing-IDs mit den deutschen und englischen
-Bildfassungen. Die vorhandene Einstellung `preferGermanCardImages` wählt
-die Fassung; die Oberfläche skaliert das fertige Bild. Statische Kartendaten
+Bildfassungen. Die Kartensprache `cardLanguage` und die getrennte Tooltip-
+Sprache `language` wählen jeweils Deutsch, Englisch oder Französisch;
+fehlende Fassungen verwenden Englisch. Die Oberfläche skaliert das fertige Bild. Statische Kartendaten
 werden nicht nochmals darübergelegt. Aktuelle Spielzustände wie Wartung und
 Entwicklungszähler bleiben eigene Anzeigen. Änderungen am Satz, Symbol oder
 Motivausschnitt erzeugen neue Bilddateien mit neuem Inhalts-Hash.

@@ -45,6 +45,7 @@ export type CardSetCard = {
   playCost?: CatalogVariableXPlayCost;
   variableStrength?: VariableStrengthDefinition;
   text: string;
+  localizations?: CatalogCard["localizations"];
   displayOnlyText: boolean;
   faction?: string;
   setName?: string;
@@ -253,6 +254,16 @@ function buildCardSetFiles(): LoadedCardSet[] {
         ? { variableStrength: { ...view.strength } }
         : {}),
       text: view.rulesText,
+      ...(view.localizations
+        ? {
+            localizations: Object.fromEntries(
+              Object.entries(view.localizations).map(([language, text]) => [
+                language,
+                { title: text.title, rulesText: text.rulesText },
+              ]),
+            ),
+          }
+        : {}),
       displayOnlyText: true,
       faction: view.faction,
       ...(printing.collectorNumber !== undefined
@@ -520,6 +531,7 @@ function toCatalogCard(
       card.collectorNumber ?? collectorNumberFromPrintingId(card.printingId),
     ...(card.rarity ? { rarity: { ...card.rarity } } : {}),
     text: card.text,
+    ...(card.localizations ? { localizations: card.localizations } : {}),
     displayOnlyText: card.displayOnlyText,
     numeric: { ...card.numeric },
     playCost: resolvePlayCost(card),

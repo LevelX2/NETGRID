@@ -1,7 +1,9 @@
 import { type CardDefinitionId } from "@netgrid/shared";
+import type { CardTextLocalizations } from "../i18n/card-rule-translations";
 export type PublicCardPresentation = {
   title: string;
   type?: string;
+  localizations?: CardTextLocalizations;
 };
 
 export type PublicCardPresentationsById = Readonly<

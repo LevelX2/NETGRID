@@ -1,4 +1,5 @@
 import { isCardDefinitionId, type CardDefinitionId } from "@netgrid/shared";
+import type { CardLanguage } from "../features/settings/settings-model";
 import {
   localizedDeCardSkinData as localizedDeCardSkin,
   maintenanceWindowCardImageData,
@@ -59,8 +60,17 @@ export const GENERATED_CARD_IMAGES: Readonly<Record<string, string>> =
     ]),
   ]);
 
-const FULL_CARD_IMAGES_BY_ID = new Map(
-  maintenanceWindowCardImageData.cards.map((card) => [card.cardId, card]),
+type FullCardImageEdition = { file: string; sha256: string };
+type FullCardImageDefinition = {
+  printingId: string;
+  en: FullCardImageEdition;
+  de?: FullCardImageEdition;
+  fr?: FullCardImageEdition;
+  title: Partial<Record<CardLanguage, string>>;
+};
+
+const FULL_CARD_IMAGES_BY_ID = new Map<CardDefinitionId, FullCardImageDefinition>(
+  maintenanceWindowCardImageData.cards.map((card) => [card.cardId, card] as const),
 );
 
 export function isFullCardImageId(
@@ -72,7 +82,7 @@ export function isFullCardImageId(
 /** Complete faces already contain their frame, title, values and rules. */
 export function fullCardImageAsset(
   cardId: CardDefinitionId | undefined | null,
-  language: "de" | "en",
+  language: CardLanguage,
 ): { printingId: string; file: string; sha256: string } | undefined {
   if (!isCardDefinitionId(cardId)) return undefined;
   const card = FULL_CARD_IMAGES_BY_ID.get(cardId),
@@ -95,6 +105,28 @@ export function fullCardImageAsset(
     file: asset.file,
     sha256: asset.sha256,
   };
+}
+
+/** Missing editions use English; invalid registered editions still fail closed. */
+export function cardImageLanguage(
+  cardId: CardDefinitionId | undefined | null,
+  requested: CardLanguage,
+): CardLanguage {
+  if (!isCardDefinitionId(cardId) || requested === "en") return "en";
+  const card = FULL_CARD_IMAGES_BY_ID.get(cardId);
+  if (card) return Object.hasOwn(card, requested) ? requested : "en";
+  return requested === "de" && isLocalizedDeCardImageId(cardId) ? "de" : "en";
+}
+
+export function localizedCardTitle(
+  cardId: CardDefinitionId | undefined | null,
+  language: CardLanguage,
+): string | undefined {
+  if (!isCardDefinitionId(cardId) || language === "en") return undefined;
+  return (
+    FULL_CARD_IMAGES_BY_ID.get(cardId)?.title[language] ??
+    (language === "de" ? localizedDeCardTitle(cardId) : undefined)
+  );
 }
 
 export const LOCALIZED_DE_CARD_IMAGES: Record<string, string> =

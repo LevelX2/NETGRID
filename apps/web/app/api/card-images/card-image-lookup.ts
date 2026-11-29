@@ -15,6 +15,7 @@ import {
   localizedDeCardImagePath,
   fullCardImageAsset,
   isFullCardImageId,
+  cardImageLanguage,
 } from "../../card-image-manifest";
 import { PERSONAL_CARD_IMAGE_STORE } from "../../../server/card-image-runtime";
 
@@ -62,6 +63,36 @@ export async function lookupCardImage(
   if (printingId === undefined) return null;
   const request = safeRequestUrl(requestUrl);
   const variant = parseCardImageVariant(request?.searchParams.get("variant"));
+  const skin = request?.searchParams.get("skin");
+  const language = cardImageLanguage(
+    cardId,
+    skin === "de" || skin === "fr" ? skin : "en",
+  );
+  // A requested, available edition wins over the personal English base image.
+  if (language !== "en") {
+    if (isFullCardImageId(cardId)) {
+      const asset = fullCardImageAsset(cardId, language);
+      if (!asset || asset.printingId !== printingId) return null;
+      return imageResult(
+        cardId,
+        printingId,
+        "generated",
+        asset.file,
+        request?.searchParams.get("v") === asset.sha256,
+        asset.sha256,
+      );
+    }
+    const localizedPath = localizedDeCardImagePath(printingId);
+    return localizedPath
+      ? imageResult(
+          cardId,
+          printingId,
+          "localized_de",
+          localizedPath,
+          request?.searchParams.has("v") ?? false,
+        )
+      : null;
+  }
   const personalImage = await resolveManagedCardImage(
     options.personalStore ?? PERSONAL_CARD_IMAGE_STORE,
     printingId,
@@ -83,10 +114,7 @@ export async function lookupCardImage(
         String(personalImage.collectionRevision),
     };
   if (isFullCardImageId(cardId)) {
-    const asset = fullCardImageAsset(
-      cardId,
-      request?.searchParams.get("skin") === "de" ? "de" : "en",
-    );
+    const asset = fullCardImageAsset(cardId, "en");
     if (!asset || asset.printingId !== printingId) return null;
     return imageResult(
       cardId,
@@ -97,19 +125,6 @@ export async function lookupCardImage(
       asset.sha256,
     );
   }
-  if (request?.searchParams.get("skin") === "de") {
-    const localizedPath = localizedDeCardImagePath(printingId);
-    if (localizedPath)
-      return imageResult(
-        cardId,
-        printingId,
-        "localized_de",
-        localizedPath,
-        request.searchParams.has("v"),
-      );
-    return null;
-  }
-
   const generatedPath = GENERATED_CARD_IMAGES[printingId];
   if (!generatedPath) return null;
   return imageResult(

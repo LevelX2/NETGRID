@@ -1,57 +1,82 @@
 import { describe, expect, it } from "vitest";
 
-import { tooltipCardRulesText } from "./card-rule-translations";
+import { cardRulesText } from "./card-rule-translations";
 
 describe("translated card rules in text tooltips", () => {
   const englishRulesText =
     "Whenever you make a successful run, put a Pattel counter on a piece of ice.";
 
-  it("keeps canonical rules text while translation is disabled", () => {
+  it("keeps canonical English rules when English is selected", () => {
     expect(
-      tooltipCardRulesText({
+      cardRulesText({
         definitionId: 258,
         englishRulesText,
-        locale: "de",
-        translateToSelectedLanguage: false,
+        locale: "en",
       }),
     ).toBe(englishRulesText);
   });
 
   it("selects confirmed German and French rules by definition id", () => {
     expect(
-      tooltipCardRulesText({
+      cardRulesText({
         definitionId: 258,
         englishRulesText,
         locale: "de",
-        translateToSelectedLanguage: true,
       }),
     ).toContain("erfolgreichen Run");
     expect(
-      tooltipCardRulesText({
+      cardRulesText({
         definitionId: 258,
         englishRulesText,
         locale: "fr",
-        translateToSelectedLanguage: true,
       }),
     ).toContain("piratage");
   });
 
   it("falls back to English for unsupported locales or missing translations", () => {
     expect(
-      tooltipCardRulesText({
+      cardRulesText({
         definitionId: 258,
         englishRulesText,
         locale: "es",
-        translateToSelectedLanguage: true,
       }),
     ).toBe(englishRulesText);
     expect(
-      tooltipCardRulesText({
+      cardRulesText({
         definitionId: 9142,
         englishRulesText,
         locale: "fr",
-        translateToSelectedLanguage: true,
       }),
     ).toBe(englishRulesText);
+  });
+
+  it("uses canonical localized set text before the older translation catalogs", () => {
+    const localizations = {
+      de: { title: "Karte", rulesText: "Text aus der CardSpec." },
+    };
+    expect(
+      cardRulesText({
+        definitionId: 258,
+        englishRulesText,
+        locale: "de",
+        localizations,
+      }),
+    ).toBe("Text aus der CardSpec.");
+    expect(
+      cardRulesText({
+        definitionId: 650,
+        englishRulesText,
+        locale: "fr",
+        localizations,
+      }),
+    ).toBe(englishRulesText);
+    expect(
+      cardRulesText({
+        definitionId: undefined,
+        englishRulesText: "",
+        locale: "de",
+        localizations,
+      }),
+    ).toBe("");
   });
 });

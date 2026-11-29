@@ -9,6 +9,8 @@ describe("replay board settings", () => {
   it("starts a fresh browser profile with image tooltips and a simple chronicle", () => {
     expect(loadReplayBoardSettings(() => null)).toMatchObject({
       cardTooltipMode: "image",
+      cardLanguage: "en",
+      cardTooltipLanguage: "en",
       chronicleDetailMode: "simple",
     });
   });
@@ -30,7 +32,7 @@ describe("replay board settings", () => {
       [
         "netgrid.cardImageSkinSettings.v1",
         JSON.stringify({
-          preferGermanCardImages: true,
+          cardLanguage: "en",
           showSetBadges: false,
         }),
       ],
@@ -39,7 +41,7 @@ describe("replay board settings", () => {
         JSON.stringify({
           hoverOpenDelayMs: 500,
           mode: "image",
-          translateRulesToSelectedLanguage: true,
+          language: "de",
         }),
       ],
       ["netgrid.chronicleDetailMode.v1", "simple"],
@@ -58,11 +60,11 @@ describe("replay board settings", () => {
       cardDisplayMode: "text-card",
       cardTooltipHoverDelayMs: 500,
       cardTooltipMode: "image",
-      translateCardRulesToSelectedLanguage: true,
+      cardTooltipLanguage: "de",
       chronicleDetailMode: "simple",
       colorScheme: "white",
       cyberspaceBackgroundEnabled: false,
-      preferGermanCardImages: true,
+      cardLanguage: "en",
       resourceStripMode: "off",
       showSetBadges: false,
       topbarStickyEnabled: false,
@@ -79,5 +81,15 @@ describe("replay board settings", () => {
     expect(loadReplayBoardSettings((key) => storage.get(key) ?? null)).toEqual(
       DEFAULT_REPLAY_BOARD_SETTINGS,
     );
+  });
+
+  it("keeps French preferences distinct when loading a replay", () => {
+    const storage = new Map([
+      ["netgrid.cardImageSkinSettings.v1", JSON.stringify({ cardLanguage: "de" })],
+      ["netgrid.cardTooltipSettings.v1", JSON.stringify({ language: "fr" })],
+    ]);
+    expect(loadReplayBoardSettings((key) => storage.get(key) ?? null)).toMatchObject({
+      cardLanguage: "de", cardTooltipLanguage: "fr",
+    });
   });
 });

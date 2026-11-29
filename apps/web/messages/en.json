@@ -119,9 +119,9 @@
       "compactTitle": "Compact card with visible rules hint and full text on tooltip or focus"
     },
     "cardImages": {
-      "title": "Card images",
-      "localHelp": "Local display option, not part of match state",
-      "preferGerman": "Prefer German card images",
+      "title": "Card language",
+      "localHelp": "For card images and text cards. If the selected edition is unavailable, English is shown.",
+      "language": "Language of cards",
       "showSetBadges": "Show set badges"
     },
     "chronicle": {
@@ -142,8 +142,8 @@
       "simple": "Compact",
       "enhanced": "Text card",
       "image": "Card image",
-      "translateRules": "Translate rules to the selected language",
-      "translateRulesHelp": "Available for Text card and Compact tooltips. If no confirmed translation exists, the English rules text is shown.",
+      "language": "Language of tooltips",
+      "languageHelp": "Independent of the interface and cards. Applies to Card image, Text card and Compact. Missing images or translated rules use English.",
       "hoverDelay": "Hover delay",
       "seconds": "{seconds} seconds"
     },

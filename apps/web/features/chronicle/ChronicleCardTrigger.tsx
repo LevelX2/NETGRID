@@ -25,6 +25,7 @@ import {
 } from "../settings/settings-model";
 import {
   useCardScaleSettings,
+  useCardDisplayText,
   useCardTooltipSettings,
   usePreferredCardImageSource,
 } from "../cards/card-display-settings";
@@ -72,7 +73,11 @@ export function ChronicleCardTrigger({
   children: ReactNode;
 }) {
   const t = useTranslations("Chronicle.entry");
-  const { hoverOpenDelayMs, mode: tooltipMode } = useCardTooltipSettings();
+  const {
+    hoverOpenDelayMs,
+    mode: tooltipMode,
+    language,
+  } = useCardTooltipSettings();
   const { tooltipPercent } = useCardScaleSettings();
   const tooltipViewId = useId();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -80,15 +85,29 @@ export function ChronicleCardTrigger({
   const lastTouchTapRef = useRef(0);
   const hover = useCardTooltipHover(triggerRef, tooltipRef, hoverOpenDelayMs);
   const [tooltipFocusVisible, setTooltipFocusVisible] = useState(false);
+  const [imageUnavailable, setImageUnavailable] = useState(false);
   const [tooltipPlacement, setTooltipPlacement] = useState<"above" | "below">(
     "below",
   );
   const [tooltipPositionStyle, setTooltipPositionStyle] =
     useState<CSSProperties>({});
 
-  const imageSource = usePreferredCardImageSource(card?.catalogCardId);
-  const imageUrl = imageSource.src;
-  const rulesLines = card ? rulesTextLines(card.text) : [];
+  const imageSource = usePreferredCardImageSource(
+    card?.catalogCardId,
+    language,
+  );
+  const imageUrl = imageUnavailable ? undefined : imageSource.src;
+  useEffect(
+    () => setImageUnavailable(false),
+    [imageSource.src, imageSource.fallbackSrc],
+  );
+  const { title: tooltipTitle, rulesText } = useCardDisplayText(
+    card?.catalogCardId,
+    card?.title ?? "",
+    card?.text ?? "",
+    language,
+  );
+  const rulesLines = card ? rulesTextLines(rulesText) : [];
   const hasTooltipTextContent = Boolean(
     card &&
     (card.title || item.cardDetailLines.length > 0 || rulesLines.length > 0),
@@ -353,12 +372,13 @@ export function ChronicleCardTrigger({
                 fallbackSrc={imageSource.fallbackSrc}
                 variant="preview"
                 priority
-                alt={t("imageAlt", { title: card.title })}
+                alt={t("imageAlt", { title: tooltipTitle })}
+                onUnavailable={() => setImageUnavailable(true)}
               />
               {showHardwareOverlay ? (
                 <HardwareImageOverlay
-                  title={card.title}
-                  rulesText={card.text}
+                  title={tooltipTitle}
+                  rulesText={rulesText}
                   className="chronicleHardwareOverlay"
                   maxLines={2}
                   {...(typeof card.numeric.installCost === "number"
@@ -367,8 +387,8 @@ export function ChronicleCardTrigger({
                 />
               ) : showOperationOverlay ? (
                 <OperationImageOverlay
-                  title={card.title}
-                  rulesText={card.text}
+                  title={tooltipTitle}
+                  rulesText={rulesText}
                   className="chronicleHardwareOverlay"
                   maxLines={2}
                   {...(typeof card.numeric.cost === "number"
@@ -379,7 +399,7 @@ export function ChronicleCardTrigger({
             </span>
           ) : (
             <>
-              <strong>{card.title}</strong>
+              <strong>{tooltipTitle}</strong>
               {tooltipMode === "enhanced" ? (
                 <span className="cardTooltipStats">
                   {tooltipStats.map((stat) => (
@@ -404,14 +424,14 @@ export function ChronicleCardTrigger({
                   <span
                     key={`${card.catalogCardId}-chronicle-tooltip-rules-${index}`}
                     className={
-                      isSubroutineRuleLine(card.type, card.text, line)
+                      isSubroutineRuleLine(card.type, rulesText, line)
                         ? "subroutineLine"
                         : undefined
                     }
                   >
                     {shouldAddFallbackSubroutineMarker(
                       card.type,
-                      card.text,
+                      rulesText,
                       line,
                     ) ? (
                       <SubroutineIcon />

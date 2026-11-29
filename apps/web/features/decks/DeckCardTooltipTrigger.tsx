@@ -20,6 +20,7 @@ import {
 } from "../cards/CardTextRendering";
 import {
   useCardScaleSettings,
+  useCardDisplayText,
   useCardTooltipSettings,
   usePreferredCardImageSource,
 } from "../cards/card-display-settings";
@@ -62,7 +63,11 @@ export function DeckCardTooltipTrigger({
   children: ReactNode;
 }) {
   const t = useTranslations("Decks.tooltip");
-  const { hoverOpenDelayMs, mode: tooltipMode } = useCardTooltipSettings();
+  const {
+    hoverOpenDelayMs,
+    mode: tooltipMode,
+    language,
+  } = useCardTooltipSettings();
   const { tooltipPercent } = useCardScaleSettings();
   const triggerRef = useRef<HTMLElement | null>(null);
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
@@ -81,7 +86,12 @@ export function DeckCardTooltipTrigger({
   const [tooltipImageUnavailable, setTooltipImageUnavailable] = useState(false);
 
   const detailLines = card && detail ? catalogDetailLines(detail) : [];
-  const rulesText = card && detail ? detail.text : "";
+  const { title: tooltipTitle, rulesText } = useCardDisplayText(
+    card?.catalogCardId,
+    card?.title ?? "",
+    card && detail ? detail.text : "",
+    language,
+  );
   const hasRulesLines = rulesText.length > 0;
   const tooltipText = card
     ? deckBuilderCardTooltip(card, detail)
@@ -92,7 +102,10 @@ export function DeckCardTooltipTrigger({
     card?.catalogCardId ??
     cardId;
   const overlayImageId = detail?.definitionId;
-  const tooltipImageSource = usePreferredCardImageSource(tooltipImageId);
+  const tooltipImageSource = usePreferredCardImageSource(
+    tooltipImageId,
+    language,
+  );
   useEffect(() => {
     setTooltipImageUnavailable(false);
   }, [tooltipImageId, tooltipImageSource.src, tooltipImageSource.fallbackSrc]);
@@ -398,14 +411,14 @@ export function DeckCardTooltipTrigger({
                 <>
                   {showHardwareOverlay ? (
                     <HardwareImageOverlay
-                      title={card.title}
+                      title={tooltipTitle}
                       rulesText={rulesText}
                       installCost={detail?.numeric.installCost}
                     />
                   ) : null}
                   {showOperationOverlay ? (
                     <OperationImageOverlay
-                      title={card.title}
+                      title={tooltipTitle}
                       rulesText={rulesText}
                       cost={detail?.numeric.cost}
                     />
@@ -422,7 +435,7 @@ export function DeckCardTooltipTrigger({
                 </>
               ) : (
                 <>
-                  <strong>{card.title}</strong>
+                  <strong>{tooltipTitle}</strong>
                   {effectiveTooltipMode === "enhanced" ? (
                     <span className="cardTooltipStats">
                       {tooltipStats.map((stat) => (

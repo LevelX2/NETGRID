@@ -119,9 +119,9 @@
       "compactTitle": "Carte compacte avec un aperçu des règles et le texte complet dans l’infobulle ou lors du focus"
     },
     "cardImages": {
-      "title": "Images de cartes",
-      "localHelp": "Option d'affichage local, ne faisant pas partie de l'état de match",
-      "preferGerman": "Préférez les images de cartes allemandes",
+      "title": "Langue des cartes",
+      "localHelp": "Pour les images et les cartes textuelles. Si l’édition choisie n’est pas disponible, l’anglais est affiché.",
+      "language": "Langue des cartes",
       "showSetBadges": "Afficher les badges définis"
     },
     "chronicle": {
@@ -142,8 +142,8 @@
       "simple": "Compact",
       "enhanced": "Carte textuelle",
       "image": "Image de la carte",
-      "translateRules": "Traduire les règles dans la langue sélectionnée",
-      "translateRulesHelp": "Disponible pour Carte textuelle et Compact. En l’absence de traduction confirmée, le texte anglais des règles est affiché.",
+      "language": "Langue des infobulles",
+      "languageHelp": "Indépendante de l’interface et des cartes. S’applique aux images, aux cartes textuelles et au mode compact. Les images ou règles non traduites sont affichées en anglais.",
       "hoverDelay": "Délai de survol",
       "seconds": "{seconds} secondes"
     },

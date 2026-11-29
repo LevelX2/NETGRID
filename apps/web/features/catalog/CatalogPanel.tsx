@@ -38,7 +38,11 @@ import {
   rulesTextLines,
   shouldAddFallbackSubroutineMarker,
 } from "../cards/CardTextRendering";
-import { usePreferredCardImageSource } from "../cards/card-display-settings";
+import {
+  useCardDisplayText,
+  useCardImagePreference,
+  usePreferredCardImageSource,
+} from "../cards/card-display-settings";
 import { CatalogAiHintPanel } from "./CatalogSupportPanels";
 
 type CatalogAiHints = {
@@ -170,6 +174,13 @@ export function CatalogPanel({
   const t = useTranslations("Catalog");
   const locale = useLocale();
   const catalogImageSource = usePreferredCardImageSource(detail?.catalogCardId);
+  const { cardLanguage } = useCardImagePreference();
+  const { title: displayTitle, rulesText } = useCardDisplayText(
+    detail?.catalogCardId,
+    detail?.title ?? "",
+    detail?.text ?? "",
+    cardLanguage,
+  );
   const [catalogImageUnavailable, setCatalogImageUnavailable] = useState(false);
   useEffect(() => {
     setCatalogImageUnavailable(false);
@@ -452,7 +463,7 @@ export function CatalogPanel({
             <>
               <div className="catalogDetailHead">
                 <div>
-                  <h3>{detail.title}</h3>
+                  <h3>{displayTitle}</h3>
                   <p className="meta">
                     {t(`sideValue.${detail.side}`)} ·{" "}
                     {formatCardTypeLine(detail)} · {detail.setName} #
@@ -482,8 +493,8 @@ export function CatalogPanel({
                     />
                     {showCatalogHardwareOverlay ? (
                       <HardwareImageOverlay
-                        title={detail.title}
-                        rulesText={detail.text}
+                        title={displayTitle}
+                        rulesText={rulesText}
                         className="catalogHardwareOverlay"
                         {...(detail.numeric.installCost !== null
                           ? { installCost: detail.numeric.installCost }
@@ -491,8 +502,8 @@ export function CatalogPanel({
                       />
                     ) : showCatalogOperationOverlay ? (
                       <OperationImageOverlay
-                        title={detail.title}
-                        rulesText={detail.text}
+                        title={displayTitle}
+                        rulesText={rulesText}
                         className="catalogHardwareOverlay"
                         {...(detail.numeric.cost !== null
                           ? { cost: detail.numeric.cost }
@@ -502,28 +513,28 @@ export function CatalogPanel({
                   </>
                 ) : (
                   <CardTextPreview
-                    title={detail.title}
+                    title={displayTitle}
                     cardType={detail.type}
                     typeLine={formatCardTypeLine(detail)}
                     metricLine={cardMetricLine(detail)}
-                    rulesText={detail.text}
+                    rulesText={rulesText}
                     density="preview"
                   />
                 )}
               </div>
               <p className="catalogText">
-                {rulesTextLines(detail.text).map((line, index) => (
+                {rulesTextLines(rulesText).map((line, index) => (
                   <span
                     key={`${detail.catalogCardId}-rules-${index}`}
                     className={
-                      isSubroutineRuleLine(detail.type, detail.text, line)
+                      isSubroutineRuleLine(detail.type, rulesText, line)
                         ? "subroutineLine"
                         : undefined
                     }
                   >
                     {shouldAddFallbackSubroutineMarker(
                       detail.type,
-                      detail.text,
+                      rulesText,
                       line,
                     ) ? (
                       <SubroutineIcon />
