@@ -144,8 +144,11 @@ Karten erhalten keine Demo-Text- oder Kosten-Overlays. Bildfassungen verwenden
 ihren Inhalts-Hash für den Browsercache.
 
 Bekannte Aktions-, Credit- und Selbsttrash-Symbole stammen aus derselben gemeinsamen
-Symbolquelle wie die bestehenden Karten. Typfarben bleiben ein deutliches
-Erkennungsmerkmal, insbesondere die braun-orange Textfläche der Operations.
+Symbolquelle wie die bestehenden Karten. Typfarben und Rahmensilhouetten
+bleiben deutliche Erkennungsmerkmale. Operations besitzen eine breite,
+braun-gold gemusterte Einfassung mit kleinerem, ruhigem hellem Textfenster
+und sichtbarer Innenkante. Eine bloß eingefärbte Textfläche ersetzt diesen
+typspezifischen Rahmen nicht. Die Typzeile bleibt im hellen Innenfenster.
 Der Textsatz berücksichtigt Punkte-, Stärke- und Trashanzeigen als
 Aussparungen und nutzt den übrigen Platz für größere Schrift. Die vollständige
 DE-/EN-Probekarte wird nach solchen Änderungen tatsächlich angesehen.
