@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react";
 
 import {
   aiDeckReadinessLabel,
+  matchCardPoolIncludes,
   type HumanAiSideSelection,
   type MatchCardPoolSelection,
 } from "../../app/match-start";
@@ -138,9 +139,7 @@ export function MatchStartAdvancedOptions({
   onOpenLocalDeck(deckId: string): void;
 }) {
   const t = useTranslations("MatchStart.advanced");
-  const includesProteus =
-    matchCardPool === "originalset_proteus" ||
-    matchCardPool === "originalset_classic_proteus";
+  const includesProteus = matchCardPoolIncludes(matchCardPool, "proteus");
   const usesDefaultPool =
     aiDeckPolicy === "fixed" || aiDeckPolicy === "seeded_random";
   const aiReadinessReady = aiDeckReadinessLabel(

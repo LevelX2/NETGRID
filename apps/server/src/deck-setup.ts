@@ -28,6 +28,7 @@ import {
 } from "@netgrid/decks";
 import {
   TEST_CARD_SET_ID,
+  matchCardPoolIncludes,
   resolveTestCardAvailability,
   type ApiMatchCardPool,
   type StandardDeckGuideRef,
@@ -475,8 +476,12 @@ function cardIdAllowedForCardPool(
 ): boolean {
   const card = cardsById[cardId];
   if (!card) return false;
-  if (card.setId === TEST_CARD_SET_ID && !allowTestCards)
+  if (
+    card.setId === "maintenance-window" &&
+    !matchCardPoolIncludes(cardPool, "maintenance-window")
+  )
     return false;
+  if (card.setId === TEST_CARD_SET_ID && !allowTestCards) return false;
   if (card.setId === "classic" && !cardPoolIncludesClassic(cardPool))
     return false;
   if (card.setId === "proteus" && !cardPoolIncludesProteus(cardPool))
@@ -485,17 +490,11 @@ function cardIdAllowedForCardPool(
 }
 
 function cardPoolIncludesClassic(cardPool: MatchCardPool): boolean {
-  return (
-    cardPool === "originalset_classic" ||
-    cardPool === "originalset_classic_proteus"
-  );
+  return matchCardPoolIncludes(cardPool, "classic");
 }
 
 function cardPoolIncludesProteus(cardPool: MatchCardPool): boolean {
-  return (
-    cardPool === "originalset_proteus" ||
-    cardPool === "originalset_classic_proteus"
-  );
+  return matchCardPoolIncludes(cardPool, "proteus");
 }
 
 function testCardAvailability(override: boolean | undefined): boolean {
@@ -542,13 +541,15 @@ function fixedDeckInput(
   cardPool: MatchCardPool | undefined,
 ): ParticipantDeckPairInput {
   const effectivePool = cardPool ?? "originalset";
+  const hasClassic = cardPoolIncludesClassic(effectivePool);
+  const hasProteus = cardPoolIncludesProteus(effectivePool);
   const fixedTag =
-    effectivePool === "originalset_classic"
-      ? "fixed_classic"
-      : effectivePool === "originalset_proteus"
-        ? "fixed_proteus"
-        : effectivePool === "originalset_classic_proteus"
-          ? "fixed_combined"
+    hasClassic && hasProteus
+      ? "fixed_combined"
+      : hasClassic
+        ? "fixed_classic"
+        : hasProteus
+          ? "fixed_proteus"
           : "fixed_originalset";
   const snapshotIdFor = (side: "runner" | "corp") =>
     aiDeckPool.find(
@@ -564,9 +565,11 @@ function poolEntryAllowedForCardPool(
   entry: (typeof aiDeckPool)[number],
   cardPool: MatchCardPool,
 ): boolean {
-  if (cardPool === "originalset_proteus") return entry.tags.includes("proteus");
-  if (cardPool === "originalset_classic") return entry.tags.includes("classic");
-  if (cardPool === "originalset")
+  const classic = cardPoolIncludesClassic(cardPool);
+  const proteus = cardPoolIncludesProteus(cardPool);
+  if (proteus && !classic) return entry.tags.includes("proteus");
+  if (classic && !proteus) return entry.tags.includes("classic");
+  if (!classic && !proteus)
     return !entry.tags.includes("proteus") && !entry.tags.includes("classic");
   return true;
 }

@@ -1,5 +1,9 @@
 import { createRuntimeCardsById } from "@netgrid/catalog";
-import type { CardDefinitionId } from "@netgrid/shared";
+import {
+  isApiMatchCardPool,
+  matchCardPoolIncludes,
+  type CardDefinitionId,
+} from "@netgrid/shared";
 import type { DatabaseSync } from "node:sqlite";
 import type {
   AiDifficulty,
@@ -279,7 +283,7 @@ export function parseAccountMatchStartPreferences(
     !isSideSelection(record.humanAiSideSelection) ||
     !isMatchFormat(record.matchFormat) ||
     !isSeriesGamesPlanned(record.seriesGamesPlanned) ||
-    !isMatchCardPool(record.matchCardPool) ||
+    !isApiMatchCardPool(record.matchCardPool) ||
     (record.traceRulesProfile !== undefined &&
       !isTraceRulesProfile(record.traceRulesProfile)) ||
     !isAiDifficulty(record.runnerDifficulty) ||
@@ -361,12 +365,12 @@ function deckMatchesCardPool(
   },
   cardPool: ApiMatchCardPool,
 ): boolean {
-  const hasClassic =
-    cardPool === "originalset_classic" ||
-    cardPool === "originalset_classic_proteus";
-  const hasProteus =
-    cardPool === "originalset_proteus" ||
-    cardPool === "originalset_classic_proteus";
+  const hasClassic = matchCardPoolIncludes(cardPool, "classic");
+  const hasProteus = matchCardPoolIncludes(cardPool, "proteus");
+  const hasMaintenanceWindow = matchCardPoolIncludes(
+    cardPool,
+    "maintenance-window",
+  );
   if (
     deck.formatProfileId === "netgrid_private_local_classic_playtest_v1" &&
     !hasClassic
@@ -385,9 +389,12 @@ function deckMatchesCardPool(
     return false;
   return deck.cards.every((entry) => {
     const card = cardsById[entry.cardId];
-    return card !== undefined &&
+    return (
+      card !== undefined &&
       (card.setId !== "classic" || hasClassic) &&
-      (card.setId !== "proteus" || hasProteus);
+      (card.setId !== "proteus" || hasProteus) &&
+      (card.setId !== "maintenance-window" || hasMaintenanceWindow)
+    );
   });
 }
 
@@ -442,15 +449,6 @@ function isSeriesGamesPlanned(
 ): value is AccountMatchStartPreferences["seriesGamesPlanned"] {
   return (
     value === 2 || value === 3 || value === 4 || value === 5 || value === 6
-  );
-}
-
-function isMatchCardPool(value: unknown): value is ApiMatchCardPool {
-  return (
-    value === "originalset" ||
-    value === "originalset_classic" ||
-    value === "originalset_proteus" ||
-    value === "originalset_classic_proteus"
   );
 }
 

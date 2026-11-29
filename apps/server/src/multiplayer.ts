@@ -7214,13 +7214,7 @@ function normalizeSeriesGamesPlanned(value: number | undefined): number {
 function normalizeMatchCardPool(
   cardPool: MatchCardPool | undefined,
 ): MatchCardPool {
-  if (
-    cardPool === "originalset_classic" ||
-    cardPool === "originalset_proteus" ||
-    cardPool === "originalset_classic_proteus"
-  )
-    return cardPool;
-  return "originalset";
+  return cardPool ?? "originalset";
 }
 
 function normalizePlayerClockConfig(

@@ -149,18 +149,34 @@ describe("V1.0.4 match start derivation", () => {
   });
 
   it("maps compact card-pool addon toggles to the existing technical pool ids", () => {
-    expect(matchCardPoolFromAddons({ classic: false, proteus: false })).toBe(
-      "originalset",
-    );
-    expect(matchCardPoolFromAddons({ classic: true, proteus: false })).toBe(
-      "originalset_classic",
-    );
-    expect(matchCardPoolFromAddons({ classic: false, proteus: true })).toBe(
-      "originalset_proteus",
-    );
-    expect(matchCardPoolFromAddons({ classic: true, proteus: true })).toBe(
-      "originalset_classic_proteus",
-    );
+    expect(
+      matchCardPoolFromAddons({
+        classic: false,
+        proteus: false,
+        "maintenance-window": false,
+      }),
+    ).toBe("originalset");
+    expect(
+      matchCardPoolFromAddons({
+        classic: true,
+        proteus: false,
+        "maintenance-window": false,
+      }),
+    ).toBe("originalset_classic");
+    expect(
+      matchCardPoolFromAddons({
+        classic: false,
+        proteus: true,
+        "maintenance-window": false,
+      }),
+    ).toBe("originalset_proteus");
+    expect(
+      matchCardPoolFromAddons({
+        classic: true,
+        proteus: true,
+        "maintenance-window": false,
+      }),
+    ).toBe("originalset_classic_proteus");
     expect(
       matchCardPoolIncludes("originalset_classic_proteus", "classic"),
     ).toBe(true);

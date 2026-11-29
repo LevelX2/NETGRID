@@ -11,6 +11,8 @@ import type {
   ApiUserErrorPayload,
 } from "./presentation-contracts";
 import type { OfferedPlayerView } from "./match-offer-contracts";
+import type { ApiMatchCardPool } from "./match-card-pool";
+export type { ApiMatchCardPool } from "./match-card-pool";
 
 export type ApiMatchStatus =
   | "pending"
@@ -75,11 +77,6 @@ export type ApiSeriesMode = Extract<
   ApiMatchFormat,
   "two_game_side_swap" | "fixed_pairing_repeat"
 >;
-export type ApiMatchCardPool =
-  | "originalset"
-  | "originalset_classic"
-  | "originalset_proteus"
-  | "originalset_classic_proteus";
 export type ApiAiPacingMode = "fast" | "paced" | "manual";
 export type ApiSeriesPlayerSlot = "player_a" | "player_b";
 export type ApiSeriesStatus = "active" | "between_games" | "finished";

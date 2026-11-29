@@ -507,7 +507,11 @@
         "originalset": "Originalset",
         "originalset_classic": "Originalset + Classic",
         "originalset_proteus": "Originalset + Proteus",
-        "originalset_classic_proteus": "Originalset + Classic + Proteus"
+        "originalset_classic_proteus": "Originalset + Classic + Proteus",
+        "originalset_maintenance_window": "Originalset + Wartungsfenster",
+        "originalset_classic_maintenance_window": "Originalset + Classic + Wartungsfenster",
+        "originalset_proteus_maintenance_window": "Originalset + Proteus + Wartungsfenster",
+        "originalset_classic_proteus_maintenance_window": "Originalset + Classic + Proteus + Wartungsfenster"
       },
       "host": "Host",
       "participantA": "Teilnehmer A",
@@ -815,7 +819,11 @@
           "originalset": "Kartenpool: nur Originalset",
           "originalset_classic": "Kartenpool: Originalset & Classic",
           "originalset_proteus": "Kartenpool: Originalset & Proteus",
-          "originalset_classic_proteus": "Kartenpool: Originalset & Classic & Proteus"
+          "originalset_classic_proteus": "Kartenpool: Originalset & Classic & Proteus",
+          "originalset_maintenance_window": "Kartenpool: Originalset & Wartungsfenster",
+          "originalset_classic_maintenance_window": "Kartenpool: Originalset & Classic & Wartungsfenster",
+          "originalset_proteus_maintenance_window": "Kartenpool: Originalset & Proteus & Wartungsfenster",
+          "originalset_classic_proteus_maintenance_window": "Kartenpool: Originalset & Classic & Proteus & Wartungsfenster"
         },
         "testSetup": "Testkonstellation mit beiden Deckpaaren",
         "joinerDecks": "Teilnehmer B wählt Decks beim Beitritt",
@@ -1253,7 +1261,8 @@
       "includeAddon": "Set anzeigen",
       "withoutOriginal": "Ohne Originalset",
       "withoutClassic": "Ohne Classic",
-      "withoutProteus": "Ohne Proteus"
+      "withoutProteus": "Ohne Proteus",
+      "withoutMaintenanceWindow": "Ohne Wartungsfenster"
     },
     "side": "Seite",
     "all": "Alle",

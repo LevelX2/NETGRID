@@ -9,6 +9,7 @@ import {
   matchCardPoolFromAddons,
   matchCardPoolIncludes,
   type MatchCardPoolSelection,
+  type MatchCardPoolAddon,
   type MatchFormatSelection,
   type MatchStartSeriesGames,
   type PlayMode,
@@ -37,11 +38,17 @@ export function MatchStartChoiceSections({
   const t = useTranslations("MatchStart.choices");
   const includesClassic = matchCardPoolIncludes(matchCardPool, "classic");
   const includesProteus = matchCardPoolIncludes(matchCardPool, "proteus");
-  const updateCardPool = (addon: "classic" | "proteus", enabled: boolean) => {
+  const includesMaintenanceWindow = matchCardPoolIncludes(
+    matchCardPool,
+    "maintenance-window",
+  );
+  const updateCardPool = (addon: MatchCardPoolAddon, enabled: boolean) => {
     onMatchCardPool(
       matchCardPoolFromAddons({
         classic: addon === "classic" ? enabled : includesClassic,
         proteus: addon === "proteus" ? enabled : includesProteus,
+        "maintenance-window":
+          addon === "maintenance-window" ? enabled : includesMaintenanceWindow,
       }),
     );
   };
@@ -134,6 +141,7 @@ export function MatchStartChoiceSections({
         <CardSetPicker
           classic={includesClassic}
           proteus={includesProteus}
+          maintenanceWindow={includesMaintenanceWindow}
           baseDescription={t("alwaysIncluded")}
           addonDescription={t("allowAddon")}
           ariaLabel={t("addons")}

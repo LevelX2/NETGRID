@@ -20,11 +20,13 @@ export type CatalogProductSetKey =
   | "original"
   | "classic"
   | "proteus"
+  | "maintenance-window"
   | "unsupported";
 export type CatalogProductSetSelection = {
   original: boolean;
   classic: boolean;
   proteus: boolean;
+  "maintenance-window": boolean;
 };
 export type CatalogRarityFilterKey =
   | "all"
@@ -195,6 +197,7 @@ const CATALOG_SET_LABELS: Record<string, string> = {
   "proteus-v1": "Proteus",
   classic: "Classic",
   "classic-v1": "Classic",
+  "maintenance-window": "Wartungsfenster",
   testset: "Testkarten",
   "testset-v1": "Testkarten",
 };
@@ -336,6 +339,7 @@ export function catalogProductSetKeyForCard(
     return "original";
   if (setId === "classic" || setId.startsWith("classic-")) return "classic";
   if (setId === "proteus" || setId.startsWith("proteus-")) return "proteus";
+  if (setId === "maintenance-window") return "maintenance-window";
   return "unsupported";
 }
 
@@ -347,7 +351,8 @@ export function catalogCardMatchesProductSets(
   return (
     (set === "original" && selection.original) ||
     (set === "classic" && selection.classic) ||
-    (set === "proteus" && selection.proteus)
+    (set === "proteus" && selection.proteus) ||
+    (set === "maintenance-window" && selection["maintenance-window"])
   );
 }
 
@@ -364,6 +369,7 @@ export function summarizeCatalogProductSets(
     original: 0,
     classic: 0,
     proteus: 0,
+    "maintenance-window": 0,
     unsupported: 0,
   };
   for (const card of cards) counts[catalogProductSetKeyForCard(card)] += 1;

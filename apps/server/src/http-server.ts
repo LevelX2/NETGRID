@@ -21,6 +21,7 @@ import type {
 } from "@netgrid/shared";
 import {
   isApiUserErrorCode,
+  isApiMatchCardPool as isMatchCardPool,
   isMatchOfferId,
   isPositiveSafeInteger,
   runtimeProfileFromEnvironment,
@@ -5785,15 +5786,6 @@ function isAiDecisionTraceMode(
   Parameters<MultiplayerService["createMatch"]>[0]["aiTraceMode"]
 > {
   return value === "summary" || value === "detailed";
-}
-
-function isMatchCardPool(value: unknown): value is ApiMatchCardPool {
-  return (
-    value === "originalset" ||
-    value === "originalset_classic" ||
-    value === "originalset_proteus" ||
-    value === "originalset_classic_proteus"
-  );
 }
 
 function replayPerspectiveFromParam(

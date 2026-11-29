@@ -1,4 +1,6 @@
 import { createRuntimeCardsById } from "@netgrid/catalog";
+import { createDeckSnapshot, type DeckFormatProfile } from "@netgrid/decks";
+import { deckFormatProfiles130Data } from "@netgrid/runtime-data/deck-format-profiles";
 import {
   PRODUCT_DEFAULT_CORP_SNAPSHOT_ID,
   PRODUCT_DEFAULT_RUNNER_SNAPSHOT_ID,
@@ -23,6 +25,44 @@ afterEach(() => {
 });
 
 describe("AI deck readiness stages", () => {
+  it("starts a normal Maintenance Window deck only in a pool containing its set", () => {
+    const { runnerSnapshot, corpSnapshot } = resolveDeckSetup();
+    const profile = (
+      deckFormatProfiles130Data.profiles as DeckFormatProfile[]
+    ).find(
+      (candidate) => candidate.profileId === runnerSnapshot.formatProfileId,
+    )!;
+    const cards = runnerSnapshot.cards.map((entry) => ({ ...entry }));
+    const replaced = cards[0]!;
+    if (replaced.quantity === 1) cards.shift();
+    else replaced.quantity -= 1;
+    cards.push({ cardId: 651, quantity: 1 });
+    const runnerDeckSnapshot = createDeckSnapshot(
+      {
+        ...runnerSnapshot,
+        deckId: "maintenance-window-normal-pool",
+        createdAt: "2026-11-29",
+        updatedAt: "2026-11-29",
+        cards,
+      },
+      { cardsById, profile },
+    );
+    expect(runnerDeckSnapshot.validation.ok).toBe(true);
+    const input = { runnerDeckSnapshot, corpDeckSnapshot: corpSnapshot };
+    expect(() =>
+      resolveParticipantDeckPair(input, { cardPool: "originalset" }),
+    ).toThrow("deck_snapshot_card_pool_mismatch");
+    expect(
+      resolveParticipantDeckPair(input, {
+        cardPool: "originalset_maintenance_window",
+      }).runnerSnapshot.cards,
+    ).toContainEqual({ cardId: 651, quantity: 1 });
+    expect(
+      resolveParticipantDeckPair(input, {
+        cardPool: "originalset_classic_proteus_maintenance_window",
+      }).runnerDeck,
+    ).toBeDefined();
+  });
   it("rejects test-card snapshots unless the backend explicitly enables them", () => {
     const input = {
       runnerDeckSnapshotId: "demo_runner_008_snapshot_v0_8",
@@ -166,7 +206,9 @@ describe("AI deck readiness stages", () => {
       first.player_b.corpSnapshot,
     ]) {
       expect(
-        snapshot.cards.some((entry) => cardsById[entry.cardId]?.setId === "proteus"),
+        snapshot.cards.some(
+          (entry) => cardsById[entry.cardId]?.setId === "proteus",
+        ),
       ).toBe(true);
     }
   });

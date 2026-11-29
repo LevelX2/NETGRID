@@ -159,7 +159,7 @@ export function CatalogPanel({
   typeFilters: CatalogTypeFilterState;
   onSearch(value: string): void;
   onSide(value: Side | "all"): void;
-  onSetAddon(addon: "original" | "classic" | "proteus", enabled: boolean): void;
+  onSetAddon(addon: keyof CatalogProductSetSelection, enabled: boolean): void;
   onSelect(value: CardDefinitionId): void;
   onFiltersOpen(value: boolean): void;
   onRarity(value: CatalogRarityFilterKey): void;
@@ -215,6 +215,9 @@ export function CatalogPanel({
     !setAddons.original ? t("setPicker.withoutOriginal") : null,
     !setAddons.classic ? t("setPicker.withoutClassic") : null,
     !setAddons.proteus ? t("setPicker.withoutProteus") : null,
+    !setAddons["maintenance-window"]
+      ? t("setPicker.withoutMaintenanceWindow")
+      : null,
     side !== "all" ? side : null,
     rarityFilter !== "all" ? selectedRarityLabel : null,
     hasTypeFilter ? t("cardTypes") : null,
@@ -223,6 +226,7 @@ export function CatalogPanel({
     onSetAddon("original", true);
     onSetAddon("classic", true);
     onSetAddon("proteus", true);
+    onSetAddon("maintenance-window", true);
     onSide("all");
     onRarity("all");
     onSelectAllTypes();
@@ -326,11 +330,13 @@ export function CatalogPanel({
             originalSelectable
             classic={setAddons.classic}
             proteus={setAddons.proteus}
+            maintenanceWindow={setAddons["maintenance-window"]}
             baseDescription={t("setPicker.alwaysIncluded")}
             addonDescription={t("setPicker.includeAddon")}
             baseCount={setCounts.original}
             classicCount={setCounts.classic}
             proteusCount={setCounts.proteus}
+            maintenanceWindowCount={setCounts["maintenance-window"]}
             ariaLabel={t("setPicker.ariaLabel")}
             testIdPrefix="catalog-card-pool"
             className="catalogSetPicker"
@@ -430,9 +436,13 @@ export function CatalogPanel({
             </button>
           ))}
           {resultStatus === "loading" ? (
-            <p className="meta catalogEmpty" role="status">{t("loadingResults")}</p>
+            <p className="meta catalogEmpty" role="status">
+              {t("loadingResults")}
+            </p>
           ) : resultStatus === "error" ? (
-            <p className="meta catalogEmpty" role="alert">{t("loadFailed")}</p>
+            <p className="meta catalogEmpty" role="alert">
+              {t("loadFailed")}
+            </p>
           ) : cards.length === 0 ? (
             <p className="meta catalogEmpty">{t("noResults")}</p>
           ) : null}
@@ -555,7 +565,9 @@ export function CatalogPanel({
               ) : null}
             </>
           ) : detailError ? (
-            <p className="meta" role="alert">{t("loadFailed")}</p>
+            <p className="meta" role="alert">
+              {t("loadFailed")}
+            </p>
           ) : (
             <p className="meta">{t("noCardSelected")}</p>
           )}

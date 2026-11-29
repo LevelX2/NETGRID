@@ -33,6 +33,10 @@ describe("join-info deck-pool provenance", () => {
     "originalset_classic",
     "originalset_proteus",
     "originalset_classic_proteus",
+    "originalset_maintenance_window",
+    "originalset_classic_maintenance_window",
+    "originalset_proteus_maintenance_window",
+    "originalset_classic_proteus_maintenance_window",
   ] as const)(
     "projects only the validated invitation's pool %s",
     async (cardPool) => {

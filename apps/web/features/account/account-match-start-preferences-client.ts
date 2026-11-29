@@ -1,5 +1,5 @@
 import { accountRequest, type AccountFetch } from "./account-client";
-import type { TraceRulesProfile } from "@netgrid/shared";
+import type { ApiMatchCardPool, TraceRulesProfile } from "@netgrid/shared";
 
 export const ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION =
   "netgrid-account-match-start-preferences-v1" as const;
@@ -16,11 +16,7 @@ export type AccountMatchStartPreferences = {
   humanAiSideSelection: "runner" | "corp" | "random";
   matchFormat: "rules_match" | "two_game_side_swap" | "fixed_pairing_repeat";
   seriesGamesPlanned: 2 | 3 | 4 | 5 | 6;
-  matchCardPool:
-    | "originalset"
-    | "originalset_classic"
-    | "originalset_proteus"
-    | "originalset_classic_proteus";
+  matchCardPool: ApiMatchCardPool;
   traceRulesProfile?: TraceRulesProfile;
   runnerDifficulty: "easy" | "normal" | "hard";
   corpDifficulty: "easy" | "normal" | "hard";

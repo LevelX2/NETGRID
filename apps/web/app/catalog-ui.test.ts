@@ -53,14 +53,47 @@ const noTypes: CatalogTypeFilterState = {
 };
 
 describe("catalog UI filtering", () => {
+  it("shows Maintenance Window as an independent normal set", () => {
+    const cards = [
+      { catalogCardId: 213, setId: "originalset-v1" },
+      { catalogCardId: 45, setId: "classic" },
+      { catalogCardId: 105, setId: "proteus" },
+      { catalogCardId: 622, setId: "maintenance-window" },
+    ];
+    const selection = {
+      original: false,
+      classic: false,
+      proteus: false,
+      "maintenance-window": true,
+    };
+    expect(
+      filterCatalogCardsByProductSets(cards, selection).map(
+        (card) => card.catalogCardId,
+      ),
+    ).toEqual([622]);
+    expect(
+      filterCatalogCardsByProductSets(cards, {
+        ...selection,
+        "maintenance-window": false,
+      }),
+    ).toEqual([]);
+    expect(summarizeCatalogProductSets(cards)["maintenance-window"]).toBe(1);
+    expect(
+      catalogSetDetailLabel({
+        setId: "maintenance-window",
+        collectorNumber: "C06",
+      }),
+    ).toBe("Wartungsfenster #C06");
+  });
   it("does not select a card when status results are excluded by the active type filters", () => {
     const cards = [
       { catalogCardId: 9155, type: "event", subtypes: [] },
       { catalogCardId: 9156, type: "ice", subtypes: [] },
     ];
 
-    expect(nextCatalogSelection(null, filterCatalogCardsByType(cards, noTypes)))
-      .toBeNull();
+    expect(
+      nextCatalogSelection(null, filterCatalogCardsByType(cards, noTypes)),
+    ).toBeNull();
   });
 
   it("keeps or picks only cards visible through type filters", () => {
@@ -73,8 +106,9 @@ describe("catalog UI filtering", () => {
     const visibleIce = filterCatalogCardsByType(cards, onlyIce);
     expect(nextCatalogSelection(9155, visibleIce)).toBe(9156);
     expect(nextCatalogSelection(9156, visibleIce)).toBe(9156);
-    expect(nextCatalogSelection(null, filterCatalogCardsByType(cards, allTypes)))
-      .toBe(9155);
+    expect(
+      nextCatalogSelection(null, filterCatalogCardsByType(cards, allTypes)),
+    ).toBe(9155);
   });
 
   it("separates original cards from local test cards in the deck editor source filter", () => {
@@ -174,6 +208,7 @@ describe("catalog UI filtering", () => {
         original: true,
         classic: false,
         proteus: false,
+        "maintenance-window": false,
       }).map((card) => card.catalogCardId),
     ).toEqual([9187]);
     expect(
@@ -181,6 +216,7 @@ describe("catalog UI filtering", () => {
         original: true,
         classic: true,
         proteus: false,
+        "maintenance-window": false,
       }).map((card) => card.catalogCardId),
     ).toEqual([9187, 9186]);
     expect(
@@ -188,6 +224,7 @@ describe("catalog UI filtering", () => {
         original: true,
         classic: true,
         proteus: true,
+        "maintenance-window": false,
       }).map((card) => card.catalogCardId),
     ).toEqual([9187, 9186, 9188]);
     expect(
@@ -195,12 +232,14 @@ describe("catalog UI filtering", () => {
         original: false,
         classic: false,
         proteus: true,
+        "maintenance-window": false,
       }).map((card) => card.catalogCardId),
     ).toEqual([9188]);
     expect(summarizeCatalogProductSets(cards)).toEqual({
       original: 1,
       classic: 1,
       proteus: 1,
+      "maintenance-window": 0,
       unsupported: 2,
     });
   });

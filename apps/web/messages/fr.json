@@ -517,7 +517,11 @@
         "originalset": "Ensemble original",
         "originalset_classic": "Ensemble d'origine + Classic",
         "originalset_proteus": "Ensemble d'origine + Proteus",
-        "originalset_classic_proteus": "Ensemble d'origine + Classic + Proteus"
+        "originalset_classic_proteus": "Ensemble d'origine + Classic + Proteus",
+        "originalset_maintenance_window": "Ensemble d'origine + Maintenance Window",
+        "originalset_classic_maintenance_window": "Ensemble d'origine + Classic + Maintenance Window",
+        "originalset_proteus_maintenance_window": "Ensemble d'origine + Proteus + Maintenance Window",
+        "originalset_classic_proteus_maintenance_window": "Ensemble d'origine + Classic + Proteus + Maintenance Window"
       },
       "host": "Hôte",
       "participantA": "Participant A",
@@ -835,7 +839,11 @@
           "originalset": "Pool de cartes : jeu original uniquement",
           "originalset_classic": "Pool de cartes : jeu d'origine et Classic",
           "originalset_proteus": "Pool de cartes : jeu d'origine et Proteus",
-          "originalset_classic_proteus": "Pool de cartes : jeu d'origine & Classic & Proteus"
+          "originalset_classic_proteus": "Pool de cartes : jeu d'origine & Classic & Proteus",
+          "originalset_maintenance_window": "Pool de cartes : jeu d'origine & Maintenance Window",
+          "originalset_classic_maintenance_window": "Pool de cartes : jeu d'origine & Classic & Maintenance Window",
+          "originalset_proteus_maintenance_window": "Pool de cartes : jeu d'origine & Proteus & Maintenance Window",
+          "originalset_classic_proteus_maintenance_window": "Pool de cartes : jeu d'origine & Classic & Proteus & Maintenance Window"
         },
         "testSetup": "Testez la configuration avec les deux paires de platines",
         "joinerDecks": "Le participant B choisit les decks lors de son adhésion",
@@ -1282,7 +1290,8 @@
       "includeAddon": "Afficher le jeu",
       "withoutOriginal": "Sans jeu Original",
       "withoutClassic": "Sans Classic",
-      "withoutProteus": "Sans Proteus"
+      "withoutProteus": "Sans Proteus",
+      "withoutMaintenanceWindow": "Sans Maintenance Window"
     },
     "side": "Côté",
     "all": "Tout",
