@@ -1,4 +1,3 @@
-import "../../../../../tests/cards/hot-plug-bay/adapter";
 import { buildMatchPlayerOffer } from "../../game/player-offer";
 import { payMaintenanceEntryCost } from "../../game/state/maintenance-state";
 import {

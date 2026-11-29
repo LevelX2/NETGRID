@@ -1,4 +1,3 @@
-import "../../../../../tests/cards/hot-plug-bay/adapter";
 import {
   apply,
   moveRunnerCardCopyToGrip,
