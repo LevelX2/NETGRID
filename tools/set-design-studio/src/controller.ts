@@ -110,7 +110,7 @@ export class StudioController {
           (task.workflow?.kind === "review" ||
             task.workflow?.kind === "final_review") &&
           task.workflow.targetIds.length === 0) ||
-          (task.roleId === "balance-reviewer" &&
+          (["balance-reviewer", "rules-editor"].includes(task.roleId) &&
             task.workflow?.kind === "review" &&
             task.workflow.targetIds.length === 1 &&
             task.workflow.targetIds[0] === "set-rules")

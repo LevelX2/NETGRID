@@ -283,10 +283,11 @@ Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
 vollständige 60-Karten-Prüfung mit `max` am bisherigen einheitlichen
 15-Minuten-Fenster abbrach. Ihre fachlichen Prüfpflichten bleiben gleich.
 Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Kartenziele) sowie
-die Balanceprüfung des gemeinsamen Vertrags (`balance-reviewer`, `review`,
-genau das Ziel `set-rules`) erhalten ein begrenztes Fenster von 45 Minuten.
+die Balance- und Regelprüfung des gemeinsamen Vertrags (`balance-reviewer`
+oder `rules-editor`, `review`, genau das Ziel `set-rules`) erhalten ein
+begrenztes Fenster von 45 Minuten.
 Alle anderen Einzelaufträge behalten 15 Minuten, auch normale
-Karten-Balanceprüfungen sowie die Regel- und Sprachprüfung des Vertrags.
+Karten-Balance- und Regelprüfungen sowie die Sprachprüfung des Vertrags.
 Die Rollenprofile und deren bereits angenommene Fachleistungen bleiben dabei unverändert.
 Das Fenster umfasst auch technische Wiedereinreichungen desselben
 Claims. Ein Ablauf erzeugt weiterhin `TASK_TIMEOUT`, erhält Originale und

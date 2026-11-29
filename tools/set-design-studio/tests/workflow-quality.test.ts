@@ -2790,11 +2790,16 @@ test("Kartenreview-Leseprojektion erhält unabhängige Regelpässe über den nor
   );
 });
 
-for (const targetKind of ["set-rules", "card"] as const)
+for (const [reviewRole, targetKind] of [
+  ["balance-reviewer", "set-rules"],
+  ["balance-reviewer", "card"],
+  ["rules-editor", "set-rules"],
+  ["rules-editor", "card"],
+] as const)
   test(
     targetKind === "set-rules"
-      ? "Nur der echte gemeinsame Vertrags-Balancereview überlebt 15 Minuten und endet nach 45 mit Originalbeleg"
-      : "Der normale Karten-Balancereview behält mit seinen Kollegen die 15-Minuten-Grenze",
+      ? `Der echte gemeinsame Vertragsreview ${reviewRole} überlebt 15 Minuten und endet nach 45 mit Originalbeleg`
+      : `Der normale Kartenreview ${reviewRole} behält mit seinen Kollegen die 15-Minuten-Grenze`,
     async (t) => {
       const { store } = fixture(t);
       const team = new FakeTeam();
@@ -2864,7 +2869,7 @@ for (const targetKind of ["set-rules", "card"] as const)
         const state = store.snapshot();
         return state.tasks.find(
           (task) =>
-            task.roleId === "balance-reviewer" &&
+            task.roleId === reviewRole &&
             task.status === "queued" &&
             task.workflow?.targetIds.some((id) =>
               targetKind === "set-rules"
@@ -2946,11 +2951,11 @@ for (const targetKind of ["set-rules", "card"] as const)
           assert.equal(entry.input.project!.taskKind, "review");
         }
         const balance = entries.find(
-          (entry) => entry.input.role === "balance-reviewer",
+          (entry) => entry.input.role === reviewRole,
         )!;
         t.mock.timers.tick(15 * 60000);
         await flush(
-          () => controller.active.size === (targetKind === "set-rules" ? 1 : 0),
+          () => controller.active.size === (targetKind === "set-rules" ? 2 : 0),
         );
         assert.equal(balance.signal.aborted, targetKind === "card");
         assert.equal(
@@ -2959,15 +2964,19 @@ for (const targetKind of ["set-rules", "card"] as const)
             .tasks.find((task) => task.id === balance.input.task.id)!.status,
           targetKind === "set-rules" ? "running" : "failed",
         );
-        for (const entry of entries.filter((entry) => entry !== balance)) {
-          assert.equal(entry.signal.aborted, true);
-          assert.equal(
-            store
-              .snapshot()
-              .tasks.find((task) => task.id === entry.input.task.id)!.error!
-              .code,
-            "TASK_TIMEOUT",
-          );
+        for (const entry of entries) {
+          const longContractReview =
+            targetKind === "set-rules" &&
+            ["balance-reviewer", "rules-editor"].includes(entry.input.role);
+          assert.equal(entry.signal.aborted, !longContractReview);
+          if (!longContractReview)
+            assert.equal(
+              store
+                .snapshot()
+                .tasks.find((task) => task.id === entry.input.task.id)!.error!
+                .code,
+              "TASK_TIMEOUT",
+            );
         }
         if (targetKind === "set-rules") {
           t.mock.timers.tick(30 * 60000 - 1);
