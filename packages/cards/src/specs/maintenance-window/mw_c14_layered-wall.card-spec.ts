@@ -1,0 +1,106 @@
+import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+
+export const cardSpec = {
+  schemaVersion: "card-spec-v1",
+  identity: {
+    cardDefinitionId: cardDefinitionId(655),
+    title: "Layered Wall",
+    side: "corp",
+    cardType: "ice",
+  },
+  text: {
+    schemaVersion: "canonical-card-text-v1",
+    rulesText:
+      "Layered Wall has +1 strength for each other piece of ice installed outside it on the same data fort.\n\n→ End the run.\n\n→ End the run.",
+    localizations: {
+      de: {
+        title: "Schichtwall",
+        rulesText:
+          "Schichtwall hat +1 Stärke für jedes andere ICE, das auf demselben Datenfort außerhalb von Schichtwall installiert ist.\n\n→ Beende den Run.\n\n→ Beende den Run.",
+      },
+    },
+  },
+  rules: {
+    schemaVersion: "card-rules-v1",
+    references: [
+      {
+        source: "card_text",
+        reference: "card:mw-c14",
+        note: "Studio revision f8dafc9e-4d74-4375-ae82-7acde2e02ad6",
+      },
+      {
+        source: "project_ruling",
+        reference:
+          "studio:card:mw-c14:481fff2fce9bfd94497284757494401ae91475b4189bf72ee20cddb8bd3999ac",
+      },
+    ],
+  },
+  engine: {
+    schemaVersion: "card-mechanical-spec-v1",
+    characteristics: {
+      faction: "neutral_demo",
+      subtypes: ["wall"],
+      numeric: {
+        installCost: null,
+        memoryCost: null,
+        rezCost: 6,
+        trashCost: null,
+        advancementRequirement: null,
+        agendaPoints: null,
+      },
+      playCost: null,
+      strength: { kind: "fixed", value: 2 },
+    },
+    modifiers: [
+      {
+        kind: "ice_strength",
+        operation: "increase",
+        amount: 1,
+        activeWhile: "rezzed",
+        sourceZone: "corp_installed",
+        visibility: "public",
+        appliesTo: { side: "corp", cardType: "ice", sourceCardOnly: true },
+        repeat: {
+          kind: "for_each_installed_ice",
+          scope: "outside_source_same_server",
+          excludeSource: true,
+        },
+      },
+    ],
+    printedSubroutines: [
+      {
+        capabilityKey: capabilityKey("printed_subroutines_end_the_run"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "end_the_run",
+      },
+      {
+        capabilityKey: capabilityKey("printed_subroutines_end_the_run_a"),
+        addressability: ["plan", "action", "quote", "debug"],
+        kind: "end_the_run",
+      },
+    ],
+  },
+  planningAnnotations: {
+    schemaVersion: "card-planning-annotations-v1",
+    card: [
+      { kind: "plan_role", role: "protect_hq" },
+      { kind: "plan_role", role: "protect_rnd" },
+      {
+        kind: "tactic_interpretation",
+        signal: "corp.remote_protection",
+        use: "corp.remote_protection",
+      },
+    ],
+    capabilities: [],
+  },
+  printings: [
+    {
+      schemaVersion: "printing-spec-v1",
+      printingId: "maintenance_window_mw-c14",
+      setId: "maintenance-window",
+      collectorNumber: "MW-C14",
+      rarity: "rare",
+    },
+  ],
+  publication: { schemaVersion: "card-publication-v1", status: "active" },
+} satisfies CardSpec;

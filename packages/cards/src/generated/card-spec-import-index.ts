@@ -649,6 +649,8 @@ import { cardSpec as cardSpec644 } from "../specs/maintenance-window/mw_r19_rig-
 import { cardSpec as cardSpec645 } from "../specs/maintenance-window/mw_c05_generational-project.card-spec";
 import { cardSpec as cardSpec646 } from "../specs/maintenance-window/mw_c25_work-order.card-spec";
 import { cardSpec as cardSpec647 } from "../specs/maintenance-window/mw_c23_switchyard.card-spec";
+import { cardSpec as cardSpec648 } from "../specs/maintenance-window/mw_c13_monitor-lizard.card-spec";
+import { cardSpec as cardSpec649 } from "../specs/maintenance-window/mw_c14_layered-wall.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1305,6 +1307,8 @@ export const GENERATED_CARD_SPECS = [
   cardSpec645,
   cardSpec646,
   cardSpec647,
+  cardSpec648,
+  cardSpec649,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4537,6 +4541,16 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 652,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c23_switchyard.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 654,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c13_monitor-lizard.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 655,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_c14_layered-wall.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

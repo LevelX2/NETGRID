@@ -758,4 +758,8 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [648, "scored_agenda_optional_draw_on_score"],
   [649, "abilities_on_play_rez_ice_with_credit_reduction"],
   [652, "move_rezzed_other_fort_ice_after_last_ice"],
+  [654, "printed_subroutines_end_the_run"],
+  [654, "printed_subroutines_runner_lose_credits"],
+  [655, "printed_subroutines_end_the_run"],
+  [655, "printed_subroutines_end_the_run_a"],
 ];

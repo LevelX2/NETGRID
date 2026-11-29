@@ -13,6 +13,14 @@ konkreten Karten-IDs.
 Imports dürfen ihn weiter verwenden; neue Verträge werden jedoch in der
 passenden Familie definiert.
 
+Öffentliche Eigenboni eines gerezzten installierten ICE können dessen aktuelle
+Position `outermost` oder `only` verlangen. Ein geschlossener
+`for_each_installed_ice`-Repeat zählt ausschließlich die außerhalb der Quelle
+installierten ICE desselben Forts, unabhängig von deren Identität, Rez- oder
+Wartungszustand. Engine-Stärke und Laufzeitquotes lesen dieselbe aktuelle
+Fortreihenfolge. Der Post-Install-Rez-Beweis prüft den Repeat vollständig: Ein
+Rez verändert diese bereits installierten Positionen und Anzahlen nicht.
+
 ## Familien
 
 Getaggtenabhängiger Meat-Schaden aus der bestehenden Scored-Agenda-Domäne
