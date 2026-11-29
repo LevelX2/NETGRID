@@ -40,6 +40,12 @@ Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
 ist nicht erforderlich. Der aktuelle
 Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
 Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
+Bildbestand enthält pro normal implementierter Karte eine vollständige
+deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
+Text. Die bestehende Option „Deutsche Kartenbilder bevorzugen“ wählt die
+Fassung; Browser und Spieloberfläche skalieren das fertige Bild. Das
+gemeinsame Trash-Symbol ist überarbeitet.
+Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
 führt Quellen und fokussierte Prüfungen; die Weiterentwicklung des ungefähr
 60 Karten großen Sets und echte Balancepartien bleiben eigene Arbeit.
