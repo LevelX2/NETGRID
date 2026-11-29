@@ -60,7 +60,7 @@ describe("program-trash chronicle", () => {
   it.each([
     ["de", "Colonel Failure: Subroutine 1 trasht Krash."],
     ["en", "Colonel Failure: Subroutine 1 trashes Krash."],
-    ["fr", "Colonel Failure : Sous-programme 1 envoie Krash à la poubelle."],
+    ["fr", "Colonel Failure : Sous-programme 1 efface Krash."],
   ] as const)(
     "names the public target and subroutine in %s",
     (locale, title) => {
@@ -82,7 +82,7 @@ describe("program-trash chronicle", () => {
 
   it("distinguishes target selection, no trash, and payment", () => {
     expect(items("de", {})[0]?.title).toBe(
-      "Colonel Failure: Subroutine 1 – Programm zum Trashing wählen.",
+      "Colonel Failure: Subroutine 1 – Programm zum Trashen wählen.",
     );
     expect(items("de", { cardsTrashed: 0 })[0]?.title).toBe(
       "Colonel Failure: Subroutine 1 – kein Programm getrasht.",

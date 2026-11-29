@@ -93,6 +93,7 @@ describe("SQLite schema contract", () => {
       for (const table of [
         "account_decks",
         "account_match_start_preferences",
+        "account_ui_preferences",
         "account_reset_tokens",
         "account_invites",
         "account_sessions",

@@ -25,6 +25,7 @@ export {
   type AbilityPayloadDiscriminators,
 } from "./ability-payload";
 export * from "./match-offer-contracts";
+export * from "./account-ui-preferences";
 export {
   isApiMatchCardPool,
   matchCardPoolIncludes,

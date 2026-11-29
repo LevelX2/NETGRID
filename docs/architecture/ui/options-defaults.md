@@ -21,8 +21,8 @@ Für ein neues Browserprofil gelten:
   Hervorhebung aufgedeckter Karten an.
 - KI-Tempo `paced`, private KI-Debuganzeige und KI-Detailinformationen aus.
 
-Initialisierung und Persistenz liegen in `apps/web/app/page.tsx` und den
-Karten-Einstellungshooks. Gemeinsame Darstellungsdefaults liegen in
+Initialisierung und lokale Persistenz liegen in `apps/web/app/page.tsx` und
+den Einstellungshooks. Gemeinsame Darstellungsdefaults liegen in
 `apps/web/features/settings/settings-model.ts`; Replay und Kartenkontexte
 verwenden dieselben Vorgaben. Die Browserwerte werden pro Origin gespeichert.
 
@@ -47,8 +47,21 @@ gespeichert.
 ## Chronik und visuelle Zustandsmarkierungen
 
 Der Chronikknopf im aktiven Spiel schaltet zyklisch zwischen Aus, Breit,
-Mittel und Schmal. Anfangszustand ist Breit; die Auswahl gilt für die laufende
-Seiteninstanz. Auf Desktopbreiten über 1180 Pixel sind die Chronikspalten
+Mittel und Schmal und steuert die gemeinsame Seitenleiste für Kartenvorschau
+und Spielchronik. Ohne gültige gespeicherte Auswahl ist der Anfangszustand
+Breit. Bei angemeldeten Spielern wird die zuletzt gewählte Breite einschließlich
+Aus im Spielerprofil gespeichert und über `GET`/`PUT /api/account/ui-preferences`
+geladen beziehungsweise geändert. Sie gilt damit auch auf anderen Geräten.
+Ohne Anmeldung bleibt die Auswahl unter `netgrid.chronicleWidth.v1` pro
+Browser-Origin gespeichert. Anmeldung, Profilwechsel und Abmeldung laden die
+jeweils zugehörige Auswahl; Gastwerte werden nicht in ein Profil übertragen.
+Das Laden schreibt keine Vorgabe zurück. Während des Ladens und Speicherns ist
+der Breitenknopf gesperrt; ein Ladefehler bleibt sichtbar und verlangt ein
+Neuladen, ein Speicherfehler erhält die zuletzt bestätigte Breite. Verspätete
+Antworten einer vorherigen Profilbindung verändern die aktuelle Anzeige nicht.
+Die Profilpräferenz liegt in `account_ui_preferences` der Kontodatenbank,
+gehört zum Kontoexport und wird beim Löschen des Kontos entfernt.
+Auf Desktopbreiten über 1180 Pixel sind die Chronikspalten
 360, 300 beziehungsweise 240 Pixel breit. Darunter bleibt der bestehende
 vertikale Aufbau erhalten. Der Tooltip benennt aktuellen und nächsten Zustand.
 

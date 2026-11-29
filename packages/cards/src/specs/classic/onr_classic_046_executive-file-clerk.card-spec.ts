@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "[2],[T]: Look at all cards stored in HQ. Hidden resources are installed face down, but are put into the trash face up.",
+      "[2],[T]: Look at all cards stored in HQ. Hidden resources are installed face down, but are put into the heap face up.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("trash_source_look_at_hq"),

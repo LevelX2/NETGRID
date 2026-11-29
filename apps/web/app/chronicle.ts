@@ -1477,7 +1477,7 @@ export function formatChronicleEvent(
         chips.push(
           "Smith's Pawnshop",
           `+${gainedCredits} ${creditLabel(gainedCredits)}`,
-          "Trash",
+          "Trashen",
         );
         break;
       }
@@ -2376,7 +2376,7 @@ export function formatChronicleEvent(
             subject,
             `entschieden, ${targetTitle ? `${targetTitle} als ${targetIceLabel}` : targetIceLabel} zu trashen`,
           );
-          chips.push("Forged Activation Orders", "Trash", targetIceLabel);
+          chips.push("Forged Activation Orders", "Trashen", targetIceLabel);
           break;
         }
         title = phrase(
@@ -2420,7 +2420,7 @@ export function formatChronicleEvent(
           targetDefinitionId ?? cardDefinitionId ?? sourceDefinitionId;
         chips.push(
           "Core Command",
-          "Trash",
+          "Trashen",
           `${rezCostPaid} ${creditLabel(rezCostPaid)}`,
           ...(targetServerLabel ? [targetServerLabel] : []),
         );
@@ -4286,7 +4286,7 @@ export function formatChronicleEvent(
           source,
           temporaryIce,
           "ICE passiert",
-          "Trash",
+          "Trashen",
           "Run läuft weiter",
         );
         break;
@@ -4858,15 +4858,15 @@ export function formatChronicleEvent(
       {
         const freeTrashSource = freeAccessTrashSourceLabel(payload);
         if (freeTrashSource) {
-          description = `${freeTrashSource} erlaubt diesen kostenlosen Trash auch für Karten, die normalerweise nicht getrasht werden können.`;
+          description = `${freeTrashSource} erlaubt dieses kostenlose Trashen auch für Karten, die normalerweise nicht getrasht werden können.`;
           chips.push(
-            "Trash",
+            "Trashen",
             ...(serverLabel ? [serverLabel] : []),
             freeTrashSource,
             "Kostenlos",
           );
         } else {
-          chips.push("Trash", ...(serverLabel ? [serverLabel] : []));
+          chips.push("Trashen", ...(serverLabel ? [serverLabel] : []));
         }
       }
       break;
@@ -4874,7 +4874,7 @@ export function formatChronicleEvent(
       category = "danger";
       importance = "important";
       title = phrase(subject, `${cardTitle ?? "eine Resource"} getrasht`);
-      chips.push("Resource", "Trash");
+      chips.push("Resource", "Trashen");
       break;
     case "decline_trash":
       category = "run";
@@ -6911,7 +6911,7 @@ function formatChronicleEffect(
         ...(dieRoll !== undefined ? [`Wurf ${dieRoll}`] : []),
         "Extra-Aktion",
         "Dauerhaft",
-        "Trash",
+        "Trashen",
       );
     } else if (outcomeDamageType !== undefined) {
       title = `${source}${rollText}: ${suffersDamage} ${amount || 1} ${displayDamageType}`;
@@ -7048,7 +7048,7 @@ function formatChronicleEffect(
           ? `${cardTitle ?? "Eine vorhandene Region"} wurde${through} ins Archiv gelegt`
           : `${cardTitle ?? "Eine Karte"} wurde${through} getrasht`;
       chips.push(
-        "Trash",
+        "Trashen",
         effect.reason === "region_limit" ? "Region" : "Automatisch",
       );
       break;
@@ -8213,18 +8213,10 @@ function mergedCardResolverEventEffect(
     effects.map((effect) => sideValue(effect.side)).filter(Boolean),
   );
   const includeSideForGainCredits = effectSides.size > 1;
-  const drawEffectCount = effects.filter(
-    (effect) => effect.kind === "draw_cards",
-  ).length;
-  const requestedDrawCount =
-    drawEffectCount === 1
-      ? numberValue(event.publicPayload.drawCardsAmount)
-      : undefined;
   const parts = effects
     .map((effect) =>
       cardResolverPlayEffectPart(effect, {
         includeSideForGainCredits,
-        ...(requestedDrawCount !== undefined ? { requestedDrawCount } : {}),
       }),
     )
     .filter((part): part is EffectSummary => Boolean(part));
@@ -8253,13 +8245,9 @@ function cardResolverPlayEffectPart(
   effect: PublicResolvedGameEffect,
   options: {
     includeSideForGainCredits?: boolean;
-    requestedDrawCount?: number;
   } = {},
 ): EffectSummary | undefined {
-  const amount =
-    effect.kind === "draw_cards" && options.requestedDrawCount !== undefined
-      ? Math.max(numberValue(effect.amount) ?? 0, options.requestedDrawCount)
-      : (numberValue(effect.amount) ?? 0);
+  const amount = numberValue(effect.amount) ?? 0;
   if (effect.kind === "draw_cards")
     return {
       category: "card",
@@ -9568,7 +9556,7 @@ function runnerHardwareDeckReplacementChips(
   );
   return [
     "Deck-Einzigartigkeit",
-    "Trash",
+    "Trashen",
     ...(titles.length > 0
       ? [`${titles.length} Deck${titles.length === 1 ? "" : "s"}`]
       : []),

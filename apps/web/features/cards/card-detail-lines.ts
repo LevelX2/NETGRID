@@ -36,7 +36,7 @@ export function cardDetailLines(
     translatedValueLabel(translate, "install", "Install", card.installCost),
     translatedValueLabel(translate, "memory", "MU", card.memoryCost),
     translatedValueLabel(translate, "rez", "Rez", card.rezCost),
-    translatedValueLabel(translate, "trash", "Trash", card.trashCost),
+    translatedValueLabel(translate, "trash", "Trashkosten", card.trashCost),
     translate && card.advancementRequirement !== undefined
       ? translate("detail.required", { count: card.advancementRequirement })
       : neededDevelopmentLabel(card.advancementRequirement),

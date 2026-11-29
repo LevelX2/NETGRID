@@ -107,6 +107,11 @@ import {
   SqliteAccountMatchStartPreferenceStorage,
 } from "./account-match-start-preferences";
 import {
+  AccountUiPreferenceService,
+  AccountUiPreferencesError,
+  SqliteAccountUiPreferenceStorage,
+} from "./account-ui-preferences";
+import {
   ACCOUNT_SESSION_COOKIE_NAME,
   ACCOUNT_SESSION_MAX_AGE_DAYS,
   SqliteAccountStorage,
@@ -224,6 +229,7 @@ export type NetgridServerOptions = {
   accountAuth?: AccountAuthService;
   accountDecks?: AccountDeckService;
   accountMatchStartPreferences?: AccountMatchStartPreferenceService;
+  accountUiPreferences?: AccountUiPreferenceService;
   accountStatistics?: AccountMatchStatisticsService;
   cardImageMaintenance?: CardImageMaintenanceService;
 };
@@ -900,6 +906,7 @@ export function createNetgridHttpServer(
   const accountAuth = options.accountAuth;
   const accountDecks = options.accountDecks;
   const accountMatchStartPreferences = options.accountMatchStartPreferences;
+  const accountUiPreferences = options.accountUiPreferences;
   const accountStatistics = options.accountStatistics;
   const cardImageMaintenance =
     options.cardImageMaintenance ?? new CardImageMaintenanceService();
@@ -973,6 +980,7 @@ export function createNetgridHttpServer(
       accountAuth,
       accountDecks,
       accountMatchStartPreferences,
+      accountUiPreferences,
       accountStatistics,
       cardImageMaintenance,
       request,
@@ -1006,6 +1014,7 @@ export function createNetgridHttpServer(
               removeAccountStatisticsObserver?.();
               accountDecks?.close();
               accountMatchStartPreferences?.close();
+              accountUiPreferences?.close();
               accountStatistics?.close();
               accountAuth?.close();
               activeService.closeStorage();
@@ -1025,6 +1034,7 @@ export async function startNetgridServer(
     accountAuth?: AccountAuthService;
     accountDecks?: AccountDeckService;
     accountMatchStartPreferences?: AccountMatchStartPreferenceService;
+    accountUiPreferences?: AccountUiPreferenceService;
     accountStatistics?: AccountMatchStatisticsService;
   } = {},
 ): Promise<NetgridServerHandle & { url: string; bindUrl: string }> {
@@ -1044,6 +1054,8 @@ export async function startNetgridServer(
     accountMatchStartPreferences:
       options.accountMatchStartPreferences ??
       createConfiguredAccountMatchStartPreferences(undefined, accountDecks),
+    accountUiPreferences:
+      options.accountUiPreferences ?? createConfiguredAccountUiPreferences(),
     accountStatistics:
       options.accountStatistics ?? createConfiguredAccountStatistics(),
   });
@@ -1110,6 +1122,17 @@ export function createConfiguredAccountMatchStartPreferences(
   );
 }
 
+export function createConfiguredAccountUiPreferences(
+  env: NodeJS.ProcessEnv = process.env,
+): AccountUiPreferenceService {
+  return new AccountUiPreferenceService(
+    new SqliteAccountUiPreferenceStorage({
+      dbPath: resolveConfiguredAccountSqlitePath(env),
+      backupDir: resolveConfiguredStorageBackupDir(env),
+    }),
+  );
+}
+
 function startMaintenanceCleanupTimer(
   service: MultiplayerService,
   server: Server,
@@ -1143,6 +1166,7 @@ async function routeHttp(
   accountAuth: AccountAuthService | undefined,
   accountDecks: AccountDeckService | undefined,
   accountMatchStartPreferences: AccountMatchStartPreferenceService | undefined,
+  accountUiPreferences: AccountUiPreferenceService | undefined,
   accountStatistics: AccountMatchStatisticsService | undefined,
   cardImageMaintenance: CardImageMaintenanceService,
   request: IncomingMessage,
@@ -2011,6 +2035,60 @@ async function routeHttp(
       return;
     }
 
+    if (
+      url.pathname === "/api/account/ui-preferences" &&
+      request.method === "GET"
+    ) {
+      if (!accountAuth || !accountUiPreferences)
+        return sendJson(response, 503, accountUnavailablePayload());
+      const auth = await ensureAccountAuthenticated(
+        response,
+        request,
+        accountAuth,
+      );
+      if (!auth) return;
+      response.setHeader("cache-control", "no-store");
+      sendJson(
+        response,
+        200,
+        await accountUiPreferences.load(auth.account.accountId),
+      );
+      return;
+    }
+
+    if (
+      url.pathname === "/api/account/ui-preferences" &&
+      request.method === "PUT"
+    ) {
+      if (!accountAuth || !accountUiPreferences)
+        return sendJson(response, 503, accountUnavailablePayload());
+      const auth = await ensureAccountMutationAccess(
+        response,
+        request,
+        deploymentConfig,
+        accountAuth,
+      );
+      if (!auth) return;
+      const body = await readJson(request);
+      try {
+        const saved = await accountUiPreferences.save(
+          auth.account.accountId,
+          body,
+        );
+        response.setHeader("cache-control", "no-store");
+        sendJson(response, 200, saved);
+      } catch (error) {
+        if (!(error instanceof AccountUiPreferencesError)) throw error;
+        sendJson(response, 400, {
+          error: {
+            code: error.code,
+            message: "Die Anzeigeeinstellungen enthalten ungültige Werte.",
+          },
+        });
+      }
+      return;
+    }
+
     if (url.pathname === "/api/account/export" && request.method === "GET") {
       if (!accountAuth || !accountDecks)
         return sendJson(response, 503, accountDecksUnavailablePayload());
@@ -2028,19 +2106,25 @@ async function routeHttp(
       const matchStartPreferences = accountMatchStartPreferences
         ? await accountMatchStartPreferences.load(auth.account.accountId)
         : undefined;
+      const uiPreferences = accountUiPreferences
+        ? await accountUiPreferences.load(auth.account.accountId)
+        : undefined;
       response.setHeader("cache-control", "no-store");
       sendJson(response, 200, {
-        schemaVersion: matchStartPreferences
-          ? statistics
-            ? "netgrid-account-export-v3"
-            : "netgrid-account-export-v2"
-          : statistics
-            ? "netgrid-account-export-v2"
-            : "netgrid-account-export-v1",
+        schemaVersion: uiPreferences
+          ? "netgrid-account-export-v4"
+          : matchStartPreferences
+            ? statistics
+              ? "netgrid-account-export-v3"
+              : "netgrid-account-export-v2"
+            : statistics
+              ? "netgrid-account-export-v2"
+              : "netgrid-account-export-v1",
         exportedAt: new Date().toISOString(),
         account,
         decks: decks.decks.map(accountDeckPublicView),
         ...(statistics ? { statistics } : {}),
+        ...(uiPreferences ? { uiPreferences } : {}),
         ...(matchStartPreferences
           ? { matchStartPreferences: matchStartPreferences.preferences }
           : {}),
@@ -2068,6 +2152,7 @@ async function routeHttp(
         return sendJson(response, 401, accountInvalidCredentialsPayload());
       await accountDecks.deleteAll(auth.account.accountId);
       await accountMatchStartPreferences?.delete(auth.account.accountId);
+      await accountUiPreferences?.delete(auth.account.accountId);
       await accountStatistics?.deleteAccountData(auth.account.accountId);
       response.setHeader(
         "set-cookie",
