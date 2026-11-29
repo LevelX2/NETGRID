@@ -39,7 +39,7 @@ describe("card image client service", () => {
       expect(localCardImageUrl(card.cardId)).toBe(
         `/api/card-images/${card.cardId}?v=${card.en.sha256}`,
       );
-      expect(localCardImageUrl(card.cardId, { preferGerman: true })).toBe(
+      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
         `/api/card-images/${card.cardId}?skin=de&v=${card.de.sha256}`,
       );
       expect(fullCardImageAsset(card.cardId, "de")).toEqual({
@@ -72,13 +72,44 @@ describe("card image client service", () => {
     expect(localCardImageUrl(-1)).toBeUndefined();
   });
 
+  it("uses English when the requested German or French edition is absent", () => {
+    for (const language of ["de", "fr"] as const) {
+      expect(localCardImageUrl(213, { language })).toBe(localCardImageUrl(213));
+    }
+    expect(localCardImageUrl(650, { language: "fr" })).toBe(
+      localCardImageUrl(650),
+    );
+  });
+
+  it("supports a registered French full face with its own language and hash", () => {
+    const card = maintenanceWindowCardImageData
+      .cards[0]! as (typeof maintenanceWindowCardImageData.cards)[number] & {
+      fr?: { file: string; sha256: string };
+    };
+    const sha256 = "f".repeat(64);
+    try {
+      card.fr = {
+        file: `generated-maintenance-window/${card.printingId}-fr-${sha256.slice(0, 16)}.png`,
+        sha256,
+      };
+      expect(localCardImageUrl(card.cardId, { language: "fr" })).toBe(
+        `/api/card-images/${card.cardId}?skin=fr&v=${sha256}`,
+      );
+      expect(fullCardImageAsset(card.cardId, "fr")).toMatchObject({
+        ...card.fr,
+      });
+    } finally {
+      delete card.fr;
+    }
+  });
+
   it("prefers registered German display-only card skins when requested", () => {
     expect(
       localCardImageUrl(400, {
-        preferGerman: true,
+        language: "de",
       }),
     ).toBe("/api/card-images/400?skin=de&v=2026-05-24-localized-de-assets-1");
-    expect(localCardImageUrl(213, { preferGerman: true })).toBe(
+    expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
   });

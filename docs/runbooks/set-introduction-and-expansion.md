@@ -137,9 +137,10 @@ Balanceauftrag. Neue Settitel, Kartennamen und geführte Untertitel sind
 zweisprachig; die Übersetzung alter Sets gehört zu einem eigenen Auftrag.
 
 Für neue Setkarten werden **zwei vollständige Kartenbilder** mit Illustration,
-Typframe und jeweiligem Regeltext erzeugt. Die bestehende Einstellung
-`preferGermanCardImages` wählt die deutsche oder englische Fassung; ein
-zusätzlicher Set-Schalter ist nicht nötig. Bereits vollständig gerenderte
+Typframe und jeweiligem Regeltext erzeugt. `cardLanguage` wählt die Fassung
+der Karten, die getrennte Tooltip-Einstellung `language` die Tooltip-Fassung.
+Beide erlauben Deutsch, Englisch und Französisch und verwenden bei fehlender
+Fassung Englisch; ein zusätzlicher Set-Schalter ist nicht nötig. Bereits vollständig gerenderte
 Karten erhalten keine Demo-Text- oder Kosten-Overlays. Bildfassungen verwenden
 ihren Inhalts-Hash für den Browsercache.
 

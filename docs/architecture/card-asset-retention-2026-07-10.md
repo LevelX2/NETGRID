@@ -15,9 +15,10 @@ Zusätzliche vollständige Setkarten werden für Deutsch und Englisch unter
 `data/card-assets/maintenance-window/cards.images.json` bindet ihre normale
 Printing-ID, Sprache und den SHA256 der jeweiligen PNG-Datei. Der Export läuft
 über `@netgrid/runtime-data/display-assets`; Manifest und diese präzise
-PNG-Pfadfamilie sind als `product_optional` klassifiziert. Die bestehende
-Einstellung „Deutsche Kartenbilder bevorzugen“ wählt die DE-Fassung,
-ansonsten die EN-Fassung. Die URL-Version und der ETag verwenden den
+PNG-Pfadfamilie sind als `product_optional` klassifiziert. Karten- und
+Tooltip-Sprache wählen ihre Fassung unabhängig voneinander und von der
+Oberflächensprache (`de`, `en`, `fr`; fehlende Fassungen verwenden Englisch).
+Die URL-Version und der ETag verwenden den
 jeweiligen Contenthash. Diese Vollkarten enthalten bereits Rahmen, Titel,
 Werte, Text und Symbole; die UI ergänzt keine gedruckten Kartenoverlays und
 keinen zweiten Set-Badge. Tatsächliche Spielzustände bleiben die bestehenden

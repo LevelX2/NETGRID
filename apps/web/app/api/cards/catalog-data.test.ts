@@ -198,17 +198,41 @@ const EXPECTED_PROTEUS_VISIBLE_BASELINE_CARD_IDS = [
 ] as const;
 
 describe("catalog API filters", () => {
-  it.each([false, true])("serves a compact presentation index with test cards enabled=%s", (testCards) => {
-    process.env.NETGRID_ENABLE_TEST_CARDS = String(testCards);
-    const response = catalogPresentationResponse();
-    expect(response.status).toBe(200);
-    const { cards } = response.body as CatalogCardList<CatalogPresentationCard>;
-    const { snapshot } = createCatalogRuntime();
-    expect(cards).toEqual(snapshot.cards.map(({ catalogCardId, title, type, setId }) => ({
-      catalogCardId, title, type, setId,
-    })));
-    expect(cards.some((card) => card.setId === "testset")).toBe(testCards);
-  });
+  it.each([false, true])(
+    "serves a compact presentation index with test cards enabled=%s",
+    (testCards) => {
+      process.env.NETGRID_ENABLE_TEST_CARDS = String(testCards);
+      const response = catalogPresentationResponse();
+      expect(response.status).toBe(200);
+      const { cards } =
+        response.body as CatalogCardList<CatalogPresentationCard>;
+      const { snapshot } = createCatalogRuntime();
+      expect(cards).toEqual(
+        snapshot.cards.map(
+          ({ catalogCardId, title, type, setId, localizations }) => ({
+            catalogCardId,
+            title,
+            type,
+            setId,
+            ...(localizations ? { localizations } : {}),
+          }),
+        ),
+      );
+      expect(cards.some((card) => card.setId === "testset")).toBe(testCards);
+      expect(
+        cards.find((card) => card.catalogCardId === 650)?.localizations?.de,
+      ).toMatchObject({
+        title: "Wechselschacht",
+      });
+      for (const card of cards) {
+        expect(card).not.toHaveProperty("engine");
+        expect(card).not.toHaveProperty("planningAnnotations");
+        for (const text of Object.values(card.localizations ?? {})) {
+          expect(Object.keys(text).sort()).toEqual(["rulesText", "title"]);
+        }
+      }
+    },
+  );
 
   it("provides deck card text and values in one response with editor eligibility", () => {
     const response = catalogDeckCardsResponse();

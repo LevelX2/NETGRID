@@ -103,7 +103,7 @@ describe("card image lookup", () => {
     ).resolves.toBeNull();
   });
 
-  it("resolves a personal variant before localized and generated images after restart", async () => {
+  it("uses personal English images after restart and honors an available German edition", async () => {
     const root = await temporaryRoot();
     const writer = new CardImageStore({ root });
     const asset = await writer.putAssetVariants({
@@ -123,7 +123,7 @@ describe("card image lookup", () => {
 
     const image = await lookupCardImage(
       "400",
-      "http://netgrid.local/api/card-images/400?skin=de&variant=preview&collectionRevision=1",
+      "http://netgrid.local/api/card-images/400?variant=preview&collectionRevision=1",
       { personalStore: new CardImageStore({ root }) },
     );
 
@@ -134,6 +134,36 @@ describe("card image lookup", () => {
       contentHash: asset.variants.preview?.blobHash,
       variant: "preview",
       collectionRevision: 1,
+      versioned: true,
+    });
+    await expect(
+      lookupCardImage(
+        "400",
+        "http://netgrid.local/api/card-images/400?skin=de&variant=preview&collectionRevision=1",
+        { personalStore: new CardImageStore({ root }) },
+      ),
+    ).resolves.toMatchObject({ kind: "localized_de" });
+    await expect(
+      lookupCardImage(
+        "400",
+        "http://netgrid.local/api/card-images/400?skin=fr&variant=preview&collectionRevision=1",
+        { personalStore: new CardImageStore({ root }) },
+      ),
+    ).resolves.toMatchObject({ kind: "personal", collectionRevision: 1 });
+  });
+
+  it("uses the English full face when a French image is unavailable", async () => {
+    const personalStore = new CardImageStore({ root: await temporaryRoot() });
+    const asset = fullCardImageAsset(650, "en")!;
+    await expect(
+      lookupCardImage(
+        "650",
+        `http://netgrid.local/api/card-images/650?skin=fr&v=${asset.sha256}`,
+        { personalStore },
+      ),
+    ).resolves.toMatchObject({
+      relativePath: asset.file,
+      contentHash: asset.sha256,
       versioned: true,
     });
   });

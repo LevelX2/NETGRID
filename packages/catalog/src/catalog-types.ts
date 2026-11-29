@@ -72,6 +72,9 @@ export type CatalogCard = {
   setName: string;
   collectorNumber: string;
   text: string;
+  localizations?: Partial<
+    Record<"de" | "en" | "fr", { title: string; rulesText: string }>
+  >;
   displayOnlyText: boolean;
   rarity?: CatalogRarity;
   numeric: CatalogNumericFields;

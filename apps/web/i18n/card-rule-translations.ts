@@ -58,19 +58,26 @@ function translatedRulesText(
   return CARD_RULE_TRANSLATION_CATALOGS[locale][definitionId];
 }
 
-export function tooltipCardRulesText({
+export type CardTextLocalizations = Partial<
+  Record<AppLocale, { title: string; rulesText: string }>
+>;
+
+export function cardRulesText({
   definitionId,
   englishRulesText,
   locale,
-  translateToSelectedLanguage,
+  localizations,
 }: {
   definitionId: CardDefinitionId | null | undefined;
   englishRulesText: string;
   locale: unknown;
-  translateToSelectedLanguage: boolean;
+  localizations?: CardTextLocalizations | undefined;
 }): string {
-  if (!translateToSelectedLanguage) return englishRulesText;
   const selectedLocale: AppLocale = isAppLocale(locale) ? locale : "en";
   if (selectedLocale === "en" || !definitionId) return englishRulesText;
-  return translatedRulesText(definitionId, selectedLocale) ?? englishRulesText;
+  return (
+    localizations?.[selectedLocale]?.rulesText ??
+    translatedRulesText(definitionId, selectedLocale) ??
+    englishRulesText
+  );
 }

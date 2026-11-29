@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   CARD_RULE_TRANSLATION_SET_CATALOGS,
   cardRuleTranslationCoverage,
-  tooltipCardRulesText,
+  cardRulesText,
 } from "./card-rule-translations";
 import { cardRuleTranslationIssues } from "./card-rule-translation-validation";
 
@@ -50,11 +50,10 @@ describe("card rule translation catalogs", () => {
       ["fr", "Choisissez une glace non rezzée."],
     ]) {
       expect(
-        tooltipCardRulesText({
+        cardRulesText({
           definitionId,
           englishRulesText: card.text,
           locale,
-          translateToSelectedLanguage: true,
         }),
       ).toContain(expectedText);
     }

@@ -91,7 +91,7 @@ export function ReplayBoard({
   } | null>(null);
   const [cardPreviewCollapsed, setCardPreviewCollapsed] = useState(false);
   const cardScaleSettings = useCardScaleSettings();
-  const { preferGermanCardImages } = useCardImagePreference();
+  const { cardLanguage } = useCardImagePreference();
   const handCardScale = Math.max(
     CARD_SCALE_PERCENT_MIN / 100,
     cardScaleSettings.handPercent / 100,
@@ -397,7 +397,7 @@ export function ReplayBoard({
             cardPresentationsById={cardPresentationsById}
             displayMode={cardDisplayMode}
             detailMode={chronicleDetailMode}
-            preferGermanCardImages={preferGermanCardImages}
+            cardLanguage={cardLanguage}
             onFocusCard={focusCard}
           />
           <section className="section replayStatePanel">

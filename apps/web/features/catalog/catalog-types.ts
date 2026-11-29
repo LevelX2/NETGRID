@@ -1,5 +1,6 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import type { Side } from "@netgrid/shared";
+import type { CardTextLocalizations } from "../../i18n/card-rule-translations";
 
 import type { CatalogAiInspector } from "../../app/ai-hint-inspector-ui";
 import type {
@@ -21,6 +22,7 @@ export type CatalogAiHints = {
 export type CatalogCardSummary = {
   catalogCardId: CardDefinitionId;
   title: string;
+  localizations?: CardTextLocalizations;
   side: Side;
   type: string;
   subtypes: string[];
@@ -50,7 +52,7 @@ export type CatalogCardDetail = CatalogCardSummary & {
 
 export type CatalogPresentationCard = Pick<
   CatalogCardSummary,
-  "catalogCardId" | "title" | "type" | "setId"
+  "catalogCardId" | "title" | "type" | "setId" | "localizations"
 >;
 
 export type CatalogDeckCard = Pick<

@@ -407,7 +407,7 @@ export default function ReplayPage() {
         >
           <CardImagePreferenceContext.Provider
             value={{
-              preferGermanCardImages: boardSettings.preferGermanCardImages,
+              cardLanguage: boardSettings.cardLanguage,
               showSetBadges: boardSettings.showSetBadges,
             }}
           >
@@ -415,8 +415,7 @@ export default function ReplayPage() {
               value={{
                 hoverOpenDelayMs: boardSettings.cardTooltipHoverDelayMs,
                 mode: boardSettings.cardTooltipMode,
-                translateRulesToSelectedLanguage:
-                  boardSettings.translateCardRulesToSelectedLanguage,
+                language: boardSettings.cardTooltipLanguage,
               }}
             >
               <CatalogCardPresentationsProvider value={cardPresentationsById}>

@@ -11,10 +11,11 @@ import {
   normalizeCardDisplayMode,
   normalizeCardTooltipHoverDelayMs,
   normalizeCardTooltipMode,
-  normalizeCardTooltipRuleTranslation,
+  normalizeCardLanguage,
   normalizeChronicleDetailMode,
   normalizeResourceStripMode,
   type CardDisplayMode,
+  type CardLanguage,
   type CardTooltipHoverDelayMs,
   type CardTooltipMode,
   type ChronicleDetailMode,
@@ -26,11 +27,11 @@ export type ReplayBoardSettings = {
   cardDisplayMode: CardDisplayMode;
   cardTooltipHoverDelayMs: CardTooltipHoverDelayMs;
   cardTooltipMode: CardTooltipMode;
-  translateCardRulesToSelectedLanguage: boolean;
+  cardTooltipLanguage: CardLanguage;
   chronicleDetailMode: ChronicleDetailMode;
   colorScheme: ColorScheme;
   cyberspaceBackgroundEnabled: boolean;
-  preferGermanCardImages: boolean;
+  cardLanguage: CardLanguage;
   resourceStripMode: ResourceStripMode;
   showSetBadges: boolean;
   topbarStickyEnabled: boolean;
@@ -40,11 +41,11 @@ export const DEFAULT_REPLAY_BOARD_SETTINGS: ReplayBoardSettings = {
   cardDisplayMode: "placeholder",
   cardTooltipHoverDelayMs: CARD_TOOLTIP_HOVER_OPEN_DELAY_MS,
   cardTooltipMode: normalizeCardTooltipMode(undefined),
-  translateCardRulesToSelectedLanguage: false,
+  cardTooltipLanguage: "en",
   chronicleDetailMode: normalizeChronicleDetailMode(undefined),
   colorScheme: "black",
   cyberspaceBackgroundEnabled: true,
-  preferGermanCardImages: false,
+  cardLanguage: "en",
   resourceStripMode: "auto",
   showSetBadges: true,
   topbarStickyEnabled: true,
@@ -72,9 +73,7 @@ export function loadReplayBoardSettings(
       cardTooltipSettings.hoverOpenDelayMs,
     ),
     cardTooltipMode: normalizeCardTooltipMode(cardTooltipSettings.mode),
-    translateCardRulesToSelectedLanguage: normalizeCardTooltipRuleTranslation(
-      cardTooltipSettings.translateRulesToSelectedLanguage,
-    ),
+    cardTooltipLanguage: normalizeCardLanguage(cardTooltipSettings.language),
     chronicleDetailMode: normalizeChronicleDetailMode(
       readStorage(CHRONICLE_DETAIL_MODE_STORAGE_KEY),
     ),
@@ -86,10 +85,7 @@ export function loadReplayBoardSettings(
       gameplaySettings.cyberspaceBackgroundEnabled,
       DEFAULT_REPLAY_BOARD_SETTINGS.cyberspaceBackgroundEnabled,
     ),
-    preferGermanCardImages: storedBoolean(
-      cardImageSettings.preferGermanCardImages,
-      DEFAULT_REPLAY_BOARD_SETTINGS.preferGermanCardImages,
-    ),
+    cardLanguage: normalizeCardLanguage(cardImageSettings.cardLanguage),
     resourceStripMode: normalizeResourceStripMode(
       gameplaySettings.resourceStripMode,
     ),

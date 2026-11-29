@@ -1,4 +1,5 @@
 import type { ApiAiPacingMode } from "@netgrid/shared";
+import { isAppLocale, type AppLocale } from "../../i18n/locale";
 
 export const CARD_TOOLTIP_HOVER_DELAY_OPTIONS = [
   300, 500, 750, 1000, 1250, 1500,
@@ -27,11 +28,12 @@ export type CueAutoDismissMs = number;
 export type CardTooltipHoverDelayMs =
   (typeof CARD_TOOLTIP_HOVER_DELAY_OPTIONS)[number];
 export type CardTooltipMode = "simple" | "enhanced" | "image";
+export type CardLanguage = AppLocale;
 
 export type CardTooltipSettings = {
   hoverOpenDelayMs: CardTooltipHoverDelayMs;
   mode: CardTooltipMode;
-  translateRulesToSelectedLanguage: boolean;
+  language: CardLanguage;
 };
 
 export type CardScaleSettings = {
@@ -76,8 +78,8 @@ export function normalizeCardTooltipMode(value: unknown): CardTooltipMode {
     : "image";
 }
 
-export function normalizeCardTooltipRuleTranslation(value: unknown): boolean {
-  return value === true;
+export function normalizeCardLanguage(value: unknown): CardLanguage {
+  return isAppLocale(value) ? value : "en";
 }
 
 export function normalizeCardDisplayMode(value: unknown): CardDisplayMode {

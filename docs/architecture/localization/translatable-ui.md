@@ -76,9 +76,43 @@ und benötigt keine verdeckten Kartentitel.
   lokale Präferenz; accountübergreifende Synchronisation ist kein Muss-Gate.
 - Der ursprüngliche Prozess gab `de` und `en` frei; die anschließende
   Französisch-Erweiterung ergänzt `fr` nach demselben Vertrag.
-- Kartenbild-Skin und Oberflächensprache bleiben getrennte Einstellungen.
+- Oberflächen-, Karten- und Tooltip-Sprache sind unabhängig einstellbar.
 - Technische Eigennamen wie Runner, Corp/Korp, ICE, HQ, R&D und Archives werden
   über ein zentrales Glossar je Locale konsistent ausgegeben.
+
+### Karten- und Tooltip-Sprache
+
+Die Darstellung bietet getrennte lokale Einstellungen für die Sprache der
+Karten und die Sprache der Tooltips, jeweils `de`, `en` oder `fr` mit Englisch
+als Ausgangswert. Die Oberflächensprache bleibt im Locale-Cookie; die
+Kartensprache liegt als `cardLanguage` in den Kartenbildeinstellungen, die
+Tooltip-Sprache als `language` in den Tooltip-Einstellungen. Spielbrett,
+Katalog, Deckeditor, Chronik und Replay verwenden dieselben Anzeigeverträge.
+Textkarten verwenden die Kartensprache; Kartenbild-, Textkarten- und kompakte
+Tooltips verwenden die Tooltip-Sprache. Die Wahl der Oberflächensprache
+verändert keine der beiden Kartenpräferenzen.
+
+Die gewünschte Bildfassung wird pro Karte aus dem Bildmanifest gewählt. Fehlt
+sie, wird die englische Fassung verwendet. Aktuell gibt es englische und
+deutsche vollständige Wartungsfenster-Bilder sowie deutsche Skins einzelner
+Originalkarten; französische Bilder sind noch nicht vorhanden. Eine verfügbare
+Sprachfassung hat Vorrang vor dem persönlichen englischen Basisbild. Fehlerhafte
+registrierte Bildmetadaten werden weiterhin abgewiesen.
+
+Regeltexte und verfügbare Kartentitel stammen vorrangig aus der öffentlichen
+CardSpec-Textprojektion. Der Katalog reicht davon nur `title` und `rulesText`
+je Sprache an den Präsentationsindex weiter; mechanische und KI-Daten gehören
+nicht in diesen Index. Für ältere Sets dienen die bestätigten DE-/FR-
+Regeltextkataloge als Quelle. Fehlt die gewählte Übersetzung, bleibt der
+englische Regeltext sichtbar. Diese englische Ersatzanzeige ist ausdrückliches
+Produktverhalten. Verdeckte Karten erhalten keine sprachabhängige Anreicherung.
+
+`card-display-languages.test.tsx` prüft alle 27 Kombinationen aus Oberfläche,
+Karten und Tooltips sowie die Hidden-Info-Grenze. Die fokussierte Firefox-Suite
+`card-display-languages.spec.ts` prüft Bedienelemente, Persistenz, schmale Ansicht,
+unabhängige Bilder und beide Textmodi einschließlich fehlender französischer
+Fassungen. Replay-Einstellungen, Katalogprojektion und Bildauflösung besitzen
+zusätzliche paketnahe Regressionen.
 
 ## Nicht-Ziele
 

@@ -73,7 +73,7 @@ describe("text card display", () => {
     expect(styles).toContain("--card-tooltip-accent: #3299cf;");
   });
 
-  it("keeps card faces canonical while text tooltips may use localized rules", () => {
+  it("selects card and tooltip text independently", () => {
     const cardSource = readFileSync(
       new URL("../features/cards/CardView.tsx", import.meta.url),
       "utf8",
@@ -83,10 +83,12 @@ describe("text card display", () => {
       "utf8",
     );
 
-    expect(cardSource).toContain("const tooltipRulesText = card.known");
+    expect(cardSource).toContain(
+      "title: tooltipTitle, rulesText: tooltipRulesText",
+    );
     expect(cardSource).toContain("rulesTextLines(tooltipRulesText).map");
     expect(cardSource).toContain("rulesText={rulesText}");
-    expect(optionsSource).toContain('t("translateRules")');
-    expect(optionsSource).toContain("translateRulesToSelectedLanguage");
+    expect(optionsSource).toContain('label={t("language")}');
+    expect(optionsSource).toContain("language={cardTooltipLanguage}");
   });
 });

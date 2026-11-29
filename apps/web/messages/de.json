@@ -119,9 +119,9 @@
       "compactTitle": "Kurzkarte mit sichtbarem Regelhinweis und vollständigem Text per Tooltip oder Fokus"
     },
     "cardImages": {
-      "title": "Kartenbilder",
-      "localHelp": "Lokale Anzeigeoption, kein Match-State",
-      "preferGerman": "Deutsche Kartenbilder bevorzugen",
+      "title": "Kartensprache",
+      "localHelp": "Für Kartenbilder und Textkarten. Fehlt die gewünschte Fassung, wird Englisch angezeigt.",
+      "language": "Sprache der Karten",
       "showSetBadges": "Set-Badges anzeigen"
     },
     "chronicle": {
@@ -142,8 +142,8 @@
       "simple": "Kompakt",
       "enhanced": "Textkarte",
       "image": "Kartenbild",
-      "translateRules": "Regeltext in die ausgewählte Sprache übersetzen",
-      "translateRulesHelp": "Verfügbar für Textkarte und Kompakt. Fehlt eine bestätigte Übersetzung, wird der englische Regeltext angezeigt.",
+      "language": "Sprache der Tooltips",
+      "languageHelp": "Unabhängig von Oberfläche und Karten. Gilt für Kartenbild, Textkarte und Kompakt. Fehlt das Bild oder der übersetzte Regeltext, wird Englisch angezeigt.",
       "hoverDelay": "Hover-Verzögerung",
       "seconds": "{seconds} Sekunden"
     },

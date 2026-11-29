@@ -55,7 +55,7 @@ import { enrichVisibleCard } from "../cards/card-view-model";
 import { useCardTooltipSettings } from "../cards/card-display-settings";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import { OverflowAwareActionButton } from "../actions/ActionControls";
-import { tooltipCardRulesText } from "../../i18n/card-rule-translations";
+import { cardRulesText } from "../../i18n/card-rule-translations";
 import { normalizeAppLocale } from "../../i18n/locale";
 import { RUN_OVERLAY_POSITION_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
@@ -99,7 +99,7 @@ export function RunTimelineOverlay({
   const t = useTranslations("Board.run");
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = normalizeAppLocale(useLocale());
-  const { translateRulesToSelectedLanguage } = useCardTooltipSettings();
+  const { language: tooltipLanguage } = useCardTooltipSettings();
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const dragOffsetRef = useRef<{ x: number; y: number } | null>(null);
   const [position, setPosition] = useState<OverlayPositionPreference>(() =>
@@ -165,11 +165,15 @@ export function RunTimelineOverlay({
   const encounteredIceForTooltip = encounteredIce?.rulesText
     ? {
         ...encounteredIce,
-        rulesText: tooltipCardRulesText({
+        rulesText: cardRulesText({
           definitionId: encounteredIce.definitionId,
           englishRulesText: encounteredIce.rulesText,
-          locale,
-          translateToSelectedLanguage: translateRulesToSelectedLanguage,
+          locale: tooltipLanguage,
+          localizations:
+            encounteredIce.definitionId === undefined
+              ? undefined
+              : cardPresentationsById[encounteredIce.definitionId]
+                  ?.localizations,
         }),
       }
     : encounteredIce;

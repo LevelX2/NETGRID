@@ -13,13 +13,17 @@ import {
   isHardwareCardType,
   isOperationCardType,
 } from "../cards/CardTextRendering";
-import { usePreferredCardImageSource } from "../cards/card-display-settings";
+import {
+  useCardDisplayText,
+  useCardImagePreference,
+  usePreferredCardImageSource,
+} from "../cards/card-display-settings";
 
 export function DeckCardThumb({
   cardId,
-  title,
+  title: englishTitle,
   cardType,
-  rulesText,
+  rulesText: englishRulesText,
   typeLine,
   metricLine,
   textDensity,
@@ -42,6 +46,13 @@ export function DeckCardThumb({
   preview?: boolean;
   table?: boolean;
 }) {
+  const { cardLanguage } = useCardImagePreference();
+  const { title, rulesText } = useCardDisplayText(
+    cardId,
+    englishTitle,
+    englishRulesText ?? "",
+    cardLanguage,
+  );
   const imageSource = usePreferredCardImageSource(cardId);
   const [imageUnavailable, setImageUnavailable] = useState(false);
 

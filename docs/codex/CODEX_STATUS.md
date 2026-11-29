@@ -42,8 +42,10 @@ Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
 Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
 Bildbestand enthält pro normal implementierter Karte eine vollständige
 deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
-Text. Die bestehende Option „Deutsche Kartenbilder bevorzugen“ wählt die
-Fassung; Browser und Spieloberfläche skalieren das fertige Bild. Das
+Text. Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
+zwischen Deutsch, Englisch und Französisch wählbar. Fehlende Bildfassungen
+oder Regeltextübersetzungen verwenden Englisch. Browser und Spieloberfläche
+skalieren das fertige Bild. Das
 gemeinsame Trash-Symbol ist überarbeitet. Die 120 vollständigen Kartenbilder
 verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, gemusterte
 braun-goldene Operationsrahmen um ein helles Textfenster und Textumfluss um

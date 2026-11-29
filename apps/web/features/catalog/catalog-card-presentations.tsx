@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
+import type { CardTextLocalizations } from "../../i18n/card-rule-translations";
 
 const EMPTY_CARD_PRESENTATIONS: PublicCardPresentationsById = {};
 
@@ -37,12 +38,17 @@ export function catalogCardPresentationsFor(
     catalogCardId: CardDefinitionId;
     title: string;
     type: string;
+    localizations?: CardTextLocalizations;
   }[],
 ): PublicCardPresentationsById {
   return Object.fromEntries(
     cards.map((card) => [
       card.catalogCardId,
-      { title: card.title, type: card.type },
+      {
+        title: card.title,
+        type: card.type,
+        ...(card.localizations ? { localizations: card.localizations } : {}),
+      },
     ]),
   );
 }
