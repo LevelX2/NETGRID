@@ -6,6 +6,7 @@ import {
   Play,
   Plus,
   Trash2,
+  Wrench,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -240,6 +241,12 @@ export function CardView({
     : previewCard;
   const lifecycleMarkers =
     preview || forceCardBack ? [] : (card.lifecycleMarkers ?? []);
+  const maintenance =
+    card.known &&
+    card.maintenance === true &&
+    !preview &&
+    !forceCardBack &&
+    !inactiveZone;
   const detailLines = card.known
     ? cardDetailLines(detailCard, t as unknown as CardDetailTranslate)
     : [];
@@ -263,6 +270,7 @@ export function CardView({
   const tooltipText = card.known
     ? [
         card.title,
+        maintenance ? t("maintenance") : undefined,
         ...detailLines,
         tooltipRulesText,
         ...lifecycleMarkers.map(
@@ -529,6 +537,7 @@ export function CardView({
     : "";
   const cardStateAriaText = [
     tappedAriaSuffix,
+    maintenance ? t("maintenance") : "",
     concealedRunnerResourceAriaSuffix,
     visibleStrengthAriaSuffix,
     strengthModifierAriaSuffix,
@@ -1032,9 +1041,21 @@ export function CardView({
             <span>{inactiveZoneBadge}</span>
           </span>
         ) : null}
-        {tapped ? (
-          <span className="cardTappedBadge" aria-hidden="true">
-            {t("tapped")}
+        {tapped || maintenance ? (
+          <span
+            className={`cardTappedBadge${maintenance ? " maintenance" : ""}${tapped && maintenance ? " stacked" : ""}`}
+            aria-hidden="true"
+          >
+            {tapped ? <span>{t("tapped")}</span> : null}
+            {maintenance ? (
+              <span
+                className="cardMaintenanceState"
+                data-testid="card-maintenance-badge"
+              >
+                <Wrench size={10} />
+                <span>{t("maintenance")}</span>
+              </span>
+            ) : null}
           </span>
         ) : null}
         {effectiveModifierBadges.length > 0 ? (
