@@ -14,6 +14,13 @@ export function runnerCandidateIsRemoteExposePreparation(
   input: AiDecisionInput,
   candidate: ActionSemanticCandidate,
 ): boolean {
+  // ICE-only information has its own information owner, never a hidden root target.
+  if (
+    candidate.functionalEffects?.some(
+      (effect) => effect.kind === "expose_info" && effect.scope === "ice",
+    )
+  )
+    return false;
   return (
     input.playerView.run === undefined &&
     runnerCandidateIsCardAbility(candidate) &&

@@ -368,3 +368,35 @@ Runner-sichtbare Projektion der verdeckten inneren Karte.
 Importzyklen mehr und begrenzt die neuen Run-Module. Die vollständige
 Engine-Suite deckt Run, Window, Successful-Run, Replay, StateHash und
 Run-End-Continuations gemeinsam ab.
+
+
+## Gebundene Runstart-Aufklärung und Run-Events
+
+`expose_unrezzed_ice_at_run_start` erfasst die installierten, aktiven eigenen
+Quellen beim tatsächlichen Runbeginn. Die erfasste Liste wird nach den
+vorhandenen verpflichtenden Runstarteffekten vor der ersten Annäherung
+abgearbeitet. Später installierte Quellen erhalten keine rückwirkende
+Gelegenheit. Eine aktuelle freiwillige Choice bindet ein oder zwei
+verschiedene ungerezzte ICE auf dem angegriffenen Fort vor Kredit- und
+Wartungskosten. Verzicht bezahlt nichts. Die bezahlte Auflösung bleibt nach
+Quellenwartung erhalten und benutzt für jedes Ziel den bestehenden
+Expose-, Prevention- und Ansichtsowner. Erst danach geht derselbe Run weiter;
+es entstehen weder ein weiterer Runclick noch zusätzliche Ausstiegsfenster.
+Angebote verwenden öffentliche Fortpositionen und verdecken interne Ziel-IDs.
+
+Ein reiner MakeRun-Effekt kann eine negative ganzzahlige
+`encounterIceStrengthDelta` tragen. Seine tatsächliche Runner-Quelleninstanz
+und Definition bleiben im Run gebunden, auch wenn das Event im Heap liegt.
+Der gemeinsame Stärkeowner berechnet den Beitrag für jede Begegnung erneut;
+die dauerhafte Kartenstärke wird nicht verändert. Aktuelle und künftige
+Engine-Begegnungsquotes verwenden denselben Beitrag.
+
+`successfulRunMustMatchChosenTarget` bindet einen Zusatzzugriff an das beim
+Spielen gewählte Fort. Eine Umleitung entfernt den eigenen Bonus, erhält aber
+die normalen installierten Zugriffsboni. Ein optionaler
+`optional_runner_gain_credits`-Ersatz öffnet vor jeder Breach die aktuelle
+Wahl zwischen normalen Zugriffen und dem vollständigen Ersatz. Die bezahlte
+Eventquelle kann bereits beim Spielen direkt aus dem Spiel entfernt werden.
+Der Ersatz beendet sämtliche Zugriffe einschließlich Root und Zusatzkarten;
+der normale Credit-Gain-Owner erzeugt die Credits. Verzicht und nicht passende
+oder erfolglose Runs erzeugen keinen Ersatzgewinn.

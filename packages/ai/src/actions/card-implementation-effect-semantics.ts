@@ -1,3 +1,4 @@
+import { applyRunnerInformationRepairFacts } from "./runner-information-repair-facts";
 import type { LegalAction } from "@netgrid/shared";
 import {
   canonicalCapabilityId,
@@ -13,6 +14,11 @@ export function applyCardImplementationEffectSemantics(
 ): ActionSemanticCandidate {
   if (action.runnerEncounterIceStrengthQuote)
     return applyRunnerEncounterIceStrengthFacts(candidate, action);
+  const informationRepair = applyRunnerInformationRepairFacts(
+    candidate,
+    action,
+  );
+  if (informationRepair !== candidate) return informationRepair;
   if (isCanonicalCorpArchivesRootAction(candidate, action)) {
     const quote = action.corpArchivesRootInstallQuote!;
     return {
@@ -31,6 +37,21 @@ export function applyCardImplementationEffectSemantics(
       evidence: [
         ...candidate.evidence,
         "Canonical pure Archives root install with exact current Engine source/target/payment binding",
+      ],
+    };
+  }
+  if (isCanonicalBoundIceExposeAction(candidate, action)) {
+    return {
+      ...candidate,
+      semanticActionType: "card_ability.trigger",
+      primaryProjectionStatus: "projected",
+      confidence: "high",
+      projectionIssues: candidate.projectionIssues.filter(
+        (issue) => issue !== "ability_unresolved",
+      ),
+      evidence: [
+        ...candidate.evidence,
+        "Canonical pure unrezzed ICE exposure preserves the Engine's current public fort-position target",
       ],
     };
   }
@@ -348,5 +369,44 @@ function isCanonicalHeapSearchAction(
     (effect.filter !== "faceup_program" ||
       (typeof action.payload.cardImplementationSearchTargetIds === "string" &&
         action.payload.cardImplementationSearchTargetIds.length > 0))
+  );
+}
+
+function isCanonicalBoundIceExposeAction(
+  candidate: ActionSemanticCandidate,
+  action: LegalAction,
+): boolean {
+  const source = action.payload?.cardId;
+  if (
+    action.side !== "runner" ||
+    action.type !== "activated_card_ability" ||
+    action.timingPoint !== "runner_action.main" ||
+    candidate.stateVersion !== action.expiresAtStateVersion ||
+    candidate.abilityBindingMethod !== "canonical_capability_id" ||
+    candidate.sourceDefinitionId === undefined ||
+    typeof source !== "string" ||
+    !source ||
+    source !== action.source ||
+    source !== action.abilityRef?.sourceCardInstanceId ||
+    source !== candidate.sourceCardInstanceId ||
+    action.abilityRef.sourceAbilityId !== candidate.abilityId ||
+    typeof action.payload?.targetServerId !== "string" ||
+    !Number.isSafeInteger(action.payload.targetIceIndex) ||
+    Number(action.payload.targetIceIndex) < 0
+  )
+    return false;
+  const card = planningCardByDefinitionId(candidate.sourceDefinitionId);
+  const ability = card?.engine.abilities?.find(
+    (a) =>
+      canonicalCapabilityId(card.cardDefinitionId, a.capabilityKey) ===
+      candidate.abilityId,
+  );
+  return (
+    card?.side === "runner" &&
+    ability?.kind === "activated" &&
+    ability.timing === "runner_main" &&
+    ability.effects.length === 1 &&
+    ability.effects[0]?.kind === "expose_installed_card" &&
+    ability.effects[0].cardType === "ice"
   );
 }

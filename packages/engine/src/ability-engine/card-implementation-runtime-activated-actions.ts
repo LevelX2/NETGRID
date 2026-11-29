@@ -227,6 +227,35 @@ export function pushActivatedCardImplementationActionsForTiming(
       }
       continue;
     }
+    if (exposeEffect?.cardType === "ice") {
+      for (const targetId of deps.exposeInstalledCorpCardTargets(
+        state,
+        exposeEffect.scope,
+      )) {
+        const target = state.cardInstances[targetId];
+        if (
+          !target ||
+          target.rezzed ||
+          target.zone.side !== "corp" ||
+          target.zone.zone !== "serverIce"
+        )
+          continue;
+        const serverId = target.zone.serverId;
+        const server = state.corp.servers.find((s) => s.id === serverId);
+        if (!server || !server.ice.includes(targetId)) continue;
+        actions.push(
+          createBoundAction(
+            `${definition.title}: ${server.label} ICE ${server.ice.indexOf(targetId) + 1} exposen`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding),
+              targetServerId: server.id,
+              targetIceIndex: server.ice.indexOf(targetId),
+            },
+          ),
+        );
+      }
+      continue;
+    }
     if (exposeEffect) {
       if (
         deps.exposeInstalledCorpCardTargets(state, exposeEffect.scope)

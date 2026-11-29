@@ -668,6 +668,10 @@ import { cardSpec as cardSpec663 } from "../specs/maintenance-window/mw_r07_faul
 import { cardSpec as cardSpec664 } from "../specs/maintenance-window/mw_c03_network-expansion.card-spec";
 import { cardSpec as cardSpec665 } from "../specs/maintenance-window/mw_r11_buffer-core.card-spec";
 import { cardSpec as cardSpec666 } from "../specs/maintenance-window/mw_c29_overhaul.card-spec";
+import { cardSpec as cardSpec667 } from "../specs/maintenance-window/mw_r08_arc-lamp.card-spec";
+import { cardSpec as cardSpec668 } from "../specs/maintenance-window/mw_r23_crosswire.card-spec";
+import { cardSpec as cardSpec669 } from "../specs/maintenance-window/mw_r24_cashout.card-spec";
+import { cardSpec as cardSpec670 } from "../specs/maintenance-window/mw_r28_data-sampling.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1343,6 +1347,10 @@ export const GENERATED_CARD_SPECS = [
   cardSpec664,
   cardSpec665,
   cardSpec666,
+  cardSpec667,
+  cardSpec668,
+  cardSpec669,
+  cardSpec670,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4670,6 +4678,26 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 669,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c29_overhaul.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 679,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r08_arc-lamp.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 680,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r23_crosswire.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 681,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r24_cashout.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 682,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r28_data-sampling.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

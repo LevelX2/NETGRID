@@ -780,6 +780,16 @@ export function configureFlowRuntimeBootstrap() {
           runtimePorts.applyRunnerTraceCounterRunStartEffects,
         applyRunStartRandomStrengthBonus:
           runtimePorts.applyRunStartRandomStrengthBonus,
+        exposeRunStartTarget: (state, action, source, definition, target) => {
+          runtimePorts.exposeInstalledCorpCardForImplementation(
+            state,
+            action,
+            source,
+            definition,
+            target,
+            "any_installed",
+          );
+        },
         openStartOfRunFortUtilityWindow,
         finishRun,
         successfulRunInterventionHost:

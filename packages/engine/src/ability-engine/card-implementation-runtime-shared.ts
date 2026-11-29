@@ -76,6 +76,22 @@ export function deterministicOnPlayResourcePayload(
     return runnerRecycleDrawPayload(definition.id, recycle, state);
   }
 
+  const run = implementation?.effects.find(
+    (effect) => effect.kind === "make_run",
+  );
+  const runStrengthDelta =
+    controller === "runner" && run?.kind === "make_run"
+      ? run.encounterIceStrengthDelta
+      : undefined;
+  if (
+    runStrengthDelta !== undefined &&
+    (implementation?.effects.length !== 1 ||
+      !Number.isSafeInteger(runStrengthDelta) ||
+      runStrengthDelta >= 0)
+  )
+    throw new Error(
+      "RUN_STRENGTH_PROJECTION_REQUIRES_PURE_NEGATIVE_RUN_EFFECT",
+    );
   let gainCreditsAmount = 0;
   let drawCardsAmount = 0;
   const directDrawAmounts: number[] = [];
@@ -193,6 +209,9 @@ export function deterministicOnPlayResourcePayload(
       : undefined;
 
   return {
+    ...(runStrengthDelta !== undefined
+      ? { cardImplementationRunEncounterIceStrengthDelta: runStrengthDelta }
+      : {}),
     ...(gainCreditsAmount > 0 ? { gainCreditsAmount } : {}),
     ...(hasDirectDraw ? { drawCardsAmount } : {}),
     ...runnerDrawPayload,

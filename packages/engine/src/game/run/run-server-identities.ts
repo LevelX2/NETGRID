@@ -8,6 +8,7 @@ export function successfulRunServerId(
     | "attackedServerId"
     | "successfulRunServerOverride"
     | "successfulRunEffectTargetServerId"
+    | "successfulRunAllowedServers"
   >,
 ): Exclude<ServerId, "new_remote"> {
   return successfulRunEffectTargetMatches(run)
@@ -18,11 +19,17 @@ export function successfulRunServerId(
 export function successfulRunEffectTargetMatches(
   run: Pick<
     ActiveRun,
-    "attackedServerId" | "successfulRunEffectTargetServerId"
+    | "attackedServerId"
+    | "successfulRunEffectTargetServerId"
+    | "successfulRunAllowedServers"
   >,
 ): boolean {
   return (
-    run.successfulRunEffectTargetServerId === undefined ||
-    run.successfulRunEffectTargetServerId === run.attackedServerId
+    (run.successfulRunAllowedServers === undefined ||
+      run.successfulRunAllowedServers.some(
+        (id) => id === run.attackedServerId,
+      )) &&
+    (run.successfulRunEffectTargetServerId === undefined ||
+      run.successfulRunEffectTargetServerId === run.attackedServerId)
   );
 }

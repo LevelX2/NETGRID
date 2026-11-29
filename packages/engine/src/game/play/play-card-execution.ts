@@ -1,3 +1,4 @@
+import { ensureSpecialZones } from "../state/zone-mutation";
 import {
   executeRunnerProgramSwapEvent,
   type RunnerProgramSwapExecutionServices,
@@ -110,6 +111,10 @@ function executePlayEventAction(
   const definition = definitionFor(host.state, cardId);
   const ability = printedCostOnPlayImplementation(definition);
   const sourceDisposition = ability?.sourceDisposition;
+  const returnProfile =
+    sourceDisposition?.kind === "return_to_grip_instead_of_trash"
+      ? sourceDisposition
+      : undefined;
   const returnToGripRequested =
     legalAction.payload?.onPlaySourceDisposition ===
     "return_to_grip_instead_of_trash";
@@ -121,7 +126,7 @@ function executePlayEventAction(
   )
     throw new Error("Die Event-Ablageentscheidung ist nicht mehr gueltig.");
   const additionalSourceDispositionCost = returnToGripRequested
-    ? (sourceDisposition?.additionalCreditCost ?? 0)
+    ? (returnProfile?.additionalCreditCost ?? 0)
     : 0;
   if (
     returnToGripRequested &&
@@ -166,12 +171,32 @@ function executePlayEventAction(
     host.payment.spendRunnerEventCredits(creditCost, legalAction);
   else host.payment.spendCredits("runner", creditCost);
   host.zones.removeFromAllZones(cardId);
-  host.state.runner.heap.push(cardId);
-  host.state.cardInstances[cardId] = {
-    ...mustInstance(host.state.cardInstances, cardId),
-    faceup: true,
-    zone: { side: "runner", zone: "heap" },
-  };
+  if (sourceDisposition?.kind === "remove_from_game_when_played") {
+    ensureSpecialZones(host.state).removedFromGame.push(cardId);
+    host.state.cardInstances[cardId] = {
+      ...mustInstance(host.state.cardInstances, cardId),
+      faceup: true,
+      zone: {
+        side: "special",
+        zone: "removed_from_game",
+        visibility: "public",
+      },
+    };
+    legalAction.payload = {
+      ...legalAction.payload,
+      sourceRemoved: true,
+      removedCardDefinitionId: definition.id,
+      specialZone: "removed_from_game",
+      specialZoneVisibility: "public",
+    };
+  } else {
+    host.state.runner.heap.push(cardId);
+    host.state.cardInstances[cardId] = {
+      ...mustInstance(host.state.cardInstances, cardId),
+      faceup: true,
+      zone: { side: "runner", zone: "heap" },
+    };
+  }
   const resolver = host.events.runnerEventResolver(definition);
   if (
     host.cardImplementation.resolveRunnerTargetedEventImplementation(

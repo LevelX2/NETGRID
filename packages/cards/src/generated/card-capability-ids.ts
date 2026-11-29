@@ -781,4 +781,9 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [666, "reduce_current_encounter_ice_strength"],
   [667, "scored_agenda_install_hq_ice_on_distinct_forts"],
   [669, "abilities_on_play_repair_maintained_cards"],
+  [679, "expose_unrezzed_ice"],
+  [679, "run_start_expose_ice"],
+  [680, "run_with_encounter_strength_reduction"],
+  [681, "central_run_with_optional_credit_replacement"],
+  [682, "central_run_with_one_extra_access"],
 ];

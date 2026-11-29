@@ -1057,6 +1057,20 @@ function deriveGenericTypedHintOverlay(
     }
   }
   for (const window of engine.fortRunWindows ?? []) {
+    if (window.kind === "expose_unrezzed_ice_at_run_start") {
+      overlay.effects.push({
+        kind: "expose_info",
+        scope: "installed_card",
+        timing: "during_run",
+        target: "info.expose_installed_card",
+        amount: window.max,
+        finite: true,
+      });
+      overlay.functionSignals.push(
+        "info.expose_installed_card",
+        "maintenance.cost_disables_source",
+      );
+    }
     if (window.kind === "move_rezzed_ice_from_other_fort_to_innermost") {
       overlay.effects.push({
         kind: "future_encounter_effect",
@@ -2317,12 +2331,13 @@ function appendGenericAbilityEffect(
     if (
       effect.target !== "chosen_installed_corp_card" ||
       !["inside_data_fort", "any_installed"].includes(effect.scope) ||
-      effect.visibility !== "public"
+      effect.visibility !== "public" ||
+      (effect.cardType !== undefined && effect.cardType !== "ice")
     )
       throw new Error("card_spec_unknown_expose_installed_card_shape");
     overlay.effects.push({
       kind: "expose_info",
-      scope: "installed_card",
+      scope: effect.cardType === "ice" ? "ice" : "installed_card",
       timing,
       resource: "cards",
       target: "info.expose_installed_card",
@@ -2633,10 +2648,30 @@ function appendMakeRunProjection(
   });
   overlay.functionSignals.push(
     "run.make_run",
-    effect.target.kind === "central_server"
-      ? `run.${effect.target.server === "rd" ? "rnd" : effect.target.server}`
-      : "run.any_server",
+    ...(effect.target.kind === "central_server"
+      ? [`run.${effect.target.server === "rd" ? "rnd" : effect.target.server}`]
+      : effect.target.allowedServers
+        ? effect.target.allowedServers.map(
+            (server) => `run.${server === "rd" ? "rnd" : server}`,
+          )
+        : ["run.any_server"]),
   );
+  if (effect.encounterIceStrengthDelta !== undefined) {
+    if (
+      !Number.isSafeInteger(effect.encounterIceStrengthDelta) ||
+      effect.encounterIceStrengthDelta >= 0
+    )
+      throw new Error("card_spec_invalid_run_encounter_strength_delta");
+    overlay.effects.push({
+      kind: "future_encounter_effect",
+      scope: "ice",
+      timing: "during_run",
+      target: "run.encounter_ice_strength_delta",
+      amount: effect.encounterIceStrengthDelta,
+      finite: true,
+    });
+    overlay.functionSignals.push("ice.strength_modifier");
+  }
   if (effect.eventApproachIceExposeBeforeRez === true) {
     overlay.effects.push({
       kind: "expose_info",

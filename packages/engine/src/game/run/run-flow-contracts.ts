@@ -28,52 +28,26 @@ import {
   setDamagePayload,
 } from "../damage/damage-core";
 import type { CardVirusCounterImplementation } from "../../ability-engine/definition-types";
-import {
-  type HiddenZoneArrangeChoiceHandlerHost,
-} from "../hidden-zone/arrange-choice-handlers";
+import { type HiddenZoneArrangeChoiceHandlerHost } from "../hidden-zone/arrange-choice-handlers";
 import type { BreachStateHost } from "../access/breach-state";
 import type { AccessFlowHost } from "../access/access-flow";
-import {
-  type RunAccessTransitionHost,
-} from "./run-access-transition";
+import { type RunAccessTransitionHost } from "./run-access-transition";
 import {
   type RunCoreExecutionHost,
   type StartRunOptions,
 } from "./run-core-execution";
-import {
-  type RunContinuationExecutionHost,
-} from "./run-continuation-execution";
-import {
-  type SuccessfulRunInterventionHost,
-} from "./successful-run-interventions";
-import {
-  type RunEndCleanupHost,
-} from "./run-end-cleanup";
-import {
-  type EncounterPrintedNonTraceHost,
-} from "./encounter-printed-nontrace-effects";
-import {
-  type EncounterPrintedEffectHost,
-} from "./encounter-printed-effects";
-import {
-  type EncounterSpecialWindowHost,
-} from "./encounter-special-windows";
-import {
-  type EncounterResolutionHost,
-} from "./encounter-resolution";
-import {
-  type EncounterEntryHost,
-} from "./encounter-entry";
-import {
-  type RunRezWindowHost,
-} from "./run-rez-window";
+import { type RunContinuationExecutionHost } from "./run-continuation-execution";
+import { type SuccessfulRunInterventionHost } from "./successful-run-interventions";
+import { type RunEndCleanupHost } from "./run-end-cleanup";
+import { type EncounterPrintedNonTraceHost } from "./encounter-printed-nontrace-effects";
+import { type EncounterPrintedEffectHost } from "./encounter-printed-effects";
+import { type EncounterSpecialWindowHost } from "./encounter-special-windows";
+import { type EncounterResolutionHost } from "./encounter-resolution";
+import { type EncounterEntryHost } from "./encounter-entry";
+import { type RunRezWindowHost } from "./run-rez-window";
 import type { FortPassWindowHost } from "./fort-pass-window";
-import {
-  type FortRunSideFamiliesHost,
-} from "./fort-run-side-families";
-import {
-  type RunMovementHost,
-} from "./run-movement";
+import { type FortRunSideFamiliesHost } from "./fort-run-side-families";
+import { type RunMovementHost } from "./run-movement";
 import type { RunnerEncounterActionHost } from "./encounter-actions";
 
 export type RunFlowHost = {
@@ -184,6 +158,7 @@ export type RunFlowHost = {
       state: GameState,
       legalAction?: LegalAction,
     ) => void;
+    exposeRunStartTarget?: RunCoreExecutionHost["callbacks"]["exposeRunStartTarget"];
     openStartOfRunFortUtilityWindow: (
       state: GameState,
       legalAction?: LegalAction,

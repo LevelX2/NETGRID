@@ -1,5 +1,9 @@
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
-import { type GameState, type LegalAction, type PlayerAction } from "@netgrid/shared";
+import {
+  type GameState,
+  type LegalAction,
+  type PlayerAction,
+} from "@netgrid/shared";
 import { rezCostForCard } from "../payment";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import {
@@ -28,7 +32,11 @@ import {
   setCardCounter,
   spendCardCounter,
 } from "../state/turn-flags-counters";
-import { hostedCardsOn, removeFromAllZones, setHostedOn } from "../state/zone-mutation";
+import {
+  hostedCardsOn,
+  removeFromAllZones,
+  setHostedOn,
+} from "../state/zone-mutation";
 import { type LegalActionHostComposition } from "../legal-action-hosts";
 import { resolveTraceChoice } from "../trace/trace-orchestration";
 import { type MainActionHostComposition } from "../turn/main-action-hosts";
@@ -66,7 +74,7 @@ import {
 import {
   resolvePreAccessTopRdReorderChoice,
   resolveRevealRdUntilAgendaStoreInHqChoice,
-  resolveSuccessfulRunCreditLossSpendChoice,
+  resolveSuccessfulRunCreditReplacementChoice,
 } from "../run/run-access-transition";
 import { resolveSuccessfulRunInterventionChoice as resolveSuccessfulRunInterventionChoiceInRunModule } from "../run/successful-run-interventions";
 import { resolveBrokenIceVirusCounterChoice } from "../run/run-end-cleanup";
@@ -92,8 +100,14 @@ import {
 import { type RunAccessLegalActionHostComposition } from "../run/run-access-legal-action-hosts";
 import { shuffleRunnerStackAndRefreshZones } from "../hidden-zone/runner-stack-shuffle";
 import { type ApplyActionHostCompositionHost } from "../apply/apply-action-hosts";
-import { maxHandSize, runnerMemoryLimit } from "../../ability-engine/effective-values";
-import { publicServerLabel, publicServerLabelForCard } from "../view/server-view";
+import {
+  maxHandSize,
+  runnerMemoryLimit,
+} from "../../ability-engine/effective-values";
+import {
+  publicServerLabel,
+  publicServerLabelForCard,
+} from "../view/server-view";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { isHiddenZoneChoiceSource } from "../hidden-zone/choice-sources";
 import { executeCardImplementationEffects } from "../../ability-engine/effect-interpreter";
@@ -224,7 +238,7 @@ export function initializeStateRuntimeBootstrap(
     resolveRevealRdUntilAgendaStoreInHqChoice,
     resolvePassRezzedIceProgramTrashChoiceInRunModule,
     resolveBrokenIceVirusCounterChoice,
-    resolveSuccessfulRunCreditLossSpendChoice,
+    resolveSuccessfulRunCreditReplacementChoice,
     resolveReplacementChoice,
     resolveDelayedInstallPlacementChoice,
     resolveDelayedInstallStartTurnChoice,

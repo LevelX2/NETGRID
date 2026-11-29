@@ -15,9 +15,7 @@ import {
   resolveRunnerInstalledTrashImminentEvent,
 } from "../damage/damage-core";
 import { buildLegalAction as action } from "../turn/action-builders";
-import {
-  startCorpRdArrangeChoice,
-} from "../hidden-zone/arrange-choice-handlers";
+import { startCorpRdArrangeChoice } from "../hidden-zone/arrange-choice-handlers";
 import {
   enterAccessFromSuccessfulRun,
   type RunAccessTransitionHost,
@@ -41,9 +39,7 @@ import {
   successfulRunInterventionKindForDefinition,
   type SuccessfulRunInterventionHost,
 } from "./successful-run-interventions";
-import {
-  type RunEndCleanupHost,
-} from "./run-end-cleanup";
+import { type RunEndCleanupHost } from "./run-end-cleanup";
 import {
   availableRunnerRunCredits,
   bindRunnerBreakerPaymentSupportOpening,
@@ -165,6 +161,9 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           host.run.applyRunnerTraceCounterRunStartEffects,
         applyRunStartRandomStrengthBonus:
           host.run.applyRunStartRandomStrengthBonus,
+        ...(host.run.exposeRunStartTarget
+          ? { exposeRunStartTarget: host.run.exposeRunStartTarget }
+          : {}),
         openStartOfRunFortUtilityWindow:
           host.run.openStartOfRunFortUtilityWindow,
       },
@@ -869,7 +868,9 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
             "Trace-Programmtrash-Quelle passt nicht zur Trace-Definition.",
           );
         const subroutine = effectiveIceRunSubroutines(
-          state, trace.sourceCardInstanceId, definition,
+          state,
+          trace.sourceCardInstanceId,
+          definition,
         )[trace.subroutineIndex];
         if (!subroutine)
           throw new Error(

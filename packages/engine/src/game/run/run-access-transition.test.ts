@@ -11,7 +11,7 @@ import type {
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
-  resolveSuccessfulRunCreditLossSpendChoice,
+  resolveSuccessfulRunCreditReplacementChoice,
   enterAccessFromSuccessfulRun,
   startSuccessfulRunInterventionChoice,
   type RunAccessTransitionHost,
@@ -422,7 +422,7 @@ describe("run access transition", () => {
     });
 
     const resolveAction = { payload: {} } as LegalAction;
-    resolveSuccessfulRunCreditLossSpendChoice(fixture.host, resolveAction, {
+    resolveSuccessfulRunCreditReplacementChoice(fixture.host, resolveAction, {
       selectedChoices: { selectedOptionIds: ["pay_3"] },
     } as unknown as PlayerAction);
 
