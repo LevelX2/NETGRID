@@ -1,3 +1,4 @@
+import { maintenanceRepairActions } from "../access/maintenance-access-protection";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -385,7 +386,7 @@ export function buildRunnerMainActions(
   const uniqueDirectLongtailImplementationForCard =
     host.runner.uniqueDirectLongtailImplementationForCard;
 
-  const actions: LegalAction[] = [];
+  const actions: LegalAction[] = [...maintenanceRepairActions(state)];
   const runnerRunPayment = host.run.runDurationPaymentHost(state);
   // Credit sources do not change while the options for this state are built.
   let programCredits: number | undefined;
