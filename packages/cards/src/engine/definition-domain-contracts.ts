@@ -585,6 +585,16 @@ export type CardFortRunWindowImplementation =
       visibility: Extract<EventVisibilityClass, "public">;
     })
   | {
+      kind: "install_grip_program_before_encounter";
+      timing: "after_approach_rezzed_ice_before_encounter";
+      cost: { kind: "enter_maintenance" };
+      fromZone: "grip";
+      cardType: "program";
+      installCost: "normal";
+      additionalActions: 0;
+      visibility: Extract<EventVisibilityClass, "public">;
+    }
+  | {
       kind: "discounted_rez_ice_on_this_fort";
       timing: "during_run_on_this_fort";
       discount: "half_rez_cost_rounded_down";

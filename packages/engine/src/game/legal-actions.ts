@@ -1,3 +1,5 @@
+import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
+import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
 import type {
   ChoiceRequest,
   GameState,
@@ -167,6 +169,8 @@ function buildRunnerActionsForCostPenaltySupportWindow(
   if (state.timingPoint === "runner_action.main")
     return buildRunnerMainActions(host.hosts.runnerMainActionGenerationHost());
   if (state.timingPoint === "run.approach_ice") {
+    if (state.run?.preEncounterInstallWindow)
+      return buildPreEncounterInstallActions(host.hosts.runnerMainActionGenerationHost());
     const encounterEntryHost = host.hosts.encounterEntryHost();
     if (isApproachIceExposeViewingWindowOpen(encounterEntryHost))
       return runnerApproachIceExposeViewingActions(encounterEntryHost);
@@ -304,6 +308,8 @@ function buildLegalActionsUnchecked(
       : [];
   }
   if (state.timingPoint === "run.approach_ice") {
+    if (state.run?.preEncounterInstallWindow)
+      return side === "runner" ? buildPreEncounterInstallActions(host.hosts.runnerMainActionGenerationHost()) : [];
     const encounterEntryHost = host.hosts.encounterEntryHost();
     if (isApproachIceExposeViewingWindowOpen(encounterEntryHost))
       return side === "runner"
@@ -383,6 +389,8 @@ export function buildLegalActions(
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
   for (const action of actions) {
+    const handRepair = visibleRunnerMaintenanceHandRepairQuote(host.state, action);
+    if (handRepair) action.runnerMaintenanceHandRepairQuote = handRepair;
     const maintenance = visibleMaintenanceAccessQuote(host.state, action, () =>
       host.hosts.runnerAccessActionHost(),
     );

@@ -1,3 +1,4 @@
+import { applyRunnerHandRepairFacts } from "./actions/runner-maintenance-hand-repair-facts";
 import type { CardDefinitionId, LegalAction } from "@netgrid/shared";
 import { applyCardSemanticJoin } from "./actions/action-card-semantic-join";
 import { applyCostAndTimingProfiles } from "./actions/action-cost-timing";
@@ -178,7 +179,7 @@ function projectActionSemanticCandidate(
     runAccessCandidate,
     action,
   );
-  return applyHiddenResourceVirusModel(randomBadPublicityCandidate, action);
+  return applyRunnerHandRepairFacts(applyHiddenResourceVirusModel(randomBadPublicityCandidate, action), action);
 }
 
 export function buildNeutralActionSemanticCandidate(

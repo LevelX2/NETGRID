@@ -1,3 +1,4 @@
+import { payPreEncounterInstallCost } from "../run/pre-encounter-install-window";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import type { RandomPurpose } from "@netgrid/shared";
 import {
@@ -182,6 +183,7 @@ export function installCard(
     definition,
     legalAction,
   );
+  const noAdditionalAction = payPreEncounterInstallCost(host.state, legalAction);
   if (
     legalAction.side === "runner" &&
     definition.type === "program" &&
@@ -237,7 +239,7 @@ export function installCard(
       installCost,
     );
   }
-  host.payment.spendClick(legalAction.side);
+  if (!noAdditionalAction) host.payment.spendClick(legalAction.side);
   if (legalAction.side === "runner") {
     installRunnerCard(host, legalAction, cardId, definition);
     return;

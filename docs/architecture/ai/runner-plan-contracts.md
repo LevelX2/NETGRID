@@ -1969,6 +1969,14 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Die aktuelle normale Reparatur eines installierten Handlimit-Providers bleibt
+bei Development. Ein privater Engine-Nachweis bindet Quelle, Aktion, Version,
+volle Zahlung und die tatsächlich reparierte Handgrenze. Bestehender
+Handüberhang begründet den Schutz der dadurch erhaltenen Karten; ohne diesen
+aktuellen Bedarf erhält Reparatur einen negativen P6-Wert. Die Reparatur ist
+keine Einkommensquelle und behauptet keinen späteren Runertrag. Details und
+Grenzen stehen bei [Wechselschacht](../card-rules/hot-plug-bay.md).
+
 Die Programm-Austauschbewertung erkennt neben einer identischen Kopie einen
 bekannten gewöhnlichen Breaker als Ersatz seiner vollständigen bisherigen
 Abdeckung. Dafür müssen beide strukturierten Deckfähigkeiten hoch belastbar
@@ -3323,6 +3331,15 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Eine normal gewährte Hand-Programminstallation unmittelbar vor dem aktuellen
+Encounter gehört diesem Run-Owner. Er bindet die installierte Wartungsquelle
+getrennt vom tatsächlichen Handziel, bewertet den vollständig sichtbaren
+bekannten Restpfad und erhält einen vorhandenen Runreservevertrag. Der
+aktuelle Step-Projektor bindet Sourcepreis, Handverbrauch und Handlimitverlust
+und verlangt danach einen frischen Engine-Frame. Unbelegte Installationsfolgen
+oder Choices erhalten keinen erfundenen Pfadnachweis. Die Engine unterstützt
+die normalen Installationsrouten unabhängig von dieser KI-Bewertungsgrenze.
 
 Beim letzten bekannten ICE mit ausschließlich harten End-the-Run-Subroutinen
 kann der Run-Owner den letzten Shell-Counter als Teil der vollständigen
