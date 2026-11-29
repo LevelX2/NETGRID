@@ -7,13 +7,46 @@ import {
   parsePlaytestAssignment,
   validateAssignmentDecks,
 } from "../../../scripts/lib/set-design-playtest-contract";
-import { preparedAssignment, repository } from "./contract";
+import {
+  preparedAssignment,
+  repository,
+  requiredRuntimeFiles,
+  verifyIntegratedSourceManifest,
+} from "./contract";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { PLAYTEST_SOURCE_ROOTS } from "../../../scripts/lib/set-design-playtest-source";
 import {
   createGameAfterSetup,
   getPlayerView,
   validateGameState,
 } from "../../../packages/engine/src/index";
 import { RealEngineFixtureBuilder } from "../../../packages/ai/src/evaluation/real-engine-fixture-builder";
+
+it("requires the actual native hint producer and rejects its original P1 omission before any simulation", () => {
+  const producer = "scripts/lib/card-spec-ai-hint-artifact-builder.ts";
+  expect(requiredRuntimeFiles).toEqual([producer]);
+  expect(PLAYTEST_SOURCE_ROOTS).toContain(producer);
+  const adapter = readFileSync(
+    resolve(repository, "tests/prototypes/integrated-foundations/adapter.ts"),
+    "utf8",
+  );
+  expect(adapter).toContain(
+    'import("../../../scripts/lib/card-spec-ai-hint-artifact-builder")',
+  );
+  const original = JSON.parse(
+    readFileSync(
+      resolve(
+        repository,
+        "docs/Berichte/Setdesign-Eight-Foundation-Factorial-2026-11-29/review-handoff.json",
+      ),
+      "utf8",
+    ),
+  );
+  expect(() => verifyIntegratedSourceManifest(original.sourceManifest)).toThrow(
+    "SOURCE_REQUIRED_RUNTIME_FILE_MISSING",
+  );
+});
 
 it("loads all eight actual reviewed prototypes in the same isolated native registry", () => {
   for (const id of [627, 628, 629, 630, 631, 632, 633, 634]) {

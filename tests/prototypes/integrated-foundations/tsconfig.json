@@ -3,6 +3,8 @@
   "compilerOptions": { "allowImportingTsExtensions": true },
   "include": [
     "./*.ts",
-    "../../../data/local/integrated-foundations/run-bound-job.test.ts"
+    "../../../data/local/integrated-foundations/run-bound-job.test.ts",
+    "../../../data/local/integrated-foundations/run-bound-job-r2.test.ts",
+    "../../../scripts/lib/set-design-playtest-source.test.ts"
   ]
 }

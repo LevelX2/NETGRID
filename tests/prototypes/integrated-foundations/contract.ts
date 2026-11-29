@@ -3,10 +3,21 @@ import path from "node:path";
 import {
   parsePlaytestAssignment,
   sha256,
+  type FileBinding,
 } from "../../../scripts/lib/set-design-playtest-contract";
+import {
+  PLAYTEST_NATIVE_HINT_BUILDER_SOURCE,
+  verifySourceManifest,
+} from "../../../scripts/lib/set-design-playtest-source";
 
 export const repository = path.resolve(import.meta.dirname, "../../..");
 export const localDirectory = "data/local/integrated-foundations";
+export const requiredRuntimeFiles = [
+  PLAYTEST_NATIVE_HINT_BUILDER_SOURCE,
+] as const;
+export function verifyIntegratedSourceManifest(ref: FileBinding) {
+  return verifySourceManifest(repository, ref, requiredRuntimeFiles);
+}
 export function preparedAssignment() {
   const draft = JSON.parse(
     fs.readFileSync(

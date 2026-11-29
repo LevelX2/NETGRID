@@ -687,6 +687,17 @@ den archivierten Quellstand gebunden. Der Bericht ordnet Paarung, Variante
 und beide Deck-IDs mit Hashes ausdrücklich zu. Tatsächliche Kartennutzung
 und bloße Deckanwesenheit bleiben getrennte Nachweise.
 
+Der Quellabschluss umfasst auch zur Laufzeit importierte Werkzeuge außerhalb
+der Paketwurzeln, insbesondere den nativen CardSpec-Hintbuilder
+`scripts/lib/card-spec-ai-hint-artifact-builder.ts` in den Standardroots.
+Ein Harness benennt seine zusätzlich ausgeführten Producer ausdrücklich als
+`requiredRuntimeFiles` bei `verifySourceManifest`. Die Prüfung verlangt deren
+exakte Pfade in den gehashten Manifestdateien und verwirft eine ausgelassene
+Quelle vor dem Start. Ein an sich gültiges Teilsnapshot-Inventar ersetzt
+diesen Nachweis nicht. Quelle, physisches Archiv, Assignment, Preflight und
+Startentry müssen nach einer Änderung gemeinsam neu gebunden werden;
+ursprüngliche fehlgeschlagene Belege bleiben getrennt erhalten.
+
 Illustrationen beginnen parallel, sobald Motiv und grobe Funktion tragfähig
 sind. Zahlen und kleinere Regeländerungen erfordern nicht automatisch ein
 neues Bild; eine wesentliche Motivänderung benötigt eine erneute Prüfung.

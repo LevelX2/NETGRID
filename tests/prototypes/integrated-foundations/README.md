@@ -37,6 +37,14 @@ falsche Seite werden verworfen. Normale initiale Enginezustände und der
 Schutz der gegnerischen Hand werden für alle vier Varianten geprüft. Das
 startet keine Simulation und reserviert keine Registryzeilen.
 
+Das Harness fordert den tatsächlich importierten nativen Hintbuilder
+ausdrücklich als `requiredRuntimeFiles` vom Manifestverifier an. Er gehört
+außerdem zu den Standard-Snapshotroots. Ein Gegenfall verwendet das
+unveränderte ursprüngliche P1-Manifest und muss wegen der fehlenden
+Laufzeitquelle scheitern. Der R2-Stand bindet vollständige Archivbytes,
+Assignment, Preflight, Entry und Launcher neu; Karten, Decks und Seeds
+bleiben unverändert. P1-Belege werden erhalten.
+
 Der eigentliche Testentry liegt ausdrücklich unter dem lokalen
 `data/local/integrated-foundations/` und benötigt eine eingefrorene
 Zuweisung, Quellarchiv, unabhängigen Integrationspeer und serielles
