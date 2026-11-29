@@ -640,6 +640,8 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
+        ...(state.run?.preEncounterInstallWindow?.installation?.originActionId === legalAction.actionId
+          ? { preEncounterInstallOriginActionId: legalAction.actionId } : {}),
         originActionId: legalAction.actionId,
         sourceCardInstanceId: sourceCardId,
         sourceCardDefinitionId: definition.id,
@@ -690,7 +692,14 @@ export function createCardLifecycleRuntimeHosts(
     // another resolver moves the game into a run. The pending choice freezes
     // all other actions, so resolution remains bound to that validated install
     // even if the phase has advanced in the meantime.
-    if (state.runner.clicks <= 0)
+    const preEncounterInstall = state.run?.preEncounterInstallWindow?.installation;
+    const withoutAction = continuation.preEncounterInstallOriginActionId !== undefined;
+    if (withoutAction && (!preEncounterInstall ||
+        continuation.preEncounterInstallOriginActionId !== preEncounterInstall.originActionId ||
+        continuation.originActionId !== preEncounterInstall.originActionId ||
+        sourceCardId !== preEncounterInstall.programCardId))
+      throw new Error("pre_encounter_install_memory_origin_invalid");
+    if (!withoutAction && state.runner.clicks <= 0)
       throw new Error("Der Runner hat keinen Klick fuer die Installation.");
     const definition = definitionFor(state, sourceCardId);
     if (definition.id !== continuation.sourceCardDefinitionId)
@@ -747,6 +756,8 @@ export function createCardLifecycleRuntimeHosts(
     const needsMemory = memoryAfterSelection > runnerMemoryLimit(state);
     if (needsMemory && uniqueTrashIds.length === 0) {
       delete state.pendingChoice;
+      if (withoutAction && state.run?.preEncounterInstallWindow)
+        delete state.run.preEncounterInstallWindow.installation;
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         hiddenZoneBarrier: true,
@@ -778,6 +789,12 @@ export function createCardLifecycleRuntimeHosts(
       ...(continuation.selectedSubtype
         ? { selectedSubtype: continuation.selectedSubtype }
         : {}),
+      ...(withoutAction && preEncounterInstall ? {
+        preEncounterInstallSourceId: preEncounterInstall.sourceCardId,
+        preEncounterInstallCapabilityId: preEncounterInstall.capabilityId,
+        preEncounterInstallOriginActionId: preEncounterInstall.originActionId,
+        iceId: state.run!.preEncounterInstallWindow!.iceId,
+      } : {}),
       runnerProgramTrashBeforeInstall: true,
       runnerProgramTrashBeforeInstallResolved: true,
       runnerProgramTrashBeforeInstallCostsPrepaid: true,

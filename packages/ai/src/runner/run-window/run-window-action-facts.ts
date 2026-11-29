@@ -1,3 +1,4 @@
+import { isRunnerPreEncounterInstallAction } from "./run-window-grip-install";
 import { isRunnerPaymentWindowId, type AiDecisionInput, type LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -71,6 +72,7 @@ export function isRunnerRunWindowCandidate(
     runnerRunPaymentSupportAction(input, candidate, actionsById) !==
       undefined ||
     isRunWindowSemantic(candidate) ||
+    (() => { const action = runWindowLegalAction(input, candidate, actionsById); return action !== undefined && isRunnerPreEncounterInstallAction(action); })() ||
     (input.playerView.run !== undefined &&
       candidate.sourceKind === "card" &&
       candidate.semanticActionType.startsWith("card_ability.")) ||

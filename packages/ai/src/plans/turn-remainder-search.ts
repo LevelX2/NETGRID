@@ -516,13 +516,15 @@ function applyOffer(params: {
     return { ok: false, reasonCode: "conflicting_value_claim" };
   }
   const selfDamageOutcome = currentStepProjection?.selfDamageOutcome;
-  const handDelta =
+  const handInstall = currentStepProjection?.handInstall;
+  const handDelta = handInstall ? -1 :
     selfDamageOutcome?.handCountDelta ?? exactHandDelta(frame, candidate);
+  const consumedHandCardId = handInstall?.cardInstanceId ?? candidate.sourceCardInstanceId;
   const consumesKnownHandCard =
     handDelta < 0 &&
-    candidate.sourceCardInstanceId !== undefined &&
-    frame.ownHand.knownInstanceIds.includes(candidate.sourceCardInstanceId) &&
-    candidateConsumesSourceCard(candidate);
+    consumedHandCardId !== undefined &&
+    frame.ownHand.knownInstanceIds.includes(consumedHandCardId) &&
+    (handInstall !== undefined || candidateConsumesSourceCard(candidate));
   const offeredBoundary = currentStepProjection
     ? assessTurnObservationBoundary({
         boundaryKind: currentStepProjection.boundaryKind,
@@ -558,10 +560,12 @@ function applyOffer(params: {
           forgetHandIdentities: selfDamageOutcome.forgetHandIdentities,
         }
       : {}),
+    ...(handInstall ? { handCapacityDelta: handInstall.handCapacityDelta } : {}),
+    ...(currentStepProjection?.handCapacityDelta !== undefined ? { handCapacityDelta: currentStepProjection.handCapacityDelta } : {}),
     knownZoneMoves: consumesKnownHandCard
       ? [
           {
-            instanceId: candidate.sourceCardInstanceId!,
+            instanceId: consumedHandCardId!,
             fromZoneId: "own_hand",
             toZoneId: "projected_committed",
           },

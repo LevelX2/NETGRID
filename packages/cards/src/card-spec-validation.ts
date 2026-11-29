@@ -443,6 +443,18 @@ export function assertCardSpecContract(spec: CardSpec): void {
         "maintenance requires an installed Runner or Corp root card",
       );
   }
+  if (Array.isArray(engine.fortRunWindows)) {
+    for (const [index, value] of engine.fortRunWindows.entries()) {
+      if (typeof value !== "object" || value === null || !("kind" in value) || value.kind !== "install_grip_program_before_encounter") continue;
+      const path = `$cardSpec.engine.fortRunWindows[${index}]`;
+      const rule = closedObject(value, new Set(["capabilityKey", "addressability", "kind", "timing", "cost", "fromZone", "cardType", "installCost", "additionalActions", "visibility"]), path);
+      const cost = closedObject(rule.cost, new Set(["kind"]), path + ".cost");
+      if (identity.side !== "runner" || engine.maintenance === undefined ||
+          rule.timing !== "after_approach_rezzed_ice_before_encounter" || cost.kind !== "enter_maintenance" ||
+          rule.fromZone !== "grip" || rule.cardType !== "program" || rule.installCost !== "normal" ||
+          rule.additionalActions !== 0 || rule.visibility !== "public") invalid(path, "unsupported pre-encounter installation contract");
+    }
+  }
   assertVirusCounterScope(engine.virusCounter);
   assertIceStrengthModifierBindings(engine.modifiers);
   assertCharacteristicOwnership(identity.cardType, characteristics, numeric);

@@ -1,3 +1,4 @@
+import { runnerPreEncounterInstallAssessment } from "./run-window-grip-install";
 import { isRemoteServerId } from "@netgrid/shared";
 import { runnerGeneralCreditsAfterCompletedPath } from "../../run-analysis/visible-run-credit-budget";
 import { paidBreakPrecedesHarmlessResolution } from "./run-window-harmless-resolution";
@@ -662,6 +663,9 @@ function runnerRunWindowActionAssessment(
   runOrigin: RunnerRunOrigin | undefined,
   runRiskReassessment: RunnerRunRiskReassessmentSignal | undefined,
 ): RunnerRunWindowActionAssessment {
+  const preEncounterInstall = runnerPreEncounterInstallAssessment(input, action, runOrigin, payment =>
+    runnerRunRiskContractReassessment(input, runOrigin, payment)?.decision === "preserve_continuation");
+  if (preEncounterInstall) return preEncounterInstall;
   if (action.payload?.approachIceExposeViewDecision === "finish") {
     const binding = runOrigin?.exposeViewingContinuation;
     return {
@@ -1523,6 +1527,8 @@ export function runnerExactRunWindowPhaseActionIds(
   const admissibleRunWindowCandidates = windowCandidates.filter(
     (candidate) => assessments[candidate.actionId]?.admissible === true,
   );
+  if (run.phase === "approach_ice" && input.legalActions.some(action => action.payload?.preEncounterInstallContinue === true))
+    return admissibleRunWindowCandidates.map(candidate => candidate.actionId);
   const fortToll = runnerFortPassTollWindow(input);
   if (fortToll) {
     const selected =

@@ -1,0 +1,290 @@
+import type {
+  CardDefinition,
+  CardInstanceId,
+  GameState,
+  LegalAction,
+} from "@netgrid/shared";
+import type { buildLegalAction } from "./action-builders";
+import type { buildRunnerProgramInstallAction } from "./runner-install-actions";
+import type { buildRunnerProgramTrashBeforeInstallAction } from "./runner-program-trash-install-actions";
+import type { buildRunnerHostedProgramInstallAction } from "./runner-hosted-install-actions";
+import type { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+export type RunnerProgramInstallOfferHost = {
+  state: GameState;
+  cards: {
+    definitionFor: (state: GameState, id: CardInstanceId) => CardDefinition;
+    isUniqueCard: (definition: CardDefinition) => boolean;
+    hasInstalledUniqueCardDefinition: (
+      state: GameState,
+      side: "runner" | "corp",
+      id: number,
+    ) => boolean;
+  };
+  actions: {
+    buildLegalAction: typeof buildLegalAction;
+    buildRunnerProgramInstallAction: typeof buildRunnerProgramInstallAction;
+    buildRunnerProgramTrashBeforeInstallAction: typeof buildRunnerProgramTrashBeforeInstallAction;
+    buildRunnerHostedProgramInstallAction: typeof buildRunnerHostedProgramInstallAction;
+  };
+  runner: {
+    availableRunnerProgramInstallCredits: (state: GameState) => number;
+    runnerCostPenaltySupportCreditCapacity: (state: GameState) => number;
+  };
+  memory: { runnerMemoryLimit: (state: GameState) => number };
+  install: {
+    shouldOfferRunnerProgramTrashBeforeInstall: (
+      state: GameState,
+      definition: CardDefinition,
+    ) => boolean;
+    canHostProgramOnDaemon: (
+      state: GameState,
+      id: CardInstanceId,
+      definition: CardDefinition,
+    ) => boolean;
+  };
+  cardImplementation: {
+    cardImplementationForDefinitionId: typeof cardImplementationForDefinitionId;
+  };
+};
+import { runnerInstallCreditCost } from "../payment/runner-install-cost";
+import { expandRunnerProgramInstallPaymentActions } from "../install/runner-program-install-payment";
+import { quoteRunnerCostPenaltySupportOpening } from "../payment/runner-payment-support";
+
+/** Same admission, target, host, MU replacement and payment routes in main phase and granted install windows. */
+export function buildRunnerGripProgramInstallActions(
+  host: RunnerProgramInstallOfferHost,
+  id: CardInstanceId,
+  options: {
+    spendAction: boolean;
+    availableProgramCredits?: number;
+    availableCostPenaltyCredits?: number;
+  },
+): LegalAction[] {
+  const { state } = host;
+  const instance = state.cardInstances[id];
+  if (
+    !instance ||
+    instance.owner !== "runner" ||
+    instance.controller !== "runner" ||
+    instance.zone.side !== "runner" ||
+    instance.zone.zone !== "grip" ||
+    !state.runner.grip.includes(id)
+  )
+    return [];
+  const definitionFor = host.cards.definitionFor;
+  const definition = definitionFor(state, id);
+  if (definition.type !== "program") return [];
+  const hasClicks = !options.spendAction || state.runner.clicks > 0;
+  const uniqueBlocked =
+    host.cards.isUniqueCard(definition) &&
+    host.cards.hasInstalledUniqueCardDefinition(state, "runner", definition.id);
+  const availableProgramCredits = () =>
+    options.availableProgramCredits ??
+    host.runner.availableRunnerProgramInstallCredits(state);
+  const availableCostPenaltyCredits = () =>
+    options.availableCostPenaltyCredits ??
+    host.runner.runnerCostPenaltySupportCreditCapacity(state);
+  const runnerMemoryLimit = host.memory.runnerMemoryLimit;
+  const cardImplementationForDefinitionId =
+    host.cardImplementation.cardImplementationForDefinitionId;
+  const shouldOfferRunnerProgramTrashBeforeInstall =
+    host.install.shouldOfferRunnerProgramTrashBeforeInstall;
+  const canHostProgramOnDaemon = host.install.canHostProgramOnDaemon;
+  const action = host.actions.buildLegalAction;
+  const buildRunnerProgramInstallAction =
+    host.actions.buildRunnerProgramInstallAction;
+  const buildRunnerProgramTrashBeforeInstallAction =
+    host.actions.buildRunnerProgramTrashBeforeInstallAction;
+  const buildRunnerHostedProgramInstallAction =
+    host.actions.buildRunnerHostedProgramInstallAction;
+  const installedCorpIceTargetIds = (current: typeof state) =>
+    current.corp.servers
+      .flatMap((server) => server.ice)
+      .filter((cardId) => current.cardInstances[cardId])
+      .sort();
+  const icebreakerSubtypeLabel = (subtype: string) =>
+    subtype === "code_gate"
+      ? "Code Gate"
+      : subtype === "sentry"
+        ? "Sentry"
+        : subtype === "wall"
+          ? "Wall"
+          : subtype;
+  const actions: LegalAction[] = [];
+  const pushRunnerProgramInstallAction = (
+    installAction: LegalAction,
+    targetDefinition: CardDefinition,
+  ) => {
+    const installCost = runnerInstallCreditCost(state, id, targetDefinition);
+    installAction.costs = installAction.costs.map((cost) => ({
+      ...cost,
+      ...(cost.credits !== undefined ? { credits: installCost } : {}),
+      ...(options.spendAction ? {} : { clicks: 0 }),
+    }));
+    const paymentActions = expandRunnerProgramInstallPaymentActions(
+      state,
+      installAction,
+      {
+        installCost,
+        availableProgramInstallCredits: availableProgramCredits(),
+      },
+    );
+    const opening =
+      paymentActions.length === 1 &&
+      paymentActions[0] === installAction &&
+      installCost > availableProgramCredits() &&
+      installAction.payload?.runnerProgramTrashBeforeInstall !== true
+        ? quoteRunnerCostPenaltySupportOpening(state, installAction, {
+            amount: installCost,
+            availableWithoutSupport: availableProgramCredits(),
+            context: "runner_program_install",
+          })
+        : undefined;
+    actions.push(
+      ...(opening
+        ? [
+            {
+              ...installAction,
+              payload: {
+                ...installAction.payload,
+                runnerCostPenaltySupportOpeningCreditAmount: opening.amountDue,
+              },
+            },
+          ]
+        : paymentActions),
+    );
+  };
+  if (
+    hasClicks &&
+    definition.type === "program" &&
+    !uniqueBlocked &&
+    availableProgramCredits() + availableCostPenaltyCredits() >=
+      runnerInstallCreditCost(state, id) &&
+    state.runner.memoryUsed + (definition.memoryCost ?? 0) <=
+      runnerMemoryLimit(state)
+  ) {
+    const installBinding = cardImplementationForDefinitionId(
+      definition.id,
+    )?.installTargetBinding;
+    if (installBinding?.kind === "choose_installed_ice_on_install") {
+      for (const targetIceId of installedCorpIceTargetIds(state)) {
+        pushRunnerProgramInstallAction(
+          action(
+            state,
+            "runner",
+            "install_card",
+            `${definition.title}: installiertes ICE wählen`,
+            id,
+            [{ clicks: 1, credits: runnerInstallCreditCost(state, id) }],
+            { cardId: id, selectedCardId: targetIceId },
+            {
+              targetRequirements: [
+                {
+                  id: "targetIce",
+                  kind: "card",
+                  side: "corp",
+                  zoneScope: ["corp.servers.ice"],
+                  visibility: "public",
+                },
+              ],
+            },
+          ),
+          definition,
+        );
+      }
+    } else if (
+      installBinding?.kind === "choose_icebreaker_subtype_on_install"
+    ) {
+      for (const subtype of installBinding.choices ?? [
+        "code_gate",
+        "sentry",
+        "wall",
+      ]) {
+        pushRunnerProgramInstallAction(
+          action(
+            state,
+            "runner",
+            "install_card",
+            `${definition.title}: ${icebreakerSubtypeLabel(subtype)} wählen`,
+            id,
+            [{ clicks: 1, credits: runnerInstallCreditCost(state, id) }],
+            { cardId: id, selectedSubtype: subtype },
+          ),
+          definition,
+        );
+      }
+    } else {
+      pushRunnerProgramInstallAction(
+        buildRunnerProgramInstallAction(state, id, definition),
+        definition,
+      );
+    }
+  }
+  if (
+    hasClicks &&
+    definition.type === "program" &&
+    !uniqueBlocked &&
+    availableProgramCredits() >= runnerInstallCreditCost(state, id) &&
+    shouldOfferRunnerProgramTrashBeforeInstall(state, definition)
+  ) {
+    const installBinding = cardImplementationForDefinitionId(
+      definition.id,
+    )?.installTargetBinding;
+    if (installBinding?.kind === "choose_installed_ice_on_install") {
+      for (const targetIceId of installedCorpIceTargetIds(state)) {
+        pushRunnerProgramInstallAction(
+          buildRunnerProgramTrashBeforeInstallAction(state, id, definition, {
+            kind: "installed_ice",
+            selectedCardId: targetIceId,
+          }),
+          definition,
+        );
+      }
+    } else if (
+      installBinding?.kind === "choose_icebreaker_subtype_on_install"
+    ) {
+      for (const subtype of installBinding.choices ?? [
+        "code_gate",
+        "sentry",
+        "wall",
+      ]) {
+        pushRunnerProgramInstallAction(
+          buildRunnerProgramTrashBeforeInstallAction(state, id, definition, {
+            kind: "icebreaker_subtype",
+            selectedSubtype: subtype,
+          }),
+          definition,
+        );
+      }
+    } else {
+      pushRunnerProgramInstallAction(
+        buildRunnerProgramTrashBeforeInstallAction(state, id, definition),
+        definition,
+      );
+    }
+  }
+  if (
+    hasClicks &&
+    definition.type === "program" &&
+    !uniqueBlocked &&
+    availableProgramCredits() >= runnerInstallCreditCost(state, id)
+  ) {
+    for (const hostId of [
+      ...state.runner.rig.programs,
+      ...state.runner.rig.hardware,
+    ]) {
+      if (!canHostProgramOnDaemon(state, hostId, definition)) continue;
+      const hostDefinition = definitionFor(state, hostId);
+      pushRunnerProgramInstallAction(
+        buildRunnerHostedProgramInstallAction(state, {
+          cardId: id,
+          definition,
+          hostCardId: hostId,
+          hostTitle: hostDefinition.title,
+        }),
+        definition,
+      );
+    }
+  }
+  return actions;
+}

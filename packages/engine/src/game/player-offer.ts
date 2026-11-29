@@ -135,6 +135,7 @@ export function buildMatchPlayerOffer(view: PlayerView): OfferedPlayerView {
       const {
         choiceRequirements,
         payload,
+        runnerMaintenanceHandRepairQuote: _runnerMaintenanceHandRepairQuote,
         corpScoreRecoveryQuote: _corpScoreRecoveryQuote,
         corpMaintenanceAccessQuote: _corpMaintenanceAccessQuote,
         corpMaintenancePreparationQuote: _corpMaintenancePreparationQuote,

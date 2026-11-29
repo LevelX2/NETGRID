@@ -2,6 +2,7 @@ import type { AiDecisionInput, LegalAction, Side } from "@netgrid/shared";
 import {
   assertAbilityRefIdentity,
   parseCanonicalCapabilityId,
+  planningCardByDefinitionId,
 } from "@netgrid/cards/planning";
 
 import type { PlanConditionRef } from "./plan-kernel-types";
@@ -550,13 +551,21 @@ function legalActionMatchesInvocationSource(
   try {
     assertAbilityRefIdentity(action.abilityRef);
     const parsed = parseCanonicalCapabilityId(binding.sourceAbilityId);
+    const grantedProgramInstall = action.type === "install_card" && action.payload !== undefined &&
+      action.payload?.preEncounterInstallSourceId === invocation.sourceCardInstanceId &&
+      action.payload.preEncounterInstallCapabilityId === binding.sourceAbilityId &&
+      planningCardByDefinitionId(parsed.cardDefinitionId)?.engine.fortRunWindows?.some(rule =>
+        rule.kind === "install_grip_program_before_encounter" && rule.capabilityKey === parsed.capabilityKey) === true &&
+      invocation.boundTargets.some(slot => slot.slotId === "installProgram" && slot.values.length === 1 &&
+        slot.values[0]?.kind === "card" && slot.values[0].id === action.payload?.cardId);
+
     return Boolean(
       action.abilityRef &&
       "sourceAbilityId" in action.abilityRef &&
       action.abilityRef.sourceCardInstanceId ===
         invocation.sourceCardInstanceId &&
       action.abilityRef.sourceAbilityId === binding.sourceAbilityId &&
-      action.payload?.cardId === invocation.sourceCardInstanceId &&
+      (action.payload?.cardId === invocation.sourceCardInstanceId || grantedProgramInstall) &&
       action.payload?.cardImplementationCapabilityBindingKind ===
         "card_spec_capability_key" &&
       action.payload?.cardImplementationAbilityId === binding.sourceAbilityId &&

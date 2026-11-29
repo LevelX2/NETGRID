@@ -8,6 +8,21 @@ import { validateMaintenanceAccessState } from "./maintenance-invariants";
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  const installWindow = state.run?.preEncounterInstallWindow;
+  if (installWindow) {
+    const run = state.run!;
+    if (run.phase !== "approach_ice" || state.timingPoint !== "run.approach_ice" ||
+        run.approachedIceId !== installWindow.iceId || !state.cardInstances[installWindow.iceId]?.rezzed ||
+        installWindow.closing !== undefined)
+      errors.push("Pre-encounter install window has invalid current ICE binding.");
+    const installation = installWindow.installation;
+    if (installation && (!installation.originActionId || !state.cardInstances[installation.sourceCardId] ||
+        state.cardInstances[installation.sourceCardId]?.definitionId !== installation.sourceDefinitionId ||
+        !state.runner.grip.includes(installation.programCardId) ||
+        !Number.isSafeInteger(installation.capabilityId) || installation.capabilityId <= 0))
+      errors.push("Pre-encounter installation has invalid paid-source continuation.");
+  }
+
   if (
     state.run?.encounteredIceId &&
     !state.cardInstances[state.run.encounteredIceId]
