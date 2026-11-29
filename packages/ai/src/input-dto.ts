@@ -1,6 +1,13 @@
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
+import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
+import type { VisibleTraceStartFailureQuote } from "@netgrid/shared";
 import { toPublicEventForSide } from "@netgrid/engine";
-import { isCardDefinitionId, isMatchEventId, isRunId, type RunId } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  isMatchEventId,
+  isRunId,
+  type RunId,
+} from "@netgrid/shared";
 import { sanitizeCurrentCorpPunishQuoteSet } from "./corp/punish/punish-route-quote-sanitizer";
 import { sanitizeCorpStartDrawQuote } from "./runtime/corp-start-draw-quote-input";
 import {
@@ -784,6 +791,10 @@ export function buildAiDecisionInputDto(
   params: BuildAiDecisionInputDtoParams,
 ): AiDecisionInput {
   assertActorSideContract(params);
+  const startFailureQuote = currentTraceStartFailureQuote(
+    params.playerView,
+    params.legalActions,
+  );
   const cached = projectedAiHistories.get(params.playerView.publicEvents);
   if (cached && cached.side !== params.side)
     throw new Error("AI input chronicle actor side mismatch.");
@@ -802,7 +813,11 @@ export function buildAiDecisionInputDto(
         }
       : {}),
     side: params.side,
-    playerView: sanitizePlayerView(params.playerView, sanitizedPublicEvents),
+    playerView: sanitizePlayerView(
+      params.playerView,
+      sanitizedPublicEvents,
+      startFailureQuote,
+    ),
     eventTail: sanitizeEventTail(
       params.playerView.publicEvents,
       sanitizedPublicEvents,
@@ -852,6 +867,7 @@ function sanitizeEventTail(
 function sanitizePlayerView(
   view: PlayerView,
   publicEvents: PublicGameEvent[],
+  startFailureQuote?: VisibleTraceStartFailureQuote,
 ): PlayerView {
   if (view.run?.runId !== undefined && !isRunId(view.run.runId))
     throw new Error("invalid_current_run_id");
@@ -948,7 +964,8 @@ function sanitizePlayerView(
   )
     throw new Error("Invalid Engine Runner next-turn credit-click forecast.");
   const mandatoryDraw = view.corpMandatoryBaseDrawQuote;
-  if (mandatoryDraw !== undefined &&
+  if (
+    mandatoryDraw !== undefined &&
     (view.side !== "corp" ||
       !isNonNegativeSafeInteger(mandatoryDraw.virusDrawCount) ||
       !isNonNegativeSafeInteger(mandatoryDraw.baseCount) ||
@@ -982,10 +999,12 @@ function sanitizePlayerView(
     side: view.side,
     stateVersion: view.stateVersion,
     ...(mandatoryDraw
-      ? { corpMandatoryBaseDrawQuote: {
-        baseCount: mandatoryDraw.baseCount,
-        virusDrawCount: mandatoryDraw.virusDrawCount,
-      } }
+      ? {
+          corpMandatoryBaseDrawQuote: {
+            baseCount: mandatoryDraw.baseCount,
+            virusDrawCount: mandatoryDraw.virusDrawCount,
+          },
+        }
       : {}),
     ...(view.runnerNextTurnCreditClicks !== undefined
       ? { runnerNextTurnCreditClicks: view.runnerNextTurnCreditClicks }
@@ -1001,7 +1020,14 @@ function sanitizePlayerView(
     timingPoint: view.timingPoint,
     activeSide: view.activeSide,
     phase: view.phase,
-    ...(view.trace ? { trace: { ...view.trace } } : {}),
+    ...(view.trace
+      ? {
+          trace: {
+            ...view.trace,
+            ...(startFailureQuote ? { startFailureQuote } : {}),
+          },
+        }
+      : {}),
     own: {
       identity: sanitizeVisibleCard(view.own.identity),
       credits: view.own.credits,
@@ -1009,7 +1035,9 @@ function sanitizePlayerView(
         ? { installRezOnlyCredits: view.own.installRezOnlyCredits }
         : {}),
       ...(futureCorpClicks
-        ? { corpFutureFlexibleClicks: [...futureCorpClicks] as [number, number] }
+        ? {
+            corpFutureFlexibleClicks: [...futureCorpClicks] as [number, number],
+          }
         : {}),
       ...(obligation
         ? {
@@ -1969,7 +1997,8 @@ function sanitizeCorpCounterBankPreparationQuote(
     quote.transfer.target !== "chosen_installed_advanceable_card" ||
     quote.transfer.maximum !== "all" ||
     (location.kind !== "corp_hq" &&
-      (location.kind !== "installed_root" || !isNonEmptyString(location.serverId)))
+      (location.kind !== "installed_root" ||
+        !isNonEmptyString(location.serverId)))
   ) {
     return undefined;
   }
@@ -2582,9 +2611,7 @@ function sanitizeVisibleEffectiveIceRunQuote(
   const breakSubroutineCostSourceDefinitionIds =
     value.breakSubroutineCostSourceDefinitionIds === undefined
       ? undefined
-      : sanitizeCardDefinitionIds(
-          value.breakSubroutineCostSourceDefinitionIds,
-        );
+      : sanitizeCardDefinitionIds(value.breakSubroutineCostSourceDefinitionIds);
   const breakSubroutineCostSourceTitles =
     value.breakSubroutineCostSourceTitles === undefined
       ? undefined
@@ -3191,12 +3218,15 @@ function sanitizeVisibleChoiceRequest(
     playerViewSide === "corp" && choice.side === "corp"
       ? forcedIceRezChoiceIceId(choice.source, playerViewStateVersion)
       : undefined;
-  const forcedServer = forcedIceId === undefined
-    ? undefined
-    : servers.find((server) =>
-        server.ice.some((ice) => ice.instanceId === forcedIceId),
-      );
-  const forcedIce = forcedServer?.ice.find((ice) => ice.instanceId === forcedIceId);
+  const forcedServer =
+    forcedIceId === undefined
+      ? undefined
+      : servers.find((server) =>
+          server.ice.some((ice) => ice.instanceId === forcedIceId),
+        );
+  const forcedIce = forcedServer?.ice.find(
+    (ice) => ice.instanceId === forcedIceId,
+  );
   return {
     choiceId: choice.choiceId,
     side: choice.side,
@@ -3286,7 +3316,11 @@ function sanitizeVisibleChoiceRequest(
         optionKind === "prevent_damage"
       ) {
         const amount = option.metadata?.amount;
-        if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount <= 0)
+        if (
+          typeof amount !== "number" ||
+          !Number.isSafeInteger(amount) ||
+          amount <= 0
+        )
           throw new Error("invalid_runner_damage_prevention_amount");
         metadata = { ...metadata, optionKind, amount };
       }
@@ -3294,7 +3328,8 @@ function sanitizeVisibleChoiceRequest(
         playerViewSide === "runner" &&
         choice.side === "runner" &&
         choice.source === "v120.event_modification.interrupt" &&
-        (optionKind === "backup_trashed_programs" || optionKind === "allow_trash")
+        (optionKind === "backup_trashed_programs" ||
+          optionKind === "allow_trash")
       ) {
         if (
           optionKind === "backup_trashed_programs" &&
@@ -3314,7 +3349,12 @@ function sanitizeVisibleChoiceRequest(
         const target = option.metadata?.targetCardInstanceId;
         if (
           !target ||
-          !ownRig.some((card) => card.known && card.type === "program" && card.instanceId === target)
+          !ownRig.some(
+            (card) =>
+              card.known &&
+              card.type === "program" &&
+              card.instanceId === target,
+          )
         )
           throw new Error("invalid_runner_program_backup_target_binding");
         metadata = { ...metadata, optionKind, targetCardInstanceId: target };
@@ -4072,7 +4112,8 @@ function sanitizeLegalActionPayload(
         typeof amount === "number" &&
         Number.isSafeInteger(amount) &&
         (key === "accessTrashCostModifier" || amount >= 0)
-      ) result[key] = amount;
+      )
+        result[key] = amount;
     }
   }
   const runSpendingCap = payload.runSpendingCap;
