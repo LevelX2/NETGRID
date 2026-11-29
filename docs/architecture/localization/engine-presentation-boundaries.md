@@ -90,6 +90,12 @@ darauffolgende Auflösungseintrag nennt die tatsächlich gezahlten und
 verlorenen Credits aus den beiden öffentlichen Ergebnisfeldern.
 Geplante Mengen sind kein Ergebnis: Bei unterbrochenem Kartenziehen zählt
 `resolvedEffects[].amount`, nicht die ursprünglich geplante `drawCardsAmount`.
+Eine gespielte Karte mit Stack-Suche nennt beim Suchbeginn die öffentliche
+Quellenkarte und das Ausspielen. Erst die anschließende `resolve_choice`
+meldet die tatsächlich gewählte Kartenanzahl und das erfolgte Mischen.
+Private Suchergebnisse bleiben verdeckt; ein öffentlich vorgezeigtes Programm
+wird erst im Auflösungseintrag benannt. `chronicle-stack-search.test.ts`
+prüft diesen Ablauf für Mantis und Temple Microcode Outlet in DE/EN/FR.
 Verzögertes Agenda-Stehlen darf noch keine gewonnenen Agendapunkte melden.
 Die Chronik zeigt beim Jack-out den öffentlichen Server und die nächste
 ICE-Position beziehungsweise den Ausstieg vor dem Zugriff im Titel. Sie
