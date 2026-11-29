@@ -1565,6 +1565,13 @@
   };
   const rarityNames = { common: "Common", uncommon: "Uncommon", rare: "Rare" };
 
+  function normalCardAvailability() {
+    const resource = cardResources.implementations;
+    if (resource.error) return "Normale Verfügbarkeit nicht prüfbar";
+    if (!resource.data) return "Normale Karten werden gelesen";
+    return `${num(resource.data.records.length)} normal verfügbar`;
+  }
+
   function setProjectPanel(compact) {
     if (!Object.hasOwn(snapshot, "setProject"))
       return panel(
@@ -1659,6 +1666,7 @@
             ? "Setgerüst noch offen"
             : `${num(current.counts.cards)} von ${num(current.counts.slots)} geplanten Plätzen`,
         ],
+        ["Im normalen Kartenpool", normalCardAvailability()],
         ["Offene Befunde", num(current.counts.open)],
         [
           "Aktuelle Vorschläge",
@@ -3793,7 +3801,7 @@
     }
     $("#nav-card-count").textContent =
       snapshot.setProject && !showingSourceCandidates
-        ? `${num(snapshot.setProject.counts.cards)} übernommen · ${proposedCards().error ? "?" : num(proposedCards().cards.length)} Vorschläge`
+        ? `${normalCardAvailability()} · ${num(snapshot.setProject.counts.cards)} Entwürfe`
         : num(snapshot.cards.length);
     const activeCount = snapshot.tasks.filter(
       (task) => task.status === "running" || task.status === "queued",
