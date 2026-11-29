@@ -10,7 +10,7 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "Search your trash for a card and bring it into your hand.",
+    rulesText: "Search your heap for a card and bring it into your hand.",
   },
   rules: {
     schemaVersion: "card-rules-v1",

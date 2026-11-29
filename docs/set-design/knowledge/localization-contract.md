@@ -1,6 +1,6 @@
 # Zweisprachige neue Sets
 
-Stand: 2026-11-28
+Stand: 2026-11-29
 
 Dieser Vertrag konkretisiert den [Studiovertrag](../studio-contract.md)
 für neue NETGRID-Sets. Neue Sets werden von Anfang an deutsch und englisch
@@ -34,6 +34,12 @@ Kosten, Timing, Seite, Quellenbindung, Ziele, Choices, Limits, Effektende
 und Wiederholungen. Natürliches Deutsch und idiomatisches Englisch dürfen
 anders formulieren, aber keine abweichenden Bedingungen oder zusätzlichen
 Wirkungen enthalten.
+
+Regelbegriffe folgen dem [Produktglossar](../../architecture/card-rules/card-rule-translation-glossary.md).
+Der Runner-Ablagestapel heißt auf Deutsch `Heap`, auf Englisch `heap`;
+die Handlung heißt `trashen` beziehungsweise `trash`. Trashkosten, Abwerfen
+und Entfernen aus dem Spiel behalten ihre eigenen Begriffe. Diese Wortwahl
+gilt auch für Fähigkeitslabels und den aus dem Regeltext gesetzten Bildsatz.
 
 Es gibt keine eigene Regelautorität je Sprache. CardSpec und Engine
 behalten ihre Zuständigkeit; eine Übersetzung ändert keine LegalAction und

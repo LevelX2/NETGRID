@@ -11,6 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain an action during each of your turns.",
+    localizations: {
+      de: {
+        title: "Zweigniederlassung",
+        rulesText: "Du erhältst in jedem deiner Züge 1 zusätzliche Aktion.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
