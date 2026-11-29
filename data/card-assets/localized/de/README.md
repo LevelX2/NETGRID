@@ -28,11 +28,16 @@ Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 | 414        | Genetics-Visionary Acquisition | [Genetikpionier-Abwerbung](rendered/full/onr_v1_202_genetics-visionary-acquisition.png)    | 3 / 1                |
 | 415        | Hostile Takeover               | [Feindliche Übernahme](rendered/full/onr_v1_203_hostile-takeover.png)                      | 3 / 1                |
 | 416        | Ice Transmutation              | [ICE-Transmutation](rendered/full/onr_v1_204_ice-transmutation.png)                        | 5 / 3                |
+| 417        | Main-Office Relocation         | [Hauptquartier-Verlegung](rendered/full/onr_v1_205_main-office-relocation.png)             | 4 / 3                |
+| 418        | Marine Arcology                | [Meeresarkologie](rendered/full/onr_v1_206_marine-arcology.png)                            | 3 / 2                |
+| 419        | Netwatch Operations Office     | [Netwatch-Einsatzzentrale](rendered/full/onr_v1_207_netwatch-operations-office.png)        | 5 / 2                |
+| 420        | On-Call Solo Team              | [Solo-Einsatzteam](rendered/full/onr_v1_208_on-call-solo-team.png)                         | 4 / 3                |
+| 421        | Political Coup                 | [Politischer Putsch](rendered/full/onr_v1_209_political-coup.png)                          | 4 / 2                |
 | 424        | Priority Requisition           | [Priorisierte Anforderung](rendered/full/onr_v1_212_priority-requisition.png)              | 5 / 3                |
 | 426        | Project Babylon                | [Projekt Babylon](rendered/full/onr_v1_214_project-babylon.png)                            | 3 / 1                |
 | 432        | Tycho Extension                | [Tycho-Erweiterung](rendered/full/onr_v1_220_tycho-extension.png)                          | 4 / 4                |
 
-Die zwanzig deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
+Die fünfundzwanzig deutschen Namen sind auf Bedeutung, natürliche deutsche Form und
 lokale Titelkollisionen geprüft. Ihre vollständigen deutschen Texte stehen als
 `text.localizations.de` in den jeweiligen Originalset-CardSpecs. Bildmanifest
 und deutscher Tooltipkatalog enthalten denselben Wortlaut. Originaltitel und
@@ -80,7 +85,18 @@ reduzieren den Entwicklungsbedarf des jeweiligen Untertyps um eins.
 ICE-Transmutation wählt beim Werten ein gerezztes ICE. Die zusätzlichen
 Subroutinen stehen als Kopien jeweils unmittelbar hinter ihrem Original.
 
-`frameId: maintenance-window-agenda-v1` wählt für diese zwanzig Karten den
+Hauptquartier-Verlegung, Netwatch-Einsatzzentrale, Solo-Einsatzteam und
+Politischer Putsch behalten ihre geprüften Namen. Meeresarkologie wird als
+deutsches Kompositum zusammengeschrieben. Die Hauptquartier-Verlegung erhöht
+das Handlimit um zwei. Meeresarkologie kostet zwei Aktionen für drei Credits.
+Netwatch beginnt für eine Aktion einen Trace 2 und gibt dem Runner bei Erfolg
+einen Tag. Das Solo-Einsatzteam kostet eine Aktion und verursacht beim Runner
+einen Fleischschaden; mindestens ein Tag ist Voraussetzung für die Aktivierung.
+Politischer Putsch lädt beim Werten zwölf Credits und entnimmt für eine Aktion
+drei Credits oder den kleineren Rest; ein positiver Vorrat ist Voraussetzung.
+Die Namen und die knappen Regeltexte bleiben auf denselben Originalwerten.
+
+`frameId: maintenance-window-agenda-v1` wählt für diese fünfundzwanzig Karten den
 gemeinsamen eigenen Rahmen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Eine breite gemusterte
 kobaltblaue Platte umschließt das opake helle Textfenster. Der erhöhte Ansatz
@@ -89,7 +105,7 @@ Die Form greift die allgemeine Lesestruktur der privat vorhandenen
 Originalagenda auf; Textur und Rahmen sind eigene Vektorgeometrie. Die fünf
 Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
-Die übrigen 13 Originalset-Agenden behalten ihren älteren blauen
+Die übrigen acht Originalset-Agenden behalten ihren älteren blauen
 `project-frame-v1` mit Draft-Übersetzung. Dessen Begriffe wie „Gridmark“ und
 „aktivieren“ sind kein Maßstab für weitere Tranchen. Neue Bildtexte erhalten
 ausdrückliche Wertungszeitpunkte und verwenden Credits, rezzen,
@@ -126,13 +142,13 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die zwanzig neu gesetzten
+Layoutmessung. Alte Originalset-Bilder haben 1488 × 2079 px, die fünfundzwanzig neu gesetzten
 Fassungen und Wartungsfenster 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
 `node scripts/check-card-asset-retention.mjs` prüft die 33 Bildbindungen.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
-zwanzig kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
+fünfundzwanzig kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder

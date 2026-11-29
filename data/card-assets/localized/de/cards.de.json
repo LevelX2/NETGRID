@@ -757,13 +757,13 @@
       "printingId": "onr_v1_205_main-office-relocation",
       "sourceTitle": "Main-Office Relocation",
       "localizedTitle": "Hauptquartier-Verlegung",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "gray-ops",
       "sourceProjectClasses": ["gray-ops"],
       "sourceSubtypes": ["gray-ops"],
-      "localizedProjectClass": "Projekt - Graue Operation",
+      "localizedProjectClass": "Agenda – Graue Operation",
       "advancementRequirement": 4,
       "projectPoints": 3,
       "sourceText": "Hand size +2.",
@@ -773,12 +773,12 @@
           "segments": [
             {
               "type": "text",
-              "text": "Handlimit +2."
+              "text": "Dein Handlimit ist um 2 erhöht."
             }
           ]
         }
       ],
-      "localizedRulesText": "Handlimit +2.",
+      "localizedRulesText": "Dein Handlimit ist um 2 erhöht.",
       "artPrompt": "Corporate headquarters relocation, mobile tower modules and secure transit corridors over a neon city, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -799,14 +799,14 @@
       "cardId": 418,
       "printingId": "onr_v1_206_marine-arcology",
       "sourceTitle": "Marine Arcology",
-      "localizedTitle": "Meeres-Arkologie",
-      "frameId": "project-frame-v1",
+      "localizedTitle": "Meeresarkologie",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "asset",
       "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Projekt - Anlage",
+      "localizedProjectClass": "Agenda – Anlage",
       "advancementRequirement": 3,
       "projectPoints": 2,
       "sourceText": "A, A: Gain [3].",
@@ -815,27 +815,13 @@
           "type": "paragraph",
           "segments": [
             {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 2
-            },
-            {
               "type": "text",
-              "text": "Erhalte "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 3
-            },
-            {
-              "type": "text",
-              "text": "."
+              "text": "2 Aktionen: Erhalte 3 Credits."
             }
           ]
         }
       ],
-      "localizedRulesText": "2 Aktionen: Erhalte 3 Gridmark.",
+      "localizedRulesText": "2 Aktionen: Erhalte 3 Credits.",
       "artPrompt": "Marine cyberpunk arcology above dark water, corporate habitat domes and undersea fiber-optic networks, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -857,33 +843,28 @@
       "printingId": "onr_v1_207_netwatch-operations-office",
       "sourceTitle": "Netwatch Operations Office",
       "localizedTitle": "Netwatch-Einsatzzentrale",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "asset",
       "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Projekt - Anlage",
+      "localizedProjectClass": "Agenda – Anlage",
       "advancementRequirement": 5,
       "projectPoints": 2,
-      "sourceText": "[A]: Trace 2 - If trace is successful, give Runner a tag.",
+      "sourceText": "A: Trace 2 - If trace is successful, give Runner a tag.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
               "type": "text",
-              "text": "Ortung 2 - bei Erfolg erhält der Runner 1 Markierung."
+              "text": "1 Aktion: Trace 2 – Bei Erfolg erhält der Runner 1 Tag."
             }
           ]
         }
       ],
-      "localizedRulesText": "1 Aktion Ortung 2 - bei Erfolg erhält der Runner 1 Markierung.",
+      "localizedRulesText": "1 Aktion: Trace 2 – Bei Erfolg erhält der Runner 1 Tag.",
       "artPrompt": "Cyberpunk network operations office, trace consoles, signal triangulation beams and corporate security glass, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -905,33 +886,28 @@
       "printingId": "onr_v1_208_on-call-solo-team",
       "sourceTitle": "On-Call Solo Team",
       "localizedTitle": "Solo-Einsatzteam",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "asset",
       "sourceProjectClasses": ["asset"],
       "sourceSubtypes": ["asset"],
-      "localizedProjectClass": "Projekt - Anlage",
+      "localizedProjectClass": "Agenda – Anlage",
       "advancementRequirement": 4,
       "projectPoints": 3,
-      "sourceText": "[A]: Do 1 meat damage. Use this ability only if Runner is tagged.",
+      "sourceText": "A: Do 1 meat damage. Use this ability only if Runner is tagged.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
               "type": "text",
-              "text": "Verursache 1 Fleischschaden. Nur wenn der Runner markiert ist."
+              "text": "1 Aktion: Verursache beim Runner 1 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat."
             }
           ]
         }
       ],
-      "localizedRulesText": "1 Aktion Verursache 1 Fleischschaden. Nur wenn der Runner markiert ist.",
+      "localizedRulesText": "1 Aktion: Verursache beim Runner 1 Fleischschaden. Nur verwendbar, wenn der Runner mindestens 1 Tag hat.",
       "artPrompt": "On-call cyberpunk solo response team in a corporate armory, tactical silhouettes and amber alert lighting, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
@@ -953,60 +929,28 @@
       "printingId": "onr_v1_209_political-coup",
       "sourceTitle": "Political Coup",
       "localizedTitle": "Politischer Putsch",
-      "frameId": "project-frame-v1",
+      "frameId": "maintenance-window-agenda-v1",
       "type": "project",
       "displayOnly": true,
       "sourceProjectClass": "black-ops",
       "sourceProjectClasses": ["black-ops"],
       "sourceSubtypes": ["black-ops"],
-      "localizedProjectClass": "Projekt - Schwarze Operation",
+      "localizedProjectClass": "Agenda – Schwarze Operation",
       "advancementRequirement": 4,
       "projectPoints": 2,
-      "sourceText": "Put 12 from the bank on Political Coup when you score it.\n[A]: Take 3 from Political Coup, if it has any bits.",
+      "sourceText": "Put [12] from the bank on Political Coup when you score it.\nA: Take [3] from Political Coup, if it has any bits.",
       "localizedRules": [
         {
           "type": "paragraph",
           "segments": [
             {
               "type": "text",
-              "text": "Lege "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 12
-            },
-            {
-              "type": "text",
-              "text": " aus der Bank auf dieses Projekt."
-            }
-          ]
-        },
-        {
-          "type": "paragraph",
-          "segments": [
-            {
-              "type": "symbol",
-              "symbol": "action",
-              "amount": 1
-            },
-            {
-              "type": "text",
-              "text": "Nimm "
-            },
-            {
-              "type": "symbol",
-              "symbol": "gridmark",
-              "amount": 3
-            },
-            {
-              "type": "text",
-              "text": " davon."
+              "text": "Wenn du diese Agenda wertest, lege 12 Credits aus der Bank darauf.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen."
             }
           ]
         }
       ],
-      "localizedRulesText": "Lege 12 Gridmark aus der Bank auf dieses Projekt.\n1 Aktion Nimm 3 Gridmark davon.",
+      "localizedRulesText": "Wenn du diese Agenda wertest, lege 12 Credits aus der Bank darauf.\n\n1 Aktion: Nimm 3 Credits von dieser Agenda (oder den Rest, falls weniger übrig sind). Nur verwendbar, solange Credits darauf liegen.",
       "artPrompt": "Cyberpunk political coup, corporate influence over a government chamber with neon red control lines, no readable text.",
       "artGeneration": {
         "method": "project-local generated or preserved raster draft",
