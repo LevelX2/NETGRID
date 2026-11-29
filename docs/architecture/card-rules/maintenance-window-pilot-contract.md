@@ -61,6 +61,16 @@ Englisch steht in den primären CardSpec-Textfeldern, Deutsch in
 abgeleitet. Alte Sets werden hier nicht übersetzt. Kartentext bleibt Anzeige
 und Herkunft; allein die deklarative Engine-Sektion führt die Mechanik.
 
+Die normalen Kartenbilder sind fertig gerenderte PNG-Dateien pro Sprache:
+Illustration, typgerechter Rahmen, Symbole, gedruckte Werte und Regeltext
+bilden eine Bilddatei. `data/card-assets/maintenance-window/cards.images.json`
+verknüpft die normalen Printing-IDs mit den deutschen und englischen
+Bildfassungen. Die vorhandene Einstellung `preferGermanCardImages` wählt
+die Fassung; die Oberfläche skaliert das fertige Bild. Statische Kartendaten
+werden nicht nochmals darübergelegt. Aktuelle Spielzustände wie Wartung und
+Entwicklungszähler bleiben eigene Anzeigen. Änderungen am Satz, Symbol oder
+Motivausschnitt erzeugen neue Bilddateien mit neuem Inhalts-Hash.
+
 Die Rules Engine bietet LegalActions an und revalidiert vor Ausführung
 Seite, Zustand, Version, Timing, Kosten, Ziele und Choices. Generische
 Mechanikverträge ersetzen Namens- oder ID-Sonderpfade. Hidden-Information-

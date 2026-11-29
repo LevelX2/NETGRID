@@ -4,6 +4,8 @@ Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
 `docs/ui-designsets/maintenance-window/frames.mjs`. Rahmen, Feldgeometrie und
 Außenformat bleiben erhalten. Der ältere Agenda-Renderer
 `localized/de/project-frame-v1` ist keine Vorlage für die anderen Typen.
+Das gemeinsame Trashfeld verwendet ein gezeichnetes Abfalleimer-Symbol mit
+der Zahl im Behälter anstelle des früheren beschrifteten Rechtecks.
 
 Der aktuelle kanonische Studioentwurf umfasst 60 Karten in Setfassung 8. Daraus
 entstehen 120 vollständige Proben, je eine deutsche und englische Fassung.
@@ -11,6 +13,16 @@ Titel, Regeltext, gedruckte Werte, Untertypen, MU und Einzigartigkeit kommen
 aus den aktuellen Kartenartefakten. Die alten Pilottexte werden nicht benutzt.
 Alle Proben bleiben Entwürfe; ein vollständiger Satz ist kein Nachweis guter
 Lesbarkeit oder fertiger Druckdaten.
+
+Mit `--normal-card-images` erzeugt derselbe Renderer vollständige normale
+Kartenbilder ohne Entwurfsfußzeile. Für die 35 normal implementierten Karten
+liegen 70 DE/EN-Bilder vor. Der Publisher
+`tools/set-design-studio/scripts/publish-normal-card-images.mjs` übernimmt
+diese Fassungen unter ihren normalen Printing-IDs. Die Oberfläche wählt die
+Bildsprache und skaliert nur das fertige PNG; Frame und Text werden nicht
+zur Laufzeit zusammengesetzt. Einzelne Satz- und Motiveinstellungen lassen
+sich vor erneutem Rendern korrigieren. Eine spätere französische Fassung
+nutzt denselben Weg mit eigenen übersetzten Texten.
 
 ## Typen und Bildfenster
 
