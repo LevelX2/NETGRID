@@ -157,10 +157,10 @@ export function RunTimelineOverlay({
   );
   const verticalSteps = [...RUN_TIMELINE_STEPS].reverse();
   const approachedIce = run.approachedIce
-    ? enrichVisibleCard(run.approachedIce, cardDetailsById)
+    ? enrichVisibleCard(run.approachedIce, cardDetailsById, view)
     : null;
   const encounteredIce = run.encounteredIce
-    ? enrichVisibleCard(run.encounteredIce, cardDetailsById)
+    ? enrichVisibleCard(run.encounteredIce, cardDetailsById, view)
     : null;
   const encounteredIceForTooltip = encounteredIce?.rulesText
     ? {
