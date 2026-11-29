@@ -1969,6 +1969,15 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Modulwechsel behält die normale Zuständigkeit des installierten Programms:
+Eine aktuelle Breaker-Antwort wird als exakt gequotete Installation im
+Coverage-Plan geführt, während Eventquelle und Handprogramm verschieden
+bleiben. Development bewertet andere aktuelle Austauschzwecke ohne zweite
+Auswahl für einen bereits gebundenen Coverage-Auftrag. Der aktuelle Step
+bildet beide Handabgänge und die Rücknahme ab; Runpläne planen anschließend
+vom realen Enginezustand. Grenzen und normale Fortsetzungen stehen bei
+[Modulwechsel](../card-rules/module-swap.md).
+
 Die aktuelle normale Reparatur eines installierten Handlimit-Providers bleibt
 bei Development. Ein privater Engine-Nachweis bindet Quelle, Aktion, Version,
 volle Zahlung und die tatsächlich reparierte Handgrenze. Bestehender

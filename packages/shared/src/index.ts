@@ -1305,6 +1305,7 @@ export type ChoiceContinuation =
   | {
       family: "runner_program_trash_before_install";
       preEncounterInstallOriginActionId?: string;
+      programSwapOriginActionId?: string;
       originActionId: string;
       sourceCardInstanceId: CardInstanceId;
       sourceCardDefinitionId: CardDefinitionId;
@@ -2468,6 +2469,17 @@ export type GameState = {
   gameEndReason?: GameEndReason;
   agendaPointsToWin: number;
   setup?: SetupState;
+  /** A played event has already paid its return cost; resume only this normal install. */
+  pendingRunnerProgramSwap?: {
+    originActionId: string;
+    eventCardId: CardInstanceId;
+    eventDefinitionId: CardDefinitionId;
+    capabilityId: CanonicalCapabilityId;
+    returnedProgramId: CardInstanceId;
+    programCardId: CardInstanceId;
+    normalInstallActionId: string;
+    installAction: LegalAction;
+  };
   pendingChoice?: PendingChoice;
   pendingAardvarkBreakerContinuation?: {
     aardvarkId: CardInstanceId;
@@ -2821,6 +2833,7 @@ export type GameState = {
 
 export type Cost = {
   maintenanceSourceCardId?: CardInstanceId;
+  returnProgramToGripCardId?: CardInstanceId;
   clicks?: number;
   credits?: number;
 };
@@ -2863,7 +2876,23 @@ export type RunnerMaintenanceHandRepairQuote = {
   handLimitAfter: number;
 };
 
+/** Private current Engine receipt for one prebound program exchange. */
+export type RunnerProgramSwapQuote = {
+  schemaVersion: "runner-program-swap-v1";
+  actionId: string;
+  stateVersion: number;
+  eventCardId: CardInstanceId;
+  returnedProgramId: CardInstanceId;
+  programCardId: CardInstanceId;
+  normalInstallActionId: string;
+  removedInstalledCardIds: CardInstanceId[];
+  memoryUsedAfterReturn: number;
+  memoryLimitAfterReturn: number;
+  installCredits: number;
+};
+
 export type LegalAction = EncounterActionTargets & {
+  runnerProgramSwapQuote?: RunnerProgramSwapQuote;
   runnerMaintenanceHandRepairQuote?: RunnerMaintenanceHandRepairQuote;
   /** Corp-private current access cost projection; never a public offer field. */
   corpMaintenanceAccessQuote?: import("./maintenance-access-quote").CorpMaintenanceAccessQuote;

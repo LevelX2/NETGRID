@@ -1,3 +1,4 @@
+import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
 import type {
   CardDefinition,
   CardInstanceId,
@@ -73,7 +74,11 @@ export function buildRunnerGripProgramInstallActions(
     return [];
   const definitionFor = host.cards.definitionFor;
   const definition = definitionFor(state, id);
-  if (definition.type !== "program") return [];
+  if (
+    definition.type !== "program" ||
+    !runnerInstallCapabilitiesMet(state, definition)
+  )
+    return [];
   const hasClicks = !options.spendAction || state.runner.clicks > 0;
   const uniqueBlocked =
     host.cards.isUniqueCard(definition) &&

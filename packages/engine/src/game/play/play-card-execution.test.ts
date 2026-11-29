@@ -119,6 +119,23 @@ function hostFor(
 ): PlayCardExecutionHost {
   const host: PlayCardExecutionHost = {
     state: targetState,
+    programSwap: {
+      returnInstalledProgramToGrip: () => {
+        throw Error("Unexpected program swap");
+      },
+      removeFromAllZones: () => {
+        throw Error("Unexpected program swap");
+      },
+      spendClick: () => {
+        throw Error("Unexpected program swap");
+      },
+      spendCredits: () => {
+        throw Error("Unexpected program swap");
+      },
+      installProgram: () => {
+        throw Error("Unexpected program swap");
+      },
+    },
     zones: {
       removeFromAllZones: (cardId) => {
         calls.push(`remove:${cardId}`);
@@ -161,6 +178,7 @@ function hostFor(
 
   return {
     state: targetState,
+    programSwap: host.programSwap,
     zones: { ...host.zones, ...overrides.zones },
     payment: { ...host.payment, ...overrides.payment },
     events: { ...host.events, ...overrides.events },
@@ -312,11 +330,11 @@ describe("play-card-execution", () => {
   it("does not synthesize card-specific hidden-zone or bad-publicity payloads", () => {
     const hiddenCalls: string[] = [];
     const hiddenState = state();
-    hiddenState.cardInstances[OPERATION_ID] = instance(
-      OPERATION_ID,
-      596,
-      { owner: "corp", controller: "corp", zone: { side: "corp", zone: "hq" } },
-    );
+    hiddenState.cardInstances[OPERATION_ID] = instance(OPERATION_ID, 596, {
+      owner: "corp",
+      controller: "corp",
+      zone: { side: "corp", zone: "hq" },
+    });
     const hiddenAction = legalAction("play_operation", OPERATION_ID, 2);
     hiddenAction.payload = {
       ...(hiddenAction.payload ?? {}),

@@ -517,9 +517,11 @@ function applyOffer(params: {
   }
   const selfDamageOutcome = currentStepProjection?.selfDamageOutcome;
   const handInstall = currentStepProjection?.handInstall;
-  const handDelta = handInstall ? -1 :
-    selfDamageOutcome?.handCountDelta ?? exactHandDelta(frame, candidate);
-  const consumedHandCardId = handInstall?.cardInstanceId ?? candidate.sourceCardInstanceId;
+  const handDelta = handInstall
+    ? -1
+    : (selfDamageOutcome?.handCountDelta ?? exactHandDelta(frame, candidate));
+  const consumedHandCardId =
+    handInstall?.cardInstanceId ?? candidate.sourceCardInstanceId;
   const consumesKnownHandCard =
     handDelta < 0 &&
     consumedHandCardId !== undefined &&
@@ -560,17 +562,23 @@ function applyOffer(params: {
           forgetHandIdentities: selfDamageOutcome.forgetHandIdentities,
         }
       : {}),
-    ...(handInstall ? { handCapacityDelta: handInstall.handCapacityDelta } : {}),
-    ...(currentStepProjection?.handCapacityDelta !== undefined ? { handCapacityDelta: currentStepProjection.handCapacityDelta } : {}),
-    knownZoneMoves: consumesKnownHandCard
-      ? [
-          {
-            instanceId: consumedHandCardId!,
-            fromZoneId: "own_hand",
-            toZoneId: "projected_committed",
-          },
-        ]
-      : [],
+    ...(handInstall
+      ? { handCapacityDelta: handInstall.handCapacityDelta }
+      : {}),
+    ...(currentStepProjection?.handCapacityDelta !== undefined
+      ? { handCapacityDelta: currentStepProjection.handCapacityDelta }
+      : {}),
+    knownZoneMoves:
+      currentStepProjection?.knownZoneMoves ??
+      (consumesKnownHandCard
+        ? [
+            {
+              instanceId: consumedHandCardId!,
+              fromZoneId: "own_hand",
+              toZoneId: "projected_committed",
+            },
+          ]
+        : []),
     boardUpdates: [],
     usageAdds: [
       `turn_search_invocation:${params.offer.head.invocation.invocationKey}`,

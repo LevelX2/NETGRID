@@ -216,7 +216,8 @@ export function prepareCorpTurnPlanner(params: {
           compareValidatedPlanAssessments(
             left.route.assessment,
             right.route.assessment,
-          ) || comparePlanIdentities(left.route.instance, right.route.instance) ||
+          ) ||
+          comparePlanIdentities(left.route.instance, right.route.instance) ||
           left.head.candidateId.localeCompare(right.head.candidateId),
       )
       .reduce((records, record) => {
@@ -315,20 +316,21 @@ export function prepareCorpTurnPlanner(params: {
   // A purge that needs all remaining actions loses its draw window if
   // projected behind paid defense or economy steps. A valid P1 win still
   // ends the game before the mandatory draw.
-  const mandatoryDrawPurge = urgentPriorityClass === "P2"
-    ? obligationPreservingHeads.find(
-        (head) =>
-          head.priorityClass === "P2" &&
-          head.moduleId === "corp.respond_to_virus_pressure" &&
-          domain?.virusPressure.some(
-            (signal) =>
-              signal.removesMandatoryDrawShortfall &&
-              signal.stateVersion === input.playerView.stateVersion &&
-              signal.actionId === head.currentBinding.actionId &&
-              signal.actionCost === input.playerView.own.clicks,
-          ),
-      )
-    : undefined;
+  const mandatoryDrawPurge =
+    urgentPriorityClass === "P2"
+      ? obligationPreservingHeads.find(
+          (head) =>
+            head.priorityClass === "P2" &&
+            head.moduleId === "corp.respond_to_virus_pressure" &&
+            domain?.virusPressure.some(
+              (signal) =>
+                signal.removesMandatoryDrawShortfall &&
+                signal.stateVersion === input.playerView.stateVersion &&
+                signal.actionId === head.currentBinding.actionId &&
+                signal.actionCost === input.playerView.own.clicks,
+            ),
+        )
+      : undefined;
   const offers = offersForHeads({
     input,
     heads,
@@ -839,7 +841,9 @@ function dispositionsForUnmaterializedSpecializedLines(params: {
               candidate.sourceCardInstanceId === signal.sourceInstanceId) &&
             (!signal.sourceDefinitionIds ||
               (candidate.sourceDefinitionId !== undefined &&
-                signal.sourceDefinitionIds.includes(candidate.sourceDefinitionId))),
+                signal.sourceDefinitionIds.includes(
+                  candidate.sourceDefinitionId,
+                ))),
         )
         .map((candidate) => candidate.actionId);
     for (const actionId of actionIds) {
@@ -1459,6 +1463,9 @@ function targetsForRequirement(
   candidate: ActionSemanticCandidate,
   requirement: TargetRequirement,
 ): PlanTargetRef[] {
+  // An explicit Engine-bound target is this slot's identity, not a candidate pool.
+  if (requirement.kind === "card" && requirement.targetCardRef !== undefined)
+    return [{ kind: "card", id: requirement.targetCardRef }];
   const selected = (candidate.targetContext?.selectedTargets ?? []).filter(
     (target) => targetMatchesRequirement(target, requirement),
   );
@@ -1872,7 +1879,9 @@ function boundaryForCandidate(
   }
   if (
     head?.rootPlanModuleId === "corp.economy" &&
-    head.rootPlanDedupeKey?.startsWith("economy-visible-liquidity-development:") &&
+    head.rootPlanDedupeKey?.startsWith(
+      "economy-visible-liquidity-development:",
+    ) &&
     candidate.semanticActionType === "economy.gain_credit" &&
     candidate.sourceKind === "basic_action"
   ) {

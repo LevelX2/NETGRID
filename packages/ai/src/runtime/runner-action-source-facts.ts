@@ -1,4 +1,8 @@
 import {
+  currentRunnerProgramSwapFacts,
+  validateRunnerProgramSwapQuote,
+} from "../actions/runner-program-swap-facts";
+import {
   type AiDecisionInput,
   type LegalAction,
   type VisibleCard,
@@ -45,6 +49,8 @@ export function runnerInstallSourceInstanceId(
   candidate: ActionSemanticCandidate,
   action: LegalAction | undefined,
 ): string | undefined {
+  if (action?.runnerProgramSwapQuote !== undefined)
+    return validateRunnerProgramSwapQuote(action)?.programCardId;
   if (candidate.sourceCardInstanceId) return candidate.sourceCardInstanceId;
   const cardId = action?.payload?.cardId;
   if (typeof cardId === "string" && cardId.length > 0) return cardId;
@@ -53,4 +59,17 @@ export function runnerInstallSourceInstanceId(
     action.source !== "basic_action"
     ? action.source
     : undefined;
+}
+
+/** Installation target identity is distinct from an event/grant source. */
+export function runnerInstallTargetDefinitionId(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+): number | undefined {
+  const action = input.legalActions.find(
+    (a) => a.actionId === candidate.actionId,
+  );
+  if (action?.runnerProgramSwapQuote !== undefined)
+    return currentRunnerProgramSwapFacts(input, action)?.target.definitionId;
+  return runnerCandidateSourceDefinitionId(input, candidate);
 }

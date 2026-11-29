@@ -137,12 +137,21 @@ export type CardMechanicalDefinition = {
     duration: "current_run";
     visibility: "public";
   };
-  runnerEventTargetedEffect?: {
-    kind: "add_strength_counter_to_installed_icebreaker";
-    counterType: "power";
-    amount: number;
-    visibility: "public";
-  };
+  runnerEventTargetedEffect?:
+    | {
+        kind: "add_strength_counter_to_installed_icebreaker";
+        counterType: "power";
+        amount: number;
+        visibility: "public";
+      }
+    | {
+        kind: "return_installed_program_then_install_grip_program";
+        timing: "owner_main_outside_run";
+        additionalCost: "return_installed_program_to_grip";
+        installCost: "normal";
+        additionalActions: 0;
+        visibility: "hidden_info_barrier";
+      };
   damagePreventionSources?: readonly CardDamagePreventionSourceImplementation[];
   flatlineReplacementSources?: readonly CardFlatlineReplacementSourceImplementation[];
   tagPreventionSources?: readonly CardTagPreventionSourceImplementation[];

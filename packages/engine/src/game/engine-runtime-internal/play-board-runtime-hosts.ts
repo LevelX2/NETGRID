@@ -1,3 +1,4 @@
+import { installCard } from "../install/install-card";
 import { type GameState } from "@netgrid/shared";
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { rezCostForCard } from "../payment";
@@ -7,7 +8,10 @@ import { credits, spendClick, spendCredits } from "../state/economy-mutation";
 import { ensureCorpTurnFlags } from "../state/turn-flags-counters";
 import { removeFromAllZones } from "../state/zone-mutation";
 import { buildLegalAction as action } from "../turn/action-builders";
-import { addRunnerTagsWithPrevention, resolveDamageOperation } from "../damage/damage-core";
+import {
+  addRunnerTagsWithPrevention,
+  resolveDamageOperation,
+} from "../damage/damage-core";
 import {
   resolveConcealAndReorderInstalledIce,
   startCorpRdTopReorderChoice,
@@ -51,6 +55,16 @@ export function createPlayBoardRuntimeHosts(
     const operationHost = corpOperationResolutionHost(state);
     return {
       state,
+      programSwap: {
+        returnInstalledProgramToGrip: (id) => {
+          deps.returnRunnerInstalledProgramsToGripForAccess(state, [id]);
+        },
+        removeFromAllZones: (id) => removeFromAllZones(state, id),
+        spendClick: () => spendClick(state, "runner"),
+        spendCredits: (amount) => spendCredits(state, "runner", amount),
+        installProgram: (action) =>
+          installCard(deps.installCardHost(state), action),
+      },
       zones: {
         removeFromAllZones: (cardId) => removeFromAllZones(state, cardId),
       },

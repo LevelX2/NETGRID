@@ -1,3 +1,4 @@
+import { isPaidRunnerProgramSwapInstall } from "../install/runner-program-swap-state";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
   type CardDefinition,
@@ -29,7 +30,11 @@ import {
   ensureRunnerTurnFlags,
   setCardCounter,
 } from "../state/turn-flags-counters";
-import { createRemote, ensureSpecialZones, removeFromAllZones } from "../state/zone-mutation";
+import {
+  createRemote,
+  ensureSpecialZones,
+  removeFromAllZones,
+} from "../state/zone-mutation";
 import { assertCorpCanCreateNewDataFort } from "../turn/corp-data-fort-lock";
 import {
   installCard as executeInstallCard,
@@ -46,9 +51,18 @@ import {
   damagePreventionSourcesForDefinition,
   isRunnerHardwareDeckDefinition,
 } from "../damage/damage-core";
-import { hostedPaymentCredits, shouldLoadLegacyRecurringCredits } from "../run/run-duration-payment";
-import { beginEncounter, continueAfterCorpRootRezIfWindowIsComplete } from "../run/encounter-entry";
-import { corpRunRootRezActionsAvailable, handleRunRootRezPostRez } from "../run/run-rez-window";
+import {
+  hostedPaymentCredits,
+  shouldLoadLegacyRecurringCredits,
+} from "../run/run-duration-payment";
+import {
+  beginEncounter,
+  continueAfterCorpRootRezIfWindowIsComplete,
+} from "../run/encounter-entry";
+import {
+  corpRunRootRezActionsAvailable,
+  handleRunRootRezPostRez,
+} from "../run/run-rez-window";
 import {
   isFortTraceBitPoolSource,
   markFortActivityForRunGate,
@@ -497,11 +511,11 @@ export function createCardLifecycleRuntimeHosts(
     ].filter((id) => id !== cardId);
     state.runner.grip = [];
     state.runner.heap = [];
-    state.runner.stack = shuffleStateIds(
-      state,
-      allIds,
-      [30, sourceDefinitionId, state.stateVersion + 1],
-    );
+    state.runner.stack = shuffleStateIds(state, allIds, [
+      30,
+      sourceDefinitionId,
+      state.stateVersion + 1,
+    ]);
     for (const id of state.runner.stack) {
       state.cardInstances[id] = {
         ...mustInstance(state.cardInstances, id),
@@ -557,11 +571,11 @@ export function createCardLifecycleRuntimeHosts(
     ].filter((id) => id !== sourceCardId);
     state.runner.grip = [];
     state.runner.heap = [];
-    state.runner.stack = shuffleStateIds(
-      state,
-      allIds,
-      [30, sourceDefinitionId, state.stateVersion + 1],
-    );
+    state.runner.stack = shuffleStateIds(state, allIds, [
+      30,
+      sourceDefinitionId,
+      state.stateVersion + 1,
+    ]);
     for (const id of state.runner.stack) {
       state.cardInstances[id] = {
         ...mustInstance(state.cardInstances, id),
@@ -640,8 +654,16 @@ export function createCardLifecycleRuntimeHosts(
       sourceCardDefinitionId: definition.id,
       continuation: {
         family: "runner_program_trash_before_install",
-        ...(state.run?.preEncounterInstallWindow?.installation?.originActionId === legalAction.actionId
-          ? { preEncounterInstallOriginActionId: legalAction.actionId } : {}),
+        ...(isPaidRunnerProgramSwapInstall(state, legalAction)
+          ? {
+              programSwapOriginActionId:
+                state.pendingRunnerProgramSwap!.originActionId,
+            }
+          : {}),
+        ...(state.run?.preEncounterInstallWindow?.installation
+          ?.originActionId === legalAction.actionId
+          ? { preEncounterInstallOriginActionId: legalAction.actionId }
+          : {}),
         originActionId: legalAction.actionId,
         sourceCardInstanceId: sourceCardId,
         sourceCardDefinitionId: definition.id,
@@ -656,7 +678,7 @@ export function createCardLifecycleRuntimeHosts(
       prompt: "Programme vor Installation trashen",
       kind: "select_cards",
       options,
-      minSelections: 0,
+      minSelections: state.pendingRunnerProgramSwap ? 1 : 0,
       maxSelections: options.length,
       stateVersion: state.stateVersion + 1,
       visibility: "hidden_info_barrier",
@@ -692,12 +714,29 @@ export function createCardLifecycleRuntimeHosts(
     // another resolver moves the game into a run. The pending choice freezes
     // all other actions, so resolution remains bound to that validated install
     // even if the phase has advanced in the meantime.
-    const preEncounterInstall = state.run?.preEncounterInstallWindow?.installation;
-    const withoutAction = continuation.preEncounterInstallOriginActionId !== undefined;
-    if (withoutAction && (!preEncounterInstall ||
-        continuation.preEncounterInstallOriginActionId !== preEncounterInstall.originActionId ||
+    const preEncounterInstall =
+      state.run?.preEncounterInstallWindow?.installation;
+    const swap = state.pendingRunnerProgramSwap;
+    const swapInstall = continuation.programSwapOriginActionId !== undefined;
+    if (
+      swapInstall &&
+      (!swap ||
+        swap.originActionId !== continuation.programSwapOriginActionId ||
+        sourceCardId !== swap.programCardId ||
+        continuation.originActionId !== swap.installAction.actionId)
+    )
+      throw new Error("runner_program_swap_memory_origin_invalid");
+    const preEncounterWithoutAction =
+      continuation.preEncounterInstallOriginActionId !== undefined;
+    const withoutAction = preEncounterWithoutAction || swapInstall;
+    if (
+      preEncounterWithoutAction &&
+      (!preEncounterInstall ||
+        continuation.preEncounterInstallOriginActionId !==
+          preEncounterInstall.originActionId ||
         continuation.originActionId !== preEncounterInstall.originActionId ||
-        sourceCardId !== preEncounterInstall.programCardId))
+        sourceCardId !== preEncounterInstall.programCardId)
+    )
       throw new Error("pre_encounter_install_memory_origin_invalid");
     if (!withoutAction && state.runner.clicks <= 0)
       throw new Error("Der Runner hat keinen Klick fuer die Installation.");
@@ -748,9 +787,12 @@ export function createCardLifecycleRuntimeHosts(
       (definition.memoryCost ?? 0) -
       uniqueTrashIds.reduce((sum, cardId) => {
         if (!deps.runnerProgramUsesMemory(state, cardId)) return sum;
-        return sum + runnerInstalledProgramMemoryCost(
-          state.cardInstances[cardId],
-          definitionFor(state, cardId),
+        return (
+          sum +
+          runnerInstalledProgramMemoryCost(
+            state.cardInstances[cardId],
+            definitionFor(state, cardId),
+          )
         );
       }, 0);
     const needsMemory = memoryAfterSelection > runnerMemoryLimit(state);
@@ -789,12 +831,18 @@ export function createCardLifecycleRuntimeHosts(
       ...(continuation.selectedSubtype
         ? { selectedSubtype: continuation.selectedSubtype }
         : {}),
-      ...(withoutAction && preEncounterInstall ? {
-        preEncounterInstallSourceId: preEncounterInstall.sourceCardId,
-        preEncounterInstallCapabilityId: preEncounterInstall.capabilityId,
-        preEncounterInstallOriginActionId: preEncounterInstall.originActionId,
-        iceId: state.run!.preEncounterInstallWindow!.iceId,
-      } : {}),
+      ...(swapInstall && swap
+        ? { runnerProgramSwapOriginActionId: swap.originActionId }
+        : {}),
+      ...(preEncounterWithoutAction && preEncounterInstall
+        ? {
+            preEncounterInstallSourceId: preEncounterInstall.sourceCardId,
+            preEncounterInstallCapabilityId: preEncounterInstall.capabilityId,
+            preEncounterInstallOriginActionId:
+              preEncounterInstall.originActionId,
+            iceId: state.run!.preEncounterInstallWindow!.iceId,
+          }
+        : {}),
       runnerProgramTrashBeforeInstall: true,
       runnerProgramTrashBeforeInstallResolved: true,
       runnerProgramTrashBeforeInstallCostsPrepaid: true,

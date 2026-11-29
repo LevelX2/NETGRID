@@ -1,3 +1,8 @@
+import { runnerInstallCapabilitiesMet } from "../install/runner-install-capabilities";
+import {
+  buildRunnerProgramSwapActions,
+  resumeRunnerProgramSwapActions,
+} from "./runner-program-swap-actions";
 import { buildRunnerGripProgramInstallActions } from "./runner-program-install-offers";
 import { maintenanceRepairActions } from "../access/maintenance-access-protection";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
@@ -145,6 +150,10 @@ export type RunnerMainActionGenerationHost = {
     };
   };
   install: {
+    returnInstalledProgramToGrip: (
+      state: GameState,
+      cardId: CardInstanceId,
+    ) => void;
     shouldOfferRunnerProgramTrashBeforeInstall: (
       state: GameState,
       definition: CardDefinition,
@@ -210,30 +219,6 @@ export type RunnerMainActionGenerationHost = {
     ) => void;
   };
 };
-
-function runnerInstallCapabilitiesMet(
-  host: RunnerMainActionGenerationHost,
-  definition: CardDefinition,
-): boolean {
-  const installCapabilities =
-    host.cardImplementation.cardImplementationForDefinitionId(definition.id)
-      ?.installCapabilities ?? [];
-  for (const capability of installCapabilities) {
-    if (capability.kind !== "runner_made_successful_run_on_server_this_turn")
-      continue;
-    const flags = host.state.runnerTurnFlags;
-    if (capability.server === "hq" && flags?.successfulHqRunThisTurn !== true)
-      return false;
-    if (capability.server === "rd" && flags?.successfulRdRunThisTurn !== true)
-      return false;
-    if (
-      capability.server === "any_data_fort" &&
-      flags?.successfulRunThisTurn !== true
-    )
-      return false;
-  }
-  return true;
-}
 
 function runnerEventClickCost(
   host: RunnerMainActionGenerationHost,
@@ -301,6 +286,8 @@ export function buildRunnerMainActions(
   host: RunnerMainActionGenerationHost,
 ): LegalAction[] {
   const state = host.state;
+  if (state.pendingRunnerProgramSwap)
+    return resumeRunnerProgramSwapActions(host);
   const action = host.actions.buildLegalAction;
   const buildRunnerEndTurnAction = host.actions.buildRunnerEndTurnAction;
   const buildRunnerGainCreditAction = host.actions.buildRunnerGainCreditAction;
@@ -412,14 +399,17 @@ export function buildRunnerMainActions(
     installAction: LegalAction,
     definition: CardDefinition,
   ) => {
-    const installCost = runnerInstallCreditCost(state, installAction.source, definition);
+    const installCost = runnerInstallCreditCost(
+      state,
+      installAction.source,
+      definition,
+    );
     // All normal, hosted and trash-before-install program offers share the
     // same current price before the payment owner enumerates funding routes.
     installAction.costs = installAction.costs.map((cost) =>
       cost.credits === undefined ? cost : { ...cost, credits: installCost },
     );
-    const availableProgramInstallCredits =
-      availableProgramCredits();
+    const availableProgramInstallCredits = availableProgramCredits();
     const paymentActions = expandRunnerProgramInstallPaymentActions(
       state,
       installAction,
@@ -668,11 +658,13 @@ export function buildRunnerMainActions(
     const uniqueBlocked =
       isUniqueCard(definition) &&
       hasInstalledUniqueCardDefinition(state, "runner", definition.id);
-    actions.push(...buildRunnerGripProgramInstallActions(host, id, {
-      spendAction: true,
-      availableProgramCredits: availableProgramCredits(),
-      availableCostPenaltyCredits: availableCostPenaltyCredits(),
-    }));
+    actions.push(
+      ...buildRunnerGripProgramInstallActions(host, id, {
+        spendAction: true,
+        availableProgramCredits: availableProgramCredits(),
+        availableCostPenaltyCredits: availableCostPenaltyCredits(),
+      }),
+    );
     if (
       hasClicks &&
       definition.type === "hardware" &&
@@ -705,7 +697,7 @@ export function buildRunnerMainActions(
       state.runner.credits + availableCostPenaltyCredits() >=
         runnerInstallCreditCost(state, id)
     ) {
-      if (!runnerInstallCapabilitiesMet(host, definition)) continue;
+      if (!runnerInstallCapabilitiesMet(state, definition)) continue;
       const installAgendaPointCost =
         cardImplementationAgendaPointInstallCost(definition);
       if (installAgendaPointCost > 0) {
@@ -776,6 +768,13 @@ export function buildRunnerMainActions(
       const targetedEvent = cardImplementationForDefinitionId(
         definition.id,
       )?.runnerEventTargetedEffect;
+      if (
+        targetedEvent?.kind ===
+        "return_installed_program_then_install_grip_program"
+      ) {
+        actions.push(...buildRunnerProgramSwapActions(host, id, definition));
+        continue;
+      }
       if (
         targetedEvent?.kind === "add_strength_counter_to_installed_icebreaker"
       ) {

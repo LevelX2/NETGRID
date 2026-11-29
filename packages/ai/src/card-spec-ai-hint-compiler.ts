@@ -3528,6 +3528,28 @@ function deriveClosedMechanicalHintOverlay(
   }
 
   const targetedEffect = engine.runnerEventTargetedEffect;
+  if (
+    targetedEffect?.kind ===
+    "return_installed_program_then_install_grip_program"
+  ) {
+    if (
+      targetedEffect.timing !== "owner_main_outside_run" ||
+      targetedEffect.additionalCost !== "return_installed_program_to_grip" ||
+      targetedEffect.installCost !== "normal" ||
+      targetedEffect.additionalActions !== 0 ||
+      targetedEffect.visibility !== "hidden_info_barrier"
+    )
+      throw new Error("card_spec_unknown_program_swap_shape");
+    overlay.effects.push({
+      kind: "install",
+      scope: "runner",
+      timing: "action",
+      target: "program",
+      installCost: "normal",
+    });
+    overlay.conditions.push({ kind: "requires_installed_program" });
+    overlay.functionSignals.push("setup.install");
+  }
   if (targetedEffect?.kind === "add_strength_counter_to_installed_icebreaker") {
     if (
       targetedEffect.counterType !== "power" ||
@@ -7744,7 +7766,11 @@ function deriveClosedExtendedTargetProfile(
       ...planningFields,
       kind: "use_target",
       timing: "on_play",
-      targetType: "icebreaker",
+      targetType:
+        engine.runnerEventTargetedEffect.kind ===
+        "return_installed_program_then_install_grip_program"
+          ? "program"
+          : "icebreaker",
       hiddenInfoPolicy: "public_or_controller_known_only",
     };
   if (engine.hostedProgramCapacity !== undefined)
