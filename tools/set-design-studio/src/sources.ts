@@ -309,7 +309,7 @@ export function runtimeRevision(repository: string): string {
   const paths = [
     `${base}/package-lock.json`,
     ...readdirSync(path.join(repository, base, "src"))
-      .filter((name) => name.endsWith(".ts"))
+      .filter((name) => name.endsWith(".ts") || name.endsWith(".mjs"))
       .map((name) => `${base}/src/${name}`),
   ].sort();
   return hash(
