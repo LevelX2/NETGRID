@@ -29,15 +29,15 @@ import type { CardDefinitionId } from "../packages/shared/src/index.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const expectedRoot =
-  "C:/Users/Lui/.codex/worktrees/c22-p10-r3-four-game-preparation-20261129/NETGRID";
-const branch = "codex/c22-p10-r3-four-game-preparation-20261129";
+  "C:/Users/Lui/.codex/worktrees/c22-p10-r3-four-game-preparation-r2-20261129/NETGRID";
+const branch = "codex/c22-p10-r3-four-game-preparation-r2-20261129";
 const baseCommit = "5b751d47e732f1514978fd5a2717a540ec7225a4";
 const jobId =
   "mw-c22-floodgate-maintenance-countertrial-p10-r3-reservefix-20261129-a";
-const local = "data/local/c22-p10-r3-four-game-preparation";
+const local = "data/local/c22-p10-r3-four-game-preparation-r2";
 const inputs = `${local}/inputs`;
 const report =
-  "docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-2026-11-29";
+  "docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-R2-2026-11-29";
 const frozenManifestHash =
   "7340e3a622fa70b4e7aec3c6588c1926ade74dffa4fd909e4649ef23bd25446c";
 const peerHash =
@@ -361,6 +361,7 @@ const sourceExtras = [
     "scripts/prepare-c22-p10-r3-countertrial-inputs.py",
     "scripts/prepare-c22-p10-r3-countertrial.mts",
     "scripts/start-c22-p10-r3-countertrial.ps1",
+    "scripts/test-c22-p10-r3-admission-expiry.ps1",
     "docs/set-design/c22-p10-r3-countertrial-preparation.md",
   ]),
 ].sort();
