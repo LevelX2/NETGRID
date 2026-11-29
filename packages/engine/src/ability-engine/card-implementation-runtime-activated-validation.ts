@@ -120,6 +120,12 @@ export function validateActivatedCardImplementationAbility(
     );
   validateActivatedAbilityCosts(ability, legalAction);
   if (
+    ability.effects.some(
+      (effect) => effect.kind === "install_corp_root_from_faceup_archives",
+    )
+  )
+    deps.validateCorpArchivesRootInstall(state, legalAction);
+  if (
     timingCondition !== undefined &&
     !cardImplementationConditionMet(deps, state, timingCondition, cardId)
   )

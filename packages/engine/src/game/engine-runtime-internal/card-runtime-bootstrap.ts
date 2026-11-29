@@ -15,6 +15,11 @@ import { rezCostForCard } from "../payment";
 import { operationIceRezCreditReduction } from "../payment/corp-rez-cost";
 import { buildCanonicalPaidIceRezActions } from "../run/run-rez-window";
 import { rezCard as executeRezCard } from "../rez/rez-card";
+import {
+  corpArchivesRootInstallOptions,
+  assertCorpArchivesRootInstallQuote,
+  installCorpRootFromFaceupArchives,
+} from "../install/corp-archives-root-install";
 import { selectedChoiceIds } from "../choices/choice-validation";
 import {
   definitionFor,
@@ -220,6 +225,19 @@ export function configureCardRuntimeBootstrap() {
     return {
       cards: { definitionFor },
       install: {
+        corpArchivesRootInstallOptions: (state) =>
+          corpArchivesRootInstallOptions(runtimePorts.installCardHost(state)),
+        validateCorpArchivesRootInstall: (state, action) => {
+          assertCorpArchivesRootInstallQuote(
+            runtimePorts.installCardHost(state),
+            action,
+          );
+        },
+        installCorpRootFromFaceupArchives: (state, action) =>
+          installCorpRootFromFaceupArchives(
+            runtimePorts.installCardHost(state),
+            action,
+          ),
         runnerInstallableProgramIdsForValuPak:
           runtimePorts.runnerInstallableProgramIdsForValuPak,
       },

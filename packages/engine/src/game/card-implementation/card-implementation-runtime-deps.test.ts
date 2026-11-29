@@ -213,7 +213,18 @@ function host(calls: string[] = []): GameCardImplementationRuntimeDepsHost {
           definitionFor: (_state, cardId) =>
             definition(syntheticCardDefinitionId(`${cardId}_def`)),
         },
-        install: { runnerInstallableProgramIdsForValuPak: () => [] },
+        install: {
+          runnerInstallableProgramIdsForValuPak: () => [],
+          corpArchivesRootInstallOptions: () => {
+            throw new Error("Unexpected Archives target query");
+          },
+          validateCorpArchivesRootInstall: () => {
+            throw new Error("Unexpected Archives validation");
+          },
+          installCorpRootFromFaceupArchives: () => {
+            throw new Error("Unexpected Archives install");
+          },
+        },
         rez: {
           affordableRezzedInstalledIceIdsForRunner: () => [],
           unrezzedInstalledIceIds: () => [],
@@ -360,6 +371,10 @@ describe("game card implementation runtime deps root", () => {
     expect(Object.keys(deps).sort()).toEqual(
       [
         "definitionFor",
+        "corpGeneralCreditAvailability",
+        "corpArchivesRootInstallOptions",
+        "validateCorpArchivesRootInstall",
+        "installCorpRootFromFaceupArchives",
         "effectiveIceRunSubroutines",
         "addCorpPurgeableRunnerVirusCounter",
         "mustInstance",
