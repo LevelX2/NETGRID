@@ -1,4 +1,5 @@
 import { cardDefinitionIdValue, cardDefinitionIdsFromCsv } from "./card-definition-id";
+import { isRemoteServerId } from "@netgrid/shared";
 import type { CardDefinitionId } from "@netgrid/shared";
 import type {
   PublicGameEvent,
@@ -24,6 +25,20 @@ import type {
 } from "./chronicle";
 
 export type ChronicleDetail = Partial<ChronicleItem>;
+
+export function semanticServerLabel(
+  value: string | undefined,
+  translate: ChronicleTranslate,
+): string {
+  if (!value) return translate("server.unknown");
+  if (/^archives?$/i.test(value)) return translate("server.archives");
+  if (/^(r&d|rd)$/i.test(value)) return "R&D";
+  if (/^hq$/i.test(value)) return "HQ";
+  if (value === "new_remote") return translate("server.newRemote");
+  if (isRemoteServerId(value))
+    return `${translate("server.remote")} ${value.slice(1)}`;
+  return value.replace(/^Remote[_ ]?/i, `${translate("server.remote")} `);
+}
 
 export function chronicleEventDetail(
   event: PublicGameEvent,
@@ -1189,6 +1204,8 @@ export function chronicleEventSupplement(
   const outcomes: string[] = [];
   const add = (key: string, values: Record<string, string | number>) =>
     lines.push(t(`details.${key}`, values));
+  const addOutcome = (key: string, values: Record<string, string | number>) =>
+    outcomes.push(t(`details.${key}`, values));
   const known = (v: number | undefined) => v ?? t("details.unknown");
   const action = s("actionType") ?? event.type;
   const source =
@@ -1359,22 +1376,35 @@ export function chronicleEventSupplement(
       ),
     });
   if (action === "advance_card" && s("serverLabel"))
-    add("selectedServer", { server: s("serverLabel")! });
+    addOutcome("selectedServer", {
+      server: semanticServerLabel(s("serverLabel"), t),
+    });
   if (n("passedIcePosition") !== undefined)
     add("passedIce", { number: n("passedIcePosition")! });
-  if (n("selectedTargetIcePosition") !== undefined)
-    add("selectedIce", {
-      card: s("selectedTargetLabel") ?? t("card.unknown"),
-      server: s("selectedTargetServerLabel") ?? t("server.newRemote"),
-      number: n("selectedTargetIcePosition")!,
-    });
-  else if (s("selectedServerLabel"))
-    add("selectedServer", { server: s("selectedServerLabel")! });
-  if (n("exposedIndex") !== undefined)
-    add("exposedPosition", {
-      area: s("exposedArea") === "ice" ? "ICE" : t("details.root"),
-      number: n("exposedIndex")! + 1,
-    });
+  if (item.visibility !== "redacted") {
+    const selectedIcePosition = n("selectedTargetIcePosition");
+    if (selectedIcePosition !== undefined) {
+      const targetServerLabel = s("selectedTargetServerLabel");
+      if (!targetServerLabel)
+        addOutcome("selectedIceServerMissing", { number: selectedIcePosition });
+      else {
+        const targetCardTitle = s("selectedTargetLabel");
+        addOutcome(targetCardTitle ? "selectedIce" : "selectedIcePosition", {
+          ...(targetCardTitle ? { card: targetCardTitle } : {}),
+          server: semanticServerLabel(targetServerLabel, t),
+          number: selectedIcePosition,
+        });
+      }
+    } else if (s("selectedServerLabel"))
+      addOutcome("selectedServer", {
+        server: semanticServerLabel(s("selectedServerLabel"), t),
+      });
+    if (n("exposedIndex") !== undefined)
+      addOutcome("exposedPosition", {
+        area: s("exposedArea") === "ice" ? "ICE" : t("details.root"),
+        number: n("exposedIndex")! + 1,
+      });
+  }
   if (n("temporaryProgramReturnedCount") !== undefined)
     add("returnedPrograms", { count: n("temporaryProgramReturnedCount")! });
   if (

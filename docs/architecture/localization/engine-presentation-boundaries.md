@@ -112,6 +112,14 @@ Karteneffekte, die mit einem Spieleintrag zusammengefasst werden, stehen mit
 ihrem tatsächlichen Ergebnis im Titel und bleiben damit auch im einfachen
 Chronikmodus sichtbar. Unterstützende Informationen (etwa Zahlungsquellen,
 MU danach oder Listen aufgedeckter Karten) stehen in der Beschreibung.
+Gewählte Server und ICE-Ziele stehen ebenfalls im Titel, insbesondere bei
+Restrictive Net Zoning, Black Widow und Security Net Optimization. Dasselbe
+gilt für den öffentlichen Server einer Entwicklung und die Position einer
+aufgedeckten Karte. Ein verdecktes ICE-Ziel wird allein über Server und
+Position identifiziert; redigierte Einträge erhalten keine Zielidentitäten.
+Fehlt der erforderliche Zielserver eines ICE-Ziels, nennt die Chronik die
+unvollständigen Zieldaten ausdrücklich. `chronicle-targets.test.tsx` prüft
+diese Angaben in DE/EN/FR sowie ihre Anzeige in allen drei Detailmodi.
 Bei Priority Wreck beschreibt der Spieleintrag den Runstart einmal. Der
 darauffolgende Auflösungseintrag nennt die tatsächlich gezahlten und
 verlorenen Credits aus den beiden öffentlichen Ergebnisfeldern.

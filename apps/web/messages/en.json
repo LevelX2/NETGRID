@@ -2586,6 +2586,8 @@
       "iceNotPassed": "The ICE is not considered passed.",
       "passedIce": "Passed ICE {number}.",
       "selectedIce": "Selected target: {card} – {server}, ICE {number}.",
+      "selectedIcePosition": "Selected target: {server}, ICE {number}.",
+      "selectedIceServerMissing": "Incomplete ICE target: target server for ICE {number} is missing.",
       "selectedServer": "Selected server: {server}.",
       "exposedPosition": "Position: {area} {number}.",
       "root": "root",
