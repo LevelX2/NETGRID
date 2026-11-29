@@ -1194,9 +1194,23 @@ export function chronicleEventSupplement(
   const source =
     item.cardTitle ?? s("sourceTitle", "title") ?? t("card.unknown");
   const subject = item.actor ? t(`side.${item.actor}`) : t("actor.game");
+  const drawEffects = mergedEffects.filter(
+    (effect) => effect.kind === "draw_cards",
+  );
+  // Draw-tax choices split this draw across actions. The Engine's gross quote
+  // already accounts for the available Stack and draw replacements.
+  const runnerDrawCount =
+    item.actor === "runner" &&
+    drawEffects.length === 1 &&
+    drawEffects[0]?.side === "runner"
+      ? n("drawCardsAmount")
+      : undefined;
   for (const effect of mergedEffects) {
     if (effect.visibility !== "public") continue;
-    const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
+    const amount =
+      effect.kind === "draw_cards" && runnerDrawCount !== undefined
+        ? runnerDrawCount
+        : firstNumber(effect as Record<string, unknown>, ["amount"]);
     const key = MERGED_EFFECT_KEYS[effect.kind];
     if (!key) continue;
     if (
