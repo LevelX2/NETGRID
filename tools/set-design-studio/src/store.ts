@@ -5755,6 +5755,7 @@ export class StudioStore {
             "titles",
             "instructions",
             "setOverview",
+            "referenceCardSelection",
           ]);
         } catch (error) {
           if (
