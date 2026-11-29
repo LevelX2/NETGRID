@@ -1376,6 +1376,7 @@
       "confirm": "Confirm payment"
     },
     "cardChoice": {
+      "source": "Triggered by: {card}",
       "cardDisplay": "Card display",
       "all": "All",
       "selectable": "Selectable",
@@ -1387,6 +1388,7 @@
       "done": "Done",
       "rezWindow": "Rez window",
       "title": {
+        "bottomRd": "Put a card on the bottom of R&D",
         "dataFortOrder": "Data Fort Reclamation: build order",
         "dataFortRez": "Data Fort Reclamation: rez card",
         "searchHeap": "Search the heap",
@@ -1413,6 +1415,8 @@
         "finishViewing": "Finish viewing"
       },
       "question": {
+        "bottomRd": "Put {title} on the bottom of R&D and add the other cards to HQ?",
+        "chooseBottomRd": "Choose the card to put on the bottom of R&D.",
         "skipRez": "Do not rez this card and continue with the next card?",
         "rezNow": "Rez {title} now?",
         "noSource": "No source selected yet.",
@@ -1429,6 +1433,7 @@
         "acceptCards": "Accept {count} cards?"
       },
       "submit": {
+        "bottomRd": "Put on the bottom of R&D",
         "rez": "Rez",
         "doNotRez": "Do not rez",
         "buildFort": "Build fort in this order",

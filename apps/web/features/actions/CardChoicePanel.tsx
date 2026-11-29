@@ -36,6 +36,7 @@ import {
 import { WindowEventIcon } from "./WindowEventIcon";
 import { windowEventIconKindForChoice } from "./window-event-icon-kind";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
+import { publicCardTitle } from "../../app/public-card-presentation";
 
 type VisibleChoice = NonNullable<PlayerView["pendingChoice"]>;
 type VisibleChoiceOption = VisibleChoice["options"][number];
@@ -131,6 +132,12 @@ export function CardChoicePanel({
     programInstallTrashInfo?.title ??
     cardChoiceReadonlyPrivateLookTitle(choice, view, t) ??
     cardChoiceTitle(choice, t);
+  const sourceCard = choice.sourceCardInstanceId
+    ? visibleCardsByInstanceId(view).get(choice.sourceCardInstanceId)
+    : undefined;
+  const sourceTitle = sourceCard?.known
+    ? sourceCard.title
+    : publicCardTitle(choice.sourceCardDefinitionId, cardPresentationsById);
   const prompt = choicePromptPresentationLabel(
     choice,
     locale,
@@ -169,6 +176,7 @@ export function CardChoicePanel({
       role="dialog"
       aria-modal="true"
       aria-labelledby="card-choice-title"
+      aria-describedby="card-choice-context"
       data-testid="card-choice-panel"
     >
       <div
@@ -180,9 +188,17 @@ export function CardChoicePanel({
               <Search size={17} />
               {title}
             </h2>
-            {prompt && prompt !== title ? (
-              <p className="meta">{prompt}</p>
-            ) : null}
+            <div id="card-choice-context">
+              {sourceTitle ? (
+                <p className="meta">{t("source", { card: sourceTitle })}</p>
+              ) : null}
+              {prompt && prompt !== title ? (
+                <p className="meta">{prompt}</p>
+              ) : null}
+              {effectHint ? (
+                <p className="meta cardChoiceEffectHint">{effectHint}</p>
+              ) : null}
+            </div>
           </div>
           <div className="cardChoiceHeaderControls">
             <WindowEventIcon
@@ -345,9 +361,6 @@ export function CardChoicePanel({
         </div>
         <footer className="cardChoiceFooter">
           <div className="cardChoiceFooterText">
-            {effectHint ? (
-              <p className="cardChoiceEffectHint">{effectHint}</p>
-            ) : null}
             <p className="cardChoiceQuestion">
               {readonlyPrivateLook
                 ? cardChoiceReadonlyQuestion(choice, t)
@@ -391,6 +404,8 @@ export function cardChoiceTitle(
   choice: VisibleChoice,
   t: CardChoiceTranslator,
 ): string {
+  if (choice.presentationKey === "corp_draw_extra_then_bottom_one")
+    return t("title.bottomRd");
   if (isDataFortReclamationHqChoice(choice)) return t("title.dataFortOrder");
   if (isDataFortReclamationRezChoice(choice)) return t("title.dataFortRez");
   if (choice.cardSearchPresentation?.sourceZone === "heap")
@@ -516,11 +531,17 @@ function cardChoiceReadonlySubmitLabel(
     : t("done");
 }
 
-function cardChoiceQuestion(
+export function cardChoiceQuestion(
   choice: VisibleChoice,
   selectedOptions: VisibleChoiceOption[],
   t: CardChoiceTranslator,
 ): string {
+  if (choice.presentationKey === "corp_draw_extra_then_bottom_one") {
+    const selected = selectedOptions[0];
+    return selected
+      ? t("question.bottomRd", { title: selected.card?.title ?? selected.label })
+      : t("question.chooseBottomRd");
+  }
   if (isDataFortReclamationRezChoice(choice)) {
     if (selectedOptions.length === 0) return t("question.skipRez");
     const title = selectedOptions[0]?.card?.title ?? selectedOptions[0]?.label;
@@ -555,11 +576,13 @@ function cardChoiceQuestion(
     : t("question.acceptCards", { count: selectedOptions.length });
 }
 
-function cardChoiceSubmitLabel(
+export function cardChoiceSubmitLabel(
   choice: VisibleChoice,
   selectedCount: number,
   t: CardChoiceTranslator,
 ): string {
+  if (choice.presentationKey === "corp_draw_extra_then_bottom_one")
+    return t("submit.bottomRd");
   if (isDataFortReclamationRezChoice(choice))
     return selectedCount === 1 ? t("submit.rez") : t("submit.doNotRez");
   if (isDataFortReclamationHqChoice(choice)) return t("submit.buildFort");

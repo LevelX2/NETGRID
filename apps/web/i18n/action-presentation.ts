@@ -192,6 +192,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptCorpDrawBottomOne:
+    "After drawing extra cards, choose one of the cards shown. The selected card goes on the bottom of R&D (Research and Development); all other cards shown go to HQ (your hand).",
   choicePromptScoredAgendaHqShuffleCredits:
     "Choose any number of agendas from HQ and show them to the Runner. Gain credits equal to {rate} times their combined agenda points. Then shuffle the chosen cards into R&D.",
   choicePromptTrashInstalledProgram:
@@ -574,6 +576,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptCorpDrawBottomOne:
+    "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter R&D (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
   choicePromptScoredAgendaHqShuffleCredits:
     "Wähle beliebig viele Agenden aus HQ und zeige sie dem Runner. Du erhältst die {rate}-fache Summe ihrer Agendapunkte als Credits. Anschließend werden die gewählten Karten in R&D gemischt.",
   choicePromptTrashInstalledProgram:
@@ -955,6 +959,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptCorpDrawBottomOne:
+    "Après avoir pioché des cartes supplémentaires, choisissez une des cartes présentées. La carte choisie est placée sous R&D (Recherche et Développement) ; toutes les autres cartes présentées rejoignent le QG (votre main).",
   choicePromptScoredAgendaHqShuffleCredits:
     "Choisissez autant de projets du QG que vous le souhaitez et montrez-les au Runner. Gagnez un nombre de crédits égal à {rate} fois la somme de leurs points de projet. Mélangez ensuite les cartes choisies dans R&D.",
   choicePromptTrashInstalledProgram:
