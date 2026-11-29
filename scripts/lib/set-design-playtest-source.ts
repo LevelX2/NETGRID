@@ -23,6 +23,9 @@ import {
   type FileBinding,
 } from "./set-design-playtest-contract.ts";
 
+export const PLAYTEST_NATIVE_HINT_BUILDER_SOURCE =
+  "scripts/lib/card-spec-ai-hint-artifact-builder.ts";
+
 export const PLAYTEST_SOURCE_ROOTS = [
   "packages/ai",
   "packages/engine",
@@ -47,6 +50,7 @@ export const PLAYTEST_SOURCE_ROOTS = [
   "scripts/lib/set-design-playtest-contract.ts",
   "scripts/lib/set-design-playtest-source.ts",
   "scripts/lib/set-design-playtest-capture.ts",
+  PLAYTEST_NATIVE_HINT_BUILDER_SOURCE,
   "scripts/lib/set-design-playtest-quality.test.ts",
   "scripts/ai-selfplay-evidence-registry.mjs",
   "scripts/lib/ai-selfplay-evidence-registry.mjs",
@@ -301,6 +305,7 @@ export async function captureSourceSnapshot(
 export function verifySourceManifest(
   repository: string,
   ref: FileBinding,
+  requiredRuntimeFiles: readonly string[] = [],
 ): SourceManifest {
   const manifest: SourceManifest = JSON.parse(
     readBoundFile(repository, ref).toString("utf8"),
@@ -314,6 +319,16 @@ export function verifySourceManifest(
     "SOURCE_MANIFEST_INVALID",
     ref.path,
   );
+  // Callers declare additional executed producers explicitly; a valid subset
+  // snapshot alone cannot prove that those runtime sources were included.
+  for (const path of requiredRuntimeFiles) {
+    safeRelativePath(path);
+    requireFact(
+      manifest.files.some((file) => file.path === path),
+      "SOURCE_REQUIRED_RUNTIME_FILE_MISSING",
+      path,
+    );
+  }
   requireFact(
     JSON.stringify(
       inventory(repository, manifest.roots, manifest.extraFiles),
