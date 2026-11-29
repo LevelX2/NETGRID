@@ -11,6 +11,15 @@ Der Zustand wird vor der bereits gebundenen Wirkung bezahlt; weitere Kosten
 und die Wirkung bleiben Sache ihres ausführenden Owners. Wartung darf nicht
 noch einmal bezahlt werden. Bereits bezahlte Fortsetzungen laufen weiter.
 
+Aktivierte Fähigkeiten verwenden denselben Zustandsowner über den generischen
+Preis `{ kind: enter_maintenance, amount: 1 }`. Das aktuelle Angebot bindet
+`maintenanceSourceCardId` an genau diese Quelle. Der Kostenowner prüft über
+`canPayMaintenanceEntryCost` sowohl die aktive Installation als auch die gesamten
+Aktions-/Creditkosten vor der ersten Zahlung. Danach wird der Zustand vor
+Einnahmen und weiteren Wirkungen bezahlt. Kein reparierbarer Zustand, fremde
+Quelle oder wiederholte Abschaltung erhält einen Ersatzpreis. Timing, konkrete
+Ziele und vollständige zusammengesetzte Wirkungen bleiben beim Ability-/Runowner.
+
 Aktivierte Fähigkeiten, neue Lifecycle-Auslösungen und passive Modifikatoren
 in Wartung sind inaktiv. Einzigartigkeit und Installation bleiben Eigenschaften
 der Karte. Reparatur ist deshalb eine Zustandsaktion, keine Kartenfähigkeit.
