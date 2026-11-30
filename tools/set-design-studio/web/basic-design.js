@@ -986,7 +986,7 @@ window.NetgridBasicDesign = {
             el(
               "p",
               "task-subtitle",
-              "Bilderzeugung bei Bedarf, Kartenlayout und Codeumsetzung führen wir anschließend über den Chat aus. Vorhandene Bilder werden auf Eignung geprüft.",
+              "Regelumsetzung, Illustration und Kartenlayout laufen nach der Ausarbeitung automatisch weiter. Passende vorhandene Bilder werden verwendet; bei Bedarf entsteht ein neues Bild.",
             ),
             reports.length
               ? el(
