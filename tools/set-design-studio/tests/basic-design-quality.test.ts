@@ -17,7 +17,11 @@ import {
   MAX_BASIC_DESIGN_BODY_CHARACTERS,
   MAX_PROPOSAL_BODY_CHARACTERS,
 } from "../src/contracts.ts";
-import { basicDesignRoles, type BasicSketch } from "../src/basic-design.ts";
+import {
+  basicDesignRoles,
+  basicSketches,
+  type BasicSketch,
+} from "../src/basic-design.ts";
 import type { SetArtifactContent } from "../src/set-project.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import { validateResult } from "../src/validation.ts";
@@ -1020,3 +1024,113 @@ for (const pauseBeforeRetry of [false, true])
     drain(store);
     assert.equal(store.basicDesign()!.status, "awaiting_approval");
   });
+
+test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, binden eine neue Fassung und bleiben gespeichert", (t) => {
+  const { store, open } = fixture(t, true);
+  newSet(store);
+  drain(store);
+  const before = store.basicDesign()!;
+  const references = store.referenceCorpus!.cards.slice(0, 3);
+  const notes = before.latestDraft!.cards.map((card) => ({
+    targetId: card.targetId,
+    workingTitleEn: "Workshop Draft",
+    comparisons: references.map((ref) => ({
+      refId: ref.refId,
+      similarity: "Gleicher Grundeffekt.",
+      difference: "Andere Einsatzbedingung.",
+    })),
+  }));
+  const payload = {
+    sessionId: before.id,
+    draftHash: before.latestDraft!.hash,
+    cards: notes,
+  };
+  assert.throws(
+    () =>
+      command(store, "complete_basic_design_details", {
+        ...payload,
+        cards: [
+          {
+            ...notes[0],
+            comparisons: [
+              { refId: "invented" },
+              ...notes[0]!.comparisons.slice(1),
+            ],
+          },
+        ],
+      }),
+    { code: "BASIC_DESIGN_COMPARISON_UNBOUND" },
+  );
+  assert.equal(
+    store.basicDesign()!.latestDraft!.hash,
+    before.latestDraft!.hash,
+  );
+  command(store, "complete_basic_design_details", payload);
+  const after = store.basicDesign()!;
+  assert.notEqual(after.latestDraft!.hash, before.latestDraft!.hash);
+  assert.equal(after.iteration, before.iteration);
+  assert.equal(after.status, "awaiting_approval");
+  assert.equal(after.approval, null);
+  assert.equal(store.snapshot().tasks.length, 4);
+  for (const [index, card] of after.latestDraft!.cards.entries()) {
+    assert.equal(card.effect, before.latestDraft!.cards[index]!.effect);
+    assert.equal(
+      card.workingValues,
+      before.latestDraft!.cards[index]!.workingValues,
+    );
+    assert.equal(card.workingTitleEn, "Workshop Draft");
+    assert.equal(card.comparisons!.length, 3);
+    assert.deepEqual(card.comparisons![0]!.source, references[0]!.source);
+    assert.deepEqual(
+      card.comparisons![0]!.rulesText,
+      references[0]!.english.rulesText,
+    );
+  }
+  assert.deepEqual(after.iterations.at(-1)!.draft, after.latestDraft);
+  assert.throws(
+    () =>
+      command(store, "approve_basic_design", {
+        sessionId: before.id,
+        draftHash: before.latestDraft!.hash,
+        targetIds: before.scope.targetIds,
+      }),
+    { code: "BASIC_DESIGN_STALE_APPROVAL" },
+  );
+  store.close();
+  const reopened = open();
+  assert.deepEqual(reopened.basicDesign()!.latestDraft, after.latestDraft);
+  assert.equal(reopened.basicDesign()!.approval, null);
+});
+
+test("Agentenvergleich übernimmt gedruckte Quellen und lehnt doppelte oder erfundene Verweise ab", (t) => {
+  const { store } = fixture(t, true);
+  newSet(store);
+  drain(store);
+  const card = store.basicDesign()!.latestDraft!.cards[0]!;
+  const target = store.basicDesign()!.scope.targets[0]!;
+  const refs = store.referenceCorpus!.cards.slice(0, 2);
+  const raw = {
+    ...card,
+    workingTitleEn: "Working Name",
+    comparisons: refs.map((ref) => ({
+      refId: ref.refId,
+      title: "Untrusted replacement",
+      similarity: "Gemeinsamer Effekt.",
+      difference: "Konkreter Unterschied.",
+    })),
+  };
+  const parsed = basicSketches([raw], [target], refs)[0]!;
+  assert.equal(parsed.comparisons![0]!.title, refs[0]!.title);
+  assert.throws(
+    () =>
+      basicSketches(
+        [{ ...raw, comparisons: [raw.comparisons[0], raw.comparisons[0]] }],
+        [target],
+        refs,
+      ),
+    { code: "BASIC_DESIGN_COMPARISONS_INVALID" },
+  );
+  assert.throws(() => basicSketches([raw], [target], []), {
+    code: "BASIC_DESIGN_COMPARISON_UNBOUND",
+  });
+});

@@ -16,6 +16,10 @@ import { createStudioServer } from "../src/server.ts";
 import type { SetArtifactContent } from "../src/set-project.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import { StudioStore } from "../src/store.ts";
+import type {
+  CardReferenceCorpus,
+  PrintedCardReference,
+} from "../src/reference-cards.ts";
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -71,10 +75,64 @@ test(
       revision: hash(id),
       executable: true,
     }));
+    const references: PrintedCardReference[] = [
+      "Preparation Plan",
+      "Existing Contact",
+    ].map((title, index) => {
+      const excerpt = {
+        kind: "source_excerpt" as const,
+        section: "fixture",
+        source: "{}",
+        literal: true,
+        line: 1,
+      };
+      return {
+        refId: `fixture:${index}`,
+        title,
+        side: index === 0 ? "corp" : "runner",
+        cardType: index === 0 ? "upgrade" : "resource",
+        source: { path: `fixture-${index}.ts`, hash: hash(title) },
+        english: {
+          rulesText: { kind: "literal", value: "Gain 2 credits." },
+          subtitle: null,
+          flavorText: null,
+          reminderText: null,
+        },
+        characteristics: excerpt,
+        unique: null,
+        ruleReferences: excerpt,
+        printings: excerpt,
+        unresolvedFields: [],
+      };
+    });
+    source.manifest = references.map((card) => card.source);
+    source.titles = references.map((card) => ({
+      title: card.title,
+      sourcePath: card.source.path,
+    }));
+    const corpus: CardReferenceCorpus = {
+      schemaVersion: "printed-card-references-v1",
+      repository,
+      hash: hash("explicit-browser-fixture"),
+      scope: {
+        root: "packages/cards/src/specs/",
+        excludedSegments: [],
+        excludedSources: [],
+      },
+      cards: references,
+      index: references.map(({ refId, title, side, cardType, source }) => ({
+        refId,
+        title,
+        side,
+        cardType,
+        source,
+      })),
+    };
     const store = new StudioStore(
       path.join(directory, "studio.sqlite"),
       source,
       roles,
+      { cardReferences: corpus },
     );
     const adapter: AgentAdapter = {
       async execute() {
@@ -162,6 +220,13 @@ test(
             side: target.side ?? (index === 0 ? "corp" : "runner"),
             cardType: target.cardType ?? (index === 0 ? "upgrade" : "resource"),
             workingTitle: `${index === 0 ? "Werkstatt-Upgrade" : "Servicekontakt"} · Runde ${input.iteration}`,
+            workingTitleEn: `${index === 0 ? "Workshop Upgrade" : "Service Contact"} · Round ${input.iteration}`,
+            comparisons: references.map((card) => ({
+              ...card,
+              rulesText: card.english.rulesText,
+              similarity: "Erzeugt ebenfalls Einkommen.",
+              difference: "Der neue Entwurf verlangt Vorbereitung.",
+            })),
             effect: "Erhalte 2 Credits nach Vorbereitung.",
             workingValues: "Ungefähr 2 Credits.",
             function: "Ein einfacher Aufbauweg.",
@@ -244,7 +309,9 @@ test(
       .fill("Wartungswerkstatt");
     await dialog
       .getByLabel("Motiv und Ziel", { exact: true })
-      .fill("Nützliche einfache Wartungskarten.");
+      .fill(
+        "Nützliche einfache Wartungskarten. Vergleiche Preparation Plan und Existing Contact.",
+      );
     await dialog
       .getByLabel("Erste Kartenideen")
       .fill("Ein Werkstatt-Upgrade\nEin hilfreicher Kontakt");
@@ -263,6 +330,28 @@ test(
       }),
     ).toBeVisible();
     assert.equal(store.basicDesign()!.approval, null);
+    const sketches = page.locator(
+      "#main > .stack > .basic-sketch-grid > details",
+    );
+    await expect(sketches).toHaveCount(2);
+    await expect(sketches.first().locator(":scope > summary")).toContainText(
+      "Workshop Upgrade",
+    );
+    await expect(
+      sketches.first().locator(".basic-effect").first(),
+    ).toBeHidden();
+    await sketches.first().locator(":scope > summary").click();
+    await expect(
+      sketches.first().locator(".basic-effect").first(),
+    ).toBeVisible();
+    await expect(sketches.first().locator(".basic-comparison")).toHaveCount(2);
+    await expect(sketches.first()).toContainText("Preparation Plan");
+    await page.evaluate("window.dispatchEvent(new Event('online'))");
+    await expect(page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await expect(sketches.first()).toHaveAttribute("open", "");
+    await expect(sketches.nth(1).locator(".basic-effect").first()).toBeHidden();
     await page
       .getByRole("button", { name: "Mit Direktiven überarbeiten" })
       .click();
