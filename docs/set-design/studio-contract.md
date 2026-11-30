@@ -1,12 +1,49 @@
 # Studiovertrag
 
-Stand: 2026-11-28
+Stand: 2026-11-30
 
 Dieser Vertrag gilt für die Agentenaufträge des lokalen NETGRID-Designstudios.
 Die globale AGENTS.md und bestehende Engine-, Karten-, KI- und
 Evidenzverträge bleiben führend. Die
 [Studioarchitektur](../architecture/card-rules/set-design-agent-studio.md)
 beschreibt Zielbild und Entscheidungsgrenzen.
+
+## Grunddesign, menschliche Freigabe und Ausarbeitung
+
+Der führende Ablauf ist **Grunddesign → menschliche Freigabe → Ausarbeitung**.
+Eine neue Designrunde kann ein neues Set, einzelne Karten, einen Kartentyp
+oder ein ganzes bestehendes Set betreffen. Die Auswahl wird beim Start zu
+konkreten Kartenzielen aufgelöst; Direktiven gehören zu diesem Auftrag.
+Karten außerhalb dieser Auswahl behalten ihren Entwurfs- und Freigabestand.
+
+Im Grunddesign arbeiten Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz
+zunächst unabhängig am selben Stand. Die Studioleitung konsolidiert ihre
+Vorschläge. Weitere Runden bearbeiten konkrete Verbesserungen am neuen Stand.
+Arbeitsname, Effekt, vorläufige Werte, Funktion, Stärken und Grenzen genügen.
+Endgültige DE/EN-Texte, Namensabnahme, Illustrationen und Implementierung sind
+hier keine Voraussetzung. Es gibt in dieser Phase keine automatische Kette
+aus Regel-, Namens-, Balance- und Metaabnahmen.
+
+Ziel ist ein attraktiver, verständlicher und fachlich plausibler Entwurf.
+Ein fehlender sinnvoller Deckplatz ist ebenso ein Designproblem wie eine
+unbeantwortbare Kombination. Starke Spielansätze sind erwünscht; Änderungen
+und Abschwächungen benötigen eine konkrete spielerische Begründung. Offene
+Einschätzungen werden sichtbar vorgelegt. Einstimmigkeit und theoretisch
+bewiesene Balance sind keine Voraussetzung für die menschliche Entscheidung.
+
+Die Studioleitung kann einen Grundentwurf zur Entscheidung vorlegen, ihn aber
+nicht selbst für die Ausarbeitung freigeben. Die ausdrückliche menschliche
+Freigabe bindet die angezeigte Fassung und ihre konkrete Kartenauswahl. Eine
+neue Designrunde entzieht früheren Freigaben nur die erneut ausgewählten
+Karten. Frühere Fassungen und Entscheidungen bleiben als Nachweis erhalten.
+
+Erst nach dieser Freigabe beginnt die Ausarbeitung mit präzisen Regeltexten,
+DE/EN-Fassungen und den konkret nötigen Fachprüfungen. Bilder, Code und Partien
+folgen ihren tatsächlich verfügbaren Ausführungswegen. Eine wesentliche
+Mechanikänderung während der Ausarbeitung geht zurück ins Grunddesign und
+benötigt eine neue menschliche Freigabe. Die folgenden detaillierten Autoren-
+und Fachreviewverträge betreffen diese Ausarbeitung, soweit nicht ausdrücklich
+ein Grunddesignauftrag gebunden ist.
 
 ## Aktueller Arbeitsumfang
 
@@ -56,7 +93,7 @@ Bildsprache und Komplexität anhand dieses wirksamen Gesamtauftrags.
 Die einzelnen Gestaltungsregeln und Raritätsprofile liegen in den globalen
 Designvorgaben; ihre konkrete Anwendung und Abweichungen im Setbrief.
 
-Vor dem Abschluss einer Designrunde ist eine unabhängige Gesamtprüfung durch
+Vor dem Abschluss einer Ausarbeitungsrunde ist eine unabhängige Gesamtprüfung durch
 set-reviewer für den aktuellen vollständigen Kandidatenpool erforderlich.
 Einzelreviews und ein Koordinatorfazit ersetzen sie nicht. Die Beurteilung
 führt konkrete Lücken, Dopplungen, Beiträge und Konflikte auf; sie vergibt
@@ -79,7 +116,7 @@ gegen die jeweils geltenden Default- und Setvorgaben.
 - Fehlen nötige Regeln, Vergleichsdaten oder Werkzeuge, benenne die Lücke
   und die kleinste nötige Gegenprobe. Stelle keine Ausführung oder
   Namenskollisionssuche als erfolgt dar, die du nicht belegen kannst.
-- Neue Sets benötigen von Anfang an deutsche und englische Settitel und
+- Ausgearbeitete neue Sets benötigen deutsche und englische Settitel und
   spielbare Kartentexte. Geführte Untertitel werden ebenfalls zweisprachig
   angelegt. Eigennamen können identisch bleiben; bisher englische Titel
   werden nicht pauschal übersetzt. Deutsche Texte verwenden Umlaute und ß.

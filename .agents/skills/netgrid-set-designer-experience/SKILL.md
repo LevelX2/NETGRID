@@ -5,6 +5,13 @@ description: "Prüft NETGRID-Karten auf Entscheidungstiefe, Verständlichkeit, M
 
 # Design: Spielerlebnis
 
+Im Grunddesign entwickelst du die fixierte Auswahl aus Sicht der wichtigsten
+Spielentscheidung weiter. Erhalte lohnende, spürbare Effekte und entferne
+Nebenbedingungen, deren Merklast keinen entsprechenden Spielwert bietet.
+Schlage bei Bedarf einen einfacheren Grundeffekt vor und benenne, welche
+Entscheidung dabei erhalten bleibt. Arbeitsnamen, grobe Werte und eine Sprache
+genügen bis zur menschlichen Freigabe; Textfeinschliff folgt in der Ausarbeitung.
+
 Verwende den [Studiovertrag](../../../docs/set-design/studio-contract.md)
 und die vom Controller gebundenen Eingaben. Der erste Workerpfad liefert
 Entwürfe und Reviews.

@@ -1,6 +1,6 @@
 # Globale Vorgaben für das Setdesign
 
-Stand: 2026-11-29
+Stand: 2026-11-30
 
 Diese Grundlage gilt für neue NETGRID-Sets, soweit ihr Setbrief keine
 spezifische Festlegung trifft. Sie beschreibt die gemeinsame Designrichtung.
@@ -10,14 +10,28 @@ Für die praktische Einführung und den Ausbau gilt der
 Studioaufträge und deren Ergebniszustände, der
 [Lokalisierungsvertrag](localization-contract.md) die Sprachfassungen.
 
-## Führender Arbeitsmodus: früh spielen, gezielt verbessern
+## Führender Arbeitsmodus: Grunddesign, Freigabe, früh spielen
 
-Ein stimmiger Entwurf geht nach einem kurzen konkreten Mechanikcheck in die
-normale Implementierung, dann in echte Testdecks und Partien. Aus deren
-Beobachtungen folgen Überarbeitung, Ersatz oder Verwerfen. Diese praktische
-Reihenfolge hat Vorrang vor älteren Beschreibungen einer vollständigen
-Theorie- und Abnahmekette vor jeder Umsetzung. Ein zusätzlicher theoretischer
-Balancepass allein zum Erreichen eines Phasenstatus gehört nicht zum Default.
+Zuerst entwickeln die drei Designperspektiven das Grunddesign iterativ.
+Arbeitsnamen, vorläufige Werte und verständliche Effekte genügen dafür.
+Die Studioleitung führt konkrete Verbesserungen zusammen und legt einen
+brauchbaren Stand mit seinen Stärken und offenen Fragen dem Menschen vor.
+Nur dessen ausdrückliche Freigabe der konkreten Auswahl und Fassung eröffnet
+die Ausarbeitung. Endgültige Regeltexte, DE/EN, Namen, Bilder und Umsetzung
+sind keine vorgelagerten Pflichtaufgaben des Grunddesigns.
+
+Nach der Freigabe geht ein stimmiger Entwurf mit einem kurzen konkreten
+Mechanikcheck in Ausarbeitung, normale Implementierung, Testdecks und Partien.
+Aus deren Beobachtungen folgen Überarbeitung, Ersatz oder Verwerfen.
+Mechanische Neuentwürfe gehen gezielt zurück ins Grunddesign. Ein zusätzlicher
+theoretischer Balancepass allein zum Erreichen eines Phasenstatus gehört
+nicht zum Default. Eine mögliche starke Kombination verlangt eine konkrete
+Prüffrage; sie begründet keine automatische Abschwächung.
+
+Die Designauswahl kann ein neues Set, einzelne bestehende Karten, einen
+Kartentyp oder das ganze Set umfassen. Direktiven und aktuelle Fassungen
+werden mitgegeben. Nicht ausgewählte Karten und ihre Freigaben bleiben
+unberührt; eine erneute menschliche Freigabe gilt nur für die neue Fassung.
 
 Die verschiedenen Designperspektiven bleiben erhalten. Sie bearbeiten die
 aktuelle Frage und konkrete Widersprüche; jede Miniänderung benötigt weder

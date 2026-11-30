@@ -1,6 +1,6 @@
 # Agentengestütztes NETGRID-Designstudio
 
-Stand: 2026-11-29
+Stand: 2026-11-30
 
 Status: Lokales Designstudio mit dauerhaften Setaufträgen, versionierten
 Entwurfsfassungen, unabhängigen Reviews, Controller, Leitstand, dreizehn
@@ -12,6 +12,29 @@ und Prüfstand steht im [Projektstatus](../../codex/CODEX_STATUS.md) und im
 [Kartenvertrag](maintenance-window-pilot-contract.md). Der operative Einstieg liegt im
 [Studioverzeichnis](../../set-design/README.md), der Betrieb im
 [Runbook](../../runbooks/set-design-studio.md).
+
+## Führender Phasenablauf
+
+Grunddesign, menschliche Freigabe und Ausarbeitung sind getrennte Stufen.
+Grunddesignaufträge binden ein neues Set oder eine feste Auswahl bestehender
+Karten mit Direktiven. Drei unabhängige Designperspektiven und anschließende
+Konsolidierung entwickeln Arbeitsfassungen iterativ. Arbeitsnamen, grobe
+Effekte und vorläufige Werte sind eigene Entwurfsdaten und benötigen keine
+vollständigen zweisprachigen Kartenartefakte oder Produktionsreviews.
+
+Die angezeigte Grundentwurfsfassung wird ausschließlich durch eine
+ausdrückliche menschliche Entscheidung für ihre konkrete Auswahl zur
+Ausarbeitung freigegeben. Agentenannahmen ersetzen diese Entscheidung nicht.
+Gezieltes Zurückschicken etwa aller Upgrades eröffnet nur diese Karten neu;
+andere Karten und deren Freigaben bleiben erhalten. Revisionen, Direktiven,
+Perspektiven und Freigabeumfang bleiben im bestehenden Studio gespeichert.
+Die Steuerung und Persistenz verwenden weiter denselben Controller, dieselben
+Aufträge und dieselbe SQLite-Datei.
+
+Ausarbeitung präzisiert den genehmigten Spielansatz zu DE/EN-Karten mit den
+nötigen Fachprüfungen. Mechanische Neuentwürfe gehen in die Grunddesignphase
+zurück. Bildproduktion, Implementierung und echte Partien bleiben konkrete
+Ausführungsaufträge mit eigenen tatsächlich erbrachten Ergebnissen.
 
 Für diese private Einpersonen-Anwendung gibt es keine zusätzliche
 Quarantäne, Veröffentlichungserlaubnis oder Aufnahmeprüfung pro Karte.
@@ -47,8 +70,9 @@ ist als Entwurfsbasis bestätigt. Namen, Seitenzuschnitt und einzelne Funktionen
 der zusätzlichen Gruppe sind Vorschläge. Der Gesamtauftrag erlaubt die
 eigenständige Entwicklung und Erprobung innerhalb seiner Leitplanken.
 Bild-, Code- und Spielschritte werden erst über tatsächlich ausführende
-Adapter belegt. Zusätzliche Nutzerbestätigungen pro Karte oder regulärem
-Arbeitsschritt sind dafür nicht vorgesehen.
+Adapter belegt. Die ausdrückliche Freigabe des Grunddesigns ist der
+menschliche Übergabepunkt. Zusätzliche Bestätigungen für jeden regulären
+Arbeitsschritt innerhalb der freigegebenen Ausarbeitung sind nicht vorgesehen.
 
 Eine neue Umgebung soll diese Grundlagen fortführen. Deutsche und englische
 Texte für neue Sets, geringe Merklast, eigenständige Motive und vorhandene
