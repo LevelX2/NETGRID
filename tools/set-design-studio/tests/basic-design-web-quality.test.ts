@@ -24,7 +24,7 @@ import type {
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
 
 test(
-  "Firefox führt neue Sets, Direktiven, menschliche Freigabe und die Rückgabe nur der Upgrades durch",
+  "Firefox zeigt fünf eindeutige Karten mit Verlauf und mehreren Auftragsverknüpfungen; Chat und optionale Formulare steuern denselben Stand",
   { timeout: 45000 },
   async (t) => {
     const directory = mkdtempSync(
@@ -299,6 +299,19 @@ test(
     });
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    async function openControls(orderId: string) {
+      const order = page.locator(`[data-order-id="${orderId}"]`);
+      await expect(order).toHaveCount(1);
+      if (!(await order.evaluate("(node) => node.open")))
+        await order.locator(":scope > summary").click();
+      const control = order.locator("details").filter({
+        has: page.locator("summary", {
+          hasText: /^Optionale Bedienung ohne Chat$/,
+        }),
+      });
+      if (!(await control.evaluate("(node) => node.open")))
+        await control.locator(":scope > summary").click();
+    }
     await page.goto(`http://127.0.0.1:${port}/#design`);
     await expect(page.locator("#connection-status")).toHaveText(
       "Live verbunden",
@@ -316,7 +329,9 @@ test(
       );
     await dialog
       .getByLabel("Erste Kartenideen")
-      .fill("Ein Werkstatt-Upgrade\nEin hilfreicher Kontakt");
+      .fill(
+        "Ein Werkstatt-Upgrade\nEin hilfreicher Kontakt\nEin Diagnosewerkzeug\nEin Wartungsplan\nEine Neustartidee",
+      );
     await dialog
       .getByLabel("Direktiven")
       .fill("Spürbare Wirkung und wenige Nebenregeln.");
@@ -324,8 +339,9 @@ test(
       .getByRole("button", { name: "Grunddesign starten", exact: true })
       .click();
     await expect(dialog).toHaveCount(0);
-    assert.equal(store.basicDesign()!.scope.targetIds.length, 2);
+    assert.equal(store.basicDesign()!.scope.targetIds.length, 5);
     drain();
+    await openControls(store.basicDesign()!.id);
     await expect(
       page.getByRole("button", {
         name: "Diesen Entwurf freigeben und ausarbeiten",
@@ -335,7 +351,11 @@ test(
     const sketches = page.locator(
       "#main > .stack > .basic-sketch-grid > details",
     );
-    await expect(sketches).toHaveCount(2);
+    await expect(sketches).toHaveCount(5);
+    await expect(page.locator("#new-run-button")).toBeHidden();
+    await expect(
+      page.getByText(/Änderungswünsche und Freigaben/),
+    ).toBeVisible();
     await expect(sketches.first().locator(":scope > summary")).toContainText(
       "Workshop Upgrade",
     );
@@ -380,7 +400,7 @@ test(
     assert.equal(approved.approval!.draftHash, approved.latestDraft!.hash);
     drain();
     await expect(
-      page.getByText("Ausgearbeitete Karten", { exact: true }),
+      sketches.first().getByText("Ausgearbeitete Fassung", { exact: true }),
     ).toBeVisible();
     await page.locator("#new-basic-design-button").click();
     await dialog.getByLabel("Umfang").selectOption("type");
@@ -400,7 +420,7 @@ test(
     assert.equal(current.scope.targets[0]!.cardType, "upgrade");
     const prior = store
       .snapshot()
-      .basicDesignHistory.find((item) => item.id === approved.id)!;
+      .basicDesignOrders.find((item) => item.id === approved.id)!;
     assert.deepEqual(
       prior.approval!.activeTargetIds,
       approved.scope.targetIds.filter(
@@ -408,8 +428,22 @@ test(
       ),
     );
     drain();
+    await expect(sketches).toHaveCount(5);
+    const shared = store
+      .snapshot()
+      .basicDesignCards.find(
+        (card) => card.targetId === current.scope.targetIds[0],
+      )!;
+    assert.deepEqual(shared.orderIds, [approved.id, current.id]);
+    const sharedView = page.locator(`[data-target-id="${shared.targetId}"]`);
+    await expect(sharedView).toHaveCount(1);
     await expect(
-      page.getByText("Bisherige Designaufträge", { exact: true }),
+      sharedView.getByText("Zugehörige Aufträge · 2", { exact: true }),
+    ).toBeVisible();
+    assert.equal(prior.scope.targetIds.length, 4);
+    assert.deepEqual(prior.linkedTargetIds, approved.scope.targetIds);
+    await expect(
+      page.getByText("Abgeschlossene Aufträge", { exact: true }),
     ).toBeVisible();
     assert.equal(
       await page.evaluate(
@@ -421,6 +455,8 @@ test(
     await expect(page.locator("#connection-status")).toHaveText(
       "Live verbunden",
     );
+    await openControls(current.id);
+    await expect(sketches).toHaveCount(5);
     await expect(
       page.getByRole("button", {
         name: "Diesen Entwurf freigeben und ausarbeiten",

@@ -287,6 +287,8 @@
         ? "Gespeicherter Stand · veraltet"
         : "Keine Verbindung";
     $("#new-run-button").disabled = !canWrite() || projectOwnsWorkspace();
+    $("#new-run-button").hidden =
+      currentView === "design" || !!snapshot?.basicDesignOrders.length;
     $("#new-basic-design-button").disabled =
       !canWrite() || (snapshot && activeTasks().length > 0);
     $("#new-run-button").title = projectOwnsWorkspace()
