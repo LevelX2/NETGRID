@@ -8,6 +8,7 @@ import {
   basicSketches,
   basicDraft,
   basicProtocol,
+  basicPlanningDetails,
   basicRoleFocus,
   assertBasicApproval,
   elaboratedCards,
@@ -999,7 +1000,61 @@ export class StudioStore {
           "Dieser Entwurf wurde inzwischen ersetzt. Aktuelle Fassung neu prüfen.",
           409,
         );
-        if (command === "iterate_basic_design") {
+        if (command === "complete_basic_design_details") {
+          ensure(
+            current.status === "awaiting_approval" && !current.approval,
+            "BASIC_DESIGN_APPROVAL_REQUIRED",
+            "Planungsdetails werden am noch nicht freigegebenen Grundentwurf ergänzt.",
+            409,
+          );
+          ensure(
+            Array.isArray(p.cards) &&
+              p.cards.length > 0 &&
+              new Set(p.cards.map((card) => card?.targetId)).size ===
+                p.cards.length &&
+              p.cards.every((card) =>
+                current.scope.targetIds.includes(card?.targetId),
+              ),
+            "BASIC_DESIGN_SCOPE_MISMATCH",
+            "Planungsdetails müssen eindeutige Ziele dieses Entwurfs benennen.",
+            422,
+          );
+          ensure(
+            p.cards.every((card) =>
+              Object.keys(card).every((field) =>
+                ["targetId", "workingTitleEn", "comparisons"].includes(field),
+              ),
+            ),
+            "INVALID_INPUT",
+            "Planungsdetails ändern nur englische Arbeitstitel und Vergleichskarten; Grundeffekte werden in der Designrunde bearbeitet.",
+            422,
+          );
+          const updates = new Map(
+            // This command supplements the review display; mechanics use the design loop.
+            p.cards.map((card) => [
+              card.targetId,
+              basicPlanningDetails(card, this.referenceCorpus?.cards ?? []),
+            ]),
+          );
+          const previousHash = current.latestDraft.hash;
+          current.latestDraft = basicDraft(
+            current.iteration,
+            current.latestDraft.summary,
+            current.latestDraft.cards.map((card) =>
+              updates.has(card.targetId)
+                ? { ...card, ...updates.get(card.targetId)! }
+                : card,
+            ),
+          );
+          current.iterations.at(-1)!.draft = structuredClone(
+            current.latestDraft,
+          );
+          this.event(
+            "basic_design.details_updated",
+            null,
+            `Arbeitstitel und belegte Vergleichskarten ergänzt: ${previousHash} → ${current.latestDraft.hash}. Effekte und Werte unverändert.`,
+          );
+        } else if (command === "iterate_basic_design") {
           this.invalidateBasicApprovals(data, current);
           this.basicIteration(
             state,
@@ -1105,7 +1160,11 @@ export class StudioStore {
         "Falsche Art des Basisdesignvorschlags.",
         422,
       );
-      const cards = basicSketches(body.cards, targets);
+      const cards = basicSketches(
+        body.cards,
+        targets,
+        input.referenceCardFacts ?? [],
+      );
       if (binding.kind === "perspective")
         iteration.perspectives.push({
           roleId: task.roleId,
@@ -5434,6 +5493,7 @@ export class StudioStore {
         [
           "start_basic_design",
           "iterate_basic_design",
+          "complete_basic_design_details",
           "approve_basic_design",
         ].includes(input.command) ||
         (basicOwnsRun && ["start", "pause", "cancel"].includes(input.command))

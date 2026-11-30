@@ -20,6 +20,12 @@ Im Grunddesign arbeiten Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz
 zunächst unabhängig am selben Stand. Die Studioleitung konsolidiert ihre
 Vorschläge. Weitere Runden bearbeiten konkrete Verbesserungen am neuen Stand.
 Arbeitsname, Effekt, vorläufige Werte, Funktion, Stärken und Grenzen genügen.
+Die Planungsansicht startet je Karte eingeklappt mit deutschem und englischem
+Arbeitstitel sowie Kartentyp. Geöffnet zeigt sie auch die zwei oder drei
+mechanisch ähnlichsten Bestandskarten mit Gemeinsamkeit, wichtigem Unterschied
+und ihrem gebundenen gedruckten Regeltext. Vergleiche sind Designurteile;
+Kartentitel, Regeltext und Quellenbindung stammen aus dem vorhandenen Pool.
+Fehlende Vergleichsbelege oder Arbeitstitel bleiben ausdrücklich offen.
 Endgültige DE/EN-Texte, Namensabnahme, Illustrationen und Implementierung sind
 hier keine Voraussetzung. Es gibt in dieser Phase keine automatische Kette
 aus Regel-, Namens-, Balance- und Metaabnahmen.

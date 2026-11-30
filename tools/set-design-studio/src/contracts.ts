@@ -282,6 +282,7 @@ export type Command = {
   command:
     | "start_basic_design"
     | "iterate_basic_design"
+    | "complete_basic_design_details"
     | "approve_basic_design"
     | "create_run"
     | "create_project"
