@@ -36,6 +36,7 @@
   }
   .basic-sketch-grid {
     display: grid;
+    align-items: start;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
     gap: 18px;
   }
@@ -56,6 +57,57 @@
   }
   .basic-sketch h3 {
     font-size: 1.1rem;
+  }
+  .basic-sketch > summary {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    margin-bottom: 0;
+    cursor: pointer;
+    list-style: none;
+  }
+  .basic-sketch > summary::-webkit-details-marker {
+    display: none;
+  }
+  .basic-sketch > summary::before {
+    content: "▸";
+    color: var(--accent);
+  }
+  .basic-sketch[open] > summary {
+    margin-bottom: 18px;
+  }
+  .basic-sketch[open] > summary::before {
+    transform: rotate(90deg);
+  }
+  .basic-card-title {
+    display: grid;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+  .basic-card-title small {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 400;
+  }
+  .basic-comparisons {
+    display: grid;
+    gap: 12px;
+    margin-top: 22px;
+  }
+  .basic-comparisons h4 {
+    font-size: 0.95rem;
+  }
+  .basic-comparison {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--raised);
+    padding: 14px;
+  }
+  .basic-comparison > p {
+    margin-top: 8px;
+    font-size: 0.88rem;
+  }
+  .basic-comparison > details {
+    margin-top: 12px;
   }
   .basic-effect {
     white-space: pre-wrap;

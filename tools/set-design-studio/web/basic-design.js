@@ -36,6 +36,7 @@ window.NetgridBasicDesign = {
       paused: "Angehalten",
       attention: "Klärung erforderlich",
     };
+    const openedSketches = new Set();
     const sessions = () => {
       const s = getSnapshot();
       return [
@@ -297,14 +298,57 @@ window.NetgridBasicDesign = {
         },
       );
     }
-    function sketch(card) {
-      return el(
-        "article",
+    function sketch(card, context) {
+      const key = context + ":" + card.targetId;
+      const comparisons = el(
+        "section",
+        "basic-comparisons",
+        el("h4", "", "Ähnlichste Vergleichskarten"),
+        card.comparisons?.length
+          ? card.comparisons.map((comparison) =>
+              el(
+                "article",
+                "basic-comparison",
+                el(
+                  "div",
+                  "basic-sketch-heading",
+                  el("strong", "", comparison.title),
+                  badge(typeNames[comparison.cardType] ?? comparison.cardType),
+                ),
+                el("p", "", comparison.similarity),
+                el("p", "task-subtitle", comparison.difference),
+                el(
+                  "details",
+                  "basic-history-item",
+                  el("summary", "", "Gedruckter Regeltext (EN)"),
+                  el(
+                    "p",
+                    "basic-effect",
+                    comparison.rulesText.kind === "literal"
+                      ? comparison.rulesText.value
+                      : "Der gebundene Quelltext enthält einen nicht aufgelösten Regelausdruck.",
+                  ),
+                ),
+              ),
+            )
+          : el("p", "task-subtitle", "Vergleichskarten sind noch offen."),
+      );
+      const node = el(
+        "details",
         "basic-sketch",
         el(
-          "div",
+          "summary",
           "basic-sketch-heading",
-          el("h3", "", card.workingTitle),
+          el(
+            "span",
+            "basic-card-title",
+            el("strong", "", card.workingTitle),
+            el(
+              "small",
+              "",
+              card.workingTitleEn ?? "Englischer Arbeitstitel noch offen",
+            ),
+          ),
           badge(typeNames[card.cardType] ?? card.cardType),
         ),
         el("p", "basic-effect", card.effect),
@@ -329,7 +373,14 @@ window.NetgridBasicDesign = {
             el("dd", "", card.weaknesses),
           ),
         ),
+        comparisons,
       );
+      node.open = openedSketches.has(key);
+      node.addEventListener("toggle", () => {
+        if (node.open) openedSketches.add(key);
+        else openedSketches.delete(key);
+      });
+      return node;
     }
     function phaseLine(session) {
       const current = ["elaborating", "elaborated"].includes(session.status)
@@ -395,7 +446,9 @@ window.NetgridBasicDesign = {
                   ? el(
                       "div",
                       "basic-sketch-grid",
-                      item.latestDraft.cards.map(sketch),
+                      item.latestDraft.cards.map((card) =>
+                        sketch(card, "history:" + item.id),
+                      ),
                     )
                   : null,
               );
@@ -544,7 +597,16 @@ window.NetgridBasicDesign = {
                 "basic-history-item",
                 el("summary", "", names[report.roleId]),
                 el("p", "source-text", report.summary),
-                el("div", "basic-sketch-grid", report.cards.map(sketch)),
+                el(
+                  "div",
+                  "basic-sketch-grid",
+                  report.cards.map((card) =>
+                    sketch(
+                      card,
+                      session.id + ":" + iteration.number + ":" + report.roleId,
+                    ),
+                  ),
+                ),
               ),
             );
           }
@@ -586,7 +648,13 @@ window.NetgridBasicDesign = {
         "stack",
         heading,
         panel(session.set.title, current),
-        draft ? el("div", "basic-sketch-grid", draft.cards.map(sketch)) : null,
+        draft
+          ? el(
+              "div",
+              "basic-sketch-grid",
+              draft.cards.map((card) => sketch(card, "current:" + session.id)),
+            )
+          : null,
         elaboration,
         session.iterations.length
           ? panel("Designrunden und Perspektiven", iterations)
