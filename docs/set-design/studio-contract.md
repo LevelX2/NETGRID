@@ -98,6 +98,30 @@ Ohne diese Übernahme bleibt eine alte lokale Datenbank sichtbar gesperrt.
 Eine Freigabe bindet ausschließlich die aktuelle Bearbeitungsmenge und deren
 angezeigten Hash. Alte Hashes oder frühere größere Auswahlen werden abgewiesen.
 
+Am Karteneintrag gibt **Zur Umsetzung freigeben** genau die aktuelle Fassung
+dieser Karte frei. Das optionale kurze Hinweisfeld (höchstens 500 Zeichen)
+gehört verbindlich zur Entscheidung, etwa „Rezkosten 3 statt 2“. Die Skizze
+bleibt als Ausgangsfassung erhalten; Entwurf und Hinweis werden gemeinsam
+gebunden. Die Ausarbeitung setzt solche ausdrücklich genehmigten Korrekturen
+direkt um. Längere oder unklare Änderungen werden im Chat besprochen.
+
+`approve_basic_design_card` bindet `setId`, `targetId`, `versionHash` und
+optional `note`. Es verknüpft einen Folgeauftrag mit derselben Karte und
+übernimmt ausschließlich deren Bearbeitung. Die übrigen Karten bleiben in
+ihrem bisherigen Stand; die drei Designperspektiven starten nicht erneut.
+Weitere Freigaben während laufender Grunddesignarbeit werden eingereiht und
+nach dem erfolgreichen Arbeitsblock nacheinander ausgearbeitet. Pausen und
+Fehler werden durch die Warteschlange nicht übergangen. Eine Rückgabe ins
+Grunddesign entzieht auch einer vorgemerkten Karte ihre Freigabe.
+
+Die Einzelfreigabe beauftragt Kartentext DE/EN, Regel- und Namensprüfung,
+einen konkreten Bildauftrag mit Prüfung möglicher Wiederverwendung und die
+Vorbereitung der CardSpec-/Engineumsetzung. Status und Berichte stehen an der
+Karte. Die heutige lesende Studioausführung schreibt keinen Spielcode und
+erzeugt keine Bilder oder Kartenlayouts. Diese Arbeiten führt die Chatleitung
+anhand der gebundenen Fassung samt Hinweis aus und prüft vorhandene Bilder
+gegen die aktuelle Wirkung, bevor sie neue Illustrationen erzeugt.
+
 ## Ausarbeitung nach Freigabe
 
 Erst nach dieser Freigabe beginnt die Ausarbeitung mit präzisen Regeltexten,

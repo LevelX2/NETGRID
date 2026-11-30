@@ -36,6 +36,8 @@ const roles: Role[] = [
   "coordinator",
   "rules-editor",
   "naming-editor",
+  "art-director",
+  "implementation",
   "balance-reviewer",
   "set-reviewer",
   "review-acceptance",
@@ -239,6 +241,7 @@ function output(
     body = {
       kind: "basic_design_elaboration",
       approvedDraftHash: basic.approvedDraft!.hash,
+      approvalHash: basic.approval?.decisionHash,
       outcome: "complete",
       reason: "Exakte Texte bewahren die freigegebene Wirkung.",
       cards: basic
@@ -251,6 +254,7 @@ function output(
     body = {
       kind: "basic_design_specialist",
       approvedDraftHash: basic.approvedDraft!.hash,
+      approvalHash: basic.approval?.decisionHash,
       outcome: "complete",
       reason:
         "Konkrete Texte entsprechen dem freigegebenen Konzept; keine mechanische Änderung.",
@@ -295,6 +299,227 @@ function approve(store: StudioStore) {
     targetIds: session.scope.targetIds,
   });
 }
+
+function approveCard(store: StudioStore, index: number, note = "") {
+  const card = store.snapshot().basicDesignCards[index]!;
+  command(store, "approve_basic_design_card", {
+    setId: card.setId,
+    targetId: card.targetId,
+    versionHash: card.current!.hash,
+    note,
+  });
+  return store
+    .snapshot()
+    .basicDesignOrders.find(
+      (order) =>
+        order.id === store.snapshot().basicDesignCards[index]!.currentOrderId,
+    )!;
+}
+
+test("Kartenfreigabe bindet nur eine Fassung samt Hinweis und bereitet Bild- und Regelumsetzung vor", (t) => {
+  const { store, open } = fixture(t);
+  newSet(store, ["Upgrade", "Kontakt", "Werkzeug", "Plan", "Neustart"]);
+  drain(store);
+  const before = store.snapshot();
+  const original = before.basicDesign!;
+  const card = before.basicDesignCards[0]!;
+  const note = "Rezkosten 3 statt 2";
+  const order = approveCard(store, 0, note);
+  assert.equal(order.status, "elaborating");
+  assert.equal(order.sourceOrderId, original.id);
+  assert.deepEqual(order.scope.targetIds, [card.targetId]);
+  assert.equal(order.approval!.note, note);
+  assert.ok(order.approval!.decisionHash);
+  assert.equal(order.iterations[0]!.perspectives.length, 0);
+  assert.deepEqual(
+    store.snapshot().tasks.map((task) => task.roleId),
+    [
+      "coordinator",
+      "rules-editor",
+      "naming-editor",
+      "art-director",
+      "implementation",
+    ],
+  );
+  const changed = store.snapshot();
+  assert.deepEqual(
+    changed.basicDesignCards.slice(1),
+    before.basicDesignCards.slice(1),
+  );
+  assert.equal(changed.basicDesignCards.length, 5);
+  assert.deepEqual(changed.basicDesignCards[0]!.current, card.current);
+  assert.deepEqual(changed.basicDesignCards[0]!.history, card.history);
+  assert.equal(changed.basicDesignCards[0]!.approval!.note, note);
+  assert.equal(
+    changed.basicDesignOrders.find((item) => item.id === original.id)!.scope
+      .targetIds.length,
+    4,
+  );
+  const author = claim(store);
+  assert.equal(author.input.basicDesign!.approval!.note, note);
+  assert.equal(
+    author.input.basicDesign!.approvedDraft!.cards[0]!.workingValues,
+    card.current!.sketch.workingValues,
+  );
+  assert.match(
+    author.input.instructions,
+    /note ist eine verbindliche Korrektur/,
+  );
+  const authored = output(author.input);
+  const body = JSON.parse(authored.result.proposal!.body);
+  body.cards[0].characteristics.rezCost = 3;
+  authored.result.proposal!.body = JSON.stringify(body);
+  finish(store, author, authored);
+  for (let index = 0; index < 4; index++) {
+    const specialist = claim(store);
+    assert.deepEqual(specialist.input.basicDesign!.approval, order.approval);
+    assert.equal(
+      specialist.input.basicDesign!.elaborations[0]!.cards[0]!.kind,
+      "card",
+    );
+    const full = specialist.input.basicDesign!.elaborations[0]!.cards[0]!;
+    assert.equal(full.kind === "card" && full.characteristics.rezCost, 3);
+    if (specialist.task.roleId === "art-director")
+      assert.match(specialist.input.instructions, /wiederverwendet/);
+    if (specialist.task.roleId === "implementation")
+      assert.match(specialist.input.instructions, /CardSpec/);
+    finish(store, specialist);
+  }
+  store.advanceProject();
+  const done = store.snapshot().basicDesignCards[0]!;
+  assert.equal(done.status, "elaborated");
+  assert.equal(
+    done.elaboration?.kind === "card" &&
+      done.elaboration.characteristics.rezCost,
+    3,
+  );
+  assert.deepEqual(
+    store.snapshot().basicDesignCards.slice(1),
+    before.basicDesignCards.slice(1),
+  );
+  store.close();
+  const reopened = open();
+  assert.deepEqual(reopened.snapshot().basicDesignCards[0], done);
+  assert.equal(reopened.basicDesign()!.specialistReports.length, 4);
+});
+
+test("Freigabe lehnt veraltete Karten, zu lange Hinweise und Ergebnisse ohne gebundenen Hinweis atomar ab", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  const card = store.snapshot().basicDesignCards[0]!;
+  const payload = {
+    setId: card.setId,
+    targetId: card.targetId,
+    versionHash: card.current!.hash,
+  };
+  const before = store.snapshot().basicDesignOrders;
+  assert.throws(
+    () =>
+      command(store, "approve_basic_design_card", {
+        ...payload,
+        versionHash: "old",
+      }),
+    { code: "BASIC_DESIGN_STALE_APPROVAL" },
+  );
+  assert.throws(() =>
+    command(store, "approve_basic_design_card", {
+      ...payload,
+      note: "x".repeat(501),
+    }),
+  );
+  assert.deepEqual(store.snapshot().basicDesignOrders, before);
+  approveCard(store, 0, "Rezkosten 3 statt 2");
+  assert.throws(() => command(store, "approve_basic_design_card", payload), {
+    code: "BASIC_DESIGN_APPROVAL_REQUIRED",
+  });
+  const author = claim(store);
+  const invalid = output(author.input);
+  const body = JSON.parse(invalid.result.proposal!.body);
+  delete body.approvalHash;
+  invalid.result.proposal!.body = JSON.stringify(body);
+  assert.throws(() => finish(store, author, invalid), {
+    code: "BASIC_DESIGN_STALE_APPROVAL",
+  });
+  assert.equal(store.basicDesign()!.elaborations.length, 0);
+});
+
+test("Weitere Karten werden während laufender Arbeit freigegeben und nacheinander ohne neue Designrunden ausgearbeitet", (t) => {
+  const { store } = fixture(t);
+  newSet(store, ["Upgrade", "Kontakt", "Werkzeug", "Plan"]);
+  drain(store);
+  const before = store.snapshot().basicDesignCards;
+  const first = approveCard(store, 0);
+  const active = claim(store);
+  const second = approveCard(store, 1, "Den Namen prüfen.");
+  const third = approveCard(store, 2);
+  assert.equal(second.status, "queued");
+  assert.equal(third.status, "queued");
+  assert.equal(store.basicDesign()!.id, first.id);
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === active.task.id)!.status,
+    "running",
+  );
+  assert.equal(
+    store.snapshot().basicDesignCards[1]!.approval!.note,
+    "Den Namen prüfen.",
+  );
+  assert.deepEqual(store.snapshot().basicDesignCards[3], before[3]);
+  command(store, "pause", { sessionId: first.id });
+  finish(store, active);
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.id, first.id);
+  assert.equal(store.snapshot().basicDesignCards[1]!.status, "queued");
+  command(store, "start", { sessionId: first.id });
+  for (let count = 0; count < 30; count++) {
+    store.advanceProject();
+    if (
+      store
+        .snapshot()
+        .basicDesignCards.slice(0, 3)
+        .every((card) => card.status === "elaborated")
+    )
+      break;
+    const next = store.claim({ fixture: "queue" });
+    if (next) finish(store, next);
+    assert.ok(
+      count < 29,
+      "Alle drei freigegebenen Karten müssen ausgearbeitet werden.",
+    );
+  }
+  assert.deepEqual(store.snapshot().basicDesignCards[3], before[3]);
+  assert.equal(store.snapshot().basicDesignCards.length, 4);
+  assert.equal(store.snapshot().basicDesignCards[2]!.currentOrderId, third.id);
+});
+
+test("Rückgabe einer vorgemerkten Karte ins Grunddesign entzieht nur ihre Freigabe und entfernt sie aus der Warteschlange", (t) => {
+  const { store } = fixture(t);
+  newSet(store, ["Upgrade", "Kontakt", "Werkzeug"]);
+  drain(store);
+  approveCard(store, 0);
+  const queued = approveCard(store, 1);
+  assert.equal(queued.status, "queued");
+  command(store, "pause");
+  const first = store.snapshot().basicDesignCards[0]!;
+  command(store, "start_basic_design", {
+    setId: queued.set.id,
+    selection: { kind: "cards", targetIds: queued.scope.targetIds },
+    directives: "Wirkung einfacher gestalten.",
+  });
+  const current = store.basicDesign()!;
+  assert.equal(current.status, "designing");
+  assert.equal(store.snapshot().basicDesignCards[1]!.approval, null);
+  assert.deepEqual(store.snapshot().basicDesignCards[0], first);
+  assert.equal(
+    store.snapshot().basicDesignOrders.find((order) => order.id === queued.id)!
+      .status,
+    "superseded",
+  );
+  drain(store);
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.id, current.id);
+  assert.equal(store.basicDesign()!.status, "awaiting_approval");
+});
 
 test("Drei unabhängige Perspektiven, integrierte Iteration und explizite exakte menschliche Freigabe führen erst danach zur Ausarbeitung", (t) => {
   const { store } = fixture(t);

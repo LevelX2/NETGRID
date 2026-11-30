@@ -113,6 +113,26 @@
     white-space: pre-wrap;
     margin-block: 12px;
   }
+  .basic-card-release {
+    display: grid;
+    gap: 12px;
+    margin-block: 20px;
+    padding-block: 18px;
+    border-block: 1px solid var(--border);
+    overflow-wrap: anywhere;
+  }
+  .basic-card-release .button {
+    justify-self: start;
+    white-space: normal;
+  }
+  .basic-release-progress {
+    padding-left: 20px;
+    font-size: 0.88rem;
+    line-height: 1.65;
+  }
+  .basic-specialist-report {
+    margin-block: 14px;
+  }
   .basic-name-rationale {
     display: grid;
     gap: 8px;
