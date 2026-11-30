@@ -100,6 +100,7 @@ export function syncDesignCardStatus(
   )) {
     card.status = order.status;
     if (order.production) card.production = structuredClone(order.production);
+    else delete card.production;
     if (order.approval?.activeTargetIds.includes(card.targetId) && card.current)
       card.approval = {
         versionHash: card.current.hash,
