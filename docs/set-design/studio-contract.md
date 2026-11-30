@@ -117,10 +117,21 @@ Grunddesign entzieht auch einer vorgemerkten Karte ihre Freigabe.
 Die Einzelfreigabe beauftragt Kartentext DE/EN, Regel- und Namensprüfung,
 einen konkreten Bildauftrag mit Prüfung möglicher Wiederverwendung und die
 Vorbereitung der CardSpec-/Engineumsetzung. Status und Berichte stehen an der
-Karte. Die heutige lesende Studioausführung schreibt keinen Spielcode und
-erzeugt keine Bilder oder Kartenlayouts. Diese Arbeiten führt die Chatleitung
-anhand der gebundenen Fassung samt Hinweis aus und prüft vorhandene Bilder
-gegen die aktuelle Wirkung, bevor sie neue Illustrationen erzeugt.
+Karte. Danach folgen automatisch Regelcode mit tatsächlichen Prüfungen,
+Illustration und vollständige DE/EN-Kartenbilder. Weitere Chat-Aufträge sind
+dafür nicht erforderlich. Auch eine Gesamtfreigabe reiht die betroffenen
+Karten einzeln in diesen Ablauf ein.
+
+Eine freigegebene Karte wechselt von **Grunddesign** nach **Umsetzung**.
+Ihr Eintrag, Verlauf und ihre ID bleiben erhalten. Die Umsetzung zeigt
+Regelcode/Tests, Illustration und Kartenlayout getrennt als eingeplant,
+laufend oder fertig. Nach vollständigem Abschluss ist die reguläre Karte im
+Quellpool registriert; beide Kartenbilder und der Link zum Kartenpool stehen
+am Eintrag. Eine erneute Designrunde führt dieselbe Karte ins Grunddesign
+zurück. Die Oberfläche verwendet für den internen Typ `event` **Prep**.
+Arbeitswerte stehen tabellarisch; längere Erläuterungen sind abgesetzt.
+Sobald eine ausgearbeitete Fassung vorliegt, zeigt die Karte deren exakte
+Zahlen einschließlich des genehmigten Hinweises.
 
 ## Ausarbeitung nach Freigabe
 
@@ -138,10 +149,18 @@ Das Studio bearbeitet Entwürfe, unabhängige Reviews, begründete
 Überarbeitungen und Prüfpläne. Ein dauerhafter Setauftrag verbindet mehrere
 Arbeitsrunden mit einem versionierten Setgerüst und Kartenbestand. Der
 Controller übernimmt ausdrücklich angenommene Entwurfsrevisionen und plant
-die nächsten begrenzten Aufgaben. Worker ändern weder Dateien noch
-Kartenpool, Engine, laufende Server oder Runtime-Daten. Bildproduktion,
-echte Spieltests und ausführende Codeänderungen benötigen tatsächlich
-verfügbare Adapter. Ein Rollenprofil allein stellt diese Fähigkeit nicht bereit.
+die nächsten begrenzten Aufgaben. Entwurfs- und Reviewworker bleiben lesend.
+Der ausdrücklich gebundene Produktionspfad erhält nach Kartenfreigabe eigene
+Projektwerkzeuge für Dateien, Befehle und Bildsichtung sowie das native
+Bildwerkzeug. Er arbeitet im eigenen Checkout; der Controller führt die
+angegebenen fokussierten Tests aus, prüft die exakte CardSpec-/Revisionsbindung
+und integriert den Code lokal. Vorhandene passende Bilder werden übernommen;
+neue eigene Illustrationen werden tatsächlich erzeugt. Der vorhandene Renderer
+setzt beide Sprachen, prüft PNGs, vollständigen Text und Mindestschrift und
+veröffentlicht die Bilder im normalen Kartenbestand. Laufende Spielserver und
+Spielstände werden dabei nicht verändert; neuer Regelcode wird beim normalen
+Anwendungsstart geladen. Echte Partien benötigen weiterhin einen eigenen
+ausführenden Auftrag. Ein Rollenprofil allein belegt keine Ausführung.
 
 Der Controller übergibt Rolle, Auftrag, Eingabefassung und verfügbare
 Quellen. Er lädt diesen Vertrag und den zugehörigen Skill ausdrücklich.

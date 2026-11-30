@@ -54,9 +54,29 @@ verbindlichem Hinweis weitergegeben werden. Ein verknüpfter Folgeauftrag
 ihre Designrunden bleiben erhalten. Entwurfsfassung und Hinweis gehören zur
 selben gebundenen menschlichen Entscheidung. Weitere Freigaben warten während
 laufender Arbeit auf den nächsten freien Arbeitsblock; Pause und Fehler
-bleiben wirksam. Die Ausarbeitung liefert auch Bildauftrag und Umsetzungsplan.
-Tatsächliche Bildgenerierung, Kartenmontage und Codeänderungen werden weiterhin
-über die ausführende Chatleitung erledigt und separat belegt.
+bleiben wirksam. Nach Textausarbeitung und Fachprüfung folgen automatisch
+Regelcode, Illustration und Kartenlayout als gebundene Produktionsaufträge.
+Ein eigener Checkout, echte fokussierte Prüfungen und die genaue
+CardSpec-/Revisionsbindung belegen die Codeübernahme. Das native Bildwerkzeug
+erzeugt bei Bedarf eine eigene Illustration; der bestehende Renderer liefert
+geprüfte DE/EN-Kartenbilder. Fertige Schritte sind separat an der Karte sichtbar.
+
+Die Ansichten **Grunddesign** und **Umsetzung** filtern denselben Kartenbestand.
+Freigabe verschiebt die Karte in die Umsetzung; Wiedereröffnung führt sie
+zurück. Fertige Karten behalten dort Verlauf, Bilder und einen Kartenpoollink.
+Eine Implementierung bezeichnet geprüften, lokal integrierten und regulär
+registrierten Quellcode, keinen Neustart einer bereits laufenden Spielinstanz.
+
+`production-runtime.ts` betreut Checkout, Tests und Übernahme.
+`production-tools-server.mjs` stellt ausschließlich dem freigegebenen
+Produktionsclaim die Projektwerkzeuge bereit. Die Lesequelle bleibt getrennt
+und unverändert. Die SDK-Konfiguration genehmigt nur diesen gebundenen lokalen
+Server für die beauftragte Ausführung; andere MCP-Server und Agentenwerkzeuge
+bleiben deaktiviert. Dateizugriffe und Befehle verwenden den zugewiesenen
+Checkout; fertige Ergebnisse werden vor der Übernahme erneut gegen die noch
+aktive menschliche Freigabe geprüft. Regelcode, Illustration und Layout haben
+eigene belegte Ergebnisse. Fehlende Dateien, fehlgeschlagene Prüfungen oder
+Git-Konflikte erzeugen eine sichtbare Diagnose.
 
 Für diese private Einpersonen-Anwendung gibt es keine zusätzliche
 Quarantäne, Veröffentlichungserlaubnis oder Aufnahmeprüfung pro Karte.

@@ -1,0 +1,48 @@
+import type { ArtifactRevision } from "./set-project.ts";
+
+export const productionStages = [
+  "implementation",
+  "illustration",
+  "layout",
+] as const;
+export type ProductionStage = (typeof productionStages)[number];
+export type CardProduction = {
+  cleanupProblem?: string;
+  faces?: { locale: "de" | "en"; imageUrl: string; sha256: string }[];
+  artifact: ArtifactRevision;
+  workspace: string;
+  sourceRepository: string;
+  runtimeRepository: string;
+  results: {
+    stage: ProductionStage;
+    taskId: string;
+    summary: string;
+    files: string[];
+    checks: { args: string[] }[];
+  }[];
+};
+export type ProductionEvidence = {
+  stage: ProductionStage;
+  artifactHash: string;
+  approvalHash: string;
+  files: string[];
+  faces?: CardProduction["faces"];
+};
+
+export function productionProtocol(stage: ProductionStage): string {
+  const common =
+    "Du führst die ausdrücklich menschlich freigegebene Karte tatsächlich aus. basicDesign.production bindet Originalrevision, Ziel-Checkout und Quellrepository. basicDesign.approval.note ist verbindlich. Lies die gebundene vollständige Karte, Freigabe und Fachberichte; ihre Mechanik nicht neu gestalten. Arbeite ausschließlich im zugewiesenen Checkout, nicht im Quellrepository. Keine anderen Agenten oder Chats starten. Keine Server starten/stoppen, keine globalen Einstellungen, keinen Git-Commit/Merge/Push und keine Datenbanken ändern. Der Controller integriert die überprüften Dateien. Lies AGENTS.md und die für geänderte Pakete geltenden Regeln, einschließlich packages/ai/AGENTS.md vor jedem KI-Verhaltenspatch. Das hier ist der ausführende Produktionspfad; ältere Hinweise auf ausschließlich theoretische SDK-Worker gelten für diesen konkreten Auftrag nicht. Vollständige Quellen stehen weiter im netgrid_bound_input-Leser. Nutze ausschließlich die bereitgestellten netgrid_production-Werkzeuge für Projektdateien und Befehle: read_file (zeilenweise), write_file, edit_file (eindeutiger Originaltext), run_command {program: git|node|pnpm,args:[wörtliche Argumente ohne Shellquotierung]}, view_image und copy_image. Es gibt keinen direkten Shellauftrag. run_command läuft fest im zugewiesenen Checkout; Node und pnpm sind bereits eingerichtet. Für Dateiänderungen vorzugsweise write_file/edit_file verwenden. Lies nur die fachlich nötigen Quellen, nicht pauschal ganze Handbücher. Ein bereits vorhandener gleichwertiger generischer Karteneffekt benötigt keine Neuimplementierung; eine reine Quellenbindung verlangt keine zusätzlichen Tests, sofern vorhandene aussagekräftige Szenarien unverändert passen. ";
+  const work = {
+    implementation:
+      "Implementiere die Karte regulär in CardSpec, generischen Enginefähigkeiten und gegebenenfalls KI. Vorhandene Registrierungen und generische Effekte verwenden. Bestehende Definition-ID und Printing-ID erhalten. Für neue Karten freie IDs aus dem gesamten Pool bestimmen. Hinterlege exakt studio:<artifact.artifactId>:<artifact.hash> als Studioquellenreferenz. Generiere die betroffenen Register mit den bestehenden Werkzeugen. Engine bleibt einzige Regelautorität; keine verdeckten Daten leaken. Schreibe wenige aussagekräftige Szenarientests für tatsächliche Wirkung und Grenzen. Liefere checks:[{args:[konkrete pnpm-Argumente]}] für den kleinsten erforderlichen ausführbaren Test; der Controller führt diese selbst im Checkout aus. Bilder, Bildmanifeste, Decklisten und Studioquellen in dieser Stufe nicht ändern.",
+    illustration:
+      "Prüfe die eigene bestehende Illustration dieser Karte in docs/ui-designsets/maintenance-window-studio/art/manifest.json. Betrachte vorhandene lokale Bilder zuerst mit netgrid_production.view_image. Wenn Motiv und neuer Karteninhalt weiterhin passen, verwende das Bild weiter und binde es ausdrücklich an die aktuelle Revision. Sonst erzeuge mit dem nativen image_gen__imagegen-Werkzeug eine originale passende Illustration. Kein API-/CLI-Ersatz, keine Platzhalter. Das eingebaute Bildwerkzeug ist freigegeben; es benötigt keinen zusätzlichen API-Schlüssel. Kopiere die tatsächliche Bilddatei aus dem Werkzeugergebnis mit netgrid_production.copy_image {source: tatsächlicher Bildpfad, path: relativer Zielpfad} in den Checkout. Erhalte passende Bildsprache; keine fremden Kartenrahmen, Logos oder Artworks. Speichere Prompt und Bild als neue Dateien und ergänze die bestehende Assetliste nur für diese Karte (cardId=artifact.artifactId, artifactHash=artifact.hash, title=artifact.content.texts). Vorhandene andere Assets erhalten. Aktualisiere gegebenenfalls einen passenden vorhandenen Zuschnitt; erfinde keine erfolgreiche Bildprüfung. Erzeuge noch keine vollständigen Kartenbilder. checks:[] ist für diese Bildstufe zulässig; der Controller prüft PNG und Manifestbindung selbst.",
+    layout:
+      "Erzeuge die vollständigen deutschen und englischen Kartenbilder mit dem vorhandenen Renderer. Führe mit netgrid_production.run_command (program: node, args: layoutCommand ohne das erste Executable-Element) exakt die Argumentliste aus basicDesign.production.layoutCommand aus; kein eigener Raster- oder Textlayout-Ersatz. Der Snapshot und die Illustration sind bereits gebunden. Betrachte beide fertigen Kartenbilder mit netgrid_production.view_image und prüfe Textvollständigkeit, Zahlen, Lesbarkeit und Zuschnitt. Behebe erforderliche Karten-spezifische Darstellungsprobleme in den vorhandenen Vorlagen; Inhalt und freigegebene Wirkung bleiben gleich. Die beiden Bilder müssen zum gebundenen Hash gehören. Ein Plan oder Renderbericht ersetzt die Dateien nicht. checks:[] ist hier zulässig; der Controller prüft beide fertigen PNGs und die Mindestschrift selbst.",
+  }[stage];
+  return (
+    common +
+    work +
+    ` Liefere das normale WorkerResult-JSON, proposal.body als JSON {kind:'basic_design_production',approvedDraftHash,approvalHash,stage:'${stage}',outcome:'complete',reason,files:[relative geänderte Quelldateien],checks:[{args:[Strings]}]}. Bei einem echten technischen Hindernis liefere outcome:'blocked' und den konkreten Grund. Keine fertige Umsetzung behaupten, wenn Dateien oder Prüfungen fehlen. reviewDecisions:[],localizations:null.`
+  );
+}
