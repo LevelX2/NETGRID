@@ -18,6 +18,7 @@ import {
 } from "../src/validation.ts";
 import { cardReviewRoles, designerRoles } from "../src/workflow.ts";
 import { resolveReviewEvidence } from "../src/review-evidence.ts";
+import type { WorkPlanTask } from "../src/work-plan.ts";
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
 const roles: Role[] = [
@@ -2637,7 +2638,7 @@ test("Ein abgeschlossener Vorrat blockiert nach Gerüstausbau keine unabhängig 
   });
   const planning = claim(store);
   assert.equal(planning.task.workflow!.kind, "planning");
-  const tasks = targets.flatMap((target, index) => {
+  const tasks = targets.flatMap((target, index): WorkPlanTask[] => {
     const key = `extension-${index}`;
     return [
       {
@@ -2650,7 +2651,7 @@ test("Ein abgeschlossener Vorrat blockiert nach Gerüstausbau keine unabhängig 
         acceptanceCriteria: ["Vollständige DE/EN-Fassung mit Zahlenheadern."],
         dependsOn: [],
       },
-      ...cardReviewRoles.map((roleId) => ({
+      ...cardReviewRoles.map<WorkPlanTask>((roleId) => ({
         key: `${key}-${roleId}`,
         roleId,
         targetIds: [target],

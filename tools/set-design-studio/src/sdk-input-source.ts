@@ -415,6 +415,17 @@ export function sourceLinkedBrief(
     setBrief: input.setBrief,
     feedback: input.feedback,
     ...(input.leadRetry ? { leadRetry: input.leadRetry } : {}),
+    ...(input.basicDesign
+      ? {
+          basicDesign: {
+            sessionId: input.basicDesign.sessionId,
+            iteration: input.basicDesign.iteration,
+            stage: input.basicDesign.stage,
+            targetIds: input.basicDesign.targetIds,
+            protocol: input.basicDesign.protocol,
+          },
+        }
+      : {}),
     ...(input.project
       ? {
           project: {
