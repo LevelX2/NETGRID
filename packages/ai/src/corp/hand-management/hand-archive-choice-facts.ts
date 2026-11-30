@@ -45,6 +45,7 @@ export function currentCorpHandArchiveChoiceFacts(
   if (
     ![
       "draw_discard",
+      "rd_reorder_draw",
       "archives_bottom",
       "hq_before_access",
       "access_recovery",
@@ -94,6 +95,41 @@ export function currentCorpHandArchiveChoiceFacts(
   }
   const ability = corpHandArchiveFunction(source.definitionId),
     effect = ability?.effects[0];
+  if (mode === "rd_reorder_draw") {
+    if (
+      effect?.kind !== "corp_rd_top_reorder_then_draw" ||
+      input.playerView.run ||
+      !source.rezzed ||
+      source.maintenance
+    )
+      return fail();
+    if (c.kind === "select_option") {
+      const max = Math.min(
+        effect.maxLookCount,
+        input.playerView.own.stackOrRdCount,
+      );
+      if (
+        c.minSelections !== 1 ||
+        c.maxSelections !== 1 ||
+        c.options.length !== max + 1 ||
+        c.options.some(
+          (o, i) =>
+            o.id !== `count_${i}` || o.value !== i || o.selectable === false,
+        )
+      )
+        return fail();
+      return { choice: c, source, mode, cards: [] };
+    }
+    if (
+      c.kind !== "select_cards" ||
+      c.selectionOrdering !== "ordered" ||
+      c.options.length < 2 ||
+      c.options.length > effect.maxLookCount ||
+      c.minSelections !== c.options.length ||
+      c.maxSelections !== c.options.length
+    )
+      return fail();
+  }
   if (
     c.kind !== "select_cards" ||
     (mode === "draw_discard" && effect?.kind !== "corp_draw_then_discard") ||
@@ -113,8 +149,17 @@ export function currentCorpHandArchiveChoiceFacts(
   const cards = c.options
     .filter((o) => o.selectable !== false)
     .map((option) => {
-      const card = pool.find((x) => x.instanceId === option.value);
-      if (!card?.known || !card.definitionId) return fail();
+      const card =
+        mode === "rd_reorder_draw"
+          ? option.card
+          : pool.find((x) => x.instanceId === option.value);
+      if (
+        !card?.known ||
+        !card.definitionId ||
+        card.owner !== "corp" ||
+        card.instanceId !== option.value
+      )
+        return fail();
       return { option, card };
     });
   if (

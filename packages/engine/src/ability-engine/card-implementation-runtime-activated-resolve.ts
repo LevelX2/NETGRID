@@ -57,6 +57,7 @@ export function resolveActivatedCardImplementationAbility(
     const archiveEffect = initialMatch.ability.effects.find(
       (e) =>
         e.kind === "corp_draw_then_discard" ||
+        e.kind === "corp_rd_top_reorder_then_draw" ||
         e.kind === "corp_faceup_archives_card_to_rd_bottom",
     );
     if (archiveEffect) {

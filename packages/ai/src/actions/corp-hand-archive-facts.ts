@@ -26,6 +26,7 @@ export function corpHandArchiveFunction(definitionId: number) {
       a.effects.length === 1 &&
       [
         "corp_draw_then_discard",
+        "corp_rd_top_reorder_then_draw",
         "corp_faceup_archives_card_to_rd_bottom",
       ].includes(a.effects[0]!.kind),
   );

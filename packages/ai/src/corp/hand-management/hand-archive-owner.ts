@@ -29,7 +29,8 @@ function currentNeed(input: AiDecisionInput, card: VisibleCard) {
       : undefined,
     e = ability?.effects[0];
   if (
-    e?.kind === "corp_draw_then_discard" &&
+    (e?.kind === "corp_draw_then_discard" ||
+      e?.kind === "corp_rd_top_reorder_then_draw") &&
     input.playerView.own.gripOrHq.length <= 2 &&
     input.playerView.own.stackOrRdCount >= e.drawCount + 1
   )
@@ -137,7 +138,33 @@ export function corpHandArchiveChoiceSignal(
     throw Error("corp_hand_archive_choice_plan_missing");
   const q = currentCorpHandArchiveChoiceFacts(input, action);
   let selected: string[];
-  if (q.mode === "draw_discard") {
+  if (q.mode === "rd_reorder_draw") {
+    if (c.kind === "select_option") {
+      // Inspect the largest offered prefix before choosing the immediate draw.
+      selected = [c.options[c.options.length - 1]!.id];
+    } else {
+      const ranked = q.cards.map((entry, index) => ({
+        ...entry,
+        index,
+        value: keep(input, entry.card).total,
+      }));
+      if (ranked.some((entry) => !Number.isFinite(entry.value)))
+        throw unresolvedChoiceFailure(
+          input,
+          action,
+          "Require finite hand values for the private R&D prefix.",
+        );
+      ranked.sort((a, b) => b.value - a.value || a.index - b.index);
+      const first = ranked[0]!;
+      // Only the next draw is committed. Preserve the remaining prefix order.
+      selected = [
+        first.option.id,
+        ...q.cards
+          .filter((entry) => entry.option.id !== first.option.id)
+          .map((entry) => entry.option.id),
+      ];
+    }
+  } else if (q.mode === "draw_discard") {
     const batch = selectedCorpDiscardChoiceOptionIds(input, c, c.options, keep);
     if (!batch)
       throw unresolvedChoiceFailure(
