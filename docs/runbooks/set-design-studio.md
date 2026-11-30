@@ -656,6 +656,11 @@ Ein isolierter Durchlauf hat den gesamten Pfad mit tatsächlichen SDK-Aufrufen,
 acht vom Controller ausgeführten Engine-/CardSpec-Tests, neuer Illustration,
 beiden Kartenlayouts und der lokalen Veröffentlichung geprüft. Die getesteten
 Karten sind technische Fixtures; reale Entwürfe wurden dabei nicht freigegeben.
+Der reale Durchlauf von Sicherheitszone bestätigt zusätzlich geprüften und
+lokal integrierten Regelcode, eine tatsächlich neu erzeugte Illustration und
+beide vollständigen Kartenbilder. Die Bildlinks und Abschlussstatus wurden
+nach Entfernung der Arbeitskopie in Firefox geprüft; anschließend startete
+die nächste freigegebene Karte automatisch.
 Der Studio-Gesamtlauf hat weiterhin 36 bekannte Fehler in den separaten
 Concurrency-/Referenzinput-Prüfungen; die fokussierten Produktions- und UI-Tests
 sowie der Typecheck sind maßgeblich für diesen Pfad.

@@ -89,6 +89,11 @@ aktive menschliche Freigabe geprüft. Regelcode, Illustration und Layout haben
 eigene belegte Ergebnisse. Fehlende Dateien, fehlgeschlagene Prüfungen oder
 Git-Konflikte erzeugen eine sichtbare Diagnose.
 
+Die Codeübernahme prüft den Kartenpatch getrennt gegen Arbeitsbaum und Index.
+Unabhängige uncommittete Änderungen in anderen Abschnitten derselben Datei
+bleiben erhalten und werden nicht mitcommittet. Überlappende Änderungen und
+ein bereits belegter Git-Index werden konkret diagnostiziert.
+
 Für diese private Einpersonen-Anwendung gibt es keine zusätzliche
 Quarantäne, Veröffentlichungserlaubnis oder Aufnahmeprüfung pro Karte.
 Fachliche Reviews benennen Regel-, Balance- und Gestaltungsprobleme und
