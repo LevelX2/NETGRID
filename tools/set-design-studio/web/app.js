@@ -216,9 +216,128 @@
     return item ? item.name : `Unbekannte Rolle: ${id}`;
   }
   function taskScopeLabel(task) {
-    return task.workflow?.targetIds.length
-      ? task.workflow.targetIds.map(cardLabel).join(" · ")
-      : cardLabel(task.cardId);
+    const ids = taskTargetIds(task);
+    if (!ids.length)
+      return task.basicDesign || task.workflow
+        ? "Gesamtes Set"
+        : "Gesamtes Studio";
+    return ids.map(taskCardLabel).join(" · ");
+  }
+  function taskTargetIds(task) {
+    if (task.basicDesign) return task.basicDesign.targetIds;
+    if (task.workflow?.targetIds.length) return task.workflow.targetIds;
+    if (task.cardId) return [task.cardId];
+    return [
+      ...new Set(
+        (task.reviewOf || []).flatMap((id) => {
+          const reviewed = snapshot.tasks.find((item) => item.id === id);
+          return (
+            reviewed?.basicDesign?.targetIds ||
+            reviewed?.workflow?.targetIds ||
+            (reviewed?.cardId ? [reviewed.cardId] : [])
+          );
+        }),
+      ),
+    ];
+  }
+  function taskCardLabel(id) {
+    if (id === "set-skeleton") return "Setgerüst";
+    const basic = snapshot.basicDesignCards.find(
+      (item) => item.targetId === id,
+    );
+    if (basic?.current) return basic.current.sketch.workingTitle;
+    const source = card(id);
+    if (source) return source.title;
+    const artifacts = snapshot.setProject?.artifacts;
+    const draft = artifacts?.find(
+      (revision) =>
+        revision.content.kind === "card" &&
+        `card:${revision.content.slotId}` === id,
+    );
+    if (draft) return draft.content.texts[cardLocale].title;
+    const slot = artifacts
+      ?.find((revision) => revision.content.kind === "set_skeleton")
+      ?.content.slots.find((item) => `card:${item.id}` === id);
+    return slot
+      ? `Kartenplatz: ${slot.function}`
+      : "Kartenbezug nicht auflösbar";
+  }
+  function taskSummary(task) {
+    const production = {
+      implementation:
+        "Setzt die freigegebene Karte in den Spielregeln um und führt die passenden Regeltests aus.",
+      illustration:
+        "Prüft vorhandene Bilder und erzeugt bei Bedarf eine passende neue Illustration.",
+      layout:
+        "Erstellt die vollständigen deutschen und englischen Kartenbilder und prüft Satz und Lesbarkeit.",
+    };
+    const specialist = {
+      "rules-editor":
+        "Prüft Regeltext, Timing, Kosten und die Übereinstimmung der deutschen und englischen Fassung mit dem freigegebenen Entwurf.",
+      "naming-editor":
+        "Prüft den deutschen und englischen Namen auf Bedeutung, Motiv und Namensüberschneidungen.",
+      "art-director":
+        "Entwickelt das Bildmotiv zur Karte und legt fest, was eine passende Illustration zeigen soll.",
+      implementation:
+        "Prüft, wie die freigegebene Wirkung in den Spielregeln umgesetzt und getestet werden kann.",
+      "balance-reviewer":
+        "Prüft Stärke, Kombinationen und Gegenmöglichkeiten im vorhandenen Kartenpool.",
+      "set-reviewer":
+        "Prüft den Zusammenhang des Sets, seine Spielideen und das Zusammenspiel der Karten.",
+      "playtest-analyst":
+        "Plant Spielversuche und bewertet die tatsächlich vorhandenen Spielergebnisse.",
+      "studio-quality":
+        "Prüft Arbeitsablauf, Fortschritt und Zuverlässigkeit des Designstudios.",
+    };
+    if (task.basicDesign) {
+      const basic = task.basicDesign;
+      if (basic.kind === "production")
+        return (
+          production[basic.productionStage] ||
+          "Die Beschreibung dieses Produktionsschritts fehlt."
+        );
+      if (basic.kind === "elaboration")
+        return "Arbeitet den freigegebenen Entwurf zu genauen Kartenwerten und gleichbedeutenden deutschen und englischen Regeltexten aus.";
+      if (basic.kind === "integration")
+        return "Führt die drei Designperspektiven zu einem gemeinsamen Entwurf für deine Entscheidung zusammen.";
+      if (basic.kind === "specialist")
+        return (
+          specialist[task.roleId] ||
+          "Die Beschreibung dieser Fachprüfung fehlt."
+        );
+      if (basic.kind === "perspective")
+        return (
+          {
+            "designer-systems":
+              "Überarbeitet Wirkung, Kosten, Deckplatz und Kombinationen mit den vorhandenen Karten.",
+            "designer-experience":
+              "Überarbeitet Entscheidungen, Verständlichkeit, Merklast und Spielrhythmus.",
+            "designer-world":
+              "Überarbeitet Namen, Motiv und den Zusammenhang von Spielwelt und Kartenwirkung.",
+          }[task.roleId] || "Die Beschreibung dieser Designperspektive fehlt."
+        );
+    }
+    if (task.reviewOf?.length)
+      return "Prüft die vorgelegten Ergebnisse anderer Rollen und benennt konkrete nötige Überarbeitungen.";
+    if (task.workflow)
+      return (
+        {
+          structure:
+            "Entwickelt die Setstruktur und die Aufgaben der einzelnen Kartenplätze.",
+          planning:
+            "Plant die nächsten konkreten Design- und Prüfaufgaben für das Set.",
+          reserve:
+            "Plant zusammengehörige Kartenpakete für die weitere Designarbeit.",
+          design:
+            "Entwickelt die betroffenen Karten mit Werten, Wirkung und einer begründeten Aufgabe im Set.",
+          review:
+            specialist[task.roleId] ||
+            "Prüft die vorgelegten Karten aus der Perspektive dieser Fachrolle.",
+          final_review:
+            "Prüft das gesamte Set auf Zusammenspiel, Verständlichkeit und offene Designfragen.",
+        }[task.workflow.kind] || "Die Beschreibung dieser Auftragsart fehlt."
+      );
+    return task.objective;
   }
   function groupLabel(value) {
     return value === "pilot" ? "Pilotgruppe" : "Redline / Override";
@@ -719,11 +838,7 @@
   }
 
   function workTargetLabel(task) {
-    const ids = task.workflow?.targetIds.length
-      ? task.workflow.targetIds
-      : task.cardId
-        ? [task.cardId]
-        : [];
+    const ids = taskTargetIds(task);
     if (!ids.length) return "Gesamtset";
     const proposals = proposedCards();
     return ids
@@ -732,9 +847,7 @@
         const draft = proposals.cards?.find(
           (item) => "card:" + item.content.slotId === id,
         );
-        return draft
-          ? draft.content.slotId + " · " + draft.content.texts.de.title
-          : cardLabel(id);
+        return draft ? draft.content.texts.de.title : taskCardLabel(id);
       })
       .join(" · ");
   }
@@ -800,7 +913,7 @@
         badge("In Bearbeitung", "blue"),
       ),
       el("p", "work-target", workTargetLabel(task)),
-      el("p", "work-objective", task.objective),
+      el("p", "work-objective", taskSummary(task)),
       el(
         "div",
         "work-job-times",
@@ -2879,7 +2992,7 @@
 
   function taskTouchesCard(task, cardId) {
     return (
-      task.cardId === cardId ||
+      taskTargetIds(task).includes(cardId) ||
       (Array.isArray(task.reviewOf) &&
         task.reviewOf.some((taskId) =>
           snapshot.tasks.some(
@@ -2901,7 +3014,7 @@
         "",
         el("p", "list-row-title", roleLabel(task.roleId)),
         el("p", "list-row-detail", taskScopeLabel(task)),
-        el("p", "list-row-detail", task.objective),
+        el("p", "list-row-detail", taskSummary(task)),
       ),
       statusBadge(task.status),
     );
@@ -3494,7 +3607,7 @@
               "",
               `${roleLabel(task.roleId)}${task.cardId ? ` · ${task.cardId}` : ""} · ${taskNames[task.status] || task.status}`,
             ),
-            el("p", "result-summary", task.objective),
+            el("p", "result-summary", taskSummary(task)),
             definitions([
               ["Auftrag", task.id],
               ["Versuch", task.attempt],
@@ -3592,7 +3705,7 @@
                 "td",
                 "",
                 button(
-                  task.objective,
+                  taskSummary(task),
                   () => showTaskDetail(task.id),
                   "task-title",
                 ),
@@ -4232,19 +4345,21 @@
         "div",
         "badges",
         statusBadge(task.status),
-        badge(taskScopeLabel(task)),
-        badge(`Versuch ${task.attempt}`),
+        task.attempt > 1 ? badge(`Versuch ${task.attempt}`) : null,
       ),
-      el("p", "result-summary", task.objective),
-      definitions([
-        ["Auftragskennung", task.id],
-        ["Eingeplant", date(task.createdAt)],
-        ["Gestartet", date(task.startedAt)],
-        ["Letzte Aktivität", date(task.lastActivityAt)],
-        ["Eingabebindung", el("span", "mono", task.inputHash)],
-        ["Rollenrevision", el("span", "mono", task.roleRevision)],
-        ["Sitzung", task.sessionId || "Noch nicht zugeordnet"],
-      ]),
+      el("h3", "section-gap", taskScopeLabel(task)),
+      el("p", "result-summary", taskSummary(task)),
+      definitions([["Letzte Aktivität", date(task.lastActivityAt)]]),
+      el(
+        "details",
+        "result-section",
+        el("summary", "", "Zeitpunkte"),
+        definitions([
+          ["Eingeplant", date(task.createdAt)],
+          ["Gestartet", date(task.startedAt)],
+          ["Letzte Änderung", date(task.updatedAt)],
+        ]),
+      ),
     );
     if (task.execution) {
       const observed = task.execution.observed;
@@ -4252,7 +4367,7 @@
         el(
           "section",
           "result-section",
-          el("h3", "", "Modell und Reasoning"),
+          el("h3", "", "Modell"),
           definitions([
             [
               "Für diesen Auftrag gebunden",
@@ -4264,7 +4379,6 @@
                 ? `${observed.model} · ${observed.reasoningEffort}`
                 : "Noch kein Ausführungsnachweis vorhanden",
             ],
-            ["Konfigurationsquelle", task.execution.requested.source],
           ]),
         ),
       );
@@ -4272,10 +4386,14 @@
     if (task.dependsOn.length)
       body.append(
         el(
-          "div",
+          "details",
           "result-section",
-          el("h3", "", "Abhängige Eingaben"),
-          el("p", "mono", task.dependsOn.join("\n")),
+          el("summary", "", `Vorarbeiten · ${task.dependsOn.length}`),
+          el(
+            "div",
+            "button-row section-gap",
+            task.dependsOn.map((id) => taskReferenceButton(id, node)),
+          ),
         ),
       );
     if (Array.isArray(task.reviewOf) && task.reviewOf.length) {
@@ -4321,10 +4439,6 @@
           el("h3", "", "Herkunft der Abnahmeentscheidung"),
           definitions([
             ["Abnehmende Rolle", roleLabel(acceptance.reviewerRoleId)],
-            [
-              "Abnahmesitzung",
-              acceptance.reviewerSessionId || "Keine Sitzung zugeordnet",
-            ],
           ]),
           el(
             "span",
@@ -4469,9 +4583,9 @@
       if (result.proposal)
         body.append(
           el(
-            "div",
+            "details",
             "result-section",
-            el("h3", "", "Vorgeschlagene Fassung"),
+            el("summary", "", "Vollständiger Vorschlag"),
             el(
               "div",
               "result-proposal",
@@ -4558,12 +4672,10 @@
                     "h3",
                     "",
                     reviewed
-                      ? `${roleLabel(reviewed.roleId)} · ${cardLabel(reviewed.cardId)}`
-                      : `Auftrag ${decision.taskId}`,
+                      ? `${roleLabel(reviewed.roleId)} · ${taskScopeLabel(reviewed)}`
+                      : "Zugehöriger Auftrag nicht im aktuellen Stand",
                   ),
                   el("p", "", decision.reason),
-                  el("span", "finding-label", "Gebundene Eingabe"),
-                  el("p", "mono", decision.inputHash),
                   el(
                     "div",
                     "section-gap",
@@ -4702,8 +4814,8 @@
     const referenced = snapshot.tasks.find((item) => item.id === taskId);
     return button(
       referenced
-        ? `${roleLabel(referenced.roleId)} · Auftrag öffnen`
-        : `Auftrag ${taskId} nicht im geladenen Stand`,
+        ? `${roleLabel(referenced.roleId)} · ${taskScopeLabel(referenced)}`
+        : "Zugehöriger Auftrag nicht im aktuellen Stand",
       () => {
         currentDialog.close();
         showTaskDetail(taskId);
