@@ -1,4 +1,5 @@
 import type { WorkerResult } from "./contracts.ts";
+import type { PrintedCardReference } from "./reference-cards.ts";
 import {
   validateSetArtifactContent,
   type SetArtifactContent,
@@ -41,12 +42,64 @@ export type BasicSketch = {
   side: "corp" | "runner";
   cardType: SetDesignCardType;
   workingTitle: string;
+  workingTitleEn?: string;
+  comparisons?: BasicComparison[];
   effect: string;
   workingValues: string;
   function: string;
   strengths: string;
   weaknesses: string;
 };
+export type BasicComparison = Pick<
+  PrintedCardReference,
+  "refId" | "title" | "side" | "cardType" | "source"
+> & {
+  rulesText: PrintedCardReference["english"]["rulesText"];
+  similarity: string;
+  difference: string;
+};
+
+/** Source text and identity come from the bound pool, never from annotations. */
+export function basicPlanningDetails(
+  raw: Record<string, unknown>,
+  references: readonly PrintedCardReference[],
+) {
+  const workingTitleEn = textValue(
+    raw.workingTitleEn,
+    "Englischer Arbeitstitel",
+    160,
+  );
+  ensure(
+    Array.isArray(raw.comparisons) &&
+      raw.comparisons.length >= 2 &&
+      raw.comparisons.length <= 3 &&
+      new Set(raw.comparisons.map((item) => item?.refId)).size ===
+        raw.comparisons.length,
+    "BASIC_DESIGN_COMPARISONS_INVALID",
+    "Zwei oder drei unterschiedliche Vergleichskarten mit Gemeinsamkeit und Unterschied angeben.",
+    422,
+  );
+  const comparisons: BasicComparison[] = raw.comparisons.map((item) => {
+    const reference = references.find((card) => card.refId === item?.refId);
+    ensure(
+      reference,
+      "BASIC_DESIGN_COMPARISON_UNBOUND",
+      "Vergleichskarte ist im gebundenen Kartenbestand nicht belegt.",
+      422,
+    );
+    return {
+      refId: reference.refId,
+      title: reference.title,
+      side: reference.side,
+      cardType: reference.cardType,
+      source: structuredClone(reference.source),
+      rulesText: structuredClone(reference.english.rulesText),
+      similarity: textValue(item.similarity, "Gemeinsamer Effekt", 1500),
+      difference: textValue(item.difference, "Wichtiger Unterschied", 1500),
+    };
+  });
+  return { workingTitleEn, comparisons };
+}
 export type BasicDraft = {
   iteration: number;
   hash: string;
@@ -162,7 +215,7 @@ export function basicRoleFocus(roleId: string): string {
 
 export function basicProtocol(task: BasicTask): string {
   const sketches =
-    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,effect,workingValues,function,strengths,weaknesses}] (alle Textfelder Strings; Arbeitswerte dürfen grob bleiben)";
+    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,workingTitleEn,comparisons:[{refId,similarity,difference}],effect,workingValues,function,strengths,weaknesses}] (workingTitle deutsch, workingTitleEn englischer Arbeitstitel; alle Textfelder Strings; Arbeitswerte dürfen grob bleiben). Wähle je Entwurf die zwei oder drei mechanisch ähnlichsten vorhandenen Karten aus referenceCardFacts, mit ihrer exakten refId sowie kurzer Gemeinsamkeit und wichtigstem Unterschied; berücksichtige auch nähere Alternativen zu den bereits im Slot genannten Titeln. Nur bereitgestellte Vollbelege verwenden. Fehlen Vergleichsbelege, liefere den englischen Arbeitstitel und lasse comparisons weg; benenne die Lücke, statt Karten oder Ähnlichkeiten zu erfinden. Die Titel sind frühe Namensideen, keine endgültige Namensredaktion";
   if (task.kind === "perspective")
     return `${BASIC_DESIGN_DIRECTION} Liefere proposal.body als JSON {kind:'basic_design_perspective',summary,${sketches}}. Genau die gebundenen Ziele; keine Aussagen der anderen aktuellen Perspektiven voraussetzen. reviewDecisions:[], localizations:null.`;
   if (task.kind === "integration")
@@ -203,6 +256,7 @@ export function basicBody(result: WorkerResult): Record<string, unknown> {
 export function basicSketches(
   value: unknown,
   targets: BasicTarget[],
+  references: readonly PrintedCardReference[] = [],
 ): BasicSketch[] {
   ensure(
     Array.isArray(value) &&
@@ -246,6 +300,17 @@ export function basicSketches(
       side: raw.side,
       cardType: raw.cardType,
       ...texts,
+      ...(raw.workingTitleEn !== undefined || raw.comparisons !== undefined
+        ? raw.comparisons !== undefined
+          ? basicPlanningDetails(raw, references)
+          : {
+              workingTitleEn: textValue(
+                raw.workingTitleEn,
+                "Englischer Arbeitstitel",
+                160,
+              ),
+            }
+        : {}),
     } as BasicSketch;
   });
 }
