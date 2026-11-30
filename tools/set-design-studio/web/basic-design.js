@@ -482,7 +482,12 @@ window.NetgridBasicDesign = {
           badge(session.scope.targetIds.length + " Karten"),
           badge("Runde " + session.iteration),
         ),
-        el("p", "", session.directives),
+        el(
+          "details",
+          "basic-history-item basic-directives",
+          el("summary", "", "Auftrag und Direktiven"),
+          el("p", "source-text", session.directives),
+        ),
         session.reason ? el("p", "info-line", session.reason) : null,
         draft
           ? el("p", "result-summary", draft.summary)
