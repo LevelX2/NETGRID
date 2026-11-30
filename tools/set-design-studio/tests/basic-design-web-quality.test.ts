@@ -1,0 +1,337 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { test } from "node:test";
+import { firefox, expect } from "@playwright/test";
+import type { AgentAdapter } from "../src/adapter.ts";
+import { basicDesignRoles, type BasicSketch } from "../src/basic-design.ts";
+import type { Role, WorkerResult } from "../src/contracts.ts";
+import { StudioController } from "../src/controller.ts";
+import { createStudioServer } from "../src/server.ts";
+import type { SetArtifactContent } from "../src/set-project.ts";
+import { hash, type SourceBundle } from "../src/sources.ts";
+import { StudioStore } from "../src/store.ts";
+
+const repository = fileURLToPath(new URL("../../..", import.meta.url));
+
+test(
+  "Firefox führt neue Sets, Direktiven, menschliche Freigabe und die Rückgabe nur der Upgrades durch",
+  { timeout: 45000 },
+  async (t) => {
+    const directory = mkdtempSync(
+      path.join(tmpdir(), "netgrid-basic-design-web-"),
+    );
+    const artDirectory = path.join(directory, "art");
+    mkdirSync(artDirectory);
+    writeFileSync(
+      path.join(artDirectory, "manifest.json"),
+      JSON.stringify({
+        schemaVersion: "netgrid.set-design-art-assets.v1",
+        setId: "maintenance-window",
+        assets: [],
+      }),
+    );
+    const evidenceFile = path.join(directory, "evidence.json");
+    writeFileSync(
+      evidenceFile,
+      JSON.stringify({
+        schemaVersion: "netgrid.set-design-external-evidence.v2",
+        records: [],
+      }),
+    );
+    const source: SourceBundle = {
+      repository,
+      framework: "Explizite Browserfixture ohne echte Designarbeit.",
+      cards: [],
+      titles: [],
+      manifest: [],
+      setBrief: {
+        title: "Fixture",
+        body: "Keine realen Karten oder Partien.",
+        hash: hash("basic-web-brief"),
+        sourcePath: "fixture.md",
+      },
+    };
+    const roles: Role[] = [
+      ...basicDesignRoles,
+      "coordinator",
+      "rules-editor",
+      "naming-editor",
+    ].map((id) => ({
+      id,
+      name: id,
+      description: "Browserfixture",
+      instructions: "Nur isolierter Ablaufnachweis.",
+      skillPath: "fixture",
+      revision: hash(id),
+      executable: true,
+    }));
+    const store = new StudioStore(
+      path.join(directory, "studio.sqlite"),
+      source,
+      roles,
+    );
+    const adapter: AgentAdapter = {
+      async execute() {
+        throw new Error("Browsertest führt keine echten Agenten aus.");
+      },
+    };
+    const controller = new StudioController(store, adapter, repository);
+    const probe = createServer();
+    await new Promise<void>((resolve) => probe.listen(0, "127.0.0.1", resolve));
+    const port = (probe.address() as AddressInfo).port;
+    await new Promise<void>((resolve) => probe.close(() => resolve()));
+    assert.ok(![3100, 8787, 4891].includes(port));
+    const server = createStudioServer(
+      controller,
+      path.join(repository, "tools/set-design-studio/web"),
+      port,
+      { artDirectory, evidenceFile },
+    );
+    await new Promise<void>((resolve) =>
+      server.server.listen(port, "127.0.0.1", resolve),
+    );
+    const browser = await firefox.launch({ headless: true });
+    t.after(async () => {
+      await browser.close();
+      server.closeClients();
+      server.server.closeAllConnections();
+      await new Promise<void>((resolve, reject) =>
+        server.server.close((error) => (error ? reject(error) : resolve())),
+      );
+      store.close();
+      assert.equal(
+        path.dirname(path.resolve(directory)),
+        path.resolve(tmpdir()),
+      );
+      rmSync(directory, { recursive: true });
+    });
+    function fullCard(card: BasicSketch): SetArtifactContent {
+      return {
+        kind: "card",
+        slotId: card.targetId.slice(5),
+        side: card.side,
+        cardType: card.cardType,
+        characteristics: {
+          installCost: card.side === "runner" ? 2 : null,
+          rezCost: card.cardType === "upgrade" ? 2 : null,
+          trashCost: card.cardType === "upgrade" ? 3 : null,
+          playCost: null,
+          memoryCost: null,
+          advancementRequirement: null,
+          agendaPoints: null,
+          strength: null,
+          subtypes: [],
+          unique: false,
+        },
+        texts: {
+          de: {
+            title: card.workingTitle,
+            subtitle: null,
+            rulesText: "Erhalte 2 Credits.",
+          },
+          en: {
+            title: "Working card",
+            subtitle: null,
+            rulesText: "Gain 2 credits.",
+          },
+        },
+        designNotes: "Nur Fixturetext für einen Bedienungsnachweis.",
+      };
+    }
+    function drain() {
+      for (let i = 0; i < 25; i++) {
+        store.advanceProject();
+        const session = store.basicDesign()!;
+        if (["awaiting_approval", "elaborated"].includes(session.status)) {
+          controller.onChange();
+          return;
+        }
+        const selected = store.claim({ fixture: "basic-web" });
+        assert.ok(selected, JSON.stringify(store.snapshot().run));
+        const input = selected.input.basicDesign!;
+        const cards: BasicSketch[] = input.scope.targets
+          .filter((target) => input.targetIds.includes(target.id))
+          .map((target, index) => ({
+            targetId: target.id,
+            side: target.side ?? (index === 0 ? "corp" : "runner"),
+            cardType: target.cardType ?? (index === 0 ? "upgrade" : "resource"),
+            workingTitle: `${index === 0 ? "Werkstatt-Upgrade" : "Servicekontakt"} · Runde ${input.iteration}`,
+            effect: "Erhalte 2 Credits nach Vorbereitung.",
+            workingValues: "Ungefähr 2 Credits.",
+            function: "Ein einfacher Aufbauweg.",
+            strengths: "Lohnende Vorbereitung.",
+            weaknesses: "Benötigt Zeit.",
+          }));
+        const body =
+          input.stage === "perspective"
+            ? {
+                kind: "basic_design_perspective",
+                summary: `Eigene Sicht: ${selected.task.roleId}.`,
+                cards,
+              }
+            : input.stage === "integration"
+              ? {
+                  kind: "basic_design_integration",
+                  summary: `Prüfbarer Entwurf in Runde ${input.iteration}.`,
+                  cards,
+                  next: "ready_for_human",
+                  directives: "",
+                }
+              : input.stage === "elaboration"
+                ? {
+                    kind: "basic_design_elaboration",
+                    approvedDraftHash: input.approvedDraft!.hash,
+                    outcome: "complete",
+                    reason: "Ausgearbeitete Fixturetexte.",
+                    cards: input
+                      .approvedDraft!.cards.filter((card) =>
+                        input.targetIds.includes(card.targetId),
+                      )
+                      .map(fullCard),
+                  }
+                : {
+                    kind: "basic_design_specialist",
+                    approvedDraftHash: input.approvedDraft!.hash,
+                    outcome: "complete",
+                    reason: "Gebundener Fixturebericht ohne Mechanikänderung.",
+                  };
+        const result: WorkerResult = {
+          summary: "Isolierter Bedienungsnachweis.",
+          verdict: "pass",
+          findings: [],
+          proposal: {
+            title: "Fixture",
+            body: JSON.stringify(body),
+            rationale: "Nur Testdaten.",
+          },
+          nextStep: "Am gebundenen Ablauf fortfahren.",
+          reviewDecisions: [],
+          localizations: null,
+        };
+        store.updateWorker(
+          selected.task.id,
+          selected.task.attemptToken!,
+          "session",
+          randomUUID(),
+        );
+        store.finish(selected.task.id, selected.task.attemptToken!, {
+          result,
+          usage: { input: 1, cached: 0, output: 1 },
+        });
+      }
+      assert.fail("Der Fixtureablauf erreicht keinen Checkpoint.");
+    }
+    const page = await browser.newPage({
+      viewport: { width: 390, height: 844 },
+    });
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`http://127.0.0.1:${port}/#design`);
+    await expect(page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await page.locator("#new-basic-design-button").click();
+    const dialog = page.getByRole("dialog");
+    await expect(dialog.getByLabel("Umfang")).toHaveValue("new");
+    await dialog
+      .getByLabel("Setname", { exact: true })
+      .fill("Wartungswerkstatt");
+    await dialog
+      .getByLabel("Motiv und Ziel", { exact: true })
+      .fill("Nützliche einfache Wartungskarten.");
+    await dialog
+      .getByLabel("Erste Kartenideen")
+      .fill("Ein Werkstatt-Upgrade\nEin hilfreicher Kontakt");
+    await dialog
+      .getByLabel("Direktiven")
+      .fill("Spürbare Wirkung und wenige Nebenregeln.");
+    await dialog
+      .getByRole("button", { name: "Grunddesign starten", exact: true })
+      .click();
+    await expect(dialog).toHaveCount(0);
+    assert.equal(store.basicDesign()!.scope.targetIds.length, 2);
+    drain();
+    await expect(
+      page.getByRole("button", {
+        name: "Diesen Entwurf freigeben und ausarbeiten",
+      }),
+    ).toBeVisible();
+    assert.equal(store.basicDesign()!.approval, null);
+    await page
+      .getByRole("button", { name: "Mit Direktiven überarbeiten" })
+      .click();
+    await dialog
+      .getByLabel("Was soll sich ändern?")
+      .fill("Den Einsatzgrund deutlicher machen.");
+    await dialog
+      .getByRole("button", { name: "Neue Designrunde starten" })
+      .click();
+    await expect(dialog).toHaveCount(0);
+    assert.equal(store.basicDesign()!.iteration, 2);
+    drain();
+    await expect(page.locator(".result-summary")).toHaveText(
+      "Prüfbarer Entwurf in Runde 2.",
+    );
+    await page
+      .getByRole("button", { name: "Diesen Entwurf freigeben und ausarbeiten" })
+      .click();
+    await expect.poll(() => store.basicDesign()!.status).toBe("elaborating");
+    const approved = store.basicDesign()!;
+    assert.equal(approved.approval!.draftHash, approved.latestDraft!.hash);
+    drain();
+    await expect(
+      page.getByText("Ausgearbeitete Karten", { exact: true }),
+    ).toBeVisible();
+    await page.locator("#new-basic-design-button").click();
+    await dialog.getByLabel("Umfang").selectOption("type");
+    await dialog
+      .getByLabel("Kartentyp", { exact: true })
+      .selectOption("upgrade");
+    await expect(dialog).toContainText("1 Karten ausgewählt.");
+    await dialog
+      .getByLabel("Direktiven")
+      .fill("Nur die Upgrades offensiver neu entwerfen.");
+    await dialog
+      .getByRole("button", { name: "Grunddesign starten", exact: true })
+      .click();
+    await expect(dialog).toHaveCount(0);
+    const current = store.basicDesign()!;
+    assert.equal(current.scope.targetIds.length, 1);
+    assert.equal(current.scope.targets[0]!.cardType, "upgrade");
+    const prior = store
+      .snapshot()
+      .basicDesignHistory.find((item) => item.id === approved.id)!;
+    assert.deepEqual(
+      prior.approval!.activeTargetIds,
+      approved.scope.targetIds.filter(
+        (id) => !current.scope.targetIds.includes(id),
+      ),
+    );
+    drain();
+    await expect(
+      page.getByText("Bisherige Designaufträge", { exact: true }),
+    ).toBeVisible();
+    assert.equal(
+      await page.evaluate(
+        "document.documentElement.scrollWidth > window.innerWidth",
+      ),
+      false,
+    );
+    await page.reload();
+    await expect(page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await expect(
+      page.getByRole("button", {
+        name: "Diesen Entwurf freigeben und ausarbeiten",
+      }),
+    ).toBeVisible();
+    assert.deepEqual(errors, []);
+  },
+);
