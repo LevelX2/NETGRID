@@ -1,0 +1,849 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { test, type TestContext } from "node:test";
+import { StudioStore } from "../src/store.ts";
+import { StudioController } from "../src/controller.ts";
+import {
+  resultSchemaForInput,
+  type AgentInput,
+  type WorkerOutput,
+} from "../src/adapter.ts";
+import type { Command, Role, WorkerResult } from "../src/contracts.ts";
+import {
+  MAX_BASIC_DESIGN_BODY_CHARACTERS,
+  MAX_PROPOSAL_BODY_CHARACTERS,
+} from "../src/contracts.ts";
+import { basicDesignRoles, type BasicSketch } from "../src/basic-design.ts";
+import type { SetArtifactContent } from "../src/set-project.ts";
+import { hash, type SourceBundle } from "../src/sources.ts";
+import { validateResult } from "../src/validation.ts";
+
+const repository = fileURLToPath(new URL("../../..", import.meta.url));
+const roles: Role[] = [
+  ...basicDesignRoles,
+  "coordinator",
+  "rules-editor",
+  "naming-editor",
+  "balance-reviewer",
+  "set-reviewer",
+  "review-acceptance",
+].map((id) => ({
+  id,
+  name: id,
+  description: id,
+  instructions: "LEGACY: sofort fertige DE/EN-Karten und alle Reviews liefern.",
+  skillPath: "fixture",
+  revision: hash(id),
+  executable: true,
+}));
+type Claim = NonNullable<ReturnType<StudioStore["claim"]>>;
+function fixture(t: TestContext) {
+  const directory = mkdtempSync(path.join(tmpdir(), "netgrid-basic-design-"));
+  const source: SourceBundle = {
+    repository,
+    framework: "LEGACY: Vollentwurf",
+    setBrief: {
+      title: "Maintenance Window",
+      body: "ALTER MW-BRIEF",
+      hash: hash("old-brief"),
+      sourcePath: "brief.md",
+    },
+    titles: [],
+    cards: [],
+    manifest: [],
+  };
+  const stores: StudioStore[] = [];
+  const open = (runtimeRevision = "basic-test") => {
+    const store = new StudioStore(
+      path.join(directory, "studio.sqlite"),
+      source,
+      roles,
+      {
+        runtimeRevision,
+        designDefaults: {
+          body: "Attraktive Karten mit begründeten Stärken und Schwächen.",
+          hash: hash("defaults"),
+          sourcePath: "defaults.md",
+        },
+      },
+    );
+    stores.push(store);
+    return store;
+  };
+  t.after(() => {
+    for (const store of stores) if (!store.closed) store.close();
+    assert.equal(path.dirname(path.resolve(directory)), path.resolve(tmpdir()));
+    rmSync(directory, { recursive: true });
+  });
+  return { store: open(), open };
+}
+function command(
+  store: StudioStore,
+  name: Command["command"],
+  payload: Record<string, unknown> = {},
+) {
+  return store.command({
+    command: name,
+    payload,
+    idempotencyKey: randomUUID(),
+    expectedRevision: store.snapshot().revision,
+  });
+}
+function newSet(
+  store: StudioStore,
+  seeds = ["Ein starkes Upgrade", "Eine einfache Runnerressource"],
+) {
+  command(store, "start_basic_design", {
+    newSet: {
+      title: "Eigenes neues Set",
+      brief: "NEUER SETBRIEF: offensiver Aufbau mit Gegenmöglichkeiten.",
+      seeds,
+    },
+    directives: "Starke Karten ausdrücklich zulassen. Erst grob entwerfen.",
+  });
+}
+function result(body: unknown): WorkerResult {
+  return {
+    summary: "Konkrete begrenzte Designleistung mit offenen Fragen.",
+    verdict: "pass",
+    findings: [],
+    proposal: {
+      title: "Arbeitsstand",
+      body: JSON.stringify(body),
+      rationale: "Begründete eigene Designentscheidung.",
+    },
+    nextStep: "Im beauftragten Zyklus weiterarbeiten.",
+    reviewDecisions: [],
+    localizations: null,
+  };
+}
+function fullCard(sketch: BasicSketch): SetArtifactContent {
+  return {
+    kind: "card",
+    slotId: sketch.targetId.slice(5),
+    side: sketch.side,
+    cardType: sketch.cardType,
+    characteristics: {
+      installCost: sketch.side === "runner" ? 2 : null,
+      rezCost: sketch.cardType === "upgrade" ? 2 : null,
+      playCost: sketch.cardType === "operation" ? 2 : null,
+      trashCost: sketch.cardType === "upgrade" ? 3 : null,
+      memoryCost: null,
+      advancementRequirement: null,
+      agendaPoints: null,
+      strength: null,
+      subtypes: [],
+      unique: false,
+    },
+    texts: {
+      de: {
+        title: sketch.workingTitle,
+        subtitle: null,
+        rulesText: "Erhalte 2 Credits.",
+      },
+      en: {
+        title: `Working ${sketch.workingTitle}`,
+        subtitle: null,
+        rulesText: "Gain 2 credits.",
+      },
+    },
+    designNotes:
+      "Genaue Textfassung des freigegebenen Konzepts; keine ausgeführten Partien.",
+  };
+}
+function output(
+  input: AgentInput,
+  next: "iterate" | "ready_for_human" = "ready_for_human",
+): WorkerOutput {
+  const basic = input.basicDesign!;
+  const cards: BasicSketch[] = basic.scope.targets
+    .filter((target) => basic.targetIds.includes(target.id))
+    .map((target, index) => ({
+      targetId: target.id,
+      side: target.side ?? (index === 0 ? "corp" : "runner"),
+      cardType: target.cardType ?? (index === 0 ? "upgrade" : "resource"),
+      workingTitle: `Arbeitskarte ${index + 1}`,
+      effect: `Attraktive eigene Wirkung in Iteration ${basic.iteration}.`,
+      workingValues: "Arbeitskosten ungefähr 2 Credits.",
+      function: "Ermöglicht einen eigenen Aufbauweg.",
+      strengths: "Starker Ertrag bei Vorbereitung.",
+      weaknesses: "Benötigt Zeit und ein angreifbares Ziel.",
+    }));
+  let body: unknown;
+  if (basic.stage === "perspective")
+    body = {
+      kind: "basic_design_perspective",
+      summary: `Eigene Sicht ${input.role}.`,
+      cards,
+    };
+  else if (basic.stage === "integration")
+    body = {
+      kind: "basic_design_integration",
+      summary:
+        "Brauchbarer starker Entwurf mit beantwortbaren Schwächen und einer offenen Testfrage.",
+      cards,
+      next,
+      directives:
+        next === "iterate"
+          ? "Den offensiven Einsatz noch klarer ausarbeiten; nicht automatisch abschwächen."
+          : "",
+    };
+  else if (basic.stage === "elaboration")
+    body = {
+      kind: "basic_design_elaboration",
+      approvedDraftHash: basic.approvedDraft!.hash,
+      outcome: "complete",
+      reason: "Exakte Texte bewahren die freigegebene Wirkung.",
+      cards: basic
+        .approvedDraft!.cards.filter((card) =>
+          basic.targetIds.includes(card.targetId),
+        )
+        .map(fullCard),
+    };
+  else
+    body = {
+      kind: "basic_design_specialist",
+      approvedDraftHash: basic.approvedDraft!.hash,
+      outcome: "complete",
+      reason:
+        "Konkrete Texte entsprechen dem freigegebenen Konzept; keine mechanische Änderung.",
+    };
+  return { result: result(body), usage: { input: 10, cached: 2, output: 5 } };
+}
+function claim(store: StudioStore): Claim {
+  const selected = store.claim({ fixture: "basic" });
+  assert.ok(selected, JSON.stringify(store.snapshot().run));
+  return selected;
+}
+function finish(
+  store: StudioStore,
+  selected: Claim,
+  value = output(selected.input),
+) {
+  store.updateWorker(
+    selected.task.id,
+    selected.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  store.finish(selected.task.id, selected.task.attemptToken!, value);
+}
+function drain(store: StudioStore) {
+  for (let count = 0; count < 100; count++) {
+    store.advanceProject();
+    if (
+      ["awaiting_approval", "elaborated"].includes(store.basicDesign()!.status)
+    )
+      return;
+    const selected = claim(store);
+    finish(store, selected);
+  }
+  assert.fail("Basiszyklus hat keinen begrenzten Checkpoint erreicht.");
+}
+function approve(store: StudioStore) {
+  const session = store.basicDesign()!;
+  command(store, "approve_basic_design", {
+    sessionId: session.id,
+    draftHash: session.latestDraft!.hash,
+    targetIds: session.scope.targetIds,
+  });
+}
+
+test("Drei unabhängige Perspektiven, integrierte Iteration und explizite exakte menschliche Freigabe führen erst danach zur Ausarbeitung", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  assert.deepEqual(
+    store.snapshot().tasks.map((task) => task.roleId),
+    [...basicDesignRoles, "coordinator"],
+  );
+  const perspectives = [claim(store), claim(store), claim(store)];
+  assert.equal(
+    new Set(perspectives.map((selected) => selected.input.instructions)).size,
+    3,
+  );
+  assert.match(
+    perspectives.find(
+      (selected) => selected.task.roleId === "designer-systems",
+    )!.input.instructions,
+    /Deckplätze/,
+  );
+  assert.match(
+    perspectives.find(
+      (selected) => selected.task.roleId === "designer-experience",
+    )!.input.instructions,
+    /Merklast/,
+  );
+  assert.match(
+    perspectives.find((selected) => selected.task.roleId === "designer-world")!
+      .input.instructions,
+    /historischen Anschlüssen/,
+  );
+  assert.equal(store.claim({}), null);
+  for (const perspective of perspectives) {
+    assert.deepEqual(perspective.input.dependencies, []);
+    assert.equal(perspective.input.basicDesign!.previousDraft, null);
+    assert.equal(perspective.input.basicDesign!.approvedDraft, null);
+    assert.match(perspective.input.setBrief.body, /NEUER SETBRIEF/);
+    assert.doesNotMatch(
+      perspective.input.instructions,
+      /LEGACY|ALTER MW-BRIEF/,
+    );
+    finish(store, perspective);
+  }
+  const integration = claim(store);
+  assert.equal(integration.task.roleId, "coordinator");
+  assert.equal((integration.input.dependencies as unknown[]).length, 3);
+  finish(store, integration, output(integration.input, "iterate"));
+  store.advanceProject();
+  const first = store.basicDesign()!.latestDraft!;
+  assert.equal(store.basicDesign()!.iteration, 2);
+  const second = claim(store);
+  assert.deepEqual(second.input.basicDesign!.previousDraft, first);
+  assert.match(
+    second.input.basicDesign!.directives,
+    /nicht automatisch abschwächen/,
+  );
+  finish(store, second);
+  drain(store);
+  const session = store.basicDesign()!;
+  assert.equal(session.status, "awaiting_approval");
+  assert.equal(session.iterations.length, 2);
+  assert.equal(session.approval, null);
+  assert.equal(store.snapshot().tasks.length, 4);
+  assert.equal(store.claim({}), null);
+  assert.throws(
+    () =>
+      command(store, "approve_basic_design", {
+        sessionId: session.id,
+        draftHash: first.hash,
+        targetIds: session.scope.targetIds,
+      }),
+    { code: "BASIC_DESIGN_STALE_APPROVAL" },
+  );
+  assert.throws(
+    () =>
+      command(store, "approve_basic_design", {
+        sessionId: session.id,
+        draftHash: session.latestDraft!.hash,
+        targetIds: session.scope.targetIds.slice(1),
+      }),
+    { code: "BASIC_DESIGN_STALE_APPROVAL" },
+  );
+  const request: Command = {
+    command: "approve_basic_design",
+    payload: {
+      sessionId: session.id,
+      draftHash: session.latestDraft!.hash,
+      targetIds: session.scope.targetIds,
+    },
+    idempotencyKey: randomUUID(),
+    expectedRevision: store.snapshot().revision,
+  };
+  const revision = store.command(request);
+  assert.equal(store.command(request), revision);
+  assert.equal(store.basicDesign()!.status, "elaborating");
+  assert.deepEqual(
+    store.snapshot().tasks.map((task) => task.roleId),
+    ["coordinator", "rules-editor", "naming-editor"],
+  );
+  drain(store);
+  assert.equal(store.basicDesign()!.status, "elaborated");
+  assert.equal(store.basicDesign()!.elaborations[0]!.cards.length, 2);
+  assert.equal(store.basicDesign()!.specialistReports.length, 2);
+  assert.equal(store.basicDesign()!.approvalHistory.length, 1);
+  assert.equal(store.snapshot().setProject, null);
+});
+
+test("Ohne menschliche Freigabe kann auch ein eingeplanter Ausarbeitungsauftrag nicht claimen", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  store.transaction((state) => {
+    const session = store.basicDesign()!;
+    state.run!.status = "running";
+    store.basicTask(
+      state,
+      session,
+      "elaboration",
+      "coordinator",
+      session.scope.targetIds,
+    );
+  });
+  assert.throws(() => store.claim({}), {
+    code: "BASIC_DESIGN_APPROVAL_REQUIRED",
+  });
+  assert.equal(store.basicDesign()!.approval, null);
+});
+
+test("Typ- und Teilkartenauswahl eines neuen Sets bleiben fixiert und entziehen nur dem wieder geöffneten Teil die Freigabe", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  approve(store);
+  const original = store.basicDesign()!;
+  command(store, "pause");
+  command(store, "start_basic_design", {
+    setId: original.set.id,
+    selection: { kind: "type", cardType: "upgrade" },
+    directives: "Dieses Upgrade offensiver und interessanter neu bedenken.",
+  });
+  const subset = store.basicDesign()!;
+  assert.equal(subset.set.id, original.set.id);
+  assert.equal(subset.scope.targetIds.length, 1);
+  const selected = original.latestDraft!.cards.find(
+    (card) => card.cardType === "upgrade",
+  )!;
+  assert.deepEqual(subset.scope.targetIds, [selected.targetId]);
+  assert.match(subset.scope.targets[0]!.seed, /Attraktive eigene Wirkung/);
+  const historical = store
+    .snapshot()
+    .basicDesignHistory.find((session) => session.id === original.id)!;
+  assert.deepEqual(
+    historical.approval!.activeTargetIds,
+    original.scope.targetIds.filter((id) => id !== selected.targetId),
+  );
+  assert.deepEqual(historical.approvalHistory, original.approvalHistory);
+  assert.deepEqual(historical.iterations, original.iterations);
+  drain(store);
+  const before = store.basicDesign()!;
+  command(store, "iterate_basic_design", {
+    sessionId: before.id,
+    draftHash: before.latestDraft!.hash,
+    directives: "Ertrag stärker, Voraussetzung dafür konkreter.",
+  });
+  assert.equal(store.basicDesign()!.approval, null);
+  assert.deepEqual(store.basicDesign()!.scope, before.scope);
+  drain(store);
+  approve(store);
+  command(store, "pause");
+  command(store, "start_basic_design", {
+    setId: original.set.id,
+    selection: { kind: "cards", targetIds: [original.scope.targetIds[1]] },
+    directives: "Nur diese Ressource prüfen.",
+  });
+  assert.deepEqual(store.basicDesign()!.scope.targetIds, [
+    original.scope.targetIds[1],
+  ]);
+  assert.equal(store.basicDesign()!.scope.targets[0]!.cardType, "resource");
+});
+
+test("Eine ausgewiesene mechanische Änderung in der Ausarbeitung kehrt mit Begründung ins Basisdesign zurück", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  approve(store);
+  const author = claim(store);
+  const draft = store.basicDesign()!.latestDraft!;
+  finish(store, author, {
+    result: result({
+      kind: "basic_design_elaboration",
+      approvedDraftHash: draft.hash,
+      outcome: "requires_basic_design",
+      reason:
+        "Die vorgeschlagene Abschwächung würde den freigegebenen starken Einsatzgrund ersetzen.",
+      cards: [],
+    }),
+    usage: { input: 1, cached: 0, output: 1 },
+  });
+  assert.equal(
+    store.claim({}),
+    null,
+    "Veraltete nachgelagerte Fachaufträge starten nicht.",
+  );
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.iteration, 2);
+  assert.equal(store.basicDesign()!.status, "designing");
+  assert.equal(store.basicDesign()!.approval, null);
+  assert.match(store.basicDesign()!.directives, /Abschwächung/);
+  assert.equal(store.basicDesign()!.elaborations.length, 0);
+  assert.equal(store.basicDesign()!.approvalHistory.length, 1);
+});
+
+test("Leere Auswahl und veraltete Studiorevision scheitern sichtbar ohne halben Basiszyklus", (t) => {
+  const { store } = fixture(t);
+  assert.throws(
+    () =>
+      command(store, "start_basic_design", {
+        newSet: { title: "Leer", brief: "Leerer Test", seeds: [] },
+        directives: "Entwerfen.",
+      }),
+    { code: "BASIC_DESIGN_EMPTY_SELECTION" },
+  );
+  assert.equal(store.basicDesign(), null);
+  newSet(store);
+  assert.throws(
+    () =>
+      store.command({
+        command: "pause",
+        payload: {},
+        idempotencyKey: randomUUID(),
+        expectedRevision: -1,
+      }),
+    { code: "REVISION_CONFLICT" },
+  );
+  assert.equal(store.basicDesign()!.status, "designing");
+});
+
+test("Neustart bewahrt abgeschlossene Entwürfe und pausiert aktive Basisarbeit bis zur bewussten Fortsetzung", (t) => {
+  const f = fixture(t);
+  newSet(f.store);
+  finish(f.store, claim(f.store));
+  const first = f.store.basicDesign()!.iterations[0]!.perspectives;
+  f.store.close();
+  const reopened = f.open("basic-tool-update");
+  assert.equal(reopened.basicDesign()!.status, "paused");
+  assert.deepEqual(reopened.basicDesign()!.iterations[0]!.perspectives, first);
+  command(reopened, "start");
+  drain(reopened);
+  assert.equal(reopened.basicDesign()!.status, "awaiting_approval");
+});
+
+test("Grobe Ganzsetentwürfe verwenden in SDK-Schema und Validator dieselbe größere Phasengrenze", (t) => {
+  const { store } = fixture(t);
+  newSet(
+    store,
+    Array.from({ length: 65 }, (_, index) => `Arbeitsidee ${index + 1}`),
+  );
+  const selected = claim(store);
+  const value = output(selected.input);
+  const body = JSON.parse(value.result.proposal!.body);
+  for (const card of body.cards)
+    card.effect +=
+      " Konkrete motivierte Wirkung mit Vorteilen und Gegenmöglichkeiten.".repeat(
+        10,
+      );
+  value.result.proposal!.body = JSON.stringify(body);
+  assert.ok(value.result.proposal!.body.length > MAX_PROPOSAL_BODY_CHARACTERS);
+  assert.ok(
+    value.result.proposal!.body.length < MAX_BASIC_DESIGN_BODY_CHARACTERS,
+  );
+  assert.throws(() => validateResult(value.result), {
+    code: "INVALID_WORKER_RESULT",
+  });
+  assert.equal(
+    resultSchemaForInput(selected.input).properties.proposal.anyOf[1]!
+      .properties!.body.maxLength,
+    MAX_BASIC_DESIGN_BODY_CHARACTERS,
+  );
+  assert.equal(validateResult(value.result, true), value.result);
+  finish(store, selected, value);
+  assert.equal(
+    store.basicDesign()!.iterations[0]!.perspectives[0]!.cards.length,
+    65,
+  );
+});
+
+function existingProject(store: StudioStore, slots = 65, cards = 60) {
+  return store.transaction((state) => {
+    const projectId = randomUUID();
+    store.projects.createProject(projectId, {
+      title: { de: "Bestehendes Set", en: "Existing Set" },
+      goal: "Bestehende Karten erhalten.",
+      binding: {
+        setBriefHash: hash("old-brief"),
+        defaultsHash: hash("defaults"),
+        sourceRevision: store.semanticSourceRevision(),
+      },
+      allowedKinds: ["theory"],
+      phase: "cards",
+    });
+    const commit = (content: SetArtifactContent) => {
+      const project = store.projects.getProject(projectId);
+      const revision = store.projects.proposeArtifact(projectId, {
+        expectedSetRevision: project.setRevision,
+        predecessorRevisionId: null,
+        content,
+        author: {
+          taskId: `old-author-${randomUUID()}`,
+          roleId: "coordinator",
+          sessionId: randomUUID(),
+          inputHash: hash("old-author"),
+        },
+      });
+      store.projects.applyDesignDecisions(projectId, project.setRevision, [
+        {
+          kind: "design_revision_commit",
+          revisionId: revision.id,
+          revisionHash: revision.hash,
+          authorInputHash: revision.author.inputHash,
+          reviewer: {
+            taskId: `old-review-${randomUUID()}`,
+            roleId: "review-acceptance",
+            sessionId: randomUUID(),
+            inputHash: hash("old-review"),
+          },
+          decision: "commit",
+          reason: "Bestehender unabhängig angenommener Kartenstand.",
+        },
+      ]);
+    };
+    commit({
+      kind: "set_skeleton",
+      slots: Array.from({ length: slots }, (_, index) => ({
+        id: `s${index + 1}`,
+        state: "active",
+        side: "corp",
+        cardType: index < 5 ? "upgrade" : "operation",
+        rarity: "common",
+        function: "Bestehende Funktion",
+        complexityTarget: "Einfach",
+        deckIdeas: ["Aufbau"],
+      })),
+    });
+    for (let index = 0; index < cards; index++)
+      commit(
+        fullCard({
+          targetId: `card:s${index + 1}`,
+          side: "corp",
+          cardType: index < 5 ? "upgrade" : "operation",
+          workingTitle: `Alte Karte ${index + 1}`,
+          effect: "Bestehender Effekt",
+          workingValues: "2",
+          function: "Aufbau",
+          strengths: "Ertrag",
+          weaknesses: "Kosten",
+        }),
+      );
+    const runId = randomUUID();
+    state.run = {
+      id: runId,
+      name: "Alter pausierter 21-Aufgaben-Plan",
+      status: "paused",
+      createdAt: new Date().toISOString(),
+      startedAt: null,
+      activeMs: 0,
+      limits: {
+        concurrency: 3,
+        maxTasks: 100,
+        maxMinutes: null,
+        tokenBudget: null,
+      },
+      usage: { input: 0, cached: 0, output: 0 },
+      reason: "Bewusst pausiert.",
+    };
+    for (let index = 0; index < 21; index++)
+      store.enqueue(state, {
+        roleId: "coordinator",
+        cardId: null,
+        objective: `Alter angenommener Auftrag ${index + 1}`,
+      });
+    store.saveWorkflow({
+      schemaVersion: 1,
+      projectId,
+      status: "paused",
+      reason: "Bewusst pausiert.",
+      sourceRunId: runId,
+      runId,
+      action: "work",
+      concurrency: 3,
+      targetSlots: slots,
+      slotRange: { min: slots, max: slots },
+      macroEvidence: {
+        historical: true,
+        runId,
+        setBrief: store.bundle.setBrief,
+        tasks: [],
+      },
+      pendingDecisions: [],
+      acceptedPlan: null,
+      issues: [],
+      roundBaselineDigest: null,
+    });
+    return {
+      projectId,
+      runId,
+      heads: store.projects.getProject(projectId).artifactHeads,
+    };
+  });
+}
+
+test("Ein bestehender pausierter65/60-Auftrag bleibt samt21 Aufgaben erhalten und sein alter Controllerpfad startet im Basiszyklus nicht", (t) => {
+  const { store } = fixture(t);
+  const original = existingProject(store);
+  const oldTasks = store.runDetail(original.runId).tasks;
+  command(store, "start_basic_design", {
+    selection: { kind: "type", cardType: "upgrade" },
+    directives: "Die fünf Upgrades als starke Basisideen neu betrachten.",
+  });
+  assert.deepEqual(store.basicDesign()!.scope.targetIds, [
+    "card:s1",
+    "card:s2",
+    "card:s3",
+    "card:s4",
+    "card:s5",
+  ]);
+  const controller = new StudioController(
+    store,
+    {
+      async execute(input) {
+        return output(input);
+      },
+    },
+    repository,
+  );
+  store.fillWorkReserve = () => {
+    throw new Error("Alter Vorrat darf diesen Auftrag nicht steuern.");
+  };
+  store.ensureProjectSetReview = () => {
+    throw new Error("Keine alte Pflichtgesamtprüfung im Basisdesign.");
+  };
+  store.advanceProject();
+  assert.equal(controller.fatal, null);
+  drain(store);
+  assert.deepEqual(store.runDetail(original.runId).tasks, oldTasks);
+  assert.deepEqual(
+    store.projects.getProject(original.projectId).artifactHeads,
+    original.heads,
+  );
+  assert.deepEqual(store.snapshot().setProject!.counts, {
+    slots: 65,
+    cards: 60,
+    open: 0,
+  });
+  assert.equal(store.snapshot().setProject!.status, "paused");
+  approve(store);
+  command(store, "pause");
+  command(store, "start");
+  assert.equal(store.basicDesign()!.status, "elaborating");
+  assert.equal(store.snapshot().setProject!.status, "paused");
+  assert.throws(() => command(store, "start_project"), {
+    code: "BASIC_DESIGN_OWNS_WORKSPACE",
+  });
+});
+
+test("Wiederöffnen bestehender Karten verwendet die jüngste Skizze und Ausarbeitung und erhält unberührte kanonische Karten", (t) => {
+  const { store } = fixture(t);
+  const original = existingProject(store, 6, 6);
+  const originalTargets = store.basicTargets(original.projectId).targets;
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "type", cardType: "upgrade" },
+    directives: "Starke Upgradebasis entwerfen.",
+  });
+  drain(store);
+  approve(store);
+  drain(store);
+  const previous = store.basicDesign()!;
+  const catalog = store.basicTargets(original.projectId).targets;
+  assert.equal(
+    catalog.find((target) => target.id === "card:s6")!.seed,
+    originalTargets.find((target) => target.id === "card:s6")!.seed,
+  );
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "cards", targetIds: ["card:s1"] },
+    directives: "Die ausgearbeitete erste Karte weiter verbessern.",
+  });
+  const target = store.basicDesign()!.scope.targets[0]!;
+  const seed = JSON.parse(target.seed);
+  assert.deepEqual(seed.sketch, previous.latestDraft!.cards[0]);
+  assert.deepEqual(seed.elaboration, previous.elaborations[0]!.cards[0]);
+  assert.notEqual(target.sourceHash, originalTargets[0]!.sourceHash);
+  assert.deepEqual(
+    store.projects.getProject(original.projectId).artifactHeads,
+    original.heads,
+  );
+  const selected = claim(store);
+  assert.deepEqual(selected.input.basicDesign!.targetIds, ["card:s1"]);
+  assert.equal(selected.input.setOverview.length, 6);
+  const unrelated = selected.input.setOverview.find(
+    (card) => card.id === "card:s6",
+  )!;
+  assert.equal(
+    unrelated.body,
+    originalTargets.find((entry) => entry.id === "card:s6")!.seed,
+  );
+  assert.match(unrelated.body, /Alte Karte 6/);
+  assert.match(unrelated.body, /Gain 2 credits/);
+});
+
+test("Ausarbeitung bindet Hash und genaue Kartenmenge, und eine mechanische Fachrückgabe startet einen neuen Basiszyklus", (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  drain(store);
+  approve(store);
+  const author = claim(store);
+  store.updateWorker(
+    author.task.id,
+    author.task.attemptToken!,
+    "session",
+    randomUUID(),
+  );
+  const wrongHash = output(author.input);
+  const hashBody = JSON.parse(wrongHash.result.proposal!.body);
+  hashBody.approvedDraftHash = hash("a different draft");
+  wrongHash.result.proposal!.body = JSON.stringify(hashBody);
+  assert.throws(
+    () => store.finish(author.task.id, author.task.attemptToken!, wrongHash),
+    { code: "BASIC_DESIGN_APPROVAL_REQUIRED" },
+  );
+  const wrongScope = output(author.input);
+  const scopeBody = JSON.parse(wrongScope.result.proposal!.body);
+  scopeBody.cards[0].slotId = "unapproved-card";
+  wrongScope.result.proposal!.body = JSON.stringify(scopeBody);
+  assert.throws(
+    () => store.finish(author.task.id, author.task.attemptToken!, wrongScope),
+    { code: "BASIC_DESIGN_SCOPE_MISMATCH" },
+  );
+  store.finish(author.task.id, author.task.attemptToken!, output(author.input));
+  const specialist = claim(store);
+  assert.equal(specialist.input.basicDesign!.elaborations.length, 1);
+  finish(store, specialist, {
+    result: result({
+      kind: "basic_design_specialist",
+      approvedDraftHash: specialist.input.basicDesign!.approvedDraft!.hash,
+      outcome: "requires_basic_design",
+      reason:
+        "Die genaue Textfassung verliert den freigegebenen starken Effekt und benötigt eine bewusste Designentscheidung.",
+    }),
+    usage: { input: 1, cached: 0, output: 1 },
+  });
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.status, "designing");
+  assert.equal(store.basicDesign()!.approval, null);
+  assert.equal(store.basicDesign()!.specialistReports.length, 1);
+  assert.equal(
+    store.basicDesign()!.elaborations.length,
+    1,
+    "Die tatsächlich vorgelegte alte Fassung bleibt historisch erhalten.",
+  );
+});
+
+test("Der bestehende Controller führt den Basiszyklus tatsächlich mit vier Sitzungen ohne alte Abnahmekette aus", async (t) => {
+  const { store } = fixture(t);
+  newSet(store);
+  const sessions: string[] = [];
+  const controller = new StudioController(
+    store,
+    {
+      async execute(input, _session, callbacks) {
+        const id = randomUUID();
+        sessions.push(id);
+        callbacks.session(id);
+        return output(input);
+      },
+    },
+    repository,
+  );
+  try {
+    for (
+      let count = 0;
+      count < 20 && store.basicDesign()!.status !== "awaiting_approval";
+      count++
+    ) {
+      controller.tick();
+      await new Promise<void>((resolve) => setImmediate(resolve));
+    }
+    assert.equal(controller.fatal, null);
+    assert.equal(store.basicDesign()!.status, "awaiting_approval");
+    assert.equal(new Set(sessions).size, 4);
+    assert.equal(store.snapshot().tasks.length, 4);
+    assert.equal(store.basicDesign()!.approval, null);
+  } finally {
+    await controller.stop();
+  }
+});
