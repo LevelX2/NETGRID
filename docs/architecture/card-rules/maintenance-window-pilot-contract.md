@@ -11,11 +11,25 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 60 Karten: Boreas 622 und 624–682, einschließlich
+Integrationsstand enthält 61 Karten: Boreas 622 und 624–683, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
-Das vollständige 60er-Set verwendet dieselbe normale Discovery.
+Alle implementierten Karten verwenden dieselbe normale Discovery.
+
+Schichtplaner / Shift Planner (683, Printing `maintenance_window_mw-c31`)
+ist ein nicht einzigartiger Node mit Rez 1 und Trash 3. Seine wiederholbare
+Hauptzugfähigkeit kostet eine Aktion außerhalb eines Runs. Die Korp wählt
+zuerst die Sichttiefe von null bis vier vorhandenen F&E-Karten, ordnet nur
+diesen privaten Deckpräfix und zieht danach regulär eine Karte. Der generische
+Effekt `corp_rd_top_reorder_then_draw` verwendet den bestehenden privaten
+Hand-/Archiv- und Ziehfortsetzungspfad; Strategic Planning Group und der
+normale Verlust beim Ziehen aus leerer F&E bleiben wirksam. Die Engine bindet
+die vollständige Permutation an Quelle, Choice und aktuellen Präfix.
+Die Einsicht endet mit der Choice und erzeugt keine dauerhafte Deckansicht.
+`tests/maintenance-window/shift-planner/` enthält die fokussierten
+Engine-, CardSpec- und nativen KI-Szenarien. Bilder für diese neue Karte
+gehören zum getrennten Bildschritt.
 
 Verbundausbau installiert nach der Wertung optional höchstens zwei HQ-ICE auf
 verschiedenen Forts. Jede Installation zahlt den normalen aktuellen Preis

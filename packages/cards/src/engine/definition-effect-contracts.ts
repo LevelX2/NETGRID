@@ -126,6 +126,12 @@ export type RepairMaintainedCardsEffectImplementation = {
 
 export type CorpHandArchiveEffectImplementation =
   | {
+      kind: "corp_rd_top_reorder_then_draw";
+      maxLookCount: number;
+      drawCount: number;
+      visibility: "hidden_info_barrier";
+    }
+  | {
       kind: "corp_draw_then_discard";
       drawCount: number;
       discardCount: number;

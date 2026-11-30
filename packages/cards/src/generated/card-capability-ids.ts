@@ -801,4 +801,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [671, "gain_two_credits"],
   [672, "protect_encounter_ice_strength"],
   [673, "flanking_run"],
+  [683, "abilities_activated_corp_main_corp_rd_top_reorder_then_draw"],
 ];

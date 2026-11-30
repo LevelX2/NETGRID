@@ -2647,6 +2647,15 @@ export type GameState = {
   tagAvoidanceDrawFrames?: TagAvoidanceDrawFrame[];
   corpHandArchiveSequence?:
     | {
+        kind: "rd_reorder_draw";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        maxLookCount: number;
+        drawCount: number;
+        topCardIds: CardInstanceId[];
+        stage: "count" | "arrange" | "drawing";
+      }
+    | {
         kind: "draw_discard";
         sourceId: CardInstanceId;
         sourceDefinitionId: CardDefinitionId;

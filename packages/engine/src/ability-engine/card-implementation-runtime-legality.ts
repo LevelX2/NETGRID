@@ -141,6 +141,7 @@ export function canResolveActivatedCardImplementationAbility(
   return ability.effects.every((effect) => {
     if (
       effect.kind === "corp_draw_then_discard" ||
+      effect.kind === "corp_rd_top_reorder_then_draw" ||
       effect.kind === "corp_faceup_archives_card_to_rd_bottom"
     ) {
       if (!deps.canStartCorpHandArchiveAbility || !sourceCardId)

@@ -17,6 +17,11 @@ import { definitionFor } from "../state/card-server-lookup";
 import { drawCorpCards } from "../state/draw-random";
 import { spendCredits } from "../state/economy-mutation";
 
+import {
+  resolveCorpRdReorderDraw,
+  startCorpRdReorderDraw,
+} from "./corp-rd-reorder-draw";
+
 const PREFIX = "corp_hand_archive";
 type Sequence = NonNullable<GameState["corpHandArchiveSequence"]>;
 export type CorpHandArchiveResumeHost = {
@@ -61,6 +66,7 @@ export function canStartCorpHandArchiveAbility(
     return false;
   return (
     effect.kind === "corp_draw_then_discard" ||
+    effect.kind === "corp_rd_top_reorder_then_draw" ||
     corpFaceupArchivesBottomTargets(state).length > 0
   );
 }
@@ -131,6 +137,10 @@ export function startCorpHandArchiveAbility(
   )
     throw Error("corp_hand_archive_source_unavailable");
   const sourceDefinitionId = definitionFor(state, sourceId).id;
+  if (effect.kind === "corp_rd_top_reorder_then_draw") {
+    startCorpRdReorderDraw(state, action, sourceId, effect);
+    return;
+  }
   if (effect.kind === "corp_draw_then_discard") {
     if (
       !Number.isSafeInteger(effect.drawCount) ||
@@ -235,6 +245,10 @@ export function finishCorpHandArchiveDraw(
   if (!sequence || state.pendingCorpDraw || state.pendingChoice)
     throw Error("corp_hand_archive_draw_continuation_invalid");
   if (state.winner) {
+    delete state.corpHandArchiveSequence;
+    return;
+  }
+  if (sequence.kind === "rd_reorder_draw" && sequence.stage === "drawing") {
     delete state.corpHandArchiveSequence;
     return;
   }
@@ -417,6 +431,17 @@ export function resolveCorpHandArchiveChoice(
     ids.length > choice.maxSelections
   )
     throw Error("corp_hand_archive_selection_invalid");
+  if (seq.kind === "rd_reorder_draw") {
+    if (
+      !operational(state, seq.sourceId) ||
+      state.activeSide !== "corp" ||
+      state.timingPoint !== "corp_action.main" ||
+      state.run
+    )
+      throw Error("corp_rd_reorder_draw_source_unavailable");
+    resolveCorpRdReorderDraw(state, action, seq, ids);
+    return;
+  }
   if (seq.kind === "access_recovery") {
     const target = seq.targets[0]!;
     if (
