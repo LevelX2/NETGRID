@@ -1,0 +1,765 @@
+import { execFileSync, spawn } from "node:child_process";
+import {
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  symlinkSync,
+  copyFileSync,
+  renameSync,
+  lstatSync,
+  readlinkSync,
+  unlinkSync,
+} from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import path from "node:path";
+import { artworkCatalog, validateArtworkPng } from "./art-assets.ts";
+import { cardPreviewCatalog } from "./card-preview-assets.ts";
+import { normalCardImplementations } from "./normal-card-implementations.ts";
+import { ensure, textValue } from "./validation.ts";
+import type { AgentInput, WorkerOutput } from "./adapter.ts";
+import type {
+  CardProduction,
+  ProductionEvidence,
+} from "./production-contract.ts";
+
+const sha = (bytes: string | Buffer) =>
+  createHash("sha256").update(bytes).digest("hex");
+const git = (cwd: string, args: string[], input?: string | Buffer) =>
+  execFileSync("git", args, {
+    cwd,
+    input,
+    encoding: "utf8",
+    maxBuffer: 32_000_000,
+    windowsHide: true,
+  });
+function atomicJson(file: string, data: unknown) {
+  mkdirSync(path.dirname(file), { recursive: true });
+  const tmp = `${file}.${randomUUID()}.tmp`;
+  writeFileSync(tmp, JSON.stringify(data, null, 2) + "\n");
+  renameSync(tmp, file);
+}
+const rootOf = (production: CardProduction) =>
+  path.dirname(production.workspace);
+const snapshotFile = (production: CardProduction) =>
+  path.join(rootOf(production), "card.snapshot.json");
+const artDirectory = (production: CardProduction) =>
+  path.join(
+    production.workspace,
+    "docs/ui-designsets/maintenance-window-studio/art",
+  );
+export const facesDirectory = (production: CardProduction) =>
+  path.join(
+    production.workspace,
+    "data/local/set-design-studio/produced-faces",
+  );
+export function layoutCommand(production: CardProduction): string[] {
+  return [
+    process.execPath,
+    path.join(
+      production.sourceRepository,
+      "tools/set-design-studio/scripts/render-type-card-previews.mjs",
+    ),
+    "--snapshot",
+    snapshotFile(production),
+    "--art-directory",
+    artDirectory(production),
+    "--output",
+    facesDirectory(production),
+    "--normal-card-images",
+    "--frames-source",
+    path.join(
+      production.workspace,
+      "docs/ui-designsets/maintenance-window/frames.mjs",
+    ),
+  ];
+}
+
+export function prepareProduction(input: AgentInput): void {
+  const basic = input.basicDesign!;
+  const production = basic.production!;
+  const root = rootOf(production);
+  const recordFile = path.join(root, "job.json");
+  const approvalHash = basic.approval!.decisionHash;
+  ensure(
+    approvalHash && production.artifact.content.kind === "card",
+    "PRODUCTION_BINDING_MISSING",
+    "Produktion benötigt eine konkrete menschliche Kartenfreigabe.",
+    409,
+  );
+  mkdirSync(root, { recursive: true });
+  if (!existsSync(recordFile)) {
+    ensure(
+      !existsSync(production.workspace),
+      "PRODUCTION_WORKSPACE_EXISTS",
+      "Produktionscheckout existiert ohne gebundenen Auftrag.",
+      409,
+    );
+    const base = git(production.sourceRepository, ["rev-parse", "HEAD"]).trim();
+    git(production.sourceRepository, [
+      "worktree",
+      "add",
+      "-b",
+      `codex/studio-production-${basic.sessionId}`,
+      production.workspace,
+      base,
+    ]);
+    atomicJson(recordFile, {
+      approvalHash,
+      artifactHash: production.artifact.hash,
+      base,
+      workspace: production.workspace,
+    });
+  }
+  const job = JSON.parse(readFileSync(recordFile, "utf8"));
+  ensure(
+    job.approvalHash === approvalHash &&
+      job.artifactHash === production.artifact.hash &&
+      job.workspace === production.workspace &&
+      git(production.workspace, ["rev-parse", "HEAD"]).trim() === job.base,
+    "PRODUCTION_WORKSPACE_CHANGED",
+    "Produktionscheckout oder Freigabebindung wurde verändert.",
+    409,
+  );
+  if (production.stage === "illustration" && !job.artInitialized) {
+    const sourceArt = path.join(
+      production.runtimeRepository,
+      "docs/ui-designsets/maintenance-window-studio/art",
+    );
+    artworkCatalog(sourceArt);
+    for (const suffix of ["", "type-variants"]) {
+      const sourceDir = path.join(sourceArt, suffix),
+        targetDir = path.join(artDirectory(production), suffix);
+      const manifestFile = path.join(sourceDir, "manifest.json");
+      if (!existsSync(manifestFile)) continue;
+      const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
+      mkdirSync(targetDir, { recursive: true });
+      for (const asset of manifest.assets)
+        for (const name of [asset.file, asset.promptFile])
+          copyFileSync(path.join(sourceDir, name), path.join(targetDir, name));
+      atomicJson(path.join(targetDir, "manifest.json"), manifest);
+    }
+    job.artInitialized = true;
+    atomicJson(recordFile, job);
+  }
+  if (production.stage === "layout" && !job.layoutInitialized) {
+    for (const relative of [
+      "docs/ui-designsets/maintenance-window/frames.mjs",
+      "scripts/lib/card-rule-symbols.mjs",
+    ])
+      copyFileSync(
+        path.join(production.sourceRepository, relative),
+        path.join(production.workspace, relative),
+      );
+    job.layoutInitialized = true;
+    atomicJson(recordFile, job);
+  }
+  for (const [target, source] of [
+    [
+      path.join(production.workspace, "node_modules"),
+      path.join(production.sourceRepository, "node_modules"),
+    ],
+    [
+      path.join(production.workspace, "tools/set-design-studio/node_modules"),
+      path.join(
+        production.runtimeRepository,
+        "tools/set-design-studio/node_modules",
+      ),
+    ],
+  ] as const) {
+    if (!existsSync(target)) {
+      ensure(
+        existsSync(source!),
+        "PRODUCTION_DEPENDENCIES_MISSING",
+        "Installierte Projektabhängigkeiten fehlen.",
+        503,
+      );
+      symlinkSync(
+        source!,
+        target!,
+        process.platform === "win32" ? "junction" : "dir",
+      );
+    }
+  }
+  atomicJson(snapshotFile(production), {
+    sourceRepository: production.workspace,
+    setProject: {
+      project: {
+        id: production.artifact.projectId,
+        setRevision: production.artifact.baseSetRevision + 1,
+      },
+      artifacts: [production.artifact],
+    },
+  });
+}
+
+export async function runProductionCommand(
+  command: string,
+  args: string[],
+  cwd: string,
+  logFile: string,
+  signal: AbortSignal,
+): Promise<void> {
+  await new Promise<void>((resolve, reject) => {
+    const temporary = path.join(path.dirname(logFile), "test-temp");
+    mkdirSync(temporary, { recursive: true });
+    const child = spawn(command, args, {
+      cwd,
+      signal,
+      windowsHide: true,
+      env: {
+        ...process.env,
+        TEMP: temporary,
+        TMP: temporary,
+        TMPDIR: temporary,
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let output = "";
+    child.stdout.on("data", (value) => {
+      output += value;
+    });
+    child.stderr.on("data", (value) => {
+      output += value;
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      writeFileSync(logFile, output);
+      if (code === 0) resolve();
+      else
+        reject(
+          Object.assign(
+            new Error(
+              `Produktionsprüfung fehlgeschlagen (Exit ${code}). Diagnose: ${logFile}`,
+            ),
+            { code: "PRODUCTION_CHECK_FAILED" },
+          ),
+        );
+    });
+  });
+}
+function quoted(value: string) {
+  return "'" + value.replaceAll("'", "''") + "'";
+}
+export function validProductionTestArguments(args: unknown): args is string[] {
+  return (
+    Array.isArray(args) &&
+    args.length > 0 &&
+    args.every((arg) => typeof arg === "string" && arg.length > 0) &&
+    (args.some((arg) => /^test(?::|$)/.test(arg)) ||
+      args.some(
+        (arg, index) =>
+          arg === "exec" &&
+          args[index + 1] === "vitest" &&
+          args[index + 2] === "run",
+      ))
+  );
+}
+export function validProductionCheckArguments(args: unknown): args is string[] {
+  return (
+    validProductionTestArguments(args) ||
+    (Array.isArray(args) &&
+      args.length > 0 &&
+      args.every((arg) => typeof arg === "string" && arg.length > 0) &&
+      args.some(
+        (arg) =>
+          arg === "typecheck" ||
+          /^check:/.test(arg) ||
+          (arg === "tsc" && args.includes("--noEmit")),
+      ))
+  );
+}
+async function checkImplementation(
+  input: AgentInput,
+  checks: unknown,
+  signal: AbortSignal,
+) {
+  const production = input.basicDesign!.production!;
+  ensure(
+    Array.isArray(checks) &&
+      checks.length > 0 &&
+      checks.some((check) => validProductionTestArguments(check?.args)),
+    "PRODUCTION_CHECKS_MISSING",
+    "Regelumsetzung benötigt tatsächlich ausführbare fokussierte Prüfungen.",
+    422,
+  );
+  for (const [index, check] of checks.entries()) {
+    ensure(
+      validProductionCheckArguments(check?.args),
+      "PRODUCTION_CHECKS_INVALID",
+      "Prüfauftrag benötigt konkrete pnpm-Testargumente.",
+      422,
+    );
+    const starter = path.join(
+      process.env.LOCALAPPDATA ?? "",
+      "NETGRID/tools/run-tests.ps1",
+    );
+    if (process.platform === "win32") {
+      await runProductionCommand(
+        "powershell.exe",
+        [
+          "-NoProfile",
+          "-Command",
+          existsSync(starter)
+            ? `& ${quoted(starter)} -Repository ${quoted(production.workspace)} -PnpmArguments @(${check.args.map(quoted).join(",")}); exit $LASTEXITCODE`
+            : `& corepack pnpm ${check.args.map(quoted).join(" ")}; exit $LASTEXITCODE`,
+        ],
+        production.workspace,
+        path.join(rootOf(production), `test-${index}.log`),
+        signal,
+      );
+    } else
+      await runProductionCommand(
+        "corepack",
+        ["pnpm", ...check.args],
+        production.workspace,
+        path.join(rootOf(production), `test-${index}.log`),
+        signal,
+      );
+  }
+  const registration = normalCardImplementations(production.workspace, [
+    production.artifact,
+  ]).records[0];
+  ensure(
+    registration?.matchesPrintedDraft && registration.matchesStudioReference,
+    "PRODUCTION_SPEC_MISMATCH",
+    "Registrierte CardSpec entspricht nicht der freigegebenen Karte und ihrer Revision.",
+    422,
+  );
+  return registration;
+}
+function codeFiles(production: CardProduction): string[] {
+  const files = [
+    ...new Set(
+      (
+        git(production.workspace, ["diff", "--name-only", "HEAD"]) +
+        "\n" +
+        git(production.workspace, [
+          "ls-files",
+          "--others",
+          "--exclude-standard",
+        ])
+      )
+        .split(/\r?\n/)
+        .filter(Boolean),
+    ),
+  ];
+  ensure(
+    files.every(
+      (file) =>
+        !file.startsWith("tools/set-design-studio/") &&
+        !file.startsWith(".codex/") &&
+        !file.startsWith(".agents/") &&
+        !file.startsWith("data/local") &&
+        !file.startsWith("docs/ui-designsets/") &&
+        !/AGENTS(?:\.local)?\.md$/.test(file),
+    ),
+    "PRODUCTION_FILE_SCOPE",
+    "Regelumsetzung hat Dateien außerhalb des beauftragten Code- und Prüfpfads verändert.",
+    422,
+  );
+  return files;
+}
+function integrateCode(
+  production: CardProduction,
+  sessionId: string,
+): string[] {
+  const files = codeFiles(production);
+  if (!files.length) return [];
+  const untracked = git(production.workspace, [
+    "ls-files",
+    "--others",
+    "--exclude-standard",
+  ])
+    .split(/\r?\n/)
+    .filter(Boolean);
+  if (untracked.length)
+    git(production.workspace, ["add", "--intent-to-add", "--", ...untracked]);
+  // An interrupted completion can safely repeat against exactly equal checked files.
+  if (
+    git(production.sourceRepository, [
+      "status",
+      "--porcelain",
+      "--",
+      ...files,
+    ]).trim() === "" &&
+    files.every((file) => {
+      const source = path.join(production.workspace, file),
+        target = path.join(production.sourceRepository, file);
+      return (
+        existsSync(source) === existsSync(target) &&
+        (!existsSync(source) ||
+          sha(readFileSync(source)) === sha(readFileSync(target)))
+      );
+    })
+  )
+    return files;
+  const patch = execFileSync(
+    "git",
+    ["diff", "--binary", "HEAD", "--", ...files],
+    { cwd: production.workspace, maxBuffer: 32_000_000, windowsHide: true },
+  );
+  // An unrelated dirty working tree is allowed; the touched paths and index must agree.
+  ensure(
+    git(production.sourceRepository, [
+      "diff",
+      "--cached",
+      "--name-only",
+    ]).trim() === "",
+    "PRODUCTION_INTEGRATION_BUSY",
+    "Andere vorgemerkte Git-Änderungen vor der automatischen Integration abschließen.",
+    409,
+  );
+  git(production.sourceRepository, ["apply", "--check", "--index", "-"], patch);
+  git(production.sourceRepository, ["apply", "--index", "-"], patch);
+  git(production.sourceRepository, [
+    "commit",
+    "-m",
+    `feat(cards): implement approved studio card ${sessionId}`,
+  ]);
+  return files;
+}
+function selectedArt(production: CardProduction) {
+  const catalog = artworkCatalog(artDirectory(production));
+  const primaryIds = new Set(
+    JSON.parse(
+      readFileSync(
+        path.join(artDirectory(production), "manifest.json"),
+        "utf8",
+      ),
+    ).assets.map((asset: { id: string }) => asset.id),
+  );
+  const content = production.artifact.content;
+  ensure(
+    content.kind === "card",
+    "PRODUCTION_CARD_MISSING",
+    "Gebundene Karte fehlt.",
+    422,
+  );
+  const asset = catalog.assets.findLast(
+    (asset) =>
+      primaryIds.has(asset.id) &&
+      asset.cardId === production.artifact.artifactId &&
+      asset.artifactHash === production.artifact.hash &&
+      asset.title.de === content.texts.de.title &&
+      asset.title.en === content.texts.en.title,
+  );
+  ensure(
+    asset,
+    "PRODUCTION_ART_MISSING",
+    "Eine tatsächlich vorhandene eigene Illustration für die aktuelle Kartenrevision fehlt.",
+    422,
+  );
+  return asset;
+}
+function publishArt(production: CardProduction): string[] {
+  const asset = selectedArt(production);
+  const sourceManifest = path.join(artDirectory(production), "manifest.json");
+  const source = JSON.parse(readFileSync(sourceManifest, "utf8"));
+  const entry = source.assets.find(
+    (item: { id: string }) => item.id === asset.id,
+  );
+  ensure(
+    entry,
+    "PRODUCTION_ART_INVALID",
+    "Gebundenes Bild muss in der primären Originalsammlung liegen.",
+    422,
+  );
+  const published: string[] = [];
+  for (const suffix of ["", "type-variants"]) {
+    const sourceDir = path.join(artDirectory(production), suffix),
+      sourceFile = path.join(sourceDir, "manifest.json");
+    if (!existsSync(sourceFile)) continue;
+    const collection = JSON.parse(readFileSync(sourceFile, "utf8"));
+    const entries = suffix
+      ? collection.assets.filter(
+          (item: { cardId: string; artifactHash: string }) =>
+            item.cardId === asset.cardId &&
+            item.artifactHash === asset.artifactHash,
+        )
+      : [entry];
+    if (!entries.length) continue;
+    for (const repository of new Set([
+      production.runtimeRepository,
+      production.sourceRepository,
+    ])) {
+      const targetDir = path.join(
+        repository,
+        "docs/ui-designsets/maintenance-window-studio/art",
+        suffix,
+      );
+      mkdirSync(targetDir, { recursive: true });
+      for (const item of entries)
+        for (const name of [item.file, item.promptFile]) {
+          const from = path.join(sourceDir, name),
+            to = path.join(targetDir, name);
+          ensure(
+            !existsSync(to) ||
+              sha(readFileSync(from)) === sha(readFileSync(to)),
+            "PRODUCTION_ART_COLLISION",
+            "Vorhandene Bilddatei darf nicht mit anderem Inhalt überschrieben werden.",
+            409,
+          );
+          copyFileSync(from, to);
+          published.push(path.join(suffix, name));
+        }
+      const manifestFile = path.join(targetDir, "manifest.json"),
+        target = existsSync(manifestFile)
+          ? JSON.parse(readFileSync(manifestFile, "utf8"))
+          : {
+              schemaVersion: collection.schemaVersion,
+              setId: collection.setId,
+              assets: [],
+            };
+      target.assets = [
+        ...target.assets.filter(
+          (item: { id: string }) =>
+            !entries.some((entry: { id: string }) => entry.id === item.id),
+        ),
+        ...entries,
+      ];
+      atomicJson(manifestFile, target);
+    }
+  }
+  return [...new Set(published)];
+}
+function publishFaces(production: CardProduction) {
+  const dir = facesDirectory(production);
+  const manifest = JSON.parse(
+    readFileSync(path.join(dir, "manifest.json"), "utf8"),
+  );
+  const previews = cardPreviewCatalog(dir);
+  ensure(
+    previews.records.length === 2 &&
+      previews.records.every(
+        (item) =>
+          item.artifactHash === production.artifact.hash &&
+          item.cardId === production.artifact.artifactId &&
+          !item.layout.belowProfileMinimum,
+      ),
+    "PRODUCTION_LAYOUT_INVALID",
+    "Zwei vollständige lesbare Kartenbilder derselben Revision sind erforderlich.",
+    422,
+  );
+  const registration = normalCardImplementations(production.sourceRepository, [
+    production.artifact,
+  ]).records[0];
+  ensure(
+    registration?.matchesPrintedDraft && registration.matchesStudioReference,
+    "PRODUCTION_SOURCE_DRIFT",
+    "Regelumsetzung wurde vor der Bildveröffentlichung verändert.",
+    409,
+  );
+  // The catalog supplies the actual stable printing identity; do not derive it from a title.
+  const spec = readFileSync(
+    path.join(production.sourceRepository, registration.specPath),
+    "utf8",
+  );
+  const printing = /\bprintingId\s*:\s*["']([a-z0-9_-]+)["']/.exec(spec)?.[1];
+  ensure(
+    printing,
+    "PRODUCTION_PRINTING_ID_MISSING",
+    "Die reguläre Printing-ID fehlt im implementierten Kartentext.",
+    422,
+  );
+  const imageManifest = path.join(
+    production.sourceRepository,
+    "data/card-assets/maintenance-window/cards.images.json",
+  );
+  const current = JSON.parse(readFileSync(imageManifest, "utf8"));
+  const content = production.artifact.content;
+  ensure(
+    content.kind === "card",
+    "PRODUCTION_CARD_MISSING",
+    "Karteninhalt fehlt.",
+  );
+  const entry: Record<string, unknown> = {
+    cardId: registration.cardDefinitionId,
+    printingId: printing,
+    title: { de: content.texts.de.title, en: content.texts.en.title },
+    artifactHash: production.artifact.hash,
+  };
+  const files: string[] = [];
+  for (const locale of ["de", "en"] as const) {
+    const record = previews.records.find((record) => record.locale === locale)!;
+    const raw = manifest.records.find(
+      (item: { id: string }) => item.id === record.id,
+    );
+    const bytes = readFileSync(path.join(dir, raw.file));
+    validateArtworkPng(bytes);
+    ensure(
+      sha(bytes) === record.sha256,
+      "PRODUCTION_LAYOUT_CHANGED",
+      "Gerendertes Kartenbild wurde verändert.",
+      409,
+    );
+    const file = `generated-maintenance-window/${printing}-${locale}-${record.sha256.slice(0, 16)}.png`;
+    const destination = path.join(
+      production.sourceRepository,
+      "data/local-assets/card-images",
+      file,
+    );
+    mkdirSync(path.dirname(destination), { recursive: true });
+    writeFileSync(destination, bytes);
+    entry[locale] = { file, sha256: record.sha256 };
+    files.push(file);
+  }
+  // Merge one printing into the latest manifest, preserving other ongoing card work.
+  current.cards = [
+    ...current.cards.filter(
+      (card: { printingId: string }) => card.printingId !== printing,
+    ),
+    entry,
+  ].sort((a: { cardId: number }, b: { cardId: number }) => a.cardId - b.cardId);
+  current.frameSHA256 = manifest.frames.sha256;
+  atomicJson(imageManifest, current);
+  const previewDir = path.join(
+    production.runtimeRepository,
+    "data/local/set-design-studio/card-previews",
+  );
+  mkdirSync(previewDir, { recursive: true });
+  const previewManifest = path.join(previewDir, "manifest.json");
+  const previous = existsSync(previewManifest)
+    ? JSON.parse(readFileSync(previewManifest, "utf8"))
+    : { ...manifest, records: [] };
+  for (const record of manifest.records)
+    copyFileSync(
+      path.join(dir, record.file),
+      path.join(previewDir, record.file),
+    );
+  previous.records = [
+    ...previous.records.filter(
+      (record: { cardId: string }) =>
+        record.cardId !== production.artifact.artifactId,
+    ),
+    ...manifest.records,
+  ];
+  previous.setRevision = manifest.setRevision;
+  atomicJson(previewManifest, previous);
+  return {
+    files,
+    faces: previews.records.map(({ locale, imageUrl, sha256 }) => ({
+      locale,
+      imageUrl,
+      sha256,
+    })),
+  };
+}
+
+export async function verifyProduction(
+  input: AgentInput,
+  output: WorkerOutput,
+  signal: AbortSignal,
+  assertCurrent: () => void,
+): Promise<ProductionEvidence> {
+  const basic = input.basicDesign!;
+  const production = basic.production!;
+  const body = JSON.parse(output.result.proposal!.body);
+  ensure(
+    body.kind === "basic_design_production" &&
+      body.stage === production.stage &&
+      body.approvalHash === basic.approval!.decisionHash &&
+      body.approvedDraftHash === basic.approvedDraft!.hash &&
+      body.outcome === "complete",
+    "PRODUCTION_NOT_COMPLETE",
+    textValue(body.reason, "Produktionsbefund", 12000),
+    422,
+  );
+  let files: string[];
+  let faces: CardProduction["faces"];
+  if (production.stage === "implementation") {
+    await checkImplementation(input, body.checks, signal);
+    assertCurrent();
+    files = integrateCode(production, basic.sessionId);
+    const record = path.join(rootOf(production), "job.json");
+    atomicJson(record, {
+      ...JSON.parse(readFileSync(record, "utf8")),
+      integratedCommit: git(production.sourceRepository, [
+        "rev-parse",
+        "HEAD",
+      ]).trim(),
+    });
+  } else if (production.stage === "illustration") {
+    assertCurrent();
+    files = publishArt(production);
+  } else {
+    assertCurrent();
+    ({ files, faces } = publishFaces(production));
+  }
+  return {
+    stage: production.stage,
+    artifactHash: production.artifact.hash,
+    approvalHash: basic.approval!.decisionHash!,
+    files,
+    ...(faces ? { faces } : {}),
+  };
+}
+
+export function cleanupProduction(
+  production: CardProduction,
+  sessionId: string,
+): void {
+  ensure(
+    path.basename(production.workspace) === "checkout" &&
+      production.workspace !== production.sourceRepository &&
+      production.workspace !== production.runtimeRepository,
+    "PRODUCTION_CLEANUP_PATH",
+    "Produktionscheckout ist nicht eindeutig gebunden.",
+    409,
+  );
+  const record = JSON.parse(
+    readFileSync(path.join(rootOf(production), "job.json"), "utf8"),
+  );
+  ensure(
+    record.integratedCommit,
+    "PRODUCTION_CLEANUP_BINDING",
+    "Integrierter Codestand für die Bereinigung fehlt.",
+    409,
+  );
+  git(production.sourceRepository, [
+    "merge-base",
+    "--is-ancestor",
+    record.integratedCommit,
+    "HEAD",
+  ]);
+  if (!existsSync(production.workspace)) return;
+  ensure(
+    git(production.workspace, ["branch", "--show-current"]).trim() ===
+      `codex/studio-production-${sessionId}`,
+    "PRODUCTION_CLEANUP_OWNER",
+    "Checkout gehört nicht zu diesem Produktionsauftrag.",
+    409,
+  );
+  for (const [relative, target] of [
+    ["node_modules", path.join(production.sourceRepository, "node_modules")],
+    [
+      "tools/set-design-studio/node_modules",
+      path.join(
+        production.runtimeRepository,
+        "tools/set-design-studio/node_modules",
+      ),
+    ],
+  ]) {
+    const file = path.join(production.workspace, relative!);
+    if (existsSync(file) && lstatSync(file).isSymbolicLink()) {
+      ensure(
+        path.resolve(readlinkSync(file)) === path.resolve(target!),
+        "PRODUCTION_CLEANUP_LINK",
+        "Abhängigkeiten-Verknüpfung wurde verändert.",
+        409,
+      );
+      unlinkSync(file);
+    }
+  }
+  git(production.sourceRepository, [
+    "worktree",
+    "remove",
+    "--force",
+    production.workspace,
+  ]);
+  git(production.sourceRepository, [
+    "branch",
+    "-D",
+    `codex/studio-production-${sessionId}`,
+  ]);
+}

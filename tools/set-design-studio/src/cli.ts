@@ -119,6 +119,10 @@ try {
       assertExecutionSupported(role.execution, models, role.name);
     const store = new StudioStore(file, bundle, roles, {
       runtimeRevision: runtimeRevision(repository),
+      production: {
+        runtimeRepository: repository,
+        workspaceRoot: path.join(path.dirname(file), "production"),
+      },
       cardReferences,
       projectTarget: projectTargetFromBrief(bundle.setBrief),
       designDefaults: (() => {

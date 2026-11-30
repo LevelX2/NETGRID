@@ -120,8 +120,14 @@ oder Fehler wird nicht automatisch zum nächsten Auftrag gewechselt.
 Die Karte zeigt Kartentext, Regel-/Namensprüfung, Bildauftrag und Vorbereitung
 der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Der Bildauftrag
 berücksichtigt die Wiederverwendung passender Illustrationen. Bildgenerierung,
-Kartenmontage und ausführende Codearbeit erfolgen derzeit anschließend über
-den Chat; ein fertiger Fachbericht meldet diese Arbeit nicht als erledigt.
+Kartenmontage und ausführende Codearbeit laufen nach der Freigabe automatisch.
+Die Karte wechselt dabei nach **Umsetzung**; sie behält ID, Informationen und
+Verlauf. Regelcode/Tests, Illustration und Kartenlayout stehen dort getrennt
+mit ihrem tatsächlichen Fortschritt. Fertige Karten zeigen beide Kartenbilder
+und einen Kartenpoollink. Beim erneuten Grunddesign wechselt dieselbe Karte
+zurück. „Im Kartenpool“ bezeichnet den regulär registrierten Quellstand;
+eine bereits laufende Spielinstanz lädt ihn beim normalen Anwendungsstart.
+Die Anwendung wird durch den Designauftrag nicht neu gestartet.
 Für die Chatsteuerung verwendet `approve_basic_design_card` die Parameter
 `setId`, `targetId`, `versionHash` und optional `note` (bis 500 Zeichen).
 Die Entscheidung bindet Skizze und Hinweis gemeinsam; alte Kartenfassungen
@@ -216,8 +222,8 @@ im Reviewergebnis; ihre Annahme wird getrennt von Spielbarkeit ausgewiesen.
 Eine ausdrückliche unabhängige Inhaltsentscheidung kann eine neue kanonische
 Entwurfsrevision übernehmen. Sie überschreibt keine importierte Quelle oder CardSpec.
 Angenommene Reviews erzeugen keine Engine-, KI-, Balance- oder Poolfreigabe.
-Bildproduktion und tatsächliche Partien mit den neuen Karten sind im ersten
-Ausbau noch nicht angebunden und im Leitstand entsprechend ausgewiesen.
+Für freigegebene Einzelkarten sind Bildproduktion und Regelumsetzung über den
+Produktionspfad angebunden. Tatsächliche Partien bleiben getrennte Aufträge.
 
 ## Dauerhaften Setauftrag ausführen
 
@@ -305,8 +311,9 @@ Datenbank und im jeweiligen Abnahmebeleg erhalten.
 Erst vollständige aktive Slots, aktuelle Fachprüfungen und eine frische
 unabhängige Gesamtprüfung erlauben `design_ready`. Das ist der theoretische
 Entwurf. Bilder, Engineumsetzung, Partien und menschliches Feedback bleiben
-weitere Stufen des Gesamtauftrags. Ein Theorieplan ersetzt keinen fehlenden
-ausführenden Adapter.
+weitere Stufen des Gesamtauftrags. Der Produktionspfad führt freigegebene Karten
+automatisch durch Regelcode, Illustration und Layout; Partien bleiben separat.
+Ein Theorieplan ersetzt keine tatsächliche Ausführung.
 
 Gemeinsame Mechanikregeln besitzen das eigene versionierte Artefakt
 `set-rules` mit deutschen und englischen Texten. Ein ausdrücklich darauf
@@ -590,34 +597,48 @@ theoretisch vollständige Set warten, bevor ihre Umsetzung beginnt.
    konkrete Designaufträge. Nach ausreichender Stabilität folgen die übrigen
    Illustrationen, Satzprüfung und der vollständige Setreview.
 
-### Noch fehlende technische Übergaben
+### Automatische Kartenproduktion
 
-Der lesende SDK-Adapter führt heute Entwurf und Theorieprüfung aus. Er kann
-weder Dateien implementieren noch Spiele oder Bilder ausführen. Bis diese
-Übergaben im Controller verfügbar sind, übernimmt die Studioleitung sie
-ausdrücklich mit den ausführenden Chat-Agenten; sie bleiben als externe
-Leistung mit exakten Quellständen und Nachweisen erkennbar. Der Betrieb wird
-deshalb nicht als bereits vollständig automatisiertes Designteam bezeichnet.
+Die CLI bindet den ausführenden Produktionspfad beim Start an. Nach der
+Kartenfreigabe laufen Textausarbeitung und Fachprüfung sowie anschließend
+Regelumsetzung, Illustration und Kartenlayout ohne weiteren Chat-Auftrag.
+Der Controller führt die tatsächlichen Prüfungen aus und prüft die genaue
+CardSpec-/Entwurfsbindung vor der lokalen Übernahme. Reguläre pnpm-Testscripte
+und `pnpm exec vitest run` sind zulässig; nötige Typechecks und Strukturgates
+können zusätzlich angegeben werden. Ist der persönliche Windows-Teststarter
+vorhanden, wird er verwendet. TEMP/TMP/TMPDIR bleiben auf den Testprozess
+und seinen lokalen Arbeitsordner begrenzt.
 
-Die nächsten Adapter werden anhand ausgeführter Pilotarbeit gebaut:
+Produktionsjobs liegen unter `data/local/set-design-studio/production/`.
+Sie erhalten einen eigenen `codex/studio-production-…`-Checkout und verwenden
+`netgrid_production` für gebundene Datei-, Befehls- und Bildzugriffe. Der
+lesende Quellenserver bleibt unverändert. Ein geerbter registrierter
+Windows-App-Kontext verwendet `CODEX_APP_RUNTIME_CLI_PATH`; die direkte
+App-Shell wird für Produktionsworker nicht freigeschaltet. Der Projektadapter
+arbeitet unabhängig von deren interner Prozessbereitstellung. Nur sein
+gebundener Server erhält die ausdrücklich beauftragten Ausführungsrechte;
+globale Nutzerkonfigurationen bleiben unverändert.
 
-- Implementierungsauftrag mit exakter Kartenrevision, isoliertem Checkout,
-  klaren Dateizuständigkeiten und unabhängig geprüftem Patch. Gemeinsame
-  Generator- und Integrationsdateien erhalten einen einzelnen Owner.
-- Spieltestauftrag mit vollständigen Deck-Snapshots, Seeds, KI-/Regelstand,
-  ausdrücklich aktiviertem Testset und strukturiertem Ergebnis. Die Engine
-  entscheidet alle Aktionen; ein Tester simuliert keine Kartentexte selbst.
-- Rückimport ausgeführter Nachweise in den Auftrag, gebunden an Karten- und
-  Codefassung. Die bestehende Selbstspiel-Registry führt Spielergebnisse;
-  das Studio speichert Verweise. Eine neue Mechanikfassung übernimmt keine
-  veraltete positive Spielevidenz.
-- Bildauftrag mit angenommenem Art Brief und geprüftem lokalen Asset. Die
-  Verwendung des Bildwerkzeugs und das vorhandene Asset-Gate bleiben nötig.
+Eigene Illustrationen entstehen mit dem nativen Bildwerkzeug ohne zusätzlichen
+API-Schlüssel. Passende vorhandene Motive und Zuschnitte werden weiterverwendet.
+PNG, Prompt und Revisionsbindung werden geprüft und in Studio und Quellprojekt
+gesichert. Der vorhandene Renderer liefert die vollständigen deutschen und
+englischen Kartenbilder; SHA, Inhalt und Mindestschrift werden geprüft.
+Veröffentlichung ergänzt genau diese Karte und erhält andere laufende Arbeit.
+Nach erfolgreicher Übernahme wird die eigene Arbeitskopie entfernt. Ein
+konkreter Bereinigungsfehler bleibt an der Karte und im Ereignisprotokoll sichtbar.
 
-Jede dieser Fähigkeiten wird erst nach einem tatsächlichen vollständigen
-Durchlauf als verfügbar angezeigt. Fehlende Quellen oder Adapter erzeugen
-eine konkrete Diagnose; sie werden nicht durch einen Theoriebericht als
-erledigt dargestellt.
+Ein isolierter Durchlauf hat den gesamten Pfad mit tatsächlichen SDK-Aufrufen,
+acht vom Controller ausgeführten Engine-/CardSpec-Tests, neuer Illustration,
+beiden Kartenlayouts und der lokalen Veröffentlichung geprüft. Die getesteten
+Karten sind technische Fixtures; reale Entwürfe wurden dabei nicht freigegeben.
+Der Studio-Gesamtlauf hat weiterhin 36 bekannte Fehler in den separaten
+Concurrency-/Referenzinput-Prüfungen; die fokussierten Produktions- und UI-Tests
+sowie der Typecheck sind maßgeblich für diesen Pfad.
+
+Echte Spielserien bleiben eigene Aufträge mit Decks, Seeds, Regel-/KI-Stand und
+Ergebnissen aus der Engine. Weder ein Fachbericht noch eine Codeübernahme
+behauptet ausgeführte Partien oder eine belegte Balance.
 
 ### Steuerung des Durchsatzes
 
