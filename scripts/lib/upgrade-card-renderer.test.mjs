@@ -18,6 +18,11 @@ const expected = new Map([
   [563, ["Bizarre Verschlüsselung", 0, 1]],
   [564, ["Chester Mix", 0, 3]],
   [565, ["Chimäre", 2, 3]],
+  [566, ["Heulsuse", 1, 2]],
+  [567, ["Stationsnetz Crystal Palace", 5, 5]],
+  [568, ["Eingreifteam", 1, 2]],
+  [569, ["Dieter Esslin", 0, 3]],
+  [570, ["Dr. Dreff", 0, 3]],
 ]);
 const cards = skin.cards.filter((card) => card.type === "upgrade");
 const presentation = (card) => ({

@@ -11,6 +11,13 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "When Runner accesses Dieter Esslin, Dieter does 1 Net damage.",
+    localizations: {
+      de: {
+        title: "Dieter Esslin",
+        rulesText:
+          "Wenn der Runner auf Dieter Esslin zugreift, verursache bei ihm 1 Netzwerkschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

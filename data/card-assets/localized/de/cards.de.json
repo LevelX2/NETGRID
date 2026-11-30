@@ -8,10 +8,10 @@
   "scope": {
     "cardTypes": ["agenda", "upgrade"],
     "expectedCount": 59,
-    "actualCount": 38,
+    "actualCount": 43,
     "counts": {
       "agenda": { "expected": 33, "actual": 33 },
-      "upgrade": { "expected": 26, "actual": 5 }
+      "upgrade": { "expected": 26, "actual": 10 }
     },
     "displayOnly": true,
     "engineRuleAuthority": false
@@ -1213,6 +1213,170 @@
       },
       "art": "art/onr_v1_353_chimera.png",
       "rendered": { "full": "rendered/full/onr_v1_353_chimera.png" }
+    },
+    {
+      "cardId": 566,
+      "printingId": "onr_v1_354_crybaby",
+      "sourceTitle": "Crybaby",
+      "localizedTitle": "Heulsuse",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush"],
+      "localizedTypeLabel": "Upgrade – Hinterhalt",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 2,
+      "sourceText": "When Runner accesses Crybaby, give Runner a Crying counter. Each Crying counter reduces Runner's link by 2 during each trace attempt. Runner can remove a Crying counter by taking an action to pay [2].",
+      "localizedRulesText": "Wenn der Runner auf Heulsuse zugreift, gib ihm 1 Crying-Counter. Jeder Crying-Counter reduziert den Link des Runners bei jedem Trace-Versuch um 2.\n\nDer Runner kann für 1 Aktion und 2 Credits einen Crying-Counter entfernen.",
+      "artPrompt": "Use case: stylized-concept. Asset type: an original standalone cyberpunk trading-card upgrade illustration, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Use the approved visual language of precise, premium hard-surface science-fiction illustration: sharply resolved edges, clear large forms, tactile materials, restrained neon accents and visible midtones. The primary upgrade subject dominates 75–85% of the picture. Tight foreground composition, no wide establishing view. Keep the entire face or decisive object inside the image, with eyes and important action below the upper 15% reserved for a later title overlay. Quiet, dark, simply shaped background. Both the subject and interaction are crisp and in deep focus, readable at card size.\nNo lettering, text, numbers, logos, watermark, user-interface panels, frame or rule box. No smoke, fog, bloom haze, painterly smearing, motion blur, shallow depth of field, muddy darkness or distant tiny protagonist. Opaque background. Entirely original character designs and composition, not a recreation of any published card illustration.\nMain subject: one substantial industrial network-interference device fills the foreground, with a smooth ivory ceramic faceplate shaped as a stylized wailing theatrical mask. It is a mechanical security program, not a real child or a human victim. Narrow eye slits, a strongly readable open-mouth speaker grille and two precise glowing cyan tear-shaped circuit paths give it the Crybaby identity. The mask is set in a chunky charcoal-and-brushed-steel emitter housing with a few articulated antenna fins.\nAction: a short, thick incoming blue communication beam at the lower-right side is being broken into a small number of sharp red geometric fragments by the emitter. Make the solid device the clear hero, not abstract waves or a room. Use crisp cyan tear circuitry and restrained magenta accents against a calm navy equipment background. Precise ceramic, metal and rubber textures; no exaggerated glowing eyes and no mist.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/heulsuse-v1.md",
+        "sha256": "4ee7184d2e632d4989562686e9f3d44a08d4edd8862023de783193195abe595a",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_354_crybaby.png",
+      "rendered": { "full": "rendered/full/onr_v1_354_crybaby.png" }
+    },
+    {
+      "cardId": 567,
+      "printingId": "onr_v1_355_crystal-palace-station-grid",
+      "sourceTitle": "Crystal Palace Station Grid",
+      "localizedTitle": "Stationsnetz Crystal Palace",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 5,
+      "trashCost": 5,
+      "sourceText": "Runner must pay [1], in addition to the normal cost, to break each subroutine of each piece of ice encountered during runs on this fort.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Bei Runs auf dieses Datenfort muss der Runner zusätzlich zu den normalen Kosten 1 Credit für jede Subroutine bezahlen, die er bricht.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.",
+      "artPrompt": "Use case: stylized-concept. Asset type: an original standalone cyberpunk trading-card upgrade illustration, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Use the approved visual language of precise, premium hard-surface science-fiction illustration: sharply resolved edges, clear large forms, tactile materials, restrained neon accents and visible midtones. The primary upgrade subject dominates 75–85% of the picture. Tight foreground composition, no wide establishing view. Keep the entire face or decisive object inside the image, with eyes and important action below the upper 15% reserved for a later title overlay. Quiet, dark, simply shaped background. Both the subject and interaction are crisp and in deep focus, readable at card size.\nNo lettering, text, numbers, logos, watermark, user-interface panels, frame or rule box. No smoke, fog, bloom haze, painterly smearing, motion blur, shallow depth of field, muddy darkness or distant tiny protagonist. Opaque background. Entirely original character designs and composition, not a recreation of any published card illustration.\nMain subject: a huge crystalline station-network control hub, shown close in a three-quarter view. A physically coherent assembly of thick faceted optical-crystal prisms, silver structural ribs and one octahedral central relay sits on a substantial dark station-equipment base. The prismatic control hub takes most of the picture, with clear large facets and a bold memorable silhouette, not a distant city or whole space station.\nAction and meaning: three thick optical connections leave the hub and link to a short sequence of three clearly separated geometric security gates immediately behind it. Each gate has an extra segmented locking lattice, suggesting that every defense requires an additional toll to break. No numbers or coins. A subtle dark station bulkhead is the only backdrop.\nMaterials and light: sharply refractive pale crystal, machined silver, cool white light and turquoise edges with a few restrained violet internal reflections. Solid readable glass volumes, no fluffy crystal cloud or blinding glow. All major facets and gates sharply resolved.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/stationsnetz-crystal-palace-v1.md",
+        "sha256": "e8f5b9b6b787ed8da005d23849ed9fdaeb53ed70a56ab8c563c464efad9b8035",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_355_crystal-palace-station-grid.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_355_crystal-palace-station-grid.png"
+      }
+    },
+    {
+      "cardId": 568,
+      "printingId": "onr_v1_356_dedicated-response-team",
+      "sourceTitle": "Dedicated Response Team",
+      "localizedTitle": "Eingreifteam",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush"],
+      "localizedTypeLabel": "Upgrade – Hinterhalt",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 2,
+      "sourceText": "When Runner accesses Dedicated Response Team, it does 3 meat damage. Ignore this effect unless Runner is tagged.",
+      "localizedRulesText": "Wenn der Runner auf Eingreifteam zugreift und mindestens 1 Tag hat, verursache bei ihm 3 Fleischschaden.",
+      "artPrompt": "Use case: stylized-concept. Asset type: an original standalone cyberpunk trading-card upgrade illustration, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Use the approved visual language of precise, premium hard-surface science-fiction illustration: sharply resolved edges, clear large forms, tactile materials, restrained neon accents and visible midtones. The primary upgrade subject dominates 75–85% of the picture. Tight foreground composition, no wide establishing view. Keep the entire face or decisive object inside the image, with eyes and important action below the upper 15% reserved for a later title overlay. Quiet, dark, simply shaped background. Both the subject and interaction are crisp and in deep focus, readable at card size.\nNo lettering, text, numbers, logos, watermark, user-interface panels, frame or rule box. No smoke, fog, bloom haze, painterly smearing, motion blur, shallow depth of field, muddy darkness or distant tiny protagonist. Opaque background. Entirely original character designs and composition, not a recreation of any published card illustration.\nMain subject: a corporate rapid-response team of exactly two professional security operatives, very large in the foreground, not a distant squad. A focused female team leader is shown from the chest up in a three-quarter view, with her complete face clearly visible beneath a compact dark protective helmet. Distinctive original face, practical navy and charcoal armor with copper details, no insignia or writing. Her eyes and face are centered below the upper title zone.\nAction: she has just received a specific target alert on her raised wrist device, represented only by one simple bright orange geometric target diamond. A second operative immediately behind her shoulder holds a compact futuristic security carbine across the torso with the barrel angled down, ready to intervene. Emphasize alertness and a coordinated response to a marked intruder. No victim, firing or gore, and no weapon pointed at the viewer.\nLighting and staging: sharp silver rim highlights on practical armor, a warm orange alert reflected on the leader's face and wrist, restrained teal details, a quiet dark doorway behind them. Faces, hands and armor are all crisp and clearly separated.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/eingreifteam-v1.md",
+        "sha256": "e330570933aeba1fe0e344c59d5744ffa19f80fb3aafaa91b4d677478f46d1f3",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_356_dedicated-response-team.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_356_dedicated-response-team.png"
+      }
+    },
+    {
+      "cardId": 569,
+      "printingId": "onr_v1_357_dieter-esslin",
+      "sourceTitle": "Dieter Esslin",
+      "localizedTitle": "Dieter Esslin",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush", "sysop"],
+      "localizedTypeLabel": "Upgrade – Hinterhalt / Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 3,
+      "sourceText": "When Runner accesses Dieter Esslin, Dieter does 1 Net damage.",
+      "localizedRulesText": "Wenn der Runner auf Dieter Esslin zugreift, verursache bei ihm 1 Netzwerkschaden.",
+      "artPrompt": "Use case: stylized-concept. Asset type: an original standalone cyberpunk trading-card upgrade illustration, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Use the approved visual language of precise, premium hard-surface science-fiction illustration: sharply resolved edges, clear large forms, tactile materials, restrained neon accents and visible midtones. The primary upgrade subject dominates 75–85% of the picture. Tight foreground composition, no wide establishing view. Keep the entire face or decisive object inside the image, with eyes and important action below the upper 15% reserved for a later title overlay. Quiet, dark, simply shaped background. Both the subject and interaction are crisp and in deep focus, readable at card size.\nNo lettering, text, numbers, logos, watermark, user-interface panels, frame or rule box. No smoke, fog, bloom haze, painterly smearing, motion blur, shallow depth of field, muddy darkness or distant tiny protagonist. Opaque background. Entirely original character designs and composition, not a recreation of any published card illustration.\nMain subject: an original male sysop named Dieter Esslin, large close half-portrait, angular mature face, very short silver-gray hair with a shaved temple, clean-shaven jaw and a thin cybernetic temple connector. A controlled, slightly amused smile; a precise black technical coat and dark fitted gloves. This is a calculating network operator rather than a soldier, scientist caricature or workshop mechanic. His full face is below the upper 15% title zone.\nAction: one large gloved hand in the lower foreground touches a clearly defined blue faceted network node. A single sharp red injection pulse runs from his contact finger into the blue node and splits one connection. Read as an access-triggered digital attack rather than physical violence. The face and hand are the primary subjects and the node is large enough to read clearly.\nLighting and materials: cool steel-blue light on the face, deep black and graphite fabrics, a restrained red reflection from the exact contact point. Minimal quiet console backdrop, no floating text, no screens filled with code, no mist, no gore. Distinctive original face and composition.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/dieter-esslin-v1.md",
+        "sha256": "9ea67f7c21cbddb5b368359d431105a4fddfeefd0fb9afceeef627c84c9840fd",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_357_dieter-esslin.png",
+      "rendered": { "full": "rendered/full/onr_v1_357_dieter-esslin.png" }
+    },
+    {
+      "cardId": 570,
+      "printingId": "onr_v1_358_dr-dreff",
+      "sourceTitle": "Dr. Dreff",
+      "localizedTitle": "Dr. Dreff",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 3,
+      "sourceText": "Whenever the Runner passes the last piece of ice on this fort or declares a run on it when it has no ice, you may choose an ice card stored in HQ. Pay half of that card's rez cost, rounded down, to force Runner to encounter it; the run is not considered successful unless Runner passes that piece of ice. Trash that ice after the encounter ends. Use this ability only once during each run on this fort.",
+      "localizedRulesText": "Wenn der Runner das letzte ICE dieses Datenforts passiert oder hier einen Run ohne ICE startet, darfst du ein ICE aus HQ wählen.\n\nZahle seine halben Rezkosten, abgerundet: Der Runner muss ihm begegnen. Der Run ist erst erfolgreich, wenn er es passiert. Trashe das ICE nach der Begegnung. Nur einmal pro Run auf dieses Datenfort.",
+      "artPrompt": "Use case: stylized-concept. Asset type: an original standalone cyberpunk trading-card upgrade illustration, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Use the approved visual language of precise, premium hard-surface science-fiction illustration: sharply resolved edges, clear large forms, tactile materials, restrained neon accents and visible midtones. The primary upgrade subject dominates 75–85% of the picture. Tight foreground composition, no wide establishing view. Keep the entire face or decisive object inside the image, with eyes and important action below the upper 15% reserved for a later title overlay. Quiet, dark, simply shaped background. Both the subject and interaction are crisp and in deep focus, readable at card size.\nNo lettering, text, numbers, logos, watermark, user-interface panels, frame or rule box. No smoke, fog, bloom haze, painterly smearing, motion blur, shallow depth of field, muddy darkness or distant tiny protagonist. Opaque background. Entirely original character designs and composition, not a recreation of any published card illustration.\nMain subject: an original eccentric corporate scientist, Dr. Dreff, shown in a close half-portrait with a complete sharply detailed face, receding swept-back silver hair, a narrow gray goatee and a rectangular hinged magnifying lens lifted above one eye. An expressive, confident look, blue-gray technical laboratory coat and practical precision gloves. Invent a new individual, not a copy of any existing mad-scientist portrait. Keep his full face and important apparatus below the top title zone.\nAction: he holds a small solid black memory cartridge over a substantial portable ICE projector in the lower foreground. The projector forces a large angular, icy-cyan defense barrier into existence between two short emitters. Make the barrier visibly free-floating and temporary, without a foundation or attachment to the station floor; a few outer polygon segments are already breaking apart into crisp fragments. The scientist's face, hand, cartridge and projector dominate, not a giant distant hologram or large room.\nLight and materials: cool cyan barrier reflections, warm amber on the face and gloved hand, precisely rendered silver instruments and dark navy equipment. A quiet laboratory wall behind him, no labels, code, cloud-like holograms, fog or excessive glow.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/dr-dreff-v1.md",
+        "sha256": "371687cd6e19f813290a8883c7c4c87ccb18cda95ea0e346a6a78711847764e8",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_358_dr-dreff.png",
+      "rendered": { "full": "rendered/full/onr_v1_358_dr-dreff.png" }
     }
   ]
 }
