@@ -2009,11 +2009,13 @@ export class StudioStore {
   advanceBasicDesign(): boolean {
     return this.transaction((state) => {
       const data = this.basicDesignState();
-      const queued = data.sessions.find(
-        (order) =>
-          (order.status === "queued" && order.needsElaboration) ||
-          (order.status === "design_queued" && order.needsIteration),
-      );
+      const queued =
+        data.sessions.find(
+          (order) => order.status === "design_queued" && order.needsIteration,
+        ) ??
+        data.sessions.find(
+          (order) => order.status === "queued" && order.needsElaboration,
+        );
       if (
         queued &&
         state.run?.status === "review_ready" &&
