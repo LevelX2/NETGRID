@@ -1403,11 +1403,36 @@ export class StudioStore {
           current.latestDraft = basicDraft(
             current.iteration,
             draft.summary,
-            draft.cards.map((card) =>
-              updates.has(card.targetId)
-                ? { ...card, ...updates.get(card.targetId)! }
-                : card,
-            ),
+            draft.cards.map((card) => {
+              const details = updates.get(card.targetId);
+              if (!details) return card;
+              const updated = { ...card, ...details };
+              if (updated.workingTitle !== card.workingTitle) {
+                const title = card.workingTitle.replace(
+                  /[.*+?^${}()|[\]\\]/g,
+                  "\\$&",
+                );
+                const ownName = new RegExp(
+                  `(?<![\\p{L}\\p{N}_])${title}(?![\\p{L}\\p{N}_])`,
+                  "gu",
+                );
+                const rename = (text: string) =>
+                  text.replace(ownName, () => updated.workingTitle);
+                for (const field of [
+                  "effect",
+                  "function",
+                  "strengths",
+                  "weaknesses",
+                ] as const)
+                  updated[field] = rename(updated[field]);
+                updated.comparisons = updated.comparisons.map((comparison) => ({
+                  ...comparison,
+                  similarity: rename(comparison.similarity),
+                  difference: rename(comparison.difference),
+                }));
+              }
+              return updated;
+            }),
           );
           publishDesignCards(
             data,
@@ -1419,7 +1444,7 @@ export class StudioStore {
           this.event(
             "basic_design.details_updated",
             null,
-            `Arbeitstitel, Namensherleitung und belegte Vergleichskarten ergänzt: ${previousHash} → ${current.latestDraft.hash}. Effekte und Werte unverändert.`,
+            `Arbeitstitel, Namensherleitung und belegte Vergleichskarten ergänzt: ${previousHash} → ${current.latestDraft.hash}. Eigene Namensverweise aktualisiert; Mechanik und Werte unverändert.`,
           );
         } else if (command === "iterate_basic_design") {
           this.invalidateBasicApprovals(data, current);
