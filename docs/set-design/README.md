@@ -15,6 +15,13 @@ Studioreviews und der theoretische Status `design_ready` sind eigene
 Sachstände. Laufende SDK-Jobs zeigen nicht automatisch sämtliche außerhalb
 des Controllers tätigen Agenten.
 
+Im Grunddesign hat jede Karte genau einen aktuellen Eintrag. Die Freigabe am
+Eintrag startet ihre weitere Ausarbeitung und verschiebt sie nach **Umsetzung**.
+Regelcode mit Tests, passende eigene Illustration und vollständige DE/EN-
+Kartenbilder folgen dort automatisch. Die Karte behält ihren Verlauf; eine
+neue Designrunde führt sie zurück ins Grunddesign. Werte stehen tabellarisch,
+der Runner-Kartentyp `event` heißt in der Oberfläche **Prep**.
+
 - [Betrieb und Bedienung](../runbooks/set-design-studio.md)
 - [Neue Sets einführen und bestehende Sets ausbauen](../runbooks/set-introduction-and-expansion.md)
 - [Gemeinsamer Studiovertrag](studio-contract.md)

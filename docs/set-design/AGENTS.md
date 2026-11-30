@@ -25,9 +25,12 @@ wirksam. Explizite Nutzer- und Projektgrenzen bleiben führend.
   Folgeauftrag statt den Umfang stillschweigend zu erweitern.
 - Der Controller koordiniert die beauftragten Rollen. Diese lokale Regel
   erzeugt keine allgemeine Delegationspflicht für andere NETGRID-Aufgaben.
-- Der erste Workerpfad schreibt keine Dateien und führt keine Spiel- oder
-  Bildproduktion aus. Liefere überprüfbare Vorschläge und benenne fehlende
-  Fähigkeiten konkret.
+- Der Entwurfs- und Reviewpfad schreibt keine Dateien. Nach der menschlichen
+  Kartenfreigabe führt der gebundene Produktionspfad (`basicDesign.stage` =
+  `production`) Regelcode, Illustration und Kartenlayout automatisch aus.
+  Seine Projektwerkzeuge arbeiten im zugewiesenen Checkout; der Controller
+  prüft und übernimmt die Ergebnisse. Tatsächliche Partien bleiben getrennte
+  beauftragte Nachweise. Benenne fehlende Fähigkeiten konkret.
 - Ein Reviewargument oder angenommener Entwurf verändert keine
   Engine-, KI-, Asset- oder Poolfreigabe.
 - Im bisherigen vertieften Reviewpfad erhalten vorgelegte Ergebnisse eine

@@ -220,7 +220,9 @@ test(
           .map((target, index) => ({
             targetId: target.id,
             side: target.side ?? (index === 0 ? "corp" : "runner"),
-            cardType: target.cardType ?? (index === 0 ? "upgrade" : "resource"),
+            cardType:
+              target.cardType ??
+              (index === 0 ? "upgrade" : index === 2 ? "event" : "resource"),
             workingTitle: `${index === 0 ? "Werkstatt-Upgrade" : "Servicekontakt"} · Runde ${input.iteration}`,
             workingTitleEn: `${index === 0 ? "Workshop Upgrade" : "Service Contact"} · Round ${input.iteration}`,
             nameRationale:
@@ -232,7 +234,8 @@ test(
               difference: "Der neue Entwurf verlangt Vorbereitung.",
             })),
             effect: "Erhalte 2 Credits nach Vorbereitung.",
-            workingValues: "Ungefähr 2 Credits.",
+            workingValues:
+              "Rez 2 Credits; Zugriffstrash 3 Credits; 1 MU; Uncommon; Ein zusätzlicher Hinweis bleibt sichtbar.",
             function: "Ein einfacher Aufbauweg.",
             strengths: "Lohnende Vorbereitung.",
             weaknesses: "Benötigt Zeit.",
@@ -364,6 +367,9 @@ test(
       "#main > .stack > .basic-sketch-grid > details",
     );
     await expect(sketches).toHaveCount(5);
+    await expect(sketches.nth(2).locator(":scope > summary")).toContainText(
+      "Prep",
+    );
     await expect(page.locator("#new-run-button")).toBeHidden();
     await expect(
       page.getByText(/Änderungswünsche und Freigaben/),
@@ -383,6 +389,15 @@ test(
       sketches.first().locator(".basic-name-rationale"),
     ).toContainText("Aus dieser Vorbereitung entsteht der Creditgewinn.");
     await expect(sketches.first()).toContainText("Preparation Plan");
+    await expect(sketches.first().getByRole("table")).toContainText(
+      "Rezkosten",
+    );
+    await expect(
+      sketches.first().getByRole("row", { name: "Trashkosten 3 Credits" }),
+    ).toBeVisible();
+    await expect(
+      sketches.first().getByRole("row", { name: "Speicher 1 MU" }),
+    ).toBeVisible();
     await page.evaluate("window.dispatchEvent(new Event('online'))");
     await expect(page.locator("#connection-status")).toHaveText(
       "Live verbunden",
@@ -411,6 +426,8 @@ test(
     const approved = store.basicDesign()!;
     assert.equal(approved.approval!.draftHash, approved.latestDraft!.hash);
     drain();
+    await expect(page).toHaveURL(/#production$/);
+    await expect(sketches).toHaveCount(5);
     await expect(
       sketches.first().getByText("Ausgearbeitete Fassung", { exact: true }),
     ).toBeVisible();
@@ -427,6 +444,7 @@ test(
       .getByRole("button", { name: "Grunddesign starten", exact: true })
       .click();
     await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/#design$/);
     const current = store.basicDesign()!;
     assert.equal(current.scope.targetIds.length, 1);
     assert.equal(current.scope.targets[0]!.cardType, "upgrade");
@@ -440,7 +458,7 @@ test(
       ),
     );
     drain();
-    await expect(sketches).toHaveCount(5);
+    await expect(sketches).toHaveCount(1);
     const shared = store
       .snapshot()
       .basicDesignCards.find(
@@ -468,7 +486,7 @@ test(
       "Live verbunden",
     );
     await openControls(current.id);
-    await expect(sketches).toHaveCount(5);
+    await expect(sketches).toHaveCount(1);
     await expect(
       page.getByRole("button", {
         name: "Diesen Entwurf freigeben und ausarbeiten",
@@ -527,8 +545,9 @@ test(
     );
     drain();
     await expect(cardEntry).toContainText("Bildauftrag · Liegt vor");
+    await expect(page).toHaveURL(/#production$/);
     await expect(cardEntry).toContainText(
-      "Codeumsetzung führen wir anschließend über den Chat aus",
+      "Regelumsetzung und Tests · Eingeplant",
     );
     await expect(cardEntry).toContainText(
       "Regel- und Namensprüfung · Liegt vor",
@@ -542,6 +561,16 @@ test(
         released.elaboration.characteristics.rezCost,
       3,
     );
+    await expect(
+      cardEntry.getByRole("row", { name: "Rezkosten 3", exact: true }),
+    ).toBeVisible();
+    await page.locator('#navigation a[data-view="design"]').click();
+    await expect(sketches).toHaveCount(0);
+    await expect(
+      page.getByText("Keine offenen Grundentwürfe", { exact: true }),
+    ).toBeVisible();
+    await page.locator('#navigation a[data-view="production"]').click();
+    await expect(sketches).toHaveCount(5);
     assert.equal(
       await page.evaluate(
         "document.documentElement.scrollWidth > window.innerWidth",
