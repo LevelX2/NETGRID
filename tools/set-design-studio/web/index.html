@@ -10,6 +10,7 @@
     />
     <title>NETGRID · Designstudio</title>
     <link rel="stylesheet" href="/styles.css" />
+    <script src="/basic-design.js" defer></script>
     <script src="/app.js" defer></script>
   </head>
   <body>
@@ -32,6 +33,9 @@
         <nav id="navigation">
           <a href="#overview" data-view="overview"
             ><span aria-hidden="true">◫</span>Übersicht</a
+          >
+          <a href="#design" data-view="design"
+            ><span aria-hidden="true">✎</span>Grunddesign</a
           >
           <a href="#setline" data-view="setline"
             ><span aria-hidden="true">◎</span>Setlinie</a
@@ -83,8 +87,15 @@
             <span id="connection-status" class="connection-status" role="status"
               >Verbindung wird aufgebaut</span
             ><button
-              id="new-run-button"
+              id="new-basic-design-button"
               class="button button-primary"
+              type="button"
+              disabled
+            >
+              Grunddesign starten</button
+            ><button
+              id="new-run-button"
+              class="button button-subtle"
               type="button"
               disabled
             >
