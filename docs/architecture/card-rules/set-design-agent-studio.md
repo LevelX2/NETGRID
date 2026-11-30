@@ -48,6 +48,16 @@ nötigen Fachprüfungen. Mechanische Neuentwürfe gehen in die Grunddesignphase
 zurück. Bildproduktion, Implementierung und echte Partien bleiben konkrete
 Ausführungsaufträge mit eigenen tatsächlich erbrachten Ergebnissen.
 
+Eine einzelne Karte kann direkt mit **Zur Umsetzung freigeben** samt kurzem
+verbindlichem Hinweis weitergegeben werden. Ein verknüpfter Folgeauftrag
+übernimmt diese eine gemeinsame Karte; unveränderte Geschwisterkarten und
+ihre Designrunden bleiben erhalten. Entwurfsfassung und Hinweis gehören zur
+selben gebundenen menschlichen Entscheidung. Weitere Freigaben warten während
+laufender Arbeit auf den nächsten freien Arbeitsblock; Pause und Fehler
+bleiben wirksam. Die Ausarbeitung liefert auch Bildauftrag und Umsetzungsplan.
+Tatsächliche Bildgenerierung, Kartenmontage und Codeänderungen werden weiterhin
+über die ausführende Chatleitung erledigt und separat belegt.
+
 Für diese private Einpersonen-Anwendung gibt es keine zusätzliche
 Quarantäne, Veröffentlichungserlaubnis oder Aufnahmeprüfung pro Karte.
 Fachliche Reviews benennen Regel-, Balance- und Gestaltungsprobleme und

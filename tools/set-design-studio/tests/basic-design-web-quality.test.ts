@@ -66,6 +66,8 @@ test(
       "coordinator",
       "rules-editor",
       "naming-editor",
+      "art-director",
+      "implementation",
     ].map((id) => ({
       id,
       name: id,
@@ -254,17 +256,27 @@ test(
                 ? {
                     kind: "basic_design_elaboration",
                     approvedDraftHash: input.approvedDraft!.hash,
+                    approvalHash: input.approval?.decisionHash,
                     outcome: "complete",
                     reason: "Ausgearbeitete Fixturetexte.",
                     cards: input
                       .approvedDraft!.cards.filter((card) =>
                         input.targetIds.includes(card.targetId),
                       )
-                      .map(fullCard),
+                      .map((card) => {
+                        const full = fullCard(card);
+                        if (
+                          full.kind === "card" &&
+                          input.approval?.note === "Rezkosten 3 statt 2"
+                        )
+                          full.characteristics.rezCost = 3;
+                        return full;
+                      }),
                   }
                 : {
                     kind: "basic_design_specialist",
                     approvedDraftHash: input.approvedDraft!.hash,
+                    approvalHash: input.approval?.decisionHash,
                     outcome: "complete",
                     reason: "Gebundener Fixturebericht ohne Mechanikänderung.",
                   };
@@ -462,6 +474,88 @@ test(
         name: "Diesen Entwurf freigeben und ausarbeiten",
       }),
     ).toBeVisible();
+    const siblings = store
+      .snapshot()
+      .basicDesignCards.filter(
+        (card) => !current.scope.targetIds.includes(card.targetId),
+      );
+    const target = store
+      .snapshot()
+      .basicDesignCards.find(
+        (card) => card.targetId === current.scope.targetIds[0],
+      )!;
+    const cardEntry = page.locator(
+      `.basic-sketch-grid > [data-target-id="${target.targetId}"]`,
+    );
+    await cardEntry.locator(":scope > summary").click();
+    const note = cardEntry.getByLabel(
+      "Kurzer Hinweis zur Umsetzung (optional)",
+    );
+    await expect(note).toBeVisible();
+    await note.fill("Rezkosten 3 statt 2");
+    await page.evaluate("window.dispatchEvent(new Event('online'))");
+    await expect(page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await expect(note).toHaveValue("Rezkosten 3 statt 2");
+    await cardEntry
+      .getByRole("button", { name: "Zur Umsetzung freigeben", exact: true })
+      .click();
+    await expect
+      .poll(
+        () =>
+          store
+            .snapshot()
+            .basicDesignCards.find((card) => card.targetId === target.targetId)!
+            .status,
+      )
+      .toBe("elaborating");
+    await expect(cardEntry.locator(".basic-approval-note")).toHaveText(
+      "Rezkosten 3 statt 2",
+    );
+    await expect(
+      cardEntry.getByRole("button", {
+        name: "Zur Umsetzung freigeben",
+        exact: true,
+      }),
+    ).toHaveCount(0);
+    assert.deepEqual(
+      store
+        .snapshot()
+        .basicDesignCards.filter((card) => card.targetId !== target.targetId),
+      siblings,
+    );
+    drain();
+    await expect(cardEntry).toContainText("Bildauftrag · Liegt vor");
+    await expect(cardEntry).toContainText(
+      "Codeumsetzung führen wir anschließend über den Chat aus",
+    );
+    await expect(cardEntry).toContainText(
+      "Regel- und Namensprüfung · Liegt vor",
+    );
+    await expect(sketches).toHaveCount(5);
+    const released = store
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === target.targetId)!;
+    assert.equal(
+      released.elaboration?.kind === "card" &&
+        released.elaboration.characteristics.rezCost,
+      3,
+    );
+    assert.equal(
+      await page.evaluate(
+        "document.documentElement.scrollWidth > window.innerWidth",
+      ),
+      false,
+    );
+    await page.reload();
+    await expect(page.locator("#connection-status")).toHaveText(
+      "Live verbunden",
+    );
+    await cardEntry.locator(":scope > summary").click();
+    await expect(cardEntry.locator(".basic-approval-note")).toHaveText(
+      "Rezkosten 3 statt 2",
+    );
     assert.deepEqual(errors, []);
   },
 );
