@@ -75,8 +75,10 @@ API bearbeitet werden, ohne aktive Worker oder deren Originalinputs zu ändern.
 Überlappende laufende Kartenziele erzeugen `BASIC_DESIGN_CARD_BUSY`.
 Unabhängige neue Designrunden werden als `design_queued` samt Direktiven
 gespeichert und am nächsten erfolgreichen Checkpoint über den vorhandenen
-Controller gestartet. Sie verbleiben im Grunddesign und benötigen weiterhin
-ihre eigene menschliche Entwurfsfreigabe.
+Controller vor weiteren vorgemerkten Umsetzungen gestartet. Eine Pause mit noch
+laufenden Workern hält den belegten Block ebenfalls fest. Die Designrunden
+verbleiben im Grunddesign und benötigen weiterhin ihre eigene menschliche
+Entwurfsfreigabe.
 
 `production-runtime.ts` betreut Checkout, Tests und Übernahme.
 `production-tools-server.mjs` stellt ausschließlich dem freigegebenen
