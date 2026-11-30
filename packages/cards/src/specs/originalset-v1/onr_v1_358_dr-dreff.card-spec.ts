@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Whenever the Runner passes the last piece of ice on this fort or declares a run on it when it has no ice, you may choose an ice card stored in HQ. Pay half of that card's rez cost, rounded down, to force Runner to encounter it; the run is not considered successful unless Runner passes that piece of ice. Trash that ice after the encounter ends. Use this ability only once during each run on this fort.",
+    localizations: {
+      de: {
+        title: "Dr. Dreff",
+        rulesText:
+          "Wenn der Runner das letzte ICE dieses Datenforts passiert oder hier einen Run ohne ICE startet, darfst du ein ICE aus HQ wählen.\n\nZahle seine halben Rezkosten, abgerundet: Der Runner muss ihm begegnen. Der Run ist erst erfolgreich, wenn er es passiert. Trashe das ICE nach der Begegnung. Nur einmal pro Run auf dieses Datenfort.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

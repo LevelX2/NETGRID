@@ -1,9 +1,9 @@
 # Deutsche Kartenbilder für das Originalset
 
-Stand: 29.11.2026
+Stand: 30.11.2026
 
-Der Bestand umfasst alle 33 Originalset-Agenden und die ersten fünf von 26
-Originalset-Upgrades: 38 separate eigene Illustrationen und 38 vollständige
+Der Bestand umfasst alle 33 Originalset-Agenden und die ersten zehn von 26
+Originalset-Upgrades: 43 separate eigene Illustrationen und 43 vollständige
 deutsche Kartenbilder. Die Kartenbilder
 sind reine Anzeigequellen; CardSpecs und Rules Engine führen weiterhin die
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
@@ -134,7 +134,7 @@ Die Form greift die allgemeine Lesestruktur der privat vorhandenen
 Originalagenda auf; Textur und Rahmen sind eigene Vektorgeometrie. Die fünf
 Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
-## Erste fünf Upgrades im silbernen Rahmen
+## Upgrades im silbernen Rahmen
 
 | Definition | Originaltitel                 | Deutscher Titel                                                                                | Rez / Trash |
 | ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------- | ----------- |
@@ -143,8 +143,13 @@ Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 | 563        | Bizarre Encryption Scheme     | [Bizarre Verschlüsselung](rendered/full/onr_v1_351_bizarre-encryption-scheme.png)              | 0 / 1       |
 | 564        | Chester Mix                   | [Chester Mix](rendered/full/onr_v1_352_chester-mix.png)                                        | 0 / 3       |
 | 565        | Chimera                       | [Chimäre](rendered/full/onr_v1_353_chimera.png)                                                | 2 / 3       |
+| 566        | Crybaby                       | [Heulsuse](rendered/full/onr_v1_354_crybaby.png)                                               | 1 / 2       |
+| 567        | Crystal Palace Station Grid   | [Stationsnetz Crystal Palace](rendered/full/onr_v1_355_crystal-palace-station-grid.png)        | 5 / 5       |
+| 568        | Dedicated Response Team       | [Eingreifteam](rendered/full/onr_v1_356_dedicated-response-team.png)                           | 1 / 2       |
+| 569        | Dieter Esslin                 | [Dieter Esslin](rendered/full/onr_v1_357_dieter-esslin.png)                                    | 0 / 3       |
+| 570        | Dr. Dreff                     | [Dr. Dreff](rendered/full/onr_v1_358_dr-dreff.png)                                             | 0 / 3       |
 
-Die fünf neuen Illustrationen zeigen das Upgrade groß, scharf und mit klarer
+Die zehn neuen Illustrationen zeigen das Upgrade groß, scharf und mit klarer
 Silhouette. Erdferkel folgt der vom Nutzer bestätigten Stilprobe. Eigene
 Röhrenrechner-, Schloss-, Sysop- und Chimärenmotive setzen die übrigen Karten
 um. Die vollständigen [Bildprompts und Motivbindungen](../../../../docs/ui-designsets/originalset-upgrades/README.md)
@@ -154,7 +159,8 @@ Imagegen-Werkzeug. `artGeneration.sha256` bindet die tatsächlichen Bildbytes.
 `frameId: maintenance-window-upgrade-v1` wählt den vorhandenen silbernen
 Wartungsfenster-Rahmen: gebürstete Außenkante, Metallschienen, opakes helles
 Regelfeld und eigenes Trashgehäuse. Rezkosten und Trashkosten entsprechen den
-Originalkarten. Erdferkels vollständiger Text hat 28 px, die übrigen 31 px.
+Originalkarten. Erdferkels vollständiger Text hat 28 px, Stationsnetz Crystal Palace und
+Dr. Dreff 29,5 px, die übrigen 31 px.
 
 Die deutschen Namen und Regeln stehen in `text.localizations.de` ihrer
 CardSpecs und wortgleich im Tooltipkatalog. Bizarre Verschlüsselung folgt
@@ -162,8 +168,15 @@ der Errata statt dem alten Drucktext: nur im Neben-Datenfort installierbar,
 Agenda-Wertung erst am nächsten Runner-Zugbeginn, sofern die Agenda noch
 dort liegt. Diese direkte Wertung ist kein erneuter Zugriff oder Stehlen.
 Chester Mix reduziert Installationskosten, nicht Rezkosten. Chimäre trasht
-einen installierten Daemon des Runners. Die übrigen 21 Upgrades verwenden
+einen installierten Daemon des Runners. Die übrigen 16 Upgrades verwenden
 weiter ihre englischen Originalbilder.
+
+Die zweite Tranche umfasst Heulsuse, Stationsnetz Crystal Palace,
+Eingreifteam, Dieter Esslin und Dr. Dreff. Die Eigennamen bleiben erhalten;
+Crying-Counter entspricht weiterhin dem Oberflächenbegriff. Die
+vollständigen Regionsregeln und Dr. Dreffs korrigierter Auslöser samt
+Kosten, vorübergehender Begegnung, Trashzeitpunkt und Run-Limit stehen auf
+den Karten. Alle fünf Bildmotive sind groß und scharf im Silberrahmen gesetzt.
 
 ## Quellen und Renderprozess
 
@@ -171,7 +184,7 @@ weiter ihre englischen Originalbilder.
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
   `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
   direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 38 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+- `art/`: 43 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
@@ -202,16 +215,16 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 38 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 43 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 38 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
+`node scripts/check-card-asset-retention.mjs` prüft alle 43 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
 `node --import tsx --test scripts/lib/upgrade-card-renderer.test.mjs` prüft
-die fünf Upgrade-Fassungen, Originalkosten, Illustrationshashes und den
+die zehn Upgrade-Fassungen, Originalkosten, Illustrationshashes und den
 vollständigen Textsatz im Silberrahmen. Unterhalb der Mindestschriftgröße
 oder bei fehlenden gedruckten Werten bricht die Vollkartenproduktion ab.
 

@@ -98,6 +98,11 @@ describe("card image lookup", () => {
     [563, "onr_v1_351_bizarre-encryption-scheme"],
     [564, "onr_v1_352_chester-mix"],
     [565, "onr_v1_353_chimera"],
+    [566, "onr_v1_354_crybaby"],
+    [567, "onr_v1_355_crystal-palace-station-grid"],
+    [568, "onr_v1_356_dedicated-response-team"],
+    [569, "onr_v1_357_dieter-esslin"],
+    [570, "onr_v1_358_dr-dreff"],
   ] as const)(
     "resolves German upgrade %s to its complete silver face",
     async (id, printingId) => {

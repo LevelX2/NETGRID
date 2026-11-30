@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Dedicated Response Team, it does 3 meat damage. Ignore this effect unless Runner is tagged.",
+    localizations: {
+      de: {
+        title: "Eingreifteam",
+        rulesText:
+          "Wenn der Runner auf Eingreifteam zugreift und mindestens 1 Tag hat, verursache bei ihm 3 Fleischschaden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

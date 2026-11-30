@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "When Runner accesses Crybaby, give Runner a Crying counter. Each Crying counter reduces Runner's link by 2 during each trace attempt. Runner can remove a Crying counter by taking an action to pay [2].",
+    localizations: {
+      de: {
+        title: "Heulsuse",
+        rulesText:
+          "Wenn der Runner auf Heulsuse zugreift, gib ihm 1 Crying-Counter. Jeder Crying-Counter reduziert den Link des Runners bei jedem Trace-Versuch um 2.\n\nDer Runner kann für 1 Aktion und 2 Credits einen Crying-Counter entfernen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

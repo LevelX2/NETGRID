@@ -1,9 +1,9 @@
 # Deutsche Originalset-Upgrades
 
-Stand: 29.11.2026
+Stand: 30.11.2026
 
 Diese Quelle bindet die eigenen Bildmotive und vollständigen Prompts der
-ersten fünf deutschen Originalset-Upgrades. Alle fünf Illustrationen und
+ersten zehn deutschen Originalset-Upgrades. Alle zehn Illustrationen und
 Kartenbilder sind erzeugt und visuell geprüft. Deutsche Namen und Regeln
 führt jeweils `text.localizations.de` der CardSpec; englische Identität und
 Mechanik bleiben erhalten. Die [Kartenübersicht](../../../data/card-assets/localized/de/README.md)
@@ -31,6 +31,11 @@ der Ausschnitt berücksichtigt das Bildfenster 676 × 528 px.
 | 563        | onr_v1_351_bizarre-encryption-scheme     | Bizarre Encryption Scheme     | Bizarre Verschlüsselung          | 0 / 1       |
 | 564        | onr_v1_352_chester-mix                   | Chester Mix                   | Chester Mix                      | 0 / 3       |
 | 565        | onr_v1_353_chimera                       | Chimera                       | Chimäre                          | 2 / 3       |
+| 566        | onr_v1_354_crybaby                       | Crybaby                       | Heulsuse                         | 1 / 2       |
+| 567        | onr_v1_355_crystal-palace-station-grid   | Crystal Palace Station Grid   | Stationsnetz Crystal Palace      | 5 / 5       |
+| 568        | onr_v1_356_dedicated-response-team       | Dedicated Response Team       | Eingreifteam                     | 1 / 2       |
+| 569        | onr_v1_357_dieter-esslin                 | Dieter Esslin                 | Dieter Esslin                    | 0 / 3       |
+| 570        | onr_v1_358_dr-dreff                      | Dr. Dreff                     | Dr. Dreff                        | 0 / 3       |
 
 Die Texte sind gegen die jeweiligen Originalset-CardSpecs und die privat
 vorhandenen Originalkarten gelesen. Bizarre Verschlüsselung folgt der
@@ -41,12 +46,12 @@ zu Beginn des Runner-Zuges direkt in dessen Punktebereich über.
 Chimäre betrifft einen installierten Daemon des Runners. Chester Mix
 reduziert Installationskosten, nicht Rezkosten.
 
-Die fünf Titel kollidieren im geprüften aktuellen Katalog einschließlich
+Die zehn Titel kollidieren im geprüften aktuellen Katalog einschließlich
 deutscher CardSpec-Titel und der 33 lokalisierten Agenden nicht mit anderen
 Titeln. Chester Mix bleibt als Eigenname erhalten. Die Satzmessung im
 vorhandenen Silberrahmen erhält sämtliche Texte: Erdferkel 28 px,
-die übrigen Regeln 31 px; auch der lange Titel der Schnittstellenroutinen
-passt innerhalb der bestehenden Titelgrenzen. Die fünf vollständigen Kartenbilder sind auf Motiv, Ausschnitt, Typrahmen,
+Stationsnetz Crystal Palace und Dr. Dreff 29,5 px, die übrigen Regeln 31 px; auch der lange Titel der Schnittstellenroutinen
+passt innerhalb der bestehenden Titelgrenzen. Die zehn vollständigen Kartenbilder sind auf Motiv, Ausschnitt, Typrahmen,
 Textvollständigkeit und freie Zahlenfelder visuell geprüft.
 
 ## 349: Erdferkel
@@ -134,3 +139,68 @@ Violett mit scharfem weißblauem Licht am getroffenen Programm; der Sprung
 macht den Hinterhalt auch im kleinen Kartenausschnitt erkennbar.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_353_chimera.png) · [Verwendeter Imagegen-Prompt](prompts/chimaere-v1.md)
+
+## Zweite Tranche: 354–358
+
+Heulsuse übersetzt Crybaby in natürliches Deutsch. Der technische Markername
+Crying-Counter bleibt wie in der Oberfläche erhalten: jeder Counter senkt
+den Link bei jedem Trace-Versuch um zwei; Entfernen kostet eine Aktion und
+zwei Credits. Das Stationsnetz erhält Crystal Palace als Eigennamen und
+berechnet den zusätzlichen Credit für jede gebrochene Subroutine. Die
+Regionsregeln bleiben vollständig: sofortiger Rez bei Installation,
+Bezahlbarkeit und Ersetzen älterer Regionen. Eingreifteam verursacht drei
+Fleischschaden ausschließlich beim Zugriff eines getaggten Runners.
+Dieter Esslin verursacht beim Zugriff einen Netzwerkschaden.
+
+Dr. Dreff verwendet den korrigierten Auslöser aus der Errata: Passage des
+letzten ICE oder Run-Beginn ohne ICE. Das gewählte HQ-ICE wird weder
+installiert noch gerezzt; halbe, abgerundete Rezkosten bezahlen eine
+vorübergehende Begegnung. Erfolg setzt die Passage dieses ICE voraus, nach
+der Begegnung wird es getrasht. Das Limit gilt einmal pro Run auf dieses
+Datenfort. Die folgenden deutschen Texte erhalten diese Regelbedeutung.
+
+## 354: Heulsuse
+
+Wenn der Runner auf Heulsuse zugreift, gib ihm 1 Crying-Counter. Jeder Crying-Counter reduziert den Link des Runners bei jedem Trace-Versuch um 2.
+
+Der Runner kann für 1 Aktion und 2 Credits einen Crying-Counter entfernen.
+
+**Motiv:** Ein kompakter Störsender mit einer weiß keramischen, klagenden Maskenplatte steht groß im Vordergrund. Cyanfarbene Tränenspuren laufen zu den Antennen; ein Link-Strahl zerfällt in kantige rote Fragmente.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_354_crybaby.png) · [Verwendeter Imagegen-Prompt](prompts/heulsuse-v1.md)
+
+## 355: Stationsnetz Crystal Palace
+
+Bei Runs auf dieses Datenfort muss der Runner zusätzlich zu den normalen Kosten 1 Credit für jede Subroutine bezahlen, die er bricht.
+
+Rezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.
+
+**Motiv:** Ein massiver Stations-Netzknoten aus kantigem Kristallglas und Silber steht in Nahansicht. Wenige optische Leitungen verbinden ihn mit hintereinanderliegenden Schutzgittern; klare Facetten und kaltes Weiß-Cyan tragen das Motiv.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_355_crystal-palace-station-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stationsnetz-crystal-palace-v1.md)
+
+## 356: Eingreifteam
+
+Wenn der Runner auf Eingreifteam zugreift und mindestens 1 Tag hat, verursache bei ihm 3 Fleischschaden.
+
+**Motiv:** Eine Einsatzleiterin in dunkler Konzern-Schutzausrüstung reagiert auf ein orangefarbenes Signal ihres Handgelenkgeräts. Ein zweites Teammitglied steht dicht hinter ihr; beide Figuren bleiben groß und scharf erkennbar.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_356_dedicated-response-team.png) · [Verwendeter Imagegen-Prompt](prompts/eingreifteam-v1.md)
+
+## 357: Dieter Esslin
+
+Wenn der Runner auf Dieter Esslin zugreift, verursache bei ihm 1 Netzwerkschaden.
+
+**Motiv:** Ein kühl lächelnder Sysop mit kurz geschnittenem silbergrauem Haar und dunklem Technikmantel berührt einen großen Datenknoten. Von seinem Kontaktfinger läuft ein scharf begrenzter roter Impuls durch das blaue Netz.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_357_dieter-esslin.png) · [Verwendeter Imagegen-Prompt](prompts/dieter-esslin-v1.md)
+
+## 358: Dr. Dreff
+
+Wenn der Runner das letzte ICE dieses Datenforts passiert oder hier einen Run ohne ICE startet, darfst du ein ICE aus HQ wählen.
+
+Zahle seine halben Rezkosten, abgerundet: Der Runner muss ihm begegnen. Der Run ist erst erfolgreich, wenn er es passiert. Trashe das ICE nach der Begegnung. Nur einmal pro Run auf dieses Datenfort.
+
+**Motiv:** Dr. Dreff steht als eigenständige Wissenschaftlerfigur groß vor einem kompakten ICE-Projektor. Mit einem schwarzen Speicherbaustein in der Hand ruft er eine frei schwebende, scharfkantige ICE-Barriere hervor, deren äußere Segmente schon zerfallen.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_358_dr-dreff.png) · [Verwendeter Imagegen-Prompt](prompts/dr-dreff-v1.md)

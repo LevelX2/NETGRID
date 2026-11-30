@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-11-29
+Stand: 2026-11-30
 
 ## Current-State-Vertrag
 
@@ -48,29 +48,34 @@ Generierungs- und Renderkommandos.
 ## Originalset-Upgrades
 
 Das Originalset enthält 26 Upgrades, Collector-Nummern 349–374 und
-Definitions-IDs 561–586. Die ersten fünf, Collector-Nummern 349–353 und
-Definitions-IDs 561–565, besitzen eigene Illustrationen und vollständige
+Definitions-IDs 561–586. Die ersten zehn, Collector-Nummern 349–358 und
+Definitions-IDs 561–570, besitzen eigene Illustrationen und vollständige
 deutsche Kartenbilder im vorhandenen silbernen Wartungsfenster-Rahmen.
 Die Motive stehen auf ausdrücklichen Nutzerwunsch groß, scharf und klar im
 Vordergrund. Erdferkel übernimmt die bestätigte Stilprobe. Die
 [Motiv- und Promptquelle](../ui-designsets/originalset-upgrades/README.md)
-bindet alle fünf mit dem integrierten Imagegen-Werkzeug erzeugten Bilder.
+bindet alle zehn mit dem integrierten Imagegen-Werkzeug erzeugten Bilder.
 
 Deutsche Namen, vollständige Regeln, Typen und gedruckte Werte stammen aus
 den CardSpecs. Der deutsche Tooltipkatalog und das Bildmanifest enthalten
 identische Texte. Bizarre Verschlüsselung verwendet die Errata mit
 verzögerter direkter Wertung statt dem abweichenden alten Drucktext.
-Erdferkel verwendet 28 px, die übrigen vier Regeltexte 31 px.
+Die Texte verwenden 28 bis 31 px. Stationsnetz Crystal Palace und
+Dr. Dreff benötigen 29,5 px; sämtliche Regeln bleiben vollständig.
+Heulsuse erhält den Markerbegriff Crying-Counter aus der Oberfläche.
+Stationsnetz Crystal Palace enthält alle Regionsregeln. Dr. Dreff verwendet
+den Errata-Auslöser und erzwingt die einmalige vorübergehende HQ-ICE-Begegnung
+für halbe, abgerundete Rezkosten; das ICE wird nicht installiert oder gerezzt.
 Der [Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt die
 Kartenbilder und Originalkosten.
 
-`cards.de.json` bindet insgesamt 38 Karten: alle 33 Agenden und fünf von
+`cards.de.json` bindet insgesamt 43 Karten: alle 33 Agenden und zehn von
 26 Upgrades. Seine Typ- und Umfangsangaben unterscheiden verfügbare und
 lokalisierte Karten. `scripts/generate-localized-card-skin-data.mjs` erhält
 die vorhandenen Illustrationsbindungen und aktualisiert die Anzeige aus
 den kanonischen Autorenquellen. Weitere Upgrades benötigen ihre eigene
 Illustration und vollständige deutsche CardSpec-Fassung, bevor ihre
-Bildbindung hinzukommt. Die übrigen 21 Upgrades zeigen weiterhin Englisch.
+Bildbindung hinzukommt. Die übrigen 16 Upgrades zeigen weiterhin Englisch.
 
 Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
 Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren
