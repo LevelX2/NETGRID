@@ -2552,6 +2552,234 @@ test("Ein gefüllter Vorrat erreicht kontrollierte Inhaltsübernahme mit aktuell
   );
 });
 
+function extendSkeleton(store: StudioStore, count: number): string[] {
+  return store.transaction(() => {
+    const project = store.projects.getProject(store.workflow()!.projectId);
+    const skeleton = store.projects.getArtifactRevision(
+      project.artifactHeads["set-skeleton"]!,
+    );
+    const content = structuredClone(skeleton.content);
+    if (content.kind !== "set_skeleton") throw new Error("Expected skeleton");
+    const newSlots = Array.from({ length: count }, (_, index) => ({
+      ...content.slots[0]!,
+      id: `s${content.slots.length + index + 1}`,
+      function: `Neue einfache Funktion ${index + 1}`,
+    }));
+    content.slots.push(...newSlots);
+    const revised = store.projects.proposeArtifact(project.id, {
+      expectedSetRevision: project.setRevision,
+      predecessorRevisionId: skeleton.id,
+      content,
+      author: {
+        taskId: "skeleton-extension-author",
+        roleId: "coordinator",
+        sessionId: randomUUID(),
+        inputHash: hash("skeleton-extension-author"),
+      },
+    });
+    store.projects.applyDesignDecisions(project.id, project.setRevision, [
+      {
+        kind: "design_revision_commit",
+        revisionId: revised.id,
+        revisionHash: revised.hash,
+        authorInputHash: revised.author.inputHash,
+        reviewer: {
+          taskId: "skeleton-extension-reviewer",
+          roleId: "review-acceptance",
+          sessionId: randomUUID(),
+          inputHash: hash("skeleton-extension-reviewer"),
+        },
+        decision: "commit",
+        reason:
+          "Zusätzliche Slots unabhängig gegen den Ausbauauftrag angenommen.",
+      },
+    ]);
+    return newSlots.map((slot) => `card:${slot.id}`);
+  });
+}
+
+test("Ein abgeschlossener Vorrat blockiert nach Gerüstausbau keine unabhängig angenommene normale Folgerunde", (t) => {
+  const { store } = fixture(t, 12);
+  prepareApprovedReserve(store);
+  for (
+    let i = 0;
+    i < 150 && store.snapshot().setProject!.status !== "design_ready";
+    i++
+  ) {
+    store.advanceProject();
+    const selected = store.claim({ fixture: "complete-old-reserve" });
+    if (selected) finish(store, selected);
+    assert.notEqual(store.snapshot().setProject!.status, "attention");
+  }
+  assert.equal(store.snapshot().setProject!.status, "design_ready");
+  assert.equal(store.snapshot().setProject!.counts.cards, 12);
+  const original = structuredClone(store.workflow()!.workReserve!);
+  assert.equal(original.dispatches.length, original.program!.packages.length);
+  const targets = extendSkeleton(store, 5);
+  assert.throws(
+    () => store.validateReserveSource(store.workflow()!, original.program!),
+    errorCode("PROJECT_RESERVE_SOURCE_DRIFT"),
+  );
+  store.transaction((state) => {
+    const workflow = store.workflow()!;
+    workflow.status = "active";
+    workflow.reason = null;
+    workflow.targetSlots = 17;
+    workflow.slotRange = { min: 17, max: 17 };
+    store.newProjectRound(state, workflow, "planning");
+    store.enqueue(state, {
+      roleId: "coordinator",
+      cardId: null,
+      objective: "Plane ausschließlich die fünf zusätzlich beauftragten Slots.",
+      workflow: store.workflowTask(workflow, "planning"),
+    });
+    store.saveWorkflow(workflow);
+  });
+  const planning = claim(store);
+  assert.equal(planning.task.workflow!.kind, "planning");
+  const tasks = targets.flatMap((target, index) => {
+    const key = `extension-${index}`;
+    return [
+      {
+        key,
+        roleId: designerRoles[index % designerRoles.length]!,
+        targetIds: [target],
+        kind: "theory",
+        objective:
+          "Entwirf die zusätzlich beauftragte einfache Funktionskarte.",
+        acceptanceCriteria: ["Vollständige DE/EN-Fassung mit Zahlenheadern."],
+        dependsOn: [],
+      },
+      ...cardReviewRoles.map((roleId) => ({
+        key: `${key}-${roleId}`,
+        roleId,
+        targetIds: [target],
+        kind: "theory",
+        objective: "Prüfe die zusätzliche Kartenfassung unabhängig.",
+        acceptanceCriteria: ["Aktuelle gebundene Fassung fachlich prüfen."],
+        dependsOn: [key],
+      })),
+    ];
+  });
+  tasks.push({
+    key: "extension-set-review",
+    roleId: "set-reviewer",
+    targetIds: [],
+    kind: "theory",
+    objective: "Prüfe den vollständigen um fünf Karten erweiterten Setbestand.",
+    acceptanceCriteria: [
+      "Aktuellen Gesamtbestand und neue Interaktionen prüfen.",
+    ],
+    dependsOn: targets.map((_, index) => `extension-${index}`),
+  });
+  finish(store, planning, {
+    result: result({
+      kind: "work_plan",
+      plan: { binding: planning.input.project!.planning.binding, tasks },
+    }),
+    usage,
+  });
+  completeRound(store);
+  assert.ok(store.workflow()!.acceptedPlan);
+  store.advanceProject();
+  assert.equal(store.workflow()!.action, "work");
+  assert.equal(store.snapshot().tasks.length, 21);
+  store.advanceProject();
+  assert.equal(store.workflow()!.status, "active");
+  assert.equal(store.snapshot().run!.status, "running");
+  let globalCards = 0;
+  for (let i = 0; i < 100 && store.snapshot().run!.status === "running"; i++) {
+    store.advanceProject();
+    const selected = store.claim({ fixture: "normal-extension-work" });
+    if (!selected) {
+      assert.equal(store.snapshot().run!.status, "review_ready");
+      break;
+    }
+    assert.equal(selected.task.workflow?.reservePackageKey, undefined);
+    if (selected.task.roleId === "set-reviewer") {
+      const project = selected.input.project!;
+      globalCards = [...project.artifacts, ...project.proposals].filter(
+        (revision) => revision.content.kind === "card",
+      ).length;
+    }
+    finish(store, selected);
+  }
+  assert.equal(store.snapshot().run!.status, "review_ready");
+  store.advanceProject();
+  assert.equal(store.snapshot().setProject!.status, "design_ready");
+  assert.equal(store.snapshot().setProject!.counts.cards, 17);
+  assert.equal(globalCards, 17);
+  assert.deepEqual(store.workflow()!.workReserve, original);
+});
+
+for (const stage of ["in_flight", "reviewed"] as const)
+  test(`Ein vollständig vergebener Vorrat erhält nach Gerüstausbau seine Paket- und Gesamtprüfgrenzen: ${stage}`, (t) => {
+    const { store } = fixture(t, 12);
+    prepareApprovedReserve(store);
+    store.advanceProject();
+    const runId = store.workflow()!.runId;
+    let held: Claim | null = null;
+    for (let i = 0; i < 150; i++) {
+      if (
+        stage === "reviewed" &&
+        store
+          .snapshot()
+          .tasks.filter(
+            (task) =>
+              !["set-reviewer", "review-acceptance", "studio-quality"].includes(
+                task.roleId,
+              ),
+          )
+          .every((task) => task.status === "accepted")
+      )
+        break;
+      const selected = claim(store);
+      if (stage === "in_flight" && selected.task.workflow?.reservePackageKey) {
+        held = selected;
+        break;
+      }
+      assert.notEqual(selected.task.roleId, "set-reviewer");
+      finish(store, selected);
+    }
+    const original = structuredClone(store.workflow()!.workReserve!);
+    assert.equal(original.dispatches.length, original.program!.packages.length);
+    if (stage === "in_flight") assert.ok(held);
+    assert.equal(store.snapshot().setProject!.counts.cards, 0);
+    extendSkeleton(store, 5);
+    assert.throws(
+      () => store.validateReserveSource(store.workflow()!, original.program!),
+      errorCode("PROJECT_RESERVE_SOURCE_DRIFT"),
+    );
+    store.advanceProject();
+    assert.equal(store.workflow()!.status, "active");
+    assert.equal(store.workflow()!.runId, runId);
+    assert.equal(store.snapshot().run!.status, "running");
+    assert.deepEqual(store.workflow()!.workReserve, original);
+    if (held)
+      assert.equal(
+        store.snapshot().tasks.find((task) => task.id === held!.task.id)!
+          .status,
+        "running",
+      );
+    store.transaction((state) => {
+      const workflow = store.workflow()!;
+      const global = state.tasks.find(
+        (task) => task.runId === runId && task.roleId === "set-reviewer",
+      )!;
+      assert.equal(global.status, "queued");
+      assert.equal(
+        store.globalReviewReady(state, workflow, global),
+        stage === "reviewed",
+      );
+      assert.equal(
+        original.dispatches.every((dispatch) =>
+          store.reservePackageComplete(state, dispatch.taskIds),
+        ),
+        stage === "reviewed",
+      );
+    });
+  });
+
 test("Eine bereits laufende Gesamtprüfung behält ihren Input und der Vorrat startet erst nach ihrem kontrollierten Checkpoint", (t) => {
   const { store } = fixture(t, 24);
   prepareWork(store);
@@ -2604,55 +2832,58 @@ test("Eine bereits laufende Gesamtprüfung behält ihren Input und der Vorrat st
   assert.equal(store.snapshot().setProject!.counts.cards, 3);
 });
 
-test("Eine tatsächlich übernommene Slotänderung invalidiert den alten Vorrat ohne stille Neubindung", (t) => {
-  const { store } = fixture(t, 24);
-  prepareApprovedReserve(store);
-  const original = structuredClone(store.workflow()!.workReserve!);
-  store.transaction(() => {
-    const project = store.projects.getProject(store.workflow()!.projectId);
-    const skeleton = store.projects.getArtifactRevision(
-      project.artifactHeads["set-skeleton"]!,
-    );
-    const content = structuredClone(skeleton.content);
-    if (content.kind !== "set_skeleton") throw new Error("Expected skeleton");
-    content.slots[5]!.function += " Neue verbindliche Slotfunktion.";
-    const revised = store.projects.proposeArtifact(project.id, {
-      expectedSetRevision: project.setRevision,
-      predecessorRevisionId: skeleton.id,
-      content,
-      author: {
-        taskId: "new-slot-author",
-        roleId: "coordinator",
-        sessionId: randomUUID(),
-        inputHash: hash("new-slot-author"),
-      },
-    });
-    store.projects.applyDesignDecisions(project.id, project.setRevision, [
-      {
-        kind: "design_revision_commit",
-        revisionId: revised.id,
-        revisionHash: revised.hash,
-        authorInputHash: revised.author.inputHash,
-        reviewer: {
-          taskId: "new-slot-reviewer",
-          roleId: "review-acceptance",
+for (const partialDispatch of [false, true])
+  test(`Eine tatsächlich übernommene Slotänderung invalidiert einen noch offenen Vorrat ohne stille Neubindung: ${partialDispatch ? "teilweise vergeben" : "unvergeben"}`, (t) => {
+    const { store } = fixture(t, 24);
+    prepareApprovedReserve(store);
+    if (partialDispatch) store.advanceProject();
+    const original = structuredClone(store.workflow()!.workReserve!);
+    assert.equal(original.dispatches.length > 0, partialDispatch);
+    assert.ok(original.dispatches.length < original.program!.packages.length);
+    store.transaction(() => {
+      const project = store.projects.getProject(store.workflow()!.projectId);
+      const skeleton = store.projects.getArtifactRevision(
+        project.artifactHeads["set-skeleton"]!,
+      );
+      const content = structuredClone(skeleton.content);
+      if (content.kind !== "set_skeleton") throw new Error("Expected skeleton");
+      content.slots[5]!.function += " Neue verbindliche Slotfunktion.";
+      const revised = store.projects.proposeArtifact(project.id, {
+        expectedSetRevision: project.setRevision,
+        predecessorRevisionId: skeleton.id,
+        content,
+        author: {
+          taskId: "new-slot-author",
+          roleId: "coordinator",
           sessionId: randomUUID(),
-          inputHash: hash("new-slot-reviewer"),
+          inputHash: hash("new-slot-author"),
         },
-        decision: "commit",
-        reason: "Geänderte Slotfunktion unabhängig angenommen.",
-      },
-    ]);
+      });
+      store.projects.applyDesignDecisions(project.id, project.setRevision, [
+        {
+          kind: "design_revision_commit",
+          revisionId: revised.id,
+          revisionHash: revised.hash,
+          authorInputHash: revised.author.inputHash,
+          reviewer: {
+            taskId: "new-slot-reviewer",
+            roleId: "review-acceptance",
+            sessionId: randomUUID(),
+            inputHash: hash("new-slot-reviewer"),
+          },
+          decision: "commit",
+          reason: "Geänderte Slotfunktion unabhängig angenommen.",
+        },
+      ]);
+    });
+    store.advanceProject();
+    assert.equal(store.snapshot().setProject!.status, "attention");
+    assert.match(
+      store.snapshot().setProject!.reason!,
+      /PROJECT_RESERVE_SOURCE_DRIFT/,
+    );
+    assert.deepEqual(store.workflow()!.workReserve, original);
   });
-  store.advanceProject();
-  assert.equal(store.snapshot().setProject!.status, "attention");
-  assert.match(
-    store.snapshot().setProject!.reason!,
-    /PROJECT_RESERVE_SOURCE_DRIFT/,
-  );
-  assert.deepEqual(store.workflow()!.workReserve, original);
-  assert.equal(store.workflow()!.workReserve!.dispatches.length, 0);
-});
 
 type PayloadCase =
   | "planning"
