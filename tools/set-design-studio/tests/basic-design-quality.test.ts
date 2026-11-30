@@ -800,6 +800,64 @@ test("Controllerneustart pausiert den tatsächlich aktiven Kartenauftrag auch be
   );
 });
 
+test("Neue Grunddesignrunden warten auf den laufenden Block, nicht auf die gesamte Produktionswarteschlange", (t) => {
+  const { store } = fixture(t);
+  newSet(store, [
+    "Erste Karte",
+    "Freigegebener Nachfolger",
+    "Direkte Überarbeitung",
+    "Unberührte Karte",
+  ]);
+  drain(store);
+  const original = store.basicDesign()!;
+  const active = approveCard(store, 0);
+  const author = claim(store);
+  const queuedProduction = approveCard(store, 1);
+  const revisedCard = store.snapshot().basicDesignCards[2]!;
+  command(store, "start_basic_design", {
+    setId: original.set.id,
+    selection: { kind: "cards", targetIds: [revisedCard.targetId] },
+    directives: "Diese Karte im Grunddesign unmittelbar überarbeiten.",
+  });
+  const designOrder = store.basicDesign()!;
+  assert.equal(designOrder.status, "design_queued");
+  assert.equal(store.snapshot().run!.id, active.runId);
+  finish(store, author);
+  for (let count = 0; count < 10; count++) {
+    store.advanceProject();
+    if (
+      store
+        .snapshot()
+        .basicDesignOrders.find((order) => order.id === active.id)!.status ===
+      "elaborated"
+    )
+      break;
+    const task = claim(store);
+    assert.equal(task.input.basicDesign!.sessionId, active.id);
+    finish(store, task);
+  }
+  store.advanceProject();
+  assert.equal(
+    store.basicDesignForRun(store.snapshot().run!.id)!.id,
+    designOrder.id,
+  );
+  assert.equal(
+    store
+      .snapshot()
+      .basicDesignOrders.find((order) => order.id === queuedProduction.id)!
+      .status,
+    "queued",
+  );
+  drain(store);
+  assert.equal(store.basicDesign()!.status, "awaiting_approval");
+  store.advanceProject();
+  assert.equal(
+    store.basicDesignForRun(store.snapshot().run!.id)!.id,
+    queuedProduction.id,
+  );
+  assert.equal(store.snapshot().basicDesignCards[2]!.approval, null);
+});
+
 test("Rückgabe einer vorgemerkten Karte ins Grunddesign entzieht nur ihre Freigabe und entfernt sie aus der Warteschlange", (t) => {
   const { store } = fixture(t);
   newSet(store, ["Upgrade", "Kontakt", "Werkzeug"]);
