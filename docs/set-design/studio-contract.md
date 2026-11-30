@@ -32,6 +32,12 @@ wie daraus Name und Regelwirkung entstehen. Zwei bis vier konkrete Sätze
 genügen. Eigene Motivideen werden als solche beschrieben; sie behaupten
 keine belegte historische Setgeschichte. Die Herleitung steht bei der
 geöffneten Planungskarte und ist Teil des vorgelegten Entwurfs.
+Bei jeder inhaltlichen Überarbeitung werden deutscher und englischer Arbeitsname
+und Namensherleitung erneut gegen die aktuelle Wirkung geprüft. Ein früherer
+Name bindet das neue Design nicht. Passt er weiterhin, erklärt die Herleitung
+den Zusammenhang mit der neuen Fassung; andernfalls werden Name und Herleitung
+zusammen angepasst. Diese Prüfung gehört zu den laufenden Designperspektiven
+und ihrer Zusammenführung und erzeugt keine zusätzliche Abnahmerunde.
 Endgültige DE/EN-Texte, Namensabnahme, Illustrationen und Implementierung sind
 hier keine Voraussetzung. Es gibt in dieser Phase keine automatische Kette
 aus Regel-, Namens-, Balance- und Metaabnahmen.
