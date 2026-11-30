@@ -610,7 +610,10 @@ geben bei Änderungen weiterhin `sessionId` und den aktuellen `draftHash` an.
 `iterate_basic_design` und `start_basic_design` speichern unabhängige Runden
 bei belegtem Arbeitsblock als `design_queued`. Die Karten bleiben im Grunddesign,
 ihre Direktiven gehen nicht verloren und die nächste Runde startet anschließend
-automatisch. `select_basic_design` wechselt nur den Sichtkontext. Eine
+automatisch. Vorgemerkte Grunddesignrunden beginnen am nächsten abgeschlossenen
+Kartenblock vor weiteren vorgemerkten Umsetzungen. Eine Pause gibt den Block
+erst frei, wenn auch bereits laufende Worker beendet sind. `select_basic_design`
+wechselt nur den Sichtkontext. Eine
 Bearbeitung tatsächlich laufender Kartenziele wird mit
 `BASIC_DESIGN_CARD_BUSY` konkret abgewiesen; keine Git-Sperre ist beteiligt.
 
