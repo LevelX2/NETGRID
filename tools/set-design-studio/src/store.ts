@@ -2,6 +2,22 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { mkdirSync } from "node:fs";
+import {
+  basicDesignRoles,
+  basicBody,
+  basicSketches,
+  basicDraft,
+  basicProtocol,
+  basicRoleFocus,
+  assertBasicApproval,
+  elaboratedCards,
+  BASIC_DESIGN_DIRECTION,
+  type BasicDesignSession,
+  type BasicDesignState,
+  type BasicTarget,
+  type BasicSelection,
+  type BasicTask,
+} from "./basic-design.ts";
 import path from "node:path";
 import type {
   Card,
@@ -378,11 +394,11 @@ export class StudioStore {
           // Current card/rule hashes decide whether it still covers the work;
           // reloading process instructions does not erase that completed work.
           !(
-            task.workflow &&
+            (task.workflow || task.basicDesign) &&
             task.result &&
             ["submitted", "accepted"].includes(task.status)
           ) &&
-          !(task.workflow && task.status === "queued") &&
+          !((task.workflow || task.basicDesign) && task.status === "queued") &&
           !(
             task.workflow &&
             task.roleId === "review-acceptance" &&
@@ -425,6 +441,20 @@ export class StudioStore {
         state.run.status = "paused";
         state.run.reason =
           "Nach Unterbrechung pausiert; gespeicherten Stand prüfen und fortsetzen.";
+      }
+      const basicData = this.basicDesignState();
+      const basicSession = basicData.sessions.find(
+        (entry) => entry.id === basicData.currentId,
+      );
+      if (
+        basicSession &&
+        basicSession.runId === state.run?.id &&
+        ["designing", "elaborating"].includes(basicSession.status)
+      ) {
+        basicSession.status = "paused";
+        basicSession.reason =
+          "Controller neu geladen; Basisdesign ausdrücklich fortsetzen. Bisherige Entwürfe und Freigaben bleiben gebunden.";
+        this.writeMeta("basic-design", basicData);
       }
       if (
         state.run?.status === "review_ready" &&
@@ -489,6 +519,744 @@ export class StudioStore {
   }
   saveWorkflow(workflow: ProjectWorkflow): void {
     this.writeMeta("set-project-workflow", workflow);
+  }
+  basicDesignState(): BasicDesignState {
+    return (
+      this.readMeta<BasicDesignState>("basic-design") ?? {
+        currentId: null,
+        sessions: [],
+      }
+    );
+  }
+  basicDesign(): BasicDesignSession | null {
+    const data = this.basicDesignState();
+    return (
+      data.sessions.find((session) => session.id === data.currentId) ?? null
+    );
+  }
+  basicTargets(setId?: string): {
+    set: BasicDesignSession["set"];
+    targets: BasicTarget[];
+  } {
+    const workflow = this.workflow();
+    const data = this.basicDesignState();
+    const known = data.sessions.filter((session) => session.set.id === setId);
+    if (setId && known[0]?.set.kind === "new") {
+      const targets = new Map<string, BasicTarget>();
+      for (const session of known) {
+        for (const target of session.scope.targets)
+          if (!targets.has(target.id)) targets.set(target.id, target);
+        for (const sketch of session.latestDraft?.cards ?? []) {
+          const elaboration = session.elaborations
+            .filter((entry) => entry.draftHash === session.latestDraft!.hash)
+            .flatMap((entry) => entry.cards)
+            .find(
+              (card) =>
+                card.kind === "card" &&
+                `card:${card.slotId}` === sketch.targetId,
+            );
+          const seed = JSON.stringify({
+            sketch,
+            elaboration: elaboration ?? null,
+          });
+          targets.set(sketch.targetId, {
+            id: sketch.targetId,
+            title:
+              elaboration?.kind === "card"
+                ? elaboration.texts.de.title
+                : sketch.workingTitle,
+            side: sketch.side,
+            cardType: sketch.cardType,
+            seed,
+            sourceHash: hash(seed),
+          });
+        }
+      }
+      return { set: known[0].set, targets: [...targets.values()] };
+    }
+    ensure(
+      workflow && (!setId || workflow.projectId === setId),
+      "BASIC_DESIGN_SET_UNKNOWN",
+      "Das gewählte Set ist nicht vorhanden.",
+      404,
+    );
+    const project = this.projects.getProject(workflow.projectId);
+    const heads = this.projectHeads(workflow);
+    const skeleton = heads.find(
+      (head) => head.content.kind === "set_skeleton",
+    )?.content;
+    ensure(
+      skeleton?.kind === "set_skeleton",
+      "BASIC_DESIGN_EMPTY_SELECTION",
+      "Für diesen Setauftrag fehlt ein aktives Kartengerüst.",
+      422,
+    );
+    const targets = skeleton.slots
+      .filter((slot) => slot.state === "active")
+      .map((slot): BasicTarget => {
+        const card = heads.find(
+          (head) => head.artifactId === `card:${slot.id}`,
+        );
+        return {
+          id: `card:${slot.id}`,
+          title:
+            card?.content.kind === "card"
+              ? card.content.texts.de.title
+              : slot.id,
+          side: slot.side,
+          cardType: slot.cardType,
+          seed: JSON.stringify({ slot, card: card?.content ?? null }),
+          sourceHash: hash(
+            JSON.stringify({ slot, cardHash: card?.hash ?? null }),
+          ),
+        };
+      });
+    const canonicalSeeds = new Map(
+      targets.map((target) => [target.id, target.seed]),
+    );
+    for (const prior of data.sessions.filter(
+      (session) => session.set.id === project.id,
+    ))
+      for (const sketch of prior.latestDraft?.cards ?? []) {
+        const target = targets.find((entry) => entry.id === sketch.targetId);
+        if (!target) continue;
+        const elaboration = prior.elaborations
+          .filter((entry) => entry.draftHash === prior.latestDraft!.hash)
+          .flatMap((entry) => entry.cards)
+          .find(
+            (card) =>
+              card.kind === "card" && `card:${card.slotId}` === sketch.targetId,
+          );
+        const seed = JSON.stringify({
+          canonical: canonicalSeeds.get(target.id),
+          sketch,
+          elaboration: elaboration ?? null,
+        });
+        Object.assign(target, {
+          title:
+            elaboration?.kind === "card"
+              ? elaboration.texts.de.title
+              : sketch.workingTitle,
+          seed,
+          sourceHash: hash(seed),
+        });
+      }
+    return {
+      set: {
+        kind: "existing",
+        id: project.id,
+        title: project.title.de,
+        brief: `${project.goal}\n${this.bundle.setBrief.body}`,
+      },
+      targets,
+    };
+  }
+  invalidateBasicApprovals(
+    data: BasicDesignState,
+    session: BasicDesignSession,
+  ): void {
+    const selected = new Set(session.scope.targetIds);
+    for (const prior of data.sessions)
+      if (prior.set.id === session.set.id && prior.approval)
+        prior.approval.activeTargetIds = prior.approval.activeTargetIds.filter(
+          (id) => !selected.has(id),
+        );
+  }
+  basicRun(
+    state: State,
+    session: BasicDesignSession,
+    phase: "designing" | "elaborating",
+  ): void {
+    if (state.run) {
+      state.previousRuns ??= [];
+      state.previousRuns.push(structuredClone(state.run));
+    }
+    session.runId = randomUUID();
+    session.status = phase;
+    session.reason = null;
+    state.run = {
+      id: session.runId,
+      name: `${session.set.title} · ${phase === "designing" ? "Basisdesign" : "Ausarbeitung"}`,
+      status: "running",
+      createdAt: this.iso(),
+      startedAt: this.iso(),
+      activeMs: 0,
+      limits: {
+        concurrency: 3,
+        maxTasks: 100,
+        maxMinutes: null,
+        tokenBudget: null,
+      },
+      usage: { input: 0, cached: 0, output: 0 },
+      reason: null,
+    };
+    state.chargedAt = this.now();
+  }
+  basicTask(
+    state: State,
+    session: BasicDesignSession,
+    kind: BasicTask["kind"],
+    roleId: string,
+    targetIds: string[],
+    dependsOn: string[] = [],
+  ): Task {
+    const binding: BasicTask = {
+      sessionId: session.id,
+      iteration: session.iteration,
+      kind,
+      targetIds,
+      draftHash:
+        kind === "elaboration" || kind === "specialist"
+          ? session.latestDraft!.hash
+          : null,
+    };
+    const task = this.enqueue(state, {
+      roleId,
+      cardId: null,
+      objective: basicProtocol(binding),
+      dependsOn,
+    });
+    task.basicDesign = binding;
+    return task;
+  }
+  basicIteration(
+    state: State,
+    session: BasicDesignSession,
+    directives: string,
+  ): void {
+    session.iteration++;
+    session.directives = directives;
+    session.approval = null;
+    session.returnToBasic = null;
+    this.basicRun(state, session, "designing");
+    const designers = basicDesignRoles.map((role) =>
+      this.basicTask(
+        state,
+        session,
+        "perspective",
+        role,
+        session.scope.targetIds,
+      ),
+    );
+    const coordinator = this.basicTask(
+      state,
+      session,
+      "integration",
+      "coordinator",
+      session.scope.targetIds,
+      designers.map((task) => task.id),
+    );
+    session.iterations.push({
+      number: session.iteration,
+      directives,
+      taskIds: [...designers.map((task) => task.id), coordinator.id],
+      perspectives: [],
+      draft: null,
+      decision: null,
+    });
+    this.event(
+      "basic_design.iteration_started",
+      null,
+      `${session.set.title}: Iteration ${session.iteration}, ${session.scope.targetIds.length} fixierte Kartenziele. ${directives}`,
+    );
+  }
+  basicControl(
+    state: State,
+    command: string,
+    p: Record<string, unknown>,
+  ): void {
+    const data = this.basicDesignState();
+    const current = data.sessions.find(
+      (session) => session.id === data.currentId,
+    );
+    ensure(
+      !state.tasks.some(
+        (task) => task.runId === state.run?.id && task.status === "running",
+      ) || ["pause", "cancel"].includes(command),
+      "BASIC_DESIGN_BUSY",
+      "Aktive Aufträge zuerst bis zum Ergebnis auslaufen lassen.",
+      409,
+    );
+    if (command === "start_basic_design") {
+      ensure(
+        !state.run || state.run.status !== "running",
+        "BASIC_DESIGN_BUSY",
+        "Vor einem neuen Basisdesign den laufenden Arbeitsblock pausieren.",
+        409,
+      );
+      let set: BasicDesignSession["set"],
+        targets: BasicTarget[],
+        selector: BasicSelection;
+      if (p.newSet) {
+        ensure(
+          !p.selection &&
+            !p.setId &&
+            typeof p.newSet === "object" &&
+            !Array.isArray(p.newSet),
+          "INVALID_INPUT",
+          "Neues Set oder bestehende Auswahl eindeutig angeben.",
+          422,
+        );
+        const value = p.newSet as Record<string, unknown>;
+        const setId = `basic-set-${randomUUID()}`;
+        set = {
+          kind: "new",
+          id: setId,
+          title: textValue(value.title, "Setname", 160),
+          brief: textValue(value.brief, "Setbrief", 30000),
+        };
+        ensure(
+          Array.isArray(value.seeds) &&
+            value.seeds.length > 0 &&
+            value.seeds.length <= 80,
+          "BASIC_DESIGN_EMPTY_SELECTION",
+          "Mindestens eine und höchstens 80 Arbeitsideen angeben.",
+          422,
+        );
+        targets = value.seeds.map((seed, index) => ({
+          id: `card:${setId}-${index + 1}`,
+          title: `Arbeitsidee ${index + 1}`,
+          side: null,
+          cardType: null,
+          seed: textValue(seed, "Arbeitsidee", 6000),
+          sourceHash: null,
+        }));
+        selector = { kind: "seeds" };
+      } else {
+        const catalog = this.basicTargets(
+          p.setId === undefined ? undefined : textValue(p.setId, "Set-ID", 160),
+        );
+        set = catalog.set;
+        ensure(
+          p.selection &&
+            typeof p.selection === "object" &&
+            !Array.isArray(p.selection),
+          "BASIC_DESIGN_EMPTY_SELECTION",
+          "Kartenauswahl fehlt.",
+          422,
+        );
+        const value = p.selection as Record<string, unknown>;
+        if (value.kind === "cards") {
+          ensure(
+            Array.isArray(value.targetIds) &&
+              value.targetIds.every((id) => typeof id === "string") &&
+              new Set(value.targetIds).size === value.targetIds.length,
+            "BASIC_DESIGN_EMPTY_SELECTION",
+            "Eindeutige Kartenziele angeben.",
+            422,
+          );
+          const ids = value.targetIds as string[];
+          ensure(
+            ids.every((id) =>
+              catalog.targets.some((target) => target.id === id),
+            ),
+            "BASIC_DESIGN_SCOPE_MISMATCH",
+            "Mindestens ein ausgewähltes Kartenziel existiert nicht im gewählten Set.",
+            422,
+          );
+          selector = { kind: "cards", targetIds: [...ids] };
+          targets = ids.map(
+            (id) => catalog.targets.find((target) => target.id === id)!,
+          );
+        } else if (value.kind === "type") {
+          const cardType = textValue(value.cardType, "Kartentyp", 80);
+          selector = { kind: "type", cardType };
+          targets = catalog.targets.filter(
+            (target) => target.cardType === cardType,
+          );
+        } else {
+          ensure(
+            value.kind === "all",
+            "INVALID_INPUT",
+            "Unbekannte Kartenauswahl.",
+            422,
+          );
+          selector = { kind: "all" };
+          targets = catalog.targets;
+        }
+      }
+      ensure(
+        targets.length > 0,
+        "BASIC_DESIGN_EMPTY_SELECTION",
+        "Die Auswahl enthält keine Karten.",
+        422,
+      );
+      ensure(
+        p.directives === undefined ||
+          (typeof p.directives === "string" && p.directives.length <= 12000),
+        "INVALID_INPUT",
+        "Optionale Designanweisungen müssen Text mit höchstens 12000 Zeichen sein.",
+        422,
+      );
+      const directives =
+        typeof p.directives === "string" ? p.directives.trim() : "";
+      const workflow = this.workflow();
+      if (
+        workflow &&
+        !["cancelled", "design_ready"].includes(workflow.status)
+      ) {
+        workflow.status = "paused";
+        workflow.reason =
+          "Bisheriger Arbeitsblock für den ausdrücklich beauftragten Basisdesignzyklus ausgesetzt; bisherige Karten und Nachweise bleiben erhalten.";
+        this.saveWorkflow(workflow);
+      }
+      const session: BasicDesignSession = {
+        id: randomUUID(),
+        runId: "",
+        set,
+        scope: {
+          selector,
+          targets: structuredClone(targets),
+          targetIds: targets.map((target) => target.id),
+        },
+        status: "designing",
+        directives,
+        iteration: 0,
+        latestDraft: null,
+        iterations: [],
+        approval: null,
+        approvalHistory: [],
+        reason: null,
+        elaborations: [],
+        specialistReports: [],
+        returnToBasic: null,
+      };
+      this.invalidateBasicApprovals(data, session);
+      data.sessions.push(session);
+      data.currentId = session.id;
+      this.basicIteration(state, session, directives);
+    } else {
+      ensure(
+        current && state.run?.id === current.runId,
+        "BASIC_DESIGN_NOT_FOUND",
+        "Kein aktueller Basisdesignzyklus vorhanden.",
+        409,
+      );
+      if (["start", "pause", "cancel"].includes(command)) {
+        if (command === "start") {
+          ensure(
+            ["paused", "attention"].includes(current.status) &&
+              state.tasks.some(
+                (task) =>
+                  task.runId === current.runId && task.status === "queued",
+              ) &&
+              !state.tasks.some(
+                (task) =>
+                  task.runId === current.runId &&
+                  ["failed", "stale"].includes(task.status),
+              ),
+            "BASIC_DESIGN_BUSY",
+            "Offene Fehler zuerst ausdrücklich wiederholen; nur pausierte Arbeit fortsetzen.",
+            409,
+          );
+          current.status = state.tasks.some(
+            (task) =>
+              task.runId === current.runId &&
+              ["elaboration", "specialist"].includes(
+                task.basicDesign?.kind ?? "",
+              ),
+          )
+            ? "elaborating"
+            : "designing";
+          for (const task of state.tasks.filter(
+            (task) => task.runId === current.runId && task.status === "queued",
+          )) {
+            const role = state.roles.find((role) => role.id === task.roleId)!;
+            task.sourceRevision = state.sourceRevision;
+            task.roleRevision = role.revision;
+          }
+          state.run!.status = "running";
+          state.chargedAt = this.now();
+          current.reason = null;
+          state.run!.reason = null;
+        } else {
+          this.chargeTime(state);
+          state.run!.status = command === "cancel" ? "cancelled" : "paused";
+          current.status = "paused";
+          current.reason =
+            p.reason === undefined
+              ? "Basisdesign angehalten; Entwürfe und Ergebnisse bleiben erhalten."
+              : textValue(p.reason, "Pausengrund", 6000);
+          state.run!.reason = current.reason;
+          state.chargedAt = null;
+          if (command === "cancel")
+            for (const task of state.tasks.filter(
+              (task) =>
+                task.runId === current.runId &&
+                ["running", "queued"].includes(task.status),
+            )) {
+              task.status = "cancelled";
+              task.attemptToken = null;
+              task.leaseUntil = null;
+            }
+        }
+      } else {
+        ensure(
+          p.sessionId === current.id &&
+            current.latestDraft &&
+            p.draftHash === current.latestDraft.hash,
+          "BASIC_DESIGN_STALE_APPROVAL",
+          "Dieser Entwurf wurde inzwischen ersetzt. Aktuelle Fassung neu prüfen.",
+          409,
+        );
+        if (command === "iterate_basic_design") {
+          this.invalidateBasicApprovals(data, current);
+          this.basicIteration(
+            state,
+            current,
+            textValue(p.directives, "Überarbeitungsanweisungen", 12000),
+          );
+        } else {
+          ensure(
+            command === "approve_basic_design" &&
+              current.status === "awaiting_approval",
+            "BASIC_DESIGN_APPROVAL_REQUIRED",
+            "Nur ein zur menschlichen Prüfung vorgelegter Basisentwurf kann freigegeben werden.",
+            409,
+          );
+          ensure(
+            Array.isArray(p.targetIds) &&
+              p.targetIds.length === current.scope.targetIds.length &&
+              new Set(p.targetIds).size === current.scope.targetIds.length &&
+              current.scope.targetIds.every((id) =>
+                (p.targetIds as unknown[]).includes(id),
+              ),
+            "BASIC_DESIGN_STALE_APPROVAL",
+            "Freigabe muss genau die angezeigte fixierte Kartenmenge binden.",
+            409,
+          );
+          const approval = {
+            draftHash: current.latestDraft.hash,
+            targetIds: [...current.scope.targetIds],
+            activeTargetIds: [...current.scope.targetIds],
+            approvedAt: this.iso(),
+          };
+          current.approval = approval;
+          current.approvalHistory.push(structuredClone(approval));
+          this.basicRun(state, current, "elaborating");
+          for (
+            let offset = 0;
+            offset < current.scope.targetIds.length;
+            offset += 3
+          ) {
+            const targets = current.scope.targetIds.slice(offset, offset + 3);
+            const author = this.basicTask(
+              state,
+              current,
+              "elaboration",
+              "coordinator",
+              targets,
+            );
+            for (const role of ["rules-editor", "naming-editor"])
+              this.basicTask(state, current, "specialist", role, targets, [
+                author.id,
+              ]);
+          }
+          this.event(
+            "basic_design.human_approved",
+            null,
+            `Menschliche Freigabe des exakten Entwurfs ${approval.draftHash}: ${approval.targetIds.join(", ")}.`,
+          );
+        }
+      }
+    }
+    this.writeMeta("basic-design", data);
+  }
+  finishBasicDesign(
+    state: State,
+    task: Task,
+    result: WorkerOutput["result"],
+  ): void {
+    const binding = task.basicDesign!;
+    const data = this.basicDesignState();
+    const session = data.sessions.find((entry) => entry.id === data.currentId);
+    ensure(
+      session &&
+        session.id === binding.sessionId &&
+        session.runId === task.runId &&
+        session.iteration === binding.iteration &&
+        task.sessionId,
+      "BASIC_DESIGN_TASK_STALE",
+      "Ergebnis gehört nicht zur aktuellen gebundenen Basisdesigniteration.",
+      409,
+    );
+    const original = this.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=?")
+      .get(task.id, task.attempt) as { value: string } | undefined;
+    const input = original ? (JSON.parse(original.value) as AgentInput) : null;
+    ensure(
+      input?.basicDesign?.sessionId === session.id &&
+        input.basicDesign.iteration === session.iteration &&
+        input.task.inputHash === task.inputHash &&
+        input.basicDesign.stage === binding.kind,
+      "BASIC_DESIGN_TASK_STALE",
+      "Ursprünglicher Basisdesigninput oder seine Bindung fehlt.",
+      409,
+    );
+    const body = basicBody(result);
+    const iteration = session.iterations.at(-1)!;
+    const targets = session.scope.targets.filter((target) =>
+      binding.targetIds.includes(target.id),
+    );
+    if (binding.kind === "perspective" || binding.kind === "integration") {
+      ensure(
+        body.kind === `basic_design_${binding.kind}`,
+        "BASIC_DESIGN_OUTPUT_INVALID",
+        "Falsche Art des Basisdesignvorschlags.",
+        422,
+      );
+      const cards = basicSketches(body.cards, targets);
+      if (binding.kind === "perspective")
+        iteration.perspectives.push({
+          roleId: task.roleId,
+          taskId: task.id,
+          summary: textValue(body.summary, "Perspektivenbericht", 8000),
+          cards,
+        });
+      else {
+        const sessions = iteration.perspectives.map(
+          (entry) =>
+            state.tasks.find((task) => task.id === entry.taskId)?.sessionId,
+        );
+        ensure(
+          iteration.perspectives.length === 3 &&
+            new Set(iteration.perspectives.map((entry) => entry.roleId))
+              .size === 3 &&
+            sessions.every(Boolean) &&
+            new Set([...sessions, task.sessionId]).size === 4,
+          "BASIC_DESIGN_PERSPECTIVES_MISSING",
+          "Integration benötigt drei unabhängige Perspektiven und eine eigene Sitzung.",
+          409,
+        );
+        ensure(
+          body.next === "iterate" || body.next === "ready_for_human",
+          "BASIC_DESIGN_OUTPUT_INVALID",
+          "Integration muss nächste Iteration oder menschliche Prüfung benennen.",
+          422,
+        );
+        const draft = basicDraft(session.iteration, body.summary, cards);
+        if (body.next === "iterate") {
+          const directives = textValue(
+            body.directives,
+            "Konkrete nächste Designfrage",
+            12000,
+          );
+          ensure(
+            !session.latestDraft ||
+              JSON.stringify(session.latestDraft.cards) !==
+                JSON.stringify(cards),
+            "BASIC_DESIGN_NO_PROGRESS",
+            "Eine weitere automatische Iteration benötigt einen konkret veränderten Entwurf.",
+            409,
+          );
+          session.directives = directives;
+        }
+        iteration.draft = draft;
+        iteration.decision = body.next;
+        session.latestDraft = draft;
+      }
+    } else {
+      assertBasicApproval(session, binding.draftHash);
+      ensure(
+        body.approvedDraftHash === binding.draftHash &&
+          ["complete", "requires_basic_design"].includes(String(body.outcome)),
+        "BASIC_DESIGN_APPROVAL_REQUIRED",
+        "Ausarbeitung und Fachbericht müssen die menschlich freigegebene Entwurfsfassung binden.",
+        409,
+      );
+      const reason = textValue(body.reason, "Ausarbeitungsbegründung", 12000);
+      if (body.outcome === "requires_basic_design")
+        session.returnToBasic = [session.returnToBasic, reason]
+          .filter(Boolean)
+          .join("\n");
+      else if (binding.kind === "elaboration") {
+        ensure(
+          body.kind === "basic_design_elaboration",
+          "BASIC_DESIGN_OUTPUT_INVALID",
+          "Ausarbeitungsvorschlag fehlt.",
+          422,
+        );
+        session.elaborations.push({
+          taskId: task.id,
+          draftHash: binding.draftHash!,
+          cards: elaboratedCards(body, targets, session.latestDraft!),
+        });
+      }
+      if (binding.kind === "specialist") {
+        ensure(
+          body.kind === "basic_design_specialist",
+          "BASIC_DESIGN_OUTPUT_INVALID",
+          "Gebundener Fachbericht fehlt.",
+          422,
+        );
+        session.specialistReports.push({
+          taskId: task.id,
+          roleId: task.roleId,
+          draftHash: binding.draftHash!,
+          result: structuredClone(result),
+        });
+      }
+    }
+    this.writeMeta("basic-design", data);
+  }
+  advanceBasicDesign(): boolean {
+    return this.transaction((state) => {
+      const data = this.basicDesignState();
+      const session = data.sessions.find(
+        (entry) => entry.id === data.currentId,
+      );
+      if (
+        !session ||
+        state.run?.id !== session.runId ||
+        state.run.status !== "running"
+      )
+        return false;
+      const tasks = state.tasks.filter((task) => task.runId === session.runId);
+      if (tasks.some((task) => ["failed", "stale"].includes(task.status))) {
+        session.status = "attention";
+        session.reason = tasks
+          .filter((task) => task.error)
+          .map(
+            (task) =>
+              `${task.roleId}: ${task.error!.code}: ${task.error!.message}`,
+          )
+          .join("\n");
+        state.run.status = "attention";
+        state.run.reason = session.reason;
+      } else if (
+        session.returnToBasic &&
+        !tasks.some((task) => task.status === "running")
+      ) {
+        for (const task of tasks.filter((task) => task.status === "queued"))
+          task.status = "cancelled";
+        this.invalidateBasicApprovals(data, session);
+        this.basicIteration(state, session, session.returnToBasic);
+      } else if (
+        tasks.length &&
+        tasks.every((task) => task.status === "accepted")
+      ) {
+        this.chargeTime(state);
+        state.chargedAt = null;
+        state.run.status = "review_ready";
+        if (
+          session.status === "designing" &&
+          session.iterations.at(-1)!.decision === "iterate"
+        )
+          this.basicIteration(state, session, session.directives);
+        else {
+          session.status =
+            session.status === "designing" ? "awaiting_approval" : "elaborated";
+          session.reason =
+            session.status === "awaiting_approval"
+              ? "Konkreter Basisentwurf liegt zur menschlichen Freigabe vor. Ausarbeitung bleibt gesperrt."
+              : "Ausarbeitung und beauftragte Fachberichte liegen vor. Keine Engine-, Bild-, Spiel- oder Kartenpoolübernahme ausgeführt.";
+          state.run.reason = session.reason;
+          this.event("basic_design.checkpoint", null, session.reason);
+        }
+      } else return false;
+      this.writeMeta("basic-design", data);
+      return true;
+    });
   }
   semanticSourceRevision(): string {
     return hash(
@@ -1375,7 +2143,7 @@ export class StudioStore {
       // These are already delivered reports, not new executions on old inputs.
       // Validate the original stored report and its actual current subjects.
       this.storedResultEvidence(task, task.result);
-      validateResult(task.result);
+      validateResult(task.result, Boolean(task.basicDesign));
       this.projectSubmissionClaim(state, task, workflow, true);
       task.status = "accepted";
       task.acceptance = null;
@@ -2839,18 +3607,32 @@ export class StudioStore {
       skeleton?.kind === "set_skeleton"
         ? skeleton.slots.filter((slot) => slot.state === "active")
         : [];
-    const targetSlots: CardReferenceRequest["targetSlots"] = targetIds
-      .filter((id) => id.startsWith("card:"))
-      .map((id) => {
-        const slot = slots.find((slot) => `card:${slot.id}` === id);
-        ensure(
-          slot,
-          "REFERENCE_CARDS_SLOT_UNBOUND",
-          `Gedruckte Vergleichstypen benötigen einen gebundenen aktiven Slot: ${id}.`,
-          409,
-        );
-        return { id: slot.id, side: slot.side, cardType: slot.cardType };
-      });
+    const targetSlots: CardReferenceRequest["targetSlots"] = input.basicDesign
+      ? input.basicDesign.scope.targets
+          .filter((target) => input.basicDesign!.targetIds.includes(target.id))
+          .flatMap((target) =>
+            target.side && target.cardType
+              ? [
+                  {
+                    id: target.id.slice(5),
+                    side: target.side,
+                    cardType: target.cardType,
+                  },
+                ]
+              : [],
+          )
+      : targetIds
+          .filter((id) => id.startsWith("card:"))
+          .map((id) => {
+            const slot = slots.find((slot) => `card:${slot.id}` === id);
+            ensure(
+              slot,
+              "REFERENCE_CARDS_SLOT_UNBOUND",
+              `Gedruckte Vergleichstypen benötigen einen gebundenen aktiven Slot: ${id}.`,
+              409,
+            );
+            return { id: slot.id, side: slot.side, cardType: slot.cardType };
+          });
     const textSources: { label: string; text: string }[] = [];
     const append = (label: string, value: unknown): void => {
       if (typeof value === "string") {
@@ -2864,6 +3646,9 @@ export class StudioStore {
     append("task.objective", task.objective);
     append("task.feedback", input.feedback);
     append("setBrief.body", input.setBrief.body);
+    if (input.basicDesign)
+      for (const card of input.setOverview)
+        append(`setOverview:${card.id}`, card.body);
     for (const card of input.inspirationCards ?? [])
       append(`inspirationCards:${card.id}.body`, card.body);
     if (project) {
@@ -4051,6 +4836,9 @@ export class StudioStore {
   /** One durable transition in the existing owner transaction; no second loop.
    * Checkpoint reservation, next Run and Tasks either commit together or not at all. */
   advanceProject(): boolean {
+    const basic = this.basicDesign();
+    if (basic && basic.runId === this.readMeta<State>("state")?.run?.id)
+      return this.advanceBasicDesign();
     try {
       return this.transaction((state) => {
         const workflow = this.workflow();
@@ -4446,6 +5234,10 @@ export class StudioStore {
       .prepare("SELECT * FROM events ORDER BY id DESC LIMIT 200")
       .all() as StudioEvent[];
     return {
+      basicDesign: this.basicDesign(),
+      basicDesignHistory: this.basicDesignState().sessions.filter(
+        (session) => session.id !== this.basicDesignState().currentId,
+      ),
       setProject: this.projectSnapshot(),
       usageCoverage: this.usageCoverage(
         state.tasks.filter((task) => task.runId === state.run?.id),
@@ -4631,7 +5423,27 @@ export class StudioStore {
         "Befehlsdaten fehlen.",
       );
       const workflow = this.workflow();
-      if (input.command === "create_project") this.createProject(state, p);
+      const basic = this.basicDesign();
+      const basicOwnsRun = Boolean(basic && basic.runId === state.run?.id);
+      if (
+        [
+          "start_basic_design",
+          "iterate_basic_design",
+          "approve_basic_design",
+        ].includes(input.command) ||
+        (basicOwnsRun && ["start", "pause", "cancel"].includes(input.command))
+      )
+        this.basicControl(state, input.command, p);
+      else if (
+        basicOwnsRun &&
+        !["retry", "comment", "reconcile_usage"].includes(input.command)
+      )
+        throw new StudioError(
+          "BASIC_DESIGN_OWNS_WORKSPACE",
+          "Der Basisdesignzyklus besitzt diesen Arbeitsblock. Seine explizite Entwurfsfreigabe und Ausarbeitung verwenden die Basisdesignbefehle.",
+          409,
+        );
+      else if (input.command === "create_project") this.createProject(state, p);
       else if (
         [
           "start_project",
@@ -5554,7 +6366,11 @@ export class StudioStore {
         workflow.status !== "active"
       )
         return null;
-      const requiresSetReview = !workflow || workflow.runId !== state.run.id;
+      const basic = this.basicDesign();
+      const basicRun = basic?.runId === state.run.id;
+      if (basicRun && basic.returnToBasic) return null;
+      const requiresSetReview =
+        !basicRun && (!workflow || workflow.runId !== state.run.id);
       const tasks = state.tasks.filter(
         (t) =>
           t.runId === state.run!.id &&
@@ -5695,8 +6511,9 @@ export class StudioStore {
             ),
         );
       if (
-        !task ||
-        (workflow?.workReserve && this.taskDispatchPriority(task) > 1)
+        !basicRun &&
+        (!task ||
+          (workflow?.workReserve && this.taskDispatchPriority(task) > 1))
       ) {
         const reservedForReview = new Set(
           tasks
@@ -6060,6 +6877,76 @@ export class StudioStore {
                 ),
               },
       };
+      if (task.basicDesign) {
+        ensure(
+          basic &&
+            basic.id === task.basicDesign.sessionId &&
+            basic.iteration === task.basicDesign.iteration,
+          "BASIC_DESIGN_TASK_STALE",
+          "Basisdesignauftrag gehört nicht zur aktuellen Iteration.",
+          409,
+        );
+        if (["elaboration", "specialist"].includes(task.basicDesign.kind))
+          assertBasicApproval(basic, task.basicDesign.draftHash);
+        const previous =
+          basic.iterations.find(
+            (entry) => entry.number === task.basicDesign!.iteration - 1,
+          )?.draft ?? null;
+        input.basicDesign = {
+          sessionId: basic.id,
+          iteration: basic.iteration,
+          stage: task.basicDesign.kind,
+          set: basic.set,
+          scope: basic.scope,
+          targetIds: task.basicDesign.targetIds,
+          directives: basic.directives,
+          previousDraft: previous,
+          approvedDraft: ["elaboration", "specialist"].includes(
+            task.basicDesign.kind,
+          )
+            ? basic.latestDraft
+            : null,
+          elaborations:
+            task.basicDesign.kind === "specialist"
+              ? basic.elaborations.filter(
+                  (entry) =>
+                    entry.draftHash === task.basicDesign!.draftHash &&
+                    task.dependsOn.includes(entry.taskId),
+                )
+              : [],
+          protocol: basicProtocol(task.basicDesign),
+        };
+        input.instructions = `${input.basicDesign.protocol}\nDeine konkrete fachliche Rolle:\n${basicRoleFocus(task.roleId)}\nAllgemeine Designrichtung, soweit sie diesem konkreten Phasenauftrag nicht widerspricht:\n${this.designDefaults?.body ?? BASIC_DESIGN_DIRECTION}`;
+        input.framework = input.basicDesign.protocol;
+        input.setBrief = {
+          title: basic.set.title,
+          body: basic.set.brief,
+          hash: hash(basic.set.brief),
+          sourcePath: `basic-design:${basic.set.id}`,
+        };
+        input.setOverview = this.basicTargets(basic.set.id).targets.map(
+          (target) => ({
+            id: target.id,
+            title: target.title,
+            side: target.side ?? "offen",
+            group: basic.set.id,
+            body: target.seed,
+          }),
+        );
+        input.sourceContexts = [];
+        input.inspirationCards = state.cards.map(
+          ({ id, title, side, group, sourcePath, hash, body }) => ({
+            id,
+            title,
+            side,
+            group,
+            sourcePath,
+            hash,
+            body,
+          }),
+        );
+        input.feedback = basic.directives;
+      }
       try {
         Object.assign(input, this.referenceInput(task, input));
       } catch (error) {
@@ -6356,9 +7243,9 @@ export class StudioStore {
     });
   }
   finish(taskId: string, token: string, output: WorkerOutput): void {
-    validateResult(output.result);
     this.transaction((state) => {
       const task = this.findTask(state, taskId);
+      validateResult(output.result, Boolean(task.basicDesign));
       ensure(
         task.status === "running" && task.attemptToken === token,
         "STALE_ATTEMPT",
@@ -6408,6 +7295,7 @@ export class StudioStore {
       }
       const workflow = this.workflow();
       let projectClaim: AgentInput | undefined;
+      if (task.basicDesign) this.finishBasicDesign(state, task, output.result);
       if (task.workflow) {
         ensure(
           workflow?.runId === task.runId &&
@@ -6451,7 +7339,10 @@ export class StudioStore {
         output: (task.usage?.output ?? 0) + output.usage.output,
       };
       task.usageEvidence = { source: "sdk_turn", complete: true };
-      task.status = this.projectExpertReview(task) ? "accepted" : "submitted";
+      task.status =
+        task.basicDesign || this.projectExpertReview(task)
+          ? "accepted"
+          : "submitted";
       task.attemptToken = null;
       task.leaseUntil = null;
       task.updatedAt = this.iso();
@@ -6477,7 +7368,9 @@ export class StudioStore {
         this.event(
           "task.accepted",
           task.id,
-          `Unabhängige Fachprüfung direkt übernommen: ${output.result.verdict}. Befunde und Überarbeitungen bleiben maßgeblich.`,
+          task.basicDesign
+            ? `Basisdesignleistung gespeichert: ${output.result.verdict}. Keine menschliche Entwurfsfreigabe.`
+            : `Unabhängige Fachprüfung direkt übernommen: ${output.result.verdict}. Befunde und Überarbeitungen bleiben maßgeblich.`,
         );
     });
   }

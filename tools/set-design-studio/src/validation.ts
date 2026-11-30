@@ -1,6 +1,9 @@
 import { Ajv } from "ajv";
 import type { SubmissionRepair, WorkerResult } from "./contracts.ts";
-import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
+import {
+  MAX_PROPOSAL_BODY_CHARACTERS,
+  MAX_BASIC_DESIGN_BODY_CHARACTERS,
+} from "./contracts.ts";
 
 export class StudioError extends Error {
   code: string;
@@ -19,6 +22,8 @@ export function isRepairableSubmissionError(
     error instanceof StudioError &&
     new Set([
       "INVALID_AGENT_JSON",
+      "BASIC_DESIGN_OUTPUT_INVALID",
+      "BASIC_DESIGN_SCOPE_MISMATCH",
       "INVALID_WORKER_RESULT",
       "REVIEW_DECISION_HASH_MISMATCH",
       "PROJECT_PAYLOAD_INVALID",
@@ -170,11 +175,21 @@ export const resultSchema = {
   },
 };
 const validate = new Ajv({ allErrors: true }).compile(resultSchema);
-export function validateResult(value: unknown): WorkerResult {
+export const basicDesignResultSchema = structuredClone(resultSchema);
+basicDesignResultSchema.properties.proposal.anyOf[1]!.properties!.body.maxLength =
+  MAX_BASIC_DESIGN_BODY_CHARACTERS;
+const validateBasic = new Ajv({ allErrors: true }).compile(
+  basicDesignResultSchema,
+);
+export function validateResult(
+  value: unknown,
+  basicDesign = false,
+): WorkerResult {
+  const validator = basicDesign ? validateBasic : validate;
   ensure(
-    validate(value),
+    validator(value),
     "INVALID_WORKER_RESULT",
-    `Agentenergebnis verletzt den Vertrag: ${JSON.stringify(validate.errors)}`,
+    `Agentenergebnis verletzt den Vertrag: ${JSON.stringify(validator.errors)}`,
     422,
   );
   return value as WorkerResult;
