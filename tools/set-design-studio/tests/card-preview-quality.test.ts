@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
@@ -43,6 +43,36 @@ test("noch nicht gerenderter Stand und neue Proben werden ohne DB-Revision frisc
     cardPreviewCatalog(f.directory).records[0]!.title,
     "Neuer Satzstand",
   );
+});
+
+test("zusätzliche Karten erweitern 60 vorhandene Kartenproben ohne Verlust früherer Bildbindungen", (t) => {
+  const f = cardPreviewFixture(t);
+  const templates = [...f.manifest.records];
+  f.manifest.records = Array.from({ length: 61 }, (_, index) => {
+    const slot = `mw-r${String(index + 1).padStart(2, "0")}`;
+    const revision = randomUUID();
+    return templates.map((record) => ({
+      ...record,
+      id: `${slot}-${record.locale}`,
+      cardId: `card:${slot}`,
+      artifactRevisionId: revision,
+      file: `${slot}-${record.locale}-${record.artifactHash.slice(0, 12)}.png`,
+    }));
+  }).flat();
+  for (const record of f.manifest.records)
+    writeFileSync(path.join(f.directory, record.file), f.bytes);
+  f.writeManifest();
+  const catalog = cardPreviewCatalog(f.directory);
+  assert.equal(catalog.records.length, 122);
+  for (const id of ["mw-r01-de", "mw-r01-en", "mw-r61-de", "mw-r61-en"])
+    assert.deepEqual(
+      cardPreviewBytes(
+        f.directory,
+        id,
+        catalog.records.find((record) => record.id === id)!.sha256,
+      ),
+      f.bytes,
+    );
 });
 for (const [label, mutate] of [
   [

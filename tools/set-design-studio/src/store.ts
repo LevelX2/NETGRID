@@ -839,7 +839,10 @@ export class StudioStore {
       session.set.id,
       session.scope.targetIds,
     );
-    if (state.run?.status !== "running" || state.run.id === session.runId) {
+    const activeWork =
+      state.run?.status === "running" ||
+      state.tasks.some((task) => task.status === "running");
+    if (!activeWork || state.run?.id === session.runId) {
       this.basicIteration(state, session, directives, data);
       return;
     }
@@ -1429,7 +1432,9 @@ export class StudioStore {
       if (targets.length)
         this.requestBasicIteration(state, session, directives, data);
       else {
-        const queued = state.run?.status === "running";
+        const queued =
+          state.run?.status === "running" ||
+          state.tasks.some((task) => task.status === "running");
         this.basicRun(state, session, "designing", queued);
         session.status = "paused";
         session.reason =
@@ -1748,7 +1753,9 @@ export class StudioStore {
           current.approval = approval;
           current.approvalHistory.push(structuredClone(approval));
           const queued =
-            state.run?.status === "running" && state.run.id !== current.runId;
+            (state.run?.status === "running" ||
+              state.tasks.some((task) => task.status === "running")) &&
+            state.run?.id !== current.runId;
           this.basicRun(state, current, "elaborating", queued);
           current.needsElaboration = queued;
           if (!queued) this.enqueueBasicElaboration(state, current);
