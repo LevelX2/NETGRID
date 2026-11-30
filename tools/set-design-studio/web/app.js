@@ -12,6 +12,7 @@
   const $ = (selector) => document.querySelector(selector);
   const viewNames = {
     overview: "Übersicht",
+    design: "Grunddesign",
     setline: "Setlinie",
     cards: "Karten",
     team: "Team & Aufträge",
@@ -126,6 +127,22 @@
   let pageSuspended = false;
   let notificationTimer = null;
   const ambiguousCommands = new Map();
+  const basicDesignUI = window.NetgridBasicDesign.create({
+    getSnapshot: () => snapshot,
+    el,
+    button,
+    badge,
+    panel,
+    sectionHeading,
+    field,
+    input,
+    select,
+    formDialog,
+    navigate,
+    canWrite,
+    command,
+    showError: setError,
+  });
 
   function el(tag, className, ...children) {
     const element = document.createElement(tag);
@@ -270,6 +287,8 @@
         ? "Gespeicherter Stand · veraltet"
         : "Keine Verbindung";
     $("#new-run-button").disabled = !canWrite() || projectOwnsWorkspace();
+    $("#new-basic-design-button").disabled =
+      !canWrite() || (snapshot && activeTasks().length > 0);
     $("#new-run-button").title = projectOwnsWorkspace()
       ? "Der aktive Setauftrag plant seine Arbeitsrunden selbst."
       : "Neue begrenzte Arbeitsrunde anlegen";
@@ -1606,7 +1625,7 @@
           "Setauftrag fortsetzen",
           () => simpleCommand("start_project", {}, "Setauftrag fortgesetzt."),
           "button button-primary",
-          !canWrite(),
+          !canWrite() || !!snapshot.basicDesign,
         ),
       );
     if (current.status === "active")
@@ -3809,6 +3828,7 @@
     $("#nav-task-count").textContent = activeCount ? num(activeCount) : "";
     const views = {
       overview,
+      design: basicDesignUI.view,
       setline: setlineView,
       cards: cardsView,
       team: teamView,
@@ -3816,7 +3836,12 @@
       events: eventsView,
       runs: runsView,
     };
-    $("#main").replaceChildren(views[currentView]());
+    const content = views[currentView]();
+    $("#main").replaceChildren(
+      currentView === "overview" && snapshot.basicDesign
+        ? el("div", "stack", basicDesignUI.summary(), content)
+        : content,
+    );
     updateConnection();
     if (focusId && !$("#dialog-root dialog[open]")) {
       const replacement = document.getElementById(focusId);
@@ -4760,6 +4785,9 @@
   $("#refresh-button").addEventListener("click", reloadSurface);
   setInterval(updateWorkTimers, 1000);
   $("#new-run-button").addEventListener("click", showRunDialog);
+  $("#new-basic-design-button").addEventListener("click", () =>
+    basicDesignUI.openStart(),
+  );
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", () => {
     pageSuspended = true;
