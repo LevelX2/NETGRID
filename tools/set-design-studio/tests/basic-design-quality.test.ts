@@ -51,7 +51,7 @@ const roles: Role[] = [
   executable: true,
 }));
 type Claim = NonNullable<ReturnType<StudioStore["claim"]>>;
-function fixture(t: TestContext, withReferences = false) {
+function fixture(t: TestContext, withReferences = false, production = false) {
   const directory = mkdtempSync(path.join(tmpdir(), "netgrid-basic-design-"));
   const source: SourceBundle = {
     repository,
@@ -106,6 +106,14 @@ export const cardSpec = {
       roles,
       {
         runtimeRevision,
+        ...(production
+          ? {
+              production: {
+                runtimeRepository: repository,
+                workspaceRoot: path.join(directory, "production"),
+              },
+            }
+          : {}),
         ...(withReferences
           ? { cardReferences: loadCardReferences(source) }
           : {}),
@@ -250,6 +258,18 @@ function output(
         )
         .map(fullCard),
     };
+  else if (basic.stage === "production")
+    body = {
+      kind: "basic_design_production",
+      approvedDraftHash: basic.approvedDraft!.hash,
+      approvalHash: basic.approval!.decisionHash,
+      stage: basic.production!.stage,
+      outcome: "complete",
+      reason:
+        "Explizite Zustandsfixture; keine tatsächliche Produktion durch diesen Test.",
+      files: ["fixture.ts"],
+      checks: [{ args: ["test:fixture"] }],
+    };
   else
     body = {
       kind: "basic_design_specialist",
@@ -259,7 +279,20 @@ function output(
       reason:
         "Konkrete Texte entsprechen dem freigegebenen Konzept; keine mechanische Änderung.",
     };
-  return { result: result(body), usage: { input: 10, cached: 2, output: 5 } };
+  return {
+    result: result(body),
+    usage: { input: 10, cached: 2, output: 5 },
+    ...(basic.stage === "production"
+      ? {
+          productionEvidence: {
+            stage: basic.production!.stage,
+            artifactHash: basic.production!.artifact.hash,
+            approvalHash: basic.approval!.decisionHash!,
+            files: ["fixture.ts"],
+          },
+        }
+      : {}),
+  };
 }
 function claim(store: StudioStore): Claim {
   const selected = store.claim({ fixture: "basic" });
@@ -283,7 +316,9 @@ function drain(store: StudioStore) {
   for (let count = 0; count < 100; count++) {
     store.advanceProject();
     if (
-      ["awaiting_approval", "elaborated"].includes(store.basicDesign()!.status)
+      ["awaiting_approval", "elaborated", "implemented"].includes(
+        store.basicDesign()!.status,
+      )
     )
       return;
     const selected = claim(store);
@@ -315,6 +350,133 @@ function approveCard(store: StudioStore, index: number, note = "") {
         order.id === store.snapshot().basicDesignCards[index]!.currentOrderId,
     )!;
 }
+
+test("Produktions-Zustandsfixture: Kartenfreigabe plant nach den Fachprüfungen automatisch Regelcode, Illustration und Layout und hält Geschwister im Grunddesign", (t) => {
+  const { store, open } = fixture(t, false, true);
+  const original = existingProject(store, 2, 2);
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "all" },
+    directives: "Expliziter Ablaufnachweis.",
+  });
+  drain(store);
+  const sibling = store.snapshot().basicDesignCards[1]!;
+  const parent = store.basicDesign()!;
+  const order = approveCard(store, 0, "Rezkosten 3 statt 2");
+  for (let count = 0; count < 5; count++) {
+    const next = claim(store);
+    finish(store, next);
+  }
+  const proposed = store.basicDesign()!.production!.artifact;
+  assert.notEqual(
+    store.projects.getProject(original.projectId).artifactHeads[
+      proposed.artifactId
+    ],
+    proposed.id,
+  );
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.status, "producing");
+  assert.equal(
+    store.projects.getProject(original.projectId).artifactHeads[
+      proposed.artifactId
+    ],
+    proposed.id,
+  );
+  const productionTasks = store
+    .snapshot()
+    .tasks.filter((task) => task.basicDesign?.kind === "production");
+  assert.deepEqual(
+    productionTasks.map((task) => task.basicDesign!.productionStage),
+    ["implementation", "illustration", "layout"],
+  );
+  assert.equal(productionTasks[0]!.dependsOn.length, 5);
+  assert.deepEqual(productionTasks[1]!.dependsOn, [productionTasks[0]!.id]);
+  assert.deepEqual(store.snapshot().basicDesignCards[1], sibling);
+  const code = claim(store);
+  assert.equal(code.input.basicDesign!.production!.stage, "implementation");
+  assert.equal(
+    code.input.basicDesign!.production!.artifact.hash,
+    proposed.hash,
+  );
+  assert.equal(code.input.basicDesign!.approval!.note, "Rezkosten 3 statt 2");
+  store.assertProductionCurrent(code.task.id, code.task.attemptToken!);
+  finish(store, code);
+  command(store, "pause");
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.status, "paused");
+  command(store, "start");
+  assert.equal(store.basicDesign()!.status, "producing");
+  const image = claim(store);
+  assert.equal(image.input.basicDesign!.production!.stage, "illustration");
+  assert.match(image.input.instructions, /image_gen__imagegen/);
+  finish(store, image);
+  const layout = claim(store);
+  assert.equal(layout.input.basicDesign!.production!.stage, "layout");
+  assert.ok(
+    layout.input.basicDesign!.production!.layoutCommand.includes(
+      "--normal-card-images",
+    ),
+  );
+  finish(store, layout);
+  store.advanceProject();
+  assert.equal(store.basicDesign()!.status, "implemented");
+  assert.deepEqual(
+    store
+      .snapshot()
+      .basicDesignCards[0]!.production!.results.map((result) => result.stage),
+    ["implementation", "illustration", "layout"],
+  );
+  assert.deepEqual(store.snapshot().basicDesignCards[1], sibling);
+  const cards = store.snapshot().basicDesignCards;
+  store.close();
+  const resumed = open();
+  assert.deepEqual(resumed.snapshot().basicDesignCards, cards);
+  assert.equal(
+    resumed
+      .snapshot()
+      .basicDesignOrders.find((entry) => entry.id === parent.id)!.scope
+      .targetIds.length,
+    1,
+  );
+  assert.equal(resumed.basicDesign()!.id, order.id);
+});
+
+test("Gesamtfreigabe mit Produktionsanbindung gibt jede Karte separat weiter; Abbruch sperrt den alten ausführenden Versuch", (t) => {
+  const { store } = fixture(t, false, true);
+  const original = existingProject(store, 2, 2);
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "all" },
+    directives: "Explizite Zustandsfixture.",
+  });
+  drain(store);
+  const parent = store.basicDesign()!;
+  approve(store);
+  assert.equal(
+    store.snapshot().basicDesignCards.filter((card) => card.approval).length,
+    2,
+  );
+  assert.equal(
+    store.snapshot().basicDesignCards.filter((card) => card.status === "queued")
+      .length,
+    1,
+  );
+  assert.equal(
+    store.snapshot().basicDesignOrders.find((order) => order.id === parent.id)!
+      .approvalHistory.length,
+    1,
+  );
+  for (let count = 0; count < 5; count++) finish(store, claim(store));
+  store.advanceProject();
+  const code = claim(store);
+  store.assertProductionCurrent(code.task.id, code.task.attemptToken!);
+  command(store, "cancel");
+  assert.throws(
+    () => store.assertProductionCurrent(code.task.id, code.task.attemptToken!),
+    { code: "PRODUCTION_TASK_STALE" },
+  );
+  assert.equal(store.snapshot().basicDesignCards[1]!.status, "queued");
+});
 
 test("Kartenfreigabe bindet nur eine Fassung samt Hinweis und bereitet Bild- und Regelumsetzung vor", (t) => {
   const { store, open } = fixture(t);

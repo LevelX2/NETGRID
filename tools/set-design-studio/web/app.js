@@ -13,6 +13,7 @@
   const viewNames = {
     overview: "Übersicht",
     design: "Grunddesign",
+    production: "Umsetzung",
     setline: "Setlinie",
     cards: "Karten",
     team: "Team & Aufträge",
@@ -3831,6 +3832,7 @@
     const views = {
       overview,
       design: basicDesignUI.view,
+      production: basicDesignUI.productionView,
       setline: setlineView,
       cards: cardsView,
       team: teamView,

@@ -1,6 +1,11 @@
 import type { WorkerResult } from "./contracts.ts";
 import type { PrintedCardReference } from "./reference-cards.ts";
 import {
+  productionProtocol,
+  type CardProduction,
+  type ProductionStage,
+} from "./production-contract.ts";
+import {
   validateSetArtifactContent,
   type SetArtifactContent,
   type SetDesignCardType,
@@ -133,7 +138,13 @@ export type BasicApproval = {
 export type BasicTask = {
   sessionId: string;
   iteration: number;
-  kind: "perspective" | "integration" | "elaboration" | "specialist";
+  kind:
+    | "perspective"
+    | "integration"
+    | "elaboration"
+    | "specialist"
+    | "production";
+  productionStage?: ProductionStage;
   targetIds: string[];
   draftHash: string | null;
   approvalHash?: string;
@@ -156,6 +167,7 @@ export type BasicDesignSession = {
   id: string;
   purpose?: "card_elaboration";
   sourceOrderId?: string;
+  production?: CardProduction;
   title?: string;
   /** All cards affected by this work request, including cards now worked elsewhere. */
   linkedTargetIds?: string[];
@@ -174,6 +186,8 @@ export type BasicDesignSession = {
     | "queued"
     | "elaborating"
     | "elaborated"
+    | "producing"
+    | "implemented"
     | "paused"
     | "attention"
     | "superseded";
@@ -232,6 +246,7 @@ export type BasicDesignCard = {
     decisionHash?: string;
   } | null;
   elaboration: SetArtifactContent | null;
+  production?: CardProduction;
 };
 export type BasicAgentContext = {
   sessionId: string;
@@ -244,6 +259,10 @@ export type BasicAgentContext = {
   previousDraft: BasicDraft | null;
   approvedDraft: BasicDraft | null;
   approval?: BasicApproval | null;
+  production?: CardProduction & {
+    stage: ProductionStage;
+    layoutCommand: string[];
+  };
   elaborations: BasicDesignSession["elaborations"];
   protocol: string;
   relatedOrders?: {
@@ -286,6 +305,8 @@ export function basicRoleFocus(roleId: string): string {
 }
 
 export function basicProtocol(task: BasicTask): string {
+  if (task.kind === "production")
+    return productionProtocol(task.productionStage!);
   const approvalDirection =
     "Die menschliche Freigabe steht in basicDesign.approval. Ihr optionaler note ist eine verbindliche Korrektur des freigegebenen Entwurfs, etwa Rezkosten 3 statt 2; sie hat bei Widerspruch Vorrang vor den alten Arbeitswerten und älteren Direktiven. Solche ausdrücklich genehmigten Korrekturen direkt ausarbeiten und prüfen, nicht erneut zum Grunddesign schicken. Unklare oder darüber hinaus nötige mechanische Änderungen konkret benennen. Ist approval.decisionHash vorhanden, liefere zusätzlich approvalHash mit genau diesem Wert; er bindet Entwurf UND Hinweis. ";
   const sketches =

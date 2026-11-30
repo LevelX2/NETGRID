@@ -47,6 +47,7 @@ export function linkDesignCards(
     card.currentOrderId = order.id;
     card.status = order.status;
     card.approval = null;
+    delete card.production;
   }
 }
 
@@ -86,6 +87,7 @@ export function publishDesignCards(
     card.target.cardType = sketch.cardType;
     card.approval = null;
     card.elaboration = null;
+    delete card.production;
   }
 }
 
@@ -97,6 +99,7 @@ export function syncDesignCardStatus(
     (item) => item.currentOrderId === order.id && item.setId === order.set.id,
   )) {
     card.status = order.status;
+    if (order.production) card.production = structuredClone(order.production);
     if (order.approval?.activeTargetIds.includes(card.targetId) && card.current)
       card.approval = {
         versionHash: card.current.hash,

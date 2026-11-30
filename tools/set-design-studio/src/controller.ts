@@ -9,11 +9,21 @@ import type { Task, SubmissionRepair } from "./contracts.ts";
 import { observeSdkUsage } from "./execution.ts";
 import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
+import {
+  prepareProduction,
+  verifyProduction,
+  cleanupProduction,
+} from "./production-runtime.ts";
 
 export function workerTimeLimitMs(task: {
   roleId: string;
+  basicDesign?: { kind: string; productionStage?: string };
   workflow?: { kind: string; targetIds: string[] };
 }): number {
+  if (task.basicDesign?.kind === "production")
+    return (
+      (task.basicDesign.productionStage === "implementation" ? 45 : 20) * 60000
+    );
   const review = task.workflow;
   const fullSet =
     review?.targetIds.length === 0 &&
@@ -163,6 +173,17 @@ export class StudioController {
   ): Promise<void> {
     let sessionId = task.sessionId;
     let repair: SubmissionRepair | undefined;
+    const production = input.basicDesign?.stage === "production";
+    if (production) {
+      this.store.assertProductionCurrent(task.id, token);
+      prepareProduction(input);
+      this.store.updateWorker(
+        task.id,
+        token,
+        "activity",
+        "Gebundener Produktionscheckout vorbereitet.",
+      );
+    }
     while (true) {
       if (abort.signal.aborted) throw abort.signal.reason;
       try {
@@ -200,7 +221,27 @@ export class StudioController {
           repair,
         );
         try {
+          if (production)
+            output.productionEvidence = await verifyProduction(
+              input,
+              output,
+              abort.signal,
+              () => this.store.assertProductionCurrent(task.id, token),
+            );
           this.store.finish(task.id, token, output);
+          if (production && input.basicDesign!.production!.stage === "layout") {
+            try {
+              cleanupProduction(
+                input.basicDesign!.production!,
+                input.basicDesign!.sessionId,
+              );
+            } catch (error) {
+              this.store.productionCleanupProblem(
+                input.basicDesign!.sessionId,
+                error instanceof Error ? error.message : String(error),
+              );
+            }
+          }
         } catch (error) {
           // A rejected result still consumed its completed SDK turn. Fencing
           // remains in store.fail, so stale attempts cannot mutate a new one.

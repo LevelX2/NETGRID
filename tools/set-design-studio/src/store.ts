@@ -4,6 +4,11 @@ import { isDeepStrictEqual } from "node:util";
 import { mkdirSync } from "node:fs";
 import { approveDesignCard } from "./basic-design-release.ts";
 import {
+  productionStages,
+  type ProductionStage,
+} from "./production-contract.ts";
+import { layoutCommand } from "./production-runtime.ts";
+import {
   designCards,
   linkDesignCards,
   publishDesignCards,
@@ -186,6 +191,7 @@ export class StudioStore {
   generation = randomUUID();
   pid: number;
   closed = false;
+  production: { runtimeRepository: string; workspaceRoot: string } | null;
   projects: SetProjectRepository;
   designDefaults: { body: string; hash: string; sourcePath: string } | null;
   projectTarget: {
@@ -206,6 +212,7 @@ export class StudioStore {
       now?: () => number;
       pid?: number;
       runtimeRevision?: string;
+      production?: { runtimeRepository: string; workspaceRoot: string };
       cardReferences?: CardReferenceCorpus;
       designDefaults?: { body: string; hash: string; sourcePath: string };
       projectTarget?: {
@@ -217,6 +224,7 @@ export class StudioStore {
     } = {},
   ) {
     this.bundle = bundle;
+    this.production = options.production ?? null;
     this.loadedRoleRevisions = new Map(
       roles.map((role) => [role.id, role.revision]),
     );
@@ -457,7 +465,7 @@ export class StudioStore {
       if (
         basicSession &&
         basicSession.runId === state.run?.id &&
-        ["designing", "elaborating"].includes(basicSession.status)
+        ["designing", "elaborating", "producing"].includes(basicSession.status)
       ) {
         basicSession.status = "paused";
         basicSession.reason =
@@ -834,18 +842,19 @@ export class StudioStore {
     roleId: string,
     targetIds: string[],
     dependsOn: string[] = [],
+    productionStage?: ProductionStage,
   ): Task {
     const binding: BasicTask = {
       sessionId: session.id,
       iteration: session.iteration,
       kind,
+      ...(productionStage ? { productionStage } : {}),
       targetIds,
-      draftHash:
-        kind === "elaboration" || kind === "specialist"
-          ? session.latestDraft!.hash
-          : null,
+      draftHash: ["elaboration", "specialist", "production"].includes(kind)
+        ? session.latestDraft!.hash
+        : null,
       ...(session.approval?.decisionHash &&
-      ["elaboration", "specialist"].includes(kind)
+      ["elaboration", "specialist", "production"].includes(kind)
         ? { approvalHash: session.approval.decisionHash }
         : {}),
     };
@@ -888,6 +897,7 @@ export class StudioStore {
     session.returnToBasic = null;
     session.needsIteration = false;
     session.needsElaboration = false;
+    delete session.production;
     this.basicRun(state, session, "designing");
     const designers = basicDesignRoles.map((role) =>
       this.basicTask(
@@ -941,6 +951,106 @@ export class StudioStore {
         this.basicTask(state, order, "specialist", role, targets, [author.id]);
     }
   }
+  assertProductionCurrent(taskId: string, token: string): void {
+    const state = this.readMeta<State>("state")!;
+    const task = state.tasks.find((task) => task.id === taskId);
+    const data = this.basicDesignState();
+    const session = data.sessions.find(
+      (order) => order.id === task?.basicDesign?.sessionId,
+    );
+    ensure(
+      task?.status === "running" &&
+        task.attemptToken === token &&
+        session?.id === data.currentId &&
+        session.production &&
+        designCards(data).some(
+          (card) =>
+            card.currentOrderId === session.id &&
+            card.approval?.decisionHash === task.basicDesign?.approvalHash,
+        ),
+      "PRODUCTION_TASK_STALE",
+      "Die Produktionsfreigabe wurde inzwischen ersetzt oder der Auftrag angehalten.",
+      409,
+    );
+    assertBasicApproval(
+      session,
+      task.basicDesign!.draftHash,
+      task.basicDesign!.approvalHash,
+    );
+  }
+  productionCleanupProblem(sessionId: string, message: string): void {
+    this.transaction(() => {
+      const data = this.basicDesignState(),
+        session = data.sessions.find((order) => order.id === sessionId)!;
+      ensure(
+        session?.production,
+        "PRODUCTION_BINDING_MISSING",
+        "Produktionsauftrag für die Bereinigung fehlt.",
+        409,
+      );
+      session.production.cleanupProblem = message;
+      syncDesignCardStatus(data, session);
+      this.writeMeta("basic-design", data);
+      this.event(
+        "basic_design.cleanup_failed",
+        null,
+        `Produktionsdateien sind übernommen; Arbeitskopie bleibt wegen eines konkreten Bereinigungsfehlers erhalten: ${message}`,
+      );
+    });
+  }
+  beginBasicProduction(state: State, session: BasicDesignSession): void {
+    const production = session.production!;
+    const reviewer = state.tasks.find(
+      (task) =>
+        task.runId === session.runId &&
+        task.roleId === "rules-editor" &&
+        task.status === "accepted",
+    )!;
+    const project = this.projects.getProject(session.set.id);
+    this.projects.applyDesignDecisions(project.id, project.setRevision, [
+      {
+        kind: "design_revision_commit",
+        revisionId: production.artifact.id,
+        revisionHash: production.artifact.hash,
+        authorInputHash: production.artifact.author.inputHash,
+        reviewer: {
+          taskId: reviewer.id,
+          inputHash: reviewer.inputHash,
+          roleId: reviewer.roleId,
+          sessionId: reviewer.sessionId,
+        },
+        decision: "commit",
+        reason:
+          "Menschlich freigegebene Karte samt Hinweis nach konkreter Regelprüfung zur automatischen Umsetzung übernommen.",
+      },
+    ]);
+    let dependencies = state.tasks
+      .filter((task) => task.runId === session.runId)
+      .map((task) => task.id);
+    for (const stage of productionStages) {
+      const task = this.basicTask(
+        state,
+        session,
+        "production",
+        stage === "implementation" ? "implementation" : "art-director",
+        session.scope.targetIds,
+        dependencies,
+        stage,
+      );
+      dependencies = [task.id];
+    }
+    session.status = "producing";
+    session.reason =
+      "Regelumsetzung, Illustration und Kartenlayout laufen automatisch weiter.";
+    state.run!.status = "running";
+    state.run!.name = `${session.set.title} · Umsetzung`;
+    state.chargedAt = this.now();
+    this.event(
+      "basic_design.production_started",
+      null,
+      `${session.title}: automatische Produktion der gebundenen Kartenrevision ${production.artifact.hash} gestartet.`,
+    );
+  }
   basicControl(
     state: State,
     command: string,
@@ -948,23 +1058,7 @@ export class StudioStore {
   ): void {
     const data = this.basicDesignState();
     if (command === "approve_basic_design_card") {
-      const order = approveDesignCard(data, p, this.iso());
-      this.reconcileBasicScopes(state, data);
-      const queued =
-        state.run?.status === "running" ||
-        state.tasks.some((task) => task.status === "running");
-      this.basicRun(state, order, "elaborating", queued);
-      if (!queued) {
-        data.currentId = order.id;
-        order.needsElaboration = false;
-        this.enqueueBasicElaboration(state, order);
-      }
-      syncDesignCardStatus(data, order);
-      this.event(
-        "basic_design.card_approved",
-        null,
-        `${order.title}: Fassung und Hinweis gemeinsam freigegeben (${order.approval!.decisionHash}).${order.approval!.note ? ` Hinweis: ${order.approval!.note}` : ""}${queued ? " Ausarbeitung eingereiht." : " Ausarbeitung gestartet."}`,
-      );
+      this.releaseBasicCard(state, data, p);
       this.writeMeta("basic-design", data);
       return;
     }
@@ -1301,10 +1395,14 @@ export class StudioStore {
           ensure(
             !current.needsIteration &&
               ["paused", "attention"].includes(current.status) &&
-              state.tasks.some(
+              (state.tasks.some(
                 (task) =>
                   task.runId === current.runId && task.status === "queued",
-              ) &&
+              ) ||
+                (state.tasks.some((task) => task.runId === current.runId) &&
+                  state.tasks
+                    .filter((task) => task.runId === current.runId)
+                    .every((task) => task.status === "accepted"))) &&
               !state.tasks.some(
                 (task) =>
                   task.runId === current.runId &&
@@ -1317,12 +1415,18 @@ export class StudioStore {
           current.status = state.tasks.some(
             (task) =>
               task.runId === current.runId &&
-              ["elaboration", "specialist"].includes(
-                task.basicDesign?.kind ?? "",
-              ),
+              task.basicDesign?.kind === "production",
           )
-            ? "elaborating"
-            : "designing";
+            ? "producing"
+            : state.tasks.some(
+                  (task) =>
+                    task.runId === current.runId &&
+                    ["elaboration", "specialist"].includes(
+                      task.basicDesign?.kind ?? "",
+                    ),
+                )
+              ? "elaborating"
+              : "designing";
           for (const task of state.tasks.filter(
             (task) => task.runId === current.runId && task.status === "queued",
           )) {
@@ -1522,6 +1626,22 @@ export class StudioStore {
             activeTargetIds: [...current.scope.targetIds],
             approvedAt: this.iso(),
           };
+          if (this.production) {
+            current.approvalHistory.push(structuredClone(approval));
+            const cards = designCards(data).filter(
+              (card) =>
+                card.setId === current!.set.id &&
+                current!.scope.targetIds.includes(card.targetId),
+            );
+            for (const card of cards)
+              this.releaseBasicCard(state, data, {
+                setId: card.setId,
+                targetId: card.targetId,
+                versionHash: card.current!.hash,
+              });
+            this.writeMeta("basic-design", data);
+            return;
+          }
           current.approval = approval;
           current.approvalHistory.push(structuredClone(approval));
           this.basicRun(state, current, "elaborating");
@@ -1537,10 +1657,34 @@ export class StudioStore {
     }
     this.writeMeta("basic-design", data);
   }
+  releaseBasicCard(
+    state: State,
+    data: BasicDesignState,
+    payload: Record<string, unknown>,
+  ): void {
+    const order = approveDesignCard(data, payload, this.iso());
+    this.reconcileBasicScopes(state, data);
+    const queued =
+      state.run?.status === "running" ||
+      state.tasks.some((task) => task.status === "running");
+    this.basicRun(state, order, "elaborating", queued);
+    if (!queued) {
+      data.currentId = order.id;
+      order.needsElaboration = false;
+      this.enqueueBasicElaboration(state, order);
+    }
+    syncDesignCardStatus(data, order);
+    this.event(
+      "basic_design.card_approved",
+      null,
+      `${order.title}: Fassung und Hinweis gemeinsam freigegeben (${order.approval!.decisionHash}).${order.approval!.note ? ` Hinweis: ${order.approval!.note}` : ""}${queued ? " Ausarbeitung eingereiht." : " Ausarbeitung gestartet."}`,
+    );
+  }
   finishBasicDesign(
     state: State,
     task: Task,
     result: WorkerOutput["result"],
+    productionEvidence?: WorkerOutput["productionEvidence"],
   ): void {
     const binding = task.basicDesign!;
     const data = this.basicDesignState();
@@ -1674,6 +1818,60 @@ export class StudioStore {
           draftHash: binding.draftHash!,
           cards: elaboratedCards(body, targets, session.latestDraft!),
         });
+        if (this.production && session.purpose === "card_elaboration") {
+          const project = this.projects.getProject(session.set.id);
+          const content = session.elaborations.at(-1)!.cards[0]!;
+          const artifact = this.projects.proposeArtifact(project.id, {
+            expectedSetRevision: project.setRevision,
+            predecessorRevisionId:
+              project.artifactHeads[
+                `card:${content.kind === "card" ? content.slotId : ""}`
+              ] ?? null,
+            author: {
+              taskId: task.id,
+              inputHash: task.inputHash,
+              roleId: task.roleId,
+              sessionId: task.sessionId,
+            },
+            content,
+          });
+          session.production = {
+            artifact: structuredClone(artifact),
+            workspace: path.join(
+              this.production.workspaceRoot,
+              session.id,
+              "checkout",
+            ),
+            sourceRepository: this.bundle.repository,
+            runtimeRepository: this.production.runtimeRepository,
+            results: [],
+          };
+        }
+      }
+      if (binding.kind === "production") {
+        ensure(
+          body.kind === "basic_design_production" &&
+            body.stage === binding.productionStage &&
+            body.outcome === "complete" &&
+            session.production &&
+            productionEvidence &&
+            productionEvidence.stage === binding.productionStage &&
+            productionEvidence.artifactHash ===
+              session.production.artifact.hash &&
+            productionEvidence.approvalHash === binding.approvalHash,
+          "PRODUCTION_RESULT_INVALID",
+          "Gebundenes tatsächliches Produktionsergebnis fehlt.",
+          422,
+        );
+        session.production.results.push({
+          stage: binding.productionStage!,
+          taskId: task.id,
+          summary: reason,
+          files: productionEvidence!.files,
+          checks: body.checks as { args: string[] }[],
+        });
+        if (productionEvidence?.faces)
+          session.production.faces = productionEvidence.faces;
       }
       if (binding.kind === "specialist") {
         ensure(
@@ -1764,12 +1962,45 @@ export class StudioStore {
         )
           this.basicIteration(state, session, session.directives, data);
         else {
+          if (session.status === "elaborating" && session.production) {
+            const previousState = structuredClone(state),
+              previousSession = structuredClone(session);
+            this.db.exec("SAVEPOINT begin_card_production");
+            try {
+              this.beginBasicProduction(state, session);
+              this.db.exec("RELEASE begin_card_production");
+            } catch (error) {
+              this.db.exec(
+                "ROLLBACK TO begin_card_production; RELEASE begin_card_production",
+              );
+              Object.assign(state, previousState);
+              Object.assign(session, previousSession);
+              session.status = "attention";
+              session.reason = `Produktionsübergabe fehlgeschlagen: ${error instanceof Error ? error.message : String(error)}`;
+              state.run!.status = "attention";
+              state.run!.reason = session.reason;
+              this.event(
+                "basic_design.production_blocked",
+                null,
+                session.reason,
+              );
+            }
+            syncDesignCardStatus(data, session);
+            this.writeMeta("basic-design", data);
+            return true;
+          }
           session.status =
-            session.status === "designing" ? "awaiting_approval" : "elaborated";
+            session.status === "designing"
+              ? "awaiting_approval"
+              : session.status === "producing"
+                ? "implemented"
+                : "elaborated";
           session.reason =
             session.status === "awaiting_approval"
               ? "Konkreter Basisentwurf liegt zur menschlichen Freigabe vor. Ausarbeitung bleibt gesperrt."
-              : "Ausarbeitung und beauftragte Fachberichte liegen vor. Keine Engine-, Bild-, Spiel- oder Kartenpoolübernahme ausgeführt.";
+              : session.status === "implemented"
+                ? "Regelumsetzung geprüft und lokal integriert; Illustration und vollständige DE/EN-Kartenbilder vorhanden. Karte ist regulär im Kartenpool registriert."
+                : "Ausarbeitung und beauftragte Fachberichte liegen vor.";
           state.run.reason = session.reason;
           this.event("basic_design.checkpoint", null, session.reason);
         }
@@ -5774,7 +6005,7 @@ export class StudioStore {
       basicDesignNeedsReconciliation:
         this.basicDesignState().cards === undefined,
       basicDesignHistory: this.basicDesignState().sessions.filter((session) =>
-        ["superseded", "elaborated"].includes(session.status),
+        ["superseded", "elaborated", "implemented"].includes(session.status),
       ),
       setProject: this.projectSnapshot(),
       usageCoverage: this.usageCoverage(
@@ -5827,9 +6058,10 @@ export class StudioStore {
         {
           id: "art",
           name: "Neue Illustrationen",
-          available: false,
-          reason:
-            "Bildadapter noch nicht angebunden; bestehende Studie wird nur referenziert.",
+          available: !!this.production,
+          reason: this.production
+            ? "Eigene Illustration nach Kartenfreigabe über das native Bildwerkzeug; passende vorhandene Motive werden geprüft und weiterverwendet."
+            : "Ausführender Bildpfad in dieser Testumgebung nicht konfiguriert.",
         },
         {
           id: "playtests",
@@ -5840,9 +6072,10 @@ export class StudioStore {
         {
           id: "implementation",
           name: "Autonome Codeänderungen",
-          available: false,
-          reason:
-            "Worker prüfen und schlagen vor; Codeänderungen benötigen den experimentellen Umsetzungspfad.",
+          available: !!this.production,
+          reason: this.production
+            ? "Freigegebene Einzelkarten: isolierter Checkout, tatsächliche Tests, lokale Codeübernahme und DE/EN-Kartenlayout."
+            : "Ausführender Kartenpfad in dieser Testumgebung nicht konfiguriert.",
         },
       ],
     };
@@ -7429,7 +7662,11 @@ export class StudioStore {
           "Basisdesignauftrag gehört nicht zur aktuellen Iteration.",
           409,
         );
-        if (["elaboration", "specialist"].includes(task.basicDesign.kind))
+        if (
+          ["elaboration", "specialist", "production"].includes(
+            task.basicDesign.kind,
+          )
+        )
           assertBasicApproval(
             basic,
             task.basicDesign.draftHash,
@@ -7454,24 +7691,35 @@ export class StudioStore {
           targetIds: task.basicDesign.targetIds,
           directives: basic.directives,
           previousDraft: previous,
-          approvedDraft: ["elaboration", "specialist"].includes(
+          approvedDraft: ["elaboration", "specialist", "production"].includes(
             task.basicDesign.kind,
           )
             ? basic.latestDraft
             : null,
-          approval: ["elaboration", "specialist"].includes(
+          approval: ["elaboration", "specialist", "production"].includes(
             task.basicDesign.kind,
           )
             ? basic.approval
             : null,
-          elaborations:
-            task.basicDesign.kind === "specialist"
-              ? basic.elaborations.filter(
-                  (entry) =>
-                    entry.draftHash === task.basicDesign!.draftHash &&
-                    task.dependsOn.includes(entry.taskId),
-                )
-              : [],
+          ...(task.basicDesign.kind === "production"
+            ? {
+                production: {
+                  ...basic.production!,
+                  stage: task.basicDesign.productionStage!,
+                  layoutCommand: layoutCommand(basic.production!),
+                },
+              }
+            : {}),
+          elaborations: ["specialist", "production"].includes(
+            task.basicDesign.kind,
+          )
+            ? basic.elaborations.filter(
+                (entry) =>
+                  entry.draftHash === task.basicDesign!.draftHash &&
+                  (task.basicDesign!.kind === "production" ||
+                    task.dependsOn.includes(entry.taskId)),
+              )
+            : [],
           protocol: basicProtocol(task.basicDesign),
           relatedOrders: this.basicDesignState()
             .sessions.filter(
@@ -7490,7 +7738,10 @@ export class StudioStore {
               ).filter((id) => task.basicDesign!.targetIds.includes(id)),
             })),
         };
-        input.instructions = `${input.basicDesign.protocol}\nDeine konkrete fachliche Rolle:\n${basicRoleFocus(task.roleId)}\nAllgemeine Designrichtung, soweit sie diesem konkreten Phasenauftrag nicht widerspricht:\n${this.designDefaults?.body ?? BASIC_DESIGN_DIRECTION}`;
+        input.instructions =
+          task.basicDesign.kind === "production"
+            ? input.basicDesign.protocol
+            : `${input.basicDesign.protocol}\nDeine konkrete fachliche Rolle:\n${basicRoleFocus(task.roleId)}\nAllgemeine Designrichtung, soweit sie diesem konkreten Phasenauftrag nicht widerspricht:\n${this.designDefaults?.body ?? BASIC_DESIGN_DIRECTION}`;
         input.framework = input.basicDesign.protocol;
         input.setBrief = {
           title: basic.set.title,
@@ -7888,7 +8139,13 @@ export class StudioStore {
       }
       const workflow = this.workflow();
       let projectClaim: AgentInput | undefined;
-      if (task.basicDesign) this.finishBasicDesign(state, task, output.result);
+      if (task.basicDesign)
+        this.finishBasicDesign(
+          state,
+          task,
+          output.result,
+          output.productionEvidence,
+        );
       if (task.workflow) {
         ensure(
           workflow?.runId === task.runId &&
