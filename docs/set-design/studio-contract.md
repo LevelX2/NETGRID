@@ -26,6 +26,12 @@ mechanisch ähnlichsten Bestandskarten mit Gemeinsamkeit, wichtigem Unterschied
 und ihrem gebundenen gedruckten Regeltext. Vergleiche sind Designurteile;
 Kartentitel, Regeltext und Quellenbindung stammen aus dem vorhandenen Pool.
 Fehlende Vergleichsbelege oder Arbeitstitel bleiben ausdrücklich offen.
+Eine kurze Namensherleitung erklärt bereits im Grunddesign, welchen Vorgang,
+Gegenstand oder welches Verhalten man sich in der Spielwelt vorstellt und
+wie daraus Name und Regelwirkung entstehen. Zwei bis vier konkrete Sätze
+genügen. Eigene Motivideen werden als solche beschrieben; sie behaupten
+keine belegte historische Setgeschichte. Die Herleitung steht bei der
+geöffneten Planungskarte und ist Teil des vorgelegten Entwurfs.
 Endgültige DE/EN-Texte, Namensabnahme, Illustrationen und Implementierung sind
 hier keine Voraussetzung. Es gibt in dieser Phase keine automatische Kette
 aus Regel-, Namens-, Balance- und Metaabnahmen.

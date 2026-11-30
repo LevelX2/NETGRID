@@ -1034,6 +1034,8 @@ test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, 
   const notes = before.latestDraft!.cards.map((card) => ({
     targetId: card.targetId,
     workingTitleEn: "Workshop Draft",
+    nameRationale:
+      "Die Werkstatt bereitet ein Werkzeug vor. Der Regelgewinn stellt die nutzbare Vorbereitung dar.",
     comparisons: references.map((ref) => ({
       refId: ref.refId,
       similarity: "Gleicher Grundeffekt.",
@@ -1079,6 +1081,7 @@ test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, 
       before.latestDraft!.cards[index]!.workingValues,
     );
     assert.equal(card.workingTitleEn, "Workshop Draft");
+    assert.equal(card.nameRationale, notes[index]!.nameRationale);
     assert.equal(card.comparisons!.length, 3);
     assert.deepEqual(card.comparisons![0]!.source, references[0]!.source);
     assert.deepEqual(
@@ -1112,6 +1115,8 @@ test("Agentenvergleich übernimmt gedruckte Quellen und lehnt doppelte oder erfu
   const raw = {
     ...card,
     workingTitleEn: "Working Name",
+    nameRationale:
+      "Der Arbeitstitel steht für eine vorbereitete Aktion, die den beschriebenen Vorteil ermöglicht.",
     comparisons: refs.map((ref) => ({
       refId: ref.refId,
       title: "Untrusted replacement",
@@ -1121,6 +1126,7 @@ test("Agentenvergleich übernimmt gedruckte Quellen und lehnt doppelte oder erfu
   };
   const parsed = basicSketches([raw], [target], refs)[0]!;
   assert.equal(parsed.comparisons![0]!.title, refs[0]!.title);
+  assert.equal(parsed.nameRationale, raw.nameRationale);
   assert.throws(
     () =>
       basicSketches(

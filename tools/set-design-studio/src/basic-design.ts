@@ -43,6 +43,7 @@ export type BasicSketch = {
   cardType: SetDesignCardType;
   workingTitle: string;
   workingTitleEn?: string;
+  nameRationale?: string;
   comparisons?: BasicComparison[];
   effect: string;
   workingValues: string;
@@ -98,7 +99,19 @@ export function basicPlanningDetails(
       difference: textValue(item.difference, "Wichtiger Unterschied", 1500),
     };
   });
-  return { workingTitleEn, comparisons };
+  return {
+    workingTitleEn,
+    comparisons,
+    ...(raw.nameRationale === undefined
+      ? {}
+      : {
+          nameRationale: textValue(
+            raw.nameRationale,
+            "Herleitung des Namens",
+            3000,
+          ),
+        }),
+  };
 }
 export type BasicDraft = {
   iteration: number;
@@ -215,7 +228,7 @@ export function basicRoleFocus(roleId: string): string {
 
 export function basicProtocol(task: BasicTask): string {
   const sketches =
-    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,workingTitleEn,comparisons:[{refId,similarity,difference}],effect,workingValues,function,strengths,weaknesses}] (workingTitle deutsch, workingTitleEn englischer Arbeitstitel; alle Textfelder Strings; Arbeitswerte dürfen grob bleiben). Wähle je Entwurf die zwei oder drei mechanisch ähnlichsten vorhandenen Karten aus referenceCardFacts, mit ihrer exakten refId sowie kurzer Gemeinsamkeit und wichtigstem Unterschied; berücksichtige auch nähere Alternativen zu den bereits im Slot genannten Titeln. Nur bereitgestellte Vollbelege verwenden. Fehlen Vergleichsbelege, liefere den englischen Arbeitstitel und lasse comparisons weg; benenne die Lücke, statt Karten oder Ähnlichkeiten zu erfinden. Die Titel sind frühe Namensideen, keine endgültige Namensredaktion";
+    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,workingTitleEn,nameRationale,comparisons:[{refId,similarity,difference}],effect,workingValues,function,strengths,weaknesses}] (workingTitle deutsch, workingTitleEn englischer Arbeitstitel; alle Textfelder Strings; Arbeitswerte dürfen grob bleiben). Wähle je Entwurf die zwei oder drei mechanisch ähnlichsten vorhandenen Karten aus referenceCardFacts, mit ihrer exakten refId sowie kurzer Gemeinsamkeit und wichtigstem Unterschied; berücksichtige auch nähere Alternativen zu den bereits im Slot genannten Titeln. Nur bereitgestellte Vollbelege verwenden. Fehlen Vergleichsbelege, liefere den englischen Arbeitstitel und lasse comparisons weg; benenne die Lücke, statt Karten oder Ähnlichkeiten zu erfinden. Die Titel sind frühe Namensideen, keine endgültige Namensredaktion. nameRationale erklärt in zwei bis vier konkreten Sätzen die Idee hinter deutschem und englischem Arbeitstitel: Welchen Vorgang oder Gegenstand stellt man sich in der Spielwelt vor, und wie erklärt diese Vorstellung die Regelwirkung? Eigene Motivvorschläge als eigene Ideen beschreiben, keine historische Setgeschichte erfinden";
   if (task.kind === "perspective")
     return `${BASIC_DESIGN_DIRECTION} Liefere proposal.body als JSON {kind:'basic_design_perspective',summary,${sketches}}. Genau die gebundenen Ziele; keine Aussagen der anderen aktuellen Perspektiven voraussetzen. reviewDecisions:[], localizations:null.`;
   if (task.kind === "integration")
@@ -300,6 +313,15 @@ export function basicSketches(
       side: raw.side,
       cardType: raw.cardType,
       ...texts,
+      ...(raw.nameRationale === undefined
+        ? {}
+        : {
+            nameRationale: textValue(
+              raw.nameRationale,
+              "Herleitung des Namens",
+              3000,
+            ),
+          }),
       ...(raw.workingTitleEn !== undefined || raw.comparisons !== undefined
         ? raw.comparisons !== undefined
           ? basicPlanningDetails(raw, references)

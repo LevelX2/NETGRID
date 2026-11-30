@@ -351,6 +351,13 @@ window.NetgridBasicDesign = {
           ),
           badge(typeNames[card.cardType] ?? card.cardType),
         ),
+        el(
+          "section",
+          "basic-name-rationale",
+          el("h4", "", "Name, Motiv und Wirkung"),
+          el("p", "", card.nameRationale ?? "Namensherleitung noch offen."),
+        ),
+        el("h4", "basic-effect-heading", "Grundeffekt"),
         el("p", "basic-effect", card.effect),
         el(
           "dl",
