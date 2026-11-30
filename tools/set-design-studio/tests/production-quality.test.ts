@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import {
   mkdtempSync,
   mkdirSync,
@@ -14,10 +15,83 @@ import { ProductionTools } from "../src/production-tools.ts";
 import {
   validProductionTestArguments,
   validProductionCheckArguments,
+  integrateProductionCode,
   verifyProduction,
 } from "../src/production-runtime.ts";
 import { workerTimeLimitMs } from "../src/controller.ts";
 import type { AgentInput, WorkerOutput } from "../src/adapter.ts";
+import type { CardProduction } from "../src/production-contract.ts";
+
+for (const conflict of [false, true])
+  test(`Codeübernahme erhält fremde uncommittete Abschnitte derselben Datei; Konflikt=${conflict}`, (t) => {
+    const root = mkdtempSync(
+      path.join(tmpdir(), "netgrid-production-integration-"),
+    );
+    t.after(() => rmSync(root, { recursive: true }));
+    const source = path.join(root, "source"),
+      workspace = path.join(root, "checkout");
+    mkdirSync(source);
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+      }).trim();
+    git(source, "init", "--quiet");
+    git(source, "config", "user.name", "NETGRID fixture");
+    git(source, "config", "user.email", "fixture@netgrid.invalid");
+    git(source, "config", "core.autocrlf", "false");
+    const base =
+      "Karte A: alt\n" +
+      "unveränderter Abstand\n".repeat(15) +
+      "Karte B: alt\n";
+    writeFileSync(path.join(source, "cards.md"), base);
+    git(source, "add", "cards.md");
+    git(source, "commit", "--quiet", "-m", "Fixture base");
+    git(source, "worktree", "add", "--quiet", "--detach", workspace);
+    writeFileSync(
+      path.join(workspace, "cards.md"),
+      base.replace("Karte A: alt", "Karte A: neu"),
+    );
+    writeFileSync(
+      path.join(source, "cards.md"),
+      base.replace(
+        conflict ? "Karte A: alt" : "Karte B: alt",
+        "Fremde Arbeit bleibt erhalten",
+      ),
+    );
+    const production = {
+      workspace,
+      sourceRepository: source,
+    } as CardProduction;
+    const before = git(source, "rev-parse", "HEAD");
+    if (conflict) {
+      assert.throws(() => integrateProductionCode(production, "fixture"));
+      assert.equal(git(source, "rev-parse", "HEAD"), before);
+      assert.equal(git(source, "diff", "--cached", "--name-only"), "");
+      assert.equal(
+        readFileSync(path.join(source, "cards.md"), "utf8"),
+        base.replace("Karte A: alt", "Fremde Arbeit bleibt erhalten"),
+      );
+    } else {
+      assert.deepEqual(integrateProductionCode(production, "fixture"), [
+        "cards.md",
+      ]);
+      assert.notEqual(git(source, "rev-parse", "HEAD"), before);
+      assert.equal(
+        git(source, "show", "HEAD:cards.md"),
+        base.replace("Karte A: alt", "Karte A: neu").trim(),
+      );
+      assert.equal(
+        readFileSync(path.join(source, "cards.md"), "utf8"),
+        base
+          .replace("Karte A: alt", "Karte A: neu")
+          .replace("Karte B: alt", "Fremde Arbeit bleibt erhalten"),
+      );
+      assert.equal(git(source, "diff", "--cached", "--name-only"), "");
+      assert.equal(git(source, "diff", "--name-only"), "cards.md");
+    }
+  });
 
 test("Produktionswerkzeuge lesen paginiert, bearbeiten eindeutige Dateien und führen Node mit wörtlichen Argumenten im eigenen Checkout aus", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-tools-"));

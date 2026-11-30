@@ -360,7 +360,7 @@ function codeFiles(production: CardProduction): string[] {
   );
   return files;
 }
-function integrateCode(
+export function integrateProductionCode(
   production: CardProduction,
   sessionId: string,
 ): string[] {
@@ -399,7 +399,8 @@ function integrateCode(
     ["diff", "--binary", "HEAD", "--", ...files],
     { cwd: production.workspace, maxBuffer: 32_000_000, windowsHide: true },
   );
-  // An unrelated dirty working tree is allowed; the touched paths and index must agree.
+  // Apply only this card's patch to both worktree and index. Other unstaged
+  // edits may share a file when their hunks do not overlap this production.
   ensure(
     git(production.sourceRepository, [
       "diff",
@@ -410,8 +411,14 @@ function integrateCode(
     "Andere vorgemerkte Git-Änderungen vor der automatischen Integration abschließen.",
     409,
   );
-  git(production.sourceRepository, ["apply", "--check", "--index", "-"], patch);
-  git(production.sourceRepository, ["apply", "--index", "-"], patch);
+  git(production.sourceRepository, ["apply", "--check", "-"], patch);
+  git(
+    production.sourceRepository,
+    ["apply", "--cached", "--check", "-"],
+    patch,
+  );
+  git(production.sourceRepository, ["apply", "-"], patch);
+  git(production.sourceRepository, ["apply", "--cached", "-"], patch);
   git(production.sourceRepository, [
     "commit",
     "-m",
@@ -670,7 +677,7 @@ export async function verifyProduction(
   if (production.stage === "implementation") {
     await checkImplementation(input, body.checks, signal);
     assertCurrent();
-    files = integrateCode(production, basic.sessionId);
+    files = integrateProductionCode(production, basic.sessionId);
     const record = path.join(rootOf(production), "job.json");
     atomicJson(record, {
       ...JSON.parse(readFileSync(record, "utf8")),
