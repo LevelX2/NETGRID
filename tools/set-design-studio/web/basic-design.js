@@ -37,14 +37,15 @@ window.NetgridBasicDesign = {
       attention: "Klärung erforderlich",
     };
     const openedSketches = new Set();
+    function rememberDetails(node, key) {
+      node.open = openedSketches.has(key);
+      node.addEventListener("toggle", () => {
+        if (node.open) openedSketches.add(key);
+        else openedSketches.delete(key);
+      });
+    }
     const cardCount = (count) => count + (count === 1 ? " Karte" : " Karten");
-    const sessions = () => {
-      const s = getSnapshot();
-      return [
-        ...s.basicDesignHistory,
-        ...(s.basicDesign ? [s.basicDesign] : []),
-      ];
-    };
+    const sessions = () => getSnapshot().basicDesignOrders;
     function setChoices() {
       const sets = new Map();
       const project = getSnapshot().setProject?.project;
@@ -187,7 +188,7 @@ window.NetgridBasicDesign = {
       const seedsField = field(
         "Erste Kartenideen",
         seeds,
-        "Eine Idee pro Zeile; Arbeitsnamen und grobe Effekte genügen.",
+        "Optional: eine Idee pro Zeile. Ein neuer Setauftrag kann zunächst ohne Karten beginnen.",
       );
       function updateMode() {
         const isNew = mode.value === "new";
@@ -232,14 +233,8 @@ window.NetgridBasicDesign = {
               .split(/\r?\n/)
               .map((x) => x.trim())
               .filter(Boolean);
-            if (
-              !newTitle.value.trim() ||
-              !newBrief.value.trim() ||
-              !ideas.length
-            )
-              throw new Error(
-                "Bitte Setname, Motiv und mindestens eine Kartenidee eintragen.",
-              );
+            if (!newTitle.value.trim() || !newBrief.value.trim())
+              throw new Error("Bitte Setname und Motiv eintragen.");
             await command("start_basic_design", {
               newSet: {
                 title: newTitle.value.trim(),
@@ -293,7 +288,7 @@ window.NetgridBasicDesign = {
             );
           await command("iterate_basic_design", {
             sessionId: session.id,
-            draftHash: session.latestDraft.hash,
+            draftHash: session.latestDraft?.hash ?? null,
             directives: directives.value.trim(),
           });
         },
@@ -415,120 +410,66 @@ window.NetgridBasicDesign = {
         }),
       );
     }
-    function historyView(history) {
-      if (!history.length) return null;
-      return panel(
-        "Bisherige Designaufträge",
-        el(
-          "div",
-          "panel-body basic-history",
-          history
-            .slice()
-            .reverse()
-            .map((item) => {
-              const details = el(
-                "details",
-                "basic-history-item",
-                el(
-                  "summary",
-                  "",
-                  item.set.title +
-                    " · " +
-                    cardCount(item.scope.targetIds.length) +
-                    " · " +
-                    (statusNames[item.status] ?? item.status),
-                ),
-                el("p", "", item.directives),
-                item.approval
-                  ? el(
-                      "p",
-                      "task-subtitle",
-                      "Freigabe gilt aktuell für " +
-                        item.approval.activeTargetIds.length +
-                        " von " +
-                        item.approval.targetIds.length +
-                        " Karten.",
-                    )
-                  : null,
-                item.latestDraft
-                  ? el(
-                      "div",
-                      "basic-sketch-grid",
-                      item.latestDraft.cards.map((card) =>
-                        sketch(card, "history:" + item.id),
-                      ),
-                    )
-                  : null,
-              );
-              return details;
-            }),
-        ),
+    function orderName(order) {
+      return (
+        order.title ??
+        (order.linkedTargetIds?.length === 1
+          ? (order.scope.targets[0]?.title ?? order.set.title) + " überarbeiten"
+          : order.set.title +
+            " · " +
+            cardCount(
+              order.linkedTargetIds?.length ?? order.scope.targetIds.length,
+            ))
       );
     }
-    function view() {
+    function cardAnchor(record) {
+      return "basic-card-" + record.setId + "-" + record.targetId;
+    }
+    function orderView(order) {
       const s = getSnapshot();
-      const session = s.basicDesign;
-      const start = button(
-        "Grunddesign beginnen",
-        () => openStart(),
-        "button button-primary",
-        !canWrite() || busy(),
+      const linked = s.basicDesignCards.filter(
+        (card) =>
+          card.setId === order.set.id && card.orderIds.includes(order.id),
       );
-      const heading = sectionHeading(
-        "Grunddesign",
-        "Ideen entwickeln, aus drei Perspektiven überarbeiten und anschließend freigeben.",
-        start,
-      );
-      if (!session)
-        return el(
-          "div",
-          "stack",
-          heading,
-          panel(
-            "Mit einem Set oder einer Auswahl beginnen",
-            el(
-              "div",
-              "panel-body",
-              el(
-                "p",
-                "",
-                "Du kannst einzelne Karten, einen Kartentyp oder ein ganzes Set zur Überarbeitung auswählen. Für ein neues Set genügen Motiv und erste Ideen.",
-              ),
-              el(
-                "p",
-                "",
-                "Arbeitsnamen und vorläufige Werte reichen im Grunddesign aus. Die genaue Ausarbeitung folgt nach deiner Freigabe.",
-              ),
-            ),
-          ),
-          historyView(s.basicDesignHistory),
-        );
-      const draft = session.latestDraft;
+      const draft = order.latestDraft;
       const actions = el("div", "button-row");
+      if (order.needsElaboration)
+        actions.append(
+          button(
+            "Ausarbeitung fortsetzen",
+            async () => {
+              try {
+                await command("start", { sessionId: order.id });
+              } catch (error) {
+                helpers.showError(error.message);
+              }
+            },
+            "button button-primary",
+            !canWrite() || busy(),
+          ),
+        );
       if (
-        draft &&
-        ["awaiting_approval", "elaborated", "paused", "attention"].includes(
-          session.status,
-        )
+        order.scope.targetIds.length &&
+        !["designing", "elaborating", "superseded"].includes(order.status)
       )
         actions.append(
           button(
             "Mit Direktiven überarbeiten",
-            () => openIteration(session),
+            () => openIteration(order),
             "button button-subtle",
             !canWrite() || busy(),
           ),
         );
-      if (session.status === "awaiting_approval" && draft)
+      if (order.status === "awaiting_approval" && draft)
         actions.append(
           button(
             "Diesen Entwurf freigeben und ausarbeiten",
             async () => {
               try {
                 await command("approve_basic_design", {
-                  sessionId: session.id,
+                  sessionId: order.id,
                   draftHash: draft.hash,
-                  targetIds: session.scope.targetIds,
+                  targetIds: order.scope.targetIds,
                 });
               } catch (error) {
                 helpers.showError(error.message);
@@ -538,155 +479,337 @@ window.NetgridBasicDesign = {
             !canWrite() || busy(),
           ),
         );
-      const current = el(
-        "div",
-        "panel-body stack",
-        phaseLine(session),
+      const details = el(
+        "details",
+        "basic-order basic-history-item",
+        el(
+          "summary",
+          "",
+          orderName(order),
+          " · ",
+          cardCount(linked.length),
+          " betroffen · ",
+          cardCount(order.scope.targetIds.length),
+          " aktuell",
+        ),
+        el("p", "task-subtitle", "Set: " + order.set.title),
+        order.scope.targetIds.length ? phaseLine(order) : null,
+        el("h4", "", "Vorgaben dieses Auftrags"),
+        el(
+          "p",
+          "source-text",
+          order.directives || "Keine zusätzlichen Direktiven.",
+        ),
         el(
           "div",
-          "badges",
-          badge(
-            statusNames[session.status] ?? session.status,
-            session.status === "awaiting_approval" ? "amber" : "blue",
-          ),
-          badge(cardCount(session.scope.targetIds.length)),
-          badge("Runde " + session.iteration),
+          "basic-order-links",
+          linked.map((card) => {
+            const link = el(
+              "a",
+              "",
+              card.current?.sketch.workingTitle ?? card.target.title,
+            );
+            link.href = "#design";
+            link.addEventListener("click", (event) => {
+              event.preventDefault();
+              const node = document.getElementById(cardAnchor(card));
+              if (node) {
+                node.open = true;
+                node.scrollIntoView({ block: "center", behavior: "smooth" });
+              }
+            });
+            return el(
+              "p",
+              "task-subtitle",
+              link,
+              card.currentOrderId === order.id
+                ? " · hier in Bearbeitung"
+                : " · aktueller Stand in neuerem Auftrag",
+            );
+          }),
         ),
-        el(
-          "details",
-          "basic-history-item basic-directives",
-          el("summary", "", "Auftrag und Direktiven"),
-          el("p", "source-text", session.directives),
-        ),
-        session.reason && ["attention", "paused"].includes(session.status)
-          ? el("p", "info-line", session.reason)
-          : null,
+        order.reason ? el("p", "info-line", order.reason) : null,
         draft
           ? el(
               "details",
               "basic-history-item",
-              el("summary", "", "Zusammenführung der Perspektiven"),
+              el("summary", "", "Ergebnis dieser Designrunde"),
               el("p", "result-summary", draft.summary),
             )
-          : el(
-              "p",
-              "task-subtitle",
-              "Die drei Perspektiven arbeiten an der ersten Entwurfsfassung.",
-            ),
-        session.status === "awaiting_approval"
+          : null,
+        actions.childElementCount
           ? el(
-              "p",
-              "info-line",
-              "Die folgenden Skizzen sind der Stand für deine Entscheidung. Erst deine Freigabe eröffnet die Ausarbeitung genau dieser Karten.",
+              "details",
+              "basic-history-item",
+              el("summary", "", "Optionale Bedienung ohne Chat"),
+              actions,
             )
           : null,
-        actions,
-      );
-      const iterations = el(
-        "div",
-        "panel-body stack",
-        session.iterations.map((iteration) => {
-          const details = el(
-            "details",
-            "basic-history-item",
-            el("summary", "", "Runde " + iteration.number),
-          );
-          if (iteration.draft?.summary)
-            details.append(el("p", "", iteration.draft.summary));
-          for (const report of iteration.perspectives) {
-            const names = {
-              "designer-systems": "Systeme und Deckbau",
-              "designer-experience": "Spielerlebnis",
-              "designer-world": "Welt und Setkohärenz",
-            };
-            details.append(
+        order.iterations.length
+          ? el(
+              "details",
+              "basic-history-item",
               el(
-                "details",
-                "basic-history-item",
-                el("summary", "", names[report.roleId]),
-                el("p", "source-text", report.summary),
+                "summary",
+                "",
+                "Arbeitsnotizen · " + order.iterations.length + " Designrunden",
+              ),
+              order.iterations.map((iteration) =>
                 el(
-                  "div",
-                  "basic-sketch-grid",
-                  report.cards.map((card) =>
-                    sketch(
-                      card,
-                      session.id + ":" + iteration.number + ":" + report.roleId,
+                  "details",
+                  "basic-history-item",
+                  el("summary", "", "Runde " + iteration.number),
+                  el("p", "", iteration.directives),
+                  iteration.perspectives.map((report) =>
+                    el(
+                      "p",
+                      "source-text",
+                      report.roleId + ": " + report.summary,
                     ),
                   ),
                 ),
               ),
-            );
-          }
-          return details;
-        }),
+            )
+          : null,
       );
-      const elaborations = session.elaborations.filter(
-        (entry) => entry.draftHash === draft?.hash,
+      details.dataset.orderId = order.id;
+      [details, ...details.querySelectorAll("details")].forEach((node, index) =>
+        rememberDetails(node, "order:" + order.id + ":" + index),
       );
-      const elaboratedCards = elaborations.flatMap((entry) =>
-        entry.cards.filter((card) => card.kind === "card"),
-      );
-      const elaboration = elaboratedCards.length
-        ? panel(
-            "Ausgearbeitete Karten",
+      return details;
+    }
+    function cardView(record) {
+      const node = record.current
+        ? sketch(record.current.sketch, "card:" + record.setId)
+        : el(
+            "details",
+            "basic-sketch",
+            el("summary", "", record.target.title),
             el(
-              "div",
-              "panel-body basic-sketch-grid",
-              elaboratedCards.map((card) =>
+              "p",
+              "",
+              "Aus dieser Arbeitsidee entsteht der erste Kartenentwurf.",
+            ),
+          );
+      node.id = cardAnchor(record);
+      node.dataset.targetId = record.targetId;
+      node.dataset.setId = record.setId;
+      node.append(
+        el(
+          "div",
+          "badges",
+          badge(statusNames[record.status] ?? record.status),
+          badge(
+            record.current ? "Fassung " + record.current.number : "Arbeitsidee",
+          ),
+          badge(record.setTitle),
+        ),
+      );
+      const orders = sessions().filter((order) =>
+        record.orderIds.includes(order.id),
+      );
+      node.append(
+        el(
+          "details",
+          "basic-history-item",
+          el("summary", "", "Zugehörige Aufträge · " + orders.length),
+          orders.map((order) =>
+            el(
+              "section",
+              "basic-card-order",
+              el("strong", "", orderName(order)),
+              el(
+                "p",
+                "task-subtitle",
+                record.currentOrderId === order.id
+                  ? "Hier wird die Karte aktuell bearbeitet."
+                  : "Früherer Arbeitsanlass; der aktuelle Kartenstand ist oben zu sehen.",
+              ),
+              el("p", "source-text", order.directives),
+            ),
+          ),
+        ),
+      );
+      const reports = orders.flatMap((order) =>
+        order.iterations.flatMap((iteration) =>
+          iteration.perspectives.flatMap((report) =>
+            report.cards
+              .filter((card) => card.targetId === record.targetId)
+              .map((card) => ({ order, iteration, report, card })),
+          ),
+        ),
+      );
+      if (reports.length)
+        node.append(
+          el(
+            "details",
+            "basic-history-item",
+            el("summary", "", "Designperspektiven zur Karte"),
+            reports.map(({ order, iteration, report, card }) =>
+              el(
+                "details",
+                "basic-history-item",
                 el(
-                  "article",
-                  "basic-sketch",
-                  el("h3", "", card.texts.de.title),
-                  el("p", "basic-effect", card.texts.de.rulesText),
-                  el(
-                    "details",
-                    "",
-                    el("summary", "", "Englische Fassung"),
-                    el("h4", "", card.texts.en.title),
-                    el("p", "basic-effect", card.texts.en.rulesText),
-                  ),
+                  "summary",
+                  "",
+                  orderName(order) +
+                    " · Runde " +
+                    iteration.number +
+                    " · " +
+                    report.roleId,
                 ),
+                el("p", "", card.effect),
+                el("p", "task-subtitle", card.workingValues),
+                el("p", "", card.strengths),
+                el("p", "", card.weaknesses),
               ),
             ),
-          )
-        : null;
+          ),
+        );
+      if (record.elaboration?.kind === "card")
+        node.append(
+          el(
+            "details",
+            "basic-history-item",
+            el("summary", "", "Ausgearbeitete Fassung"),
+            el("p", "basic-effect", record.elaboration.texts.de.rulesText),
+            el("h4", "", record.elaboration.texts.en.title),
+            el("p", "basic-effect", record.elaboration.texts.en.rulesText),
+          ),
+        );
+      node.append(
+        el(
+          "details",
+          "basic-card-history basic-history-item",
+          el(
+            "summary",
+            "",
+            "Verlauf · " + record.history.length + " frühere Fassungen",
+          ),
+          record.history.length
+            ? record.history
+                .slice()
+                .reverse()
+                .map((version) =>
+                  el(
+                    "section",
+                    "basic-history-version",
+                    el(
+                      "p",
+                      "task-subtitle",
+                      "Fassung " + version.number + " · " + version.reason,
+                    ),
+                    sketch(
+                      version.sketch,
+                      "version:" + record.setId + ":" + version.hash,
+                    ),
+                  ),
+                )
+            : el(
+                "p",
+                "task-subtitle",
+                "Für diese Karte gibt es noch keine frühere Fassung.",
+              ),
+        ),
+      );
+      [...node.querySelectorAll("details")]
+        .filter((item) => !item.classList.contains("basic-sketch"))
+        .forEach((item, index) =>
+          rememberDetails(
+            item,
+            "card-details:" +
+              record.setId +
+              ":" +
+              record.targetId +
+              ":" +
+              index,
+          ),
+        );
+      return node;
+    }
+    function view() {
+      const s = getSnapshot();
+      const cards = s.basicDesignCards;
+      const active = sessions().filter(
+        (order) => !["superseded", "elaborated"].includes(order.status),
+      );
+      const closed = sessions().filter((order) =>
+        ["superseded", "elaborated"].includes(order.status),
+      );
       return el(
         "div",
         "stack",
-        heading,
-        panel(session.set.title, current),
-        draft
+        sectionHeading(
+          "Grunddesign",
+          "Jede Karte hat einen aktuellen Stand. Aufträge halten Anlass und Vorgaben fest.",
+        ),
+        el(
+          "p",
+          "info-line",
+          "Änderungswünsche und Freigaben gibst du im begleitenden Chat an. Hier siehst du die Ergebnisse und den aktuellen Stand jeder Karte; die Formulare sind optional.",
+        ),
+        s.basicDesignNeedsReconciliation
           ? el(
-              "div",
-              "basic-sketch-grid",
-              draft.cards.map((card) => sketch(card, "current:" + session.id)),
+              "p",
+              "info-line",
+              "Die bestehenden Aufträge müssen noch in den gemeinsamen Kartenbestand übernommen werden.",
             )
           : null,
-        elaboration,
-        session.iterations.length
-          ? panel("Designrunden und Perspektiven", iterations)
+        cards.length
+          ? el("div", "basic-sketch-grid", cards.map(cardView))
+          : panel(
+              "Noch keine Kartenentwürfe",
+              el(
+                "div",
+                "panel-body",
+                "Ein Auftrag kann mit einer Setidee beginnen. Die Karten entstehen während des Grunddesigns.",
+              ),
+            ),
+        active.length
+          ? panel(
+              "Aufträge und Vorgaben",
+              el("div", "panel-body basic-history", active.map(orderView)),
+            )
           : null,
-        historyView(s.basicDesignHistory),
+        closed.length
+          ? panel(
+              "Abgeschlossene Aufträge",
+              el("div", "panel-body basic-history", closed.map(orderView)),
+            )
+          : null,
+        el(
+          "details",
+          "basic-history-item",
+          el("summary", "", "Auftrag ohne Chat anlegen"),
+          button(
+            "Grunddesign beginnen",
+            () => openStart(),
+            "button button-subtle",
+            !canWrite() || busy(),
+          ),
+        ),
       );
     }
     function summary() {
-      const session = getSnapshot().basicDesign;
-      if (!session) return null;
+      const cards = getSnapshot().basicDesignCards;
+      if (!cards.length && !sessions().length) return null;
       return panel(
-        "Grunddesign · " + session.set.title,
+        "Grunddesign",
         el(
           "div",
           "panel-body stack",
-          phaseLine(session),
           el(
-            "div",
-            "badges",
-            badge(statusNames[session.status] ?? session.status),
-            badge(cardCount(session.scope.targetIds.length)),
+            "p",
+            "",
+            cardCount(cards.length) +
+              " mit gemeinsamem aktuellem Stand · " +
+              sessions().filter(
+                (order) => !["superseded", "elaborated"].includes(order.status),
+              ).length +
+              " offene Aufträge",
           ),
           button(
-            "Entwürfe und Freigabe öffnen",
+            "Kartenentwürfe öffnen",
             () => navigate("design"),
             "button button-primary",
           ),
