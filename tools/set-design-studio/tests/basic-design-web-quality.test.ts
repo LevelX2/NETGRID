@@ -585,6 +585,52 @@ test(
     await expect(cardEntry.locator(".basic-approval-note")).toHaveText(
       "Rezkosten 3 statt 2",
     );
+    const namingTask = store
+      .snapshot()
+      .tasks.find(
+        (task) =>
+          task.roleId === "naming-editor" &&
+          task.basicDesign?.sessionId === released.currentOrderId,
+      );
+    assert.ok(namingTask);
+    await page.locator('#navigation a[data-view="team"]').click();
+    const namingRow = page
+      .locator("tbody tr")
+      .filter({ hasText: "naming-editor" });
+    await expect(namingRow).toContainText(
+      released.current!.sketch.workingTitle,
+    );
+    await namingRow.locator(".task-title").click();
+    await expect(
+      dialog.getByRole("heading", {
+        name: released.current!.sketch.workingTitle,
+        exact: true,
+      }),
+    ).toBeVisible();
+    await expect(dialog).toContainText(
+      "Prüft den deutschen und englischen Namen",
+    );
+    await expect(dialog).not.toContainText("Gesamtes Studio");
+    for (const label of [
+      "Auftragskennung",
+      "Eingabebindung",
+      "Rollenrevision",
+      "Sitzung",
+      "Konfigurationsquelle",
+    ])
+      await expect(dialog.getByText(label, { exact: true })).toHaveCount(0);
+    await expect(dialog).not.toContainText(namingTask.id);
+    await expect(dialog).not.toContainText(namingTask.objective);
+    await expect(dialog.getByText("Eingeplant", { exact: true })).toBeHidden();
+    await dialog.getByText("Zeitpunkte", { exact: true }).click();
+    await expect(dialog.getByText("Eingeplant", { exact: true })).toBeVisible();
+    await expect(
+      dialog.getByText("Vollständiger Vorschlag", { exact: true }),
+    ).toBeVisible();
+    await expect(dialog.locator("pre")).toBeHidden();
+    await dialog
+      .getByRole("button", { name: "Schließen", exact: true })
+      .click();
     assert.deepEqual(errors, []);
   },
 );
