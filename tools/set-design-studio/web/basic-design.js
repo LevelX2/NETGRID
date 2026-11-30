@@ -31,6 +31,7 @@ window.NetgridBasicDesign = {
     const statusNames = {
       designing: "Grunddesign in Arbeit",
       awaiting_approval: "Deine Freigabe steht aus",
+      queued: "Freigegeben · Ausarbeitung vorgemerkt",
       elaborating: "Ausarbeitung läuft",
       elaborated: "Ausarbeitung vorgelegt",
       paused: "Angehalten",
@@ -42,6 +43,8 @@ window.NetgridBasicDesign = {
       "designer-world": "Welt und Setidee",
     };
     const openedSketches = new Set();
+    const approvalNotes = new Map();
+    const pendingApprovals = new Set();
     function rememberDetails(node, key) {
       node.open = openedSketches.has(key);
       node.addEventListener("toggle", () => {
@@ -391,11 +394,13 @@ window.NetgridBasicDesign = {
       return node;
     }
     function phaseLine(session) {
-      const current = ["elaborating", "elaborated"].includes(session.status)
-        ? 2
-        : session.status === "awaiting_approval"
-          ? 1
-          : 0;
+      const current =
+        session.approval ||
+        ["queued", "elaborating", "elaborated"].includes(session.status)
+          ? 2
+          : session.status === "awaiting_approval"
+            ? 1
+            : 0;
       return el(
         "ol",
         "basic-phases",
@@ -617,6 +622,193 @@ window.NetgridBasicDesign = {
       const orders = sessions().filter((order) =>
         record.orderIds.includes(order.id),
       );
+      const currentOrder = orders.find(
+        (order) => order.id === record.currentOrderId,
+      );
+      if (
+        record.current &&
+        record.status === "awaiting_approval" &&
+        currentOrder?.status === "awaiting_approval"
+      ) {
+        const key =
+          record.setId + ":" + record.targetId + ":" + record.current.hash;
+        const note = input(
+          "text",
+          "Zum Beispiel: Rezkosten 3 statt 2",
+          approvalNotes.get(key) ?? "",
+          "approval-note-" + record.setId + "-" + record.targetId,
+        );
+        note.maxLength = 500;
+        note.disabled = pendingApprovals.has(key);
+        note.addEventListener("input", () =>
+          approvalNotes.set(key, note.value),
+        );
+        const approve = button(
+          "Zur Umsetzung freigeben",
+          async () => {
+            if (pendingApprovals.has(key)) return;
+            pendingApprovals.add(key);
+            approve.disabled = true;
+            note.disabled = true;
+            try {
+              await command("approve_basic_design_card", {
+                setId: record.setId,
+                targetId: record.targetId,
+                versionHash: record.current.hash,
+                note: note.value.trim(),
+              });
+              approvalNotes.delete(key);
+            } catch (error) {
+              helpers.showError(error.message);
+            } finally {
+              pendingApprovals.delete(key);
+              approve.disabled = !canWrite();
+              note.disabled = false;
+            }
+          },
+          "button button-primary",
+          !canWrite() || pendingApprovals.has(key),
+        );
+        node.append(
+          el(
+            "section",
+            "basic-card-release",
+            field(
+              "Kurzer Hinweis zur Umsetzung (optional)",
+              note,
+              "Gilt verbindlich für diese Karte. Größere Änderungen besprechen wir im Chat.",
+            ),
+            approve,
+            el(
+              "p",
+              "task-subtitle",
+              "Gibt nur diese Kartenfassung frei. Startet die Ausarbeitung oder reiht sie hinter laufender Arbeit ein.",
+            ),
+          ),
+        );
+      }
+      if (record.approval && currentOrder) {
+        const reports = currentOrder.specialistReports.filter(
+          (report) => report.draftHash === currentOrder.latestDraft?.hash,
+        );
+        const stage = (roles, complete) => {
+          if (complete) return "Liegt vor";
+          const tasks = getSnapshot().tasks.filter(
+            (task) =>
+              task.basicDesign?.sessionId === currentOrder.id &&
+              roles.includes(task.roleId),
+          );
+          if (tasks.some((task) => task.status === "running"))
+            return "In Arbeit";
+          if (tasks.some((task) => ["failed", "stale"].includes(task.status)))
+            return "Klärung erforderlich";
+          return record.status === "queued"
+            ? "Vorgemerkt"
+            : record.status === "paused"
+              ? "Angehalten"
+              : "Ausstehend";
+        };
+        node.append(
+          el(
+            "section",
+            "basic-card-release",
+            el("h4", "", "Zur Umsetzung freigegeben"),
+            el(
+              "p",
+              "task-subtitle",
+              "Freigabe für Fassung " +
+                record.current.number +
+                (record.approval.note ? " mit verbindlichem Hinweis:" : "."),
+            ),
+            record.approval.note
+              ? el("p", "basic-approval-note source-text", record.approval.note)
+              : null,
+            el(
+              "ul",
+              "basic-release-progress",
+              el(
+                "li",
+                "",
+                "Kartentext DE/EN · " +
+                  stage(["coordinator"], !!record.elaboration),
+              ),
+              el(
+                "li",
+                "",
+                "Regel- und Namensprüfung · " +
+                  stage(
+                    ["rules-editor", "naming-editor"],
+                    ["rules-editor", "naming-editor"].every((role) =>
+                      reports.some((report) => report.roleId === role),
+                    ),
+                  ),
+              ),
+              currentOrder.purpose === "card_elaboration"
+                ? [
+                    el(
+                      "li",
+                      "",
+                      "Bildauftrag · " +
+                        stage(
+                          ["art-director"],
+                          reports.some(
+                            (report) => report.roleId === "art-director",
+                          ),
+                        ),
+                    ),
+                    el(
+                      "li",
+                      "",
+                      "Regeltechnische Umsetzung vorbereiten · " +
+                        stage(
+                          ["implementation"],
+                          reports.some(
+                            (report) => report.roleId === "implementation",
+                          ),
+                        ),
+                    ),
+                  ]
+                : null,
+            ),
+            currentOrder.reason
+              ? el("p", "task-subtitle", currentOrder.reason)
+              : null,
+            el(
+              "p",
+              "task-subtitle",
+              "Bilderzeugung bei Bedarf, Kartenlayout und Codeumsetzung führen wir anschließend über den Chat aus. Vorhandene Bilder werden auf Eignung geprüft.",
+            ),
+            reports.length
+              ? el(
+                  "details",
+                  "basic-history-item",
+                  el("summary", "", "Ergebnisse der Ausarbeitung"),
+                  reports.map((report) =>
+                    el(
+                      "section",
+                      "basic-specialist-report",
+                      el(
+                        "h4",
+                        "",
+                        {
+                          "rules-editor": "Regelprüfung",
+                          "naming-editor": "Namen",
+                          "art-director": "Bildauftrag",
+                          implementation: "Regelumsetzung",
+                        }[report.roleId] ?? report.roleId,
+                      ),
+                      el(
+                        "p",
+                        "source-text",
+                        JSON.parse(report.result.proposal.body).reason,
+                      ),
+                    ),
+                  ),
+                )
+              : null,
+          ),
+        );
+      }
       node.append(
         el(
           "details",
@@ -759,7 +951,7 @@ window.NetgridBasicDesign = {
         el(
           "p",
           "info-line",
-          "Änderungswünsche und Freigaben gibst du im begleitenden Chat an. Hier siehst du die Ergebnisse und den aktuellen Stand jeder Karte; die Formulare sind optional.",
+          "Änderungswünsche und Freigaben besprechen wir im begleitenden Chat. Einzelne Karten kannst du hier auch direkt zur Umsetzung freigeben und einen kurzen Hinweis mitgeben.",
         ),
         s.basicDesignNeedsReconciliation
           ? el(

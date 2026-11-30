@@ -121,6 +121,9 @@ export type BasicDraft = {
 };
 export type BasicApproval = {
   draftHash: string;
+  /** Human correction is part of this decision, without rewriting the source sketch. */
+  note?: string;
+  decisionHash?: string;
   /** Original human decision when an unchanged subset remains in this order. */
   sourceDraftHash?: string;
   targetIds: string[];
@@ -133,6 +136,7 @@ export type BasicTask = {
   kind: "perspective" | "integration" | "elaboration" | "specialist";
   targetIds: string[];
   draftHash: string | null;
+  approvalHash?: string;
 };
 export type BasicIteration = {
   number: number;
@@ -150,6 +154,8 @@ export type BasicIteration = {
 };
 export type BasicDesignSession = {
   id: string;
+  purpose?: "card_elaboration";
+  sourceOrderId?: string;
   title?: string;
   /** All cards affected by this work request, including cards now worked elsewhere. */
   linkedTargetIds?: string[];
@@ -165,6 +171,7 @@ export type BasicDesignSession = {
   status:
     | "designing"
     | "awaiting_approval"
+    | "queued"
     | "elaborating"
     | "elaborated"
     | "paused"
@@ -217,7 +224,13 @@ export type BasicDesignCard = {
   status: BasicDesignSession["status"];
   current: BasicCardVersion | null;
   history: BasicCardVersion[];
-  approval: { versionHash: string; orderId: string; approvedAt: string } | null;
+  approval: {
+    versionHash: string;
+    orderId: string;
+    approvedAt: string;
+    note?: string;
+    decisionHash?: string;
+  } | null;
   elaboration: SetArtifactContent | null;
 };
 export type BasicAgentContext = {
@@ -230,6 +243,7 @@ export type BasicAgentContext = {
   directives: string;
   previousDraft: BasicDraft | null;
   approvedDraft: BasicDraft | null;
+  approval?: BasicApproval | null;
   elaborations: BasicDesignSession["elaborations"];
   protocol: string;
   relatedOrders?: {
@@ -257,6 +271,10 @@ export function basicRoleFocus(roleId: string): string {
       "Regelredaktion nach Freigabe: konkrete Kosten, Ziele, Timing, Dauer, Grenzen und Auflösung sowie gleiche DE/EN-Semantik prüfen. Die ausgearbeitete Fassung gegen die ausdrücklich freigegebene grobe Wirkung prüfen. Textpräzisierung von mechanischer Umgestaltung unterscheiden; letztere benötigt Rückkehr zum Basisdesign.",
     "naming-editor":
       "Namensredaktion nach Freigabe: Arbeitsname, deutsche und englische Titel/Untertitel, Bedeutung, Motiv, Kartentyp, lokale Namenskollisionen und Verwechselbarkeit anhand der gelieferten Titelbestände prüfen. Namen verständlich und idiomatisch ausarbeiten, ohne die freigegebene Mechanik zu verändern.",
+    "art-director":
+      "Bildauftrag nach Freigabe: Entwickle ein konkretes originales Motiv und einen verwendbaren Bildbrief für die ausgearbeitete Karte. Prüfe, welches Motiv zur aktuellen Wirkung und zum Namen passt. Vorhandene Illustrationen sollen wiederverwendet werden, sofern sie passen; beauftrage sonst eine neue Illustration. Ohne gebundenes Asset ist die Bestandsprüfung offen. Behaupte keine ausgeführte Bilderzeugung, Assetprüfung oder fertige Kartenmontage.",
+    implementation:
+      "Umsetzungsauftrag nach Freigabe: Prüfe die regeltechnische Umsetzbarkeit der ausgearbeiteten Karte und beschreibe den konkreten CardSpec-/Enginebedarf, betroffene Paketgrenzen sowie wenige passende Prüfszenarien. Vorhandene generische Mechaniken bevorzugen. Benenne tatsächliche Regelunklarheiten. Liefere einen konkreten Arbeitsauftrag für die Umsetzung über den Chat; behaupte keine geschriebenen Dateien, ausgeführten Tests oder spielbare Implementierung.",
   };
   ensure(
     directions[roleId],
@@ -268,6 +286,8 @@ export function basicRoleFocus(roleId: string): string {
 }
 
 export function basicProtocol(task: BasicTask): string {
+  const approvalDirection =
+    "Die menschliche Freigabe steht in basicDesign.approval. Ihr optionaler note ist eine verbindliche Korrektur des freigegebenen Entwurfs, etwa Rezkosten 3 statt 2; sie hat bei Widerspruch Vorrang vor den alten Arbeitswerten und älteren Direktiven. Solche ausdrücklich genehmigten Korrekturen direkt ausarbeiten und prüfen, nicht erneut zum Grunddesign schicken. Unklare oder darüber hinaus nötige mechanische Änderungen konkret benennen. Ist approval.decisionHash vorhanden, liefere zusätzlich approvalHash mit genau diesem Wert; er bindet Entwurf UND Hinweis. ";
   const sketches =
     "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,workingTitleEn,nameRationale,comparisons:[{refId,similarity,difference}],effect,workingValues,function,strengths,weaknesses}] (workingTitle deutsch, workingTitleEn englischer Arbeitstitel; alle Textfelder Strings; Arbeitswerte dürfen grob bleiben). Wähle je Entwurf die zwei oder drei mechanisch ähnlichsten vorhandenen Karten aus referenceCardFacts, mit ihrer exakten refId sowie kurzer Gemeinsamkeit und wichtigstem Unterschied; berücksichtige auch nähere Alternativen zu den bereits im Slot genannten Titeln. Nur bereitgestellte Vollbelege verwenden. Fehlen Vergleichsbelege, liefere den englischen Arbeitstitel und lasse comparisons weg; benenne die Lücke, statt Karten oder Ähnlichkeiten zu erfinden. Die Titel sind frühe Namensideen, keine endgültige Namensredaktion. nameRationale erklärt in zwei bis vier konkreten Sätzen die Idee hinter deutschem und englischem Arbeitstitel: Welchen Vorgang oder Gegenstand stellt man sich in der Spielwelt vor, und wie erklärt diese Vorstellung die Regelwirkung? Eigene Motivvorschläge als eigene Ideen beschreiben, keine historische Setgeschichte erfinden";
   if (task.kind === "perspective")
@@ -275,8 +295,14 @@ export function basicProtocol(task: BasicTask): string {
   if (task.kind === "integration")
     return `${BASIC_DESIGN_DIRECTION} Integriere die drei gelieferten Perspektiven und den vorherigen Entwurf. Du darfst begründet abwägen; offene Fragen und unterschiedliche Einschätzungen sind zulässig. Liefere proposal.body als JSON {kind:'basic_design_integration',summary,${sketches},next:'iterate'|'ready_for_human',directives:string}. iterate benötigt konkrete neue Arbeitsanweisungen und einen veränderten Entwurf. ready_for_human legt einen brauchbaren, konkret prüfbaren Stand vor und erteilt keine menschliche Freigabe. reviewDecisions:[], localizations:null.`;
   if (task.kind === "elaboration")
-    return "Menschlich freigegebener Basisentwurf liegt in basicDesign.approvedDraft. Arbeite ausschließlich seine gebundenen Ziele aus: exakte Werte, vollständige gleichbedeutende DE/EN-Karten mit sprachneutralem Header. Attraktivität und Wirkung nicht still abschwächen oder mechanisch umgestalten. Liefere proposal.body als JSON {kind:'basic_design_elaboration',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason,cards:[vollständige SetArtifactContent-Karten mit kind:'card',slotId,side,cardType,characteristics,texts:{de,en},designNotes]}. Bei nötiger mechanischer Änderung: requires_basic_design, konkreter Grund, cards:[]; dies kehrt ohne Übernahme in das Basisdesign zurück. Keine Datei-, Engine-, Bild- oder Pooländerung. reviewDecisions:[], localizations:null.";
-  return "Prüfe ausschließlich die ausgearbeiteten Karten in basicDesign.elaborations gegen den menschlich freigegebenen Basisentwurf und deinen konkreten Fachauftrag. Keine mechanische Abschwächung oder Umgestaltung. Liefere proposal.body als JSON {kind:'basic_design_specialist',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason}. Mechanische Abweichungen benötigen requires_basic_design mit konkretem Grund; reine Text-/Namensbefunde stehen im Bericht und gelten nicht als neue Regelautorität. Keine Behauptung ausgeführter Partien, Engine- oder Kartenpoolfreigabe. reviewDecisions:[], localizations:null.";
+    return (
+      approvalDirection +
+      "Menschlich freigegebener Basisentwurf liegt in basicDesign.approvedDraft. Arbeite ausschließlich seine gebundenen Ziele aus: exakte Werte, vollständige gleichbedeutende DE/EN-Karten mit sprachneutralem Header. Attraktivität und Wirkung nicht still abschwächen oder mechanisch umgestalten. Liefere proposal.body als JSON {kind:'basic_design_elaboration',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason,cards:[vollständige SetArtifactContent-Karten mit kind:'card',slotId,side,cardType,characteristics,texts:{de,en},designNotes]}. Bei nötiger mechanischer Änderung: requires_basic_design, konkreter Grund, cards:[]; dies kehrt ohne Übernahme in das Basisdesign zurück. Keine Datei-, Engine-, Bild- oder Pooländerung. reviewDecisions:[], localizations:null."
+    );
+  return (
+    approvalDirection +
+    "Prüfe ausschließlich die ausgearbeiteten Karten in basicDesign.elaborations gegen den menschlich freigegebenen Basisentwurf und deinen konkreten Fachauftrag. Keine mechanische Abschwächung oder Umgestaltung. Liefere proposal.body als JSON {kind:'basic_design_specialist',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason}. Mechanische Abweichungen benötigen requires_basic_design mit konkretem Grund; reine Text-/Namensbefunde stehen im Bericht und gelten nicht als neue Regelautorität. Keine Behauptung ausgeführter Partien, Engine- oder Kartenpoolfreigabe. reviewDecisions:[], localizations:null."
+  );
 }
 
 export function basicBody(result: WorkerResult): Record<string, unknown> {
@@ -395,18 +421,33 @@ export function basicDraft(
 export function assertBasicApproval(
   session: BasicDesignSession,
   draftHash: unknown,
+  approvalHash?: unknown,
 ): void {
   ensure(
     session.approval &&
       session.latestDraft &&
       session.approval.draftHash === draftHash &&
       session.latestDraft.hash === draftHash &&
+      (!session.approval.decisionHash ||
+        (session.approval.decisionHash === approvalHash &&
+          session.approval.decisionHash ===
+            basicApprovalHash(session.approval))) &&
       session.scope.targetIds.every((id) =>
         session.approval!.activeTargetIds.includes(id),
       ),
     "BASIC_DESIGN_APPROVAL_REQUIRED",
     "Ausarbeitung benötigt die ausdrückliche menschliche Freigabe des aktuellen vollständigen Basisentwurfs.",
     409,
+  );
+}
+
+export function basicApprovalHash(approval: BasicApproval): string {
+  return hash(
+    JSON.stringify({
+      draftHash: approval.draftHash,
+      targetIds: approval.targetIds,
+      note: approval.note ?? "",
+    }),
   );
 }
 

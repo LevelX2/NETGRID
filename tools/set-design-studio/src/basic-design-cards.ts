@@ -102,6 +102,12 @@ export function syncDesignCardStatus(
         versionHash: card.current.hash,
         orderId: order.id,
         approvedAt: order.approval.approvedAt,
+        ...(order.approval.note === undefined
+          ? {}
+          : { note: order.approval.note }),
+        ...(order.approval.decisionHash
+          ? { decisionHash: order.approval.decisionHash }
+          : {}),
       };
     const elaborated = order.elaborations
       .filter((entry) => entry.draftHash === order.latestDraft?.hash)

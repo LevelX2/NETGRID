@@ -109,6 +109,24 @@ ihre vollständige Auswahl. Erst dann werden präzise DE/EN-Karten und passende
 Fachprüfungen beauftragt. Eine nötige mechanische Neugestaltung geht zur erneuten
 menschlichen Freigabe ins Grunddesign zurück.
 
+Direkt an jeder geöffneten Karte steht **Zur Umsetzung freigeben** mit einem
+optionalen kurzen Hinweisfeld. Damit wird nur diese Kartenfassung freigegeben.
+Ein Hinweis wie „Rezkosten 3 statt 2“ ist verbindlich und löst keine neue
+Designrunde aus. Die Karte erhält einen verknüpften Umsetzungsauftrag;
+die übrigen Karten bleiben unberührt. Weitere Einzelfreigaben werden während
+laufender Arbeit vorgemerkt und danach nacheinander ausgearbeitet. Bei Pause
+oder Fehler wird nicht automatisch zum nächsten Auftrag gewechselt.
+
+Die Karte zeigt Kartentext, Regel-/Namensprüfung, Bildauftrag und Vorbereitung
+der Regelumsetzung getrennt mit ihrem tatsächlichen Fortschritt. Der Bildauftrag
+berücksichtigt die Wiederverwendung passender Illustrationen. Bildgenerierung,
+Kartenmontage und ausführende Codearbeit erfolgen derzeit anschließend über
+den Chat; ein fertiger Fachbericht meldet diese Arbeit nicht als erledigt.
+Für die Chatsteuerung verwendet `approve_basic_design_card` die Parameter
+`setId`, `targetId`, `versionHash` und optional `note` (bis 500 Zeichen).
+Die Entscheidung bindet Skizze und Hinweis gemeinsam; alte Kartenfassungen
+und doppelte Freigaben werden abgewiesen.
+
 Für eine Teilüberarbeitung erneut **Grunddesign starten**, das Set und zum
 Beispiel **Alle Karten eines Typs → Upgrade** wählen. Nur diese Karten kehren
 ins Grunddesign zurück und verlieren eine frühere Freigabe. Andere Karten

@@ -294,6 +294,7 @@ export type Command = {
     | "iterate_basic_design"
     | "complete_basic_design_details"
     | "approve_basic_design"
+    | "approve_basic_design_card"
     | "create_run"
     | "create_project"
     | "start_project"

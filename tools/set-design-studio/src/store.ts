@@ -2,6 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { mkdirSync } from "node:fs";
+import { approveDesignCard } from "./basic-design-release.ts";
 import {
   designCards,
   linkDesignCards,
@@ -790,8 +791,9 @@ export class StudioStore {
     state: State,
     session: BasicDesignSession,
     phase: "designing" | "elaborating",
+    queued = false,
   ): void {
-    if (state.run) {
+    if (state.run && !queued) {
       state.previousRuns ??= [];
       state.previousRuns = state.previousRuns.filter(
         (run) => run.id !== state.run!.id,
@@ -799,14 +801,14 @@ export class StudioStore {
       state.previousRuns.push(structuredClone(state.run));
     }
     session.runId = randomUUID();
-    session.status = phase;
-    session.reason = null;
-    state.run = {
+    session.status = queued ? "queued" : phase;
+    if (!queued) session.reason = null;
+    const run: Run = {
       id: session.runId,
       name: `${session.set.title} · ${phase === "designing" ? "Basisdesign" : "Ausarbeitung"}`,
-      status: "running",
+      status: queued ? "paused" : "running",
       createdAt: this.iso(),
-      startedAt: this.iso(),
+      startedAt: queued ? null : this.iso(),
       activeMs: 0,
       limits: {
         concurrency: 3,
@@ -817,6 +819,12 @@ export class StudioStore {
       usage: { input: 0, cached: 0, output: 0 },
       reason: null,
     };
+    if (queued) {
+      state.previousRuns ??= [];
+      state.previousRuns.push(run);
+      return;
+    }
+    state.run = run;
     state.chargedAt = this.now();
   }
   basicTask(
@@ -836,6 +844,10 @@ export class StudioStore {
         kind === "elaboration" || kind === "specialist"
           ? session.latestDraft!.hash
           : null,
+      ...(session.approval?.decisionHash &&
+      ["elaboration", "specialist"].includes(kind)
+        ? { approvalHash: session.approval.decisionHash }
+        : {}),
     };
     const task = this.enqueue(state, {
       roleId,
@@ -919,7 +931,13 @@ export class StudioStore {
         "coordinator",
         targets,
       );
-      for (const role of ["rules-editor", "naming-editor"])
+      for (const role of [
+        "rules-editor",
+        "naming-editor",
+        ...(order.purpose === "card_elaboration"
+          ? ["art-director", "implementation"]
+          : []),
+      ])
         this.basicTask(state, order, "specialist", role, targets, [author.id]);
     }
   }
@@ -929,6 +947,27 @@ export class StudioStore {
     p: Record<string, unknown>,
   ): void {
     const data = this.basicDesignState();
+    if (command === "approve_basic_design_card") {
+      const order = approveDesignCard(data, p, this.iso());
+      this.reconcileBasicScopes(state, data);
+      const queued =
+        state.run?.status === "running" ||
+        state.tasks.some((task) => task.status === "running");
+      this.basicRun(state, order, "elaborating", queued);
+      if (!queued) {
+        data.currentId = order.id;
+        order.needsElaboration = false;
+        this.enqueueBasicElaboration(state, order);
+      }
+      syncDesignCardStatus(data, order);
+      this.event(
+        "basic_design.card_approved",
+        null,
+        `${order.title}: Fassung und Hinweis gemeinsam freigegeben (${order.approval!.decisionHash}).${order.approval!.note ? ` Hinweis: ${order.approval!.note}` : ""}${queued ? " Ausarbeitung eingereiht." : " Ausarbeitung gestartet."}`,
+      );
+      this.writeMeta("basic-design", data);
+      return;
+    }
     let current = data.sessions.find(
       (session) =>
         session.id ===
@@ -1250,7 +1289,11 @@ export class StudioStore {
         this.basicIteration(state, current, current.directives, data);
       } else if (["start", "pause", "cancel"].includes(command)) {
         if (command === "start" && current.needsElaboration) {
-          assertBasicApproval(current, current.latestDraft?.hash);
+          assertBasicApproval(
+            current,
+            current.latestDraft?.hash,
+            current.approval?.decisionHash,
+          );
           current.needsElaboration = false;
           this.basicRun(state, current, "elaborating");
           this.enqueueBasicElaboration(state, current);
@@ -1599,7 +1642,14 @@ export class StudioStore {
         );
       }
     } else {
-      assertBasicApproval(session, binding.draftHash);
+      assertBasicApproval(session, binding.draftHash, binding.approvalHash);
+      ensure(
+        !session.approval?.decisionHash ||
+          body.approvalHash === binding.approvalHash,
+        "BASIC_DESIGN_STALE_APPROVAL",
+        "Ausarbeitung muss die Freigabe einschließlich des menschlichen Hinweises binden.",
+        409,
+      );
       ensure(
         body.approvedDraftHash === binding.draftHash &&
           ["complete", "requires_basic_design"].includes(String(body.outcome)),
@@ -1646,6 +1696,32 @@ export class StudioStore {
   advanceBasicDesign(): boolean {
     return this.transaction((state) => {
       const data = this.basicDesignState();
+      const queued = data.sessions.find(
+        (order) => order.status === "queued" && order.needsElaboration,
+      );
+      if (
+        queued &&
+        state.run?.status === "review_ready" &&
+        !state.tasks.some((task) => task.status === "running")
+      ) {
+        assertBasicApproval(
+          queued,
+          queued.latestDraft?.hash,
+          queued.approval?.decisionHash,
+        );
+        data.currentId = queued.id;
+        queued.needsElaboration = false;
+        this.basicRun(state, queued, "elaborating");
+        this.enqueueBasicElaboration(state, queued);
+        syncDesignCardStatus(data, queued);
+        this.writeMeta("basic-design", data);
+        this.event(
+          "basic_design.elaboration_started",
+          null,
+          `${queued.title}: eingereihte Kartenausarbeitung gestartet.`,
+        );
+        return true;
+      }
       const session = data.sessions.find(
         (entry) => entry.id === data.currentId,
       );
@@ -5287,7 +5363,15 @@ export class StudioStore {
    * Checkpoint reservation, next Run and Tasks either commit together or not at all. */
   advanceProject(): boolean {
     const basic = this.basicDesign();
-    if (basic && basic.runId === this.readMeta<State>("state")?.run?.id)
+    const run = this.readMeta<State>("state")?.run;
+    if (
+      (basic && basic.runId === run?.id) ||
+      (run?.status === "review_ready" &&
+        this.workflow()?.status !== "active" &&
+        this.basicDesignState().sessions.some(
+          (order) => order.status === "queued",
+        ))
+    )
       return this.advanceBasicDesign();
     try {
       return this.transaction((state) => {
@@ -5888,6 +5972,7 @@ export class StudioStore {
           "iterate_basic_design",
           "complete_basic_design_details",
           "approve_basic_design",
+          "approve_basic_design_card",
         ].includes(input.command) ||
         (basicOwnsRun && ["start", "pause", "cancel"].includes(input.command))
       )
@@ -7345,7 +7430,11 @@ export class StudioStore {
           409,
         );
         if (["elaboration", "specialist"].includes(task.basicDesign.kind))
-          assertBasicApproval(basic, task.basicDesign.draftHash);
+          assertBasicApproval(
+            basic,
+            task.basicDesign.draftHash,
+            task.basicDesign.approvalHash,
+          );
         const iteration = basic.iterations.find(
           (entry) => entry.number === task.basicDesign!.iteration,
         );
@@ -7369,6 +7458,11 @@ export class StudioStore {
             task.basicDesign.kind,
           )
             ? basic.latestDraft
+            : null,
+          approval: ["elaboration", "specialist"].includes(
+            task.basicDesign.kind,
+          )
+            ? basic.approval
             : null,
           elaborations:
             task.basicDesign.kind === "specialist"
