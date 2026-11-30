@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,6 +21,10 @@ import { basicDesignRoles, type BasicSketch } from "../src/basic-design.ts";
 import type { SetArtifactContent } from "../src/set-project.ts";
 import { hash, type SourceBundle } from "../src/sources.ts";
 import { validateResult } from "../src/validation.ts";
+import {
+  loadCardReferences,
+  selectCardReferences,
+} from "../src/reference-cards.ts";
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
 const roles: Role[] = [
@@ -41,7 +45,7 @@ const roles: Role[] = [
   executable: true,
 }));
 type Claim = NonNullable<ReturnType<StudioStore["claim"]>>;
-function fixture(t: TestContext) {
+function fixture(t: TestContext, withReferences = false) {
   const directory = mkdtempSync(path.join(tmpdir(), "netgrid-basic-design-"));
   const source: SourceBundle = {
     repository,
@@ -56,6 +60,38 @@ function fixture(t: TestContext) {
     cards: [],
     manifest: [],
   };
+  if (withReferences) {
+    source.repository = path.join(directory, "source");
+    const references = [
+      { title: "Reference Upgrade", side: "corp", cardType: "upgrade" },
+      { title: "Other Upgrade", side: "corp", cardType: "upgrade" },
+      { title: "Reference Operation", side: "corp", cardType: "operation" },
+      { title: "Reference Resource", side: "runner", cardType: "resource" },
+      { title: "Reference Program", side: "runner", cardType: "program" },
+      { title: "Literal Named ICE", side: "corp", cardType: "ice" },
+    ];
+    for (const [index, card] of references.entries()) {
+      const sourcePath = `packages/cards/src/specs/originalset-v1/reference-${index + 1}.card-spec.ts`;
+      const body = `
+import { cardDefinitionId, type CardSpec } from "../../index";
+throw new Error("REFERENCE FIXTURE MUST NOT EXECUTE");
+export const cardSpec = {
+  schemaVersion:"card-spec-v1",
+  identity:{cardDefinitionId:cardDefinitionId(${index + 1}),title:${JSON.stringify(card.title)},side:${JSON.stringify(card.side)},cardType:${JSON.stringify(card.cardType)}},
+  text:{schemaVersion:"canonical-card-text-v1",rulesText:"Gain 2 credits.",subtitle:"Printed subtitle",flavorText:"Printed reference flavor.",reminderText:"Printed reminder."},
+  rules:{schemaVersion:"card-rules-v1",references:[{source:"card_text",reference:"reference-${index + 1}"}]},
+  engine:{schemaVersion:"card-mechanical-spec-v1",characteristics:{faction:"neutral",subtypes:[],numeric:{installCost:2,memoryCost:1,rezCost:2,trashCost:3,advancementRequirement:null,agendaPoints:null},playCost:{kind:"fixed",credits:2},strength:{kind:"fixed",value:2}},unique:{kind:"not_unique"}},
+  printings:[{schemaVersion:"printing-spec-v1",printingId:"reference-${index + 1}",setId:"originalset-v1",collectorNumber:"${index + 1}",rarity:"common"}],
+  publication:{schemaVersion:"card-publication-v1",status:"active"}
+} satisfies CardSpec;
+`;
+      const file = path.join(source.repository, sourcePath);
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(file, body, "utf8");
+      source.titles.push({ title: card.title, sourcePath });
+      source.manifest.push({ path: sourcePath, hash: hash(body) });
+    }
+  }
   const stores: StudioStore[] = [];
   const open = (runtimeRevision = "basic-test") => {
     const store = new StudioStore(
@@ -64,6 +100,9 @@ function fixture(t: TestContext) {
       roles,
       {
         runtimeRevision,
+        ...(withReferences
+          ? { cardReferences: loadCardReferences(source) }
+          : {}),
         designDefaults: {
           body: "Attraktive Karten mit begründeten Stärken und Schwächen.",
           hash: hash("defaults"),
@@ -847,3 +886,137 @@ test("Der bestehende Controller führt den Basiszyklus tatsächlich mit vier Sit
     await controller.stop();
   }
 });
+
+for (const targetCount of [5, 65])
+  test(`Basisdesign bindet mit echtem CardSpec-Referenzkorpus sämtliche ${targetCount} Ziele, alle Zieltypen und genannte andere Kartentitel`, (t) => {
+    const { store } = fixture(t, true);
+    const directives =
+      "Starke Karten entwerfen; vergleiche Literal Named ICE und Reference Program.";
+    if (targetCount === 5) {
+      existingProject(store);
+      command(store, "start_basic_design", {
+        selection: { kind: "type", cardType: "upgrade" },
+        directives,
+      });
+    } else {
+      newSet(
+        store,
+        Array.from({ length: 65 }, (_, index) => `Arbeitsidee ${index + 1}`),
+      );
+      drain(store);
+      const session = store.basicDesign()!;
+      command(store, "iterate_basic_design", {
+        sessionId: session.id,
+        draftHash: session.latestDraft!.hash,
+        directives,
+      });
+    }
+    const selected = claim(store);
+    const metadata = selected.input.referenceCardSelection;
+    if (metadata.status !== "selected")
+      throw new Error("Expected real selected CardSpec references");
+    assert.equal(metadata.criteria.targetScope, "basic_design");
+    assert.deepEqual(
+      metadata.criteria.targetSlots.map((slot) => slot.id),
+      store.basicDesign()!.scope.targetIds.map((id) => id.slice(5)),
+    );
+    assert.equal(metadata.criteria.targetSlots.length, targetCount);
+    assert.equal(selected.input.referenceCardIndex!.index.rows.length, 6);
+    const expectedTypes =
+      targetCount === 5
+        ? ["corp:upgrade"]
+        : ["corp:upgrade", "runner:resource"];
+    assert.deepEqual(
+      metadata.coverage.types
+        .map((type) => `${type.side}:${type.cardType}`)
+        .sort(),
+      expectedTypes,
+    );
+    assert.ok(
+      metadata.coverage.types.every(
+        (type) => type.complete && type.selected === type.total,
+      ),
+    );
+    const facts = selected.input.referenceCardFacts!;
+    for (const title of [
+      "Reference Upgrade",
+      "Other Upgrade",
+      "Literal Named ICE",
+      "Reference Program",
+    ])
+      assert.ok(
+        facts.some((card) => card.title === title),
+        title,
+      );
+    assert.ok(
+      facts.every(
+        (card) =>
+          card.english.rulesText.kind === "literal" &&
+          card.english.rulesText.value === "Gain 2 credits.",
+      ),
+    );
+    if (targetCount === 65)
+      assert.ok(facts.some((card) => card.title === "Reference Resource"));
+    finish(store, selected);
+    drain(store);
+    assert.equal(store.basicDesign()!.latestDraft!.cards.length, targetCount);
+    assert.equal(store.basicDesign()!.approval, null);
+    if (targetCount === 5) {
+      approve(store);
+      const author = claim(store);
+      const elaborationReferences = author.input.referenceCardSelection;
+      if (elaborationReferences.status !== "selected")
+        throw new Error("Expected elaboration references");
+      assert.equal(elaborationReferences.criteria.targetScope, "focused");
+      assert.equal(elaborationReferences.criteria.targetSlots.length, 3);
+    }
+  });
+
+for (const pauseBeforeRetry of [false, true])
+  test(`Ein echter Referenzauswahlblock setzt Basisstatus und Diagnose atomar und erlaubt reguläres Retry/Start: Pause=${pauseBeforeRetry}`, (t) => {
+    const { store } = fixture(t, true);
+    existingProject(store);
+    command(store, "start_basic_design", {
+      selection: { kind: "type", cardType: "upgrade" },
+      directives: "Fünf grobe Upgradeideen.",
+    });
+    const referenceInput = store.referenceInput;
+    store.referenceInput = (task, input) => {
+      selectCardReferences(store.referenceCorpus!, {
+        targetSlots: input.basicDesign!.scope.targets.map((target) => ({
+          id: target.id.slice(5),
+          side: target.side!,
+          cardType: target.cardType!,
+        })),
+        textSources: [],
+      });
+      return referenceInput.call(store, task, input);
+    };
+    assert.equal(store.claim({}), null);
+    const blocked = store.snapshot();
+    assert.equal(blocked.run!.status, "attention");
+    assert.equal(blocked.basicDesign!.status, "attention");
+    assert.equal(blocked.basicDesign!.reason, blocked.run!.reason);
+    assert.match(
+      blocked.basicDesign!.reason!,
+      /REFERENCE_CARDS_TARGETS_INVALID/,
+    );
+    const failed = blocked.tasks.find((task) => task.status === "failed")!;
+    assert.equal(
+      failed.attempt,
+      0,
+      "Der Inputblock hat keinen SDK-Versuch verbraucht.",
+    );
+    store.referenceInput = referenceInput;
+    if (pauseBeforeRetry) command(store, "pause");
+    command(store, "retry", { taskId: failed.id });
+    command(store, "start");
+    assert.equal(store.basicDesign()!.status, "designing");
+    assert.equal(store.basicDesign()!.reason, null);
+    const resumed = claim(store);
+    assert.equal(resumed.task.id, failed.id);
+    assert.equal(resumed.input.referenceCardSelection.status, "selected");
+    finish(store, resumed);
+    drain(store);
+    assert.equal(store.basicDesign()!.status, "awaiting_approval");
+  });

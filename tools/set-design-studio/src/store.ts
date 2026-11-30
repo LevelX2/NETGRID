@@ -3610,17 +3610,17 @@ export class StudioStore {
     const targetSlots: CardReferenceRequest["targetSlots"] = input.basicDesign
       ? input.basicDesign.scope.targets
           .filter((target) => input.basicDesign!.targetIds.includes(target.id))
-          .flatMap((target) =>
-            target.side && target.cardType
-              ? [
-                  {
-                    id: target.id.slice(5),
-                    side: target.side,
-                    cardType: target.cardType,
-                  },
-                ]
-              : [],
-          )
+          .flatMap((target) => {
+            const sketch = (
+              input.basicDesign!.approvedDraft ??
+              input.basicDesign!.previousDraft
+            )?.cards.find((card) => card.targetId === target.id);
+            const side = target.side ?? sketch?.side;
+            const cardType = target.cardType ?? sketch?.cardType;
+            return side && cardType
+              ? [{ id: target.id.slice(5), side, cardType }]
+              : [];
+          })
       : targetIds
           .filter((id) => id.startsWith("card:"))
           .map((id) => {
@@ -3709,6 +3709,11 @@ export class StudioStore {
           append(`dependencies[${index}].result`, value.result);
         }
     const selection = selectCardReferences(corpus, {
+      targetScope:
+        task.basicDesign &&
+        ["perspective", "integration"].includes(task.basicDesign.kind)
+          ? "basic_design"
+          : "focused",
       targetSlots,
       textSources,
     });
@@ -6972,6 +6977,24 @@ export class StudioStore {
           state.chargedAt = null;
           state.run!.status = "attention";
           state.run!.reason = `${error.code}: ${error.message}`;
+          if (task.basicDesign) {
+            const data = this.basicDesignState();
+            const session = data.sessions.find(
+              (entry) =>
+                entry.id === task.basicDesign!.sessionId &&
+                entry.id === data.currentId &&
+                entry.runId === task.runId,
+            );
+            ensure(
+              session,
+              "BASIC_DESIGN_TASK_STALE",
+              "Referenzblock gehört nicht zum aktuellen Basisdesignauftrag.",
+              409,
+            );
+            session.status = "attention";
+            session.reason = state.run!.reason;
+            this.writeMeta("basic-design", data);
+          }
         }
         this.event(
           "task.input_blocked",
