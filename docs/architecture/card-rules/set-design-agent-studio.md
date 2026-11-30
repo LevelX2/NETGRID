@@ -1,15 +1,47 @@
 # Agentengestütztes NETGRID-Designstudio
 
-Stand: 2026-11-28
+Stand: 2026-11-30
 
 Status: Lokales Designstudio mit dauerhaften Setaufträgen, versionierten
 Entwurfsfassungen, unabhängigen Reviews, Controller, Leitstand, dreizehn
-Rollenprofilen und Skills. Der operative Einstieg liegt im
+Rollenprofilen und Skills. Illustrationen sind im Kontext ihrer Karten
+sichtbar; native Implementierungsarbeiter ergänzen CardSpec, Engine und KI.
+Implementierte Karten stehen als normales Zusatzset `maintenance-window`
+in Katalog, Deckbau und Spiel zur Verfügung. Der aktuelle Implementierungs-
+und Prüfstand steht im [Projektstatus](../../codex/CODEX_STATUS.md) und im
+[Kartenvertrag](maintenance-window-pilot-contract.md). Der operative Einstieg liegt im
 [Studioverzeichnis](../../set-design/README.md), der Betrieb im
-[Runbook](../../runbooks/set-design-studio.md). Bildproduktion, tatsächliche
-Partien mit neuen Karten, autonome Codeänderungen und ein permanenter
-Prozesswächter sind weitere Ausbaustufen. Karten-, Mechanik- und
-Poolfreigaben entstehen aus diesem Ausbau nicht.
+[Runbook](../../runbooks/set-design-studio.md).
+
+## Führender Phasenablauf
+
+Grunddesign, menschliche Freigabe und Ausarbeitung sind getrennte Stufen.
+Grunddesignaufträge binden ein neues Set oder eine feste Auswahl bestehender
+Karten mit Direktiven. Drei unabhängige Designperspektiven und anschließende
+Konsolidierung entwickeln Arbeitsfassungen iterativ. Arbeitsnamen, grobe
+Effekte und vorläufige Werte sind eigene Entwurfsdaten und benötigen keine
+vollständigen zweisprachigen Kartenartefakte oder Produktionsreviews.
+
+Die angezeigte Grundentwurfsfassung wird ausschließlich durch eine
+ausdrückliche menschliche Entscheidung für ihre konkrete Auswahl zur
+Ausarbeitung freigegeben. Agentenannahmen ersetzen diese Entscheidung nicht.
+Gezieltes Zurückschicken etwa aller Upgrades eröffnet nur diese Karten neu;
+andere Karten und deren Freigaben bleiben erhalten. Revisionen, Direktiven,
+Perspektiven und Freigabeumfang bleiben im bestehenden Studio gespeichert.
+Die Steuerung und Persistenz verwenden weiter denselben Controller, dieselben
+Aufträge und dieselbe SQLite-Datei.
+
+Ausarbeitung präzisiert den genehmigten Spielansatz zu DE/EN-Karten mit den
+nötigen Fachprüfungen. Mechanische Neuentwürfe gehen in die Grunddesignphase
+zurück. Bildproduktion, Implementierung und echte Partien bleiben konkrete
+Ausführungsaufträge mit eigenen tatsächlich erbrachten Ergebnissen.
+
+Für diese private Einpersonen-Anwendung gibt es keine zusätzliche
+Quarantäne, Veröffentlichungserlaubnis oder Aufnahmeprüfung pro Karte.
+Fachliche Reviews benennen Regel-, Balance- und Gestaltungsprobleme und
+können eine Überarbeitung verlangen. Sie sind keine technische Sperre für
+das normale Implementieren und Erproben eines Entwurfs. Aus einem
+erfolgreichen Regeltest folgt weiterhin keine Aussage über die Balance.
 
 ## Ziel und Anschluss an den aktuellen Entwurf
 
@@ -29,16 +61,18 @@ Redline-/Override-Funktionsentwürfe in
 Die eigenen Illustrations- und Layoutstudien liegen im Quellcheckout unter
 `docs/ui-designsets/maintenance-window/`. Diese Entwurfsquellen werden
 nicht als zweite manuell gepflegte Fassung ins Studio-Checkout kopiert.
-Das sind 24 Kandidaten mit unterschiedlichem Prüfstand. Weder ihre gemeinsame
-Übernahme noch ihre Spielbarkeit oder Balance sind dadurch abgenommen.
+Diese 24 ursprünglichen Kandidaten bilden den Ausgangsbestand. Die aktuellen
+Kartenfassungen des ungefähr 60 Karten großen Sets werden im Studio geführt;
+sie sind nicht durch die ursprünglichen Konzeptdokumente auf 24 begrenzt.
 
 Der gemeinsame Zyklus aus Grundfunktion, Leistungsspitze, Ausfall und Reparatur
 ist als Entwurfsbasis bestätigt. Namen, Seitenzuschnitt und einzelne Funktionen
 der zusätzlichen Gruppe sind Vorschläge. Der Gesamtauftrag erlaubt die
 eigenständige Entwicklung und Erprobung innerhalb seiner Leitplanken.
 Bild-, Code- und Spielschritte werden erst über tatsächlich ausführende
-Adapter belegt. Zusätzliche Nutzerbestätigungen pro Karte oder regulärem
-Arbeitsschritt sind dafür nicht vorgesehen.
+Adapter belegt. Die ausdrückliche Freigabe des Grunddesigns ist der
+menschliche Übergabepunkt. Zusätzliche Bestätigungen für jeden regulären
+Arbeitsschritt innerhalb der freigegebenen Ausarbeitung sind nicht vorgesehen.
 
 Eine neue Umgebung soll diese Grundlagen fortführen. Deutsche und englische
 Texte für neue Sets, geringe Merklast, eigenständige Motive und vorhandene
@@ -642,9 +676,9 @@ Der Meilenstein `design_ready` bezeichnet einen vollständigen theoretischen
 Entwurf mit aktuellen Regel-/DEEN-, Namens- und theoretischen Balanceprüfungen
 je Kartenrevision sowie einer unabhängigen Gesamtprüfung. Bilder, ausführende
 CardSpec-/Enginearbeit und tatsächliche Partien sind weitere Adapterstufen
-des übergeordneten Auftrags. Der isolierte
-[Spielpilot](maintenance-window-pilot-contract.md) erprobt den nativen
-Nachweispfad bereits außerhalb der lesenden Studioworker.
+des übergeordneten Auftrags. Die [normale Setintegration](maintenance-window-pilot-contract.md)
+führt die implementierten Karten im regulären Katalog, Deckbau und Spiel;
+der native Nachweispfad liegt außerhalb der lesenden Studioworker.
 
 Das Studio weist für jede Stufe die tatsächlich vorhandenen Fähigkeiten und
 Nachweise aus. Rechner und Controller müssen für die fortlaufende Arbeit

@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-11-28
+Stand: 2026-11-30
 
 ## Start und Isolation
 
@@ -84,6 +84,39 @@ FRITZ!Box-VPN-Zugang ein gesonderter Netzwerkweg. Dieser LAN-Start richtet
 keine neue Router-, VPN- oder Internetfreigabe ein.
 
 ## Bedienung
+
+Der reguläre Entwurfsweg beginnt unter **Grunddesign**. **Grunddesign starten**
+öffnet die Auswahl eines bestehenden Sets mit einzelnen Karten, allen Karten
+eines Typs oder dem ganzen Set. **Neues Set** benötigt Namen, Motiv und erste
+Kartenideen. Direktiven beschreiben die gewünschte Richtung, etwa mehr
+Spielstärke oder weniger Nebenregeln. Der Start fixiert die gewählten Karten.
+
+Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz arbeiten zunächst unabhängig;
+die Studioleitung integriert ihre Vorschläge und kann mit konkreten Direktiven
+eine weitere Runde anstoßen. Es entstehen Effektskizzen und Arbeitswerte.
+Die Oberfläche zeigt die drei Phasen und hält bei **Deine Freigabe steht aus**.
+**Mit Direktiven überarbeiten** beginnt eine weitere Grunddesignrunde.
+**Diesen Entwurf freigeben und ausarbeiten** bindet die angezeigte Fassung und
+ihre vollständige Auswahl. Erst dann werden präzise DE/EN-Karten und passende
+Fachprüfungen beauftragt. Eine nötige mechanische Neugestaltung geht zur erneuten
+menschlichen Freigabe ins Grunddesign zurück.
+
+Für eine Teilüberarbeitung erneut **Grunddesign starten**, das Set und zum
+Beispiel **Alle Karten eines Typs → Upgrade** wählen. Nur diese Karten kehren
+ins Grunddesign zurück und verlieren eine frühere Freigabe. Andere Karten
+behalten ihren Stand; frühere Entwürfe und die noch gültigen Freigaben bleiben
+unter **Bisherige Designaufträge** einsehbar. Neue oder erneut ausgewählte
+Entwürfe werden jeweils als eigene Fassung freigegeben.
+
+Die Befehle `start_basic_design`, `iterate_basic_design` und
+`approve_basic_design` verwenden die vorhandene Sitzungs-, CSRF-, Revisions-
+und Idempotenzbindung. Die Freigabe enthält `sessionId`, `draftHash` und die
+exakten `targetIds`. Veraltete Fassungen oder abweichende Auswahlen scheitern
+sichtbar. Eine Agentenempfehlung kann diese menschliche Aktion nicht ersetzen.
+
+Die folgenden Lauf- und Setauftragsfunktionen dienen bestehenden Fachaufträgen
+und der vertieften Ausarbeitung; sie sind kein zusätzlicher Pflichtweg vor
+der Grunddesignfreigabe.
 
 Ein Lauf ist eine begrenzte Arbeitsrunde mit eigenem Ziel, gebundenen Quellen
 und Ressourcenrahmen. Die Chatleitung oder der Nutzer legt ihn an und startet
@@ -758,6 +791,14 @@ Die Tests prüfen Persistenz, konkurrierende Controller, Claim-Fencing,
 Idempotenz, Eingaberevisionen, Abhängigkeiten, Wiederaufnahme,
 Reviewrückgaben, globale Setprüfung, Budgetgrenzen und die HTTP-
 Verwaltungsgrenze einschließlich unverändertem UTF-8.
+
+Prüfstand des Grunddesignumbaus vom 30.11.2026: elf neue Backendprüfungen und
+ein Firefox-Ablauf sind grün, ebenso der vollständige Tool-Typecheck.
+Der Gesamtlauf erreicht 597 bestandene von 633 Prüfungen. Die 36 Fehler in
+älteren Leistungsabnahme-, Quelldrift- und Referenzinputpfaden wurden im
+unveränderten Ausgangsstand `4b46d003a` mit identischen Testnamen bestätigt
+(585 von 621 bestanden). Sie bleiben offen und sind kein neuer Fehler des
+Grunddesignablaufs; ein vollständig grünes Studiogate ist damit nicht belegt.
 
 Ein echter SDK- und Firefox-Durchlauf ergänzt diese Prüfungen. Er ist
 Review-Evidence für das Studio und keine Balance- oder Spielevidence für

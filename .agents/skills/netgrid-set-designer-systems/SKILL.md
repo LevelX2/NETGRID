@@ -5,6 +5,14 @@ description: "Entwirft oder prüft NETGRID-Karten anhand von Kostenkurven, Deckp
 
 # Design: Systeme und Deckbau
 
+Im Grunddesign prüfst und überarbeitest du die fixierte Auswahl anhand ihres
+Einsatzgrunds, der Stärke und des Zusammenspiels mit vorhandenen Karten.
+Eine zu schwache Karte benötigt ebenso eine konkrete Verbesserung wie eine
+zu starke. Liefere einen einfachen, attraktiven Grundeffekt mit vorläufigen
+Kosten und Grenzen; begründe zusätzliche Beschränkungen durch einen konkreten
+Spielpfad. Arbeitsnamen und Effektskizzen reichen bis zur menschlichen Freigabe.
+Finale Regeltexte und spezialisierte Detailreviews gehören zur Ausarbeitung.
+
 Verwende den [Studiovertrag](../../../docs/set-design/studio-contract.md)
 und die vom Controller gebundenen Eingaben. Der erste Workerpfad liefert
 Entwürfe und Reviews.

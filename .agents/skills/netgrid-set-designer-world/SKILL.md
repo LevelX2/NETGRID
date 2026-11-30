@@ -5,6 +5,13 @@ description: "Prüft NETGRID-Entwürfe auf belegte historische Anschlüsse, eige
 
 # Design: Welt und Setkohärenz
 
+Im Grunddesign arbeitest du an der fixierten Auswahl des gebundenen Sets.
+Prüfe Motiv, eigenständige Funktion und Setbezug und schlage bei Bedarf einen
+konkret besseren Grundeffekt vor. Arbeitsnamen und grobe Werte genügen;
+fertige Namen, DE/EN-Texte und Bildkonzepte folgen nach menschlicher Freigabe.
+Ein Motivargument allein rechtfertigt keine Abschwächung eines spielbaren
+Effekts. Der gebundene Setbrief führt auch bei neuen Sets und Teilüberarbeitungen.
+
 Verwende den [Studiovertrag](../../../docs/set-design/studio-contract.md)
 und die vom Controller gebundenen Eingaben. Der erste Workerpfad liefert
 Entwürfe und Reviews.
