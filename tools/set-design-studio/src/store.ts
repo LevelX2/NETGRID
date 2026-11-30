@@ -1918,24 +1918,26 @@ export class StudioStore {
       this.startedGlobalReview(state, workflow)
     )
       return;
+    const remaining = reserve.program.packages.filter(
+      (pack) =>
+        !reserve.dispatches.some(
+          (dispatch) => dispatch.packageKey === pack.key,
+        ),
+    );
+    // Dispatched packages keep their evidence and completion gates, but an
+    // exhausted programme no longer authorizes work against the current source.
+    if (!remaining.length) return;
     this.validateReserveSource(workflow, reserve.program);
     const current = state.tasks.filter((task) => task.runId === workflow.runId);
     if (
       !reserve.dispatches.some((dispatch) => dispatch.runId === workflow.runId)
     ) {
-      const remaining = reserve.program.packages.filter(
-        (pack) =>
-          !reserve.dispatches.some(
-            (dispatch) => dispatch.packageKey === pack.key,
-          ),
-      ).length;
-      if (remaining)
-        state.run.limits.maxTasks = Math.max(
-          state.run.limits.maxTasks,
-          current.length +
-            remaining * reserveTemplates.taskAllowancePerPackage +
-            16,
-        );
+      state.run.limits.maxTasks = Math.max(
+        state.run.limits.maxTasks,
+        current.length +
+          remaining.length * reserveTemplates.taskAllowancePerPackage +
+          16,
+      );
     }
     let open = reserve.dispatches.filter(
       (dispatch) =>
@@ -1960,12 +1962,8 @@ export class StudioStore {
         open++;
     }
     const project = this.projects.getProject(workflow.projectId);
-    for (const pack of reserve.program.packages) {
+    for (const pack of remaining) {
       if (open >= reserveTemplates.maxOpenPackages) break;
-      if (
-        reserve.dispatches.some((dispatch) => dispatch.packageKey === pack.key)
-      )
-        continue;
       ensure(
         pack.targetIds.every(
           (id) =>
