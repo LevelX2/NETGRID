@@ -505,6 +505,56 @@ test("Auswahlgrenzen sind technische Slot-/Quellbindungen, keine stille Kürzung
   );
 });
 
+test("Nur explizites Basisdesign darf bis zu80 eindeutige Ziele binden; alle Typfakten und genannten Titel bleiben vollständig", (t) => {
+  const value = corpus(t);
+  const slots = Array.from({ length: 80 }, (_, index) => ({
+    id: `basic-${index + 1}`,
+    side: index % 2 === 0 ? ("corp" as const) : ("runner" as const),
+    cardType: index % 2 === 0 ? ("ice" as const) : ("program" as const),
+  }));
+  const selected = selectCardReferences(value, {
+    targetScope: "basic_design",
+    targetSlots: slots,
+    textSources: [
+      {
+        label: "directives",
+        text: "Keep Money Agenda as an explicit comparison.",
+      },
+    ],
+  });
+  assert.equal(selected.criteria.targetScope, "basic_design");
+  assert.deepEqual(selected.criteria.targetSlots, slots);
+  assert.equal(selected.criteria.targetSlots.length, 80);
+  assert.equal(selected.cards.length, value.cards.length);
+  assert.ok(
+    selected.coverage.types.every(
+      (type) => type.complete && type.selected === type.total,
+    ),
+  );
+  for (const targetSlots of [
+    [...slots, { ...slots[0]!, id: "basic-81" }],
+    [...slots.slice(0, 79), slots[0]!],
+  ])
+    assert.throws(
+      () =>
+        selectCardReferences(value, {
+          targetScope: "basic_design",
+          targetSlots,
+          textSources: [],
+        }),
+      { code: "REFERENCE_CARDS_TARGETS_INVALID" },
+    );
+  assert.throws(
+    () =>
+      selectCardReferences(value, {
+        targetScope: "focused",
+        targetSlots: slots.slice(0, 4),
+        textSources: [],
+      }),
+    { code: "REFERENCE_CARDS_TARGETS_INVALID" },
+  );
+});
+
 test("Korpus und Auswahl sind unveränderlich, Eingaben bleiben mutierbar und deterministische Auswahl dupliziert keine Karten", (t) => {
   const f = fixture(t);
   f.add("Frozen Wall");

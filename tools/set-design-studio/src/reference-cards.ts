@@ -81,6 +81,7 @@ export type CardReferenceCorpus = {
   readonly cards: readonly PrintedCardReference[];
 };
 export type CardReferenceRequest = {
+  readonly targetScope?: "focused" | "basic_design";
   readonly targetSlots: readonly {
     readonly id: string;
     readonly side: ReferenceSide;
@@ -98,6 +99,7 @@ export type SelectedCardReferences = {
   readonly limitation: string;
   readonly corpusHash: string;
   readonly criteria: {
+    readonly targetScope: "focused" | "basic_design";
     readonly targetSlots: CardReferenceRequest["targetSlots"];
     readonly explicitTitles: readonly string[];
     readonly textSources: readonly string[];
@@ -1158,7 +1160,8 @@ function compactIndex(
 const escapeRegex = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Complete facts for every explicit side/type (one to three slot targets),
+/** Complete facts for every explicit side/type (focused: up to three targets;
+ * basic design: the complete explicitly assigned selection, up to 80 targets),
  * plus all literal named old-set titles. Global coordination uses targetSlots:[].
  * No limit/slice/fallback truncates types or named facts. The all-title index
  * marks discoverable references; it is never evidence of unprovided full text. */
@@ -1171,13 +1174,16 @@ export function selectCardReferences(
     "CORPUS_INVALID",
     "Unbekannter Referenzkorpus.",
   );
+  const targetScope = request.targetScope ?? "focused";
+  const maxTargets = targetScope === "basic_design" ? 80 : 3;
   check(
-    Array.isArray(request.targetSlots) &&
-      request.targetSlots.length <= 3 &&
+    ["focused", "basic_design"].includes(targetScope) &&
+      Array.isArray(request.targetSlots) &&
+      request.targetSlots.length <= maxTargets &&
       new Set(request.targetSlots.map((slot) => slot.id)).size ===
         request.targetSlots.length,
     "TARGETS_INVALID",
-    "Referenzauswahl benötigt höchstens drei eindeutige Slotziele.",
+    `Referenzauswahl benötigt höchstens ${maxTargets} eindeutige Slotziele im ausdrücklich gebundenen Umfang ${targetScope}.`,
   );
   for (const slot of request.targetSlots)
     check(
@@ -1288,6 +1294,7 @@ export function selectCardReferences(
       "Kanonisches englisches PrintedCardSpec-Material und unveränderte SourceExcerpts. Keine ausgeführte Regel, Engineprojektion, getestete Balance oder Gameplay-Evidence. Indexeinträge belegen nur Titel/Typ/Quelle; vollständige Texte und Werte ausschließlich cards. source_expression/unresolvedFields bleiben ausdrücklich unaufgelöst.",
     corpusHash: corpus.hash,
     criteria: {
+      targetScope,
       targetSlots: request.targetSlots.map((slot) => ({
         id: slot.id,
         side: slot.side,
