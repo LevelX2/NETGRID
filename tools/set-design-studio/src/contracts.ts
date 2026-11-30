@@ -4,7 +4,11 @@ import type {
   ObservedUsage,
 } from "./execution.ts";
 import type { SetProjectSnapshot, WorkflowTask } from "./workflow.ts";
-import type { BasicDesignSession, BasicTask } from "./basic-design.ts";
+import type {
+  BasicDesignSession,
+  BasicTask,
+  BasicDesignCard,
+} from "./basic-design.ts";
 
 /** Shared output bound for SDK schema, project envelopes and author prompts. */
 export const MAX_PROPOSAL_BODY_CHARACTERS = 24_000;
@@ -232,6 +236,9 @@ export type StudioEvent = {
 };
 export type Snapshot = {
   basicDesign: BasicDesignSession | null;
+  basicDesignCards: BasicDesignCard[];
+  basicDesignOrders: BasicDesignSession[];
+  basicDesignNeedsReconciliation: boolean;
   basicDesignHistory: BasicDesignSession[];
   setProject: SetProjectSnapshot | null;
   usageCoverage: UsageCoverage;
@@ -281,6 +288,9 @@ export type Command = {
   expectedRevision: number;
   command:
     | "start_basic_design"
+    | "reconcile_basic_design"
+    | "select_basic_design"
+    | "add_basic_design_cards"
     | "iterate_basic_design"
     | "complete_basic_design_details"
     | "approve_basic_design"

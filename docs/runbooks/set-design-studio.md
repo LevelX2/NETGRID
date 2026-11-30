@@ -85,10 +85,18 @@ keine neue Router-, VPN- oder Internetfreigabe ein.
 
 ## Bedienung
 
-Der reguläre Entwurfsweg beginnt unter **Grunddesign**. **Grunddesign starten**
+Änderungen und Freigaben werden hauptsächlich im begleitenden Chat formuliert;
+die Chatleitung setzt sie über die gebundenen Studio-Kommandos um. Die Ansicht
+**Grunddesign** zeigt jede Karte genau einmal mit aktuellem Stand, Status,
+Auftragsverknüpfungen und eingeklapptem Verlauf früherer Fassungen. Unter
+**Aufträge und Vorgaben** stehen Arbeitsanlässe und ihre aktuell bearbeitete
+Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
+übernimmt ihre aktuelle Bearbeitung; die anderen Verknüpfungen bleiben bestehen.
+
+Für die optionale Bedienung ohne Chat: **Grunddesign starten**
 öffnet die Auswahl eines bestehenden Sets mit einzelnen Karten, allen Karten
-eines Typs oder dem ganzen Set. **Neues Set** benötigt Namen, Motiv und erste
-Kartenideen. Direktiven beschreiben die gewünschte Richtung, etwa mehr
+eines Typs oder dem ganzen Set. **Neues Set** benötigt Namen und Motiv;
+erste Kartenideen können später im Chat ergänzt werden. Direktiven beschreiben die gewünschte Richtung, etwa mehr
 Spielstärke oder weniger Nebenregeln. Der Start fixiert die gewählten Karten.
 
 Systeme/Deckbau, Spielerlebnis und Welt/Setkohärenz arbeiten zunächst unabhängig;
@@ -104,8 +112,9 @@ menschlichen Freigabe ins Grunddesign zurück.
 Für eine Teilüberarbeitung erneut **Grunddesign starten**, das Set und zum
 Beispiel **Alle Karten eines Typs → Upgrade** wählen. Nur diese Karten kehren
 ins Grunddesign zurück und verlieren eine frühere Freigabe. Andere Karten
-behalten ihren Stand; frühere Entwürfe und die noch gültigen Freigaben bleiben
-unter **Bisherige Designaufträge** einsehbar. Neue oder erneut ausgewählte
+behalten ihren Stand und ihre Freigabe. Frühere Entwürfe stehen im Verlauf der
+jeweiligen Karte; abgeschlossene Arbeitsanlässe unter **Abgeschlossene Aufträge**.
+Neue oder erneut ausgewählte
 Entwürfe werden jeweils als eigene Fassung freigegeben.
 
 Die Befehle `start_basic_design`, `iterate_basic_design` und
@@ -113,6 +122,17 @@ Die Befehle `start_basic_design`, `iterate_basic_design` und
 und Idempotenzbindung. Die Freigabe enthält `sessionId`, `draftHash` und die
 exakten `targetIds`. Veraltete Fassungen oder abweichende Auswahlen scheitern
 sichtbar. Eine Agentenempfehlung kann diese menschliche Aktion nicht ersetzen.
+
+Alle Grunddesignbefehle mit `sessionId` können einen anderen offenen Auftrag
+ansprechen; fertige Runden werden beim Wechsel nicht erneut ausgeführt.
+`select_basic_design` wechselt nur den Arbeitskontext. `add_basic_design_cards`
+ergänzt erste `seeds` an einem neuen Setauftrag ohne Karten. Namen, Motive und
+Vergleichsbelege können mit `complete_basic_design_details` am bestehenden
+Entwurf ergänzt werden. Die genaue Daten- und Versionssemantik steht im
+[Studiovertrag](../set-design/studio-contract.md#karten-aufträge-und-steuerung).
+Die ausdrücklich beauftragte Bestandsbereinigung verwendet
+`reconcile_basic_design`; sie übernimmt ältere lokale Aufträge in gemeinsame
+Karteneinträge und bewahrt die ursprünglichen Worker-Eingaben und -Ausgaben.
 
 Die folgenden Lauf- und Setauftragsfunktionen dienen bestehenden Fachaufträgen
 und der vertieften Ausarbeitung; sie sind kein zusätzlicher Pflichtweg vor
@@ -792,14 +812,15 @@ Idempotenz, Eingaberevisionen, Abhängigkeiten, Wiederaufnahme,
 Reviewrückgaben, globale Setprüfung, Budgetgrenzen und die HTTP-
 Verwaltungsgrenze einschließlich unverändertem UTF-8.
 
-Prüfstand des Grunddesignumbaus vom 30.11.2026: 43 fokussierte Grunddesign-
-und Referenzprüfungen sowie ein Firefox-Ablauf sind grün, ebenso der
-vollständige Tool-Typecheck. Der Gesamtlauf erreicht 602 bestandene von
-638 Prüfungen. Die 36 Fehler in
-älteren Leistungsabnahme-, Quelldrift- und Referenzinputpfaden wurden im
-unveränderten Ausgangsstand `4b46d003a` mit identischen Testnamen bestätigt
-(585 von 621 bestanden). Sie bleiben offen und sind kein neuer Fehler des
-Grunddesignablaufs; ein vollständig grünes Studiogate ist damit nicht belegt.
+Prüfstand des gemeinsamen Kartenbestands vom 30.11.2026: 22 fokussierte
+Grunddesignprüfungen einschließlich Firefox-Ablauf sind grün, ebenso der
+vollständige Tool-Typecheck. Sie decken überlappende Aufträge, Kartenverlauf,
+gezielte Chatbefehle, unveränderte übrige Freigaben und die ausdrückliche
+Bestandsbereinigung ab. Der breite Studiolauf enthält weiterhin 36 Fehler in
+älteren Leistungsabnahme-, Quelldrift- und Referenzinputpfaden. Die beiden
+betroffenen Testdateien wurden im unveränderten Ausgangsstand `b751cad08`
+mit denselben 36 fehlschlagenden Testnamen gegengeprüft. Sie bleiben offen;
+ein vollständig grünes Studiogate ist damit nicht belegt.
 
 Ein echter SDK- und Firefox-Durchlauf ergänzt diese Prüfungen. Er ist
 Review-Evidence für das Studio und keine Balance- oder Spielevidence für

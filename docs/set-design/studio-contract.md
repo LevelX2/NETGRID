@@ -49,6 +49,51 @@ Freigabe bindet die angezeigte Fassung und ihre konkrete Kartenauswahl. Eine
 neue Designrunde entzieht früheren Freigaben nur die erneut ausgewählten
 Karten. Frühere Fassungen und Entscheidungen bleiben als Nachweis erhalten.
 
+## Karten, Aufträge und Steuerung
+
+Eine Karte besitzt pro Set und stabiler Karten-ID genau einen gemeinsamen
+aktuellen Grundentwurf und Status. Ihr Eintrag enthält Namen, Motiv,
+Effekt, Arbeitswerte, Vergleiche, Auftragsverknüpfungen und frühere Fassungen.
+Eine Änderung erzeugt eine neue Kartenfassung; ältere Fassungen stehen
+eingeklappt im Verlauf der Karte und werden nicht als offene Entwürfe angezeigt.
+Die unveränderten Eingaben und Ergebnisse der Designperspektiven bleiben
+getrennte Arbeitsnachweise.
+
+Ein Designauftrag beschreibt Anlass, Auswahl und Direktiven. Mehrere Aufträge
+können dieselbe Karte betreffen. Der jeweils neuere Auftrag übernimmt die
+aktuelle Bearbeitung der erneut ausgewählten Karten; Verknüpfungen zu den
+anderen Arbeitsanlässen bleiben erhalten. Deren übrige Karten behalten ihren
+Stand und gegebenenfalls ihre Freigabe. Die betroffene Gesamtmenge eines
+Auftrags und seine aktuell bearbeitete Auswahl werden getrennt angezeigt.
+Der Kartenstand ist unabhängig davon, welcher Auftrag gerade ausgewählt ist.
+Verknüpfte Direktiven werden den Designrollen gemeinsam übergeben. Neuere
+ausdrückliche Änderungen ersetzen widersprechende ältere Vorgaben; verbleibende
+Konflikte werden bei der Zusammenführung benannt. Es gibt keine parallelen
+unabhängig freigebbaren Kopien derselben Karte.
+
+Der Chat ist der primäre Steuerungsweg. Der begleitende Agent ordnet Wünsche
+den Karten und Aufträgen zu und führt die Studio-Kommandos mit aktueller
+Revision und konkreter Entwurfsbindung aus. Die Oberfläche dient vor allem
+der Sichtung; ihre Formulare und Freigabeschaltflächen sind optional. Jeder
+noch offene Auftrag kann per ID angesprochen werden, ohne seine fertigen
+Designrunden erneut auszuführen. Ein neuer Setauftrag darf zunächst nur Motiv
+und Direktiven enthalten; erste Kartenideen erhalten eigene IDs, sobald sie
+ergänzt werden. Eine reine Namens- oder Motivanpassung bearbeitet die vorhandene
+Karte und erzeugt keinen zusätzlichen Auftrag.
+
+Der gemeinsame Kartenbestand wird unter `basic-design.cards` gespeichert.
+`reconcile_basic_design` übernimmt ausdrücklich die bestehenden lokalen
+Aufträge in diesen Bestand; bei Überschneidungen führt die jüngere Fassung.
+Ohne diese Übernahme bleibt eine alte lokale Datenbank sichtbar gesperrt.
+`select_basic_design` wählt einen Arbeitskontext, ohne Worker zu starten.
+`add_basic_design_cards` ergänzt die ersten Ideen eines Setauftrags ohne Karten.
+`iterate_basic_design`, `complete_basic_design_details` und
+`approve_basic_design` sprechen mit `sessionId` jeden offenen Auftrag an.
+Eine Freigabe bindet ausschließlich die aktuelle Bearbeitungsmenge und deren
+angezeigten Hash. Alte Hashes oder frühere größere Auswahlen werden abgewiesen.
+
+## Ausarbeitung nach Freigabe
+
 Erst nach dieser Freigabe beginnt die Ausarbeitung mit präzisen Regeltexten,
 DE/EN-Fassungen und den konkret nötigen Fachprüfungen. Bilder, Code und Partien
 folgen ihren tatsächlich verfügbaren Ausführungswegen. Eine wesentliche

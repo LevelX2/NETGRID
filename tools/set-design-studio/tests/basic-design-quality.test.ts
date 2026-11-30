@@ -444,7 +444,7 @@ test("Typ- und Teilkartenauswahl eines neuen Sets bleiben fixiert und entziehen 
   assert.match(subset.scope.targets[0]!.seed, /Attraktive eigene Wirkung/);
   const historical = store
     .snapshot()
-    .basicDesignHistory.find((session) => session.id === original.id)!;
+    .basicDesignOrders.find((session) => session.id === original.id)!;
   assert.deepEqual(
     historical.approval!.activeTargetIds,
     original.scope.targetIds.filter((id) => id !== selected.targetId),
@@ -506,12 +506,12 @@ test("Eine ausgewiesene mechanische Änderung in der Ausarbeitung kehrt mit Begr
   assert.equal(store.basicDesign()!.approvalHistory.length, 1);
 });
 
-test("Leere Auswahl und veraltete Studiorevision scheitern sichtbar ohne halben Basiszyklus", (t) => {
+test("Ungültige Kartenideen und veraltete Studiorevision scheitern sichtbar ohne halben Basiszyklus", (t) => {
   const { store } = fixture(t);
   assert.throws(
     () =>
       command(store, "start_basic_design", {
-        newSet: { title: "Leer", brief: "Leerer Test", seeds: [] },
+        newSet: { title: "Leer", brief: "Leerer Test", seeds: "keine Liste" },
         directives: "Entwerfen.",
       }),
     { code: "BASIC_DESIGN_EMPTY_SELECTION" },
@@ -529,6 +529,259 @@ test("Leere Auswahl und veraltete Studiorevision scheitern sichtbar ohne halben 
     { code: "REVISION_CONFLICT" },
   );
   assert.equal(store.basicDesign()!.status, "designing");
+});
+
+test("Ein Setauftrag darf ohne Karten beginnen; erste Ideen erzeugen anschließend eigene Karteneinträge", (t) => {
+  const { store } = fixture(t);
+  command(store, "start_basic_design", {
+    newSet: {
+      title: "Noch eine Idee",
+      brief: "Wartung ohne unnötige Nebenregeln.",
+    },
+    directives: "Einfach und spielstark.",
+  });
+  const order = store.basicDesign()!;
+  assert.equal(order.status, "paused");
+  assert.equal(store.snapshot().basicDesignCards.length, 0);
+  assert.equal(store.snapshot().tasks.length, 0);
+  command(store, "add_basic_design_cards", {
+    sessionId: order.id,
+    seeds: ["Ein nützliches Upgrade", "Ein Runnerwerkzeug"],
+  });
+  assert.equal(store.basicDesign()!.id, order.id);
+  assert.equal(store.snapshot().basicDesignCards.length, 2);
+  assert.equal(store.snapshot().tasks.length, 4);
+  drain(store);
+  assert.ok(
+    store
+      .snapshot()
+      .basicDesignCards.every(
+        (card) => card.current && card.orderIds.length === 1,
+      ),
+  );
+});
+
+test("Fünf Karten bleiben fünf Einträge: mehrere Auftragsverknüpfungen, ein Stand und direkt ansprechbare verbleibende Karten", (t) => {
+  const { store, open } = fixture(t);
+  newSet(store, ["Upgrade", "Werkzeug", "Kontakt", "Diagnose", "Neustart"]);
+  drain(store);
+  const original = store.basicDesign()!;
+  const sharedId = original.scope.targetIds[4]!;
+  command(store, "start_basic_design", {
+    title: "Nur Neustart",
+    setId: original.set.id,
+    selection: { kind: "cards", targetIds: [sharedId] },
+    directives: "Marker bleiben nach Entfernen des Programms liegen.",
+  });
+  const next = store.basicDesign()!;
+  const selected = claim(store);
+  assert.deepEqual(selected.input.basicDesign!.previousDraft!.cards, [
+    original.latestDraft!.cards[4],
+  ]);
+  assert.deepEqual(
+    selected.input.basicDesign!.relatedOrders!.map((order) => order.id),
+    [original.id, next.id],
+  );
+  assert.deepEqual(
+    selected.input.basicDesign!.relatedOrders!.map((order) => order.targetIds),
+    [[sharedId], [sharedId]],
+  );
+  finish(store, selected);
+  drain(store);
+  const revised = store.basicDesign()!;
+  const snapshot = store.snapshot();
+  assert.equal(snapshot.basicDesignCards.length, 5);
+  assert.equal(
+    new Set(
+      snapshot.basicDesignCards.map((card) => card.setId + ":" + card.targetId),
+    ).size,
+    5,
+  );
+  const shared = snapshot.basicDesignCards.find(
+    (card) => card.targetId === sharedId,
+  )!;
+  assert.deepEqual(shared.orderIds, [original.id, revised.id]);
+  assert.equal(shared.currentOrderId, revised.id);
+  assert.deepEqual(shared.current!.sketch, revised.latestDraft!.cards[0]);
+  assert.deepEqual(shared.history[0]!.sketch, original.latestDraft!.cards[4]);
+  assert.equal(shared.status, "awaiting_approval");
+  const remaining = snapshot.basicDesignOrders.find(
+    (order) => order.id === original.id,
+  )!;
+  assert.equal(remaining.scope.targetIds.length, 4);
+  assert.deepEqual(remaining.linkedTargetIds, original.scope.targetIds);
+  assert.equal(snapshot.basicDesignHistory.length, 0);
+  assert.throws(
+    () =>
+      command(store, "approve_basic_design", {
+        sessionId: original.id,
+        draftHash: original.latestDraft!.hash,
+        targetIds: original.scope.targetIds,
+      }),
+    { code: "BASIC_DESIGN_STALE_APPROVAL" },
+  );
+  assert.equal(store.basicDesign()!.id, revised.id);
+  command(store, "approve_basic_design", {
+    sessionId: remaining.id,
+    draftHash: remaining.latestDraft!.hash,
+    targetIds: remaining.scope.targetIds,
+  });
+  assert.equal(store.basicDesign()!.id, remaining.id);
+  assert.ok(
+    store
+      .snapshot()
+      .tasks.every((task) => !task.basicDesign!.targetIds.includes(sharedId)),
+  );
+  drain(store);
+  assert.equal(
+    store
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === sharedId)!.approval,
+    null,
+  );
+  assert.deepEqual(
+    store
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === sharedId),
+    shared,
+  );
+  command(store, "select_basic_design", { sessionId: revised.id });
+  assert.deepEqual(store.basicDesign()!.latestDraft, revised.latestDraft);
+  store.close();
+  const reopened = open();
+  assert.deepEqual(
+    reopened
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === sharedId),
+    shared,
+  );
+  approve(reopened);
+  drain(reopened);
+  assert.equal(
+    reopened
+      .snapshot()
+      .basicDesignCards.filter((card) => card.status === "elaborated").length,
+    5,
+  );
+});
+
+test("Ausdrückliche Bestandsbereinigung übernimmt überlappende alte Aufträge ohne Änderung ihrer Eingaben oder Ausgaben", (t) => {
+  const { store } = fixture(t);
+  newSet(store, ["Upgrade", "Kontakt", "Neustart"]);
+  drain(store);
+  const first = store.basicDesign()!;
+  const selectedId = first.scope.targetIds[2]!;
+  command(store, "start_basic_design", {
+    setId: first.set.id,
+    selection: { kind: "cards", targetIds: [selectedId] },
+    directives: "Die neuere Vorgabe.",
+  });
+  drain(store);
+  const second = store.basicDesign()!;
+  // Exact shape of the old persisted state, before a shared card registry existed.
+  for (const order of [first, second])
+    for (const iteration of order.iterations) delete iteration.inputDraft;
+  store.writeMeta("basic-design", {
+    currentId: second.id,
+    sessions: [first, second],
+  });
+  const inputs = store.db
+    .prepare("SELECT * FROM inputs ORDER BY taskId,attempt")
+    .all();
+  const outputs = store.db
+    .prepare("SELECT * FROM outputs ORDER BY taskId,attempt")
+    .all();
+  assert.equal(store.snapshot().basicDesignNeedsReconciliation, true);
+  assert.throws(
+    () =>
+      command(store, "iterate_basic_design", {
+        sessionId: second.id,
+        draftHash: second.latestDraft!.hash,
+        directives: "Weiter.",
+      }),
+    { code: "BASIC_DESIGN_RECONCILIATION_REQUIRED" },
+  );
+  command(store, "reconcile_basic_design", {
+    titles: {
+      [first.id]: "Zusatzkarten",
+      [second.id]: "Neustart überarbeiten",
+    },
+  });
+  assert.equal(store.snapshot().basicDesignNeedsReconciliation, false);
+  const cards = store.snapshot().basicDesignCards;
+  assert.equal(cards.length, 3);
+  assert.deepEqual(
+    cards.find((card) => card.targetId === selectedId)!.orderIds,
+    [first.id, second.id],
+  );
+  assert.deepEqual(
+    cards.find((card) => card.targetId === selectedId)!.history[0]!.sketch,
+    first.latestDraft!.cards[2],
+  );
+  assert.deepEqual(store.basicDesign()!.latestDraft, second.latestDraft);
+  assert.equal(
+    store.snapshot().basicDesignOrders.find((order) => order.id === first.id)!
+      .scope.targetIds.length,
+    2,
+  );
+  assert.deepEqual(
+    store.db.prepare("SELECT * FROM inputs ORDER BY taskId,attempt").all(),
+    inputs,
+  );
+  assert.deepEqual(
+    store.db.prepare("SELECT * FROM outputs ORDER BY taskId,attempt").all(),
+    outputs,
+  );
+  command(store, "reconcile_basic_design");
+  assert.deepEqual(store.snapshot().basicDesignCards, cards);
+});
+
+test("Eine Teilüberarbeitung bewahrt die Freigabe der übrigen Karten und setzt ihre Ausarbeitung ohne neue Designrunde fort", (t) => {
+  const { store } = fixture(t);
+  newSet(store, ["Upgrade", "Kontakt", "Neustart"]);
+  drain(store);
+  approve(store);
+  const original = store.basicDesign()!;
+  command(store, "pause");
+  command(store, "start_basic_design", {
+    setId: original.set.id,
+    selection: { kind: "cards", targetIds: [original.scope.targetIds[2]] },
+    directives: "Nur das Programm neu bedenken.",
+  });
+  drain(store);
+  const remaining = store
+    .snapshot()
+    .basicDesignOrders.find((order) => order.id === original.id)!;
+  assert.equal(remaining.needsElaboration, true);
+  assert.equal(remaining.needsIteration, false);
+  assert.equal(remaining.approval!.sourceDraftHash, original.latestDraft!.hash);
+  assert.deepEqual(remaining.approvalHistory, original.approvalHistory);
+  command(store, "start", { sessionId: remaining.id });
+  assert.equal(store.basicDesign()!.status, "elaborating");
+  assert.equal(store.basicDesign()!.iteration, original.iteration);
+  assert.ok(
+    store
+      .snapshot()
+      .tasks.every((task) =>
+        ["elaboration", "specialist"].includes(task.basicDesign!.kind),
+      ),
+  );
+  assert.ok(
+    store
+      .snapshot()
+      .tasks.every(
+        (task) =>
+          !task.basicDesign!.targetIds.includes(original.scope.targetIds[2]!),
+      ),
+  );
+  drain(store);
+  assert.equal(store.basicDesign()!.approvalHistory.length, 1);
+  assert.equal(
+    store
+      .snapshot()
+      .basicDesignCards.filter((card) => card.status === "elaborated").length,
+    2,
+  );
 });
 
 test("Neustart bewahrt abgeschlossene Entwürfe und pausiert aktive Basisarbeit bis zur bewussten Fortsetzung", (t) => {
@@ -1031,8 +1284,9 @@ test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, 
   drain(store);
   const before = store.basicDesign()!;
   const references = store.referenceCorpus!.cards.slice(0, 3);
-  const notes = before.latestDraft!.cards.map((card) => ({
+  const notes = before.latestDraft!.cards.map((card, index) => ({
     targetId: card.targetId,
+    workingTitle: index === 0 ? "Wartungsmaske" : card.workingTitle,
     workingTitleEn: "Workshop Draft",
     nameRationale:
       "Die Werkstatt bereitet ein Werkzeug vor. Der Regelgewinn stellt die nutzbare Vorbereitung dar.",
@@ -1081,6 +1335,7 @@ test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, 
       before.latestDraft!.cards[index]!.workingValues,
     );
     assert.equal(card.workingTitleEn, "Workshop Draft");
+    assert.equal(card.workingTitle, notes[index]!.workingTitle);
     assert.equal(card.nameRationale, notes[index]!.nameRationale);
     assert.equal(card.comparisons!.length, 3);
     assert.deepEqual(card.comparisons![0]!.source, references[0]!.source);
@@ -1089,7 +1344,11 @@ test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, 
       references[0]!.english.rulesText,
     );
   }
-  assert.deepEqual(after.iterations.at(-1)!.draft, after.latestDraft);
+  assert.deepEqual(after.iterations.at(-1)!.draft, before.latestDraft);
+  assert.deepEqual(
+    store.snapshot().basicDesignCards[0]!.history.at(-1)!.sketch,
+    before.latestDraft!.cards[0],
+  );
   assert.throws(
     () =>
       command(store, "approve_basic_design", {

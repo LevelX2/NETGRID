@@ -121,6 +121,8 @@ export type BasicDraft = {
 };
 export type BasicApproval = {
   draftHash: string;
+  /** Original human decision when an unchanged subset remains in this order. */
+  sourceDraftHash?: string;
   targetIds: string[];
   activeTargetIds: string[];
   approvedAt: string;
@@ -144,9 +146,15 @@ export type BasicIteration = {
   }[];
   draft: BasicDraft | null;
   decision: "iterate" | "ready_for_human" | null;
+  inputDraft?: BasicDraft | null;
 };
 export type BasicDesignSession = {
   id: string;
+  title?: string;
+  /** All cards affected by this work request, including cards now worked elsewhere. */
+  linkedTargetIds?: string[];
+  needsIteration?: boolean;
+  needsElaboration?: boolean;
   runId: string;
   set: { kind: "existing" | "new"; id: string; title: string; brief: string };
   scope: {
@@ -160,7 +168,8 @@ export type BasicDesignSession = {
     | "elaborating"
     | "elaborated"
     | "paused"
-    | "attention";
+    | "attention"
+    | "superseded";
   directives: string;
   iteration: number;
   latestDraft: BasicDraft | null;
@@ -171,6 +180,7 @@ export type BasicDesignSession = {
   elaborations: {
     taskId: string;
     draftHash: string;
+    sourceDraftHash?: string;
     cards: SetArtifactContent[];
   }[];
   specialistReports: {
@@ -184,6 +194,31 @@ export type BasicDesignSession = {
 export type BasicDesignState = {
   currentId: string | null;
   sessions: BasicDesignSession[];
+  /** Missing only in a pre-registry database; explicit reconciliation is required. */
+  cards?: BasicDesignCard[];
+};
+export type BasicCardVersion = {
+  number: number;
+  hash: string;
+  sketch: BasicSketch;
+  orderId: string;
+  iteration: number;
+  at: string;
+  reason: string;
+};
+/** One working card per set and target, independent of the number of work requests. */
+export type BasicDesignCard = {
+  setId: string;
+  setTitle: string;
+  targetId: string;
+  target: BasicTarget;
+  orderIds: string[];
+  currentOrderId: string;
+  status: BasicDesignSession["status"];
+  current: BasicCardVersion | null;
+  history: BasicCardVersion[];
+  approval: { versionHash: string; orderId: string; approvedAt: string } | null;
+  elaboration: SetArtifactContent | null;
 };
 export type BasicAgentContext = {
   sessionId: string;
@@ -197,10 +232,16 @@ export type BasicAgentContext = {
   approvedDraft: BasicDraft | null;
   elaborations: BasicDesignSession["elaborations"];
   protocol: string;
+  relatedOrders?: {
+    id: string;
+    title: string;
+    directives: string;
+    targetIds: string[];
+  }[];
 };
 
 export const BASIC_DESIGN_DIRECTION =
-  "Zuerst grobes iteratives Basisdesign: attraktive, starke und schwächere Karten mit eigener Funktion, Arbeitswerten und begründeten Gegenmöglichkeiten. Keine automatische Abschwächung, theoretische Perfektion oder Einstimmigkeit. Noch keine fertigen Regeltexte, DE/EN-Fassungen, endgültigen Namen, Bilder oder Implementierungen. Die drei Perspektiven beginnen unabhängig; danach integriert der Koordinator. Nur eine ausdrückliche menschliche Freigabe des exakten integrierten Entwurfs erlaubt die Ausarbeitung. Dieser konkrete Phasenauftrag ersetzt ältere vollständige DE/EN-, Planabnahme- und Fachreviewpflichten für das Basisdesign.";
+  "Zuerst grobes iteratives Basisdesign: attraktive, starke und schwächere Karten mit eigener Funktion, Arbeitswerten und begründeten Gegenmöglichkeiten. Keine automatische Abschwächung, theoretische Perfektion oder Einstimmigkeit. Noch keine fertigen Regeltexte, DE/EN-Fassungen, endgültigen Namen, Bilder oder Implementierungen. Die drei Perspektiven beginnen unabhängig; danach integriert der Koordinator. Jede Karte hat einen gemeinsamen aktuellen Stand. basicDesign.relatedOrders nennt verknüpfte Arbeitsanlässe und ihre Vorgaben in zeitlicher Reihenfolge; berücksichtige vereinbare Vorgaben gemeinsam. Neuere ausdrückliche Änderungen ersetzen widersprechende ältere Vorgaben. Benenne verbleibende Widersprüche bei der Zusammenführung. Nur eine ausdrückliche menschliche Freigabe des exakten integrierten Entwurfs erlaubt die Ausarbeitung. Dieser konkrete Phasenauftrag ersetzt ältere vollständige DE/EN-, Planabnahme- und Fachreviewpflichten für das Basisdesign.";
 
 export function basicRoleFocus(roleId: string): string {
   const directions: Record<string, string> = {
