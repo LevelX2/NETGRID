@@ -1,10 +1,12 @@
 # Zweisprachige neue Sets
 
-Stand: 2026-11-29
+Stand: 2026-11-30
 
 Dieser Vertrag konkretisiert den [Studiovertrag](../studio-contract.md)
-für neue NETGRID-Sets. Neue Sets werden von Anfang an deutsch und englisch
-entworfen. Bestehende Sets werden dadurch nicht übersetzt oder umbenannt;
+für neue NETGRID-Sets. Das Grunddesign darf Arbeitsnamen und vorläufige
+Effekte in einer Sprache führen. Nach menschlicher Freigabe werden die
+ausgearbeiteten neuen Karten deutsch und englisch geführt.
+Bestehende Sets werden dadurch nicht übersetzt oder umbenannt;
 produktive Game-UI und bestehende Kartendaten bleiben außerhalb dieses
 Studioauftrags.
 
