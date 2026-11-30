@@ -42,7 +42,7 @@ function replay(before: GameState, after: GameState) {
 }
 
 describe("Overhaul's printed repair payment", () => {
-  it.each([652, 626])(
+  it.each([652, 671])(
     "normally plays for one action and one credit, restores %s and archives the operation",
     (id) => {
       const f = overhaulFixture(id),

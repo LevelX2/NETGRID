@@ -9,26 +9,63 @@ import { projectCardSpecImplementation } from "./engine/card-spec-engine-project
 import { cardSpec } from "./specs/maintenance-window/mw_c22_floodgate.card-spec";
 import type { CardSpec } from "./contracts";
 
+// The generic maintenance contract has its own explicit fixture. Security Zone
+// does not grant maintenance, repair or an access-protection decision.
+const maintenanceSpec: CardSpec = {
+  ...cardSpec,
+  engine: {
+    ...cardSpec.engine,
+    maintenance: {
+      repair: { actions: 1, credits: 2, timing: "owner_main_outside_run" },
+      accessProtection: {
+        timing: "before_runner_trash_decision",
+        targets: "other_installed_nodes_and_upgrades_on_source_fort",
+        cost: { kind: "enter_maintenance" },
+        contribution: {
+          amount: 4,
+          duration: "current_access",
+          replacesOwnPassive: true,
+        },
+      },
+    },
+  },
+};
+
 describe("Maintenance Window CardSpec boundary", () => {
-  it("preserves the exact bilingual source, printed values and executable descriptor", () => {
+  it("preserves Security Zone's approved bilingual source, identities and static protection", () => {
     const finalized = finalizeCardSpec(cardSpec);
-    expect(finalized.text.localizations?.de?.title).toBe("Flutschott");
-    expect(finalized.identity.title).toBe("Floodgate");
+    expect(finalized.text.localizations?.de).toEqual({
+      title: "Sicherheitszone",
+      rulesText:
+        "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashing.",
+    });
+    expect(finalized.identity.title).toBe("Security Zone");
+    expect(finalized.identity.cardDefinitionId).toBe(626);
+    expect(finalized.text.rulesText).toBe(
+      "Other nodes and upgrades installed in this data fort cost the Runner 3 additional credits to trash when accessed.",
+    );
     expect(finalized.engine.characteristics.numeric).toMatchObject({
-      rezCost: 1,
+      rezCost: 3,
       trashCost: 3,
     });
+    expect(finalized.engine.characteristics.subtypes).toEqual([]);
+    expect(finalized.engine.unique).toBeUndefined();
+    expect(finalized.engine.maintenance).toBeUndefined();
     expect(finalized.rules.references).toContainEqual({
       source: "project_ruling",
       reference:
-        "studio:card:mw-c22:e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
+        "studio:card:mw-c22:92dd882b2d6df6383a6dbbc3d5377833c438d1bc26694c2c114b2238fdec84d7",
     });
     const projected = projectCardSpecImplementation(
       projectEngineCard(finalized, cardSectionFingerprints(finalized)),
       finalized,
     );
-    expect(projected.maintenance).toEqual(finalized.engine.maintenance);
-    expect(Object.isFrozen(projected.maintenance?.repair)).toBe(true);
+    expect(projected.maintenance).toBeUndefined();
+    expect(projected.modifiers).toEqual(finalized.engine.modifiers);
+    expect(Object.isFrozen(projected.modifiers)).toBe(true);
+    expect(finalized.printings[0]!.printingId).toBe(
+      "maintenance_window_pilot_006_floodgate",
+    );
     expect(finalized.printings.map((p) => p.setId)).toEqual([
       "maintenance-window",
     ]);
@@ -108,7 +145,7 @@ describe("Maintenance Window CardSpec boundary", () => {
       },
     ],
   ])("rejects an unproved nested contract: %s", (_name, mutate) => {
-    const spec = JSON.parse(JSON.stringify(cardSpec)) as typeof cardSpec;
+    const spec = JSON.parse(JSON.stringify(maintenanceSpec)) as CardSpec;
     mutate(spec.engine.maintenance);
     expect(() => assertCardSpecContract(spec as CardSpec)).toThrow();
   });
@@ -116,7 +153,7 @@ describe("Maintenance Window CardSpec boundary", () => {
 
 describe("ordinary maintenance without access protection", () => {
   it("accepts the shared repair contract for a normal Corp root card", () => {
-    const candidate = JSON.parse(JSON.stringify(cardSpec)) as CardSpec;
+    const candidate = JSON.parse(JSON.stringify(maintenanceSpec)) as CardSpec;
     delete candidate.engine.maintenance!.accessProtection;
     expect(() => finalizeCardSpec(candidate)).not.toThrow();
   });

@@ -1,3 +1,4 @@
+import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 import type { AiDecisionInput, GameState, LegalAction } from "@netgrid/shared";
 import {
@@ -590,7 +591,7 @@ it("does not certify an additional nested background lifecycle or source contrib
   ).mockImplementation((id) => {
     const impl = original(id);
     if (id !== 626 || !impl) return impl;
-    if (!impl.maintenance?.accessProtection) throw new Error("Floodgate access contract missing in fixture");
+    if (!impl.maintenance?.accessProtection) throw new Error("Generic access-protection contract missing in fixture");
     return {
       ...impl,
       maintenance: {

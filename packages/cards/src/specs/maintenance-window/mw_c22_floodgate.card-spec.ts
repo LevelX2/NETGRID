@@ -1,21 +1,22 @@
 import { cardDefinitionId, type CardSpec } from "../..";
+
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(626),
-    title: "Floodgate",
+    title: "Security Zone",
     side: "corp",
     cardType: "upgrade",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Other nodes and upgrades on this data fort cost the Runner 1 additional credit to trash when accessed.\n\nWhen the Runner accesses one of those cards, before they decide whether to trash it, you may put Floodgate into maintenance as a cost. For this single access, Floodgate's surcharge is 4 credits instead and lasts until that access ends even if Floodgate is disabled or leaves play.\n\nRepair: 1 action and 2 credits.",
+      "Other nodes and upgrades installed in this data fort cost the Runner 3 additional credits to trash when accessed.",
     localizations: {
       de: {
-        title: "Flutschott",
+        title: "Sicherheitszone",
         rulesText:
-          "Andere Nodes und Upgrades auf diesem Datenfort kosten den Runner beim Zugriff 1 Credit mehr zum Trashen.\n\nWenn der Runner auf eine dieser Karten zugreift, bevor er über ihr Trashen entscheidet, darfst du Flutschott als Kosten in Wartung versetzen. Für diesen einzelnen Zugriff beträgt Flutschotts Zuschlag stattdessen 4 Credits und gilt bis zum Ende dieses Zugriffs auch bei Abschaltung oder Entfernen von Flutschott.\n\nReparatur: 1 Aktion und 2 Credits.",
+          "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashing.",
       },
     },
   },
@@ -29,12 +30,7 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-c22:e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
-      },
-      {
-        source: "project_ruling",
-        reference:
-          "maintenance-prototype-contract-v1:mw-c22-maintenance-prototype:1",
+          "studio:card:mw-c22:92dd882b2d6df6383a6dbbc3d5377833c438d1bc26694c2c114b2238fdec84d7",
       },
     ],
   },
@@ -46,7 +42,7 @@ export const cardSpec = {
       numeric: {
         installCost: null,
         memoryCost: null,
-        rezCost: 1,
+        rezCost: 3,
         trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,
@@ -56,34 +52,11 @@ export const cardSpec = {
         kind: "not_applicable",
       },
     },
-    unique: {
-      kind: "unique_by_title",
-      controller: "corp",
-    },
-    maintenance: {
-      repair: {
-        actions: 1,
-        credits: 2,
-        timing: "owner_main_outside_run",
-      },
-      accessProtection: {
-        timing: "before_runner_trash_decision",
-        targets: "other_installed_nodes_and_upgrades_on_source_fort",
-        cost: {
-          kind: "enter_maintenance",
-        },
-        contribution: {
-          amount: 4,
-          duration: "current_access",
-          replacesOwnPassive: true,
-        },
-      },
-    },
     modifiers: [
       {
         kind: "trash_cost",
         operation: "increase",
-        amount: 1,
+        amount: 3,
         activeWhile: "rezzed",
         sourceZone: "corp_root",
         side: "corp",
@@ -96,7 +69,7 @@ export const cardSpec = {
       {
         kind: "trash_cost",
         operation: "increase",
-        amount: 1,
+        amount: 3,
         activeWhile: "rezzed",
         sourceZone: "corp_root",
         side: "corp",
@@ -107,6 +80,25 @@ export const cardSpec = {
         sameServerAsSource: true,
       },
     ],
+  },
+  planningAnnotations: {
+    schemaVersion: "card-planning-annotations-v1",
+    card: [
+      {
+        kind: "plan_role",
+        role: "remote_upgrade_tax",
+      },
+      {
+        kind: "plan_role",
+        role: "protect_remote",
+      },
+      {
+        kind: "tactic_interpretation",
+        signal: "corp.remote_protection",
+        use: "corp.remote_protection",
+      },
+    ],
+    capabilities: [],
   },
   printings: [
     {

@@ -1,3 +1,4 @@
+import "./test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { expect, it } from "vitest";
 import { listPlanningCardsWithFacts } from "@netgrid/cards/planning";
 import { deriveCardSpecAiHint } from "./card-spec-ai-hint-compiler";
@@ -5,7 +6,7 @@ import { deriveMaintenanceHintOverlay } from "./card-spec-maintenance-hints";
 
 function entry() {
   const value = listPlanningCardsWithFacts().find((e) => e.facts.id === 626);
-  if (!value) throw new Error("Missing registered maintenance prototype");
+  if (!value) throw new Error("Missing generic maintenance access fixture");
   return structuredClone(value);
 }
 it("describes finite current-access maintenance without an invented ability or automatic recovery", () => {
