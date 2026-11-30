@@ -36,6 +36,11 @@ window.NetgridBasicDesign = {
       paused: "Angehalten",
       attention: "Klärung erforderlich",
     };
+    const roleNames = {
+      "designer-systems": "Systeme und Deckbau",
+      "designer-experience": "Spielerlebnis",
+      "designer-world": "Welt und Setidee",
+    };
     const openedSketches = new Set();
     function rememberDetails(node, key) {
       node.open = openedSketches.has(key);
@@ -552,7 +557,11 @@ window.NetgridBasicDesign = {
               el(
                 "summary",
                 "",
-                "Arbeitsnotizen · " + order.iterations.length + " Designrunden",
+                "Arbeitsnotizen · " +
+                  order.iterations.length +
+                  (order.iterations.length === 1
+                    ? " Designrunde"
+                    : " Designrunden"),
               ),
               order.iterations.map((iteration) =>
                 el(
@@ -564,7 +573,7 @@ window.NetgridBasicDesign = {
                     el(
                       "p",
                       "source-text",
-                      report.roleId + ": " + report.summary,
+                      roleNames[report.roleId] + ": " + report.summary,
                     ),
                   ),
                 ),
@@ -656,7 +665,7 @@ window.NetgridBasicDesign = {
                     " · Runde " +
                     iteration.number +
                     " · " +
-                    report.roleId,
+                    roleNames[report.roleId],
                 ),
                 el("p", "", card.effect),
                 el("p", "task-subtitle", card.workingValues),
@@ -684,7 +693,11 @@ window.NetgridBasicDesign = {
           el(
             "summary",
             "",
-            "Verlauf · " + record.history.length + " frühere Fassungen",
+            "Verlauf · " +
+              record.history.length +
+              (record.history.length === 1
+                ? " frühere Fassung"
+                : " frühere Fassungen"),
           ),
           record.history.length
             ? record.history
