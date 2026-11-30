@@ -654,6 +654,142 @@ test("Weitere Karten werden während laufender Arbeit freigegeben und nacheinand
   assert.equal(store.snapshot().basicDesignCards[2]!.currentOrderId, third.id);
 });
 
+test("Laufende Kartenproduktion bleibt beim Auswählen, Umbenennen und Einreihen anderer Grunddesignkarten unverändert gebunden", (t) => {
+  const { store } = fixture(t, true, true);
+  const project = existingProject(store, 3, 3);
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "all" },
+  });
+  drain(store);
+  const producing = approveCard(store, 0);
+  for (let count = 0; count < 5; count++) finish(store, claim(store));
+  store.advanceProject();
+  const code = claim(store);
+  assert.equal(code.input.basicDesign!.stage, "production");
+  const activeRun = store.snapshot().run!.id;
+  const unchanged = store.snapshot().basicDesignCards[0]!;
+  const sibling = store.snapshot().basicDesignCards[1]!;
+  const third = store.snapshot().basicDesignCards[2]!;
+  command(store, "select_basic_design", { sessionId: sibling.currentOrderId });
+  assert.equal(store.snapshot().run!.id, activeRun);
+  let parent = store.basicDesign()!;
+  const references = store.referenceCorpus!.cards.slice(0, 2);
+  command(store, "complete_basic_design_details", {
+    sessionId: parent.id,
+    draftHash: parent.latestDraft!.hash,
+    cards: [
+      {
+        targetId: sibling.targetId,
+        workingTitle: "Freie Werkstatt",
+        workingTitleEn: "Open Workshop",
+        nameRationale:
+          "Eine eigenständige Werkstatt steht für die Vorbereitung ihrer Werkzeuge.",
+        comparisons: references.map((ref) => ({
+          refId: ref.refId,
+          similarity: "Ähnliche Vorbereitung.",
+          difference: "Andere Einsatzbedingung.",
+        })),
+      },
+    ],
+  });
+  parent = store.basicDesign()!;
+  assert.equal(
+    store.snapshot().basicDesignCards[1]!.current!.sketch.workingTitle,
+    "Freie Werkstatt",
+  );
+  assert.throws(
+    () =>
+      command(store, "start_basic_design", {
+        setId: project.projectId,
+        selection: { kind: "cards", targetIds: [unchanged.targetId] },
+        directives: "Laufende Karte ändern.",
+      }),
+    { code: "BASIC_DESIGN_CARD_BUSY" },
+  );
+  command(store, "iterate_basic_design", {
+    sessionId: parent.id,
+    draftHash: parent.latestDraft!.hash,
+    directives: "Nur diese übrigen Karten einfacher und stärker machen.",
+  });
+  assert.equal(store.basicDesign()!.status, "design_queued");
+  command(store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "cards", targetIds: [third.targetId] },
+    directives: "Für diese Karte einen eigenen neuen Ansatz entwickeln.",
+  });
+  const queued = store.basicDesign()!;
+  assert.equal(queued.status, "design_queued");
+  assert.equal(queued.needsIteration, true);
+  assert.equal(store.snapshot().run!.id, activeRun);
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === code.task.id)!
+      .attemptToken,
+    code.task.attemptToken,
+  );
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === code.task.id)!.inputHash,
+    code.task.inputHash,
+  );
+  assert.deepEqual(store.snapshot().basicDesignCards[0], unchanged);
+  store.assertProductionCurrent(code.task.id, code.task.attemptToken!);
+  finish(store, code);
+  for (const stage of ["illustration", "layout"]) {
+    const next = claim(store);
+    assert.equal(next.input.basicDesign!.production!.stage, stage);
+    assert.equal(next.input.basicDesign!.sessionId, producing.id);
+    store.assertProductionCurrent(next.task.id, next.task.attemptToken!);
+    finish(store, next);
+  }
+  store.advanceProject();
+  store.advanceProject();
+  assert.equal(store.snapshot().basicDesignCards[0]!.status, "implemented");
+  assert.equal(
+    store.basicDesignForRun(store.snapshot().run!.id)!.id,
+    parent.id,
+  );
+  const nextDesign = claim(store);
+  assert.equal(nextDesign.input.basicDesign!.stage, "perspective");
+  assert.deepEqual(nextDesign.input.basicDesign!.targetIds, [sibling.targetId]);
+  assert.equal(
+    nextDesign.input.basicDesign!.previousDraft!.cards[0]!.workingTitle,
+    "Freie Werkstatt",
+  );
+  assert.equal(
+    nextDesign.input.basicDesign!.directives,
+    "Nur diese übrigen Karten einfacher und stärker machen.",
+  );
+  assert.equal(
+    store.snapshot().basicDesignOrders.find((order) => order.id === queued.id)!
+      .status,
+    "design_queued",
+  );
+});
+
+test("Controllerneustart pausiert den tatsächlich aktiven Kartenauftrag auch bei ausgewähltem anderem Grunddesign", (t) => {
+  const { store, open } = fixture(t);
+  newSet(store);
+  drain(store);
+  const sibling = store.snapshot().basicDesignCards[1]!;
+  const active = approveCard(store, 0);
+  claim(store);
+  command(store, "select_basic_design", { sessionId: sibling.currentOrderId });
+  assert.equal(store.basicDesign()!.id, sibling.currentOrderId);
+  store.close();
+  const reopened = open();
+  assert.equal(reopened.basicDesign()!.id, sibling.currentOrderId);
+  assert.equal(
+    reopened
+      .snapshot()
+      .basicDesignOrders.find((order) => order.id === active.id)!.status,
+    "paused",
+  );
+  assert.equal(
+    reopened.snapshot().basicDesignCards[1]!.status,
+    "awaiting_approval",
+  );
+});
+
 test("Rückgabe einer vorgemerkten Karte ins Grunddesign entzieht nur ihre Freigabe und entfernt sie aus der Warteschlange", (t) => {
   const { store } = fixture(t);
   newSet(store, ["Upgrade", "Kontakt", "Werkzeug"]);

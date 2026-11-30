@@ -30,6 +30,7 @@ window.NetgridBasicDesign = {
     };
     const statusNames = {
       designing: "Grunddesign in Arbeit",
+      design_queued: "Grunddesignrunde eingeplant",
       awaiting_approval: "Deine Freigabe steht aus",
       queued: "Freigegeben · Ausarbeitung vorgemerkt",
       elaborating: "Ausarbeitung läuft",
@@ -100,8 +101,15 @@ window.NetgridBasicDesign = {
       }
       return [...cards.values()];
     }
-    function busy() {
-      return getSnapshot().tasks.some((t) => t.status === "running");
+    function busy(order) {
+      return getSnapshot().tasks.some(
+        (task) =>
+          task.status === "running" &&
+          (!order ||
+            task.basicDesign?.targetIds.some((id) =>
+              order.scope.targetIds.includes(id),
+            )),
+      );
     }
     function textarea(value, id) {
       const node = el("textarea");
@@ -590,7 +598,7 @@ window.NetgridBasicDesign = {
             "Mit Direktiven überarbeiten",
             () => openIteration(order),
             "button button-subtle",
-            !canWrite() || busy(),
+            !canWrite() || busy(order),
           ),
         );
       if (order.status === "awaiting_approval" && draft)
@@ -610,7 +618,7 @@ window.NetgridBasicDesign = {
               }
             },
             "button button-primary",
-            !canWrite() || busy(),
+            !canWrite() || busy(order),
           ),
         );
       const details = el(
@@ -1263,7 +1271,7 @@ window.NetgridBasicDesign = {
                 "Grunddesign beginnen",
                 () => openStart(),
                 "button button-subtle",
-                !canWrite() || busy(),
+                !canWrite(),
               ),
             )
           : null,

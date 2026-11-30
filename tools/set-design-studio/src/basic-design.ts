@@ -182,6 +182,7 @@ export type BasicDesignSession = {
   };
   status:
     | "designing"
+    | "design_queued"
     | "awaiting_approval"
     | "queued"
     | "elaborating"
