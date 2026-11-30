@@ -113,6 +113,19 @@
     white-space: pre-wrap;
     margin-block: 12px;
   }
+  .basic-name-rationale {
+    display: grid;
+    gap: 8px;
+    margin-block: 16px 22px;
+  }
+  .basic-name-rationale h4,
+  .basic-effect-heading {
+    font-size: 0.95rem;
+  }
+  .basic-name-rationale p {
+    font-size: 0.9rem;
+    white-space: pre-wrap;
+  }
   .basic-sketch-facts {
     margin: 18px 0 0;
     display: grid;

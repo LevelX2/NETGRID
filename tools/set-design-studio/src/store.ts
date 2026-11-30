@@ -1022,11 +1022,16 @@ export class StudioStore {
           ensure(
             p.cards.every((card) =>
               Object.keys(card).every((field) =>
-                ["targetId", "workingTitleEn", "comparisons"].includes(field),
+                [
+                  "targetId",
+                  "workingTitleEn",
+                  "nameRationale",
+                  "comparisons",
+                ].includes(field),
               ),
             ),
             "INVALID_INPUT",
-            "Planungsdetails ändern nur englische Arbeitstitel und Vergleichskarten; Grundeffekte werden in der Designrunde bearbeitet.",
+            "Planungsdetails ändern nur Arbeitstitel, Namensherleitung und Vergleichskarten; Grundeffekte werden in der Designrunde bearbeitet.",
             422,
           );
           const updates = new Map(
@@ -1052,7 +1057,7 @@ export class StudioStore {
           this.event(
             "basic_design.details_updated",
             null,
-            `Arbeitstitel und belegte Vergleichskarten ergänzt: ${previousHash} → ${current.latestDraft.hash}. Effekte und Werte unverändert.`,
+            `Arbeitstitel, Namensherleitung und belegte Vergleichskarten ergänzt: ${previousHash} → ${current.latestDraft.hash}. Effekte und Werte unverändert.`,
           );
         } else if (command === "iterate_basic_design") {
           this.invalidateBasicApprovals(data, current);
