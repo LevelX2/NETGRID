@@ -813,9 +813,10 @@ Idempotenz, Eingaberevisionen, Abhängigkeiten, Wiederaufnahme,
 Reviewrückgaben, globale Setprüfung, Budgetgrenzen und die HTTP-
 Verwaltungsgrenze einschließlich unverändertem UTF-8.
 
-Prüfstand des Grunddesignumbaus vom 30.11.2026: elf neue Backendprüfungen und
-ein Firefox-Ablauf sind grün, ebenso der vollständige Tool-Typecheck.
-Der Gesamtlauf erreicht 597 bestandene von 633 Prüfungen. Die 36 Fehler in
+Prüfstand des Grunddesignumbaus vom 30.11.2026: 43 fokussierte Grunddesign-
+und Referenzprüfungen sowie ein Firefox-Ablauf sind grün, ebenso der
+vollständige Tool-Typecheck. Der Gesamtlauf erreicht 602 bestandene von
+638 Prüfungen. Die 36 Fehler in
 älteren Leistungsabnahme-, Quelldrift- und Referenzinputpfaden wurden im
 unveränderten Ausgangsstand `4b46d003a` mit identischen Testnamen bestätigt
 (585 von 621 bestanden). Sie bleiben offen und sind kein neuer Fehler des
