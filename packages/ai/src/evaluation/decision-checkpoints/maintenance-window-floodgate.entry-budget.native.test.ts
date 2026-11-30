@@ -1,3 +1,4 @@
+import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import type { GameState, LegalAction } from "@netgrid/shared";

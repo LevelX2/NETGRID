@@ -1,3 +1,4 @@
+import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 import type { AiDecisionInput, GameState } from "@netgrid/shared";
 import {
@@ -462,7 +463,7 @@ it("keeps inactive opposing Grip/Stack identities outside the quote and rejects 
   ).mockImplementation((id) => {
     const source = original(id);
     if (id !== 626 || !source) return source;
-    if (!source.maintenance?.accessProtection) throw new Error("Floodgate access contract missing in fixture");
+    if (!source.maintenance?.accessProtection) throw new Error("Generic access-protection contract missing in fixture");
     return {
       ...source,
       maintenance: {

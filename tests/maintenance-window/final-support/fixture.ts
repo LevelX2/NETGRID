@@ -106,7 +106,7 @@ export function overhaulFixture(targetDefinitionId = 652) {
         ...DEMO_DECKS.demo_corp_001.cards,
         { id: 669, quantity: 3 },
         { id: 652, quantity: 2 },
-        { id: 626, quantity: 2 },
+        { id: 671, quantity: 2 },
       ],
     },
   });

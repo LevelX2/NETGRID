@@ -5,7 +5,7 @@ import { nativeInput, overhaulFixture } from "./fixture";
 
 it.each([
   [652, 3],
-  [626, 2],
+  [671, 2],
 ])(
   "binds the actual canonical operation source to target %s's printed payment %s",
   (id, printed) => {

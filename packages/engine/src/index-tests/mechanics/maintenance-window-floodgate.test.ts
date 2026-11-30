@@ -15,26 +15,29 @@ import {
   apply,
   applyChoice,
   moveCorpCardToHq,
+  removeEverywhere,
   toRunnerTurnFromCorpMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import { quoteAccessTrashCost } from "../../ability-engine/trash-cost-modifiers";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { uninstallCorpInstalledCardToHq } from "../../game/state/zone-mutation";
-import { validateRunState } from "../../game/state-validation/run-invariants";
 
-const FLOODGATE = 626;
+const SECURITY_ZONE = 626;
 const GALVESTON = 574;
+const BANDWIDTH_EXCHANGE = 637;
 
 function prepare(
-  seed = "floodgate",
+  seed: string,
   options: {
+    sources?: number;
     rezSource?: boolean;
     rezTarget?: boolean;
     targetDefinitionId?: number;
     extraGrid?: boolean;
+    sourceServer?: "r1" | "hq" | "rd";
   } = {},
 ) {
-  const targetDefinitionId = options.targetDefinitionId ?? GALVESTON;
+  const targetDefinitionId = options.targetDefinitionId ?? BANDWIDTH_EXCHANGE;
   let state = createGameAfterSetup({
     seed,
     runnerDeck: ONR_V1_1_2K_RUNNER_DECK,
@@ -42,21 +45,29 @@ function prepare(
       ...ONR_V1_1_2K_CORP_DECK,
       cards: [
         ...ONR_V1_1_2K_CORP_DECK.cards.filter(
-          (c) => c.id !== GALVESTON && c.id !== targetDefinitionId,
+          (c) => ![SECURITY_ZONE, GALVESTON, targetDefinitionId].includes(c.id),
         ),
-        { id: FLOODGATE, quantity: 1 },
+        { id: SECURITY_ZONE, quantity: options.sources ?? 1 },
         { id: targetDefinitionId, quantity: 1 },
         ...(options.extraGrid ? [{ id: GALVESTON, quantity: 1 }] : []),
       ],
     },
   });
   state = apply(state, "corp", (a) => a.type === "mandatory_draw");
-  state.corp.credits = 30;
-  state.corp.clicks = 8;
-  state.runner.credits = 20;
-  const source = moveCorpCardToHq(state, FLOODGATE);
+  state.corp.credits = 50;
+  state.corp.clicks = 12;
+  state.runner.credits = 30;
   const target = moveCorpCardToHq(state, targetDefinitionId);
-  const extraGrid = options.extraGrid
+  const sources = Object.keys(state.cardInstances).filter(
+    (id) => state.cardInstances[id]!.definitionId === SECURITY_ZONE,
+  );
+  expect(sources).toHaveLength(options.sources ?? 1);
+  for (const id of sources) {
+    removeEverywhere(state, id);
+    state.corp.hq.push(id);
+    state.cardInstances[id]!.zone = { side: "corp", zone: "hq" };
+  }
+  const grid = options.extraGrid
     ? moveCorpCardToHq(state, GALVESTON)
     : undefined;
   const initial = structuredClone(state);
@@ -65,589 +76,280 @@ function prepare(
     "corp",
     (a) =>
       a.type === "install_card" &&
-      a.payload?.cardId === target &&
+      a.source === target &&
       a.payload?.serverId === "new_remote",
   );
-  state = apply(
-    state,
-    "corp",
-    (a) =>
-      a.type === "install_card" &&
-      a.payload?.cardId === source &&
-      a.payload?.serverId === "r1",
-  );
-  if (options.rezSource !== false)
-    state = apply(
-      state,
-      "corp",
-      (a) => a.type === "rez_card" && a.source === source,
-    );
   if (options.rezTarget)
     state = apply(
       state,
       "corp",
       (a) => a.type === "rez_card" && a.source === target,
     );
-  if (extraGrid)
+  const beforeProtection = state.corp.credits;
+  for (const source of sources) {
     state = apply(
       state,
       "corp",
       (a) =>
         a.type === "install_card" &&
-        a.payload?.cardId === extraGrid &&
+        a.source === source &&
+        a.payload?.serverId === (options.sourceServer ?? "r1"),
+    );
+    if (options.rezSource !== false) {
+      const cash = state.corp.credits;
+      state = apply(
+        state,
+        "corp",
+        (a) => a.type === "rez_card" && a.source === source,
+      );
+      expect(cash - state.corp.credits).toBe(3);
+    }
+  }
+  if (grid)
+    state = apply(
+      state,
+      "corp",
+      (a) =>
+        a.type === "install_card" &&
+        a.source === grid &&
         a.payload?.serverId === "r1",
     );
+  const protectionRezCost = beforeProtection - state.corp.credits;
   state = toRunnerTurnFromCorpMain(state);
-  return { state, source, target, initial };
+  return { state, sources, target, grid, initial, protectionRezCost };
 }
 
 function accessTarget(state: GameState, target: string) {
-  state = apply(
-    state,
-    "runner",
-    (a) => a.type === "start_run" && a.payload?.serverId === "r1",
-  );
+  if (!state.run)
+    state = apply(
+      state,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+    );
   for (let n = 0; state.timingPoint !== "access.resolve_card" && n < 8; n++) {
     if (getLegalActions(state, "corp").some((a) => a.type === "decline_rez"))
       state = apply(state, "corp", (a) => a.type === "decline_rez");
     else state = apply(state, "runner", (a) => a.type === "continue_run");
   }
-  // Root ordering is an Engine-offered choice when several installed cards exist.
-  if (state.pendingChoice) {
-    const choice = state.pendingChoice;
-    const option = choice.options.find(
-      (o) => o.value === target || o.id === target,
-    );
-    if (!option)
-      throw new Error(
-        "target access option missing: " + JSON.stringify(choice),
+  // Follow the Engine's ordinary access order, declining earlier cards.
+  for (let n = 0; n < 8; n++) {
+    if (state.pendingChoice) {
+      const choice = state.pendingChoice;
+      const option = choice.options.find(
+        (o) => o.value === target || o.id === target,
       );
-    state = applyChoice(state, choice.side, option.id);
+      if (!option) throw Error("missing target in the Engine access choice");
+      state = applyChoice(state, choice.side, option.id);
+    }
+    state = apply(state, "runner", (a) => a.type === "access_card");
+    if (state.run?.accessedCardId === target) return state;
+    state = apply(state, "runner", (a) => a.type === "decline_trash");
   }
-  state = apply(state, "runner", (a) => a.type === "access_card");
-  if (state.run?.accessedCardId !== target)
-    throw new Error("unexpected accessed card " + state.run?.accessedCardId);
-  return state;
+  throw Error("target not reached in the Engine access order");
+}
+function quote(state: GameState, target: string) {
+  const definition =
+    CARD_DEFINITIONS_BY_ID[state.cardInstances[target]!.definitionId]!;
+  return quoteAccessTrashCost(
+    state,
+    target,
+    definition,
+    definition.trashCost ?? 0,
+  );
+}
+function trashAction(state: GameState) {
+  const action = getLegalActions(state, "runner").find(
+    (a) => a.type === "trash_accessed_card",
+  );
+  if (!action) throw Error("missing affordable access trash");
+  return action;
 }
 function replay(initial: GameState, state: GameState) {
-  const r = replayEvents(
+  const result = replayEvents(
     initial,
     state.eventLog.slice(initial.eventLog.length),
   );
-  expect(r.ok).toBe(true);
-  expect(r.actualFinalStateHash).toBe(hashState(state));
+  expect(result.ok).toBe(true);
+  expect(result.actualFinalStateHash).toBe(hashState(state));
 }
-function quote(state: GameState, target: string) {
-  const d = CARD_DEFINITIONS_BY_ID[state.cardInstances[target]!.definitionId]!;
-  return quoteAccessTrashCost(state, target, d, d.trashCost!);
+function submit(
+  state: GameState,
+  action: LegalAction,
+  side: "corp" | "runner" = "runner",
+  version = action.expiresAtStateVersion,
+) {
+  return applyAction(state, {
+    matchId: state.matchId,
+    side,
+    actionId: action.actionId,
+    clientKnownStateVersion: version,
+  });
 }
-function finishAccesses(state: GameState): GameState {
-  for (let n = 0; state.run && n < 12; n++) {
-    const corp = getLegalActions(state, "corp");
-    if (corp.some((a) => a.type === "decline_maintenance"))
-      state = apply(state, "corp", (a) => a.type === "decline_maintenance");
-    else
-      state = apply(
+
+describe("C22 Security Zone: persistent local access trash protection", () => {
+  it.each([false, true])(
+    "charges +3 for another installed node (target rezzed=%s), without a maintenance window",
+    (rezTarget) => {
+      let {
         state,
-        "runner",
-        (a) =>
-          a.type === "decline_trash" ||
-          a.type === "access_card" ||
-          a.type === "continue_run",
-      );
-  }
-  expect(state.run).toBeUndefined();
-  return state;
-}
-function nextCorpMain(state: GameState): GameState {
-  state = apply(state, "runner", (a) => a.type === "end_turn");
-  while (state.pendingChoice)
-    state = applyChoice(
-      state,
-      state.pendingChoice.side,
-      state.pendingChoice.options[0]!.id,
-    );
-  return apply(state, "corp", (a) => a.type === "mandatory_draw");
-}
-
-describe("C22: experimental maintenance and exact access contribution", () => {
-  it("legally installs/rezzes, pays maintenance before +4 instead of +1, and replays", () => {
-    let { state, source, target, initial } = prepare();
-    state = accessTarget(state, target);
-    expect(quote(state, target).totalCost).toBe(5);
-    expect(getLegalActions(state, "runner")).toEqual([]);
-    expect(getLegalActions(state, "corp").map((a) => a.type)).toEqual([
-      "enter_maintenance",
-      "decline_maintenance",
-    ]);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    expect(state.cardInstances[source]!.maintenance).toBe(true);
-    const withoutState = structuredClone(state);
-    delete withoutState.cardInstances[source]!.maintenance;
-    expect(hashState(withoutState)).not.toBe(hashState(state));
-    const withoutContribution = structuredClone(state);
-    delete withoutContribution.run!.accessTrashContributions;
-    expect(hashState(withoutContribution)).not.toBe(hashState(state));
-    expect(quote(state, target)).toMatchObject({
-      baseCost: 4,
-      modifier: 4,
-      totalCost: 8,
-    });
-    expect(getLegalActions(state, "corp")).toEqual([]);
-    const trash = getLegalActions(state, "runner").find(
-      (a) => a.type === "trash_accessed_card",
-    )!;
-    expect(trash.costs).toEqual([{ credits: 8 }]);
-    const cash = state.runner.credits;
-    state = apply(state, "runner", (a) => a.actionId === trash.actionId);
-    expect(state.runner.credits).toBe(cash - 8);
-    expect(state.run?.accessTrashContributions).toBeUndefined();
-    expect(
-      getPlayerView(state, "runner")
-        .servers.find((s) => s.id === "r1")!
-        .root.find((c) => c.definitionId === FLOODGATE)?.maintenance,
-    ).toBe(true);
-    replay(initial, state);
-  });
-
-  it("decline preserves +1 and does not ask the same source twice", () => {
-    let { state, source, target, initial } = prepare("floodgate-decline");
-    state = accessTarget(state, target);
-    state = apply(state, "corp", (a) => a.type === "decline_maintenance");
-    expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-    expect(quote(state, target).totalCost).toBe(5);
-    expect(getLegalActions(state, "corp")).toEqual([]);
-    state = apply(state, "runner", (a) => a.type === "decline_trash");
-    replay(initial, state);
-  });
-
-  it("removes the now-unaffordable trash offer without spending Runner credits", () => {
-    const f = prepare("floodgate-denial");
-    f.state.runner.credits = 6;
-    const initial = structuredClone(f.state);
-    let state = accessTarget(f.state, f.target);
-    expect(quote(state, f.target).totalCost).toBe(5);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    expect(quote(state, f.target).totalCost).toBe(8);
-    expect(
-      getLegalActions(state, "runner").some(
-        (a) => a.type === "trash_accessed_card",
-      ),
-    ).toBe(false);
-    state = apply(state, "runner", (a) => a.type === "decline_trash");
-    expect(state.runner.credits).toBe(6);
-    replay(initial, state);
-  });
-
-  it("rejects wrong side, stale scope and unaffordable repair without partial cost", () => {
-    let { state, source, target } = prepare("floodgate-invalid");
-    state = accessTarget(state, target);
-    const action = getLegalActions(state, "corp").find(
-      (a) => a.type === "enter_maintenance",
-    )!;
-    const submit = (s: GameState, side: "corp" | "runner", a: LegalAction) =>
-      applyAction(s, {
-        matchId: s.matchId,
-        side,
-        actionId: a.actionId,
-        clientKnownStateVersion: a.expiresAtStateVersion,
+        sources: [source],
+        target,
+        initial,
+        protectionRezCost,
+      } = prepare("security-zone-single-" + rezTarget, { rezTarget });
+      expect(protectionRezCost).toBe(3);
+      expect(quote(state, target)).toMatchObject({
+        baseCost: 3,
+        modifier: 3,
+        totalCost: 6,
       });
-    expect(submit(state, "runner", action).ok).toBe(false);
-    const old = structuredClone(state);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    expect(submit(state, "corp", action).ok).toBe(false);
-    expect(old.cardInstances[source]!.maintenance).toBeUndefined();
-    expect(
-      getLegalActions(state, "corp").some((a) => a.type === "repair_card"),
-    ).toBe(false);
-  });
+      expect(quote(state, source!).totalCost).toBe(3);
+      state = accessTarget(state, target);
+      expect(getLegalActions(state, "corp")).toEqual([]);
+      expect(trashAction(state).costs).toEqual([{ credits: 6 }]);
+      expect(state.run?.accessTrashContributions).toBeUndefined();
+      const cash = state.runner.credits;
+      state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+      expect(state.runner.credits).toBe(cash - 6);
+      expect(state.cardInstances[source!]!.maintenance).toBeUndefined();
+      replay(initial, state);
+    },
+  );
 
-  it("keeps paid contribution after source leaves; no passive self-protection or hidden source offer", () => {
-    let { state, source, target } = prepare("floodgate-leave");
-    state = accessTarget(state, target);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    // Exercise the canonical leave-install primitive on the already-paid access snapshot.
-    uninstallCorpInstalledCardToHq(state, source);
-    expect(quote(state, target).totalCost).toBe(8);
-    expect(
-      quote(state, source).modifiers.some(
-        (m) => m.sourceCardInstanceId === source,
-      ),
-    ).toBe(false);
-    const initial = structuredClone(state);
-    state = apply(state, "runner", (a) => a.type === "decline_trash");
-    expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-    replay(initial, state);
-  });
-
-  it("does not refresh automatically; repair pays one normal action and two credits then restores +1", () => {
-    let { state, source, target, initial } = prepare("floodgate-repair");
-    state = accessTarget(state, target);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    state = finishAccesses(state);
-    state = nextCorpMain(state);
-    expect(state.cardInstances[source]!.maintenance).toBe(true);
-    expect(quote(state, target).modifier).toBe(0);
-    const cash = state.corp.credits,
-      actions = state.corp.clicks;
-    state = apply(
+  it("allows two copies, adds their protection and reprices the remaining accesses immediately after removal", () => {
+    let {
       state,
-      "corp",
-      (a) => a.type === "repair_card" && a.source === source,
-    );
-    expect(state.corp.credits).toBe(cash - 2);
-    expect(state.corp.clicks).toBe(actions - 1);
-    expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-    expect(quote(state, target).modifier).toBe(1);
-    expect(
-      getLegalActions(state, "corp").some((a) => a.type === "repair_card"),
-    ).toBe(false);
-    replay(initial, state);
-  });
-
-  it("repairs a derezzed installed source without rezzing it; refuses poor, actionless, stale and wrong-side attempts", () => {
-    let { state, source, target } = prepare("floodgate-derez-repair");
-    state = accessTarget(state, target);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    state = nextCorpMain(finishAccesses(state));
-    state.cardInstances[source]!.rezzed = false;
-    state.cardInstances[source]!.faceup = false;
-    const initial = structuredClone(state);
-    const repair = getLegalActions(state, "corp").find(
-      (a) => a.type === "repair_card",
-    )!;
-    expect(repair).toBeDefined();
-    const poor = structuredClone(state);
-    poor.corp.credits = 1;
-    const exhausted = structuredClone(state);
-    exhausted.corp.clicks = 0;
-    for (const invalid of [poor, exhausted]) {
-      const before = hashState(invalid);
-      expect(
-        getLegalActions(invalid, "corp").some((a) => a.type === "repair_card"),
-      ).toBe(false);
-      expect(
-        applyAction(invalid, {
-          matchId: invalid.matchId,
-          side: "corp",
-          actionId: repair.actionId,
-          clientKnownStateVersion: invalid.stateVersion,
-        }).ok,
-      ).toBe(false);
-      expect(hashState(invalid)).toBe(before);
-    }
-    expect(
-      applyAction(state, {
-        matchId: state.matchId,
-        side: "runner",
-        actionId: repair.actionId,
-        clientKnownStateVersion: state.stateVersion,
-      }).ok,
-    ).toBe(false);
-    state = apply(state, "corp", (a) => a.type === "repair_card");
-    const repairedEvent = state.eventLog.at(-1)!;
-    const runnerEvent = toPublicEventForSide(repairedEvent, "runner");
-    expect(runnerEvent.publicPayload.label).toBe(
-      "Korp repariert eine installierte Karte.",
-    );
-    for (const event of [
-      repairedEvent.publicPayload,
-      runnerEvent.publicPayload,
-      getPlayerView(state, "runner").publicEvents.at(-1)!.publicPayload,
-    ]) {
-      expect(JSON.stringify(event)).not.toContain("Floodgate");
-      for (const key of [
-        "title",
-        "cardTitle",
-        "sourceTitle",
-        "cardDefinitionId",
-        "sourceDefinitionId",
-      ])
-        expect(event[key]).toBeUndefined();
-    }
-    const repairedView = getPlayerView(state, "runner")
-      .servers.find((s) => s.id === "r1")!
-      .root.find((c) => !c.known);
-    expect(repairedView).toBeDefined();
-    expect(repairedView?.definitionId).toBeUndefined();
-    expect(repairedView?.maintenance).toBeUndefined();
-    expect(state.cardInstances[source]!.rezzed).toBe(false);
-    expect(quote(state, target).modifier).toBe(0);
-    expect(
-      applyAction(state, {
-        matchId: state.matchId,
-        side: "corp",
-        actionId: repair.actionId,
-        clientKnownStateVersion: initial.stateVersion,
-      }).ok,
-    ).toBe(false);
-    state = apply(
-      state,
-      "corp",
-      (a) => a.type === "rez_card" && a.source === source,
-    );
-    expect(quote(state, target).modifier).toBe(1);
-    replay(initial, state);
-  });
-
-  it("binds the spike to one access, including a later access to the same target", () => {
-    let { state, source, target, initial } = prepare("floodgate-reaccess");
-    state = accessTarget(state, target);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    const firstAccess = state.run!.accessTrashContributions![0]!.accessId;
-    state = finishAccesses(state);
-    state = accessTarget(state, target);
-    expect(state.run!.runId).toBeGreaterThan(0);
-    expect(state.run?.accessTrashContributions).toBeUndefined();
-    expect(state.run?.accessProtectionDecisions).toBeUndefined();
-    expect(quote(state, target).modifier).toBe(0);
-    expect(state.cardInstances[source]!.maintenance).toBe(true);
-    expect(JSON.stringify(state.run)).not.toContain(firstAccess);
-    state = finishAccesses(state);
-    replay(initial, state);
-  });
-
-  it("does not offer protection on itself or a different fort and does not reveal hidden future cards", () => {
-    const f = prepare("floodgate-exclusions");
-    let { state, source, target } = f;
-    const root = state.corp.servers.find((s) => s.id === "r1")!;
-    root.root = [source, target];
-    state = accessTarget(state, source);
-    expect(
-      getLegalActions(state, "corp").some(
-        (a) => a.type === "enter_maintenance",
-      ),
-    ).toBe(false);
-    expect(
-      quote(state, source).modifiers.some(
-        (m) => m.sourceCardInstanceId === source,
-      ),
-    ).toBe(false);
-    let other = prepare("floodgate-other");
-    const r = other.state.corp.servers.find((s) => s.id === "r1")!;
-    r.root = r.root.filter((id) => id !== other.source);
-    other.state.corp.servers
-      .find((s) => s.id === "hq")!
-      .root.push(other.source);
-    other.state.cardInstances[other.source]!.zone = {
-      side: "corp",
-      zone: "serverRoot",
-      serverId: "hq",
-    };
-    other.state = accessTarget(other.state, other.target);
-    expect(getLegalActions(other.state, "corp")).toEqual([]);
-    expect(quote(other.state, other.target).modifier).toBe(0);
-    const hidden = prepare("floodgate-hidden", { rezSource: false });
-    hidden.state.cardInstances[hidden.source]!.rezzed = false;
-    hidden.state.cardInstances[hidden.source]!.faceup = false;
-    const alternate = structuredClone(hidden.state);
-    alternate.cardInstances[hidden.source]!.definitionId = 557;
-    const view = JSON.stringify(getPlayerView(hidden.state, "runner"));
-    expect(view).toBe(JSON.stringify(getPlayerView(alternate, "runner")));
-    expect(view).not.toContain("Floodgate");
-    hidden.state = accessTarget(hidden.state, hidden.target);
-    expect(getLegalActions(hidden.state, "corp")).toEqual([]);
-  });
-
-  it("preserves installed maintenance through relocation but clears leave/reinstall state", () => {
-    let { state, source, target } = prepare("floodgate-move");
-    state = accessTarget(state, target);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    state = nextCorpMain(finishAccesses(state));
-    const remote = state.corp.servers.find((s) => s.id === "r1")!;
-    remote.root = remote.root.filter((id) => id !== source);
-    state.corp.servers.find((s) => s.id === "hq")!.root.push(source);
-    state.cardInstances[source]!.zone = {
-      side: "corp",
-      zone: "serverRoot",
-      serverId: "hq",
-    };
-    const relocated = structuredClone(state);
-    state = apply(state, "corp", (a) => a.type === "gain_credit");
-    expect(state.cardInstances[source]!.maintenance).toBe(true);
-    replay(relocated, state);
-    uninstallCorpInstalledCardToHq(state, source);
-    expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-    const initial = structuredClone(state);
-    state = apply(
-      state,
-      "corp",
-      (a) =>
-        a.type === "install_card" &&
-        a.payload?.cardId === source &&
-        a.payload?.serverId === "r1",
-    );
-    state = apply(
-      state,
-      "corp",
-      (a) => a.type === "rez_card" && a.source === source,
-    );
-    expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-    expect(quote(state, target).modifier).toBe(1);
-    replay(initial, state);
-  });
-
-  it("resolves the existing accessed-card payment first, then adds independent price sources normally", () => {
-    let { state, source, target, initial } = prepare("floodgate-ambush", {
-      targetDefinitionId: 557,
-      extraGrid: true,
-      rezTarget: true,
-    });
-    state = accessTarget(state, target);
-    expect(state.pendingChoice?.side).toBe("corp");
-    expect(getLegalActions(state, "corp").map((a) => a.type)).toEqual([
-      "resolve_choice",
-    ]);
-    expect(getLegalActions(state, "runner")).toEqual([]);
-    expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-    const cash = state.corp.credits;
-    state = applyChoice(state, "corp", "decline");
-    expect(state.corp.credits).toBe(cash);
-    expect(quote(state, target).modifier).toBe(3);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    expect(quote(state, target)).toMatchObject({
-      baseCost: 0,
-      modifier: 6,
-      totalCost: 6,
-    });
-    expect(
-      quote(state, target)
-        .modifiers.map((m) => m.amount)
-        .sort(),
-    ).toEqual([2, 4]);
+      sources: [first, second],
+      target,
+      initial,
+      protectionRezCost,
+    } = prepare("security-zone-stacking", { sources: 2 });
+    expect(protectionRezCost).toBe(6);
+    expect(quote(state, first!).totalCost).toBe(6);
+    expect(quote(state, second!).totalCost).toBe(6);
+    expect(quote(state, target).totalCost).toBe(9);
+    const cash = state.runner.credits;
+    state = accessTarget(state, first!);
+    expect(trashAction(state).costs).toEqual([{ credits: 6 }]);
     state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
-    expect(state.runner.credits).toBe(14);
+    expect(quote(state, second!).totalCost).toBe(3);
+    expect(quote(state, target).totalCost).toBe(6);
+    expect(state.runner.credits).toBe(cash - 6);
+    state = accessTarget(state, second!);
+    expect(trashAction(state).costs).toEqual([{ credits: 3 }]);
+    state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+    expect(state.runner.credits).toBe(cash - 9);
     replay(initial, state);
   });
 
-  it("derez/rez does not repair and the visible state does not disclose a derezzed identity", () => {
-    let { state, source, target } = prepare("floodgate-derez");
-    state = accessTarget(state, target);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    state.cardInstances[source]!.rezzed = false;
-    state.cardInstances[source]!.faceup = false;
-    const initial = structuredClone(state);
-    expect(quote(state, target).totalCost).toBe(8);
-    const root = getPlayerView(state, "runner").servers.find(
-      (s) => s.id === "r1",
-    )!.root;
-    expect(root.find((c) => c.maintenance)).toMatchObject({
-      known: false,
-      maintenance: true,
-    });
-    expect(root.find((c) => c.maintenance)?.definitionId).toBeUndefined();
-    state = nextCorpMain(finishAccesses(state));
-    state = apply(
+  it("stacks with New Galveston: 7 rezcredits, trash prices 8/8/10, then 5/7 with no refund", () => {
+    let {
       state,
-      "corp",
-      (a) => a.type === "rez_card" && a.source === source,
-    );
-    expect(state.cardInstances[source]!.maintenance).toBe(true);
-    expect(quote(state, target).modifier).toBe(0);
-    state = apply(
-      state,
-      "corp",
-      (a) => a.type === "repair_card" && a.source === source,
-    );
-    expect(quote(state, target).modifier).toBe(1);
+      sources: [first, second],
+      target,
+      grid,
+      initial,
+      protectionRezCost,
+    } = prepare("security-zone-galveston", { sources: 2, extraGrid: true });
+    expect(protectionRezCost).toBe(7);
+    expect(quote(state, first!).totalCost).toBe(8);
+    expect(quote(state, second!).totalCost).toBe(8);
+    expect(quote(state, grid!).totalCost).toBe(10);
+    expect(quote(state, target).totalCost).toBe(11);
+    const cash = state.runner.credits;
+    state = accessTarget(state, first!);
+    expect(trashAction(state).costs).toEqual([{ credits: 8 }]);
+    state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+    expect(quote(state, second!).totalCost).toBe(5);
+    expect(quote(state, grid!).totalCost).toBe(7);
+    state = accessTarget(state, grid!);
+    expect(trashAction(state).costs).toEqual([{ credits: 7 }]);
+    state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+    expect(quote(state, second!).totalCost).toBe(3);
+    expect(quote(state, target).totalCost).toBe(6);
+    expect(state.runner.credits).toBe(cash - 15);
     replay(initial, state);
   });
 
-  it("does not protect agendas and never offers repair in the opposing turn or during a run", () => {
-    let { state, source, target, initial } = prepare("floodgate-agenda", {
-      targetDefinitionId: 638,
+  it("requires an active local source and an installed node/upgrade; concealed sources remain concealed", () => {
+    const hidden = prepare("security-zone-hidden", { rezSource: false });
+    expect(quote(hidden.state, hidden.target).modifier).toBe(0);
+    const alternate = structuredClone(hidden.state);
+    alternate.cardInstances[hidden.sources[0]!]!.definitionId = 652;
+    expect(getPlayerView(hidden.state, "runner")).toEqual(
+      getPlayerView(alternate, "runner"),
+    );
+    const publicEvents = hidden.state.eventLog.map((e) =>
+      toPublicEventForSide(e, "runner"),
+    );
+    expect(JSON.stringify(publicEvents)).not.toContain("Security Zone");
+    const active = prepare("security-zone-inactive");
+    active.state.cardInstances[active.sources[0]!]!.rezzed = false;
+    expect(quote(active.state, active.target).modifier).toBe(0);
+    active.state.cardInstances[active.sources[0]!]!.rezzed = true;
+    active.state.cardInstances[active.sources[0]!]!.maintenance = true;
+    expect(quote(active.state, active.target).modifier).toBe(0);
+    delete active.state.cardInstances[active.sources[0]!]!.maintenance;
+    uninstallCorpInstalledCardToHq(active.state, active.sources[0]!);
+    expect(quote(active.state, active.target).modifier).toBe(0);
+
+    const otherFort = prepare("security-zone-other-fort", {
+      sourceServer: "hq",
     });
-    state = accessTarget(state, target);
-    expect(getLegalActions(state, "corp")).toEqual([]);
-    expect(
-      getLegalActions(state, "runner").some((a) => a.type === "steal_agenda"),
-    ).toBe(true);
-    expect(state.cardInstances[source]!.maintenance).toBeUndefined();
-    state = apply(state, "runner", (a) => a.type === "steal_agenda");
-    replay(initial, state);
-    const maintenance = prepare("floodgate-opponent");
-    let s = accessTarget(maintenance.state, maintenance.target);
-    s = apply(s, "corp", (a) => a.type === "enter_maintenance");
-    expect(
-      getLegalActions(s, "corp").some((a) => a.type === "repair_card"),
-    ).toBe(false);
-    s = finishAccesses(s);
-    expect(
-      getLegalActions(s, "corp").some((a) => a.type === "repair_card"),
-    ).toBe(false);
+    expect(quote(otherFort.state, otherFort.target).modifier).toBe(0);
+    // Even a node stored in the corresponding central is not installed there.
+    for (const zone of ["hq", "rd", "archives"] as const) {
+      const central = prepare("security-zone-stored-" + zone, {
+        // Normal upgrades cannot be installed in Archives. Its stored cards
+        // must remain unaffected by the legitimately installed HQ source.
+        sourceServer: zone === "archives" ? "hq" : zone,
+      });
+      removeEverywhere(central.state, central.target);
+      central.state.corp[zone].push(central.target);
+      central.state.cardInstances[central.target]!.zone = {
+        side: "corp",
+        zone,
+      };
+      expect(quote(central.state, central.target).modifier).toBe(0);
+    }
+    for (const type of ["agenda", "ice"] as const) {
+      const definition = ONR_V1_1_2K_CORP_DECK.cards.find(
+        (c) => CARD_DEFINITIONS_BY_ID[c.id]?.type === type,
+      )!;
+      const f = prepare("security-zone-type-" + type, {
+        targetDefinitionId: definition.id,
+      });
+      expect(quote(f.state, f.target).modifier).toBe(0);
+    }
   });
 
-  it.each([
-    [
-      "different access",
-      (s: GameState) => {
-        s.run!.accessTrashContributions![0]!.accessId += "stale";
-      },
-    ],
-    [
-      "different source",
-      (s: GameState) => {
-        s.run!.accessTrashContributions![0]!.sourceCardInstanceId =
-          s.corp.identity;
-      },
-    ],
-    [
-      "different target",
-      (s: GameState) => {
-        s.run!.accessTrashContributions![0]!.targetCardInstanceId =
-          s.corp.identity;
-      },
-    ],
-    [
-      "different fort",
-      (s: GameState) => {
-        s.run!.accessTrashContributions![0]!.serverId = "hq";
-      },
-    ],
-    [
-      "changed amount",
-      (s: GameState) => {
-        s.run!.accessTrashContributions![0]!.amount = 5;
-      },
-    ],
-    [
-      "changed title",
-      (s: GameState) => {
-        s.run!.accessTrashContributions![0]!.sourceTitle = "unbound";
-      },
-    ],
-    [
-      "duplicate contribution",
-      (s: GameState) => {
-        s.run!.accessTrashContributions!.push({
-          ...s.run!.accessTrashContributions![0]!,
-        });
-      },
-    ],
-    [
-      "unbound decisions",
-      (s: GameState) => {
-        delete s.run!.accessProtectionDecisions;
-      },
-    ],
-    [
-      "new nested field",
-      (s: GameState) => {
-        Object.assign(s.run!.accessTrashContributions![0]!, {
-          futureTarget: "hidden",
-        });
-      },
-    ],
-  ])("rejects corrupted resolved provenance: %s", (_name, mutate) => {
-    const f = prepare("floodgate-invariant");
+  it("revalidates affordability, side and stateVersion without partial payment; does not add rez or repair offers", () => {
+    const f = prepare("security-zone-revalidation");
     let state = accessTarget(f.state, f.target);
-    state = apply(state, "corp", (a) => a.type === "enter_maintenance");
-    const good: string[] = [];
-    validateRunState(good, state);
-    expect(good).toEqual([]);
-    mutate(state);
-    const errors: string[] = [];
-    validateRunState(errors, state);
-    expect(errors.length).toBeGreaterThan(0);
+    const action = trashAction(state);
+    expect(getLegalActions(state, "corp")).toEqual([]);
+    for (const invalid of ["poor", "side", "stale"] as const) {
+      const candidate = structuredClone(state);
+      if (invalid === "poor") candidate.runner.credits = 5;
+      const before = hashState(candidate);
+      expect(
+        submit(
+          candidate,
+          action,
+          invalid === "side" ? "corp" : "runner",
+          invalid === "stale" ? state.stateVersion - 1 : state.stateVersion,
+        ).ok,
+      ).toBe(false);
+      expect(hashState(candidate)).toBe(before);
+      if (invalid === "poor")
+        expect(
+          getLegalActions(candidate, "runner").some(
+            (a) => a.type === "trash_accessed_card",
+          ),
+        ).toBe(false);
+    }
+    state = apply(state, "runner", (a) => a.type === "trash_accessed_card");
+    expect(submit(state, action).ok).toBe(false);
+    replay(f.initial, state);
   });
 });

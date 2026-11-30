@@ -1,6 +1,6 @@
 # Wartungsfenster: normale Setintegration
 
-Stand: 29.11.2026
+Stand: 01.12.2026
 
 `maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
 **Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
@@ -67,6 +67,24 @@ positionsgebundenen Bonus. Warans Creditverlust liegt außerhalb des bestehenden
 geschlossenen Routinenbereichs dieser Mehr-ICE-Zertifizierung; sie bleibt dafür
 `not_certified/non_fixed_run_facts`. Die aktuelle Stärkequote, legale Einzelrez-
 Entscheidung und tatsächlich ausgeführte Runauflösung bleiben davon getrennt.
+
+Sicherheitszone / Security Zone (626, Printing
+`maintenance_window_pilot_006_floodgate`) ersetzt die frühere Flutschott-Fassung.
+Das nicht einzigartige Upgrade ohne Region-Untertyp kostet 3 Credits zum Rezzen
+und 3 beim Zugriffstrashing. Es nutzt die vorhandenen örtlichen
+Trashkostenmodifikatoren von New Galveston City Grid mit +3 für andere
+installierte Nodes und Upgrades. Aktive Exemplare schützen einander und
+addieren sich mit weiteren Quellen; Selbstschutz ist ausgeschlossen.
+Abschaltung, Derezzen oder Entfernung beendet den jeweiligen Beitrag sofort.
+Es gibt keine Zugriffsspitze, Wartungszahlung, Reparatur oder Nachwirkung.
+Die direkten CardSpec-, Engine- und nativen KI-Katalogtests prüfen die aktuelle
+Fassung einschließlich 8/8/10-Trashkosten bei zwei Quellen plus New Galveston,
+Neuberechnung, Zahlungsrevalidierung, Hidden Information und Replay. Die KI
+verwendet die vorhandenen Schutzrollen und die aktuellen Engine-LegalActions.
+Die generischen Wartungs-/Zugriffsschutztests verwenden dafür eine isolierte
+Testdefinition; sie setzen keine Wartungsfähigkeit der echten Sicherheitszone
+voraus. Die Überholungs-Szenarien verwenden mit Vorrangrelais eine reguläre
+Karte mit gedruckter Reparatur statt der abgelösten Flutschott-Fassung.
 
 Importindex, Capability-Identitäten und KI-Hints entstehen mit den bestehenden
 Generatoren. Katalog, Support und Deckbau verwenden diese Projektionen und das

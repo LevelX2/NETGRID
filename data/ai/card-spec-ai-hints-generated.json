@@ -50382,45 +50382,19 @@
     },
     {
       "cardId": 626,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:da8b3bd1c19a248d",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:862274f2813ce1a6",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:9cdbcc97ba5b990b",
       "hint": {
         "cardId": 626,
         "side": "corp",
         "cardType": "upgrade",
         "aiSupportStatus": "ai_supported",
-        "roles": ["unique"],
-        "planRoles": [],
+        "roles": [],
+        "planRoles": ["remote_upgrade_tax", "protect_remote"],
         "valueHints": {},
-        "effects": [
-          {
-            "kind": "global_modifier",
-            "scope": "accessed_card",
-            "timing": "on_access",
-            "resource": "credits",
-            "target": "maintenance.current_access_trash_surcharge_replacing_own_passive",
-            "amount": 4,
-            "amountKind": "fixed",
-            "finite": true
-          }
-        ],
-        "functionSignals": [
-          "maintenance.current_access_contribution",
-          "maintenance.cost_disables_source",
-          "maintenance.explicit_paid_repair"
-        ],
-        "actionTacticSignals": [
-          "access.payoff",
-          "effect:global_modifier",
-          "effect_scope:accessed_card",
-          "effect_timing:on_access"
-        ],
-        "conditions": [
-          { "kind": "requires_installed_card" },
-          { "kind": "requires_rezzed_card" },
-          { "kind": "requires_accessed_card" }
-        ],
-        "costProfile": { "credits": 1 },
+        "tacticSignals": ["corp.remote_protection"],
+        "actionTacticSignals": ["corp.remote_protection"],
+        "costProfile": { "credits": 3 },
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
@@ -50430,15 +50404,11 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": [
-          "access_trash_contribution",
-          "decline_maintenance",
-          "enter_maintenance",
-          "maintenance_state",
-          "repair_card",
+          "install_remote",
+          "modifiers",
           "rez_card",
-          "source_text_disable",
-          "trash_on_access",
-          "unique"
+          "trash_cost",
+          "trash_on_access"
         ]
       }
     },
