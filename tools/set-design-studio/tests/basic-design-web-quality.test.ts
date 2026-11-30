@@ -387,7 +387,7 @@ test(
     await dialog
       .getByLabel("Kartentyp", { exact: true })
       .selectOption("upgrade");
-    await expect(dialog).toContainText("1 Karten ausgewählt.");
+    await expect(dialog).toContainText("1 Karte ausgewählt.");
     await dialog
       .getByLabel("Direktiven")
       .fill("Nur die Upgrades offensiver neu entwerfen.");
