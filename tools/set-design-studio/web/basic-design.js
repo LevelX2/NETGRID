@@ -37,6 +37,7 @@ window.NetgridBasicDesign = {
       attention: "Klärung erforderlich",
     };
     const openedSketches = new Set();
+    const cardCount = (count) => count + (count === 1 ? " Karte" : " Karten");
     const sessions = () => {
       const s = getSnapshot();
       return [
@@ -148,8 +149,8 @@ window.NetgridBasicDesign = {
                 ).length
               : targetsFor(setControl.value).length;
         count.textContent =
-          selected +
-          " Karten ausgewählt. Die Auswahl bleibt für diese Designrunde fest.";
+          cardCount(selected) +
+          " ausgewählt. Die Auswahl bleibt für diese Designrunde fest.";
       }
       function fillCards() {
         boxes = targetsFor(setControl.value).map((target) => {
@@ -433,8 +434,8 @@ window.NetgridBasicDesign = {
                   "",
                   item.set.title +
                     " · " +
-                    item.scope.targetIds.length +
-                    " Karten · " +
+                    cardCount(item.scope.targetIds.length) +
+                    " · " +
                     (statusNames[item.status] ?? item.status),
                 ),
                 el("p", "", item.directives),
@@ -548,7 +549,7 @@ window.NetgridBasicDesign = {
             statusNames[session.status] ?? session.status,
             session.status === "awaiting_approval" ? "amber" : "blue",
           ),
-          badge(session.scope.targetIds.length + " Karten"),
+          badge(cardCount(session.scope.targetIds.length)),
           badge("Runde " + session.iteration),
         ),
         el(
@@ -682,7 +683,7 @@ window.NetgridBasicDesign = {
             "div",
             "badges",
             badge(statusNames[session.status] ?? session.status),
-            badge(session.scope.targetIds.length + " Karten"),
+            badge(cardCount(session.scope.targetIds.length)),
           ),
           button(
             "Entwürfe und Freigabe öffnen",
