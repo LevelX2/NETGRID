@@ -221,6 +221,8 @@ test(
             cardType: target.cardType ?? (index === 0 ? "upgrade" : "resource"),
             workingTitle: `${index === 0 ? "Werkstatt-Upgrade" : "Servicekontakt"} · Runde ${input.iteration}`,
             workingTitleEn: `${index === 0 ? "Workshop Upgrade" : "Service Contact"} · Round ${input.iteration}`,
+            nameRationale:
+              "Die Werkstatt bereitet Material vor. Aus dieser Vorbereitung entsteht der Creditgewinn.",
             comparisons: references.map((card) => ({
               ...card,
               rulesText: card.english.rulesText,
@@ -345,6 +347,9 @@ test(
       sketches.first().locator(".basic-effect").first(),
     ).toBeVisible();
     await expect(sketches.first().locator(".basic-comparison")).toHaveCount(2);
+    await expect(
+      sketches.first().locator(".basic-name-rationale"),
+    ).toContainText("Aus dieser Vorbereitung entsteht der Creditgewinn.");
     await expect(sketches.first()).toContainText("Preparation Plan");
     await page.evaluate("window.dispatchEvent(new Event('online'))");
     await expect(page.locator("#connection-status")).toHaveText(
