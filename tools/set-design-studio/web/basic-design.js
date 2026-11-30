@@ -315,10 +315,19 @@ window.NetgridBasicDesign = {
           el("dd", "", card.workingValues),
           el("dt", "", "Aufgabe im Set"),
           el("dd", "", card.function),
-          el("dt", "", "Stärken und Einsatzgrund"),
-          el("dd", "", card.strengths),
-          el("dt", "", "Grenzen und offene Fragen"),
-          el("dd", "", card.weaknesses),
+        ),
+        el(
+          "details",
+          "basic-history-item",
+          el("summary", "", "Stärken, Vergleiche und offene Fragen"),
+          el(
+            "dl",
+            "basic-sketch-facts",
+            el("dt", "", "Stärken und Einsatzgrund"),
+            el("dd", "", card.strengths),
+            el("dt", "", "Grenzen und offene Fragen"),
+            el("dd", "", card.weaknesses),
+          ),
         ),
       );
     }
@@ -488,9 +497,16 @@ window.NetgridBasicDesign = {
           el("summary", "", "Auftrag und Direktiven"),
           el("p", "source-text", session.directives),
         ),
-        session.reason ? el("p", "info-line", session.reason) : null,
+        session.reason && ["attention", "paused"].includes(session.status)
+          ? el("p", "info-line", session.reason)
+          : null,
         draft
-          ? el("p", "result-summary", draft.summary)
+          ? el(
+              "details",
+              "basic-history-item",
+              el("summary", "", "Zusammenführung der Perspektiven"),
+              el("p", "result-summary", draft.summary),
+            )
           : el(
               "p",
               "task-subtitle",
@@ -593,7 +609,6 @@ window.NetgridBasicDesign = {
             badge(statusNames[session.status] ?? session.status),
             badge(session.scope.targetIds.length + " Karten"),
           ),
-          session.latestDraft ? el("p", "", session.latestDraft.summary) : null,
           button(
             "Entwürfe und Freigabe öffnen",
             () => navigate("design"),
