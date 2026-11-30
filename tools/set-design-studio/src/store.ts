@@ -3,6 +3,12 @@ import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { mkdirSync } from "node:fs";
 import {
+  designCards,
+  linkDesignCards,
+  publishDesignCards,
+  syncDesignCardStatus,
+} from "./basic-design-cards.ts";
+import {
   basicDesignRoles,
   basicBody,
   basicSketches,
@@ -455,6 +461,7 @@ export class StudioStore {
         basicSession.status = "paused";
         basicSession.reason =
           "Controller neu geladen; Basisdesign ausdrücklich fortsetzen. Bisherige Entwürfe und Freigaben bleiben gebunden.";
+        if (basicData.cards) syncDesignCardStatus(basicData, basicSession);
         this.writeMeta("basic-design", basicData);
       }
       if (
@@ -526,6 +533,7 @@ export class StudioStore {
       this.readMeta<BasicDesignState>("basic-design") ?? {
         currentId: null,
         sessions: [],
+        cards: [],
       }
     );
   }
@@ -544,18 +552,13 @@ export class StudioStore {
     const known = data.sessions.filter((session) => session.set.id === setId);
     if (setId && known[0]?.set.kind === "new") {
       const targets = new Map<string, BasicTarget>();
-      for (const session of known) {
-        for (const target of session.scope.targets)
-          if (!targets.has(target.id)) targets.set(target.id, target);
-        for (const sketch of session.latestDraft?.cards ?? []) {
-          const elaboration = session.elaborations
-            .filter((entry) => entry.draftHash === session.latestDraft!.hash)
-            .flatMap((entry) => entry.cards)
-            .find(
-              (card) =>
-                card.kind === "card" &&
-                `card:${card.slotId}` === sketch.targetId,
-            );
+      for (const card of designCards(data).filter(
+        (card) => card.setId === setId,
+      )) {
+        targets.set(card.targetId, structuredClone(card.target));
+        const sketch = card.current?.sketch;
+        if (sketch) {
+          const elaboration = card.elaboration;
           const seed = JSON.stringify({
             sketch,
             elaboration: elaboration ?? null,
@@ -615,33 +618,30 @@ export class StudioStore {
     const canonicalSeeds = new Map(
       targets.map((target) => [target.id, target.seed]),
     );
-    for (const prior of data.sessions.filter(
-      (session) => session.set.id === project.id,
-    ))
-      for (const sketch of prior.latestDraft?.cards ?? []) {
-        const target = targets.find((entry) => entry.id === sketch.targetId);
-        if (!target) continue;
-        const elaboration = prior.elaborations
-          .filter((entry) => entry.draftHash === prior.latestDraft!.hash)
-          .flatMap((entry) => entry.cards)
-          .find(
-            (card) =>
-              card.kind === "card" && `card:${card.slotId}` === sketch.targetId,
-          );
-        const seed = JSON.stringify({
-          canonical: canonicalSeeds.get(target.id),
-          sketch,
-          elaboration: elaboration ?? null,
-        });
-        Object.assign(target, {
-          title:
-            elaboration?.kind === "card"
-              ? elaboration.texts.de.title
-              : sketch.workingTitle,
-          seed,
-          sourceHash: hash(seed),
-        });
-      }
+    for (const record of designCards(data).filter(
+      (card) => card.setId === project.id,
+    )) {
+      const sketch = record.current?.sketch;
+      if (!sketch) continue;
+      const target = targets.find((entry) => entry.id === sketch.targetId);
+      if (!target) continue;
+      const elaboration = record.elaboration;
+      const seed = JSON.stringify({
+        canonical: canonicalSeeds.get(target.id),
+        sketch,
+        elaboration: elaboration ?? null,
+      });
+      Object.assign(target, {
+        title:
+          elaboration?.kind === "card"
+            ? elaboration.texts.de.title
+            : sketch.workingTitle,
+        seed,
+        sourceHash: hash(seed),
+        side: sketch.side,
+        cardType: sketch.cardType,
+      });
+    }
     return {
       set: {
         kind: "existing",
@@ -662,6 +662,129 @@ export class StudioStore {
         prior.approval.activeTargetIds = prior.approval.activeTargetIds.filter(
           (id) => !selected.has(id),
         );
+    for (const card of designCards(data))
+      if (card.setId === session.set.id && selected.has(card.targetId))
+        card.approval = null;
+  }
+  /** Work requests retain their links; only the newest request executes a card. */
+  reconcileBasicScopes(state: State, data: BasicDesignState): void {
+    for (const order of data.sessions) {
+      order.linkedTargetIds ??= [...order.scope.targetIds];
+      const remaining = order.scope.targetIds.filter((id) =>
+        designCards(data).some(
+          (card) =>
+            card.setId === order.set.id &&
+            card.targetId === id &&
+            card.currentOrderId === order.id,
+        ),
+      );
+      if (remaining.length === order.scope.targetIds.length) continue;
+      const oldDraft = order.latestDraft;
+      order.scope = {
+        selector: { kind: "cards", targetIds: remaining },
+        targetIds: remaining,
+        targets: order.scope.targets.filter((target) =>
+          remaining.includes(target.id),
+        ),
+      };
+      order.latestDraft =
+        oldDraft && remaining.length
+          ? basicDraft(
+              oldDraft.iteration,
+              oldDraft.summary,
+              oldDraft.cards.filter((card) =>
+                remaining.includes(card.targetId),
+              ),
+            )
+          : null;
+      if (order.approval) {
+        order.approval.activeTargetIds = order.approval.activeTargetIds.filter(
+          (id) => remaining.includes(id),
+        );
+        if (order.latestDraft) {
+          order.approval.sourceDraftHash ??= order.approval.draftHash;
+          order.approval.draftHash = order.latestDraft.hash;
+        }
+      }
+      for (const entry of order.elaborations.filter(
+        (entry) => entry.draftHash === oldDraft?.hash,
+      )) {
+        entry.sourceDraftHash ??= entry.draftHash;
+        entry.draftHash = order.latestDraft?.hash ?? entry.draftHash;
+        entry.cards = entry.cards.filter(
+          (card) =>
+            card.kind === "card" && remaining.includes(`card:${card.slotId}`),
+        );
+      }
+      const unfinished = state.tasks.filter(
+        (task) =>
+          task.runId === order.runId &&
+          !["accepted", "cancelled"].includes(task.status),
+      );
+      for (const task of unfinished) {
+        task.status = "cancelled";
+        task.attemptToken = null;
+        task.leaseUntil = null;
+      }
+      if (!remaining.length) {
+        order.status = "superseded";
+        order.reason =
+          "Alle Karten werden inzwischen in neueren Aufträgen bearbeitet. Verknüpfungen und frühere Fassungen bleiben an den Karten erhalten.";
+      } else if (unfinished.length) {
+        if (
+          order.approval &&
+          order.latestDraft &&
+          remaining.every((id) => order.approval!.activeTargetIds.includes(id))
+        ) {
+          order.needsElaboration = true;
+          order.status = "paused";
+          order.reason =
+            "Die übrigen Karten bleiben freigegeben. Ihre Ausarbeitung kann mit dem verkleinerten Arbeitsumfang direkt fortgesetzt werden.";
+        } else {
+          order.needsIteration = true;
+          order.status = "attention";
+          order.reason =
+            "Der Arbeitsumfang wurde geändert. Die verbleibenden Karten benötigen eine neue Designrunde auf ihrem gemeinsamen aktuellen Stand.";
+        }
+      }
+      syncDesignCardStatus(data, order);
+    }
+  }
+  selectBasicOrder(
+    state: State,
+    data: BasicDesignState,
+    order: BasicDesignSession,
+  ): void {
+    ensure(
+      order.status !== "superseded",
+      "BASIC_DESIGN_ORDER_CLOSED",
+      "Dieser Auftrag hat keine aktuell zu bearbeitenden Karten mehr.",
+      409,
+    );
+    if (state.run?.id !== order.runId) {
+      ensure(
+        state.run?.status !== "running",
+        "BASIC_DESIGN_BUSY",
+        "Laufende Arbeit vor dem Auftragswechsel pausieren.",
+        409,
+      );
+      const selected = state.previousRuns?.find(
+        (run) => run.id === order.runId,
+      );
+      ensure(
+        selected,
+        "BASIC_DESIGN_RUN_MISSING",
+        "Der Arbeitsblock dieses Designauftrags fehlt.",
+        409,
+      );
+      state.previousRuns = (state.previousRuns ?? []).filter(
+        (run) => run.id !== order.runId && run.id !== state.run?.id,
+      );
+      if (state.run) state.previousRuns.push(structuredClone(state.run));
+      state.run = structuredClone(selected);
+      state.chargedAt = null;
+    }
+    data.currentId = order.id;
   }
   basicRun(
     state: State,
@@ -670,6 +793,9 @@ export class StudioStore {
   ): void {
     if (state.run) {
       state.previousRuns ??= [];
+      state.previousRuns = state.previousRuns.filter(
+        (run) => run.id !== state.run!.id,
+      );
       state.previousRuns.push(structuredClone(state.run));
     }
     session.runId = randomUUID();
@@ -724,11 +850,32 @@ export class StudioStore {
     state: State,
     session: BasicDesignSession,
     directives: string,
+    data: BasicDesignState,
   ): void {
+    const cards = designCards(data);
+    const sketches = session.scope.targetIds.map(
+      (id) =>
+        cards.find(
+          (card) => card.setId === session.set.id && card.targetId === id,
+        )?.current?.sketch,
+    );
+    const inputDraft =
+      sketches.length && sketches.every(Boolean)
+        ? session.latestDraft &&
+          isDeepStrictEqual(session.latestDraft.cards, sketches)
+          ? structuredClone(session.latestDraft)
+          : basicDraft(
+              session.iteration,
+              "Gemeinsamer aktueller Kartenstand vor dieser Designrunde.",
+              sketches as NonNullable<(typeof sketches)[number]>[],
+            )
+        : null;
     session.iteration++;
     session.directives = directives;
     session.approval = null;
     session.returnToBasic = null;
+    session.needsIteration = false;
+    session.needsElaboration = false;
     this.basicRun(state, session, "designing");
     const designers = basicDesignRoles.map((role) =>
       this.basicTask(
@@ -754,6 +901,7 @@ export class StudioStore {
       perspectives: [],
       draft: null,
       decision: null,
+      inputDraft,
     });
     this.event(
       "basic_design.iteration_started",
@@ -761,14 +909,30 @@ export class StudioStore {
       `${session.set.title}: Iteration ${session.iteration}, ${session.scope.targetIds.length} fixierte Kartenziele. ${directives}`,
     );
   }
+  enqueueBasicElaboration(state: State, order: BasicDesignSession): void {
+    for (let offset = 0; offset < order.scope.targetIds.length; offset += 3) {
+      const targets = order.scope.targetIds.slice(offset, offset + 3);
+      const author = this.basicTask(
+        state,
+        order,
+        "elaboration",
+        "coordinator",
+        targets,
+      );
+      for (const role of ["rules-editor", "naming-editor"])
+        this.basicTask(state, order, "specialist", role, targets, [author.id]);
+    }
+  }
   basicControl(
     state: State,
     command: string,
     p: Record<string, unknown>,
   ): void {
     const data = this.basicDesignState();
-    const current = data.sessions.find(
-      (session) => session.id === data.currentId,
+    let current = data.sessions.find(
+      (session) =>
+        session.id ===
+        (typeof p.sessionId === "string" ? p.sessionId : data.currentId),
     );
     ensure(
       !state.tasks.some(
@@ -778,6 +942,111 @@ export class StudioStore {
       "Aktive Aufträge zuerst bis zum Ergebnis auslaufen lassen.",
       409,
     );
+    if (command === "reconcile_basic_design") {
+      ensure(
+        state.run?.status !== "running",
+        "BASIC_DESIGN_BUSY",
+        "Laufende Arbeit vor der Bestandsbereinigung pausieren.",
+        409,
+      );
+      if (!data.cards) {
+        data.cards = [];
+        for (const order of data.sessions) {
+          linkDesignCards(data, order);
+          for (const iteration of order.iterations) {
+            if (iteration.inputDraft === undefined) {
+              const original = this.db
+                .prepare(
+                  "SELECT value FROM inputs WHERE taskId=? ORDER BY attempt LIMIT 1",
+                )
+                .get(iteration.taskIds[0] ?? "") as
+                | { value: string }
+                | undefined;
+              if (original) {
+                const context = (JSON.parse(original.value) as AgentInput)
+                  .basicDesign;
+                ensure(
+                  context?.sessionId === order.id &&
+                    context.iteration === iteration.number,
+                  "BASIC_DESIGN_INPUT_MISSING",
+                  "Ursprüngliche Eingabe dieser Designrunde ist nicht korrekt gebunden.",
+                  409,
+                );
+                iteration.inputDraft = context.previousDraft;
+              } else {
+                ensure(
+                  iteration.number === 1,
+                  "BASIC_DESIGN_INPUT_MISSING",
+                  "Ursprüngliche Eingabe einer späteren Designrunde fehlt.",
+                  409,
+                );
+                iteration.inputDraft = null;
+              }
+            }
+            if (iteration.draft)
+              publishDesignCards(
+                data,
+                order,
+                iteration.draft.cards,
+                this.iso(),
+                `Übernommene Designrunde ${iteration.number}`,
+                iteration.number,
+              );
+          }
+          if (order.latestDraft)
+            publishDesignCards(
+              data,
+              order,
+              order.latestDraft.cards,
+              this.iso(),
+              "Zuletzt vorgelegter Entwurf dieses Auftrags",
+            );
+          syncDesignCardStatus(data, order);
+        }
+      }
+      if (p.titles !== undefined) {
+        ensure(
+          p.titles && typeof p.titles === "object" && !Array.isArray(p.titles),
+          "INVALID_INPUT",
+          "Auftragstitel als Zuordnung von ID zu Titel angeben.",
+          422,
+        );
+        for (const [id, title] of Object.entries(
+          p.titles as Record<string, unknown>,
+        )) {
+          const order = data.sessions.find((order) => order.id === id);
+          ensure(
+            order,
+            "BASIC_DESIGN_NOT_FOUND",
+            "Auftrag für die Umbenennung fehlt.",
+            404,
+          );
+          order.title = textValue(title, "Auftragstitel", 160);
+        }
+      }
+      this.reconcileBasicScopes(state, data);
+      this.writeMeta("basic-design", data);
+      this.event(
+        "basic_design.cards_reconciled",
+        null,
+        `${designCards(data).length} gemeinsame Karteneinträge mit Auftragsverknüpfungen und getrennten früheren Fassungen.`,
+      );
+      return;
+    }
+    designCards(data);
+    if (command !== "start_basic_design" && typeof p.sessionId === "string") {
+      ensure(
+        current,
+        "BASIC_DESIGN_NOT_FOUND",
+        "Designauftrag nicht gefunden.",
+        404,
+      );
+      this.selectBasicOrder(state, data, current);
+    }
+    if (command === "select_basic_design") {
+      this.writeMeta("basic-design", data);
+      return;
+    }
     if (command === "start_basic_design") {
       ensure(
         !state.run || state.run.status !== "running",
@@ -806,15 +1075,14 @@ export class StudioStore {
           title: textValue(value.title, "Setname", 160),
           brief: textValue(value.brief, "Setbrief", 30000),
         };
+        const seeds = value.seeds ?? [];
         ensure(
-          Array.isArray(value.seeds) &&
-            value.seeds.length > 0 &&
-            value.seeds.length <= 80,
+          Array.isArray(seeds) && seeds.length <= 80,
           "BASIC_DESIGN_EMPTY_SELECTION",
-          "Mindestens eine und höchstens 80 Arbeitsideen angeben.",
+          "Höchstens 80 Arbeitsideen angeben; ein neuer Setauftrag darf zunächst ohne Karten beginnen.",
           422,
         );
-        targets = value.seeds.map((seed, index) => ({
+        targets = seeds.map((seed, index) => ({
           id: `card:${setId}-${index + 1}`,
           title: `Arbeitsidee ${index + 1}`,
           side: null,
@@ -877,7 +1145,7 @@ export class StudioStore {
         }
       }
       ensure(
-        targets.length > 0,
+        targets.length > 0 || Boolean(p.newSet),
         "BASIC_DESIGN_EMPTY_SELECTION",
         "Die Auswahl enthält keine Karten.",
         422,
@@ -903,6 +1171,12 @@ export class StudioStore {
       }
       const session: BasicDesignSession = {
         id: randomUUID(),
+        title:
+          p.title === undefined
+            ? targets.length === 1
+              ? `${targets[0]!.title} überarbeiten`
+              : `${set.title} · Grunddesign`
+            : textValue(p.title, "Auftragstitel", 160),
         runId: "",
         set,
         scope: {
@@ -922,10 +1196,22 @@ export class StudioStore {
         specialistReports: [],
         returnToBasic: null,
       };
+      linkDesignCards(data, session);
       this.invalidateBasicApprovals(data, session);
       data.sessions.push(session);
       data.currentId = session.id;
-      this.basicIteration(state, session, directives);
+      this.reconcileBasicScopes(state, data);
+      if (targets.length) this.basicIteration(state, session, directives, data);
+      else {
+        this.basicRun(state, session, "designing");
+        session.status = "paused";
+        session.reason =
+          "Setauftrag angelegt. Erste Kartenideen können im Chat ergänzt werden; noch keine Karten oder Designaufgaben angelegt.";
+        state.run!.status = "paused";
+        state.run!.reason = session.reason;
+        state.chargedAt = null;
+      }
+      syncDesignCardStatus(data, session);
     } else {
       ensure(
         current && state.run?.id === current.runId,
@@ -933,10 +1219,45 @@ export class StudioStore {
         "Kein aktueller Basisdesignzyklus vorhanden.",
         409,
       );
-      if (["start", "pause", "cancel"].includes(command)) {
-        if (command === "start") {
+      if (command === "add_basic_design_cards") {
+        ensure(
+          current.iteration === 0 &&
+            current.scope.targetIds.length === 0 &&
+            current.set.kind === "new",
+          "BASIC_DESIGN_SCOPE_MISMATCH",
+          "Erste Kartenideen können einem neuen Setauftrag ohne Karten zugeordnet werden.",
+          409,
+        );
+        ensure(
+          Array.isArray(p.seeds) && p.seeds.length > 0 && p.seeds.length <= 80,
+          "BASIC_DESIGN_EMPTY_SELECTION",
+          "Eine bis 80 Kartenideen angeben.",
+          422,
+        );
+        current.scope.targets = p.seeds.map((seed, index) => ({
+          id: `card:${current.set.id}-${index + 1}`,
+          title: `Arbeitsidee ${index + 1}`,
+          side: null,
+          cardType: null,
+          seed: textValue(seed, "Arbeitsidee", 6000),
+          sourceHash: null,
+        }));
+        current.scope.targetIds = current.scope.targets.map(
+          (target) => target.id,
+        );
+        current.linkedTargetIds = [...current.scope.targetIds];
+        linkDesignCards(data, current);
+        this.basicIteration(state, current, current.directives, data);
+      } else if (["start", "pause", "cancel"].includes(command)) {
+        if (command === "start" && current.needsElaboration) {
+          assertBasicApproval(current, current.latestDraft?.hash);
+          current.needsElaboration = false;
+          this.basicRun(state, current, "elaborating");
+          this.enqueueBasicElaboration(state, current);
+        } else if (command === "start") {
           ensure(
-            ["paused", "attention"].includes(current.status) &&
+            !current.needsIteration &&
+              ["paused", "attention"].includes(current.status) &&
               state.tasks.some(
                 (task) =>
                   task.runId === current.runId && task.status === "queued",
@@ -994,13 +1315,30 @@ export class StudioStore {
       } else {
         ensure(
           p.sessionId === current.id &&
-            current.latestDraft &&
-            p.draftHash === current.latestDraft.hash,
+            p.draftHash === (current.latestDraft?.hash ?? null) &&
+            (current.latestDraft || command === "iterate_basic_design"),
           "BASIC_DESIGN_STALE_APPROVAL",
           "Dieser Entwurf wurde inzwischen ersetzt. Aktuelle Fassung neu prüfen.",
           409,
         );
+        for (const card of designCards(data).filter(
+          (card) =>
+            current!.latestDraft &&
+            card.currentOrderId === current!.id &&
+            card.current,
+        ))
+          ensure(
+            current.latestDraft?.cards.some(
+              (sketch) =>
+                sketch.targetId === card.targetId &&
+                isDeepStrictEqual(sketch, card.current!.sketch),
+            ),
+            "BASIC_DESIGN_CARD_CHANGED",
+            "Der Auftrag muss den gemeinsamen aktuellen Kartenstand verwenden.",
+            409,
+          );
         if (command === "complete_basic_design_details") {
+          const draft = current.latestDraft!;
           ensure(
             current.status === "awaiting_approval" && !current.approval,
             "BASIC_DESIGN_APPROVAL_REQUIRED",
@@ -1024,6 +1362,7 @@ export class StudioStore {
               Object.keys(card).every((field) =>
                 [
                   "targetId",
+                  "workingTitle",
                   "workingTitleEn",
                   "nameRationale",
                   "comparisons",
@@ -1038,21 +1377,44 @@ export class StudioStore {
             // This command supplements the review display; mechanics use the design loop.
             p.cards.map((card) => [
               card.targetId,
-              basicPlanningDetails(card, this.referenceCorpus?.cards ?? []),
+              {
+                ...basicPlanningDetails(
+                  {
+                    ...draft.cards.find(
+                      (sketch) => sketch.targetId === card.targetId,
+                    ),
+                    ...card,
+                  },
+                  this.referenceCorpus?.cards ?? [],
+                ),
+                ...(card.workingTitle === undefined
+                  ? {}
+                  : {
+                      workingTitle: textValue(
+                        card.workingTitle,
+                        "Deutscher Arbeitstitel",
+                        160,
+                      ),
+                    }),
+              },
             ]),
           );
-          const previousHash = current.latestDraft.hash;
+          const previousHash = draft.hash;
           current.latestDraft = basicDraft(
             current.iteration,
-            current.latestDraft.summary,
-            current.latestDraft.cards.map((card) =>
+            draft.summary,
+            draft.cards.map((card) =>
               updates.has(card.targetId)
                 ? { ...card, ...updates.get(card.targetId)! }
                 : card,
             ),
           );
-          current.iterations.at(-1)!.draft = structuredClone(
-            current.latestDraft,
+          publishDesignCards(
+            data,
+            current,
+            current.latestDraft.cards,
+            this.iso(),
+            "Arbeitstitel, Motiv oder Vergleichsbelege im Chat ergänzt",
           );
           this.event(
             "basic_design.details_updated",
@@ -1065,6 +1427,7 @@ export class StudioStore {
             state,
             current,
             textValue(p.directives, "Überarbeitungsanweisungen", 12000),
+            data,
           );
         } else {
           ensure(
@@ -1086,7 +1449,7 @@ export class StudioStore {
             409,
           );
           const approval = {
-            draftHash: current.latestDraft.hash,
+            draftHash: current.latestDraft!.hash,
             targetIds: [...current.scope.targetIds],
             activeTargetIds: [...current.scope.targetIds],
             approvedAt: this.iso(),
@@ -1094,24 +1457,7 @@ export class StudioStore {
           current.approval = approval;
           current.approvalHistory.push(structuredClone(approval));
           this.basicRun(state, current, "elaborating");
-          for (
-            let offset = 0;
-            offset < current.scope.targetIds.length;
-            offset += 3
-          ) {
-            const targets = current.scope.targetIds.slice(offset, offset + 3);
-            const author = this.basicTask(
-              state,
-              current,
-              "elaboration",
-              "coordinator",
-              targets,
-            );
-            for (const role of ["rules-editor", "naming-editor"])
-              this.basicTask(state, current, "specialist", role, targets, [
-                author.id,
-              ]);
-          }
+          this.enqueueBasicElaboration(state, current);
           this.event(
             "basic_design.human_approved",
             null,
@@ -1119,6 +1465,7 @@ export class StudioStore {
           );
         }
       }
+      syncDesignCardStatus(data, current);
     }
     this.writeMeta("basic-design", data);
   }
@@ -1218,6 +1565,13 @@ export class StudioStore {
         iteration.draft = draft;
         iteration.decision = body.next;
         session.latestDraft = draft;
+        publishDesignCards(
+          data,
+          session,
+          cards,
+          this.iso(),
+          `Zusammengeführter Entwurf aus Runde ${session.iteration}`,
+        );
       }
     } else {
       assertBasicApproval(session, binding.draftHash);
@@ -1261,6 +1615,7 @@ export class StudioStore {
         });
       }
     }
+    syncDesignCardStatus(data, session);
     this.writeMeta("basic-design", data);
   }
   advanceBasicDesign(): boolean {
@@ -1294,7 +1649,7 @@ export class StudioStore {
         for (const task of tasks.filter((task) => task.status === "queued"))
           task.status = "cancelled";
         this.invalidateBasicApprovals(data, session);
-        this.basicIteration(state, session, session.returnToBasic);
+        this.basicIteration(state, session, session.returnToBasic, data);
       } else if (
         tasks.length &&
         tasks.every((task) => task.status === "accepted")
@@ -1306,7 +1661,7 @@ export class StudioStore {
           session.status === "designing" &&
           session.iterations.at(-1)!.decision === "iterate"
         )
-          this.basicIteration(state, session, session.directives);
+          this.basicIteration(state, session, session.directives, data);
         else {
           session.status =
             session.status === "designing" ? "awaiting_approval" : "elaborated";
@@ -1318,6 +1673,7 @@ export class StudioStore {
           this.event("basic_design.checkpoint", null, session.reason);
         }
       } else return false;
+      syncDesignCardStatus(data, session);
       this.writeMeta("basic-design", data);
       return true;
     });
@@ -5304,8 +5660,12 @@ export class StudioStore {
       .all() as StudioEvent[];
     return {
       basicDesign: this.basicDesign(),
-      basicDesignHistory: this.basicDesignState().sessions.filter(
-        (session) => session.id !== this.basicDesignState().currentId,
+      basicDesignCards: this.basicDesignState().cards ?? [],
+      basicDesignOrders: this.basicDesignState().sessions,
+      basicDesignNeedsReconciliation:
+        this.basicDesignState().cards === undefined,
+      basicDesignHistory: this.basicDesignState().sessions.filter((session) =>
+        ["superseded", "elaborated"].includes(session.status),
       ),
       setProject: this.projectSnapshot(),
       usageCoverage: this.usageCoverage(
@@ -5497,6 +5857,9 @@ export class StudioStore {
       if (
         [
           "start_basic_design",
+          "reconcile_basic_design",
+          "select_basic_design",
+          "add_basic_design_cards",
           "iterate_basic_design",
           "complete_basic_design_details",
           "approve_basic_design",
@@ -6958,10 +7321,16 @@ export class StudioStore {
         );
         if (["elaboration", "specialist"].includes(task.basicDesign.kind))
           assertBasicApproval(basic, task.basicDesign.draftHash);
-        const previous =
-          basic.iterations.find(
-            (entry) => entry.number === task.basicDesign!.iteration - 1,
-          )?.draft ?? null;
+        const iteration = basic.iterations.find(
+          (entry) => entry.number === task.basicDesign!.iteration,
+        );
+        ensure(
+          iteration && iteration.inputDraft !== undefined,
+          "BASIC_DESIGN_INPUT_MISSING",
+          "Die gebundene gemeinsame Eingangsfassung dieser Designrunde fehlt.",
+          409,
+        );
+        const previous = iteration.inputDraft;
         input.basicDesign = {
           sessionId: basic.id,
           iteration: basic.iteration,
@@ -6985,6 +7354,22 @@ export class StudioStore {
                 )
               : [],
           protocol: basicProtocol(task.basicDesign),
+          relatedOrders: this.basicDesignState()
+            .sessions.filter(
+              (order) =>
+                order.set.id === basic.set.id &&
+                (order.linkedTargetIds ?? order.scope.targetIds).some((id) =>
+                  task.basicDesign!.targetIds.includes(id),
+                ),
+            )
+            .map((order) => ({
+              id: order.id,
+              title: order.title ?? order.set.title,
+              directives: order.directives,
+              targetIds: (
+                order.linkedTargetIds ?? order.scope.targetIds
+              ).filter((id) => task.basicDesign!.targetIds.includes(id)),
+            })),
         };
         input.instructions = `${input.basicDesign.protocol}\nDeine konkrete fachliche Rolle:\n${basicRoleFocus(task.roleId)}\nAllgemeine Designrichtung, soweit sie diesem konkreten Phasenauftrag nicht widerspricht:\n${this.designDefaults?.body ?? BASIC_DESIGN_DIRECTION}`;
         input.framework = input.basicDesign.protocol;
@@ -7058,6 +7443,7 @@ export class StudioStore {
             );
             session.status = "attention";
             session.reason = state.run!.reason;
+            syncDesignCardStatus(data, session);
             this.writeMeta("basic-design", data);
           }
         }

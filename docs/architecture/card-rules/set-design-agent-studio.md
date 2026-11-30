@@ -31,6 +31,18 @@ Perspektiven und Freigabeumfang bleiben im bestehenden Studio gespeichert.
 Die Steuerung und Persistenz verwenden weiter denselben Controller, dieselben
 Aufträge und dieselbe SQLite-Datei.
 
+Grunddesignkarten besitzen pro Set und Karten-ID einen gemeinsamen aktuellen
+Stand mit Status und Kartenverlauf (`basic-design.cards`). Designaufträge
+beschreiben Arbeitsanlässe und können dieselbe Karte betreffen. Der neuere
+Auftrag übernimmt die aktuelle Bearbeitung der ausgewählten Karten, während
+alle Auftragsverknüpfungen erhalten bleiben. Unveränderte übrige Karten und
+deren Freigaben bleiben bestehen. Perspektiven und frühere Runden sind
+Arbeitsnachweise und keine konkurrierenden offenen Kartenfassungen.
+Die Ansicht zeigt Karten einmal; Aufträge führen Auswahl und Direktiven.
+Der Chat ist der primäre Steuerungsweg, Formulare bleiben optional. Details
+und die ausdrückliche Übernahme älterer lokaler Aufträge beschreibt der
+[Studiovertrag](../../set-design/studio-contract.md#karten-aufträge-und-steuerung).
+
 Ausarbeitung präzisiert den genehmigten Spielansatz zu DE/EN-Karten mit den
 nötigen Fachprüfungen. Mechanische Neuentwürfe gehen in die Grunddesignphase
 zurück. Bildproduktion, Implementierung und echte Partien bleiben konkrete
