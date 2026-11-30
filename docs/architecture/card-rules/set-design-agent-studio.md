@@ -67,6 +67,17 @@ zurück. Fertige Karten behalten dort Verlauf, Bilder und einen Kartenpoollink.
 Eine Implementierung bezeichnet geprüften, lokal integrierten und regulär
 registrierten Quellcode, keinen Neustart einer bereits laufenden Spielinstanz.
 
+Der ausgewählte Sichtkontext (`basic-design.currentId`) besitzt nicht den
+laufenden Arbeitsblock. Ausführung, Ergebnisse, Produktionsübernahme und
+Neustartbehandlung ermitteln den aktiven Auftrag über seine `runId` und die
+gebundene Aufgabe. Dadurch können andere unfreigegebene Karten über dieselbe
+API bearbeitet werden, ohne aktive Worker oder deren Originalinputs zu ändern.
+Überlappende laufende Kartenziele erzeugen `BASIC_DESIGN_CARD_BUSY`.
+Unabhängige neue Designrunden werden als `design_queued` samt Direktiven
+gespeichert und am nächsten erfolgreichen Checkpoint über den vorhandenen
+Controller gestartet. Sie verbleiben im Grunddesign und benötigen weiterhin
+ihre eigene menschliche Entwurfsfreigabe.
+
 `production-runtime.ts` betreut Checkout, Tests und Übernahme.
 `production-tools-server.mjs` stellt ausschließlich dem freigegebenen
 Produktionsclaim die Projektwerkzeuge bereit. Die Lesequelle bleibt getrennt
