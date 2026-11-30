@@ -1278,7 +1278,7 @@ for (const pauseBeforeRetry of [false, true])
     assert.equal(store.basicDesign()!.status, "awaiting_approval");
   });
 
-test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, binden eine neue Fassung und bleiben gespeichert", (t) => {
+test("Planungsdetails ergänzen Namen, Motiv und echte Vergleiche, binden eine neue Fassung und bewahren die ursprüngliche Designrunde", (t) => {
   const { store, open } = fixture(t, true);
   newSet(store);
   drain(store);
@@ -1292,7 +1292,7 @@ test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, 
       "Die Werkstatt bereitet ein Werkzeug vor. Der Regelgewinn stellt die nutzbare Vorbereitung dar.",
     comparisons: references.map((ref) => ({
       refId: ref.refId,
-      similarity: "Gleicher Grundeffekt.",
+      similarity: `Gleicher Grundeffekt wie ${card.workingTitle}; Arbeitskarte 10 ist eine andere Karte.`,
       difference: "Andere Einsatzbedingung.",
     })),
   }));
@@ -1336,6 +1336,10 @@ test("Planungsdetails ergänzen nur EN-Arbeitstitel und echte Vergleichskarten, 
     );
     assert.equal(card.workingTitleEn, "Workshop Draft");
     assert.equal(card.workingTitle, notes[index]!.workingTitle);
+    assert.equal(
+      card.comparisons![0]!.similarity,
+      `Gleicher Grundeffekt wie ${card.workingTitle}; Arbeitskarte 10 ist eine andere Karte.`,
+    );
     assert.equal(card.nameRationale, notes[index]!.nameRationale);
     assert.equal(card.comparisons!.length, 3);
     assert.deepEqual(card.comparisons![0]!.source, references[0]!.source);
