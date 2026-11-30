@@ -460,7 +460,7 @@ export class StudioStore {
       }
       const basicData = this.basicDesignState();
       const basicSession = basicData.sessions.find(
-        (entry) => entry.id === basicData.currentId,
+        (entry) => entry.runId === state.run?.id,
       );
       if (
         basicSession &&
@@ -550,6 +550,14 @@ export class StudioStore {
     const data = this.basicDesignState();
     return (
       data.sessions.find((session) => session.id === data.currentId) ?? null
+    );
+  }
+  basicDesignForRun(runId: string | undefined): BasicDesignSession | null {
+    if (!runId) return null;
+    return (
+      this.basicDesignState().sessions.find(
+        (session) => session.runId === runId,
+      ) ?? null
     );
   }
   basicTargets(setId?: string): {
@@ -763,6 +771,7 @@ export class StudioStore {
     state: State,
     data: BasicDesignState,
     order: BasicDesignSession,
+    activate = true,
   ): void {
     ensure(
       order.status !== "superseded",
@@ -770,7 +779,7 @@ export class StudioStore {
       "Dieser Auftrag hat keine aktuell zu bearbeitenden Karten mehr.",
       409,
     );
-    if (state.run?.id !== order.runId) {
+    if (activate && state.run?.id !== order.runId) {
       ensure(
         state.run?.status !== "running",
         "BASIC_DESIGN_BUSY",
@@ -794,6 +803,62 @@ export class StudioStore {
       state.chargedAt = null;
     }
     data.currentId = order.id;
+  }
+  assertBasicTargetsIdle(
+    state: State,
+    data: BasicDesignState,
+    setId: string,
+    targetIds: string[],
+  ): void {
+    ensure(
+      !state.tasks.some(
+        (task) =>
+          task.status === "running" &&
+          task.basicDesign &&
+          data.sessions.some(
+            (order) =>
+              order.id === task.basicDesign!.sessionId &&
+              order.set.id === setId,
+          ) &&
+          task.basicDesign.targetIds.some((id) => targetIds.includes(id)),
+      ),
+      "BASIC_DESIGN_CARD_BUSY",
+      "Für mindestens eine ausgewählte Karte läuft bereits ein Auftrag. Andere Grunddesignkarten bleiben bearbeitbar; diese Karte erst nach dessen Ergebnis überarbeiten.",
+      409,
+    );
+  }
+  requestBasicIteration(
+    state: State,
+    session: BasicDesignSession,
+    directives: string,
+    data: BasicDesignState,
+  ): void {
+    this.assertBasicTargetsIdle(
+      state,
+      data,
+      session.set.id,
+      session.scope.targetIds,
+    );
+    if (state.run?.status !== "running" || state.run.id === session.runId) {
+      this.basicIteration(state, session, directives, data);
+      return;
+    }
+    if (session.status !== "design_queued")
+      this.basicRun(state, session, "designing", true);
+    session.status = "design_queued";
+    session.directives = directives;
+    session.needsIteration = true;
+    session.needsElaboration = false;
+    session.approval = null;
+    session.returnToBasic = null;
+    delete session.production;
+    session.reason =
+      "Grunddesignrunde eingeplant; die laufende Arbeit an anderen Karten wird fortgesetzt.";
+    this.event(
+      "basic_design.iteration_queued",
+      null,
+      `${session.title}: neue Grunddesignrunde mit ihren Direktiven gespeichert und eingereiht.`,
+    );
   }
   basicRun(
     state: State,
@@ -961,7 +1026,8 @@ export class StudioStore {
     ensure(
       task?.status === "running" &&
         task.attemptToken === token &&
-        session?.id === data.currentId &&
+        session &&
+        session.runId === state.run?.id &&
         session.production &&
         designCards(data).some(
           (card) =>
@@ -1065,12 +1131,26 @@ export class StudioStore {
     let current = data.sessions.find(
       (session) =>
         session.id ===
-        (typeof p.sessionId === "string" ? p.sessionId : data.currentId),
+        (typeof p.sessionId === "string"
+          ? p.sessionId
+          : ["start", "pause", "cancel"].includes(command)
+            ? this.basicDesignForRun(state.run?.id)?.id
+            : data.currentId),
     );
+    const independentCommand = [
+      "start_basic_design",
+      "select_basic_design",
+      "add_basic_design_cards",
+      "iterate_basic_design",
+      "complete_basic_design_details",
+      "approve_basic_design",
+    ].includes(command);
     ensure(
       !state.tasks.some(
         (task) => task.runId === state.run?.id && task.status === "running",
-      ) || ["pause", "cancel"].includes(command),
+      ) ||
+        independentCommand ||
+        ["pause", "cancel"].includes(command),
       "BASIC_DESIGN_BUSY",
       "Aktive Aufträge zuerst bis zum Ergebnis auslaufen lassen.",
       409,
@@ -1174,7 +1254,12 @@ export class StudioStore {
         "Designauftrag nicht gefunden.",
         404,
       );
-      this.selectBasicOrder(state, data, current);
+      this.selectBasicOrder(
+        state,
+        data,
+        current,
+        ["start", "pause", "cancel"].includes(command),
+      );
     }
     if (command === "select_basic_design") {
       this.writeMeta("basic-design", data);
@@ -1182,9 +1267,10 @@ export class StudioStore {
     }
     if (command === "start_basic_design") {
       ensure(
-        !state.run || state.run.status !== "running",
+        state.run?.status !== "running" ||
+          Boolean(this.basicDesignForRun(state.run.id)),
         "BASIC_DESIGN_BUSY",
-        "Vor einem neuen Basisdesign den laufenden Arbeitsblock pausieren.",
+        "Der laufende allgemeine Setarbeitsblock muss vor einem neuen Grunddesign auslaufen. Unabhängige Grunddesign- und Kartenumsetzungsaufträge können eingereiht werden.",
         409,
       );
       let set: BasicDesignSession["set"],
@@ -1292,6 +1378,12 @@ export class StudioStore {
       );
       const directives =
         typeof p.directives === "string" ? p.directives.trim() : "";
+      this.assertBasicTargetsIdle(
+        state,
+        data,
+        set.id,
+        targets.map((target) => target.id),
+      );
       const workflow = this.workflow();
       if (
         workflow &&
@@ -1334,20 +1426,24 @@ export class StudioStore {
       data.sessions.push(session);
       data.currentId = session.id;
       this.reconcileBasicScopes(state, data);
-      if (targets.length) this.basicIteration(state, session, directives, data);
+      if (targets.length)
+        this.requestBasicIteration(state, session, directives, data);
       else {
-        this.basicRun(state, session, "designing");
+        const queued = state.run?.status === "running";
+        this.basicRun(state, session, "designing", queued);
         session.status = "paused";
         session.reason =
           "Setauftrag angelegt. Erste Kartenideen können im Chat ergänzt werden; noch keine Karten oder Designaufgaben angelegt.";
-        state.run!.status = "paused";
-        state.run!.reason = session.reason;
-        state.chargedAt = null;
+        if (!queued) {
+          state.run!.status = "paused";
+          state.run!.reason = session.reason;
+          state.chargedAt = null;
+        }
       }
       syncDesignCardStatus(data, session);
     } else {
       ensure(
-        current && state.run?.id === current.runId,
+        current && (state.run?.id === current.runId || independentCommand),
         "BASIC_DESIGN_NOT_FOUND",
         "Kein aktueller Basisdesignzyklus vorhanden.",
         409,
@@ -1380,7 +1476,7 @@ export class StudioStore {
         );
         current.linkedTargetIds = [...current.scope.targetIds];
         linkDesignCards(data, current);
-        this.basicIteration(state, current, current.directives, data);
+        this.requestBasicIteration(state, current, current.directives, data);
       } else if (["start", "pause", "cancel"].includes(command)) {
         if (command === "start" && current.needsElaboration) {
           assertBasicApproval(
@@ -1487,7 +1583,8 @@ export class StudioStore {
         if (command === "complete_basic_design_details") {
           const draft = current.latestDraft!;
           ensure(
-            current.status === "awaiting_approval" && !current.approval,
+            ["awaiting_approval", "design_queued"].includes(current.status) &&
+              !current.approval,
             "BASIC_DESIGN_APPROVAL_REQUIRED",
             "Planungsdetails werden am noch nicht freigegebenen Grundentwurf ergänzt.",
             409,
@@ -1519,6 +1616,12 @@ export class StudioStore {
             "INVALID_INPUT",
             "Planungsdetails ändern nur Arbeitstitel, Namensherleitung und Vergleichskarten; Grundeffekte werden in der Designrunde bearbeitet.",
             422,
+          );
+          this.assertBasicTargetsIdle(
+            state,
+            data,
+            current.set.id,
+            p.cards.map((card) => card.targetId),
           );
           const updates = new Map(
             // This command supplements the review display; mechanics use the design loop.
@@ -1595,7 +1698,7 @@ export class StudioStore {
           );
         } else if (command === "iterate_basic_design") {
           this.invalidateBasicApprovals(data, current);
-          this.basicIteration(
+          this.requestBasicIteration(
             state,
             current,
             textValue(p.directives, "Überarbeitungsanweisungen", 12000),
@@ -1644,8 +1747,11 @@ export class StudioStore {
           }
           current.approval = approval;
           current.approvalHistory.push(structuredClone(approval));
-          this.basicRun(state, current, "elaborating");
-          this.enqueueBasicElaboration(state, current);
+          const queued =
+            state.run?.status === "running" && state.run.id !== current.runId;
+          this.basicRun(state, current, "elaborating", queued);
+          current.needsElaboration = queued;
+          if (!queued) this.enqueueBasicElaboration(state, current);
           this.event(
             "basic_design.human_approved",
             null,
@@ -1688,7 +1794,9 @@ export class StudioStore {
   ): void {
     const binding = task.basicDesign!;
     const data = this.basicDesignState();
-    const session = data.sessions.find((entry) => entry.id === data.currentId);
+    const session = data.sessions.find(
+      (entry) => entry.id === binding.sessionId,
+    );
     ensure(
       session &&
         session.id === binding.sessionId &&
@@ -1895,13 +2003,22 @@ export class StudioStore {
     return this.transaction((state) => {
       const data = this.basicDesignState();
       const queued = data.sessions.find(
-        (order) => order.status === "queued" && order.needsElaboration,
+        (order) =>
+          (order.status === "queued" && order.needsElaboration) ||
+          (order.status === "design_queued" && order.needsIteration),
       );
       if (
         queued &&
         state.run?.status === "review_ready" &&
         !state.tasks.some((task) => task.status === "running")
       ) {
+        if (queued.status === "design_queued") {
+          data.currentId = queued.id;
+          this.basicIteration(state, queued, queued.directives, data);
+          syncDesignCardStatus(data, queued);
+          this.writeMeta("basic-design", data);
+          return true;
+        }
         assertBasicApproval(
           queued,
           queued.latestDraft?.hash,
@@ -1921,7 +2038,7 @@ export class StudioStore {
         return true;
       }
       const session = data.sessions.find(
-        (entry) => entry.id === data.currentId,
+        (entry) => entry.runId === state.run?.id,
       );
       if (
         !session ||
@@ -5593,14 +5710,14 @@ export class StudioStore {
   /** One durable transition in the existing owner transaction; no second loop.
    * Checkpoint reservation, next Run and Tasks either commit together or not at all. */
   advanceProject(): boolean {
-    const basic = this.basicDesign();
     const run = this.readMeta<State>("state")?.run;
+    const basic = this.basicDesignForRun(run?.id);
     if (
       (basic && basic.runId === run?.id) ||
       (run?.status === "review_ready" &&
         this.workflow()?.status !== "active" &&
-        this.basicDesignState().sessions.some(
-          (order) => order.status === "queued",
+        this.basicDesignState().sessions.some((order) =>
+          ["queued", "design_queued"].includes(order.status),
         ))
     )
       return this.advanceBasicDesign();
@@ -6194,7 +6311,7 @@ export class StudioStore {
         "Befehlsdaten fehlen.",
       );
       const workflow = this.workflow();
-      const basic = this.basicDesign();
+      const basic = this.basicDesignForRun(state.run?.id);
       const basicOwnsRun = Boolean(basic && basic.runId === state.run?.id);
       if (
         [
@@ -7142,7 +7259,7 @@ export class StudioStore {
         workflow.status !== "active"
       )
         return null;
-      const basic = this.basicDesign();
+      const basic = this.basicDesignForRun(state.run.id);
       const basicRun = basic?.runId === state.run.id;
       if (basicRun && basic.returnToBasic) return null;
       const requiresSetReview =
@@ -7802,7 +7919,6 @@ export class StudioStore {
             const session = data.sessions.find(
               (entry) =>
                 entry.id === task.basicDesign!.sessionId &&
-                entry.id === data.currentId &&
                 entry.runId === task.runId,
             );
             ensure(
