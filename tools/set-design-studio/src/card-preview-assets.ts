@@ -83,10 +83,8 @@ function manifest(
     "Kartenproben müssen das vorhandene Format 63 × 88 mm verwenden.",
   );
   valid(
-    Array.isArray(envelope.records) &&
-      envelope.records.length > 0 &&
-      envelope.records.length <= 120,
-    "Kartenprobenliste ist leer oder überschreitet 60 zweisprachige Karten.",
+    Array.isArray(envelope.records) && envelope.records.length > 0,
+    "Kartenprobenliste ist leer.",
   );
   const ids = new Set<string>();
   const records = envelope.records.map((entry): Preview => {
