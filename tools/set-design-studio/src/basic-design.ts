@@ -1,0 +1,316 @@
+import type { WorkerResult } from "./contracts.ts";
+import {
+  validateSetArtifactContent,
+  type SetArtifactContent,
+  type SetDesignCardType,
+} from "./set-project.ts";
+import { hash } from "./sources.ts";
+import { ensure, StudioError, textValue } from "./validation.ts";
+
+export const basicDesignRoles = [
+  "designer-systems",
+  "designer-experience",
+  "designer-world",
+] as const;
+export const basicCardTypes = [
+  "agenda",
+  "ice",
+  "asset",
+  "upgrade",
+  "operation",
+  "program",
+  "hardware",
+  "resource",
+  "event",
+] as const;
+export type BasicSelection =
+  | { kind: "cards"; targetIds: string[] }
+  | { kind: "type"; cardType: string }
+  | { kind: "all" }
+  | { kind: "seeds" };
+export type BasicTarget = {
+  id: string;
+  title: string;
+  side: "corp" | "runner" | null;
+  cardType: SetDesignCardType | null;
+  seed: string;
+  sourceHash: string | null;
+};
+export type BasicSketch = {
+  targetId: string;
+  side: "corp" | "runner";
+  cardType: SetDesignCardType;
+  workingTitle: string;
+  effect: string;
+  workingValues: string;
+  function: string;
+  strengths: string;
+  weaknesses: string;
+};
+export type BasicDraft = {
+  iteration: number;
+  hash: string;
+  summary: string;
+  cards: BasicSketch[];
+};
+export type BasicApproval = {
+  draftHash: string;
+  targetIds: string[];
+  activeTargetIds: string[];
+  approvedAt: string;
+};
+export type BasicTask = {
+  sessionId: string;
+  iteration: number;
+  kind: "perspective" | "integration" | "elaboration" | "specialist";
+  targetIds: string[];
+  draftHash: string | null;
+};
+export type BasicIteration = {
+  number: number;
+  directives: string;
+  taskIds: string[];
+  perspectives: {
+    roleId: string;
+    taskId: string;
+    summary: string;
+    cards: BasicSketch[];
+  }[];
+  draft: BasicDraft | null;
+  decision: "iterate" | "ready_for_human" | null;
+};
+export type BasicDesignSession = {
+  id: string;
+  runId: string;
+  set: { kind: "existing" | "new"; id: string; title: string; brief: string };
+  scope: {
+    selector: BasicSelection;
+    targetIds: string[];
+    targets: BasicTarget[];
+  };
+  status:
+    | "designing"
+    | "awaiting_approval"
+    | "elaborating"
+    | "elaborated"
+    | "paused"
+    | "attention";
+  directives: string;
+  iteration: number;
+  latestDraft: BasicDraft | null;
+  iterations: BasicIteration[];
+  approval: BasicApproval | null;
+  approvalHistory: BasicApproval[];
+  reason: string | null;
+  elaborations: {
+    taskId: string;
+    draftHash: string;
+    cards: SetArtifactContent[];
+  }[];
+  specialistReports: {
+    taskId: string;
+    roleId: string;
+    draftHash: string;
+    result: WorkerResult;
+  }[];
+  returnToBasic: string | null;
+};
+export type BasicDesignState = {
+  currentId: string | null;
+  sessions: BasicDesignSession[];
+};
+export type BasicAgentContext = {
+  sessionId: string;
+  iteration: number;
+  stage: BasicTask["kind"];
+  set: BasicDesignSession["set"];
+  scope: BasicDesignSession["scope"];
+  targetIds: string[];
+  directives: string;
+  previousDraft: BasicDraft | null;
+  approvedDraft: BasicDraft | null;
+  elaborations: BasicDesignSession["elaborations"];
+  protocol: string;
+};
+
+export const BASIC_DESIGN_DIRECTION =
+  "Zuerst grobes iteratives Basisdesign: attraktive, starke und schwächere Karten mit eigener Funktion, Arbeitswerten und begründeten Gegenmöglichkeiten. Keine automatische Abschwächung, theoretische Perfektion oder Einstimmigkeit. Noch keine fertigen Regeltexte, DE/EN-Fassungen, endgültigen Namen, Bilder oder Implementierungen. Die drei Perspektiven beginnen unabhängig; danach integriert der Koordinator. Nur eine ausdrückliche menschliche Freigabe des exakten integrierten Entwurfs erlaubt die Ausarbeitung. Dieser konkrete Phasenauftrag ersetzt ältere vollständige DE/EN-, Planabnahme- und Fachreviewpflichten für das Basisdesign.";
+
+export function basicRoleFocus(roleId: string): string {
+  const directions: Record<string, string> = {
+    "designer-systems":
+      "Systemperspektive: eigene Deckplätze, grobe Kosten und Erträge, Kombinationen mit dem bestehenden Pool, tragende Strategien, Unterstützung und konkrete Antworten. Attraktive und bewusst starke Karten erhalten; Vorteile, Voraussetzungen und schwächere Einsatzlagen abwägen, nicht automatisch abschwächen.",
+    "designer-experience":
+      "Erlebnisperspektive: interessante Entscheidungen, Spannung, Bluff, Zugrhythmus, Verständlichkeit und Merklast. Beschreibe den tatsächlichen Einsatz und das Gegenspiel am Tisch. Strategische Tiefe aus wenigen verständlichen Entscheidungen entwickeln; keine automatische Abschwächung für ein theoretisch perfektes Gleichgewicht.",
+    "designer-world":
+      "Weltperspektive: Motiv, erzählerische Vorstellung, Funktion und Beitrag zum Setzusammenhang. Eigene originelle Ideen von belegten historischen Anschlüssen unterscheiden; bereitgestellte Altvergleiche verwenden und fehlende historische Belege offen lassen. Die Regelwirkung muss nicht im Arbeitsnamen nacherzählt werden.",
+    coordinator:
+      "Koordination: die drei fachlich unterschiedlichen Perspektiven sichtbar abwägen und zu einem attraktiven kohärenten Entwurf verbinden. Konkrete Stärken erhalten, schwächere Plätze und Gegenmöglichkeiten sinnvoll verteilen. Bei Widersprüchen selbst begründet entscheiden; keine Pflicht zur Einstimmigkeit, kein zusätzlicher Meta- oder Planreview. Nach menschlicher Freigabe die gebundene Wirkung präzise ausarbeiten; mechanische Änderungen ausdrücklich zurückgeben.",
+    "rules-editor":
+      "Regelredaktion nach Freigabe: konkrete Kosten, Ziele, Timing, Dauer, Grenzen und Auflösung sowie gleiche DE/EN-Semantik prüfen. Die ausgearbeitete Fassung gegen die ausdrücklich freigegebene grobe Wirkung prüfen. Textpräzisierung von mechanischer Umgestaltung unterscheiden; letztere benötigt Rückkehr zum Basisdesign.",
+    "naming-editor":
+      "Namensredaktion nach Freigabe: Arbeitsname, deutsche und englische Titel/Untertitel, Bedeutung, Motiv, Kartentyp, lokale Namenskollisionen und Verwechselbarkeit anhand der gelieferten Titelbestände prüfen. Namen verständlich und idiomatisch ausarbeiten, ohne die freigegebene Mechanik zu verändern.",
+  };
+  ensure(
+    directions[roleId],
+    "BASIC_DESIGN_ROLE_UNKNOWN",
+    "Für diese Rolle fehlt ein fachlicher Basisdesignauftrag.",
+    422,
+  );
+  return directions[roleId]!;
+}
+
+export function basicProtocol(task: BasicTask): string {
+  const sketches =
+    "cards:[{targetId,side:'corp'|'runner',cardType,workingTitle,effect,workingValues,function,strengths,weaknesses}] (alle Textfelder Strings; Arbeitswerte dürfen grob bleiben)";
+  if (task.kind === "perspective")
+    return `${BASIC_DESIGN_DIRECTION} Liefere proposal.body als JSON {kind:'basic_design_perspective',summary,${sketches}}. Genau die gebundenen Ziele; keine Aussagen der anderen aktuellen Perspektiven voraussetzen. reviewDecisions:[], localizations:null.`;
+  if (task.kind === "integration")
+    return `${BASIC_DESIGN_DIRECTION} Integriere die drei gelieferten Perspektiven und den vorherigen Entwurf. Du darfst begründet abwägen; offene Fragen und unterschiedliche Einschätzungen sind zulässig. Liefere proposal.body als JSON {kind:'basic_design_integration',summary,${sketches},next:'iterate'|'ready_for_human',directives:string}. iterate benötigt konkrete neue Arbeitsanweisungen und einen veränderten Entwurf. ready_for_human legt einen brauchbaren, konkret prüfbaren Stand vor und erteilt keine menschliche Freigabe. reviewDecisions:[], localizations:null.`;
+  if (task.kind === "elaboration")
+    return "Menschlich freigegebener Basisentwurf liegt in basicDesign.approvedDraft. Arbeite ausschließlich seine gebundenen Ziele aus: exakte Werte, vollständige gleichbedeutende DE/EN-Karten mit sprachneutralem Header. Attraktivität und Wirkung nicht still abschwächen oder mechanisch umgestalten. Liefere proposal.body als JSON {kind:'basic_design_elaboration',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason,cards:[vollständige SetArtifactContent-Karten mit kind:'card',slotId,side,cardType,characteristics,texts:{de,en},designNotes]}. Bei nötiger mechanischer Änderung: requires_basic_design, konkreter Grund, cards:[]; dies kehrt ohne Übernahme in das Basisdesign zurück. Keine Datei-, Engine-, Bild- oder Pooländerung. reviewDecisions:[], localizations:null.";
+  return "Prüfe ausschließlich die ausgearbeiteten Karten in basicDesign.elaborations gegen den menschlich freigegebenen Basisentwurf und deinen konkreten Fachauftrag. Keine mechanische Abschwächung oder Umgestaltung. Liefere proposal.body als JSON {kind:'basic_design_specialist',approvedDraftHash,outcome:'complete'|'requires_basic_design',reason}. Mechanische Abweichungen benötigen requires_basic_design mit konkretem Grund; reine Text-/Namensbefunde stehen im Bericht und gelten nicht als neue Regelautorität. Keine Behauptung ausgeführter Partien, Engine- oder Kartenpoolfreigabe. reviewDecisions:[], localizations:null.";
+}
+
+export function basicBody(result: WorkerResult): Record<string, unknown> {
+  ensure(
+    result.proposal &&
+      result.localizations === null &&
+      result.reviewDecisions.length === 0,
+    "BASIC_DESIGN_OUTPUT_INVALID",
+    "Basisdesign benötigt seinen gebundenen Vorschlag ohne Abnahmeentscheidung.",
+    422,
+  );
+  let body: unknown;
+  try {
+    body = JSON.parse(result.proposal.body);
+  } catch {
+    throw new StudioError(
+      "BASIC_DESIGN_OUTPUT_INVALID",
+      "Basisdesign-Vorschlag ist kein gültiges JSON.",
+      422,
+    );
+  }
+  ensure(
+    body && typeof body === "object" && !Array.isArray(body),
+    "BASIC_DESIGN_OUTPUT_INVALID",
+    "Basisdesign-Vorschlag benötigt ein Objekt.",
+    422,
+  );
+  return body as Record<string, unknown>;
+}
+
+export function basicSketches(
+  value: unknown,
+  targets: BasicTarget[],
+): BasicSketch[] {
+  ensure(
+    Array.isArray(value) &&
+      value.length === targets.length &&
+      new Set(value.map((card) => card?.targetId)).size === targets.length,
+    "BASIC_DESIGN_SCOPE_MISMATCH",
+    "Der Entwurf muss genau die fixierten Ziele einmal enthalten.",
+    422,
+  );
+  return targets.map((target) => {
+    const raw = value.find((card) => card?.targetId === target.id);
+    ensure(
+      raw &&
+        ["corp", "runner"].includes(raw.side) &&
+        basicCardTypes.includes(raw.cardType) &&
+        (!target.side || raw.side === target.side) &&
+        (!target.cardType || raw.cardType === target.cardType),
+      "BASIC_DESIGN_SCOPE_MISMATCH",
+      `Seite, Typ oder Ziel des Basisentwurfs weicht ab: ${target.id}.`,
+      422,
+    );
+    const texts = Object.fromEntries(
+      [
+        "workingTitle",
+        "effect",
+        "workingValues",
+        "function",
+        "strengths",
+        "weaknesses",
+      ].map((field) => [
+        field,
+        textValue(
+          raw[field],
+          `${target.id}.${field}`,
+          field === "effect" ? 8000 : 3000,
+        ),
+      ]),
+    );
+    return {
+      targetId: target.id,
+      side: raw.side,
+      cardType: raw.cardType,
+      ...texts,
+    } as BasicSketch;
+  });
+}
+
+export function basicDraft(
+  iteration: number,
+  summary: unknown,
+  cards: BasicSketch[],
+): BasicDraft {
+  const title = textValue(summary, "Entwurfszusammenfassung", 8000);
+  return {
+    iteration,
+    summary: title,
+    cards,
+    hash: hash(JSON.stringify({ iteration, summary: title, cards })),
+  };
+}
+
+export function assertBasicApproval(
+  session: BasicDesignSession,
+  draftHash: unknown,
+): void {
+  ensure(
+    session.approval &&
+      session.latestDraft &&
+      session.approval.draftHash === draftHash &&
+      session.latestDraft.hash === draftHash &&
+      session.scope.targetIds.every((id) =>
+        session.approval!.activeTargetIds.includes(id),
+      ),
+    "BASIC_DESIGN_APPROVAL_REQUIRED",
+    "Ausarbeitung benötigt die ausdrückliche menschliche Freigabe des aktuellen vollständigen Basisentwurfs.",
+    409,
+  );
+}
+
+export function elaboratedCards(
+  body: Record<string, unknown>,
+  targets: BasicTarget[],
+  draft: BasicDraft,
+): SetArtifactContent[] {
+  ensure(
+    Array.isArray(body.cards) && body.cards.length === targets.length,
+    "BASIC_DESIGN_SCOPE_MISMATCH",
+    "Ausarbeitung muss genau die freigegebenen Karten enthalten.",
+    422,
+  );
+  const cards = body.cards.map(validateSetArtifactContent);
+  ensure(
+    new Set(cards.map((card) => (card.kind === "card" ? card.slotId : null)))
+      .size === targets.length &&
+      cards.every(
+        (card) =>
+          card.kind === "card" &&
+          targets.some((target) => target.id === `card:${card.slotId}`) &&
+          draft.cards.some(
+            (sketch) =>
+              sketch.targetId === `card:${card.slotId}` &&
+              sketch.side === card.side &&
+              sketch.cardType === card.cardType,
+          ),
+      ),
+    "BASIC_DESIGN_SCOPE_MISMATCH",
+    "Ausarbeitung weicht vom freigegebenen Ziel, der Seite oder dem Kartentyp ab.",
+    422,
+  );
+  return cards;
+}

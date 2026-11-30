@@ -4,9 +4,12 @@ import type {
   ObservedUsage,
 } from "./execution.ts";
 import type { SetProjectSnapshot, WorkflowTask } from "./workflow.ts";
+import type { BasicDesignSession, BasicTask } from "./basic-design.ts";
 
 /** Shared output bound for SDK schema, project envelopes and author prompts. */
 export const MAX_PROPOSAL_BODY_CHARACTERS = 24_000;
+/** Whole-set rough concepts remain complete without raising production limits. */
+export const MAX_BASIC_DESIGN_BODY_CHARACTERS = 128_000;
 
 export type TaskStatus =
   | "queued"
@@ -169,6 +172,7 @@ export type Run = {
   reason: string | null;
 };
 export type Task = {
+  basicDesign?: BasicTask;
   supersededSetReview?: {
     kind: "unplanned_macro_review";
     requiredTaskId: string;
@@ -227,6 +231,8 @@ export type StudioEvent = {
   message: string;
 };
 export type Snapshot = {
+  basicDesign: BasicDesignSession | null;
+  basicDesignHistory: BasicDesignSession[];
   setProject: SetProjectSnapshot | null;
   usageCoverage: UsageCoverage;
   previousRuns: Run[];
@@ -274,6 +280,9 @@ export type Command = {
   idempotencyKey: string;
   expectedRevision: number;
   command:
+    | "start_basic_design"
+    | "iterate_basic_design"
+    | "approve_basic_design"
     | "create_run"
     | "create_project"
     | "start_project"
