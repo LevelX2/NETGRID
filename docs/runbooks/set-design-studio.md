@@ -25,6 +25,11 @@ die 24 Kandidaten und CardSpec-Titel aus dem primären Checkout; Setbrief,
 Studiovertrag, Skills und Rollenprofile kommen ausdrücklich aus dem
 Studio-Checkout. Fehlende Quellen führen zu einer konkreten Diagnose.
 
+Der Aktivzähler erfasst die vom Studio-Controller gestarteten Design-, Prüf-
+und Produktionsaufträge. Nach einer Kartenfreigabe startet das Studio die
+gebundene Code-, Bild- und Layoutproduktion selbst. Unabhängige
+Programmieragenten eines Codex-Chats gehören nicht zu diesem Zähler.
+
 Der Leitstand ist standardmäßig unter `http://localhost:4891` ausschließlich
 lokal erreichbar. `-Port` erlaubt einen anderen nachweislich freien Port; 3100
 und 8787 sind gesperrt. Ein belegter Port wird nicht übernommen.
@@ -598,6 +603,25 @@ theoretisch vollständige Set warten, bevor ihre Umsetzung beginnt.
    Illustrationen, Satzprüfung und der vollständige Setreview.
 
 ### Automatische Kartenproduktion
+
+Laufende Kartenproduktion sperrt andere Grunddesignkarten nicht. Chatbefehle
+geben bei Änderungen weiterhin `sessionId` und den aktuellen `draftHash` an.
+`complete_basic_design_details` ergänzt Namen, Motiv und Vergleiche unmittelbar;
+`iterate_basic_design` und `start_basic_design` speichern unabhängige Runden
+bei belegtem Arbeitsblock als `design_queued`. Die Karten bleiben im Grunddesign,
+ihre Direktiven gehen nicht verloren und die nächste Runde startet anschließend
+automatisch. `select_basic_design` wechselt nur den Sichtkontext. Eine
+Bearbeitung tatsächlich laufender Kartenziele wird mit
+`BASIC_DESIGN_CARD_BUSY` konkret abgewiesen; keine Git-Sperre ist beteiligt.
+
+Auftragslisten und Auftragsdialoge zeigen die betroffenen Karten mit ihren
+aktuellen Namen und eine kurze Beschreibung der konkreten Tätigkeit.
+Automatisch erzeugte Workeranweisungen, interne Kennungen, Hashes,
+Sitzungsbindungen und Konfigurationspfade bleiben in den gespeicherten
+Auftragsdaten. Im Dialog stehen Status, letzte Aktivität und Modell;
+weitere Zeitpunkte, benannte Vorarbeiten und vollständige Vorschläge sind
+eingeklappt. Grunddesignaufträge verwenden dafür ihre eigene Kartenauswahl,
+auch wenn ihr technisches `cardId` leer ist.
 
 Die CLI bindet den ausführenden Produktionspfad beim Start an. Nach der
 Kartenfreigabe laufen Textausarbeitung und Fachprüfung sowie anschließend

@@ -87,6 +87,22 @@ und Direktiven enthalten; erste Kartenideen erhalten eigene IDs, sobald sie
 ergänzt werden. Eine reine Namens- oder Motivanpassung bearbeitet die vorhandene
 Karte und erzeugt keinen zusätzlichen Auftrag.
 
+Eine laufende Ausarbeitung oder Produktion sperrt nicht die Grundentwürfe
+anderer Karten. Namen, Motiv und Vergleiche können mit aktueller Entwurfsbindung
+direkt ergänzt werden. Neue Designaufträge und Überarbeitungsdirektiven werden
+auch während anderer Kartenarbeit gespeichert; ihre Designrunde startet am
+nächsten freien Arbeitsblock mit dem dann aktuellen gemeinsamen Kartenstand.
+Der Status **Grunddesignrunde eingeplant** bleibt in der Grunddesignansicht.
+Nur tatsächlich von einem laufenden Auftrag betroffene Karten sind für solche
+gleichzeitigen Änderungen gesperrt.
+
+Die Auswahl eines Auftrags ist ein Sichtkontext. Die Ausführung wird über
+Arbeitsblock, Aufgabe und deren konkrete Kartenauswahl gebunden; ein Wechsel
+der Ansicht verändert diese Bindung nicht. Entwurfsdaten und Auftragsstände
+liegen in der lokalen Studio-SQLite-Datei. Der gemeinsame Git-Checkout ist
+die Quelle für Regelcode und integrierte Produktionsdateien, keine Sperre
+für die Bearbeitung anderer Grunddesignkarten.
+
 Der gemeinsame Kartenbestand wird unter `basic-design.cards` gespeichert.
 `reconcile_basic_design` übernimmt ausdrücklich die bestehenden lokalen
 Aufträge in diesen Bestand; bei Überschneidungen führt die jüngere Fassung.
