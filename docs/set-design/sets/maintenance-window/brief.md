@@ -149,10 +149,19 @@ Der Nutzerauftrag vom 02.12.2026 ergänzt die Bildrichtung: Die bisher mehrfach
 ähnlich gezeigte kurzhaarige Frau in violetter Arbeitskleidung wird nicht als
 wiederkehrende Hauptfigur fortgeführt. Personenmotive variieren bewusst ihre
 Figuren. Bei Lichtbogenlampe, Phantomsender, Pufferkern, Aktentresor,
-Reservestation und Stellwerk steht der charakteristische Gegenstand groß im
-Vordergrund; diese Überarbeitung kommt ohne Personen aus. Zusammenhalt
+Reservestation und Stellwerk bleibt der charakteristische Gegenstand klar
+erkennbar; diese Überarbeitung kommt ohne Personen aus. Zusammenhalt
 entsteht durch Bildsprache und Welt, nicht durch dieselbe Person auf vielen
 Karten.
+
+Die angenommene Kombination lässt unterschiedliche Motivgrößen und
+Farbstimmungen nebeneinander zu. Phantomsender und Pufferkern zeigen ihre
+vertrauten Geräte etwas kleiner mit wenigen passenden Randdetails;
+Schieferblau und kühles Licht beziehungsweise Bordeaux und warmes
+Werkbanklicht unterscheiden die Varianten. Die übrigen Geräteporträts
+bleiben kräftige Nahaufnahmen. Wiedererkennbarkeit führt die Bildwahl;
+ein gleicher Bildanteil oder dieselbe Farbpalette für alle Karten ist kein
+Gestaltungsziel.
 
 Die bisher erzeugten Bilder sind Rohillustrationen. Die abschließende
 Gestaltung verwendet die zum jeweiligen Kartentyp passenden Bildfenster,

@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "8543e9184e6070104e72df6f1eaad2d07e5cbbc8a4c03061d235b5683084b003",
+  "frameSHA256": "711e603efed5ab554138716f7976d4cdc624f89d70944c87b09db7022b7a269d",
   "cards": [
     {
       "cardId": 622,
@@ -370,12 +370,12 @@
       },
       "artifactHash": "392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r16-en-de8243a66f0207e0.png",
-        "sha256": "de8243a66f0207e03f6cc3aa34380b0ac80bd5665807cd0cbdf9dbe46be30b05"
+        "file": "generated-maintenance-window/maintenance_window_mw-r16-en-a4b47d4919cfaf5a.png",
+        "sha256": "a4b47d4919cfaf5a9833453f88ec776931a2e6e1b0ee856420d2914b171cc424"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r16-de-409dde65c06cb878.png",
-        "sha256": "409dde65c06cb878ad6684d94972f401f3061935f89c92d0d0127bb2ed874644"
+        "file": "generated-maintenance-window/maintenance_window_mw-r16-de-8ed57271f6fce8e4.png",
+        "sha256": "8ed57271f6fce8e4be2140f309c401c9a697ae7e22fe54973dca11c1aa3f4cb9"
       }
     },
     {
@@ -783,12 +783,12 @@
       },
       "artifactHash": "fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443",
       "en": {
-        "file": "generated-maintenance-window/mw_r11_buffer_core-en-13ea31d9a82c38d3.png",
-        "sha256": "13ea31d9a82c38d36569fa53ce76fd712784ebecfeeee39b3865b3929bae625f"
+        "file": "generated-maintenance-window/mw_r11_buffer_core-en-e6de990389f4fadd.png",
+        "sha256": "e6de990389f4fadd785908482fd1af87158c8d6cabff8b11fe3971476d0e2c60"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r11_buffer_core-de-086394e08bffbcb2.png",
-        "sha256": "086394e08bffbcb27055db17c2f098fc4f3dc50bc874cf7977aa97f4c6160deb"
+        "file": "generated-maintenance-window/mw_r11_buffer_core-de-8b1fac54bc51a3f9.png",
+        "sha256": "8b1fac54bc51a3f9ef32792ac8608b27c2cb52cf742c146d588f2d7247b94e4e"
       }
     },
     {

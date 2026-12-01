@@ -158,8 +158,7 @@ function circle(x, y, r, fill, extra = "") {
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
 }
 
-function bolts(p) {
-  const seam = geometry(p.family).art.y + geometry(p.family).art.h + 18;
+function bolts(seam) {
   return [[54, seam], [702, seam], [54, 1002], [702, 1002]].map(([x, y]) =>
     circle(x, y, 12, "#839382", 'stroke="#1d3027" stroke-width="3"') +
     path(`M${x-6} ${y+5}l12 -10`, "#34483d", 3),
@@ -216,7 +215,8 @@ function frameBase(card, id, p) {
     result += rect(40, 114, 330, 892, `url(#${id}-ice-pixels)`);
     result += iceLowerPanel(card, id);
   } else {
-    const panelTop = geometry(card.family).art.y + geometry(card.family).art.h - 3;
+    const frameGeometry = card.geometry ?? geometry(card.family);
+    const panelTop = frameGeometry.art.y + frameGeometry.art.h - 3;
     result += rect(40, panelTop, 676, 1006 - panelTop, p.accent);
     if (card.family === "agenda") {
       result += rect(40, 567, 676, 439, `url(#${id}-agenda-blue)`);
@@ -277,14 +277,15 @@ function frameOverlay(card, id, p) {
   } else if (card.family === "ice") {
     content += path("M368 117v137h-14v81h14v158h-18v85h18v147h-15v93h15v188", "#244e60", 7);
   } else {
-    const seam = geometry(card.family).art.y + geometry(card.family).art.h + 18;
+    const frameGeometry = card.geometry ?? geometry(card.family);
+    const seam = frameGeometry.art.y + frameGeometry.art.h + 18;
     content += rect(40, seam - 20, 676, 38, `url(#${id}-metal)`);
     content += path(`M48 ${seam}H280l18 -13h128l19 20h258`, p.accent, 5);
     if (card.family === "operation") {
       content += `<path d="M548 606l20 -17h148v45h-23v-18H548Z" fill="url(#${id}-operation-copper)" stroke="#59351f" stroke-width="3"/>`;
       content += path("M553 604l17 -12h142v37", "#e4bd7a", 2);
     }
-    content += bolts(p);
+    content += bolts(seam);
     if (card.family === "agenda") {
       content += `<path d="M536 606l20-17h160v42h-26v-15H536Z" fill="url(#${id}-agenda-blue)" stroke="#143d7d" stroke-width="3"/>`;
       content += path("M541 603l17-11h154v34", "#8ab8eb", 2);
