@@ -122,8 +122,8 @@ for (const [locale, width] of [
     expect(bounds.overflowing).toBe(false);
     await page.getByTestId("play-mode-human-vs-human").click();
     await expect(menu).toBeHidden();
-    await expect(slot.locator(".deckSlotTrigger")).toContainText(
-      messages.randomStandard.split("{side}")[1]!.trim(),
+    await expect(slot.locator(".deckSlotTrigger")).toHaveText(
+      messages.randomStandard,
     );
   });
 }

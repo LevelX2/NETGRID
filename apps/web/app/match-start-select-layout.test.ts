@@ -10,13 +10,14 @@ import fr from "../messages/fr.json";
 const css = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
 
 describe("decorated match-start selects", () => {
-  it.each(APP_LOCALES)("leads with the deck name in %s", (locale) => {
+  it.each(APP_LOCALES)("shows only the deck name in %s", (locale) => {
     const messages = { de, en, fr }[locale].Decks.selection;
     const t = createTranslator({ locale, messages });
-    const deck = { name: "Nachtschicht", side: t("side.corp") };
+    const deck = { name: "Nachtschicht" };
     for (const source of ["standard", "personal"] as const) {
-      expect(t(source, deck).split(" · ")[0]).toBe(deck.name);
+      expect(t(source, deck)).toBe(deck.name);
     }
+    expect(t("randomStandard")).toBe(messages.randomStandard);
   });
 
   it("owns the native appearance so WebKit preserves icon and text spacing", () => {
