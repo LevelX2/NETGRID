@@ -1,3 +1,4 @@
+import { revealCorpInstallSubtype } from "../install/corp-install-subtype";
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
 import {
   consumeCorpVirusRezCounters,
@@ -614,6 +615,7 @@ function finalizeCorpRezAfterPayment(
       };
     }
   }
+  revealCorpInstallSubtype(state, cardId, legalAction);
   if (legalAction) host.lifecycle.executeOnRez(legalAction, definition, cardId);
 }
 

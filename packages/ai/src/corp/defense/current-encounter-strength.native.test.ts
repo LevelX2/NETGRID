@@ -1,3 +1,4 @@
+import "../../../../../tests/maintenance-window/fort-strength-relay/strength-protection.test-support";
 import { afterEach, expect, it, vi } from "vitest";
 
 import {

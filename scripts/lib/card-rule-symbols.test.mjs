@@ -108,7 +108,6 @@ for (const locale of ["de", "en"]) {
   for (const [filename, credits] of [
     ["mw_r07_faultline", 0],
     ["mw_c21_pressure-valve", 1],
-    ["mw_c24_integrity-anchor", 1],
     ["mw_r16_phantom-transmitter", 0],
     ["mw_r22_alibi-contact", 0],
   ]) {
@@ -129,8 +128,9 @@ for (const locale of ["de", "en"]) {
     "mw_c15_millipede",
     "mw_c16_reserve-substation",
     "mw_c30_forced-divestment",
+    "mw_c24_integrity-anchor",
   ]) {
-    test(`${locale}/${filename}: enemy-card and later mandatory trash effects stay text`, () => {
+    test(`${locale}/${filename}: only an explicit self-trash cost creates a bin`, () => {
       const { text, cardTitle } = canonicalSample(filename, locale);
       const groups = ruleTextGroups(text, { cardTitle });
       assert.equal(

@@ -155,6 +155,52 @@ function buildCanonicalPaidIceRezVariant(
     !host.state.corp.servers.some((s) => s.ice.includes(iceId))
   )
     return [];
+  const variable = variableRezForDefinition(definition);
+  if (variable?.kind === "alternate_subtype") {
+    return [
+      {
+        value: 0,
+        additional: 0,
+        subtypes: stableSubtypeList(variable.baseSubtypes),
+      },
+      {
+        value: 1,
+        additional: variable.additionalCost,
+        subtypes: stableSubtypeList(variable.alternateSubtypes),
+      },
+    ].flatMap((variant) => {
+      const quote = quoteCorpRezCost(host.state, iceId, {
+        ...options,
+        selectedIceSubtypes: variant.subtypes,
+        additionalCreditCost: variant.additional,
+      });
+      if (!quote.canPay) return [];
+      const beforeVariable = quoteCorpRezCost(host.state, iceId, {
+        ...options,
+        selectedIceSubtypes: variant.subtypes,
+      });
+      return [
+        buildLegalAction(
+          host.state,
+          "corp",
+          "rez_ice",
+          `${definition.title} als ${variant.subtypes.join("/")} rezzen`,
+          iceId,
+          costQuoteToLegalActionCosts(quote),
+          {
+            ...costQuotePublicPayload(quote),
+            cardId: iceId,
+            variableRezKind: variable.kind,
+            variableRezValue: variant.value,
+            variableRezAdditionalCost: variant.additional,
+            baseRezCost: beforeVariable.finalCredits,
+            rezCostPaid: quote.finalCredits,
+            selectedSubtypesAfterRez: variant.subtypes.join(","),
+          },
+        ),
+      ];
+    });
+  }
   const rezQuote = quoteCorpRezCost(host.state, iceId, options);
   if (!rezQuote.canPay) return [];
   const operationSourceId = options.operationCreditReductionSourceCardId;

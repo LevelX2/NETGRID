@@ -1,53 +1,33 @@
 import { capabilityKey, cardDefinitionId, type CardSpec } from "../..";
+
 export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(672),
-    title: "Integrity Anchor",
+    title: "Calibration Station",
     side: "corp",
     cardType: "upgrade",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    capabilityText: [
-      {
-        capabilityKey: capabilityKey("protect_encounter_ice_strength"),
-        actionLabel:
-          "Integrity Anchor: Ignore Runner strength reductions for this encounter",
-      },
-    ],
     rulesText:
-      "When an encounter with a rezzed piece of ice on this data fort begins, you may pay 1 credit and trash Integrity Anchor as costs: Until the end of that encounter, ignore all reductions to that ice's strength caused by Runner cards, including existing reductions and any new reductions.",
+      "When you install Calibration Station, choose Wall, Sentry, or Code Gate. If installed facedown, keep the choice secret; reveal it when the station is rezzed. The choice remains fixed for that entire installation. While Calibration Station is active, reduce the credit cost each time you rez ice you control of the chosen type on this fort by 2, to a minimum of 0. Discounts from multiple Calibration Stations are cumulative.",
     localizations: {
       de: {
-        title: "Integritätsanker",
+        title: "Kalibrierstation",
         rulesText:
-          "Wenn eine Begegnung mit einem gerezzten ICE auf diesem Datenfort beginnt, darfst du 1 Credit bezahlen und Integritätsanker als Kosten trashen: Ignoriere bis zum Ende dieser Begegnung alle durch Runnerkarten verursachten Stärkesenkungen dieses ICE, einschließlich bereits geltender und neu hinzukommender Senkungen.",
-        capabilityText: [
-          {
-            capabilityKey: capabilityKey("protect_encounter_ice_strength"),
-            actionLabel:
-              "Integritätsanker: Ignoriere Runner-Stärkesenkungen für diese Begegnung",
-          },
-        ],
+          "Wenn du Kalibrierstation installierst, wähle Wall, Sentry oder Code Gate. Bei verdeckter Installation bleibt die Wahl geheim; beim Rezzen der Station wird sie offengelegt. Die Wahl bleibt für die gesamte Installation fest. Solange Kalibrierstation aktiv ist, sind die Creditkosten jedes Rezzens eigener ICE der gewählten Sorte auf diesem Fort um 2 reduziert, können jedoch nicht unter null sinken. Rabatte mehrerer Kalibrierstationen addieren sich.",
       },
     },
   },
   rules: {
     schemaVersion: "card-rules-v1",
     references: [
-      {
-        source: "card_text",
-        reference: "card:mw-c24",
-      },
+      { source: "card_text", reference: "card:mw-c24" },
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-c24:f12f51cdda9e88051995ce9c58eecf8c32bb94943d2c74fc51a908fd2a7e3ede",
-      },
-      {
-        source: "project_ruling",
-        reference: "studio-revision:d3c22f4f-52a3-4a18-9ad4-008b5a22f76f",
+          "studio:card:mw-c24:d40ea8c71f975928cfd0892db5c18071eedce1eb7a1c3fcf1858b19ab5f61757",
       },
     ],
   },
@@ -60,61 +40,40 @@ export const cardSpec = {
         installCost: null,
         memoryCost: null,
         rezCost: 2,
-        trashCost: 2,
+        trashCost: 3,
         advancementRequirement: null,
         agendaPoints: null,
       },
       playCost: null,
-      strength: {
-        kind: "not_applicable",
-      },
+      strength: { kind: "not_applicable" },
     },
-    unique: {
-      kind: "unique_by_title",
-      controller: "corp",
+    installTargetBinding: {
+      capabilityKey: capabilityKey("choose_install_ice_subtype"),
+      addressability: ["plan", "choice", "quote", "debug"],
+      kind: "choose_ice_subtype_on_install",
+      stores: "selectedSubtype",
+      choices: ["wall", "sentry", "code_gate"],
+      visibility: "hidden_info_barrier",
     },
-    abilities: [
+    modifiers: [
       {
-        capabilityKey: capabilityKey("protect_encounter_ice_strength"),
-        addressability: ["plan", "action", "quote", "debug"],
-        kind: "activated",
-        timing: "corp_encounter",
-        condition: {
-          kind: "current_encounter_start_for_source",
+        kind: "rez_cost",
+        operation: "reduce",
+        amount: 2,
+        activeWhile: "rezzed",
+        sourceZone: "corp_root",
+        visibility: "public",
+        appliesTo: {
+          cardType: "ice",
+          selectedSubtypeAsSource: true,
+          sameServerAsSource: true,
         },
-        costs: [
-          {
-            kind: "credit",
-            amount: 1,
-          },
-          {
-            kind: "trash_source",
-            amount: 1,
-          },
-        ],
-        effects: [
-          {
-            kind: "ignore_runner_ice_strength_reductions",
-            target: "encountered_ice_on_source_fort",
-            expires: "encounter_end",
-            visibility: "public",
-          },
-        ],
       },
     ],
   },
   planningAnnotations: {
     schemaVersion: "card-planning-annotations-v1",
-    card: [
-      {
-        kind: "plan_role",
-        role: "protect_hq",
-      },
-      {
-        kind: "plan_role",
-        role: "protect_rnd",
-      },
-    ],
+    card: [{ kind: "plan_role", role: "remote_upgrade_modifier" }],
     capabilities: [],
   },
   printings: [
@@ -126,8 +85,5 @@ export const cardSpec = {
       rarity: "rare",
     },
   ],
-  publication: {
-    schemaVersion: "card-publication-v1",
-    status: "active",
-  },
+  publication: { schemaVersion: "card-publication-v1", status: "active" },
 } satisfies CardSpec;

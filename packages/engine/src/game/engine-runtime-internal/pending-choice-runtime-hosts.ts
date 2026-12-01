@@ -5,7 +5,12 @@ import {
   type CorpHandArchiveResumeHost,
 } from "../hidden-zone/corp-hand-archive";
 import { completeCurrentBreachAccess } from "../access/access-breach-lifecycle";
-import { resolveCorpArchivesRootRezChoice } from "../install/corp-archives-root-install";
+import {
+  resolveCorpArchivesRootRezChoice,
+  openCorpArchivesRootRezChoice,
+} from "../install/corp-archives-root-install";
+import { resolveCorpInstallSubtypeChoice } from "../install/corp-install-subtype";
+import { resumeHqInstallRezAfterSubtype } from "../corp/scored-agenda/hq-to-new-remote-install-rez-sequence";
 import { resolveCorpRootRezEffect } from "../run/run-rez-window";
 import type {
   CardInstanceId,
@@ -873,6 +878,24 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
+        resolveInstallSubtypeChoice: (state, legalAction, playerAction) => {
+          const continuation = resolveCorpInstallSubtypeChoice(
+            state,
+            legalAction,
+            playerAction,
+          );
+          if (continuation.after === "hq_install_rez") {
+            resumeHqInstallRezAfterSubtype(
+              deps.corpInstallRezSequenceHandlerHost(
+                state,
+                legalAction,
+                playerAction,
+              ),
+            );
+          } else if (continuation.archivesRez) {
+            openCorpArchivesRootRezChoice(state, continuation.archivesRez);
+          }
+        },
         resolveIceRezPaymentChoice: (state, legalAction, playerAction) => {
           resolveCorpIceRezPaymentChoice(
             state,

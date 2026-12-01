@@ -198,78 +198,139 @@ export function installCorpRootFromFaceupArchives(
       .find((server) => server.id === installedServerId)
       ?.root.includes(target.instanceId)
   ) {
-    const state = host.state;
-    if (state.pendingChoice)
-      throw new Error(
-        "ARCHIVES_INSTALL_NESTED_CHOICE: Der Installationspfad ist bereits unterbrochen.",
-      );
-    const rezQuote = quoteCorpRootRezCost(state, target.instanceId);
-    const creditOutcome = installedRootRezCreditOutcomeFacts(
-      state,
-      target.instanceId,
-      rezQuote.finalCredits,
-    );
-    state.pendingChoice = {
-      choiceId: `corp.archives_root_rez:${action.actionId}:${state.stateVersion + 1}`,
-      source: "corp.archives_root_install_rez",
-      presentationKey: "corp_archives_root_rez",
-      side: "corp",
-      kind: "select_option",
+    const continuation: Extract<
+      import("@netgrid/shared").ChoiceContinuation,
+      { family: "corp_archives_root_install_rez" }
+    > = {
+      family: "corp_archives_root_install_rez",
+      originActionId: action.actionId,
       sourceCardInstanceId: quote.sourceCardInstanceId,
-      sourceCardDefinitionId: definitionFor(state, quote.sourceCardInstanceId)
-        .id,
-      continuation: {
-        family: "corp_archives_root_install_rez",
-        originActionId: action.actionId,
-        sourceCardInstanceId: quote.sourceCardInstanceId,
-        sourceCardDefinitionId: definitionFor(state, quote.sourceCardInstanceId)
-          .id,
-        sourceCapabilityKey: quote.sourceCapabilityKey,
-        targetCardInstanceId: target.instanceId,
-        targetCardDefinitionId: target.definitionId,
-        targetServerId: target.zone.serverId,
-        createdAtStateVersion: state.stateVersion + 1,
-      },
-      prompt: "Die gerade installierte Karte zu normalen Kosten rezzen?",
-      minSelections: 1,
-      maxSelections: 1,
-      stateVersion: state.stateVersion + 1,
-      visibility: "private_to_side",
-      options: [
-        ...(rezQuote.canPay
-          ? [
-              {
-                id: "rez",
-                label: "Zu normalen Kosten rezzen",
-                value: "rez",
-                metadata: {
-                  cardTitle: definitionFor(state, target.instanceId).title,
-                  creditCost: rezQuote.finalCredits,
-                  targetCardInstanceId: target.instanceId,
-                  targetServerId: target.zone.serverId,
-                },
-                corpArchivesRootRezQuote: {
-                  targetCardId: target.instanceId,
-                  targetDefinitionId: target.definitionId,
-                  targetServerId: target.zone.serverId,
-                  expiresAtStateVersion: state.stateVersion + 1,
-                  regularCreditsAvailable: state.corp.credits,
-                  costs: structuredClone(rezQuote.costs),
-                  costPayload: { ...rezQuote.publicPayload },
-                  ...(creditOutcome ? { creditOutcome } : {}),
-                },
-              },
-            ]
-          : []),
-        { id: "decline", label: "Ungerezzt lassen", value: "decline" },
-      ],
+      sourceCardDefinitionId: definitionFor(
+        host.state,
+        quote.sourceCardInstanceId,
+      ).id,
+      sourceCapabilityKey: quote.sourceCapabilityKey,
+      targetCardInstanceId: target.instanceId,
+      targetCardDefinitionId: target.definitionId,
+      targetServerId: target.zone.serverId,
+      createdAtStateVersion: host.state.stateVersion + 1,
     };
+    if (
+      host.state.pendingChoice?.continuation?.family === "corp_install_subtype"
+    ) {
+      host.state.pendingChoice.continuation.archivesRez = continuation;
+    } else {
+      openCorpArchivesRootRezChoice(host.state, continuation);
+    }
   }
   return {
     publicPayload: {
       archivesRootInstalled: true,
       installCreditsPaid: quote.normalInstallCredits,
     },
+  };
+}
+
+/** A private mandatory install selection preserves the exact original paid
+ * installation, rather than pretending to be a second activated ability. */
+export function archivesRootRezOriginMatches(
+  state: GameState,
+  action: LegalAction,
+  continuation: Extract<
+    import("@netgrid/shared").ChoiceContinuation,
+    { family: "corp_archives_root_install_rez" }
+  >,
+): boolean {
+  const installation =
+    action.type === "resolve_choice" &&
+    action.payload?.hiddenZoneAction === "private_choice" &&
+    action.payload.choiceId ===
+      `corp_install_subtype:${continuation.targetCardInstanceId}:${action.expiresAtStateVersion}`
+      ? (state.eventLog.at(-1)?.privatePayload?.corp?.legalAction as
+          | LegalAction
+          | undefined)
+      : action;
+  return (
+    !!installation &&
+    installation.actionId === continuation.originActionId &&
+    installation.type === "activated_card_ability" &&
+    installation.side === "corp" &&
+    installation.source === continuation.sourceCardInstanceId &&
+    installation.payload?.targetCardId === continuation.targetCardInstanceId &&
+    installation.payload.cardImplementationAbilityKey ===
+      continuation.sourceCapabilityKey
+  );
+}
+
+/** Requote the optional rez after all mandatory install selections have finished. */
+export function openCorpArchivesRootRezChoice(
+  state: GameState,
+  continuation: Extract<
+    import("@netgrid/shared").ChoiceContinuation,
+    { family: "corp_archives_root_install_rez" }
+  >,
+): void {
+  if (state.pendingChoice) throw Error("ARCHIVES_INSTALL_NESTED_CHOICE");
+  const target = state.cardInstances[continuation.targetCardInstanceId];
+  if (
+    !target ||
+    target.definitionId !== continuation.targetCardDefinitionId ||
+    target.zone.side !== "corp" ||
+    target.zone.zone !== "serverRoot" ||
+    target.zone.serverId !== continuation.targetServerId
+  )
+    throw Error("ARCHIVES_INSTALL_REZ_TARGET_DRIFT");
+  const rezQuote = quoteCorpRootRezCost(state, target.instanceId);
+  const creditOutcome = installedRootRezCreditOutcomeFacts(
+    state,
+    target.instanceId,
+    rezQuote.finalCredits,
+  );
+  state.pendingChoice = {
+    choiceId: `corp.archives_root_rez:${continuation.originActionId}:${state.stateVersion + 1}`,
+    source: "corp.archives_root_install_rez",
+    presentationKey: "corp_archives_root_rez",
+    side: "corp",
+    kind: "select_option",
+    sourceCardInstanceId: continuation.sourceCardInstanceId,
+    sourceCardDefinitionId: continuation.sourceCardDefinitionId,
+    continuation: {
+      ...continuation,
+      createdAtStateVersion: state.stateVersion + 1,
+    },
+    prompt: "Die gerade installierte Karte zu normalen Kosten rezzen?",
+    minSelections: 1,
+    maxSelections: 1,
+    stateVersion: state.stateVersion + 1,
+    visibility: "private_to_side",
+    options: [
+      ...(rezQuote.canPay
+        ? [
+            {
+              id: "rez",
+              label: "Zu normalen Kosten rezzen",
+              value: "rez",
+              metadata: {
+                cardTitle: definitionFor(state, target.instanceId).title,
+                creditCost: rezQuote.finalCredits,
+                targetCardInstanceId: target.instanceId,
+                targetServerId: target.zone.serverId,
+              },
+              corpArchivesRootRezQuote: {
+                targetCardId: target.instanceId,
+                targetDefinitionId: target.definitionId,
+                targetServerId: target.zone.serverId,
+                expiresAtStateVersion: state.stateVersion + 1,
+                regularCreditsAvailable: state.corp.credits,
+                costs: structuredClone(rezQuote.costs),
+                costPayload: { ...rezQuote.publicPayload },
+                ...(creditOutcome ? { creditOutcome } : {}),
+              },
+            },
+          ]
+        : []),
+      { id: "decline", label: "Ungerezzt lassen", value: "decline" },
+    ],
   };
 }
 

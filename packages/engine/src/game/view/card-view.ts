@@ -297,7 +297,12 @@ function visibleKnownCardWithReferenceViewer(
           ),
         }
       : {}),
-    ...(instance.selectedSubtype
+    ...(instance.selectedSubtype &&
+    (referenceViewer === "own" ||
+      referenceViewer === instance.controller ||
+      cardImplementationForDefinitionId(definition.id)?.installTargetBinding
+        ?.kind !== "choose_ice_subtype_on_install" ||
+      instance.selectedSubtypeRevealed)
       ? {
           selectedSubtype: instance.selectedSubtype,
           selectedSubtypeLabel: icebreakerSubtypeLabel(

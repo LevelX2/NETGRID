@@ -799,7 +799,7 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [670, "trash_faceup_program"],
   [671, "derez_other_fort_ice_for_discount"],
   [671, "gain_two_credits"],
-  [672, "protect_encounter_ice_strength"],
+  null,
   [673, "flanking_run"],
   [683, "abilities_activated_corp_main_corp_rd_top_reorder_then_draw"],
   [684, "purge_location_or_draw_bottom"],
@@ -808,4 +808,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [687, "successful_run_passed_ice_add_corp_virus"],
   [624, "remove_local_ice_strain"],
   [652, "move_rezzed_other_fort_ice_at_run_start"],
+  [672, "choose_install_ice_subtype"],
 ];

@@ -1,3 +1,4 @@
+import "./strength-protection.test-support";
 import { describe, it, expect } from "vitest";
 import {
   getLegalActions,

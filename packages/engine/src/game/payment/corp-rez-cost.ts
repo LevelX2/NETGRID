@@ -1,3 +1,5 @@
+import { requireCorpInstallSubtype } from "../install/corp-install-subtype";
+import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
   corpVirusRezCosts,
@@ -73,7 +75,19 @@ export type CorpRezCostOptions = {
   projectedServerId?: Exclude<ServerId, "new_remote">;
   operationCreditReductionSourceCardId?: CardInstanceId;
   additionalCreditCost?: number;
+  selectedIceSubtypes?: readonly string[];
 };
+
+/** Only a bound alternate-subtype offer supplies the prospective rez type. */
+export function iceRezSubtypeOptionsForAction(
+  action: LegalAction,
+): Pick<CorpRezCostOptions, "selectedIceSubtypes"> {
+  if (action.payload?.variableRezKind !== "alternate_subtype") return {};
+  const raw = action.payload.selectedSubtypesAfterRez;
+  if (typeof raw !== "string" || !raw.length)
+    throw Error("ice_rez_subtype_variant_missing");
+  return { selectedIceSubtypes: raw.split(",") };
+}
 
 /** Printed on-play reduction, read from the real source, never from a command amount. */
 export function operationIceRezCreditReduction(
@@ -406,6 +420,26 @@ function projectExactCorpRezCost(
   const variableRez = cardImplementationForDefinitionId(
     definition.id,
   )?.variableRez;
+  // This projection contract has one common base for both type variants.
+  // Actual variant actions remain fully quoted; unequal bases cannot certify it.
+  if (
+    variableRez?.kind === "alternate_subtype" &&
+    quoteCorpRezCost(originalState, cardId, {
+      projectedServerId,
+      selectedIceSubtypes: variableRez.baseSubtypes,
+    }).finalCredits !==
+      quoteCorpRezCost(originalState, cardId, {
+        projectedServerId,
+        selectedIceSubtypes: variableRez.alternateSubtypes,
+      }).finalCredits
+  )
+    return incompleteCorpRezCostProjection(
+      originalState,
+      context,
+      cardId,
+      targetServerId,
+      projectedServerId,
+    );
   const variableParameter = variableRez
     ? projectVariableCorpRezParameter(variableRez, quote.finalCredits)
     : undefined;
@@ -1074,6 +1108,7 @@ function corpRezCostModifierAppliesToIce(
   iceId: CardInstanceId,
   iceDefinition: CardDefinition,
   projectedServerId?: Exclude<ServerId, "new_remote">,
+  selectedIceSubtypes?: readonly string[],
 ): boolean {
   if (
     modifier.operation !== "reduce" ||
@@ -1081,9 +1116,27 @@ function corpRezCostModifierAppliesToIce(
   )
     return false;
   if (
-    !cardDefinitionMatchesModifierAppliesTo(iceDefinition, modifier.appliesTo)
+    !cardDefinitionMatchesModifierAppliesTo(
+      selectedIceSubtypes
+        ? { ...iceDefinition, subtypes: [...selectedIceSubtypes] }
+        : iceDefinition,
+      modifier.appliesTo,
+    )
   )
     return false;
+  if (modifier.appliesTo.selectedSubtypeAsSource) {
+    const selectedSubtype = requireCorpInstallSubtype(
+      state,
+      sourceCardInstanceId,
+    );
+    if (
+      !(
+        selectedIceSubtypes ??
+        effectiveSubtypesForCard(state, iceId, iceDefinition)
+      ).includes(selectedSubtype)
+    )
+      return false;
+  }
   if (projectedServerId && modifier.appliesTo.sameServerAsSource)
     return (
       corpServerIdForInstalledCard(state, sourceCardInstanceId) ===
@@ -1109,6 +1162,7 @@ function activeCorpRezCostModifiersForIce(
   iceId: CardInstanceId,
   iceDefinition: CardDefinition,
   projectedServerId?: Exclude<ServerId, "new_remote">,
+  selectedIceSubtypes?: readonly string[],
 ): ActiveCorpRezCostModifier[] {
   const matches: ActiveCorpRezCostModifier[] = [];
   for (const match of activeCardImplementationModifiersForCorpRoot(
@@ -1123,6 +1177,7 @@ function activeCorpRezCostModifiersForIce(
         iceId,
         iceDefinition,
         projectedServerId,
+        selectedIceSubtypes,
       )
     )
       continue;
@@ -1488,6 +1543,7 @@ export function quoteCorpRezCost(
           iceId,
           definition,
           options.projectedServerId,
+          options.selectedIceSubtypes,
         )
       : [];
   const selfModifierMatches =
@@ -2029,6 +2085,7 @@ export function assertCorpRezCostQuoteValid(
         }
       : {}),
     ...(discountedRezSourceCardId ? { discountedRezSourceCardId } : {}),
+    ...iceRezSubtypeOptionsForAction(legalAction),
     ...(operationRezEffect && typeof operationSourceId === "string"
       ? { operationCreditReductionSourceCardId: operationSourceId }
       : {}),

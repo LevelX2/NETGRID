@@ -368,6 +368,27 @@ function advanceHqInstallRezSequence(
     installedIds.push(cardId);
     sequenceState.nextCardIndex += 1;
 
+    if (
+      host.state.pendingChoice?.continuation?.family === "corp_install_subtype"
+    ) {
+      host.state.pendingChoice.continuation.after = "hq_install_rez";
+      return {
+        handled: true,
+        stateChanged: true,
+        installedCardIds: installedIds,
+        rezzedCardIds: immediatelyRezzedIds,
+        resolvedPayload: applySequencePayloadPatch(host.legalAction, {
+          ...primitivePayload,
+          ...hiddenZoneChoicePayload("hq_to_new_remote_install_sequence"),
+          ...hqInstallRezSequencePayload(
+            host,
+            sequenceState,
+            HQ_INSTALL_REZ_STEPS.installNextCard,
+            { corpCreditsSpent },
+          ),
+        }),
+      };
+    }
     if (isHqToNewRemoteInstallRezRezCandidate(host, cardId, server.id)) {
       const rezChoice = hqInstallRezChoice(host, sequenceState, cardId);
       host.state.pendingChoice = rezChoice;
@@ -435,6 +456,32 @@ function revalidateNextHqInstall(
       "Diese Root-Karte kann nicht in das Data Fort installiert werden.",
     );
   return { cardId, definition, destination: "root" };
+}
+
+/** Resume the same sequence only after its installed card's mandatory private choice. */
+export function resumeHqInstallRezAfterSubtype(
+  host: CorpInstallRezSequenceHandlerHost,
+): void {
+  if (host.state.pendingChoice)
+    throw Error("hq_install_subtype_resume_choice_already_open");
+  const sequence = requireHqInstallRezSequence(host);
+  const cardId = sequence.selectedCardIds[sequence.nextCardIndex - 1];
+  if (
+    !cardId ||
+    !isHqToNewRemoteInstallRezRezCandidate(host, cardId, sequence.serverId)
+  )
+    throw Error("hq_install_subtype_resume_target_invalid");
+  const choice = hqInstallRezChoice(host, sequence, cardId);
+  host.state.pendingChoice = choice;
+  sequence.optionalRezContinuationProjection = {
+    cardId,
+    sequencePosition: sequence.nextCardIndex,
+    stateVersion: choice.stateVersion,
+    ...host.callbacks.projectMandatoryHqInstallContinuationAfterOptionalRez(
+      cardId,
+      choice.stateVersion,
+    ),
+  };
 }
 
 function hqInstallRezChoice(

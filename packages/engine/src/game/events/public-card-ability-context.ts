@@ -5,6 +5,15 @@ export function applyPublicCardAbilityContext(
   context: Record<string, unknown>,
 ): void {
   if (
+    legalAction.payload?.revealedInstallSubtype === true &&
+    typeof legalAction.payload.selectedSubtype === "string" &&
+    typeof legalAction.payload.selectedSubtypeCardInstanceId === "string"
+  ) {
+    context.selectedSubtype = legalAction.payload.selectedSubtype;
+    context.selectedSubtypeCardInstanceId =
+      legalAction.payload.selectedSubtypeCardInstanceId;
+  }
+  if (
     legalAction.payload?.cardImplementationEffectKind ===
     "return_installed_program_then_install_grip_program"
   ) {

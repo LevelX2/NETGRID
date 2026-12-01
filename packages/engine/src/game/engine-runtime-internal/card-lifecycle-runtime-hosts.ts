@@ -1,3 +1,4 @@
+import { startCorpInstallSubtypeChoice } from "../install/corp-install-subtype";
 import { isPaidRunnerProgramSwapInstall } from "../install/runner-program-swap-state";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
@@ -278,7 +279,7 @@ export function createCardLifecycleRuntimeHosts(
         rollDeterministicDie: (purpose) => rollDeterministicDie(state, purpose),
       },
       lifecycle: {
-        executeOnInstall: (legalAction, definition, cardId) =>
+        executeOnInstall: (legalAction, definition, cardId) => {
           executeCardImplementationLifecycleEffects(
             deps.cardImplementationRuntimeDeps,
             state,
@@ -286,7 +287,9 @@ export function createCardLifecycleRuntimeHosts(
             definition,
             cardId,
             "on_install",
-          ),
+          );
+          startCorpInstallSubtypeChoice(state, cardId, legalAction);
+        },
       },
     };
   }

@@ -13,6 +13,7 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "install_defense_support" ||
           signal.phase === "fund_rez_reserve" ||
           signal.phase === "resolve_install_targets" ||
+          signal.phase === "resolve_install_subtype" ||
           signal.phase === "resolve_archives_root_rez" ||
           signal.phase === "resolve_run_redirect" ||
           signal.phase === "resolve_rez_or_trash" ||
@@ -91,15 +92,15 @@ export function genericDefenseFundingRequirement(
     if (typeof gap !== "number" || !Number.isSafeInteger(gap) || gap <= 0) {
       return undefined;
     }
-    const targetCredits = currentCredits === undefined
-      ? undefined
-      : currentCredits + gap;
+    const targetCredits =
+      currentCredits === undefined ? undefined : currentCredits + gap;
     if (
       currentCredits !== undefined &&
       (!Number.isSafeInteger(currentCredits) ||
         currentCredits < 0 ||
         !Number.isSafeInteger(targetCredits))
-    ) return undefined;
+    )
+      return undefined;
     return {
       gap,
       ...(targetCredits !== undefined ? { targetCredits } : {}),
@@ -150,7 +151,8 @@ export function genericDefenseFundingRequirementIsCurrent(
     expected.gap !== requirement.gap ||
     expected.targetCredits !== requirement.targetCredits ||
     expected.iceInstanceId !== requirement.iceInstanceId
-  ) return false;
+  )
+    return false;
   if (signal.phase === "install_ice") {
     return signal.installRoute?.projection.targetServerId === signal.serverId;
   }
