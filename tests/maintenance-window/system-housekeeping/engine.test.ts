@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import {
   applyAction,
+  buildMatchPlayerOffer,
   getLegalActions,
   getPlayerView,
   hashState,
@@ -17,6 +18,33 @@ import {
   operation,
   trimRd,
 } from "./fixture";
+
+it("offers actor-private draw and ICE-location presentation without revealing unrezzed ICE in events", () => {
+  const f = fixture();
+  f.state.cardInstances[f.ice]!.faceup = false;
+  f.state.cardInstances[f.ice]!.rezzed = false;
+  const before = structuredClone(f.state);
+  const iceIndex = before.corp.servers.find(s => s.id === "hq")!.ice.indexOf(f.ice);
+  const runner = getPlayerView(before, "runner");
+  expect(runner.servers.find(s => s.id === "hq")!.ice[iceIndex]!.known).toBe(false);
+  const view = buildMatchPlayerOffer(getPlayerView(before, "corp"));
+  const actions = view.legalActions.filter(a => a.source === f.source);
+  const draw = actions.find(a => a.payload?.virusHandMode === "draw_bottom")!;
+  const purge = actions.find(a => a.payload?.targetCardId === f.ice)!;
+  expect(draw.payload?.virusHandPresentationDrawCount).toBe(3);
+  expect(purge.payload).toMatchObject({
+    virusHandPresentationDrawCount: 1,
+    virusHandPresentationTargetServerId: "hq",
+    virusHandPresentationTargetCardDefinitionId: 658,
+    virusHandPresentationTargetIcePosition: iceIndex + 1,
+  });
+  const state = apply(before, operation(before, f.source, "purge_location", f.ice));
+  const publicEvents = JSON.stringify(getPlayerView(state, "runner").publicEvents.slice(before.eventLog.length));
+  expect(publicEvents).not.toContain("virusHandPresentation");
+  expect(publicEvents).not.toContain(purge.payload!.virusHandPresentationTargetCardTitle);
+  expect(getPlayerView(state, "runner").servers.find(s => s.id === "hq")!.ice[iceIndex]!.known).toBe(false);
+  assertReplay(before, state);
+});
 
 it.each(["corp", "ice", "server", "empty"] as const)(
   "purges only the chosen %s location, replaces the operation, and bypasses action-forfeit preservation",

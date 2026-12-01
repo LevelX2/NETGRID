@@ -10644,8 +10644,11 @@ section[data-testid="legal-actions"].cueHighlight {
   border: 0;
   background: transparent;
   filter: drop-shadow(0 10px 16px rgb(0 0 0 / 0.34));
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
   transform-origin: top left;
   animation: cardActionPlateBelow 150ms cubic-bezier(0.2, 0.85, 0.24, 1);
 }
@@ -10653,6 +10656,30 @@ section[data-testid="legal-actions"].cueHighlight {
 .cardActionList {
   display: grid;
   gap: 5px;
+}
+
+.cardActionsPopover .cardActionButton[data-tooltip]::before,
+.cardActionsPopover .cardActionButton[data-tooltip]::after {
+  display: none;
+}
+
+.cardActionTooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--runner), white 16%);
+  border-radius: 8px;
+  background: var(--tooltip-bg);
+  color: var(--text);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.46);
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.38;
+  text-align: left;
+  white-space: normal;
+  overflow: auto;
+  pointer-events: none;
 }
 
 .cardActionsPopover.above {

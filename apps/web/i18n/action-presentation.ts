@@ -52,6 +52,15 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionInstallNormal: "Install normally",
   actionInstallWithProgramTrash: "Install with program replacement",
   actionPlay: "Play",
+  actionVirusHandDraw: "Draw {count} {cards}",
+  actionVirusHandDrawDetails:
+    "Draw {count} {cards}. Then choose 1 card from your entire HQ and put it facedown on the bottom of R&D.",
+  actionVirusHandPurge: "Purge: {target}",
+  actionVirusHandPurgeDetails:
+    "Remove all Virus counters from this location: {target}. Then draw {count} {cards}. Other counters and virus programs remain.",
+  actionVirusHandCorpTarget: "Corp",
+  actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
+  actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Advance",
   actionScore: "Score",
   actionRez: "Rez",
@@ -443,6 +452,15 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallNormal: "Normal installieren",
   actionInstallWithProgramTrash: "Mit Programmtrash installieren",
   actionPlay: "Spielen",
+  actionVirusHandDraw: "Ziehe {count} {cards}",
+  actionVirusHandDrawDetails:
+    "Ziehe {count} {cards}. Wähle danach 1 Karte aus deinem gesamten HQ und lege sie verdeckt ganz unter R&D.",
+  actionVirusHandPurge: "Bereinigen: {target}",
+  actionVirusHandPurgeDetails:
+    "Entferne alle Virusmarker an dieser Stelle: {target}. Ziehe anschließend {count} {cards}. Andere Marker und Virusprogramme bleiben bestehen.",
+  actionVirusHandCorpTarget: "Korp",
+  actionVirusHandIceTarget: "{card} · {server}, ICE {position}",
+  actionVirusHandIceTargetShort: "{server} · ICE {position}",
   actionAdvance: "Ausbauen",
   actionScore: "Scoren",
   actionRez: "Rezzen",
@@ -834,6 +852,15 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionInstallNormal: "Installer normalement",
   actionInstallWithProgramTrash: "Effacer des programmes et installer",
   actionPlay: "Jouer",
+  actionVirusHandDraw: "Piocher {count} {cards}",
+  actionVirusHandDrawDetails:
+    "Piochez {count} {cards}. Choisissez ensuite 1 carte dans l’ensemble de votre QG et placez-la face cachée tout en dessous de R&D.",
+  actionVirusHandPurge: "Purger : {target}",
+  actionVirusHandPurgeDetails:
+    "Retirez tous les pions Virus de cet emplacement : {target}. Piochez ensuite {count} {cards}. Les autres pions et les programmes Virus restent en place.",
+  actionVirusHandCorpTarget: "Corpo",
+  actionVirusHandIceTarget: "{card} · {server}, glace {position}",
+  actionVirusHandIceTargetShort: "{server} · glace {position}",
   actionAdvance: "Avancer",
   actionScore: "Valider",
   actionRez: "Activer",
