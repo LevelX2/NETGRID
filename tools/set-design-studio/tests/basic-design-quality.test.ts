@@ -474,6 +474,16 @@ test("Zu langer Drucktext erhält eine unabhängige Redaktion ohne Verlust der G
     layout.task.attemptToken!,
     new Error("Regeltext zu lang"),
   );
+  command(store, "retry", {
+    taskId: layout.task.id,
+    leadReason: "Vorheriger Layoutversuch wurde ausdrücklich wiederholt.",
+  });
+  const secondLayout = claim(store);
+  store.fail(
+    secondLayout.task.id,
+    secondLayout.task.attemptToken!,
+    new Error("Regeltext weiterhin zu lang"),
+  );
   assert.throws(
     () =>
       command(store, "revise_basic_design_card_text", {

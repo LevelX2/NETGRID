@@ -1237,6 +1237,8 @@ export class StudioStore {
       layout.error = null;
       layout.result = null;
       layout.sessionId = null;
+      delete layout.leadRetry;
+      delete layout.submissionBlock;
       layout.dependsOn.push(review.id);
       layout.sourceRevision = state.sourceRevision;
       layout.roleRevision = state.roles.find(
