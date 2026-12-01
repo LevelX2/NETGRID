@@ -197,6 +197,15 @@ Erhalte [4 Credit-Symbol].
 
 Das Credit-Symbol ist ein projektspezifisches generisches UI-Symbol. Es darf kein offizielles NETGRID-Symbol, kein offizielles Asset und kein Teil eines offiziellen Card Frames sein.
 
+### Upgrade-Typzeile und Textfenster
+
+Die Typzeile „Upgrade“ ist ein hervorgehobenes Orientierungselement. Bei
+ausreichender Breite wird sie mit 44 Pixeln größer als der Fließtext gesetzt.
+Der gemeinsame Satz misst längere Typzeilen weiterhin vollständig.
+Kurze Regeln verwenden das normale Bildfenster; längere Upgrade-Regeln erhalten
+nur den gemessenen zusätzlichen Textplatz. Die Seitenmodule bleiben außerhalb
+der Lesefläche. Credit-Symbole bleiben schwarz mit weißer Zahl.
+
 ### Zeilenumbrüche
 
 Der Formatter erzeugt verbindliche Zeilenumbrüche:

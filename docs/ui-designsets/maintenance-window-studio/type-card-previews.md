@@ -131,6 +131,31 @@ Diese langen Texte sind eine konkrete offene Entwurfsaufgabe. Die Proben
 machen sie sichtbar. Eine fachlich gleiche kürzere DE-/EN-Regelfassung muss
 im kanonischen Kartenentwurf entstehen; der Renderer entscheidet das nicht.
 
+### Upgrade-Rahmen und Kalibrierstation
+
+Die vier normalen Upgrades Lastregler, Sicherheitszone, Stellwerk und
+Kalibrierstation verwenden einen eigenen silbernen Geräte-Rahmen mit
+angefasten Seitenmodulen, eingelassenen Schrauben, Schalterkassette,
+Lüftungsschlitzen und Kontaktblock. Die privaten Originalfassungen von
+Olivia Salazar und Red Herrings dienten nur als Formreferenz; sämtliche neuen
+Rahmenformen sind eigene Vektoren.
+
+Die Typzeile „Upgrade“ verwendet bei ausreichender Breite 44 Pixel und steht
+über dem Fließtext. Credit-Symbole sind mattschwarz mit weißer zentrierter Zahl.
+Kalibrierstations kurzer DE-/EN-Text aus dem aktuellen CardSpec wählt die Sorte
+bei jedem Rez. Er passt bei 36 Pixeln in das normale Bild-/Textverhältnis;
+das Bildfenster ist wieder 676 × 528 Pixel groß. Längere Upgrade-Texte erhalten
+nur den durch tatsächliche Satzmessung erforderlichen zusätzlichen Platz.
+Vollständiger Text und die bestehende Mindestschriftgröße bleiben verpflichtend.
+
+Die acht normalen DE-/EN-Bilder sind im gemeinsamen
+`data/card-assets/maintenance-window/cards.images.json` gebunden. Die
+Illustrationsherkunft bleibt an die jeweiligen Studio-Revisionen gebunden;
+spätere Regelkorrekturen stammen aus dem kanonischen CardSpec. Die Sichtprüfung
+umfasst den kurzen Kalibrierstations-Text, die größere Typzeile, Seitenmodule,
+Credit-Münzen und Trashfeld sowie beide langen Lastregler-Fassungen.
+Die Untertypenentscheidung steht im normalen Setvertrag.
+
 ## Erzeugung und Studioanzeige
 
 Im Checkout mit installiertem Workspace und vorhandenem Chromium:
