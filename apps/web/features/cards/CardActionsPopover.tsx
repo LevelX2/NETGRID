@@ -1,9 +1,20 @@
-import { useLayoutEffect, useRef, type RefObject } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import {
   CARD_ACTION_MENU_MARGIN,
+  CARD_ACTION_MENU_MAX_VISIBLE_ACTIONS,
   cardActionMenuVerticalPosition,
+  cardActionTooltipPosition,
 } from "../../app/card-action-menu-ui";
+import { cardActionModePresentation } from "../../app/action-board-ui";
 import type { LegalAction } from "../../lib/presented-player-view";
+import { useLocale } from "use-intl/react";
+import { useCardDisplayPresentations } from "./card-display-settings";
 
 import { OverflowAwareActionButton } from "../actions/ActionControls";
 
@@ -22,6 +33,41 @@ export function CardActionsPopover({
 }) {
   const menuRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const tooltipRef = useRef<HTMLDivElement>(null);
+  const tooltipId = useId();
+  const [tooltip, setTooltip] = useState<{
+    actionId: LegalAction["actionId"];
+    anchor: HTMLButtonElement;
+    text: string;
+  } | null>(null);
+  const locale = useLocale();
+  const presentations = useCardDisplayPresentations();
+  const showTooltip = (action: LegalAction, anchor: HTMLButtonElement) => {
+    const text = anchor.dataset.tooltip;
+    if (text) setTooltip({ actionId: action.actionId, anchor, text });
+  };
+  useLayoutEffect(() => {
+    const element = tooltipRef.current;
+    if (!element || !tooltip) return;
+    const viewport = window.visualViewport;
+    const bounds = {
+      left: viewport?.offsetLeft ?? 0,
+      top: viewport?.offsetTop ?? 0,
+      width: viewport?.width ?? document.documentElement.clientWidth,
+      height: viewport?.height ?? document.documentElement.clientHeight,
+    };
+    element.style.width = `${Math.max(0, Math.min(360, bounds.width - 16))}px`;
+    element.style.maxHeight = `${Math.max(0, bounds.height - 16)}px`;
+    element.showPopover();
+    const position = cardActionTooltipPosition(
+      tooltip.anchor.getBoundingClientRect(),
+      element.getBoundingClientRect(),
+      bounds,
+    );
+    element.style.left = `${position.left}px`;
+    element.style.top = `${position.top}px`;
+    return () => element.hidePopover();
+  }, [tooltip]);
   useLayoutEffect(() => {
     const menu = menuRef.current;
     const list = listRef.current;
@@ -30,7 +76,10 @@ export function CardActionsPopover({
     menu.showPopover();
     const viewport = window.visualViewport;
     let rect = card.getBoundingClientRect();
-    const update = () => positionCardActionMenu(rect, menu, list, viewport);
+    const update = () => {
+      setTooltip(null);
+      positionCardActionMenu(rect, menu, list, viewport);
+    };
     update();
 
     // Board reflow and card transforms can move the anchor without resizing it.
@@ -77,11 +126,18 @@ export function CardActionsPopover({
       role="menu"
       aria-label="Kartenaktionen"
       data-card-action-surface="true"
+      onScroll={() => setTooltip(null)}
     >
       <div className="cardActionList" ref={listRef}>
         {actions.map((action, index) => {
-          const fullLabel = actionLabelForAction(action);
-          const label = compactCardActionMenuLabel(action, fullLabel);
+          const mode = cardActionModePresentation(
+            action,
+            presentations,
+            locale,
+          );
+          const fullLabel = mode?.tooltip ?? actionLabelForAction(action);
+          const label =
+            mode?.label ?? compactCardActionMenuLabel(action, fullLabel);
           return (
             <OverflowAwareActionButton
               action={action}
@@ -92,6 +148,17 @@ export function CardActionsPopover({
               type="button"
               label={fullLabel}
               displayLabel={label}
+              {...(mode ? { tooltipLabel: mode.tooltip } : {})}
+              aria-describedby={
+                tooltip?.actionId === action.actionId ? tooltipId : undefined
+              }
+              onPointerEnter={(event) => {
+                if (event.pointerType !== "touch")
+                  showTooltip(action, event.currentTarget);
+              }}
+              onPointerLeave={() => setTooltip(null)}
+              onFocus={(event) => showTooltip(action, event.currentTarget)}
+              onBlur={() => setTooltip(null)}
               role="menuitem"
               data-testid="card-action-button"
               data-action-type={action.type}
@@ -100,6 +167,18 @@ export function CardActionsPopover({
           );
         })}
       </div>
+      {tooltip ? (
+        <div
+          ref={tooltipRef}
+          id={tooltipId}
+          popover="manual"
+          role="tooltip"
+          className="cardActionTooltip"
+          data-card-action-surface="true"
+        >
+          {tooltip.text}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -121,12 +200,21 @@ function positionCardActionMenu(
   );
   menu.style.width = `${width}px`;
   menu.style.left = `${left}px`;
+  const firstAction = list.firstElementChild as HTMLButtonElement;
+  const lastVisibleAction = list.children[
+    Math.min(list.children.length, CARD_ACTION_MENU_MAX_VISIBLE_ACTIONS) - 1
+  ] as HTMLButtonElement;
+  const visibleHeight =
+    lastVisibleAction.offsetTop +
+    lastVisibleAction.offsetHeight -
+    firstAction.offsetTop;
   const { above, top, maxHeight } = cardActionMenuVerticalPosition(
     rect,
     viewport?.offsetTop ?? 0,
     viewport?.height ?? document.documentElement.clientHeight,
-    list.offsetHeight,
-    (list.firstElementChild as HTMLButtonElement).offsetHeight,
+    list.scrollHeight,
+    firstAction.offsetHeight,
+    visibleHeight,
   );
   menu.style.maxHeight = `${maxHeight}px`;
   menu.style.top = `${top}px`;

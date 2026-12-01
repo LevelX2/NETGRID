@@ -21,7 +21,7 @@ import {
 } from "../hidden-zone/corp-zone-transition-projection";
 import { fixedPlayCostCredits } from "../payment/play-cost";
 import { drawCorpCards } from "../state/draw-random";
-import { mustServer } from "../state/card-server-lookup";
+import { definitionFor, mustServer } from "../state/card-server-lookup";
 type OperationActionBuilder = (
   state: GameState,
   side: "corp",
@@ -65,6 +65,25 @@ function validateCounts(utility: Utility) {
     throw Error("corp_virus_hand_draw_count_invalid");
 }
 
+function locationPresentation(
+  state: GameState,
+  target: CorpVirusLocation | undefined,
+): NonNullable<LegalAction["payload"]> {
+  if (!target || target.kind === "corp") return {};
+  if (target.kind === "server")
+    return { virusHandPresentationTargetServerId: target.serverId };
+  const server = state.corp.servers.find((s) => s.ice.includes(target.cardId));
+  if (!server) throw Error("corp_virus_location_target_unavailable");
+  const definition = definitionFor(state, target.cardId);
+  return {
+    virusHandPresentationTargetServerId: server.id,
+    virusHandPresentationTargetCardDefinitionId: definition.id,
+    virusHandPresentationTargetCardTitle: definition.title,
+    virusHandPresentationTargetIcePosition:
+      server.ice.indexOf(target.cardId) + 1,
+  };
+}
+
 export function corpVirusHandOperationActions(
   state: GameState,
   buildAction: OperationActionBuilder,
@@ -106,6 +125,10 @@ export function corpVirusHandOperationActions(
           capability.capabilityKey,
         ),
         virusHandMode: mode,
+        virusHandPresentationDrawCount: target
+          ? utility.purgeDrawCount
+          : utility.drawCount,
+        ...locationPresentation(state, target),
         ...(target ? locationPayload(target) : {}),
       },
     );

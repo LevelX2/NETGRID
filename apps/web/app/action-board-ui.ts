@@ -31,6 +31,7 @@ import {
   normalizeActionPresentationLocale,
 } from "../i18n/action-presentation";
 import { localizedCardCapabilityActionLabel } from "../i18n/card-capability-action-translations";
+import { virusHandActionPresentation } from "../i18n/virus-hand-action-presentation";
 import type { AppLocale } from "../i18n/locale";
 export {
   DEFAULT_CUE_POSITION,
@@ -1473,12 +1474,27 @@ export function actionGroupLabel(
   return actionPresentationText(locale, "groupOther");
 }
 
+export function cardActionModePresentation(
+  action: LegalAction,
+  cardPresentationsById?: PublicCardPresentationsById,
+  locale: AppLocale = "de",
+) {
+  return virusHandActionPresentation(
+    action,
+    cardPresentationsById,
+    locale,
+    (server) => localizedServerDisplayLabel(server, locale),
+  );
+}
+
 export function actionButtonLabel(
   action: LegalAction,
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  const mode = cardActionModePresentation(action, cardPresentationsById, locale);
+  if (mode) return mode.label;
   const postPassLabel = postPassActionButtonLabel(
     action,
     cardPresentationsById,
@@ -1865,6 +1881,8 @@ export function boardCardActionLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const mode = cardActionModePresentation(action, cardPresentationsById, locale);
+  if (mode) return mode.label;
   const label = contextualCardActionLabel(
     action,
     cardPresentationsById,
@@ -1908,6 +1926,8 @@ export function contextualCardActionLabel(
   locale: AppLocale = "de",
   actionCard?: VisibleCard,
 ): string {
+  const mode = cardActionModePresentation(action, cardPresentationsById, locale);
+  if (mode) return mode.label;
   if (isRunnerProgramInstallContextAction(action))
     return runnerProgramInstallContextLabel(action, locale);
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);

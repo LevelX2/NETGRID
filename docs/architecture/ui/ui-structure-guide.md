@@ -22,6 +22,22 @@
 - Normale Player-UI darf keinen FullState bekommen.
 - `page.tsx` soll nicht wieder neue Sammelbereiche für Card-, Action-, Recent-, Storage- oder Overlay-Helfer aufnehmen.
 
+## Kartenaktionsmenüs
+
+`features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen direkt
+als flache Liste und sendet beim Anklicken dieselbe `LegalAction`. Kurze
+Beschriftungen unterscheiden Modus und Ziel; der Tooltip erklärt den
+vollständigen Effekt. Systempflege verwendet „Ziehe 3 Karten“ beziehungsweise
+„Bereinigen: Korp“, einen Fortnamen oder Fort und ICE-Position. Die
+Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
+verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
+
+Die gemeinsame Liste begrenzt ihre Höhe auf acht tatsächlich gemessene
+Aktionszeilen und den sichtbaren Bildausschnitt. Weitere Aktionen bleiben
+scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus
+im nativen Popover-Top-Layer innerhalb des sichtbaren Bildausschnitts und
+werden beim Scrollen geschlossen. Diese Mechanik gilt für alle Karten.
+
 ## Bestätigter WebSocket-Matchbeitritt
 
 Ein geöffneter WebSocket bleibt zunächst `connecting`. Erst

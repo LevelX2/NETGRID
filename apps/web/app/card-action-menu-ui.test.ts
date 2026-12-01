@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cardActionMenuVerticalPosition,
+  cardActionTooltipPosition,
   isCardActionSurfaceTarget,
 } from "./card-action-menu-ui";
 
@@ -64,5 +65,50 @@ describe("card action menu UI helpers", () => {
       44,
     );
     expect(position).toEqual({ above: true, top: 8, maxHeight: 308 });
+  });
+
+  it("caps a thirty-target menu to its measured visible rows instead of filling the viewport", () => {
+    const position = cardActionMenuVerticalPosition(
+      { top: 200, bottom: 320 },
+      0,
+      1100,
+      1600,
+      44,
+      387,
+    );
+    expect(position).toEqual({ above: false, top: 324, maxHeight: 387 });
+    expect(position.top + position.maxHeight).toBeLessThan(1100 - 8);
+  });
+
+  it("still respects a short viewport when the visible-row cap is taller than the available side", () => {
+    const position = cardActionMenuVerticalPosition(
+      { top: 320, bottom: 440 },
+      0,
+      600,
+      1600,
+      44,
+      387,
+    );
+    expect(position).toEqual({ above: true, top: 8, maxHeight: 308 });
+  });
+
+  it("keeps a tooltip below a top-row action and inside an offset visual viewport", () => {
+    expect(
+      cardActionTooltipPosition(
+        { left: 30, right: 260, top: 108, bottom: 152 },
+        { width: 280, height: 100 },
+        { left: 20, top: 100, width: 300, height: 400 },
+      ),
+    ).toEqual({ left: 28, top: 160 });
+  });
+
+  it("keeps a bottom-row tooltip above the action and inside the right viewport edge", () => {
+    expect(
+      cardActionTooltipPosition(
+        { left: 260, right: 490, top: 540, bottom: 584 },
+        { width: 280, height: 100 },
+        { left: 0, top: 0, width: 500, height: 600 },
+      ),
+    ).toEqual({ left: 212, top: 432 });
   });
 });
