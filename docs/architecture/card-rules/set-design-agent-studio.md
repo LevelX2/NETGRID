@@ -103,6 +103,30 @@ können eine Überarbeitung verlangen. Sie sind keine technische Sperre für
 das normale Implementieren und Erproben eines Entwurfs. Aus einem
 erfolgreichen Regeltest folgt weiterhin keine Aussage über die Balance.
 
+## Aktueller Zuschnitt des Arbeitsbereichs
+
+Der Controller führt je Arbeitsbereich einen aktuellen Setauftrag. Seine
+kanonischen Kartenrevisionen und Reviews sind über `projectId` gebunden.
+Ein weiterer Auftrag kann erst nach Abschluss oder Abbruch des bisherigen
+Auftrags angelegt werden. Eine sichtbare Auswahl mehrerer gespeicherter
+Setprojekte ist noch nicht vorhanden.
+
+Der Quellenimport ist weiterhin auf die beiden Wartungsfenster-Dokumente
+und den Wartungsfenster-Setbrief festgelegt; auch die Bild- und
+Implementierungsprojektionen verwenden diesen Setbezug. Die 24 importierten
+Vorentwürfe sind deshalb Anregungsquellen dieses Auftrags und noch kein
+allgemeiner, frei einem anderen Set zuweisbarer Importbestand. Ein neues
+Set benötigt durchgehend auswählbare Bindungen für Brief, Quellen, Karten,
+Bilder und Läufe. Die vorhandene Projektbindung allein stellt diese
+Bedienung nicht bereit.
+
+`Übernommen` zählt belegte aktive Gerüstplätze des aktuellen Projekts.
+Neue Vorschläge und importierte Vorentwürfe besitzen eigene Zähler; die
+Summe aller vorgeschlagenen Karten ist nicht die Zielgröße des Sets.
+Ein voller Kartenbestand bestätigt weder einen abgeschlossenen Lauf noch
+aktuelle Fachprüfungen. Konkrete offene Betriebspunkte stehen im
+[Runbook](../../runbooks/set-design-studio.md#bekannte-offene-anzeige--und-nachweispunkte).
+
 ## Ziel und Anschluss an den aktuellen Entwurf
 
 Ein kleines Designteam soll über längere Zeit Karten entwerfen, voneinander
