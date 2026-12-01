@@ -1037,6 +1037,20 @@
       "sha256": "a829b269f56c6153448017bb221adec34542d6d7c40964e821e9076a8e1bd12e",
       "promptFile": "mw-c23-switchyard-v1.prompt.txt",
       "brief": "Für die freigegebene Runbeginn-Fassung wiederverwendete Illustration: Eine schwere Konzern-Schaltanlage verlegt einen einzelnen Verteidigungsemitter vom dunklen, offenen Spenderanschluss vor einen anderen Zugang. Die zusammenhängende Schiene und Hauptleitung zeigen die räumliche Umverteilung; es entsteht keine zweite Kopie der Verteidigung. Das Motiv bleibt für die äußerste Zielposition passend und zeigt keinen zwingenden Ausfall der Schaltanlage. Beim späteren Beschnitt beide Portale und die zentrale Schaltanlage erhalten."
+    },
+    {
+      "id": "mw-c24-calibration-station-v1",
+      "cardId": "card:mw-c24",
+      "title": {
+        "de": "Kalibrierstation",
+        "en": "Calibration Station"
+      },
+      "artifactHash": "d40ea8c71f975928cfd0892db5c18071eedce1eb7a1c3fcf1858b19ab5f61757",
+      "status": "draft",
+      "file": "mw-c24-calibration-station-v1.png",
+      "sha256": "a93099c76b01c704728f20a40a0f291ed92c9971e59307da0288db13376de79e",
+      "promptFile": "mw-c24-calibration-station-v1.prompt.txt",
+      "brief": "Eine intakte örtliche Kalibrierstation mit fest eingespanntem Keramikeinsatz, konzentrischen Messringen und eingerastetem Sortenwähler stimmt die Einschaltparameter zweier gleichartiger Netzportale ab. Eine geordnete bernsteinfarbene Referenzleitung verbindet Station und passende Verteidiger im selben Zugang. Wiederverwendbare spezialisierte Rezökonomie, ohne verbrauchte Sicherung, Reparaturhandlung oder Schutz gegen Störwellen. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, abgenutzte helle Keramik und Kupfer führen die eigene Bildsprache fort. Neue Originalillustration für Kalibrierstation / Calibration Station, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Werkzeugergebnis gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
     }
   ]
 }
