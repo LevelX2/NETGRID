@@ -757,7 +757,7 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [646, "scored_agenda_add_counters_on_score_rebuild"],
   [648, "scored_agenda_optional_draw_on_score"],
   [649, "abilities_on_play_rez_ice_with_credit_reduction"],
-  [652, "move_rezzed_other_fort_ice_after_last_ice"],
+  null,
   [650, "install_grip_program_before_encounter"],
   [651, "abilities_activated_runner_main_gain_credits"],
   [651, "abilities_activated_runner_main_gain_credits_make_run"],
@@ -807,4 +807,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [686, "derez_fully_broken_passed_ice"],
   [687, "successful_run_passed_ice_add_corp_virus"],
   [624, "remove_local_ice_strain"],
+  [652, "move_rezzed_other_fort_ice_at_run_start"],
 ];

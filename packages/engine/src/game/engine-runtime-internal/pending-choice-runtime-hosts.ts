@@ -50,6 +50,10 @@ import {
   resumeSuccessfulRunAccessReplacementAfterTagPrevention,
 } from "../run/run-access-transition";
 import { enterRunStartApproach } from "../run/run-core-execution";
+import {
+  resolveRunStartOtherFortIceMove,
+  runStartOtherFortIceMoveOptions,
+} from "../run/run-start-other-fort-ice-move";
 import { resumePreventableTrashCostContinuation } from "../abilities/trigger-ability-execution";
 import {
   resumeRunEndCleanupAfterTagPrevention,
@@ -119,10 +123,13 @@ export function createPendingChoiceRuntimeHosts(
     state: GameState,
     legalAction?: LegalAction,
   ): void {
-    enterRunStartApproach(
-      deps.runFlow.runCoreExecutionHost(state),
-      legalAction,
-    );
+    const host = deps.runFlow.runCoreExecutionHost(state);
+    if (
+      runStartOtherFortIceMoveOptions(state).length > 0 &&
+      host.callbacks.openStartOfRunFortUtilityWindow(state, legalAction)
+    )
+      return;
+    enterRunStartApproach(host, legalAction);
   }
 
   function originalRunStartServerId(
@@ -259,8 +266,16 @@ export function createPendingChoiceRuntimeHosts(
     ) {
       const selected =
         deps.selectedChoiceIds(playerAction.selectedChoices)[0] ?? "";
+      if (selected.startsWith("ice_move_")) {
+        resolveRunStartOtherFortIceMove(state, legalAction, selected);
+        const host = deps.runFlow.runCoreExecutionHost(state);
+        if (!host.callbacks.openStartOfRunFortUtilityWindow(state, legalAction))
+          enterRunStartApproach(host, legalAction);
+        return;
+      }
       if (selected === "pass") {
         delete state.pendingChoice;
+        delete run.runStartIceMoveWindow;
         legalAction.payload = {
           ...(legalAction.payload ?? {}),
           startOfRunRedirectDecision: "pass",

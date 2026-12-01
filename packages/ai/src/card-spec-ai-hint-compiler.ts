@@ -1095,6 +1095,22 @@ function deriveGenericTypedHintOverlay(
         "maintenance.cost_disables_source",
       );
     }
+    if (
+      window.kind ===
+      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+    ) {
+      overlay.effects.push({
+        kind: "future_encounter_effect",
+        scope: "run_path",
+        timing: "during_run",
+        target: "ice.corp_fort_defense",
+        repeatable: true,
+      });
+      overlay.functionSignals.push(
+        "ice.corp_fort_defense",
+        "remote.scoring_protection",
+      );
+    }
     if (window.kind === "move_rezzed_ice_from_other_fort_to_innermost") {
       overlay.effects.push({
         kind: "future_encounter_effect",
@@ -5854,7 +5870,9 @@ function deriveClosedExtendedRiskTags(
   for (const window of engine.fortRunWindows ?? []) {
     if (
       window.kind === "move_self_to_different_position_on_same_fort" ||
-      window.kind === "move_self_to_outermost_position_on_other_fort"
+      window.kind === "move_self_to_outermost_position_on_other_fort" ||
+      window.kind ===
+        "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
     )
       risks.add("start_run_reposition");
     if (

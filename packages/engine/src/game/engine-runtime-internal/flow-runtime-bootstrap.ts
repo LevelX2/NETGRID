@@ -1,3 +1,4 @@
+import { runStartOtherFortIceMoveOptions } from "../run/run-start-other-fort-ice-move";
 import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import * as runtimePorts from "./runtime-port-bindings";
@@ -405,6 +406,7 @@ export function configureFlowRuntimeBootstrap() {
     );
     if (!run || state.pendingChoice) return false;
     const originalServerId = run.attackedServerId;
+    const iceMoveOptions = runStartOtherFortIceMoveOptions(state);
     const redirectSourceIds = startOfRunRedirectSourceIds(
       state,
       originalServerId,
@@ -431,6 +433,7 @@ export function configureFlowRuntimeBootstrap() {
       { unrezzedOnly: true },
     ).filter((cardId) => state.corp.credits >= rezCostForCard(state, cardId));
     if (
+      iceMoveOptions.length === 0 &&
       redirectSourceIds.length === 0 &&
       reorderSourceIds.length === 0 &&
       rezzedSpendCapSourceIds.length === 0 &&
@@ -438,6 +441,7 @@ export function configureFlowRuntimeBootstrap() {
     )
       return false;
     if (
+      iceMoveOptions.length === 0 &&
       redirectSourceIds.length === 0 &&
       reorderSourceIds.length === 0 &&
       unrezzedSpendCapSourceIds.length === 0 &&
@@ -471,7 +475,8 @@ export function configureFlowRuntimeBootstrap() {
       presentationKey: "start_run_redirect",
       kind: "select_option",
       options: [
-        { id: "pass", label: "Run nicht umlenken" },
+        { id: "pass", label: "Startfenster abschließen" },
+        ...iceMoveOptions,
         ...redirectSourceIds.map((cardId) => {
           const targetServerId = corpServerIdForInstalledCard(state, cardId);
           if (!targetServerId)

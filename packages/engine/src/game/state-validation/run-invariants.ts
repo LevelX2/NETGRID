@@ -37,6 +37,30 @@ export function validateRunState(errors: string[], state: GameState): void {
     errors.push(
       "Run successful-effect servers must be explicit distinct central servers.",
     );
+  const movement = state.run?.runStartIceMoveWindow;
+  if (movement) {
+    const run = state.run!;
+    const keys = movement.sources.map(
+      (s) => `${s.sourceCardInstanceId}:${s.capabilityKey}`,
+    );
+    if (
+      run.phase !== "approach_ice" ||
+      run.successful ||
+      run.approachedIceId ||
+      run.encounteredIceId ||
+      run.startOfRunIceRepositionOpen !== true ||
+      !state.corp.servers.some((server) => server.id === movement.serverId) ||
+      new Set(keys).size !== keys.length ||
+      movement.sources.some(
+        (source) =>
+          state.cardInstances[source.sourceCardInstanceId]?.definitionId !==
+            source.sourceDefinitionId ||
+          typeof source.capabilityKey !== "string" ||
+          source.capabilityKey.length === 0,
+      )
+    )
+      errors.push("Run-start ICE movement has invalid event/source binding.");
+  }
   const exposure = state.run?.runStartExposure;
   if (exposure) {
     const run = state.run!;

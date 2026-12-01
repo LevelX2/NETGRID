@@ -2,6 +2,7 @@ import {
   captureRunnerRunStartExposure,
   advanceRunnerRunStartExposure,
 } from "./run-start-exposure";
+import { captureRunStartOtherFortIceMoves } from "./run-start-other-fort-ice-move";
 import type {
   CorpServer,
   GameState,
@@ -303,6 +304,7 @@ export function startRun(
       : {}),
     ...(pendingSuccessBonusCredits ? { pendingSuccessBonusCredits } : {}),
   };
+  captureRunStartOtherFortIceMoves(state);
   captureRunnerRunStartExposure(state);
   if (host.callbacks.beginRunnerRunStartOrdering(state, legalAction)) return;
   const runStartDamageSuspended =
@@ -353,6 +355,7 @@ export function enterRunStartApproach(
   if (!run) throw new Error("Die Run-Start-Fortsetzung hat keinen Run.");
   const server = host.servers.mustServer(run.attackedServerId);
   delete run.runStartInterventions;
+  delete run.runStartIceMoveWindow;
   run.position = runStartPosition(server);
   state.activeSide = "runner";
   // Start-window action producers must observe the approach timing before

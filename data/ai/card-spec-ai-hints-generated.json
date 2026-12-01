@@ -52072,55 +52072,34 @@
     },
     {
       "cardId": 652,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:15347cb8d4480554",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:36e672cffaeba0ab",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:da7d120a20f920c6",
       "hint": {
         "cardId": 652,
         "side": "corp",
         "cardType": "upgrade",
         "aiSupportStatus": "ai_supported",
-        "roles": ["unique"],
+        "roles": [],
         "planRoles": ["remote_upgrade_support"],
         "valueHints": { "remoteRootValue": 2 },
         "strategicRole": ["tax_tool"],
         "effects": [
           {
-            "kind": "install_discount",
-            "scope": "fort",
-            "timing": "persistent",
-            "resource": "credits",
-            "target": "ice.install_cost_discount",
-            "amount": 1,
-            "repeatable": true
-          },
-          {
             "kind": "future_encounter_effect",
             "scope": "run_path",
             "timing": "during_run",
-            "target": "ice.corp_relocate_after_last_ice",
-            "finite": true
+            "target": "ice.corp_fort_defense",
+            "repeatable": true
           }
         ],
         "functionSignals": [
-          "ice.future_pressure",
-          "maintenance.cost_disables_source",
-          "maintenance.explicit_paid_repair",
-          "setup.install_discount",
           "ice.corp_fort_defense",
           "remote.scoring_protection"
         ],
         "actionTacticSignals": [
           "effect:future_encounter_effect",
-          "effect:install_discount",
-          "effect_scope:fort",
           "effect_scope:run_path",
-          "effect_timing:during_run",
-          "effect_timing:persistent"
-        ],
-        "conditions": [
-          { "kind": "requires_installed_ice" },
-          { "kind": "requires_installed_card" },
-          { "kind": "requires_rezzed_card" }
+          "effect_timing:during_run"
         ],
         "costProfile": { "credits": 2 },
         "quality": {
@@ -52132,15 +52111,12 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": [
-          "access_trash_contribution",
-          "decline_maintenance",
-          "enter_maintenance",
-          "maintenance_state",
-          "repair_card",
+          "credit",
+          "fortRunWindows",
+          "install_remote",
+          "move_rezzed_ice_from_other_fort_to_outermost_at_run_start",
           "rez_card",
-          "source_text_disable",
-          "trash_on_access",
-          "unique"
+          "trash_on_access"
         ]
       }
     },
