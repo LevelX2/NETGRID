@@ -110,6 +110,7 @@ const labels = {
   },
 };
 const subtypeLabels = {
+  virus: "Virus",
   code_gate: "Code Gate",
   sentry: "Sentry",
   wall: "Wall",
