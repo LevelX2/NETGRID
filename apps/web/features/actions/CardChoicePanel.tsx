@@ -35,8 +35,11 @@ import {
 } from "./card-choice-order-badge";
 import { WindowEventIcon } from "./WindowEventIcon";
 import { windowEventIconKindForChoice } from "./window-event-icon-kind";
-import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import { publicCardTitle } from "../../app/public-card-presentation";
+import {
+  useCardDisplayPresentations,
+  useCardDisplayTextResolver,
+} from "../cards/card-display-settings";
 
 type VisibleChoice = NonNullable<PlayerView["pendingChoice"]>;
 type VisibleChoiceOption = VisibleChoice["options"][number];
@@ -86,7 +89,14 @@ export function CardChoicePanel({
 }) {
   const t = useTranslations("Actions.cardChoice");
   const locale = useLocale();
-  const cardPresentationsById = useCatalogCardPresentations();
+  const cardPresentationsById = useCardDisplayPresentations();
+  const displayText = useCardDisplayTextResolver();
+  const visibleCardTitle = (card: VisibleCard | undefined) =>
+    card?.known
+      ? displayText(card.definitionId, card.title ?? "").title
+      : undefined;
+  const optionTitle = (option: VisibleChoiceOption) =>
+    visibleCardTitle(option.card) ?? option.label;
   const [selected, setSelected] = useState<SelectionId[]>([]);
   const [showOnlySelectable, setShowOnlySelectable] = useState(false);
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
@@ -130,13 +140,13 @@ export function CardChoicePanel({
   const singleSelection = maxSelections === 1;
   const title =
     programInstallTrashInfo?.title ??
-    cardChoiceReadonlyPrivateLookTitle(choice, view, t) ??
+    cardChoiceReadonlyPrivateLookTitle(choice, view, t, visibleCardTitle) ??
     cardChoiceTitle(choice, t);
   const sourceCard = choice.sourceCardInstanceId
     ? visibleCardsByInstanceId(view).get(choice.sourceCardInstanceId)
     : undefined;
   const sourceTitle = sourceCard?.known
-    ? sourceCard.title
+    ? visibleCardTitle(sourceCard)
     : publicCardTitle(choice.sourceCardDefinitionId, cardPresentationsById);
   const prompt = choicePromptPresentationLabel(
     choice,
@@ -308,6 +318,7 @@ export function CardChoicePanel({
                             choice,
                             option,
                             locale,
+                            cardPresentationsById,
                           )}
                         </span>
                       </button>
@@ -365,7 +376,7 @@ export function CardChoicePanel({
               {readonlyPrivateLook
                 ? cardChoiceReadonlyQuestion(choice, t)
                 : (programInstallTrashInfo?.question ??
-                  cardChoiceQuestion(choice, selectedOptions, t))}
+                  cardChoiceQuestion(choice, selectedOptions, t, optionTitle))}
             </p>
           </div>
           <button
@@ -471,6 +482,7 @@ function cardChoiceReadonlyPrivateLookTitle(
   choice: VisibleChoice,
   view: PlayerView,
   t: CardChoiceTranslator,
+  cardTitle: (card: VisibleCard | undefined) => string | undefined,
 ): string | null {
   if (!cardChoiceIsReadonlyPrivateLook(choice)) return null;
   if (
@@ -489,7 +501,7 @@ function cardChoiceReadonlyPrivateLookTitle(
   }
   const [, , sourceCardId, zone] = choice.source.split(":");
   const sourceTitle = sourceCardId
-    ? visibleCardsByInstanceId(view).get(sourceCardId)?.title
+    ? cardTitle(visibleCardsByInstanceId(view).get(sourceCardId))
     : null;
   const shownCards = choice.options.filter(
     (option) => optionPresentation(option) !== "done",
@@ -535,16 +547,18 @@ export function cardChoiceQuestion(
   choice: VisibleChoice,
   selectedOptions: VisibleChoiceOption[],
   t: CardChoiceTranslator,
+  optionTitle: (option: VisibleChoiceOption) => string = (option) =>
+    option.card?.title ?? option.label,
 ): string {
   if (choice.presentationKey === "corp_draw_extra_then_bottom_one") {
     const selected = selectedOptions[0];
     return selected
-      ? t("question.bottomRd", { title: selected.card?.title ?? selected.label })
+      ? t("question.bottomRd", { title: optionTitle(selected) })
       : t("question.chooseBottomRd");
   }
   if (isDataFortReclamationRezChoice(choice)) {
     if (selectedOptions.length === 0) return t("question.skipRez");
-    const title = selectedOptions[0]?.card?.title ?? selectedOptions[0]?.label;
+    const title = optionTitle(selectedOptions[0]!);
     return t("question.rezNow", { title });
   }
   if (selectedOptions.length === 0)
@@ -554,8 +568,7 @@ export function cardChoiceQuestion(
   if (choice.source.includes("sneak_preview_source"))
     return t("question.useSource");
   if (isRunnerStackTopChooseOneArrangeRestChoice(choice)) {
-    const firstTitle =
-      selectedOptions[0]?.card?.title ?? selectedOptions[0]?.label;
+    const firstTitle = optionTitle(selectedOptions[0]!);
     if (selectedOptions.length < choice.maxSelections)
       return t("question.toGrip", { title: firstTitle });
     return t("question.toGripArrange", { title: firstTitle });

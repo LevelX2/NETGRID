@@ -1,7 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { BookOpen, Building2, Cable, Move } from "lucide-react";
+import {
+  BookOpen,
+  Building2,
+  Cable,
+  Check,
+  ChevronDown,
+  Dices,
+  Layers,
+  Move,
+  UserRound,
+} from "lucide-react";
 import { useTranslations } from "use-intl/react";
 
 import {
@@ -27,6 +37,205 @@ type DeckSlotLocalDeck = {
 type DeckPublicMetadataSummary = {
   deckName: string;
 };
+
+type DeckSlotOption = {
+  value: string;
+  label: string;
+  random?: boolean;
+};
+
+function DeckSlotPicker({
+  id,
+  label,
+  value,
+  standardOptions,
+  personalOptions,
+  disabled,
+  onSelect,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  standardOptions: DeckSlotOption[];
+  personalOptions: DeckSlotOption[];
+  disabled: boolean;
+  onSelect(value: string): void;
+}) {
+  const t = useTranslations("Decks.selection");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [expanded, setExpanded] = useState({ standard: true, personal: true });
+  const selectedStandard = standardOptions.find(
+    (option) => option.value === value,
+  );
+  const selectedPersonal = personalOptions.find(
+    (option) => option.value === value,
+  );
+  const selected = selectedStandard ?? selectedPersonal;
+  const SelectedIcon = selected?.random
+    ? Dices
+    : selectedPersonal
+      ? UserRound
+      : Layers;
+  const visible = open && !disabled;
+  const close = () => {
+    setOpen(false);
+    triggerRef.current?.focus();
+  };
+
+  useEffect(() => {
+    if (disabled) setOpen(false);
+    if (!visible) return;
+    const buttons = Array.from(
+      menuRef.current!.querySelectorAll("button"),
+    ).filter((button) => button.getClientRects().length > 0);
+    (
+      buttons.find(
+        (button) => button.getAttribute("aria-pressed") === "true",
+      ) ?? buttons[0]
+    )?.focus();
+    const dismissOutside = (event: PointerEvent) => {
+      if (
+        event.target instanceof Node &&
+        !rootRef.current?.contains(event.target)
+      )
+        setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismissOutside);
+    return () => document.removeEventListener("pointerdown", dismissOutside);
+  }, [disabled, visible]);
+
+  return (
+    <div
+      className="deckSlotControl"
+      ref={rootRef}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        if (!visible) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          close();
+          return;
+        }
+        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key))
+          return;
+        event.preventDefault();
+        const buttons = Array.from(
+          menuRef.current!.querySelectorAll("button"),
+        ).filter((button) => button.getClientRects().length > 0);
+        const current = buttons.findIndex(
+          (button) => button === document.activeElement,
+        );
+        const next =
+          event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? buttons.length - 1
+              : (current +
+                  (event.key === "ArrowDown" ? 1 : -1) +
+                  buttons.length) %
+                buttons.length;
+        buttons[next]?.focus();
+      }}
+    >
+      <button
+        id={id}
+        ref={triggerRef}
+        className="deckSlotTrigger"
+        type="button"
+        disabled={disabled}
+        aria-label={label}
+        aria-describedby={`${id}-value`}
+        aria-haspopup="dialog"
+        aria-expanded={visible}
+        aria-controls={`${id}-menu`}
+        onClick={() => setOpen(!open)}
+        onKeyDown={(event) => {
+          if (!visible && ["ArrowDown", "ArrowUp"].includes(event.key)) {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <SelectedIcon size={16} aria-hidden="true" />
+        <span id={`${id}-value`}>{selected?.label ?? t("chooseDeck")}</span>
+        <ChevronDown size={15} aria-hidden="true" />
+      </button>
+      <div
+        id={`${id}-menu`}
+        ref={menuRef}
+        className="deckSlotMenu"
+        role="dialog"
+        aria-label={label}
+        hidden={!visible}
+      >
+        {(["standard", "personal"] as const).map((group) => {
+          const GroupIcon = group === "standard" ? Layers : UserRound;
+          const options =
+            group === "standard" ? standardOptions : personalOptions;
+          return (
+            <section className="deckSlotGroup" key={group}>
+              <button
+                id={`${id}-${group}-heading`}
+                className="deckSlotGroupHeading"
+                type="button"
+                aria-expanded={expanded[group]}
+                aria-controls={`${id}-${group}-options`}
+                onClick={() =>
+                  setExpanded((previous) => ({
+                    ...previous,
+                    [group]: !previous[group],
+                  }))
+                }
+              >
+                <GroupIcon size={16} aria-hidden="true" />
+                <span>{t(`groups.${group}`)}</span>
+                <ChevronDown size={15} aria-hidden="true" />
+              </button>
+              <div
+                id={`${id}-${group}-options`}
+                role="group"
+                aria-labelledby={`${id}-${group}-heading`}
+                hidden={!expanded[group]}
+              >
+                {options.map((option) => {
+                  const Icon = option.random ? Dices : GroupIcon;
+                  return (
+                    <button
+                      className="deckSlotOption"
+                      key={option.value}
+                      type="button"
+                      data-deck-value={option.value}
+                      aria-pressed={option.value === value}
+                      onClick={() => {
+                        onSelect(option.value);
+                        close();
+                      }}
+                    >
+                      <Icon size={16} aria-hidden="true" />
+                      <span>{option.label}</span>
+                      {option.value === value ? (
+                        <Check size={15} aria-hidden="true" />
+                      ) : null}
+                    </button>
+                  );
+                })}
+                {options.length === 0 ? (
+                  <p className="deckSlotEmpty">{t("noPersonalDecks")}</p>
+                ) : null}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function DeckSlotSelect({
   label,
@@ -60,7 +269,6 @@ export function DeckSlotSelect({
   const t = useTranslations("Decks.selection");
   const SideIcon = side === "runner" ? Cable : Building2;
   const sideLabel = t(`side.${side}`);
-  const optionSide = `${side === "runner" ? "⌁" : "▦"} ${sideLabel}`;
   const selectId = useId();
   const guideButtonRef = useRef<HTMLButtonElement>(null);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -135,54 +343,44 @@ export function DeckSlotSelect({
         </span>
       </label>
       <div className="deckSlotControlRow">
-        <span className="deckSlotControl">
-          <SideIcon
-            className="deckSlotControlIcon"
-            size={16}
-            strokeWidth={1.9}
-            aria-hidden="true"
-          />
-          <select
-            id={selectId}
-            value={
-              resolvedSelection?.source === RANDOM_STANDARD_DECK_SOURCE
-                ? "random:standard"
-                : resolvedSelection?.source === "local"
-                  ? `local:${resolvedSelection.localDeckId}`
-                  : (resolvedSelection?.snapshotId ?? "")
+        <DeckSlotPicker
+          id={selectId}
+          label={label}
+          value={
+            resolvedSelection?.source === RANDOM_STANDARD_DECK_SOURCE
+              ? "random:standard"
+              : resolvedSelection?.source === "local"
+                ? `local:${resolvedSelection.localDeckId}`
+                : (resolvedSelection?.snapshotId ?? "")
+          }
+          disabled={disabled}
+          onSelect={(value) => {
+            if (value === "random:standard") {
+              onSource(RANDOM_STANDARD_DECK_SOURCE);
+            } else if (value.startsWith("local:")) {
+              onSource("local");
+              onLocalDeck(value.slice("local:".length));
+            } else {
+              onSource("snapshot");
+              onSnapshot(value);
             }
-            disabled={disabled}
-            aria-label={label}
-            onChange={(event) => {
-              if (event.target.value === "random:standard") {
-                onSource(RANDOM_STANDARD_DECK_SOURCE);
-              } else if (event.target.value.startsWith("local:")) {
-                onSource("local");
-                onLocalDeck(event.target.value.slice("local:".length));
-              } else {
-                onSource("snapshot");
-                onSnapshot(event.target.value);
-              }
-            }}
-          >
-            <option value="random:standard">
-              🎲 {t("randomStandard", { side: sideLabel })}
-            </option>
-            {snapshots.map((snapshot) => (
-              <option
-                value={snapshot.deckSnapshotId}
-                key={snapshot.deckSnapshotId}
-              >
-                {t("standard", { name: snapshot.name, side: optionSide })}
-              </option>
-            ))}
-            {localDecks.map((deck) => (
-              <option value={`local:${deck.deckId}`} key={deck.deckId}>
-                {t("personal", { name: deck.name, side: optionSide })}
-              </option>
-            ))}
-          </select>
-        </span>
+          }}
+          standardOptions={[
+            {
+              value: "random:standard",
+              label: t("randomStandard"),
+              random: true,
+            },
+            ...snapshots.map((snapshot) => ({
+              value: snapshot.deckSnapshotId,
+              label: t("standard", { name: snapshot.name }),
+            })),
+          ]}
+          personalOptions={localDecks.map((deck) => ({
+            value: `local:${deck.deckId}`,
+            label: t("personal", { name: deck.name }),
+          }))}
+        />
         {guideControl ? (
           <button
             ref={guideButtonRef}

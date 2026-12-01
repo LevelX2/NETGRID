@@ -722,6 +722,9 @@ nutzbar; Maintenance bleibt bis zur Initialisierung gesperrt.
   Provisorien sind Releaseblocker.
 - Das vorhandene NETGRID-Windows-Icon wird konsistent für Setup-Datei,
   Startmenü, Desktopverknüpfung, Tray und „Installierte Apps“ eingebunden.
+  Die Maintenance-Startmenüverknüpfung verwendet das eigene orangefarbene
+  Verwaltungsicon gemäß
+  [Branding-Entscheidung](../../ui-designsets/branding/BRANDING_DECISION.md).
   Setupgrafiken, Abstände, Typografie, Skalierung und Kontrast bilden ein
   zusammenhängendes NETGRID-Erscheinungsbild.
 - Visuelle Abnahme erfolgt mindestens bei 100 %, 125 % und 150 %

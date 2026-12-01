@@ -1,6 +1,6 @@
 # Account-Alpha betreiben
 
-Stand: 2026-09-05
+Stand: 2026-11-29
 
 ## Voraussetzungen
 
@@ -25,6 +25,22 @@ Stand: 2026-09-05
   Sitzungs-/Deckabfragen wegen der unterschiedlichen Sites auseinanderfallen.
   Nach Korrektur der Startkonfiguration muss der Webprozess über
   `scripts/start-netgrid.ps1 -RestartWeb` neu gestartet werden.
+
+## Startprüfung bei langsamem Webaufbau
+
+`startup_browser_connection_invalid` kann auch auftreten, wenn Server und
+Webclient bereits erreichbar sind: Der Starter prüft zusätzlich die
+Serverbindung im ausgelieferten HTML. `Get-NetgridWebStartupStatus` wartet
+darauf höchstens vier Sekunden; dauert die laufende Next.js-Kompilierung
+länger, liefert die Prüfung keinen Status. Das Launcherprotokoll zeigt dann
+unter Umständen `serverReady=True`, `webReady=True` und
+`browserReady=False`, obwohl die Netzwerkfreigabe korrekt ist.
+
+Für die Diagnose zusätzlich `%TEMP%\netgrid\web.log` auf Kompilierungszeiten
+und Fehler prüfen. Nach abgeschlossenem Webaufbau den regulären Starter
+erneut ausführen und Origin-Freigabe, HTML-Serverbindung sowie identische
+Web-/Server-/Checkout-Buildkennungen prüfen. Ein erfolgreicher Lauf meldet
+`browserReady=True`, `buildsMatch=True` und `Launcher success`.
 
 ## Startabbruch durch veraltete lokale SQLite-Daten
 

@@ -1,4 +1,4 @@
-import type { PublicGameEvent } from "@netgrid/shared";
+import type { AccessProgress, PublicGameEvent } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { retainedAccessRevealEvent } from "./action-board-ui";
 import { latestStolenAgendaEvent } from "./access-presentation";
@@ -15,6 +15,7 @@ describe("winning agenda access result sequence", () => {
       accessOrigin: "rd",
       accessIndex: 0,
       effectiveAccessCount: 2,
+      ...rdProgress(1, 2),
     });
     const access = event(101, "access_card", {
       actor: "runner",
@@ -24,6 +25,7 @@ describe("winning agenda access result sequence", () => {
       accessOrigin: "rd",
       accessIndex: 1,
       effectiveAccessCount: 2,
+      ...rdProgress(2, 2),
     });
     const steal = event(
       102,
@@ -34,6 +36,7 @@ describe("winning agenda access result sequence", () => {
         title: "Employee Empowerment",
         serverId: "rd",
         accessOrigin: "rd",
+        ...rdProgress(2, 2),
       },
       2,
     );
@@ -94,9 +97,7 @@ describe("winning agenda access result sequence", () => {
     }
 
     expect(retainedAccessRevealEvent(events, 101)).toBeNull();
-    expect(latestStolenAgendaEvent(events, [101])?.eventId).toBe(
-      102,
-    );
+    expect(latestStolenAgendaEvent(events, [101])?.eventId).toBe(102);
     expect(latestStolenAgendaEvent(events, [102])).toBeNull();
     expect(
       matchOverlayPresentation({
@@ -129,6 +130,7 @@ describe("winning agenda access result sequence", () => {
         breachId: "breach_final",
         accessIndex: 2,
         effectiveAccessCount: 3,
+        ...rdProgress(3, 3),
         redactedKind: "accessed_card",
       },
       325,
@@ -141,13 +143,14 @@ describe("winning agenda access result sequence", () => {
         serverId: "rd",
         accessOrigin: "rd",
         accessIndex: 2,
+        ...rdProgress(3, 3),
         breachId: "breach_final",
         cardDefinitionId: 11035,
         title: "Main-Office Relocation",
       },
       326,
     );
-    const earlierSteal = event(105, "steal_agenda", {
+    const earlierSteal = event(102, "steal_agenda", {
       actor: "runner",
       title: "Earlier agenda",
       cardDefinitionId: 11036,
@@ -205,6 +208,17 @@ describe("winning agenda access result sequence", () => {
     expect(hiddenAccess.publicPayload).not.toHaveProperty("cardDefinitionId");
   });
 });
+
+function rdProgress(accessed: number, total: number): AccessProgress {
+  return {
+    serverCardOrigin: "rd",
+    currentAccessGroup: "server_cards",
+    serverCardsAccessed: accessed,
+    serverCardsTotal: total,
+    installedUpgradesAccessed: 0,
+    installedUpgradesTotal: 0,
+  };
+}
 
 function event(
   eventId: number,

@@ -54,7 +54,7 @@ import {
   isSecurityPurgeInstallTargetChoice,
 } from "./SecurityPurgeChoicePanel";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
-import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
+import { useCardDisplayPresentations } from "../cards/card-display-settings";
 
 export function LegalActionsPanel({
   view,
@@ -119,7 +119,7 @@ export function LegalActionsPanel({
   const t = useTranslations("Actions.panel");
   const locale = useLocale();
   const cardChoiceT = useTranslations("Actions.cardChoice");
-  const cardPresentationsById = useCatalogCardPresentations();
+  const cardPresentationsById = useCardDisplayPresentations();
   const setupChoice =
     view.pendingChoice?.source === "setup.mulligan"
       ? view.pendingChoice
@@ -161,7 +161,12 @@ export function LegalActionsPanel({
                 <RotateCcw size={15} />
               )}
               <span className="actionButtonLabel">
-                {choiceOptionPresentationLabel(setupChoice, option, locale)}
+                {choiceOptionPresentationLabel(
+                  setupChoice,
+                  option,
+                  locale,
+                  cardPresentationsById,
+                )}
               </span>
             </button>
           ))}
@@ -330,6 +335,7 @@ export function LegalActionsPanel({
                 genericChoice,
                 option,
                 locale,
+                cardPresentationsById,
               );
               return (
                 <OverflowAwareActionButton

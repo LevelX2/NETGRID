@@ -1,6 +1,6 @@
 # Lokale Datei-Deckbibliothek
 
-Stand: 2026-05-07
+Stand: 2026-12-01
 
 ## Entscheidung
 
@@ -37,3 +37,10 @@ Jedes Deck wird als eigene JSON-Datei gespeichert. Der Dateiname basiert auf der
 - Ungespeicherte Änderungen bleiben sichtbar.
 - Ein lokales Deck mit ungespeicherten Änderungen wird vor dem Matchstart blockiert, bis es gespeichert wurde.
 - Importierte und kopierte Decks werden ebenfalls in der Datei-Deckbibliothek abgelegt.
+- Die Deckauswahl beim Matchstart und Beitritt gruppiert Standarddecks und
+  eigene Decks unter getrennten, einzeln einklappbaren Überschriften. Ein
+  Stapel- beziehungsweise Personensymbol kennzeichnet den Decktyp vor dem
+  Namen; die Einträge zeigen als Text nur den Decknamen. Die zufällige
+  Standarddeckauswahl trägt ein Würfelsymbol. Das Ein-/Ausklappen ändert
+  die Deckwahl nicht. Die Auswahl ist auch per
+  Tastatur bedienbar und schließt bei Escape oder Verlassen des Felds.

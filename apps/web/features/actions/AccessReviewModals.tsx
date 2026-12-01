@@ -30,6 +30,10 @@ import { CostChips } from "./ActionControls";
 import { DamageImpactMeter } from "./DamageImpactMeter";
 import { WindowEventIcon } from "./WindowEventIcon";
 import { AccessProgressSummary } from "./AccessProgressSummary";
+import {
+  useCardDisplayPresentations,
+  useCardDisplayTextResolver,
+} from "../cards/card-display-settings";
 
 const reviewCardPreviewStyle = {
   justifySelf: "center",
@@ -106,6 +110,8 @@ export function AccessRevealModal({
   onDismiss(): void;
 }) {
   const locale = useLocale();
+  const displayText = useCardDisplayTextResolver();
+  const cardPresentationsById = useCardDisplayPresentations();
   const t = useTranslations("Actions.access");
   const { primaryActions, declineAction } = accessRevealActionGroups(
     reveal.actions,
@@ -240,7 +246,11 @@ export function AccessRevealModal({
                   <CardView card={card} displayMode={displayMode} preview />
                 </div>
                 <div className="exposeReviewCardText">
-                  <strong>{card.title}</strong>
+                  <strong>
+                    {card.known
+                      ? displayText(card.definitionId, card.title ?? "").title
+                      : null}
+                  </strong>
                   <span>
                     {isGypsyReveal
                       ? gypsyRevealCardStatus(card.type, index, t)
@@ -269,7 +279,14 @@ export function AccessRevealModal({
                 preview
               />
               <div className="exposeReviewCardText">
-                <strong>{singleRevealedCard.title}</strong>
+                <strong>
+                  {singleRevealedCard.known
+                    ? displayText(
+                        singleRevealedCard.definitionId,
+                        singleRevealedCard.title ?? "",
+                      ).title
+                    : null}
+                </strong>
                 <span>
                   {isGypsyReveal
                     ? gypsyRevealCardStatus(singleRevealedCard.type, 0, t)
@@ -282,8 +299,13 @@ export function AccessRevealModal({
             {damageImpact ? (
               <AccessDamageStage
                 cue={damageImpact}
-                {...(reveal.card?.title
-                  ? { sourceTitle: reveal.card.title }
+                {...(reveal.card?.known && reveal.card.title
+                  ? {
+                      sourceTitle: displayText(
+                        reveal.card.definitionId,
+                        reveal.card.title,
+                      ).title,
+                    }
                   : {})}
                 {...(onDamageDismiss ? { onDismiss: onDamageDismiss } : {})}
               />
@@ -324,6 +346,7 @@ export function AccessRevealModal({
                               reveal.choice!,
                               option,
                               locale,
+                              cardPresentationsById,
                             )}
                           </span>
                         </button>
@@ -494,6 +517,7 @@ export function ExposeReviewModal({
   onDismiss(): void;
 }) {
   const t = useTranslations("Actions.access");
+  const displayText = useCardDisplayTextResolver();
   const outermostIce = review.outermostIce;
   return (
     <div
@@ -540,7 +564,11 @@ export function ExposeReviewModal({
                 <CardView card={card} displayMode={displayMode} preview />
               </div>
               <div className="exposeReviewCardText">
-                <strong>{card.title}</strong>
+                <strong>
+                  {card.known
+                    ? displayText(card.definitionId, card.title ?? "").title
+                    : null}
+                </strong>
                 {review.serverLabels[index] ? (
                   <span>{review.serverLabels[index]}</span>
                 ) : null}

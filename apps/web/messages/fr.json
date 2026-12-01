@@ -993,9 +993,12 @@
         "corp": "Corp"
       },
       "sideArea": "Zone {side}",
-      "randomStandard": "{side} · Deck standard aléatoire",
-      "standard": "{name} · {side} · Deck standard",
-      "personal": "{name} · {side} · Mon deck",
+      "randomStandard": "Deck standard aléatoire",
+      "standard": "{name}",
+      "personal": "{name}",
+      "groups": { "standard": "Decks standard", "personal": "Mes decks" },
+      "chooseDeck": "Choisir un deck",
+      "noPersonalDecks": "Aucun deck personnel disponible pour cette sélection.",
       "openOnTable": "Voir sur la table de deck",
       "editOnTable": "Modifier sur la table de deck",
       "guide": {

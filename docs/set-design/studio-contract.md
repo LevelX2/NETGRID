@@ -103,6 +103,13 @@ liegen in der lokalen Studio-SQLite-Datei. Der gemeinsame Git-Checkout ist
 die Quelle für Regelcode und integrierte Produktionsdateien, keine Sperre
 für die Bearbeitung anderer Grunddesignkarten.
 
+Ein Chat zur Arbeit an einer Einzelkarte trägt einen Titel im Format
+`Kartentyp - Kartenname`: sichtbarer Kartentyp, Leerzeichen, einfacher
+Bindestrich, Leerzeichen und aktueller deutscher Kartenname. Beispiele sind
+`Programm - Störenfried`, `Prep - Indexmanipulation` und
+`Operation - Systempflege`. Nach einer bestätigten Namens- oder Typänderung
+passt die Chatleitung den Titel des zugehörigen Chats entsprechend an.
+
 Der gemeinsame Kartenbestand wird unter `basic-design.cards` gespeichert.
 `reconcile_basic_design` übernimmt ausdrücklich die bestehenden lokalen
 Aufträge in diesen Bestand; bei Überschneidungen führt die jüngere Fassung.

@@ -69,7 +69,7 @@
     </Component>
     <Component Directory="NETGRIDPROGRAMMENU">
       <Shortcut Id="NetgridStartMenuShortcut" Name="NETGRID" Target="[#NetgridLauncher]" WorkingDirectory="INSTALLFOLDER" Icon="NetgridIcon" />
-      <Shortcut Id="NetgridMaintenanceStartMenuShortcut" Name="NETGRID Maintenance" Target="[#NetgridLauncher]" Arguments="--open-maintenance" WorkingDirectory="INSTALLFOLDER" Icon="NetgridIcon" />
+      <Shortcut Id="NetgridMaintenanceStartMenuShortcut" Name="NETGRID Maintenance" Target="[#NetgridLauncher]" Arguments="--open-maintenance" WorkingDirectory="INSTALLFOLDER" Icon="NetgridMaintenanceIcon" />
       <Shortcut Id="NetgridSetupStartMenuShortcut" Name="NETGRID Setup" Target="[NETGRID_DATA_ROOT]\config\updates\[ProductCode]\NETGRID-Setup.exe" Arguments="--uninstall" WorkingDirectory="INSTALLFOLDER" Icon="NetgridIcon" />
       <RemoveFolder Id="RemoveNetgridProgramMenu" On="uninstall" />
       <RegistryValue Root="HKLM" Key="Software\LevelX2\NETGRID" Name="StartMenuShortcuts" Type="integer" Value="1" KeyPath="yes" />
@@ -232,6 +232,7 @@
     </InstallExecuteSequence>
 
     <Icon Id="NetgridIcon" SourceFile="$(NetgridIcon)" />
+    <Icon Id="NetgridMaintenanceIcon" SourceFile="$(NetgridMaintenanceIcon)" />
     <Property Id="ARPPRODUCTICON" Value="NetgridIcon" />
   </Package>
 </Wix>
