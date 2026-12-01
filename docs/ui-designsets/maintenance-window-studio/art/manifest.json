@@ -115,20 +115,6 @@
       "brief": "Ein Runner richtet am bekannten, noch intakten Sicherheitshindernis ein einzelnes Programm-Modul im geöffneten Anschlussfach seines Cyberdecks aus. Ein kleiner warmer Kontaktbereich, Ersatzmodule und die lesbare entfernte ICE-Barriere zeigen vorbereitete Auswahl und sofortigen Einbau statt Suche, Rabatt oder bereits gewonnenem Angriff."
     },
     {
-      "id": "mw-c23-switchyard-v1",
-      "cardId": "card:mw-c23",
-      "title": {
-        "de": "Stellwerk",
-        "en": "Switchyard"
-      },
-      "artifactHash": "bbf0baba82b2121b5adc7791a720d6e3aa223a0b25e3d5cc30911dad00cc77d3",
-      "status": "draft",
-      "file": "mw-c23-switchyard-v1.png",
-      "sha256": "a829b269f56c6153448017bb221adec34542d6d7c40964e821e9076a8e1bd12e",
-      "promptFile": "mw-c23-switchyard-v1.prompt.txt",
-      "brief": "Eine schwere Konzern-Schaltanlage verlegt einen einzelnen Verteidigungsemitter vom nun dunklen, offenen Spenderanschluss auf die innere Empfangsposition eines anderen Zugangs. Die zusammenhängende Schiene und Hauptleitung zeigen die Umleitung; es entsteht keine zweite Kopie der Verteidigung."
-    },
-    {
       "id": "mw-c01-startup-reserve-v1",
       "cardId": "card:mw-c01",
       "title": {
@@ -1037,6 +1023,20 @@
       "sha256": "4b2f23b3b4d78a211456e48fc8e9c415ca8f4c1998d425d859b340cf85a44b89",
       "promptFile": "mw-c21-load-regulator-v1.prompt.txt",
       "brief": "Ein intakter elektromechanischer Lastregler mit Kupferspule und eingerastetem Hebel leitet einen konzentrierten bernsteinfarbenen Leistungsschub über eine einzelne Leitung in den Emitter eines aktiven blauen ICE-Abwehrgitters. Hitzeverfärbung und feine Ermüdungsspuren am keramischen Emitterkragen zeigen Belastung am konkreten Verteidiger; die Steueranlage bleibt vollständig und wiederverwendbar. Ein Einstellrad deutet späteres Wiedereinregeln an. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, abgenutzte Keramik und Kupfer führen die eigene Bildsprache fort. Neue Originalillustration für Lastregler / Load Regulator, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-c23-switchyard-v1",
+      "cardId": "card:mw-c23",
+      "title": {
+        "de": "Stellwerk",
+        "en": "Switchyard"
+      },
+      "artifactHash": "0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967",
+      "status": "draft",
+      "file": "mw-c23-switchyard-v1.png",
+      "sha256": "a829b269f56c6153448017bb221adec34542d6d7c40964e821e9076a8e1bd12e",
+      "promptFile": "mw-c23-switchyard-v1.prompt.txt",
+      "brief": "Für die freigegebene Runbeginn-Fassung wiederverwendete Illustration: Eine schwere Konzern-Schaltanlage verlegt einen einzelnen Verteidigungsemitter vom dunklen, offenen Spenderanschluss vor einen anderen Zugang. Die zusammenhängende Schiene und Hauptleitung zeigen die räumliche Umverteilung; es entsteht keine zweite Kopie der Verteidigung. Das Motiv bleibt für die äußerste Zielposition passend und zeigt keinen zwingenden Ausfall der Schaltanlage. Beim späteren Beschnitt beide Portale und die zentrale Schaltanlage erhalten."
     }
   ]
 }
