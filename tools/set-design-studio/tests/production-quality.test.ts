@@ -514,8 +514,10 @@ test("Codeübernahme verbindet geänderten Patchkontext mit eigener Änderung un
   git(source, "commit", "--quiet", "-m", "Current context");
   const working = current.replace("Karte B: alt", "Karte B: fremde Arbeit");
   writeFileSync(path.join(source, "cards.md"), working);
+  writeFileSync(path.join(workspace, "added.ts"), "export const value = 1;\n");
   const production = { workspace, sourceRepository: source } as CardProduction;
-  assert.deepEqual(integrateProductionCode(production, "fixture"), [
+  assert.deepEqual(integrateProductionCode(production, "fixture").sort(), [
+    "added.ts",
     "cards.md",
   ]);
   const integrated = git(source, "rev-parse", "HEAD");
@@ -527,7 +529,8 @@ test("Codeübernahme verbindet geänderten Patchkontext mit eigener Änderung un
     readFileSync(path.join(source, "cards.md"), "utf8"),
     working.replace("Karte A: alt", "Karte A: neu"),
   );
-  assert.deepEqual(integrateProductionCode(production, "fixture"), [
+  assert.deepEqual(integrateProductionCode(production, "fixture").sort(), [
+    "added.ts",
     "cards.md",
   ]);
   assert.equal(git(source, "rev-parse", "HEAD"), integrated);

@@ -691,28 +691,38 @@ export function integrateProductionCode(
     .filter(Boolean);
   if (untracked.length)
     git(production.workspace, ["add", "--intent-to-add", "--", ...untracked]);
-  // An interrupted completion can safely repeat against exactly equal checked files.
-  if (
+  const head = git(production.sourceRepository, ["rev-parse", "HEAD"]).trim();
+  const headBlobs = new Map(
     git(production.sourceRepository, [
-      "status",
-      "--porcelain",
+      "ls-tree",
+      "-r",
+      "-z",
+      head,
       "--",
       ...files,
-    ]).trim() === "" &&
-    files.every((file) => {
-      const source = path.join(production.workspace, file),
-        target = path.join(production.sourceRepository, file);
-      return (
-        existsSync(source) === existsSync(target) &&
-        (!existsSync(source) ||
-          sha(readFileSync(source)) === sha(readFileSync(target)))
-      );
-    })
-  )
-    return files;
+    ])
+      .split("\0")
+      .filter(Boolean)
+      .map((entry) => {
+        const separator = entry.indexOf("\t");
+        return [
+          entry.slice(separator + 1),
+          entry.slice(0, separator).split(" ")[2],
+        ] as const;
+      }),
+  );
+  // Already committed files, including newly added ones, need no second patch.
+  const pending = files.filter(
+    (file) =>
+      headBlobs.get(file) !==
+      (existsSync(path.join(production.workspace, file))
+        ? git(production.workspace, ["hash-object", "--", file]).trim()
+        : undefined),
+  );
+  if (!pending.length) return files;
   const patch = execFileSync(
     "git",
-    ["diff", "--binary", "HEAD", "--", ...files],
+    ["diff", "--binary", "HEAD", "--", ...pending],
     { cwd: production.workspace, maxBuffer: 32_000_000, windowsHide: true },
   );
   // Merge against the checked base separately for committed and working
@@ -727,7 +737,6 @@ export function integrateProductionCode(
     "Andere vorgemerkte Git-Änderungen vor der automatischen Integration abschließen.",
     409,
   );
-  const head = git(production.sourceRepository, ["rev-parse", "HEAD"]).trim();
   const indexes = ["head", "working"].map((kind) =>
     path.join(rootOf(production), `integration-${randomUUID()}-${kind}.index`),
   );
@@ -1065,6 +1074,15 @@ export async function verifyProduction(
     await checkImplementation(input, body.checks, signal);
     assertCurrent();
     files = integrateProductionCode(production, basic.sessionId);
+    const published = normalCardImplementations(production.sourceRepository, [
+      production.artifact,
+    ]).records[0];
+    ensure(
+      published?.matchesPrintedDraft && published.matchesStudioReference,
+      "PRODUCTION_SOURCE_DRIFT",
+      "Die übernommene CardSpec entspricht nicht mehr der freigegebenen Karte.",
+      409,
+    );
     const record = path.join(rootOf(production), "job.json");
     atomicJson(record, {
       ...JSON.parse(readFileSync(record, "utf8")),
