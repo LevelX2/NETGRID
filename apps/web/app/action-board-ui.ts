@@ -1889,14 +1889,22 @@ export function boardCardActionLabel(
     locale,
     rezCardForAction(view, action),
   );
-  const target = installedIceActionTargetDetail(view, action, locale);
+  const target = installedIceActionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+    label,
+  );
   return target ? `${label} (${target})` : label;
 }
 
 function installedIceActionTargetDetail(
   view: PlayerView,
   action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
   locale: AppLocale,
+  label: string,
 ): string | null {
   const targetCardId = action.payload?.targetCardId;
   if (typeof targetCardId !== "string") return null;
@@ -1906,6 +1914,37 @@ function installedIceActionTargetDetail(
     );
     if (iceIndex < 0) continue;
     const location = `${localizedServerDisplayLabel(server.id, locale)} ICE ${iceIndex + 1}`;
+    const ice = server.ice[iceIndex]!;
+    const title = ice.known
+      ? (publicCardTitle(ice.definitionId, cardPresentationsById, locale) ??
+        ice.title)
+      : undefined;
+    if (ice.known && !title)
+      throw new Error("card_action_ice_target_title_missing");
+    const variant = action.payload?.variableRezKind;
+    let target = title && !label.includes(title) ? title : null;
+    if (variant !== undefined && title) {
+      if (variant === "x_strength" || variant === "paid_end_the_run_subroutines") {
+        const amount = action.payload?.variableRezValue;
+        if (typeof amount !== "number" || !Number.isSafeInteger(amount) || amount < 0)
+          throw new Error("card_action_ice_target_rez_amount_invalid");
+        target = actionPresentationText(
+          locale,
+          variant === "x_strength" ? "choiceRezCardWithX" : "choiceRezCardWithEtr",
+          { card: title, amount },
+        );
+      } else if (variant === "alternate_subtype") {
+        const subtypes = action.payload?.selectedSubtypesAfterRez;
+        if (typeof subtypes !== "string" || !subtypes)
+          throw new Error("card_action_ice_target_rez_subtypes_missing");
+        target = actionPresentationText(locale, "choiceRezCardAsSubtype", {
+          card: title,
+          subtypes: subtypes.replaceAll(",", "/"),
+        });
+      } else {
+        throw new Error("card_action_ice_target_rez_variant_invalid");
+      }
+    }
     const subroutineIndex = action.payload?.subroutineIndex;
     const subroutine =
       typeof subroutineIndex === "number" &&
@@ -1915,7 +1954,7 @@ function installedIceActionTargetDetail(
             number: subroutineIndex + 1,
           })
         : null;
-    return `${location}${subroutine ? ` · ${subroutine}` : ""}`;
+    return [location, target, subroutine].filter(Boolean).join(" · ");
   }
   return null;
 }
@@ -3785,9 +3824,16 @@ export function runAwareActionButtonLabel(
         : "actionContinueToAccess",
     );
   }
-  const target = installedIceActionTargetDetail(view, action, locale);
+  const base = actionButtonLabel(action, cardPresentationsById, locale);
+  const target = installedIceActionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+    base,
+  );
   if (target)
-    return `${actionButtonLabel(action, cardPresentationsById, locale)} (${target})`;
+    return `${base} (${target})`;
   if (locale !== "de")
     return localizedRunAwareActionButtonLabel(
       view,
@@ -3797,7 +3843,6 @@ export function runAwareActionButtonLabel(
     );
   if (action.payload?.runnerCostPenaltySupportContinuation === true)
     return paymentSupportContinuationLabel(action);
-  const base = actionButtonLabel(action, cardPresentationsById);
   if (!view.run) return base;
   const iceLabel = runCurrentIceLabel(view);
   if (action.type === "jack_out") {

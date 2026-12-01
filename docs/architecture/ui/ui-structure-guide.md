@@ -32,6 +32,29 @@ vollständigen Effekt. Systempflege verwendet „Ziehe 3 Karten“ beziehungswei
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
 verdeckte ICE-Namen bleiben auf die Korp-Ansicht begrenzt.
 
+Alle aktiven Zonen einschließlich HQ, Grip, Heap und Archives binden ihre
+Kartenmenüs über `useBoardCardActionLabel(view)` an `boardCardActionLabel`.
+`runAwareActionButtonLabel` verwendet für die Aktionsliste denselben
+ICE-Zielformatter. Er löst `payload.targetCardId` ausschließlich in den
+`view.servers[].ice` der aktuellen Spieleransicht auf und ergänzt Fort,
+1-basierte ICE-Position und den bekannten Zielnamen in der Oberflächensprache.
+Ein bereits im Aktionstext enthaltener Zielname wird nicht wiederholt.
+Unbekanntes ICE erhält nur seine öffentliche Position, ohne Titelauflösung.
+Bekanntem ICE muss ein sichtbarer Name zugeordnet sein; eine fehlende Bindung
+scheitert ausdrücklich. Strukturierte Rezvarianten bleiben auch bei identischem
+Ziel unterscheidbar. Autorenlabels werden dafür nicht als Datenquelle geparst.
+
+Dies gilt unabhängig von Karte und Set, auch für neue Operationen mit
+On-play-Zielen. Kartenautoren liefern die Zielbindung über die Engine;
+kartenspezifische UI-Sondertexte sind dafür nicht erforderlich. Der reine
+`contextualCardActionLabel` besitzt keine Spieleransicht und darf den
+gemeinsamen Formatter in solchen Menüs nicht ersetzen.
+`features/game-board/hand-card-action-targets.test.tsx` rendert die echten
+Handkartenmenüs mit nativen und nummerierten Arbeitsauftrag-Angeboten in
+DE/EN/FR und prüft Zielnamen, Positionen, Rezvarianten, unbekannte Ziele und
+unveränderte Aktionsdaten. Neue zielgebundene Karten erhalten eine entsprechende
+Regression am tatsächlich genutzten Menü; ein isolierter Labeltest genügt nicht.
+
 Die gemeinsame Liste begrenzt ihre Höhe auf acht tatsächlich gemessene
 Aktionszeilen und den sichtbaren Bildausschnitt. Weitere Aktionen bleiben
 scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus
