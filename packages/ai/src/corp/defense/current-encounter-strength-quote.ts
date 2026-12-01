@@ -3,6 +3,7 @@ import type {
   LegalAction,
   VisibleCorpEncounterStrengthQuote,
 } from "@netgrid/shared";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { sanitizeVisibleEffectiveIceRunQuote } from "../../actions/visible-effective-ice-run-quote";
@@ -78,6 +79,7 @@ export function validateCurrentEncounterStrengthQuote(
             "after",
             "beforeExchange",
             "afterExchange",
+            "runEndCounter",
           ]
         : ["reason"]),
     ]) ||
@@ -85,7 +87,6 @@ export function validateCurrentEncounterStrengthQuote(
       value.kind !== "ice_strength_protection") ||
     value.schemaVersion !== 1 ||
     typeof value.sourceTrashed !== "boolean" ||
-    (value.complete === true && value.sourceTrashed !== true) ||
     value.expires !== "encounter_end" ||
     ![
       "actionId",
@@ -109,9 +110,37 @@ export function validateCurrentEncounterStrengthQuote(
     if (!text(value.reason)) return invalid();
   } else {
     if (!integer(value.corpCreditsAfter)) return invalid();
+    validateEncounterStrengthLifecycle(value, invalid);
     validateEncounterStrengthProjection(value, invalid);
   }
   return structuredClone(value) as unknown as VisibleCorpEncounterStrengthQuote;
+}
+
+/** A retained source must declare its delayed strength debt, rather than being
+ * valued as an unlimited free boost. No future run outcome is certified here. */
+export function validateEncounterStrengthLifecycle(
+  value: Record<string, unknown>,
+  invalid: () => never,
+): void {
+  const c = value.runEndCounter;
+  if (value.sourceTrashed === true) {
+    if (c !== null) invalid();
+    return;
+  }
+  if (
+    !record(c) ||
+    !closed(c, ["counterType", "amount", "counterEffect"]) ||
+    c.counterType !== "strain" ||
+    !integer(c.amount) ||
+    c.amount === 0 ||
+    !record(c.counterEffect) ||
+    !closed(c.counterEffect, ["kind", "amountPerCounter", "minimumStrength"]) ||
+    c.counterEffect.kind !== "ice_strength" ||
+    !Number.isSafeInteger(c.counterEffect.amountPerCounter) ||
+    Number(c.counterEffect.amountPerCounter) >= 0 ||
+    c.counterEffect.minimumStrength !== 0
+  )
+    invalid();
 }
 
 /** Shared deep run/break facts for actual and explicitly conditional Engine quotes. */
@@ -352,7 +381,18 @@ export function assessCurrentEncounterStrength(
     evidenceCode: `corp_encounter_strength_${reason}:${fort.id}:${action.actionId}`,
   });
   if (!q.complete) return result(false, `unresolved_${q.reason}`);
+  const declared = planningCardByDefinitionId(
+    q.sourceDefinitionId,
+  )?.engine.abilities?.find((a) => a.capabilityKey === q.capabilityKey)
+    ?.effects[0];
   if (
+    !declared ||
+    !sameStructure(
+      q.runEndCounter,
+      declared.kind === "add_current_encounter_ice_strength"
+        ? (declared.runEndCounter ?? null)
+        : null,
+    ) ||
     q.corpCreditsAfter !== input.playerView.own.credits - q.creditCost ||
     !sameStructure(q.before, target.effectiveRunQuote)
   )

@@ -22,6 +22,7 @@ import { sanitizeCurrentCorpPunishQuoteSet } from "./corp/punish/punish-route-qu
 import { sanitizeCorpStartDrawQuote } from "./runtime/corp-start-draw-quote-input";
 import { validateCurrentEncounterStrengthQuote } from "./corp/defense/current-encounter-strength-quote";
 import { validateEncounterStrengthPreparationQuote } from "./corp/defense/encounter-strength-preparation-quote";
+import { validateIceCounterRepairQuote } from "./corp/defense/ice-counter-repair-quote";
 import {
   forcedIceRezChoiceIceId,
   sanitizeForcedIceRezChoiceQuote,
@@ -202,6 +203,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "corpPostPassIceMoveQuoteJson",
   "corpTemporaryIceStrengthPulseQuoteJson",
   "corpEncounterStrengthPreparationQuoteJson",
+  "corpIceCounterRepairQuoteJson",
   "postInstallRezQuoteExpiresAtStateVersion",
   "postInstallRezQuoteComplete",
   "postInstallRezQuoteCostKind",
@@ -4015,6 +4017,13 @@ function sanitizeLegalActionPayload(
       "Canonical CardSpec capability Action requires an exact payload binding.",
     );
   if (!payload) return {};
+  if (payload.corpIceCounterRepairQuoteJson !== undefined) {
+    if (typeof payload.corpIceCounterRepairQuoteJson !== "string")
+      throw Error("Invalid ICE counter repair payload.");
+    validateIceCounterRepairQuote(
+      JSON.parse(payload.corpIceCounterRepairQuoteJson),
+    );
+  }
   if (payload.corpEncounterStrengthPreparationQuoteJson !== undefined) {
     if (typeof payload.corpEncounterStrengthPreparationQuoteJson !== "string")
       throw new Error("Invalid encounter strength preparation payload.");

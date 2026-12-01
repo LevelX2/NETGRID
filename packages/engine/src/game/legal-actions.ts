@@ -57,6 +57,7 @@ import { buildLegalAction } from "./turn/action-builders";
 import { visibleTemporaryIceStrengthPulseQuote } from "./view/visible-ice-strength-pulse-quote";
 import { cloneGameStateForAction } from "./apply-action-state";
 import { visibleEncounterStrengthPreparationQuote } from "./view/visible-encounter-strength-preparation-quote";
+import { visibleIceCounterRepairQuote } from "./view/visible-ice-counter-repair-quote";
 
 import { visibleMaintenanceAccessQuote } from "./view/visible-maintenance-access-quote";
 import { visibleMaintenancePreparationQuote } from "./view/visible-maintenance-preparation-quote";
@@ -399,6 +400,14 @@ export function buildLegalActions(
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
   for (const action of actions) {
+    const counterRepair = visibleIceCounterRepairQuote(host.state, action, () =>
+      projectCurrentActivatedAbilityForQuote(host.state, action),
+    );
+    if (counterRepair)
+      action.payload = {
+        ...action.payload,
+        corpIceCounterRepairQuoteJson: JSON.stringify(counterRepair),
+      };
     const encounterStrength = visibleRunnerEncounterIceStrengthQuote(
       host.state,
       action,

@@ -2,6 +2,7 @@ import type { VisibleCorpEncounterStrengthPreparationQuote } from "@netgrid/shar
 import {
   sameStructure,
   validateEncounterStrengthProjection,
+  validateEncounterStrengthLifecycle,
 } from "./current-encounter-strength-quote";
 
 const integer = (v: unknown): v is number =>
@@ -58,6 +59,7 @@ export function validateEncounterStrengthPreparationQuote(
             "after",
             "beforeExchange",
             "afterExchange",
+            "runEndCounter",
           ]
         : ["reason"]),
     ]) ||
@@ -80,7 +82,6 @@ export function validateEncounterStrengthPreparationQuote(
     value.iceOrder.some((id) => !text(id)) ||
     new Set(value.iceOrder).size !== value.iceOrder.length ||
     typeof value.sourceTrashed !== "boolean" ||
-    (value.complete === true && value.sourceTrashed !== true) ||
     value.expires !== "encounter_end" ||
     (value.complete !== true && value.complete !== false)
   )
@@ -105,6 +106,7 @@ export function validateEncounterStrengthPreparationQuote(
     )
       return invalid();
     validateEncounterStrengthProjection(value);
+    validateEncounterStrengthLifecycle(value, invalid);
   }
   return structuredClone(
     value,

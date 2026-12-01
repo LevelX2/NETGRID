@@ -7,6 +7,10 @@ import { cardSpecImplementationDefinitionIds } from "@netgrid/cards/engine";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { activatedAbilityBindingsForDefinition } from "../../ability-engine/card-capability-binding";
+import {
+  closedEncounterStrengthResponse,
+  sameEncounterStrengthResponse,
+} from "../../ability-engine/encounter-strength-response-definition";
 import { quoteCorpRootRezCost } from "../payment";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { hasUnprovenInstalledRunnerVisibility } from "./post-install-rez-background";
@@ -19,10 +23,6 @@ const closed = (v: object, keys: readonly string[]) =>
 const integer = (v: unknown): v is number =>
   Number.isSafeInteger(v) && Number(v) >= 0;
 const requiredImplementations = new Set(cardSpecImplementationDefinitionIds());
-const mechanics = (v: object) =>
-  JSON.stringify(
-    Object.fromEntries(Object.entries(v).filter(([key]) => key !== "label")),
-  );
 
 /** A bounded conditional potential, not a future action/legality or run result.
  * No run, future action ID or opponent choice is manufactured. Every actual
@@ -134,44 +134,13 @@ export function visibleEncounterStrengthPreparationQuote(
     return incomplete("not_bound_install_or_current_approach");
   const implementation = cardImplementationForDefinitionId(source.definitionId),
     effect = ability.effects[0];
+  const response = closedEncounterStrengthResponse(implementation);
   if (
     !implementation ||
     implementation.cardDefinitionId !== source.definitionId ||
-    !closed(implementation, ["cardDefinitionId", "unique", "abilities"]) ||
-    implementation.abilities?.length !== 1 ||
-    mechanics(implementation.abilities[0]!) !== mechanics(ability) ||
-    (implementation.unique &&
-      (!closed(implementation.unique, ["kind", "controller"]) ||
-        implementation.unique.kind !== "unique_by_title" ||
-        implementation.unique.controller !== "corp")) ||
-    !closed(ability, [
-      "capabilityKey",
-      "addressability",
-      "kind",
-      "timing",
-      "costs",
-      "effects",
-      "label",
-    ]) ||
-    ability.kind !== "activated" ||
-    ability.timing !== "corp_encounter" ||
-    ability.effects.length !== 1 ||
+    !response ||
+    !sameEncounterStrengthResponse(response, ability) ||
     effect?.kind !== "add_current_encounter_ice_strength" ||
-    !closed(effect, ["kind", "target", "amount", "expires", "visibility"]) ||
-    effect.target !== "encountered_ice_on_source_fort" ||
-    effect.expires !== "encounter_end" ||
-    effect.visibility !== "public" ||
-    !integer(effect.amount) ||
-    effect.amount === 0 ||
-    ability.costs.filter((c) => c.kind === "trash_source" && c.amount === 1)
-      .length !== 1 ||
-    ability.costs.some(
-      (c) =>
-        !closed(c, ["kind", "amount"]) ||
-        !["credit", "trash_source"].includes(c.kind) ||
-        (c.kind === "trash_source" && c.amount !== 1) ||
-        !integer(c.amount),
-    ) ||
     Object.values(state.cardInstances).some((c) => c.hostedOn === action.source)
   )
     return incomplete("source_cost_or_lifecycle_projection_required");
@@ -264,6 +233,7 @@ export function visibleEncounterStrengthPreparationQuote(
     rezCredits,
     activationCredits,
     corpCreditsAfterPreparationAndUse: afterCredits,
+    runEndCounter: structuredClone(effect.runEndCounter ?? null),
     remainingEndTheRunCount,
     before,
     after,

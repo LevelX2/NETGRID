@@ -152,7 +152,7 @@ function decisionPath(input: AiDecisionInput) {
   return input.legalActions.find((a) => a.actionId === d.actionId)!;
 }
 
-it("keeps the delayed reusable card explicitly unmodeled, with correct costs and Defense-owned pass", () => {
+it("uses reusable encounter strength through Defense, preserving its source and binding its delayed strain", () => {
   const f = native("c21-approved-quote-boundary", 4, 624);
   const original = hashState(f.state);
   const input = f.input(f.state),
@@ -160,17 +160,25 @@ it("keeps the delayed reusable card explicitly unmodeled, with correct costs and
     q = quote(input, offered);
   expect(hashState(f.state)).toBe(original);
   expect(q).toMatchObject({
-    complete: false,
-    reason: "source_cost_or_lifecycle_projection_required",
+    complete: true,
     sourceCardInstanceId: f.source,
     targetIceInstanceId: f.ice,
     stateVersion: f.state.stateVersion,
     actionId: offered.actionId,
     creditCost: 0,
     sourceTrashed: false,
+    runEndCounter: {
+      counterType: "strain",
+      amount: 1,
+      counterEffect: {
+        kind: "ice_strength",
+        amountPerCounter: -1,
+        minimumStrength: 0,
+      },
+    },
   });
   expect(assessCorpPaidEncounterDefense(input, offered)).toMatchObject({
-    productive: false,
+    productive: true,
   });
   expect(
     quote(
@@ -179,10 +187,22 @@ it("keeps the delayed reusable card explicitly unmodeled, with correct costs and
     ),
   ).toEqual(q);
   const selected = decisionPath(input);
-  expect(selected.type).toBe("continue_run");
-  const after = applied(f.state, selected);
+  expect(selected.actionId).toBe(offered.actionId);
+  let after = applied(f.state, selected);
   expect(after.corp.credits).toBe(f.state.corp.credits);
-  expect(after.run?.runEndIceCounters).toBeUndefined();
+  expect(after.run?.runEndIceCounters).toEqual([
+    expect.objectContaining({
+      sourceCardInstanceId: f.source,
+      targetIceId: f.ice,
+      amount: 1,
+      counterType: "strain",
+    }),
+  ]);
+  expect(
+    getLegalActions(after, "corp").some(
+      (a) => a.source === f.source && a.type === "activated_card_ability",
+    ),
+  ).toBe(false);
   expect(after.corp.archives).not.toContain(f.source);
   expect(
     JSON.stringify(buildMatchPlayerOffer(getPlayerView(f.state, "corp"))),
@@ -192,11 +212,25 @@ it("keeps the delayed reusable card explicitly unmodeled, with correct costs and
       .servers.flatMap((server) => server.ice)
       .every((card) => card.currentEncounterDefenseQuotes === undefined),
   ).toBe(true);
+  for (let step = 0; after.run && step < 20; step++) {
+    const pass = [
+      ...getLegalActions(after, "corp"),
+      ...getLegalActions(after, "runner"),
+    ].find((a) => a.type === "continue_run");
+    if (!pass)
+      throw Error(`Missing native run continuation at ${after.timingPoint}`);
+    after = applied(after, pass);
+  }
+  expect(after.run).toBeUndefined();
+  expect(after.cardInstances[f.ice]!.counters?.strain).toBe(1);
+  expect(after.corp.servers.find((s) => s.id === "hq")!.root).toContain(
+    f.source,
+  );
   replay(f.initial, after);
 });
 
 it.each(["actionId", "stateVersion", "sourceTrashed"] as const)(
-  "rejects an incorrect %s even on an incomplete reusable-source quote",
+  "rejects an incorrect %s on a reusable-source quote",
   (field) => {
     const f = native("c21-incomplete-drift-" + field, 4, 624);
     const input = f.input(f.state),
@@ -211,37 +245,81 @@ it.each(["actionId", "stateVersion", "sourceTrashed"] as const)(
   },
 );
 
-it("does not pay when the visible break was already unaffordable", () => {
-  const f = native("c21-ai-already-denied", 2),
-    input = f.input(f.state),
-    offered = ability(input, f.source);
-  expect(assessCorpPaidEncounterDefense(input, offered)).toMatchObject({
-    productive: false,
-  });
-  expect(decisionPath(input).type).toBe("continue_run");
-});
+it.each([624, 672])(
+  "does not pay or add strain for %i when the visible break was already unaffordable",
+  (definitionId) => {
+    const f = native(`c21-ai-already-denied-${definitionId}`, 2, definitionId),
+      input = f.input(f.state),
+      offered = ability(input, f.source);
+    expect(assessCorpPaidEncounterDefense(input, offered)).toMatchObject({
+      productive: false,
+    });
+    expect(decisionPath(input).type).toBe("continue_run");
+  },
+);
 
-it("passes when the unbroken ETR stays payable both before and after the bonus", () => {
-  const f = native("c21-ai-payable-both", 20),
-    input = f.input(f.state),
-    action = ability(input, f.source);
-  expect(quote(input, action)).toMatchObject({
+it.each([624, 672])(
+  "passes with %i when the unbroken ETR stays payable both before and after the bonus",
+  (definitionId) => {
+    const f = native(`c21-ai-payable-both-${definitionId}`, 20, definitionId),
+      input = f.input(f.state),
+      action = ability(input, f.source);
+    expect(quote(input, action)).toMatchObject({
+      complete: true,
+      remainingEndTheRunCount: 1,
+      beforeExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
+      afterExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
+    });
+    expect(assessCorpPaidEncounterDefense(input, action)).toMatchObject({
+      productive: false,
+    });
+    const chosen = decisionPath(input);
+    expect(chosen.type).toBe("continue_run");
+    const state = applied(f.state, chosen);
+    expect(state.corp.credits).toBe(f.state.corp.credits);
+    expect(
+      state.corp.servers.find((server) => server.id === "hq")!.root,
+    ).toContain(f.source);
+    replay(f.initial, state);
+  },
+);
+
+it.each(["missing", "wrong_amount", "unknown_effect"])(
+  "rejects %s delayed-strain facts on a retained source",
+  (kind) => {
+    const f = native(`c21-ai-delayed-drift-${kind}`, 4, 624);
+    const input = f.input(f.state),
+      action = ability(input, f.source),
+      q = quote(input, action);
+    if (!q.complete || !q.runEndCounter)
+      throw Error("Complete retained-source quote required");
+    if (kind === "missing") q.runEndCounter = null;
+    else if (kind === "wrong_amount") q.runEndCounter.amount++;
+    else if (kind === "unknown_effect")
+      Object.assign(q.runEndCounter.counterEffect, { futureEffect: true });
+    expect(() => assessCorpPaidEncounterDefense(input, action)).toThrow(
+      "engine_quote_contract_failed",
+    );
+  },
+);
+
+it("keeps a reusable source idle once every ETR is already broken", () => {
+  const f = native("c21-ai-no-remaining-etr", 4, 624);
+  f.state.run!.brokenSubroutineIndexes = [0];
+  const initial = structuredClone(f.state);
+  const input = f.input(f.state),
+    offered = ability(input, f.source);
+  expect(quote(input, offered)).toMatchObject({
     complete: true,
-    remainingEndTheRunCount: 1,
-    beforeExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
-    afterExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
+    remainingEndTheRunCount: 0,
+    beforeExchange: null,
+    afterExchange: null,
   });
-  expect(assessCorpPaidEncounterDefense(input, action)).toMatchObject({
-    productive: false,
-  });
-  const chosen = decisionPath(input);
-  expect(chosen.type).toBe("continue_run");
-  const state = applied(f.state, chosen);
-  expect(state.corp.credits).toBe(f.state.corp.credits);
-  expect(
-    state.corp.servers.find((server) => server.id === "hq")!.root,
-  ).toContain(f.source);
-  replay(f.initial, state);
+  const selected = decisionPath(input);
+  expect(selected.type).toBe("continue_run");
+  const after = applied(f.state, selected);
+  expect(after.run?.runEndIceCounters).toBeUndefined();
+  replay(initial, after);
 });
 
 it.each([

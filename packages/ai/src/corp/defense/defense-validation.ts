@@ -616,6 +616,7 @@ export function genericDefensePhase(
     value === "fund_rez_reserve" ||
     value === "rez_response" ||
     value === "activate_run_defense" ||
+    value === "repair_ice_counters" ||
     value === "recover_exposed_agenda" ||
     value === "pass_encounter" ||
     value === "decline_rez"
@@ -1265,6 +1266,7 @@ export function isValidDefenseSignal(
         ? value.parentProjectId === undefined &&
           value.parentNeedId === undefined &&
           (value.phase === "prepare_access_protection" ||
+          value.phase === "repair_ice_counters" ||
           value.iceRezReserveSourceSupport !== undefined
             ? nonEmptyString(value.sourceCardInstanceId) &&
               Array.isArray(value.actionIds) &&

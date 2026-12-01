@@ -26,6 +26,8 @@ import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { validateEncounterStrengthPreparationQuote } from "./encounter-strength-preparation-quote";
+import { buildAiDecisionInputDto } from "../../input-dto";
+import { validateIceCounterRepairQuote } from "./ice-counter-repair-quote";
 
 afterEach(() => {
   resetResidentPlanPortfolioMemory();
@@ -208,45 +210,164 @@ function offered(f: ReturnType<typeof native>, state = f.state) {
   };
 }
 
-it("keeps install and approach preparation incomplete for reusable support with delayed ICE strain", () => {
+it("installs and rezzes reusable encounter support through Defense with its delayed strain declared", () => {
   const f = native("c21-reusable-preparation");
   const original = hashState(f.state);
   const install = offered(f);
   expect(install.quote).toMatchObject({
-    complete: false,
-    reason: "source_cost_or_lifecycle_projection_required",
+    complete: true,
     context: "install",
     actionId: install.action.actionId,
     stateVersion: f.state.stateVersion,
     sourceCardInstanceId: f.source,
     sourceDefinitionId: 624,
     sourceTrashed: false,
+    runEndCounter: { counterType: "strain", amount: 1 },
   });
   expect(hashState(f.state)).toBe(original);
+  const selectedInstall = chosen(f, f.state);
+  expect(selectedInstall.plan.moduleId).toBe("corp.defend_servers");
+  expect(selectedInstall.action.actionId).toBe(install.action.actionId);
   const state = approach(f);
   const rez = offered(f, state);
   expect(rez.action.costs).toEqual([{ credits: 2 }]);
   expect(rez.quote).toMatchObject({
-    complete: false,
-    reason: "source_cost_or_lifecycle_projection_required",
+    complete: true,
     context: "rez",
     sourceTrashed: false,
     runId: state.run!.runId,
   });
   const selected = chosen(f, state);
   expect(selected.plan.moduleId).toBe("corp.defend_servers");
-  expect(selected.action.type).toBe("decline_rez");
+  expect(selected.action.actionId).toBe(rez.action.actionId);
   const after = execute(state, selected.action);
-  expect(after.corp.credits).toBe(state.corp.credits);
-  expect(after.cardInstances[f.source]!.rezzed).toBe(false);
+  expect(after.corp.credits).toBe(state.corp.credits - 2);
+  expect(after.cardInstances[f.source]!.rezzed).toBe(true);
   expect(
     JSON.stringify(buildMatchPlayerOffer(getPlayerView(state, "corp"))),
   ).not.toContain("corpEncounterStrengthPreparationQuoteJson");
   replay(f.initial, after);
 });
 
+function repairFixture(seed: string, strain = 3, runnerCredits = 3) {
+  const f = native(seed, runnerCredits);
+  let state = installed(f);
+  state = apply(
+    state,
+    "corp",
+    (a) => a.type === "rez_card" && a.source === f.source,
+  );
+  state.cardInstances[f.ice]!.strengthModifier = 3;
+  state.cardInstances[f.ice]!.counters = { strain, power: 2 };
+  const initial = structuredClone(state);
+  return { f, state, initial };
+}
+
+it("repairs strain through the real Defense plan, removes only those counters, and replays", () => {
+  const { f, state, initial } = repairFixture("c21-strain-repair-native");
+  const hash = hashState(state);
+  const input = f.input(state);
+  const action = input.legalActions.find(
+    (a) =>
+      a.source === f.source &&
+      a.payload?.cardImplementationAbilityKey === "remove_local_ice_strain",
+  )!;
+  expect(action).toBeDefined();
+  const quote = validateIceCounterRepairQuote(
+    JSON.parse(String(action.payload?.corpIceCounterRepairQuoteJson)),
+  );
+  expect(quote).toMatchObject({
+    complete: true,
+    countersRemoved: 3,
+    creditCost: 1,
+    clickCost: 1,
+    targetIceInstanceId: f.ice,
+    sourceCardInstanceId: f.source,
+    before: { effectiveStrength: 2 },
+    after: { effectiveStrength: 5 },
+    beforeExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
+    afterExchange: { runnerBreak: { canPayFromCurrentCredits: false } },
+  });
+  expect(hashState(state)).toBe(hash);
+  const transported = buildAiDecisionInputDto(input);
+  expect(
+    transported.legalActions.find((a) => a.actionId === action.actionId)
+      ?.payload?.corpIceCounterRepairQuoteJson,
+  ).toBe(action.payload?.corpIceCounterRepairQuoteJson);
+  const selection = chosen(f, state);
+  expect(selection.plan.moduleId).toBe("corp.defend_servers");
+  expect(selection.action.actionId).toBe(action.actionId);
+  const after = execute(state, selection.action);
+  expect(after.corp.credits).toBe(state.corp.credits - 1);
+  expect(after.corp.clicks).toBe(state.corp.clicks - 1);
+  expect(after.cardInstances[f.ice]!.counters).toEqual({ power: 2 });
+  expect(after.cardInstances[f.source]!.rezzed).toBe(true);
+  expect(
+    JSON.stringify(buildMatchPlayerOffer(getPlayerView(state, "corp"))),
+  ).not.toContain("corpIceCounterRepairQuoteJson");
+  expect(JSON.stringify(getPlayerView(state, "runner"))).not.toContain(
+    "corpIceCounterRepairQuoteJson",
+  );
+  replay(initial, after);
+});
+
+it.each([
+  "small_gain",
+  "already_denied",
+  "no_etr",
+  "unrezzed",
+  "no_strain",
+  "empty_remote",
+] as const)("does not waste a repair action for %s", (kind) => {
+  const { f, state } = repairFixture(
+    `c21-strain-repair-${kind}`,
+    kind === "small_gain" ? 1 : 3,
+    kind === "already_denied" ? 0 : 20,
+  );
+  if (kind === "no_etr") state.cardInstances[f.ice]!.definitionId = 461;
+  if (kind === "unrezzed") {
+    state.cardInstances[f.ice]!.rezzed = false;
+    state.cardInstances[f.ice]!.faceup = false;
+  }
+  if (kind === "no_strain") delete state.cardInstances[f.ice]!.counters!.strain;
+  if (kind === "empty_remote") {
+    removeEverywhere(state, f.agenda);
+    state.corp.rd.push(f.agenda);
+    state.cardInstances[f.agenda]!.zone = { side: "corp", zone: "rd" };
+  }
+  const selection = chosen(f, state);
+  expect(selection.action.payload?.cardImplementationAbilityKey).not.toBe(
+    "remove_local_ice_strain",
+  );
+  const initial = structuredClone(state);
+  replay(initial, execute(state, selection.action));
+});
+
+it.each([
+  "actionId",
+  "stateVersion",
+  "targetIceInstanceId",
+  "targetServerId",
+  "countersRemoved",
+  "creditCost",
+  "clickCost",
+] as const)(
+  "rejects %s drift in repair facts instead of selecting the damaged offer",
+  (key) => {
+    const { f, state } = repairFixture(`c21-strain-repair-drift-${key}`);
+    const input = f.input(state);
+    const action = input.legalActions.find(
+      (a) => a.payload?.corpIceCounterRepairQuoteJson,
+    )!;
+    const q = JSON.parse(String(action.payload!.corpIceCounterRepairQuoteJson));
+    q[key] = typeof q[key] === "number" ? q[key] + 1 : q[key] + ":wrong";
+    action.payload!.corpIceCounterRepairQuoteJson = JSON.stringify(q);
+    expect(() => chooseAiAction(input)).toThrow("engine_quote_contract_failed");
+  },
+);
+
 it.each(["actionId", "stateVersion", "sourceTrashed"] as const)(
-  "rejects %s drift on the incomplete preparation through the normal owner",
+  "rejects %s drift on the preparation through the normal owner",
   (field) => {
     const f = native("c21-reusable-preparation-drift-" + field);
     const state = approach(f);
@@ -277,4 +398,29 @@ it("retains the hidden-identity boundary instead of inspecting concealed Runner 
   f.state.cardInstances[f.breaker]!.definitionId = 249;
   expect(offered(f).quote).toEqual(one);
   expect(one).not.toHaveProperty("after");
+});
+
+it("defers repair with concealed Runner identities without inspecting their definitions", () => {
+  const { f, state } = repairFixture("c21-repair-hidden-identity");
+  state.cardInstances[f.breaker]!.faceup = false;
+  const read = () => {
+    const input = f.input(state);
+    const action = input.legalActions.find(
+      (a) => a.payload?.corpIceCounterRepairQuoteJson,
+    )!;
+    return validateIceCounterRepairQuote(
+      JSON.parse(String(action.payload?.corpIceCounterRepairQuoteJson)),
+    );
+  };
+  const one = read();
+  expect(one).toMatchObject({
+    complete: false,
+    reason: "installed_runner_visibility_unproven",
+  });
+  state.cardInstances[f.breaker]!.definitionId = 249;
+  expect(read()).toEqual(one);
+  expect(one).not.toHaveProperty("after");
+  expect(
+    chosen(f, state).action.payload?.cardImplementationAbilityKey,
+  ).not.toBe("remove_local_ice_strain");
 });
