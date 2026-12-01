@@ -121,7 +121,9 @@ Ereignisse und Katalogdaten bleiben unverändert.
 Die gewünschte Bildfassung wird pro Karte aus dem Bildmanifest gewählt. Fehlt
 sie, wird die englische Fassung verwendet. Aktuell gibt es englische und
 deutsche vollständige Wartungsfenster-Bilder sowie deutsche Skins einzelner
-Originalkarten; französische Bilder sind noch nicht vorhanden. Eine verfügbare
+Originalkarten. Argus besitzt zusätzlich eine französische vollständige
+Bildfassung aus seiner optionalen, vollständig geprüften französischen
+CardSpec-Übersetzung. Eine verfügbare
 Sprachfassung hat Vorrang vor dem persönlichen englischen Basisbild. Fehlerhafte
 registrierte Bildmetadaten werden weiterhin abgewiesen.
 

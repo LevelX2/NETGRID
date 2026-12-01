@@ -178,6 +178,14 @@ export function projectPublicCard(
               spec.text.localizations.de.title,
               spec.text.localizations.de,
             ),
+            ...(spec.text.localizations.fr
+              ? {
+                  fr: projectLocalizedCardText(
+                    spec.text.localizations.fr.title,
+                    spec.text.localizations.fr,
+                  ),
+                }
+              : {}),
           },
         }
       : {}),

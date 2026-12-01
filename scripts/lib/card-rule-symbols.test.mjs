@@ -17,6 +17,31 @@ const symbols = (text, options) =>
     .flatMap((g) => g.items)
     .filter((i) => i.kind === "symbol")
     .map((i) => ({ symbol: i.symbol, amount: i.amount }));
+test("overload and restoration headings are bold without emphasizing maintenance prose", () => {
+  const text =
+    "• Überlastung: Trace 4.\n\nWartung: 1 Aktion + 2 Credits.\n\nVersetze Argus in Wartung: Führe den Effekt aus.";
+  const groups = ruleTextGroups(text);
+  assert.equal(ruleTextFromGroups(groups), text);
+  const words = groups
+    .flatMap((group) => group.items)
+    .filter((item) => item.kind === "text");
+  assert.equal(
+    words.filter((item) => item.text.replace(/:$/u, "") === "Wartung" && item.bold).length,
+    1,
+  );
+  assert.equal(
+    words.filter((item) => item.text.replace(/:$/u, "") === "Wartung" && !item.bold).length,
+    1,
+  );
+  assert.deepEqual(
+    symbols("Maintenance : 1 action + 2 crédits : Retirez le pion."),
+    [
+      { symbol: "action", amount: 1 },
+      { symbol: "gridmark", amount: 2 },
+    ],
+  );
+});
+
 test("DE/EN activation costs use the same existing action and credit symbols", () => {
   assert.deepEqual(symbols("Eine Aktion, 2 Credits: Ziehe 3 Karten."), [
     { symbol: "action", amount: 1 },
@@ -37,6 +62,7 @@ test("several actions, single credits and zero prices keep their actual amounts"
     [
       { symbol: "action", amount: 2 },
       { symbol: "gridmark", amount: 1 },
+      { symbol: "gridmark", amount: 0 },
     ],
   );
 });
@@ -65,7 +91,7 @@ test("prose retains its verb and an unquantified action remains prose", () => {
   );
   assert.equal(items.filter((i) => i.kind === "symbol").length, 1);
 });
-test("credit numbers remain readable on the dark Runner rules panel", () => {
+test("credit numbers use white ink on a black coin on the dark Runner rules panel", () => {
   const svg = frameRuleSymbolSvg({
     symbol: "gridmark",
     amount: 12,
@@ -74,7 +100,10 @@ test("credit numbers remain readable on the dark Runner rules panel", () => {
     size: 24,
     color: "#c4e7ac",
   });
-  assert.match(svg, /fill="#c4e7ac"/);
+  assert.match(svg, /fill="#141719"/);
+  assert.match(svg, /data-credit-rim="serrated"/);
+  assert.match(svg, /fill="#bdc6cc"/);
+  assert.match(svg, /fill="#f5f5ee"/);
   assert.match(svg, />12<\/text>/);
 });
 
@@ -178,6 +207,7 @@ test("mixed costs preserve amounts, punctuation and exact literal card-title bin
     { symbol: "action", amount: 2 },
     { symbol: "gridmark", amount: 12 },
     { symbol: "trash", amount: 1 },
+    { symbol: "gridmark", amount: 0 },
   ]);
   assertRawRoundTrip(text, ruleTextGroups(text, options));
   assert.equal(symbols("Trash Faultline:").length, 0);

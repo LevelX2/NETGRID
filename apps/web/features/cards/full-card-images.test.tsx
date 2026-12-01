@@ -1,7 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
-import { fullCardImageAsset } from "../../app/card-image-manifest";
+import {
+  cardImageLanguage,
+  fullCardImageAsset,
+} from "../../app/card-image-manifest";
 import { maintenanceWindowCardImageData } from "@netgrid/runtime-data/display-assets";
 import messages from "../../messages/en.json";
 import { CardImagePreferenceContext } from "./card-display-settings";
@@ -12,11 +15,12 @@ describe("complete set card faces follow the selected card language", () => {
   it.each([
     { cardId: 650, type: "hardware" as const, title: "Hot-Plug Bay" },
     { cardId: 649, type: "operation" as const, title: "Work Order" },
+    { cardId: 658, type: "ice" as const, title: "Argus" },
   ])(
     "switches $type deck and game faces without adding a second template",
     ({ cardId, type, title }) => {
       for (const cardLanguage of ["en", "de", "fr"] as const) {
-        const language = cardLanguage === "de" ? "de" : "en",
+        const language = cardImageLanguage(cardId, cardLanguage),
           asset = fullCardImageAsset(cardId, language)!;
         const html = renderToStaticMarkup(
           <IntlProvider locale="en" messages={messages} timeZone="UTC">
@@ -46,8 +50,8 @@ describe("complete set card faces follow the selected card language", () => {
         expect(html).not.toContain("hardwareImageOverlay");
         expect(html).not.toContain("operationImageOverlay");
         expect(html.match(/variant=thumb/g)?.length).toBeGreaterThanOrEqual(2);
-        if (cardLanguage === "de") expect(html).toContain("skin=de");
-        else expect(html).not.toContain("skin=de");
+        if (language !== "en") expect(html).toContain(`skin=${language}`);
+        else expect(html).not.toMatch(/skin=(de|fr)/);
       }
     },
   );

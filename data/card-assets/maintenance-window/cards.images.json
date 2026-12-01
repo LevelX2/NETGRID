@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "6919e4d40204451ae916700157abbc6209cedcacaa9ed8ae2e1571b3c8a8d901",
+  "frameSHA256": "2efc423391dd693c5597f47c200a8f5255bc9dd3afa7e79d1489235952fc9dd8",
   "cards": [
     {
       "cardId": 622,
@@ -604,16 +604,21 @@
       "printingId": "maintenance_window_mw-c11",
       "title": {
         "de": "Argus",
-        "en": "Argus"
+        "en": "Argus",
+        "fr": "Argus"
       },
       "artifactHash": "bbc6c6c444b7bdd229d69024482271e9903ab9cc140757ce370ad426da887352",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c11-en-2df4bca73b7739c0.png",
-        "sha256": "2df4bca73b7739c0a41133bca4041366001d9a246379b4991173e6eaf3a4d712"
+        "file": "generated-maintenance-window/maintenance_window_mw-c11-en-4f34f8d67cc87a12.png",
+        "sha256": "4f34f8d67cc87a129c738074acceaf16a1a2c4ab4d6d351b978e57e22c82aa8e"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c11-de-4c13144376ff21e4.png",
-        "sha256": "4c13144376ff21e4d7ad5f929d3c67716ffc1a7620c19dfd753aee13a4752b69"
+        "file": "generated-maintenance-window/maintenance_window_mw-c11-de-982849ef82d42142.png",
+        "sha256": "982849ef82d421423a24797ca9407f42c7ade8931eb55c73671adcd0b03d38d8"
+      },
+      "fr": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c11-fr-a7a213ccd4f054ea.png",
+        "sha256": "a7a213ccd4f054ea545b9c78206044e6e630259eb88e2da806ffdeaf64aa92ef"
       }
     },
     {

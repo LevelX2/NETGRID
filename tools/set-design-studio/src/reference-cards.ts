@@ -708,7 +708,11 @@ export type PrintedCardSpecBinding = {
   readonly side: ReferenceSide;
   readonly cardType: ReferenceCardType;
   readonly characteristics: DesignCharacteristics;
-  readonly texts: { readonly de: LocaleText; readonly en: LocaleText };
+  readonly texts: {
+    readonly de: LocaleText;
+    readonly en: LocaleText;
+    readonly fr?: LocaleText;
+  };
   readonly studioReferences: readonly string[];
 };
 export type PrintedCardSpecSourceBinding = PrintedCardSpecBinding & {
@@ -847,6 +851,23 @@ export function readPrintedCardSpecBinding(
       subtitle: subtitle(text, "text"),
       rulesText: textField(text, "rulesText", "text", true),
     },
+    ...(localizations.has("fr")
+      ? (() => {
+          const fr = fields(localizations, "fr", "text.localizations");
+          return {
+            fr: {
+              title: textField(fr, "title", "text.localizations.fr"),
+              subtitle: subtitle(fr, "text.localizations.fr"),
+              rulesText: textField(
+                fr,
+                "rulesText",
+                "text.localizations.fr",
+                true,
+              ),
+            },
+          };
+        })()
+      : {}),
   };
   const engine = fields(spec, "engine", "cardSpec");
   check(

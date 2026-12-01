@@ -15,29 +15,42 @@ export function actionSymbolSvg(x, y, size, glow = true) {
   </g>`;
 }
 
+/** A hooked circular arrow distinguishes a subroutine from an action cost. */
+export function subroutineSymbolSvg(color) {
+  return `<g fill="${color}">
+    <path d="M17 17a22 22 0 1 1-2 29" fill="none" stroke="${color}" stroke-width="7" stroke-linecap="round"/>
+    <path d="M6 49l3-21l20 18Z"/>
+  </g>`;
+}
+
 export function gridmarkSymbolSvg(
   x,
   y,
   size,
   amount,
-  ink = "#04111d",
   outlined = false,
 ) {
-  const symbolSize = Math.round(size * 0.92);
-  const numberSize = size * 0.78;
-  const label = amount && amount > 1 ? String(amount) : "";
-  const numberWidth = label.length * numberSize * 0.58;
-  const symbolX = label ? x + numberWidth + size * 0.42 : x;
-  const symbolY = y + size * 0.06;
-  const centerX = symbolX + symbolSize / 2;
-  const centerY = symbolY + symbolSize / 2;
-  const numberY = y + size * 0.73;
-  return `<g>
-    ${label ? `<text x="${x}" y="${numberY}" font-family="Arial Narrow, Bahnschrift Condensed, Arial, sans-serif" font-size="${numberSize}" font-weight="950" fill="${ink}">${label}</text>` : ""}
-    <circle cx="${centerX}" cy="${centerY}" r="${symbolSize * 0.5}" fill="#e8ae16"${outlined ? ` stroke="${ink}" stroke-width="3"` : ""}/>
-    <circle cx="${centerX - symbolSize * 0.07}" cy="${centerY - symbolSize * 0.08}" r="${symbolSize * 0.38}" fill="#ffd65f"/>
-    <circle cx="${centerX - symbolSize * 0.2}" cy="${centerY - symbolSize * 0.2}" r="${symbolSize * 0.11}" fill="#fff4b0" opacity="0.9"/>
-  </g>`;
+  if (!(Number.isSafeInteger(amount) && amount >= 0) && amount !== "X")
+    throw Error(
+      "A printed credit coin requires its complete nonnegative amount or X",
+    );
+  const symbolSize = size * 0.92;
+  const label = String(amount);
+  const numberSize = size * Math.min(0.62, 1.03 / label.length);
+  const centerX = x + size / 2;
+  const centerY = y + size / 2;
+  const rim = outlined
+    ? `<polygon data-credit-rim="serrated" points="${Array.from({ length: 48 }, (_, index) => {
+        const angle = -Math.PI / 2 + index * Math.PI / 24;
+        const radius = size * (index % 2 === 0 ? 0.49 : 0.455);
+        return `${centerX + Math.cos(angle) * radius},${centerY + Math.sin(angle) * radius}`;
+      }).join(" ")}" fill="#bdc6cc"/>`
+    : "";
+  return `<g data-card-symbol="credit" data-credit-style="matte-black" data-amount="${label}">
+      ${rim}
+      <circle cx="${centerX}" cy="${centerY}" r="${outlined ? size * 0.415 : symbolSize * 0.5}" fill="#141719"/>
+      <text x="${centerX}" y="${centerY}" text-anchor="middle" dominant-baseline="central" font-family="Arial,sans-serif" font-size="${numberSize}" font-weight="700" fill="#f5f5ee">${label}</text>
+    </g>`;
 }
 
 /** The existing 70-unit frame bin, including its optional printed trash price. */
@@ -70,7 +83,7 @@ function simpleCostFragment(text) {
   return (
     text
       .replace(
-        /\b(?:(?:an?|one|two|eine|zwei|0|[1-9]\d*)\s+(?:actions?|Aktion(?:en)?|credits?)|action|Aktion)\b/giu,
+        /\b(?:(?:an?|one|two|eine|zwei|0|X|[1-9]\d*)\s+(?:actions?|Aktion(?:en)?|credits?)|action|Aktion)\b/giu,
         "",
       )
       .replace(/\b(?:pay|spend|bezahle|bezahlen|zahle|zahlen|and|und)\b/giu, "")
@@ -137,16 +150,17 @@ export function ruleTextGroups(text, { cardTitle } = {}) {
     spaced = false;
     whitespace = "";
   };
-  const plain = (value) => {
+  const plain = (value, bold = false) => {
     for (const part of value.match(/\s+|\S+/gu) ?? []) {
       if (/^\s+$/u.test(part)) {
         spaced = true;
         whitespace += part;
-      } else add({ kind: "text", text: part, raw: part });
+      } else
+        add({ kind: "text", text: part, raw: part, ...(bold ? { bold } : {}) });
     }
   };
   const pattern =
-    /\b(?:spend\s+(?:an?|one|two|[1-9]\d*)\s+actions?|(?:an?|one|two|[1-9]\d*)\s+actions?|(?:eine|zwei|[1-9]\d*)\s+Aktion(?:en)?|[1-9]\d*\s+credits?)\b|\bAction(?=\s*[:,])/giu;
+    /\b(?:spend\s+(?:an?|one|two|[1-9]\d*)\s+actions?|(?:an?|one|two|[1-9]\d*)\s+actions?|(?:eine|zwei|[1-9]\d*)\s+Aktion(?:en)?|(?:0|[1-9]\d*|X)\s+(?:credits?|crédits?))\b|\bAction(?=\s*[:,])/giu;
   const trash = selfTrashCosts(text, cardTitle);
   const matches = [...text.matchAll(pattern)]
     .filter(
@@ -159,20 +173,73 @@ export function ruleTextGroups(text, { cardTitle } = {}) {
     )
     .map((match) => ({ index: match.index, raw: match[0] }));
   matches.push(...trash);
+  matches.push(
+    ...[...text.matchAll(/→/gu)]
+      .filter((match) => /(?:^|\n)[ \t]*$/u.test(text.slice(0, match.index)))
+      .map((match) => ({
+        index: match.index,
+        raw: match[0],
+        symbol: "subroutine",
+      })),
+  );
+  // Original faces emphasize subtype references and the Trace keyword that
+  // introduces a numeric trace. Ordinary prose and card self-names stay plain.
+  const ownNames =
+    cardTitle === undefined
+      ? []
+      : [
+          ...text.matchAll(
+            new RegExp(cardTitle.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "gu"),
+          ),
+        ];
+  const emphasis =
+    /\b(?:code[ -]gates?|walls?|sentr(?:y|ies)|stealth|noisy|icebreakers?|virus(?:es)?|viren|killers?|worms?|fracters?|decoders?|detection|connections?)\b|\bTrace(?=\s+\d)|(?<![\p{L}\p{N}_])(?:Überlastung|Wartung|Overload|Maintenance|Surcharge)(?=\s*:)/giu;
+  const overlaps = (a, b) =>
+    a.index < b.index + b.raw.length && a.index + a.raw.length > b.index;
+  const costKeyword =
+    /^(?:Überlastung|Wartung|Overload|Maintenance|Surcharge)$/iu;
+  matches.push(
+    ...[...text.matchAll(emphasis)]
+      .map((match) => ({ index: match.index, raw: match[0], bold: true }))
+      .filter(
+        (match) =>
+          (!costKeyword.test(match.raw) ||
+            /(?:^|\n)[ \t]*(?:•[ \t]*)?$/u.test(text.slice(0, match.index))) &&
+          !matches.some((other) => overlaps(match, other)) &&
+          !ownNames.some((other) =>
+            overlaps(match, { index: other.index, raw: other[0] }),
+          ),
+      ),
+  );
   matches.sort((a, b) => a.index - b.index);
   let cursor = 0;
   for (const match of matches) {
     const raw = match.raw;
     plain(text.slice(cursor, match.index));
-    if (match.symbol === "trash") {
-      add({ kind: "symbol", symbol: "trash", amount: 1, raw });
+    if (match.bold) {
+      plain(raw, true);
       cursor = match.index + raw.length;
       continue;
     }
-    const isCredit = /credits?$/iu.test(raw);
+    if (match.symbol === "trash" || match.symbol === "subroutine") {
+      add({ kind: "symbol", symbol: match.symbol, amount: 1, raw });
+      cursor = match.index + raw.length;
+      continue;
+    }
+    const isCredit = /(?:credits?|crédits?)$/iu.test(raw);
     const count = /\d+/u.exec(raw)?.[0];
-    const amount = count ? Number(count) : /\b(two|zwei)\b/iu.test(raw) ? 2 : 1;
-    if (!Number.isSafeInteger(amount) || amount < 1)
+    const amount =
+      isCredit && /^X\s/iu.test(raw)
+        ? "X"
+        : count
+          ? Number(count)
+          : /\b(two|zwei)\b/iu.test(raw)
+            ? 2
+            : 1;
+    if (
+      amount !== "X" &&
+      (!Number.isSafeInteger(amount) || amount < (isCredit ? 0 : 1))
+    )
       throw Error("Invalid printed symbol amount");
     // A bare 'action' is a cost heading only, not a generic phase noun.
     const prefix = text.slice(0, match.index),
@@ -230,8 +297,10 @@ export function frameRuleSymbolSvg(item) {
     return `<g data-rule-symbol="action" data-amount="${item.amount}" transform="translate(${item.x} ${item.y - size * 0.82}) scale(${scale})">${arrows}</g>`;
   }
   if (item.symbol === "gridmark")
-    return `<g data-rule-symbol="gridmark" data-amount="${item.amount}" transform="translate(${item.x} ${item.y - size * 0.82}) scale(${scale})">${gridmarkSymbolSvg(0, 0, unit, item.amount, item.color, true)}</g>`;
+    return `<g data-rule-symbol="gridmark" data-amount="${item.amount}" transform="translate(${item.x} ${item.y - size * 0.82}) scale(${scale})">${gridmarkSymbolSvg(0, 0, unit, item.amount, true)}</g>`;
   if (item.symbol === "trash")
     return `<g data-rule-symbol="trash" data-amount="1" transform="translate(${item.x} ${item.y - size * 0.82}) scale(${scale})">${trashSymbolSvg(0, 0, unit)}</g>`;
+  if (item.symbol === "subroutine")
+    return `<g data-rule-symbol="subroutine" transform="translate(${item.x} ${item.y - size * 0.82}) scale(${scale})">${subroutineSymbolSvg(item.color)}</g>`;
   throw Error(`Unknown printed rule symbol: ${item.symbol}`);
 }
