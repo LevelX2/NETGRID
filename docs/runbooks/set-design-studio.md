@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-11-30
+Stand: 2026-12-01
 
 ## Start und Isolation
 
@@ -358,7 +358,8 @@ und `model_reasoning_effort` ausdrücklich. Der aktuelle Zuschnitt ist:
 | ------------------------------------------------------- | ------------- | --------- |
 | Koordinator, Setabnahme                                 | `gpt-6-astra` | `high`    |
 | Regelredaktion, Balanceprüfung, Review-Abnahme          | `gpt-6-astra` | `max`     |
-| Implementierung, Studioqualität                         | `gpt-6.1-sol` | `xhigh`   |
+| Implementierung                                        | `gpt-6.1-terra` | `xhigh`   |
+| Studioqualität                                         | `gpt-6.1-sol` | `xhigh`   |
 | Drei Designer, Namen, Art Direction, Playtestauswertung | `gpt-6.1-sol` | `high`    |
 
 Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
@@ -366,6 +367,11 @@ Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
 Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
 angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
 Die Modellauswahl verleiht einer Rolle keine zusätzlichen Werkzeuge.
+Die Implementierung verwendet nach zwei Kapazitätsabbrüchen von
+`gpt-6.1-sol` das im gebundenen Studio-Katalog angebotene `gpt-6.1-terra`. Der Wechsel erfolgt
+ausdrücklich im Rollenprofil mit neuer Sitzung. Bestehender Code,
+Prüfergebnisse und menschliche Kartenfreigaben bleiben erhalten; ein
+Modellwechsel ersetzt keine noch fehlende Prüfung.
 
 Der Koordinator verwendet nach einem mit `max_output_tokens` abgebrochenen
 Planauftrag `high`. Die Setabnahme verwendet ebenfalls `high`, nachdem eine
@@ -646,11 +652,18 @@ Die CLI bindet den ausführenden Produktionspfad beim Start an. Nach der
 Kartenfreigabe laufen Textausarbeitung und Fachprüfung sowie anschließend
 Regelumsetzung, Illustration und Kartenlayout ohne weiteren Chat-Auftrag.
 Der Controller führt die tatsächlichen Prüfungen aus und prüft die genaue
-CardSpec-/Entwurfsbindung vor der lokalen Übernahme. Reguläre pnpm-Testscripte
-und `pnpm exec vitest run` sind zulässig; nötige Typechecks und Strukturgates
+CardSpec-/Entwurfsbindung vor der lokalen Übernahme. Reguläre pnpm-Testscripte,
+`pnpm exec vitest run` und `pnpm exec node --test` sind zulässig; nötige Typechecks und Strukturgates
 können zusätzlich angegeben werden. Ist der persönliche Windows-Teststarter
 vorhanden, wird er verwendet. TEMP/TMP/TMPDIR bleiben auf den Testprozess
 und seinen lokalen Arbeitsordner begrenzt.
+
+Neue oder geänderte Auswahlen für die KI benötigen zusätzlich eine echte
+native `chooseAiAction`-Entscheidung am betreffenden Enginefenster und deren
+erfolgreiche Anwendung. Hint- oder Metadatenprüfungen ersetzen diesen
+Anschluss nicht. Die Behebung gehört in den vorhandenen Fachowner; ein
+stiller Pass oder ein zusätzlicher Chooser sind kein Ersatz. Das verlangt
+keine umfassende neue Strategie und keine zusätzliche menschliche Freigabe.
 
 Produktionsjobs liegen unter `data/local/set-design-studio/production/`.
 Sie erhalten einen eigenen `codex/studio-production-…`-Checkout und verwenden
@@ -1031,6 +1044,13 @@ an exakten JSON-Pfaden. Jeder Abschnitt weist aktuelle und ursprüngliche
 Auftrags-/Inputidentität sowie seinen Hash aus. Containerindizes sind mit
 `nextStart` paginiert; Texte mit `nextOffset` in ausdrücklich benannten
 UTF-16-Codeeinheiten. Kein Inhalt wird still abgeschnitten.
+Für kompakte Arraytabellen liefert `read_input` mit `start` und `count`
+(1 bis 100) echte Werte statt eines Containerindex. `nextStart` führt zur
+nächsten Seite; die Seiten behalten die vollständige Quellenbindung.
+Eine Werteseite über 16.000 JSON-Zeichen scheitert mit einer konkreten
+Diagnose und muss kleiner oder an einem gezielteren Kindpfad gelesen werden.
+Große Tabellen werden so seitenweise gelesen, ohne Hunderte gleichzeitige
+Einzelaufrufe für ihre Zeilen zu starten.
 
 Der Worker prüft fachliche Leistung und Quellen. Hashberechnung und
 Originalrekonstruktion sind Aufgaben des deterministischen Quellenlesers.

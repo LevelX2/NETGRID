@@ -1,6 +1,6 @@
 name = "netgrid-set-implementation"
 description = "Leitet aus freigegebenen NETGRID-Entwürfen einen generischen Implementierungs- und Prüfplan innerhalb der bestehenden Paketgrenzen ab."
-model = "gpt-6.1-sol"
+model = "gpt-6.1-terra"
 model_reasoning_effort = "xhigh"
 
 developer_instructions = """
