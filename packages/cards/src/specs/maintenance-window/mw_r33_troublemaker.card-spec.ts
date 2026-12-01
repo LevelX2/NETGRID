@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "After each successful run during which you passed at least one piece of ice, put 1 Chaos virus counter on the Corp. Rezzed and unrezzed ice both count; breaking all subroutines is not required. Troublemaker only needs to be active when the run becomes successful.\n\nChaos virus counters form a shared, public pool on the Corp. To rez a piece of ice, the Corp must pay 1 credit for each complete pair of Chaos virus counters in that pool, in addition to all other applicable rez costs. After the rez is actually performed, remove all pairs counted for this payment. An unpaired Chaos virus counter remains. All complete pairs must be paid for; partial payment is not allowed. A rez that is not performed removes no Chaos virus counters.\n\nThis additional cost and pair removal apply only once per rez, regardless of the number of installed or active copies of Troublemaker. The pool and its cost effect persist even with no copy installed.\n\nChaos virus counters are virus counters and follow the normal rules for virus purging. Purging removes counters, not the installed program. Pair removal does not remove any other virus counters.",
+      "After each successful run during which you passed ice, put 1 Chaos virus counter on the Corp. Unrezzed ice counts. Troublemaker only needs to be active when the run succeeds.\n\nTo rez ice, the Corp must pay 1 additional credit for each complete pair of Chaos virus counters. After that rez, remove all those pairs. An unpaired counter remains. Apply this additional cost only once per rez.\n\nChaos virus counters form a shared, public pool on the Corp. They are virus counters; the pool and its cost effect persist without Troublemaker.",
     localizations: {
       de: {
         title: "Störenfried",
         rulesText:
-          "Nach jedem erfolgreichen Run, während dessen du mindestens ein ICE passiert hast, lege 1 Chaos-Virusmarker auf die Korp. Gerezztes und ungerezztes ICE zählen; vollständiges Brechen ist nicht erforderlich. Störenfried muss nur beim Erfolg aktiv sein.\n\nChaos-Virusmarker bilden einen gemeinsamen offenen Vorrat auf der Korp. Um ein ICE zu rezzen, muss die Korp zusätzlich zu den sonst geltenden Rezkosten 1 Credit je vollständigem Paar Chaos-Virusmarker in diesem Vorrat bezahlen. Nach dem tatsächlich ausgeführten Rez entferne alle dafür berechneten Paare. Ein ungepaarter Chaos-Virusmarker bleibt liegen. Sämtliche vollständigen Paare müssen bezahlt werden; eine Teilzahlung ist nicht möglich. Ein nicht ausgeführter Rez entfernt keine Chaos-Virusmarker.\n\nDieser Zuschlag und Paarverbrauch gelten nur einmal je Rez, unabhängig von der Anzahl installierter oder aktiver Kopien von Störenfried. Der Vorrat und seine Kostenwirkung bleiben auch ohne installierte Kopie bestehen.\n\nChaos-Virusmarker sind Virusmarker und unterliegen den normalen Regeln für Virusbereinigung. Diese entfernt Marker, nicht das installierte Programm. Der Paarverbrauch entfernt keine anderen Virusmarker.",
+          "Nach jedem erfolgreichen Run, in dem du ICE passiert hast, lege 1 Chaos-Virusmarker auf die Korp. Ungerezztes ICE zählt. Störenfried muss nur beim Erfolg aktiv sein.\n\nDie Korp zahlt beim Rez von ICE zusätzlich 1 Credit je vollständigem Paar Chaos-Virusmarker. Entferne nach diesem Rez alle diese Paare. Ein ungepaarter Marker bleibt. Dieser Zuschlag gilt nur einmal je Rez.\n\nChaos-Virusmarker bilden einen gemeinsamen offenen Vorrat auf der Korp. Sie sind Virusmarker; ihr Vorrat und ihre Kostenwirkung bleiben auch ohne Störenfried bestehen.",
       },
     },
   },
@@ -26,7 +26,7 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-r33:9f8826e8f074d83ae42948a5b8cfc05de0bb1f676cbb7e03295146aa9bf5591c",
+          "studio:card:mw-r33:c2641cbea5b62f6fad91d1e50eeecfb3d116a2f74ed4c581fa2a3bac8ae0d67f",
       },
     ],
   },
