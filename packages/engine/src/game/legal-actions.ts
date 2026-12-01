@@ -1,4 +1,5 @@
 import { visibleRunnerMaintenanceHandRepairQuote } from "./view/runner-maintenance-hand-repair-quote";
+import { visibleRootRezPreparationQuote } from "./view/visible-root-rez-preparation-quote";
 import { visibleRunnerEncounterIceStrengthQuote } from "./view/runner-encounter-ice-strength-quote";
 import { buildPreEncounterInstallActions } from "./run/pre-encounter-install-actions";
 import type {
@@ -400,6 +401,12 @@ export function buildLegalActions(
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
   for (const action of actions) {
+    const rootPreparation = visibleRootRezPreparationQuote(host.state, action);
+    if (rootPreparation)
+      action.payload = {
+        ...action.payload,
+        corpRootRezPreparationQuoteJson: JSON.stringify(rootPreparation),
+      };
     const counterRepair = visibleIceCounterRepairQuote(host.state, action, () =>
       projectCurrentActivatedAbilityForQuote(host.state, action),
     );

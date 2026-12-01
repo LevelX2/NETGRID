@@ -17,6 +17,7 @@ export type CorpHandManagementSignal = {
     | "optional_start_draw_window"
     | "hand_archive_window"
     | "hand_archive_restoration"
+    | "hand_archive_preparation"
     | "preserve_draw_horizon";
   sourceDefinitionIds?: number[];
   handArchiveChoiceBinding?: {

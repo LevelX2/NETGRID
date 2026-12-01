@@ -1,4 +1,5 @@
 import { isRemoteServerId } from "@netgrid/shared";
+import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
 import { encounterStrengthInstallSignal } from "./encounter-strength-preparation";
 import { iceCounterRepairSignal } from "./ice-counter-repair";
 import {
@@ -157,6 +158,12 @@ export function buildCorpDefenseNeeds({
 
   const mergedDefenseNeeds: CorpCorePlanDomain["defenseNeeds"] =
     mergeDefenseSignals([
+      ...corpFortSupportRezPreparationSignals(
+        input,
+        candidates,
+        scoreProjects,
+        centralDefenseAllocation,
+      ),
       ...candidates.flatMap((candidate) => {
         const recovery = corpArchivesRootRecoverySignal(
           input,
