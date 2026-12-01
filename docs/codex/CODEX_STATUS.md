@@ -34,6 +34,11 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
 Stand enthält 65 aktive implementierte Karten: Boreas 622 und 624–687.
+Lastregler 624 ist auch an die vorhandene Defense-KI angebunden: bedingte
+Installation/Rezvorbereitung, aktueller Stärkeschub mit Run-End-Belastung
+und gezielte Reparatur aktiven gerezzten ICE. Native Auswahl, echte
+Ausführung, private Fact-Grenzen und Replay sind fokussiert geprüft; die
+freigegebene Kartenmechanik bleibt unverändert.
 Kalibrierstation / Calibration Station ersetzt Integritätsanker 672 bei
 unverändertem Printing. Ihre private feste Installationswahl begrenzt den
 stapelbaren örtlichen Rezrabatt auf eine ICE-Sorte. Normale und durch Karten

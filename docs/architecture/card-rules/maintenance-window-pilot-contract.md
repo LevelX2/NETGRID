@@ -86,11 +86,20 @@ Runenden, Untergrenze, Reparatur, Sichtbarkeit und Replay. Die bestehenden
 Sterdroid-Fenster bleiben erhalten; beide Rechenreihenfolgen und das Ablaufende
 sind zusätzlich am tatsächlichen Effektresolver geprüft. Statische Hints
 beschreiben Schub, bleibenden dynamischen Nachteil und Reparatur. Die
-bisherigen engen KI-Vorbereitungs-/Encounterquotes bleiben für diese
-wiederverwendbare Mechanik ausdrücklich unvollständig und weisen den
-fehlenden Selbsttrash korrekt aus. Der vorhandene Defenseowner behält den
-gebundenen Pass; neue strategische Aktivierungs- oder Reparaturrouten und
-Balancepartien sind hier nicht nachgewiesen. Die alten generischen
+KI-Vorbereitungs-/Encounterquotes unterstützen den wiederverwendbaren
+Stärkeschub mit ausdrücklicher Run-End-Belastung und erhaltener Quelle.
+`corp.defend_servers` installiert und rezzt diese Unterstützung für einen
+belegten bedingten Break-Stopp und aktiviert sie, wenn sie einen aktuell
+bezahlbaren sichtbaren Break verhindert. Ohne solchen Gewinn bleibt der
+Pass erhalten. Die Reparatur verwendet den echten Effektresolver und eigene
+aktuelle Kosten-/Zielquotes. Defense repariert aktives gerezztes ICE auf
+einem relevanten Fort für einen bedingten Break-Stopp oder einen den
+Aktions-/Creditaufwand deckenden zusätzlichen Breakpreis; Score- und
+Zentralreserven bleiben erhalten. Ungerezzte oder in Wartung befindliche
+Ziele bleiben legal reparierbar, werden von der KI bis zu einem bewertbaren
+aktiven Ziel aufgeschoben. Native Tests belegen Plan, Step, Route,
+Ausführung, Gegenproben, private DTO-Grenzen und Replay. Balancepartien sind
+damit nicht nachgewiesen. Die alten generischen
 vollständigen Encounterquote-Regressionen verwenden eine ausdrücklich
 testlokale Schutzdefinition. Die originale Illustration und beide
 vollständigen Kartenbilder sind veröffentlicht.

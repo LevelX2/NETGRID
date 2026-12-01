@@ -4510,6 +4510,28 @@ keinen behaupteten Nullwert für alle Zukunft.
 
 ### Quellengebundener Encounter-Stärkeschutz
 
+Wiederverwendbare Stärkeschübe mit anschließendem ICE-Belastungsmarker
+verwenden denselben Defense-Owner und dieselben aktuellen Break-Quotes.
+Die Engine bindet die erhaltene Quelle, die Nutzung je Run und den exakt
+vorgemerkten Marker am Ziel-ICE; vollständige Quotes enthalten die
+deklarierte `runEndCounter`-Folge statt eines erfundenen Selbsttrashs.
+Installations-/Rezvorbereitung bleibt bedingt auf unverändertem sichtbarem
+Board und Runnerbudget. Der aktuelle Schub wird für einen neu verhinderten
+bezahlbaren Break eingesetzt, nicht pauschal wegen seines Creditpreises null.
+
+`ice-counter-repair.ts` bewertet innerhalb desselben Owners die tatsächliche
+lokale Markerentfernung. `visible-ice-counter-repair-quote.ts` projiziert sie
+mit dem Engine-Effektresolver und bindet Quelle, Fähigkeit, Fort, Ziel,
+Markerzahl, Kosten und StateVersion. Der Step `repair_ice_counters`
+revalidiert diese Fakten und die aktuellen Score-/Zentralreserven vor der
+Routenwahl. Reparatur erhält P2 nur bei bedingtem Break-Stopp zum Schutz
+einer sichtbaren gegnerischen Gewinnagenda, sonst P5. Kleine Zugewinne,
+bereits verweigerte Breaks, fehlende ETRs, leere Remotes und unbewertbare
+inaktive Ziele werden ausdrücklich aufgeschoben. Diese Entscheidung
+behauptet keinen Wert null für spätere Runs. Native Nachweise stehen in
+`current-encounter-strength.native.test.ts` und
+`encounter-strength-preparation.native.test.ts`.
+
 Der normale Defense-Encounter-Owner konsumiert auch
 `ice_strength_protection` im vorhandenen vollständigen Vorher-/Nachherreceipt.
 Die aktuelle Bewertung verwendet dieselben sichtbaren Breaker-Austausch- und
