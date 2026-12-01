@@ -3,6 +3,12 @@
 - UI is not a rule authority.
 - UI renders PlayerView, LegalActions, ChoiceRequests, public/side-filtered events, and local client state only.
 - UI must never receive or display full GameState in normal player mode.
+- Aktive Kartenmenüs verwenden `useBoardCardActionLabel(view)` beziehungsweise
+  `boardCardActionLabel` mit der aktuellen PlayerView, auch in HQ, Grip und
+  Ablagezonen. Der reine `contextualCardActionLabel` kennt keine ICE-Positionen
+  und genügt für zielgebundene Menüs nicht. Neue Zielaktionen im tatsächlich
+  gerenderten Menü sowie als nummeriertes Matchangebot prüfen; der gemeinsame
+  Vertrag steht in `docs/architecture/ui/ui-structure-guide.md#kartenaktionsmenüs`.
 - Normale Spieler-, Replay-, Spectator- und öffentliche Debugansichten dürfen
   keine gegnerischen Hidden-Informationen leaken.
 - Die ausdrücklich privilegierte private KI-Debuganzeige des lokalen

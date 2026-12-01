@@ -15,7 +15,6 @@ import { useLocale, useTranslations } from "use-intl/react";
 import type { BoardHighlight } from "../../app/action-cues";
 import {
   actionButtonLabel,
-  boardCardActionLabel,
   iceModifierBadgesForServer,
   runPositionStatusLabel,
   serverBoardRows,
@@ -25,6 +24,7 @@ import {
 } from "../../app/action-board-ui";
 import { IcePositionBadge } from "../cards/CardBadges";
 import { CardView } from "../cards/CardView";
+import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
@@ -125,6 +125,7 @@ export function ActiveServerGrid({
   const t = useTranslations("Board.servers");
   const cardPresentationsById = useCatalogCardPresentations();
   const locale = useLocale();
+  const cardActionLabel = useBoardCardActionLabel(view);
   const { archivePercent } = useCardScaleSettings();
   const archiveLaneStyle = {
     ...boardLaneStyle,
@@ -240,6 +241,7 @@ export function ActiveServerGrid({
                       selectedContext={selectedActionContext}
                       actionDisabled={actionDisabled}
                       cardActionsFor={cardActionsFor}
+                      actionLabelForAction={cardActionLabel}
                       onAction={onAction}
                       onFocus={onFocus}
                       onActionContextSelect={onActionContextSelect}
@@ -278,14 +280,7 @@ export function ActiveServerGrid({
                         selectedActionContext.id === card.instanceId
                       }
                       actions={cardActionsFor(card)}
-                      actionLabelForAction={(action) =>
-                        boardCardActionLabel(
-                          view,
-                          action,
-                          cardPresentationsById,
-                          locale,
-                        )
-                      }
+                      actionLabelForAction={cardActionLabel}
                       actionDisabled={actionDisabled}
                       slotClassName={
                         exposedCardHighlightIds.has(card.instanceId)
@@ -465,6 +460,7 @@ export function ActiveServerGrid({
                                             card.instanceId
                                         }
                                         actions={cardActionsFor(card)}
+                                        actionLabelForAction={cardActionLabel}
                                         actionDisabled={actionDisabled}
                                         scoreStateBadges={scoreCardStateBadges(
                                           displayCard,
