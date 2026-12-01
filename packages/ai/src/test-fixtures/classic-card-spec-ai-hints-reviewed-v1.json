@@ -4007,6 +4007,33 @@
       "cardId": 37,
       "hint": {
         "cardId": 37,
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "derez_fully_broken_passed_ice",
+            "effects": [
+              {
+                "kind": "rez",
+                "scope": "ice",
+                "timing": "encounter_resolution",
+                "target": "derez",
+                "finite": true
+              },
+              {
+                "kind": "program_trash",
+                "scope": "installed_program",
+                "timing": "encounter_resolution",
+                "target": "source.trash",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["ice.derez", "risk.self_trash"],
+            "conditions": [
+              { "kind": "requires_encounter" },
+              { "kind": "requires_rezzed_ice" },
+              { "kind": "requires_installed_card" }
+            ]
+          }
+        ],
         "side": "runner",
         "cardType": "program",
         "aiSupportStatus": "ai_supported",

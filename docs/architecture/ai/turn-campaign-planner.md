@@ -345,6 +345,15 @@ Die Auswahl der Schutzvariante und ihre Wirkungsquote gehören weiterhin
 Paarung 626/D91 sichert beide nativen Preise und den vorher blockierten
 aktuellen Defense-Step.
 
+Der aktuelle fortsetzende Post-Pass-Derez besitzt eine enge Kostenprojektion
+für seine exakt gebundene Credit-/Wartungszahlung. Sie endet nach dieser
+einzigen Action an `engine_continuation`. Die neue Wartung und das derezzte
+ICE werden erst im frischen Engine-Frame weitergeplant; Quelle, Capability,
+Ziel, Timing, Version und Kosten stammen aus
+`currentContinuingPostPassDerezFacts`. Bewertung und Reserveentscheidung
+bleiben beim Run-Window-Owner. Nicht modellierte zusätzliche Kosten erhalten
+kein Exaktheitszertifikat.
+
 ### 1.5 `CampaignValueClaim`
 
 Kampagnen melden keine frei gewichteten globalen Fortsetzungswerte. Sie

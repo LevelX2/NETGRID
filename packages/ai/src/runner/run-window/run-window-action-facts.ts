@@ -1,9 +1,14 @@
 import { isRunnerPreEncounterInstallAction } from "./run-window-grip-install";
-import { isRunnerPaymentWindowId, type AiDecisionInput, type LegalAction } from "@netgrid/shared";
+import {
+  isRunnerPaymentWindowId,
+  type AiDecisionInput,
+  type LegalAction,
+} from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import { runnerCandidateIsCardAbility } from "../../runtime/runner-information-action-facts";
 import { runnerCandidateHasVisibleAdditionalAccessEffect } from "./runner-run-window-additional-access";
+import { continuingPostBreakDerezProfile } from "../../run-analysis/post-break-derez-profile";
 
 export function runnerFreeAgendaStealForCurrentAccess(
   input: AiDecisionInput,
@@ -72,7 +77,10 @@ export function isRunnerRunWindowCandidate(
     runnerRunPaymentSupportAction(input, candidate, actionsById) !==
       undefined ||
     isRunWindowSemantic(candidate) ||
-    (() => { const action = runWindowLegalAction(input, candidate, actionsById); return action !== undefined && isRunnerPreEncounterInstallAction(action); })() ||
+    (() => {
+      const action = runWindowLegalAction(input, candidate, actionsById);
+      return action !== undefined && isRunnerPreEncounterInstallAction(action);
+    })() ||
     (input.playerView.run !== undefined &&
       candidate.sourceKind === "card" &&
       candidate.semanticActionType.startsWith("card_ability.")) ||
@@ -87,6 +95,8 @@ export function isRunnerRunWindowCandidate(
       actionsById,
     ) !== undefined ||
     runnerPostPassDerezAndEndRunAction(input, candidate, actionsById) !==
+      undefined ||
+    runnerPostPassDerezContinuingAction(input, candidate, actionsById) !==
       undefined ||
     runnerPostPassTrashAction(input, candidate, actionsById) !== undefined ||
     runnerRunRemainderStrengthBoostAction(input, candidate, actionsById) !==
@@ -213,6 +223,39 @@ export function runnerPostPassDerezAndEndRunAction(
     action.type === "trigger_ability" &&
     (action.payload?.abilityId ?? action.payload?.runnerUtilityAbility) ===
       "derez_fully_broken_passed_ice_and_end_run"
+    ? action
+    : undefined;
+}
+
+export function runnerPostPassDerezContinuingAction(
+  input: AiDecisionInput,
+  candidate: ActionSemanticCandidate,
+  actionsById?: ReadonlyMap<string, LegalAction>,
+): LegalAction | undefined {
+  if (
+    !runnerCandidateIsCardAbility(candidate) ||
+    candidate.abilityBindingMethod !== "canonical_capability_id"
+  )
+    return undefined;
+  const action = runWindowLegalAction(input, candidate, actionsById);
+  const mechanic = continuingPostBreakDerezProfile(
+    candidate.sourceDefinitionId,
+  );
+  return mechanic &&
+    action?.type === "trigger_ability" &&
+    action.source === candidate.sourceCardInstanceId &&
+    action.payload?.cardImplementationCapabilityBindingKind ===
+      "card_spec_capability_key" &&
+    action.payload.cardImplementationAbilityKey === mechanic.capabilityKey &&
+    candidate.abilityKey === mechanic.capabilityKey &&
+    action.payload.cardImplementationAbilityId === candidate.abilityId &&
+    candidate.functionalEffects?.some(
+      (e) =>
+        e.kind === "rez" &&
+        e.scope === "ice" &&
+        e.timing === "encounter_resolution" &&
+        e.target === "derez",
+    )
     ? action
     : undefined;
 }

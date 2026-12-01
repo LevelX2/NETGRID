@@ -1,4 +1,5 @@
 import { carryProjectedBreakerStrength } from "../run-analysis/visible-run-breaker-path";
+import { visibleEncounterStrengthStock } from "../run-analysis/visible-encounter-strength-stock";
 import type { PublicHeapBreakerPreparation } from "./corp-public-heap-breaker-preparation";
 import {
   planningCardFactsByDefinitionId,
@@ -198,6 +199,11 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
         ),
       )
       .reduce((sum, credits) => sum + credits, 0);
+  const strengthReduction = runnerRig.reduce((amount, card) => {
+    const stock = visibleEncounterStrengthStock(card);
+    return amount + (stock?.available ? stock.reduction : 0);
+  }, 0);
+  if (!Number.isSafeInteger(strengthReduction)) return false;
   for (const breaker of runnerRig.filter(
     (card) =>
       cardIsIcebreaker(card) && !randomStrengthCannotAffectIcePath(card, [ice]),
@@ -236,8 +242,11 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
     );
     const deficit = Math.max(
       0,
-      (quote.encounterStrength ?? quote.effectiveStrength) -
-        encounter.effectiveStrength,
+      Math.max(
+        0,
+        (quote.encounterStrength ?? quote.effectiveStrength) -
+          strengthReduction,
+      ) - encounter.effectiveStrength,
     );
     const pumpCost =
       deficit === 0
@@ -275,6 +284,7 @@ type AccessPathState = {
   breakerStrengths: Map<string, number>;
   randomBreaks: RandomBreakChoice[];
   nextEncounterCannotBreak: boolean;
+  remainingStrengthStock: readonly string[];
 };
 
 type SupportedIce = Readonly<{
@@ -311,6 +321,45 @@ type IceReadResult =
 const ZERO: Rational = { numerator: 0n, denominator: 1n };
 const ONE: Rational = { numerator: 1n, denominator: 1n };
 const MAX_SAFE_BIGINT = BigInt(Number.MAX_SAFE_INTEGER);
+
+/** Preserve both spending and holding a finite source. The remaining source
+ * identities are part of path dominance, so an outer encounter cannot borrow
+ * the same self-trash option that an inner encounter already consumed.
+ */
+function encounterStrengthBranches(
+  state: AccessPathState,
+  ice: SupportedIce,
+  runnerRig: readonly VisibleCard[],
+): Array<{ state: AccessPathState; ice: SupportedIce }> {
+  const branches = [{ state, ice }];
+  if (ice.effectiveStrength <= 0) return branches;
+  for (const card of runnerRig) {
+    const stock = visibleEncounterStrengthStock(card);
+    if (
+      !stock?.available ||
+      !state.remainingStrengthStock.includes(stock.sourceId)
+    )
+      continue;
+    branches.push(
+      ...branches.map((branch) => ({
+        state: {
+          ...branch.state,
+          remainingStrengthStock: branch.state.remainingStrengthStock.filter(
+            (id) => id !== stock.sourceId,
+          ),
+        },
+        ice: {
+          ...branch.ice,
+          effectiveStrength: Math.max(
+            0,
+            branch.ice.effectiveStrength - stock.reduction,
+          ),
+        },
+      })),
+    );
+  }
+  return branches;
+}
 
 /**
  * Assesses whether the currently rezzed (or projected as rezzed) ICE path
@@ -513,6 +562,10 @@ export function assessCorpScoreProtection(
       ),
       randomBreaks: [],
       nextEncounterCannotBreak: false,
+      remainingStrengthStock: runnerRig
+        .map(visibleEncounterStrengthStock)
+        .filter((stock) => stock?.available)
+        .map((stock) => stock!.sourceId),
     },
   ];
 
@@ -532,41 +585,47 @@ export function assessCorpScoreProtection(
       }
       // Either allow this ICE's next-encounter lock, or pay its exact
       // subroutine quote as well as every current hard ETR.
-      for (const breakLock of ice.nextBreakLockSubroutines.length > 0
-        ? [false, true]
-        : [false]) {
-        const breakStates = accessPreservingBreakStates({
-          state: enteringState,
-          ice,
-          runnerRig: breakRig,
-          requiredSubroutines: [
-            ...ice.endTheRunSubroutines,
-            ...(breakLock ? ice.nextBreakLockSubroutines : []),
-          ],
-        });
-        if (breakStates.knowledge === "unknown") {
-          return unknownAssessment(
-            input.maximumRunnerAccessSuccessProbability,
-            breakStates.reason,
-            [
-              "scoreProtectionKnown:false",
-              `${breakStates.reason}:true`,
-              `iceInstanceId:${ice.card.instanceId}`,
-              `iceDefinitionId:${ice.card.definitionId}`,
+      for (const encounter of encounterStrengthBranches(
+        enteringState,
+        ice,
+        runnerRig,
+      )) {
+        for (const breakLock of ice.nextBreakLockSubroutines.length > 0
+          ? [false, true]
+          : [false]) {
+          const breakStates = accessPreservingBreakStates({
+            state: encounter.state,
+            ice: encounter.ice,
+            runnerRig: breakRig,
+            requiredSubroutines: [
+              ...ice.endTheRunSubroutines,
+              ...(breakLock ? ice.nextBreakLockSubroutines : []),
             ],
+          });
+          if (breakStates.knowledge === "unknown") {
+            return unknownAssessment(
+              input.maximumRunnerAccessSuccessProbability,
+              breakStates.reason,
+              [
+                "scoreProtectionKnown:false",
+                `${breakStates.reason}:true`,
+                `iceInstanceId:${ice.card.instanceId}`,
+                `iceDefinitionId:${ice.card.definitionId}`,
+              ],
+            );
+          }
+          const branches =
+            breakStates.states.length > 0
+              ? breakStates.states
+              : [{ ...encounter.state, probability: ZERO }];
+          nextStates.push(
+            ...branches.map((branch) => ({
+              ...branch,
+              nextEncounterCannotBreak:
+                !breakLock && ice.nextBreakLockSubroutines.length > 0,
+            })),
           );
         }
-        const branches =
-          breakStates.states.length > 0
-            ? breakStates.states
-            : [{ ...enteringState, probability: ZERO }];
-        nextStates.push(
-          ...branches.map((branch) => ({
-            ...branch,
-            nextEncounterCannotBreak:
-              !breakLock && ice.nextBreakLockSubroutines.length > 0,
-          })),
-        );
       }
     }
     states = pruneDominatedStates(nextStates);
@@ -1026,6 +1085,7 @@ function accessPreservingBreakStates(params: {
       probability: params.state.probability,
       breakerStrengths: nextStrengths,
       randomBreaks: params.state.randomBreaks,
+      remainingStrengthStock: params.state.remainingStrengthStock,
     });
   }
   if (randomOptions.length > 0) {
@@ -1203,6 +1263,7 @@ function independentlyCombinedRandomBreakState(params: {
       probability: multiplyRational(params.state.probability, combined),
       breakerStrengths: nextStrengths,
       randomBreaks: [...params.state.randomBreaks, ...choices],
+      remainingStrengthStock: params.state.remainingStrengthStock,
     },
   };
 }
@@ -1232,7 +1293,7 @@ function pruneDominatedStates(
           ([breakerInstanceId, credits]) => `${breakerInstanceId}:${credits}`,
         ),
     ].join(",");
-    const key = `${budgetKey}|${strengthKey}|${state.nextEncounterCannotBreak}`;
+    const key = `${budgetKey}|${strengthKey}|${state.nextEncounterCannotBreak}|${state.remainingStrengthStock.join(",")}`;
     const current = bestByResources.get(key);
     if (!current || accessPathIsBetter(state, current)) {
       bestByResources.set(key, state);
@@ -1387,9 +1448,11 @@ function runnerRigCardRequiresUnsupportedAccessProjection(
         validEffectiveRunQuote(ice, ice.effectiveRunQuote) &&
         Number.isSafeInteger(ice.effectiveRunQuote.encounterStrength),
     );
+  const finiteStrengthStock = visibleEncounterStrengthStock(card) !== undefined;
   return (
     (hint?.functionSignals?.includes("ice.strength_modifier") === true &&
-      !strengthIsQuoted) ||
+      !strengthIsQuoted &&
+      !finiteStrengthStock) ||
     (hint?.requiredMechanics?.includes("run_start_random_strength_bonus") ===
       true &&
       !randomStrengthCannotAffectIcePath(card, activeIce)) ||
@@ -1401,7 +1464,9 @@ function runnerRigCardRequiresUnsupportedAccessProjection(
         mechanic === "run_spending_cap" ||
         mechanic === "run_flow" ||
         mechanic === "run_modifier" ||
-        (mechanic.includes("ice_strength_modifier") && !strengthIsQuoted),
+        (mechanic.includes("ice_strength_modifier") &&
+          !strengthIsQuoted &&
+          !finiteStrengthStock),
     )
   );
 }

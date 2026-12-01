@@ -12,6 +12,75 @@ import {
 const QUARTER: ExactProbability = { numerator: 1, denominator: 4 };
 
 describe("assessCorpScoreProtection", () => {
+  it("spends an optional encounter strength source only once along the path", () => {
+    const assessment = (walls: number, sources: number, credits: number) =>
+      assessCorpScoreProtection({
+        serverIce: Array.from({ length: walls }, (_, i) =>
+          ice(`wall-${i}`, 457),
+        ),
+        runnerRig: [
+          runnerProgram("wedge", 630),
+          ...Array.from({ length: sources }, (_, i) =>
+            runnerProgram(`stock-${i}`, 666),
+          ),
+        ],
+        runnerCredits: credits,
+        maximumRunnerAccessSuccessProbability: QUARTER,
+      });
+    expect(assessment(1, 0, 1)).toMatchObject({
+      knowledge: "known",
+      protectsScore: true,
+    });
+    expect(assessment(1, 1, 1)).toMatchObject({
+      knowledge: "known",
+      protectsScore: false,
+      runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
+      runnerCreditsRemainingOnBestAccessPath: 0,
+    });
+    expect(assessment(1, 1, 0)).toMatchObject({
+      knowledge: "known",
+      protectsScore: true,
+    });
+    expect(assessment(2, 1, 2)).toMatchObject({
+      knowledge: "known",
+      protectsScore: true,
+    });
+    expect(assessment(2, 2, 2)).toMatchObject({
+      knowledge: "known",
+      protectsScore: false,
+    });
+  });
+
+  it("retains finite strength stock for the later encounter and excludes inactive stock", () => {
+    const input = {
+      serverIce: [ice("inner", 457), ice("outer", 450)],
+      runnerRig: [runnerProgram("wedge", 630), runnerProgram("stock", 666)],
+      runnerCredits: 2,
+      maximumRunnerAccessSuccessProbability: QUARTER,
+    };
+    expect(assessCorpScoreProtection(input)).toMatchObject({
+      knowledge: "known",
+      protectsScore: false,
+    });
+    input.runnerRig[1]!.maintenance = true;
+    expect(assessCorpScoreProtection(input)).toMatchObject({
+      knowledge: "known",
+      protectsScore: true,
+    });
+  });
+
+  it("includes the finite reduction in a single-subroutine impossibility certificate", () => {
+    const card = ice("wall", 457);
+    const input = {
+      ice: { ...card, effectiveRunQuote: effectiveQuote(card) },
+      runnerRig: [runnerProgram("wedge", 630)],
+      runnerCredits: 1,
+    };
+    expect(corpVisibleSingleSubroutineIsUnbreakable(input)).toBe(true);
+    input.runnerRig.push(runnerProgram("stock", 666));
+    expect(corpVisibleSingleSubroutineIsUnbreakable(input)).toBe(false);
+  });
+
   it("certifies direct access at probability 1 when no ICE is active", () => {
     const assessment = assessCorpScoreProtection({
       serverIce: [],
@@ -61,10 +130,7 @@ describe("assessCorpScoreProtection", () => {
 
   it("keeps access at 1 through Pocket VR and Hunter", () => {
     const assessment = assessCorpScoreProtection({
-      serverIce: [
-        ice("pocket", 472),
-        ice("hunter", 461),
-      ],
+      serverIce: [ice("pocket", 472), ice("hunter", 461)],
       runnerRig: [],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
@@ -135,10 +201,7 @@ describe("assessCorpScoreProtection", () => {
     "pays the next-encounter lock before an inner ETR from %s credits",
     (credits, access, remaining) => {
       const assessment = assessCorpScoreProtection({
-        serverIce: [
-          ice("inner", 482),
-          ice("outer", 480),
-        ],
+        serverIce: [ice("inner", 482), ice("outer", 480)],
         runnerRig: [runnerProgram("krash", 251)],
         runnerCredits: credits,
         maximumRunnerAccessSuccessProbability: QUARTER,
@@ -156,10 +219,7 @@ describe("assessCorpScoreProtection", () => {
 
   it("blocks staged Worm access when outer Shock prevents the next hard ETR break", () => {
     const assessment = assessCorpScoreProtection({
-      serverIce: [
-        ice("inner", 490),
-        ice("outer", 480),
-      ],
+      serverIce: [ice("inner", 490), ice("outer", 480)],
       runnerRig: [runnerProgram("worm", 286)],
       runnerCredits: 40,
       maximumRunnerAccessSuccessProbability: QUARTER,
@@ -196,11 +256,7 @@ describe("assessCorpScoreProtection", () => {
 
   it("relays a new lock through a locked Shock without inventing a break", () => {
     const assessment = assessCorpScoreProtection({
-      serverIce: [
-        ice("inner", 482),
-        ice("middle", 480),
-        ice("outer", 480),
-      ],
+      serverIce: [ice("inner", 482), ice("middle", 480), ice("outer", 480)],
       runnerRig: [runnerProgram("krash", 251)],
       runnerCredits: 4,
       maximumRunnerAccessSuccessProbability: QUARTER,
@@ -213,10 +269,7 @@ describe("assessCorpScoreProtection", () => {
 
   it("multiplies two necessary Blink successes to exactly 1/4", () => {
     const assessment = assessCorpScoreProtection({
-      serverIce: [
-        ice("filter", 456),
-        ice("data-wall", 450),
-      ],
+      serverIce: [ice("filter", 456), ice("data-wall", 450)],
       runnerRig: [blink()],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
@@ -260,10 +313,7 @@ describe("assessCorpScoreProtection", () => {
 
   it("compounds the combined two-Blink probability across two independent ETRs", () => {
     const assessment = assessCorpScoreProtection({
-      serverIce: [
-        ice("filter", 456),
-        ice("data-wall", 450),
-      ],
+      serverIce: [ice("filter", 456), ice("data-wall", 450)],
       runnerRig: [blink("blink-1"), blink("blink-2")],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
@@ -283,10 +333,7 @@ describe("assessCorpScoreProtection", () => {
       runnerRig: [
         blink("blink-1"),
         blink("blink-2"),
-        runnerProgram(
-          "stable-wall-breaker",
-          249,
-        ),
+        runnerProgram("stable-wall-breaker", 249),
       ],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
@@ -478,14 +525,8 @@ describe("assessCorpScoreProtection", () => {
     "certifies encounter-local paid breakers across two Reinforced Walls at %s credits",
     (credits) => {
       const assessment = assessCorpScoreProtection({
-        serverIce: [
-          ice("inner-wall", 475),
-          ice("outer-wall", 475),
-        ],
-        runnerRig: [
-          runnerProgram("worm", 31),
-          runnerProgram("rent", 35),
-        ],
+        serverIce: [ice("inner-wall", 475), ice("outer-wall", 475)],
+        runnerRig: [runnerProgram("worm", 31), runnerProgram("rent", 35)],
         runnerCredits: credits,
         maximumRunnerAccessSuccessProbability: QUARTER,
       });
@@ -601,10 +642,7 @@ describe("assessCorpScoreProtection", () => {
     });
     expect(
       assessCorpScoreProtection({
-        serverIce: [
-          ice("duplicate", 456),
-          ice("duplicate", 450),
-        ],
+        serverIce: [ice("duplicate", 456), ice("duplicate", 450)],
         runnerRig: [],
         runnerCredits: 0,
         maximumRunnerAccessSuccessProbability: QUARTER,
@@ -673,12 +711,7 @@ describe("assessCorpScoreProtection", () => {
           },
         },
       ],
-      runnerRig: [
-        runnerProgram(
-          "stable-wall-breaker",
-          249,
-        ),
-      ],
+      runnerRig: [runnerProgram("stable-wall-breaker", 249)],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
     });
@@ -702,12 +735,7 @@ describe("assessCorpScoreProtection", () => {
           },
         },
       ],
-      runnerRig: [
-        runnerProgram(
-          "stable-wall-breaker",
-          249,
-        ),
-      ],
+      runnerRig: [runnerProgram("stable-wall-breaker", 249)],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
     });
@@ -771,10 +799,7 @@ describe("assessCorpScoreProtection", () => {
         protectsScore: horizon === "current",
       });
       const twoLayers = assessCorpScoreProtection({
-        serverIce: [
-          ice("outer", 456),
-          ice("inner", 456),
-        ],
+        serverIce: [ice("outer", 456), ice("inner", 456)],
         runnerRig: [runnerProgram("decoder", 591), pool],
         runnerCredits: 0,
         runnerCreditPoolHorizon: horizon,
@@ -793,11 +818,7 @@ describe("assessCorpScoreProtection", () => {
       serverIce: [ice("filter", 456)],
       runnerRig: [
         runnerProgram("decoder", 591),
-        recurringCreditPool(
-          "killer-bank",
-          223,
-          "using_killer_during_run",
-        ),
+        recurringCreditPool("killer-bank", 223, "using_killer_during_run"),
       ],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
@@ -812,10 +833,7 @@ describe("assessCorpScoreProtection", () => {
 
   it("consumes a visible recurring breaker credit across consecutive ICE", () => {
     const assessment = assessCorpScoreProtection({
-      serverIce: [
-        ice("outer-filter", 456),
-        ice("inner-filter", 456),
-      ],
+      serverIce: [ice("outer-filter", 456), ice("inner-filter", 456)],
       runnerRig: [
         runnerProgram("decoder", 591),
         recurringCreditPool(
@@ -865,10 +883,7 @@ describe("assessCorpScoreProtection", () => {
           effectiveRunQuote: { ...effectiveQuote(card), encounterStrength: 2 },
         },
       ],
-      runnerRig: [
-        runnerProgram("breaker", 249),
-        runnerProgram("clown", 224),
-      ],
+      runnerRig: [runnerProgram("breaker", 249), runnerProgram("clown", 224)],
       runnerCredits: 0,
       maximumRunnerAccessSuccessProbability: QUARTER,
     };
@@ -1139,10 +1154,7 @@ function shellTraders(): VisibleCard {
 }
 
 function preparedRentICon(): VisibleCard {
-  const card = runnerProgram(
-    "prepared-rent-i-con",
-    35,
-  );
+  const card = runnerProgram("prepared-rent-i-con", 35);
   const definition = planningCardFactsByDefinitionId(35)!;
   return {
     ...card,
@@ -1203,10 +1215,7 @@ describe("irrelevant unresolved random breaker strength", () => {
     "certifies a Wall/Gate path independently of %s strength",
     (definitionId) => {
       const assessment = assessCorpScoreProtection({
-        serverIce: [
-          ice("wall", 491),
-          ice("gate", 473),
-        ],
+        serverIce: [ice("wall", 491), ice("gate", 473)],
         runnerRig: [runnerProgram("random", definitionId)],
         runnerCredits: 20,
         maximumRunnerAccessSuccessProbability: QUARTER,
@@ -1222,10 +1231,7 @@ describe("irrelevant unresolved random breaker strength", () => {
     "preserves the actual matching breaker cost at %s credits",
     (credits) => {
       const assessment = assessCorpScoreProtection({
-        serverIce: [
-          ice("wall", 491),
-          ice("gate", 473),
-        ],
+        serverIce: [ice("wall", 491), ice("gate", 473)],
         runnerRig: [
           runnerProgram("boon", 214),
           runnerProgram("dwarf", 233),

@@ -590,6 +590,7 @@ export function corpEconomyPriorityClass(
     signal.kind === "develop_campaign" &&
     signal.phase === "rez" &&
     (signal.cadence.kind === "finite_pool" ||
+      signal.cadence.kind === "repeatable_action_income" ||
       signal.cadence.kind === "automatic_start_of_turn")
   )
     return "P4";

@@ -66,6 +66,22 @@ export const cardSpec = {
       ],
     },
   },
+  planningAnnotations: {
+    schemaVersion: "card-planning-annotations-v1",
+    card: [
+      { kind: "plan_role", role: "remote_asset_economy" },
+      {
+        kind: "strategy_support",
+        strategyKey: "corp.asset_economy",
+        role: "engine_anchor",
+        roleDetail: "installed_economy_engine",
+        confidence: "high",
+        rationale:
+          "Unconditional recurring own-turn credit income. Survival, four-credit setup and bounded payback remain decisions of the Economy owner.",
+      },
+    ],
+    capabilities: [],
+  },
   printings: [
     {
       schemaVersion: "printing-spec-v1",
