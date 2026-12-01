@@ -489,8 +489,8 @@ export function validProductionTestArguments(args: unknown): args is string[] {
       args.some(
         (arg, index) =>
           arg === "exec" &&
-          args[index + 1] === "vitest" &&
-          args[index + 2] === "run",
+          ((args[index + 1] === "vitest" && args[index + 2] === "run") ||
+            (args[index + 1] === "node" && args[index + 2] === "--test")),
       ))
   );
 }
