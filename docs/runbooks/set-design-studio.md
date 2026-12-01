@@ -682,6 +682,10 @@ Werkzeuge der ausgecheckten Apps und Pakete aus dem installierten Quellprojekt.
 Lokale Workspace-Pakete verweisen dabei auf den Produktionscheckout. Die
 Bereinigung löst diese Verknüpfungen vor dem Entfernen der Arbeitskopie;
 installierte Abhängigkeiten des Hauptprojekts bleiben erhalten.
+Die Codeübernahme führt das Kartendelta zuerst mit dem aktuellen Gitstand
+zusammen. Nur das daraus entstehende neue Delta wird in die Arbeitskopie
+übertragen. Eigene Commits und fremde uncommittete Arbeit bleiben so erhalten;
+überlappende Änderungen benötigen weiterhin eine konkrete Zusammenführung.
 Der Prüfumfang folgt `AGENTS.md`. Nachweislich unveränderte Fehler außerhalb
 der Kartenänderung in zusätzlich ausgeführten breiten Checks werden separat
 berichtet und blockieren keine vollständig bestandene fokussierte Prüfung.
