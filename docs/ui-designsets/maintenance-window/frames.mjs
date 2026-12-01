@@ -360,6 +360,7 @@ export function illustrationBox(box, placement = null, fit = "xMidYMid slice") {
 export function cardSvg(card, layout, { mode = "filled", illustration = "schematic", artDataUrl = null, artFit = "xMidYMid slice", artPlacement = null } = {}) {
   if (!["filled", "background", "blueprint"].includes(mode)) throw new Error(`Unknown render mode: ${mode}`);
   if (!["schematic", "placeholder", "generated"].includes(illustration)) throw new Error(`Unknown illustration mode: ${illustration}`);
+  if (card.family === "ice" && card.iceKind === "sentry" && artPlacement !== null) throw new Error(`Unsupported sentry illustration placement: ${card.id}`);
   const id = `mw-${card.id.replace(/[^a-zA-Z0-9-]/g,'')}`;
   const p = {...PALETTES[card.family], family:card.family};
   const box = geometry(card.family).art;

@@ -516,9 +516,9 @@ Ein digitales Verzeichnis zieht aus geschlossenen Archivkapseln genau ein kleine
 - Exakter Prompt: [mw-r09-tool-index-v1.prompt.txt](mw-r09-tool-index-v1.prompt.txt); SHA-256 `6b427c68050127a417b6373b29a7be3bb1b5edabb0591390b2a00bfed263cbda`
 - Ausschnitt: Ein einziger geöffneter Archivbehälter, der klare transparente Messschieber und die wartenden Hände bilden eine lesbare Suchhandlung. Übrige Kapseln bleiben geschlossen. Helle Petroltiefe und warme Fundbeleuchtung passen zur Netzfamilie; Messstriche sind grafisch, keine sicher lesbare Beschriftung erkannt. Kein Schlüssel, Schwert oder installierter Schaltkreis. Quelle, Fund und Hände gemeinsam erhalten.
 
-## Weitere unabhängig geprüfte originale Bildentwürfe: Leitungsbörse, Vorrangrelais, Aktentresor
+## Weitere originale Bildentwürfe: Leitungsbörse, Vorrangrelais, Aktentresor
 
-Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt und unabhängig als Bildentwürfe angenommen. Sie binden genau die angegebenen angenommenen aktuellen Autoren-Vorschläge und behaupten keine kanonische Inhaltsübernahme oder Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben: Infrastrukturprojekte erhalten räumliche Szenen, Ressourcen konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
+Die folgenden Szenen wurden mit `image_gen` tatsächlich erzeugt; ihre jeweilige Annahme ist am Motiv benannt. Sie binden genau die angegebene Kartenfassung und behaupten keine Spiel-/Balancefreigabe. Wiederkehrende Keramik, Kupfer, Indigo/Petrol und sichtbarer Malauftrag verbinden unterschiedliche Aufgaben. Bei gegenständlichen Karten trägt ein groß dargestelltes, charakteristisches Gerät die Wiedererkennbarkeit; der spätere Rahmen darf seine prägende Silhouette nicht verdecken (Nutzerauftrag zum Vorrangrelais vom 01.12.2026). Ressourcen können konkrete menschliche Beziehungen, Programme eigenständige Netzmetaphern zeigen. Dies ist eine gestalterische Arbeitslinie, keine Pflicht auf jeder Karte.
 
 ### Leitungsbörse / Bandwidth Exchange
 
