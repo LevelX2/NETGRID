@@ -38,6 +38,13 @@ scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus
 im nativen Popover-Top-Layer innerhalb des sichtbaren Bildausschnitts und
 werden beim Scrollen geschlossen. Diese Mechanik gilt für alle Karten.
 
+Die Auswahl `corp_hand_archive_hq` verwendet die bereits sichtbaren eigenen
+HQ-Karten. Ihr R&D-Symbol reicht bei genau einer verpflichtenden Karte zum
+Absenden der angebotenen Choice-Option. Bei mehreren oder freiwilligen Karten
+bleibt die Bestätigung erhalten; geordnete Auswahlen zeigen ihre Position als
+Nummer auf der Karte. 1 bezeichnet die erste Karte unter dem bisherigen
+R&D-Stapel. Der Pass-Hinweis erscheint nur bei `minSelections = 0`.
+
 ## Bestätigter WebSocket-Matchbeitritt
 
 Ein geöffneter WebSocket bleibt zunächst `connecting`. Erst

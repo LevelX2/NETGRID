@@ -10,7 +10,7 @@ keine pauschale Migration technischer Texte.
 | API-Spielerfehler | `ApiUserErrorCode` → `i18n/presentation.ts` → `localizedUserError` / `applyServerMessage` | Bereits lokalisierte Codes. Englische Serverdiagnose ist keine zusätzliche normale Textautorität. Kein pauschales Ersetzen oder Übersetzen von Codes. |
 | LegalAction-Labels | z. B. `game/turn/runner-draw-actions.ts` → Action-Präsentation | Technische Engine-Labels neben den semantischen Action-Fakten. Normale Buttons konsumieren die lokalisierte Actiondarstellung. Keine Locale in Engine, Action-ID oder Replay einführen. |
 | Choice-Prompts | `game/view/choice-view.ts` → `choicePromptPresentationLabel` | Lokalisierte Deskriptoren; Select-option-Erzeuger besitzen ein bestehendes Source-Gate. Raw-Return allein ist ohne erreichbaren und unklassifizierten Producer noch kein belegtes Migrationspaket. |
-| Choice-Kartentitel | sichtbare `option.card.title` und reine Kartenlabels | Originale Kartentitel bleiben zulässige Ausnahme. Allgemeine Optionen müssen dagegen durch ihre Präsentationssemantik lokalisiert werden. |
+| Choice-Kartentitel | bekannte `option.card.definitionId` → Präsentationskatalog → lokalisierter Formatter | Aktions- und Auswahlnamen folgen der Oberflächensprache. Kartenbilder und Regeltext-Tooltips behalten ihre getrennte Sprachwahl. Unbekannte Karten lösen keine Titelauflösung aus. Für fehlende Übersetzungen gilt der vorhandene englische Karteninhalt. |
 | Choice-Beträge | `generic_bid_amount` → `choiceOptionPresentationLabel` | Generische Zahlenoptionen werden aus dem side-sicheren numerischen `option.value` nach Locale formatiert, auch bei `hide_…` und `guess_…` von Social Engineering. Explizite `bid_…`-Optionen behalten ihren Gebotstext. Rohe Labels werden nicht als Zahlenquelle geparst. |
 | Social-Engineering-Chronik | öffentliche `amounts`-/`targets`-Ergebnisdaten → semantischer Chronikformatter | DE/EN/FR zeigen nach dem Korp-Guess beide Beträge, richtig/falsch und Creditverlust beziehungsweise Zielwahl/fehlendes ICE. Die anschließende Zielwahl nennt Server und ICE-Position. Die vorangehende geheime Betragswahl bleibt unterdrückt; fehlende Ergebnisdaten werden ausdrücklich benannt. |
 | Rez-oder-Trash-Chronik | öffentliches Ausspielen und unmittelbar anschließende ICE-Zielwahl → Chronikprojektion | Forged Activation Orders erscheint nach der Zielwahl einmal mit ICE-Position, Quellenkarte und Aktionsverbrauch. Die spätere Korp-Entscheidung bleibt eigenständig. Nur direkt aufeinanderfolgende Ereignisse derselben Fähigkeit ohne zusätzliche Wahleffekte werden zusammengefasst; Engine-Log und Replay bleiben unverändert. |
@@ -34,6 +34,12 @@ erklären, dass die gewählte Karte unter R&D kommt und die übrigen gezeigten
 Karten in HQ gelangen. Die Bestätigung nennt die gewählte Karte und das Ziel;
 das nummerierte Matchangebot erhält denselben Kontext. Die View-Projektion
 verändert weder den Choice-Zustand noch die Auflösung oder den StateHash.
+
+`corp_hand_archive_hq` projiziert die gewählten eigenen HQ-Karten als bekannte
+`option.card` in die Korp-ChoiceView. Die Projektion prüft Quelle, Sequenz und
+HQ-Zugehörigkeit. Das nummerierte Matchangebot behält diese Kartendaten;
+der Runner erhält diese private Auswahl nicht. Pflichtanzahl, erlaubter
+Verzicht und Reihenfolge stammen aus den strukturierten Choice-Vorgaben.
 
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 

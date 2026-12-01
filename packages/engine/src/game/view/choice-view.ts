@@ -349,6 +349,24 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
+  if (choice.presentationKey === "corp_hand_archive_hq") {
+    const sequence = state.corpHandArchiveSequence;
+    if (
+      choice.side !== "corp" ||
+      choice.kind !== "select_cards" ||
+      !sequence ||
+      (sequence.kind !== "draw_bottom" && sequence.kind !== "hq_before_access") ||
+      sequence.stage !== "choose" ||
+      choice.source !== `corp_hand_archive.${sequence.kind}:${sequence.sourceId}` ||
+      choice.sourceCardInstanceId !== sequence.sourceId ||
+      choice.sourceCardDefinitionId !== sequence.sourceDefinitionId ||
+      !state.corp.hq.includes(cardId) ||
+      option.metadata?.targetCardInstanceId !== cardId ||
+      option.metadata.targetDefinitionId !== definitionFor(state, cardId).id
+    )
+      throw Error("CORP_HQ_BOTTOM_CHOICE_VIEW_BINDING_INVALID");
+    return visibleOwnCard(state, cardId);
+  }
   if (choice.source.startsWith("pre_access.top_rd_reorder_prefix:")) {
     const run = state.run;
     if (
