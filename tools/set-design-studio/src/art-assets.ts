@@ -25,6 +25,7 @@ type ArtAsset = {
   sha256: string;
   promptFile: string;
   brief: string;
+  framePlacement?: { topInset: number; fit: "xMidYMin slice" | "xMidYMid slice" | "xMidYMax slice" };
 };
 export type Artwork = Omit<ArtAsset, "file" | "promptFile"> & {
   imageUrl: string;
@@ -130,6 +131,7 @@ function manifest(directory: string): ArtAsset[] {
       "sha256",
       "promptFile",
       "brief",
+      ...(entry !== null && typeof entry === "object" && Object.hasOwn(entry, "framePlacement") ? ["framePlacement"] : []),
     ]);
     text(asset.id, 128);
     valid(
@@ -163,6 +165,14 @@ function manifest(directory: string): ArtAsset[] {
       "Nur sichere relative PNG- und Promptdateinamen sind erlaubt.",
     );
     text(asset.brief, 12000);
+    if (Object.hasOwn(asset, "framePlacement")) {
+      const placement = object(asset.framePlacement, ["topInset", "fit"]);
+      valid(
+        typeof placement.topInset === "number" && Number.isSafeInteger(placement.topInset) && placement.topInset >= 0 && placement.topInset < 528 &&
+          ["xMidYMin slice", "xMidYMid slice", "xMidYMax slice"].includes(String(placement.fit)),
+        "Bildplatzierung benötigt einen gültigen oberen Abstand und Bildanker.",
+      );
+    }
     return asset as ArtAsset;
   });
 }

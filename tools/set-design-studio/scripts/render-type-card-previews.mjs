@@ -55,7 +55,7 @@ const output = path.resolve(
 );
 const measureOnly = process.argv.includes("--measure-only");
 const normalCardImages = process.argv.includes("--normal-card-images");
-const { FAMILIES, WIDTH, HEIGHT, geometry, cardSvg } = await import(
+const { FAMILIES, WIDTH, HEIGHT, geometry, cardSvg, illustrationBox } = await import(
   pathToFileURL(framesFile).href
 );
 if (WIDTH !== 756 || HEIGHT !== 1056 || FAMILIES.length !== 10)
@@ -243,7 +243,8 @@ try {
       imageHeight = bytes.readUInt32BE(20);
     if (sha(bytes) !== (variant?.sha256 ?? original.sha256))
       throw Error(`Illustration checksum differs: ${card.cardId}`);
-    const box = card.geometry.art;
+    const artPlacement = (variant ?? original).framePlacement ?? null;
+    const box = illustrationBox(card.geometry.art, artPlacement);
     const retainedWidth = Math.min(
       1,
       box.w / box.h / (imageWidth / imageHeight),
@@ -260,6 +261,7 @@ try {
         illustration: "generated",
         artDataUrl: `data:image/png;base64,${bytes.toString("base64")}`,
         artFit: "xMidYMid slice",
+        artPlacement,
       });
       svg = svg.replace(
         `MAINTENANCE WINDOW / PLAYTEST ${card.draft} / ${card.id}`,
@@ -303,7 +305,8 @@ try {
         sourceArtifactHash: original.artifactHash,
         width: imageWidth,
         height: imageHeight,
-        fit: "xMidYMid slice",
+        fit: artPlacement?.fit ?? "xMidYMid slice",
+        ...(artPlacement ? { framePlacement: artPlacement } : {}),
         retainedWidth,
         retainedHeight,
         cropReview: variant

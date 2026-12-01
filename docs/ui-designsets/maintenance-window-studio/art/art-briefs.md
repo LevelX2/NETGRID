@@ -533,14 +533,14 @@ Eine helle Netzhandelsbörse betreibt bereits verbundene optische Mietleitungen 
 
 ### Vorrangrelais / Priority Relay
 
-Ein Vorrangrelais leitet einen einzigen konzentrierten Versorgungspuls zwischen zwei getrennten Verteidigungshallen. Der ortsfeste Spender steht dunkel, der ortsfeste Empfänger wird bereit, und die Hilfsringe des Relais ruhen. Der sichtbare Schutzverzicht grenzt das Motiv von Stellwerks tatsächlichem ICE-Ortswechsel und Reservestations Vorratskartuschen ab; kein Creditgewinn oder Gratisdoppelbetrieb.
+Am 01.12.2026 bestätigte der Nutzer das neue Geräteporträt und beauftragte die Übernahme in die vollständige Karte. Ein einzelnes großes Vorrangrelais mit hellem Keramikgehäuse und kupfernem Umschaltbügel prägt das Bild. Dunkler Eingang und türkis aktiver Ausgang deuten die Umschaltung an. Der ruhige Petrolgrund hält den Gegenstand auch in kleiner Darstellung lesbar.
 
-- Karte / originale Revision: `card:mw-c18` / `a0cac85c-0cc8-4508-a929-55bb5bae8871`
-- Originaler Artefakthash: `de5317fc479730bfcbb17da441f85f1e585100fe6e7306f107d606e447818f78`
-- Projektasset: `mw-c18-priority-relay-v1.png`; 1448 × 1086 Pixel; Status `draft`
-- Bild-SHA-256: `81974db91f6ad806d39595221d1f8e16ddeb6cccf9bb9c6b79dc079547896509`
-- Exakter Prompt: [mw-c18-priority-relay-v1.prompt.txt](mw-c18-priority-relay-v1.prompt.txt); SHA-256 `7ed6263dab86dfaa66c0fa27b9d04f3ef6e51474fd4bb86d9360d34f2c18f72a`
-- Ausschnitt: Dunkler abgekoppelter linker Emitter und blauer rechter Emitter bleiben jeweils auf eigenen Sockeln in getrennten Hallen. Der zentrale warme Puls und geöffnete dunkle Hilfsringe bilden eine plausible zusammenhängende Anlage. Keine verschobene Verteidigung oder ausgezahltes Geld. Breiter Ausschnitt mit beiden Seiten und zentralem Ausfallkörper nötig; keine Beschriftung oder Logos.
+- Karte / Regelrevision: `card:mw-c18` / `a0cac85c-0cc8-4508-a929-55bb5bae8871`
+- Aktueller Regelartefakthash: `ee5919d3ed76d87d7a0acf611f73b647f927acd45865b75d7a78f2686fbcbd6b`
+- Projektasset: `mw-c18-priority-relay-v2.png`; 1448 × 1086 Pixel; unveränderte Ausgabe des integrierten `image_gen`; Nutzerfreigabe vom 01.12.2026.
+- Bild-SHA-256: `9703c2e7b06415fa2346fd5e125179b28678c6aca495dece7b536a63c3fe209c`
+- Exakter Prompt: [mw-c18-priority-relay-v2.prompt.txt](mw-c18-priority-relay-v2.prompt.txt); SHA-256 `a3453d68d5d15f12035b4f059c4b8567f8b54d6e35b3ca8b417e464d171dc814`
+- Node-Bildplatzierung: `framePlacement` mit `topInset: 76` und `fit: xMidYMin slice`. Im 676 × 528 Pixel großen Bildfenster beginnt das Bild bei y=118 und endet bei y=570. Der Kupferbügel bleibt vollständig unterhalb der Titelzeile; ein Teil des unteren Sockels darf angeschnitten werden. Rahmen, Regeln und Werte bleiben eigenständige Quellen.
 
 ### Aktentresor / Records Vault
 
