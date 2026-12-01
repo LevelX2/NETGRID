@@ -17,6 +17,28 @@ Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 
+### Argus: Überlastung und Wartung
+
+Argus 658 verwendet die freigegebene kurze Fassung in Deutsch, Englisch und
+Französisch. Die Korp wählt genau eine Alternative seiner einzigen
+ungebrochenen Subroutine. „Überlastung / Overload / Surcharge“ bezeichnet die
+Abschaltung als Preis des stärkeren Trace-Modus; „Wartung / Maintenance“
+bezeichnet die spätere Wiederherstellung. Der Überlastungsmarker kennzeichnet
+denselben vorhandenen Zustand `CardInstance.maintenance`, keinen neuen
+zählbaren Vorrat und keine Belastung des Lastreglers.
+
+Mit Marker hat Argus keine aktiven Subroutinen. Der bereits bezahlte Trace
+wird dennoch abgewickelt; Wartung entfernt den Marker nur im eigenen
+Hauptzug außerhalb eines Runs und installiert oder rezzt die Karte nicht.
+Reparaturkosten, Timing und Regelausführung bleiben beim gemeinsamen
+Wartungsowner. Der Kartentext wird einschließlich des kleinen kursiven
+Klammerhinweises aus der aktuellen CardSpec gedruckt.
+
+Renderer und Publisher unterstützen `--card-id card:mw-c11` für die gezielte
+Aktualisierung aller drei Argus-Fassungen. Die Veröffentlichung erhält die
+übrigen Bildbindungen und weist zwischenzeitliche Manifeständerungen sichtbar ab.
+
+
 ### Kalibrierstation
 
 Kalibrierstation / Calibration Station verwendet Definition 672 und das Printing

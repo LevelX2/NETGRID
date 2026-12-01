@@ -48,8 +48,8 @@ it.each([
     });
     expect(spec.rules.references[0]!.note).toContain(revision);
     expect(spec.rules.references[1]!.reference).toContain(hash);
-    expect(spec.text.rulesText).toContain("Repair");
-    expect(spec.text.localizations.de.rulesText).toContain("Reparatur");
+    expect(spec.text.rulesText).toContain(id === 658 ? "Maintenance:" : "Repair");
+    expect(spec.text.localizations.de.rulesText).toContain(id === 658 ? "Wartung:" : "Reparatur");
     expect(JSON.stringify(spec)).not.toContain("\uFFFD");
     expect(spec.engine.printedSubroutines).toHaveLength(1);
     expect(
@@ -81,4 +81,22 @@ it("keeps the two printed Iris fees as alternatives, not a five-credit aggregate
       (effect) => effect.target === "corp_ice.exclusive_pay_or_end_run_modes",
     ),
   ).toEqual([expect.objectContaining({ amountKind: "dynamic" })]);
+});
+
+it("publishes the accepted Argus text in all three languages with one unchanged maintenance cost", () => {
+  const text = getPublicCardView(658)!.localizations!;
+  expect(text.de.rulesText).toContain("Korp wählt eins:");
+  expect(text.en.rulesText).toContain("The Corp chooses one:");
+  expect(text.fr!.rulesText).toContain("La Corpo choisit une option");
+  for (const edition of [text.de, text.en, text.fr!]) {
+    expect(edition.rulesText.match(/\d+/gu)).toEqual(
+      text.en.rulesText.match(/\d+/gu),
+    );
+    expect(edition.rulesText.trim()).toMatch(/\([^()]+\)$/u);
+  }
+  expect(argus.engine.maintenance.repair).toEqual({
+    actions: 1,
+    credits: 2,
+    timing: "owner_main_outside_run",
+  });
 });

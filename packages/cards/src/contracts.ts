@@ -41,6 +41,7 @@ export type LocalizedCardTextSpec = CardTextContentSpec & {
 export type CardTextLocalizations = {
   de: LocalizedCardTextSpec;
   en: LocalizedCardTextSpec;
+  fr?: LocalizedCardTextSpec;
 };
 
 export type CanonicalCardTextSpec = CardTextContentSpec & {
@@ -48,9 +49,10 @@ export type CanonicalCardTextSpec = CardTextContentSpec & {
   /**
    * Opts a new card into complete DE/EN text. English is authored only in
    * identity.title and the primary text fields; its public edition is derived.
+   * An authored French edition is optional and complete when present.
    * Cards without this field retain their existing single-language text.
    */
-  localizations?: { de: LocalizedCardTextSpec };
+  localizations?: { de: LocalizedCardTextSpec; fr?: LocalizedCardTextSpec };
 };
 
 export type CapabilityTextSpec = {

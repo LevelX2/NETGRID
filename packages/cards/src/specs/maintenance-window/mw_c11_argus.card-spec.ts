@@ -11,12 +11,17 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Choose one mode:\n• The Runner loses 1 credit, if they have any.\n• Put Argus into maintenance as a cost. Trace 4. If the trace is successful, give the Runner 1 tag and make them lose 2 credits, or all their credits if they have fewer than 2. If the trace is unsuccessful, this mode ends with no further effect.\n\nRepair — Only while Argus is installed and in maintenance, during your main phase outside a run: Spend an action and 2 credits: End its maintenance.",
+      "→ The Corp chooses one:\n• The Runner loses 1 credit.\n• Overload: Trace 4. If successful, the Runner takes 1 tag and loses 2 credits.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on Argus; no active subroutines.)",
     localizations: {
       de: {
         title: "Argus",
         rulesText:
-          "→ Wähle einen Modus:\n• Der Runner verliert 1 Credit, soweit vorhanden.\n• Versetze Argus als Kosten in Wartung. Führe Trace 4 durch. Ist der Trace erfolgreich, erhält der Runner 1 Tag und verliert 2 Credits oder, falls er weniger als 2 Credits besitzt, alle seine Credits. Ist der Trace erfolglos, endet dieser Modus ohne weiteren Effekt.\n\nReparatur — Nur solange Argus installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 2 Credits: Beende seine Wartung.",
+          "→ Korp wählt eins:\n• Der Runner verliert 1 Credit.\n• Überlastung: Trace 4. Bei Erfolg erhält der Runner 1 Tag und verliert 2 Credits.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf Argus; keine aktiven Subroutinen.)",
+      },
+      fr: {
+        title: "Argus",
+        rulesText:
+          "→ La Corpo choisit une option :\n• Le Runner perd 1 crédit.\n• Surcharge : Trace 4. En cas de réussite, le Runner reçoit 1 tag et perd 2 crédits.\n\nMaintenance : 1 action + 2 crédits : Retirez le pion Surcharge.\n\n(Surcharge : 1 pion Surcharge sur Argus ; aucune routine active.)",
       },
     },
   },

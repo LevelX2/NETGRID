@@ -129,7 +129,7 @@ describe("complete bilingual card text", () => {
       { title: "Duplicate source", rulesText: "Do something." },
     ],
     [
-      "text.localizations.fr",
+      "text.localizations.es",
       { title: "Extra language", rulesText: "Do something." },
     ],
     ["text.localizations.de.engine", {}],
@@ -147,6 +147,24 @@ describe("complete bilingual card text", () => {
     );
   });
 
+  it("projects and freezes an authored French edition with complete text fields", () => {
+    const spec = bilingualCardSpec();
+    spec.text.localizations!.fr = {
+      ...JSON.parse(JSON.stringify(spec.text.localizations!.de)),
+      title: "Engoulevent",
+      rulesText: "Gagnez 1 crédit.",
+    };
+    const view = projectPublicCard(
+      finalizeCardSpec(spec),
+      cardSectionFingerprints(spec),
+    );
+    expect(view.localizations!.fr!.title).toBe("Engoulevent");
+    expect(Object.isFrozen(view.localizations!.fr)).toBe(true);
+    const incomplete = JSON.parse(JSON.stringify(spec)) as CardSpec;
+    delete incomplete.text.localizations!.fr!.reminderText;
+    expect(() => assertCardSpecContract(incomplete)).toThrow(/reminderText/);
+  });
+
   it("derives complete public editions from their own text sources", () => {
     const spec = finalizeCardSpec(bilingualCardSpec());
     const view = projectPublicCard(spec, cardSectionFingerprints(spec));
@@ -162,7 +180,9 @@ describe("complete bilingual card text", () => {
           label: "Maintenance",
           ariaLabelName: "maintenance markers",
         },
-        capabilityText: [{ capabilityKey: gainKey, actionLabel: "Gain credit" }],
+        capabilityText: [
+          { capabilityKey: gainKey, actionLabel: "Gain credit" },
+        ],
       },
       de: spec.text.localizations!.de,
     });
@@ -171,9 +191,9 @@ describe("complete bilingual card text", () => {
     expect(view.rulesText).toBe(view.localizations!.en.rulesText);
     expect(view.localizations!.de).not.toBe(spec.text.localizations!.de);
     expect(Object.isFrozen(view.localizations!.en)).toBe(true);
-    expect(
-      Object.isFrozen(view.localizations!.de.capabilityText![0]),
-    ).toBe(true);
+    expect(Object.isFrozen(view.localizations!.de.capabilityText![0])).toBe(
+      true,
+    );
     expect(JSON.parse(JSON.stringify(view))).toEqual(view);
     expect(view.localizations!.en).not.toHaveProperty("localizations");
     expect(view.localizations!.de).not.toHaveProperty("schemaVersion");
@@ -227,22 +247,25 @@ describe("complete bilingual card text", () => {
     ["text.localizations.de.reminderText", "Führe den Effekt einmal aus."],
     ["text.localizations.de.markCounterDisplay.label", "In Wartung"],
     ["text.localizations.de.capabilityText.0.actionLabel", "Erhalte Credit"],
-  ])("keeps text change %s out of mechanical fingerprints and views", (path, value) => {
-    const original = finalizeCardSpec(bilingualCardSpec());
-    const changed = bilingualCardSpec();
-    mutatePath(changed, path, value);
-    const revised = finalizeCardSpec(changed);
-    const baseline = cardSectionFingerprints(original);
-    const actual = cardSectionFingerprints(revised);
-    expect(actual.textFingerprint).not.toBe(baseline.textFingerprint);
-    expect({ ...actual, textFingerprint: baseline.textFingerprint }).toEqual(
-      baseline,
-    );
-    expect(projectEngineCard(revised, actual)).toEqual(
-      projectEngineCard(original, baseline),
-    );
-    expect(projectPlanningCard(revised, actual, resolveCapabilityId)).toEqual(
-      projectPlanningCard(original, baseline, resolveCapabilityId),
-    );
-  });
+  ])(
+    "keeps text change %s out of mechanical fingerprints and views",
+    (path, value) => {
+      const original = finalizeCardSpec(bilingualCardSpec());
+      const changed = bilingualCardSpec();
+      mutatePath(changed, path, value);
+      const revised = finalizeCardSpec(changed);
+      const baseline = cardSectionFingerprints(original);
+      const actual = cardSectionFingerprints(revised);
+      expect(actual.textFingerprint).not.toBe(baseline.textFingerprint);
+      expect({ ...actual, textFingerprint: baseline.textFingerprint }).toEqual(
+        baseline,
+      );
+      expect(projectEngineCard(revised, actual)).toEqual(
+        projectEngineCard(original, baseline),
+      );
+      expect(projectPlanningCard(revised, actual, resolveCapabilityId)).toEqual(
+        projectPlanningCard(original, baseline, resolveCapabilityId),
+      );
+    },
+  );
 });

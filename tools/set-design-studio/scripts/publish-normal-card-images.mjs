@@ -56,10 +56,13 @@ const faces = JSON.parse(
 );
 if (faces.purpose !== "normal-card-images" || !Array.isArray(faces.records))
   throw Error("Render normal card faces before publishing them.");
+const selectedCardId = option("--card-id", null);
 const registrations = normalCardImplementations(
   repository,
   snapshot.setProject.artifacts,
-).records;
+).records.filter(
+  (record) => selectedCardId === null || record.cardId === selectedCardId,
+);
 if (!registrations.length)
   throw Error("No normally registered set cards found.");
 const { createRuntimeCardsById } = await import(
@@ -69,14 +72,18 @@ const catalog = createRuntimeCardsById();
 const cards = [],
   images = [];
 for (const registration of registrations) {
-  if (!registration.matchesPrintedDraft || !registration.matchesStudioReference)
+  if (!registration.matchesStudioReference)
     throw Error(
-      `Printed normal card and current draft differ: ${registration.cardId}`,
+      `Printed normal card lacks its studio origin binding: ${registration.cardId}`,
     );
   const spec = await fs.readFile(
     path.join(repository, registration.specPath),
     "utf8",
   );
+  if (sha(spec) !== registration.specSHA256)
+    throw Error(
+      `Printed CardSpec changed during publishing: ${registration.cardId}`,
+    );
   const printed = readPrintedCardSpecBinding(
     spec,
     registration.specPath,
@@ -92,10 +99,14 @@ for (const registration of registrations) {
   const card = {
     cardId: registration.cardDefinitionId,
     printingId,
-    title: { de: printed.texts.de.title, en: printed.texts.en.title },
+    title: {
+      de: printed.texts.de.title,
+      en: printed.texts.en.title,
+      ...(printed.texts.fr ? { fr: printed.texts.fr.title } : {}),
+    },
     artifactHash: registration.artifactHash,
   };
-  for (const locale of ["en", "de"]) {
+  for (const locale of ["en", "de", ...(printed.texts.fr ? ["fr"] : [])]) {
     const record = faces.records.find(
       (record) =>
         record.cardId === registration.cardId && record.locale === locale,
@@ -103,10 +114,11 @@ for (const registration of registrations) {
     if (
       !record ||
       record.artifactHash !== registration.artifactHash ||
-      record.artifactRevisionId !== registration.artifactRevisionId
+      record.artifactRevisionId !== registration.artifactRevisionId ||
+      record.printedSpecSHA256 !== registration.specSHA256
     )
       throw Error(
-        `Current ${locale} card face missing: ${registration.cardId}`,
+        `Current ${locale} printed CardSpec face missing: ${registration.cardId}`,
       );
     if (!/^[a-z0-9-]+\.png$/.test(record.file))
       throw Error("Invalid rendered card filename.");
@@ -124,6 +136,31 @@ for (const registration of registrations) {
   cards.push(card);
 }
 cards.sort((a, b) => a.cardId - b.cardId);
+let publishedCards = cards;
+let previousManifestBytes = null;
+if (selectedCardId !== null) {
+  previousManifestBytes = await fs.readFile(output);
+  const previous = JSON.parse(previousManifestBytes);
+  if (
+    previous.schemaVersion !== "generated-set-card-images-v1" ||
+    previous.setId !== "maintenance-window" ||
+    previous.imageFormat !== "full_card" ||
+    !Array.isArray(previous.cards)
+  )
+    throw Error(
+      "Selected publication requires the current normal image manifest.",
+    );
+  const replacements = new Map(cards.map((card) => [card.cardId, card]));
+  for (const id of replacements.keys()) {
+    if (!previous.cards.some((card) => card.cardId === id))
+      throw Error(
+        `Selected printing is missing from the image manifest: ${id}`,
+      );
+  }
+  publishedCards = previous.cards.map(
+    (card) => replacements.get(card.cardId) ?? card,
+  );
+}
 for (const image of images) {
   const target = path.resolve(assetRoot, image.file);
   if (!target.startsWith(assetRoot + path.sep))
@@ -139,6 +176,13 @@ for (const image of images) {
   }
 }
 await fs.mkdir(path.dirname(output), { recursive: true });
+if (
+  previousManifestBytes &&
+  !previousManifestBytes.equals(await fs.readFile(output))
+)
+  throw Error(
+    "Image manifest changed during selected publication; no binding was overwritten.",
+  );
 const temporary = `${output}.${randomUUID()}.tmp`;
 await fs.writeFile(
   temporary,
@@ -148,7 +192,7 @@ await fs.writeFile(
       setId: "maintenance-window",
       imageFormat: "full_card",
       frameSHA256: faces.frames.sha256,
-      cards,
+      cards: publishedCards,
     },
     null,
     2,

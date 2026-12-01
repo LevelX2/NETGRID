@@ -68,7 +68,7 @@ const TEXT_KEYS = new Set([
   "localizations",
 ]);
 const LOCALIZED_TEXT_KEYS = new Set(["title", ...TEXT_CONTENT_KEYS]);
-const LOCALIZATION_KEYS = new Set(["de"]);
+const LOCALIZATION_KEYS = new Set(["de", "fr"]);
 const MARK_COUNTER_DISPLAY_KEYS = new Set(["id", "label", "ariaLabelName"]);
 const CAPABILITY_TEXT_KEYS = new Set(["capabilityKey", "actionLabel"]);
 const RULES_KEYS = new Set(["schemaVersion", "references"]);
@@ -902,36 +902,41 @@ function assertCardTextLocalizations(
     LOCALIZATION_KEYS,
     path,
   );
-  const dePath = `${path}.de`;
-  const de = closedObject(localizations.de, LOCALIZED_TEXT_KEYS, dePath);
-  assertNonEmptyString(de.title, `${dePath}.title`);
-  assertCardTextContent(text, "$cardSpec.text", true);
-  const deCapabilityKeys = assertCardTextContent(de, dePath, true);
-  for (const key of TEXT_CONTENT_KEYS) {
-    if (key === "rulesText") continue;
-    if ((text[key] === undefined) !== (de[key] === undefined))
+  for (const locale of [
+    "de",
+    ...(Object.hasOwn(localizations, "fr") ? ["fr"] : []),
+  ]) {
+    const dePath = `${path}.${locale}`;
+    const de = closedObject(localizations[locale], LOCALIZED_TEXT_KEYS, dePath);
+    assertNonEmptyString(de.title, `${dePath}.title`);
+    assertCardTextContent(text, "$cardSpec.text", true);
+    const deCapabilityKeys = assertCardTextContent(de, dePath, true);
+    for (const key of TEXT_CONTENT_KEYS) {
+      if (key === "rulesText") continue;
+      if ((text[key] === undefined) !== (de[key] === undefined))
+        invalid(
+          de[key] === undefined ? `${dePath}.${key}` : `$cardSpec.text.${key}`,
+          "must be present in English and every localized text",
+        );
+    }
+    if (
+      primaryCapabilityKeys.size !== deCapabilityKeys.size ||
+      [...primaryCapabilityKeys].some((key) => !deCapabilityKeys.has(key))
+    )
       invalid(
-        de[key] === undefined ? `${dePath}.${key}` : `$cardSpec.text.${key}`,
-        "must be present in both English and German text",
+        `${dePath}.capabilityText`,
+        "must translate every primary capability key exactly once",
+      );
+    if (
+      text.markCounterDisplay !== undefined &&
+      (text.markCounterDisplay as Record<string, unknown>).id !==
+        (de.markCounterDisplay as Record<string, unknown>).id
+    )
+      invalid(
+        `${dePath}.markCounterDisplay.id`,
+        "must match the primary counter display identity",
       );
   }
-  if (
-    primaryCapabilityKeys.size !== deCapabilityKeys.size ||
-    [...primaryCapabilityKeys].some((key) => !deCapabilityKeys.has(key))
-  )
-    invalid(
-      `${dePath}.capabilityText`,
-      "must translate every primary capability key exactly once",
-    );
-  if (
-    text.markCounterDisplay !== undefined &&
-    (text.markCounterDisplay as Record<string, unknown>).id !==
-      (de.markCounterDisplay as Record<string, unknown>).id
-  )
-    invalid(
-      `${dePath}.markCounterDisplay.id`,
-      "must match the primary counter display identity",
-    );
 }
 
 function assertActivatedCapabilityTextCoverage(

@@ -76,10 +76,13 @@ Text. Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
 zwischen Deutsch, Englisch und Französisch wählbar. Fehlende Bildfassungen
 oder Regeltextübersetzungen verwenden Englisch. Browser und Spieloberfläche
 skalieren das fertige Bild. Das
-gemeinsame Trash-Symbol ist überarbeitet. Die 130 vollständigen Kartenbilder
+gemeinsame Trash-Symbol ist überarbeitet. Die 131 vollständigen Kartenbilder
 verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, gemusterte
 braun-goldene Operationsrahmen um ein helles Textfenster und Textumfluss um
 Punkte-, Stärke- und Trashanzeigen.
+Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
+Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
+Subroutinen ausdrücklich und verwenden denselben kleinen kursiven Hinweis.
 Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
 führt Quellen und fokussierte Prüfungen; die Weiterentwicklung des ungefähr
