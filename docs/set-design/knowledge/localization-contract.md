@@ -19,6 +19,13 @@ Eigennamen dürfen in beiden Sprachfassungen identisch sein. Die bisher
 englischen Entwurfsnamen werden nicht allein wegen der Zweisprachigkeit
 pauschal übersetzt.
 
+`rulesText` ist der knappe druckbare Kartentext. Allgemeine Regelerläuterungen,
+Rechenbeispiele und ausführliche Grenzfälle gehören in die Designnotizen; die
+notwendigen kartenspezifischen Wirkungen müssen vollständig erhalten bleiben.
+Eine Kürzung nach der Grunddesignfreigabe erhält eine eigene Textrevision und
+eine tatsächliche unabhängige Sprach- und Regelprüfung. Sie ändert keine
+menschliche Grunddesignentscheidung und setzt die Produktion danach fort.
+
 Die Regelredaktion formuliert und prüft die vollständigen DE-/EN-Regeltexte.
 Die Namensredaktion verantwortet Titel, Eigennamen und geführte Untertitel.
 Art Direction setzt diese gebundenen Texte getrennt von der Illustration.
