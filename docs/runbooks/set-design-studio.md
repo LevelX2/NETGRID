@@ -626,6 +626,15 @@ weitere Zeitpunkte, benannte Vorarbeiten und vollständige Vorschläge sind
 eingeklappt. Grunddesignaufträge verwenden dafür ihre eigene Kartenauswahl,
 auch wenn ihr technisches `cardId` leer ist.
 
+`revise_basic_design_card_text` übergibt eine rein redaktionelle DE/EN-Fassung
+mit `sessionId`, `artifactHash`, `rulesText`, `reason` und beobachteter
+`editorSessionId`. Die unabhängige Regelredaktion prüft sie vor der nächsten
+Produktionsstufe gegen den freigegebenen Grundentwurf. Erst ihre Annahme
+übernimmt eine neue Textrevision samt Quellenbindung; Grunddesignfreigabe,
+Werte und Mechanik bleiben unverändert. Vorhandener geprüfter Regelcode und
+passende Illustrationen werden erhalten. Auch vor der ersten Codevergabe ist
+diese Textprüfung möglich.
+
 Die Layoutstufe übernimmt neben den fertigen PNGs auch ihre Änderungen an
 Rahmen und zugehöriger Dokumentation in den führenden Quellcheckout. Der
 Layoutstart kopiert den dort tatsächlich aktuellen Stand einschließlich noch
