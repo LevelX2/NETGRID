@@ -1,3 +1,4 @@
+import { deferInactiveInstallSubtypeInCostPreview } from "../install/corp-install-subtype";
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
 import { startDistinctFortIceInstall } from "../corp/scored-agenda/distinct-fort-ice-install-sequence";
 import { cloneGameStateForAction } from "../apply-action-state";
@@ -442,6 +443,7 @@ export function createScoredEconomyRuntimeHosts(
           resolveCorpRootRezEffect(
             deps.runRezWindowHostForState(state),
             cardId,
+            legalAction,
           );
         },
         preflightMandatoryHqInstallRez: (
@@ -450,6 +452,7 @@ export function createScoredEconomyRuntimeHosts(
         ) => {
           const previewState = cloneGameStateForAction(state);
           const previewLegalAction = structuredClone(legalAction);
+          delete previewState.pendingChoice;
           const previewHost = corpInstallRezSequenceHandlerHost(
             previewState,
             previewLegalAction,
@@ -469,6 +472,7 @@ export function createScoredEconomyRuntimeHosts(
               cardId,
               previewServer,
             );
+            deferInactiveInstallSubtypeInCostPreview(previewState);
             previewHost.callbacks.recordSuccessfulCorpInstall();
             const previewInstance = previewState.cardInstances[cardId];
             if (
@@ -587,6 +591,7 @@ export function createScoredEconomyRuntimeHosts(
               nextCardId,
               previewServer,
             );
+            deferInactiveInstallSubtypeInCostPreview(previewState);
             previewHost.callbacks.recordSuccessfulCorpInstall();
             const installedInstance = previewState.cardInstances[nextCardId];
             if (

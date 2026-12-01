@@ -1,0 +1,130 @@
+import { expect, it } from "vitest";
+import {
+  hashState,
+  replayEvents,
+  getPlayerView,
+} from "../../../packages/engine/src/index";
+import {
+  moveCorpCardToHq,
+  removeEverywhere,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { fixture, act, offered, select } from "./fixture";
+
+it("resolves each mandatory setting before continuing Data Fort Reclamation's ordered optional rezzes", () => {
+  let { s } = fixture();
+  const agenda = moveCorpCardToHq(s, 409);
+  s = act(
+    s,
+    offered(
+      s,
+      (a) =>
+        a.type === "install_card" &&
+        a.source === agenda &&
+        a.payload?.serverId === "new_remote",
+    ),
+  );
+  s.cardInstances[agenda]!.advancementCounters = 4;
+  const ids = s.corp.hq
+    .filter((id) => s.cardInstances[id]!.definitionId === 672)
+    .slice(0, 2);
+  s = act(
+    s,
+    offered(s, (a) => a.type === "score_agenda" && a.source === agenda),
+  );
+  const before = structuredClone(s);
+  s = act(
+    s,
+    offered(s, (a) => a.type === "resolve_choice"),
+    {
+      choiceId: s.pendingChoice!.choiceId,
+      selectedOptionIds: ids.map((id) => "card_" + id),
+    },
+  );
+  expect(s.pendingChoice?.source).toBe("corp.install_ice_subtype");
+  s = select(s, "wall");
+  expect(s.pendingChoice?.source).toContain(
+    "hq_cards_into_new_remote_then_rez.rez:",
+  );
+  s = act(
+    s,
+    offered(s, (a) => a.type === "resolve_choice"),
+    { choiceId: s.pendingChoice!.choiceId, selectedOptionIds: [] },
+  );
+  expect(s.pendingChoice?.sourceCardInstanceId).toBe(ids[1]);
+  s = select(s, "sentry");
+  s = act(
+    s,
+    offered(s, (a) => a.type === "resolve_choice"),
+    {
+      choiceId: s.pendingChoice!.choiceId,
+      selectedOptionIds: ["card_" + ids[1]],
+    },
+  );
+  expect(s.pendingChoice).toBeUndefined();
+  expect(s.cardInstances[ids[0]!]!.selectedSubtype).toBe("wall");
+  expect(s.cardInstances[ids[1]!]!.selectedSubtype).toBe("sentry");
+  expect(s.cardInstances[ids[1]!]!.rezzed).toBe(true);
+  const replay = replayEvents(before, s.eventLog.slice(before.eventLog.length));
+  expect(replay.ok).toBe(true);
+  if (replay.ok) expect(hashState(replay.state)).toBe(hashState(s));
+});
+
+it("chooses again on a public Archives installation before the existing normal-rez offer", () => {
+  let { s } = fixture();
+  const agenda = moveCorpCardToHq(s, 646);
+  s = act(
+    s,
+    offered(
+      s,
+      (a) =>
+        a.type === "install_card" &&
+        a.source === agenda &&
+        a.payload?.serverId === "new_remote",
+    ),
+  );
+  s.cardInstances[agenda]!.advancementCounters = 5;
+  s = act(
+    s,
+    offered(s, (a) => a.type === "score_agenda" && a.source === agenda),
+  );
+  const target = s.corp.hq.find(
+    (id) => s.cardInstances[id]!.definitionId === 672,
+  )!;
+  removeEverywhere(s, target);
+  s.corp.archives.push(target);
+  Object.assign(s.cardInstances[target]!, {
+    zone: { side: "corp", zone: "archives" },
+    faceup: true,
+    rezzed: false,
+    selectedSubtype: "sentry",
+    selectedSubtypeRevealed: true,
+  });
+  const before = structuredClone(s);
+  s = act(
+    s,
+    offered(
+      s,
+      (a) =>
+        a.source === agenda &&
+        a.payload?.targetCardId === target &&
+        a.payload?.serverId === "hq",
+    ),
+  );
+  expect(s.pendingChoice?.source).toBe("corp.install_ice_subtype");
+  expect(getPlayerView(s, "runner").pendingChoice).toBeUndefined();
+  s = select(s, "code_gate");
+  expect(s.pendingChoice?.source).toBe("corp.archives_root_install_rez");
+  const runnerCard = getPlayerView(s, "runner").servers.find(
+    (x) => x.id === "hq",
+  )!.root[0]!;
+  expect(runnerCard).not.toHaveProperty("selectedSubtype");
+  s = select(s, "rez");
+  expect(s.cardInstances[target]!.rezzed).toBe(true);
+  expect(
+    getPlayerView(s, "runner").servers.find((x) => x.id === "hq")!.root[0]!
+      .selectedSubtype,
+  ).toBe("code_gate");
+  const replay = replayEvents(before, s.eventLog.slice(before.eventLog.length));
+  expect(replay.ok).toBe(true);
+  if (replay.ok) expect(hashState(replay.state)).toBe(hashState(s));
+});

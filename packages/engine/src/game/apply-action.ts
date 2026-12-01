@@ -1,3 +1,4 @@
+import { archivesRootRezOriginMatches } from "./install/corp-archives-root-install";
 import { finishPreEncounterInstallation } from "./run/pre-encounter-install-window";
 import type {
   ApplyActionOptions,
@@ -229,6 +230,27 @@ function choiceContinuation(
   state: GameState,
 ): NonNullable<GameState["pendingChoice"]>["continuation"] | undefined {
   const archives = choice.continuation;
+  if (choice.source === "corp.install_ice_subtype") {
+    const instance =
+      choice.sourceCardInstanceId &&
+      state.cardInstances[choice.sourceCardInstanceId];
+    if (
+      archives?.family !== "corp_install_subtype" ||
+      archives.originActionId !== legalAction.actionId ||
+      archives.createdAtStateVersion !== choice.stateVersion ||
+      choice.side !== "corp" ||
+      choice.kind !== "select_option" ||
+      choice.visibility !== "hidden_info_barrier" ||
+      !instance ||
+      instance.definitionId !== choice.sourceCardDefinitionId ||
+      instance.zone.side !== "corp" ||
+      instance.zone.zone !== "serverRoot" ||
+      instance.selectedSubtype !== undefined ||
+      (archives.after !== "complete" && archives.after !== "hq_install_rez")
+    )
+      throw Error("corp_install_subtype_continuation_invalid");
+    return archives;
+  }
   if (archives?.family === "corp_ice_rez_payment") {
     const quote = choice.corpIceRezPayment;
     if (
@@ -275,13 +297,7 @@ function choiceContinuation(
       choice.minSelections !== 1 ||
       choice.maxSelections !== 1 ||
       archives.createdAtStateVersion !== choice.stateVersion ||
-      archives.originActionId !== legalAction.actionId ||
-      legalAction.type !== "activated_card_ability" ||
-      legalAction.side !== "corp" ||
-      legalAction.source !== archives.sourceCardInstanceId ||
-      legalAction.payload?.targetCardId !== archives.targetCardInstanceId ||
-      legalAction.payload?.cardImplementationAbilityKey !==
-        archives.sourceCapabilityKey ||
+      !archivesRootRezOriginMatches(state, legalAction, archives) ||
       choice.sourceCardInstanceId !== archives.sourceCardInstanceId ||
       choice.sourceCardDefinitionId !== archives.sourceCardDefinitionId
     )

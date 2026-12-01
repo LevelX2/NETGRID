@@ -53429,65 +53429,35 @@
     },
     {
       "cardId": 672,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:efeee98ebc5e6d5a",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:ac7489416271e69d",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:228f68159f012871",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:1104cbb1bc8a5a55",
       "hint": {
         "cardId": 672,
         "side": "corp",
         "cardType": "upgrade",
         "aiSupportStatus": "ai_supported",
-        "roles": [],
-        "planRoles": ["protect_hq", "protect_rnd"],
+        "roles": ["ice_modifier", "economy_asset", "remote_support"],
+        "planRoles": ["remote_upgrade_modifier"],
         "valueHints": {},
-        "actionCapabilitySemantics": [
-          {
-            "capabilityKey": "protect_encounter_ice_strength",
-            "costProfile": { "credits": 1 },
-            "effects": [
-              {
-                "kind": "global_modifier",
-                "scope": "ice",
-                "timing": "during_ice_encounter",
-                "resource": "strength",
-                "target": "ice.current_encounter_runner_reduction_protection",
-                "finite": true
-              }
-            ],
-            "functionSignals": [
-              "ice.corp_strength_support",
-              "ice.strength_modifier",
-              "risk.self_trash"
-            ],
-            "conditions": [
-              { "kind": "requires_encounter" },
-              { "kind": "requires_rezzed_ice" }
-            ]
-          }
-        ],
         "effects": [
           {
-            "kind": "global_modifier",
+            "kind": "rez_discount",
             "scope": "ice",
-            "timing": "during_ice_encounter",
-            "resource": "strength",
-            "target": "ice.current_encounter_runner_reduction_protection",
-            "finite": true
+            "timing": "persistent",
+            "amount": 2,
+            "resource": "credits",
+            "conditional": true,
+            "target": "ice.source_installation_selected_subtype"
           }
         ],
-        "functionSignals": [
-          "ice.strength_modifier",
-          "ice.corp_strength_support",
-          "risk.self_trash"
-        ],
+        "functionSignals": ["economy.rez_discount"],
+        "tacticSignals": ["ice.corp_rez_discount"],
         "actionTacticSignals": [
-          "effect:global_modifier",
+          "effect:rez_discount",
           "effect_scope:ice",
-          "effect_timing:during_ice_encounter"
+          "effect_timing:persistent"
         ],
-        "conditions": [
-          { "kind": "requires_encounter" },
-          { "kind": "requires_rezzed_ice" }
-        ],
+        "conditions": [{ "kind": "requires_installed_ice" }],
         "costProfile": { "credits": 2 },
         "quality": {
           "hintReviewed": true,
@@ -53498,17 +53468,13 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": [
-          "abilities",
-          "activated",
-          "credit",
-          "current_encounter_start_for_source",
-          "ignore_runner_ice_strength_reductions",
+          "choose_ice_subtype_on_install",
+          "installTargetBinding",
           "install_remote",
+          "modifiers",
           "rez_card",
-          "trash_on_access",
-          "trash_source",
-          "unique",
-          "unique_by_title"
+          "rez_cost",
+          "trash_on_access"
         ]
       }
     },

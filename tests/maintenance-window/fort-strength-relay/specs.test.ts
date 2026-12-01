@@ -7,7 +7,7 @@ import {
 const cards = [
   [670, "Millipede", "Tausendfüßler"],
   [671, "Priority Relay", "Vorrangrelais"],
-  [672, "Integrity Anchor", "Integritätsanker"],
+  [672, "Calibration Station", "Kalibrierstation"],
   [673, "Flanking Run", "Flankenangriff"],
 ] as const;
 describe("canonical normal bilingual fort cards", () => {

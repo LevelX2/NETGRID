@@ -34,6 +34,11 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
 Stand enthält 65 aktive implementierte Karten: Boreas 622 und 624–687.
+Kalibrierstation / Calibration Station ersetzt Integritätsanker 672 bei
+unverändertem Printing. Ihre private feste Installationswahl begrenzt den
+stapelbaren örtlichen Rezrabatt auf eine ICE-Sorte. Normale und durch Karten
+veranlasste Installationen, tatsächliche Rezvarianten, Replay und native
+KI-Auswahl sind fokussiert geprüft; Bilder folgen separat.
 Störenfried / Troublemaker 687 ergänzt Chaos-Virusmarker nach Erfolgen mit
 ICE-Passage. Ihr gemeinsamer offener Korp-Vorrat verteuert ICE-Rezzes um
 einen Credit je vollständigem Paar; erst der ausgeführte Rez verbraucht

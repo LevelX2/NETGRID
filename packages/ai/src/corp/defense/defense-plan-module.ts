@@ -1,3 +1,4 @@
+import { corpInstallSubtypeChoiceSignal } from "./install-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
 import {
@@ -515,6 +516,21 @@ function defenseCandidates(
     return context.actionCandidates
       .filter((c) => current.actionIds?.includes(c.actionId))
       .map((candidate) => ({ candidate, stepValue: 1 }));
+  }
+  if (signal.phase === "resolve_install_subtype") {
+    const current = corpInstallSubtypeChoiceSignal(
+      context.input,
+      context.actionCandidates,
+    );
+    if (
+      !current ||
+      JSON.stringify(current.choiceResolution) !==
+        JSON.stringify(signal.choiceResolution)
+    )
+      return [];
+    return context.actionCandidates
+      .filter((c) => current.actionIds?.includes(c.actionId))
+      .map((candidate) => ({ candidate, stepValue: signal.value }));
   }
   if (signal.phase === "resolve_ice_rez_payment") {
     const current = corpIceRezPaymentChoiceSignal(

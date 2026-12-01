@@ -1,3 +1,4 @@
+import "./strength-protection.test-support";
 import { afterEach, describe, it, expect } from "vitest";
 import {
   applyAction,

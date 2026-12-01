@@ -8613,6 +8613,12 @@ function deriveHintEffects(
         timing: "persistent",
         amount: modifier.amount,
         resource: "credits",
+        ...(modifier.appliesTo.selectedSubtypeAsSource
+          ? {
+              conditional: true,
+              target: "ice.source_installation_selected_subtype",
+            }
+          : {}),
       });
     if (
       modifier.kind === "ice_strength" &&

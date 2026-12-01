@@ -1,6 +1,7 @@
 import type { GameState, LegalAction } from "@netgrid/shared";
 import {
   operationIceRezCreditReduction,
+  iceRezSubtypeOptionsForAction,
   quoteCorpRezCost,
 } from "../payment/corp-rez-cost";
 import { visibleCorpCard } from "./card-view";
@@ -42,6 +43,7 @@ export function operationPaidRezRunQuotePayload(
     throw new Error("OPERATION_REZ_PROJECTION_VARIANT_INVALID");
   const quote = quoteCorpRezCost(state, targetId, {
     operationCreditReductionSourceCardId: action.source,
+    ...iceRezSubtypeOptionsForAction(action),
     ...(typeof additional === "number"
       ? { additionalCreditCost: additional }
       : {}),

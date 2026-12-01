@@ -39,6 +39,7 @@ export type CardRezCostModifierImplementation = {
   appliesTo: {
     cardType: "ice";
     subtype?: string;
+    selectedSubtypeAsSource?: true;
     sameServerAsSource?: boolean;
   };
 };

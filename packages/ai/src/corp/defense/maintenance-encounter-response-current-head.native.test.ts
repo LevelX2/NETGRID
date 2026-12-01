@@ -1,3 +1,4 @@
+import "../../../../../tests/maintenance-window/fort-strength-relay/strength-protection.test-support";
 import "../../test-fixtures/maintenance-access-catalog-fixture.test-support";
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it, vi } from "vitest";

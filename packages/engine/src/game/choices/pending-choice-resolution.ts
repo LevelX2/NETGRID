@@ -61,6 +61,12 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (state.pendingChoice.source === "corp.install_ice_subtype") {
+    if (!host.corp.resolveInstallSubtypeChoice)
+      throw new MissingChoiceResolverError(state.pendingChoice.source);
+    host.corp.resolveInstallSubtypeChoice(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source.startsWith("corp_hand_archive.")) {
     if (!host.hiddenZone.resolveCorpHandArchiveChoice)
       throw Error("corp_hand_archive_choice_owner_missing");
