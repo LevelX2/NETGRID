@@ -11,11 +11,30 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 62 Karten: Boreas 622 und 624–684, einschließlich
+Integrationsstand enthält 63 Karten: Boreas 622 und 624–685, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
+
+Indexmanipulation / Index Tampering (685, Printing `maintenance_window_mw-r31`)
+ist ein Common-Event für zwei Credits und eine normale Spielaktion samt
+F&E-Run. Der generische Make-Run-Vertrag
+`successfulRunRdTopReorderCount` bindet eine einmalige private Neuordnung
+an genau diesen auf F&E erfolgreichen Run. Die Engine öffnet die geordnete
+Choice vor dem Bau der Breach-Queue: bis zu drei vorhandene oberste Karten
+werden vollständig permutiert; der restliche Stapel bleibt unverändert.
+Erst danach gelten normale Zusatz- und Root-Zugriffe sowie bestehende
+Zugriffsersetzungen. Die Karte gewährt keinen zusätzlichen Zugriff.
+Leere F&E überspringen nur die leere Choice; zulässige Root-Zugriffe bleiben.
+Die private Einsicht endet mit der Entscheidung, verbraucht keinen Zufall
+und veröffentlicht weder Identitäten noch Reihenfolge. Die KI leitet den
+Informationsnutzen aus der Mechanik ab. Ihr vorhandener Zentraldruck-/Run-
+Owner bindet die aktuelle private Permutation an Quelle, Run, Action,
+StateVersion und denselben Executor; der Payloadresolver bewertet nicht neu.
+Die Szenarien unter `tests/maintenance-window/index-tampering/` prüfen
+Kosten, Wirkung, Grenzen, Informationsschutz, Replay und native KI-Bindung.
+Bilder folgen im getrennten Bildschritt.
 
 Systempflege / System Housekeeping (684, Printing `maintenance_window_mw-c32`)
 ist eine Common-Operation für einen Credit und eine normale Spielaktion.

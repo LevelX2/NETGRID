@@ -683,6 +683,7 @@ import { cardSpec as cardSpec678 } from "../specs/maintenance-window/mw_r24_cash
 import { cardSpec as cardSpec679 } from "../specs/maintenance-window/mw_r28_data-sampling.card-spec";
 import { cardSpec as cardSpec680 } from "../specs/maintenance-window/mw_c31_shift-planner.card-spec";
 import { cardSpec as cardSpec681 } from "../specs/maintenance-window/mw_c32_system-housekeeping.card-spec";
+import { cardSpec as cardSpec682 } from "../specs/maintenance-window/mw_r31_index-tampering.card-spec";
 import { setSpec as setSpec0 } from "../sets/classic.set-spec";
 import { setSpec as setSpec1 } from "../sets/maintenance-window.set-spec";
 import { setSpec as setSpec2 } from "../sets/originalset-v1.set-spec";
@@ -1373,6 +1374,7 @@ export const GENERATED_CARD_SPECS = [
   cardSpec679,
   cardSpec680,
   cardSpec681,
+  cardSpec682,
 ] as const satisfies readonly CardSpec[];
 export const GENERATED_CARD_SPEC_SOURCE_REFS = [
   {
@@ -4775,6 +4777,11 @@ export const GENERATED_CARD_SPEC_SOURCE_REFS = [
     cardDefinitionId: 684,
     sourcePath:
       "packages/cards/src/specs/maintenance-window/mw_c32_system-housekeeping.card-spec.ts",
+  },
+  {
+    cardDefinitionId: 685,
+    sourcePath:
+      "packages/cards/src/specs/maintenance-window/mw_r31_index-tampering.card-spec.ts",
   },
 ] as const;
 export const GENERATED_SET_SPECS = [

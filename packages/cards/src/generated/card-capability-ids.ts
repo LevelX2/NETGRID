@@ -803,4 +803,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [673, "flanking_run"],
   [683, "abilities_activated_corp_main_corp_rd_top_reorder_then_draw"],
   [684, "purge_location_or_draw_bottom"],
+  [685, "rd_run_with_private_top_reorder"],
 ];

@@ -718,6 +718,7 @@ export type MakeRunEffectImplementation = {
   successfulRunRunnerCreditGain?: number;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
+  successfulRunRdTopReorderCount?: number;
   successfulRunArchivesMoveCount?: number;
   followupRunOnEnd?: "optional";
   bypassFirstIce?: boolean;
