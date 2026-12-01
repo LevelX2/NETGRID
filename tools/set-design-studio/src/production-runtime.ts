@@ -8,8 +8,9 @@ import {
   copyFileSync,
   renameSync,
   lstatSync,
-  readlinkSync,
   unlinkSync,
+  readdirSync,
+  realpathSync,
 } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
@@ -48,6 +49,108 @@ const artDirectory = (production: CardProduction) =>
     production.workspace,
     "docs/ui-designsets/maintenance-window-studio/art",
   );
+
+function productionDependencyLinks(
+  production: CardProduction,
+): [string, string][] {
+  const links: [string, string][] = [
+    ["node_modules", path.join(production.sourceRepository, "node_modules")],
+    [
+      "tools/set-design-studio/node_modules",
+      path.join(
+        production.runtimeRepository,
+        "tools/set-design-studio/node_modules",
+      ),
+    ],
+  ];
+  const packages = ["apps", "packages"].flatMap((area) => {
+    const directory = path.join(production.workspace, area);
+    if (!existsSync(directory)) return [];
+    return readdirSync(directory, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .flatMap((entry) => {
+        const relative = `${area}/${entry.name}`;
+        const manifest = path.join(
+          production.workspace,
+          relative,
+          "package.json",
+        );
+        return existsSync(manifest)
+          ? [{ relative, manifest: JSON.parse(readFileSync(manifest, "utf8")) }]
+          : [];
+      });
+  });
+  const localPackages = new Map(
+    packages.map((entry) => [entry.manifest.name, entry.relative]),
+  );
+  for (const entry of packages) {
+    const dependencies = {
+      ...entry.manifest.dependencies,
+      ...entry.manifest.devDependencies,
+    };
+    for (const [name, version] of Object.entries(dependencies)) {
+      const workspaceDependency =
+        typeof version === "string" && version.startsWith("workspace:");
+      const local = workspaceDependency ? localPackages.get(name) : undefined;
+      ensure(
+        !workspaceDependency || local,
+        "PRODUCTION_DEPENDENCIES_MISSING",
+        `${entry.relative}: lokales Workspace-Paket ${name} fehlt.`,
+        503,
+      );
+      const source = local
+        ? path.join(production.workspace, local)
+        : path.join(
+            production.sourceRepository,
+            entry.relative,
+            "node_modules",
+            name,
+          );
+      ensure(
+        existsSync(source),
+        "PRODUCTION_DEPENDENCIES_MISSING",
+        `${entry.relative}: installierte Abhängigkeit ${name} fehlt (${source}).`,
+        503,
+      );
+      links.push([
+        `${entry.relative}/node_modules/${name}`,
+        realpathSync(source),
+      ]);
+    }
+    const binaries = path.join(
+      production.sourceRepository,
+      entry.relative,
+      "node_modules/.bin",
+    );
+    if (existsSync(binaries))
+      links.push([
+        `${entry.relative}/node_modules/.bin`,
+        realpathSync(binaries),
+      ]);
+  }
+  return links;
+}
+
+export function prepareProductionDependencies(
+  production: CardProduction,
+): void {
+  for (const [relative, source] of productionDependencyLinks(production)) {
+    const target = path.join(production.workspace, relative);
+    if (existsSync(target)) continue;
+    ensure(
+      existsSync(source),
+      "PRODUCTION_DEPENDENCIES_MISSING",
+      `Installierte Projektabhängigkeiten fehlen: ${source}.`,
+      503,
+    );
+    mkdirSync(path.dirname(target), { recursive: true });
+    symlinkSync(
+      source,
+      target,
+      process.platform === "win32" ? "junction" : "dir",
+    );
+  }
+}
 export const facesDirectory = (production: CardProduction) =>
   path.join(
     production.workspace,
@@ -393,33 +496,7 @@ export function prepareProduction(input: AgentInput): void {
     job.layoutInitialized = true;
     atomicJson(recordFile, job);
   }
-  for (const [target, source] of [
-    [
-      path.join(production.workspace, "node_modules"),
-      path.join(production.sourceRepository, "node_modules"),
-    ],
-    [
-      path.join(production.workspace, "tools/set-design-studio/node_modules"),
-      path.join(
-        production.runtimeRepository,
-        "tools/set-design-studio/node_modules",
-      ),
-    ],
-  ] as const) {
-    if (!existsSync(target)) {
-      ensure(
-        existsSync(source!),
-        "PRODUCTION_DEPENDENCIES_MISSING",
-        "Installierte Projektabhängigkeiten fehlen.",
-        503,
-      );
-      symlinkSync(
-        source!,
-        target!,
-        process.platform === "win32" ? "junction" : "dir",
-      );
-    }
-  }
+  prepareProductionDependencies(production);
   atomicJson(snapshotFile(production), {
     sourceRepository: production.workspace,
     setProject: {
@@ -977,20 +1054,13 @@ export function cleanupProduction(
     "Checkout gehört nicht zu diesem Produktionsauftrag.",
     409,
   );
-  for (const [relative, target] of [
-    ["node_modules", path.join(production.sourceRepository, "node_modules")],
-    [
-      "tools/set-design-studio/node_modules",
-      path.join(
-        production.runtimeRepository,
-        "tools/set-design-studio/node_modules",
-      ),
-    ],
-  ]) {
+  for (const [relative, target] of productionDependencyLinks(
+    production,
+  ).reverse()) {
     const file = path.join(production.workspace, relative!);
     if (existsSync(file) && lstatSync(file).isSymbolicLink()) {
       ensure(
-        path.resolve(readlinkSync(file)) === path.resolve(target!),
+        realpathSync(file) === realpathSync(target!),
         "PRODUCTION_CLEANUP_LINK",
         "Abhängigkeiten-Verknüpfung wurde verändert.",
         409,
