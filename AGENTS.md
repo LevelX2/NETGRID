@@ -17,6 +17,12 @@ ausführbare Gates als führend.
 - Führe neue belastbare, wiederverwendbare oder entscheidungsrelevante Erkenntnisse in aktuelle Architektur-, Entscheidungs- oder Runbook-Artefakte zurück.
 - Dokumentiere relevante Prozess-, Architektur-, Gate- und Abschlussentscheidungen nur dort, wo sie eine aktuelle Funktion besitzen; Git bleibt der historische Nachweis.
 - Sichtbare UI-Texte und normale deutsche Wissensseiten verwenden echtes Deutsch mit Umlauten und `ß`.
+- Kartenaktionen mit installiertem ICE als Ziel verwenden in Handkartenmenüs,
+  auf dem Spielbrett und in Aktionslisten dieselbe gemeinsame Zielpräsentation:
+  Fort, ICE-Position, für die Spielerseite bekannter Name und gebundene Varianten.
+  Neue Karten benötigen dafür keine eigenen UI-Labels. Den Vertrag und die
+  erforderliche Menüregression führt
+  `docs/architecture/ui/ui-structure-guide.md#kartenaktionsmenüs`.
 - Technische Dateinamen, Pfade, Code-Symbole, IDs, Markdown-Links und originale Quellzitate bleiben in ihrer technischen oder originalen Schreibweise.
 
 ## Coordinator und Rollenrouting

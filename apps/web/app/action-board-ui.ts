@@ -1883,20 +1883,62 @@ export function boardCardActionLabel(
 ): string {
   const mode = cardActionModePresentation(action, cardPresentationsById, locale);
   if (mode) return mode.label;
+  const operationRezLabel = operationIceRezActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (operationRezLabel) return operationRezLabel;
   const label = contextualCardActionLabel(
     action,
     cardPresentationsById,
     locale,
     rezCardForAction(view, action),
   );
-  const target = installedIceActionTargetDetail(view, action, locale);
+  const target = installedIceActionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+    label,
+  );
   return target ? `${label} (${target})` : label;
+}
+
+function isOperationIceRezAction(action: LegalAction): boolean {
+  return (
+    action.type === "play_operation" &&
+    action.payload?.cardImplementationEffectKind ===
+      "rez_installed_ice_with_credit_reduction"
+  );
+}
+
+function operationIceRezActionLabel(
+  view: PlayerView,
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (!isOperationIceRezAction(action)) return null;
+  const label = viewRezActionLabel(view, action, cardPresentationsById, locale);
+  const target = installedIceActionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+    label,
+  );
+  if (!target) throw new Error("card_action_operation_rez_target_missing");
+  return `${label}: ${target}`;
 }
 
 function installedIceActionTargetDetail(
   view: PlayerView,
   action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
   locale: AppLocale,
+  label: string,
 ): string | null {
   const targetCardId = action.payload?.targetCardId;
   if (typeof targetCardId !== "string") return null;
@@ -1906,6 +1948,24 @@ function installedIceActionTargetDetail(
     );
     if (iceIndex < 0) continue;
     const location = `${localizedServerDisplayLabel(server.id, locale)} ICE ${iceIndex + 1}`;
+    const ice = server.ice[iceIndex]!;
+    const title = ice.known
+      ? (publicCardTitle(ice.definitionId, cardPresentationsById, locale) ??
+        ice.title)
+      : undefined;
+    if (ice.known && !title)
+      throw new Error("card_action_ice_target_title_missing");
+    const hasRezVariant =
+      action.payload?.variableRezKind !== undefined ||
+      action.payload?.iceRezDerezDonorIceId !== undefined ||
+      action.payload?.iceRezDerezSourceCardId !== undefined ||
+      action.payload?.discountedRezSourceCardId !== undefined;
+    const target =
+      title && hasRezVariant && !isOperationIceRezAction(action)
+        ? viewRezActionLabel(view, action, cardPresentationsById, locale, title)
+        : title && !label.includes(title)
+          ? title
+          : null;
     const subroutineIndex = action.payload?.subroutineIndex;
     const subroutine =
       typeof subroutineIndex === "number" &&
@@ -1915,7 +1975,7 @@ function installedIceActionTargetDetail(
             number: subroutineIndex + 1,
           })
         : null;
-    return `${location}${subroutine ? ` · ${subroutine}` : ""}`;
+    return [location, target, subroutine].filter(Boolean).join(" · ");
   }
   return null;
 }
@@ -3771,6 +3831,13 @@ export function runAwareActionButtonLabel(
     locale,
   );
   if (postPassLabel) return postPassLabel;
+  const operationRezLabel = operationIceRezActionLabel(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+  );
+  if (operationRezLabel) return operationRezLabel;
   if (
     action.type === "decline_rez" &&
     action.payload?.runRootRezPass === true &&
@@ -3785,9 +3852,16 @@ export function runAwareActionButtonLabel(
         : "actionContinueToAccess",
     );
   }
-  const target = installedIceActionTargetDetail(view, action, locale);
+  const base = actionButtonLabel(action, cardPresentationsById, locale);
+  const target = installedIceActionTargetDetail(
+    view,
+    action,
+    cardPresentationsById,
+    locale,
+    base,
+  );
   if (target)
-    return `${actionButtonLabel(action, cardPresentationsById, locale)} (${target})`;
+    return `${base} (${target})`;
   if (locale !== "de")
     return localizedRunAwareActionButtonLabel(
       view,
@@ -3797,7 +3871,6 @@ export function runAwareActionButtonLabel(
     );
   if (action.payload?.runnerCostPenaltySupportContinuation === true)
     return paymentSupportContinuationLabel(action);
-  const base = actionButtonLabel(action, cardPresentationsById);
   if (!view.run) return base;
   const iceLabel = runCurrentIceLabel(view);
   if (action.type === "jack_out") {
@@ -3825,6 +3898,90 @@ export function runAwareActionButtonLabel(
     return `${base} gegen ${runCurrentIceTargetLabel(view) ?? iceLabel}`;
   }
   return base;
+}
+
+function rezActionLabel(
+  action: LegalAction,
+  locale: AppLocale,
+  title?: string,
+): string {
+  const payload = action.payload;
+  const variant = payload?.variableRezKind;
+  const amount = payload?.variableRezValue;
+  const values = title ? { card: title } : {};
+  if (variant === "x_strength" || variant === "paid_end_the_run_subroutines") {
+    if (
+      typeof amount !== "number" ||
+      !Number.isSafeInteger(amount) ||
+      amount < 0
+    )
+      throw new Error(
+        "rez_action_presentation_invalid: missing variant amount",
+      );
+    return actionPresentationText(
+      locale,
+      variant === "x_strength"
+        ? title
+          ? "choiceRezCardWithX"
+          : "actionRezWithX"
+        : title
+          ? "choiceRezCardWithEtr"
+          : "actionRezWithEtr",
+      { ...values, amount },
+    );
+  } else if (variant === "alternate_subtype") {
+    const subtypes = payload?.selectedSubtypesAfterRez;
+    if (typeof subtypes !== "string" || !subtypes)
+      throw new Error("rez_action_presentation_invalid: missing rez subtypes");
+    return actionPresentationText(
+      locale,
+      title ? "choiceRezCardAsSubtype" : "actionRezAsSubtype",
+      {
+        ...values,
+        subtypes: subtypes.replaceAll(",", "/"),
+      },
+    );
+  } else if (variant !== undefined) {
+    throw new Error("rez_action_presentation_invalid: unknown rez variant");
+  }
+  return title
+    ? actionPresentationText(locale, "actionRezCard", values)
+    : actionPresentationText(locale, "actionRez");
+}
+
+function viewRezActionLabel(
+  view: PlayerView,
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+  title?: string,
+): string {
+  const payload = action.payload;
+  let label = rezActionLabel(action, locale, title);
+  const visibleTitle = (instanceId: unknown): string => {
+    const card = visibleActionCards(view).find(
+      (candidate) => candidate.instanceId === instanceId && candidate.known,
+    );
+    const name = card
+      ? (publicCardTitle(card.definitionId, cardPresentationsById) ?? card.title)
+      : undefined;
+    if (!name)
+      throw new Error("rez_action_presentation_invalid: missing visible source");
+    return name;
+  };
+  const donorId = payload?.iceRezDerezDonorIceId;
+  if (donorId !== undefined) {
+    const server = view.servers.find((candidate) =>
+      candidate.ice.some((ice) => ice.instanceId === donorId),
+    );
+    if (!server)
+      throw new Error("rez_action_presentation_invalid: missing donor server");
+    const donor = `${visibleTitle(donorId)} (${localizedServerDisplayLabel(server.id, locale)})`;
+    label = `${actionPresentationText(locale, "choiceDerezCard", { card: donor })}, ${label}`;
+  }
+  const sourceId =
+    payload?.iceRezDerezSourceCardId ?? payload?.discountedRezSourceCardId;
+  return sourceId === undefined ? label : `${visibleTitle(sourceId)}: ${label}`;
 }
 
 function localizedRunAwareActionButtonLabel(

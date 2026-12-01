@@ -15,7 +15,7 @@ export const cardSpec = {
       de: {
         title: "Arbeitsauftrag",
         rulesText:
-          "Rezze ein installiertes, ungerezztes ICE unter deiner Kontrolle. Verringere die Creditkosten für diesen Rez um 3 Credits, mindestens auf 0.",
+          "Rezze ein installiertes, ungerezztes ICE unter deiner Kontrolle. Verringere die Rezkosten um 3 Credits, jedoch nicht unter 0 Credits.",
       },
     },
   },
