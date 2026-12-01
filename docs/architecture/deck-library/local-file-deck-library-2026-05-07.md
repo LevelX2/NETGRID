@@ -40,6 +40,7 @@ Jedes Deck wird als eigene JSON-Datei gespeichert. Der Dateiname basiert auf der
 - Die Deckauswahl beim Matchstart und Beitritt gruppiert Standarddecks und
   eigene Decks unter getrennten, einzeln einklappbaren Überschriften. Ein
   Stapel- beziehungsweise Personensymbol kennzeichnet den Decktyp vor dem
-  Namen; die zufällige Standarddeckauswahl trägt ein Würfelsymbol. Das
-  Ein-/Ausklappen ändert die Deckwahl nicht. Die Auswahl ist auch per
+  Namen; die Einträge zeigen als Text nur den Decknamen. Die zufällige
+  Standarddeckauswahl trägt ein Würfelsymbol. Das Ein-/Ausklappen ändert
+  die Deckwahl nicht. Die Auswahl ist auch per
   Tastatur bedienbar und schließt bei Escape oder Verlassen des Felds.

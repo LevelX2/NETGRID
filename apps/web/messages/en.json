@@ -963,9 +963,9 @@
     "selection": {
       "side": { "runner": "Runner", "corp": "Corp" },
       "sideArea": "{side} area",
-      "randomStandard": "{side} · Random standard deck",
-      "standard": "{name} · {side} · Standard deck",
-      "personal": "{name} · {side} · My deck",
+      "randomStandard": "Random standard deck",
+      "standard": "{name}",
+      "personal": "{name}",
       "groups": { "standard": "Standard decks", "personal": "My decks" },
       "chooseDeck": "Choose a deck",
       "noPersonalDecks": "No personal decks available for this selection.",

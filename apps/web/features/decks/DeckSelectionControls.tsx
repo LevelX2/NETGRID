@@ -368,17 +368,17 @@ export function DeckSlotSelect({
           standardOptions={[
             {
               value: "random:standard",
-              label: t("randomStandard", { side: sideLabel }),
+              label: t("randomStandard"),
               random: true,
             },
             ...snapshots.map((snapshot) => ({
               value: snapshot.deckSnapshotId,
-              label: t("standard", { name: snapshot.name, side: sideLabel }),
+              label: t("standard", { name: snapshot.name }),
             })),
           ]}
           personalOptions={localDecks.map((deck) => ({
             value: `local:${deck.deckId}`,
-            label: t("personal", { name: deck.name, side: sideLabel }),
+            label: t("personal", { name: deck.name }),
           }))}
         />
         {guideControl ? (
