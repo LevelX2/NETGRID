@@ -220,3 +220,15 @@ nötigen Regelraum aus dem aktuellen DE-/EN-CardSpec-Text; beide vollständigen
 Sprachfassungen wurden gesichtet. Die Figurenvariation folgt den
 [globalen Bildvorgaben](../../set-design/knowledge/set-design-defaults.md#namen-und-gestaltung)
 und dem [Setbrief](../../set-design/sets/maintenance-window/brief.md#namen-und-bildsprache).
+
+Die angenommenen Varianten `mw-r16-phantom-transmitter-v4.png` und
+`mw-r11-buffer-core-v3.png` behalten Geräteform und `framePlacement` bei.
+Etwas mehr Umgebung und die jeweils eigene Farbpalette ergänzen die
+stärker bildfüllenden übrigen Geräteporträts. Die Motivgröße bleibt eine
+Gestaltungsentscheidung der jeweiligen Karte. Beide Varianten wurden mit
+vollständigem deutschem und englischem Text im bestehenden Rahmen geprüft.
+
+Bei erweitertem Regelraum folgen Papierfläche, Trennleiste und obere
+Schrauben derselben gemessenen Rahmengeometrie wie Bild und Text. Das gilt
+auch für Hardware, Nodes, Programme und Ressourcen; die Trennleiste darf
+keine gedruckte Typ- oder Regelzeile überdecken.
