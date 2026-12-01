@@ -6,9 +6,10 @@ $probe = Join-Path $project ('output\msi-authoring-probe-' + [guid]::NewGuid().T
 $dotnet = Join-Path $project '.tools\dotnet\dotnet.exe'
 $actionDll = Join-Path $project 'apps\windows\Netgrid.InstallerActions\bin\x64\Release\net48\NETGRID.InstallerActions.CA.dll'
 $icon = Join-Path $project 'apps\web\public\brand\netgrid.ico'
+$maintenanceIcon = Join-Path $project 'apps\web\public\brand\netgrid-maintenance.ico'
 $legalSource = Join-Path $project 'output\windows-installer-input\legal'
 $inert = Join-Path ([Environment]::GetFolderPath('System')) 'where.exe'
-foreach ($required in @($dotnet, $actionDll, $icon, $inert)) {
+foreach ($required in @($dotnet, $actionDll, $icon, $maintenanceIcon, $inert)) {
   if (-not (Test-Path -LiteralPath $required -PathType Leaf)) { throw "msi_authoring_probe_input_missing:$required" }
 }
 New-Item -ItemType Directory -Path $probe | Out-Null
@@ -31,7 +32,8 @@ try {
     -d 'ProductVersion=1.0.1' -d "ReleaseRoot=$release" -d "LegalRoot=$legal" `
     -d "NodeRoot=$executables" -d "RuntimeConfigRoot=$executables" -d "LauncherRoot=$executables" `
     -d "FirstRunRoot=$executables" -d "UpdaterRoot=$executables" -d "LifecycleActionsPath=$actionDll" `
-    -d "NetgridIcon=$icon" -d "FirstRunTitleDe=$($catalog.de.'first.title')" `
+    -d "NetgridIcon=$icon" -d "NetgridMaintenanceIcon=$maintenanceIcon" `
+    -d "FirstRunTitleDe=$($catalog.de.'first.title')" `
     -d "FirstRunTitleEn=$($catalog.en.'first.title')" -d "FirstRunTitleFr=$($catalog.fr.'first.title')" `
     -intermediateFolder (Join-Path $probe 'obj') -pdbtype none -o $msi installer/product/Product.wxs
   if ($LASTEXITCODE -ne 0) { throw 'msi_authoring_probe_build_failed' }

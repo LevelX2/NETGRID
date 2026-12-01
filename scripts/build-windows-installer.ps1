@@ -211,6 +211,7 @@ try {
   $msiPath = Join-Path $OutputRoot "NETGRID-$productVersion-x64.msi"
   $setupPath = Join-Path $OutputRoot "NETGRID-Setup-$productVersion-x64.exe"
   $iconPath = Join-Path $projectRoot "apps\web\public\brand\netgrid.ico"
+  $maintenanceIconPath = Join-Path $projectRoot "apps\web\public\brand\netgrid-maintenance.ico"
   $uiCatalog = Get-Content -LiteralPath (Join-Path $projectRoot 'apps\windows\Common\windows-ui-strings.json') -Raw -Encoding UTF8 | ConvertFrom-Json
   foreach ($language in @('de','en','fr')) {
     $shortcutTitle = [string]$uiCatalog.$language.'first.title'
@@ -231,6 +232,7 @@ try {
     -d "SetupStubRoot=$setupStubRoot" `
     -d "LifecycleActionsPath=$lifecycleActionsPath" `
     -d "NetgridIcon=$iconPath" `
+    -d "NetgridMaintenanceIcon=$maintenanceIconPath" `
     -d "FirstRunTitleDe=$($uiCatalog.de.'first.title')" `
     -d "FirstRunTitleEn=$($uiCatalog.en.'first.title')" `
     -d "FirstRunTitleFr=$($uiCatalog.fr.'first.title')" `
