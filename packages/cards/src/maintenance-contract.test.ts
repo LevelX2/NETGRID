@@ -37,7 +37,7 @@ describe("Maintenance Window CardSpec boundary", () => {
     expect(finalized.text.localizations?.de).toEqual({
       title: "Sicherheitszone",
       rulesText:
-        "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashing.",
+        "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashen.",
     });
     expect(finalized.identity.title).toBe("Security Zone");
     expect(finalized.identity.cardDefinitionId).toBe(626);

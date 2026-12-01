@@ -21,19 +21,29 @@ describe("independent card and tooltip display preferences", () => {
     expect(settingsSource).toContain('data-testid="card-tooltip-image"');
     expect(settingsSource).toContain('data-testid="card-tooltip-text"');
     expect(settingsSource).toContain('data-testid="card-tooltip-compact"');
-    expect(settingsSource.indexOf("<CardDisplaySettings")).toBeLessThan(
-      settingsSource.indexOf("<CardTooltipSettings"),
-    );
-    expect(settingsSource.indexOf("<CardTooltipSettings")).toBeLessThan(
-      settingsSource.indexOf("<CardImageSkinSettings"),
-    );
+    for (const control of [
+      "CardDisplaySettings",
+      "CardTooltipSettings",
+      "CardImageSkinSettings",
+    ])
+      expect(
+        settingsSource.match(new RegExp(`<${control}\\b`, "g")),
+      ).toHaveLength(1);
     expect(settingsSource).toContain('className="cardTooltipSettingsControls"');
     expect(settingsSource).toContain(
       'className="cardTooltipSecondaryControls"',
     );
-    expect(settingsSource).toContain('disabled={mode === "image"}');
+    const tooltipSettings = settingsSource.slice(
+      settingsSource.indexOf("function CardTooltipSettings("),
+      settingsSource.indexOf("function CardTooltipModeSelector("),
+    );
+    expect(tooltipSettings).toContain("normalizeCardTooltipHoverDelayMs(");
+    expect(tooltipSettings).toContain("<CardLanguageSelect");
+    expect(tooltipSettings).toContain("value={language}");
+    expect(tooltipSettings).toContain("onChange={onLanguage}");
+    expect(tooltipSettings).not.toContain('disabled={mode === "image"}');
     expect(styles).toMatch(
-      /\.cardTooltipSecondaryControls\s*\{[\s\S]*?grid-template-columns: minmax\(150px, 0\.65fr\) minmax\(240px, 1\.35fr\);/u,
+      /\.cardTooltipSecondaryControls(?:\s*,[^{}]+)?\s*\{[^}]*grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/u,
     );
     expect(previewSource).not.toContain("CardDisplayModeSelector");
     expect(previewSource).not.toContain("CardTooltipModeSelector");

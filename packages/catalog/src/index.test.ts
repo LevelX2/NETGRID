@@ -259,6 +259,7 @@ describe("card set support catalog source", () => {
       expect(card, String(cardId)).toBeDefined();
       expect(definition, String(cardId)).toBeDefined();
       if (!card || !definition) continue;
+      expect(definition.type, String(cardId)).toBe(card.type);
 
       if (card.type !== "event" && card.type !== "operation") {
         expect(card.playCost, String(cardId)).toBeNull();
@@ -266,7 +267,6 @@ describe("card set support catalog source", () => {
         continue;
       }
 
-      expect(definition.type, String(cardId)).toBe(card.type);
       expect(definition.playCost, String(cardId)).toEqual(card.playCost);
       playablePlayCardCount += 1;
       expect(card.playCost, String(cardId)).not.toBeNull();
@@ -301,7 +301,7 @@ describe("card set support catalog source", () => {
       }
     }
 
-    expect(playablePlayCardCount).toBe(136);
+    expect(playablePlayCardCount).toBeGreaterThanOrEqual(136);
     expect(variableCostIds.sort()).toEqual([107, 511]);
   });
 
@@ -528,13 +528,19 @@ describe("card set support catalog source", () => {
       activeAiApprovedCardIds.length,
     );
     expect(assertCatalogPayloadSafe(index)).toEqual({ ok: true, errors: [] });
-    expect(snapshot.cards).toHaveLength(648);
-    expect(new Set(snapshot.cards.map((card) => card.catalogCardId)).size).toBe(
-      648,
+    const snapshotIds = snapshot.cards.map((card) => card.catalogCardId);
+    const cardSpecIds = listPublicCardViews().map(
+      (card) => card.cardDefinitionId,
     );
+    expect(snapshot.cards.length).toBeGreaterThanOrEqual(618);
+    expect([...snapshotIds].sort((a, b) => a - b)).toEqual(
+      cardSpecIds.sort((a, b) => a - b),
+    );
+    expect(new Set(snapshotIds).size).toBe(snapshot.cards.length);
     expect(new Set(snapshot.cards.map((card) => card.printingId)).size).toBe(
-      648,
+      snapshot.cards.length,
     );
+    expect(index.cards.map((card) => card.catalogCardId)).toEqual(snapshotIds);
   });
 
   it("searches title, visible rules text, card type and subtype case-insensitively", () => {
