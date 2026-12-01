@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "5d9e378773241f1217b3533d582dd8ecd1bb1c9b9d7a90b8afba759c780a72af",
+  "frameSHA256": "6919e4d40204451ae916700157abbc6209cedcacaa9ed8ae2e1571b3c8a8d901",
   "cards": [
     {
       "cardId": 622,
@@ -30,12 +30,12 @@
       },
       "artifactHash": "1c68f3daea0564dfcbd4aedd0ec514a694fe1f5008a7277e45a69fd31e8a5796",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-721f3de5826e564d.png",
-        "sha256": "721f3de5826e564d4447c00221c10ad57a32f3fb676f7b559c3db0bd6f6568a4"
+        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-730f762b5de27b79.png",
+        "sha256": "730f762b5de27b798ca365312ad07d8662093c8bc1c2f1ef1fb8eae758910a3e"
       },
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-03ad99100e5c240e.png",
-        "sha256": "03ad99100e5c240e1e7bcd18556712bce27246243c7fffee8d0ef94d44050acc"
+        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-b987066ee7d3015d.png",
+        "sha256": "b987066ee7d3015df82d8afdfdff500dd9dc1b6ae96837eb8410a1e7090eb8c9"
       }
     },
     {
@@ -64,12 +64,12 @@
       },
       "artifactHash": "92dd882b2d6df6383a6dbbc3d5377833c438d1bc26694c2c114b2238fdec84d7",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-140d4bb1fc9d23ec.png",
-        "sha256": "140d4bb1fc9d23ec34f1d149df290bde73c1f35e657b9a89b13839310ce25266"
+        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-709eda8f6b86b66a.png",
+        "sha256": "709eda8f6b86b66a1af3e0f3c3204a449df53bfb4781ad940efd52e252e04700"
       },
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-ed09bf4e8b03d796.png",
-        "sha256": "ed09bf4e8b03d796d2caee7a942df03519ca3037001912a7a46ea98df4e56e50"
+        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-e88da6a176b8f0fe.png",
+        "sha256": "e88da6a176b8f0fea377fa70c8f0b4ba4b4a057e399766a50b986bf6bbf14c82"
       }
     },
     {
@@ -506,12 +506,12 @@
       },
       "artifactHash": "0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-c8b6fe8d364b1661.png",
-        "sha256": "c8b6fe8d364b1661700b8f9636210b5703078d072568ce8d4bed2040d9cc7608"
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-9ffff7aa003c36d0.png",
+        "sha256": "9ffff7aa003c36d08ceea929274f3204c2033070a680ef1f60a7366c7fef9789"
       },
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-3bc2053f5603d769.png",
-        "sha256": "3bc2053f5603d769d3d9932eefe840ec7376400ed22d67d5dca8bc28dd6cca92"
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-cdfbd65356325e09.png",
+        "sha256": "cdfbd65356325e095614841f783f9d02e20fe18b8eee55e08c2943f8018e7fa5"
       }
     },
     {
@@ -846,12 +846,12 @@
       },
       "artifactHash": "d40ea8c71f975928cfd0892db5c18071eedce1eb7a1c3fcf1858b19ab5f61757",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c24-de-b45c21e416f587db.png",
-        "sha256": "b45c21e416f587db18c493ffe414b6c8792c1e750bfddcd75b6bfe9f8d0fa0c8"
+        "file": "generated-maintenance-window/maintenance_window_mw-c24-de-73844a5617beb310.png",
+        "sha256": "73844a5617beb3103b08baf46c2edea264ddf6895b973d00a83975be5eed2fb3"
       },
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c24-en-d65cade5f6963fed.png",
-        "sha256": "d65cade5f6963fed4a19b141abcdf2dc935f66b0c126b799d3c7044d1891bc48"
+        "file": "generated-maintenance-window/maintenance_window_mw-c24-en-5c9f865b63a219b4.png",
+        "sha256": "5c9f865b63a219b4cceee0ba6806f06b652bf6925227e3e8c2b93aa90d3b6f6b"
       }
     },
     {
