@@ -2319,7 +2319,7 @@
       "subroutineResolved": "Un sous-programme résolu.",
       "breakerPumped": "{subject} : résistance accrue du brise-glace.",
       "countersPurged": "{subject} : compteurs purgés.",
-      "abilityResolved": "{subject} : résolution d'une capacité de {card}.",
+      "abilityUsed": "{subject} : capacité de {card} utilisée.",
       "turnEnded": "{subject} : terminé le tour.",
       "actionForgone": "{subject} : une action a été ignorée.",
       "actionResolved": "{subject} : effectué une action."
@@ -2407,6 +2407,16 @@
       }
     },
     "details": {
+      "activatedRepair": "{subject} : réparation de {count, plural, one {# carte} other {# cartes}} avec {source}.",
+      "abilityGain": "{subject} : utilisation de {source} : {amount, plural, one {# crédit reçu} other {# crédits reçus}}.",
+      "abilityDraw": "{subject} : utilisation de {source} : {amount, plural, one {# carte piochée} other {# cartes piochées}}.",
+      "activatedIceStrengthRaised": "{subject} : force de {target} augmentée de {amount} pour cette rencontre avec {source}.",
+      "activatedIceStrengthLowered": "{subject} : force de {target} réduite de {amount} pour cette rencontre avec {source}.",
+      "heapSearchOpened": "{subject} : choix d’une carte à reprendre du Tas commencé avec {source}.",
+      "rdReorderStarted": "{subject} : réorganisation du sommet de R&D commencée avec {source}.",
+      "handDiscarded": "{subject} : {count, plural, one {# carte défaussée} other {# cartes défaussées}} du QG avec {source}.",
+      "archivesBottom": "{subject} : {count, plural, one {# carte face visible placée} other {# cartes face visible placées}} des Archives sous R&D avec {source}.",
+      "traceFinalFailure": "{subject} : Trace terminée sans succès avec {source} avant les mises.",
       "aiBoon": "AI Boon obtient {roll} ; force de base pour ce piratage : {strength}.",
       "dieResult": "Jet {roll}",
       "actionNumber": "Action {number}",

@@ -90,6 +90,37 @@ export function chronicleEventDetail(
     t(`details.${key}`, values);
   const roll = payloadRandomRoll(p);
 
+  if (n("repairedCardCount") !== undefined)
+    return say("activatedRepair", { count: n("repairedCardCount")! });
+  const strengthChange = n("iceStrengthBonusApplied");
+  if (strengthChange !== undefined)
+    return say(
+      strengthChange > 0
+        ? "activatedIceStrengthRaised"
+        : "activatedIceStrengthLowered",
+      { amount: Math.abs(strengthChange) },
+      undefined,
+      "run",
+    );
+  if (b("traceResolvedBeforePayments") === true) {
+    const sourceId = d("traceFinalFailureSourceDefinitionId");
+    const source = name(sourceId);
+    if (!sourceId || !source)
+      throw new Error("chronicle_trace_failure_source_missing");
+    return {
+      ...say("traceFinalFailure", { source }, undefined, "run"),
+      cardDefinitionId: sourceId,
+      cardTitle: source,
+      chips: [source],
+    };
+  }
+  if (hidden === "rd_reorder_draw" && action === "activated_card_ability")
+    return say("rdReorderStarted");
+  if (hidden === "draw_discard" && action === "resolve_choice")
+    return say("handDiscarded", { count: known(n("movedCount")) });
+  if (hidden === "archives_bottom" && action === "resolve_choice")
+    return say("archivesBottom", { count: known(n("movedCount")) });
+
   if (action === "break_subroutine" && b("breakerEndsRunAfterBreak") === true)
     return say(
       "breakEndsRun",
@@ -563,6 +594,11 @@ export function chronicleEventDetail(
     return say(
       action === "play_event" ? "stackSearchPlayed" : "stackSearchOpened",
     );
+  if (
+    hidden === "p3_37_search_trash_to_grip" &&
+    action === "activated_card_ability"
+  )
+    return say("heapSearchOpened");
   if (
     hidden === "p3_37_search_trash_to_grip" ||
     hidden === "p3_38_move_top_trash_to_grip" ||
@@ -1189,6 +1225,11 @@ export function chronicleEventSupplement(
   item: ChronicleItem,
   context: Omit<ChronicleContext, "side">,
   mergedEffects: PublicResolvedGameEffect[],
+  presentation: {
+    viewerSide: Side;
+    actorSubject: string;
+    replaceAbilityTitle: boolean;
+  },
 ): ChronicleItem {
   const t = context.translate!;
   const p = event.publicPayload;
@@ -1208,7 +1249,10 @@ export function chronicleEventSupplement(
   for (const effect of mergedEffects) {
     if (effect.visibility !== "public") continue;
     const amount = firstNumber(effect as Record<string, unknown>, ["amount"]);
-    const key = MERGED_EFFECT_KEYS[effect.kind];
+    const key =
+      (presentation.replaceAbilityTitle && effect.side === item.actor
+        ? MERGED_ABILITY_EFFECT_KEYS[effect.kind]
+        : undefined) ?? MERGED_EFFECT_KEYS[effect.kind];
     if (!key) continue;
     if (
       (effect.kind === "take_hosted_credits" &&
@@ -1221,7 +1265,15 @@ export function chronicleEventSupplement(
       t(`details.${key}`, {
         damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
         amount: known(amount),
-        subject: effect.side ? t(`side.${effect.side}`) : subject,
+        subject: presentation.replaceAbilityTitle
+          ? effect.side === presentation.viewerSide
+            ? t("actor.you")
+            : !effect.side || effect.side === item.actor
+              ? presentation.actorSubject
+              : t(`side.${effect.side}`)
+          : effect.side
+            ? t(`side.${effect.side}`)
+            : subject,
         source:
           name(effect.sourceDefinitionId) ??
           string(effect.sourceTitle) ??
@@ -1417,7 +1469,10 @@ export function chronicleEventSupplement(
   if (!lines.length && !outcomes.length) return item;
   return {
     ...item,
-    title: [item.title, ...outcomes].join(" "),
+    title:
+      presentation.replaceAbilityTitle && outcomes.length
+        ? outcomes.join(" ")
+        : [item.title, ...outcomes].join(" "),
     description: [item.description, ...lines].filter(Boolean).join(" "),
   };
 }
@@ -1434,6 +1489,11 @@ const MERGED_EFFECT_KEYS: Record<string, string> = {
   take_hosted_credits: "mergedTakeHosted",
   trash_source: "sourceTrashed",
   trash_source_when_empty: "sourceTrashed",
+};
+
+const MERGED_ABILITY_EFFECT_KEYS: Record<string, string> = {
+  gain_credits: "abilityGain",
+  draw_cards: "abilityDraw",
 };
 
 function record(value: unknown): Record<string, unknown> | undefined {

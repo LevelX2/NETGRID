@@ -2243,7 +2243,7 @@
       "subroutineResolved": "Eine Subroutine wurde aufgelöst.",
       "breakerPumped": "{subject}: Icebreaker-Stärke erhöht.",
       "countersPurged": "{subject}: Counter entfernt.",
-      "abilityResolved": "{subject}: Fähigkeit von {card} aufgelöst.",
+      "abilityUsed": "{subject}: {card} genutzt.",
       "turnEnded": "{subject}: Zug beendet.",
       "actionForgone": "{subject}: Aktion übersprungen.",
       "actionResolved": "{subject}: Aktion ausgeführt."
@@ -2331,6 +2331,16 @@
       }
     },
     "details": {
+      "activatedRepair": "{subject}: mit {source} {count, plural, one {# Karte} other {# Karten}} repariert.",
+      "abilityGain": "{subject}: {source} genutzt: {amount, plural, one {# Credit} other {# Credits}} erhalten.",
+      "abilityDraw": "{subject}: {source} genutzt: {amount, plural, one {# Karte} other {# Karten}} gezogen.",
+      "activatedIceStrengthRaised": "{subject}: mit {source} die Stärke von {target} für diese Begegnung um {amount} erhöht.",
+      "activatedIceStrengthLowered": "{subject}: mit {source} die Stärke von {target} für diese Begegnung um {amount} gesenkt.",
+      "heapSearchOpened": "{subject}: mit {source} die Rücknahme einer Karte aus dem Heap vorbereitet.",
+      "rdReorderStarted": "{subject}: mit {source} die Neuordnung der F&E-Spitze vorbereitet.",
+      "handDiscarded": "{subject}: mit {source} {count, plural, one {# Karte} other {# Karten}} aus HQ abgeworfen.",
+      "archivesBottom": "{subject}: mit {source} {count, plural, one {# offene Karte} other {# offene Karten}} aus dem Archiv unter F&E gelegt.",
+      "traceFinalFailure": "{subject}: den Trace mit {source} vor den Geboten erfolglos beendet.",
       "aiBoon": "AI Boon würfelt {roll}; Grundstärke für diesen Run: {strength}.",
       "dieResult": "Wurf {roll}",
       "actionNumber": "Aktion {number}",

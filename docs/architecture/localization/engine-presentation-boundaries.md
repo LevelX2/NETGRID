@@ -149,6 +149,32 @@ Die Formatierung in DE/EN/FR umfasst insbesondere:
 - ursprünglichen, verhinderten und verbleibenden Subroutinenschaden sowie
   öffentliche Folgen von Zugriffseffekten.
 
+Aktivierte Kartenfähigkeiten melden ihre Nutzung und das tatsächlich
+ausgeführte Ergebnis, niemals pauschal „Fähigkeit aufgelöst“. Liegen bereits
+zusammengefasste öffentliche Ergebnisse vor, bilden diese den Haupttext aus
+Sicht des Betrachters. Ein allgemeiner Nutzungssatz und eine zweite Nennung
+der handelnden Seite werden nicht vorangestellt. Ohne abgeschlossenes
+Ergebnis bezeichnet der Text die Nutzung beziehungsweise die begonnene
+Auswahl; geplante Mengen gelten weiterhin nicht als ausgeführt.
+
+Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Vorrangrelais,
+Vorschuss und Nachtredaktion nennen Credit- beziehungsweise Ziehergebnisse.
+Boxenteams `repairedCardCount` und `paidRepairCredits` stammen aus der
+ausgeführten Reparatur und werden durch `public-card-ability-context.ts`
+veröffentlicht. ICE-Stärkeänderungen veröffentlichen dort ihren tatsächlichen
+Wert, `encounter_end` und das bekannte Begegnungsziel; gewöhnliche private
+Aktionsziele werden dadurch nicht öffentlich. Nachbild und Schichtplaner
+unterscheiden Vorbereitung und Ergebnis. Die bestätigten Auswahlfolgen von
+Aktentresor und Kaltarchiv sowie Phantomsenders vorzeitiges Trace-Ende besitzen
+eigene Texte.
+
+`maintenance-window-chronicle.test.ts` entdeckt alle direkt aktivierten
+Fähigkeiten des Sets aus der Registry und prüft ihre Basistexte in DE/EN/FR.
+Native Engine-Aktionen prüfen zusätzlich Einnahmen, Ziehen, Reparaturmengen,
+ICE-Stärkereduktion, Trace-Abbruch und öffentliche Auswahlfolgen. Die
+zugehörige Eventprojektion prüft fehlende Ergebnisbindungen und unveröffentlichte
+private Zieldefinitionen separat.
+
 Karteneffekte, die mit einem Spieleintrag zusammengefasst werden, stehen mit
 ihrem tatsächlichen Ergebnis im Titel und bleiben damit auch im einfachen
 Chronikmodus sichtbar. Unterstützende Informationen (etwa Zahlungsquellen,
