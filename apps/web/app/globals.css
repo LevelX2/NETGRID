@@ -183,10 +183,6 @@
   width: min(1640px, 100%);
 }
 
-.activeMatchWorkspace.deckWorkspaceView {
-  justify-items: stretch;
-}
-
 .topbar {
   display: flex;
   flex-wrap: wrap;
@@ -1632,7 +1628,9 @@ select {
 
 .publicGameMain > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
+  min-width: 0;
 }
 
 .publicGameTitle {
@@ -1952,6 +1950,7 @@ select {
 
 .recentGamesHeader {
   display: flex;
+  flex-wrap: wrap;
   align-items: start;
   justify-content: space-between;
   gap: 12px;
@@ -3265,6 +3264,7 @@ select {
   .setup.v07Entry:has(.catalogPanel) {
     display: flex;
     flex-direction: column;
+    align-items: center;
     min-height: 0;
     padding-bottom: 16px;
   }
@@ -3273,6 +3273,7 @@ select {
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
+    align-items: center;
     width: min(1640px, 100%);
     min-height: 0;
   }
@@ -14165,6 +14166,7 @@ select,
 
 .settingsHeaderLine {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
@@ -14532,6 +14534,10 @@ select,
 }
 
 @media (max-width: 520px) {
+  .resourceStripSettings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .optionsPanel > .catalogHeader > .optionsHeaderLocaleSelect {
     flex-basis: 100%;
   }
@@ -18435,6 +18441,7 @@ select,
   width: min(980px, 100%);
   box-sizing: border-box;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 16px;
   border: 1px solid var(--line);
@@ -18449,6 +18456,11 @@ select,
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.startLobbyHeader,
+.lobbyActions {
+  flex-wrap: wrap;
 }
 
 .startLobbyHeader {
@@ -18534,6 +18546,7 @@ select,
 
 .lobbyChat {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
