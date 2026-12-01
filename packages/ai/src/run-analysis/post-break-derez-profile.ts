@@ -55,3 +55,30 @@ export function continuingPostBreakDerezProfile(
       }
     : undefined;
 }
+
+/** Ordinary repair restores only this closed continuing-derez function. */
+export function continuingPostBreakDerezRepairProfile(
+  definitionId: number | undefined,
+) {
+  if (!definitionId) return undefined;
+  const card = planningCardByDefinitionId(definitionId),
+    engine = card?.engine,
+    mechanic = continuingPostBreakDerezProfile(definitionId),
+    repair = engine?.maintenance?.repair;
+  return card?.side === "runner" &&
+    mechanic &&
+    repair &&
+    engine &&
+    Object.keys(engine).every((key) =>
+      [
+        "schemaVersion",
+        "characteristics",
+        "maintenance",
+        "runnerUtilityLongtail",
+      ].includes(key),
+    ) &&
+    Object.keys(engine.maintenance!).every((key) => key === "repair") &&
+    repair.timing === "owner_main_outside_run"
+    ? { mechanic, repair }
+    : undefined;
+}

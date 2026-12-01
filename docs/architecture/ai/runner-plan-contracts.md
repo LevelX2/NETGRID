@@ -2028,6 +2028,22 @@ nicht nachträglich gesperrt. Andere Kosten-, MU- und Reservesperren bleiben
 wirksam. Die nativen Polymorph-Kontrollen verwenden die normalen 45-Karten-
 Testdecks und sichern tatsächliche Auswahl, Engine-Ausführung und Replay ab.
 
+Die normale Reparatur derselben installierten Derez-Funktion gehört ebenfalls
+Development. `post-break-derez-repair-facts.ts` bindet das aktuelle
+Engineangebot an Quelle, Version und vollständigen Klick-/Creditpreis;
+`post-break-derez-repair.ts` verwendet dieselbe begrenzte Vorbereitung wie die
+Installation. Bereits belegte MU und Installationskosten werden dabei nicht
+erneut berechnet. Reparatur, vollständiger sichtbarer Break, spätere
+Aktivierung und Mindestreserve müssen finanziert bleiben. Ohne diesen
+Verbraucher, bei einer Wertungsfrist oder zu wenig Geld hält Development die
+Aktion ausdrücklich als derzeit nicht produktiv zurück. Sie bleibt damit
+zugeordnet, ohne einen Reparaturzwang oder eine allgemeine Ersatzroute zu
+erzeugen. Die Projektion endet nach der bezahlten Reparatur an der realen
+Engine-Fortsetzung. Native Kontrollen sichern tatsächliche Reparatur und
+Replay sowie drei unveränderte Live-Commitments aus freien Partien; die
+Lebenszyklusprüfung umfasst Installation, Nutzung, Wartung und normale
+Reparatur.
+
 Modulwechsel behält die normale Zuständigkeit des installierten Programms:
 Eine aktuelle Breaker-Antwort wird als exakt gequotete Installation im
 Coverage-Plan geführt, während Eventquelle und Handprogramm verschieden

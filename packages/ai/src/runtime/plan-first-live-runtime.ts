@@ -192,7 +192,10 @@ import {
   type RunnerRunRiskReassessmentSignal,
 } from "../plans/runner-tactical-plan-contracts";
 import { runnerDevelopmentProgramTrashInstallDispositions } from "../runner/hand-development/development-install-dispositions";
-import { runnerDevelopmentHeapRecoveryDispositions } from "../runner/hand-development/development-recovery-dispositions";
+import {
+  runnerDevelopmentHeapRecoveryDispositions,
+  runnerDevelopmentDerezRepairDispositions,
+} from "../runner/hand-development/development-recovery-dispositions";
 import { createRunnerTacticalPlanModules } from "../plans/runner-tactical-plan-modules";
 import { prepareRunnerTurnPlanner } from "../plans/runner-turn-planner-shadow";
 import { assertRunnerTurnPlanningModuleRegistry } from "../plans/runner-turn-planning-coverage";
@@ -2475,6 +2478,13 @@ export function runnerActionDispositions(
   })) {
     addDisposition(disposition);
   }
+  for (const disposition of runnerDevelopmentDerezRepairDispositions({
+    input,
+    candidates,
+    boundActionIds: developmentOwnedActionIds,
+    existingDispositions: dispositions,
+  }))
+    addDisposition(disposition);
   for (const candidate of candidates) {
     const structuredTopHeapRecovery =
       (candidate.actionType === "activated_card_ability" ||

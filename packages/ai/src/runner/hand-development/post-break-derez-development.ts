@@ -12,6 +12,29 @@ import type {
 import type { RunnerHandDevelopmentEvaluation } from "./runner-hand-development-types";
 import { strategicSupportWindow } from "./strategic-support-development";
 
+const defer = (reason: string) => ({
+  admitted: false,
+  value: 0,
+  priorityClass: "P5" as const,
+  evidenceCodes: [`runner_derez_readiness_deferred:${reason}`],
+});
+
+function preparationWindow(
+  input: AiDecisionInput,
+  targets: readonly RunnerRunTargetEvaluation[],
+) {
+  return (
+    strategicSupportWindow(input) &&
+    input.playerView.own.clicks >= 1 &&
+    !targets.some(
+      (t) =>
+        t.scoreThreat ||
+        t.accessPayoff === "agenda" ||
+        t.accessPayoff === "score_threat",
+    )
+  );
+}
+
 /** One prepared option for a visible full-break consumer. Future Corp payment
  * is conditional pressure, never income, a forced re-rez or an invented run.
  */
@@ -23,24 +46,9 @@ export function assessPostBreakDerezDevelopment(
 ) {
   const mechanic = continuingPostBreakDerezProfile(evaluation.definitionId);
   if (!mechanic) return undefined;
-  const defer = (reason: string) => ({
-    admitted: false,
-    value: 0,
-    priorityClass: "P5" as const,
-    evidenceCodes: [`runner_derez_readiness_deferred:${reason}`],
-  });
   const own = input.playerView.own,
     rig = own.rig ?? [];
-  if (
-    !strategicSupportWindow(input) ||
-    own.clicks < 1 ||
-    targets.some(
-      (t) =>
-        t.scoreThreat ||
-        t.accessPayoff === "agenda" ||
-        t.accessPayoff === "score_threat",
-    )
-  )
+  if (!preparationWindow(input, targets))
     return defer("deadline_or_short_horizon");
   const card = own.gripOrHq.find(
     (c) => c.instanceId === evaluation.cardInstanceId && c.known,
@@ -70,9 +78,34 @@ export function assessPostBreakDerezDevelopment(
   if (rig.some((c) => continuingPostBreakDerezProfile(c.definitionId)))
     return defer("source_already_installed");
   const installCredits = action.costs.reduce((n, c) => n + (c.credits ?? 0), 0);
+  return assessPostBreakDerezInvestment(
+    input,
+    evaluation.definitionId,
+    installCredits,
+    targets,
+    economy,
+  );
+}
+
+/** One conditional future option, paid by the actual current install or repair.
+ * An already installed source does not consume another MU or install payment.
+ */
+export function assessPostBreakDerezInvestment(
+  input: AiDecisionInput,
+  definitionId: number | undefined,
+  preparationCredits: number,
+  targets: readonly RunnerRunTargetEvaluation[],
+  economy: Pick<RunnerEconomyPosture, "minimumCreditFloor">,
+) {
+  const mechanic = continuingPostBreakDerezProfile(definitionId);
+  if (!mechanic) return undefined;
+  if (!preparationWindow(input, targets))
+    return defer("deadline_or_short_horizon");
+  const own = input.playerView.own,
+    rig = own.rig ?? [];
   const budget =
     own.credits -
-    installCredits -
+    preparationCredits -
     mechanic.cost.amount -
     economy.minimumCreditFloor;
   if (budget < 0) return defer("preserve_run_funding");
@@ -141,7 +174,7 @@ export function assessPostBreakDerezDevelopment(
           Math.max(
             1,
             target.ice.rezCost! * 20 -
-              installCredits * 10 -
+              preparationCredits * 10 -
               mechanic.cost.amount * 10,
           ),
         ),
@@ -153,6 +186,7 @@ export function assessPostBreakDerezDevelopment(
           `runner_derez_readiness_full_break_credits:${pathCost}`,
           `runner_derez_readiness_full_path_ice_count:${server.ice.length}`,
           `runner_derez_readiness_activation_credits:${mechanic.cost.amount}`,
+          `runner_derez_readiness_preparation_credits:${preparationCredits}`,
           "runner_derez_readiness_horizon:one_conditional_followup_run",
           "runner_derez_future_rez_pressure_not_spendable_or_guaranteed",
         ],
