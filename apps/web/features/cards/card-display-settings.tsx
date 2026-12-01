@@ -1,9 +1,8 @@
 import { type CardDefinitionId } from "@netgrid/shared";
-import { createContext, useContext } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
 
 import { localCardImageUrl } from "./card-image-service";
-import { localizedCardTitle } from "../../app/card-image-manifest";
-import { cardRulesText } from "../../i18n/card-rule-translations";
+import { resolveCardDisplayText } from "./card-display-text";
 import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
 import {
   CARD_SCALE_DEFAULT_PERCENT,
@@ -76,22 +75,49 @@ export function useCardDisplayText(
   cardId: CardDefinitionId | undefined | null,
   englishTitle: string,
   englishRulesText: string,
-  language: CardLanguage,
+  language?: CardLanguage,
 ): { title: string; rulesText: string } {
+  return useCardDisplayTextResolver(language)(
+    cardId,
+    englishTitle,
+    englishRulesText,
+  );
+}
+
+/** Shared text resolution for lists, searches and individual visible cards. */
+export function useCardDisplayTextResolver(language?: CardLanguage) {
   const presentations = useCatalogCardPresentations();
-  const localizations = cardId
-    ? presentations[cardId]?.localizations
-    : undefined;
-  return {
-    title:
-      localizations?.[language]?.title ??
-      localizedCardTitle(cardId, language) ??
-      englishTitle,
-    rulesText: cardRulesText({
-      definitionId: cardId,
-      englishRulesText,
-      locale: language,
-      ...(localizations ? { localizations } : {}),
-    }),
-  };
+  const { cardLanguage } = useCardImagePreference();
+  const selectedLanguage = language ?? cardLanguage;
+  return useCallback(
+    (
+      cardId: CardDefinitionId | undefined | null,
+      englishTitle = "",
+      englishRulesText = "",
+    ) =>
+      resolveCardDisplayText(
+        cardId,
+        englishTitle,
+        englishRulesText,
+        selectedLanguage,
+        presentations,
+      ),
+    [presentations, selectedLanguage],
+  );
+}
+
+/** Localized titles for UI formatters; the catalog DTO stays unchanged. */
+export function useCardDisplayPresentations() {
+  const presentations = useCatalogCardPresentations();
+  const displayText = useCardDisplayTextResolver();
+  return useMemo(
+    () =>
+      Object.fromEntries(
+        Object.entries(presentations).map(([id, card]) => [
+          id,
+          { ...card, title: displayText(Number(id), card.title).title },
+        ]),
+      ),
+    [displayText, presentations],
+  );
 }

@@ -1,4 +1,13 @@
-import type { ApiCreateMatchResponse, ApiJoinMatchResponse, ApiLobbyPayload, ApiPersonalRecentResults, ApiPublicMatchListEntry, ApiSidePayload, Side } from "@netgrid/shared";
+import {
+  isApiMatchCardPool,
+  type ApiCreateMatchResponse,
+  type ApiJoinMatchResponse,
+  type ApiLobbyPayload,
+  type ApiPersonalRecentResults,
+  type ApiPublicMatchListEntry,
+  type ApiSidePayload,
+  type Side,
+} from "@netgrid/shared";
 import type { LegalAction } from "./presented-player-view";
 
 import {
@@ -234,7 +243,21 @@ export async function fetchPublicMatches(): Promise<PublicMatchesResponse> {
       error: { message: "Öffentliche Spiele konnten nicht geladen werden." },
     };
   }
-  return (await response.json()) as PublicMatchesResponse;
+  const payload = (await response.json()) as PublicMatchesResponse;
+  if (
+    !payload ||
+    !Array.isArray(payload.matches) ||
+    payload.matches.some(
+      (entry) => !entry || !isApiMatchCardPool(entry.cardPool),
+    )
+  ) {
+    return {
+      error: {
+        message: "public_matches_card_pool_invalid",
+      },
+    };
+  }
+  return payload;
 }
 
 export async function fetchPersonalRecentGameResults(): Promise<RecentGameResultsResponse> {

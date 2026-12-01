@@ -82,7 +82,7 @@ describe("Forged Activation Orders chronicle", () => {
                 events={events}
                 side={side}
                 cardDetailsById={{}}
-                displayMode="text"
+                displayMode="text-card"
                 detailMode="simple"
                 cardLanguage="en"
                 onFocusCard={() => {}}
@@ -114,7 +114,7 @@ describe("Forged Activation Orders chronicle", () => {
             events={events}
             side="corp"
             cardDetailsById={{}}
-            displayMode="text"
+            displayMode="text-card"
             detailMode="simple"
             cardLanguage="en"
             onFocusCard={() => {}}

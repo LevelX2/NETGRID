@@ -33,8 +33,10 @@ import {
 import { coalesceAiPumpPresentationEvents } from "../../app/ai-pump-presentation";
 import { coalesceForcedRezTargetPresentationEvents } from "../../app/forced-rez-presentation";
 import { payloadHasAbility } from "../../app/action-payload";
-import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
-import { localizedCardTitle } from "../../app/card-image-manifest";
+import {
+  publicCardTitle,
+  type PublicCardPresentationsById,
+} from "../../app/public-card-presentation";
 import {
   chronicleActionTypeBelongsToRunContext,
   chronicleAccessCompletesRun,
@@ -46,12 +48,18 @@ import {
   orderChronicleEntriesForDisplay,
 } from "../../app/chronicleGrouping";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
+import { catalogCardPresentationsFor } from "../catalog/catalog-card-presentations";
 import {
   type CardDisplayMode,
   type CardLanguage,
   type ChronicleDetailMode,
 } from "../settings/settings-model";
-import { ChronicleEntry, type ChronicleGroupKind } from "./ChronicleEntry";
+import {
+  ChronicleEntry,
+  type ChronicleEntryCardReference,
+  type ChronicleGroupKind,
+} from "./ChronicleEntry";
+import { publicChronicleCardDefinitionIds } from "./chronicle-public-card-ids";
 
 type CatalogCardSummary = {
   catalogCardId: CardDefinitionId;
@@ -90,7 +98,7 @@ const LEGACY_CATALOG_LABELS: Record<string, string> = {
   "catalog.numeric.memoryCost": "MU",
   "catalog.numeric.strength": "Stärke",
   "catalog.numeric.rezCost": "Rez",
-  "catalog.numeric.trashCost": "Trash",
+  "catalog.numeric.trashCost": "Trashkosten",
   "catalog.numeric.advancementRequirement": "Benötigt",
   "catalog.numeric.agendaPoints": "Agenda",
 };
@@ -224,6 +232,23 @@ export function chronicleContextByEventId(
     projectionPlan?: ChronicleEventProjectionPlan;
   } = {},
 ): Record<MatchEventId, Omit<ChronicleContext, "side">> {
+  const language = options.cardLanguage ?? "en";
+  const cardPresentationsById = {
+    ...catalogCardPresentationsFor(Object.values(detailsById)),
+    ...options.cardPresentationsById,
+  };
+  const presentationDefinitionIds = new Set([
+    ...Object.keys(cardPresentationsById).map(Number).filter(isCardDefinitionId),
+    ...events.flatMap(publicChronicleCardDefinitionIds),
+  ]);
+  for (const definitionId of presentationDefinitionIds) {
+    const title = publicCardTitle(definitionId, cardPresentationsById, language);
+    if (title)
+      cardPresentationsById[definitionId] = {
+        ...cardPresentationsById[definitionId],
+        title,
+      };
+  }
   const turnNumberByEventId = chronicleTurnNumberByEventId(events);
   const turnSideByEventId = chronicleTurnSideByEventId(events);
   const projectionPlan =
@@ -242,15 +267,8 @@ export function chronicleContextByEventId(
     events.map((event) => {
       const card = eventCardDetail(event, detailsById);
       const cardId = card?.catalogCardId ?? revealedEventCardId(event);
-      const language = options.cardLanguage ?? "en";
       const cardTitle =
-        (cardId
-          ? options.cardPresentationsById?.[cardId]?.localizations?.[language]
-              ?.title
-          : undefined) ??
-        localizedCardTitle(cardId, language) ??
-        card?.title ??
-        null;
+        publicCardTitle(cardId ?? undefined, cardPresentationsById) ?? null;
       const serverTurnNumber = payloadPositiveInteger(
         event.publicPayload,
         "chronicleTurnNumber",
@@ -258,9 +276,7 @@ export function chronicleContextByEventId(
       return [
         event.eventId,
         {
-          ...(options.cardPresentationsById
-            ? { cardPresentationsById: options.cardPresentationsById }
-            : {}),
+          cardPresentationsById,
           cardTitle,
           cardText: card?.text ?? null,
           cardType: card?.type ?? null,
@@ -465,6 +481,7 @@ export function ChroniclePanel({
                         key={entry.item.id}
                         item={entry.item}
                         card={entry.card}
+                        cardReferences={entry.cardReferences}
                         displayMode={displayMode}
                         detailMode={detailMode}
                         groupKind={entry.groupKind}
@@ -520,6 +537,7 @@ function chronicleEntriesWithRunGroups(
   translate: ChronicleTranslate,
 ): Array<{
   card: CatalogCardDetail | null;
+  cardReferences: ChronicleEntryCardReference[];
   item: ChronicleItem;
   groupLabel: string;
   groupKind: ChronicleGroupKind;
@@ -530,6 +548,7 @@ function chronicleEntriesWithRunGroups(
 }> {
   const entries: Array<{
     card: CatalogCardDetail | null;
+    cardReferences: ChronicleEntryCardReference[];
     item: ChronicleItem;
     groupLabel: string;
     groupKind: ChronicleGroupKind;
@@ -647,6 +666,27 @@ function chronicleEntriesWithRunGroups(
             chronicleGroupKindFromItem(item));
       entries.push({
         card,
+        cardReferences:
+          item.visibility === "redacted"
+            ? []
+            : publicChronicleCardDefinitionIds(event).flatMap((definitionId) => {
+                const title = publicCardTitle(
+                  definitionId,
+                  contextByEventId[event.eventId]?.cardPresentationsById,
+                );
+                if (!title) return [];
+                const referencedCard = cardDetailsById[definitionId] ?? null;
+                return [
+                  {
+                    cardDefinitionId: definitionId,
+                    title,
+                    card: referencedCard,
+                    cardDetailLines: referencedCard
+                      ? catalogDetailLines(referencedCard, translate)
+                      : [],
+                  },
+                ];
+              }),
         item,
         groupLabel,
         groupKind,

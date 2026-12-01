@@ -379,11 +379,34 @@ und hält bis dahin die automatische KI-Fortsetzung an.
 - Storage-Key oder LocalStorage-Legacy-Pfad: `lib/storage-keys.ts` oder `lib/local-storage.ts`.
 - Globale Farben, Z-Index und Theme-Tokens: `app/styles/tokens.css`.
 
+## Zentrierung der Ansichten
+
+Startnavigation, Hinweise und die äußeren Panels der Startseite bleiben
+horizontal zentriert. Die zusätzlichen Workspaces einer laufenden Partie
+zentrieren ihre Panels innerhalb der verfügbaren Breite. Spielbrett und Replay
+verwenden ihre volle Arbeitsfläche.
+
+Auf schmalen Displays dürfen Kopfzeilen und Lobby-Aktionen umbrechen.
+„Meine Spiele“ lässt dafür die Aktualisieren-Schaltfläche in eine neue Zeile
+wechseln. Die Inhaltsraster öffentlicher Spiele sowie von Lobby und Lobby-Chat
+begrenzen ihre Spalte mit `minmax(0, 1fr)`, damit Teilnehmernamen und Eingaben
+die Panels nicht verbreitern oder über deren Rand schieben.
+In den Optionen können Titel und Schalter umbrechen. Die Auswahl der
+Ressourcenleiste steht bis 520 Pixel Fensterbreite unter ihrer Beschriftung.
+
+## Deckeditorlayout
+
+Der Deckeditor nutzt auf der Startseite und während einer laufenden Partie
+bis zu 1640 Pixel Breite. In beiden Ansichten bleibt das gesamte Panel
+horizontal zentriert; das gilt für Listen- und Tischansicht gleichermaßen.
+
 ## Kataloglayout
 
 Der Katalog nutzt ab 1081 Pixel Fensterbreite bis zu 1640 Pixel Breite und
 die verbleibende Fensterhöhe unter Kopfzeile und Navigation. Das gilt auf
-der Startseite und als Workspace einer laufenden Partie. Suche und geöffnete
+der Startseite und als Workspace einer laufenden Partie. Navigation, Hinweise
+und Katalog bleiben auf der Startseite horizontal zentriert, auch beim
+Wechsel des Layouts auf eine Flexbox-Spalte. Suche und geöffnete
 Filter behalten ihren Platz; Trefferliste und Kartendetails scrollen
 unabhängig. Die Kartenvorschau wächst mit der Fensterhöhe bis auf 360 Pixel
 Breite. Die Höhe der ausgewählten Karte bestimmt nicht mehr die Listenhöhe.

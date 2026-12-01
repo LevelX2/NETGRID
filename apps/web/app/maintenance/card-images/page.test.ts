@@ -4,7 +4,7 @@ import deMaintenanceMessages from "../../../messages/maintenance/de.json";
 
 const pageSource = readFileSync(new URL("./page.tsx", import.meta.url), "utf8");
 const maintenanceSource = readFileSync(
-  new URL("../layout.tsx", import.meta.url),
+  new URL("../maintenance-shell.tsx", import.meta.url),
   "utf8",
 );
 

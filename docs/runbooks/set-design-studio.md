@@ -897,6 +897,39 @@ keine aktive Testsetumsetzung.
 Diese Prüfung liest belegbare AST-Literale; sie führt keine CardSpec oder
 Engine aus und ersetzt keinen ausgeführten Regeltest.
 
+### Bekannte offene Anzeige- und Nachweispunkte
+
+Die laufende Instanz wurde am 29.11.2026 gegen ihre lesenden API-Routen und
+den tatsächlich gestarteten Studio-Checkout geprüft. Zwei Punkte bleiben
+offen:
+
+- Der Lauf `34ad5782-46b0-4567-ab6b-00d1456fdd63` steht nach dem
+  Planerfehler `AGENT_STREAM_ERROR / max_output_tokens` noch auf `running`.
+  Seit 14:04 Uhr gibt es dort keinen laufenden Auftrag. Der Controller
+  bleibt erreichbar; das Ereignis `run.worker_blocked` hält die Ursache
+  fest. Der aktuelle Claimpfad belässt bei ausschließlich lokalen
+  Workerblockaden den Laufstatus unverändert. Die Anzeige `Lauf aktiv`
+  braucht für diesen Fall eine sichtbare Unterscheidung zwischen
+  ausführbarer Arbeit und Warten auf Klärung. Ein voller Setbestand
+  erledigt den fehlgeschlagenen Planungsauftrag nicht automatisch.
+- `/api/card-evidence` liefert `CARD_EVIDENCE_INVALID`, weil zwei ältere
+  direkte Testset-Nachweise noch entfernte Quellpfade für Service Retainer
+  und Pressure Valve lesen. Der gemeinsame Dateileser bezeichnet den
+  fehlenden CardSpec-Pfad irreführend als nicht lesbare Bildquelle. Die
+  separaten Routen `/api/card-implementations` und `/api/card-previews`
+  liefern erfolgreich 60 reguläre Implementierungen und 120 DE/EN-Bilder.
+  Die Ursache liegt im alten Nachweisbezug und seiner Fehlerdiagnose.
+  Eine Korrektur muss die konkreten veralteten Bindungen behandeln und
+  Dateiart sowie Pfad korrekt ausweisen; alte Prüfungen bleiben an ihren
+  geprüften Stand gebunden. Die rote Meldung belegt keinen Ausfall der
+  regulären Kartenbilder.
+
+Der offene Befundzähler summiert gespeicherte `issue.open`-Werte und prüft
+deren Aussage nicht selbst erneut gegen den heutigen Kartenstand.
+Historische Hinweise wie ein damals fehlendes Titelpaar dürfen deshalb
+nicht als bestätigte aktuelle Kartenfehler gelesen werden. Ihre fachliche
+Klärung bleibt vom technischen Laufstatus und den Quellenfehlern getrennt.
+
 Der ausführbare lokale Spieltestadapter ist
 `scripts/run-set-design-playtest.ts`. Sein Auftrag
 `netgrid.set-design-playtest-assignment.v2` hält jedes vollständige Deck

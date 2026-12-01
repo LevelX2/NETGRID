@@ -176,6 +176,15 @@ Gegenspiel. Eine außergewöhnlich starke Altkarte definiert keinen allgemeinen
 Zielwert. Universelle Pflichtkarten und Vorteile ohne wirksame Gegenmöglichkeiten
 sind gezielte Fragen für weitere Versuche.
 
+Beschränkungen wie Einzigartigkeit brauchen einen konkreten spielerischen
+Grund, etwa eine problematische Stapelung oder wiederholte Aktivierung.
+Bei örtlichen Effekten ist zu prüfen, ob ein Exemplar des jeweiligen Titels
+pro Datenfort genügt. Kosten, Selbsttrash und enge Einsatzbedingungen werden
+bei der Begründung weiterer Nachteile gemeinsam berücksichtigt. Eine schmale
+Antwort braucht in ihrer Nische einen lohnenden Nutzen oder eine auch sonst
+brauchbare Grundfunktion; bloße Vorsicht rechtfertigt keine zusätzliche
+Beschränkung.
+
 Theoretische Einschätzung, Regeltests, nachgewiesene KI-Nutzung, ausgeführte
 Partien und menschliche Rückmeldung bleiben getrennte Nachweise. Eine
 Rarität oder ein positives Einzelreview belegt keine abschließende Balance.
@@ -183,6 +192,33 @@ Spielnachweise beschreiben Kartenfassung, Decks und tatsächlich beobachtete
 Nutzung, verpasste Gelegenheiten, Wirkung und Gegenspiel. Eine feste
 Nutzungsquote oder Zahl wiederholter Balanceprüfungen ersetzt diese
 Beobachtung nicht.
+
+## Markertypen und Virusfolgen
+
+Bei neuen eigenen Karten nennt der Regeltext die Markersorte und ihre
+regelrelevante Zugehörigkeit ausdrücklich. Ein benannter Virusmarker heißt
+beispielsweise `Neustart-Virusmarker` oder `Chaos-Virusmarker`, auf Englisch
+`Restart virus counter` beziehungsweise `Chaos virus counter`. Der bloße
+Eigenname eines Markers reicht für seine Viruszuordnung nicht aus. Karten,
+die dieselbe Markersorte erzeugen, verwenden oder entfernen, führen dieselbe
+eindeutige Bezeichnung. Regeltext, mechanischer Markertyp und Zielort müssen
+in beiden Sprachen übereinstimmen.
+
+Das Virusprogramm ist die Quelle; seine Virusmarker kennzeichnen den
+hinterlassenen Befall beziehungsweise dessen anhaltende Folgen. Das Entfernen
+des Programms und das Bereinigen seiner Marker sind getrennte Regelwirkungen.
+Ein Effekt, der nur Virusmarker entfernt, trasht oder deaktiviert das
+Virusprogramm nicht. Welche Folgen nach dem Entfernen einer Quelle bestehen
+bleiben, regelt die jeweilige Mechanik.
+
+Ein als Virus entworfenes Programm führt zusätzlich den Untertyp `Virus` in
+der Typzeile: `Programm – Virus` beziehungsweise `Program – Virus`. Der
+Kartenname bleibt davon unabhängig. Der Untertyp macht andere Marker auf
+derselben Karte nicht automatisch zu Virusmarkern. Entwicklungs-, Belastungs-
+und Wartungsmarker sowie Creditvorräte behalten ihre eigene Bedeutung.
+Virusbereinigung entfernt ausschließlich als Virusmarker definierte Marker
+im angegebenen Zielbereich; eine gleiche Wirkung wie eine Stärkesenkung
+begründet keine gemeinsame Markersorte.
 
 ## Namen und Gestaltung
 

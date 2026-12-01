@@ -6,6 +6,7 @@ import {
   scoredAgendaEffectLineForScoreArea,
 } from "../../app/score-area-ui";
 import type { DisplayVisibleCard } from "./card-view-model";
+import { useCardDisplayText } from "./card-display-settings";
 
 type ScoredAgendaStateTone =
   | "credit"
@@ -29,13 +30,15 @@ export function ScoredAgendaStateLines({
   side: Side;
 }) {
   const locale = useLocale();
+  const { title } = useCardDisplayText(
+    card.known ? card.definitionId : undefined,
+    card.known ? (card.title ?? "Karte") : "Karte",
+    "",
+  );
   const lines = scoredAgendaStateLines(card, side, locale);
   if (lines.length === 0) return null;
   return (
-    <div
-      className="scoredAgendaStateList"
-      aria-label={`${card.title ?? "Karte"} Status`}
-    >
+    <div className="scoredAgendaStateList" aria-label={`${title} Status`}>
       {lines.map((line) => (
         <p
           className="scoredAgendaStateLine"

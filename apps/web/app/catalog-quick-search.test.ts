@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { SELECTABLE_CARD_SETS } from "@netgrid/shared";
+import { allCatalogProductSets } from "../features/catalog/catalog-model";
 
 const panelSource = readFileSync(
   new URL("../features/catalog/CatalogPanel.tsx", import.meta.url),
@@ -47,17 +49,25 @@ describe("catalog quick search", () => {
         panelSource.indexOf("const resetSpecialFilters"),
       ),
     );
-    expect(resetBody).toContain('onSetAddon("original", true)');
-    expect(resetBody).toContain('onSetAddon("classic", true)');
-    expect(resetBody).toContain('onSetAddon("proteus", true)');
+    expect(resetBody).toContain(
+      "onSetSelectionChange(allCatalogProductSets())",
+    );
+    expect(resetBody).toContain('onSide("all")');
+    expect(resetBody).toContain('onRarity("all")');
     expect(resetBody).toContain("onSelectAllTypes()");
     expect(resetBody).not.toContain("onSearch");
   });
 
-  it("includes Classic and Proteus by default and removes obsolete filter controls", () => {
-    expect(workspaceSource).toContain("original: true");
-    expect(workspaceSource).toContain("classic: true");
-    expect(workspaceSource).toContain("proteus: true");
+  it("includes every selectable set by default and removes obsolete filter controls", () => {
+    const selection = allCatalogProductSets();
+    expect(Object.keys(selection).sort()).toEqual(
+      SELECTABLE_CARD_SETS.map((set) => set.setId).sort(),
+    );
+    for (const set of SELECTABLE_CARD_SETS)
+      expect(selection[set.setId], set.setId).toBe(true);
+    expect(workspaceSource).toMatch(
+      /useState<CatalogProductSetSelection>\(allCatalogProductSets\)/,
+    );
     expect(panelSource).not.toContain('t("blockStatus")');
     expect(panelSource).not.toContain('t("aiHints")');
     expect(panelSource).not.toContain("StatusBadges");
@@ -66,9 +76,16 @@ describe("catalog quick search", () => {
   });
 
   it("makes Originalset selectable in catalog and deck filters but keeps it locked at match start", () => {
-    expect(panelSource).toContain("originalSelectable");
-    expect(deckEditorSource).toContain("originalSelectable");
-    expect(matchStartSource).not.toContain("originalSelectable");
+    // The shared picker's behavior is covered in CardSetPicker.test.tsx;
+    // these bindings select its direct filter or locked-base match mode.
+    for (const source of [panelSource, deckEditorSource]) {
+      const picker = source.match(/<CardSetPicker\b[\s\S]*?\/>/)?.[0];
+      expect(picker).toBeDefined();
+      expect(picker).not.toContain('variant="compact"');
+    }
+    expect(
+      matchStartSource.match(/<CardSetPicker\b[\s\S]*?\/>/)?.[0],
+    ).toContain('variant="compact"');
   });
 
   it("keeps search and filter controls responsive on small viewports", () => {
@@ -78,11 +95,15 @@ describe("catalog quick search", () => {
     expect(css).toContain("width: 100%;");
   });
 
-  it("uses the compact catalog-only filter layout", () => {
-    expect(css).toContain(
-      "grid-template-columns: minmax(420px, 2fr) repeat(2, minmax(130px, 0.6fr));",
+  it("keeps set and type filters across the full width of the compact controls", () => {
+    expect(css).toMatch(/\.catalogControls\s*\{[^}]*display:\s*grid/);
+    for (const selector of ["catalogSetPicker", "catalogTypeFilters"])
+      expect(css).toMatch(
+        new RegExp(`\\.${selector}\\s*\\{[^}]*grid-column:\\s*1\\s*\\/\\s*-1`),
+      );
+    expect(css).toMatch(
+      /\.typeFilterGrid\s*\{[^}]*grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/,
     );
-    expect(css).toContain("grid-template-columns: repeat(5, minmax(0, 1fr));");
     expect(css).not.toContain(".catalogExpertToggle");
   });
 });

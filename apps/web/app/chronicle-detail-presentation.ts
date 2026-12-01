@@ -94,7 +94,7 @@ export function chronicleEventDetail(
     return say(
       "breakEndsRun",
       {
-        ice: s("targetIceTitle") ?? target,
+        ice: name(d("targetIceDefinitionId")) ?? s("targetIceTitle") ?? target,
         cost: known(n("breakSubroutineCreditCost", "breakSubroutineBaseCost")),
       },
       detail("iceNotPassed"),
@@ -114,7 +114,10 @@ export function chronicleEventDetail(
               ? undefined
               : n("subroutineIndex")! + 1,
           ),
-          ice: s("targetIceTitle") ?? t("card.unknown"),
+          ice:
+            name(d("targetIceDefinitionId")) ??
+            s("targetIceTitle") ??
+            t("card.unknown"),
         },
         p.blinkBreakSuccess
           ? undefined
@@ -155,8 +158,9 @@ export function chronicleEventDetail(
   }
   if (s("accessReplacement") === "reveal_rd_until_agenda_store_in_hq") {
     const revealed =
-      s("publicRevealTitles")?.split("||").join(", ") ??
-      titles("publicRevealDefinitionIds").join(", ");
+      titles("publicRevealDefinitionIds").join(", ") ||
+      s("publicRevealTitles")?.split("||").join(", ") ||
+      "";
     if (hidden === "gypsy_schedule_analyzer_reveal_choice_opened")
       return say("gypsyReady", {}, undefined, "run");
     if (hidden === "gypsy_schedule_analyzer_reveal_next")
@@ -256,7 +260,12 @@ export function chronicleEventDetail(
     return say(
       "reclamation",
       { count: n("archivesRevealCount")! },
-      detail("revealed", { cards: s("archivesRevealTitles") ?? "" }),
+      detail("revealed", {
+        cards:
+          titles("archivesRevealDefinitionIds").join(", ") ||
+          s("archivesRevealTitles") ||
+          "",
+      }),
     );
   if (
     hidden === "corp_hq_agenda_reveal" ||
@@ -266,7 +275,9 @@ export function chronicleEventDetail(
       "agendaReveal",
       { count: known(n("revealedCount")), amount: known(n("gainedCredits")) },
       detail("revealed", {
-        cards: publicTitles(p.publicRevealTitles).join(", "),
+        cards:
+          titles("publicRevealDefinitionIds").join(", ") ||
+          publicTitles(p.publicRevealTitles).join(", "),
       }),
       "agenda",
     );
@@ -282,8 +293,8 @@ export function chronicleEventDetail(
       },
       detail("revealed", {
         cards:
-          publicTitles(p.publicRevealTitles).join(", ") ||
-          titles("publicRevealDefinitionIds").join(", "),
+          titles("publicRevealDefinitionIds").join(", ") ||
+          publicTitles(p.publicRevealTitles).join(", "),
       }),
       "agenda",
     );
@@ -1211,7 +1222,10 @@ export function chronicleEventSupplement(
         damage: t(`damageType.${string(effect.damageType) ?? "unknown"}`),
         amount: known(amount),
         subject: effect.side ? t(`side.${effect.side}`) : subject,
-        source: string(effect.sourceTitle) ?? source,
+        source:
+          name(effect.sourceDefinitionId) ??
+          string(effect.sourceTitle) ??
+          source,
       }),
     );
   }
@@ -1520,7 +1534,7 @@ export function chronicleEffectDetail(
   const known = (v: number | undefined) => v ?? t("details.unknown");
   const sourceId = d("sourceDefinitionId") ?? ambush;
   const source =
-    s("sourceTitle") ?? publicCardTitle(sourceId, catalog) ?? t("card.unknown");
+    publicCardTitle(sourceId, catalog) ?? s("sourceTitle") ?? t("card.unknown");
   const subject = t(
     base.actor === side
       ? "actor.you"
@@ -1730,6 +1744,7 @@ export function chronicleEffectDetail(
         changed: known(removed && removed > 0 ? removed : added),
         remaining: known(n("remainingCounters", "amount")),
         target:
+          publicCardTitle(d("cardDefinitionId"), catalog) ??
           s("cardTitle") ??
           (counterType?.startsWith("socket_") ? s("serverLabel") : undefined) ??
           subject,

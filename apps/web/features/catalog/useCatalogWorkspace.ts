@@ -2,14 +2,13 @@ import type { CardDefinitionId, Side } from "@netgrid/shared";
 import { useEffect, useMemo, useState } from "react";
 import type { PlayerView } from "../../lib/presented-player-view";
 
-import { revealedEventCardIds } from "../actions/access-review-derivation";
+import { publicChronicleCardDefinitionIds } from "../chronicle/chronicle-public-card-ids";
 import { visibleKnownCardIds } from "../cards/card-view-model";
 import {
   allCatalogProductSets,
   filterCatalogCardsByRarity,
   filterCatalogCardsByProductSets,
   filterCatalogCardsByType,
-  isCatalogVisibleCard,
   nextCatalogSelection,
   summarizeCatalogRarityFilters,
   summarizeCatalogProductSets,
@@ -33,6 +32,8 @@ import {
   useCatalogPresentationIndex,
 } from "./useCatalogListResource";
 import { useCatalogDetails } from "./useCatalogDetails";
+import { catalogCardsForDisplay } from "./catalog-display-cards";
+import type { CardLanguage } from "../settings/settings-model";
 
 const ALL_CATALOG_TYPE_FILTERS: CatalogTypeFilterState = {
   ice: true,
@@ -73,11 +74,13 @@ export function useCatalogWorkspace({
   catalogOpen,
   decksOpen,
   runOutcomeCardId,
+  cardLanguage,
 }: {
   playerView: PlayerView | undefined;
   catalogOpen: boolean;
   decksOpen: boolean;
   runOutcomeCardId: CardDefinitionId | undefined;
+  cardLanguage: CardLanguage;
 }) {
   const [catalogSearch, setCatalogSearch] = useState("");
   const [catalogSide, setCatalogSide] = useState<Side | "all">("all");
@@ -102,7 +105,7 @@ export function useCatalogWorkspace({
   );
   const baseCatalog = useCatalogListResource<CatalogListResponse>(
     "/api/cards/catalog",
-    catalogOpen && !query,
+    catalogOpen,
     hasCatalogFilters,
   );
   const searchedCatalog = useCatalogListResource<CatalogListResponse>(
@@ -111,7 +114,16 @@ export function useCatalogWorkspace({
     hasCatalogFilters,
   );
   const currentCatalog = query ? searchedCatalog : baseCatalog;
-  const resultStatus: CatalogLoadStatus = currentCatalog?.status ?? "loading";
+  const resultStatus: CatalogLoadStatus =
+    currentCatalog?.status === "error" ||
+    baseCatalog?.status === "error" ||
+    presentationIndex?.status === "error"
+      ? "error"
+      : currentCatalog?.status === "ready" &&
+          baseCatalog?.status === "ready" &&
+          presentationIndex?.status === "ready"
+        ? "ready"
+        : "loading";
   const deckCatalogStatus: CatalogLoadStatus = deckCatalog?.status ?? "loading";
   const presentationIndexStatus: CatalogLoadStatus =
     presentationIndex?.status ?? "loading";
@@ -125,10 +137,26 @@ export function useCatalogWorkspace({
   );
   const catalogCards = useMemo(
     () =>
-      currentCatalog?.status === "ready"
-        ? currentCatalog.data.cards.filter(isCatalogVisibleCard)
+      currentCatalog?.status === "ready" && baseCatalog?.status === "ready"
+        ? catalogCardsForDisplay({
+            cards: baseCatalog.data.cards,
+            searchResultIds: new Set(
+              currentCatalog.data.cards.map((card) => card.catalogCardId),
+            ),
+            search: catalogSearch,
+            side: catalogSide,
+            language: cardLanguage,
+            presentations: catalogCardPresentationsById,
+          })
         : EMPTY_CARDS,
-    [currentCatalog],
+    [
+      baseCatalog,
+      cardLanguage,
+      catalogCardPresentationsById,
+      catalogSearch,
+      catalogSide,
+      currentCatalog,
+    ],
   );
 
   const catalogSetCounts = useMemo(
@@ -159,11 +187,11 @@ export function useCatalogWorkspace({
   );
 
   useEffect(() => {
-    if (!catalogOpen || currentCatalog?.status !== "ready") return;
+    if (!catalogOpen || resultStatus !== "ready") return;
     setSelectedCatalogId((current) =>
       nextCatalogSelection(current, filteredCatalogCards),
     );
-  }, [catalogOpen, currentCatalog, filteredCatalogCards]);
+  }, [catalogOpen, resultStatus, filteredCatalogCards]);
 
   const selectedDetailId =
     catalogOpen &&
@@ -178,7 +206,7 @@ export function useCatalogWorkspace({
       ...(selectedDetailId !== null ? [selectedDetailId] : []),
       ...(runOutcomeCardId !== undefined ? [runOutcomeCardId] : []),
       ...visibleKnownCardIds(playerView),
-      ...(playerView?.publicEvents ?? []).flatMap(revealedEventCardIds),
+      ...(playerView?.publicEvents ?? []).flatMap(publicChronicleCardDefinitionIds),
     ],
     [playerView, runOutcomeCardId, selectedDetailId],
   );

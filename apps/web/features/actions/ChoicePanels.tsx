@@ -13,6 +13,7 @@ import {
   fieldCardChoiceInfo,
   interactionAmbienceClassName,
 } from "../../app/action-board-ui";
+import { useCardDisplayPresentations } from "../cards/card-display-settings";
 
 export function FieldCardChoicePanel({
   choice,
@@ -36,6 +37,7 @@ export function FieldCardChoicePanel({
   ): void;
 }) {
   const locale = useLocale();
+  const cardPresentationsById = useCardDisplayPresentations();
   const info = fieldCardChoiceInfo(choice, selected, locale);
   const auxiliaryOptions = fieldCardChoiceAuxiliaryOptions(choice);
   const ambienceClass = interactionAmbienceClassName(
@@ -86,7 +88,12 @@ export function FieldCardChoicePanel({
             key={option.id}
           >
             <X size={15} />
-            {choiceOptionPresentationLabel(choice, option, locale)}
+            {choiceOptionPresentationLabel(
+              choice,
+              option,
+              locale,
+              cardPresentationsById,
+            )}
           </button>
         ))}
       </div>
@@ -117,6 +124,7 @@ export function DiscardChoicePanel({
 }) {
   const t = useTranslations("Actions.choices");
   const locale = useLocale();
+  const cardPresentationsById = useCardDisplayPresentations();
   const required = choice.maxSelections;
   const selectedOptionIds = selected.filter((optionId) =>
     choice.options.some((option) => option.id === optionId),
@@ -131,7 +139,7 @@ export function DiscardChoicePanel({
         {t("discardTitle")}
       </h2>
       <p className="meta">
-        {choicePromptPresentationLabel(choice, locale)} ·{" "}
+        {choicePromptPresentationLabel(choice, locale, cardPresentationsById)} ·{" "}
         {selectedOptionIds.length}/{required}
       </p>
       <div className="choiceCards">
@@ -149,7 +157,12 @@ export function DiscardChoicePanel({
             >
               {active ? <Check size={15} /> : <Clipboard size={15} />}
               <span className="actionButtonLabel">
-                {choiceOptionPresentationLabel(choice, option, locale)}
+                {choiceOptionPresentationLabel(
+                  choice,
+                  option,
+                  locale,
+                  cardPresentationsById,
+                )}
               </span>
             </button>
           );

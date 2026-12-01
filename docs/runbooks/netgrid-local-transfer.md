@@ -6,6 +6,11 @@ Stand: 2026-06-09
 
 Dieses Runbook beschreibt den Transfer eines lokalen NETGRID-Entwicklungsstands auf einen anderen Rechner. GitHub bleibt die Quelle für versionierte Repository-Daten. Private, lokale und bewusst nicht versionierte Dateien werden separat in ein lokales Transferarchiv gepackt.
 
+Für abgegrenzte Entwicklungsaufträge auf einem Cloud-Rechner gilt
+[Cloud-Entwicklung](cloud-development.md). Das hier beschriebene vollständige
+Transferarchiv enthält auch Secrets und private Originalscans und ist dafür
+kein geeigneter Standardweg.
+
 ## Enthaltene lokale Daten
 
 Das Export-Script `scripts/export-local-transfer.ps1` sammelt kuratiert:

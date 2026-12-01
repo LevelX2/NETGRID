@@ -3,7 +3,10 @@ import { useLocale, useTranslations } from "use-intl/react";
 
 import { actionButtonLabel, actionButtonTone } from "../../app/action-board-ui";
 import { OverflowAwareActionButton } from "../actions/ActionControls";
-import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
+import {
+  useCardDisplayPresentations,
+  useCardDisplayTextResolver,
+} from "../cards/card-display-settings";
 
 export function ScoredAgendaActions({
   view,
@@ -18,7 +21,8 @@ export function ScoredAgendaActions({
 }) {
   const t = useTranslations("Board.scoreArea");
   const locale = useLocale();
-  const cardPresentationsById = useCatalogCardPresentations();
+  const cardPresentationsById = useCardDisplayPresentations();
+  const displayText = useCardDisplayTextResolver();
   const entries = actions.flatMap((action) => {
     if (
       action.side !== "corp" ||
@@ -31,18 +35,19 @@ export function ScoredAgendaActions({
       (card) => card.known && card.instanceId === action.source,
     );
     if (!card?.title) return [];
+    const title = displayText(card.definitionId, card.title).title;
     const amount = action.payload?.hostedCreditTakeAmount;
     const takesHostedCredits =
       action.payload?.cardImplementationTakesHostedCredits === true &&
       typeof amount === "number" &&
       amount > 0;
     const label = takesHostedCredits
-      ? t("takeHostedCredits", { amount, card: card.title })
+      ? t("takeHostedCredits", { amount, card: title })
       : actionButtonLabel(action, cardPresentationsById, locale, card);
     const stored = card.counters?.bit;
     const tooltipLabel =
       takesHostedCredits && stored !== undefined
-        ? t("hostedCreditsHelp", { label, amount: stored, card: card.title })
+        ? t("hostedCreditsHelp", { label, amount: stored, card: title })
         : undefined;
     return (
       <OverflowAwareActionButton

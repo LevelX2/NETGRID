@@ -53,7 +53,10 @@ import {
 } from "../../app/action-board-ui";
 import { enrichVisibleCard } from "../cards/card-view-model";
 import { useCardTooltipSettings } from "../cards/card-display-settings";
-import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
+import {
+  useCardDisplayPresentations,
+  useCardDisplayTextResolver,
+} from "../cards/card-display-settings";
 import { OverflowAwareActionButton } from "../actions/ActionControls";
 import { cardRulesText } from "../../i18n/card-rule-translations";
 import { normalizeAppLocale } from "../../i18n/locale";
@@ -97,7 +100,8 @@ export function RunTimelineOverlay({
   onCorpRunAutoPassEnabled(enabled: boolean): void;
 }) {
   const t = useTranslations("Board.run");
-  const cardPresentationsById = useCatalogCardPresentations();
+  const cardPresentationsById = useCardDisplayPresentations();
+  const displayText = useCardDisplayTextResolver();
   const locale = normalizeAppLocale(useLocale());
   const { language: tooltipLanguage } = useCardTooltipSettings();
   const overlayRef = useRef<HTMLDivElement | null>(null);
@@ -179,6 +183,11 @@ export function RunTimelineOverlay({
     : encounteredIce;
   const runFocusIce = encounteredIce ?? approachedIce;
   const runFocusIceFallback = t(approachedIce ? "viewedIce" : "visibleIce");
+  const runFocusIceText = displayText(
+    runFocusIce?.known ? runFocusIce.definitionId : undefined,
+    runFocusIce?.known ? (runFocusIce.title ?? runFocusIceFallback) : "",
+    runFocusIce?.known ? (runFocusIce.rulesText ?? "") : "",
+  );
   const jackOutAvailable = hasLegalAction(legalActions, "jack_out");
   const breachProgress = breachProgressLabel(view, locale);
   const breachHighlighterHint = breachHighlighterAccessHint(view);
@@ -326,6 +335,7 @@ export function RunTimelineOverlay({
                 runChoice,
                 option,
                 locale,
+                cardPresentationsById,
               );
               const accessibleLabel = costLabel
                 ? t("optionCost", { option: optionLabel, cost: costLabel })
@@ -499,8 +509,10 @@ export function RunTimelineOverlay({
           <div className="encounterFocus">
             {runFocusIce.known ? (
               <div className="encounterFocusBody">
-                <strong>{runFocusIce.title ?? runFocusIceFallback}</strong>
-                {runFocusIce.rulesText ? <p>{runFocusIce.rulesText}</p> : null}
+                <strong>{runFocusIceText.title}</strong>
+                {runFocusIceText.rulesText ? (
+                  <p>{runFocusIceText.rulesText}</p>
+                ) : null}
               </div>
             ) : (
               <strong>{t("hiddenIce")}</strong>

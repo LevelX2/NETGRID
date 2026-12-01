@@ -1171,6 +1171,7 @@ export default function Page() {
     deckCatalogCards,
     deckCatalogStatus,
   } = useCatalogWorkspace({
+    cardLanguage,
     playerView: payload?.playerView,
     catalogOpen: visibleWorkspace === "catalog",
     decksOpen: visibleWorkspace === "decks",
