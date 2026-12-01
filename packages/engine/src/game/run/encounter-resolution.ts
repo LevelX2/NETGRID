@@ -506,6 +506,15 @@ export function resolvePostEncounterNetDamage(
     : false;
   if (encounteredIceId && encounterFullyBroken)
     recordRunFullyBrokenIce(run, encounteredIceId);
+  // Post-pass abilities require actual breaks in this encounter, not the
+  // historical per-run set (which may contain an earlier encounter of this ICE).
+  if (
+    encounteredIceId &&
+    encounterFullyBroken &&
+    options.subroutines.length > 0
+  )
+    run.fullyBrokenPassedIcePendingId = encounteredIceId;
+  else delete run.fullyBrokenPassedIcePendingId;
   if (run.fatalDamageActiveForEncounter) {
     const fatalDamageAmount = Math.max(
       0,
@@ -584,7 +593,7 @@ export function passedIceFollowupMarkersForCurrentIce(
       : {}),
     ...(passedIceId &&
     mustInstance(host.state.cardInstances, passedIceId).rezzed &&
-    run.fullyBrokenIceIds?.includes(passedIceId)
+    run.fullyBrokenPassedIcePendingId === passedIceId
       ? {
           fullyBrokenPassedIcePendingId: passedIceId,
           fullyBrokenPassedIceTrashPendingId: passedIceId,

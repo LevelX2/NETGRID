@@ -16,6 +16,10 @@ import { cardImplementationForDefinitionId } from "../../card-implementations/re
 import { capabilityKey, canonicalCapabilityId } from "@netgrid/cards/engine";
 import { printedIceRezCost } from "../payment/corp-rez-cost";
 import { buildLegalAction } from "../turn/action-builders";
+import {
+  canPayMaintenanceEntryCost,
+  payMaintenanceEntryCost,
+} from "../state/maintenance-state";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 
@@ -440,7 +444,13 @@ export function applyPassedIceRunEndTrigger(
 
   for (const rioId of rioIds) {
     const rioDefinitionId = definitionFor(state, rioId).id;
-    const randomPurpose: RandomPurpose = [18, rioDefinitionId, run.runId, passedIceId, rioId];
+    const randomPurpose: RandomPurpose = [
+      18,
+      rioDefinitionId,
+      run.runId,
+      passedIceId,
+      rioId,
+    ];
     const dieRoll = rollDie(host, randomPurpose);
     const runEnded = dieRoll === 1;
     legalActionPayload(legalAction, {
@@ -537,7 +547,13 @@ export function fullyBrokenPassedIcePostPassActions(
   const state = host.state;
   const run = state.run;
   const targetIceId = run?.fullyBrokenPassedIcePendingId;
-  if (!run || !targetIceId || !state.cardInstances[targetIceId]) return [];
+  if (
+    !run ||
+    run.phase !== "movement" ||
+    !targetIceId ||
+    !state.cardInstances[targetIceId]
+  )
+    return [];
   if (!rezzedInstalledIceIds(state).includes(targetIceId)) return [];
   if (!run.fullyBrokenIceIds?.includes(targetIceId)) return [];
   const targetDefinition = definitionFor(state, targetIceId);
@@ -600,9 +616,19 @@ export function fullyBrokenPassedIcePostPassActions(
       );
     });
   const derezOnlyActions = state.runner.rig.programs
-    .filter((cardId) =>
-      fullyBrokenPassedIceDerezOnlyImplementationForCard(state, cardId),
-    )
+    .filter((cardId) => {
+      const implementation = fullyBrokenPassedIceDerezOnlyImplementationForCard(
+        state,
+        cardId,
+      );
+      if (!implementation || state.cardInstances[cardId]?.maintenance)
+        return false;
+      return (
+        implementation.cost.kind === "trash_source" ||
+        (state.runner.credits >= implementation.cost.amount &&
+          canPayMaintenanceEntryCost(state, cardId))
+      );
+    })
     .sort()
     .map((sourceCardId) => {
       const sourceDefinition = definitionFor(state, sourceCardId);
@@ -622,7 +648,12 @@ export function fullyBrokenPassedIcePostPassActions(
         "trigger_ability",
         `${sourceDefinition.title}: ICE derezzen`,
         sourceCardId,
-        [],
+        implementation.cost.kind === "trash_source"
+          ? []
+          : [
+              { credits: implementation.cost.amount },
+              { maintenanceSourceCardId: sourceCardId },
+            ],
         {
           cardId: sourceCardId,
           sourceDefinitionId: sourceDefinition.id,
@@ -633,7 +664,9 @@ export function fullyBrokenPassedIcePostPassActions(
           targetIceDefinitionId: targetDefinition.id,
           runnerUtilityAbility: "derez_fully_broken_passed_ice",
           abilityKind: "derez_fully_broken_passed_ice",
-          cardImplementationTrashSourceCost: true,
+          ...(implementation.cost.kind === "trash_source"
+            ? { cardImplementationTrashSourceCost: true }
+            : { paymentAmount: implementation.cost.amount }),
         },
         {
           abilityRef: {
@@ -743,8 +776,14 @@ export function resolveFullyBrokenPassedIceDerez(
   ) as CardInstanceId;
   if (!state.runner.rig.programs.includes(sourceCardId))
     throw new Error("Die Post-Pass-Quelle ist nicht installiert.");
-  if (!fullyBrokenPassedIceDerezOnlyImplementationForCard(state, sourceCardId))
-    throw new Error("Die Post-Pass-Faehigkeit passt nicht zur Karte.");
+  const implementation = fullyBrokenPassedIceDerezOnlyImplementationForCard(
+    state,
+    sourceCardId,
+  );
+  if (!implementation || state.cardInstances[sourceCardId]?.maintenance)
+    throw new Error(
+      "Die Post-Pass-Fähigkeit passt nicht zur betriebsbereiten Karte.",
+    );
   if (
     !targetIceId ||
     run.fullyBrokenPassedIcePendingId !== targetIceId ||
@@ -755,10 +794,29 @@ export function resolveFullyBrokenPassedIceDerez(
   const targetDefinitionId = definitionFor(state, targetIceId).id;
   if (!host.callbacks?.derezCorpInstalledCard)
     throw new Error("Corp-Derez-Callback fehlt.");
-  host.callbacks.derezCorpInstalledCard(targetIceId);
-  if (!host.callbacks?.trashRunnerInstalledCardToHeap)
+  const cost = implementation.cost;
+  const amount = cost.kind === "credit" ? cost.amount : 0;
+  if (cost.kind === "credit") {
+    if (
+      !Number.isInteger(amount) ||
+      amount < 0 ||
+      legalAction.payload?.paymentAmount !== amount ||
+      state.runner.credits < amount ||
+      !canPayMaintenanceEntryCost(state, sourceCardId) ||
+      (amount > 0 && !host.callbacks?.spendCredits)
+    )
+      throw new Error("post_pass_maintenance_cost_invalid");
+  } else if (!host.callbacks?.trashRunnerInstalledCardToHeap) {
     throw new Error("Runner-Trash-Callback fehlt.");
-  host.callbacks.trashRunnerInstalledCardToHeap(sourceCardId, legalAction);
+  }
+  // Validate target, all costs and required callbacks before the first mutation.
+  if (cost.kind === "credit") {
+    spendCredits(host, "runner", amount);
+    payMaintenanceEntryCost(state, sourceCardId);
+  }
+  host.callbacks.derezCorpInstalledCard(targetIceId);
+  if (cost.kind === "trash_source")
+    host.callbacks.trashRunnerInstalledCardToHeap!(sourceCardId, legalAction);
   const {
     fullyBrokenPassedIcePendingId: _fullyBrokenPassedIcePendingId,
     ...runWithoutPending
@@ -773,15 +831,21 @@ export function resolveFullyBrokenPassedIceDerez(
     targetIceDefinitionId: targetDefinitionId,
     targetCardDefinitionId: targetDefinitionId,
     derezzedCount: 1,
-    sourceTrashed: true,
-    cardImplementationTrashSourceCost: true,
+    ...(cost.kind === "trash_source"
+      ? { sourceTrashed: true, cardImplementationTrashSourceCost: true }
+      : {
+          paidCredits: amount,
+          paymentAmount: amount,
+          enteredMaintenance: true,
+          runnerCreditsAfter: state.runner.credits,
+        }),
   };
   return {
     handled: true,
     sourceCardId,
     iceId: targetIceId,
-    paymentAmount: 0,
-    paid: false,
+    paymentAmount: amount,
+    paid: amount > 0,
     iceDerezzed: true,
     stateChanged: true,
   };
@@ -1021,7 +1085,9 @@ function fullyBrokenPassedIceDerezOnlyImplementationForCard(
   | {
       kind: "derez_fully_broken_passed_ice";
       capabilityKey: ReturnType<typeof capabilityKey>;
-      cost: { kind: "trash_source" };
+      cost:
+        | { kind: "trash_source" }
+        | { kind: "credit"; amount: number; enterMaintenance: true };
       timing: "after_passing_fully_broken_ice";
       target: "that_ice";
       visibility: "public";
@@ -1075,7 +1141,10 @@ function spendCredits(
   host.callbacks.spendCredits(side, amount);
 }
 
-function rollDie(host: EncounterSpecialWindowHost, purpose: RandomPurpose): number {
+function rollDie(
+  host: EncounterSpecialWindowHost,
+  purpose: RandomPurpose,
+): number {
   if (!host.callbacks?.rollDie) throw new Error("RNG-Callback fehlt.");
   return host.callbacks.rollDie(purpose);
 }
@@ -1110,7 +1179,6 @@ function legalActionPayload(
     ...payload,
   };
 }
-
 
 function definitionFor(state: GameState, id: CardInstanceId): CardDefinition {
   const instance = mustInstance(state.cardInstances, id);

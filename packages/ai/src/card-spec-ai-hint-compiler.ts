@@ -4723,14 +4723,18 @@ function deriveExtendedRequiredMechanics(
   if (
     runnerUtilityKind === "derez_fully_broken_passed_ice" ||
     runnerUtilityKind === "derez_fully_broken_passed_ice_and_end_run"
-  )
-    for (const token of [
-      "fully_break_ice_window",
-      "derez_ice",
-      "paid_tap_ability",
-      "tap_source",
-    ])
-      mechanics.add(token);
+  ) {
+    mechanics.add("fully_break_ice_window");
+    mechanics.add("derez_ice");
+    const utility = engine.runnerUtilityLongtail;
+    if (
+      utility?.kind !== "derez_fully_broken_passed_ice" ||
+      utility.cost.kind === "trash_source"
+    ) {
+      mechanics.add("paid_tap_ability");
+      mechanics.add("tap_source");
+    }
+  }
   if (runnerUtilityKind === "derez_fully_broken_passed_ice_and_end_run")
     mechanics.add("end_run");
   if (runnerUtilityKind === "base_memory_equals_grip_count")
@@ -5885,8 +5889,11 @@ function deriveClosedExtendedRiskTags(
       risks.add(risk);
   if (runnerUtility === "hq_access_expose_all_installed_corp_cards")
     risks.add("public_reveal");
-  if (runnerUtility === "derez_fully_broken_passed_ice")
-    for (const risk of ["timing_window", "tap_source"]) risks.add(risk);
+  if (runnerUtility === "derez_fully_broken_passed_ice") {
+    risks.add("timing_window");
+    if (engine.runnerUtilityLongtail?.cost.kind === "trash_source")
+      risks.add("tap_source");
+  }
   if (runnerUtility === "base_memory_equals_grip_count")
     for (const risk of ["dynamic_memory", "grip_size_dependency"])
       risks.add(risk);
@@ -6238,7 +6245,9 @@ function deriveClosedExtendedCostProfile(
       result.memory = engine.characteristics.numeric.memoryCost;
   }
   if (engine.runnerUtilityLongtail?.kind === "derez_fully_broken_passed_ice") {
-    delete result.credits;
+    const cost = engine.runnerUtilityLongtail.cost;
+    if (cost.kind === "credit") result.credits = cost.amount;
+    else delete result.credits;
     result.counters = 0;
   }
   return Object.keys(result).length === 0 ? undefined : result;
