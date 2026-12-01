@@ -16,11 +16,80 @@ import {
   validProductionTestArguments,
   validProductionCheckArguments,
   integrateProductionCode,
+  captureProductionLayout,
+  publishProductionLayout,
   verifyProduction,
 } from "../src/production-runtime.ts";
 import { workerTimeLimitMs } from "../src/controller.ts";
 import type { AgentInput, WorkerOutput } from "../src/adapter.ts";
 import type { CardProduction } from "../src/production-contract.ts";
+
+for (const conflict of [false, true])
+  test(`Layoutänderungen bleiben erhalten und respektieren fremde Vorlagenarbeit; Konflikt=${conflict}`, (t) => {
+    const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-layout-"));
+    t.after(() => rmSync(root, { recursive: true }));
+    const source = path.join(root, "source"),
+      workspace = path.join(root, "checkout");
+    mkdirSync(source);
+    const git = (cwd: string, ...args: string[]) =>
+      execFileSync("git", args, {
+        cwd,
+        encoding: "utf8",
+        windowsHide: true,
+      }).trim();
+    git(source, "init", "--quiet");
+    git(source, "config", "user.name", "NETGRID fixture");
+    git(source, "config", "user.email", "fixture@netgrid.invalid");
+    git(source, "config", "core.autocrlf", "false");
+    const relative = "docs/ui-designsets/maintenance-window/frames.mjs";
+    const base = "Upgrade: alt\n" + "Abstand\n".repeat(15) + "Programm: alt\n";
+    mkdirSync(path.dirname(path.join(source, relative)), { recursive: true });
+    writeFileSync(path.join(source, relative), base);
+    git(source, "add", ".");
+    git(source, "commit", "--quiet", "-m", "Fixture base");
+    git(source, "worktree", "add", "--quiet", "--detach", workspace);
+    const copied = base.replace("Upgrade: alt", "Upgrade: fremder Stand");
+    writeFileSync(path.join(workspace, relative), copied);
+    writeFileSync(path.join(source, relative), copied);
+    const production = {
+      workspace,
+      sourceRepository: source,
+    } as CardProduction;
+    const layoutBaseTree = captureProductionLayout(production);
+    writeFileSync(
+      path.join(root, "job.json"),
+      JSON.stringify({ layoutBaseTree }),
+    );
+    writeFileSync(
+      path.join(workspace, relative),
+      copied.replace("Programm: alt", "Programm: lesbar"),
+    );
+    const current = copied.replace(
+      conflict ? "Programm: alt" : "Upgrade: fremder Stand",
+      conflict ? "Programm: gleichzeitig geändert" : "Upgrade: noch neuer",
+    );
+    writeFileSync(path.join(source, relative), current);
+    if (conflict) {
+      assert.throws(() => publishProductionLayout(production));
+      assert.equal(readFileSync(path.join(source, relative), "utf8"), current);
+    } else {
+      assert.deepEqual(publishProductionLayout(production), [relative]);
+      assert.equal(
+        readFileSync(path.join(source, relative), "utf8"),
+        current.replace("Programm: alt", "Programm: lesbar"),
+      );
+      assert.deepEqual(publishProductionLayout(production), [relative]);
+      assert.equal(git(source, "diff", "--cached", "--name-only"), "");
+      assert.equal(git(source, "show", "HEAD:" + relative), base.trim());
+    }
+    writeFileSync(
+      path.join(workspace, "unrelated.ts"),
+      "Nicht zum Layoutauftrag gehörend",
+    );
+    assert.throws(() => publishProductionLayout(production), {
+      code: "PRODUCTION_LAYOUT_SCOPE",
+    });
+  });
 
 for (const conflict of [false, true])
   test(`Codeübernahme erhält fremde uncommittete Abschnitte derselben Datei; Konflikt=${conflict}`, (t) => {
