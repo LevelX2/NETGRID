@@ -137,6 +137,49 @@ test("lange Originaltexte werden serverseitig exakt rekonstruiert und ausdrückl
   );
 });
 
+test("kompakte Titelverzeichnisse werden in exakten Wertseiten statt einzelnen Zeilen gelesen", (t) => {
+  const f = fixture(t);
+  const rows = Array.from({ length: 1301 }, (_, i) => [
+    `ref-${i}`,
+    `Name ${i} äß😀`,
+    "corp",
+    "upgrade",
+  ]);
+  const input = bound("title-pages", { table: rows, label: "Nur Text" });
+  const reader = new BoundInputReader(
+    materializeInputSource(f.repository, input),
+  );
+  const restored: unknown[] = [];
+  let start = 0,
+    pages = 0;
+  for (;;) {
+    const reply = reader.read({ path: ["table"], start, count: 100 });
+    assert.equal(reply.view, "value");
+    assert.equal(reply.sha256, digest(rows));
+    assert.equal(reply.sourceInputHash, input.task.inputHash);
+    assert.equal(reply.start, start);
+    assert.ok(Array.isArray(reply.value));
+    restored.push(...reply.value);
+    pages++;
+    if (reply.nextStart === null) break;
+    assert.ok(reply.nextStart! > start);
+    start = reply.nextStart!;
+  }
+  assert.equal(pages, 14);
+  assert.deepEqual(restored, rows);
+  for (const count of [0, -1, 101, 1.5])
+    assert.throws(() => reader.read({ path: ["table"], count }), {
+      code: "SDK_INPUT_SOURCE_QUERY",
+    });
+  assert.throws(() => reader.read({ path: ["label"], count: 1 }), {
+    code: "SDK_INPUT_SOURCE_QUERY",
+  });
+  assert.throws(
+    () => reader.read({ path: ["table"], start: rows.length + 1, count: 1 }),
+    { code: "SDK_INPUT_SOURCE_QUERY" },
+  );
+});
+
 test("große aktuelle Container bleiben vollständige paginierte Indizes ohne abgeschnittene Karten", (t) => {
   const f = fixture(t);
   const first = f.reader.read({ path: ["project", "artifacts"] });
