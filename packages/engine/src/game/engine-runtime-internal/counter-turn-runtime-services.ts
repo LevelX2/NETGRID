@@ -28,6 +28,7 @@ export function createCounterTurnRuntimeServices(
         );
         return (
           implementation !== undefined &&
+          state.cardInstances[cardId]?.maintenance !== true &&
           (!predicate || predicate(implementation))
         );
       });

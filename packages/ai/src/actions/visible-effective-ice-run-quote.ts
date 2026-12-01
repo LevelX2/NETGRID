@@ -50,6 +50,7 @@ const TRACE_COUNTER_TYPES = {
   successful_hq_run_pair_credit: true,
   cockroach: true,
   cascade: true,
+  chaos: true,
   doom: true,
   crumble: true,
   garbage: true,

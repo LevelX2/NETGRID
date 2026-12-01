@@ -218,6 +218,7 @@ function makeHost(
       },
     },
     run: {
+      applySuccessfulRunCounterTriggers: () => {},
       finishRun: (successful) => {
         finishedRuns.push(successful);
         delete state.run;

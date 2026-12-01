@@ -1,5 +1,9 @@
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
+  corpVirusRezCosts,
+  corpVirusRezSurchargeCredits,
+} from "../counters/corp-virus-rez-cost";
+import {
   exactIceRezDerezDiscount,
   iceRezDerezDiscountForAction,
 } from "./corp-ice-rez-derez-discount";
@@ -1352,7 +1356,9 @@ export function rezCostForCard(
   const baseCost = definition.rezCost ?? 0;
   if (definition.type !== "ice") return baseCost;
   const reduction = iceRezCostReductionFor(state, cardId, definition);
-  return Math.max(0, baseCost - reduction);
+  return (
+    Math.max(0, baseCost - reduction) + corpVirusRezSurchargeCredits(state)
+  );
 }
 
 function corpRezCostModifierQuoteForMatch(
@@ -1553,6 +1559,18 @@ export function quoteCorpRezCost(
       existingSourceDefinitionIds.sort((left, right) => left - right).join(",");
     publicPayload.rezCostReductionAmount = baseCredits - finalCredits;
     publicPayload.rezCostPaid = finalCredits;
+  }
+  if (definition.type === "ice") {
+    for (const cost of corpVirusRezCosts(state)) {
+      finalCredits += cost.credits;
+      modifiers.push({
+        sourceDefinitionId: cost.sourceDefinitionId,
+        label: cost.label,
+        amount: cost.credits,
+        kind: "increase",
+      });
+      publicPayload.rezCostPaid = finalCredits;
+    }
   }
   const runRezSurcharge = currentRunRezSurcharge(state, iceId, baseCredits);
   if (runRezSurcharge && runRezSurcharge.amount > 0) {

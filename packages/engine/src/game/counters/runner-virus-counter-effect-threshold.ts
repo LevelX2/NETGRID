@@ -48,6 +48,7 @@ export function runnerVirusCounterEffectThreshold(
       counter.onCorpInstall,
       counter.centralAccessCountModifier,
       counter.accessTrash,
+      counter.iceRezCost,
     ];
     const active = effects.flatMap((effect) => {
       if (!effect) return [];

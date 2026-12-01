@@ -766,10 +766,34 @@ function deriveGenericTypedHintOverlay(
       repeatable: true,
     });
     overlay.conditions.push({ kind: "requires_successful_run" });
+    if (virus.addOnSuccessfulRun.requiresPassedIce)
+      overlay.conditions.push({ kind: "requires_passed_ice" });
     overlay.functionSignals.push(
       "virus.counter_gain_on_successful_run",
       "virus.corp_purgeable_counter",
     );
+  }
+  if (virus?.iceRezCost !== undefined) {
+    const cost = virus.iceRezCost;
+    if (
+      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
+      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
+      cost.perCounters !== 2 ||
+      cost.creditsPerGroup !== 1 ||
+      cost.visibility !== "public" ||
+      virus.addOnSuccessfulRun?.counterScope.kind !== "shared_corp_pool"
+    )
+      throw new Error("card_spec_unknown_virus_rez_cost_shape");
+    overlay.effects.push({
+      kind: "run_tax",
+      scope: "corp",
+      timing: "on_rez",
+      resource: "credits",
+      target: "virus.ice_rez_cost_per_consumed_counter_group",
+      amountKind: "dynamic",
+      repeatable: true,
+    });
+    overlay.functionSignals.push("virus.ice_rez_cost_consumes_counter_groups");
   }
   if (virus?.centralAccessCountModifier !== undefined) {
     overlay.effects.push({

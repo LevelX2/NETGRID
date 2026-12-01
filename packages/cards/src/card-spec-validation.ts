@@ -1784,12 +1784,63 @@ function assertRunnerForcedRandomActionTable(value: unknown): void {
 function assertVirusCounterScope(value: unknown): void {
   if (value === undefined) return;
   const virusCounter = value as Record<string, unknown>;
+  if (virusCounter.iceRezCost !== undefined) {
+    const path = "$cardSpec.engine.virusCounter.iceRezCost";
+    const cost = closedObject(
+      virusCounter.iceRezCost,
+      new Set([
+        "kind",
+        "counterSource",
+        "perCounters",
+        "creditsPerGroup",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      cost.kind !== "pay_per_counter_group_then_remove_groups" ||
+      cost.counterSource !== "corp_purgeable_runner_virus_counter" ||
+      cost.perCounters !== 2 ||
+      cost.creditsPerGroup !== 1 ||
+      cost.visibility !== "public" ||
+      (
+        virusCounter.addOnSuccessfulRun as
+          | { counterScope?: { kind?: string } }
+          | undefined
+      )?.counterScope?.kind !== "shared_corp_pool"
+    )
+      invalid(
+        path,
+        "must consume complete pairs from one shared Corp virus pool",
+      );
+  }
   if (virusCounter.addOnSuccessfulRun === undefined) return;
   const trigger = closedObject(
     virusCounter.addOnSuccessfulRun,
-    new Set(["server", "counterScope", "amount", "visibility"]),
+    new Set([
+      "server",
+      "counterScope",
+      "amount",
+      "visibility",
+      "timing",
+      "requiresPassedIce",
+    ]),
     "$cardSpec.engine.virusCounter.addOnSuccessfulRun",
   );
+  if (trigger.timing !== undefined)
+    enumValue(
+      trigger.timing,
+      ["run_success"],
+      "$cardSpec.engine.virusCounter.addOnSuccessfulRun.timing",
+    );
+  if (
+    trigger.requiresPassedIce !== undefined &&
+    trigger.requiresPassedIce !== true
+  )
+    invalid(
+      "$cardSpec.engine.virusCounter.addOnSuccessfulRun.requiresPassedIce",
+      "must be true when specified",
+    );
   const scope = closedObject(
     trigger.counterScope,
     new Set(["kind"]),

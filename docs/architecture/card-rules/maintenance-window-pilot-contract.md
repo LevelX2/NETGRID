@@ -11,11 +11,38 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 64 Karten: Boreas 622 und 624–686, einschließlich
+Integrationsstand enthält 65 Karten: Boreas 622 und 624–687, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
+
+Störenfried / Troublemaker (687, Printing `maintenance_window_mw-r33`) ist ein
+nicht einzigartiges Rare-Virusprogramm für zwei Installationscredits und
+einen MU. Der generische Erfolgsauslöser mit `timing: run_success` und
+`requiresPassedIce` wertet die beim Erfolg aktiven Kopien aus. Der Run hält
+nur den tatsächlichen Passage-Nachweis `hasPassedIce`; gerezzte und ungerezzte
+ICE zählen, mehrere Passagen vervielfachen den Ertrag nicht. Jeder Zugang
+verwendet einzeln die bestehende Virusverhinderung, gegebenenfalls mit
+gebundener Fortsetzung vor dem Breach.
+
+Die CardSpec-Regel `iceRezCost` gehört dem gemeinsamen öffentlichen
+Korp-Virusvorrat. Sie gilt unabhängig von Programminstanzen einmal je ICE-Rez:
+`floor(M/2)` zusätzliche Credits und danach Verbrauch genau dieser Paare.
+Der zentrale Kostenpfad berücksichtigt den Zuschlag vor den vorhandenen
+Operation-/Derez-Kostenreduktionen; ein Erlass nur des Basispreises lässt den
+Zuschlag bestehen. Reguläre und effektveranlasste Rezzes verbrauchen erst
+nach Zahlung und ausgeführtem Rez, vor dessen Lifecycle. Root-Rezzes und
+Reparaturen erhalten diesen Zuschlag nicht. Code Viral Cache kann beim
+Aktionsverzicht auch gemeinsame Korp-Virusmarker schützen; der spätere
+Rez-Paarverbrauch bleibt davon unabhängig. Die gewöhnliche Virusbereinigung
+entfernt auch gemeinsame Vorräte. Öffentliche Identitätsanzeigen zeigen den
+Vorrat auch nach Verlust der letzten Programmkopie.
+`tests/maintenance-window/troublemaker/` prüft Passage, Kopien, Persistenz,
+Kosten, Gegenwirkungen, Replay, öffentliche Vorratsanzeige und generierte
+Hinweise. Die Hintprojektion beschreibt bedingten dynamischen Rez-Druck;
+eine neue strategische KI-Planung oder Balancepartien sind damit nicht belegt.
+Bilder folgen im getrennten Bildschritt.
 
 Polymorph (686, Printing `maintenance_window_mw-r32`) ist ein nicht
 einzigartiges Uncommon-Programm für drei Installationscredits und einen MU.

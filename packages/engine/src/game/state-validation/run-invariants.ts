@@ -8,6 +8,20 @@ import { validateMaintenanceAccessState } from "./maintenance-invariants";
 
 export function validateRunState(errors: string[], state: GameState): void {
   validateMaintenanceAccessState(errors, state);
+  for (const key of [
+    "hasPassedIce",
+    "successfulRunCounterTriggersApplied",
+    "successfulRunCounterPreventionPending",
+  ] as const) {
+    if (state.run?.[key] !== undefined && state.run[key] !== true)
+      errors.push(`Run ${key} must be true when present.`);
+  }
+  if (
+    state.run?.successfulRunCounterPreventionPending &&
+    (!state.run.successfulRunCounterTriggersApplied ||
+      !state.pendingVirusCounterPrevention)
+  )
+    errors.push("Successful-run virus prevention has no bound pending queue.");
   const delta = state.run?.encounterIceStrengthDelta;
   if (delta !== undefined && (!Number.isSafeInteger(delta) || delta >= 0))
     errors.push(

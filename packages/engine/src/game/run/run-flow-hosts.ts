@@ -1,4 +1,5 @@
 import { isSupportedTraceSuccessEffect } from "../trace/trace-success-effect-validation";
+import { applyV181SuccessfulRunCounterTriggers } from "./run-end-counter-triggers";
 import type {
   CardDefinitionId,
   CounterType,
@@ -1266,6 +1267,13 @@ export function createRunFlowAdapters(host: RunFlowHost): RunFlowAdapters {
           ),
       },
       run: {
+        applySuccessfulRunCounterTriggers: (run, legalAction) =>
+          applyV181SuccessfulRunCounterTriggers(
+            runEndCleanupHost(state),
+            run,
+            legalAction,
+            "run_success",
+          ),
         finishRun: (successful, legalAction) =>
           host.callbacks.finishRun(state, successful, legalAction),
         successfulRunInterventionKindForSource: (sourceCardId) => {

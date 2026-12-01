@@ -110,6 +110,11 @@ export type VisibleCounterPayload = {
 };
 export type VirusCounterPurgePreserveTarget =
   | {
+      kind: "corp_pool";
+      counterType: import("@netgrid/shared").PurgeableRunnerVirusCounterType;
+      index: number;
+    }
+  | {
       kind: "card";
       cardId: CardInstanceId;
       counterType: Extract<CounterType, "virus" | "pattel">;

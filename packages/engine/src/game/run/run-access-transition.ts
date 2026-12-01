@@ -106,6 +106,10 @@ export type RunAccessTransitionHost = {
     ) => boolean;
   };
   run: {
+    applySuccessfulRunCounterTriggers: (
+      run: ActiveRun,
+      legalAction?: LegalAction,
+    ) => void;
     finishRun: (successful: boolean, legalAction?: LegalAction) => void;
     successfulRunInterventionKindForSource: (
       sourceCardId: CardInstanceId,
@@ -189,6 +193,18 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   markSuccessfulRunForTurn(host, run);
+  if (!run.successfulRunCounterTriggersApplied) {
+    run.successfulRunCounterTriggersApplied = true;
+    host.run.applySuccessfulRunCounterTriggers(run, legalAction);
+    if (host.state.pendingVirusCounterPrevention) {
+      run.successfulRunCounterPreventionPending = true;
+      return {
+        handled: true,
+        stateChanged: true,
+        ...resolvedPayloadFor(legalAction),
+      };
+    }
+  }
   if (startSuccessfulRunRdReorder(host.state, legalAction))
     return {
       handled: true,

@@ -945,6 +945,7 @@ export type CardVirusCounterKindImplementation =
   | "successful_hq_run_pair_credit"
   | "cockroach"
   | "cascade"
+  | "chaos"
   | "crumble"
   | "doom"
   | "garbage"
@@ -967,6 +968,14 @@ export type CardVirusCounterKindImplementation =
 export type CardVirusCounterImplementation = {
   counterKind: CardVirusCounterKindImplementation;
   publicLabel?: string;
+  /** A shared Corp pool owns this rule, independently of installed sources. */
+  iceRezCost?: {
+    kind: "pay_per_counter_group_then_remove_groups";
+    counterSource: "corp_purgeable_runner_virus_counter";
+    perCounters: 2;
+    creditsPerGroup: 1;
+    visibility: Extract<EventVisibilityClass, "public">;
+  };
   onCorpInstall?: {
     kind: "roll_per_counter_trash_installed_card_and_remove_counter_on_success";
     counterSource: "corp_purgeable_runner_virus_counter";
@@ -987,6 +996,8 @@ export type CardVirusCounterImplementation = {
     visibility: Extract<EventVisibilityClass, "public">;
   };
   addOnSuccessfulRun?: {
+    timing?: "run_success";
+    requiresPassedIce?: true;
     server:
       | "hq"
       | "rd"

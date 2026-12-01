@@ -1,4 +1,8 @@
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
+import {
+  consumeCorpVirusRezCounters,
+  corpVirusRezSurchargeCredits,
+} from "../counters/corp-virus-rez-cost";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
 import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
 import {
@@ -130,7 +134,12 @@ export function rezCard(
     legalAction && iceRezDerezDiscountForAction(host.state, legalAction);
   const standardRezCost = host.payment.rezCostForCard(cardId);
   const waivedBaseRezCost = Math.max(0, definition.rezCost ?? 0);
-  let creditCost = options?.waiveBaseCreditCost === true ? 0 : standardRezCost;
+  let creditCost =
+    options?.waiveBaseCreditCost === true
+      ? definition.type === "ice"
+        ? corpVirusRezSurchargeCredits(host.state)
+        : 0
+      : standardRezCost;
   let quotedVariableCreditCost: number | undefined;
   let operationCreditReduction = 0;
   let discountedSourceId: CardInstanceId | undefined;
@@ -552,6 +561,7 @@ function finalizeCorpRezAfterPayment(
     ...(variableIceState ? { variableIceState } : {}),
   };
   if (definition.type === "ice") {
+    consumeCorpVirusRezCounters(state, legalAction);
     const flags = host.runner.ensureTurnFlags();
     flags.corpRezzedIceThisTurn =
       Math.max(0, Math.floor(flags.corpRezzedIceThisTurn ?? 0)) + 1;
