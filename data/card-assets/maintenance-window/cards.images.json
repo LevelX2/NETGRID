@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "0de4934f25095f7c9e507cedb8140a0d3c4aa9f9043704cfc43830552e6c314d",
+  "frameSHA256": "5d9e378773241f1217b3533d582dd8ecd1bb1c9b9d7a90b8afba759c780a72af",
   "cards": [
     {
       "cardId": 622,
@@ -25,17 +25,17 @@
       "cardId": 624,
       "printingId": "maintenance_window_pilot_004_pressure-valve",
       "title": {
-        "de": "Überdruckventil",
-        "en": "Pressure Valve"
+        "de": "Lastregler",
+        "en": "Load Regulator"
       },
-      "artifactHash": "870187aabd19bdef1cdec9eb6856fd756c646982622a1e7a6f7d6fbbf541f851",
-      "en": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-da832f2276fe73df.png",
-        "sha256": "da832f2276fe73df6a2dc53c7c937105939f719321b21894192c85db653594de"
-      },
+      "artifactHash": "1c68f3daea0564dfcbd4aedd0ec514a694fe1f5008a7277e45a69fd31e8a5796",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-5bc198a90d7cc569.png",
-        "sha256": "5bc198a90d7cc569847408878ba7cf538996a41736b07094f0d4bf90e5db5242"
+        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-721f3de5826e564d.png",
+        "sha256": "721f3de5826e564d4447c00221c10ad57a32f3fb676f7b559c3db0bd6f6568a4"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-03ad99100e5c240e.png",
+        "sha256": "03ad99100e5c240e1e7bcd18556712bce27246243c7fffee8d0ef94d44050acc"
       }
     },
     {
@@ -59,17 +59,17 @@
       "cardId": 626,
       "printingId": "maintenance_window_pilot_006_floodgate",
       "title": {
-        "de": "Flutschott",
-        "en": "Floodgate"
+        "de": "Sicherheitszone",
+        "en": "Security Zone"
       },
-      "artifactHash": "e3c7b67f7de4d515f27faff2ee9ca4a3861d0835e87cd6c17bea3403be8933dd",
-      "en": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-d0adfec470424fa8.png",
-        "sha256": "d0adfec470424fa8557107147edd4b5840f48a6431479841c0ec7225685ab059"
-      },
+      "artifactHash": "92dd882b2d6df6383a6dbbc3d5377833c438d1bc26694c2c114b2238fdec84d7",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-c02a905398e428c0.png",
-        "sha256": "c02a905398e428c0c0ab58f6ec005b758ae111bfa94609b8e0dad4a3e1e4bd65"
+        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-140d4bb1fc9d23ec.png",
+        "sha256": "140d4bb1fc9d23ec34f1d149df290bde73c1f35e657b9a89b13839310ce25266"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-ed09bf4e8b03d796.png",
+        "sha256": "ed09bf4e8b03d796d2caee7a942df03519ca3037001912a7a46ea98df4e56e50"
       }
     },
     {
@@ -504,14 +504,14 @@
         "de": "Stellwerk",
         "en": "Switchyard"
       },
-      "artifactHash": "bbf0baba82b2121b5adc7791a720d6e3aa223a0b25e3d5cc30911dad00cc77d3",
-      "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-550b10acb7ecde04.png",
-        "sha256": "550b10acb7ecde04b8337c0a676d368017d9d36e71968e0f105655aebf35f588"
-      },
+      "artifactHash": "0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-f9e2a3c804d241aa.png",
-        "sha256": "f9e2a3c804d241aa9a3be54e7886caee7fee57a1497cffdf08529c7664481526"
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-c8b6fe8d364b1661.png",
+        "sha256": "c8b6fe8d364b1661700b8f9636210b5703078d072568ce8d4bed2040d9cc7608"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-3bc2053f5603d769.png",
+        "sha256": "3bc2053f5603d769d3d9932eefe840ec7376400ed22d67d5dca8bc28dd6cca92"
       }
     },
     {
@@ -572,14 +572,14 @@
         "de": "Anlaufreserve",
         "en": "Startup Reserve"
       },
-      "artifactHash": "158834a613d6bd9c992285100b155691488462e090857fa814dac2c05657419f",
-      "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c01-en-68ec7042946b2c94.png",
-        "sha256": "68ec7042946b2c94c74fd418461711713efbceebe31d6f61c9c419166da5c5a8"
-      },
+      "artifactHash": "ea6ea03bb9dcde9fed2088533b30724cdb58979f2b09f8b413760f55bd05878b",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c01-de-b5d6da8aa607eca7.png",
-        "sha256": "b5d6da8aa607eca7a6e015f752acca5d88375442ef0132568b0c683c6c2cadd0"
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-de-ce5a5f9cbae64a22.png",
+        "sha256": "ce5a5f9cbae64a22465a9ed369de7c2533e831f83cadcf7798b30792c9d8cc67"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c01-en-bde64c64522d1076.png",
+        "sha256": "bde64c64522d107651273f306b338254ab830df7f2133cf845bd8ead4e71bb54"
       }
     },
     {
@@ -841,17 +841,17 @@
       "cardId": 672,
       "printingId": "maintenance_window_mw-c24",
       "title": {
-        "de": "Integritätsanker",
-        "en": "Integrity Anchor"
+        "de": "Kalibrierstation",
+        "en": "Calibration Station"
       },
-      "artifactHash": "f12f51cdda9e88051995ce9c58eecf8c32bb94943d2c74fc51a908fd2a7e3ede",
-      "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c24-en-fe9c9660f0f8e66a.png",
-        "sha256": "fe9c9660f0f8e66ab3dc0a248a80409ab681f36fda4b710daeaec3e44923cf9c"
-      },
+      "artifactHash": "d40ea8c71f975928cfd0892db5c18071eedce1eb7a1c3fcf1858b19ab5f61757",
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c24-de-58be3322705d4125.png",
-        "sha256": "58be3322705d4125cd4ea786215195ba2e15057bde02a60315efc42ad0c33d34"
+        "file": "generated-maintenance-window/maintenance_window_mw-c24-de-b45c21e416f587db.png",
+        "sha256": "b45c21e416f587db18c493ffe414b6c8792c1e750bfddcd75b6bfe9f8d0fa0c8"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c24-en-d65cade5f6963fed.png",
+        "sha256": "d65cade5f6963fed4a19b141abcdf2dc935f66b0c126b799d3c7044d1891bc48"
       }
     },
     {
@@ -1022,6 +1022,91 @@
       "de": {
         "file": "generated-maintenance-window/mw_r28_data_sampling-de-0dc965b69c3dcd47.png",
         "sha256": "0dc965b69c3dcd47b8c66a1444b32a5a73163499f6780b4b8256271fe1ba0488"
+      }
+    },
+    {
+      "cardId": 683,
+      "printingId": "maintenance_window_mw-c31",
+      "title": {
+        "de": "Schichtplaner",
+        "en": "Shift Planner"
+      },
+      "artifactHash": "36677660e06cded30611ddfefd79f0ff4438345569f39ee30fc173593b27dd54",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c31-de-d8e048023fd1979f.png",
+        "sha256": "d8e048023fd1979f9bf686dcb81634d784c951afd804119d4b0870fdd415327a"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c31-en-ad006ccd3aa46795.png",
+        "sha256": "ad006ccd3aa467954cab6af086a6b3cc316f1ba21dc7766bc16cc58f8902c1ff"
+      }
+    },
+    {
+      "cardId": 684,
+      "printingId": "maintenance_window_mw-c32",
+      "title": {
+        "de": "Systempflege",
+        "en": "System Housekeeping"
+      },
+      "artifactHash": "c5d03da8b5c14f3afac97875a6d896bf319fed7ef171aa77e07146b80b9a5a7a",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c32-de-4e0fd08394b64024.png",
+        "sha256": "4e0fd08394b640245ab143528e36e2b765b5adf1481d414530a7d813fe912680"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c32-en-9db06da148da05a4.png",
+        "sha256": "9db06da148da05a4cae6f10dcec585812ace84e071ae3a8764b266cc92b1738a"
+      }
+    },
+    {
+      "cardId": 685,
+      "printingId": "maintenance_window_mw-r31",
+      "title": {
+        "de": "Indexmanipulation",
+        "en": "Index Tampering"
+      },
+      "artifactHash": "02629ec19cd6f4325dbd29f18879bb3820f6ad4569e36910608e6500818d6c2a",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r31-de-82a7ba309b1bfe1b.png",
+        "sha256": "82a7ba309b1bfe1bfd9400a2dd6ceff2a672c9d17af5b448f8f357bd7ab61eb1"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r31-en-57cfdbd4bbc714aa.png",
+        "sha256": "57cfdbd4bbc714aa04167a4f68313e88fd4499bb626863139a5ddf05341c5d78"
+      }
+    },
+    {
+      "cardId": 686,
+      "printingId": "maintenance_window_mw-r32",
+      "title": {
+        "de": "Polymorph",
+        "en": "Polymorph"
+      },
+      "artifactHash": "5817bb57cc3a4e27a9d08516e16b49110b62ba8faf1cb4c46514221e4a4edf16",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r32-de-7d50b6764f396d6f.png",
+        "sha256": "7d50b6764f396d6f6e3a54e74c91ee25775d8138ea1101fabe69adbddaa1daee"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r32-en-c0addc7b3911d573.png",
+        "sha256": "c0addc7b3911d5739252c2aeb0f6026cb6dc97cbe59bc8e3bcdf52d800c85f2e"
+      }
+    },
+    {
+      "cardId": 687,
+      "printingId": "maintenance_window_mw-r33",
+      "title": {
+        "de": "Störenfried",
+        "en": "Troublemaker"
+      },
+      "artifactHash": "c2641cbea5b62f6fad91d1e50eeecfb3d116a2f74ed4c581fa2a3bac8ae0d67f",
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r33-de-3a04f8c770d96b8c.png",
+        "sha256": "3a04f8c770d96b8ca5bd62c56c0dc459d228ca6beddcb56b4fc94018a729dc48"
+      },
+      "en": {
+        "file": "generated-maintenance-window/maintenance_window_mw-r33-en-241f2fbeb03a6a41.png",
+        "sha256": "241f2fbeb03a6a419bfa79541e630cf37bce70df431a665b43bed1b59c860a75"
       }
     }
   ]
