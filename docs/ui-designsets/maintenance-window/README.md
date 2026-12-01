@@ -1,26 +1,23 @@
-# Maintenance Window Kartenmuster
+# Maintenance Window Kartenrahmen
 
-Illustrations- und Layoutstudie für die zwölf Pilotkarten aus
-[Entwurf 0.2](../../architecture/card-rules/wartungsfenster-pilot-card-designs.md).
-Die Druckfassungen verwenden die englischen Kartennamen, deutschen Regeltexte
-und Werte dieser Fassung. Den spielbaren Kartenstand führt der
+Diese Quellen liefern die eigenen typabhängigen Rahmen für Wartungsfenster.
+Der Kartenrenderer verwendet `frames.mjs` für die vollständigen deutschen und
+englischen Kartenbilder. Regeln und Werte kommen aus den regulären CardSpecs;
+den spielbaren Stand führt der
 [Laufzeitvertrag](../../architecture/card-rules/maintenance-window-pilot-contract.md).
 
 ## Zweck
 
-Wiederverwendbare eigene Rahmen zeigen die Entwürfe in einer an klassischen
-Netrunner-Karten orientierten Lesestruktur: Titel und Kosten oben,
-Typzeile und Regeltext in festen Bereichen, Stärke beziehungsweise Punkte
-an wiederkehrenden Positionen. ICE verwenden einen geteilten Hochkantaufbau
-mit Regelbereich links und großer Bildfläche rechts. Andere Kartentypen
-besitzen Bildbereich oben und Regelbereich darunter.
+Titel und Kosten stehen oben, Typ, Regeltext und Zusatzwerte in ihren eigenen
+Bereichen. ICE verwenden einen geteilten Hochkantaufbau; andere Typen zeigen
+die Illustration oberhalb des Regeltexts. Die getrennten SVG-Gruppen und die
+lesbare Mindestschrift bleiben auch bei längeren Texten erhalten.
 
-Die Rahmen sind neu gezeichnet. Die zwölf Illustrationen wurden mit dem
-integrierten Imagegen-Werkzeug für diese Entwürfe erzeugt. Ihre Bildsprache
-verbindet gemalten Cyberpunk, Konzern-Noir, industrielle Technik und
-surreale Netzmetaphern der klassischen Karten. Bestehende Originalbilder
-werden weder übernommen noch in die Ausgabe eingebettet. Spielregeln,
-Katalog und produktive Kartenbildsammlung bleiben unverändert.
+Rahmen und Illustrationen sind eigene Gestaltungen. Die gemalte Bildsprache
+verbindet Konzern-Noir, industrielle Technik und surreale Netzmetaphern.
+Offizielle Originalbilder und Kartenrahmen werden nicht übernommen. Die
+normalen Kartenbilder werden über das Designstudio erzeugt und veröffentlicht;
+die Musterdateien dieses Ordners sind keine zusätzliche Regelquelle.
 
 ## Quellen und Wiederverwendung
 
@@ -41,8 +38,14 @@ Die Beschriftung wird nicht in die Hintergrundbilder eingebacken. Die
 SVGs enthalten getrennte Gruppen für Rahmen, Illustration, Titel, Kosten,
 Typzeile, Regeln und Zusatzwerte. Neue Karten werden über die Entwurfsdaten
 eingesetzt; Regeltexte sollten nicht von Hand in einzelnen Bildern geändert
-werden. Programm und Icebreaker verwenden dieselbe Rahmenfamilie mit
-unterschiedlichen Zusatzfeldern.
+werden. Programm und Icebreaker verwenden dieselbe Bildsprache mit
+unterschiedlichen Zusatzfeldern. Der Programmrahmen reserviert für vollständige
+Regeltexte einschließlich gemeinsamer Virusvorräte 200 Pixel mehr Satzhöhe:
+Das Bildfenster ist 676 × 328 Pixel groß, die Typzeile liegt bei y=445,
+der Regeltext beginnt bei y=494. Damit passt auch die geprüfte Kurzfassung
+von Störenfried / Troublemaker ohne weitere Textkürzung. Die Mindestschrift
+bleibt bei 28 Pixeln; der Icebreaker-Rahmen behält sein bisheriges Bildfenster
+und Stärkefeld.
 
 ## Ausgabe
 
