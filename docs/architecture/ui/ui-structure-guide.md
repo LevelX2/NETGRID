@@ -74,6 +74,16 @@ bleibt die Bestätigung erhalten; geordnete Auswahlen zeigen ihre Position als
 Nummer auf der Karte. 1 bezeichnet die erste Karte unter dem bisherigen
 R&D-Stapel. Der Pass-Hinweis erscheint nur bei `minSelections = 0`.
 
+Das Abwerfen eigener Handkarten mit `corp_hand_archive_discard`, etwa nach
+Aktentresors Ziehaktion, verwendet denselben Auswahlpfad wie `discard_phase`:
+die Kartenliste im Aktionsbereich und das Trash-Symbol an den Handkarten.
+`isHandDiscardChoice` bindet beide Oberflächen und die vorhandene Einstellung
+für automatisches Abwerfen an dieselbe Auswahl. Ohne automatisches Abwerfen
+bleibt die gemeinsame Bestätigung erhalten. Geordnete Auswahlen und Auswahlen
+aus anderen Zonen behalten ihre jeweils passende Präsentation.
+`features/actions/hand-discard-choice.test.tsx` prüft die Liste und die
+Handkartensymbole mit echten Engine-Choices sowie nummerierten Matchangeboten.
+
 ## Bestätigter WebSocket-Matchbeitritt
 
 Ein geöffneter WebSocket bleibt zunächst `connecting`. Erst
