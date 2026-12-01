@@ -2011,6 +2011,19 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 ## 5. `runner.develop_board_and_hand`
 
+Ein wiederverwendbarer Post-Pass-Derez mit eigener Wartung kann als begrenzte
+Vorbereitung zugelassen werden. `post-break-derez-development.ts` verlangt
+einen ruhigen Entwicklungshorizont, freie MU und einen vollständig sichtbaren
+Ein-ICE-Pfad, den ein vorhandener aktiver Breaker vollständig brechen kann.
+Aktuelle Installation, vollständiger Break, spätere Aktivierung und
+Economy-Mindestreserve müssen zusammen finanziert sein. Die Vorbereitung
+kauft eine bedingte Folgeoption; sie erzeugt weder einen Run noch garantierte
+gegnerische Rezkosten. Eine so ausdrücklich zugelassene aktuelle
+Development-Action wird durch die allgemeinere Handdiagnose `no_current_need`
+nicht nachträglich gesperrt. Andere Kosten-, MU- und Reservesperren bleiben
+wirksam. Die nativen Polymorph-Kontrollen verwenden die normalen 45-Karten-
+Testdecks und sichern tatsächliche Auswahl, Engine-Ausführung und Replay ab.
+
 Modulwechsel behält die normale Zuständigkeit des installierten Programms:
 Eine aktuelle Breaker-Antwort wird als exakt gequotete Installation im
 Coverage-Plan geführt, während Eventquelle und Handprogramm verschieden
@@ -3422,6 +3435,17 @@ erzeugen. „Abwehr“ bezeichnet damit das Ziel, nicht nur eine aktuell
 verfügbare Abwehraktion.
 
 ## 8. `runner.convert_run_window`
+
+Ein kanonisch gebundener Post-Pass-Derez, der den Run fortsetzt und seine
+Quelle in Wartung versetzt, wird getrennt vom Derez mit Run-Abbruch bewertet.
+Der aktuelle Owner verlangt das letzte passierte ICE, eine frische erhaltene
+Runreserve und weiterhin bezahlbaren Zugriff. Nur ein sichtbarer Rezpreis
+oberhalb der aktuellen Zahlung begründet bedingten Druck. Ein späterer
+gegnerischer Rez wird nicht als garantiert angenommen. Die gemeinsame
+Kostenprojektion konsumiert den exakt gebundenen Credit- und Wartungspreis
+und endet an einer Engine-Fortsetzungsgrenze; sie verwendet die Quelle nicht
+nochmals in einer erfundenen Folge. `currentContinuingPostPassDerezFacts`
+bindet Capability-ID, Source, Ziel, Timing, Version und beide Kostenzeilen.
 
 Ein gequoteter einzelner Break kann als Zusatzpreis seine installierte Quelle
 in Wartung versetzen und den Stärkenvergleich ausdrücklich auslassen. Die

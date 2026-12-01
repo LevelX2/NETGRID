@@ -3464,6 +3464,33 @@
         "roles": ["program", "derez", "fully_broken_ice"],
         "planRoles": ["ice_sabotage"],
         "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "derez_fully_broken_passed_ice",
+            "effects": [
+              {
+                "kind": "rez",
+                "scope": "ice",
+                "timing": "encounter_resolution",
+                "target": "derez",
+                "finite": true
+              },
+              {
+                "kind": "program_trash",
+                "scope": "installed_program",
+                "timing": "encounter_resolution",
+                "target": "source.trash",
+                "finite": true
+              }
+            ],
+            "functionSignals": ["ice.derez", "risk.self_trash"],
+            "conditions": [
+              { "kind": "requires_encounter" },
+              { "kind": "requires_rezzed_ice" },
+              { "kind": "requires_installed_card" }
+            ]
+          }
+        ],
         "effects": [
           {
             "kind": "rez",
@@ -33830,8 +33857,25 @@
         "roles": ["agenda", "score_plan", "agenda_3pt", "no_ability_agenda"],
         "planRoles": ["score_now", "score_next_turn", "recover_economy"],
         "valueHints": { "economy": 2 },
+        "effects": [
+          {
+            "kind": "start_of_turn_economy",
+            "scope": "corp",
+            "timing": "start_of_turn",
+            "resource": "credits",
+            "target": "economy.turn_start_credit",
+            "amount": 1,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": ["economy.turn_start_credit"],
         "tacticSignals": ["economy.card"],
-        "actionTacticSignals": ["economy.card"],
+        "actionTacticSignals": [
+          "economy.card",
+          "effect:start_of_turn_economy",
+          "effect_scope:corp",
+          "effect_timing:start_of_turn"
+        ],
         "riskTags": ["hidden_until_score_or_access"],
         "quality": {
           "hintReviewed": true,
@@ -51097,20 +51141,51 @@
     {
       "cardId": 637,
       "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:0191481f561ac80b",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:19a744fc118cc628",
       "hint": {
         "cardId": 637,
         "side": "corp",
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
         "roles": [],
-        "planRoles": [],
+        "planRoles": ["remote_asset_economy"],
         "valueHints": {},
+        "strategySupportPairs": [
+          {
+            "strategyId": "corp.asset_economy",
+            "role": "engine_anchor",
+            "roleDetail": "installed_economy_engine",
+            "evidence": [
+              "economy.corp_installed_engine",
+              "economy.corp_recurring"
+            ],
+            "confidence": "high",
+            "rationale": "Unconditional recurring own-turn credit income. Survival, four-credit setup and bounded payback remain decisions of the Economy owner."
+          }
+        ],
+        "effects": [
+          {
+            "kind": "start_of_turn_economy",
+            "scope": "corp",
+            "timing": "start_of_turn",
+            "resource": "credits",
+            "target": "economy.turn_start_credit",
+            "amount": 1,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": ["economy.turn_start_credit"],
+        "actionTacticSignals": [
+          "effect:start_of_turn_economy",
+          "effect_scope:corp",
+          "effect_timing:start_of_turn"
+        ],
         "costProfile": { "credits": 4 },
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
-          "strategyCovered": false
+          "strategyCovered": true,
+          "confidence": "high"
         },
         "scenarioRefs": [
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
@@ -53333,15 +53408,28 @@
     {
       "cardId": 671,
       "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:32cd498bf266a957",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:eeb538487a8bb604",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:48dc9c959d600539",
       "hint": {
         "cardId": 671,
         "side": "corp",
         "cardType": "asset",
         "aiSupportStatus": "ai_supported",
         "roles": ["economy", "asset", "unique"],
-        "planRoles": ["gain_credits"],
+        "planRoles": ["gain_credits", "remote_asset_economy"],
         "valueHints": {},
+        "strategySupportPairs": [
+          {
+            "strategyId": "corp.asset_economy",
+            "role": "engine_anchor",
+            "roleDetail": "installed_economy_engine",
+            "evidence": [
+              "economy.corp_installed_engine",
+              "economy.corp_recurring"
+            ],
+            "confidence": "high",
+            "rationale": "An unconditional action gains two general credits. Preparation must pay its current rez and preserve scoring/defense reserves; future uses are a bounded survival forecast."
+          }
+        ],
         "actionCapabilitySemantics": [
           {
             "capabilityKey": "gain_two_credits",
@@ -53405,7 +53493,8 @@
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
-          "strategyCovered": false
+          "strategyCovered": true,
+          "confidence": "high"
         },
         "scenarioRefs": [
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
@@ -54452,6 +54541,30 @@
         "roles": ["program", "derez", "fully_broken_ice"],
         "planRoles": ["ice_sabotage"],
         "valueHints": {},
+        "actionCapabilitySemantics": [
+          {
+            "capabilityKey": "derez_fully_broken_passed_ice",
+            "costProfile": { "credits": 2 },
+            "effects": [
+              {
+                "kind": "rez",
+                "scope": "ice",
+                "timing": "encounter_resolution",
+                "target": "derez",
+                "finite": true
+              }
+            ],
+            "functionSignals": [
+              "ice.derez",
+              "maintenance.cost_disables_source"
+            ],
+            "conditions": [
+              { "kind": "requires_encounter" },
+              { "kind": "requires_rezzed_ice" },
+              { "kind": "requires_installed_card" }
+            ]
+          }
+        ],
         "effects": [
           {
             "kind": "rez",

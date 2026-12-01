@@ -58,6 +58,18 @@ Hint- und Doctrine-Daten unterstützen den zuständigen Planowner. Die aktuelle
 Ability-, Kosten-, Ziel- und LegalAction-Bindung bleibt Aufgabe der Semantik
 und der Engine; ein Hint allein zertifiziert keinen ausführbaren Step.
 
+Der Compiler projiziert unbedingten öffentlichen Creditgewinn zu Beginn des
+Corp-Zugs als wiederholbares automatisches Einkommen. Bedingte Trigger werden
+dabei nicht zu garantiertem Einkommen. Strategieannotationen bezeichnen die
+Economy-Rolle; den finanzierten Installations-/Rezpfad und den begrenzten
+Payback prüft weiterhin `corp.economy`.
+
+Post-Pass-Derez erhält auch für die den Run fortsetzende Variante eigene
+Capability-Semantik. Eine Credit-/Wartungszahlung und ein Selbsttrash bleiben
+verschiedene Kosten; keine dieser Varianten bekommt dadurch einen Run-Ende-
+Effekt. Der konkrete LegalAction-Consumer bindet die kanonische Capability
+und die aktuelle Zahlung statt entfernte Legacy-Payload-Aliasse vorauszusetzen.
+
 Fortweite und nach dem Score einzeln gewählte ICE-Stärkeboni erhalten getrennte
 Effektziele (`score.fort_ice_strength_modifier` beziehungsweise
 `score.selected_ice_strength_modifier`). Die kombinierte kanonische

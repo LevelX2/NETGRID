@@ -50,6 +50,7 @@ import type { RunnerHandDevelopmentEvaluation } from "./hand-development-evaluat
 import { runnerInstallTaxTarget } from "./ice-install-tax-target";
 import { assessPassiveStrengthInvestment } from "./passive-strength-investment";
 import { assessRunStrengthStock } from "./run-strength-stock";
+import { assessPostBreakDerezDevelopment } from "./post-break-derez-development";
 import { assessSuccessfulRunCounterDevelopment } from "./successful-run-counter-development";
 
 export function buildRunnerCardDevelopmentSignals({
@@ -152,7 +153,14 @@ export function buildRunnerCardDevelopmentSignals({
         runTargets,
         economy,
       );
+      const derezInvestment = assessPostBreakDerezDevelopment(
+        input,
+        evaluation,
+        runTargets,
+        economy,
+      );
       const strengthInvestment =
+        derezInvestment ??
         successCounterInvestment ??
         assessPassiveStrengthInvestment(
           input,
@@ -613,11 +621,13 @@ export function buildRunnerCardDevelopmentSignals({
             ? {
                 purposeCode: successCounterInvestment?.admitted
                   ? "prepare_successful_run_strength_counters"
-                  : evaluation.hostedBreakerDevelopment?.admitted
-                    ? "amortize_hosted_breaker_economy"
-                    : runStrengthStock?.admitted
-                      ? "stock_run_strength_support"
-                      : "amortize_passive_ice_strength_reduction",
+                  : derezInvestment?.admitted
+                    ? "prepare_post_break_derez"
+                    : evaluation.hostedBreakerDevelopment?.admitted
+                      ? "amortize_hosted_breaker_economy"
+                      : runStrengthStock?.admitted
+                        ? "stock_run_strength_support"
+                        : "amortize_passive_ice_strength_reduction",
               }
             : restrictedProgramInstallCommitment
               ? {

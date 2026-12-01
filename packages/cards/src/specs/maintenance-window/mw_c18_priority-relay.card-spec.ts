@@ -124,6 +124,16 @@ export const cardSpec = {
         kind: "plan_role",
         role: "gain_credits",
       },
+      { kind: "plan_role", role: "remote_asset_economy" },
+      {
+        kind: "strategy_support",
+        strategyKey: "corp.asset_economy",
+        role: "engine_anchor",
+        roleDetail: "installed_economy_engine",
+        confidence: "high",
+        rationale:
+          "An unconditional action gains two general credits. Preparation must pay its current rez and preserve scoring/defense reserves; future uses are a bounded survival forecast.",
+      },
     ],
     capabilities: [],
   },

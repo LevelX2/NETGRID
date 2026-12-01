@@ -2414,6 +2414,14 @@ export function runnerActionDispositions(
       continue;
     }
     if (centralPreparationActionIds.has(evaluation.legalActionId)) continue;
+    // A concrete investment admitted by Development supplies its own current
+    // purpose. The generic hand role's lack of a need must not revoke it.
+    // Capacity, reserve and other hard rejections retain their own guards.
+    if (
+      evaluation.deferReason === "no_current_need" &&
+      developmentOwnedActionIds.has(evaluation.legalActionId)
+    )
+      continue;
     if (!runnerHandDevelopmentExplicitlyRejected(evaluation)) continue;
     if (coverageOwnedActionIds.has(evaluation.legalActionId)) {
       continue;

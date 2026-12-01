@@ -379,6 +379,58 @@ function deriveActionCapabilitySemantics(
     },
   );
   const runnerUtility = entry.planning.engine.runnerUtilityLongtail;
+  if (runnerUtility?.kind === "derez_fully_broken_passed_ice") {
+    if (
+      (runnerUtility.cost.kind !== "credit" &&
+        runnerUtility.cost.kind !== "trash_source") ||
+      (runnerUtility.cost.kind === "credit" &&
+        (!Number.isSafeInteger(runnerUtility.cost.amount) ||
+          runnerUtility.cost.amount < 0)) ||
+      runnerUtility.timing !== "after_passing_fully_broken_ice" ||
+      runnerUtility.target !== "that_ice" ||
+      runnerUtility.visibility !== "public"
+    )
+      throw new Error("card_spec_unknown_continuing_post_pass_derez_shape");
+    abilitySemantics.push({
+      capabilityKey: runnerUtility.capabilityKey,
+      ...(runnerUtility.cost.kind === "credit"
+        ? { costProfile: { credits: runnerUtility.cost.amount } }
+        : {}),
+      effects: [
+        {
+          kind: "rez",
+          scope: "ice",
+          timing: "encounter_resolution",
+          target: "derez",
+          finite: true,
+        },
+        ...(runnerUtility.cost.kind === "trash_source"
+          ? [
+              {
+                kind: "program_trash" as const,
+                scope: "installed_program" as const,
+                timing: "encounter_resolution" as const,
+                target: "source.trash",
+                finite: true,
+              },
+            ]
+          : []),
+      ],
+      functionSignals: [
+        "ice.derez",
+        ...(runnerUtility.cost.kind === "trash_source"
+          ? ["risk.self_trash"]
+          : runnerUtility.cost.enterMaintenance === true
+            ? ["maintenance.cost_disables_source"]
+            : []),
+      ],
+      conditions: [
+        { kind: "requires_encounter" },
+        { kind: "requires_rezzed_ice" },
+        { kind: "requires_installed_card" },
+      ],
+    });
+  }
   if (runnerUtility?.kind === "derez_fully_broken_passed_ice_and_end_run") {
     abilitySemantics.push({
       capabilityKey: runnerUtility.capabilityKey,
@@ -1587,13 +1639,37 @@ function deriveGenericTypedHintOverlay(
     );
   for (const trigger of engine.lifecycle?.start_of_corp_turn ?? []) {
     appendTypedCondition(overlay.conditions, trigger.condition);
-    for (const effect of trigger.effects)
+    for (const effect of trigger.effects) {
       appendHostedCreditLifecycleEffect(
         overlay,
         entry.facts.side,
         effect,
         "start_of_turn",
       );
+      if (
+        trigger.condition === undefined &&
+        effect.kind === "gain_credits" &&
+        effect.recipient === "controller" &&
+        entry.facts.side === "corp"
+      ) {
+        if (
+          !Number.isSafeInteger(effect.amount) ||
+          effect.amount <= 0 ||
+          effect.visibility !== "public"
+        )
+          throw new Error("card_spec_unknown_corp_start_credit_shape");
+        overlay.effects.push({
+          kind: "start_of_turn_economy",
+          scope: "corp",
+          timing: "start_of_turn",
+          resource: "credits",
+          target: "economy.turn_start_credit",
+          amount: effect.amount,
+          repeatable: true,
+        });
+        overlay.functionSignals.push("economy.turn_start_credit");
+      }
+    }
   }
   for (const trigger of engine.lifecycle?.start_of_runner_turn ?? []) {
     appendTypedCondition(overlay.conditions, trigger.condition);
@@ -12640,11 +12716,23 @@ function derivedStrategyEvidence(
         [
           "add_hosted_credits",
           "take_hosted_credits",
+          "gain_credits",
           "gain_credits_per_advancement_counter_on_source",
         ].includes(effect.kind),
       ) ||
       engine.lifecycle?.on_rez?.some(
         (effect) => effect.kind === "add_hosted_credits",
+      ) ||
+      engine.lifecycle?.start_of_corp_turn?.some(
+        (trigger) =>
+          trigger.condition === undefined &&
+          trigger.effects.some(
+            (effect) =>
+              effect.kind === "gain_credits" &&
+              effect.recipient === "controller" &&
+              Number.isSafeInteger(effect.amount) &&
+              effect.amount > 0,
+          ),
       ) ||
       engine.remainingReplacementLongtail?.kind ===
         "basic_credit_diversion_to_recurring_credits"

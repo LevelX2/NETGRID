@@ -138,6 +138,7 @@ export type CorpEconomyDevelopmentSignal = CorpEconomySignalBase & {
     kind:
       | "finite_pool"
       | "automatic_start_of_turn"
+      | "repeatable_action_income"
       | "immediate_on_rez"
       | "hosted_credit_bank_cycle"
       | "hosted_credit_bank_investment"
@@ -233,7 +234,10 @@ export type CorpEconomyVisibleCardWithdrawalSignal = CorpEconomySignalBase & {
     payoutMode: "fixed" | "all_available";
     reliability: "guaranteed";
     source: "legal_action_payload";
-    payoutSource: "hosted_credit_pool" | "advancement_counter_cashout";
+    payoutSource:
+      | "hosted_credit_pool"
+      | "advancement_counter_cashout"
+      | "repeatable_action_income";
     hostedCreditTakeMode?: "up_to_amount_if_available" | "all";
   };
   cadence: {

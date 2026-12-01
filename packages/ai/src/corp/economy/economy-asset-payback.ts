@@ -28,7 +28,10 @@ export type CorpEconomyAssetPaybackRisk = Readonly<{
 export function assessCorpEconomyAssetPayback(params: {
   input: AiDecisionInput;
   serverId: string;
-  cadence: "finite_pool" | "automatic_start_of_turn";
+  cadence:
+    | "finite_pool"
+    | "automatic_start_of_turn"
+    | "repeatable_action_income";
   baselineHorizonTurns: number;
   finitePoolCredits: number;
   payoutCreditsPerExecution: number;
@@ -49,7 +52,9 @@ export function assessCorpEconomyAssetPayback(params: {
   if (
     !numeric.every((value) => Number.isSafeInteger(value) && value >= 0) ||
     params.baselineHorizonTurns <= 0 ||
-    params.payoutCreditsPerExecution <= 0
+    params.payoutCreditsPerExecution <= 0 ||
+    (params.cadence === "repeatable_action_income" &&
+      params.payoutActionCost === 0)
   ) {
     return undefined;
   }
@@ -70,21 +75,13 @@ export function assessCorpEconomyAssetPayback(params: {
   const riskAdjustedHorizonTurns =
     protectionState === "protected_not_contestable"
       ? params.baselineHorizonTurns
-      : params.cadence === "finite_pool"
+      : params.cadence !== "automatic_start_of_turn"
         ? Math.min(1, params.baselineHorizonTurns)
         : 0;
-  const maximumFinitePoolExecutions =
-    params.cadence === "finite_pool"
-      ? Math.ceil(params.finitePoolCredits / params.payoutCreditsPerExecution)
-      : params.baselineHorizonTurns;
   const currentPayoutActionCapacity = Math.max(
     0,
     params.input.playerView.own.clicks - params.setupActionCost,
   );
-  const currentPayoutExecutionCapacity =
-    params.payoutActionCost === 0
-      ? maximumFinitePoolExecutions
-      : Math.floor(currentPayoutActionCapacity / params.payoutActionCost);
   // Forecast only the Engine-quoted flexible clicks in the selected horizon.
   const clicksByTurn = [
     currentPayoutActionCapacity,
@@ -95,6 +92,20 @@ export function assessCorpEconomyAssetPayback(params: {
           : clicks,
     ),
   ];
+  const maximumFinitePoolExecutions =
+    params.cadence === "finite_pool"
+      ? Math.ceil(params.finitePoolCredits / params.payoutCreditsPerExecution)
+      : params.cadence === "repeatable_action_income"
+        ? Math.floor(
+            clicksByTurn
+              .slice(0, params.baselineHorizonTurns)
+              .reduce((sum, n) => sum + n, 0) / params.payoutActionCost,
+          )
+        : params.baselineHorizonTurns;
+  const currentPayoutExecutionCapacity =
+    params.payoutActionCost === 0
+      ? maximumFinitePoolExecutions
+      : Math.floor(currentPayoutActionCapacity / params.payoutActionCost);
   const payoutsByTurn = (horizon: number) => {
     let remaining = maximumFinitePoolExecutions;
     return clicksByTurn.slice(0, horizon).map((clicks) => {
@@ -109,11 +120,11 @@ export function assessCorpEconomyAssetPayback(params: {
   const count = (payouts: readonly number[]) =>
     payouts.reduce((sum, executions) => sum + executions, 0);
   const projectedPayoutsByTurn =
-    params.cadence === "finite_pool"
+    params.cadence !== "automatic_start_of_turn"
       ? payoutsByTurn(riskAdjustedHorizonTurns)
       : undefined;
   const unadjustedPayoutExecutions =
-    params.cadence === "finite_pool"
+    params.cadence !== "automatic_start_of_turn"
       ? count(payoutsByTurn(params.baselineHorizonTurns))
       : params.baselineHorizonTurns;
   const projectedPayoutExecutions = projectedPayoutsByTurn
@@ -150,7 +161,8 @@ export function assessCorpEconomyAssetPayback(params: {
     riskAdjustedHorizonTurns,
     projectedPayoutExecutions,
     ...(projectedPayoutsByTurn ? { projectedPayoutsByTurn } : {}),
-    ...(projectedPayoutsByTurn &&
+    ...(params.cadence === "finite_pool" &&
+    projectedPayoutsByTurn &&
     exhaustionTurn >= 0 &&
     projectedPayoutExecutions === maximumFinitePoolExecutions
       ? {

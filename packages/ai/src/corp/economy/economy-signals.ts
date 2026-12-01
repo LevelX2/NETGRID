@@ -39,6 +39,7 @@ import {
 import { visibleKnownCardType } from "../../runtime/visible-action-facts";
 import { type CorpPunishCampaignSignal } from "../punish/punish-types";
 import { corpEconomyPriorityClass } from "./economy-plan-module";
+import { corpRepeatableActionIncomeProfile } from "./repeatable-income-profile";
 
 import {
   type CorpEconomyImmediateOperationSignal,
@@ -444,6 +445,9 @@ export function corpEconomyDevelopmentCampaigns(
       return;
     }
     const hostedCreditProfile = corpHostedCreditBankProfile(card.definitionId);
+    const repeatableIncome = corpRepeatableActionIncomeProfile(
+      card.definitionId,
+    );
     const finitePoolCredits = hostedCreditProfile?.poolCredits ?? 0;
     const automaticStartOfTurnCredits = Math.max(
       0,
@@ -461,23 +465,35 @@ export function corpEconomyDevelopmentCampaigns(
         )
         .map((effect) => effect.amount!),
     );
-    if (finitePoolCredits <= 0 && automaticStartOfTurnCredits <= 0) return;
+    if (
+      finitePoolCredits <= 0 &&
+      automaticStartOfTurnCredits <= 0 &&
+      !repeatableIncome
+    )
+      return;
 
     const cadence =
       hostedCreditProfile?.payoutTiming === "start_of_corp_turn"
         ? ("automatic_start_of_turn" as const)
         : finitePoolCredits > 0
           ? ("finite_pool" as const)
-          : ("automatic_start_of_turn" as const);
+          : repeatableIncome
+            ? ("repeatable_action_income" as const)
+            : ("automatic_start_of_turn" as const);
     if (
       phase === "rez" &&
-      cadence === "finite_pool" &&
+      cadence !== "automatic_start_of_turn" &&
       input.playerView.timingPoint !== "corp_action.main" &&
       !startRezChoiceBinding
     ) {
       return;
     }
-    const baselineHorizonTurns = 3;
+    const baselineHorizonTurns =
+      cadence === "repeatable_action_income" &&
+      currentServerId !== undefined &&
+      reservedScoreServerIds.has(currentServerId)
+        ? 1
+        : 3;
     const expectedSemanticActionType =
       phase === "install"
         ? "install.card"
@@ -555,11 +571,15 @@ export function corpEconomyDevelopmentCampaigns(
         payoutCreditsPerExecution:
           cadence === "finite_pool"
             ? (hostedCreditProfile?.payoutCredits ?? 0)
-            : automaticStartOfTurnCredits,
+            : cadence === "repeatable_action_income"
+              ? repeatableIncome!.credits
+              : automaticStartOfTurnCredits,
         payoutActionCost:
           cadence === "finite_pool"
             ? (hostedCreditProfile?.payoutActionCost ?? 0)
-            : 0,
+            : cadence === "repeatable_action_income"
+              ? repeatableIncome!.actions
+              : 0,
         setupCreditCost,
         setupActionCost: quote
           ? quote.consumer.clickCost + quote.payoutClickCost
@@ -1069,6 +1089,28 @@ export function corpVisibleCardEconomyWithdrawals(
       Number.isSafeInteger(hostedCreditTakeAmount) &&
       hostedCreditTakeAmount > 0 &&
       hostedCreditTakeAmount === sourceCard?.counters?.bit;
+    const repeatableProfile =
+      corpRepeatableActionIncomeProfile(sourceDefinitionId);
+    const repeatablePayout =
+      repeatableProfile &&
+      sourceZone === "installed_root" &&
+      sourceCard?.rezzed === true &&
+      sourceCard.maintenance !== true &&
+      action?.type === "activated_card_ability" &&
+      action.payload?.effectKind === "gain_credits" &&
+      action.payload.cardImplementationCapabilityBindingKind ===
+        "card_spec_capability_key" &&
+      candidate.abilityBindingMethod === "canonical_capability_id" &&
+      action.payload.cardImplementationAbilityKey ===
+        repeatableProfile.capabilityKey &&
+      candidate.abilityKey === repeatableProfile.capabilityKey &&
+      action.payload.cardImplementationAbilityId === candidate.abilityId &&
+      action.payload.gainCreditsAmount === repeatableProfile.credits
+        ? {
+            payoutSource: "repeatable_action_income" as const,
+            expectedGrossCreditGain: repeatableProfile.credits,
+          }
+        : undefined;
     const sourceIsAdmitted =
       sourceZone === "score_area"
         ? sourceCard?.known === true &&
@@ -1082,7 +1124,8 @@ export function corpVisibleCardEconomyWithdrawals(
           hint.quality.strategyCovered === true &&
           hint.quality.needsHumanReview !== true &&
           sourceDefinitionId !== undefined &&
-          (exactCurrentAllHostedCreditPayout ||
+          (repeatablePayout !== undefined ||
+            exactCurrentAllHostedCreditPayout ||
             corpHostedCreditBankProfile(sourceDefinitionId) !== undefined ||
             corpCounterCashoutProfile(sourceDefinitionId) !== undefined);
     const hostedCreditPayout =
@@ -1147,7 +1190,8 @@ export function corpVisibleCardEconomyWithdrawals(
           "Project the current advancement-counter count and exact total payout on the Engine LegalAction before the Corp economy plan may assess this cashout.",
       });
     }
-    const admittedPayout = hostedCreditPayout ?? advancementCounterPayout;
+    const admittedPayout =
+      hostedCreditPayout ?? advancementCounterPayout ?? repeatablePayout;
     const expectedPayoutMode =
       hostedCreditTakeMode === "all" ? "all_available" : "fixed";
     if (

@@ -1423,6 +1423,18 @@ berücksichtigt denselben tatsächlich gewählten Preis. Der Payloadresolver
 ausdrücklich abgelehnt. Die erste begrenzte Bewertung verspricht weder die
 optimale ICE-/Fortkombination noch eine spätere Rezfinanzierung.
 
+Die gemeinsame sichtbare Zugriffspfadbewertung modelliert reine optionale
+Selbsttrash-Quellen für eine feste ICE-Stärkereduktion als endlichen Vorrat.
+Jede Quelle kann in genau einer Begegnung verbraucht oder für ein inneres ICE
+gehalten werden; der verbleibende Vorrat gehört zum Dominanzschlüssel der
+Pfadzustände. Die Reduktion endet an der Begegnungsgrenze. Aktuelle passive
+Stärkemodifikatoren bleiben in der Engine-Quote und werden nicht erneut addiert.
+Die Einzelsubroutinen-Unbezahlbarkeitsprüfung zählt denselben verfügbaren
+Vorrat als optimistische Runner-Ressource. Andere Kosten, Nebenfunktionen oder
+unmodellierte Zugriffseffekte bleiben unbekannt. Die native Regression
+`scored-install-faultline.native.test.ts` bindet die ursprüngliche
+Wertungs-Choice samt Executor und prüft Anwendung und Replay.
+
 Experimenteller Wartungsschutz wird als konditionale Vorbereitung im vorhandenen
 Defense-Portfolio bewertet. `maintenance-preparation.ts` bindet den aktuellen
 Zugriffsschutz aus `maintenance.accessProtection`. Ein reiner Reparaturvertrag
@@ -3657,6 +3669,26 @@ Defense-Suchbedarf, Scoring oder andere Defense-Maßnahmen.
 Wiederholte Nutzung ist zulässig, solange sie das Fundingziel real
 voranbringt. Nach erreichter Zielreserve muss das Modul dem finanzierten
 strategischen Plan die Ausführung überlassen.
+
+Unbedingtes installiertes Aktionseinkommen besitzt die eigene Cadence
+`repeatable_action_income`. Die mechanische Quelle verlangt genau eine
+Aktionszahlung und einen festen öffentlichen allgemeinen Creditgewinn ohne
+weitere Kosten oder Bedingungen. Economy bewertet den aktuellen Rez über
+höchstens drei Züge tatsächlich gequoteter flexibler Aktionen einschließlich
+Aktionskosten und Schutzrisiko. Bei einem für Score reservierten Fort zählt
+nur die aktuelle Auszahlungskapazität. Die Quelle hat keinen endlichen Pool
+und keine erfundene Erschöpfung. Ihr aktuell legaler Einkommensabruf wird
+separat als garantierte Konversion an dieselbe Capability gebunden; künftige
+Abrufe sind keine sofort verfügbare Liquidität. Vorrangrelais ist der native
+Referenzfall für tatsächlichen Rez und anschließende Nutzung.
+
+Unbedingter Creditgewinn zu Corp-Zugbeginn wird aus dem Lifecycle als
+automatisches Einkommen projiziert. Seine vorhandene Amortisationsgrenze
+bleibt bindend: Bei Leitungsbörse amortisieren drei Erträge von je einem
+Credit den Rezpreis vier nicht. Die korrekte Einkommenssemantik allein
+verlangt daher keinen Rez. Für spezielle Nodes und Upgrades ersetzt eine
+Installation oder ein Funktionshint keinen eigenen gequoteten
+Vorbereitungszweck beim zuständigen Economy-, Defense- oder Hand-Owner.
 
 Ein persistenter Fundingbedarf dedupliziert nach Parent-Planinstanz,
 Parent-Need, absolutem `targetCredits` und fachlicher Demand-Revision. Seine

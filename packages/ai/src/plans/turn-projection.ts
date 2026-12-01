@@ -8,6 +8,7 @@ import {
 } from "../actions/corp-hand-archive-facts";
 import { currentIncomeRepairQuote } from "../actions/maintenance-income-repair-facts";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
+import { currentContinuingPostPassDerezFacts } from "../actions/post-pass-derez-facts";
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
 import { currentMaintenanceRepairEffectFacts } from "../actions/maintenance-repair-effect-facts";
 import { currentRunnerEncounterIceStrengthFacts } from "../actions/runner-encounter-ice-strength-facts";
@@ -261,6 +262,17 @@ export function boundCurrentStepProjection(
     return undefined;
 
   const maintenanceRepair = currentMaintenanceRepairEffectFacts(input, action);
+  const postPassDerez = currentContinuingPostPassDerezFacts(input, action);
+  if (
+    postPassDerez &&
+    extras.length === 1 &&
+    extras[0] === "maintenanceSourceCardId" &&
+    quoted.clickCost === 0
+  )
+    return {
+      liquidCreditCost: postPassDerez.creditCost,
+      boundaryKind: "engine_continuation",
+    };
   if (
     maintenanceRepair &&
     (maintenanceRepair.sourceEntersMaintenance

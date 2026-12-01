@@ -1,4 +1,5 @@
 import { runnerPreEncounterInstallAssessment } from "./run-window-grip-install";
+import { continuingPostPassDerezAssessment } from "./run-window-post-pass-derez";
 import { isRemoteServerId } from "@netgrid/shared";
 import { runnerGeneralCreditsAfterCompletedPath } from "../../run-analysis/visible-run-credit-budget";
 import { paidBreakPrecedesHarmlessResolution } from "./run-window-harmless-resolution";
@@ -113,6 +114,7 @@ import {
   runnerFreeAgendaStealForCurrentAccess,
   runnerOptionalBonusRunDeclineAction,
   runnerPostPassDerezAndEndRunAction,
+  runnerPostPassDerezContinuingAction,
   runnerPostPassTrashAction,
   runnerRestrictedRunSequenceAction,
   runnerRunPaymentSupportAction,
@@ -898,6 +900,14 @@ function runnerRunWindowActionAssessment(
       successfulRunBeforeAccessEffect,
     );
   }
+  const continuingDerez = runnerPostPassDerezContinuingAction(input, candidate);
+  if (continuingDerez)
+    return continuingPostPassDerezAssessment(
+      input,
+      continuingDerez,
+      runOrigin,
+      runRiskReassessment,
+    );
   const postPassDerezAndEndRun = runnerPostPassDerezAndEndRunAction(
     input,
     candidate,
@@ -1665,6 +1675,8 @@ export function runnerExactRunWindowPhaseActionIds(
       .filter(
         (candidate) =>
           candidate.actionType === "continue_run" ||
+          runnerPostPassDerezContinuingAction(input, candidate, actionsById) !==
+            undefined ||
           runnerPostPassDerezAndEndRunAction(input, candidate, actionsById) !==
             undefined,
       )
