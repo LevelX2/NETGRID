@@ -925,6 +925,34 @@
       "sha256": "c7a03c25b8766a3ef3daedb95dea721deb792efb08cc87dca3c46c578142bd82",
       "promptFile": "mw-r16-phantom-transmitter-v1.prompt.txt",
       "brief": "Ein kleiner physischer Wegwerfsender erzeugt einen einzelnen blassen Signaltrug in einem verzweigten Netzgang. Der Suchfaden richtet sich auf das Phantom, der echte Runner bleibt auf einem anderen Weg. Gelöste Sicherung und auslaufender Puls zeigen den verbrauchten Eingriff in genau eine Verfolgung, keine Unsichtbarkeit oder fortdauernden Schutz."
+    },
+    {
+      "id": "mw-c22-security-zone-v1",
+      "cardId": "card:mw-c22",
+      "title": {
+        "de": "Sicherheitszone",
+        "en": "Security Zone"
+      },
+      "artifactHash": "92dd882b2d6df6383a6dbbc3d5377833c438d1bc26694c2c114b2238fdec84d7",
+      "status": "draft",
+      "file": "mw-c22-security-zone-v1.png",
+      "sha256": "e436814d6964b97ed01c07c2549cf077606df4c0a64f2c79646372f3c14b22d6",
+      "promptFile": "mw-c22-security-zone-v1.prompt.txt",
+      "brief": "Gestaffelte gepanzerte Trennwände mit verstärkter Verglasung und getrennten, geschlossenen Verriegelungspfosten sichern intakte Datenverarbeitung und eine Relaisanlage. Der abgewinkelte Zugangsweg und die räumlich überlappenden Sicherungsschichten zeigen dauerhaften örtlichen Schutz anderer Installationen. Sichtbarer Acryl-/Gouacheauftrag, helle abgenutzte Keramik, Indigo-/Petroltiefen und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Keine Wartungsabschaltung oder Reparaturhandlung. Neue Originalillustration für Sicherheitszone / Security Zone; an die aktuelle Kartenrevision gebunden. Unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-c31-shift-planner-v1",
+      "cardId": "card:mw-c31",
+      "title": {
+        "de": "Schichtplaner",
+        "en": "Shift Planner"
+      },
+      "artifactHash": "36677660e06cded30611ddfefd79f0ff4438345569f39ee30fc173593b27dd54",
+      "status": "draft",
+      "file": "mw-c31-shift-planner-v1.png",
+      "sha256": "162da615ea6d3feab502507361e195ecf084b2c97abb1e6ed04df7f19c6f539c",
+      "promptFile": "mw-c31-shift-planner-v1.prompt.txt",
+      "brief": "Eine Schichtkoordinatorin sortiert an einer intakten Keramik-Kupfer-Planungsstation die nächsten verdeckten Auftragskassetten und hebt den führenden Auftrag unmittelbar heraus. Die verbleibende Warteschlange bleibt erhalten; keine Entsorgung, Wartungsabschaltung oder Reparatur. Konzernforschung im Morgenlicht, sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Neue Originalillustration für die aktuelle Revision von Schichtplaner / Shift Planner. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
     }
   ]
 }
