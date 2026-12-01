@@ -369,7 +369,7 @@ function compareCatalogCards(left: CatalogCardSummary, right: CatalogCardSummary
     left.side.localeCompare(right.side) ||
     left.type.localeCompare(right.type) ||
     left.title.localeCompare(right.title) ||
-    (left.catalogCardId - right.catalogCardId)
+    left.catalogCardId - right.catalogCardId
   );
 }
 
@@ -377,6 +377,9 @@ function searchableText(card: CatalogCard): string {
   return normalizeSearch(
     [
       card.title,
+      ...Object.values(card.localizations ?? {}).flatMap(
+        ({ title, rulesText }) => [title, rulesText],
+      ),
       card.side,
       card.type,
       card.faction,
@@ -393,6 +396,7 @@ function normalizeSearch(value: string): string {
     .toLocaleLowerCase("de-DE")
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
+    .replaceAll("ß", "ss")
     .trim();
 }
 

@@ -54,6 +54,8 @@ import { DECK_TABLE_VIEW_SETTINGS_STORAGE_KEY } from "../../lib/storage-keys";
 import { readLocalStorage } from "../../lib/local-storage";
 import { formatCardTerm } from "../cards/card-text-lines";
 import { CardSetPicker } from "../cards/CardSetPicker";
+import { useCardDisplayTextResolver } from "../cards/card-display-settings";
+import { matchesCardTextSearch } from "../cards/card-display-text";
 import { DeckAgendaStatusBadge } from "./DeckAgendaStatusBadge";
 import type { StandardDeck } from "../account/account-deck-client";
 import {
@@ -292,6 +294,7 @@ export function DeckEditorPanel({
   const t = useTranslations("Decks.editor");
   const tableT = useTranslations("Decks.table");
   const catalogT = useTranslations("Catalog");
+  const displayText = useCardDisplayTextResolver();
   const [builderSearch, setBuilderSearch] = useState("");
   const [builderTypeFilters, setBuilderTypeFilters] =
     useState<CatalogTypeFilterState>({ ...ALL_CATALOG_TYPE_FILTERS });
@@ -383,6 +386,16 @@ export function DeckEditorPanel({
     () => new Map(playableCards.map((card) => [card.catalogCardId, card])),
     [playableCards],
   );
+  const cardSortLookup = useMemo(
+    () =>
+      new Map(
+        playableCards.map((card) => [
+          card.catalogCardId,
+          { ...card, title: displayText(card.catalogCardId, card.title).title },
+        ]),
+      ),
+    [displayText, playableCards],
+  );
   const agendaStatus = useMemo(
     () => deckAgendaStatusForEditor(selectedDeck, cardDetailsById, cardLookup),
     [cardDetailsById, cardLookup, selectedDeck],
@@ -390,9 +403,13 @@ export function DeckEditorPanel({
   const tableLayout = useMemo(
     () =>
       selectedDeck
-        ? normalizeDeckTableLayout(selectedDeck, cardLookup, cardDetailsById)
+        ? normalizeDeckTableLayout(
+            selectedDeck,
+            cardSortLookup,
+            cardDetailsById,
+          )
         : null,
-    [cardDetailsById, cardLookup, selectedDeck],
+    [cardDetailsById, cardSortLookup, selectedDeck],
   );
   const sourceFilteredPlayableCards = useMemo(
     () => filterCatalogCardsByProductSets(playableCards, builderSetAddons),
@@ -484,25 +501,37 @@ export function DeckEditorPanel({
         if (!catalogCardMatchesTypeFilters(card, builderTypeFilters))
           return false;
         if (!search) return true;
-        return [
+        const localized = displayText(
+          card.catalogCardId,
+          card.title,
+          card.text,
+        );
+        return matchesCardTextSearch(
+          search,
+          localized.title,
+          localized.rulesText,
           card.title,
           card.type,
           card.faction,
           ...card.subtypes,
           card.text,
-        ].some((value) => value.toLowerCase().includes(search));
+        );
       })
       .sort(
         (left, right) =>
           deckBuilderCardGroup(left).localeCompare(
             deckBuilderCardGroup(right),
-          ) || left.title.localeCompare(right.title),
+          ) ||
+          displayText(left.catalogCardId, left.title).title.localeCompare(
+            displayText(right.catalogCardId, right.title).title,
+          ),
       );
   }, [
     builderOnlyInDeck,
     builderSearch,
     builderTypeFilters,
     deckQuantities,
+    displayText,
     rarityFilteredPlayableCards,
   ]);
   const deckRows = useMemo(
@@ -514,11 +543,17 @@ export function DeckEditorPanel({
             deckBuilderCardGroup(left.card).localeCompare(
               deckBuilderCardGroup(right.card),
             ) ||
-            (left.card?.title ?? String(left.entry.cardId)).localeCompare(
-              right.card?.title ?? String(right.entry.cardId),
+            displayText(
+              left.entry.cardId,
+              left.card?.title ?? String(left.entry.cardId),
+            ).title.localeCompare(
+              displayText(
+                right.entry.cardId,
+                right.card?.title ?? String(right.entry.cardId),
+              ).title,
             ),
         ),
-    [cardLookup, selectedDeck?.cards],
+    [cardLookup, displayText, selectedDeck?.cards],
   );
   const deckTableNumericDetailsReady = useMemo(
     () =>
@@ -1006,7 +1041,7 @@ export function DeckEditorPanel({
               targetOrder,
             ),
           },
-          cardLookup,
+          cardSortLookup,
           cardDetailsById,
         );
       }),
@@ -1050,7 +1085,7 @@ export function DeckEditorPanel({
         if (pile.id !== targetPileId)
           return applyDeckTablePileSort(
             { ...pile, entries: reorderDeckTableEntries(entriesWithoutMoved) },
-            cardLookup,
+            cardSortLookup,
             cardDetailsById,
           );
         return applyDeckTablePileSort(
@@ -1062,7 +1097,7 @@ export function DeckEditorPanel({
               targetOrder,
             ),
           },
-          cardLookup,
+          cardSortLookup,
           cardDetailsById,
         );
       }),
@@ -1118,7 +1153,7 @@ export function DeckEditorPanel({
                   targetOrder,
                 ),
               },
-              cardLookup,
+              cardSortLookup,
               cardDetailsById,
             );
           }
@@ -1127,7 +1162,7 @@ export function DeckEditorPanel({
               ...pile,
               entries: reorderDeckTableEntries(entriesWithoutMoved),
             },
-            cardLookup,
+            cardSortLookup,
             cardDetailsById,
           );
         }
@@ -1141,7 +1176,7 @@ export function DeckEditorPanel({
                 targetOrder,
               ),
             },
-            cardLookup,
+            cardSortLookup,
             cardDetailsById,
           );
         }
@@ -1188,7 +1223,7 @@ export function DeckEditorPanel({
         }
         return applyDeckTablePileSort(
           { ...pile, entries },
-          cardLookup,
+          cardSortLookup,
           cardDetailsById,
         );
       }),
@@ -1219,7 +1254,7 @@ export function DeckEditorPanel({
                   ),
                 ),
               },
-              cardLookup,
+              cardSortLookup,
               cardDetailsById,
             )
           : pile,
@@ -1289,7 +1324,7 @@ export function DeckEditorPanel({
       piles: nextPiles.map((pile, order) =>
         applyDeckTablePileSort(
           { ...pile, order, entries: reorderDeckTableEntries(pile.entries) },
-          cardLookup,
+          cardSortLookup,
           cardDetailsById,
         ),
       ),
@@ -1307,7 +1342,7 @@ export function DeckEditorPanel({
         pile.id === pileId
           ? applyDeckTablePileSort(
               { ...pile, sortMode },
-              cardLookup,
+              cardSortLookup,
               cardDetailsById,
             )
           : pile,
@@ -1376,7 +1411,7 @@ export function DeckEditorPanel({
         distributeDeckTableByType(
           tableLayout,
           selectedDeck.side,
-          cardLookup,
+          cardSortLookup,
           cardDetailsById,
         ),
       );
@@ -1388,7 +1423,7 @@ export function DeckEditorPanel({
         distributeDeckTableByInstallCost(
           tableLayout,
           selectedDeck.side,
-          cardLookup,
+          cardSortLookup,
           cardDetailsById,
         ),
       );
@@ -1399,7 +1434,7 @@ export function DeckEditorPanel({
       piles: tableLayout.piles.map((pile) =>
         applyDeckTablePileSort(
           { ...pile, sortMode: mode },
-          cardLookup,
+          cardSortLookup,
           cardDetailsById,
         ),
       ),

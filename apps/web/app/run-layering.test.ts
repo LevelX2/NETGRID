@@ -347,7 +347,8 @@ describe("run window layering", () => {
     );
     expect(accessReviewModalSource).toContain("<DamageImpactMeter");
     expect(accessReviewModalSource).toContain('" hasDamageImpact"');
-    expect(accessReviewModalSource).toContain("reveal.card?.title");
+    expect(accessReviewModalSource).toContain("reveal.card?.known && reveal.card.title");
+    expect(accessReviewModalSource).toContain("sourceTitle: displayText(");
     expect(accessReviewModalSource).toContain("reveal.outcomeStatus");
   });
 

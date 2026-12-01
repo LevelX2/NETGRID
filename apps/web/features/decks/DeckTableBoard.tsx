@@ -39,6 +39,7 @@ import {
 } from "./deck-table-model";
 import { DeckCardThumb } from "./DeckCardThumb";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
+import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 import { cardMetricLine, formatCardTypeLine } from "../cards/card-text-lines";
 
 type CatalogCardSummary = {
@@ -425,6 +426,7 @@ function DeckTablePileView({
   const numericSortWaiting =
     deckTableSortRequiresDetails(pile.sortMode) && !numericDetailsReady;
   const sortStatusId = `deck-table-sort-status-${pile.id}`;
+  const displayText = useCardDisplayTextResolver();
   return (
     <section
       className="deckTablePile"
@@ -601,7 +603,12 @@ function DeckTablePileView({
                   <span className="deckTableMissingCard">{entry.cardId}</span>
                 )}
                 <span className="deckTableCardCaption">
-                  {card?.title ?? entry.cardId}
+                  {
+                    displayText(
+                      entry.cardId,
+                      card?.title ?? String(entry.cardId),
+                    ).title
+                  }
                 </span>
                 {numericSortValue !== null ? (
                   <span

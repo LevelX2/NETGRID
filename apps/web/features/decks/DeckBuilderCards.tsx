@@ -12,6 +12,7 @@ import {
 } from "../cards/card-text-lines";
 import { DeckCardThumb } from "./DeckCardThumb";
 import { DeckCardTooltipTrigger } from "./DeckCardTooltipTrigger";
+import { useCardDisplayText } from "../cards/card-display-settings";
 
 type DeckBuilderCard = {
   catalogCardId: CardDefinitionId;
@@ -49,6 +50,7 @@ export function DeckTableLibraryCard({
   stackIndex: number;
   onSelect(): void;
 }) {
+  const { title } = useCardDisplayText(card.catalogCardId, card.title, "");
   return (
     <DeckCardTooltipTrigger
       card={card}
@@ -89,7 +91,7 @@ export function DeckTableLibraryCard({
             ? { cost: detail.numeric.cost }
             : {})}
         />
-        <strong>{card.title}</strong>
+        <strong>{title}</strong>
         <span>{formatCardTypeLine(card)}</span>
         {quantity > 0 ? <b>x{quantity}</b> : null}
       </div>
@@ -115,6 +117,11 @@ export function DeckLibraryCard({
   onSelect(): void;
 }) {
   const t = useTranslations("Decks.cards");
+  const { title, rulesText } = useCardDisplayText(
+    card.catalogCardId,
+    card.title,
+    detail?.text ?? "",
+  );
   const metrics = cardMetricLine(detail);
   return (
     <DeckCardTooltipTrigger
@@ -140,14 +147,14 @@ export function DeckLibraryCard({
           : {})}
       />
       <div className="deckBuilderCardText">
-        <strong>{card.title}</strong>
+        <strong>{title}</strong>
         <span>{formatCardTypeLine(card)}</span>
         {metrics ? <small>{metrics}</small> : null}
-        {detail?.text ? <p>{detail.text}</p> : null}
+        {rulesText ? <p>{rulesText}</p> : null}
       </div>
       <div
         className="deckQuantityControls"
-        aria-label={t("quantity", { title: card.title })}
+        aria-label={t("quantity", { title })}
       >
         <button
           className="deckQtyButton"
@@ -157,7 +164,7 @@ export function DeckLibraryCard({
           }}
           disabled={quantity <= 0}
           type="button"
-          aria-label={t("remove", { title: card.title })}
+          aria-label={t("remove", { title })}
         >
           -
         </button>
@@ -169,7 +176,7 @@ export function DeckLibraryCard({
             onAdd();
           }}
           type="button"
-          aria-label={t("add", { title: card.title })}
+          aria-label={t("add", { title })}
         >
           +
         </button>
@@ -192,6 +199,11 @@ export function DeckBuilderPreview({
   onRemove(): void;
 }) {
   const t = useTranslations("Decks.cards");
+  const { title, rulesText } = useCardDisplayText(
+    card.catalogCardId,
+    card.title,
+    detail?.text ?? "",
+  );
   const metrics = cardMetricLine(detail);
   return (
     <section className="deckBuilderPreview" aria-label={t("preview")}>
@@ -213,10 +225,10 @@ export function DeckBuilderPreview({
       />
       <div className="deckBuilderPreviewText">
         <span>{deckBuilderCardGroup(card)}</span>
-        <strong>{card.title}</strong>
+        <strong>{title}</strong>
         <small>{formatCardTypeLine(card)}</small>
         {metrics ? <small>{metrics}</small> : null}
-        <p>{detail?.text ?? t("textLoading")}</p>
+        <p>{detail ? rulesText : t("textLoading")}</p>
       </div>
       <div className="deckQuantityControls preview">
         <button
@@ -224,7 +236,7 @@ export function DeckBuilderPreview({
           onClick={onRemove}
           disabled={quantity <= 0}
           type="button"
-          aria-label={t("remove", { title: card.title })}
+          aria-label={t("remove", { title })}
         >
           -
         </button>
@@ -233,7 +245,7 @@ export function DeckBuilderPreview({
           className="deckQtyButton"
           onClick={onAdd}
           type="button"
-          aria-label={t("add", { title: card.title })}
+          aria-label={t("add", { title })}
         >
           +
         </button>
@@ -262,6 +274,11 @@ export function DeckListCard({
   onSelect(): void;
 }) {
   const t = useTranslations("Decks.cards");
+  const { title } = useCardDisplayText(
+    card?.catalogCardId ?? cardId,
+    card?.title ?? String(cardId),
+    "",
+  );
   const metrics = cardMetricLine(detail);
   return (
     <DeckCardTooltipTrigger
@@ -287,7 +304,7 @@ export function DeckListCard({
           : {})}
       />
       <div className="deckBuilderCardText">
-        <strong>{card?.title ?? cardId}</strong>
+        <strong>{title}</strong>
         <span>{card ? formatCardTypeLine(card) : t("outsidePool")}</span>
         {metrics ? <small>{metrics}</small> : null}
       </div>
@@ -299,7 +316,7 @@ export function DeckListCard({
             onDecrement();
           }}
           type="button"
-          aria-label={t("decrease", { title: card?.title ?? cardId })}
+          aria-label={t("decrease", { title })}
         >
           -
         </button>
@@ -311,7 +328,7 @@ export function DeckListCard({
             onIncrement();
           }}
           type="button"
-          aria-label={t("increase", { title: card?.title ?? cardId })}
+          aria-label={t("increase", { title })}
         >
           +
         </button>
@@ -322,7 +339,7 @@ export function DeckListCard({
             onRemove();
           }}
           type="button"
-          aria-label={t("remove", { title: card?.title ?? cardId })}
+          aria-label={t("remove", { title })}
         >
           <Trash2 size={13} />
         </button>

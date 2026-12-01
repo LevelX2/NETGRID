@@ -1,0 +1,228 @@
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { describe, expect, it } from "vitest";
+
+import en from "../../messages/en.json";
+import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
+import { CatalogPanel } from "../catalog/CatalogPanel";
+import { allCatalogProductSets } from "../catalog/catalog-model";
+import type { CatalogCardDetail } from "../catalog/catalog-types";
+import {
+  DeckBuilderPreview,
+  DeckLibraryCard,
+  DeckListCard,
+  DeckTableLibraryCard,
+} from "../decks/DeckBuilderCards";
+import { DeckEditorPanel } from "../decks/DeckEditorPanel";
+import type { EditableDeck } from "../decks/deck-table-model";
+import type { CardLanguage } from "../settings/settings-model";
+import {
+  CardImagePreferenceContext,
+  CardTooltipSettingsContext,
+} from "./card-display-settings";
+
+const ignore = () => undefined;
+const card: CatalogCardDetail = {
+  catalogCardId: 650,
+  title: "Hot-Plug Bay",
+  text: "Your maximum hand size is increased by 1.",
+  localizations: {
+    de: {
+      title: "Wechselschacht",
+      rulesText: "Deine maximale Handgröße ist um 1 erhöht.",
+    },
+  },
+  side: "runner",
+  type: "hardware",
+  subtypes: [],
+  faction: "neutral",
+  setId: "maintenance-window",
+  setName: "Maintenance Window",
+  collectorNumber: "R-17",
+  numeric: { installCost: 2 },
+  engineCardId: 650,
+  statuses: {
+    imported: true,
+    validated: true,
+    catalog_ready: true,
+    implemented: true,
+    engine_supported: true,
+    playable: true,
+    human_playable: true,
+    ai_supported: true,
+    deck_legal: true,
+    format_legal: true,
+    blocked: false,
+  },
+  blockReasons: [],
+};
+
+const deck: EditableDeck = {
+  deckId: "language-test",
+  deckVersion: "1.0.0",
+  name: "My deck",
+  side: "runner",
+  identityCardId: 587,
+  cardPoolSnapshotId: "pool",
+  formatProfileId: "netgrid_private_local_v1",
+  cards: [{ cardId: 650, quantity: 3 }],
+  createdAt: "2026-12-01",
+  updatedAt: "2026-12-01",
+};
+
+function render(children: ReactNode, cardLanguage: CardLanguage) {
+  return renderToStaticMarkup(
+    <IntlProvider locale="en" messages={en} timeZone="UTC">
+      <CatalogCardPresentationsProvider value={{ 650: card }}>
+        <CardImagePreferenceContext.Provider
+          value={{ cardLanguage, showSetBadges: true }}
+        >
+          <CardTooltipSettingsContext.Provider
+            value={{ language: "en", mode: "enhanced", hoverOpenDelayMs: 1000 }}
+          >
+            {children}
+          </CardTooltipSettingsContext.Provider>
+        </CardImagePreferenceContext.Provider>
+      </CatalogCardPresentationsProvider>
+    </IntlProvider>,
+  );
+}
+
+describe.each(["de", "en", "fr"] as const)(
+  "%s card language across card lists",
+  (language) => {
+    const title = language === "de" ? "Wechselschacht" : "Hot-Plug Bay";
+    const rules =
+      language === "de" ? "Deine maximale Handgröße" : "Your maximum hand size";
+
+    it("localizes deck library cards, previews, deck rows and their quantity controls independently of UI and tooltips", () => {
+      const shared = { card, detail: card, quantity: 3, onSelect: ignore };
+      const markup = render(
+        <>
+          <DeckLibraryCard
+            {...shared}
+            selected={false}
+            onAdd={ignore}
+            onRemove={ignore}
+          />
+          <DeckBuilderPreview {...shared} onAdd={ignore} onRemove={ignore} />
+          <DeckListCard
+            {...shared}
+            cardId={650}
+            onIncrement={ignore}
+            onDecrement={ignore}
+            onRemove={ignore}
+          />
+          <DeckTableLibraryCard
+            {...shared}
+            overlapped={false}
+            selected={false}
+            stackIndex={1}
+          />
+        </>,
+        language,
+      );
+      expect(
+        markup.match(new RegExp(`<strong>${title}</strong>`, "g")),
+      ).toHaveLength(4);
+      expect(markup).toContain(rules);
+      expect(markup).toContain(`aria-label="Add ${title}"`);
+      if (language === "de") {
+        expect(markup).not.toContain("Hot-Plug Bay");
+        expect(markup).not.toContain("Your maximum hand size");
+      }
+    });
+
+    it("uses the same title and rules for the catalog list and detail", () => {
+      const markup = render(
+        <CatalogPanel
+          cards={[card]}
+          detail={card}
+          detailError={false}
+          filters={null}
+          resultStatus="ready"
+          search=""
+          side="all"
+          setAddons={allCatalogProductSets()}
+          setCounts={{}}
+          selectedId={650}
+          filtersOpen={false}
+          rarityCounts={{ all: 1, common: 0, uncommon: 0, rare: 0, vital: 0 }}
+          rarityFilter="all"
+          typeCounts={{ hardware: 1 }}
+          typeFilters={{
+            ice: true,
+            agenda: true,
+            icebreaker: true,
+            asset: true,
+            upgrade: true,
+            operation: true,
+            event: true,
+            hardware: true,
+            resource: true,
+            program: true,
+          }}
+          onSearch={ignore}
+          onSide={ignore}
+          onSetSelectionChange={ignore}
+          onSelect={ignore}
+          onFiltersOpen={ignore}
+          onRarity={ignore}
+          onTypeFilter={ignore}
+          onSelectAllTypes={ignore}
+          onClearTypeFilters={ignore}
+        />,
+        language,
+      );
+      expect(markup).toContain(`<strong>${title}</strong>`);
+      expect(markup).toContain(`<h3>${title}</h3>`);
+      expect(markup).toContain(rules);
+    });
+
+    it.each(["list", "table"] as const)(
+      "renders the %s editor without changing ID-based deck data",
+      (mode) => {
+        const originalDeck = structuredClone(deck);
+        const markup = render(
+          <DeckEditorPanel
+            mode={mode}
+            onModeChange={ignore}
+            localDecks={[deck]}
+            selectedDeck={deck}
+            selectedDeckDirty={false}
+            storagePath=""
+            validation={null}
+            validatedSnapshot={null}
+            playableCards={[card]}
+            cardDetailsById={{ 650: card }}
+            catalogStatus="ready"
+            importText=""
+            exportText=""
+            onCreateEmpty={ignore}
+            onSelectDeck={ignore}
+            onUpdateDeck={ignore}
+            onSave={ignore}
+            onUpdateQuantity={ignore}
+            onDuplicate={ignore}
+            onDelete={ignore}
+            onValidate={ignore}
+            onUseForMatch={ignore}
+            onExport={ignore}
+            onImportText={ignore}
+            onImport={ignore}
+          />,
+          language,
+        );
+        expect(markup).toContain(title);
+        if (mode === "table")
+          expect(markup).toContain(
+            `<span class="deckTableCardCaption">${title}</span>`,
+          );
+        expect(deck).toEqual(originalDeck);
+        expect(deck.cards).toEqual([{ cardId: 650, quantity: 3 }]);
+        expect(card.title).toBe("Hot-Plug Bay");
+      },
+    );
+  },
+);
