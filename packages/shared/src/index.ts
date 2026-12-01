@@ -2653,6 +2653,18 @@ export type GameState = {
   stateVersion: number;
   turnSerial?: number;
   seed: string;
+  /** First maintenance entry is tracked even before a reward agenda is scored. */
+  maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** Automatic scored-agenda gains; an ordinary replacement may suspend them. */
+  pendingMaintenanceEntryCreditRewards?: {
+    returnActiveSide?: Side;
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    suspendedChoice?: PendingChoice;
+  };
   randomCounter: number;
   randomDrawRecords: RandomDrawRecord[];
   aiTurnPlanRandomCounter?: number;

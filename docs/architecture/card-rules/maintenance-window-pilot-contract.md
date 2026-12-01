@@ -39,6 +39,38 @@ Aktualisierung aller drei Argus-Fassungen. Die Veröffentlichung erhält die
 übrigen Bildbindungen und weist zwischenzeitliche Manifeständerungen sichtbar ab.
 
 
+### Liquiditätsfreigabe
+
+Liquiditätsfreigabe / Liquidity Release (638, Printing
+`maintenance_window_mw-c02`) behält vier Entwicklungsmarker, zwei Agendapunkte
+und drei sofortige Credits beim Werten. Der Nutzerauftrag vom 01.12.2026 ergänzt:
+Das erste Mal in jedem Zug, wenn eine eigene Karte durch Überlastung in Wartung
+geht, erhält die Korp zwei Credits je bereits gewerteter Liquiditätsfreigabe.
+Die bisherige Studio-Bindung bleibt Illustrationsherkunft; die aktuelle CardSpec
+führt die erweiterte Mechanik und den deutschen/englischen Drucktext.
+
+`maintenanceEntryCreditReward` deklariert die automatische Wirkung getrennt
+vom Wertungsertrag. Der gemeinsame `payMaintenanceEntryCost`-Owner registriert
+die erste tatsächliche Abschaltung je Controller und `turnSerial`, auch ohne
+bereits gewertete Quelle. Korp- und Runnerzüge zählen getrennt. Mehrere Kopien
+zahlen jeweils; spätere Abschaltungen und Reparatur mit erneuter Abschaltung
+im selben Zug zahlen nicht erneut. Runnerkarten, gestohlene Agenden, Derez und
+Belastungsmarker ohne Wartung erzeugen keinen Korpbonus.
+
+Vor der nächsten angebotenen Aktion zahlt der normale Credit-Gain-Owner den
+gebundenen Gewinn. Creditverzichtsschulden und Investment Firm bleiben wirksam.
+Eine solche Umleitung hält die genaue laufende Choice und aktive Seite fest;
+danach quotiert deren Owner die Fortsetzung neu. So sind die Credits auch im
+anschließenden Argus-Trace verfügbar, ohne die gedruckte Trace-Grenze zu ändern.
+Replay und StateHash erfassen sowohl erste Abschaltung als auch offene Gewinne.
+
+Die KI erhält den Bonus über die normale Engineausführung. Defense besitzt
+weiterhin die Überlastungs-/Moduswahl; der Hintcompiler behandelt den bedingten
+Bonus nicht als garantierte Wertungs- oder Zugbeginnliquidität. Fokussierte
+Karten-, Engine- und native KI-Nachweise liegen unter
+`tests/maintenance-window/liquidity-release/`. Beide normalen Kartenbilder
+verwenden den aktuellen Drucktext und die vorhandene eigene Illustration.
+
 ### Kalibrierstation
 
 Kalibrierstation / Calibration Station verwendet Definition 672 und das Printing

@@ -5,7 +5,10 @@ import {
   rezCostReductionSourceDefinitionIdsFor,
 } from "../payment";
 import { startRunnerMemoryCheckpointChoice } from "../checkpoints/runner-memory-checkpoint";
-import { refreshCorpBidPaymentChoice } from "../trace/trace-orchestration";
+import {
+  refreshCorpBidPaymentChoice,
+  refreshCorpTraceBidChoice,
+} from "../trace/trace-orchestration";
 import {
   corpInstalledCardIds,
   corpRootAssetIdsInServer,
@@ -389,6 +392,13 @@ export function configureActionRuntimeBootstrap({
     actions: {
       applyAction: applyActionFromGame,
       afterPerformAction: (state, legalAction) => {
+        if (
+          state.trace?.status === "corp_bid" &&
+          state.pendingChoice?.kind === "bid_amount" &&
+          state.pendingChoice.side === "corp" &&
+          state.pendingChoice.source === `trace:${state.trace.traceId}`
+        )
+          refreshCorpTraceBidChoice(runtimePorts.traceOrchestrationHost(state));
         if (runtimePorts.clickCostForAction(legalAction) > 0)
           runtimePorts.consumeRestrictedExtraActionForAction(
             state,

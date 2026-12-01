@@ -14,6 +14,19 @@ Der Zustand wird vor der bereits gebundenen Wirkung bezahlt; weitere Kosten
 und die Wirkung bleiben Sache ihres ausführenden Owners. Wartung darf nicht
 noch einmal bezahlt werden. Bereits bezahlte Fortsetzungen laufen weiter.
 
+Die erste tatsächliche Abschaltung je Controller wird über
+`maintenanceEntryThisTurn` an die aktuelle `turnSerial` gebunden. Neue Spiele
+initialisieren diese Seriennummer mit null; jeder Seitenzug erhöht sie.
+Reparatur oder Zonenwechsel setzen das erste Ereignis eines Zuges nicht zurück.
+Eine erst später gewertete Agenda erhält dadurch keinen rückwirkenden Trigger.
+`maintenanceEntryCreditReward`-Quellen im Korp-Punktebereich erzeugen beim
+ersten eigenen Ereignis je eine gebundene automatische Gutschrift.
+`game/economy/maintenance-entry-credit-rewards.ts` löst sie vor der nächsten
+Action über den normalen Credit-Gain-Pfad auf. Investment Firm kann dabei
+eine bestehende Choice unterbrechen; Quelle, Restgewinne, aktive Seite und
+ursprüngliche Choice bleiben im deterministischen Zustand gebunden. Die
+Fortsetzung erhält aktuelle Optionsquotes beim zuständigen Choiceowner.
+
 Aktivierte Fähigkeiten verwenden denselben Zustandsowner über den generischen
 Preis `{ kind: enter_maintenance, amount: 1 }`. Das aktuelle Angebot bindet
 `maintenanceSourceCardId` an genau diese Quelle. Der Kostenowner prüft über

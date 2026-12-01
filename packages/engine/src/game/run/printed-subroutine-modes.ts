@@ -292,6 +292,23 @@ function openPaymentChoice(state: GameState, receipt: Receipt): void {
   };
   state.activeSide = "runner";
 }
+/** Restore the paid receipt after an automatic credit-replacement interrupt. */
+export function refreshPrintedSubroutinePaymentChoice(state: GameState): void {
+  const choice = state.pendingChoice;
+  const receipt = choice?.printedSubroutineResolution;
+  if (
+    choice?.source !== "printed_subroutine.payment" ||
+    receipt?.phase !== "payment"
+  )
+    throw Error("printed_mode_payment_refresh_binding_invalid");
+  receiptSource(state, receipt, false);
+  openPaymentChoice(state, receipt);
+  state.pendingChoice!.choiceId = choice.choiceId;
+  for (const option of state.pendingChoice!.options)
+    if (option.subroutineModeQuote)
+      option.subroutineModeQuote.choiceId = choice.choiceId;
+}
+
 export function resolvePrintedSubroutineChoice(
   host: PrintedSubroutineModeHost,
   action: LegalAction,

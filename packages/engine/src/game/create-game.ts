@@ -126,6 +126,7 @@ export function createGame(config: CreateGameConfig = {}): GameState {
     baseline: config.baseline ?? CURRENT_RULES_BASELINE,
     traceRulesProfile: config.traceRulesProfile ?? DEFAULT_TRACE_RULES_PROFILE,
     stateVersion: 0,
+    turnSerial: 0,
     seed,
     randomCounter: random.counter,
     randomDrawRecords: random.records,
