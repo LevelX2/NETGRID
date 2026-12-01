@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Cost to rez walls on this fort is reduced by [2]. All walls on this fort have +1 strength. Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+    localizations: {
+      de: {
+        title: "Stadtnetz Jerusalem",
+        rulesText:
+          "Die Rezkosten für Walls auf diesem Datenfort sind um 2 Credits reduziert. Alle Walls dort haben +1 Stärke.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
