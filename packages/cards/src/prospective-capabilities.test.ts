@@ -36,6 +36,7 @@ const EXPECTED_FAMILIES = [
   "installAdditionalCosts",
   "installCapabilities",
   "installTargetBinding",
+  "rezTargetBinding",
   "leavePlayCleanup",
   "lifecycle",
   "maintenance",
@@ -137,7 +138,7 @@ function descriptorValue(entry: ProspectiveCapability, pathSuffix: string) {
 }
 
 describe("compileProspectiveCapabilities", () => {
-  it("locks the exhaustive 50-family CS01 classification", () => {
+  it("locks the exhaustive 51-family CS01 classification", () => {
     expect(Object.keys(PROSPECTIVE_CLASS_BY_FAMILY).sort()).toEqual(
       [...EXPECTED_FAMILIES].sort(),
     );
@@ -150,7 +151,7 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
       ),
-    ).toHaveLength(33);
+    ).toHaveLength(34);
     expect(PROSPECTIVE_CLASS_BY_FAMILY.regionBaseline).toBe("unknown");
   });
 

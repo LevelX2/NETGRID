@@ -10,66 +10,85 @@ import {
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { fixture, act, offered, select } from "./fixture";
 
-it("resolves each mandatory setting before continuing Data Fort Reclamation's ordered optional rezzes", () => {
-  let { s } = fixture();
-  const agenda = moveCorpCardToHq(s, 409);
-  s = act(
-    s,
-    offered(
+it.each([false, true])(
+  "calibrates every accepted Data Fort Reclamation rez in order (first rez: %s)",
+  (firstRez) => {
+    let { s } = fixture();
+    const agenda = moveCorpCardToHq(s, 409);
+    s = act(
       s,
-      (a) =>
-        a.type === "install_card" &&
-        a.source === agenda &&
-        a.payload?.serverId === "new_remote",
-    ),
-  );
-  s.cardInstances[agenda]!.advancementCounters = 4;
-  const ids = s.corp.hq
-    .filter((id) => s.cardInstances[id]!.definitionId === 672)
-    .slice(0, 2);
-  s = act(
-    s,
-    offered(s, (a) => a.type === "score_agenda" && a.source === agenda),
-  );
-  const before = structuredClone(s);
-  s = act(
-    s,
-    offered(s, (a) => a.type === "resolve_choice"),
-    {
-      choiceId: s.pendingChoice!.choiceId,
-      selectedOptionIds: ids.map((id) => "card_" + id),
-    },
-  );
-  expect(s.pendingChoice?.source).toBe("corp.install_ice_subtype");
-  s = select(s, "wall");
-  expect(s.pendingChoice?.source).toContain(
-    "hq_cards_into_new_remote_then_rez.rez:",
-  );
-  s = act(
-    s,
-    offered(s, (a) => a.type === "resolve_choice"),
-    { choiceId: s.pendingChoice!.choiceId, selectedOptionIds: [] },
-  );
-  expect(s.pendingChoice?.sourceCardInstanceId).toBe(ids[1]);
-  s = select(s, "sentry");
-  s = act(
-    s,
-    offered(s, (a) => a.type === "resolve_choice"),
-    {
-      choiceId: s.pendingChoice!.choiceId,
-      selectedOptionIds: ["card_" + ids[1]],
-    },
-  );
-  expect(s.pendingChoice).toBeUndefined();
-  expect(s.cardInstances[ids[0]!]!.selectedSubtype).toBe("wall");
-  expect(s.cardInstances[ids[1]!]!.selectedSubtype).toBe("sentry");
-  expect(s.cardInstances[ids[1]!]!.rezzed).toBe(true);
-  const replay = replayEvents(before, s.eventLog.slice(before.eventLog.length));
-  expect(replay.ok).toBe(true);
-  if (replay.ok) expect(hashState(replay.state)).toBe(hashState(s));
-});
+      offered(
+        s,
+        (a) =>
+          a.type === "install_card" &&
+          a.source === agenda &&
+          a.payload?.serverId === "new_remote",
+      ),
+    );
+    s.cardInstances[agenda]!.advancementCounters = 4;
+    const ids = s.corp.hq
+      .filter((id) => s.cardInstances[id]!.definitionId === 672)
+      .slice(0, 2);
+    s = act(
+      s,
+      offered(s, (a) => a.type === "score_agenda" && a.source === agenda),
+    );
+    const before = structuredClone(s);
+    s = act(
+      s,
+      offered(s, (a) => a.type === "resolve_choice"),
+      {
+        choiceId: s.pendingChoice!.choiceId,
+        selectedOptionIds: ids.map((id) => "card_" + id),
+      },
+    );
+    expect(s.pendingChoice?.source).toContain(
+      "hq_cards_into_new_remote_then_rez.rez:",
+    );
+    s = act(
+      s,
+      offered(s, (a) => a.type === "resolve_choice"),
+      {
+        choiceId: s.pendingChoice!.choiceId,
+        selectedOptionIds: firstRez ? ["card_" + ids[0]] : [],
+      },
+    );
+    if (firstRez) {
+      expect(s.pendingChoice?.source).toBe("corp.rez_ice_subtype");
+      s = select(s, "wall");
+    }
+    expect(s.cardInstances[ids[0]!]!.selectedSubtype).toBe(
+      firstRez ? "wall" : undefined,
+    );
+    expect(s.pendingChoice?.source).toContain(
+      "hq_cards_into_new_remote_then_rez.rez:",
+    );
+    s = act(
+      s,
+      offered(s, (a) => a.type === "resolve_choice"),
+      {
+        choiceId: s.pendingChoice!.choiceId,
+        selectedOptionIds: ["card_" + ids[1]],
+      },
+    );
+    expect(s.pendingChoice?.source).toBe("corp.rez_ice_subtype");
+    s = select(s, "sentry");
+    expect(s.pendingChoice).toBeUndefined();
+    expect(s.cardInstances[ids[0]!]!.selectedSubtype).toBe(
+      firstRez ? "wall" : undefined,
+    );
+    expect(s.cardInstances[ids[1]!]!.selectedSubtype).toBe("sentry");
+    expect(s.cardInstances[ids[1]!]!.rezzed).toBe(true);
+    const replay = replayEvents(
+      before,
+      s.eventLog.slice(before.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    if (replay.ok) expect(hashState(replay.state)).toBe(hashState(s));
+  },
+);
 
-it("chooses again on a public Archives installation before the existing normal-rez offer", () => {
+it("offers no type choice on Archives installation and chooses when its normal rez is accepted", () => {
   let { s } = fixture();
   const agenda = moveCorpCardToHq(s, 646);
   s = act(
@@ -97,7 +116,6 @@ it("chooses again on a public Archives installation before the existing normal-r
     faceup: true,
     rezzed: false,
     selectedSubtype: "sentry",
-    selectedSubtypeRevealed: true,
   });
   const before = structuredClone(s);
   s = act(
@@ -110,15 +128,14 @@ it("chooses again on a public Archives installation before the existing normal-r
         a.payload?.serverId === "hq",
     ),
   );
-  expect(s.pendingChoice?.source).toBe("corp.install_ice_subtype");
-  expect(getPlayerView(s, "runner").pendingChoice).toBeUndefined();
-  s = select(s, "code_gate");
   expect(s.pendingChoice?.source).toBe("corp.archives_root_install_rez");
   const runnerCard = getPlayerView(s, "runner").servers.find(
     (x) => x.id === "hq",
   )!.root[0]!;
   expect(runnerCard).not.toHaveProperty("selectedSubtype");
   s = select(s, "rez");
+  expect(s.pendingChoice?.source).toBe("corp.rez_ice_subtype");
+  s = select(s, "code_gate");
   expect(s.cardInstances[target]!.rezzed).toBe(true);
   expect(
     getPlayerView(s, "runner").servers.find((x) => x.id === "hq")!.root[0]!

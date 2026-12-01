@@ -14,7 +14,7 @@ export function corpGenericDefensePriorityClass(
           signal.phase === "repair_ice_counters" ||
           signal.phase === "fund_rez_reserve" ||
           signal.phase === "resolve_install_targets" ||
-          signal.phase === "resolve_install_subtype" ||
+          signal.phase === "resolve_rez_subtype" ||
           signal.phase === "resolve_archives_root_rez" ||
           signal.phase === "resolve_run_redirect" ||
           signal.phase === "resolve_rez_or_trash" ||

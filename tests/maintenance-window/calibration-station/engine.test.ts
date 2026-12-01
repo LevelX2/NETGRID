@@ -8,7 +8,7 @@ import {
 } from "../../../packages/engine/src/index";
 import { CARD_DEFINITIONS } from "../../../packages/engine/src/card-definitions";
 import { quoteCorpRezCost } from "../../../packages/engine/src/game/payment/corp-rez-cost";
-import { requireCorpInstallSubtype } from "../../../packages/engine/src/game/install/corp-install-subtype";
+import { requireCorpRezSubtype } from "../../../packages/engine/src/game/rez/corp-rez-subtype";
 import { derezInstalledCorpIce } from "../../../packages/engine/src/mechanics/corp-ice-derez";
 import {
   moveCorpCardToHq,
@@ -31,53 +31,68 @@ function replay(before: GameState, after: GameState) {
 
 describe("Calibration Station", () => {
   it.each(["wall", "sentry", "code_gate"])(
-    "binds exactly one private %s at installation, rejects bad selections and reveals only on rez",
+    "chooses %s publicly on rez, never on installation, and rejects invalid or stale selections",
     (subtype) => {
       const f = fixture(),
         before = structuredClone(f.s);
       const installed = install(f.s);
       let s = installed.s;
+      expect(s.pendingChoice).toBeUndefined();
+      expect(
+        s.cardInstances[installed.source]!.selectedSubtype,
+      ).toBeUndefined();
+      expect(
+        getPlayerView(s, "runner").servers.find((x) => x.id === "hq")!.root[0],
+      ).not.toHaveProperty("definitionId");
+      s = rez(s, installed.source);
       expect(s.pendingChoice?.options.map((o) => o.id)).toEqual([
         "wall",
         "sentry",
         "code_gate",
       ]);
       expect(getPlayerView(s, "runner").pendingChoice).toBeUndefined();
-      const a = offered(s, (a) => a.type === "resolve_choice"),
+      expect(s.corp.credits).toBe(98);
+      const action = offered(s, (a) => a.type === "resolve_choice"),
         hash = hashState(s);
       for (const ids of [[], ["barrier"], ["wall", "sentry"]]) {
-        const bad = applyAction(s, {
-          matchId: s.matchId,
-          side: "corp",
-          actionId: a.actionId,
-          clientKnownStateVersion: s.stateVersion,
-          selectedChoices: {
-            choiceId: s.pendingChoice!.choiceId,
-            selectedOptionIds: ids,
-          },
-        });
-        expect(bad.ok).toBe(false);
+        expect(
+          applyAction(s, {
+            matchId: s.matchId,
+            side: "corp",
+            actionId: action.actionId,
+            clientKnownStateVersion: s.stateVersion,
+            selectedChoices: {
+              choiceId: s.pendingChoice!.choiceId,
+              selectedOptionIds: ids,
+            },
+          }).ok,
+        ).toBe(false);
         expect(hashState(s)).toBe(hash);
       }
+      expect(
+        applyAction(s, {
+          matchId: s.matchId,
+          side: "runner",
+          actionId: action.actionId,
+          clientKnownStateVersion: s.stateVersion,
+        }).ok,
+      ).toBe(false);
+      expect(
+        applyAction(s, {
+          matchId: s.matchId,
+          side: "corp",
+          actionId: action.actionId,
+          clientKnownStateVersion: s.stateVersion - 1,
+        }).ok,
+      ).toBe(false);
       s = select(s, subtype);
-      const runner = getPlayerView(s, "runner"),
-        own = getPlayerView(s, "corp");
-      expect(
-        own.servers.find((s) => s.id === "hq")!.root[0]!.selectedSubtype,
-      ).toBe(subtype);
-      expect(
-        runner.servers.find((s) => s.id === "hq")!.root[0],
-      ).not.toHaveProperty("selectedSubtype");
-      expect(JSON.stringify(runner.publicEvents.slice(-2))).not.toMatch(
-        /Calibration|Kalibrier|corp_install_subtype|selectedSubtype/,
-      );
-      s = rez(s, installed.source);
-      expect(
-        getPlayerView(s, "runner").servers.find((s) => s.id === "hq")!.root[0]!
-          .selectedSubtype,
-      ).toBe(subtype);
+      expect(s.pendingChoice).toBeUndefined();
+      for (const side of ["corp", "runner"] as const)
+        expect(
+          getPlayerView(s, side).servers.find((x) => x.id === "hq")!.root[0]!
+            .selectedSubtype,
+        ).toBe(subtype);
       expect(s.eventLog.at(-1)!.publicPayload.selectedSubtype).toBe(subtype);
-      expect(s.corp.credits).toBe(98);
       replay(before, s);
     },
   );
@@ -88,7 +103,7 @@ describe("Calibration Station", () => {
     const sources: string[] = [];
     for (const subtype of ["wall", "sentry", "wall"]) {
       const i = install(s);
-      s = rez(select(i.s, subtype), i.source);
+      s = select(rez(i.s, i.source), subtype);
       sources.push(i.source);
     }
     expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(2);
@@ -123,7 +138,7 @@ describe("Calibration Station", () => {
     expect(quoteCorpRezCost(s, f.target).finalCredits).toBe(6);
     expect(s.corp.credits).toBe(credits);
     delete off.selectedSubtype;
-    expect(() => requireCorpInstallSubtype(s, sources[0]!)).toThrow(
+    expect(() => requireCorpRezSubtype(s, sources[0]!)).toThrow(
       /binding_missing_or_invalid/,
     );
     expect(() => quoteCorpRezCost(s, f.low)).toThrow(
@@ -131,16 +146,19 @@ describe("Calibration Station", () => {
     );
   });
 
-  it("keeps the setting through derez, repair state and movement; chooses again on actual reinstallation", () => {
+  it("chooses afresh on every re-rez; repair and movement retain the active setting", () => {
     let { s } = fixture();
     const i = install(s);
-    s = rez(select(i.s, "wall"), i.source);
-    const card = s.cardInstances[i.source]!;
-    card.rezzed = false;
-    card.faceup = false;
+    s = select(rez(i.s, i.source), "wall");
+    s.cardInstances[i.source]!.rezzed = false;
+    s.cardInstances[i.source]!.faceup = false;
+    const before = structuredClone(s);
     s = rez(s, i.source);
-    expect(s.pendingChoice).toBeUndefined();
-    expect(s.cardInstances[i.source]!.selectedSubtype).toBe("wall");
+    expect(s.pendingChoice?.source).toBe("corp.rez_ice_subtype");
+    expect(s.cardInstances[i.source]!.selectedSubtype).toBeUndefined();
+    s = select(s, "sentry");
+    expect(s.cardInstances[i.source]!.selectedSubtype).toBe("sentry");
+    replay(before, s);
     s.cardInstances[i.source]!.maintenance = true;
     delete s.cardInstances[i.source]!.maintenance;
     const c = s.cardInstances[i.source]!;
@@ -149,7 +167,7 @@ describe("Calibration Station", () => {
     hq.root = hq.root.filter((id) => id !== i.source);
     rd.root.push(i.source);
     c.zone = { side: "corp", zone: "serverRoot", serverId: "rd" };
-    expect(requireCorpInstallSubtype(s, i.source)).toBe("wall");
+    expect(requireCorpRezSubtype(s, i.source)).toBe("sentry");
     removeEverywhere(s, i.source);
     s.corp.hq.push(i.source);
     c.zone = { side: "corp", zone: "hq" };
@@ -165,18 +183,16 @@ describe("Calibration Station", () => {
           a.payload?.serverId === "hq",
       ),
     );
+    expect(s.pendingChoice).toBeUndefined();
     expect(s.cardInstances[i.source]!.selectedSubtype).toBeUndefined();
-    s = select(s, "code_gate");
-    expect(s.cardInstances[i.source]!.selectedSubtype).toBe("code_gate");
-    expect(
-      getPlayerView(s, "runner").servers.find((s) => s.id === "hq")!.root[0],
-    ).not.toHaveProperty("selectedSubtype");
+    s = select(rez(s, i.source), "code_gate");
+    expect(requireCorpRezSubtype(s, i.source)).toBe("code_gate");
   });
 
   it("uses the same cost owner for Work Order, repeated actual rezzes and Olivia's discount order", () => {
     const f = fixture();
     const i = install(f.s);
-    let s = rez(select(i.s, "wall"), i.source);
+    let s = select(rez(i.s, i.source), "wall");
     const before = structuredClone(s),
       work = moveCorpCardToHq(s, 649);
     s = act(
@@ -218,7 +234,7 @@ describe("Calibration Station", () => {
     (subtype) => {
       const f = fixture(),
         i = install(f.s);
-      let s = rez(select(i.s, subtype), i.source);
+      let s = select(rez(i.s, i.source), subtype);
       // Keep exactly this ICE on the fort for the real approach window.
       for (const id of [...s.corp.servers.find((x) => x.id === "hq")!.ice]) {
         if (id === f.target) continue;
@@ -255,7 +271,50 @@ describe("Calibration Station", () => {
     },
   );
 
-  it("keeps the approved identity, values, printing and exact Studio provenance", () => {
+  it("resolves the rez setting before resuming the real run approach window", () => {
+    const f = fixture(),
+      i = install(f.s);
+    let s = i.s;
+    for (const id of [...s.corp.servers.find((x) => x.id === "hq")!.ice]) {
+      if (id === f.target) continue;
+      removeEverywhere(s, id);
+      s.corp.archives.push(id);
+      s.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+    }
+    while (s.corp.hq.length > 5) {
+      const id = s.corp.hq.pop()!;
+      s.corp.rd.push(id);
+      s.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+    }
+    s = toRunnerTurnFromCorpMain(s);
+    s = act(
+      s,
+      getLegalActions(s, "runner").find(
+        (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+      )!,
+    );
+    const before = structuredClone(s);
+    s = rez(s, i.source);
+    expect(s.pendingChoice?.continuation).toMatchObject({
+      family: "corp_rez_subtype",
+      after: "run_root_rez",
+    });
+    s = select(s, "wall");
+    expect(s.pendingChoice).toBeUndefined();
+    expect(s.run?.approachedIceId).toBe(f.target);
+    expect(
+      offered(
+        s,
+        (a) =>
+          a.type === "rez_ice" &&
+          a.source === f.target &&
+          a.payload?.selectedSubtypesAfterRez !== "code_gate",
+      ).costs[0]!.credits,
+    ).toBe(4);
+    replay(before, s);
+  });
+
+  it("keeps identity, values, printing and Studio provenance with the current rez ruling", () => {
     const spec = authoredCardSpecByDefinitionId(672)!;
     expect(spec.identity.title).toBe("Calibration Station");
     expect(spec.text.localizations?.de?.title).toBe("Kalibrierstation");
@@ -265,6 +324,10 @@ describe("Calibration Station", () => {
     });
     expect(spec.engine.unique).toBeUndefined();
     expect(spec.engine.abilities).toBeUndefined();
+    expect(spec.engine.installTargetBinding).toBeUndefined();
+    expect(spec.engine.rezTargetBinding?.kind).toBe(
+      "choose_ice_subtype_on_rez",
+    );
     expect(spec.printings[0]).toMatchObject({
       printingId: "maintenance_window_mw-c24",
       rarity: "rare",

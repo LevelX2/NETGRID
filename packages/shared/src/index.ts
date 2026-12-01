@@ -1349,14 +1349,11 @@ export type ChoiceRequest = {
 
 export type ChoiceContinuation =
   | {
-      family: "corp_install_subtype";
+      family: "corp_rez_subtype";
+      sourceCardInstanceId: CardInstanceId;
       originActionId: string;
       createdAtStateVersion: number;
-      after: "complete" | "hq_install_rez";
-      archivesRez?: Extract<
-        ChoiceContinuation,
-        { family: "corp_archives_root_install_rez" }
-      >;
+      after: "complete" | "hq_install_rez" | "run_root_rez";
     }
   | {
       family: "corp_ice_rez_payment";
@@ -1689,7 +1686,6 @@ export type CardInstance = {
   selectedServerId?: Exclude<ServerId, "new_remote">;
   selectedCardId?: CardInstanceId;
   selectedSubtype?: string;
-  selectedSubtypeRevealed?: true;
   installedAsRunnerProgram?: {
     memoryCost: number;
     scoreAsAgendaAction?: true;

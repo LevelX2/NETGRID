@@ -5,7 +5,7 @@ export function applyPublicCardAbilityContext(
   context: Record<string, unknown>,
 ): void {
   if (
-    legalAction.payload?.revealedInstallSubtype === true &&
+    legalAction.payload?.rezSubtypeChosen === true &&
     typeof legalAction.payload.selectedSubtype === "string" &&
     typeof legalAction.payload.selectedSubtypeCardInstanceId === "string"
   ) {

@@ -808,5 +808,6 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [687, "successful_run_passed_ice_add_corp_virus"],
   [624, "remove_local_ice_strain"],
   [652, "move_rezzed_other_fort_ice_at_run_start"],
-  [672, "choose_install_ice_subtype"],
+  null,
+  [672, "choose_rez_ice_subtype"],
 ];

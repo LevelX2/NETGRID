@@ -1,4 +1,3 @@
-import { startCorpInstallSubtypeChoice } from "../install/corp-install-subtype";
 import { isPaidRunnerProgramSwapInstall } from "../install/runner-program-swap-state";
 import { runnerInstallCreditCost } from "../payment/runner-install-cost";
 import {
@@ -280,6 +279,7 @@ export function createCardLifecycleRuntimeHosts(
       },
       lifecycle: {
         executeOnInstall: (legalAction, definition, cardId) => {
+          if (cardImplementationForDefinitionId(definition.id)?.rezTargetBinding) delete state.cardInstances[cardId]!.selectedSubtype;
           executeCardImplementationLifecycleEffects(
             deps.cardImplementationRuntimeDeps,
             state,
@@ -288,7 +288,6 @@ export function createCardLifecycleRuntimeHosts(
             cardId,
             "on_install",
           );
-          startCorpInstallSubtypeChoice(state, cardId, legalAction);
         },
       },
     };

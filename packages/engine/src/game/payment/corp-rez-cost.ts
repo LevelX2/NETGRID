@@ -1,4 +1,4 @@
-import { requireCorpInstallSubtype } from "../install/corp-install-subtype";
+import { requireCorpRezSubtype } from "../rez/corp-rez-subtype";
 import { effectiveSubtypesForCard } from "../../ability-engine/card-implementation-modifiers";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import {
@@ -1125,10 +1125,14 @@ function corpRezCostModifierAppliesToIce(
   )
     return false;
   if (modifier.appliesTo.selectedSubtypeAsSource) {
-    const selectedSubtype = requireCorpInstallSubtype(
-      state,
-      sourceCardInstanceId,
-    );
+    // The modifier activates only after its mandatory on-rez choice resolves.
+    if (
+      state.pendingChoice?.source === "corp.rez_ice_subtype" &&
+      state.pendingChoice.sourceCardInstanceId === sourceCardInstanceId &&
+      state.pendingChoice.continuation?.family === "corp_rez_subtype"
+    )
+      return false;
+    const selectedSubtype = requireCorpRezSubtype(state, sourceCardInstanceId);
     if (
       !(
         selectedIceSubtypes ??

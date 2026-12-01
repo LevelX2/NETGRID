@@ -38,6 +38,7 @@ export type CardSpecCardImplementation = {
   | "installAdditionalCosts"
   | "installCapabilities"
   | "installTargetBinding"
+  | "rezTargetBinding"
   | "leavePlayCleanup"
   | "lifecycle"
   | "maintenance"
@@ -201,6 +202,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "installAdditionalCosts",
   "installCapabilities",
   "installTargetBinding",
+  "rezTargetBinding",
   "leavePlayCleanup",
   "lifecycle",
   "maintenance",

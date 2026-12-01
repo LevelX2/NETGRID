@@ -4193,7 +4193,7 @@ function resolveEngineWindow(
       "corp.archives_root_install_rez" ||
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
     context.input.playerView.pendingChoice?.source ===
-      "corp.install_ice_subtype"
+      "corp.rez_ice_subtype"
   ) {
     return undefined;
   }

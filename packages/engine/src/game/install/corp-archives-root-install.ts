@@ -215,13 +215,7 @@ export function installCorpRootFromFaceupArchives(
       targetServerId: target.zone.serverId,
       createdAtStateVersion: host.state.stateVersion + 1,
     };
-    if (
-      host.state.pendingChoice?.continuation?.family === "corp_install_subtype"
-    ) {
-      host.state.pendingChoice.continuation.archivesRez = continuation;
-    } else {
-      openCorpArchivesRootRezChoice(host.state, continuation);
-    }
+    openCorpArchivesRootRezChoice(host.state, continuation);
   }
   return {
     publicPayload: {
@@ -241,23 +235,13 @@ export function archivesRootRezOriginMatches(
     { family: "corp_archives_root_install_rez" }
   >,
 ): boolean {
-  const installation =
-    action.type === "resolve_choice" &&
-    action.payload?.hiddenZoneAction === "private_choice" &&
-    action.payload.choiceId ===
-      `corp_install_subtype:${continuation.targetCardInstanceId}:${action.expiresAtStateVersion}`
-      ? (state.eventLog.at(-1)?.privatePayload?.corp?.legalAction as
-          | LegalAction
-          | undefined)
-      : action;
   return (
-    !!installation &&
-    installation.actionId === continuation.originActionId &&
-    installation.type === "activated_card_ability" &&
-    installation.side === "corp" &&
-    installation.source === continuation.sourceCardInstanceId &&
-    installation.payload?.targetCardId === continuation.targetCardInstanceId &&
-    installation.payload.cardImplementationAbilityKey ===
+    action.actionId === continuation.originActionId &&
+    action.type === "activated_card_ability" &&
+    action.side === "corp" &&
+    action.source === continuation.sourceCardInstanceId &&
+    action.payload?.targetCardId === continuation.targetCardInstanceId &&
+    action.payload.cardImplementationAbilityKey ===
       continuation.sourceCapabilityKey
   );
 }
@@ -445,6 +429,7 @@ export function resolveCorpArchivesRootRezChoice(
   delete state.pendingChoice;
   rezCard(host.rez, target.instanceId, true, rezAction, {
     runContinuation: "none",
+    originAction: action,
   });
   host.resolveRootRez(target.instanceId, rezAction);
   action.payload = {

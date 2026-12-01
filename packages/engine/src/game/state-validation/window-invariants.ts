@@ -209,15 +209,16 @@ export function validateChoiceContinuations(
       errors.push("Data Fort Reclamation sequence requires its remote server.");
     const currentCardId = sequence.selectedCardIds[sequence.nextCardIndex - 1];
     const sourceParts = state.pendingChoice?.source.split(":") ?? [];
-    const installSubtype =
-      state.pendingChoice?.source === "corp.install_ice_subtype" &&
-      state.pendingChoice.continuation?.family === "corp_install_subtype" &&
+    const rezSubtype =
+      state.pendingChoice?.source === "corp.rez_ice_subtype" &&
+      state.pendingChoice.continuation?.family === "corp_rez_subtype" &&
       state.pendingChoice.continuation.after === "hq_install_rez" &&
       state.pendingChoice.sourceCardInstanceId === currentCardId &&
       server?.root.includes(currentCardId!) &&
+      state.cardInstances[currentCardId!]?.rezzed === true &&
       state.cardInstances[currentCardId!]?.selectedSubtype === undefined;
     if (
-      !installSubtype &&
+      !rezSubtype &&
       (sourceParts[0] !==
         "card_implementation_primitive.score_install_hq_cards_into_new_remote_then_rez.rez" ||
         sourceParts[1] !== sequence.sourceAgendaId ||

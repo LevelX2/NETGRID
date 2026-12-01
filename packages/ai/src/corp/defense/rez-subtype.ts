@@ -8,7 +8,7 @@ import {
   unresolvedChoiceFailure,
 } from "../../runtime/plan-bound-choice-contract";
 
-const source = "corp.install_ice_subtype";
+const source = "corp.rez_ice_subtype";
 
 function facts(input: AiDecisionInput) {
   const choice = input.playerView.pendingChoice;
@@ -23,14 +23,16 @@ function facts(input: AiDecisionInput) {
   const binding =
     card?.definitionId === undefined
       ? undefined
-      : planningCardByDefinitionId(card.definitionId)?.engine
-          .installTargetBinding;
+      : planningCardByDefinitionId(card.definitionId)?.engine.rezTargetBinding;
   if (
     !action ||
     !server ||
     !card?.known ||
+    !card.rezzed ||
+    card.selectedSubtype !== undefined ||
+    choice.visibility !== "public" ||
     card.definitionId !== choice.sourceCardDefinitionId ||
-    binding?.kind !== "choose_ice_subtype_on_install" ||
+    binding?.kind !== "choose_ice_subtype_on_rez" ||
     !binding.choices?.length ||
     choice.kind !== "select_option" ||
     choice.minSelections !== 1 ||
@@ -45,13 +47,13 @@ function facts(input: AiDecisionInput) {
         !(binding.choices as readonly string[]).includes(o.id),
     )
   )
-    throw Error("corp_install_subtype_current_engine_binding_invalid");
+    throw Error("corp_rez_subtype_current_engine_binding_invalid");
   return { choice, action, server, card };
 }
 
 /** Mandatory calibration: prefer the installed local ICE population, then own known HQ.
  * This is a subtype allocation, not a future rez/cost or run-success claim. */
-export function corpInstallSubtypeChoiceSignal(
+export function corpRezSubtypeChoiceSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
 ): CorpGenericDefenseSignal | undefined {
@@ -64,11 +66,11 @@ export function corpInstallSubtypeChoiceSignal(
         c.semanticActionType === "choice.resolve",
     )
   )
-    throw Error("corp_install_subtype_current_semantic_action_missing");
+    throw Error("corp_rez_subtype_current_semantic_action_missing");
   const count = (subtype: string, cards: typeof f.server.ice) =>
     cards.filter((c) => {
       if (!c.known || !c.subtypes)
-        throw Error("corp_install_subtype_own_ice_facts_missing");
+        throw Error("corp_rez_subtype_own_ice_facts_missing");
       return c.type === "ice" && c.subtypes.includes(subtype);
     }).length;
   const selection = [...f.choice.options].sort(
@@ -86,16 +88,16 @@ export function corpInstallSubtypeChoiceSignal(
   )[0]!;
   return {
     kind: "generic",
-    defenseId: `install-subtype:${f.choice.choiceId}`,
+    defenseId: `rez-subtype:${f.choice.choiceId}`,
     serverId: f.server.id,
-    phase: "resolve_install_subtype",
+    phase: "resolve_rez_subtype",
     sourceDefinitionIds: [f.card.definitionId!],
     actionIds: [f.action.actionId],
     urgent: true,
     value: 1000,
-    evidenceCode: "corp_install_subtype_current_local_ice_population",
+    evidenceCode: "corp_rez_subtype_current_local_ice_population",
     choiceResolution: {
-      kind: "install_subtype",
+      kind: "rez_subtype",
       choiceId: f.choice.choiceId,
       choiceSource: source,
       sourceStateVersion: input.playerView.stateVersion,
@@ -106,7 +108,7 @@ export function corpInstallSubtypeChoiceSignal(
 }
 
 /** Payload-only: the selected Defense plan has already bound the actual option. */
-export function selectedDefenseInstallSubtype(
+export function selectedDefenseRezSubtype(
   input: AiDecisionInput,
   action: LegalAction,
   portfolio?: ResidentPlanPortfolio,
@@ -123,7 +125,7 @@ export function selectedDefenseInstallSubtype(
     | undefined;
   const signal = state?.signals?.find(
     (s) =>
-      s.phase === "resolve_install_subtype" &&
+      s.phase === "resolve_rez_subtype" &&
       s.actionIds?.length === 1 &&
       s.actionIds[0] === action.actionId,
   );
@@ -134,7 +136,7 @@ export function selectedDefenseInstallSubtype(
     state?.kind !== "defense" ||
     f.action.actionId !== action.actionId ||
     signal?.serverId !== f.server.id ||
-    r?.kind !== "install_subtype" ||
+    r?.kind !== "rez_subtype" ||
     r.choiceId !== f.choice.choiceId ||
     r.choiceSource !== f.choice.source ||
     r.sourceStateVersion !== input.playerView.stateVersion ||
@@ -148,7 +150,7 @@ export function selectedDefenseInstallSubtype(
     throw unresolvedChoiceFailure(
       input,
       action,
-      "Bind the installed subtype only from its selected Defense plan, step, route and current Engine option.",
+      "Bind the rez subtype only from its selected Defense plan, step, route and current Engine option.",
     );
   return [r.selectedOptionId];
 }

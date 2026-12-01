@@ -230,25 +230,28 @@ function choiceContinuation(
   state: GameState,
 ): NonNullable<GameState["pendingChoice"]>["continuation"] | undefined {
   const archives = choice.continuation;
-  if (choice.source === "corp.install_ice_subtype") {
+  if (choice.source === "corp.rez_ice_subtype") {
     const instance =
       choice.sourceCardInstanceId &&
       state.cardInstances[choice.sourceCardInstanceId];
     if (
-      archives?.family !== "corp_install_subtype" ||
+      archives?.family !== "corp_rez_subtype" ||
+      archives.sourceCardInstanceId !== choice.sourceCardInstanceId ||
       archives.originActionId !== legalAction.actionId ||
       archives.createdAtStateVersion !== choice.stateVersion ||
       choice.side !== "corp" ||
       choice.kind !== "select_option" ||
-      choice.visibility !== "hidden_info_barrier" ||
+      choice.visibility !== "public" ||
       !instance ||
       instance.definitionId !== choice.sourceCardDefinitionId ||
       instance.zone.side !== "corp" ||
       instance.zone.zone !== "serverRoot" ||
+      !instance.rezzed ||
+      !instance.faceup ||
       instance.selectedSubtype !== undefined ||
-      (archives.after !== "complete" && archives.after !== "hq_install_rez")
+      !["complete", "hq_install_rez", "run_root_rez"].includes(archives.after)
     )
-      throw Error("corp_install_subtype_continuation_invalid");
+      throw Error("corp_rez_subtype_continuation_invalid");
     return archives;
   }
   if (archives?.family === "corp_ice_rez_payment") {

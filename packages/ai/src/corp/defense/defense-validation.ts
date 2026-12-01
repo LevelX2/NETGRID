@@ -602,7 +602,7 @@ export function genericDefensePhase(
     value === "install_defense_support" ||
     value === "prepare_access_protection" ||
     value === "resolve_install_targets" ||
-    value === "resolve_install_subtype" ||
+    value === "resolve_rez_subtype" ||
     value === "resolve_archives_root_rez" ||
     value === "resolve_run_redirect" ||
     value === "resolve_rez_or_trash" ||
@@ -1436,7 +1436,7 @@ function validDefenseChoiceResolution(
         signal.actionIds.length === 1
       );
     }
-    case "resolve_install_subtype": {
+    case "resolve_rez_subtype": {
       const r = defenseRecord(resolution);
       return (
         !!r &&
@@ -1451,8 +1451,8 @@ function validDefenseChoiceResolution(
             "selectedOptionId",
           ]),
         ) &&
-        r.kind === "install_subtype" &&
-        r.choiceSource === "corp.install_ice_subtype" &&
+        r.kind === "rez_subtype" &&
+        r.choiceSource === "corp.rez_ice_subtype" &&
         [r.choiceId, r.sourceCardId, r.selectedOptionId].every(
           nonEmptyString,
         ) &&
