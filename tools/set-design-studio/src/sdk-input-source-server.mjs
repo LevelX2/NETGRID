@@ -29,13 +29,14 @@ const properties = {
     items: { anyOf: [{ type: "string" }, { type: "integer", minimum: 0 }] },
   },
   start: { type: "integer", minimum: 0 },
+  count: { type: "integer", minimum: 1, maximum: 100 },
 };
 const tools = INPUT_SOURCE_TOOLS.map((name) => ({
   name,
   description:
     name === "describe_input"
       ? "Zeigt den vollständigen paginierten Index eines Abschnitts des gebundenen aktuellen oder originalen Inputs, einschließlich Hashes und exakten Pfaden."
-      : "Liest ausschließlich einen Abschnitt des gebundenen Inputs. Lange Texte sind ausdrücklich per nextOffset fortsetzbar; große Container liefern einen vollständigen paginierten Kindindex. Keine Dateien, Berechnung oder Änderungen.",
+      : "Liest ausschließlich einen Abschnitt des gebundenen Inputs. Arrays können mit start und count (1–100) als exakte Wertseiten gelesen und mit nextStart fortgesetzt werden. Das eignet sich insbesondere für kompakte Titelverzeichnisse und vermeidet Einzelabfragen je Zeile. Lange Texte sind per nextOffset fortsetzbar; sonstige große Container liefern einen paginierten Kindindex. Keine Dateien, Berechnung oder Änderungen.",
   inputSchema: { type: "object", properties, additionalProperties: false },
   annotations: {
     readOnlyHint: true,

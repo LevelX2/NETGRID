@@ -124,6 +124,7 @@ type SourceQuery = {
   originalTaskId?: string;
   path?: SourcePath;
   start?: number;
+  count?: number;
 };
 type SourceReply = {
   taskId: string;
@@ -202,7 +203,7 @@ export class BoundInputReader {
     ensure(
       ownObject(query) &&
         Object.keys(query).every((key) =>
-          ["scope", "originalTaskId", "path", "start"].includes(key),
+          ["scope", "originalTaskId", "path", "start", "count"].includes(key),
         ),
       "SDK_INPUT_SOURCE_QUERY",
       "Unbekannte Quellenabfrage oder Felder.",
@@ -357,6 +358,34 @@ export class BoundInputReader {
       path: selected.path,
       ...this.descriptor(selected.value),
     };
+    if (query.count !== undefined) {
+      ensure(
+        Array.isArray(selected.value) &&
+          Number.isSafeInteger(query.count) &&
+          query.count >= 1 &&
+          query.count <= 100 &&
+          start <= selected.value.length,
+        "SDK_INPUT_SOURCE_QUERY",
+        "Wertseiten benötigen ein Array, gültigen Start und count von 1 bis 100.",
+      );
+      const end = Math.min(start + query.count, selected.value.length);
+      const value = selected.value.slice(start, end);
+      ensure(
+        serialized(value).length <= PAGE_CHARACTERS,
+        "SDK_INPUT_SOURCE_QUERY",
+        "Array-Wertseite zu groß: count verkleinern oder gezielt ein Kind lesen.",
+      );
+      return {
+        ...header,
+        view: "value",
+        value,
+        complete: start === 0 && end === selected.value.length,
+        start,
+        nextStart: end < selected.value.length ? end : null,
+        instruction:
+          "Exakte Array-Wertseite; nextStart setzt dieselbe Quelle fort.",
+      };
+    }
     if (typeof selected.value === "string") {
       ensure(
         start <= selected.value.length,
