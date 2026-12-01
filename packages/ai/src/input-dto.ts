@@ -468,6 +468,8 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "gainedCredits",
   "gainCreditsAmount",
   "drawCardsAmount",
+  "virusHandMode",
+  "virusLocationKind",
   "corpScoreMandatoryDrawQuoteSchemaVersion",
   "corpScoreMandatoryDrawQuoteStateVersion",
   "corpScoreMandatoryDrawCurrentBaseCount",

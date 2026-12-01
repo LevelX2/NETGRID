@@ -15,11 +15,34 @@ export function quoteCorporateShuffleZoneTransition(
   sourceDefinitionId: CardDefinitionId,
   baseDrawCount: number,
 ): CorpZoneTransitionProjection {
+  return quoteCorpOperationDrawZoneTransition(
+    state,
+    action,
+    sourceCardInstanceId,
+    sourceDefinitionId,
+    baseDrawCount,
+    "draw_then_shuffle_one_hq_into_rd",
+  );
+}
+
+export function quoteCorpOperationDrawZoneTransition(
+  state: GameState,
+  action: LegalAction,
+  sourceCardInstanceId: CardInstanceId,
+  sourceDefinitionId: CardDefinitionId,
+  baseDrawCount: number,
+  kind:
+    | "draw_then_shuffle_one_hq_into_rd"
+    | "draw_then_bottom_one_hq_into_rd"
+    | "purge_location_then_draw",
+): CorpZoneTransitionProjection {
   const replacement = strategicPlanningGroupDrawReplacementProjection(state);
   const grossDrawCount = baseDrawCount + replacement.extraDrawCount;
   const complete = state.corp.rd.length >= grossDrawCount;
   const sourceHqConsumptionCount = 1;
-  const postDrawDispositionCount = replacement.postDrawDispositionCount + 1;
+  const postDrawDispositionCount =
+    replacement.postDrawDispositionCount +
+    (kind === "purge_location_then_draw" ? 0 : 1);
   const rdCardsReplenishedAfterDrawCount = postDrawDispositionCount;
   const netHqDelta =
     grossDrawCount - sourceHqConsumptionCount - postDrawDispositionCount;
@@ -32,7 +55,7 @@ export function quoteCorporateShuffleZoneTransition(
     stateVersion: action.expiresAtStateVersion,
     timingPoint: action.timingPoint,
     actionId: action.actionId,
-    kind: "draw_then_shuffle_one_hq_into_rd",
+    kind,
     resolution: complete ? "guaranteed" : "corp_deckout_before_completion",
     grossDrawCount,
     sourceHqConsumptionCount,

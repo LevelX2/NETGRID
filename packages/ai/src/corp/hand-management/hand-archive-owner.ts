@@ -1,3 +1,5 @@
+import { corpZoneTransitionProjectionStatus } from "../../actions/action-economy-projection";
+import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import {
   currentCorpHandArchiveChoiceFacts,
   corpHandArchiveRecoveryDecision,
@@ -98,6 +100,48 @@ export function corpHandArchiveFunctionSignals(
     });
   }
   for (const action of input.legalActions) {
+    const candidate = candidates.find((c) => c.actionId === action.actionId);
+    if (
+      action.type === "play_operation" &&
+      action.payload?.virusHandMode === "draw_bottom" &&
+      candidate &&
+      actionMatchesCurrentDecision(input, action)
+    ) {
+      const quote = corpZoneTransitionProjectionStatus(candidate, action);
+      const mandatoryDrawCount =
+        input.playerView.corpMandatoryBaseDrawQuote?.baseCount;
+      if (!Number.isSafeInteger(mandatoryDrawCount) || mandatoryDrawCount! < 1)
+        throw unresolvedChoiceFailure(
+          input,
+          action,
+          "Require the current Engine mandatory-draw quote before voluntary HQ refill.",
+        );
+      if (
+        quote.status === "guaranteed" &&
+        quote.projection.kind === "draw_then_bottom_one_hq_into_rd" &&
+        shape.handSize <= 2 &&
+        quote.projection.netHqDelta > 0 &&
+        shape.handSize + quote.projection.netHqDelta <= shape.maximumHandSize &&
+        input.playerView.own.stackOrRdCount -
+          quote.projection.netRdConsumption >=
+          mandatoryDrawCount!
+      ) {
+        result.push({
+          ...shape,
+          handPlanId: `use-hand-archive:${action.source}`,
+          phase: "hand_archive_restoration",
+          actionIds: [action.actionId],
+          exactActionRoute: true,
+          routeAllowed: true,
+          concretePurposeCode:
+            "Refill thin HQ through the selected draw/bottom mode, then observe the new hand.",
+          priorityClass: "P5",
+          value: 250,
+          evidenceCode: "corp_hand_archive_current_function:draw_bottom",
+        });
+      }
+      continue;
+    }
     const q = currentCorpHandArchiveAbility(input, action),
       need = q && currentNeed(input, q.source);
     if (!q || !need || !candidates.some((c) => c.actionId === action.actionId))
@@ -164,6 +208,22 @@ export function corpHandArchiveChoiceSignal(
           .map((entry) => entry.option.id),
       ];
     }
+  } else if (q.mode === "draw_bottom") {
+    const ranked = q.cards.map((entry) => ({
+      ...entry,
+      value: keep(input, entry.card).total,
+    }));
+    if (ranked.some((entry) => !Number.isFinite(entry.value)))
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "Require finite hand values for the exact mandatory HQ bottom choice.",
+      );
+    ranked.sort(
+      (a, b) =>
+        a.value - b.value || a.card.instanceId.localeCompare(b.card.instanceId),
+    );
+    selected = [ranked[0]!.option.id];
   } else if (q.mode === "draw_discard") {
     const batch = selectedCorpDiscardChoiceOptionIds(input, c, c.options, keep);
     if (!batch)

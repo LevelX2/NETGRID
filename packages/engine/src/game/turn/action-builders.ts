@@ -267,6 +267,7 @@ export function makeActionId(
   if (payload?.payOrEndRunSubroutinePayment !== undefined)
     parts.push(String(payload.payOrEndRunSubroutinePayment));
   if (payload?.decision) parts.push(String(payload.decision));
+  if (payload?.virusHandMode) parts.push(String(payload.virusHandMode));
   for (const entry of abilityPayloadDiscriminatorEntries(
     payload,
     ACTION_ID_ABILITY_PAYLOAD_DISCRIMINATOR_FIELDS,

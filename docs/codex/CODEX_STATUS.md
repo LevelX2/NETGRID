@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-11-29
+Stand: 2026-12-01
 
 ## Einstieg
 
@@ -33,7 +33,9 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
-Stand enthält 61 aktive implementierte Karten: Boreas 622 und 624–683.
+Stand enthält 62 aktive implementierte Karten: Boreas 622 und 624–684.
+Systempflege 684 ergänzt die freigegebene lokale Virusbereinigung oder
+Nachschub mit verdecktem HQ-Unterlegen; ihr Kartenbild folgt separat.
 Schichtplaner 683 ergänzt private F&E-Neuordnung mit anschließendem regulärem
 Ziehen; sein Kartenbild folgt im getrennten Bildschritt.
 Anlaufreserve 656 und Reservestation 657 liefern freiwillige endliche ICE-Rezvorräte.

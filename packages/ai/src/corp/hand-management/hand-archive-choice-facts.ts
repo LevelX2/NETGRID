@@ -28,9 +28,12 @@ export function currentCorpHandArchiveChoiceFacts(
     exactCurrentChoiceAction(input, c)?.actionId !== action.actionId
   )
     return fail();
-  const source = input.playerView.servers
-    .flatMap((s) => s.root)
-    .find((x) => x.instanceId === c.sourceCardInstanceId);
+  const mode = c.source.slice("corp_hand_archive.".length).split(":")[0];
+  const source = (
+    mode === "draw_bottom"
+      ? input.playerView.own.heapOrArchives
+      : input.playerView.servers.flatMap((s) => s.root)
+  ).find((x) => x.instanceId === c.sourceCardInstanceId);
   if (
     !source?.known ||
     !source.definitionId ||
@@ -40,11 +43,11 @@ export function currentCorpHandArchiveChoiceFacts(
     c.source.split(":")[1] !== source.instanceId
   )
     return fail();
-  const mode = c.source.slice("corp_hand_archive.".length).split(":")[0],
-    engine = planningCardByDefinitionId(source.definitionId)!.engine;
+  const engine = planningCardByDefinitionId(source.definitionId)!.engine;
   if (
     ![
       "draw_discard",
+      "draw_bottom",
       "rd_reorder_draw",
       "archives_bottom",
       "hq_before_access",
@@ -132,6 +135,17 @@ export function currentCorpHandArchiveChoiceFacts(
   }
   if (
     c.kind !== "select_cards" ||
+    (mode === "draw_bottom" &&
+      (source.type !== "operation" ||
+        input.playerView.run ||
+        engine.corpUtility?.kind !==
+          "purge_virus_location_or_draw_then_bottom_hq" ||
+        c.minSelections !== 1 ||
+        c.maxSelections !== 1 ||
+        c.options.length !== input.playerView.own.gripOrHq.length ||
+        input.playerView.own.gripOrHq.some(
+          (card) => !c.options.some((o) => o.value === card.instanceId),
+        ))) ||
     (mode === "draw_discard" && effect?.kind !== "corp_draw_then_discard") ||
     (mode === "archives_bottom" &&
       effect?.kind !== "corp_faceup_archives_card_to_rd_bottom") ||

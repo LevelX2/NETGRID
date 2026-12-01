@@ -68,6 +68,12 @@ export type CardCorpUtilityPlayCostImplementation = {
 
 export type CardCorpUtilityImplementation = (
   | {
+      kind: "purge_virus_location_or_draw_then_bottom_hq";
+      purgeDrawCount: number;
+      drawCount: number;
+      visibility: Extract<EventVisibilityClass, "hidden_info_barrier">;
+    }
+  | {
       kind: "gain_restricted_install_actions";
       amount: 3;
       mayStopEarly: true;

@@ -124,6 +124,37 @@ function publicResult(action: LegalAction, sequence: Sequence, count: number) {
     hiddenZoneContentsChanged: count > 0,
   };
 }
+export function startCorpDrawThenBottomHq(
+  state: GameState,
+  action: LegalAction,
+  sourceId: CardInstanceId,
+  drawCount: number,
+) {
+  const sourceDefinitionId = definitionFor(state, sourceId).id;
+  const utility =
+    cardImplementationForDefinitionId(sourceDefinitionId)?.corpUtility;
+  if (
+    utility?.kind !== "purge_virus_location_or_draw_then_bottom_hq" ||
+    utility.drawCount !== drawCount ||
+    state.pendingChoice ||
+    state.corpHandArchiveSequence ||
+    !state.corp.archives.includes(sourceId)
+  )
+    throw Error("corp_draw_bottom_source_binding_invalid");
+  state.corpHandArchiveSequence = {
+    kind: "draw_bottom",
+    sourceId,
+    sourceDefinitionId,
+    stage: "drawing",
+  };
+  drawCorpCards(state, drawCount, {
+    kind: "corp_hand_archive",
+    sourceCardId: sourceId,
+    sourceDefinitionId,
+  });
+  if (!state.pendingCorpDraw) finishCorpHandArchiveDraw(state, action);
+}
+
 export function startCorpHandArchiveAbility(
   state: GameState,
   action: LegalAction,
@@ -250,6 +281,19 @@ export function finishCorpHandArchiveDraw(
   }
   if (sequence.kind === "rd_reorder_draw" && sequence.stage === "drawing") {
     delete state.corpHandArchiveSequence;
+    return;
+  }
+  if (sequence.kind === "draw_bottom" && sequence.stage === "drawing") {
+    if (!state.corp.hq.length) throw Error("corp_draw_bottom_hq_missing");
+    sequence.stage = "choose";
+    choiceForCards(
+      state,
+      sequence,
+      state.corp.hq,
+      1,
+      1,
+      "Lege genau 1 HQ-Karte verdeckt ganz unter R&D",
+    );
     return;
   }
   if (sequence.kind === "draw_discard" && sequence.stage === "drawing") {
@@ -502,6 +546,33 @@ export function resolveCorpHandArchiveChoice(
     )
   )
     throw Error("corp_hq_selected_target_changed");
+  if (seq.kind === "draw_bottom") {
+    const utility = cardImplementationForDefinitionId(
+      seq.sourceDefinitionId,
+    )?.corpUtility;
+    if (
+      seq.stage !== "choose" ||
+      ids.length !== 1 ||
+      utility?.kind !== "purge_virus_location_or_draw_then_bottom_hq" ||
+      !state.corp.archives.includes(seq.sourceId) ||
+      state.activeSide !== "corp" ||
+      state.run ||
+      state.timingPoint !== "corp_action.main"
+    )
+      throw Error("corp_draw_bottom_binding_changed");
+    const id = ids[0]!;
+    state.corp.hq = state.corp.hq.filter((cardId) => cardId !== id);
+    state.corp.rd.push(id);
+    Object.assign(state.cardInstances[id]!, {
+      zone: { side: "corp", zone: "rd" },
+      faceup: false,
+      rezzed: false,
+    });
+    publicResult(action, seq, 1);
+    delete state.pendingChoice;
+    delete state.corpHandArchiveSequence;
+    return;
+  }
   if (seq.kind === "draw_discard") {
     if (
       seq.stage !== "choose" ||

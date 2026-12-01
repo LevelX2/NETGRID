@@ -3756,6 +3756,12 @@ function corpExactExecutableNonEconomyPlanOwnsAction(
   candidate: ActionSemanticCandidate,
 ): boolean {
   return (
+    domain.virusPressure.some(
+      (signal) =>
+        signal.purgeUseful &&
+        signal.stateVersion === candidate.stateVersion &&
+        signal.actionId === candidate.actionId,
+    ) ||
     domain.defenseNeeds.some((signal) =>
       corpDefenseSignalOwnsAction(signal, candidate.actionId),
     ) ||

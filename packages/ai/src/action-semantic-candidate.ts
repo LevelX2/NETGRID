@@ -1,3 +1,4 @@
+import { applyCorpVirusHandModeFacts } from "./actions/corp-virus-hand-mode-facts";
 import { applyRunnerHandRepairFacts } from "./actions/runner-maintenance-hand-repair-facts";
 import { applyRunnerBreakerRepairFacts } from "./actions/maintenance-breaker-repair-facts";
 import { applyMaintenanceBundleSemantics } from "./actions/maintenance-bundle-semantics";
@@ -169,9 +170,12 @@ function projectActionSemanticCandidate(
     applyCardImplementationEffectSemantics(traceCounterCandidate, action),
     action,
   );
-  const cardSemanticCandidate = applyCardSemanticJoin(
-    implementationEffectCandidate,
-    cardSemanticProfilesByDefinitionId,
+  const cardSemanticCandidate = applyCorpVirusHandModeFacts(
+    applyCardSemanticJoin(
+      implementationEffectCandidate,
+      cardSemanticProfilesByDefinitionId,
+    ),
+    action,
   );
   const runAccessCandidate = applyRunAccessDecisionModel(
     applyMaintenancePreparationFacts(

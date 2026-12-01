@@ -1360,9 +1360,14 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
   if (!Number.isSafeInteger(cardsDrawn) || (cardsDrawn ?? 0) <= 0) {
     return undefined;
   }
+  const drawOwner =
+    candidate.semanticActionType === "counter.purge_virus" ||
+    candidate.semanticActionType === "counter.purge_runner_virus"
+      ? ("corp.respond_to_virus_pressure" as const)
+      : ("corp.hand_and_agenda_management" as const);
   if (!Number.isSafeInteger(netDeckConsumption)) {
     return {
-      ownerModuleId: "corp.hand_and_agenda_management",
+      ownerModuleId: drawOwner,
       evidenceCode: "corp_draw_net_deck_projection_unknown",
       unknown: true,
     };
@@ -1413,7 +1418,7 @@ function corpVoluntaryDrawDeckoutHorizonDisposition(
   return {
     ownerModuleId: economyOwnsAction
       ? "corp.economy"
-      : (arbitrationOwner ?? "corp.hand_and_agenda_management"),
+      : (arbitrationOwner ?? drawOwner),
     evidenceCode: `corp_voluntary_draw_blocked_deckout_horizon:remaining_after:${remainingAfterDraw}`,
   };
 }

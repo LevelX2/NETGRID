@@ -9,6 +9,8 @@ import type {
   LegalAction,
   VisibleCard,
 } from "@netgrid/shared";
+import { corpVoluntaryDrawLeavesUnsafeMandatoryHorizon } from "../../runtime/corp-draw-admission";
+import { isCorpLocationVirusPurgeAction } from "../../actions/corp-virus-hand-mode-facts";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { endTheRunSubroutineCount } from "../../visible-run-analysis";
 import {
@@ -47,20 +49,64 @@ export function assessCorpPurgeImpact(
   action: LegalAction,
   boardTriage: Pick<CorpBoardTriage, "primary" | "severity">,
 ) {
+  const local = isCorpLocationVirusPurgeAction(
+    action,
+    input.playerView.own.gripOrHq.find((c) => c.instanceId === action.source)
+      ?.definitionId,
+  );
+  const localNetDeckConsumption =
+    action.payload?.corpZoneTransitionProjectionNetRdConsumption;
+  if (
+    local &&
+    (!actionMatchesCurrentDecision(input, action) ||
+      action.payload?.corpZoneTransitionProjectionComplete !== true ||
+      typeof localNetDeckConsumption !== "number" ||
+      !Number.isSafeInteger(localNetDeckConsumption) ||
+      corpVoluntaryDrawLeavesUnsafeMandatoryHorizon({
+        remainingDeckCardsBeforeDraw: input.playerView.own.stackOrRdCount,
+        mandatoryBaseDrawCount:
+          input.playerView.corpMandatoryBaseDrawQuote?.baseCount,
+        netDeckConsumption: localNetDeckConsumption,
+        terminalNeedBeforeMandatoryDraw: false,
+      }))
+  )
+    return undefined;
   if (
     action.type !== "purge_virus_counters" &&
-    action.type !== "purge_runner_virus_counters"
+    action.type !== "purge_runner_virus_counters" &&
+    !local
   ) {
     return undefined;
   }
   const affected =
-    action.type === "purge_virus_counters"
-      ? visibleVirusCounterCards(input)
+    action.type === "purge_virus_counters" || local
+      ? visibleVirusCounterCards(input).filter(
+          (entry) =>
+            !local ||
+            (action.payload?.virusLocationKind === "ice" &&
+              entry.card.instanceId === action.payload.targetCardId),
+        )
       : [];
-  const runnerVirusCounters = visibleRunnerVirusCounters(input, action);
+  const runnerVirusCounters = visibleRunnerVirusCounters(
+    input,
+    action,
+    local,
+  ).filter(
+    (entry) =>
+      !local ||
+      (action.payload?.virusLocationKind === "corp"
+        ? entry.serverId === undefined
+        : action.payload?.virusLocationKind === "server" &&
+          entry.serverId === action.payload.targetServerId),
+  );
   const standardServerCounters =
-    action.type === "purge_virus_counters"
-      ? visibleStandardServerVirusCounters(input)
+    action.type === "purge_virus_counters" || local
+      ? visibleStandardServerVirusCounters(input).filter(
+          (entry) =>
+            !local ||
+            (action.payload?.virusLocationKind === "server" &&
+              entry.serverId === action.payload.targetServerId),
+        )
       : [];
   const standardCounterTotal = [...affected, ...standardServerCounters].reduce(
     (sum, entry) => sum + entry.amount,
@@ -227,9 +273,8 @@ export function assessCorpPurgeImpact(
       `purge_active_counter_total:${activeCounterTotal}`,
       `purge_inactive_counter_total:${Math.max(0, totalCounters - activeCounterTotal)}`,
       `purge_active_runner_counter_types:${
-        activeRunnerVirusCounters
-          .map((entry) => entry.counterType)
-          .join(",") || "none"
+        activeRunnerVirusCounters.map((entry) => entry.counterType).join(",") ||
+        "none"
       }`,
       `purge_affected_card_count:${affected.length}`,
       `purge_critical_ice_count:${criticalIce.length}`,
@@ -379,8 +424,9 @@ function activeRunnerVirusCounterAmount(
 function visibleRunnerVirusCounters(
   input: AiDecisionInput,
   action: LegalAction,
+  local = false,
 ): VisibleRunnerVirusCounter[] {
-  if (action.type !== "purge_runner_virus_counters") return [];
+  if (action.type !== "purge_runner_virus_counters" && !local) return [];
   const displays = [
     {
       counterDisplays: input.playerView.own.identity.counterDisplays,
