@@ -441,6 +441,91 @@ test("Produktions-Zustandsfixture: Kartenfreigabe plant nach den Fachprüfungen 
   assert.equal(resumed.basicDesign()!.id, order.id);
 });
 
+test("Zu langer Drucktext erhält eine unabhängige Redaktion ohne Verlust der Grunddesignfreigabe", (t) => {
+  const { store } = fixture(t, false, true);
+  const original = existingProject(store, 2, 2);
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "all" },
+    directives: "Redaktion testen",
+  });
+  drain(store);
+  const order = approveCard(store, 0);
+  for (let count = 0; count < 5; count++) finish(store, claim(store));
+  store.advanceProject();
+  finish(store, claim(store));
+  finish(store, claim(store));
+  const layout = claim(store);
+  const before = store.snapshot().basicDesignCards[0]!;
+  const previous = before.production!.artifact;
+  const payload = {
+    sessionId: order.id,
+    artifactHash: previous.hash,
+    rulesText: { de: "Kurzer deutscher Text.", en: "Short English text." },
+    reason: "Unveränderte Wirkung druckbar formulieren.",
+    editorSessionId: randomUUID(),
+  };
+  assert.throws(
+    () => command(store, "revise_basic_design_card_text", payload),
+    { code: "BASIC_DESIGN_BUSY" },
+  );
+  store.fail(
+    layout.task.id,
+    layout.task.attemptToken!,
+    new Error("Regeltext zu lang"),
+  );
+  assert.throws(
+    () =>
+      command(store, "revise_basic_design_card_text", {
+        ...payload,
+        characteristics: { rezCost: 0 },
+      }),
+    { code: "INVALID_INPUT" },
+  );
+  command(store, "revise_basic_design_card_text", payload);
+  assert.equal(store.basicDesign()!.production!.artifact.hash, previous.hash);
+  assert.deepEqual(
+    store.snapshot().basicDesignCards[0]!.approval,
+    before.approval,
+  );
+  const review = claim(store);
+  assert.equal(review.task.roleId, "rules-editor");
+  assert.match(review.task.objective, /Kurzer deutscher Text/);
+  finish(store, review);
+  const revised = store.basicDesign()!.production!.artifact;
+  assert.notEqual(revised.hash, previous.hash);
+  assert.equal(
+    store.projects.getProject(previous.projectId).artifactHeads[
+      previous.artifactId
+    ],
+    revised.id,
+  );
+  assert.deepEqual(
+    store.snapshot().basicDesignCards[0]!.approval,
+    before.approval,
+  );
+  assert.deepEqual(
+    store.snapshot().basicDesignCards[0]!.current,
+    before.current,
+  );
+  if (revised.content.kind !== "card" || previous.content.kind !== "card")
+    throw Error("fixture");
+  assert.deepEqual(
+    revised.content.characteristics,
+    previous.content.characteristics,
+  );
+  assert.equal(revised.content.texts.de.rulesText, payload.rulesText.de);
+  const retry = claim(store);
+  assert.equal(retry.input.basicDesign!.production!.stage, "layout");
+  assert.equal(
+    retry.input.basicDesign!.production!.artifact.hash,
+    revised.hash,
+  );
+  finish(store, retry);
+  store.advanceProject();
+  assert.equal(store.snapshot().basicDesignCards[0]!.status, "implemented");
+});
+
 test("Gesamtfreigabe mit Produktionsanbindung gibt jede Karte separat weiter; Abbruch sperrt den alten ausführenden Versuch", (t) => {
   const { store } = fixture(t, false, true);
   const original = existingProject(store, 2, 2);

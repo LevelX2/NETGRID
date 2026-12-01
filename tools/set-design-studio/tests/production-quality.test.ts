@@ -18,11 +18,206 @@ import {
   integrateProductionCode,
   captureProductionLayout,
   publishProductionLayout,
+  rewordPrintedSource,
+  prepareProduction,
   verifyProduction,
 } from "../src/production-runtime.ts";
 import { workerTimeLimitMs } from "../src/controller.ts";
 import type { AgentInput, WorkerOutput } from "../src/adapter.ts";
 import type { CardProduction } from "../src/production-contract.ts";
+import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
+
+test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layoutsnapshot neu", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "netgrid-editorial-binding-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const source = path.join(root, "source"),
+    workspace = path.join(root, "checkout");
+  mkdirSync(source);
+  const write = (relative: string, text: string) => {
+    const file = path.join(source, relative);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  };
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      windowsHide: true,
+    }).trim();
+  const specPath =
+    "packages/cards/src/specs/maintenance-window/mw_r33_troublemaker.card-spec.ts";
+  const raw = readFileSync(
+    new URL("../../../" + specPath, import.meta.url),
+    "utf8",
+  );
+  const printed = readPrintedCardSpecBinding(
+    raw,
+    specPath,
+    "maintenance-window",
+  );
+  const artifactId =
+    "card:" + printed.printings[0]!.collectorNumber!.toLowerCase();
+  const previous = {
+    id: "previous",
+    projectId: "project",
+    artifactId,
+    hash: "a".repeat(64),
+    baseSetRevision: 0,
+    content: {
+      kind: "card",
+      slotId: artifactId.slice(5),
+      side: printed.side,
+      cardType: printed.cardType,
+      characteristics: printed.characteristics,
+      texts: printed.texts,
+      designNotes: "Explizite Zustandsfixture",
+    },
+  } as CardProduction["artifact"];
+  const next = structuredClone(previous);
+  next.hash = "b".repeat(64);
+  if (next.content.kind !== "card") throw Error("fixture");
+  next.content.texts.de.rulesText = "Kurzer Drucktext.";
+  next.content.texts.en.rulesText = "Short printed text.";
+  write(
+    specPath,
+    raw.replace(
+      new RegExp(`studio:${artifactId}:[a-f0-9]{64}`, "g"),
+      `studio:${artifactId}:${previous.hash}`,
+    ),
+  );
+  write(
+    "packages/cards/src/generated/card-spec-import-index.ts",
+    `export const GENERATED_CARD_SPEC_SOURCE_REFS=[{cardDefinitionId:${printed.cardDefinitionId},sourcePath:${JSON.stringify(specPath)}}] as const;`,
+  );
+  const artPath =
+    "docs/ui-designsets/maintenance-window-studio/art/manifest.json";
+  write(
+    artPath,
+    JSON.stringify({
+      assets: [
+        {
+          id: "existing-art",
+          cardId: artifactId,
+          artifactHash: previous.hash,
+          file: "original.png",
+        },
+      ],
+    }),
+  );
+  for (const file of [
+    "docs/ui-designsets/maintenance-window/frames.mjs",
+    "docs/ui-designsets/maintenance-window/README.md",
+    "docs/ui-designsets/maintenance-window-studio/type-card-previews.md",
+    "scripts/lib/card-rule-symbols.mjs",
+  ])
+    write(file, "Vorhandene Layoutquelle\n");
+  write(".gitignore", "node_modules/\ndata/local/\n");
+  git(source, "init", "--quiet");
+  git(source, "config", "user.name", "NETGRID fixture");
+  git(source, "config", "user.email", "fixture@netgrid.invalid");
+  git(source, "config", "core.autocrlf", "false");
+  git(source, "add", ".");
+  git(source, "commit", "--quiet", "-m", "Fixture");
+  const base = git(source, "rev-parse", "HEAD");
+  git(source, "worktree", "add", "--quiet", "--detach", workspace);
+  mkdirSync(path.join(source, "node_modules"));
+  mkdirSync(path.join(source, "tools/set-design-studio/node_modules"), {
+    recursive: true,
+  });
+  const production = {
+    artifact: next,
+    sourceRepository: source,
+    runtimeRepository: source,
+    workspace,
+    stage: "layout",
+    results: [],
+    editorialRevisions: [
+      {
+        previous,
+        currentHash: next.hash,
+        reason: "Fixture",
+        reviewTaskId: "review-fixture",
+      },
+    ],
+  } as CardProduction & { stage: "layout" };
+  writeFileSync(
+    path.join(root, "job.json"),
+    JSON.stringify({
+      base,
+      workspace,
+      approvalHash: "c".repeat(64),
+      artifactHash: previous.hash,
+      artInitialized: true,
+      layoutInitialized: true,
+    }),
+  );
+  const input = {
+    basicDesign: { approval: { decisionHash: "c".repeat(64) }, production },
+  } as unknown as AgentInput;
+  mkdirSync(path.join(workspace, "tools/set-design-studio"), {
+    recursive: true,
+  });
+  prepareProduction(input);
+  assert.equal(
+    readFileSync(path.join(source, specPath), "utf8"),
+    readFileSync(path.join(workspace, specPath), "utf8"),
+  );
+  assert.match(
+    readFileSync(path.join(workspace, specPath), "utf8"),
+    /Kurzer Drucktext/,
+  );
+  assert.equal(
+    JSON.parse(readFileSync(path.join(root, "job.json"), "utf8")).artifactHash,
+    next.hash,
+  );
+  assert.equal(
+    JSON.parse(readFileSync(path.join(root, "card.snapshot.json"), "utf8"))
+      .setProject.artifacts[0].hash,
+    next.hash,
+  );
+  assert.equal(
+    JSON.parse(readFileSync(path.join(source, artPath), "utf8")).assets.at(-1)
+      .artifactHash,
+    next.hash,
+  );
+  prepareProduction(input);
+  assert.equal(
+    JSON.parse(readFileSync(path.join(source, artPath), "utf8")).assets.length,
+    2,
+  );
+});
+
+test("Redaktionelle Quellenkorrektur ersetzt nur beide Textliterale und ihre Herkunft, keine Mechanik", () => {
+  const previous = {
+    artifactId: "card:mw-r33",
+    hash: "a".repeat(64),
+    content: {
+      kind: "card",
+      texts: {
+        de: { rulesText: "Langer deutscher Text" },
+        en: { rulesText: "Long English text" },
+      },
+    },
+  } as CardProduction["artifact"];
+  const next = structuredClone(previous);
+  next.hash = "b".repeat(64);
+  assert.equal(next.content.kind, "card");
+  if (next.content.kind !== "card") throw Error("fixture");
+  next.content.texts.de.rulesText = "Kurzer Text";
+  next.content.texts.en.rulesText = "Short text";
+  const source = `const cost = 2; const de = "Langer deutscher Text"; const en = "Long English text"; const reference = "studio:card:mw-r33:${previous.hash}";`;
+  const updated = rewordPrintedSource(source, previous, next);
+  assert.equal(
+    updated,
+    source
+      .replace("Langer deutscher Text", "Kurzer Text")
+      .replace("Long English text", "Short text")
+      .replace(previous.hash, next.hash),
+  );
+  assert.throws(() => rewordPrintedSource(updated, previous, next), {
+    code: "PRODUCTION_EDITORIAL_SOURCE_CHANGED",
+  });
+});
 
 for (const conflict of [false, true])
   test(`Layoutänderungen bleiben erhalten und respektieren fremde Vorlagenarbeit; Konflikt=${conflict}`, (t) => {
