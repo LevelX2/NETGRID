@@ -30,7 +30,7 @@ import {
   spendRunnerRunCredits,
 } from "./run-duration-payment";
 import { clearEncounterTemporaryTraceCredits } from "./run-end-cleanup";
-import { clearEncounterIceStrengthBonuses } from "../../ability-engine/encounter-ice-strength";
+import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 
@@ -470,7 +470,7 @@ export function movePastCurrentIce(
     };
   }
   clearEncounterTemporaryTraceCredits(run, legalAction);
-  clearEncounterIceStrengthBonuses(run);
+  cleanupEncounterIceStrength(state, legalAction);
   const passedIceFollowups = passedIceFollowupMarkersForCurrentIce(
     host.encounter.encounterResolutionHost(),
   );

@@ -279,6 +279,7 @@ it("mode facts expose only the known ICE choice and do not share mutable objects
 });
 it.each([
   [658, 266],
+  [658, 230],
   [659, 629],
 ] as const)(
   "a genuinely broken modal subroutine on %s offers no mode or maintenance",

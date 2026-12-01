@@ -285,14 +285,12 @@ export function createCorpRuntimeResolvers(
     minimumTargets: number,
     maximumTargets: number,
     selectionOrdering: "ordered" | "unordered",
-    faceupOnly?: true,
+    effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
   ): void {
     const resourceIds = state.runner.rig.resources.filter(
       (id) =>
-        !faceupOnly ||
-        (state.cardInstances[id]?.controller === "runner" &&
-          state.cardInstances[id]?.faceup === true &&
-          definitionFor(state, id).type === "resource"),
+        state.cardInstances[id]?.controller === "runner" &&
+        definitionFor(state, id).type === "resource",
     );
     if (resourceIds.length < minimumTargets)
       throw new Error("Nicht genügend legale Runner-Ressourcen.");
@@ -309,10 +307,7 @@ export function createCorpRuntimeResolvers(
       state,
       legalAction,
       {
-        effectKind: faceupOnly
-          ? "trash_runner_resources"
-          : "trash_runner_resources_if_tagged",
-        ...(faceupOnly ? { faceupOnly } : {}),
+        effectKind,
         targetCardType: "resource",
         minimumTargets: Math.min(minimumTargets, boundedMaximum),
         maximumTargets: boundedMaximum,
@@ -334,7 +329,6 @@ export function createCorpRuntimeResolvers(
       maximumTargets: number;
       selectionOrdering: "ordered" | "unordered";
       excludesSubtype?: string;
-      faceupOnly?: true;
     },
     eligibleCardIds: CardInstanceId[],
   ): void {
@@ -464,10 +458,8 @@ export function createCorpRuntimeResolvers(
               )
             : state.runner.rig.resources.filter(
                 (id) =>
-                  !continuation.faceupOnly ||
-                  (state.cardInstances[id]?.controller === "runner" &&
-                    state.cardInstances[id]?.faceup === true &&
-                    definitionFor(state, id).type === "resource"),
+                  state.cardInstances[id]?.controller === "runner" &&
+                  definitionFor(state, id).type === "resource",
               ),
     );
     for (const cardId of selectedIds) {

@@ -2,6 +2,35 @@
 
 `docs/architecture/card-rules/` bündelt releaseübergreifende Regel-, Resolver-, Timing- und Coverage-Artefakte.
 
+## Gemeinsame Kartenmechaniken
+
+Neue wiederverwendbare Kartenmechaniken erhalten hier einen aktuellen
+Fachvertrag, auf den ihre Karten und Setquellen verweisen. Er entsteht
+zusammen mit ihrer ersten Ausarbeitung und hält die gemeinsame Regel fest:
+
+- Begriffe und Keywordschreibweise in Deutsch und Englisch;
+- Quellen, Nutzungsfenster, Ziele, Choices und vollständige Kosten;
+- Wirkung, Abschaltung oder andere Zustandsänderung und deren Dauer;
+- Wiederherstellung, wiederholte Nutzung, mehrere Kopien und Zonenwechsel;
+- Geltungsbereich anderer Karten, Darstellung und zugehörige Engineowner.
+
+Einzelkarten drucken ihre eigenen Werte und Wirkungen sowie nötige kurze
+Erinnerungen. Die gemeinsame Regel muss nicht vollständig auf jeder Karte
+wiederholt werden. Derselbe Begriff hat auf beiden Seiten dieselbe Bedeutung;
+abweichende Kartenparameter werden ausdrücklich genannt. Neue Erkenntnisse
+oder geänderte Designentscheidungen ergänzen beziehungsweise ersetzen den
+aktuellen Vertrag und werden mit den betroffenen CardSpecs und fokussierten
+Nachweisen abgeglichen. Die Engine bleibt die ausführbare Regelautorität.
+
+Aktuelle gemeinsame Mechaniken:
+
+- [Überlastung und Wartung](maintenance-state.md): Leistungsspitze mit
+  Abschaltung als Preis, Überlastungsmarker und bezahlte Wiederherstellung bei
+  Runner und Korp; Kurzfassung nach Argus und Lichtbogenlampe.
+- [Belastung und Reparatur](ice-strain.md): stapelbarer Stärkeverlust auf ICE
+  und ausdrückliche Markerentfernung, erstmals bei Lastregler; die betroffene
+  Karte bleibt funktionsfähig.
+
 ## Enthaltene Artefakte
 
 - `card-effect-generic-resolver-analysis-2026-05-17.md`

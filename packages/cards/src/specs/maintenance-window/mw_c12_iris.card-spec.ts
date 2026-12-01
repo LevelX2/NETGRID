@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "→ Choose exactly one mode:\n• End the run unless the Runner pays 1 credit.\n• Put Iris into maintenance as a cost. End the run unless the Runner pays 4 credits.\n\nRepair — Only while Iris is installed and in maintenance, during your main phase outside a run: Spend an action and 2 credits: End its maintenance.",
+      "→ The Corp chooses one:\n• End the run unless the Runner pays 1 credit.\n• Overload: End the run unless the Runner pays 4 credits.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on Iris; no active subroutines.)",
     localizations: {
       de: {
         title: "Iris",
         rulesText:
-          "→ Wähle genau einen Modus:\n• Beende den Run, es sei denn, der Runner zahlt 1 Credit.\n• Versetze Iris als Kosten in Wartung. Beende den Run, es sei denn, der Runner zahlt 4 Credits.\n\nReparatur — Nur wenn Iris installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 2 Credits: Beende ihre Wartung.",
+          "→ Korp wählt eins:\n• Beende den Run, es sei denn, der Runner zahlt 1 Credit.\n• Überlastung: Beende den Run, es sei denn, der Runner zahlt 4 Credits.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf Iris; keine aktiven Subroutinen.)",
       },
     },
   },

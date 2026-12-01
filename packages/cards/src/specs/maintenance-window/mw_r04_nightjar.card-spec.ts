@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "2 credits: Break a sentry subroutine.\n\n1 credit: +1 strength for the current encounter.\n\n1 credit, put Nightjar into maintenance as costs: Break a sentry subroutine, ignoring strength.\n\nRepair: 1 action and 2 credits.",
+      "2 credits: Break a sentry subroutine.\n\n1 credit: +1 strength for this encounter.\n\nOverload: 1 credit: Break a sentry subroutine, ignoring strength.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
       de: {
         title: "Nachtschwalbe",
         rulesText:
-          "2 Credits: Brich eine Sentry-Subroutine.\n\n1 Credit: +1 Stärke für die aktuelle Begegnung.\n\n1 Credit, versetze Nachtschwalbe als Kosten in Wartung: Brich eine Sentry-Subroutine ohne Stärkevergleich.\n\nReparatur: 1 Aktion und 2 Credits.",
+          "2 Credits: Brich eine Sentry-Subroutine.\n\n1 Credit: +1 Stärke für diese Begegnung.\n\nÜberlastung: 1 Credit: Brich eine Sentry-Subroutine ohne Stärkevergleich.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
       },
     },
   },

@@ -53,12 +53,12 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
     clearCardCounters(state, cardId);
     // Installation-bound effects cannot follow this object through a leave/reinstall.
     // Source-bound uses and aftermath on OTHER targets intentionally survive.
-    if (state.run?.runEndIceCounters) {
-      state.run.runEndIceCounters = state.run.runEndIceCounters.filter(
+    if (state.run?.encounterEndIceCounters) {
+      state.run.encounterEndIceCounters = state.run.encounterEndIceCounters.filter(
         (record) => record.targetIceId !== cardId,
       );
-      if (state.run.runEndIceCounters.length === 0)
-        delete state.run.runEndIceCounters;
+      if (state.run.encounterEndIceCounters.length === 0)
+        delete state.run.encounterEndIceCounters;
     }
     if (state.run?.encounterIceStrengthBonuses) {
       state.run.encounterIceStrengthBonuses =

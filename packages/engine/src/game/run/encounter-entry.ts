@@ -79,6 +79,8 @@ export function beginEncounter(
   legalAction?: LegalAction,
 ): EncounterEntryResult {
   const run = mustRun(host.state);
+  if (run.encounterEndIceCounters?.length)
+    throw Error("ENCOUNTER_ENTRY_HAS_UNRESOLVED_ICE_COUNTERS");
   if (openPreEncounterInstallWindow(host.state, encounteredIceId))
     return { handled: true, iceId: encounteredIceId, stateChanged: true };
   delete run.startOfRunIceRepositionOpen;
@@ -137,7 +139,7 @@ export function beginEncounter(
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
   delete run.fullyBrokenPassedIcePendingId;
-  cleanupEncounterDurationMarkers({ state: host.state });
+  cleanupEncounterDurationMarkers({ state: host.state }, legalAction);
   captureEncounterStartSources(host.state);
   run.brokenSubroutineIndexes = [];
   run.resolvedSubroutineIndexes = [];

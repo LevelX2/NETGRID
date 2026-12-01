@@ -1691,7 +1691,7 @@ function assertCurrentEncounterIceStrengthEffects(
               "amount",
               "expires",
               "visibility",
-              "runEndCounter",
+              "encounterEndCounter",
             ],
       ),
       `${path}.effects[0]`,
@@ -1711,16 +1711,16 @@ function assertCurrentEncounterIceStrengthEffects(
         `${path}.effects[0]`,
         "requires the current source-fort ICE, a positive fixed amount and encounter-end expiry",
       );
-    if (effect.runEndCounter !== undefined) {
+    if (effect.encounterEndCounter !== undefined) {
       const delayed = closedObject(
-        effect.runEndCounter,
+        effect.encounterEndCounter,
         new Set(["counterType", "amount", "counterEffect"]),
-        `${path}.effects[0].runEndCounter`,
+        `${path}.effects[0].encounterEndCounter`,
       );
       const counterEffect = closedObject(
         delayed.counterEffect,
         new Set(["kind", "amountPerCounter", "minimumStrength"]),
-        `${path}.effects[0].runEndCounter.counterEffect`,
+        `${path}.effects[0].encounterEndCounter.counterEffect`,
       );
       if (
         runnerTarget ||

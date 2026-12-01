@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-01
+Stand: 2026-12-02
 
 ## Einstieg
 
@@ -35,10 +35,11 @@ Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die norm
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
 Stand enthält 65 aktive implementierte Karten: Boreas 622 und 624–687.
 Lastregler 624 ist auch an die vorhandene Defense-KI angebunden: bedingte
-Installation/Rezvorbereitung, aktueller Stärkeschub mit Run-End-Belastung
+Installation/Rezvorbereitung, aktueller Stärkeschub mit Begegnungsend-Belastung
 und gezielte Reparatur aktiven gerezzten ICE. Native Auswahl, echte
-Ausführung, private Fact-Grenzen und Replay sind fokussiert geprüft; die
-freigegebene Kartenmechanik bleibt unverändert.
+Ausführung, private Fact-Grenzen und Replay sind fokussiert geprüft. Bonusende
+und Belastung werden am selben Begegnungsabschluss aufgelöst; Derezzen
+entfernt die Marker nicht, und ungerezztes örtliches ICE bleibt reparierbar.
 Kalibrierstation / Calibration Station ersetzt Integritätsanker 672 bei
 unverändertem Printing. Bei jedem tatsächlichen Rez wird die ICE-Sorte neu
 gewählt; der örtliche Rabatt beträgt weiterhin 2 Credits je passender aktiver
@@ -53,8 +54,8 @@ ICE-Passage. Ihr gemeinsamer offener Korp-Vorrat verteuert ICE-Rezzes um
 einen Credit je vollständigem Paar; erst der ausgeführte Rez verbraucht
 diese Paare. Vorrat und Kostenwirkung überdauern Programmverlust.
 Polymorph 686 derezzt unmittelbar nach vollständigem Brechen und Passieren
-genau dieses ICE für zwei Credits und eigene Wartung, während der Run
-weiterläuft. Seine Reparatur kostet eine Aktion und einen Credit.
+genau dieses ICE für zwei Credits und eigene Überlastung, während der Run
+weiterläuft. Seine Wartung kostet eine Aktion und einen Credit.
 Indexmanipulation 685 ergänzt einen F&E-Run mit privater Neuordnung der
 obersten drei Karten vor den normalen Zugriffen.
 Systempflege 684 ergänzt die freigegebene lokale Virusbereinigung oder
@@ -78,7 +79,9 @@ Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
 Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
 Bildbestand enthält für alle 65 Karten eine vollständige
 deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
-Text. Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
+Text. Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
+zentrierten Beträgen, auch Programme und Icebreaker für Kosten und Gewinne.
+Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
 zwischen Deutsch, Englisch und Französisch wählbar. Fehlende Bildfassungen
 oder Regeltextübersetzungen verwenden Englisch. Browser und Spieloberfläche
 skalieren das fertige Bild. Das
@@ -89,10 +92,37 @@ Punkte-, Stärke- und Trashanzeigen.
 Argus besitzt die kurze Überlastungs-/Wartungsfassung zusätzlich auf
 Französisch. Die drei Fassungen nennen die Korp-Wahl und die Abschaltung der
 Subroutinen ausdrücklich und verwenden denselben kleinen kursiven Hinweis.
+Lichtbogenlampe verwendet denselben kurzen Aufbau in Deutsch und Englisch und
+passt wieder in das normale Bild- und Textfenster. Die gemeinsame
+[Mechanikregel](../architecture/card-rules/maintenance-state.md) definiert
+Überlastung und Wartung für beide Seiten. Neue gemeinsame Kartenmechaniken
+erhalten entsprechend einen aktuellen zentralen Regelvertrag.
+Alle übrigen betroffenen Kartentexte verwenden nun ebenfalls Überlastung und
+Wartung in Deutsch und Englisch; Boxenteam und Generalüberholung entfernen
+Überlastungsmarker. Belastungsmarker und Reparatur bleiben die eigene
+Lastregler-Mechanik. Aktions-/Wahltexte, Statusanzeigen und Wartungsereignisse
+verwenden dieselben Begriffe; Mechaniken, Kosten und Fähigkeits-IDs bleiben
+unverändert. Neue Bilder setzen die vollständigen Regeln mit getrennten kleinen
+Hinweisen; zusätzliche Textfläche richtet sich nach gemessenem Platzbedarf.
+Alle zehn ICE-Karten verwenden nun den freigegebenen Typaufbau in Deutsch und
+Englisch: Wall und Code Gate mit weich eingeblendeten Technikbereichen links,
+Sentrys mit breitem Bild oben und vollständigem Regeltext darunter. Schwarze
+Credit-Symbole mit weißen Beträgen, die helle Rezkostenzahl im grünen Kopfbereich
+und die einheitliche Stärkeanzeige mit 64 Pixel Außenradius und 64 Pixel
+Zifferngröße werden von gemeinsamen Rahmenquellen gezeichnet.
+Mungo trägt Sentry–Killer, Argus Sentry–Bloodhound; beide Untertypen stehen
+auch auf den deutschen und englischen Kartenbildern. Dogcatcher kann Argus'
+Subroutine über den bestehenden generischen Untertypenabgleich brechen.
 Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
-führt Quellen und fokussierte Prüfungen; die Weiterentwicklung des ungefähr
-60 Karten großen Sets und echte Balancepartien bleiben eigene Arbeit.
+führt Quellen und fokussierte Prüfungen. Die Standarddecks „Mobile Werkstatt“
+und „Nachtschicht im Netz“ (Runner) sowie „Relaisbetrieb“ und
+„Wiederaufbauzentrale“ (Corp) enthalten je 45 Karten, davon 39 bis 42 aus
+Wartungsfenster. Die beiden Decks jeder Seite decken zusammen alle 30
+Setkarten dieser Seite ab; beide Corpdecks haben 20 Agendapunkte. Deutsche
+und englische Anleitungen sind angebunden. Für den Spielstart genügen
+Originalset und Wartungsfenster. Die Weiterentwicklung des Sets und
+Balancepartien der neuen Deckfassungen bleiben eigene Arbeit.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne

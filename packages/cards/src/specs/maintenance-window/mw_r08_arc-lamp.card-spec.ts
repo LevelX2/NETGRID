@@ -10,7 +10,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Spend an action and 1 credit: Expose an unrezzed piece of ice.\n\nImmediately after you initiate a run, before the first approach to ice, you may choose one or two unrezzed pieces of ice on the attacked data fort and pay 1 credit and put Arc Lamp into maintenance as costs to expose the chosen ice.\n\nRepair — Only while Arc Lamp is installed and in maintenance, during your main phase outside a run: Spend an action and 1 credit: End its maintenance.",
+      "1 action + 1 credit: Expose an unrezzed piece of ice.\n\nOverload: At run start, 1 credit: Expose 1 or 2 unrezzed ice on the attacked data fort.\n\nMaintenance: 1 action + 1 credit: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("expose_unrezzed_ice"),
@@ -25,7 +25,7 @@ export const cardSpec = {
       de: {
         title: "Lichtbogenlampe",
         rulesText:
-          "Eine Aktion und 1 Credit: Decke ein ungerezztes ICE auf (Expose).\n\nUnmittelbar nachdem du einen Run begonnen hast, vor der ersten ICE-Annäherung, darfst du ein oder zwei ungerezzte ICE auf dem angegriffenen Datenfort wählen und 1 Credit bezahlen sowie Lichtbogenlampe als Kosten in Wartung versetzen, um die gewählten ICE aufzudecken (Expose).\n\nReparatur — Nur solange Lichtbogenlampe installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 1 Credit: Beende ihre Wartung.",
+          "1 Aktion + 1 Credit: Decke 1 ungerezztes ICE auf.\n\nÜberlastung: Bei Runbeginn, 1 Credit: Decke 1 oder 2 ungerezzte ICE auf dem angegriffenen Fort auf.\n\nWartung: 1 Aktion + 1 Credit: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("expose_unrezzed_ice"),

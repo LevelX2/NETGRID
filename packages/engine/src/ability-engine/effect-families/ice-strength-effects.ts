@@ -1,6 +1,6 @@
 import type { CardInstanceId } from "@netgrid/shared";
 import {
-  recordRunEndIceCounter,
+  recordEncounterEndIceCounter,
   removeSameFortIceCounters,
 } from "../installed-ice-counters";
 import type { CardEffectFamilyInput } from "./family-runtime";
@@ -87,7 +87,7 @@ export function executeIceStrengthEffect(
       context.sourceDefinitionId,
       effect.amount,
     );
-    recordRunEndIceCounter(
+    recordEncounterEndIceCounter(
       input.state,
       context.sourceCardId,
       context.encounterIceStrengthBinding.targetIceId,

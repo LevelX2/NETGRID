@@ -238,7 +238,7 @@ export function visibleEncounterStrengthPreparationQuote(
     rezCredits,
     activationCredits,
     corpCreditsAfterPreparationAndUse: afterCredits,
-    runEndCounter: structuredClone(effect.runEndCounter ?? null),
+    encounterEndCounter: structuredClone(effect.encounterEndCounter ?? null),
     remainingEndTheRunCount,
     before,
     after,

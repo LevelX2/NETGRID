@@ -1,4 +1,5 @@
-import { corpFaceupResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
+import { corpResourceTrashOperationProfile } from "../../runtime/corp-canonical-card-facts";
+import { corpResourceTrashTargetSlot } from "./resource-trash-choice";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import {
   compactCampaignId,
@@ -748,7 +749,7 @@ function preparationAndResourceTrashSignals(
     );
     if (!legalAction || !actionIsCurrentlyAffordable(input, legalAction))
       return [];
-    const resourceProfile = corpFaceupResourceTrashOperationProfile(
+    const resourceProfile = corpResourceTrashOperationProfile(
       candidate.sourceDefinitionId,
     );
     if (
@@ -763,22 +764,17 @@ function preparationAndResourceTrashSignals(
           card.definitionId === candidate.sourceDefinitionId,
       )
     ) {
-      const targets = (input.playerView.opponent.rig ?? []).filter(
-        (card) =>
-          card.known &&
-          card.controller === "runner" &&
-          card.type === "resource",
-      );
-      if (targets.length < resourceProfile.minimumFaceupResources) return [];
+      const targetSlotId = corpResourceTrashTargetSlot(input);
+      if (!targetSlotId) return [];
       return [
         {
           campaignId: compactCampaignId({
             ownerModuleId: "corp.punish_campaign",
-            objectiveKey: `faceup-resource-trash:${legalAction.source}`,
+            objectiveKey: `resource-trash-operation:${legalAction.source}`,
           }),
           identity: {
             ownerModuleId: "corp.punish_campaign",
-            objectiveKey: `faceup-resource-trash:${legalAction.source}`,
+            objectiveKey: `resource-trash-operation:${legalAction.source}`,
           },
           phase: "damage",
           sourceDefinitionIds: [candidate.sourceDefinitionId!],
@@ -789,7 +785,14 @@ function preparationAndResourceTrashSignals(
           visibleTerminalProjection: false,
           priorityClass: "P4",
           value: 200,
-          evidenceCode: "corp_engine_legal_faceup_resource_trash",
+          evidenceCode: "corp_engine_legal_resource_trash_after_runs",
+          resourceTrashChoiceBinding: {
+            sourceActionId: legalAction.actionId,
+            selectedAtStateVersion: input.playerView.stateVersion,
+            sourceCardInstanceId: legalAction.source,
+            sourceDefinitionId: candidate.sourceDefinitionId!,
+            targetSlotId,
+          },
         },
       ];
     }

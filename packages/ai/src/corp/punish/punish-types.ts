@@ -45,6 +45,13 @@ export type CorpPunishCampaignSignal = {
   evidenceCode: string;
   evidenceCodes?: string[];
   developmentDrawNeed?: CorpPunishDrawNeed;
+  resourceTrashChoiceBinding?: {
+    sourceActionId: string;
+    selectedAtStateVersion: number;
+    sourceCardInstanceId: string;
+    sourceDefinitionId: number;
+    targetSlotId: string;
+  };
   routeContract?: {
     contractVersion: "corp_punish_route_signal_v1";
     quoteStatus: "complete" | "unknown";

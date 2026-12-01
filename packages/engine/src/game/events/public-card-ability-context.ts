@@ -1,4 +1,8 @@
-import { isRandomPurposeCode, type LegalAction } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  isRandomPurposeCode,
+  type LegalAction,
+} from "@netgrid/shared";
 
 export function applyPublicCardAbilityContext(
   legalAction: LegalAction,
@@ -75,6 +79,8 @@ export function applyPublicCardAbilityContext(
       "gainedCredits",
       "drawnCards",
       "drawnCount",
+      "repairedCardCount",
+      "paidRepairCredits",
       "runnerCreditsAfter",
       "corpCreditsAfter",
       "runnerGripAfter",
@@ -96,6 +102,24 @@ export function applyPublicCardAbilityContext(
     ]) {
       const value = legalAction.payload[key];
       if (value !== undefined) context[key] = value;
+    }
+    if (legalAction.payload.iceStrengthBonusApplied !== undefined) {
+      const {
+        iceStrengthBonusApplied,
+        iceStrengthBonusExpires,
+        targetCardDefinitionId,
+      } = legalAction.payload;
+      if (
+        typeof iceStrengthBonusApplied !== "number" ||
+        !Number.isSafeInteger(iceStrengthBonusApplied) ||
+        iceStrengthBonusApplied === 0 ||
+        iceStrengthBonusExpires !== "encounter_end" ||
+        !isCardDefinitionId(targetCardDefinitionId)
+      )
+        throw new Error("public_encounter_strength_result_invalid");
+      context.iceStrengthBonusApplied = iceStrengthBonusApplied;
+      context.iceStrengthBonusExpires = iceStrengthBonusExpires;
+      context.targetCardDefinitionId = targetCardDefinitionId;
     }
   }
   if (typeof legalAction.payload?.v1917AssetAbility === "string") {

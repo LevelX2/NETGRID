@@ -222,7 +222,7 @@ it("installs and rezzes reusable encounter support through Defense with its dela
     sourceCardInstanceId: f.source,
     sourceDefinitionId: 624,
     sourceTrashed: false,
-    runEndCounter: { counterType: "strain", amount: 1 },
+    encounterEndCounter: { counterType: "strain", amount: 1 },
   });
   expect(hashState(f.state)).toBe(original);
   const selectedInstall = chosen(f, f.state);

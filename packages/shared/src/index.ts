@@ -1936,8 +1936,8 @@ export type RunState = {
     amount: number;
     expires: "encounter_end";
   }>;
-  /** Resolved target-bound aftermath; independent of source activity. Cleared on target departure. */
-  runEndIceCounters?: Array<{
+  /** Current-encounter aftermath; independent of source activity. Cleared on target departure. */
+  encounterEndIceCounters?: Array<{
     runId: RunId;
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -2848,7 +2848,6 @@ export type GameState = {
       | "access_hardware_trash_by_advancement"
       | "access_program_trash_by_advancement"
       | "access_daemon_trash";
-    faceupOnly?: true;
     targetCardType: "resource" | "hardware" | "program" | "daemon";
     minimumTargets: number;
     maximumTargets: number;
@@ -4460,8 +4459,8 @@ export type VisibleCorpEncounterDefenseQuote =
     }
   | VisibleCorpEncounterStrengthQuote;
 
-/** Conditional run-end consequence; the marker applies if its exact ICE remains installed. */
-export type VisibleEncounterStrengthRunEndCounter = {
+/** Encounter-end consequence; the marker applies if its exact ICE remains installed. */
+export type VisibleEncounterStrengthEncounterEndCounter = {
   counterType: "strain";
   amount: number;
   counterEffect: {
@@ -4532,7 +4531,7 @@ export type VisibleCorpEncounterStrengthPreparationQuote = {
       rezCredits: number;
       activationCredits: number;
       corpCreditsAfterPreparationAndUse: number;
-      runEndCounter: VisibleEncounterStrengthRunEndCounter | null;
+      encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
       remainingEndTheRunCount: number;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
@@ -4564,7 +4563,7 @@ export type VisibleCorpEncounterStrengthQuote = {
   | {
       complete: true;
       corpCreditsAfter: number;
-      runEndCounter: VisibleEncounterStrengthRunEndCounter | null;
+      encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
       beforeExchange: VisibleCorpIceRezResourceExchangeQuote | null;

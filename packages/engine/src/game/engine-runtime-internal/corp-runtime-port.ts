@@ -55,7 +55,7 @@ export type CorpRuntimePort = TurnCorpRuntimePort & {
     minimumTargets: number,
     maximumTargets: number,
     selectionOrdering: "ordered" | "unordered",
-    faceupOnly?: true,
+    effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
   ) => void;
   startRunnerInstalledMultiTrashChoice: (
     state: GameState,
