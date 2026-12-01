@@ -1,6 +1,6 @@
 # Globale Vorgaben für das Setdesign
 
-Stand: 2026-12-01
+Stand: 2026-12-02
 
 Diese Grundlage gilt für neue NETGRID-Sets, soweit ihr Setbrief keine
 spezifische Festlegung trifft. Sie beschreibt die gemeinsame Designrichtung.
@@ -233,6 +233,12 @@ verändert die Regelautorität nicht.
 Der Setbrief und die Art Direction wählen eine zusammenhängende Bildsprache.
 Verwandte Darstellung, Lesbarkeit und Gestaltung schaffen Zusammenhang,
 ohne denselben Gegenstand auf jeder Karte zu verlangen.
+
+Ohne ausdrücklich geplante Figurenkontinuität zeigen Personenmotive
+unterschiedliche Menschen. Gesichter, Frisuren, Alter und Kleidung werden
+variiert, damit eine ähnliche Figur nicht unbeabsichtigt zur dominierenden
+Hauptfigur des Sets wird. Bei gegenständlichen Karten bleiben Personen dem
+Gegenstand untergeordnet.
 
 ### Gegenständliche Karten
 

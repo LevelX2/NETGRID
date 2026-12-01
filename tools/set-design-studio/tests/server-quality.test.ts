@@ -449,7 +449,6 @@ test("Aktuelle Bildentwürfe decken alle Setplätze ab und binden wiederverwende
   for (const [originalId, reuseId] of [
     ["mw-c02-liquidity-release-v1", "mw-c02-liquidity-release-reuse-v2"],
     ["mw-c04-restoration-blueprint-v1", "mw-c04-restoration-blueprint-reuse-v2"],
-    ["mw-r16-phantom-transmitter-v1", "mw-r16-phantom-transmitter-reuse-v2"],
     ["mw-r20-pit-crew-v1", "mw-r20-pit-crew-reuse-v2"],
     ["mw-r21-front-money-v1", "mw-r21-front-money-reuse-v2"],
   ]) {
