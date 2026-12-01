@@ -61,6 +61,8 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "leavePlayCleanup",
   "lifecycle",
   "maintenance",
+  // Conditional automatic income is not guaranteed score/start-turn liquidity.
+  "maintenanceEntryCreditReward",
   "modifiers",
   "printedSubroutines",
   "relativeIce",

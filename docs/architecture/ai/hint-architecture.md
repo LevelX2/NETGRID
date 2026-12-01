@@ -64,6 +64,14 @@ dabei nicht zu garantiertem Einkommen. Strategieannotationen bezeichnen die
 Economy-Rolle; den finanzierten Installations-/Rezpfad und den begrenzten
 Payback prüft weiterhin `corp.economy`.
 
+`maintenanceEntryCreditReward` ist ein bedingter automatischer Gewinn aus dem
+Punktebereich. Der Compiler kennt diese mechanische Familie, addiert sie aber
+nicht zum garantierten Wertungsertrag oder Zugbeginneinkommen. Die erste
+tatsächliche eigene Überlastung und die Gutschrift liegen beim gemeinsamen
+Engineowner; dessen reale Ausführung aktualisiert das verfügbare Budget und
+gegebenenfalls die anschließende Trace-Choice. Eine zusätzliche KI-Aktion oder
+ein eigener Kartenresolver entsteht daraus nicht.
+
 Post-Pass-Derez erhält auch für die den Run fortsetzende Variante eigene
 Capability-Semantik. Eine Credit-/Wartungszahlung und ein Selbsttrash bleiben
 verschiedene Kosten; keine dieser Varianten bekommt dadurch einen Run-Ende-

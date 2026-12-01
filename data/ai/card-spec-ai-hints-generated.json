@@ -51201,7 +51201,7 @@
     },
     {
       "cardId": 638,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:de36b92331cd9d1f",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ac3eb55e62733072",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:c3e066bdcf477de1",
       "hint": {
         "cardId": 638,
@@ -51246,6 +51246,7 @@
           "advance",
           "gain_credits_on_score",
           "install_remote",
+          "maintenanceEntryCreditReward",
           "score_agenda",
           "scoredAgenda"
         ]
