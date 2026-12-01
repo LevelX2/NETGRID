@@ -626,6 +626,13 @@ weitere Zeitpunkte, benannte Vorarbeiten und vollständige Vorschläge sind
 eingeklappt. Grunddesignaufträge verwenden dafür ihre eigene Kartenauswahl,
 auch wenn ihr technisches `cardId` leer ist.
 
+Die Layoutstufe übernimmt neben den fertigen PNGs auch ihre Änderungen an
+Rahmen und zugehöriger Dokumentation in den führenden Quellcheckout. Der
+Layoutstart kopiert den dort tatsächlich aktuellen Stand einschließlich noch
+nicht committeter Vorlagenarbeit und bindet ihn als lokalen Git-Baum. Nur die
+anschließende Änderung wird übernommen; fremde Änderungen bleiben erhalten,
+überlappende Änderungen scheitern sichtbar. Der Quellindex bleibt unberührt.
+
 Die CLI bindet den ausführenden Produktionspfad beim Start an. Nach der
 Kartenfreigabe laufen Textausarbeitung und Fachprüfung sowie anschließend
 Regelumsetzung, Illustration und Kartenlayout ohne weiteren Chat-Auftrag.
