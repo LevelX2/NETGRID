@@ -18,7 +18,9 @@ Historische Logo-Ideentafeln und verworfene Explorationsstände werden nicht meh
 - `NETGRID` bleibt der bevorzugte Projektname.
 - Der ausgewählte Lockup ist die führende visuelle Referenz.
 - Das neu gezeichnete rechte Kachel-Icon ist die bevorzugte technische Icon-Basis.
-- Für Client- und Desktop-Icons wird aktuell die Cyber-Fassung unter `apps/web/public/brand/` verwendet.
+- Spiel und Spielverknüpfungen verwenden das cyanblaue Cyber-Zeichen unter
+  `apps/web/public/brand/`; Verwaltung und Maintenance-Verknüpfungen das
+  orangefarbene Zahnrad mit Serversymbol (`netgrid-maintenance.png`/`.ico`).
 
 ## Grenzen
 

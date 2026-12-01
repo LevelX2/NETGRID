@@ -1,6 +1,6 @@
 # Vorläufige Branding-Entscheidung: NETGRID
 
-Stand: 2026-08-12
+Stand: 2026-11-29
 
 ## Entscheidung
 
@@ -17,7 +17,18 @@ Als führende visuelle Referenz gilt der im Repository erhaltene ausgewählte NE
 
 Die früheren Ideentafeln, aus denen diese Auswahl hervorging, sind keine aktive Referenz mehr und werden nur über Git-Historie erhalten.
 
-Für Client- und Desktop-Icons wird aktuell die Cyber-Fassung `apps/web/public/brand/netgrid-icon-cyber-v1.png` verwendet. Das Windows-Icon `apps/web/public/brand/netgrid.ico` wird daraus abgeleitet.
+Die Spieloberfläche und ihre Windows-Verknüpfungen verwenden das cyanblaue
+Cyber-Zeichen `apps/web/public/brand/netgrid-icon-cyber-v1.png` beziehungsweise
+das daraus abgeleitete `netgrid.ico`.
+
+Die Verwaltung verwendet ein eigenständiges orangefarbenes Zahnrad mit
+Serversymbol: `apps/web/public/brand/netgrid-maintenance.png` und
+`netgrid-maintenance.ico`. Farbe und Silhouette unterscheiden sie vom Spiel.
+Das Motiv wurde mit `image_gen` eigens für NETGRID erzeugt; das Windows-Icon
+enthält Größen von 16 bis 256 Pixeln. Alle `/maintenance`-Seiten tragen dieses
+Favicon und den Tabtitel „NETGRID Maintenance“. Die lokale
+Maintenance-Desktopverknüpfung und die Maintenance-Startmenüverknüpfung des
+Installers verwenden dasselbe Verwaltungsicon.
 
 ## Nutzungsstatus
 

@@ -56,6 +56,11 @@ Verdeckte Runner-Kartenidentitäten werden dabei nicht veröffentlicht.
 
 ## Gates und begrenzte Nacharbeit
 
+Die sichtbare Maintenance-Navigation und ihre Übersetzungsbindung liegen in
+`apps/web/app/maintenance/maintenance-shell.tsx`. Das I18N-Quellgate und der
+Oberflächeninventartest prüfen diese Client-Komponente. Der umgebende
+`layout.tsx` bindet sie ein und liefert die serverseitigen Metadaten.
+
 `check:i18n` prüft gleiche Message-Keys in drei Sprachen und die im Gate
 inventarisierten Oberflächen: JSX-Literale, ausgewählte sichtbare Attribute,
 unmittelbare `setNotice`-Literale sowie die gemeinsame Issue-Darstellung
@@ -148,6 +153,16 @@ zusammengefasster Karteneffekt darf dessen Namen über dieselbe Definitions-ID
 beisteuern. Beim Rezzen, Werten oder Trashen durch einen Folgeeffekt zählt
 die Karte des Effektergebnisses. Der Runstart von Social Engineering steht
 in der öffentlich aufgelösten Zielwahl, sofern sie denselben Server nennt.
+
+Die Chronik verknüpft in Titel und Beschreibung jede benannte Karte mit ihrer
+eigenen Vorschau, einschließlich Zielkarten neben der auslösenden Karte.
+Die Bindung stammt aus den öffentlichen Definitions-IDs des Ereignisses und
+seiner Effekte. Live-Spiel und Replay laden dafür dieselben öffentlichen
+Katalogdetails. Tooltip und Kartenöffnung verwenden die Daten der jeweiligen
+Referenz; die Zielkarte übernimmt keine Details der Quelle. Wiederholte
+Nennungen bleiben verknüpft, längere vollständige Namen haben Vorrang vor
+enthaltenen kürzeren Namen. Ohne eindeutige öffentliche Identität entsteht
+keine Kartenverknüpfung; redigierte Einträge erhalten keine Referenzen.
 
 Nur öffentliche oder für die Betrachtungsseite freigegebene Ereignisfelder
 sind Datenquellen. Texte aus `label`, Regeltexten oder KI-Begründungen werden
