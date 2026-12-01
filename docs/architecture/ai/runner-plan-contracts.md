@@ -2013,12 +2013,16 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 Ein wiederverwendbarer Post-Pass-Derez mit eigener Wartung kann als begrenzte
 Vorbereitung zugelassen werden. `post-break-derez-development.ts` verlangt
-einen ruhigen Entwicklungshorizont, freie MU und einen vollständig sichtbaren
-Ein-ICE-Pfad, den ein vorhandener aktiver Breaker vollständig brechen kann.
+einen ruhigen Entwicklungshorizont, freie MU und einen vollständig bekannten,
+gerezzten ICE-Pfad. Vorhandene aktive Breaker müssen jede Schicht vollständig
+brechen können; unbekannte innere Schichten werden nicht ausgelassen.
 Aktuelle Installation, vollständiger Break, spätere Aktivierung und
 Economy-Mindestreserve müssen zusammen finanziert sein. Die Vorbereitung
 kauft eine bedingte Folgeoption; sie erzeugt weder einen Run noch garantierte
-gegnerische Rezkosten. Eine so ausdrücklich zugelassene aktuelle
+gegnerische Rezkosten. Auch der letzte aktuelle Klick darf diese Vorbereitung
+bezahlen; der Folge-Run benötigt später neue Engineangebote. Die konservative
+Pfadreserve setzt Breakerstärke je ICE zurück und zählt keine endlichen
+Ressourcen oder zustandsändernden Breaks mehrfach. Eine so ausdrücklich zugelassene aktuelle
 Development-Action wird durch die allgemeinere Handdiagnose `no_current_need`
 nicht nachträglich gesperrt. Andere Kosten-, MU- und Reservesperren bleiben
 wirksam. Die nativen Polymorph-Kontrollen verwenden die normalen 45-Karten-
@@ -3438,8 +3442,13 @@ verfügbare Abwehraktion.
 
 Ein kanonisch gebundener Post-Pass-Derez, der den Run fortsetzt und seine
 Quelle in Wartung versetzt, wird getrennt vom Derez mit Run-Abbruch bewertet.
-Der aktuelle Owner verlangt das letzte passierte ICE, eine frische erhaltene
-Runreserve und weiterhin bezahlbaren Zugriff. Nur ein sichtbarer Rezpreis
+Der aktuelle Owner verlangt das gerade vollständig gebrochene, passierte ICE,
+eine frische erhaltene Runreserve und weiterhin bezahlbaren Zugriff. Vor
+weiteren ICE wird nur eine ICE-Quelle ohne Wirkung auf andere Karten
+derezzed: Gedruckte Subroutinen und ausschließlich eigene Stärkemodifikatoren
+verändern die verbleibenden ICE nicht. Das Entfernen der Quelle darf die übrige Pfadprojektion nicht
+verändern. Andere Quellen bleiben bis zum abgeschlossenen Pfad zurückgestellt.
+Nur ein sichtbarer Rezpreis
 oberhalb der aktuellen Zahlung begründet bedingten Druck. Ein späterer
 gegnerischer Rez wird nicht als garantiert angenommen. Die gemeinsame
 Kostenprojektion konsumiert den exakt gebundenen Credit- und Wartungspreis

@@ -1,5 +1,32 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
+/** Removing this public ICE cannot remove a modifier of the remaining path.
+ * Additional mechanics need their own transition quote before early derez.
+ */
+export function postPassDerezLeavesRemainingIceUnchanged(
+  definitionId: number | undefined,
+) {
+  const engine =
+    definitionId && planningCardByDefinitionId(definitionId)?.engine;
+  return (
+    !!engine &&
+    Object.keys(engine).every((key) =>
+      [
+        "schemaVersion",
+        "characteristics",
+        "printedSubroutines",
+        "modifiers",
+      ].includes(key),
+    ) &&
+    (engine.modifiers ?? []).every(
+      (m) =>
+        m.kind === "ice_strength" &&
+        m.activeWhile === "rezzed" &&
+        m.appliesTo?.sourceCardOnly === true,
+    )
+  );
+}
+
 /** Mechanical facts only. Investment and current use have separate owners. */
 export function continuingPostBreakDerezProfile(
   definitionId: number | undefined,
