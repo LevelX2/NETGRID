@@ -22,6 +22,13 @@ Die Illustration enthält keine Beschriftung, Rahmen oder Logos. Gesichter
 und entscheidende Motivteile liegen unterhalb der späteren Titelleiste;
 der Ausschnitt berücksichtigt das Bildfenster 676 × 528 px.
 
+Für diese Originalset-Upgrades bleibt das Textfeld im Standardrahmen
+unverändert. Zu lange Texte werden zunächst gleichbedeutend gekürzt.
+Betroffene Fassungen und konkrete Kürzungsvorschläge werden dem Nutzer
+vor der Übernahme gezeigt und gemeinsam geprüft. Ohne ausdrückliche
+Entscheidung werden weder das Textfeld vergrößert noch Texte unter die
+Mindestschriftgröße gedrückt.
+
 ## Bindung und Textprüfung
 
 | Definition | Printing                                 | Originaltitel                 | Deutscher Titel                  | Rez / Trash |
@@ -204,3 +211,42 @@ Zahle seine halben Rezkosten, abgerundet: Der Runner muss ihm begegnen. Der Run 
 **Motiv:** Dr. Dreff steht als eigenständige Wissenschaftlerfigur groß vor einem kompakten ICE-Projektor. Mit einem schwarzen Speicherbaustein in der Hand ruft er eine frei schwebende, scharfkantige ICE-Barriere hervor, deren äußere Segmente schon zerfallen.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_358_dr-dreff.png) · [Verwendeter Imagegen-Prompt](prompts/dr-dreff-v1.md)
+
+## Dritte Tranche in Arbeit: 359–363
+
+Die fünf eigenen Illustrationen sind erzeugt. Die Texte für Stadtnetz
+Jerusalem, Stadtnetz New Galveston und Olivia Salazar passen vollständig
+in den unveränderten neuen Standardrahmen. Jenny Jett und Namatoki Plaza
+sowie vier ältere Umstellungen benötigen die gemeinsame
+[Prüfung der Kürzungsvorschläge](text-review-standard-frame.md). Diese
+Vorschläge sind noch nicht in den CardSpecs übernommen.
+
+### Jenny Jett
+
+Jenny Jett als großes, scharfes Sysop-Porträt: kurze kupferrote Haare, asymmetrische Technikjacke und ein solides ICE-Modul in der Hand. Sie schiebt es in die innerste Aufnahme einer massiven Sicherheitskonsole; Gesicht, Hand und Mechanik tragen das Motiv.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_359_jenny-jett.png) · [Verwendeter Imagegen-Prompt](prompts/jenny-jett-v1.md)
+
+### Stadtnetz Jerusalem
+
+Ein markantes steinernes Netztor mit hellem Sandstein, tiefen Schutzlamellen und sauber eingelassenen Kupferleitungen steht groß im Vordergrund. Alte Mauerformen und präzise moderne Technik bilden ein wiedererkennbares Stadtnetz-Porträt.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_360_jerusalem-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-jerusalem-v1.md)
+
+### Namatoki Plaza
+
+Ein einzelner prägnanter Plaza-Bau mit zwei breiten Flügeln, einer gläsernen Verbindungsbrücke und großzügigen Eingangshallen füllt das Bild. Gebürstetes Metall, dunkler Stein und warmes Innenlicht geben dem zusätzlichen Raum ein konkretes architektonisches Motiv.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_361_namatoki-plaza.png) · [Verwendeter Imagegen-Prompt](prompts/namatoki-plaza-v1.md)
+
+### Stadtnetz New Galveston
+
+Ein großer, wetterfester Netzverteiler am Hafen steht als eigenständiges Objekt im Vordergrund. Dicke Schutzgehäuse, verriegelte Wartungsklappen und schwere Seewall-Befestigungen vermitteln ein teures, widerstandsfähiges Stadtnetz.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_362_new-galveston-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-new-galveston-v1.md)
+
+### Olivia Salazar
+
+Olivia Salazar als klares, großes Sysop-Porträt in einer dunklen Konzernjacke. Mit ruhiger Hand betätigt sie einen mechanischen Rez-Schalter an einer soliden ICE-Konsole; Gesicht und greifbare Bedienung stehen im Mittelpunkt.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_363_olivia-salazar.png) · [Verwendeter Imagegen-Prompt](prompts/olivia-salazar-v1.md)

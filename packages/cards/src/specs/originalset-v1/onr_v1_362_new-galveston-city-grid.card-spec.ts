@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "All nodes and other upgrades installed inside this fort cost [2] to trash, in addition to the normal cost.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+    localizations: {
+      de: {
+        title: "Stadtnetz New Galveston",
+        rulesText:
+          "Alle Nodes und anderen Upgrades in diesem Datenfort kosten beim Trashen zusätzlich 2 Credits.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
