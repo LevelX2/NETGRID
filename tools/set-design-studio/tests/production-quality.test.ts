@@ -7,6 +7,7 @@ import {
   readFileSync,
   rmSync,
   symlinkSync,
+  realpathSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -20,12 +21,126 @@ import {
   publishProductionLayout,
   rewordPrintedSource,
   prepareProduction,
+  prepareProductionDependencies,
   verifyProduction,
 } from "../src/production-runtime.ts";
 import { workerTimeLimitMs } from "../src/controller.ts";
 import type { AgentInput, WorkerOutput } from "../src/adapter.ts";
 import type { CardProduction } from "../src/production-contract.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
+
+test("Produktionscheckout erhält paketlokale Werkzeuge und externe Abhängigkeiten, Workspace-Code bleibt lokal", (t) => {
+  const root = mkdtempSync(
+    path.join(tmpdir(), "netgrid-production-dependencies-"),
+  );
+  t.after(() => rmSync(root, { recursive: true }));
+  const source = path.join(root, "source"),
+    workspace = path.join(root, "checkout");
+  const write = (base: string, relative: string, text: string) => {
+    const file = path.join(base, relative);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, text);
+  };
+  for (const relative of [
+    "node_modules",
+    "tools/set-design-studio/node_modules",
+  ])
+    mkdirSync(path.join(source, relative), { recursive: true });
+  write(
+    workspace,
+    "apps/web/package.json",
+    JSON.stringify({
+      name: "@netgrid/web",
+      dependencies: { next: "1.0.0", "@netgrid/shared": "workspace:*" },
+    }),
+  );
+  write(
+    workspace,
+    "packages/shared/package.json",
+    JSON.stringify({ name: "@netgrid/shared" }),
+  );
+  write(workspace, "packages/shared/index.ts", "worker code");
+  write(source, "packages/shared/index.ts", "main code");
+  write(
+    workspace,
+    "packages/card-images/package.json",
+    JSON.stringify({
+      name: "@netgrid/card-images",
+      dependencies: { fflate: "1.0.0" },
+    }),
+  );
+  write(
+    source,
+    "apps/web/node_modules/next/package.json",
+    JSON.stringify({ name: "next", version: "1.0.0" }),
+  );
+  write(source, "apps/web/node_modules/.bin/next", "bound next binary");
+  write(
+    source,
+    "packages/card-images/node_modules/fflate/package.json",
+    JSON.stringify({ name: "fflate", version: "1.0.0" }),
+  );
+  const production = {
+    sourceRepository: source,
+    runtimeRepository: source,
+    workspace,
+  } as CardProduction;
+  prepareProductionDependencies(production);
+  prepareProductionDependencies(production);
+  for (const relative of [
+    "apps/web/node_modules/next",
+    "packages/card-images/node_modules/fflate",
+  ])
+    assert.equal(
+      realpathSync(path.join(workspace, relative)),
+      realpathSync(path.join(source, relative)),
+    );
+  assert.equal(
+    readFileSync(
+      path.join(workspace, "apps/web/node_modules/.bin/next"),
+      "utf8",
+    ),
+    "bound next binary",
+  );
+  assert.equal(
+    readFileSync(
+      path.join(workspace, "apps/web/node_modules/@netgrid/shared/index.ts"),
+      "utf8",
+    ),
+    "worker code",
+  );
+  rmSync(path.join(source, "apps/web/node_modules/next"), { recursive: true });
+  assert.throws(
+    () => prepareProductionDependencies(production),
+    /apps\/web: installierte Abhängigkeit next fehlt/,
+  );
+});
+
+test("Ein fehlendes lokales Workspace-Paket wird nicht durch Code aus dem Hauptcheckout ersetzt", (t) => {
+  const root = mkdtempSync(
+    path.join(tmpdir(), "netgrid-production-local-dependency-"),
+  );
+  t.after(() => rmSync(root, { recursive: true }));
+  const source = path.join(root, "source"),
+    workspace = path.join(root, "checkout");
+  mkdirSync(path.join(workspace, "apps/web"), { recursive: true });
+  writeFileSync(
+    path.join(workspace, "apps/web/package.json"),
+    JSON.stringify({
+      name: "@netgrid/web",
+      dependencies: { "@netgrid/absent": "workspace:*" },
+    }),
+  );
+  assert.throws(
+    () =>
+      prepareProductionDependencies({
+        sourceRepository: source,
+        runtimeRepository: source,
+        workspace,
+      } as CardProduction),
+    /lokales Workspace-Paket @netgrid\/absent fehlt/,
+  );
+});
 
 test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layoutsnapshot neu", (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-editorial-binding-"));
@@ -448,7 +563,13 @@ test("Ausführungsprüfung akzeptiert pnpm Testscripte sowie Vitest und den Node
       "--maxWorkers=1",
     ],
     ["test:cards"],
-    ["exec", "node", "--test", "--test-name-pattern=card", "scripts/card.test.mjs"],
+    [
+      "exec",
+      "node",
+      "--test",
+      "--test-name-pattern=card",
+      "scripts/card.test.mjs",
+    ],
   ])
     assert.equal(validProductionTestArguments(args), true);
   for (const args of [
