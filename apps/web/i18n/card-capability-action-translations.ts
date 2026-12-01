@@ -15,11 +15,31 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   731: "Lastregler: +4 Stärke für diese Begegnung",
+  742: "Ziehe 2 Karten",
+  751: "Trace endgültig erfolglos beenden",
+  753: "Offene Node oder offenes Upgrade aus Archives installieren",
+  758: "Programm vor der Begegnung installieren",
   759: "Erhalte 2 Credits",
   760: "Erhalte 4 Credits und beginne einen Run",
+  765: "Installiertes Programm gegen Handprogramm austauschen",
+  771: "Programm ohne Icebreaker suchen",
+  772: "Offenes Programm aus dem Heap zurückholen",
+  773: "Offene Runner-Ressource trashen",
+  778: "Bruchlinie: −3 ICE-Stärke für diese Begegnung",
   781: "Ungerezztes ICE exposen",
   782: "Bis zu zwei ICE beim Runstart exposen",
+  783: "Run mit ICE-Stärkereduktion",
+  784: "Run auf HQ oder R&D für Zugriff oder Credits",
+  785: "Run auf HQ oder R&D mit einem Zusatzzugriff",
+  786: "Ziehe 2, dann wirf 1 ab",
+  788: "Lege eine offene Nichtagenda aus Archives unter R&D",
+  792: "Repariere ein oder zwei andere Karten",
+  798: "Vorrangrelais: Erhalte 2 Credits",
+  801: "Bis zu 4 F&E-Karten ordnen, dann 1 ziehen",
+  803: "Run auf F&E und vor Zugriffen die obersten 3 Karten ordnen",
+  804: "Polymorph: Das gerade passierte ICE derezzen",
   806: "Lastregler: alle Belastung eines örtlichen ICE entfernen",
+  807: "Gerezztes ICE von einem anderen Fort verschieben",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -108,11 +128,31 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   666:
     "Vapor Ops: move an advancement counter",
   731: "Load Regulator: +4 strength for this encounter",
+  742: "Draw 2 cards",
+  751: "End this trace unsuccessfully",
+  753: "Install a face-up node or upgrade from Archives",
+  758: "Install a program before the encounter",
   759: "Gain 2 credits",
   760: "Gain 4 credits and initiate a run",
+  765: "Swap an installed program for a program from hand",
+  771: "Find a non-icebreaker program",
+  772: "Recover a face-up program from the heap",
+  773: "Trash a face-up Runner resource",
+  778: "Faultline: −3 ice strength for this encounter",
   781: "Expose an unrezzed piece of ice",
   782: "Expose up to two ice at run start",
+  783: "Run with an encounter strength reduction",
+  784: "Run on HQ or R&D for access or credits",
+  785: "Run on HQ or R&D for one extra access",
+  786: "Draw 2, then discard 1",
+  788: "Put a face-up non-agenda from Archives under R&D",
+  792: "Repair one or two other cards",
+  798: "Priority Relay: Gain 2 credits",
+  801: "Arrange up to 4 R&D cards, then draw 1",
+  803: "Run on R&D and arrange its top 3 cards before accessing",
+  804: "Polymorph: Derez the just-passed ice",
   806: "Load Regulator: remove all strain from one local ice",
+  807: "Move rezzed ice from another fort",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -204,11 +244,31 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
   666:
     "Vapor Ops : déplacer un pion Avancement",
   731: "Load Regulator : +4 de force pour cette rencontre",
+  742: "Piocher 2 cartes",
+  751: "Terminer définitivement cette Trace sans succès",
+  753: "Installer un nœud ou une extension face visible depuis les Archives",
+  758: "Installer un programme avant la rencontre",
   759: "Gagner 2 crédits",
   760: "Gagner 4 crédits et lancer un piratage",
+  765: "Échanger un programme installé contre un programme en main",
+  771: "Chercher un programme qui n’est pas un brise-glace",
+  772: "Récupérer un programme face visible dans le Tas",
+  773: "Effacer une ressource du Runner face visible",
+  778: "Faultline : −3 de force pour la glace pendant cette rencontre",
   781: "Exposer une glace non activée",
   782: "Exposer jusqu’à deux glaces au début du piratage",
+  783: "Lancer un piratage avec réduction de force pendant une rencontre",
+  784: "Pirater HQ ou la R&D pour accéder aux cartes ou gagner des crédits",
+  785: "Pirater HQ ou la R&D pour accéder à une carte supplémentaire",
+  786: "Piocher 2 cartes, puis en défausser 1",
+  788: "Placer une carte face visible hors agenda des Archives sous la R&D",
+  792: "Réparer une ou deux autres cartes",
+  798: "Priority Relay : Gagner 2 crédits",
+  801: "Réordonner jusqu’à 4 cartes de la R&D, puis en piocher 1",
+  803: "Pirater la R&D et réordonner ses 3 premières cartes avant d’y accéder",
+  804: "Polymorph : Désactiver la glace qui vient d’être franchie",
   806: "Load Regulator : retirer tous les marqueurs de tension d’une glace locale",
+  807: "Déplacer une glace activée depuis un autre serveur",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<
@@ -247,6 +307,12 @@ export function localizedCardCapabilityActionLabel(
   action: Pick<LegalAction, "type" | "abilityRef" | "payload">,
   locale: AppLocale,
 ): string | null {
+  // Granted pre-encounter installs keep the shared host/payment/replace modes.
+  if (
+    action.type === "install_card" &&
+    action.payload?.preEncounterInstallSourceId !== undefined
+  )
+    return null;
   const capabilityId = cardCapabilityIdForAction(action);
   if (
     action.type === "activated_card_ability" &&
