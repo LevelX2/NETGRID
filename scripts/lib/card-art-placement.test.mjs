@@ -28,6 +28,15 @@ test("ordinary illustrations retain their full centered picture window", () => {
   assert.deepEqual(illustrationBox(box, null, "xMinYMid slice"), { ...box, fit: "xMinYMid slice" });
 });
 
+test("an unsupported Sentry placement fails before the separate renderer can ignore it", () => {
+  const card = { ...templateCard("ice"), iceKind: "sentry" };
+  assert.throws(() => cardSvg(card, {}, {
+    illustration: "generated",
+    artDataUrl: "data:image/png;base64,AAAA",
+    artPlacement: { topInset: 76, fit: "xMidYMin slice" },
+  }), /Unsupported sentry illustration placement/);
+});
+
 test("invalid placement fails instead of silently cropping differently", () => {
   const box = geometry("node").art;
   for (const placement of [

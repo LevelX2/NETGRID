@@ -186,3 +186,19 @@ Entwurfsfassungen werden ausdrücklich unterschieden. Live-Refresh und
 „Oberfläche neu laden“ lesen das Manifest neu, auch wenn die Studio-Datenbank
 unverändert bleibt. Fehlende Proben zeigen den Zustand „noch nicht gerendert“;
 kaputte vorhandene Quellen zeigen die konkrete Diagnose.
+
+## Vorrangrelais: Geräteporträt im Node-Rahmen
+
+Die Bildquelle darf eine explizite `framePlacement` mit oberem Abstand
+`topInset` und vertikalem SVG-Bildanker `fit` führen. Der Renderer setzt diese
+Platzierung innerhalb des bestehenden Bildfensters um und hält sie im
+Bildnachweis fest. Rahmen, Titel, Kosten und Regeltext bewegen sich dadurch
+nicht. Ohne diese Einstellung gilt der normale mittige Bildausschnitt.
+
+Vorrangrelais verwendet seit der Nutzerfreigabe vom 01.12.2026 das große
+Geräteporträt `mw-c18-priority-relay-v2.png`. `topInset: 76` und
+`fit: xMidYMin slice` setzen das Bild bei y=118 unter die Titelzeile. Der
+charakteristische Kupferbügel bleibt vollständig sichtbar; der untere Sockel
+darf angeschnitten sein. Beide normalen Sprachfassungen wurden mit dem
+vollständigen aktuellen CardSpec-Text gerendert und visuell geprüft. Der
+bestehende kompakte Textsatz bleibt bei 24 Pixeln (DE) und 25 Pixeln (EN).

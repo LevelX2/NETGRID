@@ -417,6 +417,27 @@ test("ICE-Hochkantvarianten ergänzen das bestehende Bildmanifest im Kartenkonte
   );
 });
 
+test("Bildplatzierung bleibt an die Illustration gebunden und weist ungültige Angaben ab", async (t) => {
+  const f = await artFixture(t);
+  assert.equal(artworkCatalog(f.directory).assets[0]!.framePlacement, undefined);
+  const placement = { topInset: 76, fit: "xMidYMin slice" };
+  Object.assign(f.asset, { framePlacement: placement });
+  f.writeManifest();
+  assert.deepEqual(artworkCatalog(f.directory).assets[0]!.framePlacement, placement);
+  for (const invalid of [
+    null,
+    { topInset: -1, fit: "xMidYMin slice" },
+    { topInset: 528, fit: "xMidYMin slice" },
+    { topInset: 76.5, fit: "xMidYMin slice" },
+    { topInset: 76, fit: "unknown" },
+    { topInset: 76, fit: "xMidYMin slice", extra: true },
+  ]) {
+    Object.assign(f.asset, { framePlacement: invalid });
+    f.writeManifest();
+    assert.throws(() => artworkCatalog(f.directory), { code: "ART_MANIFEST_INVALID" });
+  }
+});
+
 test("Aktuelle Bildentwürfe decken alle Setplätze ab und binden wiederverwendete Motive an die neue Fassung", () => {
   const catalog = artworkCatalog(
     path.join(repository, "docs/ui-designsets/maintenance-window-studio/art"),
