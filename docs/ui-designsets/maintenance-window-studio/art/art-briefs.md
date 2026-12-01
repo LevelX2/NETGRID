@@ -157,14 +157,15 @@ Zwei weitere mit `image_gen` erzeugte und unabhängig als Entwurf angenommene Sz
 
 ### Pufferkern / Buffer Core
 
-Nahaufnahme eines tragbaren Pufferkerns mit großem türkisfarbenem Wabengitter und drei warmen Pufferzellen in einem gemeinsamen Gehäuse. Gurtösen und Kabel erklären die Verwendung; kein Körper, Gesicht oder konkurrierendes Cyberdeck.
+Der vertraute Pufferkern mit Wabengitter und drei Pufferzellen liegt etwas kleiner auf einer warm beleuchteten Werkbank. Bordeauxrotes Gehäuse und graue Metallkanten ergänzen türkisfarbenen Speicher und warme Zellen. Stoffkante, Schraubendreherspitze und Unterlegscheibe beleben die Ränder; keine Person.
 
-- Neue originale Geräteillustration mit integriertem `image_gen` vom 02.12.2026 nach Nutzerauftrag.
+- Am 02.12.2026 angenommene Bildvariante; generative Bearbeitung des eigenen bisherigen Motivs mit integriertem `image_gen`. Geräteform und charakteristische Teile bleiben erhalten.
+- Eingabe: `mw-r11-buffer-core-v2.png` / SHA-256 `441e04d03ad30274a5efa43be02a4cc4bf10615533de064b1a9d1802dadd194a` im Git-Stand `783331287`.
 - Kartenbindung: `card:mw-r11` / `fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443`
-- Projektasset: `mw-r11-buffer-core-v2.png`; 1536 × 1024 Pixel.
-- Bild-SHA-256: `441e04d03ad30274a5efa43be02a4cc4bf10615533de064b1a9d1802dadd194a`
-- Exakter Prompt: [mw-r11-buffer-core-v2.prompt.txt](mw-r11-buffer-core-v2.prompt.txt); SHA-256 `3058acfdfac55fdf8f2dc17c946ba704d0c8d17b3de817f47ff59cc2fb497e54`
-- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`; charakteristische Teile unterhalb der Titelzeile erhalten. DE/EN-Satz kommt aus den aktuellen CardSpecs.
+- Projektasset: `mw-r11-buffer-core-v3.png`; 1536 × 1024 Pixel.
+- Bild-SHA-256: `5d732234b80ed5bf2afea56c553d6be9d2e96a076472138a882247f2db547d70`
+- Exakter Prompt: [mw-r11-buffer-core-v3.prompt.txt](mw-r11-buffer-core-v3.prompt.txt); SHA-256 `a2fa713a6879a0684dba438fd69fbf6914214c4c20210aa077d0965c4ee4d16f`
+- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`. Der vorhandene Rahmen erhält das etwas weitere Motiv einschließlich der kleinen Randdetails.
 
 ### Speicherbank / Memory Bank
 
@@ -429,14 +430,15 @@ Ein ausziehbares Seitenfach am tragbaren Runnerdeck hält mehrere voneinander ge
 
 ### Phantomsender / Phantom Transmitter
 
-Ein kompakter Phantomsender mit markantem Antennenring, breitem Keramikkörper und geöffneter Sicherung prägt das Bild. Ein schmaler Signaltrug bleibt im Hintergrund. Keine Person; der Sender selbst ist das große, sofort erkennbare Hauptmotiv.
+Der vertraute Phantomsender mit Antennenring, Gurt und Sicherung steht etwas kleiner auf einer feuchten Brüstung. Schieferblaues Gehäuse, kühle Stahlkanten und bernsteinfarbener Signalspalt unterscheiden die Farbstimmung. Rohr, Stecker und ferner Signaltrug bleiben dezente Randdetails.
 
-- Neue originale Geräteillustration mit integriertem `image_gen` vom 02.12.2026 nach Nutzerauftrag.
+- Am 02.12.2026 angenommene Bildvariante; generative Bearbeitung des eigenen bisherigen Motivs mit integriertem `image_gen`. Geräteform und charakteristische Teile bleiben erhalten.
+- Eingabe: `mw-r16-phantom-transmitter-v3.png` / SHA-256 `86a4f29ae7820d893d515d76dc524715349c24ebfc785acf7549df508bf35899` im Git-Stand `783331287`.
 - Kartenbindung: `card:mw-r16` / `392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd`
-- Projektasset: `mw-r16-phantom-transmitter-v3.png`; 1536 × 1024 Pixel.
-- Bild-SHA-256: `86a4f29ae7820d893d515d76dc524715349c24ebfc785acf7549df508bf35899`
-- Exakter Prompt: [mw-r16-phantom-transmitter-v3.prompt.txt](mw-r16-phantom-transmitter-v3.prompt.txt); SHA-256 `9a00bc5e0f262efca2a6c011fcb362081357eee82e3c41431c2afedc1a6fc099`
-- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`; charakteristische Teile unterhalb der Titelzeile erhalten. DE/EN-Satz kommt aus den aktuellen CardSpecs.
+- Projektasset: `mw-r16-phantom-transmitter-v4.png`; 1536 × 1024 Pixel.
+- Bild-SHA-256: `043167392a72efe57a085be7795a53285937238edae2a35a4fa1fbe97ac502e4`
+- Exakter Prompt: [mw-r16-phantom-transmitter-v4.prompt.txt](mw-r16-phantom-transmitter-v4.prompt.txt); SHA-256 `52018fbfb95230a7f74b9cb23b7026bf2267265a082bf4f8c529056433e662b8`
+- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`. Der vorhandene Rahmen erhält das etwas weitere Motiv einschließlich der kleinen Randdetails.
 
 ### Notfallwagen: nachvollziehbarer einzelner Korrekturschritt
 
