@@ -194,6 +194,18 @@ function resolvePendingChoiceDomain(
       host.run.resumeTraceProgramTrashContinuation(state, legalAction);
     return;
   }
+  if (state.pendingChoice.source.startsWith("investment_firm.credit_gain:")) {
+    const continuation: CardCreditGainContinuation | undefined =
+      state.pendingCorpCreditGainReplacement?.continuation;
+    resolveInvestmentFirmCreditGainChoice(state, legalAction, playerAction);
+    if (continuation)
+      host.replacement.resumeCardCreditGainContinuation(
+        state,
+        legalAction,
+        continuation,
+      );
+    return;
+  }
   if (state.trace) {
     host.trace.resolveTraceChoice(state, legalAction, playerAction);
     return;
@@ -326,18 +338,6 @@ function resolvePendingChoiceDomain(
       legalAction,
       playerAction,
     );
-    return;
-  }
-  if (state.pendingChoice.source.startsWith("investment_firm.credit_gain:")) {
-    const continuation: CardCreditGainContinuation | undefined =
-      state.pendingCorpCreditGainReplacement?.continuation;
-    resolveInvestmentFirmCreditGainChoice(state, legalAction, playerAction);
-    if (continuation)
-      host.replacement.resumeCardCreditGainContinuation(
-        state,
-        legalAction,
-        continuation,
-      );
     return;
   }
   if (

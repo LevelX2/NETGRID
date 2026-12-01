@@ -24,6 +24,19 @@ const artManifest = JSON.parse(
   await readFile(path.join(artRoot, "manifest.json"), "utf8"),
 );
 const catalog = createRuntimeCardsById();
+const cardArgument = process.argv.indexOf("--card-id");
+const selectedCardId =
+  cardArgument < 0 ? undefined : Number(process.argv[cardArgument + 1]);
+if (
+  cardArgument >= 0 &&
+  (!Number.isSafeInteger(selectedCardId) ||
+    !manifest.cards.some(
+      (entry) =>
+        entry.cardId === selectedCardId &&
+        catalog[entry.cardId]?.type === "agenda",
+    ))
+)
+  throw Error("--card-id must name a published Maintenance Window agenda.");
 const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const oldFiles = [],
   reports = [];
@@ -31,6 +44,8 @@ const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
   for (const entry of manifest.cards) {
+    if (selectedCardId !== undefined && entry.cardId !== selectedCardId)
+      continue;
     const card = catalog[entry.cardId];
     if (
       !card ||
@@ -92,24 +107,25 @@ try {
 } finally {
   await browser.close();
 }
-manifest.frameSHA256 = sha(
-  JSON.stringify([
-    {
-      source: "frames.mjs",
-      sha256: sha(
-        await readFile(
-          path.join(root, "docs/ui-designsets/maintenance-window/frames.mjs"),
+if (selectedCardId === undefined)
+  manifest.frameSHA256 = sha(
+    JSON.stringify([
+      {
+        source: "frames.mjs",
+        sha256: sha(
+          await readFile(
+            path.join(root, "docs/ui-designsets/maintenance-window/frames.mjs"),
+          ),
         ),
-      ),
-    },
-    {
-      source: "card-rule-symbols.mjs",
-      sha256: sha(
-        await readFile(path.join(root, "scripts/lib/card-rule-symbols.mjs")),
-      ),
-    },
-  ]),
-);
+      },
+      {
+        source: "card-rule-symbols.mjs",
+        sha256: sha(
+          await readFile(path.join(root, "scripts/lib/card-rule-symbols.mjs")),
+        ),
+      },
+    ]),
+  );
 await writeFile(manifestFile, JSON.stringify(manifest, null, 2) + "\n");
 const retained = new Set(
   manifest.cards.flatMap((entry) => [entry.de.file, entry.en.file]),

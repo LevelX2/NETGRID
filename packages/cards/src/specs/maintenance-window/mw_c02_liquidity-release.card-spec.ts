@@ -10,11 +10,13 @@ export const cardSpec = {
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
-    rulesText: "When you score Liquidity Release, gain 3 credits.",
+    rulesText:
+      "When you score Liquidity Release, gain 3 credits.\n\nThe first time each turn you overload one of your cards, gain 2 credits.",
     localizations: {
       de: {
         title: "Liquiditätsfreigabe",
-        rulesText: "Wenn du Liquiditätsfreigabe wertest, erhalte 3 Credits.",
+        rulesText:
+          "Wenn du Liquiditätsfreigabe wertest, erhalte 3 Credits.\n\nDas erste Mal in jedem Zug, wenn du eine deiner Karten überlastest, erhalte 2 Credits.",
       },
     },
   },
@@ -29,6 +31,11 @@ export const cardSpec = {
         source: "project_ruling",
         reference:
           "studio:card:mw-c02:21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
+      },
+      {
+        source: "project_ruling",
+        reference:
+          "docs/architecture/card-rules/maintenance-window-pilot-contract.md#liquiditätsfreigabe",
       },
     ],
   },
@@ -56,6 +63,14 @@ export const cardSpec = {
       kind: "gain_credits_on_score",
       recipient: "corp",
       amount: 3,
+      visibility: "public",
+    },
+    maintenanceEntryCreditReward: {
+      capabilityKey: capabilityKey("maintenance_entry_credit_reward"),
+      addressability: ["plan", "quote", "debug"],
+      availability: "corp_scored",
+      trigger: "first_own_maintenance_entry_each_turn",
+      amount: 2,
       visibility: "public",
     },
   },

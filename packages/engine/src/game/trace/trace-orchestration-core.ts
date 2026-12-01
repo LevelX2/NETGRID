@@ -371,6 +371,46 @@ export function traceBidChoice(
   };
 }
 
+/** Automatic income may arrive after a subroutine has opened its next choice.
+ * Requote the same Corp bid from current payment resources and printed limits. */
+export function refreshCorpTraceBidChoice(host: TraceOrchestrationHost): void {
+  const { state } = host;
+  const { trace, pendingChoice } = state;
+  if (
+    !trace ||
+    trace.status !== "corp_bid" ||
+    pendingChoice?.kind !== "bid_amount" ||
+    pendingChoice.side !== "corp" ||
+    pendingChoice.source !== `trace:${trace.traceId}`
+  )
+    throw new Error("trace_corp_bid_refresh_binding_invalid");
+  const counterPool = host.counters.corpTraceCounterPoolTotal();
+  const capacity =
+    state.corp.credits +
+    counterPool +
+    host.counters.recurringTraceCreditPoolTotal() +
+    (trace.fortTraceBitPoolSourceCardInstanceId
+      ? host.counters.cardCounter(
+          trace.fortTraceBitPoolSourceCardInstanceId,
+          "bit",
+        )
+      : 0);
+  trace.corpBidMax =
+    traceRulesDefinitionForTrace(trace).corpBidLimitMode === "payment_capacity"
+      ? capacity
+      : Math.min(capacity, trace.traceLimit + counterPool);
+  state.pendingChoice = {
+    ...traceBidChoice(
+      state,
+      "corp",
+      trace.traceId,
+      pendingChoice.prompt,
+      trace.corpBidMax,
+    ),
+    choiceId: pendingChoice.choiceId,
+  };
+}
+
 function resolveTraceCorpBid(
   host: TraceOrchestrationHost,
   legalAction: LegalAction,

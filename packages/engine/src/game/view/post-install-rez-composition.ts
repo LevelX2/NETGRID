@@ -45,6 +45,7 @@ type Family =
   | "rez_cost"
   | "hosted_credits"
   | "scored_trigger"
+  | "maintenance_reward"
   | "delayed_install"
   | "prep_credit_bonus"
   | "draw_replacement"
@@ -81,6 +82,7 @@ const FAMILIES = {
   hostedProgramCapacity: "local",
   hostedProgramModifiers: "global",
   maintenance: "global",
+  maintenanceEntryCreditReward: "maintenance_reward",
   modifiers: "modifiers",
   selfStealCosts: "local",
   abilities: "local",
@@ -685,7 +687,8 @@ function implementationRefusal(
   // Preserve the specific causal diagnosis before inspecting printed routines.
   if (inFort && implementation.relativeIce) return "relative_ice_dependency";
   if (inFort && implementation.variableRez) return "non_fixed_run_facts";
-  if (willRez && implementation.rezTargetBinding) return "rez_lifecycle_dependency";
+  if (willRez && implementation.rezTargetBinding)
+    return "rez_lifecycle_dependency";
   if (willRez && implementation.lifecycle?.on_rez?.length)
     return "rez_lifecycle_dependency";
   for (const key of Object.keys(
@@ -766,6 +769,30 @@ function implementationRefusal(
         )
           return "unmodeled_card_mechanics";
         break;
+      case "maintenance_reward": {
+        // The cost owner queues this exact income. Ordinary ICE rez pays no
+        // maintenance entry; it cannot re-trigger a background scored source.
+        const reward = implementation.maintenanceEntryCreditReward!;
+        if (
+          !scope.corpScored ||
+          !onlyKnownFields(reward, {
+            capabilityKey: true,
+            abilityKey: true,
+            addressability: true,
+            availability: true,
+            trigger: true,
+            amount: true,
+            visibility: true,
+          }) ||
+          reward.availability !== "corp_scored" ||
+          reward.trigger !== "first_own_maintenance_entry_each_turn" ||
+          reward.visibility !== "public" ||
+          !Number.isSafeInteger(reward.amount) ||
+          reward.amount <= 0
+        )
+          return "unmodeled_card_mechanics";
+        break;
+      }
       case "scored_trigger":
         // These exact score-time effects are not triggered again by ICE rez.
         if (
