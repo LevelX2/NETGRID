@@ -970,6 +970,9 @@
       "randomStandard": "{side} · Zufälliges Standard-Deck",
       "standard": "{name} · {side} · Standard-Deck",
       "personal": "{name} · {side} · Mein Deck",
+      "groups": { "standard": "Standarddecks", "personal": "Eigene Decks" },
+      "chooseDeck": "Deck auswählen",
+      "noPersonalDecks": "Keine eigenen Decks für diese Auswahl vorhanden.",
       "openOnTable": "Im Decktisch ansehen",
       "editOnTable": "Im Decktisch bearbeiten",
       "guide": {

@@ -966,6 +966,9 @@
       "randomStandard": "{side} · Random standard deck",
       "standard": "{name} · {side} · Standard deck",
       "personal": "{name} · {side} · My deck",
+      "groups": { "standard": "Standard decks", "personal": "My decks" },
+      "chooseDeck": "Choose a deck",
+      "noPersonalDecks": "No personal decks available for this selection.",
       "openOnTable": "View on deck table",
       "editOnTable": "Edit on deck table",
       "guide": {
