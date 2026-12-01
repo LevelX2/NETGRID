@@ -810,4 +810,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [652, "move_rezzed_other_fort_ice_at_run_start"],
   null,
   [672, "choose_rez_ice_subtype"],
+  [638, "maintenance_entry_credit_reward"],
 ];
