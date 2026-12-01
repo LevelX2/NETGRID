@@ -5,8 +5,8 @@ Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
 Außenformat bleiben erhalten. Der ältere Agenda-Renderer
 `localized/de/project-frame-v1` ist keine Vorlage für die anderen Typen.
 
-Der aktuelle kanonische Studioentwurf umfasst 60 Karten in Setfassung 8. Daraus
-entstehen 120 vollständige Proben, je eine deutsche und englische Fassung.
+Der kanonische Studioentwurf umfasst 65 Karten. Daraus
+entstehen 130 vollständige Proben, je eine deutsche und englische Fassung.
 Titel, Regeltext, gedruckte Werte, Untertypen, MU und Einzigartigkeit kommen
 aus den aktuellen Kartenartefakten. Die alten Pilottexte werden nicht benutzt.
 Alle Proben bleiben Entwürfe; ein vollständiger Satz ist kein Nachweis guter
@@ -22,14 +22,14 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 | ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
 | Agenda     |      5 | 40/42 · 676 × 528               | 103/694 · 567 · 893                  | Entwicklungsbedarf, Agendapunkte            |
 | ICE        |     10 | 366/42 · 350 × 964              | 65/259 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
-| Node       |      5 | 40/42 · 676 × 528               | 72/694 · 606 · 940                   | Rezkosten, Trashkosten                      |
+| Node       |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 940                   | Rezkosten, Trashkosten                      |
 | Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 940                   | Rezkosten, Trashkosten                      |
-| Operation  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
-| Programm   |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
+| Operation  |      7 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
+| Programm   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
 | Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 893                   | Installationskosten, MU, Untertypen, Stärke |
 | Hardware   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
 | Ressource  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
-| Prep       |      8 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
+| Prep       |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 
 ICE erhält den vorhandenen geteilten Hochkantaufbau mit Regeln links und
 Illustration rechts. Alle anderen Typen behalten Bild oben und Regeln unten.
