@@ -75,6 +75,145 @@ export function layoutCommand(production: CardProduction): string[] {
   ];
 }
 
+export function rewordPrintedSource(
+  source: string,
+  previous: CardProduction["artifact"],
+  next: CardProduction["artifact"],
+): string {
+  ensure(
+    previous.content.kind === "card" && next.content.kind === "card",
+    "PRODUCTION_EDITORIAL_SCOPE",
+    "Textkorrektur benötigt zwei Kartenfassungen.",
+    422,
+  );
+  const previousContent = previous.content;
+  const nextContent = next.content;
+  const changes = (["de", "en"] as const).map(
+    (locale) =>
+      [
+        JSON.stringify(previousContent.texts[locale].rulesText),
+        JSON.stringify(nextContent.texts[locale].rulesText),
+      ] as const,
+  );
+  changes.push([
+    `studio:${previous.artifactId}:${previous.hash}`,
+    `studio:${next.artifactId}:${next.hash}`,
+  ]);
+  for (const [from, to] of changes) {
+    if (from === to) continue;
+    ensure(
+      source.split(from).length === 2,
+      "PRODUCTION_EDITORIAL_SOURCE_CHANGED",
+      "Der ursprüngliche Regeltext oder seine Quellenbindung ist nicht mehr eindeutig vorhanden.",
+      409,
+    );
+    source = source.replace(from, () => to);
+  }
+  return source;
+}
+
+function rebindProductionEditorial(
+  production: CardProduction,
+  job: Record<string, unknown>,
+) {
+  const editorial = production.editorialRevisions?.find(
+    (entry) =>
+      entry.previous.hash === job.artifactHash &&
+      entry.currentHash === production.artifact.hash,
+  );
+  ensure(
+    editorial,
+    "PRODUCTION_WORKSPACE_CHANGED",
+    "Eine abweichende Textrevision benötigt ihre konkrete unabhängige Annahme.",
+    409,
+  );
+  const previous = editorial.previous;
+  const next = production.artifact;
+  const normalized = (artifact: CardProduction["artifact"]) => {
+    const content = structuredClone(artifact.content);
+    ensure(
+      content.kind === "card",
+      "PRODUCTION_EDITORIAL_SCOPE",
+      "Kartentext erforderlich.",
+      422,
+    );
+    content.texts.de.rulesText = "";
+    content.texts.en.rulesText = "";
+    return content;
+  };
+  ensure(
+    JSON.stringify(normalized(previous)) === JSON.stringify(normalized(next)),
+    "PRODUCTION_EDITORIAL_SCOPE",
+    "Redaktion darf ausschließlich die Regeltexte ändern.",
+    422,
+  );
+  const registration = normalCardImplementations(production.sourceRepository, [
+    previous,
+  ]).records[0];
+  ensure(
+    registration?.matchesPrintedDraft && registration.matchesStudioReference,
+    "PRODUCTION_EDITORIAL_SOURCE_CHANGED",
+    "Ursprüngliche Kartenquelle wurde vor der Textkorrektur verändert.",
+    409,
+  );
+  const updates = new Map<string, string>();
+  for (const repo of new Set([
+    production.sourceRepository,
+    production.workspace,
+  ])) {
+    const file = path.join(repo, registration.specPath);
+    updates.set(
+      file,
+      rewordPrintedSource(readFileSync(file, "utf8"), previous, next),
+    );
+  }
+  for (const repo of new Set([
+    production.sourceRepository,
+    production.runtimeRepository,
+    production.workspace,
+  ])) {
+    for (const suffix of ["", "type-variants"]) {
+      const file = path.join(
+        repo,
+        "docs/ui-designsets/maintenance-window-studio/art",
+        suffix,
+        "manifest.json",
+      );
+      if (suffix && !existsSync(file)) continue;
+      const manifest = JSON.parse(readFileSync(file, "utf8"));
+      const entries = manifest.assets.filter(
+        (asset: { cardId: string; artifactHash: string }) =>
+          asset.cardId === previous.artifactId &&
+          asset.artifactHash === previous.hash,
+      );
+      ensure(
+        suffix || entries.length,
+        "PRODUCTION_ART_MISSING",
+        "Vorhandene Illustration der bisherigen Textfassung fehlt.",
+        422,
+      );
+      manifest.assets.push(
+        ...entries.map((asset: { id: string }) => ({
+          ...asset,
+          id: `${asset.id}-text-${next.hash.slice(0, 8)}`,
+          artifactHash: next.hash,
+        })),
+      );
+      updates.set(file, JSON.stringify(manifest, null, 2) + "\n");
+    }
+  }
+  for (const [file, content] of updates) {
+    const temporary = `${file}.${randomUUID()}.tmp`;
+    writeFileSync(temporary, content);
+    renameSync(temporary, file);
+  }
+  job.artifactHash = next.hash;
+  job.layoutInitialized = false;
+  delete job.layoutBaseTree;
+  delete job.layoutPublishedTree;
+  atomicJson(path.join(rootOf(production), "job.json"), job);
+}
+
 export function captureProductionLayout(production: CardProduction): string {
   const index = path.join(rootOf(production), "layout-snapshot.index");
   const run = (args: string[]) =>
@@ -192,7 +331,22 @@ export function prepareProduction(input: AgentInput): void {
       workspace: production.workspace,
     });
   }
-  const job = JSON.parse(readFileSync(recordFile, "utf8"));
+  let job = JSON.parse(readFileSync(recordFile, "utf8"));
+  ensure(
+    job.approvalHash === approvalHash &&
+      job.workspace === production.workspace &&
+      git(production.workspace, ["rev-parse", "HEAD"]).trim() === job.base,
+    "PRODUCTION_WORKSPACE_CHANGED",
+    "Produktionscheckout oder Freigabebindung wurde verändert.",
+    409,
+  );
+  if (
+    job.artifactHash !== production.artifact.hash &&
+    production.editorialRevisions?.length
+  ) {
+    rebindProductionEditorial(production, job);
+    job = JSON.parse(readFileSync(recordFile, "utf8"));
+  }
   ensure(
     job.approvalHash === approvalHash &&
       job.artifactHash === production.artifact.hash &&

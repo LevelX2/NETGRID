@@ -1158,6 +1158,101 @@ export class StudioStore {
       "Aktive Aufträge zuerst bis zum Ergebnis auslaufen lassen.",
       409,
     );
+    if (command === "revise_basic_design_card_text") {
+      const production = current?.production;
+      const previous = production?.artifact;
+      const layout = state.tasks.find(
+        (task) =>
+          task.runId === current?.runId &&
+          task.basicDesign?.productionStage === "layout",
+      );
+      ensure(
+        current?.approval &&
+          previous?.content.kind === "card" &&
+          production &&
+          state.run?.id === current.runId &&
+          layout?.status === "failed" &&
+          p.artifactHash === previous.hash &&
+          !production.editorialProposal,
+        "EDITORIAL_REVISION_UNAVAILABLE",
+        "Textkorrekturen benötigen die aktuelle freigegebene Karte mit fehlgeschlagenem Layout.",
+        409,
+      );
+      ensure(
+        Object.keys(p).every((key) =>
+          [
+            "sessionId",
+            "artifactHash",
+            "rulesText",
+            "reason",
+            "editorSessionId",
+          ].includes(key),
+        ) &&
+          p.rulesText &&
+          typeof p.rulesText === "object" &&
+          !Array.isArray(p.rulesText) &&
+          Object.keys(p.rulesText).sort().join("|") === "de|en",
+        "INVALID_INPUT",
+        "Nur vollständige deutsche und englische Regeltexte dürfen redaktionell geändert werden.",
+        422,
+      );
+      const rules = p.rulesText as Record<string, unknown>;
+      const content = structuredClone(previous.content);
+      for (const locale of ["de", "en"] as const)
+        content.texts[locale].rulesText = textValue(
+          rules[locale],
+          `${locale}-Regeltext`,
+          30000,
+        );
+      const reason = textValue(p.reason, "Redaktionelle Begründung", 6000);
+      const project = this.projects.getProject(previous.projectId);
+      const proposed = this.projects.proposeArtifact(project.id, {
+        expectedSetRevision: project.setRevision,
+        predecessorRevisionId: previous.id,
+        author: {
+          taskId: `chat:${randomUUID()}`,
+          inputHash: hash(JSON.stringify(p)),
+          roleId: "coordinator",
+          sessionId: p.editorSessionId,
+        },
+        content,
+      });
+      const review = this.basicTask(
+        state,
+        current,
+        "specialist",
+        "rules-editor",
+        current.scope.targetIds,
+        [],
+      );
+      review.objective = `Prüfe ausschließlich diese redaktionelle Kürzung unabhängig gegen die bisherige Fassung UND den unveränderten menschlich freigegebenen Grundentwurf. Zahlen, Kosten, Quellen, Zeitpunkt, gemeinsame Marker, Kopienstapelung, Persistenz und Verbrauch dürfen sich nicht ändern. Allgemeine Regelerläuterungen dürfen in den Designnotizen verbleiben. pass und outcome complete nur bei vollständig gleichbedeutendem DE/EN-Text; sonst verdict revise mit konkretem Textbefund. Keine erneute menschliche Freigabe und keine Regeländerung. ${JSON.stringify({ reason, previous: previous.content.texts, proposed: proposed.content.kind === "card" ? proposed.content.texts : null, proposedHash: proposed.hash })}`;
+      production.editorialProposal = {
+        artifact: structuredClone(proposed),
+        reason,
+        reviewTaskId: review.id,
+      };
+      if (layout.attempt > 0 && layout.startedAt)
+        this.recordFailedOutcome(layout);
+      layout.status = "queued";
+      layout.error = null;
+      layout.result = null;
+      layout.sessionId = null;
+      layout.dependsOn.push(review.id);
+      layout.sourceRevision = state.sourceRevision;
+      layout.roleRevision = state.roles.find(
+        (role) => role.id === layout.roleId,
+      )!.revision;
+      current.status = "producing";
+      current.reason =
+        "Regelredaktion prüft den gekürzten Drucktext; Grunddesignfreigabe bleibt erhalten.";
+      state.run.status = "running";
+      state.run.reason = current.reason;
+      state.chargedAt = this.now();
+      syncDesignCardStatus(data, current);
+      this.writeMeta("basic-design", data);
+      this.event("basic_design.editorial_proposed", review.id, current.reason);
+      return;
+    }
     if (command === "reconcile_basic_design") {
       ensure(
         state.run?.status !== "running",
@@ -1995,6 +2090,52 @@ export class StudioStore {
           "Gebundener Fachbericht fehlt.",
           422,
         );
+        const editorial = session.production?.editorialProposal;
+        if (editorial?.reviewTaskId === task.id) {
+          ensure(
+            body.outcome === "complete" && result.verdict === "pass",
+            "EDITORIAL_REVIEW_FAILED",
+            "Die Textkürzung ist noch nicht gleichbedeutend geprüft.",
+            422,
+          );
+          const revision = editorial.artifact;
+          const project = this.projects.getProject(revision.projectId);
+          this.projects.applyDesignDecisions(project.id, project.setRevision, [
+            {
+              kind: "design_revision_commit",
+              revisionId: revision.id,
+              revisionHash: revision.hash,
+              authorInputHash: revision.author.inputHash,
+              reviewer: {
+                taskId: task.id,
+                inputHash: task.inputHash,
+                roleId: task.roleId,
+                sessionId: task.sessionId,
+              },
+              decision: "commit",
+              reason,
+            },
+          ]);
+          const production = session.production!;
+          (production.editorialRevisions ??= []).push({
+            previous: structuredClone(production.artifact),
+            currentHash: revision.hash,
+            reason: editorial.reason,
+            reviewTaskId: task.id,
+          });
+          production.artifact = structuredClone(revision);
+          session.elaborations.push({
+            taskId: revision.author.taskId,
+            draftHash: binding.draftHash!,
+            cards: [structuredClone(revision.content)],
+          });
+          delete production.editorialProposal;
+          this.event(
+            "basic_design.editorial_accepted",
+            task.id,
+            "Redaktioneller Drucktext unabhängig angenommen; freigegebene Mechanik und Entscheidung bleiben unverändert.",
+          );
+        }
         session.specialistReports.push({
           taskId: task.id,
           roleId: task.roleId,
@@ -6330,6 +6471,7 @@ export class StudioStore {
           "add_basic_design_cards",
           "iterate_basic_design",
           "complete_basic_design_details",
+          "revise_basic_design_card_text",
           "approve_basic_design",
           "approve_basic_design_card",
         ].includes(input.command) ||
