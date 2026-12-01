@@ -1161,21 +1161,48 @@ export class StudioStore {
     if (command === "revise_basic_design_card_text") {
       const production = current?.production;
       const previous = production?.artifact;
-      const layout = state.tasks.find(
-        (task) =>
-          task.runId === current?.runId &&
-          task.basicDesign?.productionStage === "layout",
-      );
       ensure(
         current?.approval &&
           previous?.content.kind === "card" &&
           production &&
           state.run?.id === current.runId &&
-          layout?.status === "failed" &&
+          !current.returnToBasic &&
           p.artifactHash === previous.hash &&
           !production.editorialProposal,
         "EDITORIAL_REVISION_UNAVAILABLE",
-        "Textkorrekturen benötigen die aktuelle freigegebene Karte mit fehlgeschlagenem Layout.",
+        "Textkorrekturen benötigen die aktuelle freigegebene Karte ohne offene mechanische Änderung.",
+        409,
+      );
+      if (
+        !state.tasks.some(
+          (task) =>
+            task.runId === current.runId &&
+            task.basicDesign?.kind === "production",
+        )
+      ) {
+        ensure(
+          state.tasks
+            .filter((task) => task.runId === current.runId)
+            .every((task) => task.status === "accepted"),
+          "EDITORIAL_REVISION_UNAVAILABLE",
+          "Die ursprünglichen Fachprüfungen müssen zuerst abgeschlossen sein.",
+          409,
+        );
+        this.beginBasicProduction(state, current);
+      }
+      const layout = productionStages
+        .map((stage) =>
+          state.tasks.find(
+            (task) =>
+              task.runId === current.runId &&
+              task.basicDesign?.productionStage === stage,
+          ),
+        )
+        .find((task) => task && task.status !== "accepted");
+      ensure(
+        layout && ["queued", "failed", "stale"].includes(layout.status),
+        "EDITORIAL_REVISION_UNAVAILABLE",
+        "Offene Produktion zuerst beenden; fertige Karten benötigen einen neuen Arbeitsauftrag.",
         409,
       );
       ensure(
