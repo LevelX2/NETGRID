@@ -1252,6 +1252,9 @@ export type ChoiceOption = {
     temporaryEncounterBreakQuoteJson?: string;
     targetServerId?: ServerId;
     targetIcePosition?: number;
+    /** Public origin binding for an exact installed-ICE movement option. */
+    sourceServerId?: Exclude<ServerId, "new_remote">;
+    sourceIcePosition?: number;
     sourceCardInstanceId?: CardInstanceId;
     targetCardInstanceId?: CardInstanceId;
   };
@@ -2175,6 +2178,15 @@ export type RunState = {
     cardId?: CardInstanceId;
   };
   activeSequence?: MultiServerSuccessSequenceState;
+  /** Unresolved optional triggers captured at this run's actual beginning. */
+  runStartIceMoveWindow?: {
+    serverId: Exclude<ServerId, "new_remote">;
+    sources: Array<{
+      sourceCardInstanceId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      capabilityKey: string;
+    }>;
+  };
   runStartInterventions?: Array<{
     kind: "start_run_redirect_to_source_fort";
     originalServerId: Exclude<ServerId, "new_remote">;

@@ -1425,6 +1425,46 @@ function assertPostPassIceMoveWindows(engine: Record<string, unknown>): void {
       continue;
     }
     if (
+      (entry as Record<string, unknown>).kind ===
+      "move_rezzed_ice_from_other_fort_to_outermost_at_run_start"
+    ) {
+      const path = `$cardSpec.engine.fortRunWindows[${i}]`;
+      const rule = closedObject(
+        entry,
+        new Set([
+          "kind",
+          "timing",
+          "costs",
+          "target",
+          "visibility",
+          "capabilityKey",
+          "addressability",
+        ]),
+        path,
+      );
+      const costs = denseArray(rule.costs, `${path}.costs`);
+      if (costs.length !== 1)
+        invalid(`${path}.costs`, "requires exactly one credit payment");
+      const cost = closedObject(
+        costs[0],
+        new Set(["kind", "amount"]),
+        `${path}.costs[0]`,
+      );
+      if (
+        rule.timing !== "run_start_before_first_approach" ||
+        rule.target !== "rezzed_ice_on_other_own_fort" ||
+        rule.visibility !== "public" ||
+        cost.kind !== "credit" ||
+        !Number.isSafeInteger(cost.amount) ||
+        Number(cost.amount) < 0
+      )
+        invalid(
+          path,
+          "requires the exact public run-start movement window and non-negative credits",
+        );
+      continue;
+    }
+    if (
       (entry as Record<string, unknown>).kind !==
       "move_rezzed_ice_from_other_fort_to_innermost"
     )

@@ -1,0 +1,211 @@
+import type { ChoiceOption, GameState, LegalAction } from "@netgrid/shared";
+import { capabilityKey, canonicalCapabilityId } from "@netgrid/cards/engine";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { corpGeneralCreditAvailability } from "../payment/corp-general-credit-availability";
+import { spendCorpRunTemporaryCreditsForCurrentRunCost } from "../payment/corp-run-credit-payment";
+import { definitionFor, mustServer } from "../state/card-server-lookup";
+
+const KIND = "move_rezzed_ice_from_other_fort_to_outermost_at_run_start";
+
+/** Capture the event's sources once, before any run-start choices or rezzes. */
+export function captureRunStartOtherFortIceMoves(state: GameState): void {
+  const run = state.run;
+  if (!run || run.runStartIceMoveWindow)
+    throw Error("run_start_ice_move_event_binding_invalid");
+  const server = mustServer(state, run.attackedServerId);
+  const sources = server.root
+    .slice()
+    .sort()
+    .flatMap((sourceCardInstanceId) => {
+      const source = state.cardInstances[sourceCardInstanceId];
+      if (
+        !source ||
+        source.controller !== "corp" ||
+        !source.rezzed ||
+        source.maintenance ||
+        source.zone.side !== "corp" ||
+        source.zone.zone !== "serverRoot" ||
+        source.zone.serverId !== server.id
+      )
+        return [];
+      return (
+        cardImplementationForDefinitionId(source.definitionId)
+          ?.fortRunWindows ?? []
+      )
+        .filter((window) => window.kind === KIND)
+        .map((window) => ({
+          sourceCardInstanceId,
+          sourceDefinitionId: source.definitionId,
+          capabilityKey: window.capabilityKey,
+        }));
+    });
+  if (sources.length)
+    run.runStartIceMoveWindow = { serverId: server.id, sources };
+}
+
+/** Current legal targets, not a strategic recommendation or a hidden-board quote. */
+export function runStartOtherFortIceMoveOptions(
+  state: GameState,
+): ChoiceOption[] {
+  const run = state.run;
+  const event = run?.runStartIceMoveWindow;
+  if (
+    !run ||
+    !event ||
+    run.successful ||
+    run.encounteredIceId ||
+    run.phase !== "approach_ice" ||
+    run.startOfRunIceRepositionOpen !== true ||
+    run.attackedServerId !== event.serverId
+  )
+    return [];
+  const target = mustServer(state, event.serverId);
+  const available = corpGeneralCreditAvailability(state);
+  return event.sources.flatMap((binding) => {
+    const source = state.cardInstances[binding.sourceCardInstanceId];
+    const window =
+      source &&
+      cardImplementationForDefinitionId(
+        source.definitionId,
+      )?.fortRunWindows?.find(
+        (candidate) =>
+          candidate.kind === KIND &&
+          candidate.capabilityKey === binding.capabilityKey,
+      );
+    if (
+      !source ||
+      source.definitionId !== binding.sourceDefinitionId ||
+      source.controller !== "corp" ||
+      !source.rezzed ||
+      source.maintenance ||
+      source.zone.side !== "corp" ||
+      source.zone.zone !== "serverRoot" ||
+      source.zone.serverId !== target.id ||
+      !target.root.includes(binding.sourceCardInstanceId) ||
+      window?.kind !== KIND ||
+      available < window.costs[0].amount
+    )
+      return [];
+    return state.corp.servers.flatMap((origin) =>
+      origin.id === target.id
+        ? []
+        : origin.ice.flatMap((iceId, sourceIcePosition) => {
+            const ice = state.cardInstances[iceId];
+            if (
+              !ice ||
+              ice.controller !== "corp" ||
+              !ice.rezzed ||
+              ice.zone.side !== "corp" ||
+              ice.zone.zone !== "serverIce" ||
+              ice.zone.serverId !== origin.id ||
+              definitionFor(state, iceId).type !== "ice"
+            )
+              return [];
+            const label = `${definitionFor(state, binding.sourceCardInstanceId).title}: ${definitionFor(state, iceId).title} aus ${origin.label} nach ${target.label} verschieben (${window.costs[0].amount} Credits)`;
+            return [
+              {
+                id: `ice_move_${binding.sourceCardInstanceId}_${binding.capabilityKey}_${iceId}`,
+                label,
+                publicLabel: label,
+                value: binding.sourceCardInstanceId,
+                metadata: {
+                  optionKind: KIND,
+                  sourceCardInstanceId: binding.sourceCardInstanceId,
+                  targetCardInstanceId: iceId,
+                  targetDefinitionId: ice.definitionId,
+                  sourceServerId: origin.id,
+                  sourceIcePosition,
+                  targetServerId: target.id,
+                  targetIcePosition: target.ice.length,
+                  creditCost: window.costs[0].amount,
+                },
+              },
+            ];
+          }),
+    );
+  });
+}
+
+/** Revalidate the exact current event/option/cost before the first mutation. */
+export function resolveRunStartOtherFortIceMove(
+  state: GameState,
+  action: LegalAction,
+  selectedOptionId: string,
+): void {
+  const run = state.run;
+  const event = run?.runStartIceMoveWindow;
+  const choice = state.pendingChoice;
+  if (
+    !run ||
+    !event ||
+    !choice ||
+    choice.side !== "corp" ||
+    choice.source !==
+      `corp.start_of_run_redirect:${run.runId}:${event.serverId}` ||
+    choice.stateVersion !== state.stateVersion ||
+    action.side !== "corp" ||
+    action.type !== "resolve_choice" ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    action.timingPoint !== state.timingPoint
+  )
+    throw Error("run_start_ice_move_choice_binding_invalid");
+  const offered = choice.options.find(
+    (option) => option.id === selectedOptionId,
+  );
+  const current = runStartOtherFortIceMoveOptions(state).find(
+    (option) => option.id === selectedOptionId,
+  );
+  if (!offered?.metadata || !current?.metadata)
+    throw Error("run_start_ice_move_source_target_or_cost_drift");
+  // JSON persistence may reorder object properties; compare the exact factual fields.
+  const offeredValues = new Map(Object.entries(offered.metadata));
+  const currentEntries = Object.entries(current.metadata);
+  if (
+    offeredValues.size !== currentEntries.length ||
+    currentEntries.some(([key, value]) => offeredValues.get(key) !== value) ||
+    offered.value !== current.value
+  )
+    throw Error("run_start_ice_move_source_target_or_cost_drift");
+  const sourceId = current.metadata!.sourceCardInstanceId!;
+  const iceId = current.metadata!.targetCardInstanceId!;
+  const bindingIndex = event.sources.findIndex(
+    (binding) =>
+      binding.sourceCardInstanceId === sourceId &&
+      current.id === `ice_move_${sourceId}_${binding.capabilityKey}_${iceId}`,
+  );
+  const binding = event.sources[bindingIndex];
+  const ice = state.cardInstances[iceId];
+  if (!binding || ice?.zone.side !== "corp" || ice.zone.zone !== "serverIce")
+    throw Error("run_start_ice_move_event_source_missing");
+  const origin = mustServer(state, ice.zone.serverId);
+  const target = mustServer(state, event.serverId);
+  const creditCost = current.metadata!.creditCost!;
+  const targetIceIndex = target.ice.length;
+  spendCorpRunTemporaryCreditsForCurrentRunCost(state, creditCost);
+  origin.ice.splice(origin.ice.indexOf(iceId), 1);
+  target.ice.push(iceId);
+  ice.zone = { side: "corp", zone: "serverIce", serverId: target.id };
+  event.sources.splice(bindingIndex, 1);
+  run.position = { kind: "ice", serverId: target.id, iceIndex: targetIceIndex };
+  delete state.pendingChoice;
+  action.payload = {
+    ...(action.payload ?? {}),
+    fortRunWindowAbility: KIND,
+    cardId: sourceId,
+    sourceDefinitionId: binding.sourceDefinitionId,
+    cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+    cardImplementationAbilityId: canonicalCapabilityId(
+      binding.sourceDefinitionId,
+      capabilityKey(binding.capabilityKey),
+    ),
+    cardImplementationAbilityKey: binding.capabilityKey,
+    targetCardId: iceId,
+    sourceServerId: origin.id,
+    targetServerId: target.id,
+    targetIceIndex,
+    runId: run.runId,
+    movedIceCount: 1,
+    creditCost,
+    corpCreditsAfter: state.corp.credits,
+  };
+}
