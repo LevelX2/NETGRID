@@ -5,13 +5,22 @@ import {
 } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
+import type { CorpRunStartIceMoveTarget } from "../../actions/run-start-ice-move-facts";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
 import type { CorpCentralDefenseAllocation } from "./corp-central-defense-allocation";
 import { corpRedirectServerExposure } from "./defense-choice-signals";
+import {
+  currentRunStartIceMoveTarget,
+  runStartIceMoveKind,
+} from "../../actions/run-start-ice-move-facts";
 
 type Redirect = Extract<
   NonNullable<CorpGenericDefenseSignal["choiceResolution"]>,
   { kind: "start_run_redirect" }
+>;
+type IceMove = Extract<
+  NonNullable<CorpGenericDefenseSignal["choiceResolution"]>,
+  { kind: "start_run_ice_move" }
 >;
 type Option = NonNullable<
   AiDecisionInput["playerView"]["pendingChoice"]
@@ -99,9 +108,55 @@ export function corpStartRunRedirectDefenseChoiceSignal(
   let bestGain = 0;
   let selectedOptionId = pass[0]!.id;
   let target: Redirect["target"];
+  let iceMove: CorpRunStartIceMoveTarget | undefined;
   const sources = new Set<number>();
   for (const option of choice.options) {
     if (option.id === "pass") continue;
+    if (option.metadata?.optionKind === runStartIceMoveKind) {
+      const move = currentRunStartIceMoveTarget(
+        input.playerView.servers,
+        run.attackedServerId,
+        option,
+      );
+      if (!move || option.selectable === false) return undefined;
+      sources.add(move.sourceDefinitionId);
+      const origin = input.playerView.servers.find(
+        (s) => s.id === move.sourceServerId,
+      )!;
+      const destination = input.playerView.servers.find(
+        (s) => s.id === move.targetServerId,
+      )!;
+      const ice = origin.ice[move.sourceIcePosition]!;
+      if (
+        ice.maintenance ||
+        input.playerView.own.credits - move.creditCost < reserve
+      )
+        continue;
+      // Reuse the current Defense exposure heuristic on certified geometry only.
+      // No claim about break costs, a guaranteed stop, or a future donor attack.
+      const protection =
+        exposure -
+        corpRedirectServerExposure(input, destination.id, allocation, [
+          ...destination.ice,
+          ice,
+        ]);
+      const donorExposure = corpRedirectServerExposure(
+        input,
+        origin.id,
+        allocation,
+        origin.ice.filter((c) => c.instanceId !== ice.instanceId),
+      );
+      const gain =
+        Math.min(protection, exposure - Math.max(0, donorExposure)) -
+        move.creditCost * 250;
+      if (gain > bestGain) {
+        bestGain = gain;
+        selectedOptionId = option.id;
+        iceMove = move;
+        target = undefined;
+      }
+      continue;
+    }
     const quote = quotedDestination(input, option);
     if (!quote || option.selectable === false) return undefined;
     sources.add(quote.sourceDefinitionId);
@@ -118,6 +173,7 @@ export function corpStartRunRedirectDefenseChoiceSignal(
       bestGain = gain;
       selectedOptionId = option.id;
       target = quote;
+      iceMove = undefined;
     }
   }
   return {
@@ -130,22 +186,32 @@ export function corpStartRunRedirectDefenseChoiceSignal(
     urgent: true,
     value: 1000 + bestGain,
     evidenceCode: "start_run_redirect_owned_by_corp_defend_servers",
-    choiceResolution: {
-      kind: "start_run_redirect",
-      choiceId: choice.choiceId,
-      sourceStateVersion: choice.stateVersion,
-      runId: run.runId,
-      originalServerId: run.attackedServerId,
-      selectedOptionId,
-      ...(target ? { target } : {}),
-    },
+    choiceResolution: iceMove
+      ? {
+          kind: "start_run_ice_move",
+          choiceId: choice.choiceId,
+          sourceStateVersion: choice.stateVersion,
+          runId: run.runId,
+          originalServerId: run.attackedServerId,
+          selectedOptionId,
+          target: iceMove,
+        }
+      : {
+          kind: "start_run_redirect",
+          choiceId: choice.choiceId,
+          sourceStateVersion: choice.stateVersion,
+          runId: run.runId,
+          originalServerId: run.attackedServerId,
+          selectedOptionId,
+          ...(target ? { target } : {}),
+        },
   };
 }
 
 function boundStartRunRedirectOption(
   input: AiDecisionInput,
   action: LegalAction,
-  resolution: Redirect,
+  resolution: Redirect | IceMove,
 ): string | undefined {
   const { run, pendingChoice: choice } = input.playerView;
   if (
@@ -170,6 +236,21 @@ function boundStartRunRedirectOption(
     (o) => o.id === resolution.selectedOptionId && o.selectable !== false,
   );
   if (!option) return undefined;
+  if (resolution.kind === "start_run_ice_move") {
+    const current = currentRunStartIceMoveTarget(
+      input.playerView.servers,
+      run.attackedServerId,
+      option,
+    );
+    return current &&
+      Object.keys(current).length === Object.keys(resolution.target).length &&
+      Object.entries(resolution.target).every(
+        ([key, value]) =>
+          current[key as keyof CorpRunStartIceMoveTarget] === value,
+      )
+      ? option.id
+      : undefined;
+  }
   if (!resolution.target) return option.id === "pass" ? option.id : undefined;
   const quote = quotedDestination(input, option);
   return quote &&
@@ -196,11 +277,17 @@ export function planBoundStartRunRedirectSelection(
       s.phase === "resolve_run_redirect" &&
       s.actionIds?.length === 1 &&
       s.actionIds[0] === action.actionId &&
-      s.choiceResolution?.kind === "start_run_redirect",
+      ["start_run_redirect", "start_run_ice_move"].includes(
+        s.choiceResolution?.kind ?? "",
+      ),
   );
   const resolution =
     matches?.length === 1 ? matches[0]?.choiceResolution : undefined;
-  if (resolution?.kind !== "start_run_redirect") return undefined;
+  if (
+    resolution?.kind !== "start_run_redirect" &&
+    resolution?.kind !== "start_run_ice_move"
+  )
+    return undefined;
   const id = boundStartRunRedirectOption(input, action, resolution);
   return id
     ? { choiceId: resolution.choiceId, selectedOptionIds: [id] }

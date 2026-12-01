@@ -657,6 +657,13 @@ können zusätzlich angegeben werden. Ist der persönliche Windows-Teststarter
 vorhanden, wird er verwendet. TEMP/TMP/TMPDIR bleiben auf den Testprozess
 und seinen lokalen Arbeitsordner begrenzt.
 
+Neue oder geänderte Auswahlen für die KI benötigen zusätzlich eine echte
+native `chooseAiAction`-Entscheidung am betreffenden Enginefenster und deren
+erfolgreiche Anwendung. Hint- oder Metadatenprüfungen ersetzen diesen
+Anschluss nicht. Die Behebung gehört in den vorhandenen Fachowner; ein
+stiller Pass oder ein zusätzlicher Chooser sind kein Ersatz. Das verlangt
+keine umfassende neue Strategie und keine zusätzliche menschliche Freigabe.
+
 Produktionsjobs liegen unter `data/local/set-design-studio/production/`.
 Sie erhalten einen eigenen `codex/studio-production-…`-Checkout und verwenden
 `netgrid_production` für gebundene Datei-, Befehls- und Bildzugriffe. Der

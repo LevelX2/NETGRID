@@ -1391,6 +1391,19 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Runbeginn-Verschiebungen von gerezztem ICE zwischen eigenen Forts gehören
+dem vorhandenen Runbeginn-Choice-Owner. Der DTO übernimmt ausschließlich die
+an die aktuelle Engineoption gebundenen Quell-, ICE-, Herkunfts-, Zielpositions-
+und Kostenfelder. Die Entscheidung verwendet die vorhandene aktuelle
+Expositionsheuristik an Ziel und Spender sowie die Creditreserve. Ihre
+Geometrieprojektion behauptet keine neuen Stärkewerte, Breakkosten oder einen
+garantierten Runstopp. Plan, Step, Action-ID, Run, StateVersion, konkrete
+Option und sämtliche Bewegungsfelder bleiben bis zur Ausführung gebunden.
+Fehlende oder geänderte Felder scheitern sichtbar; Ablehnen ist nur die
+ausdrückliche bewertete Option desselben Defense-Plans. Native Kontrollen
+prüfen bezahlten Schutz einer Agenda, unbezahltes Ablehnen ohne entsprechenden
+Nutzen, den Schutz des Spenderforts, Drift und Replay.
+
 Optionale HQ-ICE-Installationen nach einer Wertung verwenden den vorhandenen
 Defense-Service für aktuelle Agendaexposition. Der aktuelle Choice-Plan bindet
 Quellagenda, HQ-ICE, Fort, Enginepreis, Option und StateVersion; die Zugprojektion

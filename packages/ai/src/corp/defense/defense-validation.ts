@@ -1500,6 +1500,61 @@ function validDefenseChoiceResolution(
       return validAgendaPurgeDefenseChoiceResolution(resolution, signal);
     case "resolve_run_redirect": {
       const resolution = defenseRecord(signal.choiceResolution);
+      if (resolution?.kind === "start_run_ice_move") {
+        const target = defenseRecord(resolution.target);
+        return (
+          hasOnlyKeys(
+            resolution,
+            new Set([
+              "kind",
+              "choiceId",
+              "sourceStateVersion",
+              "runId",
+              "originalServerId",
+              "selectedOptionId",
+              "target",
+            ]),
+          ) &&
+          nonEmptyString(resolution.choiceId) &&
+          knownNonNegativeInteger(resolution.sourceStateVersion) &&
+          isRunId(resolution.runId) &&
+          nonEmptyString(resolution.originalServerId) &&
+          Array.isArray(signal.actionIds) &&
+          signal.actionIds.length === 1 &&
+          nonEmptyString(signal.actionIds[0]) &&
+          target !== undefined &&
+          hasOnlyKeys(
+            target,
+            new Set([
+              "sourceCardInstanceId",
+              "sourceDefinitionId",
+              "iceInstanceId",
+              "iceDefinitionId",
+              "sourceServerId",
+              "sourceIcePosition",
+              "targetServerId",
+              "targetIcePosition",
+              "creditCost",
+            ]),
+          ) &&
+          nonEmptyString(target.sourceCardInstanceId) &&
+          isCardDefinitionId(target.sourceDefinitionId) &&
+          nonEmptyString(target.iceInstanceId) &&
+          isCardDefinitionId(target.iceDefinitionId) &&
+          nonEmptyString(target.sourceServerId) &&
+          target.sourceServerId !== target.targetServerId &&
+          target.targetServerId === resolution.originalServerId &&
+          signal.serverId === target.targetServerId &&
+          knownNonNegativeInteger(target.sourceIcePosition) &&
+          knownNonNegativeInteger(target.targetIcePosition) &&
+          knownNonNegativeInteger(target.creditCost) &&
+          nonEmptyString(resolution.selectedOptionId) &&
+          resolution.selectedOptionId.startsWith(
+            `ice_move_${target.sourceCardInstanceId}_`,
+          ) &&
+          resolution.selectedOptionId.endsWith(`_${target.iceInstanceId}`)
+        );
+      }
       if (resolution?.kind === "start_run_redirect") {
         const target = defenseRecord(resolution.target);
         return (
