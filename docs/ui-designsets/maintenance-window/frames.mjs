@@ -48,13 +48,15 @@ export function geometry(family) {
     };
   const agenda = family === "agenda";
   const operation = family === "operation";
+  // Programs reserve room for complete activation and repair instructions.
+  const programInset = family === "program" ? 200 : 0;
   return {
-    art: { x: 40, y: 42, w: 676, h: 528 },
+    art: { x: 40, y: 42, w: 676, h: 528 - programInset },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: operation ? 104 : agenda ? 103 : 70, y: operation ? 669 : agenda ? 660 : 645, width: operation ? 548 : agenda ? 568 : 610, max: 33 },
+    type: { x: operation ? 104 : agenda ? 103 : 70, y: operation ? 669 : agenda ? 660 : 645 - programInset, width: operation ? 548 : agenda ? 568 : 610, max: 33 },
     rules: {
       x: operation ? 104 : agenda ? 103 : 72,
-      y: operation ? 717 : agenda ? 708 : 694,
+      y: operation ? 717 : agenda ? 708 : 694 - programInset,
       width: operation ? 548 : agenda ? 563 : 606,
       bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
@@ -135,7 +137,8 @@ function circle(x, y, r, fill, extra = "") {
 }
 
 function bolts(p) {
-  return [[54, 588], [702, 588], [54, 1002], [702, 1002]].map(([x, y]) =>
+  const seam = geometry(p.family).art.y + geometry(p.family).art.h + 18;
+  return [[54, seam], [702, seam], [54, 1002], [702, 1002]].map(([x, y]) =>
     circle(x, y, 12, "#839382", 'stroke="#1d3027" stroke-width="3"') +
     path(`M${x-6} ${y+5}l12 -10`, "#34483d", 3),
   ).join("");
@@ -151,7 +154,8 @@ function frameBase(card, id, p) {
       result += rect(44 + (row%3)*26, 127 + row*63, 287 - (row%4)*16, 39, "#79c7b6", 'opacity=".13"');
     }
   } else {
-    result += rect(40, 567, 676, 439, p.accent);
+    const panelTop = geometry(card.family).art.y + geometry(card.family).art.h - 3;
+    result += rect(40, panelTop, 676, 1006 - panelTop, p.accent);
     if (card.family === "agenda") {
       result += rect(40, 567, 676, 439, `url(#${id}-agenda-blue)`);
       result += rect(88, 620, 600, 372, `url(#${id}-paper)`, 'rx="9" stroke="#102f67" stroke-width="5"');
@@ -162,9 +166,10 @@ function frameBase(card, id, p) {
       result += rect(86, 630, 584, 348, `url(#${id}-paper)`, 'rx="10" stroke="#3d2919" stroke-width="7"');
       result += rect(90, 634, 576, 340, "none", 'rx="7" stroke="#edd5a3" stroke-width="2.5"');
     } else {
-      result += rect(40, 567, 676, 439, `url(#${id}-mesh)`);
+      result += rect(40, panelTop, 676, 1006 - panelTop, `url(#${id}-mesh)`);
       const x = card.family === "agenda" ? 88 : 58;
-      result += rect(x, 604, 716-x, 402, `url(#${id}-paper)`, 'rx="10"');
+      const insetTop = panelTop + 37;
+      result += rect(x, insetTop, 716-x, 1006 - insetTop, `url(#${id}-paper)`, 'rx="10"');
     }
   }
   return `<g id="${id}-frame-base">${result}</g>`;
@@ -176,8 +181,9 @@ function frameOverlay(card, id, p) {
     content += path("M368 117v137h-14v81h14v158h-18v85h18v147h-15v93h15v188", "#102e26", 7);
     for (let i=0; i<10; i++) content += path(`M${56+i*26} 999V${816+(i%4)*21}h${32+(i%3)*23}v-50`, "#79aa8f", 4, 'opacity=".8"');
   } else {
-    content += rect(40, 568, 676, 38, `url(#${id}-metal)`);
-    content += path("M48 588H280l18 -13h128l19 20h258", p.accent, 5);
+    const seam = geometry(card.family).art.y + geometry(card.family).art.h + 18;
+    content += rect(40, seam - 20, 676, 38, `url(#${id}-metal)`);
+    content += path(`M48 ${seam}H280l18 -13h128l19 20h258`, p.accent, 5);
     if (card.family === "operation") {
       content += `<path d="M548 606l20 -17h148v45h-23v-18H548Z" fill="url(#${id}-operation-copper)" stroke="#59351f" stroke-width="3"/>`;
       content += path("M553 604l17 -12h142v37", "#e4bd7a", 2);
