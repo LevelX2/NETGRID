@@ -25,6 +25,10 @@ import {
 } from "./run-server-identities";
 import { temporaryEncounterOptionFacts } from "./temporary-encounter-option-facts";
 import { openCorpHqBeforeAccess } from "../hidden-zone/corp-hand-archive";
+import {
+  startSuccessfulRunRdReorder,
+  resolveSuccessfulRunRdReorder,
+} from "./successful-run-rd-reorder";
 
 type ActiveRun = NonNullable<GameState["run"]>;
 type SuccessfulRunTagContinuation = Extract<
@@ -154,6 +158,7 @@ export function enterAccessFromSuccessfulRun(
     delete run.successfulRunRunnerCreditGain;
     delete run.successfulRunRequiresCorpCredits;
     delete run.successfulRunPrivateLookCount;
+    delete run.successfulRunRdTopReorderCount;
     delete run.successfulRunArchivesMoveCount;
     if (legalAction) {
       legalAction.payload = {
@@ -184,6 +189,13 @@ export function enterAccessFromSuccessfulRun(
       ...resolvedPayloadFor(legalAction),
     };
   markSuccessfulRunForTurn(host, run);
+  if (startSuccessfulRunRdReorder(host.state, legalAction))
+    return {
+      handled: true,
+      stateChanged: true,
+      ...resolvedPayloadFor(legalAction),
+    };
+  run = mustRun(host);
   if (run.successfulRunAccessReplacement === "optional_runner_gain_credits") {
     const amount = run.successfulRunRunnerCreditGain;
     if (
@@ -485,6 +497,17 @@ export function resolvePreAccessTopRdReorderChoice(
   playerAction: PlayerAction,
 ): void {
   const choice = host.state.pendingChoice;
+  if (
+    resolveSuccessfulRunRdReorder(
+      host.state,
+      legalAction,
+      playerAction,
+      host.choices.selectedChoiceIds(playerAction.selectedChoices),
+    )
+  ) {
+    enterAccessFromSuccessfulRun(host, legalAction);
+    return;
+  }
   if (!choice || !choice.source.startsWith("pre_access.top_rd_reorder"))
     throw new Error("Es ist keine Pre-Access-R&D-Reorder-Choice offen.");
   const sourceCardId = choice.source.split(":")[2] as

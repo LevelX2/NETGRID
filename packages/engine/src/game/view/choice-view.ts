@@ -349,6 +349,25 @@ export function visibleChoiceCardForOption(
   );
   if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
   const cardId = option.value as CardInstanceId;
+  if (choice.source.startsWith("pre_access.top_rd_reorder_prefix:")) {
+    const run = state.run;
+    if (
+      choice.side !== "runner" ||
+      choice.kind !== "select_cards" ||
+      !run?.successful ||
+      run.phase !== "access" ||
+      run.attackedServerId !== "rd" ||
+      choice.source !==
+        `pre_access.top_rd_reorder_prefix:${run.runId}:${state.stateVersion}` ||
+      choice.sourceCardInstanceId !== run.successfulRunSourceCardId ||
+      choice.sourceCardDefinitionId !== run.successfulRunSourceDefinitionId ||
+      !choice.options.some(
+        (o, i) => o.id === cardId && state.corp.rd[i] === cardId,
+      )
+    )
+      throw Error("RUN_RD_REORDER_VIEW_BINDING_INVALID");
+    return visibleOwnCard(state, cardId);
+  }
   const cardSearchPresentation =
     choice.cardSearchPresentation ??
     cardSearchPresentationForChoice(

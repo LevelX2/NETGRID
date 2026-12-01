@@ -2679,6 +2679,23 @@ function appendMakeRunProjection(
           )
         : ["run.any_server"]),
   );
+  if (effect.successfulRunRdTopReorderCount !== undefined) {
+    if (
+      !Number.isSafeInteger(effect.successfulRunRdTopReorderCount) ||
+      effect.successfulRunRdTopReorderCount < 1
+    )
+      throw Error("card_spec_invalid_run_rd_reorder_count");
+    overlay.effects.push({
+      kind: "topdeck_info",
+      scope: "rnd",
+      timing: "successful_run",
+      resource: "cards",
+      target: "private_reorder_top_rd_before_access",
+      amount: effect.successfulRunRdTopReorderCount,
+      finite: true,
+    });
+    overlay.functionSignals.push("access.rnd_topdeck_info");
+  }
   if (effect.encounterIceStrengthDelta !== undefined) {
     if (
       !Number.isSafeInteger(effect.encounterIceStrengthDelta) ||
@@ -5069,6 +5086,8 @@ function deriveRoles(
       if (effect.kind === "make_run") {
         roles.add(cardType);
         roles.add("run_pressure");
+        if (effect.successfulRunRdTopReorderCount !== undefined)
+          for (const role of ["topdeck_info", "rd_pressure"]) roles.add(role);
         if ((effect.successfulRunRunnerCreditGain ?? 0) >= 3)
           roles.add("economy");
       }

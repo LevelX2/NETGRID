@@ -1873,6 +1873,8 @@ export type RunState = {
   successfulRunRunnerCreditGain?: number;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
+  /** Private Runner permutation before breach construction; consumed once. */
+  successfulRunRdTopReorderCount?: number;
   successfulRunArchivesMoveCount?: number;
   phase: "approach_ice" | "encounter_ice" | "movement" | "access";
   position:

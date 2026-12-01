@@ -427,6 +427,9 @@ function makeRunLegalActionProjectionPayload(
     ...(effect.successfulRunPrivateLookCount !== undefined
       ? { successfulRunPrivateLookCount: effect.successfulRunPrivateLookCount }
       : {}),
+    ...(effect.successfulRunRdTopReorderCount !== undefined
+      ? { successfulRunRdTopReorderCount: effect.successfulRunRdTopReorderCount }
+      : {}),
     ...(effect.accessCount !== undefined
       ? { runAccessCount: effect.accessCount }
       : {}),

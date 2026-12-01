@@ -33,7 +33,9 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
-Stand enthält 62 aktive implementierte Karten: Boreas 622 und 624–684.
+Stand enthält 63 aktive implementierte Karten: Boreas 622 und 624–685.
+Indexmanipulation 685 ergänzt einen F&E-Run mit privater Neuordnung der
+obersten drei Karten vor den normalen Zugriffen; ihr Kartenbild folgt separat.
 Systempflege 684 ergänzt die freigegebene lokale Virusbereinigung oder
 Nachschub mit verdecktem HQ-Unterlegen; ihr Kartenbild folgt separat.
 Schichtplaner 683 ergänzt private F&E-Neuordnung mit anschließendem regulärem

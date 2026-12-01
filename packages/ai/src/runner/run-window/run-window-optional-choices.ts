@@ -1,4 +1,8 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
+import {
+  runnerRdReorderOptions,
+  runnerRdReorderSelection,
+} from "./run-window-rd-reorder";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import type {
   EngineWindowResolution,
@@ -16,6 +20,8 @@ import { runnerExposeInstalledOpportunity } from "../expose-information/expose-i
 import { runnerPrefersSuccessfulRunCredits } from "../../run-analysis/successful-run-credit-payoff";
 
 function family(choice: PendingChoice | undefined) {
+  if (choice?.source.startsWith("pre_access.top_rd_reorder_prefix:"))
+    return "rd_reorder" as const;
   return choice?.source.startsWith("runner_run_start.expose_ice:")
     ? ("expose" as const)
     : choice?.source.startsWith("successful_run.credit_gain_replacement:")
@@ -142,7 +148,9 @@ export function bindRunnerOptionalRunChoice(
   )
     throw Error("runner_optional_run_choice_binding_missing");
   let selectedOptionIds: string[];
-  if (family(choice) === "credit_gain") {
+  if (family(choice) === "rd_reorder") {
+    selectedOptionIds = runnerRdReorderSelection(input, action);
+  } else if (family(choice) === "credit_gain") {
     const gain = choice.options.find((o) => o.id === "gain_credits"),
       amount = gain?.value;
     const card =
@@ -310,5 +318,17 @@ export function selectedRunnerOptionalRunChoice(
       action,
       "Complete the optional run choice only from its current run-owner selection and exact options.",
     );
+  if (family(choice) === "rd_reorder") {
+    const options = runnerRdReorderOptions(input, action);
+    if (
+      binding.selectedOptionIds.length !== options.length ||
+      new Set(binding.selectedOptionIds).size !== options.length
+    )
+      throw unresolvedChoiceFailure(
+        input,
+        action,
+        "The selected run must bind the complete private R&D permutation.",
+      );
+  }
   return [...binding.selectedOptionIds];
 }

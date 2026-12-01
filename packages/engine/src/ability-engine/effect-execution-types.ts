@@ -342,6 +342,7 @@ export type CardEffectMakeRunOptions = {
   successfulRunRunnerCreditGain?: number;
   successfulRunRequiresCorpCredits?: boolean;
   successfulRunPrivateLookCount?: number;
+  successfulRunRdTopReorderCount?: number;
   successfulRunArchivesMoveCount?: number;
   followupRunOnEnd?: "optional";
   bypassFirstIce?: boolean;

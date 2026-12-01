@@ -193,6 +193,12 @@ export function startRunForCardImplementation(
               options.successfulRunPrivateLookCount,
           }
         : {}),
+      ...(options.successfulRunRdTopReorderCount !== undefined
+        ? {
+            successfulRunRdTopReorderCount:
+              options.successfulRunRdTopReorderCount,
+          }
+        : {}),
       ...(options.successfulRunArchivesMoveCount !== undefined
         ? {
             successfulRunArchivesMoveCount:

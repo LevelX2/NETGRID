@@ -42,6 +42,7 @@ export type CardImplementationStartRunOptions = Pick<
   | "successfulRunRunnerCreditGain"
   | "successfulRunRequiresCorpCredits"
   | "successfulRunPrivateLookCount"
+  | "successfulRunRdTopReorderCount"
   | "successfulRunArchivesMoveCount"
   | "successfulRunSourceCardId"
   | "successfulRunSourceDefinitionId"

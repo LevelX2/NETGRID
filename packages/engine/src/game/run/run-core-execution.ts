@@ -39,6 +39,7 @@ export type StartRunOptions = Pick<
   | "successfulRunRunnerCreditGain"
   | "successfulRunRequiresCorpCredits"
   | "successfulRunPrivateLookCount"
+  | "successfulRunRdTopReorderCount"
   | "successfulRunArchivesMoveCount"
   | "successfulRunSourceCardId"
   | "successfulRunSourceDefinitionId"
@@ -215,6 +216,12 @@ export function startRun(
     ...(options?.successfulRunPrivateLookCount &&
     options.successfulRunPrivateLookCount > 0
       ? { successfulRunPrivateLookCount: options.successfulRunPrivateLookCount }
+      : {}),
+    ...(options?.successfulRunRdTopReorderCount !== undefined
+      ? {
+          successfulRunRdTopReorderCount:
+            options.successfulRunRdTopReorderCount,
+        }
       : {}),
     ...(options?.successfulRunArchivesMoveCount &&
     options.successfulRunArchivesMoveCount > 0
