@@ -4,6 +4,8 @@ import type { CorpDefenseScoreReserveAssessment } from "../corp/defense/corp-def
 import { type CorpExactIceRezRouteProjection } from "../runtime/corp-exact-ice-rez-route";
 import { type KnownCorpFundedIceInstallRouteProjection } from "../runtime/corp-funded-score-protection";
 import { type ExactProbability } from "../runtime/corp-score-protection-assessment";
+
+import type { CorpRunStartIceMoveTarget } from "../actions/run-start-ice-move-facts";
 import type { CorpScorePriorityClass } from "./corp-score-contracts";
 
 export type CorpDefenseSignalBase = {
@@ -184,6 +186,15 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
           serverId: string;
           creditCost: number;
         };
+      }
+    | {
+        kind: "start_run_ice_move";
+        choiceId: string;
+        sourceStateVersion: number;
+        runId: RunId;
+        originalServerId: string;
+        selectedOptionId: string;
+        target: CorpRunStartIceMoveTarget;
       }
     | {
         kind: "classic_deflector_redirect";

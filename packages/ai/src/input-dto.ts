@@ -1,6 +1,7 @@
 import { validateRunnerMaintenanceHandRepairQuote } from "./actions/runner-maintenance-hand-repair-facts";
 import { validateRunnerEncounterIceStrengthQuote } from "./actions/runner-encounter-ice-strength-facts";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./actions/visible-effective-ice-run-quote";
+import { currentRunStartIceMoveTarget } from "./actions/run-start-ice-move-facts";
 import { sanitizeSubroutineModeQuote } from "./actions/printed-subroutine-choice-facts";
 import { validOptionalCardDefinitionIds } from "./card-definition-id-input";
 import { currentTraceStartFailureQuote } from "./actions/trace-start-failure-facts";
@@ -2960,6 +2961,23 @@ function sanitizeVisibleChoiceRequest(
         ownRig,
         servers,
       );
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
+        choice.source.startsWith("corp.start_of_run_redirect:") &&
+        option.id.startsWith("ice_move_")
+      ) {
+        const context = /^corp\.start_of_run_redirect:\d+:([^:]+)$/.exec(
+          choice.source,
+        );
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          !context ||
+          !currentRunStartIceMoveTarget(servers, context[1]!, option)
+        )
+          throw Error("invalid_run_start_ice_move_metadata");
+        metadata = { ...option.metadata };
+      }
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&

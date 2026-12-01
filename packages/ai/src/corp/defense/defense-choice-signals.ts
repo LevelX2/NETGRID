@@ -1,7 +1,7 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { parseRunIdToken, type RunId } from "@netgrid/shared";
 import { isCardDefinitionId } from "@netgrid/shared";
-import type { AiDecisionInput } from "@netgrid/shared";
+import type { AiDecisionInput, VisibleCard } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import { exactCurrentChoiceAction } from "../../runtime/plan-bound-choice-contract";
@@ -583,6 +583,7 @@ export function corpRedirectServerExposure(
   input: AiDecisionInput,
   serverId: string,
   centralAllocation: CorpCentralDefenseAllocation | undefined,
+  projectedIce?: readonly VisibleCard[],
 ): number {
   const server = input.playerView.servers.find(
     (candidate) => candidate.id === serverId,
@@ -605,7 +606,7 @@ export function corpRedirectServerExposure(
       ? 2_000
       : 0;
   const visibleRootValue = server.root.length * 250;
-  const outermostRezzedIce = [...server.ice]
+  const outermostRezzedIce = [...(projectedIce ?? server.ice)]
     .reverse()
     .find((ice) => ice.rezzed === true);
   const rezzedIceProtection = outermostRezzedIce ? 1_000 : 0;

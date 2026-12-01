@@ -51,10 +51,18 @@ Subroutinen, Sichtbarkeit sowie StateHash und Replay. Kontrollierte
 Vorbedingungen sind ausdrücklich keine gespielte Setup-Historie.
 
 Die generierten KI-Hinweise projizieren mobile Fortverteidigung ohne den
-früheren Installationsrabatt oder Wartungszyklus. Eine strategische Auswahl
-der neuen Runbeginn-Choice durch `corp.defend_servers` ist damit nicht
-nachgewiesen; die frühere Post-Pass-Route ist keine Route dieser Karte mehr.
-Ein zusätzlicher Chooser oder stiller Ersatz wird nicht eingeführt.
+früheren Installationsrabatt oder Wartungszyklus. Die aktuelle Runbeginn-
+Auswahl gehört dem bestehenden `corp.defend_servers`: Der DTO erhält die
+exakten Enginefelder zu Quelle, ICE, Herkunft, Zielposition und Preis. Der
+Defense-Owner verwendet seine vorhandene Expositionsbewertung für das
+angegriffene Fort und den Spenderfort sowie seine Creditreserve. Er bindet
+Verschiebung oder Ablehnen an Plan, Step, Action, Run, StateVersion und Option.
+Die native KI-Kontrolle prüft beide Entscheidungen, einen ebenso gefährdeten
+Spenderfort, Kostenabweichungen, tatsächliche Zahlung und Replay. Das ist
+eine begrenzte aktuelle Heuristik, kein Beweis eines garantierten Runstopps
+oder einer optimalen ICE-Reihenfolge. Die frühere Post-Pass-Route bleibt
+eine andere Fähigkeit. Ein zusätzlicher Chooser oder stiller Ersatz entsteht
+nicht.
 Balancepartien und Bilder gehören zu getrennten Nachweisen. Der im
 Basisentwurf erwähnte Druckspeicher heißt aktuell Lastregler; dieser
 Namensbezug erweitert keine Kartenwirkung.
