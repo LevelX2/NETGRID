@@ -1,5 +1,6 @@
 import { isRemoteServerId } from "@netgrid/shared";
 import { encounterStrengthInstallSignal } from "./encounter-strength-preparation";
+import { iceCounterRepairSignal } from "./ice-counter-repair";
 import {
   corpArchivesRootRecoverySignal,
   corpArchivesRootRezChoiceSignal,
@@ -178,6 +179,13 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
+        const repair = iceCounterRepairSignal(
+          input,
+          candidate,
+          scoreProjects,
+          centralDefenseAllocation,
+        );
+        if (repair) return [repair];
         const encounterStrength = encounterStrengthInstallSignal(
           input,
           candidate,

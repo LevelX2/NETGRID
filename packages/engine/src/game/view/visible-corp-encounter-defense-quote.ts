@@ -184,13 +184,37 @@ function currentEncounterStrengthQuote(
         !Number.isSafeInteger(cost.credits) ||
         cost.credits! < 0,
     ) ||
-    action.payload?.cardImplementationTrashSourceCost !== true ||
+    (action.payload?.cardImplementationTrashSourceCost === true) !==
+      binding.sourceTrashed ||
     Object.values(state.cardInstances).some(
       (card) => card.hostedOn === action.source,
     )
   )
     return incomplete("source_cost_or_lifecycle_projection_required");
   const projected = projectCurrentActivatedAbilityForQuote(state, action);
+  const effect = response.effects[0];
+  const runEndCounter =
+    effect?.kind === "add_current_encounter_ice_strength"
+      ? (effect.runEndCounter ?? null)
+      : null;
+  const projectedSource = projected.cardInstances[action.source];
+  const expectedCounters = [
+    ...(state.run?.runEndIceCounters ?? []),
+    ...(runEndCounter
+      ? [
+          {
+            runId: target.runId,
+            sourceCardInstanceId: action.source,
+            sourceDefinitionId: source.definitionId,
+            targetIceId: target.targetIceId,
+            targetDefinitionId: target.targetDefinitionId,
+            activationStateVersion: state.stateVersion,
+            counterType: runEndCounter.counterType,
+            amount: runEndCounter.amount,
+          },
+        ]
+      : []),
+  ];
   if (
     projected.randomCounter !== state.randomCounter ||
     projected.pendingChoice ||
@@ -203,8 +227,17 @@ function currentEncounterStrengthQuote(
     projected.run.phase !== "encounter_ice" ||
     projected.run.encounteredIceId !== target.targetIceId ||
     projected.corp.credits !== state.corp.credits - creditCost ||
-    projected.cardInstances[action.source]?.zone.zone !== "archives" ||
-    !projected.corp.archives.includes(action.source)
+    JSON.stringify(projected.run.runEndIceCounters ?? []) !==
+      JSON.stringify(expectedCounters) ||
+    (binding.sourceTrashed
+      ? projectedSource?.zone.zone !== "archives" ||
+        !projected.corp.archives.includes(action.source)
+      : !projectedSource?.rezzed ||
+        projectedSource.maintenance === true ||
+        JSON.stringify(projectedSource.zone) !== JSON.stringify(source.zone) ||
+        !projected.corp.servers
+          .find((s) => s.id === target.sourceServerId)
+          ?.root.includes(action.source))
   )
     return incomplete("non_immediate_activation_projection");
   const afterIce = visibleCorpCard(
@@ -224,6 +257,7 @@ function currentEncounterStrengthQuote(
     ...binding,
     complete: true,
     corpCreditsAfter: projected.corp.credits,
+    runEndCounter: structuredClone(runEndCounter),
     before,
     after,
     beforeExchange:

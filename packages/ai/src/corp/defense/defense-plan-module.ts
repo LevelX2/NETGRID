@@ -7,6 +7,11 @@ import {
 } from "./ice-rez-reserve-preparation";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
+import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
+import {
+  assessIceCounterRepair,
+  iceCounterRepairSignal,
+} from "./ice-counter-repair";
 import {
   maintenanceCurrentDomainFacts,
   maintenanceReceiverSupports,
@@ -711,6 +716,20 @@ function defenseCandidates(
           !signal.sourceDefinitionIds.includes(candidate.sourceDefinitionId))
       )
         return false;
+      if (signal.phase === "repair_ice_counters") {
+        const facts = maintenanceCurrentDomainFacts(
+          context.input,
+          context.domain,
+        );
+        return (
+          iceCounterRepairSignal(
+            context.input,
+            candidate,
+            facts.scoreProjects,
+            facts.centralDefenseAllocation,
+          )?.defenseId === signal.defenseId
+        );
+      }
       if (signal.phase === "prepare_access_protection") {
         const facts = maintenanceCurrentDomainFacts(
           context.input,
@@ -1580,7 +1599,8 @@ function selectedExactGenericDefenseRoutes(
     signals.filter(
       (signal) =>
         signal.phase === "install_defense_support" ||
-        signal.phase === "prepare_access_protection",
+        signal.phase === "prepare_access_protection" ||
+        signal.phase === "repair_ice_counters",
     ),
   );
   if (exactIceRoutes.length === 0) {
@@ -2183,6 +2203,22 @@ export function corpDefenseActionDispositions(
     const sourceAction = context.input.legalActions.find(
       (a) => a.actionId === candidate.actionId,
     );
+    const repairFacts = context.domain as
+      | { scoreProjects?: readonly CorpScoreProjectSignal[] }
+      | undefined;
+    const repair = assessIceCounterRepair(
+      context.input,
+      candidate,
+      repairFacts?.scoreProjects,
+      centralAllocation,
+    );
+    if (repair && !repair.signal) {
+      byActionId.set(candidate.actionId, {
+        actionId: candidate.actionId,
+        evidenceCode: repair.evidenceCode,
+      });
+      continue;
+    }
     const quotedSource =
       sourceAction && validateCorpIceRezReservePreparation(sourceAction);
     const sourceServer = context.input.playerView.servers.find((s) =>
@@ -2485,6 +2521,7 @@ function isDefensePlacementPhase(phase: CorpDefenseSignal["phase"]): boolean {
     phase === "install_ice" ||
     phase === "install_defense_support" ||
     phase === "prepare_access_protection" ||
+    phase === "repair_ice_counters" ||
     phase === "resolve_install_targets"
   );
 }

@@ -20,11 +20,16 @@ export function closedEncounterStrengthResponse(
   implementation: CardImplementationDefinition | undefined,
 ) {
   const ability = implementation?.abilities?.[0];
-  if (!implementation || !ability || implementation.abilities?.length !== 1)
-    return;
+  if (!implementation || !ability) return;
   const effect = ability.effects[0];
   const protection = effect?.kind === "ignore_runner_ice_strength_reductions";
+  const delayed =
+    effect?.kind === "add_current_encounter_ice_strength"
+      ? effect.runEndCounter
+      : undefined;
+  const repair = implementation.abilities?.[1];
   if (
+    implementation.abilities?.length !== (delayed ? 2 : 1) ||
     !closed(implementation, ["cardDefinitionId", "unique", "abilities"]) ||
     (implementation.unique &&
       (!closed(implementation.unique, ["kind", "controller"]) ||
@@ -38,6 +43,7 @@ export function closedEncounterStrengthResponse(
       "costs",
       "effects",
       "label",
+      ...(delayed ? ["limit"] : []),
       ...(protection ? ["condition"] : []),
     ]) ||
     ability.kind !== "activated" ||
@@ -48,7 +54,14 @@ export function closedEncounterStrengthResponse(
       effect,
       protection
         ? ["kind", "target", "expires", "visibility"]
-        : ["kind", "target", "amount", "expires", "visibility"],
+        : [
+            "kind",
+            "target",
+            "amount",
+            "expires",
+            "visibility",
+            ...(delayed ? ["runEndCounter"] : []),
+          ],
     ) ||
     (effect.kind !== "add_current_encounter_ice_strength" &&
       effect.kind !== "ignore_runner_ice_strength_reductions") ||
@@ -60,9 +73,52 @@ export function closedEncounterStrengthResponse(
     effect.visibility !== "public" ||
     (effect.kind === "add_current_encounter_ice_strength" &&
       (!Number.isSafeInteger(effect.amount) || effect.amount <= 0)) ||
-    ability.costs.filter(
-      (cost) => cost.kind === "trash_source" && cost.amount === 1,
-    ).length !== 1 ||
+    (delayed
+      ? !closed(delayed, ["counterType", "amount", "counterEffect"]) ||
+        delayed.counterType !== "strain" ||
+        !Number.isSafeInteger(delayed.amount) ||
+        delayed.amount <= 0 ||
+        !closed(delayed.counterEffect, [
+          "kind",
+          "amountPerCounter",
+          "minimumStrength",
+        ]) ||
+        delayed.counterEffect.kind !== "ice_strength" ||
+        !Number.isSafeInteger(delayed.counterEffect.amountPerCounter) ||
+        delayed.counterEffect.amountPerCounter >= 0 ||
+        delayed.counterEffect.minimumStrength !== 0 ||
+        ability.limit?.kind !== "once_per_run_per_source" ||
+        ability.limit.scope !== "source" ||
+        !closed(ability.limit, ["kind", "scope"]) ||
+        ability.costs.some((c) => c.kind !== "credit") ||
+        !repair ||
+        !closed(repair, [
+          "capabilityKey",
+          "addressability",
+          "kind",
+          "timing",
+          "costs",
+          "effects",
+          "label",
+        ]) ||
+        repair.kind !== "activated" ||
+        repair.timing !== "corp_main" ||
+        repair.effects.length !== 1 ||
+        repair.effects[0]?.kind !==
+          "remove_all_counters_from_own_same_fort_ice" ||
+        !closed(repair.effects[0], ["kind", "counterType", "visibility"]) ||
+        repair.effects[0].counterType !== delayed.counterType ||
+        repair.effects[0].visibility !== "public" ||
+        repair.costs.some(
+          (c) =>
+            !closed(c, ["kind", "amount"]) ||
+            !["action", "credit"].includes(c.kind) ||
+            !Number.isSafeInteger(c.amount) ||
+            c.amount < 0,
+        )
+      : ability.costs.filter(
+          (cost) => cost.kind === "trash_source" && cost.amount === 1,
+        ).length !== 1) ||
     ability.costs.some(
       (cost) =>
         !closed(cost, ["kind", "amount"]) ||

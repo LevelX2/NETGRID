@@ -11,6 +11,7 @@ export function corpGenericDefensePriorityClass(
         signal.urgent &&
         (signal.phase === "install_ice" ||
           signal.phase === "install_defense_support" ||
+          signal.phase === "repair_ice_counters" ||
           signal.phase === "fund_rez_reserve" ||
           signal.phase === "resolve_install_targets" ||
           signal.phase === "resolve_install_subtype" ||
@@ -53,8 +54,9 @@ export function corpGenericDefensePriorityClass(
   if (
     genericSignals.some(
       (signal) =>
-        signal.phase === "rez_response" &&
-        signal.rezWindowVerdict === "productive",
+        (signal.phase === "rez_response" &&
+          signal.rezWindowVerdict === "productive") ||
+        signal.phase === "repair_ice_counters",
     )
   )
     return "P5";

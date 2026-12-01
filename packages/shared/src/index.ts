@@ -4442,6 +4442,49 @@ export type VisibleCorpEncounterDefenseQuote =
     }
   | VisibleCorpEncounterStrengthQuote;
 
+/** Conditional run-end consequence; the marker applies if its exact ICE remains installed. */
+export type VisibleEncounterStrengthRunEndCounter = {
+  counterType: "strain";
+  amount: number;
+  counterEffect: {
+    kind: "ice_strength";
+    amountPerCounter: number;
+    minimumStrength: 0;
+  };
+};
+
+/** Current, Corp-private repair action and conditional next-encounter exchange.
+ * It does not certify that the Runner will attack this fort. */
+export type VisibleCorpIceCounterRepairQuote = {
+  schemaVersion: 1;
+  kind: "repair_ice_counters";
+  condition: "same_board_and_visible_runner_budget";
+  actionId: string;
+  stateVersion: number;
+  capabilityKey: string;
+  sourceCardInstanceId: CardInstanceId;
+  sourceDefinitionId: CardDefinitionId;
+  targetIceInstanceId: CardInstanceId;
+  targetDefinitionId: CardDefinitionId;
+  targetServerId: Exclude<ServerId, "new_remote">;
+  counterType: "strain";
+  countersRemoved: number;
+  creditCost: number;
+  clickCost: number;
+} & (
+  | { complete: false; reason: string }
+  | {
+      complete: true;
+      corpCreditsAfter: number;
+      corpClicksAfter: number;
+      remainingEndTheRunCount: number;
+      before: VisibleEffectiveIceRunQuote;
+      after: VisibleEffectiveIceRunQuote;
+      beforeExchange: VisibleCorpIceRezResourceExchangeQuote | null;
+      afterExchange: VisibleCorpIceRezResourceExchangeQuote | null;
+    }
+);
+
 /** Corp-private conditional preparation bound to the current install/rez offer.
  * It guarantees neither a future action nor an unchanged future Runner budget. */
 export type VisibleCorpEncounterStrengthPreparationQuote = {
@@ -4471,6 +4514,7 @@ export type VisibleCorpEncounterStrengthPreparationQuote = {
       rezCredits: number;
       activationCredits: number;
       corpCreditsAfterPreparationAndUse: number;
+      runEndCounter: VisibleEncounterStrengthRunEndCounter | null;
       remainingEndTheRunCount: number;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
@@ -4502,6 +4546,7 @@ export type VisibleCorpEncounterStrengthQuote = {
   | {
       complete: true;
       corpCreditsAfter: number;
+      runEndCounter: VisibleEncounterStrengthRunEndCounter | null;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
       beforeExchange: VisibleCorpIceRezResourceExchangeQuote | null;

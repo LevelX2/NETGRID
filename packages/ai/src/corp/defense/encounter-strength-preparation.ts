@@ -120,7 +120,10 @@ export function assessEncounterStrengthPreparation(
   if (!q.complete) return result(false, `unresolved_${q.reason}`);
   if (!fort) return fail();
   const ice = fort.ice[0];
+  const declared = ability.effects[0];
   if (
+    declared?.kind !== "add_current_encounter_ice_strength" ||
+    !sameStructure(q.runEndCounter, declared.runEndCounter ?? null) ||
     !ice?.known ||
     !ice.rezzed ||
     ice.instanceId !== q.targetIceInstanceId ||

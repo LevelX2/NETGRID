@@ -45,7 +45,9 @@ export function maintenanceReceiverFunctions(
     if (response) {
       const actions = currentActions.filter(
         (action) =>
-          action.source === id && action.type === "activated_card_ability",
+          action.source === id &&
+          action.type === "activated_card_ability" &&
+          action.payload?.cardImplementationAbilityTiming === "corp_encounter",
       );
       for (const action of actions) {
         const binding = activatedAbilityBindingForLegalAction(

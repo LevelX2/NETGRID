@@ -20,6 +20,7 @@ import { getLegalActions } from "./legal-actions";
 const internalOfferPayloadKeys = [
   "corpPostPassIceMoveQuoteJson",
   "corpEncounterStrengthPreparationQuoteJson",
+  "corpIceCounterRepairQuoteJson",
   "cardImplementationFortRunRezSupportQuoteActionId",
   "corpTemporaryIceStrengthPulseQuoteJson",
   "corpZoneTransitionProjectionActionId",
