@@ -242,11 +242,17 @@ Gegenstand untergeordnet.
 
 ### Gegenständliche Karten
 
-Für neue und überarbeitete Illustrationen gegenständlicher Karten gilt in
-der Regel: Der namensgebende Gegenstand steht groß und deutlich im
-Vordergrund. Eine charakteristische Form, Silhouette oder prägende Bauteile
-machen ihn auf den ersten Blick wiedererkennbar. Umgebung, Perspektive und
-Licht unterstützen den Gegenstand und ordnen sich ihm unter.
+Für neue und überarbeitete Illustrationen gegenständlicher Karten ist die
+sofortige Wiedererkennbarkeit des namensgebenden Gegenstands maßgeblich.
+Eine charakteristische Form, Silhouette oder prägende Bauteile machen ihn
+zum klaren Hauptmotiv.
+
+Größe und Perspektive richten sich nach dem Motiv. Große Nahaufnahmen,
+etwas weitere Ansichten und stimmige kleinere Darstellungen dürfen im Set
+nebeneinanderstehen; ein fester prozentualer Füllgrad ist nicht vorgegeben.
+Dezente Randdetails und passende Umgebung ergänzen den Gegenstand.
+Farbpaletten, Materialien und Malweise dürfen zwischen Karten variieren;
+die gemeinsame Welt und gute Lesbarkeit schaffen den Zusammenhang.
 
 Die sofortige Erkennbarkeit wird am fertigen Bild im jeweiligen Kartenrahmen
 und in kleiner Spielanzeige geprüft. Titelzeile, Kostenfelder und

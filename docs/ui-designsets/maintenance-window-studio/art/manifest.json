@@ -115,7 +115,7 @@
       "brief": "Ein Runner richtet am bekannten, noch intakten Sicherheitshindernis ein einzelnes Programm-Modul im geöffneten Anschlussfach seines Cyberdecks aus. Ein kleiner warmer Kontaktbereich, Ersatzmodule und die lesbare entfernte ICE-Barriere zeigen vorbereitete Auswahl und sofortigen Einbau statt Suche, Rabatt oder bereits gewonnenem Angriff."
     },
     {
-      "id": "mw-r11-buffer-core-v2",
+      "id": "mw-r11-buffer-core-v3",
       "cardId": "card:mw-r11",
       "title": {
         "de": "Pufferkern",
@@ -123,10 +123,10 @@
       },
       "artifactHash": "fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443",
       "status": "draft",
-      "file": "mw-r11-buffer-core-v2.png",
-      "sha256": "441e04d03ad30274a5efa43be02a4cc4bf10615533de064b1a9d1802dadd194a",
-      "promptFile": "mw-r11-buffer-core-v2.prompt.txt",
-      "brief": "Nahaufnahme eines tragbaren Pufferkerns mit großem türkisfarbenem Wabengitter und drei warmen Pufferzellen in einem gemeinsamen Gehäuse. Gurtösen und Kabel erklären die Verwendung; kein Körper, Gesicht oder konkurrierendes Cyberdeck.",
+      "file": "mw-r11-buffer-core-v3.png",
+      "sha256": "5d732234b80ed5bf2afea56c553d6be9d2e96a076472138a882247f2db547d70",
+      "promptFile": "mw-r11-buffer-core-v3.prompt.txt",
+      "brief": "Der vertraute Pufferkern mit Wabengitter und drei Pufferzellen liegt etwas kleiner auf einer warm beleuchteten Werkbank. Bordeauxrotes Gehäuse und graue Metallkanten ergänzen türkisfarbenen Speicher und warme Zellen. Stoffkante, Schraubendreherspitze und Unterlegscheibe beleben die Ränder; keine Person.",
       "framePlacement": {
         "topInset": 76,
         "fit": "xMidYMin slice"
@@ -427,7 +427,7 @@
       "brief": "Ein ausziehbares Seitenfach am tragbaren Runnerdeck hält mehrere voneinander getrennte, noch unverbundene Datenkassetten bereit. Eine ruhige Auswahlhandlung zeigt aufbewahrte Optionen und zusätzlichen Vorratsraum, nicht MU, Ziehen, Credits oder kostenlose Installation. Vom leuchtenden Speicherbankraster und Pufferkern-Energievorrat klar abgegrenzt."
     },
     {
-      "id": "mw-r16-phantom-transmitter-v3",
+      "id": "mw-r16-phantom-transmitter-v4",
       "cardId": "card:mw-r16",
       "title": {
         "de": "Phantomsender",
@@ -435,10 +435,10 @@
       },
       "artifactHash": "392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd",
       "status": "draft",
-      "file": "mw-r16-phantom-transmitter-v3.png",
-      "sha256": "86a4f29ae7820d893d515d76dc524715349c24ebfc785acf7549df508bf35899",
-      "promptFile": "mw-r16-phantom-transmitter-v3.prompt.txt",
-      "brief": "Ein kompakter Phantomsender mit markantem Antennenring, breitem Keramikkörper und geöffneter Sicherung prägt das Bild. Ein schmaler Signaltrug bleibt im Hintergrund. Keine Person; der Sender selbst ist das große, sofort erkennbare Hauptmotiv.",
+      "file": "mw-r16-phantom-transmitter-v4.png",
+      "sha256": "043167392a72efe57a085be7795a53285937238edae2a35a4fa1fbe97ac502e4",
+      "promptFile": "mw-r16-phantom-transmitter-v4.prompt.txt",
+      "brief": "Der vertraute Phantomsender mit Antennenring, Gurt und Sicherung steht etwas kleiner auf einer feuchten Brüstung. Schieferblaues Gehäuse, kühle Stahlkanten und bernsteinfarbener Signalspalt unterscheiden die Farbstimmung. Rohr, Stecker und ferner Signaltrug bleiben dezente Randdetails.",
       "framePlacement": {
         "topInset": 76,
         "fit": "xMidYMin slice"
