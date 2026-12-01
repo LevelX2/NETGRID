@@ -1502,7 +1502,8 @@ export function actionButtonLabel(
   );
   if (postPassLabel) return postPassLabel;
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
-  if (capabilityLabel) return capabilityLabel;
+  if (capabilityLabel)
+    return capabilityActionRunTargetLabel(action, capabilityLabel, locale);
   if (locale !== "de")
     return localizedActionButtonLabel(
       action,
@@ -1558,6 +1559,18 @@ export function actionButtonLabel(
     default:
       return normalizeVisibleTerms(action.label);
   }
+}
+
+function capabilityActionRunTargetLabel(
+  action: LegalAction,
+  label: string,
+  locale: AppLocale,
+): string {
+  if (action.type !== "play_event" || action.payload?.runnerEventRun !== true)
+    return label;
+  const serverId = serverTargetIdForAction(action);
+  if (!serverId) throw new Error("card_action_run_target_missing");
+  return `${label} (${localizedServerDisplayLabel(serverId, locale)})`;
 }
 
 function postPassActionButtonLabel(
@@ -1889,8 +1902,47 @@ export function boardCardActionLabel(
     locale,
     rezCardForAction(view, action),
   );
-  const target = installedIceActionTargetDetail(view, action, locale);
+  const target =
+    programSwapActionTargetDetail(view, action, cardPresentationsById, locale) ??
+    installedIceActionTargetDetail(view, action, locale);
   return target ? `${label} (${target})` : label;
+}
+
+function programSwapActionTargetDetail(
+  view: PlayerView,
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.payload?.cardImplementationEffectKind !==
+    "return_installed_program_then_install_grip_program"
+  )
+    return null;
+  const cards = visibleActionCards(view);
+  const targetTitle = (id: unknown): string => {
+    const card =
+      typeof id === "string"
+        ? cards.find((entry) => entry.instanceId === id)
+        : undefined;
+    if (!card?.known)
+      throw new Error("card_action_program_swap_target_missing");
+    const title =
+      publicCardTitle(card.definitionId, cardPresentationsById, locale) ?? card.title;
+    if (!title) throw new Error("card_action_program_swap_target_title_missing");
+    return title;
+  };
+  const targets = `${targetTitle(action.payload.targetCardId)} → ${targetTitle(action.payload.secondTargetCardId)}`;
+  const routes: string[] = [];
+  if (typeof action.payload.hostOnCardId === "string")
+    routes.push(
+      actionPresentationText(locale, "actionInstallIn", {
+        target: targetTitle(action.payload.hostOnCardId),
+      }),
+    );
+  if (action.payload.runnerProgramTrashBeforeInstall === true)
+    routes.push(actionPresentationText(locale, "actionInstallWithProgramTrash"));
+  return [targets, ...routes].join(" · ");
 }
 
 function installedIceActionTargetDetail(
@@ -1931,7 +1983,12 @@ export function contextualCardActionLabel(
   if (isRunnerProgramInstallContextAction(action))
     return runnerProgramInstallContextLabel(action, locale);
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
-  if (capabilityLabel) return stripActionSourcePrefix(capabilityLabel);
+  if (capabilityLabel)
+    return capabilityActionRunTargetLabel(
+      action,
+      stripActionSourcePrefix(capabilityLabel, locale),
+      locale,
+    );
   if (locale !== "de")
     return localizedActionButtonLabel(
       action,
@@ -2102,9 +2159,9 @@ function scoredAgendaAbilityContextLabel(action: LegalAction): string | null {
     : "Credits nehmen";
 }
 
-function stripActionSourcePrefix(label: string): string {
+function stripActionSourcePrefix(label: string, locale: AppLocale = "de"): string {
   const stripped = /^[^:]+:\s*(.+)$/.exec(label.trim())?.[1] ?? label;
-  return normalizeVisibleTerms(stripped);
+  return locale === "de" ? normalizeVisibleTerms(stripped) : stripped;
 }
 
 function cardContextFallbackLabel(action: LegalAction): string {
