@@ -125,7 +125,7 @@ describe("card choice context above the cards", () => {
   });
 
   it.each(["de", "en", "fr"] as const)(
-    "keeps source cards, selections and confirmations in %s card language",
+    "keeps %s printed cards separate from UI names in the header and confirmation",
     (language) => {
       const option = {
         id: 1,
@@ -152,7 +152,7 @@ describe("card choice context above the cards", () => {
         markup.indexOf("<header"),
         markup.indexOf("</header>"),
       );
-      expect(header).toContain(title);
+      expect(header).toContain("Hot-Plug Bay");
       expect(markup).toContain(`Card ${title}`);
       const question = cardChoiceQuestion(
         pending,
@@ -163,16 +163,19 @@ describe("card choice context above the cards", () => {
             selected.card?.definitionId,
             selected.label,
             "",
-            language,
+            "en",
             presentations,
           ).title,
       );
-      expect(question).toContain(title);
+      expect(question).toContain("Hot-Plug Bay");
       expect(pending).toEqual(original);
     },
   );
 
-  it("localizes the discard list without exposing identities of hidden choices", () => {
+  it.each([
+    ["de", de, "en", "Wechselschacht"],
+    ["en", en, "de", "Hot-Plug Bay"],
+  ] as const)("uses %s UI names in the discard list without exposing hidden identities", (locale, messages, cardLanguage, title) => {
     const options = [
       {
         id: 1,
@@ -193,10 +196,10 @@ describe("card choice context above the cards", () => {
       },
     ];
     const markup = renderToStaticMarkup(
-      <IntlProvider locale="en" messages={en} timeZone="UTC">
+      <IntlProvider locale={locale} messages={messages} timeZone="UTC">
         <CatalogCardPresentationsProvider value={presentations}>
           <CardImagePreferenceContext.Provider
-            value={{ cardLanguage: "de", showSetBadges: true }}
+            value={{ cardLanguage, showSetBadges: true }}
           >
             <DiscardChoicePanel
               choice={{ ...choice, source: "discard_phase", options }}
@@ -211,9 +214,9 @@ describe("card choice context above the cards", () => {
         </CatalogCardPresentationsProvider>
       </IntlProvider>,
     );
-    expect(markup).toContain("Wechselschacht");
+    expect(markup).toContain(title);
     expect(markup).toContain("Hidden card");
-    expect(markup.match(/Wechselschacht/g)).toHaveLength(1);
-    expect(markup).not.toContain("Hot-Plug Bay");
+    expect(markup.split(title)).toHaveLength(2);
+    expect(markup).not.toContain(locale === "de" ? "Hot-Plug Bay" : "Wechselschacht");
   });
 });

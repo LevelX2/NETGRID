@@ -27,7 +27,7 @@ import {
   CARD_SCALE_PERCENT_MIN,
   type CardDisplayMode,
 } from "../settings/settings-model";
-import { CardView } from "../cards/CardView";
+import { CardView, type CardChoiceShortcut } from "../cards/CardView";
 import { RunnerHostedCardCluster } from "./RunnerHostedCardCluster";
 import { SideZoneFrame, zoneSideClass } from "./ZoneFrame";
 
@@ -35,15 +35,6 @@ const RUNNER_OPPONENT_GRIP_PREVIEW_LIMIT = 18;
 const CARD_DISPLAY_BASE_MIN_WIDTH = 108;
 
 type CardDetailsById = Parameters<typeof enrichVisibleCard>[1];
-
-type CardChoiceShortcut = {
-  selected: boolean;
-  disabled: boolean;
-  onToggle(): void;
-  label: string;
-  selectedLabel: string;
-  icon?: "add" | "eye";
-};
 
 export type FieldChoiceCardProps = {
   choiceSelected?: boolean;
