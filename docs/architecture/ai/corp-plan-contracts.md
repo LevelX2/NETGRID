@@ -4514,6 +4514,31 @@ Payloadresolver trifft keine weitere Auswahl.
 
 ### Aktuelle Rez-Zahlung mit zusätzlichen Zustandskosten
 
+Die Vorbereitung normaler Root-Rezzes liegt beim jeweiligen bestehenden Owner.
+Handmanagement darf eine installierte unbedingte Hand-/Archivfunktion für
+dünnes HQ oder den fehlenden nächsten Ziehhorizont rezzen, wenn Quelle und
+anschließender Funktionsklick finanziert sind. Erst der nächste reale
+Engine-Frame bietet die Aktivierung und ihre privaten Choices an. Die
+Coverage-Registry erlaubt dafür dem Hand-Owner die exakte `corp_window.rez`-
+Route. Rez selbst zieht keine Karte und verschiebt keine Archivkarte.
+
+Defense konsumiert `corpRootRezPreparationQuoteJson` als privaten bedingten
+Enginebeleg für lokale ICE-Rezrabatte, zusätzliche Root-Trashpreise und
+Runstart-ICE-Bewegung. Quelle, aktuelle Action, Version sowie Root- und
+ICE-Reihenfolge bleiben exakt gebunden. Enginequotierte Vorher-/Nachherpreise
+ersetzen keine künftigen LegalActions. Rabattvorbereitung reserviert mindestens
+einen tatsächlich finanzierbaren passenden Empfänger; während eines Runs muss
+dies das gerade angegangene ICE sein. Bewegungsbereitschaft erhält nur Wert,
+wenn die bestehende globale Schutzbewertung einen sinnvollen Spender belegt und
+der Aktivierungspreis finanzierbar bleibt. Ein statischer Trashaufschlag kann
+eine bereits aktive unbedingte Aktions-Einkommensfunktion oder eine aktuell
+benötigte Hand-/Archivfunktion schützen. Ein späterer Zugriff, ein verhinderter
+Trash oder späteres Einkommen werden dadurch nicht garantiert.
+
+Die normale Spielerangebotsprojektion entfernt diesen privaten Quote. Fehlende
+oder widersprüchliche Quotes unterstützter Quellen scheitern am Faktenvertrag.
+Score- und Zentralreserven bleiben bei jeder Vorbereitung wirksam.
+
 Der bestehende ICE-Zahlungsreceipt bindet optional `derezDiscount` an den
 aktuellen Run, die aktive Rootquelle mit Capability/Fort und genau ein legales
 Spender-ICE mit Definition, Fort und positivem gedrucktem Rezpreis. Die Engine
@@ -4548,7 +4573,11 @@ Die Engine bindet die erhaltene Quelle, die Nutzung je Run und den exakt
 vorgemerkten Marker am Ziel-ICE; vollständige Quotes enthalten die
 deklarierte `runEndCounter`-Folge statt eines erfundenen Selbsttrashs.
 Installations-/Rezvorbereitung bleibt bedingt auf unverändertem sichtbarem
-Board und Runnerbudget. Der aktuelle Schub wird für einen neu verhinderten
+Board und Runnerbudget. Die Installation bleibt auf einen belegbaren lokalen
+Ein-ICE-Pfad begrenzt. Ein tatsächlicher aktueller Approach kann dagegen das
+exakt angegangene ICE eines mehrschichtigen oder zentralen Servers binden;
+der aktuelle Engine-Austausch ersetzt dabei keine Prognose anderer Begegnungen.
+Der aktuelle Schub wird für einen neu verhinderten
 bezahlbaren Break eingesetzt, nicht pauschal wegen seines Creditpreises null.
 
 `ice-counter-repair.ts` bewertet innerhalb desselben Owners die tatsächliche

@@ -42,6 +42,53 @@ function currentCorpMain(input: AiDecisionInput, action: LegalAction) {
     actionMatchesCurrentDecision(input, action)
   );
 }
+
+/** Current normal rez, with an unconditional installed follow-up function.
+ * It quotes no future action ID and grants no draw or archive move itself.
+ */
+export function currentCorpHandArchiveRez(
+  input: AiDecisionInput,
+  action: LegalAction,
+) {
+  if (!currentCorpMain(input, action) || action.type !== "rez_card") return;
+  const server = input.playerView.servers.find((s) =>
+    s.root.some((c) => c.instanceId === action.source),
+  );
+  const source = server?.root.find((c) => c.instanceId === action.source);
+  const ability = source?.definitionId
+    ? corpHandArchiveFunction(source.definitionId)
+    : undefined;
+  if (
+    !source?.known ||
+    !server ||
+    !ability ||
+    source.rezzed ||
+    source.maintenance ||
+    source.owner !== "corp" ||
+    source.controller !== "corp" ||
+    action.payload?.cardId !== source.instanceId ||
+    action.targetRequirements.length ||
+    action.choiceRequirements?.length ||
+    action.costs.some((cost) =>
+      Object.entries(cost).some(
+        ([key, value]) =>
+          !["credits", "clicks"].includes(key) ||
+          !Number.isSafeInteger(value) ||
+          Number(value) < 0,
+      ),
+    )
+  )
+    return;
+  return {
+    source,
+    serverId: server.id,
+    ability,
+    cost: {
+      credits: action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      clicks: action.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0),
+    },
+  };
+}
 export function currentCorpHandArchiveAbility(
   input: AiDecisionInput,
   action: LegalAction,

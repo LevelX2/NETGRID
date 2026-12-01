@@ -6,6 +6,7 @@ import type {
 } from "../../plans/runner-tactical-plan-contracts";
 import { currentContinuingPostPassDerezFacts } from "../../actions/post-pass-derez-facts";
 import { reservedAccessTrashCredits } from "./run-window-access";
+import { postPassDerezLeavesRemainingIceUnchanged } from "../../run-analysis/post-break-derez-profile";
 
 export function continuingPostPassDerezAssessment(
   input: AiDecisionInput,
@@ -19,14 +20,14 @@ export function continuingPostPassDerezAssessment(
     admissible: false,
     evidenceCodes: [`runner_continuing_post_pass_derez_deferred:${reason}`],
   });
-  if (
-    !facts ||
-    !run ||
-    run.position?.kind !== "server" ||
-    input.playerView.timingPoint !== "run.jack_out_window"
-  )
+  if (!facts || !run || input.playerView.timingPoint !== "run.jack_out_window")
     return defer("no_exact_completed_path");
   const { target } = facts;
+  if (
+    run.position?.kind !== "server" &&
+    !postPassDerezLeavesRemainingIceUnchanged(target.definitionId)
+  )
+    return defer("remaining_path_transition_unproven");
   const paid = facts.creditCost,
     quote = risk?.currentReserveQuote;
   if (

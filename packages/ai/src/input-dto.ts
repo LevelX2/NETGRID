@@ -236,6 +236,7 @@ const LEGAL_ACTION_PAYLOAD_KEYS = new Set<string>([
   "discountedRezSourceCardId",
   "rootRezDelaysAgendaAccess",
   "rootRezDiscountedIceQuoteJson",
+  "corpRootRezPreparationQuoteJson",
   "discountedRezSourceDefinitionId",
   "discountedRezCostBase",
   "temporaryDerezAfterRun",
