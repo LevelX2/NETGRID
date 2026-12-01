@@ -535,18 +535,22 @@
       "brief": "Eine helle Netzhandelsbörse betreibt bereits verbundene optische Mietleitungen über der Stadt. Eine ruhige routinemäßige Zahlung am Tresen begleitet den stetigen laufenden Dienst. Die Szene betont langfristigen allgemeinen Ertrag und eine angreifbare Einrichtung, nicht einen endlichen Rezvorrat oder eine Wartungsleistungsspitze."
     },
     {
-      "id": "mw-c18-priority-relay-v1",
+      "id": "mw-c18-priority-relay-v2",
       "cardId": "card:mw-c18",
       "title": {
         "de": "Vorrangrelais",
         "en": "Priority Relay"
       },
-      "artifactHash": "de5317fc479730bfcbb17da441f85f1e585100fe6e7306f107d606e447818f78",
+      "artifactHash": "ee5919d3ed76d87d7a0acf611f73b647f927acd45865b75d7a78f2686fbcbd6b",
       "status": "draft",
-      "file": "mw-c18-priority-relay-v1.png",
-      "sha256": "81974db91f6ad806d39595221d1f8e16ddeb6cccf9bb9c6b79dc079547896509",
-      "promptFile": "mw-c18-priority-relay-v1.prompt.txt",
-      "brief": "Ein Vorrangrelais leitet einen einzigen konzentrierten Versorgungspuls zwischen zwei getrennten Verteidigungshallen. Der ortsfeste Spender steht dunkel, der ortsfeste Empfänger wird bereit, und die Hilfsringe des Relais ruhen. Der sichtbare Schutzverzicht grenzt das Motiv von Stellwerks tatsächlichem ICE-Ortswechsel und Reservestations Vorratskartuschen ab; kein Creditgewinn oder Gratisdoppelbetrieb."
+      "file": "mw-c18-priority-relay-v2.png",
+      "sha256": "9703c2e7b06415fa2346fd5e125179b28678c6aca495dece7b536a63c3fe209c",
+      "promptFile": "mw-c18-priority-relay-v2.prompt.txt",
+      "brief": "Am 01.12.2026 vom Nutzer angenommenes Geräteporträt: Ein großes Vorrangrelais mit hellem Keramikgehäuse, markantem kupfernem Umschaltbügel und türkis aktivem Ausgang vor ruhigem Petrolgrund. Das einzelne Gerät dominiert die Bildfläche. Der Bügel bleibt im Node-Rahmen vollständig unterhalb der Titelzeile sichtbar; keine Hallenszene oder zweite Anlage.",
+      "framePlacement": {
+        "topInset": 76,
+        "fit": "xMidYMin slice"
+      }
     },
     {
       "id": "mw-c19-records-vault-v1",

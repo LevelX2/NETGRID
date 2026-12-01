@@ -348,7 +348,16 @@ function scene(card,id) {
   return { content: out, height: h };
 }
 
-export function cardSvg(card, layout, { mode = "filled", illustration = "schematic", artDataUrl = null, artFit = "xMidYMid slice" } = {}) {
+export function illustrationBox(box, placement = null, fit = "xMidYMid slice") {
+  if (placement !== null) {
+    if (typeof placement !== "object" || Array.isArray(placement) || Object.keys(placement).sort().join("|") !== "fit|topInset" || !Number.isSafeInteger(placement.topInset) || placement.topInset < 0 || placement.topInset >= box.h || !["xMidYMin slice", "xMidYMid slice", "xMidYMax slice"].includes(placement.fit)) throw new Error("Invalid illustration placement");
+    return { ...box, y: box.y + placement.topInset, h: box.h - placement.topInset, fit: placement.fit };
+  }
+  if (!["xMidYMid slice", "xMinYMid slice", "xMaxYMid slice", "xMidYMin slice", "xMidYMax slice"].includes(fit)) throw new Error("Invalid illustration fit");
+  return { ...box, fit };
+}
+
+export function cardSvg(card, layout, { mode = "filled", illustration = "schematic", artDataUrl = null, artFit = "xMidYMid slice", artPlacement = null } = {}) {
   if (!["filled", "background", "blueprint"].includes(mode)) throw new Error(`Unknown render mode: ${mode}`);
   if (!["schematic", "placeholder", "generated"].includes(illustration)) throw new Error(`Unknown illustration mode: ${illustration}`);
   const id = `mw-${card.id.replace(/[^a-zA-Z0-9-]/g,'')}`;
@@ -357,8 +366,8 @@ export function cardSvg(card, layout, { mode = "filled", illustration = "schemat
   let art;
   if(mode==='filled' && illustration==='generated') {
     if(typeof artDataUrl!=='string' || !/^data:image\/(?:jpeg|png);base64,[a-z0-9+/=]+$/i.test(artDataUrl)) throw new Error(`Missing or invalid illustration for ${card.id}`);
-    if(!['xMidYMid slice','xMinYMid slice','xMaxYMid slice'].includes(artFit)) throw new Error(`Invalid illustration fit for ${card.id}`);
-    art=`<image x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" preserveAspectRatio="${artFit}" href="${artDataUrl}"/>`;
+    const imageBox = illustrationBox(box, artPlacement, artFit);
+    art=`<image x="${imageBox.x}" y="${imageBox.y}" width="${imageBox.w}" height="${imageBox.h}" preserveAspectRatio="${imageBox.fit}" href="${artDataUrl}"/>`;
   } else if(mode==='filled' && illustration==='schematic') {
     const s=scene(card,id);
     art=`<svg x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" viewBox="0 0 600 ${s.height}" preserveAspectRatio="xMidYMid slice">${s.content}</svg>`;

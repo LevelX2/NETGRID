@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { cardSvg, geometry, illustrationBox, templateCard } from "../../docs/ui-designsets/maintenance-window/frames.mjs";
+
+test("a portrait of equipment can clear the title without moving the frame or rules", () => {
+  const box = geometry("node").art;
+  const placement = { topInset: 76, fit: "xMidYMin slice" };
+  const placed = illustrationBox(box, placement);
+  assert.deepEqual(placed, { x: 40, y: 118, w: 676, h: 452, fit: "xMidYMin slice" });
+  assert.equal(placed.y + placed.h, box.y + box.h);
+  // The approved source's entire copper arm (source y >= 30) clears y=114.
+  const scale = Math.max(placed.w / 1448, placed.h / 1086);
+  assert.ok(placed.y + 30 * scale > 114);
+  const card = templateCard("node");
+  const svg = cardSvg(card, { titleFont: 50, typeFont: 30, ruleFont: 28, lines: [] }, {
+    illustration: "generated",
+    artDataUrl: "data:image/png;base64,AAAA",
+    artPlacement: placement,
+  });
+  assert.match(svg, /<image x="40" y="118" width="676" height="452" preserveAspectRatio="xMidYMin slice"/);
+  assert.match(svg, /id="mw-template-node-artclip"><rect x="40" y="42" width="676" height="528"/);
+  assert.match(svg, /M38 38H629L583 114H38Z/);
+});
+
+test("ordinary illustrations retain their full centered picture window", () => {
+  const box = geometry("node").art;
+  assert.deepEqual(illustrationBox(box), { ...box, fit: "xMidYMid slice" });
+  assert.deepEqual(illustrationBox(box, null, "xMinYMid slice"), { ...box, fit: "xMinYMid slice" });
+});
+
+test("invalid placement fails instead of silently cropping differently", () => {
+  const box = geometry("node").art;
+  for (const placement of [
+    {}, [], { topInset: -1, fit: "xMidYMin slice" },
+    { topInset: 528, fit: "xMidYMin slice" },
+    { topInset: 76.5, fit: "xMidYMin slice" },
+    { topInset: 76, fit: "invalid" },
+    { topInset: 76, fit: "xMidYMin slice", extra: true },
+  ]) assert.throws(() => illustrationBox(box, placement), /Invalid illustration placement/);
+  assert.throws(() => illustrationBox(box, null, "invalid"), /Invalid illustration fit/);
+});
