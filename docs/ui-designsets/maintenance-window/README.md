@@ -47,6 +47,14 @@ von Störenfried / Troublemaker ohne weitere Textkürzung. Die Mindestschrift
 bleibt bei 28 Pixeln; der Icebreaker-Rahmen behält sein bisheriges Bildfenster
 und Stärkefeld.
 
+Der Upgrade-Rahmen reserviert für Lastregler / Load Regulator 180 Pixel mehr
+Satzhöhe: Bildfenster 676 × 348 Pixel, Typzeile bei y=465 und Regeltextbeginn
+bei y=514. Silberplatte, Querträger und oberer Rand des hellen Regelfelds
+folgen der Bildkante; das Trashfeld bleibt unten rechts ausgespart. Die
+gebundene Kurzfassung passt damit vollständig mit 28 Pixeln (DE) und 29 Pixeln
+(EN). Im geprüften mittigen Zuschnitt bleiben Steueranlage, Energieverbindung
+und beanspruchter ICE-Verteidiger sichtbar.
+
 ## Ausgabe
 
 - [frames/](frames/): zehn leere SVG-Hintergründe für die Kartentypen und die

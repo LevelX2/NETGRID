@@ -48,15 +48,15 @@ export function geometry(family) {
     };
   const agenda = family === "agenda";
   const operation = family === "operation";
-  // Programs reserve room for complete activation and repair instructions.
-  const programInset = family === "program" ? 200 : 0;
+  // Reserve room for complete program rules and the Load Regulator upgrade.
+  const rulesInset = family === "program" ? 200 : family === "upgrade" ? 180 : 0;
   return {
-    art: { x: 40, y: 42, w: 676, h: 528 - programInset },
+    art: { x: 40, y: 42, w: 676, h: 528 - rulesInset },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: operation ? 104 : agenda ? 103 : 70, y: operation ? 669 : agenda ? 660 : 645 - programInset, width: operation ? 548 : agenda ? 568 : 610, max: 33 },
+    type: { x: operation ? 104 : agenda ? 103 : 70, y: operation ? 669 : agenda ? 660 : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : 610, max: 33 },
     rules: {
       x: operation ? 104 : agenda ? 103 : 72,
-      y: operation ? 717 : agenda ? 708 : 694 - programInset,
+      y: operation ? 717 : agenda ? 708 : 694 - rulesInset,
       width: operation ? 548 : agenda ? 563 : 606,
       bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
