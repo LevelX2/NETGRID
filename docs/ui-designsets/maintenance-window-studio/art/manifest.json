@@ -115,20 +115,6 @@
       "brief": "Ein Runner richtet am bekannten, noch intakten Sicherheitshindernis ein einzelnes Programm-Modul im geöffneten Anschlussfach seines Cyberdecks aus. Ein kleiner warmer Kontaktbereich, Ersatzmodule und die lesbare entfernte ICE-Barriere zeigen vorbereitete Auswahl und sofortigen Einbau statt Suche, Rabatt oder bereits gewonnenem Angriff."
     },
     {
-      "id": "mw-c01-startup-reserve-v1",
-      "cardId": "card:mw-c01",
-      "title": {
-        "de": "Anlaufreserve",
-        "en": "Startup Reserve"
-      },
-      "artifactHash": "158834a613d6bd9c992285100b155691488462e090857fa814dac2c05657419f",
-      "status": "draft",
-      "file": "mw-c01-startup-reserve-v1.png",
-      "sha256": "7aaf1b53cbc443b9fce3ebdd8efc9d18e948150454bb1e295a89def51e66c79e",
-      "promptFile": "mw-c01-startup-reserve-v1.prompt.txt",
-      "brief": "Ein klar begrenztes Reservegestell mit schweren, einzeln entnehmbaren keramischen Energieeinsätzen und sichtbaren leeren Buchsen hält Startenergie für eine noch ruhende Verteidigungsanlage bereit. Keine Bargeldkassette, automatische Auffüllung oder unbegrenzte Energiequelle."
-    },
-    {
       "id": "mw-r11-buffer-core-v1",
       "cardId": "card:mw-r11",
       "title": {
@@ -1051,6 +1037,20 @@
       "sha256": "a93099c76b01c704728f20a40a0f291ed92c9971e59307da0288db13376de79e",
       "promptFile": "mw-c24-calibration-station-v1.prompt.txt",
       "brief": "Eine intakte örtliche Kalibrierstation mit fest eingespanntem Keramikeinsatz, konzentrischen Messringen und eingerastetem Sortenwähler stimmt die Einschaltparameter zweier gleichartiger Netzportale ab. Eine geordnete bernsteinfarbene Referenzleitung verbindet Station und passende Verteidiger im selben Zugang. Wiederverwendbare spezialisierte Rezökonomie, ohne verbrauchte Sicherung, Reparaturhandlung oder Schutz gegen Störwellen. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, abgenutzte helle Keramik und Kupfer führen die eigene Bildsprache fort. Neue Originalillustration für Kalibrierstation / Calibration Station, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Werkzeugergebnis gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-c01-startup-reserve-v1",
+      "cardId": "card:mw-c01",
+      "title": {
+        "de": "Anlaufreserve",
+        "en": "Startup Reserve"
+      },
+      "artifactHash": "ea6ea03bb9dcde9fed2088533b30724cdb58979f2b09f8b413760f55bd05878b",
+      "status": "draft",
+      "file": "mw-c01-startup-reserve-v1.png",
+      "sha256": "7aaf1b53cbc443b9fce3ebdd8efc9d18e948150454bb1e295a89def51e66c79e",
+      "promptFile": "mw-c01-startup-reserve-v1.prompt.txt",
+      "brief": "Ein klar begrenztes Reservegestell mit schweren, einzeln entnehmbaren keramischen Energieeinsätzen und sichtbaren leeren Buchsen hält Startenergie für eine noch ruhende Verteidigungsanlage bereit. Keine Bargeldkassette, automatische Auffüllung oder unbegrenzte Energiequelle."
     }
   ]
 }
