@@ -320,7 +320,9 @@ export type CardRunnerUtilityLongtailImplementation =
     }
   | {
       kind: "derez_fully_broken_passed_ice";
-      cost: { kind: "trash_source" };
+      cost:
+        | { kind: "trash_source" }
+        | { kind: "credit"; amount: number; enterMaintenance: true };
       timing: "after_passing_fully_broken_ice";
       target: "that_ice";
       visibility: Extract<EventVisibilityClass, "public">;

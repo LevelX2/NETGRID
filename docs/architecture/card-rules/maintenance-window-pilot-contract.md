@@ -11,11 +11,28 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 63 Karten: Boreas 622 und 624–685, einschließlich
+Integrationsstand enthält 64 Karten: Boreas 622 und 624–686, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
+
+Polymorph (686, Printing `maintenance_window_mw-r32`) ist ein nicht
+einzigartiges Uncommon-Programm für drei Installationscredits und einen MU.
+Der bestehende Post-Pass-Derez-Vertrag unterstützt neben Selbsttrash die
+Kostenkombination aus Credits und eigener Wartung. Polymorph bezahlt zwei
+Credits und eigene Wartung, derezzt genau das gerade passierte gerezzte ICE
+und erhält den Run. Das unmittelbare Fenster benötigt mindestens eine
+tatsächlich gebrochene Subroutine und den vollständigen Bruch derselben
+Begegnung; mehrere Brechfähigkeiten dürfen beitragen. Die historische
+Full-Break-Liste des Runs bleibt für Virusfolgen getrennt und autorisiert
+keine spätere Begegnung. Umgehen, Teilbruch und leere Subroutinenlisten
+eröffnen das Fenster nicht. Normale Reparatur kostet eine Aktion und einen
+Credit im eigenen Hauptzug außerhalb eines Runs. Wartung lässt Installation
+und MU erhalten. Die Szenarien unter `tests/maintenance-window/polymorph/`
+prüfen Wirkung, Kostenrevalidierung, Fenstergrenzen, Reparatur, Replay und
+generierte Hintprojektion. Neue strategische KI-Entscheidungen und Bilder
+gehören nicht zu diesem Implementierungsstand.
 
 Indexmanipulation / Index Tampering (685, Printing `maintenance_window_mw-r31`)
 ist ein Common-Event für zwei Credits und eine normale Spielaktion samt

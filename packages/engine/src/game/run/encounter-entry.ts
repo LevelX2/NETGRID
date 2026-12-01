@@ -136,6 +136,7 @@ export function beginEncounter(
   bindOrExpireNextSentryFreeBreak(run, encounteredIceId, host);
   run.phase = "encounter_ice";
   run.encounteredIceId = encounteredIceId;
+  delete run.fullyBrokenPassedIcePendingId;
   cleanupEncounterDurationMarkers({ state: host.state });
   captureEncounterStartSources(host.state);
   run.brokenSubroutineIndexes = [];
