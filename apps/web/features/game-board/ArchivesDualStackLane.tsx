@@ -29,6 +29,7 @@ export function ArchivesDualStackLane({
   selectedContext,
   actionDisabled,
   cardActionsFor,
+  actionLabelForAction,
   onAction,
   onFocus,
   onActionContextSelect,
@@ -43,6 +44,7 @@ export function ArchivesDualStackLane({
   selectedContext: ActionContext | null;
   actionDisabled: boolean;
   cardActionsFor(card: VisibleCard): LegalAction[];
+  actionLabelForAction(action: LegalAction): string;
   onAction(action: LegalAction): void;
   onFocus(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onActionContextSelect(card: DisplayVisibleCard, hiddenSide?: Side): void;
@@ -131,6 +133,7 @@ export function ArchivesDualStackLane({
                 selectedContext.id === card.instanceId
               }
               actions={cardActionsFor(card)}
+              actionLabelForAction={actionLabelForAction}
               actionDisabled={actionDisabled}
               onAction={onAction}
               onFocus={onFocus}
@@ -164,6 +167,7 @@ export function ArchivesDualStackLane({
                     selectedContext.id === card.instanceId
                   }
                   actions={cardActionsFor(card)}
+                  actionLabelForAction={actionLabelForAction}
                   actionDisabled={actionDisabled}
                   onAction={onAction}
                   onFocus={onFocus}

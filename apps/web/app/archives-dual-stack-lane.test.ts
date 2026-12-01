@@ -41,6 +41,9 @@ function renderArchives(
         selectedContext: null,
         actionDisabled: false,
         cardActionsFor: () => [],
+        actionLabelForAction: () => {
+          throw new Error("Unexpected card action in Archives display fixture");
+        },
         onAction: () => {},
         onFocus: () => {},
         onActionContextSelect: () => {},

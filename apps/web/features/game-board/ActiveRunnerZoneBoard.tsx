@@ -13,6 +13,7 @@ import {
   type ActionContext,
 } from "../../app/action-board-ui";
 import { CardView } from "../cards/CardView";
+import { useBoardCardActionLabel } from "../cards/use-board-card-action-label";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import type { CardDisplayMode } from "../settings/settings-model";
 import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
@@ -86,6 +87,7 @@ export function ActiveRunnerZoneBoard({
   ): void;
 }) {
   const t = useTranslations("Board.runnerZones");
+  const cardActionLabel = useBoardCardActionLabel(view);
   if (view.side !== "runner") return null;
   const runnerRig = view.own.rig ?? [];
 
@@ -129,6 +131,7 @@ export function ActiveRunnerZoneBoard({
                   selectedActionContext.id === card.instanceId
                 }
                 actions={cardActionsFor(card)}
+                actionLabelForAction={cardActionLabel}
                 actionDisabled={actionDisabled}
                 {...(discardOption
                   ? {
@@ -214,6 +217,7 @@ export function ActiveRunnerZoneBoard({
                     selectedActionContext.id === card.instanceId
                   }
                   actions={cardActionsFor(card)}
+                  actionLabelForAction={cardActionLabel}
                   actionDisabled={actionDisabled}
                   onAction={onAction}
                   onFocus={onFocus}
@@ -297,6 +301,7 @@ export function ActiveRunnerZoneBoard({
                                       rigCard.instanceId
                                   }
                                   actions={cardActionsFor(rigCard)}
+                                  actionLabelForAction={cardActionLabel}
                                   actionDisabled={actionDisabled}
                                   paymentSupportShortcuts={(
                                     rigCard.runnerPaymentSupportAbilities ?? []
