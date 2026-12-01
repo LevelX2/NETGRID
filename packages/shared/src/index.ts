@@ -1,5 +1,9 @@
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
-export type { CorpRootRezPreparationQuote } from "./corp-root-rez-preparation";
+export type {
+  CorpRootRezPreparationQuote,
+  CorpRootRezPreparationReceiver,
+  CorpRezDiscountSubtypeOption,
+} from "./corp-root-rez-preparation";
 export type {
   CorpRunRezSurcharge,
   CorpRunRezSurchargeDefinition,

@@ -9,6 +9,7 @@ import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-s
 import { corpRedirectServerExposure } from "./defense-choice-signals";
 import { corpRepeatableActionIncomeProfile } from "../economy/repeatable-income-profile";
 import { corpHandArchiveCurrentNeed } from "../hand-management/hand-archive-owner";
+import { corpPreferredRezDiscountSubtype } from "./rez-subtype";
 
 /** Defense prepares a conditional receiver, not an imaginary future run/action. */
 export function corpFortSupportRezPreparationSignals(
@@ -22,6 +23,7 @@ export function corpFortSupportRezPreparationSignals(
       candidate = candidates.find((c) => c.actionId === action.actionId);
     if (
       !facts ||
+      facts.quote.stage !== "prepare_source_rez" ||
       !candidate ||
       candidate.costProfile.costKnownStatus !== "known" ||
       candidate.costProfile.additionalCosts.length ||
@@ -33,6 +35,7 @@ export function corpFortSupportRezPreparationSignals(
       expense = q.sourceRezCredits,
       receiverId: string | undefined;
     if (q.kind === "local_ice_rez_discount") {
+      const selected = corpPreferredRezDiscountSubtype(input, server, q);
       const currentNeed =
         server.id === "rd"
           ? input.playerView.own.stackOrRdCount > 0
@@ -46,7 +49,7 @@ export function corpFortSupportRezPreparationSignals(
           input.playerView.run.attackedServerId !== server.id)
       )
         return [];
-      const applicable = q.receivers
+      const applicable = selected.receivers
         .filter(
           (r) =>
             (!input.playerView.run ||
@@ -60,7 +63,7 @@ export function corpFortSupportRezPreparationSignals(
             a.cardInstanceId.localeCompare(b.cardInstanceId),
         );
       const first = applicable[0],
-        saving = q.receivers.reduce(
+        saving = selected.receivers.reduce(
           (sum, r) => sum + r.beforeCredits - r.afterCredits,
           0,
         );

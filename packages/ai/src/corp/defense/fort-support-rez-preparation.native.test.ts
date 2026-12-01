@@ -111,9 +111,10 @@ function replay(before: GameState, after: GameState) {
   expect(r.ok).toBe(true);
   expect(r.actualFinalStateHash).toBe(hashState(after));
 }
-it("rezzes the fixed-subtype discount and pays the actual discounted ICE price in the following run", () => {
-  const f = initial(672),
-    before = structuredClone(f.state),
+it("rezzes the subtype discount, chooses the actual current setting and pays the following ICE price", () => {
+  const f = initial(672);
+  f.state.cardInstances[f.source]!.selectedSubtype = "sentry";
+  const before = structuredClone(f.state),
     s = choose(f.state);
   expect(s.action).toMatchObject({ type: "rez_card", source: f.source });
   expect(s.decision.decisionDebug?.planFirstDecision).toMatchObject({
@@ -124,13 +125,30 @@ it("rezzes the fixed-subtype discount and pays the actual discounted ICE price i
   expect(facts.quote).toMatchObject({
     kind: "local_ice_rez_discount",
     sourceRezCredits: 2,
-    receivers: expect.arrayContaining([
-      expect.objectContaining({ beforeCredits: 5, afterCredits: 3 }),
-      expect.objectContaining({ beforeCredits: 3, afterCredits: 1 }),
+    subtypeOptions: expect.arrayContaining([
+      expect.objectContaining({
+        subtype: "wall",
+        receivers: expect.arrayContaining([
+          expect.objectContaining({ beforeCredits: 5, afterCredits: 3 }),
+          expect.objectContaining({ beforeCredits: 3, afterCredits: 1 }),
+        ]),
+      }),
     ]),
   });
   let state = apply(f.state, s.action);
   expect(state.corp.credits).toBe(10);
+  expect(state.cardInstances[f.source]!.selectedSubtype).toBeUndefined();
+  expect(state.pendingChoice?.source).toBe("corp.rez_ice_subtype");
+  const setting = choose(state);
+  expect(setting.decision.decisionDebug?.planFirstDecision).toMatchObject({
+    selectedPlan: { moduleId: "corp.defend_servers" },
+    route: {
+      actionId: setting.action.actionId,
+      stateVersion: state.stateVersion,
+    },
+  });
+  expect(setting.decision.selectedChoices?.selectedOptionIds).toEqual(["wall"]);
+  state = apply(state, setting.action, setting.decision.selectedChoices);
   expect(state.cardInstances[f.source]!.selectedSubtype).toBe("wall");
   state = toRunnerTurnFromCorpMain(state);
   state = apply(
@@ -143,15 +161,101 @@ it("rezzes the fixed-subtype discount and pays the actual discounted ICE price i
   expect(rez.action.type).toBe("rez_ice");
   const receiver =
     facts.quote.kind === "local_ice_rez_discount"
-      ? facts.quote.receivers.find(
-          (r) => r.cardInstanceId === rez.action.source,
-        )
+      ? facts.quote.subtypeOptions
+          .find((o) => o.subtype === "wall")!
+          .receivers.find((r) => r.cardInstanceId === rez.action.source)
       : undefined;
   expect(receiver).toBeDefined();
   const cash = state.corp.credits;
   state = apply(state, rez.action, rez.decision.selectedChoices);
   expect(state.corp.credits).toBe(cash - receiver!.afterCredits);
   replay(before, state);
+});
+it("keeps preparation and the actual subtype choice on unpaid receivers rather than already paid ICE", () => {
+  const f = initial(672);
+  RealEngineFixtureBuilder.forState(f.state)
+    .withRezzedCorpIceOnServer("r1", 654)
+    .withRezzedCorpIceOnServer("r1", 670);
+  const before = structuredClone(f.state),
+    head = choose(f.state);
+  expect(head.action).toMatchObject({ type: "rez_card", source: f.source });
+  let state = apply(f.state, head.action);
+  const setting = choose(state);
+  expect(setting.decision.selectedChoices?.selectedOptionIds).toEqual(["wall"]);
+  state = apply(state, setting.action, setting.decision.selectedChoices);
+  expect(state.cardInstances[f.source]!.selectedSubtype).toBe("wall");
+  replay(before, state);
+});
+it("binds the currently approached ICE ahead of larger conditional savings on other subtypes", () => {
+  const f = initial(672),
+    server = f.state.corp.servers.find((s) => s.id === "r1")!;
+  const wall = server.ice.find(
+    (id) => f.state.cardInstances[id]!.definitionId === 622,
+  )!;
+  for (const id of server.ice)
+    if (id !== wall)
+      Object.assign(f.state.cardInstances[id]!, { rezzed: true, faceup: true });
+  RealEngineFixtureBuilder.forState(f.state)
+    .withCorpIceOnServer("r1", 636)
+    .withCorpIceOnServer("r1", 642)
+    .withCorpIceOnServer("r1", 659);
+  server.ice = server.ice.filter((id) => id !== wall).concat(wall);
+  let state = toRunnerTurnFromCorpMain(f.state);
+  state = apply(
+    state,
+    getLegalActions(state, "runner").find(
+      (a) => a.type === "start_run" && a.payload?.serverId === "r1",
+    )!,
+  );
+  const before = structuredClone(state);
+  expect(state.run?.approachedIceId).toBe(wall);
+  state = apply(
+    state,
+    getLegalActions(state, "corp").find(
+      (a) => a.type === "rez_card" && a.source === f.source,
+    )!,
+  );
+  const setting = choose(state);
+  expect(setting.decision.selectedChoices?.selectedOptionIds).toEqual(["wall"]);
+  state = apply(state, setting.action, setting.decision.selectedChoices);
+  const head = choose(state);
+  expect(head.action).toMatchObject({ type: "rez_ice", source: wall });
+  const cash = state.corp.credits;
+  state = apply(state, head.action, head.decision.selectedChoices);
+  expect(state.corp.credits).toBe(cash - 1);
+  replay(before, state);
+});
+it("binds all actual subtype options privately and fails closed on a missing or incomplete choice quote", () => {
+  const f = initial(672),
+    head = choose(f.state),
+    state = apply(f.state, head.action),
+    setting = choose(state);
+  const facts = currentRootRezPreparationFacts(setting.input, setting.action)!;
+  expect(facts.quote).toMatchObject({
+    stage: "select_rez_subtype",
+    sourceRezCredits: 0,
+    kind: "local_ice_rez_discount",
+  });
+  for (const side of ["corp", "runner"] as const)
+    expect(
+      JSON.stringify(buildMatchPlayerOffer(getPlayerView(state, side))),
+    ).not.toContain("corpRootRezPreparationQuoteJson");
+  const changed = structuredClone(setting.input),
+    action = changed.legalActions.find(
+      (a) => a.actionId === setting.action.actionId,
+    )!;
+  const quote = JSON.parse(
+    String(action.payload!.corpRootRezPreparationQuoteJson),
+  );
+  quote.subtypeOptions.pop();
+  action.payload!.corpRootRezPreparationQuoteJson = JSON.stringify(quote);
+  expect(() => currentRootRezPreparationFacts(changed, action)).toThrow(
+    expect.objectContaining({ code: "engine_quote_contract_failed" }),
+  );
+  delete action.payload!.corpRootRezPreparationQuoteJson;
+  expect(() => currentRootRezPreparationFacts(changed, action)).toThrow(
+    expect.objectContaining({ code: "engine_quote_contract_failed" }),
+  );
 });
 it("rezzes the mobile defense before run start, then the same Defense owner executes a real move", () => {
   const f = initial(652),
@@ -190,12 +294,16 @@ it("rezzes the mobile defense before run start, then the same Defense owner exec
   );
   replay(before, state);
 });
-it.each(["wrong_subtype", "no_donors", "activation_unfunded"])(
+it.each(["no_discount_receivers", "no_donors", "activation_unfunded"])(
   "holds preparation without its bounded consumer: %s",
   (mode) => {
-    const f = initial(mode === "wrong_subtype" ? 672 : 652);
-    if (mode === "wrong_subtype")
-      f.state.cardInstances[f.source]!.selectedSubtype = "sentry";
+    const f = initial(mode === "no_discount_receivers" ? 672 : 652);
+    if (mode === "no_discount_receivers")
+      for (const id of f.state.corp.servers.find((s) => s.id === "r1")!.ice)
+        Object.assign(f.state.cardInstances[id]!, {
+          rezzed: true,
+          faceup: true,
+        });
     if (mode === "activation_unfunded") f.state.corp.credits = 2;
     if (mode === "no_donors")
       for (const server of f.state.corp.servers)
@@ -224,7 +332,8 @@ it("binds private preparation facts and keeps them out of ordinary offers and pu
   const changed = structuredClone(s.input),
     a = changed.legalActions.find((a) => a.actionId === s.action.actionId)!;
   const q = JSON.parse(String(a.payload!.corpRootRezPreparationQuoteJson));
-  q.receivers[0].beforeCredits++;
+  q.subtypeOptions.find((o: { subtype: string }) => o.subtype === "wall")
+    .receivers[0].beforeCredits++;
   a.payload!.corpRootRezPreparationQuoteJson = JSON.stringify(q);
   expect(() => currentRootRezPreparationFacts(changed, a)).toThrow(
     expect.objectContaining({ code: "engine_quote_contract_failed" }),
