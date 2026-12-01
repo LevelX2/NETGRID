@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-11-30
+Stand: 2026-12-01
 
 ## Start und Isolation
 
@@ -651,8 +651,8 @@ Die CLI bindet den ausführenden Produktionspfad beim Start an. Nach der
 Kartenfreigabe laufen Textausarbeitung und Fachprüfung sowie anschließend
 Regelumsetzung, Illustration und Kartenlayout ohne weiteren Chat-Auftrag.
 Der Controller führt die tatsächlichen Prüfungen aus und prüft die genaue
-CardSpec-/Entwurfsbindung vor der lokalen Übernahme. Reguläre pnpm-Testscripte
-und `pnpm exec vitest run` sind zulässig; nötige Typechecks und Strukturgates
+CardSpec-/Entwurfsbindung vor der lokalen Übernahme. Reguläre pnpm-Testscripte,
+`pnpm exec vitest run` und `pnpm exec node --test` sind zulässig; nötige Typechecks und Strukturgates
 können zusätzlich angegeben werden. Ist der persönliche Windows-Teststarter
 vorhanden, wird er verwendet. TEMP/TMP/TMPDIR bleiben auf den Testprozess
 und seinen lokalen Arbeitsordner begrenzt.
@@ -1084,3 +1084,10 @@ werden; synchrone Aktivitätsspeicherung verhindert dann rechtzeitige
 Heartbeat- und HTTP-Timer. Die Controller-Lease bleibt bei 15 Sekunden,
 sämtliche Aktivitätsereignisse werden gespeichert. Ein echter Leaseverlust
 bleibt ein Fencingfehler und erlaubt keine nachträgliche Ergebnisübernahme.
+Für kompakte Arraytabellen liefert `read_input` mit `start` und `count`
+(1 bis 100) echte Werte statt eines Containerindex. `nextStart` führt zur
+nächsten Seite; die Seiten behalten die vollständige Quellenbindung.
+Eine Werteseite über 16.000 JSON-Zeichen scheitert mit einer konkreten
+Diagnose und muss kleiner oder an einem gezielteren Kindpfad gelesen werden.
+Große Tabellen werden so seitenweise gelesen, ohne Hunderte gleichzeitige
+Einzelaufrufe für ihre Zeilen zu starten.

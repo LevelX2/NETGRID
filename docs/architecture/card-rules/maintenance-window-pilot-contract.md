@@ -55,11 +55,12 @@ Nullkosten, Arbeitsauftrag, Olivia, tatsächliche alternative Rezsorten,
 HQ-/Archivfortsetzungen, native KI und Replay. Die alte Schutzwirkung ist
 keine Produktdefinition mehr; allgemeine Encounter-Regressionen verwenden
 dafür eine ausdrücklich testlokale deklarative Fixture.
-Bilder und Balancepartien gehören weiterhin zu getrennten Schritten.
+Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
+Balancepartien bleiben ein eigener Auftrag.
 
 Lastregler / Load Regulator (624, unverändertes Printing
 `maintenance_window_pilot_004_pressure-valve`) verwendet die freigegebene
-Studiofassung `studio:card:mw-c21:ae65a6bab022c109db7bea809f2388e18f20b7af0bbb5ca41f90d7a30111e6d8`.
+Studiofassung `studio:card:mw-c21:1c68f3daea0564dfcbd4aedd0ec514a694fe1f5008a7277e45a69fd31e8a5796`.
 Das nicht einzigartige Common-Upgrade hat Rez 2 und Trash 3. Sein kostenloser
 örtlicher Begegnungsschub gibt +4, einmal je Exemplar und Run. Die vorhandene
 Limitverwaltung überlebt Derez und erneutes Rezzen desselben Exemplars.
@@ -90,8 +91,9 @@ wiederverwendbare Mechanik ausdrücklich unvollständig und weisen den
 fehlenden Selbsttrash korrekt aus. Der vorhandene Defenseowner behält den
 gebundenen Pass; neue strategische Aktivierungs- oder Reparaturrouten und
 Balancepartien sind hier nicht nachgewiesen. Die alten generischen
-vollständigen Encounterquote-Regressionen verwenden jetzt Integritätsanker.
-Bilder und Studioquellen folgen außerhalb dieser Implementierungsstufe.
+vollständigen Encounterquote-Regressionen verwenden eine ausdrücklich
+testlokale Schutzdefinition. Die originale Illustration und beide
+vollständigen Kartenbilder sind veröffentlicht.
 
 Störenfried / Troublemaker (687, Printing `maintenance_window_mw-r33`) ist ein
 nicht einzigartiges Rare-Virusprogramm für zwei Installationscredits und
@@ -118,7 +120,7 @@ Vorrat auch nach Verlust der letzten Programmkopie.
 Kosten, Gegenwirkungen, Replay, öffentliche Vorratsanzeige und generierte
 Hinweise. Die Hintprojektion beschreibt bedingten dynamischen Rez-Druck;
 eine neue strategische KI-Planung oder Balancepartien sind damit nicht belegt.
-Bilder folgen im getrennten Bildschritt.
+Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
 
 Polymorph (686, Printing `maintenance_window_mw-r32`) ist ein nicht
 einzigartiges Uncommon-Programm für drei Installationscredits und einen MU.
@@ -134,11 +136,12 @@ eröffnen das Fenster nicht. Normale Reparatur kostet eine Aktion und einen
 Credit im eigenen Hauptzug außerhalb eines Runs. Wartung lässt Installation
 und MU erhalten. Die Szenarien unter `tests/maintenance-window/polymorph/`
 prüfen Wirkung, Kostenrevalidierung, Fenstergrenzen, Reparatur, Replay und
-generierte Hintprojektion. Neue strategische KI-Entscheidungen und Bilder
-gehören nicht zu diesem Implementierungsstand.
+generierte Hintprojektion. Neue strategische KI-Entscheidungen sind damit
+nicht belegt. Die originale Illustration und beide vollständigen
+Kartenbilder sind veröffentlicht.
 
 Indexmanipulation / Index Tampering (685, Printing `maintenance_window_mw-r31`)
-ist ein Common-Event für zwei Credits und eine normale Spielaktion samt
+ist ein Common-Prep (Runner-Aktion) für zwei Credits und eine normale Spielaktion samt
 F&E-Run. Der generische Make-Run-Vertrag
 `successfulRunRdTopReorderCount` bindet eine einmalige private Neuordnung
 an genau diesen auf F&E erfolgreichen Run. Die Engine öffnet die geordnete
@@ -154,7 +157,7 @@ Owner bindet die aktuelle private Permutation an Quelle, Run, Action,
 StateVersion und denselben Executor; der Payloadresolver bewertet nicht neu.
 Die Szenarien unter `tests/maintenance-window/index-tampering/` prüfen
 Kosten, Wirkung, Grenzen, Informationsschutz, Replay und native KI-Bindung.
-Bilder folgen im getrennten Bildschritt.
+Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
 
 Systempflege / System Housekeeping (684, Printing `maintenance_window_mw-c32`)
 ist eine Common-Operation für einen Credit und eine normale Spielaktion.
@@ -178,7 +181,7 @@ StateVersion. Der Virus-Owner bewertet ausschließlich die betroffene Stelle;
 der Hand-Owner besitzt den Nachschub und die spätere aktuelle HQ-Auswahl.
 Die Szenarien unter `tests/maintenance-window/system-housekeeping/` prüfen
 Wirkung, Kosten, Grenzen, Sichtbarkeit, Replay und native Planbindungen.
-Bilder folgen im getrennten Bildschritt.
+Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
 
 Schichtplaner / Shift Planner (683, Printing `maintenance_window_mw-c31`)
 ist ein nicht einzigartiger Node mit Rez 1 und Trash 3. Seine wiederholbare
@@ -191,8 +194,8 @@ normale Verlust beim Ziehen aus leerer F&E bleiben wirksam. Die Engine bindet
 die vollständige Permutation an Quelle, Choice und aktuellen Präfix.
 Die Einsicht endet mit der Choice und erzeugt keine dauerhafte Deckansicht.
 `tests/maintenance-window/shift-planner/` enthält die fokussierten
-Engine-, CardSpec- und nativen KI-Szenarien. Bilder für diese neue Karte
-gehören zum getrennten Bildschritt.
+Engine-, CardSpec- und nativen KI-Szenarien. Die originale Illustration und
+beide vollständigen Kartenbilder sind veröffentlicht.
 
 Verbundausbau installiert nach der Wertung optional höchstens zwei HQ-ICE auf
 verschiedenen Forts. Jede Installation zahlt den normalen aktuellen Preis
@@ -283,7 +286,7 @@ werden nicht nochmals darübergelegt. Aktuelle Spielzustände wie Wartung und
 Entwicklungszähler bleiben eigene Anzeigen. Änderungen am Satz, Symbol oder
 Motivausschnitt erzeugen neue Bilddateien mit neuem Inhalts-Hash.
 
-Die 120 vollständigen DE-/EN-Bilder verwenden die gemeinsame Aktions-, Credit-
+Die 130 vollständigen DE-/EN-Bilder verwenden die gemeinsame Aktions-, Credit-
 und Selbsttrash-Symbolquelle `scripts/lib/card-rule-symbols.mjs`. Operations besitzen
 eine breite braun-gold gemusterte Außenplatte mit kleinerem hellem Textfenster,
 innerer Doppelkante und erhöhtem Ansatz oben rechts. Das Muster umschließt

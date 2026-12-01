@@ -38,35 +38,33 @@ Kalibrierstation / Calibration Station ersetzt Integritätsanker 672 bei
 unverändertem Printing. Ihre private feste Installationswahl begrenzt den
 stapelbaren örtlichen Rezrabatt auf eine ICE-Sorte. Normale und durch Karten
 veranlasste Installationen, tatsächliche Rezvarianten, Replay und native
-KI-Auswahl sind fokussiert geprüft; Bilder folgen separat.
+KI-Auswahl sind fokussiert geprüft.
 Störenfried / Troublemaker 687 ergänzt Chaos-Virusmarker nach Erfolgen mit
 ICE-Passage. Ihr gemeinsamer offener Korp-Vorrat verteuert ICE-Rezzes um
 einen Credit je vollständigem Paar; erst der ausgeführte Rez verbraucht
 diese Paare. Vorrat und Kostenwirkung überdauern Programmverlust.
-Sein Kartenbild folgt separat.
 Polymorph 686 derezzt unmittelbar nach vollständigem Brechen und Passieren
 genau dieses ICE für zwei Credits und eigene Wartung, während der Run
-weiterläuft. Seine Reparatur kostet eine Aktion und einen Credit; sein
-Kartenbild folgt separat.
+weiterläuft. Seine Reparatur kostet eine Aktion und einen Credit.
 Indexmanipulation 685 ergänzt einen F&E-Run mit privater Neuordnung der
-obersten drei Karten vor den normalen Zugriffen; ihr Kartenbild folgt separat.
+obersten drei Karten vor den normalen Zugriffen.
 Systempflege 684 ergänzt die freigegebene lokale Virusbereinigung oder
-Nachschub mit verdecktem HQ-Unterlegen; ihr Kartenbild folgt separat.
+Nachschub mit verdecktem HQ-Unterlegen.
 Schichtplaner 683 ergänzt private F&E-Neuordnung mit anschließendem regulärem
-Ziehen; sein Kartenbild folgt im getrennten Bildschritt.
+Ziehen.
 Anlaufreserve 656 und Reservestation 657 liefern freiwillige endliche ICE-Rezvorräte.
 Lattice 629 und Liquiditätsfreigabe 638 ersetzen die doppelten früheren
 Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
 ist nicht erforderlich. Der aktuelle
 Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
 Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
-Bildbestand enthält für die bisherigen 60 Karten eine vollständige
+Bildbestand enthält für alle 65 Karten eine vollständige
 deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
 Text. Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
 zwischen Deutsch, Englisch und Französisch wählbar. Fehlende Bildfassungen
 oder Regeltextübersetzungen verwenden Englisch. Browser und Spieloberfläche
 skalieren das fertige Bild. Das
-gemeinsame Trash-Symbol ist überarbeitet. Die 120 vollständigen Kartenbilder
+gemeinsame Trash-Symbol ist überarbeitet. Die 130 vollständigen Kartenbilder
 verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, gemusterte
 braun-goldene Operationsrahmen um ein helles Textfenster und Textumfluss um
 Punkte-, Stärke- und Trashanzeigen.
