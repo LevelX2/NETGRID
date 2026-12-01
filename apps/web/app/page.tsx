@@ -130,6 +130,7 @@ import {
   orderedCardContextActions,
   parseCuePositionPreference,
   isSingleInstalledCorpExposeChoice,
+  isHandDiscardChoice,
   isHqBottomCardChoice,
   latestRetainableAccessRevealEvent,
   retainedAccessRevealEvent,
@@ -2092,7 +2093,7 @@ export default function Page() {
   ]);
 
   const activeDiscardChoice =
-    activeView?.pendingChoice?.source === "discard_phase"
+    activeView?.pendingChoice && isHandDiscardChoice(activeView.pendingChoice)
       ? activeView.pendingChoice
       : null;
   const activeDiscardOptionIds = useMemo(
