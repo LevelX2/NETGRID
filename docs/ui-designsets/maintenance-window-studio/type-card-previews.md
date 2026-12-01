@@ -9,8 +9,8 @@ setzt auch alle 33 deutschen Originalset-Agenden.
 Das gemeinsame Trashfeld verwendet ein gezeichnetes Abfalleimer-Symbol mit
 der Zahl im Behälter anstelle des früheren beschrifteten Rechtecks.
 
-Der kanonische Studioentwurf umfasst 60 Karten. Daraus
-entstehen 120 vollständige Proben, je eine deutsche und englische Fassung.
+Der kanonische Studioentwurf umfasst 65 Karten. Daraus
+entstehen 130 vollständige Proben, je eine deutsche und englische Fassung.
 Titel, Regeltext, gedruckte Werte, Untertypen, MU und Einzigartigkeit kommen
 aus den aktuellen Kartenartefakten. Die alten Pilottexte werden nicht benutzt.
 Alle Proben bleiben Entwürfe; ein vollständiger Satz ist kein Nachweis guter
@@ -49,14 +49,14 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 | ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
 | Agenda     |      5 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
 | ICE        |     10 | 366/42 · 350 × 964              | 65/259 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
-| Node       |      5 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
+| Node       |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
 | Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
-| Operation  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
-| Programm   |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
+| Operation  |      7 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
+| Programm   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
 | Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
 | Hardware   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten                         |
 | Ressource  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
-| Prep       |      8 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
+| Prep       |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 
 ICE erhält den vorhandenen geteilten Hochkantaufbau mit Regeln links und
 Illustration rechts. Alle anderen Typen behalten Bild oben und Regeln unten.
