@@ -1,5 +1,6 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import { createContext, useCallback, useContext, useMemo } from "react";
+import { useLocale } from "use-intl/react";
 
 import { localCardImageUrl } from "./card-image-service";
 import { resolveCardDisplayText } from "./card-display-text";
@@ -106,10 +107,10 @@ export function useCardDisplayTextResolver(language?: CardLanguage) {
   );
 }
 
-/** Localized titles for UI formatters; the catalog DTO stays unchanged. */
+/** UI titles follow the interface locale; printed cards keep their own language. */
 export function useCardDisplayPresentations() {
   const presentations = useCatalogCardPresentations();
-  const displayText = useCardDisplayTextResolver();
+  const displayText = useCardDisplayTextResolver(useLocale());
   return useMemo(
     () =>
       Object.fromEntries(

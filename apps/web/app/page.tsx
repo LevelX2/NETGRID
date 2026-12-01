@@ -99,6 +99,7 @@ import {
 } from "./access-reveal-ui";
 import { matchOverlayPresentation } from "./match-overlay-presentation";
 import { AudioLab } from "./audio-lab";
+import { hqBottomCardChoiceProps } from "../features/actions/hq-bottom-card-choice";
 import { latestSuccessfulRunOutcomePresentation } from "./successful-run-outcome-presentation";
 import {
   humanAiDecisionProbeActionContext,
@@ -129,6 +130,7 @@ import {
   orderedCardContextActions,
   parseCuePositionPreference,
   isSingleInstalledCorpExposeChoice,
+  isHqBottomCardChoice,
   latestRetainableAccessRevealEvent,
   retainedAccessRevealEvent,
   retainedExposeReviewEvent,
@@ -2928,6 +2930,25 @@ export default function Page() {
     const options = fieldChoiceOptionsForCard(card);
     const option = options[0] ?? null;
     if (!option) return {};
+    if (isHqBottomCardChoice(activeFieldCardChoice)) {
+      return hqBottomCardChoiceProps({
+        choice: activeFieldCardChoice,
+        option,
+        selected: selectedFieldCardChoiceOptionIds,
+        disabled: actionInputDisabled || !activeFieldCardChoiceAction,
+        locale,
+        presentations: catalogCardPresentationsById,
+        onSubmit: (ids) => {
+          if (!activeFieldCardChoiceAction) return;
+          submitChoiceOptions(
+            activeFieldCardChoiceAction,
+            activeFieldCardChoice.choiceId,
+            ids,
+          );
+        },
+        onToggle: toggleFieldCardChoiceCardOptions,
+      });
+    }
     if (isSingleInstalledCorpExposeChoice(activeFieldCardChoice)) {
       const disabled =
         actionInputDisabled || !activeFieldCardChoiceAction;

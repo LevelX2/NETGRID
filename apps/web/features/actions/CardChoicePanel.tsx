@@ -90,7 +90,7 @@ export function CardChoicePanel({
   const t = useTranslations("Actions.cardChoice");
   const locale = useLocale();
   const cardPresentationsById = useCardDisplayPresentations();
-  const displayText = useCardDisplayTextResolver();
+  const displayText = useCardDisplayTextResolver(locale);
   const visibleCardTitle = (card: VisibleCard | undefined) =>
     card?.known
       ? displayText(card.definitionId, card.title ?? "").title

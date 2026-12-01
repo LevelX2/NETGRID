@@ -3405,7 +3405,10 @@ export function shouldUseFieldCardChoice(
     (option) => !auxiliaryOptionIds.has(option.id),
   );
   if (cardOptions.length === 0) return false;
-  const fieldCards = visibleFieldCards(view);
+  const fieldCards =
+    isHqBottomCardChoice(choice) && view.side === "corp"
+      ? view.own.gripOrHq
+      : visibleFieldCards(view);
   return cardOptions.every((option) =>
     fieldCards.some((card) => fieldCardChoiceOptionTargetsCard(option, card)),
   );
@@ -3418,6 +3421,28 @@ export function fieldCardChoiceAuxiliaryOptions(
     return [];
   return choice.options.filter(
     (option) => option.selectable !== false && optionPresentation(option) === "skip",
+  );
+}
+
+export function isHqBottomCardChoice(
+  choice: PlayerView["pendingChoice"] | null | undefined,
+): choice is NonNullable<PlayerView["pendingChoice"]> & {
+  presentationKey: "corp_hand_archive_hq";
+} {
+  return (
+    choice?.kind === "select_cards" &&
+    choice.side === "corp" &&
+    choice.presentationKey === "corp_hand_archive_hq"
+  );
+}
+
+export function isImmediateHqBottomCardChoice(
+  choice: PlayerView["pendingChoice"] | null | undefined,
+): boolean {
+  return (
+    isHqBottomCardChoice(choice) &&
+    choice.minSelections === 1 &&
+    choice.maxSelections === 1
   );
 }
 
@@ -4410,7 +4435,11 @@ export function choiceOptionPresentationLabel(
   const metadata = option.metadata;
   const cardTitle =
     (option.card?.known
-      ? publicCardTitle(option.card.definitionId, cardPresentationsById)
+      ? publicCardTitle(
+          option.card.definitionId,
+          cardPresentationsById,
+          normalizedLocale,
+        )
       : undefined) ??
     metadata?.cardTitle ??
     option.card?.title;
@@ -5114,6 +5143,7 @@ export function choiceOptionPresentationLabel(
   }
   if (
     choice.source === "discard_phase" ||
+    isHqBottomCardChoice(choice) ||
     optionPresentation(option) === "card"
   ) {
     return cardTitle ?? option.label;
@@ -5151,7 +5181,25 @@ export function choicePromptPresentationLabel(
         "choicePromptCorpHandArchiveBottom",
       );
     case "corp_hand_archive_hq":
-      return actionPresentationText(locale, "choicePromptCorpHandArchiveHq");
+      return actionPresentationText(
+        locale,
+        choice.maxSelections === 1
+          ? "choicePromptCorpHandArchiveHqOne"
+          : "choicePromptCorpHandArchiveHq",
+        {
+          count:
+            choice.minSelections === choice.maxSelections
+              ? choice.maxSelections
+              : `${choice.minSelections}–${choice.maxSelections}`,
+          confirm: isImmediateHqBottomCardChoice(choice)
+            ? ""
+            : actionPresentationText(locale, "choiceHqBottomConfirmHint"),
+          pass:
+            choice.minSelections === 0
+              ? actionPresentationText(locale, "choiceHqBottomPassHint")
+              : "",
+        },
+      );
     case "corp_hand_archive_recovery":
       return actionPresentationText(
         locale,
