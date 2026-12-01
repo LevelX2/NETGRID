@@ -114,6 +114,12 @@ Account-Vorbelegungen werden auch beim Empfang im Webclient auf diesen
 Kartenpool-Vertrag geprüft, bevor sie den Seitenzustand verändern. Ein
 ungültiger Serverwert wird als Vorbelegungsfehler gemeldet; er darf weder als
 Setliste zerlegt noch durch einen anderen Kartenpool ersetzt werden.
+Dasselbe gilt für öffentliche Matchlisten: SQLite prüft den Pool vor dem
+Speichern, beim vollständigen Laden und in der begrenzten Listenprojektion.
+Der Webclient prüft die empfangene Liste vor der Übernahme in den UI-Zustand.
+Ein ungültiger Pool lässt den Abruf sichtbar scheitern, statt beim Rendern
+die gesamte Seite abzustürzen. Die lokale Storage-Diagnose nennt Match-ID
+und `match.settings.cardPool`; die öffentliche Antwort bleibt seitensicher.
 Für Wartungsfenster werden die unabhängigen Kombinationen mit Proteus und
 Classic geprüft. Die üblichen Deckregeln
 und Profile nach Classic-/Proteus-Auswahl gelten weiter; das neutrale

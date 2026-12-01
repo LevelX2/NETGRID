@@ -1,4 +1,4 @@
-import { isRunId } from "@netgrid/shared";
+import { isApiMatchCardPool, isRunId } from "@netgrid/shared";
 import { createHash, randomBytes } from "node:crypto";
 import {
   closeSync,
@@ -1056,8 +1056,10 @@ export class SqliteMatchStorage implements MultiplayerStorage {
         throw invalidStoredGameState(
           "Die gespeicherte Gewinnerseite ist ungültig.",
         );
+      const match = JSON.parse(row.matchJson) as StoredMatch["match"];
+      validateStoredMatchCardPool(match.matchId, match.settings?.cardPool);
       return {
-        match: JSON.parse(row.matchJson) as StoredMatch["match"],
+        match,
         sessions: JSON.parse(row.sessionsJson) as StoredMatch["sessions"],
         tokens: JSON.parse(row.tokensJson) as StoredMatch["tokens"],
         hasGameState: Boolean(row.hasGameState),
@@ -5039,6 +5041,7 @@ export function validateStoredMatch(
       "stored_match_invalid",
       "Match-Record ist strukturell ungültig.",
     );
+  validateStoredMatchCardPool(match.matchId, match.settings?.cardPool);
   if (record.resultSnapshot) {
     const resultSnapshot = record.resultSnapshot;
     if (
@@ -5121,6 +5124,18 @@ export function validateStoredMatch(
     );
   }
   rejectClearTokenKeys(record);
+}
+
+function validateStoredMatchCardPool(
+  matchId: string,
+  cardPool: unknown,
+): void {
+  if (cardPool !== undefined && !isApiMatchCardPool(cardPool)) {
+    throw new StorageError(
+      "stored_match_invalid",
+      `match_card_pool_invalid:${matchId}:match.settings.cardPool`,
+    );
+  }
 }
 
 function assertSqliteBackupUsable(dbPath: string): void {
