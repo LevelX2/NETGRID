@@ -196,7 +196,6 @@ export function handleTurnBasicExecution(
         throw new Error(
           "Runner-Virus-Purge ist im aktuellen Fenster nicht legal.",
         );
-      const summary = purgePurgeableRunnerVirusCounters(state);
       const pendingDebt = addCorpActionDebt(state, {
         amount: 3,
         reason: "proteus_virus_purge",
@@ -206,8 +205,6 @@ export function handleTurnBasicExecution(
       legalAction.payload = {
         ...(legalAction.payload ?? {}),
         purgeModel: "future_action_debt",
-        purgedRunnerVirusCounters: summary.total,
-        purgedCounterSummary: summary.publicSummary,
         actionDebtAdded: 3,
         corpActionDebtTotalAfter: pendingDebt,
         ...(window
@@ -219,6 +216,13 @@ export function handleTurnBasicExecution(
               timingFamily: "corp_main_action",
             }),
       };
+      if (
+        host.callbacks.startVirusCounterPurgePreserveChoice(state, legalAction)
+      )
+        return handled(legalAction);
+      const summary = purgePurgeableRunnerVirusCounters(state);
+      legalAction.payload.purgedRunnerVirusCounters = summary.total;
+      legalAction.payload.purgedCounterSummary = summary.publicSummary;
       return handled(legalAction);
     }
     case "forgo_action": {
@@ -451,8 +455,10 @@ export function purgePurgeableRunnerVirusCounters(state: GameState): {
 }
 
 export function purgeVirusCounters(state: GameState): number {
-  const total = totalCounters(state, "virus");
+  const total =
+    totalCounters(state, "virus") + purgeableRunnerVirusCounterTotal(state);
   if (total <= 0) throw new Error("Es gibt keine Virus-Counter zu purgen.");
+  clearPurgeableRunnerVirusCounters(state);
   for (const cardId of Object.keys(state.cardInstances)) {
     for (const counterType of CARD_VIRUS_COUNTER_TYPES)
       setCardCounter(state, cardId as CardInstanceId, counterType, 0);

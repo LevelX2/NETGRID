@@ -267,6 +267,7 @@ export type CounterType =
   | "successful_hq_run_pair_credit"
   | "cockroach"
   | "cascade"
+  | "chaos"
   | "doom"
   | "crumble"
   | "garbage"
@@ -434,6 +435,7 @@ export const PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES = [
   "successful_hq_run_pair_credit",
   "cockroach",
   "cascade",
+  "chaos",
   "doom",
   "crumble",
   "garbage",
@@ -2022,6 +2024,10 @@ export type RunState = {
     amount?: number;
     copiedSubroutine?: SubroutineDefinition;
   }>;
+  /** True only after actually passing existing ICE during this run. */
+  hasPassedIce?: true;
+  successfulRunCounterTriggersApplied?: true;
+  successfulRunCounterPreventionPending?: true;
   lastPassedIceId?: CardInstanceId;
   fortPassWindowUsedSourceIdsThisRun?: CardInstanceId[];
   postPassPayOrEndRun?: {

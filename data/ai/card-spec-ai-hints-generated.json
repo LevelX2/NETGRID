@@ -5,7 +5,7 @@
     "scenarioPackId": "card-support-ai-supported-current",
     "scenarioId": "active_card_support_ai_supported",
     "status": "ai_supported",
-    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:7a7e684d9180e601"
+    "fingerprint": "fnv1a64x2:card-spec-ai-hint-evidence-v2:e6a3749c7258f458"
   },
   "cardIds": [
     3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23,
@@ -51,7 +51,8 @@
     627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640, 641,
     642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656,
     657, 658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671,
-    672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686
+    672, 673, 674, 675, 676, 677, 678, 679, 680, 681, 682, 683, 684, 685, 686,
+    687
   ],
   "cards": [
     {
@@ -54514,6 +54515,96 @@
           "repair_card",
           "source_text_disable"
         ]
+      }
+    },
+    {
+      "cardId": 687,
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:d840dafcc126adf8",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:02f7ef67c9bed9d3",
+      "hint": {
+        "cardId": 687,
+        "side": "runner",
+        "cardType": "program",
+        "aiSupportStatus": "ai_supported",
+        "roles": [],
+        "planRoles": ["virus_pressure"],
+        "valueHints": {},
+        "actionCapacityProfiles": [
+          {
+            "class": "action_cost",
+            "timing": "persistent",
+            "recipient": "corp",
+            "restriction": "purge_only",
+            "reliability": "conditional",
+            "sourceResource": "virus_state",
+            "expiresAt": "resolution",
+            "amount": 3,
+            "amountKind": "fixed",
+            "bankable": false,
+            "repeatable": true,
+            "actionTypes": ["purge_virus_counters"]
+          }
+        ],
+        "effects": [
+          {
+            "kind": "persistent_counter_effect",
+            "scope": "server",
+            "timing": "successful_run",
+            "resource": "counters",
+            "target": "virus.corp_purgeable_runner_virus_counter",
+            "amount": 1,
+            "repeatable": true
+          },
+          {
+            "kind": "run_tax",
+            "scope": "corp",
+            "timing": "on_rez",
+            "resource": "credits",
+            "target": "virus.ice_rez_cost_per_consumed_counter_group",
+            "amountKind": "dynamic",
+            "repeatable": true
+          },
+          {
+            "kind": "delayed_penalty",
+            "scope": "corp",
+            "timing": "action",
+            "resource": "actions",
+            "target": "virus_purge",
+            "amount": 3,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": [
+          "virus.counter_gain_on_successful_run",
+          "virus.corp_purgeable_counter",
+          "virus.ice_rez_cost_consumes_counter_groups",
+          "virus.purge_tax"
+        ],
+        "actionTacticSignals": [
+          "effect:delayed_penalty",
+          "effect:persistent_counter_effect",
+          "effect:run_tax",
+          "effect_scope:corp",
+          "effect_scope:server",
+          "effect_timing:action",
+          "effect_timing:on_rez",
+          "effect_timing:successful_run"
+        ],
+        "conditions": [
+          { "kind": "requires_successful_run" },
+          { "kind": "requires_passed_ice" }
+        ],
+        "costProfile": { "clicks": 1, "credits": 2, "memory": 1 },
+        "riskTags": ["virus_purge_risk"],
+        "quality": {
+          "hintReviewed": true,
+          "needsHumanReview": false,
+          "strategyCovered": false
+        },
+        "scenarioRefs": [
+          "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
+        ],
+        "requiredMechanics": ["install_program", "subtype_virus"]
       }
     }
   ]

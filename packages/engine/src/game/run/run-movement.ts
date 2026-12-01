@@ -456,6 +456,13 @@ export function movePastCurrentIce(
   const server = host.servers.mustServer(run.position.serverId);
   const nextIndex = run.position.iceIndex - 1;
   const passedIceId = run.encounteredIceId ?? run.approachedIceId;
+  if (
+    passedIceId &&
+    host.state.cardInstances[passedIceId] &&
+    (server.ice.includes(passedIceId) ||
+      run.delayedSuccessfulRun?.temporaryIceId === passedIceId)
+  )
+    run.hasPassedIce = true;
   if (legalAction) {
     legalAction.payload = {
       ...(legalAction.payload ?? {}),

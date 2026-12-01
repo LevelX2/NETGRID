@@ -1,6 +1,8 @@
 import { withoutVariableIceState as stripVariableIceState } from "../../mechanics/corp-ice-derez";
 import {
   CARD_VIRUS_COUNTER_TYPES,
+  PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES,
+  type PurgeableRunnerVirusCounterType,
   type CardDefinition,
   type CardDefinitionId,
   type CardInstance,
@@ -48,7 +50,12 @@ import {
   RESTRICTED_ACTION_GRANT_KEYS,
   spendRestrictedActionGrantTemporaryCredits,
 } from "../state/restricted-action-grants";
-import { purgeVirusCounters } from "../turn/turn-basic-execution";
+import {
+  purgeVirusCounters,
+  purgePurgeableRunnerVirusCounters,
+  purgeableRunnerVirusCounterAmount,
+  purgeableRunnerVirusCounterTotal,
+} from "../turn/turn-basic-execution";
 import {
   createDamageImminentEvent,
   doDamage,
@@ -866,6 +873,20 @@ export function createStateRuntimeResolvers(
         publicLabel: string;
       }
     > = [];
+    for (const counterType of PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES) {
+      const amount = purgeableRunnerVirusCounterAmount(
+        state.purgeableRunnerVirusCounters?.corp,
+        counterType,
+      );
+      for (let index = 1; index <= amount; index++)
+        targets.push({
+          kind: "corp_pool",
+          counterType,
+          index,
+          optionId: `corp_pool:${counterType}:${index}`,
+          publicLabel: `${counterType} auf der Korp ${index}`,
+        });
+    }
     for (const cardId of deps.visibleVirusCounterTargetIds(state).sort()) {
       const title = definitionFor(state, cardId).title;
       for (const counterType of CARD_VIRUS_COUNTER_TYPES) {
@@ -908,7 +929,10 @@ export function createStateRuntimeResolvers(
   ): boolean {
     const sourceIds = installedVirusCounterPurgePreserveSourceIds(state);
     if (sourceIds.length === 0) return false;
-    const targets = virusCounterPurgePreserveTargets(state);
+    const poolOnly = legalAction.type === "purge_runner_virus_counters";
+    const targets = virusCounterPurgePreserveTargets(state).filter(
+      (target) => !poolOnly || target.kind === "corp_pool",
+    );
     if (targets.length === 0) return false;
     const sourceCardId = sourceIds[0];
     if (!sourceCardId)
@@ -919,7 +943,7 @@ export function createStateRuntimeResolvers(
     state.pendingChoice = {
       choiceId: `runner_virus_purge_replacement_${state.stateVersion + 1}`,
       side: "runner",
-      source: `runner_virus_counter_purge_replacement:${sourceIds.join(",")}:${state.stateVersion + 1}`,
+      source: `runner_virus_counter_purge_replacement:${sourceIds.join(",")}:${state.stateVersion + 1}${poolOnly ? ":pool_only" : ""}`,
       prompt: `Bis zu ${maxPreserveCounters} Virus-Counter behalten.`,
       kind: "select_cards",
       options: targets.map((target) => ({
@@ -951,6 +975,17 @@ export function createStateRuntimeResolvers(
   ): VirusCounterPurgePreserveTarget | undefined {
     const parts = optionId.split(":");
     const kind = parts[0];
+    if (kind === "corp_pool") {
+      const counterType = parts[1] as PurgeableRunnerVirusCounterType;
+      const index = Number(parts[2]);
+      if (
+        !PURGEABLE_RUNNER_VIRUS_COUNTER_TYPES.includes(counterType) ||
+        !Number.isSafeInteger(index) ||
+        index <= 0
+      )
+        return undefined;
+      return { kind, counterType, index };
+    }
     if (kind === "pox") {
       const serverId = parts[1];
       const index = Number(parts[2]);
@@ -1005,7 +1040,18 @@ export function createStateRuntimeResolvers(
     const beforePoxCounts = new Map<Exclude<ServerId, "new_remote">, number>();
     const preservedCardDefinitionIds: CardDefinitionId[] = [];
     for (const target of selectedTargets) {
-      if (target.kind === "card") {
+      if (target.kind === "corp_pool") {
+        if (
+          target.index >
+          purgeableRunnerVirusCounterAmount(
+            state.purgeableRunnerVirusCounters?.corp,
+            target.counterType,
+          )
+        )
+          throw new Error(
+            "Ein zu erhaltender Korp-Virusmarker existiert nicht mehr.",
+          );
+      } else if (target.kind === "card") {
         if (!deps.visibleVirusCounterTargetIds(state).includes(target.cardId))
           throw new Error(
             "Ein Virus-Counter-Erhaltungsziel ist nicht mehr legal.",
@@ -1037,7 +1083,9 @@ export function createStateRuntimeResolvers(
       }
     }
 
-    purgeVirusCounters(state);
+    if (state.pendingChoice?.source.endsWith(":pool_only"))
+      purgePurgeableRunnerVirusCounters(state);
+    else purgeVirusCounters(state);
 
     const cardPreserveCounts = new Map<
       string,
@@ -1052,7 +1100,11 @@ export function createStateRuntimeResolvers(
       number
     >();
     for (const target of selectedTargets) {
-      if (target.kind === "card") {
+      if (target.kind === "corp_pool") {
+        const bucket = ((state.purgeableRunnerVirusCounters ??= {}).corp ??=
+          {});
+        bucket[target.counterType] = (bucket[target.counterType] ?? 0) + 1;
+      } else if (target.kind === "card") {
         const key = `${target.counterType}:${target.cardId}`;
         const current = cardPreserveCounts.get(key);
         cardPreserveCounts.set(key, {
@@ -1130,7 +1182,8 @@ export function createStateRuntimeResolvers(
               result.preservedCardDefinitionIds.join(","),
           }
         : {}),
-      remainingVirusCounters: totalCounters(state, "virus"),
+      remainingVirusCounters:
+        totalCounters(state, "virus") + purgeableRunnerVirusCounterTotal(state),
     };
     delete state.pendingChoice;
   }

@@ -189,11 +189,13 @@ export function applyV181SuccessfulRunCounterTriggers(
   host: RunEndCleanupHost,
   run: ActiveRun,
   legalAction?: LegalAction,
+  timing: "run_end" | "run_success" = "run_end",
 ): void {
   const serverId = successfulRunServerId(run);
   const sourceIds = host.virus.installedRunnerVirusSourceIds(
     (implementation) =>
       implementation.addOnSuccessfulRun !== undefined &&
+      (implementation.addOnSuccessfulRun.timing ?? "run_end") === timing &&
       successfulRunMatchesVirusTrigger(host, run, implementation),
   );
   const pattelSources = sourceIds.filter(
@@ -483,6 +485,7 @@ export function successfulRunMatchesVirusTrigger(
 ): boolean {
   const trigger = implementation.addOnSuccessfulRun;
   if (!trigger) return false;
+  if (trigger.requiresPassedIce && !run.hasPassedIce) return false;
   const serverId = successfulRunServerId(run);
   if (trigger.server === "any") return true;
   if (

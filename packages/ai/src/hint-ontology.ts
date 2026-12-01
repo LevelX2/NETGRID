@@ -245,6 +245,7 @@ export const KNOWN_HINT_ACTION_CAPACITY_EXPIRATIONS = [
 export const KNOWN_HINT_CONDITION_KINDS = [
   "requires_runner_tagged",
   "requires_successful_run",
+  "requires_passed_ice",
   "requires_successful_hq_run",
   "requires_known_ice",
   "requires_agenda_in_remote",

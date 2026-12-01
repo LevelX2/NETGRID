@@ -815,8 +815,27 @@ export function createPendingChoiceRuntimeHosts(
         resolveRunnerDrawSequenceChoice: deps.resolveRunnerDrawSequenceChoice,
         resolveRunnerInstalledMultiTrashChoice:
           deps.resolveRunnerInstalledMultiTrashChoice,
-        resolveVirusCounterPreventionChoice:
-          deps.resolveVirusCounterPreventionChoice,
+        resolveVirusCounterPreventionChoice: (
+          state,
+          legalAction,
+          playerAction,
+        ) => {
+          deps.resolveVirusCounterPreventionChoice(
+            state,
+            legalAction,
+            playerAction,
+          );
+          if (
+            !state.pendingVirusCounterPrevention &&
+            state.run?.successfulRunCounterPreventionPending
+          ) {
+            delete state.run.successfulRunCounterPreventionPending;
+            enterAccessFromSuccessfulRun(
+              deps.runAccessTransitionHost(state),
+              legalAction,
+            );
+          }
+        },
         resolveAdvancementPlacementChoice:
           deps.resolveAdvancementPlacementChoice,
         resolveDerezRezzedBlackIceChoice,

@@ -24,14 +24,23 @@ import {
   drawCorpCards,
   rollDeterministicDie,
 } from "../state/draw-random";
-import { credits, loseAllCorpCredits, spendClick, spendCredits } from "../state/economy-mutation";
+import {
+  credits,
+  loseAllCorpCredits,
+  spendClick,
+  spendCredits,
+} from "../state/economy-mutation";
 import {
   addCardCounter,
   cardCounter,
   ensureCorpTurnFlags,
   setCardCounter,
 } from "../state/turn-flags-counters";
-import { cleanupEmptyRemotes, createRemote, removeFromAllZones } from "../state/zone-mutation";
+import {
+  cleanupEmptyRemotes,
+  createRemote,
+  removeFromAllZones,
+} from "../state/zone-mutation";
 import { buildLegalAction as action } from "../turn/action-builders";
 import { corpNewDataFortCreationLocked } from "../turn/corp-data-fort-lock";
 import {
@@ -63,6 +72,7 @@ import {
   type CorpInstallRezSequenceHandlerHost,
 } from "../corp/install-rez-sequence-handlers";
 import { type ScoredAgendaFlowHost } from "../corp/scored-agenda-flow";
+import { corpVirusRezSurchargeCredits } from "../counters/corp-virus-rez-cost";
 import { type ScoredAgendaAbilityHost } from "../corp/scored-agenda-abilities";
 import { type CorpTraceDamageAbilityHost } from "../corp/trace-damage-abilities";
 import { type CorpSpecialDamageAbilityHost } from "../corp/special-damage-abilities";
@@ -174,7 +184,21 @@ export function createScoredEconomyRuntimeHosts(
       const definition = definitionFor(state, cardId);
       const agendaPointCost = effectDrivenCorpIceRezAgendaPointCost(definition);
       if (deps.corpAgendaPointTotal(state) < agendaPointCost) return [];
-      return effectDrivenCorpIceRezVariants(definition, state.corp.credits);
+      const surcharge = corpVirusRezSurchargeCredits(state);
+      if (state.corp.credits < surcharge) return [];
+      return effectDrivenCorpIceRezVariants(
+        definition,
+        state.corp.credits - surcharge,
+      ).map((variant) => ({
+        ...variant,
+        additionalCreditCost: variant.additionalCreditCost + surcharge,
+        payload: {
+          ...variant.payload,
+          ...(typeof variant.payload.rezCostPaid === "number"
+            ? { rezCostPaid: variant.payload.rezCostPaid + surcharge }
+            : {}),
+        },
+      }));
     };
     const effectDrivenInstallCredits = (
       cardId: CardInstanceId,
@@ -346,15 +370,29 @@ export function createScoredEconomyRuntimeHosts(
         spendCorpCredits: (amount) => spendCredits(state, "corp", amount),
       },
       callbacks: {
-        quoteHqIceInstallCost: (cardId,serverId) => {
-          if(!state.corp.hq.includes(cardId))return undefined;
-          const definition=definitionFor(state,cardId);
-          if(definition.type!=="ice")return undefined;
-          if(serverId==="new_remote"&&corpNewDataFortCreationLocked(state))return undefined;
-          const server:CorpServer=serverId==="new_remote"?{id:"new_remote_preview" as CorpServer["id"],label:"Neues Datenfort",kind:"remote",ice:[],root:[]}:mustServer(state,serverId);
-          if(!canInstallCorpIceInServer(definition,server))return undefined;
-          const cost=deps.corpIceInstallTotalCost(state,cardId,server).totalCost;
-          return state.corp.credits>=cost?cost:undefined;
+        quoteHqIceInstallCost: (cardId, serverId) => {
+          if (!state.corp.hq.includes(cardId)) return undefined;
+          const definition = definitionFor(state, cardId);
+          if (definition.type !== "ice") return undefined;
+          if (serverId === "new_remote" && corpNewDataFortCreationLocked(state))
+            return undefined;
+          const server: CorpServer =
+            serverId === "new_remote"
+              ? {
+                  id: "new_remote_preview" as CorpServer["id"],
+                  label: "Neues Datenfort",
+                  kind: "remote",
+                  ice: [],
+                  root: [],
+                }
+              : mustServer(state, serverId);
+          if (!canInstallCorpIceInServer(definition, server)) return undefined;
+          const cost = deps.corpIceInstallTotalCost(
+            state,
+            cardId,
+            server,
+          ).totalCost;
+          return state.corp.credits >= cost ? cost : undefined;
         },
         payHqInstallCost: (cardId, server, temporaryCreditsAvailable) => {
           const definition = definitionFor(state, cardId);
@@ -787,8 +825,11 @@ export function createScoredEconomyRuntimeHosts(
       },
       choices: {
         startDistinctFortIceInstall: (cardId) => {
-          if(!legalAction)throw Error("score_ice_install_action_missing");
-          startDistinctFortIceInstall(corpInstallRezSequenceHandlerHost(state,legalAction),cardId);
+          if (!legalAction) throw Error("score_ice_install_action_missing");
+          startDistinctFortIceInstall(
+            corpInstallRezSequenceHandlerHost(state, legalAction),
+            cardId,
+          );
         },
         startHqToNewRemoteInstallRez: (cardId) => {
           if (!legalAction)

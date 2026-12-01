@@ -33,7 +33,12 @@ Die Engine ist alleinige Regelautorität. UI, Server und KI reichen nur angebote
 
 Das zusätzliche Set **Wartungsfenster / Maintenance Window** ist über die normale
 CardSpec-Discovery im Katalog, Deckbau und Spiel eingebunden. Der gemeinsame
-Stand enthält 64 aktive implementierte Karten: Boreas 622 und 624–686.
+Stand enthält 65 aktive implementierte Karten: Boreas 622 und 624–687.
+Störenfried / Troublemaker 687 ergänzt Chaos-Virusmarker nach Erfolgen mit
+ICE-Passage. Ihr gemeinsamer offener Korp-Vorrat verteuert ICE-Rezzes um
+einen Credit je vollständigem Paar; erst der ausgeführte Rez verbraucht
+diese Paare. Vorrat und Kostenwirkung überdauern Programmverlust.
+Sein Kartenbild folgt separat.
 Polymorph 686 derezzt unmittelbar nach vollständigem Brechen und Passieren
 genau dieses ICE für zwei Credits und eigene Wartung, während der Run
 weiterläuft. Seine Reparatur kostet eine Aktion und einen Credit; sein
