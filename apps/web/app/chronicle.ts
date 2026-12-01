@@ -324,7 +324,7 @@ function semanticChronicleTitleKey(actionType: string): string {
   )
     return "event.countersPurged";
   if (["trigger_ability", "activated_card_ability"].includes(actionType))
-    return "event.abilityResolved";
+    return "event.abilityUsed";
   if (actionType === "end_turn") return "event.turnEnded";
   if (actionType === "forgo_action") return "event.actionForgone";
   return "event.actionResolved";
@@ -1080,9 +1080,10 @@ function formatSemanticChronicleEvent(
       visibility === "redacted" ? [] : (context.cardDetailLines ?? []),
     groupLabel,
   };
+  const detail = chronicleEventDetail(event, side, context, subject, server);
   const result = {
     ...item,
-    ...chronicleEventDetail(event, side, context, subject, server),
+    ...detail,
   };
   if (result.visibility === "redacted") {
     delete result.cardDefinitionId;
@@ -1090,7 +1091,12 @@ function formatSemanticChronicleEvent(
     delete result.cardText;
     result.cardDetailLines = [];
   }
-  return chronicleEventSupplement(event, result, context, mergedEffects);
+  return chronicleEventSupplement(event, result, context, mergedEffects, {
+    viewerSide: side,
+    actorSubject: subject,
+    replaceAbilityTitle:
+      titleKey === "event.abilityUsed" && !explicitTitle && !detail?.title,
+  });
 }
 
 export function formatChronicleEvent(

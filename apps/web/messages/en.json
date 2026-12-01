@@ -2235,7 +2235,7 @@
       "subroutineResolved": "A subroutine resolved.",
       "breakerPumped": "{subject}: increased icebreaker strength.",
       "countersPurged": "{subject}: purged counters.",
-      "abilityResolved": "{subject}: resolved an ability from {card}.",
+      "abilityUsed": "{subject}: used {card}.",
       "turnEnded": "{subject}: ended the turn.",
       "actionForgone": "{subject}: skipped an action.",
       "actionResolved": "{subject}: performed an action."
@@ -2323,6 +2323,16 @@
       }
     },
     "details": {
+      "activatedRepair": "{subject}: repaired {count, plural, one {# card} other {# cards}} with {source}.",
+      "abilityGain": "{subject}: used {source}: gained {amount, plural, one {# credit} other {# credits}}.",
+      "abilityDraw": "{subject}: used {source}: drew {amount, plural, one {# card} other {# cards}}.",
+      "activatedIceStrengthRaised": "{subject}: increased {target}’s strength by {amount} for this encounter with {source}.",
+      "activatedIceStrengthLowered": "{subject}: reduced {target}’s strength by {amount} for this encounter with {source}.",
+      "heapSearchOpened": "{subject}: started choosing a card to return from the heap with {source}.",
+      "rdReorderStarted": "{subject}: started rearranging the top of R&D with {source}.",
+      "handDiscarded": "{subject}: discarded {count, plural, one {# card} other {# cards}} from HQ with {source}.",
+      "archivesBottom": "{subject}: placed {count, plural, one {# face-up card} other {# face-up cards}} from Archives at the bottom of R&D with {source}.",
+      "traceFinalFailure": "{subject}: ended the trace unsuccessfully with {source} before bids.",
       "aiBoon": "AI Boon rolls {roll}; base strength for this run: {strength}.",
       "dieResult": "Roll {roll}",
       "actionNumber": "Action {number}",
