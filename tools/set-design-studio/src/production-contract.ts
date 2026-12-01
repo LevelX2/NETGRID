@@ -10,6 +10,17 @@ export type CardProduction = {
   cleanupProblem?: string;
   faces?: { locale: "de" | "en"; imageUrl: string; sha256: string }[];
   artifact: ArtifactRevision;
+  editorialProposal?: {
+    artifact: ArtifactRevision;
+    reason: string;
+    reviewTaskId: string;
+  };
+  editorialRevisions?: {
+    previous: ArtifactRevision;
+    currentHash: string;
+    reason: string;
+    reviewTaskId: string;
+  }[];
   workspace: string;
   sourceRepository: string;
   runtimeRepository: string;

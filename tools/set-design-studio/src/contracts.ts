@@ -293,6 +293,7 @@ export type Command = {
     | "add_basic_design_cards"
     | "iterate_basic_design"
     | "complete_basic_design_details"
+    | "revise_basic_design_card_text"
     | "approve_basic_design"
     | "approve_basic_design_card"
     | "create_run"
