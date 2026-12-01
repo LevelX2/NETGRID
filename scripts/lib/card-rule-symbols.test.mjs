@@ -107,7 +107,6 @@ function assertRawRoundTrip(text, groups) {
 for (const locale of ["de", "en"]) {
   for (const [filename, credits] of [
     ["mw_r07_faultline", 0],
-    ["mw_c21_pressure-valve", 1],
     ["mw_r16_phantom-transmitter", 0],
     ["mw_r22_alibi-contact", 0],
   ]) {
@@ -129,6 +128,7 @@ for (const locale of ["de", "en"]) {
     "mw_c16_reserve-substation",
     "mw_c30_forced-divestment",
     "mw_c24_integrity-anchor",
+    "mw_c21_pressure-valve",
   ]) {
     test(`${locale}/${filename}: only an explicit self-trash cost creates a bin`, () => {
       const { text, cardTitle } = canonicalSample(filename, locale);
@@ -143,10 +143,7 @@ for (const locale of ["de", "en"]) {
     });
   }
   test(`${locale}: native frame and inline costs use the same existing bin geometry`, () => {
-    const { text, cardTitle } = canonicalSample(
-      "mw_c21_pressure-valve",
-      locale,
-    );
+    const { text, cardTitle } = canonicalSample("mw_r07_faultline", locale);
     const cost = ruleTextGroups(text, { cardTitle })
       .flatMap((group) => group.items)
       .find((item) => item.symbol === "trash");
