@@ -564,6 +564,8 @@ export function corpZoneTransitionProjectionStatus(
       payload?.corpZoneTransitionProjectionStateVersion;
   const validKind =
     kind === "draw_then_shuffle_one_hq_into_rd" ||
+    kind === "draw_then_bottom_one_hq_into_rd" ||
+    kind === "purge_location_then_draw" ||
     kind === "shuffle_hq_archives_into_rd_then_draw" ||
     kind === "shuffle_hq_into_rd_then_draw_same_count";
   const structurallyValid =

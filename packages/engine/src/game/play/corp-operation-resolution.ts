@@ -46,6 +46,11 @@ import {
   quoteCorporateShuffleZoneTransition,
 } from "../hidden-zone/corp-zone-transition-projection";
 
+import {
+  corpVirusHandOperationActions,
+  resolveCorpVirusHandOperation,
+} from "./corp-virus-hand-operation";
+
 type CorpOperationResolver = {
   name: string;
   canPlay?: (host: CorpOperationResolutionHost) => boolean;
@@ -310,6 +315,7 @@ export function canPlayCorpUtilityOperation(
           (cardId) => definitionFor(host.state, cardId).id !== _definition.id,
         )
       );
+    case "purge_virus_location_or_draw_then_bottom_hq":
     case "corp_rd_top_reorder":
       return true;
     case "encounter_tag":
@@ -489,6 +495,15 @@ export function resolveCorpUtilityOperation(
       };
       if (host.state.phase !== "game_over" && !host.state.pendingCorpDraw)
         host.hiddenZone.startCorpHqCardToRdChoice(legalAction, sourceCardId);
+      return;
+    }
+    case "purge_virus_location_or_draw_then_bottom_hq": {
+      resolveCorpVirusHandOperation(
+        host.state,
+        legalAction,
+        sourceCardIdFromAction(legalAction),
+        utility,
+      );
       return;
     }
     case "corp_rd_top_reorder": {
@@ -693,6 +708,14 @@ export function cardImplementationOperationLegalActions(
   definition: CardDefinition,
 ): LegalAction[] {
   const utility = corpUtilityImplementationForDefinition(definition.id);
+  if (utility?.kind === "purge_virus_location_or_draw_then_bottom_hq")
+    return corpVirusHandOperationActions(
+      host.state,
+      host.actions.buildLegalAction,
+      cardId,
+      definition,
+      utility,
+    );
   if (utility?.kind === "x_future_actions_and_credit_forfeit") {
     const maxX = Math.floor(
       corpGeneralCreditAvailability(host.state) / utility.costMultiplier,

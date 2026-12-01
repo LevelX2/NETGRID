@@ -4117,6 +4117,10 @@ function derivedMechanicalPlanRoles(
   )
     roles.add("recover_from_tags");
   if (
+    engine.corpUtility?.kind === "purge_virus_location_or_draw_then_bottom_hq"
+  )
+    roles.add("draw");
+  if (
     engine.hardwareDeck === true ||
     engine.runnerUtilityLongtail?.kind === "base_memory_equals_grip_count"
   )
@@ -4548,6 +4552,14 @@ function deriveExtendedRequiredMechanics(
   }
 
   const utilityKind = engine.corpUtility?.kind;
+  if (utilityKind === "purge_virus_location_or_draw_then_bottom_hq")
+    for (const token of [
+      "draw_cards",
+      "bottom_hq_to_rd",
+      "local_virus_purge",
+      "exclusive_modes",
+    ])
+      mechanics.add(token);
   if (utilityKind === "runner_memory_limit_modifier_until_end_of_turn")
     for (const token of [
       "runner_is_tagged",
@@ -5753,6 +5765,8 @@ function deriveClosedExtendedRiskTags(
       risks.add(risk);
 
   const utility = engine.corpUtility?.kind;
+  if (utility === "purge_virus_location_or_draw_then_bottom_hq")
+    for (const risk of ["hq_card_selection", "hidden_zone"]) risks.add(risk);
   if (utility === "runner_memory_limit_modifier_until_end_of_turn")
     for (const risk of ["memory_pressure", "program_trash", "tag_condition"])
       risks.add(risk);
@@ -10460,6 +10474,10 @@ function derivedFunctionSignals(
       "rnd.corp_shuffle_hq_into_rnd",
     ])
       signals.add(signal);
+  if (
+    engine.corpUtility?.kind === "purge_virus_location_or_draw_then_bottom_hq"
+  )
+    signals.add("draw.corp_draw");
   if (engine.corpUtility?.playCost?.additionalClicks === 1)
     signals.add("risk.double_operation_action_cost");
   if (engine.corpUtility?.kind === "corp_archives_to_hq") {

@@ -11,11 +11,35 @@ zusätzliche Veröffentlichungsabnahmen gehören nicht zum Laufzeitverhalten.
 Die einmaligen Autorenquellen liegen unter
 `packages/cards/src/specs/maintenance-window/`, der Setvertrag unter
 `packages/cards/src/sets/maintenance-window.set-spec.ts`. Der gemeinsame
-Integrationsstand enthält 61 Karten: Boreas 622 und 624–683, einschließlich
+Integrationsstand enthält 62 Karten: Boreas 622 und 624–684, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
+
+Systempflege / System Housekeeping (684, Printing `maintenance_window_mw-c32`)
+ist eine Common-Operation für einen Credit und eine normale Spielaktion.
+Die LegalAction bindet exklusiv entweder lokale Virusentfernung mit einem
+anschließenden Draw oder drei Draws mit verpflichtendem verdecktem Unterlegen
+genau einer Karte aus dem gesamten danach vorhandenen HQ. Die örtliche
+Entfernung betrifft die Korp, genau ein eigenes installiertes ICE oder einen
+eigenen Fort; auch leere Orte sind zulässig. ICE und Fort sind getrennte Orte.
+Andere Marker, Wartung und Virusprogramme bleiben erhalten. Code Viral Cache
+greift nur beim Aktionsverzicht. Pattel-Stärke und Pox-Installationskosten
+folgen unmittelbar den aktualisierten Markern.
+
+Der generische Utility-Vertrag
+`purge_virus_location_or_draw_then_bottom_hq` und die bestehende private
+Hand-/Archiv-Fortsetzung verwenden den normalen Ziehpfad einschließlich
+Strategic Planning Group und Deckverlust. Die HQ-Auswahl wird erst nach
+diesem Pfad geöffnet; ihre Identitäten und Optionen bleiben Korp-privat.
+Es gibt keinen Shuffle und keinen neuen Zufall. Engine-Zonenquotes binden
+Bruttodraw und Nettoänderungen an den gewählten Modus, Quelle, Action und
+StateVersion. Der Virus-Owner bewertet ausschließlich die betroffene Stelle;
+der Hand-Owner besitzt den Nachschub und die spätere aktuelle HQ-Auswahl.
+Die Szenarien unter `tests/maintenance-window/system-housekeeping/` prüfen
+Wirkung, Kosten, Grenzen, Sichtbarkeit, Replay und native Planbindungen.
+Bilder folgen im getrennten Bildschritt.
 
 Schichtplaner / Shift Planner (683, Printing `maintenance_window_mw-c31`)
 ist ein nicht einzigartiger Node mit Rez 1 und Trash 3. Seine wiederholbare

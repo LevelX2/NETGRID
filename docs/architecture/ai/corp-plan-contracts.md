@@ -3082,6 +3082,15 @@ Verantwortung:
 - Purge gegen Score, Remote-Härtung, Economy und Terminalpfade vergleichen;
 - nach Wirkung zum vorherigen Root-Foreground zurückkehren.
 
+Die alternative Operation mit lokalem Purge und Draw bindet ihren Modus
+und genau einen Ort bereits in der LegalAction. Der Virus-Owner bewertet nur
+die dort tatsächlich betroffenen sichtbaren Marker; fremde Orte und der
+alternative HQ-Nachschub erzeugen keinen Purge-Wert. Ein ausführbarer
+Virusplan zählt auch bei einem anschließenden Draw als dessen exakter Owner.
+Auch eine Ablehnung wegen der Pflichtziehreserve bleibt diesem Owner
+zugeordnet; sie darf keine widersprüchliche Hand-Owner-Disposition erzeugen.
+Die Engine-Quote erhält Operationsverbrauch, Draw und verbleibenden Deckbestand.
+
 Der Purge folgt der aktuellen Engine-LegalAction samt Action-Debt-Quote.
 Der Basis-Purge und der Runner-Virus-Purge erhalten pro aktueller
 LegalAction einen eigenen Beleg mit StateVersion, Kosten, Counterbereich
@@ -4089,6 +4098,15 @@ Installations-, Fortschritts- und Scorefolgen bleiben beim Score-Owner.
 Die Retentionsfinanzierung zieht fest garantierte Counter einer reinen, unbedingten On-Play-Operation von den noch regulär zu bezahlenden Advances ab. Die Menge stammt aus der kanonischen CardSpec; eine Verteilung auf unterschiedliche Ziele liefert derselben Agenda höchstens einen Counter. Generierte Aktionen und bloße Counterverschiebung erzeugen dadurch keine freien Counter. Paarung 590, Diagnose-Runde 6, G26 D256 belegt Layoffs plus einen regulären Advance bei genau sechs Credits; fünf Credits reichen weiterhin nicht.
 
 Der bestehende Haltewert für kanonische Scorebeschleuniger erhält einen begrenzten Zusatzwert, wenn eine bekannte eigene Agenda den Matchpoint erreicht und liquide Credits sowohl die Operation als auch ihre verbleibenden regulären Advances decken. Das schützt die finanzierte Kombination gegenüber einer redundanten, nur nichtterminal in Archives exponierten Agenda. Es ist eine Retentionabwägung, kein Nachweis zukünftiger Klicks, einer garantierten Scorefolge oder eines sicheren Gegnerzuges. Sofort terminale Archives-Exposition bleibt im gebundenen Discard-Batch strikt vorrangig. Defense kann den direkten Zugriff auch hinter einer einzelnen festen, aktuell finanzierbaren ICE-Schicht ohne Run-Verbot bestätigen. Dafür müssen aktuelle Engine-Quotes und der sichtbare bezahlbare Runner-Pfad übereinstimmen. Die Handentscheidung verwendet diesen Nachweis für terminale Punktesummen. Der Choice-Resolver übernimmt ausschließlich die aktuelle Handplanbindung.
+
+Der Hand-Owner nutzt den gewählten Draw-/HQ-Unterlegemodus für dünnes HQ
+nur mit vollständiger aktueller Engine-Zonenquote, passender Handkapazität
+und verbleibender Pflichtziehreserve. Nach dem normalen Draw bewertet er
+die tatsächlich angebotene gesamte Hand. Die verpflichtende Einzelauswahl
+nimmt den kleinsten aktuellen Haltewert; Quelle in Archives, Optionsmenge,
+Action, Choice und StateVersion müssen exakt stimmen. Der Resolver übernimmt
+nur diese Bindung des gewählten Executors. Das ist kein optimaler
+mehrzügiger Deckplan und keine zweite Entscheidung im Payload-Resolver.
 
 Eine freie R&D-Spitzensortierung bleibt auch bei `minSelections` gleich
 Optionenzahl eine echte Reihenfolgeentscheidung. Die Engine kennzeichnet

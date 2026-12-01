@@ -12,7 +12,11 @@ export function buildCorpVirusPressureSignals(
     if (
       !actionMatchesCurrentDecision(input, action) ||
       (action.type !== "purge_virus_counters" &&
-        action.type !== "purge_runner_virus_counters")
+        action.type !== "purge_runner_virus_counters" &&
+        !(
+          action.type === "play_operation" &&
+          action.payload?.virusHandMode === "purge_location"
+        ))
     )
       return [];
     const impact = assessCorpPurgeImpact(input, action, {

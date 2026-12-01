@@ -2647,6 +2647,12 @@ export type GameState = {
   tagAvoidanceDrawFrames?: TagAvoidanceDrawFrame[];
   corpHandArchiveSequence?:
     | {
+        kind: "draw_bottom";
+        sourceId: CardInstanceId;
+        sourceDefinitionId: CardDefinitionId;
+        stage: "drawing" | "choose";
+      }
+    | {
         kind: "rd_reorder_draw";
         sourceId: CardInstanceId;
         sourceDefinitionId: CardDefinitionId;
@@ -3339,6 +3345,8 @@ export type CorpZoneTransitionProjection = {
   actionId: string;
   kind:
     | "draw_then_shuffle_one_hq_into_rd"
+    | "draw_then_bottom_one_hq_into_rd"
+    | "purge_location_then_draw"
     | "shuffle_hq_archives_into_rd_then_draw"
     | "shuffle_hq_into_rd_then_draw_same_count";
   resolution: "guaranteed" | "corp_deckout_before_completion";
