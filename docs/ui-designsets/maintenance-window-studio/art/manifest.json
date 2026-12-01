@@ -953,6 +953,76 @@
       "sha256": "162da615ea6d3feab502507361e195ecf084b2c97abb1e6ed04df7f19c6f539c",
       "promptFile": "mw-c31-shift-planner-v1.prompt.txt",
       "brief": "Eine Schichtkoordinatorin sortiert an einer intakten Keramik-Kupfer-Planungsstation die nächsten verdeckten Auftragskassetten und hebt den führenden Auftrag unmittelbar heraus. Die verbleibende Warteschlange bleibt erhalten; keine Entsorgung, Wartungsabschaltung oder Reparatur. Konzernforschung im Morgenlicht, sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Neue Originalillustration für die aktuelle Revision von Schichtplaner / Shift Planner. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-c32-system-housekeeping-v1",
+      "cardId": "card:mw-c32",
+      "title": {
+        "de": "Systempflege",
+        "en": "System Housekeeping"
+      },
+      "artifactHash": "c5d03da8b5c14f3afac97875a6d896bf319fed7ef171aa77e07146b80b9a5a7a",
+      "status": "draft",
+      "file": "mw-c32-system-housekeeping-v1.png",
+      "sha256": "4efdedbbb4160ec973d2dbbeaa3d52396fc491feb051723b01f8667499e09dfe",
+      "promptFile": "mw-c32-system-housekeeping-v1.prompt.txt",
+      "brief": "Eine Konzerntechnikerin entfernt mit einer schmalen Absaugsonde violettrote Störfäden von genau einer intakten Routingplatte und sammelt sie in einem geschlossenen transparenten Behälter. Kühle Betriebssignale bleiben aktiv; ein unbeschrifteter Diagnosewafer liegt im Ausgabefach. Die Szene zeigt gezielte örtliche Virusbereinigung mit Lagebericht, keine globale Bereinigung, Prävention, Programmzerstörung oder Reparatur. Sichtbarer Acryl-/Gouacheauftrag, abgenutzte helle Keramik, Kupfer, Indigo-/Petroltiefen und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Neue Originalillustration für die aktuelle Revision von Systempflege / System Housekeeping. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-r31-index-tampering-v1",
+      "cardId": "card:mw-r31",
+      "title": {
+        "de": "Indexmanipulation",
+        "en": "Index Tampering"
+      },
+      "artifactHash": "02629ec19cd6f4325dbd29f18879bb3820f6ad4569e36910608e6500818d6c2a",
+      "status": "draft",
+      "file": "mw-r31-index-tampering-v1.png",
+      "sha256": "cd047c8f7f114c0f78e2be8c565cef462040e12ec18f05a5c8ca2b77de8687bf",
+      "promptFile": "mw-r31-index-tampering-v1.prompt.txt",
+      "brief": "Ein Runner verschiebt unter der Sichtblende eines improvisierten optischen Indexlesers eine von drei durchscheinenden Indexlamellen in die vordere Position. Die drei abstrakten Datensätze bleiben im angeschlossenen Archiv; feine Lichtbahnen verbinden die neu geordnete Spitze mit dem weiteren Datenkanal. Private begrenzte Einsicht und Neuordnung unmittelbar vor dem regulären Zugriff. Abgenutzte Indigo-Straßenkleidung, helle Keramik, Kupfer, Petroltiefen und begrenztes Bernsteinlicht mit sichtbarem Acryl-/Gouacheauftrag führen die eigene Bildsprache fort. Neue Originalillustration für die aktuelle Revision von Indexmanipulation / Index Tampering. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-r32-polymorph-v1",
+      "cardId": "card:mw-r32",
+      "title": {
+        "de": "Polymorph",
+        "en": "Polymorph"
+      },
+      "artifactHash": "5817bb57cc3a4e27a9d08516e16b49110b62ba8faf1cb4c46514221e4a4edf16",
+      "status": "draft",
+      "file": "mw-r32-polymorph-v1.png",
+      "sha256": "e5c33f565fda5187d43074f504309299e65840ab2df8a217a61e76e5bc53ed01",
+      "promptFile": "mw-r32-polymorph-v1.prompt.txt",
+      "brief": "Ein opaleszentes, wandelbares Faltband passt sich in die kupferne Abschaltbuchse einer bereits passierten Verteidigung ein. Ihr cyanfarbenes Abwehrgitter zerfällt in dunkler werdende getrennte Ebenen; die industrielle Anlage bleibt körperlich intakt. Dahinter geht der Runner auf dem freien inneren Netzpfad weiter. Matt auslaufende Facetten des Programms deuten den anschließenden Ausfall an. Kein eigener Subroutinenbruch und kein Umgehen. Sichtbarer Acryl-/Gouacheauftrag, abgenutzte helle Keramik, Kupfer, Indigo-/Petroltiefen und begrenztes Bernsteinlicht führen die eigene Bildsprache fort. Neue Originalillustration für die aktuelle Revision von Polymorph. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-r33-troublemaker-v1",
+      "cardId": "card:mw-r33",
+      "title": {
+        "de": "Störenfried",
+        "en": "Troublemaker"
+      },
+      "artifactHash": "9f8826e8f074d83ae42948a5b8cfc05de0bb1f676cbb7e03295146aa9bf5591c",
+      "status": "draft",
+      "file": "mw-r33-troublemaker-v1.png",
+      "sha256": "4c0b3bfc3534bc4cc4ae270508fabb70b7fe3d0c2d3b0ed4b9725284910ce851",
+      "promptFile": "mw-r33-troublemaker-v1.prompt.txt",
+      "brief": "Ein kantiger dunkler Softwarekörper mit violetten Signalgliedern bewegt sich auf einer kupfernen Routingbahn und hinterlässt davon getrennte, verknäuelte Störfäden an mehreren intakten Knoten. Die Rückstände liegen vor einem bernsteinfarbenen Verteidigungsrelais und zeigen angesammelte Unordnung in der gemeinsamen Konzerninfrastruktur. Keine physische Zerstörung, Reparatur oder Darstellung bestimmter Spielzahlen. Sichtbarer Acryl-/Gouacheauftrag, abgenutzte helle Keramik, Kupfer und Indigo-/Petroltiefen führen die eigene Bildsprache fort. Neue Originalillustration für die aktuelle Revision von Störenfried / Troublemaker. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-r33-troublemaker-v1-text-c2641cbe",
+      "cardId": "card:mw-r33",
+      "title": {
+        "de": "Störenfried",
+        "en": "Troublemaker"
+      },
+      "artifactHash": "c2641cbea5b62f6fad91d1e50eeecfb3d116a2f74ed4c581fa2a3bac8ae0d67f",
+      "status": "draft",
+      "file": "mw-r33-troublemaker-v1.png",
+      "sha256": "4c0b3bfc3534bc4cc4ae270508fabb70b7fe3d0c2d3b0ed4b9725284910ce851",
+      "promptFile": "mw-r33-troublemaker-v1.prompt.txt",
+      "brief": "Ein kantiger dunkler Softwarekörper mit violetten Signalgliedern bewegt sich auf einer kupfernen Routingbahn und hinterlässt davon getrennte, verknäuelte Störfäden an mehreren intakten Knoten. Die Rückstände liegen vor einem bernsteinfarbenen Verteidigungsrelais und zeigen angesammelte Unordnung in der gemeinsamen Konzerninfrastruktur. Keine physische Zerstörung, Reparatur oder Darstellung bestimmter Spielzahlen. Sichtbarer Acryl-/Gouacheauftrag, abgenutzte helle Keramik, Kupfer und Indigo-/Petroltiefen führen die eigene Bildsprache fort. Neue Originalillustration für die aktuelle Revision von Störenfried / Troublemaker. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
     }
   ]
 }
