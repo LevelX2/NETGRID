@@ -52,7 +52,10 @@ Systempflege 684 ergänzt die freigegebene lokale Virusbereinigung oder
 Nachschub mit verdecktem HQ-Unterlegen.
 Schichtplaner 683 ergänzt private F&E-Neuordnung mit anschließendem regulärem
 Ziehen.
-Anlaufreserve 656 und Reservestation 657 liefern freiwillige endliche ICE-Rezvorräte.
+Anlaufreserve 656 bezahlt ICE-Rezkosten automatisch vor anderen Quellen,
+älteste Wertung zuerst; Reservestation 657 bleibt ein freiwilliger endlicher
+ICE-Rezvorrat. Beide verwenden den gemeinsamen Zahlungsplan; Pflichtverbrauch,
+Restwahl, Replay und native KI sind fokussiert geprüft.
 Lattice 629 und Liquiditätsfreigabe 638 ersetzen die doppelten früheren
 Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
 ist nicht erforderlich. Der aktuelle
