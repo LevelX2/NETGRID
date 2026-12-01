@@ -235,9 +235,9 @@ it.each([1, 2])(
 
 it.each([
   [654, 4, 1],
-  [655, 2, 3],
+  [655, 2, 2],
 ] as const)(
-  "recomputes %i in the actual Switchyard quote, movement and following encounter",
+  "recomputes %i in the actual run-start Switchyard move and outermost encounter",
   (definitionId, before, after) => {
     const source = install(main(), 652, "new_remote");
     let state = apply(
@@ -254,35 +254,34 @@ it.each([
     rezzed(state, donor.id);
     expect(visible(state, donor.id).strength).toBe(before);
     state = start(runnerMain(state), source.serverId);
+    const choice = state.pendingChoice!;
+    const option = choice.options.find(
+      (o) =>
+        o.metadata?.sourceCardInstanceId === source.id &&
+        o.metadata?.targetCardInstanceId === donor.id,
+    )!;
+    expect(option.metadata).toMatchObject({
+      creditCost: 2,
+      sourceIcePosition: 0,
+      targetIcePosition: 1,
+    });
+    const initial = structuredClone(state);
     state = apply(
       state,
-      offer(state, "corp", (a) => a.type === "decline_rez"),
+      offer(state, "corp", (a) => a.type === "resolve_choice"),
+      {
+        choiceId: choice.choiceId,
+        selectedOptionIds: [option.id],
+      },
     );
-    const action = offer(
-      state,
-      "corp",
-      (a) =>
-        a.payload?.fortRunWindowAbility ===
-        "move_rezzed_ice_from_other_fort_to_innermost",
-    );
-    const quote = JSON.parse(
-      String(action.payload!.corpPostPassIceMoveQuoteJson),
-    );
-    expect(quote.movedIce.effectiveRunQuote.effectiveStrength).toBe(after);
-    const initial = structuredClone(state);
-    state = apply(state, action);
     expect(
       state.corp.servers.find((s) => s.id === source.serverId)!.ice,
-    ).toEqual([donor.id, passed.id]);
+    ).toEqual([passed.id, donor.id]);
     expect(
       state.corp.servers.find((s) => s.id === donor.serverId)!.ice,
     ).toEqual([]);
     expect(visible(state, donor.id).strength).toBe(after);
-    expect(state.cardInstances[source.id]!.maintenance).toBe(true);
-    state = apply(
-      state,
-      offer(state, "runner", (a) => a.type === "continue_run"),
-    );
+    expect(state.cardInstances[source.id]!.maintenance).toBeUndefined();
     expect(state.run?.encounteredIceId).toBe(donor.id);
     expect(visible(state, donor.id).effectiveRunQuote?.effectiveStrength).toBe(
       after,
