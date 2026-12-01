@@ -711,14 +711,16 @@ Ein isolierter Durchlauf hat den gesamten Pfad mit tatsächlichen SDK-Aufrufen,
 acht vom Controller ausgeführten Engine-/CardSpec-Tests, neuer Illustration,
 beiden Kartenlayouts und der lokalen Veröffentlichung geprüft. Die getesteten
 Karten sind technische Fixtures; reale Entwürfe wurden dabei nicht freigegeben.
-Der reale Durchlauf von Sicherheitszone bestätigt zusätzlich geprüften und
-lokal integrierten Regelcode, eine tatsächlich neu erzeugte Illustration und
-beide vollständigen Kartenbilder. Die Bildlinks und Abschlussstatus wurden
-nach Entfernung der Arbeitskopie in Firefox geprüft; anschließend startete
-die nächste freigegebene Karte automatisch.
-Der Studio-Gesamtlauf hat weiterhin 36 bekannte Fehler in den separaten
-Concurrency-/Referenzinput-Prüfungen; die fokussierten Produktions- und UI-Tests
-sowie der Typecheck sind maßgeblich für diesen Pfad.
+Der reale Durchlauf von zehn freigegebenen Einzelkarten bestätigt geprüften
+und lokal integrierten Regelcode, neu erzeugte oder weiterverwendete eigene
+Illustrationen und je zwei vollständige Kartenbilder. Automatische Übergänge,
+Bildlinks, Abschlussstatus und Kartenpoolzuordnung wurden in Firefox geprüft;
+die eigenen Arbeitskopien sind entfernt. Der aktuelle Pool umfasst 65 Karten
+und 130 vorhandene DE/EN-Bilddateien mit geprüften SHA-256-Werten.
+Ein aktueller grüner Studio-Gesamtlauf ist damit nicht belegt. Der letzte
+vollständige Lauf meldete 36 Fehler in separaten Concurrency-/Referenzinput-
+Prüfungen; die fokussierten Produktions- und UI-Tests sowie der Typecheck
+belegen den hier geprüften Produktionspfad.
 
 Echte Spielserien bleiben eigene Aufträge mit Decks, Seeds, Regel-/KI-Stand und
 Ergebnissen aus der Engine. Weder ein Fachbericht noch eine Codeübernahme
