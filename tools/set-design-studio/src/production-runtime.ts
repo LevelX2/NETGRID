@@ -715,8 +715,8 @@ export function integrateProductionCode(
     ["diff", "--binary", "HEAD", "--", ...files],
     { cwd: production.workspace, maxBuffer: 32_000_000, windowsHide: true },
   );
-  // Apply only this card's patch to both worktree and index. Other unstaged
-  // edits may share a file when their hunks do not overlap this production.
+  // Merge against the checked base separately for committed and working
+  // content. A changed context line is not itself a conflicting edit.
   ensure(
     git(production.sourceRepository, [
       "diff",
@@ -727,19 +727,89 @@ export function integrateProductionCode(
     "Andere vorgemerkte Git-Änderungen vor der automatischen Integration abschließen.",
     409,
   );
-  git(production.sourceRepository, ["apply", "--check", "-"], patch);
-  git(
-    production.sourceRepository,
-    ["apply", "--cached", "--check", "-"],
-    patch,
+  const head = git(production.sourceRepository, ["rev-parse", "HEAD"]).trim();
+  const indexes = ["head", "working"].map((kind) =>
+    path.join(rootOf(production), `integration-${randomUUID()}-${kind}.index`),
   );
-  git(production.sourceRepository, ["apply", "-"], patch);
-  git(production.sourceRepository, ["apply", "--cached", "-"], patch);
-  git(production.sourceRepository, [
-    "commit",
-    "-m",
-    `feat(cards): implement approved studio card ${sessionId}`,
-  ]);
+  const indexedGit = (index: string, args: string[], input?: string | Buffer) =>
+    execFileSync("git", args, {
+      cwd: production.sourceRepository,
+      env: { ...process.env, GIT_INDEX_FILE: index },
+      input,
+      encoding: "utf8",
+      maxBuffer: 32_000_000,
+      windowsHide: true,
+    });
+  try {
+    for (const index of indexes) indexedGit(index!, ["read-tree", head]);
+    const tracked = new Set(
+      git(production.sourceRepository, ["ls-files", "-z", "--", ...files])
+        .split("\0")
+        .filter(Boolean),
+    );
+    const present = files.filter(
+      (file) =>
+        tracked.has(file) ||
+        existsSync(path.join(production.sourceRepository, file)),
+    );
+    if (present.length)
+      indexedGit(indexes[1]!, ["add", "-A", "--", ...present]);
+    const workingBefore = indexedGit(indexes[1]!, ["write-tree"]).trim();
+    indexedGit(indexes[0]!, ["apply", "--cached", "--3way", "-"], patch);
+    const headAfter = indexedGit(indexes[0]!, ["write-tree"]).trim();
+    const headPatch = git(production.sourceRepository, [
+      "diff",
+      "--binary",
+      head,
+      headAfter,
+      "--",
+      ...files,
+    ]);
+    // Only the new committed delta belongs in the working copy. Reapplying
+    // the whole old patch would also remerge context already on current HEAD.
+    if (headPatch)
+      indexedGit(indexes[1]!, ["apply", "--cached", "--3way", "-"], headPatch);
+    const workingAfter = indexedGit(indexes[1]!, ["write-tree"]).trim();
+    const workingPatch = git(production.sourceRepository, [
+      "diff",
+      "--binary",
+      workingBefore,
+      workingAfter,
+      "--",
+      ...files,
+    ]);
+    ensure(
+      git(production.sourceRepository, ["rev-parse", "HEAD"]).trim() === head &&
+        git(production.sourceRepository, [
+          "diff",
+          "--cached",
+          "--name-only",
+        ]).trim() === "",
+      "PRODUCTION_INTEGRATION_BUSY",
+      "Git-Stand wurde während der Zusammenführung verändert.",
+      409,
+    );
+    if (workingPatch)
+      git(production.sourceRepository, ["apply", "--check", "-"], workingPatch);
+    if (headPatch)
+      git(
+        production.sourceRepository,
+        ["apply", "--cached", "--check", "-"],
+        headPatch,
+      );
+    if (workingPatch)
+      git(production.sourceRepository, ["apply", "-"], workingPatch);
+    if (headPatch) {
+      git(production.sourceRepository, ["apply", "--cached", "-"], headPatch);
+      git(production.sourceRepository, [
+        "commit",
+        "-m",
+        `feat(cards): implement approved studio card ${sessionId}`,
+      ]);
+    }
+  } finally {
+    for (const index of indexes) if (existsSync(index)) unlinkSync(index);
+  }
   return files;
 }
 function selectedArt(production: CardProduction) {

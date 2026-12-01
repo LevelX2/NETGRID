@@ -481,6 +481,59 @@ for (const conflict of [false, true])
     }
   });
 
+test("Codeübernahme verbindet geänderten Patchkontext mit eigener Änderung und erhält fremde Arbeitskopie auch bei Wiederholung", (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-context-"));
+  t.after(() => rmSync(root, { recursive: true }));
+  const source = path.join(root, "source"),
+    workspace = path.join(root, "checkout");
+  mkdirSync(source);
+  const git = (cwd: string, ...args: string[]) =>
+    execFileSync("git", args, {
+      cwd,
+      encoding: "utf8",
+      windowsHide: true,
+    }).trim();
+  git(source, "init", "--quiet");
+  git(source, "config", "user.name", "NETGRID fixture");
+  git(source, "config", "user.email", "fixture@netgrid.invalid");
+  git(source, "config", "core.autocrlf", "false");
+  const base = "Karte A: alt\nTrennzeile\nKontext: alt\nKarte B: alt\n";
+  writeFileSync(path.join(source, "cards.md"), base);
+  git(source, "add", "cards.md");
+  git(source, "commit", "--quiet", "-m", "Base");
+  git(source, "worktree", "add", "--quiet", "--detach", workspace);
+  writeFileSync(
+    path.join(workspace, "cards.md"),
+    base
+      .replace("Karte A: alt", "Karte A: neu")
+      .replace("Kontext: alt", "Kontext: aktuell"),
+  );
+  const current = base.replace("Kontext: alt", "Kontext: aktuell");
+  writeFileSync(path.join(source, "cards.md"), current);
+  git(source, "add", "cards.md");
+  git(source, "commit", "--quiet", "-m", "Current context");
+  const working = current.replace("Karte B: alt", "Karte B: fremde Arbeit");
+  writeFileSync(path.join(source, "cards.md"), working);
+  const production = { workspace, sourceRepository: source } as CardProduction;
+  assert.deepEqual(integrateProductionCode(production, "fixture"), [
+    "cards.md",
+  ]);
+  const integrated = git(source, "rev-parse", "HEAD");
+  assert.equal(
+    git(source, "show", "HEAD:cards.md"),
+    current.replace("Karte A: alt", "Karte A: neu").trim(),
+  );
+  assert.equal(
+    readFileSync(path.join(source, "cards.md"), "utf8"),
+    working.replace("Karte A: alt", "Karte A: neu"),
+  );
+  assert.deepEqual(integrateProductionCode(production, "fixture"), [
+    "cards.md",
+  ]);
+  assert.equal(git(source, "rev-parse", "HEAD"), integrated);
+  assert.equal(git(source, "diff", "--cached", "--name-only"), "");
+});
+
 test("Produktionswerkzeuge lesen paginiert, bearbeiten eindeutige Dateien und führen Node mit wörtlichen Argumenten im eigenen Checkout aus", async (t) => {
   const root = mkdtempSync(path.join(tmpdir(), "netgrid-production-tools-"));
   t.after(() => rmSync(root, { recursive: true }));
