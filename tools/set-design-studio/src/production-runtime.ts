@@ -226,6 +226,8 @@ export function prepareProduction(input: AgentInput): void {
   if (production.stage === "layout" && !job.layoutInitialized) {
     for (const relative of [
       "docs/ui-designsets/maintenance-window/frames.mjs",
+      "docs/ui-designsets/maintenance-window/README.md",
+      "docs/ui-designsets/maintenance-window-studio/type-card-previews.md",
       "scripts/lib/card-rule-symbols.mjs",
     ])
       copyFileSync(
