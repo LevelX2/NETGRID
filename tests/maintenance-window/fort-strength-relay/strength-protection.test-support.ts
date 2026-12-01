@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
-// The removed card is no longer a product source. These generic encounter
-// regressions deliberately supply their own declarative protection fixture.
+// Generic encounter regressions supply a declarative test source. The live
+// Calibration Station remains unchanged in all product paths and card tests.
 vi.mock(
   "../../../packages/cards/src/specs/maintenance-window/mw_c24_integrity-anchor.card-spec",
   () => ({
@@ -9,7 +9,7 @@ vi.mock(
       schemaVersion: "card-spec-v1",
       identity: {
         cardDefinitionId: 672,
-        title: "Integrity Anchor",
+        title: "Encounter Protection Test Source",
         side: "corp",
         cardType: "upgrade",
       },
@@ -19,21 +19,21 @@ vi.mock(
           {
             capabilityKey: "protect_encounter_ice_strength",
             actionLabel:
-              "Integrity Anchor: Ignore Runner strength reductions for this encounter",
+              "Test source: Ignore Runner strength reductions for this encounter",
           },
         ],
         rulesText:
-          "When an encounter with a rezzed piece of ice on this data fort begins, you may pay 1 credit and trash Integrity Anchor as costs: Until the end of that encounter, ignore all reductions to that ice's strength caused by Runner cards, including existing reductions and any new reductions.",
+          "Synthetic encounter source: pay 1 credit and trash this source to ignore Runner strength reductions for this encounter.",
         localizations: {
           de: {
-            title: "Integritätsanker",
+            title: "Testquelle für Begegnungsschutz",
             rulesText:
-              "Wenn eine Begegnung mit einem gerezzten ICE auf diesem Datenfort beginnt, darfst du 1 Credit bezahlen und Integritätsanker als Kosten trashen: Ignoriere bis zum Ende dieser Begegnung alle durch Runnerkarten verursachten Stärkesenkungen dieses ICE, einschließlich bereits geltender und neu hinzukommender Senkungen.",
+              "Synthetische Begegnungsquelle: Bezahle 1 Credit und trashe diese Quelle, um Runner-Stärkesenkungen für diese Begegnung zu ignorieren.",
             capabilityText: [
               {
                 capabilityKey: "protect_encounter_ice_strength",
                 actionLabel:
-                  "Integritätsanker: Ignoriere Runner-Stärkesenkungen für diese Begegnung",
+                  "Testquelle: Ignoriere Runner-Stärkesenkungen für diese Begegnung",
               },
             ],
           },
@@ -43,17 +43,8 @@ vi.mock(
         schemaVersion: "card-rules-v1",
         references: [
           {
-            source: "card_text",
-            reference: "card:mw-c24",
-          },
-          {
             source: "project_ruling",
-            reference:
-              "studio:card:mw-c24:f12f51cdda9e88051995ce9c58eecf8c32bb94943d2c74fc51a908fd2a7e3ede",
-          },
-          {
-            source: "project_ruling",
-            reference: "studio-revision:d3c22f4f-52a3-4a18-9ad4-008b5a22f76f",
+            reference: "test:encounter-strength-protection",
           },
         ],
       },
@@ -147,10 +138,18 @@ vi.mock(
       await importOriginal<
         typeof import("../../../packages/cards/src/generated/card-capability-ids")
       >();
+    if (
+      actual.CARD_CAPABILITY_IDS.some(
+        (row) =>
+          row?.[0] === 672 && row[1] === "protect_encounter_ice_strength",
+      )
+    )
+      throw Error("Duplicate encounter protection test capability");
     return {
-      CARD_CAPABILITY_IDS: actual.CARD_CAPABILITY_IDS.map((row, index) =>
-        index === 798 ? [672, "protect_encounter_ice_strength"] : row,
-      ),
+      CARD_CAPABILITY_IDS: [
+        ...actual.CARD_CAPABILITY_IDS,
+        [672, "protect_encounter_ice_strength"],
+      ],
     };
   },
 );

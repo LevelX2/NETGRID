@@ -41,8 +41,21 @@ afterEach(() => {
   resetResidentPlanPortfolioMemory();
 });
 
-function inspect(active = false, mutate?: (input: AiDecisionInput) => void) {
+function currentResponseFixture() {
   const state: GameState = structuredClone(fixture.state);
+  // This generic response test needs one local receiver. The live Switchyard
+  // now has a different run-start family; keep it on another fort in this
+  // controlled setup, without inventing its former post-pass mechanics.
+  const mobile = state.cardInstances.c411!;
+  const hq = state.corp.servers.find((s) => s.id === "hq")!;
+  const rd = state.corp.servers.find((s) => s.id === "rd")!;
+  hq.root = hq.root.filter((id) => id !== mobile.instanceId);
+  rd.root.push(mobile.instanceId);
+  mobile.zone = { side: "corp", zone: "serverRoot", serverId: "rd" };
+  return state;
+}
+function inspect(active = false, mutate?: (input: AiDecisionInput) => void) {
+  const state = currentResponseFixture();
   if (active)
     Object.assign(state.cardInstances.c45i!, { rezzed: true, faceup: true });
   const input = buildAiDecisionInput(state, "corp", {
@@ -113,9 +126,9 @@ function facts(s: GameState, id: string) {
   )[0]!;
 }
 
-it("completes the exact captured 415er turn using the real completion plan, step, route and Engine", () => {
-  const state: GameState = structuredClone(fixture.state);
-  expect(hashState(state)).toBe("fnv1a:2572a6ef");
+it("completes the controlled response fixture using the real completion plan, step, route and Engine", () => {
+  const state = currentResponseFixture();
+  const initialHash = hashState(state);
   expect(validateGameState(state)).toEqual({ ok: true, errors: [] });
   const input = buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
@@ -151,7 +164,7 @@ it("completes the exact captured 415er turn using the real completion plan, step
   );
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(applied.state));
-  expect(hashState(state)).toBe("fnv1a:2572a6ef");
+  expect(hashState(state)).toBe(initialHash);
 });
 
 it.each([false, true])(
@@ -254,10 +267,7 @@ it("leaves a receiver with additional unmodeled mechanics unknown", () => {
   const p = inspect();
   expect(
     p.action.corpMaintenancePreparationQuote!.currentReceiverFunctions,
-  ).toMatchObject([
-    { kind: "unknown" },
-    { kind: "fort_ice_install_and_postpass_move" },
-  ]);
+  ).toMatchObject([{ kind: "unknown" }]);
   expect(p.assessment.currentHead.status).toBe("unknown");
 });
 
