@@ -257,6 +257,16 @@ geschlossenen Routinenbereichs dieser Mehr-ICE-Zertifizierung; sie bleibt dafür
 `not_certified/non_fixed_run_facts`. Die aktuelle Stärkequote, legale Einzelrez-
 Entscheidung und tatsächlich ausgeführte Runauflösung bleiben davon getrennt.
 
+Stellwerk / Switchyard (652, Printing `maintenance_window_mw-c23`) ist ein
+nicht einzigartiges Upgrade mit 2 Rezkosten und 3 Trashkosten. Bei Runbeginn
+auf seinem Datenfort kann jedes aktive Exemplar vor der ersten ICE-Annäherung
+für 2 Credits ein eigenes gerezztes ICE von einem anderen eigenen Fort an
+die äußerste Position des angegriffenen Forts verschieben. Die Verschiebung
+bleibt nach dem Run bestehen. Stellwerk besitzt keinen Wartungs- oder
+Reparaturvertrag. Die aktuellen Regel-, KI-Zielwahl- und Replaynachweise
+liegen unter `tests/maintenance-window/switchyard/`; die Familienabgrenzung
+bei Installation und Rez verwendet frisch erzeugte Engine-Angebote.
+
 Sicherheitszone / Security Zone (626, Printing
 `maintenance_window_pilot_006_floodgate`) ersetzt die frühere Flutschott-Fassung.
 Das nicht einzigartige Upgrade ohne Region-Untertyp kostet 3 Credits zum Rezzen
