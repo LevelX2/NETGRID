@@ -1,5 +1,6 @@
 import { runnerProgramSwapDevelopments } from "./program-swap-development";
 import { runnerHandRepairDevelopments } from "./maintenance-hand-repair";
+import { runnerPostBreakDerezRepairDevelopments } from "./post-break-derez-repair";
 import { type RunnerCorePlanDomain } from "../../plans/runner-core-plan-contracts";
 import { type AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
@@ -746,6 +747,7 @@ export function buildRunnerCardDevelopmentSignals({
         })
       : [];
   const cardDevelopments: RunnerPlanDomain["developments"] = [
+    ...runnerPostBreakDerezRepairDevelopments(input, runTargets, economy),
     ...runnerHandRepairDevelopments(input),
     ...programSwaps,
     ...handCardDevelopments,
