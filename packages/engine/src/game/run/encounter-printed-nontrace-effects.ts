@@ -643,7 +643,10 @@ export function applyClassicDeflectorRedirect(
   },
 ): void {
   const server = host.servers.mustServer(input.targetServerId);
-  cleanupEncounterDurationMarkers(host.encounter.resolutionHost);
+  cleanupEncounterDurationMarkers(
+    host.encounter.resolutionHost,
+    input.legalAction,
+  );
   host.callbacks?.resetBreakerStrength?.();
   const run = mustRun(host.state);
   const rezzedIceIndex = outermostRezzedIceIndex(host, server);

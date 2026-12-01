@@ -8,6 +8,7 @@ import type {
 } from "@netgrid/shared";
 import { isInstalledRunnerCard } from "../mechanics/maintenance-state";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
+import { resolveEncounterEndIceCounters } from "./installed-ice-counters";
 
 export type EncounterIceStrengthBinding = {
   runId: RunId;
@@ -194,11 +195,14 @@ export function encounterIceStrengthBonusFor(
 }
 
 export function clearEncounterIceStrengthBonuses(
-  run: NonNullable<GameState["run"]>,
-): void {
+  state: GameState,
+): ReturnType<typeof resolveEncounterEndIceCounters> {
+  const run = state.run;
+  if (!run) throw Error("ENCOUNTER_STRENGTH_CLEANUP_RUN_MISSING");
   delete run.encounterIceStrengthBonuses;
   delete run.encounterIceRunnerReductionProtection;
   delete run.encounterStartSources;
+  return resolveEncounterEndIceCounters(state);
 }
 
 export function runnerIceStrengthReductionsIgnored(

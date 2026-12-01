@@ -305,6 +305,14 @@ Der Sentry-Rahmen beginnt Typ und Regeltext bei 90 statt 82 Pixeln auf der
 
 ### Keywords und Typen
 
+Die Mechaniküberschriften `Überlastung:`, `Wartung:` und `Reparatur:` sowie
+`Overload:`, `Maintenance:` und `Repair:` stehen fett. Das gilt auch für
+`Surcharge:`, `Maintenance:` und `Réparation:`. Hervorgehoben wird die
+Überschrift am Absatz- oder Modusanfang; dieselben Wörter in normalen
+Effektsätzen erhalten dadurch keine Fettschreibung. Die Regelbedeutungen
+führen [Überlastung und Wartung](maintenance-state.md) sowie
+[Belastung und Reparatur](ice-strain.md).
+
 Kartentypen, Subtypen und technische Type-IDs werden nicht direkt aus Rohdaten in Endnutzertext geworfen. Sie laufen durch ein UI-Glossar.
 
 Beispiele:

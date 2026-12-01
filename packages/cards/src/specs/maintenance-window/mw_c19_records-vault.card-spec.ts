@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Action: Draw 2 cards, then discard 1 card from HQ.\n\nWhen a run on HQ is successful, before the first access of that run, you may choose one or two cards in HQ and put Records Vault into maintenance as a cost: Put the chosen cards facedown on the bottom of R&D in an order of your choice. Then draw that many cards.\n\nRepair — Only while Records Vault is installed and in maintenance, during your main phase outside a run: Spend an action and 2 credits: End its maintenance.",
+      "1 action: Draw 2 cards, then discard 1 card from HQ.\n\nOverload: After a successful HQ run, before the first access: Put 1 or 2 HQ cards facedown on the bottom of R&D in your chosen order, then draw that many cards.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Aktentresor",
         rulesText:
-          "Eine Aktion: Ziehe 2 Karten und wirf danach 1 Karte aus HQ ab.\n\nWenn ein Run auf HQ erfolgreich ist, vor dem ersten Zugriff dieses Runs, darfst du eine oder zwei Karten aus HQ wählen und Aktentresor als Kosten in Wartung versetzen: Lege die gewählten Karten verdeckt in einer Reihenfolge deiner Wahl unter R&D. Ziehe danach ebenso viele Karten.\n\nReparatur — Nur während Aktentresor installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 2 Credits: Beende seine Wartung.",
+          "1 Aktion: Ziehe 2 Karten, dann wirf 1 Karte aus HQ ab.\n\nÜberlastung: Nach einem erfolgreichen HQ-Run, vor dem ersten Zugriff: Lege 1 oder 2 HQ-Karten verdeckt in gewählter Reihenfolge unter R&D und ziehe ebenso viele Karten.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

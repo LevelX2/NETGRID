@@ -59,7 +59,7 @@ export function validateEncounterStrengthPreparationQuote(
             "after",
             "beforeExchange",
             "afterExchange",
-            "runEndCounter",
+            "encounterEndCounter",
           ]
         : ["reason"]),
     ]) ||

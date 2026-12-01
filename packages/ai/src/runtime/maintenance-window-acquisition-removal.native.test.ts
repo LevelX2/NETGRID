@@ -23,6 +23,7 @@ import {
 } from "../plans/resident-plan-portfolio-memory";
 import { buildDeckStrategyProfile } from "../deck-doctrine-strategy";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
+import { selectedCorpResourceTrashOptionIdsFromResidentPunishPlan } from "../corp/punish/resource-trash-choice";
 function input(state: GameState, runner: DeckDefinition = runnerDeck) {
   const deck: DeckDefinition =
     state.activeSide === "runner" ? runner : corpDeck;
@@ -197,32 +198,72 @@ describe("normal acquisition/removal plan adoption", () => {
       replayEvents(before, state.eventLog.slice(before.eventLog.length)),
     ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
   });
-  it("plays untagged face-up resource removal through Punish and normal Engine choice", () => {
-    let state = fixture();
-    for (const id of [48, 647, 651, 58]) state = install(state, id).state;
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    RealEngineFixtureBuilder.forState(state).withCorpHqSize(0);
-    const source = moveCorpCardToHq(state, 663);
-    state.corp.clicks = 1;
-    const before = structuredClone(state),
-      { d, p } = decide(state);
-    expect(
-      input(state).legalActions.find((a) => a.actionId === d.actionId)?.payload
-        ?.cardId,
-    ).toBe(source);
-    expect(
-      p?.instances.find((x) => x.instanceId === p.executorInstanceId)?.moduleId,
-    ).toBe("corp.punish_campaign");
-    state = apply(state, d);
-    const choice = decide(state);
-    state = apply(state, choice.d);
-    expect(state.runner.rig.resources).toHaveLength(3);
-    expect(
-      replayEvents(before, state.eventLog.slice(before.eventLog.length)),
-    ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
-  });
+  it.each([48, 191])(
+    "trashes resource %i after three begun runs through the same Punish owner and bound Engine choice",
+    (resourceDefinitionId) => {
+      let state = install(fixture(), resourceDefinitionId).state;
+      const target = state.runner.rig.resources[0]!;
+      state.runnerTurnFlags!.runAttemptsLastTurn = 3;
+      state.activeSide = "corp";
+      state.phase = "corp_action_phase";
+      state.timingPoint = "corp_action.main";
+      RealEngineFixtureBuilder.forState(state).withCorpHqSize(0);
+      const source = moveCorpCardToHq(state, 663);
+      state.corp.clicks = 1;
+      state.corp.credits = 2;
+      const before = structuredClone(state),
+        { d, p } = decide(state);
+      expect(
+        input(state).legalActions.find((a) => a.actionId === d.actionId)
+          ?.payload?.cardId,
+      ).toBe(source);
+      expect(
+        p?.instances.find((x) => x.instanceId === p.executorInstanceId)
+          ?.moduleId,
+      ).toBe("corp.punish_campaign");
+      state = apply(state, d);
+      expect(state.corp.credits).toBe(0);
+      const choice = decide(state);
+      expect(choice.p?.executorInstanceId).toBe(p?.executorInstanceId);
+      expect(
+        choice.p?.instances.find(
+          (x) => x.instanceId === choice.p?.executorInstanceId,
+        )?.moduleId,
+      ).toBe("corp.punish_campaign");
+      const action = choice.i.legalActions.find(
+        (a) => a.actionId === choice.d.actionId,
+      )!;
+      expect(() =>
+        selectedCorpResourceTrashOptionIdsFromResidentPunishPlan(
+          choice.i,
+          action,
+          undefined,
+        ),
+      ).toThrow();
+      const stale = structuredClone(choice.p!);
+      stale.stateVersion -= 1;
+      expect(() =>
+        selectedCorpResourceTrashOptionIdsFromResidentPunishPlan(
+          choice.i,
+          action,
+          stale,
+        ),
+      ).toThrow();
+      if (resourceDefinitionId === 191) {
+        expect(JSON.stringify(choice.i.playerView)).not.toContain(target);
+        expect(JSON.stringify(choice.i.playerView)).not.toContain(
+          "Chiba Bank Account",
+        );
+      }
+      state = apply(state, choice.d);
+      expect(state.runner.rig.resources).toHaveLength(0);
+      expect(state.runner.heap).toContain(target);
+      expect(state.cardInstances[target]!.faceup).toBe(true);
+      expect(
+        replayEvents(before, state.eventLog.slice(before.eventLog.length)),
+      ).toMatchObject({ ok: true, actualFinalStateHash: hashState(state) });
+    },
+  );
 });
 
 function blockCentrals(state: GameState) {

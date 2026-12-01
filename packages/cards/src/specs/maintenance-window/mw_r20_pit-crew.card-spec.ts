@@ -15,11 +15,11 @@ export const cardSpec = {
         capabilityKey: capabilityKey(
           "abilities_activated_runner_main_repair_maintained_cards",
         ),
-        actionLabel: "Repair one or two other cards",
+        actionLabel: "Perform maintenance on one or two other cards",
       },
     ],
     rulesText:
-      "Normal repair credit costs of other cards you control are reduced by 1, to a minimum of 1 credit.\n\nDuring your main phase outside a run, spend an action, put Pit Crew into maintenance and pay the printed repair credit costs of one or two different other installed cards you control in maintenance: Repair those cards without additional actions. Cost modifiers do not apply to this payment.\n\nRepair: 1 action and 2 credits.",
+      "Normal maintenance credit costs of other cards you control are reduced by 1, to a minimum of 1 credit.\n\nOverload: During your main phase outside a run, 1 action and the full printed maintenance credit costs of 1 or 2 different other installed overloaded cards you control: Remove their overload counters. Cost modifiers do not apply to this payment.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
       de: {
         capabilityText: [
@@ -27,12 +27,12 @@ export const cardSpec = {
             capabilityKey: capabilityKey(
               "abilities_activated_runner_main_repair_maintained_cards",
             ),
-            actionLabel: "Repariere ein oder zwei andere Karten",
+            actionLabel: "Wartung von ein oder zwei anderen Karten durchführen",
           },
         ],
         title: "Boxenteam",
         rulesText:
-          "Die normalen Reparaturcredits anderer eigener Karten sind um 1 reduziert, mindestens auf 1 Credit.\n\nNur im eigenen Hauptzug außerhalb eines Runs: Eine Aktion, versetze Boxenteam in Wartung und bezahle ohne Modifikatoren die Summe der gedruckten Reparaturcredits von ein oder zwei verschiedenen anderen eigenen installierten Karten in Wartung: Repariere diese Karten ohne zusätzliche Aktionen.\n\nReparatur: 1 Aktion und 2 Credits.",
+          "Die normalen Wartungscredits anderer eigener Karten sind um 1 reduziert, mindestens auf 1 Credit.\n\nÜberlastung: Im eigenen Hauptzug außerhalb eines Runs, 1 Aktion und die vollen gedruckten Wartungscredits von 1 oder 2 verschiedenen anderen eigenen installierten überlasteten Karten: Entferne deren Überlastungsmarker. Kostenmodifikatoren gelten für diese Zahlung nicht.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
       },
     },
   },

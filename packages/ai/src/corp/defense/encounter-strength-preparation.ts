@@ -125,7 +125,7 @@ export function assessEncounterStrengthPreparation(
   const declared = ability.effects[0];
   if (
     declared?.kind !== "add_current_encounter_ice_strength" ||
-    !sameStructure(q.runEndCounter, declared.runEndCounter ?? null) ||
+    !sameStructure(q.encounterEndCounter, declared.encounterEndCounter ?? null) ||
     !ice?.known ||
     !ice.rezzed ||
     ice.instanceId !== q.targetIceInstanceId ||

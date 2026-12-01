@@ -4472,16 +4472,24 @@ Erreichbare, lediglich noch zu finanzierende oder zu schützende Linien und
 aktuelle Abschlüsse behalten ihren bestehenden Anspruch. Der Punish-Owner
 kann dadurch seine tatsächlich veröffentlichte Installationspräferenz nutzen.
 
-## Öffentliche Ressourcenentfernung ohne Tagbedingung
+## Ressourcenentfernung ohne Tagbedingung
 
 Eine aktuell legale bezahlte Operation mit dem kanonischen Vertrag
 `trash_runner_resources` gehört zum vorhandenen `corp.punish_campaign`.
-Die Engine zertifiziert Mindestzahl und Spielkosten; der Owner bindet die
-aktuelle HQ-Quellinstanz, ohne Tags zu erfinden. Die anschließende öffentliche
-Rules-Choice verwendet ausschließlich ihre aktuellen offenen Ressourcenoptionen
-und eine deterministische Bewertung gespeicherter Counter. Verdeckte
-Ressourcen werden weder gezählt noch als wählbare Ziele ergänzt. Bestehende
-Tag-Payoffs behalten ihre eigenen Bedingungen.
+Die Engine zertifiziert die erforderlichen begonnenen Runs im letzten
+Runnerzug, ein tatsächlich verfügbares Ressourcenziel und die Spielkosten;
+der Owner bindet die aktuelle HQ-Quellinstanz, ohne Tags zu erfinden.
+`corp/punish/resource-trash-choice.ts` bewertet vor dem Ausspielen die
+side-sicheren Ressourcenziele und bindet den gewählten Zielslot an Quelle,
+Action und StateVersion. Bekannte Ziele werden nach sichtbaren Countern
+geordnet. Verdeckte Ressourcen erhalten keinen erfundenen Kartenwert;
+sind ausschließlich verdeckte Ziele verfügbar, erfolgt eine deterministische
+Blindwahl anhand ihrer öffentlichen Slots.
+Die unmittelbar folgende Engine-Choice erhält denselben Punish-Root und
+Executor. Ihr Resolver kopiert ausschließlich den zuvor gewählten, erneut
+exakt geprüften Optionswert. Fehlende, veraltete oder fremde Bindungen
+scheitern sichtbar. Verdeckte Identitäten bleiben bis zum tatsächlichen Trash
+geschützt. Bestehende Tag-Payoffs behalten ihre eigenen Bedingungen.
 
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
 
@@ -4580,7 +4588,9 @@ Wiederverwendbare Stärkeschübe mit anschließendem ICE-Belastungsmarker
 verwenden denselben Defense-Owner und dieselben aktuellen Break-Quotes.
 Die Engine bindet die erhaltene Quelle, die Nutzung je Run und den exakt
 vorgemerkten Marker am Ziel-ICE; vollständige Quotes enthalten die
-deklarierte `runEndCounter`-Folge statt eines erfundenen Selbsttrashs.
+deklarierte `encounterEndCounter`-Folge statt eines erfundenen Selbsttrashs.
+Bonusende und Belastung gehören zum selben Encounterabschluss; weitere
+Begegnungen desselben ICE im Run sehen dessen bereits belastete Stärke.
 Installations-/Rezvorbereitung bleibt bedingt auf unverändertem sichtbarem
 Board und Runnerbudget. Die Installation bleibt auf einen belegbaren lokalen
 Ein-ICE-Pfad begrenzt. Ein tatsächlicher aktueller Approach kann dagegen das

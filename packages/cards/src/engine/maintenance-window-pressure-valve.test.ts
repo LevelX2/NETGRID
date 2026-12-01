@@ -19,8 +19,8 @@ describe("Load Regulator: canonical active CardSpec", () => {
     expect(spec.identity.cardDefinitionId).toBe(624);
     expect(view.title).toBe("Load Regulator");
     expect(view.localizations?.de?.title).toBe("Lastregler");
-    expect(view.rulesText).toContain("After the run ends");
-    expect(view.localizations?.de?.rulesText).toContain("Nach Runende");
+    expect(view.rulesText).toContain("at encounter end");
+    expect(view.localizations?.de?.rulesText).toContain("bei deren Ende");
     expect(view.numeric).toMatchObject({
       rezCost: 2,
       trashCost: 3,
@@ -49,7 +49,7 @@ describe("Load Regulator: canonical active CardSpec", () => {
         {
           kind: "add_current_encounter_ice_strength",
           amount: 4,
-          runEndCounter: {
+          encounterEndCounter: {
             counterType: "strain",
             amount: 1,
             counterEffect: { kind: "ice_strength", amountPerCounter: -1 },
@@ -96,7 +96,7 @@ describe("Load Regulator: canonical active CardSpec", () => {
       const effect = spec.engine.abilities[0]!.effects[0]!;
       if (effect.kind !== "add_current_encounter_ice_strength")
         throw Error("missing strength effect");
-      Object.assign(effect.runEndCounter, change);
+      Object.assign(effect.encounterEndCounter, change);
       expect(() => assertCardSpecContract(spec)).toThrow();
     }
     const compound = copy();

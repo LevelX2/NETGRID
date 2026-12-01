@@ -167,7 +167,7 @@ it("uses reusable encounter strength through Defense, preserving its source and 
     actionId: offered.actionId,
     creditCost: 0,
     sourceTrashed: false,
-    runEndCounter: {
+    encounterEndCounter: {
       counterType: "strain",
       amount: 1,
       counterEffect: {
@@ -190,7 +190,7 @@ it("uses reusable encounter strength through Defense, preserving its source and 
   expect(selected.actionId).toBe(offered.actionId);
   let after = applied(f.state, selected);
   expect(after.corp.credits).toBe(f.state.corp.credits);
-  expect(after.run?.runEndIceCounters).toEqual([
+  expect(after.run?.encounterEndIceCounters).toEqual([
     expect.objectContaining({
       sourceCardInstanceId: f.source,
       targetIceId: f.ice,
@@ -291,12 +291,12 @@ it.each(["missing", "wrong_amount", "unknown_effect"])(
     const input = f.input(f.state),
       action = ability(input, f.source),
       q = quote(input, action);
-    if (!q.complete || !q.runEndCounter)
+    if (!q.complete || !q.encounterEndCounter)
       throw Error("Complete retained-source quote required");
-    if (kind === "missing") q.runEndCounter = null;
-    else if (kind === "wrong_amount") q.runEndCounter.amount++;
+    if (kind === "missing") q.encounterEndCounter = null;
+    else if (kind === "wrong_amount") q.encounterEndCounter.amount++;
     else if (kind === "unknown_effect")
-      Object.assign(q.runEndCounter.counterEffect, { futureEffect: true });
+      Object.assign(q.encounterEndCounter.counterEffect, { futureEffect: true });
     expect(() => assessCorpPaidEncounterDefense(input, action)).toThrow(
       "engine_quote_contract_failed",
     );
@@ -318,7 +318,7 @@ it("keeps a reusable source idle once every ETR is already broken", () => {
   const selected = decisionPath(input);
   expect(selected.type).toBe("continue_run");
   const after = applied(f.state, selected);
-  expect(after.run?.runEndIceCounters).toBeUndefined();
+  expect(after.run?.encounterEndIceCounters).toBeUndefined();
   replay(initial, after);
 });
 

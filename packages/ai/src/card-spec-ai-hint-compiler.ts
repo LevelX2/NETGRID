@@ -1995,13 +1995,13 @@ function appendGenericAbilityEffect(
             "amount",
             "expires",
             "visibility",
-            "runEndCounter",
+            "encounterEndCounter",
           ].includes(key),
       )
     )
       throw new Error("card_spec_unknown_current_encounter_strength_shape");
-    if (effect.runEndCounter) {
-      const delayed = effect.runEndCounter;
+    if (effect.encounterEndCounter) {
+      const delayed = effect.encounterEndCounter;
       if (
         runnerChange ||
         delayed.counterType !== "strain" ||
@@ -2019,13 +2019,13 @@ function appendGenericAbilityEffect(
             !["kind", "amountPerCounter", "minimumStrength"].includes(key),
         )
       )
-        throw Error("card_spec_unknown_run_end_ice_counter_shape");
+        throw Error("card_spec_unknown_encounter_end_ice_counter_shape");
       overlay.effects.push({
         kind: "persistent_counter_effect",
         scope: "ice",
         timing: "persistent",
         resource: "strength",
-        target: "ice.run_end_strain_strength_penalty",
+        target: "ice.encounter_end_strain_strength_penalty",
         amountKind: "dynamic",
         finite: false,
       });
@@ -3689,19 +3689,18 @@ function deriveClosedMechanicalHintOverlay(
   }
   if (corpUtility?.kind === "trash_runner_resources") {
     if (
-      !Number.isSafeInteger(corpUtility.minimumFaceupResources) ||
-      corpUtility.minimumFaceupResources < 1 ||
-      corpUtility.faceupOnly !== true ||
+      !Number.isSafeInteger(corpUtility.minimumRunsLastTurn) ||
+      corpUtility.minimumRunsLastTurn < 1 ||
       corpUtility.min !== 1 ||
       corpUtility.max !== 1 ||
       corpUtility.visibility !== "public"
     )
-      throw new Error("card_spec_unknown_faceup_resource_trash_shape");
+      throw new Error("card_spec_unknown_resource_trash_after_runs_shape");
     overlay.effects.push({
       kind: "resource_trash",
       scope: "installed_card",
       timing: "action",
-      target: "runner.faceup_resource",
+      target: "runner.resource",
       amount: 1,
       finite: true,
     });

@@ -193,14 +193,14 @@ function currentEncounterStrengthQuote(
     return incomplete("source_cost_or_lifecycle_projection_required");
   const projected = projectCurrentActivatedAbilityForQuote(state, action);
   const effect = response.effects[0];
-  const runEndCounter =
+  const encounterEndCounter =
     effect?.kind === "add_current_encounter_ice_strength"
-      ? (effect.runEndCounter ?? null)
+      ? (effect.encounterEndCounter ?? null)
       : null;
   const projectedSource = projected.cardInstances[action.source];
   const expectedCounters = [
-    ...(state.run?.runEndIceCounters ?? []),
-    ...(runEndCounter
+    ...(state.run?.encounterEndIceCounters ?? []),
+    ...(encounterEndCounter
       ? [
           {
             runId: target.runId,
@@ -209,8 +209,8 @@ function currentEncounterStrengthQuote(
             targetIceId: target.targetIceId,
             targetDefinitionId: target.targetDefinitionId,
             activationStateVersion: state.stateVersion,
-            counterType: runEndCounter.counterType,
-            amount: runEndCounter.amount,
+            counterType: encounterEndCounter.counterType,
+            amount: encounterEndCounter.amount,
           },
         ]
       : []),
@@ -227,7 +227,7 @@ function currentEncounterStrengthQuote(
     projected.run.phase !== "encounter_ice" ||
     projected.run.encounteredIceId !== target.targetIceId ||
     projected.corp.credits !== state.corp.credits - creditCost ||
-    JSON.stringify(projected.run.runEndIceCounters ?? []) !==
+    JSON.stringify(projected.run.encounterEndIceCounters ?? []) !==
       JSON.stringify(expectedCounters) ||
     (binding.sourceTrashed
       ? projectedSource?.zone.zone !== "archives" ||
@@ -257,7 +257,7 @@ function currentEncounterStrengthQuote(
     ...binding,
     complete: true,
     corpCreditsAfter: projected.corp.credits,
-    runEndCounter: structuredClone(runEndCounter),
+    encounterEndCounter: structuredClone(encounterEndCounter),
     before,
     after,
     beforeExchange:

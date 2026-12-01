@@ -116,6 +116,7 @@ import {
   boundCorpPunishTraceChoices,
   resolveCorpPunishTraceWindow,
 } from "../corp/punish/punish-trace-binding";
+import { resolveCorpResourceTrashWindow } from "../corp/punish/resource-trash-choice";
 import { buildCorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn-planning";
 import { bindSelectedCorpDeferredAdvanceWindow } from "../corp/score/score-deferred-advance-window";
 import { bindSelectedCorpScoreChoiceContinuation } from "../corp/score/score-choice-continuation";
@@ -608,6 +609,7 @@ export function choosePlanFirstLiveAction(
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
+      resolveCorpResourceTrashWindow(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunProgramSearchChoice(
         schedulerContext,
         previous,
