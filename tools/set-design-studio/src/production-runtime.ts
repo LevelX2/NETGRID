@@ -75,6 +75,87 @@ export function layoutCommand(production: CardProduction): string[] {
   ];
 }
 
+export function captureProductionLayout(production: CardProduction): string {
+  const index = path.join(rootOf(production), "layout-snapshot.index");
+  const run = (args: string[]) =>
+    execFileSync("git", args, {
+      cwd: production.workspace,
+      env: { ...process.env, GIT_INDEX_FILE: index },
+      encoding: "utf8",
+      maxBuffer: 32_000_000,
+      windowsHide: true,
+    });
+  try {
+    run(["read-tree", "HEAD"]);
+    run(["add", "--all"]);
+    return run(["write-tree"]).trim();
+  } finally {
+    if (existsSync(index)) unlinkSync(index);
+  }
+}
+
+export function publishProductionLayout(production: CardProduction): string[] {
+  const recordFile = path.join(rootOf(production), "job.json");
+  const job = JSON.parse(readFileSync(recordFile, "utf8"));
+  ensure(
+    typeof job.layoutBaseTree === "string" &&
+      /^[a-f0-9]{40}$/.test(job.layoutBaseTree),
+    "PRODUCTION_LAYOUT_BASE_MISSING",
+    "Der ursprüngliche Vorlagenstand des Layoutauftrags fehlt.",
+    409,
+  );
+  const tree = captureProductionLayout(production);
+  const files = git(production.workspace, [
+    "diff",
+    "--name-only",
+    job.layoutBaseTree,
+    tree,
+  ])
+    .split(/\r?\n/)
+    .filter(Boolean);
+  ensure(
+    files.every(
+      (file) =>
+        (file.startsWith("docs/ui-designsets/maintenance-window/") &&
+          /\.(?:mjs|svg|md|png)$/.test(file)) ||
+        file === "scripts/lib/card-rule-symbols.mjs" ||
+        file ===
+          "docs/ui-designsets/maintenance-window-studio/type-card-previews.md",
+    ),
+    "PRODUCTION_LAYOUT_SCOPE",
+    "Der Layoutauftrag hat Dateien außerhalb der Vorlagen und ihrer Dokumentation verändert.",
+    422,
+  );
+  if (!files.length) return [];
+  const patch = execFileSync(
+    "git",
+    ["diff", "--binary", job.layoutBaseTree, tree],
+    {
+      cwd: production.workspace,
+      maxBuffer: 32_000_000,
+      windowsHide: true,
+    },
+  );
+  if (job.layoutPublishedTree) {
+    ensure(
+      job.layoutPublishedTree === tree,
+      "PRODUCTION_LAYOUT_CHANGED",
+      "Bereits übernommene Layoutquellen wurden verändert.",
+      409,
+    );
+    git(
+      production.sourceRepository,
+      ["apply", "--reverse", "--check", "-"],
+      patch,
+    );
+    return files;
+  }
+  git(production.sourceRepository, ["apply", "--check", "-"], patch);
+  git(production.sourceRepository, ["apply", "-"], patch);
+  atomicJson(recordFile, { ...job, layoutPublishedTree: tree });
+  return files;
+}
+
 export function prepareProduction(input: AgentInput): void {
   const basic = input.basicDesign!;
   const production = basic.production!;
@@ -151,6 +232,7 @@ export function prepareProduction(input: AgentInput): void {
         path.join(production.sourceRepository, relative),
         path.join(production.workspace, relative),
       );
+    job.layoutBaseTree = captureProductionLayout(production);
     job.layoutInitialized = true;
     atomicJson(recordFile, job);
   }
@@ -612,6 +694,7 @@ function publishFaces(production: CardProduction) {
     files.push(file);
   }
   // Merge one printing into the latest manifest, preserving other ongoing card work.
+  files.push(...publishProductionLayout(production));
   current.cards = [
     ...current.cards.filter(
       (card: { printingId: string }) => card.printingId !== printing,
