@@ -53518,7 +53518,7 @@
     },
     {
       "cardId": 672,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:228f68159f012871",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f1939303f0bd7fdf",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:1104cbb1bc8a5a55",
       "hint": {
         "cardId": 672,
@@ -53557,10 +53557,10 @@
           "data/scenarios/card-support-ai-supported-current.json#active_card_support_ai_supported"
         ],
         "requiredMechanics": [
-          "choose_ice_subtype_on_install",
-          "installTargetBinding",
+          "choose_ice_subtype_on_rez",
           "install_remote",
           "modifiers",
+          "rezTargetBinding",
           "rez_card",
           "rez_cost",
           "trash_on_access"

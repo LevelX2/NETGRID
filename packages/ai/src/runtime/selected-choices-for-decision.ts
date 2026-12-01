@@ -15,7 +15,7 @@ import {
   validOptionalCardDefinitionIds,
 } from "../card-definition-id-input";
 import { isCardDefinitionId, traceCorpPaymentBalance } from "@netgrid/shared";
-import { selectedDefenseInstallSubtype } from "../corp/defense/install-subtype";
+import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
 import {
@@ -598,10 +598,10 @@ export function selectedChoicesForDecision(
       selectedOptionIds,
       resolverId,
     );
-  if (input.side === "corp" && choice.source === "corp.install_ice_subtype")
+  if (input.side === "corp" && choice.source === "corp.rez_ice_subtype")
     return resolved(
-      selectedDefenseInstallSubtype(input, action, currentPortfolio),
-      "resident_corp_install_subtype",
+      selectedDefenseRezSubtype(input, action, currentPortfolio),
+      "resident_corp_rez_subtype",
     );
   if (input.side === "corp" && choice.source.startsWith("corp_hand_archive."))
     return resolved(

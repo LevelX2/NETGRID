@@ -58,6 +58,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   installAdditionalCosts: "statically_compilable",
   installCapabilities: "statically_compilable",
   installTargetBinding: "requires_engine_quote",
+  rezTargetBinding: "requires_engine_quote",
   leavePlayCleanup: "statically_compilable",
   lifecycle: "requires_engine_quote",
   maintenance: "requires_engine_quote",
@@ -435,6 +436,7 @@ function transitionFor(
       return { kind: "access", sourceState: "accessed", cost: null };
     case "scoredAgenda":
       return scoreTransition(spec);
+    case "rezTargetBinding":
     case "selfRezAdditionalCosts":
     case "selfRezCostModifiers":
     case "selfRezWindows":

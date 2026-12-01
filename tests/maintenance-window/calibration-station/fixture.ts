@@ -8,7 +8,7 @@ import {
 } from "../../../packages/engine/src/index";
 import { CARD_DEFINITIONS } from "../../../packages/engine/src/card-definitions";
 import { quoteCorpRezCost } from "../../../packages/engine/src/game/payment/corp-rez-cost";
-import { requireCorpInstallSubtype } from "../../../packages/engine/src/game/install/corp-install-subtype";
+import { requireCorpRezSubtype } from "../../../packages/engine/src/game/rez/corp-rez-subtype";
 import { derezInstalledCorpIce } from "../../../packages/engine/src/mechanics/corp-ice-derez";
 import {
   moveCorpCardToHq,

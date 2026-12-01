@@ -1,4 +1,7 @@
-import { revealCorpInstallSubtype } from "../install/corp-install-subtype";
+import {
+  corpRezSubtypeChoices,
+  startCorpRezSubtypeChoice,
+} from "./corp-rez-subtype";
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
 import {
   consumeCorpVirusRezCounters,
@@ -398,7 +401,14 @@ export function rezCard(
     definition,
     legalAction,
     variableIceState,
+    options?.originAction,
   );
+  const subtypeContinuation = host.state.pendingChoice?.continuation;
+  if (subtypeContinuation?.family === "corp_rez_subtype") {
+    if (rootRez && options?.runContinuation !== "none")
+      subtypeContinuation.after = "run_root_rez";
+    return true;
+  }
   if (legalAction?.payload?.traceWindowSelfRez === true) return true;
   if (options?.runContinuation === "none") return true;
   if (rootRez) {
@@ -566,6 +576,7 @@ function finalizeCorpRezAfterPayment(
   definition: CardDefinition,
   legalAction?: LegalAction,
   variableIceState?: CardInstance["variableIceState"],
+  originAction?: LegalAction,
 ): void {
   const { state } = host;
   state.cardInstances[cardId] = {
@@ -628,7 +639,11 @@ function finalizeCorpRezAfterPayment(
       };
     }
   }
-  revealCorpInstallSubtype(state, cardId, legalAction);
+  if (corpRezSubtypeChoices(state, cardId)) {
+    const origin = originAction ?? legalAction;
+    if (!origin) throw Error("corp_rez_subtype_origin_action_missing");
+    startCorpRezSubtypeChoice(state, cardId, origin);
+  }
   if (legalAction) host.lifecycle.executeOnRez(legalAction, definition, cardId);
 }
 

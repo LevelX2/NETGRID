@@ -51,13 +51,19 @@ export type CardInstallTargetBindingImplementation = {
   kind:
     | "choose_data_fort_on_install"
     | "choose_installed_ice_on_install"
-    | "choose_icebreaker_subtype_on_install"
-    | "choose_ice_subtype_on_install";
+    | "choose_icebreaker_subtype_on_install";
   stores: "selectedServerId" | "selectedCardId" | "selectedSubtype";
   choices?:
     | readonly "code_gate"[]
     | readonly ("code_gate" | "sentry" | "wall")[];
   visibility: Extract<EventVisibilityClass, "public" | "hidden_info_barrier">;
+};
+
+export type CardRezTargetBindingImplementation = {
+  kind: "choose_ice_subtype_on_rez";
+  stores: "selectedSubtype";
+  choices: readonly ("code_gate" | "sentry" | "wall")[];
+  visibility: Extract<EventVisibilityClass, "public">;
 };
 
 export type CardCorpUtilityPlayCostImplementation = {

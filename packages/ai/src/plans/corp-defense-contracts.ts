@@ -21,7 +21,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
     | "install_defense_support"
     | "prepare_access_protection"
     | "resolve_install_targets"
-    | "resolve_install_subtype"
+    | "resolve_rez_subtype"
     | "resolve_archives_root_rez"
     | "resolve_run_redirect"
     | "resolve_rez_or_trash"
@@ -95,9 +95,9 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   }>;
   choiceResolution?:
     | {
-        kind: "install_subtype";
+        kind: "rez_subtype";
         choiceId: string;
-        choiceSource: "corp.install_ice_subtype";
+        choiceSource: "corp.rez_ice_subtype";
         sourceStateVersion: number;
         sourceCardId: string;
         selectedOptionId: string;

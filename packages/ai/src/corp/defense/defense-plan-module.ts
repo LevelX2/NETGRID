@@ -1,4 +1,4 @@
-import { corpInstallSubtypeChoiceSignal } from "./install-subtype";
+import { corpRezSubtypeChoiceSignal } from "./rez-subtype";
 import { candidateTargetIds } from "../../actions/action-candidate-facts";
 import { corpIceRezPaymentChoiceSignal } from "./ice-rez-payment";
 import {
@@ -522,8 +522,8 @@ function defenseCandidates(
       .filter((c) => current.actionIds?.includes(c.actionId))
       .map((candidate) => ({ candidate, stepValue: 1 }));
   }
-  if (signal.phase === "resolve_install_subtype") {
-    const current = corpInstallSubtypeChoiceSignal(
+  if (signal.phase === "resolve_rez_subtype") {
+    const current = corpRezSubtypeChoiceSignal(
       context.input,
       context.actionCandidates,
     );

@@ -40,10 +40,14 @@ und gezielte Reparatur aktiven gerezzten ICE. Native Auswahl, echte
 Ausführung, private Fact-Grenzen und Replay sind fokussiert geprüft; die
 freigegebene Kartenmechanik bleibt unverändert.
 Kalibrierstation / Calibration Station ersetzt Integritätsanker 672 bei
-unverändertem Printing. Ihre private feste Installationswahl begrenzt den
-stapelbaren örtlichen Rezrabatt auf eine ICE-Sorte. Normale und durch Karten
-veranlasste Installationen, tatsächliche Rezvarianten, Replay und native
-KI-Auswahl sind fokussiert geprüft.
+unverändertem Printing. Bei jedem tatsächlichen Rez wird die ICE-Sorte neu
+gewählt; der örtliche Rabatt beträgt weiterhin 2 Credits je passender aktiver
+Kopie. Installation allein verlangt keine Wahl. Normale und effektveranlasste
+Rezzes, erneute Auswahl, Run-/HQ-/Archivfortsetzungen, Replay und native
+KI-Auswahl sind fokussiert geprüft. Der kurze DE-/EN-Text passt wieder in den
+Standardrahmen. Die vier Upgrades besitzen eigene silberne Geräteseiten,
+eine größere Typzeile und schwarze Credit-Münzen mit weißen Zahlen.
+Die Untertypenprüfung ergänzt keine zusätzlichen Regeln.
 Störenfried / Troublemaker 687 ergänzt Chaos-Virusmarker nach Erfolgen mit
 ICE-Passage. Ihr gemeinsamer offener Korp-Vorrat verteuert ICE-Rezzes um
 einen Credit je vollständigem Paar; erst der ausgeführte Rez verbraucht

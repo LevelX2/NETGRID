@@ -368,9 +368,7 @@ function advanceHqInstallRezSequence(
     installedIds.push(cardId);
     sequenceState.nextCardIndex += 1;
 
-    if (
-      host.state.pendingChoice?.continuation?.family === "corp_install_subtype"
-    ) {
+    if (host.state.pendingChoice?.continuation?.family === "corp_rez_subtype") {
       host.state.pendingChoice.continuation.after = "hq_install_rez";
       return {
         handled: true,
@@ -458,30 +456,26 @@ function revalidateNextHqInstall(
   return { cardId, definition, destination: "root" };
 }
 
-/** Resume the same sequence only after its installed card's mandatory private choice. */
+/** Resume only after the current card's mandatory on-rez choice has resolved. */
 export function resumeHqInstallRezAfterSubtype(
   host: CorpInstallRezSequenceHandlerHost,
 ): void {
   if (host.state.pendingChoice)
-    throw Error("hq_install_subtype_resume_choice_already_open");
+    throw Error("hq_rez_subtype_resume_choice_already_open");
   const sequence = requireHqInstallRezSequence(host);
   const cardId = sequence.selectedCardIds[sequence.nextCardIndex - 1];
+  const instance = cardId && host.state.cardInstances[cardId];
   if (
     !cardId ||
-    !isHqToNewRemoteInstallRezRezCandidate(host, cardId, sequence.serverId)
+    !instance ||
+    !instance.rezzed ||
+    !instance.selectedSubtype ||
+    instance.zone.side !== "corp" ||
+    instance.zone.zone !== "serverRoot" ||
+    instance.zone.serverId !== sequence.serverId
   )
-    throw Error("hq_install_subtype_resume_target_invalid");
-  const choice = hqInstallRezChoice(host, sequence, cardId);
-  host.state.pendingChoice = choice;
-  sequence.optionalRezContinuationProjection = {
-    cardId,
-    sequencePosition: sequence.nextCardIndex,
-    stateVersion: choice.stateVersion,
-    ...host.callbacks.projectMandatoryHqInstallContinuationAfterOptionalRez(
-      cardId,
-      choice.stateVersion,
-    ),
-  };
+    throw Error("hq_rez_subtype_resume_target_invalid");
+  advanceHqInstallRezSequence(host);
 }
 
 function hqInstallRezChoice(
@@ -740,6 +734,7 @@ export function resolveHqToNewRemoteInstallRezRezChoice(
   const primitivePayload = hqInstallRezPrimitivePayload(host);
   let corpCreditsSpent = 0;
   const rezzedCardIds: CardInstanceId[] = [];
+  delete host.state.pendingChoice;
   if (expectedCardId && selectedIds.length === 1) {
     if (
       !quote.complete ||
@@ -758,8 +753,26 @@ export function resolveHqToNewRemoteInstallRezRezChoice(
     corpCreditsSpent += payment.corpCreditsSpent;
     rezzedCardIds.push(expectedCardId);
   }
-  delete host.state.pendingChoice;
   delete sequenceState.optionalRezContinuationProjection;
+  const subtypeChoice = host.state.pendingChoice as ChoiceRequest | undefined;
+  if (subtypeChoice?.continuation?.family === "corp_rez_subtype") {
+    subtypeChoice.continuation.after = "hq_install_rez";
+    return {
+      handled: true,
+      stateChanged: true,
+      rezzedCardIds,
+      resolvedPayload: applySequencePayloadPatch(host.legalAction, {
+        ...primitivePayload,
+        ...hiddenZoneChoicePayload("hq_to_new_remote_rez_sequence"),
+        ...hqInstallRezSequencePayload(
+          host,
+          sequenceState,
+          HQ_INSTALL_REZ_STEPS.optionalRezCard,
+          { rezzedCount: rezzedCardIds.length, corpCreditsSpent },
+        ),
+      }),
+    };
+  }
   const result = advanceHqInstallRezSequence(host, primitivePayload);
   return {
     ...result,

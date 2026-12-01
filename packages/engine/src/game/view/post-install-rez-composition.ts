@@ -92,6 +92,7 @@ const FAMILIES = {
   restrictedHostedCreditSource: "hosted_credits",
   installAdditionalCosts: "local",
   installTargetBinding: "local",
+  rezTargetBinding: "local",
   icebreakerEncounterStrengthBonus: "local",
   icebreakerSubtypeChange: "local",
   runnerRunStrengthBoost: "local",
@@ -684,6 +685,7 @@ function implementationRefusal(
   // Preserve the specific causal diagnosis before inspecting printed routines.
   if (inFort && implementation.relativeIce) return "relative_ice_dependency";
   if (inFort && implementation.variableRez) return "non_fixed_run_facts";
+  if (willRez && implementation.rezTargetBinding) return "rez_lifecycle_dependency";
   if (willRez && implementation.lifecycle?.on_rez?.length)
     return "rez_lifecycle_dependency";
   for (const key of Object.keys(

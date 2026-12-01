@@ -11,18 +11,23 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you install Calibration Station, choose Wall, Sentry, or Code Gate. If installed facedown, keep the choice secret; reveal it when the station is rezzed. The choice remains fixed for that entire installation. While Calibration Station is active, reduce the credit cost each time you rez ice you control of the chosen type on this fort by 2, to a minimum of 0. Discounts from multiple Calibration Stations are cumulative.",
+      "When you rez Calibration Station, choose Wall, Sentry, or Code Gate. Ice of that type on this fort costs you 2 credits less to rez.",
     localizations: {
       de: {
         title: "Kalibrierstation",
         rulesText:
-          "Wenn du Kalibrierstation installierst, wähle Wall, Sentry oder Code Gate. Bei verdeckter Installation bleibt die Wahl geheim; beim Rezzen der Station wird sie offengelegt. Die Wahl bleibt für die gesamte Installation fest. Solange Kalibrierstation aktiv ist, sind die Creditkosten jedes Rezzens eigener ICE der gewählten Sorte auf diesem Fort um 2 reduziert, können jedoch nicht unter null sinken. Rabatte mehrerer Kalibrierstationen addieren sich.",
+          "Beim Rezzen wähle Wall, Sentry oder Code Gate. ICE dieser Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger.",
       },
     },
   },
   rules: {
     schemaVersion: "card-rules-v1",
     references: [
+      {
+        source: "project_ruling",
+        reference:
+          "docs/architecture/card-rules/maintenance-window-pilot-contract.md#kalibrierstation",
+      },
       { source: "card_text", reference: "card:mw-c24" },
       {
         source: "project_ruling",
@@ -47,13 +52,13 @@ export const cardSpec = {
       playCost: null,
       strength: { kind: "not_applicable" },
     },
-    installTargetBinding: {
-      capabilityKey: capabilityKey("choose_install_ice_subtype"),
+    rezTargetBinding: {
+      capabilityKey: capabilityKey("choose_rez_ice_subtype"),
       addressability: ["plan", "choice", "quote", "debug"],
-      kind: "choose_ice_subtype_on_install",
+      kind: "choose_ice_subtype_on_rez",
       stores: "selectedSubtype",
       choices: ["wall", "sentry", "code_gate"],
-      visibility: "hidden_info_barrier",
+      visibility: "public",
     },
     modifiers: [
       {

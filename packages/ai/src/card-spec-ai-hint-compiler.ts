@@ -57,6 +57,7 @@ const CARD_SPEC_HINT_ENGINE_FIELDS = new Set([
   "installCapabilities",
   "installAdditionalCosts",
   "installTargetBinding",
+  "rezTargetBinding",
   "leavePlayCleanup",
   "lifecycle",
   "maintenance",

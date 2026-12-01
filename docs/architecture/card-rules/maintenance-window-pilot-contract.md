@@ -17,46 +17,62 @@ Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 
-Kalibrierstation / Calibration Station ersetzt Definition 672 bei unverändertem
-Printing `maintenance_window_mw-c24`. Die freigegebene Studioquelle ist
+### Kalibrierstation
+
+Kalibrierstation / Calibration Station verwendet Definition 672 und das Printing
+`maintenance_window_mw-c24`. Ihre ursprüngliche Studio-/Illustrationsbindung ist
 `studio:card:mw-c24:d40ea8c71f975928cfd0892db5c18071eedce1eb7a1c3fcf1858b19ab5f61757`.
-Das nicht einzigartige Rare-Upgrade hat Rez 2 und Trash 3 und ist keine Region.
-Der generische Installationsvertrag `choose_ice_subtype_on_install` bindet eine
-zwingende Korp-private Wahl von Wall, Sentry oder Code Gate an jede Installation.
-Die Wahl bleibt bei Derez, Wartung/Reparatur und Bewegung erhalten. Nur eine
-neue Installation löscht sie und eröffnet die Wahl erneut. Der normale Rez
-veröffentlicht sie; die Runneransicht blendet eine noch nicht veröffentlichte
-Wahl auch bei bereits bekannter Kartenidentität aus.
+Der Nutzerauftrag vom 01.12.2026 ersetzt die frühere Installationswahl durch eine
+neue Wahl bei jedem tatsächlichen Rez. Führend sind der aktuelle CardSpec und
+dieser Vertrag. Das nicht einzigartige Rare-Upgrade hat Rez 2 und Trash 3.
+
+`rezTargetBinding` mit `choose_ice_subtype_on_rez` öffnet nach dem bezahlten Rez
+zwingend die öffentliche Korp-Wahl Wall, Sentry oder Code Gate. Die Station ist
+bereits aufgedeckt; ihr sortengebundener Modifikator beginnt nach der Auswahl.
+Der erneute Rez ersetzt die bisherige Einstellung. Installation allein öffnet
+keine Wahl; Bewegung und Wartung/Reparatur ohne Rez behalten die Einstellung.
+Die frühere private Installationswahl und ihr gesonderter Offenlegungszustand
+sind entfernt. Auf der Karte genügt: „Beim Rezzen wähle Wall, Sentry oder Code
+Gate. ICE dieser Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger.“
 
 Der gemeinsame Rezmodifikator liest `selectedSubtypeAsSource` und summiert
-je aktive örtliche Quelle genau einen passenden Beitrag. Normale und
-effektveranlasste Rezzes verwenden denselben Kosten- und Zahlungsowner.
-Sortenwechsel beim Rez werden anhand der tatsächlich angebotenen Variante
-gequotet und revalidiert. Der bestehende Olivia-Vertrag halbiert den bereits
+je aktive örtliche Quelle genau einen passenden Beitrag. Kosten bleiben
+mindestens null. Normale und effektveranlasste Rezzes verwenden denselben
+Kosten- und Zahlungsowner. Alternative ICE-Rezsorten werden anhand der
+angebotenen Variante gequotet und revalidiert. Olivia halbiert den bereits
 um feste Rabatte gesenkten Basispreis. Die ältere gemeinsame
 Vorausberechnung variabler ICE besitzt nur einen Basispreis; bei
 sortenabhängig unterschiedlichen Preisen bleibt sie ausdrücklich unvollständig.
-Die aktuellen einzelnen Rezangebote besitzen trotzdem vollständige Kosten.
+Die einzelnen Rezangebote besitzen trotzdem vollständige Kosten.
 
-Die tatsächlichen HQ-/Archivinstallationen unterbrechen vor dem optionalen
-Rez für die Sortenwahl und setzen danach ihre ursprüngliche Sequenz mit
-frischen Quotes fort. Die reine Pflichtkosten-Vorschau darf die Wahl nur
-zurückstellen, wenn ihr geschlossener Quellenvertrag bis zum freiwilligen Rez
-vollständig inaktiv ist. Sie erfindet keine Einstellung und zertifiziert
-keinen späteren optionalen Rez. Die Auswahl der KI gehört dem vorhandenen
-`corp.defend_servers`-Owner: aktuelle örtliche ICE-Sorten, danach bekannte
-eigene HQ-ICE und ein stabiler Gleichstand entscheiden die zwingende Wahl.
-Plan, Step, Route, Executor, aktuelle Action und exakte Option bleiben gebunden.
+HQ-/Archivinstallationen bieten zunächst ihren regulären optionalen Rez an.
+Erst dessen Ausführung öffnet die Sortenwahl. Geordnete HQ-Rezsequenzen und
+Run-Rezfenster setzen nach dieser Pflichtwahl mit der gebundenen Quellinstanz
+fort. Die KI-Auswahl liegt beim vorhandenen `corp.defend_servers`-Owner
+(`rez-subtype.ts`): aktuelle örtliche ICE-Sorten, danach bekannte eigene HQ-ICE
+und ein stabiler Gleichstand entscheiden die Wahl. Plan, Step, Route, Executor,
+aktuelle Action, Quellinstanz, StateVersion und Option bleiben gebunden.
 Der Payloadresolver bewertet nicht erneut.
 
-`tests/maintenance-window/calibration-station/` prüft Werte, private Wahl,
-Offenlegung, Persistenz, Neuinstallation, Kopien, Sorten-/Fort-/Aktivitätsgrenzen,
-Nullkosten, Arbeitsauftrag, Olivia, tatsächliche alternative Rezsorten,
-HQ-/Archivfortsetzungen, native KI und Replay. Die alte Schutzwirkung ist
-keine Produktdefinition mehr; allgemeine Encounter-Regressionen verwenden
-dafür eine ausdrücklich testlokale deklarative Fixture.
-Die originale Illustration und beide vollständigen Kartenbilder sind veröffentlicht.
-Balancepartien bleiben ein eigener Auftrag.
+`tests/maintenance-window/calibration-station/` prüft Werte, Rez-Auswahl,
+öffentliche Einstellung, erneuten Rez, Bewegung, Wartung, Neuinstallation,
+Kopien, Sorten-/Fort-/Aktivitätsgrenzen, Nullkosten, Arbeitsauftrag, Olivia,
+alternative ICE-Rezsorten, HQ-/Archiv- und Runfortsetzungen, native KI und Replay.
+Die alte Schutzwirkung ist keine Produktdefinition mehr; allgemeine
+Encounter-Regressionen verwenden eine testlokale deklarative Fixture.
+
+### Untertypen der Upgrades
+
+Lastregler, Sicherheitszone, Stellwerk und Kalibrierstation sind technische
+Einrichtungen und behalten ihre leere Untertypenliste. Keine der vier Karten
+stellt einen Sysop dar. Die lokale Fortwirkung verlangt keinen Region-Untertyp;
+auch Original-Upgrades wie Red Herrings besitzen örtliche Effekte ohne diesen
+Untertyp. Region würde den sofortigen Pflicht-Rez bei Installation und das
+Verdrängen älterer Regionen hinzufügen. Diese Regelfolgen gehören nicht zu den
+vier freigegebenen Mechaniken. Ein zusätzlicher rein dekorativer Untertyp wird
+nicht eingeführt.
+
+### Lastregler
 
 Lastregler / Load Regulator (624, unverändertes Printing
 `maintenance_window_pilot_004_pressure-valve`) verwendet die freigegebene

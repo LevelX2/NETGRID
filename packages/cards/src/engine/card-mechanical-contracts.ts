@@ -21,6 +21,7 @@ import type {
   CardIceEncounterImplementation,
   CardInstallAdditionalCostImplementation,
   CardInstallTargetBindingImplementation,
+  CardRezTargetBindingImplementation,
   CardLifecycleImplementation,
   CardLifecycleTriggeredAbilityImplementation,
   CardModifierImplementation,
@@ -113,6 +114,7 @@ export type CardMechanicalDefinition = {
   restrictedHostedCreditSource?: RestrictedHostedCreditSourceImplementation;
   installAdditionalCosts?: readonly CardInstallAdditionalCostImplementation[];
   installTargetBinding?: CardInstallTargetBindingImplementation;
+  rezTargetBinding?: CardRezTargetBindingImplementation;
   icebreakerEncounterStrengthBonus?:
     | {
         kind: "against_selected_installed_ice";
@@ -257,6 +259,7 @@ type AddressableMechanicalFamilyKey =
   | "icebreakerAbilities"
   | "icebreakerSubtypeChange"
   | "installTargetBinding"
+  | "rezTargetBinding"
   | "printedSubroutines"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -310,6 +313,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "restrictedHostedCreditSource"
     | "installAdditionalCosts"
     | "installTargetBinding"
+    | "rezTargetBinding"
     | "icebreakerEncounterStrengthBonus"
     | "icebreakerSubtypeChange"
     | "runnerRunStrengthBoost"

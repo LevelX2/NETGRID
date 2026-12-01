@@ -5,13 +5,13 @@ import {
   type CorpHandArchiveResumeHost,
 } from "../hidden-zone/corp-hand-archive";
 import { completeCurrentBreachAccess } from "../access/access-breach-lifecycle";
-import {
-  resolveCorpArchivesRootRezChoice,
-  openCorpArchivesRootRezChoice,
-} from "../install/corp-archives-root-install";
-import { resolveCorpInstallSubtypeChoice } from "../install/corp-install-subtype";
+import { resolveCorpArchivesRootRezChoice } from "../install/corp-archives-root-install";
+import { resolveCorpRezSubtypeChoice } from "../rez/corp-rez-subtype";
 import { resumeHqInstallRezAfterSubtype } from "../corp/scored-agenda/hq-to-new-remote-install-rez-sequence";
-import { resolveCorpRootRezEffect } from "../run/run-rez-window";
+import {
+  resolveCorpRootRezEffect,
+  handleRunRootRezPostRez,
+} from "../run/run-rez-window";
 import type {
   CardInstanceId,
   ChoiceRequest,
@@ -878,8 +878,8 @@ export function createPendingChoiceRuntimeHosts(
         resolveFortHqReplacementChoice: deps.resolveFortHqReplacementChoice,
       },
       corp: {
-        resolveInstallSubtypeChoice: (state, legalAction, playerAction) => {
-          const continuation = resolveCorpInstallSubtypeChoice(
+        resolveRezSubtypeChoice: (state, legalAction, playerAction) => {
+          const continuation = resolveCorpRezSubtypeChoice(
             state,
             legalAction,
             playerAction,
@@ -892,8 +892,12 @@ export function createPendingChoiceRuntimeHosts(
                 playerAction,
               ),
             );
-          } else if (continuation.archivesRez) {
-            openCorpArchivesRootRezChoice(state, continuation.archivesRez);
+          } else if (continuation.after === "run_root_rez") {
+            handleRunRootRezPostRez(
+              deps.runRezWindowHostForState(state),
+              continuation.sourceCardInstanceId,
+              legalAction,
+            );
           }
         },
         resolveIceRezPaymentChoice: (state, legalAction, playerAction) => {

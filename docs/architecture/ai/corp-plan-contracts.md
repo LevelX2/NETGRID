@@ -1391,8 +1391,8 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
-Die zwingende private ICE-Sortenwahl einer frisch installierten Quelle gehört
-dem vorhandenen Defense-Owner (`install-subtype.ts`). Er bindet die aktuelle
+Die zwingende öffentliche ICE-Sortenwahl bei jedem tatsächlichen Rez gehört
+dem vorhandenen Defense-Owner (`rez-subtype.ts`). Er bindet die aktuelle
 Quellinstanz, ihr physisches Fort, die vollständigen Engineoptionen und genau
 die aktuelle Resolve-Action. Die begrenzte Sortenbewertung bevorzugt vorhandene
 örtliche ICE, dann bekannte eigene HQ-ICE; Gleichstände bleiben deterministisch.
