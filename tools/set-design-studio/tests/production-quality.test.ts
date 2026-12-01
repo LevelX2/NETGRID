@@ -437,7 +437,7 @@ test("Produktionsdateien können weder durch relative Pfade noch über eine Date
     "bewahren",
   );
 });
-test("Ausführungsprüfung akzeptiert pnpm Testscripte und den regulären exec-vitest-run-Aufruf, lehnt leere oder ungeeignete Angaben ab", () => {
+test("Ausführungsprüfung akzeptiert pnpm Testscripte sowie Vitest und den Node-Testläufer, lehnt leere oder ungeeignete Angaben ab", () => {
   for (const args of [
     ["--filter", "@netgrid/engine", "test", "src/card.test.ts"],
     [
@@ -448,6 +448,7 @@ test("Ausführungsprüfung akzeptiert pnpm Testscripte und den regulären exec-v
       "--maxWorkers=1",
     ],
     ["test:cards"],
+    ["exec", "node", "--test", "--test-name-pattern=card", "scripts/card.test.mjs"],
   ])
     assert.equal(validProductionTestArguments(args), true);
   for (const args of [
@@ -455,6 +456,8 @@ test("Ausführungsprüfung akzeptiert pnpm Testscripte und den regulären exec-v
     ["dev"],
     ["exec", "vitest"],
     ["exec", "vitest", "watch"],
+    ["exec", "node", "scripts/card.test.mjs"],
+    ["exec", "node", "scripts/card.mjs", "--test"],
     [3],
     null,
   ])
