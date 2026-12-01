@@ -536,6 +536,42 @@ test("Zu langer Drucktext erhält eine unabhängige Redaktion ohne Verlust der G
   assert.equal(store.snapshot().basicDesignCards[0]!.status, "implemented");
 });
 
+test("Drucktext kann vor der Codevergabe präzisiert werden; die neue Fassung geht automatisch in die Umsetzung", (t) => {
+  const { store } = fixture(t, false, true);
+  const original = existingProject(store, 2, 2);
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "all" },
+    directives: "Knappen Drucktext früh prüfen",
+  });
+  drain(store);
+  const order = approveCard(store, 0);
+  for (let n = 0; n < 5; n++) finish(store, claim(store));
+  command(store, "pause");
+  const before = store.snapshot().basicDesignCards[0]!;
+  command(store, "revise_basic_design_card_text", {
+    sessionId: order.id,
+    artifactHash: before.production!.artifact.hash,
+    rulesText: { de: "Knapp formulierter Text.", en: "Concise printed text." },
+    reason: "Vor der Umsetzung druckbar formulieren",
+    editorSessionId: randomUUID(),
+  });
+  const review = claim(store);
+  assert.equal(review.task.roleId, "rules-editor");
+  finish(store, review);
+  const code = claim(store);
+  assert.equal(code.input.basicDesign!.production!.stage, "implementation");
+  assert.equal(
+    code.input.basicDesign!.production!.artifact.content.kind,
+    "card",
+  );
+  assert.deepEqual(
+    store.snapshot().basicDesignCards[0]!.approval,
+    before.approval,
+  );
+  assert.equal(store.basicDesign()!.production!.results.length, 0);
+});
+
 test("Gesamtfreigabe mit Produktionsanbindung gibt jede Karte separat weiter; Abbruch sperrt den alten ausführenden Versuch", (t) => {
   const { store } = fixture(t, false, true);
   const original = existingProject(store, 2, 2);

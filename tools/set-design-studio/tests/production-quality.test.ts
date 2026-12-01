@@ -130,7 +130,16 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
     runtimeRepository: source,
     workspace,
     stage: "layout",
-    results: [],
+    results: [
+      {
+        stage: "illustration",
+        taskId: "fixture-image",
+        summary:
+          "Explizite Zustandsfixture einer bereits angenommenen Illustration.",
+        files: [],
+        checks: [],
+      },
+    ],
     editorialRevisions: [
       {
         previous,
