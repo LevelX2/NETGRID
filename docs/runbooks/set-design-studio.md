@@ -371,6 +371,8 @@ Diese Kombinationen wurden am 28.11.2026 gegen die tatsächlich angebotene
 Modellliste des gebundenen lokalen Codex-Clients geprüft. Vor jedem
 Controllerstart wird der aktuelle Katalog erneut gelesen. Ein nicht
 angebotenes Modell oder Reasoning verhindert den Start mit konkreter Diagnose.
+Maßgeblich ist dieser Katalog des gebundenen Studio-Clients. Ein allgemeiner
+Codex-Modellcache kann davon abweichen und belegt keine Verfügbarkeit im Studio.
 Die Modellauswahl verleiht einer Rolle keine zusätzlichen Werkzeuge.
 Die Implementierung verwendet nach zwei Kapazitätsabbrüchen von
 `gpt-6.1-sol` das im gebundenen Studio-Katalog angebotene `gpt-6.1-terra`. Der Wechsel erfolgt
@@ -679,6 +681,15 @@ App-Shell wird für Produktionsworker nicht freigeschaltet. Der Projektadapter
 arbeitet unabhängig von deren interner Prozessbereitstellung. Nur sein
 gebundener Server erhält die ausdrücklich beauftragten Ausführungsrechte;
 globale Nutzerkonfigurationen bleiben unverändert.
+
+Die Vorbereitung ergänzt auch die paketlokalen externen Abhängigkeiten und
+Werkzeuge der ausgecheckten Apps und Pakete aus dem installierten Quellprojekt.
+Lokale Workspace-Pakete verweisen dabei auf den Produktionscheckout. Die
+Bereinigung löst diese Verknüpfungen vor dem Entfernen der Arbeitskopie;
+installierte Abhängigkeiten des Hauptprojekts bleiben erhalten.
+Der Prüfumfang folgt `AGENTS.md`. Nachweislich unveränderte Fehler außerhalb
+der Kartenänderung in zusätzlich ausgeführten breiten Checks werden separat
+berichtet und blockieren keine vollständig bestandene fokussierte Prüfung.
 
 Eigene Illustrationen entstehen mit dem nativen Bildwerkzeug ohne zusätzlichen
 API-Schlüssel. Passende vorhandene Motive und Zuschnitte werden weiterverwendet.
