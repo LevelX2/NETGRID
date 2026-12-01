@@ -159,25 +159,16 @@ export async function joinHumanVsHumanLobby(
       await name.fill("Joiner V107");
     }
   }
-  if (options.expectedRunnerDeckOption) {
-    await expect(
-      page
-        .getByLabel("Dein Runner-Deck")
-        .locator("option")
-        .filter({ hasText: options.expectedRunnerDeckOption })
-        .first(),
-    ).toBeAttached();
-  }
   await selectE2eDecks(page, "Dein Runner-Deck", "Dein Korp-Deck");
   if (options.expectedRunnerDeckOption) {
-    const selector = page.getByLabel("Dein Runner-Deck");
-    const option = selector
-      .locator("option")
-      .filter({ hasText: options.expectedRunnerDeckOption })
-      .first();
-    const snapshotId = await option.getAttribute("value");
-    expect(snapshotId).not.toBeNull();
-    await selector.selectOption(snapshotId!);
+    await page
+      .getByRole("button", { name: "Dein Runner-Deck", exact: true })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Dein Runner-Deck", exact: true })
+      .getByRole("button", { name: options.expectedRunnerDeckOption })
+      .first()
+      .click();
   }
   await expect(page.getByTestId("join-link-input")).toHaveValue(/joinToken=/);
   await page.getByTestId("join-match").click();
@@ -477,8 +468,20 @@ async function selectE2eDecks(
   runnerLabel: string,
   corpLabel: string,
 ): Promise<void> {
-  await page.getByLabel(runnerLabel).selectOption(E2E_RUNNER_SNAPSHOT_ID);
-  await page.getByLabel(corpLabel).selectOption(E2E_CORP_SNAPSHOT_ID);
+  await selectMatchStartDeck(page, runnerLabel, E2E_RUNNER_SNAPSHOT_ID);
+  await selectMatchStartDeck(page, corpLabel, E2E_CORP_SNAPSHOT_ID);
+}
+
+export async function selectMatchStartDeck(
+  page: Page,
+  label: string,
+  value: string,
+): Promise<void> {
+  await page.getByRole("button", { name: label, exact: true }).click();
+  await page
+    .getByRole("dialog", { name: label, exact: true })
+    .locator(`[data-deck-value="${value}"]`)
+    .click();
 }
 
 async function installE2eMatchStartSettings(page: Page): Promise<void> {
