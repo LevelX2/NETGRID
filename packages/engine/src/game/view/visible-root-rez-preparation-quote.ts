@@ -204,9 +204,6 @@ export function visibleRootRezPreparationQuote(
               return [];
             const selectedSource: GameState = {
               ...projected,
-            // The conditional branch has completed this exact mandatory choice.
-            // Leaving it pending would deliberately keep its discount inactive.
-            pendingChoice: subtypeChoice ? undefined : projected.pendingChoice,
               cardInstances: {
                 ...projected.cardInstances,
                 [source.instanceId]: {
@@ -215,6 +212,9 @@ export function visibleRootRezPreparationQuote(
                 },
               },
             };
+          // The conditional branch has completed this exact mandatory choice.
+          // Leaving it pending would deliberately keep its discount inactive.
+          if (subtypeChoice) delete selectedSource.pendingChoice;
             const before = quoteCorpRezCost(beforeSourceRez, id),
               after = quoteCorpRezCost(selectedSource, id);
             if (
