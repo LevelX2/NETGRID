@@ -1,6 +1,6 @@
 # Globale Vorgaben für das Setdesign
 
-Stand: 2026-11-30
+Stand: 2026-12-01
 
 Diese Grundlage gilt für neue NETGRID-Sets, soweit ihr Setbrief keine
 spezifische Festlegung trifft. Sie beschreibt die gemeinsame Designrichtung.
@@ -233,6 +233,19 @@ verändert die Regelautorität nicht.
 Der Setbrief und die Art Direction wählen eine zusammenhängende Bildsprache.
 Verwandte Darstellung, Lesbarkeit und Gestaltung schaffen Zusammenhang,
 ohne denselben Gegenstand auf jeder Karte zu verlangen.
+
+### Gegenständliche Karten
+
+Für neue und überarbeitete Illustrationen gegenständlicher Karten gilt in
+der Regel: Der namensgebende Gegenstand steht groß und deutlich im
+Vordergrund. Eine charakteristische Form, Silhouette oder prägende Bauteile
+machen ihn auf den ersten Blick wiedererkennbar. Umgebung, Perspektive und
+Licht unterstützen den Gegenstand und ordnen sich ihm unter.
+
+Die sofortige Erkennbarkeit wird am fertigen Bild im jeweiligen Kartenrahmen
+und in kleiner Spielanzeige geprüft. Titelzeile, Kostenfelder und
+Bildzuschnitt lassen die prägenden Merkmale sichtbar. Der Art Brief plant
+dafür die nötigen Freiräume ein.
 
 ## Kartentyp, Bildformat und fertiges Layout
 
