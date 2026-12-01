@@ -54,6 +54,7 @@ export function startScoredAgendaFreeRezChoice(
           value: `${cardId}|${variant.variantId}`,
           metadata: {
             cardTitle: host.cards.definitionFor(cardId).title,
+            targetCardInstanceId: cardId,
             optionKind: variant.variantId,
             creditCost: variant.additionalCreditCost,
             ...(typeof variant.payload.selectedSubtypesAfterRez === "string"

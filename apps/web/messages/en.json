@@ -1331,6 +1331,7 @@
       "price": "Ice rez cost: {amount}",
       "automatic": "Compulsory reserve contribution: {amount}",
       "optional": "Choose any reserves and amounts you wish to use. The normal credit pool pays the remainder.",
+      "required": "Choose at least {amount} {amount, plural, one {credit} other {credits}} from reserves. The normal credit pool pays the remainder.",
       "available": "up to {amount}",
       "remaining": "Normal credit pool: {amount} of {available}",
       "invalidAmount": "Check the amounts and the ice rez cost.",

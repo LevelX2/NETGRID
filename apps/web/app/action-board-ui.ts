@@ -4552,8 +4552,8 @@ export function choiceOptionPresentationLabel(
         });
       return `[missing choice option: successful_run_credit_replacement/${option.id}]`;
     case "corp_ice_rez_payment":
-      // The payment panel names only actual, side-visible printed sources.
-      return option.label;
+    case "trace_corp_payment":
+      return cardTitle ?? option.label;
     case "corp_hand_archive_recovery":
       if (option.id === "pass")
         return actionPresentationText(locale, "choicePass");
@@ -4741,6 +4741,17 @@ export function choiceOptionPresentationLabel(
       break;
     case "advancement_placement": {
       const placements = metadata?.placements ?? [];
+      const placementTitle = (placement: (typeof placements)[number]) => {
+        if (!isCardDefinitionId(placement.definitionId))
+          throw new Error("choice_placement_presentation_missing_definition");
+        return (
+          publicCardTitle(
+            placement.definitionId,
+            cardPresentationsById,
+            normalizedLocale,
+          ) ?? placement.title
+        );
+      };
       if (placements.length === 0)
         return actionPresentationText(locale, "choiceNoAdvancementCounters");
       if (placements.length === 1)
@@ -4749,7 +4760,7 @@ export function choiceOptionPresentationLabel(
           "choicePlaceAdvancementCounters",
           {
             amount: placements[0]!.amount,
-            target: placements[0]!.title,
+            target: placementTitle(placements[0]!),
           },
         );
       if (placements.length === 2)
@@ -4758,32 +4769,41 @@ export function choiceOptionPresentationLabel(
           "choicePlaceAdvancementCountersSplit",
           {
             firstAmount: placements[0]!.amount,
-            firstTarget: placements[0]!.title,
+            firstTarget: placementTitle(placements[0]!),
             secondAmount: placements[1]!.amount,
-            secondTarget: placements[1]!.title,
+            secondTarget: placementTitle(placements[1]!),
           },
         );
       return placements
         .map((placement) =>
           actionPresentationText(locale, "choicePlaceAdvancementCounters", {
             amount: placement.amount,
-            target: placement.title,
+            target: placementTitle(placement),
           }),
         )
         .join(", ");
     }
-    case "advancement_move":
+    case "advancement_move": {
       if (
         metadata?.sourceTitle &&
         metadata.targetTitle &&
         Number.isFinite(numericValue)
-      )
+      ) {
+        if (
+          !isCardDefinitionId(metadata.sourceDefinitionId) ||
+          !isCardDefinitionId(metadata.targetDefinitionId)
+        )
+          throw new Error("choice_advancement_move_presentation_missing_definition");
         return actionPresentationText(locale, "choiceMoveAdvancementCounters", {
           amount: numericValue,
-          source: metadata.sourceTitle,
-          target: metadata.targetTitle,
+          source:
+            publicCardTitle(metadata.sourceDefinitionId, cardPresentationsById, normalizedLocale) ?? metadata.sourceTitle,
+          target:
+            publicCardTitle(metadata.targetDefinitionId, cardPresentationsById, normalizedLocale) ?? metadata.targetTitle,
         });
+      }
       return actionPresentationText(locale, "choiceNoAdvancementCounters");
+    }
     case "corp_economy_credit_choice":
       if (optionPresentation(option) === "take_credit")
         return actionPresentationText(locale, "choiceTakeOneCredit");
@@ -5144,6 +5164,9 @@ export function choiceOptionPresentationLabel(
   if (
     choice.source === "discard_phase" ||
     isHqBottomCardChoice(choice) ||
+    (choice.kind === "select_cards" &&
+      option.card?.known &&
+      option.value === option.card.instanceId) ||
     optionPresentation(option) === "card"
   ) {
     return cardTitle ?? option.label;
@@ -5288,6 +5311,7 @@ export function choicePromptPresentationLabel(
       const card = publicCardTitle(
         choice.sourceCardDefinitionId,
         cardPresentationsById,
+        normalizeActionPresentationLocale(locale),
       );
       if (!card) return "[missing choice source: delayed_success]";
       return actionPresentationText(locale, "choicePromptDelayedSuccess", {
@@ -5362,6 +5386,7 @@ export function choicePromptPresentationLabel(
       const card = publicCardTitle(
         choice.sourceCardDefinitionId,
         cardPresentationsById,
+        normalizeActionPresentationLocale(locale),
       );
       if (!card) return "[missing choice source: shuffle_grip]";
       return actionPresentationText(locale, "choicePromptShuffleGrip", { card });

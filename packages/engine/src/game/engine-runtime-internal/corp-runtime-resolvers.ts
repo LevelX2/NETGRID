@@ -640,7 +640,7 @@ export function createCorpRuntimeResolvers(
     label: string;
     publicLabel: string;
     value: string;
-    metadata?: { placements: Array<{ title: string; amount: number }> };
+    metadata?: { placements: Array<{ definitionId: CardDefinitionId; title: string; amount: number }> };
   }> {
     const targets = advanceableInstalledCardTargets(state) as CardInstanceId[];
     const options: Array<{
@@ -650,7 +650,7 @@ export function createCorpRuntimeResolvers(
       label: string;
       publicLabel: string;
       value: string;
-      metadata?: { placements: Array<{ title: string; amount: number }> };
+      metadata?: { placements: Array<{ definitionId: CardDefinitionId; title: string; amount: number }> };
     }> = [];
     for (let firstIndex = 0; firstIndex < targets.length; firstIndex += 1) {
       const firstTargetId = mustArrayValue(
@@ -686,10 +686,10 @@ export function createCorpRuntimeResolvers(
           metadata: {
             placements: splitTargets
               ? [
-                  { title: firstTitle, amount: 1 },
-                  { title: secondTitle, amount: 1 },
+                  { definitionId: definitionFor(state, firstTargetId).id, title: firstTitle, amount: 1 },
+                  { definitionId: definitionFor(state, secondTargetId).id, title: secondTitle, amount: 1 },
                 ]
-              : [{ title: firstTitle, amount: 2 }],
+              : [{ definitionId: definitionFor(state, firstTargetId).id, title: firstTitle, amount: 2 }],
           },
         });
       }

@@ -1083,7 +1083,7 @@ export function createTurnRunnerStartRuntimeResolvers(
           label: `${title} (${amount})`,
           publicLabel: "Virus-Counter",
           value: `card:${cardId}`,
-          metadata: { cardTitle: title, amount, optionKind: "card" },
+          metadata: { cardTitle: title, targetCardInstanceId: cardId, amount, optionKind: "card" },
         };
       });
 

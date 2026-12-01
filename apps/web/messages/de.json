@@ -1335,6 +1335,7 @@
       "price": "ICE-Rezkosten: {amount}",
       "automatic": "Verpflichtender Reservebeitrag: {amount}",
       "optional": "Wähle freiwillig Vorräte und Beträge. Der normale Creditpool bezahlt den Rest.",
+      "required": "Wähle mindestens {amount} {amount, plural, one {Credit} other {Credits}} aus Vorräten. Der normale Creditpool bezahlt den Rest.",
       "available": "bis zu {amount}",
       "remaining": "Normaler Creditpool: {amount} von {available}",
       "invalidAmount": "Prüfe die Beträge und die ICE-Rezkosten.",

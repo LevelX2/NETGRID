@@ -1276,7 +1276,9 @@ describe("localized action presentation", () => {
       metadata: {
         amount: 2,
         sourceTitle: "City Surveillance",
+        sourceDefinitionId: 313,
         targetTitle: "Laser Wire",
+        targetDefinitionId: 253,
         placements: [],
       },
     });
