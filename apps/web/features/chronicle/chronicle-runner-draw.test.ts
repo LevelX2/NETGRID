@@ -30,12 +30,12 @@ const messages = { de, en, fr };
 
 describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
   it.each([
-    ["de", `${count} ${count === 1 ? "Karte" : "Karten"} gezogen`],
-    ["en", `drew ${count} ${count === 1 ? "card" : "cards"}`],
-    ["fr", `${count} ${count === 1 ? "carte" : "cartes"} piochées`],
+    ["de", "1 Karte gezogen", "2 Karten gezogen"],
+    ["en", "drew 1 card", "drew 2 cards"],
+    ["fr", "1 carte piochées", "2 cartes piochées"],
   ] as const)(
-    "summarizes the entire City Surveillance draw sequence in %s",
-    (locale, drawText) => {
+    "reports completed draws at the play checkpoint and preserves the tax continuation in %s",
+    (locale, drawText, plannedDrawText) => {
       let state = toRunnerTurn(
         createGameAfterSetup({
           seed: `panzer-city-chronicle-${count}`,
@@ -75,7 +75,11 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
         (action) =>
           action.type === "play_event" && action.payload?.cardId === panzerId,
       );
-      const playId = state.eventLog.at(-1)!.eventId;
+      const playId = getPlayerView(state, "runner").publicEvents.find(
+        (event) =>
+          event.publicPayload.actionType === "play_event" &&
+          event.publicPayload.cardDefinitionId === PANZER_RUN_ID,
+      )!.eventId;
       let decisions = 0;
       while (state.pendingChoice) {
         expect(state.pendingChoice.presentationKey).toBe("runner_draw_tax");
@@ -102,22 +106,58 @@ describe.each([1, 2])("Panzer Run with %i cards left in the Stack", (count) => {
           throw error;
         },
       }) as unknown as ChronicleTranslate;
+      const sequenceIds = new Set(
+        state.eventLog.slice(replayStart).map((event) => event.eventId),
+      );
       for (const side of ["corp", "runner"] as const) {
         const { publicEvents } = getPlayerView(state, side);
-        const play = publicEvents.find((event) => event.eventId === playId)!;
+        const sequence = publicEvents.filter((event) =>
+          sequenceIds.has(event.eventId),
+        );
+        const play = sequence.find((event) => event.eventId === playId)!;
         expect(play.publicPayload.drawCardsAmount).toBe(count);
         expect(play.publicPayload.resolvedEffects).toContainEqual(
           expect.objectContaining({ kind: "draw_cards", amount: 1 }),
         );
-        play.publicPayload.aiReasonCode = "plan_first.engine_window";
-        const item = formatChronicleEvent(play, side, { translate });
+        const presentedPlay = {
+          ...play,
+          publicPayload: {
+            ...play.publicPayload,
+            aiReasonCode: "plan_first.engine_window",
+          },
+        };
+        const item = formatChronicleEvent(presentedPlay, side, { translate });
         expect(item.title).toContain(drawText);
+        expect(item.title).not.toContain(plannedDrawText);
         expect(item.title).toContain("Panzer Run");
         expect(
-          formatChronicleEffectItems(play, side, undefined, translate),
+          formatChronicleEffectItems(presentedPlay, side, undefined, translate),
         ).toEqual([]);
+
+        const taxEvents = sequence.filter(
+          (event) => event.publicPayload.drawTaxDecision === "pay",
+        );
+        expect(taxEvents).toHaveLength(count);
+        for (const event of taxEvents) {
+          expect(event.publicPayload.sourceDefinitionId).toBe(
+            CITY_SURVEILLANCE_ID,
+          );
+          expect(
+            formatChronicleEvent(event, side, { translate }).title,
+          ).toContain("City Surveillance");
+        }
+        const performedDraws = sequence.flatMap((event) =>
+          typeof event.publicPayload.drawnCount === "number"
+            ? [event.publicPayload.drawnCount]
+            : [],
+        );
+        expect(performedDraws).toHaveLength(count);
+        expect(performedDraws.every((amount) => amount === 1)).toBe(true);
+        expect(performedDraws.reduce((sum, amount) => sum + amount, 0)).toBe(
+          count,
+        );
         for (const cardId of drawnIds)
-          expect(JSON.stringify(play.publicPayload)).not.toContain(cardId);
+          expect(JSON.stringify(sequence)).not.toContain(cardId);
       }
     },
   );

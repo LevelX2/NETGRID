@@ -14,10 +14,12 @@ export type CardCapabilityActionTranslationCatalog = Readonly<
 >;
 
 const DE_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
+  731: "Lastregler: +4 Stärke für diese Begegnung",
   759: "Erhalte 2 Credits",
   760: "Erhalte 4 Credits und beginne einen Run",
   781: "Ungerezztes ICE exposen",
   782: "Bis zu zwei ICE beim Runstart exposen",
+  806: "Lastregler: alle Belastung eines örtlichen ICE entfernen",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -105,10 +107,12 @@ const EN_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
     "Vapor Ops: spend 1 advancement counter for 1 credit",
   666:
     "Vapor Ops: move an advancement counter",
+  731: "Load Regulator: +4 strength for this encounter",
   759: "Gain 2 credits",
   760: "Gain 4 credits and initiate a run",
   781: "Expose an unrezzed piece of ice",
   782: "Expose up to two ice at run start",
+  806: "Load Regulator: remove all strain from one local ice",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
@@ -199,10 +203,12 @@ const FR_CARD_CAPABILITY_ACTION_TRANSLATIONS = {
     "Vapor Ops : dépenser 1 pion Avancement pour 1 crédit",
   666:
     "Vapor Ops : déplacer un pion Avancement",
+  731: "Load Regulator : +4 de force pour cette rencontre",
   759: "Gagner 2 crédits",
   760: "Gagner 4 crédits et lancer un piratage",
   781: "Exposer une glace non activée",
   782: "Exposer jusqu’à deux glaces au début du piratage",
+  806: "Load Regulator : retirer tous les marqueurs de tension d’une glace locale",
 } as const satisfies CardCapabilityActionTranslationCatalog;
 
 export const CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS: Readonly<

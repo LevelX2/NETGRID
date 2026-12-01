@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Sicherheitszone",
         rulesText:
-          "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashing.",
+          "Andere auf diesem Datenfort installierte Nodes und Upgrades kosten den Runner beim Zugriff 3 Credits mehr zum Trashen.",
       },
     },
   },
