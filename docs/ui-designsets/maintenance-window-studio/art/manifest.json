@@ -115,7 +115,7 @@
       "brief": "Ein Runner richtet am bekannten, noch intakten Sicherheitshindernis ein einzelnes Programm-Modul im geöffneten Anschlussfach seines Cyberdecks aus. Ein kleiner warmer Kontaktbereich, Ersatzmodule und die lesbare entfernte ICE-Barriere zeigen vorbereitete Auswahl und sofortigen Einbau statt Suche, Rabatt oder bereits gewonnenem Angriff."
     },
     {
-      "id": "mw-r11-buffer-core-v1",
+      "id": "mw-r11-buffer-core-v2",
       "cardId": "card:mw-r11",
       "title": {
         "de": "Pufferkern",
@@ -123,10 +123,14 @@
       },
       "artifactHash": "fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443",
       "status": "draft",
-      "file": "mw-r11-buffer-core-v1.png",
-      "sha256": "40170c8019c7def1f1f48e8e98beb3d7c40f6d71edf21824c3879dbaec856e09",
-      "promptFile": "mw-r11-buffer-core-v1.prompt.txt",
-      "brief": "Eine kompakte am Runner-Gurt befestigte Einheit kombiniert ein kühles, festes Speichergitter mit einem begrenzten Satz kleiner warmer Pufferzellen. Ein einzelnes Anschlusskabel versorgt das bereits aufgebaute Cyberdeck. Persönliche Hardware für Speicherplatz und endliche Werkzeugnutzung, keine Programminstallation, Geldbörse oder automatische Auffüllung."
+      "file": "mw-r11-buffer-core-v2.png",
+      "sha256": "441e04d03ad30274a5efa43be02a4cc4bf10615533de064b1a9d1802dadd194a",
+      "promptFile": "mw-r11-buffer-core-v2.prompt.txt",
+      "brief": "Nahaufnahme eines tragbaren Pufferkerns mit großem türkisfarbenem Wabengitter und drei warmen Pufferzellen in einem gemeinsamen Gehäuse. Gurtösen und Kabel erklären die Verwendung; kein Körper, Gesicht oder konkurrierendes Cyberdeck.",
+      "framePlacement": {
+        "topInset": 76,
+        "fit": "xMidYMin slice"
+      }
     },
     {
       "id": "mw-r12-memory-bank-v1",
@@ -423,18 +427,22 @@
       "brief": "Ein ausziehbares Seitenfach am tragbaren Runnerdeck hält mehrere voneinander getrennte, noch unverbundene Datenkassetten bereit. Eine ruhige Auswahlhandlung zeigt aufbewahrte Optionen und zusätzlichen Vorratsraum, nicht MU, Ziehen, Credits oder kostenlose Installation. Vom leuchtenden Speicherbankraster und Pufferkern-Energievorrat klar abgegrenzt."
     },
     {
-      "id": "mw-r16-phantom-transmitter-v1",
+      "id": "mw-r16-phantom-transmitter-v3",
       "cardId": "card:mw-r16",
       "title": {
         "de": "Phantomsender",
         "en": "Phantom Transmitter"
       },
-      "artifactHash": "6c5abd24376e55b6cafbb3c454a79618f933fa60c7d4af79c115ce6b7dc2948a",
+      "artifactHash": "392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd",
       "status": "draft",
-      "file": "mw-r16-phantom-transmitter-v1.png",
-      "sha256": "c7a03c25b8766a3ef3daedb95dea721deb792efb08cc87dca3c46c578142bd82",
-      "promptFile": "mw-r16-phantom-transmitter-v1.prompt.txt",
-      "brief": "Ein kleiner physischer Wegwerfsender erzeugt einen einzigen blassen menschlichen Signaltrug im verzweigten Netzgang. Ein Suchfaden wendet sich der leeren Projektion zu; sein endgültiger Ausgang bleibt offen. Verbrauchte Sicherung und auslaufender Puls zeigen den verbrauchten Täuschungsversuch. Die neu gemeldete Vorrangfrage gegenüber Crash Space bleibt ausdrücklich offen; keine universelle Tracegarantie, Tagentfernung oder automatische ICE-Passage."
+      "file": "mw-r16-phantom-transmitter-v3.png",
+      "sha256": "86a4f29ae7820d893d515d76dc524715349c24ebfc785acf7549df508bf35899",
+      "promptFile": "mw-r16-phantom-transmitter-v3.prompt.txt",
+      "brief": "Ein kompakter Phantomsender mit markantem Antennenring, breitem Keramikkörper und geöffneter Sicherung prägt das Bild. Ein schmaler Signaltrug bleibt im Hintergrund. Keine Person; der Sender selbst ist das große, sofort erkennbare Hauptmotiv.",
+      "framePlacement": {
+        "topInset": 76,
+        "fit": "xMidYMin slice"
+      }
     },
     {
       "id": "mw-c14-layered-wall-v1",
@@ -465,7 +473,7 @@
       "brief": "Ein einziges zusammenhängendes segmentiertes Sicherheitswesen folgt mehreren offen sichtbaren Programmleitungen. Der klare Kopf bedroht einen angeschlossenen Datenbaustein, während der lange gepanzerte Körper den Zugang deckt. Eine eigenständige Sentry-Metapher für breite öffentliche Werkzeugauslagen, ohne verdeckte Programme zu zeigen oder ein bestimmtes Trashing als bereits aufgelöst auszugeben."
     },
     {
-      "id": "mw-c16-reserve-substation-v1",
+      "id": "mw-c16-reserve-substation-v2",
       "cardId": "card:mw-c16",
       "title": {
         "de": "Reservestation",
@@ -473,10 +481,14 @@
       },
       "artifactHash": "2239acbdaf2dc7d44232e47b2c9a2f6c68a0ce2ef5756779f8f7f205e50f8df2",
       "status": "draft",
-      "file": "mw-c16-reserve-substation-v1.png",
-      "sha256": "cc0f870742928fdb560dce6bc6b3562c80f78db6a36b6c30965affcd5c36af59",
-      "promptFile": "mw-c16-reserve-substation-v1.prompt.txt",
-      "brief": "Eine kleine lokale Versorgungsstation hält einzelne versiegelte Energiekartuschen in endlichen Steckplätzen bereit. Eine Fachkraft koppelt eine davon gezielt an einen zuvor dunklen Verteidigungsemitter. Die Nahszene zeigt zweckgebundene Rezversorgung statt Anlaufreserves großem Infrastrukturvorrat oder freiem Einkommen; sie verneint keinen späteren regelkonformen erneuten Rez."
+      "file": "mw-c16-reserve-substation-v2.png",
+      "sha256": "176b10f96404536278042e832e185a0898950d36fe26e62810b17680bd5836dd",
+      "promptFile": "mw-c16-reserve-substation-v2.prompt.txt",
+      "brief": "Eine kompakte Reservestation mit halbkreisförmigem Magazin, endlichen Energiekartuschen und großem Versorgungsanschluss bildet ein zusammenhängendes Gerät. Leere Sockel zeigen verbrauchten Vorrat. Keine Bedienperson; klare Abgrenzung von Anlaufreserves flachem Reservefachbestand.",
+      "framePlacement": {
+        "topInset": 76,
+        "fit": "xMidYMin slice"
+      }
     },
     {
       "id": "mw-r07-faultline-v1",
@@ -504,7 +516,11 @@
       "file": "mw-r08-arc-lamp-v1.png",
       "sha256": "dcef3cf96d2eadbea8b33fa7c747a05deeb789379a0341a2b1e00d5b31e9ba17",
       "promptFile": "mw-r08-arc-lamp-v1.prompt.txt",
-      "brief": "Ein virtuelles Lichtbogenprogramm fächert sein Suchlicht über zwei getrennte, weiterhin dunkle Verteidigungsformen im Nebel. Die Beleuchtung macht Formen sichtbar, ohne sie zu rezzen, zu brechen oder zu passieren. Eine geöffnete ruhige Antriebskupplung am Lampenkörper deutet die begrenzte Leistungsspitze mit Ausfall an; jenseits des Lichtkegels bleibt Unbekanntes."
+      "brief": "Die vorhandene virtuelle Lichtbogenlampe wird unterhalb der Titelzeile platziert. Ihr charakteristischer Reflektor und Lampenkörper bleiben im aktuellen Programmfenster sichtbar. Die originale Illustration und ihr Suchlicht werden weiterverwendet; keine Person.",
+      "framePlacement": {
+        "topInset": 76,
+        "fit": "xMidYMin slice"
+      }
     },
     {
       "id": "mw-r09-tool-index-v1",
@@ -553,7 +569,7 @@
       }
     },
     {
-      "id": "mw-c19-records-vault-v1",
+      "id": "mw-c19-records-vault-v2",
       "cardId": "card:mw-c19",
       "title": {
         "de": "Aktentresor",
@@ -561,10 +577,14 @@
       },
       "artifactHash": "5504f227667e1eabbc30240ff7dde4c35f9ff52d43fc6f53f5cb984d01cee9e6",
       "status": "draft",
-      "file": "mw-c19-records-vault-v1.png",
-      "sha256": "1db1ba0e870982b434f4d3b38436b5161ed971aa56467eb3ac2ebe326bcc361b",
-      "promptFile": "mw-c19-records-vault-v1.prompt.txt",
-      "brief": "Eine Aktenkraft senkt zwei versiegelte Datenkassetten mit verdeckten Inhalten in die unterste Ebene eines tiefen Förderarchivs. Ein getrennter Rückgabeschub zeigt Kartenumlauf, ohne Inhalte oder garantiert neuen Ersatz preiszugeben. Die Bearbeitungsstation dimmt nach dem Eingriff, der normale Korridor bleibt offen: Handumschichtung statt Zugriffssperre."
+      "file": "mw-c19-records-vault-v2.png",
+      "sha256": "e6098048e29dc0963ef9f0603070af80ae1b01dedf96ad4410d4b031d9dca6a1",
+      "promptFile": "mw-c19-records-vault-v2.prompt.txt",
+      "brief": "Ein einzelner gepanzerter Aktentresor mit diagonaler Kupferverriegelung, quadratischem Schloss und getrennten Kassetteneinschüben steht groß im Vordergrund. Kassetten bleiben geschlossen und unbeschriftet. Keine Aktenkraft oder tiefe Archivszene.",
+      "framePlacement": {
+        "topInset": 76,
+        "fit": "xMidYMin slice"
+      }
     },
     {
       "id": "mw-c20-cold-storage-v1",
@@ -889,20 +909,6 @@
       "brief": "Ein Kontakt reicht einem unmittelbar aufbrechenden Runner eine unbeschriftete Creditkapsel; der Runner greift sein Deck und steht vor der offenen Tür zur Infrastruktur."
     },
     {
-      "id": "mw-r16-phantom-transmitter-reuse-v2",
-      "cardId": "card:mw-r16",
-      "title": {
-        "de": "Phantomsender",
-        "en": "Phantom Transmitter"
-      },
-      "artifactHash": "392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd",
-      "status": "draft",
-      "file": "mw-r16-phantom-transmitter-v1.png",
-      "sha256": "c7a03c25b8766a3ef3daedb95dea721deb792efb08cc87dca3c46c578142bd82",
-      "promptFile": "mw-r16-phantom-transmitter-v1.prompt.txt",
-      "brief": "Ein kleiner physischer Wegwerfsender erzeugt einen einzelnen blassen Signaltrug in einem verzweigten Netzgang. Der Suchfaden richtet sich auf das Phantom, der echte Runner bleibt auf einem anderen Weg. Gelöste Sicherung und auslaufender Puls zeigen den verbrauchten Eingriff in genau eine Verfolgung, keine Unsichtbarkeit oder fortdauernden Schutz."
-    },
-    {
       "id": "mw-c22-security-zone-v1",
       "cardId": "card:mw-c22",
       "title": {
@@ -1015,7 +1021,7 @@
       "brief": "Ein intakter elektromechanischer Lastregler mit Kupferspule und eingerastetem Hebel leitet einen konzentrierten bernsteinfarbenen Leistungsschub über eine einzelne Leitung in den Emitter eines aktiven blauen ICE-Abwehrgitters. Hitzeverfärbung und feine Ermüdungsspuren am keramischen Emitterkragen zeigen Belastung am konkreten Verteidiger; die Steueranlage bleibt vollständig und wiederverwendbar. Ein Einstellrad deutet späteres Wiedereinregeln an. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, abgenutzte Keramik und Kupfer führen die eigene Bildsprache fort. Neue Originalillustration für Lastregler / Load Regulator, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
     },
     {
-      "id": "mw-c23-switchyard-v1",
+      "id": "mw-c23-switchyard-v2",
       "cardId": "card:mw-c23",
       "title": {
         "de": "Stellwerk",
@@ -1023,10 +1029,14 @@
       },
       "artifactHash": "0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967",
       "status": "draft",
-      "file": "mw-c23-switchyard-v1.png",
-      "sha256": "a829b269f56c6153448017bb221adec34542d6d7c40964e821e9076a8e1bd12e",
-      "promptFile": "mw-c23-switchyard-v1.prompt.txt",
-      "brief": "Für die freigegebene Runbeginn-Fassung wiederverwendete Illustration: Eine schwere Konzern-Schaltanlage verlegt einen einzelnen Verteidigungsemitter vom dunklen, offenen Spenderanschluss vor einen anderen Zugang. Die zusammenhängende Schiene und Hauptleitung zeigen die räumliche Umverteilung; es entsteht keine zweite Kopie der Verteidigung. Das Motiv bleibt für die äußerste Zielposition passend und zeigt keinen zwingenden Ausfall der Schaltanlage. Beim späteren Beschnitt beide Portale und die zentrale Schaltanlage erhalten."
+      "file": "mw-c23-switchyard-v2.png",
+      "sha256": "6168f8c0cc01cec1847a0a761945efb35afe66ddde0660f37027884d67aac035",
+      "promptFile": "mw-c23-switchyard-v2.prompt.txt",
+      "brief": "Ein großer Kreuzschlitten mit Kupferschienen, sichtbarem Antrieb und genau einem getragenen Verteidigungsemitter bildet das Stellwerk. Leerer Nebenanschluss und kurze Schienenabgänge zeigen die räumliche Verlagerung. Keine zweite Verteidigungskopie, Hallenübersicht oder Personen.",
+      "framePlacement": {
+        "topInset": 76,
+        "fit": "xMidYMin slice"
+      }
     },
     {
       "id": "mw-c24-calibration-station-v1",

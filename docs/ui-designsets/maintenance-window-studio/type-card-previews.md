@@ -202,3 +202,21 @@ charakteristische Kupferbügel bleibt vollständig sichtbar; der untere Sockel
 darf angeschnitten sein. Beide normalen Sprachfassungen wurden mit dem
 vollständigen aktuellen CardSpec-Text gerendert und visuell geprüft. Der
 bestehende kompakte Textsatz bleibt bei 24 Pixeln (DE) und 25 Pixeln (EN).
+
+## Geräteporträts und Figurenvariation
+
+Der Nutzerauftrag vom 02.12.2026 überarbeitet sechs gegenständliche Motive.
+Phantomsender, Pufferkern, Aktentresor, Reservestation und Stellwerk besitzen
+neue eigene Geräteporträts ohne Personen. Antennenring, Wabengitter mit
+Pufferzellen, diagonale Tresorverriegelung, Kartuschenkarussell und
+Kreuzschlitten unterscheiden die Gegenstände auch in kleiner Darstellung.
+Die Lichtbogenlampe verwendet die bestehende Originalillustration weiter;
+der Lampenkörper liegt nun sichtbar unterhalb der Titelzeile.
+
+Alle sechs Bildquellen führen `topInset: 76` und `fit: xMidYMin slice`.
+Die fünf neuen 1536 × 1024-Pixel-Illustrationen passen damit fast vollständig
+in das normale sichtbare Bildfenster. Der reguläre Renderer bestimmt den
+nötigen Regelraum aus dem aktuellen DE-/EN-CardSpec-Text; beide vollständigen
+Sprachfassungen wurden gesichtet. Die Figurenvariation folgt den
+[globalen Bildvorgaben](../../set-design/knowledge/set-design-defaults.md#namen-und-gestaltung)
+und dem [Setbrief](../../set-design/sets/maintenance-window/brief.md#namen-und-bildsprache).
