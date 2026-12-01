@@ -806,4 +806,5 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [685, "rd_run_with_private_top_reorder"],
   [686, "derez_fully_broken_passed_ice"],
   [687, "successful_run_passed_ice_add_corp_virus"],
+  [624, "remove_local_ice_strain"],
 ];

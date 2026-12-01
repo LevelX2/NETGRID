@@ -39,11 +39,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-function native(seed: string, runnerCredits = 4) {
+function native(seed: string, runnerCredits = 4, sourceDefinitionId = 672) {
   const corpDeck = {
     ...ONR_V1_1_2K_CORP_DECK,
     cards: [
-      { id: 624, quantity: 1 },
+      { id: sourceDefinitionId, quantity: 1 },
       { id: 622, quantity: 1 },
       ...ONR_V1_1_2K_CORP_DECK.cards,
     ],
@@ -59,7 +59,7 @@ function native(seed: string, runnerCredits = 4) {
   state = apply(state, "corp", (a) => a.type === "mandatory_draw");
   state.corp.credits = 30;
   state.runner.credits = runnerCredits;
-  const source = moveCorpCardToHq(state, 624),
+  const source = moveCorpCardToHq(state, sourceDefinitionId),
     ice = putCorpIceOnServer(state, "hq", 622),
     breaker = installRunnerProgramForTest(state, 248);
   const initial = structuredClone(state);
@@ -114,7 +114,7 @@ function quote(
     .flatMap((s) => s.ice)
     .flatMap((c) => c.currentEncounterDefenseQuotes ?? [])
     .find((q) => q.actionId === action.actionId);
-  if (q?.kind !== "ice_strength")
+  if (q?.kind !== "ice_strength" && q?.kind !== "ice_strength_protection")
     throw new Error("Native current encounter strength quote missing");
   return q;
 }
@@ -151,117 +151,64 @@ function decisionPath(input: AiDecisionInput) {
   return input.legalActions.find((a) => a.actionId === d.actionId)!;
 }
 
-it("chooses and executes the exact native paid strength action through Defense and changes actual break legality", () => {
-  const f = native("c21-ai-exact-paid-use"),
-    beforeProjection = hashState(f.state),
-    input = f.input(f.state),
+it("keeps the delayed reusable card explicitly unmodeled, with correct costs and Defense-owned pass", () => {
+  const f = native("c21-approved-quote-boundary", 4, 624);
+  const original = hashState(f.state);
+  const input = f.input(f.state),
     offered = ability(input, f.source),
     q = quote(input, offered);
-  expect(hashState(f.state)).toBe(beforeProjection);
-  expect(
-    JSON.stringify(buildMatchPlayerOffer(getPlayerView(f.state, "corp"))),
-  ).not.toContain("currentEncounterDefenseQuotes");
+  expect(hashState(f.state)).toBe(original);
   expect(q).toMatchObject({
-    complete: true,
+    complete: false,
+    reason: "source_cost_or_lifecycle_projection_required",
     sourceCardInstanceId: f.source,
     targetIceInstanceId: f.ice,
-    sourceServerId: "hq",
-    targetServerId: "hq",
-    runId: f.state.run!.runId,
     stateVersion: f.state.stateVersion,
-    creditCost: 1,
-    sourceTrashed: true,
-    expires: "encounter_end",
-    before: { effectiveStrength: 3 },
-    after: { effectiveStrength: 5 },
-    beforeExchange: {
-      runnerBreak: { requiredCredits: 3, canPayFromCurrentCredits: true },
-    },
-    afterExchange: {
-      runnerBreak: { requiredCredits: 5, canPayFromCurrentCredits: false },
-    },
-  });
-  const chosen = decisionPath(input);
-  expect(chosen.actionId).toBe(offered.actionId);
-  let state = applied(f.state, chosen);
-  expect(state.corp.credits).toBe(f.state.corp.credits - 1);
-  expect(state.corp.archives).toContain(f.source);
-  const actualIce = getPlayerView(state, "corp")
-    .servers.flatMap((s) => s.ice)
-    .find((c) => c.instanceId === f.ice)!;
-  if (!q.complete) throw new Error("Native complete quote required");
-  expect(actualIce.effectiveRunQuote).toEqual(q.after);
-  let control = f.state;
-  for (let n = 0; n < 3; n++) {
-    control = apply(control, "corp", (a) => a.type === "continue_run");
-    control = apply(
-      control,
-      "runner",
-      (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
-    );
-    state = apply(
-      state,
-      "runner",
-      (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
-    );
-  }
-  control = apply(control, "corp", (a) => a.type === "continue_run");
-  expect(
-    getLegalActions(control, "runner").some(
-      (a) => a.type === "break_subroutine" && a.payload?.iceId === f.ice,
-    ),
-  ).toBe(true);
-  expect(
-    getLegalActions(state, "runner").some(
-      (a) => a.type === "break_subroutine" && a.payload?.iceId === f.ice,
-    ),
-  ).toBe(false);
-  state = apply(state, "runner", (a) => a.type === "continue_run");
-  expect(state.run).toBeUndefined();
-  expect(
-    JSON.stringify(state.eventLog.map((event) => event.publicPayload)),
-  ).not.toContain("currentEncounterDefenseQuotes");
-  replay(f.initial, state);
-  replay(f.initial, control);
-});
-
-it("passes the real encounter window instead of sacrificing the source after the ETR was already broken", () => {
-  const f = native("c21-ai-broken-etr", 20);
-  let state = f.state;
-  for (let n = 0; n < 3; n++) {
-    state = apply(state, "corp", (a) => a.type === "continue_run");
-    state = apply(
-      state,
-      "runner",
-      (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
-    );
-  }
-  state = apply(state, "corp", (a) => a.type === "continue_run");
-  state = apply(
-    state,
-    "runner",
-    (a) => a.type === "break_subroutine" && a.payload?.iceId === f.ice,
-  );
-  const input = f.input(state),
-    offered = ability(input, f.source);
-  expect(quote(input, offered)).toMatchObject({
-    complete: true,
-    remainingEndTheRunCount: 0,
-    beforeExchange: null,
-    afterExchange: null,
+    actionId: offered.actionId,
+    creditCost: 0,
+    sourceTrashed: false,
   });
   expect(assessCorpPaidEncounterDefense(input, offered)).toMatchObject({
     productive: false,
   });
-  const chosen = decisionPath(input);
-  expect(chosen.type).toBe("continue_run");
-  const after = applied(state, chosen);
-  expect(after.corp.credits).toBe(state.corp.credits);
-  expect(after.corp.servers.find((s) => s.id === "hq")!.root).toContain(
-    f.source,
-  );
+  expect(
+    quote(
+      buildAiDecisionInputDto({ ...input, playerView: input.playerView }),
+      offered,
+    ),
+  ).toEqual(q);
+  const selected = decisionPath(input);
+  expect(selected.type).toBe("continue_run");
+  const after = applied(f.state, selected);
+  expect(after.corp.credits).toBe(f.state.corp.credits);
+  expect(after.run?.runEndIceCounters).toBeUndefined();
+  expect(after.corp.archives).not.toContain(f.source);
+  expect(
+    JSON.stringify(buildMatchPlayerOffer(getPlayerView(f.state, "corp"))),
+  ).not.toContain("currentEncounterDefenseQuotes");
+  expect(
+    getPlayerView(f.state, "runner")
+      .servers.flatMap((server) => server.ice)
+      .every((card) => card.currentEncounterDefenseQuotes === undefined),
+  ).toBe(true);
   replay(f.initial, after);
 });
+
+it.each(["actionId", "stateVersion", "sourceTrashed"] as const)(
+  "rejects an incorrect %s even on an incomplete reusable-source quote",
+  (field) => {
+    const f = native("c21-incomplete-drift-" + field, 4, 624);
+    const input = f.input(f.state),
+      offered = ability(input, f.source),
+      q = quote(input, offered);
+    if (field === "actionId") q.actionId += "changed";
+    if (field === "stateVersion") q.stateVersion++;
+    if (field === "sourceTrashed") q.sourceTrashed = true;
+    expect(() => assessCorpPaidEncounterDefense(input, offered)).toThrow(
+      "engine_quote_contract_failed",
+    );
+  },
+);
 
 it("does not pay when the visible break was already unaffordable", () => {
   const f = native("c21-ai-already-denied", 2),
@@ -439,7 +386,7 @@ it.each(["top_level", "nested_effect"])(
       "cardImplementationForDefinitionId",
     ).mockImplementation((id) => {
       const value = lookup(id);
-      if (id !== 624 || !value) return value;
+      if (id !== 672 || !value) return value;
       return kind === "top_level"
         ? Object.assign({}, value, { unknownFutureMechanism: true })
         : {
@@ -477,13 +424,22 @@ it("derives finite encounter semantics from the generic effect without claiming 
         expect.objectContaining({
           kind: "global_modifier",
           timing: "during_ice_encounter",
-          amount: 2,
+          amount: 4,
           finite: true,
         }),
       ]),
     }),
   );
-  expect(hint.functionSignals).toContain("risk.self_trash");
+  expect(hint.functionSignals).not.toContain("risk.self_trash");
+  expect(hint.actionCapabilitySemantics).toContainEqual(
+    expect.objectContaining({ capabilityKey: "remove_local_ice_strain" }),
+  );
+  expect(hint.effects).toContainEqual(
+    expect.objectContaining({
+      kind: "persistent_counter_effect",
+      amountKind: "dynamic",
+    }),
+  );
 });
 
 it("accepts permuted before-fact keys without changing values, ownership or the applied action", () => {
@@ -501,9 +457,9 @@ it("accepts permuted before-fact keys without changing values, ownership or the 
   };
   expect(JSON.stringify(q.before)).not.toBe(original);
   expect(assessCorpPaidEncounterDefense(input, action)).toMatchObject({
-    productive: true,
+    productive: false,
   });
   const selected = decisionPath(input);
-  expect(selected.actionId).toBe(action.actionId);
+  expect(selected.type).toBe("continue_run");
   replay(f.initial, applied(f.state, selected));
 });

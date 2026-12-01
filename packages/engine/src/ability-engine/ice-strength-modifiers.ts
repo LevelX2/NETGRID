@@ -30,6 +30,10 @@ import {
   runnerIceStrengthReductionsIgnored,
 } from "./encounter-ice-strength";
 import { CARD_DEFINITIONS_BY_ID } from "../card-definitions";
+import {
+  applyDeclaredIceCounterMinimum,
+  installedIceCounterStrength,
+} from "./installed-ice-counters";
 
 /**
  * Marginal encounter quote for an additional passive Runner installation.
@@ -96,8 +100,14 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
     ...ice,
     effectiveRunQuote: {
       ...quote,
-      effectiveStrength: quote.effectiveStrength - reduction(false),
-      encounterStrength: quote.encounterStrength! - reduction(true),
+      effectiveStrength: applyDeclaredIceCounterMinimum(
+        ice.counters,
+        quote.effectiveStrength - reduction(false),
+      ),
+      encounterStrength: applyDeclaredIceCounterMinimum(
+        ice.counters,
+        quote.encounterStrength! - reduction(true),
+      ),
     },
   };
 }
@@ -206,10 +216,12 @@ export function iceStrengthModifierBonusFor(
   encounteredIceId = state.run?.encounteredIceId,
 ): number {
   const iceInstance = cardInstanceFor(state, iceId);
-  if (!iceInstance.rezzed) return 0;
+  if (!iceInstance.rezzed) return installedIceCounterStrength(state, iceId);
   const iceDefinition = cardDefinitionForInstance(state, iceId);
   if (iceDefinition.type !== "ice") return 0;
-  let bonus = encounterIceStrengthBonusFor(state, iceId);
+  let bonus =
+    encounterIceStrengthBonusFor(state, iceId) +
+    installedIceCounterStrength(state, iceId);
   if (
     encounteredIceId === iceId &&
     state.run?.encounterIceStrengthDelta !== undefined

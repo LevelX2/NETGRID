@@ -8,41 +8,37 @@ import { projectEngineCard, projectPublicCard } from "../projections";
 import { projectCardSpecImplementation } from "./card-spec-engine-projections";
 import { cardSpec } from "../specs/maintenance-window/mw_c21_pressure-valve.card-spec";
 
-function copySpec(): typeof cardSpec {
-  return JSON.parse(JSON.stringify(cardSpec)) as typeof cardSpec;
-}
+const reference =
+  "studio:card:mw-c21:ae65a6bab022c109db7bea809f2388e18f20b7af0bbb5ca41f90d7a30111e6d8";
+const copy = () => JSON.parse(JSON.stringify(cardSpec)) as typeof cardSpec;
 
-describe("Pressure Valve: canonical active CardSpec", () => {
-  it("keeps the canonical bilingual text, unique header and normal set printing", () => {
+describe("Load Regulator: canonical active CardSpec", () => {
+  it("keeps the approved bilingual card, identity, nonunique header and printing", () => {
     const spec = finalizeCardSpec(cardSpec);
     const fingerprints = cardSectionFingerprints(spec);
     const view = projectPublicCard(spec, fingerprints);
-    expect(view.title).toBe("Pressure Valve");
-    expect(view.rulesText).toBe(
-      "1 credit, trash Pressure Valve: The ice on this data fort that the Runner is currently encountering gets +2 strength until the end of this encounter.",
+    expect(spec.identity.cardDefinitionId).toBe(624);
+    expect(view.title).toBe("Load Regulator");
+    expect(view.localizations?.de?.title).toBe("Lastregler");
+    expect(view.rulesText).toContain("After this run ends");
+    expect(view.localizations?.de?.rulesText).toContain(
+      "Nach dem Ende dieses Runs",
     );
-    expect(view.localizations?.de).toMatchObject({
-      title: "Überdruckventil",
-      rulesText:
-        "1 Credit, trashe Überdruckventil: Das ICE auf diesem Datenfort, dem der Runner gerade begegnet, erhält bis zum Ende dieser Begegnung +2 Stärke.",
-    });
     expect(view.numeric).toMatchObject({
-      rezCost: 1,
-      trashCost: 2,
+      rezCost: 2,
+      trashCost: 3,
       installCost: null,
     });
     expect(view.subtypes).toEqual([]);
-    expect(view.printings.map((printing) => printing.setId)).toEqual([
-      "maintenance-window",
-    ]);
-    expect(spec.engine.unique).toEqual({
-      kind: "unique_by_title",
-      controller: "corp",
+    expect(spec.engine.unique).toBeUndefined();
+    expect(spec.printings[0]).toMatchObject({
+      printingId: "maintenance_window_pilot_004_pressure-valve",
+      setId: "maintenance-window",
+      rarity: "common",
     });
     expect(spec.rules.references).toContainEqual({
       source: "project_ruling",
-      reference:
-        "studio:card:mw-c21:870187aabd19bdef1cdec9eb6856fd756c646982622a1e7a6f7d6fbbf541f851",
+      reference,
     });
     const implementation = projectCardSpecImplementation(
       projectEngineCard(spec, fingerprints),
@@ -50,16 +46,30 @@ describe("Pressure Valve: canonical active CardSpec", () => {
     );
     expect(implementation.abilities?.[0]).toMatchObject({
       timing: "corp_encounter",
-      costs: [
-        { kind: "credit", amount: 1 },
-        { kind: "trash_source", amount: 1 },
-      ],
+      costs: [],
+      limit: { kind: "once_per_run_per_source", scope: "source" },
       effects: [
         {
           kind: "add_current_encounter_ice_strength",
-          target: "encountered_ice_on_source_fort",
-          amount: 2,
-          expires: "encounter_end",
+          amount: 4,
+          runEndCounter: {
+            counterType: "strain",
+            amount: 1,
+            counterEffect: { kind: "ice_strength", amountPerCounter: -1 },
+          },
+        },
+      ],
+    });
+    expect(implementation.abilities?.[1]).toMatchObject({
+      timing: "corp_main",
+      costs: [
+        { kind: "action", amount: 1 },
+        { kind: "credit", amount: 1 },
+      ],
+      effects: [
+        {
+          kind: "remove_all_counters_from_own_same_fort_ice",
+          counterType: "strain",
           visibility: "public",
         },
       ],
@@ -67,28 +77,41 @@ describe("Pressure Valve: canonical active CardSpec", () => {
     expect(Object.isFrozen(implementation.abilities?.[0]?.effects)).toBe(true);
   });
 
-  it("rejects another lifetime, target, variable amount, unknown field or suspended composition", () => {
+  it("rejects invalid bonus lifetime, aftermath, composition and repair timing", () => {
     for (const change of [
       { expires: "turn_end" },
       { target: "chosen_installed_ice" },
       { amount: 0 },
       { amount: -2 },
-      { amount: { kind: "derived" } },
       { futureTarget: true },
     ]) {
-      const spec = copySpec();
+      const spec = copy();
       Object.assign(spec.engine.abilities[0]!.effects[0]!, change);
       expect(() => assertCardSpecContract(spec)).toThrow();
     }
-    const wrongWindow = copySpec();
-    Object.assign(wrongWindow.engine.abilities[0]!, { timing: "corp_main" });
-    expect(() => assertCardSpecContract(wrongWindow)).toThrow();
-    const compound = copySpec();
-    compound.engine.abilities[0]!.effects.push({
-      ...compound.engine.abilities[0]!.effects[0]!,
+    for (const change of [
+      { amount: 0 },
+      { counterType: "virus" },
+      { counterEffect: { kind: "ice_strength", amountPerCounter: 1 } },
+      { unknown: true },
+    ]) {
+      const spec = copy();
+      const effect = spec.engine.abilities[0]!.effects[0]!;
+      if (effect.kind !== "add_current_encounter_ice_strength")
+        throw Error("missing strength effect");
+      Object.assign(effect.runEndCounter, change);
+      expect(() => assertCardSpecContract(spec)).toThrow();
+    }
+    const compound = copy();
+    const compoundAbility = compound.engine.abilities[0]!;
+    Object.assign(compoundAbility, {
+      effects: [...compoundAbility.effects, compoundAbility.effects[0]!],
     });
     expect(() => assertCardSpecContract(compound)).toThrow(
       "one immediate activated corp_encounter effect",
     );
+    const wrongRepair = copy();
+    Object.assign(wrongRepair.engine.abilities[1]!, { timing: "corp_paid" });
+    expect(() => assertCardSpecContract(wrongRepair)).toThrow();
   });
 });

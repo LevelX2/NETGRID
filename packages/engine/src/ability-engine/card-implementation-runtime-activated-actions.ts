@@ -41,6 +41,10 @@ import {
 } from "./card-capability-binding";
 import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
 import {
+  sameFortIceCounterRemovalEffect,
+  sameFortIceCounterTargets,
+} from "./installed-ice-counters";
+import {
   bindPrepaidRunQuote,
   currentPrepaidRunRoutes,
 } from "./prepaid-run-profile";
@@ -172,6 +176,27 @@ export function pushActivatedCardImplementationActionsForTiming(
       )
     )
       continue;
+    const counterRemoval = sameFortIceCounterRemovalEffect(ability);
+    if (counterRemoval) {
+      for (const targetCardId of sameFortIceCounterTargets(
+        state,
+        sourceCardId,
+        counterRemoval.counterType,
+      )) {
+        actions.push(
+          createBoundAction(
+            ability.label ??
+              `${definition.title}: örtliche ICE-Marker entfernen`,
+            {
+              ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+              targetCardId,
+              targetDefinitionId: deps.definitionFor(state, targetCardId).id,
+            },
+          ),
+        );
+      }
+      continue;
+    }
     const repairEffect = maintenanceRepairEffect(ability);
     if (repairEffect) {
       for (const selection of maintenanceRepairSelections(

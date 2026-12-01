@@ -25,8 +25,6 @@ import { metaTenStandardDecks } from "../../evaluation/meta-ten-standard-decks.t
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
-import * as implementations from "../../../../engine/src/card-implementations/registry";
-import { buildAiDecisionInputDto } from "../../input-dto";
 import { validateEncounterStrengthPreparationQuote } from "./encounter-strength-preparation-quote";
 
 afterEach(() => {
@@ -210,345 +208,73 @@ function offered(f: ReturnType<typeof native>, state = f.state) {
   };
 }
 
-it("proactively installs the exact support for a terminal visible break threat through Defense", () => {
-  const f = native("c21-preparation-install"),
-    before = hashState(f.state);
-  const install = f
-    .input(f.state)
-    .legalActions.find(
-      (a) =>
-        a.type === "install_card" &&
-        a.source === f.source &&
-        a.payload?.serverId === "r1",
-    )!;
-  expect(
-    JSON.parse(
-      String(install.payload?.corpEncounterStrengthPreparationQuoteJson),
-    ),
-  ).toMatchObject({
-    complete: true,
-    condition: "same_board_and_visible_runner_budget",
+it("keeps install and approach preparation incomplete for reusable support with delayed ICE strain", () => {
+  const f = native("c21-reusable-preparation");
+  const original = hashState(f.state);
+  const install = offered(f);
+  expect(install.quote).toMatchObject({
+    complete: false,
+    reason: "source_cost_or_lifecycle_projection_required",
     context: "install",
-    actionId: install.actionId,
+    actionId: install.action.actionId,
     stateVersion: f.state.stateVersion,
-    runId: null,
     sourceCardInstanceId: f.source,
-    sourceServerId: null,
-    targetServerId: "r1",
-    targetIceInstanceId: f.ice,
-    iceOrder: [f.ice],
-    actionCredits: 0,
-    actionClicks: 1,
-    rezCredits: 1,
-    activationCredits: 1,
-    corpCreditsAfterPreparationAndUse: 4,
-    beforeExchange: { runnerBreak: { canPayFromCurrentCredits: true } },
-    afterExchange: { runnerBreak: { canPayFromCurrentCredits: false } },
+    sourceDefinitionId: 624,
+    sourceTrashed: false,
   });
-  const { action, plan } = chosen(f, f.state);
-  expect(hashState(f.state)).toBe(before);
-  expect(plan.moduleId).toBe("corp.defend_servers");
-  expect(action).toMatchObject({
-    type: "install_card",
-    source: f.source,
-    payload: { serverId: "r1", placement: "root" },
-  });
-  const state = execute(f.state, action);
-  expect(state.corp.clicks).toBe(f.state.corp.clicks - 1);
-  expect(state.corp.credits).toBe(f.state.corp.credits);
-  expect(
-    state.eventLog.map((e) => JSON.stringify(e.publicPayload)).join(""),
-  ).not.toContain("corpEncounterStrengthPreparationQuoteJson");
-  expect(offered(f, state).quote).toMatchObject({
+  expect(hashState(f.state)).toBe(original);
+  const state = approach(f);
+  const rez = offered(f, state);
+  expect(rez.action.costs).toEqual([{ credits: 2 }]);
+  expect(rez.quote).toMatchObject({
     complete: false,
-    reason: "not_bound_install_or_current_approach",
-  });
-  replay(f.initial, state);
-});
-
-it("pays the actual approach rez then the separately requoted encounter ability and changes legal breaking", () => {
-  const f = native("c21-preparation-rez"),
-    start = approach(f);
-  const { action, plan } = chosen(f, start);
-  expect(plan.moduleId).toBe("corp.defend_servers");
-  expect(action).toMatchObject({ type: "rez_card", source: f.source });
-  expect(offered(f, start).quote).toMatchObject({
-    complete: true,
+    reason: "source_cost_or_lifecycle_projection_required",
     context: "rez",
-    actionId: action.actionId,
-    runId: start.run!.runId,
-    stateVersion: start.stateVersion,
-    sourceServerId: "r1",
-    actionCredits: 1,
-    actionClicks: 0,
-    rezCredits: 1,
-    activationCredits: 1,
-    corpCreditsAfterPreparationAndUse: 4,
+    sourceTrashed: false,
+    runId: state.run!.runId,
   });
-  let state = execute(start, action);
-  expect(state.corp.credits).toBe(start.corp.credits - 1);
-  expect(state.timingPoint).toBe("run.encounter_ice");
-  const controlStart = structuredClone(state);
-  const paid = chosen(f, state);
-  expect(paid.plan.moduleId).toBe("corp.defend_servers");
-  expect(paid.action).toMatchObject({
-    type: "activated_card_ability",
-    source: f.source,
-  });
-  state = execute(state, paid.action);
-  expect(state.corp.credits).toBe(start.corp.credits - 2);
-  expect(state.corp.archives).toContain(f.source);
+  const selected = chosen(f, state);
+  expect(selected.plan.moduleId).toBe("corp.defend_servers");
+  expect(selected.action.type).toBe("decline_rez");
+  const after = execute(state, selected.action);
+  expect(after.corp.credits).toBe(state.corp.credits);
+  expect(after.cardInstances[f.source]!.rezzed).toBe(false);
   expect(
-    f.input(state).playerView.servers.find((s) => s.id === "r1")!.ice[0]!
-      .strength,
-  ).toBe(4);
-  let control = controlStart;
-  for (let n = 0; n < 3; n++) {
-    control = apply(control, "corp", (a) => a.type === "continue_run");
-    control = apply(
-      control,
-      "runner",
-      (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
-    );
-    state = apply(
-      state,
-      "runner",
-      (a) => a.type === "pump_breaker" && a.payload?.breakerId === f.breaker,
-    );
-  }
-  control = apply(control, "corp", (a) => a.type === "continue_run");
-  expect(
-    getLegalActions(control, "runner").some(
-      (a) => a.type === "break_subroutine" && a.payload?.iceId === f.ice,
-    ),
-  ).toBe(true);
-  expect(
-    getLegalActions(state, "runner").some(
-      (a) => a.type === "break_subroutine" && a.payload?.iceId === f.ice,
-    ),
-  ).toBe(false);
-  replay(f.initial, control);
-  replay(f.initial, state);
-});
-
-it("preserves the existing competing terminal central-defense draw", () => {
-  const f = native("c21-preparation-central-first", 3, false),
-    d = chosen(f, f.state);
-  expect(d.plan.moduleId).toBe("corp.defend_servers");
-  expect(d.action.type).toBe("draw_card");
-});
-
-it("does not install or rez when the same visible breaker can afford both strengths", () => {
-  const f = native("c21-preparation-both-payable", 20);
-  expect(chosen(f, f.state).action.source).not.toBe(f.source);
-  const start = approach(f),
-    d = chosen(f, start);
-  expect(d.action).toMatchObject({ type: "decline_rez" });
-  const state = execute(start, d.action);
-  expect(state.corp.credits).toBe(start.corp.credits);
-  expect(state.cardInstances[f.source]!.rezzed).toBe(false);
-  replay(f.initial, state);
-});
-
-it("executes AI-selected installation then approach rez then separately offered paid activation with replay", () => {
-  const f = native("c21-preparation-whole-route");
-  const install = chosen(f, f.state);
-  expect(install.action).toMatchObject({
-    type: "install_card",
-    source: f.source,
-  });
-  let state = execute(f.state, install.action);
-  state = approach(f, state);
-  const rez = chosen(f, state);
-  expect(rez.action).toMatchObject({ type: "rez_card", source: f.source });
-  state = execute(state, rez.action);
-  const activate = chosen(f, state);
-  expect(activate.action).toMatchObject({
-    type: "activated_card_ability",
-    source: f.source,
-  });
-  state = execute(state, activate.action);
-  expect(state.corp.credits).toBe(4);
-  expect(state.corp.archives).toContain(f.source);
-  replay(f.initial, state);
-});
-
-it("scores an already complete agenda instead of installing unnecessary support", () => {
-  const f = native("c21-preparation-score-first");
-  f.state.cardInstances[f.agenda]!.advancementCounters = 4;
-  const d = chosen(f, f.state);
-  expect(d.plan.moduleId).toBe("corp.score_agenda");
-  expect(d.action.type).toBe("score_agenda");
-  replay(f.state, execute(f.state, d.action));
-});
-
-it("keeps an unfunded future activation explicitly incomplete even when the rez itself is legal", () => {
-  const f = native("c21-preparation-unfunded"),
-    start = approach(f);
-  start.corp.credits = 1;
-  const { action, quote } = offered(f, start);
-  expect(action.type).toBe("rez_card");
-  expect(quote).toMatchObject({
-    complete: false,
-    reason: "preparation_and_activation_not_funded",
-  });
-  expect(chosen(f, start).action.type).toBe("decline_rez");
-});
-
-it("does not spend on a layer that already denies the visible break", () => {
-  const f = native("c21-preparation-already-blocked", 0);
-  expect(chosen(f, f.state).action.source).not.toBe(f.source);
-  expect(chosen(f, approach(f)).action.type).toBe("decline_rez");
-});
-
-it.each([
-  "action",
-  "source",
-  "fort",
-  "target",
-  "order",
-  "run",
-  "version",
-  "cost",
-  "negative_cost",
-  "after_credits",
-  "nested",
-  "missing",
-])("rejects %s drift without a scalar or hint substitute", (kind) => {
-  const f = native(`c21-preparation-drift-${kind}`),
-    { input, action, quote: q } = offered(f);
-  if (!q.complete) throw new Error("Complete native setup quote required");
-  if (kind === "action") q.actionId += "changed";
-  if (kind === "source") q.sourceCardInstanceId = f.ice;
-  if (kind === "fort") q.targetServerId = "hq";
-  if (kind === "target") q.targetIceInstanceId = f.source;
-  if (kind === "order") q.iceOrder = [];
-  if (kind === "run") q.runId = 1;
-  if (kind === "version") q.stateVersion++;
-  if (kind === "cost") q.actionCredits++;
-  if (kind === "negative_cost")
-    action.costs = [{ credits: -1 }, { credits: 1 }, { clicks: 1 }];
-  if (kind === "after_credits") q.corpCreditsAfterPreparationAndUse++;
-  if (kind === "nested")
-    Object.assign(q.after.subroutines[0]!, { futureEffect: true });
-  action.payload!.corpEncounterStrengthPreparationQuoteJson = JSON.stringify(q);
-  if (kind === "missing")
-    delete action.payload!.corpEncounterStrengthPreparationQuoteJson;
-  expect(() => chooseAiAction(input)).toThrow(
-    kind === "negative_cost"
-      ? "invalid_legal_action_cost"
-      : "engine_quote_contract_failed",
-  );
-  if (kind === "nested") expect(() => buildAiDecisionInputDto(input)).toThrow();
-});
-
-it("keeps opaque installed identities outside setup facts and strips private quotes from offers/events", () => {
-  const f = native("c21-preparation-hidden");
-  f.state.cardInstances[f.breaker]!.faceup = false;
-  const first = offered(f).quote;
-  f.state.cardInstances[f.breaker]!.definitionId = 249;
-  const second = offered(f).quote;
-  expect(second).toEqual(first);
-  expect(first).toMatchObject({
-    complete: false,
-    reason: "installed_runner_visibility_unproven",
-  });
-  expect(first).not.toHaveProperty("before");
-  expect(
-    JSON.stringify(buildMatchPlayerOffer(getPlayerView(f.state, "corp"))),
+    JSON.stringify(buildMatchPlayerOffer(getPlayerView(state, "corp"))),
   ).not.toContain("corpEncounterStrengthPreparationQuoteJson");
-  expect(JSON.stringify(getPlayerView(f.state, "runner"))).not.toContain(
-    "corpEncounterStrengthPreparationQuoteJson",
-  );
-  expect(
-    f.state.eventLog.map((e) => JSON.stringify(e.publicPayload)).join(""),
-  ).not.toContain("corpEncounterStrengthPreparationQuoteJson");
+  replay(f.initial, after);
 });
 
-it.each(["source_nested", "source_lifecycle", "background_nested"])(
-  "leaves %s mechanics unprojected",
-  (kind) => {
-    const f = native(`c21-preparation-unknown-${kind}`),
-      real = implementations.cardImplementationForDefinitionId;
-    vi.spyOn(
-      implementations,
-      "cardImplementationForDefinitionId",
-    ).mockImplementation((id) => {
-      const original = real(id);
-      if (!original) return original;
-      const copy = structuredClone(original);
-      if (id === 624 && kind === "source_nested")
-        Object.assign(copy.abilities![0]!.effects[0]!, { futureAmount: 2 });
-      if (id === 624 && kind === "source_lifecycle")
-        Object.assign(copy, {
-          lifecycle: {
-            on_rez: [
-              {
-                kind: "gain_credits",
-                recipient: "corp",
-                amount: 1,
-                visibility: "public",
-              },
-            ],
-          },
-        });
-      if (id === 63 && kind === "background_nested")
-        Object.assign(copy.accessEffects![0]!.effects[0]!, {
-          futureObserver: true,
-        });
-      return copy;
-    });
-    expect(offered(f).quote.complete).toBe(false);
-    expect(chosen(f, f.state).action.source).not.toBe(f.source);
+it.each(["actionId", "stateVersion", "sourceTrashed"] as const)(
+  "rejects %s drift on the incomplete preparation through the normal owner",
+  (field) => {
+    const f = native("c21-reusable-preparation-drift-" + field);
+    const state = approach(f);
+    const input = f.input(state);
+    const rez = input.legalActions.find(
+      (a) => a.type === "rez_card" && a.source === f.source,
+    )!;
+    const q = JSON.parse(
+      String(rez.payload!.corpEncounterStrengthPreparationQuoteJson),
+    );
+    if (field === "actionId") q.actionId += "changed";
+    if (field === "stateVersion") q.stateVersion++;
+    if (field === "sourceTrashed") q.sourceTrashed = true;
+    rez.payload!.corpEncounterStrengthPreparationQuoteJson = JSON.stringify(q);
+    expect(() => chooseAiAction(input)).toThrow("engine_quote_contract_failed");
   },
 );
 
-it("uses the canonical pre-clamp contribution and matches an actual later activation", () => {
-  const f = native("c21-preparation-preclamp");
-  f.state.cardInstances[f.ice]!.strengthModifier = -3;
-  const initial = structuredClone(f.state),
-    q = offered(f).quote;
-  expect(q).toMatchObject({
-    complete: true,
-    before: { effectiveStrength: -1, encounterStrength: -1 },
-    after: { effectiveStrength: 1, encounterStrength: 1 },
-  });
-  let state = approach(f);
-  state = execute(state, offered(f, state).action);
-  const action = getLegalActions(state, "corp").find(
-    (a) => a.type === "activated_card_ability" && a.source === f.source,
-  )!;
-  state = execute(state, action);
-  expect(
-    getPlayerView(state, "corp").servers.find((s) => s.id === "r1")!.ice[0]!
-      .strength,
-  ).toBe(1);
-  replay(initial, state);
-});
-
-it("leaves a multi-layer projection explicitly open rather than inferring joint support", () => {
-  const f = native("c21-preparation-multiple-layers");
-  putCorpIceOnServer(f.state, "r1", 463);
-  expect(offered(f).quote).toMatchObject({
+it("retains the hidden-identity boundary instead of inspecting concealed Runner cards", () => {
+  const f = native("c21-reusable-preparation-hidden");
+  f.state.cardInstances[f.breaker]!.faceup = false;
+  const one = offered(f).quote;
+  expect(one).toMatchObject({
     complete: false,
-    reason: "single_installed_ice_required",
+    reason: "installed_runner_visibility_unproven",
+    sourceTrashed: false,
   });
-  expect(chosen(f, f.state).action.source).not.toBe(f.source);
-});
-
-it("does not rez same-fort encounter support while another physical fort is approached", () => {
-  const f = native("c21-preparation-wrong-fort");
-  let state = toRunnerTurnFromCorpMain(installed(f));
-  state = apply(
-    state,
-    "runner",
-    (a) => a.type === "start_run" && a.payload?.serverId === "hq",
-  );
-  expect(offered(f, state).quote).toMatchObject({
-    complete: false,
-    reason: "not_bound_install_or_current_approach",
-  });
-  const d = chosen(f, state);
-  expect(d.action.source).not.toBe(f.source);
-  replay(f.initial, execute(state, d.action));
+  f.state.cardInstances[f.breaker]!.definitionId = 249;
+  expect(offered(f).quote).toEqual(one);
+  expect(one).not.toHaveProperty("after");
 });

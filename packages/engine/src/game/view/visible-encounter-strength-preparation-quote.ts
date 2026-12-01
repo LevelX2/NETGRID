@@ -75,7 +75,7 @@ export function visibleEncounterStrengthPreparationQuote(
       target as VisibleCorpEncounterStrengthPreparationQuote["targetServerId"],
     iceOrder: [...(server?.ice ?? [])],
     capabilityKey,
-    sourceTrashed: true as const,
+    sourceTrashed: ability.costs.some((cost) => cost.kind === "trash_source"),
     expires: "encounter_end" as const,
   };
   const incomplete = (

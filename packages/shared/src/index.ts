@@ -313,6 +313,7 @@ export type CounterType =
   | "remap"
   | "kludge"
   | "term"
+  | "strain"
   | "drip";
 
 /** Card-instance counter identities that the printed Virus purge removes. */
@@ -1912,6 +1913,17 @@ export type RunState = {
     activationStateVersion: number;
     amount: number;
     expires: "encounter_end";
+  }>;
+  /** Resolved target-bound aftermath; independent of source activity. Cleared on target departure. */
+  runEndIceCounters?: Array<{
+    runId: RunId;
+    sourceCardInstanceId: CardInstanceId;
+    sourceDefinitionId: CardDefinitionId;
+    targetIceId: CardInstanceId;
+    targetDefinitionId: CardDefinitionId;
+    activationStateVersion: number;
+    counterType: Extract<CounterType, "strain">;
+    amount: number;
   }>;
   /** Corp passed the paid encounter window for this exact next action state. */
   corpEncounterPassStateVersion?: number;
@@ -4421,7 +4433,7 @@ export type VisibleCorpEncounterStrengthPreparationQuote = {
   targetServerId: ServerId;
   iceOrder: CardInstanceId[];
   capabilityKey: string;
-  sourceTrashed: true;
+  sourceTrashed: boolean;
   expires: "encounter_end";
 } & (
   | { complete: false; reason: string }
@@ -4457,7 +4469,7 @@ export type VisibleCorpEncounterStrengthQuote = {
   runId: RunId;
   stateVersion: number;
   creditCost: number;
-  sourceTrashed: true;
+  sourceTrashed: boolean;
   expires: "encounter_end";
   remainingEndTheRunCount: number;
 } & (

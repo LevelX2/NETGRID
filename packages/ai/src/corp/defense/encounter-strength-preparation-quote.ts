@@ -79,7 +79,8 @@ export function validateEncounterStrengthPreparationQuote(
     !Array.isArray(value.iceOrder) ||
     value.iceOrder.some((id) => !text(id)) ||
     new Set(value.iceOrder).size !== value.iceOrder.length ||
-    value.sourceTrashed !== true ||
+    typeof value.sourceTrashed !== "boolean" ||
+    (value.complete === true && value.sourceTrashed !== true) ||
     value.expires !== "encounter_end" ||
     (value.complete !== true && value.complete !== false)
   )

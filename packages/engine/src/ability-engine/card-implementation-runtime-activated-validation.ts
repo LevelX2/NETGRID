@@ -36,6 +36,10 @@ import {
 } from "./card-capability-binding";
 import { validateEncounterIceStrengthAction } from "./encounter-ice-strength";
 import {
+  sameFortIceCounterRemovalEffect,
+  validateSameFortIceCounterRemoval,
+} from "./installed-ice-counters";
+import {
   bindPrepaidRunQuote,
   currentPrepaidRunRoutes,
 } from "./prepaid-run-profile";
@@ -100,9 +104,7 @@ export function validateActivatedCardImplementationAbility(
     requestedTiming as ActivatedCardAbilityImplementation["timing"],
   );
   if (!ability)
-    throw new Error(
-      "Die aktivierte Kartenfähigkeit passt nicht zum Profil.",
-    );
+    throw new Error("Die aktivierte Kartenfähigkeit passt nicht zum Profil.");
   const timingCondition = additionalTimingCondition(
     match.ability,
     requestedTiming as ActivatedCardAbilityImplementation["timing"],
@@ -126,6 +128,14 @@ export function validateActivatedCardImplementationAbility(
       "Diese aktivierte Kartenfaehigkeit gehoert der anderen Seite.",
     );
   validateActivatedAbilityCosts(ability, legalAction);
+  const counterRemoval = sameFortIceCounterRemovalEffect(ability);
+  if (counterRemoval)
+    validateSameFortIceCounterRemoval(
+      state,
+      cardId,
+      legalAction,
+      counterRemoval.counterType,
+    );
   if (
     ability.effects.some(
       (effect) => effect.kind === "install_corp_root_from_faceup_archives",

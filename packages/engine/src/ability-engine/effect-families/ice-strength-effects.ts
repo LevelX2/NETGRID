@@ -1,4 +1,8 @@
 import type { CardInstanceId } from "@netgrid/shared";
+import {
+  recordRunEndIceCounter,
+  removeSameFortIceCounters,
+} from "../installed-ice-counters";
 import type { CardEffectFamilyInput } from "./family-runtime";
 import {
   addEncounterIceStrengthBonus,
@@ -14,6 +18,26 @@ export function executeIceStrengthEffect(
     assertPublicVisibility,
     mergePublicPayload,
   } = runtime;
+
+  if (effect.kind === "remove_all_counters_from_own_same_fort_ice") {
+    assertPublicVisibility(effect.kind, effect.visibility);
+    if (!context.targetCardId) throw Error("LOCAL_ICE_COUNTER_TARGET_MISSING");
+    const mutation = removeSameFortIceCounters(
+      input.state,
+      context.sourceCardId,
+      context.targetCardId,
+      effect.counterType,
+    );
+    input.resolvedEffects.push({
+      effectId: runtime.publicEffectId(context, input.index, effect.kind),
+      kind: "counter_change",
+      visibility: "public",
+      side: "corp",
+      counterMutation: mutation,
+    });
+    mergePublicPayload(publicPayload, { iceCountersRemoved: mutation.amount });
+    return true;
+  }
 
   if (effect.kind === "ignore_runner_ice_strength_reductions") {
     assertPublicVisibility(effect.kind, effect.visibility);
@@ -62,6 +86,12 @@ export function executeIceStrengthEffect(
       context.sourceCardId,
       context.sourceDefinitionId,
       effect.amount,
+    );
+    recordRunEndIceCounter(
+      input.state,
+      context.sourceCardId,
+      context.encounterIceStrengthBinding.targetIceId,
+      effect,
     );
     mergePublicPayload(publicPayload, {
       sourceDefinitionId: context.sourceDefinitionId,

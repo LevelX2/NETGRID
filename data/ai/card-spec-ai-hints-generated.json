@@ -50242,7 +50242,7 @@
     },
     {
       "cardId": 624,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:19d95d965cde8f4a",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:9959755d7559a181",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 624,
@@ -50255,55 +50255,97 @@
         "actionCapabilitySemantics": [
           {
             "capabilityKey": "boost_current_encounter_ice_strength",
-            "costProfile": { "credits": 1 },
             "effects": [
+              {
+                "kind": "persistent_counter_effect",
+                "scope": "ice",
+                "timing": "persistent",
+                "resource": "strength",
+                "target": "ice.run_end_strain_strength_penalty",
+                "amountKind": "dynamic",
+                "finite": false
+              },
               {
                 "kind": "global_modifier",
                 "scope": "ice",
                 "timing": "during_ice_encounter",
                 "resource": "strength",
                 "target": "ice.current_encounter_strength_bonus",
-                "amount": 2,
+                "amount": 4,
                 "finite": true
               }
             ],
             "functionSignals": [
               "ice.corp_strength_support",
-              "ice.strength_modifier",
-              "risk.self_trash"
+              "ice.strength_modifier"
             ],
             "conditions": [
               { "kind": "requires_encounter" },
               { "kind": "requires_rezzed_ice" }
             ]
+          },
+          {
+            "capabilityKey": "remove_local_ice_strain",
+            "costProfile": { "clicks": 1, "credits": 1 },
+            "effects": [
+              {
+                "kind": "global_modifier",
+                "scope": "ice",
+                "timing": "action",
+                "resource": "strength",
+                "target": "ice.same_fort_strain_counter_removal",
+                "amountKind": "dynamic",
+                "repeatable": true
+              }
+            ]
           }
         ],
         "effects": [
+          {
+            "kind": "persistent_counter_effect",
+            "scope": "ice",
+            "timing": "persistent",
+            "resource": "strength",
+            "target": "ice.run_end_strain_strength_penalty",
+            "amountKind": "dynamic",
+            "finite": false
+          },
           {
             "kind": "global_modifier",
             "scope": "ice",
             "timing": "during_ice_encounter",
             "resource": "strength",
             "target": "ice.current_encounter_strength_bonus",
-            "amount": 2,
+            "amount": 4,
             "finite": true
+          },
+          {
+            "kind": "global_modifier",
+            "scope": "ice",
+            "timing": "action",
+            "resource": "strength",
+            "target": "ice.same_fort_strain_counter_removal",
+            "amountKind": "dynamic",
+            "repeatable": true
           }
         ],
         "functionSignals": [
           "ice.strength_modifier",
-          "ice.corp_strength_support",
-          "risk.self_trash"
+          "ice.corp_strength_support"
         ],
         "actionTacticSignals": [
           "effect:global_modifier",
+          "effect:persistent_counter_effect",
           "effect_scope:ice",
-          "effect_timing:during_ice_encounter"
+          "effect_timing:action",
+          "effect_timing:during_ice_encounter",
+          "effect_timing:persistent"
         ],
         "conditions": [
           { "kind": "requires_encounter" },
           { "kind": "requires_rezzed_ice" }
         ],
-        "costProfile": { "credits": 1 },
+        "costProfile": { "clicks": 1, "credits": 2 },
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
@@ -50314,15 +50356,17 @@
         ],
         "requiredMechanics": [
           "abilities",
+          "action",
           "activated",
           "add_current_encounter_ice_strength",
           "credit",
+          "ice_strength",
           "install_remote",
+          "once_per_run_per_source",
+          "remove_all_counters_from_own_same_fort_ice",
           "rez_card",
-          "trash_on_access",
-          "trash_source",
-          "unique",
-          "unique_by_title"
+          "take_click_ability",
+          "trash_on_access"
         ]
       }
     },
