@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 import { corpIceRezPaymentBalance } from "@netgrid/shared";
 import type { PlayerView, SelectionId } from "../../lib/presented-player-view";
 import { useCardDisplayTextResolver } from "../cards/card-display-settings";
@@ -16,7 +16,7 @@ export function IceRezPaymentChoice({
   onSubmit(ids: SelectionId[], amounts: number[]): void;
 }) {
   const t = useTranslations("Actions.iceRezPayment");
-  const displayText = useCardDisplayTextResolver();
+  const displayText = useCardDisplayTextResolver(useLocale());
   const [edits, setEdits] = useState<Partial<Record<SelectionId, string>>>({});
   const payment = choice.corpIceRezPayment;
   const sources = choice.options.flatMap((option) => {
@@ -38,6 +38,12 @@ export function IceRezPaymentChoice({
     sources.length === 0
   )
     return <p role="status">{t("unavailable")}</p>;
+  const automaticBalance = corpIceRezPaymentBalance(payment, []);
+  if (!automaticBalance) return <p role="status">{t("unavailable")}</p>;
+  const requiredReserveCredits = Math.max(
+    0,
+    automaticBalance.regularCredits - payment.regularCreditsAvailable,
+  );
   const validAmounts = sources.every(
     (s) =>
       Number.isSafeInteger(s.amount) &&
@@ -73,7 +79,11 @@ export function IceRezPaymentChoice({
           {t("automatic", { amount: balance.automaticCredits })}
         </p>
       ) : null}
-      <p className="meta">{t("optional")}</p>
+      <p className="meta">
+        {requiredReserveCredits > 0
+          ? t("required", { amount: requiredReserveCredits })
+          : t("optional")}
+      </p>
       {sources.map(({ option, source, value }) => (
         <label className="tracePaymentSource" key={option.id}>
           <span>

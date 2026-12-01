@@ -34,6 +34,36 @@ function propertyAssignments(
 }
 
 describe("choice presentation contract", () => {
+  it("binds the explicitly optional scored-ICE prompt to a zero-minimum choice", () => {
+    let producers = 0;
+    for (const filePath of productionTypeScriptFiles(GAME_SOURCE_ROOT)) {
+      const sourceFile = ts.createSourceFile(
+        filePath,
+        readFileSync(filePath, "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+      );
+      const visit = (node: ts.Node): void => {
+        if (ts.isObjectLiteralExpression(node)) {
+          const properties = propertyAssignments(sourceFile, node);
+          if (
+            properties.get("presentationKey")?.getText(sourceFile) ===
+            '"corp_scored_ice_install"'
+          ) {
+            producers += 1;
+            expect(
+              properties.get("minSelections")?.getText(sourceFile),
+              filePath,
+            ).toBe("0");
+          }
+        }
+        ts.forEachChild(node, visit);
+      };
+      visit(sourceFile);
+    }
+    expect(producers).toBeGreaterThan(0);
+  });
+
   it("requires every production select-option choice to declare a presentation key", () => {
     const missing: string[] = [];
     let choiceCount = 0;

@@ -79,7 +79,7 @@ export function createTurnCorpRuntime(
           label,
           publicLabel: label,
           value: `${targetId}:${amount}`,
-          metadata: { placements: [{ title, amount }] },
+          metadata: { placements: [{ definitionId: deps.definitionFor(state, targetId).id, title, amount }] },
         };
       });
     }
@@ -106,7 +106,7 @@ export function createTurnCorpRuntime(
           label: singleLabel,
           publicLabel: singleLabel,
           value: `${firstTargetId}:1`,
-          metadata: { placements: [{ title: firstTitle, amount: 1 }] },
+          metadata: { placements: [{ definitionId: deps.definitionFor(state, firstTargetId).id, title: firstTitle, amount: 1 }] },
         });
         for (
           let secondIndex = firstIndex + 1;
@@ -129,8 +129,8 @@ export function createTurnCorpRuntime(
             value: `${firstTargetId}:1|${secondTargetId}:1`,
             metadata: {
               placements: [
-                { title: firstTitle, amount: 1 },
-                { title: secondTitle, amount: 1 },
+                { definitionId: deps.definitionFor(state, firstTargetId).id, title: firstTitle, amount: 1 },
+                { definitionId: deps.definitionFor(state, secondTargetId).id, title: secondTitle, amount: 1 },
               ],
             },
           });
@@ -165,6 +165,7 @@ export function createTurnCorpRuntime(
             .join("|"),
           metadata: {
             placements: placements.map(([targetId, placed]) => ({
+              definitionId: deps.definitionFor(state, targetId).id,
               title: deps.definitionFor(state, targetId).title,
               amount: placed,
             })),
@@ -430,7 +431,9 @@ export function createTurnCorpRuntime(
             value: `${fromId}|${toId}|${amount}`,
             metadata: {
               sourceTitle: fromTitle,
+              sourceDefinitionId: deps.definitionFor(state, fromId).id,
               targetTitle: toTitle,
+              targetDefinitionId: deps.definitionFor(state, toId).id,
               amount,
               placements: [],
             },

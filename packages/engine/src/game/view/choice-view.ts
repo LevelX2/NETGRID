@@ -17,7 +17,11 @@ import { isBlindTraceProfile } from "../trace/trace-rules-profile";
 export function visibleChoice(
   state: GameState,
   choice: ChoiceRequest,
+  actorView: PlayerView,
 ): NonNullable<PlayerView["pendingChoice"]> {
+  if (actorView.side !== choice.side)
+    throw Error("CHOICE_VIEW_ACTOR_SIDE_MISMATCH");
+  const knownCards = knownChoiceCards(actorView);
   const stackSearchResolution =
     choice.stackSearchResolution ?? stackSearchResolutionForChoice(choice);
   const cardSearchPresentation =
@@ -83,9 +87,10 @@ export function visibleChoice(
           choice,
           option,
         );
-        const card = hqInstallRezOptionQuote
+        const revealedCard = hqInstallRezOptionQuote
           ? visibleOwnCard(state, hqInstallRezOptionQuote.cardId)
           : visibleChoiceCardForOption(state, choice, option);
+        const card = revealedCard ?? knownChoiceTarget(knownCards, option);
         const value = visibleChoiceOptionValue(state, choice, option);
         return {
           id: option.id,
@@ -141,6 +146,48 @@ export function visibleChoice(
     },
     "actor_private",
   );
+}
+
+function knownChoiceCards(view: PlayerView): ReadonlyMap<string, VisibleCard> {
+  const cards = [
+    view.own.identity,
+    ...view.own.gripOrHq,
+    ...view.own.heapOrArchives,
+    ...view.own.scoreArea,
+    ...(view.own.rig ?? []),
+    view.opponent.identity,
+    ...view.opponent.scoreArea,
+    ...(view.opponent.discardCards ?? []),
+    ...(view.opponent.rig ?? []),
+    ...view.servers.flatMap((server) => [...server.ice, ...server.root]),
+    ...(view.specialZones?.setAside ?? []),
+    ...(view.specialZones?.removedFromGame ?? []),
+    ...(view.run?.accessedCard ? [view.run.accessedCard] : []),
+  ];
+  return new Map(
+    cards.filter((card) => card.known).map((card) => [card.instanceId, card]),
+  );
+}
+
+/** Ordinary targets refer only to identities already present in this actor's view. */
+function knownChoiceTarget(
+  knownCards: ReadonlyMap<string, VisibleCard>,
+  option: ChoiceRequest["options"][number],
+): VisibleCard | undefined {
+  const reference =
+    option.metadata?.targetCardInstanceId ??
+    option.metadata?.sourceCardInstanceId ??
+    (typeof option.value === "string" ? option.value : undefined);
+  if (!reference) return undefined;
+  const card = knownCards.get(reference);
+  if (
+    card &&
+    option.metadata?.targetCardInstanceId === reference &&
+    option.metadata.targetDefinitionId !== undefined &&
+    option.metadata.targetDefinitionId !== card.definitionId
+  )
+    throw Error("CHOICE_VIEW_TARGET_DEFINITION_MISMATCH");
+  return card;
 }
 
 function visibleChoiceOptionValue(

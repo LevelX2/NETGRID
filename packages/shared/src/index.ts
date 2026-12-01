@@ -1232,11 +1232,16 @@ export type ChoiceOption = {
     secondaryAmount?: number;
     cardTitle?: string;
     sourceTitle?: string;
+    sourceDefinitionId?: CardDefinitionId;
     targetTitle?: string;
     firstTargetTitle?: string;
     secondTargetTitle?: string;
     optionKind?: string;
-    placements?: Array<{ title: string; amount: number }>;
+    placements?: Array<{
+      definitionId: CardDefinitionId;
+      title: string;
+      amount: number;
+    }>;
     traceCorpPaymentSource?: TraceCorpPaymentSourceOffer;
     corpIceRezPaymentSource?: import("./corp-ice-rez-payment").CorpIceRezPaymentSource;
     postBidTraceLinkDelta?: number;

@@ -5,6 +5,7 @@ import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import type { VisibleChoiceRequest } from "../../lib/presented-player-view";
 import { IceRezPaymentChoice } from "./IceRezPaymentChoice";
+import { CardImagePreferenceContext } from "../cards/card-display-settings";
 
 function markup(cash: number, locale: "de" | "en" = "de") {
   const sources: NonNullable<
@@ -60,11 +61,18 @@ function markup(cash: number, locale: "de" | "en" = "de") {
       timeZone="Europe/Berlin"
       messages={locale === "de" ? de : en}
     >
-      <IceRezPaymentChoice
-        choice={choice}
-        disabled={false}
-        onSubmit={() => undefined}
-      />
+      <CardImagePreferenceContext.Provider
+        value={{
+          cardLanguage: locale === "de" ? "en" : "de",
+          showSetBadges: true,
+        }}
+      >
+        <IceRezPaymentChoice
+          choice={choice}
+          disabled={false}
+          onSubmit={() => undefined}
+        />
+      </CardImagePreferenceContext.Provider>
     </IntlProvider>,
   );
 }
@@ -73,11 +81,19 @@ it("shows the compulsory contribution and offers only the optional remainder", (
   expect(html.match(/type="number"/g)).toHaveLength(1);
   expect(html.match(/value="0"/g)).toHaveLength(1);
   expect(html).toContain("Verpflichtender Reservebeitrag: 2");
+  expect(html).toContain("Reservestation");
+  expect(html).not.toContain("Reserve Substation");
   expect(html).toContain("Normaler Creditpool: 1 von 1");
   expect(html).not.toContain('type="submit" disabled=""');
 });
 it("requires sufficient chosen funding before confirming and uses English labels", () => {
   expect(markup(0)).toContain('type="submit" disabled=""');
+  expect(markup(0)).toContain("mindestens 1 Credit aus Vorräten");
+  expect(markup(0)).not.toContain("freiwillig");
+  expect(markup(1)).toContain("freiwillig");
+  expect(markup(0, "en")).toContain("at least 1 credit from reserves");
   expect(markup(1, "en")).toContain("Normal credit pool: 1 of 1");
   expect(markup(1, "en")).toContain("Compulsory reserve contribution: 2");
+  expect(markup(1, "en")).toContain("Reserve Substation");
+  expect(markup(1, "en")).not.toContain("Reservestation");
 });

@@ -110,7 +110,7 @@ export function AccessRevealModal({
   onDismiss(): void;
 }) {
   const locale = useLocale();
-  const displayText = useCardDisplayTextResolver();
+  const displayText = useCardDisplayTextResolver(locale);
   const cardPresentationsById = useCardDisplayPresentations();
   const t = useTranslations("Actions.access");
   const { primaryActions, declineAction } = accessRevealActionGroups(
@@ -517,7 +517,7 @@ export function ExposeReviewModal({
   onDismiss(): void;
 }) {
   const t = useTranslations("Actions.access");
-  const displayText = useCardDisplayTextResolver();
+  const displayText = useCardDisplayTextResolver(useLocale());
   const outermostIce = review.outermostIce;
   return (
     <div

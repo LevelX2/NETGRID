@@ -374,7 +374,7 @@ export function createHiddenZoneNonSearchRuntime(
             label: action.label,
             publicLabel: `${choiceTargetLabel} gerezzt`,
             value: optionId,
-            metadata: { cardTitle: choiceTargetLabel, optionKind: "rez" },
+            metadata: { cardTitle: choiceTargetLabel, targetCardInstanceId: selectedId, optionKind: "rez" },
             ...(action.payload?.variableRezKind
               ? {
                   forcedIceRezQuote: projectForcedIceRezOptionQuote(
@@ -393,7 +393,7 @@ export function createHiddenZoneNonSearchRuntime(
           label: `${choiceTargetLabel} trashen`,
           publicLabel: `${choiceTargetLabel} getrasht`,
           value: "trash_ice",
-          metadata: { cardTitle: choiceTargetLabel, optionKind: "trash" },
+          metadata: { cardTitle: choiceTargetLabel, targetCardInstanceId: selectedId, optionKind: "trash" },
         },
       ],
       minSelections: 1,

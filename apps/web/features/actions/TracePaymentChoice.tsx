@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
+import { useCardDisplayPresentations } from "../cards/card-display-settings";
+import { choiceOptionPresentationLabel } from "../../app/action-board-ui";
 import {
   traceCorpPaymentBalance,
   type TraceCorpPaymentChoice,
@@ -20,6 +22,8 @@ export function TracePaymentChoice({
   onSubmit(ids: SelectionId[], amounts: number[]): void;
 }) {
   const t = useTranslations("Actions.tracePayment");
+  const locale = useLocale();
+  const presentations = useCardDisplayPresentations();
   const [edits, setEdits] = useState<Partial<Record<SelectionId, string>>>({});
   const sources = choice.options.flatMap((option) => {
     const quote = option.metadata?.traceCorpPaymentSource;
@@ -57,7 +61,12 @@ export function TracePaymentChoice({
       {sources.map(({ option, maxAmount, value }) => (
         <label className="tracePaymentSource" key={option.id}>
           <span>
-            {option.label}{" "}
+            {choiceOptionPresentationLabel(
+              choice,
+              option,
+              locale,
+              presentations,
+            )}{" "}
             <small>{t("available", { amount: maxAmount })}</small>
           </span>
           <input

@@ -590,7 +590,7 @@ export function buildPlayerViewProjection(
       }
     : undefined;
 
-  return {
+  const view: PlayerView = {
     side,
     runnerNextTurnCreditClicks: Math.max(
       0,
@@ -738,9 +738,6 @@ export function buildPlayerViewProjection(
     ...(corpCurrentCentralAccessQuote ? { corpCurrentCentralAccessQuote } : {}),
     specialZones: visibleSpecialZones(state, side),
     ...(run ? { run } : {}),
-    ...(state.pendingChoice?.side === side
-      ? { pendingChoice: visibleChoice(state, state.pendingChoice) }
-      : {}),
     ...(state.deckMetadata
       ? {
           deckMetadata: {
@@ -766,4 +763,7 @@ export function buildPlayerViewProjection(
     agendaPointsToWin: state.agendaPointsToWin,
     ...(state.gameEndReason ? { gameEndReason: state.gameEndReason } : {}),
   };
+  if (state.pendingChoice?.side === side)
+    view.pendingChoice = visibleChoice(state, state.pendingChoice, view);
+  return view;
 }

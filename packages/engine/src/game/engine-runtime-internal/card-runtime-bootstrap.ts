@@ -502,7 +502,7 @@ export function configureCardRuntimeBootstrap() {
           label: `${definitionFor(state, target.cardId).title} derezzen`,
           publicLabel: "Black ICE derezzen",
           value: "derez",
-          metadata: { cardTitle: definitionFor(state, target.cardId).title },
+          metadata: { cardTitle: definitionFor(state, target.cardId).title, targetCardInstanceId: target.cardId },
         },
         {
           id: "bad_publicity",

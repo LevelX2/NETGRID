@@ -113,7 +113,7 @@ function normalizeClassicTraceChoice(host: core.TraceOrchestrationHost): void {
       value: option.paymentAmount,
       metadata: {
         amount: option.linkDelta,
-        ...(modifier ? { cardTitle: modifier.sourceTitle } : {}),
+        ...(modifier ? { cardTitle: modifier.sourceTitle, sourceCardInstanceId: trace.baseLinkSourceId! } : {}),
       },
     })),
   };

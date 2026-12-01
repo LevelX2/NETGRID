@@ -1,0 +1,369 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { readFileSync } from "node:fs";
+import ts from "typescript";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
+import type { ChoicePresentationKey } from "@netgrid/shared";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { describe, expect, it } from "vitest";
+import { moveCorpCardToHq } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  apply,
+  corpFixture,
+  offer,
+} from "../../../tests/maintenance-window/repair-reactive-group/fixture";
+import {
+  choiceOptionPresentationLabel,
+  choicePromptPresentationLabel,
+} from "../app/action-board-ui";
+import { CardImagePreferenceContext } from "../features/cards/card-display-settings";
+import { CatalogCardPresentationsProvider } from "../features/catalog/catalog-card-presentations";
+import {
+  AccessRevealModal,
+  ExposeReviewModal,
+} from "../features/actions/AccessReviewModals";
+import { TracePaymentChoice } from "../features/actions/TracePaymentChoice";
+import type { VisibleChoiceRequest } from "../lib/presented-player-view";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+
+const cards = Object.fromEntries(
+  listPublicCardViews().map((card) => [card.cardDefinitionId, card]),
+);
+
+function nativeSelection(cardId: 674 | 675) {
+  const f = corpFixture([cardId]);
+  const target = moveCorpCardToHq(f.state, 635);
+  if (cardId === 675) {
+    f.state.corp.hq = f.state.corp.hq.filter((id) => id !== target);
+    f.state.corp.archives.push(target);
+    Object.assign(f.state.cardInstances[target]!, {
+      zone: { side: "corp", zone: "archives" },
+      faceup: true,
+    });
+  }
+  const source = f.installed[cardId]![0]!;
+  const state = apply(
+    f.state,
+    offer(
+      f.state,
+      "corp",
+      (a) => a.source === source && a.type === "activated_card_ability",
+    ),
+  );
+  return { state, target };
+}
+
+describe("card-choice language and compulsory selection audit", () => {
+  it("localizes named sources in prompts even when the caller provides the raw catalog", () => {
+    for (const presentationKey of [
+      "delayed_success",
+      "shuffle_grip",
+    ] as const) {
+      const choice: VisibleChoiceRequest = {
+        choiceId: 1,
+        source: "prompt-source",
+        kind: "select_option",
+        side: "corp",
+        prompt: "",
+        presentationKey,
+        sourceCardDefinitionId: 657,
+        options: [],
+        minSelections: 1,
+        maxSelections: 1,
+        stateVersion: 1,
+        visibility: "private_to_side",
+      };
+      expect(choicePromptPresentationLabel(choice, "de", cards)).toContain(
+        "Reservestation",
+      );
+      expect(choicePromptPresentationLabel(choice, "en", cards)).toContain(
+        "Reserve Substation",
+      );
+    }
+  });
+
+  it("checks every declared prompt family for inappropriate empty-selection pass hints", () => {
+    const source = ts.createSourceFile(
+      "shared.ts",
+      readFileSync(
+        new URL("../../../packages/shared/src/index.ts", import.meta.url),
+        "utf8",
+      ),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const declaration = source.statements.find(
+      (node): node is ts.TypeAliasDeclaration =>
+        ts.isTypeAliasDeclaration(node) &&
+        node.name.text === "ChoicePresentationKey",
+    )!;
+    if (!ts.isUnionTypeNode(declaration.type))
+      throw new Error("Missing choice presentation key union");
+    const keys = declaration.type.types.flatMap((node) =>
+      ts.isLiteralTypeNode(node) && ts.isStringLiteral(node.literal)
+        ? [node.literal.text as ChoicePresentationKey]
+        : [],
+    );
+    expect(keys.length).toBeGreaterThan(50);
+    for (const locale of ["de", "en", "fr"] as const)
+      for (const presentationKey of keys) {
+        // This producer explicitly creates an optional second installation (min = 0).
+        const optionalInstall = presentationKey === "corp_scored_ice_install";
+        const choice: VisibleChoiceRequest = {
+          choiceId: 1,
+          source: "prompt-family-audit",
+          kind: "select_cards",
+          side: "corp",
+          prompt: "",
+          presentationKey,
+          sourceCardDefinitionId: 657,
+          hqAgendaShuffleCreditsPresentation: { creditPerAgendaPoint: 2 },
+          options: [],
+          minSelections: optionalInstall ? 0 : 1,
+          maxSelections: 1,
+          stateVersion: 1,
+          visibility: "private_to_side",
+        };
+        const prompt = choicePromptPresentationLabel(choice, locale, cards);
+        expect(prompt, `${locale}/${presentationKey}`).not.toContain(
+          "[missing",
+        );
+        if (!optionalInstall)
+          expect(prompt, `${locale}/${presentationKey}`).not.toMatch(
+            /Zum Passen|Choose none|Ne choisissez aucune|Optional:|freiwillig/i,
+          );
+      }
+  });
+
+  it.each([674, 675] as const)(
+    "localizes the real %i selection in native and numbered offers without suggesting a pass",
+    (cardId) => {
+      const { state, target } = nativeSelection(cardId);
+      const view = getPlayerView(state, "corp");
+      for (const choice of [
+        view.pendingChoice!,
+        buildMatchPlayerOffer(view).pendingChoice!,
+      ]) {
+        const option = choice.options.find(
+          (o) => o.card?.instanceId === target,
+        )!;
+        expect(option).toBeDefined();
+        expect(choice.minSelections).toBe(1);
+        expect(choicePromptPresentationLabel(choice, "de", cards)).not.toMatch(
+          /Passen|freiwillig|Optional/,
+        );
+        expect(choiceOptionPresentationLabel(choice, option, "de", cards)).toBe(
+          cards[635]!.localizations!.de!.title,
+        );
+        expect(choiceOptionPresentationLabel(choice, option, "en", cards)).toBe(
+          cards[635]!.title,
+        );
+      }
+    },
+  );
+
+  it.each(["de", "en", "fr"] as const)(
+    "localizes names inside advancement placement and movement options in %s",
+    (locale) => {
+      const card = {
+        title: "English card",
+        localizations: {
+          de: { title: "Deutsche Karte", rulesText: "" },
+          fr: { title: "Carte française", rulesText: "" },
+        },
+      };
+      const catalog = { 635: card, 638: card };
+      const title =
+        locale === "de"
+          ? "Deutsche Karte"
+          : locale === "fr"
+            ? "Carte française"
+            : "English card";
+      const base: VisibleChoiceRequest = {
+        choiceId: 1,
+        source: "presentation-audit",
+        kind: "select_option",
+        side: "corp",
+        prompt: "",
+        options: [],
+        minSelections: 1,
+        maxSelections: 1,
+        stateVersion: 1,
+        visibility: "private_to_side",
+      };
+      const placements = {
+        id: 2,
+        label: "Raw English",
+        metadata: {
+          placements: [
+            { definitionId: 635, title: "Raw English", amount: 1 },
+            { definitionId: 638, title: "Raw English", amount: 2 },
+          ],
+        },
+      };
+      const move = {
+        id: 3,
+        label: "Raw English",
+        metadata: {
+          amount: 2,
+          sourceDefinitionId: 635,
+          targetDefinitionId: 638,
+          sourceTitle: "Raw English",
+          targetTitle: "Raw English",
+        },
+      };
+      for (const [presentationKey, option] of [
+        ["advancement_placement", placements],
+        ["advancement_move", move],
+      ] as const) {
+        const label = choiceOptionPresentationLabel(
+          { ...base, presentationKey },
+          option,
+          locale,
+          catalog,
+        );
+        expect(label).toContain(title);
+        expect(label).not.toContain("Raw English");
+      }
+    },
+  );
+
+  it.each([
+    ["de", de, "en", "Reservestation"],
+    ["en", en, "de", "Reserve Substation"],
+  ] as const)(
+    "uses %s UI names for trace payments and revealed cards independently of printed card language",
+    (locale, messages, cardLanguage, title) => {
+      const card = {
+        instanceId: "visible",
+        definitionId: 657,
+        title: "Reserve Substation",
+        known: true,
+        type: "asset" as const,
+      };
+      const payment = {
+        bid: 1,
+        minimumSpecializedAmount: 0,
+        requiredTraceCounters: 0,
+      };
+      const choice: VisibleChoiceRequest = {
+        choiceId: 1,
+        source: "trace:1:corp_payment",
+        presentationKey: "trace_corp_payment",
+        side: "corp",
+        kind: "select_option",
+        prompt: "",
+        minSelections: 0,
+        maxSelections: 1,
+        stateVersion: 1,
+        visibility: "private_to_side",
+        traceCorpPayment: payment,
+        options: [
+          {
+            id: 2,
+            label: "Reserve Substation",
+            card,
+            metadata: {
+              traceCorpPaymentSource: {
+                kind: "corp_trace_bit_pool",
+                maxAmount: 1,
+                recommendedAmount: 0,
+              },
+            },
+          },
+        ],
+      };
+      const html = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <CatalogCardPresentationsProvider value={cards}>
+            <CardImagePreferenceContext.Provider
+              value={{ cardLanguage, showSetBadges: true }}
+            >
+              <TracePaymentChoice
+                choice={choice}
+                payment={payment}
+                disabled={false}
+                onSubmit={() => undefined}
+              />
+              <AccessRevealModal
+                reveal={{
+                  eventId: 1,
+                  kind: "archives_reveal",
+                  actorSide: "runner",
+                  viewerSide: "runner",
+                  serverLabel: "Archives",
+                  serverTitleLabel: "Archives",
+                  serverLocationPhrase: "",
+                  description: "",
+                  revealedCards: [
+                    card,
+                    { ...card, instanceId: "another-visible" },
+                  ],
+                  actions: [],
+                  trashStatus: "",
+                }}
+                displayMode="text-card"
+                disabled={false}
+                onAction={() => undefined}
+                onDismiss={() => undefined}
+              />
+              <ExposeReviewModal
+                review={{
+                  eventId: 1,
+                  actorSide: "runner",
+                  viewerSide: "runner",
+                  cards: [card],
+                  serverLabels: ["HQ"],
+                  title: "Review",
+                  description: "",
+                }}
+                displayMode="text-card"
+                onDismiss={() => undefined}
+              />
+            </CardImagePreferenceContext.Provider>
+          </CatalogCardPresentationsProvider>
+        </IntlProvider>,
+      );
+      const paymentHtml = html.slice(0, html.indexOf("</form>") + 7);
+      expect(paymentHtml).toContain(title);
+      expect(html.split(`<strong>${title}</strong>`)).toHaveLength(4);
+    },
+  );
+
+  it("only describes passing via empty selection when that choice allows it", () => {
+    const { state } = nativeSelection(674);
+    const original = getPlayerView(state, "corp").pendingChoice!;
+    for (const maxSelections of [1, 2])
+      for (const minSelections of [0, 1]) {
+        const label = choicePromptPresentationLabel(
+          {
+            ...original,
+            presentationKey: "corp_hand_archive_hq",
+            minSelections,
+            maxSelections,
+          },
+          "de",
+          cards,
+        );
+        expect(label.includes("Zum Passen")).toBe(minSelections === 0);
+      }
+    const decision: VisibleChoiceRequest = {
+      ...original,
+      presentationKey: "corp_archives_root_rez",
+      kind: "select_option",
+      options: [{ id: 2, presentation: "decline", label: "Raw decline" }],
+      minSelections: 1,
+      maxSelections: 1,
+    };
+    expect(
+      choiceOptionPresentationLabel(
+        decision,
+        decision.options[0]!,
+        "de",
+        cards,
+      ),
+    ).toBe("Nicht rezzen");
+  });
+});

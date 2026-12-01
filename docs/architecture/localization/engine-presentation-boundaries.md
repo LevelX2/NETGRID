@@ -1,6 +1,6 @@
 # Präsentation an Engine- und Servergrenzen
 
-Stand: 2026-11-29. Klassifikation des verbleibenden Präsentationsvertrags,
+Stand: 2026-12-01. Klassifikation des verbleibenden Präsentationsvertrags,
 keine pauschale Migration technischer Texte.
 
 | Familie | Erzeuger und Consumer | Einordnung und Entscheidung |
@@ -40,6 +40,35 @@ verändert weder den Choice-Zustand noch die Auflösung oder den StateHash.
 HQ-Zugehörigkeit. Das nummerierte Matchangebot behält diese Kartendaten;
 der Runner erhält diese private Auswahl nicht. Pflichtanzahl, erlaubter
 Verzicht und Reihenfolge stammen aus den strukturierten Choice-Vorgaben.
+
+Gewöhnliche Choice-Kartenziele erhalten ihre `option.card` aus der bereits
+erzeugten eigenen Spieleransicht. Die Projektion bindet eindeutige
+`targetCardInstanceId`-/`sourceCardInstanceId`-Referenzen oder einzelne
+Kartenwerte an dort als bekannt sichtbare Karten. Sie liest dafür keine
+zusätzlichen Identitäten aus verdeckten Zonen. Besondere private Ansichten
+behalten ihre bestehenden Quellen- und Zonenprüfungen. Auch nummerierte
+Matchangebote behalten diese Kartendaten, etwa beim Abwerfen aus HQ, beim
+Unterlegen aus dem Archiv, bei Rezzielen und bei Zahlungsquellen.
+
+Verteilte Entwicklungsmarker führen je Ziel eine `definitionId`; das
+Verschieben führt `sourceDefinitionId` und `targetDefinitionId`. So können
+auch zusammengesetzte Auswahltexte Namen übersetzen, ohne gedruckte Titel
+oder codierte Auswahlwerte auszuwerten. Fehlende Identitätsbindungen werden
+als Präsentationsfehler sichtbar. Fehlende Übersetzungen verwenden weiterhin
+den originalen Kartentitel.
+
+Leere Auswahlen werden nur bei `minSelections = 0` als Verzicht beschrieben.
+Eine ausdrücklich angebotene Pass-/Ablehnungsoption bleibt auch dann gültig,
+wenn genau eine Entscheidung gefordert ist. Die ICE-Rezzahlung nennt
+Vorratsbeiträge nur freiwillig, wenn der normale Creditpool zusammen mit dem
+automatischen Beitrag bereits ausreicht. Andernfalls nennt sie den noch
+benötigten Mindestbeitrag aus der gemeinsamen Zahlungsquote.
+
+Regressionsprüfungen umfassen alle deklarierten Choice-Präsentationskeys,
+native und nummerierte Kartenoptionen, getrennte Oberflächen-/Kartensprache
+sowie bekannte und verdeckte Referenzen. Der unbedingte Optional-Hinweis der
+zusätzlichen HQ-ICE-Installation ist an einen Erzeuger mit Mindestanzahl 0
+gebunden.
 
 Die gebundene Classic-Runner-Tracewahl ohne gewählte Base-Link-Karte und mit einzigem Betrag 0 erhält in der Engine-Projektion die Kennung `classic_runner_bid_without_base_link`. DE/EN/FR erklären direkt bei der Wahl, warum vorhandene Credits allein keine Linkausgabe ermöglichen. Modern, Corp-Gebote, andere Betragswahlen und gewählte Base-Link-Karten erhalten diesen Hinweis nicht. Die Projektion verändert weder Choices noch GameState oder Replay.
 

@@ -242,7 +242,10 @@ export function eventModificationChoice(
               optionKind: "prevent_damage",
               ...currentMaintenancePreventionMetadata(state, stageCandidate),
               ...(stageCandidate.sourceRef.kind === "card"
-                ? { cardTitle: stageCandidate.sourceRef.label }
+                ? {
+                    cardTitle: stageCandidate.sourceRef.label,
+                    sourceCardInstanceId: stageCandidate.sourceRef.instanceId,
+                  }
                 : {}),
               amount: preventedAmount,
             },
@@ -280,7 +283,10 @@ export function eventModificationChoice(
                     ? "increase_damage"
                     : "prevent_damage",
             ...(stageCandidate.sourceRef.kind === "card"
-              ? { cardTitle: stageCandidate.sourceRef.label }
+              ? {
+                  cardTitle: stageCandidate.sourceRef.label,
+                  sourceCardInstanceId: stageCandidate.sourceRef.instanceId,
+                }
               : {}),
             ...(event.eventType === "add_tag" &&
             tagAvoidanceSpendsMeatProtectionWhileTagged(
