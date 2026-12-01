@@ -686,6 +686,9 @@ Die Codeübernahme führt das Kartendelta zuerst mit dem aktuellen Gitstand
 zusammen. Nur das daraus entstehende neue Delta wird in die Arbeitskopie
 übertragen. Eigene Commits und fremde uncommittete Arbeit bleiben so erhalten;
 überlappende Änderungen benötigen weiterhin eine konkrete Zusammenführung.
+Bereits übernommene Dateien werden anhand ihrer Git-Blobs erkannt, auch
+neu hinzugefügte Dateien. Eine Wiederholung prüft die tatsächliche CardSpec
+im Quellprojekt und veröffentlicht denselben Codestand ohne neuen Commit.
 Der Prüfumfang folgt `AGENTS.md`. Nachweislich unveränderte Fehler außerhalb
 der Kartenänderung in zusätzlich ausgeführten breiten Checks werden separat
 berichtet und blockieren keine vollständig bestandene fokussierte Prüfung.
