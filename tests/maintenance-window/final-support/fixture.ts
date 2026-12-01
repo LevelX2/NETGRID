@@ -96,7 +96,7 @@ export function nativeInput(state: GameState, side: Side) {
   });
 }
 
-export function overhaulFixture(targetDefinitionId = 652) {
+export function overhaulFixture(targetDefinitionId = 674) {
   let state = createGameAfterSetup({
     seed: "normal-overhaul-20261129",
     runnerDeck: DEMO_DECKS.demo_runner_001,
@@ -105,7 +105,7 @@ export function overhaulFixture(targetDefinitionId = 652) {
       cards: [
         ...DEMO_DECKS.demo_corp_001.cards,
         { id: 669, quantity: 3 },
-        { id: 652, quantity: 2 },
+        { id: 674, quantity: 2 },
         { id: 671, quantity: 2 },
       ],
     },

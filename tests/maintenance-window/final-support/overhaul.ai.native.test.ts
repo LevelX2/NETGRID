@@ -4,7 +4,7 @@ import { getLegalActions } from "../../../packages/engine/src/index";
 import { nativeInput, overhaulFixture } from "./fixture";
 
 it.each([
-  [652, 3],
+  [674, 2],
   [671, 2],
 ])(
   "binds the actual canonical operation source to target %s's printed payment %s",

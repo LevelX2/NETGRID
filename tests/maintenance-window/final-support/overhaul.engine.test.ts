@@ -42,7 +42,7 @@ function replay(before: GameState, after: GameState) {
 }
 
 describe("Overhaul's printed repair payment", () => {
-  it.each([652, 671])(
+  it.each([674, 671])(
     "normally plays for one action and one credit, restores %s and archives the operation",
     (id) => {
       const f = overhaulFixture(id),
@@ -72,7 +72,7 @@ describe("Overhaul's printed repair payment", () => {
     const f = overhaulFixture();
     f.state.corpTemporaryInstallRezCredits = {
       sourceCardInstanceId: f.target,
-      sourceDefinitionId: 652,
+      sourceDefinitionId: 674,
       remaining: 3,
       usableFor: "corp_install_or_rez",
       returnUnusedAtTurnEnd: true,
