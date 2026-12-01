@@ -1023,6 +1023,20 @@
       "sha256": "4c0b3bfc3534bc4cc4ae270508fabb70b7fe3d0c2d3b0ed4b9725284910ce851",
       "promptFile": "mw-r33-troublemaker-v1.prompt.txt",
       "brief": "Ein kantiger dunkler Softwarekörper mit violetten Signalgliedern bewegt sich auf einer kupfernen Routingbahn und hinterlässt davon getrennte, verknäuelte Störfäden an mehreren intakten Knoten. Die Rückstände liegen vor einem bernsteinfarbenen Verteidigungsrelais und zeigen angesammelte Unordnung in der gemeinsamen Konzerninfrastruktur. Keine physische Zerstörung, Reparatur oder Darstellung bestimmter Spielzahlen. Sichtbarer Acryl-/Gouacheauftrag, abgenutzte helle Keramik, Kupfer und Indigo-/Petroltiefen führen die eigene Bildsprache fort. Neue Originalillustration für die aktuelle Revision von Störenfried / Troublemaker. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
+    },
+    {
+      "id": "mw-c21-load-regulator-v1",
+      "cardId": "card:mw-c21",
+      "title": {
+        "de": "Lastregler",
+        "en": "Load Regulator"
+      },
+      "artifactHash": "1c68f3daea0564dfcbd4aedd0ec514a694fe1f5008a7277e45a69fd31e8a5796",
+      "status": "draft",
+      "file": "mw-c21-load-regulator-v1.png",
+      "sha256": "4b2f23b3b4d78a211456e48fc8e9c415ca8f4c1998d425d859b340cf85a44b89",
+      "promptFile": "mw-c21-load-regulator-v1.prompt.txt",
+      "brief": "Ein intakter elektromechanischer Lastregler mit Kupferspule und eingerastetem Hebel leitet einen konzentrierten bernsteinfarbenen Leistungsschub über eine einzelne Leitung in den Emitter eines aktiven blauen ICE-Abwehrgitters. Hitzeverfärbung und feine Ermüdungsspuren am keramischen Emitterkragen zeigen Belastung am konkreten Verteidiger; die Steueranlage bleibt vollständig und wiederverwendbar. Ein Einstellrad deutet späteres Wiedereinregeln an. Sichtbarer Acryl-/Gouacheauftrag, Indigo-/Petroltiefen, abgenutzte Keramik und Kupfer führen die eigene Bildsprache fort. Neue Originalillustration für Lastregler / Load Regulator, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Kartenlayout stehen aus."
     }
   ]
 }
