@@ -2,7 +2,7 @@ import type { CardDefinitionId, Side } from "@netgrid/shared";
 import { useEffect, useMemo, useState } from "react";
 import type { PlayerView } from "../../lib/presented-player-view";
 
-import { revealedEventCardIds } from "../actions/access-review-derivation";
+import { publicChronicleCardDefinitionIds } from "../chronicle/chronicle-public-card-ids";
 import { visibleKnownCardIds } from "../cards/card-view-model";
 import {
   allCatalogProductSets,
@@ -206,7 +206,7 @@ export function useCatalogWorkspace({
       ...(selectedDetailId !== null ? [selectedDetailId] : []),
       ...(runOutcomeCardId !== undefined ? [runOutcomeCardId] : []),
       ...visibleKnownCardIds(playerView),
-      ...(playerView?.publicEvents ?? []).flatMap(revealedEventCardIds),
+      ...(playerView?.publicEvents ?? []).flatMap(publicChronicleCardDefinitionIds),
     ],
     [playerView, runOutcomeCardId, selectedDetailId],
   );
