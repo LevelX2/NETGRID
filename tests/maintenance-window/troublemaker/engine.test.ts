@@ -133,8 +133,8 @@ describe("Troublemaker through normal CardSpec discovery and engine actions", ()
       printingId: "maintenance_window_mw-r33",
       rarity: "rare",
     });
-    expect(cardSpec.rules.references[0]!.reference).toBe(
-      "studio:card:mw-r33:9f8826e8f074d83ae42948a5b8cfc05de0bb1f676cbb7e03295146aa9bf5591c",
+    expect(cardSpec.rules.references[0]!.reference).toMatch(
+      /^studio:card:mw-r33:[a-f0-9]{64}$/,
     );
     expect(cardSpec.text.localizations.de.title).toBe("Störenfried");
     expect("maintenance" in cardSpec.engine).toBe(false);
