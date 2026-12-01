@@ -167,41 +167,42 @@ function rebindProductionEditorial(
       rewordPrintedSource(readFileSync(file, "utf8"), previous, next),
     );
   }
-  for (const repo of new Set([
-    production.sourceRepository,
-    production.runtimeRepository,
-    production.workspace,
-  ])) {
-    for (const suffix of ["", "type-variants"]) {
-      const file = path.join(
-        repo,
-        "docs/ui-designsets/maintenance-window-studio/art",
-        suffix,
-        "manifest.json",
-      );
-      if (suffix && !existsSync(file)) continue;
-      const manifest = JSON.parse(readFileSync(file, "utf8"));
-      const entries = manifest.assets.filter(
-        (asset: { cardId: string; artifactHash: string }) =>
-          asset.cardId === previous.artifactId &&
-          asset.artifactHash === previous.hash,
-      );
-      ensure(
-        suffix || entries.length,
-        "PRODUCTION_ART_MISSING",
-        "Vorhandene Illustration der bisherigen Textfassung fehlt.",
-        422,
-      );
-      manifest.assets.push(
-        ...entries.map((asset: { id: string }) => ({
-          ...asset,
-          id: `${asset.id}-text-${next.hash.slice(0, 8)}`,
-          artifactHash: next.hash,
-        })),
-      );
-      updates.set(file, JSON.stringify(manifest, null, 2) + "\n");
+  if (production.results.some((result) => result.stage === "illustration"))
+    for (const repo of new Set([
+      production.sourceRepository,
+      production.runtimeRepository,
+      production.workspace,
+    ])) {
+      for (const suffix of ["", "type-variants"]) {
+        const file = path.join(
+          repo,
+          "docs/ui-designsets/maintenance-window-studio/art",
+          suffix,
+          "manifest.json",
+        );
+        if (suffix && !existsSync(file)) continue;
+        const manifest = JSON.parse(readFileSync(file, "utf8"));
+        const entries = manifest.assets.filter(
+          (asset: { cardId: string; artifactHash: string }) =>
+            asset.cardId === previous.artifactId &&
+            asset.artifactHash === previous.hash,
+        );
+        ensure(
+          suffix || entries.length,
+          "PRODUCTION_ART_MISSING",
+          "Vorhandene Illustration der bisherigen Textfassung fehlt.",
+          422,
+        );
+        manifest.assets.push(
+          ...entries.map((asset: { id: string }) => ({
+            ...asset,
+            id: `${asset.id}-text-${next.hash.slice(0, 8)}`,
+            artifactHash: next.hash,
+          })),
+        );
+        updates.set(file, JSON.stringify(manifest, null, 2) + "\n");
+      }
     }
-  }
   for (const [file, content] of updates) {
     const temporary = `${file}.${randomUUID()}.tmp`;
     writeFileSync(temporary, content);
