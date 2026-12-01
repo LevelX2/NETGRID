@@ -31,6 +31,7 @@ import {
   icebreakerStrengthModifierFromDeclarativeCounters,
   type EffectiveAgendaDifficultyDependencies,
 } from "../../ability-engine/effective-values";
+import { applyIceCounterStrengthMinimum } from "../../ability-engine/installed-ice-counters";
 import { iceStrengthModifierBonusFor } from "../../ability-engine/ice-strength-modifiers";
 import { icebreakerAbilitiesForDefinition } from "../../ability-engine/icebreaker-abilities";
 import {
@@ -1584,7 +1585,7 @@ function iceStrengthFor(
     additionalEncounterStrength +
     runEncounterBonus -
     pattelsReduction;
-  return total;
+  return applyIceCounterStrengthMinimum(state, iceId, total);
 }
 
 function visibleStrengthModifierForKnownCard(

@@ -35,7 +35,7 @@ export function assessEncounterStrengthPreparation(
   )?.engine.abilities?.find((a) =>
     a.effects.some((e) => e.kind === "add_current_encounter_ice_strength"),
   );
-  if (!ability) return undefined;
+  if (!ability || ability.kind !== "activated") return undefined;
   const action = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
@@ -90,6 +90,8 @@ export function assessEncounterStrengthPreparation(
     candidate.sourceCardInstanceId !== action.source ||
     q.sourceDefinitionId !== candidate.sourceDefinitionId ||
     q.capabilityKey !== ability.capabilityKey ||
+    q.sourceTrashed !==
+      ability.costs.some((cost) => cost.kind === "trash_source") ||
     !sameStructure(q.iceOrder, fort?.ice.map((c) => c.instanceId) ?? []) ||
     (context === "install"
       ? q.sourceServerId !== null ||

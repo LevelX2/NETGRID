@@ -1894,10 +1894,47 @@ function appendGenericAbilityEffect(
       (!runnerChange && effect.amount <= 0) ||
       Object.keys(effect).some(
         (key) =>
-          !["kind", "target", "amount", "expires", "visibility"].includes(key),
+          ![
+            "kind",
+            "target",
+            "amount",
+            "expires",
+            "visibility",
+            "runEndCounter",
+          ].includes(key),
       )
     )
       throw new Error("card_spec_unknown_current_encounter_strength_shape");
+    if (effect.runEndCounter) {
+      const delayed = effect.runEndCounter;
+      if (
+        runnerChange ||
+        delayed.counterType !== "strain" ||
+        !Number.isSafeInteger(delayed.amount) ||
+        delayed.amount <= 0 ||
+        delayed.counterEffect.kind !== "ice_strength" ||
+        delayed.counterEffect.minimumStrength !== 0 ||
+        !Number.isSafeInteger(delayed.counterEffect.amountPerCounter) ||
+        delayed.counterEffect.amountPerCounter >= 0 ||
+        Object.keys(delayed).some(
+          (key) => !["counterType", "amount", "counterEffect"].includes(key),
+        ) ||
+        Object.keys(delayed.counterEffect).some(
+          (key) =>
+            !["kind", "amountPerCounter", "minimumStrength"].includes(key),
+        )
+      )
+        throw Error("card_spec_unknown_run_end_ice_counter_shape");
+      overlay.effects.push({
+        kind: "persistent_counter_effect",
+        scope: "ice",
+        timing: "persistent",
+        resource: "strength",
+        target: "ice.run_end_strain_strength_penalty",
+        amountKind: "dynamic",
+        finite: false,
+      });
+    }
     overlay.effects.push({
       kind: "global_modifier",
       scope: "ice",
@@ -1916,6 +1953,29 @@ function appendGenericAbilityEffect(
       overlay.functionSignals.push("ice.corp_strength_support");
     if (ability.costs.some((cost) => cost.kind === "trash_source"))
       overlay.functionSignals.push("risk.self_trash");
+  }
+  if (effect.kind === "remove_all_counters_from_own_same_fort_ice") {
+    if (
+      entry.facts.side !== "corp" ||
+      ability.kind !== "activated" ||
+      ability.timing !== "corp_main" ||
+      ability.effects.length !== 1 ||
+      effect.counterType !== "strain" ||
+      effect.visibility !== "public" ||
+      Object.keys(effect).some(
+        (key) => !["kind", "counterType", "visibility"].includes(key),
+      )
+    )
+      throw Error("card_spec_unknown_local_ice_counter_removal_shape");
+    overlay.effects.push({
+      kind: "global_modifier",
+      scope: "ice",
+      timing,
+      resource: "strength",
+      target: "ice.same_fort_strain_counter_removal",
+      amountKind: "dynamic",
+      repeatable: true,
+    });
   }
   if (effect.kind === "private_look") {
     const consumed =

@@ -49,7 +49,26 @@ export function removeFromAllZones(state: GameState, cardId: string): void {
   specialZones.removedFromGame = specialZones.removedFromGame.filter(
     (id) => id !== cardId,
   );
-  if (wasInstalledCard) clearCardCounters(state, cardId);
+  if (wasInstalledCard) {
+    clearCardCounters(state, cardId);
+    // Installation-bound effects cannot follow this object through a leave/reinstall.
+    // Source-bound uses and aftermath on OTHER targets intentionally survive.
+    if (state.run?.runEndIceCounters) {
+      state.run.runEndIceCounters = state.run.runEndIceCounters.filter(
+        (record) => record.targetIceId !== cardId,
+      );
+      if (state.run.runEndIceCounters.length === 0)
+        delete state.run.runEndIceCounters;
+    }
+    if (state.run?.encounterIceStrengthBonuses) {
+      state.run.encounterIceStrengthBonuses =
+        state.run.encounterIceStrengthBonuses.filter(
+          (record) => record.targetIceId !== cardId,
+        );
+      if (state.run.encounterIceStrengthBonuses.length === 0)
+        delete state.run.encounterIceStrengthBonuses;
+    }
+  }
   if (wasInstalledCard && state.actionEconomy?.grants) {
     let revokedCorpActions = 0;
     let revokedRunnerActions = 0;

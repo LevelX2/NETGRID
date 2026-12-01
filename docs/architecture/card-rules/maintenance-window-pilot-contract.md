@@ -17,6 +17,42 @@ Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 
+Lastregler / Load Regulator (624, unverändertes Printing
+`maintenance_window_pilot_004_pressure-valve`) verwendet die freigegebene
+Studiofassung `studio:card:mw-c21:ae65a6bab022c109db7bea809f2388e18f20b7af0bbb5ca41f90d7a30111e6d8`.
+Das nicht einzigartige Common-Upgrade hat Rez 2 und Trash 3. Sein kostenloser
+örtlicher Begegnungsschub gibt +4, einmal je Exemplar und Run. Die vorhandene
+Limitverwaltung überlebt Derez und erneutes Rezzen desselben Exemplars.
+Der Bonus endet mit genau dieser Begegnung; eine gesonderte Runbindung
+vergibt danach je Nutzung einen Belastungsmarker am tatsächlich verstärkten
+ICE, auch bei erfolglosem Run und nach Quellenverlust. Der gemeinsame
+Zonenwechselpfad entfernt ausschließlich Bindungen an ein ausscheidendes
+Ziel. Eine Neuinstallation oder ein Ersatz erbt sie nicht.
+
+Die deklarierte Counterwirkung senkt die Stärke installierter ICE um einen
+Punkt je Belastungsmarker, unabhängig von vorhandenen Upgradeexemplaren.
+Ihre Untergrenze null wird erst nach sämtlichen Beiträgen berechnet; die
+Markerzahl bleibt unbeschränkt. Belastung erzeugt keine Wartung. Die zweite
+Hauptzugfähigkeit entfernt für eine Aktion und einen Credit alle Belastung
+genau eines eigenen örtlichen installierten ICE, einschließlich ungerezzter
+und wartender Ziele. Andere Marker und Wartungszustände bleiben erhalten.
+Allgemeine Reparaturquellen erhalten dadurch keine Belastungsreparatur.
+
+Die fokussierten Szenarien in den bestehenden
+`maintenance-window-pressure-valve.test.ts`-Dateien unter Cards und Engine
+prüfen Kosten, Wiederholung, Kopien, Quellenverlust, Zielersatz, verschiedene
+Runenden, Untergrenze, Reparatur, Sichtbarkeit und Replay. Die bestehenden
+Sterdroid-Fenster bleiben erhalten; beide Rechenreihenfolgen und das Ablaufende
+sind zusätzlich am tatsächlichen Effektresolver geprüft. Statische Hints
+beschreiben Schub, bleibenden dynamischen Nachteil und Reparatur. Die
+bisherigen engen KI-Vorbereitungs-/Encounterquotes bleiben für diese
+wiederverwendbare Mechanik ausdrücklich unvollständig und weisen den
+fehlenden Selbsttrash korrekt aus. Der vorhandene Defenseowner behält den
+gebundenen Pass; neue strategische Aktivierungs- oder Reparaturrouten und
+Balancepartien sind hier nicht nachgewiesen. Die alten generischen
+vollständigen Encounterquote-Regressionen verwenden jetzt Integritätsanker.
+Bilder und Studioquellen folgen außerhalb dieser Implementierungsstufe.
+
 Störenfried / Troublemaker (687, Printing `maintenance_window_mw-r33`) ist ein
 nicht einzigartiges Rare-Virusprogramm für zwei Installationscredits und
 einen MU. Der generische Erfolgsauslöser mit `timing: run_success` und

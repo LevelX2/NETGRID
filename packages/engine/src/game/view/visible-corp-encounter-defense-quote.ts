@@ -155,7 +155,7 @@ function currentEncounterStrengthQuote(
     runId: target.runId,
     stateVersion: state.stateVersion,
     creditCost,
-    sourceTrashed: true as const,
+    sourceTrashed: ability.costs.some((cost) => cost.kind === "trash_source"),
     expires: "encounter_end" as const,
     remainingEndTheRunCount,
   };

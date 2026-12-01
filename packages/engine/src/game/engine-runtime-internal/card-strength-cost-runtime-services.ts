@@ -1,3 +1,4 @@
+import { applyIceCounterStrengthMinimum } from "../../ability-engine/installed-ice-counters";
 import { runnerIceStrengthReductionsIgnored } from "../../ability-engine/encounter-ice-strength";
 import { type CardInstanceId, type GameState } from "@netgrid/shared";
 import { corpServerIdForInstalledCard } from "../payment";
@@ -72,7 +73,7 @@ export function createCardStrengthCostRuntimeServices(
       runtime.relativeIceStrengthBonusFor(state, iceId) +
       runEncounterBonus -
       pattelsReduction;
-    return total;
+    return applyIceCounterStrengthMinimum(state, iceId, total);
   }
 
   function runRemainderStrengthBonusForBreaker(

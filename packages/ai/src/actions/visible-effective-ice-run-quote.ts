@@ -96,6 +96,7 @@ const TRACE_COUNTER_TYPES = {
   kludge: true,
   term: true,
   drip: true,
+  strain: true,
   rebuild: true,
 } satisfies Record<CounterType, true>;
 

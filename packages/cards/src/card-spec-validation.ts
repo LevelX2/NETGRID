@@ -1607,7 +1607,14 @@ function assertCurrentEncounterIceStrengthEffects(
         (effects[0] as Record<string, unknown>).kind ===
           "ignore_runner_ice_strength_reductions"
           ? ["kind", "target", "expires", "visibility"]
-          : ["kind", "target", "amount", "expires", "visibility"],
+          : [
+              "kind",
+              "target",
+              "amount",
+              "expires",
+              "visibility",
+              "runEndCounter",
+            ],
       ),
       `${path}.effects[0]`,
     );
@@ -1626,6 +1633,67 @@ function assertCurrentEncounterIceStrengthEffects(
         `${path}.effects[0]`,
         "requires the current source-fort ICE, a positive fixed amount and encounter-end expiry",
       );
+    if (effect.runEndCounter !== undefined) {
+      const delayed = closedObject(
+        effect.runEndCounter,
+        new Set(["counterType", "amount", "counterEffect"]),
+        `${path}.effects[0].runEndCounter`,
+      );
+      const counterEffect = closedObject(
+        delayed.counterEffect,
+        new Set(["kind", "amountPerCounter", "minimumStrength"]),
+        `${path}.effects[0].runEndCounter.counterEffect`,
+      );
+      if (
+        runnerTarget ||
+        delayed.counterType !== "strain" ||
+        !Number.isSafeInteger(delayed.amount) ||
+        Number(delayed.amount) <= 0 ||
+        counterEffect.kind !== "ice_strength" ||
+        counterEffect.minimumStrength !== 0 ||
+        !Number.isSafeInteger(counterEffect.amountPerCounter) ||
+        Number(counterEffect.amountPerCounter) >= 0 ||
+        (record.limit as Record<string, unknown> | undefined)?.kind !==
+          "once_per_run_per_source"
+      )
+        invalid(
+          path,
+          "run-end ICE counters require a source-limited Corp encounter and negative counter strength",
+        );
+    }
+  }
+  for (const [index, ability] of denseArray(
+    value,
+    "$cardSpec.engine.abilities",
+  ).entries()) {
+    const record = ability as Record<string, unknown>;
+    const effects = Array.isArray(record.effects) ? record.effects : [];
+    for (const raw of effects) {
+      if (
+        (raw as Record<string, unknown>).kind !==
+        "remove_all_counters_from_own_same_fort_ice"
+      )
+        continue;
+      const path = `$cardSpec.engine.abilities[${index}]`;
+      const effect = closedObject(
+        raw,
+        new Set(["kind", "counterType", "visibility"]),
+        `${path}.effects[0]`,
+      );
+      if (
+        side !== "corp" ||
+        record.kind !== "activated" ||
+        record.timing !== "corp_main" ||
+        record.additionalTimings !== undefined ||
+        effects.length !== 1 ||
+        effect.counterType !== "strain" ||
+        effect.visibility !== "public"
+      )
+        invalid(
+          path,
+          "same-fort ICE counter removal requires one immediate Corp main effect",
+        );
+    }
   }
 }
 

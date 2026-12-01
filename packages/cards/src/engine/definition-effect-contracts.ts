@@ -107,6 +107,7 @@ export type CardEffectImplementation =
   | ReplaceFortCardsFromHqEffectImplementation
   | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
   | AddCurrentEncounterIceStrengthEffectImplementation
+  | RemoveSameFortIceCountersEffectImplementation
   | IgnoreRunnerIceStrengthReductionsEffectImplementation;
 
 /** The owning action pays its ordinary costs; target repair actions are omitted. */
@@ -409,6 +410,21 @@ export type AddCurrentEncounterIceStrengthEffectImplementation = {
   target: "encountered_ice_on_source_fort" | "encountered_ice";
   amount: number;
   expires: "encounter_end";
+  runEndCounter?: {
+    counterType: Extract<CounterType, "strain">;
+    amount: number;
+    counterEffect: {
+      kind: "ice_strength";
+      amountPerCounter: number;
+      minimumStrength: 0;
+    };
+  };
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+export type RemoveSameFortIceCountersEffectImplementation = {
+  kind: "remove_all_counters_from_own_same_fort_ice";
+  counterType: Extract<CounterType, "strain">;
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

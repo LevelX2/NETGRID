@@ -412,7 +412,7 @@ function publicScopeForCard(
   };
 }
 
-function installedCorpPosition(
+export function installedCorpPosition(
   state: GameState,
   cardInstanceId: CardInstanceId,
 ): PublicCounterMutationScope | undefined {

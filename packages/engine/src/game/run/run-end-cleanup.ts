@@ -29,6 +29,7 @@ import {
 } from "./run-server-identities";
 import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encounter-temporary-trace-credits";
 import { clearEncounterIceStrengthBonuses } from "../../ability-engine/encounter-ice-strength";
+import { resolveRunEndIceCounters } from "./run-end-ice-counters";
 
 import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
 
@@ -63,6 +64,7 @@ export function handleRunEndCleanup(
   if (!resumeAfterTag && run)
     clearEncounterTemporaryTraceCredits(run, legalAction);
   if (!resumeAfterTag && run) clearEncounterIceStrengthBonuses(run);
+  if (!resumeAfterTag && run) resolveRunEndIceCounters(host.state, legalAction);
   const fortBoundBreakerCounterAward =
     !resumeAfterTag && run
       ? applyFortBoundBreakerRunEndCounters(host, run)

@@ -84,7 +84,8 @@ export function validateCurrentEncounterStrengthQuote(
     (value.kind !== "ice_strength" &&
       value.kind !== "ice_strength_protection") ||
     value.schemaVersion !== 1 ||
-    value.sourceTrashed !== true ||
+    typeof value.sourceTrashed !== "boolean" ||
+    (value.complete === true && value.sourceTrashed !== true) ||
     value.expires !== "encounter_end" ||
     ![
       "actionId",
@@ -340,7 +341,8 @@ export function assessCurrentEncounterStrength(
     q.stateVersion !== action.payload?.encounterStrengthStateVersion ||
     q.creditCost !== action.costs.reduce((n, c) => n + (c.credits ?? 0), 0) ||
     action.costs.some((c) => !closed(c, ["credits"]) || !integer(c.credits)) ||
-    action.payload?.cardImplementationTrashSourceCost !== true
+    q.sourceTrashed !==
+      (action.payload?.cardImplementationTrashSourceCost === true)
   )
     return fail();
   const result = (productive: boolean, reason: string, value = 0) => ({
