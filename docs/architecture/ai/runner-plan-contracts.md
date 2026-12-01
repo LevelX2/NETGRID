@@ -2039,8 +2039,9 @@ Verbraucher, bei einer Wertungsfrist oder zu wenig Geld hält Development die
 Aktion ausdrücklich als derzeit nicht produktiv zurück. Sie bleibt damit
 zugeordnet, ohne einen Reparaturzwang oder eine allgemeine Ersatzroute zu
 erzeugen. Die Projektion endet nach der bezahlten Reparatur an der realen
-Engine-Fortsetzung. Native Kontrollen sichern tatsächliche Reparatur und
-Replay sowie drei unveränderte Live-Commitments aus freien Partien; die
+Engine-Fortsetzung. Native Kontrollen auf dem aktuellen Engine-Stand sichern
+tatsächliche Reparatur, Routing, Zahlungsgrenzen und Replay. Gegenfälle prüfen
+Wertungsfrist, zu wenig Geld und fehlenden bekannten Verbraucher. Die
 Lebenszyklusprüfung umfasst Installation, Nutzung, Wartung und normale
 Reparatur.
 

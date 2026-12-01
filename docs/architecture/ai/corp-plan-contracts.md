@@ -1394,9 +1394,12 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 Die zwingende öffentliche ICE-Sortenwahl bei jedem tatsächlichen Rez gehört
 dem vorhandenen Defense-Owner (`rez-subtype.ts`). Er bindet die aktuelle
 Quellinstanz, ihr physisches Fort, die vollständigen Engineoptionen und genau
-die aktuelle Resolve-Action. Die begrenzte Sortenbewertung bevorzugt vorhandene
-örtliche ICE, dann bekannte eigene HQ-ICE; Gleichstände bleiben deterministisch.
-Sie behauptet keinen künftigen Rezpreis oder Runstopp. Der ausgewählte
+die aktuelle Resolve-Action. Derselbe Defense-Consumer bewertet die Vorbereitung
+und die tatsächliche Wahl anhand privater bedingter Enginepreise je Sorte.
+Ein finanzierbarer Rabatt am aktuell angegriffenen ICE geht vor anderen
+finanzierbaren örtlichen Rabatten; örtlicher Bestand, eigene bekannte HQ-ICE
+und Sortenname brechen verbleibende Gleichstände deterministisch. Bereits
+gerezztes ICE zählt nicht als neuer Rabattempfänger. Der ausgewählte
 Defense-Plan hält Option, Choice-ID und StateVersion; der Payloadresolver
 überträgt ausschließlich diese Bindung. Eine fehlende oder veränderte
 Executor-/Optionsbindung scheitert sichtbar. Der native Nachweis liegt unter
@@ -4526,7 +4529,13 @@ Defense konsumiert `corpRootRezPreparationQuoteJson` als privaten bedingten
 Enginebeleg für lokale ICE-Rezrabatte, zusätzliche Root-Trashpreise und
 Runstart-ICE-Bewegung. Quelle, aktuelle Action, Version sowie Root- und
 ICE-Reihenfolge bleiben exakt gebunden. Enginequotierte Vorher-/Nachherpreise
-ersetzen keine künftigen LegalActions. Rabattvorbereitung reserviert mindestens
+ersetzen keine künftigen LegalActions. Die Rabattquote enthält alle tatsächlichen
+Sortenoptionen mit eigenen Empfängern. Vor dem Quellen-Rez und in der echten
+zwingenden Sortenwahl bindet `stage` jeweils die aktuelle Aktion und Version.
+Die bedingte Preisprojektion der gewählten Sorte endet nach Auflösung genau
+dieser Choice; eine noch offene Choice würde ihren Rabatt bewusst deaktivieren.
+Diese Fakten bleiben auch bei der Choice aus normalen Spielerangeboten und
+öffentlichen Ereignissen entfernt. Rabattvorbereitung reserviert mindestens
 einen tatsächlich finanzierbaren passenden Empfänger; während eines Runs muss
 dies das gerade angegangene ICE sein. Bewegungsbereitschaft erhält nur Wert,
 wenn die bestehende globale Schutzbewertung einen sinnvollen Spender belegt und

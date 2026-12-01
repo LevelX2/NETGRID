@@ -20,13 +20,21 @@ export function visibleRootRezPreparationQuote(
   state: GameState,
   action: LegalAction,
 ): CorpRootRezPreparationQuote | undefined {
-  if (action.side !== "corp" || action.type !== "rez_card") return;
-  const source = state.cardInstances[action.source];
-  const server = state.corp.servers.find((s) => s.root.includes(action.source));
+  if (action.side !== "corp") return;
+  const choice = state.pendingChoice;
+  const subtypeChoice =
+    action.type === "resolve_choice" &&
+    choice?.source === "corp.rez_ice_subtype" &&
+    choice.continuation?.family === "corp_rez_subtype";
+  if (action.type !== "rez_card" && !subtypeChoice) return;
+  const sourceId = subtypeChoice ? choice.sourceCardInstanceId : action.source;
+  const source = sourceId && state.cardInstances[sourceId];
+  const server =
+    sourceId && state.corp.servers.find((s) => s.root.includes(sourceId));
   if (
     !source ||
     !server ||
-    source.rezzed ||
+    source.rezzed !== subtypeChoice ||
     source.maintenance ||
     source.owner !== "corp" ||
     source.controller !== "corp" ||
@@ -40,9 +48,12 @@ export function visibleRootRezPreparationQuote(
     implementation &&
     closed(implementation, [
       "cardDefinitionId",
-      "installTargetBinding",
+      "rezTargetBinding",
       "modifiers",
     ]) &&
+    implementation.rezTargetBinding?.kind === "choose_ice_subtype_on_rez" &&
+    implementation.rezTargetBinding.stores === "selectedSubtype" &&
+    implementation.rezTargetBinding.visibility === "public" &&
     modifiers?.length &&
     modifiers.every(
       (m) =>
@@ -81,8 +92,11 @@ export function visibleRootRezPreparationQuote(
         Number.isSafeInteger(m.amount) &&
         m.amount > 0,
     );
-  if (!discount && !movement && !protection) return;
-  const quote = quoteCorpRootRezCost(state, action.source);
+  if ((!discount && !movement && !protection) || (subtypeChoice && !discount))
+    return;
+  const quote = subtypeChoice
+    ? { finalCredits: 0, costs: [] }
+    : quoteCorpRootRezCost(state, source.instanceId);
   if (
     quote.costs.some(
       (c) =>
@@ -103,6 +117,9 @@ export function visibleRootRezPreparationQuote(
   const base = {
     schemaVersion: "corp-root-rez-preparation-v1" as const,
     condition: "same_board_after_source_rez" as const,
+    stage: subtypeChoice
+      ? ("select_rez_subtype" as const)
+      : ("prepare_source_rez" as const),
     actionId: action.actionId,
     stateVersion: state.stateVersion,
     sourceCardInstanceId: source.instanceId,
@@ -158,42 +175,72 @@ export function visibleRootRezPreparationQuote(
             : [];
         }),
       };
+    if (
+      !implementation?.rezTargetBinding ||
+      (source.selectedSubtype !== undefined && subtypeChoice)
+    )
+      throw Error("root_rez_preparation_subtype_binding_unbound");
+    const beforeSourceRez: GameState = {
+      ...state,
+      cardInstances: {
+        ...state.cardInstances,
+        [source.instanceId]: { ...source, rezzed: false },
+      },
+    };
     return {
       ...base,
       kind: "local_ice_rez_discount",
-      receivers: server.ice.flatMap((id) => {
-        const ice = state.cardInstances[id]!;
-        if (
-          ice.rezzed ||
-          ice.maintenance ||
-          ice.controller !== "corp" ||
-          cardImplementationForDefinitionId(ice.definitionId)?.variableRez
-        )
-          return [];
-        const before = quoteCorpRezCost(state, id),
-          after = quoteCorpRezCost(projected, id);
-        if (
-          [before, after].some((q) =>
-            q.costs.some(
-              (c) =>
-                !closed(c, ["credits"]) ||
-                !Number.isSafeInteger(c.credits) ||
-                c.credits! < 0,
-            ),
-          )
-        )
-          return [];
-        return after.finalCredits < before.finalCredits
-          ? [
-              {
-                cardInstanceId: id,
-                definitionId: ice.definitionId,
-                beforeCredits: before.finalCredits,
-                afterCredits: after.finalCredits,
+      subtypeOptions: implementation.rezTargetBinding.choices.map(
+        (subtype) => ({
+          subtype,
+          receivers: server.ice.flatMap((id) => {
+            const ice = state.cardInstances[id]!;
+            if (
+              ice.rezzed ||
+              ice.maintenance ||
+              ice.controller !== "corp" ||
+              cardImplementationForDefinitionId(ice.definitionId)?.variableRez
+            )
+              return [];
+            const selectedSource: GameState = {
+              ...projected,
+            // The conditional branch has completed this exact mandatory choice.
+            // Leaving it pending would deliberately keep its discount inactive.
+            pendingChoice: subtypeChoice ? undefined : projected.pendingChoice,
+              cardInstances: {
+                ...projected.cardInstances,
+                [source.instanceId]: {
+                  ...projected.cardInstances[source.instanceId]!,
+                  selectedSubtype: subtype,
+                },
               },
-            ]
-          : [];
-      }),
+            };
+            const before = quoteCorpRezCost(beforeSourceRez, id),
+              after = quoteCorpRezCost(selectedSource, id);
+            if (
+              [before, after].some((q) =>
+                q.costs.some(
+                  (c) =>
+                    !closed(c, ["credits"]) ||
+                    !Number.isSafeInteger(c.credits) ||
+                    c.credits! < 0,
+                ),
+              )
+            )
+              return [];
+            return after.finalCredits < before.finalCredits
+              ? [
+                  {
+                    cardInstanceId: id,
+                    definitionId: ice.definitionId,
+                    beforeCredits: before.finalCredits,
+                    afterCredits: after.finalCredits,
+                  },
+                ]
+              : [];
+          }),
+        }),
+      ),
     };
   }
   if (

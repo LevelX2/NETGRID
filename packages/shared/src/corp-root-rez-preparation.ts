@@ -1,11 +1,24 @@
 import type { CardDefinitionId, CardInstanceId, ServerId } from "./index";
 
-/** Actor-private conditional facts for one current root rez. Later actions
- * must be obtained again from the Engine in their actual windows.
+export type CorpRootRezPreparationReceiver = {
+  cardInstanceId: CardInstanceId;
+  definitionId: CardDefinitionId;
+  beforeCredits: number;
+  afterCredits: number;
+};
+
+export type CorpRezDiscountSubtypeOption = {
+  subtype: "wall" | "sentry" | "code_gate";
+  receivers: CorpRootRezPreparationReceiver[];
+};
+
+/** Actor-private conditional facts for the current root rez or its actual
+ * mandatory subtype choice. Later ICE actions need fresh Engine offers.
  */
 export type CorpRootRezPreparationQuote = {
   schemaVersion: "corp-root-rez-preparation-v1";
   condition: "same_board_after_source_rez";
+  stage: "prepare_source_rez" | "select_rez_subtype";
   actionId: string;
   stateVersion: number;
   sourceCardInstanceId: CardInstanceId;
@@ -17,21 +30,11 @@ export type CorpRootRezPreparationQuote = {
 } & (
   | {
       kind: "local_ice_rez_discount";
-      receivers: Array<{
-        cardInstanceId: CardInstanceId;
-        definitionId: CardDefinitionId;
-        beforeCredits: number;
-        afterCredits: number;
-      }>;
+      subtypeOptions: CorpRezDiscountSubtypeOption[];
     }
   | {
       kind: "local_root_trash_tax";
-      receivers: Array<{
-        cardInstanceId: CardInstanceId;
-        definitionId: CardDefinitionId;
-        beforeCredits: number;
-        afterCredits: number;
-      }>;
+      receivers: CorpRootRezPreparationReceiver[];
     }
   | {
       kind: "run_start_ice_move";

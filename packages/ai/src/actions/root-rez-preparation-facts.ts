@@ -33,7 +33,14 @@ export function currentRootRezPreparationFacts(
   if (raw === undefined) {
     const source = input.playerView.servers
       .flatMap((s) => s.root)
-      .find((c) => c.instanceId === action.source);
+      .find(
+        (c) =>
+          c.instanceId ===
+          (action.type === "resolve_choice" &&
+          input.playerView.pendingChoice?.source === "corp.rez_ice_subtype"
+            ? input.playerView.pendingChoice.sourceCardInstanceId
+            : action.source),
+      );
     const engine =
       source?.definitionId &&
       planningCardByDefinitionId(source.definitionId)?.engine;
@@ -42,9 +49,10 @@ export function currentRootRezPreparationFacts(
       closed(engine, [
         "schemaVersion",
         "characteristics",
-        "installTargetBinding",
+        "rezTargetBinding",
         "modifiers",
       ]) &&
+      engine.rezTargetBinding?.kind === "choose_ice_subtype_on_rez" &&
       engine.modifiers?.length &&
       engine.modifiers.every(
         (m) =>
@@ -81,10 +89,12 @@ export function currentRootRezPreparationFacts(
           m.amount > 0,
       );
     if (
-      action.type === "rez_card" &&
+      (action.type === "rez_card" ||
+        (action.type === "resolve_choice" &&
+          input.playerView.pendingChoice?.source === "corp.rez_ice_subtype")) &&
       source?.known &&
       !source.maintenance &&
-      !source.rezzed &&
+      (action.type === "resolve_choice" || !source.rezzed) &&
       (discount || movement || protection)
     )
       return fail();
@@ -99,10 +109,27 @@ export function currentRootRezPreparationFacts(
   const server = input.playerView.servers.find(
     (s) => s.id === q?.sourceServerId,
   );
-  const source = server?.root.find((c) => c.instanceId === action.source);
+  const source = server?.root.find(
+    (c) => c.instanceId === q?.sourceCardInstanceId,
+  );
+  const subtypeChoice = q?.stage === "select_rez_subtype";
+  const pending = input.playerView.pendingChoice;
+  const currentStage = subtypeChoice
+    ? action.type === "resolve_choice" &&
+      pending?.source === "corp.rez_ice_subtype" &&
+      pending.sourceCardInstanceId === source?.instanceId &&
+      pending.sourceCardDefinitionId === source?.definitionId &&
+      source?.rezzed &&
+      source.selectedSubtype === undefined &&
+      q.kind === "local_ice_rez_discount"
+    : q?.stage === "prepare_source_rez" &&
+      action.type === "rez_card" &&
+      source?.instanceId === action.source &&
+      !source.rezzed;
   const keys = [
     "schemaVersion",
     "condition",
+    "stage",
     "actionId",
     "stateVersion",
     "sourceCardInstanceId",
@@ -117,18 +144,18 @@ export function currentRootRezPreparationFacts(
     !q ||
     !closed(q, [
       ...keys,
-      ...(q.kind === "local_ice_rez_discount" ||
-      q.kind === "local_root_trash_tax"
-        ? ["receivers"]
-        : ["capabilityKey", "activationCredits", "donors"]),
+      ...(q.kind === "local_ice_rez_discount"
+        ? ["subtypeOptions"]
+        : q.kind === "local_root_trash_tax"
+          ? ["receivers"]
+          : ["capabilityKey", "activationCredits", "donors"]),
     ]) ||
     !input.legalActions.includes(action) ||
     !actionMatchesCurrentDecision(input, action) ||
     input.side !== "corp" ||
-    action.type !== "rez_card" ||
+    !currentStage ||
     !server ||
     !source?.known ||
-    source.rezzed ||
     source.maintenance ||
     source.owner !== "corp" ||
     source.controller !== "corp" ||
@@ -154,45 +181,72 @@ export function currentRootRezPreparationFacts(
     q.kind === "local_ice_rez_discount" ||
     q.kind === "local_root_trash_tax"
   ) {
+    const binding = planningCardByDefinitionId(source.definitionId!)?.engine
+      .rezTargetBinding;
     if (
-      !Array.isArray(q.receivers) ||
-      q.receivers.some(
-        (r) => !r || typeof r !== "object" || Array.isArray(r),
-      ) ||
-      new Set(q.receivers.map((r) => r.cardInstanceId)).size !==
-        q.receivers.length
+      q.kind === "local_ice_rez_discount" &&
+      (binding?.kind !== "choose_ice_subtype_on_rez" ||
+        binding.choices.length < 1 ||
+        !Array.isArray(q.subtypeOptions) ||
+        q.subtypeOptions.length !== binding.choices.length ||
+        new Set(q.subtypeOptions.map((o) => o?.subtype)).size !==
+          binding.choices.length ||
+        q.subtypeOptions.some(
+          (o) =>
+            !o ||
+            !closed(o, ["subtype", "receivers"]) ||
+            !binding.choices.includes(o.subtype),
+        ))
     )
       return fail();
-    for (const r of q.receivers) {
-      const target = (
-        q.kind === "local_ice_rez_discount" ? server.ice : server.root
-      ).find((c) => c.instanceId === r.cardInstanceId);
+    const groups =
+      q.kind === "local_ice_rez_discount"
+        ? q.subtypeOptions
+        : [{ subtype: undefined, receivers: q.receivers }];
+    for (const group of groups) {
       if (
-        !closed(r, [
-          "cardInstanceId",
-          "definitionId",
-          "beforeCredits",
-          "afterCredits",
-        ]) ||
-        !target?.known ||
-        target.owner !== "corp" ||
-        target.controller !== "corp" ||
-        target.definitionId !== r.definitionId ||
-        !integer(r.beforeCredits) ||
-        !integer(r.afterCredits) ||
-        (q.kind === "local_ice_rez_discount"
-          ? target.rezzed ||
-            target.maintenance ||
-            r.afterCredits >= r.beforeCredits ||
-            target.effectiveRezCostQuote?.complete !== true ||
-            target.effectiveRezCostQuote.finalCredits !== r.beforeCredits
-          : target.instanceId === source.instanceId ||
-            !["asset", "upgrade"].includes(target.type ?? "") ||
-            r.afterCredits <= r.beforeCredits ||
-            !integer(target.trashCost) ||
-            r.beforeCredits < target.trashCost)
+        !Array.isArray(group.receivers) ||
+        group.receivers.some(
+          (r) => !r || typeof r !== "object" || Array.isArray(r),
+        ) ||
+        new Set(group.receivers.map((r) => r.cardInstanceId)).size !==
+          group.receivers.length
       )
         return fail();
+      for (const r of group.receivers) {
+        const target = (
+          q.kind === "local_ice_rez_discount" ? server.ice : server.root
+        ).find((c) => c.instanceId === r.cardInstanceId);
+        if (
+          !closed(r, [
+            "cardInstanceId",
+            "definitionId",
+            "beforeCredits",
+            "afterCredits",
+          ]) ||
+          !target?.known ||
+          target.owner !== "corp" ||
+          target.controller !== "corp" ||
+          target.definitionId !== r.definitionId ||
+          !integer(r.beforeCredits) ||
+          !integer(r.afterCredits) ||
+          (q.kind === "local_ice_rez_discount"
+            ? target.rezzed ||
+              target.maintenance ||
+              r.afterCredits >= r.beforeCredits ||
+              !target.subtypes?.includes(group.subtype!) ||
+              (!subtypeChoice &&
+                (target.effectiveRezCostQuote?.complete !== true ||
+                  target.effectiveRezCostQuote.finalCredits !==
+                    r.beforeCredits))
+            : target.instanceId === source.instanceId ||
+              !["asset", "upgrade"].includes(target.type ?? "") ||
+              r.afterCredits <= r.beforeCredits ||
+              !integer(target.trashCost) ||
+              r.beforeCredits < target.trashCost)
+        )
+          return fail();
+      }
     }
   } else if (q.kind === "run_start_ice_move") {
     const expected = input.playerView.servers.flatMap((s) =>
