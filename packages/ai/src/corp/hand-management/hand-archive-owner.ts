@@ -25,7 +25,10 @@ import {
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
 
-function currentNeed(input: AiDecisionInput, card: VisibleCard) {
+export function corpHandArchiveCurrentNeed(
+  input: AiDecisionInput,
+  card: VisibleCard,
+) {
   const ability = card.definitionId
       ? corpHandArchiveFunction(card.definitionId)
       : undefined,
@@ -59,7 +62,7 @@ export function corpHandArchiveFunctionSignals(
   const repairs = input.legalActions
     .flatMap((action) => {
       const r = currentCorpHandArchiveRestoration(input, action),
-        need = r && currentNeed(input, r.target);
+        need = r && corpHandArchiveCurrentNeed(input, r.target);
       return r &&
         need &&
         input.playerView.own.clicks >= r.cost.clicks + 1 &&
@@ -143,7 +146,7 @@ export function corpHandArchiveFunctionSignals(
       continue;
     }
     const q = currentCorpHandArchiveAbility(input, action),
-      need = q && currentNeed(input, q.source);
+      need = q && corpHandArchiveCurrentNeed(input, q.source);
     if (!q || !need || !candidates.some((c) => c.actionId === action.actionId))
       continue;
     result.push({

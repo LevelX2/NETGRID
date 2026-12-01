@@ -102,7 +102,9 @@ export function validateEncounterStrengthPreparationQuote(
         "remainingEndTheRunCount",
       ].every((k) => integer(value[k])) ||
       value.remainingEndTheRunCount === 0 ||
-      !sameStructure(value.iceOrder, [value.targetIceInstanceId])
+      !value.iceOrder.includes(value.targetIceInstanceId) ||
+      (value.context === "install" &&
+        !sameStructure(value.iceOrder, [value.targetIceInstanceId]))
     )
       return invalid();
     validateEncounterStrengthProjection(value);

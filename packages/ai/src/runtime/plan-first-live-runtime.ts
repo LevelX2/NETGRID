@@ -4,6 +4,7 @@ import {
 } from "../runner/run-window/run-window-optional-choices";
 import { isRemoteServerId } from "@netgrid/shared";
 import { bindCurrentCorpHandArchiveSemantics } from "../actions/corp-hand-archive-facts";
+import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
 import {
   corpHandArchiveChoiceSignal,
   corpHandArchiveFunctionSignals,
@@ -3647,6 +3648,12 @@ function corpContext(
   const discoveredDomain = {
     ...rawDomain,
     handManagement: [
+      ...corpHandArchivePreparationSignals(
+        input,
+        sourceBoundCandidates,
+        rawDomain.scoreProjects,
+        rawDomain.centralDefenseAllocation,
+      ),
       ...corpHandArchiveFunctionSignals(input, sourceBoundCandidates),
       ...rawDomain.handManagement,
     ],
