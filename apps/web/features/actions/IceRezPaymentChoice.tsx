@@ -66,6 +66,11 @@ export function IceRezPaymentChoice({
       }}
     >
       <p className="meta">{t("price", { amount: payment.creditCost })}</p>
+      {balance && balance.automaticCredits > 0 ? (
+        <p className="meta">
+          {t("automatic", { amount: balance.automaticCredits })}
+        </p>
+      ) : null}
       <p className="meta">{t("optional")}</p>
       {sources.map(({ option, source, value }) => (
         <label className="tracePaymentSource" key={option.id}>

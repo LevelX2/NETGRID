@@ -32,7 +32,7 @@ import {
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 describe("finite hosted ICE rez reserves", () => {
   it("round-trips freely chosen source amounts through the normal numeric player offer and replays", () => {
-    const f = reserveFixture({ cash: 2 }),
+    const f = reserveFixture({ agendas: 0, station: true, cash: 2 }),
       initial = structuredClone(f.state);
     const state = apply(f.state, "corp", (a) => a.type === "rez_ice"),
       offer = buildMatchPlayerOffer(getPlayerView(state, "corp")),
@@ -46,7 +46,7 @@ describe("finite hosted ICE rez reserves", () => {
       source = choice.options.find(
         (o) =>
           o.metadata?.corpIceRezPaymentSource?.sourceCardInstanceId ===
-          f.agendas[0],
+          f.station,
       )!;
     expect(
       offer.legalActions.every((a) => !("corpIceRezPaymentQuote" in a)),
@@ -67,7 +67,7 @@ describe("finite hosted ICE rez reserves", () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.corp.credits).toBe(0);
-    expect(result.state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(4);
+    expect(result.state.cardInstances[f.station!]!.counters?.bit).toBe(4);
     const replay = replayEvents(
       initial,
       result.state.eventLog.slice(initial.eventLog.length),
@@ -80,6 +80,8 @@ describe("finite hosted ICE rez reserves", () => {
       (d) => d.title === "Forged Activation Orders",
     )!;
     const f = reserveFixture({
+      agendas: 0,
+      station: true,
       main: true,
       cash: 0,
       extraRunnerIds: [forced.id],
@@ -103,7 +105,7 @@ describe("finite hosted ICE rez reserves", () => {
     expect(
       JSON.stringify(toPublicEventForSide(state.eventLog.at(-1)!, "runner")),
     ).not.toContain("Wall of Static");
-    const result = reservePayment(state, [[f.agendas[0]!, 3]]);
+    const result = reservePayment(state, [[f.station!, 3]]);
     expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
       true,
     );
@@ -173,7 +175,8 @@ describe("finite hosted ICE rez reserves", () => {
   });
   it("retains Work Order's paid action and real three-credit reduction while its separate rez payment is chosen", () => {
     const f = reserveFixture({
-      agendas: 2,
+      agendas: 1,
+      station: true,
       main: true,
       extraCorpIds: [649],
       iceTitle: "Cerberus",
@@ -196,17 +199,14 @@ describe("finite hosted ICE rez reserves", () => {
     expect(
       JSON.stringify(toPublicEventForSide(state.eventLog.at(-1)!, "runner")),
     ).not.toContain("Cerberus");
-    const paid = reservePayment(state, [
-      [f.agendas[0]!, 5],
-      [f.agendas[1]!, 3],
-    ]);
+    const paid = reservePayment(state, [[f.station!, 3]]);
     expect(paid.ok, !paid.ok ? JSON.stringify(paid.error) : "").toBe(true);
     if (!paid.ok) return;
     state = paid.state;
     expect(state.corp.clicks).toBe(clicks - 1);
     expect(state.corp.credits).toBe(0);
     expect(state.cardInstances[f.ice]!.rezzed).toBe(true);
-    expect(state.cardInstances[f.agendas[1]!]!.counters?.bit).toBe(2);
+    expect(state.cardInstances[f.station!]!.counters?.bit).toBe(2);
     const replay = replayEvents(
       initial,
       state.eventLog.slice(initial.eventLog.length),
@@ -226,7 +226,7 @@ describe("finite hosted ICE rez reserves", () => {
     expect(state.cardInstances[f.ice]!.rezzed).toBe(true);
     expect(state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(5);
   });
-  it("quotes and pays a discounted normal run-window rez without consuming its source until confirmation", () => {
+  it("automatically pays the actual Olivia discount without a quantity choice", () => {
     const discount = CARD_DEFINITIONS.find((d) =>
       cardImplementationForDefinitionId(d.id)?.fortRunWindows?.some(
         (w) => w.kind === "discounted_rez_ice_on_this_fort",
@@ -263,19 +263,17 @@ describe("finite hosted ICE rez reserves", () => {
       (a) =>
         a.type === "rez_ice" && a.payload?.discountedRezSourceCardId === source,
     );
-    expect(state.pendingChoice?.corpIceRezPayment?.creditCost).toBe(5);
-    expect(state.run?.discountedRezUsedSourceIdsThisRun).toBeUndefined();
-    const paid = reservePayment(state, [[f.agendas[0]!, 5]]);
-    expect(paid.ok, !paid.ok ? JSON.stringify(paid.error) : "").toBe(true);
-    if (!paid.ok) return;
-    expect(paid.state.run?.discountedRezUsedSourceIdsThisRun).toEqual([source]);
-    expect(paid.state.run?.temporaryDiscountedRezzedIceIds).toContain(f.ice);
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.cardInstances[f.agendas[0]!]!.counters?.bit).toBeUndefined();
+    expect(state.cardInstances[f.ice]!.rezzed).toBe(true);
+    expect(state.run?.discountedRezUsedSourceIdsThisRun).toEqual([source]);
+    expect(state.run?.temporaryDiscountedRezzedIceIds).toContain(f.ice);
     const replay = replayEvents(
       initial,
-      paid.state.eventLog.slice(initial.eventLog.length),
+      state.eventLog.slice(initial.eventLog.length),
     );
     expect(replay.ok).toBe(true);
-    expect(replay.actualFinalStateHash).toBe(hashState(paid.state));
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
   });
   it("offers and pays an exact variable rez variant using finite sources", () => {
     const variable = CARD_DEFINITIONS.find(
@@ -296,17 +294,13 @@ describe("finite hosted ICE rez reserves", () => {
     const price = offered.costs.reduce((n, c) => n + (c.credits ?? 0), 0),
       value = offered.payload!.variableRezValue;
     const state = apply(
-        f.state,
-        "corp",
-        (a) => a.actionId === offered.actionId,
-      ),
-      paid = reservePayment(state, [[f.agendas[0]!, price]]);
-    expect(paid.ok, !paid.ok ? JSON.stringify(paid.error) : "").toBe(true);
-    if (!paid.ok) return;
-    expect(paid.state.cardInstances[f.ice]!.variableIceState?.value).toBe(
-      value,
+      f.state,
+      "corp",
+      (a) => a.actionId === offered.actionId,
     );
-    expect(paid.state.cardInstances[f.agendas[0]!]!.counters?.bit ?? 0).toBe(
+    expect(state.pendingChoice).toBeUndefined();
+    expect(state.cardInstances[f.ice]!.variableIceState?.value).toBe(value);
+    expect(state.cardInstances[f.agendas[0]!]!.counters?.bit ?? 0).toBe(
       5 - price,
     );
   });
@@ -353,14 +347,14 @@ describe("finite hosted ICE rez reserves", () => {
     expect(replay.actualFinalStateHash).toBe(hashState(state));
   });
   it("revalidates actual sources, current costs and state version when the payment is submitted", () => {
-    const f = reserveFixture(),
+    const f = reserveFixture({ agendas: 0, station: true }),
       state = apply(f.state, "corp", (a) => a.type === "rez_ice");
     const drift = structuredClone(state);
-    drift.cardInstances[f.agendas[0]!]!.counters = { bit: 4 };
-    expect(reservePayment(drift, [[f.agendas[0]!, 3]]).ok).toBe(false);
+    drift.cardInstances[f.station!]!.counters = { bit: 4 };
+    expect(reservePayment(drift, [[f.station!, 3]]).ok).toBe(false);
     const gone = structuredClone(state);
-    gone.corp.scoreArea = [];
-    expect(reservePayment(gone, [[f.agendas[0]!, 3]]).ok).toBe(false);
+    gone.cardInstances[f.station!]!.rezzed = false;
+    expect(reservePayment(gone, [[f.station!, 3]]).ok).toBe(false);
     const action = getLegalActions(state, "corp")[0]!;
     expect(
       applyAction(state, {
@@ -376,9 +370,9 @@ describe("finite hosted ICE rez reserves", () => {
       }).ok,
     ).toBe(false);
     expect(state.cardInstances[f.ice]!.rezzed).toBe(false);
-    expect(state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(5);
+    expect(state.cardInstances[f.station!]!.counters?.bit).toBe(5);
   });
-  it("loads five on score without cash and preserves the scored agenda after partial or full use", () => {
+  it("loads five on score and automatically pays without a quantity choice", () => {
     const f = reserveFixture();
     expect(f.state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(5);
     expect(f.state.corp.credits).toBe(0);
@@ -389,17 +383,7 @@ describe("finite hosted ICE rez reserves", () => {
       (a) => a.type === "rez_ice" && a.source === f.ice,
     );
     expect(state.corp.credits).toBe(0);
-    expect(state.cardInstances[f.ice]!.rezzed).toBe(false);
-    expect(state.pendingChoice?.corpIceRezPayment).toMatchObject({
-      creditCost: 3,
-      regularCreditsAvailable: 0,
-    });
-    const result = reservePayment(state, [[f.agendas[0]!, 3]]);
-    expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
-      true,
-    );
-    if (!result.ok) return;
-    state = result.state;
+    expect(state.pendingChoice).toBeUndefined();
     expect(state.cardInstances[f.ice]!.rezzed).toBe(true);
     expect(state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(2);
     expect(state.corp.scoreArea).toContain(f.agendas[0]);
@@ -412,7 +396,7 @@ describe("finite hosted ICE rez reserves", () => {
     expect(replay.actualFinalStateHash).toBe(hashState(state));
   });
   it("offers optional zero use and preserves every reserve when the normal pool pays", () => {
-    const f = reserveFixture({ agendas: 2, station: true, cash: 3 });
+    const f = reserveFixture({ agendas: 0, station: true, cash: 3 });
     const state = apply(f.state, "corp", (a) => a.type === "rez_ice");
     const result = reservePayment(state, []);
     expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
@@ -425,27 +409,27 @@ describe("finite hosted ICE rez reserves", () => {
   });
   it("combines chosen partial amounts from several sources and normal credits without draining other sources", () => {
     const f = reserveFixture({ agendas: 2, station: true, cash: 1 });
+    f.state.cardInstances[f.agendas[0]!]!.counters = { bit: 1 };
+    f.state.cardInstances[f.agendas[1]!]!.counters = {};
     const state = apply(f.state, "corp", (a) => a.type === "rez_ice");
-    const result = reservePayment(state, [
-      [f.agendas[0]!, 1],
-      [f.station!, 1],
-    ]);
+    const result = reservePayment(state, [[f.station!, 1]]);
     expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
       true,
     );
     if (!result.ok) return;
     expect(result.state.corp.credits).toBe(0);
-    expect(result.state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(4);
-    expect(result.state.cardInstances[f.agendas[1]!]!.counters?.bit).toBe(5);
+    expect(result.state.cardInstances[f.agendas[0]!]!.counters?.bit ?? 0).toBe(
+      0,
+    );
+    expect(result.state.cardInstances[f.agendas[1]!]!.counters?.bit ?? 0).toBe(
+      0,
+    );
     expect(result.state.cardInstances[f.station!]!.counters?.bit).toBe(4);
   });
   it("trashes an exhausted installed source after payment while retaining exhausted scored sources", () => {
     const f = reserveFixture({ station: true, iceTitle: "Cerberus", cash: 1 });
     const state = apply(f.state, "corp", (a) => a.type === "rez_ice");
-    const result = reservePayment(state, [
-      [f.agendas[0]!, 5],
-      [f.station!, 5],
-    ]);
+    const result = reservePayment(state, [[f.station!, 5]]);
     expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
       true,
     );
@@ -459,7 +443,7 @@ describe("finite hosted ICE rez reserves", () => {
     expect(result.state.corp.credits).toBe(0);
   });
   it("does not reveal the unrezzed ICE or mutate the source while its payment choice is open", () => {
-    const f = reserveFixture();
+    const f = reserveFixture({ agendas: 0, station: true });
     const state = apply(f.state, "corp", (a) => a.type === "rez_ice");
     expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
     expect(
@@ -468,8 +452,8 @@ describe("finite hosted ICE rez reserves", () => {
     ).toBe(false);
     const event = toPublicEventForSide(state.eventLog.at(-1)!, "runner");
     expect(JSON.stringify(event)).not.toContain(f.iceDefinition.title);
-    expect(state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(5);
-    const result = reservePayment(state, [[f.agendas[0]!, 3]]);
+    expect(state.cardInstances[f.station!]!.counters?.bit).toBe(5);
+    const result = reservePayment(state, [[f.station!, 3]]);
     expect(result.ok, !result.ok ? JSON.stringify(result.error) : "").toBe(
       true,
     );
@@ -497,13 +481,13 @@ describe("finite hosted ICE rez reserves", () => {
   )(
     "rejects invalid or insufficient allocation $entries atomically",
     ({ entries }) => {
-      const f = reserveFixture();
+      const f = reserveFixture({ agendas: 0, station: true });
       const state = apply(f.state, "corp", (a) => a.type === "rez_ice");
       const before = hashState(state);
       const result = reservePayment(
         state,
         entries.map(([id, amount]) => [
-          id === "source" ? f.agendas[0]! : id,
+          id === "source" ? f.station! : id,
           amount,
         ]),
       );

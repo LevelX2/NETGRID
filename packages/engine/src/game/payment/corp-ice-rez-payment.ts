@@ -1,10 +1,11 @@
 import { iceRezDerezDiscountForAction } from "./corp-ice-rez-derez-discount";
-import type {
-  CardInstanceId,
-  CorpIceRezPaymentQuote,
-  CorpIceRezPaymentSource,
-  GameState,
-  LegalAction,
+import {
+  corpIceRezPaymentBalance,
+  type CardInstanceId,
+  type CorpIceRezPaymentQuote,
+  type CorpIceRezPaymentSource,
+  type GameState,
+  type LegalAction,
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { definitionFor } from "../state/card-server-lookup";
@@ -12,8 +13,12 @@ import { definitionFor } from "../state/card-server-lookup";
 /** Read only the actual public finite sources. These credits never join Corp cash. */
 export function corpIceRezPaymentSources(
   state: GameState,
+  creditCost = Number.MAX_SAFE_INTEGER,
 ): CorpIceRezPaymentSource[] {
+  if (!Number.isSafeInteger(creditCost) || creditCost < 0)
+    throw new Error("corp_ice_rez_payment_cost_invalid");
   const result: CorpIceRezPaymentSource[] = [];
+  const scoringVersions = new Map<CardInstanceId, number>();
   const candidates = [
     ...state.corp.scoreArea,
     ...state.corp.servers.flatMap((s) => s.root),
@@ -55,6 +60,23 @@ export function corpIceRezPaymentSources(
     const available = instance.counters?.bit ?? 0;
     if (!Number.isSafeInteger(available) || available < 0)
       throw new Error("corp_ice_rez_credit_source_amount_invalid");
+    if (
+      "spendPolicy" in source &&
+      source.spendPolicy === "automatic_scoring_order"
+    ) {
+      const scoredAt = instance.scoredAtStateVersion;
+      if (
+        source.availability !== "corp_scored" ||
+        typeof scoredAt !== "number" ||
+        !Number.isSafeInteger(scoredAt) ||
+        scoredAt < 1 ||
+        scoredAt > state.stateVersion
+      )
+        throw new Error(
+          "corp_ice_rez_automatic_source_scoring_binding_invalid",
+        );
+      scoringVersions.set(cardId, scoredAt);
+    }
     if (available > 0)
       result.push({
         sourceCardInstanceId: cardId,
@@ -63,8 +85,43 @@ export function corpIceRezPaymentSources(
         onEmpty: source.onEmpty,
       });
   }
-  return result.sort((a, b) =>
-    a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
+  result.sort((a, b) => {
+    const av = scoringVersions.get(a.sourceCardInstanceId);
+    const bv = scoringVersions.get(b.sourceCardInstanceId);
+    return (
+      Number(bv !== undefined) - Number(av !== undefined) ||
+      (av !== undefined && bv !== undefined ? av - bv : 0) ||
+      (a.sourceCardInstanceId < b.sourceCardInstanceId ? -1 : 1)
+    );
+  });
+  let remaining = creditCost;
+  return result.map((source) => {
+    if (!scoringVersions.has(source.sourceCardInstanceId)) return source;
+    const automaticAmount = Math.min(remaining, source.available);
+    remaining -= automaticAmount;
+    return { ...source, automaticAmount };
+  });
+}
+
+/** Only compulsory sources extend paths whose existing payment has no optional choice. */
+export function corpAutomaticIceRezCreditsAvailable(state: GameState): number {
+  const total = corpIceRezPaymentSources(state).reduce(
+    (sum, source) => sum + (source.automaticAmount ?? 0),
+    0,
+  );
+  if (!Number.isSafeInteger(total))
+    throw new Error("corp_ice_rez_credit_total_invalid");
+  return total;
+}
+
+export function corpIceRezPaymentRequiresChoice(
+  quote: CorpIceRezPaymentQuote,
+): boolean {
+  const automatic = corpIceRezPaymentBalance(quote, []);
+  if (!automatic) throw new Error("corp_ice_rez_automatic_payment_invalid");
+  return (
+    automatic.regularCredits > 0 &&
+    quote.sources.some((source) => source.automaticAmount === undefined)
   );
 }
 
@@ -129,7 +186,7 @@ export function quoteCorpIceRezPayment(
     state.corp.credits < 0
   )
     throw new Error("corp_ice_rez_payment_cost_invalid");
-  const sources = corpIceRezPaymentSources(state);
+  const sources = corpIceRezPaymentSources(state, creditCost);
   if (!derezDiscount && (creditCost === 0 || sources.length === 0))
     return undefined;
   return {

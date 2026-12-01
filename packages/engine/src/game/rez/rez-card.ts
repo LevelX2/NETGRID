@@ -317,20 +317,33 @@ export function rezCard(
         : {}),
     };
   }
-  if (options?.selectedRezPayment !== undefined) {
-    if (
-      !legalAction ||
-      definition.type !== "ice" ||
-      rootRez ||
-      options.waiveBaseCreditCost
-    )
+  // Base-cost waivers still pay actual additional rez credits. Their existing
+  // effect sequence has no optional funding choice; compulsory sources apply.
+  const paymentAction =
+    legalAction && definition.type === "ice" && !rootRez
+      ? options?.waiveBaseCreditCost
+        ? {
+            ...legalAction,
+            type: "rez_ice" as const,
+            source: cardId,
+            costs: [{ credits: creditCost }],
+            payload: { cardId },
+          }
+        : legalAction
+      : undefined;
+  const paymentQuote =
+    paymentAction && quoteCorpIceRezPayment(host.state, paymentAction);
+  const selectedRezPayment =
+    options?.selectedRezPayment ?? (paymentQuote ? [] : undefined);
+  if (selectedRezPayment !== undefined) {
+    if (!legalAction || definition.type !== "ice" || rootRez)
       throw new Error("corp_ice_rez_payment_context_invalid");
-    const quote = quoteCorpIceRezPayment(host.state, legalAction);
+    const quote = paymentQuote;
     const balance =
-      quote && corpIceRezPaymentBalance(quote, options.selectedRezPayment);
+      quote && corpIceRezPaymentBalance(quote, selectedRezPayment);
     if (!quote || !balance?.canPay || quote.creditCost !== creditCost)
       throw new Error("corp_ice_rez_payment_cost_drift");
-    for (const source of options.selectedRezPayment)
+    for (const source of balance.payments)
       spendCardCounter(
         host.state,
         source.sourceCardInstanceId,
@@ -338,7 +351,7 @@ export function rezCard(
         source.amount,
       );
     host.payment.spendCredits("corp", balance.regularCredits);
-    for (const paid of options.selectedRezPayment) {
+    for (const paid of balance.payments) {
       const source = quote.sources.find(
         (s) => s.sourceCardInstanceId === paid.sourceCardInstanceId,
       )!;

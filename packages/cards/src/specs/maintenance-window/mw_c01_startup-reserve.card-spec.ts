@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score Startup Reserve, put 5 credits from the bank on this agenda.\n\nYou may use these credits to pay the rez costs of your ice.",
+      "When you score Startup Reserve, put 5 credits from the bank on this agenda.\n\nPay the rez costs of your ice using as many credits from this agenda as possible before using other sources. Use multiple scored Startup Reserves in scoring order, oldest first.",
     localizations: {
       de: {
         title: "Anlaufreserve",
         rulesText:
-          "Wenn du Anlaufreserve wertest, lege 5 Credits aus der Bank auf diese Agenda.\n\nDu darfst diese Credits zum Bezahlen der Rezkosten deiner ICE verwenden.",
+          "Wenn du Anlaufreserve wertest, lege 5 Credits aus der Bank auf diese Agenda.\n\nBezahle die Rezkosten deiner ICE zuerst mit so vielen Credits von dieser Agenda wie möglich. Verwende mehrere gewertete Anlaufreserven in Wertungsreihenfolge, älteste zuerst.",
       },
     },
   },
@@ -27,7 +27,7 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "studio:card:mw-c01:158834a613d6bd9c992285100b155691488462e090857fa814dac2c05657419f",
+          "studio:card:mw-c01:ea6ea03bb9dcde9fed2088533b30724cdb58979f2b09f8b413760f55bd05878b",
       },
     ],
   },
@@ -62,6 +62,7 @@ export const cardSpec = {
       usableFor: ["rez_ice"],
       availability: "corp_scored",
       onEmpty: "retain",
+      spendPolicy: "automatic_scoring_order",
     },
   },
   planningAnnotations: {

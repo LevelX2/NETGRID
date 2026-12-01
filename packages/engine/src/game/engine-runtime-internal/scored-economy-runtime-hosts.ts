@@ -2,6 +2,7 @@ import { deferInactiveInstallSubtypeInCostPreview } from "../install/corp-instal
 import { effectiveCardHasNormalizedSubtype } from "../../ability-engine/card-implementation-modifiers";
 import { startDistinctFortIceInstall } from "../corp/scored-agenda/distinct-fort-ice-install-sequence";
 import { cloneGameStateForAction } from "../apply-action-state";
+import { corpAutomaticIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
 import {
   type CardInstanceId,
   type CorpServer,
@@ -186,10 +187,12 @@ export function createScoredEconomyRuntimeHosts(
       const agendaPointCost = effectDrivenCorpIceRezAgendaPointCost(definition);
       if (deps.corpAgendaPointTotal(state) < agendaPointCost) return [];
       const surcharge = corpVirusRezSurchargeCredits(state);
-      if (state.corp.credits < surcharge) return [];
+      const availableCredits =
+        state.corp.credits + corpAutomaticIceRezCreditsAvailable(state);
+      if (availableCredits < surcharge) return [];
       return effectDrivenCorpIceRezVariants(
         definition,
-        state.corp.credits - surcharge,
+        availableCredits - surcharge,
       ).map((variant) => ({
         ...variant,
         additionalCreditCost: variant.additionalCreditCost + surcharge,

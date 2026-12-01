@@ -1330,6 +1330,7 @@
     },
     "iceRezPayment": {
       "price": "ICE-Rezkosten: {amount}",
+      "automatic": "Verpflichtender Reservebeitrag: {amount}",
       "optional": "Wähle freiwillig Vorräte und Beträge. Der normale Creditpool bezahlt den Rest.",
       "available": "bis zu {amount}",
       "remaining": "Normaler Creditpool: {amount} von {available}",

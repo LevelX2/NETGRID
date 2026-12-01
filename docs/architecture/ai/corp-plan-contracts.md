@@ -1898,18 +1898,25 @@ durch Puzzle trotz bereits gerezzter Imperial Guard vor dem terminalen Lab-Score
 Endliche gehostete ICE-Rezcredits bleiben Zweckmittel. Die aktuelle
 `corpIceRezPaymentQuote` bindet Normalpreis, Ziel, Fort, StateVersion sowie jede
 aktive Quelle mit ihrem tatsächlichen Restbestand. Defense ordnet diesem
-konkreten Rez höchstens dessen Creditpreis zu: installierte, angreifbare
-Vorräte vor gewerteten Vorräten, anschließend technische Gleichstandsordnung.
-Der Rest kommt aus dem normalen Creditpool. Es gibt weder eine Auszahlung noch
+konkreten Rez höchstens dessen Creditpreis zu. Die Engine bindet automatische
+Pflichtbeiträge über `automaticAmount` vor sämtlichen freiwilligen Quellen;
+bei gewerteten Quellen bestimmt sie Wertungsreihenfolge und Instanz-ID.
+Defense übernimmt diese Beträge unverändert und wählt nur für den Rest
+optionale Vorräte, darunter installierte angreifbare Quellen zuerst.
+Der verbleibende Rest kommt aus dem normalen Creditpool. Es gibt weder eine Auszahlung noch
 eine Erhöhung allgemeiner Liquidität. Agendapunkte, Installationen,
 Entwicklungen, Operationspreise, Traces und Encounter-Aktivierungen behalten
 ihre eigenen Kosten. Score- und Centralreserven werden gegen den tatsächlich
 verbleibenden normalen Pool geprüft; dieselben Zweckcredits werden nicht
 nochmals für eine weitere ICE reserviert.
 
-Die Engine hält den gewählten Rez vor Zahlung und Offenlegung für eine
-Quellen-/Mengen-Choice an. Menschen dürfen auch null beziehungsweise beliebige
-zulässige Teilbeträge wählen. Die KI bindet die Aufteilung im bestehenden
+Die Engine hält den gewählten Rez vor Zahlung und Offenlegung nur bei
+verbleibenden Kosten und freiwilligen Quellen für eine Quellen-/Mengen-Choice
+an. Pflichtquellen sind keine Optionen und werden vor Abschluss nicht
+verbraucht. Menschen dürfen für freiwillige Quellen auch null beziehungsweise
+beliebige zulässige Teilbeträge wählen. Ohne freiwillige Restwahl erfolgt der
+vollständig finanzierte Rez samt Pflichtverbrauch in derselben Aktion.
+Die KI bindet die optionale Aufteilung im bestehenden
 Defense-Plan; der Choice-Resolver übernimmt ausschließlich dessen aktuellen
 Step, Route und Executor. Die erste Aktion zahlt noch keinen Rezpreis; bei
 einer Operation bleiben ihr bereits bezahlter Klick und Spielpreis bestehen.

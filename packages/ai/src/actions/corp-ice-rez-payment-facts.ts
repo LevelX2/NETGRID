@@ -108,12 +108,16 @@ export function validateCorpIceRezPaymentFacts(
         "sourceDefinitionId",
         "available",
         "onEmpty",
+        "automaticAmount",
       ]) ||
       !text(source.sourceCardInstanceId) ||
       !isCardDefinitionId(source.sourceDefinitionId) ||
       !integer(source.available) ||
       source.available <= 0 ||
-      (source.onEmpty !== "retain" && source.onEmpty !== "trash_source")
+      (source.onEmpty !== "retain" && source.onEmpty !== "trash_source") ||
+      (source.automaticAmount !== undefined &&
+        (!integer(source.automaticAmount) ||
+          source.automaticAmount > source.available))
     )
       return undefined;
     sources.push({
@@ -121,6 +125,9 @@ export function validateCorpIceRezPaymentFacts(
       sourceDefinitionId: source.sourceDefinitionId,
       available: source.available,
       onEmpty: source.onEmpty,
+      ...(source.automaticAmount !== undefined
+        ? { automaticAmount: source.automaticAmount }
+        : {}),
     });
   }
   if (

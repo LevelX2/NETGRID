@@ -318,15 +318,37 @@ Das gilt auch für eine bekannte, noch deaktivierte Empfängerfunktion ohne
 aktuell gebundene Aktivierungsroute. Unbekannte Funktionsfamilien bleiben
 inhaltlich unbekannt und werden dadurch nicht als nützlich angenommen.
 
-Anlaufreserve / Startup Reserve (656) lädt beim Werten fünf endliche Credits;
-Reservestation / Reserve Substation (657) lädt sie bei jedem regulären Rez
-und wird beim Verbrauch des letzten Credits normal getrasht. Der gemeinsame
-Zahlungsowner bietet für ICE-Rezkosten eine freiwillige Quellen-/Mengenwahl
-über mehrere aktive Vorräte plus normalen Rest an. Er zahlt weder andere
-Preise noch allgemeine Credits aus und revalidiert die tatsächlichen Rabatte,
-Pflichtkosten, Quellen und Beträge vor der Rezfortsetzung. Defense besitzt
-die aktuelle KI-Aufteilung und einen konkret an eine installierte ICE
-gebundenen Quellenaufbau; späterer Runerfolg bleibt unbekannt.
+Anlaufreserve / Startup Reserve (656, unverändertes Printing
+`maintenance_window_mw-c01`) verwendet die Studioquelle
+`studio:card:mw-c01:ea6ea03bb9dcde9fed2088533b30724cdb58979f2b09f8b413760f55bd05878b`.
+Die Common-4/2-Agenda lädt ausschließlich bei eigener Wertung fünf endliche
+Credits. `spendPolicy: automatic_scoring_order` bezahlt eigene ICE-Rezkosten
+nach sämtlichen Preisänderungen automatisch maximal vor anderen Quellen.
+Die autoritative `scoredAtStateVersion` bestimmt die Reihenfolge; gleichzeitig
+gewertete Quellen folgen der aufsteigenden Instanz-ID. Fehlende Bindungen
+scheitern ausdrücklich. Reihenfolge und Restvorräte gehören zum StateHash.
+Leerstand entfernt weder Agenda noch Punkte; andere Kosten erhalten keinen
+Beitrag. Kostenlose Rezzes verbrauchen nichts. Erlässt ein Effekt nur den
+Basispreis, bezahlt die Pflichtreserve auch verbleibende Rez-Zusatzcredits;
+die vorhandenen Wahlrechte anderer Quellen werden dadurch nicht erweitert.
+
+Die Enginequote bindet `automaticAmount` je Pflichtquelle. Der gemeinsame
+Zahlungsplan revalidiert diese Beiträge und die frei gewählten Restbeträge
+vor dem Verbrauch. Ohne vollständige Deckung erfolgt kein Teilverbrauch.
+Eine Choice entsteht nur bei verbleibenden Kosten und freiwilligen Quellen;
+Pflichtquellen sind keine Optionen. Reservestation / Reserve Substation (657)
+bleibt freiwillig, lädt bei jedem regulären Rez fünf Credits und wird bei
+Leerstand normal getrasht. Die bestehende UI verwendet denselben Zahlungsplan.
+Defense allokiert ausschließlich den optionalen Rest und bindet ihn an den
+aktuellen Plan, Step, Executor, die Choice und StateVersion. Neue strategische
+Bewertung und spätere Runerfolge sind damit nicht belegt.
+
+Die vorhandenen `maintenance-window-rez-reserves.test.ts`- und
+`ice-rez-payment.native.test.ts`-Szenarien prüfen echte Kosten, Wertung und
+Stehlen, Rabatte, Operationen, freiwillige Restzahlung, native KI und Replay.
+`tests/maintenance-window/startup-reserve/engine.test.ts` ergänzt verpflichtende
+Reihenfolge, Gleichstände, Zahlungsgrenzen und fehlende Quellenbindung.
+Bilder und Studioartefakte bleiben dem getrennten Produktionsschritt vorbehalten.
 
 Die direkten Integrationstests unter `tests/maintenance-window/` benutzen
 reguläre Discovery ohne Registry-, Capability-, Support- oder Hint-Mocks. Sie

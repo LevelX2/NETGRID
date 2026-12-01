@@ -52,6 +52,7 @@ export function scoreAgenda(
     faceup: true,
     rezzed: true,
     zone: { side: "corp", zone: "scoreArea" },
+    scoredAtStateVersion: state.stateVersion + 1,
   };
   if (host.cards.hasSubtype(definition, "black_ops")) {
     host.flags.markScoredBlackOpsAgendaThisTurn();
