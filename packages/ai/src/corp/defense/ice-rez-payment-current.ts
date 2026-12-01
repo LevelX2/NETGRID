@@ -17,8 +17,8 @@ export type CorpDefenseIceRezPayment = Readonly<{
   regularCredits: number;
 }>;
 
-/** Defense allocates finite purpose credits to this exact rez, preserving cash.
- * Exposed installed pools precede scored pools; ties have no asserted value. */
+/** Defense allocates only optional purpose credits after Engine-bound compulsory
+ * contributions. Exposed optional pools precede other optional pools. */
 export function allocateCurrentIceRezPayment(
   input: AiDecisionInput,
   quote: CorpIceRezPaymentQuote,
@@ -89,14 +89,18 @@ export function allocateCurrentIceRezPayment(
     )
       return undefined;
   }
-  let remaining = quote.creditCost;
+  const automatic = corpIceRezPaymentBalance(quote, []);
+  if (!automatic) return undefined;
+  let remaining = automatic.regularCredits;
   const selection: CorpIceRezPaymentSelection[] = [];
-  const ordered = [...quote.sources].sort(
-    (a, b) =>
-      Number(b.onEmpty === "trash_source") -
-        Number(a.onEmpty === "trash_source") ||
-      a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
-  );
+  const ordered = quote.sources
+    .filter((s) => s.automaticAmount === undefined)
+    .sort(
+      (a, b) =>
+        Number(b.onEmpty === "trash_source") -
+          Number(a.onEmpty === "trash_source") ||
+        a.sourceCardInstanceId.localeCompare(b.sourceCardInstanceId),
+    );
   for (const source of ordered) {
     const amount = Math.min(remaining, source.available);
     if (amount > 0)
@@ -145,12 +149,15 @@ export function currentDefenseIceRezPaymentChoice(
     choice.sourceCardInstanceId !== q.targetCardInstanceId ||
     choice.sourceCardDefinitionId !== q.targetDefinitionId ||
     choice.minSelections !== 0 ||
-    choice.maxSelections !== q.sources.length ||
-    choice.options.length !== q.sources.length ||
+    choice.maxSelections !==
+      q.sources.filter((s) => s.automaticAmount === undefined).length ||
+    choice.options.length !==
+      q.sources.filter((s) => s.automaticAmount === undefined).length ||
     choice.options.some((o) => {
       const s = o.metadata?.corpIceRezPaymentSource;
       return (
         !s ||
+        s.automaticAmount !== undefined ||
         o.selectable === false ||
         o.id !== `ice_rez_credit:${s.sourceCardInstanceId}` ||
         JSON.stringify(

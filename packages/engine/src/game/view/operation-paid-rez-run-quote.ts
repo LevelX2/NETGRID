@@ -6,7 +6,10 @@ import {
 } from "../payment/corp-rez-cost";
 import { visibleCorpCard } from "./card-view";
 import { projectCorpIcePostRezRunQuote } from "./visible-post-rez-run-quote";
-import { corpIceRezCreditsAvailable } from "../payment/corp-ice-rez-payment";
+import {
+  corpIceRezCreditsAvailable,
+  corpIceRezPaymentRequiresChoice,
+} from "../payment/corp-ice-rez-payment";
 
 /** Facts for an actual operation offer, without a parallel choice or mutation. */
 export function operationPaidRezRunQuotePayload(
@@ -72,7 +75,10 @@ export function operationPaidRezRunQuotePayload(
           projectedServerId: action.corpIceRezPaymentQuote.serverId,
           expiresAtStateVersion: state.stateVersion,
           complete: false as const,
-          reason: "rez_payment_choice_required" as const,
+          // Finite payment is not yet included in this later-run projection.
+          reason: corpIceRezPaymentRequiresChoice(action.corpIceRezPaymentQuote)
+            ? ("rez_payment_choice_required" as const)
+            : ("effective_run_projection_unavailable" as const),
         }
       : visible &&
         projectCorpIcePostRezRunQuote(

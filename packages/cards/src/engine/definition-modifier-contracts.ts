@@ -388,6 +388,8 @@ export type RestrictedHostedCreditSourceImplementation = {
       /** Finite public credits; loading remains with the normal lifecycle. */
       availability: "corp_scored" | "corp_rezzed_root";
       onEmpty: "retain" | "trash_source";
+      /** Mandatory maximal ICE-rez payment, ordered by score transition then instance ID. */
+      spendPolicy?: "automatic_scoring_order";
       capacity?: never;
       refresh?: never;
     }

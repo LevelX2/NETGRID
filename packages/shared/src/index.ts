@@ -1672,6 +1672,8 @@ export type CardInstance = {
   advancementCounters: number;
   strengthModifier: number;
   agendaPointsSpent?: number;
+  /** Authoritative scoring transition; simultaneous scores share this value. */
+  scoredAtStateVersion?: number;
   counters?: Partial<Record<CounterType, number>>;
   /** Public installed state; repair is independent of active card text. */
   maintenance?: true;

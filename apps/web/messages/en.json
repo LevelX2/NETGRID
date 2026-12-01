@@ -1326,6 +1326,7 @@
     },
     "iceRezPayment": {
       "price": "Ice rez cost: {amount}",
+      "automatic": "Compulsory reserve contribution: {amount}",
       "optional": "Choose any reserves and amounts you wish to use. The normal credit pool pays the remainder.",
       "available": "up to {amount}",
       "remaining": "Normal credit pool: {amount} of {available}",

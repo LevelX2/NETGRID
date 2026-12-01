@@ -7,12 +7,15 @@ import type { VisibleChoiceRequest } from "../../lib/presented-player-view";
 import { IceRezPaymentChoice } from "./IceRezPaymentChoice";
 
 function markup(cash: number, locale: "de" | "en" = "de") {
-  const sources = [
+  const sources: NonNullable<
+    VisibleChoiceRequest["corpIceRezPayment"]
+  >["sources"] = [
     {
       sourceCardInstanceId: "agenda",
       sourceDefinitionId: 656,
-      available: 5,
+      available: 2,
       onEmpty: "retain" as const,
+      automaticAmount: 2,
     },
     {
       sourceCardInstanceId: "node",
@@ -28,7 +31,7 @@ function markup(cash: number, locale: "de" | "en" = "de") {
     prompt: "",
     kind: "select_option",
     minSelections: 0,
-    maxSelections: 2,
+    maxSelections: 1,
     stateVersion: 1,
     visibility: "private_to_side",
     corpIceRezPayment: {
@@ -43,11 +46,13 @@ function markup(cash: number, locale: "de" | "en" = "de") {
       regularCreditsAvailable: cash,
       sources,
     },
-    options: sources.map((source, i) => ({
-      id: i + 1,
-      label: i === 0 ? "Startup Reserve" : "Reserve Substation",
-      metadata: { corpIceRezPaymentSource: source },
-    })),
+    options: sources
+      .filter((s) => s.automaticAmount === undefined)
+      .map((source, i) => ({
+        id: i + 1,
+        label: "Reserve Substation",
+        metadata: { corpIceRezPaymentSource: source },
+      })),
   };
   return renderToStaticMarkup(
     <IntlProvider
@@ -63,14 +68,16 @@ function markup(cash: number, locale: "de" | "en" = "de") {
     </IntlProvider>,
   );
 }
-it("offers one bounded amount per source, starting at voluntary zero", () => {
-  const html = markup(3);
-  expect(html.match(/type="number"/g)).toHaveLength(2);
-  expect(html.match(/value="0"/g)).toHaveLength(2);
-  expect(html).toContain("Normaler Creditpool: 3 von 3");
+it("shows the compulsory contribution and offers only the optional remainder", () => {
+  const html = markup(1);
+  expect(html.match(/type="number"/g)).toHaveLength(1);
+  expect(html.match(/value="0"/g)).toHaveLength(1);
+  expect(html).toContain("Verpflichtender Reservebeitrag: 2");
+  expect(html).toContain("Normaler Creditpool: 1 von 1");
   expect(html).not.toContain('type="submit" disabled=""');
 });
 it("requires sufficient chosen funding before confirming and uses English labels", () => {
   expect(markup(0)).toContain('type="submit" disabled=""');
-  expect(markup(3, "en")).toContain("Normal credit pool: 3 of 3");
+  expect(markup(1, "en")).toContain("Normal credit pool: 1 of 1");
+  expect(markup(1, "en")).toContain("Compulsory reserve contribution: 2");
 });

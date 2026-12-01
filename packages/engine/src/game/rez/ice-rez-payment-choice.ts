@@ -5,7 +5,10 @@ import {
   type LegalAction,
   type PlayerAction,
 } from "@netgrid/shared";
-import { quoteCorpIceRezPayment } from "../payment/corp-ice-rez-payment";
+import {
+  corpIceRezPaymentRequiresChoice,
+  quoteCorpIceRezPayment,
+} from "../payment/corp-ice-rez-payment";
 import { definitionFor } from "../state/card-server-lookup";
 
 export const CORP_ICE_REZ_PAYMENT_CHOICE_SOURCE = "corp.ice_rez_payment";
@@ -18,8 +21,10 @@ export function openCorpIceRezPaymentChoice(
   originAction = action,
 ): boolean {
   const quote = quoteCorpIceRezPayment(state, action, originAction.actionId);
-  if (!quote || quote.creditCost === 0 || quote.sources.length === 0)
-    return false;
+  if (!quote || !corpIceRezPaymentRequiresChoice(quote)) return false;
+  const optionalSources = quote.sources.filter(
+    (source) => source.automaticAmount === undefined,
+  );
   if (state.pendingChoice)
     throw new Error("corp_ice_rez_payment_choice_already_open");
   if (
@@ -39,8 +44,8 @@ export function openCorpIceRezPaymentChoice(
       "ICE-Rezkosten bezahlen: Wähle Vorräte und Beträge; den Rest bezahlt der normale Creditpool.",
     kind: "select_option",
     minSelections: 0,
-    maxSelections: quote.sources.length,
-    options: quote.sources.map((source) => ({
+    maxSelections: optionalSources.length,
+    options: optionalSources.map((source) => ({
       id: `ice_rez_credit:${source.sourceCardInstanceId}`,
       label: definitionFor(state, source.sourceCardInstanceId).title,
       metadata: { corpIceRezPaymentSource: { ...source } },

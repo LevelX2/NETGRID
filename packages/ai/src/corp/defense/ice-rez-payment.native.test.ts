@@ -239,7 +239,8 @@ describe("Defense owns finite ICE rez payments", () => {
   });
   it("keeps Work Order's future projection unknown and executes its actual payment continuation through Defense", () => {
     const f = reserveFixture({
-      agendas: 2,
+      agendas: 1,
+      station: true,
       main: true,
       extraCorpIds: [649],
       iceTitle: "Cerberus",
@@ -278,7 +279,7 @@ describe("Defense owns finite ICE rez payments", () => {
     expect(replay.actualFinalStateHash).toBe(hashState(paid.state));
   });
   it("retains current payment facts when later run assessment is unknown and refuses an unbound choice executor", () => {
-    const f = reserveFixture(),
+    const f = reserveFixture({ agendas: 0, station: true }),
       actor = input(f.state),
       action = actor.legalActions.find((a) => a.type === "rez_ice")!;
     const ice = actor.playerView.servers.find((s) => s.id === "hq")!.ice[0]!;
@@ -317,7 +318,8 @@ describe("Defense owns finite ICE rez payments", () => {
     expect(replay.actualFinalStateHash).toBe(hashState(paid.state));
   });
   it("executes the real rez, payment choice and run continuation through the selected Defense steps and replays", () => {
-    const f = reserveFixture();
+    const f = reserveFixture({ station: true });
+    f.state.cardInstances[f.agendas[0]!]!.counters = { bit: 2 };
     const initial = structuredClone(f.state);
     const first = decide(f.state, "rez_ice");
     expect(first.state.cardInstances[f.ice]!.rezzed).toBe(false);
@@ -327,11 +329,14 @@ describe("Defense owns finite ICE rez payments", () => {
       first.plan.route?.planInstanceId,
     );
     expect(paid.decision.selectedChoices).toMatchObject({
-      selectedOptionIds: [`ice_rez_credit:${f.agendas[0]}`],
-      selectedOptionAmounts: [3],
+      selectedOptionIds: [`ice_rez_credit:${f.station}`],
+      selectedOptionAmounts: [1],
     });
     expect(paid.state.cardInstances[f.ice]!.rezzed).toBe(true);
-    expect(paid.state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(2);
+    expect(
+      paid.state.cardInstances[f.agendas[0]!]!.counters?.bit,
+    ).toBeUndefined();
+    expect(paid.state.cardInstances[f.station!]!.counters?.bit).toBe(4);
     expect(paid.state.corp.credits).toBe(0);
     const replay = replayEvents(
       initial,
@@ -346,7 +351,7 @@ describe("Defense owns finite ICE rez payments", () => {
     const action = actor.legalActions.find((a) => a.type === "rez_ice")!;
     expect(currentDefenseIceRezPayment(actor, action)).toMatchObject({
       regularCredits: 0,
-      selection: [{ sourceCardInstanceId: f.station, amount: 3 }],
+      selection: [],
     });
     expect(actor.playerView.own.credits).toBe(2);
     for (const changed of [
@@ -389,5 +394,22 @@ describe("Defense owns finite ICE rez payments", () => {
       },
     ])
       expect(currentDefenseIceRezPayment(actor, changed)).toBeUndefined();
+  });
+  it("natively chooses and applies the compulsory reserve rez without a payment choice", () => {
+    const f = reserveFixture({ station: true });
+    const initial = structuredClone(f.state);
+    const rez = decide(f.state, "rez_ice");
+    expect(rez.state.pendingChoice).toBeUndefined();
+    expect(rez.decision.selectedChoices).toBeUndefined();
+    expect(rez.state.cardInstances[f.ice]!.rezzed).toBe(true);
+    expect(rez.state.cardInstances[f.agendas[0]!]!.counters?.bit).toBe(2);
+    expect(rez.state.cardInstances[f.station!]!.counters?.bit).toBe(5);
+    expect(rez.state.corp.credits).toBe(0);
+    const replay = replayEvents(
+      initial,
+      rez.state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(rez.state));
   });
 });

@@ -18,6 +18,8 @@ export type CorpIceRezPaymentSource = {
   sourceDefinitionId: CardDefinitionId;
   available: number;
   onEmpty: "retain" | "trash_source";
+  /** Exact compulsory contribution. This source is never a selectable option. */
+  automaticAmount?: number;
 };
 
 /** Current payment facts, independent of any subsequent run projection. */
@@ -69,7 +71,7 @@ export type CorpIceRezReservePreparationQuote = {
   unquotedTargetCardInstanceIds: CardInstanceId[];
 };
 
-/** An omitted source contributes zero. No source is consumed implicitly. */
+/** Engine-bound automatic contributions precede all freely selected amounts. */
 export function corpIceRezPaymentBalance(
   quote: Pick<
     CorpIceRezPaymentQuote,
@@ -77,7 +79,13 @@ export function corpIceRezPaymentBalance(
   >,
   selection: readonly CorpIceRezPaymentSelection[],
 ):
-  | { hostedCredits: number; regularCredits: number; canPay: boolean }
+  | {
+      automaticCredits: number;
+      hostedCredits: number;
+      regularCredits: number;
+      payments: CorpIceRezPaymentSelection[];
+      canPay: boolean;
+    }
   | undefined {
   if (
     !Number.isSafeInteger(quote.creditCost) ||
@@ -94,18 +102,37 @@ export function corpIceRezPaymentBalance(
   )
     return undefined;
   let hostedCredits = 0;
+  const payments: CorpIceRezPaymentSelection[] = [];
+  for (const source of quote.sources) {
+    if (source.automaticAmount === undefined) continue;
+    const amount = source.automaticAmount;
+    if (
+      !Number.isSafeInteger(amount) ||
+      amount !== Math.min(source.available, quote.creditCost - hostedCredits)
+    )
+      return undefined;
+    hostedCredits += amount;
+    if (amount > 0)
+      payments.push({
+        sourceCardInstanceId: source.sourceCardInstanceId,
+        amount,
+      });
+  }
+  const automaticCredits = hostedCredits;
   for (const entry of selection) {
     const source = quote.sources.find(
       (s) => s.sourceCardInstanceId === entry.sourceCardInstanceId,
     );
     if (
       !source ||
+      source.automaticAmount !== undefined ||
       !Number.isSafeInteger(entry.amount) ||
       entry.amount <= 0 ||
       entry.amount > source.available
     )
       return undefined;
     hostedCredits += entry.amount;
+    payments.push({ ...entry });
     if (
       !Number.isSafeInteger(hostedCredits) ||
       hostedCredits > quote.creditCost
@@ -114,8 +141,10 @@ export function corpIceRezPaymentBalance(
   }
   const regularCredits = quote.creditCost - hostedCredits;
   return {
+    automaticCredits,
     hostedCredits,
     regularCredits,
+    payments,
     canPay: regularCredits <= quote.regularCreditsAvailable,
   };
 }
