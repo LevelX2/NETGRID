@@ -870,11 +870,10 @@ function formatSemanticChronicleEvent(
   } else if (actionType === "break_subroutine") {
     const rawSubroutineIndex = numberValue(payload.subroutineIndex);
     const targetIceTitle =
-      stringValue(payload.targetIceTitle) ??
       publicCardTitle(
         cardDefinitionIdValue(payload.targetIceDefinitionId),
         context.cardPresentationsById,
-      );
+      ) ?? stringValue(payload.targetIceTitle);
     if (
       targetIceTitle &&
       rawSubroutineIndex !== undefined &&
@@ -973,36 +972,29 @@ function formatSemanticChronicleEvent(
     }
   }
   const targetIceTitle =
-    stringValue(payload.targetIceTitle) ??
     publicCardTitle(
       cardDefinitionIdValue(payload.targetIceDefinitionId),
       context.cardPresentationsById,
     ) ??
+    stringValue(payload.targetIceTitle) ??
     cardTitle;
   const rawSubroutineIndex = numberValue(payload.subroutineIndex);
   const presentedPumpStrength =
     payload.aiPumpPresentation === true
       ? numberValue(payload.pumpStrengthTotal)
       : undefined;
-  const title =
-    explicitTitle ??
-    translate(titleKey, {
-      subject: titleSubject,
-      amount,
-      count: titleCount,
-      card: cardTitle,
-      server,
-      strength:
-        presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,
-      ice: targetIceTitle,
-      number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1,
-    });
-  const actionUse =
-    context.actionUse ?? actionUseFromPayload(payload, translate);
-  const publiclyIdentifiedAccessResult =
-    ["access_card", "steal_agenda", "trash_accessed_card"].includes(
-      actionType,
-    ) && cardDefinitionIdValue(payload.cardDefinitionId) !== undefined;
+  const publiclyIdentifiedCardResult =
+    [
+      "access_card",
+      "steal_agenda",
+      "trash_accessed_card",
+      "score_agenda",
+      "play_event",
+      "play_operation",
+      "rez_card",
+      "rez_ice",
+    ].includes(actionType) &&
+    cardDefinitionIdValue(payload.cardDefinitionId) !== undefined;
   const publiclyRevealedTraceResult =
     actionType === "resolve_choice" &&
     payload.traceBidsRevealed === true &&
@@ -1010,7 +1002,7 @@ function formatSemanticChronicleEvent(
   const visibility: ChronicleVisibility =
     actionType === "resolve_choice" && payload.setupStep === "mulligan"
       ? "system"
-      : publiclyIdentifiedAccessResult ||
+      : publiclyIdentifiedCardResult ||
           socialEngineeringPresentation?.visibility === "public" ||
           publiclyRevealedTraceResult ||
           publicStackToGripReveal ||
@@ -1021,6 +1013,21 @@ function formatSemanticChronicleEvent(
             payload.hiddenZoneBarrier === true
           ? "redacted"
           : "public";
+  const title =
+    explicitTitle ??
+    translate(titleKey, {
+      subject: titleSubject,
+      amount,
+      count: titleCount,
+      card: visibility === "redacted" ? translate("card.unknown") : cardTitle,
+      server,
+      strength:
+        presentedPumpStrength ?? numberValue(payload.pumpStrengthAmount) ?? 1,
+      ice: visibility === "redacted" ? translate("card.unknown") : targetIceTitle,
+      number: rawSubroutineIndex !== undefined ? rawSubroutineIndex + 1 : 1,
+    });
+  const actionUse =
+    context.actionUse ?? actionUseFromPayload(payload, translate);
   const visibleCardDefinitionId =
     visibility === "redacted" || optionalBonusRunDeclined
       ? undefined
@@ -5447,8 +5454,8 @@ function formatSemanticChronicleEffect(
   const amount = numberValue(effect.amount) ?? 0;
   const sourceDefinitionId = cardDefinitionIdValue(effect.sourceDefinitionId);
   const knownSourceTitle =
-    stringValue(effect.sourceTitle) ??
-    publicCardTitle(sourceDefinitionId, cardPresentationsById);
+    publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
+    stringValue(effect.sourceTitle);
   const sourceTitle = knownSourceTitle ?? translate("card.unknown");
   const isAi = Boolean(
     stringValue(event.publicPayload.aiExplanation) ||
@@ -5525,8 +5532,8 @@ function formatSemanticChronicleEffect(
   ) {
     const cardDefinitionId = cardDefinitionIdValue(effect.cardDefinitionId);
     const cardTitle =
-      stringValue(effect.cardTitle) ??
       publicCardTitle(cardDefinitionId, cardPresentationsById) ??
+      stringValue(effect.cardTitle) ??
       translate("card.unknown");
     const remainingCounters = numberValue(effect.remainingCounters);
     return {
@@ -6819,12 +6826,16 @@ function formatChronicleEffect(
 ): ChronicleItem {
   let actor = sideValue(effect.side);
   let subject = subjectFor(actor, side, false);
-  const sourceTitle = stringValue(effect.sourceTitle);
   const sourceDefinitionId = cardDefinitionIdValue(effect.sourceDefinitionId);
+  const sourceTitle =
+    publicCardTitle(sourceDefinitionId, cardPresentationsById) ??
+    stringValue(effect.sourceTitle);
   let displayCardDefinitionId = sourceDefinitionId;
   let displayCardTitle = sourceTitle;
-  const cardTitle = stringValue(effect.cardTitle);
   const cardDefinitionId = cardDefinitionIdValue(effect.cardDefinitionId);
+  const cardTitle =
+    publicCardTitle(cardDefinitionId, cardPresentationsById) ??
+    stringValue(effect.cardTitle);
   const amount = numberValue(effect.amount) ?? 0;
   const chips = [...baseChips(actor, false)];
   let category: ChronicleCategory = "system";

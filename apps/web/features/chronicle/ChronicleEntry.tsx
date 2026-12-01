@@ -28,8 +28,16 @@ import {
   type ChronicleDetailMode,
 } from "../settings/settings-model";
 import { ChronicleCardTrigger } from "./ChronicleCardTrigger";
+import {
+  chronicleCardTextSegments,
+  type ChronicleCardTextReference,
+} from "./chronicle-card-references";
 
 type ChronicleEntryCard = Parameters<typeof visibleCardFromCatalogDetail>[0];
+export type ChronicleEntryCardReference = ChronicleCardTextReference & {
+  card: ChronicleEntryCard | null;
+  cardDetailLines: string[];
+};
 export type ChronicleGroupKind =
   | "corp"
   | "runner"
@@ -40,6 +48,7 @@ export type ChronicleGroupKind =
 export function ChronicleEntry({
   item,
   card,
+  cardReferences = [],
   displayMode,
   detailMode,
   groupKind,
@@ -47,6 +56,7 @@ export function ChronicleEntry({
 }: {
   item: ChronicleItem;
   card: ChronicleEntryCard | null;
+  cardReferences?: readonly ChronicleEntryCardReference[];
   displayMode: CardDisplayMode;
   detailMode: ChronicleDetailMode;
   groupKind: ChronicleGroupKind;
@@ -57,6 +67,23 @@ export function ChronicleEntry({
     item.cardTitle && item.title.includes(item.cardTitle),
   );
   const previewCard = card ? visibleCardFromCatalogDetail(card) : null;
+  const primaryDefinitionId = item.cardDefinitionId ?? card?.catalogCardId;
+  const references: ChronicleEntryCardReference[] =
+    item.visibility === "redacted"
+      ? []
+      : [
+          ...(primaryDefinitionId && item.cardTitle
+            ? [
+                {
+                  cardDefinitionId: primaryDefinitionId,
+                  title: item.cardTitle,
+                  card,
+                  cardDetailLines: item.cardDetailLines,
+                },
+              ]
+            : []),
+          ...cardReferences,
+        ];
   const showSupportingText = detailMode !== "simple";
   const showChips = detailMode !== "simple";
   const showRuleText = detailMode === "full";
@@ -79,10 +106,10 @@ export function ChronicleEntry({
       <div className="chronicleContent">
         <div className="chronicleTopLine">
           <strong>
-            <ChronicleTitle
-              item={item}
-              card={card}
-              previewCard={previewCard}
+            <ChronicleText
+              text={item.title}
+              itemId={item.id}
+              cardReferences={references}
               displayMode={displayMode}
               onFocusCard={onFocusCard}
             />
@@ -94,7 +121,15 @@ export function ChronicleEntry({
           ) : null}
         </div>
         {showSupportingText && item.description ? (
-          <p className="chronicleDescription">{item.description}</p>
+          <p className="chronicleDescription">
+            <ChronicleText
+              text={item.description}
+              itemId={`${item.id}-description`}
+              cardReferences={references}
+              displayMode={displayMode}
+              onFocusCard={onFocusCard}
+            />
+          </p>
         ) : null}
         {showChips && item.chips.length > 0 ? (
           <div className="chronicleChips">
@@ -126,37 +161,45 @@ export function ChronicleEntry({
   );
 }
 
-function ChronicleTitle({
-  item,
-  card,
-  previewCard,
+function ChronicleText({
+  text,
+  itemId,
+  cardReferences,
   displayMode,
   onFocusCard,
 }: {
-  item: ChronicleItem;
-  card: ChronicleEntryCard | null;
-  previewCard: DisplayVisibleCard | null;
+  text: string;
+  itemId: string;
+  cardReferences: readonly ChronicleEntryCardReference[];
   displayMode: CardDisplayMode;
   onFocusCard(card: DisplayVisibleCard): void;
 }) {
-  if (!item.cardTitle) return <>{item.title}</>;
-  const index = item.title.indexOf(item.cardTitle);
-  if (index < 0) return <>{item.title}</>;
   return (
     <>
-      {item.title.slice(0, index)}
-      <ChronicleCardTrigger
-        className={`chronicleCardName ${previewCard ? "hasDetail" : ""}`}
-        card={card}
-        item={item}
-        displayMode={displayMode}
-        disabled={!previewCard}
-        title={item.cardTitle}
-        onClick={() => previewCard && onFocusCard(previewCard)}
-      >
-        {item.cardTitle}
-      </ChronicleCardTrigger>
-      {item.title.slice(index + item.cardTitle.length)}
+      {chronicleCardTextSegments(text, cardReferences).map((segment, index) => {
+        const reference = segment.reference;
+        if (!reference) return segment.text;
+        const previewCard = reference.card
+          ? visibleCardFromCatalogDetail(reference.card)
+          : null;
+        return (
+          <ChronicleCardTrigger
+            key={index}
+            className={`chronicleCardName ${previewCard ? "hasDetail" : ""}`}
+            card={reference.card}
+            item={{
+              id: `${itemId}-reference-${index}`,
+              cardDetailLines: reference.cardDetailLines,
+            }}
+            displayMode={displayMode}
+            disabled={!previewCard}
+            title={reference.title}
+            onClick={() => previewCard && onFocusCard(previewCard)}
+          >
+            {segment.text}
+          </ChronicleCardTrigger>
+        );
+      })}
     </>
   );
 }

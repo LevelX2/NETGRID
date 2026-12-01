@@ -111,6 +111,13 @@ CardSpec-Übersetzungen; die Browseransicht ergänzt Treffer aus ihrer gewählte
 Text- und Bildpräsentation. Alphabetische Kartenansichten sortieren nach dem
 angezeigten Titel. Fehlende Übersetzungen verwenden weiterhin Englisch.
 
+Kartennamen in der Chronik folgen der Kartensprache. Hauptkarte,
+Quellenkarten, Ziele und öffentlich benannte Kartenlisten verwenden denselben
+Titelresolver wie die Kartenanzeige: öffentliche lokalisierte Katalogtitel,
+danach Bildmanifest und schließlich der englische Katalogtitel. Ein
+Sprachwechsel stellt auch bereits vorhandene Chronikeinträge neu dar;
+Ereignisse und Katalogdaten bleiben unverändert.
+
 Die gewünschte Bildfassung wird pro Karte aus dem Bildmanifest gewählt. Fehlt
 sie, wird die englische Fassung verwendet. Aktuell gibt es englische und
 deutsche vollständige Wartungsfenster-Bilder sowie deutsche Skins einzelner
