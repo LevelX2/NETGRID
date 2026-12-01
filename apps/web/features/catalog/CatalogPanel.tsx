@@ -42,6 +42,7 @@ import {
 } from "../cards/CardTextRendering";
 import {
   useCardDisplayText,
+  useCardDisplayTextResolver,
   useCardImagePreference,
   usePreferredCardImageSource,
 } from "../cards/card-display-settings";
@@ -177,6 +178,7 @@ export function CatalogPanel({
   const locale = useLocale();
   const catalogImageSource = usePreferredCardImageSource(detail?.catalogCardId);
   const { cardLanguage } = useCardImagePreference();
+  const displayText = useCardDisplayTextResolver();
   const { title: displayTitle, rulesText } = useCardDisplayText(
     detail?.catalogCardId,
     detail?.title ?? "",
@@ -393,7 +395,9 @@ export function CatalogPanel({
               key={card.catalogCardId}
               onClick={() => onSelect(card.catalogCardId)}
             >
-              <strong>{card.title}</strong>
+              <strong>
+                {displayText(card.catalogCardId, card.title).title}
+              </strong>
               <span>
                 {t(`sideValue.${card.side}`)} · {formatCardTypeLine(card)}
               </span>

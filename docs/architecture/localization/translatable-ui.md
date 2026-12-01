@@ -92,6 +92,25 @@ Textkarten verwenden die Kartensprache; Kartenbild-, Textkarten- und kompakte
 Tooltips verwenden die Tooltip-Sprache. Die Wahl der Oberflächensprache
 verändert keine der beiden Kartenpräferenzen.
 
+Kartennamen und ausgeschriebene Regeltexte in Kartenlisten, Deckbau,
+Kartenvorschau, Tischansicht, Kartenauswahl und Aufdecklisten folgen ebenfalls
+der Kartensprache. `resolveCardDisplayText` verwendet für Titel den gemeinsamen
+`publicCardTitle`-Resolver und für Regeltexte die öffentliche Textprojektion.
+Auswahl- und Aktionsformatierer erhalten eine abgeleitete Präsentation mit den
+gewählten Titeln; der Katalog wird dabei nicht verändert. Mengenbuttons und
+Auswahlbestätigungen nennen denselben Titel wie die zugehörige Karte.
+
+Decks speichern Karten ausschließlich über sprachunabhängige `cardId`-Werte
+und Mengen; die Identität liegt als `identityCardId` vor. Die Sprache wird erst
+bei der Darstellung aufgelöst. Ein Sprachwechsel schreibt keine Titel oder
+Regeltexte in Deckdaten und verändert keine Aktionen oder Choice-IDs.
+
+Die Suche berücksichtigt übersetzte Titel und Regeltexte zusätzlich zu den
+englischen Kartendaten. Der Katalogindex enthält die öffentlichen
+CardSpec-Übersetzungen; die Browseransicht ergänzt Treffer aus ihrer gewählten
+Text- und Bildpräsentation. Alphabetische Kartenansichten sortieren nach dem
+angezeigten Titel. Fehlende Übersetzungen verwenden weiterhin Englisch.
+
 Die gewünschte Bildfassung wird pro Karte aus dem Bildmanifest gewählt. Fehlt
 sie, wird die englische Fassung verwendet. Aktuell gibt es englische und
 deutsche vollständige Wartungsfenster-Bilder sowie deutsche Skins einzelner
@@ -114,10 +133,15 @@ unabhängige Bilder und beide Textmodi einschließlich fehlender französischer
 Fassungen. Replay-Einstellungen, Katalogprojektion und Bildauflösung besitzen
 zusätzliche paketnahe Regressionen.
 
+`card-language-surfaces.test.tsx`, `catalog-display-cards.test.ts` und die
+Kartenauswahltests prüfen Listen, beide Deckeditormodi, Vorschau,
+Mengenbuttons, Suche, Sortierung und Auswahltexte. Die Deckreferenzen bleiben
+dabei unverändert und verdeckte Choices erhalten keine Titelanreicherung.
+
 ## Nicht-Ziele
 
-- keine Übersetzung gedruckter Kartentitel, Regeltexte, Flavor-Texte oder
-  Kartenbilder;
+- keine Übersetzung von Karteninhalten durch die Oberflächensprache; dafür
+  gelten ausschließlich die Karten- und Tooltip-Einstellungen;
 - keine Übersetzung technischer IDs, Diagnose-Rohdaten und der privilegierten
   KI-Debug-Rohansichten; die Bedien- und Navigationsflächen der Maintenance-UI
   sind dagegen vollständig im Scope;

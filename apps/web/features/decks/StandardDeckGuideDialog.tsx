@@ -7,6 +7,7 @@ import {
 import { BookOpen, Eye, X } from "lucide-react";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useLocale, useTranslations } from "use-intl/react";
+import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 
 export function StandardDeckGuideDialog({
   deckName,
@@ -20,6 +21,7 @@ export function StandardDeckGuideDialog({
   onDismiss(): void;
 }) {
   const t = useTranslations("Decks.guide");
+  const displayText = useCardDisplayTextResolver();
   const resolvedGuide = resolveStandardDeckGuideContent(guide, useLocale());
   const content = resolvedGuide.content;
   const titleId = useId();
@@ -102,7 +104,9 @@ export function StandardDeckGuideDialog({
               <div className="standardDeckGuideKeyCards">
                 {content.keyCards.map((card) => (
                   <article key={card.cardId}>
-                    <strong>{card.title}</strong>
+                    <strong>
+                      {displayText(card.cardId, card.title).title}
+                    </strong>
                     <p>{card.role}</p>
                   </article>
                 ))}

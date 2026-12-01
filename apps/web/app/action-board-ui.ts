@@ -4384,10 +4384,16 @@ export function choiceOptionPresentationLabel(
   choice: NonNullable<PlayerView["pendingChoice"]>,
   option: VisibleChoiceOption,
   locale: AppLocale | string = "de",
+  cardPresentationsById?: PublicCardPresentationsById,
 ): string {
   const normalizedLocale = normalizeActionPresentationLocale(locale);
   const metadata = option.metadata;
-  const cardTitle = metadata?.cardTitle ?? option.card?.title;
+  const cardTitle =
+    (option.card?.known
+      ? publicCardTitle(option.card.definitionId, cardPresentationsById)
+      : undefined) ??
+    metadata?.cardTitle ??
+    option.card?.title;
   const numericValue =
     typeof option.value === "number"
       ? option.value
@@ -5090,7 +5096,7 @@ export function choiceOptionPresentationLabel(
     choice.source === "discard_phase" ||
     optionPresentation(option) === "card"
   ) {
-    return option.label;
+    return cardTitle ?? option.label;
   }
   if (choice.presentationKey && normalizedLocale !== "de")
     return `[missing choice option: ${choice.presentationKey}/${option.id}]`;

@@ -17,6 +17,7 @@ import {
 } from "../../app/action-board-ui";
 import { type DisplayVisibleCard } from "../cards/card-view-model";
 import { type CardDisplayMode } from "../settings/settings-model";
+import { useCardDisplayPresentations } from "../cards/card-display-settings";
 import {
   ZoneIdentityIcon,
   serverZoneIdentityIconKind,
@@ -67,6 +68,7 @@ export function SecurityPurgeChoicePanel({
 }) {
   const t = useTranslations("Actions.securityPurge");
   const locale = useLocale();
+  const cardPresentationsById = useCardDisplayPresentations();
   const cards = useMemo(() => securityPurgeChoiceCards(choice), [choice]);
   const targetCards = cards.filter((card) => card.targetOptions.length > 0);
   const [selectedByCardId, setSelectedByCardId] = useState<
@@ -182,6 +184,7 @@ export function SecurityPurgeChoicePanel({
                                 choice,
                                 option,
                                 locale,
+                                cardPresentationsById,
                               )}
                             </span>
                           </button>

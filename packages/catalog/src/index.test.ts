@@ -552,6 +552,15 @@ describe("card set support catalog source", () => {
     expect(resultIds("Toughonium")).toContain(99);
   });
 
+  it("indexes translated public titles and rules alongside English card text", () => {
+    const snapshot = createRuntimeCardSnapshot();
+    const index = createCatalogIndex(snapshot, computeSnapshotHash(snapshot));
+    for (const q of ["Wechselschacht", "Handgroße", "Hot-Plug Bay"])
+      expect(
+        searchCatalog(index, { q }).map((card) => card.catalogCardId),
+      ).toContain(650);
+  });
+
   it("includes the resolved play-cost contract in the deterministic snapshot hash", () => {
     const snapshot = createRuntimeCardSnapshot();
     const changed = structuredClone(snapshot);

@@ -1,5 +1,7 @@
 import { type CardDefinitionId } from "@netgrid/shared";
 import type { CardTextLocalizations } from "../i18n/card-rule-translations";
+import type { CardLanguage } from "../features/settings/settings-model";
+import { localizedCardTitle } from "./card-image-manifest";
 export type PublicCardPresentation = {
   title: string;
   type?: string;
@@ -11,17 +13,22 @@ export type PublicCardPresentationsById = Readonly<
 >;
 
 /**
- * Browser-safe presentation lookup. Values must come from the sanitized
- * catalog DTO; missing presentation data stays missing instead of consulting
- * a full card-definition registry.
+ * Browser-safe lookup from the sanitized catalog DTO and, for a selected
+ * language, registered display assets. Never consults a full card registry.
  */
 export function publicCardTitle(
   definitionId: CardDefinitionId | undefined,
   presentationsById?: PublicCardPresentationsById,
+  language?: CardLanguage,
 ): string | undefined {
-  return definitionId === undefined
-    ? undefined
-    : presentationsById?.[definitionId]?.title;
+  if (definitionId === undefined) return undefined;
+  const presentation = presentationsById?.[definitionId];
+  return (
+    (language
+      ? (presentation?.localizations?.[language]?.title ??
+        localizedCardTitle(definitionId, language))
+      : undefined) ?? presentation?.title
+  );
 }
 
 export function publicCardPresentation(
