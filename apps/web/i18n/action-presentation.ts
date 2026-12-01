@@ -202,7 +202,16 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptCorpHandArchiveBottom:
     "Put one face-up non-agenda from Archives at the bottom of R&D",
   choicePromptCorpHandArchiveHq:
-    "Choose HQ cards in order to put at the bottom of R&D; choose none to pass",
+    "Choose {count} HQ cards using their R&D symbols, then confirm. They go facedown on the bottom of R&D in selection order: 1 is the first card below the existing deck.{pass}",
+  choicePromptCorpHandArchiveHqOne:
+    "Choose 1 HQ card using its R&D symbol.{confirm} Put it facedown on the bottom of R&D.{pass}",
+  choiceHqBottomConfirmHint: " Then confirm your selection.",
+  choiceHqBottomPassHint: " Choose none to pass.",
+  choiceHqBottomTitle: "Put cards under R&D",
+  choiceHqBottomSubmit: "Put under R&D",
+  choiceHqBottomCard: "Put {card} under R&D",
+  choiceHqBottomSelect: "Select {card} to put under R&D",
+  choiceHqBottomUnselect: "Remove {card} from the selection (position {position})",
   choicePromptCorpHandArchiveRecovery:
     "Return this trashed card to HQ for 1 credit and source maintenance?",
 
@@ -603,7 +612,16 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpHandArchiveBottom:
     "Eine offenliegende Nichtagenda aus dem Archiv unter R&D legen",
   choicePromptCorpHandArchiveHq:
-    "HQ-Karten in gewählter Reihenfolge unter R&D legen; zum Passen keine auswählen",
+    "Wähle {count} HQ-Karten über ihre R&D-Symbole und bestätige. Sie kommen verdeckt in Auswahlreihenfolge unter R&D: 1 liegt direkt unter dem bisherigen Stapel.{pass}",
+  choicePromptCorpHandArchiveHqOne:
+    "Wähle 1 HQ-Karte über ihr R&D-Symbol.{confirm} Sie wird verdeckt ganz unter R&D gelegt.{pass}",
+  choiceHqBottomConfirmHint: " Bestätige anschließend die Auswahl.",
+  choiceHqBottomPassHint: " Zum Passen keine Karte auswählen.",
+  choiceHqBottomTitle: "Karten unter R&D legen",
+  choiceHqBottomSubmit: "Unter R&D legen",
+  choiceHqBottomCard: "{card} unter R&D legen",
+  choiceHqBottomSelect: "{card} zum Unterlegen unter R&D auswählen",
+  choiceHqBottomUnselect: "{card} aus der Auswahl entfernen (Position {position})",
   choicePromptCorpHandArchiveRecovery:
     "Diese getrashte Karte für 1 Credit und Wartung der Quelle nach HQ nehmen?",
 
@@ -1004,7 +1022,16 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptCorpHandArchiveBottom:
     "Mettre une carte non-projet face visible des Archives sous R&D",
   choicePromptCorpHandArchiveHq:
-    "Choisir les cartes du QG dans l’ordre à mettre sous R&D ; ne rien choisir pour passer",
+    "Choisissez {count} cartes du QG avec leurs symboles R&D, puis confirmez. Elles sont placées face cachée sous R&D dans l’ordre de sélection : 1 se trouve juste sous la pile existante.{pass}",
+  choicePromptCorpHandArchiveHqOne:
+    "Choisissez 1 carte du QG avec son symbole R&D.{confirm} Elle est placée face cachée tout en dessous de R&D.{pass}",
+  choiceHqBottomConfirmHint: " Confirmez ensuite votre sélection.",
+  choiceHqBottomPassHint: " Ne choisissez aucune carte pour passer.",
+  choiceHqBottomTitle: "Placer des cartes sous R&D",
+  choiceHqBottomSubmit: "Placer sous R&D",
+  choiceHqBottomCard: "Placer {card} sous R&D",
+  choiceHqBottomSelect: "Sélectionner {card} pour la placer sous R&D",
+  choiceHqBottomUnselect: "Retirer {card} de la sélection (position {position})",
   choicePromptCorpHandArchiveRecovery:
     "Reprendre cette carte effacée en QG pour 1 crédit et la maintenance de la source ?",
 

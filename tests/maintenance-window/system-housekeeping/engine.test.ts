@@ -210,6 +210,12 @@ it.each(["held", "drawn", "agenda"] as const)(
       getPlayerView(state, "corp").pendingChoice,
     );
     expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+    const visibleChoice = buildMatchPlayerOffer(getPlayerView(state, "corp")).pendingChoice!;
+    expect(visibleChoice.options.map((option) => option.card?.instanceId)).toEqual(state.corp.hq);
+    expect(visibleChoice.options.every((option) => option.card?.known)).toBe(true);
+    for (const option of visibleChoice.options) {
+      expect(option.card?.definitionId).toBe(state.cardInstances[option.card!.instanceId]!.definitionId);
+    }
     const target = pick === "held" ? held : pick === "agenda" ? agenda : rd[1]!;
     const choiceState = state;
     state = choose(state, target);
@@ -230,6 +236,14 @@ it.each(["held", "drawn", "agenda"] as const)(
     assertReplay(before, state);
   },
 );
+
+it("diagnoses a mismatched private HQ option instead of projecting the wrong identity", () => {
+  const f = fixture();
+  const state = apply(f.state, operation(f.state, f.source));
+  state.pendingChoice!.options[0]!.metadata!.targetDefinitionId = 684;
+  expect(() => getPlayerView(state, "corp")).toThrow("CORP_HQ_BOTTOM_CHOICE_VIEW_BINDING_INVALID");
+  expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+});
 
 it.each([0, 1, 2, 3])(
   "obeys normal deckout while drawing 3 from %s R&D cards",

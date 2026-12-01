@@ -12,7 +12,11 @@ import {
   fieldCardChoiceAuxiliaryOptions,
   fieldCardChoiceInfo,
   interactionAmbienceClassName,
+  isHqBottomCardChoice,
+  isImmediateHqBottomCardChoice,
 } from "../../app/action-board-ui";
+import { actionPresentationText } from "../../i18n/action-presentation";
+import { ZoneIdentityIcon } from "../game-board/ZoneFrame";
 import { useCardDisplayPresentations } from "../cards/card-display-settings";
 
 export function FieldCardChoicePanel({
@@ -39,6 +43,8 @@ export function FieldCardChoicePanel({
   const locale = useLocale();
   const cardPresentationsById = useCardDisplayPresentations();
   const info = fieldCardChoiceInfo(choice, selected, locale);
+  const hqBottom = isHqBottomCardChoice(choice);
+  const immediate = isImmediateHqBottomCardChoice(choice);
   const auxiliaryOptions = fieldCardChoiceAuxiliaryOptions(choice);
   const ambienceClass = interactionAmbienceClassName(
     choiceInteractionAmbience(choice, action),
@@ -49,54 +55,65 @@ export function FieldCardChoicePanel({
       data-testid="field-card-choice-panel"
     >
       <h2>
-        <Crosshair size={16} />
-        {info.title}
+        {hqBottom ? (
+          <ZoneIdentityIcon side="corp" kind="rd" label="R&D" />
+        ) : (
+          <Crosshair size={16} />
+        )}
+        {hqBottom
+          ? actionPresentationText(locale, "choiceHqBottomTitle")
+          : info.title}
       </h2>
       <p className="meta">
-        {info.prompt} · {info.counterLabel}
+        {info.prompt}
+        {immediate ? null : ` · ${info.counterLabel}`}
       </p>
-      <div className="fieldChoiceControls">
-        <button
-          className="button primary wide"
-          onClick={() => onChoiceOptions(action, choice.choiceId, selected)}
-          disabled={disabled || !info.canSubmit}
-          type="button"
-          data-testid="field-card-choice-submit"
-        >
-          <Check size={15} />
-          {info.submitLabel}
-        </button>
-        <button
-          className="button wide"
-          onClick={onClear}
-          disabled={disabled || !info.canClear}
-          type="button"
-          data-testid="field-card-choice-clear"
-        >
-          <X size={15} />
-          {info.clearLabel}
-        </button>
-        {auxiliaryOptions.map((option) => (
+      {immediate ? null : (
+        <div className="fieldChoiceControls">
+          <button
+            className="button primary wide"
+            onClick={() => onChoiceOptions(action, choice.choiceId, selected)}
+            disabled={disabled || !info.canSubmit}
+            type="button"
+            data-testid="field-card-choice-submit"
+          >
+            <Check size={15} />
+            {hqBottom && selected.length > 0
+              ? actionPresentationText(locale, "choiceHqBottomSubmit")
+              : info.submitLabel}
+          </button>
           <button
             className="button wide"
-            onClick={() =>
-              onChoiceOptions(action, choice.choiceId, [option.id])
-            }
-            disabled={disabled}
+            onClick={onClear}
+            disabled={disabled || !info.canClear}
             type="button"
-            data-testid="field-card-choice-auxiliary-option"
-            key={option.id}
+            data-testid="field-card-choice-clear"
           >
             <X size={15} />
-            {choiceOptionPresentationLabel(
-              choice,
-              option,
-              locale,
-              cardPresentationsById,
-            )}
+            {info.clearLabel}
           </button>
-        ))}
-      </div>
+          {auxiliaryOptions.map((option) => (
+            <button
+              className="button wide"
+              onClick={() =>
+                onChoiceOptions(action, choice.choiceId, [option.id])
+              }
+              disabled={disabled}
+              type="button"
+              data-testid="field-card-choice-auxiliary-option"
+              key={option.id}
+            >
+              <X size={15} />
+              {choiceOptionPresentationLabel(
+                choice,
+                option,
+                locale,
+                cardPresentationsById,
+              )}
+            </button>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

@@ -470,6 +470,7 @@ export function ActiveServerGrid({
                                           displayCard,
                                           scoreAreaCardsBySide("corp"),
                                         )}
+                                        {...fieldChoiceCardProps(card)}
                                         {...(discardOption
                                           ? {
                                               discardShortcut: {

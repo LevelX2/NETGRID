@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { ZoneIdentityIcon } from "../game-board/ZoneFrame";
 import type { CSSProperties } from "react";
 import type { Side } from "@netgrid/shared";
 import type { LegalAction } from "../../lib/presented-player-view";
@@ -85,13 +86,14 @@ import {
   type ScoredAgendaStateLine,
 } from "./ScoredAgendaState";
 
-type CardChoiceShortcut = {
+export type CardChoiceShortcut = {
   selected: boolean;
   disabled: boolean;
   onToggle(): void;
   label: string;
   selectedLabel: string;
-  icon?: "add" | "eye";
+  icon?: "add" | "eye" | "rd";
+  selectionOrder?: number;
 };
 
 export type PaymentSupportShortcut = {
@@ -1183,8 +1185,13 @@ export function CardView({
             choiceShortcut.onToggle();
           }}
         >
-          {choiceShortcut.selected ? (
+          {choiceShortcut.selected &&
+          choiceShortcut.selectionOrder !== undefined ? (
+            <span aria-hidden="true">{choiceShortcut.selectionOrder}</span>
+          ) : choiceShortcut.selected ? (
             <Check size={11} strokeWidth={2.5} />
+          ) : choiceShortcut.icon === "rd" ? (
+            <ZoneIdentityIcon side="corp" kind="rd" label="R&D" />
           ) : choiceShortcut.icon === "eye" ? (
             <Eye size={11} strokeWidth={2.35} />
           ) : (
