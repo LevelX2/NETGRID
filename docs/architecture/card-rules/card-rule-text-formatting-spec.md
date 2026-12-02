@@ -179,6 +179,18 @@ Pluralisierung:
 
 UI-Symbole ersetzen nie den semantischen Text vollständig. Jede symbolische Darstellung braucht einen äquivalenten Plain-Text-/ARIA-Text.
 
+#### Selbsttrash-Kosten
+
+Der gemeinsame Formatter setzt ausdrücklich gebundene Selbsttrash-Kosten als
+Trash-Symbol. Er erhält den kanonischen Kartentitel und für typbezogene
+Selbstreferenzen zusätzlich den tatsächlichen CardSpec-Kartentyp. Neben dem
+Eigennamen werden „diese Karte“ / „this card“ sowie passende Typreferenzen wie
+„diese Ressource“ / „this resource“ erkannt. Andere Karten, unpassende Typen
+und gewöhnliche Trash-Effekte erhalten dadurch kein Kostensymbol. Die
+Kostenstellung vor dem Doppelpunkt bleibt erforderlich; bei bedingten
+Wahlfähigkeiten muss der Text die eigene Zahlung ausdrücklich als Kosten
+benennen. Rohtext, Satzmessung und Engine-Vertrag bleiben getrennt.
+
 #### Credit-Symbol
 
 Die am 01.12.2026 bestätigte Layoutvorgabe gilt für Kreditbestände, Kosten,

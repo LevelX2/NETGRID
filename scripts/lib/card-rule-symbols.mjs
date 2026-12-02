@@ -88,8 +88,25 @@ function simpleCostFragment(text) {
   );
 }
 
-/** Recognize costs only, with an exact canonical self-reference supplied by the caller. */
-function selfTrashCosts(text, cardTitle) {
+const SELF_TRASH_TYPE_REFERENCES = {
+  agenda: "this\\s+agenda|diese\\s+Agenda",
+  asset: "this\\s+node|diese\\s+Node",
+  ice: "this\\s+(?:piece\\s+of\\s+)?ice|dieses\\s+ICE",
+  upgrade: "this\\s+upgrade|dieses\\s+Upgrade",
+  operation: "this\\s+operation|diese\\s+Operation",
+  program: "this\\s+program|dieses\\s+Programm",
+  hardware: "this\\s+hardware|diese\\s+Hardware",
+  resource: "this\\s+resource|diese\\s+Ressource",
+  event: "this\\s+(?:event|prep)|diese\\s+Prep",
+};
+
+/** Recognize costs only, with the canonical source and its optional card type. */
+function selfTrashCosts(text, cardTitle, cardType) {
+  if (
+    cardType !== undefined &&
+    !Object.hasOwn(SELF_TRASH_TYPE_REFERENCES, cardType)
+  )
+    throw Error("Printed self-trash requires a known canonical card type");
   if (cardTitle === undefined) return [];
   if (
     typeof cardTitle !== "string" ||
@@ -100,8 +117,9 @@ function selfTrashCosts(text, cardTitle) {
       "Printed self-trash requires the unadorned canonical card title",
     );
   const title = cardTitle.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const selfReference = `(?:${title}|this\\s+card|diese\\s+Karte${cardType === undefined ? "" : `|${SELF_TRASH_TYPE_REFERENCES[cardType]}`})`;
   const pattern = new RegExp(
-    `(?<![\\p{L}\\p{N}_])(?:trash(?:e)?\\s+${title}(?:\\s+(?:as\\s+(?:a\\s+)?costs?|als\\s+Kosten))?|${title}\\s+als\\s+Kosten\\s+trashen)(?![\\p{L}\\p{N}_])`,
+    `(?<![\\p{L}\\p{N}_])(?:trash(?:e)?\\s+${selfReference}(?:\\s+(?:as\\s+(?:a\\s+)?costs?|als\\s+Kosten))?|${selfReference}\\s+als\\s+Kosten\\s+trashen)(?![\\p{L}\\p{N}_])`,
     "giu",
   );
   const costs = [];
@@ -119,9 +137,10 @@ function selfTrashCosts(text, cardTitle) {
       /\bals\s+Kosten(?:\s+trashen)?$/iu.test(raw);
     const costHeading =
       simpleCostFragment(prefix) && simpleCostFragment(tail[1]);
-    const ownPrefix = /(?:\byou\s+may\b|\bdarfst\s+du\b)([^.:;!?\n]*)$/iu.exec(
-      prefix,
-    );
+    const ownPrefix =
+      /(?:\byou\s+may\b|\bdarfst\s+du\b|\bdu\s+darfst\b)([^.:;!?\n]*)$/iu.exec(
+        prefix,
+      );
     const explicitOwnCost =
       explicit &&
       tail[1].trim() === "" &&
@@ -136,7 +155,7 @@ function selfTrashCosts(text, cardTitle) {
 /** Nonbreaking groups preserve punctuation; type emphasis may select named types. */
 export function ruleTextGroups(
   text,
-  { cardTitle, cardTypeReferences = false } = {},
+  { cardTitle, cardType, cardTypeReferences = false } = {},
 ) {
   const groups = [];
   let spaced = true;
@@ -161,7 +180,7 @@ export function ruleTextGroups(
   };
   const pattern =
     /\b(?:spend\s+(?:an?|one|two|[1-9]\d*)\s+actions?|(?:an?|one|two|[1-9]\d*)\s+actions?|(?:eine|zwei|[1-9]\d*)\s+Aktion(?:en)?|(?:0|[1-9]\d*|X)\s+(?:credits?|crédits?))\b|\bAction(?=\s*[:,])/giu;
-  const trash = selfTrashCosts(text, cardTitle);
+  const trash = selfTrashCosts(text, cardTitle, cardType);
   const matches = [...text.matchAll(pattern)]
     .filter(
       (match) =>
