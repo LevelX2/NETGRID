@@ -137,7 +137,10 @@ function selfTrashCosts(text, cardTitle) {
 }
 
 /** Nonbreaking groups preserve punctuation next to a symbol. */
-export function ruleTextGroups(text, { cardTitle } = {}) {
+export function ruleTextGroups(
+  text,
+  { cardTitle, cardTypeReferences = false } = {},
+) {
   const groups = [];
   let spaced = true;
   let whitespace = "";
@@ -198,8 +201,11 @@ export function ruleTextGroups(text, { cardTitle } = {}) {
     a.index < b.index + b.raw.length && a.index + a.raw.length > b.index;
   const costKeyword =
     /^(?:Überlastung|Wartung|Overload|Maintenance|Surcharge)$/iu;
+  const referencedTypes = cardTypeReferences
+    ? [...text.matchAll(/\b(?:ice|icebreakern|agendas?|agenden|nodes?|upgrades?|daemons?|region(?:s|en)?)\b/giu)]
+    : [];
   matches.push(
-    ...[...text.matchAll(emphasis)]
+    ...[...text.matchAll(emphasis), ...referencedTypes]
       .map((match) => ({ index: match.index, raw: match[0], bold: true }))
       .filter(
         (match) =>

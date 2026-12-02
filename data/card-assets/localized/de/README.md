@@ -174,6 +174,11 @@ den Originalkarten. Die Illustrationen stehen groß und scharf im Vordergrund.
 
 [Motivbindungen, Textprüfung und vollständige Imagegen-Prompts](../../../../docs/ui-designsets/originalset-upgrades/README.md)
 führen die Herkunft. `artGeneration.sha256` bindet die tatsächlichen Bildbytes.
+Der Regionshinweis wird bei allen neun Regionen kleiner und aufrecht in
+einer Serifenschrift gesetzt. Regelreferenzen auf Kartentypen und Subtypen
+sind nach Prüfung aller 26 Originaldrucke fett, einschließlich deutscher
+Formen wie „Agenden“ und „Icebreakern“. Die Texte bleiben wortgleich.
+
 Alle 26 deutschen Upgrade-Fassungen sind eingebunden, einschließlich Mobiles
 U-Boot, Stadtnetz Singapur und Stadtnetz Washington, D.C.
 

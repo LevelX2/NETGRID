@@ -11,8 +11,14 @@ export async function layoutCardFaces(page, cards) {
         const g = card.geometry;
         const paragraphs = card.rulesText.split(/\n\s*\n/u);
         const lastParagraph = paragraphs.at(-1);
+        const regionNote = card.ruleNote?.kind === "region";
+        if (
+          card.ruleNote &&
+          (!regionNote || card.ruleNote.text !== lastParagraph || paragraphs.length < 2)
+        )
+          throw Error(`Invalid rule note binding: ${card.id}`);
         const printedReminder =
-          lastParagraph?.startsWith("(") && lastParagraph.endsWith(")")
+          regionNote || (lastParagraph?.startsWith("(") && lastParagraph.endsWith(")"))
             ? lastParagraph
             : null;
         const ruleGroups = printedReminder
@@ -171,25 +177,39 @@ export async function layoutCardFaces(page, cards) {
         const fitPrintedReminder = (mainFont, mainBottom) => {
           if (!printedReminder) return null;
           const font = Math.min(26, mainFont * 0.76);
+          const fontFamily = regionNote
+            ? 'Georgia, "Times New Roman", serif'
+            : g.rules.fontFamily;
+          const italic = !regionNote;
           const lineHeight = font * 1.23;
           for (let count = 1; count <= 5; count++) {
-            const firstY =
-              g.rules.bottom - font * 0.24 - (count - 1) * lineHeight;
-            if (firstY - font * 0.84 < mainBottom + 18) continue;
-            const words = printedReminder.split(/\s+/u),
+            const firstY = regionNote
+              ? mainBottom + 18 + font * 0.84
+              : g.rules.bottom - font * 0.24 - (count - 1) * lineHeight;
+            if (!regionNote && firstY - font * 0.84 < mainBottom + 18) continue;
+            const words = [...card.ruleGroups.at(-1)],
               lines = [];
+            const space = width(" ", fontFamily, font, false, italic);
+            const itemWidth = (item) =>
+              width(item.raw, fontFamily, font, item.bold, italic);
             for (let index = 0; index < count && words.length; index++) {
               const y = firstY + index * lineHeight;
               const { left, right } = availableBounds(y, font);
-              let text = "";
+              let text = "",
+                used = 0;
+              const items = [];
               while (words.length) {
-                const next = text ? `${text} ${words[0]}` : words[0];
-                if (
-                  width(next, g.rules.fontFamily, font, false, true) >
-                  right - left
-                )
-                  break;
-                text = next;
+                const word = words[0];
+                const advance = word.items.reduce((sum, item) => sum + itemWidth(item), 0);
+                const gap = text ? space : 0;
+                if (used + gap + advance > right - left) break;
+                let x = left + used + gap;
+                for (const item of word.items) {
+                  items.push({ text: item.raw, x, ...(item.bold ? { bold: true } : {}) });
+                  x += itemWidth(item);
+                }
+                text = text ? `${text} ${word.raw}` : word.raw;
+                used += gap + advance;
                 words.shift();
               }
               if (!text) break;
@@ -197,16 +217,17 @@ export async function layoutCardFaces(page, cards) {
                 text,
                 x: left,
                 y,
-                width: width(text, g.rules.fontFamily, font, false, true),
+                width: used,
                 availableWidth: right - left,
+                items,
               });
             }
-            if (!words.length)
+            if (!words.length && lines.at(-1).y + font * 0.24 <= g.rules.bottom)
               return {
-                kind: "printed",
+                kind: regionNote ? "region" : "printed",
                 font,
-                fontFamily: g.rules.fontFamily,
-                italic: true,
+                fontFamily,
+                italic,
                 lines,
                 bottom: lines.at(-1).y + font * 0.24,
               };
