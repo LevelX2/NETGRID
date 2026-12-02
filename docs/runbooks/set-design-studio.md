@@ -574,8 +574,14 @@ globalen Makrobefund schließen; der Input führt die tatsächlich auflösbaren
 IssueIDs ausdrücklich auf.
 
 Ein reiner Runtimewechsel kann abgeschlossene theoretische Einreichungen
-erhalten, wenn SourceBundle und Rollen bytegleich sind und die fachliche
-Projektbindung weiterhin passt. Der Controller speichert diese Äquivalenz
+erhalten, wenn das SourceBundle bytegleich ist und die fachliche
+Projektbindung weiterhin passt. Der Quellenzeuge bindet diese Fachquellen;
+jedes Ergebnis benötigt zusätzlich seine unveränderte konkrete Rolle aus den
+beim Start geladenen Profilen. Ein Modell-/Reasoningwechsel einer anderen
+Rolle entwertet deshalb keine unveränderten Fachprüfungen. Ein Wechsel der
+eigenen Ergebnisrolle oder ihrer Fachinstruktionen bleibt gesperrt. Das beim
+Quellenzeugen gespeicherte Rollenlistenhash bleibt als damaliger Nachweis
+unverändert erhalten. Der Controller speichert diese Äquivalenz
 separat; ursprüngliche Inputs, Sourcehashes, Antworten und Kartenrevisionen
 werden nicht umgeschrieben. Unterbrochene aktive Versuche werden dadurch
 nicht wiederbelebt. Ein Review der Studio-Runtime selbst bleibt bei einer

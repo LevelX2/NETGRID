@@ -163,7 +163,7 @@ export class StudioStore {
     setBriefHash: string;
   } | null;
   semanticRoles: { id: string; instructions: string }[];
-  runtimeRolesHash: string;
+  private readonly loadedRoleRevisions: ReadonlyMap<string, string>;
   referenceCorpus: CardReferenceCorpus | null;
   referenceIndex: AgentInput["referenceCardIndex"];
   constructor(
@@ -185,7 +185,9 @@ export class StudioStore {
     } = {},
   ) {
     this.bundle = bundle;
-    this.runtimeRolesHash = hash(JSON.stringify(roles));
+    this.loadedRoleRevisions = new Map(
+      roles.map((role) => [role.id, role.revision]),
+    );
     this.now = options.now ?? Date.now;
     this.pid = options.pid ?? process.pid;
     this.designDefaults = options.designDefaults ?? null;
@@ -289,7 +291,9 @@ export class StudioStore {
       };
       // A runtime release does not invalidate a completed theoretical result.
       // Preserve the original task/input/output; certify only exact unchanged
-      // source/role material, separately from the runtime lease and attempt.
+      // source material, separately from each result's own role revision and
+      // from the runtime lease/attempt. Another role's execution profile is
+      // not a change to these sources.
       const priorSources = this.readMeta<SourceBundle>("sources");
       const priorWorkflow = this.workflow();
       if (
@@ -297,7 +301,6 @@ export class StudioStore {
         saved.sourceRevision !== sourceRevision &&
         priorSources &&
         JSON.stringify(priorSources) === JSON.stringify(bundle) &&
-        JSON.stringify(saved.roles) === JSON.stringify(roles) &&
         (priorWorkflow
           ? this.projects.getProject(priorWorkflow.projectId).binding
               .sourceRevision === this.semanticSourceRevision()
@@ -324,7 +327,7 @@ export class StudioStore {
           this.event(
             "controller.runtime_sources_retained",
             null,
-            `Reiner Runtimewechsel ${proof.from} → ${proof.to}: bytegleiche Fachquellen und Rollen belegt. Abgeschlossene Originale bleiben unverändert; aktive Versuche werden nicht wiederaufgenommen.`,
+            `Runtimewechsel ${proof.from} → ${proof.to}: bytegleiche Fachquellen belegt. Jede Ergebnisrolle wird gesondert geprüft; Originale bleiben unverändert und aktive Versuche werden nicht wiederaufgenommen.`,
           );
         }
       }
@@ -487,7 +490,18 @@ export class StudioStore {
       }),
     );
   }
+  private loadedRoleIsCurrent(task: Task): boolean {
+    const revision = this.loadedRoleRevisions.get(task.roleId);
+    return (
+      typeof revision === "string" &&
+      revision.length > 0 &&
+      revision === task.roleRevision
+    );
+  }
   sourceRevisionIsCurrent(task: Task, revision: string): boolean {
+    // Use the roles actually loaded at startup, never a persisted old roster.
+    // This also applies when a profile changes without a runtime hash change.
+    if (!this.loadedRoleIsCurrent(task)) return false;
     if (task.sourceRevision === revision) return true;
     // This role reviews the actual runtime/code, not only card-design sources.
     if (task.roleId === "studio-quality") return false;
@@ -505,11 +519,11 @@ export class StudioStore {
       this.readMeta<RuntimeSourceEquivalence[]>(
         "runtime-source-equivalences",
       ) ?? []
-    ).filter(
-      (proof) =>
-        proof.sourceHash === sourceHash &&
-        proof.rolesHash === this.runtimeRolesHash,
-    );
+    )
+      // rolesHash records the roster observed when the source proof was made;
+      // it is not authorization for a different result role. Callers bind that
+      // role independently (centrally in sourceRevisionIsCurrent for results).
+      .filter((proof) => proof.sourceHash === sourceHash);
     const reached = new Set([from]);
     for (let changed = true; changed; ) {
       changed = false;
@@ -525,7 +539,9 @@ export class StudioStore {
     const role = state.roles.find((entry) => entry.id === task.roleId);
     const workflow = this.workflow();
     ensure(
-      role?.revision === task.roleRevision &&
+      role &&
+        role.revision === task.roleRevision &&
+        this.loadedRoleIsCurrent(task) &&
         task.inputCardHash === (this.taskCard(state, task)?.hash ?? null) &&
         (task.roleId !== "studio-quality" ||
           task.sourceRevision === state.sourceRevision) &&
@@ -1188,6 +1204,7 @@ export class StudioStore {
           ) &&
           task.roleRevision ===
             state.roles.find((role) => role.id === task.roleId)?.revision &&
+          this.loadedRoleIsCurrent(task) &&
           input.instructions ===
             state.roles.find((role) => role.id === task.roleId)?.instructions,
         "PROJECT_REVIEW_SUPERSESSION_UNPROVEN",
