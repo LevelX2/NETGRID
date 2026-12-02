@@ -2,6 +2,7 @@ import { isRemoteServerId } from "@netgrid/shared";
 import { corpFortSupportRezPreparationSignals } from "./fort-support-rez-preparation";
 import { encounterStrengthInstallSignal } from "./encounter-strength-preparation";
 import { iceCounterRepairSignal } from "./ice-counter-repair";
+import { iceMaintenanceRepairSignal } from "./ice-maintenance-repair";
 import {
   corpArchivesRootRecoverySignal,
   corpArchivesRootRezChoiceSignal,
@@ -186,6 +187,13 @@ export function buildCorpDefenseNeeds({
         return recovery ? [recovery] : [];
       }),
       ...candidates.flatMap((candidate): CorpDefenseSignal[] => {
+        const maintenanceRepair = iceMaintenanceRepairSignal(
+          input,
+          candidate,
+          scoreProjects,
+          centralDefenseAllocation,
+        );
+        if (maintenanceRepair) return [maintenanceRepair];
         const repair = iceCounterRepairSignal(
           input,
           candidate,

@@ -7,6 +7,10 @@ import {
 } from "./ice-rez-reserve-preparation";
 import { validateCorpIceRezReservePreparation } from "../../actions/corp-ice-rez-reserve-preparation-facts";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
+import {
+  assessIceMaintenanceRepair,
+  iceMaintenanceRepairSignal,
+} from "./ice-maintenance-repair";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import {
   assessIceCounterRepair,
@@ -723,6 +727,20 @@ function defenseCandidates(
         );
         return (
           iceCounterRepairSignal(
+            context.input,
+            candidate,
+            facts.scoreProjects,
+            facts.centralDefenseAllocation,
+          )?.defenseId === signal.defenseId
+        );
+      }
+      if (signal.phase === "repair_ice_maintenance") {
+        const facts = maintenanceCurrentDomainFacts(
+          context.input,
+          context.domain,
+        );
+        return (
+          iceMaintenanceRepairSignal(
             context.input,
             candidate,
             facts.scoreProjects,
@@ -1600,7 +1618,8 @@ function selectedExactGenericDefenseRoutes(
       (signal) =>
         signal.phase === "install_defense_support" ||
         signal.phase === "prepare_access_protection" ||
-        signal.phase === "repair_ice_counters",
+        signal.phase === "repair_ice_counters" ||
+        signal.phase === "repair_ice_maintenance",
     ),
   );
   if (exactIceRoutes.length === 0) {
@@ -2206,6 +2225,19 @@ export function corpDefenseActionDispositions(
     const repairFacts = context.domain as
       | { scoreProjects?: readonly CorpScoreProjectSignal[] }
       | undefined;
+    const maintenanceRepair = assessIceMaintenanceRepair(
+      context.input,
+      candidate,
+      repairFacts?.scoreProjects,
+      centralAllocation,
+    );
+    if (maintenanceRepair && !maintenanceRepair.signal) {
+      byActionId.set(candidate.actionId, {
+        actionId: candidate.actionId,
+        evidenceCode: maintenanceRepair.evidenceCode,
+      });
+      continue;
+    }
     const repair = assessIceCounterRepair(
       context.input,
       candidate,
@@ -2522,6 +2554,7 @@ function isDefensePlacementPhase(phase: CorpDefenseSignal["phase"]): boolean {
     phase === "install_defense_support" ||
     phase === "prepare_access_protection" ||
     phase === "repair_ice_counters" ||
+    phase === "repair_ice_maintenance" ||
     phase === "resolve_install_targets"
   );
 }

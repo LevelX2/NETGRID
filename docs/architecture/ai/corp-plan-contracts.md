@@ -1738,12 +1738,32 @@ Ein für die gewählte Überlastung kalkuliertes Gebot bleibt im Defense-Executo
 `subroutine-mode-trace-binding.ts` überträgt es an die tatsächlich entstehende
 Trace-Choice mit unverändertem Root, Executor, Run, Quelle, Subroutine,
 Regelprofil und aktuellen Options-/Versionsbindungen. Der Resolver bewertet
-kein Ersatzgebot. Native Tests unter `tests/maintenance-window/modal-ice/`
+kein Ersatzgebot. Diese Bindung gehört nur zur anfänglichen Gebotswahl
+`trace:<id>`; die nachfolgende Wahl spezieller Zahlungsquellen behält ihren
+vorhandenen Zahlungsowner und verändert den gebundenen Gebotsbetrag nicht.
+Das Regelprofil stammt auch bei fehlendem optionalem Zustandsfeld aus dem
+zentralen Engine-Regelvertrag. Native Tests unter `tests/maintenance-window/modal-ice/`
 prüfen die echte Installation aus HQ und den KI-Rez, geschichteten Schutz
 ohne Crash Space, alle drei Traceprofile, Überlastungsbonus, Zahlungen,
 verdeckte Unterstützung, Drift und Replay. Eine optimale gemischte
 Gebotsstrategie oder vollständige Simulation zukünftiger Gegnerzüge ist damit
 nicht behauptet.
+
+Die normale Wartung überlasteten ICE gehört ebenfalls zu Defense.
+`ice-maintenance-repair.ts` bindet die tatsächlich angebotene `repair_card`
+an die typisierte Engine-Quote: Quelle, Fortreihenfolge, aktuelle Kosten und
+Budget sowie aktives ICE vor und nach der realen Reparaturprojektion.
+Die Engine verwendet denselben Reparatur- und Zahlungsowner wie die Ausführung.
+Die KI vergleicht den sichtbaren Pfad einschließlich öffentlicher nächster
+Runner-Finanzierung und vorhandener Reserven. Sie kauft belegten Zugriffsschutz
+oder ausreichenden zusätzlichen Pfadpreis; eine unwirtschaftliche oder noch
+unbekannte Reparatur erhält einen ausdrücklichen Defense-Aufschub. Fehlende
+Pflichtfacts sind Vertragsfehler. Verdeckte installierte Unterstützung wird vor
+der Projektion abgegrenzt, ohne ihre Definition zu lesen. Ungerezztes ICE
+erhält keine erfundene kostenlose Anschluss-Rez. Nach einer bezahlten Reparatur
+endet die Projektion an einer Engine-Beobachtungsgrenze. Native Kontrollen
+prüfen den ganzen Modus-/Run-/Zugwechsel einschließlich Auswahl, Aufschub,
+normaler Zahlung, Sichtbarkeitsgrenze und Journal-Replay.
 
 ### Vertikale Implementierung
 
@@ -1786,6 +1806,15 @@ unfinanzierte Punktkosten sperren die Route. Ein leerer ausgewählter Rezsatz
 bei bloßer Vorbereitung wird nicht als bereits bezahlter Rez ausgegeben.
 Paarung 525 G2 D268 belegt den zuvor verworfenen finanzierten Glacier-RD-Pfad
 mit zwei Punkten; die reale spätere Rez verbraucht genau einen Punkt.
+
+Bei Single-Source-Rez-Branches bezahlt die Engine obligatorische
+Agenda-Punkt-Kosten auf einer unabhängigen Branch-Kopie mit dem gemeinsamen
+Zahlungsowner und projiziert alle Run-Fakten danach neu. Die Punkte müssen
+bereits im aktuellen Zustand vorhanden sein; eine künftige Credit-Finanzierung
+erzeugt keine Punkte. Mehrere ungerezzte Punktkosten-ICE gelten weiterhin nicht
+als unabhängige Joint-Rez-Komposition. Der AI-Reader bindet die Kostenart und
+jeden Punkt im Receipt exakt an den aktuellen Installationsvertrag. Native
+Kontrollen prüfen die echte Owner-Auswahl, Zahlung und Journal-Fortsetzung.
 
 Für den an einen Agenda-Score gebundenen kostenlosen ICE-Rez bestimmt
 `scored-agenda-free-rez-defense-target.ts` nach einem nichtterminalen

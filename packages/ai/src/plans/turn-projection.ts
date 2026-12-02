@@ -8,6 +8,7 @@ import {
   currentCorpHandArchiveRestoration,
 } from "../actions/corp-hand-archive-facts";
 import { currentIncomeRepairQuote } from "../actions/maintenance-income-repair-facts";
+import { validateIceMaintenanceRepairQuote } from "../actions/ice-maintenance-repair-facts";
 import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import { currentContinuingPostPassDerezFacts } from "../actions/post-pass-derez-facts";
 import { currentRunnerBreakerRepairFacts } from "../actions/maintenance-breaker-repair-facts";
@@ -228,6 +229,7 @@ export function boundCurrentStepProjection(
       (a) =>
         a.actionId === candidate.actionId &&
         (a.corpMaintenancePreparationQuote !== undefined ||
+          a.corpIceMaintenanceRepairQuote !== undefined ||
           a.maintenanceIncomeRepairQuote !== undefined ||
           a.runnerPrepaidRunQuote !== undefined),
     ) &&
@@ -328,6 +330,19 @@ export function boundCurrentStepProjection(
     if (q)
       return {
         liquidCreditCost: q.currentCost.credits,
+        boundaryKind: "engine_continuation",
+      };
+    const ice = validateIceMaintenanceRepairQuote(action);
+    if (
+      ice?.complete &&
+      ice.stateVersion === input.playerView.stateVersion &&
+      ice.creditsBeforeRepair === input.playerView.own.credits &&
+      ice.actionsBeforeRepair === input.playerView.own.clicks &&
+      ice.currentCost.clicks === quoted.clickCost &&
+      ice.currentCost.credits === quoted.creditCost
+    )
+      return {
+        liquidCreditCost: ice.currentCost.credits,
         boundaryKind: "engine_continuation",
       };
   }

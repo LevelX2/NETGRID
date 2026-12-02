@@ -3170,6 +3170,7 @@ export type LegalAction = EncounterActionTargets & {
   corpMaintenancePreparationQuote?: import("./maintenance-preparation-quote").CorpMaintenancePreparationQuote;
   runnerPrepaidRunQuote?: import("./runner-prepaid-run-quote").RunnerPrepaidRunQuote;
   maintenanceIncomeRepairQuote?: import("./maintenance-income-repair-quote").MaintenanceIncomeRepairQuote;
+  corpIceMaintenanceRepairQuote?: import("./corp-ice-maintenance-repair-quote").CorpIceMaintenanceRepairQuote;
   /** Actor-private Engine certificate for one exact Archives root installation. */
   corpArchivesRootInstallQuote?: CorpArchivesRootInstallQuote;
   /** Actor-private Engine quote for recovery of unconditional score support. */
@@ -8123,6 +8124,10 @@ export type {
   RunnerPrepaidRunRoute,
 } from "./runner-prepaid-run-quote";
 export type { MaintenanceIncomeRepairQuote } from "./maintenance-income-repair-quote";
+export type {
+  CorpIceMaintenanceRepairQuote,
+  CorpRepairedActiveIceFact,
+} from "./corp-ice-maintenance-repair-quote";
 export {
   maintenanceEntryRigBasis,
   maintenanceEntryIdentityBasis,
