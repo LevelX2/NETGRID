@@ -266,6 +266,59 @@ export async function layoutCardFaces(page, cards) {
             .replace(/\s+/g, "") !== card.rulesText.replace(/\s+/g, "")
         )
           throw Error(`Canonical rules changed during typesetting: ${card.id}`);
+        let flavor = null;
+        if (card.flavorText !== undefined) {
+          if (typeof card.flavorText !== "string" || !card.flavorText.trim())
+            throw Error(`Invalid flavor text: ${card.id}`);
+          const font = Math.min(26, ruleFont * 0.76);
+          const fontFamily = 'Georgia, "Times New Roman", serif';
+          const lineHeight = font * 1.23;
+          const mainBottom = regionNote ? printed.bottom : measured.bottom;
+          const limit = printed && !regionNote
+            ? printed.lines[0].y - printed.font * 0.84 - 18
+            : g.rules.bottom;
+          for (let count = 1; ; count++) {
+            const firstY = limit - font * 0.24 - (count - 1) * lineHeight;
+            if (firstY - font * 0.84 < mainBottom + 18) break;
+            const words = card.flavorText.trim().match(/\S+|\n/gu);
+            const lines = [];
+            for (let index = 0; index < count && words.length; index++) {
+              const y = firstY + index * lineHeight;
+              const { left, right } = availableBounds(y, font);
+              let text = "";
+              while (words.length) {
+                if (words[0] === "\n") {
+                  words.shift();
+                  break;
+                }
+                const next = text ? `${text} ${words[0]}` : words[0];
+                if (width(next, fontFamily, font, false, true) > right - left)
+                  break;
+                text = next;
+                words.shift();
+              }
+              if (!text) break;
+              lines.push({
+                text,
+                x: left,
+                y,
+                width: width(text, fontFamily, font, false, true),
+                availableWidth: right - left,
+              });
+            }
+            if (!words.length) {
+              flavor = {
+                font,
+                fontFamily,
+                lines,
+                bottom: lines.at(-1).y + font * 0.24,
+              };
+              break;
+            }
+          }
+          if (!flavor)
+            throw Error(`Complete flavor text does not fit: ${card.id}`);
+        }
         let reminder = printed;
         if (card.unique && !printedReminder) {
           const texts = {
@@ -279,9 +332,12 @@ export async function layoutCardFaces(page, cards) {
             lineHeight = font * 1.25;
           // The optional reminder uses only free space. It never changes the
           // complete canonical rules, their font size or their line breaks.
+          const reminderBottom = flavor
+            ? flavor.lines[0].y - flavor.font * 0.84 - 18
+            : g.rules.bottom;
           for (let count = 1; font >= 16 && count <= 3; count++) {
             const firstY =
-              g.rules.bottom - font * 0.24 - (count - 1) * lineHeight;
+              reminderBottom - font * 0.24 - (count - 1) * lineHeight;
             if (firstY - font * 0.84 < measured.bottom + 18) continue;
             const words = texts[card.locale].split(" "),
               lines = [];
@@ -329,6 +385,7 @@ export async function layoutCardFaces(page, cards) {
             belowProfileMinimum: ruleFont < g.rules.min,
             printedFontPt: ((ruleFont / (756 / 63)) * 72) / 25.4,
             reminder,
+            flavor,
           },
         ];
       }),

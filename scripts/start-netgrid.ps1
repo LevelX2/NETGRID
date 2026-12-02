@@ -277,6 +277,25 @@ function Stop-NetgridServerProcessTrees {
   }
 }
 
+function Stop-NetgridWebProcessTrees {
+  $processes = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
+  $webRoots = @(
+    $processes |
+      Where-Object {
+        # Port 3100 belongs to the primary checkout. Include cmd wrappers even
+        # without a listener: a cancelled batch can still hold web.log open.
+        $_.Name -in @("cmd.exe", "node.exe") -and
+          $_.CommandLine -match '\bpnpm\s+--filter\s+@netgrid/web\s+exec\s+next\s+dev\b' -and
+          $_.CommandLine -match '(?:^|\s)--port(?:\s+|=)3100(?:\s|$)'
+      } |
+      Select-Object -ExpandProperty ProcessId
+  )
+
+  if ($webRoots.Count -gt 0) {
+    Stop-ProcessTrees -RootProcessIds $webRoots -ProcessSnapshot $processes -Reason "web-restart"
+  }
+}
+
 Set-Location $projectRoot
 
 $lanIp = Get-LanIpv4
@@ -391,6 +410,7 @@ if ($serverBuild -and $webReadyLanBefore -and -not $RestartWeb) {
 }
 
 if ($serverBuild -and ($RestartWeb -or -not $webReadyLanBefore)) {
+  Stop-NetgridWebProcessTrees
   Stop-PortListeners -Ports @(3100)
   Write-LauncherLog "Starting web command"
   Start-NetgridProcess -Command "corepack pnpm --filter @netgrid/web exec next dev --webpack --hostname 0.0.0.0 --port 3100" -LogPath $webLog -Environment $webEnvironment
@@ -415,11 +435,12 @@ if ($browserReady -and $buildsMatch) {
 
 $localServerStillRunning = Test-Endpoint -Url $localServerUrl
 $localWebStillRunning = Test-Endpoint -Url $localWebUrl
+$serverBuildAtFailure = if ($localServerStillRunning) { Get-NetgridServerBuildIdentity -Url $localServerUrl }
 $hint = ""
 if ($serverReady -and $targetWebReady -and -not $browserReady) {
   $hint += "`nBrowser-Verbindung ungültig: Serverfreigabe und Webclient müssen dieselbe aktuelle Netzwerkadresse verwenden. Prüfe die Startkonfiguration (startup_browser_connection_invalid)."
 }
-if (($serverReady -and -not $serverBuild) -or ($browserReady -and -not $serverBuildAfter)) {
+if (($serverReady -and -not $serverBuild) -or ($browserReady -and -not $serverBuildAfter) -or ($localServerStillRunning -and -not $serverBuildAtFailure)) {
   $hint += "`nDer Server meldet keine gültige Buildkennung unter /health. Prüfe den laufenden NETGRID-Server (startup_server_build_unavailable)."
 } elseif ($serverBuildAfter -and $serverBuildAfter -cne $checkoutBuild) {
   $hint += "`nDer Server ($serverBuildAfter) entspricht nicht dem aktuellen Checkout ($checkoutBuild). Starte NETGRID erneut mit -RestartServer (startup_checkout_build_mismatch)."
@@ -429,10 +450,10 @@ if (($serverReady -and -not $serverBuild) -or ($browserReady -and -not $serverBu
   $hint += "`nServer ($serverBuildAfter) und Webclient ($($webStatusAfter.BuildIdentity)) melden unterschiedliche Builds. Starte NETGRID erneut mit -RestartServer (startup_build_mismatch)."
 }
 if (-not $serverReady -and $localServerStillRunning) {
-  $hint += "`nHinweis Server: Es laeuft bereits eine lokale Instanz auf 127.0.0.1:8787. Bitte diese beenden und das Icon erneut starten."
+  $hint += "`nDer Server antwortet lokal, war beim Start aber nicht rechtzeitig unter der LAN-Adresse erreichbar. Prüfe Startprotokolle und Netzwerkadresse (startup_server_lan_not_ready)."
 }
 if (-not $webReady -and $localWebStillRunning) {
-  $hint += "`nHinweis Web: Es laeuft bereits eine lokale Instanz auf 127.0.0.1:3100. Bitte diese beenden und das Icon erneut starten."
+  $hint += "`nEin Webclient antwortet lokal. Die Startfreigabe für Server und Webclient ist noch nicht erfüllt; beachte die übrige Fehlerdiagnose (startup_web_not_ready)."
 }
 
 $diagnostic = ""

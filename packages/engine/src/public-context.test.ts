@@ -2,9 +2,37 @@ import type { GameState, LegalAction } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import { eventVisibilityForAction } from "./game/events/build-event";
 import { publicInstalledPositionContext } from "./game/events/public-installed-position-context";
+import { applyPublicRunContinuationContext } from "./game/events/public-run-context";
 import { publicContextForAction } from "./public-context";
 
 describe("publicContextForAction", () => {
+  it("publishes public modal subroutine facts without copying option labels or private payload", () => {
+    const state = { run: undefined } as unknown as GameState;
+    const action = {
+      type: "resolve_choice",
+      payload: {
+        sourceDefinitionId: 658,
+        subroutineIndex: 0,
+        subroutineModeSelected: "maintenance",
+        enteredMaintenance: true,
+        privateChoiceLabel: "not public",
+        privateCardId: "not public",
+      },
+    } as unknown as LegalAction;
+    const context: Record<string, unknown> = {};
+    applyPublicRunContinuationContext(state, action, context);
+    expect(context).toEqual({
+      sourceDefinitionId: 658,
+      subroutineIndex: 0,
+      subroutineModeSelected: "maintenance",
+      enteredMaintenance: true,
+    });
+    delete action.payload!.sourceDefinitionId;
+    expect(() => applyPublicRunContinuationContext(state, action, {})).toThrow(
+      "public_subroutine_mode_binding_missing",
+    );
+  });
+
   it("does not report a Blind Trace start as a bid commitment", () => {
     const state = {
       traceRulesProfile: "classic_blind",

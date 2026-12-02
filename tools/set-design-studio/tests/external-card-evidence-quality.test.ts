@@ -318,6 +318,40 @@ test("Genuin leere DE/EN-Regeltexte bleiben leer; fehlender Untertitel ist ausdr
   assert.equal(projected.texts.en.subtitle, null);
 });
 
+test("Gedruckter Stimmungstext bleibt zweisprachig und vom Regeltext getrennt", (t) => {
+  const f = fixture(t);
+  const en = "“The bite didn’t hurt. The bill did.”";
+  const de = "„Der Biss tat nicht weh. Die Rechnung schon.“";
+  const body = f.body
+    .replace(
+      'schemaVersion:"canonical-card-text-v1",',
+      `schemaVersion:"canonical-card-text-v1",flavorText:${JSON.stringify(en)},`,
+    )
+    .replace(
+      'title:"Servicepauschale",',
+      `title:"Servicepauschale",flavorText:${JSON.stringify(de)},`,
+    );
+  const projected = readPrintedCardSpecBinding(body, f.record.implementation.specPath);
+  assert.equal(projected.texts.en.flavorText, en);
+  assert.equal(projected.texts.de.flavorText, de);
+  assert.equal(projected.texts.en.rulesText, f.record.content.texts.en.rulesText);
+  assert.equal(projected.texts.de.rulesText, f.record.content.texts.de.rulesText);
+  assert.throws(
+    () => readPrintedCardSpecBinding(
+      body.replace(`flavorText:${JSON.stringify(de)},`, ""),
+      f.record.implementation.specPath,
+    ),
+    { code: "REFERENCE_CARDS_BINDING_TEXT_INVALID" },
+  );
+  assert.throws(
+    () => readPrintedCardSpecBinding(
+      body.replace(`flavorText:${JSON.stringify(en)}`, "flavorText:unknownText"),
+      f.record.implementation.specPath,
+    ),
+    { code: "REFERENCE_CARDS_LITERAL_REQUIRED" },
+  );
+});
+
 test("Anderer ansonsten gültiger Slot darf nicht an dieselbe Spec gehängt werden", (t) => {
   const f = fixture(t);
   f.record.cardId = "card:mw-r18";
