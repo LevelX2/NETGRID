@@ -43,8 +43,10 @@ export function bindCurrentCentralAccessCompanion(
     brokenSubroutineIndexes: [],
     resolvedSubroutineIndexes: [],
     ignoredSubroutineIndexes: [],
-    badPublicityCredits: run.badPublicityCredits,
     accessCount: committedAccessCount,
+    ...(run.badPublicityCredits !== undefined
+      ? { badPublicityCredits: run.badPublicityCredits }
+      : {}),
     ...(run.accessServerOverride
       ? { accessServerOverride: run.accessServerOverride }
       : {}),
