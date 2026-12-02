@@ -123,7 +123,7 @@ function input(state: GameState) {
     ownDeckSnapshot: fixture.snapshots.corp as AiDeckStrategyDeckSnapshot,
   });
   Object.assign(current, buildAiDecisionInputDto(current));
-  delete current.testOnlyGameState;
+  expect(current).not.toHaveProperty("testOnlyGameState");
   expect(current.playerView.opponent).not.toHaveProperty("gripOrHq");
   return current;
 }

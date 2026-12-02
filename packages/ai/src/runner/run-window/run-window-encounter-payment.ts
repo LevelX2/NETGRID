@@ -9,7 +9,11 @@ import type {
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { nonNegativeActionCreditCost } from "../../runtime/action-cost";
 import { runnerRunStrengthPumpSavingsForAction } from "./run-window-strength-preparation";
-import { creditsToBreakVisibleSubroutinesWithBreaker } from "../../visible-run-analysis";
+import {
+  assessKnownRezzedIcePath,
+  creditsToBreakVisibleSubroutinesWithBreaker,
+} from "../../visible-run-analysis";
+import { currentRunPathContext } from "../../run-analysis/current-run-path-context";
 import {
   currentEncounteredIceCard,
   currentEncounterCompleteSubroutineIndexes,
@@ -22,6 +26,8 @@ import {
   spendRunnerEncounterGeneralCost,
   spendRunnerEncounterActionCost,
   spendRunnerEncounterBreakerCost,
+  runnerEncounterPaymentForAction,
+  loseRunnerEncounterCredits,
 } from "../../runtime/runner-encounter-credit-budget";
 import { runnerRigAfterEncounter } from "../../runtime/runner-rig-after-encounter";
 import {
@@ -29,7 +35,12 @@ import {
   parseSubroutineIndexes,
 } from "../../runtime/subroutine-indexes";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
-import { isVisibleTrashUnlessRunnerPaysSubroutine } from "../../run-analysis/visible-subroutine-semantics";
+import {
+  isVisibleTrashUnlessRunnerPaysSubroutine,
+  isVisibleHardEndRunSubroutine,
+  isVisibleRunnerCreditLossSubroutine,
+  visibleRunnerCreditLossAmount,
+} from "../../run-analysis/visible-subroutine-semantics";
 
 type CompleteEncounterPayment = {
   cost: number;
@@ -397,7 +408,80 @@ export function completeEncounterBreakerPayment(
   const maintenanceCost = action.costs.some(
     (cost) => cost.maintenanceSourceCardId !== undefined,
   );
-  if (maintenanceCost && !currentMaintenanceBreakFacts(input, action)) return;
+  if (maintenanceCost) {
+    const maintenance = currentMaintenanceBreakFacts(input, action);
+    if (!maintenance) return;
+    const targets = breakSubroutineIndexesForAction(action);
+    const quote = currentEncounteredIceCard(input)!.effectiveRunQuote!;
+    const remaining = quote.subroutines.filter(
+      (_, i) => unbroken.has(i) && !targets.has(i),
+    );
+    if (remaining.some(isVisibleRunnerCreditLossSubroutine)) {
+      // The selected finite break is paid before any remaining subroutine
+      // fires. A harmless, clamped cash loss need not be broken as well.
+      if (
+        currentEncounterRequiresFullBreak(input) ||
+        quote.conditionalEncounterEffects?.length ||
+        targets.size !== 1 ||
+        !targets.has(maintenance.subroutineIndex) ||
+        !isVisibleHardEndRunSubroutine(
+          quote.subroutines[maintenance.subroutineIndex]!,
+        ) ||
+        remaining.some(
+          (s) =>
+            !isVisibleRunnerCreditLossSubroutine(s) ||
+            s.unbrokenRunEffect !== undefined,
+        )
+      )
+        return undefined;
+      const payment = runnerEncounterPaymentForAction(input, action);
+      if (!payment.affordable) return undefined;
+      let budget = payment.budget;
+      for (const subroutine of remaining)
+        budget = loseRunnerEncounterCredits(
+          budget,
+          visibleRunnerCreditLossAmount(subroutine),
+        );
+      const loss = payment.budget.credits - budget.credits;
+      const rig = runnerRigAfterEncounter(input.playerView.own.rig ?? [], {}, [
+        maintenance.sourceCardInstanceId,
+      ]);
+      const pathBudget = runnerRunPathCreditBudgetAfterEncounter(budget);
+      const future = currentRunRemainingIce(input);
+      if (future.length > 0) {
+        if (
+          future.some(
+            (ice) => !ice.known || !ice.rezzed || !ice.effectiveRunQuote,
+          )
+        )
+          return undefined;
+        const server = input.playerView.servers.find(
+          (s) => s.id === input.playerView.run?.attackedServerId,
+        );
+        if (
+          !server ||
+          !assessKnownRezzedIcePath(
+            future,
+            rig,
+            pathBudget,
+            server.root,
+            input.playerView.opponent.credits,
+            currentRunPathContext(input),
+          ).canReachAccess
+        )
+          return undefined;
+      }
+      return {
+        cost: payment.totalCost + loss,
+        cashCost: payment.cashCost + loss,
+        liquidCreditsAfterPayment: budget.credits,
+        carriesStrengthAcrossIce: false,
+        rig,
+        runEndTrashSourceIds: [],
+        budget: pathBudget,
+      };
+    }
+  }
   return breaker
     ? completeEncounterPaymentForBreaker(
         input,

@@ -131,6 +131,12 @@ nicht stillschweigend zum Vertrag erklären.
 - Berechnete Scores, Reserven und Diagnosewerte werden nur exakt fixiert, wenn
   ihre konkrete Berechnung Vertragsgegenstand ist. Sonst wird die stabile
   Klassifikation oder der verantwortliche Pfad geprüft.
+  Kostenregressionen vergleichen dagegen die tatsächlichen Engine-Zahlungen
+  und Ressourcen nach der ganzen gebundenen Linie. Dass ein Run weiterhin
+  gelingt, rechtfertigt keine höhere Zahlung. Ein Encounter-Test erhält den
+  durch einen echten KI-Run aufgebauten Parent, wenn dessen Risikovertrag für
+  den Kostenvergleich erforderlich ist; ein manuell geöffnetes Runfenster
+  ersetzt diesen Kontext nicht.
 - Funktionale Langsimulationen sind keine impliziten Performance-Gates. Ihre
   Timeouts erhalten ausreichenden, am parallelen Gate-Betrieb gemessenen
   Spielraum; Laufzeitgrenzen werden in gesonderten Performance-Tests geprüft.

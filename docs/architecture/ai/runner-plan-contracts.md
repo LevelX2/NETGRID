@@ -213,6 +213,15 @@ Einmalige Quellen-, Wartungs- oder Markerkosten ersetzen nicht den regulären
 Bruch, den zusätzlich bezahlte Stärke für spätere Subroutinen ermöglicht.
 Die vollständige Budget- und Fortsetzungsprüfung bleibt danach erforderlich.
 
+Die gemeinsame Encounter-Zahlungsquote erfasst auch einen aktuell legalen
+endlichen End-Run-Bruch mit anschließendem reinem Kreditverlust. Sie bezahlt
+zuerst die wirkliche Bruchaktion, kappt danach den Verlust am allgemeinen
+Restgeld und führt die verbrauchte Quelle im Folgerig mit. Nur eine vollständig
+gebundene sichere Fortsetzung erhält denselben Kostenvergleich wie ein
+vollständiger Normalbruch mit Pump. Full-Break-Pflichten, andere ungebrochene
+Wirkungen und ein unbelegter Restpfad erlauben keinen solchen Zahlungsbeleg.
+Der bestehende Run-Owner entscheidet weiter über Zulassung und Auswahl.
+
 Die Finanzierungsquote einer sichtbaren Tracegefahr vergleicht ausschließlich
 allgemeinen Geldbedarf mit dem dafür verfügbaren Geld. Basislink ist Stärke,
 kein Credit. Eine Belohnung nach erfolgreicher Abwehr senkt die Nettokosten,
