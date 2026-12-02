@@ -20,6 +20,8 @@ export function bindCurrentCentralAccessCompanion(
     committedAccessCount < 1
   )
     throw new Error("current_access_fixture_requires_prebreach_run");
+  if (run.position === undefined)
+    throw new Error("current_access_fixture_requires_position");
   const serverId = run.accessServerOverride ?? run.attackedServerId;
   const forecast = view.corpCentralAccessQuotes?.find(
     (quote) => quote.serverId === serverId,

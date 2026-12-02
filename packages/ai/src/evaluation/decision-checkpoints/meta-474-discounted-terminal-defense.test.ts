@@ -81,6 +81,15 @@ function assessment(
 }
 
 describe("pairing 474: current selected partial defense and exact discounted rez", () => {
+  it("rejects a companion without the actual run position before producing a quote", () => {
+    const { input } = checkpoint();
+    delete input.playerView.corpCurrentCentralAccessQuote;
+    delete input.playerView.run!.position;
+    expect(() => bindCurrentCentralAccessCompanion(input, 1)).toThrowError(
+      "current_access_fixture_requires_position",
+    );
+    expect(input.playerView.corpCurrentCentralAccessQuote).toBeUndefined();
+  });
   it("keeps the raw capture without its committed current access depth unknown", () => {
     const { input } = checkpoint();
     delete input.playerView.corpCurrentCentralAccessQuote;

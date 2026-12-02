@@ -1,3 +1,8 @@
+import {
+  isRemoteServerId,
+  type PublicGameEvent,
+  type ServerId,
+} from "@netgrid/shared";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 
@@ -5,8 +10,10 @@ import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts"
  * old root's remembered identity. It makes no claim to replay the old match. */
 export function withNewUnknownRemoteRoot(
   input: AiDecisionInputWithDeckCapabilities,
-  serverId: string,
+  serverId: ServerId,
 ): void {
+  if (!isRemoteServerId(serverId))
+    throw new Error("new_root_companion_requires_remote_server");
   const server = input.playerView.servers.find(
     (entry) => entry.id === serverId,
   );
@@ -18,16 +25,16 @@ export function withNewUnknownRemoteRoot(
       ...input.eventTail.map((event) => event.eventId),
       ...input.playerView.publicEvents.map((event) => event.eventId),
     ) + 1;
-  const event = {
+  const event: PublicGameEvent = {
     eventId: nextId,
     type: "install_card",
     stateVersionBefore: input.playerView.stateVersion - 1,
     stateVersionAfter: input.playerView.stateVersion,
     turnSerial: Math.max(0, input.playerView.turnSerial! - 1),
     stateHashAfter: "fnv1a:00000000",
-    visibilityClass: "private_to_side" as const,
+    visibilityClass: "private_to_side",
     publicPayload: {
-      actor: "corp" as const,
+      actor: "corp",
       actionType: "install_card",
       serverId,
       installPlacement: "root",
