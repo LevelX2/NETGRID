@@ -63,6 +63,7 @@ import { visibleIceCounterRepairQuote } from "./view/visible-ice-counter-repair-
 import { visibleMaintenanceAccessQuote } from "./view/visible-maintenance-access-quote";
 import { visibleMaintenancePreparationQuote } from "./view/visible-maintenance-preparation-quote";
 import { visibleMaintenanceIncomeRepairQuote } from "./view/visible-maintenance-income-repair-quote";
+import { visibleIceMaintenanceRepairQuote } from "./view/visible-ice-maintenance-repair-quote";
 import { maintenanceAccessProtectionActions } from "./access/maintenance-access-protection";
 import { prepaidRunPaymentContinuationAction } from "./card-implementation/prepaid-run-route";
 import { quoteCorpIceRezPayment } from "./payment/corp-ice-rez-payment";
@@ -440,6 +441,8 @@ export function buildLegalActions(
       action,
     );
     if (incomeRepair) action.maintenanceIncomeRepairQuote = incomeRepair;
+    const iceRepair = visibleIceMaintenanceRepairQuote(host.state, action);
+    if (iceRepair) action.corpIceMaintenanceRepairQuote = iceRepair;
     const maintenance = visibleMaintenanceAccessQuote(host.state, action, () =>
       host.hosts.runnerAccessActionHost(),
     );

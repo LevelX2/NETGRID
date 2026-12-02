@@ -349,6 +349,16 @@ Reparaturfamilie bleiben Capability-, Quellen-, Ziel-, Kosten- und
 Versionsbindung verpflichtend; fehlende oder falsche Bindungen werden nicht
 übersprungen.
 
+`visibleIceMaintenanceRepairQuote` projiziert die tatsächliche angebotene
+normale ICE-Wartung über `executeMaintenanceAction` auf einer eigenen Kopie.
+Quellkarte, Fort-/Rootreihenfolge, Zahlung und aktive ICE-Fakten bleiben an
+dieselbe Aktion und Version gebunden. Die Quote ist ein typisiertes internes
+LegalAction-Feld und verändert den streng revalidierten Aktionspayload nicht.
+Der normale MatchPlayerOffer entfernt sie. Verdeckte installierte
+Runner-Unterstützung liefert vor jeder Projektion einen geschlossenen
+Unbekannt-Status; ihre Definition wird nicht gelesen. Quote und Reparatur
+behaupten weder einen künftigen Run noch einen Anschluss-Rez.
+
 ## Allgemeine Asset-/Upgrade-Rezfenster
 
 Ein allgemeines Corp-Rezfenster während eines Runs bietet bezahlbare Assets

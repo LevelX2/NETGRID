@@ -15,6 +15,7 @@ import { applyMaintenanceAccessFacts } from "./actions/maintenance-access-facts"
 import { applyMaintenancePreparationFacts } from "./actions/maintenance-preparation-facts";
 import { applyRunnerPrepaidRunFacts } from "./actions/runner-prepaid-run-facts";
 import { applyIncomeRepairFacts } from "./actions/maintenance-income-repair-facts";
+import { applyIceMaintenanceRepairFacts } from "./actions/ice-maintenance-repair-facts";
 import { applyBasicActionSemantics } from "./actions/basic-action-semantics";
 import { applyRunAccessDecisionModel } from "./actions/run-access-decision-model";
 import { applyRandomBadPublicityModel } from "./actions/random-bad-publicity-model";
@@ -177,11 +178,15 @@ function projectActionSemanticCandidate(
     ),
     action,
   );
+  const repairedIceCandidate = applyIceMaintenanceRepairFacts(
+    cardSemanticCandidate,
+    action,
+  );
   const runAccessCandidate = applyRunAccessDecisionModel(
     applyMaintenancePreparationFacts(
       applyMaintenanceAccessFacts(
         applyIncomeRepairFacts(
-          applyRunnerPrepaidRunFacts(cardSemanticCandidate, action),
+          applyRunnerPrepaidRunFacts(repairedIceCandidate, action),
           action,
         ),
         action,

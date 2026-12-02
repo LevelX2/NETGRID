@@ -3670,6 +3670,7 @@ import { validateMaintenancePreparationQuote } from "./actions/maintenance-prepa
 import { validateRunnerProgramSwapQuote } from "./actions/runner-program-swap-facts";
 import { validateRunnerPrepaidRunQuote } from "./actions/runner-prepaid-run-facts";
 import { validateIncomeRepairQuote } from "./actions/maintenance-income-repair-facts";
+import { validateIceMaintenanceRepairQuote } from "./actions/ice-maintenance-repair-facts";
 import {
   validateCorpIceRezPaymentFacts,
   validateCorpIceRezPaymentQuote,
@@ -3685,6 +3686,7 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
   const maintenanceAccessQuote = validateMaintenanceAccessQuote(action);
   const prepaidRunQuote = validateRunnerPrepaidRunQuote(action);
   const incomeRepairQuote = validateIncomeRepairQuote(action);
+  const iceMaintenanceRepair = validateIceMaintenanceRepairQuote(action);
   const maintenancePreparationQuote =
     validateMaintenancePreparationQuote(action);
   if (action.abilityRef) assertAbilityRefIdentity(action.abilityRef);
@@ -3720,6 +3722,9 @@ function sanitizeLegalAction(action: LegalAction): LegalAction {
     ...(prepaidRunQuote ? { runnerPrepaidRunQuote: prepaidRunQuote } : {}),
     ...(incomeRepairQuote
       ? { maintenanceIncomeRepairQuote: incomeRepairQuote }
+      : {}),
+    ...(iceMaintenanceRepair
+      ? { corpIceMaintenanceRepairQuote: iceMaintenanceRepair }
       : {}),
     ...(maintenanceAccessQuote
       ? { corpMaintenanceAccessQuote: maintenanceAccessQuote }
