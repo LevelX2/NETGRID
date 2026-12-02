@@ -771,4 +771,12 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [660, "icebreaker_abilities_break_subroutine"],
   [660, "icebreaker_abilities_increase_strength"],
   [660, "icebreaker_abilities_maintenance_break_subroutine"],
+  [661, "search_nonbreaker_program_to_grip"],
+  [662, "recover_faceup_heap_program"],
+  [663, "trash_resource_from_wide_faceup_board"],
+  [680, "run_with_encounter_strength_reduction"],
+  [681, "central_run_with_optional_credit_replacement"],
+  [682, "central_run_with_one_extra_access"],
+  [679, "expose_unrezzed_ice"],
+  [679, "run_start_expose_ice"],
 ];
