@@ -4,6 +4,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { scoreRouteExposure } from "../../corp/score/score-route-risk";
 import { corpFreeRezBoardCompanion } from "../corp-free-rez-board.test-support";
+import { applyAction } from "@netgrid/engine";
 import type { CorpScoreProjectSignal } from "../../plans/corp-score-contracts";
 import {
   resetResidentPlanPortfolioMemory,
@@ -121,10 +122,34 @@ describe("match 41df Corp scoring", () => {
     },
   );
 
-  it("funds the known stopping ICE instead of a second non-stopping layer at D13", () => {
-    const { decision } = decide(13);
-    expect(decision.actionId).toBe("cb");
-    expect(decision.reasonCode).toBe("plan_first.corp.economy");
+  it("converts the discounted operation directly into the known stopping ICE at D13", () => {
+    const { input, state } = corpFreeRezBoardCompanion(capture(13).input, 107);
+    input.playerView.runnerNextTurnCreditClicks = 3;
+    const decision = chooseAiAction(input);
+    const action = input.legalActions.find(
+      (offer) => offer.actionId === decision.actionId,
+    )!;
+    expect(action).toMatchObject({
+      type: "play_operation",
+      payload: { targetCardId: "cgl", xValue: 1 },
+    });
+    expect(typeof action.payload?.operationFreeRezRunQuoteJson).toBe("string");
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+      ...(decision.selectedChoices
+        ? { selectedChoices: decision.selectedChoices }
+        : {}),
+    });
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) throw new Error(applied.error.message);
+    expect(applied.state.cardInstances["cgl"]!.rezzed).toBe(true);
+    // Coyote's real on-rez income makes this a net improvement over Basic
+    // Credit while also activating the stop; the printed payment is not net.
+    expect(applied.state.corp.credits).toBeGreaterThan(state.corp.credits + 1);
+    expect(applied.state.corp.clicks).toBe(state.corp.clicks - 1);
   });
 
   it.each([false, true])(
@@ -240,9 +265,7 @@ describe("match 41df Corp scoring", () => {
             "plan_assessment_evidence:corp_terminal_central_rez_reserve_required:hq:cgd:gap_4",
           ]),
         );
-        const remote = projects.find(
-          (project) => project.serverId === "r2",
-        );
+        const remote = projects.find((project) => project.serverId === "r2");
         expect(remote).toBeDefined();
         expect(
           scoreRouteExposure(remote!, input.playerView.stateVersion),

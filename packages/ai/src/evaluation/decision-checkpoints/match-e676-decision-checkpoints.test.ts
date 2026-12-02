@@ -40,8 +40,7 @@ describe("match e676 exact decision checkpoints", () => {
     checkpoint.expectation = {
       acceptableActions: [
         {
-          actionId:
-            "cc.c2ta.rd.c2ta.2",
+          actionId: "cc.c2ta.rd.c2ta.2",
         },
       ],
       forbiddenActions: [{ type: "rez_card", sourceDefinitionId: CHESTER_MIX }],
@@ -49,7 +48,7 @@ describe("match e676 exact decision checkpoints", () => {
         acceptablePlanKinds: ["corp.defend_servers"],
         acceptableCapabilities: ["allocate_server_defense"],
         requiredAssessmentEvidence: [
-          "corp_score_material_capacity_release:rd:cc.c2ta.rd.c2ta.2",
+          "corp_terminal_central_additional_layer_staging:rd:cc.c2ta.rd.c2ta.2:rez_gap_0",
         ],
       },
     };
@@ -101,7 +100,9 @@ describe("match e676 exact decision checkpoints", () => {
       const state = fixture.engine.testOnlyGameState;
       const movedIce = state.corp.hq.filter((cardId) => {
         const definitionId = state.cardInstances[cardId]?.definitionId;
-        return definitionId !== undefined && HQ_ICE_DEFINITION_IDS.has(definitionId);
+        return (
+          definitionId !== undefined && HQ_ICE_DEFINITION_IDS.has(definitionId)
+        );
       });
       if (movedIce.length === 0) {
         throw new Error("Missing HQ ICE counterprobe cards");
@@ -157,12 +158,7 @@ const TYCHO_EXTENSION = 432;
 const CHESTER_MIX = 564;
 const NIGHT_SHIFT = 507;
 const PROJECT_CONSULTANTS = 512;
-const HQ_ICE_DEFINITION_IDS = new Set([
-  455,
-  459,
-  466,
-  490,
-]);
+const HQ_ICE_DEFINITION_IDS = new Set([455, 459, 466, 490]);
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
   return bindHistoricalRunEventCadence(

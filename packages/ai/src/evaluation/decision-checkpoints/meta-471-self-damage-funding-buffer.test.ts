@@ -62,7 +62,7 @@ function replay(
     )!;
     expect(executor.moduleState).toMatchObject({
       need: {
-        targetCredits: ordinaryCompanion ? 10 : 8,
+        targetCredits: ordinaryCompanion ? 10 : 5,
         currentCreditsAtRevalidation: 4,
         routeAssessment: {
           status: "covered_guaranteed",
@@ -73,10 +73,7 @@ function replay(
                   "runner_funding_consumer_hand_after_funding:2|required:4",
                   "runner_funding_consumer_buffer_repair_reserved:2|clicks:2|credits:0|action:r8",
                 ]
-              : [
-                  "runner_funding_consumer_hand_after_funding:3|required:4",
-                  "runner_funding_consumer_buffer_repair_reserved:1|clicks:1|credits:0|action:r8",
-                ],
+              : ["runner_funding_consumer_hand_buffer_preserved:5|required:0"],
           ),
         },
       },
@@ -88,9 +85,7 @@ function replay(
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("rejects self-damage funding when buffer repair and the bound run cannot fit: G7 D420", () => {
-  expect(replay(7, 420).actionId).not.toContain(
-    "runner_40",
-  );
+  expect(replay(7, 420).actionId).not.toContain("runner_40");
 });
 
 it.each([
@@ -105,6 +100,17 @@ it.each([
   "preserves same-turn funding and its buffer: G%i D%i amount%i ordinary%s",
   (game, number, amount, ordinaryCompanion) => {
     const decision = replay(game, number, game === 33, ordinaryCompanion);
+    if (game === 9 && !ordinaryCompanion) {
+      expect(decision.actionId).toBe("rb");
+      expect(
+        decision.decisionDebug?.planFirstDecision?.selectedPlan,
+      ).toMatchObject({
+        moduleId: "runner.economy",
+        parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+        parentNeedId: "run-support:remote:r1",
+      });
+      return;
+    }
     if (amount === 0) {
       expect(decision.actionId).toBe("rs.r1");
       expect(
@@ -116,9 +122,7 @@ it.each([
       return;
     }
     const source = cardInstanceIdForCopy("runner", 40, game === 33 ? 2 : 1);
-    expect(decision.actionId).toBe(
-      `rh.${source}.${source}.${amount}`,
-    );
+    expect(decision.actionId).toBe(`rh.${source}.${source}.${amount}`);
     expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
       "p1p4xezjcxov79rno40lq3f7rv",
     );

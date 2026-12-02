@@ -109,14 +109,27 @@ describe("pairing 560: exact score before redundant material-capacity release", 
       expect(hashGameState(replay.state)).toBe(hashGameState(state));
     },
   );
-  it("keeps the material-capacity route when no current executable score action exists (explicit countermodel)", () => {
+  it("converts an actual hand slot and liquidity when no executable score action exists (explicit countermodel)", () => {
     const input = initial(false);
     input.legalActions = input.legalActions.filter(
       (x: any) => x.type !== "advance_card",
     );
     const { action, plan } = choose(input);
-    expect(action.source).toBe("c2s5");
-    expect(action.payload.serverId).toBe("rd");
-    expect(plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    expect(action).toMatchObject({
+      type: "play_operation",
+      payload: { effectKind: "gain_credits" },
+    });
+    expect(plan.selectedPlan?.moduleId).toBe("corp.economy");
+    const state = structuredClone(original);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) throw new Error(applied.error.message);
+    expect(applied.state.corp.hq).toHaveLength(state.corp.hq.length - 1);
+    expect(applied.state.corp.credits).toBeGreaterThan(state.corp.credits);
   });
 });

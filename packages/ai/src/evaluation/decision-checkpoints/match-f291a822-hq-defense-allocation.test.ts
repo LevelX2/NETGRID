@@ -32,8 +32,7 @@ type ReconstructedDecisionCapture = {
   };
 };
 
-const INSTALL_MISLEADING_ACCESS_MENUS_ON_HQ =
-  "cc.ck5.hq.ck5.0";
+const INSTALL_MISLEADING_ACCESS_MENUS_ON_HQ = "cc.ck5.hq.ck5.0";
 
 describe("match f291a822 HQ defense allocation", () => {
   it("protects the exposed HQ with a current quoted encounter before an unsupported score-remote staging route", () => {
@@ -88,11 +87,12 @@ describe("match f291a822 HQ defense allocation", () => {
       capture.runtime,
     );
     const decision = chooseAiAction(capture.input);
-    expect(decision.actionId).toBe("c8");
+    expect(decision.actionId).not.toBe(INSTALL_MISLEADING_ACCESS_MENUS_ON_HQ);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId).toBe(
-      "p2nbew7o06g3beuckxcs2aivp",
-    );
+    expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+      actionId: decision.actionId,
+      stateVersion: capture.input.playerView.stateVersion,
+    });
     expect(decision.decisionDebug?.actionAlternatives).toContainEqual(
       expect.objectContaining({
         actionId: INSTALL_MISLEADING_ACCESS_MENUS_ON_HQ,

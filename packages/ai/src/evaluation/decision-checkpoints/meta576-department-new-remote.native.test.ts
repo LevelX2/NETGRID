@@ -17,8 +17,9 @@ import { corpHostedBankCycleDevelopment } from "../../corp/economy/hosted-credit
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 function fixture() {
-  return JSON.parse(
+  const captured = JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta576-department-new-remote.json",
@@ -31,6 +32,10 @@ function fixture() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
+  captured.input = corpVisibleBoardCompanion(captured.input, {
+    missingVisibility: "standard_installation",
+  }).input;
+  return captured;
 }
 beforeEach(resetResidentPlanPortfolioMemory);
 describe("Department rest-turn funding with a new Remote protection need", () => {
@@ -90,6 +95,8 @@ describe("Department rest-turn funding with a new Remote protection need", () =>
       ).toMatchObject({ knowledge: "known", improves: false });
       const missing = structuredClone(action);
       delete missing.payload!.postInstallEffectiveRunQuoteJson;
+      delete missing.payload!.postInstallFortRunQuoteJson;
+      delete missing.payload!.postInstallSourceRezBranchesQuoteJson;
       expect(
         corpOrderedRemoteInstallPathAssessment(input, [], source, missing),
       ).toMatchObject({ knowledge: "unknown" });

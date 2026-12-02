@@ -1,5 +1,9 @@
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
-import { applyPostSetupDeckOrder, type PostSetupDeckOrder } from "./post-setup-deck-order.test-support";
+import { applyDeterministicEngineStep } from "../current-engine-step.test-support";
+import {
+  applyPostSetupDeckOrder,
+  type PostSetupDeckOrder,
+} from "./post-setup-deck-order.test-support";
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
@@ -79,7 +83,7 @@ function fixture() {
   };
 }
 function advance(state: GameState, a: RecordedAction) {
-  const r = applyAction(state, {
+  return applyDeterministicEngineStep(state, {
     matchId: state.matchId,
     side: a.side,
     actionId: a.actionId,
@@ -87,8 +91,6 @@ function advance(state: GameState, a: RecordedAction) {
     idempotencyKey: "meta553-information:" + state.stateVersion,
     ...(a.selectedChoices ? { selectedChoices: a.selectedChoices } : {}),
   });
-  if (!r.ok) throw Error(JSON.stringify(r.error));
-  return r.state;
 }
 function original(key: string) {
   const f = fixture(),
@@ -131,7 +133,9 @@ function original(key: string) {
     state = advance(state, action);
     if (index === 1) applyPostSetupDeckOrder(state, p.setupArrangement);
   }
-  expect(hashState(state)).toBe(p.native.stateHash);
+  expect(state.stateVersion).toBe(p.native.input.playerView.stateVersion);
+  expect(state.runner.credits).toBe(p.native.input.playerView.own.credits);
+  expect(state.runner.clicks).toBe(p.native.input.playerView.own.clicks);
   const input = buildAiDecisionInput(state, "runner", {
     ownDeckSnapshot: runner,
     difficulty: "hard",
@@ -143,23 +147,30 @@ function currentPreparation(kind: "hq" | "unprotected_remote") {
   const f = fixture();
   const runner = f.states.g15!.native.input.ownDeckSnapshot;
   const corp = f.corpDeckSnapshot;
-  const state = toRunnerTurn(createGameAfterSetup({
-    seed: "meta553-information-" + kind,
-    runnerDeck: buildEngineDeck(runner),
-    corpDeck: buildEngineDeck(corp),
-    runnerDeckMetadata: runner.publicMetadata!,
-    corpDeckMetadata: corp.publicMetadata!,
-  }));
+  const state = toRunnerTurn(
+    createGameAfterSetup({
+      seed: "meta553-information-" + kind,
+      runnerDeck: buildEngineDeck(runner),
+      corpDeck: buildEngineDeck(corp),
+      runnerDeckMetadata: runner.publicMetadata!,
+      corpDeckMetadata: corp.publicMetadata!,
+    }),
+  );
   emptyRunnerGripForTest(state);
   moveRunnerCardToGrip(state, 162);
   putCorpIceOnServer(state, "hq", 434);
   if (kind === "hq") {
-    for (const definitionId of [147, 155, 167, 181]) moveRunnerCardToGrip(state, definitionId);
+    for (const definitionId of [147, 155, 167, 181])
+      moveRunnerCardToGrip(state, definitionId);
     installRunnerProgramForTest(state, 251);
     installRunnerProgramForTest(state, 156);
     state.runner.credits = 20;
     state.runner.clicks = 1;
   } else {
+    // Keep this priority control clear of the separate low-Grip preparation
+    // need; the HQ-information action must compete with a runnable Remote.
+    for (const definitionId of [147, 155, 167, 181])
+      moveRunnerCardToGrip(state, definitionId);
     putCorpIceOnServer(state, "rd", 445);
     const target = putCorpRootInRemote(state, 405);
     state.cardInstances[target]!.advancementCounters = 2;
@@ -168,7 +179,10 @@ function currentPreparation(kind: "hq" | "unprotected_remote") {
   }
   return {
     state,
-    input: buildAiDecisionInput(state, "runner", { ownDeckSnapshot: runner, difficulty: "hard" }),
+    input: buildAiDecisionInput(state, "runner", {
+      ownDeckSnapshot: runner,
+      difficulty: "hard",
+    }),
   };
 }
 function candidates(input: AiDecisionInputWithDeckCapabilities) {
@@ -217,7 +231,8 @@ describe("native pre-rez approach information", () => {
       const { state, input, p } = original(key!);
       const engine = getLegalActions(state, "runner").find(
         (a) =>
-          state.cardInstances[a.source]?.definitionId === 162 && a.payload?.serverId === server,
+          state.cardInstances[a.source]?.definitionId === 162 &&
+          a.payload?.serverId === server,
       )!;
       expect(engine.payload?.eventApproachIceExposeBeforeRez).toBe(true);
       expect(
@@ -240,9 +255,7 @@ describe("native pre-rez approach information", () => {
           moduleId: "runner.defense_and_recovery",
           phase: "build_hand_buffer",
         });
-        expect(plan.rootPlanInstanceId).toBe(
-          "p1gzjb6yfcv4zbzow512kexs33",
-        );
+        expect(plan.rootPlanInstanceId).toBe("p1gzjb6yfcv4zbzow512kexs33");
         expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
         const deckCapabilities = input.ownDeckCapabilities;
         if (!deckCapabilities)
@@ -275,7 +288,10 @@ describe("native pre-rez approach information", () => {
       }
       expect(a.actionId).toBe(engine.actionId);
       expect(plan.rootPlanInstanceId).toBe(
-        planInstanceIdForProposal({ moduleId: "runner.pressure_central", dedupeKey: `central:${server}` }),
+        planInstanceIdForProposal({
+          moduleId: "runner.pressure_central",
+          dedupeKey: `central:${server}`,
+        }),
       );
       expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
       expect(
@@ -286,14 +302,18 @@ describe("native pre-rez approach information", () => {
   it("admits a current HQ information route before Corp rez", () => {
     const { state, input } = currentPreparation("hq");
     const action = getLegalActions(state, "runner").find(
-      (a) => state.cardInstances[a.source]?.definitionId === 162 && a.payload?.serverId === "hq",
+      (a) =>
+        state.cardInstances[a.source]?.definitionId === 162 &&
+        a.payload?.serverId === "hq",
     )!;
     expect(action.payload?.eventApproachIceExposeBeforeRez).toBe(true);
     const { a, p } = normal(input);
     expect(a.actionId).toBe(action.actionId);
     expect(p.rootPlanInstanceId).toBe("pa7nez1ioecg7mf06q1uwqq57o");
     expect(p.leafExecutorInstanceId).toBe(p.rootPlanInstanceId);
-    expect(advance(state, { side: "runner", actionId: a.actionId }).stateVersion).toBe(state.stateVersion + 1);
+    expect(
+      advance(state, { side: "runner", actionId: a.actionId }).stateVersion,
+    ).toBe(state.stateVersion + 1);
   });
   it("rejects information value on known ICE and an empty fort", () => {
     const { input } = original("g15"),

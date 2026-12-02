@@ -6,6 +6,7 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import { corpIceInstallDefenseProfile } from "../../corp/defense/corp-defense-domain-signals";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 function fixture(name: string) {
   return JSON.parse(
     readFileSync(
@@ -23,6 +24,10 @@ beforeEach(resetResidentPlanPortfolioMemory);
 function decide(name: string, dto = false, resident = true) {
   const cp = fixture(name);
   expect(Object.values(cp.validation).every(Boolean)).toBe(true);
+  if (name === "cp-meta557-tesseract-install")
+    cp.input = corpVisibleBoardCompanion(cp.input, {
+      missingVisibility: "standard_installation",
+    }).input;
   if (dto) cp.input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   if (resident)
     restoreAiRuntimeCheckpoint(
@@ -94,7 +99,9 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
       const cp = fixture("cp-meta557-empty-install"),
         a = cp.input.legalActions.find(
           (a: any) =>
-            visibleSourceDefinitionsByInstanceId(cp.input.playerView)[a.source] === 89 && a.payload?.serverId === "hq",
+            visibleSourceDefinitionsByInstanceId(cp.input.playerView)[
+              a.source
+            ] === 89 && a.payload?.serverId === "hq",
         ),
         c = cp.input.playerView.own.gripOrHq.find(
           (c: any) => c.instanceId === a.source,
@@ -114,7 +121,9 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
     const cp = fixture("cp-meta557-empty-install"),
       a = cp.input.legalActions.find(
         (a: any) =>
-          visibleSourceDefinitionsByInstanceId(cp.input.playerView)[a.source] === 89 && a.payload?.serverId === "hq",
+          visibleSourceDefinitionsByInstanceId(cp.input.playerView)[
+            a.source
+          ] === 89 && a.payload?.serverId === "hq",
       ),
       c = cp.input.playerView.own.gripOrHq.find(
         (c: any) => c.instanceId === a.source,
@@ -129,8 +138,19 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
     ).toBe(true);
   });
   it("keeps the real Minotaur toll supplied by Tesseract", () => {
-    const { cp, pf, action } = decide("cp-meta557-tesseract-install");
-    expect(visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source]).toBe(89);
+    const cp = fixture("cp-meta557-tesseract-install");
+    cp.input = corpVisibleBoardCompanion(cp.input, {
+      missingVisibility: "standard_installation",
+    }).input;
+    const action = cp.input.legalActions.find(
+      (offer: any) =>
+        visibleSourceDefinitionsByInstanceId(cp.input.playerView)[
+          offer.source
+        ] === 89 && offer.payload?.serverId === "hq",
+    )!;
+    expect(
+      visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
+    ).toBe(89);
     expect(action.payload.serverId).toBe("hq");
     expect(
       JSON.parse(action.payload.postInstallEffectiveRunQuoteJson).subroutines,
@@ -140,11 +160,18 @@ describe("pairing 557 qualitative install uses actual current Engine effects", (
         amount: 1,
       }),
     );
-    expect(pf.selectedPlan!.moduleId).toBe("corp.defend_servers");
+    const source = cp.input.playerView.own.gripOrHq.find(
+      (card: any) => card.instanceId === action.source,
+    )!;
+    expect(
+      corpIceInstallDefenseProfile(cp.input, action, source, "hq"),
+    ).toMatchObject({ isVisibleIce: true, hasMeaningfulTaxOrDamage: true });
   });
   it("keeps the real Mastermind stop without an outer layer", () => {
     const { cp, pf, action } = decide("cp-meta557-hard-stop-install");
-    expect(visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source]).toBe(88);
+    expect(
+      visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
+    ).toBe(88);
     expect(
       JSON.parse(action.payload.postInstallEffectiveRunQuoteJson).subroutines,
     ).toContainEqual(expect.objectContaining({ type: "end_the_run" }));

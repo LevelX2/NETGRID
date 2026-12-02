@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { focusCheckpointActions } from "./focus-checkpoint-actions.test-support";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -32,6 +33,14 @@ describe("match 678d D50 central opening", () => {
     const { input, runtime, validation } = capture();
     expect(Object.values(validation).every(Boolean)).toBe(true);
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
+    // Compare the post-break installation with generic draw. Hunt's newly
+    // admitted direct HQ preparation is an independent current P4 route.
+    const huntSources = new Set(
+      input.playerView.own.gripOrHq
+        .filter((card) => card.definitionId === 298)
+        .map((card) => card.instanceId),
+    );
+    focusCheckpointActions(input, (offer) => !huntSources.has(offer.source));
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot!.deckSnapshotId,
@@ -39,16 +48,15 @@ describe("match 678d D50 central opening", () => {
     );
 
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(
-      "rc.c1q9.c1q9",
-    );
+    expect(decision.actionId).toBe("rc.c1q9.c1q9");
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.route).toMatchObject({
       planInstanceId: expect.toBeOneOf(
         plan?.portfolio
-          .filter((instance) =>
-            instance.moduleId === "runner.pressure_central" &&
-            /^(central:hq|central:rd)$/.test(instance.dedupeKey),
+          .filter(
+            (instance) =>
+              instance.moduleId === "runner.pressure_central" &&
+              /^(central:hq|central:rd)$/.test(instance.dedupeKey),
           )
           .map((instance) => instance.instanceId) ?? [],
       ),

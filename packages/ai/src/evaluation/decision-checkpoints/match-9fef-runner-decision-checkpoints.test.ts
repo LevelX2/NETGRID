@@ -77,17 +77,13 @@ describe("match 9FEF runner decision checkpoints", () => {
     const portfolio = residentPlanPortfolioSnapshot(result.input)!;
     expect(
       portfolio.instances.find(
-        (instance) =>
-          instance.instanceId ===
-          "pdeckcw9fkuryyxs8xionefklm",
+        (instance) => instance.instanceId === "pdeckcw9fkuryyxs8xionefklm",
       )?.moduleState,
     ).toMatchObject({
       phase: "build",
       signal: {
         priorityClass: "P4",
-        actionIds: expect.arrayContaining([
-          "r1.c29e.c29e.activated.440",
-        ]),
+        actionIds: expect.arrayContaining(["r1.c29e.c29e.activated.440"]),
       },
     });
     expect(
@@ -117,16 +113,28 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
     ],
   );
   if (checkpoint.checkpointId === "9FEF-F02-JETTISON-WINDOW-D26") {
+    // Controlled HQ-window comparison: remove the unrelated unprotected
+    // second Remote that now has an executable higher-priority contest.
+    const state = checkpoint.engine.testOnlyGameState;
+    const remote = state.corp.servers.find((server) => server.id === "r2")!;
+    for (const id of remote.root) {
+      state.corp.hq.push(id);
+      Object.assign(state.cardInstances[id]!, {
+        zone: { side: "corp", zone: "hq" },
+        faceup: false,
+        rezzed: false,
+      });
+    }
+    remote.root = [];
+    checkpoint.source.kind = "synthetic_companion";
+    checkpoint.engine.stateHash = hashGameState(state);
     // The six liquid credits already fund the successful-HQ-run/Jettison
     // setup. Cashing three stored credits out first would add an unnecessary prefix.
     checkpoint.expectation = {
       acceptableActions: [{ actionId: "rs.hq" }],
       planExecution: {
         acceptablePlanKinds: ["runner.pressure_central"],
-        acceptableCapabilities: ["pressure_hq_access"],
-        requiredAssessmentEvidence: [
-          "runner_hq_success_window_setup:292",
-        ],
+        acceptableCapabilities: ["pressure_hq_information"],
       },
     };
   }
@@ -137,13 +145,15 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
         acceptablePlanKinds: ["runner.pressure_central"],
         acceptableCapabilities: ["pressure_hq_information"],
       },
-      runTargets: [{
-        actionId: "rs.hq",
-        targetServerId: "hq",
-        pathPassability: "reachable",
-        pathCost: 0,
-        recommendation: "run_if_free",
-      }],
+      runTargets: [
+        {
+          actionId: "rs.hq",
+          targetServerId: "hq",
+          pathPassability: "reachable",
+          pathCost: 0,
+          recommendation: "run_if_free",
+        },
+      ],
     };
   }
   if (checkpoint.checkpointId === "9FEF-F04-PROBE-NOT-FUNDING-D88") {

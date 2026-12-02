@@ -28,7 +28,10 @@ function load(key: string) {
     ),
   );
 }
-function decide(cp: ReturnType<typeof load>) {
+function decide(
+  cp: ReturnType<typeof load>,
+  expectedOwner = "corp.defend_servers",
+) {
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   resetResidentPlanPortfolioMemory();
@@ -41,7 +44,7 @@ function decide(cp: ReturnType<typeof load>) {
     pf = result.decisionDebug!.planFirstDecision!;
   expect(result.fallbackUsed).toBe(false);
   expect(result.timeoutUsed).toBe(false);
-  expect(pf.selectedPlan?.moduleId).toBe("corp.defend_servers");
+  expect(pf.selectedPlan?.moduleId).toBe(expectedOwner);
   expect(pf.route).toMatchObject({
     actionId: result.actionId,
     stateVersion: cp.stateVersion,
@@ -63,16 +66,25 @@ it.each([
   expect(decide(load(key)).actionId).toBe(actionId),
 );
 it("uses the public actual HQ access destination on the physical Archives path and stops the native terminal access", () => {
-  const cp = load("g29d316"),
-    original = structuredClone(cp);
-  delete original.input.playerView.run.accessServerOverride;
-  expect(decide(original).actionId).toBe("c6");
-  const decision = decide(cp);
-  expect(decision.actionId).toBe(
-    "cq.c2va.c2va",
-  );
+  const cp = load("g29d316");
   let state = load("g29d316-engine") as GameState;
   expect(hashGameState(state)).toBe(cp.stateHash);
+  // Current public-rig companion of the old state. Current run depth and all
+  // exact post-rez/source quotes come from the Engine, including the override.
+  for (const id of [
+    ...state.runner.rig.programs,
+    ...state.runner.rig.hardware,
+    ...state.runner.rig.resources,
+  ])
+    state.cardInstances[id]!.faceup = true;
+  cp.input.playerView = getPlayerView(state, "corp");
+  cp.input.legalActions = getLegalActions(state, "corp");
+  const original = structuredClone(cp);
+  delete original.input.playerView.run.accessServerOverride;
+  delete original.input.playerView.corpCurrentCentralAccessQuote;
+  expect(decide(original).actionId).toBe("c6");
+  const decision = decide(cp);
+  expect(decision.actionId).toBe("cq.c2va.c2va");
   const before = getPlayerView(state, "runner").own.agendaPoints;
   for (const side of ["corp", "runner"] as const) {
     const view = getPlayerView(state, side);
@@ -119,9 +131,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
     accessServerIds: ["hq"],
   });
   const action = positive.legalActions.find(
-    (a: { actionId: string }) =>
-      a.actionId ===
-      "cc.c2ut.archives.c2ut.2",
+    (a: { actionId: string }) => a.actionId === "cc.c2ut.archives.c2ut.2",
   );
   const candidate = buildActionSemanticCandidates({
     legalActions: [action],
@@ -140,8 +150,9 @@ it("binds possible off-server paths to real current own agenda exposure, without
       CORP_DEFENSE_DOMAIN_SIGNAL_FACTS,
     );
   expect(assess(positive)).toMatchObject({
-    knowledge: "known",
-    disposition: "funding_only",
+    // The target exposure is exact; this old input lacks the complete future
+    // installation/Heap evidence needed to authorize its funding route.
+    knowledge: "unknown",
   });
   const noPath = structuredClone(positive);
   noPath.playerView.opponent.rig = [];
@@ -196,7 +207,7 @@ it("binds possible off-server paths to real current own agenda exposure, without
   // install prefix before the reserved run. Its current exposure stays exact.
   const noRecoveryPrefix = structuredClone(negative);
   noRecoveryPrefix.playerView.runnerNextTurnCreditClicks = 1;
-  decide({ ...load("g5d172"), input: noRecoveryPrefix });
+  decide({ ...load("g5d172"), input: noRecoveryPrefix }, "corp.economy");
 });
 it("uses the current breach destination and validates the public DTO destination fail-closed", () => {
   const cp = load("g29d316"),

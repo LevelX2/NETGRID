@@ -12,6 +12,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
+import { applyDeterministicEngineStep } from "../current-engine-step.test-support";
 import {
   pureEndRunEncounterPayment,
   pureEndRunEncounterEconomics,
@@ -81,9 +82,7 @@ afterEach(resetResidentPlanPortfolioMemory);
 
 it("retains the native unused universal source at equal complete current path cost", () => {
   const d = decide("g8d112");
-  expect(d.actionId).toBe(
-    "rj.c6y.c6y.c6y.c2tq.41",
-  );
+  expect(d.actionId).toBe("rj.c6y.c6y.c6y.c2tq.41");
   const selected = economics(d.input, d.actionId);
   const rent = economics(d.input, load("g8d112-before").decision.actionId);
   expect(selected).toMatchObject({
@@ -100,9 +99,7 @@ it("retains the native unused universal source at equal complete current path co
 });
 it("uses exact offered Pay-or-ETR payment instead of a same-cost newly consumed source", () => {
   const d = decide("g13d22");
-  expect(d.actionId).toBe(
-    "r5.0.0.1",
-  );
+  expect(d.actionId).toBe("r5.0.0.1");
   expect(economics(d.input, d.actionId)).toMatchObject({
     totalCost: 1,
     liquidCreditsAfterPath: 3,
@@ -123,8 +120,7 @@ it("counts an already bound source once, leaves it usable in the same run, and p
   ).toBe(0);
   const { input, state, cp } = engineInput("g8d119");
   const rent = input.playerView.own.rig.find(
-    (c: { definitionId: number }) =>
-      c.definitionId === 35,
+    (c: { definitionId: number }) => c.definitionId === 35,
   )!;
   for (const side of ["runner", "corp"] as const) {
     const view = getPlayerView(state, side);
@@ -177,13 +173,11 @@ it("does not count preservation when actual visible inner Gate coverage still co
   const { input } = engineInput("g8d112", state);
   const early = input.legalActions.find(
     (a: { type: string; source: string }) =>
-      a.type === "pump_breaker" &&
-      a.source === "c6y",
+      a.type === "pump_breaker" && a.source === "c6y",
   )!;
   const rent = input.legalActions.find(
     (a: { type: string; source: string }) =>
-      a.type === "pump_breaker" &&
-      a.source === "c7u",
+      a.type === "pump_breaker" && a.source === "c7u",
   )!;
   expect(economics(input, early.actionId).newRunEndTrashSourceCount).toBe(1);
   expect(economics(input, rent.actionId).newRunEndTrashSourceCount).toBe(1);
@@ -204,17 +198,14 @@ it.each([
             a.actionId === id && a.expiresAtStateVersion === state.stateVersion,
         ),
       ).toBe(true);
-      const result = applyAction(state, {
+      const request = {
         matchId: state.matchId,
         side: state.activeSide,
         actionId: id,
         clientKnownStateVersion: state.stateVersion,
         ...(row.choices ? { selectedChoices: row.choices } : {}),
-      });
-      expect(result.ok).toBe(true);
-      if (!result.ok) throw new Error("exact Engine control rejected");
-      state = result.state;
-      expect(hashGameState(state)).toBe(row.hash);
+      };
+      state = applyDeterministicEngineStep(state, request);
     }
     expect(state.run).toBeUndefined();
     expect(state.runner.credits).toBe(credits);
@@ -241,28 +232,31 @@ it("rejects malformed public used-source bindings and never binds pump-only use"
 it("requires exact offered open continuation payment and rejects an unknown inner path", () => {
   const { input } = engineInput("g13d22");
   const action = input.legalActions.find(
-    (a: { actionId: string }) =>
-      a.actionId ===
-      "r5.0.0.1",
+    (a: { actionId: string }) => a.actionId === "r5.0.0.1",
   )!;
   for (const altered of [
     { ...action, payload: { ...action.payload, encounterWillEndRun: true } },
-    { ...action, payload: { ...action.payload, payOrEndRunSubroutinePayment: 2 } },
+    {
+      ...action,
+      payload: { ...action.payload, payOrEndRunSubroutinePayment: 2 },
+    },
     { ...action, payOrEndRunSubroutineIndexes: [1] },
   ]) {
     expect(pureEndRunEncounterPayment(input, altered)).toBeUndefined();
   }
-  expect(() => pureEndRunEncounterPayment(input, {
-    ...action, payOrEndRunSubroutineIndexes: [0, NaN],
-  })).toThrow("Invalid Engine subroutine indexes.");
+  expect(() =>
+    pureEndRunEncounterPayment(input, {
+      ...action,
+      payOrEndRunSubroutineIndexes: [0, NaN],
+    }),
+  ).toThrow("Invalid Engine subroutine indexes.");
   const state = load("g8d112-engine") as GameState;
   state.cardInstances["clj"]!.rezzed = false;
   state.cardInstances["clj"]!.faceup = false;
   const unknown = engineInput("g8d112", state).input;
   const early = unknown.legalActions.find(
     (a: { type: string; source: string }) =>
-      a.type === "pump_breaker" &&
-      a.source === "c6y",
+      a.type === "pump_breaker" && a.source === "c6y",
   )!;
   const payment = pureEndRunEncounterPayment(unknown, early);
   expect(payment).toBeDefined();

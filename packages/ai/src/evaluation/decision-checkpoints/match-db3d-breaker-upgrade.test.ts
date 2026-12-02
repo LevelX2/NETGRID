@@ -165,8 +165,9 @@ it("installs the exact cheaper breaker under the remote parent at db3d/163", () 
   )!;
   expect(action.type).toBe("install_card");
   expect(
-    input.playerView.own.gripOrHq.find((card) => card.instanceId === action.source)
-      ?.definitionId,
+    input.playerView.own.gripOrHq.find(
+      (card) => card.instanceId === action.source,
+    )?.definitionId,
   ).toBe(252);
   expect(action.payload?.runnerProgramTrashBeforeInstall).not.toBe(true);
   expect(decision.reasonCode).toBe("plan_first.runner.rig_and_coverage");
@@ -184,18 +185,12 @@ it("installs the exact cheaper breaker under the remote parent at db3d/163", () 
 
 it("revalidates the installed cheaper breaker and starts the remote only with the unknown-ICE reserve funded", () => {
   const snapshot = capture(163).input.ownDeckSnapshot!;
-  const corpCards = [
-    450,
-    480,
-    73,
-    567,
-    570,
-    411,
-    417,
-    66,
-  ];
+  const corpCards = [450, 480, 73, 567, 570, 411, 417, 66];
   let state = createGameAfterSetup({
     seed: "remote-breaker-preparation",
+    // This control exercises ordinary investment reserve, with no public
+    // terminal deadline that would spend it on the current contest.
+    agendaPointsToWin: 20,
     runnerDeck: {
       ...ORIGINALSET_DEFAULT_DECKS.runner,
       cards: snapshot.cards.map((c) => ({
@@ -225,17 +220,13 @@ it("revalidates the installed cheaper breaker and starts the remote only with th
   moveRunnerCardToGrip(state, 252);
   const agenda = putCorpRootInRemote(state, 411);
   state.cardInstances[agenda]!.advancementCounters = 1;
-  for (const id of [
-    567,
-    570,
-  ]) {
+  for (const id of [567, 570]) {
     const card = state.cardInstances[putCorpRootInRemote(state, id)]!;
     card.rezzed = true;
     card.faceup = true;
   }
   for (const id of corpCards.slice(0, 3)) {
-    const card =
-      state.cardInstances[putCorpIceOnServer(state, "r1", id)]!;
+    const card = state.cardInstances[putCorpIceOnServer(state, "r1", id)]!;
     card.rezzed = id !== 73;
     card.faceup = card.rezzed;
   }
@@ -256,7 +247,9 @@ it("revalidates the installed cheaper breaker and starts the remote only with th
     });
   const input = inputForState();
   const decision = chooseRunnerAction(input);
-  const selected = input.legalActions.find((a) => a.actionId === decision.actionId);
+  const selected = input.legalActions.find(
+    (a) => a.actionId === decision.actionId,
+  );
   expect(selected?.type).toBe("install_card");
   expect(state.cardInstances[selected!.source!]?.definitionId).toBe(252);
   state = applyMatching(state, (a) => a.actionId === decision.actionId);
@@ -277,9 +270,7 @@ it("revalidates the installed cheaper breaker and starts the remote only with th
   )!.prerunReserveQuote!;
   expect(reserve.status).toBe("blocked");
   expect(reserve.creditGap).toBeGreaterThan(0);
-  expect(chooseRunnerAction(nextInput).actionId).not.toBe(
-    "rs.r1",
-  );
+  expect(chooseRunnerAction(nextInput).actionId).not.toBe("rs.r1");
   const preparationReplay = replayEvents(
     initial,
     state.eventLog.slice(eventStart),

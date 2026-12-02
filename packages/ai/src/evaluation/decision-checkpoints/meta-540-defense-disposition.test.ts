@@ -9,8 +9,17 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { applyAction, createGameAfterSetup } from "@netgrid/engine";
+import { ORIGINALSET_DEFAULT_DECKS } from "@netgrid/shared";
+import {
+  emptyRunnerGripForTest,
+  installRunnerHardwareForTest,
+  moveRunnerCardToGrip,
+  toRunnerTurn,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 
-it("rejects the captured tag-clear route when its quoted cost exceeds the current credit pool", () => {
+it("uses the captured Prep-only credit pool for an otherwise unaffordable tag-clear event", () => {
   expect(Object.values(checkpoint.validation).every(Boolean)).toBe(true);
   const { input, runtime } = structuredClone(checkpoint) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
@@ -51,13 +60,90 @@ it("rejects the captured tag-clear route when its quoted cost exceeds the curren
     (a) => a.payload?.cardImplementationEffectKind === "remove_tags",
   )!;
   expect(action.costs).toContainEqual({ credits: 2, clicks: 2 });
-  expect(() => chooseAiAction(input)).toThrow(
+  const decision = chooseAiAction(input);
+  expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
+  expect(decision.actionId).toBe(action.actionId);
+  const selected = input.legalActions.find(
+    (offer) => offer.actionId === decision.actionId,
+  )!;
+  expect(selected).toBeDefined();
+  const prepPool = input.playerView.own.rig!.find(
+    (card) => card.definitionId === 56,
+  )!;
+  expect(prepPool.counterDisplays).toContainEqual(
     expect.objectContaining({
-      code: "no_current_route_head",
-      context: expect.objectContaining({
-        unresolvedActionIds: [expect.stringContaining(action.source)],
-        removalCondition: expect.stringContaining("insufficient_credits"),
-      }),
+      amount: 1,
+      creditPool: expect.objectContaining({ uses: ["play_events"] }),
     }),
   );
+  expect(decision.decisionDebug?.planFirstDecision?.route).toMatchObject({
+    actionId: selected.actionId,
+    stateVersion: input.playerView.stateVersion,
+  });
 });
+
+it.each([0, 1])(
+  "quotes and spends the native Prep pool exactly once: %i bit",
+  (bits) => {
+    resetResidentPlanPortfolioMemory();
+    const runnerDeck = {
+      ...ORIGINALSET_DEFAULT_DECKS.runner,
+      id: "current-tag-clear-prep-pool",
+      cards: [
+        { id: 44, quantity: 1 },
+        { id: 56, quantity: 1 },
+        ...ORIGINALSET_DEFAULT_DECKS.runner.cards.filter(
+          (card) => ![44, 56].includes(card.id),
+        ),
+      ],
+    };
+    let state = toRunnerTurn(
+      createGameAfterSetup({
+        seed: "current-tag-clear-prep-pool",
+        runnerDeck,
+      }),
+    );
+    emptyRunnerGripForTest(state);
+    const event = moveRunnerCardToGrip(state, 44);
+    const hardware = installRunnerHardwareForTest(state, 56);
+    state.cardInstances[hardware]!.counters = { bit: bits };
+    state.runner.credits = 1;
+    state.runner.clicks = 4;
+    state.runner.tags = 4;
+    const input = buildAiDecisionInput(state, "runner", {
+      difficulty: "hard",
+      ownDeckSnapshot: {
+        deckSnapshotId: runnerDeck.id,
+        side: "runner",
+        cards: runnerDeck.cards.map((card) => ({
+          cardId: card.id,
+          quantity: card.quantity,
+        })),
+      },
+    });
+    const offer = input.legalActions.find(
+      (action) => action.type === "play_event" && action.source === event,
+    );
+    expect(offer !== undefined).toBe(bits === 1);
+    if (!offer) return;
+    expect(offer.costs).toEqual([{ clicks: 2, credits: 2 }]);
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).toBe(offer.actionId);
+    const applied = applyAction(state, {
+      matchId: state.matchId,
+      side: "runner",
+      actionId: decision.actionId!,
+      clientKnownStateVersion: state.stateVersion,
+      ...(decision.selectedChoices
+        ? { selectedChoices: decision.selectedChoices }
+        : {}),
+    });
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) throw new Error(applied.error.message);
+    state = applied.state;
+    expect(state.runner.credits).toBe(0);
+    expect(state.cardInstances[hardware]!.counters?.bit).toBeUndefined();
+    expect(state.runner.tags).toBe(2);
+    expect(state.runner.grip).toHaveLength(3);
+  },
+);

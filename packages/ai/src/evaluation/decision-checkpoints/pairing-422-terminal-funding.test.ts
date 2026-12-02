@@ -10,6 +10,7 @@ import {
 import type { CorpDefenseSignal } from "../../plans/corp-defense-contracts";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-terminal-hq-funding-d29.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
@@ -62,9 +63,7 @@ it("funds an installed blocker against a terminal multi-point HQ steal before in
     parentInstanceId: root.instanceId,
     needId: `terminal-central-rez-reserve:hq:${ice.instanceId}`,
   });
-  const basic = input.legalActions.find(
-    (a) => a.actionId === "cb",
-  )!;
+  const basic = input.legalActions.find((a) => a.actionId === "cb")!;
   expect(basic).toMatchObject({
     type: "gain_credit",
     expiresAtStateVersion: 28,
@@ -166,10 +165,14 @@ it("uses the current threat facts instead of treating every central as terminal"
   ).toEqual([]);
 });
 it("preserves funding against nominal capacity but gives genuinely productive same-band installation precedence", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
+  const capture = structuredClone(checkpointJson) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
+  const { runtime } = capture;
+  const { input } = corpVisibleBoardCompanion(capture.input, {
+    missingVisibility: "standard_installation",
+  });
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
@@ -265,13 +268,7 @@ it("preserves funding against nominal capacity but gives genuinely productive sa
   };
   expect(install.installRoute!.projection.effect).toBe("no_progress");
   expect(
-    corpDefenseReserveNeeds(
-      input,
-      [reserve, install],
-      ["cb"],
-      [],
-      [],
-    ),
+    corpDefenseReserveNeeds(input, [reserve, install], ["cb"], [], []),
   ).toHaveLength(1);
   const productive = structuredClone(install);
   productive.installRoute = {
@@ -279,12 +276,6 @@ it("preserves funding against nominal capacity but gives genuinely productive sa
     projection: { ...productive.installRoute!.projection, effect: "progress" },
   };
   expect(
-    corpDefenseReserveNeeds(
-      input,
-      [reserve, productive],
-      ["cb"],
-      [],
-      [],
-    ),
+    corpDefenseReserveNeeds(input, [reserve, productive], ["cb"], [], []),
   ).toEqual([]);
 });

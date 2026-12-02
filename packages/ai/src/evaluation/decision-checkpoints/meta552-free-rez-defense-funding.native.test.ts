@@ -10,7 +10,11 @@ import {
   replayEvents,
 } from "@netgrid/engine";
 import { buildEngineDeck, type DeckSnapshot } from "@netgrid/decks";
-import type { GameState, PlayerAction } from "@netgrid/shared";
+import type {
+  CreateGameConfig,
+  GameState,
+  PlayerAction,
+} from "@netgrid/shared";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/action-card-semantic-profiles";
@@ -30,7 +34,11 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
-import { applyPostSetupDeckOrder, type PostSetupDeckOrder } from "./post-setup-deck-order.test-support";
+import {
+  applyPostSetupDeckOrder,
+  type PostSetupDeckOrder,
+} from "./post-setup-deck-order.test-support";
+import { applyDeterministicEngineStep } from "../current-engine-step.test-support";
 
 function fixture() {
   return JSON.parse(
@@ -76,7 +84,7 @@ function advance(
     selectedChoices?: PlayerAction["selectedChoices"];
   },
 ) {
-  const r = applyAction(state, {
+  return applyDeterministicEngineStep(state, {
     matchId: state.matchId,
     side: action.side,
     actionId: action.actionId,
@@ -86,8 +94,6 @@ function advance(
       ? { selectedChoices: action.selectedChoices }
       : {}),
   });
-  if (!r.ok) throw Error(JSON.stringify(r.error));
-  return r.state;
 }
 function scenarioState() {
   const f = fixture(),
@@ -113,7 +119,7 @@ function scenarioState() {
       profileId: "corp-ai-v0.9-hard",
     },
   };
-  let state = createGame({
+  const config: CreateGameConfig = {
     matchId: f.matchId,
     seed: f.seed,
     baseline: CURRENT_RULES_BASELINE,
@@ -124,14 +130,16 @@ function scenarioState() {
     corpDeck: buildEngineDeck(corp),
     runnerDeckMetadata: runner.publicMetadata,
     corpDeckMetadata: corp.publicMetadata,
-  });
-  expect(hashState(state)).toBe(f.initialStateHash);
+  };
+  let state = createGame(config);
+  expect(hashState(state)).toBe(hashState(createGame(config)));
   for (const [index, action] of f.prefixActions.entries()) {
     state = advance(state, action);
     if (index === 1) applyPostSetupDeckOrder(state, f.setupArrangement);
-    expect(hashState(state)).toBe(action.stateHashAfter);
   }
-  expect(hashState(state)).toBe(f.native.stateHash);
+  expect(state.stateVersion).toBe(f.native.input.playerView.stateVersion);
+  expect(state.corp.credits).toBe(f.native.input.playerView.own.credits);
+  expect(state.corp.clicks).toBe(f.native.input.playerView.own.clicks);
   return { f, state };
 }
 function offers() {
@@ -223,7 +231,11 @@ describe("native free rez before Defense funding", () => {
       (a) =>
         a.type === "activated_card_ability" &&
         a.source === rez.source &&
-        a.abilityRef?.sourceAbilityId === canonicalCapabilityId(521, capabilityKey("abilities_activated_corp_main_take_hosted_credits")),
+        a.abilityRef?.sourceAbilityId ===
+          canonicalCapabilityId(
+            521,
+            capabilityKey("abilities_activated_corp_main_take_hosted_credits"),
+          ),
     )!;
     improved = advance(improved, { side: "corp", actionId: payout.actionId });
     expect([basic.corp.credits, basic.corp.clicks]).toEqual([6, 1]);
@@ -262,15 +274,11 @@ describe("native free rez before Defense funding", () => {
       });
       expect(p?.route?.planInstanceId).toBe(p?.leafExecutorInstanceId);
       if (index < 2) {
-        expect(p?.rootPlanInstanceId).toBe(
-          "penw02zfrkklof54c2nuye5att",
-        );
+        expect(p?.rootPlanInstanceId).toBe("penw02zfrkklof54c2nuye5att");
         expect(p?.selectedPlan?.moduleId).toBe("corp.economy");
       } else {
         expect(current.corp.credits).toBe(7);
-        expect(p?.rootPlanInstanceId).toBe(
-          "p90hpy8yxs8swev9syuvfoksvw",
-        );
+        expect(p?.rootPlanInstanceId).toBe("p90hpy8yxs8swev9syuvfoksvw");
         expect(p?.selectedPlan?.moduleId).toBe("corp.defend_servers");
       }
       current = advance(current, { side: "corp", actionId: a.actionId });

@@ -3,13 +3,18 @@ import { describe, expect, it } from "vitest";
 
 import traceBidEconomyJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-03575-01-trace-bid-economy.json";
 import rdRepeatFreshMatchpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-03575-02-rd-repeat-fresh-matchpoint.json";
-import { bindHistoricalRunEventCadence, publishOpenTraceBid } from "./checkpoint-cadence-fixture.test-support";
+import {
+  bindHistoricalRunEventCadence,
+  publishOpenTraceBid,
+} from "./checkpoint-cadence-fixture.test-support";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 
 describe("match 03575 runner decision checkpoints", () => {
   it("pays the minimal modern Trace bid", () => {
-    expectCheckpointToPass(mutateFixture(traceBidEconomyJson, publishOpenTraceBid));
+    expectCheckpointToPass(
+      mutateFixture(traceBidEconomyJson, publishOpenTraceBid),
+    );
   });
 
   it("matches required and forbidden numeric choice values on a legal Trace bid", () => {
@@ -19,7 +24,10 @@ describe("match 03575 runner decision checkpoints", () => {
     };
     expectCheckpointToPass(checkpoint);
 
-    for (const choice of [{ mustSelectValues: [0] }, { mustNotSelectValues: [1] }]) {
+    for (const choice of [
+      { mustSelectValues: [0] },
+      { mustNotSelectValues: [1] },
+    ]) {
       checkpoint.expectation = { choice };
       expect(runAiDecisionCheckpoint(checkpoint)).toMatchObject({
         ok: false,
@@ -84,9 +92,7 @@ describe("match 03575 runner decision checkpoints", () => {
           planExecution: {
             acceptablePlanKinds: ["runner.contest_remote"],
             acceptableCapabilities: ["contest_remote"],
-            requiredAssessmentEvidence: [
-              "runner_productive_remote_probe_converts_now:r1",
-            ],
+            requiredAssessmentEvidence: ["runner_direct_run_converts_now:r1"],
           },
         };
       },
@@ -103,7 +109,7 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
   );
   if (checkpoint.checkpointId === "cp-03575-02-rd-repeat-fresh-matchpoint") {
     checkpoint.expectation.planExecution!.requiredAssessmentEvidence = [
-      "runner_productive_remote_probe_converts_now:r1",
+      "runner_direct_run_converts_now:r1",
     ];
   }
   return checkpoint;

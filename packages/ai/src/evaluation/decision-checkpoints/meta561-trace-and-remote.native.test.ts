@@ -201,17 +201,9 @@ describe("pairing 561 native Trace payment and installed-source memory", () => {
     const input = remote.input;
     const before = JSON.stringify(input);
     const belief = reconstructBeliefState(input);
-    const memory = belief.knownPositionMemory!.filter(
-      (m) => m.zone === "r1",
-    );
-    expect(
-      memory.some(
-        (m) => m.definitionId === 521,
-      ),
-    ).toBe(false);
-    expect(memory.some((m) => m.definitionId === 456)).toBe(
-      true,
-    );
+    const memory = belief.knownPositionMemory!.filter((m) => m.zone === "r1");
+    expect(memory.some((m) => m.definitionId === 521)).toBe(false);
+    expect(memory.some((m) => m.definitionId === 456)).toBe(true);
     const target = evaluateRunnerRunTargets({
       input,
       beliefState: belief,
@@ -224,11 +216,16 @@ describe("pairing 561 native Trace payment and installed-source memory", () => {
       remote.runtime,
     );
     const decision = chooseAiAction(input);
-    // Correct facts do not remove the independent unknown-ICE hand reserve.
-    expect(decision.actionId).toBe("r8");
+    // The current public deadline spends the speculative unknown-ICE hand
+    // reserve while keeping the actual self-trash and sibling memory exact.
+    expect(target.prerunReserveQuote).toMatchObject({
+      riskTolerance: "terminal_remote_last_chance",
+      requiredHandBuffer: 0,
+    });
+    expect(decision.actionId).toBe("rs.r1");
     expect(
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-    ).toBe("runner.defense_and_recovery");
+    ).toBe("runner.contest_remote");
     expect(decision.fallbackUsed).toBe(false);
     expect(JSON.stringify(input)).toBe(before);
   });

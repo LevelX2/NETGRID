@@ -68,13 +68,32 @@ it("publishes funding rather than Draw when the exact funded free-break path rem
   expect(target.routeQuote?.reachability).toBe("no_access");
 });
 
-it("still counts the exact damage left after only two paid damage breaks", () => {
+it("counts the exact remaining damage while spending the speculative terminal hand buffer", () => {
   const current = input();
   current.playerView.own.credits = 27;
   const target = evaluateRunnerRunTargets({ input: current }).find(
     (t) => t.actionId === "rs.r1",
   )!;
   expect(target.pathCost).toBe(26);
+  expect(target.pathPassability).toBe("reachable");
+  expect(target.prerunReserveQuote).toMatchObject({
+    riskTolerance: "terminal_remote_last_chance",
+    requiredHandBuffer: 0,
+  });
+  expect(
+    target.evidence.some((item) =>
+      item.startsWith("runner_visible_lethal_ice_damage"),
+    ),
+  ).toBe(false);
+});
+
+it("preserves the ordinary hand buffer after the same remaining damage", () => {
+  const current = input();
+  current.playerView.own.credits = 27;
+  current.playerView.opponent.agendaPoints = 0;
+  const target = evaluateRunnerRunTargets({ input: current }).find(
+    (t) => t.actionId === "rs.r1",
+  )!;
   expect(target.pathPassability).toBe("blocked_by_visible_damage_hand_buffer");
   expect(target.evidence).toEqual(
     expect.arrayContaining([expect.stringContaining("cumulative_damage:4")]),

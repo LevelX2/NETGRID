@@ -9,7 +9,7 @@ import {
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
 it.each([false, true])(
-  "consumes the Engine optional bonus contract without inventing payoff (optional=%s)",
+  "declines an empty Archives bonus run while the decline remains legal (optional=%s)",
   (optional) => {
     const c = structuredClone(capture) as unknown as {
       input: AiDecisionInputWithDeckCapabilities;
@@ -20,13 +20,18 @@ it.each([false, true])(
     c.input.legalActions = c.input.legalActions.filter(
       (action) =>
         action.payload?.runnerAbility === "decline_successful_run_extra_run" ||
-        (action.type === "start_run" && action.payload?.serverId === "archives"),
+        (action.type === "start_run" &&
+          action.payload?.serverId === "archives"),
     );
-    const run = c.input.legalActions.find((action) => action.type === "start_run")!;
+    const run = c.input.legalActions.find(
+      (action) => action.type === "start_run",
+    )!;
     if (optional) run.payload = { ...run.payload, optionalBonusRun: true };
     c.input.playerView.legalActions = c.input.legalActions;
     c.input.playerView.opponent.discardCount = 0;
-    c.input.playerView.servers.find((server) => server.id === "archives")!.root = [];
+    c.input.playerView.servers.find(
+      (server) => server.id === "archives",
+    )!.root = [];
     resetResidentPlanPortfolioMemory();
     restoreResidentPlanPortfolioMemorySnapshot(
       c.input,
@@ -34,9 +39,9 @@ it.each([false, true])(
     );
     const d = chooseAiAction(c.input),
       a = c.input.legalActions.find((a) => a.actionId === d.actionId)!;
-    if (optional)
-      expect(a.payload?.runnerAbility).toBe("decline_successful_run_extra_run");
-    else expect(d.actionId).toBe(run.actionId);
+    // Both offers retain the actual decline alternative. Removing optional
+    // metadata cannot turn a zero-payoff optional window into a compulsory run.
+    expect(a.payload?.runnerAbility).toBe("decline_successful_run_extra_run");
     expect(
       residentPlanPortfolioSnapshot(c.input)?.instances.find(
         (i) =>

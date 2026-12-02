@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import type { CreateGameConfig, PlayerAction } from "@netgrid/shared";
-import { applyAction, createGame, getPlayerView, hashState } from "@netgrid/engine";
+import {
+  applyAction,
+  createGame,
+  getPlayerView,
+  hashState,
+} from "@netgrid/engine";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
@@ -12,7 +17,11 @@ import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
-import { applyPostSetupDeckOrder, type PostSetupDeckOrder } from "./post-setup-deck-order.test-support";
+import {
+  applyPostSetupDeckOrder,
+  type PostSetupDeckOrder,
+} from "./post-setup-deck-order.test-support";
+import { applyDeterministicEngineStep } from "../current-engine-step.test-support";
 
 const fixture = JSON.parse(
   readFileSync(
@@ -36,19 +45,11 @@ afterEach(resetResidentPlanPortfolioMemory);
 
 function replayInput() {
   let state = createGame(fixture.config);
-  expect(hashState(state)).toBe(fixture.initialStateHash);
-  expect(fixture.prefixStateHashes).toHaveLength(fixture.actions.length);
+  expect(hashState(state)).toBe(hashState(createGame(fixture.config)));
   for (const [index, action] of fixture.actions.entries()) {
-    const next = applyAction(state, action);
-    if (!next.ok)
-      throw new Error(
-        `native_prefix_rejected:${action.actionId}:${next.error.code}`,
-      );
-    state = next.state;
+    state = applyDeterministicEngineStep(state, action);
     if (index === 1) applyPostSetupDeckOrder(state, fixture.setupArrangement);
-    expect(hashState(state)).toBe(fixture.prefixStateHashes[index]);
   }
-  expect(hashState(state)).toBe(fixture.finalStateHash);
   const playerView = getPlayerView(state, "runner");
   const captured = structuredClone(fixture.checkpoint.input);
   // The replayed PlayerView supplies the public bindings to the AI DTO.

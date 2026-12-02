@@ -7,6 +7,7 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-route";
 import { assessCorpTerminalAgendaDefense } from "../../corp/defense/corp-terminal-agenda-defense";
 import { assessCorpExactIceRezAgainstScoreReserves } from "../../corp/defense/corp-defense-score-reserve";
+import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
@@ -30,15 +31,14 @@ function checkpoint() {
     validation: Record<string, boolean>;
   };
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  bindCurrentCentralAccessCompanion(cp.input, 2);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   return { input, runtime: cp.runtime };
 }
 
 function assessment(input: AiDecisionInputWithDeckCapabilities) {
   const server = input.playerView.servers.find((s) => s.id === "rd")!;
-  const sourceCard = server.ice.find(
-    (c) => c.definitionId === 457,
-  )!;
+  const sourceCard = server.ice.find((c) => c.definitionId === 457)!;
   const candidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: input.side,
@@ -83,9 +83,7 @@ describe("pairing 474: reserve the best funded partial terminal defense", () => 
         runnerAccessSuccessProbability: { numerator: 1, denominator: 1 },
         runnerCreditsRemainingOnBestAccessPath: 0,
       },
-      selectedRezCosts: [
-        { iceInstanceId: "c2v9", credits: 4 },
-      ],
+      selectedRezCosts: [{ iceInstanceId: "c2v9", credits: 4 }],
     });
     expect(reserve).toMatchObject({
       preservesReserve: false,
@@ -112,9 +110,7 @@ describe("pairing 474: reserve the best funded partial terminal defense", () => 
       input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
     const plan = decision.decisionDebug!.planFirstDecision!;
-    expect(plan.rootPlanInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
-    );
+    expect(plan.rootPlanInstanceId).toBe("penw02zfrkklof54c2nuye5att");
     expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
     expect(plan.selectedStep!.planInstanceId).toBe(plan.rootPlanInstanceId);
     expect(plan.route).toMatchObject({

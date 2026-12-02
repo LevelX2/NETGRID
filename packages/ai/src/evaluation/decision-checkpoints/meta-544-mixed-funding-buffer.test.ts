@@ -39,7 +39,9 @@ function native(game: number, decision: number) {
 function funding(cp: ReturnType<typeof native>, server: string) {
   const { input } = cp;
   if (!input.ownRunnerStrategicIntent || !input.ownDeckCapabilities) {
-    throw new Error("Native funding fixture requires its canonical planning profiles");
+    throw new Error(
+      "Native funding fixture requires its canonical planning profiles",
+    );
   }
   const candidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
@@ -58,9 +60,7 @@ function funding(cp: ReturnType<typeof native>, server: string) {
     actionCandidates: candidates,
   };
   const targets = evaluateRunnerRunTargets(params);
-  const target = targets.find(
-    (t) => t.actionId === "rs." + server,
-  )!;
+  const target = targets.find((t) => t.actionId === "rs." + server)!;
   expect(target).toBeDefined();
   return {
     target,
@@ -108,6 +108,9 @@ it.each([
   "rejects ordinary funding whose credit, hand-repair and run clicks do not fit: G%i D%i",
   (game, decision, server) => {
     const cp = native(game, decision);
+    // This is the ordinary buffer contract. A native terminal deadline is
+    // covered separately and does not require the speculative ICE buffer.
+    cp.input.playerView.opponent.agendaPoints = 0;
     const { target, support } = funding(cp, server);
     expect(target.prerunReserveQuote?.handBufferGap).toBe(1);
     expect(support?.routeActionIds ?? []).toHaveLength(0);
@@ -120,8 +123,11 @@ it.each([
 );
 it("uses independent R&D pressure while the remote mixed funding route remains impossible", () => {
   const cp = native(22, 176);
+  cp.input.playerView.opponent.agendaPoints = 0;
   expect(runnerDamageThreatAssessment(cp.input).flatlineRisk).toMatchObject({
-    level: "suspected", recommendedHandFloor: 2, activeDamageSourceCount: 1,
+    level: "suspected",
+    recommendedHandFloor: 2,
+    activeDamageSourceCount: 1,
   });
   expect(funding(cp, "r1").support?.routeActionIds ?? []).toHaveLength(0);
   const { action, plan } = decide(cp);
@@ -131,9 +137,7 @@ it("uses independent R&D pressure while the remote mixed funding route remains i
 });
 it("preserves ordinary credit funding when the current hand reserve already fits", () => {
   const cp = native(7, 80);
-  expect(funding(cp, "r1").support?.routeActionIds[0]).toBe(
-    "rb",
-  );
+  expect(funding(cp, "r1").support?.routeActionIds[0]).toBe("rb");
   expect(decide(cp).plan.leafExecutorInstanceId).toBe(
     "p8dvcw6jj6cbaz1qxlt9ksvoh5",
   );
@@ -144,24 +148,20 @@ it("credits Panzer Run's own net draw instead of reserving an unnecessary extra 
   expect(target.prerunReserveQuote?.handBufferGap).toBe(1);
   const { action, plan } = decide(cp);
   expect(support?.routeActionIds[0]).toBe(action.actionId);
-  expect(visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source]).toBe(46);
-  expect(plan.rootPlanInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
-  );
-  expect(plan.leafExecutorInstanceId).toBe(
-    "p8dvcw6jj6cbaz1qxlt9ksvoh5",
-  );
+  expect(
+    visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
+  ).toBe(46);
+  expect(plan.rootPlanInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
+  expect(plan.leafExecutorInstanceId).toBe("p8dvcw6jj6cbaz1qxlt9ksvoh5");
 });
 it("preserves the exact four-click Drine, repair and bound-run sequence", () => {
   const cp = native(30, 264);
   const { support } = funding(cp, "r2");
   const { action, plan } = decide(cp);
   expect(support?.routeActionIds[0]).toBe(action.actionId);
-  expect(visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source]).toBe(40);
-  expect(plan.rootPlanInstanceId).toBe(
-    "p1p4x83h7yolw2hjtvi0ud06dm",
-  );
-  expect(plan.leafExecutorInstanceId).toBe(
-    "p8dvdhsdwtl1qdd8vrjbusuktw",
-  );
+  expect(
+    visibleSourceDefinitionsByInstanceId(cp.input.playerView)[action.source],
+  ).toBe(40);
+  expect(plan.rootPlanInstanceId).toBe("p1p4x83h7yolw2hjtvi0ud06dm");
+  expect(plan.leafExecutorInstanceId).toBe("p8dvdhsdwtl1qdd8vrjbusuktw");
 });

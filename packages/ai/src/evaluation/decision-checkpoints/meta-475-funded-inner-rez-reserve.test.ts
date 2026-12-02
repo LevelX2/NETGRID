@@ -6,6 +6,7 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-route";
 import { assessCorpExactIceRezAgainstScoreReserves } from "../../corp/defense/corp-defense-score-reserve";
+import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
@@ -29,6 +30,7 @@ function checkpoint(game: 23 | 26) {
     validation: Record<string, boolean>;
   };
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  bindCurrentCentralAccessCompanion(cp.input, 1);
   const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
   const action = input.legalActions.find((a) => a.type === "rez_ice")!;
   const server = input.playerView.servers.find((s) => s.id === "hq")!;
@@ -93,9 +95,7 @@ describe("pairing 475: current-run reserve requires a fundable inner stopping re
         timeoutUsed: false,
       });
       const plan = decision.decisionDebug!.planFirstDecision!;
-      expect(plan.rootPlanInstanceId).toBe(
-        "penw02zfrkklof54c2nuye5att",
-      );
+      expect(plan.rootPlanInstanceId).toBe("penw02zfrkklof54c2nuye5att");
       expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
       expect(plan.selectedStep!.planInstanceId).toBe(plan.rootPlanInstanceId);
       expect(plan.route).toMatchObject({

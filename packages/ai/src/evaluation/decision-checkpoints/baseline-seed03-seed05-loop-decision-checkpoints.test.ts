@@ -42,7 +42,24 @@ describe("baseline seed 03 and seed 05 exact loop checkpoints", () => {
       backgroundBankYieldsJson,
     ],
   ])("%s", (_label, json) => {
-    expectCheckpointToPass(fixture(json));
+    const checkpoint = fixture(json);
+    if (json === thirdTraceWithoutPayoffJson) {
+      // The current exact protection path already permits advancement. Keep
+      // the original no-conversion-tag veto, rather than forcing one old
+      // financing click before valid score progress.
+      checkpoint.expectation.acceptableActions = [
+        { type: "gain_credit" },
+        { type: "advance_card" },
+      ];
+      checkpoint.expectation.planExecution = {
+        acceptablePlanKinds: ["corp.economy", "corp.score_agenda"],
+        acceptableCapabilities: [
+          "develop_or_convert_corp_economy",
+          "advance_score_agenda",
+        ],
+      };
+    }
+    expectCheckpointToPass(checkpoint);
   });
 
   it("installs recurring economy while the runner is below reserve", () => {

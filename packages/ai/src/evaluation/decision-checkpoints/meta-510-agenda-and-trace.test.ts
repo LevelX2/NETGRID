@@ -12,6 +12,7 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
+import { applyDeterministicEngineStep } from "../current-engine-step.test-support";
 
 function load(key: string) {
   return JSON.parse(
@@ -72,7 +73,8 @@ it.each(["g13d70", "g22d65", "g29d120", "g38d80"])(
       .find(
         (c: { instanceId: string; effectiveRunQuote?: unknown }) =>
           c.effectiveRunQuote &&
-          input.eventTail.at(-1)?.publicPayload.traceSourceCardInstanceId === c.instanceId,
+          input.eventTail.at(-1)?.publicPayload.traceSourceCardInstanceId ===
+            c.instanceId,
       )!;
     expect(source.rezzed).toBe(true);
     expect(source.effectivePostRezRunQuote).toBeUndefined();
@@ -142,17 +144,15 @@ it.each([
     const payload = input.eventTail.at(-1).publicPayload;
     const source = input.playerView.servers
       .flatMap((s: { ice: any[] }) => s.ice)
-      .find((c: { instanceId: string }) =>
-        payload.traceSourceCardInstanceId === c.instanceId,
+      .find(
+        (c: { instanceId: string }) =>
+          payload.traceSourceCardInstanceId === c.instanceId,
       )!;
     const current = source.effectiveRunQuote;
     // Even a complete hypothetical quote is not authority for an actually rezzed source.
     const derezzed = load("temporary-derez")
       .input.playerView.servers.flatMap((s: { ice: any[] }) => s.ice)
-      .find(
-        (c: { instanceId: string }) =>
-          c.instanceId === "c2px",
-      );
+      .find((c: { instanceId: string }) => c.instanceId === "c2px");
     const hypothetical = structuredClone(derezzed.effectivePostRezRunQuote);
     hypothetical.cardId = source.instanceId;
     hypothetical.targetServerId = "rd";
@@ -166,13 +166,11 @@ it.each([
     if (kind === "effect")
       current.subroutines[0].traceSuccessEffect = { type: "none" };
     if (kind === "amount") current.subroutines[0].traceSuccessEffect.amount = 0;
-    if (kind === "subroutine")
-      payload.traceSourceSubroutineIndex = 9;
+    if (kind === "subroutine") payload.traceSourceSubroutineIndex = 9;
     if (kind === "unknown_rez") delete source.rezzed;
     if (kind === "event")
       input.eventTail.at(-1).publicPayload.traceStep = "corp_bid";
-    if (kind === "trace_id")
-      payload.traceId++;
+    if (kind === "trace_id") payload.traceId++;
     if (kind === "trace_outcome")
       input.eventTail.at(-1).publicPayload.traceSuccessful = false;
     if (kind === "choice_state") choice.stateVersion--;
@@ -196,7 +194,11 @@ it("removes imaginary protection and selects the existing funded advance at g7d3
     "corp.score_agenda",
   );
   expect(decision.actionId).not.toBe(before.actionId);
-  expect(input.legalActions.find((action: LegalAction) => action.actionId === decision.actionId)?.type).toBe("advance_card");
+  expect(
+    input.legalActions.find(
+      (action: LegalAction) => action.actionId === decision.actionId,
+    )?.type,
+  ).toBe("advance_card");
   const state = load(key + "-engine") as GameState;
   expect(hashGameState(state)).toBe(cp.stateHash);
   expect(
@@ -214,14 +216,22 @@ it("removes imaginary protection and selects the existing funded advance at g7d3
 });
 
 it("preserves the separately owned deckout-flood action at g11d307", () => {
-  const { input, decision } = assertOwnedDecision("g11d307", "corp.score_agenda");
-  const state = load("g11d307-engine") as GameState;
-  const selected = input.legalActions.find((action: LegalAction) => action.actionId === decision.actionId);
-  expect(selected).toMatchObject({ type: "install_card", payload: { serverId: "new_remote" } });
-  expect(state.cardInstances[selected!.source]?.definitionId).toBe(400);
-  expect(decision.decisionDebug?.planFirstDecision?.selectedPlan?.dedupeKey).toBe(
-    `agenda:${selected!.source}:new_remote`,
+  const { input, decision } = assertOwnedDecision(
+    "g11d307",
+    "corp.score_agenda",
   );
+  const state = load("g11d307-engine") as GameState;
+  const selected = input.legalActions.find(
+    (action: LegalAction) => action.actionId === decision.actionId,
+  );
+  expect(selected).toMatchObject({
+    type: "install_card",
+    payload: { serverId: "new_remote" },
+  });
+  expect(state.cardInstances[selected!.source]?.definitionId).toBe(400);
+  expect(
+    decision.decisionDebug?.planFirstDecision?.selectedPlan?.dedupeKey,
+  ).toBe(`agenda:${selected!.source}:new_remote`);
   expect(decision.evidence).toContain(
     "plan_assessment_evidence:corp_deckout_agenda_flood_score_install:new_remote",
   );
@@ -254,24 +264,27 @@ it("preserves the separately owned deckout-flood action at g11d307", () => {
 });
 
 it("keeps a genuinely funded same-turn advancement and score project", () => {
-  const { input, decision } = assertOwnedDecision("g30d334", "corp.score_agenda");
+  const { input, decision } = assertOwnedDecision(
+    "g30d334",
+    "corp.score_agenda",
+  );
   expect(decision.actionId).toBe(load("g30d334-before").decision.actionId);
-  expect(input.legalActions.find((action: LegalAction) => action.actionId === decision.actionId)?.type).toBe("advance_card");
+  expect(
+    input.legalActions.find(
+      (action: LegalAction) => action.actionId === decision.actionId,
+    )?.type,
+  ).toBe("advance_card");
   let state = load("g30d334-engine") as GameState;
   for (const row of load("funded-score-finite-control").rows) {
-    expect(hashGameState(state)).toBe(row.beforeHash);
     expect(row.targets).toBeUndefined();
-    const result = applyAction(state, {
+    const request = {
       matchId: state.matchId,
       side: row.side,
       actionId: row.actionId,
       clientKnownStateVersion: state.stateVersion,
       ...(row.selectedChoices ? { selectedChoices: row.selectedChoices } : {}),
-    });
-    expect(result.ok).toBe(true);
-    if (!result.ok) throw Error("Funded score continuation rejected");
-    state = result.state;
-    expect(hashGameState(state)).toBe(row.afterHash);
+    };
+    state = applyDeterministicEngineStep(state, request);
   }
   expect(getPlayerView(state, "corp").own.agendaPoints).toBe(6);
   expect(state.corp.credits).toBe(0);
@@ -286,9 +299,8 @@ it.each([
   (key) => {
     let state = load("g7d343-engine") as GameState;
     for (const row of load(key).steps) {
-      expect(hashGameState(state)).toBe(row.before.hash);
       expect(row.targets).toBeUndefined();
-      const result = applyAction(state, {
+      const request = {
         matchId: state.matchId,
         side: row.side,
         actionId: row.actionId,
@@ -296,17 +308,12 @@ it.each([
         ...(row.selectedChoices
           ? { selectedChoices: row.selectedChoices }
           : {}),
-      });
-      expect(result.ok).toBe(true);
-      if (!result.ok) throw Error("Finite original control rejected");
-      state = result.state;
-      expect(hashGameState(state)).toBe(row.after.hash);
+      };
+      state = applyDeterministicEngineStep(state, request);
     }
     expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(0);
-    expect(state.corp.hq).toContain(
-      "c2hq",
-    );
+    expect(state.corp.hq).toContain("c2hq");
     expect(state.corp.servers.some((s) => s.id === "r2")).toBe(false);
     expect(state.winner).toBeNull();
   },

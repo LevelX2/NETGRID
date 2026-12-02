@@ -2,6 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import game16 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g16-d309-stable-loan.json";
 import game37 from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-r04-g37-d298-stable-loan.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
@@ -52,8 +53,8 @@ it.each([
   { game: 16, checkpoint: game16 },
   { game: 37, checkpoint: game37 },
 ])(
-  "funds game $game's bound contest with stable universal coverage and a full debt reserve",
-  ({ checkpoint }) => {
+  "avoids loan debt when game $game's terminal contest needs only its current exact budget",
+  ({ game, checkpoint }) => {
     const cp = structuredClone(checkpoint) as unknown as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
@@ -63,8 +64,7 @@ it.each([
         action.type === "install_card" &&
         cp.input.playerView.own.gripOrHq.some(
           (card) =>
-            card.instanceId === action.source &&
-            card.definitionId === 380,
+            card.instanceId === action.source && card.definitionId === 380,
         ),
     )!;
     expect(loan).toBeDefined();
@@ -77,16 +77,31 @@ it.each([
     const before = JSON.stringify(cp.input);
     const decision = chooseAiAction(cp.input);
     expect(decision.fallbackUsed || decision.timeoutUsed).toBe(false);
-    expect(decision.actionId).toBe(loan.actionId);
+    const target = evaluateRunnerRunTargets({ input: cp.input }).find(
+      (entry) => entry.actionId === "rs.r1",
+    )!;
+    expect(target.prerunReserveQuote).toMatchObject({
+      riskTolerance: "terminal_remote_last_chance",
+      requiredCredits: 0,
+      creditGap: game === 16 ? 0 : 2,
+    });
+    expect(decision.actionId).toBe(game === 16 ? "rs.r1" : "rb");
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      selectedPlan: {
-        moduleId: "runner.economy",
-        parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        parentNeedId: "run-support:remote:r1",
-      },
+      ...(game === 16
+        ? {
+            leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+            selectedPlan: { moduleId: "runner.contest_remote" },
+          }
+        : {
+            selectedPlan: {
+              moduleId: "runner.economy",
+              parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+              parentNeedId: "run-support:remote:r1",
+            },
+          }),
       route: {
-        actionId: loan.actionId,
+        actionId: decision.actionId,
         stateVersion: cp.input.playerView.stateVersion,
       },
     });

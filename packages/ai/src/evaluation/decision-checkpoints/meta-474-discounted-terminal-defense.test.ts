@@ -7,6 +7,8 @@ import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decis
 import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-route";
 import { assessCorpTerminalAgendaDefense } from "../../corp/defense/corp-terminal-agenda-defense";
 import { assessCorpExactIceRezAgainstScoreReserves } from "../../corp/defense/corp-defense-score-reserve";
+import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
+import { readCorpCurrentCentralAgendaExposure } from "../../corp/defense/corp-central-defense-facts-adapter";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
   restoreAiRuntimeCheckpoint,
@@ -30,6 +32,7 @@ function checkpoint() {
     validation: Record<string, boolean>;
   };
   expect(Object.values(cp.validation)).toEqual(Array(9).fill(true));
+  bindCurrentCentralAccessCompanion(cp.input, 1);
   return {
     input: { ...cp.input, ...buildAiDecisionInputDto(cp.input) },
     runtime: cp.runtime,
@@ -78,6 +81,14 @@ function assessment(
 }
 
 describe("pairing 474: current selected partial defense and exact discounted rez", () => {
+  it("keeps the raw capture without its committed current access depth unknown", () => {
+    const { input } = checkpoint();
+    delete input.playerView.corpCurrentCentralAccessQuote;
+    expect(readCorpCurrentCentralAgendaExposure(input, "hq")).toBeUndefined();
+    expect(assessment(input, false).reserve.opportunity.reason).not.toBe(
+      "current_terminal_access",
+    );
+  });
   it.each([false, true])(
     "prioritizes the selected current tax with discounted=%s",
     (discounted) => {
@@ -120,9 +131,7 @@ describe("pairing 474: current selected partial defense and exact discounted rez
       input.legalActions.some((a) => a.actionId === decision.actionId),
     ).toBe(true);
     const plan = decision.decisionDebug!.planFirstDecision!;
-    expect(plan.rootPlanInstanceId).toBe(
-      "penw02zfrkklof54c2nuye5att",
-    );
+    expect(plan.rootPlanInstanceId).toBe("penw02zfrkklof54c2nuye5att");
     expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
     expect(plan.selectedStep!.planInstanceId).toBe(plan.rootPlanInstanceId);
     expect(plan.route).toMatchObject({

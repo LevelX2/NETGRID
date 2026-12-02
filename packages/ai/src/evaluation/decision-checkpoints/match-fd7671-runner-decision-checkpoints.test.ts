@@ -20,7 +20,16 @@ describe("match FD7671 runner decision checkpoints", () => {
       releaseRunLockJson,
     ],
   ])("%s", (_label, json) => {
-    expectCheckpointToPass(fixture(json));
+    const checkpoint = fixture(json);
+    if (json === noNeedTutorJson) {
+      // The visible HQ is a free information check. A successful-run window
+      // alone does not certify material access payoff.
+      checkpoint.expectation.planExecution = {
+        acceptablePlanKinds: ["runner.pressure_central"],
+        acceptableCapabilities: ["pressure_hq_information"],
+      };
+    }
+    expectCheckpointToPass(checkpoint);
   });
 
   it("rejects the historical installed-Seeya choice without its Remote execution origin", () => {
@@ -49,9 +58,7 @@ describe("match FD7671 runner decision checkpoints", () => {
     const missingDecoder = mutateFixture(noNeedTutorJson, (checkpoint) => {
       const state = checkpoint.engine.testOnlyGameState;
       const decoderId = state.runner.rig.programs.find(
-        (instanceId) =>
-          state.cardInstances[instanceId]?.definitionId ===
-          228,
+        (instanceId) => state.cardInstances[instanceId]?.definitionId === 228,
       );
       if (!decoderId) throw new Error("Expected installed Cyfermaster");
       state.runner.rig.programs = state.runner.rig.programs.filter(
@@ -66,13 +73,8 @@ describe("match FD7671 runner decision checkpoints", () => {
       checkpoint.source.kind = "synthetic_companion";
       checkpoint.source.findingId = "FD7671-C02-EARLY-CHECK-BEFORE-COVERAGE";
       checkpoint.expectation = {
-        acceptableActions: [
-          { actionId: "rs.hq" },
-          { type: "gain_credit" },
-        ],
-        forbiddenActions: [
-          { sourceDefinitionId: 311 },
-        ],
+        acceptableActions: [{ actionId: "rs.hq" }, { type: "gain_credit" }],
+        forbiddenActions: [{ sourceDefinitionId: 311 }],
         runTargets: [
           {
             actionId: "rs.hq",
@@ -145,8 +147,7 @@ function expectProspectiveCampaignTrash(
     acceptableActions: [
       {
         type: "trash_accessed_card",
-        actionId:
-          "rv.c3e5.3",
+        actionId: "rv.c3e5.3",
       },
     ],
     planExecution: { acceptablePlanKinds: ["runner.convert_run_window"] },
