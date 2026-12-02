@@ -100,6 +100,8 @@ export function readPostInstallSourceRezBranches(
   if (params.currentIce.some((ice) => ice.rezzed !== true)) return drift;
   if (!validLayers(parsed.installedIce, expected, false)) return drift;
   const payload = params.action.payload!;
+  const requiredAgendaPoints =
+    payload.postInstallRezQuoteMandatoryAgendaPointCost;
   if (
     payload.postInstallRezQuoteComplete !== true ||
     payload.postInstallRezQuoteCardId !== params.source.instanceId ||
@@ -107,15 +109,13 @@ export function readPostInstallSourceRezBranches(
     payload.postInstallRezQuoteExpiresAtStateVersion !== params.stateVersion ||
     !nonnegativeInteger(payload.postInstallRezQuoteBaseCredits) ||
     !nonnegativeInteger(payload.postInstallRezQuoteFinalCredits) ||
-    payload.postInstallRezQuoteMandatoryAdditionalCostKind !== undefined
+    !nonnegativeInteger(requiredAgendaPoints) ||
+    payload.postInstallRezQuoteMandatoryAdditionalCostKind !==
+      (requiredAgendaPoints > 0 ? "agenda_point" : undefined)
   )
     return drift;
   const expectedChoices = minimumChoices(params.action.payload!);
-  if (
-    !expectedChoices ||
-    parsed.branches.length !== expectedChoices.size ||
-    params.action.payload!.postInstallRezQuoteMandatoryAgendaPointCost !== 0
-  )
+  if (!expectedChoices || parsed.branches.length !== expectedChoices.size)
     return drift;
   const remaining = new Set(expectedChoices.keys());
   for (const branch of parsed.branches) {
@@ -140,7 +140,7 @@ export function readPostInstallSourceRezBranches(
     if (
       !nonnegativeInteger(receipt.credits) ||
       !object(receipt.mandatoryAdditionalCosts) ||
-      receipt.mandatoryAdditionalCosts.agendaPoints !== 0 ||
+      receipt.mandatoryAdditionalCosts.agendaPoints !== requiredAgendaPoints ||
       Object.keys(receipt.mandatoryAdditionalCosts).length !== 1
     )
       return drift;
