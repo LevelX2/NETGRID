@@ -149,6 +149,7 @@ Describe "Neustart bei neuer Buildkennung oder geänderter Netzwerkbindung" {
   function Request-NetgridStartupRestart { param($Message) throw 'Dialog must be mocked' }
   function Write-LauncherLog { param($Message) throw 'Log must be mocked' }
   function Stop-PortListeners { param($Ports) throw 'Stop must be mocked' }
+  function Stop-NetgridWebProcessTrees { throw 'Web process cleanup must be mocked' }
   function Start-NetgridProcess { param($Command, $LogPath, $Environment) throw 'Start must be mocked' }
   BeforeEach {
     $ast = [System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot '..\start-netgrid.ps1'), [ref]$null, [ref]$null)
@@ -161,6 +162,7 @@ Describe "Neustart bei neuer Buildkennung oder geänderter Netzwerkbindung" {
     Mock Get-NetgridWebStartupStatus { $script:webStatus }
     Mock Write-LauncherLog {}
     Mock Stop-PortListeners {}
+    Mock Stop-NetgridWebProcessTrees {}
     Mock Start-NetgridProcess {}
     $RestartServer = $false
     $RestartWeb = $false
@@ -219,6 +221,7 @@ Describe "Neustart bei neuer Buildkennung oder geänderter Netzwerkbindung" {
     Invoke-Expression $webBranch
     Invoke-Expression $startWebBranch
     Assert-MockCalled Stop-PortListeners -Scope It -Times 1 -Exactly -ParameterFilter { $Ports -contains 3100 }
+    Assert-MockCalled Stop-NetgridWebProcessTrees -Scope It -Times 1 -Exactly
     Assert-MockCalled Start-NetgridProcess -Scope It -Times 1 -Exactly -ParameterFilter { $Command -like '*@netgrid/web*' }
     Assert-MockCalled Request-NetgridStartupRestart -Scope It -Times 0 -Exactly
   }
@@ -237,6 +240,7 @@ Describe "Neustart bei neuer Buildkennung oder geänderter Netzwerkbindung" {
     Invoke-Expression $webBranch
     Invoke-Expression $startWebBranch
     Assert-MockCalled Stop-PortListeners -Scope It -Times 0 -Exactly
+    Assert-MockCalled Stop-NetgridWebProcessTrees -Scope It -Times 0 -Exactly
     Assert-MockCalled Start-NetgridProcess -Scope It -Times 0 -Exactly
   }
   It "lässt den Webprozess bei fehlender Server-Buildkennung weiterlaufen" {
