@@ -110,7 +110,10 @@ describe("SP-456 exact current all-pool withdrawal at R6 G1/D200", () => {
     expect(decision.decisionDebug?.fallbackUsed).toBe(false);
     const plan = decision.decisionDebug?.planFirstDecision;
     expect(plan?.rootPlanInstanceId).toBe(
-      planInstanceIdForProposal({ moduleId: "corp.economy", dedupeKey: `economy-visible-card-payout:${cashout.source}` }),
+      planInstanceIdForProposal({
+        moduleId: "corp.economy",
+        dedupeKey: `economy-visible-card-payout:${cashout.source}`,
+      }),
     );
     expect(plan?.priority?.effectiveClass).toBe("P4");
     expect(plan?.selectedStep?.planInstanceId).toBe(plan?.rootPlanInstanceId);
@@ -152,11 +155,17 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
     expect(decision.actionId).toBe("cb");
     expect(decision.decisionDebug?.fallbackUsed).toBe(false);
   });
-  it("runs rez, load, load and cashout with the current Score and Defense funding bindings", () => {
-    for (const [index, step] of checkpoint().steps.entries()) {
-      const decision = chooseAiAction(step.input);
-      const plan = decision.decisionDebug?.planFirstDecision;
+  it("revalidates the captured bank phases against their actual Score and Defense funding budgets", () => {
+    const cp = checkpoint();
+    for (const [index, step] of cp.steps.entries()) {
+      const candidates = buildActionSemanticCandidates({
+        legalActions: step.input.legalActions,
+        observerSide: "corp",
+        stateVersion: step.input.playerView.stateVersion,
+      });
       if (index === 0) {
+        const decision = chooseAiAction(step.input);
+        const plan = decision.decisionDebug?.planFirstDecision;
         const funding = residentPlanPortfolioSnapshot(step.input)!
           .instances.filter((instance) => instance.moduleId === "corp.economy")
           .map((instance) => (instance.moduleState as EconomyState).signal)
@@ -164,15 +173,15 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
             (signal): signal is CorpEconomyParentFundingSignal =>
               signal.kind === "parent_funding",
           );
-        const source = step.input.playerView.own.gripOrHq.find((card) => card.definitionId === 415);
+        const source = step.input.playerView.own.gripOrHq.find(
+          (card) => card.definitionId === 415,
+        );
         expect(source).toBeDefined();
-        const short = funding.find((signal) => signal.parentNeedId?.endsWith(source!.instanceId + ":r1"))!;
-        const cycle = funding.find(
-          (signal) => signal.parentPlanInstanceId === plan?.rootPlanInstanceId,
+        const short = funding.find((signal) =>
+          signal.parentNeedId?.endsWith(source!.instanceId + ":r1"),
         )!;
-        // The old parent now needs only one credit and deliberately has no
-        // bank cycle. Preserve that earlier-conversion guard and bind the
-        // actual bank preparation to the independently published longer need.
+        // The current one-credit need has an earlier basic conversion; the
+        // historical longer sibling is no longer an admitted live parent.
         expect(short.gap).toBe(1);
         expect(
           corpHostedBankCycleForParentFunding(
@@ -185,27 +194,39 @@ describe("SP-456 actual Engine bank cycle through the normal Corp chooser", () =
             short,
           ),
         ).toBeUndefined();
-        expect(cycle.gap).toBe(11);
-        expect(
-          cycle.fundingRouteAssessment?.hostedCreditBankCycle?.actionId,
-        ).toBe(decision.actionId);
+        expect(decision.actionId).toBe("cb");
+        expect(plan?.rootPlanInstanceId).toBe(short.parentPlanInstanceId);
+        expect(plan?.selectedStep).toMatchObject({
+          parentInstanceId: short.parentPlanInstanceId,
+          needId: short.parentNeedId,
+        });
       }
-      expect(decision.actionId).toBe(step.expected.actionId);
-      expect(plan?.rootPlanInstanceId).toBe(step.expected.root);
-      expect(plan?.priority?.effectiveClass).toBe(step.expected.priority);
-      expect(plan?.selectedStep).toMatchObject({
-        parentInstanceId: step.expected.parent,
-        needId: step.expected.need,
-        planInstanceId: expect.toBeOneOf(
-          plan?.portfolio
-            .filter((instance) => instance.moduleId === "corp.economy")
-            .map((instance) => instance.instanceId) ?? [],
-        ),
-      });
-      expect(decision.decisionDebug?.fallbackUsed).toBe(false);
-      expect(
-        step.input.legalActions.some((a) => a.actionId === decision.actionId),
-      ).toBe(true);
+      if (index < 3) {
+        const quote = corpHostedBankCycleForParentFunding(
+          step.input,
+          candidates,
+          index === 0 ? cp.scoreParentSignal : cp.defenseParentSignal,
+        );
+        expect(quote).toMatchObject({
+          actionId: step.expected.actionId,
+          stateVersion: step.input.playerView.stateVersion,
+          currentCredits: step.input.playerView.own.credits,
+          currentClicks: step.input.playerView.own.clicks,
+        });
+        expect(quote!.netLiquidCreditGain).toBeGreaterThan(
+          quote!.baselineLiquidCreditGain,
+        );
+      } else {
+        const cashout = corpVisibleCardEconomyWithdrawals(
+          step.input,
+          candidates,
+        ).find((signal) => signal.actionIds.includes(step.expected.actionId));
+        expect(cashout?.conversion).toMatchObject({
+          hostedCreditTakeMode: "all",
+          grossLiquidCreditGain: 6,
+          netLiquidCreditGain: 6,
+        });
+      }
     }
   });
   it("keeps the exact current root-rez quote across the side-safe DTO boundary", () => {

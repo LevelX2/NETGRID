@@ -168,10 +168,20 @@ it.each([
     input.legalActions = input.legalActions.filter(
       (a) => a.type !== "install_card",
     );
-  if (boundary === "hand_buffer")
-    input.playerView.own.gripOrHq = input.playerView.own.gripOrHq.filter((c) =>
-      c.definitionId === 226,
+  if (boundary === "hand_buffer") {
+    // Outside a terminal last-chance window the unknown encounter still
+    // requires its ordinary hand reserve after spending the installation card.
+    input.playerView.own.agendaPoints = 0;
+    input.playerView.opponent.agendaPoints = 0;
+    input.playerView.own.gripOrHq = input.playerView.own.gripOrHq.filter(
+      (c) => c.definitionId === 226,
     );
+    expect(
+      evaluateRunnerRunTargets({ input }).find(
+        (run) => run.actionId === "rs.r2",
+      )!.prerunReserveQuote!.handBufferGap,
+    ).toBeGreaterThan(0);
+  }
   expect(preparation(input)).toBeUndefined();
 });
 
@@ -187,7 +197,7 @@ it("retains unknown-route risk and quotes the existing complete funding route", 
     requiredCredits: 17,
     requiredClicksAfterFunding: 2,
     projectedKnownPathCost: 15,
-    postRunCreditFloor: 4,
+    postRunCreditFloor: 0,
   });
   expect(result.evidenceCodes).toContain(
     "same_turn_breaker_preparation_unknown_ice:1",

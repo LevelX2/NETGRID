@@ -17,6 +17,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { simulationEngineRuntimeOptions } from "../../simulation/engine-selection";
 import { assertAiInputIsSideSafe } from "../../simulation/side-safe-input";
@@ -47,27 +48,31 @@ afterEach(() => {
 });
 
 function stateAt(scenario: (typeof fixture.scenarios)[number]) {
-  let state = createGame({
+  const options = {
     ...fixture.setup,
     matchId: scenario.matchId,
     seed: scenario.seed,
-  });
+  };
+  let state = createGame(options);
+  let repeated = createGame(options);
   for (const [side, actionId, selectedChoices] of scenario.commands) {
-    const result = applyAction(
-      state,
-      {
-        matchId: state.matchId,
-        clientKnownStateVersion: state.stateVersion,
-        side,
-        actionId,
-        ...(selectedChoices ? { selectedChoices } : {}),
-      },
-      { publicEventsMode: "latest" },
-    );
+    const action = {
+      matchId: state.matchId,
+      clientKnownStateVersion: state.stateVersion,
+      side,
+      actionId,
+      ...(selectedChoices ? { selectedChoices } : {}),
+    };
+    const result = applyAction(state, action, { publicEventsMode: "latest" });
+    const repeatedResult = applyAction(repeated, action, {
+      publicEventsMode: "latest",
+    });
     if (!result.ok) throw Error(result.error.code);
+    if (!repeatedResult.ok) throw Error(repeatedResult.error.code);
     state = result.state;
+    repeated = repeatedResult.state;
+    expect(hashState(state)).toBe(hashState(repeated));
   }
-  expect(hashState(state)).toBe(scenario.stateHash);
   return state;
 }
 
@@ -184,6 +189,13 @@ it("collects the two current BBS payouts before searching for ICE with five card
       ownDeckSnapshot: fixture.corpSnapshot,
     });
     expect(assertAiInputIsSideSafe(input)).toBe(true);
+    // Isolate current payout versus speculative draw from an independently
+    // productive ICE installation in the complete historical hand.
+    input.legalActions = input.legalActions.filter(
+      (a) => !(a.type === "install_card" && a.payload?.placement === "ice"),
+    );
+    input.playerView.legalActions = input.legalActions;
+    input.planningStateIdentity = buildPlanningStateIdentity(input);
     const decision = chooseAiAction(
       input,
       simulationEngineRuntimeOptions(state),

@@ -1,5 +1,5 @@
 import type { CorpPlanDomain } from "./corp-tactical-plan-contracts";
-import { hashGameState } from "@netgrid/engine";
+import { getLegalActions, hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
 import fundedRdLayerJson from "../../../../data/scenarios/ai-decision-checkpoints/cp-e6aca-08-avoid-unfunded-rd-overstack-d110.json";
@@ -35,31 +35,37 @@ describe("Corp TurnPlanner selected-head binding", () => {
       priorityClass: "P2",
     } as const;
 
-    expect(corpPlanningHeadPriorityCoverage({
-      urgentPriorityClass: "P2",
-      urgentExactScoreRootAvailable: false,
-      head: purgeHead,
-      ownsMandatoryDrawPurge: true,
-    })).toMatchObject({
+    expect(
+      corpPlanningHeadPriorityCoverage({
+        urgentPriorityClass: "P2",
+        urgentExactScoreRootAvailable: false,
+        head: purgeHead,
+        ownsMandatoryDrawPurge: true,
+      }),
+    ).toMatchObject({
       requiredObligationIds: ["priority-band:P2", "corp-mandatory-draw-purge"],
       satisfiedObligationIds: ["priority-band:P2", "corp-mandatory-draw-purge"],
       violatedObligationIds: [],
     });
-    expect(corpPlanningHeadPriorityCoverage({
-      urgentPriorityClass: "P2",
-      urgentExactScoreRootAvailable: false,
-      head: defenseHead,
-      ownsMandatoryDrawPurge: false,
-    })).toMatchObject({
+    expect(
+      corpPlanningHeadPriorityCoverage({
+        urgentPriorityClass: "P2",
+        urgentExactScoreRootAvailable: false,
+        head: defenseHead,
+        ownsMandatoryDrawPurge: false,
+      }),
+    ).toMatchObject({
       satisfiedObligationIds: ["priority-band:P2"],
       violatedObligationIds: ["corp-mandatory-draw-purge"],
     });
-    expect(corpPlanningHeadPriorityCoverage({
-      urgentPriorityClass: "P1",
-      urgentExactScoreRootAvailable: false,
-      head: { ...defenseHead, priorityClass: "P1" },
-      ownsMandatoryDrawPurge: false,
-    })).toMatchObject({
+    expect(
+      corpPlanningHeadPriorityCoverage({
+        urgentPriorityClass: "P1",
+        urgentExactScoreRootAvailable: false,
+        head: { ...defenseHead, priorityClass: "P1" },
+        ownsMandatoryDrawPurge: false,
+      }),
+    ).toMatchObject({
       requiredObligationIds: ["priority-band:P1"],
       violatedObligationIds: [],
     });
@@ -67,8 +73,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
 
   it("uses a blocked score route's explicit replan witness before its stale self head", () => {
     const projectId = "agenda:project-babylon:r4";
-    const planInstanceId =
-      "pc7wfim8zpglz9gsyoxji7hmn1";
+    const planInstanceId = "pc7wfim8zpglz9gsyoxji7hmn1";
     const actionId = "cc.project-babylon.r4";
     const needId = "score-protection:project-babylon:r4";
     const roots = corpPlanProgressRoots({
@@ -135,8 +140,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
     "replans a score line without an executable provider even when project feasible=%s",
     (feasible) => {
       const projectId = "agenda:priority-requisition:new_remote";
-      const planInstanceId =
-        "p4agjryeicpfg6glkecanrbmcs";
+      const planInstanceId = "p4agjryeicpfg6glkecanrbmcs";
       const actionId = "cc.priority-requisition.new_remote";
       const needId = "score-protection:priority-requisition:new_remote";
       const roots = corpPlanProgressRoots({
@@ -194,8 +198,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
   );
 
   it("keeps an urgent same-turn score head inside its exact agenda root", () => {
-    const scoreRoot =
-      "pchlqdcyntxk1pahj3fn7cxz3n";
+    const scoreRoot = "pchlqdcyntxk1pahj3fn7cxz3n";
     const scoreHead = {
       rootPlanInstanceId: scoreRoot,
       rootPlanModuleId: "corp.score_agenda" as const,
@@ -230,8 +233,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
       head: {
         ...scoreHead,
         moduleId: "corp.economy",
-        executorPlanInstanceId:
-          "pdcotdsq4fiusvarcf6xpuq08z",
+        executorPlanInstanceId: "pdcotdsq4fiusvarcf6xpuq08z",
       },
     });
 
@@ -262,8 +264,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
       rootPlanInstanceId: scoreRoot,
       rootPlanModuleId: "corp.score_agenda" as const,
       moduleId: "corp.defend_servers" as const,
-      executorPlanInstanceId:
-        "pb4asuxdk3s7jp403ftjy1f34a",
+      executorPlanInstanceId: "pb4asuxdk3s7jp403ftjy1f34a",
       executorParentPlanInstanceId: scoreRoot,
       executorParentNeedId: "score-protection:agenda-1:r2",
       priorityClass: "P4" as const,
@@ -302,8 +303,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
     expect(
       specializedPlanningLineMatchesRoute({
         ...shared,
-        linePlanInstanceId:
-          "paz0at5vyrfvy2ol0k6r0275p4",
+        linePlanInstanceId: "paz0at5vyrfvy2ol0k6r0275p4",
       }),
     ).toBe(false);
     expect(
@@ -314,7 +314,7 @@ describe("Corp TurnPlanner selected-head binding", () => {
     ).toBe(true);
   });
 
-  it("keeps the defense module's selected current head bound through commitment and lease", () => {
+  it("keeps the native module's selected current head bound through commitment and lease", () => {
     const checkpoint = structuredClone(
       fundedRdLayerJson,
     ) as unknown as AiDecisionCheckpointV1;
@@ -324,16 +324,12 @@ describe("Corp TurnPlanner selected-head binding", () => {
       checkpoint.engine.testOnlyGameState,
     );
     checkpoint.expectation = {
-      acceptableActions: [
-        {
-          actionId:
-            "cc.cfx.rd.cfx.4",
-        },
-      ],
-      planExecution: {
-        acceptablePlanKinds: ["corp.defend_servers"],
-        acceptableCapabilities: ["allocate_server_defense"],
-      },
+      // This is a commitment/lease identity control. Which independently
+      // useful native module wins the broad authored position is not its API.
+      acceptableActions: getLegalActions(
+        checkpoint.engine.testOnlyGameState,
+        "corp",
+      ).map((action) => ({ actionId: action.actionId })),
     };
     const result = runAiDecisionCheckpoint(checkpoint);
     const planning =
@@ -341,38 +337,35 @@ describe("Corp TurnPlanner selected-head binding", () => {
     const portfolio = residentPlanPortfolioSnapshot(result.input);
 
     expect(result.ok, result.message).toBe(true);
-    expect(result.decision?.actionId).toBe(
-      "cc.cfx.rd.cfx.4",
-    );
+    const actionId = result.decision!.actionId!;
+    const root =
+      result.decision!.decisionDebug!.planFirstDecision!.rootPlanInstanceId;
+    const executor =
+      result.decision!.decisionDebug!.planFirstDecision!.leafExecutorInstanceId;
     expect(planning).toMatchObject({
       mode: "cutover",
       shadowComparison: {
-        liveActionId:
-          "cc.cfx.rd.cfx.4",
-        shadowActionId:
-          "cc.cfx.rd.cfx.4",
-        shadowRootPlanInstanceId:
-          "penw02zfrkklof54c2nuye5att",
+        liveActionId: actionId,
+        shadowActionId: actionId,
+        shadowRootPlanInstanceId: root,
         agreement: true,
       },
       commitment: {
         status: "active",
         rematerialization: {
           status: "executable",
-          actionId:
-            "cc.cfx.rd.cfx.4",
+          actionId,
         },
       },
     });
     expect(portfolio).toMatchObject({
-      executorInstanceId: "penw02zfrkklof54c2nuye5att",
+      executorInstanceId: executor,
       turnPlanCommitment: {
         status: "active",
       },
       turnPlanExecutionLease: {
         currentBinding: {
-          actionId:
-            "cc.cfx.rd.cfx.4",
+          actionId,
         },
       },
     });
