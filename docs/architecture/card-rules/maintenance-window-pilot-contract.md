@@ -392,13 +392,13 @@ Vier normale Standarddecks in Version 0.1.0 erschließen das vollständige Set:
 
 | Deck | Seite | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt |
 | --- | --- | ---: | ---: | --- |
-| Mobile Werkstatt | Runner | 39 von 45 | 25 | Programmwechsel, Midrun-Installation und Wartung |
-| Nachtschicht im Netz | Runner | 42 von 45 | 24 | Einkommen, Aufklärung, Trace-/Tagschutz und zentrale Zugriffe |
-| Relaisbetrieb | Corp | 39 von 45 | 23 | ICE-Positionen, Rezvorräte, Stellwerk und Wartung |
-| Wiederaufbauzentrale | Corp | 41 von 45 | 27 | Node-/Upgrade-Recycling, HQ-Steuerung und geschützte Wertungen |
+| Mobile Werkstatt | Runner | 39 von 45 | 26 | Programmwechsel, Midrun-Installation, Polymorph und Wartung |
+| Nachtschicht im Netz | Runner | 42 von 45 | 26 | Einkommen, Aufklärung, Virusdruck und zentrale Zugriffe |
+| Relaisbetrieb | Corp | 39 von 45 | 24 | ICE-Positionen, Rezvorräte, Stellwerk und Systempflege |
+| Wiederaufbauzentrale | Corp | 41 von 45 | 28 | Node-/Upgrade-Recycling, HQ-/F&E-Steuerung und geschützte Wertungen |
 
-Die beiden Decks jeder Seite enthalten zusammen alle 30 aktuellen Setkarten
-dieser Seite. Beide Corpdecks haben 20 Agendapunkte. Originalset-Karten
+Beide Runnerdecks enthalten zusammen alle 33 aktuellen Runnerkarten des Sets,
+beide Corpdecks alle 32 Corpkarten. Beide Corpdecks haben 20 Agendapunkte. Originalset-Karten
 ergänzen das frühe Einkommen und beim Werkstattdeck den Kartenzug. Classic
 und Proteus sind nicht erforderlich; beim Spielstart muss Wartungsfenster
 im Kartenpool aktiviert sein.

@@ -3,7 +3,7 @@
   "catalogId": "netgrid-standard-decks-1.0.0",
   "version": "1.0.0",
   "status": "active",
-  "curatedAt": "2026-11-28",
+  "curatedAt": "2026-12-02",
   "decks": [
     {
       "standardDeckId": "standard_corp_express_shutdown",
@@ -6519,6 +6519,526 @@
       "source": {
         "kind": "curated_local_deck",
         "sourceDeckId": "local_corp_doppelte_buchfuehrung",
+        "sourceDeckVersion": "0.1.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_mobile_werkstatt",
+      "version": "0.1.0",
+      "status": "active",
+      "name": "Mobile Werkstatt",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1",
+      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileVersion": "1.3.0",
+      "cards": [
+        {
+          "cardId": 307,
+          "quantity": 3
+        },
+        {
+          "cardId": 309,
+          "quantity": 3
+        },
+        {
+          "cardId": 625,
+          "quantity": 1
+        },
+        {
+          "cardId": 629,
+          "quantity": 2
+        },
+        {
+          "cardId": 630,
+          "quantity": 2
+        },
+        {
+          "cardId": 632,
+          "quantity": 3
+        },
+        {
+          "cardId": 633,
+          "quantity": 2
+        },
+        {
+          "cardId": 640,
+          "quantity": 1
+        },
+        {
+          "cardId": 643,
+          "quantity": 1
+        },
+        {
+          "cardId": 647,
+          "quantity": 2
+        },
+        {
+          "cardId": 650,
+          "quantity": 2
+        },
+        {
+          "cardId": 651,
+          "quantity": 2
+        },
+        {
+          "cardId": 653,
+          "quantity": 1
+        },
+        {
+          "cardId": 660,
+          "quantity": 2
+        },
+        {
+          "cardId": 661,
+          "quantity": 1
+        },
+        {
+          "cardId": 662,
+          "quantity": 1
+        },
+        {
+          "cardId": 664,
+          "quantity": 1
+        },
+        {
+          "cardId": 665,
+          "quantity": 1
+        },
+        {
+          "cardId": 666,
+          "quantity": 1
+        },
+        {
+          "cardId": 668,
+          "quantity": 2
+        },
+        {
+          "cardId": 673,
+          "quantity": 1
+        },
+        {
+          "cardId": 676,
+          "quantity": 1
+        },
+        {
+          "cardId": 677,
+          "quantity": 2
+        },
+        {
+          "cardId": 679,
+          "quantity": 1
+        },
+        {
+          "cardId": 680,
+          "quantity": 2
+        },
+        {
+          "cardId": 681,
+          "quantity": 1
+        },
+        {
+          "cardId": 682,
+          "quantity": 2
+        },
+        {
+          "cardId": 686,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_runner_mobile_werkstatt",
+        "sourceDeckVersion": "0.1.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_runner_nachtschicht_im_netz",
+      "version": "0.1.0",
+      "status": "active",
+      "name": "Nachtschicht im Netz",
+      "side": "runner",
+      "identityCardId": 587,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1",
+      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileVersion": "1.3.0",
+      "cards": [
+        {
+          "cardId": 309,
+          "quantity": 3
+        },
+        {
+          "cardId": 625,
+          "quantity": 3
+        },
+        {
+          "cardId": 629,
+          "quantity": 2
+        },
+        {
+          "cardId": 630,
+          "quantity": 2
+        },
+        {
+          "cardId": 631,
+          "quantity": 3
+        },
+        {
+          "cardId": 632,
+          "quantity": 3
+        },
+        {
+          "cardId": 634,
+          "quantity": 2
+        },
+        {
+          "cardId": 641,
+          "quantity": 1
+        },
+        {
+          "cardId": 643,
+          "quantity": 1
+        },
+        {
+          "cardId": 644,
+          "quantity": 2
+        },
+        {
+          "cardId": 647,
+          "quantity": 1
+        },
+        {
+          "cardId": 650,
+          "quantity": 1
+        },
+        {
+          "cardId": 651,
+          "quantity": 2
+        },
+        {
+          "cardId": 661,
+          "quantity": 1
+        },
+        {
+          "cardId": 662,
+          "quantity": 1
+        },
+        {
+          "cardId": 666,
+          "quantity": 1
+        },
+        {
+          "cardId": 668,
+          "quantity": 2
+        },
+        {
+          "cardId": 673,
+          "quantity": 2
+        },
+        {
+          "cardId": 676,
+          "quantity": 1
+        },
+        {
+          "cardId": 677,
+          "quantity": 1
+        },
+        {
+          "cardId": 678,
+          "quantity": 2
+        },
+        {
+          "cardId": 679,
+          "quantity": 1
+        },
+        {
+          "cardId": 680,
+          "quantity": 2
+        },
+        {
+          "cardId": 681,
+          "quantity": 1
+        },
+        {
+          "cardId": 682,
+          "quantity": 2
+        },
+        {
+          "cardId": 685,
+          "quantity": 1
+        },
+        {
+          "cardId": 687,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_runner_nachtschicht_im_netz",
+        "sourceDeckVersion": "0.1.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_relaisbetrieb",
+      "version": "0.1.0",
+      "status": "active",
+      "name": "Relaisbetrieb",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1",
+      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileVersion": "1.3.0",
+      "cards": [
+        {
+          "cardId": 493,
+          "quantity": 3
+        },
+        {
+          "cardId": 502,
+          "quantity": 3
+        },
+        {
+          "cardId": 622,
+          "quantity": 3
+        },
+        {
+          "cardId": 626,
+          "quantity": 1
+        },
+        {
+          "cardId": 627,
+          "quantity": 1
+        },
+        {
+          "cardId": 635,
+          "quantity": 2
+        },
+        {
+          "cardId": 637,
+          "quantity": 1
+        },
+        {
+          "cardId": 638,
+          "quantity": 2
+        },
+        {
+          "cardId": 642,
+          "quantity": 2
+        },
+        {
+          "cardId": 645,
+          "quantity": 2
+        },
+        {
+          "cardId": 646,
+          "quantity": 1
+        },
+        {
+          "cardId": 648,
+          "quantity": 1
+        },
+        {
+          "cardId": 649,
+          "quantity": 1
+        },
+        {
+          "cardId": 652,
+          "quantity": 2
+        },
+        {
+          "cardId": 654,
+          "quantity": 2
+        },
+        {
+          "cardId": 655,
+          "quantity": 1
+        },
+        {
+          "cardId": 656,
+          "quantity": 3
+        },
+        {
+          "cardId": 657,
+          "quantity": 2
+        },
+        {
+          "cardId": 658,
+          "quantity": 1
+        },
+        {
+          "cardId": 659,
+          "quantity": 2
+        },
+        {
+          "cardId": 667,
+          "quantity": 2
+        },
+        {
+          "cardId": 669,
+          "quantity": 2
+        },
+        {
+          "cardId": 670,
+          "quantity": 1
+        },
+        {
+          "cardId": 671,
+          "quantity": 2
+        },
+        {
+          "cardId": 672,
+          "quantity": 1
+        },
+        {
+          "cardId": 684,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_relaisbetrieb",
+        "sourceDeckVersion": "0.1.0"
+      }
+    },
+    {
+      "standardDeckId": "standard_corp_wiederaufbauzentrale",
+      "version": "0.1.0",
+      "status": "active",
+      "name": "Wiederaufbauzentrale",
+      "side": "corp",
+      "identityCardId": 3,
+      "cardPoolSnapshotId": "card-snapshot-0.8",
+      "cardPoolVersion": "private-local-onr-v1",
+      "formatProfileId": "netgrid_private_local_v1",
+      "formatProfileVersion": "1.3.0",
+      "cards": [
+        {
+          "cardId": 493,
+          "quantity": 2
+        },
+        {
+          "cardId": 502,
+          "quantity": 2
+        },
+        {
+          "cardId": 622,
+          "quantity": 2
+        },
+        {
+          "cardId": 624,
+          "quantity": 1
+        },
+        {
+          "cardId": 626,
+          "quantity": 1
+        },
+        {
+          "cardId": 627,
+          "quantity": 1
+        },
+        {
+          "cardId": 628,
+          "quantity": 1
+        },
+        {
+          "cardId": 635,
+          "quantity": 2
+        },
+        {
+          "cardId": 636,
+          "quantity": 2
+        },
+        {
+          "cardId": 637,
+          "quantity": 2
+        },
+        {
+          "cardId": 638,
+          "quantity": 3
+        },
+        {
+          "cardId": 639,
+          "quantity": 1
+        },
+        {
+          "cardId": 642,
+          "quantity": 2
+        },
+        {
+          "cardId": 645,
+          "quantity": 1
+        },
+        {
+          "cardId": 646,
+          "quantity": 2
+        },
+        {
+          "cardId": 648,
+          "quantity": 1
+        },
+        {
+          "cardId": 654,
+          "quantity": 1
+        },
+        {
+          "cardId": 655,
+          "quantity": 2
+        },
+        {
+          "cardId": 657,
+          "quantity": 1
+        },
+        {
+          "cardId": 658,
+          "quantity": 2
+        },
+        {
+          "cardId": 659,
+          "quantity": 1
+        },
+        {
+          "cardId": 663,
+          "quantity": 1
+        },
+        {
+          "cardId": 667,
+          "quantity": 3
+        },
+        {
+          "cardId": 669,
+          "quantity": 1
+        },
+        {
+          "cardId": 670,
+          "quantity": 1
+        },
+        {
+          "cardId": 671,
+          "quantity": 1
+        },
+        {
+          "cardId": 672,
+          "quantity": 1
+        },
+        {
+          "cardId": 674,
+          "quantity": 1
+        },
+        {
+          "cardId": 675,
+          "quantity": 2
+        },
+        {
+          "cardId": 683,
+          "quantity": 1
+        }
+      ],
+      "source": {
+        "kind": "curated_local_deck",
+        "sourceDeckId": "local_corp_wiederaufbauzentrale",
         "sourceDeckVersion": "0.1.0"
       }
     }
