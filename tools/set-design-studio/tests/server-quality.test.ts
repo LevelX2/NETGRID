@@ -189,6 +189,7 @@ async function fixture(
       sourcePath: "docs/set-design/sets/maintenance-window/brief.md",
     },
     titles: [],
+    authoringSources: [],
     manifest: [],
     repository: temporary,
   };
@@ -359,6 +360,33 @@ async function artFixture(t: TestContext) {
   return { ...f, directory, asset, manifest, writeManifest, bytes };
 }
 
+test("Studio-Bildliste verwendet den gewählten Quellcheckout statt der Bilder des Werkzeugcheckouts", async (t) => {
+  const image = await artFixture(t);
+  const f = await fixture(t);
+  const directory = path.join(
+    f.sourceRepository,
+    "docs/ui-designsets/maintenance-window-studio/art",
+  );
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(
+    path.join(directory, "manifest.json"),
+    JSON.stringify(image.manifest),
+  );
+  writeFileSync(path.join(directory, image.asset.file), image.bytes);
+  writeFileSync(
+    path.join(directory, image.asset.promptFile),
+    "Aktuelles eigenes Motiv aus dem Quellcheckout.",
+  );
+  const session = await f.session();
+  const response = await f.request("/api/artworks", { cookie: session.cookie });
+  assert.equal(response.status, 200);
+  const catalog = JSON.parse(response.text);
+  assert.deepEqual(
+    catalog.assets.map((asset: { id: string }) => asset.id),
+    [image.asset.id],
+  );
+});
+
 test("vollständige Kartenproben sind im normalen Studio an Sprache, Hash und Sitzung gebunden", async (t) => {
   const previews = cardPreviewFixture(t),
     f = await fixture(t, { cardPreviewDirectory: previews.directory });
@@ -419,11 +447,17 @@ test("ICE-Hochkantvarianten ergänzen das bestehende Bildmanifest im Kartenkonte
 
 test("Bildplatzierung bleibt an die Illustration gebunden und weist ungültige Angaben ab", async (t) => {
   const f = await artFixture(t);
-  assert.equal(artworkCatalog(f.directory).assets[0]!.framePlacement, undefined);
+  assert.equal(
+    artworkCatalog(f.directory).assets[0]!.framePlacement,
+    undefined,
+  );
   const placement = { topInset: 76, fit: "xMidYMin slice" };
   Object.assign(f.asset, { framePlacement: placement });
   f.writeManifest();
-  assert.deepEqual(artworkCatalog(f.directory).assets[0]!.framePlacement, placement);
+  assert.deepEqual(
+    artworkCatalog(f.directory).assets[0]!.framePlacement,
+    placement,
+  );
   for (const invalid of [
     null,
     { topInset: -1, fit: "xMidYMin slice" },
@@ -434,7 +468,9 @@ test("Bildplatzierung bleibt an die Illustration gebunden und weist ungültige A
   ]) {
     Object.assign(f.asset, { framePlacement: invalid });
     f.writeManifest();
-    assert.throws(() => artworkCatalog(f.directory), { code: "ART_MANIFEST_INVALID" });
+    assert.throws(() => artworkCatalog(f.directory), {
+      code: "ART_MANIFEST_INVALID",
+    });
   }
 });
 
@@ -448,7 +484,10 @@ test("Aktuelle Bildentwürfe decken alle Setplätze ab und binden wiederverwende
       assert.ok(cardIds.has(`card:mw-${side}${String(slot).padStart(2, "0")}`));
   for (const [originalId, reuseId] of [
     ["mw-c02-liquidity-release-v1", "mw-c02-liquidity-release-reuse-v2"],
-    ["mw-c04-restoration-blueprint-v1", "mw-c04-restoration-blueprint-reuse-v2"],
+    [
+      "mw-c04-restoration-blueprint-v1",
+      "mw-c04-restoration-blueprint-reuse-v2",
+    ],
     ["mw-r20-pit-crew-v1", "mw-r20-pit-crew-reuse-v2"],
     ["mw-r21-front-money-v1", "mw-r21-front-money-reuse-v2"],
   ]) {

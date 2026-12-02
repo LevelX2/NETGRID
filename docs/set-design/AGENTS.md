@@ -33,11 +33,11 @@ wirksam. Explizite Nutzer- und Projektgrenzen bleiben führend.
   beauftragte Nachweise. Benenne fehlende Fähigkeiten konkret.
 - Ein Reviewargument oder angenommener Entwurf verändert keine
   Engine-, KI-, Asset- oder Poolfreigabe.
-- Im bisherigen vertieften Reviewpfad erhalten vorgelegte Ergebnisse eine
-  unabhängige fachliche Annahme durch
-  review-acceptance oder eine begründete Rückgabe an ihre Autorenrolle.
-  Der erste Ausbau begrenzt dies auf drei Autorenversuche; offene Schwächen
-  werden anschließend konkret eskaliert. Der Grunddesignzyklus verwendet
+- Im vertieften Projektpfad behalten Autorenrevisionen und Arbeitspläne ihre
+  unabhängige Inhaltsannahme. Unabhängige Fach- und Gesamtprüfungen werden nach
+  Prüfung ihrer ursprünglichen Karten-, Regel-, Rollen- und Quellenbindung
+  direkt übernommen; ihre zusätzliche Metaabnahme entfällt. `revise`, `blocked`
+  und `not_evaluated` bleiben offene Facharbeit. Der Grunddesignzyklus verwendet
   stattdessen drei unabhängige Perspektiven, Konsolidierung und die menschliche
   Freigabe des konkreten Entwurfs; davor entsteht keine zusätzliche Abnahmekette.
 - Halte bestätigte Regeln und offene Hypothesen auseinander. Dauerhafte

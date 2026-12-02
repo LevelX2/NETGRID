@@ -46,6 +46,7 @@ async function fixture(t: TestContext) {
     repository,
     cards: [],
     titles: [],
+    authoringSources: [],
     manifest: [],
     framework: "Nur isolierter Verbindungstest, keine reale Agentenarbeit.",
     setBrief: {

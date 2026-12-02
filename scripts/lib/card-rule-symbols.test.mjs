@@ -42,6 +42,53 @@ test("overload and restoration headings are bold without emphasizing maintenance
   );
 });
 
+test("strain repair headings use the same emphasis without marking repair prose", () => {
+  for (const heading of ["Reparatur", "Repair", "Réparation"]) {
+    const text = `${heading}: 1 action + 1 credit.\n\nNormal ${heading}: no extra effect.`;
+    const groups = ruleTextGroups(text);
+    assert.equal(ruleTextFromGroups(groups), text);
+    const occurrences = groups.flatMap((group) => group.items)
+      .filter((item) => item.kind === "text" && item.text.replace(/:$/u, "") === heading);
+    assert.equal(occurrences.filter((item) => item.bold).length, 1);
+    assert.equal(occurrences.filter((item) => !item.bold).length, 1);
+  }
+});
+
+test("defined counter names are bold in effects, including plural and inflected forms", () => {
+  for (const [text, expected] of [
+    [
+      "Lege 1 Belastungsmarker auf das ICE. Reparatur entfernt alle Belastungsmarker und hilft bei 3 Belastungsmarkern. Entferne den Überlastungsmarker; die Zahl des Überlastungsmarkers bleibt sichtbar.",
+      "Belastungsmarker Belastungsmarker Belastungsmarkern Überlastungsmarker Überlastungsmarkers",
+    ],
+    [
+      "Put 1 strain counter here. Remove 2 strain counters and 1 overload counter. Other overload counters remain.",
+      "strain counter strain counters overload counter overload counters",
+    ],
+    [
+      "Placez 1 marqueur de tension. Retirez 2 marqueurs de tension et 1 pion Surcharge. Les pions Surcharge restent.",
+      "marqueur de tension marqueurs de tension pion Surcharge pions Surcharge",
+    ],
+  ]) {
+    const groups = ruleTextGroups(text);
+    const highlighted = groups.flatMap((group) => group.items)
+      .filter((item) => item.kind === "text" && item.bold)
+      .map((item) => item.text).join(" ");
+    assert.equal(highlighted, expected);
+    assert.equal(ruleTextFromGroups(groups), text);
+  }
+});
+
+test("counter emphasis preserves generic prose, whole-word boundaries and source names", () => {
+  for (const [text, options] of [
+    ["1 Marker, 2 counters; Belastungsmarkeranzahl, Überlastungsmarkernummer und strain countersign.", {}],
+    ["Belastungsmarker erhält 1 Belastungsmarker.", { cardTitle: "Belastungsmarker" }],
+  ]) {
+    const groups = ruleTextGroups(text, options);
+    assert.equal(groups.flatMap((group) => group.items).some((item) => item.bold), false);
+    assert.equal(ruleTextFromGroups(groups), text);
+  }
+});
+
 test("DE/EN activation costs use the same existing action and credit symbols", () => {
   assert.deepEqual(symbols("Eine Aktion, 2 Credits: Ziehe 3 Karten."), [
     { symbol: "action", amount: 1 },

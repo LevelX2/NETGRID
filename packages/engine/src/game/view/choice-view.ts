@@ -139,6 +139,9 @@ export function visibleChoice(
       ...(choice.selectionOrdering
         ? { selectionOrdering: choice.selectionOrdering }
         : {}),
+      ...(choice.deckTopOrderPresentation
+        ? { deckTopOrderPresentation: { ...choice.deckTopOrderPresentation } }
+        : {}),
       stateVersion: choice.stateVersion,
       visibility: choice.visibility,
       ...(stackSearchResolution ? { stackSearchResolution } : {}),

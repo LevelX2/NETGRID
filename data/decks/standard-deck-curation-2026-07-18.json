@@ -1,7 +1,7 @@
 {
   "schemaVersion": "netgrid-standard-deck-curation-v1",
   "curationId": "netgrid-standard-deck-curation-2026-07-18",
-  "curatedAt": "2026-11-20",
+  "curatedAt": "2026-11-29",
   "policy": {
     "normalUiClassifications": ["standard"],
     "hiddenClassifications": ["internal_ai", "test_fixture", "retire"],
@@ -9,7 +9,7 @@
   },
   "localDeckLibrary": {
     "counts": {
-      "standard": 57,
+      "standard": 61,
       "internal_ai": 2,
       "retire": 1,
       "test_fixture": 10
@@ -561,6 +561,38 @@
         "classification": "standard",
         "reason": "advancement_counter_transfer_playtest",
         "standardDeckId": "standard_corp_doppelte_buchfuehrung"
+      },
+      {
+        "sourceDeckId": "local_runner_mobile_werkstatt",
+        "name": "Mobile Werkstatt",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_test_deck",
+        "standardDeckId": "standard_runner_mobile_werkstatt"
+      },
+      {
+        "sourceDeckId": "local_runner_nachtschicht_im_netz",
+        "name": "Nachtschicht im Netz",
+        "side": "runner",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_test_deck",
+        "standardDeckId": "standard_runner_nachtschicht_im_netz"
+      },
+      {
+        "sourceDeckId": "local_corp_relaisbetrieb",
+        "name": "Relaisbetrieb",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_test_deck",
+        "standardDeckId": "standard_corp_relaisbetrieb"
+      },
+      {
+        "sourceDeckId": "local_corp_wiederaufbauzentrale",
+        "name": "Wiederaufbauzentrale",
+        "side": "corp",
+        "classification": "standard",
+        "reason": "user_requested_maintenance_window_test_deck",
+        "standardDeckId": "standard_corp_wiederaufbauzentrale"
       }
     ]
   },

@@ -7,6 +7,13 @@ vorausgesetzt. Die privaten Version-0-Regeln in [AGENTS.md](../../AGENTS.md)
 und die [globalen Designvorgaben](../set-design/knowledge/set-design-defaults.md)
 führen diesen Arbeitsmodus.
 
+Normale Kartenaufträge und Studioaufträge lesen dieselben aktuellen Quellen
+aus dem [gemeinsamen Katalog](../architecture/card-rules/card-authoring-sources.json).
+Die [Quellenbindung](../architecture/card-rules/card-authoring-context.md)
+führt Designregeln, Setbrief, Mechanikverträge, Bild-/Rahmenvorgaben und das
+vollständige Renderbündel. Die für die jeweilige Phase passenden Originale
+verwenden; der Zugangsweg erzeugt keine eigenen Regeln oder Rahmenkopien.
+
 ## Ein neues Set beginnen
 
 1. **Den Auftrag knapp festlegen.** Setbrief mit Umfang oder Größenbereich,
@@ -179,7 +186,9 @@ Karten erhalten keine Demo-Text- oder Kosten-Overlays. Bildfassungen verwenden
 ihren Inhalts-Hash für den Browsercache.
 
 Bekannte Aktions-, Credit- und Selbsttrash-Symbole stammen aus derselben gemeinsamen
-Symbolquelle wie die bestehenden Karten. Typfarben und Rahmensilhouetten
+Symbolquelle wie die bestehenden Karten. Credit-Münzen im Regeltext sind bei
+allen Kartentypen mattschwarz mit weißem, zentriertem Betrag; dies gilt auch
+für Programme, Icebreaker sowie Kosten und Gewinne. Typfarben und Rahmensilhouetten
 bleiben deutliche Erkennungsmerkmale. Operations besitzen eine breite,
 braun-gold gemusterte Einfassung mit kleinerem, ruhigem hellem Textfenster
 und sichtbarer Innenkante. Eine bloß eingefärbte Textfläche ersetzt diesen
@@ -269,6 +278,13 @@ Bei Bildkorrekturen auch den normalen Kartenbild-Endpunkt der laufenden
 Spielanwendung prüfen: Das gelieferte Bild muss zur aktuellen Datei und ihrem
 Inhalts-Hash im Bildmanifest passen. Eine korrigierte Studiovorschau belegt
 noch nicht, dass die Spielanwendung dieselbe Fassung ausliefert.
+
+Vor einem Git-Abschluss müssen alle vom normalen Setbildmanifest gebundenen
+Dateien auch im Git-Index enthalten sein. `git status` allein genügt dafür
+nicht: `.git/info/exclude` kann selbst erzeugte Bilder lokal ausblenden.
+Manifestpfad, Dateiinhalt und SHA-256 zuerst prüfen und ausschließlich die
+gebundenen eigenen Setbilder bei Bedarf explizit aufnehmen. Private Scans,
+Importbestände und ungebundene Bildvarianten bleiben lokal.
 
 Aktive Jobs mit Rolle und konkreter Aufgabe anzeigen. SDK-Studiojobs und
 außerhalb des Controllers arbeitende Kartenautoren oder Tester unterscheiden;

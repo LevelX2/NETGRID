@@ -124,6 +124,7 @@ export function startRunnerStackArrangeChoice(
     side: "runner",
     source: `${sourcePrefix}:${host.state.stateVersion + 1}`,
     prompt: "Top 2 Karten anordnen",
+    deckTopOrderPresentation: { deck: "stack", drawCount: 0 },
     kind: "select_cards",
     options: topCards.map((cardId) => {
       const definition = host.cards.definitionFor(cardId);
@@ -310,6 +311,7 @@ export function startCorpRdArrangeChoice(
     choiceId: `v1911_corp_rd_arrange_top2_${host.state.stateVersion + 1}`,
     side: "corp",
     source: `v1911.corp_rd_arrange_top2:${input.sourceIceId}:${input.subroutineIndex}:${host.state.stateVersion + 1}`,
+    deckTopOrderPresentation: { deck: "rd", drawCount: 0 },
     prompt: "R&D-Spitze anordnen",
     kind: "select_cards",
     options: topCards.map((cardId) => {
@@ -354,6 +356,7 @@ export function startCorpRdTopReorderChoice(
     choiceId: `v1922_corp_rd_arrange_top5_${host.state.stateVersion + 1}`,
     side: "corp",
     source: `v1922.corp_rd_arrange_top5:${sourceCardId}:${host.state.stateVersion + 1}`,
+    deckTopOrderPresentation: { deck: "rd", drawCount: 0 },
     sourceCardInstanceId: sourceCardId,
     sourceCardDefinitionId: host.cards.definitionFor(sourceCardId).id,
     prompt: "R&D-Spitze anordnen",

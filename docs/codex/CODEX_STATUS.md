@@ -110,6 +110,10 @@ Sentrys mit breitem Bild oben und vollständigem Regeltext darunter. Schwarze
 Credit-Symbole mit weißen Beträgen, die helle Rezkostenzahl im grünen Kopfbereich
 und die einheitliche Stärkeanzeige mit 64 Pixel Außenradius und 64 Pixel
 Zifferngröße werden von gemeinsamen Rahmenquellen gezeichnet.
+Die sechs Nodes verwenden den ausgewählten Platinenmodul-Rahmen mit
+dunkelgrüner Platine, asymmetrischen Busleisten und kantigen Anschlüssen.
+Alle zwölf DE-/EN-Bilder sind mit vollständigem aktuellem CardSpec-Text,
+gemessenem Regelraum und mindestens 28 Pixeln neu gesetzt und visuell geprüft.
 Mungo trägt Sentry–Killer, Argus Sentry–Bloodhound; beide Untertypen stehen
 auch auf den deutschen und englischen Kartenbildern. Dogcatcher kann Argus'
 Subroutine über den bestehenden generischen Untertypenabgleich brechen.
@@ -118,8 +122,9 @@ Der
 führt Quellen und fokussierte Prüfungen. Die Standarddecks „Mobile Werkstatt“
 und „Nachtschicht im Netz“ (Runner) sowie „Relaisbetrieb“ und
 „Wiederaufbauzentrale“ (Corp) enthalten je 45 Karten, davon 39 bis 42 aus
-Wartungsfenster. Die beiden Decks jeder Seite decken zusammen alle 30
-Setkarten dieser Seite ab; beide Corpdecks haben 20 Agendapunkte. Deutsche
+Wartungsfenster. Beide Runnerdecks decken zusammen alle 33 Runnerkarten,
+beide Corpdecks alle 32 Corpkarten des Sets ab. Beide Corpdecks haben
+20 Agendapunkte. Deutsche
 und englische Anleitungen sind angebunden. Für den Spielstart genügen
 Originalset und Wartungsfenster. Die Weiterentwicklung des Sets und
 Balancepartien der neuen Deckfassungen bleiben eigene Arbeit.

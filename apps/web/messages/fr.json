@@ -1391,7 +1391,20 @@
       "confirm": "Confirmer le paiement"
     },
     "cardChoice": {
-      "source": "Déclenché par : {card}",
+      "sourceLabel": "Déclenché par",
+      "baseRule": "Règle du jeu",
+      "resetOrder": "Réinitialiser l’ordre",
+      "order": {
+        "deck": { "rd": "R&D", "stack": "Pile" },
+        "position": "Position de sélection {position}",
+        "takeToGrip": "Position de sélection 1 : prendre en main",
+        "targetSlot": "Emplacement cible {position} : {target}",
+        "firstDraw": "1 · Pioche",
+        "firstTop": "1 · Dessus",
+        "lastBottom": "{position} · Dessous",
+        "topPosition": "Position 1 : carte du dessus de {deck}",
+        "bottomPosition": "Position {position} : dernière des {count} cartes consultées"
+      },
       "cardDisplay": "Affichage de la carte",
       "all": "Tout",
       "selectable": "Sélectionnable",
@@ -1453,11 +1466,13 @@
         "doNotRez": "Ne pas rez",
         "buildFort": "Construisez le fort dans cet ordre",
         "takeArrange": "Prenez la carte et organisez",
-        "acceptOrder": "Accepter la commande",
+        "acceptOrder": "Confirmer l’ordre",
         "acceptSelection": "Accepter la sélection",
         "acceptCards": "Accepte les cartes {count}"
       },
       "effect": {
+        "deckTopOrder": "1 devient la carte du dessus de {deck} ; {count} est la dernière des cartes consultées.",
+        "drawAfterOrder": "Piochez ensuite {count, plural, one {1 carte} other {# cartes}}, en commençant par la carte en position 1.",
         "dataFortOrder": "Les nombres déterminent l'ordre d'installation. Chaque carte est installée séparément ; immédiatement après, vous pouvez le réinitialiser.",
         "dataFortRez": "Les crédits temporaires de Data Fort Reclamation sont utilisés en premier. La séquence continue ensuite avec la prochaine carte sélectionnée.",
         "mysteryBox": "Après confirmation, le Runner choisit un programme installable affiché ; si aucun ne peut être installé, la pile est mélangée.",
@@ -1478,6 +1493,7 @@
         "heapToGrip": "La carte sélectionnée est ajoutée du tas à la poignée."
       },
       "selection": {
+        "order": "Ordonnez {count, plural, one {# carte} other {# cartes}}",
         "exact": "Sélectionnez {count, plural, one {# carte} other {# cartes}}",
         "upTo": "Sélectionnez jusqu’à {count, plural, one {# carte} other {# cartes}}",
         "range": "Sélectionnez les cartes {min} à {max}"
@@ -1934,7 +1950,7 @@
     "hiddenCard": "Carte cachée",
     "hidden": "Caché",
     "tapped": "Exploité",
-    "maintenance": "En maintenance",
+    "maintenance": "En surcharge",
     "currentIce": "Actuel ICE",
     "beingViewed": "La carte est actuellement en cours de visualisation",
     "targetIce": "Cible ICE : {target}",

@@ -347,11 +347,15 @@ kein ewiger Sollentscheid. Die örtlichen Berichte führen Detailbelege:
 [Siren/Mensch–KI](../../Berichte/2026-11-23_NETGRID-Siren-Fortress-Mensch-und-KI.md),
 [Wertungsfenster](../../Berichte/2026-11-24_NETGRID-Siren-Fortress-Wertungsfenster-und-Mensch-KI.md),
 [Run und Fort](../../Berichte/2026-11-27_NETGRID-Runfortsetzung-und-Fortwertung.html),
-[Bank und Abwurf](../../Berichte/2026-11-28_NETGRID-KI-Korrekturen-match_757024a15fb8ef47.html),
 [Terminalpolitik](../../Berichte/2026-11-28_NETGRID-Letztchancenregel-Architekturanalyse-match_941dab6aa9a05dd1.html)
 und [jüngste Partie und Synthese](../../Berichte/2026-11-29_NETGRID-Mensch-KI-Verhaltensmuster.html).
 Die Berichte bleiben lokal; die fachliche Definition dieser Seite bleibt auch
 ohne ihre Rohdaten verständlich und verwendbar.
+
+Für Bankauszahlung und Abwurf führen die aktuellen
+[Checkpoint-Regressionen](../../../packages/ai/src/evaluation/decision-checkpoints/match-757024a15fb8ef47-runner-remediation.test.ts)
+und [Keep-Score-Gegenfälle](../../../packages/ai/src/runtime/discard-keep-score.test.ts)
+den ausführbaren Nachweis.
 
 ## 5. Arbeitsauftrag für eine folgende Verbesserung
 

@@ -29,6 +29,16 @@ gekürzt und dem Nutzer vor der Übernahme gezeigt. Ohne Entscheidung werden
 weder das Feld vergrößert noch Texte unter die Mindestschriftgröße gedrückt.
 Die freigegebenen Volltexte passen mit 28 bis 36 px in das Standardfeld.
 
+Die Typografie ist mit allen 26 privaten Originaldrucken abgeglichen.
+Bei den neun Regionen stehen die Standardregeln kleiner und aufrecht in
+einer Serifenschrift unter dem Haupttext. ICE, Agenda/Agenden, Node/Nodes,
+Upgrade/Upgrades, Daemon, Worms, Icebreaker einschließlich „Icebreakern“,
+Walls, Stealth, Region/Regionen und numerisches Trace werden entsprechend
+ihren Regelreferenzen fett gesetzt. Kartenselbstnamen und normale Wörter
+wie Runner, Run oder HQ bleiben regulär. Wortlaut und Zahlen ändern sich
+dadurch nicht. Der [Satzvertrag](../../architecture/card-rules/card-rule-text-formatting-spec.md#originalset-upgrades)
+führt Referenzbefund und Formatregeln.
+
 ## Bindung und Textprüfung
 
 | Definition | Originaltitel | Deutscher Titel | Rez / Trash | Stand |

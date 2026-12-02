@@ -17,12 +17,25 @@ import {
 
 export function workerTimeLimitMs(task: {
   roleId: string;
-  basicDesign?: { kind: string; productionStage?: string };
+  basicDesign?: {
+    kind: string;
+    productionStage?: string;
+    targetIds?: string[];
+  };
   workflow?: { kind: string; targetIds: string[] };
 }): number {
   if (task.basicDesign?.kind === "production")
     return (
       (task.basicDesign.productionStage === "implementation" ? 45 : 20) * 60000
+    );
+  if (
+    task.basicDesign &&
+    ["perspective", "integration"].includes(task.basicDesign.kind) &&
+    task.basicDesign.targetIds?.length
+  )
+    return (
+      Math.min(45, 15 * Math.ceil(task.basicDesign.targetIds.length / 8)) *
+      60000
     );
   const review = task.workflow;
   const fullSet =

@@ -1,4 +1,7 @@
-import { optionPresentation, type SelectionId } from "../../lib/presented-player-view";
+import {
+  optionPresentation,
+  type SelectionId,
+} from "../../lib/presented-player-view";
 import type { PlayerView } from "../../lib/presented-player-view";
 
 import { newBloodReorderTargetLabel } from "../../app/action-board-ui";
@@ -8,24 +11,44 @@ type VisibleChoice = NonNullable<PlayerView["pendingChoice"]>;
 export function cardChoiceOrderBadge(
   choice: VisibleChoice,
   selectionIndex: number,
+  t: (key: any, values?: any) => string,
 ): { label: string; ariaLabel: string } {
   if (
     isRunnerStackTopChooseOneArrangeRestChoice(choice) &&
     selectionIndex === 0
   ) {
-    return { label: "1", ariaLabel: "Auswahlposition 1: in den Grip nehmen" };
+    return { label: "1", ariaLabel: t("order.takeToGrip") };
   }
   const newBloodTarget = newBloodReorderTargetLabel(choice, selectionIndex);
   if (newBloodTarget) {
     return {
       label: newBloodTarget,
-      ariaLabel: `Zielslot ${selectionIndex + 1}: ${newBloodTarget}`,
+      ariaLabel: t("order.targetSlot", {
+        position: selectionIndex + 1,
+        target: newBloodTarget,
+      }),
     };
   }
   const position = selectionIndex + 1;
+  const deckOrder = choice.deckTopOrderPresentation;
+  if (deckOrder && position === 1)
+    return {
+      label: t(deckOrder.drawCount > 0 ? "order.firstDraw" : "order.firstTop"),
+      ariaLabel: t("order.topPosition", {
+        deck: t(`order.deck.${deckOrder.deck}`),
+      }),
+    };
+  if (deckOrder && position === choice.maxSelections)
+    return {
+      label: t("order.lastBottom", { position }),
+      ariaLabel: t("order.bottomPosition", {
+        position,
+        count: choice.maxSelections,
+      }),
+    };
   return {
     label: String(position),
-    ariaLabel: `Auswahlposition ${position}`,
+    ariaLabel: t("order.position", { position }),
   };
 }
 
@@ -121,7 +144,9 @@ function readonlyRdCardOptions(
   ) {
     return [];
   }
-  return choice.options.filter((option) => optionPresentation(option) !== "done");
+  return choice.options.filter(
+    (option) => optionPresentation(option) !== "done",
+  );
 }
 
 function heapCardOptions(choice: VisibleChoice): VisibleChoice["options"] {
@@ -131,5 +156,7 @@ function heapCardOptions(choice: VisibleChoice): VisibleChoice["options"] {
   ) {
     return [];
   }
-  return choice.options.filter((option) => optionPresentation(option) !== "done");
+  return choice.options.filter(
+    (option) => optionPresentation(option) !== "done",
+  );
 }

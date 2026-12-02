@@ -25,6 +25,7 @@ der Runner-Kartentyp `event` heißt in der Oberfläche **Prep**.
 - [Betrieb und Bedienung](../runbooks/set-design-studio.md)
 - [Neue Sets einführen und bestehende Sets ausbauen](../runbooks/set-introduction-and-expansion.md)
 - [Gemeinsamer Studiovertrag](studio-contract.md)
+- [Gemeinsame Quellen für normale Kartenarbeit und Studio](../architecture/card-rules/card-authoring-context.md)
 - [Globale Designvorgaben](knowledge/set-design-defaults.md)
 - [Setbrief für Maintenance Window](sets/maintenance-window/brief.md)
 - [Namens- und Evidenzwissen](knowledge/naming-and-evidence.md)

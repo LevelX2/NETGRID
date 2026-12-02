@@ -2,6 +2,13 @@
 
 `docs/architecture/card-rules/` bündelt releaseübergreifende Regel-, Resolver-, Timing- und Coverage-Artefakte.
 
+## Gemeinsame Grundlage für Kartenarbeit
+
+Der [Quellenkatalog](card-authoring-sources.json) benennt dieselben aktuellen
+Design-, Regel-, Set-, Bild- und Rahmenquellen für normale Kartenaufträge und
+das Studio. [Quellenbindung und Verwendung](card-authoring-context.md)
+beschreiben Inhalt, Phasen und die Trennung von Quell- und Werkzeugcheckout.
+
 ## Gemeinsame Kartenmechaniken
 
 Neue wiederverwendbare Kartenmechaniken erhalten hier einen aktuellen

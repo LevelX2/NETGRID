@@ -52,11 +52,20 @@ async function renderCorpCardSvg(page, source, artBytes) {
       );
   if (!["de", "en"].includes(source.locale))
     throw Error(`Unsupported card locale: ${source.locale}`);
+  if (source.family === "upgrade" && !Array.isArray(source.sourceSubtypes))
+    throw Error(`Missing upgrade source subtypes: ${source.id}`);
   if (artBytes.length < 24 || artBytes.readUInt32BE(0) !== 0x89504e47)
     throw Error(`Card illustration must be a PNG: ${source.id}`);
   const paragraphs = source.rulesText
     .split(/\n\s*\n/)
     .map((text) => text.replace(/\n/g, " "));
+  const region = source.family === "upgrade" && source.sourceSubtypes.includes("region");
+  if (
+    region &&
+    (paragraphs.length < 2 ||
+      !/^(?:Installiere Regionen|Rezze eine Region|Rez a region)\b/u.test(paragraphs.at(-1)))
+  )
+    throw Error(`Missing separate standard Region rules: ${source.id}`);
   const card = {
     ...source,
     side: "corp",
@@ -64,8 +73,12 @@ async function renderCorpCardSvg(page, source, artBytes) {
     pointsLabel: source.locale === "de" ? "PUNKTE" : "POINTS",
     strength: null,
     paragraphs,
+    ruleNote: region ? { kind: "region", text: paragraphs.at(-1) } : undefined,
     ruleGroups: paragraphs.map((text) =>
-      ruleTextGroups(text, { cardTitle: source.title }),
+      ruleTextGroups(text, {
+        cardTitle: source.title,
+        cardTypeReferences: source.family === "upgrade",
+      }),
     ),
     geometry: geometry(source.family),
   };

@@ -1,6 +1,6 @@
 # Card Rule Text Formatting Spec
 
-Stand: 2026-12-01
+Stand: 2026-12-02
 Status: verbindliche Symbol- und Layoutvorgaben; Import-/Anzeige-AST als Zielkonzept
 
 ## Zweck
@@ -305,6 +305,33 @@ Der Sentry-Rahmen beginnt Typ und Regeltext bei 90 statt 82 Pixeln auf der
 
 ### Keywords und Typen
 
+#### Originalset-Upgrades
+
+Die privaten Originaldrucke aller 26 Upgrades (349–374) verwenden Fettdruck
+für Karten- und Subtypreferenzen: ICE, Agenda/Agenden, Node/Nodes,
+Upgrade/Upgrades, Daemon/Daemons, Worm/Worms, Icebreaker/Icebreaker(n),
+Wall/Walls, Stealth und Region/Regionen. Der Einleiter eines numerischen
+Traces steht ebenfalls fett. Runner, Run, HQ, Tags, allgemeine Counter,
+Schadensarten und Kartenselbstnamen erhalten dadurch keinen Fettdruck.
+Der deutsche Satz berücksichtigt die deutschen Plural- und gebeugten Formen.
+Die Kartentypreferenzen sind im Corp-Renderer ausdrücklich für Upgrades
+aktiviert; daraus entsteht keine globale Hervorhebung normaler Texte.
+
+Alle neun Originalset-Regionen setzen ihre Standardregeln als kleineren,
+aufrechten Serifentext unter die eigentliche Kartenfähigkeit. Dieser
+Regelhinweis ist vom kursiven Flavor-Text und von gedruckten Klammerhinweisen
+zu unterscheiden. Im eigenen Upgrade-Rahmen nutzt er Georgia/Times New Roman,
+höchstens 26 px beziehungsweise 76 Prozent der Hauptschrift, mit 18 px
+Abstand nach dem Haupttext. „Region“ und „Regionen“ bleiben darin fett.
+Er gehört vollständig zum kanonischen Regeltext: strukturierter Region-Subtyp
+und passender Schlussabsatz binden ihn; fehlende oder falsche Bindungen
+scheitern sichtbar. Der Satz vermisst Haupttext, Hinweis, Fettdruck und
+Trashgehäuse gemeinsam. Bildfenster, Textfeld und Regelwortlaut bleiben gleich.
+Die Originalreferenzen bleiben im privaten Importbestand; keine Originalbilder
+werden in die eigenen Karten oder die versionierten Quellen übernommen.
+
+#### Mechaniküberschriften und definierte Marker
+
 Die Mechaniküberschriften `Überlastung:`, `Wartung:` und `Reparatur:` sowie
 `Overload:`, `Maintenance:` und `Repair:` stehen fett. Das gilt auch für
 `Surcharge:`, `Maintenance:` und `Réparation:`. Hervorgehoben wird die
@@ -312,6 +339,20 @@ Die Mechaniküberschriften `Überlastung:`, `Wartung:` und `Reparatur:` sowie
 Effektsätzen erhalten dadurch keine Fettschreibung. Die Regelbedeutungen
 führen [Überlastung und Wartung](maintenance-state.md) sowie
 [Belastung und Reparatur](ice-strain.md).
+
+Fest definierte Mechanikmarker werden bei jeder Nennung mit ihrem vollständigen
+Namen fett gesetzt: `Belastungsmarker` / `strain counter` / `marqueur de tension`
+und `Überlastungsmarker` / `overload counter` / `pion Surcharge`. Das gilt auch
+für Plural- und gebeugte Formen sowie für ihre Entfernung im Wirkungstext.
+Die zugehörige Zahl bleibt regulär. Allgemeine Wörter wie „Marker“ oder
+„Counter“, normale Effektsätze und Kartenselbstnamen bleiben unverändert.
+Weitere neue Mechanikmarker erhalten bei ihrer Definition eine ausdrückliche
+Glossar- und Satzzuordnung nach demselben Muster. Fettdruck kennzeichnet den
+Regelbegriff und erzeugt keine zusätzliche Fähigkeit oder Wechselwirkung.
+Die gemeinsame Satzmessung berücksichtigt die Hervorhebung vor dem Umbruch;
+kanonischer Plain Text und Engine-Vertrag erhalten keine Formatzeichen.
+Das gilt auch in gedruckten Klammerhinweisen: Sie bleiben kleiner und kursiv,
+die definierten Markernamen werden darin zusätzlich fett gesetzt und vermessen.
 
 Kartentypen, Subtypen und technische Type-IDs werden nicht direkt aus Rohdaten in Endnutzertext geworfen. Sie laufen durch ein UI-Glossar.
 

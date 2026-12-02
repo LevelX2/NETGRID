@@ -2,7 +2,7 @@
 
 Status: `accepted_current`
 Ursprüngliche Entscheidung: 2026-07-08
-Fortgeschriebener Stand: 2026-10-11
+Fortgeschriebener Stand: 2026-12-02
 Primärer Agent: `release-implementation-agent`
 
 ## Zweck
@@ -45,6 +45,20 @@ Nach Referenzprüfung werden entfernt:
 - historische Designexplorationen und ersetzte Drafts.
 
 Eine Kopie nach `archive/` ist keine Retention-Anforderung.
+
+## Berichte
+
+Die üblichen Paarungs- und Metaserienberichte über 40 Spiele werden weiterhin
+aufbewahrt. Entwicklungs-, Umstellungs-, Implementierungs-, Übergabe- und
+Einzelpartie-Korrekturberichte begründen nach Abschluss keine zusätzliche
+Aufbewahrungspflicht. Lui hat diese Einordnung am 02.12.2026 anhand konkreter
+Berichte bestätigt. Gültige Regeln gehören in die aktuelle Architektur-,
+Entscheidungs- oder Betriebsdokumentation.
+Noch offene Fragen werden vor dem Entfernen als konkrete aktuelle Aufgabe
+oder in ihrer führenden Quelle gesichert; tatsächlich benötigte Nachweise
+bleiben erhalten.
+Unklarer weiterer Bedarf wird anhand des Berichtsinhalts mit Lui geklärt;
+der bloße Status „Bericht“ oder ein alter offener Vermerk reicht nicht aus.
 
 ## `needs-review`
 

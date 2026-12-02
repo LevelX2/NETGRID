@@ -489,6 +489,32 @@ test("Rollenwerte überschreiben Defaults feldweise und geerbte Änderungen ver�
     second.find((role) => role.id === experience.id)?.revision,
     experience.revision,
   );
+  const sourceRepository = path.join(f.repository, "current-source-checkout");
+  f.write(
+    path.join(sourceRepository, "docs/set-design/studio-contract.md"),
+    "AKTUELLER GEMEINSAMER VERTRAG.",
+  );
+  f.write(
+    path.join(sourceRepository, "docs/set-design/knowledge/context.md"),
+    "AKTUELLE RAHMEN- UND REGELVORGABEN.",
+  );
+  const current = loadRoles(f.repository, {
+    codexHome: f.home,
+    sourceRepository,
+  });
+  assert.ok(
+    current.every(
+      (role) =>
+        role.instructions.includes("AKTUELLER GEMEINSAMER VERTRAG.") &&
+        role.instructions.includes("AKTUELLE RAHMEN- UND REGELVORGABEN."),
+    ),
+  );
+  assert.ok(
+    current.every(
+      (role) =>
+        !role.instructions.includes("Gemeinsamer beauftragter Prüfrahmen."),
+    ),
+  );
 });
 
 test("Modell und Effort müssen ausdrücklich gesetzt und gemeinsam im Katalog angeboten sein", () => {
@@ -567,6 +593,8 @@ function agentInput(): AgentInput {
       attempt: 1,
       inputHash: "fixture-input",
       reviewOf: [],
+      roleRevision: "fixture-role",
+      sourceRevision: "fixture-source",
     },
     feedback: null,
     role: "designer-systems",
@@ -790,6 +818,7 @@ test("Drei gepufferte SDK-Quellenstreams lassen den echten 15-Sekunden-Lease rec
       hash: hash("brief"),
       sourcePath: "brief.md",
     },
+    authoringSources: [],
     manifest: [],
     titles: [],
     cards: [],

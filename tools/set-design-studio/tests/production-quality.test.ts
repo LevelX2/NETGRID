@@ -28,6 +28,12 @@ import { workerTimeLimitMs } from "../src/controller.ts";
 import type { AgentInput, WorkerOutput } from "../src/adapter.ts";
 import type { CardProduction } from "../src/production-contract.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
+import {
+  authoringCatalogPath,
+  renderingSourcePaths,
+  type AuthoringCatalog,
+} from "../src/authoring-sources.ts";
+import { layoutCommand } from "../src/production-runtime.ts";
 
 test("Produktionscheckout erhält paketlokale Werkzeuge und externe Abhängigkeiten, Workspace-Code bleibt lokal", (t) => {
   const root = mkdtempSync(
@@ -219,11 +225,19 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
       ],
     }),
   );
+  const catalog: AuthoringCatalog = JSON.parse(
+    readFileSync(
+      new URL("../../../" + authoringCatalogPath, import.meta.url),
+      "utf8",
+    ),
+  );
+  write(authoringCatalogPath, JSON.stringify(catalog));
   for (const file of [
-    "docs/ui-designsets/maintenance-window/frames.mjs",
-    "docs/ui-designsets/maintenance-window/README.md",
-    "docs/ui-designsets/maintenance-window-studio/type-card-previews.md",
-    "scripts/lib/card-rule-symbols.mjs",
+    "tools/set-design-studio/src/authoring-sources.ts",
+    ...renderingSourcePaths(catalog),
+    ...catalog.documents
+      .filter((entry) => entry.group === "layout")
+      .map((entry) => entry.path),
   ])
     write(file, "Vorhandene Layoutquelle\n");
   write(".gitignore", "node_modules/\ndata/local/\n");
@@ -235,6 +249,10 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
   git(source, "commit", "--quiet", "-m", "Fixture");
   const base = git(source, "rev-parse", "HEAD");
   git(source, "worktree", "add", "--quiet", "--detach", workspace);
+  write(
+    "scripts/lib/node-card-frame.mjs",
+    "AKTUELLER PLATINENRAHMEN AUS DEM QUELLCHECKOUT.",
+  );
   mkdirSync(path.join(source, "node_modules"));
   mkdirSync(path.join(source, "tools/set-design-studio/node_modules"), {
     recursive: true,
@@ -282,6 +300,22 @@ test("Angenommene Textrevision bindet CardSpec, vorhandene Illustration und Layo
     recursive: true,
   });
   prepareProduction(input);
+  assert.equal(
+    readFileSync(
+      path.join(workspace, "scripts/lib/node-card-frame.mjs"),
+      "utf8",
+    ),
+    "AKTUELLER PLATINENRAHMEN AUS DEM QUELLCHECKOUT.",
+  );
+  for (const relative of renderingSourcePaths(catalog))
+    assert.equal(
+      readFileSync(path.join(workspace, relative), "utf8"),
+      readFileSync(path.join(source, relative), "utf8"),
+    );
+  assert.equal(
+    layoutCommand(production)[1],
+    path.join(workspace, catalog.rendering.renderer),
+  );
   assert.equal(
     readFileSync(path.join(source, specPath), "utf8"),
     readFileSync(path.join(workspace, specPath), "utf8"),
