@@ -14,13 +14,15 @@ Kartenpool-, Balance- oder Releasefreigabe.
 | Lattice                                 | Gewöhnlicher Decoder mit eigener Kostenkurve, thematisch neutrale Grundfunktion | Vorhandene Break- und Pump-Fähigkeiten mit Kosten 1 beziehungsweise 2, +3 Stärke für die Begegnung.                  |
 | Boreas                                  | Einfache Positionskarte und günstige Grundverteidigung                          | Generischer Bonus für das äußerste ICE, einschließlich davor liegender verdeckter ICE.                               |
 | Liquiditätsfreigabe / Liquidity Release | Neue neutrale 4/2-Funktionsagenda aus der ersten echten Designrunde             | Vorhandener generischer On-Score-Effekt: genau 3 Credits beim Werten, nicht beim Stehlen.                            |
+| Servicepauschale / Service Retainer      | Einfache, einzigartige Runner-Aufbauressource                                  | Vorhandener generischer Start-of-Turn-Lifecycle: Installationspreis 4, zu Beginn jedes eigenen Zuges genau 1 Credit. |
+| Überdruckventil / Pressure Valve        | Endliche Korp-Verteidigung und gezielte Leistungsspitze                         | Ein Credit und Selbsttrash: +2 Stärke für das aktuell begegnende ICE desselben physischen Forts bis zum Begegnungsende. |
 | Nightjar                                | Runner-Anwendung der freiwilligen Leistungsspitze und Wartung                   | Atomarer Wartungskostenwechsel, fähigkeitsgebundener Verzicht auf Stärkevergleich, Reparatur und normaler MU-Erhalt. |
 | Argus                                   | Eigenständige Korp-Reaktion innerhalb desselben Zyklus                          | Alternative Auflösung einer ungebrochenen Subroutine mit Wartung und exakt gebundener Trace-Fortsetzung.             |
 
 Die Auswahl enthält bewusst Grundfunktionen und Träger der neuen Mechanik.
 Ein gemeinsames Motiv verlangt keinen Schlüsselwortzwang für jede Karte.
-Zunächst werden Lattice und Boreas regeltechnisch geschlossen; der
-Wartungszustand folgt an Nightjar und danach an Argus.
+Die vorhandenen Prototypen prüfen unterschiedliche Umsetzungs- und KI-Pfade;
+der noch offene Wartungszustand folgt an Nightjar und danach an Argus.
 
 ## Experimentgrenze
 
@@ -40,6 +42,48 @@ Balanceprüfung erlauben für diese Fassung den Spieltest. Das ist weder eine
 kanonische Designübernahme im Studio noch ein bestandener Spieltest.
 Andere Werte sind erst nach Prüfung des dann aktuellen Bestands zu vergeben.
 Index und Capability-IDs werden durch die vorhandenen Generatoren erzeugt.
+
+624 bindet Überdruckventil an `card:mw-c21`, Revision
+`ce6034f0-e5fe-457a-9d3d-cda5942c7ea0`, Hash
+`870187aabd19bdef1cdec9eb6856fd756c646982622a1e7a6f7d6fbbf541f851`.
+Zwölf native Engineprüfungen belegen insbesondere die Zahlung und den
+Selbsttrash, das richtige physische Fort und ICE, die vollständige Dauer
+trotz entfernter Quelle sowie die Bereinigung bei Begegnungsende und
+Runumleitung. Insgesamt 57 native KI-Prüfungen belegen den aktuellen
+Aktivierungspfad und die echte Folge aus Installation, bezahltem
+Approach-Rez und frisch gebundener bezahlter Aktivierung durch
+`corp.defend_servers`, einschließlich marginalem sichtbarem Break-Denial,
+Gegenfällen und Replay. Die proaktive Bewertung ist auf das aktuelle
+Angebot, unveränderte Board-/Budgetlage und ein gerezztes festes ETR-ICE
+begrenzt. Vollständige Partien bleiben eine eigene Nachweisstufe; daraus
+folgt keine Balancefreigabe.
+
+625 bindet Servicepauschale an `card:mw-r17`, Revision
+`118b1064-9146-4ea5-bcf6-d488e4d1a24b`, Hash
+`64b8e884c49b87c497b00c8670fbce0aa047dd3043b4618ada4e249535225bc2`.
+Die vorhandenen Unique- und Lifecycle-Verträge führen ihre Mechanik ohne
+neue Sonderlogik. Die native KI-Prüfung
+`packages/ai/src/evaluation/decision-checkpoints/maintenance-window-service-retainer.native.test.ts`
+belegt die Installation durch `runner.develop_board_and_hand` nach realer
+Einkommens- und Hardwarevorbereitung, tatsächliche Zahlung, Ertrag erst am
+nächsten eigenen Zugbeginn und deterministisches Replay. Offener
+Zentraldruck und notwendiger Sicherheitsdraw bleiben eigenständige
+vorrangige Gegenfälle. Der Test verwendet die regulären generierten Hints
+und Supportmetadaten; zusätzliche KI-Entscheidungslogik ist nicht nötig.
+Dies ist ein begrenzter Nutzungsnachweis, keine gespielte Partie oder
+Balancefreigabe. Die Karte bleibt ausschließlich im internen Testset.
+
+Der zusätzliche Runner-Adapterversuch ist mit den Paarungen 953 und 954
+abgeschlossen. Zwei Kontroll- und zwei Kandidatenpartien verwenden exakt
+gebundene Decksnapshots; eine Servicepauschale ersetzt ein Rigged
+Investments im sonst gleichen 45-Karten-Runnerdeck. Alle vier Partien enden
+regulär und bestehen Captureprüfung sowie deterministisches Replay ohne
+Illegalität, Laufzeitfehler, Fallback oder Timeout. In beiden
+Kandidatenpartien wurde keine an diese Testkarte gebundene Aktion gewählt.
+Diese Spiele belegen den Runner-Deck- und Nachweisweg, ihre Installation und
+Auszahlung belegen weiterhin nur die gesonderten nativen Prüfungen.
+Der lokale Bericht liegt unter
+`docs/Berichte/Setdesign-Service-Retainer-Runner-2026-11-28/`.
 
 ## Texte und Regelautorität
 

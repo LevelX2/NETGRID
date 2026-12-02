@@ -1,4 +1,8 @@
-import { createTurnPlanCommitment, executionExpectationFromLegalAction } from "../plans/turn-plan-commitment";
+import { fixedSourceRezBranchFixture } from "../test-fixtures/fixed-source-rez-branch.test-support";
+import {
+  createTurnPlanCommitment,
+  executionExpectationFromLegalAction,
+} from "../plans/turn-plan-commitment";
 import {
   buildCanonicalLegalActionInvocation,
   TURN_PLAN_EVALUATION_REGISTRY_VERSION,
@@ -22,6 +26,8 @@ import {
   type EngineRandomizedTurnPlanSelectionRequest,
   type PublicGameEvent,
   type VisibleCard,
+  type VisibleCorpIcePostInstallFortIce,
+  type VisibleCorpIcePostInstallFortRunQuote,
 } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
@@ -62,7 +68,10 @@ import {
   restoreResidentPlanPortfolioMemorySnapshot,
   residentPlanPortfolioSnapshot,
 } from "../plans/resident-plan-portfolio-memory";
-import { instantiatePlanProposal, planInstanceIdForProposal } from "../plans/plan-instance";
+import {
+  instantiatePlanProposal,
+  planInstanceIdForProposal,
+} from "../plans/plan-instance";
 import type { PlanInstance, PlanModuleId } from "../plans/plan-kernel-types";
 import { corpClassicDeflectorDefenseChoiceSignal } from "../corp/defense/defense-choice-signals";
 
@@ -479,13 +488,10 @@ describe("authoritative plan-first live runtime", () => {
         payload: { cardId: "memory", effectKind: "install_card" },
       },
     );
-    const draw = legalAction(
-      "r8",
-      "runner",
-      "draw_card",
-      "Draw",
-      { credits: 0, clicks: 1 },
-    );
+    const draw = legalAction("r8", "runner", "draw_card", "Draw", {
+      credits: 0,
+      clicks: 1,
+    });
     const deferredInstall = legalAction(
       "rc.snowball.runner_program_trash_before_install",
       "runner",
@@ -701,8 +707,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "abilities_activated_runner_main_move_top_trash_to_grip",
-          cardImplementationAbilityId:
-            450,
+          cardImplementationAbilityId: 450,
           cardImplementationEffectKind: "move_top_trash_to_grip",
           targetCardId: "jackhammer",
           targetCardDefinitionId: 248,
@@ -1064,13 +1069,10 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 0, clicks: 1 },
       { payload: { serverId: "hq" } },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const end = legalAction(
       "r9",
       "runner",
@@ -1101,7 +1103,9 @@ describe("authoritative plan-first live runtime", () => {
         [
           withEffectiveRunQuote(
             visibleCard("terminal-ap-ice", "corp", "ice", {
-              definitionId: syntheticCardDefinitionId("onr_v1_235_wall-of-static"),
+              definitionId: syntheticCardDefinitionId(
+                "onr_v1_235_wall-of-static",
+              ),
               title: "Wall of Static",
               rezzed: true,
               rezCost: 2,
@@ -1114,7 +1118,9 @@ describe("authoritative plan-first live runtime", () => {
                 {
                   id: "terminal-ap-ice-end-the-run",
                   type: "end_the_run",
-                  sourceDefinitionId: syntheticCardDefinitionId("onr_v1_235_wall-of-static"),
+                  sourceDefinitionId: syntheticCardDefinitionId(
+                    "onr_v1_235_wall-of-static",
+                  ),
                   sourceTitle: "Wall of Static",
                 },
               ],
@@ -1172,13 +1178,10 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 0, clicks: 1 },
       { payload: { serverId: "hq" } },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const end = legalAction(
       "r9",
       "runner",
@@ -1207,7 +1210,9 @@ describe("authoritative plan-first live runtime", () => {
         [
           withEffectiveRunQuote(
             visibleCard("trash-target", "corp", "ice", {
-              definitionId: syntheticCardDefinitionId("onr_v1_235_wall-of-static"),
+              definitionId: syntheticCardDefinitionId(
+                "onr_v1_235_wall-of-static",
+              ),
               title: "Wall of Static",
               rezzed: true,
               rezCost: 2,
@@ -1220,7 +1225,9 @@ describe("authoritative plan-first live runtime", () => {
                 {
                   id: "trash-target-end-the-run",
                   type: "end_the_run",
-                  sourceDefinitionId: syntheticCardDefinitionId("onr_v1_235_wall-of-static"),
+                  sourceDefinitionId: syntheticCardDefinitionId(
+                    "onr_v1_235_wall-of-static",
+                  ),
                   sourceTitle: "Wall of Static",
                 },
               ],
@@ -1436,8 +1443,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "abilities_on_play_gain_runner_event_agenda_point",
-          cardImplementationAbilityId:
-            379,
+          cardImplementationAbilityId: 379,
         },
       },
     );
@@ -1465,8 +1471,14 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.secure_terminal_win",
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.secure_terminal_win"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.secure_terminal_win"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.secure_terminal_win",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.secure_terminal_win",
+          ),
         },
       },
     });
@@ -1494,8 +1506,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "abilities_on_play_gain_runner_event_agenda_point",
-          cardImplementationAbilityId:
-            379,
+          cardImplementationAbilityId: 379,
         },
       },
     );
@@ -2356,13 +2367,10 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_first_root:pa90fufw9vc5bkshp96ztlryxl",
-      ]),
+      expect.arrayContaining(["plan_first_root:pa90fufw9vc5bkshp96ztlryxl"]),
     );
     const campaign = residentPlanPortfolioSnapshot(input)?.instances.find(
-      (instance) =>
-        instance.instanceId === "pa90fufw9vc5bkshp96ztlryxl",
+      (instance) => instance.instanceId === "pa90fufw9vc5bkshp96ztlryxl",
     );
     expect(campaign).toMatchObject({
       moduleId: "runner.pressure_central",
@@ -2516,8 +2524,7 @@ describe("authoritative plan-first live runtime", () => {
     });
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
       rootForegroundInstanceId: "pa90fufw9vc5bkshp96ztlryxl",
-      executorInstanceId:
-        "p4hgig9inzb7tp4daxv63lizqe",
+      executorInstanceId: "p4hgig9inzb7tp4daxv63lizqe",
     });
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
@@ -2906,9 +2913,7 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(decision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_first_root:pa90fufw9vc5bkshp96ztlryxl",
-      ]),
+      expect.arrayContaining(["plan_first_root:pa90fufw9vc5bkshp96ztlryxl"]),
     );
   });
 
@@ -3705,8 +3710,7 @@ describe("authoritative plan-first live runtime", () => {
       observerSide: "runner",
       stateVersion: input.playerView.stateVersion,
     });
-    const staleInstallActionId =
-      "rc.rd-protocol-files.rd-protocol-files";
+    const staleInstallActionId = "rc.rd-protocol-files.rd-protocol-files";
 
     const dispositions = runnerActionDispositions(
       input,
@@ -4111,7 +4115,10 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 0, clicks: 1 },
       {
         source: sourceCardId,
-        payload: { cardId: sourceCardId, sourceDefinitionId: syntheticCardDefinitionId("test-program") },
+        payload: {
+          cardId: sourceCardId,
+          sourceDefinitionId: syntheticCardDefinitionId("test-program"),
+        },
       },
     );
     const selfDamageVariant = legalAction(
@@ -5091,7 +5098,12 @@ describe("authoritative plan-first live runtime", () => {
       "Resolve current ICE",
       { credits: 0, clicks: 0 },
       {
-        payload: {encounterContinue: true, encounterWillEndRun: true, unbrokenSubroutineCount: 1}, encounterSubroutineIds: ["outer-code-gate-fixture-subroutine"],
+        payload: {
+          encounterContinue: true,
+          encounterWillEndRun: true,
+          unbrokenSubroutineCount: 1,
+        },
+        encounterSubroutineIds: ["outer-code-gate-fixture-subroutine"],
       },
     );
     const input = aiInput("runner", [resolveCurrentIce, breakCurrentEtr]);
@@ -5174,8 +5186,7 @@ describe("authoritative plan-first live runtime", () => {
       cardId: "blink-installed",
       cardImplementationCapabilityBindingKind: "card_spec_capability_key",
       cardImplementationAbilityKey: "icebreaker_abilities_break_subroutine",
-      cardImplementationAbilityId:
-        286,
+      cardImplementationAbilityId: 286,
     };
     const resolveIce = legalAction(
       "resolve-advanced-remote-etr",
@@ -5207,8 +5218,8 @@ describe("authoritative plan-first live runtime", () => {
       strength: 4,
       subtypes: ["code_gate"],
     });
-    resolveIce.encounterSubroutineIds = encounteredIce
-      .effectiveRunQuote!.subroutines.map((s) => s.id);
+    resolveIce.encounterSubroutineIds =
+      encounteredIce.effectiveRunQuote!.subroutines.map((s) => s.id);
     input.playerView.run = {
       runId: 104,
       attackedServerId: "r1",
@@ -5242,8 +5253,7 @@ describe("authoritative plan-first live runtime", () => {
         encounteredIce.effectiveRunQuote?.subroutines ?? [],
       buildRandomBreakOrDamageRiskAssessment,
       isImmediateSafetyThreatSubroutine,
-      isRemoteServerTarget: (serverId) =>
-        isRemoteServerId(serverId) ?? false,
+      isRemoteServerTarget: (serverId) => isRemoteServerId(serverId) ?? false,
       visibleRootIsKnownAgenda: (card) => card.known && card.type === "agenda",
     }).randomBreakOrDamageRiskAssessmentForEncounterBreak;
     const decision = liveContext({
@@ -5635,7 +5645,12 @@ describe("authoritative plan-first live runtime", () => {
       "Resolve Entrapment",
       { credits: 0, clicks: 0 },
       {
-        payload: {encounterContinue: true, encounterWillEndRun: false, unbrokenSubroutineCount: 1}, encounterSubroutineIds: ["paid-deflect"],
+        payload: {
+          encounterContinue: true,
+          encounterWillEndRun: false,
+          unbrokenSubroutineCount: 1,
+        },
+        encounterSubroutineIds: ["paid-deflect"],
       },
     );
     const input = aiInput("runner", [pump, breakDeflector, continueRun]);
@@ -5697,7 +5712,10 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.convert_run_window"),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.convert_run_window",
+          ),
           route: { actionId: continueRun.actionId },
         },
       },
@@ -5728,7 +5746,12 @@ describe("authoritative plan-first live runtime", () => {
       "Subroutinen auslösen",
       { credits: 0, clicks: 0 },
       {
-        payload: {encounterContinue: true, encounterWillEndRun: false, unbrokenSubroutineCount: 1}, encounterSubroutineIds: ["brain-drain-random-damage"],
+        payload: {
+          encounterContinue: true,
+          encounterWillEndRun: false,
+          unbrokenSubroutineCount: 1,
+        },
+        encounterSubroutineIds: ["brain-drain-random-damage"],
       },
     );
     const input = aiInput("runner", [pump, continueRun]);
@@ -5797,7 +5820,10 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.convert_run_window"),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.convert_run_window",
+          ),
           route: { actionId: pump.actionId },
         },
       },
@@ -5820,8 +5846,19 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 3, clicks: 0 },
       {
         source: "pile-driver",
-        payload: {breakerId: "pile-driver", iceId: "fire-wall", subroutineIndex: 0, breakSubroutineCount: 1, multiBreakSubroutines: true, breakSubroutineBaseCost: 3, cardId: "pile-driver", cardImplementationCapabilityBindingKind: "card_spec_capability_key", cardImplementationAbilityKey: "icebreaker_abilities_break_subroutine", cardImplementationAbilityId:
-            338}, subroutineIndexes: [0],
+        payload: {
+          breakerId: "pile-driver",
+          iceId: "fire-wall",
+          subroutineIndex: 0,
+          breakSubroutineCount: 1,
+          multiBreakSubroutines: true,
+          breakSubroutineBaseCost: 3,
+          cardId: "pile-driver",
+          cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+          cardImplementationAbilityKey: "icebreaker_abilities_break_subroutine",
+          cardImplementationAbilityId: 338,
+        },
+        subroutineIndexes: [0],
       },
     );
     const continueRun = legalAction(
@@ -5831,7 +5868,12 @@ describe("authoritative plan-first live runtime", () => {
       "Subroutinen auslösen",
       { credits: 0, clicks: 0 },
       {
-        payload: {encounterContinue: true, encounterWillEndRun: true, unbrokenSubroutineCount: 1}, encounterSubroutineIds: ["0"],
+        payload: {
+          encounterContinue: true,
+          encounterWillEndRun: true,
+          unbrokenSubroutineCount: 1,
+        },
+        encounterSubroutineIds: ["0"],
       },
     );
     const input = aiInput("runner", [breakWall, continueRun]);
@@ -6036,8 +6078,14 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(next)?.instances, "runner.convert_run_window"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(next)?.instances, "runner.convert_run_window"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(next)?.instances,
+            "runner.convert_run_window",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(next)?.instances,
+            "runner.convert_run_window",
+          ),
         },
       },
     });
@@ -6107,9 +6155,18 @@ describe("authoritative plan-first live runtime", () => {
         { credits: 0, clicks: 0 },
         {
           source: "blink",
-          payload: {breakerId: "blink", iceId: "vacuum-link", subroutineIndex: 0, breakSubroutineCount: 1, cardId: "blink", cardImplementationCapabilityBindingKind: "card_spec_capability_key", cardImplementationAbilityKey:
-              "icebreaker_abilities_break_subroutine", cardImplementationAbilityId:
-              286}, subroutineIndexes: [0],
+          payload: {
+            breakerId: "blink",
+            iceId: "vacuum-link",
+            subroutineIndex: 0,
+            breakSubroutineCount: 1,
+            cardId: "blink",
+            cardImplementationCapabilityBindingKind: "card_spec_capability_key",
+            cardImplementationAbilityKey:
+              "icebreaker_abilities_break_subroutine",
+            cardImplementationAbilityId: 286,
+          },
+          subroutineIndexes: [0],
         },
       );
       const continueVacuumLink = legalAction(
@@ -6120,7 +6177,13 @@ describe("authoritative plan-first live runtime", () => {
         { credits: 0, clicks: 0 },
         {
           source: "game_rule",
-          payload: {encounterContinue: true, encounterWillEndRun: false, sourceDefinitionId: 487, unbrokenSubroutineCount: 1}, encounterSubroutineIds: ["0"],
+          payload: {
+            encounterContinue: true,
+            encounterWillEndRun: false,
+            sourceDefinitionId: 487,
+            unbrokenSubroutineCount: 1,
+          },
+          encounterSubroutineIds: ["0"],
         },
       );
       for (const action of [breakVacuumLink, continueVacuumLink]) {
@@ -6265,15 +6328,21 @@ describe("authoritative plan-first live runtime", () => {
         const lease = runOwner!.turnPlanExecutionLease!;
         const currentPhase = commitment.phases[commitment.cursor.phaseIndex]!;
         const currentNode = currentPhase.nodes[commitment.cursor.nodeIndex]!;
-        const phaseId = bindingMode === "wrong_phase" ? "unrelated-phase" : lease.phaseId;
-        const nodeId = bindingMode === "wrong_node" ? "unrelated-node" : lease.nodeId;
+        const phaseId =
+          bindingMode === "wrong_phase" ? "unrelated-phase" : lease.phaseId;
+        const nodeId =
+          bindingMode === "wrong_node" ? "unrelated-node" : lease.nodeId;
         commitment.sequenceRootPlanInstanceId = executorInstanceId!;
         commitment.cursor = { phaseIndex: 0, nodeIndex: 0 };
         commitment.phases = [
           {
             ...structuredClone(currentPhase),
             phaseId,
-            root: { ...currentPhase.root, planInstanceId: executorInstanceId!, moduleId: "runner.convert_run_window" },
+            root: {
+              ...currentPhase.root,
+              planInstanceId: executorInstanceId!,
+              moduleId: "runner.convert_run_window",
+            },
             nodes: [
               {
                 ...structuredClone(currentNode),
@@ -6418,8 +6487,7 @@ describe("authoritative plan-first live runtime", () => {
         rememberResidentPlanPortfolio(forcedContinueInput, delayedPortfolio);
         choiceInput.playerView.stateVersion = 6;
         choiceInput.playerView.pendingChoice!.stateVersion = 6;
-        const delayedChoiceId =
-          "card_implementation.vacuum_link_rewind:108:6";
+        const delayedChoiceId = "card_implementation.vacuum_link_rewind:108:6";
         choiceInput.playerView.pendingChoice!.choiceId = delayedChoiceId;
         resolveChoice.expiresAtStateVersion = 6;
         resolveChoice.choiceRequirements![0]!.choiceId = delayedChoiceId;
@@ -6432,7 +6500,7 @@ describe("authoritative plan-first live runtime", () => {
           [5, "runner", "continue_run"],
         ] as const) {
           choiceInput.eventTail.push({
-            eventId: (index + 1) + 1,
+            eventId: index + 1 + 1,
             type: actionType,
             stateVersionBefore: index,
             stateVersionAfter: index + 1,
@@ -6525,8 +6593,7 @@ describe("authoritative plan-first live runtime", () => {
           cardId: "scored-remap",
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey: "spend_remap_counter_end_run",
-          cardImplementationAbilityId:
-            4,
+          cardImplementationAbilityId: 4,
           cardImplementationAbilityTiming: "corp_during_run",
           cardImplementationEffectKind: "end_run",
           cardImplementationSourceCounterType: "remap",
@@ -6599,10 +6666,8 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "corp.defend_servers",
         planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
+          rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+          leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
           route: { actionId: endRun.actionId },
           turnPlanning: {
             coverage: { status: "pass", coveragePercent: 100 },
@@ -6629,8 +6694,7 @@ describe("authoritative plan-first live runtime", () => {
           cardId: "credit-subversion-installed",
           serverId: "hq",
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            257,
+          cardImplementationAbilityId: 257,
           cardImplementationAbilityKey:
             "hq_success_reveal_trash_source_corp_lose_three",
           cardImplementationPrimitiveKind:
@@ -6678,8 +6742,14 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.convert_run_window"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.convert_run_window"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.convert_run_window",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.convert_run_window",
+          ),
           route: { actionId: creditSubversion.actionId },
           turnPlanning: {
             coverage: { status: "pass", coveragePercent: 100 },
@@ -6704,8 +6774,7 @@ describe("authoritative plan-first live runtime", () => {
           sourceDefinitionId: 194,
           serverId: "hq",
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            257,
+          cardImplementationAbilityId: 257,
           cardImplementationAbilityKey:
             "hq_success_reveal_trash_source_corp_lose_three",
           cardImplementationPrimitiveKind:
@@ -7353,7 +7422,11 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.credit_bank",
       fallbackUsed: false,
       decisionDebug: {
-        planId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.credit_bank", "broker-card"),
+        planId: planReferenceMatching(
+          residentPlanPortfolioSnapshot(input)?.instances,
+          "runner.credit_bank",
+          "broker-card",
+        ),
         planKind: "runner.credit_bank",
         planFirstDecision: {
           route: {
@@ -7670,8 +7743,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "abilities_activated_runner_main_take_hosted_credits",
-          cardImplementationAbilityId:
-            465,
+          cardImplementationAbilityId: 465,
           cardImplementationTakesHostedCredits: true,
           cardImplementationHostedCreditCashOutMaxUses: 6,
           hostedCreditTakeAmount: 2,
@@ -7836,10 +7908,18 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.runner.credit_bank",
       fallbackUsed: false,
       decisionDebug: {
-        planId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.credit_bank", "broker-2"),
+        planId: planReferenceMatching(
+          residentPlanPortfolioSnapshot(input)?.instances,
+          "runner.credit_bank",
+          "broker-2",
+        ),
         planKind: "runner.credit_bank",
         planFirstDecision: {
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.credit_bank", "broker-2"),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.credit_bank",
+            "broker-2",
+          ),
           route: {
             actionId: secondBuild.actionId,
           },
@@ -7984,12 +8064,21 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: {
         planKind: "runner.credit_bank",
-        planId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.credit_bank"),
+        planId: planReferenceMatching(
+          residentPlanPortfolioSnapshot(input)?.instances,
+          "runner.credit_bank",
+        ),
         planFirstDecision: {
           schemaVersion: "ai-plan-first-decision-debug-v1",
           selectionAuthority: "turn_plan_commitment",
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.credit_bank"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.credit_bank"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.credit_bank",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.credit_bank",
+          ),
           selectedPlan: {
             moduleId: "runner.credit_bank",
             executionState: "executor",
@@ -8814,16 +8903,8 @@ describe("authoritative plan-first live runtime", () => {
   it.each([false, true])(
     "preserves HQ-overflow receipt ownership across unrelated hand progress after own conversion %s",
     (previouslySelected) => {
-      const installA = pacificaOverflowInstall(
-        "a-install",
-        "pacifica-a",
-        "r1",
-      );
-      const installB = pacificaOverflowInstall(
-        "b-install",
-        "pacifica-b",
-        "r1",
-      );
+      const installA = pacificaOverflowInstall("a-install", "pacifica-a", "r1");
+      const installB = pacificaOverflowInstall("b-install", "pacifica-b", "r1");
       const input = aiInput("corp", [installA, installB]);
       input.playerView.own.clicks = 3;
       input.playerView.own.credits = 10;
@@ -9166,8 +9247,16 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.hand_and_agenda_management", "hq-overflow"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.hand_and_agenda_management", "hq-overflow"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.hand_and_agenda_management",
+            "hq-overflow",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.hand_and_agenda_management",
+            "hq-overflow",
+          ),
           dispositions: expect.arrayContaining([
             expect.objectContaining({
               actionId: installReserved.actionId,
@@ -9287,8 +9376,16 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.economy", "economy-campaign"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.economy", "economy-campaign"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.economy",
+            "economy-campaign",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.economy",
+            "economy-campaign",
+          ),
           dispositions: expect.arrayContaining([
             expect.objectContaining({
               actionId: installReserved.actionId,
@@ -10598,8 +10695,14 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "corp.score_agenda",
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.score_agenda"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.score_agenda"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.score_agenda",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.score_agenda",
+          ),
           route: { actionId: installAgenda.actionId },
         },
       },
@@ -10673,10 +10776,7 @@ describe("authoritative plan-first live runtime", () => {
         "corp",
         "operation",
         {
-          definitionId:
-            index === 0
-              ? 507
-              : 496,
+          definitionId: index === 0 ? 507 : 496,
         },
       ),
     );
@@ -10732,10 +10832,7 @@ describe("authoritative plan-first live runtime", () => {
         "corp",
         "operation",
         {
-          definitionId:
-            index === 0
-              ? 507
-              : 496,
+          definitionId: index === 0 ? 507 : 496,
         },
       ),
     );
@@ -11399,11 +11496,18 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.score_agenda", ":r1"),
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.score_agenda",
+            ":r1",
+          ),
+          leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
           selectedStep: {
-            parentInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.score_agenda", ":r1"),
+            parentInstanceId: planReferenceMatching(
+              residentPlanPortfolioSnapshot(input)?.instances,
+              "corp.score_agenda",
+              ":r1",
+            ),
           },
         },
       },
@@ -11986,7 +12090,7 @@ describe("authoritative plan-first live runtime", () => {
       "plan_assessment_evidence:corp_defense_exact_route_funding_required:r1:install-data-wall-remote-1",
     );
     expect(portfolio).toContain(
-      "\"parentInstanceId\":\"penw02zfrkklof54c2nuye5att\"",
+      '"parentInstanceId":"penw02zfrkklof54c2nuye5att"',
     );
     expect(portfolio).toContain(
       '"parentNeedId":"install:r1:install-data-wall-remote-1"',
@@ -13563,10 +13667,8 @@ describe("authoritative plan-first live runtime", () => {
 
     resetResidentPlanPortfolioMemory();
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
-    const scoreRoot =
-      "p4xwxf2i2w3l1k9ezoonaaazsi";
-    const scoreSupport =
-      "p522ng60bcoxe6499s52xwqnqh";
+    const scoreRoot = "p4xwxf2i2w3l1k9ezoonaaazsi";
+    const scoreSupport = "p522ng60bcoxe6499s52xwqnqh";
     expect(decision).toMatchObject({
       actionId: credit.actionId,
       reasonCode: "plan_first.corp.economy",
@@ -14092,10 +14194,8 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          rootPlanInstanceId:
-            "penw02zfrkklof54c2nuye5att",
-          leafExecutorInstanceId:
-            "penw02zfrkklof54c2nuye5att",
+          rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
+          leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
         },
       },
     });
@@ -14477,8 +14577,14 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "corp.score_agenda",
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.score_agenda"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "corp.score_agenda"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.score_agenda",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "corp.score_agenda",
+          ),
           route: { actionId: installAgenda.actionId },
         },
       },
@@ -14730,7 +14836,10 @@ describe("authoritative plan-first live runtime", () => {
       server("archives"),
       server("r1"),
     ];
-    input.playerView.corpMandatoryBaseDrawQuote = { baseCount: 2, virusDrawCount: 1 };
+    input.playerView.corpMandatoryBaseDrawQuote = {
+      baseCount: 2,
+      virusDrawCount: 1,
+    };
     input.playerView.publicEvents.push({
       eventId: 2,
       type: "mandatory_draw",
@@ -15110,7 +15219,7 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
     expect(protectedPortfolio).toContain(
-      "\"instanceId\":\"p4xwxf2i2w3l1k9ezoonaaazsi\"",
+      '"instanceId":"p4xwxf2i2w3l1k9ezoonaaazsi"',
     );
     expect(protectedPortfolio).toContain(
       '"runnerAccessSuccessProbability":{"numerator":1,"denominator":4}',
@@ -15613,7 +15722,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(portfolio).toContain('"effect":"satisfied"');
     expect(portfolio).not.toContain('"effect":"progress"');
     expect(portfolio).toContain(
-      "\"parentInstanceId\":\"pbdq9qo2j7h919e58ns3d9h9nh\"",
+      '"parentInstanceId":"pbdq9qo2j7h919e58ns3d9h9nh"',
     );
     expect((defenseDecision.evidence ?? []).join("\n")).not.toContain(
       "new_remote",
@@ -15645,10 +15754,10 @@ describe("authoritative plan-first live runtime", () => {
       residentPlanPortfolioSnapshot(blockedPreparedInput),
     );
     expect(siblingPortfolio).toContain(
-      "\"parentInstanceId\":\"p2btcios09wllgc3khmfqcqa7d\"",
+      '"parentInstanceId":"p2btcios09wllgc3khmfqcqa7d"',
     );
     expect(siblingPortfolio).not.toContain(
-      "\"parentInstanceId\":\"pbdq9qo2j7h919e58ns3d9h9nh\",\"effect\":\"progress\"",
+      '"parentInstanceId":"pbdq9qo2j7h919e58ns3d9h9nh","effect":"progress"',
     );
 
     const compromisedPreparedInput = structuredClone(input);
@@ -15729,7 +15838,7 @@ describe("authoritative plan-first live runtime", () => {
       residentPlanPortfolioSnapshot(fundPreparedInput),
     );
     expect(fundedPreparedPortfolio).toContain(
-      "\"parentInstanceId\":\"pbdq9qo2j7h919e58ns3d9h9nh\"",
+      '"parentInstanceId":"pbdq9qo2j7h919e58ns3d9h9nh"',
     );
     expect(fundedPreparedPortfolio).not.toContain("new_remote");
 
@@ -16079,8 +16188,7 @@ describe("authoritative plan-first live runtime", () => {
     resetResidentPlanPortfolioMemory();
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
     const portfolio = JSON.stringify(residentPlanPortfolioSnapshot(input));
-    const scoreParentInstanceId =
-      "pbb8gimv7lxd474ustqmx6wrzo";
+    const scoreParentInstanceId = "pbb8gimv7lxd474ustqmx6wrzo";
     const terminalProject = residentPlanPortfolioSnapshot(
       input,
     )!.instances.find(
@@ -16508,8 +16616,7 @@ describe("authoritative plan-first live runtime", () => {
     input.playerView.legalActions = input.legalActions;
 
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
-    const parentInstanceId =
-      "pe7a0bgouywh4y2yzngesz9af3";
+    const parentInstanceId = "pe7a0bgouywh4y2yzngesz9af3";
     const parentNeedId = "score-setup:agenda:agenda:r1:chicago";
 
     expect(decision).toMatchObject({
@@ -16638,13 +16745,10 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 0, clicks: 0 },
       { source: "game_rule" },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("runner", [credit, end]);
     input.playerView.own.clicks = 4;
     input.playerView.own.credits = 4;
@@ -16679,8 +16783,7 @@ describe("authoritative plan-first live runtime", () => {
           cardId: "loan-1",
           sourceDefinitionId: 380,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            454,
+          cardImplementationAbilityId: 454,
           cardImplementationAbilityKey: "trash_at_end_of_turn",
           cardImplementationLifecycleAction: "end_of_runner_turn",
           cardImplementationLifecycleLeavePlayPaymentAmount: 10,
@@ -16723,8 +16826,7 @@ describe("authoritative plan-first live runtime", () => {
           cardId: "loan-1",
           sourceDefinitionId: 380,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            454,
+          cardImplementationAbilityId: 454,
           cardImplementationAbilityKey: "trash_at_end_of_turn",
           cardImplementationLifecycleAction: "end_of_runner_turn",
           cardImplementationLifecycleLeavePlayPaymentAmount: 10,
@@ -16732,13 +16834,10 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const standardEnd = legalAction(
       "r9",
       "runner",
@@ -16771,8 +16870,7 @@ describe("authoritative plan-first live runtime", () => {
             parentNeedId: "resource-lifecycle-support:loan-1",
           },
           selectedPlan: {
-            parentInstanceId:
-              "pepsyg36y5sum0h62cw7oot5u5",
+            parentInstanceId: "pepsyg36y5sum0h62cw7oot5u5",
             parentNeedId: "resource-lifecycle-support:loan-1",
           },
           route: { actionId: credit.actionId },
@@ -16785,20 +16883,16 @@ describe("authoritative plan-first live runtime", () => {
     );
     expect(decision.evidence).toContain("plan_priority_class:P5");
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-      rootForegroundInstanceId:
-        "pepsyg36y5sum0h62cw7oot5u5",
-      executorInstanceId:
-        "p7vfjrggeonfh8zjd7ujz7lfxa",
+      rootForegroundInstanceId: "pepsyg36y5sum0h62cw7oot5u5",
+      executorInstanceId: "p7vfjrggeonfh8zjd7ujz7lfxa",
       instances: expect.arrayContaining([
         expect.objectContaining({
-          instanceId:
-            "pepsyg36y5sum0h62cw7oot5u5",
+          instanceId: "pepsyg36y5sum0h62cw7oot5u5",
           openNeedIds: ["resource-lifecycle-support:loan-1"],
         }),
         expect.objectContaining({
           instanceId: "p7vfjrggeonfh8zjd7ujz7lfxa",
-          parentInstanceId:
-            "pepsyg36y5sum0h62cw7oot5u5",
+          parentInstanceId: "pepsyg36y5sum0h62cw7oot5u5",
           parentNeedId: "resource-lifecycle-support:loan-1",
         }),
       ]),
@@ -16823,13 +16917,10 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const standardEnd = legalAction(
       "r9",
       "runner",
@@ -16876,13 +16967,10 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const standardEnd = legalAction(
       "r9",
       "runner",
@@ -16936,8 +17024,7 @@ describe("authoritative plan-first live runtime", () => {
           cardId: "loan-1",
           sourceDefinitionId: 380,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            454,
+          cardImplementationAbilityId: 454,
           cardImplementationAbilityKey: "trash_at_end_of_turn",
           cardImplementationLifecycleAction: "end_of_runner_turn",
           cardImplementationLifecycleLeavePlayPaymentAmount: 10,
@@ -16977,20 +17064,19 @@ describe("authoritative plan-first live runtime", () => {
           sourceDefinitionId: 48,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey: "trash_source_action",
-          cardImplementationAbilityId:
-            canonicalCapabilityId(48, capabilityKey("trash_source_action")),
+          cardImplementationAbilityId: canonicalCapabilityId(
+            48,
+            capabilityKey("trash_source_action"),
+          ),
           cardImplementationAbilityTiming: "runner_main",
           cardImplementationTrashesSource: true,
         },
       },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const standardEnd = legalAction(
       "r9",
       "runner",
@@ -17041,8 +17127,7 @@ describe("authoritative plan-first live runtime", () => {
           sourceDefinitionId: 48,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey: "trash_source_action",
-          cardImplementationAbilityId:
-            63,
+          cardImplementationAbilityId: 63,
           cardImplementationAbilityTiming: "runner_main",
           cardImplementationTrashesSource: true,
         },
@@ -17098,8 +17183,7 @@ describe("authoritative plan-first live runtime", () => {
           cardId: "loan-1",
           sourceDefinitionId: 380,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            454,
+          cardImplementationAbilityId: 454,
           cardImplementationAbilityKey: "trash_at_end_of_turn",
           cardImplementationLifecycleAction: "end_of_runner_turn",
           cardImplementationLifecycleLeavePlayPaymentAmount: 10,
@@ -17107,13 +17191,10 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const standardEnd = legalAction(
       "r9",
       "runner",
@@ -17164,8 +17245,7 @@ describe("authoritative plan-first live runtime", () => {
           cardId: "loan-1",
           sourceDefinitionId: 380,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            454,
+          cardImplementationAbilityId: 454,
           cardImplementationAbilityKey: "trash_at_end_of_turn",
           cardImplementationLifecycleAction: "end_of_runner_turn",
           cardImplementationLifecycleLeavePlayPaymentAmount: 10,
@@ -17185,8 +17265,7 @@ describe("authoritative plan-first live runtime", () => {
           cardId: "loan-2",
           sourceDefinitionId: 380,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            454,
+          cardImplementationAbilityId: 454,
           cardImplementationAbilityKey: "trash_at_end_of_turn",
           cardImplementationLifecycleAction: "end_of_runner_turn",
           cardImplementationLifecycleLeavePlayPaymentAmount: 10,
@@ -17504,7 +17583,7 @@ describe("authoritative plan-first live runtime", () => {
     );
     input.playerView.opponent.deckCount = 20;
     input.eventTail = Array.from({ length: 4 }, (_, index) => ({
-      eventId: (index + 1) + 1,
+      eventId: index + 1 + 1,
       type: "gain_credit",
       stateVersionBefore: index,
       stateVersionAfter: index + 1,
@@ -17536,7 +17615,7 @@ describe("authoritative plan-first live runtime", () => {
     input.playerView.own.clicks = 3;
     input.playerView.own.stackOrRdCount = 29;
     input.eventTail.push({
-      eventId: (input.playerView.stateVersion) + 1,
+      eventId: input.playerView.stateVersion + 1,
       type: "draw_card",
       stateVersionBefore: input.playerView.stateVersion - 1,
       stateVersionAfter: input.playerView.stateVersion,
@@ -17558,7 +17637,7 @@ describe("authoritative plan-first live runtime", () => {
 
     for (let index = 0; index < 3; index += 1) {
       input.eventTail.push({
-        eventId: (input.playerView.stateVersion + index + 1) + 1,
+        eventId: input.playerView.stateVersion + index + 1 + 1,
         type: "gain_credit",
         stateVersionBefore: input.playerView.stateVersion + index,
         stateVersionAfter: input.playerView.stateVersion + index + 1,
@@ -17623,7 +17702,7 @@ describe("authoritative plan-first live runtime", () => {
     input.playerView.opponent.deckCount = 20;
     input.eventTail = [
       ...Array.from({ length: 3 }, (_, index) => ({
-        eventId: (index + 1) + 1,
+        eventId: index + 1 + 1,
         type: "gain_credit",
         stateVersionBefore: index,
         stateVersionAfter: index + 1,
@@ -18817,13 +18896,10 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     );
-    const draw = legalAction(
-      "r8",
-      "runner",
-      "draw_card",
-      "Draw card",
-      { credits: 0, clicks: 1 },
-    );
+    const draw = legalAction("r8", "runner", "draw_card", "Draw card", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("runner", [runRemote, draw]);
     const unsafeRoute = {
       ...safeRuntimeRunTarget(runRemote.actionId, "r3"),
@@ -19876,10 +19952,8 @@ describe("authoritative plan-first live runtime", () => {
         expect(decision.evidence).toContain(fundingEvidence);
         expect(decision.evidence).toContain("plan_priority_class:P2");
         expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-          rootForegroundInstanceId:
-            "p1p4xezjcxov79rno40lq3f7rv",
-          executorInstanceId:
-            "p8dvcw6jj6cbaz1qxlt9ksvoh5",
+          rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
+          executorInstanceId: "p8dvcw6jj6cbaz1qxlt9ksvoh5",
           instances: expect.arrayContaining([
             expect.objectContaining({
               instanceId: "p1p4xezjcxov79rno40lq3f7rv",
@@ -20133,13 +20207,10 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 0, clicks: 0 },
       { source: "game_rule" },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("runner", [end, credit]);
     input.playerView.own.clicks = 1;
     input.playerView.own.credits = 13;
@@ -20348,7 +20419,9 @@ describe("authoritative plan-first live runtime", () => {
         source: "composite-card",
         payload: {
           cardId: "composite-card",
-          sourceDefinitionId: syntheticCardDefinitionId("test_composite_liquid_development"),
+          sourceDefinitionId: syntheticCardDefinitionId(
+            "test_composite_liquid_development",
+          ),
           gainCreditsAmount: 1,
           drawCardsAmount: 1,
         },
@@ -20359,7 +20432,9 @@ describe("authoritative plan-first live runtime", () => {
     input.playerView.own.clicks = 3;
     input.playerView.own.gripOrHq = [
       visibleCard("composite-card", "runner", "event", {
-        definitionId: syntheticCardDefinitionId("test_composite_liquid_development"),
+        definitionId: syntheticCardDefinitionId(
+          "test_composite_liquid_development",
+        ),
       }),
     ];
 
@@ -20367,7 +20442,9 @@ describe("authoritative plan-first live runtime", () => {
       evaluateRunnerHandDevelopment: () => [
         handEvaluation({
           cardInstanceId: "composite-card",
-          definitionId: syntheticCardDefinitionId("test_composite_liquid_development"),
+          definitionId: syntheticCardDefinitionId(
+            "test_composite_liquid_development",
+          ),
           legalActionId: composite.actionId,
           priority: 200,
           developmentRole: "run_event",
@@ -20413,10 +20490,8 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     );
-    const planInstanceId =
-      "p586l5wo9x2ct5dx2uesmcphlf";
-    const fundingLeafInstanceId =
-      "p96izgmfv03o70ua4yxx7zrhck";
+    const planInstanceId = "p586l5wo9x2ct5dx2uesmcphlf";
+    const fundingLeafInstanceId = "p96izgmfv03o70ua4yxx7zrhck";
     const expectedOwnedDecision = (
       actionId: string,
       phase: "fund" | "execute",
@@ -20641,8 +20716,7 @@ describe("authoritative plan-first live runtime", () => {
           sourceDefinitionId: 45,
           gainCreditsAmount: 9,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            59,
+          cardImplementationAbilityId: 59,
           cardImplementationAbilityKey: "on_play_gain_nine_credits",
         },
       },
@@ -20727,9 +20801,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         "plan_priority_class:P2",
-        expect.stringContaining(
-          "runner_run_support_fund_concrete_gap:r1",
-        ),
+        expect.stringContaining("runner_run_support_fund_concrete_gap:r1"),
       ]),
     );
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
@@ -20944,8 +21016,7 @@ describe("authoritative plan-first live runtime", () => {
         ]),
       );
       expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
-        rootForegroundInstanceId:
-          "p1p4xezjcxov79rno40lq3f7rv",
+        rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
         executorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
       });
       if (restrictedCapacity) {
@@ -21018,7 +21089,9 @@ describe("authoritative plan-first live runtime", () => {
       accessTargetKind: "remote" as const,
       accessPayoff: "trash_affordable" as const,
       accessFacts: {
-        knownTargetDefinitionIds: [syntheticCardDefinitionId("test-known-trashable-asset")],
+        knownTargetDefinitionIds: [
+          syntheticCardDefinitionId("test-known-trashable-asset"),
+        ],
         trashBudget: 0,
       },
       knownAccessState: "known_payoff" as const,
@@ -21078,7 +21151,9 @@ describe("authoritative plan-first live runtime", () => {
       evaluateRunnerHandDevelopment: () => [
         handEvaluation({
           cardInstanceId: "weak-expensive-card",
-          definitionId: syntheticCardDefinitionId("test_weak_expensive_resource"),
+          definitionId: syntheticCardDefinitionId(
+            "test_weak_expensive_resource",
+          ),
           legalActionId: "install-weak-expensive-card",
           priority: 1_000,
           availability: "missing_credits",
@@ -21171,8 +21246,14 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.develop_board_and_hand",
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.develop_board_and_hand"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.develop_board_and_hand"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.develop_board_and_hand",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.develop_board_and_hand",
+          ),
           selectedPlan: {
             moduleId: "runner.develop_board_and_hand",
           },
@@ -21629,7 +21710,8 @@ describe("authoritative plan-first live runtime", () => {
       stop,
     ]);
     afterOpen.playerView.stateVersion = 2;
-    for (const action of afterOpen.legalActions) action.expiresAtStateVersion = 2;
+    for (const action of afterOpen.legalActions)
+      action.expiresAtStateVersion = 2;
     afterOpen.playerView.own.clicks = 7;
     afterOpen.playerView.own.credits = 7;
     afterOpen.playerView.own.memoryLimit = 4;
@@ -21654,12 +21736,10 @@ describe("authoritative plan-first live runtime", () => {
       },
     });
 
-    const afterFirstInstall = aiInput("runner", [
-      restrictedProgramB,
-      stop,
-    ]);
+    const afterFirstInstall = aiInput("runner", [restrictedProgramB, stop]);
     afterFirstInstall.playerView.stateVersion = 3;
-    for (const action of afterFirstInstall.legalActions) action.expiresAtStateVersion = 3;
+    for (const action of afterFirstInstall.legalActions)
+      action.expiresAtStateVersion = 3;
     afterFirstInstall.playerView.own.clicks = 6;
     afterFirstInstall.playerView.own.credits = 5;
     afterFirstInstall.playerView.own.memoryLimit = 4;
@@ -21683,11 +21763,10 @@ describe("authoritative plan-first live runtime", () => {
       fallbackUsed: false,
     });
 
-    const afterSecondInstall = aiInput("runner", [
-      stop,
-    ]);
+    const afterSecondInstall = aiInput("runner", [stop]);
     afterSecondInstall.playerView.stateVersion = 4;
-    for (const action of afterSecondInstall.legalActions) action.expiresAtStateVersion = 4;
+    for (const action of afterSecondInstall.legalActions)
+      action.expiresAtStateVersion = 4;
     afterSecondInstall.playerView.own.clicks = 5;
     afterSecondInstall.playerView.own.credits = 2;
     afterSecondInstall.playerView.own.memoryLimit = 4;
@@ -21745,7 +21824,9 @@ describe("authoritative plan-first live runtime", () => {
         source: "wilson-card",
         payload: {
           cardId: "wilson-card",
-          sourceDefinitionId: syntheticCardDefinitionId("onr_v1_038_wilson-weeflerunner"),
+          sourceDefinitionId: syntheticCardDefinitionId(
+            "onr_v1_038_wilson-weeflerunner",
+          ),
         },
       },
     );
@@ -21772,7 +21853,9 @@ describe("authoritative plan-first live runtime", () => {
         definitionId: 329,
       }),
       visibleCard("wilson-card", "runner", "resource", {
-        definitionId: syntheticCardDefinitionId("onr_v1_038_wilson-weeflerunner"),
+        definitionId: syntheticCardDefinitionId(
+          "onr_v1_038_wilson-weeflerunner",
+        ),
       }),
       visibleCard("blink-card", "runner", "program", {
         definitionId: 219,
@@ -21788,7 +21871,9 @@ describe("authoritative plan-first live runtime", () => {
         }),
         handEvaluation({
           cardInstanceId: "wilson-card",
-          definitionId: syntheticCardDefinitionId("onr_v1_038_wilson-weeflerunner"),
+          definitionId: syntheticCardDefinitionId(
+            "onr_v1_038_wilson-weeflerunner",
+          ),
           legalActionId: "install-wilson",
           priority: 1_000,
           duplicateRole: "none",
@@ -22011,9 +22096,7 @@ describe("authoritative plan-first live runtime", () => {
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
       instances: expect.arrayContaining([
         expect.objectContaining({
-          instanceId: expect.stringContaining(
-            "p733uotpiopu5okw9e71l7nxbx",
-          ),
+          instanceId: expect.stringContaining("p733uotpiopu5okw9e71l7nxbx"),
           viability: "blocked",
           phase: "prepare_restricted_sequence",
         }),
@@ -22220,20 +22303,21 @@ describe("authoritative plan-first live runtime", () => {
         5,
         binding === "ambiguous",
       );
-      const rememberAmbiguousFixture = () => rememberResidentPlanPortfolio(input, {
-        schemaVersion: "resident-plan-portfolio-v2",
-        side: "runner",
-        stateVersion: 5,
-        ...(binding === "ambiguous"
-          ? {
-              rootForegroundInstanceId: sequenceB.instanceId,
-              executorInstanceId: sequenceB.instanceId,
-            }
-          : {}),
-        instances: [historicalA, sequenceB],
-        completionHistory: [],
-        transitions: [],
-      });
+      const rememberAmbiguousFixture = () =>
+        rememberResidentPlanPortfolio(input, {
+          schemaVersion: "resident-plan-portfolio-v2",
+          side: "runner",
+          stateVersion: 5,
+          ...(binding === "ambiguous"
+            ? {
+                rootForegroundInstanceId: sequenceB.instanceId,
+                executorInstanceId: sequenceB.instanceId,
+              }
+            : {}),
+          instances: [historicalA, sequenceB],
+          completionHistory: [],
+          transitions: [],
+        });
       if (binding === "ambiguous") {
         expect(rememberAmbiguousFixture).toThrowError(
           expect.objectContaining({ code: "executor_invariant_broken" }),
@@ -22477,8 +22561,7 @@ describe("authoritative plan-first live runtime", () => {
             cardImplementationCapabilityBindingKind: "card_spec_capability_key",
             cardImplementationAbilityKey:
               "abilities_activated_runner_main_move_top_trash_to_grip",
-            cardImplementationAbilityId:
-              450,
+            cardImplementationAbilityId: 450,
             cardImplementationEffectKind: "move_top_trash_to_grip",
             cardImplementationTopTrashTargetId: "target",
             targetCardId: "target",
@@ -22552,8 +22635,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "abilities_activated_runner_main_move_top_trash_to_grip",
-          cardImplementationAbilityId:
-            450,
+          cardImplementationAbilityId: 450,
           cardImplementationEffectKind: "move_top_trash_to_grip",
           targetCardId: "top-heap-card",
           targetCardDefinitionId: 388,
@@ -22629,8 +22711,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "abilities_activated_runner_main_move_top_trash_to_grip",
-          cardImplementationAbilityId:
-            450,
+          cardImplementationAbilityId: 450,
           cardImplementationEffectKind: "move_top_trash_to_grip",
           targetCardId: "top-heap-event",
           targetDefinitionId: 317,
@@ -22839,12 +22920,9 @@ describe("authoritative plan-first live runtime", () => {
         planKind: "runner.economy",
         planFirstDecision: {
           rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-          leafExecutorInstanceId:
-            "p8dvcw6jj6cbaz1qxlt9ksvoh5",
+          leafExecutorInstanceId: "p8dvcw6jj6cbaz1qxlt9ksvoh5",
           selectedStep: {
-            stepId: expect.stringContaining(
-              ":fund:run-support:remote:r1",
-            ),
+            stepId: expect.stringContaining(":fund:run-support:remote:r1"),
           },
         },
         evidence: expect.arrayContaining([
@@ -22974,8 +23052,16 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.pressure_central",
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.pressure_central", "central:"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.pressure_central", "central:"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.pressure_central",
+            "central:",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.pressure_central",
+            "central:",
+          ),
           selectedStep: {
             stepId: expect.stringMatching(/:pressure:(hq|rd)$/),
           },
@@ -23397,7 +23483,8 @@ describe("authoritative plan-first live runtime", () => {
         fallbackUsed: false,
       });
       expect(decision.evidence, malformed.label).toContain(
-        "plan_portfolio_blocked_evidence:pa7nez1ioecg7mf06q1uwqq57o:runner_central_pressure_cadence_event_turn_invalid:hq:" + malformedHistory.eventTail[0]!.eventId,
+        "plan_portfolio_blocked_evidence:pa7nez1ioecg7mf06q1uwqq57o:runner_central_pressure_cadence_event_turn_invalid:hq:" +
+          malformedHistory.eventTail[0]!.eventId,
       );
     }
 
@@ -23772,8 +23859,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "post_pass_derez_fully_broken_ice_end_run",
-          cardImplementationAbilityId:
-            227,
+          cardImplementationAbilityId: 227,
           abilityId: "derez_fully_broken_passed_ice_and_end_run",
           targetIceId: "banpei",
           targetIceDefinitionId: 435,
@@ -23893,8 +23979,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "post_pass_derez_fully_broken_ice_end_run",
-          cardImplementationAbilityId:
-            227,
+          cardImplementationAbilityId: 227,
           abilityId: "derez_fully_broken_passed_ice_and_end_run",
           targetIceId: "data-wall",
           targetIceDefinitionId: 449,
@@ -24045,7 +24130,13 @@ describe("authoritative plan-first live runtime", () => {
       "Subroutinen auslösen (Run endet)",
       { credits: 0, clicks: 0 },
       {
-        payload: {encounterContinue: true, encounterWillEndRun: true, unbrokenSubroutineCount: 1, sourceDefinitionId: 473}, encounterSubroutineIds: ["0"],
+        payload: {
+          encounterContinue: true,
+          encounterWillEndRun: true,
+          unbrokenSubroutineCount: 1,
+          sourceDefinitionId: 473,
+        },
+        encounterSubroutineIds: ["0"],
       },
     );
     const input = aiInput("runner", [
@@ -24107,7 +24198,10 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.convert_run_window"),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.convert_run_window",
+          ),
           route: {
             actionId: chooseCodeGate.actionId,
             stepId: expect.any(String),
@@ -24156,8 +24250,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "post_pass_derez_fully_broken_ice_end_run",
-          cardImplementationAbilityId:
-            227,
+          cardImplementationAbilityId: 227,
           abilityId: "derez_fully_broken_passed_ice_and_end_run",
           targetIceId: "banpei",
           targetIceDefinitionId: 435,
@@ -24375,8 +24468,14 @@ describe("authoritative plan-first live runtime", () => {
       decisionDebug: {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
-          rootPlanInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.convert_run_window"),
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.convert_run_window"),
+          rootPlanInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.convert_run_window",
+          ),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.convert_run_window",
+          ),
           route: {
             actionId: jackOut.actionId,
             stepId: expect.any(String),
@@ -25047,7 +25146,10 @@ describe("authoritative plan-first live runtime", () => {
         planKind: "runner.convert_run_window",
         planFirstDecision: {
           route: { actionId: trash.actionId },
-          leafExecutorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.convert_run_window"),
+          leafExecutorInstanceId: planReferenceMatching(
+            residentPlanPortfolioSnapshot(input)?.instances,
+            "runner.convert_run_window",
+          ),
         },
       },
     });
@@ -25087,8 +25189,7 @@ describe("authoritative plan-first live runtime", () => {
           targetKind: "remote",
           accessTargetKind: "remote",
           runActionProjection: {
-            ...safeRuntimeRunTarget(run.actionId, "r1")
-              .runActionProjection,
+            ...safeRuntimeRunTarget(run.actionId, "r1").runActionProjection,
             targetKind: "remote",
           },
           scoreThreat: true,
@@ -25434,13 +25535,10 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 0, clicks: 1 },
       { payload: { serverId: "rd" } },
     );
-    const credit = legalAction(
-      "rb",
-      "runner",
-      "gain_credit",
-      "Gain 1 Credit",
-      { credits: 0, clicks: 1 },
-    );
+    const credit = legalAction("rb", "runner", "gain_credit", "Gain 1 Credit", {
+      credits: 0,
+      clicks: 1,
+    });
     const input = aiInput("runner", [run, credit]);
     input.playerView.own.credits = 0;
     input.playerView.own.gripOrHq = [
@@ -25457,13 +25555,7 @@ describe("authoritative plan-first live runtime", () => {
     input.playerView.opponent.deckCount = 20;
     input.playerView.servers = [server("hq"), server("rd")];
 
-    const accessedDefinitions = [
-      596,
-      588,
-      90,
-      599,
-      507,
-    ];
+    const accessedDefinitions = [596, 588, 90, 599, 507];
     const publicEvents: PublicGameEvent[] = [];
     let stateVersion = 0;
     for (const [
@@ -25471,7 +25563,7 @@ describe("authoritative plan-first live runtime", () => {
       cardDefinitionId,
     ] of accessedDefinitions.entries()) {
       publicEvents.push({
-        eventId: (stateVersion + 1) + 1,
+        eventId: stateVersion + 1 + 1,
         type: "access_card",
         stateVersionBefore: stateVersion,
         stateVersionAfter: stateVersion + 1,
@@ -25489,7 +25581,7 @@ describe("authoritative plan-first live runtime", () => {
       stateVersion += 1;
       if (accessIndex === 1 || accessIndex === 3) {
         publicEvents.push({
-          eventId: (stateVersion + 1) + 1,
+          eventId: stateVersion + 1 + 1,
           type: "steal_agenda",
           stateVersionBefore: stateVersion,
           stateVersionAfter: stateVersion + 1,
@@ -25507,7 +25599,7 @@ describe("authoritative plan-first live runtime", () => {
       }
     }
     publicEvents.push({
-      eventId: (stateVersion + 1) + 1,
+      eventId: stateVersion + 1 + 1,
       type: "mandatory_draw",
       stateVersionBefore: stateVersion,
       stateVersionAfter: stateVersion + 1,
@@ -25654,8 +25746,7 @@ describe("authoritative plan-first live runtime", () => {
         payload: {
           cardId: "temple-card",
           sourceDefinitionId: 326,
-          cardImplementationAbilityId:
-            410,
+          cardImplementationAbilityId: 410,
           cardImplementationAbilityKey:
             "abilities_on_play_search_stack_to_grip",
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
@@ -25808,8 +25899,7 @@ describe("authoritative plan-first live runtime", () => {
         payload: {
           cardId: "temple-card",
           sourceDefinitionId: 326,
-          cardImplementationAbilityId:
-            410,
+          cardImplementationAbilityId: 410,
           cardImplementationAbilityKey:
             "abilities_on_play_search_stack_to_grip",
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
@@ -25959,11 +26049,7 @@ describe("authoritative plan-first live runtime", () => {
             "breaker_decoder",
             "breaker_killer",
           ]),
-          rigDefinitionIds: new Set([
-            141,
-            226,
-            252,
-          ]),
+          rigDefinitionIds: new Set([141, 226, 252]),
         }),
         rolesForCardId: (definitionId) =>
           definitionId === 283
@@ -26458,8 +26544,7 @@ describe("authoritative plan-first live runtime", () => {
           gainCreditsAmount: 4,
           drawCardsAmount: 2,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            60,
+          cardImplementationAbilityId: 60,
           cardImplementationAbilityKey: "on_play_gain_credits_and_draw",
         },
       },
@@ -26919,7 +27004,11 @@ describe("authoritative plan-first live runtime", () => {
     );
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
       rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.rig_and_coverage", "coverage:breaker_code_gate"),
+      executorInstanceId: planReferenceMatching(
+        residentPlanPortfolioSnapshot(input)?.instances,
+        "runner.rig_and_coverage",
+        "coverage:breaker_code_gate",
+      ),
       instances: expect.arrayContaining([
         expect.objectContaining({
           instanceId: "p1p4xezjcxov79rno40lq3f7rv",
@@ -26964,7 +27053,11 @@ describe("authoritative plan-first live runtime", () => {
     });
     expect(residentPlanPortfolioSnapshot(funded)).toMatchObject({
       rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(funded)?.instances, "runner.rig_and_coverage", "coverage:breaker_code_gate"),
+      executorInstanceId: planReferenceMatching(
+        residentPlanPortfolioSnapshot(funded)?.instances,
+        "runner.rig_and_coverage",
+        "coverage:breaker_code_gate",
+      ),
     });
 
     coverageInstalled = true;
@@ -27699,8 +27792,7 @@ describe("authoritative plan-first live runtime", () => {
           ],
         }),
         expect.objectContaining({
-          instanceId:
-            "p71cmemj9qvcmv3668j49ua5l",
+          instanceId: "p71cmemj9qvcmv3668j49ua5l",
           parentInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
           parentNeedId:
             "coverage:breaker_wall:efficiency:hq:run:run-costly-hq-wall",
@@ -27711,7 +27803,7 @@ describe("authoritative plan-first live runtime", () => {
     const afterDraw = structuredClone(input);
     afterDraw.playerView.publicEvents = [
       {
-        eventId: (afterDraw.playerView.stateVersion) + 1,
+        eventId: afterDraw.playerView.stateVersion + 1,
         type: "draw_card",
         stateVersionBefore: afterDraw.playerView.stateVersion - 1,
         stateVersionAfter: afterDraw.playerView.stateVersion,
@@ -27766,8 +27858,7 @@ describe("authoritative plan-first live runtime", () => {
           sourceDefinitionId: 307,
           drawCardsAmount: 3,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            391,
+          cardImplementationAbilityId: 391,
           cardImplementationAbilityKey: "abilities_on_play_draw_cards",
         },
       },
@@ -27833,8 +27924,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationTagMode: "up_to_amount",
           cardImplementationTagAmount: 2,
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
-          cardImplementationAbilityId:
-            58,
+          cardImplementationAbilityId: 58,
           cardImplementationAbilityKey: "on_play_remove_tags_and_draw",
         },
       },
@@ -28183,8 +28273,7 @@ describe("authoritative plan-first live runtime", () => {
       choiceId: "gideon-search-choice",
       side: "runner",
       kind: "select_cards",
-      source:
-        "p3_37.search_trash_to_grip:gideon-card:301:any_card:private:2",
+      source: "p3_37.search_trash_to_grip:gideon-card:301:any_card:private:2",
       sourceCardInstanceId: "gideon-card",
       sourceCardDefinitionId: 301,
       prompt: "Choose a heap card",
@@ -28372,8 +28461,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "abilities_activated_runner_main_move_top_trash_to_grip",
-          cardImplementationAbilityId:
-            450,
+          cardImplementationAbilityId: 450,
           cardImplementationEffectKind: "move_top_trash_to_grip",
           targetCardId: "rent-i-con-top",
           targetCardDefinitionId: 35,
@@ -28426,7 +28514,9 @@ describe("authoritative plan-first live runtime", () => {
         ],
         [
           visibleCard("visible-remote-agenda", "corp", "agenda", {
-            definitionId: syntheticCardDefinitionId("test-visible-remote-agenda"),
+            definitionId: syntheticCardDefinitionId(
+              "test-visible-remote-agenda",
+            ),
             advancementCounters: 1,
           }),
         ],
@@ -28525,8 +28615,7 @@ describe("authoritative plan-first live runtime", () => {
           cardImplementationCapabilityBindingKind: "card_spec_capability_key",
           cardImplementationAbilityKey:
             "abilities_activated_runner_main_move_top_trash_to_grip",
-          cardImplementationAbilityId:
-            450,
+          cardImplementationAbilityId: 450,
           cardImplementationEffectKind: "move_top_trash_to_grip",
           targetCardId: "rent-i-con-top",
           targetCardDefinitionId: 35,
@@ -28577,8 +28666,7 @@ describe("authoritative plan-first live runtime", () => {
         definitionId: 35,
         title: "Rent-I-Con",
         subtypes: ["icebreaker", "ai"],
-        rulesText:
-          planningCardFactsByDefinitionId(35)!.rulesText,
+        rulesText: planningCardFactsByDefinitionId(35)!.rulesText,
         installCost: 3,
         memoryCost: 2,
         strength: 2,
@@ -28720,8 +28808,7 @@ describe("authoritative plan-first live runtime", () => {
     );
     expect(residentPlanPortfolioSnapshot(repeatedScoringRemote)).toMatchObject({
       rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId:
-        "p6c0cqw460f4dpux5zmx6n3hjf",
+      executorInstanceId: "p6c0cqw460f4dpux5zmx6n3hjf",
       instances: expect.arrayContaining([
         expect.objectContaining({
           instanceId: "p1p4xezjcxov79rno40lq3f7rv",
@@ -28770,8 +28857,7 @@ describe("authoritative plan-first live runtime", () => {
     });
     expect(residentPlanPortfolioSnapshot(visibleAgendaRemote)).toMatchObject({
       rootForegroundInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-      executorInstanceId:
-        "p6c0cqw460f4dpux5zmx6n3hjf",
+      executorInstanceId: "p6c0cqw460f4dpux5zmx6n3hjf",
       instances: expect.arrayContaining([
         expect.objectContaining({
           instanceId: "p1p4xezjcxov79rno40lq3f7rv",
@@ -28878,7 +28964,11 @@ describe("authoritative plan-first live runtime", () => {
     });
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
       rootForegroundInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
-      executorInstanceId: planReferenceMatching(residentPlanPortfolioSnapshot(input)?.instances, "runner.rig_and_coverage", "coverage:breaker_sentry:prepare-run"),
+      executorInstanceId: planReferenceMatching(
+        residentPlanPortfolioSnapshot(input)?.instances,
+        "runner.rig_and_coverage",
+        "coverage:breaker_sentry:prepare-run",
+      ),
       instances: expect.arrayContaining([
         expect.objectContaining({
           moduleId: "runner.rig_and_coverage",
@@ -29025,7 +29115,7 @@ describe("authoritative plan-first live runtime", () => {
     const afterDraw = structuredClone(input);
     afterDraw.playerView.publicEvents = [
       {
-        eventId: (afterDraw.playerView.stateVersion) + 1,
+        eventId: afterDraw.playerView.stateVersion + 1,
         type: "draw_card",
         stateVersionBefore: afterDraw.playerView.stateVersion - 1,
         stateVersionAfter: afterDraw.playerView.stateVersion,
@@ -29243,8 +29333,7 @@ describe("authoritative plan-first live runtime", () => {
     const searchToolInstanceId = "search-tool-instance";
     const searchToolDefinitionId = 326;
     const alternateSearchToolInstanceId = "alternate-search-tool-instance";
-    const alternateSearchToolDefinitionId =
-      326;
+    const alternateSearchToolDefinitionId = 326;
     const search = legalAction(
       "search-ap-action",
       "runner",
@@ -29516,7 +29605,8 @@ describe("authoritative plan-first live runtime", () => {
       rolesForCardId: (definitionId) =>
         definitionId === 35
           ? ["breaker_universal"]
-          : definitionId === syntheticCardDefinitionId("trace-breaker-definition")
+          : definitionId ===
+              syntheticCardDefinitionId("trace-breaker-definition")
             ? ["breaker_trace"]
             : [],
       effectsForCardId: () => [],
@@ -30140,7 +30230,11 @@ describe("plan-bound approach-ICE information continuation", () => {
           ...(binding === "continued-run-lease"
             ? [
                 {
- ...choicePlanFixture("runner.contest_remote", "remote:r1", priorStateVersion),
+                  ...choicePlanFixture(
+                    "runner.contest_remote",
+                    "remote:r1",
+                    priorStateVersion,
+                  ),
                   instanceId: runPlanInstanceId,
                   dedupeKey: "remote:r1",
                   moduleVersion: "1",
@@ -30189,7 +30283,11 @@ describe("plan-bound approach-ICE information continuation", () => {
               ]
             : [
                 {
- ...choicePlanFixture("runner.contest_remote", "remote:r1", priorStateVersion),
+                  ...choicePlanFixture(
+                    "runner.contest_remote",
+                    "remote:r1",
+                    priorStateVersion,
+                  ),
                   instanceId: runPlanInstanceId,
                   dedupeKey: "remote:r1",
                   moduleVersion: "1",
@@ -30245,8 +30343,12 @@ describe("plan-bound approach-ICE information continuation", () => {
             }
           : {
               ...committedRunFixture(
-                priorInput, runPlanInstanceId, "runner.contest_remote",
-                binding === "continued-run-lease" ? "continue_run" : "play_event",
+                priorInput,
+                runPlanInstanceId,
+                "runner.contest_remote",
+                binding === "continued-run-lease"
+                  ? "continue_run"
+                  : "play_event",
                 binding === "continued-run-lease" ? "r5" : "rh.inside-job.r1",
               ),
             }),
@@ -30267,12 +30369,10 @@ describe("plan-bound approach-ICE information continuation", () => {
           planKind: "runner.expose_information",
           planFirstDecision: {
             rootPlanInstanceId: runPlanInstanceId,
-            leafExecutorInstanceId:
-              "pec8eprbhbwqw5kzg83nfa0uop",
+            leafExecutorInstanceId: "pec8eprbhbwqw5kzg83nfa0uop",
             executionOrigin: {
               rootPlanInstanceId: runPlanInstanceId,
-              leafPlanInstanceId:
-                "pec8eprbhbwqw5kzg83nfa0uop",
+              leafPlanInstanceId: "pec8eprbhbwqw5kzg83nfa0uop",
             },
           },
         },
@@ -30312,8 +30412,7 @@ describe("plan-bound Corp delayed-success continuation", () => {
     "keeps Dr. Dreff on the %s defense owner across the opponent run",
     (planOrigin) => {
       resetResidentPlanPortfolioMemory();
-      const attackedServerId =
-        planOrigin === "resident_remote" ? "r1" : "hq";
+      const attackedServerId = planOrigin === "resident_remote" ? "r1" : "hq";
       const choiceId = "p3_54_delayed_success_202";
       const resolveChoice = legalAction(
         "cn",
@@ -30348,8 +30447,13 @@ describe("plan-bound Corp delayed-success continuation", () => {
         }),
       ];
       input.playerView.run = {
-        runId: planOrigin === "reactive" ? 200 :
-          planOrigin === "resident_remote" || planOrigin === "post_turn_discard" ? 199 : 198,
+        runId:
+          planOrigin === "reactive"
+            ? 200
+            : planOrigin === "resident_remote" ||
+                planOrigin === "post_turn_discard"
+              ? 199
+              : 198,
         attackedServerId,
         phase: "movement",
         position: { kind: "server", serverId: attackedServerId },
@@ -30366,9 +30470,7 @@ describe("plan-bound Corp delayed-success continuation", () => {
         server("hq", [], attackedServerId === "hq" ? dreffRoot : []),
         server("rd"),
         server("archives"),
-        ...(attackedServerId === "r1"
-          ? [server("r1", [], dreffRoot)]
-          : []),
+        ...(attackedServerId === "r1" ? [server("r1", [], dreffRoot)] : []),
       ];
       input.playerView.pendingChoice = {
         choiceId,
@@ -30580,12 +30682,9 @@ describe("plan-bound Corp delayed-success continuation", () => {
             : 196;
       priorInput.playerView.stateVersion = priorStateVersion;
       delete priorInput.playerView.pendingChoice;
-      const defensePlanInstanceId =
-        "penw02zfrkklof54c2nuye5att";
-      const completionPlanInstanceId =
-        "p6yjycy2qsqgb3jl5pov75ajtq";
-      const handPlanInstanceId =
-        "p2irh7fxqayie84tcjytn318uc";
+      const defensePlanInstanceId = "penw02zfrkklof54c2nuye5att";
+      const completionPlanInstanceId = "p6yjycy2qsqgb3jl5pov75ajtq";
+      const handPlanInstanceId = "p2irh7fxqayie84tcjytn318uc";
       if (planOrigin === "reactive" || planOrigin === "reactive_event") {
         const endTurn = legalAction(
           "c9",
@@ -30649,7 +30748,11 @@ describe("plan-bound Corp delayed-success continuation", () => {
             planOrigin === "active"
               ? [
                   {
- ...choicePlanFixture("corp.defend_servers", "server-defense-portfolio", priorStateVersion),
+                    ...choicePlanFixture(
+                      "corp.defend_servers",
+                      "server-defense-portfolio",
+                      priorStateVersion,
+                    ),
                     instanceId: defensePlanInstanceId,
                     side: "corp",
                     moduleId: "corp.defend_servers",
@@ -30666,7 +30769,11 @@ describe("plan-bound Corp delayed-success continuation", () => {
               : planOrigin === "post_turn_discard"
                 ? [
                     {
- ...choicePlanFixture("corp.hand_and_agenda_management", "discard-window:test", priorStateVersion),
+                      ...choicePlanFixture(
+                        "corp.hand_and_agenda_management",
+                        "discard-window:test",
+                        priorStateVersion,
+                      ),
                       instanceId: handPlanInstanceId,
                       side: "corp",
                       moduleId: "corp.hand_and_agenda_management",
@@ -30676,7 +30783,11 @@ describe("plan-bound Corp delayed-success continuation", () => {
                       blockers: [],
                     },
                     {
- ...choicePlanFixture("corp.defend_servers", "server-defense-portfolio", priorStateVersion),
+                      ...choicePlanFixture(
+                        "corp.defend_servers",
+                        "server-defense-portfolio",
+                        priorStateVersion,
+                      ),
                       instanceId: defensePlanInstanceId,
                       side: "corp",
                       moduleId: "corp.defend_servers",
@@ -30688,7 +30799,11 @@ describe("plan-bound Corp delayed-success continuation", () => {
                   ]
                 : [
                     {
- ...choicePlanFixture("corp.complete_turn", "standard-turn-completion", priorStateVersion),
+                      ...choicePlanFixture(
+                        "corp.complete_turn",
+                        "standard-turn-completion",
+                        priorStateVersion,
+                      ),
                       instanceId: completionPlanInstanceId,
                       side: "corp",
                       moduleId: "corp.complete_turn",
@@ -30698,7 +30813,11 @@ describe("plan-bound Corp delayed-success continuation", () => {
                       blockers: [],
                     },
                     {
- ...choicePlanFixture("corp.defend_servers", "server-defense-portfolio", priorStateVersion),
+                      ...choicePlanFixture(
+                        "corp.defend_servers",
+                        "server-defense-portfolio",
+                        priorStateVersion,
+                      ),
                       instanceId: defensePlanInstanceId,
                       side: "corp",
                       moduleId: "corp.defend_servers",
@@ -30861,10 +30980,16 @@ describe("plan-bound broken-ICE virus-counter continuation", () => {
       stateVersion: 370,
       rootForegroundInstanceId: rootPlanInstanceId,
       executorInstanceId,
-      turnPlanCommitment: committedRunFixture(priorInput, rootPlanInstanceId, "runner.contest_remote", "start_run", "rs.r1").turnPlanCommitment,
+      turnPlanCommitment: committedRunFixture(
+        priorInput,
+        rootPlanInstanceId,
+        "runner.contest_remote",
+        "start_run",
+        "rs.r1",
+      ).turnPlanCommitment,
       instances: [
         {
- ...choicePlanFixture("runner.contest_remote", "r1", 370),
+          ...choicePlanFixture("runner.contest_remote", "r1", 370),
           instanceId: rootPlanInstanceId,
           side: "runner",
           moduleId: "runner.contest_remote",
@@ -30875,7 +31000,7 @@ describe("plan-bound broken-ICE virus-counter continuation", () => {
           },
         },
         {
- ...choicePlanFixture("runner.convert_run_window", "run:42", 370),
+          ...choicePlanFixture("runner.convert_run_window", "run:42", 370),
           instanceId: executorInstanceId,
           parentInstanceId: rootPlanInstanceId,
           side: "runner",
@@ -31045,7 +31170,7 @@ describe("plan-bound Trace Base-Link continuation", () => {
       executorInstanceId: runPlanInstanceId,
       instances: [
         {
- ...choicePlanFixture("runner.contest_remote", "r1", 69),
+          ...choicePlanFixture("runner.contest_remote", "r1", 69),
           instanceId: runPlanInstanceId,
           side: "runner",
           moduleId: "runner.contest_remote",
@@ -31217,7 +31342,7 @@ describe("plan-bound Trace success-cancel continuation", () => {
       executorInstanceId: runPlanInstanceId,
       instances: [
         {
- ...choicePlanFixture("runner.pressure_central", "rd", 70),
+          ...choicePlanFixture("runner.pressure_central", "rd", 70),
           instanceId: runPlanInstanceId,
           side: "runner",
           moduleId: "runner.pressure_central",
@@ -31288,25 +31413,15 @@ describe("plan-bound Trace success-cancel continuation", () => {
 describe("match_f291a822af543d48 Corp Ambush continuation", () => {
   it("keeps the resident Vacant Soulkiller plan as owner after a new-remote install", () => {
     resetResidentPlanPortfolioMemory();
-    const source = visibleCard(
-      "c3g5",
-      "corp",
-      "asset",
-      {
-        definitionId: 558,
-        title: "Vacant Soulkiller",
-        advancementCounters: 0,
-      },
-    );
-    const support = visibleCard(
-      "cqt",
-      "corp",
-      "upgrade",
-      {
-        definitionId: 120,
-        title: "Lesley Major",
-      },
-    );
+    const source = visibleCard("c3g5", "corp", "asset", {
+      definitionId: 558,
+      title: "Vacant Soulkiller",
+      advancementCounters: 0,
+    });
+    const support = visibleCard("cqt", "corp", "upgrade", {
+      definitionId: 120,
+      title: "Lesley Major",
+    });
     const install = legalAction(
       `cc.${source.instanceId}.new_remote.${source.instanceId}`,
       "corp",
@@ -31356,8 +31471,14 @@ describe("match_f291a822af543d48 Corp Ambush continuation", () => {
     });
     const installedPortfolio = residentPlanPortfolioSnapshot(first);
     expect(installedPortfolio).toMatchObject({
-      rootForegroundInstanceId: planReferenceMatching(installedPortfolio?.instances, "corp.ambush_and_bluff"),
-      executorInstanceId: planReferenceMatching(installedPortfolio?.instances, "corp.ambush_and_bluff"),
+      rootForegroundInstanceId: planReferenceMatching(
+        installedPortfolio?.instances,
+        "corp.ambush_and_bluff",
+      ),
+      executorInstanceId: planReferenceMatching(
+        installedPortfolio?.instances,
+        "corp.ambush_and_bluff",
+      ),
       turnPlanExecutionLease: {
         currentBinding: { actionId: install.actionId },
       },
@@ -31389,26 +31510,16 @@ describe("match_f291a822af543d48 Corp Ambush continuation", () => {
         },
       },
     );
-    const virusTestSite = visibleCard(
-      "c3gm",
-      "corp",
-      "asset",
-      {
-        definitionId: 560,
-        title: "Virus Test Site",
-        advancementCounters: 0,
-      },
-    );
-    const vaporOps = visibleCard(
-      "c3ge",
-      "corp",
-      "asset",
-      {
-        definitionId: 559,
-        title: "Vapor Ops",
-        advancementCounters: 0,
-      },
-    );
+    const virusTestSite = visibleCard("c3gm", "corp", "asset", {
+      definitionId: 560,
+      title: "Virus Test Site",
+      advancementCounters: 0,
+    });
+    const vaporOps = visibleCard("c3ge", "corp", "asset", {
+      definitionId: 559,
+      title: "Vapor Ops",
+      advancementCounters: 0,
+    });
     const advanceVirusTestSite = legalAction(
       `c2.${virusTestSite.instanceId}.${virusTestSite.instanceId}`,
       "corp",
@@ -31492,15 +31603,150 @@ function bindDataWallInstallRunQuotes(input: AiDecisionInput): void {
       (card) => card.instanceId === action.source,
     );
     if (source?.definitionId !== 449) continue;
-    action.payload.postInstallEffectiveRunQuoteJson = JSON.stringify(
-      quotedFixtureIce({
-        instanceId: source.instanceId,
-        definitionId: source.definitionId,
-        title: "Data Wall",
-        strength: source.strength!,
-        subtypes: ["wall"],
-      }).effectiveRunQuote,
+    const current = input.playerView.servers.find(
+      (currentServer) => currentServer.id === action.payload!.serverId,
     );
+    if (!current)
+      throw new Error(
+        "Data Wall unit scene requires its declared installed server",
+      );
+    const targetServerId = current.id;
+    const cards = [...current.ice, { ...source, rezzed: false }];
+    const ice = cards.map((card): VisibleCorpIcePostInstallFortIce => {
+      const credits = card.rezCost;
+      if (
+        card.definitionId !== 449 ||
+        card.strength !== 0 ||
+        typeof credits !== "number" ||
+        !Number.isSafeInteger(credits) ||
+        credits < 0
+      )
+        throw new Error(
+          "Data Wall unit scene requires explicitly declared fixed strength and rez credits",
+        );
+      const effectiveRunQuote = {
+        ...quotedFixtureIce({
+          instanceId: card.instanceId,
+          definitionId: 449,
+          title: "Data Wall",
+          strength: 0,
+          subtypes: ["wall"],
+        }).effectiveRunQuote!,
+        encounterStrength: 0,
+      };
+      const identity = {
+        ...card,
+        known: true as const,
+        definitionId: 449,
+        type: "ice" as const,
+        owner: "corp" as const,
+        strength: 0,
+        subtypes: ["wall"],
+      };
+      if (card.rezzed) return { ...identity, rezzed: true, effectiveRunQuote };
+      return {
+        ...identity,
+        rezzed: false,
+        effectivePostRezRunQuote: {
+          context: "installed_post_rez",
+          cardId: card.instanceId,
+          iceDefinitionId: 449,
+          targetServerId,
+          projectedServerId: targetServerId,
+          expiresAtStateVersion: input.playerView.stateVersion,
+          complete: true,
+          effectiveRunQuote,
+        },
+        effectiveRezCostQuote: {
+          context: "installed",
+          cardId: card.instanceId,
+          targetServerId,
+          projectedServerId: targetServerId,
+          expiresAtStateVersion: input.playerView.stateVersion,
+          complete: true,
+          costKind: "fixed",
+          baseCredits: credits,
+          finalCredits: credits,
+          mandatoryAdditionalCosts: { agendaPoints: 0 },
+        },
+      };
+    });
+    const installedSource = ice.at(-1)!;
+    if (installedSource.rezzed)
+      throw new Error("Data Wall unit scene stages an unrezzed source");
+    const quote: VisibleCorpIcePostInstallFortRunQuote = {
+      schemaVersion: 1,
+      context: "post_install_fort",
+      actionId: action.actionId,
+      cardId: source.instanceId,
+      iceDefinitionId: 449,
+      targetServerId,
+      projectedServerId: targetServerId,
+      expiresAtStateVersion: input.playerView.stateVersion,
+      iceOrder: cards.map((card) => card.instanceId),
+      complete: true,
+      ice,
+      rezComposition: { status: "independent_fixed_branches" },
+    };
+    const cost = installedSource.effectiveRezCostQuote;
+    action.payload = {
+      ...action.payload,
+      cardId: source.instanceId,
+      sourceDefinitionId: 449,
+      postInstallRezQuoteCardId: source.instanceId,
+      postInstallRezQuoteTargetServerId: targetServerId,
+      postInstallRezQuoteProjectedServerId: targetServerId,
+      postInstallRezQuoteExpiresAtStateVersion: input.playerView.stateVersion,
+      postInstallRezQuoteComplete: true,
+      postInstallRezQuoteCostKind: "fixed",
+      postInstallRezQuoteBaseCredits: cost.baseCredits,
+      postInstallRezQuoteFinalCredits: cost.finalCredits,
+      postInstallRezQuoteMandatoryAgendaPointCost: 0,
+      postInstallEffectiveRunQuoteJson: JSON.stringify(
+        installedSource.effectivePostRezRunQuote.effectiveRunQuote,
+      ),
+      postInstallFortRunQuoteJson: JSON.stringify(quote),
+      postInstallRezQuoteDomain: current.ice.every(
+        (card) => card.rezzed === true,
+      )
+        ? "single_source_rez"
+        : "joint_rez_composition",
+    };
+    if (action.payload.postInstallRezQuoteDomain === "single_source_rez") {
+      const {
+        context: _context,
+        complete: _complete,
+        ice: _ice,
+        rezComposition: _composition,
+        ...binding
+      } = quote;
+      action.payload.postInstallSourceRezBranchesQuoteJson = JSON.stringify(
+        fixedSourceRezBranchFixture({
+          binding,
+          installedIce: ice.map((card) => {
+            if (card.rezzed) return card;
+            const {
+              effectivePostRezRunQuote: _future,
+              effectiveRezCostQuote: _cost,
+              ...installed
+            } = card;
+            return installed;
+          }),
+          // This scene explicitly uses only invariant zero-strength Data Walls.
+          afterSourceRezIce: ice.map((card) => ({
+            ...card,
+            rezzed: true,
+            effectiveRunQuote: card.rezzed
+              ? card.effectiveRunQuote
+              : card.effectivePostRezRunQuote.effectiveRunQuote,
+          })),
+          availableCreditsAfterInstall:
+            input.playerView.own.credits -
+            action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+          sourceRezCredits: cost.finalCredits,
+        }),
+      );
+    }
   }
 }
 
@@ -31808,10 +32054,7 @@ function restrictedSequenceCommitment(
   targetCardInstanceId: string,
   plannedAtStateVersion: number,
 ): RunnerRestrictedProgramInstallSequenceCommitment {
-  const targetDefinitionId =
-    targetCardInstanceId === "program-a"
-      ? 257
-      : 219;
+  const targetDefinitionId = targetCardInstanceId === "program-a" ? 257 : 219;
   return {
     kind: "restricted_program_install_sequence",
     sourceActionId: `open-${sourceCardInstanceId}`,
@@ -32126,18 +32369,23 @@ function runTargetEvaluation(params: {
   };
 }
 
-function bindTestChoiceOffer(input: AiDecisionInput, action: LegalAction): void {
+function bindTestChoiceOffer(
+  input: AiDecisionInput,
+  action: LegalAction,
+): void {
   const choice = input.playerView.pendingChoice;
   if (!choice) throw new Error("Missing fixture choice.");
   action.source = "game_rule";
   action.timingPoint = input.playerView.timingPoint;
   action.expiresAtStateVersion = input.playerView.stateVersion;
-  action.choiceRequirements = [{
-    choiceId: choice.choiceId,
-    minSelections: choice.minSelections,
-    maxSelections: choice.maxSelections,
-    optionIds: choice.options.map((option) => option.id),
-  }];
+  action.choiceRequirements = [
+    {
+      choiceId: choice.choiceId,
+      minSelections: choice.minSelections,
+      maxSelections: choice.maxSelections,
+      optionIds: choice.options.map((option) => option.id),
+    },
+  ];
 }
 
 function planReferenceMatching(
@@ -32147,9 +32395,11 @@ function planReferenceMatching(
 ) {
   return expect.toBeOneOf(
     (instances ?? [])
-      .filter((instance) =>
-        instance.moduleId === moduleId &&
-        (dedupeFragment === undefined || instance.dedupeKey.includes(dedupeFragment)),
+      .filter(
+        (instance) =>
+          instance.moduleId === moduleId &&
+          (dedupeFragment === undefined ||
+            instance.dedupeKey.includes(dedupeFragment)),
       )
       .map((instance) => instance.instanceId),
   );
@@ -32164,62 +32414,144 @@ function committedRunFixture(
 ) {
   const stateIdentity = buildPlanningStateIdentity(input);
   const rules = buildPlanningRulesContext({
-    rulesBaseline: CURRENT_RULES_BASELINE, formatProfileId: "test-format", cardPoolSnapshotId: "test-pool",
+    rulesBaseline: CURRENT_RULES_BASELINE,
+    formatProfileId: "test-format",
+    cardPoolSnapshotId: "test-pool",
   });
   const action: LegalAction = {
-    ...legalAction(actionId, input.side, actionType, "Bound historical run action", { credits: 0, clicks: 0 }),
+    ...legalAction(
+      actionId,
+      input.side,
+      actionType,
+      "Bound historical run action",
+      { credits: 0, clicks: 0 },
+    ),
     timingPoint: input.playerView.timingPoint,
     expiresAtStateVersion: stateIdentity.stateVersion,
   };
   const invocation = buildCanonicalLegalActionInvocation({
-    stateIdentity, semanticActionType: actionType === "continue_run" ? "run.continue" : "run.start",
-    boundTargets: [{ slotId: "server", ordering: "single", values: [{ kind: "server", id: "r1" }] }],
+    stateIdentity,
+    semanticActionType:
+      actionType === "continue_run" ? "run.continue" : "run.start",
+    boundTargets: [
+      {
+        slotId: "server",
+        ordering: "single",
+        values: [{ kind: "server", id: "r1" }],
+      },
+    ],
   });
   const currentBinding = {
-    actionId, stateVersion: stateIdentity.stateVersion,
-    invocationKey: invocation.invocationKey, semanticActionSetFingerprint: "fixture-historical-run-action-set",
+    actionId,
+    stateVersion: stateIdentity.stateVersion,
+    invocationKey: invocation.invocationKey,
+    semanticActionSetFingerprint: "fixture-historical-run-action-set",
   };
   const plan: TurnPlan = {
     schemaVersion: TURN_PLANNING_CONTRACT_SCHEMA_VERSION,
-    planId: "fixture-run-plan", side: input.side, turnKey: `${input.side}:1`,
-    stateIdentity, planningRulesFingerprint: rules.fingerprint,
+    planId: "fixture-run-plan",
+    side: input.side,
+    turnKey: `${input.side}:1`,
+    stateIdentity,
+    planningRulesFingerprint: rules.fingerprint,
     evaluationRegistryVersion: TURN_PLAN_EVALUATION_REGISTRY_VERSION,
-    phases: [{
-      phaseId: "fixture-run-phase",
-      root: { planInstanceId: rootPlanInstanceId, moduleId, milestoneId: "run_started", provenance: "resident" },
-      rootAssessmentFingerprint: "fixture-run-assessment", entryFrameKey: "fixture-run-frame",
-      entryConditions: [], completionCondition: { code: "run_completed" }, supportLeaves: [],
-      nodes: [{ nodeId: "fixture-run-node", invocation, executionBinding: currentBinding, expectedStateDeltaCodes: ["run_started"] }],
-      protectedValueClaimIds: [], transition: { kind: "turn_end" },
-    }],
-    cursor: { phaseIndex: 0, nodeIndex: 0 }, priorityObligations: [], campaignValueClaims: [],
-    priorityCoverage: { requiredObligationIds: [], satisfiedObligationIds: [], violatedObligationIds: [], deferredObligationIds: [] },
+    phases: [
+      {
+        phaseId: "fixture-run-phase",
+        root: {
+          planInstanceId: rootPlanInstanceId,
+          moduleId,
+          milestoneId: "run_started",
+          provenance: "resident",
+        },
+        rootAssessmentFingerprint: "fixture-run-assessment",
+        entryFrameKey: "fixture-run-frame",
+        entryConditions: [],
+        completionCondition: { code: "run_completed" },
+        supportLeaves: [],
+        nodes: [
+          {
+            nodeId: "fixture-run-node",
+            invocation,
+            executionBinding: currentBinding,
+            expectedStateDeltaCodes: ["run_started"],
+          },
+        ],
+        protectedValueClaimIds: [],
+        transition: { kind: "turn_end" },
+      },
+    ],
+    cursor: { phaseIndex: 0, nodeIndex: 0 },
+    priorityObligations: [],
+    campaignValueClaims: [],
+    priorityCoverage: {
+      requiredObligationIds: [],
+      satisfiedObligationIds: [],
+      violatedObligationIds: [],
+      deferredObligationIds: [],
+    },
   };
   const turnPlanCommitment = createTurnPlanCommitment({
-    plan, rulesContext: rules, runtimeInstanceId: "runner-turn-planner-runtime-v1",
-    nodeExpectations: [executionExpectationFromLegalAction({ nodeId: "fixture-run-node", legalAction: action, expectedStateDeltaCodes: ["run_started"] })],
+    plan,
+    rulesContext: rules,
+    runtimeInstanceId: "runner-turn-planner-runtime-v1",
+    nodeExpectations: [
+      executionExpectationFromLegalAction({
+        nodeId: "fixture-run-node",
+        legalAction: action,
+        expectedStateDeltaCodes: ["run_started"],
+      }),
+    ],
   });
   return {
     turnPlanCommitment,
     turnPlanExecutionLease: {
-      leaseId: "fixture-run-lease", commitmentId: turnPlanCommitment.commitmentId, sourcePlanId: turnPlanCommitment.sourcePlanId,
-      phaseId: "fixture-run-phase", nodeId: "fixture-run-node", routeKey: turnPlanCommitment.nextExpectedTransition.routeKey,
-      stateIdentity, currentBinding, actionType, expectationId: turnPlanCommitment.nextExpectedTransition.expectationId,
+      leaseId: "fixture-run-lease",
+      commitmentId: turnPlanCommitment.commitmentId,
+      sourcePlanId: turnPlanCommitment.sourcePlanId,
+      phaseId: "fixture-run-phase",
+      nodeId: "fixture-run-node",
+      routeKey: turnPlanCommitment.nextExpectedTransition.routeKey,
+      stateIdentity,
+      currentBinding,
+      actionType,
+      expectationId: turnPlanCommitment.nextExpectedTransition.expectationId,
     },
   };
 }
 
-function choicePlanFixture(moduleId: PlanModuleId, dedupeKey: string, stateVersion: number): PlanInstance {
-  return instantiatePlanProposal({
-    moduleId, moduleVersion: "1", dedupeKey,
-    side: moduleId.startsWith("corp.") ? "corp" : "runner",
-    strategyLineIds: [], executionClass: "bounded_sequence",
-    initialViability: "ready", persistencePolicy: "locked_sequence",
-    retentionPolicy: {
-      blockedStateVersionTtl: 8, dormantStateVersionTtl: 4, completedHistoryStateVersionTtl: 2,
-      abandonWhenTargetMissing: true, protectedWhileNeedOpen: true, protectedWhileCommitted: true,
+function choicePlanFixture(
+  moduleId: PlanModuleId,
+  dedupeKey: string,
+  stateVersion: number,
+): PlanInstance {
+  return instantiatePlanProposal(
+    {
+      moduleId,
+      moduleVersion: "1",
+      dedupeKey,
+      side: moduleId.startsWith("corp.") ? "corp" : "runner",
+      strategyLineIds: [],
+      executionClass: "bounded_sequence",
+      initialViability: "ready",
+      persistencePolicy: "locked_sequence",
+      retentionPolicy: {
+        blockedStateVersionTtl: 8,
+        dormantStateVersionTtl: 4,
+        completedHistoryStateVersionTtl: 2,
+        abandonWhenTargetMissing: true,
+        protectedWhileNeedOpen: true,
+        protectedWhileCommitted: true,
+      },
+      phase: "resolve_bound_choice",
+      milestone: "bound_choice_resolved",
+      moduleState: {},
+      blockers: [],
+      resumeConditions: [],
+      completionConditions: [],
+      abandonmentConditions: [],
+      evidenceRefs: [],
     },
-    phase: "resolve_bound_choice", milestone: "bound_choice_resolved", moduleState: {},
-    blockers: [], resumeConditions: [], completionConditions: [], abandonmentConditions: [], evidenceRefs: [],
-  }, stateVersion);
+    stateVersion,
+  );
 }

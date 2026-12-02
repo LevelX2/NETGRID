@@ -98,7 +98,11 @@ export type CardIceStrengthModifierImplementation = {
   operation: "increase" | "reduce";
   amount: number;
   activeWhile: "installed" | "rezzed" | "scored";
-  sourceZone: "runner_installed" | "corp_root" | "corp_scored_agenda";
+  sourceZone:
+    | "runner_installed"
+    | "corp_root"
+    | "corp_installed"
+    | "corp_scored_agenda";
   visibility: EventVisibilityClass;
   appliesTo: {
     side: Extract<Side, "corp">;
@@ -106,6 +110,9 @@ export type CardIceStrengthModifierImplementation = {
     subtype?: string;
     sameServerAsSource?: boolean;
     encounteredOnly?: boolean;
+    sourceCardOnly?: boolean;
+    /** Uses installed ICE order, including unrezzed and unidentified ICE. */
+    position?: "outermost";
   };
 };
 

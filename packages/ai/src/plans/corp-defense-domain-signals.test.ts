@@ -1,3 +1,5 @@
+import { fixedSourceRezBranchFixture } from "../test-fixtures/fixed-source-rez-branch.test-support";
+import type { VisibleCorpIcePostInstallFortRunQuote } from "@netgrid/shared";
 import type { CorpCorePlanDomain } from "./corp-core-plan-contracts";
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { describe, expect, it, vi } from "vitest";
@@ -88,18 +90,97 @@ describe("corp defense domain signals", () => {
     const { input, candidate, facts } = layeredRemoteFixture(0, 2, 4);
     input.playerView.opponent = { credits: 4, rig: [] } as never;
     const action = input.legalActions[0]!;
+    const effectiveRunQuote = {
+      iceInstanceId: "candidate-ice",
+      iceDefinitionId: 449,
+      effectiveStrength: 0,
+      encounterStrength: 0,
+      subroutines: [{ id: "sub-1", type: "end_the_run" as const }],
+    };
     action.payload = {
       ...action.payload,
+      cardId: "candidate-ice",
       serverId: "new_remote",
       postInstallRezQuoteTargetServerId: "new_remote",
       postInstallRezQuoteProjectedServerId: "r2",
-      postInstallEffectiveRunQuoteJson: JSON.stringify({
-        iceInstanceId: "candidate-ice",
+      postInstallEffectiveRunQuoteJson: JSON.stringify(effectiveRunQuote),
+      postInstallFortRunQuoteJson: JSON.stringify({
+        schemaVersion: 1,
+        context: "post_install_fort",
+        actionId: action.actionId,
+        cardId: "candidate-ice",
         iceDefinitionId: 449,
-        effectiveStrength: 0,
-        subroutines: [{ id: "sub-1", type: "end_the_run" }],
+        targetServerId: "new_remote",
+        projectedServerId: "r2",
+        expiresAtStateVersion: input.playerView.stateVersion,
+        iceOrder: ["candidate-ice"],
+        complete: true,
+        rezComposition: { status: "independent_fixed_branches" },
+        ice: [
+          {
+            instanceId: "candidate-ice",
+            definitionId: 449,
+            known: true,
+            type: "ice",
+            owner: "corp",
+            rezzed: false,
+            strength: 0,
+            subtypes: ["wall"],
+            effectivePostRezRunQuote: {
+              context: "installed_post_rez",
+              cardId: "candidate-ice",
+              iceDefinitionId: 449,
+              targetServerId: "r2",
+              projectedServerId: "r2",
+              expiresAtStateVersion: input.playerView.stateVersion,
+              complete: true,
+              effectiveRunQuote,
+            },
+            effectiveRezCostQuote: {
+              context: "installed",
+              cardId: "candidate-ice",
+              targetServerId: "r2",
+              projectedServerId: "r2",
+              expiresAtStateVersion: input.playerView.stateVersion,
+              complete: true,
+              costKind: "fixed",
+              baseCredits: 2,
+              finalCredits: 2,
+              mandatoryAdditionalCosts: { agendaPoints: 0 },
+            },
+          },
+        ],
       }),
     };
+
+    action.payload.postInstallRezQuoteDomain = "single_source_rez";
+    action.payload.postInstallRezQuoteCostKind = "fixed";
+    action.payload.postInstallRezQuoteBaseCredits = 2;
+    action.payload.postInstallRezQuoteMandatoryAgendaPointCost = 0;
+    const fort = JSON.parse(
+      action.payload.postInstallFortRunQuoteJson as string,
+    ) as Extract<VisibleCorpIcePostInstallFortRunQuote, { complete: true }>;
+    const {
+      context: _context,
+      complete: _complete,
+      ice: _ice,
+      rezComposition: _composition,
+      ...binding
+    } = fort;
+    action.payload.postInstallSourceRezBranchesQuoteJson = JSON.stringify(
+      fixedSourceRezBranchFixture({
+        binding,
+        installedIce: fort.ice,
+        // This unit scene authors an invariant zero-strength Data Wall.
+        afterSourceRezIce: fort.ice.map((card) => ({
+          ...card,
+          rezzed: true,
+          effectiveRunQuote,
+        })),
+        availableCreditsAfterInstall: 3,
+        sourceRezCredits: 2,
+      }),
+    );
 
     expect(
       corpQualitativeIceStagingSignal(

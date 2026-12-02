@@ -1,5 +1,17 @@
-import { parseOptionalCardDefinitionIdCsv, validOptionalRezModifierDefinitionIds } from "../card-definition-id-input";
-import { readPostInstallEffectiveRunQuote } from "./post-install-ice-run-quote";
+import {
+  parseOptionalCardDefinitionIdCsv,
+  validOptionalRezModifierDefinitionIds,
+} from "../card-definition-id-input";
+import {
+  readPostInstallFortForRezPlanning,
+  readPostInstallRezQuoteDomain,
+  type PostInstallFortQuoteFailureReason,
+} from "../corp/defense/post-install-fort-run-quote";
+import {
+  readPostInstallSourceRezBranches,
+  type CompleteSourceRezBranchesQuote,
+  type SourceRezBranchesFailureReason,
+} from "../corp/defense/post-install-source-rez-branches";
 import {
   traceComparisonIsSuccessful,
   traceCorpBaseStrength,
@@ -175,7 +187,7 @@ export type CorpFundedScoreProtectionAssessment =
 export type CorpBestFundedScoreProtectionInput = Readonly<{
   serverIce: readonly CorpFundedScoreProtectionIceInput[];
   serverRoot?: readonly VisibleCard[];
-  postInstallQuoteCardId?: string;
+  installSourceCardId?: string;
   preferPostInstallSourceProgress?: boolean;
   requireCompleteRezAssessment?: true;
   runnerRig: readonly VisibleCard[];
@@ -283,14 +295,16 @@ export type UnknownCorpFundedIceInstallRouteProjection =
         | "unknown_source_definition"
         | "post_install_rez_quote_unknown"
         | "post_install_rez_quote_drift"
-        | "post_install_effective_run_quote_drift"
         | "unsupported_mandatory_rez_cost"
         | "target_server_drift"
         | "install_cost_unknown"
         | "install_cost_drift"
         | "install_payload_cost_drift"
         | "insufficient_action_resources"
-        | "after_assessment_unknown";
+        | "after_assessment_unknown"
+        | PostInstallFortQuoteFailureReason
+        | SourceRezBranchesFailureReason
+        | "post_install_source_rez_reserve_frame_unavailable";
     }>;
 
 export type CorpFundedIceInstallRouteProjection =
@@ -429,11 +443,15 @@ export function assessBestFundedCorpScoreProtection(
       : [],
   );
   if (
-    (input.postInstallQuoteCardId === undefined &&
+    (input.installSourceCardId === undefined &&
       postInstallQuoteCardIds.length > 0) ||
-    (input.postInstallQuoteCardId !== undefined &&
+    (postInstallQuoteCardIds.length > 0 &&
       (postInstallQuoteCardIds.length !== 1 ||
-        postInstallQuoteCardIds[0] !== input.postInstallQuoteCardId))
+        postInstallQuoteCardIds[0] !== input.installSourceCardId)) ||
+    (input.installSourceCardId !== undefined &&
+      !input.serverIce.some(
+        (ice) => ice.instanceId === input.installSourceCardId,
+      ))
   ) {
     return unknownFundedAssessment(
       input,
@@ -592,11 +610,11 @@ export function assessBestFundedCorpScoreProtection(
     compareSatisfying: compareSatisfyingAssessments,
     compareProgress: compareProgressAssessments,
     ...(input.preferPostInstallSourceProgress === true &&
-    input.postInstallQuoteCardId !== undefined
+    input.installSourceCardId !== undefined
       ? {
           preferAffordableProgress: (assessment: EnumeratedAssessment) =>
             assessment.selectedRezCosts.some(
-              (cost) => cost.iceInstanceId === input.postInstallQuoteCardId,
+              (cost) => cost.iceInstanceId === input.installSourceCardId,
             ),
         }
       : {}),
@@ -707,6 +725,7 @@ export function assessBestFundedCorpScoreProtection(
 function certifyPostInstallTraceStop(
   input: CorpFundedIceInstallRouteInput,
   source: CorpFundedScoreProtectionIceInput,
+  sourceRezCredits: number,
   creditsAfterInstall: number,
 ): CorpFundedScoreProtectionIceInput | undefined {
   const budget = input.terminalOffServerTraceBudget;
@@ -714,9 +733,8 @@ function certifyPostInstallTraceStop(
   if (
     !budget ||
     input.currentServer?.ice.length !== 0 ||
-    source.effectiveRezCostQuote?.complete !== true ||
-    source.effectiveRezCostQuote.costKind !== "fixed" ||
-    source.effectiveRezCostQuote.finalCredits > creditsAfterInstall ||
+    !nonNegativeSafeInteger(sourceRezCredits) ||
+    sourceRezCredits > creditsAfterInstall ||
     trace?.type !== "initiate_trace" ||
     (trace.traceSuccessEffect?.type !== "end_run_and_run_lock" &&
       trace.traceSuccessEffect?.type !==
@@ -956,32 +974,6 @@ export function projectCorpFundedIceInstallRoute(
       ],
     );
   }
-  const projectedEffectiveRunQuote =
-    projectedRezQuote.quote.costKind === "fixed"
-      ? readPostInstallEffectiveRunQuote(
-          action,
-          sourceCard.instanceId,
-          sourceCard.definitionId,
-          need.targetServerId,
-          input.currentStateVersion,
-        )
-      : undefined;
-  if (projectedEffectiveRunQuote?.status === "unknown") {
-    return unknownRoute(
-      {
-        ...base,
-        sourceCardInstanceId: sourceCard.instanceId,
-        sourceDefinitionId: sourceCard.definitionId,
-        targetServerId,
-      },
-      projectedEffectiveRunQuote.reason,
-      [
-        "fundedIceInstallRouteKnown:false",
-        `postInstallEffectiveRunQuoteReason:${projectedEffectiveRunQuote.reason}`,
-      ],
-    );
-  }
-
   const creditCost = corpIcePlacementActionCostAgreementFact(
     action,
     input.projectedInstallCredits,
@@ -1049,69 +1041,179 @@ export function projectCorpFundedIceInstallRoute(
     );
   }
 
-  const projectedSource: CorpFundedScoreProtectionIceInput = {
-    instanceId: sourceCard.instanceId,
-    known: true,
-    definitionId: sourceCard.definitionId,
-    rezzed: false,
-    ...(sourceCard.strength !== undefined
-      ? { strength: sourceCard.strength }
-      : {}),
-    ...(sourceCard.subtypes ? { subtypes: sourceCard.subtypes.slice() } : {}),
-    ...(projectedEffectiveRunQuote?.status === "known"
-      ? { effectiveRunQuote: projectedEffectiveRunQuote.quote }
-      : sourceCard.effectiveRunQuote
-        ? { effectiveRunQuote: sourceCard.effectiveRunQuote }
-        : {}),
-    effectiveRezCostQuote: projectedRezQuote.quote,
+  const quoteInput = {
+    action,
+    source: sourceCard,
+    currentIce,
+    targetServerId,
+    stateVersion: input.currentStateVersion,
   };
-  const certifiedTraceIce = certifyPostInstallTraceStop(
-    input,
-    projectedSource,
-    creditsAfterInstall,
-  );
-  const after = assessBestFundedCorpScoreProtection({
-    ...(input.currentServer?.root
-      ? { serverRoot: input.currentServer.root }
-      : {}),
-    serverIce: [...currentIce, certifiedTraceIce ?? projectedSource],
-    postInstallQuoteCardId: sourceCard.instanceId,
-    ...(input.preferPostInstallSourceProgress === true
-      ? { preferPostInstallSourceProgress: true }
-      : {}),
-    runnerRig: input.runnerRig,
-    ...(input.runnerDeckCount !== undefined
-      ? { runnerDeckCount: input.runnerDeckCount }
-      : {}),
-    ...(input.runnerSetAside ? { runnerSetAside: input.runnerSetAside } : {}),
-    ...(input.runnerMemoryUsed !== undefined
-      ? { runnerMemoryUsed: input.runnerMemoryUsed }
-      : {}),
-    ...(input.runnerMemoryLimit !== undefined
-      ? { runnerMemoryLimit: input.runnerMemoryLimit }
-      : {}),
-    runnerCredits: input.runnerCredits,
-    ...(input.runnerRunOnlyCredits !== undefined
-      ? { runnerRunOnlyCredits: input.runnerRunOnlyCredits }
-      : {}),
-    ...(input.runnerCreditPoolHorizon !== undefined
-      ? { runnerCreditPoolHorizon: input.runnerCreditPoolHorizon }
-      : {}),
-    ...(input.runnerPublicPreparedBreakers !== undefined
-      ? { runnerPublicPreparedBreakers: input.runnerPublicPreparedBreakers }
-      : {}),
-    ...(input.runnerPreparationCreditClicks !== undefined
-      ? { runnerPreparationCreditClicks: input.runnerPreparationCreditClicks }
-      : {}),
-    targetServerId: need.targetServerId,
-    observedAtStateVersion: input.currentStateVersion,
-    availableCorpCredits: creditsAfterInstall,
-    availableCorpClicks: clicksAfterInstall,
-    availableCorpAgendaPoints: input.currentCorpAgendaPoints,
-    scoreReserve: need.scoreReserve,
-    maximumRunnerAccessSuccessProbability:
-      need.objective.maximumRunnerAccessSuccessProbability,
-  });
+  const domain = readPostInstallRezQuoteDomain(action, currentIce);
+  if (domain.status === "unknown")
+    return unknownRoute(
+      {
+        ...base,
+        sourceCardInstanceId: sourceCard.instanceId,
+        sourceDefinitionId: sourceCard.definitionId,
+        targetServerId,
+      },
+      domain.reason,
+      [
+        "fundedIceInstallRouteKnown:false",
+        `postInstallRezQuoteDomainReason:${domain.reason}`,
+      ],
+    );
+  let after: CorpFundedScoreProtectionAssessment;
+  let sourceRezCredits: number;
+  let certifiedTraceIce: CorpFundedScoreProtectionIceInput | undefined;
+  if (domain.domain === "single_source_rez") {
+    const sourceBranches = readPostInstallSourceRezBranches({
+      ...quoteInput,
+      availableCreditsAfterInstall: creditsAfterInstall,
+    });
+    if (sourceBranches.status === "unknown")
+      return unknownRoute(
+        {
+          ...base,
+          sourceCardInstanceId: sourceCard.instanceId,
+          sourceDefinitionId: sourceCard.definitionId,
+          targetServerId,
+        },
+        sourceBranches.reason,
+        [
+          "fundedIceInstallRouteKnown:false",
+          `postInstallSourceRezBranchesReason:${sourceBranches.reason}`,
+          ...(sourceBranches.engineReason
+            ? [
+                `postInstallSourceRezEngineReason:${sourceBranches.engineReason}`,
+              ]
+            : []),
+        ],
+      );
+    const result = assessSourceRezBranches(
+      input,
+      sourceBranches.quote,
+      creditsAfterInstall,
+      clicksAfterInstall,
+      projectedRezQuote.quote.costKind === "variable"
+        ? projectedRezQuote.quote.variableParameter
+        : undefined,
+    );
+    if (result.status === "unknown")
+      return unknownRoute(
+        {
+          ...base,
+          sourceCardInstanceId: sourceCard.instanceId,
+          sourceDefinitionId: sourceCard.definitionId,
+          targetServerId,
+        },
+        result.reason,
+        [
+          "fundedIceInstallRouteKnown:false",
+          `sourceRezBranchAssessmentReason:${result.reason}`,
+        ],
+      );
+    after = result.assessment;
+    sourceRezCredits = result.sourceRezCost;
+    certifiedTraceIce = result.certifiedTraceIce;
+  } else {
+    const fort = readPostInstallFortForRezPlanning(quoteInput);
+    if (fort.status === "unknown")
+      return unknownRoute(
+        {
+          ...base,
+          sourceCardInstanceId: sourceCard.instanceId,
+          sourceDefinitionId: sourceCard.definitionId,
+          targetServerId,
+        },
+        fort.reason,
+        [
+          "fundedIceInstallRouteKnown:false",
+          `postInstallFortRunQuoteReason:${fort.reason}`,
+          ...(fort.engineReason
+            ? [`postInstallFortEngineReason:${fort.engineReason}`]
+            : []),
+        ],
+      );
+    const projectedIce: CorpFundedScoreProtectionIceInput[] =
+      fort.quote.ice.map((ice) => ({
+        ...ice,
+        effectiveRunQuote: ice.rezzed
+          ? ice.effectiveRunQuote
+          : ice.effectivePostRezRunQuote.effectiveRunQuote,
+      }));
+    const projectedSource = projectedIce.find(
+      (ice) => ice.instanceId === sourceCard.instanceId,
+    )!;
+    const sourceRezCost = projectedSource.effectiveRezCostQuote;
+    if (!sourceRezCost?.complete || sourceRezCost.costKind !== "fixed")
+      return unknownRoute(
+        {
+          ...base,
+          sourceCardInstanceId: sourceCard.instanceId,
+          sourceDefinitionId: sourceCard.definitionId,
+          targetServerId,
+        },
+        "post_install_fort_quote_drift",
+        [
+          "fundedIceInstallRouteKnown:false",
+          "afterInstallSourceRezCostUnknown:true",
+        ],
+      );
+    sourceRezCredits = sourceRezCost.finalCredits;
+    certifiedTraceIce = certifyPostInstallTraceStop(
+      input,
+      projectedSource,
+      sourceRezCost.finalCredits,
+      creditsAfterInstall,
+    );
+    after = assessBestFundedCorpScoreProtection({
+      ...(input.currentServer?.root
+        ? { serverRoot: input.currentServer.root }
+        : {}),
+      serverIce: projectedIce.map((ice) =>
+        ice.instanceId === sourceCard.instanceId && certifiedTraceIce
+          ? certifiedTraceIce
+          : ice,
+      ),
+      installSourceCardId: sourceCard.instanceId,
+      ...(input.preferPostInstallSourceProgress === true
+        ? { preferPostInstallSourceProgress: true }
+        : {}),
+      runnerRig: input.runnerRig,
+      ...(input.runnerDeckCount !== undefined
+        ? { runnerDeckCount: input.runnerDeckCount }
+        : {}),
+      ...(input.runnerSetAside ? { runnerSetAside: input.runnerSetAside } : {}),
+      ...(input.runnerMemoryUsed !== undefined
+        ? { runnerMemoryUsed: input.runnerMemoryUsed }
+        : {}),
+      ...(input.runnerMemoryLimit !== undefined
+        ? { runnerMemoryLimit: input.runnerMemoryLimit }
+        : {}),
+      runnerCredits: input.runnerCredits,
+      ...(input.runnerRunOnlyCredits !== undefined
+        ? { runnerRunOnlyCredits: input.runnerRunOnlyCredits }
+        : {}),
+      ...(input.runnerCreditPoolHorizon !== undefined
+        ? { runnerCreditPoolHorizon: input.runnerCreditPoolHorizon }
+        : {}),
+      ...(input.runnerPublicPreparedBreakers !== undefined
+        ? { runnerPublicPreparedBreakers: input.runnerPublicPreparedBreakers }
+        : {}),
+      ...(input.runnerPreparationCreditClicks !== undefined
+        ? { runnerPreparationCreditClicks: input.runnerPreparationCreditClicks }
+        : {}),
+      targetServerId: fort.quote.projectedServerId,
+      observedAtStateVersion: input.currentStateVersion,
+      availableCorpCredits: creditsAfterInstall,
+      availableCorpClicks: clicksAfterInstall,
+      availableCorpAgendaPoints: input.currentCorpAgendaPoints,
+      scoreReserve: need.scoreReserve,
+      maximumRunnerAccessSuccessProbability:
+        need.objective.maximumRunnerAccessSuccessProbability,
+    });
+  }
   if (after.knowledge === "unknown") {
     return unknownRoute(
       {
@@ -1192,8 +1294,10 @@ export function projectCorpFundedIceInstallRoute(
       `installCredits:${creditCost.amount}`,
       `installClicks:${clickCost.amount}`,
       "installCostSource:legal_action_agreed_projection",
-      `sourceRezCost:${projectedRezQuote.quote.finalCredits}`,
-      "sourceRezCostSource:engine_post_install_rez_quote",
+      `sourceRezCost:${sourceRezCredits}`,
+      domain.domain === "single_source_rez"
+        ? "sourceRezCostSource:engine_source_rez_branch_receipt"
+        : "sourceRezCostSource:engine_post_install_fort_rez_quote",
       `creditsAfterDefense:${after.creditsAfterDefense}`,
       `clicksAfterDefense:${after.clicksAfterDefense}`,
       `preservesReserves:${preservesReserves}`,
@@ -1202,6 +1306,255 @@ export function projectCorpFundedIceInstallRoute(
       `runnerCreditsRemainingAfter:${after.protection.runnerCreditsRemainingOnBestAccessPath}`,
       `runnerCreditTaxProgress:${runnerCreditTaxProgress}`,
     ],
+  };
+}
+
+function assessSourceRezBranches(
+  input: CorpFundedIceInstallRouteInput,
+  quote: CompleteSourceRezBranchesQuote,
+  creditsAfterInstall: number,
+  clicksAfterInstall: number,
+  parameter: VisibleVariableCorpRezCostParameter | undefined,
+):
+  | {
+      status: "known";
+      assessment: KnownCorpFundedScoreProtectionAssessment;
+      sourceRezCost: number;
+      certifiedTraceIce?: CorpFundedScoreProtectionIceInput;
+    }
+  | {
+      status: "unknown";
+      reason:
+        | "after_assessment_unknown"
+        | "post_install_source_rez_reserve_frame_unavailable";
+    } {
+  const reserve = normalizeScoreReserve(input.need.scoreReserve);
+  if (reserve.status === "unknown")
+    return { status: "unknown", reason: "after_assessment_unknown" };
+  const assess = (ice: readonly VisibleCard[]) =>
+    assessCorpScoreProtection({
+      serverIce: ice,
+      ...(input.currentServer?.root
+        ? { serverRoot: input.currentServer.root }
+        : {}),
+      runnerRig: input.runnerRig,
+      ...(input.runnerDeckCount !== undefined
+        ? { runnerDeckCount: input.runnerDeckCount }
+        : {}),
+      ...(input.runnerSetAside ? { runnerSetAside: input.runnerSetAside } : {}),
+      ...(input.runnerMemoryUsed !== undefined
+        ? { runnerMemoryUsed: input.runnerMemoryUsed }
+        : {}),
+      ...(input.runnerMemoryLimit !== undefined
+        ? { runnerMemoryLimit: input.runnerMemoryLimit }
+        : {}),
+      runnerCredits: input.runnerCredits,
+      ...(input.runnerRunOnlyCredits !== undefined
+        ? { runnerRunOnlyCredits: input.runnerRunOnlyCredits }
+        : {}),
+      ...(input.runnerCreditPoolHorizon !== undefined
+        ? { runnerCreditPoolHorizon: input.runnerCreditPoolHorizon }
+        : {}),
+      ...(input.runnerPublicPreparedBreakers !== undefined
+        ? { runnerPublicPreparedBreakers: input.runnerPublicPreparedBreakers }
+        : {}),
+      ...(input.runnerPreparationCreditClicks !== undefined
+        ? { runnerPreparationCreditClicks: input.runnerPreparationCreditClicks }
+        : {}),
+      maximumRunnerAccessSuccessProbability:
+        input.need.objective.maximumRunnerAccessSuccessProbability,
+    });
+  const baseline = assess(quote.installedIce.filter((ice) => ice.rezzed));
+  if (baseline.knowledge === "unknown")
+    return { status: "unknown", reason: "after_assessment_unknown" };
+  type Branch = CompleteSourceRezBranchesQuote["branches"][number];
+  type Candidate = EnumeratedAssessment & {
+    branch?: Branch;
+    certifiedTraceIce?: CorpFundedScoreProtectionIceInput;
+  };
+  const candidates: Candidate[] = [
+    {
+      protection: baseline,
+      selectedRezCosts: [],
+      totalRezCost: 0,
+      totalAgendaPointCost: 0,
+    },
+  ];
+  const excludesOptionalVariableTrace =
+    parameter?.kind === "x_strength" && parameter.traceLimitFromValue === true;
+  for (const branch of quote.branches) {
+    // Same explicit lower-bound scope as fundedRezOptionsForQuote: choosing
+    // not to rez this optional variable trace preserves the real installed
+    // board. Its unmodeled trace response never certifies extra protection.
+    if (excludesOptionalVariableTrace) continue;
+    const receipt = branch.sourceRez;
+    const source = branch.ice.find((ice) => ice.instanceId === quote.cardId)!;
+    const certifiedTraceIce =
+      receipt.variableRezChoice === null
+        ? certifyPostInstallTraceStop(
+            input,
+            source,
+            receipt.credits,
+            creditsAfterInstall,
+          )
+        : undefined;
+    const protection = assess(
+      branch.ice.map((ice) =>
+        ice.instanceId === quote.cardId && certifiedTraceIce
+          ? certifiedTraceIce
+          : ice,
+      ),
+    );
+    if (protection.knowledge === "unknown")
+      return { status: "unknown", reason: "after_assessment_unknown" };
+    candidates.push({
+      branch,
+      ...(certifiedTraceIce ? { certifiedTraceIce } : {}),
+      protection,
+      selectedRezCosts: [
+        {
+          iceInstanceId: receipt.cardId,
+          iceDefinitionId: receipt.iceDefinitionId,
+          credits: receipt.credits,
+          ...(receipt.mandatoryAdditionalCosts.agendaPoints > 0
+            ? { agendaPoints: receipt.mandatoryAdditionalCosts.agendaPoints }
+            : {}),
+          source: "engine_rez_cost_quote",
+          ...(receipt.variableRezChoice !== null
+            ? { variableRezChoice: receipt.variableRezChoice }
+            : {}),
+        },
+      ],
+      totalRezCost: receipt.credits,
+      totalAgendaPointCost: receipt.mandatoryAdditionalCosts.agendaPoints,
+    });
+  }
+  const affordable = candidates.filter(
+    (candidate) =>
+      !candidate.branch ||
+      (candidate.branch.funding.requiredAdditionalCredits === 0 &&
+        candidate.branch.funding.creditsAfterSourceRez >=
+          Math.min(creditsAfterInstall, reserve.totalCredits) &&
+        candidate.totalAgendaPointCost <= input.currentCorpAgendaPoints),
+  );
+  const satisfiesNow = (candidate: Candidate) =>
+    candidate.protection.protectsScore &&
+    (candidate.branch
+      ? candidate.branch.funding.creditsAfterSourceRez
+      : creditsAfterInstall) >= reserve.totalCredits &&
+    clicksAfterInstall >= reserve.hardClickReserve;
+  const satisfying = affordable
+    .filter(satisfiesNow)
+    .sort(compareSatisfyingAssessments);
+  const progress = affordable
+    .filter((candidate) => !satisfiesNow(candidate))
+    .sort(compareProgressAssessments);
+  const preferredProgress =
+    input.preferPostInstallSourceProgress === true
+      ? progress.find((candidate) => candidate.branch !== undefined)
+      : undefined;
+  const best =
+    satisfying.length > 0
+      ? satisfying[0]!
+      : (preferredProgress ?? progress[0]!);
+  const minimum = candidates
+    .filter(
+      (candidate) =>
+        candidate.protection.protectsScore &&
+        candidate.totalAgendaPointCost <= input.currentCorpAgendaPoints,
+    )
+    .sort(compareSatisfyingAssessments)[0];
+  let minimumAdditionalCredits: number | undefined;
+  if (minimum) {
+    const priceAndReserve = reserve.totalCredits + minimum.totalRezCost;
+    if (!nonNegativeSafeInteger(priceAndReserve))
+      return {
+        status: "unknown",
+        reason: "post_install_source_rez_reserve_frame_unavailable",
+      };
+    const requiredBeforeRez = minimum.branch
+      ? Math.max(
+          minimum.totalRezCost,
+          priceAndReserve - minimum.branch.funding.creditGainOnSourceRez,
+        )
+      : reserve.totalCredits;
+    minimumAdditionalCredits = Math.max(
+      0,
+      requiredBeforeRez - creditsAfterInstall,
+    );
+    // A minimum-funded Engine frame does not certify a different, higher
+    // cash frame merely to restore an additional score reserve.
+    if (
+      minimumAdditionalCredits > 0 &&
+      (!minimum.branch ||
+        minimumAdditionalCredits >
+          minimum.branch.funding.requiredAdditionalCredits)
+    )
+      return {
+        status: "unknown",
+        reason: "post_install_source_rez_reserve_frame_unavailable",
+      };
+  }
+  const creditsAfterDefense = best.branch
+    ? best.branch.funding.creditsAfterSourceRez
+    : creditsAfterInstall;
+  const preservesScoreCreditReserve =
+    creditsAfterDefense >= reserve.totalCredits;
+  const preservesHardClickReserve =
+    clicksAfterInstall >= reserve.hardClickReserve;
+  return {
+    status: "known",
+    ...(best.certifiedTraceIce
+      ? { certifiedTraceIce: best.certifiedTraceIce }
+      : {}),
+    sourceRezCost: minimum?.branch
+      ? minimum.totalRezCost
+      : best.branch
+        ? best.totalRezCost
+        : Math.min(...quote.branches.map((branch) => branch.sourceRez.credits)),
+    assessment: {
+      knowledge: "known",
+      availableCorpCredits: creditsAfterInstall,
+      availableCorpClicks: clicksAfterInstall,
+      availableCorpAgendaPoints: input.currentCorpAgendaPoints,
+      totalScoreReserveCredits: reserve.totalCredits,
+      hardClickReserve: reserve.hardClickReserve,
+      scoreReserveFingerprint: reserve.fingerprint,
+      protection: best.protection,
+      selectedRezCosts: best.selectedRezCosts,
+      totalSelectedRezCost: best.totalRezCost,
+      totalSelectedAgendaPointCost: best.totalAgendaPointCost,
+      creditsAfterDefense,
+      agendaPointsAfterDefense:
+        input.currentCorpAgendaPoints - best.totalAgendaPointCost,
+      clicksAfterDefense: clicksAfterInstall,
+      preservesScoreCreditReserve,
+      preservesHardClickReserve,
+      fundedProtection:
+        best.protection.protectsScore &&
+        preservesScoreCreditReserve &&
+        preservesHardClickReserve,
+      ...(minimum
+        ? {
+            minimumSatisfyingRezCost: minimum.totalRezCost,
+            minimumSatisfyingRezCosts: minimum.selectedRezCosts,
+            minimumSatisfyingProtection: minimum.protection,
+            minimumAdditionalCreditsToSatisfy: minimumAdditionalCredits!,
+            minimumAdditionalClicksToSatisfy: Math.max(
+              0,
+              reserve.hardClickReserve - clicksAfterInstall,
+            ),
+          }
+        : {}),
+      evidence: [
+        "fundedScoreProtectionKnown:true",
+        "sourceRezBranchFacts:engine",
+        "sourceRezPriceCountedOnce:true",
+        ...(excludesOptionalVariableTrace
+          ? ["uncertifiedOptionalSourceRezBranch:variable_trace_lower_bound"]
+          : []),
+      ],
+    },
   };
 }
 
@@ -1226,7 +1579,9 @@ function readCompleteFundedRezQuote(
     !nonNegativeSafeInteger(quote.baseCredits) ||
     !nonNegativeSafeInteger(quote.finalCredits) ||
     !validMandatoryRezCosts(quote.mandatoryAdditionalCosts) ||
-    !validOptionalRezModifierDefinitionIds(quote.reductionSourceDefinitionIds) ||
+    !validOptionalRezModifierDefinitionIds(
+      quote.reductionSourceDefinitionIds,
+    ) ||
     !validOptionalRezModifierDefinitionIds(quote.increaseSourceDefinitionIds)
   ) {
     return { status: "unknown", reason: "rez_cost_quote_drift" };

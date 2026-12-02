@@ -58,6 +58,12 @@ Hint- und Doctrine-Daten unterstützen den zuständigen Planowner. Die aktuelle
 Ability-, Kosten-, Ziel- und LegalAction-Bindung bleibt Aufgabe der Semantik
 und der Engine; ein Hint allein zertifiziert keinen ausführbaren Step.
 
+`add_current_encounter_ice_strength` projiziert den festen Stärkebetrag für
+das gerade begegnete ICE als endlichen Effekt mit `during_ice_encounter`.
+Selbsttrash bleibt als Verbrauchsrisiko erkennbar. Diese Semantik erzeugt
+weder einen Zugdauerbonus noch eine Stopgarantie; die konkrete Aktivierung
+verlangt die aktuelle private Enginequote und den bestehenden Defenseowner.
+
 Fortweite und nach dem Score einzeln gewählte ICE-Stärkeboni erhalten getrennte
 Effektziele (`score.fort_ice_strength_modifier` beziehungsweise
 `score.selected_ice_strength_modifier`). Die kombinierte kanonische

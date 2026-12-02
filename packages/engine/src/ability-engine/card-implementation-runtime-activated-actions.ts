@@ -14,6 +14,7 @@ import {
   activatedAbilityPayload,
   copySameFortIceSubroutineEffect,
   doubleChosenIceStrengthEffect,
+  currentEncounterIceStrengthEffect,
   distributeAdvancementCountersEffect,
   exposeInstalledCardEffect,
   moveTopTrashToGripEffect,
@@ -37,6 +38,7 @@ import {
   activatedAbilityBindingsForDefinition,
   type ActivatedAbilityBinding,
 } from "./card-capability-binding";
+import { currentEncounterIceStrengthTarget } from "./encounter-ice-strength";
 
 export function activatedCardImplementationAbilitiesForTiming(
   definition: CardDefinition,
@@ -248,6 +250,24 @@ export function pushActivatedCardImplementationActionsForTiming(
           ),
         );
       }
+      continue;
+    }
+    if (currentEncounterIceStrengthEffect(ability)) {
+      const target = currentEncounterIceStrengthTarget(state, sourceCardId);
+      if (!target) continue;
+      actions.push(
+        createBoundAction(
+          ability.label ?? `${definition.title}: aktuelles ICE für diese Begegnung stärken`,
+          {
+            ...activatedAbilityPayload(sourceCardId, ability, binding, state),
+            targetCardId: target.targetIceId,
+            targetDefinitionId: target.targetDefinitionId,
+            encounterStrengthRunId: target.runId,
+            encounterStrengthStateVersion: target.stateVersion,
+            encounterStrengthSourceServerId: target.sourceServerId,
+          },
+        ),
+      );
       continue;
     }
     const doubleIceStrengthEffect = doubleChosenIceStrengthEffect(ability);
