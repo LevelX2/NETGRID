@@ -277,6 +277,25 @@ function Stop-NetgridServerProcessTrees {
   }
 }
 
+function Stop-NetgridWebProcessTrees {
+  $processes = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
+  $webRoots = @(
+    $processes |
+      Where-Object {
+        # Port 3100 belongs to the primary checkout. Include cmd wrappers even
+        # without a listener: a cancelled batch can still hold web.log open.
+        $_.Name -in @("cmd.exe", "node.exe") -and
+          $_.CommandLine -match '\bpnpm\s+--filter\s+@netgrid/web\s+exec\s+next\s+dev\b' -and
+          $_.CommandLine -match '(?:^|\s)--port(?:\s+|=)3100(?:\s|$)'
+      } |
+      Select-Object -ExpandProperty ProcessId
+  )
+
+  if ($webRoots.Count -gt 0) {
+    Stop-ProcessTrees -RootProcessIds $webRoots -ProcessSnapshot $processes -Reason "web-restart"
+  }
+}
+
 Set-Location $projectRoot
 
 $lanIp = Get-LanIpv4
@@ -391,6 +410,7 @@ if ($serverBuild -and $webReadyLanBefore -and -not $RestartWeb) {
 }
 
 if ($serverBuild -and ($RestartWeb -or -not $webReadyLanBefore)) {
+  Stop-NetgridWebProcessTrees
   Stop-PortListeners -Ports @(3100)
   Write-LauncherLog "Starting web command"
   Start-NetgridProcess -Command "corepack pnpm --filter @netgrid/web exec next dev --webpack --hostname 0.0.0.0 --port 3100" -LogPath $webLog -Environment $webEnvironment
