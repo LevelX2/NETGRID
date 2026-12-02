@@ -239,9 +239,12 @@ gegen die jeweils geltenden Default- und Setvorgaben.
 
 ## Quellen und Wissen
 
-Die gemeinsamen Mechanikverträge für Überlastung/Wartung und
-Belastung/Reparatur werden aus dem gebundenen Quellrepository gelesen und
-mit Inhalt und Hash bereitgestellt, auch im Grunddesign. Aktuelle CardSpecs
+Der [gemeinsame Quellenkatalog](../architecture/card-rules/card-authoring-sources.json)
+führt dieselben Design-, Regel-, Bild- und Rahmenquellen wie normale
+Kartenaufträge. Die Dokumente werden vollständig aus dem Quellrepository
+unter `sourceContexts` bereitgestellt; das Manifest bindet auch Renderer,
+Rahmenmodule, Symbole und Illustrationsmanifeste per Hash. Dies gilt auch
+im Grunddesign und erweitert dessen Auftrag nicht. Aktuelle CardSpecs
 führen vorhandene Karten; importierte Vorentwürfe und frühere Arbeitsfassungen
 sind Anregungs- beziehungsweise Verlaufsquellen.
 
@@ -319,11 +322,18 @@ benannte Ursachenhypothese und einen überprüfbaren nächsten Schritt.
 
 ## Unabhängige Ergebnisannahme
 
-Vorgelegte Design- und Reviewergebnisse werden durch einen anderen Agenten
-fachlich geprüft. Der Abnahmeauftrag bindet Ziel, ursprünglichen Auftrag,
-Eingabefassung und Nachweise. Autor und Abnehmer benötigen verschiedene
-roleIds und Sitzungen. Das bloße Einreichen eines formal gültigen Ergebnisses
-ist noch keine fachliche Annahme.
+Autorenrevisionen und Arbeitspläne erhalten eine unabhängige Inhaltsannahme.
+Der Abnahmeauftrag bindet Ziel, ursprünglichen Auftrag, Eingabefassung und
+Nachweise. Autor und Abnehmer benötigen verschiedene roleIds und Sitzungen.
+Das bloße Einreichen eines Autorenentwurfs ist noch keine Inhaltsannahme.
+
+Unabhängige Fachprüfungen und Gesamtprüfungen im Projektpfad werden nach
+Validierung ihres Originalclaims direkt übernommen. Der Controller prüft
+Kartenfassungen, gemeinsame Regel-/Slotbindung, Quellen, Rolle und Sitzung
+vor der Einreichung erneut. Ein weiteres Modell prüft diese Prüfung nicht.
+Ein übernommenes `revise`, `blocked` oder `not_evaluated` bleibt offene
+Facharbeit und erlaubt keinen fachlichen Abschluss. Eine unveränderte,
+vollständig geprüfte Setfassung benötigt keine zweite Gesamtprüfung.
 
 Die Rolle review-acceptance liefert je gebundenem Ziel eine Entscheidung mit
 taskId, inputHash, decision und reason. decision ist accept,

@@ -7,11 +7,16 @@ import { chromium } from "@playwright/test";
 import { ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
 import { normalCardImplementations } from "../src/normal-card-implementations.ts";
 import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
+import {
+  readAuthoringCatalog,
+  renderingSourcePaths,
+} from "../src/authoring-sources.ts";
 
 const repository = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../..",
 );
+const authoringCatalog = readAuthoringCatalog(repository);
 const option = (name, fallback) => {
   const at = process.argv.indexOf(name);
   return at < 0 ? fallback : process.argv[at + 1];
@@ -37,16 +42,13 @@ const snapshot = await readSnapshot();
 const framesFile = path.resolve(
   option(
     "--frames-source",
-    path.join(
-      snapshot.sourceRepository,
-      "docs/ui-designsets/maintenance-window/frames.mjs",
-    ),
+    path.join(snapshot.sourceRepository, authoringCatalog.rendering.frames),
   ),
 );
 const artDirectory = path.resolve(
   option(
     "--art-directory",
-    path.join(repository, "docs/ui-designsets/maintenance-window-studio/art"),
+    path.join(repository, authoringCatalog.rendering.artworkDirectory),
   ),
 );
 const output = path.resolve(
@@ -287,7 +289,9 @@ try {
   // Use the ordinary picture window whenever the complete rules fit. Longer
   // Rules receive only the extra height established by measurement.
   for (const card of cards.filter((card) =>
-    ["upgrade", "program", "node", "hardware", "resource"].includes(card.family),
+    ["upgrade", "program", "node", "hardware", "resource"].includes(
+      card.family,
+    ),
   )) {
     for (const rulesInset of [60, 120, 180, 240, 280]) {
       if (!layouts[card.id].belowProfileMinimum) break;
@@ -421,46 +425,24 @@ try {
     frames: {
       sourceFile: framesFile,
       sha256: sha(
-        JSON.stringify([
-          { source: "frames.mjs", sha256: sha(await readFile(framesFile)) },
-          {
-            source: "card-rule-symbols.mjs",
-            sha256: sha(
-              await readFile(
-                path.join(repository, "scripts/lib/card-rule-symbols.mjs"),
-              ),
-            ),
-          },
-          {
-            source: "card-face-layout.mjs",
-            sha256: sha(
-              await readFile(
-                path.join(repository, "scripts/lib/card-face-layout.mjs"),
-              ),
-            ),
-          },
-          ...(await Promise.all(
-            [
-              "card-frame-format.mjs",
-              "ice-strength-field.mjs",
-              "sentry-card-renderer.mjs",
-              "node-card-frame.mjs",
-            ].map(async (source) => ({
+        JSON.stringify(
+          await Promise.all(
+            renderingSourcePaths(authoringCatalog).map(async (source) => ({
               source,
               sha256: sha(
-                await readFile(path.join(repository, "scripts/lib", source)),
+                await readFile(
+                  source === authoringCatalog.rendering.frames
+                    ? framesFile
+                    : path.join(repository, source),
+                ),
               ),
             })),
-          )),
-        ]),
+          ),
+        ),
       ),
       sourceDependencies: [
-        "scripts/lib/card-rule-symbols.mjs",
-        "scripts/lib/card-face-layout.mjs",
-        "scripts/lib/card-frame-format.mjs",
-        "scripts/lib/ice-strength-field.mjs",
-        "scripts/lib/sentry-card-renderer.mjs",
-        "scripts/lib/node-card-frame.mjs",
+        authoringCatalog.rendering.renderer,
+        ...authoringCatalog.rendering.dependencies,
       ],
     },
     physicalSizeMm: { width: 63, height: 88 },

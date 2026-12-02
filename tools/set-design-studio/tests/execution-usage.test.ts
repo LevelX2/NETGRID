@@ -394,6 +394,8 @@ const input = (): AgentInput => {
       attempt: 1,
       inputHash: "hash",
       reviewOf: [],
+      roleRevision: "fixture-role",
+      sourceRevision: "fixture-source",
     },
     feedback: null,
     role: "designer-world",
@@ -683,7 +685,9 @@ test("Technische Korrektur resümiert dieselbe Sitzung mit unverändertem Origin
     },
   };
   original.task.inputHash = "";
-  original.task.inputHash = createHash("sha256").update(JSON.stringify(original)).digest("hex");
+  original.task.inputHash = createHash("sha256")
+    .update(JSON.stringify(original))
+    .digest("hex");
   const serialized = JSON.stringify(original);
   const answer = {
     summary: "Lokale Prüfung, globale Befunde bleiben offen.",

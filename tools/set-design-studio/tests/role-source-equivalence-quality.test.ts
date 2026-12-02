@@ -39,7 +39,7 @@ function bundle(): SourceBundle {
   return {
     repository: "C:/source-fixture",
     framework: "Gebundene Fachquelle.",
-    ruleContracts: [],
+    authoringSources: [],
     manifest: [{ path: "docs/source.md", hash: hash("Gebundene Fachquelle.") }],
     titles: [],
     setBrief: {

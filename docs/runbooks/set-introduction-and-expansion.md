@@ -7,6 +7,13 @@ vorausgesetzt. Die privaten Version-0-Regeln in [AGENTS.md](../../AGENTS.md)
 und die [globalen Designvorgaben](../set-design/knowledge/set-design-defaults.md)
 führen diesen Arbeitsmodus.
 
+Normale Kartenaufträge und Studioaufträge lesen dieselben aktuellen Quellen
+aus dem [gemeinsamen Katalog](../architecture/card-rules/card-authoring-sources.json).
+Die [Quellenbindung](../architecture/card-rules/card-authoring-context.md)
+führt Designregeln, Setbrief, Mechanikverträge, Bild-/Rahmenvorgaben und das
+vollständige Renderbündel. Die für die jeweilige Phase passenden Originale
+verwenden; der Zugangsweg erzeugt keine eigenen Regeln oder Rahmenkopien.
+
 ## Ein neues Set beginnen
 
 1. **Den Auftrag knapp festlegen.** Setbrief mit Umfang oder Größenbereich,

@@ -127,6 +127,15 @@ Ein voller Kartenbestand bestätigt weder einen abgeschlossenen Lauf noch
 aktuelle Fachprüfungen. Konkrete offene Betriebspunkte stehen im
 [Runbook](../../runbooks/set-design-studio.md#bekannte-offene-anzeige--und-nachweispunkte).
 
+## Gemeinsame Informationsgrundlage
+
+Der [Quellenkatalog](card-authoring-sources.json) und der
+[gemeinsame Quellenvertrag](card-authoring-context.md) führen dieselben Regeln,
+Bild-/Rahmenfestlegungen und Renderquellen für normale Kartenaufträge und
+Studioarbeit. Der Quellcheckout führt die fachlichen Inhalte; der
+Werkzeugcheckout führt Rollenprofile, Skills, SDK und Controller. Aktuelle
+Dokumente werden vollständig und per Hash in die Aufträge gebunden.
+
 ## Ziel und Anschluss an den aktuellen Entwurf
 
 Ein kleines Designteam soll über längere Zeit Karten entwerfen, voneinander
@@ -225,8 +234,10 @@ die Rückmeldungen verarbeitet. Unterschiedliche Rollen allein garantieren
 keine unabhängigen Erkenntnisse; gemeinsame Modellfehler bleiben möglich.
 Messbare Gegenproben und menschliche Rückmeldung sind deshalb eigene Quellen.
 
-Vorgelegte Facharbeit wird durch einen eigenen Abnahmeauftrag in einer anderen
-Rolle und Codex-Sitzung geprüft. Eine Rückgabe nennt Schwächen, Belege und
+Autorenrevisionen und Arbeitspläne erhalten einen eigenen unabhängigen
+Inhaltsabnahmeauftrag. Fach- und Gesamtprüfungen stammen bereits von einer
+anderen Rolle und Sitzung als der Entwurf; sie werden nach Validierung ihrer
+Originalbindung direkt übernommen und erhalten keine weitere Metaabnahme. Eine Rückgabe nennt Schwächen, Belege und
 ein überprüfbares Überarbeitungsziel. Sie geht an den ursprünglichen Autor,
 der eine neue gebundene Fassung einreicht. Nach höchstens drei erfolglosen
 Autorenversuchen eskaliert der Lauf sichtbar. Frühere Abnahmeentscheidungen
