@@ -108,7 +108,8 @@ function setup() {
 function inputFor(state: GameState) {
   const cards = new Map<number, number>();
   for (const card of Object.values(state.cardInstances)) {
-    if (card.owner !== "corp" || card.zone.zone === "identity") continue;
+    if (card.owner !== "corp" || card.instanceId === state.corp.identity)
+      continue;
     cards.set(card.definitionId, (cards.get(card.definitionId) ?? 0) + 1);
   }
   // Current central exposure reconciles the whole own deck. A bare DTO omits
