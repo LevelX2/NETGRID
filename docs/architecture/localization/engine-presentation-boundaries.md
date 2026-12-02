@@ -136,6 +136,40 @@ Formatters werden dabei nicht automatisch übernommen. Der produktive Pfad
 bindet deshalb `chronicle-detail-presentation.ts` für strukturierte
 Ereignisdetails, Zusatzinformationen und Effektergebnisse ein.
 
+Die Spielchronik setzt `omitTurnActorPrefix`: Der Formatter lässt das führende
+Akteurspräfix nur weg, wenn die handelnde Seite mit der gespeicherten Zugseite
+übereinstimmt. Aktionen der anderen Seite bleiben auch innerhalb einer
+Run-Gruppe ausdrücklich benannt. Ohne Zugkontext sowie bei der Spielvorbereitung
+bleibt die Zuordnung sichtbar. `chronicle-narration.ts` wendet dieselbe Regel
+auf automatische und ergänzende Einträge an. Öffentliche Zugbeginneffekte,
+einschließlich wiederkehrender Credit-Auszahlungen, gehören bereits zum neuen
+Zug, auch wenn sie im vorherigen Zugende oder Abwurfereignis stehen.
+Fremde Empfänger und Ziele bleiben ausdrücklich benannt. Aktionshinweise
+verwenden weiterhin vollständige Texte. Nach Wegfall eines Präfixes beginnt
+der Text groß; originale Kartennamen behalten ihre Schreibweise.
+
+Zusammengefasste Ergebnisse derselben öffentlich gebundenen Quellenkarte
+werden in der Chronik direkt an die Aktion angeschlossen, etwa
+„Accounts Receivable gespielt · 9 Credits erhalten.“ Die gemeinsame
+Definitions-ID bindet Quelle und Ergebnis; Kartenname und handelnde Seite
+werden darin nicht erneut genannt. Betrifft ein Ergebnis die andere Seite,
+bleibt diese ausdrücklich benannt. Fremde Quellen und eigenständige Effekte
+behalten ihren Quellenbezug. Die Kürzung entsteht aus den strukturierten
+Effektdaten vor der Übersetzung, nicht durch Ersetzen von Kartennamen im Text.
+
+Bei einer Kartenfähigkeit mit mehreren gebundenen Ergebnissen steht die
+Quelle einmal vor der Ergebnisfolge. Markertexte wiederholen die betroffene
+Seite nicht als Ziel, wenn das Ereignis kein eigenes Kartenziel benennt.
+Eigenständige Quellen, unterschiedliche Ziele und Markertypen bleiben
+unterscheidbar. Eine direkt nach der MU-Bereinigung installierte Karte wird
+nicht zusätzlich als ihre eigene Installationsquelle ausgegeben.
+
+Entwicklungseinträge nennen den öffentlichen Ort bereits im Haupttext:
+verdeckte Root-Karten etwa als „Eine verdeckte Karte im Root von Remote 5
+entwickelt.“ Ort und Bereich stammen aus `serverId`/`serverLabel` und
+`installPlacement` des Ereignisses. Verdeckte Identitäten bleiben verdeckt;
+der aktuelle Brettzustand ist keine Quelle für historische Orte.
+
 Die Formatierung in DE/EN/FR umfasst insbesondere:
 
 - Würfel und Wahlfolgen (Social Engineering, Playful AI, Blink, Startzugwürfe),
@@ -148,6 +182,32 @@ Die Formatierung in DE/EN/FR umfasst insbesondere:
   wiederkehrende Credits, Kosten und öffentliche Karteneffekte;
 - ursprünglichen, verhinderten und verbleibenden Subroutinenschaden sowie
   öffentliche Folgen von Zugriffseffekten.
+
+Aktivierte Kartenfähigkeiten melden ihre Nutzung und das tatsächlich
+ausgeführte Ergebnis, niemals pauschal „Fähigkeit aufgelöst“. Liegen bereits
+zusammengefasste öffentliche Ergebnisse vor, bilden diese den Haupttext aus
+Sicht des Betrachters. Ein allgemeiner Nutzungssatz und eine zweite Nennung
+der handelnden Seite werden nicht vorangestellt. Ohne abgeschlossenes
+Ergebnis bezeichnet der Text die Nutzung beziehungsweise die begonnene
+Auswahl; geplante Mengen gelten weiterhin nicht als ausgeführt.
+
+Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Vorrangrelais,
+Vorschuss und Nachtredaktion nennen Credit- beziehungsweise Ziehergebnisse.
+Boxenteams `repairedCardCount` und `paidRepairCredits` stammen aus der
+ausgeführten Reparatur und werden durch `public-card-ability-context.ts`
+veröffentlicht. ICE-Stärkeänderungen veröffentlichen dort ihren tatsächlichen
+Wert, `encounter_end` und das bekannte Begegnungsziel; gewöhnliche private
+Aktionsziele werden dadurch nicht öffentlich. Nachbild und Schichtplaner
+unterscheiden Vorbereitung und Ergebnis. Die bestätigten Auswahlfolgen von
+Aktentresor und Kaltarchiv sowie Phantomsenders vorzeitiges Trace-Ende besitzen
+eigene Texte.
+
+`maintenance-window-chronicle.test.ts` entdeckt alle direkt aktivierten
+Fähigkeiten des Sets aus der Registry und prüft ihre Basistexte in DE/EN/FR.
+Native Engine-Aktionen prüfen zusätzlich Einnahmen, Ziehen, Reparaturmengen,
+ICE-Stärkereduktion, Trace-Abbruch und öffentliche Auswahlfolgen. Die
+zugehörige Eventprojektion prüft fehlende Ergebnisbindungen und unveröffentlichte
+private Zieldefinitionen separat.
 
 Karteneffekte, die mit einem Spieleintrag zusammengefasst werden, stehen mit
 ihrem tatsächlichen Ergebnis im Titel und bleiben damit auch im einfachen

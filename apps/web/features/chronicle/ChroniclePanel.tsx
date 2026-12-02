@@ -598,6 +598,7 @@ function chronicleEntriesWithRunGroups(
 
     const eventItem = formatChronicleEvent(event, side, {
       ...(contextByEventId[event.eventId] ?? {}),
+      omitTurnActorPrefix: true,
       runServerLabel: activeRunServerLabel,
       accessContext:
         accessOutcomePlan.accessContextByOutcomeEventId[event.eventId] ?? null,
@@ -608,6 +609,10 @@ function chronicleEntriesWithRunGroups(
       side,
       contextByEventId[event.eventId]?.cardPresentationsById,
       translate,
+      {
+        ...(contextByEventId[event.eventId] ?? {}),
+        omitTurnActorPrefix: true,
+      },
     );
     const items =
       shouldSuppressChronicleEventItem(event, projectionSuppressedEventIds) ||
