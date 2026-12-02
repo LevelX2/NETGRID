@@ -1455,6 +1455,8 @@
       "acceptInstallations": "Installationen übernehmen"
     },
     "runOutcome": {
+      "hqSuccess": "Erfolgreicher HQ-Run",
+      "creditsLost": "Die Korp verliert {amount, plural, one {# Credit} other {# Credits}}. Kein Karten-Access auf HQ.",
       "title": "Run-Ergebnis",
       "continue": "Weiter"
     },
@@ -1481,6 +1483,18 @@
       "continue": "Weiter"
     },
     "access": {
+      "sourceDescription": {
+        "hq_agendas": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {count, plural, one {eine Agenda} other {# Agenden}} aus HQ durch {source} vorgezeigt.",
+        "rd_cards": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {count, plural, one {die oberste R&D-Karte} other {die obersten # R&D-Karten}} durch {source} aufgedeckt.",
+        "gypsy_rd": "{actor, select, you {Du deckst} runner {Der Runner deckt} other {Die Korp deckt}} R&D mit {source} {count, plural, =0 {Karte für Karte} other {weiter}} auf."
+      },
+      "cardRevealedBy": "Durch {source} aufgedeckt",
+      "cardTrashedBy": "Durch {source} getrasht",
+      "outcome": {
+        "declined": "{card} wurde nicht getrasht.",
+        "trashed": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {card} getrasht.",
+        "stolen": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} die Agenda {card} erbeutet."
+      },
       "archivesRevealed": "Archivkarten aufgedeckt",
       "confirmAgenda": "Agenda bestätigen",
       "hqAgendasRevealed": "HQ-Agenden vorgezeigt",

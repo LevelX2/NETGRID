@@ -171,9 +171,9 @@ describe("run window layering", () => {
     expect(pageSource).toContain(
       "actionCueAfterAiAdvanceRequest(presentation.current)",
     );
-    expect(
-      pageSource.match(/dismissActionCueForAiAdvance\(\)/g),
-    ).toHaveLength(2);
+    expect(pageSource.match(/dismissActionCueForAiAdvance\(\)/g)).toHaveLength(
+      2,
+    );
   });
 
   it("defines subtle ambience backgrounds for interaction windows", () => {
@@ -347,9 +347,11 @@ describe("run window layering", () => {
     );
     expect(accessReviewModalSource).toContain("<DamageImpactMeter");
     expect(accessReviewModalSource).toContain('" hasDamageImpact"');
-    expect(accessReviewModalSource).toContain("reveal.card?.known && reveal.card.title");
+    expect(accessReviewModalSource).toContain(
+      "reveal.card?.known && reveal.card.title",
+    );
     expect(accessReviewModalSource).toContain("sourceTitle: displayText(");
-    expect(accessReviewModalSource).toContain("reveal.outcomeStatus");
+    expect(accessReviewModalSource).toContain("reveal.outcome");
   });
 
   it("keeps multiaccess reviews match-scoped and acknowledgment-driven", () => {

@@ -69,7 +69,7 @@ describe("winning agenda access result sequence", () => {
       );
       expect(reveal).toMatchObject({
         eventId: 102,
-        outcomeKind: "stolen",
+        outcome: { kind: "stolen" },
         dismissLabel: "Agenda bestätigen",
         actions: [],
         card: {
@@ -82,7 +82,7 @@ describe("winning agenda access result sequence", () => {
           accessRevealAvailable: Boolean(reveal),
           accessRevealDismissed: false,
           accessRevealKind: reveal?.kind ?? null,
-          accessOutcomeKind: reveal?.outcomeKind ?? null,
+          accessOutcomeKind: reveal?.outcome?.kind ?? null,
           matchEnded: true,
           damagePresentationPending: false,
           resultAvailable: true,
@@ -173,7 +173,7 @@ describe("winning agenda access result sequence", () => {
       eventId: 104,
       kind: "access",
       serverLabel: "R&D",
-      outcomeKind: "stolen",
+      outcome: { kind: "stolen" },
       card: {
         definitionId: 11035,
         title: "Main-Office Relocation",
@@ -187,7 +187,7 @@ describe("winning agenda access result sequence", () => {
         accessRevealAvailable: Boolean(reveal),
         accessRevealDismissed: confirmed,
         accessRevealKind: reveal?.kind ?? null,
-        accessOutcomeKind: reveal?.outcomeKind ?? null,
+        accessOutcomeKind: reveal?.outcome?.kind ?? null,
         matchEnded: true,
         damagePresentationPending: false,
         resultAvailable: true,

@@ -103,6 +103,7 @@ export type DamageImpactCue = {
   coreDamageAfter?: number;
   runnerMaxHandSizeAfter?: number;
   sourceLabel: string;
+  sourceDefinitionId?: CardDefinitionId;
 };
 
 export type DamageImpactAudioCue = {
@@ -596,12 +597,27 @@ export function deriveDamageImpactCues(
       const visibleSource = sourceDefinitionId
         ? visibleCards.get(sourceDefinitionId)
         : undefined;
+      const publicTitle = stringValue(payload.title);
+      const resolvedSourceTitle = stringValue(
+        resolvedDamageEffect?.sourceTitle,
+      );
       const sourceLabel =
         visibleSource?.title ??
-        stringValue(payload.title) ??
-        stringValue(resolvedDamageEffect?.sourceTitle) ??
+        publicTitle ??
+        resolvedSourceTitle ??
         input.translate?.("effect.corpEffect") ??
         "Korp-Effekt";
+      // An ID alone does not make a damage source public. Keep the identity
+      // bound to the same visible/public branch that supplied its name.
+      const displaySourceDefinitionId = visibleSource
+        ? sourceDefinitionId
+        : publicTitle
+          ? (cardDefinitionIdValue(payload.cardDefinitionId) ??
+            cardDefinitionIdValue(payload.publicRevealDefinitionId) ??
+            cardDefinitionIdValue(payload.sourceDefinitionId))
+          : resolvedSourceTitle
+            ? cardDefinitionIdValue(resolvedDamageEffect?.sourceDefinitionId)
+            : undefined;
       return {
         cueId: `${input.viewerSide}:${event.eventId}:damage-impact`,
         eventId: event.eventId,
@@ -617,6 +633,9 @@ export function deriveDamageImpactCues(
           ? { runnerMaxHandSizeAfter }
           : {}),
         sourceLabel,
+        ...(displaySourceDefinitionId
+          ? { sourceDefinitionId: displaySourceDefinitionId }
+          : {}),
       };
     })
     .filter((cue): cue is DamageImpactCue => Boolean(cue));
@@ -1000,7 +1019,9 @@ function turnPhaseSide(phase: PlayerView["phase"]): Side | null {
   return null;
 }
 
-function visibleCardsByDefinition(view: PlayerView): Map<CardDefinitionId, VisibleCard> {
+function visibleCardsByDefinition(
+  view: PlayerView,
+): Map<CardDefinitionId, VisibleCard> {
   const cards = [
     ...view.own.gripOrHq,
     ...view.own.heapOrArchives,
