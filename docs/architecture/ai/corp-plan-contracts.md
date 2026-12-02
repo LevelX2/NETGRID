@@ -2028,6 +2028,19 @@ Credits auch alle obligatorischen Agendapunkte der aktuellen vollständigen,
 quellen- und zielgebundenen Engine-Quote vorhanden sind. Ein fehlender Punkt
 schließt zweckgebundenes Staging nicht pauschal aus, erhält aber den Meilenstein
 „für späteres Rez vorbereitet“ statt bereits finanzierten Schutz zu behaupten.
+Die begrenzte Installationsvorbereitung besitzt dafür einen eigenen Nachweis
+aus dem vollständigen aktuellen AfterInstall-Snapshot. Bei variablen
+Quellkosten ist dies der ausdrücklich gequotete `installedIce`-Stand der
+Source-Rez-Branches. Der Defense-Routenscan bindet diesen Nachweis an Action,
+Quelle, Ziel, Reihenfolge und StateVersion. Ein Zertifikat für gemeinsam
+komponierte zukünftige Rezzweige ist für die aktuelle Installation nicht
+erforderlich. Deren Schutzwirkung darf dabei weiterhin unknown sein; sie wird
+weder als Effektlücke noch als ausgeschöpfte direkte Schutzroute ausgegeben.
+Die begrenzte Zahl gestufter Schichten sowie die bestehenden Parent-, Need-,
+Positions-, Score-, Central-Reserve-, Kosten- und Klickgrenzen bleiben
+verbindlich. Ein fehlender, unvollständiger oder abweichender Snapshot lässt
+diese Vorbereitung nicht zu. „Rezbereit“ bezeichnet hier nur das belegte
+Budget der gestuften Quelle, keine Garantie für den gemeinsam gerezzten Fort.
 Fehlende oder widersprüchliche Kostendaten scheitern mit strukturierter Diagnose.
 
 Jede generische native Defense-Zuglinie trägt die Prioritätsklasse ihres
@@ -2399,6 +2412,54 @@ Unvollständige Austauschquoten begründen keine erfundene Stop- oder Taxwirkung
 Ein fehlender beziehungsweise falsch gebundener Quote scheitert strukturiert.
 Der Pass ist eine ausdrückliche Engine-Action desselben Plans, kein Fallback.
 
+`currentEncounterDefenseQuotes` unterscheidet die ETR-Ergänzung
+(`add_end_the_run`) vom aufgelösten Begegnungs-Stärkebonus (`ice_strength`).
+Letzterer bindet die aktuelle LegalAction und Capability, aktive Rootquelle,
+physischen Quellenfort, Ziel-ICE, Run, StateVersion, Creditkosten, Selbsttrash
+und Begegnungsende. Der bestehende LegalAction-Host projiziert die angebotene
+Ability mit dem kanonischen Aktivierungsresolver auf einem Zustandsklon;
+Creditbezahlung, tatsächlicher Quelltrash und Effekt werden nicht in der KI
+nachgebaut. Die Engine quotiert das Ziel und dessen sichtbare Breakantwort
+vor und nach diesem Übergang frisch. Unbekannte Quellen-/Kostenfelder,
+zusätzliche Lifecycle-Arbeit und unbelegte installierte Runner-Sichtbarkeit
+bleiben ausdrücklich unvollständig. Öffentliche Offers und Runner-Views
+erhalten diese privaten Gegenfakten nicht.
+
+Defense aktiviert diese endliche Leistung im derzeitigen bewiesenen Schnitt
+nur, wenn sie eine zuvor bezahlbare sichtbare Breakroute für noch offene ETR
+unbezahlbar macht. Bereits gebrochene ETR und bereits unbezahlbare Ausgangs-
+Breakrouten rechtfertigen keinen Verbrauch. Der Effekt wird an der exakten
+Capability erkannt; Hints erteilen weder Zahlungs- noch Schutznachweise.
+Die normale Pass-Action bleibt beim selben Owner. Der native Nachweis bindet
+Plan, Step, Route und ausgeführte Action und bestätigt Kosten, Quelltrash,
+Breaklegalität und Replay. Das belegt keinen garantierten gesamten Run-Stopp,
+keine allgemeine Installationsstrategie und keine Kartenset-Balance.
+
+Die vorgelagerte Installation beziehungsweise Approach-Rez derselben endlichen
+Stärkefamilie bleibt bei `corp.defend_servers`. Die private
+`corpEncounterStrengthPreparationQuoteJson` bindet das tatsächlich jetzige
+Install-/Rezangebot an Quelle, Fort, ICE-Reihenfolge, aktuelle Run-ID oder
+ausdrücklich `null`, StateVersion und den vollständigen Creditbedarf für
+Installation, Rez und eine spätere Aktivierung. Sie erfindet keine zukünftige
+Action-ID. `same_board_and_visible_runner_budget` bezeichnet eine bedingte
+Potenzialbewertung; Änderungen des Boards oder Runnerbudgets benötigen neue
+Fakten. Erst im wirklichen Encounter erteilt das neue aktuelle Angebot mit
+seiner eigenen Quote die Aktivierungsgrundlage.
+
+Der erste positive Setup-Schnitt verlangt eine bekannte Agenda hinter genau
+einem bereits gerezzten festen ETR-ICE, eine reine Credit-/Selbsttrashfähigkeit
+und vollständig geklärte sichtbare Hintergrundmechanik. Die Engine liefert
+die frischen vor-/nachherigen Begegnungsstärken und Breakkosten; die KI addiert
+keinen Stärkewert aus einem Hint. Defense bereitet nur eine zuvor bezahlbare,
+danach unbezahlbare sichtbare Breakroute vor und wahrt bestehende Score- und
+Central-Rezreserven. Unbelegte Mehrschicht-, Lifecycle-, passive oder verdeckte
+Kontexte bleiben ausdrücklich unvollständig. Eine bereits blockierte oder
+weiterhin bezahlbare Route rechtfertigt keinen Verbrauch. Ausführbares Scoring
+und wertvollere konkurrierende Verteidigung behalten ihre vorhandene Priorität.
+Native 45-Karten-Deckfälle belegen die gewählte und bezahlte
+Installation→Rez→Aktivierung einschließlich Action-/Step-/Routebindung,
+Breaklegalität und Replay. Das ist kein Vollpartien- oder Balancenachweis.
+
 Der endliche einzelne ICE-Stärkepuls gehört ebenfalls diesem Defenseowner.
 Die private aktuelle Enginequote bindet Vorbereitung beziehungsweise
 Aktivierung an Quelle, Ziel, Action-ID, StateVersion, Zahlungen, Quellentrash
@@ -2469,6 +2530,54 @@ höheres X, variable Traces und ungebundene bezahlte Subroutinen erhalten
 dadurch keinen erfundenen Schutzwert. Die aktuelle Rezentscheidung wird bei
 Erreichen des ICE erneut gebunden. Die realen Regressionen vergleichen Vorschau, Defense-Planroute und
 den tatsächlich angewandten Basisrez sowie die unveränderte Eingabestruktur.
+
+Vollständige Installationsvergleiche folgen der privaten Engine-Domain
+`postInstallRezQuoteDomain`. Sind alle bisherigen Fortschichten bereits gerezzed,
+lautet sie `single_source_rez`; sonst `joint_rez_composition`. Defense prüft diese
+Bindung gegen den sichtbaren aktuellen Rezzustand. Eine fehlende, unbekannte oder
+abweichende Domain bleibt typisiert unbekannt. Der gewählte Nachweis wird bei
+Fehlern nicht durch die andere Domain oder eine alte skalare Quellenquote ersetzt.
+
+`single_source_rez` verwendet ausschließlich
+`postInstallSourceRezBranchesQuoteJson`: eine feste Quelle mit `variableRezChoice:
+null`, genau Mindest-X, erster bezahlter Stopp oder beide einzeln bezeugten
+Subtypenformen. `installedIce` hält den tatsächlichen Stand vor dem Quellenrez;
+jeder Zweig hält den nach genau diesem bezahlten Rez vollständig neu berechneten
+Fort. Damit werden auch Änderungen bereits gerezzter Empfänger neu gequotet.
+Alle Zweige und Zahlungsbelege sind an dieselbe Installationsaction, Quelle,
+Definition, Ziel, projizierte Server-ID, Reihenfolge und StateVersion gebunden.
+Der Receiptpreis muss außerdem zur entsprechenden gebundenen Quellenkostenquote
+passen. Obligatorische Agendapunkte werden in diesem begrenzten Zukunftsvertrag
+noch nicht projiziert; ihre Installationsvorbereitung bleibt gesondert möglich.
+
+Die Funding-Vorbedingung erklärt ausdrücklich, welche zusätzlichen Credits vor
+diesem hypothetischen Rez nötig wären. Ein unfinanzierter Zweig wird nicht zum
+aktuell finanzierten Schutz; Quellenpreis und Einnahmen werden genau einmal
+bilanziert. Ein anderer, höherer Geldstand zur Wiederherstellung zusätzlicher
+Scorereserven benötigt einen passenden weiteren Engine-Nachweis. Die bestehenden
+Präferenzen für Quellenfortschritt, kostenfreie Varianten bei bereits fehlender
+Reserve sowie belegte Zero-Bid-Tracestopps bleiben beim selben Funding-Owner.
+Die optionalen `x_strength`-Quellen mit `traceLimitFromValue` behalten allein den
+bestehenden sichtbaren Schutz-Unterwert ohne angerechneten Traceerfolg; alle
+anderen unmodellierten Wirkungen bleiben unbekannt.
+
+`joint_rez_composition` verwendet `postInstallFortRunQuoteJson`. Jede Schicht
+stammt aus demselben neuen Installationsstand; alte Layerquotes werden nicht
+angehängt. Gemeinsame virtuelle Rezbewertungen sind nur mit dem Engine-Zertifikat
+`rezComposition.status: independent_fixed_branches` zulässig. Ein vollständiger
+Installationsstand ohne dieses Zertifikat bleibt für die getrennte aktuelle
+Installationsvorbereitung lesbar, belegt aber keine gemeinsame Rezstellung.
+Bedingte Selbstboni werden nicht als allgemeine ICE-Unterstützung oder dauerhafte
+Basisstärke in Hints projiziert.
+
+Beide Zukunftsverträge verweigern verdeckte Runner-Hintergrundquellen bereits
+vor deren Definitionseinsicht mit dem identitätsneutralen Grund
+`hidden_background_source`. Sie begründen keine Einsicht in verdeckte Identitäten.
+Gedruckte spätere Trace-, Zufalls- oder Folgeroutinen können beim Quellenrez
+unverändert bleiben; der vollständige Engine-Fort belegt dadurch noch keinen
+modellierten Runnerpfad oder Traceerfolg. Fehlende oder abweichende Wirkungs- und
+Bewertungsfakten bleiben unbekannt. Die Leser liegen im bestehenden Defense-Owner
+unter `post-install-fort-run-quote.ts` und `post-install-source-rez-branches.ts`.
 
 Die Klassifikation schließt `set_run_break_subroutine_cost_modifier` ein:
 Der Effekt verändert erst nach seiner Ausführung spätere Breakzahlungen.

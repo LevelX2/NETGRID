@@ -12,11 +12,13 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
-import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-751-g19-d134.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
-import { scoreRunnerAgendaForTest } from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
+import {
+  scoreRunnerAgendaForTest,
+  removeEverywhere,
+} from "../../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   buildAiDecisionInput,
   type AiDecisionInputWithDeckCapabilities,
@@ -28,25 +30,94 @@ import {
 } from "../../corp/defense/corp-central-defense-facts-adapter";
 import { corpGlobalDefenseInstallRouteAssessment } from "../../corp/defense/corp-defense-domain-signals";
 import { CORP_DEFENSE_DOMAIN_SIGNAL_FACTS } from "../../corp/defense/defense-discovery-support";
-import {
-  restoreAiRuntimeCheckpoint,
-  type AiRuntimeCheckpointV1,
-} from "./runtime-checkpoint";
+// Recreate the existing native P751 trace control; no stored future quotes.
+function nativeTraceScene() {
+  const runnerDeck: DeckDefinition = {
+    ...DEMO_DECKS.demo_runner_001,
+    cards: [
+      ...DEMO_DECKS.demo_runner_001.cards,
+      { id: 274, quantity: 1 },
+      { id: 251, quantity: 1 },
+    ],
+  };
+  const corpDeck: DeckDefinition = {
+    ...DEMO_DECKS.demo_corp_001,
+    cards: [
+      ...DEMO_DECKS.demo_corp_001.cards,
+      { id: 440, quantity: 1 },
+      { id: 408, quantity: 1 },
+      { id: 432, quantity: 1 },
+      { id: 403, quantity: 1 },
+      { id: 473, quantity: 1 },
+    ],
+  };
+  let state = createGameAfterSetup({
+    seed: "p751-off-server-trace-control",
+    traceRulesProfile: "modern_open",
+    runnerDeck,
+    corpDeck,
+  });
+  const mandatory = getLegalActions(state, "corp").find(
+    (action) => action.type === "mandatory_draw",
+  )!;
+  const result = applyAction(state, {
+    actionId: mandatory.actionId,
+    matchId: state.matchId,
+    side: "corp",
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw new Error(result.error.message);
+  state = result.state;
+  RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCardInHq(440)
+    .withCorpCardInHq(408)
+    .withCorpIceOnServer("hq", 473)
+    .withCorpCredits(19)
+    .withRunnerCredits(1)
+    .withRunnerProgramInstalled(274)
+    .withRunnerProgramInstalled(251);
+  state.runner.memoryUsed = 3;
+  state.corp.clicks = 1;
+  scoreRunnerAgendaForTest(state, 432);
+  scoreRunnerAgendaForTest(state, 403);
+  return { state, corpDeck };
+}
 
-const cinderella = "c2px";
-const archivesInstall = `cc.${cinderella}.archives.${cinderella}.0`;
-
-function inputForDecision(): AiDecisionInputWithDeckCapabilities {
-  const source = structuredClone(
-    checkpoint.input,
-  ) as unknown as AiDecisionInputWithDeckCapabilities;
+function inputForDecision(
+  mutate?: (state: GameState) => void,
+): AiDecisionInputWithDeckCapabilities {
+  const { state, corpDeck } = nativeTraceScene();
+  mutate?.(state);
+  const source = buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: corpDeck.id,
+      side: "corp",
+      cards: corpDeck.cards.map((card) => ({
+        cardId: card.id,
+        quantity: card.quantity,
+      })),
+    },
+  });
   return { ...source, ...buildAiDecisionInputDto(source) };
 }
 
-function archivesAssessment(input: AiDecisionInput) {
-  const action = input.legalActions.find(
-    (offer) => offer.actionId === archivesInstall,
+function archivesAction(input: AiDecisionInput): LegalAction {
+  const source = input.playerView.own.gripOrHq.find(
+    (card) => card.definitionId === 440,
   )!;
+  return input.legalActions.find(
+    (action) =>
+      action.type === "install_card" &&
+      action.source === source.instanceId &&
+      action.payload?.serverId === "archives",
+  )!;
+}
+
+function archivesAssessment(input: AiDecisionInput) {
+  const action = archivesAction(input);
+  const cinderella = action.source!;
   const [candidate] = buildActionSemanticCandidates({
     legalActions: [action],
     observerSide: "corp",
@@ -66,8 +137,14 @@ function archivesAssessment(input: AiDecisionInput) {
 
 it("protects the terminal HQ access at the publicly reachable Archives entrance in P751 G19 D134", () => {
   const input = inputForDecision();
-  expect(checkpoint.stateHash).toBe("fnv1a:13b0d832");
-  expect(Object.values(checkpoint.validation)).toEqual(Array(9).fill(true));
+  const install = archivesAction(input);
+  const archivesInstall = install.actionId;
+  const cinderella = install.source!;
+  expect(install.payload?.postInstallRezQuoteDomain).toBe("single_source_rez");
+  expect(
+    JSON.parse(install.payload!.postInstallSourceRezBranchesQuoteJson as string)
+      .complete,
+  ).toBe(true);
   expect(readCorpPublicOffServerAccessThreat(input, "archives")).toEqual({
     threat: "terminal",
     accessServerIds: ["hq"],
@@ -97,11 +174,6 @@ it("protects the terminal HQ access at the publicly reachable Archives entrance 
     },
   });
 
-  restoreAiRuntimeCheckpoint(
-    input,
-    input.ownDeckSnapshot!.deckSnapshotId,
-    checkpoint.runtime as unknown as AiRuntimeCheckpointV1,
-  );
   const choice = chooseAiAction(input);
   const decision = choice.decisionDebug?.planFirstDecision;
   expect(choice.fallbackUsed).toBe(false);
@@ -112,15 +184,21 @@ it("protects the terminal HQ access at the publicly reachable Archives entrance 
     actionId: archivesInstall,
     planInstanceId: decision?.selectedStep?.planInstanceId,
     stepId: decision?.selectedStep?.stepId,
-    stateVersion: checkpoint.stateVersion,
+    stateVersion: input.playerView.stateVersion,
   });
 });
 
 it("leaves the Archives candidate unproductive without the visible redirect", () => {
-  const input = inputForDecision();
-  input.playerView.opponent.rig = input.playerView.opponent.rig!.filter(
-    (card) => card.definitionId !== 274,
-  );
+  const input = inputForDecision((state) => {
+    const redirect = state.runner.rig.programs.find(
+      (id) => state.cardInstances[id]!.definitionId === 274,
+    )!;
+    removeEverywhere(state, redirect);
+    state.cardInstances[redirect]!.zone = { side: "runner", zone: "heap" };
+    state.cardInstances[redirect]!.faceup = true;
+    state.runner.heap.push(redirect);
+    state.runner.memoryUsed = 1;
+  });
   expect(archivesAssessment(input)).toEqual({
     knowledge: "known",
     disposition: "effect_missing",
@@ -136,26 +214,29 @@ it.each([
   "missing-preparation-quote",
   "route-prohibited",
 ] as const)("withholds the scoped trace defense when %s", (condition) => {
-  const input = inputForDecision();
+  const input = inputForDecision((state) => {
+    if (condition === "nonterminal") {
+      for (const id of [...state.runner.scoreArea]) {
+        removeEverywhere(state, id);
+        state.cardInstances[id]!.zone = { side: "corp", zone: "rd" };
+        state.cardInstances[id]!.faceup = false;
+        state.cardInstances[id]!.rezzed = false;
+        state.corp.rd.push(id);
+      }
+    }
+    // Regenerate the receipt and its exact credit frame after every cash change.
+    if (condition === "can-tie-trace") state.runner.credits = 3;
+    if (condition === "cannot-rez") state.corp.credits = 7;
+    if (condition === "central-rez-reserve") state.corp.credits = 8;
+  });
   const { playerView } = input;
   switch (condition) {
-    case "nonterminal":
-      playerView.opponent.agendaPoints = 0;
-      break;
-    case "can-tie-trace":
-      // Three public preparation clicks plus three liquid credits tie Trace 6.
-      playerView.opponent.credits = 3;
-      break;
-    case "cannot-rez":
-      playerView.own.credits = 7;
-      break;
-    case "central-rez-reserve":
-      playerView.own.credits = 8;
-      break;
     case "missing-preparation-quote":
+      // Deliberately missing public proof; no state or future quote is rewritten.
       delete playerView.runnerNextTurnCreditClicks;
       break;
     case "route-prohibited":
+      // Explicit negative status-consumer contract, separate from the native cash scenes.
       playerView.servers.find((server) => server.id === "archives")!.statuses =
         [
           {
@@ -172,37 +253,35 @@ it.each([
         ];
       break;
   }
-  expect(archivesAssessment(input)).toMatchObject({
-    knowledge: "known",
-    disposition: "effect_missing",
-  });
+  const future = JSON.parse(
+    archivesAction(input).payload!
+      .postInstallSourceRezBranchesQuoteJson as string,
+  );
+  expect(future.complete).toBe(true);
+  if (condition === "cannot-rez")
+    expect(future.branches[0].funding.requiredAdditionalCredits).toBe(1);
+  const assessment = archivesAssessment(input);
+  if (condition === "central-rez-reserve") {
+    expect(assessment).toMatchObject({
+      knowledge: "known",
+      disposition: "effect_missing",
+      evidenceCode: "corp_off_server_ice_install_consumes_central_rez_reserve",
+    });
+  } else {
+    // The quote is current and complete, but without the scoped zero-bid proof
+    // its later trace is outside the general access model. Do not certify the
+    // no-rez subset as complete protection knowledge for this optional trace.
+    expect(assessment).toEqual({
+      knowledge: "unknown",
+      evidenceCode:
+        "corp_ice_install_assessment_unknown:after_assessment_unknown",
+    });
+  }
 });
 
 it("rezzes the installed layer and stops a real Shredder run after three credit clicks", () => {
-  const runnerDeck: DeckDefinition = {
-    ...DEMO_DECKS.demo_runner_001,
-    cards: [
-      ...DEMO_DECKS.demo_runner_001.cards,
-      { id: 274, quantity: 1 },
-      { id: 251, quantity: 1 },
-    ],
-  };
-  const corpDeck: DeckDefinition = {
-    ...DEMO_DECKS.demo_corp_001,
-    cards: [
-      ...DEMO_DECKS.demo_corp_001.cards,
-      { id: 440, quantity: 1 },
-      { id: 408, quantity: 1 },
-      { id: 432, quantity: 1 },
-      { id: 403, quantity: 1 },
-    ],
-  };
-  let state = createGameAfterSetup({
-    seed: "p751-off-server-trace-control",
-    traceRulesProfile: "modern_open",
-    runnerDeck,
-    corpDeck,
-  });
+  const { state: initialState, corpDeck } = nativeTraceScene();
+  let state = initialState;
   const act = (
     select: (action: LegalAction) => boolean,
     selectedChoices?: Record<string, unknown>,
@@ -220,18 +299,6 @@ it("rezzes the installed layer and stops a real Shredder run after three credit 
     if (!result.ok) throw new Error(result.error.message);
     state = result.state;
   };
-  act((action) => action.type === "mandatory_draw");
-  RealEngineFixtureBuilder.forState(state)
-    .withCorpHqSize(0)
-    .withCorpCardInHq(440)
-    .withCorpCardInHq(408)
-    .withCorpCredits(19)
-    .withRunnerCredits(1)
-    .withRunnerProgramInstalled(274)
-    .withRunnerProgramInstalled(251);
-  state.corp.clicks = 1;
-  scoreRunnerAgendaForTest(state, 432);
-  scoreRunnerAgendaForTest(state, 403);
   expect(getPlayerView(state, "runner").own.agendaPoints).toBe(6);
   act((a) => a.type === "install_card" && a.payload?.serverId === "archives");
   act((a) => a.type === "end_turn");

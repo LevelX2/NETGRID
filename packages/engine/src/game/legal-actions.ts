@@ -52,6 +52,8 @@ import {
 import { runnerCostPenaltySupportOriginalActionReady } from "./payment/runner-payment-support";
 import { buildLegalAction } from "./turn/action-builders";
 import { visibleTemporaryIceStrengthPulseQuote } from "./view/visible-ice-strength-pulse-quote";
+import { cloneGameStateForAction } from "./apply-action-state";
+import { visibleEncounterStrengthPreparationQuote } from "./view/visible-encounter-strength-preparation-quote";
 
 type HostFn<T = unknown> = () => T;
 
@@ -63,6 +65,7 @@ export type LegalActionGenerationHost = {
     buildPurgeableRunnerVirusPurgeAction: HostFn<LegalAction>;
     corpRunnerActionPaidWindowActions: HostFn<LegalAction[]>;
     runnerRunSpecialEffectActions: HostFn<LegalAction[]>;
+    resolveActivatedAbilityForQuote: (action: LegalAction) => boolean;
   };
   counters: {
     purgeableRunnerVirusCounterTotal: HostFn<number>;
@@ -97,6 +100,26 @@ export function getLegalActions(state: GameState, side: Side): LegalAction[] {
 
 export function legalActionsFor(state: GameState, side: Side): LegalAction[] {
   return getLegalActions(state, side);
+}
+
+/** The existing activated-ability resolver runs only on an isolated clone.
+ * No action enumeration, event emission, RNG or live transition is substituted. */
+export function projectCurrentActivatedAbilityForQuote(
+  state: GameState,
+  action: LegalAction,
+): GameState {
+  if (!defaultHostFactory)
+    throw new Error("LegalAction-Host ist nicht initialisiert.");
+  const projected = cloneGameStateForAction(state);
+  if (
+    !defaultHostFactory(projected).actions.resolveActivatedAbilityForQuote(
+      structuredClone(action),
+    )
+  )
+    throw new Error(
+      "Current activated ability quote has no canonical resolver.",
+    );
+  return projected;
 }
 
 function buildRunnerActionsForCostPenaltySupportWindow(
@@ -354,6 +377,15 @@ export function buildLegalActions(
 ): LegalAction[] {
   const actions = buildLegalActionsUnchecked(host, side);
   for (const action of actions) {
+    const preparation = visibleEncounterStrengthPreparationQuote(
+      host.state,
+      action,
+    );
+    if (preparation)
+      action.payload = {
+        ...action.payload,
+        corpEncounterStrengthPreparationQuoteJson: JSON.stringify(preparation),
+      };
     const pulse = visibleTemporaryIceStrengthPulseQuote(
       host.state,
       action,

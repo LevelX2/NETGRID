@@ -1,5 +1,6 @@
 import type { CardInstanceId } from "@netgrid/shared";
 import type { CardEffectFamilyInput } from "./family-runtime";
+import { addEncounterIceStrengthBonus } from "../encounter-ice-strength";
 
 export function executeIceStrengthEffect(
   input: CardEffectFamilyInput,
@@ -10,6 +11,35 @@ export function executeIceStrengthEffect(
     assertPublicVisibility,
     mergePublicPayload,
   } = runtime;
+
+  if (effect.kind === "add_current_encounter_ice_strength") {
+    assertPublicVisibility(effect.kind, effect.visibility);
+    assertPositiveIntegerAmount(effect.kind, effect.amount);
+    if (
+      effect.target !== "encountered_ice_on_source_fort" ||
+      effect.expires !== "encounter_end" ||
+      !context.encounterIceStrengthBinding ||
+      context.sourceDefinitionId === undefined
+    )
+      throw new Error(
+        "Encounter-Stärkebonus benötigt eine vor Kosten gebundene aktuelle Begegnung.",
+      );
+    addEncounterIceStrengthBonus(
+      input.state,
+      context.encounterIceStrengthBinding,
+      context.sourceCardId,
+      context.sourceDefinitionId,
+      effect.amount,
+    );
+    mergePublicPayload(publicPayload, {
+      sourceDefinitionId: context.sourceDefinitionId,
+      targetCardDefinitionId:
+        context.encounterIceStrengthBinding.targetDefinitionId,
+      iceStrengthBonusApplied: effect.amount,
+      iceStrengthBonusExpires: "encounter_end",
+    });
+    return true;
+  }
 
   if (effect.kind !== "double_chosen_ice_strength_until_end_of_turn")
     return false;

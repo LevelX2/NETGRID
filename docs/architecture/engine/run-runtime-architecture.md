@@ -341,6 +341,165 @@ selbst binden. Die Projektion verändert keinen Spielzustand und ersetzt weder
 Installation noch Revalidierung. Ein Real-Engine-Test vergleicht sie mit der
 tatsächlichen Installation und deren PlayerView.
 
+## Vollständige Fortquote nach äußerer ICE-Installation
+
+Die privaten Corp-`install_card`-LegalActions für ICE enthalten
+`postInstallFortRunQuoteJson` mit dem typisierten
+`VisibleCorpIcePostInstallFortRunQuote`-Vertrag. Aktion, Quellinstanz und
+Definition, Zielserver, projizierter Server sowie die ursprüngliche
+StateVersion sind gebunden. `iceOrder` und `ice` folgen derselben kanonischen
+Reihenfolge von innen nach außen und enthalten sämtliche ICE des Zielservers
+einschließlich verdeckter Corp-Karten und der neuen äußeren Quelle.
+
+Die private LegalAction trägt außerdem die Engine-Domain
+`postInstallRezQuoteDomain`: `single_source_rez`, wenn sämtliche bisherigen
+ICE bereits gerezzed sind, andernfalls `joint_rez_composition`. Nur diese
+Domain entscheidet über den künftigen Nachweis. Ein fehlender oder
+unvollständiger Single-Source-Nachweis erlaubt kein Ausweichen auf isolierte
+Schichtquotes oder das Kompositionszertifikat. Die aktuelle gequotete
+Installationsvorbereitung bleibt eine getrennte Aussage.
+
+`visible-post-rez-run-quote.ts` verwendet für die bisherige einzelne
+Quellenquote und die Fortquote denselben hypothetischen Install-State. Die
+Fortquote zieht zusätzlich die exakte Installationszahlung der LegalAction
+ab, bevor sie kreditabhängige Rez-Lifecycle-Fakten erzeugt. Jede bereits
+gerezzte Schicht erhält ihre aktuelle effektive Runquote in diesem neuen
+Boardzustand. Jede ungerezzte Schicht erhält ihre eigene feste Post-Rez-Quote
+und ihre neu berechnete fixe Installed-Rezkostenquote. Die neue Quelle bleibt
+im gemeinsamen Board ungerezzt; ihre eigene Rezprojektion ist ein separater
+Zweig. Das ist kein Nachweis, dass alle ICE gemeinsam gerezzbar sind oder dass
+das Rezzen einer Schicht die Quotes anderer Schichten unverändert lässt.
+`complete:true.rezComposition` zertifiziert diese Unabhängigkeit ausdrücklich
+als `independent_fixed_branches` oder meldet `not_certified` mit Ursache.
+Nur der positive Engine-Nachweis erlaubt die gemeinsame Bewertung dieser
+festen Zweige. Die tatsächliche Finanzierung und die erneute Revalidierung
+bleiben erforderlich; das Zertifikat ist kein Zahlungsplan.
+
+`post-install-rez-composition.ts` prüft dafür die expliziten mechanischen
+Familien, Definitionfelder, Lifecyclehooks und Modifier auf Abhängigkeiten des
+konkreten Rez-Übergangs. Die Schichten dürfen feste Druckroutinen für Runende,
+Pay-or-End-Run, Schaden oder Programmtrash sowie ausschließlich eigene konstante
+Stärkemodifikatoren tragen, deren Filter von der installierten Position statt
+vom Rezstand anderer Schichten abhängen. Diese Routinen und ein bereits abgewickelter
+eigener Rez-Lifecycle werden beim Rez einer anderen Schicht nicht ausgeführt.
+Als einzelne weitere Runfolgewirkung ist die parameterlose Druckroutine
+`set_next_encounter_no_break_subroutines` zugelassen. Ihr sichtbarer fester
+Marker `preventsFutureBreaking:true` wird samt Feldoberflächen geprüft;
+der Runzustand ändert sich erst beim späteren Abfeuern der Routine. Andere
+Runfolgewirkungen werden damit nicht freigegeben.
+Abgeleitete Mengen, relative ICE, variable Zweige, neue zusätzliche Rezkosten,
+neue Rez-Lifecycle-Effekte einschließlich Einkommen und fremde ICE-Modifier
+erhalten weiterhin keinen positiven Nachweis.
+
+Eine kanonische Definition ohne benötigte Runtimefamilie ist durch die zentrale
+Cards-Projektion der benötigten Implementierungen belegt. Sie wird von einer
+fehlenden erforderlichen Implementierung unterschieden. Im unveränderten
+Hintergrund sind nur ausdrücklich geprüfte Varianten zugelassen: feste
+Bitpools mit Runnerzug-Refresh, zusätzliche HQ-/R&D-Zugriffe,
+feste Installationskostenmodifier von Corp-Rootkarten mit unverändertem Rezstatus,
+die Runner-Draw-Replacement-Variante und die eigene Post-Pass-Rückkehr eines ICE
+auf einem anderen Fort. Hinzu kommen exakt feldgeprüfte bereits gewertete
+Scorezeit-Credit-/HQ-Agenda-Shuffle-Effekte, feste Agenda-Entwicklungsmodifier
+gescorter Quellen, der erste Prep-Creditbonus sowie die verzögerte
+Installation mit Countdown. Ein öffentlicher Bitpool darf ausschließlich
+Programminstallation oder nicht laute ICE-Breaker-Nutzung erlauben; sein
+Startzug-Refresh bleibt unverändert. Beim Countdown werden weder vorbereitete
+Karten noch ihre Identitäten zur Zertifizierung gelesen.
+Kein solcher Score-, Advancement-, Prep-, Installations-, Zug-, Zugriffs-, Zieh-
+oder Passvorgang findet im geprüften Rez-Schritt statt; die Installation ist
+bereits mit ihrer exakten LegalAction-Zahlung abgeschlossen. Andere Varianten dieser
+Familien werden dadurch nicht freigegeben. Der Nachweis bestätigt unveränderte
+ICE- und Kostenfakten, keine zukünftigen Traceresultate oder vollständige Partie.
+Typgeprüfte vollständige Feldklassifikationen und Laufzeitprüfungen weisen
+neue unbekannte Strukturfelder ab. Das verhindert eine stillschweigende
+Ausweitung des Zertifikats bei einer Mechanikerweiterung.
+
+Die Hintergrundprüfung umfasst regelwirksame installierte und gescorte
+Quellen. Grip, Stack und andere inaktive gegnerische Zonen werden dafür
+nicht gelesen. Eine öffentlich vorhandene, gegenüber der Corp verdeckte
+Runnerinstallation sperrt hypothetische Runfakten identitätsneutral vor der
+Inhaltsprüfung. Derselbe Preflight liest ausschließlich installierte Präsenz,
+`faceup === true` und die tatsächliche Runner-Rig-Zone, niemals die verdeckte
+Definition. Fort- und Source-Rez-Pakete sind dann ausdrücklich unvollständig
+mit `hidden_background_source`; die ältere einzelne Source-Runquote wird nicht
+ausgegeben. Auch der separate Zertifizierer verweigert seinen Nachweis.
+Auf einem nicht verdeckten Board bleibt ein vollständiger Snapshot auch ohne
+Kompositionszertifikat lesbar; er darf dann nicht für eine gemeinsam gerezzte
+Fortbewertung verwendet werden.
+
+Variable oder Choice-abhängige Rez-Zweige, fehlende Identitäten oder Quotes,
+offene Choices und nicht modellierte Install-/Rez-Lifecycle- oder
+Install-Triggerpfade liefern eine ausdrücklich unvollständige Fortquote mit
+Ursache und betroffener Instanz. Insbesondere macht ein bisher zulässiger
+Minimum-X-Zweig der separaten Quellenquote die Fortquote nicht vollständig.
+Es werden keine Teilquotes und keine alten Boardquotes als Ersatz geliefert.
+Die Fortquote gelangt weder in Runner-Views noch in öffentliche Events und
+wird vor der Match-Offer-Ausgabe entfernt.
+
+Die Engine-Regression
+`game/view/visible-post-install-fort-run-quote.test.ts` vergleicht die
+Projektion mit echten angebotenen Installationsaktionen und `applyAction`:
+Positionsabhängige Stärke wird auf vorhandenen offenen und verdeckten
+Schichten neu berechnet, während neue äußere Quellen, leere Forts und neue
+Remotes vollständig gebunden bleiben. Die Tests sichern außerdem die
+Variablen-/Choice-Grenze, Rez-Einkommen nach Installationszahlung,
+Unveränderlichkeit, Side-Safety und deterministischen Replay ab. Eine reale
+Rez-Gegenprobe bestätigt den unabhängigen Positionsbonus und weist die
+Stärke-/Schadensänderung relativer ICE beim Rez einer anderen Schicht nach.
+
+## Exakte Source-Rez-Zweige nach der Installation
+
+`postInstallSourceRezBranchesQuoteJson` ist ein eigener privater
+LegalAction-Vertrag für eine feste oder variable Quelle, wenn sämtliche anderen ICE
+des Zielservers bereits gerezzed sind. Der Vertrag
+`VisibleCorpIcePostInstallSourceRezBranchesQuote` beschreibt getrennt die
+tatsächlich bezahlte After-Install-Baseline `installedIce` und die
+vollständig neu gequoteten Forts nach genau einem künftigen Source-Rez.
+Er wird weder als normales After-Install-Board noch als unabhängige
+Rezkomposition ausgegeben.
+
+Die Branchmenge ist eng: ein fester Preis erzeugt genau einen Zweig mit
+`variableRezChoice: null`. Bei X gilt nur der kanonische Mindestwert, bei bezahlten
+ETR-Subroutinen nur die erste ETR-Stufe, bei alternativen Subtypen die beiden
+kanonisch angebotenen Formen mit jeweils eigenem Preis und Receipt. Jedes
+Receipt bindet die aktuelle Installationsaktion, Quelle, Definition,
+Zielserver, projizierten Server und ursprüngliche StateVersion. Es enthält
+keine erfundene künftige Rez-ActionId. Der Preis betrifft ausschließlich
+den Source-Rez; der Installationspreis ist in der Baseline bereits bezahlt.
+
+Ein ausdrücklich benannter Funding-Frame weist vorhandene Credits nach
+Installation, `requiredAdditionalCredits`, das angenommene Mindestbudget
+vor Rez und die Credits nach Preis und erlaubtem Lifecycle aus. Ein
+fehlender Credit erzeugt keinen negativen oder angeblich schon ausgeführten
+Rez-State: Der zukünftige Branch gilt nur unter seiner Funding-Vorbedingung.
+Das ist keine Zusage, dass eine zusätzliche Finanzierungsaktion verfügbar
+ist. Die Quotes gelten für genau diesen Creditframe; eine beliebige weitere
+Erhöhung zugunsten einer Reserve wird nicht als invariant bezeugt.
+
+Der gemeinsame kanonische Post-Rez-Projektor liefert nun auch seinen
+projizierten Zustand. Dieselbe Mechanik verarbeitet die ausdrücklich
+gewählte Variable, den Preis und die bisher erlaubten deterministischen
+öffentlichen Corp-Creditgewinne. Danach berechnet die Engine sämtliche
+bestehenden ICE inklusive relativer Stärke und Subroutinen im wirklichen
+Source-Rez-Board erneut. Weitere ungerezzte ICE, unmodellierter Rez-Lifecycle
+einschließlich RNG und offene Choices bleiben unvollständig. Ein gequoteter X-Trace enthält
+seinen konkreten Tracewert, keine Zusage eines erfolgreichen Traces.
+Die bestehenden OnRez-Creditgewinne sind ausschließlich feste öffentliche
+Corp-Gewinne mit vollständig bekannten Effektfeldern. Andere OnRez-Effekte,
+auch RNG oder Trace, werden nicht ausgeführt. Gedruckte RNG-/Trace-Routinen
+werden durch den Rez ebenfalls nicht abgefeuert; ihre gequoteten Typen
+behaupten weder einen Würfelwert noch einen späteren Traceerfolg.
+
+`game/view/visible-post-install-source-rez-branches.test.ts` vergleicht die
+Branches mit echten Installations- und Rez-Aktionen. Die Regressionen decken
+erste ETR mit ehrlicher Finanzierungslücke, beide alternativen Subtypformen,
+Minimum-X-Trace, eine durch Source-Rez veränderte relative Bestandsschicht,
+feste Quellen einschließlich Dog-Pile-Empfänger, Lifecycle-Grenzen, native
+öffentliche und verdeckte Runnerinstallationen, identische private Payloads
+bei reinem Hidden-Identitätswechsel und die private DTO-Ausgabe ab. Die
+vollständigen Fortwerte werden mit echten Install-/Rez-Aktionen und Replay
+verglichen.
+
 ## Allgemeine Asset-/Upgrade-Rezfenster
 
 Ein allgemeines Corp-Rezfenster während eines Runs bietet bezahlbare Assets
