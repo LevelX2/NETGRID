@@ -1916,6 +1916,8 @@ export function boardCardActionLabel(
 ): string {
   const mode = cardActionModePresentation(action, cardPresentationsById, locale);
   if (mode) return mode.label;
+  const archivesTarget = archivesRootInstallActionTargetDetail(view, action, cardPresentationsById, locale);
+  if (archivesTarget) return `${actionButtonLabel(action, cardPresentationsById, locale)} (${archivesTarget})`;
   const operationRezLabel = operationIceRezActionLabel(
     view,
     action,
@@ -1941,6 +1943,47 @@ export function boardCardActionLabel(
       label,
     );
   return target ? `${label} (${target})` : label;
+}
+
+function archivesRootInstallActionTargetDetail(
+  view: PlayerView,
+  action: LegalAction,
+  presentations: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.payload?.cardImplementationEffectKind !==
+    "install_corp_root_from_faceup_archives"
+  )
+    return null;
+  const index = view.own.heapOrArchives.findIndex(
+    (card) => card.instanceId === action.payload?.targetCardId,
+  );
+  const target = view.own.heapOrArchives[index];
+  const serverId = action.payload.serverId;
+  if (
+    !target?.known ||
+    !target.faceup ||
+    !target.title ||
+    (target.type !== "asset" && target.type !== "upgrade") ||
+    typeof serverId !== "string"
+  )
+    throw new Error("card_action_archives_install_target_missing");
+  if (
+    serverId !== "new_remote" &&
+    !view.servers.some((server) => server.id === serverId)
+  )
+    throw new Error("card_action_archives_install_server_missing");
+  const title =
+    publicCardTitle(target.definitionId, presentations, locale) ?? target.title;
+  const repeated =
+    view.own.heapOrArchives.filter(
+      (card) => card.known && card.definitionId === target.definitionId,
+    ).length > 1;
+  const location = repeated
+    ? ` · ${localizedServerDisplayLabel("archives", locale)} ${index + 1}`
+    : "";
+  return `${title}${location} → ${localizedServerDisplayLabel(serverId, locale)}`;
 }
 
 function programSwapActionTargetDetail(
@@ -3927,6 +3970,8 @@ export function runAwareActionButtonLabel(
   cardPresentationsById?: PublicCardPresentationsById,
   locale: AppLocale = "de",
 ): string {
+  const archivesTarget = archivesRootInstallActionTargetDetail(view, action, cardPresentationsById, locale);
+  if (archivesTarget) return `${actionButtonLabel(action, cardPresentationsById, locale)} (${archivesTarget})`;
   const postPassLabel = postPassActionButtonLabel(
     action,
     cardPresentationsById,
