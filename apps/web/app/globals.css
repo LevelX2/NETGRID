@@ -9492,9 +9492,7 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .cardSelectedTargetBadge {
-  left: 50%;
-  top: 50%;
-  max-width: calc(100% - 16px);
+  position: relative;
   min-height: 24px;
   padding: 4px 7px;
   border-color: color-mix(in srgb, var(--runner), white 28%);
@@ -9504,7 +9502,6 @@ section[data-testid="legal-actions"].cueHighlight {
   font-size: 10px;
   line-height: 1.05;
   text-align: center;
-  transform: translate(-50%, -50%);
 }
 
 .archivesViewToggle {
@@ -9851,16 +9848,54 @@ section[data-testid="legal-actions"].cueHighlight {
   filter: saturate(0.9) brightness(0.94);
 }
 
-.cardInactiveZoneBadge {
+.cardBadgeLayout {
+  position: relative;
+  z-index: 46;
+  min-width: 0;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.cardBadgeFlow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  justify-content: flex-end;
+  gap: 3px;
+  transform: scale(var(--card-badge-scale, 1));
+  transform-origin: top right;
+}
+
+.card.withImage .cardBadgeLayout {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  inset: 22% 4% 43%;
+}
+
+.cardBadgeFlow > *,
+.cardBadgeFlow :where(.iceModifierBadge, .scoreCardStateBadge) {
+  flex: 0 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.cardBadgeLayout .counterHelpTooltipTrigger,
+.cardBadgeLayout .cardSelectedTargetBadge {
+  pointer-events: auto;
+}
+
+.lane .cardBadgeFlow {
+  gap: calc(3px * var(--lane-card-scale, 1));
+}
+
+.cardInactiveZoneBadge {
   z-index: 6;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  max-width: calc(100% - 16px);
   min-height: 26px;
   padding: 5px 8px;
   border: 1px solid rgb(255 255 255 / 0.22);
@@ -9876,7 +9911,6 @@ section[data-testid="legal-actions"].cueHighlight {
   pointer-events: none;
   text-shadow: 0 1px 2px rgb(0 0 0 / 0.48);
   text-transform: uppercase;
-  transform: translate(-50%, -50%);
 }
 
 .cardInactiveZoneBadge svg {
@@ -9948,14 +9982,10 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .cardTappedBadge {
-  position: absolute;
-  top: 6px;
-  right: 6px;
   z-index: 45;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-width: calc(100% - 14px);
   min-height: 18px;
   padding: 2px 7px;
   border: 1px solid color-mix(in srgb, var(--runner), white 32%);
@@ -9988,8 +10018,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .card.withImage .cardTappedBadge {
-  top: clamp(4px, 2.4cqw, 10px);
-  right: clamp(4px, 2.4cqw, 10px);
   min-height: clamp(12px, 5.2cqw, 22px);
   padding: clamp(1px, 0.65cqw, 3px) clamp(4px, 2.2cqw, 8px);
   font-size: clamp(6px, 2.45cqw, 10px);
@@ -10002,24 +10030,20 @@ section[data-testid="legal-actions"].cueHighlight {
   text-shadow: none;
 }
 
-.cardTappedBadge.stacked {
-  flex-direction: column;
-  gap: 3px;
-}
-
 .cardMaintenanceState {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-width: 0;
 }
 
 .cardMaintenanceState svg {
   flex: 0 0 auto;
+  width: 1.25em;
+  height: 1.25em;
 }
 
-.lane .cardTappedBadge {
-  top: calc(5px * var(--lane-card-scale, 1));
-  right: calc(5px * var(--lane-card-scale, 1));
+.lane .card .cardTappedBadge {
   min-height: calc(17px * var(--lane-card-scale, 1));
   padding: calc(2px * var(--lane-card-scale, 1))
     calc(6px * var(--lane-card-scale, 1));
@@ -10115,11 +10139,6 @@ section[data-testid="legal-actions"].cueHighlight {
   height: calc(10px * var(--lane-card-scale, 1));
 }
 
-.lane .iceModifierBadges {
-  top: calc(25px * var(--lane-card-scale, 1));
-  gap: calc(3px * var(--lane-card-scale, 1));
-}
-
 .lane .iceModifierBadge {
   min-height: calc(17px * var(--lane-card-scale, 1));
   padding: calc(2px * var(--lane-card-scale, 1))
@@ -10133,8 +10152,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .lane .variableSubroutineBadge {
-  right: calc(5px * var(--lane-card-scale, 1));
-  top: calc(5px * var(--lane-card-scale, 1));
   min-height: calc(18px * var(--lane-card-scale, 1));
   padding: calc(2px * var(--lane-card-scale, 1))
     calc(6px * var(--lane-card-scale, 1));
@@ -10171,8 +10188,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .lane .strengthBoostBadge {
-  right: calc(-7px * var(--lane-card-scale, 1));
-  top: calc(50% - calc(23px * var(--lane-card-scale, 1)));
   min-height: calc(12px * var(--lane-card-scale, 1));
   padding: calc(1px * var(--lane-card-scale, 1))
     calc(4px * var(--lane-card-scale, 1));
@@ -10180,8 +10195,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .lane .iceStrengthBadge {
-  left: calc(5px * var(--lane-card-scale, 1));
-  bottom: calc(5px * var(--lane-card-scale, 1));
   min-height: calc(14px * var(--lane-card-scale, 1));
   padding: calc(1px * var(--lane-card-scale, 1))
     calc(5px * var(--lane-card-scale, 1));
@@ -10189,27 +10202,13 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .lane .runStrengthBadge {
-  right: calc(5px * var(--lane-card-scale, 1));
-  bottom: calc(5px * var(--lane-card-scale, 1));
   min-height: calc(14px * var(--lane-card-scale, 1));
   padding: calc(1px * var(--lane-card-scale, 1))
     calc(5px * var(--lane-card-scale, 1));
   font-size: calc(7px * var(--lane-card-scale, 1));
 }
 
-.lane .brokerStoredCreditsBadge,
-.lane .recurringCreditBadge {
-  top: calc(5px * var(--lane-card-scale, 1));
-  right: calc(5px * var(--lane-card-scale, 1));
-}
-
-.lane .card.withImage .brokerStoredCreditsBadge {
-  top: calc(29px * var(--lane-card-scale, 1));
-}
-
 .lane .dataRavenCounterBadge {
-  top: calc(5px * var(--lane-card-scale, 1));
-  right: calc(5px * var(--lane-card-scale, 1));
   min-height: calc(19px * var(--lane-card-scale, 1));
   padding: calc(2px * var(--lane-card-scale, 1))
     calc(6px * var(--lane-card-scale, 1));
@@ -10217,7 +10216,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .lane .recurringCreditBadge {
-  top: calc(29px * var(--lane-card-scale, 1));
   min-height: calc(20px * var(--lane-card-scale, 1));
   gap: calc(3px * var(--lane-card-scale, 1));
   padding: calc(2px * var(--lane-card-scale, 1))
@@ -10270,16 +10268,7 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .iceModifierBadges {
-  position: absolute;
-  left: 50%;
-  top: 28px;
-  z-index: 44;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  transform: translateX(-50%);
-  pointer-events: none;
+  display: contents;
 }
 
 .iceModifierBadge {
@@ -10333,9 +10322,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .variableSubroutineBadge {
-  position: absolute;
-  right: 6px;
-  top: 6px;
   z-index: 46;
   display: inline-flex;
   align-items: center;
@@ -10371,9 +10357,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .variableSubroutineBadge.iceTransmutationBadge {
-  left: calc(2px * var(--lane-card-scale, 1));
-  right: auto;
-  top: calc(46px * var(--lane-card-scale, 1));
   gap: calc(1px * var(--lane-card-scale, 1));
   padding-inline: calc(2px * var(--lane-card-scale, 1));
   font-size: calc(10px * var(--lane-card-scale, 1));
@@ -10381,10 +10364,6 @@ section[data-testid="legal-actions"].cueHighlight {
 
 .iceTransmutationBadge .subroutineIcon {
   margin-right: 0;
-}
-
-.iceCardSlot:has(+ .unrezzedIceStackSlot) .iceTransmutationBadge {
-  flex-direction: column;
 }
 
 .iceModifierTooltip {
@@ -10806,9 +10785,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .strengthBoostBadge {
-  position: absolute;
-  right: -7px;
-  top: calc(50% - 23px);
   z-index: 42;
   display: inline-flex;
   align-items: center;
@@ -10833,15 +10809,11 @@ section[data-testid="legal-actions"].cueHighlight {
   box-shadow:
     0 1px 4px rgb(0 0 0 / 0.26),
     inset 0 0 0 1px rgb(255 255 255 / 0.04);
-  transform: translateY(-50%);
   white-space: nowrap;
   pointer-events: none;
 }
 
 .agendaDifficultyBadge {
-  position: absolute;
-  top: 13%;
-  right: 4%;
   z-index: 43;
   display: inline-flex;
   align-items: center;
@@ -10861,14 +10833,7 @@ section[data-testid="legal-actions"].cueHighlight {
   cursor: help;
 }
 
-.card:not(.withImage) .agendaDifficultyBadge {
-  inset: auto auto 5px 5px;
-}
-
 .iceStrengthBadge {
-  position: absolute;
-  left: 6px;
-  bottom: 6px;
   z-index: 43;
   display: inline-flex;
   align-items: center;
@@ -10902,9 +10867,6 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .runStrengthBadge {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
   z-index: 43;
   display: inline-flex;
   align-items: center;
@@ -10934,31 +10896,16 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .cardCreditCounterBadge {
-  position: absolute;
-  right: 6px;
   z-index: 45;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  max-width: calc(100% - 12px);
   min-height: 20px;
   padding: 1px;
   isolation: isolate;
   pointer-events: none;
   filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.48));
-}
-
-.brokerStoredCreditsBadge {
-  top: 6px;
-}
-
-.card.withImage .brokerStoredCreditsBadge {
-  top: 30px;
-}
-
-.recurringCreditBadge {
-  top: 30px;
 }
 
 .recurringCreditBadge {
@@ -11001,10 +10948,6 @@ section[data-testid="legal-actions"].cueHighlight {
       transparent 32%
     ),
     linear-gradient(135deg, rgb(10 67 51 / 0.96), rgb(22 19 14 / 0.96));
-}
-
-.scoredAgendaCreditsBadge {
-  top: 6px;
 }
 
 .cardCreditCounterBadge.counted {
@@ -11062,14 +11005,10 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .shellCounterBadge {
-  position: absolute;
-  right: 6px;
-  top: 54px;
   z-index: 45;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-width: calc(100% - 12px);
   min-height: 20px;
   padding: 2px 7px;
   border: 1px solid rgb(132 207 214 / 0.82);
@@ -11094,14 +11033,10 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .dataRavenCounterBadge {
-  position: absolute;
-  right: 6px;
-  top: 6px;
   z-index: 46;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-width: calc(100% - 12px);
   min-height: 20px;
   padding: 2px 7px;
   border: 1px solid color-mix(in srgb, var(--corp), white 18%);
@@ -11130,14 +11065,10 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .ablativeCounterBadge {
-  position: absolute;
-  right: 6px;
-  top: 6px;
   z-index: 46;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-width: calc(100% - 12px);
   min-height: 20px;
   padding: 2px 7px;
   border: 1px solid rgb(155 221 190 / 0.82);
@@ -11164,14 +11095,10 @@ section[data-testid="legal-actions"].cueHighlight {
 .agendaActiveCounterBadge,
 .projectVeniceActionCounterBadge,
 .projectZurichCreditCounterBadge {
-  position: absolute;
-  right: 6px;
-  top: 30px;
   z-index: 45;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  max-width: calc(100% - 12px);
   min-height: 20px;
   padding: 2px 8px;
   border: 1px solid color-mix(in srgb, var(--accent), white 20%);
@@ -11216,15 +11143,7 @@ section[data-testid="legal-actions"].cueHighlight {
 }
 
 .scoreCardStateBadges {
-  position: absolute;
-  left: 6px;
-  bottom: 6px;
-  z-index: 44;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  max-width: calc(100% - 12px);
-  pointer-events: none;
+  display: contents;
 }
 
 .scoreCardStateBadge {
