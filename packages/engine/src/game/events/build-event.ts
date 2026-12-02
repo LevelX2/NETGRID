@@ -441,7 +441,7 @@ function publicLabel(legalAction: LegalAction): string {
   // Repair is a state action and may target a still-hidden derezzed source.
   // Public copy must never fall back to the actor-private card title.
   if (legalAction.type === "repair_card")
-    return "Korp repariert eine installierte Karte.";
+    return "Wartung an einer installierten Karte durchgeführt.";
   if (legalAction.payload?.runnerCostPenaltySupportWindowOpened === true)
     return "Kostenfenster geöffnet.";
   if (
@@ -494,6 +494,14 @@ function revealForPublicEvent(
   state: GameState,
   legalAction: LegalAction,
 ): Record<string, unknown> {
+  if (legalAction.type === "repair_card") {
+    const source = state.cardInstances[legalAction.source];
+    if (!source) throw new Error("public_maintenance_source_missing");
+    if (!source.faceup && !source.rezzed)
+      return { redactedKind: "maintenance_card" };
+    const definition = definitionForEvent(state, source.instanceId);
+    return { cardDefinitionId: definition.id, title: definition.title };
+  }
   if (
     legalAction.payload?.corpIceRezPaymentChoiceOpened === true &&
     legalAction.type === "rez_ice"

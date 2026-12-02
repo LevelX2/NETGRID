@@ -3,19 +3,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(627),
-    title: "Bridge Funding",
+    title: "Head Office Steps In",
     side: "corp",
     cardType: "operation",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play Bridge Funding only if you have no more than 1 credit. Gain 4 credits.",
+      "Play this operation only if you have no more than 1 credit. Gain 4 credits.",
     localizations: {
       de: {
-        title: "Überbrückungszahlung",
+        title: "Die Zentrale springt ein",
         rulesText:
-          "Spiele Überbrückungszahlung nur, wenn du höchstens 1 Credit hast. Erhalte 4 Credits.",
+          "Spiele diese Operation nur, wenn du höchstens 1 Credit hast. Erhalte 4 Credits.",
       },
     },
   },

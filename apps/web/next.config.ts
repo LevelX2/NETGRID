@@ -50,7 +50,7 @@ const nextConfig: NextConfig = {
       "nicht verfügbar",
     ),
     NEXT_PUBLIC_NETGRID_BUILD_SOURCE_DATE: gitValue(
-      ["show", "-s", "--format=%cI", "HEAD"],
+      ["log", "-1", "--format=%cI", "HEAD"],
       "",
     ),
     NEXT_PUBLIC_NETGRID_BUILD_DIRTY: String(gitStatus.length > 0),

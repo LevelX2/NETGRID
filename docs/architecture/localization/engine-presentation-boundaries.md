@@ -200,7 +200,7 @@ Ergebnis bezeichnet der Text die Nutzung beziehungsweise die begonnene
 Auswahl; geplante Mengen gelten weiterhin nicht als ausgeführt.
 
 Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Vorrangrelais,
-Vorschuss und Nachtredaktion nennen Credit- beziehungsweise Ziehergebnisse.
+Vorschuss und Die Stadt schläft nie nennen Credit- beziehungsweise Ziehergebnisse.
 Boxenteams `repairedCardCount` und `paidRepairCredits` stammen aus der
 ausgeführten Reparatur und werden durch `public-card-ability-context.ts`
 veröffentlicht. ICE-Stärkeänderungen veröffentlichen dort ihren tatsächlichen
@@ -216,6 +216,33 @@ Native Engine-Aktionen prüfen zusätzlich Einnahmen, Ziehen, Reparaturmengen,
 ICE-Stärkereduktion, Trace-Abbruch und öffentliche Auswahlfolgen. Die
 zugehörige Eventprojektion prüft fehlende Ergebnisbindungen und unveröffentlichte
 private Zieldefinitionen separat.
+
+Zustandsaktionen sind unabhängig von aktivierten Fähigkeiten zu erfassen.
+`maintenance-window-state-chronicle.test.ts` entdeckt alle wartbaren Karten
+und alle modalen ICE des Sets aus der Registry. Native `repair_card`-Aktionen
+prüfen den entfernten Überlastungsmarker, Kartenbindung, Aktionsverbrauch,
+beide Spielersichten, DE/EN/FR und Replay. Bei öffentlich bekannter Quelle
+lautet der Eintrag etwa „Wartung an Argus durchgeführt · Überlastungsmarker
+entfernt.“ Verdeckte Quellen werden mit ihrem öffentlichen Fort und Bereich
+benannt; `build-event.ts` veröffentlicht ihre Identität nicht. Die Wartung
+rezzt die Quelle nicht.
+
+Argus und Iris unterscheiden den Beginn der Korp-Variantenwahl, die gewählte
+normale Variante oder Überlastung und die folgende Runner-Zahlung beziehungsweise
+den Trace. `public-run-context.ts` projiziert die gebundenen Modusfakten;
+der Kreditverlust der normalen Variante stammt aus dem ausgeführten Effekt,
+auch bei null verbliebenen Credits. Bestätigte Modus- und Zahlungsereignisse
+bleiben in der Chronik sichtbar. Bereits im Haupttext erklärte Subroutinen
+erzeugen keinen zusätzlichen allgemeinen Auflösungseintrag.
+
+Neue und geänderte Karten erhalten diese Nachrichtenprüfung während ihrer
+Umsetzung. Die kleinste native Szenariomenge muss Auswahlbeginn, alle Varianten,
+Abbruch beziehungsweise Ablehnung und tatsächliche Ergebnisse abdecken.
+Prüfgegenstand sind die nach der Chronikfilterung sichtbaren Titel und nötigen
+Effektzeilen aus öffentlichen Ereignissen, nicht nur vorhandene Übersetzungsschlüssel
+oder synthetische Fähigkeitsnamen. Öffentliche und verdeckte Quellen sowie beide
+Spielersichten werden in DE/EN/FR berücksichtigt; geplante Mengen und private
+Karteninformationen dürfen nicht als Ergebnisse erscheinen.
 
 Karteneffekte, die mit einem Spieleintrag zusammengefasst werden, stehen mit
 ihrem tatsächlichen Ergebnis im Titel und bleiben damit auch im einfachen

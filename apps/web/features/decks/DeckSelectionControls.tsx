@@ -301,28 +301,6 @@ export function DeckSlotSelect({
   }, []);
 
   useEffect(() => {
-    if (!resolvedSelection) return;
-    if (resolvedSelection.source === RANDOM_STANDARD_DECK_SOURCE) return;
-    if (resolvedSelection.source === "snapshot") {
-      if (source !== "snapshot") onSource("snapshot");
-      if (selectedSnapshotId !== resolvedSelection.snapshotId)
-        onSnapshot(resolvedSelection.snapshotId);
-      return;
-    }
-    if (source !== "local") onSource("local");
-    if (selectedLocalDeckId !== resolvedSelection.localDeckId)
-      onLocalDeck(resolvedSelection.localDeckId);
-  }, [
-    onLocalDeck,
-    onSnapshot,
-    onSource,
-    resolvedSelection,
-    selectedLocalDeckId,
-    selectedSnapshotId,
-    source,
-  ]);
-
-  useEffect(() => {
     setGuideOpen(false);
   }, [
     resolvedSelection?.source,

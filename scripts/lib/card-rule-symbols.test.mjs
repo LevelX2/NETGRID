@@ -26,11 +26,15 @@ test("overload and restoration headings are bold without emphasizing maintenance
     .flatMap((group) => group.items)
     .filter((item) => item.kind === "text");
   assert.equal(
-    words.filter((item) => item.text.replace(/:$/u, "") === "Wartung" && item.bold).length,
+    words.filter(
+      (item) => item.text.replace(/:$/u, "") === "Wartung" && item.bold,
+    ).length,
     1,
   );
   assert.equal(
-    words.filter((item) => item.text.replace(/:$/u, "") === "Wartung" && !item.bold).length,
+    words.filter(
+      (item) => item.text.replace(/:$/u, "") === "Wartung" && !item.bold,
+    ).length,
     1,
   );
   assert.deepEqual(
@@ -47,8 +51,12 @@ test("strain repair headings use the same emphasis without marking repair prose"
     const text = `${heading}: 1 action + 1 credit.\n\nNormal ${heading}: no extra effect.`;
     const groups = ruleTextGroups(text);
     assert.equal(ruleTextFromGroups(groups), text);
-    const occurrences = groups.flatMap((group) => group.items)
-      .filter((item) => item.kind === "text" && item.text.replace(/:$/u, "") === heading);
+    const occurrences = groups
+      .flatMap((group) => group.items)
+      .filter(
+        (item) =>
+          item.kind === "text" && item.text.replace(/:$/u, "") === heading,
+      );
     assert.equal(occurrences.filter((item) => item.bold).length, 1);
     assert.equal(occurrences.filter((item) => !item.bold).length, 1);
   }
@@ -68,11 +76,21 @@ test("defined counter names are bold in effects, including plural and inflected 
       "Placez 1 marqueur de tension. Retirez 2 marqueurs de tension et 1 pion Surcharge. Les pions Surcharge restent.",
       "marqueur de tension marqueurs de tension pion Surcharge pions Surcharge",
     ],
+    [
+      "Lege 3 Wiederaufbaumarker auf diese Agenda. Entferne 1 Wiederaufbaumarker; mit 2 Wiederaufbaumarkern bleibt die Quelle dieselbe.",
+      "Wiederaufbaumarker Wiederaufbaumarker Wiederaufbaumarkern",
+    ],
+    [
+      "Put 3 rebuild counters here. Remove 1 rebuild counter.",
+      "rebuild counters rebuild counter",
+    ],
   ]) {
     const groups = ruleTextGroups(text);
-    const highlighted = groups.flatMap((group) => group.items)
+    const highlighted = groups
+      .flatMap((group) => group.items)
       .filter((item) => item.kind === "text" && item.bold)
-      .map((item) => item.text).join(" ");
+      .map((item) => item.text)
+      .join(" ");
     assert.equal(highlighted, expected);
     assert.equal(ruleTextFromGroups(groups), text);
   }
@@ -80,11 +98,20 @@ test("defined counter names are bold in effects, including plural and inflected 
 
 test("counter emphasis preserves generic prose, whole-word boundaries and source names", () => {
   for (const [text, options] of [
-    ["1 Marker, 2 counters; Belastungsmarkeranzahl, Überlastungsmarkernummer und strain countersign.", {}],
-    ["Belastungsmarker erhält 1 Belastungsmarker.", { cardTitle: "Belastungsmarker" }],
+    [
+      "1 Marker, 2 counters; Belastungsmarkeranzahl, Überlastungsmarkernummer, Wiederaufbaumarkeranzahl, strain countersign and rebuild countersign.",
+      {},
+    ],
+    [
+      "Belastungsmarker erhält 1 Belastungsmarker.",
+      { cardTitle: "Belastungsmarker" },
+    ],
   ]) {
     const groups = ruleTextGroups(text, options);
-    assert.equal(groups.flatMap((group) => group.items).some((item) => item.bold), false);
+    assert.equal(
+      groups.flatMap((group) => group.items).some((item) => item.bold),
+      false,
+    );
     assert.equal(ruleTextFromGroups(groups), text);
   }
 });
@@ -165,20 +192,70 @@ function canonicalSample(filename, locale) {
   );
   const section =
     locale === "de" ? source.slice(source.indexOf("localizations:")) : source;
-  const literal = (name) => {
+  const literal = (name, from = section) => {
     const match = new RegExp(
       `\\b${name}:\\s*("(?:\\\\.|[^"\\\\])*")`,
       "u",
-    ).exec(section);
+    ).exec(from);
     assert.ok(match, `Missing canonical ${locale}/${filename}/${name}`);
     return JSON.parse(match[1]);
   };
-  return { cardTitle: literal("title"), text: literal("rulesText") };
+  return {
+    cardTitle: literal("title"),
+    cardType: literal("cardType", source),
+    text: literal("rulesText"),
+  };
 }
 
 function assertRawRoundTrip(text, groups) {
   assert.equal(ruleTextFromGroups(groups), text);
 }
+
+test("Restoration Blueprint highlights only its rebuild counters and eligible card types in DE/EN", () => {
+  for (const locale of ["de", "en"]) {
+    const { text, cardTitle, cardType } = canonicalSample(
+      "mw_c04_restoration-blueprint",
+      locale,
+    );
+    const groups = ruleTextGroups(text, {
+      cardTitle,
+      cardType,
+      cardTypeReferences: ["node", "upgrade"],
+    });
+    const items = groups.flatMap((group) => group.items);
+    assert.equal(
+      items
+        .filter((item) => item.bold)
+        .map((item) => item.text)
+        .join(" "),
+      locale === "de"
+        ? "Wiederaufbaumarker Wiederaufbaumarker Node Upgrade"
+        : "rebuild counters rebuild counter node upgrade",
+    );
+    assert.deepEqual(
+      text
+        .split(/\n\s*\n/u)
+        .flatMap((paragraph) => symbols(paragraph, { cardTitle, cardType })),
+      [{ symbol: "action", amount: 1 }],
+    );
+    assertRawRoundTrip(text, groups);
+  }
+});
+
+test("selective type emphasis preserves the full upgrade type vocabulary and rejects unknown types", () => {
+  const text =
+    "ICE, Agenda, Agenden, Node, Nodes, Upgrade, Upgrades, Daemon, Daemons, Region, Regionen, Icebreakern.";
+  const groups = ruleTextGroups(text, { cardTypeReferences: true });
+  assert.equal(
+    groups.flatMap((group) => group.items).filter((item) => item.bold).length,
+    12,
+  );
+  assertRawRoundTrip(text, groups);
+  assert.throws(
+    () => ruleTextGroups(text, { cardTypeReferences: ["unknown"] }),
+    /known type names/u,
+  );
+});
 
 for (const locale of ["de", "en"]) {
   for (const [filename, credits] of [
@@ -187,8 +264,8 @@ for (const locale of ["de", "en"]) {
     ["mw_r22_alibi-contact", 0],
   ]) {
     test(`${locale}/${filename}: only its explicit self-trash cost becomes a bin`, () => {
-      const { text, cardTitle } = canonicalSample(filename, locale);
-      const groups = ruleTextGroups(text, { cardTitle });
+      const { text, cardTitle, cardType } = canonicalSample(filename, locale);
+      const groups = ruleTextGroups(text, { cardTitle, cardType });
       const items = groups.flatMap((group) => group.items);
       assert.equal(items.filter((item) => item.symbol === "trash").length, 1);
       assert.equal(
@@ -207,8 +284,8 @@ for (const locale of ["de", "en"]) {
     "mw_c21_pressure-valve",
   ]) {
     test(`${locale}/${filename}: only an explicit self-trash cost creates a bin`, () => {
-      const { text, cardTitle } = canonicalSample(filename, locale);
-      const groups = ruleTextGroups(text, { cardTitle });
+      const { text, cardTitle, cardType } = canonicalSample(filename, locale);
+      const groups = ruleTextGroups(text, { cardTitle, cardType });
       assert.equal(
         groups
           .flatMap((group) => group.items)
@@ -219,8 +296,11 @@ for (const locale of ["de", "en"]) {
     });
   }
   test(`${locale}: native frame and inline costs use the same existing bin geometry`, () => {
-    const { text, cardTitle } = canonicalSample("mw_r07_faultline", locale);
-    const cost = ruleTextGroups(text, { cardTitle })
+    const { text, cardTitle, cardType } = canonicalSample(
+      "mw_r07_faultline",
+      locale,
+    );
+    const cost = ruleTextGroups(text, { cardTitle, cardType })
       .flatMap((group) => group.items)
       .find((item) => item.symbol === "trash");
     const item = { ...cost, x: 60, y: 600, size: 24 };
@@ -283,6 +363,75 @@ test("self-trash can precede another explicit action or credit cost", () => {
     ]);
     assertRawRoundTrip(text, ruleTextGroups(text, { cardTitle }));
   }
+});
+
+test("typed and generic self references preserve real DE/EN trash costs", () => {
+  for (const [text, cardType] of [
+    ["You may trash this resource as a cost: Draw 2 cards.", "resource"],
+    [
+      "Du darfst diese Ressource als Kosten trashen: Ziehe 2 Karten.",
+      "resource",
+    ],
+    ["Trash this program and pay 2 credits: Draw a card.", "program"],
+    ["Trashe dieses Programm: Ziehe eine Karte.", "program"],
+    ["Trash this card: Draw a card.", undefined],
+    ["Trashe diese Karte: Ziehe eine Karte.", undefined],
+  ]) {
+    const options = { cardTitle: "Source", cardType };
+    const groups = ruleTextGroups(text, options);
+    assert.equal(
+      groups
+        .flatMap((group) => group.items)
+        .filter((item) => item.symbol === "trash").length,
+      1,
+      text,
+    );
+    assertRawRoundTrip(text, groups);
+  }
+});
+
+test("typed self-trash requires a matching source type and an actual cost", () => {
+  for (const [text, options] of [
+    ["You may trash this resource as a cost: Draw a card.", {}],
+    [
+      "You may trash this resource as a cost: Draw a card.",
+      { cardType: "resource" },
+    ],
+    [
+      "You may trash this resource as a cost: Draw a card.",
+      { cardTitle: "Source" },
+    ],
+    [
+      "You may trash this resource as a cost: Draw a card.",
+      { cardTitle: "Source", cardType: "program" },
+    ],
+    ...[
+      "You may trash another resource as a cost: Draw a card.",
+      "You may trash a resource as a cost: Draw a card.",
+      "Action: Trash this resource.",
+      "At the end of the run, trash this resource.",
+      "You may force the Runner to trash this resource as a cost: Draw a card.",
+      "Eine Aktion: Trashe diese Ressource.",
+      "Du darfst eine Ressource als Kosten trashen: Ziehe eine Karte.",
+    ].map((text) => [text, { cardTitle: "Source", cardType: "resource" }]),
+  ]) {
+    const groups = ruleTextGroups(text, options);
+    assert.equal(
+      groups
+        .flatMap((group) => group.items)
+        .some((item) => item.symbol === "trash"),
+      false,
+    );
+    assertRawRoundTrip(text, groups);
+  }
+  assert.throws(
+    () =>
+      ruleTextGroups("Trash this resource:", {
+        cardTitle: "Source",
+        cardType: "unknown",
+      }),
+    /known canonical card type/u,
+  );
 });
 
 test("mentioning the source title does not certify a trash cost", () => {

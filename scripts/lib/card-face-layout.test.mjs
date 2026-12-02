@@ -275,6 +275,80 @@ test("DE/EN unique reminders fit below complete rules and beside the trash field
   }
 });
 
+test("DE/EN flavor remains complete, italic and clear of rules and Sentry strength", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    for (const [locale, flavorText] of [
+      ["de", "„Der Biss tat nicht weh.\nDie Rechnung schon.“"],
+      ["en", "“The bite didn’t hurt. The bill did.”"],
+    ]) {
+      for (const family of ["ice", "upgrade"]) {
+        const rulesText = family === "upgrade"
+          ? locale === "de" ? "Ziehe eine Karte." : "Draw a card."
+          : locale === "de"
+            ? "Solange Waran das einzige ICE seines Datenforts ist, hat es +3 Stärke.\n\n→ Der Runner verliert 2 Credits, soweit vorhanden.\n\n→ Beende den Run."
+            : "While Monitor Lizard is the only piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses 2 credits, or all remaining credits if fewer.\n\n→ End the run.";
+        const card = {
+          ...templateCard(family),
+          id: `flavor-${family}-${locale}`,
+          locale,
+          unique: true,
+          iceKind: "sentry",
+          title: locale === "de" ? "Waran" : "Monitor Lizard",
+          typeLabel: family === "ice" ? "Ice-Sentry" : "Upgrade",
+          strength: family === "ice" ? 1 : null,
+          rulesText,
+          flavorText,
+          ruleGroups: rulesText.split(/\n\s*\n/u).map((text) => ruleTextGroups(text)),
+          geometry: geometry(family, family === "ice" ? "sentry" : undefined),
+        };
+        const plain = { ...card, id: `${card.id}-plain`, flavorText: undefined };
+        const layouts = await layoutCardFaces(page, [card, plain]);
+        const layout = layouts[card.id];
+        assert.deepEqual(layout.lines, layouts[plain.id].lines);
+        assert.equal(layout.ruleFont, layouts[plain.id].ruleFont);
+        assert.equal(layouts[plain.id].flavor, null);
+        const completeFlavor = flavorText.replace(/\s+/gu, " ");
+        assert.equal(layout.flavor.lines.map((line) => line.text).join(" "), completeFlavor);
+        if (flavorText.includes("\n")) assert.equal(layout.flavor.lines.length, 2);
+        assert.ok(layout.flavor.font < layout.ruleFont);
+        await page.setContent(cardSvg(card, layout, { illustration: "placeholder" }));
+        const actual = await page.evaluate(() => {
+          const flavor = document.querySelector('[data-field="flavor"]');
+          const box = flavor.getBBox();
+          const rules = document.querySelector('[id$="field-rules"]').getBBox();
+          const note = document.querySelector('[data-card-reminder="unique"]')?.getBBox();
+          return {
+            text: [...flavor.querySelectorAll("text")].map((node) => node.textContent).join(" "),
+            style: getComputedStyle(flavor).fontStyle,
+            x: box.x,
+            right: box.x + box.width,
+            top: box.y,
+            bottom: box.y + box.height,
+            rulesBottom: rules.y + rules.height,
+            noteBottom: note ? note.y + note.height : null,
+          };
+        });
+        assert.equal(actual.text, completeFlavor);
+        assert.equal(actual.style, "italic");
+        assert.ok(actual.top > actual.rulesBottom + 10);
+        assert.ok(actual.x >= card.geometry.rules.x - 2);
+        assert.ok(actual.right <= card.geometry.rules.x + card.geometry.rules.width + 2);
+        assert.ok(actual.bottom <= card.geometry.rules.bottom + 2);
+        if (actual.noteBottom !== null) assert.ok(actual.top > actual.noteBottom + 10);
+        for (const line of layout.flavor.lines)
+          assert.ok(line.width <= line.availableWidth);
+        const crowded = structuredClone(card);
+        crowded.geometry.rules.bottom = layout.bottom + 20;
+        await assert.rejects(layoutCardFaces(page, [crowded]), /Complete flavor text does not fit/);
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
 test("crowded cards omit only the optional reminder without shrinking or replacing rules", async () => {
   const browser = await chromium.launch();
   try {

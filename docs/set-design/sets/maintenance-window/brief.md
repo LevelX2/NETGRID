@@ -114,23 +114,23 @@ zählen in dieser Übersicht nicht als eigene Finanzierungsquelle.
 | Weitere ausdrückliche Creditrabatte      |      3 |      2 |      5 |
 | **Unterschiedliche Finanzierungskarten** | **10** |  **7** | **17** |
 
-- **Korp-Einnahmen:** Überbrückungszahlung, Ausbaufinanzierung, Leitungsbörse,
-  Vorrangrelais und Liquiditätsfreigabe. Vorrangrelais besitzt zusätzlich
+- **Korp-Einnahmen:** Die Zentrale springt ein, Der Vorstand sagt Ja, Leitungsbörse,
+  Vorrangrelais und Wir nennen das Effizienz. Vorrangrelais besitzt zusätzlich
   einen Rezrabatt und wird in der Summe einmal gezählt.
-- **Runner-Einnahmen:** Projektabrechnung, Auszahlung, Servicepauschale und
+- **Runner-Einnahmen:** Für geleistete Dienste, Auszahlung, Ein paar gute Kunden und
   Vorschuss. Auszahlung verlangt einen erfolgreichen Run und den Verzicht
   auf dessen Zugriffe; Run- und Brechkosten verringern den Ertrag.
 - **Vorräte:** Anlaufreserve und Reservestation finanzieren ICE-Rezzes;
   Pufferkern finanziert Icebreaker-Fähigkeiten während Runs.
 - **Weitere Rabatte:** Arbeitsauftrag, Kalibrierstation und Generalüberholung
-  auf Korpseite; Rig-Doktor und Boxenteam auf Runnerseite.
+  auf Korpseite; Dr. Imanis Hinterhofwerkstatt und Boxenteam auf Runnerseite.
 
 Es fehlen vor allem niedrigschwellige Anfangs- und mittlere Finanzierung.
 Die Korp besitzt eine 0-Credit-Rettungsoperation und eine Operation mit
 12 Startcredits; eine einfache Zwischenstufe fehlt. Beim Runner kostet
-Projektabrechnung 7 Credits, Servicepauschale und Vorschuss kosten jeweils 4. Auszahlung benötigt zusätzlich einen erfolgreichen finanzierten Run.
+Für geleistete Dienste 7 Credits, Ein paar gute Kunden und Vorschuss kosten jeweils 4. Auszahlung benötigt zusätzlich einen erfolgreichen finanzierten Run.
 Zwei langfristige passive Grundquellen pro Seite sind damit nicht belegt;
-Leitungsbörse beziehungsweise Servicepauschale sind die je eine installierte
+Leitungsbörse beziehungsweise Ein paar gute Kunden sind die je eine installierte
 passive Gutschrift. Agendaerträge und zweckgebundene Vorräte ersetzen keine
 allgemeine Anfangsfinanzierung.
 
@@ -236,7 +236,7 @@ beschreiben die heutige Kalibrierstation nicht.
 - **Anlaufreserve (656):** endlicher Wertungsvorrat mit automatischem
   Pflichtverbrauch für ICE-Rezkosten vor freiwilligen Quellen, ältere
   Wertung zuerst. Reservestation bleibt ein freiwilliger endlicher Vorrat.
-- **Liquiditätsfreigabe (638):** Wertungscredits und zwei Credits beim ersten
+- **Wir nennen das Effizienz (638):** Wertungscredits und zwei Credits beim ersten
   eigenen Überlastungsereignis je Seitenzug und gewerteter Kopie; Reparatur,
   Wiederholung oder fremde Karten setzen die Grenze nicht zurück.
 - **Schichtplaner (683), Systempflege (684), Indexmanipulation (685),
@@ -251,10 +251,10 @@ verwenden diese Begriffe. Ältere Redline-/Override-Kandidaten belegen keine
 abweichende heutige Schlüsselwortregel. Bestehende Spielnachweise bleiben
 an ihre tatsächlich geprüfte Kartenfassung gebunden.
 
-## Entflechtung als Antwort auf viele Runs
+## Wir kennen deine Freunde als Antwort auf viele Runs
 
 Die bestätigte Überarbeitung ersetzt die bisherige Vier-Ressourcen-Schwelle:
-Entflechtung kostet **2 Credits** und ist nach
+Wir kennen deine Freunde kostet **2 Credits** und ist nach
 **mindestens 3 begonnenen Runs im letzten Runnerzug** spielbar. Die Korp
 trasht genau eine installierte Ressource ihrer Wahl; verdeckte Ressourcen
 sind ausdrücklich zulässige Ziele. Auch erfolglose und abgebrochene Runs

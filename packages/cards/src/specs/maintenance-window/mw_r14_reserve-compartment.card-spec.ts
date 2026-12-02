@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(641),
-    title: "Reserve Compartment",
+    title: "Vesper H-4",
     side: "runner",
     cardType: "hardware",
   },
@@ -13,7 +13,7 @@ export const cardSpec = {
     rulesText: "Your maximum hand size is increased by 4.",
     localizations: {
       de: {
-        title: "Reservefach",
+        title: "Vesper H-4",
         rulesText: "Deine maximale Handgröße ist um 4 erhöht.",
       },
     },

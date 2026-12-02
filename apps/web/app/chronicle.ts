@@ -288,6 +288,7 @@ function semanticChronicleTitleKey(actionType: string): string {
     return "event.cardPlayed";
   if (["rez_card", "rez_ice"].includes(actionType)) return "event.cardRezzed";
   if (actionType === "advance_card") return "event.cardAdvanced";
+  if (actionType === "repair_card") return "event.cardMaintained";
   if (actionType === "score_agenda") return "event.agendaScored";
   if (actionType === "steal_agenda") return "event.agendaStolen";
   if (actionType === "start_run") return "event.runStarted";
@@ -863,6 +864,16 @@ function formatSemanticChronicleEvent(
   } else if (optionalBonusRunDeclined) {
     titleKey = "event.optionalBonusRunDeclined";
     category = "run";
+  } else if (actionType === "repair_card") {
+    if (cardDefinitionId === undefined || payload.redactedKind) {
+      const placement = stringValue(payload.installPlacement);
+      titleKey =
+        placement === "ice"
+          ? "event.hiddenIceMaintained"
+          : placement === "root"
+            ? "event.hiddenRootMaintained"
+            : "event.hiddenCardMaintained";
+    }
   } else if (actionType === "install_card" && actor === "corp") {
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
@@ -3873,6 +3884,29 @@ export function formatChronicleEvent(
         ...playEffect.chips,
       );
       break;
+    case "repair_card": {
+      category = "card";
+      const hidden = Boolean(redactedKind) || cardDefinitionId === undefined;
+      visibility = hidden ? "redacted" : "public";
+      cardTitle = hidden
+        ? undefined
+        : (titleForDefinitionId(cardDefinitionId) ?? cardTitle);
+      if (!hidden && !cardTitle)
+        throw new Error("chronicle_maintenance_source_missing");
+      const placement = stringValue(payload.installPlacement);
+      const target = hidden
+        ? placement === "ice"
+          ? `einem verdeckten ICE vor ${serverLabel}`
+          : placement === "root"
+            ? `einer verdeckten Karte im Root von ${serverLabel}`
+            : "einer verdeckten Karte"
+        : cardTitle;
+      title = phrase(
+        subject,
+        `Wartung an ${target} durchgeführt · Überlastungsmarker entfernt`,
+      );
+      break;
+    }
     case "advance_card":
       category = "hidden";
       visibility =
@@ -5872,6 +5906,14 @@ export function formatChronicleEffectItems(
         effect.serverId === shownRunStartServer
       ) &&
       !mergedRecurringCreditPayoutCounters.has(effect) &&
+      !(
+        translate &&
+        typeof payload.subroutineModeSelected === "string" &&
+        effect.kind === "resolve_subroutine" &&
+        effect.visibility === "public" &&
+        effect.sourceDefinitionId === payload.sourceDefinitionId &&
+        effect.subroutineIndex === payload.subroutineIndex
+      ) &&
       !shouldMergeCardResolverEffect(event, effect) &&
       !shouldSuppressPaymentSupportCreditEffect(event, effect),
   );
@@ -6644,6 +6686,13 @@ export function shouldSuppressChronicleEventItem(
   )
     return true;
   if (actionType === "resolve_choice") {
+    if (
+      typeof payload.subroutineModeSelected === "string" ||
+      typeof payload.payOrEndRunSubroutinePayment === "number" ||
+      payload.rezSubtypeChosen === true ||
+      payload.rezSubtypeChoiceOpened === true
+    )
+      return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;
     const item = formatChronicleEvent(event, "runner");
     if (item.title.includes("eine Entscheidung beantwortet")) return true;

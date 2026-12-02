@@ -1,13 +1,35 @@
 # Wiederaufbauplan im Zusatzset Wartungsfenster
 
-Die Implementierung setzt die unveränderte Rare-Agenda **Wiederaufbauplan / Restoration
-Blueprint**, Slot `mw-c04`, Definition `646`, um. Führend ist Setfassung 7,
+Die Implementierung setzt die Rare-Agenda **Wiederaufbauplan / Restoration
+Blueprint**, Slot `mw-c04`, Definition `646`, um. Die ursprüngliche Designbindung ist Setfassung 7,
 Revision `4f59afb1-372c-45c2-a693-235dbfacfd74`, Hash
 `c722c78070cf047c8b6e78df125aa3889789017fc1589d4b276c3a6b94044d33`.
 Das lokale Quellenpaket bindet den tatsächlichen Originalautoreninput gesondert;
 dessen frühere Kartenfassung ist kein Ersatz für den aktuellen Canonical-Head.
-DE/EN-Namen und Regeltexte, fehlende Subtitel, 5 Advancement / 2 Punkte,
+DE/EN-Namen, fehlende Subtitel, 5 Advancement / 2 Punkte,
 fehlende Uniqueness, Subtypen und Rarität bleiben erhalten.
+
+## Kartentext und Satz
+
+Die aktuelle CardSpec führt die redaktionell gekürzten, regelgleichen DE-/EN-Texte.
+Wertung und Aktivierung stehen in zwei Absätzen. Die Aktionskosten kennzeichnen
+bereits die reguläre Hauptzugfähigkeit; eine zusätzliche Zeitfensterzeile wird
+nicht gedruckt. Die Engine bindet die Aktivierung weiterhin an `corp_main`.
+Die Markerquelle ist die aktivierte Agenda; der Drucktext wiederholt sie bei
+den Kosten nicht. Mehrere gewertete Kopien teilen keine Marker.
+„Installiere“ setzt die normalen Installationskosten voraus. Das gewöhnliche
+Rez-Fenster nach der Installation bleibt auch nach der letzten Aktion offen;
+der Drucktext ergänzt dafür keine Rez-Erlaubnis. Das bestehende optionale
+Rez-Angebot ist eine Bedienhilfe und verwendet denselben normalen Rez-Builder.
+`installPayment: "normal"` und `optionalRez: "normal"` bleiben im Engine-Vertrag
+erhalten. Eine Region mit Pflicht-Rez bei Installation ist nur bei bezahlbaren
+Kosten ein Ziel, wird bei Installation gerezzt und erhält kein zweites Rez-Angebot.
+Wiederaufbaumarker / rebuild counter sowie die zulässigen Zieltypen Node und
+Upgrade stehen im gemeinsamen Satz fett;
+Zahlen und Selbstbezüge auf die Agenda bleiben regulär.
+Die vollständige deutsche Fassung passt mit 33,5 statt 24 Pixeln, die englische
+mit 36 statt 27,5 Pixeln in das normale Textfenster. Illustration, gedruckte
+Werte und Engine-Fähigkeiten bleiben gleich.
 
 Die aktive normale CardSpec liegt unter
 `packages/cards/src/specs/maintenance-window/`. Sie gehört zum zusätzlichen Set

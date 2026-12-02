@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "9d792386522ceb776592ba5313477cb809440d8edbd1f94a97caebac3f8e9e02",
+  "frameSHA256": "b842e3885806fe6c0addc73111624469ff0a6b86ce63455bf536281c5635c682",
   "cards": [
     {
       "cardId": 622,
@@ -42,17 +42,17 @@
       "cardId": 625,
       "printingId": "maintenance_window_pilot_005_service-retainer",
       "title": {
-        "de": "Servicepauschale",
-        "en": "Service Retainer"
+        "de": "Ein paar gute Kunden",
+        "en": "A Few Good Clients"
       },
       "artifactHash": "64b8e884c49b87c497b00c8670fbce0aa047dd3043b4618ada4e249535225bc2",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-d9d8549e29f00e4c.png",
-        "sha256": "d9d8549e29f00e4c3352d244defbdccaaf42f20f8b97d87beaaaa7bf0ae9a3a4"
+        "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-c5edba6269a84c7d.png",
+        "sha256": "c5edba6269a84c7dc5d7a09020b72f90b806cc07243c757194c524245e533fd3"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-0ca7fd3313916d00.png",
-        "sha256": "0ca7fd3313916d002631bc41354926884ba8171dcc7bd5dc4b1153a2f5c7d5ad"
+        "file": "generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-a1f364e7005132cd.png",
+        "sha256": "a1f364e7005132cd9f6d1429c01ad7002ceb62517ddf63f0e779a405b112e786"
       }
     },
     {
@@ -76,17 +76,17 @@
       "cardId": 627,
       "printingId": "maintenance_window_627",
       "title": {
-        "de": "Überbrückungszahlung",
-        "en": "Bridge Funding"
+        "de": "Die Zentrale springt ein",
+        "en": "Head Office Steps In"
       },
       "artifactHash": "608078d12088258e82e9f64955db0a85f33d484765039d376072de005ddae4d6",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_627-en-dbd7f9a28be6aa6e.png",
-        "sha256": "dbd7f9a28be6aa6e0d5fe5ec384438b4f22941c70f60fd6b072c4863dbe7b638"
+        "file": "generated-maintenance-window/maintenance_window_627-en-f2f61f6e43b2597b.png",
+        "sha256": "f2f61f6e43b2597be811e6f35401298e886fa166091a218c4b5ed8123d36a5a6"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_627-de-f96bf3efc8e0b339.png",
-        "sha256": "f96bf3efc8e0b3394fae8939d1364f7a97d4fcba408e795d2146f732d87ff72e"
+        "file": "generated-maintenance-window/maintenance_window_627-de-cf9a484fd2c977d0.png",
+        "sha256": "cf9a484fd2c977d0dbd7be488c3d7431dd333819e2314a3678fc12c21b226327"
       }
     },
     {
@@ -161,17 +161,17 @@
       "cardId": 632,
       "printingId": "maintenance_window_mw-r25",
       "title": {
-        "de": "Projektabrechnung",
-        "en": "Project Settlement"
+        "de": "Für geleistete Dienste",
+        "en": "For Services Rendered"
       },
       "artifactHash": "171cda75b43b931726ea22cebb6d1e6789aca9f1ced0b12d76df201f98b87858",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r25-en-df2551c8253f6cb9.png",
-        "sha256": "df2551c8253f6cb9d9833d06f83826f013348e6bee5ffcdcb4b48c7a94d4a6eb"
+        "file": "generated-maintenance-window/maintenance_window_mw-r25-en-d79fec0b1022ded4.png",
+        "sha256": "d79fec0b1022ded4dace69ffae2de38ea880ff385e436032b3d3f0074b821194"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r25-de-430a3f6766d44de6.png",
-        "sha256": "430a3f6766d44de68a5e67cbdfb0fe87a5e5b4f633b9d9f128d6239bb2236277"
+        "file": "generated-maintenance-window/maintenance_window_mw-r25-de-f545b780c041e943.png",
+        "sha256": "f545b780c041e9432df0b55cb48a61556a7e73212275f4b4590d12715c9ad2b1"
       }
     },
     {
@@ -195,17 +195,17 @@
       "cardId": 634,
       "printingId": "maintenance_window_mw-r18",
       "title": {
-        "de": "Nachtredaktion",
-        "en": "Night Desk"
+        "de": "Die Stadt schläft nie",
+        "en": "The City Never Sleeps"
       },
       "artifactHash": "0ecef101cd1c52ebdfe7425d99c1de353d7af3b0e84df6cf2fd779714cf8bb15",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r18-en-ac872ee9a59a0359.png",
-        "sha256": "ac872ee9a59a03591fa2fb836a8b7b0708fa907346b38b4a2d5274569c7ab675"
+        "file": "generated-maintenance-window/maintenance_window_mw-r18-en-7053f483606998a0.png",
+        "sha256": "7053f483606998a0c308bf1817f80f12c1b06dee653997d1d48485367e580942"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r18-de-d98785593cd8ca43.png",
-        "sha256": "d98785593cd8ca437a7f2d16de1aa0f628e894835e155ecef74f8487bf8b3ba5"
+        "file": "generated-maintenance-window/maintenance_window_mw-r18-de-d83cfa2693ef61ef.png",
+        "sha256": "d83cfa2693ef61effd206b7665078ebaea6d19992a62f83e35dee85a29f60e24"
       }
     },
     {
@@ -263,34 +263,34 @@
       "cardId": 638,
       "printingId": "maintenance_window_mw-c02",
       "title": {
-        "de": "Liquiditätsfreigabe",
-        "en": "Liquidity Release"
+        "de": "Wir nennen das Effizienz",
+        "en": "We Call It Efficiency"
       },
       "artifactHash": "21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c02-en-b08508445a43cbd5.png",
-        "sha256": "b08508445a43cbd5693b78bbecf5d90e4f05a486bc86c8beea6a871718640097"
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-en-1ffcae8b9a90f884.png",
+        "sha256": "1ffcae8b9a90f884acfaddb8eb9a79fea1cda6398f58355c43d02c243eef2b64"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c02-de-7a637dbcc9752845.png",
-        "sha256": "7a637dbcc97528458b000f72cf3f792f4fcfd499b5555d0a5632f3355b52353d"
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-de-ca7720fcf97b5133.png",
+        "sha256": "ca7720fcf97b5133941b193d880eeb51387a3113636d6dc8188529eb3f27fc1e"
       }
     },
     {
       "cardId": 639,
       "printingId": "maintenance_window_mw-c28",
       "title": {
-        "de": "Ausbaufinanzierung",
-        "en": "Expansion Financing"
+        "de": "Der Vorstand sagt Ja",
+        "en": "The Board Says Yes"
       },
       "artifactHash": "d10bc5a1dcee13c96d8b4a74ddc3914c2dfbf0e1c6eea3f99490cbb16b4e708a",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c28-en-4f6e607b9d9b670b.png",
-        "sha256": "4f6e607b9d9b670bde97e45f8e657e101463614bb07acfb7062791016ba5d45e"
+        "file": "generated-maintenance-window/maintenance_window_mw-c28-en-5b93a821d5757d84.png",
+        "sha256": "5b93a821d5757d846cd73b02fa8192903a7fc198d599e1100f87993d31b18cff"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c28-de-2a36be104fe82335.png",
-        "sha256": "2a36be104fe82335c6e188a0a48afe6883774089e34375037f67865e9d74a765"
+        "file": "generated-maintenance-window/maintenance_window_mw-c28-de-354a22b795c3229a.png",
+        "sha256": "354a22b795c3229acd482f942ec5e849c728be09705781121b80e3a52523aa43"
       }
     },
     {
@@ -314,17 +314,17 @@
       "cardId": 641,
       "printingId": "maintenance_window_mw-r14",
       "title": {
-        "de": "Reservefach",
-        "en": "Reserve Compartment"
+        "de": "Vesper H-4",
+        "en": "Vesper H-4"
       },
       "artifactHash": "68c9da0e606c93cb5cd94c90eb4a912178d5d350a7b239141657624c8ab6d0bb",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r14-en-6b87363a282f1d78.png",
-        "sha256": "6b87363a282f1d784a145523d1ba8d648aeec158f7a5c50be1515d020ac068cc"
+        "file": "generated-maintenance-window/maintenance_window_mw-r14-en-059547807c70d0ef.png",
+        "sha256": "059547807c70d0ef767399ef9e482bd0b083304a9c99cab46260b94c44acaf1b"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r14-de-f6498373eb2aba61.png",
-        "sha256": "f6498373eb2aba61571f50b546f2c55e76e7dc2f1af397e03f8249d26b63ba62"
+        "file": "generated-maintenance-window/maintenance_window_mw-r14-de-d1fc400150d0feb6.png",
+        "sha256": "d1fc400150d0feb6805b62abc7eaf7236dba25460f80ebe98839bab65eabe05e"
       }
     },
     {
@@ -404,46 +404,46 @@
       },
       "artifactHash": "c722c78070cf047c8b6e78df125aa3889789017fc1589d4b276c3a6b94044d33",
       "en": {
-        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-en-e0790ba9df08685e.png",
-        "sha256": "e0790ba9df08685ecb8b39ee0d81a5ca70508cd9d7b2828f65e3e4e8c26d0813"
+        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-en-8871265f9ba03a24.png",
+        "sha256": "8871265f9ba03a249e9e0f67bf0be1753e7051e11b3b6434be6809deed8caabf"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-de-86a20de1b4594ce9.png",
-        "sha256": "86a20de1b4594ce9ee4f8fcccfcaf73f95b5b79fd002a864ef7727599bca8917"
+        "file": "generated-maintenance-window/mw_c04_restoration_blueprint-de-354d60b488e56228.png",
+        "sha256": "354d60b488e56228c521e92071418704bb0f93e85c50b2533e37098e545f9715"
       }
     },
     {
       "cardId": 647,
       "printingId": "maintenance_window_mw-r19",
       "title": {
-        "de": "Rig-Doktor",
-        "en": "Rig Doctor"
+        "de": "Dr. Imanis Hinterhofwerkstatt",
+        "en": "Dr. Imani’s Backstreet Workshop"
       },
       "artifactHash": "4ec78a74b3ee79b0a08a4dcea9e219199b91b479a82bcb7e3c76d82233f561f8",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r19-en-53eb76d30321d75f.png",
-        "sha256": "53eb76d30321d75fffeb64c2af08a200af0f9dffe009a41f324891c4b72cdb26"
+        "file": "generated-maintenance-window/maintenance_window_mw-r19-en-a987e300d8c535a3.png",
+        "sha256": "a987e300d8c535a3270d71966659a86fee229f2ad95a4d422e22626ed67355f5"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r19-de-ce1a6b4ab90494df.png",
-        "sha256": "ce1a6b4ab90494df6d1c5214bd153774c31416f8ffa6980a3d4c006d23192cc7"
+        "file": "generated-maintenance-window/maintenance_window_mw-r19-de-a1398354ae7dcbd2.png",
+        "sha256": "a1398354ae7dcbd2f9fc24b1ecb1dc1796beb51c838f19e94963d0fbc2845b23"
       }
     },
     {
       "cardId": 648,
       "printingId": "maintenance_window_mw-c05",
       "title": {
-        "de": "Generationenprojekt",
-        "en": "Generational Project"
+        "de": "Für eine bessere Zukunft",
+        "en": "For a Brighter Future"
       },
       "artifactHash": "2104e9848f1c4b212c79bdfb30801721930350b79cf5db3d1a5d1d1f3441d088",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c05-en-b95e7d55d9dbb5bd.png",
-        "sha256": "b95e7d55d9dbb5bd6605a7c8ace11aceb5f714fee3a2dc0f49b9b141e3e22722"
+        "file": "generated-maintenance-window/maintenance_window_mw-c05-en-78dcf6f6ced784eb.png",
+        "sha256": "78dcf6f6ced784eb3b186ec8371a03c9708882146e67639490d535c638b0a487"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c05-de-ea718cc2aa39eff6.png",
-        "sha256": "ea718cc2aa39eff6ce6c9923705514f418e2dbada70edcdf761d5497721e3501"
+        "file": "generated-maintenance-window/maintenance_window_mw-c05-de-fbddb6bfca0a82e9.png",
+        "sha256": "fbddb6bfca0a82e93c5a3535dfa0ec0d7e20223a48edada48cabde82ba44d363"
       }
     },
     {
@@ -540,12 +540,12 @@
       },
       "artifactHash": "233903958a480f3cea4a2be5fb32776d4093a497a93b3aa09eaa211fc5e3c4bd",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c13-en-1920de297801fbda.png",
-        "sha256": "1920de297801fbdaf9d4239e6b94f985629bd5d82f3995c43df05fb6c2991654"
+        "file": "generated-maintenance-window/maintenance_window_mw-c13-en-aa7baa2d48afb5f2.png",
+        "sha256": "aa7baa2d48afb5f231615695e92b519398a1c116947e8d1d13cfc68574c799e4"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c13-de-2daa17978eed834f.png",
-        "sha256": "2daa17978eed834f19caa08e987c17b729f0a759193c741fe14eb81d3415da6c"
+        "file": "generated-maintenance-window/maintenance_window_mw-c13-de-9bf2b1275eec1b70.png",
+        "sha256": "9bf2b1275eec1b70107230e8b2d226d76359ca8ee605238b05306182aac3577d"
       }
     },
     {
@@ -659,17 +659,17 @@
       "cardId": 661,
       "printingId": "mw_r09_tool_index",
       "title": {
-        "de": "Werkzeugindex",
-        "en": "Tool Index"
+        "de": "Ariadnes Faden",
+        "en": "Ariadne’s Thread"
       },
       "artifactHash": "5d52a5517468a3770659ab5e51c441a6feeca4a36a534fb2ea94358e22aedaf6",
       "en": {
-        "file": "generated-maintenance-window/mw_r09_tool_index-en-86d46668a857d205.png",
-        "sha256": "86d46668a857d205836a8395ce5a0fc2fd928fe330f4c9e56e5b05daf792797d"
+        "file": "generated-maintenance-window/mw_r09_tool_index-en-440cf816f3172912.png",
+        "sha256": "440cf816f31729120d88050b4d5d28ea22e1618245ff7dfc7368fe7d92cb046f"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r09_tool_index-de-710dd070964249ef.png",
-        "sha256": "710dd070964249ef44ea64996820d4bf7e8da3d54bf9289bfcd1b48e8d41c533"
+        "file": "generated-maintenance-window/mw_r09_tool_index-de-0d0fb48afbc92fc0.png",
+        "sha256": "0d0fb48afbc92fc03b595ca594e529c558d451ca8e1c4e5018032d03139382a2"
       }
     },
     {
@@ -693,17 +693,17 @@
       "cardId": 663,
       "printingId": "mw_c30_forced_divestment",
       "title": {
-        "de": "Entflechtung",
-        "en": "Forced Divestment"
+        "de": "Wir kennen deine Freunde",
+        "en": "We Know Your Friends"
       },
       "artifactHash": "546aca268523f55566f8fd76a6913a0572597cc634d0157b88094d4d89341083",
       "en": {
-        "file": "generated-maintenance-window/mw_c30_forced_divestment-en-74a76c04c6e5e9b8.png",
-        "sha256": "74a76c04c6e5e9b81209f4e3c7bf6c7be94175502412635ff581402baad1841e"
+        "file": "generated-maintenance-window/mw_c30_forced_divestment-en-e5b21b6fda31cda9.png",
+        "sha256": "e5b21b6fda31cda92c74af7bb8830a1972bba45734e1019d55e669ec567fc6db"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_c30_forced_divestment-de-0dfa0b7ea858ab33.png",
-        "sha256": "0dfa0b7ea858ab33befaeee5b31f5de84607df4730b2bfb61b69b41f96a80bb5"
+        "file": "generated-maintenance-window/mw_c30_forced_divestment-de-98cd1f0017c1786e.png",
+        "sha256": "98cd1f0017c1786ebfb01e499a802eb1274e8f297c2cc162023d79157b7c22a8"
       }
     },
     {
@@ -948,17 +948,17 @@
       "cardId": 678,
       "printingId": "maintenance_window_mw-r22",
       "title": {
-        "de": "Alibikontakt",
-        "en": "Alibi Contact"
+        "de": "Du warst nie hier",
+        "en": "You Were Never Here"
       },
       "artifactHash": "263b76007d050a4949cc80854de433cb3e7d56e4870b1aa898ff01f73b5c146e",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r22-en-afec94ca3a59b169.png",
-        "sha256": "afec94ca3a59b169400d029ad68dae898cc81659a53dacbff10576bccac068ee"
+        "file": "generated-maintenance-window/maintenance_window_mw-r22-en-dfc88fffa37c8326.png",
+        "sha256": "dfc88fffa37c8326a8a652fcbf5ae12b0ac77ca55751bc9c8bab5b98f7afc1d8"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r22-de-8d6dfbebed74b1fa.png",
-        "sha256": "8d6dfbebed74b1fa775a919aecbb1d950d3981abc3956595b4a74c93107a08b6"
+        "file": "generated-maintenance-window/maintenance_window_mw-r22-de-02f04c8344e17070.png",
+        "sha256": "02f04c8344e170704703ceaf93a9d18bcb14af1441e0d03a6b6b64956eab47bc"
       }
     },
     {
@@ -1016,17 +1016,17 @@
       "cardId": 682,
       "printingId": "mw_r28_data_sampling",
       "title": {
-        "de": "Datenstichprobe",
-        "en": "Data Sampling"
+        "de": "Nur noch eine Datei",
+        "en": "Just One More File"
       },
       "artifactHash": "49e90720ee288a2232f0f8a2c688ecf10264a6f9fc730c2ac6d11428110f6ff8",
       "en": {
-        "file": "generated-maintenance-window/mw_r28_data_sampling-en-72c3f2bf14e36ed3.png",
-        "sha256": "72c3f2bf14e36ed34c4615c2b2599149511578162b12c9444ebe4ed90ada236a"
+        "file": "generated-maintenance-window/mw_r28_data_sampling-en-76ec16df7d9493a7.png",
+        "sha256": "76ec16df7d9493a7235266d02e65647b3d35f69f2f0348712e94bb26690c9139"
       },
       "de": {
-        "file": "generated-maintenance-window/mw_r28_data_sampling-de-ca025f41c5b2434b.png",
-        "sha256": "ca025f41c5b2434b8c1e05a9dab146449681f28e373b4bbe7b6dbbcd6f7e25db"
+        "file": "generated-maintenance-window/mw_r28_data_sampling-de-206bea2e9af0da17.png",
+        "sha256": "206bea2e9af0da17ca96edc789c80fd6ed745563a32585fb44f422e55d07b6fd"
       }
     },
     {

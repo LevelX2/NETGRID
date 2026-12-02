@@ -5,7 +5,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(634),
-    title: "Night Desk",
+    title: "The City Never Sleeps",
     side: "runner",
     cardType: "resource",
   },
@@ -22,7 +22,7 @@ export const cardSpec = {
     ],
     localizations: {
       de: {
-        title: "Nachtredaktion",
+        title: "Die Stadt schläft nie",
         rulesText: "Eine Aktion: Ziehe 2 Karten.",
         capabilityText: [
           {
