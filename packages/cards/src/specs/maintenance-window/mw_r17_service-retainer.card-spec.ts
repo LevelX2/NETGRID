@@ -4,17 +4,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(625),
-    title: "Service Retainer",
+    title: "A Few Good Clients",
     side: "runner",
     cardType: "resource",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain 1 credit at the start of each of your turns.",
+    flavorText: "The man with the corporate badge always came after closing. He paid cash.",
     localizations: {
       de: {
-        title: "Servicepauschale",
+        title: "Ein paar gute Kunden",
         rulesText: "Erhalte zu Beginn jedes deiner Züge 1 Credit.",
+        flavorText: "Der Mann mit dem Konzernabzeichen kam immer nach Ladenschluss. Er zahlte bar.",
       },
     },
   },

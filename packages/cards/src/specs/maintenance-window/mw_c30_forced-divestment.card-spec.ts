@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(663),
-    title: "Forced Divestment",
+    title: "We Know Your Friends",
     side: "corp",
     cardType: "operation",
   },
@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Play Forced Divestment only if the Runner initiated at least 3 runs during their last turn.\n\nTrash 1 installed resource controlled by the Runner of your choice.",
+      "Play this operation only if the Runner initiated at least 3 runs during their last turn.\n\nTrash 1 installed resource controlled by the Runner of your choice.",
     localizations: {
       de: {
         capabilityText: [
@@ -26,9 +26,9 @@ export const cardSpec = {
             actionLabel: "Installierte Runner-Ressource trashen",
           },
         ],
-        title: "Entflechtung",
+        title: "Wir kennen deine Freunde",
         rulesText:
-          "Spiele Entflechtung nur, falls der Runner während seines letzten Zugs mindestens 3 Runs begonnen hat.\n\nTrashe 1 installierte Ressource des Runners deiner Wahl.",
+          "Spiele diese Operation nur, falls der Runner während seines letzten Zugs mindestens 3 Runs begonnen hat.\n\nTrashe 1 installierte Ressource des Runners deiner Wahl.",
       },
     },
   },

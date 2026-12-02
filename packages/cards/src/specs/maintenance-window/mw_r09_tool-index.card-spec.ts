@@ -4,7 +4,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(661),
-    title: "Tool Index",
+    title: "Ariadne’s Thread",
     side: "runner",
     cardType: "program",
   },
@@ -17,7 +17,7 @@ export const cardSpec = {
       },
     ],
     rulesText:
-      "Only during your main phase outside a run — Spend an action and 1 credit and trash Tool Index: Search your stack. You may reveal 1 program without the icebreaker subtype from it and add it to your hand. Then shuffle your stack.",
+      "Only during your main phase outside a run — Spend an action and 1 credit and trash Ariadne’s Thread: Search your stack. You may reveal 1 program without the icebreaker subtype from it and add it to your hand. Then shuffle your stack.",
     localizations: {
       de: {
         capabilityText: [
@@ -26,9 +26,9 @@ export const cardSpec = {
             actionLabel: "Programm ohne Icebreaker suchen",
           },
         ],
-        title: "Werkzeugindex",
+        title: "Ariadnes Faden",
         rulesText:
-          "Nur in deinem Hauptzug außerhalb eines Runs — Eine Aktion, 1 Credit, trashe Werkzeugindex: Durchsuche deinen Stack. Du darfst daraus 1 Programm ohne den Subtyp Icebreaker vorzeigen und auf die Hand nehmen. Mische danach deinen Stack.",
+          "Nur in deinem Hauptzug außerhalb eines Runs — Eine Aktion, 1 Credit, trashe Ariadnes Faden: Durchsuche deinen Stack. Du darfst daraus 1 Programm ohne den Subtyp Icebreaker vorzeigen und auf die Hand nehmen. Mische danach deinen Stack.",
       },
     },
   },

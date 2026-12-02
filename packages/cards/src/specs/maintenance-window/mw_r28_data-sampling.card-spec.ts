@@ -3,7 +3,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(682),
-    title: "Data Sampling",
+    title: "Just One More File",
     side: "runner",
     cardType: "event",
   },
@@ -11,6 +11,7 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Choose HQ or R&D and make a run on that data fort. If that run is successful on the chosen data fort, access 1 additional card stored there.",
+    flavorText: "The folder had her name on it.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("central_run_with_one_extra_access"),
@@ -19,9 +20,10 @@ export const cardSpec = {
     ],
     localizations: {
       de: {
-        title: "Datenstichprobe",
+        title: "Nur noch eine Datei",
         rulesText:
           "Wähle HQ oder R&D und führe einen Run auf diesen Datenfort durch. Wenn dieser Run auf dem gewählten Datenfort erfolgreich ist, greife auf 1 zusätzliche dort gespeicherte Karte zu.",
+        flavorText: "Der Ordner trug ihren Namen.",
         capabilityText: [
           {
             capabilityKey: capabilityKey("central_run_with_one_extra_access"),

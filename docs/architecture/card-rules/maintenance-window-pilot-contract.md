@@ -26,11 +26,28 @@ Alle implementierten Karten verwenden dieselbe normale Discovery.
 | 647 | Dr. Imanis Hinterhofwerkstatt | Dr. Imani’s Backstreet Workshop |
 | 641 | Vesper H-4 | Vesper H-4 |
 | 634 | Die Stadt schläft nie | The City Never Sleeps |
+| 682 | Nur noch eine Datei | Just One More File |
+| 663 | Wir kennen deine Freunde | We Know Your Friends |
+| 678 | Du warst nie hier | You Were Never Here |
+| 661 | Ariadnes Faden | Ariadne’s Thread |
+| 632 | Für geleistete Dienste | For Services Rendered |
+| 648 | Für eine bessere Zukunft | For a Brighter Future |
+| 625 | Ein paar gute Kunden | A Few Good Clients |
+| 639 | Der Vorstand sagt Ja | The Board Says Yes |
 
 Die aktuellen CardSpecs und die normalen deutschen und englischen Kartenbilder
 führen diese Titel. Agenda und Operation verwenden die allgemeinen Selbstbezüge
 „diese Agenda“ / „this agenda“ und „diese Operation“ / „this operation“.
 Definitionen, Printings, Werte und Fähigkeiten bleiben unverändert.
+
+Nur noch eine Datei (682), Für geleistete Dienste (632), Für eine bessere
+Zukunft (648), Ein paar gute Kunden (625) und Der Vorstand sagt Ja (639)
+führen eigene deutsche und englische Stimmungstexte in `CardSpec.text.flavorText`.
+Sie ergänzen die Bildmotive und stehen getrennt von den Regeln in kursiver
+Serifenschrift. Die Regelschrift und das normale Bildfenster bleiben erhalten.
+Bei Wir kennen deine Freunde (663), Du warst nie hier (678) und Ariadnes Faden
+(661) ist der Regelraum in mindestens einer Sprache bereits belegt; beide
+Sprachfassungen bleiben dort ohne zusätzlichen Stimmungstext.
 
 ### Argus: Überlastung und Wartung
 
@@ -578,7 +595,7 @@ Stehlen, Rabatte, Operationen, freiwillige Restzahlung, native KI und Replay.
 Reihenfolge, Gleichstände, Zahlungsgrenzen und fehlende Quellenbindung.
 Bilder und Studioartefakte bleiben dem getrennten Produktionsschritt vorbehalten.
 
-### Entflechtung / Forced Divestment (663)
+### Wir kennen deine Freunde / We Know Your Friends (663)
 
 Die Operation kostet 2 Credits und eine normale Spielaktion. Sie ist nur
 spielbar, wenn der Runner während seines letzten Zugs mindestens 3 Runs
