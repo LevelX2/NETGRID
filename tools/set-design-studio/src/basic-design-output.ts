@@ -1,0 +1,264 @@
+import { createHash, randomUUID } from "node:crypto";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import path from "node:path";
+import type { AgentInput } from "./adapter.ts";
+import { basicSketches, type BasicSketch } from "./basic-design.ts";
+import type { WorkerResult } from "./contracts.ts";
+import {
+  BoundInputReader,
+  type InputSourceBinding,
+} from "./sdk-input-source.ts";
+import { ensure, textValue } from "./validation.ts";
+
+export const BASIC_OUTPUT_TOOLS = [
+  "save_design_cards",
+  "design_output_status",
+] as const;
+const digest = (value: unknown) =>
+  createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const object = (value: unknown): value is Record<string, unknown> =>
+  Boolean(value && typeof value === "object" && !Array.isArray(value));
+
+/** Attempts and runtime revisions may change; all actual input sources remain bound. */
+function deliveryBinding(input: AgentInput): string {
+  const copy = structuredClone(input);
+  copy.task.inputHash = "";
+  copy.task.attempt = 0;
+  copy.task.sourceRevision = "";
+  return digest(copy);
+}
+function compact(card: BasicSketch) {
+  return {
+    ...card,
+    ...(card.comparisons
+      ? {
+          comparisons: card.comparisons.map(
+            ({ refId, similarity, difference }) => ({
+              refId,
+              similarity,
+              difference,
+            }),
+          ),
+        }
+      : {}),
+  };
+}
+type SavedCard = ReturnType<typeof compact>;
+type Parts = { taskId: string; bindingHash: string; cards: SavedCard[] };
+export type BasicDeliveryEvidence = {
+  receipt: string;
+  partsHash: string;
+  cards: SavedCard[];
+};
+
+/** A task-local submission outbox, never a project edit or an accepted design. */
+export class BasicDesignOutput {
+  readonly input: AgentInput;
+  readonly file: string;
+  readonly bindingHash: string;
+  constructor(binding: InputSourceBinding) {
+    new BoundInputReader(binding);
+    this.input = JSON.parse(readFileSync(binding.sourceFile, "utf8"));
+    ensure(
+      ["perspective", "integration"].includes(
+        this.input.basicDesign?.stage ?? "",
+      ),
+      "BASIC_DELIVERY_STAGE",
+      "Teilabgaben gehören ausschließlich zu Grunddesign und Zusammenführung.",
+      409,
+    );
+    this.bindingHash = deliveryBinding(this.input);
+    this.file = path.join(
+      path.dirname(path.dirname(binding.sourceFile)),
+      "sdk-output-parts",
+      `${this.bindingHash}.json`,
+    );
+  }
+  private validate(cards: unknown): SavedCard[] {
+    const targets = this.input.basicDesign!.scope.targets.filter((target) =>
+      this.input.basicDesign!.targetIds.includes(target.id),
+    );
+    ensure(
+      Array.isArray(cards) &&
+        cards.every(
+          (card) => object(card) && targets.some((t) => t.id === card.targetId),
+        ),
+      "BASIC_DESIGN_SCOPE_MISMATCH",
+      "Teilabgabe enthält ein unbekanntes Ziel.",
+      422,
+    );
+    return basicSketches(
+      cards,
+      targets.filter((target) =>
+        cards.some((card) => card.targetId === target.id),
+      ),
+      this.input.referenceCardFacts ?? [],
+    ).map(compact);
+  }
+  private read(): Parts {
+    if (!existsSync(this.file))
+      return {
+        taskId: this.input.task.id,
+        bindingHash: this.bindingHash,
+        cards: [],
+      };
+    let value: unknown;
+    try {
+      value = JSON.parse(readFileSync(this.file, "utf8"));
+    } catch {
+      ensure(
+        false,
+        "BASIC_DELIVERY_INVALID",
+        "Gespeicherte Teilabgabe ist nicht lesbar.",
+        409,
+      );
+    }
+    ensure(
+      object(value) &&
+        value.taskId === this.input.task.id &&
+        value.bindingHash === this.bindingHash,
+      "BASIC_DELIVERY_BINDING",
+      "Teilabgabe gehört nicht zu diesem unveränderten Auftrag.",
+      409,
+    );
+    return {
+      taskId: this.input.task.id,
+      bindingHash: this.bindingHash,
+      cards: this.validate(value.cards),
+    };
+  }
+  status(args: unknown = {}) {
+    ensure(
+      object(args) && Object.keys(args).every((key) => key === "targetIds"),
+      "BASIC_DELIVERY_QUERY",
+      "Statusabfrage unterstützt nur optionale Zielkennungen.",
+    );
+    const parts = this.read();
+    const requested = args.targetIds;
+    ensure(
+      requested === undefined ||
+        (Array.isArray(requested) &&
+          requested.every(
+            (id) =>
+              typeof id === "string" &&
+              this.input.basicDesign!.targetIds.includes(id),
+          )),
+      "BASIC_DELIVERY_QUERY",
+      "Nur gebundene Ziele sind lesbar.",
+    );
+    return {
+      taskId: this.input.task.id,
+      inputHash: this.input.task.inputHash,
+      partsHash: digest(parts),
+      saved: parts.cards.map(({ targetId, workingTitle }) => ({
+        targetId,
+        workingTitle,
+      })),
+      missingTargetIds: this.input.basicDesign!.targetIds.filter(
+        (id) => !parts.cards.some((card) => card.targetId === id),
+      ),
+      ...(Array.isArray(requested)
+        ? {
+            cards: parts.cards.filter((card) =>
+              requested.includes(card.targetId),
+            ),
+          }
+        : {}),
+    };
+  }
+  save(args: unknown) {
+    ensure(
+      object(args) &&
+        Object.keys(args).length === 1 &&
+        Array.isArray(args.cards) &&
+        args.cards.length > 0,
+      "BASIC_DELIVERY_QUERY",
+      "Teilabgabe benötigt ein nicht leeres cards-Array.",
+    );
+    // Validate the entire incoming part before touching an earlier valid part.
+    const incoming = this.validate(args.cards);
+    const parts = this.read();
+    const merged = new Map(parts.cards.map((card) => [card.targetId, card]));
+    for (const card of incoming) merged.set(card.targetId, card);
+    parts.cards = this.input.basicDesign!.targetIds.flatMap((id) =>
+      merged.has(id) ? [merged.get(id)!] : [],
+    );
+    mkdirSync(path.dirname(this.file), { recursive: true });
+    const temporary = `${this.file}.${randomUUID()}.tmp`;
+    try {
+      writeFileSync(temporary, JSON.stringify(parts), { flag: "wx" });
+      renameSync(temporary, this.file);
+    } finally {
+      if (existsSync(temporary)) rmSync(temporary);
+    }
+    return this.status();
+  }
+  resolve(
+    result: WorkerResult,
+    receipt: string,
+  ): {
+    result: WorkerResult;
+    evidence: BasicDeliveryEvidence;
+  } {
+    ensure(
+      result.proposal,
+      "BASIC_DELIVERY_INVALID",
+      "Abschlussquittung fehlt.",
+      422,
+    );
+    const body = JSON.parse(result.proposal.body);
+    const parts = this.read();
+    const missing = this.input.basicDesign!.targetIds.filter(
+      (id) => !parts.cards.some((card) => card.targetId === id),
+    );
+    ensure(
+      body.kind === "basic_design_delivery" && body.partsHash === digest(parts),
+      "BASIC_DELIVERY_BINDING",
+      "Abschlussquittung bindet nicht die gespeicherten Teilabgaben.",
+      422,
+    );
+    ensure(
+      missing.length === 0,
+      "BASIC_DESIGN_SCOPE_MISMATCH",
+      `Grunddesign noch unvollständig; fehlende Ziele: ${missing.join(", ")}.`,
+      422,
+    );
+    const integration = this.input.basicDesign!.stage === "integration";
+    if (integration)
+      ensure(
+        ["iterate", "ready_for_human"].includes(body.next) &&
+          typeof body.directives === "string",
+        "BASIC_DESIGN_OUTPUT_INVALID",
+        "Zusammenführung benötigt Entscheidung und Direktiven.",
+        422,
+      );
+    const completed = {
+      kind: integration
+        ? "basic_design_integration"
+        : "basic_design_perspective",
+      summary: textValue(body.summary, "Zusammenfassung", 12000),
+      cards: parts.cards,
+      ...(integration ? { next: body.next, directives: body.directives } : {}),
+    };
+    return {
+      result: {
+        ...result,
+        proposal: { ...result.proposal, body: JSON.stringify(completed) },
+      },
+      evidence: { receipt, partsHash: digest(parts), cards: parts.cards },
+    };
+  }
+}
+
+export const BASIC_OUTPUT_PROMPT = [
+  "Grunddesign wird während der Arbeit verlustfrei in Teilabgaben gespeichert: Nutze netgrid_bound_input.save_design_cards mit {cards:[...]} für einzelne Karten oder überschaubare Gruppen. Alle Felder und Vergleichsbelege aus basicDesign.protocol bleiben erhalten. Dies speichert ausschließlich deinen Vorschlag; es ändert keine Projektdateien und erteilt keine Freigabe. Bereits gespeicherte Karten dürfen gezielt ersetzt werden.",
+  "Beginne mit design_output_status. Dort stehen vorhandene und fehlende Ziele; mit {targetIds:[...]} liest du gespeicherte Karten vollständig. Setze vorhandene Entwürfe und deine bisherige Vorarbeit fort. Nach einem unterbrochenen Turn nicht bei null anfangen oder alle Quellen erneut lesen, wenn ihr unveränderter Inhalt bereits in dieser Sitzung vorliegt.",
+  "Liefere nach Speicherung ALLER gebundenen Karten ein kurzes WorkerResult-JSON. proposal.body enthält ausschließlich das JSON {kind:'basic_design_delivery',partsHash,summary} mit dem zuletzt gemeldeten partsHash; bei Integration zusätzlich next:'iterate'|'ready_for_human' und directives. Die vollständigen Karten werden unverändert aus deinen gespeicherten Teilabgaben übernommen und regulär geprüft. Wiederhole die Karten nicht in der Schlussantwort. Keine Teilabgabe als vollständigen Entwurf behaupten.",
+].join("\n\n");

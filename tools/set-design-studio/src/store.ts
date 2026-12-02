@@ -139,6 +139,7 @@ type RuntimeSourceEquivalence = {
   sourceHash: string;
   rolesHash: string;
   at: string;
+  scope?: "basic-design";
 };
 const finished = new Set([
   "submitted",
@@ -338,15 +339,20 @@ export class StudioStore {
       // not a change to these sources.
       const priorSources = this.readMeta<SourceBundle>("sources");
       const priorWorkflow = this.workflow();
+      const projectSourcesCurrent = priorWorkflow
+        ? this.projects.getProject(priorWorkflow.projectId).binding
+            .sourceRevision === this.semanticSourceRevision()
+        : !this.designDefaults;
+      const currentBasic = this.basicDesign();
+      const basicSourcesCurrent = Boolean(
+        currentBasic && currentBasic.runId === saved?.run?.id,
+      );
       if (
         saved &&
         saved.sourceRevision !== sourceRevision &&
         priorSources &&
         JSON.stringify(priorSources) === JSON.stringify(bundle) &&
-        (priorWorkflow
-          ? this.projects.getProject(priorWorkflow.projectId).binding
-              .sourceRevision === this.semanticSourceRevision()
-          : !this.designDefaults)
+        (projectSourcesCurrent || basicSourcesCurrent)
       ) {
         const proof: RuntimeSourceEquivalence = {
           from: saved.sourceRevision,
@@ -354,6 +360,7 @@ export class StudioStore {
           sourceHash: hash(JSON.stringify(bundle)),
           rolesHash: hash(JSON.stringify(roles)),
           at: this.iso(),
+          ...(!projectSourcesCurrent ? { scope: "basic-design" as const } : {}),
         };
         const proofs =
           this.readMeta<RuntimeSourceEquivalence[]>(
@@ -361,7 +368,10 @@ export class StudioStore {
           ) ?? [];
         if (
           !proofs.some(
-            (entry) => entry.from === proof.from && entry.to === proof.to,
+            (entry) =>
+              entry.from === proof.from &&
+              entry.to === proof.to &&
+              entry.scope === proof.scope,
           )
         ) {
           proofs.push(proof);
@@ -2384,7 +2394,11 @@ export class StudioStore {
       !(task.status === "queued" && task.attempt === 0)
     )
       return false;
-    return this.runtimeSourceRevisionsEquivalent(task.sourceRevision, revision);
+    return this.runtimeSourceRevisionsEquivalent(
+      task.sourceRevision,
+      revision,
+      Boolean(task.basicDesign),
+    );
   }
   projectExpertReview(task: Task): boolean {
     return (
@@ -2404,7 +2418,11 @@ export class StudioStore {
           !!task.sessionId))
     );
   }
-  runtimeSourceRevisionsEquivalent(from: string, to: string): boolean {
+  runtimeSourceRevisionsEquivalent(
+    from: string,
+    to: string,
+    basicDesign = false,
+  ): boolean {
     if (from === to) return true;
     const sourceHash = hash(JSON.stringify(this.bundle));
     const proofs = (
@@ -2415,7 +2433,11 @@ export class StudioStore {
       // rolesHash records the roster observed when the source proof was made;
       // it is not authorization for a different result role. Callers bind that
       // role independently (centrally in sourceRevisionIsCurrent for results).
-      .filter((proof) => proof.sourceHash === sourceHash);
+      .filter(
+        (proof) =>
+          proof.sourceHash === sourceHash &&
+          (proof.scope !== "basic-design" || basicDesign),
+      );
     const reached = new Set([from]);
     for (let changed = true; changed; ) {
       changed = false;
@@ -6936,12 +6958,22 @@ export class StudioStore {
           }
           const currentRole = state.roles.find((r) => r.id === task.roleId)!;
           const newRoleRevision = currentRole.revision;
+          const unchangedBasicDesign = Boolean(
+            task.basicDesign &&
+            ["perspective", "integration"].includes(task.basicDesign.kind) &&
+            this.runtimeSourceRevisionsEquivalent(
+              task.sourceRevision,
+              state.sourceRevision,
+              true,
+            ),
+          );
           if (
             leadReason !== undefined ||
             blockedReview ||
             task.inputCardHash !== newCardHash ||
             task.roleRevision !== newRoleRevision ||
-            task.sourceRevision !== state.sourceRevision
+            (task.sourceRevision !== state.sourceRevision &&
+              !unchangedBasicDesign)
           ) {
             task.sessionId = null;
             if (currentRole.execution)

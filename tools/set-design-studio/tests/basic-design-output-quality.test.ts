@@ -1,0 +1,270 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { test, type TestContext } from "node:test";
+import type { AgentInput } from "../src/adapter.ts";
+import type { WorkerResult } from "../src/contracts.ts";
+import {
+  BasicDesignOutput,
+  BASIC_OUTPUT_TOOLS,
+} from "../src/basic-design-output.ts";
+import {
+  inputSourceConfiguration,
+  materializeInputSource,
+} from "../src/sdk-input-source.ts";
+import { validateResult } from "../src/validation.ts";
+
+const digest = (value: unknown) =>
+  createHash("sha256").update(JSON.stringify(value)).digest("hex");
+function seal(input: AgentInput) {
+  input.task.inputHash = "";
+  input.task.inputHash = digest(input);
+  return input;
+}
+function fixture(t: TestContext, count = 3, stage = "perspective") {
+  const repository = mkdtempSync(path.join(tmpdir(), "netgrid-basic-output-"));
+  t.after(() => {
+    assert.equal(path.dirname(repository), path.resolve(tmpdir()));
+    assert.ok(path.basename(repository).startsWith("netgrid-basic-output-"));
+    rmSync(repository, { recursive: true });
+  });
+  const targets = Array.from({ length: count }, (_, n) => ({
+    id: `target-${n}`,
+    title: `Ziel ${n}`,
+    side: "corp",
+    cardType: "operation",
+    seed: "Idee",
+    sourceHash: null,
+  }));
+  const input = seal({
+    task: {
+      id: "design-task",
+      attempt: 1,
+      inputHash: "",
+      reviewOf: [],
+      roleRevision: "role-v1",
+      sourceRevision: "source-v1",
+    },
+    role: "designer-systems",
+    instructions: "Vorschlagsdesign",
+    basicDesign: {
+      stage,
+      sessionId: "order",
+      iteration: 2,
+      scope: { targets },
+      targetIds: targets.map((t) => t.id),
+      directives: "Nur Vorschläge",
+    },
+    referenceCardFacts: [],
+  } as unknown as AgentInput);
+  const binding = materializeInputSource(repository, input);
+  const output = new BasicDesignOutput(binding);
+  const cards = targets.map((target, n) => ({
+    targetId: target.id,
+    side: "corp",
+    cardType: "operation",
+    workingTitle: `Karte ${n}`,
+    workingTitleEn: `Card ${n}`,
+    nameRationale: "Eine eigene Idee. Der Vorgang erklärt die Auszahlung.",
+    effect: "Erhalte zwei Credits.",
+    workingValues: "Kosten 0, eine Aktion.",
+    function: "Frühe Finanzierung.",
+    strengths: "Günstig spielbar.",
+    weaknesses: "Kein dauerhafter Ertrag.",
+  }));
+  return { repository, input, binding, output, cards };
+}
+function result(
+  partsHash: string,
+  extra: Record<string, unknown> = {},
+): WorkerResult {
+  return {
+    summary: "Ein vollständiger Vorschlag, noch nicht freigegeben.",
+    verdict: "not_evaluated",
+    findings: [],
+    reviewDecisions: [],
+    localizations: null,
+    proposal: {
+      title: "Grunddesign",
+      rationale: "Vorschlag",
+      body: JSON.stringify({
+        kind: "basic_design_delivery",
+        partsHash,
+        summary: "Entwurf",
+        ...extra,
+      }),
+    },
+    nextStep: "Menschlich ansehen.",
+  };
+}
+
+test("Teilabgaben überleben den unterbrochenen Turn und die Wiederaufnahme desselben Auftrags", (t) => {
+  const f = fixture(t);
+  f.output.save({ cards: f.cards.slice(0, 2) });
+  const retry = seal(structuredClone(f.input));
+  retry.task.attempt = 2;
+  retry.task.sourceRevision = "new-runtime-with-identical-input-sources";
+  seal(retry);
+  const resumed = new BasicDesignOutput(
+    materializeInputSource(f.repository, retry),
+  );
+  assert.equal(resumed.file, f.output.file);
+  assert.deepEqual(resumed.status().missingTargetIds, ["target-2"]);
+  assert.deepEqual(resumed.status({ targetIds: ["target-0"] }).cards, [
+    f.cards[0],
+  ]);
+  const status = resumed.save({ cards: f.cards.slice(2) });
+  assert.deepEqual(status.missingTargetIds, []);
+  const envelope = result(status.partsHash);
+  const receipt = JSON.stringify(envelope);
+  const completed = resumed.resolve(envelope, receipt);
+  validateResult(completed.result, true);
+  assert.deepEqual(JSON.parse(completed.result.proposal!.body).cards, f.cards);
+  assert.equal(completed.evidence.receipt, receipt);
+  assert.deepEqual(completed.evidence.cards, f.cards);
+  assert.equal(
+    JSON.parse(completed.result.proposal!.body).kind,
+    "basic_design_perspective",
+  );
+});
+
+test("falsche, doppelte und unvollständige Teilabgaben verändern vorhandene Arbeit nicht", (t) => {
+  const f = fixture(t);
+  const status = f.output.save({ cards: [f.cards[0]] });
+  const original = readFileSync(f.output.file, "utf8");
+  for (const cards of [
+    [{ ...f.cards[1], targetId: "foreign-target" }],
+    [f.cards[1], f.cards[1]],
+    [{ ...f.cards[1], effect: "" }],
+  ]) {
+    assert.throws(() => f.output.save({ cards }));
+    assert.equal(readFileSync(f.output.file, "utf8"), original);
+  }
+  assert.throws(() => f.output.resolve(result(status.partsHash), "receipt"), {
+    code: "BASIC_DESIGN_SCOPE_MISMATCH",
+  });
+  assert.throws(() => f.output.resolve(result("0".repeat(64)), "receipt"), {
+    code: "BASIC_DELIVERY_BINDING",
+  });
+  const changed = { ...f.cards[0]!, workingTitle: "Überarbeitet" };
+  f.output.save({ cards: [changed] });
+  assert.deepEqual(f.output.status({ targetIds: [changed.targetId] }).cards, [
+    changed,
+  ]);
+  assert.equal(f.output.status().saved.length, 1);
+});
+
+test("geänderte Fachquellen, Rolle oder Direktiven übernehmen keine alten Teilabgaben", (t) => {
+  const f = fixture(t);
+  f.output.save({ cards: [f.cards[0]] });
+  for (const modify of [
+    (input: AgentInput) => {
+      input.setBrief = {
+        title: "Neuer Brief",
+        body: "Geänderte Mechanik",
+        hash: digest("new-brief"),
+        sourcePath: "brief.md",
+      };
+    },
+    (input: AgentInput) => {
+      input.task.roleRevision = "role-v2";
+    },
+    (input: AgentInput) => {
+      input.basicDesign!.directives = "Andere Ziele";
+    },
+  ]) {
+    const changed = structuredClone(f.input);
+    modify(changed);
+    const next = new BasicDesignOutput(
+      materializeInputSource(f.repository, seal(changed)),
+    );
+    assert.notEqual(next.file, f.output.file);
+    assert.equal(next.status().saved.length, 0);
+  }
+  writeFileSync(f.output.file, "broken JSON");
+  assert.throws(() => f.output.status(), { code: "BASIC_DELIVERY_INVALID" });
+});
+
+test("32 vollständige Vorschläge benötigen nur eine kurze gehashte Abschlussantwort", (t) => {
+  const f = fixture(t, 32, "integration");
+  for (const card of f.cards) {
+    card.effect = "Eine ausführliche Effektskizze. ".repeat(75);
+    f.output.save({ cards: [card] });
+  }
+  const status = f.output.status();
+  const envelope = result(status.partsHash, {
+    next: "ready_for_human",
+    directives: "",
+  });
+  const receipt = JSON.stringify(envelope);
+  assert.ok(receipt.length < 1000);
+  const completed = f.output.resolve(envelope, receipt);
+  validateResult(completed.result, true);
+  assert.ok(completed.result.proposal!.body.length > 70000);
+  const body = JSON.parse(completed.result.proposal!.body);
+  assert.equal(body.kind, "basic_design_integration");
+  assert.equal(body.cards.length, 32);
+  assert.equal(body.next, "ready_for_human");
+  assert.equal(completed.result.verdict, "not_evaluated");
+});
+
+test("echtes stdio-MCP speichert Vorschläge nur bei ausdrücklich aktivierter Grunddesignabgabe", (t) => {
+  const f = fixture(t);
+  const messages = [
+    {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2025-06-18",
+        capabilities: {},
+        clientInfo: { name: "test", version: "1" },
+      },
+    },
+    { jsonrpc: "2.0", method: "notifications/initialized" },
+    { jsonrpc: "2.0", id: 2, method: "tools/list" },
+    {
+      jsonrpc: "2.0",
+      id: 3,
+      method: "tools/call",
+      params: { name: "save_design_cards", arguments: { cards: [f.cards[0]] } },
+    },
+    {
+      jsonrpc: "2.0",
+      id: 4,
+      method: "tools/call",
+      params: { name: "design_output_status", arguments: {} },
+    },
+  ];
+  for (const enabled of [false, true]) {
+    const config = inputSourceConfiguration(
+      f.repository,
+      f.binding,
+      enabled ? BASIC_OUTPUT_TOOLS : [],
+    );
+    const server = path.resolve(
+      import.meta.dirname,
+      "../src/sdk-input-source-server.mjs",
+    );
+    const run = spawnSync(process.execPath, [server, ...config.args.slice(1)], {
+      input: messages.map((m) => JSON.stringify(m)).join("\n") + "\n",
+      encoding: "utf8",
+      windowsHide: true,
+      timeout: 15000,
+    });
+    assert.equal(run.status, 0, run.stderr);
+    const replies = run.stdout
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => JSON.parse(line));
+    assert.equal(replies[1].result.tools.length, enabled ? 4 : 2);
+    if (enabled) {
+      const saved = JSON.parse(replies[3].result.content[0].text);
+      assert.equal(saved.saved.length, 1);
+      assert.deepEqual(saved.missingTargetIds, ["target-1", "target-2"]);
+    } else assert.equal(replies[2].result.isError, true);
+  }
+});
