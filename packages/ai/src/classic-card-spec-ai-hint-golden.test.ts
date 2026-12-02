@@ -4,8 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import generatedArtifact from "../../../data/ai/card-spec-ai-hints-generated.json";
 import reviewedGolden from "./test-fixtures/classic-card-spec-ai-hints-reviewed-v1.json";
-import proteusReviewedGolden from "./test-fixtures/proteus-card-spec-ai-hints-reviewed-v1.json";
-import originalsetReviewedGolden from "./test-fixtures/originalset-v1-card-spec-ai-hints-reviewed-v1.json";
+import { PRE_CLASSIC_AI_HINT_REVIEWED_CARD_IDS } from "./test-fixtures/pre-classic-ai-hint-reviewed-card-ids.test-support";
 import { deriveCardSpecAiHint } from "./card-spec-ai-hint-compiler";
 
 const reviewedIds = new Set(
@@ -65,15 +64,9 @@ describe("Classic CardSpec AI hint reviewed semantic golden", () => {
     const entriesById = new Map(
       listPlanningCardsWithFacts().map((entry) => [entry.facts.id, entry]),
     );
-    const priorGeneratedCards = generatedArtifact.cards.filter(
-      (record) =>
-        !reviewedIds.has(record.cardId) &&
-        !proteusReviewedGolden.cards.some(
-          (proteusRecord) => proteusRecord.cardId === record.cardId,
-        ) &&
-        !originalsetReviewedGolden.cards.some(
-          (originalsetRecord) => originalsetRecord.cardId === record.cardId,
-        ),
+    const priorReviewedIds = new Set<number>(PRE_CLASSIC_AI_HINT_REVIEWED_CARD_IDS);
+    const priorGeneratedCards = generatedArtifact.cards.filter((record) =>
+      priorReviewedIds.has(record.cardId),
     );
     const compiled = priorGeneratedCards.map((record) => {
       const entry = entriesById.get(record.cardId);

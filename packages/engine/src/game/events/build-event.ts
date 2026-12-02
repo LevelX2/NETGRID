@@ -415,6 +415,10 @@ function runnerActionsPerTurn(state: GameState): number {
 }
 
 function publicLabel(legalAction: LegalAction): string {
+  // Repair is a state action and may target a still-hidden derezzed source.
+  // Public copy must never fall back to the actor-private card title.
+  if (legalAction.type === "repair_card")
+    return "Korp repariert eine installierte Karte.";
   if (legalAction.payload?.runnerCostPenaltySupportWindowOpened === true)
     return "Kostenfenster geöffnet.";
   if (
