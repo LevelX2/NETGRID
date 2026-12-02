@@ -267,6 +267,7 @@ for (const revision of revisions) {
       ruleGroups: text.rulesText.split(/\n\s*\n/).map((p) =>
         ruleTextGroups(p, {
           cardTitle: text.title,
+          cardType: content.cardType,
           cardTypeReferences: family === "agenda" ? ["node", "upgrade"] : false,
         }),
       ),
