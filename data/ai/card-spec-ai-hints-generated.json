@@ -16256,6 +16256,13 @@
                 "timing": "trace_success",
                 "target": "source.trash",
                 "finite": true
+              },
+              {
+                "kind": "trace_defense",
+                "scope": "trace",
+                "timing": "trace_success",
+                "target": "trace.success_effect_cancel",
+                "finite": true
               }
             ],
             "functionSignals": ["defense.trace_defense", "risk.self_trash"]
@@ -16268,12 +16275,21 @@
             "timing": "trace_success",
             "target": "source.trash",
             "finite": true
+          },
+          {
+            "kind": "trace_defense",
+            "scope": "trace",
+            "timing": "trace_success",
+            "target": "trace.success_effect_cancel",
+            "finite": true
           }
         ],
         "functionSignals": ["risk.self_trash", "defense.trace_defense"],
         "actionTacticSignals": [
           "effect:resource_trash",
+          "effect:trace_defense",
           "effect_scope:installed_card",
+          "effect_scope:trace",
           "effect_timing:trace_success"
         ],
         "costProfile": { "clicks": 1, "credits": 0 },
@@ -32008,11 +32024,7 @@
             "strategyId": "corp.action_tempo",
             "role": "payoff_anchor",
             "roleDetail": "extra_action_counter_bank",
-            "evidence": [
-              "defense.corp_run_end_counter",
-              "run.corp_end_run_counter",
-              "score.run_end_counter_bank"
-            ],
+            "evidence": ["action.corp_burst", "score.extra_action_engine"],
             "confidence": "medium",
             "rationale": "The scored counter bank converts into extra Corp actions and belongs under action-tempo rather than remote scoring."
           }
@@ -32073,17 +32085,9 @@
           }
         ],
         "functionSignals": [
-          "defense.corp_run_end_counter",
-          "run.corp_end_run_counter",
           "score.action_counter_bank",
           "score.agenda_action",
-          "score.run_end_counter_bank",
           "score.scored_agenda_action"
-        ],
-        "tacticSignals": [
-          "defense.corp_run_end_counter",
-          "run.corp_end_run_counter",
-          "score.run_end_counter_bank"
         ],
         "actionTacticSignals": [
           "corp.score_progress",
@@ -51554,6 +51558,13 @@
                 "timing": "action",
                 "target": "source.trash",
                 "finite": true
+              },
+              {
+                "kind": "trace_defense",
+                "scope": "trace",
+                "timing": "trace_window",
+                "target": "trace.final_unsuccessful",
+                "finite": true
               }
             ],
             "functionSignals": ["defense.trace_defense", "risk.self_trash"]
@@ -51566,13 +51577,23 @@
             "timing": "action",
             "target": "source.trash",
             "finite": true
+          },
+          {
+            "kind": "trace_defense",
+            "scope": "trace",
+            "timing": "trace_window",
+            "target": "trace.final_unsuccessful",
+            "finite": true
           }
         ],
         "functionSignals": ["risk.self_trash", "defense.trace_defense"],
         "actionTacticSignals": [
           "effect:hardware_trash",
+          "effect:trace_defense",
           "effect_scope:hardware",
-          "effect_timing:action"
+          "effect_scope:trace",
+          "effect_timing:action",
+          "effect_timing:trace_window"
         ],
         "costProfile": { "clicks": 1, "credits": 3 },
         "riskTags": ["install_runner"],
@@ -51688,17 +51709,9 @@
           }
         ],
         "functionSignals": [
-          "defense.corp_run_end_counter",
-          "run.corp_end_run_counter",
           "score.action_counter_bank",
           "score.agenda_action",
-          "score.run_end_counter_bank",
           "score.scored_agenda_action"
-        ],
-        "tacticSignals": [
-          "defense.corp_run_end_counter",
-          "run.corp_end_run_counter",
-          "score.run_end_counter_bank"
         ],
         "actionTacticSignals": [
           "corp.score_progress",
@@ -52561,10 +52574,18 @@
           }
         ],
         "functionSignals": [
+          "corp_ice.tag_source",
+          "corp_ice.trace_source",
+          "tag.source",
+          "trace.source",
           "maintenance.cost_disables_source",
           "maintenance.explicit_paid_repair",
-          "corp_ice.exclusive_mode_choice",
-          "tag.source"
+          "corp_ice.exclusive_mode_choice"
+        ],
+        "tacticSignals": [
+          "corp_ice.trace_source",
+          "tag.source",
+          "trace.source"
         ],
         "actionTacticSignals": [
           "corp.ice_protection",

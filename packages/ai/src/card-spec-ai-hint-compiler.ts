@@ -686,6 +686,9 @@ function deriveGenericTypedHintOverlay(
       for (const mode of subroutine.modes) {
         const effect = mode.subroutine;
         if (effect.kind === "trace") {
+          // A possible exclusive trace is a source fact, not a guarantee that
+          // this option will be selected or paid together with another mode.
+          overlay.functionSignals.push("trace.source", "corp_ice.trace_source");
           overlay.effects.push({
             kind: "trace",
             scope: "trace",
@@ -1757,7 +1760,7 @@ function deriveGenericTypedHintOverlay(
     }
   }
 
-  appendScoredAgendaProjection(overlay, engine.scoredAgenda);
+  appendScoredAgendaProjection(overlay, engine);
   return overlay;
 }
 
@@ -2659,6 +2662,19 @@ function appendGenericAbilityEffect(
     effect.kind === "finish_trace_unsuccessfully"
   ) {
     overlay.functionSignals.push("defense.trace_defense");
+    overlay.effects.push({
+      kind: "trace_defense",
+      scope: "trace",
+      timing:
+        effect.kind === "finish_trace_unsuccessfully"
+          ? "trace_window"
+          : "trace_success",
+      target:
+        effect.kind === "finish_trace_unsuccessfully"
+          ? "trace.final_unsuccessful"
+          : "trace.success_effect_cancel",
+      finite: true,
+    });
   }
   if (effect.kind === "use_base_link") {
     overlay.effects.push({
@@ -3187,16 +3203,40 @@ function appendTypedCondition(
     conditions.push({ kind: "requires_during_run" });
 }
 
+/** A scored bank is defensive only when its own counters pay a real Run-End ability. */
+function hasScoredRunEndCounterConsumer(
+  engine: PlanningEntry["planning"]["engine"],
+): boolean {
+  const scored = engine.scoredAgenda;
+  if (scored?.kind !== "add_counters_on_score") return false;
+  return (engine.abilities ?? []).some(
+    (ability) =>
+      ability.kind === "activated" &&
+      ability.timing === "corp_during_run" &&
+      ability.effects.length === 1 &&
+      ability.effects[0]?.kind === "end_run" &&
+      ability.effects[0].successful === false &&
+      ability.costs.some(
+        (cost) =>
+          cost.kind === "source_counter" &&
+          cost.source === "source" &&
+          cost.counterType === scored.counterType &&
+          cost.amount > 0,
+      ),
+  );
+}
+
 function appendScoredAgendaProjection(
   overlay: GenericTypedHintOverlay,
-  scored: PlanningEntry["planning"]["engine"]["scoredAgenda"],
+  engine: PlanningEntry["planning"]["engine"],
 ): void {
+  const scored = engine.scoredAgenda;
   if (scored === undefined) return;
-  if (scored.kind === "add_counters_on_score")
-    overlay.functionSignals.push(
-      "score.action_counter_bank",
-      "score.run_end_counter_bank",
-    );
+  if (scored.kind === "add_counters_on_score") {
+    overlay.functionSignals.push("score.action_counter_bank");
+    if (hasScoredRunEndCounterConsumer(engine))
+      overlay.functionSignals.push("score.run_end_counter_bank");
+  }
   if (scored.kind === "purge_runner_virus_counters_and_prevent_next")
     overlay.functionSignals.push(
       "virus.corp_counter_clear",
@@ -10522,15 +10562,17 @@ function derivedFunctionSignals(
     entry.facts.subtypes.includes("connection")
   )
     signals.add("resource.connection");
-  if (engine.scoredAgenda?.kind === "add_counters_on_score")
-    for (const signal of [
-      "defense.corp_run_end_counter",
-      "run.corp_end_run_counter",
-      "score.action_counter_bank",
-      "score.agenda_action",
-      "score.run_end_counter_bank",
-    ])
+  if (engine.scoredAgenda?.kind === "add_counters_on_score") {
+    for (const signal of ["score.action_counter_bank", "score.agenda_action"])
       signals.add(signal);
+    if (hasScoredRunEndCounterConsumer(engine))
+      for (const signal of [
+        "defense.corp_run_end_counter",
+        "run.corp_end_run_counter",
+        "score.run_end_counter_bank",
+      ])
+        signals.add(signal);
+  }
   if (
     engine.scoredAgenda?.kind === "purge_runner_virus_counters_and_prevent_next"
   )
@@ -10564,10 +10606,18 @@ function derivedFunctionSignals(
     for (const signal of ["corp_ice.rez_economy", "economy.rez_discount"])
       signals.add(signal);
   for (const subroutine of engine.printedSubroutines ?? []) {
-    if (subroutine.kind === "trace") {
+    const traces =
+      subroutine.kind === "trace"
+        ? [subroutine]
+        : subroutine.kind === "choose_mode"
+          ? subroutine.modes.flatMap((mode) =>
+              mode.subroutine.kind === "trace" ? [mode.subroutine] : [],
+            )
+          : [];
+    for (const trace of traces) {
       signals.add("corp_ice.trace_source");
       signals.add("trace.source");
-      for (const outcome of subroutine.onSuccess) {
+      for (const outcome of trace.onSuccess) {
         if (
           outcome.kind === "preventable_damage" ||
           outcome.kind === "unpreventable_meat_damage"
@@ -12616,6 +12666,38 @@ function derivedStrategyEvidence(
     )
   )
     add("action.corp_recurring", "score.extra_action_engine");
+  if (strategyId === "corp.action_tempo") {
+    const scored = engine.scoredAgenda;
+    if (
+      scored?.kind === "add_counters_on_score" &&
+      engine.abilities?.some((ability) => {
+        if (
+          ability.kind !== "activated" ||
+          ability.timing !== "corp_main" ||
+          !ability.costs.some(
+            (cost) =>
+              cost.kind === "source_counter" &&
+              cost.source === "source" &&
+              cost.counterType === scored.counterType &&
+              cost.amount > 0,
+          )
+        )
+          return false;
+        const actionsPaid = ability.costs.reduce(
+          (sum, cost) => sum + (cost.kind === "action" ? cost.amount : 0),
+          0,
+        );
+        return ability.effects.some(
+          (effect) =>
+            effect.kind === "gain_actions" &&
+            ["corp", "controller"].includes(effect.recipient) &&
+            Number.isSafeInteger(effect.amount) &&
+            effect.amount > actionsPaid,
+        );
+      })
+    )
+      add("action.corp_burst", "score.extra_action_engine");
+  }
   if (strategyId === "corp.damage_kill") {
     if (scoredKind === "meat_damage_bonus") add("damage.corp_meat_amplifier");
     if (
@@ -12851,7 +12933,10 @@ function derivedStrategyEvidence(
   for (const scored of engine.scoredAgenda === undefined
     ? []
     : [engine.scoredAgenda]) {
-    if (scored.kind === "add_counters_on_score")
+    if (
+      scored.kind === "add_counters_on_score" &&
+      hasScoredRunEndCounterConsumer(engine)
+    )
       add(
         "score.run_end_counter_bank",
         "run.corp_end_run_counter",

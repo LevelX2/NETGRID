@@ -157,6 +157,22 @@ export function spendRunnerEncounterGeneralCost(
   };
 }
 
+/** A loss affects actual general money; it cannot spend run-only pools or
+ * activate optional payment-support income. */
+export function loseRunnerEncounterCredits(
+  budget: EncounterCreditBudget,
+  amount: number,
+): MutableEncounterCreditBudget {
+  const next = normalizeBudget(budget);
+  next.credits = Math.max(0, next.credits - normalizeCreditAmount(amount));
+  if (next.paymentSupportLiquidCredits !== undefined)
+    next.paymentSupportLiquidCredits = Math.min(
+      next.paymentSupportLiquidCredits,
+      next.credits,
+    );
+  return next;
+}
+
 export function spendRunnerEncounterActionCost(params: {
   input: AiDecisionInput;
   action: LegalAction;

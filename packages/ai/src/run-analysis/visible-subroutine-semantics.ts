@@ -54,6 +54,25 @@ export function isVisibleRunnerCreditLossSubroutine(
   return subroutine.type === "runner_lose_credits";
 }
 
+export function visibleRunnerCreditLossAmount(
+  subroutine: VisibleEffectiveSubroutine,
+): number {
+  const amount = subroutine.amount;
+  if (
+    !isVisibleRunnerCreditLossSubroutine(subroutine) ||
+    typeof amount !== "number" ||
+    !Number.isSafeInteger(amount) ||
+    amount < 0
+  )
+    throw new Error("Current Engine credit-loss amount is unavailable.", {
+      cause: {
+        code: "runner_credit_loss_quote_amount_unavailable",
+        owner: "ai.run-analysis.visibleRunnerCreditLossAmount",
+      },
+    });
+  return amount;
+}
+
 export function isVisibleTrashUnlessRunnerPaysSubroutine(
   subroutine: VisibleEffectiveSubroutine,
 ): boolean {

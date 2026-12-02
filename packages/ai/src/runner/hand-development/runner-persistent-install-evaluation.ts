@@ -22,6 +22,8 @@ import { randomBreakOrDamageRiskProfileForDefinitionId } from "../../actions/ris
 import { persistentDevelopmentActionProjection } from "../../actions/persistent-development-action";
 import { actionClickCost } from "../../runtime/action-cost";
 import { runnerRestrictedRunCreditProfile } from "../../runtime/runner-canonical-card-facts";
+import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
+import { runnerTraceDefenseFunctionalCoverage } from "./runner-trace-defense-facts";
 import {
   runnerEffectsProvideCorpForcedDraw,
   runnerEffectsHaveOnlyTagClearCreditPool,
@@ -238,17 +240,29 @@ export function persistentFunctionalProfileForCard(
     hint?.effects,
   );
   const corpIceInstallTax = runnerEffectsOnlyTaxCorpIceInstalls(hint?.effects);
-  const tagClearCreditPool = runnerEffectsHaveOnlyTagClearCreditPool(hint?.effects);
-  const bankTool = !runOnlyEconomyPool && !tagClearCreditPool && looksLikeBankTool(text);
+  const tagClearCreditPool = runnerEffectsHaveOnlyTagClearCreditPool(
+    hint?.effects,
+  );
+  const reactiveOutputs = runnerReactiveDefenseOutputFacts(hint?.effects);
+  const independentEconomy =
+    reactiveOutputs === undefined || reactiveOutputs.economy;
+  const bankTool =
+    !runOnlyEconomyPool &&
+    !tagClearCreditPool &&
+    independentEconomy &&
+    looksLikeBankTool(text);
   const economyTool =
     !runOnlyEconomyPool &&
     !tagClearCreditPool &&
     !postBreakIceTrash &&
     !encounterIceDerez &&
     !corpIceInstallTax &&
+    independentEconomy &&
     breakerCoverage.length === 0 &&
     looksLikeEconomyTool(text);
-  const actionEconomy = runnerHandTextHasActionEconomySignal(text);
+  const actionEconomy =
+    (reactiveOutputs === undefined || reactiveOutputs.actionEconomy) &&
+    runnerHandTextHasActionEconomySignal(text);
   const corpForcedDraw = runnerEffectsProvideCorpForcedDraw(hint?.effects);
   const accessSupport =
     corpForcedDraw ||
@@ -260,13 +274,14 @@ export function persistentFunctionalProfileForCard(
     runnerHintProvidesMultiaccess(hint) ||
     looksLikeAccessPayoff(text);
   const searchSupport =
-    runnerHintProvidesSearch(hint) ||
-    runnerHintProvidesTopTrashRecovery(hint) ||
-    ((!corpForcedDraw ||
-      hint?.effects?.some(
-        (effect) => effect.kind === "draw" && effect.scope === "runner",
-      ) === true) &&
-      looksLikeDrawOrSearch(text));
+    (reactiveOutputs === undefined || reactiveOutputs.drawOrSearch) &&
+    (runnerHintProvidesSearch(hint) ||
+      runnerHintProvidesTopTrashRecovery(hint) ||
+      ((!corpForcedDraw ||
+        hint?.effects?.some(
+          (effect) => effect.kind === "draw" && effect.scope === "runner",
+        ) === true) &&
+        looksLikeDrawOrSearch(text)));
   const exclusiveHardwareDeck = Boolean(
     card.type === "hardware" &&
     (hint?.effects?.some(
@@ -297,6 +312,7 @@ export function persistentFunctionalProfileForCard(
     ...(persistentEngine.coverage ? [persistentEngine.coverage] : []),
     ...breakerCoverage.map((coverage) => `breaker:${coverage}`),
     ...nonAdditiveUtilityFamilies,
+    ...runnerTraceDefenseFunctionalCoverage(hint?.effects),
     ...(memorySupport ? ["memory"] : []),
     ...(breakerStrengthSupport ? ["breaker_strength_support"] : []),
     ...(iceStrengthReduction ? ["ice_strength_reduction"] : []),
@@ -378,17 +394,13 @@ export function persistentDeckReplacementAssessment(params: {
   const conflictingDefinitionIds = sortedUnique(
     conflicting
       .map(({ card }) => card.definitionId)
-      .filter(
-        (definitionId) => definitionId !== undefined,
-      ),
+      .filter((definitionId) => definitionId !== undefined),
   );
   const unassessedDefinitionIds = sortedUnique(
     conflicting
       .filter(({ profile }) => profile.functionalCoverage.length === 0)
       .map(({ card }) => card.definitionId)
-      .filter(
-        (definitionId) => definitionId !== undefined,
-      ),
+      .filter((definitionId) => definitionId !== undefined),
   );
   let status: RunnerPersistentDeckReplacementAssessment["status"];
   let admitted: boolean;
@@ -1964,7 +1976,9 @@ type RuntimeCardInfo = {
   >;
 };
 
-export function runtimeDefinition(cardId: CardDefinitionId): RuntimeCardInfo | undefined {
+export function runtimeDefinition(
+  cardId: CardDefinitionId,
+): RuntimeCardInfo | undefined {
   return RUNTIME_CARDS[cardId] as RuntimeCardInfo | undefined;
 }
 
