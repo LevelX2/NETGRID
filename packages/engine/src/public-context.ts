@@ -13,7 +13,10 @@ import { applyPublicInstallContext } from "./game/events/public-install-context"
 import { applyPublicChoiceContext } from "./game/events/public-choice-context";
 import { applyPublicTraceStartContext } from "./game/events/public-trace-context";
 import { applyPublicDamageContext } from "./game/events/public-damage-context";
-import { applyPublicHiddenZoneContext } from "./game/events/public-hidden-zone-context";
+import {
+  applyPublicHiddenZoneContext,
+  applyPublicHqBottomChoiceContext,
+} from "./game/events/public-hidden-zone-context";
 import { applyPublicCardAbilityContext } from "./game/events/public-card-ability-context";
 import { applyPublicAdvancementCardProjection } from "./game/events/public-advancement-context";
 import type { PublicContextForActionDependencies } from "./game/events/public-context-dependencies";
@@ -664,7 +667,8 @@ export function publicContextForAction(
     legalAction.payload?.iceStrengthBonusExpires === "encounter_end" ||
     legalAction.payload?.iceStrengthBonusExpires === "turn_end"
   )
-    context.iceStrengthBonusExpires = legalAction.payload.iceStrengthBonusExpires;
+    context.iceStrengthBonusExpires =
+      legalAction.payload.iceStrengthBonusExpires;
   if (typeof legalAction.payload?.ambushDefinitionId === "number")
     context.ambushDefinitionId = legalAction.payload.ambushDefinitionId;
   if (typeof legalAction.payload?.tagConditionMet === "boolean")
@@ -879,5 +883,6 @@ export function publicContextForAction(
 
   applyPublicAdvancementCardProjection(state, legalAction, context, deps);
 
+  applyPublicHqBottomChoiceContext(state, context);
   return context;
 }

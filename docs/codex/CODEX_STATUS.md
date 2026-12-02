@@ -114,6 +114,9 @@ Die sechs Nodes verwenden den ausgewählten Platinenmodul-Rahmen mit
 dunkelgrüner Platine, asymmetrischen Busleisten und kantigen Anschlüssen.
 Alle zwölf DE-/EN-Bilder sind mit vollständigem aktuellem CardSpec-Text,
 gemessenem Regelraum und mindestens 28 Pixeln neu gesetzt und visuell geprüft.
+Aktentresor 674 erlaubt auch eine bezahlte Überlastung mit null HQ-Karten;
+Passen bleibt kostenfrei. Seine knappen DE-/EN-Texte mit „bis zu 2“ passen
+einschließlich Wartung und vollständigem Hinweis in die Standardtextbox.
 Mungo trägt Sentry–Killer, Argus Sentry–Bloodhound; beide Untertypen stehen
 auch auf den deutschen und englischen Kartenbildern. Dogcatcher kann Argus'
 Subroutine über den bestehenden generischen Untertypenabgleich brechen.

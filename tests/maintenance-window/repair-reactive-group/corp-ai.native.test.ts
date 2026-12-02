@@ -36,6 +36,25 @@ function step(state: GameState) {
     ),
   };
 }
+it("the hand owner keeps passing distinct from zero-card overload on empty HQ", () => {
+  const f = corpFixture([674]);
+  const source = f.installed[674]![0]!;
+  exactHq(f.state, []);
+  let state = toRunner(f.state);
+  state = apply(
+    state,
+    offer(
+      state,
+      "runner",
+      (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+    ),
+  );
+  const before = structuredClone(state);
+  const chosen = step(state);
+  expect(chosen.decision.selectedChoices?.selectedOptionIds).toEqual([]);
+  expect(chosen.after.cardInstances[source]!.maintenance).toBeUndefined();
+  assertReplay(before, chosen.after);
+});
 it("the native hand owner uses Records Vault to refill a thin HQ, then binds its real discard", () => {
   const f = corpFixture([674]),
     source = f.installed[674]![0]!;

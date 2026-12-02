@@ -2984,6 +2984,37 @@ function sanitizeVisibleChoiceRequest(
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
+        choice.source.startsWith("corp_hand_archive.hq_before_access:") &&
+        option.id === "overload_zero"
+      ) {
+        const m = option.metadata;
+        if (
+          value !== 0 ||
+          choice.stateVersion !== playerViewStateVersion ||
+          m?.optionKind !== "overload_without_targets" ||
+          m.maintenanceSourceCardId !== choice.sourceCardInstanceId ||
+          !servers.some((server) =>
+            server.root.some(
+              (card) =>
+                card.known &&
+                card.rezzed &&
+                !card.maintenance &&
+                card.controller === "corp" &&
+                card.owner === "corp" &&
+                card.instanceId === choice.sourceCardInstanceId &&
+                card.definitionId === choice.sourceCardDefinitionId,
+            ),
+          )
+        )
+          throw Error("invalid_corp_hand_archive_zero_overload_metadata");
+        metadata = {
+          optionKind: "overload_without_targets",
+          maintenanceSourceCardId: m.maintenanceSourceCardId!,
+        };
+      }
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
         choice.source.startsWith("corp_hand_archive.") &&
         option.metadata?.targetCardInstanceId !== undefined
       ) {

@@ -144,8 +144,20 @@ export function currentCorpHandArchiveChoiceFacts(
     mode === "archives_bottom"
       ? corpFaceupNonAgendaArchives(input)
       : input.playerView.own.gripOrHq;
+  const zeroOptions = c.options.filter(
+    (option) => option.metadata?.optionKind === "overload_without_targets",
+  );
+  if (
+    mode === "hq_before_access"
+      ? zeroOptions.length !== 1 ||
+        zeroOptions[0]!.id !== "overload_zero" ||
+        zeroOptions[0]!.value !== 0 ||
+        zeroOptions[0]!.metadata?.maintenanceSourceCardId !== source.instanceId
+      : zeroOptions.length !== 0
+  )
+    return fail();
   const cards = c.options
-    .filter((o) => o.selectable !== false)
+    .filter((o) => o.selectable !== false && !zeroOptions.includes(o))
     .map((option) => {
       const card =
         mode === "rd_reorder_draw"
@@ -165,7 +177,8 @@ export function currentCorpHandArchiveChoiceFacts(
     (mode === "hq_before_access" &&
       (c.selectionOrdering !== "ordered" ||
         c.minSelections !== 0 ||
-        c.maxSelections > 2))
+        c.maxSelections !== 2 ||
+        cards.length !== input.playerView.own.gripOrHq.length))
   )
     return fail();
   return { choice: c, source, mode, cards };

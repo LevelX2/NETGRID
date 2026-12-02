@@ -345,6 +345,14 @@ dieselbe Quelle. Die Sichtprüfung umfasst alle zwölf Bilder einschließlich
 der langen Vorrangrelais-Fassungen; die gezielten Layout-, Bildplatzierungs-
 und Rahmenprüfungen bestehen.
 
+Aktentresor / Records Vault verwendet mit den knappen DE-/EN-Regeltexten
+wieder das Standardprofil des Node-Rahmens: 528 Pixel Bildhöhe und
+Regelbeginn bei y=694. Die vollständigen Regeln mit „bis zu 2“ / „up to 2“
+passen in beiden Sprachen mit mindestens 28 Pixeln; Wartung und
+Überlastungshinweis bleiben vollständig.
+`scripts/lib/records-vault-card-layout.test.mjs` prüft dafür die
+aktuellen CardSpec-Texte mit der gemeinsamen Schriftmessung.
+
 ## Geräteporträts und Figurenvariation
 
 Der Nutzerauftrag vom 02.12.2026 überarbeitet sechs gegenständliche Motive.

@@ -1,4 +1,34 @@
-import type { LegalAction } from "@netgrid/shared";
+import type { GameState, LegalAction } from "@netgrid/shared";
+
+export function applyPublicHqBottomChoiceContext(
+  state: GameState,
+  context: Record<string, unknown>,
+): void {
+  const sequence = state.corpHandArchiveSequence;
+  const choice = state.pendingChoice;
+  if (
+    sequence?.kind === "hq_before_access" &&
+    sequence.stage === "choose" &&
+    choice?.source ===
+      `corp_hand_archive.hq_before_access:${sequence.sourceId}` &&
+    choice.stateVersion === state.stateVersion
+  ) {
+    const source = state.cardInstances[sequence.sourceId];
+    if (
+      choice.side !== "corp" ||
+      choice.sourceCardInstanceId !== sequence.sourceId ||
+      choice.sourceCardDefinitionId !== sequence.sourceDefinitionId ||
+      !source?.rezzed ||
+      source.maintenance ||
+      source.definitionId !== sequence.sourceDefinitionId ||
+      source.controller !== "corp" ||
+      source.owner !== "corp"
+    )
+      throw new Error("public_hq_bottom_choice_binding_invalid");
+    context.corpHqBottomSelectionStarted = true;
+    context.sourceDefinitionId = sequence.sourceDefinitionId;
+  }
+}
 
 export function applyPublicHiddenZoneContext(
   legalAction: LegalAction,
@@ -233,6 +263,11 @@ export function applyPublicHiddenZoneContext(
       context.privateLookCount = legalAction.payload.privateLookCount;
     if (typeof legalAction.payload.movedCount === "number")
       context.movedCount = legalAction.payload.movedCount;
+    if (typeof legalAction.payload.corpHqBottomUsed === "boolean")
+      context.corpHqBottomUsed = legalAction.payload.corpHqBottomUsed;
+    if (typeof legalAction.payload.corpHqBottomDrawPending === "boolean")
+      context.corpHqBottomDrawPending =
+        legalAction.payload.corpHqBottomDrawPending;
     if (typeof legalAction.payload.shuffledFaceUpArchivesCount === "number")
       context.shuffledFaceUpArchivesCount =
         legalAction.payload.shuffledFaceUpArchivesCount;

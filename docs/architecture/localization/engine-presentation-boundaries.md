@@ -41,6 +41,14 @@ HQ-Zugehörigkeit. Das nummerierte Matchangebot behält diese Kartendaten;
 der Runner erhält diese private Auswahl nicht. Pflichtanzahl, erlaubter
 Verzicht und Reihenfolge stammen aus den strukturierten Choice-Vorgaben.
 
+Die zusätzliche Nullkarten-Option besitzt eine gebundene Überlastungsquelle
+und kein `option.card`. Sie wird ausdrücklich angeboten; eine leere Auswahl
+bleibt der kostenfreie Verzicht. Die öffentliche HQ-Chronik benennt Beginn,
+Verzicht, bezahlte Nullnutzung und den Tausch von einer oder zwei Karten in
+DE/EN/FR aus beiden Sichten. Ein unterbrochener Draw bleibt als noch offen
+benannt. Die Engine liefert dafür Nutzung, tatsächliche Bewegungszahl und
+Fortsetzungsstatus; Kartennamen aus HQ werden dabei nicht veröffentlicht.
+
 Gewöhnliche Choice-Kartenziele erhalten ihre `option.card` aus der bereits
 erzeugten eigenen Spieleransicht. Die Projektion bindet eindeutige
 `targetCardInstanceId`-/`sourceCardInstanceId`-Referenzen oder einzelne
