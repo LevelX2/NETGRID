@@ -137,6 +137,21 @@ it("Iris spends its source when the payable higher fee makes the following break
   ]);
 });
 
+it("uses the Engine's modern default profile when the optional state field is absent", () => {
+  const f = encounter(658, 6, { innerIce: 457, breaker: 630 });
+  delete f.state.traceRulesProfile;
+  const choice = mode(openModes(f.state));
+  expect(
+    choice.input.playerView.pendingChoice!.options.find(
+      (option) => option.id === "maintenance",
+    )!.subroutineModeQuote!.outcomeQuote!.trace,
+  ).toMatchObject({
+    profile: "modern_open",
+    runnerMaximumStrength: 6,
+    guaranteedSuccessBid: 3,
+  });
+});
+
 it("Liquiditätsfreigabe's overload reward preserves the priced trace continuation", () => {
   const f = encounter(658, 6, {
     innerIce: 457,

@@ -341,6 +341,14 @@ selbst binden. Die Projektion verändert keinen Spielzustand und ersetzt weder
 Installation noch Revalidierung. Ein Real-Engine-Test vergleicht sie mit der
 tatsächlichen Installation und deren PlayerView.
 
+`visibleIceCounterRepairQuote` erkennt vor der strikten Aktionsbindung, ob die
+kanonische Definition überhaupt eine lokale ICE-Counterreparatur besitzt.
+Unabhängige aktivierte Fähigkeiten, insbesondere Fähigkeiten gewerteter Karten
+mit eigenem Domainvertrag, erhalten keine Reparaturquote. Innerhalb der
+Reparaturfamilie bleiben Capability-, Quellen-, Ziel-, Kosten- und
+Versionsbindung verpflichtend; fehlende oder falsche Bindungen werden nicht
+übersprungen.
+
 ## Allgemeine Asset-/Upgrade-Rezfenster
 
 Ein allgemeines Corp-Rezfenster während eines Runs bietet bezahlbare Assets

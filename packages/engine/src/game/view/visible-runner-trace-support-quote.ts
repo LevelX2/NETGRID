@@ -18,6 +18,7 @@ import {
 import type { ActivatedCardAbilityImplementation } from "../../ability-engine/definition-types";
 import { visibleRunnerRigCardForViewer } from "./card-view";
 import { runnerCostPenaltySupportCreditCapacity } from "../payment";
+import { traceRulesDefinitionForState } from "../trace/trace-rules-profile";
 
 function definitionFor(
   state: GameState,
@@ -182,7 +183,7 @@ export function visibleRunnerMaximumPreRevealTraceStrength(
     return undefined;
   const capacity = visibleRunnerTraceBidCapacity(state, "runner");
   const runLink = Math.max(0, Math.floor(state.run?.runTraceLinkBonus ?? 0));
-  if (state.traceRulesProfile === "modern_open")
+  if (traceRulesDefinitionForState(state).profile === "modern_open")
     return (
       runLink +
       Math.max(

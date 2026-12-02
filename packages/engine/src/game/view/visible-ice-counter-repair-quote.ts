@@ -3,7 +3,10 @@ import type {
   LegalAction,
   VisibleCorpIceCounterRepairQuote,
 } from "@netgrid/shared";
-import { activatedAbilityBindingForLegalAction } from "../../ability-engine/card-capability-binding";
+import {
+  activatedAbilityBindingForLegalAction,
+  activatedAbilityBindingsForDefinition,
+} from "../../ability-engine/card-capability-binding";
 import { closedEncounterStrengthResponse } from "../../ability-engine/encounter-strength-response-definition";
 import {
   sameFortIceCounterRemovalEffect,
@@ -28,6 +31,12 @@ export function visibleIceCounterRepairQuote(
   const source = state.cardInstances[action.source];
   const definition = source && CARD_DEFINITIONS_BY_ID[source.definitionId];
   if (!definition) return;
+  if (
+    !activatedAbilityBindingsForDefinition(definition).some(({ ability }) =>
+      sameFortIceCounterRemovalEffect(ability),
+    )
+  )
+    return;
   const { ability, capabilityKey } = activatedAbilityBindingForLegalAction(
     definition,
     action,
