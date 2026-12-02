@@ -28,6 +28,34 @@ function definition(
   return { id: id as CardDefinitionId, title, type } as CardDefinition;
 }
 
+describe("resolved access contributions at run end", () => {
+  it.each([true, false])(
+    "clears a paid access contribution when successful=%s, including abort",
+    (successful) => {
+      const fixture = makeHost();
+      const run = fixture.state.run!;
+      run.accessProtectionDecisions = {
+        accessId: "1:breach:0:entry",
+        sourceCardIds: ["source"],
+      };
+      run.accessTrashContributions = [
+        {
+          accessId: "1:breach:0:entry",
+          sourceCardInstanceId: "source",
+          sourceDefinitionId: 626,
+          sourceTitle: "Floodgate",
+          targetCardInstanceId: "target",
+          serverId: "r1",
+          amount: 4,
+        },
+      ];
+      handleRunEndCleanup(fixture.host, successful, fixture.legalAction);
+      expect(run.accessTrashContributions).toBeUndefined();
+      expect(run.accessProtectionDecisions).toBeUndefined();
+    },
+  );
+});
+
 function instance(
   id: string,
   definitionId: number,

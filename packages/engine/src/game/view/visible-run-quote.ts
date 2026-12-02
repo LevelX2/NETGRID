@@ -15,12 +15,16 @@ import { quoteBreakSubroutineCostModifiers } from "../../ability-engine/break-su
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import { effectiveIceRunSubroutines } from "../run/effective-ice-run-subroutines";
 import { publicEncounterTemporaryTraceCreditsForIce } from "../run/public-ice-run-derivation";
-import { visibleIceEncounterStrength } from "./card-view";
+import {
+  visibleIceEncounterStrength,
+  visibleConditionalEncounterIceStrength,
+} from "./card-view";
 
 export function visibleEffectiveIceRunQuote(
   state: GameState,
   iceId: CardInstanceId,
   visibleIce: VisibleCard,
+  conditionalEncounterStrength?: number,
 ): VisibleEffectiveIceRunQuote | undefined {
   const definitionId = visibleIce.definitionId;
   if (!visibleIce.known || visibleIce.rezzed !== true || !definitionId)
@@ -48,9 +52,25 @@ export function visibleEffectiveIceRunQuote(
   return {
     iceInstanceId: visibleIce.instanceId,
     iceDefinitionId: definitionId,
-    effectiveStrength: Math.max(0, Math.floor(visibleIce.strength ?? 0)),
+    effectiveStrength:
+      conditionalEncounterStrength === undefined
+        ? Math.max(0, Math.floor(visibleIce.strength ?? 0))
+        : visibleConditionalEncounterIceStrength(
+            state,
+            iceId,
+            conditionalEncounterStrength,
+          ),
     ...(state.cardInstances[iceId]?.rezzed === true
-      ? { encounterStrength: visibleIceEncounterStrength(state, iceId) }
+      ? {
+          encounterStrength:
+            conditionalEncounterStrength === undefined
+              ? visibleIceEncounterStrength(state, iceId)
+              : visibleConditionalEncounterIceStrength(
+                  state,
+                  iceId,
+                  conditionalEncounterStrength,
+                ),
+        }
       : {}),
     subroutines,
     ...(breakSubroutineAdditionalCostPerSubroutine > 0

@@ -1,3 +1,5 @@
+import { assessMaintenancePreparation } from "../corp/defense/maintenance-preparation";
+import { corpMaintenanceAccessDispositionEvidence } from "../corp/ambush/corp-maintenance-access";
 import { isRemoteServerId } from "@netgrid/shared";
 import { corpPunishPreparationConflictsScoreServer } from "../corp/punish/punish-preparation";
 import { corpReservedScoreServerIds } from "../runtime/corp-scoreline/score-hand-support";
@@ -298,6 +300,31 @@ function contributeCorpActionDispositionForCandidate(
     );
     return;
   }
+  const maintenancePreparation = assessMaintenancePreparation(
+    input,
+    candidate,
+    domain.scoreProjects,
+    domain.centralDefenseAllocation,
+  );
+  if (
+    maintenancePreparation &&
+    !maintenancePreparation.productive &&
+    // Unknown later protection does not reject a separately certified current
+    // HQ conversion. The exact hand route is still checked by its own owner.
+    !facts.corpExactOverflowHandConversionPlanOwnsCandidate(domain, candidate)
+  ) {
+    // A bound current refusal or known conditional comparison can defer this
+    // setup bid. Neither classification certifies actual future entry/value.
+    (maintenancePreparation.unknown &&
+      !maintenancePreparation.currentSetupRejected
+      ? addUnknown
+      : add)(
+      candidate.actionId,
+      "corp.defend_servers",
+      maintenancePreparation.evidenceCode,
+    );
+    return;
+  }
   const optionalActionCapacitySignal = domain.economyNeeds.find(
     (signal) =>
       signal.kind === "resolve_optional_action_capacity_offer" &&
@@ -589,6 +616,14 @@ function contributeCorpActionDispositionForCandidate(
         signal.feasible &&
         signal.actionIds?.includes(candidate.actionId) === true,
     );
+  const maintenanceDisposition = corpMaintenanceAccessDispositionEvidence(
+    candidate,
+    domain.ambushes,
+  );
+  if (maintenanceDisposition) {
+    add(candidate.actionId, "corp.ambush_and_bluff", maintenanceDisposition);
+    return;
+  }
   const ambushAdvanceDisposition = exactScoreProjectOwnsAdvance
     ? undefined
     : corpAmbushAdvanceDispositionEvidence(candidate, domain.ambushes);
@@ -858,7 +893,8 @@ function contributeCorpActionDispositionForCandidate(
         signal.agendaInstanceId === candidate.sourceCardInstanceId &&
         signal.sameTurnCounterCashout?.stateVersion ===
           input.playerView.stateVersion &&
-        signal.sameTurnCounterCashout.replacedAdvanceActionId === candidate.actionId,
+        signal.sameTurnCounterCashout.replacedAdvanceActionId ===
+          candidate.actionId,
     );
     if (cashout) {
       add(

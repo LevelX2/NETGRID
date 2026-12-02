@@ -2,7 +2,7 @@
  * Calculates public ICE strength bonuses from CardImplementation modifiers.
  *
  * The query is read-only and current-state based. It supports scored agenda and
- * rezzed Corp root sources but does not contain card-specific strength rules.
+ * rezzed Corp installed sources but does not contain card-specific strength rules.
  */
 import type {
   CardDefinition,
@@ -12,6 +12,7 @@ import type {
 } from "@netgrid/shared";
 import { cardImplementationForDefinitionId } from "../card-implementations/registry";
 import {
+  activeCardImplementationModifiersForCorpInstalled,
   activeCardImplementationModifiersForCorpRoot,
   activeCardImplementationModifiersForRunnerInstalled,
   activeCardImplementationModifiersForScoredCorpAgendas,
@@ -24,6 +25,7 @@ import {
   sameServerAsSourceApplies,
 } from "./card-implementation-modifiers";
 import type { CardIceStrengthModifierImplementation } from "./definition-types";
+import { encounterIceStrengthBonusFor } from "./encounter-ice-strength";
 
 /**
  * Marginal encounter quote for an additional passive Runner installation.
@@ -48,6 +50,8 @@ export function projectVisibleIceAfterPassiveRunnerInstall(
         modifier.operation !== "reduce" ||
         !isPublicRunnerInstalledModifier(modifier) ||
         modifier.appliesTo.sameServerAsSource === true ||
+        modifier.appliesTo.sourceCardOnly === true ||
+        modifier.appliesTo.position !== undefined ||
         modifier.appliesTo.side !== "corp" ||
         modifier.appliesTo.cardType !== "ice" ||
         !Number.isSafeInteger(modifier.amount) ||
@@ -107,12 +111,24 @@ function iceStrengthModifierAppliesToIce(
   if (
     !isPublicRezzedCorpRootModifier(modifier) &&
     !isPublicRunnerInstalledModifier(modifier) &&
-    !isPublicScoredCorpAgendaModifier(modifier)
+    !isPublicScoredCorpAgendaModifier(modifier) &&
+    !(
+      modifier.activeWhile === "rezzed" &&
+      modifier.sourceZone === "corp_installed" &&
+      modifier.visibility === "public"
+    )
   )
     return false;
   if (modifier.appliesTo.encounteredOnly && encounteredIceId !== iceId)
     return false;
   if (modifier.appliesTo.side !== "corp") return false;
+  if (modifier.appliesTo.sourceCardOnly && sourceCardInstanceId !== iceId)
+    return false;
+  if (
+    modifier.appliesTo.position === "outermost" &&
+    !state.corp.servers.some((server) => server.ice.at(-1) === iceId)
+  )
+    return false;
   if (
     !cardInstanceMatchesModifierAppliesTo(
       state,
@@ -145,12 +161,34 @@ export function iceStrengthModifierBonusFor(
   if (!iceInstance.rezzed) return 0;
   const iceDefinition = cardDefinitionForInstance(state, iceId);
   if (iceDefinition.type !== "ice") return 0;
-  let bonus = 0;
+  let bonus = encounterIceStrengthBonusFor(state, iceId);
   for (const match of activeCardImplementationModifiersForCorpRoot(
     state,
     "ice_strength",
   )) {
     if (
+      match.modifier.sourceZone !== "corp_root" ||
+      !iceStrengthModifierAppliesToIce(
+        state,
+        match.modifier,
+        match.sourceCardInstanceId,
+        iceId,
+        iceDefinition,
+        encounteredIceId,
+      )
+    )
+      continue;
+    bonus +=
+      match.modifier.operation === "reduce"
+        ? -match.modifier.amount
+        : match.modifier.amount;
+  }
+  for (const match of activeCardImplementationModifiersForCorpInstalled(
+    state,
+    "ice_strength",
+  )) {
+    if (
+      match.modifier.sourceZone !== "corp_installed" ||
       !iceStrengthModifierAppliesToIce(
         state,
         match.modifier,

@@ -726,4 +726,10 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [619, "v08_wall_ice_etr"],
   [620, "v08_watchdog_ice_etr"],
   [620, "v08_watchdog_ice_tag"],
+  [621, "break_code_gate_subroutine"],
+  [621, "pump_strength_three"],
+  null,
+  [622, "printed_subroutines_end_the_run"],
+  [623, "scored_agenda_gain_credits_on_score"],
+  [624, "boost_current_encounter_ice_strength"],
 ];

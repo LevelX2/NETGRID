@@ -28,6 +28,9 @@ import {
   successfulRunServerId,
 } from "./run-server-identities";
 import { validatedEncounterTemporaryTraceCreditRemainder } from "../trace/encounter-temporary-trace-credits";
+import { clearEncounterIceStrengthBonuses } from "../../ability-engine/encounter-ice-strength";
+
+import { cleanupCurrentAccessProtection } from "../state/maintenance-state";
 
 export function clearEncounterTemporaryTraceCredits(
   run: ActiveRun,
@@ -56,8 +59,10 @@ export function handleRunEndCleanup(
   // values must remain available while triggers and costs inspect them.
   const resumeAfterTag = tagContinuation !== undefined;
   const run = host.state.run;
+  if (!resumeAfterTag) cleanupCurrentAccessProtection(host.state);
   if (!resumeAfterTag && run)
     clearEncounterTemporaryTraceCredits(run, legalAction);
+  if (!resumeAfterTag && run) clearEncounterIceStrengthBonuses(run);
   const fortBoundBreakerCounterAward =
     !resumeAfterTag && run
       ? applyFortBoundBreakerRunEndCounters(host, run)

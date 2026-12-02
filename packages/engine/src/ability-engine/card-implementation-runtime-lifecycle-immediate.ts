@@ -60,6 +60,7 @@ export function executeCardImplementationLifecycleEffects(
     { kind: "card_effect_immediate_lifecycle" }
   >,
 ): void {
+  if (!continuation && state.cardInstances[cardId]?.maintenance) return;
   const effects = cardImplementationLifecycleEffects(definition, lifecycle);
   if (effects.length === 0) return;
   const reason = lifecycleReason(lifecycle);

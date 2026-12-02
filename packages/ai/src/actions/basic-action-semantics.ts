@@ -26,6 +26,25 @@ const BASIC_ACTION_SEMANTICS: Record<
   LegalAction["type"],
   BasicActionSemanticClassification
 > = {
+  // Engine-only prototype actions: no plan/effect coverage is claimed here.
+  enter_maintenance: {
+    semanticActionType: "card_state.enter_maintenance",
+    primaryProjectionStatus: "schema_gap",
+    confidence: "low",
+    projectionIssues: ["card_semantics_unavailable"],
+  },
+  decline_maintenance: {
+    semanticActionType: "card_state.decline_maintenance",
+    primaryProjectionStatus: "schema_gap",
+    confidence: "low",
+    projectionIssues: ["card_semantics_unavailable"],
+  },
+  repair_card: {
+    semanticActionType: "card_state.repair",
+    primaryProjectionStatus: "schema_gap",
+    confidence: "low",
+    projectionIssues: ["card_semantics_unavailable"],
+  },
   mandatory_draw: {
     semanticActionType: "draw.mandatory",
     tacticSignals: ["draw.mandatory", "setup.draw"],
