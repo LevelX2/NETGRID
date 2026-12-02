@@ -1183,7 +1183,7 @@ describe("semantic chronicle localization", () => {
     });
 
     expect(deBid).toMatchObject({
-      title: "Du hast im Trace 3 Credits geboten.",
+      title: "Du: im Trace 3 Credits geboten.",
       description: "Trace-Wert: 7, Runner-Link: 0.",
       category: "danger",
       visibility: "public",
@@ -1218,17 +1218,17 @@ describe("semantic chronicle localization", () => {
 
     expect(de).toMatchObject({
       id: "1:tag-gain",
-      title: "Der Runner hat 1 Tag erhalten.",
+      title: "Der Runner: 1 Tag erhalten.",
       description: "Auslöser: Manhunt. Der Runner hat jetzt 1 Tag.",
     });
     expect(en).toMatchObject({
       id: de?.id,
-      title: "The Runner gained 1 tag.",
+      title: "The Runner: gained 1 tag.",
       description: "Source: Manhunt. The Runner now has 1 tag.",
     });
     expect(fr).toMatchObject({
       id: de?.id,
-      title: "Le Runner a reçu 1 balise.",
+      title: "Le Runner : 1 balise reçue.",
       description: "Source : Manhunt. Le Runner a maintenant 1 balise.",
     });
     expect(de?.chips).toContain("+1 Tag");
@@ -1283,7 +1283,7 @@ describe("semantic chronicle localization", () => {
     });
 
     expect(hiddenBidItem).toMatchObject({
-      title: "Die Korp hat ein verdecktes Trace-Gebot abgegeben.",
+      title: "Die Korp: ein verdecktes Trace-Gebot abgegeben.",
       category: "danger",
       visibility: "redacted",
     });
@@ -1299,7 +1299,7 @@ describe("semantic chronicle localization", () => {
       expect.arrayContaining(["Run endet", "Run-Sperre 1"]),
     );
     expect(lockClearedItem).toMatchObject({
-      title: "Die Runner-KI hat 1 Credit bezahlt und die Run-Sperre entfernt.",
+      title: "Die Runner-KI: 1 Credit bezahlt und die Run-Sperre entfernt.",
       category: "run",
     });
     expect(lockClearedItem.title).not.toContain("eine Karte");
@@ -1508,7 +1508,7 @@ describe("semantic chronicle localization", () => {
 
     expect(de).toMatchObject({
       title:
-        "Die Runner-KI hat mit Temple Microcode Outlet Codecracker aus dem Stack vorgezeigt und auf die Hand genommen.",
+        "Die Runner-KI: mit Temple Microcode Outlet Codecracker aus dem Stack vorgezeigt und auf die Hand genommen.",
       category: "card",
       importance: "important",
       visibility: "public",
@@ -1518,7 +1518,7 @@ describe("semantic chronicle localization", () => {
     expect(de.chips).toContain("Temple Microcode Outlet");
     expect(de.chips).toContain("Codecracker");
     expect(en.title).toBe(
-      "The Runner AI used Temple Microcode Outlet to reveal Codecracker from the stack and add it to their grip.",
+      "The Runner AI: used Temple Microcode Outlet to reveal Codecracker from the stack and add it to the grip.",
     );
     expect(`${de.title} ${en.title}`).not.toMatch(
       /Auswahl aufgelöst|resolved a choice/,
@@ -1855,17 +1855,17 @@ describe("semantic chronicle localization", () => {
     });
 
     expect(firstAccessItem.title).toBe(
-      "Karte 1 von 2: Die Runner-KI hat in R&D auf Project Babylon zugegriffen.",
+      "Die Runner-KI: Karte 1 von 2: in R&D auf Project Babylon zugegriffen.",
     );
     expect(plan.suppressedAccessEventIds).toEqual(
       new Set([100, 102]),
     );
     expect(stolenItem.title).toBe(
-      "Karte 1 von 2: Die Runner-KI hat in R&D auf Project Babylon zugegriffen und die Agenda gestohlen.",
+      "Die Runner-KI: Karte 1 von 2: in R&D auf Project Babylon zugegriffen und die Agenda gestohlen.",
     );
     expect(stolenItem.visibility).toBe("public");
     expect(trashedItem.title).toBe(
-      "Karte 2 von 2: Die Runner-KI hat in R&D auf PAD Campaign zugegriffen und die Karte getrasht.",
+      "Die Runner-KI: Karte 2 von 2: in R&D auf PAD Campaign zugegriffen und die Karte getrasht.",
     );
     expect(trashedItem.visibility).toBe("public");
   });

@@ -190,6 +190,14 @@ Zeile. Der Korp-Schalter für Details oder Rückseiten sitzt auf der ersten
 verdeckten Karte und belegt keinen eigenen Platz in der Kartenfolge.
 Die Runner-Ansicht zeigt dafür ausschließlich anonyme Kartenrückseiten.
 
+Archivauswahlen verwenden dieselben `fieldChoiceCardProps` wie andere
+Brettkarten: Auswahlknopf, Markierung und Kartenklick erreichen die gemeinsame
+Auswahl mit anschließender Bestätigung. Solange Archivkarten auswählbar sind,
+zeigt die Kartenfolge alle sichtbaren Archivkarten statt der begrenzten
+Vorschau. Die Engine bestimmt die zulässigen Ziele; Kaltarchiv bietet dabei
+nur offene Nichtagenden an. Anonyme Rückseiten der Runner-Ansicht erhalten
+keine Auswahlbindung.
+
 Im Root eines Remotes stehen öffentliche Agenden und Knoten links, verdeckte
 Karten in der Mitte und öffentliche Upgrades rechts. Innerhalb jeder Gruppe
 steht die neueste Installation links. Beide Spielbretter verwenden dafür

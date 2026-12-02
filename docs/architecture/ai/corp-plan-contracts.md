@@ -1700,6 +1700,29 @@ im Herkunftsfort sperrt sie ebenfalls; allgemeine Umverteilung mit Aufgabe
 anderer Schutzbedarfe bleibt offen. Regressionen: Paarung 475/R13/G2/D375 und
 Originalseed-Kontrolle G26/D446 auf `2254ba250`.
 
+### Aktuelle Grenze bei modalen ICE
+
+SP-955 belegt bei Argus und kontrolliert auch bei Iris eine fehlende
+Verbindung zwischen vollständiger Engine-Modusquote und Defense-Bewertung.
+`corp-score-protection-assessment.ts` unterstützt den Subroutinentyp
+`choose_mode` noch nicht und liefert `unsupported_access_relevant_ice_effect`.
+`visibleCorpIceDefenseProfile` entfernt bei einer aktuellen vollständigen
+Quote bewusst die allgemeinen Text-/Hintannahmen, erkennt aber die inneren
+Modi nicht als Wirkung. So entsteht vor normaler Installation und Rez keine
+produktive Route. Das ist keine Aussage über die beste Karte in jedem Zustand
+und darf nicht durch Kartenboni oder einen erzwungenen Rez ersetzt werden.
+
+Die eigentliche Choice bleibt korrekt an `corp.defend_servers` gebunden.
+`subroutine-mode-signal.ts` verwendet für Argus jedoch eine enge Policy:
+Grundmodus, außer bei öffentlich automatischem Tagdruck ohne sichtbare
+Traceabbruchantwort. Die vorhandenen nativen Modus- und Runnerpfadtests
+beginnen mit vorbereitetem ICE; sie belegen keine vollständige native
+Installation-/Rez-Admission. Der getrennte Runner-Pfad projiziert exklusive
+Modi bereits konservativ und behält die ursprüngliche Brechidentität bei.
+Eine Erweiterung muss aktuelle Zahlung, Traceantwort, Quellenüberlastung und
+Wartung im vorhandenen Defense-Owner zusammenführen und an echten
+Installations-, Rez- und Choice-Actions einschließlich Gegenfällen prüfen.
+
 ### Vertikale Implementierung
 
 Bei gleich dringlichen generischen Installationsrouten ordnet Defense den

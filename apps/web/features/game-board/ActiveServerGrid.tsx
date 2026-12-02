@@ -242,6 +242,7 @@ export function ActiveServerGrid({
                       actionDisabled={actionDisabled}
                       cardActionsFor={cardActionsFor}
                       actionLabelForAction={cardActionLabel}
+                      fieldChoiceCardProps={fieldChoiceCardProps}
                       onAction={onAction}
                       onFocus={onFocus}
                       onActionContextSelect={onActionContextSelect}

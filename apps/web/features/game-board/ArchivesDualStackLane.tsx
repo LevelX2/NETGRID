@@ -12,6 +12,7 @@ import {
 import { useCardScaleSettings } from "../cards/card-display-settings";
 import type { DisplayVisibleCard } from "../cards/card-view-model";
 import { CardView } from "../cards/CardView";
+import type { FieldChoiceCardProps } from "./RunnerBoardStrips";
 import {
   CARD_SCALE_PERCENT_MIN,
   type CardDisplayMode,
@@ -30,6 +31,7 @@ export function ArchivesDualStackLane({
   actionDisabled,
   cardActionsFor,
   actionLabelForAction,
+  fieldChoiceCardProps,
   onAction,
   onFocus,
   onActionContextSelect,
@@ -45,6 +47,7 @@ export function ArchivesDualStackLane({
   actionDisabled: boolean;
   cardActionsFor(card: VisibleCard): LegalAction[];
   actionLabelForAction(action: LegalAction): string;
+  fieldChoiceCardProps(card: VisibleCard): FieldChoiceCardProps;
   onAction(action: LegalAction): void;
   onFocus(card: DisplayVisibleCard, hiddenSide?: Side): void;
   onActionContextSelect(card: DisplayVisibleCard, hiddenSide?: Side): void;
@@ -62,11 +65,16 @@ export function ArchivesDualStackLane({
     CARD_SCALE_PERCENT_MIN / 100,
     archivePercent / 100,
   );
-  const shownFaceupCards = faceupCards.slice(0, ARCHIVES_STACK_PREVIEW_LIMIT);
-  const shownFacedownCards = facedownCards.slice(
-    0,
-    ARCHIVES_STACK_PREVIEW_LIMIT,
-  );
+  const hasFieldChoice = visibleCards.some((card) => {
+    const props = fieldChoiceCardProps(card);
+    return Boolean(props.choiceShortcut || props.onSelect);
+  });
+  const shownFaceupCards = hasFieldChoice
+    ? faceupCards
+    : faceupCards.slice(0, ARCHIVES_STACK_PREVIEW_LIMIT);
+  const shownFacedownCards = hasFieldChoice
+    ? facedownCards
+    : facedownCards.slice(0, ARCHIVES_STACK_PREVIEW_LIMIT);
   const shownFacedownCount =
     viewerSide === "corp"
       ? shownFacedownCards.length
@@ -138,6 +146,7 @@ export function ArchivesDualStackLane({
               onAction={onAction}
               onFocus={onFocus}
               onActionContextSelect={onActionContextSelect}
+              {...fieldChoiceCardProps(card)}
             />
           );
         })}
@@ -172,6 +181,7 @@ export function ArchivesDualStackLane({
                   onAction={onAction}
                   onFocus={onFocus}
                   onActionContextSelect={onActionContextSelect}
+                  {...fieldChoiceCardProps(card)}
                 />
               );
               return index === 0 ? (
