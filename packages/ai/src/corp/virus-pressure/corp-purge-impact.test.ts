@@ -217,6 +217,46 @@ it.each([0, 1, 2])(
           ? { purgedVirusCounters: 2 + tax }
           : { purgedRunnerVirusCounters: tax },
       );
+      const expectedMutations = [
+        ...(basic
+          ? [
+              expect.objectContaining({
+                operation: "purge",
+                counterType: "virus",
+                scope: {
+                  kind: "installed_corp_card",
+                  serverId: "rd",
+                  area: "ice",
+                  positionKey: "ice:0",
+                },
+                before: 2,
+                amount: 2,
+                after: 0,
+              }),
+            ]
+          : []),
+        ...(tax > 0
+          ? [
+              expect.objectContaining({
+                operation: "purge",
+                counterType: "tax",
+                scope: { kind: "side", side: "corp" },
+                before: tax,
+                amount: tax,
+                after: 0,
+              }),
+            ]
+          : []),
+      ];
+      expect(result.event.publicPayload.counterMutations).toHaveLength(
+        expectedMutations.length,
+      );
+      expect(result.event.publicPayload.counterMutations).toEqual(
+        expect.arrayContaining(expectedMutations),
+      );
+      expect(
+        JSON.stringify(result.event.publicPayload.counterMutations),
+      ).not.toContain(iceId);
     }
   },
 );
