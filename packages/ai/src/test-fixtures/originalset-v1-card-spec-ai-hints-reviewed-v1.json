@@ -16000,9 +16000,8 @@
             "role": "payoff_anchor",
             "roleDetail": "extra_action_counter_bank",
             "evidence": [
-              "defense.corp_run_end_counter",
-              "run.corp_end_run_counter",
-              "score.run_end_counter_bank"
+              "action.corp_burst",
+              "score.extra_action_engine"
             ],
             "confidence": "medium",
             "rationale": "The scored counter bank converts into extra Corp actions and belongs under action-tempo rather than remote scoring."
@@ -16066,17 +16065,9 @@
           }
         ],
         "functionSignals": [
-          "defense.corp_run_end_counter",
-          "run.corp_end_run_counter",
           "score.action_counter_bank",
           "score.agenda_action",
-          "score.run_end_counter_bank",
           "score.scored_agenda_action"
-        ],
-        "tacticSignals": [
-          "defense.corp_run_end_counter",
-          "run.corp_end_run_counter",
-          "score.run_end_counter_bank"
         ],
         "actionTacticSignals": [
           "corp.score_progress",
