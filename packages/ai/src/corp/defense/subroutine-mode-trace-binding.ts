@@ -44,19 +44,17 @@ export function resolveCorpSubroutineModeTraceWindow(
 ): EngineWindowResolution | undefined {
   const { input } = context;
   const trace = input.playerView.trace;
+  const choice = input.playerView.pendingChoice;
   const intent = modeIntent(previous);
   if (
     input.side !== "corp" ||
     trace?.phase !== "corp_bid" ||
-    input.playerView.pendingChoice?.kind !== "bid_amount" ||
+    choice?.source !== `trace:${trace.traceId}` ||
     !intent ||
     trace.traceId !== intent.resolution.sourceStateVersion + 1
   )
     return undefined;
-  const action = exactCurrentChoiceAction(
-    input,
-    input.playerView.pendingChoice,
-  );
+  const action = exactCurrentChoiceAction(input, choice);
   if (!action) throw Error("corp_mode_trace_current_action_missing");
   let root = intent.leaf;
   const visited = new Set<string>();
@@ -100,9 +98,12 @@ export function boundCorpSubroutineModeTraceChoices(
   const intent = modeIntent(portfolio),
     trace = input.playerView.trace,
     choice = input.playerView.pendingChoice;
+  // The chosen bid is already committed before specialized payment allocation.
+  // That distinct Engine Choice keeps its existing payment owner.
   if (
     input.side !== "corp" ||
     trace?.phase !== "corp_bid" ||
+    choice?.source !== `trace:${trace.traceId}` ||
     !intent ||
     trace.traceId !== intent.resolution.sourceStateVersion + 1
   )
