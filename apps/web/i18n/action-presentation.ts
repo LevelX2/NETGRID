@@ -224,6 +224,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceBid: "Bid {amount} {credits}",
   choicePromptRunnerDrawTax: "City Surveillance: pay 1 credit or take 1 tag?",
   choicePromptGenericSelectCards: "Select cards",
+  choicePromptOrderedCards: "Select the cards one by one in the desired order.",
   choicePromptCorpDrawBottomOne:
     "After drawing extra cards, choose one of the cards shown. The selected card goes on the bottom of R&D (Research and Development); all other cards shown go to HQ (your hand).",
   choicePromptScoredAgendaHqShuffleCredits:
@@ -640,6 +641,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance: 1 Credit zahlen oder 1 Tag nehmen?",
   choicePromptGenericSelectCards: "Karten auswählen",
+  choicePromptOrderedCards: "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
   choicePromptCorpDrawBottomOne:
     "Nach dem zusätzlichen Kartenziehen wählst du eine der gezeigten Karten. Die gewählte Karte wird unter R&D (Research and Development) gelegt; alle übrigen gezeigten Karten kommen in HQ (deine Hand).",
   choicePromptScoredAgendaHqShuffleCredits:
@@ -1055,6 +1057,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptRunnerDrawTax:
     "City Surveillance : payer 1 crédit ou prendre 1 tag ?",
   choicePromptGenericSelectCards: "Choisir des cartes",
+  choicePromptOrderedCards: "Sélectionnez les cartes une par une dans l’ordre souhaité.",
   choicePromptCorpDrawBottomOne:
     "Après avoir pioché des cartes supplémentaires, choisissez une des cartes présentées. La carte choisie est placée sous R&D (Recherche et Développement) ; toutes les autres cartes présentées rejoignent le QG (votre main).",
   choicePromptScoredAgendaHqShuffleCredits:

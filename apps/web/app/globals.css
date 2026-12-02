@@ -7106,6 +7106,62 @@ select {
   margin: 0;
 }
 
+.cardChoiceHeading {
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.cardChoiceSource {
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--section-bg);
+  overflow-wrap: anywhere;
+}
+
+.cardChoiceSource span {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cardChoiceSource strong {
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1.25;
+}
+
+.cardChoiceInstruction {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--runner);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--runner), transparent 92%);
+}
+
+.cardChoiceInstruction > svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--runner);
+}
+
+.cardChoiceInstruction .meta:first-child {
+  margin-top: 0;
+  color: var(--text);
+}
+
 .cardChoiceHeaderControls {
   flex: 0 0 auto;
   display: flex;
@@ -7230,6 +7286,16 @@ select {
   pointer-events: none;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.cardChoiceDialog.orderedChoice .cardChoiceOptionSlot {
+  padding-top: 32px;
+}
+
+.cardChoiceDialog.orderedChoice .cardChoiceOrderBadge {
+  top: 0;
+  left: 0;
+  max-width: 100%;
 }
 
 .cardChoiceDialog.readableCards {
@@ -7456,6 +7522,12 @@ select {
   flex: 0 0 auto;
 }
 
+.cardChoiceFooterActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 @media (max-width: 760px) {
   .cardChoiceOverlay {
     padding: 10px;
@@ -7481,6 +7553,18 @@ select {
   .cardChoiceHeaderControls {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .cardChoiceDialog .cardChoiceHeaderControls {
+    align-items: center;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .cardChoiceDialog .windowEventIcon {
+    width: 64px;
+    height: 64px;
+    flex-basis: 64px;
   }
 
   .cardChoiceOverlapRow {
