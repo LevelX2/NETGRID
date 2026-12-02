@@ -14,6 +14,7 @@ import {
 import { cardActionModePresentation } from "../../app/action-board-ui";
 import type { LegalAction } from "../../lib/presented-player-view";
 import { useLocale } from "use-intl/react";
+import { localizedCardCapabilityActionHelp } from "../../i18n/card-capability-action-translations";
 import { useCardDisplayPresentations } from "./card-display-settings";
 
 import { OverflowAwareActionButton } from "../actions/ActionControls";
@@ -135,9 +136,12 @@ export function CardActionsPopover({
             presentations,
             locale,
           );
-          const fullLabel = mode?.tooltip ?? actionLabelForAction(action);
+          const actionLabel = mode?.label ?? actionLabelForAction(action);
+          const help = localizedCardCapabilityActionHelp(action, locale);
+          const fullLabel =
+            mode?.tooltip ?? (help ? `${actionLabel}. ${help}` : actionLabel);
           const label =
-            mode?.label ?? compactCardActionMenuLabel(action, fullLabel);
+            mode?.label ?? compactCardActionMenuLabel(action, actionLabel);
           return (
             <OverflowAwareActionButton
               action={action}
@@ -148,7 +152,7 @@ export function CardActionsPopover({
               type="button"
               label={fullLabel}
               displayLabel={label}
-              {...(mode ? { tooltipLabel: mode.tooltip } : {})}
+              {...(mode || help ? { tooltipLabel: fullLabel } : {})}
               aria-describedby={
                 tooltip?.actionId === action.actionId ? tooltipId : undefined
               }
