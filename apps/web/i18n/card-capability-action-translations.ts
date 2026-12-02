@@ -303,6 +303,25 @@ export function cardCapabilityIdForAction(
   return abilityRefId ?? payloadId ?? null;
 }
 
+const COMPACT_CARD_CAPABILITY_LABELS: Readonly<
+  Record<AppLocale, CardCapabilityActionTranslationCatalog>
+> = {
+  de: { 753: "Aus Archives installieren" },
+  en: { 753: "Install from Archives" },
+  fr: { 753: "Installer depuis les Archives" },
+};
+
+export function localizedCardCapabilityActionHelp(
+  action: Pick<LegalAction, "abilityRef" | "payload">,
+  locale: AppLocale,
+): string | null {
+  const capabilityId = cardCapabilityIdForAction(action);
+  return capabilityId && COMPACT_CARD_CAPABILITY_LABELS[locale][capabilityId]
+    ? (CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][capabilityId] ??
+        null)
+    : null;
+}
+
 export function localizedCardCapabilityActionLabel(
   action: Pick<LegalAction, "type" | "abilityRef" | "payload">,
   locale: AppLocale,
@@ -330,7 +349,7 @@ export function localizedCardCapabilityActionLabel(
     });
   }
   return capabilityId
-    ? (CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][capabilityId] ??
+    ? (COMPACT_CARD_CAPABILITY_LABELS[locale][capabilityId] ?? CARD_CAPABILITY_ACTION_TRANSLATION_CATALOGS[locale][capabilityId] ??
         null)
     : null;
 }
