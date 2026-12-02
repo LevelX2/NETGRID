@@ -89,7 +89,9 @@ export function sanitizePrintedModeOutcomeQuote(
       !closed(trace, [
         "profile",
         "corpBaseStrength",
+        "regularCreditBalance",
         "regularCreditBidLimit",
+        "fundingUnknownReason",
         "responseKnown",
         "responseUnknownReason",
         "runnerMaximumStrength",
@@ -101,12 +103,25 @@ export function sanitizePrintedModeOutcomeQuote(
         String(trace.profile),
       ) ||
       !natural(trace.corpBaseStrength) ||
+      (trace.regularCreditBalance !== undefined &&
+        !natural(trace.regularCreditBalance)) ||
       (trace.regularCreditBidLimit !== undefined &&
-        !natural(trace.regularCreditBidLimit)) ||
+        (!natural(trace.regularCreditBidLimit) ||
+          !natural(trace.regularCreditBalance) ||
+          trace.regularCreditBidLimit > trace.regularCreditBalance)) ||
+      (trace.fundingUnknownReason !== undefined &&
+        (trace.fundingUnknownReason !==
+          "credit_gain_replacement_choice_required" ||
+          trace.regularCreditBalance !== undefined ||
+          trace.regularCreditBidLimit !== undefined ||
+          trace.guaranteedSuccessBid !== undefined)) ||
       typeof trace.responseKnown !== "boolean" ||
-      (trace.responseKnown && !natural(trace.regularCreditBidLimit)) ||
+      (trace.responseKnown &&
+        trace.fundingUnknownReason === undefined &&
+        !natural(trace.regularCreditBidLimit)) ||
       (trace.responseUnknownReason === "hidden_runner_support" &&
-        (trace.regularCreditBidLimit !== undefined ||
+        (trace.regularCreditBalance !== undefined ||
+          trace.regularCreditBidLimit !== undefined ||
           trace.runnerMaximumStrength !== undefined)) ||
       (trace.responseKnown
         ? trace.responseUnknownReason !== undefined
@@ -167,8 +182,17 @@ export function sanitizePrintedModeOutcomeQuote(
               VisiblePrintedSubroutineModeOutcomeQuote["trace"]
             >["profile"],
             corpBaseStrength: trace.corpBaseStrength as number,
+            ...(trace.regularCreditBalance !== undefined
+              ? { regularCreditBalance: trace.regularCreditBalance as number }
+              : {}),
             ...(trace.regularCreditBidLimit !== undefined
               ? { regularCreditBidLimit: trace.regularCreditBidLimit as number }
+              : {}),
+            ...(trace.fundingUnknownReason !== undefined
+              ? {
+                  fundingUnknownReason:
+                    "credit_gain_replacement_choice_required" as const,
+                }
               : {}),
             responseKnown: trace.responseKnown as boolean,
             ...(trace.responseUnknownReason !== undefined

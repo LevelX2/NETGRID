@@ -7,7 +7,7 @@ import { refreshPrintedSubroutinePaymentChoice } from "../run/printed-subroutine
  * credit replacements retain the exact underlying choice, never overwrite it. */
 export function resolveMaintenanceEntryCreditRewards(
   state: GameState,
-  action: LegalAction,
+  action: Pick<LegalAction, "resolvedEffects">,
 ): void {
   const pending = state.pendingMaintenanceEntryCreditRewards;
   if (!pending || state.pendingCorpCreditGainReplacement) return;

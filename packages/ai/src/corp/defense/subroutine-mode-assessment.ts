@@ -49,16 +49,18 @@ export function assessCorpPrintedSubroutineModes(
   const bid = trace?.guaranteedSuccessBid;
   if (overload.subroutine.type === "initiate_trace" && bid === undefined)
     return preserve(
-      trace?.responseKnown === false
-        ? `corp_subroutine_mode_trace_response_unknown:${trace.responseUnknownReason}`
-        : "corp_subroutine_mode_trace_success_not_guaranteed",
+      trace?.fundingUnknownReason !== undefined
+        ? `corp_subroutine_mode_trace_funding_unknown:${trace.fundingUnknownReason}`
+        : trace?.responseKnown === false
+          ? `corp_subroutine_mode_trace_response_unknown:${trace.responseUnknownReason}`
+          : "corp_subroutine_mode_trace_success_not_guaranteed",
     );
   const after = accessAfterMode(input, overload);
   if (!after)
     return preserve("corp_subroutine_mode_overload_access_projection_unknown");
   if (
     bid !== undefined &&
-    !preservesTraceReserves(input, normal, before, after, bid)
+    !preservesTraceReserves(input, overload, before, after, bid)
   )
     return preserve("corp_subroutine_mode_trace_preserves_competing_reserves");
   const comparison = compareExactProbabilities(
@@ -153,10 +155,10 @@ function preservesTraceReserves(
 ): boolean {
   if (bid === 0) return true;
   const serverId = input.playerView.run!.attackedServerId;
-  const remaining =
-    input.playerView.own.credits -
-    (input.playerView.own.installRezOnlyCredits ?? 0) -
-    bid;
+  const balance = quote.outcomeQuote?.trace?.regularCreditBalance;
+  if (typeof balance !== "number")
+    throw Error("corp_mode_trace_regular_budget_missing");
+  const remaining = balance - bid;
   const opportunity = assessCorpRezOpportunityCost(
     input,
     { targetServerId: serverId, before, after },
@@ -210,6 +212,9 @@ function conditionalTagPressure(
     );
   if (remainingTags >= 2) return remainingTags * 2;
   if (remainingTags <= 0) return 0;
+  const balance = quote.outcomeQuote!.trace!.regularCreditBalance;
+  if (typeof balance !== "number")
+    throw Error("corp_mode_trace_regular_budget_missing");
   const currentTags = input.playerView.opponent.tags;
   const payoff = input.playerView.own.gripOrHq.some((card) => {
     const operation =
@@ -220,7 +225,7 @@ function conditionalTagPressure(
       operation &&
       operation.minimumTags > currentTags &&
       operation.minimumTags <= currentTags + remainingTags &&
-      operation.credits <= input.playerView.own.credits - bid
+      operation.credits <= balance - bid
     );
   });
   // A bounded conditional purpose from a real held payoff, never a promise

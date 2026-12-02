@@ -7,6 +7,7 @@ import type {
 import { cloneGameStateForAction } from "../apply-action-state";
 import { normalMaintenanceRepairCost } from "../../mechanics/maintenance-repair";
 import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
+import { resolveMaintenanceEntryCreditRewards } from "../economy/maintenance-entry-credit-rewards";
 import {
   definitionFor,
   runnerInstalledCardIds,
@@ -40,6 +41,12 @@ export function printedSubroutineModeOutcomeQuote(
       throw Error("printed_mode_outcome_cost_invalid");
     payMaintenanceEntryCost(projected, sourceId);
   }
+  // The actual action drains automatic cost income before offering a trace
+  // bid. Use that same rule path and a receipt sink, not a fabricated action.
+  resolveMaintenanceEntryCreditRewards(projected, {});
+  const incomeComplete =
+    !projected.pendingMaintenanceEntryCreditRewards &&
+    !projected.pendingCorpCreditGainReplacement;
   const followingIce = server.ice
     .slice(0, server.ice.indexOf(sourceId))
     .filter(
@@ -95,21 +102,22 @@ export function printedSubroutineModeOutcomeQuote(
   const regularCredits =
     projected.corp.credits -
     (projected.corpTemporaryInstallRezCredits?.remaining ?? 0);
-  const regularCreditBidLimit = !allPublic
-    ? undefined
-    : Math.max(
-        0,
-        rules.corpBidLimitMode === "payment_capacity"
-          ? regularCredits
-          : Math.min(
-              regularCredits,
-              Math.max(
-                0,
-                mode.subroutine.traceLimit! -
-                  rabbitTraceLimitReductionForIceTrace(projected),
+  const regularCreditBidLimit =
+    !allPublic || !incomeComplete
+      ? undefined
+      : Math.max(
+          0,
+          rules.corpBidLimitMode === "payment_capacity"
+            ? regularCredits
+            : Math.min(
+                regularCredits,
+                Math.max(
+                  0,
+                  mode.subroutine.traceLimit! -
+                    rabbitTraceLimitReductionForIceTrace(projected),
+                ),
               ),
-            ),
-      );
+        );
   const minimumBid = automatic
     ? 0
     : maximum === undefined
@@ -124,7 +132,16 @@ export function printedSubroutineModeOutcomeQuote(
   result.trace = {
     profile: rules.profile,
     corpBaseStrength: base,
+    ...(allPublic && incomeComplete
+      ? { regularCreditBalance: regularCredits }
+      : {}),
     ...(regularCreditBidLimit !== undefined ? { regularCreditBidLimit } : {}),
+    ...(!incomeComplete && allPublic
+      ? {
+          fundingUnknownReason:
+            "credit_gain_replacement_choice_required" as const,
+        }
+      : {}),
     responseKnown,
     ...(!responseKnown
       ? {
