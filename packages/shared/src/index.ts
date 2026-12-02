@@ -1307,6 +1307,12 @@ export type TemporaryProgramInstallReturn = {
 export type VisibleChoiceOption = ChoiceOption & {
   card?: VisibleCard;
   hqInstallRezOptionQuote?: CorpOptionalRezChoiceQuote;
+  /** Public mode effects for UI presentation, without execution bindings. */
+  subroutineModePresentation?: {
+    subroutineIndex: number;
+    costs: readonly MaintenanceEntryCostDefinition[];
+    subroutine: VisibleEffectiveSubroutine;
+  };
 };
 
 export type ChoiceRequest = {

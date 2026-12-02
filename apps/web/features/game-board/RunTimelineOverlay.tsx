@@ -58,6 +58,7 @@ import {
   useCardDisplayTextResolver,
 } from "../cards/card-display-settings";
 import { OverflowAwareActionButton } from "../actions/ActionControls";
+import { printedSubroutineModeOptionPresentation } from "../actions/printed-subroutine-mode-presentation";
 import { cardRulesText } from "../../i18n/card-rule-translations";
 import { normalizeAppLocale } from "../../i18n/locale";
 import { RUN_OVERLAY_POSITION_STORAGE_KEY } from "../../lib/storage-keys";
@@ -318,7 +319,7 @@ export function RunTimelineOverlay({
         </div>
         {runChoice && choiceAction ? (
           <div
-            className="runActionBar"
+            className={`runActionBar${runChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
             aria-label={choicePromptPresentationLabel(
               runChoice,
               locale,
@@ -330,6 +331,11 @@ export function RunTimelineOverlay({
               <p className="runHint runChoiceHint">{runChoiceStatus}</p>
             ) : null}
             {runChoice.options.map((option) => {
+              const mode = printedSubroutineModeOptionPresentation(
+                runChoice,
+                option,
+                locale,
+              );
               const displayCostChips = choiceOptionCostChips(option);
               const costLabel = displayCostChips[0]?.label;
               const optionLabel = choiceOptionPresentationLabel(
@@ -344,10 +350,13 @@ export function RunTimelineOverlay({
               return (
                 <OverflowAwareActionButton
                   action={choiceAction}
-                  className="button primary actionButton runActionButton"
+                  className={`button primary actionButton runActionButton${mode?.overload ? " overloadModeButton" : ""}`}
                   key={option.id}
-                  label={accessibleLabel}
+                  label={
+                    mode ? `${accessibleLabel}. ${mode.tooltip}` : accessibleLabel
+                  }
                   displayLabel={optionLabel}
+                  {...(mode ? { tooltipLabel: mode.tooltip } : {})}
                   displayCostChips={
                     displayCostChips.length > 0 ? displayCostChips : undefined
                   }

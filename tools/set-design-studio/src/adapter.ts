@@ -23,6 +23,12 @@ import {
 } from "./sdk-input-source.ts";
 import type { ProjectAgentContext } from "./workflow.ts";
 import type { BasicAgentContext } from "./basic-design.ts";
+import {
+  BasicDesignOutput,
+  BASIC_OUTPUT_TOOLS,
+  BASIC_OUTPUT_PROMPT,
+  type BasicDeliveryEvidence,
+} from "./basic-design-output.ts";
 import { PRODUCTION_SERVER, PRODUCTION_TOOLS } from "./production-tools.ts";
 import type { ProductionEvidence } from "./production-contract.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
@@ -121,6 +127,7 @@ function hasResultEvidence(value: unknown): boolean {
 }
 export type WorkerOutput = {
   productionEvidence?: ProductionEvidence;
+  basicDeliveryEvidence?: BasicDeliveryEvidence;
   rawResponse?: string;
   execution?: ObservedExecution;
   result: WorkerResult;
@@ -279,6 +286,15 @@ export class CodexAdapter implements AgentAdapter {
       checkpointReady = true;
       afterByteOffset = checkpoint?.afterByteOffset ?? 0;
       const inputSource = materializeInputSource(this.repository, input);
+      const basicOutput = ["perspective", "integration"].includes(
+        input.basicDesign?.stage ?? "",
+      )
+        ? new BasicDesignOutput(inputSource)
+        : null;
+      const allowedSourceTools = [
+        ...INPUT_SOURCE_TOOLS,
+        ...(basicOutput ? BASIC_OUTPUT_TOOLS : []),
+      ];
       const mcpServers: Record<
         string,
         | { enabled: boolean }
@@ -311,6 +327,7 @@ export class CodexAdapter implements AgentAdapter {
       mcpServers[INPUT_SOURCE_SERVER] = inputSourceConfiguration(
         this.repository,
         inputSource,
+        basicOutput ? BASIC_OUTPUT_TOOLS : [],
       );
       if (production)
         mcpServers[PRODUCTION_SERVER] = {
@@ -387,7 +404,10 @@ export class CodexAdapter implements AgentAdapter {
       );
       const acceptanceReview = input.role === "review-acceptance";
       const prompt = repair
-        ? submissionRepairPrompt(repair)
+        ? [
+            submissionRepairPrompt(repair),
+            ...(basicOutput ? [BASIC_OUTPUT_PROMPT] : []),
+          ].join("\n\n")
         : production
           ? [
               input.instructions,
@@ -400,8 +420,18 @@ export class CodexAdapter implements AgentAdapter {
             ? [
                 "Bearbeite ausschließlich den konkreten NETGRID-Basisdesignauftrag in basicDesign. Berichtssprache Deutsch. Phasenauftrag und gebundener Setbrief führen; andere ältere Full-DEEN-/Plan-/Reviewketten sind im groben Basisdesign nicht beauftragt.",
                 input.basicDesign.protocol,
-                "Liefere exakt das vorgegebene WorkerResult-JSON. summary ist eine knappe vollständige Orientierung; proposal.body enthält den vollständigen vorgeschriebenen strukturierten Vorschlag. Keine menschliche Freigabe behaupten. Nutze kompakte Skizzen mit Arbeitswerten statt mehrfacher fertiger Regeltexte. Keine stillen Kürzungen.",
-                "Der vollständige unveränderte AgentInput ist über den lokalen MCP-Server netgrid_bound_input mit describe_input/read_input lesbar. Lies basicDesign, instructions, setBrief, die gebundenen Zielideen sowie für Integration dependencies vollständig. Vergleiche bei Bedarf die bereitgestellten referenceCardFacts/referenceCardIndex. Pagination fortsetzen. Nur dieser Quellenleser ist erlaubt; keine Shell-, Datei-, Web-, externen MCP- oder Agentenwerkzeuge. Keine Dateien oder Laufzeitdaten ändern.",
+                ...(sessionId && basicOutput
+                  ? [
+                      "Setze deine vorhandene Designersitzung fort. Der hier gebundene AgentInput ist der aktuelle Auftrag; gegenüber früheren Turns geänderte Quellen und Vergleiche müssen neu gelesen und berücksichtigt werden. Frühere eigene Entwürfe sind Arbeitsmaterial und dürfen überarbeitet werden, keine bereits bestätigten Ergebnisse. Die unveränderte sonstige Vorarbeit weiterverwenden.",
+                    ]
+                  : []),
+                "Liefere exakt das vorgegebene WorkerResult-JSON. summary ist eine knappe vollständige Orientierung. Keine menschliche Freigabe behaupten. Nutze kompakte Skizzen mit Arbeitswerten statt mehrfacher fertiger Regeltexte. Keine stillen Kürzungen.",
+                ...(basicOutput
+                  ? [BASIC_OUTPUT_PROMPT]
+                  : [
+                      "proposal.body enthält den vollständigen vorgeschriebenen strukturierten Vorschlag.",
+                    ]),
+                "Der vollständige unveränderte AgentInput ist über den lokalen MCP-Server netgrid_bound_input mit describe_input/read_input lesbar. Lies basicDesign, instructions, setBrief, die gebundenen Zielideen sowie für Integration dependencies vollständig, soweit sie nicht bereits unverändert in dieser fortgesetzten Sitzung vorliegen. Vergleiche bei Bedarf die bereitgestellten referenceCardFacts/referenceCardIndex. Pagination fortsetzen. Nur dieser Quellenleser und die ausdrücklich beschriebenen Teilabgaben sind erlaubt; keine Shell-, Datei-, Web-, externen MCP- oder Agentenwerkzeuge. Keine Projektdateien oder fremden Laufzeitdaten ändern.",
                 JSON.stringify({
                   sourceLinkedInput: sourceLinkedBrief(input, inputSource),
                 }),
@@ -495,7 +525,7 @@ export class CodexAdapter implements AgentAdapter {
             (event.item.type === "mcp_tool_call" &&
               !(
                 event.item.server === INPUT_SOURCE_SERVER &&
-                (INPUT_SOURCE_TOOLS as readonly string[]).includes(
+                (allowedSourceTools as readonly string[]).includes(
                   event.item.tool,
                 )
               ) &&
@@ -576,11 +606,38 @@ export class CodexAdapter implements AgentAdapter {
           502,
         );
       }
+      let result = validateResult(parsed, Boolean(input.basicDesign));
+      let delivery: BasicDeliveryEvidence | undefined;
+      let proposalBody: unknown;
+      if (basicOutput && result.proposal) {
+        try {
+          proposalBody = JSON.parse(result.proposal.body);
+        } catch {
+          throw new StudioError(
+            "BASIC_DESIGN_OUTPUT_INVALID",
+            "Basisdesign-Vorschlag ist kein gültiges JSON.",
+            422,
+          );
+        }
+      }
+      if (
+        basicOutput &&
+        proposalBody &&
+        typeof proposalBody === "object" &&
+        "kind" in proposalBody &&
+        proposalBody.kind === "basic_design_delivery"
+      ) {
+        const completed = basicOutput.resolve(result, output);
+        result = validateResult(completed.result, true);
+        delivery = completed.evidence;
+      }
       return {
-        result: validateResult(parsed, Boolean(input.basicDesign)),
+        result,
         usage,
         execution: observed,
-        rawResponse: output,
+        ...(delivery
+          ? { basicDeliveryEvidence: delivery }
+          : { rawResponse: output }),
       };
     } catch (error) {
       let observedUsage: ObservedUsage | null = usage

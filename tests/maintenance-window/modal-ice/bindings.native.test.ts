@@ -143,7 +143,7 @@ it.each(["de", "en"] as const)(
     ).toBe(locale === "de" ? "Grundmodus" : "Normal mode");
     expect(
       choiceOptionPresentationLabel(choice, overload, locale),
-    ).toContain(locale === "de" ? "Überlastung" : "Overload");
+    ).toBe(locale === "de" ? "Überlastungsmodus" : "Overload mode");
     const payment = buildMatchPlayerOffer(
       getPlayerView(choose(state, "maintenance"), "runner"),
     ).pendingChoice!;

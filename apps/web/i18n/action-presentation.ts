@@ -297,11 +297,17 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptTraceBaseLink: "Use a base-link card for the trace?",
   choicePromptTraceStartReaction: "React before either trace bid?",
   choicePrintedNormalMode: "Normal mode",
-  choicePrintedMaintenanceMode:
-    "Overload — overload the source",
+  choicePrintedMaintenanceMode: "Overload mode",
+  choicePrintedRunnerLosesCredits: "The Runner loses {amount} {credits}.",
+  choicePrintedEndRunUnlessRunnerPays:
+    "End the run unless the Runner pays {amount} {credits}.",
+  choicePrintedTraceTagsAndCreditLoss:
+    "Trace {trace}. If successful, the Runner takes {tags} {tagNoun} and loses {amount} {credits}.",
+  choicePrintedOverloadCost:
+    "Cost: put 1 overload counter on this ICE (no active subroutines afterward).",
   choicePrintedEndRun: "End the run",
   choicePromptPrintedSubroutineMode:
-    "Choose one mode for the unbroken subroutine",
+    "Subroutine {number} · Choose a mode",
   choicePromptPrintedSubroutinePayment: "Pay the selected fee or end the run",
   choiceContinueTrace: "Keep the source; continue the trace normally",
   choiceFailTraceWithCard: "{card}: trash to end the trace unsuccessfully",
@@ -408,6 +414,8 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   nounActionOther: "actions",
   nounCardOne: "card",
   nounCardOther: "cards",
+  nounTagOne: "tag",
+  nounTagOther: "tags",
 } as const;
 
 export type ActionPresentationMessageKey =
@@ -715,10 +723,17 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
   choicePrintedNormalMode: "Grundmodus",
-  choicePrintedMaintenanceMode: "Überlastung — Quelle überlasten",
+  choicePrintedMaintenanceMode: "Überlastungsmodus",
+  choicePrintedRunnerLosesCredits: "Der Runner verliert {amount} {credits}.",
+  choicePrintedEndRunUnlessRunnerPays:
+    "Beende den Run, es sei denn, der Runner zahlt {amount} {credits}.",
+  choicePrintedTraceTagsAndCreditLoss:
+    "Trace {trace}. Bei Erfolg erhält der Runner {tags} {tagNoun} und verliert {amount} {credits}.",
+  choicePrintedOverloadCost:
+    "Kosten: 1 Überlastungsmarker auf dieses ICE (danach keine aktiven Subroutinen).",
   choicePrintedEndRun: "Run beenden",
   choicePromptPrintedSubroutineMode:
-    "Einen Modus der ungebrochenen Subroutine wählen",
+    "Subroutine {number} · Modus wählen",
   choicePromptPrintedSubroutinePayment:
     "Gewählte Kosten zahlen oder den Run beenden",
   choiceContinueTrace: "Quelle behalten; Trace regulär fortsetzen",
@@ -826,6 +841,8 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   nounActionOther: "Aktionen",
   nounCardOne: "Karte",
   nounCardOther: "Karten",
+  nounTagOne: "Tag",
+  nounTagOther: "Tags",
 };
 
 const FR_ACTION_PRESENTATION_MESSAGES: Record<
@@ -1135,11 +1152,17 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
     "Utiliser une carte de lien de base pour la traque ?",
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
   choicePrintedNormalMode: "Mode normal",
-  choicePrintedMaintenanceMode:
-    "Surcharge — surcharger la source",
+  choicePrintedMaintenanceMode: "Mode Surcharge",
+  choicePrintedRunnerLosesCredits: "Le Runner perd {amount} {credits}.",
+  choicePrintedEndRunUnlessRunnerPays:
+    "Terminez le piratage à moins que le Runner ne paie {amount} {credits}.",
+  choicePrintedTraceTagsAndCreditLoss:
+    "Traque {trace}. En cas de réussite, le Runner reçoit {tags} {tagNoun} et perd {amount} {credits}.",
+  choicePrintedOverloadCost:
+    "Coût : placez 1 pion Surcharge sur cet ICE (plus aucune routine active).",
   choicePrintedEndRun: "Terminer le piratage",
   choicePromptPrintedSubroutineMode:
-    "Choisir un mode de la sous-routine non neutralisée",
+    "Sous-routine {number} · Choisir un mode",
   choicePromptPrintedSubroutinePayment:
     "Payer le coût choisi ou terminer le piratage",
   choiceContinueTrace: "Conserver la source ; poursuivre la traque normalement",
@@ -1255,6 +1278,8 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   nounActionOther: "actions",
   nounCardOne: "carte",
   nounCardOther: "cartes",
+  nounTagOne: "tag",
+  nounTagOther: "tags",
 };
 
 export const ACTION_PRESENTATION_SCOPE = {
@@ -1269,6 +1294,7 @@ export const ACTION_PRESENTATION_SCOPE = {
     "counterDisplayTooltipText",
     "serverStatusTooltip",
     "iceModifierBadgesForServer",
+    "printedSubroutineModeOptionPresentation",
   ],
   adjacentPresentation: [
     "actionContextTitle",
@@ -1315,7 +1341,7 @@ export function actionPresentationText(
 
 export function actionPresentationNoun(
   locale: unknown,
-  noun: "credit" | "action" | "card",
+  noun: "credit" | "action" | "card" | "tag",
   count: number,
 ): string {
   const suffix = count === 1 ? "One" : "Other";
@@ -1325,6 +1351,8 @@ export function actionPresentationNoun(
     | "nounActionOne"
     | "nounActionOther"
     | "nounCardOne"
-    | "nounCardOther";
+    | "nounCardOther"
+    | "nounTagOne"
+    | "nounTagOther";
   return actionPresentationText(locale, key);
 }

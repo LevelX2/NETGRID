@@ -399,10 +399,14 @@ Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Karte
 die Balance- und Regelprüfung des gemeinsamen Vertrags (`balance-reviewer`
 oder `rules-editor`, `review`, genau das Ziel `set-rules`) erhalten ein
 begrenztes Fenster von 45 Minuten.
-Grunddesignperspektiven und ihre Zusammenführung erhalten bis acht gebundene
-Karten 15 Minuten, bis 16 Karten 30 Minuten und darüber höchstens 45 Minuten.
-Das berücksichtigt den tatsächlichen Auswahlumfang, ohne zusätzliche Aufgaben
-oder Freigabestufen einzuführen. Alle anderen Einzelaufträge behalten 15 Minuten, auch normale
+Grunddesignperspektiven und ihre Zusammenführung verwenden einen gemeinsamen
+Kapazitätsplan aus `basic-design-capacity.ts`: höchstens vier Karten je
+Abgabeportion und 15 Minuten Laufzeitreserve je angefangener Portion,
+mindestens 45 Minuten je Aufgabe. 16 Karten erhalten damit 60 Minuten,
+32 Karten acht Portionen und 120 Minuten; größere Aufträge skalieren mit
+ihrer tatsächlich gebundenen Kartenzahl statt an derselben festen Obergrenze
+zu scheitern. Der Controller und der Quellenserver lesen denselben Plan.
+Der begrenzte Watchdog bleibt bestehen. Alle anderen Einzelaufträge behalten 15 Minuten, auch normale
 Karten-Balance- und Regelprüfungen sowie die Sprachprüfung des Vertrags.
 Die Rollenprofile und deren bereits angenommene Fachleistungen bleiben dabei unverändert.
 Das Fenster umfasst auch technische Wiedereinreichungen desselben
@@ -440,6 +444,49 @@ erhalten dadurch keine Autoren- oder Übernahmebefugnis. Weder eine größere
 Provider-Ausgabegrenze noch ihre genaue Höhe ist über die gebundene
 SDK-Schnittstelle belegt. Ein abgebrochenes JSON bleibt Fehlerevidence und
 wird nicht zum WorkerResult ergänzt.
+
+Grunddesignperspektiven und ihre Zusammenführung geben ihre vollständigen
+Kartenskizzen deshalb schrittweise über `save_design_cards` ab. Dessen
+Werkzeugschema begrenzt bereits die Generierung auf höchstens vier Karten
+je Aufruf. `design_output_status` liefert den gemeinsamen Kapazitätsplan
+und mit `nextTargetIds` das nächste konkrete Paket; ausführliche Skizzen
+können einzeln abgegeben werden. Der lokale
+Quellenserver speichert diese Vorschläge unter `sdk-output-parts/` neben der
+Studio-Datenbank. `design_output_status` zeigt vorhandene und fehlende Ziele
+und liest auf Wunsch einzelne gespeicherte Skizzen. Eine Teilabgabe ist noch
+kein angenommener Entwurf. Die kurze Schlussantwort bindet den Hash aller
+Teilabgaben; der Adapter setzt daraus den vollständigen Vorschlag zusammen
+und führt die vorhandenen Inhalts- und Umfangsprüfungen aus. Exakte
+Abschlussquittung und Kartenteile bleiben im gespeicherten Worker-Output
+als `basicDeliveryEvidence` erhalten. Es gibt keine Kürzung von Karten oder
+Kriterien und keine zusätzliche Freigabe- oder Abnahmerunde. Der vollständig
+zusammengesetzte Grundentwurf darf bis zu 512.000 Zeichen statt bisher
+128.000 Zeichen umfassen. Diese Speicher- und Validierungsgrenze erhöht
+keine Provider-Ausgabegrenze: Die native Schlussantwort bleibt eine kurze
+Quittung, unabhängig von der Größe des Gesamtentwurfs.
+
+Ein ausdrücklich beauftragtes `retry` eines fehlgeschlagenen Grunddesigners
+oder seiner Zusammenführung setzt bei gleicher Rolle und festen Kartenzielen
+die vorhandene SDK-Sitzung fort. Der neue Versuch erhält seinen eigenen
+aktuellen Input. Geänderte Fachquellen werden ausdrücklich als aktuelle
+Arbeitsgrundlage zugeführt; eigene ältere Ideen sind über
+`design_output_status.previousDrafts` und `previousCards` lesbar und müssen
+dagegen geprüft und neu gespeichert werden. Sie zählen niemals automatisch
+als aktuelle Teilabgabe. Ein Rollenwechsel oder ausdrücklich neuer
+Autorenversuch verwendet weiterhin eine neue Sitzung. Bei einem älteren
+Projekt-Ausarbeitungsstand gilt ein Nachweis bytegleicher Quellen hierfür
+ausschließlich im Grunddesign; andere Projektprüfungen werden dadurch nicht
+neu gültig. Teilabgaben binden sämtliche tatsächlichen Eingabeinhalte und
+überleben einen neuen Versuch oder Runtimewechsel. Geänderte Fachquellen,
+Direktiven oder Rollen führen zu getrennten Teilabgaben. Frühere
+Originalinputs und SDK-Sitzungen werden nicht überschrieben.
+
+Auftragszeilen lösen neue Grunddesignziele bereits über ihren gebundenen
+Ideentitel auf, auch bevor eine erste Skizze vorliegt. Mehr als drei Ziele
+erscheinen kompakt als Kartenzahl; die vollständigen Namen stehen unter
+„Karten im Auftrag“ im Auftragsdetail. Ein tatsächlich fehlender Bezug nennt
+dort seine Kennung, statt dieselbe unspezifische Meldung für jedes Ziel in
+die Übersicht zu schreiben.
 
 `node src/cli.ts models` fragt den Katalog ausschließlich lesend ab.
 `node src/cli.ts inspect-execution` zeigt die aufgelösten Rollenwerte.

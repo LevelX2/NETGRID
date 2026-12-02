@@ -19,7 +19,7 @@ import { cardPreviewFixture } from "./card-preview-fixture.ts";
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
 
-async function fixture(t: TestContext) {
+async function fixture(t: TestContext, basicDesign = false) {
   const directory = mkdtempSync(
     path.join(os.tmpdir(), "netgrid-studio-connection-"),
   );
@@ -67,6 +67,9 @@ async function fixture(t: TestContext) {
       executable: true,
     },
   ];
+  if (basicDesign)
+    for (const id of ["designer-experience", "designer-world", "coordinator"])
+      roles.push({ ...roles[0]!, id, name: id, revision: hash(id) });
   const adapter: AgentAdapter = {
     async execute() {
       throw new Error("Dieser Browsertest darf keine Agenten ausführen.");
@@ -99,24 +102,51 @@ async function fixture(t: TestContext) {
       expectedRevision: store.snapshot().revision,
     });
   const start = async (initialize = false) => {
-    store = new StudioStore(database, source, roles);
+    store = new StudioStore(
+      database,
+      source,
+      roles,
+      basicDesign
+        ? {
+            designDefaults: {
+              body: "Nur Grunddesign",
+              hash: hash("defaults"),
+              sourcePath: "defaults.md",
+            },
+          }
+        : {},
+    );
     if (initialize) {
-      command("create_run", {
-        name: "Browserfixture",
-        limits: {
-          concurrency: 3,
-          maxTasks: 12,
-          maxMinutes: 10,
-          tokenBudget: null,
-        },
-      });
-      for (let i = 0; i < 3; i++)
-        command("enqueue", {
-          roleId: "designer-systems",
-          cardId: null,
-          objective: `Nur Testzustand ${i}.`,
-          dependsOn: [],
+      if (basicDesign) {
+        command("start_basic_design", {
+          newSet: {
+            title: "Neue Ideen",
+            brief: "32 reine Vorschläge",
+            seeds: Array.from(
+              { length: 32 },
+              (_, i) => `Neue Kartenidee ${i + 1}`,
+            ),
+          },
+          directives: "Nur Grunddesign",
         });
+      } else {
+        command("create_run", {
+          name: "Browserfixture",
+          limits: {
+            concurrency: 3,
+            maxTasks: 12,
+            maxMinutes: 10,
+            tokenBudget: null,
+          },
+        });
+        for (let i = 0; i < 3; i++)
+          command("enqueue", {
+            roleId: "designer-systems",
+            cardId: null,
+            objective: `Nur Testzustand ${i}.`,
+            dependsOn: [],
+          });
+      }
     }
     const controller = new StudioController(store, adapter, repository);
     server = createStudioServer(
@@ -233,6 +263,21 @@ async function fixture(t: TestContext) {
     command,
     stats: () => ({ commandRequests, sessionRequests, streamRequests }),
     runStatus: () => store.snapshot().run!.status,
+    basicTargetTitles: () =>
+      store.basicDesign()!.scope.targets.map((target) => target.title),
+    failBasicDesign: () => {
+      for (let i = 0; i < 3; i++) {
+        const selected = store.claim({ fixture: "basic-ui" });
+        assert.ok(selected);
+        store.fail(
+          selected.task.id,
+          selected.task.attemptToken!,
+          new Error("Incomplete response returned, reason: max_output_tokens"),
+        );
+      }
+      command("pause");
+      server!.changed();
+    },
     persistedCommands: () =>
       Number(
         store.db.prepare("SELECT count(*) AS count FROM commands").get()!.count,
@@ -266,6 +311,43 @@ async function fixture(t: TestContext) {
     },
   };
 }
+
+test(
+  "Firefox zeigt neue Grunddesignziele ohne Fehlerspam und 32 Karten als kompakten Auftrag",
+  { timeout: 45000 },
+  async (t) => {
+    const f = await fixture(t, true);
+    f.failBasicDesign();
+    await f.page.setViewportSize({ width: 1280, height: 1000 });
+    await f.page.goto(`${f.url}/#overview`);
+    await expect(
+      f.page.getByText("Konkrete Blockaden und Rückgaben", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      f.page.getByText("32 Karten", { exact: true }).first(),
+    ).toBeVisible();
+    await expect(
+      f.page.getByText("Kartenbezug nicht auflösbar", { exact: false }),
+    ).toHaveCount(0);
+    await f.page
+      .getByRole("button")
+      .filter({ hasText: "Testdesigner" })
+      .first()
+      .click();
+    const dialog = f.page.getByRole("dialog");
+    await dialog.getByText("Karten im Auftrag", { exact: true }).click();
+    await expect(
+      dialog.getByText(f.basicTargetTitles()[0]!, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByText(f.basicTargetTitles()[31]!, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      dialog.getByText("Kartenbezug fehlt:", { exact: false }),
+    ).toHaveCount(0);
+    assert.deepEqual(f.pageErrors, []);
+  },
+);
 
 test("Firefox zeigt gemeinsame Setregeln vollständig in getrennten Sprachansichten", async (t) => {
   const f = await fixture(t);

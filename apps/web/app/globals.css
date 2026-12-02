@@ -15985,6 +15985,26 @@ select,
   gap: 6px;
 }
 
+.subroutineModeChoice {
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, #f6b947 45%, var(--line));
+  border-radius: 6px;
+  background: color-mix(in srgb, #f6b947 4%, var(--section-bg));
+}
+
+.subroutineModeChoice .overloadModeButton {
+  border-color: color-mix(in srgb, #f6b947 60%, var(--line));
+}
+
+.subroutineModeChoice .overloadModeButton:hover,
+.subroutineModeChoice .overloadModeButton:focus-visible {
+  border-color: color-mix(in srgb, #f6b947 85%, var(--line));
+}
+
+.subroutineModeChoice .actionButton[data-tooltip]::after {
+  max-width: min(340px, calc(100vw - 64px));
+}
+
 .runActionDivider {
   display: flex;
   align-items: center;

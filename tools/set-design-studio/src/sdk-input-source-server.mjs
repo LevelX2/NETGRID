@@ -1,16 +1,23 @@
 import readline from "node:readline";
 import { BoundInputReader, INPUT_SOURCE_TOOLS } from "./sdk-input-source.ts";
+import {
+  BasicDesignOutput,
+  BASIC_OUTPUT_TOOLS,
+} from "./basic-design-output.ts";
+import { BASIC_DESIGN_CARDS_PER_PART } from "./basic-design-capacity.ts";
 
-const [sourceFile, fileSHA256, taskId, inputHash] = process.argv.slice(2);
-let reader;
+const [sourceFile, fileSHA256, taskId, inputHash, mode] = process.argv.slice(2);
+let reader, output;
 try {
-  reader = new BoundInputReader({
+  const binding = {
     schemaVersion: "netgrid.sdk-input-source.v1",
     sourceFile,
     fileSHA256,
     taskId,
     inputHash,
-  });
+  };
+  reader = new BoundInputReader(binding);
+  if (mode === "basic-output") output = new BasicDesignOutput(binding);
 } catch (error) {
   process.stderr.write(
     JSON.stringify({
@@ -45,6 +52,48 @@ const tools = INPUT_SOURCE_TOOLS.map((name) => ({
     openWorldHint: false,
   },
 }));
+if (output)
+  tools.push(
+    {
+      name: "save_design_cards",
+      description: `Speichert höchstens ${BASIC_DESIGN_CARDS_PER_PART} vollständige Grunddesignskizzen dieses Auftrags als dauerhafte Teilabgabe. Bestehende Ziele werden gezielt ersetzt. Noch keine Inhaltsannahme oder Freigabe. Liefert den neuen Hash und das nächste Kartenpaket.`,
+      inputSchema: {
+        type: "object",
+        properties: {
+          cards: {
+            type: "array",
+            minItems: 1,
+            maxItems: BASIC_DESIGN_CARDS_PER_PART,
+            items: { type: "object", additionalProperties: true },
+          },
+        },
+        required: ["cards"],
+        additionalProperties: false,
+      },
+      annotations: {
+        readOnlyHint: false,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+    {
+      name: "design_output_status",
+      description:
+        "Zeigt gespeicherte Grunddesignskizzen, fehlende Ziele, das nächste konkrete Kartenpaket, den Kapazitätsplan und den aktuellen partsHash für die Abschlussquittung. Mit targetIds werden die gewünschten vorhandenen Skizzen vollständig gelesen.",
+      inputSchema: {
+        type: "object",
+        properties: { targetIds: { type: "array", items: { type: "string" } } },
+        additionalProperties: false,
+      },
+      annotations: {
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+        openWorldHint: false,
+      },
+    },
+  );
 let initialized = false,
   ready = false;
 function handle(request) {
@@ -98,12 +147,21 @@ function handle(request) {
     try {
       const args = request.params?.arguments ?? {};
       const name = request.params?.name;
-      if (!INPUT_SOURCE_TOOLS.includes(name))
+      if (
+        !INPUT_SOURCE_TOOLS.includes(name) &&
+        !(output && BASIC_OUTPUT_TOOLS.includes(name))
+      )
         throw Object.assign(Error("Unbekanntes Quellenwerkzeug."), {
           code: "SDK_INPUT_SOURCE_TOOL",
         });
       const value =
-        name === "describe_input" ? reader.describe(args) : reader.read(args);
+        name === "save_design_cards"
+          ? output.save(args)
+          : name === "design_output_status"
+            ? output.status(args)
+            : name === "describe_input"
+              ? reader.describe(args)
+              : reader.read(args);
       return {
         jsonrpc: "2.0",
         id,
@@ -121,7 +179,9 @@ function handle(request) {
               text: JSON.stringify({
                 code: error.code ?? "SDK_INPUT_SOURCE_FAILED",
                 message:
-                  "Der verlangte gebundene Quellenabschnitt ist nicht verfügbar oder die Abfrage ist ungültig. Keine Ersatzquelle.",
+                  output && BASIC_OUTPUT_TOOLS.includes(request.params?.name)
+                    ? error.message
+                    : "Der verlangte gebundene Quellenabschnitt ist nicht verfügbar oder die Abfrage ist ungültig. Keine Ersatzquelle.",
               }),
             },
           ],

@@ -107,11 +107,15 @@ export const cardSpec = {
     }
   }
   const stores: StudioStore[] = [];
-  const open = (runtimeRevision = "basic-test") => {
+  const open = (
+    runtimeRevision = "basic-test",
+    roleSet = roles,
+    boundSource = source,
+  ) => {
     const store = new StudioStore(
       path.join(directory, "studio.sqlite"),
-      source,
-      roles,
+      boundSource,
+      roleSet,
       {
         runtimeRevision,
         ...(production
@@ -1527,6 +1531,95 @@ test("Neustart bewahrt abgeschlossene Entwürfe und pausiert aktive Basisarbeit 
   drain(reopened);
   assert.equal(reopened.basicDesign()!.status, "awaiting_approval");
 });
+
+for (const change of ["runtime", "source", "role"] as const)
+  test(`Fehlgeschlagenes Grunddesign führt eigene Vorarbeit mit aktuellen Quellen fort, Rollenwechsel bleibt getrennt: ${change}`, (t) => {
+    const f = fixture(t);
+    const existing = existingProject(f.store, 2, 2);
+    // The basic order uses its current bound brief, independently of an older
+    // project's historical elaboration binding, as in an additional-card order.
+    const project = structuredClone(
+      f.store.projects.getProject(existing.projectId),
+    );
+    project.binding.sourceRevision = hash("older-project-binding");
+    f.store.db
+      .prepare("UPDATE set_projects SET value=? WHERE id=?")
+      .run(JSON.stringify(project), project.id);
+    command(f.store, "start_basic_design", {
+      setId: project.id,
+      selection: { kind: "all" },
+      directives: "Nur Vorschläge",
+    });
+    const first = claim(f.store);
+    const sdkSession = randomUUID();
+    f.store.updateWorker(
+      first.task.id,
+      first.task.attemptToken!,
+      "session",
+      sdkSession,
+    );
+    f.store.fail(
+      first.task.id,
+      first.task.attemptToken!,
+      new Error("max_output_tokens"),
+    );
+    const original = f.store.db
+      .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+      .get(first.task.id)!;
+    f.store.close();
+    const roleSet = structuredClone(roles);
+    const nextSource = structuredClone(f.store.bundle);
+    if (change === "source") {
+      nextSource.authoringSources[0]!.body += " Geänderte Fachregeln.";
+      nextSource.authoringSources[0]!.hash = hash(
+        nextSource.authoringSources[0]!.body,
+      );
+    }
+    if (change === "role")
+      roleSet.find((role) => role.id === first.task.roleId)!.revision =
+        hash("changed-role");
+    const resumed = f.open("runtime-v2", roleSet, nextSource);
+    command(resumed, "retry", { taskId: first.task.id });
+    const retried = resumed
+      .snapshot()
+      .tasks.find((task) => task.id === first.task.id)!;
+    assert.equal(retried.sessionId, change !== "role" ? sdkSession : null);
+    if (change === "runtime") {
+      assert.equal(
+        resumed.runtimeSourceRevisionsEquivalent(
+          first.task.sourceRevision,
+          retried.sourceRevision,
+        ),
+        false,
+      );
+      assert.equal(
+        resumed.runtimeSourceRevisionsEquivalent(
+          first.task.sourceRevision,
+          retried.sourceRevision,
+          true,
+        ),
+        true,
+      );
+    }
+    command(resumed, "start");
+    const next = claim(resumed);
+    assert.equal(next.task.id, first.task.id);
+    assert.equal(next.task.attempt, 2);
+    assert.equal(next.task.sessionId, change !== "role" ? sdkSession : null);
+    assert.equal(
+      next.input.sourceContexts.find(
+        (source) =>
+          source.sourcePath === nextSource.authoringSources[0]!.sourcePath,
+      )!.body,
+      nextSource.authoringSources[0]!.body,
+    );
+    assert.deepEqual(
+      resumed.db
+        .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")
+        .get(first.task.id),
+      original,
+    );
+  });
 
 test("Grobe Ganzsetentwürfe verwenden in SDK-Schema und Validator dieselbe größere Phasengrenze", (t) => {
   const { store } = fixture(t);
