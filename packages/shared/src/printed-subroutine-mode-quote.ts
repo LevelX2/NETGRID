@@ -21,7 +21,11 @@ export type VisiblePrintedSubroutineModeOutcomeQuote = {
   trace?: {
     profile: TraceRulesProfile;
     corpBaseStrength: number;
+    /** General money after the mode's costs and completed automatic income. */
+    regularCreditBalance?: number;
     regularCreditBidLimit?: number;
+    /** Automatic mode income is not numeric until its real replacement choice resolves. */
+    fundingUnknownReason?: "credit_gain_replacement_choice_required";
     responseKnown: boolean;
     responseUnknownReason?:
       | "hidden_runner_support"

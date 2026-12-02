@@ -37,6 +37,12 @@ nicht: `bid + min(cash - bid, loss)` ist monoton.
 ## Views, KI und Grenzen
 
 Actor-Views und KI-DTO enthalten eine gebundene öffentliche Optionsquote.
+Die Kostenprojektion löst automatische Wartungseinnahmen über den normalen
+Credit-Gain-Owner auf. Trace-Bestand und Gebotsgrenze gehören zum Zustand nach
+dieser Auflösung; dieselbe gewertete Quelle zahlt je Seitenzug nur einmal.
+Eine noch offene Credit-Replacement-Choice lässt diese Zahlen unbekannt.
+Verdeckte Runner-Unterstützung liefert weder einen numerischen Gebotsrahmen
+noch eine abgeleitete Erfolgsgarantie.
 Normale numerische Spielangebote entfernen diese internen Bindungsdaten und
 zeigen lokalisierte Modus- und Zahlungsbeschriftungen. Der serverseitige
 Fortsetzungsbeleg erscheint nicht in Views. Replay verwendet die normalen
@@ -44,9 +50,10 @@ ausgeführten Aktionen.
 
 `corp.defend_servers` wählt den Modus: Eine stärkere Gebühr verbraucht die
 Quelle, wenn sie einen sonst bezahlbaren Durchgang unmittelbar verhindert.
-Beim Trace ist der aggressive Fall zunächst auf öffentlich automatischen
-Tagdruck ohne installierte endgültige Trace-Verhinderung begrenzt. Sonst
-erhält die explizite konservative Politik die betriebsfähige Quelle; das ist
+Beim Trace verwendet Defense nur einen öffentlich belegten Erfolgsbetrag
+ohne installierte endgültige Trace-Verhinderung und erhält konkurrierende
+Reserven aus dem projizierten Bestand. Unbekannter Erfolg oder unbekannte
+Finanzierung erhält die betriebsfähige Quelle; das ist
 kein Optimalitätsnachweis für unsichere Gebote oder spätere Tagverwertung.
 
 Der bestehende Runner-Run-Owner bezahlt die gebundene Gebühr nur, wenn sein

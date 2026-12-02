@@ -1727,7 +1727,14 @@ sonst reserviert das Modell nur die wiederholbare Grundgebühr. Zusätzliche
 Überlastungs- oder Tracewirkung wird nicht als sicherer dauerhafter Steuerwert
 verkauft. Unmodellierte gemischte Subroutinen bleiben unbekannt.
 
-Die aktuelle Engine-Choice quotiert den Zustand nach den Moduskosten, den
+Die aktuelle Engine-Choice quotiert den Zustand nach den Moduskosten samt
+automatischen Wartungseinnahmen über denselben Credit-Gain-Owner wie die
+Ausführung. Mehrere gewertete Quellen, ihre Grenze je Seitenzug und normale
+Credit-Replacements bleiben dadurch regelgeführt. Eine noch offene
+Ersatzauswahl liefert `fundingUnknownReason` statt eines erfundenen Budgets.
+Die Quote nennt den allgemeinen Creditbestand und getrennt davon das je
+Traceprofil begrenzte Gebot; Reserven und bedingte Tagverwertung lesen den
+Bestand nach den Moduskosten und Einnahmen. Sie quotiert außerdem den
 modifizierten normalen Wartungspreis und das verbleibende öffentliche aktive
 ICE. Eine getrennte Tracequote nennt das Regelprofil und einen gegebenenfalls
 belegten minimalen Erfolgsbetrag aus normalen Credits. Verdeckte installierte

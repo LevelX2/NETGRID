@@ -90,7 +90,8 @@ export function encounter(
     breaker?: 230 | 266 | 629 | 630;
     innerIce?: 450 | 457 | 658;
     innerRezzed?: boolean;
-    scoredMaintenanceReward?: boolean;
+    scoredMaintenanceRewards?: 0 | 1 | 2;
+    investmentFirm?: boolean;
     tracePool?: boolean;
     support?: 373 | 223 | 210;
     traceRulesProfile?: GameState["traceRulesProfile"];
@@ -102,12 +103,17 @@ export function encounter(
       ...DEMO_DECKS.demo_corp_001,
       cards: [
         ...DEMO_DECKS.demo_corp_001.cards.filter(
-          (card) => card.id !== options.innerIce,
+          (card) =>
+            card.id !== options.innerIce &&
+            (!options.investmentFirm || card.id !== 541),
         ),
         ...(options.innerIce && options.innerIce !== 658
           ? [{ id: options.innerIce, quantity: 1 }]
           : []),
-        ...(options.scoredMaintenanceReward ? [{ id: 638, quantity: 1 }] : []),
+        ...(options.scoredMaintenanceRewards
+          ? [{ id: 638, quantity: options.scoredMaintenanceRewards }]
+          : []),
+        ...(options.investmentFirm ? [{ id: 541, quantity: 1 }] : []),
         ...(options.tracePool ? [{ id: 542, quantity: 1 }] : []),
         { id: 658, quantity: 2 },
         { id: 659, quantity: 2 },
@@ -137,6 +143,23 @@ export function encounter(
   });
   state = apply(state, offer(state, "corp", "mandatory_draw"));
   state.corp.credits = 20;
+  if (options.investmentFirm) {
+    const firm = moveCorpCardToHq(state, 541);
+    state = apply(
+      state,
+      offer(
+        state,
+        "corp",
+        "install_card",
+        (action) =>
+          action.source === firm && action.payload?.serverId === "new_remote",
+      ),
+    );
+    state = apply(
+      state,
+      offer(state, "corp", "rez_card", (action) => action.source === firm),
+    );
+  }
   let tracePool: string | undefined;
   if (options.tracePool) {
     tracePool = moveCorpCardToHq(state, 542);
@@ -162,7 +185,8 @@ export function encounter(
     state.cardInstances[inner]!.faceup = options.innerRezzed !== false;
   }
   const source = putCorpIceCopyOnServer(state, "rd", id);
-  if (options.scoredMaintenanceReward) scoreCorpAgendaForTest(state, 638);
+  for (let count = 0; count < (options.scoredMaintenanceRewards ?? 0); count++)
+    scoreCorpAgendaForTest(state, 638);
   state = toRunnerTurnFromCorpMain(state);
   state.runner.credits = 30;
   const installed: Record<string, string> = {};

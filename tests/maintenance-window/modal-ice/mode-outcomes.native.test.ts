@@ -156,14 +156,25 @@ it("Liquiditätsfreigabe's overload reward preserves the priced trace continuati
   const f = encounter(658, 6, {
     innerIce: 457,
     breaker: 630,
-    scoredMaintenanceReward: true,
+    scoredMaintenanceRewards: 1,
   });
+  // The actual reward funds the three-credit trace; pre-mode cash alone cannot.
+  f.state.corp.credits = 1;
   let state = openModes(f.state);
   const choice = mode(state),
     credits = state.corp.credits;
   expect(choice.decision.selectedChoices?.selectedOptionIds).toEqual([
     "maintenance",
   ]);
+  expect(
+    choice.input.playerView.pendingChoice!.options.find(
+      (option) => option.id === "maintenance",
+    )!.subroutineModeQuote!.outcomeQuote!.trace,
+  ).toMatchObject({
+    regularCreditBalance: 3,
+    regularCreditBidLimit: 3,
+    guaranteedSuccessBid: 3,
+  });
   state = apply(state, choice.action, choice.decision.selectedChoices);
   expect(state.corp.credits).toBe(credits + 2);
   const trace = mode(state);
@@ -260,6 +271,7 @@ it("hidden installed support has no numeric trace bound and cannot change the pu
   });
   expect(a.outcomeQuote!.trace).not.toHaveProperty("runnerMaximumStrength");
   expect(a.outcomeQuote!.trace).not.toHaveProperty("regularCreditBidLimit");
+  expect(a.outcomeQuote!.trace).not.toHaveProperty("regularCreditBalance");
   expect(a.outcomeQuote!.trace).not.toHaveProperty("guaranteedSuccessBid");
 });
 
