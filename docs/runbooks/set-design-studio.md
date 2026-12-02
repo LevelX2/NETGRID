@@ -441,6 +441,29 @@ Provider-Ausgabegrenze noch ihre genaue Höhe ist über die gebundene
 SDK-Schnittstelle belegt. Ein abgebrochenes JSON bleibt Fehlerevidence und
 wird nicht zum WorkerResult ergänzt.
 
+Grunddesignperspektiven und ihre Zusammenführung geben ihre vollständigen
+Kartenskizzen deshalb schrittweise über `save_design_cards` ab. Der lokale
+Quellenserver speichert diese Vorschläge unter `sdk-output-parts/` neben der
+Studio-Datenbank. `design_output_status` zeigt vorhandene und fehlende Ziele
+und liest auf Wunsch einzelne gespeicherte Skizzen. Eine Teilabgabe ist noch
+kein angenommener Entwurf. Die kurze Schlussantwort bindet den Hash aller
+Teilabgaben; der Adapter setzt daraus den vollständigen Vorschlag zusammen
+und führt die vorhandenen Inhalts- und Umfangsprüfungen aus. Exakte
+Abschlussquittung und Kartenteile bleiben im gespeicherten Worker-Output
+als `basicDeliveryEvidence` erhalten. Es gibt keine Kürzung von Karten oder
+Kriterien und keine zusätzliche Freigabe- oder Abnahmerunde.
+
+Ein ausdrücklich beauftragtes `retry` eines fehlgeschlagenen Grunddesigners
+oder seiner Zusammenführung setzt die vorhandene SDK-Sitzung fort, wenn
+Fachquellen, Rolle und Kartenziele unverändert sind. Eine reine Änderung der
+Studio-Ausführung erzwingt dafür keinen Neuanfang. Bei einem älteren
+Projekt-Ausarbeitungsstand gilt ein Nachweis bytegleicher Quellen hierfür
+ausschließlich im Grunddesign; andere Projektprüfungen werden dadurch nicht
+neu gültig. Teilabgaben binden sämtliche tatsächlichen Eingabeinhalte und
+überleben einen neuen Versuch oder Runtimewechsel. Geänderte Fachquellen,
+Direktiven oder Rollen führen zu getrennten Teilabgaben. Frühere
+Originalinputs und SDK-Sitzungen werden nicht überschrieben.
+
 `node src/cli.ts models` fragt den Katalog ausschließlich lesend ab.
 `node src/cli.ts inspect-execution` zeigt die aufgelösten Rollenwerte.
 Fehlende Profilwerte stammen nur aus ausdrücklich gesetzten Codex-Defaults;
