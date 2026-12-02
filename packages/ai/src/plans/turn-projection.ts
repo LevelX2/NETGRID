@@ -32,6 +32,7 @@ import { validatePostPassIceMoveQuote } from "../actions/post-pass-ice-move-quot
 import { currentRunnerPrepaidRunQuote } from "../actions/runner-prepaid-run-facts";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
+import { projectRunnerEncounterCashCost } from "../actions/runner-encounter-cost-projection";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
 import type {
   PlanningRulesContext,
@@ -250,10 +251,23 @@ export function boundCurrentStepProjection(
     return undefined;
 
   const quoted = costProfileForAction(action);
+  const expectedCost = projectRunnerEncounterCashCost(input, {
+    ...candidate,
+    costProfile: quoted,
+  }).costProfile;
+  const expectedCreditCost = expectedCost.creditCost;
+  const currentEncounterPayment =
+    input.side === "runner" &&
+    input.playerView.timingPoint === "run.encounter_ice" &&
+    input.playerView.run?.phase === "encounter_ice" &&
+    (action.type === "pump_breaker" || action.type === "break_subroutine");
   if (
     !isNonNegativeInteger(quoted.creditCost) ||
+    !isNonNegativeInteger(expectedCreditCost) ||
     !isNonNegativeInteger(quoted.clickCost) ||
-    cost.creditCost !== quoted.creditCost ||
+    cost.creditCost !== expectedCreditCost ||
+    (currentEncounterPayment &&
+      cost.hostedCreditCost !== expectedCost.hostedCreditCost) ||
     cost.clickCost !== quoted.clickCost ||
     cost.agendaPointCost !== quoted.agendaPointCost ||
     cost.additionalCosts.length !== quoted.additionalCosts.length ||
@@ -374,7 +388,7 @@ export function boundCurrentStepProjection(
     const fact = currentMaintenanceBreakFacts(input, action);
     if (fact)
       return {
-        liquidCreditCost: quoted.creditCost,
+        liquidCreditCost: expectedCreditCost,
         boundaryKind: "engine_continuation",
       };
     return undefined;
