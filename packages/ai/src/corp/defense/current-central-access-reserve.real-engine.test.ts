@@ -12,6 +12,7 @@ import type {
   Side,
 } from "@netgrid/shared";
 import catalog from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
+import scoreDrawFixture from "../../evaluation/decision-checkpoints/fixtures/meta-ten-repairs/506-g39-d306.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -34,10 +35,17 @@ function standardDeck(id: string, side: Side): DeckDefinition {
 }
 
 const runnerDeck = standardDeck("standard_runner_adb10896", "runner");
-const corpDeck = standardDeck(
-  "standard_classic_corp_superserum_control_grid_2026_07_01",
-  "corp",
-);
+// Freeze the authored deck population: this control requires two Data Walls,
+// an installed node and the original agenda exposure, independent of deck edits.
+const corpDeck: DeckDefinition = {
+  id: "current-central-access-control",
+  name: "Current central access control",
+  side: "corp",
+  identity: scoreDrawFixture.input.ownDeckSnapshot.identityCardId,
+  cards: scoreDrawFixture.input.ownDeckSnapshot.cards.map(
+    ({ cardId, quantity }) => ({ id: cardId, quantity }),
+  ),
+};
 
 function play(
   state: GameState,

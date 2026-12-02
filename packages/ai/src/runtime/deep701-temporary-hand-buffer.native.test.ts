@@ -4,6 +4,7 @@ import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
 import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../plans/resident-plan-portfolio-memory";
+import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
 import {
   evaluateRunnerRunTargets,
   quoteRunnerRunAfterHandBufferDraws,
@@ -33,7 +34,9 @@ function original() {
   expect(Object.keys(saved.validation)).toHaveLength(9);
   expect(Object.values(saved.validation).every(Boolean)).toBe(true);
   const raw = structuredClone(saved.input);
-  return { ...raw, ...buildAiDecisionInputDto(raw) };
+  const input = { ...raw, ...buildAiDecisionInputDto(raw) };
+  input.planningStateIdentity = buildPlanningStateIdentity(input);
+  return input;
 }
 function rd(input: AiDecisionInputWithDeckCapabilities) {
   return evaluateRunnerRunTargets({ input }).find(

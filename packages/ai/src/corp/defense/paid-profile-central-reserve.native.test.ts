@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, expect, it } from "vitest";
 import {
   applyAction,
+  CARD_DEFINITIONS_BY_ID,
   hashState,
   replayEvents,
   validateGameState,
@@ -16,6 +17,7 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
 import { readCorpCentralAgendaExposure } from "./corp-central-defense-facts-adapter";
 import { assessMaintenancePreparation } from "./maintenance-preparation";
+import { quoteAccessTrashCost } from "../../../../engine/src/ability-engine/trash-cost-modifiers";
 
 const fixture = JSON.parse(
   readFileSync(
@@ -58,12 +60,7 @@ function inspect(state: GameState) {
     cardSemanticProfilesByDefinitionId:
       buildActionCardSemanticProfilesByDefinitionId(),
   }).find((candidate) => candidate.actionId === action.actionId)!;
-  return {
-    input,
-    action,
-    assessment: assessMaintenancePreparation(input, candidate, [], allocation)!
-      .futureAssessment,
-  };
+  return { input, action, candidate };
 }
 
 function stateWith(credits: number, clicks: number): GameState {
@@ -73,10 +70,39 @@ function stateWith(credits: number, clicks: number): GameState {
   return state;
 }
 
-it("preserves the saved red fixture's other central funding claim through the complete maintenance assessment", () => {
+it("keeps Security Zone's static trash protection separate from Maintenance and the other central funding claim", () => {
   const state = stateWith(8, 3);
-  expect(hashState(state)).toBe("fnv1a:11e04049");
-  const { input, assessment } = inspect(state);
+  const before = hashState(state);
+  const { input, action, candidate } = inspect(state);
+  expect(action.costs).toEqual([{ credits: 3 }]);
+  expect(action.payload).not.toHaveProperty(
+    "corpMaintenancePreparationQuoteJson",
+  );
+  expect(
+    assessMaintenancePreparation(input, candidate, [], allocation),
+  ).toBeUndefined();
+  const targetId = "c3k5";
+  const target =
+    CARD_DEFINITIONS_BY_ID[state.cardInstances[targetId]!.definitionId]!;
+  const initialCost = quoteAccessTrashCost(
+    state,
+    targetId,
+    target,
+    target.trashCost!,
+  );
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: "corp",
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  expect(result.ok).toBe(true);
+  if (!result.ok) throw Error(result.error.message);
+  expect(result.state.cardInstances[action.source]!.maintenance).not.toBe(true);
+  expect(
+    quoteAccessTrashCost(result.state, targetId, target, target.trashCost!)
+      .totalCost,
+  ).toBe(initialCost.totalCost + 3);
   const other = input.playerView.servers
     .find((server) => server.id === "rd")!
     .ice.find((ice) => ice.instanceId === "c2q5")!;
@@ -99,52 +125,45 @@ it("preserves the saved red fixture's other central funding claim through the co
   expect(
     corpSpendConsumesKnownCentralRezReserve(input, allocation, 0, 3, paidScope),
   ).toBe(true);
-  expect(
-    assessment.profileAdmissions.find(
-      (profile) => profile.kind === "fixed_rez",
-    ),
-  ).toMatchObject({
-    rezIceInstanceId: "c2p1",
-    additionalRezCredits: 7,
-    status: "not_funded",
-    reason: "central_rez_reserve",
-  });
-  expect(hashState(state)).toBe("fnv1a:11e04049");
+  expect(hashState(state)).toBe(before);
 });
 
 it.each([
-  [7, 3, "not_funded", "credits"],
-  [8, 1, "funded", "exact_expenses_and_reserves_admitted"],
-  [8, 2, "not_funded", "central_rez_reserve"],
-  [8, 3, "not_funded", "central_rez_reserve"],
-  [17, 3, "lost_funded_route", "central_rez_reserve"],
-  [18, 3, "funded", "exact_expenses_and_reserves_admitted"],
-  [19, 3, "funded", "exact_expenses_and_reserves_admitted"],
+  [7, 3],
+  [8, 1],
+  [8, 2],
+  [8, 3],
+  [17, 3],
+  [18, 3],
+  [19, 3],
 ] as const)(
-  "keeps actual expense/reserve boundaries at Corp%s/clicks%s",
-  (credits, clicks, status, reason) => {
-    const { assessment, input, action } = inspect(stateWith(credits, clicks));
-    expect(action.costs).toEqual([{ credits: 1 }]);
+  "preserves the independently quoted R&D reserve at Corp%s/clicks%s",
+  (credits, clicks) => {
+    const { input } = inspect(stateWith(credits, clicks));
+    const quote = input.playerView.servers
+      .find((s) => s.id === "rd")!
+      .ice.find((ice) => ice.instanceId === "c2q5")!.effectiveRezCostQuote;
+    expect(quote).toMatchObject({ complete: true, finalCredits: 10 });
+    // Basic funding can add one credit per remaining click. Spending down to
+    // zero loses that known ten-credit rez exactly when it was fundable before.
     expect(
-      assessment.profileAdmissions.find(
-        (profile) => profile.kind === "fixed_rez",
+      corpSpendConsumesKnownCentralRezReserve(
+        input,
+        allocation,
+        0,
+        clicks,
+        paidScope,
       ),
-    ).toMatchObject({
-      additionalRezCredits: 7,
-      status,
-      reason,
-    });
-    if (credits === 8) {
-      expect(
-        corpSpendConsumesKnownCentralRezReserve(
-          input,
-          allocation,
-          0,
-          clicks,
-          paidScope,
-        ),
-      ).toBe(clicks >= 2);
-    }
+    ).toBe(credits + clicks >= 10);
+    expect(
+      corpSpendConsumesKnownCentralRezReserve(
+        input,
+        allocation,
+        credits,
+        clicks,
+        paidScope,
+      ),
+    ).toBe(false);
   },
 );
 
@@ -198,29 +217,12 @@ it("retains the distinct terminal-score funding exception at a genuine terminal 
   ).toBe(true);
 });
 
-it("preserves original245's separate7/7 and1/1 profiles and its exact unforced c9 owner route/replay", () => {
+it("retains an ordinary owner route and deterministic replay with the current static Security Zone", () => {
   const state = structuredClone(original.state) as GameState;
-  expect(hashState(state)).toBe("fnv1a:79d793dd");
-  const { input, assessment } = inspect(state);
-  expect(assessment.entryBudget).toMatchObject({
-    complete: true,
-    profiles: [
-      {
-        kind: "current",
-        frames: [
-          { maximumRemainingNormalCredits: 7 },
-          { maximumRemainingNormalCredits: 7 },
-        ],
-      },
-      {
-        kind: "fixed_rez",
-        frames: [
-          { maximumRemainingNormalCredits: 1 },
-          { maximumRemainingNormalCredits: 1 },
-        ],
-      },
-    ],
-  });
+  const { input, candidate } = inspect(state);
+  expect(
+    assessMaintenancePreparation(input, candidate, [], allocation),
+  ).toBeUndefined();
   const decision = chooseAiAction(input);
   expect(decision).toMatchObject({
     actionId: "c9",
