@@ -7,6 +7,8 @@ import { applyCardActionSourceBinding } from "./actions/action-source-binding";
 import { applyTagEffectSemantics } from "./actions/tag-effect-semantics";
 import { applyTargetContextProjection } from "./actions/action-target-context";
 import { applyConditionalDefenseFollowupQuote } from "./actions/conditional-defense-followup-quote";
+import { applyMaintenanceAccessFacts } from "./actions/maintenance-access-facts";
+import { applyMaintenancePreparationFacts } from "./actions/maintenance-preparation-facts";
 import { applyBasicActionSemantics } from "./actions/basic-action-semantics";
 import { applyRunAccessDecisionModel } from "./actions/run-access-decision-model";
 import { applyRandomBadPublicityModel } from "./actions/random-bad-publicity-model";
@@ -166,7 +168,10 @@ function projectActionSemanticCandidate(
     cardSemanticProfilesByDefinitionId,
   );
   const runAccessCandidate = applyRunAccessDecisionModel(
-    cardSemanticCandidate,
+    applyMaintenancePreparationFacts(
+      applyMaintenanceAccessFacts(cardSemanticCandidate, action),
+      action,
+    ),
     action,
   );
   const randomBadPublicityCandidate = applyRandomBadPublicityModel(

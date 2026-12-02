@@ -1,0 +1,139 @@
+import standardDeckCatalog from "../../../../../data/decks/standard-deck-catalog-1.0.0.json";
+import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import {
+  applyAction,
+  createGameAfterSetup,
+  getLegalActions,
+  getPlayerView,
+} from "@netgrid/engine";
+import type { DeckDefinition, GameState, LegalAction } from "@netgrid/shared";
+import { afterEach, expect, it } from "vitest";
+import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
+import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
+
+function deck(id: string): DeckDefinition {
+  const entry = standardDeckCatalog.decks.find(
+    (entry) => entry.standardDeckId === id,
+  )!;
+  return {
+    id,
+    name: entry.name,
+    side: entry.side as "runner" | "corp",
+    identity: entry.identityCardId,
+    cards: entry.cards.map((card) => ({
+      id: card.cardId,
+      quantity: card.quantity,
+    })),
+  };
+}
+function step(state: GameState, matches: (action: LegalAction) => boolean) {
+  const action = getLegalActions(state, state.activeSide).find(matches);
+  if (!action)
+    throw new Error(`missing_boreas_native_action:${state.timingPoint}`);
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side: action.side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw new Error(JSON.stringify(result.error));
+  return result.state;
+}
+
+afterEach(resetResidentPlanPortfolioMemory);
+
+it("binds Boreas' first-layer install and actual outermost rez to Defense", () => {
+  const corpDeck = deck("standard_proteus_corp_hidden_node_control_2026_05_25");
+  corpDeck.id = "boreas-native-corp";
+  corpDeck.cards = [...corpDeck.cards, { id: 622, quantity: 1 }];
+  const runnerDeck = deck("standard_runner_rd_express_v2");
+  runnerDeck.id = "boreas-native-runner";
+  runnerDeck.cards = [...runnerDeck.cards, { id: 248, quantity: 1 }];
+  const agenda = corpDeck.cards.find(
+    (card) => planningCardFactsByDefinitionId(card.id)?.type === "agenda",
+  )!;
+  let state = createGameAfterSetup({
+    matchId: "boreas-native",
+    seed: "boreas-native",
+    corpDeck,
+    runnerDeck,
+  });
+  state = step(state, (action) => action.type === "mandatory_draw");
+  while (state.corp.clicks > 1)
+    state = step(state, (action) => action.type === "gain_credit");
+  RealEngineFixtureBuilder.forState(state)
+    .withCorpHqSize(0)
+    .withCorpCardInHq(622)
+    .withCorpCardInHq(agenda.id)
+    .withCorpCredits(3)
+    .withRunnerCredits(1)
+    .withRunnerProgramInstalled(248);
+  state.runner.memoryUsed = 1;
+  const ownDeckSnapshot = {
+    deckSnapshotId: corpDeck.id,
+    side: "corp" as const,
+    cards: corpDeck.cards.map((card) => ({
+      cardId: card.id,
+      quantity: card.quantity,
+    })),
+  };
+  const input = (current: GameState) =>
+    buildAiDecisionInput(current, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot,
+    });
+  const decisionInput = input(state);
+  const decision = chooseAiAction(decisionInput);
+  const selected = decisionInput.legalActions.find(
+    (action) => action.actionId === decision.actionId,
+  )!;
+  expect(selected.type).toBe("install_card");
+  expect(state.cardInstances[selected.source]!.definitionId).toBe(622);
+  expect(["hq", "rd"]).toContain(selected.payload?.serverId);
+  const assertOwner = (
+    currentInput: typeof decisionInput,
+    result: typeof decision,
+  ) => {
+    const plan = result.decisionDebug!.planFirstDecision!;
+    expect(
+      plan.portfolio.find(
+        (entry) => entry.instanceId === plan.leafExecutorInstanceId,
+      )?.moduleId,
+    ).toBe("corp.defend_servers");
+    expect(plan.route).toMatchObject({
+      actionId: result.actionId,
+      stateVersion: currentInput.playerView.stateVersion,
+      stepId: expect.any(String),
+    });
+    expect(plan.selectedStep.stepId).toBe(plan.route!.stepId);
+    expect(result.fallbackUsed).toBe(false);
+    expect(result.timeoutUsed).toBe(false);
+  };
+  assertOwner(decisionInput, decision);
+  state = step(state, (action) => action.actionId === decision.actionId);
+  state = step(state, (action) => action.type === "end_turn");
+  state = step(
+    state,
+    (action) =>
+      action.type === "start_run" &&
+      action.payload?.serverId === selected.payload?.serverId,
+  );
+  const rezInput = input(state);
+  const rezDecision = chooseAiAction(rezInput);
+  const rez = rezInput.legalActions.find(
+    (action) => action.actionId === rezDecision.actionId,
+  )!;
+  expect(rez).toMatchObject({ type: "rez_ice", source: selected.source });
+  assertOwner(rezInput, rezDecision);
+  state = step(state, (action) => action.actionId === rez.actionId);
+  expect(state.corp.credits).toBe(0);
+  const actual = getPlayerView(state, "runner")
+    .servers.flatMap((server) => server.ice)
+    .find((ice) => ice.instanceId === selected.source)!;
+  expect(actual.effectiveRunQuote?.effectiveStrength).toBe(3);
+  expect(actual.effectiveRunQuote?.subroutines).toContainEqual(
+    expect.objectContaining({ type: "end_the_run" }),
+  );
+});

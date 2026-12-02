@@ -91,7 +91,8 @@ export type CardEffectImplementation =
   | TrashOwnRezzedIceForCreditsEffectImplementation
   | FreeRezInstalledIceWithCountersEffectImplementation
   | ReplaceFortCardsFromHqEffectImplementation
-  | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation;
+  | DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation
+  | AddCurrentEncounterIceStrengthEffectImplementation;
 
 export type GainCreditsEffectImplementation = {
   kind: "gain_credits";
@@ -336,6 +337,14 @@ export type DoubleChosenIceStrengthUntilEndOfTurnEffectImplementation = {
   kind: "double_chosen_ice_strength_until_end_of_turn";
   target: "chosen_installed_ice";
   maxStrength: number;
+  visibility: Extract<EventVisibilityClass, "public">;
+};
+
+export type AddCurrentEncounterIceStrengthEffectImplementation = {
+  kind: "add_current_encounter_ice_strength";
+  target: "encountered_ice_on_source_fort";
+  amount: number;
+  expires: "encounter_end";
   visibility: Extract<EventVisibilityClass, "public">;
 };
 

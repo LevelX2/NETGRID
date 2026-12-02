@@ -1,6 +1,8 @@
 import type { AiDecisionInput, Side, VisibleCard } from "@netgrid/shared";
 
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
+import { validateMaintenanceAccessQuote } from "../actions/maintenance-access-facts";
+import { validateMaintenancePreparationQuote } from "../actions/maintenance-preparation-facts";
 import { exactImmediateHandDelta } from "../actions/action-candidate-facts";
 import { costProfileForAction } from "../actions/action-cost-timing";
 import { visibleRunnerRunOnlyCredits } from "../run-analysis/visible-run-credit-budget";
@@ -155,6 +157,11 @@ export function boundCurrentStepProjection(
     !programInstallPayment &&
     !eventPayment &&
     !tagPayment &&
+    !input.legalActions.some(
+      (a) =>
+        a.actionId === candidate.actionId &&
+        a.corpMaintenancePreparationQuote !== undefined,
+    ) &&
     cost.additionalCosts.every((field) => field === "agendaPointCost")
   )
     return undefined;
@@ -186,6 +193,45 @@ export function boundCurrentStepProjection(
     )
   )
     return undefined;
+
+  if (
+    input.side === "corp" &&
+    action.corpMaintenancePreparationQuote !== undefined
+  ) {
+    const q = validateMaintenancePreparationQuote(action);
+    if (
+      q?.currentCost &&
+      q.currentReceiverIds !== null &&
+      !input.playerView.run &&
+      q.stateVersion === input.playerView.stateVersion &&
+      q.currentCost.clicks === quoted.clickCost &&
+      q.currentCost.credits === quoted.creditCost &&
+      extras.length === 0
+    )
+      return {
+        liquidCreditCost: quoted.creditCost,
+        boundaryKind: "engine_continuation",
+      };
+    return undefined;
+  }
+  if (
+    input.side === "corp" &&
+    action.type === "enter_maintenance" &&
+    extras.length === 1 &&
+    extras[0] === "maintenanceSourceCardId"
+  ) {
+    const q = validateMaintenanceAccessQuote(action);
+    if (
+      q?.complete &&
+      q.runId === input.playerView.run?.runId &&
+      q.targetCardInstanceId ===
+        input.playerView.run?.accessedCard?.instanceId &&
+      quoted.clickCost === 0 &&
+      quoted.creditCost === 0
+    )
+      return { liquidCreditCost: 0, boundaryKind: "engine_continuation" };
+    return undefined;
+  }
 
   if (
     (tagPayment || eventPayment) &&

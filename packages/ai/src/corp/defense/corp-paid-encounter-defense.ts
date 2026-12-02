@@ -1,6 +1,8 @@
 import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
 import { actionMatchesCurrentDecision } from "../../actions/current-legal-action";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { assessCurrentEncounterStrength } from "./current-encounter-strength-quote";
+import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 
 /** Facts and valuation for the existing corp.defend_servers owner. */
 export function assessCorpPaidEncounterDefense(
@@ -13,12 +15,33 @@ export function assessCorpPaidEncounterDefense(
     action.timingPoint !== "run.encounter_ice"
   )
     return undefined;
+  const rootSource = input.playerView.servers
+    .flatMap((server) => server.root)
+    .find(
+      (card) =>
+        card.instanceId === action.source &&
+        card.known &&
+        card.definitionId !== undefined,
+    );
+  const sourceAbility =
+    rootSource?.definitionId === undefined
+      ? undefined
+      : planningCardByDefinitionId(
+          rootSource.definitionId,
+        )?.engine.abilities?.find(
+          (ability) =>
+            ability.capabilityKey ===
+            action.payload?.cardImplementationAbilityKey,
+        );
+  if (sourceAbility?.effects[0]?.kind === "add_current_encounter_ice_strength")
+    return assessCurrentEncounterStrength(input, action);
   const run = input.playerView.run;
   const source = input.playerView.servers
     .find((server) => server.id === run?.attackedServerId)
     ?.ice.find((card) => card.instanceId === action.source);
   const quote = source?.currentEncounterDefenseQuotes?.find(
-    (entry) => entry.actionId === action.actionId,
+    (entry) =>
+      entry.kind === "add_end_the_run" && entry.actionId === action.actionId,
   );
   if (
     !run ||
@@ -26,6 +49,7 @@ export function assessCorpPaidEncounterDefense(
     run.encounteredIce?.instanceId !== action.source ||
     !actionMatchesCurrentDecision(input, action) ||
     !quote ||
+    quote.kind !== "add_end_the_run" ||
     quote.exchange.expiresAtStateVersion !== input.playerView.stateVersion ||
     quote.exchange.cardId !== action.source ||
     quote.exchange.targetServerId !== run.attackedServerId ||

@@ -61,6 +61,8 @@ import {
   type TurnBasicExecutionHost,
 } from "../turn/turn-basic-execution";
 
+import { executeMaintenanceAction } from "../access/maintenance-access-protection";
+
 type HandledResult = {
   handled: boolean;
 };
@@ -177,8 +179,10 @@ export function createPerformActionExecutor(
   legalAction: LegalAction,
   playerAction: PlayerAction,
 ) => void {
-  return (state, legalAction, playerAction) =>
+  return (state, legalAction, playerAction) => {
+    if (executeMaintenanceAction(state, legalAction)) return;
     performAction(hostForState(state), legalAction, playerAction);
+  };
 }
 
 export function createPerformActionExecutorFromDependencies(

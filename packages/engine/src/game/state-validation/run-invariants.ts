@@ -4,7 +4,10 @@ import {
   type GameState,
 } from "@netgrid/shared";
 
+import { validateMaintenanceAccessState } from "./maintenance-invariants";
+
 export function validateRunState(errors: string[], state: GameState): void {
+  validateMaintenanceAccessState(errors, state);
   if (
     state.run?.encounteredIceId &&
     !state.cardInstances[state.run.encounteredIceId]
@@ -36,6 +39,28 @@ export function validateRunState(errors: string[], state: GameState): void {
     errors.push("Run resolved subroutine index list is missing.");
   if (state.run && !isRunId(state.run.runId))
     errors.push("Run id must be a positive safe integer.");
+  for (const bonus of state.run?.encounterIceStrengthBonuses ?? []) {
+    const run = state.run!;
+    const source = state.cardInstances[bonus.sourceCardInstanceId];
+    const target = state.cardInstances[bonus.targetIceId];
+    if (
+      run.phase !== "encounter_ice" ||
+      run.encounteredIceId !== bonus.targetIceId ||
+      bonus.runId !== run.runId ||
+      !source ||
+      source.definitionId !== bonus.sourceDefinitionId ||
+      !target ||
+      bonus.expires !== "encounter_end" ||
+      !Number.isSafeInteger(bonus.amount) ||
+      bonus.amount <= 0 ||
+      !Number.isSafeInteger(bonus.activationStateVersion) ||
+      bonus.activationStateVersion < 0 ||
+      bonus.activationStateVersion > state.stateVersion
+    )
+      errors.push(
+        "Current-encounter ICE strength bonus has invalid source, target or encounter binding.",
+      );
+  }
   for (const [index, record] of (
     state.run?.encounterAdditionalSubroutines ?? []
   ).entries()) {
