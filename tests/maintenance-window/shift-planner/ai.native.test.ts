@@ -16,7 +16,6 @@ import {
   activation,
   apply,
   assertReplay,
-  choose,
   fixture,
   offer,
   trimRd,
@@ -43,16 +42,20 @@ function step(state: GameState) {
   };
 }
 
-it("the real Hand owner activates the installed planner and binds both private choices to current Engine actions", () => {
+it("the real Hand owner activates the installed planner and directly binds the private permutation to the current Engine action", () => {
   const f = fixture();
   exactHq(f.state, []);
   const before = structuredClone(f.state);
   let s = step(before);
   expect(s.action.type).toBe("activated_card_ability");
   expect(s.action.source).toBe(f.source);
-  s = step(s.after);
-  expect(s.decision.selectedChoices?.selectedOptionIds).toEqual(["count_4"]);
   const choice = s.after.pendingChoice!;
+  expect(choice).toMatchObject({
+    kind: "select_cards",
+    selectionOrdering: "ordered",
+    minSelections: 4,
+    maxSelections: 4,
+  });
   s = step(s.after);
   expect(s.decision.selectedChoices?.choiceId).toBe(choice.choiceId);
   const selected = s.decision.selectedChoices!.selectedOptionIds;
@@ -63,10 +66,31 @@ it("the real Hand owner activates the installed planner and binds both private c
   assertReplay(before, s.after);
 });
 
+it.each([2, 3])(
+  "the Hand owner directly orders every card when only %s remain in R&D",
+  (size) => {
+    const f = fixture();
+    trimRd(f.state, size);
+    const before = structuredClone(f.state);
+    const state = apply(before, activation(before, f.source));
+    const choice = state.pendingChoice!;
+    expect(choice.options).toHaveLength(size);
+    const s = step(state);
+    expect(s.decision.selectedChoices?.choiceId).toBe(choice.choiceId);
+    const selected = s.decision.selectedChoices!.selectedOptionIds;
+    if (!Array.isArray(selected))
+      throw Error("Expected an ordered option array");
+    expect(new Set(selected)).toEqual(new Set(before.corp.rd));
+    expect(s.after.corp.hq.at(-1)).toBe(selected[0]);
+    expect(s.after.corp.rd).toEqual(selected.slice(1));
+    expect(s.after.pendingChoice).toBeUndefined();
+    assertReplay(before, s.after);
+  },
+);
+
 it("private prefix facts fail closed for absent cards or stale Actions; the payload resolver requires the selected Hand executor", () => {
   const f = fixture();
-  let state = apply(f.state, activation(f.state, f.source));
-  state = choose(state, "count_4");
+  const state = apply(f.state, activation(f.state, f.source));
   const original = input(state, "corp");
   const action = original.legalActions.find(
     (a) => a.type === "resolve_choice",
@@ -77,14 +101,19 @@ it("private prefix facts fail closed for absent cards or stale Actions; the payl
   expect(() =>
     selectedCorpHandArchiveOptions(original, action, undefined),
   ).toThrow(expect.objectContaining({ code: "window_origin_missing" }));
-  for (const mode of ["missing_card", "stale_action"] as const) {
+  for (const mode of [
+    "missing_card",
+    "stale_action",
+    "incomplete_prefix",
+  ] as const) {
     const changed = structuredClone(original);
     const changedAction = changed.legalActions.find(
       (a) => a.actionId === action.actionId,
     )!;
     if (mode === "missing_card")
       delete changed.playerView.pendingChoice!.options[0]!.card;
-    else changedAction.expiresAtStateVersion++;
+    else if (mode === "stale_action") changedAction.expiresAtStateVersion++;
+    else changed.playerView.own.stackOrRdCount = 2;
     expect(() =>
       currentCorpHandArchiveChoiceFacts(changed, changedAction),
     ).toThrow(expect.objectContaining({ code: "window_origin_missing" }));
