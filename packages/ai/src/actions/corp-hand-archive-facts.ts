@@ -211,9 +211,11 @@ export function bindCurrentCorpHandArchiveSemantics(
     if (!restoration && !active) return candidate;
     return {
       ...candidate,
-      ...(restoration && action.type === "repair_card"
-        ? { semanticActionType: "card_state.repair" }
-        : {}),
+      ...(active
+        ? { semanticActionType: "card_ability.trigger" }
+        : restoration && action.type === "repair_card"
+          ? { semanticActionType: "card_state.repair" }
+          : {}),
       primaryProjectionStatus: "projected" as const,
       projectionIssues: [],
       confidence: "high" as const,

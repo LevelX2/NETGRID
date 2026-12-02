@@ -15,6 +15,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import type { AiDeckStrategyDeckSnapshot } from "../../deck-strategy-snapshot";
 import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import fixture from "../../runner/hand-development/fixtures/wartungsfenster-test-decks.json";
+import { corpHandArchiveNoNeedDisposition } from "./hand-archive-owner";
 
 const matches = new Set<string>();
 afterEach(() => {
@@ -117,9 +118,65 @@ it.each([674, 675, 683])(
       state = apply(state, selected.action, selected.decision.selectedChoices);
     }
     expect(state.pendingChoice).toBeUndefined();
-    if (id === 675)
+    if (id === 675) {
       expect(state.corp.rd.length).toBe(before.corp.rd.length + 1);
-    else expect(state.corp.hq.length).toBe(1);
+      const after = choose(state);
+      const offered = after.input.legalActions.find(
+        (a) => a.type === "activated_card_ability" && a.source === source,
+      );
+      expect(offered).toBeDefined();
+      expect(
+        corpHandArchiveNoNeedDisposition(after.input, offered!),
+      ).toMatchObject({
+        actionId: offered!.actionId,
+        disposition: "explicitly_nonproductive",
+        ownerModuleId: "corp.hand_and_agenda_management",
+        evidenceCode:
+          "corp_hand_archive_current_mandatory_draw_horizon_sufficient",
+      });
+      expect(after.decision.actionId).not.toBe(offered!.actionId);
+    } else expect(state.corp.hq.length).toBe(1);
+    const replay = replayEvents(
+      before,
+      state.eventLog.filter((e) => e.stateVersionAfter > before.stateVersion),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+  },
+);
+it.each([674, 683])(
+  "keeps an active hand function owned when HQ no longer needs refill: %s",
+  (id) => {
+    let state = initial(id);
+    for (const card of [628, 663, 684])
+      RealEngineFixtureBuilder.forState(state).withCorpCardInHq(card);
+    const source = state.corp.servers
+      .flatMap((s) => s.root)
+      .find((card) => state.cardInstances[card]!.definitionId === id)!;
+    state = apply(
+      state,
+      getLegalActions(state, "corp").find(
+        (a) => a.type === "rez_card" && a.source === source,
+      )!,
+    );
+    const before = structuredClone(state),
+      beforeHash = hashState(state);
+    const selected = choose(state);
+    const offered = selected.input.legalActions.find(
+      (a) => a.type === "activated_card_ability" && a.source === source,
+    );
+    expect(offered).toBeDefined();
+    expect(
+      corpHandArchiveNoNeedDisposition(selected.input, offered!),
+    ).toMatchObject({
+      actionId: offered!.actionId,
+      disposition: "explicitly_nonproductive",
+      ownerModuleId: "corp.hand_and_agenda_management",
+      evidenceCode: "corp_hand_archive_current_hq_refill_not_needed",
+    });
+    expect(selected.decision.actionId).not.toBe(offered!.actionId);
+    expect(hashState(state)).toBe(beforeHash);
+    state = apply(state, selected.action, selected.decision.selectedChoices);
     const replay = replayEvents(
       before,
       state.eventLog.filter((e) => e.stateVersionAfter > before.stateVersion),

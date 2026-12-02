@@ -4507,6 +4507,14 @@ benötigten installierten Effekt. Ein Reparaturklick und der folgende
 Funktionsklick müssen finanzierbar sein. Ein unabhängiger Reparaturplan oder
 eine synthetische Zustandsaktion entsteht nicht.
 
+Auch nach gedecktem unmittelbarem Bedarf bleiben die exakt erkannten aktiven
+Funktionen bei diesem Hand-Owner. Ihre aktuelle Semantik ist ein bekannter
+Fähigkeitseinsatz; ohne dünnes HQ beziehungsweise fehlenden normalen
+Ziehhorizont erhalten sie eine begründete Nichtbedarfszuordnung. Eine weiterhin
+legale Aktivierung muss deshalb weder erzwungen werden noch ohne Owner
+abbrechen. Fehlende Quellen-/Kostenfakten oder ein benötigter, aber nicht
+materialisierter Funktionspfad werden dadurch nicht verdeckt.
+
 Die geordnete HQ-Reaktion schützt aktuell sichtbare eigene Agendas bei
 vorhandenem Ersatz-Ziehvorrat. Die Zugriffsrücknahme nutzt verfügbaren
 Handplatz; Discard verwendet die vorhandene sichere Handbewertung. Das sind

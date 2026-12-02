@@ -18,6 +18,7 @@ import {
 } from "../../actions/corp-hand-archive-facts";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import type { PlanActionDisposition } from "../../plans/plan-scheduler";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -47,6 +48,23 @@ export function corpHandArchiveCurrentNeed(
   )
     return "restore_mandatory_draw_horizon" as const;
   return undefined;
+}
+/** A recognized legal function stays hand-owned after its bounded need ends. */
+export function corpHandArchiveNoNeedDisposition(
+  input: AiDecisionInput,
+  action: LegalAction,
+): PlanActionDisposition | undefined {
+  const facts = currentCorpHandArchiveAbility(input, action);
+  if (!facts || corpHandArchiveCurrentNeed(input, facts.source)) return;
+  return {
+    actionId: action.actionId,
+    disposition: "explicitly_nonproductive",
+    ownerModuleId: "corp.hand_and_agenda_management",
+    evidenceCode:
+      facts.effect.kind === "corp_faceup_archives_card_to_rd_bottom"
+        ? "corp_hand_archive_current_mandatory_draw_horizon_sufficient"
+        : "corp_hand_archive_current_hq_refill_not_needed",
+  };
 }
 /** Both real normal repair and the real operation compete for the same specific restored function. */
 export function corpHandArchiveFunctionSignals(

@@ -6,6 +6,7 @@ import { corpPunishPreparationConflictsScoreServer } from "../corp/punish/punish
 import { corpReservedScoreServerIds } from "../runtime/corp-scoreline/score-hand-support";
 import { corpEconomyActionIsOwned } from "../corp/economy/economy-routes";
 import { corpHostedBankLoadRejectionEvidence } from "../corp/economy/hosted-credit-bank-facts";
+import { corpHandArchiveNoNeedDisposition } from "../corp/hand-management/hand-archive-owner";
 import { type CorpDefenseSignal } from "./corp-defense-contracts";
 import {
   corpScoreClosesBeforeMandatoryDraw,
@@ -271,6 +272,16 @@ function contributeCorpActionDispositionForCandidate(
   const action = input.legalActions.find(
     (entry) => entry.actionId === candidate.actionId,
   );
+  const handArchiveDisposition =
+    action && corpHandArchiveNoNeedDisposition(input, action);
+  if (handArchiveDisposition) {
+    add(
+      candidate.actionId,
+      handArchiveDisposition.ownerModuleId,
+      handArchiveDisposition.evidenceCode,
+    );
+    return;
+  }
   if (candidate.semanticActionType === "corp.restore_root") {
     if (
       !domain.defenseNeeds.some(
