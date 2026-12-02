@@ -171,7 +171,12 @@ ansprechen; fertige Runden werden beim Wechsel nicht erneut ausgeführt.
 `select_basic_design` wechselt nur den Arbeitskontext. `add_basic_design_cards`
 ergänzt erste `seeds` an einem neuen Setauftrag ohne Karten. Namen, Motive und
 Vergleichsbelege können mit `complete_basic_design_details` am bestehenden
-Entwurf ergänzt werden. Die genaue Daten- und Versionssemantik steht im
+Entwurf ergänzt werden. Bei Umbenennungen werden Namensverweise auch in
+anderen Skizzen und in der Entwurfszusammenfassung aktualisiert. Gebeugte
+Verweise können mit `nameReferenceEdits: [{targetId, from, to}]` redaktionell
+an den gebundenen alten und neuen Titel angepasst werden. Neue Titel werden
+dabei nicht erneut durch einen darin enthaltenen alten Namen ersetzt.
+Die genaue Daten- und Versionssemantik steht im
 [Studiovertrag](../set-design/studio-contract.md#karten-aufträge-und-steuerung).
 Die ausdrücklich beauftragte Bestandsbereinigung verwendet
 `reconcile_basic_design`; sie übernimmt ältere lokale Aufträge in gemeinsame
