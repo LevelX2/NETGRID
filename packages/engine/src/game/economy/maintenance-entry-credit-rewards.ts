@@ -1,14 +1,14 @@
-import type { GameState, LegalAction } from "@netgrid/shared";
+import type { ChoiceRequest, GameState, LegalAction } from "@netgrid/shared";
 import { CARD_DEFINITIONS_BY_ID } from "../../card-definitions";
 import { applyCreditGain } from "./credit-gain";
-import { refreshPrintedSubroutinePaymentChoice } from "../run/printed-subroutine-modes";
 
 /** Resolve the cost's automatic income before the next offered action. Ordinary
- * credit replacements retain the exact underlying choice, never overwrite it. */
+ * credit replacements retain the exact underlying choice, never overwrite it.
+ * Return the restored choice to the action owner for domain-specific refresh. */
 export function resolveMaintenanceEntryCreditRewards(
   state: GameState,
   action: Pick<LegalAction, "resolvedEffects">,
-): void {
+): ChoiceRequest | undefined {
   const pending = state.pendingMaintenanceEntryCreditRewards;
   if (!pending || state.pendingCorpCreditGainReplacement) return;
   pending.returnActiveSide ??= state.activeSide;
@@ -59,7 +59,6 @@ export function resolveMaintenanceEntryCreditRewards(
   }
   if (pending.suspendedChoice) state.pendingChoice = pending.suspendedChoice;
   state.activeSide = pending.returnActiveSide;
-  if (state.pendingChoice?.source === "printed_subroutine.payment")
-    refreshPrintedSubroutinePaymentChoice(state);
   delete state.pendingMaintenanceEntryCreditRewards;
+  return pending.suspendedChoice;
 }
