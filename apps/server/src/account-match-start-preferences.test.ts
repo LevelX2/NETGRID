@@ -2,9 +2,14 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { AccountDeckService, SqliteAccountDeckStorage } from "./account-decks";
+import {
+  AccountDeckService,
+  InMemoryAccountDeckStorage,
+  SqliteAccountDeckStorage,
+} from "./account-decks";
 import {
   AccountMatchStartPreferenceService,
+  InMemoryAccountMatchStartPreferenceStorage,
   ACCOUNT_MATCH_START_PREFERENCES_SCHEMA_VERSION,
   SqliteAccountMatchStartPreferenceStorage,
   type AccountMatchStartPreferences,
@@ -16,6 +21,69 @@ import {
 } from "./storage-sqlite";
 
 describe("account match-start preferences", () => {
+  it.each(["invalid", "needs_revalidation"] as const)(
+    "revalidates a personal deck instead of trusting the stored %s status",
+    async (validationStatus) => {
+      const storage = new InMemoryAccountDeckStorage();
+      const decks = new AccountDeckService(storage);
+      const copied = await decks.copyStandard(
+        "owner",
+        "standard_corp_original_speed_v10",
+      );
+      await storage.updateForOwner(
+        { ...copied, validationStatus },
+        copied.deckVersion,
+      );
+      const preferences = new AccountMatchStartPreferenceService(
+        new InMemoryAccountMatchStartPreferenceStorage(),
+        decks,
+      );
+      const corpDeck = {
+        kind: "account",
+        cloudDeckId: copied.cloudDeckId,
+      } as const;
+      expect(
+        await preferences.save("owner", preference({ corpDeck })),
+      ).toMatchObject({
+        invalidDeckSlots: [],
+        preferences: { corpDeck },
+      });
+      expect(await preferences.load("owner")).toMatchObject({
+        invalidDeckSlots: [],
+        preferences: { corpDeck },
+      });
+    },
+  );
+
+  it("rejects an actually invalid personal deck despite its stored valid status", async () => {
+    const storage = new InMemoryAccountDeckStorage();
+    const decks = new AccountDeckService(storage);
+    const copied = await decks.copyStandard(
+      "owner",
+      "standard_corp_original_speed_v10",
+    );
+    await storage.updateForOwner(
+      {
+        ...copied,
+        validationStatus: "valid",
+        deck: { ...copied.deck, cards: [] },
+      },
+      copied.deckVersion,
+    );
+    const preferences = new AccountMatchStartPreferenceService(
+      new InMemoryAccountMatchStartPreferenceStorage(),
+      decks,
+    );
+    const result = await preferences.save(
+      "owner",
+      preference({
+        corpDeck: { kind: "account", cloudDeckId: copied.cloudDeckId },
+      }),
+    );
+    expect(result.invalidDeckSlots).toEqual(["corp"]);
+    expect(result.preferences).not.toHaveProperty("corpDeck");
+  });
+
   it("preserves and restores the private preference record through SQLite backups", async () => {
     const dir = await mkdtemp(
       join(tmpdir(), "netgrid-match-start-preferences-"),

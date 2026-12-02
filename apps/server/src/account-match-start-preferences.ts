@@ -1,4 +1,5 @@
 import { createRuntimeCardsById } from "@netgrid/catalog";
+import type { DeckSnapshot } from "@netgrid/decks";
 import {
   isApiMatchCardPool,
   matchCardPoolIncludes,
@@ -13,7 +14,6 @@ import type {
 import {
   AccountDeckError,
   AccountDeckService,
-  type AccountDeckRecord,
   type StandardDeckCatalogEntry,
 } from "./account-decks";
 import {
@@ -258,7 +258,7 @@ export class AccountMatchStartPreferenceService {
           ? selection
           : undefined;
       }
-      const accountDeck = await this.accountDecks.get(
+      const accountDeck = await this.accountDecks.snapshot(
         accountId,
         selection.cloudDeckId,
       );
@@ -339,14 +339,14 @@ function deckSelectionFrom(
 }
 
 function accountDeckMatches(
-  record: AccountDeckRecord,
+  snapshot: DeckSnapshot,
   side: "runner" | "corp",
   cardPool: ApiMatchCardPool,
 ): boolean {
   return (
-    record.validationStatus === "valid" &&
-    record.deck.side === side &&
-    deckMatchesCardPool(record.deck, cardPool)
+    snapshot.validation.ok &&
+    snapshot.side === side &&
+    deckMatchesCardPool(snapshot, cardPool)
   );
 }
 

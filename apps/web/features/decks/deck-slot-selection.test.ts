@@ -9,7 +9,7 @@ import {
 describe("resolveDeckSlotSelection", () => {
   const snapshots = [{ deckSnapshotId: "standard_corp" }];
 
-  it("falls back to the visible standard deck when a stored personal deck disappeared", () => {
+  it("rejects an unavailable personal selection without replacing it with a standard", () => {
     expect(
       resolveDeckSlotSelection({
         source: "local",
@@ -18,7 +18,31 @@ describe("resolveDeckSlotSelection", () => {
         snapshots,
         localDecks: [],
       }),
-    ).toEqual({ source: "snapshot", snapshotId: "standard_corp" });
+    ).toBeNull();
+  });
+
+  it("does not replace a missing personal deck with another personal deck", () => {
+    expect(
+      resolveDeckSlotSelection({
+        source: "local",
+        selectedSnapshotId: "standard_corp",
+        selectedLocalDeckId: "missing_personal_deck",
+        snapshots,
+        localDecks: [{ deckId: "another_personal_deck" }],
+      }),
+    ).toBeNull();
+  });
+
+  it("does not replace an unavailable standard with the first available standard", () => {
+    expect(
+      resolveDeckSlotSelection({
+        source: "snapshot",
+        selectedSnapshotId: "missing_standard",
+        selectedLocalDeckId: "personal_corp",
+        snapshots,
+        localDecks: [{ deckId: "personal_corp" }],
+      }),
+    ).toBeNull();
   });
 
   it("keeps an available personal deck selected", () => {

@@ -35,6 +35,7 @@ import {
 import { MatchStartAdvancedOptions } from "./MatchStartAdvancedOptions";
 import { MatchStartChoiceSections } from "./MatchStartChoiceSections";
 import { StandardDeckCatalogStatus } from "./StandardDeckCatalogStatus";
+import { usesSecondaryDeckSelection } from "./deck-selection-payload";
 import type { TraceRulesProfile } from "@netgrid/shared";
 
 type AiDifficulty = "easy" | "normal" | "hard";
@@ -368,7 +369,9 @@ export function MatchHostConsole({
                 ? t("aiRunnerDeck", {
                     ai: isAiVsAiSeries ? t("aiA") : t("runnerAi"),
                   })
-                : t("yourRunnerDeck")
+                : isHumanVsAi && matchFormat === "rules_match"
+                  ? t("matchRunnerDeck")
+                  : t("yourRunnerDeck")
             }
             side="runner"
             snapshots={runnerSnapshots}
@@ -388,7 +391,9 @@ export function MatchHostConsole({
                 ? t("aiCorpDeck", {
                     ai: isAiVsAiSeries ? t("aiA") : t("corpAi"),
                   })
-                : t("yourCorpDeck")
+                : isHumanVsAi && matchFormat === "rules_match"
+                  ? t("matchCorpDeck")
+                  : t("yourCorpDeck")
             }
             side="corp"
             snapshots={corpSnapshots}
@@ -430,6 +435,12 @@ export function MatchHostConsole({
             : t("createMatch")}
       </button>
       <MatchStartAdvancedOptions
+        useSecondaryDeckSlots={usesSecondaryDeckSelection({
+          playMode,
+          matchFormat,
+          aiDeckPolicy,
+          testSetupMode,
+        })}
         isHumanVsHuman={isHumanVsHuman}
         isHumanVsAi={isHumanVsAi}
         isAiVsAi={gameMode === "ai_vs_ai"}
