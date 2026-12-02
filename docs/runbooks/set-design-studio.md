@@ -466,15 +466,27 @@ keine Provider-Ausgabegrenze: Die native Schlussantwort bleibt eine kurze
 Quittung, unabhängig von der Größe des Gesamtentwurfs.
 
 Ein ausdrücklich beauftragtes `retry` eines fehlgeschlagenen Grunddesigners
-oder seiner Zusammenführung setzt die vorhandene SDK-Sitzung fort, wenn
-Fachquellen, Rolle und Kartenziele unverändert sind. Eine reine Änderung der
-Studio-Ausführung erzwingt dafür keinen Neuanfang. Bei einem älteren
+oder seiner Zusammenführung setzt bei gleicher Rolle und festen Kartenzielen
+die vorhandene SDK-Sitzung fort. Der neue Versuch erhält seinen eigenen
+aktuellen Input. Geänderte Fachquellen werden ausdrücklich als aktuelle
+Arbeitsgrundlage zugeführt; eigene ältere Ideen sind über
+`design_output_status.previousDrafts` und `previousCards` lesbar und müssen
+dagegen geprüft und neu gespeichert werden. Sie zählen niemals automatisch
+als aktuelle Teilabgabe. Ein Rollenwechsel oder ausdrücklich neuer
+Autorenversuch verwendet weiterhin eine neue Sitzung. Bei einem älteren
 Projekt-Ausarbeitungsstand gilt ein Nachweis bytegleicher Quellen hierfür
 ausschließlich im Grunddesign; andere Projektprüfungen werden dadurch nicht
 neu gültig. Teilabgaben binden sämtliche tatsächlichen Eingabeinhalte und
 überleben einen neuen Versuch oder Runtimewechsel. Geänderte Fachquellen,
 Direktiven oder Rollen führen zu getrennten Teilabgaben. Frühere
 Originalinputs und SDK-Sitzungen werden nicht überschrieben.
+
+Auftragszeilen lösen neue Grunddesignziele bereits über ihren gebundenen
+Ideentitel auf, auch bevor eine erste Skizze vorliegt. Mehr als drei Ziele
+erscheinen kompakt als Kartenzahl; die vollständigen Namen stehen unter
+„Karten im Auftrag“ im Auftragsdetail. Ein tatsächlich fehlender Bezug nennt
+dort seine Kennung, statt dieselbe unspezifische Meldung für jedes Ziel in
+die Übersicht zu schreiben.
 
 `node src/cli.ts models` fragt den Katalog ausschließlich lesend ab.
 `node src/cli.ts inspect-execution` zeigt die aufgelösten Rollenwerte.

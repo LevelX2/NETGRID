@@ -188,6 +188,42 @@ test("geänderte Fachquellen, Rolle oder Direktiven übernehmen keine alten Teil
   assert.throws(() => f.output.status(), { code: "BASIC_DELIVERY_INVALID" });
 });
 
+test("bei neuen Quellen bleiben frühere eigene Skizzen lesbar und benötigen eine neue aktuelle Abgabe", (t) => {
+  const f = fixture(t);
+  f.output.save({ cards: f.cards.slice(0, 2) });
+  const original = readFileSync(f.output.file, "utf8");
+  const updated = structuredClone(f.input);
+  updated.task.attempt = 2;
+  updated.setBrief = {
+    title: "Aktueller Brief",
+    body: "Aktuelle Mechanik",
+    hash: digest("new"),
+    sourcePath: "brief.md",
+  };
+  const next = new BasicDesignOutput(
+    materializeInputSource(f.repository, seal(updated)),
+  );
+  const state = next.status({ targetIds: ["target-0"] });
+  assert.equal(state.saved.length, 0);
+  assert.equal(state.previousDrafts.length, 2);
+  assert.deepEqual(state.previousCards, [f.cards[0]]);
+  assert.throws(() => next.resolve(result(state.partsHash), "receipt"), {
+    code: "BASIC_DESIGN_SCOPE_MISMATCH",
+  });
+  next.save({ cards: [f.cards[0]] });
+  assert.equal(next.status().saved.length, 1);
+  assert.equal(next.status().previousDrafts.length, 1);
+  assert.equal(readFileSync(f.output.file, "utf8"), original);
+  const other = structuredClone(updated);
+  other.task.id = "another-designer";
+  assert.equal(
+    new BasicDesignOutput(
+      materializeInputSource(f.repository, seal(other)),
+    ).status().previousDrafts.length,
+    0,
+  );
+});
+
 test("32 vollständige Vorschläge benötigen nur eine kurze gehashte Abschlussantwort", (t) => {
   const f = fixture(t, 32, "integration");
   for (const card of f.cards)

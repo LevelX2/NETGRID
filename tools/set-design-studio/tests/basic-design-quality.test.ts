@@ -1533,7 +1533,7 @@ test("Neustart bewahrt abgeschlossene Entwürfe und pausiert aktive Basisarbeit 
 });
 
 for (const change of ["runtime", "source", "role"] as const)
-  test(`Fehlgeschlagenes Grunddesign setzt dieselbe Sitzung nur bei unveränderten Fachquellen und Rolle fort: ${change}`, (t) => {
+  test(`Fehlgeschlagenes Grunddesign führt eigene Vorarbeit mit aktuellen Quellen fort, Rollenwechsel bleibt getrennt: ${change}`, (t) => {
     const f = fixture(t);
     const existing = existingProject(f.store, 2, 2);
     // The basic order uses its current bound brief, independently of an older
@@ -1569,7 +1569,12 @@ for (const change of ["runtime", "source", "role"] as const)
     f.store.close();
     const roleSet = structuredClone(roles);
     const nextSource = structuredClone(f.store.bundle);
-    if (change === "source") nextSource.framework += " Geänderte Fachregeln.";
+    if (change === "source") {
+      nextSource.authoringSources[0]!.body += " Geänderte Fachregeln.";
+      nextSource.authoringSources[0]!.hash = hash(
+        nextSource.authoringSources[0]!.body,
+      );
+    }
     if (change === "role")
       roleSet.find((role) => role.id === first.task.roleId)!.revision =
         hash("changed-role");
@@ -1578,7 +1583,7 @@ for (const change of ["runtime", "source", "role"] as const)
     const retried = resumed
       .snapshot()
       .tasks.find((task) => task.id === first.task.id)!;
-    assert.equal(retried.sessionId, change === "runtime" ? sdkSession : null);
+    assert.equal(retried.sessionId, change !== "role" ? sdkSession : null);
     if (change === "runtime") {
       assert.equal(
         resumed.runtimeSourceRevisionsEquivalent(
@@ -1600,7 +1605,14 @@ for (const change of ["runtime", "source", "role"] as const)
     const next = claim(resumed);
     assert.equal(next.task.id, first.task.id);
     assert.equal(next.task.attempt, 2);
-    assert.equal(next.task.sessionId, change === "runtime" ? sdkSession : null);
+    assert.equal(next.task.sessionId, change !== "role" ? sdkSession : null);
+    assert.equal(
+      next.input.sourceContexts.find(
+        (source) =>
+          source.sourcePath === nextSource.authoringSources[0]!.sourcePath,
+      )!.body,
+      nextSource.authoringSources[0]!.body,
+    );
     assert.deepEqual(
       resumed.db
         .prepare("SELECT value FROM inputs WHERE taskId=? AND attempt=1")

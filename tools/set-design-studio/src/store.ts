@@ -6958,14 +6958,12 @@ export class StudioStore {
           }
           const currentRole = state.roles.find((r) => r.id === task.roleId)!;
           const newRoleRevision = currentRole.revision;
-          const unchangedBasicDesign = Boolean(
+          // A designer may revise its own working ideas against a fresh input.
+          // This is a new bound attempt, not acceptance of an older result.
+          // Expert reviews and changes of role still require a new session.
+          const continuingBasicDesign = Boolean(
             task.basicDesign &&
-            ["perspective", "integration"].includes(task.basicDesign.kind) &&
-            this.runtimeSourceRevisionsEquivalent(
-              task.sourceRevision,
-              state.sourceRevision,
-              true,
-            ),
+            ["perspective", "integration"].includes(task.basicDesign.kind),
           );
           if (
             leadReason !== undefined ||
@@ -6973,7 +6971,7 @@ export class StudioStore {
             task.inputCardHash !== newCardHash ||
             task.roleRevision !== newRoleRevision ||
             (task.sourceRevision !== state.sourceRevision &&
-              !unchangedBasicDesign)
+              !continuingBasicDesign)
           ) {
             task.sessionId = null;
             if (currentRole.execution)
