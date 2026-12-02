@@ -79,6 +79,7 @@ import {
   IcePositionBadge,
   IceStrengthBadge,
   RunStrengthBadge,
+  SelectedSubtypeBadge,
   StrengthModifierBadge,
 } from "./CardBadges";
 import {
@@ -530,6 +531,10 @@ export function CardView({
     : counterDisplaysForRendering(detailCard);
   const selectedTarget =
     preview || forceCardBack ? null : selectedTargetDisplayLabel(card);
+  const selectedSubtype =
+    card.known && !preview && !forceCardBack
+      ? card.selectedSubtypeLabel
+      : undefined;
   const effectiveSubroutineCount = card.effectiveRunQuote?.subroutines.length;
   const counterAriaSuffix = renderedCounterDisplays
     .map((display) =>
@@ -1070,6 +1075,12 @@ export function CardView({
                 <span>{t("maintenance")}</span>
               </span>
             </span>
+          ) : null}
+          {selectedSubtype ? (
+            <SelectedSubtypeBadge
+              label={selectedSubtype}
+              onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
+            />
           ) : null}
           {selectedTarget ? (
             <span

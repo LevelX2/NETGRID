@@ -2579,6 +2579,8 @@
       "oliviaRez": "{subject} : {card} activé avec Olivia Salazar pour {amount} {amount, select, 1 {crédit} other {crédits}} au lieu de {cost} ; la glace sera désactivée à la fin du piratage.",
       "variableRez": "{subject} : {card} activé comme {subtype} ; {amount} {amount, select, 1 {crédit} other {crédits}} payés, dont {extra} {extra, select, 1 {crédit} other {crédits}} supplémentaires.",
       "subtype_code_gate": "verrou",
+      "rezSubtypeChoiceOpened": "{subject} : {source} activée ; choisit {wall}, {sentry} ou {codeGate}.",
+      "rezSubtypeChosen": "{subject} : {source} réglée sur {subtype}.",
       "subtype_wall": "mur",
       "subtype_sentry": "sentinelle",
       "aujourdhui": "{subject} : {count} {count, select, 1 {programme} other {programmes}} parmi les 5 cartes du dessus de la pile ajoutés à la main avec Aujourd'Oui : {cards}.",

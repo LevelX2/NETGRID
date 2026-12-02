@@ -6688,7 +6688,9 @@ export function shouldSuppressChronicleEventItem(
   if (actionType === "resolve_choice") {
     if (
       typeof payload.subroutineModeSelected === "string" ||
-      typeof payload.payOrEndRunSubroutinePayment === "number"
+      typeof payload.payOrEndRunSubroutinePayment === "number" ||
+      payload.rezSubtypeChosen === true ||
+      payload.rezSubtypeChoiceOpened === true
     )
       return false;
     if (payload.classicIndiscriminateResponseTeam === true) return false;

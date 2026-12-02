@@ -2503,6 +2503,8 @@
       "oliviaRez": "{subject}: {card} mit Olivia Salazar für {amount} statt {cost} {cost, select, 1 {Credit} other {Credits}} gerezzt; das ICE wird am Runende derezzt.",
       "variableRez": "{subject}: {card} als {subtype} gerezzt; {amount} {amount, select, 1 {Credit} other {Credits}} bezahlt, davon {extra} {extra, select, 1 {zusätzlichen Credit} other {zusätzliche Credits}}.",
       "subtype_code_gate": "Code Gate",
+      "rezSubtypeChoiceOpened": "{subject}: {source} gerezzt; wählt jetzt {wall}, {sentry} oder {codeGate}.",
+      "rezSubtypeChosen": "{subject}: {source} auf {subtype} eingestellt.",
       "subtype_wall": "Wall",
       "subtype_sentry": "Sentry",
       "aujourdhui": "{subject}: mit Aujourd'Oui aus den obersten 5 Stack-Karten {count} {count, select, 1 {Programm} other {Programme}} auf die Hand genommen: {cards}.",

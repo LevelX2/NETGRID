@@ -8,14 +8,31 @@ export function applyPublicCardAbilityContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
-  if (
-    legalAction.payload?.rezSubtypeChosen === true &&
-    typeof legalAction.payload.selectedSubtype === "string" &&
-    typeof legalAction.payload.selectedSubtypeCardInstanceId === "string"
-  ) {
+  if (legalAction.payload?.rezSubtypeChosen === true) {
+    if (
+      typeof legalAction.payload.selectedSubtype !== "string" ||
+      typeof legalAction.payload.selectedSubtypeCardInstanceId !== "string" ||
+      !isCardDefinitionId(legalAction.payload.selectedSubtypeCardDefinitionId)
+    )
+      throw Error("public_rez_subtype_result_binding_missing");
+    context.rezSubtypeChosen = true;
     context.selectedSubtype = legalAction.payload.selectedSubtype;
     context.selectedSubtypeCardInstanceId =
       legalAction.payload.selectedSubtypeCardInstanceId;
+    context.selectedSubtypeCardDefinitionId =
+      legalAction.payload.selectedSubtypeCardDefinitionId;
+  }
+  if (legalAction.payload?.rezSubtypeChoiceOpened === true) {
+    if (
+      typeof legalAction.payload.rezSubtypeChoiceCardInstanceId !== "string" ||
+      !isCardDefinitionId(legalAction.payload.rezSubtypeChoiceCardDefinitionId)
+    )
+      throw Error("public_rez_subtype_choice_binding_missing");
+    context.rezSubtypeChoiceOpened = true;
+    context.rezSubtypeChoiceCardInstanceId =
+      legalAction.payload.rezSubtypeChoiceCardInstanceId;
+    context.rezSubtypeChoiceCardDefinitionId =
+      legalAction.payload.rezSubtypeChoiceCardDefinitionId;
   }
   if (
     legalAction.payload?.cardImplementationEffectKind ===
