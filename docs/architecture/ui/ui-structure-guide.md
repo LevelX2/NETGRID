@@ -115,6 +115,9 @@ Absenden der angebotenen Choice-Option. Bei mehreren oder freiwilligen Karten
 bleibt die Bestätigung erhalten; geordnete Auswahlen zeigen ihre Position als
 Nummer auf der Karte. 1 bezeichnet die erste Karte unter dem bisherigen
 R&D-Stapel. Der Pass-Hinweis erscheint nur bei `minSelections = 0`.
+Aktentresors eigene Zusatzoption „Ohne Karten überlasten“ bezahlt auch ohne
+Kartenbewegung die Überlastung. Sie ist kein Kartenziel und bleibt bei leerem
+HQ verfügbar. Eine leere Kartenauswahl mit „Passen“ bezahlt dagegen nichts.
 
 Das Abwerfen eigener Handkarten mit `corp_hand_archive_discard`, etwa nach
 Aktentresors Ziehaktion, verwendet denselben Auswahlpfad wie `discard_phase`:

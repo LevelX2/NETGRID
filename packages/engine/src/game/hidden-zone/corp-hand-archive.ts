@@ -219,8 +219,7 @@ export function openCorpHqBeforeAccess(state: GameState): boolean {
     run.attackedServerId !== "hq" ||
     run.breach ||
     state.pendingChoice ||
-    state.corpHandArchiveSequence ||
-    !state.corp.hq.length
+    state.corpHandArchiveSequence
   )
     return false;
   for (const id of state.corp.servers
@@ -239,7 +238,7 @@ export function openCorpHqBeforeAccess(state: GameState): boolean {
     );
     if (!rule) continue;
     if (
-      rule.min !== 1 ||
+      rule.min !== 0 ||
       rule.max !== 2 ||
       rule.cost.kind !== "enter_maintenance" ||
       !canPayMaintenanceEntryCost(state, id)
@@ -259,10 +258,19 @@ export function openCorpHqBeforeAccess(state: GameState): boolean {
       sequence,
       state.corp.hq,
       0,
-      Math.min(2, state.corp.hq.length),
+      rule.max,
       "HQ-Karten in gewählter Reihenfolge unter R&D legen; leer lassen zum Passen",
       true,
     );
+    state.pendingChoice!.options.push({
+      id: "overload_zero",
+      value: 0,
+      label: "Ohne Karten überlasten",
+      metadata: {
+        optionKind: "overload_without_targets",
+        maintenanceSourceCardId: id,
+      },
+    });
     return true;
   }
   return false;
@@ -537,8 +545,13 @@ export function resolveCorpHandArchiveChoice(
     delete state.corpHandArchiveSequence;
     return;
   }
+  const zeroOverload =
+    seq.kind === "hq_before_access" && ids.includes("overload_zero");
+  if (zeroOverload && ids.length !== 1)
+    throw Error("corp_hq_zero_overload_selection_invalid");
+  const cardIds = zeroOverload ? [] : ids;
   if (
-    ids.some(
+    cardIds.some(
       (id) =>
         !state.corp.hq.includes(id) ||
         state.cardInstances[id]?.zone.side !== "corp" ||
@@ -598,15 +611,16 @@ export function resolveCorpHandArchiveChoice(
     seq.stage !== "choose" ||
     state.run.breach ||
     !operational(state, seq.sourceId) ||
-    ids.length > 2
+    cardIds.length > 2
   )
     throw Error("corp_hq_before_access_binding_changed");
-  if (ids.length) {
+  const used = zeroOverload || cardIds.length > 0;
+  if (used) {
     if (!canPayMaintenanceEntryCost(state, seq.sourceId))
       throw Error("corp_hq_before_access_cost_unavailable");
     payMaintenanceEntryCost(state, seq.sourceId);
-    state.corp.hq = state.corp.hq.filter((id) => !ids.includes(id));
-    for (const id of ids) {
+    state.corp.hq = state.corp.hq.filter((id) => !cardIds.includes(id));
+    for (const id of cardIds) {
       state.corp.rd.push(id);
       Object.assign(state.cardInstances[id]!, {
         zone: { side: "corp", zone: "rd" },
@@ -616,17 +630,23 @@ export function resolveCorpHandArchiveChoice(
     }
   }
   delete state.pendingChoice;
-  publicResult(action, seq, ids.length);
-  if (!ids.length) {
+  publicResult(action, seq, cardIds.length);
+  action.payload = {
+    ...action.payload,
+    corpHqBottomUsed: used,
+    corpHqBottomDrawPending: false,
+  };
+  if (!cardIds.length) {
     delete state.corpHandArchiveSequence;
     host.beforeAccess();
     return;
   }
   seq.stage = "drawing";
-  drawCorpCards(state, ids.length, {
+  drawCorpCards(state, cardIds.length, {
     kind: "corp_hand_archive",
     sourceCardId: seq.sourceId,
     sourceDefinitionId: seq.sourceDefinitionId,
   });
+  action.payload.corpHqBottomDrawPending = state.pendingCorpDraw !== undefined;
   if (!state.pendingCorpDraw) finishCorpHandArchiveDraw(state, action, host);
 }

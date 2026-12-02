@@ -555,7 +555,7 @@ export type CardSuccessfulRunFollowupImplementation =
       kind: "corp_hq_bottom_then_draw";
       timing: "after_successful_run_before_first_access";
       server: "hq";
-      min: 1;
+      min: 0;
       max: 2;
       ordering: "chosen_order";
       cost: { kind: "enter_maintenance" };

@@ -217,10 +217,47 @@ export function chronicleEventDetail(
   }
   if (hidden === "rd_reorder_draw" && action === "activated_card_ability")
     return say("rdReorderStarted");
+  if (b("corpHqBottomSelectionStarted") === true) {
+    if (!sourceId) throw new Error("chronicle_hq_bottom_source_missing");
+    return say(
+      "hqBottomStarted",
+      { subject: t(side === "corp" ? "actor.you" : "actor.corp") },
+      undefined,
+      "run",
+    );
+  }
   if (hidden === "draw_discard" && action === "resolve_choice")
     return say("handDiscarded", { count: known(n("movedCount")) });
   if (hidden === "archives_bottom" && action === "resolve_choice")
     return say("archivesBottom", { count: known(n("movedCount")) });
+  if (hidden === "hq_before_access" && action === "resolve_choice") {
+    const used = b("corpHqBottomUsed");
+    const pending = b("corpHqBottomDrawPending");
+    const count = n("movedCount");
+    if (
+      used === undefined ||
+      pending === undefined ||
+      count === undefined ||
+      !sourceId ||
+      !Number.isInteger(count) ||
+      count < 0 ||
+      count > 2 ||
+      (!used && count !== 0)
+    )
+      throw new Error("chronicle_hq_bottom_result_invalid");
+    return say(
+      !used
+        ? "hqBottomPassed"
+        : count === 0
+          ? "hqBottomZero"
+          : pending
+            ? "hqBottomDrawPending"
+            : "hqBottomUsed",
+      { count },
+      undefined,
+      "run",
+    );
+  }
 
   if (action === "break_subroutine" && b("breakerEndsRunAfterBreak") === true)
     return say(

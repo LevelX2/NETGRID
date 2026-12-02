@@ -415,14 +415,6 @@ export function visibleChoiceCardForOption(
   choice: ChoiceRequest,
   option: ChoiceRequest["options"][number],
 ): VisibleCard | undefined {
-  if (typeof option.value !== "string") return undefined;
-  const agendaPurgeCardId = agendaPurgeChoiceCardIdForOption(
-    state,
-    choice,
-    option,
-  );
-  if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
-  const cardId = option.value as CardInstanceId;
   if (choice.presentationKey === "corp_hand_archive_hq") {
     const sequence = state.corpHandArchiveSequence;
     if (
@@ -435,7 +427,22 @@ export function visibleChoiceCardForOption(
       choice.source !==
         `corp_hand_archive.${sequence.kind}:${sequence.sourceId}` ||
       choice.sourceCardInstanceId !== sequence.sourceId ||
-      choice.sourceCardDefinitionId !== sequence.sourceDefinitionId ||
+      choice.sourceCardDefinitionId !== sequence.sourceDefinitionId
+    )
+      throw Error("CORP_HQ_BOTTOM_CHOICE_VIEW_BINDING_INVALID");
+    if (option.metadata?.optionKind === "overload_without_targets") {
+      if (
+        sequence.kind !== "hq_before_access" ||
+        option.id !== "overload_zero" ||
+        option.value !== 0 ||
+        option.metadata.maintenanceSourceCardId !== sequence.sourceId
+      )
+        throw Error("CORP_HQ_ZERO_OVERLOAD_CHOICE_VIEW_BINDING_INVALID");
+      return undefined;
+    }
+    const cardId = option.value;
+    if (
+      typeof cardId !== "string" ||
       !state.corp.hq.includes(cardId) ||
       option.metadata?.targetCardInstanceId !== cardId ||
       option.metadata.targetDefinitionId !== definitionFor(state, cardId).id
@@ -443,6 +450,14 @@ export function visibleChoiceCardForOption(
       throw Error("CORP_HQ_BOTTOM_CHOICE_VIEW_BINDING_INVALID");
     return visibleOwnCard(state, cardId);
   }
+  if (typeof option.value !== "string") return undefined;
+  const agendaPurgeCardId = agendaPurgeChoiceCardIdForOption(
+    state,
+    choice,
+    option,
+  );
+  if (agendaPurgeCardId) return visibleOwnCard(state, agendaPurgeCardId);
+  const cardId = option.value as CardInstanceId;
   if (choice.source.startsWith("pre_access.top_rd_reorder_prefix:")) {
     const run = state.run;
     if (

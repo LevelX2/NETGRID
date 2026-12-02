@@ -32,6 +32,7 @@ import fr from "../../messages/fr.json";
 import { CardView } from "../cards/CardView";
 import { FieldCardChoicePanel } from "./ChoicePanels";
 import { hqBottomCardChoiceProps } from "./hq-bottom-card-choice";
+import { exactHq } from "../../../../tests/maintenance-window/repair-reactive-group/ai-fixture";
 
 function drawChoice() {
   const f = fixture();
@@ -53,6 +54,80 @@ function orderedChoice() {
 }
 
 describe("HQ bottom choice on the existing hand cards", () => {
+  it.each([
+    ["de", de, "Ohne Karten überlasten", "Passen"],
+    ["en", en, "Overload without moving cards", "Pass"],
+    ["fr", fr, "Surcharger sans déplacer de carte", "Passer"],
+  ] as const)(
+    "keeps empty-HQ zero use and pass separate in %s",
+    (locale, messages, zeroLabel, passLabel) => {
+      const f = corpFixture([674]);
+      exactHq(f.state, []);
+      let state = toRunner(f.state);
+      state = apply(
+        state,
+        offer(
+          state,
+          "runner",
+          (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+        ),
+      );
+      for (const view of [
+        getPlayerView(state, "corp"),
+        buildMatchPlayerOffer(getPlayerView(state, "corp")),
+      ]) {
+        const choice = view.pendingChoice!;
+        const option = choice.options[0]!;
+        const action = view.legalActions.find(
+          (a) => a.type === "resolve_choice",
+        )!;
+        expect(option.card).toBeUndefined();
+        expect(choiceOptionPresentationLabel(choice, option, locale)).toBe(
+          zeroLabel,
+        );
+        expect(shouldUseFieldCardChoice(choice, view)).toBe(true);
+        const markup = renderToStaticMarkup(
+          <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+            <FieldCardChoicePanel
+              choice={choice}
+              action={action}
+              selected={[]}
+              disabled={false}
+              highlighted={false}
+              onClear={vi.fn()}
+              onChoiceOptions={vi.fn()}
+            />
+          </IntlProvider>,
+        );
+        expect(markup).toContain(zeroLabel);
+        expect(markup).toContain(passLabel);
+        expect(markup).toContain(
+          'data-testid="field-card-choice-auxiliary-option"',
+        );
+        expect(markup).not.toContain("[missing");
+        if (isMatchOfferId(option.id)) {
+          const result = applyMatchActionOffer(state, {
+            matchId: state.matchId,
+            side: "corp",
+            actionId: action.actionId as number,
+            clientKnownStateVersion: state.stateVersion,
+            clientKnownMatchVersion: 1,
+            idempotencyKey: `zero-hq-${locale}`,
+            selectedChoices: {
+              choiceId: choice.choiceId as number,
+              selectedOptionIds: [option.id],
+            },
+          });
+          expect(result.ok).toBe(true);
+          if (!result.ok) throw new Error(result.error.code);
+          expect(
+            result.state.cardInstances[f.installed[674]![0]!]!.maintenance,
+          ).toBe(true);
+          assertReplay(state, result.state);
+        }
+      }
+    },
+  );
   it.each([
     ["de", de, "Wähle 1 HQ-Karte", "Deutsche Karte", /Passen|Reihenfolge/],
     ["en", en, "Choose 1 HQ card", "English card", /pass|order/],
