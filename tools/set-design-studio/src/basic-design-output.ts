@@ -12,6 +12,10 @@ import type { AgentInput } from "./adapter.ts";
 import { basicSketches, type BasicSketch } from "./basic-design.ts";
 import type { WorkerResult } from "./contracts.ts";
 import {
+  BASIC_DESIGN_CARDS_PER_PART,
+  basicDesignCapacity,
+} from "./basic-design-capacity.ts";
+import {
   BoundInputReader,
   type InputSourceBinding,
 } from "./sdk-input-source.ts";
@@ -153,17 +157,22 @@ export class BasicDesignOutput {
       "BASIC_DELIVERY_QUERY",
       "Nur gebundene Ziele sind lesbar.",
     );
+    const missingTargetIds = this.input.basicDesign!.targetIds.filter(
+      (id) => !parts.cards.some((card) => card.targetId === id),
+    );
     return {
       taskId: this.input.task.id,
       inputHash: this.input.task.inputHash,
       partsHash: digest(parts),
+      deliveryPlan: basicDesignCapacity(
+        this.input.basicDesign!.targetIds.length,
+      ),
+      nextTargetIds: missingTargetIds.slice(0, BASIC_DESIGN_CARDS_PER_PART),
       saved: parts.cards.map(({ targetId, workingTitle }) => ({
         targetId,
         workingTitle,
       })),
-      missingTargetIds: this.input.basicDesign!.targetIds.filter(
-        (id) => !parts.cards.some((card) => card.targetId === id),
-      ),
+      missingTargetIds,
       ...(Array.isArray(requested)
         ? {
             cards: parts.cards.filter((card) =>
@@ -181,6 +190,12 @@ export class BasicDesignOutput {
         args.cards.length > 0,
       "BASIC_DELIVERY_QUERY",
       "Teilabgabe benötigt ein nicht leeres cards-Array.",
+    );
+    ensure(
+      args.cards.length <= BASIC_DESIGN_CARDS_PER_PART,
+      "BASIC_DELIVERY_PART_TOO_LARGE",
+      `Teilabgaben enthalten höchstens ${BASIC_DESIGN_CARDS_PER_PART} Karten; design_output_status liefert das nächste Paket.`,
+      422,
     );
     // Validate the entire incoming part before touching an earlier valid part.
     const incoming = this.validate(args.cards);
@@ -258,7 +273,7 @@ export class BasicDesignOutput {
 }
 
 export const BASIC_OUTPUT_PROMPT = [
-  "Grunddesign wird während der Arbeit verlustfrei in Teilabgaben gespeichert: Nutze netgrid_bound_input.save_design_cards mit {cards:[...]} für einzelne Karten oder überschaubare Gruppen. Alle Felder und Vergleichsbelege aus basicDesign.protocol bleiben erhalten. Dies speichert ausschließlich deinen Vorschlag; es ändert keine Projektdateien und erteilt keine Freigabe. Bereits gespeicherte Karten dürfen gezielt ersetzt werden.",
-  "Beginne mit design_output_status. Dort stehen vorhandene und fehlende Ziele; mit {targetIds:[...]} liest du gespeicherte Karten vollständig. Setze vorhandene Entwürfe und deine bisherige Vorarbeit fort. Nach einem unterbrochenen Turn nicht bei null anfangen oder alle Quellen erneut lesen, wenn ihr unveränderter Inhalt bereits in dieser Sitzung vorliegt.",
+  `Grunddesign wird während der Arbeit verlustfrei in Teilabgaben gespeichert: Nutze netgrid_bound_input.save_design_cards mit {cards:[...]} für höchstens ${BASIC_DESIGN_CARDS_PER_PART} Karten je Aufruf. Bei ausführlichen Skizzen einzeln speichern. Entwickle den Gesamtzusammenhang des Auftrags, aber schreibe seine Karten schrittweise; keine große Sammelantwort am Schluss. Alle Felder und Vergleichsbelege aus basicDesign.protocol bleiben erhalten. Dies speichert ausschließlich deinen Vorschlag; es ändert keine Projektdateien und erteilt keine Freigabe. Bereits gespeicherte Karten dürfen gezielt ersetzt werden.`,
+  "Beginne mit design_output_status. deliveryPlan nennt Paketgröße und Zeitfenster; nextTargetIds liefert das nächste konkrete Kartenpaket. Bearbeite und speichere dieses Paket, bevor du die nächsten Karten ausschreibst. Wiederhole bis missingTargetIds leer ist. Mit {targetIds:[...]} liest du gespeicherte Karten vollständig. Setze vorhandene Entwürfe und deine bisherige Vorarbeit fort. Nach einem unterbrochenen Turn nicht bei null anfangen oder alle Quellen erneut lesen, wenn ihr unveränderter Inhalt bereits in dieser Sitzung vorliegt.",
   "Liefere nach Speicherung ALLER gebundenen Karten ein kurzes WorkerResult-JSON. proposal.body enthält ausschließlich das JSON {kind:'basic_design_delivery',partsHash,summary} mit dem zuletzt gemeldeten partsHash; bei Integration zusätzlich next:'iterate'|'ready_for_human' und directives. Die vollständigen Karten werden unverändert aus deinen gespeicherten Teilabgaben übernommen und regulär geprüft. Wiederhole die Karten nicht in der Schlussantwort. Keine Teilabgabe als vollständigen Entwurf behaupten.",
 ].join("\n\n");

@@ -9,6 +9,7 @@ import type { Task, SubmissionRepair } from "./contracts.ts";
 import { observeSdkUsage } from "./execution.ts";
 import { StudioStore } from "./store.ts";
 import { StudioError } from "./validation.ts";
+import { basicDesignCapacity } from "./basic-design-capacity.ts";
 import {
   prepareProduction,
   verifyProduction,
@@ -34,7 +35,7 @@ export function workerTimeLimitMs(task: {
     task.basicDesign.targetIds?.length
   )
     return (
-      Math.min(45, 15 * Math.ceil(task.basicDesign.targetIds.length / 8)) *
+      basicDesignCapacity(task.basicDesign.targetIds.length).timeLimitMinutes *
       60000
     );
   const review = task.workflow;
