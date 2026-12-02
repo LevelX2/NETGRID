@@ -184,10 +184,27 @@ describe("Maintenance Window ability chronicle", () => {
       const item = formatChronicleEvent(event, "runner", context("de"));
       expect(item.title).toBe(
         definitionId === 634
-          ? "Du: Nachtredaktion genutzt: 2 Karten gezogen."
+          ? "Du: Die Stadt schläft nie genutzt: 2 Karten gezogen."
           : "Du: Vorschuss genutzt: 2 Credits erhalten.",
       );
-      expect(item.title.match(/Nachtredaktion|Vorschuss/gu)).toHaveLength(1);
+      expect(item.title.match(/Die Stadt schläft nie|Vorschuss/gu)).toHaveLength(1);
+      if (definitionId === 634) {
+        for (const [locale, outcome] of [
+          ["de", ": Die Stadt schläft nie genutzt: 2 Karten gezogen."],
+          ["en", ": used The City Never Sleeps: drew 2 cards."],
+          ["fr", " : utilisation de The City Never Sleeps : 2 cartes piochées."],
+        ] as const) {
+          const ctx = context(locale);
+          for (const viewer of ["runner", "corp"] as const) {
+            const subject = ctx.translate(
+              viewer === "runner" ? "actor.you" : "actor.runner",
+            );
+            expect(formatChronicleEvent(event, viewer, ctx).title).toBe(
+              subject + outcome,
+            );
+          }
+        }
+      }
     },
   );
 

@@ -31,8 +31,8 @@
       "bytes": 731390,
       "cardId": 627,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-f96bf3efc8e0b339.png",
-      "replacementSha256": "f96bf3efc8e0b3394fae8939d1364f7a97d4fcba408e795d2146f732d87ff72e",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-cf9a484fd2c977d0.png",
+      "replacementSha256": "cf9a484fd2c977d0dbd7be488c3d7431dd333819e2314a3678fc12c21b226327",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-2fbf86a63350bd10.png",
         "maintenance_window_627-de-2fbf86a63350bd10.png"
@@ -46,8 +46,8 @@
       "bytes": 732463,
       "cardId": 627,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-f96bf3efc8e0b339.png",
-      "replacementSha256": "f96bf3efc8e0b3394fae8939d1364f7a97d4fcba408e795d2146f732d87ff72e",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-cf9a484fd2c977d0.png",
+      "replacementSha256": "cf9a484fd2c977d0dbd7be488c3d7431dd333819e2314a3678fc12c21b226327",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-96102ba9915d67c4.png",
         "maintenance_window_627-de-96102ba9915d67c4.png"
@@ -61,8 +61,8 @@
       "bytes": 725155,
       "cardId": 627,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-dbd7f9a28be6aa6e.png",
-      "replacementSha256": "dbd7f9a28be6aa6e0d5fe5ec384438b4f22941c70f60fd6b072c4863dbe7b638",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-f2f61f6e43b2597b.png",
+      "replacementSha256": "f2f61f6e43b2597be811e6f35401298e886fa166091a218c4b5ed8123d36a5a6",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-2454ad19f4acd8d5.png",
         "maintenance_window_627-en-2454ad19f4acd8d5.png"
@@ -76,8 +76,8 @@
       "bytes": 725898,
       "cardId": 627,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-dbd7f9a28be6aa6e.png",
-      "replacementSha256": "dbd7f9a28be6aa6e0d5fe5ec384438b4f22941c70f60fd6b072c4863dbe7b638",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-f2f61f6e43b2597b.png",
+      "replacementSha256": "f2f61f6e43b2597be811e6f35401298e886fa166091a218c4b5ed8123d36a5a6",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-d82a99f90e0e0afa.png",
         "maintenance_window_627-en-d82a99f90e0e0afa.png"
@@ -331,8 +331,8 @@
       "bytes": 729822,
       "cardId": 638,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-7a637dbcc9752845.png",
-      "replacementSha256": "7a637dbcc97528458b000f72cf3f792f4fcfd499b5555d0a5632f3355b52353d",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-ca7720fcf97b5133.png",
+      "replacementSha256": "ca7720fcf97b5133941b193d880eeb51387a3113636d6dc8188529eb3f27fc1e",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-16475f3fe7e083cc.png",
         "maintenance_window_mw-c02-de-16475f3fe7e083cc.png"
@@ -346,8 +346,8 @@
       "bytes": 729514,
       "cardId": 638,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-7a637dbcc9752845.png",
-      "replacementSha256": "7a637dbcc97528458b000f72cf3f792f4fcfd499b5555d0a5632f3355b52353d",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-ca7720fcf97b5133.png",
+      "replacementSha256": "ca7720fcf97b5133941b193d880eeb51387a3113636d6dc8188529eb3f27fc1e",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-82c112fcb3682d7a.png",
         "maintenance_window_mw-c02-de-82c112fcb3682d7a.png"
@@ -361,8 +361,8 @@
       "bytes": 729350,
       "cardId": 638,
       "locale": "de",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-7a637dbcc9752845.png",
-      "replacementSha256": "7a637dbcc97528458b000f72cf3f792f4fcfd499b5555d0a5632f3355b52353d",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-ca7720fcf97b5133.png",
+      "replacementSha256": "ca7720fcf97b5133941b193d880eeb51387a3113636d6dc8188529eb3f27fc1e",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-91dd2f97874b5f59.png",
         "maintenance_window_mw-c02-de-91dd2f97874b5f59.png"
@@ -376,8 +376,8 @@
       "bytes": 730165,
       "cardId": 638,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-b08508445a43cbd5.png",
-      "replacementSha256": "b08508445a43cbd5693b78bbecf5d90e4f05a486bc86c8beea6a871718640097",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-1ffcae8b9a90f884.png",
+      "replacementSha256": "1ffcae8b9a90f884acfaddb8eb9a79fea1cda6398f58355c43d02c243eef2b64",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-9c46d1985753f865.png",
         "maintenance_window_mw-c02-en-9c46d1985753f865.png"
@@ -391,8 +391,8 @@
       "bytes": 730163,
       "cardId": 638,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-b08508445a43cbd5.png",
-      "replacementSha256": "b08508445a43cbd5693b78bbecf5d90e4f05a486bc86c8beea6a871718640097",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-1ffcae8b9a90f884.png",
+      "replacementSha256": "1ffcae8b9a90f884acfaddb8eb9a79fea1cda6398f58355c43d02c243eef2b64",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-f48e3f3322629f50.png",
         "maintenance_window_mw-c02-en-f48e3f3322629f50.png"
@@ -406,8 +406,8 @@
       "bytes": 730603,
       "cardId": 638,
       "locale": "en",
-      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-b08508445a43cbd5.png",
-      "replacementSha256": "b08508445a43cbd5693b78bbecf5d90e4f05a486bc86c8beea6a871718640097",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-1ffcae8b9a90f884.png",
+      "replacementSha256": "1ffcae8b9a90f884acfaddb8eb9a79fea1cda6398f58355c43d02c243eef2b64",
       "referencePatterns": [
         "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-fb8536654f9a1108.png",
         "maintenance_window_mw-c02-en-fb8536654f9a1108.png"
@@ -2324,7 +2324,9 @@
       "path": "tmp/netgrid-source-audit-6bb1bff25-dotnet",
       "fingerprint": "fdd04032829134ea3061741ded368fb2c01f4f52b3e53c3059b49e574b31df3a",
       "bytes": 4792738,
-      "referencePatterns": ["tmp/netgrid-source-audit-6bb1bff25-dotnet"],
+      "referencePatterns": [
+        "tmp/netgrid-source-audit-6bb1bff25-dotnet"
+      ],
       "reason": "Abgeschlossene, nicht versionierte Build-/Browser-Testausgabe ohne aktuellen Eingabeverbraucher."
     },
     {
@@ -2332,7 +2334,9 @@
       "path": "tmp/netgrid-source-audit-6bb1bff25-firefox",
       "fingerprint": "8f15f7f574be0e2cb470d277f4d9e0f9523e8d25d0edd5fd40cabc4a8d2824c2",
       "bytes": 136840,
-      "referencePatterns": ["tmp/netgrid-source-audit-6bb1bff25-firefox"],
+      "referencePatterns": [
+        "tmp/netgrid-source-audit-6bb1bff25-firefox"
+      ],
       "reason": "Abgeschlossene, nicht versionierte Build-/Browser-Testausgabe ohne aktuellen Eingabeverbraucher."
     },
     {
@@ -2340,7 +2344,9 @@
       "path": "playwright-report/index.html",
       "fingerprint": "1b21b865cf52fefe8d1e318f5dc3b84f9eb51a4b30734615d121fb2de71aace5",
       "bytes": 525704,
-      "referencePatterns": ["playwright-report/index.html"],
+      "referencePatterns": [
+        "playwright-report/index.html"
+      ],
       "reason": "Abgeschlossene, nicht versionierte Build-/Browser-Testausgabe ohne aktuellen Eingabeverbraucher."
     }
   ],

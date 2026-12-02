@@ -192,7 +192,7 @@ Ergebnis bezeichnet der Text die Nutzung beziehungsweise die begonnene
 Auswahl; geplante Mengen gelten weiterhin nicht als ausgeführt.
 
 Wartungsfenster verwendet diesen Vertrag auch für Einzelaktionen. Vorrangrelais,
-Vorschuss und Nachtredaktion nennen Credit- beziehungsweise Ziehergebnisse.
+Vorschuss und Die Stadt schläft nie nennen Credit- beziehungsweise Ziehergebnisse.
 Boxenteams `repairedCardCount` und `paidRepairCredits` stammen aus der
 ausgeführten Reparatur und werden durch `public-card-ability-context.ts`
 veröffentlicht. ICE-Stärkeänderungen veröffentlichen dort ihren tatsächlichen

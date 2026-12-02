@@ -384,7 +384,7 @@ Die vollständigen Werte und Regeltexte liegen ausschließlich im
 | Runner | Icebreaker | Lattice | Eine andere Kostenkurve innerhalb bestehender Breaker-Regeln. |
 | Runner | Sonstiges Programm | Faultline | Selbsttrash für eine einmalige Stärkesenkung am aktuellen ICE. |
 | Runner | Hardware | Buffer Core | MU und ein kleiner endlicher Breaker-Vorrat ohne Auffüllung. |
-| Runner | Ressource | Rig Doctor | Ein sichtbarer Dauerrabatt für Programminstallationen aus der Hand. |
+| Runner | Ressource | Dr. Imani’s Backstreet Workshop | Ein sichtbarer Dauerrabatt für Programminstallationen aus der Hand. |
 | Runner | Prep | Crosswire | Ein Run mit einfacher Stärkesenkung statt einer offenen Folgeaufgabe. |
 | Runner | Prep | Cashout | Sofortige Wahl zwischen vollständigem Zugriff und begrenzter Auszahlung. |
 

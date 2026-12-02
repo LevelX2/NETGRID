@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "74a023a2fe5d9d11919c1b698cb5c26f430b719af3de14247af56c61a9ca150d",
+  "frameSHA256": "7e04f99ea587e130019c6bb516966608630379e26d029a8375d680ccfd57d511",
   "cards": [
     {
       "cardId": 622,
@@ -76,17 +76,17 @@
       "cardId": 627,
       "printingId": "maintenance_window_627",
       "title": {
-        "de": "Überbrückungszahlung",
-        "en": "Bridge Funding"
+        "de": "Die Zentrale springt ein",
+        "en": "Head Office Steps In"
       },
       "artifactHash": "608078d12088258e82e9f64955db0a85f33d484765039d376072de005ddae4d6",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_627-en-dbd7f9a28be6aa6e.png",
-        "sha256": "dbd7f9a28be6aa6e0d5fe5ec384438b4f22941c70f60fd6b072c4863dbe7b638"
+        "file": "generated-maintenance-window/maintenance_window_627-en-f2f61f6e43b2597b.png",
+        "sha256": "f2f61f6e43b2597be811e6f35401298e886fa166091a218c4b5ed8123d36a5a6"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_627-de-f96bf3efc8e0b339.png",
-        "sha256": "f96bf3efc8e0b3394fae8939d1364f7a97d4fcba408e795d2146f732d87ff72e"
+        "file": "generated-maintenance-window/maintenance_window_627-de-cf9a484fd2c977d0.png",
+        "sha256": "cf9a484fd2c977d0dbd7be488c3d7431dd333819e2314a3678fc12c21b226327"
       }
     },
     {
@@ -195,17 +195,17 @@
       "cardId": 634,
       "printingId": "maintenance_window_mw-r18",
       "title": {
-        "de": "Nachtredaktion",
-        "en": "Night Desk"
+        "de": "Die Stadt schläft nie",
+        "en": "The City Never Sleeps"
       },
       "artifactHash": "0ecef101cd1c52ebdfe7425d99c1de353d7af3b0e84df6cf2fd779714cf8bb15",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r18-en-ac872ee9a59a0359.png",
-        "sha256": "ac872ee9a59a03591fa2fb836a8b7b0708fa907346b38b4a2d5274569c7ab675"
+        "file": "generated-maintenance-window/maintenance_window_mw-r18-en-7053f483606998a0.png",
+        "sha256": "7053f483606998a0c308bf1817f80f12c1b06dee653997d1d48485367e580942"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r18-de-d98785593cd8ca43.png",
-        "sha256": "d98785593cd8ca437a7f2d16de1aa0f628e894835e155ecef74f8487bf8b3ba5"
+        "file": "generated-maintenance-window/maintenance_window_mw-r18-de-d83cfa2693ef61ef.png",
+        "sha256": "d83cfa2693ef61effd206b7665078ebaea6d19992a62f83e35dee85a29f60e24"
       }
     },
     {
@@ -263,17 +263,17 @@
       "cardId": 638,
       "printingId": "maintenance_window_mw-c02",
       "title": {
-        "de": "Liquiditätsfreigabe",
-        "en": "Liquidity Release"
+        "de": "Wir nennen das Effizienz",
+        "en": "We Call It Efficiency"
       },
       "artifactHash": "21546f2d3092224a697359e60b4451a03904c07f582c9b8218d52dc055c54103",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c02-en-b08508445a43cbd5.png",
-        "sha256": "b08508445a43cbd5693b78bbecf5d90e4f05a486bc86c8beea6a871718640097"
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-en-1ffcae8b9a90f884.png",
+        "sha256": "1ffcae8b9a90f884acfaddb8eb9a79fea1cda6398f58355c43d02c243eef2b64"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c02-de-7a637dbcc9752845.png",
-        "sha256": "7a637dbcc97528458b000f72cf3f792f4fcfd499b5555d0a5632f3355b52353d"
+        "file": "generated-maintenance-window/maintenance_window_mw-c02-de-ca7720fcf97b5133.png",
+        "sha256": "ca7720fcf97b5133941b193d880eeb51387a3113636d6dc8188529eb3f27fc1e"
       }
     },
     {
@@ -314,17 +314,17 @@
       "cardId": 641,
       "printingId": "maintenance_window_mw-r14",
       "title": {
-        "de": "Reservefach",
-        "en": "Reserve Compartment"
+        "de": "Vesper H-4",
+        "en": "Vesper H-4"
       },
       "artifactHash": "68c9da0e606c93cb5cd94c90eb4a912178d5d350a7b239141657624c8ab6d0bb",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r14-en-6b87363a282f1d78.png",
-        "sha256": "6b87363a282f1d784a145523d1ba8d648aeec158f7a5c50be1515d020ac068cc"
+        "file": "generated-maintenance-window/maintenance_window_mw-r14-en-059547807c70d0ef.png",
+        "sha256": "059547807c70d0ef767399ef9e482bd0b083304a9c99cab46260b94c44acaf1b"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r14-de-f6498373eb2aba61.png",
-        "sha256": "f6498373eb2aba61571f50b546f2c55e76e7dc2f1af397e03f8249d26b63ba62"
+        "file": "generated-maintenance-window/maintenance_window_mw-r14-de-d1fc400150d0feb6.png",
+        "sha256": "d1fc400150d0feb6805b62abc7eaf7236dba25460f80ebe98839bab65eabe05e"
       }
     },
     {
@@ -416,17 +416,17 @@
       "cardId": 647,
       "printingId": "maintenance_window_mw-r19",
       "title": {
-        "de": "Rig-Doktor",
-        "en": "Rig Doctor"
+        "de": "Dr. Imanis Hinterhofwerkstatt",
+        "en": "Dr. Imani’s Backstreet Workshop"
       },
       "artifactHash": "4ec78a74b3ee79b0a08a4dcea9e219199b91b479a82bcb7e3c76d82233f561f8",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r19-en-53eb76d30321d75f.png",
-        "sha256": "53eb76d30321d75fffeb64c2af08a200af0f9dffe009a41f324891c4b72cdb26"
+        "file": "generated-maintenance-window/maintenance_window_mw-r19-en-a987e300d8c535a3.png",
+        "sha256": "a987e300d8c535a3270d71966659a86fee229f2ad95a4d422e22626ed67355f5"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-r19-de-ce1a6b4ab90494df.png",
-        "sha256": "ce1a6b4ab90494df6d1c5214bd153774c31416f8ffa6980a3d4c006d23192cc7"
+        "file": "generated-maintenance-window/maintenance_window_mw-r19-de-a1398354ae7dcbd2.png",
+        "sha256": "a1398354ae7dcbd2f9fc24b1ecb1dc1796beb51c838f19e94963d0fbc2845b23"
       }
     },
     {
