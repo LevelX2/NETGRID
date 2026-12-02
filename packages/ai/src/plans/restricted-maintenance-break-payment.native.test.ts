@@ -160,7 +160,7 @@ it.each(["empty_pool", "cash", "hosted", "stale"] as const)(
         (c) => c.instanceId === f.ids.get(668),
       )!;
       const currentPool = pool.counterDisplays!.find((d) =>
-        d.creditPool?.uses.includes("using_icebreaker_during_run"),
+        d.creditPool?.uses?.includes("using_icebreaker_during_run"),
       )!;
       expect(currentPool).toBeDefined();
       Reflect.set(currentPool, "amount", 0);
