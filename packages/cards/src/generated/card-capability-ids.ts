@@ -766,4 +766,7 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [655, "printed_subroutines_end_the_run"],
   [655, "printed_subroutines_end_the_run_a"],
   [653, "return_program_and_install_grip_program"],
+  [661, "search_nonbreaker_program_to_grip"],
+  [662, "recover_faceup_heap_program"],
+  [663, "trash_resource_from_wide_faceup_board"],
 ];
