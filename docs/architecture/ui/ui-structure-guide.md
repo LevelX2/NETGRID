@@ -22,11 +22,30 @@
 - Normale Player-UI darf keinen FullState bekommen.
 - `page.tsx` soll nicht wieder neue Sammelbereiche für Card-, Action-, Recent-, Storage- oder Overlay-Helfer aufnehmen.
 
+## Badges auf Karten
+
+`CardView` sammelt Überlastung, Erschöpfung, Ablagezustand, Ziele, Modifikatoren,
+Stärke und Counter in `CardBadgeLayout`. Die gemeinsame Flexfläche verteilt
+die Badges ohne gegenseitige Überlagerung auf Zeilen. Einzelne Badges erhalten
+keine eigenen absoluten Positionswerte; Modifikator- und Agendagruppen geben
+ihre Badges an dieselbe Fläche weiter.
+
+Bei Kartenbildern reicht diese Fläche von 22 bis 57 Prozent der Kartenhöhe
+über der Illustration. Ein `ResizeObserver` misst die unskalierte Inhaltshöhe
+und passt die Gruppe bei Größen- und Zustandswechseln an. Gedruckter Titel und
+Regeltext bleiben frei. Text- und Kompaktkarten zeigen die Badges nach dem
+Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
+Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
+ihre eigenen semantischen Plätze.
+
 ## Kartenaktionsmenüs
 
 `features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen direkt
 als flache Liste und sendet beim Anklicken dieselbe `LegalAction`. Kurze
-Beschriftungen unterscheiden Modus und Ziel; der Tooltip erklärt den
+Beschriftungen nennen die Aktion und wiederholen den Namen der Karte, auf
+der das Menü geöffnet wurde, nicht. Diese Regel gilt zentral für alle Sets
+und auch für neue Karten. Modus, Menge, fremde Ziele und Kostenvarianten
+bleiben unterscheidbar; der Tooltip erklärt den
 vollständigen Effekt. Systempflege verwendet „Ziehe 3 Karten“ beziehungsweise
 „Bereinigen: Korp“, einen Fortnamen oder Fort und ICE-Position. Die
 Darstellungsangaben stammen aus der eigenen Engine-Aktionsprojektion;
@@ -130,6 +149,18 @@ sein bisheriges Asset. Das helle Asset wurde mit dem eingebauten
 
 > Use case: stylized-concept. Create a new wide 16:9 raster background asset for the LIGHT THEME of a cyberpunk card game board. An airy luminous cyberspace data architecture: pearlescent white and very pale ice-blue space, delicate translucent glasslike server towers and fine cyan circuit traces toward the side edges, subtle restrained warm silver/gold data accents. Perspective grid fading into an open bright misty center. High-key diffuse daylight, sophisticated calm futuristic atmosphere. Very low contrast overall so dark text and cards above remain clear; mostly near-white/light gray, avoid large dark patches or harsh saturated neon. Background only, no characters, no cards, no panels, no text, no logos, no watermark. Wide quiet central negative space and fine detail concentrated near perimeter. Crisp polished digital environment illustration, not a UI mockup. Generate and save the image.
 
+## Credit- und Kostensymbole
+
+Kreditbestände und Kreditkosten werden als Zahl innerhalb einer Münze
+dargestellt. Die Zahl steht mittig; das gilt auch für `0`, mehrstellige
+Beträge und angebotene variable Kosten wie `X`. Maßgeblich ist die gemeinsame
+[Credit-Layoutvorgabe](../card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+für UI, Kartenbilder, Textkarten, Tooltips und Kostenbuttons.
+
+[Subroutinen](../card-rules/card-rule-text-formatting-spec.md#ice-subroutines)
+beginnen links mit einer eigenen Symbolspalte. Der Text ist linksbündig;
+umgebrochene Folgezeilen stehen unter dem Text der ersten Zeile.
+
 ## Run-Stufen und Aktionssymbole
 
 Im Run-Fenster beginnen die Phasennamen links auf derselben Textachse;
@@ -157,7 +188,7 @@ Tooltip und Aktionstext erklären das Beenden des Runs in Deutsch, Englisch
 und Französisch; der Aktionstext ist an die Capability
 `onr_classic_001_data-fort-remapping:spend_remap_counter_end_run` gebunden.
 
-Bei _Ice Transmutation_ zeigt das gewählte ICE links ein Subroutinensymbol
+Bei _Ice Transmutation_ zeigt das gewählte ICE in der Badgefläche ein Subroutinensymbol
 mit dem Multiplikator aus seinem sichtbaren `ice_mark_modifier`. Ein Marker
 ergibt ×2, zwei Marker ergeben ×3. Der Tooltip erklärt die Wiederholung der
 eigenen Subroutinen und nennt die Gesamtzahl aus `effectiveRunQuote`, wenn
@@ -241,10 +272,19 @@ und StateVersion. Das nächste bestätigte State-Update oder erfolgreiche
 Receipt derselben Bindung ab dieser Version entfernt ihn. Ältere Ansichten,
 fremde Bindungen und neuere unabhängige Fehler werden dadurch nicht gelöscht.
 
-Rez-Schaltflächen lösen den Kartennamen über die `cardId` der LegalAction
-und die bekannte Karte im PlayerView beziehungsweise Kartenmenü auf.
-Damit nennen Run-Fenster, Aktionspanel und Kartenmenüs das Rez-Ziel in
-Deutsch, Englisch und Französisch auch ohne Titel in den Aktionsmetadaten.
+Rez-Schaltflächen verwenden einen gemeinsamen Formatter für die Standardaktion
+`rez_card` beziehungsweise `rez_ice`. Im Kartenmenü heißt sie in DE/EN/FR
+„Rezzen“ / „Rez“ / „Activer“, ohne den eigenen Kartennamen. X, zusätzliche
+ETR-Subroutinen und gewählte Subtypen werden aus den strukturierten
+Aktionsdaten ergänzt; andere Rabattquellen und zum Derezz gewähltes ICE
+bleiben im Brettmenü benannt. Fehlerhafte Varianten scheitern sichtbar.
+Außerhalb des Kartenmenüs nennen Run-Fenster und Aktionspanel zusätzlich das
+Rez-Ziel. Dessen Titel stammt über die `cardId` aus der bekannten Karte im
+PlayerView und dem Präsentationsindex der Oberflächensprache. Die unabhängig
+gewählte Sprache der gedruckten Karte verändert diesen UI-Text nicht. Weder
+ein geparstes Engine-Label noch eine kartenspezifische Textausnahme ist nötig.
+`card-context-action-labels.test.tsx` prüft den vollständigen öffentlichen
+ICE-/Asset-/Upgrade-Bestand, echte Engine-Angebote und die gerenderten Menüs.
 
 Auswahlen zum Einschieben von ICE aus HQ vor dem erfolgreichen Run binden
 ihre Fähigkeitsquelle über `sourceCardInstanceId` und

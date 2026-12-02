@@ -23,6 +23,11 @@ ausführbare Gates als führend.
   Neue Karten benötigen dafür keine eigenen UI-Labels. Den Vertrag und die
   erforderliche Menüregression führt
   `docs/architecture/ui/ui-structure-guide.md#kartenaktionsmenüs`.
+- Kartenaktionsmenüs benennen die Aktion ohne Wiederholung des eigenen
+  Kartennamens; Modus, fremde Ziele und Varianten bleiben unterscheidbar.
+  Standardaktionen wie Rezzen beziehen ihre Texte zentral aus der gemeinsamen
+  Aktionspräsentation anhand strukturierter LegalActions. Neue Karten benötigen
+  dafür keine eigenen Aktionslabels.
 - Technische Dateinamen, Pfade, Code-Symbole, IDs, Markdown-Links und originale Quellzitate bleiben in ihrer technischen oder originalen Schreibweise.
 
 ## Coordinator und Rollenrouting

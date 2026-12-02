@@ -1455,9 +1455,9 @@
       "acceptInstallations": "Installationen übernehmen"
     },
     "runOutcome": {
+      "title": "Run-Ergebnis",
       "hqSuccess": "Erfolgreicher HQ-Run",
       "creditsLost": "Die Korp verliert {amount, plural, one {# Credit} other {# Credits}}. Kein Karten-Access auf HQ.",
-      "title": "Run-Ergebnis",
       "continue": "Weiter"
     },
     "damage": {
@@ -1483,6 +1483,7 @@
       "continue": "Weiter"
     },
     "access": {
+      "archivesRevealed": "Archivkarten aufgedeckt",
       "sourceDescription": {
         "hq_agendas": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {count, plural, one {eine Agenda} other {# Agenden}} aus HQ durch {source} vorgezeigt.",
         "rd_cards": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {count, plural, one {die oberste R&D-Karte} other {die obersten # R&D-Karten}} durch {source} aufgedeckt.",
@@ -1495,7 +1496,6 @@
         "trashed": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} {card} getrasht.",
         "stolen": "{actor, select, you {Du hast} runner {Der Runner hat} other {Die Korp hat}} die Agenda {card} erbeutet."
       },
-      "archivesRevealed": "Archivkarten aufgedeckt",
       "confirmAgenda": "Agenda bestätigen",
       "hqAgendasRevealed": "HQ-Agenden vorgezeigt",
       "accessTo": "Zugriff auf {server}",
@@ -1870,7 +1870,7 @@
     "hiddenCard": "Verdeckte Karte",
     "hidden": "Verdeckt",
     "tapped": "Getappt",
-    "maintenance": "In Wartung",
+    "maintenance": "Überlastet",
     "currentIce": "Aktuelles ICE",
     "beingViewed": "Karte wird gerade angesehen",
     "targetIce": "Ziel-ICE: {target}",

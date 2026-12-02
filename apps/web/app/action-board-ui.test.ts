@@ -1671,7 +1671,7 @@ describe("V1.0.5 action board UI helpers", () => {
   });
 
   it.each(["de", "en", "fr"] as const)(
-    "names the actual rez target in %s for ICE, assets and upgrades in every action surface",
+    "names the rez target in standalone %s actions and omits it on the card",
     (locale) => {
       for (const [title, type] of [
         ["Dr. Dreff", "upgrade"],
@@ -1717,7 +1717,7 @@ describe("V1.0.5 action board UI helpers", () => {
           runAwareActionButtonLabel(running, action, undefined, locale),
         ).toBe(expected);
         expect(boardCardActionLabel(running, action, undefined, locale)).toBe(
-          expected,
+          locale === "de" ? "Rezzen" : locale === "fr" ? "Activer" : "Rez",
         );
         expect(
           contextualCardActionLabelWithoutCatalog(
@@ -1726,7 +1726,9 @@ describe("V1.0.5 action board UI helpers", () => {
             locale,
             target,
           ),
-        ).toBe(expected);
+        ).toBe(
+          locale === "de" ? "Rezzen" : locale === "fr" ? "Activer" : "Rez",
+        );
         expect(action).toEqual(before);
         const { run: _run, ...outsideRun } = running;
         expect(

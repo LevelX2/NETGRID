@@ -100,6 +100,16 @@ Auswahl- und Aktionsformatierer erhalten eine abgeleitete Präsentation mit den
 gewählten Titeln; der Katalog wird dabei nicht verändert. Mengenbuttons und
 Auswahlbestätigungen nennen denselben Titel wie die zugehörige Karte.
 
+Kartennamen in UI-Aktionstexten und der ICE-Zeile im Run-Kopf folgen der
+Oberflächensprache über `useCardDisplayPresentations`. Die gedruckten Karten
+behalten ihre unabhängig gewählte Kartensprache. Im Kartenmenü entfällt
+der eigene Kartenname vollständig; Standardaktionen wie Rezzen verwenden
+den gemeinsamen Aktionsformatter. Rezvarianten, Rabattquellen
+und zum Derezz gewähltes ICE bleiben über die strukturierten Aktionsdaten
+unterscheidbar. `run-card-language.test.tsx` prüft den gerenderten Dialog in
+allen neun Kombinationen aus Oberflächen- und Kartensprache sowie verdecktes
+ICE; PlayerView und LegalActions bleiben unverändert.
+
 Kartennamen in Ereignisfenstern folgen ebenfalls der Oberflächensprache:
 Zugriffsergebnisse, Schadensquellen, Aufdeckquellen, erfolgreiche Runs und
 Trace-Verhinderungsquellen verwenden sichtbare Definitions-IDs und denselben

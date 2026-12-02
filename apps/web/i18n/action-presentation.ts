@@ -86,11 +86,13 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   actionMoveToRemoved: "Remove card from the game",
   actionReturnFromSetAside: "Return set-aside card",
   actionChangeControl: "Change card control",
-  actionEnterMaintenance: "Enter maintenance",
-  actionDeclineMaintenance: "Continue without maintenance",
-  actionRepairCard: "Repair card",
-  costSourceMaintenance: "Source enters maintenance",
-  costSourcesMaintenance: "{count} sources enter maintenance",
+  actionEnterMaintenance: "Overload",
+  actionOverloadCard: "Overload: {card}",
+  actionMaintainCard: "Maintenance: {card}",
+  actionDeclineMaintenance: "Continue without overload",
+  actionRepairCard: "Perform maintenance",
+  costSourceMaintenance: "Overload source",
+  costSourcesMaintenance: "Overload {count} sources",
   serverArchives: "Archives",
   serverNewRemote: "new remote",
   serverRemote: "Remote {number}",
@@ -130,7 +132,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   groupVirusCounters: "Virus counters",
   groupTurn: "Turn",
   groupSpecialZones: "Special zones",
-  groupMaintenance: "Maintenance",
+  groupMaintenance: "Overload / maintenance",
   groupControl: "Control",
   groupInstallSequence: "Installation sequence",
   groupDecision: "Decision",
@@ -194,12 +196,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePreventDamagePaid:
     "{card}: pay {credits} {creditUnit} to prevent {amount} damage",
   choicePreventDamageMaintenance:
-    "{card}: pay {credits} {creditUnit} and enter maintenance to prevent {amount} damage",
+    "{card}: Overload: pay {credits} {creditUnit} to prevent {amount} damage",
   choiceAvoidTagTrashDraw:
     "{card}: trash to avoid 1 tag, then draw {draw} cards",
 
   choiceCorpHandArchiveRecovery:
-    "Pay 1 credit and put the source into maintenance: return the trashed card to HQ",
+    "Overload: Pay 1 credit to return the trashed card to HQ",
   choicePromptCorpHandArchiveDiscard:
     "Discard the required number of cards from HQ",
   choicePromptCorpHandArchiveBottom:
@@ -216,7 +218,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choiceHqBottomSelect: "Select {card} to put under R&D",
   choiceHqBottomUnselect: "Remove {card} from the selection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Return this trashed card to HQ for 1 credit and source maintenance?",
+    "Overload the source and pay 1 credit to return this trashed card to HQ?",
 
   choiceDecline: "Decline",
   choiceBid: "Bid {amount} {credits}",
@@ -295,7 +297,7 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptTraceStartReaction: "React before either trace bid?",
   choicePrintedNormalMode: "Normal mode",
   choicePrintedMaintenanceMode:
-    "Maintenance mode — put the source into maintenance",
+    "Overload — overload the source",
   choicePrintedEndRun: "End the run",
   choicePromptPrintedSubroutineMode:
     "Choose one mode for the unbroken subroutine",
@@ -498,11 +500,13 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   actionMoveToRemoved: "Karte aus dem Spiel entfernen",
   actionReturnFromSetAside: "Beiseitegelegte Karte zurückholen",
   actionChangeControl: "Kartenkontrolle wechseln",
-  actionEnterMaintenance: "In Wartung gehen",
-  actionDeclineMaintenance: "Ohne Wartung fortsetzen",
-  actionRepairCard: "Karte reparieren",
-  costSourceMaintenance: "Quelle in Wartung",
-  costSourcesMaintenance: "{count} Quellen in Wartung",
+  actionEnterMaintenance: "Überlasten",
+  actionOverloadCard: "Überlasten: {card}",
+  actionMaintainCard: "Wartung: {card}",
+  actionDeclineMaintenance: "Ohne Überlastung fortsetzen",
+  actionRepairCard: "Wartung durchführen",
+  costSourceMaintenance: "Quelle überlasten",
+  costSourcesMaintenance: "{count} Quellen überlasten",
   serverArchives: "Archive",
   serverNewRemote: "neuem Remote",
   serverRemote: "Remote {number}",
@@ -542,7 +546,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   groupVirusCounters: "Virus-Counter",
   groupTurn: "Zug",
   groupSpecialZones: "Spezialzonen",
-  groupMaintenance: "Wartung",
+  groupMaintenance: "Überlastung / Wartung",
   groupControl: "Kontrolle",
   groupInstallSequence: "Installationssequenz",
   groupDecision: "Entscheidung",
@@ -607,12 +611,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePreventDamagePaid:
     "{card}: {credits} {creditUnit} zahlen, um {amount} Schaden zu verhindern",
   choicePreventDamageMaintenance:
-    "{card}: {credits} {creditUnit} zahlen und in Wartung gehen, um {amount} Schaden zu verhindern",
+    "{card}: Überlastung: {credits} {creditUnit} zahlen, um {amount} Schaden zu verhindern",
   choiceAvoidTagTrashDraw:
     "{card}: trashen, um 1 Tag zu vermeiden, dann {draw} Karten ziehen",
 
   choiceCorpHandArchiveRecovery:
-    "1 Credit zahlen und Quelle in Wartung versetzen: getrashte Karte nach HQ nehmen",
+    "Überlastung: 1 Credit zahlen, um die getrashte Karte nach HQ zu nehmen",
   choicePromptCorpHandArchiveDiscard:
     "Die geforderte Anzahl Karten aus HQ abwerfen",
   choicePromptCorpHandArchiveBottom:
@@ -629,7 +633,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomSelect: "{card} zum Unterlegen unter R&D auswählen",
   choiceHqBottomUnselect: "{card} aus der Auswahl entfernen (Position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Diese getrashte Karte für 1 Credit und Wartung der Quelle nach HQ nehmen?",
+    "Die Quelle überlasten und 1 Credit zahlen, um diese getrashte Karte nach HQ zu nehmen?",
 
   choiceDecline: "Ablehnen",
   choiceBid: "{amount} {credits} bieten",
@@ -709,7 +713,7 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
   choicePrintedNormalMode: "Grundmodus",
-  choicePrintedMaintenanceMode: "Wartungsmodus — Quelle in Wartung versetzen",
+  choicePrintedMaintenanceMode: "Überlastung — Quelle überlasten",
   choicePrintedEndRun: "Run beenden",
   choicePromptPrintedSubroutineMode:
     "Einen Modus der ungebrochenen Subroutine wählen",
@@ -910,11 +914,13 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   actionMoveToRemoved: "Retirer une carte de la partie",
   actionReturnFromSetAside: "Récupérer la carte mise de côté",
   actionChangeControl: "Changer le contrôle de la carte",
-  actionEnterMaintenance: "Passer en maintenance",
-  actionDeclineMaintenance: "Continuer sans maintenance",
-  actionRepairCard: "Réparer la carte",
-  costSourceMaintenance: "Source en maintenance",
-  costSourcesMaintenance: "{count} sources en maintenance",
+  actionEnterMaintenance: "Surcharger",
+  actionOverloadCard: "Surcharger : {card}",
+  actionMaintainCard: "Maintenance : {card}",
+  actionDeclineMaintenance: "Continuer sans surcharge",
+  actionRepairCard: "Effectuer la maintenance",
+  costSourceMaintenance: "Surcharger la source",
+  costSourcesMaintenance: "Surcharger {count} sources",
   serverArchives: "Archives",
   serverNewRemote: "nouveau serveur distant",
   serverRemote: "Serveur distant {number}",
@@ -954,7 +960,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   groupVirusCounters: "Pions Virus",
   groupTurn: "Tour",
   groupSpecialZones: "Zones spéciales",
-  groupMaintenance: "Maintenance",
+  groupMaintenance: "Surcharge / maintenance",
   groupControl: "Contrôle",
   groupInstallSequence: "Séquence d'installation",
   groupDecision: "Décision",
@@ -1020,12 +1026,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePreventDamagePaid:
     "{card} : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
   choicePreventDamageMaintenance:
-    "{card} : payer {credits} {creditUnit} et entrer en maintenance pour prévenir {amount} dégâts",
+    "{card} : Surcharge : payer {credits} {creditUnit} pour prévenir {amount} dégâts",
   choiceAvoidTagTrashDraw:
     "{card} : effacer pour éviter 1 tag, puis piocher {draw} cartes",
 
   choiceCorpHandArchiveRecovery:
-    "Payer 1 crédit et mettre la source en maintenance : reprendre la carte effacée en QG",
+    "Surcharge : payer 1 crédit pour reprendre la carte effacée en QG",
   choicePromptCorpHandArchiveDiscard:
     "Défausser le nombre requis de cartes du QG",
   choicePromptCorpHandArchiveBottom:
@@ -1042,7 +1048,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choiceHqBottomSelect: "Sélectionner {card} pour la placer sous R&D",
   choiceHqBottomUnselect: "Retirer {card} de la sélection (position {position})",
   choicePromptCorpHandArchiveRecovery:
-    "Reprendre cette carte effacée en QG pour 1 crédit et la maintenance de la source ?",
+    "Surcharger la source et payer 1 crédit pour reprendre cette carte effacée en QG ?",
 
   choiceDecline: "Refuser",
   choiceBid: "Miser {amount} {credits}",
@@ -1127,7 +1133,7 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
   choicePrintedNormalMode: "Mode normal",
   choicePrintedMaintenanceMode:
-    "Mode maintenance — mettre la source en maintenance",
+    "Surcharge — surcharger la source",
   choicePrintedEndRun: "Terminer le piratage",
   choicePromptPrintedSubroutineMode:
     "Choisir un mode de la sous-routine non neutralisée",
