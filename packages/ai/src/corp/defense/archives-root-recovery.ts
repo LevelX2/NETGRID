@@ -205,6 +205,8 @@ export function corpArchivesRootRecoverySignal(
   );
   const handArchive =
     candidate.costProfile.costKnownStatus === "known" &&
+    typeof candidate.costProfile.clickCost === "number" &&
+    typeof candidate.costProfile.creditCost === "number" &&
     action.costs.every((cost) =>
       Object.keys(cost).every((key) => key === "credits" || key === "clicks"),
     )
