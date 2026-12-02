@@ -22,6 +22,25 @@
 - Normale Player-UI darf keinen FullState bekommen.
 - `page.tsx` soll nicht wieder neue Sammelbereiche für Card-, Action-, Recent-, Storage- oder Overlay-Helfer aufnehmen.
 
+## Badges auf Karten
+
+`CardView` sammelt Zustände wie „In Wartung“, Erschöpfung und Ablage sowie
+Ziel-, Modifikator-, Stärke- und Counter-Badges in `CardBadgeLayout`. Ihre
+Reihenfolge bestimmt die Platzierung pro Karteninstanz. Die gemeinsame
+Flexfläche verteilt sie ohne gegenseitige Überlagerung auf Zeilen; einzelne
+Badges erhalten keine eigenen absoluten Positionswerte. Modifikator- und
+Agenda-Badgegruppen geben ihre einzelnen Badges an dieselbe Fläche weiter.
+
+Bei Kartenbildern reicht diese Fläche von 22 bis 57 Prozent der Kartenhöhe
+über der Illustration und bleibt seitlich eingerückt. Ein `ResizeObserver`
+passt die gesamte Badgegruppe bei Platzmangel an diese Höhe an, auch nach
+Größen- und Zustandswechseln. Er misst die unskalierte Inhaltshöhe; die
+Transformation verändert diese Messung nicht. Gedruckter Titel und
+Regeltext bleiben dadurch frei. Text- und Kompaktkarten zeigen die Badges im
+normalen Inhaltsfluss nach dem Titel. Setangaben, Instanz-/Lebenszyklusmarkierungen,
+ICE-Position und Run-/Ansichtsmarker behalten ihre eigenen semantischen
+Plätze. Tooltip-Auslöser bleiben innerhalb der Badgefläche bedienbar.
+
 ## Bestätigter WebSocket-Matchbeitritt
 
 Ein geöffneter WebSocket bleibt zunächst `connecting`. Erst
@@ -95,7 +114,7 @@ Tooltip und Aktionstext erklären das Beenden des Runs in Deutsch, Englisch
 und Französisch; der Aktionstext ist an die Capability
 `onr_classic_001_data-fort-remapping:spend_remap_counter_end_run` gebunden.
 
-Bei _Ice Transmutation_ zeigt das gewählte ICE links ein Subroutinensymbol
+Bei _Ice Transmutation_ zeigt das gewählte ICE in der Badgefläche ein Subroutinensymbol
 mit dem Multiplikator aus seinem sichtbaren `ice_mark_modifier`. Ein Marker
 ergibt ×2, zwei Marker ergeben ×3. Der Tooltip erklärt die Wiederholung der
 eigenen Subroutinen und nennt die Gesamtzahl aus `effectiveRunQuote`, wenn

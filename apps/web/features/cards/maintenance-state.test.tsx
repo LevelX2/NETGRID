@@ -118,6 +118,37 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     expect(markup).toContain(`<span>${language.state}</span>`);
   });
 
+  it("collects coexisting statuses and counters only on their own card", () => {
+    const card = {
+      ...knownCard("runner"),
+      tapped: true,
+      counterDisplays: [
+        {
+          id: "stored_credits",
+          amount: 3,
+          displayKind: "stored_credits" as const,
+          label: "Credits",
+          ariaLabel: "3 Credits",
+        },
+      ],
+    };
+    const markup = renderCard(card);
+    const badgeArea = markup.slice(
+      markup.indexOf('class="cardBadgeFlow"'),
+      markup.indexOf("</button>"),
+    );
+    expect(badgeArea).toContain(
+      `<span>${language.messages.Cards.tapped}</span>`,
+    );
+    expect(badgeArea).toContain('data-testid="card-maintenance-badge"');
+    expect(badgeArea).toContain('data-testid="stored-credits-badge"');
+    const repaired = knownCard("runner");
+    delete repaired.maintenance;
+    expect(renderCard(repaired)).not.toContain(
+      'data-testid="card-badge-layout"',
+    );
+  });
+
   it("shows source maintenance alongside the actual credit and action costs", () => {
     const current = action([
       { clicks: 1 },
