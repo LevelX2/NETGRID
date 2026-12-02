@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Bizarre Verschlüsselung",
         rulesText:
-          "Nur in einem Neben-Datenfort installierbar.\n\nDer Runner wertet Agenden, auf die er von diesem Datenfort aus zugreift, nicht sofort. Lege sie stattdessen in das Datenfort zurück. Zu Beginn seines nächsten Zuges wertet er jede dieser Agenden, die sich noch in diesem Datenfort befindet.",
+          "Nur in Neben-Datenforts installierbar.\n\nGreift der Runner hier auf Agenden zu, lege sie statt der Wertung ins Datenfort zurück. Zu Beginn seines nächsten Zuges wertet er jede davon, die noch dort liegt.",
       },
     },
   },

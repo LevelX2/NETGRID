@@ -1,12 +1,12 @@
 # Deutsche Kartenbilder für das Originalset
 
-Stand: 30.11.2026
+Stand: 02.12.2026
 
-Der Bestand umfasst alle 33 Originalset-Agenden und die ersten zehn von 26
-Originalset-Upgrades: 43 separate eigene Illustrationen und 43 vollständige
-deutsche Kartenbilder. Die Kartenbilder
-sind reine Anzeigequellen; CardSpecs und Rules Engine führen weiterhin die
-Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
+Der Bestand umfasst alle 33 Originalset-Agenden und 23 von 26
+Originalset-Upgrades: 56 vollständige deutsche Kartenbilder. Insgesamt
+liegen 58 eigene Illustrationen vor; zwei Upgrades warten noch auf die
+Textprüfung. Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules
+Engine führen Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
 ## Geprüfte Fassungen im gemeinsamen Agenda-Rahmen
 
@@ -136,47 +136,47 @@ Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 
 ## Upgrades im silbernen Rahmen
 
-| Definition | Originaltitel                 | Deutscher Titel                                                                                | Rez / Trash |
-| ---------- | ----------------------------- | ---------------------------------------------------------------------------------------------- | ----------- |
-| 561        | Aardvark                      | [Erdferkel](rendered/full/onr_v1_349_aardvark.png)                                             | 0 / 4       |
-| 562        | Antiquated Interface Routines | [Veraltete Schnittstellenroutinen](rendered/full/onr_v1_350_antiquated-interface-routines.png) | 2 / 1       |
-| 563        | Bizarre Encryption Scheme     | [Bizarre Verschlüsselung](rendered/full/onr_v1_351_bizarre-encryption-scheme.png)              | 0 / 1       |
-| 564        | Chester Mix                   | [Chester Mix](rendered/full/onr_v1_352_chester-mix.png)                                        | 0 / 3       |
-| 565        | Chimera                       | [Chimäre](rendered/full/onr_v1_353_chimera.png)                                                | 2 / 3       |
-| 566        | Crybaby                       | [Heulsuse](rendered/full/onr_v1_354_crybaby.png)                                               | 1 / 2       |
-| 567        | Crystal Palace Station Grid   | [Stationsnetz Crystal Palace](rendered/full/onr_v1_355_crystal-palace-station-grid.png)        | 5 / 5       |
-| 568        | Dedicated Response Team       | [Eingreifteam](rendered/full/onr_v1_356_dedicated-response-team.png)                           | 1 / 2       |
-| 569        | Dieter Esslin                 | [Dieter Esslin](rendered/full/onr_v1_357_dieter-esslin.png)                                    | 0 / 3       |
-| 570        | Dr. Dreff                     | [Dr. Dreff](rendered/full/onr_v1_358_dr-dreff.png)                                             | 0 / 3       |
+| Definition | Originaltitel | Deutscher Titel | Rez / Trash |
+| --- | --- | --- | --- |
+| 561 | Aardvark | [Erdferkel](rendered/full/onr_v1_349_aardvark.png) | 0 / 4 |
+| 562 | Antiquated Interface Routines | [Veraltete Schnittstellenroutinen](rendered/full/onr_v1_350_antiquated-interface-routines.png) | 2 / 1 |
+| 563 | Bizarre Encryption Scheme | [Bizarre Verschlüsselung](rendered/full/onr_v1_351_bizarre-encryption-scheme.png) | 0 / 1 |
+| 564 | Chester Mix | [Chester Mix](rendered/full/onr_v1_352_chester-mix.png) | 0 / 3 |
+| 565 | Chimera | [Chimäre](rendered/full/onr_v1_353_chimera.png) | 2 / 3 |
+| 566 | Crybaby | [Heulsuse](rendered/full/onr_v1_354_crybaby.png) | 1 / 2 |
+| 567 | Crystal Palace Station Grid | [Stationsnetz Crystal Palace](rendered/full/onr_v1_355_crystal-palace-station-grid.png) | 5 / 5 |
+| 568 | Dedicated Response Team | [Eingreifteam](rendered/full/onr_v1_356_dedicated-response-team.png) | 1 / 2 |
+| 569 | Dieter Esslin | [Dieter Esslin](rendered/full/onr_v1_357_dieter-esslin.png) | 0 / 3 |
+| 570 | Dr. Dreff | [Dr. Dreff](rendered/full/onr_v1_358_dr-dreff.png) | 0 / 3 |
+| 571 | Jenny Jett | [Jenny Jett](rendered/full/onr_v1_359_jenny-jett.png) | 1 / 1 |
+| 572 | Jerusalem City Grid | [Stadtnetz Jerusalem](rendered/full/onr_v1_360_jerusalem-city-grid.png) | 2 / 5 |
+| 573 | Namatoki Plaza | [Namatoki Plaza](rendered/full/onr_v1_361_namatoki-plaza.png) | 3 / 1 |
+| 574 | New Galveston City Grid | [Stadtnetz New Galveston](rendered/full/onr_v1_362_new-galveston-city-grid.png) | 1 / 4 |
+| 575 | Olivia Salazar | [Olivia Salazar](rendered/full/onr_v1_363_olivia-salazar.png) | 0 / 1 |
+| 576 | Omni Kismet, Ph.D. | [Omni Kismet, Ph.D.](rendered/full/onr_v1_364_omni-kismet-ph-d.png) | 0 / 3 |
+| 577 | Paris City Grid | [Stadtnetz Paris](rendered/full/onr_v1_365_paris-city-grid.png) | 2 / 6 |
+| 578 | Red Herrings | [Falsche Fährten](rendered/full/onr_v1_366_red-herrings.png) | 1 / 1 |
+| 579 | Rio de Janeiro City Grid | [Stadtnetz Rio de Janeiro](rendered/full/onr_v1_367_rio-de-janeiro-city-grid.png) | 1 / 6 |
+| 582 | Tesseract Fort Construction | [Tesserakt-Fortbau](rendered/full/onr_v1_370_tesseract-fort-construction.png) | 2 / 3 |
+| 583 | Tokyo-Chiba Infighting | [Machtkampf Tokio–Chiba](rendered/full/onr_v1_371_tokyo-chiba-infighting.png) | 0 / 6 |
+| 584 | Turbeau Delacroix | [Turbeau Delacroix](rendered/full/onr_v1_372_turbeau-delacroix.png) | 1 / 2 |
+| 585 | Twenty-Four-Hour Surveillance | [24-Stunden-Überwachung](rendered/full/onr_v1_373_twenty-four-hour-surveillance.png) | 1 / 2 |
 
-Die zehn neuen Illustrationen zeigen das Upgrade groß, scharf und mit klarer
-Silhouette. Erdferkel folgt der vom Nutzer bestätigten Stilprobe. Eigene
-Röhrenrechner-, Schloss-, Sysop- und Chimärenmotive setzen die übrigen Karten
-um. Die vollständigen [Bildprompts und Motivbindungen](../../../../docs/ui-designsets/originalset-upgrades/README.md)
-bleiben als Herkunftsquelle erhalten; erzeugt wurde mit dem integrierten
-Imagegen-Werkzeug. `artGeneration.sha256` bindet die tatsächlichen Bildbytes.
+Alle 23 Vollkarten verwenden den aktuellen silbernen Geräte-Rahmen
+mit seitlichen Gehäusen, großem Typfeld und mattschwarzen Creditsymbolen.
+Bildfenster und Standardtextfeld bleiben unverändert. Vollständige Regeln
+passen mit 28 bis 36 px; zu lange Texte werden vor einer Übernahme gemeinsam
+gekürzt. Deutsche Namen und Regeltexte stammen aus den jeweiligen CardSpecs
+und stehen wortgleich im Tooltipkatalog. Rezkosten und Trashkosten entsprechen
+den Originalkarten. Die Illustrationen stehen groß und scharf im Vordergrund.
 
-`frameId: maintenance-window-upgrade-v1` wählt den vorhandenen silbernen
-Wartungsfenster-Rahmen: gebürstete Außenkante, Metallschienen, opakes helles
-Regelfeld und eigenes Trashgehäuse. Rezkosten und Trashkosten entsprechen den
-Originalkarten. Erdferkels vollständiger Text hat 28 px, Stationsnetz Crystal Palace und
-Dr. Dreff 29,5 px, die übrigen 31 px.
-
-Die deutschen Namen und Regeln stehen in `text.localizations.de` ihrer
-CardSpecs und wortgleich im Tooltipkatalog. Bizarre Verschlüsselung folgt
-der Errata statt dem alten Drucktext: nur im Neben-Datenfort installierbar,
-Agenda-Wertung erst am nächsten Runner-Zugbeginn, sofern die Agenda noch
-dort liegt. Diese direkte Wertung ist kein erneuter Zugriff oder Stehlen.
-Chester Mix reduziert Installationskosten, nicht Rezkosten. Chimäre trasht
-einen installierten Daemon des Runners. Die übrigen 16 Upgrades verwenden
-weiter ihre englischen Originalbilder.
-
-Die zweite Tranche umfasst Heulsuse, Stationsnetz Crystal Palace,
-Eingreifteam, Dieter Esslin und Dr. Dreff. Die Eigennamen bleiben erhalten;
-Crying-Counter entspricht weiterhin dem Oberflächenbegriff. Die
-vollständigen Regionsregeln und Dr. Dreffs korrigierter Auslöser samt
-Kosten, vorübergehender Begegnung, Trashzeitpunkt und Run-Limit stehen auf
-den Karten. Alle fünf Bildmotive sind groß und scharf im Silberrahmen gesetzt.
+[Motivbindungen, Textprüfung und vollständige Imagegen-Prompts](../../../../docs/ui-designsets/originalset-upgrades/README.md)
+führen die Herkunft. `artGeneration.sha256` bindet die tatsächlichen Bildbytes.
+Für Mobiles U-Boot und Stadtnetz Singapur sind Illustrationen und konkrete
+[Kürzungsvorschläge](../../../../docs/ui-designsets/originalset-upgrades/text-review-standard-frame.md)
+vorbereitet; ihre deutschen Vollkarten sind noch nicht eingebunden.
+Washington, D.C., City Grid besitzt noch keine eigene Illustration. Diese
+drei Karten verwenden weiter ihre englischen Bildfassungen.
 
 ## Quellen und Renderprozess
 
@@ -184,7 +184,7 @@ den Karten. Alle fünf Bildmotive sind groß und scharf im Silberrahmen gesetzt.
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
   `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
   direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 43 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+- `art/`: 58 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
@@ -215,16 +215,16 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 43 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 56 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 43 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
+`node scripts/check-card-asset-retention.mjs` prüft alle 56 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
 `node --import tsx --test scripts/lib/upgrade-card-renderer.test.mjs` prüft
-die zehn Upgrade-Fassungen, Originalkosten, Illustrationshashes und den
+die 23 Upgrade-Fassungen, Originalkosten, Illustrationshashes und den
 vollständigen Textsatz im Silberrahmen. Unterhalb der Mindestschriftgröße
 oder bei fehlenden gedruckten Werten bricht die Vollkartenproduktion ab.
 

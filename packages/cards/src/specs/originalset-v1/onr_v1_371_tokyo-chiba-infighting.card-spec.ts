@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Gain [2] after each unsuccessful run on this fort.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+    localizations: {
+      de: {
+        title: "Machtkampf Tokio–Chiba",
+        rulesText:
+          "Erhalte nach jedem erfolglosen Run auf dieses Datenfort 2 Credits.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

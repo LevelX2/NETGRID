@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Rez Namatoki Plaza when you install it. Install Namatoki Plaza only if you can pay to rez it. Install only inside a subsidiary data fort. That fort may have an additional agenda or node installed inside it. If Namatoki Plaza leaves play while installed, and this results in the fort having too many agendas and nodes installed inside it, trash one of those agendas or nodes.",
+    localizations: {
+      de: {
+        title: "Namatoki Plaza",
+        rulesText:
+          "Nur in Neben-Datenforts installierbar. Rezze die Karte beim Installieren; du musst ihren Rez bezahlen können.\n\nHier darf 1 Agenda oder 1 Node mehr installiert sein. Verlässt sie installiert das Spiel und ist das Fort dadurch überbelegt, trashe hier 1 Agenda oder 1 Node.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -108,7 +108,7 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-11-30-localized-de-assets-9");
+    ).toBe("/api/card-images/400?skin=de&v=2026-12-02-localized-de-assets-10");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
@@ -125,11 +125,24 @@ describe("card image client service", () => {
     [568, "Eingreifteam"],
     [569, "Dieter Esslin"],
     [570, "Dr. Dreff"],
+    [571, "Jenny Jett"],
+    [572, "Stadtnetz Jerusalem"],
+    [573, "Namatoki Plaza"],
+    [574, "Stadtnetz New Galveston"],
+    [575, "Olivia Salazar"],
+    [576, "Omni Kismet, Ph.D."],
+    [577, "Stadtnetz Paris"],
+    [578, "Falsche Fährten"],
+    [579, "Stadtnetz Rio de Janeiro"],
+    [582, "Tesserakt-Fortbau"],
+    [583, "Machtkampf Tokio–Chiba"],
+    [584, "Turbeau Delacroix"],
+    [585, "24-Stunden-Überwachung"],
   ] as const)(
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-11-30-localized-de-assets-9`,
+        `/api/card-images/${id}?skin=de&v=2026-12-02-localized-de-assets-10`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);

@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "During runs on this fort, Runner cannot use bits from stealth sources.",
+    localizations: {
+      de: {
+        title: "24-Stunden-Überwachung",
+        rulesText:
+          "Während Runs auf dieses Datenfort darf der Runner keine Credits aus Stealth-Quellen verwenden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

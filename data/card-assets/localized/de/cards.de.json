@@ -8,10 +8,10 @@
   "scope": {
     "cardTypes": ["agenda", "upgrade"],
     "expectedCount": 59,
-    "actualCount": 43,
+    "actualCount": 56,
     "counts": {
       "agenda": { "expected": 33, "actual": 33 },
-      "upgrade": { "expected": 26, "actual": 10 }
+      "upgrade": { "expected": 26, "actual": 23 }
     },
     "displayOnly": true,
     "engineRuleAuthority": false
@@ -1065,7 +1065,7 @@
       "rezCost": 0,
       "trashCost": 4,
       "sourceText": "Runner cannot use worms during runs on this fort. If Runner uses a worm during a run on this fort before Aardvark is rezzed, you may rez Aardvark to trash that worm, and any bits spent using that worm on the current piece of ice are lost to no effect. Runner may then use further icebreakers to break the ice.",
-      "localizedRulesText": "Während Runs auf dieses Datenfort darf der Runner keine Worms verwenden.\n\nVerwendet er dort einen Worm, solange Erdferkel ungerezzt ist, darfst du Erdferkel rezzen und den Worm trashen. Alle für diesen Worm am aktuellen ICE ausgegebenen Credits verfallen wirkungslos. Der Runner darf das ICE mit weiteren Icebreakern brechen.",
+      "localizedRulesText": "Bei Runs hier darf der Runner keine Worms nutzen.\n\nNutzt er bei ungerezztem Erdferkel einen Worm, darfst du Erdferkel rezzen und den Worm trashen. Für diesen Worm am aktuellen ICE bezahlte Credits verfallen wirkungslos. Er darf das ICE mit weiteren Icebreakern brechen.",
       "artPrompt": "Use case: stylized-concept.\nAsset type: one original standalone illustration, first style preview for a cyberpunk card-game upgrade named Erdferkel (Aardvark). Illustrate only the artwork, not a complete card.\nPrimary request: Make the upgrade character LARGE, crisp and immediately readable, with sharp edges and precise detail rather than a blurry atmospheric scene.\nFormat and composition: landscape, approximately 1.28:1 aspect ratio, ideally 1536 by 1200 pixels. Tight three-quarter side view at the character's eye level. A single mechanical aardvark dominates approximately 80% of the picture width and most of its height. Its head, long snout, large upright ears and strong front claws are clearly visible; keep the face, snout, tongue and worm comfortably inside the image. Place these essential details below the top 12% so a later card title will not cover them. Crop close to the character rather than showing a large room.\nSubject and action: An autonomous defensive program embodied as a powerful mechanical aardvark, with unmistakable aardvark anatomy: elongated tubular blunt snout, long ears, arched back and sturdy digging forelimbs. Charcoal joints and finely brushed titanium armor. It braces a claw on a dark metal data conduit and draws a single clearly segmented, glowing orange data worm out of an exposed fiber-optic socket using a thin cyan luminous tongue. The worm is large enough to read as the secondary subject, with a distinct curved silhouette, and is visibly caught by the tongue. A tiny number of localized orange glitch fragments marks its interception. This is a clean virtual-program confrontation.\nScene and backdrop: restrained dark navy network infrastructure immediately behind the character, a few clear conduit shapes, very little background clutter. The subject has strong tonal separation from the backdrop.\nStyle: premium tightly rendered science-fiction game illustration, precise hard-surface character design, clear graphic forms and controlled realistic material textures. Keep the character, claws, face and data worm all in sharp focus. Detailed but not noisy. Purposeful large shapes remain readable at card size.\nLighting and palette: controlled crisp studio-like directional light on the subject, cool silver and charcoal surfaces, turquoise circuitry accents and a restrained warm amber eye. Orange worm against deep navy. Strong local contrast with visible midtones on the armor, no crushed muddy silhouette.\nConstraints: Entirely original character and scene. No lettering, numbers, symbols resembling readable interface text, logos, watermark, card borders, frame, rule box or UI overlays. No fog, smoke, bloom haze, motion blur, shallow depth of field, soft painterly smearing, distant tiny protagonist, extra creatures or people. Opaque illustrated background.",
       "artGeneration": {
         "method": "builtin-imagegen",
@@ -1131,7 +1131,7 @@
       "rezCost": 0,
       "trashCost": 1,
       "sourceText": "Bizarre Encryption Scheme may only be installed in a subsidiary data fort. Runner does not score any agenda (or agendas) that he or she accesses from this fort; return the agenda to the fort instead. Runner scores the agenda at the start of his or her next turn if it is still in the fort.",
-      "localizedRulesText": "Nur in einem Neben-Datenfort installierbar.\n\nDer Runner wertet Agenden, auf die er von diesem Datenfort aus zugreift, nicht sofort. Lege sie stattdessen in das Datenfort zurück. Zu Beginn seines nächsten Zuges wertet er jede dieser Agenden, die sich noch in diesem Datenfort befindet.",
+      "localizedRulesText": "Nur in Neben-Datenforts installierbar.\n\nGreift der Runner hier auf Agenden zu, lege sie statt der Wertung ins Datenfort zurück. Zu Beginn seines nächsten Zuges wertet er jede davon, die noch dort liegt.",
       "artPrompt": "Use case: stylized-concept. Asset type: original standalone illustration for a cyberpunk trading-card upgrade, artwork only.\nFormat: landscape approximately 1.28:1, ideally 1536 by 1200 pixels.\nVisual language: premium, tightly rendered science-fiction game illustration with precise hard-surface details, sharply defined edges, tactile metal, strong silhouettes and controlled neon accents. Large foreground subject taking 75–85% of the picture, immediately readable at card size. The complete main subject and action are crisp, with deep focus and useful midtones. Background is dark, restrained, simple and clearly subordinate. Compose for an art window with a title overlay across the top 12%: keep faces and the decisive interaction below this area and inside the side margins. Use clear large masses and avoid fine visual clutter.\nNo text, lettering, numbers, logos, watermark, UI, card frame or rule box. No fog, smoke, bloom haze, motion blur, shallow depth of field, muddy painterly smearing or tiny distant protagonists. Opaque illustrated background. Entirely original design, not a recreation of any existing card artwork.\nSubject: A large intricate but clearly readable encryption lock fills almost the entire image: a polished gold data core caught inside five thick, impossibly interlocking mechanical rings and folded key-like geometric plates. Use a unique coherent physical mechanism, a striking impossible-object puzzle, rather than a diagram or generic cloud of code.\nAction and composition: Extreme close three-quarter view of the mechanism. One realistically proportioned black-gloved hand enters from the lower right and nearly touches the core; a single new angular lock plate slides firmly between fingertips and core, making the frustrated, delayed opening legible. The hand is secondary, only one hand, no visible person. The center, core and fingertips remain well below the top title zone.\nLighting and palette: Gold core and machined warm brass edges, cool silver ring faces, precise violet reflections and crisp white indicator seams. A calm dark plum/navy background, no floating text or glyphs. Solid, substantial mechanical forms, clean transitions, very controlled glow, no haze, no overwhelming fractal ornament.",
       "artGeneration": {
         "method": "builtin-imagegen",
@@ -1261,7 +1261,7 @@
       "rezCost": 5,
       "trashCost": 5,
       "sourceText": "Runner must pay [1], in addition to the normal cost, to break each subroutine of each piece of ice encountered during runs on this fort.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
-      "localizedRulesText": "Bei Runs auf dieses Datenfort muss der Runner zusätzlich zu den normalen Kosten 1 Credit für jede Subroutine bezahlen, die er bricht.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.",
+      "localizedRulesText": "Bei Runs hier kostet das Brechen jeder ICE-Subroutine zusätzlich 1 Credit.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
       "artPrompt": "Use case: stylized-concept. Asset type: an original standalone cyberpunk trading-card upgrade illustration, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Use the approved visual language of precise, premium hard-surface science-fiction illustration: sharply resolved edges, clear large forms, tactile materials, restrained neon accents and visible midtones. The primary upgrade subject dominates 75–85% of the picture. Tight foreground composition, no wide establishing view. Keep the entire face or decisive object inside the image, with eyes and important action below the upper 15% reserved for a later title overlay. Quiet, dark, simply shaped background. Both the subject and interaction are crisp and in deep focus, readable at card size.\nNo lettering, text, numbers, logos, watermark, user-interface panels, frame or rule box. No smoke, fog, bloom haze, painterly smearing, motion blur, shallow depth of field, muddy darkness or distant tiny protagonist. Opaque background. Entirely original character designs and composition, not a recreation of any published card illustration.\nMain subject: a huge crystalline station-network control hub, shown close in a three-quarter view. A physically coherent assembly of thick faceted optical-crystal prisms, silver structural ribs and one octahedral central relay sits on a substantial dark station-equipment base. The prismatic control hub takes most of the picture, with clear large facets and a bold memorable silhouette, not a distant city or whole space station.\nAction and meaning: three thick optical connections leave the hub and link to a short sequence of three clearly separated geometric security gates immediately behind it. Each gate has an extra segmented locking lattice, suggesting that every defense requires an additional toll to break. No numbers or coins. A subtle dark station bulkhead is the only backdrop.\nMaterials and light: sharply refractive pale crystal, machined silver, cool white light and turquoise edges with a few restrained violet internal reflections. Solid readable glass volumes, no fluffy crystal cloud or blinding glow. All major facets and gates sharply resolved.",
       "artGeneration": {
         "method": "builtin-imagegen",
@@ -1361,7 +1361,7 @@
       "rezCost": 0,
       "trashCost": 3,
       "sourceText": "Whenever the Runner passes the last piece of ice on this fort or declares a run on it when it has no ice, you may choose an ice card stored in HQ. Pay half of that card's rez cost, rounded down, to force Runner to encounter it; the run is not considered successful unless Runner passes that piece of ice. Trash that ice after the encounter ends. Use this ability only once during each run on this fort.",
-      "localizedRulesText": "Wenn der Runner das letzte ICE dieses Datenforts passiert oder hier einen Run ohne ICE startet, darfst du ein ICE aus HQ wählen.\n\nZahle seine halben Rezkosten, abgerundet: Der Runner muss ihm begegnen. Der Run ist erst erfolgreich, wenn er es passiert. Trashe das ICE nach der Begegnung. Nur einmal pro Run auf dieses Datenfort.",
+      "localizedRulesText": "Passiert der Runner hier das letzte ICE oder startet einen Run ohne ICE, darfst du ein HQ-ICE wählen.\n\nZahle seine halben Rezkosten, abgerundet: Der Runner begegnet ihm. Der Run ist erst nach seiner Passage erfolgreich. Trashe es nach der Begegnung. Nur einmal pro Run hier.",
       "artPrompt": "Use case: stylized-concept. Asset type: an original standalone cyberpunk trading-card upgrade illustration, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Use the approved visual language of precise, premium hard-surface science-fiction illustration: sharply resolved edges, clear large forms, tactile materials, restrained neon accents and visible midtones. The primary upgrade subject dominates 75–85% of the picture. Tight foreground composition, no wide establishing view. Keep the entire face or decisive object inside the image, with eyes and important action below the upper 15% reserved for a later title overlay. Quiet, dark, simply shaped background. Both the subject and interaction are crisp and in deep focus, readable at card size.\nNo lettering, text, numbers, logos, watermark, user-interface panels, frame or rule box. No smoke, fog, bloom haze, painterly smearing, motion blur, shallow depth of field, muddy darkness or distant tiny protagonist. Opaque background. Entirely original character designs and composition, not a recreation of any published card illustration.\nMain subject: an original eccentric corporate scientist, Dr. Dreff, shown in a close half-portrait with a complete sharply detailed face, receding swept-back silver hair, a narrow gray goatee and a rectangular hinged magnifying lens lifted above one eye. An expressive, confident look, blue-gray technical laboratory coat and practical precision gloves. Invent a new individual, not a copy of any existing mad-scientist portrait. Keep his full face and important apparatus below the top title zone.\nAction: he holds a small solid black memory cartridge over a substantial portable ICE projector in the lower foreground. The projector forces a large angular, icy-cyan defense barrier into existence between two short emitters. Make the barrier visibly free-floating and temporary, without a foundation or attachment to the station floor; a few outer polygon segments are already breaking apart into crisp fragments. The scientist's face, hand, cartridge and projector dominate, not a giant distant hologram or large room.\nLight and materials: cool cyan barrier reflections, warm amber on the face and gloved hand, precisely rendered silver instruments and dark navy equipment. A quiet laboratory wall behind him, no labels, code, cloud-like holograms, fog or excessive glow.",
       "artGeneration": {
         "method": "builtin-imagegen",
@@ -1377,6 +1377,432 @@
       },
       "art": "art/onr_v1_358_dr-dreff.png",
       "rendered": { "full": "rendered/full/onr_v1_358_dr-dreff.png" }
+    },
+    {
+      "cardId": 571,
+      "printingId": "onr_v1_359_jenny-jett",
+      "sourceTitle": "Jenny Jett",
+      "localizedTitle": "Jenny Jett",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 1,
+      "sourceText": "Whenever the Runner passes the last piece of ice on this fort or declares a run on it when it has no ice, you may choose an ice card stored in HQ. Install that piece of ice on this fort in the innermost position, paying an installation cost of [1] for each piece of ice already on the fort. Runner is now considered to be approaching that piece of ice. Use this ability only once during each run on this fort.",
+      "localizedRulesText": "Wenn der Runner hier das letzte ICE passiert oder einen Run ohne ICE startet, darfst du ein ICE aus HQ an der innersten Position installieren. Zahle 1 Credit je bereits hier installiertem ICE. Der Runner nähert sich dem neuen ICE.\n\nNur einmal pro Run hier.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. A recognizable portrait of one character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: Jenny Jett, an original young adult female corporate sysop, in a large close half-portrait. Short copper-red pixie haircut, alert gray eyes, a practical asymmetrical dark-blue technical jacket with restrained orange stitching and a small angular optical implant near one temple. Her complete distinctive face is around the upper-middle, below the title area. Invent a fresh face; no resemblance to any existing portrait.\nShe holds one substantial angular silver ICE cartridge in one hand and is pushing it into the innermost of two clearly visible mechanical sockets on a solid security-console rail. It should read as installing a real defensive module, not casting magic or controlling an abstract cloud of holographic cubes. One clear hand action, tangible brushed-metal mechanism, firmly connected parts. Tight three-quarter view. Deep navy background with simple equipment shapes; crisp cyan contact lights and a warm amber rim highlight on her face and hair. Face, module and hands all sharply resolved.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/jenny-jett-v1.md",
+        "sha256": "fb77267aead7c514aeb6f1a47fe56035a80c4a7044a1c9b39163ffcaa16950a0",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_359_jenny-jett.png",
+      "rendered": { "full": "rendered/full/onr_v1_359_jenny-jett.png" }
+    },
+    {
+      "cardId": 572,
+      "printingId": "onr_v1_360_jerusalem-city-grid",
+      "sourceTitle": "Jerusalem City Grid",
+      "localizedTitle": "Stadtnetz Jerusalem",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 5,
+      "sourceText": "Cost to rez walls on this fort is reduced by [2]. All walls on this fort have +1 strength. Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Die Rezkosten für Walls auf diesem Datenfort sind um 2 Credits reduziert. Alle Walls dort haben +1 Stärke.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. A recognizable portrait of one character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: a monumental but closely framed network gate embedded in warm pale sandstone architecture, a distinctive fictional futuristic Jerusalem infrastructure portrait. One coherent, imposing gate occupies most of the picture: thick stone piers, a bold stepped arch, deep angular silver defensive shutters and carefully embedded copper conductors that follow the masonry joints. Strong architectural silhouette and tactile sandstone, recognizable as a fortified urban gateway with advanced network equipment. No religious icon, landmark replica, people or military conflict.\nA large chunky relay cabinet set into one pier shows a few solid cyan contact lenses, and the gate's protective ribs are visibly reinforced. Keep this a portrait of specific physical infrastructure rather than a circuitry diagram, city map or array of tiny interfaces. Close slightly low three-quarter view, dark recess behind the gate, quiet background walls. Warm sandstone and copper against cold silver and restrained turquoise light. Clean crisp joints, shutters and material edges.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/stadtnetz-jerusalem-v1.md",
+        "sha256": "8cf6693f1f775fc6399baff11b8149de18b742dc8a7ca2763615850291d2739b",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_360_jerusalem-city-grid.png",
+      "rendered": { "full": "rendered/full/onr_v1_360_jerusalem-city-grid.png" }
+    },
+    {
+      "cardId": 573,
+      "printingId": "onr_v1_361_namatoki-plaza",
+      "sourceTitle": "Namatoki Plaza",
+      "localizedTitle": "Namatoki Plaza",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 3,
+      "trashCost": 1,
+      "sourceText": "Rez Namatoki Plaza when you install it. Install Namatoki Plaza only if you can pay to rez it. Install only inside a subsidiary data fort. That fort may have an additional agenda or node installed inside it. If Namatoki Plaza leaves play while installed, and this results in the fort having too many agendas and nodes installed inside it, trash one of those agendas or nodes.",
+      "localizedRulesText": "Nur in Neben-Datenforts installierbar. Rezze die Karte beim Installieren; du musst ihren Rez bezahlen können.\n\nHier darf 1 Agenda oder 1 Node mehr installiert sein. Verlässt sie installiert das Spiel und ist das Fort dadurch überbelegt, trashe hier 1 Agenda oder 1 Node.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. A recognizable portrait of one character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: one distinctive corporate plaza building, Namatoki Plaza, portrayed large and recognizable in a close architectural view. A single coherent structure with two broad, slightly stepped wings joined by a substantial glazed skybridge, generous recessed entrance halls and strong horizontal terrace lines. Dark stone, brushed titanium and warm amber interior light make the building memorable. The main façade and its generous paired entrance spaces dominate the image; no wide skyline and no tiny building on a tabletop. Architecture, not a literal visualization of card slots.\nSlightly low three-quarter street-level view, strongly legible building mass, clean large glass surfaces and precise structural joints. The paired wings share one monumental plaza base and create a sense of additional usable capacity. Cool evening sky is restrained and dark, no mist, no crowds, no readable storefronts or corporate signs. Keep the essential skybridge and entrance features below the top title area. Precise details and strong contrast, restrained cyan reflections, crisp warm-lit windows.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/namatoki-plaza-v1.md",
+        "sha256": "d7c770369ab69a44e858b8f8a422e4d83218aef2b2bb1cdd933f298ef42848c9",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_361_namatoki-plaza.png",
+      "rendered": { "full": "rendered/full/onr_v1_361_namatoki-plaza.png" }
+    },
+    {
+      "cardId": 574,
+      "printingId": "onr_v1_362_new-galveston-city-grid",
+      "sourceTitle": "New Galveston City Grid",
+      "localizedTitle": "Stadtnetz New Galveston",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 4,
+      "sourceText": "All nodes and other upgrades installed inside this fort cost [2] to trash, in addition to the normal cost.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Alle Nodes und anderen Upgrades in diesem Datenfort kosten beim Trashen zusätzlich 2 Credits.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. A recognizable portrait of one character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: a huge robust coastal city-network relay and access enclosure mounted into a harbor seawall, a fictional future New Galveston infrastructure portrait. One substantial weatherproof cabinet dominates the foreground, with distinctive rounded protective housings, three heavy latched service doors, large armored optical-cable entries and thick stainless-steel anchor brackets. The machine is specific, tangible and recognizable, not a map, miniature city or diagram of fees.\nA small amount of quiet dark harbor water and part of a pier remain in the background only to establish the coastal setting. No ships dominating the composition, no people, no storm haze. Close three-quarter equipment portrait, clear signs of salt-weathered metal and well-maintained mechanical locks. Muted sea-green painted panels, brushed steel, aged bronze connectors, a few restrained amber operating lights and cold teal reflections. All major door edges, locks and surfaces are crisp. Show protection of the housed network equipment through solid construction, without coin icons or interface text.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/stadtnetz-new-galveston-v1.md",
+        "sha256": "3b862ca0871d5ae2d6d3cd088195f00cee3b9cd447130c08cdf0d28387485a04",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_362_new-galveston-city-grid.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_362_new-galveston-city-grid.png"
+      }
+    },
+    {
+      "cardId": 575,
+      "printingId": "onr_v1_363_olivia-salazar",
+      "sourceTitle": "Olivia Salazar",
+      "localizedTitle": "Olivia Salazar",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 1,
+      "sourceText": "For half cost, rounded down, rez a piece of ice installed on this fort. Derez that ice at the end of the run. Use this ability only once during each run on this fort.",
+      "localizedRulesText": "Während eines Runs auf dieses Datenfort darfst du ein hier installiertes ICE für die Hälfte der Kosten, abgerundet, rezzen. Derezze dieses ICE am Run-Ende.\n\nNur einmal pro Run auf dieses Datenfort.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. A recognizable portrait of one character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: Olivia Salazar, an original confident adult female corporate sysop, in a large close half-portrait. Warm olive-brown complexion, dark eyes, long dark hair neatly swept to one side, a precise dark burgundy-and-charcoal corporate technical jacket and a discreet silver ear-interface. Invent a distinctive new face rather than copying any published portrait. Her face is complete and clear below the top title zone.\nShe is calmly turning one substantial mechanical activation key on a solid ICE control console in the lower-middle foreground. The mechanism has two robust physical positions and a clearly illuminated cyan power contact; it reads as a tangible guarded activation switch. No printed markings or numbers. This is a capable operator's portrait with a single recognizable tool, not an abstract flowchart of discounts or many floating programs.\nThree-quarter view, her face and working hand both sharp, quiet dark control-room backdrop. Warm, restrained light on skin, deep burgundy fabric, brushed silver controls and crisp teal edge highlights. Keep the console simple and subordinate to the portrait, with clear large forms and no mist or exaggerated glow.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/olivia-salazar-v1.md",
+        "sha256": "1a6c497ff17a58afa00603156fe7ecf952b6ea6d8ebcefc3254059add55310b1",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_363_olivia-salazar.png",
+      "rendered": { "full": "rendered/full/onr_v1_363_olivia-salazar.png" }
+    },
+    {
+      "cardId": 576,
+      "printingId": "onr_v1_364_omni-kismet-ph-d",
+      "sourceTitle": "Omni Kismet, Ph.D.",
+      "localizedTitle": "Omni Kismet, Ph.D.",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["sysop"],
+      "localizedTypeLabel": "Upgrade – Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 3,
+      "sourceText": "Swap a piece of unrezzed ice on this fort with an ice card stored in HQ. The new ice card comes into play concealed. Use this ability only once during each run on this fort.",
+      "localizedRulesText": "Während eines Runs hier darfst du ein ungerezztes ICE dieses Forts gegen ein ICE aus HQ tauschen. Das neue ICE kommt verdeckt ins Spiel. Nur einmal pro Run hier.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: Omni Kismet, Ph.D., an original older South Asian male corporate scientist and sysop. Large close half-portrait, long narrow face, deep brown skin, silver swept-back hair and neat short silver beard, small rectangular precision glasses, plum technical waistcoat over a charcoal shirt. A calm, knowing expression, fresh invented identity. He operates one substantial two-bay mechanical cassette exchanger; one hand withdraws a closed dark graphite ICE cartridge while the other guides a closed pale ceramic cartridge toward the same defense-console rail. Two hands, two large tangible cartridges, clean engineering and visible mechanical contact points. The equipment is below his face, with face and hands below the title-safe area. Muted violet and silver with restrained warm amber instrument lights; simple dark laboratory bulkhead behind him. Face, hands and interchangeable equipment are equally sharp.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/omni-kismet-v1.md",
+        "sha256": "65ee6e0f986f8c417a078157b4d1befeb71a1165dd6f0b7eaa520cb08a7f2681",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_364_omni-kismet-ph-d.png",
+      "rendered": { "full": "rendered/full/onr_v1_364_omni-kismet-ph-d.png" }
+    },
+    {
+      "cardId": 577,
+      "printingId": "onr_v1_365_paris-city-grid",
+      "sourceTitle": "Paris City Grid",
+      "localizedTitle": "Stadtnetz Paris",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 6,
+      "sourceText": "Put [3] from the bank on Paris City Grid when you rez it. Use these bits only to pay for traces made during runs on this fort. If you use any of these bits, replace them at the start of your next turn. Rez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Lege beim Rezzen 3 Credits aus der Bank auf diese Karte. Nutze sie nur für Traces bei Runs hier. Ersetze verbrauchte Credits zu Beginn deines nächsten Zuges.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: one monumental Parisian urban network relay set into a pale limestone service arch. A large close three-quarter equipment portrait, filling the frame, combining elegant curved Art Nouveau wrought-iron ribs with practical aged brass conduits, dark green enamel and three large sealed cylindrical energy reservoirs mounted side by side. The cylinders are real engineering, with copper contacts and restrained blue-white status lamps; no floating icons or coins. The arch and enclosure form one coherent solid installation, not an entire miniature skyline. No Eiffel Tower postcard composition. Warm limestone, verdigris brass, dark green metal, precise cool optical connections. The decisive hardware sits in the middle and lower-middle, with a quiet shaded stone area at the top. Crisp beautiful material detail, readable solid silhouette.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/stadtnetz-paris-v1.md",
+        "sha256": "295f8b6012d1ed0ed72a632cf483de9ff569970f85fa70a93d1892014999756b",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_365_paris-city-grid.png",
+      "rendered": { "full": "rendered/full/onr_v1_365_paris-city-grid.png" }
+    },
+    {
+      "cardId": 578,
+      "printingId": "onr_v1_366_red-herrings",
+      "sourceTitle": "Red Herrings",
+      "localizedTitle": "Falsche Fährten",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 1,
+      "sourceText": "Runner must pay [5], in addition to any other costs, to steal agendas accessed from this fort, even on the run during which Runner trashes Red Herrings.",
+      "localizedRulesText": "Der Runner muss für das Stehlen jeder Agenda aus diesem Datenfort zusätzlich 5 Credits zahlen. Das gilt auch im Run, in dem er Falsche Fährten trasht.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: a rugged open security-equipment case containing three large scarlet decoy tracking transponders. Tight, sharply rendered equipment portrait, the red devices dominate the image. Their long tapered ribbed shells subtly suggest herring fish without becoming living fish, toys, food or an abstract hologram. One device is lifted into its charging cradle, with real copper cables, a small cyan optical emitter and a deliberate false-route switch. The remaining two have different mechanical fins and covered connector ports. A corporate deception kit, practical and convincing, with black foam, machined steel latches and distinctive red enamel worn at the edges. Simple charcoal service-table background, restrained burgundy light and clear silver reflections. No diagrams, arrows, human figures, lettering or readable displays. The case is mostly below the top safe area; the red equipment is large and completely sharp.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/falsche-faehrten-v1.md",
+        "sha256": "85c63b72e88a7e085be257e7f2b0561da1fdbd4408de710662b478bec14e6bef",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_366_red-herrings.png",
+      "rendered": { "full": "rendered/full/onr_v1_366_red-herrings.png" }
+    },
+    {
+      "cardId": 579,
+      "printingId": "onr_v1_367_rio-de-janeiro-city-grid",
+      "sourceTitle": "Rio de Janeiro City Grid",
+      "localizedTitle": "Stadtnetz Rio de Janeiro",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["random", "region"],
+      "localizedTypeLabel": "Upgrade – Zufall / Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 6,
+      "sourceText": "Roll a die whenever Runner passes a piece of rezzed ice during a run on this fort. On a 1, end the run.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Würfle jedes Mal, wenn der Runner bei einem Run hier ein gerezztes ICE passiert. Bei einer 1: Beende den Run.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: one imposing Rio de Janeiro urban network gate, a close architectural portrait rather than a cityscape. A rounded off-white concrete arch surrounds a deep turquoise ribbed security door, two bold coral-red circuit-breaker housings, exposed thick marine-grade copper conduits and a few bright mint optical contacts. Subtle curved pavement-wave geometry is worked into the physical concrete threshold, never as text or graphics. Distinctive tropical modernist engineering, solid and functional, weathered yet meticulously maintained. The gate fills almost all the image and is viewed from a low three-quarter angle. A few dark broad-leaf silhouettes at the far edges hint at a warm coastal setting; no landmark statue, no tiny skyline, no dice or schematic. Warm late-afternoon light with clean dark-teal shadows and sharp material details. Major door and hardware visible below the title-safe top area.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/stadtnetz-rio-de-janeiro-v1.md",
+        "sha256": "e321089ce778b4343f485e919e28ac0b9504e3495ea7181e9222e51a74e5a2f5",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_367_rio-de-janeiro-city-grid.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_367_rio-de-janeiro-city-grid.png"
+      }
+    },
+    {
+      "cardId": 582,
+      "printingId": "onr_v1_370_tesseract-fort-construction",
+      "sourceTitle": "Tesseract Fort Construction",
+      "localizedTitle": "Tesserakt-Fortbau",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 2,
+      "trashCost": 3,
+      "sourceText": "All ice on this fort has an additional subroutine, \"*End the run unless Runner pays [1],\" after all other subroutines.",
+      "localizedRulesText": "Alle ICE dieses Datenforts erhalten nach ihren übrigen Subroutinen eine zusätzliche Subroutine:\n\n→ Beende den Run, falls der Runner nicht 1 Credit zahlt.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: a massive tesseract-inspired corporate security bulkhead built from nested, offset cubic structural frames. One close portrait of tangible fortress architecture fills the picture: thick brushed-titanium rectangular beams, solid visible joints and bolts, deep navy inset armor panels, a small central amber-lit passage seen through the interlocking cubes. The unusual spatial construction should evoke a four-dimensional fortress through clever believable perspective and repeating cubic depth, while still looking engineered and buildable rather than a floating wireframe diagram. Crisp weighty materials, strong rectangular silhouette, restrained icy blue seam lights and warm amber at the core. Low three-quarter close view; the main geometric junctions and passage remain below the top title-safe area. Plain dark service-hall background. No text, numerical labels, holographic cube icons, glowing magical grids, tiny city or blurred vanishing point.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/tesserakt-fortbau-v1.md",
+        "sha256": "2df2890e68b5e97ac6a3f40003d64199dda729da1c3f30b12590ac34c6b07abf",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_370_tesseract-fort-construction.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_370_tesseract-fort-construction.png"
+      }
+    },
+    {
+      "cardId": 583,
+      "printingId": "onr_v1_371_tokyo-chiba-infighting",
+      "sourceTitle": "Tokyo-Chiba Infighting",
+      "localizedTitle": "Machtkampf Tokio–Chiba",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 6,
+      "sourceText": "Gain [2] after each unsuccessful run on this fort.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Erhalte nach jedem erfolglosen Run auf dieses Datenfort 2 Credits.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: two rival Japanese corporate network executives facing each other across one substantial divided switching console. Close medium double-portrait, both figures large and sharp, no tiny crowd. On the left an original middle-aged woman with a clean black bob haircut and a muted ivory technical jacket; on the right an original middle-aged man with short salt-and-pepper hair and a dark indigo technical suit. They exchange restrained tense looks, each keeping one hand on their own side of a heavy shared brass-and-graphite network switch. One solid central contact mechanism visually joins the competing halves. Fresh invented faces, no recognizable people or franchise characters, no physical fight or weapons. Practical Japanese corporate interior, red-orange light on one side and cool blue light on the other, clean midtones, precise fabric and metal. Faces around upper-middle below title-safe area. No lettering, signage, maps or hologram diagrams.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/machtkampf-tokio-chiba-v1.md",
+        "sha256": "854962bba3f25f3de71c1d264a3ed4aaf85427fc381173f04ba0744fb123da27",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_371_tokyo-chiba-infighting.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_371_tokyo-chiba-infighting.png"
+      }
+    },
+    {
+      "cardId": 584,
+      "printingId": "onr_v1_372_turbeau-delacroix",
+      "sourceTitle": "Turbeau Delacroix",
+      "localizedTitle": "Turbeau Delacroix",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["ambush", "sysop"],
+      "localizedTypeLabel": "Upgrade – Hinterhalt / Sysop",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 2,
+      "sourceText": "Trace 10-If trace is successful, give Runner a tag. Use this ability only when Runner accesses Turbeau Delacroix, and only once during each run on this fort.",
+      "localizedRulesText": "Trace 10 – Gib dem Runner bei Erfolg 1 Tag.\n\nNur beim Zugriff auf Turbeau Delacroix und nur einmal pro Run auf dieses Datenfort.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: Turbeau Delacroix, an original adult male corporate sysop with warm dark-brown skin, a broad thoughtful face, neatly tied-back dark curls and a small trimmed moustache, fresh invented identity. Large close half-portrait in a pale slate tailored technical coat over a black collar, quietly confident slight smile. He holds one substantial handheld optical tracing head with a dark lens and a recessed thin red targeting ring; the device is wired to a solid desk socket. His finger rests on a physical activation latch, as if a harmless inspection is about to become a tracking ambush. Make the face, one hand, optical glass and mechanical latch exceptionally crisp and legible; a surveillance tool, not a firearm. Muted warm gray and teal materials, one restrained red lens reflection, simple shadowed equipment-room wall behind him. Eyes below the top 15 percent title-safe band, hand action in the middle lower portion. No readable text, numbers, floating radar screens or haze.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/turbeau-delacroix-v1.md",
+        "sha256": "2923a0ea260506ef53fa4e991784df54b660cb7bce6422c004f8cf52f9333c8e",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_372_turbeau-delacroix.png",
+      "rendered": { "full": "rendered/full/onr_v1_372_turbeau-delacroix.png" }
+    },
+    {
+      "cardId": 585,
+      "printingId": "onr_v1_373_twenty-four-hour-surveillance",
+      "sourceTitle": "Twenty-Four-Hour Surveillance",
+      "localizedTitle": "24-Stunden-Überwachung",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": [],
+      "localizedTypeLabel": "Upgrade",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 1,
+      "trashCost": 2,
+      "sourceText": "During runs on this fort, Runner cannot use bits from stealth sources.",
+      "localizedRulesText": "Während Runs auf dieses Datenfort darf der Runner keine Credits aus Stealth-Quellen verwenden.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: one heavy permanently active surveillance unit mounted on a short solid articulated wall arm, close equipment portrait dominating 80 percent of the frame. An angular matte off-white armored housing contains a large central black optical lens, two smaller clearly separated multispectral sensors and a recessed narrow steady red status ring. Visible precision screws, a sealed cable conduit, clean lens-coating reflections and a small finned cooling module make this a convincing always-on anti-stealth observation device. Camera looks slightly down toward the viewer, unsettling but controlled. No human eye graft, no person, no floating hologram screens. Simple dark graphite maintenance wall and a small area of colder blue reflected light behind the unit, crisp pearl white, black glass and restrained red. Important optics and the complete housing sit below the top title-safe area. Full scene uniformly sharp, no blur, smoke, night haze or gratuitous neon.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/24-stunden-ueberwachung-v1.md",
+        "sha256": "5a9178b44d8e0a75c9f22549e87c49dca67301903a16f005713681fa65267a2f",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_373_twenty-four-hour-surveillance.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_373_twenty-four-hour-surveillance.png"
+      }
     }
   ]
 }

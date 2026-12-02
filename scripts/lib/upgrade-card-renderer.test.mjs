@@ -23,6 +23,19 @@ const expected = new Map([
   [568, ["Eingreifteam", 1, 2]],
   [569, ["Dieter Esslin", 0, 3]],
   [570, ["Dr. Dreff", 0, 3]],
+  [571, ["Jenny Jett", 1, 1]],
+  [572, ["Stadtnetz Jerusalem", 2, 5]],
+  [573, ["Namatoki Plaza", 3, 1]],
+  [574, ["Stadtnetz New Galveston", 1, 4]],
+  [575, ["Olivia Salazar", 0, 1]],
+  [576, ["Omni Kismet, Ph.D.", 0, 3]],
+  [577, ["Stadtnetz Paris", 2, 6]],
+  [578, ["Falsche Fährten", 1, 1]],
+  [579, ["Stadtnetz Rio de Janeiro", 1, 6]],
+  [582, ["Tesserakt-Fortbau", 2, 3]],
+  [583, ["Machtkampf Tokio–Chiba", 0, 6]],
+  [584, ["Turbeau Delacroix", 1, 2]],
+  [585, ["24-Stunden-Überwachung", 1, 2]],
 ]);
 const cards = skin.cards.filter((card) => card.type === "upgrade");
 const presentation = (card) => ({
@@ -82,7 +95,16 @@ test("complete German upgrade rules fit the silver frame without covering trash 
         await readFile(new URL(card.art, root)),
       );
       assert(face.svg.includes('data-frame-material="brushed-silver"'));
+      assert(face.svg.includes('data-frame-detail="upgrade-device-housings"'));
+      assert.match(face.svg, /<image x="40" y="42" width="676" height="528"/);
       assert.match(face.svg, /id="[^"]+-field-trash"/);
+      if (card.cardId === 582) {
+        assert.match(card.localizedRulesText, /\n\n→ Beende den Run/);
+        assert.equal(
+          (face.svg.match(/data-rule-symbol="subroutine"/g) ?? []).length,
+          1,
+        );
+      }
       assert(face.layout.ruleFont >= 28);
       assert(face.layout.titleFont >= 38);
       assert(face.layout.bottom <= face.layout.limit);

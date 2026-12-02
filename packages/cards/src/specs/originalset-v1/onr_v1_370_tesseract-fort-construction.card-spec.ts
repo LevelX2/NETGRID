@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       'All ice on this fort has an additional subroutine, "*End the run unless Runner pays [1]," after all other subroutines.',
+    localizations: {
+      de: {
+        title: "Tesserakt-Fortbau",
+        rulesText:
+          "Alle ICE dieses Datenforts erhalten nach ihren übrigen Subroutinen eine zusätzliche Subroutine:\n\n→ Beende den Run, falls der Runner nicht 1 Credit zahlt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Erdferkel",
         rulesText:
-          "Während Runs auf dieses Datenfort darf der Runner keine Worms verwenden.\n\nVerwendet er dort einen Worm, solange Erdferkel ungerezzt ist, darfst du Erdferkel rezzen und den Worm trashen. Alle für diesen Worm am aktuellen ICE ausgegebenen Credits verfallen wirkungslos. Der Runner darf das ICE mit weiteren Icebreakern brechen.",
+          "Bei Runs hier darf der Runner keine Worms nutzen.\n\nNutzt er bei ungerezztem Erdferkel einen Worm, darfst du Erdferkel rezzen und den Worm trashen. Für diesen Worm am aktuellen ICE bezahlte Credits verfallen wirkungslos. Er darf das ICE mit weiteren Icebreakern brechen.",
       },
     },
   },

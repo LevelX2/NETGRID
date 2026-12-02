@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Stationsnetz Crystal Palace",
         rulesText:
-          "Bei Runs auf dieses Datenfort muss der Runner zusätzlich zu den normalen Kosten 1 Credit für jede Subroutine bezahlen, die er bricht.\n\nRezze eine Region bei der Installation. Installiere sie nur, wenn du ihre Rezkosten bezahlen kannst. Pro Datenfort darf nur 1 Region installiert sein; trashe ältere Regionen.",
+          "Bei Runs hier kostet das Brechen jeder ICE-Subroutine zusätzlich 1 Credit.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
       },
     },
   },
