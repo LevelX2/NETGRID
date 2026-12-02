@@ -1,4 +1,9 @@
-import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import {
+  isCardDefinitionId,
+  type CardInstanceId,
+  type GameState,
+  type LegalAction,
+} from "@netgrid/shared";
 import { publicServerLabel } from "../view/server-view";
 import type { PublicContextForActionDependencies } from "./public-context-dependencies";
 
@@ -123,6 +128,33 @@ export function applyPublicRunContinuationContext(
   legalAction: LegalAction,
   context: Record<string, unknown>,
 ): void {
+  const payload = legalAction.payload;
+  if (
+    payload?.subroutineModeChoiceOpened === true ||
+    typeof payload?.subroutineModeSelected === "string" ||
+    typeof payload?.payOrEndRunSubroutinePayment === "number"
+  ) {
+    if (
+      !isCardDefinitionId(payload.sourceDefinitionId) ||
+      typeof payload.subroutineIndex !== "number" ||
+      !Number.isSafeInteger(payload.subroutineIndex) ||
+      payload.subroutineIndex < 0
+    )
+      throw new Error("public_subroutine_mode_binding_missing");
+    // Only public mode/result facts; Choice option labels are never copied.
+    for (const key of [
+      "sourceDefinitionId",
+      "subroutineIndex",
+      "subroutineModeChoiceOpened",
+      "subroutineModeSelected",
+      "enteredMaintenance",
+      "subroutinePaymentRequired",
+      "payOrEndRunSubroutinePayment",
+    ]) {
+      const value = payload[key];
+      if (value !== undefined) context[key] = value;
+    }
+  }
   if (
     legalAction.type === "jack_out" &&
     legalAction.payload?.runnerCostPenaltySupportWindowOpened !== true
