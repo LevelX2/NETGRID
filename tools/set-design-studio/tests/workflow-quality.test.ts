@@ -803,7 +803,9 @@ for (const mixedTypes of [false, true])
         store
           .snapshot()
           .tasks.some(
-            (task) => task.error?.code === "PROJECT_PLAN_REFERENCE_SCOPE",
+            (task) =>
+              task.error?.code === "PROJECT_PAYLOAD_INVALID" &&
+              task.error.message.includes("Kartentyp"),
           ),
       );
       assert.equal(
@@ -861,7 +863,11 @@ for (const replaceLocal of [false, true])
       assert.ok(
         store
           .snapshot()
-          .tasks.some((task) => task.error?.code === "PROJECT_PLAN_REVIEW_GAP"),
+          .tasks.some(
+            (task) =>
+              task.error?.code === "PROJECT_PAYLOAD_INVALID" &&
+              task.error.message.includes("PROJECT_PLAN_REVIEW_GAP"),
+          ),
       );
       assert.equal(
         team.inputs.filter((input) => input.project!.taskKind === "design")
@@ -1079,12 +1085,20 @@ test("Reviewleistungsannahme ohne explizite Inhaltsübernahme scheitert sichtbar
     store
       .snapshot()
       .tasks.some(
-        (task) => task.error?.code === "PROJECT_CONTENT_DECISION_MISSING",
+        (task) =>
+          task.error?.code === "PROJECT_PAYLOAD_INVALID" &&
+          task.error.message.includes("Prüfleistungsannahme allein"),
       ),
   );
   assert.ok(
     store.snapshot().tasks.find((task) => task.error)?.usage,
     "Abgewiesenes Modellresultat behält seinen echten abgeschlossenen Verbrauch.",
+  );
+  const failed = store.snapshot().tasks.find((task) => task.error)!;
+  assert.equal(
+    store.rejectedSubmissions(failed.id, failed.attempt).length,
+    0,
+    "Diese Fakefixture liefert keine Rohantwort; ohne Beleg ist keine technische Korrektur erlaubt.",
   );
 });
 
