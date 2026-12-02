@@ -132,7 +132,8 @@ export function applyPublicRunContinuationContext(
   if (
     payload?.subroutineModeChoiceOpened === true ||
     typeof payload?.subroutineModeSelected === "string" ||
-    typeof payload?.payOrEndRunSubroutinePayment === "number"
+    (legalAction.type === "resolve_choice" &&
+      typeof payload?.payOrEndRunSubroutinePayment === "number")
   ) {
     if (
       !isCardDefinitionId(payload.sourceDefinitionId) ||
