@@ -52,6 +52,14 @@ function replay(json: unknown) {
 }
 
 describe("pairing 425 targeted ICE trash replaces a coverage support need", () => {
+  it("rejects a central-server replacement without altering the captured public facts", () => {
+    const capture = structuredClone(beforeJson) as Capture;
+    const original = structuredClone(capture.input);
+    expect(() => withNewUnknownRemoteRoot(capture.input, "hq")).toThrowError(
+      "new_root_companion_requires_remote_server",
+    );
+    expect(capture.input).toEqual(original);
+  });
   it("keeps the real coverage child before the preparation card is drawn", () => {
     const { portfolio } = replay(beforeJson);
     expect(portfolio).toMatchObject({
