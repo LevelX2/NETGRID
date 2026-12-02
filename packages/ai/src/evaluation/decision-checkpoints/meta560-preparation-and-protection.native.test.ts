@@ -43,6 +43,13 @@ function original(stem: string) {
   );
   expect(hashGameState(state)).toBe(native.stateHash);
   expect(Object.values(native.validation)).toEqual(Array(9).fill(true));
+  // Retain the saved state and runtime context, but consume today's Engine
+  // projection and LegalActions rather than replaying an obsolete quote DTO.
+  native.input = {
+    ...native.input,
+    playerView: getPlayerView(state, native.input.side),
+    legalActions: getLegalActions(state, native.input.side),
+  };
   return { native, state };
 }
 function choose(native: any, dto = false) {
@@ -218,6 +225,17 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
       (s: any) => s.kind === "score_protection_staging_install",
     );
     expect(staging.length).toBeGreaterThan(0);
+    const glacier = staging.find((s: any) => s.sourceDefinitionId === 15);
+    expect(glacier).toBeDefined();
+    const glacierAction = input.legalActions.find(
+      (action: any) => action.actionId === glacier.actionId,
+    );
+    expect(
+      JSON.parse(glacierAction.payload.postInstallFortRunQuoteJson),
+    ).toMatchObject({
+      complete: true,
+      rezComposition: { status: "not_certified" },
+    });
     const params = {
       input,
       defenseNeeds: staging,
@@ -245,6 +263,41 @@ describe("pairing 560: purpose-bound preparation and honest protection facts", (
         delete a.payload.postInstallRezQuoteMandatoryAgendaPointCost;
     expect(() => buildCorpDefenseTurnPlanningSlice(params)).toThrow();
   });
+  it.each(["missing", "incomplete", "drift"])(
+    "does not admit bounded score staging from a %s after-install snapshot",
+    (variant) => {
+      const { native } = original("r1-g1-d129-glacier-staging");
+      for (const action of native.input.legalActions) {
+        if (action.type !== "install_card" || action.payload?.placement !== "ice")
+          continue;
+        if (variant === "missing") {
+          delete action.payload.postInstallFortRunQuoteJson;
+        } else {
+          const quote = JSON.parse(action.payload.postInstallFortRunQuoteJson);
+          if (variant === "incomplete") {
+            quote.complete = false;
+            quote.reason = "on_install_lifecycle_projection_required";
+            quote.unavailableIceId = action.source;
+            delete quote.ice;
+            delete quote.rezComposition;
+          } else {
+            quote.expiresAtStateVersion += 1;
+          }
+          action.payload.postInstallFortRunQuoteJson = JSON.stringify(quote);
+        }
+      }
+      const { portfolio } = choose(native);
+      const signals = (
+        portfolio.instances.find((p) => p.moduleId === "corp.defend_servers")!
+          .moduleState as any
+      ).signals;
+      expect(
+        signals.some(
+          (signal: any) => signal.kind === "score_protection_staging_install",
+        ),
+      ).toBe(false);
+    },
+  );
   it.each([false, true])(
     "places global support outside its current scoring slot through DTO=%s",
     (dto) => {

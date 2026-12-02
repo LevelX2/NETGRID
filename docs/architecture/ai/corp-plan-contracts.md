@@ -2399,6 +2399,54 @@ Unvollständige Austauschquoten begründen keine erfundene Stop- oder Taxwirkung
 Ein fehlender beziehungsweise falsch gebundener Quote scheitert strukturiert.
 Der Pass ist eine ausdrückliche Engine-Action desselben Plans, kein Fallback.
 
+`currentEncounterDefenseQuotes` unterscheidet die ETR-Ergänzung
+(`add_end_the_run`) vom aufgelösten Begegnungs-Stärkebonus (`ice_strength`).
+Letzterer bindet die aktuelle LegalAction und Capability, aktive Rootquelle,
+physischen Quellenfort, Ziel-ICE, Run, StateVersion, Creditkosten, Selbsttrash
+und Begegnungsende. Der bestehende LegalAction-Host projiziert die angebotene
+Ability mit dem kanonischen Aktivierungsresolver auf einem Zustandsklon;
+Creditbezahlung, tatsächlicher Quelltrash und Effekt werden nicht in der KI
+nachgebaut. Die Engine quotiert das Ziel und dessen sichtbare Breakantwort
+vor und nach diesem Übergang frisch. Unbekannte Quellen-/Kostenfelder,
+zusätzliche Lifecycle-Arbeit und unbelegte installierte Runner-Sichtbarkeit
+bleiben ausdrücklich unvollständig. Öffentliche Offers und Runner-Views
+erhalten diese privaten Gegenfakten nicht.
+
+Defense aktiviert diese endliche Leistung im derzeitigen bewiesenen Schnitt
+nur, wenn sie eine zuvor bezahlbare sichtbare Breakroute für noch offene ETR
+unbezahlbar macht. Bereits gebrochene ETR und bereits unbezahlbare Ausgangs-
+Breakrouten rechtfertigen keinen Verbrauch. Der Effekt wird an der exakten
+Capability erkannt; Hints erteilen weder Zahlungs- noch Schutznachweise.
+Die normale Pass-Action bleibt beim selben Owner. Der native Nachweis bindet
+Plan, Step, Route und ausgeführte Action und bestätigt Kosten, Quelltrash,
+Breaklegalität und Replay. Das belegt keinen garantierten gesamten Run-Stopp,
+keine allgemeine Installationsstrategie und keine Kartenset-Balance.
+
+Die vorgelagerte Installation beziehungsweise Approach-Rez derselben endlichen
+Stärkefamilie bleibt bei `corp.defend_servers`. Die private
+`corpEncounterStrengthPreparationQuoteJson` bindet das tatsächlich jetzige
+Install-/Rezangebot an Quelle, Fort, ICE-Reihenfolge, aktuelle Run-ID oder
+ausdrücklich `null`, StateVersion und den vollständigen Creditbedarf für
+Installation, Rez und eine spätere Aktivierung. Sie erfindet keine zukünftige
+Action-ID. `same_board_and_visible_runner_budget` bezeichnet eine bedingte
+Potenzialbewertung; Änderungen des Boards oder Runnerbudgets benötigen neue
+Fakten. Erst im wirklichen Encounter erteilt das neue aktuelle Angebot mit
+seiner eigenen Quote die Aktivierungsgrundlage.
+
+Der erste positive Setup-Schnitt verlangt eine bekannte Agenda hinter genau
+einem bereits gerezzten festen ETR-ICE, eine reine Credit-/Selbsttrashfähigkeit
+und vollständig geklärte sichtbare Hintergrundmechanik. Die Engine liefert
+die frischen vor-/nachherigen Begegnungsstärken und Breakkosten; die KI addiert
+keinen Stärkewert aus einem Hint. Defense bereitet nur eine zuvor bezahlbare,
+danach unbezahlbare sichtbare Breakroute vor und wahrt bestehende Score- und
+Central-Rezreserven. Unbelegte Mehrschicht-, Lifecycle-, passive oder verdeckte
+Kontexte bleiben ausdrücklich unvollständig. Eine bereits blockierte oder
+weiterhin bezahlbare Route rechtfertigt keinen Verbrauch. Ausführbares Scoring
+und wertvollere konkurrierende Verteidigung behalten ihre vorhandene Priorität.
+Native 45-Karten-Deckfälle belegen die gewählte und bezahlte
+Installation→Rez→Aktivierung einschließlich Action-/Step-/Routebindung,
+Breaklegalität und Replay. Das ist kein Vollpartien- oder Balancenachweis.
+
 Der endliche einzelne ICE-Stärkepuls gehört ebenfalls diesem Defenseowner.
 Die private aktuelle Enginequote bindet Vorbereitung beziehungsweise
 Aktivierung an Quelle, Ziel, Action-ID, StateVersion, Zahlungen, Quellentrash

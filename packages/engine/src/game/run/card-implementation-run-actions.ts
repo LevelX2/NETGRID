@@ -207,6 +207,15 @@ export function buildCorpEncounterCardImplementationActions(
     host.cards.definitionFor(run.encounteredIceId),
     "corp_encounter",
   );
+  for (const sourceId of rezzedCorpRootCardIds(host.state)) {
+    host.runtime.pushActivatedActionsForTiming(
+      legalActions,
+      "corp",
+      sourceId,
+      host.cards.definitionFor(sourceId),
+      "corp_encounter",
+    );
+  }
   if (legalActions.length > 0) {
     legalActions.push(
       buildLegalAction(

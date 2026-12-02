@@ -18,6 +18,7 @@ import {
 import { getLegalActions } from "./legal-actions";
 
 const internalOfferPayloadKeys = [
+  "corpEncounterStrengthPreparationQuoteJson",
   "cardImplementationFortRunRezSupportQuoteActionId",
   "corpTemporaryIceStrengthPulseQuoteJson",
   "corpZoneTransitionProjectionActionId",
@@ -25,6 +26,9 @@ const internalOfferPayloadKeys = [
   "hostedCreditBankCycleQuoteJson",
   "operationFreeRezRunQuoteJson",
   "postInstallEffectiveRunQuoteJson",
+  "postInstallFortRunQuoteJson",
+  "postInstallRezQuoteDomain",
+  "postInstallSourceRezBranchesQuoteJson",
   "rootRezCreditOutcomeQuoteActionId",
   "rootRezDelaysAgendaAccess",
   "rootRezDiscountedIceQuoteJson",
@@ -227,7 +231,9 @@ export function bindMatchActionOffer(
       actionId: legalAction.actionId,
       clientKnownStateVersion: input.clientKnownStateVersion,
       idempotencyKey: input.idempotencyKey,
-      ...(input.selectedTargets ? { selectedTargets: input.selectedTargets } : {}),
+      ...(input.selectedTargets
+        ? { selectedTargets: input.selectedTargets }
+        : {}),
       ...(selectedChoices ? { selectedChoices } : {}),
     },
   };

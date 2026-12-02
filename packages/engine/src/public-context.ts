@@ -644,6 +644,8 @@ export function publicContextForAction(
     context.scoredAsAgenda = true;
   if (typeof legalAction.payload?.sourceTrashed === "boolean")
     context.sourceTrashed = legalAction.payload.sourceTrashed;
+  if (legalAction.payload?.iceStrengthBonusExpires === "encounter_end")
+    context.iceStrengthBonusExpires = "encounter_end";
   if (typeof legalAction.payload?.ambushDefinitionId === "number")
     context.ambushDefinitionId = legalAction.payload.ambushDefinitionId;
   if (typeof legalAction.payload?.tagConditionMet === "boolean")

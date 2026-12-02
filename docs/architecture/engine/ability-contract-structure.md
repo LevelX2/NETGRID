@@ -93,6 +93,35 @@ Eine Zahlung wird daher nur einmal zugeordnet: zuerst dem aktuellen
 Tracepool, danach dem Runpool, zuletzt dem Installations-/Rez-Pool des Zuges.
 Die jeweilige Abschlussbereinigung entfernt ausschließlich ungenutzte Reste.
 
+## Aufgelöster ICE-Stärkebonus für die aktuelle Begegnung
+
+`add_current_encounter_ice_strength` ist ein einzelner unmittelbarer Effekt
+einer `corp_encounter`-Fähigkeit. Sein einziges Ziel ist das gerade tatsächlich
+begegnete, gerezzte ICE auf dem physischen Fort der aktiven Rootquelle.
+Der generische Encounter-Builder bietet dort neben ICE-eigenen Fähigkeiten
+auch ausdrücklich für dieses Fenster deklarierte Rootfähigkeiten an.
+
+Die LegalAction bindet Quelle, Zielinstanz und -definition, Quellenfort,
+Run-ID und aktuelle StateVersion vor der Kostenbezahlung. Die normale
+Aktivierungsauflösung validiert diese Bindung und bezahlt Credit- und
+Selbsttrashkosten. Der Effekt prüft danach das gebundene physische Encounter
+erneut; die bereits getrashte Quelle muss dafür nicht mehr installiert sein.
+
+`RunState.encounterIceStrengthBonuses` hält die aufgelösten Beiträge für genau
+das aktuelle Encounter. Es ist weder ein Kartencounter noch ein dauerhafter
+Instanzmodifikator. Jeder Beitrag hält Ziel, Run, Aktivierungsversion und
+Quellenattribution. Der zentrale Encounter-Abschluss in
+`cleanupEncounterDurationMarkers` bereinigt den Container auch bei einem
+Redirect auf einen Fort ohne gerezztes ICE. Encounter-Eintritt und temporäre
+Wiedereintrittsquotes verwenden denselben Owner; Passage und Runende bereinigen
+ebenfalls. Engine-Stärke, Breaklegalität und bekannte PlayerView-Stärke
+verwenden dieselbe Abfrage in `ice-strength-modifiers.ts`. Eine hypothetische
+spätere Begegnung übernimmt diese bereits verbrauchte Leistung nicht.
+
+Der experimentelle Pressure-Valve-Pilot verwendet diese Mechanik nur im
+Testset. Seine CardSpec bindet die unveränderte Studiofassung als Provenienz;
+dies ist keine Kartenpool- oder KI-Nutzungsfreigabe.
+
 ## Stärke beim Verlassen der Runner-Installation
 
 Die Runner-Lifecycle-Pfade für Trash, Batch-Trash, Rückgabe und Entfernung aus
@@ -104,6 +133,25 @@ deren bereits erzeugte Boni bleiben erhalten, auch wenn die verlassene Karte
 deren ursprüngliche Quelle war. Eine Wiederverwendung derselben Karten-ID
 übernimmt keine Stärke aus der früheren Installation. Die PlayerView zeigt
 den bereinigten Engine-Zustand; die UI kaschiert keine verbliebenen Boni.
+
+### Bedingte Vorbereitung der Begegnungsstärke
+
+Die vorbereitende Corp-Quote einer reinen endlichen Begegnungs-Stärkequelle
+ist ein bedingter Fakt am jetzigen Install-/Rezangebot. Sie benötigt keinen
+synthetischen Run und keine zukünftige LegalAction. Ihre positive Teilmenge
+ist auf ein bereits gerezztes festes ETR-ICE und nachgewiesene lokale
+Hintergrundmechanik begrenzt. Der private Quote benennt dieselbe Quelle,
+Fortordnung, aktuelle Run-/Versionsbindung und getrennte Install-, Rez- und
+Aktivierungskosten. Unvollständige Sichtbarkeit, zusätzliche Mechaniken oder
+Kosten erzeugen eine konkrete unvollständige Quote, keinen Ersatzwert.
+
+`visibleConditionalEncounterIceStrength` speist den ausdrücklich bedingten
+Beitrag in dieselbe Summe vor der Begrenzung auf null wie die Runtime-Stärke.
+Sie erzeugt weder einen dauerhaften Instanzmodifikator noch einen
+Encountermarker. Sichtbare Routinen und Breakkosten werden frisch durch die
+bestehenden Engine-Produzenten abgeleitet. Die Quote bleibt ausdrücklich an
+unverändertes Board und sichtbares Runnerbudget gebunden; sie ist keine
+Erlaubnis für spätere Zahlungen oder Aktivierungen.
 
 ## Verfügbarkeit gebundener Effektziele
 
