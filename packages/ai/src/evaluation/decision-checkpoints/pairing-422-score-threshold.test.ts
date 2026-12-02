@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import checkpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-422-score-threshold-d222.json";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import {
   resetResidentPlanPortfolioMemory,
@@ -34,15 +35,14 @@ it("funds a reachable conditional score threshold before a nonterminal free scor
   });
   const score = input.legalActions.find((a) => a.type === "score_agenda")!;
   expect(score.costs).toEqual([]);
-  expect(
-    input.legalActions.find((a) => a.actionId === "cb"),
-  ).toMatchObject({
+  expect(input.legalActions.find((a) => a.actionId === "cb")).toMatchObject({
     costs: [{ clicks: 1 }],
     payload: { gainCreditsAmount: 1 },
   });
-  expect(corpConditionalScoreCreditProfile(408)).toEqual(
-    { threshold: 12, gainAmount: 12 },
-  );
+  expect(corpConditionalScoreCreditProfile(408)).toEqual({
+    threshold: 12,
+    gainAmount: 12,
+  });
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
@@ -125,10 +125,15 @@ it("binds a two-credit gap only when both basic credits fit in the current turn"
 });
 
 it("keeps actual terminal R&D defense ahead of the native nonwinning score payoff", () => {
-  const { input, runtime } = structuredClone(checkpointJson) as unknown as {
+  const { input: captured, runtime } = structuredClone(
+    checkpointJson,
+  ) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
+  const { input } = corpVisibleBoardCompanion(captured, {
+    missingVisibility: "standard_installation",
+  });
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
@@ -136,9 +141,7 @@ it("keeps actual terminal R&D defense ahead of the native nonwinning score payof
     runtime,
   );
   const decision = chooseAiAction(input);
-  expect(decision.actionId).toBe(
-    "cc.c2ol.rd.c2ol.1",
-  );
+  expect(decision.actionId).toBe("cc.c2ol.rd.c2ol.1");
   expect(
     decision.decisionDebug?.planFirstDecision?.priority?.effectiveClass,
   ).toBe("P2");

@@ -8,12 +8,24 @@ import cp03Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-7
 import cp04Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-7bfe-04.json";
 import cp05Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-7bfe-05.json";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
+import {
+  expectConcealedRunnerFutureQuotesClosed,
+  withPublicRunnerRigCompanion,
+} from "./public-runner-rig-companion.test-support";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test-support";
 import { corpSameTurnScoreConversionPaths } from "../../plans/tactical-plan-corp-score-conversion";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 
 describe("match 7BFE exact decision checkpoints", () => {
+  it.each([cp04Json, cp05Json])(
+    "keeps concealed Runner background closed in capture $checkpointId",
+    (json) => {
+      expectConcealedRunnerFutureQuotesClosed(
+        structuredClone(json) as unknown as AiDecisionCheckpointV1,
+      );
+    },
+  );
   it.each([
     ["CP-7BFE-01 central protection", cp01Json],
     ["CP-7BFE-02a staged five-credit score campaign", cp02aJson],
@@ -35,8 +47,7 @@ describe("match 7BFE exact decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId:
-              "cc.c37y.new_remote.c37y",
+            actionId: "cc.c37y.new_remote.c37y",
           },
         ],
       };
@@ -55,9 +66,7 @@ describe("match 7BFE exact decision checkpoints", () => {
     );
     expect(
       residentPlanPortfolioSnapshot(result.input)!.instances.find(
-        (plan) =>
-          plan.instanceId ===
-          "pxhwbcrlnqy0l5pghzb2u8n91",
+        (plan) => plan.instanceId === "pxhwbcrlnqy0l5pghzb2u8n91",
       )?.moduleState,
     ).toMatchObject({
       signal: {
@@ -89,20 +98,26 @@ describe("match 7BFE exact decision checkpoints", () => {
     expect(checkpoint.engine.testOnlyGameState.runner.credits).toBe(0);
     checkpoint.expectation = {
       ...checkpoint.expectation,
-      acceptableActions: [{
-        type: "install_card",
-        sourceDefinitionId: 491,
-        targetServerId: "new_remote",
-      }],
+      acceptableActions: [
+        {
+          type: "install_card",
+          sourceDefinitionId: 491,
+          targetServerId: "new_remote",
+        },
+      ],
       planExecution: {
         acceptablePlanKinds: ["corp.defend_servers"],
         acceptableCapabilities: ["improve_remote_protection_path"],
       },
     };
     const result = expectCheckpointToPass(checkpoint);
-    expect(result.decision?.evidence?.some((code) =>
-      code.startsWith("plan_assessment_evidence:corp_layered_remote_ice_staging:"),
-    )).toBe(true);
+    expect(
+      result.decision?.evidence?.some((code) =>
+        code.startsWith(
+          "plan_assessment_evidence:corp_layered_remote_ice_staging:",
+        ),
+      ),
+    ).toBe(true);
   });
 
   it("executes the currently quoted Closed Accounts payoff before background remote staging", () => {
@@ -142,8 +157,7 @@ describe("match 7BFE exact decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId:
-              "cc.c2th.rd.c2th.4",
+            actionId: "cc.c2th.rd.c2th.4",
           },
         ],
         planExecution: {
@@ -186,9 +200,12 @@ describe("match 7BFE exact decision checkpoints", () => {
 });
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  return bindHistoricalRunEventCadence(
+  const checkpoint = bindHistoricalRunEventCadence(
     structuredClone(value) as AiDecisionCheckpointV1,
   );
+  return value === cp04Json || value === cp05Json
+    ? withPublicRunnerRigCompanion(checkpoint)
+    : checkpoint;
 }
 
 function mutateFixture(

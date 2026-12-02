@@ -7,10 +7,24 @@ import minimizeAgendaRiskJson from "../../../../../data/scenarios/ai-decision-ch
 import startMatchpointJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-8107-02-start-protected-matchpoint-d110.json";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
+import {
+  expectConcealedRunnerFutureQuotesClosed,
+  withPublicRunnerRigCompanion,
+} from "./public-runner-rig-companion.test-support";
 
 describe("latest two Corp matches remediation decision checkpoints", () => {
+  it("keeps the original concealed Runner background unquoted", () => {
+    expectConcealedRunnerFutureQuotesClosed(
+      structuredClone(
+        convertScorelineJson,
+      ) as unknown as AiDecisionCheckpointV1,
+    );
+  });
   it.each([
-    ["stages protection for the financed scoreline", convertScorelineJson],
+    [
+      "allocates funded central defense before remote score preparation",
+      convertScorelineJson,
+    ],
     [
       "keeps the only protected score remote root open",
       keepScoreRemoteOpenJson,
@@ -26,12 +40,14 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
   ])("%s", (_label, json) => {
     const checkpoint = fixture(json);
     if (json === convertScorelineJson) {
-      checkpoint.expectation.acceptableActions = [{ type: "draw_card" }];
+      checkpoint.expectation.acceptableActions = [
+        { type: "install_card", targetServerId: "rd", sourceDefinitionId: 448 },
+      ];
       checkpoint.expectation.planExecution = {
         acceptablePlanKinds: ["corp.defend_servers"],
-        acceptableCapabilities: ["develop_score_protection"],
+        acceptableCapabilities: ["allocate_server_defense"],
         requiredAssessmentEvidence: [
-          "score_plan_requires_effective_ice_draw:agenda:c2kd:r1:r1",
+          "engine_certified_global_defense_access_probability_reduced",
         ],
       };
     }
@@ -42,6 +58,14 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
   it("stages score protection while the rich runner can contest it", () => {
     const checkpoint = mutateFixture(convertScorelineJson, (fixture) => {
       fixture.engine.testOnlyGameState.runner.credits = 30;
+      // The public rich-Runner control quotes the installed remote from a
+      // fully rezzed current board, rather than inventing its joint rez path.
+      const state = fixture.engine.testOnlyGameState;
+      for (const id of state.corp.servers.find((server) => server.id === "r1")!
+        .ice) {
+        state.cardInstances[id]!.rezzed = true;
+        state.cardInstances[id]!.faceup = true;
+      }
       fixture.source.kind = "synthetic_companion";
       fixture.source.findingId = "LATEST-CORP-A1-RICH-RUNNER-CONTROL";
       fixture.expectation = {
@@ -90,8 +114,7 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId:
-              "cc.c3kd.r1.c3kd",
+            actionId: "cc.c3kd.r1.c3kd",
           },
         ],
         forbiddenActions: [{ type: "draw_card" }],
@@ -114,9 +137,7 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       // This control leaves only the run action and therefore no preparation.
       state.runnerActionsPerTurnOverride = 1;
       state.corp.credits = 20;
-      const remote = state.corp.servers.find(
-        (server) => server.id === "r1",
-      );
+      const remote = state.corp.servers.find((server) => server.id === "r1");
       if (!remote) throw new Error("Missing agenda-risk control remote");
       for (const server of state.corp.servers) {
         if (server.id === remote.id) continue;
@@ -136,8 +157,7 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId:
-              "cc.c2il.r1.c2il",
+            actionId: "cc.c2il.r1.c2il",
           },
         ],
         planExecution: {
@@ -174,8 +194,7 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId:
-              "cc.c2rp.rd.c2rp.0",
+            actionId: "cc.c2rp.rd.c2rp.0",
           },
         ],
         planExecution: {
@@ -194,9 +213,7 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
     const checkpoint = mutateFixture(startMatchpointJson, (fixture) => {
       const state = fixture.engine.testOnlyGameState;
       const scoredCardId = state.corp.scoreArea.find(
-        (cardId) =>
-          state.cardInstances[cardId]?.definitionId ===
-          418,
+        (cardId) => state.cardInstances[cardId]?.definitionId === 418,
       );
       if (!scoredCardId) throw new Error("Missing matchpoint control agenda");
       state.corp.scoreArea = state.corp.scoreArea.filter(
@@ -214,8 +231,7 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
       fixture.expectation = {
         acceptableActions: [
           {
-            actionId:
-              "cc.c2qm.hq.c2qm.1",
+            actionId: "cc.c2qm.hq.c2qm.1",
           },
         ],
         planExecution: {
@@ -232,13 +248,13 @@ describe("latest two Corp matches remediation decision checkpoints", () => {
   });
 });
 
-const A759_AGENDAS = new Set([
-  405,
-  415,
-]);
+const A759_AGENDAS = new Set([405, 415]);
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  return structuredClone(value) as AiDecisionCheckpointV1;
+  const checkpoint = structuredClone(value) as AiDecisionCheckpointV1;
+  return value === convertScorelineJson
+    ? withPublicRunnerRigCompanion(checkpoint)
+    : checkpoint;
 }
 
 function mutateFixture(

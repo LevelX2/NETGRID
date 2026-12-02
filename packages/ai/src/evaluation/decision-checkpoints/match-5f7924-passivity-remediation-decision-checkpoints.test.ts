@@ -1,5 +1,7 @@
 import {
   applyAction,
+  hashGameState,
+  replayEvents,
   applyRandomizedIceInstallSelection,
   applyRandomizedTraceBidSelection,
   applyRandomizedTurnPlanSelection,
@@ -50,7 +52,7 @@ describe("match 5F7924 passivity remediation checkpoints", () => {
     ["D67", capacityReleaseD67Json],
     ["D102", richCapacityReleaseJson],
   ])(
-    "keeps score-material draw cleanup-safe and continues bound score-remote hardening at %s",
+    "executes initial remote staging and keeps its unquoted follow-up closed at %s",
     (_label, value) => {
       expectCapacityReleaseThenRemoteHardening(value);
     },
@@ -113,32 +115,55 @@ function expectCapacityReleaseThenRemoteHardening(value: unknown): void {
       planFirst: second.decision.decisionDebug?.planFirstDecision,
     }),
   ).toMatchObject({
-    type: "install_card",
-    payload: {
-      serverId: "new_remote",
-      placement: "ice",
-    },
+    type: "gain_credit",
   });
-  expect(second.decision.decisionDebug?.planKind).toBe("corp.defend_servers");
+  expect(second.decision.decisionDebug?.planKind).toBe("corp.economy");
   expect(second.decision.decisionDebug?.planFirstDecision).toMatchObject({
-    rootPlanInstanceId:
-      "p6vrrjl5fc78gjet2n25nst7pp",
-    leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
-    selectedStep: {
-      parentInstanceId:
-        "p6vrrjl5fc78gjet2n25nst7pp",
-      needId: "remote-hardening:strategic-score-remote:0",
-    },
+    selectedPlan: { moduleId: "corp.economy" },
     route: {
-      capabilityId: "improve_remote_protection_path",
-      target: { kind: "server", id: "new_remote" },
+      actionId: second.selected.actionId,
+      stateVersion: state.stateVersion,
     },
+    portfolio: expect.arrayContaining([
+      expect.objectContaining({
+        moduleId: "corp.establish_scoring_remote",
+        viability: "blocked",
+        blockers: ["remote_support_route_unavailable"],
+      }),
+    ]),
   });
   expect(
+    second.decision.decisionDebug?.planFirstDecision?.selectedPlan
+      ?.parentInstanceId,
+  ).toBeUndefined();
+  const installs = second.input.legalActions.filter(
+    (action) =>
+      action.type === "install_card" &&
+      action.payload?.placement === "ice" &&
+      action.payload.serverId === "r1",
+  );
+  expect(installs.length).toBeGreaterThan(0);
+  for (const action of installs) {
+    expect(action.payload).toHaveProperty(
+      "postInstallRezQuoteDomain",
+      "joint_rez_composition",
+    );
+    expect(
+      JSON.parse(String(action.payload?.postInstallSourceRezBranchesQuoteJson)),
+    ).toMatchObject({ complete: false, reason: "other_ice_unrezzed" });
+  }
+  expect(
     second.input.legalActions.some((action) => action.type === "draw_card"),
-    "the cleanup-safe draw remains legal while bound hardening takes priority",
+    "the cleanup-safe draw remains legal without an invented hardening route",
   ).toBe(true);
   expect(second.decision.actionId).not.toBe("c8");
+  const final = applyDecision(state, second.decision);
+  expect(
+    replayEvents(
+      checkpointState(checkpoint),
+      final.eventLog.slice(checkpoint.engine.eventPrefix.length),
+    ),
+  ).toMatchObject({ ok: true, actualFinalStateHash: hashGameState(final) });
 }
 
 function checkpointState(checkpoint: AiDecisionCheckpointV1): GameState {

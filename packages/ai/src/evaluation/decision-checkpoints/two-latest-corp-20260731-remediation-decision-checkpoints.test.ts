@@ -1,5 +1,4 @@
 import { planInstanceIdForProposal } from "../../plans/plan-instance";
-import { cardInstanceIdForCopy } from "../../../../engine/src/game/state/card-instance-id";
 import { describe, expect, it } from "vitest";
 
 import earlyDefenseD3Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-723d40-latest-01-early-defense-d3.json";
@@ -40,8 +39,7 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
     checkpoint.expectation = {
       acceptableActions: [
         {
-          actionId:
-            "cp.c37y.r1.c37y",
+          actionId: "cp.c37y.r1.c37y",
         },
       ],
       forbiddenActions: [{ type: "draw_card" }],
@@ -136,7 +134,7 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
     )!;
     expect(selected).toMatchObject({
       type: "install_card",
-      payload: { placement: "ice", serverId: "r1" },
+      payload: { placement: "ice", serverId: "new_remote" },
     });
     // Revalidation may move an uninstalled agenda; it must rebind the support
     // parent and route together, never transplant the historical D89 state.
@@ -144,13 +142,24 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
       [hardening.decision!, hardening.selectedAction!, initial.stateVersion],
       [decision, selected, first.state.stateVersion],
     ] as const) {
-      const agenda = cardInstanceIdForCopy("corp", 400, 1);
-      const parent = planInstanceIdForProposal({ moduleId: "corp.score_agenda", dedupeKey: `agenda:${agenda}:${action.payload!.serverId}` });
+      const currentPlan = current.decisionDebug!.planFirstDecision!;
+      const score = currentPlan.portfolio.find(
+        (instance) => instance.instanceId === currentPlan.rootPlanInstanceId,
+      )!;
+      expect(score.moduleId).toBe("corp.score_agenda");
+      expect(score.dedupeKey).toMatch(
+        new RegExp(`^agenda:[^:]+:${action.payload!.serverId}$`),
+      );
+      const parent = planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: score.dedupeKey,
+      });
       expect(current.decisionDebug?.planFirstDecision).toMatchObject({
         rootPlanInstanceId: parent,
         selectedPlan: {
           moduleId: "corp.defend_servers",
           parentInstanceId: parent,
+          parentNeedId: `score-protection:${score.dedupeKey}`,
         },
         route: {
           actionId: action.actionId,
@@ -177,10 +186,10 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
   });
 
   it.each([0, 1])(
-    "funds D89 protection before installation unless its one-credit gap is covered: %s",
+    "binds the currently funded D89 protection to its revalidated Score target with %s extra credits",
     (extraCredit) => {
       const checkpoint = fixture(continueTychoD89Json);
-      if (extraCredit) {
+      {
         checkpoint.source.kind = "synthetic_companion";
         checkpoint.engine.testOnlyGameState.corp.credits += extraCredit;
         checkpoint.engine.stateHash = hashGameState(
@@ -191,7 +200,7 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
             {
               type: "install_card",
               sourceDefinitionId: 459,
-              targetServerId: "r1",
+              targetServerId: "new_remote",
             },
           ],
           planExecution: {
@@ -202,8 +211,31 @@ describe("two latest Corp matches 2026-07-31 remediation checkpoints", () => {
       }
       const result = runAiDecisionCheckpoint(checkpoint);
       expect(result.ok, result.message).toBe(true);
-      const parent =
-        "pf1xgcwzno8b3egllyfizfvkj9";
+      const currentPlan = result.decision!.decisionDebug!.planFirstDecision!;
+      const score = currentPlan.portfolio.find(
+        (instance) => instance.instanceId === currentPlan.rootPlanInstanceId,
+      )!;
+      expect(score.moduleId).toBe("corp.score_agenda");
+      expect(score.dedupeKey).toBe("agenda:c2h1:new_remote");
+      const parent = planInstanceIdForProposal({
+        moduleId: "corp.score_agenda",
+        dedupeKey: score.dedupeKey,
+      });
+      const quote = JSON.parse(
+        String(
+          result.selectedAction!.payload?.postInstallSourceRezBranchesQuoteJson,
+        ),
+      );
+      expect(quote).toMatchObject({
+        complete: true,
+        targetServerId: "new_remote",
+      });
+      expect(
+        quote.branches.some(
+          (branch: { funding: { requiredAdditionalCredits: number } }) =>
+            branch.funding.requiredAdditionalCredits === 0,
+        ),
+      ).toBe(true);
       expect(result.decision?.decisionDebug?.planFirstDecision).toMatchObject({
         rootPlanInstanceId: parent,
         selectedPlan: { parentInstanceId: parent },

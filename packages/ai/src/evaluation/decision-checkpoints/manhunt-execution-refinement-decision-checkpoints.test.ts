@@ -10,11 +10,23 @@ import cp06Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-m
 import cp07Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-manhunt-execution-07.json";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
 import {
+  expectConcealedRunnerFutureQuotesClosed,
+  withPublicRunnerRigCompanion,
+} from "./public-runner-rig-companion.test-support";
+import {
   runAiDecisionCheckpoint,
   type AiDecisionCheckpointRunResult,
 } from "./checkpoint-runner";
 
 describe("Manhunt execution refinement exact decision checkpoints", () => {
+  it.each([cp04Json, cp05Json])(
+    "keeps concealed Runner background closed in capture $checkpointId",
+    (json) => {
+      expectConcealedRunnerFutureQuotesClosed(
+        structuredClone(json) as unknown as AiDecisionCheckpointV1,
+      );
+    },
+  );
   it("reacts to repeated R&D access before opening another remote", () => {
     const result = runAiDecisionCheckpoint(fixture(cp01Json));
 
@@ -53,9 +65,7 @@ describe("Manhunt execution refinement exact decision checkpoints", () => {
         planExecution: {
           acceptablePlanKinds: ["corp.punish_campaign"],
           acceptableCapabilities: ["punish_prepare"],
-          requiredAssessmentEvidence: [
-            "tag_punish_ontology_prepare:525",
-          ],
+          requiredAssessmentEvidence: ["tag_punish_ontology_prepare:525"],
         },
       };
     });
@@ -107,11 +117,13 @@ describe("Manhunt execution refinement exact decision checkpoints", () => {
     const liveAgendaInventory = mutateFixture(cp05Json, (current) => {
       restoreCorpScoredAgendaToHq(current);
       current.expectation = {
-        acceptableActions: [{
-          type: "install_card",
-          sourceDefinitionId: 408,
-          targetServerId: "r1",
-        }],
+        acceptableActions: [
+          {
+            type: "install_card",
+            sourceDefinitionId: 408,
+            targetServerId: "r1",
+          },
+        ],
         forbiddenActions: [{ type: "install_card", targetServerId: "hq" }],
         planExecution: {
           acceptablePlanKinds: ["corp.score_agenda"],
@@ -175,7 +187,10 @@ const SCORCHED_EARTH = 514;
 const URBAN_RENEWAL = 519;
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  return structuredClone(value) as AiDecisionCheckpointV1;
+  const checkpoint = structuredClone(value) as AiDecisionCheckpointV1;
+  return value === cp04Json || value === cp05Json
+    ? withPublicRunnerRigCompanion(checkpoint)
+    : checkpoint;
 }
 
 function mutateFixture(

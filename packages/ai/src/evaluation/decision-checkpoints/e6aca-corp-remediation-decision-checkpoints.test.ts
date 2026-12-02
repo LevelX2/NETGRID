@@ -1,4 +1,4 @@
-import { hashGameState } from "@netgrid/engine";
+import { getLegalActions, hashGameState } from "@netgrid/engine";
 import { describe, expect, it } from "vitest";
 
 import rezFreeEtrDecoyJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-e6aca-01-rez-free-etr-decoy-d70.json";
@@ -14,6 +14,28 @@ import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import { corpSpendConsumesKnownCentralRezReserve } from "../../corp/defense/corp-defense-domain-signals";
 
 describe("e6aca Corp remediation decision checkpoints", () => {
+  it("keeps an unfunded fort's uncertified joint variable rez distinct from its source-only control", () => {
+    const state = structuredClone(
+      avoidUnfundedRdOverstackJson.engine.testOnlyGameState,
+    ) as unknown as AiDecisionCheckpointV1["engine"]["testOnlyGameState"];
+    state.corp.credits = 20;
+    const action = getLegalActions(state, "corp").find(
+      (action) => action.actionId === "cc.cfx.rd.cfx.4",
+    )!;
+    expect(action.payload).toHaveProperty(
+      "postInstallRezQuoteDomain",
+      "joint_rez_composition",
+    );
+    expect(
+      JSON.parse(String(action.payload?.postInstallSourceRezBranchesQuoteJson)),
+    ).toMatchObject({ complete: false, reason: "other_ice_unrezzed" });
+    expect(
+      JSON.parse(String(action.payload?.postInstallFortRunQuoteJson)),
+    ).toMatchObject({
+      complete: false,
+      reason: "variable_rez_choice_required",
+    });
+  });
   it.each([
     [
       "rejects declining a free effective ETR in the decoy remote",
@@ -44,7 +66,9 @@ describe("e6aca Corp remediation decision checkpoints", () => {
       activateBbsEconomyJson,
     ],
   ])("passes the corrected Corp behavior: %s", (_label, json) => {
-    const checkpoint = structuredClone(json) as unknown as AiDecisionCheckpointV1;
+    const checkpoint = structuredClone(
+      json,
+    ) as unknown as AiDecisionCheckpointV1;
     if (json === activateBbsEconomyJson) {
       // The old selected BBS sequence borrowed a remote_1 score-draw quote
       // for the independent urgent R&D draw. That replaced its P2 priority
@@ -79,15 +103,13 @@ describe("e6aca Corp remediation decision checkpoints", () => {
         stateVersion: result.input.playerView.stateVersion,
         planInstanceId: plan?.selectedPlan?.instanceId,
       });
-      const bbsRoot =
-        "p26dm801tcnpn5btscwp4uv3o9";
+      const bbsRoot = "p26dm801tcnpn5btscwp4uv3o9";
       expect(plan?.turnPlanning?.heads).toContainEqual(
         expect.objectContaining({
           moduleId: "corp.economy",
           rootPlanInstanceId: bbsRoot,
           executorPlanInstanceId: bbsRoot,
-          actionId:
-            "cp.c37x.r1.c37x",
+          actionId: "cp.c37x.r1.c37x",
           witnessValid: true,
         }),
       );
@@ -121,8 +143,7 @@ describe("e6aca Corp remediation decision checkpoints", () => {
       (server) => server.id === "rd",
     )!;
     expect(
-      rd.ice.find((ice) => ice.definitionId === 443)
-        ?.effectiveRezCostQuote,
+      rd.ice.find((ice) => ice.definitionId === 443)?.effectiveRezCostQuote,
     ).toMatchObject({ complete: true, finalCredits: 7 });
     expect(result.input.playerView.own).toMatchObject({
       credits: 4,
@@ -154,11 +175,18 @@ describe("e6aca Corp remediation decision checkpoints", () => {
       avoidUnfundedRdOverstackJson,
       (fixture) => {
         fixture.engine.testOnlyGameState.corp.credits = 20;
+        // This positive source-rez control begins after the existing four
+        // layers are rezzed; their unknown joint composition is a separate case.
+        for (const id of fixture.engine.testOnlyGameState.corp.servers.find(
+          (server) => server.id === "rd",
+        )!.ice) {
+          fixture.engine.testOnlyGameState.cardInstances[id]!.rezzed = true;
+          fixture.engine.testOnlyGameState.cardInstances[id]!.faceup = true;
+        }
         fixture.expectation = {
           acceptableActions: [
             {
-              actionId:
-                "cc.cfx.rd.cfx.4",
+              actionId: "cc.cfx.rd.cfx.4",
             },
           ],
         };
