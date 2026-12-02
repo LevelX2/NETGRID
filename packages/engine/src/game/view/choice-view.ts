@@ -103,6 +103,13 @@ export function visibleChoice(
                   ...structuredClone(option.subroutineModeQuote),
                   stateVersion: state.stateVersion,
                 },
+                subroutineModePresentation: {
+                  subroutineIndex: option.subroutineModeQuote.subroutineIndex,
+                  costs: structuredClone(option.subroutineModeQuote.costs),
+                  subroutine: structuredClone(
+                    option.subroutineModeQuote.subroutine,
+                  ),
+                },
               }
             : {}),
           ...(value !== undefined ? { value } : {}),

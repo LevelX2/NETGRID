@@ -221,6 +221,7 @@
       return task.basicDesign || task.workflow
         ? "Gesamtes Set"
         : "Gesamtes Studio";
+    if (ids.length > 3) return `${num(ids.length)} Karten`;
     return ids.map(taskCardLabel).join(" · ");
   }
   function taskTargetIds(task) {
@@ -245,7 +246,10 @@
     const basic = snapshot.basicDesignCards.find(
       (item) => item.targetId === id,
     );
-    if (basic?.current) return basic.current.sketch.workingTitle;
+    if (basic)
+      return basic.current
+        ? basic.current.sketch.workingTitle
+        : basic.target.title;
     const source = card(id);
     if (source) return source.title;
     const artifacts = snapshot.setProject?.artifacts;
@@ -258,9 +262,7 @@
     const slot = artifacts
       ?.find((revision) => revision.content.kind === "set_skeleton")
       ?.content.slots.find((item) => `card:${item.id}` === id);
-    return slot
-      ? `Kartenplatz: ${slot.function}`
-      : "Kartenbezug nicht auflösbar";
+    return slot ? `Kartenplatz: ${slot.function}` : `Kartenbezug fehlt: ${id}`;
   }
   function taskSummary(task) {
     const production = {
@@ -840,6 +842,7 @@
   function workTargetLabel(task) {
     const ids = taskTargetIds(task);
     if (!ids.length) return "Gesamtset";
+    if (ids.length > 3) return taskScopeLabel(task);
     const proposals = proposedCards();
     return ids
       .map((id) => {
@@ -4348,6 +4351,18 @@
         task.attempt > 1 ? badge(`Versuch ${task.attempt}`) : null,
       ),
       el("h3", "section-gap", taskScopeLabel(task)),
+      taskTargetIds(task).length > 3
+        ? el(
+            "details",
+            "result-section",
+            el("summary", "", "Karten im Auftrag"),
+            el(
+              "ul",
+              "",
+              taskTargetIds(task).map((id) => el("li", "", taskCardLabel(id))),
+            ),
+          )
+        : null,
       el("p", "result-summary", taskSummary(task)),
       definitions([["Letzte Aktivität", date(task.lastActivityAt)]]),
       el(

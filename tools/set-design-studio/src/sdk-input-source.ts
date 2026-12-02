@@ -96,6 +96,7 @@ export function materializeInputSource(
 export function inputSourceConfiguration(
   repository: string,
   binding: InputSourceBinding,
+  outputTools: readonly string[] = [],
 ) {
   return {
     enabled: true,
@@ -110,9 +111,10 @@ export function inputSourceConfiguration(
       binding.fileSHA256,
       binding.taskId,
       binding.inputHash,
+      ...(outputTools.length ? ["basic-output"] : []),
     ],
     cwd: path.resolve(repository),
-    enabled_tools: [...INPUT_SOURCE_TOOLS],
+    enabled_tools: [...INPUT_SOURCE_TOOLS, ...outputTools],
     default_tools_approval_mode: "auto",
     startup_timeout_sec: 15,
   };
