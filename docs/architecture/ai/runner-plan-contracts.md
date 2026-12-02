@@ -207,6 +207,12 @@ Besuchsschlüssel und Folgerig mit. Pfadadmission und ausgeführter Run-Window-S
 verwenden dadurch dieselbe Quellenverfügbarkeit. Coverage-Reparatur erhält
 keinen davon unabhängigen Vorrang oder Ersatzpfad.
 
+Die Pump-Vorprüfung darf eine bereits legale Bruchaktion nur bei ausschließlich
+gequoteten Kreditkosten als vorhandenen direkten Normalbruch behandeln.
+Einmalige Quellen-, Wartungs- oder Markerkosten ersetzen nicht den regulären
+Bruch, den zusätzlich bezahlte Stärke für spätere Subroutinen ermöglicht.
+Die vollständige Budget- und Fortsetzungsprüfung bleibt danach erforderlich.
+
 Die Finanzierungsquote einer sichtbaren Tracegefahr vergleicht ausschließlich
 allgemeinen Geldbedarf mit dem dafür verfügbaren Geld. Basislink ist Stärke,
 kein Credit. Eine Belohnung nach erfolgreicher Abwehr senkt die Nettokosten,

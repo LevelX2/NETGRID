@@ -14,6 +14,17 @@ export type CorpDefenseSignalBase = {
   evidenceCode: string;
 };
 
+export type CorpHandArchiveDrawHorizonPreparation = Readonly<{
+  observedAtStateVersion: number;
+  sourceCardInstanceId: string;
+  requiredDrawCount: number;
+  currentDeckCount: number;
+  recyclingActions: number;
+  remainingArchiveTargets: number;
+  preparationClicks: number;
+  preparationCredits: number;
+}>;
+
 export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   kind: "generic";
   phase:
@@ -53,6 +64,7 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
   centralPressure?: "material" | "acute" | "terminal";
   protectedCentralServerId?: "hq" | "rd";
   immediateInstallSupport?: boolean;
+  handArchiveDrawHorizon?: CorpHandArchiveDrawHorizonPreparation;
   iceInstallCostSupportActionId?: string;
   rezWindowVerdict?: "productive" | "nonproductive" | "open";
   blocksCurrentTerminalSteal?: true;

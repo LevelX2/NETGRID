@@ -419,7 +419,12 @@ export function validDefenseSignals(
   context: PlanSchedulerContext,
 ): CorpDefenseSignal[] {
   const invalidIndex = signals.findIndex(
-    (signal) => !isValidDefenseSignal(signal),
+    (signal) =>
+      !isValidDefenseSignal(signal) ||
+      (signal.kind === "generic" &&
+        signal.handArchiveDrawHorizon !== undefined &&
+        signal.handArchiveDrawHorizon.observedAtStateVersion !==
+          context.input.playerView.stateVersion),
   );
   if (invalidIndex === -1) return [...signals];
   const invalid = signals[invalidIndex]!;
@@ -981,6 +986,7 @@ export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
   "centralPressure",
   "protectedCentralServerId",
   "immediateInstallSupport",
+  "handArchiveDrawHorizon",
   "iceInstallCostSupportActionId",
   "rezWindowVerdict",
   "blocksCurrentTerminalSteal",
@@ -996,6 +1002,38 @@ export const GENERIC_DEFENSE_SIGNAL_KEYS = new Set([
   "drawAttemptState",
   "archivesRecovery",
 ]);
+
+function validHandArchiveDrawHorizon(value: unknown): boolean {
+  const horizon = defenseRecord(value);
+  return (
+    !!horizon &&
+    hasOnlyKeys(
+      horizon,
+      new Set([
+        "observedAtStateVersion",
+        "sourceCardInstanceId",
+        "requiredDrawCount",
+        "currentDeckCount",
+        "recyclingActions",
+        "remainingArchiveTargets",
+        "preparationClicks",
+        "preparationCredits",
+      ]),
+    ) &&
+    knownNonNegativeInteger(horizon.observedAtStateVersion) &&
+    nonEmptyString(horizon.sourceCardInstanceId) &&
+    knownPositiveInteger(horizon.requiredDrawCount) &&
+    knownNonNegativeInteger(horizon.currentDeckCount) &&
+    horizon.currentDeckCount < Math.max(2, horizon.requiredDrawCount) &&
+    knownPositiveInteger(horizon.recyclingActions) &&
+    horizon.recyclingActions ===
+      Math.max(1, horizon.requiredDrawCount - horizon.currentDeckCount) &&
+    knownNonNegativeInteger(horizon.remainingArchiveTargets) &&
+    horizon.remainingArchiveTargets >= horizon.recyclingActions &&
+    knownNonNegativeInteger(horizon.preparationClicks) &&
+    knownNonNegativeInteger(horizon.preparationCredits)
+  );
+}
 
 export const SCORE_PROTECTION_INSTALL_SIGNAL_KEYS = new Set([
   "kind",
@@ -1125,6 +1163,14 @@ export function isValidDefenseSignal(
       (value.phase === "install_defense_support" && installRoute !== undefined);
     return (
       hasOnlyKeys(value, GENERIC_DEFENSE_SIGNAL_KEYS) &&
+      (value.handArchiveDrawHorizon === undefined ||
+        (value.phase === "install_defense_support" &&
+          value.urgent === false &&
+          validHandArchiveDrawHorizon(value.handArchiveDrawHorizon) &&
+          Array.isArray(value.actionIds) &&
+          value.actionIds.length === 1 &&
+          Array.isArray(value.sourceDefinitionIds) &&
+          value.sourceDefinitionIds.length === 1)) &&
       (value.iceRezReserveSourceSupport === undefined ||
         (() => {
           const support = defenseRecord(value.iceRezReserveSourceSupport);

@@ -136,7 +136,12 @@ export function createRunnerPumpViabilityContext(
       (candidate) =>
         candidate.type === "break_subroutine" &&
         breakerIdForEncounterAction(candidate) === breakerId &&
-        (!targetIceId || candidate.payload?.iceId === targetIceId),
+        (!targetIceId || candidate.payload?.iceId === targetIceId) &&
+        // A one-use source payment does not replace the ordinary break that
+        // pumping can unlock. Keep the Engine's complete cost vector here.
+        candidate.costs.every((cost) =>
+          Object.keys(cost).every((key) => key === "credits"),
+        ),
     );
     if (directBreakIsLegal)
       return {

@@ -25,6 +25,24 @@ import {
 } from "../../runtime/plan-bound-choice-contract";
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
+import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+
+export function corpHandArchiveMandatoryDrawCount(
+  input: AiDecisionInput,
+): number {
+  const count = input.playerView.corpMandatoryBaseDrawQuote?.baseCount;
+  if (typeof count !== "number" || !Number.isSafeInteger(count) || count < 1)
+    throw new PlanResolutionFailure("engine_quote_contract_failed", {
+      side: input.side,
+      stateVersion: input.playerView.stateVersion,
+      timingPoint: input.playerView.timingPoint,
+      legalActionTypes: input.legalActions.map((action) => action.type),
+      owner: "rules_contract",
+      removalCondition:
+        "Supply the current Engine mandatory-draw count for the Archives recycling horizon.",
+    });
+  return count;
+}
 
 export function corpHandArchiveCurrentNeed(
   input: AiDecisionInput,
@@ -43,7 +61,8 @@ export function corpHandArchiveCurrentNeed(
     return "refill_thin_hq" as const;
   if (
     e?.kind === "corp_faceup_archives_card_to_rd_bottom" &&
-    input.playerView.own.stackOrRdCount < 2 &&
+    input.playerView.own.stackOrRdCount <
+      Math.max(2, corpHandArchiveMandatoryDrawCount(input)) &&
     corpFaceupNonAgendaArchives(input).length > 0
   )
     return "restore_mandatory_draw_horizon" as const;
