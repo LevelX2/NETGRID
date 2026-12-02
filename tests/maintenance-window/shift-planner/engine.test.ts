@@ -27,11 +27,10 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
   expect(state.corp.clicks).toBe(before.corp.clicks - 1);
   expect(state.corp.credits).toBe(before.corp.credits);
   expect(state.corp.hq).toEqual(hq);
-  expect(state.pendingChoice?.options.map((o) => o.value)).toEqual([
-    0, 1, 2, 3, 4,
-  ]);
-  expect(state.pendingChoice?.options.some((o) => o.metadata)).toBe(false);
-  state = choose(state, "count_4");
+  expect(state.pendingChoice?.kind).toBe("select_cards");
+  expect(state.pendingChoice?.options.map((o) => o.value)).toEqual(
+    rd.slice(0, 4),
+  );
   const order = [rd[2]!, rd[0]!, rd[3]!, rd[1]!];
   expect(state.pendingChoice?.selectionOrdering).toBe("ordered");
   expect(
@@ -53,8 +52,15 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
 
   const secondRd = state.corp.rd.slice();
   state = apply(state, activation(state, f.source));
-  state = choose(state, "count_2");
-  state = chooseCards(state, [secondRd[1]!, secondRd[0]!]);
+  expect(state.pendingChoice?.options.map((o) => o.value)).toEqual(
+    secondRd.slice(0, 4),
+  );
+  state = chooseCards(state, [
+    secondRd[1]!,
+    secondRd[0]!,
+    secondRd[2]!,
+    secondRd[3]!,
+  ]);
   expect(state.corp.hq.at(-1)).toBe(secondRd[1]);
   expect(state.corp.rd).toEqual([secondRd[0], ...secondRd.slice(2)]);
   expect(state.corp.clicks).toBe(before.corp.clicks - 2);
@@ -69,23 +75,24 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
   assertReplay(before, state);
 });
 
-it.each([
-  [0, 0],
-  [1, 1],
-  [3, 3],
-  [6, 2],
-  [6, 0],
-])(
-  "uses only the chosen prefix: R&D size %s, look count %s; empty R&D still draws and loses",
-  (size, count) => {
+it.each([0, 1, 2, 3, 4, 6])(
+  "automatically uses all available top cards up to four at R&D size %s; empty R&D still draws and loses",
+  (size) => {
     const f = fixture();
-    trimRd(f.state, size!);
+    trimRd(f.state, size);
     const before = structuredClone(f.state),
       rd = before.corp.rd.slice();
     let state = apply(before, activation(before, f.source));
-    if (size) state = choose(state, `count_${count}`);
+    const count = Math.min(4, size);
     const order = rd.slice(0, count).reverse();
-    if (count! > 1) {
+    if (count > 1) {
+      expect(state.corp.hq).toEqual(before.corp.hq);
+      expect(state.pendingChoice).toMatchObject({
+        kind: "select_cards",
+        selectionOrdering: "ordered",
+        minSelections: count,
+        maxSelections: count,
+      });
       expect(state.pendingChoice?.options.map((o) => o.value)).toEqual(
         rd.slice(0, count),
       );
@@ -97,6 +104,7 @@ it.each([
     expect(state.corp.credits).toBe(before.corp.credits);
     expect(state.winner).toBe(size ? null : "runner");
     if (size) expect(state.corp.hq.at(-1)).toBe(reordered[0]);
+    expect(state.pendingChoice).toBeUndefined();
     expect(state.corpHandArchiveSequence).toBeUndefined();
     assertReplay(before, state);
   },
@@ -104,14 +112,14 @@ it.each([
 
 it("rejects foreign, missing, duplicate and stale private choices without mutation or identity disclosure", () => {
   const f = fixture();
-  let state = apply(f.state, activation(f.state, f.source));
-  const beforeCount = state;
-  state = choose(state, "count_4");
+  const state = apply(f.state, activation(f.state, f.source));
   const ids = state.corp.rd.slice(0, 4),
     c = state.pendingChoice!;
   const action = offer(state, "corp", (a) => a.type === "resolve_choice");
   const originalHash = hashState(state);
   for (const selectedOptionIds of [
+    [],
+    ["count_0"],
     ids.slice(0, 3),
     [ids[0]!, ids[0]!, ids[2]!, ids[3]!],
     [...ids.slice(0, 3), state.corp.rd[4]!],
@@ -133,7 +141,7 @@ it("rejects foreign, missing, duplicate and stale private choices without mutati
     matchId: state.matchId,
     side: "corp",
     actionId: action.actionId,
-    clientKnownStateVersion: beforeCount.stateVersion,
+    clientKnownStateVersion: f.state.stateVersion,
     selectedChoices: { choiceId: c.choiceId, selectedOptionIds: ids },
   });
   expect(stale.ok).toBe(false);
@@ -154,7 +162,6 @@ it("uses the ordinary draw pipeline with Strategic Planning Group, including dec
     before = structuredClone(f.state),
     rd = before.corp.rd.slice();
   let state = apply(before, activation(before, f.source));
-  state = choose(state, "count_4");
   state = chooseCards(state, [rd[2]!, rd[0]!, rd[3]!, rd[1]!]);
   expect(state.pendingChoice?.source).toContain(
     "strategic_planning_group_draw",
@@ -179,7 +186,6 @@ it("uses the ordinary draw pipeline with Strategic Planning Group, including dec
   trimRd(short.state, 1);
   const shortBefore = structuredClone(short.state);
   state = apply(shortBefore, activation(shortBefore, short.source));
-  state = choose(state, "count_1");
   expect(state.winner).toBe("runner");
   assertReplay(shortBefore, state);
 });

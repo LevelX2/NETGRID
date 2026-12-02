@@ -346,9 +346,11 @@ Die originale Illustration und beide vollständigen Kartenbilder sind veröffent
 
 Schichtplaner / Shift Planner (683, Printing `maintenance_window_mw-c31`)
 ist ein nicht einzigartiger Node mit Rez 1 und Trash 3. Seine wiederholbare
-Hauptzugfähigkeit kostet eine Aktion außerhalb eines Runs. Die Korp wählt
-zuerst die Sichttiefe von null bis vier vorhandenen F&E-Karten, ordnet nur
-diesen privaten Deckpräfix und zieht danach regulär eine Karte. Der generische
+Hauptzugfähigkeit kostet eine Aktion außerhalb eines Runs. Die Korp sieht
+automatisch die obersten vier F&E-Karten an, bei kleinerem Deck alle noch
+vorhandenen Karten. Sie ordnet diesen gesamten privaten Deckpräfix und zieht
+danach regulär eine Karte; eine Mengenauswahl entfällt. Bei null oder einer
+vorhandenen Karte entfällt auch die bedeutungslose Reihenfolgewahl. Der generische
 Effekt `corp_rd_top_reorder_then_draw` verwendet den bestehenden privaten
 Hand-/Archiv- und Ziehfortsetzungspfad; Strategic Planning Group und der
 normale Verlust beim Ziehen aus leerer F&E bleiben wirksam. Die Engine bindet

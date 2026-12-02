@@ -2722,7 +2722,7 @@ export type GameState = {
         maxLookCount: number;
         drawCount: number;
         topCardIds: CardInstanceId[];
-        stage: "count" | "arrange" | "drawing";
+        stage: "arrange" | "drawing";
       }
     | {
         kind: "draw_discard";

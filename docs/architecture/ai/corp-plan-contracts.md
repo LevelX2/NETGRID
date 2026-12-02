@@ -4549,8 +4549,10 @@ frischen Engine-Frame.
 
 Der generische Effekt `corp_rd_top_reorder_then_draw` bleibt beim selben
 Hand-Owner. Bei dünnem HQ und vorhandenem Ziehhorizont kann er die aktuell
-legale Aktivierung nutzen. Vor der privaten Beobachtung bindet er die größte
-angebotene Sichttiefe. In der anschließenden geordneten Choice setzt er die
+legale Aktivierung nutzen. Die Engine bietet unmittelbar den gesamten
+vorhandenen Deckpräfix bis zur gedruckten Höchstzahl als private geordnete
+Choice an; der Owner prüft die vollständige Optionszahl gegen den aktuellen
+F&E-Bestand. Eine gesonderte Sichttiefenwahl entfällt. In dieser Choice setzt er die
 Karte mit dem höchsten aktuellen Handhaltewert für den unmittelbar folgenden
 Draw nach vorn und erhält die relative Reihenfolge des Rests. Er verwendet
 ausschließlich die eigenen sichtbaren Choice-Karten; eine optimale spätere
