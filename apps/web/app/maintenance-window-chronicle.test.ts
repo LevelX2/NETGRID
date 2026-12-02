@@ -1,6 +1,6 @@
 import { listPublicCardViews } from "@netgrid/cards/server";
 import { engineCardByDefinitionId } from "@netgrid/cards/engine";
-import { applyAction, getLegalActions } from "@netgrid/engine";
+import { applyAction, getLegalActions, getPlayerView } from "@netgrid/engine";
 import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
 import { createTranslator } from "use-intl/core";
 import { describe, expect, it } from "vitest";
@@ -28,6 +28,13 @@ import {
   formatChronicleEffectItems,
   type ChronicleTranslate,
 } from "./chronicle";
+import {
+  corpFixture,
+  toRunner,
+  chooseCards,
+  apply as applyFixture,
+  offer as fixtureOffer,
+} from "../../../tests/maintenance-window/repair-reactive-group/fixture";
 
 const cards = listPublicCardViews();
 const activated = cards
@@ -120,6 +127,70 @@ function installRunnerSource(state: GameState, definitionId: number) {
 }
 
 describe("Maintenance Window ability chronicle", () => {
+  it.each(["pass", 0, 1, 2, "pending"] as const)(
+    "describes the real HQ choice and result %s in both views and all locales",
+    (count) => {
+      const f = corpFixture([674], count === "pending");
+      let state = toRunner(f.state);
+      state = applyFixture(
+        state,
+        fixtureOffer(
+          state,
+          "runner",
+          (a) => a.type === "start_run" && a.payload?.serverId === "hq",
+        ),
+      );
+      const before = structuredClone(state);
+      expect(
+        state.eventLog.at(-1)!.publicPayload.corpHqBottomSelectionStarted,
+      ).toBe(true);
+      const targets =
+        count === "pass"
+          ? []
+          : count === 0
+            ? ["overload_zero"]
+            : state.corp.hq.slice(0, count === "pending" ? 1 : count);
+      const after = chooseCards(state, targets);
+      const key =
+        count === "pass"
+          ? "hqBottomPassed"
+          : count === 0
+            ? "hqBottomZero"
+            : count === "pending"
+              ? "hqBottomDrawPending"
+              : "hqBottomUsed";
+      for (const locale of ["de", "en", "fr"] as const)
+        for (const side of ["corp", "runner"] as const) {
+          const ctx = context(locale),
+            subject = ctx.translate(
+              side === "corp" ? "actor.you" : "actor.corp",
+            ),
+            source = ctx.cardPresentationsById[674]!.title;
+          const opened = formatChronicleEvent(
+            getPlayerView(state, side).publicEvents.at(-1)!,
+            side,
+            ctx,
+          );
+          expect(opened.title).toBe(
+            ctx.translate("details.hqBottomStarted", { subject, source }),
+          );
+          const result = formatChronicleEvent(
+            getPlayerView(after, side).publicEvents.at(-1)!,
+            side,
+            ctx,
+          );
+          expect(result.title).toBe(
+            ctx.translate(`details.${key}`, {
+              subject,
+              source,
+              count: count === "pending" ? 1 : count === "pass" ? 0 : count,
+            }),
+          );
+          expect(result.title).not.toMatch(/unknown|inconnu|unbekannt/u);
+        }
+      assertReplay(before, after);
+    },
+  );
   it.each(activated)(
     "describes use rather than a generic resolution for $card.title / $ability.capabilityKey",
     ({ card }) => {

@@ -4684,6 +4684,13 @@ Options-IDs; der Payloadresolver überträgt diese nur. CurrentStep quotiert die
 gewählte kostenpflichtige Rücknahme mit einem Credit und fordert danach einen
 frischen Engine-Frame.
 
+Die eigene Nullkarten-Option der HQ-Reaktion ist eine quellgebundene
+Überlastungszahlung, kein HQ-Kartenziel. DTO und Hand-Facts prüfen ihre aktuelle
+Quelle und StateVersion; die Kartenbewertung erhält nur tatsächliche HQ-Karten.
+Die bisherige Schutzpolicy passt weiter, wenn sie keine Agenda unterlegen will.
+Ihre leere Auswahl bezahlt keine Überlastung und wird nicht in eine Nullnutzung
+umgedeutet. Der unveränderte Hand-Executor bindet die gewählten Options-IDs.
+
 Der generische Effekt `corp_rd_top_reorder_then_draw` bleibt beim selben
 Hand-Owner. Bei dünnem HQ und vorhandenem Ziehhorizont kann er die aktuell
 legale Aktivierung nutzen. Die Engine bietet unmittelbar den gesamten

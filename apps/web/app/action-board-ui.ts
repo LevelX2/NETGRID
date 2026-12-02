@@ -3559,7 +3559,8 @@ export function shouldUseFieldCardChoice(
   const cardOptions = selectableOptions.filter(
     (option) => !auxiliaryOptionIds.has(option.id),
   );
-  if (cardOptions.length === 0) return false;
+  if (cardOptions.length === 0)
+    return isHqBottomCardChoice(choice) && auxiliaryOptionIds.size > 0;
   const fieldCards =
     isHqBottomCardChoice(choice) && view.side === "corp"
       ? view.own.gripOrHq
@@ -3572,6 +3573,12 @@ export function shouldUseFieldCardChoice(
 export function fieldCardChoiceAuxiliaryOptions(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): NonNullable<PlayerView["pendingChoice"]>["options"] {
+  if (isHqBottomCardChoice(choice))
+    return choice.options.filter(
+      (option) =>
+        option.selectable !== false &&
+        option.metadata?.optionKind === "overload_without_targets",
+    );
   if (!choice.source.startsWith("card_implementation.scored_agenda_free_rez:"))
     return [];
   return choice.options.filter(
@@ -4705,6 +4712,11 @@ export function choiceOptionPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (
+    isHqBottomCardChoice(choice) &&
+    option.metadata?.optionKind === "overload_without_targets"
+  )
+    return actionPresentationText(locale, "choiceHqBottomOverloadZero");
   const normalizedLocale = normalizeActionPresentationLocale(locale);
   const metadata = option.metadata;
   const cardTitle =
