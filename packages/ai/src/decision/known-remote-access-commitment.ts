@@ -13,6 +13,7 @@ import { projectRemoteRootValue } from "../access/remote-root-value-projection";
 import { rolesMatch } from "../role-match";
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
 import { assessRunnerAccessTrashImpactFromPlanningCard } from "../access/runner-access-trash-impact";
+import { currentCorpDeckRecoveryImpact } from "../access/corp-deck-recovery-impact";
 import { PlanResolutionFailure } from "../plans/plan-resolution-failure";
 
 export type KnownRemoteAccessCommitment = {
@@ -114,6 +115,7 @@ export function projectKnownRemoteTrashCommitment(
   const creditsAfterTrash = params.creditsAfterPath - generalTrashCost;
   const technicallyAffordable = params.creditsAfterPath >= generalTrashCost;
   const targetProfile = knownRemoteTrashTargetProfile(
+    input,
     params.definitionId,
     params.visibleCard,
   );
@@ -135,6 +137,9 @@ export function projectKnownRemoteTrashCommitment(
     accessed: {
       known: true,
       definitionId: params.definitionId,
+      ...(params.visibleCard?.instanceId
+        ? { instanceId: params.visibleCard.instanceId }
+        : {}),
       ...(params.visibleCard?.rezzed !== undefined
         ? { rezzed: params.visibleCard.rezzed }
         : {}),
@@ -149,6 +154,7 @@ export function projectKnownRemoteTrashCommitment(
     dedicatedTrashCredits: params.trashCost - generalTrashCost,
     runnerCredits: params.creditsAfterPath,
     economyReserve: desiredCreditReserve,
+    decisionContext: input,
   });
   if (!impact) {
     throw new PlanResolutionFailure("invalid_player_view_card_projection", {
@@ -352,6 +358,7 @@ function knownRemoteTrashCreditSupport(
 }
 
 function knownRemoteTrashTargetProfile(
+  input: AiDecisionInput,
   definitionId: number,
   visibleCard: VisibleCard | undefined,
 ): {
@@ -373,11 +380,18 @@ function knownRemoteTrashTargetProfile(
     ...(hint?.strategicRole ? { strategicRoles: hint.strategicRole } : {}),
     ...(hint?.valueHints ? { valueHints: hint.valueHints } : {}),
   });
-  const value = valueProjection.valueScore;
+  const deckRecovery = visibleCard
+    ? currentCorpDeckRecoveryImpact(input, visibleCard)
+    : undefined;
+  const value = Math.max(
+    valueProjection.valueScore,
+    deckRecovery?.strategicImpactRating ?? 0,
+  );
   const corpValueRemaining = valueProjection.finitePoolValueRemaining;
   const finitePoolEconomy = valueProjection.kind === "finite_economy_pool";
   const finitePoolDepleted = finitePoolEconomy && corpValueRemaining <= 0;
-  const highImpactRole = knownRemoteRootHasHighImpactRole(roles);
+  const highImpactRole =
+    knownRemoteRootHasHighImpactRole(roles) || deckRecovery !== undefined;
   return {
     value,
     finitePoolDepleted,
@@ -388,6 +402,7 @@ function knownRemoteTrashTargetProfile(
       `known_remote_root_finite_pool_economy:${finitePoolEconomy}`,
       `known_remote_root_finite_pool_depleted:${finitePoolDepleted}`,
       `known_remote_root_corp_value_remaining:${corpValueRemaining}`,
+      ...(deckRecovery?.evidenceCodes ?? []),
       ...valueProjection.evidence,
       ...roles.slice(0, 6).map((role) => `known_remote_root_role:${role}`),
     ],

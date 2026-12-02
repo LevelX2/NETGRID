@@ -1,7 +1,7 @@
 # Runner-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-11-28
+Stand: 2026-12-02
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -826,6 +826,25 @@ aktuellen Engine-Entscheidung. Bei einem bestehenden Zahlungsfenster
 müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
+
+Eine bekannte aktive, ungewartete und unbegrenzte Ein-Aktions-Rückführung
+offener Nichtagenden aus den Archives unter F&E ist bei nur einer oder zwei
+verbleibenden F&E-Karten ein konkretes Denial-Ziel. Der gemeinsame
+Access-Funktionsfakt bindet Quelle, aktuelle Sicht, Deckanzahl und mindestens
+ein wirklich offenes geeignetes Archivziel. Verdeckte Archivkarten werden
+nicht erraten; ein größeres F&E, eine inaktive Quelle oder ausschließlich
+verdeckte Ziele begründen diesen aktuellen Zweck nicht.
+
+Zielbewertung und tatsächlicher Access-Trash verwenden denselben aktuellen
+Funktionsfakt sowie die echten Preise und Reserven. Der bestehende Remote-
+Owner ordnet diesen gebundenen Trash-Zweck in P4 dem Druck auf die normale
+Deckout-Siegbedingung zu. Er wird dadurch weder zu einem garantierten Sieg
+noch zu einer terminalen Wertungsfrist. Gegenantworten und unbekanntes ICE
+bleiben offen. Die Finanzierungsangabe eines Runziels enthält auch die
+tatsächlich quotierte Prerun-Creditreserve; eine dort geblockte Creditlücke
+darf nicht zugleich als fehlender Geldbedarf veröffentlicht werden.
+`access/corp-deck-recovery.native.test.ts` prüft die tatsächliche Auswahl,
+Zahlung und Engine-Fortsetzung sowie Sicht-, Zustands- und Budgetgrenzen.
 
 Am Zwei-Punkte-Matchpoint kann bereits ein einzelnes ICE ein verdecktes,
 noch nicht avanciertes Wertungsziel schützen. Der öffentliche Terminalfakt

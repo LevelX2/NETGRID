@@ -13,6 +13,7 @@ import {
 } from "../../plans/runner-tactical-module-support";
 import { RunnerRemoteContestSignal } from "../../plans/runner-tactical-plan-contracts";
 import type { RemoteExposeChoiceBinding } from "./remote-expose-choice";
+import { currentCorpDeckRecoveryImpact } from "../../access/corp-deck-recovery-impact";
 type RemoteState = {
   kind: "remote_contest";
   signal: RunnerRemoteContestSignal;
@@ -69,7 +70,26 @@ export function remoteContestModule(): PlanModule {
         resourceGaps,
       );
       if (priorityClass === "P4") {
-        result.intentFit = "tactical_override";
+        const commitment = current.signal.accessCommitment;
+        const deckRecoveryDenial =
+          commitment?.intendedAction === "trash" &&
+          context.input.playerView.servers
+            .find((s) => s.id === current.signal.serverId)
+            ?.root.some(
+              (card) =>
+                card.definitionId !== undefined &&
+                commitment.knownTargetDefinitionIds.includes(
+                  card.definitionId,
+                ) &&
+                currentCorpDeckRecoveryImpact(context.input, card) !==
+                  undefined,
+            ) === true;
+        result.intentFit = deckRecoveryDenial ? "aligned" : "tactical_override";
+        if (deckRecoveryDenial)
+          result.evidenceCodes = [
+            ...result.evidenceCodes,
+            "runner_remote_current_deck_recovery_denial_aligns_win_condition",
+          ];
       }
       if (!routeExists && current.signal.supportNeedId) {
         result.blockers = [
