@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "The difficulty of agendas installed inside this fort is reduced by 1.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+    localizations: {
+      de: {
+        title: "Stadtnetz Washington, D.C.",
+        rulesText:
+          "Der Entwicklungsbedarf der in diesem Datenfort installierten Agenden ist um 1 reduziert.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
