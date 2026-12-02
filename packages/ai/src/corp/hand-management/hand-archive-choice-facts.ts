@@ -106,28 +106,12 @@ export function currentCorpHandArchiveChoiceFacts(
       source.maintenance
     )
       return fail();
-    if (c.kind === "select_option") {
-      const max = Math.min(
-        effect.maxLookCount,
-        input.playerView.own.stackOrRdCount,
-      );
-      if (
-        c.minSelections !== 1 ||
-        c.maxSelections !== 1 ||
-        c.options.length !== max + 1 ||
-        c.options.some(
-          (o, i) =>
-            o.id !== `count_${i}` || o.value !== i || o.selectable === false,
-        )
-      )
-        return fail();
-      return { choice: c, source, mode, cards: [] };
-    }
     if (
       c.kind !== "select_cards" ||
       c.selectionOrdering !== "ordered" ||
       c.options.length < 2 ||
-      c.options.length > effect.maxLookCount ||
+      c.options.length !==
+        Math.min(effect.maxLookCount, input.playerView.own.stackOrRdCount) ||
       c.minSelections !== c.options.length ||
       c.maxSelections !== c.options.length
     )

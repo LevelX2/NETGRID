@@ -1037,13 +1037,13 @@
         "en": "Shift Planner"
       },
       "artifactHash": "36677660e06cded30611ddfefd79f0ff4438345569f39ee30fc173593b27dd54",
-      "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c31-de-d8e048023fd1979f.png",
-        "sha256": "d8e048023fd1979f9bf686dcb81634d784c951afd804119d4b0870fdd415327a"
-      },
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c31-en-ad006ccd3aa46795.png",
-        "sha256": "ad006ccd3aa467954cab6af086a6b3cc316f1ba21dc7766bc16cc58f8902c1ff"
+        "file": "generated-maintenance-window/maintenance_window_mw-c31-en-2556c16feeac357c.png",
+        "sha256": "2556c16feeac357cc2c05956b1276c8ee6e97b8ce247d2c892c9ca4e0dd0b363"
+      },
+      "de": {
+        "file": "generated-maintenance-window/maintenance_window_mw-c31-de-62862647ae53e697.png",
+        "sha256": "62862647ae53e697d23d1681d9d6419fa95e5b7917fa3daad3e38943389a3be1"
       }
     },
     {

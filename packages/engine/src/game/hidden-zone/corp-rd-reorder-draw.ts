@@ -38,7 +38,7 @@ function drawAfterReorder(
   if (!state.pendingCorpDraw) delete state.corpHandArchiveSequence;
 }
 
-/** Choose the prefix length before exposing any of its identities. */
+/** Inspect the entire available prefix, capped by the printed maximum. */
 export function startCorpRdReorderDraw(
   state: GameState,
   action: LegalAction,
@@ -60,32 +60,36 @@ export function startCorpRdReorderDraw(
     maxLookCount: effect.maxLookCount,
     drawCount: effect.drawCount,
     topCardIds: state.corp.rd.slice(0, effect.maxLookCount),
-    stage: "count",
+    stage: "arrange",
   };
   state.corpHandArchiveSequence = sequence;
-  if (!sequence.topCardIds.length) {
-    drawAfterReorder(state, action, sequence, 0);
+  const count = sequence.topCardIds.length;
+  if (count < 2) {
+    drawAfterReorder(state, action, sequence, count);
     return;
   }
   state.pendingChoice = {
-    choiceId: `corp_rd_look_count:${sourceId}:${state.stateVersion + 1}`,
+    choiceId: `corp_rd_reorder:${sourceId}:${state.stateVersion + 1}`,
     source: `corp_hand_archive.rd_reorder_draw:${sourceId}`,
     sourceCardInstanceId: sourceId,
     sourceCardDefinitionId: sequence.sourceDefinitionId,
     side: "corp",
-    kind: "select_option",
-    presentationKey: "generic_select_option",
-    prompt: "Wie viele der obersten F&E-Karten möchtest du ansehen?",
-    options: Array.from(
-      { length: sequence.topCardIds.length + 1 },
-      (_, count) => ({
-        id: `count_${count}`,
-        value: count,
-        label: `${count} Karte(n) ansehen`,
-      }),
-    ),
-    minSelections: 1,
-    maxSelections: 1,
+    kind: "select_cards",
+    presentationKey: "generic_select_cards",
+    prompt: "F&E-Spitze in der gewünschten Reihenfolge anordnen",
+    options: sequence.topCardIds.map((id) => ({
+      id,
+      value: id,
+      label: definitionFor(state, id).title,
+      publicLabel: "Karte",
+      metadata: {
+        targetCardInstanceId: id,
+        targetDefinitionId: definitionFor(state, id).id,
+      },
+    })),
+    minSelections: count,
+    maxSelections: count,
+    selectionOrdering: "ordered",
     stateVersion: state.stateVersion + 1,
     visibility: "hidden_info_barrier",
   };
@@ -102,58 +106,14 @@ export function resolveCorpRdReorderDraw(
   const choice = state.pendingChoice;
   if (
     !choice ||
-    sequence.stage === "drawing" ||
+    sequence.stage !== "arrange" ||
     choice.sourceCardInstanceId !== sequence.sourceId ||
     choice.sourceCardDefinitionId !== sequence.sourceDefinitionId ||
+    sequence.topCardIds.length !==
+      Math.min(sequence.maxLookCount, state.corp.rd.length) ||
     sequence.topCardIds.some((id, i) => state.corp.rd[i] !== id)
   )
     throw Error("corp_rd_reorder_draw_prefix_changed");
-  if (sequence.stage === "count") {
-    const count = choice.options.find((o) => o.id === ids[0])?.value;
-    if (
-      choice.kind !== "select_option" ||
-      ids.length !== 1 ||
-      typeof count !== "number" ||
-      !Number.isSafeInteger(count) ||
-      count < 0 ||
-      count > sequence.topCardIds.length ||
-      count > sequence.maxLookCount
-    )
-      throw Error("corp_rd_reorder_draw_count_invalid");
-    sequence.topCardIds = sequence.topCardIds.slice(0, count);
-    if (count < 2) {
-      drawAfterReorder(state, action, sequence, count);
-      return;
-    }
-    sequence.stage = "arrange";
-    state.pendingChoice = {
-      choiceId: `corp_rd_reorder:${sequence.sourceId}:${state.stateVersion + 1}`,
-      source: choice.source,
-      sourceCardInstanceId: sequence.sourceId,
-      sourceCardDefinitionId: sequence.sourceDefinitionId,
-      side: "corp",
-      kind: "select_cards",
-      presentationKey: "generic_select_cards",
-      prompt: "F&E-Spitze in der gewünschten Reihenfolge anordnen",
-      options: sequence.topCardIds.map((id) => ({
-        id,
-        value: id,
-        label: definitionFor(state, id).title,
-        publicLabel: "Karte",
-        metadata: {
-          targetCardInstanceId: id,
-          targetDefinitionId: definitionFor(state, id).id,
-        },
-      })),
-      minSelections: count,
-      maxSelections: count,
-      selectionOrdering: "ordered",
-      stateVersion: state.stateVersion + 1,
-      visibility: "hidden_info_barrier",
-    };
-    markBarrier(action, 0);
-    return;
-  }
   if (
     choice.kind !== "select_cards" ||
     choice.selectionOrdering !== "ordered" ||
