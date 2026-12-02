@@ -272,6 +272,7 @@ export function RunTimelineOverlay({
             phaseLabel={t(`step.${currentStep}`)}
             hiddenIceLabel={t("hiddenIce")}
             statusLabel={headerStatus}
+            cardPresentationsById={cardPresentationsById}
           />
         </div>
         <div className="runSteps">

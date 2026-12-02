@@ -1451,9 +1451,9 @@
       "acceptInstallations": "Accept installations"
     },
     "runOutcome": {
+      "title": "Run result",
       "hqSuccess": "Successful HQ run",
       "creditsLost": "The Corp loses {amount, plural, one {# credit} other {# credits}}. No card access on HQ.",
-      "title": "Run result",
       "continue": "Continue"
     },
     "damage": {
@@ -1862,7 +1862,7 @@
     "hiddenCard": "Hidden card",
     "hidden": "Hidden",
     "tapped": "Tapped",
-    "maintenance": "In maintenance",
+    "maintenance": "Overloaded",
     "currentIce": "Current ICE",
     "beingViewed": "Card is currently being viewed",
     "targetIce": "Target ICE: {target}",

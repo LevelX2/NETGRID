@@ -1,33 +1,42 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { describe, expect, it } from "vitest";
+import { buildMatchPlayerOffer, getPlayerView } from "@netgrid/engine";
 import type { Cost, LegalAction, Side, VisibleCard } from "@netgrid/shared";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { CardView } from "./CardView";
 import { CostChips } from "../actions/ActionControls";
-import { actionCostChips } from "../../app/action-board-ui";
+import { actionCostChips, boardCardActionLabel, runAwareActionButtonLabel } from "../../app/action-board-ui";
+import { CardActionsPopover } from "./CardActionsPopover";
+import { fixture } from "../../../../tests/maintenance-window/repair-reactive-group/fixture";
 import type { CardDisplayMode } from "../settings/settings-model";
 
 const locales = [
   {
     locale: "de",
     messages: de,
-    state: "In Wartung",
-    cost: "Quelle in Wartung",
+    state: "Überlastet",
+    cost: "Quelle überlasten",
+    maintain: "Wartung durchführen",
+    crew: "Wartung von ein oder zwei anderen Karten durchführen",
   },
   {
     locale: "en",
     messages: en,
-    state: "In maintenance",
-    cost: "Source enters maintenance",
+    state: "Overloaded",
+    cost: "Overload source",
+    maintain: "Perform maintenance",
+    crew: "Perform maintenance on one or two other cards",
   },
   {
     locale: "fr",
     messages: fr,
-    state: "En maintenance",
-    cost: "Source en maintenance",
+    state: "En surcharge",
+    cost: "Surcharger la source",
+    maintain: "Effectuer la maintenance",
+    crew: "Effectuer la maintenance d’une ou deux autres cartes",
   },
 ] as const;
 
@@ -58,6 +67,50 @@ function action(costs: Cost[]): LegalAction {
 }
 
 describe.each(locales)("maintenance presentation in $locale", (language) => {
+  it("renders real normal and Pit Crew maintenance offers with distinct overload costs", () => {
+    const current = fixture([677, 651, 660]);
+    const source = current.installed[677]![0]!;
+    const target = current.installed[651]![0]!;
+    current.state.cardInstances[target]!.maintenance = true;
+    const otherTarget = current.installed[660]![0]!;
+    current.state.cardInstances[otherTarget]!.maintenance = true;
+    const view = buildMatchPlayerOffer(getPlayerView(current.state, "runner"));
+    const normal = view.legalActions.find((entry) =>
+      entry.type === "repair_card" && entry.source === target);
+    const crew = view.legalActions.find((entry) =>
+      entry.type === "activated_card_ability" && entry.source === source &&
+      entry.payload?.maintenanceRepairTargetId === target);
+    if (!normal || !crew) throw Error("Missing native maintenance offers");
+    const otherNormal = view.legalActions.find((entry) =>
+      entry.type === "repair_card" && entry.source === otherTarget);
+    if (!otherNormal) throw Error("Missing second native maintenance offer");
+    const before = structuredClone(view);
+    const renderMenu = (entry: typeof normal) => renderToStaticMarkup(
+      <IntlProvider locale={language.locale} messages={language.messages} timeZone="UTC">
+        <CardActionsPopover
+          actions={[entry]}
+          anchorRef={{ current: null }}
+          disabled={false}
+          actionLabelForAction={(action) => boardCardActionLabel(view, action, undefined, language.locale)}
+          onAction={() => undefined}
+        />
+      </IntlProvider>,
+    );
+    expect(renderMenu(normal)).toContain(language.maintain);
+    const normalList = runAwareActionButtonLabel(view, normal, undefined, language.locale);
+    const otherList = runAwareActionButtonLabel(view, otherNormal, undefined, language.locale);
+    expect(normalList).not.toBe(language.maintain);
+    expect(normalList).not.toBe(otherList);
+    expect(normalList).toContain(language.locale === "de" ? "Wartung:" : "Maintenance");
+    const crewMarkup = renderMenu(crew);
+    expect(crewMarkup).toContain(language.crew);
+    expect(crewMarkup).toContain(language.cost);
+    expect(normal.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(2);
+    expect(crew.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0)).toBe(3);
+    expect(crew.costs.reduce((sum, cost) => sum + (cost.clicks ?? 0), 0)).toBe(1);
+    expect(view).toEqual(before);
+  });
+
   function renderCard(
     card: VisibleCard,
     options: {
@@ -118,6 +171,33 @@ describe.each(locales)("maintenance presentation in $locale", (language) => {
     expect(markup).toContain(`<span>${language.state}</span>`);
   });
 
+  it("collects coexisting statuses and counters only on their own card", () => {
+    const card = {
+      ...knownCard("runner"),
+      tapped: true,
+      counterDisplays: [
+        {
+          id: "stored_credits",
+          amount: 3,
+          displayKind: "stored_credits" as const,
+          label: "Credits",
+          ariaLabel: "3 Credits",
+        },
+      ],
+    };
+    const markup = renderCard(card);
+    const badgeArea = markup.slice(
+      markup.indexOf('class="cardBadgeFlow"'),
+      markup.indexOf("</button>"),
+    );
+    expect(badgeArea).toContain(`<span>${language.messages.Cards.tapped}</span>`);
+    expect(badgeArea).toContain('data-testid="card-maintenance-badge"');
+    expect(badgeArea).toContain('data-testid="stored-credits-badge"');
+    const repaired = knownCard("runner");
+    delete repaired.maintenance;
+    expect(renderCard(repaired)).not.toContain('data-testid="card-badge-layout"');
+  });
+
   it("shows source maintenance alongside the actual credit and action costs", () => {
     const current = action([
       { clicks: 1 },
@@ -154,7 +234,7 @@ it("keeps state costs visible when a choice overrides the monetary cost display"
       />
     </IntlProvider>,
   );
-  expect(markup).toContain("Source enters maintenance");
+  expect(markup).toContain("Overload source");
   expect(markup).toContain('class="costCreditIcon"');
 });
 
@@ -173,6 +253,6 @@ it("reads maintenance costs only from the legal cost contract and counts each so
       "en",
     ),
   ).toEqual([
-    { kind: "maintenance", amount: 2, label: "2 sources enter maintenance" },
+    { kind: "maintenance", amount: 2, label: "Overload 2 sources" },
   ]);
 });
