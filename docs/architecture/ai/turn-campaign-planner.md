@@ -345,6 +345,21 @@ Die Auswahl der Schutzvariante und ihre Wirkungsquote gehören weiterhin
 Paarung 626/D91 sichert beide nativen Preise und den vorher blockierten
 aktuellen Defense-Step.
 
+Aktuelle Pump- und Bruchschritte vergleichen ihre Kosten mit der vorhandenen
+Begegnungszahlungsprojektion `projectRunnerEncounterCashCost`. Der Preis der
+Engine-LegalAction bleibt der Gesamtpreis; der aktuelle Kandidat bindet dessen
+tatsächlich fälligen Baranteil und den aus vorhandenen zweckgebundenen Quellen
+bezahlten Anteil. Beide Anteile müssen mit der frisch gequoteten Aufteilung
+übereinstimmen. Eine zusätzliche Bankaktivierung ist kein bereits vorhandenes
+Zahlungsmittel. Dies gilt auch für den Überlastungsbruch: Ein Gesamtpreis von
+einem Credit kann mit einem gespeicherten Bit null Barcredits kosten.
+Die Zertifizierung endet weiterhin an `engine_continuation`; verbrauchte
+Zahlungsquellen und das überlastete Programm werden erst aus dem nächsten
+Engine-Frame weitergeplant. Bewertung und Actionwahl bleiben beim Run-Window-
+Owner. `plans/restricted-maintenance-break-payment.native.test.ts` prüft die
+aktuelle Aufteilung, echte Zahlung und Replay sowie falsche Anteile, geleerte
+Quellen und veraltete Bindungen.
+
 Der aktuelle fortsetzende Post-Pass-Derez besitzt eine enge Kostenprojektion
 für seine exakt gebundene Credit-/Wartungszahlung. Sie endet nach dieser
 einzigen Action an `engine_continuation`. Die neue Wartung und das derezzte
