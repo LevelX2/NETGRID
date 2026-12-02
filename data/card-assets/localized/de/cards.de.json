@@ -2,16 +2,16 @@
   "schemaVersion": "localized-card-skin-v1",
   "locale": "de",
   "skinId": "de-originalset-cards",
-  "status": "partial_originalset_cards_display_only",
+  "status": "complete_originalset_cards_display_only",
   "sourceSetId": "originalset-v1",
   "sourceRegistry": "@netgrid/catalog#createRuntimeCardsById",
   "scope": {
     "cardTypes": ["agenda", "upgrade"],
     "expectedCount": 59,
-    "actualCount": 56,
+    "actualCount": 59,
     "counts": {
       "agenda": { "expected": 33, "actual": 33 },
-      "upgrade": { "expected": 26, "actual": 23 }
+      "upgrade": { "expected": 26, "actual": 26 }
     },
     "displayOnly": true,
     "engineRuleAuthority": false
@@ -1671,6 +1671,70 @@
       }
     },
     {
+      "cardId": 580,
+      "printingId": "onr_v1_368_roving-submarine",
+      "sourceTitle": "Roving Submarine",
+      "localizedTitle": "Mobiles U-Boot",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 3,
+      "trashCost": 0,
+      "sourceText": "Install only inside a subsidiary data fort. This fort may be run only if you installed or advanced a card inside or on this fort during your last turn.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Nur in Neben-Datenforts installierbar. Runs hier nur, wenn du im letzten eigenen Zug hier eine Karte installiert oder einen Entwicklungsmarker gelegt hast.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: one compact armored data-courier submarine sitting in a dry maintenance cradle, seen very close from a low front three-quarter angle. This is a real solid vehicle with an olive-green pressure hull, thick graphite bow plating, short sturdy diving fins, a recessed glass sensor dome, a pair of well-defined propulsor ducts and clearly connected data-service umbilicals. The submarine fills 80 percent of the picture, from blunt bow near the viewer to a short stern, not a tiny vessel in a vast ocean. One warm service lamp lights an open external maintenance hatch with replaceable silver electronics. This is a mobile fortified data vault, no missiles, weapons, battles, people or written markings. Deep navy dock wall forms a simple background, a few precise cyan port lights and warm amber reflections. Every important hull edge, connector and sensor is sharply resolved, without water haze.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/mobiles-u-boot-v1.md",
+        "sha256": "5bc640c6eb606ec8342c5ded8fe5fd7de62a0ffd03f09ff40872a0a954f5073b",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_368_roving-submarine.png",
+      "rendered": { "full": "rendered/full/onr_v1_368_roving-submarine.png" }
+    },
+    {
+      "cardId": 581,
+      "printingId": "onr_v1_369_singapore-city-grid",
+      "sourceTitle": "Singapore City Grid",
+      "localizedTitle": "Stadtnetz Singapur",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 0,
+      "trashCost": 5,
+      "sourceText": "Swap a piece of unrezzed ice on this fort with an ice card stored in HQ. The new ice card comes into play concealed. Use this ability only once during each run on this fort.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Einmal während jedes Runs hier: Tausche ein ungerezztes ICE dieses Forts gegen ein ICE aus HQ. Es kommt verdeckt ins Spiel.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable character, building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. Face, silhouette and important objects are sharp, with visible midtones. Reserve the top 15% for a later title overlay: eyes and decisive features sit below it, with important hand actions within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: one distinctive Singapore urban network exchange tower, close architectural portrait at human scale rather than a skyline. Tall sculpted white ceramic flanks frame a dark forest-green central service spine. Two large horizontal ICE cassette bays at its base slide on precise silver rails; a heavy sealed graphite module and a pale replacement module are visible behind protective glass, physically connected to the same machinery. Small built-in planted terraces with a few broad tropical leaves soften the edges, while the central equipment remains the dominant crisp shape. Singaporean tropical high-tech architecture expressed through integrated greenery, practical rain louvers and clean white structural fins, not copied landmarks. Deep emerald, pearl white and restrained cyan. Close low three-quarter view, strong readable silhouette against a simple dark building wall, hardware in the middle and lower-middle. No symbolic city map, no text, no crowded holograms, no fog.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/stadtnetz-singapur-v1.md",
+        "sha256": "b0786b8d3a0167e5eae01a0ba75e0c5235fbf00cf06fb1efa436867c20c0398b",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_369_singapore-city-grid.png",
+      "rendered": { "full": "rendered/full/onr_v1_369_singapore-city-grid.png" }
+    },
+    {
       "cardId": 582,
       "printingId": "onr_v1_370_tesseract-fort-construction",
       "sourceTitle": "Tesseract Fort Construction",
@@ -1802,6 +1866,40 @@
       "art": "art/onr_v1_373_twenty-four-hour-surveillance.png",
       "rendered": {
         "full": "rendered/full/onr_v1_373_twenty-four-hour-surveillance.png"
+      }
+    },
+    {
+      "cardId": 586,
+      "printingId": "onr_v1_374_washington-d-c-city-grid",
+      "sourceTitle": "Washington, D.C., City Grid",
+      "localizedTitle": "Stadtnetz Washington, D.C.",
+      "frameId": "maintenance-window-upgrade-v1",
+      "type": "upgrade",
+      "displayOnly": true,
+      "sourceSubtypes": ["region"],
+      "localizedTypeLabel": "Upgrade – Region",
+      "advancementRequirement": null,
+      "agendaPoints": null,
+      "rezCost": 7,
+      "trashCost": 6,
+      "sourceText": "The difficulty of agendas installed inside this fort is reduced by 1.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "localizedRulesText": "Der Entwicklungsbedarf der in diesem Datenfort installierten Agenden ist um 1 reduziert.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      "artPrompt": "Use case: stylized-concept. Asset type: one original standalone illustration for a cyberpunk card-game upgrade, artwork only.\nLandscape approximately 1.28:1, ideally 1536 by 1200 pixels. Premium precisely rendered science-fiction illustration with tactile materials, crisp edges, clearly readable large shapes and restrained neon accents. One recognizable building or piece of equipment dominates 75–85% of the image. Keep the scene grounded and specific rather than an abstract diagram of a card effect. No miniature diorama, floating miniature city, confusing system of many glowing symbols or distant establishing shot. Calm, simply shaped background. The structure, silhouette and important hardware are sharp, with visible midtones. Reserve the top 15% for a later title overlay: decisive features sit below it, with important mechanical elements within the middle 65% of the picture.\nEntirely original design and composition, not a recreation of a published card illustration. No words, lettering, numbers, logos, official seals, flags, watermark, UI overlays, card border, rule box or readable signs. No haze, fog, smoke, motion blur, muddy smearing, shallow depth of field, excessive bloom or tiny protagonist. Opaque background.\nMain subject: one monumental Washington civic network gateway, shown as a large close architectural portrait. Four broad fluted ivory-limestone piers and a severe horizontal lintel enclose one substantial dark-bronze secure processing entrance. A wide central bronze data-vault door is divided into layered sliding panels, with a large precise horizontal transfer mechanism, thick integrated copper conduits and three restrained teal-white status lamps. Classical civic weight merged with practical advanced data-fort engineering. The gate fills almost the entire picture, viewed close from a low, slightly three-quarter angle. The network hardware is solid and tangible, visibly integrated into the masonry rather than floating in the air. Upper lintel stays visually quiet in the title-safe band; central door, piers and transfer mechanism remain below it. A simple charcoal stone wall and a short stretch of heavy steps frame the entrance. No skyline, famous copied landmark, government logo, diagrams or people. Pale warm stone and deep aged bronze, cool pale-teal seam light, clean early-morning highlights and sharply resolved stone grain, brushed metal and service joints. A strong readable architectural silhouette with generous midtone detail.",
+      "artGeneration": {
+        "method": "builtin-imagegen",
+        "status": "present",
+        "promptSource": "docs/ui-designsets/originalset-upgrades/prompts/stadtnetz-washington-d-c-v1.md",
+        "sha256": "a88da430b395f54eaf93d39e530cb49ed4516a952b4b340756b585275f2cca75",
+        "constraints": [
+          "own original illustration",
+          "no official artwork",
+          "no lettering or frame in illustration",
+          "large sharp foreground subject"
+        ]
+      },
+      "art": "art/onr_v1_374_washington-d-c-city-grid.png",
+      "rendered": {
+        "full": "rendered/full/onr_v1_374_washington-d-c-city-grid.png"
       }
     }
   ]

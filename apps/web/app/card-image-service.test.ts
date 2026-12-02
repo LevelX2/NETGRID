@@ -108,7 +108,7 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-12-02-localized-de-assets-10");
+    ).toBe("/api/card-images/400?skin=de&v=2026-12-02-localized-de-assets-11");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
@@ -134,15 +134,18 @@ describe("card image client service", () => {
     [577, "Stadtnetz Paris"],
     [578, "Falsche Fährten"],
     [579, "Stadtnetz Rio de Janeiro"],
+    [580, "Mobiles U-Boot"],
+    [581, "Stadtnetz Singapur"],
     [582, "Tesserakt-Fortbau"],
     [583, "Machtkampf Tokio–Chiba"],
     [584, "Turbeau Delacroix"],
     [585, "24-Stunden-Überwachung"],
+    [586, "Stadtnetz Washington, D.C."],
   ] as const)(
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-02-localized-de-assets-10`,
+        `/api/card-images/${id}?skin=de&v=2026-12-02-localized-de-assets-11`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);
