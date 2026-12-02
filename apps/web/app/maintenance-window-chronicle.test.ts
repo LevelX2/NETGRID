@@ -1,0 +1,345 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import { engineCardByDefinitionId } from "@netgrid/cards/engine";
+import { applyAction, getLegalActions } from "@netgrid/engine";
+import type { GameState, PublicGameEvent, Side } from "@netgrid/shared";
+import { createTranslator } from "use-intl/core";
+import { describe, expect, it } from "vitest";
+
+import {
+  fortFixture,
+  encounter,
+  assertReplay,
+} from "../../../tests/maintenance-window/fort-strength-relay/fixture";
+import { fixture as repairFixture } from "../../../tests/maintenance-window/repair-reactive-group/fixture";
+import {
+  fixture as traceFixture,
+  beginRun,
+  select,
+} from "../../../tests/maintenance-window/reactive-trace/fixture";
+import {
+  removeEverywhere,
+  putCorpRootInRemote,
+} from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
+import de from "../messages/de.json";
+import en from "../messages/en.json";
+import fr from "../messages/fr.json";
+import {
+  formatChronicleEvent,
+  formatChronicleEffectItems,
+  type ChronicleTranslate,
+} from "./chronicle";
+
+const cards = listPublicCardViews();
+const activated = cards
+  .filter((card) =>
+    card.printings.some((printing) => printing.setId === "maintenance-window"),
+  )
+  .flatMap((card) =>
+    (engineCardByDefinitionId(card.cardDefinitionId)?.engine.abilities ?? [])
+      .filter((ability) => ability.kind === "activated")
+      .map((ability) => ({ card, ability })),
+  );
+const messages = { de, en, fr };
+function context(locale: keyof typeof messages) {
+  return {
+    translate: createTranslator({
+      locale,
+      messages: messages[locale],
+      namespace: "Chronicle",
+      onError: (error) => {
+        throw error;
+      },
+    }) as unknown as ChronicleTranslate,
+    cardPresentationsById: Object.fromEntries(
+      cards.map((card) => [
+        card.cardDefinitionId,
+        {
+          title:
+            locale === "de"
+              ? (card.localizations?.de?.title ?? card.title)
+              : card.title,
+        },
+      ]),
+    ),
+  };
+}
+function event(cardId: number, actor: Side): PublicGameEvent {
+  return {
+    eventId: 1,
+    type: "activated_card_ability",
+    stateVersionBefore: 1,
+    stateVersionAfter: 2,
+    stateHashAfter: "test",
+    publicPayload: {
+      actor,
+      actionType: "activated_card_ability",
+      cardDefinitionId: cardId,
+      cardImplementationAbility: "activated",
+    },
+  };
+}
+function execute(
+  state: GameState,
+  side: Side,
+  source: string,
+  match: (action: ReturnType<typeof getLegalActions>[number]) => boolean = () =>
+    true,
+) {
+  const action = getLegalActions(state, side).find(
+    (action) =>
+      action.type === "activated_card_ability" &&
+      action.source === source &&
+      match(action),
+  );
+  if (!action) throw new Error("Native activated ability offer missing");
+  const result = applyAction(state, {
+    matchId: state.matchId,
+    side,
+    actionId: action.actionId,
+    clientKnownStateVersion: state.stateVersion,
+  });
+  if (!result.ok) throw new Error(result.error.message);
+  return {
+    state: result.state,
+    event: result.state.eventLog[result.state.eventLog.length - 1]!,
+  };
+}
+function installRunnerSource(state: GameState, definitionId: number) {
+  const card = Object.values(state.cardInstances).find(
+    (card) => card.definitionId === definitionId,
+  );
+  if (!card) throw new Error("Fixture source missing");
+  removeEverywhere(state, card.instanceId);
+  state.runner.rig.resources.push(card.instanceId);
+  Object.assign(card, {
+    faceup: true,
+    rezzed: true,
+    zone: { side: "runner", zone: "rig" },
+  });
+  return card.instanceId;
+}
+
+describe("Maintenance Window ability chronicle", () => {
+  it.each(activated)(
+    "describes use rather than a generic resolution for $card.title / $ability.capabilityKey",
+    ({ card }) => {
+      for (const locale of ["de", "en", "fr"] as const) {
+        const ctx = context(locale);
+        const input = event(card.cardDefinitionId, card.side);
+        const original = structuredClone(input);
+        const item = formatChronicleEvent(input, card.side, ctx);
+        expect(item.title).toBe(
+          ctx.translate("event.abilityUsed", {
+            subject: ctx.translate("actor.you"),
+            card: ctx.cardPresentationsById[card.cardDefinitionId]!.title,
+          }),
+        );
+        expect(item.title).not.toMatch(/aufgelöst|resolved|résolution/u);
+        expect(input).toEqual(original);
+      }
+    },
+  );
+
+  it("reproduces Priority Relay's real two-credit action as one concrete, perspective-aware line", () => {
+    const state = fortFixture().corpMainState;
+    const source = putCorpRootInRemote(state, 671);
+    Object.assign(state.cardInstances[source]!, { rezzed: true, faceup: true });
+    const { event } = execute(state, "corp", source);
+    const original = structuredClone(event);
+    for (const [locale, title] of [
+      ["de", "Du: Vorrangrelais genutzt: 2 Credits erhalten."],
+      ["en", "You: used Priority Relay: gained 2 credits."],
+      ["fr", "Vous : utilisation de Priority Relay : 2 crédits reçus."],
+    ] as const) {
+      const ctx = context(locale);
+      const item = formatChronicleEvent(event, "corp", ctx);
+      expect(item.title).toBe(title);
+      expect(
+        formatChronicleEffectItems(
+          event,
+          "corp",
+          ctx.cardPresentationsById,
+          ctx.translate,
+        ),
+      ).toEqual([]);
+      expect(formatChronicleEvent(event, "runner", ctx).title).not.toContain(
+        ctx.translate("actor.you"),
+      );
+      expect(item.description ?? "").not.toContain("Credits erhalten");
+    }
+    expect(event).toEqual(original);
+  });
+
+  it.each([634, 651])(
+    "uses actual draw/credit outcomes for source %i",
+    (definitionId) => {
+      const state = fortFixture([], 635, [], [634, 651]).state;
+      const source = installRunnerSource(state, definitionId);
+      const { event } = execute(
+        state,
+        "runner",
+        source,
+        (action) => !action.payload?.serverId,
+      );
+      const item = formatChronicleEvent(event, "runner", context("de"));
+      expect(item.title).toBe(
+        definitionId === 634
+          ? "Du: Nachtredaktion genutzt: 2 Karten gezogen."
+          : "Du: Vorschuss genutzt: 2 Credits erhalten.",
+      );
+      expect(item.title.match(/Nachtredaktion|Vorschuss/gu)).toHaveLength(1);
+    },
+  );
+
+  it.each([1, 2])(
+    "publishes and describes the %i cards actually repaired by Pit Crew",
+    (count) => {
+      const fixture = repairFixture([677, 651, 660]);
+      const source = fixture.installed[677]![0]!;
+      fixture.state.cardInstances[fixture.installed[651]![0]!]!.maintenance =
+        true;
+      fixture.state.cardInstances[fixture.installed[660]![0]!]!.maintenance =
+        true;
+      const before = structuredClone(fixture.state);
+      const { event, state: after } = execute(
+        fixture.state,
+        "runner",
+        source,
+        (action) =>
+          Boolean(action.payload?.maintenanceRepairSecondTargetId) ===
+          (count === 2),
+      );
+      expect(event.publicPayload.repairedCardCount).toBe(count);
+      expect(event.publicPayload.paidRepairCredits).toBe(count === 1 ? 3 : 5);
+      assertReplay(before, after);
+      for (const locale of ["de", "en", "fr"] as const) {
+        const ctx = context(locale);
+        expect(formatChronicleEvent(event, "runner", ctx).title).toBe(
+          ctx.translate("details.activatedRepair", {
+            subject: ctx.translate("actor.you"),
+            source: ctx.cardPresentationsById[677]!.title,
+            count,
+          }),
+        );
+      }
+    },
+  );
+
+  it("reports Faultline's executed ICE-strength reduction from its public result", () => {
+    const fixture = fortFixture([666], 635);
+    const state = encounter(fixture);
+    const before = structuredClone(state);
+    const { event, state: after } = execute(state, "runner", fixture.ids[0]!);
+    assertReplay(before, after);
+    expect(event.publicPayload.iceStrengthBonusApplied).toBe(-3);
+    expect(event.publicPayload.targetCardDefinitionId).toBe(635);
+    expect(formatChronicleEvent(event, "runner", context("de")).title).toBe(
+      "Du: mit Bruchlinie die Stärke von Verbundwall für diese Begegnung um 3 gesenkt.",
+    );
+  });
+
+  it("describes Afterimage's opening as a selection, before a card has returned", () => {
+    const input = event(662, "runner");
+    Object.assign(input.publicPayload, {
+      sourceDefinitionId: 662,
+      hiddenZoneBarrier: true,
+      hiddenZoneAction: "p3_37_search_trash_to_grip",
+      redactedKind: "hidden_zone",
+    });
+    const item = formatChronicleEvent(input, "runner", context("de"));
+    expect(item.title).toBe(
+      "Du: mit Nachbild die Rücknahme einer Karte aus dem Heap vorbereitet.",
+    );
+    expect(item.title).not.toMatch(
+      /genommen|zurückgeholt|aufgelöst|unbekannt/u,
+    );
+  });
+
+  it.each([674, 675])(
+    "describes source %i's real archive/hand choice only after confirmation",
+    (definitionId) => {
+      const state = fortFixture([], 635, [674, 675, 28]).corpMainState;
+      if (definitionId === 675) {
+        const card = Object.values(state.cardInstances).find(
+          (card) => card.definitionId === 28,
+        )!;
+        removeEverywhere(state, card.instanceId);
+        state.corp.archives.push(card.instanceId);
+        Object.assign(card, {
+          faceup: true,
+          rezzed: false,
+          zone: { side: "corp", zone: "archives" },
+        });
+      }
+      const source = putCorpRootInRemote(state, definitionId);
+      Object.assign(state.cardInstances[source]!, {
+        rezzed: true,
+        faceup: true,
+      });
+      const activated = execute(state, "corp", source);
+      const opened = formatChronicleEvent(
+        activated.event,
+        "corp",
+        context("de"),
+      );
+      expect(opened.title).toBe(
+        definitionId === 674
+          ? "Du: Aktentresor genutzt."
+          : "Du: Kaltarchiv genutzt.",
+      );
+      const choice = activated.state.pendingChoice;
+      if (!choice) throw new Error("Actual Corp card choice missing");
+      const action = getLegalActions(activated.state, "corp").find(
+        (action) => action.type === "resolve_choice",
+      )!;
+      const result = applyAction(activated.state, {
+        matchId: activated.state.matchId,
+        side: "corp",
+        actionId: action.actionId,
+        clientKnownStateVersion: activated.state.stateVersion,
+        selectedChoices: {
+          choiceId: choice.choiceId,
+          selectedOptionIds: [choice.options[0]!.id],
+        },
+      });
+      if (!result.ok) throw new Error(result.error.message);
+      const completed =
+        result.state.eventLog[result.state.eventLog.length - 1]!;
+      expect(formatChronicleEvent(completed, "corp", context("de")).title).toBe(
+        definitionId === 674
+          ? "Du: mit Aktentresor 1 Karte aus HQ abgeworfen."
+          : "Du: mit Kaltarchiv 1 offene Karte aus dem Archiv unter F&E gelegt.",
+      );
+      for (const locale of ["en", "fr"] as const)
+        expect(
+          formatChronicleEvent(completed, "corp", context(locale)).title,
+        ).not.toMatch(/resolved|résolution|unknown|inconnu/u);
+    },
+  );
+
+  it("describes Shift Planner's opening without claiming cards have already been arranged or drawn", () => {
+    const state = fortFixture([], 635, [683]).corpMainState;
+    const source = putCorpRootInRemote(state, 683);
+    Object.assign(state.cardInstances[source]!, { rezzed: true, faceup: true });
+    const { event } = execute(state, "corp", source);
+    expect(formatChronicleEvent(event, "corp", context("de")).title).toBe(
+      "Du: mit Schichtplaner die Neuordnung der F&E-Spitze vorbereitet.",
+    );
+  });
+
+  it("names Phantom Transmitter's actual trace cancellation without inventing bids or card contents", () => {
+    const fixture = traceFixture();
+    let state = beginRun(fixture);
+    const option = state.pendingChoice!.options.find(
+      (option) => option.value === fixture.transmitter,
+    )!;
+    state = select(state, option.id);
+    const event = state.eventLog[state.eventLog.length - 1]!;
+    expect(event.publicPayload.traceResolvedBeforePayments).toBe(true);
+    expect(formatChronicleEvent(event, "runner", context("de")).title).toBe(
+      "Du: den Trace mit Phantomsender vor den Geboten erfolglos beendet.",
+    );
+    expect(event.publicPayload.corpBid).toBeUndefined();
+    expect(event.publicPayload.runnerBid).toBeUndefined();
+  });
+});

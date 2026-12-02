@@ -25,6 +25,7 @@ import {
   payloadRandomRoll,
 } from "./action-payload";
 import { lowercaseInitial } from "../i18n/format";
+import { chronicleTurnNarration } from "./chronicle-narration";
 import {
   chronicleEventDetail,
   chronicleEffectDetail,
@@ -55,6 +56,7 @@ export type ChronicleContext = {
   agendaPoints?: number | null;
   turnNumber?: number | null;
   turnSide?: Side | null;
+  omitTurnActorPrefix?: boolean;
   runServerLabel?: string | null;
   actionUse?: ChronicleActionUse | null;
   accessContext?: ChronicleAccessContext | null;
@@ -324,7 +326,7 @@ function semanticChronicleTitleKey(actionType: string): string {
   )
     return "event.countersPurged";
   if (["trigger_ability", "activated_card_ability"].includes(actionType))
-    return "event.abilityResolved";
+    return "event.abilityUsed";
   if (actionType === "end_turn") return "event.turnEnded";
   if (actionType === "forgo_action") return "event.actionForgone";
   return "event.actionResolved";
@@ -865,6 +867,22 @@ function formatSemanticChronicleEvent(
     const installPlacement = stringValue(payload.installPlacement);
     if (installPlacement === "ice") titleKey = "event.corpIceInstalled";
     if (installPlacement === "root") titleKey = "event.corpRootInstalled";
+  } else if (actionType === "advance_card" && actor === "corp") {
+    const placement = stringValue(payload.installPlacement);
+    const hiddenCard =
+      cardDefinitionId === undefined ||
+      Boolean(stringValue(payload.redactedKind)) ||
+      payload.hiddenZoneBarrier === true;
+    if (placement === "root")
+      titleKey = hiddenCard
+        ? "event.corpRootAdvanced"
+        : "event.cardAdvancedInRoot";
+    else if (placement === "ice")
+      titleKey = hiddenCard
+        ? "event.corpIceAdvanced"
+        : "event.cardAdvancedBeforeServer";
+    else if (stringValue(payload.serverLabel) || stringValue(payload.serverId))
+      titleKey = "event.cardAdvancedAtServer";
   } else if (actionType === "pump_breaker") {
     titleKey = "event.breakerPumpedByAmount";
   } else if (actionType === "break_subroutine") {
@@ -1080,9 +1098,10 @@ function formatSemanticChronicleEvent(
       visibility === "redacted" ? [] : (context.cardDetailLines ?? []),
     groupLabel,
   };
+  const detail = chronicleEventDetail(event, side, context, subject, server);
   const result = {
     ...item,
-    ...chronicleEventDetail(event, side, context, subject, server),
+    ...detail,
   };
   if (result.visibility === "redacted") {
     delete result.cardDefinitionId;
@@ -1090,7 +1109,19 @@ function formatSemanticChronicleEvent(
     delete result.cardText;
     result.cardDetailLines = [];
   }
-  return chronicleEventSupplement(event, result, context, mergedEffects);
+  const supplemented = chronicleEventSupplement(
+    event,
+    result,
+    context,
+    mergedEffects,
+    {
+      viewerSide: side,
+      actorSubject: subject,
+      replaceAbilityTitle:
+        titleKey === "event.abilityUsed" && !explicitTitle && !detail?.title,
+    },
+  );
+  return chronicleTurnNarration(supplemented, side, context, translate);
 }
 
 export function formatChronicleEvent(
@@ -5805,6 +5836,7 @@ export function formatChronicleEffectItems(
   side: Side,
   cardPresentationsById?: PublicCardPresentationsById,
   translate?: ChronicleTranslate,
+  context: Omit<ChronicleContext, "side"> = {},
 ): ChronicleItem[] {
   const effects = resolvedEffectsFromPayload(
     event.publicPayload.resolvedEffects,
@@ -5909,7 +5941,24 @@ export function formatChronicleEffectItems(
       ...effectItems,
       ...turnEndTrashItems,
       ...(terminalItem ? [terminalItem] : []),
-    ];
+    ].map((item) => {
+      const startTurnGroup = chronicleStartTurnEffectGroupFromEvent(
+        event,
+        context.turnNumber,
+        item,
+        translate,
+      );
+      return chronicleTurnNarration(
+        item,
+        side,
+        {
+          ...context,
+          ...(cardPresentationsById ? { cardPresentationsById } : {}),
+          ...(startTurnGroup ? { turnSide: startTurnGroup.kind } : {}),
+        },
+        translate,
+      );
+    });
   }
   const effectItems = displayedEffects.map((effect) =>
     formatChronicleEffect(event, effect, side, cardPresentationsById),
@@ -6442,7 +6491,10 @@ function tagGainChronicleItem(
           side === "runner"
             ? "effect.tagGainTitleYou"
             : "effect.tagGainTitleRunner",
-          { amount: tagsAdded },
+          {
+            subject: translate(side === "runner" ? "actor.you" : "actor.runner"),
+            amount: tagsAdded,
+          },
         )
       : ensurePeriod(runnerTagGainOutcomeText(side, tagsAdded)),
     ...(descriptionParts.length > 0
@@ -8024,7 +8076,8 @@ function chronicleItemIsStartTurnEffectFromEvent(
   return resolvedEffectsFromPayload(event.publicPayload.resolvedEffects).some(
     (effect) =>
       item.id === `${effectPrefix}${effect.effectId}` &&
-      effect.reason === "start_of_turn" &&
+      (effect.reason === "start_of_turn" ||
+        effect.reason === "installed_economy_start_of_corp_turn") &&
       sideValue(effect.side) === item.actor,
   );
 }
