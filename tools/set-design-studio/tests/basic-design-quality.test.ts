@@ -2339,6 +2339,96 @@ test("Planungsdetails ergänzen Namen, Motiv und echte Vergleiche, binden eine n
   assert.equal(reopened.basicDesign()!.approval, null);
 });
 
+test("Namensrevision aktualisiert Querverweise und Übersicht einmalig und erhält Werte, Quellen und die ursprüngliche Fassung", (t) => {
+  const { store } = fixture(t, true);
+  newSet(store);
+  for (let i = 0; i < 3; i++) finish(store, claim(store));
+  const integration = claim(store);
+  const value = output(integration.input);
+  const body = JSON.parse(value.result.proposal!.body);
+  body.cards[0].workingTitle = "Fächerzugriff";
+  body.cards[0].workingTitleEn = "Airlock";
+  body.cards[1].function =
+    "Fächerzugriff und Airlock unterstützen Arbeitskarte 10.";
+  body.summary = "Fächerzugriffs Prüfung und Airlock.";
+  body.next = "ready_for_human";
+  body.directives = "";
+  value.result.proposal!.body = JSON.stringify(body);
+  finish(store, integration, value);
+  store.advanceProject();
+  const before = store.basicDesign()!;
+  const references = store.referenceCorpus!.cards.slice(0, 2);
+  const payload = {
+    sessionId: before.id,
+    draftHash: before.latestDraft!.hash,
+    cards: [
+      {
+        targetId: before.latestDraft!.cards[0]!.targetId,
+        workingTitle: "Alles auf einmal",
+        workingTitleEn: "Inner Airlock",
+        nameRationale:
+          "Alles auf einmal und Inner Airlock erläutern den neuen Namen. Arbeitskarte 10 ist ein anderer Titel.",
+        comparisons: references.map((ref) => ({
+          refId: ref.refId,
+          similarity: "Airlock hat einen ähnlichen Grundeffekt.",
+          difference: "Andere Bedingungen.",
+        })),
+      },
+    ],
+    nameReferenceEdits: [
+      {
+        targetId: before.latestDraft!.cards[0]!.targetId,
+        from: "Fächerzugriffs Prüfung",
+        to: "Die Prüfung von „Alles auf einmal“",
+      },
+    ],
+  };
+  assert.throws(
+    () =>
+      command(store, "complete_basic_design_details", {
+        ...payload,
+        nameReferenceEdits: [
+          { ...payload.nameReferenceEdits[0], from: "Fehlender Namensverweis" },
+        ],
+      }),
+    { code: "BASIC_DESIGN_NAME_REFERENCE_INVALID" },
+  );
+  assert.equal(
+    store.basicDesign()!.latestDraft!.hash,
+    before.latestDraft!.hash,
+  );
+  command(store, "complete_basic_design_details", payload);
+  const after = store.basicDesign()!;
+  assert.equal(
+    after.latestDraft!.summary,
+    "Die Prüfung von „Alles auf einmal“ und Inner Airlock.",
+  );
+  assert.equal(
+    after.latestDraft!.cards[1]!.function,
+    "Alles auf einmal und Inner Airlock unterstützen Arbeitskarte 10.",
+  );
+  assert.equal(
+    after.latestDraft!.cards[0]!.nameRationale,
+    payload.cards[0]!.nameRationale,
+  );
+  assert.equal(
+    after.latestDraft!.cards[0]!.comparisons![0]!.similarity,
+    "Inner Airlock hat einen ähnlichen Grundeffekt.",
+  );
+  for (const [i, card] of after.latestDraft!.cards.entries())
+    assert.equal(
+      card.workingValues,
+      before.latestDraft!.cards[i]!.workingValues,
+    );
+  assert.deepEqual(
+    after.latestDraft!.cards[0]!.comparisons![0]!.source,
+    references[0]!.source,
+  );
+  assert.deepEqual(after.iterations.at(-1)!.draft, before.latestDraft);
+  assert.equal(after.approval, null);
+  assert.equal(after.status, "awaiting_approval");
+});
+
 test("Agentenvergleich übernimmt gedruckte Quellen und lehnt doppelte oder erfundene Verweise ab", (t) => {
   const { store } = fixture(t, true);
   newSet(store);

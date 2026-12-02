@@ -1827,37 +1827,114 @@ export class StudioStore {
             ]),
           );
           const previousHash = draft.hash;
+          const replacements = new Map<string, string>();
+          for (const card of draft.cards) {
+            const details = updates.get(card.targetId);
+            if (!details) continue;
+            if (
+              details.workingTitle &&
+              details.workingTitle !== card.workingTitle
+            )
+              replacements.set(card.workingTitle, details.workingTitle);
+            if (
+              card.workingTitleEn &&
+              details.workingTitleEn !== card.workingTitleEn
+            )
+              replacements.set(card.workingTitleEn, details.workingTitleEn);
+          }
+          // Explicit grammatical forms keep German name references readable
+          // when a former single noun becomes a phrase. These are editorial
+          // references to an identified renamed card, not new card effects.
+          ensure(
+            p.nameReferenceEdits === undefined ||
+              Array.isArray(p.nameReferenceEdits),
+            "INVALID_INPUT",
+            "Namensverweise benötigen eine Liste.",
+            422,
+          );
+          const currentText = [
+            draft.summary,
+            ...draft.cards.flatMap((card) => [
+              card.effect,
+              card.workingValues,
+              card.function,
+              card.strengths,
+              card.weaknesses,
+              card.nameRationale ?? "",
+              ...(card.comparisons ?? []).flatMap((comparison) => [
+                comparison.similarity,
+                comparison.difference,
+              ]),
+            ]),
+          ].join("\n");
+          for (const edit of p.nameReferenceEdits ?? []) {
+            const original = draft.cards.find(
+              (card) => card.targetId === edit?.targetId,
+            );
+            const changed = updates.get(edit?.targetId);
+            const from = textValue(edit?.from, "Bisheriger Namensverweis", 500);
+            const to = textValue(edit?.to, "Neuer Namensverweis", 500);
+            ensure(
+              original &&
+                changed &&
+                (from.includes(original.workingTitle) ||
+                  (original.workingTitleEn &&
+                    from.includes(original.workingTitleEn))) &&
+                (to.includes(changed.workingTitle ?? original.workingTitle) ||
+                  to.includes(changed.workingTitleEn)) &&
+                currentText.includes(from),
+              "BASIC_DESIGN_NAME_REFERENCE_INVALID",
+              "Namenskorrektur benötigt einen vorhandenen Verweis auf die gebundene umbenannte Karte.",
+              422,
+            );
+            replacements.set(from, to);
+          }
+          // Protect already updated names from matching a shorter old title,
+          // for example Airlock inside the new title Inner Airlock.
+          for (const card of draft.cards) {
+            const details = updates.get(card.targetId);
+            for (const title of [
+              details?.workingTitle,
+              details?.workingTitleEn,
+            ])
+              if (title && !replacements.has(title))
+                replacements.set(title, title);
+          }
+          const escaped = [...replacements.keys()]
+            .sort((a, b) => b.length - a.length)
+            .map((title) => title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+          const reference = escaped.length
+            ? new RegExp(
+                `(?<![\\p{L}\\p{N}_])(?:${escaped.join("|")})(?![\\p{L}\\p{N}_])`,
+                "gu",
+              )
+            : null;
+          const rename = (text: string) =>
+            reference
+              ? text.replace(reference, (matched) => replacements.get(matched)!)
+              : text;
           current.latestDraft = basicDraft(
             current.iteration,
-            draft.summary,
+            rename(draft.summary),
             draft.cards.map((card) => {
               const details = updates.get(card.targetId);
-              if (!details) return card;
               const updated = { ...card, ...details };
-              if (updated.workingTitle !== card.workingTitle) {
-                const title = card.workingTitle.replace(
-                  /[.*+?^${}()|[\]\\]/g,
-                  "\\$&",
-                );
-                const ownName = new RegExp(
-                  `(?<![\\p{L}\\p{N}_])${title}(?![\\p{L}\\p{N}_])`,
-                  "gu",
-                );
-                const rename = (text: string) =>
-                  text.replace(ownName, () => updated.workingTitle);
-                for (const field of [
-                  "effect",
-                  "function",
-                  "strengths",
-                  "weaknesses",
-                ] as const)
-                  updated[field] = rename(updated[field]);
+              for (const field of [
+                "effect",
+                "workingValues",
+                "function",
+                "strengths",
+                "weaknesses",
+              ] as const)
+                updated[field] = rename(updated[field]);
+              if (updated.nameRationale)
+                updated.nameRationale = rename(updated.nameRationale);
+              if (updated.comparisons)
                 updated.comparisons = updated.comparisons.map((comparison) => ({
                   ...comparison,
                   similarity: rename(comparison.similarity),
                   difference: rename(comparison.difference),
                 }));
-              }
               return updated;
             }),
           );
