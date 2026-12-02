@@ -8,6 +8,7 @@ import {
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import { corpGenericDefensePriorityClass } from "../../plans/corp-defense-funding-contract";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 
 const signals = checkpoint.runtime.residentPlanPortfolio.instances.find(
   (p) => p.moduleId === "corp.defend_servers",
@@ -39,9 +40,21 @@ it("allocates the fully funded HQ stop before ordinary empty-remote prebuild in 
   expect(Object.values(checkpoint.validation).every((v) => v === true)).toBe(
     true,
   );
-  const input = structuredClone(
+  const captured = structuredClone(
     checkpoint.input,
   ) as unknown as AiDecisionInputWithDeckCapabilities;
+  const { input } = corpVisibleBoardCompanion(captured, {
+    missingVisibility: "standard_installation",
+    modify: (state) => {
+      // The full post-install price must include every unrezzed layer. This
+      // funded-head control begins with the existing HQ layer already rezzed.
+      for (const id of state.corp.servers.find((server) => server.id === "hq")!
+        .ice) {
+        state.cardInstances[id]!.rezzed = true;
+        state.cardInstances[id]!.faceup = true;
+      }
+    },
+  });
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot!.deckSnapshotId,

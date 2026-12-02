@@ -33,19 +33,25 @@ describe("match f06f Corp score and defense remediation checkpoints", () => {
   it("takes two certified campaign credits instead of searching for already installed R&D defense", () => {
     const checkpoint = fixture(fundExistingRdDefenseJson);
     checkpoint.expectation = {
-      acceptableActions: [{
-        type: "activated_card_ability",
-        sourceDefinitionId: 521,
-      }],
-      forbiddenActions: [{
-        type: "install_card",
-        sourceDefinitionId: 478,
-        targetServerId: "rd",
-      }],
+      acceptableActions: [
+        {
+          type: "activated_card_ability",
+          sourceDefinitionId: 521,
+        },
+      ],
+      forbiddenActions: [
+        {
+          type: "install_card",
+          sourceDefinitionId: 478,
+          targetServerId: "rd",
+        },
+      ],
       planExecution: {
         acceptablePlanKinds: ["corp.economy"],
         acceptableCapabilities: ["develop_or_convert_corp_economy"],
-        requiredAssessmentEvidence: ["corp_engine_certified_visible_card_payout:521"],
+        requiredAssessmentEvidence: [
+          "corp_engine_certified_visible_card_payout:521",
+        ],
       },
     };
     const result = runAiDecisionCheckpoint(checkpoint);
@@ -78,10 +84,14 @@ describe("match f06f Corp score and defense remediation checkpoints", () => {
     const checkpoint = mutateFixture(fundedRdLayerJson, (value) => {
       const state = value.engine.testOnlyGameState;
       state.corp.credits = 20;
+      // Quote only the newly installed source over an already rezzed fort.
+      for (const id of state.corp.servers.find((server) => server.id === "rd")!
+        .ice) {
+        state.cardInstances[id]!.rezzed = true;
+        state.cardInstances[id]!.faceup = true;
+      }
       const interfaceId = state.runner.stack.find(
-        (cardId) =>
-          state.cardInstances[cardId]?.definitionId ===
-          351,
+        (cardId) => state.cardInstances[cardId]?.definitionId === 351,
       );
       if (!interfaceId) throw new Error("Missing R&D Interface control card");
       state.runner.stack = state.runner.stack.filter(
@@ -97,8 +107,7 @@ describe("match f06f Corp score and defense remediation checkpoints", () => {
       value.expectation = {
         acceptableActions: [
           {
-            actionId:
-              "cc.cfx.rd.cfx.4",
+            actionId: "cc.cfx.rd.cfx.4",
           },
         ],
         planExecution: {

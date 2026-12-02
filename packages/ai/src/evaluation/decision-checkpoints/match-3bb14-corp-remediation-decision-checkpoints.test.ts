@@ -4,11 +4,23 @@ import { applyAction } from "@netgrid/engine";
 import scoredOnlyTimingJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-3bb14-01-scored-only-tag-timing-d39.json";
 import realisticScoreHorizonJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-3bb14-02-realistic-score-horizon-d40.json";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
+import {
+  expectConcealedRunnerFutureQuotesClosed,
+  withPublicRunnerRigCompanion,
+} from "./public-runner-rig-companion.test-support";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import { bindHistoricalRunEventCadence } from "./checkpoint-cadence-fixture.test-support";
 import { scoringWindowPostRezProtectionAssessment } from "../../runtime/corp-scoreline/semantic-runtime-corp-scoring-window-projection";
 
 describe("match 3bb14 Corp remediation decision checkpoints", () => {
+  it.each([scoredOnlyTimingJson, realisticScoreHorizonJson])(
+    "keeps the concealed Runner capture $checkpointId unquoted",
+    (json) => {
+      expectConcealedRunnerFutureQuotesClosed(
+        structuredClone(json) as unknown as AiDecisionCheckpointV1,
+      );
+    },
+  );
   it.each([
     [
       "funds terminal HQ defense while keeping Kali protection open beside an independent ambush",
@@ -31,10 +43,7 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
     const checkpoint = fixture(json);
     if (json === realisticScoreHorizonJson) {
       checkpoint.expectation.acceptableActions = [
-        {
-          actionId:
-            "cc.c2yt.rd.c2yt.1",
-        },
+        { actionId: "cc.c2yt.rd.c2yt.1" },
       ];
       checkpoint.expectation.planExecution = {
         acceptablePlanKinds: ["corp.defend_servers"],
@@ -51,7 +60,7 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
     }
   });
 
-  it("keeps both agendas in HQ and the staged-breaker protection need open after funding", () => {
+  it("keeps both agendas in HQ and the current score-maturity support bound after terminal-defense funding", () => {
     const checkpoint = fixture(scoredOnlyTimingJson);
     const result = runAiDecisionCheckpoint(checkpoint);
     expect(result.ok, result.message).toBe(true);
@@ -61,14 +70,16 @@ describe("match 3bb14 Corp remediation decision checkpoints", () => {
       expect.arrayContaining([
         expect.objectContaining({
           moduleId: "corp.score_agenda",
-          instanceId:
-            "p1rgdikfrnp3ndp5yeqlx1qdaa",
-          openNeedIds: expect.arrayContaining([
-            "score-protection:agenda:c2nh:r1",
-          ]),
+          instanceId: "p1rgdikfrnp3ndp5yeqlx1qdaa",
+          openNeedIds: expect.arrayContaining(["score-support:agenda:c2nh:r1"]),
           evidenceCodes: expect.arrayContaining([
             "corp_near_matchpoint_remote_maturity_required:r1",
           ]),
+        }),
+        expect.objectContaining({
+          moduleId: "corp.economy",
+          parentInstanceId: "p1rgdikfrnp3ndp5yeqlx1qdaa",
+          parentNeedId: "score-support:agenda:c2nh:r1",
         }),
         expect.objectContaining({
           moduleId: "corp.ambush_and_bluff",
@@ -195,5 +206,5 @@ function fixture(value: unknown): AiDecisionCheckpointV1 {
         "corp_terminal_central_rez_reserve_required:hq:c2wt:gap_2",
       ],
     };
-  return checkpoint;
+  return withPublicRunnerRigCompanion(checkpoint);
 }

@@ -5,6 +5,7 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 import { corpScoreFundingMilestone } from "../../corp/score/corp-score-funding";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 function original(kind = "bank-noncredit-score-blocker") {
   return JSON.parse(
     readFileSync(
@@ -24,7 +25,12 @@ it.each([
   ["fire-defense-install", "corp.defend_servers"],
 ])("preserves the actual %s route", (kind, owner) => {
   const f = original(kind),
-    input = f.input;
+    input =
+      kind === "fire-defense-install"
+        ? corpVisibleBoardCompanion(f.input, {
+            missingVisibility: "standard_installation",
+          }).input
+        : f.input;
   input.planningStateIdentity = buildPlanningStateIdentity(input);
   restoreAiRuntimeCheckpoint(
     input,

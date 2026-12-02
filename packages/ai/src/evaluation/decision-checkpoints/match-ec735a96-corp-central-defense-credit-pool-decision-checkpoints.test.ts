@@ -5,10 +5,21 @@ import rdInstallJson from "../../../../../data/scenarios/ai-decision-checkpoints
 import hqRezJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-ec735a96-02-rez-filter-with-unbound-credit-pool-d28.json";
 import currentRdInstallJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-940ee843-01-rd-shock-central-allocation-d24.json";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
+import {
+  expectConcealedRunnerFutureQuotesClosed,
+  withPublicRunnerRigCompanion,
+} from "./public-runner-rig-companion.test-support";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 
 describe("match EC735A96 Corp central-defense credit-pool decision checkpoints", () => {
+  it("keeps the follow-up capture's concealed Runner background unquoted", () => {
+    expectConcealedRunnerFutureQuotesClosed(
+      structuredClone(
+        currentRdInstallJson,
+      ) as unknown as AiDecisionCheckpointV1,
+    );
+  });
   it("keeps the unbound credit pool known while rejecting Shock.r without a following R&D encounter", () => {
     expectKnownDefenseSearch(fixture(rdInstallJson));
   });
@@ -23,7 +34,10 @@ describe("match EC735A96 Corp central-defense credit-pool decision checkpoints",
 });
 
 function fixture(value: unknown): AiDecisionCheckpointV1 {
-  return structuredClone(value) as AiDecisionCheckpointV1;
+  const checkpoint = structuredClone(value) as AiDecisionCheckpointV1;
+  return value === currentRdInstallJson
+    ? withPublicRunnerRigCompanion(checkpoint)
+    : checkpoint;
 }
 
 function expectCheckpointToPass(checkpoint: AiDecisionCheckpointV1): void {
@@ -66,9 +80,10 @@ function expectKnownDefenseSearch(checkpoint: AiDecisionCheckpointV1): void {
       )
       .map((action) => action.actionId),
   );
-  const shockAlternatives = result.decision?.decisionDebug?.actionAlternatives?.filter(
-    (action) => shockInstallIds.has(action.actionId),
-  );
+  const shockAlternatives =
+    result.decision?.decisionDebug?.actionAlternatives?.filter((action) =>
+      shockInstallIds.has(action.actionId),
+    );
   expect(shockAlternatives).toEqual(
     expect.arrayContaining([
       expect.objectContaining({

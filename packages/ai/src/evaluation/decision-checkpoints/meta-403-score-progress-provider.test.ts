@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
 import checkpoint from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta-403-score-progress-provider.json";
+import currentControl from "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta563-fire-defense-install-original.json";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
+import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
@@ -8,11 +11,30 @@ import {
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
-it("SP-194 delegates the current terminal-agenda protection provider to Defense", () => {
-  const { input, runtime } = structuredClone(checkpoint) as unknown as {
+it("keeps SP-194's incomplete historical protection offer closed", () => {
+  const { input } = structuredClone(checkpoint) as unknown as {
+    input: AiDecisionInputWithDeckCapabilities;
+  };
+  const action = input.legalActions.find(
+    (action) => action.actionId === "cc.c2q5.r1.c2q5.3",
+  )!;
+  expect(action).toBeDefined();
+  expect(action.payload).not.toHaveProperty("postInstallRezQuoteDomain");
+  expect(action.payload).not.toHaveProperty(
+    "postInstallSourceRezBranchesQuoteJson",
+  );
+});
+
+it("binds a current Engine-certified Score protection provider through Defense, its step and coverage witness", () => {
+  const { input: captured, runtime } = structuredClone(
+    currentControl,
+  ) as unknown as {
     input: AiDecisionInputWithDeckCapabilities;
     runtime: AiRuntimeCheckpointV1;
   };
+  const { input } = corpVisibleBoardCompanion(captured, {
+    missingVisibility: "standard_installation",
+  });
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     input,
@@ -21,10 +43,13 @@ it("SP-194 delegates the current terminal-agenda protection provider to Defense"
   );
   const decision = chooseAiAction(input);
   const defense = "penw02zfrkklof54c2nuye5att";
-  const actionId =
-    "cc.c2q5.r1.c2q5.3";
-  const score =
-    "p9y017p48zk0rqe2j63iq7peem";
+  const actionId = currentControl.observedActionId;
+  const score = residentPlanPortfolioSnapshot(input)!.instances.find(
+    (instance) =>
+      instance.instanceId ===
+      decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+  )!;
+  expect(score.moduleId).toBe("corp.score_agenda");
   expect(
     input.legalActions.some((action) => action.actionId === actionId),
   ).toBe(true);
@@ -34,18 +59,17 @@ it("SP-194 delegates the current terminal-agenda protection provider to Defense"
     timeoutUsed: false,
     decisionDebug: {
       planFirstDecision: {
-        rootPlanInstanceId: score,
+        rootPlanInstanceId: score.instanceId,
         leafExecutorInstanceId: defense,
         selectedStep: {
           planInstanceId: defense,
           stepId: `${defense}:develop_score_protection`,
-          parentInstanceId: score,
-          needId:
-            "score-protection:agenda:c2m5:r1",
+          parentInstanceId: score.instanceId,
+          needId: "score-protection:agenda:c2jp:r1",
         },
         route: {
           actionId,
-          stateVersion: 309,
+          stateVersion: input.playerView.stateVersion,
           planInstanceId: defense,
           capabilityId: "develop_score_protection",
         },
@@ -55,10 +79,11 @@ it("SP-194 delegates the current terminal-agenda protection provider to Defense"
             coveragePercent: 100,
             progressRoots: expect.arrayContaining([
               expect.objectContaining({
-                planInstanceId:
-                  "p9y017p48zk0rqe2j63iq7peem",
+                planInstanceId: score.instanceId,
                 blocked: true,
-                blockerCode: "no_complete_line",
+                blockerCode: "corp_score_protection_required:r1",
+                moduleId: "corp.score_agenda",
+                needId: "score-protection:agenda:c2jp:r1",
                 witnessKind: "support_head",
                 providerInstanceId: defense,
                 providerActionId: actionId,
