@@ -2,10 +2,8 @@
 
 Stand: 02.12.2026
 
-Für 25 der 26 Originalset-Upgrades sind eigene Illustrationen erzeugt und geprüft.
-23 deutsche Vollkarten sind eingebunden. Mobiles U-Boot und Stadtnetz
-Singapur warten auf die Entscheidung zu ihren [Kürzungsvorschlägen](text-review-standard-frame.md).
-Nur Washington, D.C., City Grid (374) hat noch keine eigene Illustration.
+Alle 26 Originalset-Upgrades besitzen eigene, geprüfte Illustrationen und
+vollständige deutsche Kartenbilder im gemeinsamen Silberrahmen.
 Deutsche Namen und Regeln führt jeweils `text.localizations.de` der CardSpec;
 englische Identität und Mechanik bleiben erhalten. Die
 [Kartenübersicht](../../../data/card-assets/localized/de/README.md) bindet
@@ -54,12 +52,13 @@ Die freigegebenen Volltexte passen mit 28 bis 36 px in das Standardfeld.
 | 577 | Paris City Grid | Stadtnetz Paris | 2 / 6 | fertig |
 | 578 | Red Herrings | Falsche Fährten | 1 / 1 | fertig |
 | 579 | Rio de Janeiro City Grid | Stadtnetz Rio de Janeiro | 1 / 6 | fertig |
-| 580 | Roving Submarine | Mobiles U-Boot | 3 / 0 | Textprüfung offen |
-| 581 | Singapore City Grid | Stadtnetz Singapur | 0 / 5 | Textprüfung offen |
+| 580 | Roving Submarine | Mobiles U-Boot | 3 / 0 | fertig |
+| 581 | Singapore City Grid | Stadtnetz Singapur | 0 / 5 | fertig |
 | 582 | Tesseract Fort Construction | Tesserakt-Fortbau | 2 / 3 | fertig |
 | 583 | Tokyo-Chiba Infighting | Machtkampf Tokio–Chiba | 0 / 6 | fertig |
 | 584 | Turbeau Delacroix | Turbeau Delacroix | 1 / 2 | fertig |
 | 585 | Twenty-Four-Hour Surveillance | 24-Stunden-Überwachung | 1 / 2 | fertig |
+| 586 | Washington, D.C., City Grid | Stadtnetz Washington, D.C. | 7 / 6 | fertig |
 
 Die Namen sind auf Bedeutung, natürliches Deutsch und Kollisionen im aktuellen
 Katalog geprüft. Eigennamen von Personen bleiben erhalten; Stadtnetze verwenden
@@ -79,12 +78,13 @@ eigenen Zugbeginn. Falsche Fährten verteuert jede gestohlene Agenda und bleibt
 für den betreffenden Run wirksam. Rio würfelt beim Passieren gerezzten ICE,
 Tesserakt-Fortbau hängt seine Subroutine hinten an und 24-Stunden-Überwachung
 sperrt ausschließlich Credits aus Stealth-Quellen. Turbeau Delacroix behält
-Trace 10, den Zugriffsauslöser und das Limit pro Run.
+Trace 10, den Zugriffsauslöser und das Limit pro Run. Stadtnetz Washington,
+D.C. reduziert den Entwicklungsbedarf hier installierter Agenden um 1.
 
 ## Illustrationen und aktuelle deutsche Texte
 
-Die folgenden Texte spiegeln die aktuellen CardSpecs. Offene Entwürfe sind
-ausdrücklich markiert; die Engine führt weiterhin die Mechanik.
+Die folgenden Texte spiegeln die aktuellen CardSpecs; die Engine führt
+weiterhin die Mechanik.
 
 ## 349: Erdferkel
 
@@ -264,8 +264,6 @@ Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofor
 
 ## 368: Mobiles U-Boot
 
-**Textvorschlag – noch nicht übernommen:**
-
 Nur in Neben-Datenforts installierbar. Runs hier nur, wenn du im letzten eigenen Zug hier eine Karte installiert oder einen Entwicklungsmarker gelegt hast.
 
 Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
@@ -275,8 +273,6 @@ Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofor
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_368_roving-submarine.png) · [Verwendeter Imagegen-Prompt](prompts/mobiles-u-boot-v1.md)
 
 ## 369: Stadtnetz Singapur
-
-**Textvorschlag – noch nicht übernommen:**
 
 Einmal während jedes Runs hier: Tausche ein ungerezztes ICE dieses Forts gegen ein ICE aus HQ. Es kommt verdeckt ins Spiel.
 
@@ -323,3 +319,13 @@ Während Runs auf dieses Datenfort darf der Runner keine Credits aus Stealth-Que
 **Motiv:** Eine einzige schwere Überwachungseinheit mit mehreren klar abgegrenzten optischen Sensoren füllt den Vordergrund. Matte weiße Panzerung, schwarze Glasflächen und ein gedämpfter roter Statusring zeigen die dauernde Beobachtung.
 
 [Illustration](../../../data/card-assets/localized/de/art/onr_v1_373_twenty-four-hour-surveillance.png) · [Verwendeter Imagegen-Prompt](prompts/24-stunden-ueberwachung-v1.md)
+
+## 374: Stadtnetz Washington, D.C.
+
+Der Entwicklungsbedarf der in diesem Datenfort installierten Agenden ist um 1 reduziert.
+
+Installiere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.
+
+**Motiv:** Ein großes steinernes Netztor verbindet geriffelte helle Pfeiler mit einer bronzenen Sicherheitsschleuse. Ein massiver horizontaler Transfermechanismus, eingelassene Kupferleitungen und wenige klare Statusleuchten geben dem Stadtnetz einen präzisen, würdevollen Charakter.
+
+[Illustration](../../../data/card-assets/localized/de/art/onr_v1_374_washington-d-c-city-grid.png) · [Verwendeter Imagegen-Prompt](prompts/stadtnetz-washington-d-c-v1.md)

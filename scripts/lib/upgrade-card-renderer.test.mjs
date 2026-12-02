@@ -32,10 +32,13 @@ const expected = new Map([
   [577, ["Stadtnetz Paris", 2, 6]],
   [578, ["Falsche Fährten", 1, 1]],
   [579, ["Stadtnetz Rio de Janeiro", 1, 6]],
+  [580, ["Mobiles U-Boot", 3, 0]],
+  [581, ["Stadtnetz Singapur", 0, 5]],
   [582, ["Tesserakt-Fortbau", 2, 3]],
   [583, ["Machtkampf Tokio–Chiba", 0, 6]],
   [584, ["Turbeau Delacroix", 1, 2]],
   [585, ["24-Stunden-Überwachung", 1, 2]],
+  [586, ["Stadtnetz Washington, D.C.", 7, 6]],
 ]);
 const cards = skin.cards.filter((card) => card.type === "upgrade");
 const presentation = (card) => ({
@@ -59,6 +62,8 @@ test("German upgrade faces bind canonical text, original costs and actual illust
     upgrade: { expected: 26, actual: cards.length },
   });
   assert.equal(skin.cards.length, 33 + cards.length);
+  assert.equal(skin.status, "complete_originalset_cards_display_only");
+  assert.equal(skin.scope.actualCount, 59);
   const otherTitles = Object.values(catalog)
     .filter((card) => !expected.has(card.catalogCardId))
     .flatMap((card) => [card.title, card.localizations?.de?.title]);

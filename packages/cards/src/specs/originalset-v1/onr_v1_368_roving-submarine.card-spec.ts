@@ -14,6 +14,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Install only inside a subsidiary data fort. This fort may be run only if you installed or advanced a card inside or on this fort during your last turn.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+    localizations: {
+      de: {
+        title: "Mobiles U-Boot",
+        rulesText:
+          "Nur in Neben-Datenforts installierbar. Runs hier nur, wenn du im letzten eigenen Zug hier eine Karte installiert oder einen Entwicklungsmarker gelegt hast.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
