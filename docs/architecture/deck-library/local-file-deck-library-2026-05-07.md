@@ -27,6 +27,32 @@ Jedes Deck wird als eigene JSON-Datei gespeichert. Der Dateiname basiert auf der
 
 ## Produktverhalten
 
+- Ein Einzelspiel gegen die KI mit expliziter Deckwahl verwendet genau die
+  beiden sichtbaren Runner-/Korp-Deckfelder für das Spiel, unabhängig von der
+  menschlichen Seite. `features/match-start/deck-selection-payload.ts` bindet
+  dieselben validierten Snapshots an beide Teilnehmer. Eine zusätzliche,
+  eingeklappte KI-Deckwahl beeinflusst diesen Einzelspielstart nicht.
+- Separate Teilnehmerdeckpaare bleiben für Serien gegen die KI,
+  KI-Seitenwechselserien und die ausdrücklich aktivierte menschliche
+  Testkonstellation erhalten. Anzeige, Katalogfreigabe und Request verwenden
+  dafür denselben Selektor. Feste und zufällige KI-Deckrichtlinien bleiben
+  ausdrückliche eigene Auswahlen.
+- Eine konkrete Deckwahl wird nach einem Lade-, Kartenpool- oder
+  Verfügbarkeitsproblem nicht durch ein anderes persönliches oder ein
+  Standarddeck ersetzt. Das Feld bleibt unaufgelöst und der Start bricht mit
+  einer sichtbaren Meldung ab. Das gilt auch beim Wiederherstellen einer
+  ungültigen gespeicherten Auswahl. Die normale Initialauswahl ohne vorherige
+  Wahl und die ausdrücklich gewählte Zufallsauswahl bleiben möglich.
+- Account-Startpräferenzen prüfen persönliche Deckreferenzen anhand eines
+  aktuell validierten Snapshots. Ein gespeicherter älterer
+  `validationStatus` allein verwirft weder ein inzwischen gültiges Deck noch
+  erlaubt er einen inzwischen ungültigen Entwurf.
+- `deck-slot-selection.test.ts`, `deck-slot-display.test.tsx` und
+  `deck-selection-payload.test.ts` prüfen Auswahlbindung und fehlende Decks.
+  `tests/match-start/personal-deck-selection.native.test.ts` führt persönliche
+  Account-Snapshots über die Teilnehmer-/Seitenzuordnung bis in den nativen
+  Engine-Start, jeweils mit Mensch als Runner und als Korp.
+
 - `Speichern` validiert und ersetzt genau das gewählte Deck. `Löschen` ist
   eine eigene Operation für genau eine Deck-ID. Die Route prüft die Identität
   einer vorhandenen Datei vor dem Ersetzen oder Löschen.
