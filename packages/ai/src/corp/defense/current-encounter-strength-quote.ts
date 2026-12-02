@@ -79,7 +79,7 @@ export function validateCurrentEncounterStrengthQuote(
             "after",
             "beforeExchange",
             "afterExchange",
-            "runEndCounter",
+            "encounterEndCounter",
           ]
         : ["reason"]),
     ]) ||
@@ -122,7 +122,7 @@ export function validateEncounterStrengthLifecycle(
   value: Record<string, unknown>,
   invalid: () => never,
 ): void {
-  const c = value.runEndCounter;
+  const c = value.encounterEndCounter;
   if (value.sourceTrashed === true) {
     if (c !== null) invalid();
     return;
@@ -388,9 +388,9 @@ export function assessCurrentEncounterStrength(
   if (
     !declared ||
     !sameStructure(
-      q.runEndCounter,
+      q.encounterEndCounter,
       declared.kind === "add_current_encounter_ice_strength"
-        ? (declared.runEndCounter ?? null)
+        ? (declared.encounterEndCounter ?? null)
         : null,
     ) ||
     q.corpCreditsAfter !== input.playerView.own.credits - q.creditCost ||

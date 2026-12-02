@@ -86,7 +86,7 @@ export function encounter(
   options: {
     transmitter?: boolean;
     crash?: boolean;
-    breaker?: 266 | 629;
+    breaker?: 230 | 266 | 629;
     support?: 373 | 223 | 210;
     traceRulesProfile?: GameState["traceRulesProfile"];
   } = {},
@@ -109,6 +109,7 @@ export function encounter(
         ),
         { id: 644, quantity: 1 },
         { id: 48, quantity: 1 },
+        ...(options.breaker === 230 ? [{ id: 230, quantity: 1 }] : []),
         { id: 266, quantity: 1 },
         { id: 629, quantity: 1 },
         { id: 373, quantity: 1 },

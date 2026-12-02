@@ -25,7 +25,11 @@ import {
   visibleCardFromPublicEvent,
   type DisplayVisibleCard,
 } from "../cards/card-view-model";
-import type { AccessReveal, ExposeReview } from "./AccessReviewModals";
+import type {
+  AccessReveal,
+  EventWindowSourceCard,
+  ExposeReview,
+} from "./AccessReviewModals";
 import { accessProgressFromPayload } from "./access-progress";
 
 type CatalogCardSummary = {
@@ -46,11 +50,17 @@ type CatalogCardDetail = CatalogCardSummary & {
   numeric: Record<string, number | null | undefined>;
 };
 
-export function revealedEventCardIds(event: PublicGameEvent): CardDefinitionId[] {
+export function revealedEventCardIds(
+  event: PublicGameEvent,
+): CardDefinitionId[] {
   const ids = [
     revealedEventCardId(event),
-    ...cardDefinitionIdsFromCsv(event.publicPayload["publicRevealDefinitionIds"]),
-    ...cardDefinitionIdsFromCsv(event.publicPayload["revealedAgendaDefinitionIds"]),
+    ...cardDefinitionIdsFromCsv(
+      event.publicPayload["publicRevealDefinitionIds"],
+    ),
+    ...cardDefinitionIdsFromCsv(
+      event.publicPayload["revealedAgendaDefinitionIds"],
+    ),
   ].filter((value): value is CardDefinitionId => value != null);
   return Array.from(new Set(ids));
 }
@@ -104,10 +114,11 @@ export function accessRevealFromLatestEvent(
   );
   const outcome = agendaStolen
     ? {
+        eventId: event.eventId,
         kind: "stolen" as const,
-        status: `${viewerSide === actorSide ? "Du hast" : "Der Runner hat"} die Agenda ${title} erbeutet.`,
+        actorSide,
       }
-    : accessPresentationOutcomeAfter(events, event, viewerSide);
+    : accessPresentationOutcomeAfter(events, event);
   return {
     eventId: event.eventId,
     kind: "access",
@@ -142,9 +153,7 @@ export function accessRevealFromLatestEvent(
         serverLabel,
       ),
     ...(highlighterStatus ? { followupStatus: highlighterStatus } : {}),
-    ...(outcome
-      ? { outcomeKind: outcome.kind, outcomeStatus: outcome.status }
-      : {}),
+    ...(outcome ? { outcome } : {}),
     ...(outcome?.kind === "stolen"
       ? { dismissLabel: "Agenda bestätigen" }
       : {}),
@@ -204,7 +213,7 @@ export function accessRevealFromCurrentRun(
     : null;
   const accessFollowupStatus = highlighterStatus ?? followupStatus;
   const outcome = accessEvent
-    ? accessPresentationOutcomeAfter(events, accessEvent, viewerSide)
+    ? accessPresentationOutcomeAfter(events, accessEvent)
     : null;
   return {
     eventId:
@@ -241,9 +250,7 @@ export function accessRevealFromCurrentRun(
         serverLabel,
       ),
     ...(accessFollowupStatus ? { followupStatus: accessFollowupStatus } : {}),
-    ...(outcome
-      ? { outcomeKind: outcome.kind, outcomeStatus: outcome.status }
-      : {}),
+    ...(outcome ? { outcome } : {}),
     ...(outcome?.kind === "stolen"
       ? { dismissLabel: "Agenda bestätigen" }
       : {}),
@@ -262,8 +269,12 @@ export function archivesRevealFromLatestEvent(
   const definitionIds =
     cardDefinitionIdsFromCsv(event.publicPayload["archivesRevealDefinitionIds"])
       .length > 0
-      ? cardDefinitionIdsFromCsv(event.publicPayload["archivesRevealDefinitionIds"])
-      : cardDefinitionIdsFromCsv(event.publicPayload["publicRevealDefinitionIds"]);
+      ? cardDefinitionIdsFromCsv(
+          event.publicPayload["archivesRevealDefinitionIds"],
+        )
+      : cardDefinitionIdsFromCsv(
+          event.publicPayload["publicRevealDefinitionIds"],
+        );
   if (definitionIds.length === 0) return null;
   const titles =
     payloadPipeStringList(event.publicPayload, "archivesRevealTitles").length >
@@ -307,10 +318,14 @@ export function hqAgendaRevealFromLatestEvent(
 ): AccessReveal | null {
   if (!event || !isCorpHqAgendaRevealEvent(event)) return null;
   const definitionIds =
-    cardDefinitionIdsFromCsv(event.publicPayload["publicRevealDefinitionIds"]).length >
-    0
-      ? cardDefinitionIdsFromCsv(event.publicPayload["publicRevealDefinitionIds"])
-      : cardDefinitionIdsFromCsv(event.publicPayload["revealedAgendaDefinitionIds"]);
+    cardDefinitionIdsFromCsv(event.publicPayload["publicRevealDefinitionIds"])
+      .length > 0
+      ? cardDefinitionIdsFromCsv(
+          event.publicPayload["publicRevealDefinitionIds"],
+        )
+      : cardDefinitionIdsFromCsv(
+          event.publicPayload["revealedAgendaDefinitionIds"],
+        );
   if (definitionIds.length === 0) return null;
   const titles = payloadPipeStringList(
     event.publicPayload,
@@ -324,9 +339,6 @@ export function hqAgendaRevealFromLatestEvent(
       : visibleCardFromPublicEvent(event, definitionId, title);
   });
   const actorSide = payloadSide(event.publicPayload, "actor") ?? "corp";
-  const sourceTitle =
-    payloadString(event.publicPayload, "sourceTitle") ??
-    "Corporate Negotiating Center";
   const trashSubject =
     cards.length === 1 ? "Diese Agenda wurde" : "Diese Agenden wurden";
   const trashVerb = cards.length === 1 ? "bleibt" : "bleiben";
@@ -338,12 +350,11 @@ export function hqAgendaRevealFromLatestEvent(
     serverLabel: "HQ",
     serverTitleLabel: "Hauptquartier (HQ)",
     serverLocationPhrase: "im Hauptquartier (HQ)",
-    description: hqAgendaRevealDescription(
-      actorSide,
-      viewerSide,
-      cards.length,
-      sourceTitle,
-    ),
+    description: {
+      kind: "hq_agendas",
+      source: eventWindowSourceCard(event, detailsById),
+      count: cards.length,
+    },
     revealedCards: cards,
     actions: [],
     trashStatus: `${trashSubject} öffentlich vorgezeigt und ${trashVerb} hier sichtbar, bis du das Ansehen beendest.`,
@@ -358,7 +369,9 @@ export function securityPurgeRevealFromLatestEvent(
   viewerSide: Side,
 ): AccessReveal | null {
   if (!event || !isSecurityPurgeRevealEvent(event)) return null;
-  const definitionIds = cardDefinitionIdsFromCsv(event.publicPayload["publicRevealDefinitionIds"]);
+  const definitionIds = cardDefinitionIdsFromCsv(
+    event.publicPayload["publicRevealDefinitionIds"],
+  );
   if (definitionIds.length === 0) return null;
   const titles = payloadPipeStringList(
     event.publicPayload,
@@ -375,10 +388,6 @@ export function securityPurgeRevealFromLatestEvent(
   const revealedCount =
     payloadPositiveInteger(event.publicPayload, "revealedCount") ??
     cards.length;
-  const sourceTitle =
-    payloadString(event.publicPayload, "title") ??
-    payloadString(event.publicPayload, "sourceTitle") ??
-    "Security Purge";
   const targetChoiceOpened = isSecurityPurgeTargetChoiceOpened(event);
   const revealedIceCount =
     payloadPositiveInteger(event.publicPayload, "revealedIceCount") ??
@@ -397,12 +406,11 @@ export function securityPurgeRevealFromLatestEvent(
     serverLabel: "R&D",
     serverTitleLabel: accessServerTitleLabel("R&D"),
     serverLocationPhrase: accessServerLocationPhrase("R&D"),
-    description: securityPurgeRevealDescription(
-      actorSide,
-      viewerSide,
-      revealedCount,
-      sourceTitle,
-    ),
+    description: {
+      kind: "rd_cards",
+      source: eventWindowSourceCard(event, detailsById),
+      count: revealedCount,
+    },
     revealedCards: cards,
     actions: [],
     trashStatus: securityPurgeRevealStatus(
@@ -410,9 +418,7 @@ export function securityPurgeRevealFromLatestEvent(
       revealedIceCount,
       trashedCount,
     ),
-    revealedCardStatus: targetChoiceOpened
-      ? "Durch Security Purge aufgedeckt"
-      : "Durch Security Purge getrasht",
+    sourceCardDisposition: targetChoiceOpened ? "revealed" : "trashed",
     dismissLabel: targetChoiceOpened ? "Ansehen beenden" : "Gesehen",
   };
 }
@@ -436,8 +442,21 @@ export function gypsyScheduleAnalyzerRevealFromPendingChoice(
     events,
     choice.stateVersion,
   );
+  const sourceEvent = [...events]
+    .reverse()
+    .find(
+      (event) =>
+        event.stateVersionAfter === choice.stateVersion &&
+        (event.publicPayload.hiddenZoneAction ===
+          "gypsy_schedule_analyzer_reveal_choice_opened" ||
+          event.publicPayload.hiddenZoneAction ===
+            "gypsy_schedule_analyzer_reveal_next"),
+    );
+  if (!sourceEvent) throw new Error("gypsy_reveal_source_event_missing");
   const definitionIds = revealEvent
-    ? cardDefinitionIdsFromCsv(revealEvent.publicPayload["publicRevealDefinitionIds"])
+    ? cardDefinitionIdsFromCsv(
+        revealEvent.publicPayload["publicRevealDefinitionIds"],
+      )
     : [];
   const titles = revealEvent
     ? payloadPipeStringList(revealEvent.publicPayload, "publicRevealTitles")
@@ -463,10 +482,11 @@ export function gypsyScheduleAnalyzerRevealFromPendingChoice(
     serverLabel: "R&D",
     serverTitleLabel: accessServerTitleLabel("R&D"),
     serverLocationPhrase: accessServerLocationPhrase("R&D"),
-    description: gypsyScheduleAnalyzerRevealDescription(
-      viewerSide,
-      cards.length,
-    ),
+    description: {
+      kind: "gypsy_rd",
+      source: eventWindowSourceCard(sourceEvent, detailsById),
+      count: cards.length,
+    },
     revealedCards: cards,
     actions: [],
     choice,
@@ -506,9 +526,12 @@ export function exposeReviewFromLatestEvent(
   )
     ? {
         stateVersion: event.stateVersionAfter,
-        sourceTitle: payloadString(event.publicPayload, "sourceTitle"),
+        source: eventWindowSourceCard(event, detailsById),
         serverIds: payloadStringList(event.publicPayload, "exposedServerIds"),
-        positionKeys: payloadStringList(event.publicPayload, "exposedPositionKeys"),
+        positionKeys: payloadStringList(
+          event.publicPayload,
+          "exposedPositionKeys",
+        ),
       }
     : undefined;
   return {
@@ -657,33 +680,20 @@ function exposeReviewDescription(
   return `${subject} ${object}${locations.length > 0 ? ` in ${locations.join(", ")}` : ""} angesehen.`;
 }
 
-function hqAgendaRevealDescription(
-  actorSide: Side,
-  viewerSide: Side,
-  count: number,
-  sourceTitle: string,
-): string {
-  const subject =
-    actorSide === viewerSide
-      ? "Du hast"
-      : `${accessActorSubject(actorSide)} hat`;
-  const object = count === 1 ? "eine Agenda" : `${count} Agenden`;
-  return `${subject} ${object} aus HQ durch ${sourceTitle} vorgezeigt.`;
-}
-
-function securityPurgeRevealDescription(
-  actorSide: Side,
-  viewerSide: Side,
-  count: number,
-  sourceTitle: string,
-): string {
-  const subject =
-    actorSide === viewerSide
-      ? "Du hast"
-      : `${accessActorSubject(actorSide)} hat`;
-  const object =
-    count === 1 ? "die oberste R&D-Karte" : `die obersten ${count} R&D-Karten`;
-  return `${subject} ${object} durch ${sourceTitle} aufgedeckt.`;
+function eventWindowSourceCard(
+  event: PublicGameEvent,
+  detailsById: Record<string, CatalogCardDetail>,
+): EventWindowSourceCard {
+  const definitionId =
+    cardDefinitionIdValue(event.publicPayload.sourceDefinitionId) ??
+    cardDefinitionIdValue(event.publicPayload.cardDefinitionId);
+  if (!definitionId) throw new Error("event_window_source_definition_missing");
+  const title =
+    detailsById[definitionId]?.title ??
+    payloadString(event.publicPayload, "sourceTitle") ??
+    payloadString(event.publicPayload, "title");
+  if (!title) throw new Error("event_window_source_title_missing");
+  return { definitionId, title };
 }
 
 function securityPurgeRevealStatus(
@@ -898,8 +908,8 @@ function isCorpHqAgendaRevealCandidateEvent(event: PublicGameEvent): boolean {
 function isSecurityPurgeRevealEvent(event: PublicGameEvent): boolean {
   if (!isSecurityPurgeRevealCandidateEvent(event)) return false;
   return (
-    cardDefinitionIdsFromCsv(event.publicPayload["publicRevealDefinitionIds"]).length >
-    0
+    cardDefinitionIdsFromCsv(event.publicPayload["publicRevealDefinitionIds"])
+      .length > 0
   );
 }
 
@@ -960,16 +970,6 @@ function latestGypsyScheduleAnalyzerRevealEvent(
       return event;
   }
   return null;
-}
-
-function gypsyScheduleAnalyzerRevealDescription(
-  viewerSide: Side,
-  revealedCount: number,
-): string {
-  const subject = viewerSide === "runner" ? "Du deckst" : "Der Runner deckt";
-  if (revealedCount === 0)
-    return `${subject} R&D mit Gypsy Schedule Analyzer Karte für Karte auf.`;
-  return `${subject} R&D mit Gypsy Schedule Analyzer weiter auf.`;
 }
 
 function gypsyScheduleAnalyzerRevealStatus(
@@ -1130,7 +1130,9 @@ function accessAmbushPaymentChoiceResolved(
     (event) => event.eventId === accessEvent.eventId,
   );
   if (accessIndex < 0) return false;
-  const accessDefinitionId = cardDefinitionIdValue(accessEvent.publicPayload["cardDefinitionId"]);
+  const accessDefinitionId = cardDefinitionIdValue(
+    accessEvent.publicPayload["cardDefinitionId"],
+  );
   for (let index = accessIndex + 1; index < events.length; index += 1) {
     const payload = events[index]?.publicPayload;
     if (!payload || payload.actionType !== "resolve_choice") continue;

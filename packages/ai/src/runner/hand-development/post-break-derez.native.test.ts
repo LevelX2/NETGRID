@@ -22,6 +22,7 @@ import { releaseAiMatchRuntime } from "../../runtime/match-runtime-memory";
 import { evaluateRunnerHandDevelopment } from "./hand-development-evaluation";
 import { assessPostBreakDerezDevelopment } from "./post-break-derez-development";
 import fixture from "./fixtures/wartungsfenster-test-decks.json";
+import { postPassDerezLeavesRemainingIceUnchanged } from "../../run-analysis/post-break-derez-profile";
 
 afterEach(() => {
   resetResidentPlanPortfolioMemory();
@@ -160,6 +161,36 @@ it("quotes the complete setup/break/use reserve at the exact funding boundary", 
   }
 });
 
+it("keeps a funded last-click setup and includes every known ICE in a multilayer reserve", () => {
+  for (const [mode, admitted] of [
+    ["funded", true],
+    ["unfunded_inner", false],
+    ["unknown_inner", false],
+  ] as const) {
+    const state = initial(mode === "unfunded_inner" ? 14 : 15);
+    RealEngineFixtureBuilder.forState(state)
+      .withRunnerClicks(1)
+      .withRezzedCorpIceOnServer("rd", 622);
+    if (mode === "unknown_inner") {
+      const id = state.corp.servers.find((s) => s.id === "rd")!.ice[0]!;
+      Object.assign(state.cardInstances[id]!, { rezzed: false, faceup: false });
+    }
+    const value = input(state),
+      evaluation = evaluateRunnerHandDevelopment({
+        input: value,
+        deckCapabilities: value.ownDeckCapabilities!,
+      }).find((c) => c.definitionId === 686)!;
+    const assessment = assessPostBreakDerezDevelopment(value, evaluation, [], {
+      minimumCreditFloor: 3,
+    });
+    expect(assessment?.admitted, mode).toBe(admitted);
+    if (admitted)
+      expect(assessment!.evidenceCodes).toContain(
+        "runner_derez_readiness_full_path_ice_count:2",
+      );
+  }
+});
+
 it("holds the investment at a scoring deadline and when MU is already occupied", () => {
   for (const change of ["deadline", "memory"]) {
     const state = initial();
@@ -240,3 +271,71 @@ it("uses the canonical continuing derez while preserving its run and replays the
   expect(replay.ok).toBe(true);
   expect(replay.actualFinalStateHash).toBe(hashState(state));
 });
+
+it.each([635, 654])(
+  "uses continuing derez after outer ICE %s and keeps the funded inner path",
+  (outer) => {
+    let state = initial();
+    RealEngineFixtureBuilder.forState(state).withRezzedCorpIceOnServer(
+      "rd",
+      622,
+    );
+    const server = state.corp.servers.find((s) => s.id === "rd")!;
+    // The added ICE is inner; retain the more expensive original outer target.
+    server.ice.reverse();
+    if (outer !== 635)
+      RealEngineFixtureBuilder.forState(state).withRezzedCorpIceOnServer(
+        "rd",
+        outer,
+      );
+    expect(postPassDerezLeavesRemainingIceUnchanged(outer)).toBe(true);
+    const source = input(state).playerView.own.gripOrHq.find(
+      (c) => c.definitionId === 686,
+    )!.instanceId;
+    state = apply(
+      state,
+      getLegalActions(state, "runner").find(
+        (a) =>
+          a.type === "install_card" &&
+          a.source === source &&
+          !a.payload?.runnerProgramTrashBeforeInstall,
+      )!,
+    );
+    const before = structuredClone(state);
+    let use: ReturnType<typeof step> | undefined;
+    for (let n = 0; n < 35 && getLegalActions(state, "runner").length; n++) {
+      const s = step(state);
+      state = s.state;
+      if (
+        s.action.payload?.cardImplementationAbilityKey ===
+        "derez_fully_broken_passed_ice"
+      ) {
+        use = s;
+        break;
+      }
+    }
+    expect(use).toBeDefined();
+    expect(use!.input.playerView.run?.position?.kind).toBe("ice");
+    expect(use!.decision.decisionDebug?.planFirstDecision).toMatchObject({
+      selectedPlan: { moduleId: "runner.convert_run_window" },
+      route: {
+        actionId: use!.action.actionId,
+        stateVersion: use!.input.playerView.stateVersion,
+      },
+    });
+    expect(state.cardInstances[source]!.maintenance).toBe(true);
+    expect(state.run?.runId).toBe(use!.input.playerView.run?.runId);
+    expect(state.runner.credits).toBe(use!.input.playerView.own.credits - 2);
+    expect(
+      state.cardInstances[
+        state.corp.servers.find((s) => s.id === "rd")!.ice[0]!
+      ]!.rezzed,
+    ).toBe(true);
+    const replay = replayEvents(
+      before,
+      state.eventLog.filter((e) => e.stateVersionAfter > before.stateVersion),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashState(state));
+  },
+);

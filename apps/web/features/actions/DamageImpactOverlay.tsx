@@ -1,10 +1,11 @@
 import { Check } from "lucide-react";
-import { useTranslations } from "use-intl/react";
+import { useLocale, useTranslations } from "use-intl/react";
 
 import type { DamageImpactCue } from "../../app/action-cues";
 import { interactionAmbienceClassName } from "../../app/action-board-ui";
 import { DamageImpactMeter } from "./DamageImpactMeter";
 import { WindowEventIcon } from "./WindowEventIcon";
+import { useCardDisplayTextResolver } from "../cards/card-display-settings";
 
 export function DamageImpactOverlay({
   cue,
@@ -16,7 +17,12 @@ export function DamageImpactOverlay({
   onDismiss(): void;
 }) {
   const t = useTranslations("Actions.damage");
+  const displayText = useCardDisplayTextResolver(useLocale());
   if (!cue) return null;
+  const sourceLabel = displayText(
+    cue.sourceDefinitionId,
+    cue.sourceLabel,
+  ).title;
   const preventedDamage = cue.amount === 0 && !cue.flatline;
   const damageType = t(`type.${cue.damageType}`);
   const title = cue.flatline
@@ -28,10 +34,10 @@ export function DamageImpactOverlay({
     ? t("damageSummary", {
         amount: cue.amount,
         type: damageType,
-        source: cue.sourceLabel,
+        source: sourceLabel,
       })
     : t(preventedDamage ? "preventedSource" : "impactSource", {
-        source: cue.sourceLabel,
+        source: sourceLabel,
       });
   const gripLabel =
     cue.runnerGripBefore !== undefined && cue.runnerGripAfter !== undefined

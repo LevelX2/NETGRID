@@ -170,11 +170,15 @@ export function createCorpZoneRuntimeHosts(
 
   function exposeInstalledCorpCardTargets(
     state: GameState,
-    _scope: "inside_data_fort" | "any_installed",
+    scope: "inside_data_fort" | "any_installed",
   ): CardInstanceId[] {
     const targets: CardInstanceId[] = [];
     for (const server of state.corp.servers) {
-      for (const cardId of [...server.root, ...server.ice]) {
+      const candidates =
+        scope === "inside_data_fort"
+          ? server.root
+          : [...server.root, ...server.ice];
+      for (const cardId of candidates) {
         const instance = deps.mustInstance(state.cardInstances, cardId);
         if (!instance.rezzed) targets.push(cardId);
       }

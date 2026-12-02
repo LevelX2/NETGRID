@@ -29,7 +29,7 @@ it("uses the unchanged two-credit sentry with no inherited rez credit gain", () 
     kind: "fixed",
     value: 2,
   });
-  expect(spec.engine.characteristics.subtypes).toEqual(["sentry"]);
+  expect(spec.engine.characteristics.subtypes).toEqual(["sentry", "killer"]);
   expect(spec.engine.lifecycle).toBeUndefined();
   const { before, state } = installed();
   expect(

@@ -3,14 +3,19 @@ import {
   type SelectionId,
 } from "../../lib/presented-player-view";
 import { Award as AgendaIcon, Check, Eye, Trash2, X } from "lucide-react";
-import type { AccessProgress, MatchEventId, Side } from "@netgrid/shared";
+import type {
+  AccessProgress,
+  CardDefinitionId,
+  MatchEventId,
+  Side,
+} from "@netgrid/shared";
 import type {
   LegalAction,
   VisibleChoiceRequest,
 } from "../../lib/presented-player-view";
 import type { DamageImpactCue } from "../../app/action-cues";
 import { useLocale, useTranslations } from "use-intl/react";
-import type { AccessPresentationOutcomeKind } from "../../app/access-presentation";
+import type { AccessPresentationOutcome } from "../../app/access-presentation";
 
 import {
   type AccessPresentationId,
@@ -40,6 +45,11 @@ const reviewCardPreviewStyle = {
   width: "min(156px, 100%)",
 } as const;
 
+export type EventWindowSourceCard = {
+  definitionId: CardDefinitionId;
+  title: string;
+};
+
 export type AccessReveal = {
   eventId: AccessPresentationId;
   kind:
@@ -53,7 +63,13 @@ export type AccessReveal = {
   serverLabel: string;
   serverTitleLabel: string;
   serverLocationPhrase: string;
-  description: string;
+  description:
+    | string
+    | {
+        kind: "hq_agendas" | "rd_cards" | "gypsy_rd";
+        source: EventWindowSourceCard;
+        count: number;
+      };
   accessProgress?: AccessProgress;
   accessSourceLabel?: string;
   hasMoreAccesses?: boolean;
@@ -62,9 +78,9 @@ export type AccessReveal = {
   actions: LegalAction[];
   trashStatus: string;
   followupStatus?: string;
-  outcomeKind?: AccessPresentationOutcomeKind;
-  outcomeStatus?: string;
+  outcome?: AccessPresentationOutcome;
   revealedCardStatus?: string;
+  sourceCardDisposition?: "revealed" | "trashed";
   dismissLabel?: string;
   choice?: VisibleChoiceRequest;
   choiceAction?: LegalAction;
@@ -80,7 +96,7 @@ export type ExposeReview = {
   description: string;
   outermostIce?: {
     stateVersion: number;
-    sourceTitle: string | null;
+    source: EventWindowSourceCard;
     serverIds: string[];
     positionKeys: string[];
   };
@@ -124,7 +140,7 @@ export function AccessRevealModal({
     interactionAmbienceClassName("access"),
     damageImpact
       ? interactionAmbienceClassName("damage")
-      : hasTrashDecision || reveal.outcomeKind === "trashed"
+      : hasTrashDecision || reveal.outcome?.kind === "trashed"
         ? interactionAmbienceClassName("trash")
         : "",
   ]
@@ -151,14 +167,42 @@ export function AccessRevealModal({
   const isGypsyReveal = reveal.kind === "gypsy_rd_reveal";
   const isHqAgendaReveal = reveal.kind === "hq_agenda_reveal";
   const isSecurityPurgeReveal = reveal.kind === "security_purge_reveal";
+  const sourceDescription =
+    typeof reveal.description === "string" ? null : reveal.description;
+  const sourceTitle = sourceDescription
+    ? displayText(
+        sourceDescription.source.definitionId,
+        sourceDescription.source.title,
+      ).title
+    : undefined;
+  if ((isGypsyReveal || isSecurityPurgeReveal) && !sourceTitle)
+    throw new Error("access_reveal_source_card_missing");
+  const description = sourceDescription
+    ? t(`sourceDescription.${sourceDescription.kind}`, {
+        source: sourceTitle!,
+        count: sourceDescription.count,
+        actor:
+          reveal.actorSide === reveal.viewerSide ? "you" : reveal.actorSide,
+      })
+    : (reveal.description as string);
+  if (reveal.sourceCardDisposition && !sourceTitle)
+    throw new Error("access_reveal_disposition_source_missing");
+  const revealedCardStatus = reveal.sourceCardDisposition
+    ? t(
+        reveal.sourceCardDisposition === "trashed"
+          ? "cardTrashedBy"
+          : "cardRevealedBy",
+        { source: sourceTitle! },
+      )
+    : reveal.revealedCardStatus;
   const title = isGypsyReveal
-    ? "Gypsy Schedule Analyzer"
+    ? sourceTitle
     : isArchivesReveal
       ? t("archivesRevealed")
       : isHqAgendaReveal
         ? t("hqAgendasRevealed")
         : isSecurityPurgeReveal
-          ? "Security Purge"
+          ? sourceTitle
           : t("accessTo", {
               server: reveal.accessProgress
                 ? reveal.serverLabel
@@ -197,7 +241,17 @@ export function AccessRevealModal({
     : isSecurityPurgeReveal
       ? "security-purge-reveal-cards"
       : "archives-reveal-cards";
-  const statusText = reveal.outcomeStatus ?? reveal.trashStatus;
+  const outcome = reveal.outcome;
+  if (outcome && (!reveal.card?.known || !reveal.card.definitionId))
+    throw new Error("access_outcome_visible_card_missing");
+  const statusText = outcome
+    ? t(`outcome.${outcome.kind}`, {
+        card: displayText(reveal.card!.definitionId, reveal.card!.title ?? "")
+          .title,
+        actor:
+          outcome.actorSide === reveal.viewerSide ? "you" : outcome.actorSide,
+      })
+    : reveal.trashStatus;
   const choiceOptions =
     reveal.choice && reveal.choiceAction
       ? reveal.choice.options.filter((option) => option.selectable !== false)
@@ -219,7 +273,7 @@ export function AccessRevealModal({
             {!progress && reveal.accessSourceLabel ? (
               <p className="accessRevealSource">{reveal.accessSourceLabel}</p>
             ) : null}
-            <p>{reveal.description}</p>
+            <p>{description}</p>
           </div>
           <div className="accessRevealHeaderActions">
             {damageImpact ? null : (
@@ -254,7 +308,7 @@ export function AccessRevealModal({
                   <span>
                     {isGypsyReveal
                       ? gypsyRevealCardStatus(card.type, index, t)
-                      : (reveal.revealedCardStatus ?? t("nowFaceupArchives"))}
+                      : (revealedCardStatus ?? t("nowFaceupArchives"))}
                   </span>
                 </div>
               </div>
@@ -290,7 +344,7 @@ export function AccessRevealModal({
                 <span>
                   {isGypsyReveal
                     ? gypsyRevealCardStatus(singleRevealedCard.type, 0, t)
-                    : (reveal.revealedCardStatus ?? t("nowFaceupArchives"))}
+                    : (revealedCardStatus ?? t("nowFaceupArchives"))}
                 </span>
               </div>
             </div>
@@ -314,9 +368,9 @@ export function AccessRevealModal({
                 <WindowEventIcon
                   side={reveal.actorSide}
                   kind={
-                    reveal.outcomeKind === "trashed"
+                    outcome?.kind === "trashed"
                       ? "trash"
-                      : reveal.outcomeKind === "stolen"
+                      : outcome?.kind === "stolen"
                         ? "agenda"
                         : "access"
                   }
@@ -416,7 +470,7 @@ export function AccessRevealModal({
                     >
                       <Check size={15} />
                       <span className="accessRevealActionLabel">
-                        {reveal.outcomeKind === "stolen"
+                        {outcome?.kind === "stolen"
                           ? t("confirmAgenda")
                           : (reveal.dismissLabel ?? "OK")}
                       </span>
@@ -443,8 +497,11 @@ function AccessDamageStage({
 }) {
   const t = useTranslations("Actions.access");
   const damageT = useTranslations("Actions.damage");
+  const displayText = useCardDisplayTextResolver(useLocale());
   const typeLabel = t(`damageType.${cue.damageType}`);
-  const sourceLabel = sourceTitle ?? cue.sourceLabel;
+  const sourceLabel = cue.sourceDefinitionId
+    ? displayText(cue.sourceDefinitionId, cue.sourceLabel).title
+    : (sourceTitle ?? cue.sourceLabel);
   const gripLabel =
     cue.runnerGripBefore !== undefined && cue.runnerGripAfter !== undefined
       ? t("gripTransition", {
@@ -532,7 +589,14 @@ export function ExposeReviewModal({
       >
         <div className="accessRevealHeader">
           <div>
-            <p className="eyebrow">{outermostIce?.sourceTitle ?? t("view")}</p>
+            <p className="eyebrow">
+              {outermostIce
+                ? displayText(
+                    outermostIce.source.definitionId,
+                    outermostIce.source.title,
+                  ).title
+                : t("view")}
+            </p>
             <h2 id="expose-review-title">
               {outermostIce
                 ? t("outermostIceExposed", { count: review.cards.length })

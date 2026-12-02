@@ -7,7 +7,7 @@ export type AccessPresentationOutcomeKind = "trashed" | "stolen" | "declined";
 export type AccessPresentationOutcome = {
   eventId: MatchEventId;
   kind: AccessPresentationOutcomeKind;
-  status: string;
+  actorSide: Side;
 };
 
 const ACCESS_OUTCOME_ACTION_TYPES = new Set([
@@ -126,7 +126,6 @@ export function publicAccessOwnsOutcomeEvent(
 export function accessPresentationOutcomeAfter(
   events: PublicGameEvent[],
   accessEvent: PublicGameEvent,
-  viewerSide: Side,
 ): AccessPresentationOutcome | null {
   if (!isPublicCardAccessEvent(accessEvent)) return null;
   const accessIndex = events.findIndex(
@@ -148,7 +147,7 @@ export function accessPresentationOutcomeAfter(
       accessEvent.eventId
     )
       continue;
-    return accessOutcome(event, accessEvent, viewerSide);
+    return accessOutcome(event);
   }
   return null;
 }
@@ -185,7 +184,9 @@ function publicAccessEventForOutcome(
     if (!event) continue;
     if (event.publicPayload.actionType !== "access_card") continue;
     if (!isPublicCardAccessEvent(event)) return null;
-    const accessCardId = cardDefinitionIdValue(event.publicPayload.cardDefinitionId);
+    const accessCardId = cardDefinitionIdValue(
+      event.publicPayload.cardDefinitionId,
+    );
     if (outcomeCardId && outcomeCardId !== accessCardId) return null;
     return event;
   }
@@ -194,36 +195,17 @@ function publicAccessEventForOutcome(
 
 function accessOutcome(
   outcomeEvent: PublicGameEvent,
-  accessEvent: PublicGameEvent,
-  viewerSide: Side,
 ): AccessPresentationOutcome {
   const actionType = outcomeEvent.publicPayload.actionType ?? "";
-  const title = String(accessEvent.publicPayload.title);
-  const actor = sideValue(outcomeEvent.publicPayload.actor) ?? "runner";
-  const subject =
-    actor === viewerSide
-      ? "Du hast"
-      : actor === "runner"
-        ? "Der Runner hat"
-        : "Die Korp hat";
-  if (actionType === "trash_accessed_card") {
-    return {
-      eventId: outcomeEvent.eventId,
-      kind: "trashed",
-      status: `${subject} ${title} getrasht.`,
-    };
-  }
-  if (actionType === "steal_agenda") {
-    return {
-      eventId: outcomeEvent.eventId,
-      kind: "stolen",
-      status: `${subject} die Agenda ${title} erbeutet.`,
-    };
-  }
   return {
     eventId: outcomeEvent.eventId,
-    kind: "declined",
-    status: `${title} wurde nicht getrasht.`,
+    actorSide: sideValue(outcomeEvent.publicPayload.actor) ?? "runner",
+    kind:
+      actionType === "trash_accessed_card"
+        ? "trashed"
+        : actionType === "steal_agenda"
+          ? "stolen"
+          : "declined",
   };
 }
 

@@ -40,6 +40,7 @@ const EXPECTED_FAMILIES = [
   "leavePlayCleanup",
   "lifecycle",
   "maintenance",
+  "maintenanceEntryCreditReward",
   "modifiers",
   "printedSubroutines",
   "regionBaseline",
@@ -138,7 +139,7 @@ function descriptorValue(entry: ProspectiveCapability, pathSuffix: string) {
 }
 
 describe("compileProspectiveCapabilities", () => {
-  it("locks the exhaustive 51-family CS01 classification", () => {
+  it("locks the exhaustive 52-family CS01 classification", () => {
     expect(Object.keys(PROSPECTIVE_CLASS_BY_FAMILY).sort()).toEqual(
       [...EXPECTED_FAMILIES].sort(),
     );
@@ -151,7 +152,7 @@ describe("compileProspectiveCapabilities", () => {
       Object.values(PROSPECTIVE_CLASS_BY_FAMILY).filter(
         (value) => value === "requires_engine_quote",
       ),
-    ).toHaveLength(34);
+    ).toHaveLength(35);
     expect(PROSPECTIVE_CLASS_BY_FAMILY.regionBaseline).toBe("unknown");
   });
 

@@ -1,5 +1,10 @@
 import { planningCardByDefinitionId } from "@netgrid/cards/planning";
-import type { AiDecisionInput, LegalAction } from "@netgrid/shared";
+import type {
+  AiDecisionInput,
+  CorpRootRezPreparationQuote,
+  LegalAction,
+} from "@netgrid/shared";
+import { currentRootRezPreparationFacts } from "../../actions/root-rez-preparation-facts";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
@@ -51,8 +56,54 @@ function facts(input: AiDecisionInput) {
   return { choice, action, server, card };
 }
 
-/** Mandatory calibration: prefer the installed local ICE population, then own known HQ.
- * This is a subtype allocation, not a future rez/cost or run-success claim. */
+/** One Defense policy for preparation and the actual mandatory choice. Prices
+ * remain conditional; no later ICE rez is claimed as already performed. */
+export function corpPreferredRezDiscountSubtype(
+  input: AiDecisionInput,
+  server: AiDecisionInput["playerView"]["servers"][number],
+  quote: Extract<
+    CorpRootRezPreparationQuote,
+    { kind: "local_ice_rez_discount" }
+  >,
+) {
+  const credits = input.playerView.own.credits - quote.sourceRezCredits;
+  const run = input.playerView.run;
+  const approached =
+    run?.attackedServerId === server.id &&
+    run.phase === "approach_ice" &&
+    run.position?.kind === "ice"
+      ? server.ice[run.position.iceIndex]?.instanceId
+      : undefined;
+  const count = (subtype: string, cards: typeof server.ice) =>
+    cards.filter((c) => {
+      if (!c.known || !c.subtypes)
+        throw Error("corp_rez_subtype_own_ice_facts_missing");
+      return c.type === "ice" && c.subtypes.includes(subtype);
+    }).length;
+  const scores = quote.subtypeOptions.map((option) => {
+    const funded = option.receivers.filter((r) => r.afterCredits <= credits);
+    return {
+      option,
+      approach: funded.some((r) => r.cardInstanceId === approached) ? 1 : 0,
+      saving: funded.reduce((n, r) => n + r.beforeCredits - r.afterCredits, 0),
+      local: count(option.subtype, server.ice),
+      hq: count(
+        option.subtype,
+        input.playerView.own.gripOrHq.filter((c) => c.type === "ice"),
+      ),
+    };
+  });
+  return scores.sort(
+    (a, b) =>
+      b.approach - a.approach ||
+      b.saving - a.saving ||
+      b.local - a.local ||
+      b.hq - a.hq ||
+      a.option.subtype.localeCompare(b.option.subtype),
+  )[0]!.option;
+}
+
+/** Mandatory calibration belongs to the same Defense owner as its preparation. */
 export function corpRezSubtypeChoiceSignal(
   input: AiDecisionInput,
   candidates: readonly ActionSemanticCandidate[],
@@ -67,25 +118,21 @@ export function corpRezSubtypeChoiceSignal(
     )
   )
     throw Error("corp_rez_subtype_current_semantic_action_missing");
-  const count = (subtype: string, cards: typeof f.server.ice) =>
-    cards.filter((c) => {
-      if (!c.known || !c.subtypes)
-        throw Error("corp_rez_subtype_own_ice_facts_missing");
-      return c.type === "ice" && c.subtypes.includes(subtype);
-    }).length;
-  const selection = [...f.choice.options].sort(
-    (a, b) =>
-      count(b.id, f.server.ice) - count(a.id, f.server.ice) ||
-      count(
-        b.id,
-        input.playerView.own.gripOrHq.filter((c) => c.type === "ice"),
-      ) -
-        count(
-          a.id,
-          input.playerView.own.gripOrHq.filter((c) => c.type === "ice"),
-        ) ||
-      a.id.localeCompare(b.id),
-  )[0]!;
+  const current = currentRootRezPreparationFacts(input, f.action);
+  if (
+    current?.quote.kind !== "local_ice_rez_discount" ||
+    current.quote.stage !== "select_rez_subtype"
+  )
+    throw unresolvedChoiceFailure(
+      input,
+      f.action,
+      "Require the current conditional prices for every actual rez-subtype option.",
+    );
+  const selection = corpPreferredRezDiscountSubtype(
+    input,
+    f.server,
+    current.quote,
+  );
   return {
     kind: "generic",
     defenseId: `rez-subtype:${f.choice.choiceId}`,
@@ -95,14 +142,14 @@ export function corpRezSubtypeChoiceSignal(
     actionIds: [f.action.actionId],
     urgent: true,
     value: 1000,
-    evidenceCode: "corp_rez_subtype_current_local_ice_population",
+    evidenceCode: "corp_rez_subtype_current_funded_discount_receivers",
     choiceResolution: {
       kind: "rez_subtype",
       choiceId: f.choice.choiceId,
       choiceSource: source,
       sourceStateVersion: input.playerView.stateVersion,
       sourceCardId: f.card.instanceId,
-      selectedOptionId: selection.id,
+      selectedOptionId: selection.subtype,
     },
   };
 }

@@ -24,6 +24,7 @@ import {
   actionSlotDisplay,
   actionsInteractionAmbience,
   choiceInteractionAmbience,
+  isHandDiscardChoice,
   isSingleInstalledCorpExposeChoice,
   interactionAmbienceClassName,
   runAwareActionButtonLabel,
@@ -175,7 +176,7 @@ export function LegalActionsPanel({
     );
   }
   const discardChoice =
-    view.pendingChoice?.source === "discard_phase"
+    view.pendingChoice && isHandDiscardChoice(view.pendingChoice)
       ? view.pendingChoice
       : undefined;
   const discardAction = discardChoice

@@ -1,5 +1,9 @@
 import type { PlanningCardView } from "@netgrid/cards/planning";
 import type { VisibleCard } from "@netgrid/shared";
+import {
+  currentCorpDeckRecoveryImpact,
+  type AccessImpactDecisionContext,
+} from "./corp-deck-recovery-impact";
 
 export type RunnerAccessTrashImpactClass =
   | "stored_economy"
@@ -8,6 +12,7 @@ export type RunnerAccessTrashImpactClass =
   | "scoring_support"
   | "defense_or_tax"
   | "damage_or_tags"
+  | "deck_preservation"
   | "other_visible_impact";
 
 export type RunnerAccessTrashImpactAssessment = Readonly<{
@@ -39,12 +44,13 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     VisibleCard,
     "known" | "definitionId" | "counters" | "advancementCounters"
   > &
-    Partial<Pick<VisibleCard, "rezzed">>;
+    Partial<Pick<VisibleCard, "rezzed" | "instanceId">>;
   trashCost: number;
   dedicatedTrashCredits?: number;
   runnerCredits: number;
   economyReserve: number;
   parentReservedCredits?: number;
+  decisionContext?: AccessImpactDecisionContext;
 }): RunnerAccessTrashImpactAssessment | undefined {
   const planning = params.planningCard;
   if (
@@ -71,6 +77,9 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     params.planningCard,
     params.accessed,
   );
+  const deckRecovery = params.decisionContext
+    ? currentCorpDeckRecoveryImpact(params.decisionContext, params.accessed)
+    : undefined;
 
   const storedEconomyValue = facts.finiteStoredEconomy
     ? facts.visibleStoredCredits * 140
@@ -80,7 +89,11 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     0,
     facts.prospectiveHostedCredits * 140 - facts.prospectiveRezCost * 180,
   );
-  const strategicImpactValue = facts.strategicImpactRating * 400;
+  const strategicImpactValue =
+    Math.max(
+      facts.strategicImpactRating,
+      deckRecovery?.strategicImpactRating ?? 0,
+    ) * 400;
   const hazardImpactValue = facts.damageOrTags ? 900 : 0;
   const storedScoreSupportValue = facts.transferableAdvancementCounters * 400;
   const visibleImpactValue =
@@ -127,9 +140,13 @@ export function assessRunnerAccessTrashImpactFromPlanningCard(params: {
     prospectiveHostedCredits: facts.prospectiveHostedCredits,
     margin,
     recommendation,
-    impactClasses: facts.impactClasses,
+    impactClasses: [
+      ...facts.impactClasses,
+      ...(deckRecovery ? ["deck_preservation" as const] : []),
+    ],
     evidenceCodes: [
       "runner_access_trash_impact:canonical_card_spec",
+      ...(deckRecovery?.evidenceCodes ?? []),
       `runner_access_trash_target:${planning.cardDefinitionId}`,
       `runner_access_trash_cost:${trashCost}`,
       `runner_access_trash_dedicated_credits:${dedicatedTrashCredits}`,
@@ -327,9 +344,7 @@ function canonicalVisibleImpactFacts(
   };
 }
 
-function exactProspectiveRezCost(
-  card: PlanningCardView,
-): number {
+function exactProspectiveRezCost(card: PlanningCardView): number {
   const cost = card.engine.characteristics.numeric.rezCost;
   if (typeof cost !== "number" || !Number.isFinite(cost) || cost < 0) {
     throw Object.assign(

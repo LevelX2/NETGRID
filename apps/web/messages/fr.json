@@ -1493,6 +1493,8 @@
       "acceptInstallations": "Accepter les installations"
     },
     "runOutcome": {
+      "hqSuccess": "Piratage du QG réussi",
+      "creditsLost": "La Corpo perd {amount, plural, one {# crédit} other {# crédits}}. Aucun accès aux cartes du QG.",
       "title": "Résultat de l'exécution",
       "continue": "Continuer"
     },
@@ -1519,6 +1521,18 @@
       "continue": "Continuer"
     },
     "access": {
+      "sourceDescription": {
+        "hq_agendas": "{actor, select, you {Vous avez révélé} runner {Le Runner a révélé} other {La Corpo a révélé}} {count, plural, one {un projet} other {# projets}} du QG avec {source}.",
+        "rd_cards": "{actor, select, you {Vous avez révélé} runner {Le Runner a révélé} other {La Corpo a révélé}} {count, plural, one {la première carte de R&D} other {les # premières cartes de R&D}} avec {source}.",
+        "gypsy_rd": "{actor, select, you {Vous révélez} runner {Le Runner révèle} other {La Corpo révèle}} R&D {count, plural, =0 {carte par carte} other {davantage}} avec {source}."
+      },
+      "cardRevealedBy": "Révélée par {source}",
+      "cardTrashedBy": "Effacée par {source}",
+      "outcome": {
+        "declined": "{card} n’a pas été effacée.",
+        "trashed": "{actor, select, you {Vous avez effacé} runner {Le Runner a effacé} other {La Corpo a effacé}} {card}.",
+        "stolen": "{actor, select, you {Vous avez volé} runner {Le Runner a volé} other {La Corpo a volé}} le projet {card}."
+      },
       "archivesRevealed": "Des fiches d'archives dévoilées",
       "confirmAgenda": "Confirmer l’agenda",
       "hqAgendasRevealed": "Les agendas des HQ dévoilés",

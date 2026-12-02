@@ -884,7 +884,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** A normal paid operation; eligibility and targets are certified by the Engine. */
-export function corpFaceupResourceTrashOperationProfile(
+export function corpResourceTrashOperationProfile(
   definitionId: number | undefined,
 ) {
   const card = planningCard(definitionId);
@@ -893,13 +893,12 @@ export function corpFaceupResourceTrashOperationProfile(
     card?.side !== "corp" ||
     card.cardType !== "operation" ||
     utility?.kind !== "trash_runner_resources" ||
-    utility.faceupOnly !== true ||
     utility.min !== 1 ||
     utility.max !== 1 ||
     utility.selectionOrdering !== "unordered" ||
     utility.visibility !== "public" ||
-    !Number.isSafeInteger(utility.minimumFaceupResources) ||
-    utility.minimumFaceupResources < 1
+    !Number.isSafeInteger(utility.minimumRunsLastTurn) ||
+    utility.minimumRunsLastTurn < 1
   )
     return undefined;
   return {
@@ -908,6 +907,6 @@ export function corpFaceupResourceTrashOperationProfile(
       card.cardDefinitionId,
       utility.capabilityKey,
     ),
-    minimumFaceupResources: utility.minimumFaceupResources,
+    minimumRunsLastTurn: utility.minimumRunsLastTurn,
   };
 }

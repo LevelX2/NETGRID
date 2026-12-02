@@ -24,7 +24,7 @@ import {
   enrichVisibleCard,
   type DisplayVisibleCard,
 } from "../cards/card-view-model";
-import { useCatalogCardPresentations } from "../catalog/catalog-card-presentations";
+import { useCardDisplayPresentations } from "../cards/card-display-settings";
 import type {
   CardDisplayMode,
   CueDisplayMode,
@@ -77,7 +77,7 @@ export function OpponentActionOverlay({
   onAdvanceAi?(): void;
 }) {
   const t = useTranslations("Actions.opponentCue");
-  const cardPresentations = useCatalogCardPresentations();
+  const cardPresentations = useCardDisplayPresentations();
   const overlayRef = useRef<HTMLElement | null>(null);
   const dragOffsetRef = useRef<{ x: number; y: number } | null>(null);
   const showAiAdvanceButton = Boolean(

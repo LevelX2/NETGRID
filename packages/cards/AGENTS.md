@@ -6,6 +6,9 @@
   databases, filesystems, networking, clocks, randomness, or environment state.
 - `engine` is the only mechanical CardSpec section. `rules` is provenance only,
   and `planningAnnotations` is a closed interpretation schema with no mechanics.
+- New shared card mechanics define and maintain their common terms, costs,
+  timing and lifecycle in the [card-mechanics contracts](../../docs/architecture/card-rules/README.md#gemeinsame-kartenmechaniken).
+  Individual cards supply their parameters; the engine remains rule authority.
 - Final CardSpecs must pass the serializability, planning-boundary, capability-
   identity, and deep-freeze guards before use.
 - Registry construction, projections and fingerprints remain pure, derived and

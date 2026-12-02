@@ -11,6 +11,8 @@ import {
   applyChoices,
   moveCorpCardToHq,
   moveRunnerCardCopyToGrip,
+  putCorpIceOnServer,
+  putCorpIceCopyOnServer,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import {
   getLegalActions,
@@ -216,11 +218,12 @@ describe("Afterimage real removal cost and face-up Heap recovery", () => {
     expect(activation(run, f.id)).toBeUndefined();
   });
 });
-describe("Forced Divestment face-up board condition", () => {
-  function board(count = 4) {
+describe("Forced Divestment previous Runner turn condition", () => {
+  function board(runs = 3, resources = [48]) {
     let state = fixture();
-    for (const definition of [48, 647, 651, 58].slice(0, count))
+    for (const definition of resources)
       state = install(state, definition).state;
+    state.runnerTurnFlags!.runAttemptsLastTurn = runs;
     state.activeSide = "corp";
     state.phase = "corp_action_phase";
     state.timingPoint = "corp_action.main";
@@ -232,65 +235,192 @@ describe("Forced Divestment face-up board condition", () => {
       (a) => a.type === "play_operation" && a.source === source,
     );
   }
-  it("plays without tags at four face-up resources; pays normal costs and trashes one chosen resource", () => {
-    const f = board(),
-      before = structuredClone(f.state);
-    expect(before.runner.tags).toBe(0);
-    const result = submit(before, operation(before, f.source)!);
-    if (!result.ok) throw new Error(result.error.message);
-    const opened = result.state;
-    expect(opened.corp.credits).toBe(before.corp.credits - 3);
-    expect(opened.corp.clicks).toBe(before.corp.clicks - 1);
-    expect(opened.pendingChoice).toMatchObject({
-      minSelections: 1,
-      maxSelections: 1,
-      side: "corp",
-    });
-    const target = before.runner.rig.resources[0]!;
-    const after = applyChoices(opened, "corp", [`target_${target}`]);
-    expect(after.runner.heap).toContain(target);
-    expect(after.runner.rig.resources).toHaveLength(3);
-    replay(before, after);
-  });
-  it("preserves the normal resource-trash prevention response", () => {
-    let state = fixture();
-    for (const id of [48, 647, 651, 58, 211]) state = install(state, id).state;
-    state.activeSide = "corp";
-    state.phase = "corp_action_phase";
-    state.timingPoint = "corp_action.main";
-    const source = moveCorpCardToHq(state, 663),
-      before = structuredClone(state),
-      target = state.runner.rig.resources[0]!;
-    const played = submit(state, operation(state, source)!);
-    if (!played.ok) throw new Error(played.error.message);
-    state = applyChoices(played.state, "corp", [`target_${target}`]);
-    expect(
-      state.eventModificationWindow?.candidates.some((c) =>
+  it.each([3, 4])(
+    "plays without tags after %i begun runs and pays two credits to trash one chosen resource",
+    (runs) => {
+      const f = board(runs),
+        before = structuredClone(f.state);
+      before.corp.credits = 2;
+      expect(before.runner.tags).toBe(0);
+      const result = submit(before, operation(before, f.source)!);
+      if (!result.ok) throw new Error(result.error.message);
+      const opened = result.state;
+      expect(opened.corp.credits).toBe(0);
+      expect(opened.corp.clicks).toBe(before.corp.clicks - 1);
+      expect(opened.pendingChoice).toMatchObject({
+        minSelections: 1,
+        maxSelections: 1,
+        side: "corp",
+      });
+      const target = before.runner.rig.resources[0]!;
+      const after = applyChoices(opened, "corp", [`target_${target}`]);
+      expect(after.runner.heap).toContain(target);
+      expect(after.runner.rig.resources).toHaveLength(0);
+      replay(before, after);
+    },
+  );
+  it.each([48, 191])(
+    "preserves trash prevention and visibility for resource %i",
+    (resourceDefinitionId) => {
+      const f = board(3, [resourceDefinitionId, 211]);
+      let state = f.state;
+      const source = f.source,
+        before = structuredClone(state),
+        target = state.runner.rig.resources[0]!;
+      const played = submit(state, operation(state, source)!);
+      if (!played.ok) throw new Error(played.error.message);
+      state = applyChoices(played.state, "corp", [
+        played.state.pendingChoice!.options[0]!.id,
+      ]);
+      expect(
+        state.eventModificationWindow?.candidates.some((c) =>
+          c.preventedTrashTargetIds?.includes(target),
+        ),
+      ).toBe(true);
+      if (resourceDefinitionId === 191) {
+        expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain(
+          target,
+        );
+        expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain(
+          "Chiba Bank Account",
+        );
+      }
+      const candidate = state.eventModificationWindow!.candidates.find((c) =>
         c.preventedTrashTargetIds?.includes(target),
-      ),
-    ).toBe(true);
-    const candidate = state.eventModificationWindow!.candidates.find((c) =>
-      c.preventedTrashTargetIds?.includes(target),
-    )!;
-    state = applyChoices(state, "runner", [candidate.candidateId]);
-    if (state.pendingChoice?.side === "runner") {
-      const option = state.pendingChoice.options.find((o) => o.id === target)!;
-      state = applyChoices(state, "runner", [option.id]);
-    }
-    expect(state.runner.rig.resources).toContain(target);
-    expect(state.runner.heap).not.toContain(target);
-    replay(before, state);
-  });
-  it("does not count concealed resources, rejects stale conditions and insufficient credits", () => {
-    const three = board(3);
-    expect(operation(three.state, three.source)).toBeUndefined();
+      )!;
+      state = applyChoices(state, "runner", [candidate.candidateId]);
+      if (state.pendingChoice?.side === "runner") {
+        const option = state.pendingChoice.options.find(
+          (o) => o.id === target,
+        )!;
+        state = applyChoices(state, "runner", [option.id]);
+      }
+      expect(state.runner.rig.resources).toContain(target);
+      expect(state.runner.heap).not.toContain(target);
+      if (resourceDefinitionId === 191) {
+        expect(state.cardInstances[target]!.faceup).toBe(false);
+        expect(JSON.stringify(getPlayerView(state, "corp"))).not.toContain(
+          "Chiba Bank Account",
+        );
+      }
+      replay(before, state);
+    },
+  );
+  it.each([0, 1, 2])(
+    "does not play after %i runs even with four resources or three current-turn runs",
+    (runs) => {
+      const f = board(runs, [48, 647, 651, 58]);
+      f.state.runnerTurnFlags!.runAttemptsThisTurn = 3;
+      expect(operation(f.state, f.source)).toBeUndefined();
+    },
+  );
+  it("rejects stale run conditions, insufficient credits and a missing resource without mutation", () => {
     const f = board(),
       action = operation(f.state, f.source)!;
-    f.state.cardInstances[f.state.runner.rig.resources[0]!]!.faceup = false;
+    f.state.runnerTurnFlags!.runAttemptsLastTurn = 2;
+    const before = hashState(f.state);
     expect(operation(f.state, f.source)).toBeUndefined();
     expect(submit(f.state, action).ok).toBe(false);
+    expect(hashState(f.state)).toBe(before);
     const poor = board();
-    poor.state.corp.credits = 2;
+    poor.state.corp.credits = 1;
     expect(operation(poor.state, poor.source)).toBeUndefined();
+    const empty = board(3, []);
+    expect(operation(empty.state, empty.source)).toBeUndefined();
+  });
+  it("offers a concealed resource by its public slot, revealing its identity only after trash", () => {
+    const f = board(3, [191]),
+      target = f.state.runner.rig.resources[0]!,
+      before = structuredClone(f.state);
+    expect(before.cardInstances[target]!.faceup).toBe(false);
+    const result = submit(before, operation(before, f.source)!);
+    if (!result.ok) throw new Error(result.error.message);
+    const opened = result.state,
+      view = getPlayerView(opened, "corp"),
+      [option] = view.pendingChoice!.options;
+    expect(option).toMatchObject({ label: "Verdeckte Runner-Ressource" });
+    expect(option!.value).not.toBe(target);
+    expect(JSON.stringify(view)).not.toContain(target);
+    expect(JSON.stringify(view)).not.toContain("Chiba Bank Account");
+    const after = applyChoices(opened, "corp", [option!.id]);
+    expect(after.runner.heap).toContain(target);
+    expect(after.cardInstances[target]!.faceup).toBe(true);
+    expect(JSON.stringify(getPlayerView(after, "corp"))).toContain(
+      "Chiba Bank Account",
+    );
+    replay(before, after);
+  });
+  it("requires exactly one current installed target and rejects an invalid or stale target atomically", () => {
+    const f = board(),
+      played = submit(f.state, operation(f.state, f.source)!);
+    if (!played.ok) throw new Error(played.error.message);
+    const opened = played.state,
+      action = getLegalActions(opened, "corp").find(
+        (a) => a.type === "resolve_choice",
+      )!,
+      option = opened.pendingChoice!.options[0]!,
+      target = f.state.runner.rig.resources[0]!;
+    expect(submit(opened, action, []).ok).toBe(false);
+    expect(submit(opened, action, ["unbound-resource"]).ok).toBe(false);
+    opened.runner.rig.resources = [];
+    opened.runner.heap.push(target);
+    opened.cardInstances[target]!.zone = { side: "runner", zone: "heap" };
+    const before = hashState(opened);
+    expect(submit(opened, action, [option.id]).ok).toBe(false);
+    expect(hashState(opened)).toBe(before);
+  });
+  it("counts three actually begun and aborted runs through the turn boundary, then resets the next Runner turn", () => {
+    let state = install(fixture(), 48).state;
+    putCorpIceOnServer(state, "archives", 99);
+    putCorpIceCopyOnServer(state, "archives", 99);
+    const source = moveCorpCardToHq(state, 663),
+      before = structuredClone(state);
+    for (let count = 0; count < 3; count += 1) {
+      state = apply(
+        state,
+        "runner",
+        (a) => a.type === "start_run" && a.payload?.serverId === "archives",
+      );
+      for (let step = 0; state.run && step < 20; step += 1) {
+        const actions = [
+          ...getLegalActions(state, "runner"),
+          ...getLegalActions(state, "corp"),
+        ];
+        const action =
+          actions.find((a) => a.type === "jack_out") ??
+          actions.find(
+            (a) => a.type === "continue_run" || a.type === "decline_rez",
+          );
+        if (!action)
+          throw new Error(`Missing run continuation at ${state.timingPoint}`);
+        const result = submit(state, action);
+        if (!result.ok) throw new Error(result.error.message);
+        state = result.state;
+      }
+      expect(state.run).toBeUndefined();
+    }
+    expect(state.runnerTurnFlags!.runAttemptsThisTurn).toBe(3);
+    expect(state.runnerTurnFlags!.successfulRunThisTurn).toBe(false);
+    state = apply(state, "runner", (a) => a.type === "end_turn");
+    expect(state.runnerTurnFlags!.runAttemptsLastTurn).toBe(3);
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+    expect(operation(state, source)).toBeDefined();
+    state = apply(state, "corp", (a) => a.type === "end_turn");
+    if (state.pendingChoice?.source === "discard_phase") {
+      const choice = state.pendingChoice;
+      state = applyChoices(
+        state,
+        "corp",
+        choice.options
+          .slice(0, choice.minSelections)
+          .map((option) => option.id),
+      );
+    }
+    expect(state.runnerTurnFlags!.runAttemptsLastTurn).toBe(0);
+    expect(state.runnerTurnFlags!.runAttemptsThisTurn).toBe(0);
+    state = apply(state, "runner", (a) => a.type === "end_turn");
+    state = apply(state, "corp", (a) => a.type === "mandatory_draw");
+    expect(operation(state, source)).toBeUndefined();
+    replay(before, state);
   });
 });

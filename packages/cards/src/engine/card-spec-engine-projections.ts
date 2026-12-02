@@ -42,6 +42,7 @@ export type CardSpecCardImplementation = {
   | "leavePlayCleanup"
   | "lifecycle"
   | "maintenance"
+  | "maintenanceEntryCreditReward"
   | "modifiers"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -206,6 +207,7 @@ const CARD_SPEC_IMPLEMENTATION_FAMILY_LIST = [
   "leavePlayCleanup",
   "lifecycle",
   "maintenance",
+  "maintenanceEntryCreditReward",
   "modifiers",
   "relativeIce",
   "remainingReplacementLongtail",

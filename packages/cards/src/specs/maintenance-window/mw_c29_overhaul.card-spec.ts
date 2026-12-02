@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Play Overhaul only during your main phase outside a run, and only if you can make the following payment for a valid target.\n\nChoose an installed card you control that is in maintenance and has a printed repair credit cost. Pay its printed repair credit cost reduced by 2, to a minimum of 1 credit. Cost modifiers do not apply to this payment. End that card's maintenance.",
+      "Play only during your main phase outside a run.\n\nChoose an installed overloaded card you control with a printed maintenance credit cost. Pay that cost reduced by 2, to a minimum of 1 credit, without cost modifiers. Remove its overload counter.",
     localizations: {
       de: {
         title: "Generalüberholung",
         rulesText:
-          "Spiele Generalüberholung nur in deinem Hauptzug außerhalb eines Runs und nur, wenn du die folgende Zahlung für ein gültiges Ziel leisten kannst.\n\nWähle eine eigene installierte Karte in Wartung mit aufgedruckten Reparaturcredits. Bezahle ihre aufgedruckten Reparaturcredits, verringert um 2, mindestens 1 Credit. Kostenmodifikatoren gelten für diese Zahlung nicht. Beende die Wartung dieser Karte.",
+          "Spiele nur im eigenen Hauptzug außerhalb eines Runs.\n\nWähle eine eigene installierte überlastete Karte mit gedruckten Wartungscredits. Bezahle diese Credits, verringert um 2, mindestens 1 Credit, ohne Kostenmodifikatoren. Entferne ihren Überlastungsmarker.",
       },
     },
   },

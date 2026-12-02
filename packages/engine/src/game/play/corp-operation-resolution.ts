@@ -170,7 +170,7 @@ export type CorpOperationResolutionHost = {
       minimumTargets: number,
       maximumTargets: number,
       selectionOrdering: "ordered" | "unordered",
-      faceupOnly?: true,
+      effectKind: "trash_runner_resources" | "trash_runner_resources_if_tagged",
     ) => void;
   };
   cardImplementation: {
@@ -326,14 +326,16 @@ export function canPlayCorpUtilityOperation(
       return host.state.runner.tags > 0;
     case "trash_runner_resources":
       return (
+        host.state.runnerTurnFlags?.runAttemptsLastTurn !== undefined &&
+        host.state.runnerTurnFlags.runAttemptsLastTurn >=
+          utility.minimumRunsLastTurn &&
         host.state.runner.rig.resources.filter((id) => {
           const instance = host.state.cardInstances[id];
           return (
             instance?.controller === "runner" &&
-            instance.faceup &&
             definitionFor(host.state, id).type === "resource"
           );
-        }).length >= utility.minimumFaceupResources
+        }).length >= utility.min
       );
     case "installed_hardware_trash_by_counter": {
       const playCost = playCostForDefinition(_definition);
@@ -553,9 +555,7 @@ export function resolveCorpUtilityOperation(
         utility.min,
         utility.max,
         utility.selectionOrdering,
-        ...(utility.kind === "trash_runner_resources"
-          ? ([utility.faceupOnly] as const)
-          : []),
+        utility.kind,
       );
       legalAction.payload = {
         ...(legalAction.payload ?? {}),

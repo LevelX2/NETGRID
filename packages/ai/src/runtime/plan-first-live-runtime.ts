@@ -4,6 +4,7 @@ import {
 } from "../runner/run-window/run-window-optional-choices";
 import { isRemoteServerId } from "@netgrid/shared";
 import { bindCurrentCorpHandArchiveSemantics } from "../actions/corp-hand-archive-facts";
+import { corpHandArchivePreparationSignals } from "../corp/hand-management/hand-archive-preparation";
 import {
   corpHandArchiveChoiceSignal,
   corpHandArchiveFunctionSignals,
@@ -115,6 +116,7 @@ import {
   boundCorpPunishTraceChoices,
   resolveCorpPunishTraceWindow,
 } from "../corp/punish/punish-trace-binding";
+import { resolveCorpResourceTrashWindow } from "../corp/punish/resource-trash-choice";
 import { buildCorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn-planning";
 import { bindSelectedCorpDeferredAdvanceWindow } from "../corp/score/score-deferred-advance-window";
 import { bindSelectedCorpScoreChoiceContinuation } from "../corp/score/score-choice-continuation";
@@ -191,7 +193,10 @@ import {
   type RunnerRunRiskReassessmentSignal,
 } from "../plans/runner-tactical-plan-contracts";
 import { runnerDevelopmentProgramTrashInstallDispositions } from "../runner/hand-development/development-install-dispositions";
-import { runnerDevelopmentHeapRecoveryDispositions } from "../runner/hand-development/development-recovery-dispositions";
+import {
+  runnerDevelopmentHeapRecoveryDispositions,
+  runnerDevelopmentDerezRepairDispositions,
+} from "../runner/hand-development/development-recovery-dispositions";
 import { createRunnerTacticalPlanModules } from "../plans/runner-tactical-plan-modules";
 import { prepareRunnerTurnPlanner } from "../plans/runner-turn-planner-shadow";
 import { assertRunnerTurnPlanningModuleRegistry } from "../plans/runner-turn-planning-coverage";
@@ -604,6 +609,7 @@ export function choosePlanFirstLiveAction(
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
+      resolveCorpResourceTrashWindow(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunProgramSearchChoice(
         schedulerContext,
         previous,
@@ -2474,6 +2480,13 @@ export function runnerActionDispositions(
   })) {
     addDisposition(disposition);
   }
+  for (const disposition of runnerDevelopmentDerezRepairDispositions({
+    input,
+    candidates,
+    boundActionIds: developmentOwnedActionIds,
+    existingDispositions: dispositions,
+  }))
+    addDisposition(disposition);
   for (const candidate of candidates) {
     const structuredTopHeapRecovery =
       (candidate.actionType === "activated_card_ability" ||
@@ -3647,6 +3660,12 @@ function corpContext(
   const discoveredDomain = {
     ...rawDomain,
     handManagement: [
+      ...corpHandArchivePreparationSignals(
+        input,
+        sourceBoundCandidates,
+        rawDomain.scoreProjects,
+        rawDomain.centralDefenseAllocation,
+      ),
       ...corpHandArchiveFunctionSignals(input, sourceBoundCandidates),
       ...rawDomain.handManagement,
     ],

@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Action: Put a face-up non-agenda card from your Archives on the bottom of R&D.\n\nWhen the Runner trashes another installed node or upgrade during an access, if that card is still in your Archives, you may pay 1 credit and put Cold Storage into maintenance as costs: Add that exact card from your Archives to your hand.\n\nRepair — Only while Cold Storage is installed and in maintenance, during your main phase outside a run: Spend an action and 2 credits: End its maintenance.",
+      "1 action: Put a face-up non-agenda from your Archives on the bottom of R&D.\n\nOverload: When the Runner trashes another installed node or upgrade during an access, 1 credit: Add that exact card from your Archives to your hand if it is still there.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Kaltarchiv",
         rulesText:
-          "Eine Aktion: Lege eine offenliegende Nichtagenda aus deinen Archives unter R&D.\n\nWenn der Runner während eines Zugriffs eine andere installierte Node oder ein anderes installiertes Upgrade trasht und diese Karte noch in deinen Archives liegt, darfst du 1 Credit bezahlen und Kaltarchiv als Kosten in Wartung versetzen: Nimm genau diese Karte aus deinen Archives auf die Hand.\n\nReparatur — Nur während Kaltarchiv installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 2 Credits: Beende seine Wartung.",
+          "1 Aktion: Lege eine offene Nichtagenda aus deinen Archives unter R&D.\n\nÜberlastung: Wenn der Runner beim Zugriff eine andere installierte Node oder ein anderes installiertes Upgrade trasht, 1 Credit: Nimm genau diese Karte aus deinen Archives auf die Hand, sofern sie dort noch liegt.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

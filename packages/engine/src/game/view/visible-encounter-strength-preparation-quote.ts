@@ -96,10 +96,12 @@ export function visibleEncounterStrengthPreparationQuote(
     source.rezzed
   )
     return incomplete("source_or_action_binding_invalid");
-  if (!server || server.ice.length !== 1)
-    return incomplete("single_installed_ice_required");
-  const iceId = server.ice[0]!,
-    ice = state.cardInstances[iceId];
+  if (!server || (context === "install" && server.ice.length !== 1))
+    return incomplete("single_installed_ice_required_for_install");
+  const iceId = context === "rez" ? state.run?.approachedIceId : server.ice[0];
+  if (!iceId || !server.ice.includes(iceId))
+    return incomplete("current_approached_target_required");
+  const ice = state.cardInstances[iceId];
   const iceDefinition = ice && CARD_DEFINITIONS_BY_ID[ice.definitionId];
   if (
     !ice?.rezzed ||
@@ -126,7 +128,7 @@ export function visibleEncounterStrengthPreparationQuote(
         state.run?.position.kind !== "ice" ||
         state.run.position.serverId !== server.id ||
         state.run.approachedIceId !== iceId ||
-        state.run.position.iceIndex !== 0 ||
+        server.ice[state.run.position.iceIndex] !== iceId ||
         state.run.bypassFirstIceRemaining === true ||
         state.run.nextEncounterNoBreakSubroutines === true ||
         state.run.secretSpendGuessRunAutoPassIceId === iceId
@@ -158,7 +160,10 @@ export function visibleEncounterStrengthPreparationQuote(
     )
   )
     return incomplete("fixed_end_the_run_ice_required");
-  if (!backgroundIsLocal(state, action.source, iceId))
+  // Installation forecasts retain the narrow unchanged background. A real
+  // approach has an exact target and canonical current exchange on both sides;
+  // no conclusion about other encounters or future board transitions is made.
+  if (context === "install" && !backgroundIsLocal(state, action.source, iceId))
     return incomplete("background_transition_projection_required");
   if (
     action.costs.some(
@@ -233,7 +238,7 @@ export function visibleEncounterStrengthPreparationQuote(
     rezCredits,
     activationCredits,
     corpCreditsAfterPreparationAndUse: afterCredits,
-    runEndCounter: structuredClone(effect.runEndCounter ?? null),
+    encounterEndCounter: structuredClone(effect.encounterEndCounter ?? null),
     remainingEndTheRunCount,
     before,
     after,

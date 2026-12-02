@@ -13,7 +13,7 @@ import {
   type SubroutineDefinition,
 } from "@netgrid/shared";
 import { dynamicSubroutineAttributionFor } from "../../ability-engine/additional-subroutine-modifiers";
-import { clearEncounterIceStrengthBonuses } from "../../ability-engine/encounter-ice-strength";
+import { cleanupEncounterIceStrength } from "./encounter-ice-strength-cleanup";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
 import {
   payEncounterSubroutineRunCost,
@@ -551,9 +551,10 @@ export function resolvePostEncounterNetDamage(
 
 export function cleanupEncounterDurationMarkers(
   host: EncounterResolutionHost,
+  legalAction?: LegalAction,
 ): void {
   const run = mustRun(host.state);
-  clearEncounterIceStrengthBonuses(run);
+  cleanupEncounterIceStrength(host.state, legalAction);
   run.fatalDamageActiveForEncounter = false;
   delete run.fatalDamageAmountForEncounter;
   run.noBreakSubroutinesActive = false;

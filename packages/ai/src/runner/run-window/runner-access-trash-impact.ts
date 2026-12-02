@@ -30,9 +30,7 @@ export function assessRunnerAccessTrashImpact(params: {
     trashAction.source !== accessed.instanceId
   )
     return undefined;
-  const planningCard = planningCardByDefinitionId(
-    accessed.definitionId,
-  );
+  const planningCard = planningCardByDefinitionId(accessed.definitionId);
   if (!planningCard || planningCard.side !== "corp") return undefined;
   const trashCost = remoteTrashActionTotalCost(params.trashAction);
   const dedicatedTrashCredits = remoteTrashQuotedDedicatedCredits(
@@ -40,6 +38,7 @@ export function assessRunnerAccessTrashImpact(params: {
     accessed,
   );
   return assessRunnerAccessTrashImpactFromPlanningCard({
+    decisionContext: input,
     planningCard,
     accessed,
     trashCost,

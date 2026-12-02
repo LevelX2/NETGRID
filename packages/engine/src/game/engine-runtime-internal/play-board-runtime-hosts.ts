@@ -311,7 +311,7 @@ export function createPlayBoardRuntimeHosts(
           minimumTargets,
           maximumTargets,
           selectionOrdering,
-          faceupOnly,
+          effectKind,
         ) =>
           deps.resolveRunnerResourceMultiTrashOperation(
             state,
@@ -319,7 +319,7 @@ export function createPlayBoardRuntimeHosts(
             minimumTargets,
             maximumTargets,
             selectionOrdering,
-            faceupOnly,
+            effectKind,
           ),
       },
       cardImplementation: {

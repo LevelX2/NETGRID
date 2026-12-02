@@ -119,11 +119,13 @@ export function assessEncounterStrengthPreparation(
   });
   if (!q.complete) return result(false, `unresolved_${q.reason}`);
   if (!fort) return fail();
-  const ice = fort.ice[0];
+  const ice = fort.ice.find(
+    (card) => card.instanceId === q.targetIceInstanceId,
+  );
   const declared = ability.effects[0];
   if (
     declared?.kind !== "add_current_encounter_ice_strength" ||
-    !sameStructure(q.runEndCounter, declared.runEndCounter ?? null) ||
+    !sameStructure(q.encounterEndCounter, declared.encounterEndCounter ?? null) ||
     !ice?.known ||
     !ice.rezzed ||
     ice.instanceId !== q.targetIceInstanceId ||
@@ -155,7 +157,6 @@ export function assessEncounterStrengthPreparation(
         view.timingPoint !== "run.approach_ice" ||
         view.run?.position?.kind !== "ice" ||
         view.run.position.serverId !== fort.id ||
-        view.run.position.iceIndex !== 0 ||
         fort.ice[view.run.position.iceIndex]?.instanceId !== ice.instanceId)) ||
     (context === "install" &&
       (view.run || view.timingPoint !== "corp_action.main"))
@@ -173,8 +174,15 @@ export function assessEncounterStrengthPreparation(
     q.afterExchange.runnerBreak.canPayFromCurrentCredits
   )
     return result(false, "no_new_visible_break_denial");
-  if (!fort?.root.some((c) => c.known && c.type === "agenda"))
-    return result(false, "no_protected_agenda");
+  const protectedAgenda =
+    fort.root.some((c) => c.known && c.type === "agenda") ||
+    (context === "rez" &&
+      ((fort.id === "hq" &&
+        view.own.gripOrHq.some((c) => c.type === "agenda")) ||
+        (fort.id === "rd" && view.own.stackOrRdCount > 0) ||
+        (fort.id === "archives" &&
+          view.own.heapOrArchives.some((c) => c.type === "agenda"))));
+  if (!protectedAgenda) return result(false, "no_protected_agenda");
   const sequenceCost = view.own.credits - q.corpCreditsAfterPreparationAndUse;
   const reserve = corpCardRoutePreservesScoreReserve(
     input,

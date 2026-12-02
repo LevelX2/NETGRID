@@ -30,10 +30,10 @@ export function installedIceCounterStrength(
       for (const effect of ability.effects) {
         if (
           effect.kind !== "add_current_encounter_ice_strength" ||
-          !effect.runEndCounter
+          !effect.encounterEndCounter
         )
           continue;
-        const { counterType, counterEffect } = effect.runEndCounter;
+        const { counterType, counterEffect } = effect.encounterEndCounter;
         const existing = byType.get(counterType);
         if (
           existing !== undefined &&
@@ -77,12 +77,12 @@ export function applyDeclaredIceCounterMinimum(
       for (const effect of ability.effects) {
         if (
           effect.kind === "add_current_encounter_ice_strength" &&
-          effect.runEndCounter &&
-          (counters?.[effect.runEndCounter.counterType] ?? 0) > 0
+          effect.encounterEndCounter &&
+          (counters?.[effect.encounterEndCounter.counterType] ?? 0) > 0
         )
           result = Math.max(
             result,
-            effect.runEndCounter.counterEffect.minimumStrength,
+            effect.encounterEndCounter.counterEffect.minimumStrength,
           );
       }
     }
@@ -193,14 +193,14 @@ export function removeSameFortIceCounters(
   };
 }
 
-export function recordRunEndIceCounter(
+export function recordEncounterEndIceCounter(
   state: GameState,
   sourceId: CardInstanceId,
   targetId: CardInstanceId,
   effect: AddCurrentEncounterIceStrengthEffectImplementation,
 ): void {
-  if (!effect.runEndCounter) return;
-  const delayed = effect.runEndCounter;
+  if (!effect.encounterEndCounter) return;
+  const delayed = effect.encounterEndCounter;
   if (
     delayed.counterType !== "strain" ||
     !Number.isSafeInteger(delayed.amount) ||
@@ -210,14 +210,14 @@ export function recordRunEndIceCounter(
     !Number.isSafeInteger(delayed.counterEffect.amountPerCounter) ||
     delayed.counterEffect.amountPerCounter >= 0
   )
-    throw Error("RUN_END_ICE_COUNTER_CONTRACT_INVALID");
+    throw Error("ENCOUNTER_END_ICE_COUNTER_CONTRACT_INVALID");
   const run = state.run;
   const source = state.cardInstances[sourceId],
     target = state.cardInstances[targetId];
   if (!run || run.encounteredIceId !== targetId || !source || !target)
-    throw Error("RUN_END_ICE_COUNTER_BINDING_MISSING");
-  run.runEndIceCounters = [
-    ...(run.runEndIceCounters ?? []),
+    throw Error("ENCOUNTER_END_ICE_COUNTER_BINDING_MISSING");
+  run.encounterEndIceCounters = [
+    ...(run.encounterEndIceCounters ?? []),
     {
       runId: run.runId,
       sourceCardInstanceId: sourceId,
@@ -225,8 +225,61 @@ export function recordRunEndIceCounter(
       targetIceId: targetId,
       targetDefinitionId: target.definitionId,
       activationStateVersion: state.stateVersion,
-      counterType: effect.runEndCounter.counterType,
-      amount: effect.runEndCounter.amount,
+      counterType: effect.encounterEndCounter.counterType,
+      amount: effect.encounterEndCounter.amount,
     },
   ];
+}
+
+/** Resolved once with the encounter's expiring boost, even after source loss. */
+export function resolveEncounterEndIceCounters(
+  state: GameState,
+): Array<{
+  targetIceId: CardInstanceId;
+  counterType: "strain";
+  before: number;
+  after: number;
+}> {
+  const run = state.run;
+  if (!run) throw Error("ENCOUNTER_END_ICE_COUNTER_RUN_MISSING");
+  const changes: Array<{
+    targetIceId: CardInstanceId;
+    counterType: "strain";
+    before: number;
+    after: number;
+  }> = [];
+  for (const record of run.encounterEndIceCounters ?? []) {
+    const target = state.cardInstances[record.targetIceId];
+    if (
+      record.runId !== run.runId ||
+      record.targetIceId !== run.encounteredIceId ||
+      !target ||
+      target.definitionId !== record.targetDefinitionId ||
+      target.zone.side !== "corp" ||
+      target.zone.zone !== "serverIce" ||
+      !state.corp.servers.some((s) => s.ice.includes(record.targetIceId))
+    )
+      throw Error("ENCOUNTER_END_ICE_COUNTER_BINDING_INVALID");
+    const before = target.counters?.[record.counterType] ?? 0;
+    const after = before + record.amount;
+    if (
+      !Number.isSafeInteger(before) ||
+      before < 0 ||
+      !Number.isSafeInteger(after) ||
+      after <= before
+    )
+      throw Error("ENCOUNTER_END_ICE_COUNTER_AMOUNT_INVALID");
+    state.cardInstances[record.targetIceId] = {
+      ...target,
+      counters: { ...target.counters, [record.counterType]: after },
+    };
+    changes.push({
+      targetIceId: record.targetIceId,
+      counterType: record.counterType,
+      before,
+      after,
+    });
+  }
+  delete run.encounterEndIceCounters;
+  return changes;
 }

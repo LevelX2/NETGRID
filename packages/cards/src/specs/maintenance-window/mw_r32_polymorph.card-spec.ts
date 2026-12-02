@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Immediately after you pass a rezzed piece of ice whose subroutines (at least one) you broke in their entirety during that encounter, you may pay 2 credits and put Polymorph into maintenance as costs: Derez that ice. The run continues. Bypassing or merely passing the ice is not sufficient.\n\nRepair — Only while Polymorph is in maintenance, during your main phase outside a run: Spend an action and 1 credit to end Polymorph's maintenance.",
+      "Overload: Immediately after passing rezzed ice whose subroutines (at least one) you broke in their entirety during that encounter, 2 credits: Derez that ice. The run continues. Bypassing or merely passing is not sufficient.\n\nMaintenance: 1 action + 1 credit: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("derez_fully_broken_passed_ice"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Polymorph",
         rulesText:
-          "Unmittelbar nachdem du ein gerezztes ICE passiert hast, dessen sämtliche Subroutinen (mindestens eine) du in dieser Begegnung gebrochen hast, darfst du 2 Credits bezahlen und Polymorph als Kosten in Wartung versetzen: Derezze dieses ICE. Der Run wird fortgesetzt. Umgehen oder bloßes Passieren genügt nicht.\n\nReparatur — Nur während Polymorph in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Bezahle eine Aktion und 1 Credit, um die Wartung von Polymorph zu beenden.",
+          "Überlastung: Unmittelbar nachdem du ein gerezztes ICE passiert hast, dessen sämtliche Subroutinen (mindestens eine) du in dieser Begegnung gebrochen hast, 2 Credits: Derezze dieses ICE. Der Run geht weiter. Umgehen oder bloßes Passieren genügt nicht.\n\nWartung: 1 Aktion + 1 Credit: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey("derez_fully_broken_passed_ice"),

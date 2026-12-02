@@ -1,0 +1,542 @@
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
+import type { CardDefinitionId, PublicGameEvent } from "@netgrid/shared";
+import { IntlProvider } from "use-intl/react";
+import { createTranslator } from "use-intl";
+import { describe, expect, it } from "vitest";
+import type { AppLocale } from "../../i18n/locale";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import {
+  deriveDamageImpactCues,
+  deriveOpponentActionCues,
+  type OpponentActionCue,
+} from "../../app/action-cues";
+import { successfulRunOutcomePresentationFromEvent } from "../../app/successful-run-outcome-presentation";
+import type { ChronicleTranslate } from "../../app/chronicle";
+import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
+import {
+  CardImagePreferenceContext,
+  CardTooltipSettingsContext,
+} from "../cards/card-display-settings";
+import { chronicleContextByEventId } from "../chronicle/ChroniclePanel";
+import {
+  AccessRevealModal,
+  ExposeReviewModal,
+  type AccessReveal,
+} from "./AccessReviewModals";
+import {
+  accessRevealFromLatestEvent,
+  exposeReviewFromLatestEvent,
+  gypsyScheduleAnalyzerRevealFromPendingChoice,
+  hqAgendaRevealFromLatestEvent,
+  securityPurgeRevealFromLatestEvent,
+} from "./access-review-derivation";
+import { DamageImpactOverlay } from "./DamageImpactOverlay";
+import { OpponentActionOverlay } from "./OpponentActionOverlay";
+import { SuccessfulRunOutcomeModal } from "./SuccessfulRunOutcomeModal";
+
+const messages = { de, en, fr };
+const view = getPlayerView(
+  createGameAfterSetup({ seed: "window-language" }),
+  "runner",
+);
+const noop = () => undefined;
+// Distinct FR source titles exercise the binding even for cards without a FR printing.
+const titles = {
+  637: { de: "Leitungsbörse", en: "Bandwidth Exchange", fr: "Bourse réseau" },
+  330: {
+    de: "Wetterleitung",
+    en: "Weather-to-Finance Pipe",
+    fr: "Canal météo",
+  },
+  428: {
+    de: "Sicherheitsbereinigung",
+    en: "Security Purge",
+    fr: "Purge de sécurité",
+  },
+  526: {
+    de: "Verhandlungszentrum",
+    en: "Corporate Negotiating Center",
+    fr: "Centre de négociation",
+  },
+  304: {
+    de: "Netzführer",
+    en: "Ice and Data’s Guide to the Net",
+    fr: "Guide du réseau",
+  },
+  42: {
+    de: "Zeitplananalysator",
+    en: "Gypsy™ Schedule Analyzer",
+    fr: "Analyseur de planning",
+  },
+};
+const presentations = Object.fromEntries(
+  Object.entries(titles).map(([id, title]) => [
+    id,
+    {
+      title: title.en,
+      localizations: {
+        de: { title: title.de, rulesText: "" },
+        fr: { title: title.fr, rulesText: "" },
+      },
+    },
+  ]),
+);
+const details = Object.fromEntries(
+  Object.entries(titles).map(([id, title]) => [
+    id,
+    {
+      catalogCardId: Number(id),
+      title: title.en,
+      side: "corp" as const,
+      type: "asset",
+      subtypes: [],
+      text: "",
+      setId: "test",
+      setName: "Test",
+      collectorNumber: id,
+      numeric: {},
+    },
+  ]),
+);
+
+function event(
+  eventId: number,
+  publicPayload: Record<string, unknown>,
+): PublicGameEvent {
+  return {
+    eventId,
+    type: "action",
+    stateVersionBefore: eventId - 1,
+    stateVersionAfter: eventId,
+    stateHashAfter: `hash:${eventId}`,
+    publicPayload,
+  };
+}
+
+function renderWindow(
+  node: ReactNode,
+  locale: AppLocale,
+  cardLanguage: AppLocale,
+) {
+  return renderToStaticMarkup(
+    <IntlProvider locale={locale} messages={messages[locale]} timeZone="UTC">
+      <CatalogCardPresentationsProvider value={presentations}>
+        <CardImagePreferenceContext.Provider
+          value={{ cardLanguage, showSetBadges: true }}
+        >
+          <CardTooltipSettingsContext.Provider
+            value={{ language: "en", mode: "enhanced", hoverOpenDelayMs: 1000 }}
+          >
+            {node}
+          </CardTooltipSettingsContext.Provider>
+        </CardImagePreferenceContext.Provider>
+      </CatalogCardPresentationsProvider>
+    </IntlProvider>,
+  );
+}
+
+function accessNode(reveal: AccessReveal) {
+  return (
+    <AccessRevealModal
+      reveal={reveal}
+      displayMode="placeholder"
+      disabled={false}
+      onAction={noop}
+      onDismiss={noop}
+    />
+  );
+}
+
+function cueNode(cue: OpponentActionCue) {
+  return (
+    <OpponentActionOverlay
+      cue={cue}
+      queued={0}
+      position={{ kind: "preset", preset: "center" }}
+      cardDetailsById={details}
+      displayMode="placeholder"
+      cueDisplayMode="window"
+      autoDismissMs={0}
+      renderTitle={(item) => item.title}
+      onPosition={noop}
+      onDismiss={noop}
+    />
+  );
+}
+
+describe("event-window card names follow the interface language", () => {
+  for (const locale of ["de", "en", "fr"] as const) {
+    describe.each(["de", "en", "fr"] as const)(
+      `${locale} UI with %s cards`,
+      (cardLanguage) => {
+        it("localizes decline, trash and steal outcomes for both viewing sides", () => {
+          const access = event(1, {
+            actionType: "access_card",
+            actor: "runner",
+            cardDefinitionId: 637,
+            title: titles[637].en,
+            serverLabel: "Remote 4",
+          });
+          const title = titles[637][locale];
+          const before = structuredClone(access);
+          for (const viewerSide of ["runner", "corp"] as const) {
+            for (const actionType of [
+              "decline_trash",
+              "trash_accessed_card",
+              "steal_agenda",
+            ] as const) {
+              const outcome = event(2, {
+                actionType,
+                actor: "runner",
+                cardDefinitionId: 637,
+              });
+              const reveal = accessRevealFromLatestEvent(
+                access,
+                details,
+                [],
+                viewerSide,
+                [access, outcome],
+              )!;
+              const markup = renderWindow(
+                accessNode(reveal),
+                locale,
+                cardLanguage,
+              );
+              const own = viewerSide === "runner";
+              const expected =
+                actionType === "decline_trash"
+                  ? {
+                      de: `${title} wurde nicht getrasht.`,
+                      en: `${title} was not trashed.`,
+                      fr: `${title} n’a pas été effacée.`,
+                    }[locale]
+                  : actionType === "trash_accessed_card"
+                    ? {
+                        de: `${own ? "Du hast" : "Der Runner hat"} ${title} getrasht.`,
+                        en: `${own ? "You" : "The Runner"} trashed ${title}.`,
+                        fr: `${own ? "Vous avez" : "Le Runner a"} effacé ${title}.`,
+                      }[locale]
+                    : {
+                        de: `${own ? "Du hast" : "Der Runner hat"} die Agenda ${title} erbeutet.`,
+                        en: `${own ? "You" : "The Runner"} stole the agenda ${title}.`,
+                        fr: `${own ? "Vous avez" : "Le Runner a"} volé le projet ${title}.`,
+                      }[locale];
+              expect(markup).toContain(
+                `<p class="accessRevealStatus">${expected}</p>`,
+              );
+              expect(reveal.card?.title).toBe(titles[637].en);
+            }
+          }
+          expect(access).toEqual(before);
+        });
+
+        it("uses the actual damage source in standalone and access damage stages", () => {
+          const damageEvent = event(3, {
+            actionType: "access_card",
+            cardDefinitionId: 637,
+            title: titles[637].en,
+            damageResolved: true,
+            damageType: "net",
+            damageAmount: 2,
+          });
+          const cue = deriveDamageImpactCues({
+            viewerSide: "runner",
+            playerView: view,
+            events: [damageEvent],
+          })[0]!;
+          expect(cue.sourceDefinitionId).toBe(637);
+          const standalone = renderWindow(
+            <DamageImpactOverlay cue={cue} queued={0} onDismiss={noop} />,
+            locale,
+            cardLanguage,
+          );
+          expect(standalone).toContain(titles[637][locale]);
+          const reveal = accessRevealFromLatestEvent(
+            event(4, {
+              actionType: "access_card",
+              cardDefinitionId: 428,
+              title: titles[428].en,
+            }),
+            details,
+            [],
+            "runner",
+          )!;
+          const markup = renderWindow(
+            <AccessRevealModal
+              reveal={reveal}
+              damageImpact={cue}
+              onDamageDismiss={noop}
+              displayMode="placeholder"
+              disabled={false}
+              onAction={noop}
+              onDismiss={noop}
+            />,
+            locale,
+            cardLanguage,
+          );
+          const stage = markup.split('data-testid="access-damage-stage"')[1]!;
+          expect(stage).toContain(titles[637][locale]);
+          expect(stage).not.toContain(titles[428][locale]);
+        });
+
+        it("localizes a successful run source and the actual credit loss", () => {
+          for (const loss of [0, 1, 4]) {
+            const outcome = successfulRunOutcomePresentationFromEvent(
+              event(5, {
+                sourceDefinitionId: 330,
+                sourceTitle: titles[330].en,
+                accessReplacement: "corp_lose_credits",
+                runSuccessful: true,
+                accessSkipped: true,
+                serverId: "hq",
+                creditLoss: loss,
+              }),
+            )!;
+            const markup = renderWindow(
+              <SuccessfulRunOutcomeModal
+                outcome={outcome}
+                displayMode="placeholder"
+                onDismiss={noop}
+              />,
+              locale,
+              cardLanguage,
+            );
+            expect(markup).toContain(
+              `<h2 id="successful-run-outcome-title">${titles[330][locale]}</h2>`,
+            );
+            expect(markup).toContain(
+              {
+                de: `Die Korp verliert ${loss} ${loss === 1 ? "Credit" : "Credits"}.`,
+                en: `The Corp loses ${loss} ${loss === 1 ? "credit" : "credits"}.`,
+                fr: `La Corpo perd ${loss} ${loss <= 1 ? "crédit" : "crédits"}.`,
+              }[locale],
+            );
+            expect(markup).toContain(
+              'data-testid="successful-run-outcome-dismiss"',
+            );
+          }
+        });
+
+        it("localizes source names in HQ, Security Purge and stepwise R&D reveals", () => {
+          const common = {
+            actor: "corp",
+            publicRevealKind: "reveal",
+            publicRevealDefinitionIds: "637",
+            publicRevealTitles: titles[637].en,
+          };
+          const hq = hqAgendaRevealFromLatestEvent(
+            event(6, {
+              ...common,
+              actionType: "resolve_choice",
+              hiddenZoneAction: "corp_hq_agenda_reveal",
+              sourceDefinitionId: 526,
+              sourceTitle: titles[526].en,
+            }),
+            details,
+            "runner",
+          )!;
+          const security = securityPurgeRevealFromLatestEvent(
+            event(7, {
+              ...common,
+              actionType: "score_agenda",
+              agendaAbility: "agenda_purge",
+              sourceDefinitionId: 428,
+              title: titles[428].en,
+            }),
+            details,
+            "runner",
+          )!;
+          const gypsyEvent = event(8, {
+            actionType: "continue_run",
+            hiddenZoneAction: "gypsy_schedule_analyzer_reveal_choice_opened",
+            sourceDefinitionId: 42,
+            sourceTitle: titles[42].en,
+          });
+          const action = {
+            actionId: "gypsy",
+            side: "runner" as const,
+            type: "resolve_choice" as const,
+            label: "Choice",
+            source: "runner",
+            timingPoint: "access.resolve_card" as const,
+            costs: [],
+            targetRequirements: [],
+            visibility: "private_to_actor" as const,
+            expiresAtStateVersion: 8,
+            payload: { choiceId: "gypsy" },
+          };
+          const gypsy = gypsyScheduleAnalyzerRevealFromPendingChoice(
+            {
+              ...view,
+              stateVersion: 8,
+              pendingChoice: {
+                choiceId: "gypsy",
+                side: "runner",
+                source: "successful_run.gypsy_rd_reveal:run::8",
+                kind: "select_option",
+                prompt: "Reveal",
+                options: [{ id: "finish", label: "Finish", value: "finish" }],
+                minSelections: 1,
+                maxSelections: 1,
+                stateVersion: 8,
+                visibility: "hidden_info_barrier",
+              },
+            },
+            details,
+            [action],
+            "runner",
+            [gypsyEvent],
+          )!;
+          for (const [reveal, id] of [
+            [hq, 526],
+            [security, 428],
+            [gypsy, 42],
+          ] as const) {
+            const markup = renderWindow(
+              accessNode(reveal),
+              locale,
+              cardLanguage,
+            );
+            const heading = markup
+              .split('class="accessRevealHeadingText"')[1]!
+              .split('class="accessRevealHeaderActions"')[0]!;
+            expect(heading).toContain(titles[id][locale]);
+            if (locale !== "en") expect(heading).not.toContain(titles[id].en);
+          }
+          const securityMarkup = renderWindow(
+            accessNode(security),
+            locale,
+            cardLanguage,
+          );
+          expect(securityMarkup).toContain(
+            {
+              de: "Durch Sicherheitsbereinigung getrasht",
+              en: "Trashed by Security Purge",
+              fr: "Effacée par Purge de sécurité",
+            }[locale],
+          );
+        });
+
+        it("localizes the source of exposed outer ICE", () => {
+          const review = exposeReviewFromLatestEvent(
+            event(9, {
+              actionType: "play_event",
+              actor: "runner",
+              hiddenZoneAction: "v1911_expose_outermost_ice_each_data_fort",
+              publicRevealKind: "expose",
+              publicRevealDefinitionIds: "637",
+              sourceDefinitionId: 304,
+              sourceTitle: titles[304].en,
+              exposedServerIds: "hq",
+              exposedPositionKeys: "ice:0",
+              exposedServerLabels: "HQ",
+            }),
+            details,
+            "runner",
+          )!;
+          const markup = renderWindow(
+            <ExposeReviewModal
+              review={review}
+              displayMode="placeholder"
+              onDismiss={noop}
+            />,
+            locale,
+            cardLanguage,
+          );
+          expect(markup).toContain(
+            `<p class="eyebrow">${titles[304][locale]}</p>`,
+          );
+        });
+
+        it("uses UI names in ordinary action cues and trace prevention results", () => {
+          const events = [
+            event(10, {
+              actionType: "rez_card",
+              actor: "corp",
+              cardDefinitionId: 637,
+              title: titles[637].en,
+            }),
+          ];
+          const translate = createTranslator({
+            locale,
+            messages: messages[locale],
+            namespace: "Chronicle",
+          }) as unknown as ChronicleTranslate;
+          const contextByEventId = chronicleContextByEventId(events, details, {
+            cardLanguage: locale,
+            cardPresentationsById: presentations,
+          });
+          const cue = deriveOpponentActionCues({
+            viewerSide: "runner",
+            playerView: view,
+            events,
+            contextByEventId,
+            translate,
+          })[0]!;
+          expect(renderWindow(cueNode(cue), locale, cardLanguage)).toContain(
+            titles[637][locale],
+          );
+          const trace = {
+            ...cue,
+            actionType: "resolve_trace",
+            title: "Trace",
+            traceTagOutcome: {
+              pending: false as const,
+              preventedTags: 1,
+              tagsAdded: 0,
+              preventionCardIds: [637] as CardDefinitionId[],
+            },
+          };
+          const markup = renderWindow(cueNode(trace), locale, cardLanguage);
+          expect(markup).toContain(titles[637][locale]);
+        });
+      },
+    );
+  }
+
+  it("keeps an unexposed damage source anonymous even when the catalog has it", () => {
+    const cue = deriveDamageImpactCues({
+      viewerSide: "runner",
+      playerView: view,
+      events: [
+        event(11, {
+          actionType: "resolve_choice",
+          sourceDefinitionId: 637,
+          sourceTitle: titles[637].en,
+          damageResolved: true,
+          damageType: "net",
+          damageAmount: 2,
+        }),
+      ],
+    })[0]!;
+    expect(cue).not.toHaveProperty("sourceDefinitionId");
+    for (const locale of ["de", "en", "fr"] as const) {
+      const markup = renderWindow(
+        <DamageImpactOverlay cue={cue} queued={0} onDismiss={noop} />,
+        locale,
+        "de",
+      );
+      for (const title of Object.values(titles[637]))
+        expect(markup).not.toContain(title);
+    }
+  });
+
+  it("does not infer an unbound reveal source from its printed name", () => {
+    expect(() =>
+      securityPurgeRevealFromLatestEvent(
+        event(12, {
+          actionType: "score_agenda",
+          agendaAbility: "agenda_purge",
+          title: titles[428].en,
+          publicRevealDefinitionIds: "637",
+        }),
+        details,
+        "runner",
+      ),
+    ).toThrow("event_window_source_definition_missing");
+  });
+});
