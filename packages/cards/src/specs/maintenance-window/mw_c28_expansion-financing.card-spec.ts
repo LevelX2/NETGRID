@@ -4,17 +4,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(639),
-    title: "Expansion Financing",
+    title: "The Board Says Yes",
     side: "corp",
     cardType: "operation",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain 18 credits.",
+    flavorText: "Nobody had read the blueprints. The projected returns were enough.",
     localizations: {
       de: {
-        title: "Ausbaufinanzierung",
+        title: "Der Vorstand sagt Ja",
         rulesText: "Erhalte 18 Credits.",
+        flavorText: "Niemand hatte die Baupläne gelesen. Die Renditeprognose genügte.",
       },
     },
   },

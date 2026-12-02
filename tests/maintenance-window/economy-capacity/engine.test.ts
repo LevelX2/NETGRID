@@ -24,10 +24,10 @@ import {
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 
 it.each([
-  [638, "Liquiditätsfreigabe", "Liquidity Release"],
-  [639, "Ausbaufinanzierung", "Expansion Financing"],
+  [638, "Wir nennen das Effizienz", "We Call It Efficiency"],
+  [639, "Der Vorstand sagt Ja", "The Board Says Yes"],
   [640, "Speicherbank", "Memory Bank"],
-  [641, "Reservefach", "Reserve Compartment"],
+  [641, "Vesper H-4", "Vesper H-4"],
 ])("projects native bilingual definition %s", (id, de, en) => {
   const view = getPublicCardView(Number(id))!,
     spec = authoredCardSpecByDefinitionId(Number(id))!;
@@ -39,7 +39,7 @@ it.each([
   );
 });
 it.each([11, 12])(
-  "enforces the exact 12-credit Expansion Financing threshold at %s",
+  "enforces the exact 12-credit The Board Says Yes threshold at %s",
   (credits) => {
     const before = corpStart(639, credits);
     const offer = getLegalActions(before, "corp").find(
@@ -157,7 +157,7 @@ it("keeps hidden prototype names out of the opposing views", () => {
   expect(runnerView).not.toContain("Liquiditätsfreigabe");
 });
 
-it("cannot pay for Expansion Financing from installation/rez-only money", () => {
+it("cannot pay for The Board Says Yes from installation/rez-only money", () => {
   const state = corpStart(639, 17),
     source = state.corp.hq[0]!;
   state.corpTemporaryInstallRezCredits = {

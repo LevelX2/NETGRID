@@ -57,8 +57,8 @@ test("Dateiänderungen werden auch bei gleicher Entwurfsrevision neu gelesen und
   writeFileSync(
     f.file,
     f.body.replace(
-      'title: "Service Retainer"',
-      'title: "Changed Service Retainer"',
+      'title: "A Few Good Clients"',
+      'title: "Changed A Few Good Clients"',
     ),
   );
   const after = normalCardImplementations(f.repository, [f.revision])

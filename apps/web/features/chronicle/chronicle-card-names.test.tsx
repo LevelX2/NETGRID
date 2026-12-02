@@ -1,4 +1,4 @@
-import type { PublicGameEvent } from "@netgrid/shared";
+import type { PublicGameEvent, Side } from "@netgrid/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createTranslator } from "use-intl/core";
 import { IntlProvider } from "use-intl/react";
@@ -46,6 +46,7 @@ function items(
   entry: PublicGameEvent,
   cardLanguage: CardLanguage,
   locale: AppLocale = "de",
+  viewer: Side = "runner",
 ) {
   const translate = createTranslator({
     locale,
@@ -62,10 +63,10 @@ function items(
     },
   )[entry.eventId]!;
   return [
-    formatChronicleEvent(entry, "runner", { ...context, translate }),
+    formatChronicleEvent(entry, viewer, { ...context, translate }),
     ...formatChronicleEffectItems(
       entry,
-      "runner",
+      viewer,
       context.cardPresentationsById,
       translate,
     ),
@@ -174,8 +175,7 @@ describe("chronicle names follow the displayed card language", () => {
   );
 
   it("uses printed names in publicly revealed card lists", () => {
-    const [item] = items(
-      event("resolve_choice", {
+    const entry = event("resolve_choice", {
         sourceDefinitionId: 406,
         sourceTitle: "Corporate Downsizing",
         hiddenZoneAction: "scored_agenda_hq_agenda_shuffle_credits",
@@ -184,14 +184,24 @@ describe("chronicle names follow the displayed card language", () => {
         gainedCredits: 8,
         combinedAgendaPoints: 2,
         publicRevealDefinitionIds: "648",
-        publicRevealTitles: ["Generational Project"],
-      }),
-      "de",
-    );
-    expect(item!.description).toContain("Generationenprojekt");
+        publicRevealTitles: ["For a Brighter Future"],
+      });
+    const [item] = items(entry, "de");
+    expect(item!.description).toContain("Für eine bessere Zukunft");
     expect(JSON.stringify(item)).not.toMatch(
-      /Corporate Downsizing|Generational Project/,
+      /Corporate Downsizing|For a Brighter Future/,
     );
+    for (const locale of ["de", "en", "fr"] as const) {
+      for (const viewer of ["runner", "corp"] as const) {
+        for (const [language, title] of [
+          ["de", "Für eine bessere Zukunft"],
+          ["en", "For a Brighter Future"],
+        ] as const) {
+          const [localized] = items(entry, language, locale, viewer);
+          expect(localized!.description).toContain(title);
+        }
+      }
+    }
   });
 
   it("keeps a scored agenda public while its following HQ choice is hidden", () => {
