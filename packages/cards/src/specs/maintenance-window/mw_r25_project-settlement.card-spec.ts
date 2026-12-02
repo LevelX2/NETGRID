@@ -5,17 +5,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(632),
-    title: "Project Settlement",
+    title: "For Services Rendered",
     side: "runner",
     cardType: "event",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText: "Gain 12 credits.",
+    flavorText: "The invoice called it network maintenance. Silence cost extra.",
     localizations: {
       de: {
-        title: "Projektabrechnung",
+        title: "Für geleistete Dienste",
         rulesText: "Erhalte 12 Credits.",
+        flavorText: "Die Rechnung nannte es Netzwerkwartung. Das Schweigen kostete extra.",
       },
     },
   },

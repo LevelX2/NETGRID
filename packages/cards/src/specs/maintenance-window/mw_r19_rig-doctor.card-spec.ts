@@ -3,7 +3,7 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(647),
-    title: "Rig Doctor",
+    title: "Dr. Imani’s Backstreet Workshop",
     side: "runner",
     cardType: "resource",
   },
@@ -13,7 +13,7 @@ export const cardSpec = {
       "The credit cost to install programs from your hand is reduced by 1, to a minimum of 0.",
     localizations: {
       de: {
-        title: "Rig-Doktor",
+        title: "Dr. Imanis Hinterhofwerkstatt",
         rulesText:
           "Die Creditkosten für Programme, die du aus deiner Hand installierst, sind um 1 reduziert, mindestens auf 0.",
       },

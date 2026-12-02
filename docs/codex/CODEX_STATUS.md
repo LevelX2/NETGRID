@@ -66,13 +66,13 @@ Anlaufreserve 656 bezahlt ICE-Rezkosten automatisch vor anderen Quellen,
 älteste Wertung zuerst; Reservestation 657 bleibt ein freiwilliger endlicher
 ICE-Rezvorrat. Beide verwenden den gemeinsamen Zahlungsplan; Pflichtverbrauch,
 Restwahl, Replay und native KI sind fokussiert geprüft.
-Liquiditätsfreigabe 638 ergänzt ihre drei Wertungscredits um zwei Credits beim
+Wir nennen das Effizienz 638 ergänzt ihre drei Wertungscredits um zwei Credits beim
 ersten eigenen Überlastungs-/Wartungseintritt je Seitenzug und gewerteter Kopie.
 Wiederholung, Reparatur, fremde Karten und gestohlene Agenden umgehen die
 Triggergrenze nicht. Normale Credit-Replacements, aktuelle Trace-/Choice-
 Fortsetzung, native Defense-KI, Replay und DE-/EN-Kartenbilder sind fokussiert
 angebunden. Die Werte bleiben vier Entwicklungsmarker und zwei Agendapunkte.
-Lattice 629 und Liquiditätsfreigabe 638 ersetzen die doppelten früheren
+Lattice 629 und Wir nennen das Effizienz 638 ersetzen die doppelten früheren
 Definitionen 621 und 623. Ein Testkarten-Flag oder separater Aufnahmeadapter
 ist nicht erforderlich. Der aktuelle
 Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe

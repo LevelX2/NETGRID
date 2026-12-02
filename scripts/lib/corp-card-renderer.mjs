@@ -77,6 +77,7 @@ async function renderCorpCardSvg(page, source, artBytes) {
     ruleGroups: paragraphs.map((text) =>
       ruleTextGroups(text, {
         cardTitle: source.title,
+        cardType: source.family,
         cardTypeReferences: source.family === "upgrade",
       }),
     ),

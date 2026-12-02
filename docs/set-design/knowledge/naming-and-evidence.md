@@ -45,6 +45,15 @@ Eigenname kann in beiden Sprachfassungen gleich lauten. Übersetzte Titel
 und Untertitel müssen ihre jeweilige Absicht erhalten; eine deutsche
 Erläuterung ersetzt keinen fehlenden deutschen oder englischen Regeltext.
 
+Kurze eigene Stimmungstexte ergänzen bei ausreichend freiem Kartenraum den
+Kontext: Sie können eine Szene weitererzählen, eine Figur sprechen lassen oder
+die Folgen eines Vorgangs zeigen. Neue Fiktion bleibt als eigene Gestaltung
+erkennbar. Deutsche und englische Fassungen führen dieselbe Geschichte in
+`CardSpec.text.flavorText`; der gemeinsame Satz setzt sie getrennt von den
+Regeln. Vollständige Regeln und ihre Lesbarkeit behalten Vorrang. Ein fehlender
+Platz ist ein Grund, den optionalen Stimmungstext im Entwurf wegzulassen,
+nicht die Regelschrift zu verkleinern oder den Bildausschnitt dafür zu ändern.
+
 ## Beobachtete Namensstruktur der historischen Sets
 
 Auswertung vom 02.12.2026 anhand von `identity.title` der lokalen CardSpecs

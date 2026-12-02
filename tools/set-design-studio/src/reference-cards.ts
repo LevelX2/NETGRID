@@ -703,15 +703,17 @@ function parseCard(
   };
 }
 
+type PrintedLocaleText = LocaleText & { readonly flavorText?: string };
+
 export type PrintedCardSpecBinding = {
   readonly cardDefinitionId: number;
   readonly side: ReferenceSide;
   readonly cardType: ReferenceCardType;
   readonly characteristics: DesignCharacteristics;
   readonly texts: {
-    readonly de: LocaleText;
-    readonly en: LocaleText;
-    readonly fr?: LocaleText;
+    readonly de: PrintedLocaleText;
+    readonly en: PrintedLocaleText;
+    readonly fr?: PrintedLocaleText;
   };
   readonly studioReferences: readonly string[];
 };
@@ -840,16 +842,28 @@ export function readPrintedCardSpecBinding(
     parent.has("subtitle")
       ? textField(parent, "subtitle", section, true)
       : null;
+  const flavor = (parent: Map<string, ts.Expression>, section: string) => {
+    check(
+      parent.has("flavorText") === text.has("flavorText"),
+      "BINDING_TEXT_INVALID",
+      `${file}: ${section}.flavorText muss dieselbe Sprachabdeckung wie der kanonische Text besitzen.`,
+    );
+    return parent.has("flavorText")
+      ? { flavorText: textField(parent, "flavorText", section) }
+      : {};
+  };
   const texts = {
     de: {
       title: textField(de, "title", "text.localizations.de"),
       subtitle: subtitle(de, "text.localizations.de"),
       rulesText: textField(de, "rulesText", "text.localizations.de", true),
+      ...flavor(de, "text.localizations.de"),
     },
     en: {
       title: textField(identity, "title", "identity"),
       subtitle: subtitle(text, "text"),
       rulesText: textField(text, "rulesText", "text", true),
+      ...flavor(text, "text"),
     },
     ...(localizations.has("fr")
       ? (() => {
@@ -864,6 +878,7 @@ export function readPrintedCardSpecBinding(
                 "text.localizations.fr",
                 true,
               ),
+              ...flavor(fr, "text.localizations.fr"),
             },
           };
         })()

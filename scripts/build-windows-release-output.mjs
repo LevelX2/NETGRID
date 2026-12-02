@@ -110,7 +110,7 @@ try {
         JSON.stringify({
           buildNumber: releaseGitValue(["rev-list", "--count", "HEAD"]),
           commit: releaseGitValue(["rev-parse", "--short=9", "HEAD"]),
-          sourceDate: releaseGitValue(["show", "-s", "--format=%cI", "HEAD"]),
+          sourceDate: releaseGitValue(["log", "-1", "--format=%cI", "HEAD"]),
           dirty: releaseGitValue(["status", "--porcelain"]).length > 0,
         }),
       ),
@@ -268,7 +268,7 @@ function resolveReleaseIdentity() {
     throw new Error(`release_build_number_invalid:${buildNumber}`);
   const commit = runGit(["rev-parse", "HEAD"]);
   const commitShort = runGit(["rev-parse", "--short=10", "HEAD"]);
-  const commitTimestamp = runGit(["show", "-s", "--format=%cI", "HEAD"]);
+  const commitTimestamp = runGit(["log", "-1", "--format=%cI", "HEAD"]);
   const sourceDirty = runGit(["status", "--porcelain"], true).length > 0;
   return Object.freeze({
     displayVersion: "V1.0",

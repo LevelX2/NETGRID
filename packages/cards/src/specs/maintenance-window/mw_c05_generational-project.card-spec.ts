@@ -3,19 +3,21 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(648),
-    title: "Generational Project",
+    title: "For a Brighter Future",
     side: "corp",
     cardType: "agenda",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score Generational Project, you may draw up to 3 cards.",
+      "When you score this agenda, you may draw up to 3 cards.",
+    flavorText: "The posters showed the new skyline. The former residents were nowhere to be seen.",
     localizations: {
       de: {
-        title: "Generationenprojekt",
+        title: "Für eine bessere Zukunft",
         rulesText:
-          "Wenn du Generationenprojekt wertest, darfst du bis zu 3 Karten ziehen.",
+          "Wenn du diese Agenda wertest, darfst du bis zu 3 Karten ziehen.",
+        flavorText: "Die Plakate zeigten die neue Skyline. Die bisherigen Bewohner kamen nicht vor.",
       },
     },
   },

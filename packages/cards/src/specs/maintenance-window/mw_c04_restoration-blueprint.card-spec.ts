@@ -12,7 +12,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score Restoration Blueprint, put 3 rebuild counters on this agenda.\n\nAction, remove 1 rebuild counter from this agenda: Install a face-up node or upgrade from your Archives. Pay its normal installation costs. Then you may rez that card, paying its normal rez costs. Use this ability only during your own action phase.",
+      "When you score this agenda, put 3 rebuild counters on it.\n\nAction, remove 1 rebuild counter: Install a face-up node or upgrade from your Archives.",
     localizations: {
       de: {
         capabilityText: [
@@ -26,7 +26,7 @@ export const cardSpec = {
         ],
         title: "Wiederaufbauplan",
         rulesText:
-          "Wenn du Wiederaufbauplan wertest, lege 3 Wiederaufbaumarker auf diese Agenda.\n\nEine Aktion, entferne 1 Wiederaufbaumarker von dieser Agenda: Installiere eine offenliegende Node oder ein offenliegendes Upgrade aus deinen Archives. Bezahle die normalen Installationskosten. Danach darfst du diese Karte rezzen und bezahlst dafür die normalen Rezkosten. Verwende diese Fähigkeit nur in deinem eigenen Hauptzug.",
+          "Wenn du diese Agenda wertest, lege 3 Wiederaufbaumarker darauf.\n\nEine Aktion, entferne 1 Wiederaufbaumarker: Installiere eine offene Node oder ein offenes Upgrade aus deinen Archives.",
       },
     },
     capabilityText: [

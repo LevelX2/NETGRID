@@ -32,16 +32,7 @@ export function resolveDeckSlotSelection(input: {
   if (input.source === "snapshot" && selectedSnapshot)
     return { source: "snapshot", snapshotId: selectedSnapshot.deckSnapshotId };
 
-  const fallbackSnapshot = selectedSnapshot ?? input.snapshots[0];
-  if (fallbackSnapshot)
-    return { source: "snapshot", snapshotId: fallbackSnapshot.deckSnapshotId };
-
-  if (input.source === "snapshot") return null;
-
-  const fallbackLocalDeck = selectedLocalDeck ?? input.localDecks[0];
-  return fallbackLocalDeck
-    ? { source: "local", localDeckId: fallbackLocalDeck.deckId }
-    : null;
+  return null;
 }
 
 export function randomStandardSnapshotForSlot<

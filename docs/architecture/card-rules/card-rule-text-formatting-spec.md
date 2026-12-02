@@ -179,6 +179,18 @@ Pluralisierung:
 
 UI-Symbole ersetzen nie den semantischen Text vollständig. Jede symbolische Darstellung braucht einen äquivalenten Plain-Text-/ARIA-Text.
 
+#### Selbsttrash-Kosten
+
+Der gemeinsame Formatter setzt ausdrücklich gebundene Selbsttrash-Kosten als
+Trash-Symbol. Er erhält den kanonischen Kartentitel und für typbezogene
+Selbstreferenzen zusätzlich den tatsächlichen CardSpec-Kartentyp. Neben dem
+Eigennamen werden „diese Karte“ / „this card“ sowie passende Typreferenzen wie
+„diese Ressource“ / „this resource“ erkannt. Andere Karten, unpassende Typen
+und gewöhnliche Trash-Effekte erhalten dadurch kein Kostensymbol. Die
+Kostenstellung vor dem Doppelpunkt bleibt erforderlich; bei bedingten
+Wahlfähigkeiten muss der Text die eigene Zahlung ausdrücklich als Kosten
+benennen. Rohtext, Satzmessung und Engine-Vertrag bleiben getrennt.
+
 #### Credit-Symbol
 
 Die am 01.12.2026 bestätigte Layoutvorgabe gilt für Kreditbestände, Kosten,
@@ -271,6 +283,18 @@ Beispiel für ICE:
 -> Beende den Run.
 ```
 
+### Stimmungstexte auf eigenen Karten
+
+`CardSpec.text.flavorText` und seine Sprachfassungen führen den Stimmungstext
+getrennt von `rulesText`. Die normale Kartenbildprojektion übernimmt ihn
+vollständig. Der gemeinsame Satz setzt ihn unter die Regeln in kleinerer,
+kursiver Serifenschrift und berücksichtigt Stärke-, Punkte- und Trashfelder.
+Bewusste Zeilenwechsel des Stimmungstexts bleiben erhalten.
+Die Regelschrift bleibt unverändert. Gedruckte Regelhinweise behalten ihren
+eigenen Bereich; optionale Einzigartigkeitshinweise nutzen nur den übrigen Platz.
+Passt ein vorhandener Stimmungstext nicht vollständig, scheitert das Rendern
+sichtbar. Er wird weder weggelassen noch als Regel oder Symbol interpretiert.
+
 ### ICE-Subroutines
 
 Jede Subroutine ist ein eigener Block oder eine eigene Zeile.
@@ -342,7 +366,8 @@ führen [Überlastung und Wartung](maintenance-state.md) sowie
 
 Fest definierte Mechanikmarker werden bei jeder Nennung mit ihrem vollständigen
 Namen fett gesetzt: `Belastungsmarker` / `strain counter` / `marqueur de tension`
-und `Überlastungsmarker` / `overload counter` / `pion Surcharge`. Das gilt auch
+und `Überlastungsmarker` / `overload counter` / `pion Surcharge` sowie
+`Wiederaufbaumarker` / `rebuild counter`. Das gilt auch
 für Plural- und gebeugte Formen sowie für ihre Entfernung im Wirkungstext.
 Die zugehörige Zahl bleibt regulär. Allgemeine Wörter wie „Marker“ oder
 „Counter“, normale Effektsätze und Kartenselbstnamen bleiben unverändert.
@@ -353,6 +378,11 @@ Die gemeinsame Satzmessung berücksichtigt die Hervorhebung vor dem Umbruch;
 kanonischer Plain Text und Engine-Vertrag erhalten keine Formatzeichen.
 Das gilt auch in gedruckten Klammerhinweisen: Sie bleiben kleiner und kursiv,
 die definierten Markernamen werden darin zusätzlich fett gesetzt und vermessen.
+
+Agenden heben zusätzlich die im Regeltext genannten Zieltypen `Node` und
+`Upgrade` samt Pluralformen hervor. Selbstbezüge wie „diese Agenda“ bleiben
+regulär. Der gemeinsame Formatter kann Kartentypreferenzen dafür gezielt
+auswählen; die vollständige Typauswahl der Originalset-Upgrades bleibt erhalten.
 
 Kartentypen, Subtypen und technische Type-IDs werden nicht direkt aus Rohdaten in Endnutzertext geworfen. Sie laufen durch ein UI-Glossar.
 

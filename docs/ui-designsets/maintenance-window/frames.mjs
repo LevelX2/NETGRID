@@ -3,7 +3,7 @@ import {
   frameRuleSymbolSvg,
   trashSymbolSvg,
 } from "../../../scripts/lib/card-rule-symbols.mjs";
-import { WIDTH, HEIGHT, xml } from "../../../scripts/lib/card-frame-format.mjs";
+import { WIDTH, HEIGHT, xml, flavorTextSvg } from "../../../scripts/lib/card-frame-format.mjs";
 import { iceStrengthFieldSvg } from "../../../scripts/lib/ice-strength-field.mjs";
 import { SENTRY_GEOMETRY, sentryCardSvg } from "../../../scripts/lib/sentry-card-renderer.mjs";
 import { nodeFrameBase, nodeFrameOverlay } from "../../../scripts/lib/node-card-frame.mjs";
@@ -346,6 +346,7 @@ function fieldLayer(card, layout, id, p, mode) {
     const reminder = layout.reminder;
     out += `<g id="${id}-field-reminder" data-card-reminder="${reminder.kind}" fill="${g.rules.color}" opacity="${reminder.kind === "region" ? "1" : ".82"}" font-family="${xml(reminder.fontFamily)}" font-size="${reminder.font}" font-style="${reminder.italic ? "italic" : "normal"}">${reminder.lines.map(line => line.items ? line.items.map(item => `<text x="${item.x}" y="${line.y}"${item.bold ? ' font-weight="700"' : ""}>${xml(item.text)}</text>`).join("") : `<text x="${line.x}" y="${line.y}">${xml(line.text)}</text>`).join("")}</g>`;
   }
+  out += flavorTextSvg(layout.flavor, g.rules.color);
   if (card.strength !== null && card.strength !== undefined)
     out += `<g id="${id}-field-strength">${card.family === "ice" ? iceStrengthFieldSvg(card.strength, id) : badge(654, 946, "STR", card.strength, id)}</g>`;
   if (card.points !== null && card.points !== undefined)

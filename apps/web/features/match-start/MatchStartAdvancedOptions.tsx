@@ -36,6 +36,7 @@ type MatchStartLocalDeck = {
 };
 
 export function MatchStartAdvancedOptions({
+  useSecondaryDeckSlots,
   isHumanVsHuman,
   isHumanVsAi,
   isAiVsAi,
@@ -88,6 +89,7 @@ export function MatchStartAdvancedOptions({
   onOpenLocalDeck,
 }: {
   isHumanVsHuman: boolean;
+  useSecondaryDeckSlots: boolean;
   isHumanVsAi: boolean;
   isAiVsAi: boolean;
   isAiVsAiSeries: boolean;
@@ -369,8 +371,7 @@ export function MatchStartAdvancedOptions({
           </label>
         ) : null}
       </div>
-      {(isHumanVsHuman && testSetupMode) ||
-      ((isHumanVsAi || isAiVsAiSeries) && aiDeckPolicy === "selected") ? (
+      {useSecondaryDeckSlots ? (
         <div className="deckSlotGrid advancedDeckSlots">
           <>
             <DeckSlotSelect

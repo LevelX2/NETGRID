@@ -74,7 +74,7 @@ Identität bleibt verborgen. Beim neu entworfenen Wall-ICE genügt die
 | R1 | Lattice | Runner, Programm: Icebreaker | Installation 3, MU 1, Stärke 1 |
 | R2 | Faultline | Runner, Programm | Installation 2, MU 1, Selbsttrash für ICE-Stärke minus 3 |
 | R3 | Buffer Core | Runner, Hardware | Installation 3, MU plus 1, Vorrat 3 |
-| R4 | Rig Doctor | Runner, Ressource, einzigartig | Installation 2, Programminstallation aus der Hand minus 1 |
+| R4 | Dr. Imani’s Backstreet Workshop | Runner, Ressource, einzigartig | Installation 2, Programminstallation aus der Hand minus 1 |
 | R5 | Crosswire | Runner, Prep | Spielen 2, ein Run mit ICE-Stärke minus 1 |
 | R6 | Cashout | Runner, Prep | Spielen 1, optionaler vollständiger Zugriffsersatz gegen 4 Credits |
 
@@ -398,7 +398,7 @@ und dürfen keine Gebühren, Trashpreise oder neuen Installationen bezahlen.
 **Schwach:** Nur MU wird benötigt oder allgemeines Geld fehlt.
 Gratisinstallationen, Wiederverwendung und Smith's Pawnshop sind Prüffälle.
 
-## R4 Rig Doctor
+## R4 Dr. Imani’s Backstreet Workshop
 
 **Ressource. Einzigartig. Installation 2. Offen installiert.**
 
@@ -418,7 +418,7 @@ kostet null und ermöglicht verzögerte Programm- oder Hardwareinstallationen
 
 ### Balancing und Merklast
 
-Rig Doctor liefert einen kleineren, sofort sichtbaren Dauerrabatt nur für
+Dr. Imani’s Backstreet Workshop liefert einen kleineren, sofort sichtbaren Dauerrabatt nur für
 Programme aus der Hand. Zwei tatsächlich eingesparte Credits gleichen
 den Installationspreis aus; ab der dritten sparenden Installation entsteht
 ein positiver Crediteffekt. Hinzu kommen eine Karte und eine eigene
@@ -533,7 +533,7 @@ Zugriff machen die Prämie unattraktiv.
 | Lattice | Keiner | Aktuelle Pumpstärke wie bei bestehenden Breakern |
 | Faultline | Keiner | −3 am aktuellen ICE bis Begegnungsende |
 | Buffer Core | Verbleibende Credits auf der Hardware | Keiner |
-| Rig Doctor | Keiner; installierte Quelle ist sichtbar | Rabatt beim aktuellen Installieren |
+| Dr. Imani’s Backstreet Workshop | Keiner; installierte Quelle ist sichtbar | Rabatt beim aktuellen Installieren |
 | Crosswire | Keiner | −1 für die Begegnungen des laufenden Runs |
 | Cashout | Keiner | Entscheidung vor den Zugriffen des laufenden Runs |
 
@@ -558,7 +558,7 @@ Menus erhält durch den Rabatt kein Geld. Seine eigene Rezfähigkeit kann
 trotzdem drei Credits liefern. Der Effekt ist getrennt von der
 Kostenreduktion zu zählen und darf nicht doppelt berechnet werden.
 
-**Rig Doctor und Wiederverwendung.** Wiederholtes Zurückholen auf die Hand
+**Dr. Imani’s Backstreet Workshop und Wiederverwendung.** Wiederholtes Zurückholen auf die Hand
 kann den Rabatt mehrfach nutzen, benötigt aber seine normalen Aktionen und
 Kosten. Umgekehrt dürfen kostenlose Installationen keine negativen Preise
 oder Guthabenauszahlungen erzeugen. Das Programm aus einer anderen Zone

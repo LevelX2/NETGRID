@@ -98,6 +98,12 @@ gemeinsamen Vertrag typgeprüft werden.
 
 ## Auswahlbeginn und Effektergebnis
 
+Öffentliche ICE-Sortenwahlen beim Rezzen führen Wahlbeginn und Ergebnis mit
+getrennten Karteninstanz- und Definitionsbindungen. Ein bereits gewählter
+Subtyp bleibt dadurch seiner Quelle zugeordnet, auch wenn dieselbe Aktion
+eine weitere Pflichtwahl öffnet. Unvollständige Quellenbindungen scheitern
+im Ereignisprojektor; die Chronik benennt beide Schritte in DE/EN/FR.
+
 Eine offene Auswahl veröffentlicht noch kein abgeschlossenes Effektergebnis.
 Beim Werten von Corporate Downsizing kennzeichnet
 `hiddenZoneAction: scored_agenda_hq_agenda_shuffle_credits_choice` ausschließlich

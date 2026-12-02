@@ -76,14 +76,16 @@ const artifactContent = {
   },
   texts: {
     de: {
-      title: "Liquiditätsfreigabe",
+      title: "Wir nennen das Effizienz",
       subtitle: null,
-      rulesText: "Wenn du Liquiditätsfreigabe wertest, erhalte 3 Credits.",
+      rulesText:
+        "Wenn du diese Agenda wertest, erhalte 3 Credits.\n\nDas erste Mal in jedem Zug, wenn du eine deiner Karten überlastest, erhalte 2 Credits.",
     },
     en: {
-      title: "Liquidity Release",
+      title: "We Call It Efficiency",
       subtitle: null,
-      rulesText: "When you score Liquidity Release, gain 3 credits.",
+      rulesText:
+        "When you score this agenda, gain 3 credits.\n\nThe first time each turn you overload one of your cards, gain 2 credits.",
     },
   },
   designNotes:
@@ -719,12 +721,12 @@ write(
       },
       texts: {
         de: {
-          title: "Servicepauschale",
+          title: "Ein paar gute Kunden",
           subtitle: null,
           rulesText: "Erhalte zu Beginn jedes deiner Züge 1 Credit.",
         },
         en: {
-          title: "Service Retainer",
+          title: "A Few Good Clients",
           subtitle: null,
           rulesText: "Gain 1 credit at the start of each of your turns.",
         },

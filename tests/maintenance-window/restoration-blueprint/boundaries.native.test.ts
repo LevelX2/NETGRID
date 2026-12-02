@@ -269,6 +269,33 @@ it.each([2, 3])(
     }
   },
 );
+it.each([1, 2])(
+  "can rez normally after declining the immediate offer with %i action(s) before installation",
+  (clicks) => {
+    const { state, agendaId } = scored();
+    const target = archives(state, 594);
+    state.corp.clicks = clicks;
+    state.corp.credits = 1;
+    const installed = apply(
+      state,
+      installation(state, agendaId, target, "new_remote"),
+    );
+    const declined = choice(installed, "decline");
+    const normalRez = offered(
+      declined,
+      "corp",
+      (action) => action.type === "rez_card" && action.source === target,
+    );
+    const after = apply(declined, normalRez);
+    const immediate = choice(installed, "rez");
+    expect(after.cardInstances[target]!.rezzed).toBe(true);
+    expect(after.corp.clicks).toBe(clicks - 1);
+    expect(after.corp.credits).toBe(immediate.corp.credits);
+    expect(after.cardInstances[agendaId]!.counters?.rebuild).toBe(2);
+    expect(after.pendingChoice).toBeUndefined();
+    expect(validateGameState(after)).toEqual({ ok: true, errors: [] });
+  },
+);
 it("does not place a Node into a central or an occupied one-slot remote", () => {
   const { state: before, agendaId } = scored();
   const occupant = moveCorpCardToHq(before, 588);

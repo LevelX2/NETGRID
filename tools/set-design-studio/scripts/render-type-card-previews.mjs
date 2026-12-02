@@ -263,9 +263,14 @@ for (const revision of revisions) {
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.replace(/\n/g, " ")),
       rulesText: text.rulesText,
-      ruleGroups: text.rulesText
-        .split(/\n\s*\n/)
-        .map((p) => ruleTextGroups(p, { cardTitle: text.title })),
+      ...(text.flavorText !== undefined ? { flavorText: text.flavorText } : {}),
+      ruleGroups: text.rulesText.split(/\n\s*\n/).map((p) =>
+        ruleTextGroups(p, {
+          cardTitle: text.title,
+          cardType: content.cardType,
+          cardTypeReferences: family === "agenda" ? ["node", "upgrade"] : false,
+        }),
+      ),
       draft: `${snapshot.setProject.project.setRevision}`,
       geometry: geometry(family, family === "ice" ? iceKinds[0] : undefined),
     });

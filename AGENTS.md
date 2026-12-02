@@ -28,6 +28,14 @@ ausführbare Gates als führend.
   Standardaktionen wie Rezzen beziehen ihre Texte zentral aus der gemeinsamen
   Aktionspräsentation anhand strukturierter LegalActions. Neue Karten benötigen
   dafür keine eigenen Aktionslabels.
+- Bei neuen oder geänderten Karten die Spielchronik proaktiv mitprüfen:
+  native Engine-Aktion, öffentliches Ereignis und tatsächlich sichtbarer
+  Eintrag in DE/EN/FR sowie aus beiden Spielersichten. Zustandsaktionen,
+  Auswahlbeginn, alle Varianten und ihre Ergebnisse gehören dazu.
+  Meldungen nennen Quelle, Ziel und tatsächliche Folge; ein allgemeines
+  „Aktion ausgeführt“ oder „Auswahl aufgelöst“ genügt nicht. Den Vertrag und
+  die Regressionen führt
+  `docs/architecture/localization/engine-presentation-boundaries.md`.
 - Technische Dateinamen, Pfade, Code-Symbole, IDs, Markdown-Links und originale Quellzitate bleiben in ihrer technischen oder originalen Schreibweise.
 - Karten-, Regel-, Illustrations- und Kartenlayoutaufträge verwenden unabhängig
   vom Chat- oder Studiozugang den gemeinsamen Quellenkatalog

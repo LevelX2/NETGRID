@@ -375,6 +375,8 @@ export function resolvePrintedSubroutineChoice(
       delete state.pendingChoice;
       action.payload = {
         ...action.payload,
+        sourceDefinitionId: receipt.sourceDefinitionId,
+        subroutineIndex: receipt.subroutineIndex,
         payOrEndRunSubroutinePayment: effect.amount!,
         paidCredits: effect.amount!,
         endedRun: false,
@@ -387,6 +389,8 @@ export function resolvePrintedSubroutineChoice(
     delete state.pendingChoice;
     action.payload = {
       ...action.payload,
+      sourceDefinitionId: receipt.sourceDefinitionId,
+      subroutineIndex: receipt.subroutineIndex,
       payOrEndRunSubroutinePayment: 0,
       paidCredits: 0,
       endedRun: true,
@@ -434,6 +438,7 @@ export function resolvePrintedSubroutineChoice(
     return;
   }
   if (subroutine.type === "end_the_run_unless_runner_pays") {
+    action.payload.subroutinePaymentRequired = subroutine.amount!;
     openPaymentChoice(state, {
       ...receipt,
       phase: "payment",
@@ -442,6 +447,7 @@ export function resolvePrintedSubroutineChoice(
     });
     return;
   }
+  const runnerCreditsBefore = state.runner.credits;
   const result = resolveEncounterPrintedNonTraceEffect(
     host.printedNonTraceHost(action),
     {
@@ -452,5 +458,14 @@ export function resolvePrintedSubroutineChoice(
     },
   );
   if (!result.handled) throw Error("printed_mode_effect_unsupported");
+  if (subroutine.type === "runner_lose_credits")
+    appendResolvedSubroutineEffect(
+      action,
+      sourceDefinition,
+      receipt.subroutineIndex,
+      subroutine,
+      undefined,
+      { amount: runnerCreditsBefore - state.runner.credits },
+    );
   if (!state.pendingChoice && !state.trace) state.activeSide = "runner";
 }

@@ -110,6 +110,25 @@ Meldet ein laufender Server nach einem Wechsel des Checkouts weiterhin den
 vorherigen Stand, lädt `scripts/start-netgrid.ps1 -RestartServer` den
 aktuellen Quellstand und zieht den Webclient automatisch nach.
 
+Server, Webclient und Releasebuild lesen das Commitdatum mit
+`git log -1 --format=%cI HEAD`. Diese reine Metadatenabfrage bleibt auch bei
+Zusammenführungscommits mit vielen Elternständen schnell; `git show` kann
+dabei unnötige Mergevergleiche auslösen und den Start blockieren.
+Fehlt die Buildkennung, meldet der Starter
+`startup_server_build_unavailable` auch dann, wenn der lokale Server erst
+nach Ablauf der LAN-Bereitschaftsprüfung antwortet. Ein lokal antwortender
+Prozess allein begründet keinen Hinweis auf eine störende alte Instanz.
+
+## Neustart des Webclients
+
+`scripts/start-netgrid.ps1 -RestartWeb` beendet vor dem erneuten Start den
+gesamten Webprozessbaum auf dem reservierten Hauptport 3100. Dazu gehören
+auch verbliebene `cmd.exe`-Starter ohne Listener: Nach einem abgebrochenen
+Batch können sie auf „Batchvorgang abbrechen?“ warten und `web.log` weiter
+zum Schreiben sperren. Nur den Listener zu beenden reicht dann nicht;
+der neue Prozess kann seine Logumleitung nicht öffnen und startet nicht.
+Worktree-Webclients auf anderen Ports bleiben unberührt.
+
 ## Hinweise
 
 - Die SQLite-Runtime ist nicht mergebar. Für einen Rechnerwechsel ist ein einmaliger Transfer sinnvoll; parallele Runtime-Fortschritte auf zwei Rechnern sollten nicht zusammengeführt werden.

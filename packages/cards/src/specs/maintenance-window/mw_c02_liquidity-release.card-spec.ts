@@ -4,19 +4,19 @@ export const cardSpec = {
   schemaVersion: "card-spec-v1",
   identity: {
     cardDefinitionId: cardDefinitionId(638),
-    title: "Liquidity Release",
+    title: "We Call It Efficiency",
     side: "corp",
     cardType: "agenda",
   },
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When you score Liquidity Release, gain 3 credits.\n\nThe first time each turn you overload one of your cards, gain 2 credits.",
+      "When you score this agenda, gain 3 credits.\n\nThe first time each turn you overload one of your cards, gain 2 credits.",
     localizations: {
       de: {
-        title: "Liquiditätsfreigabe",
+        title: "Wir nennen das Effizienz",
         rulesText:
-          "Wenn du Liquiditätsfreigabe wertest, erhalte 3 Credits.\n\nDas erste Mal in jedem Zug, wenn du eine deiner Karten überlastest, erhalte 2 Credits.",
+          "Wenn du diese Agenda wertest, erhalte 3 Credits.\n\nDas erste Mal in jedem Zug, wenn du eine deiner Karten überlastest, erhalte 2 Credits.",
       },
     },
   },
@@ -35,7 +35,7 @@ export const cardSpec = {
       {
         source: "project_ruling",
         reference:
-          "docs/architecture/card-rules/maintenance-window-pilot-contract.md#liquiditätsfreigabe",
+          "docs/architecture/card-rules/maintenance-window-pilot-contract.md#wir-nennen-das-effizienz",
       },
     ],
   },

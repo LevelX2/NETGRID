@@ -1750,6 +1750,23 @@ verpflichtende Reparatur. Unsicherer Traceerfolg wird nicht zu garantiertem
 Schutz; bei gleichem Nutzen bleibt die Quelle aktiv. Vor einem bezahlten Trace
 bleiben Score- und konkurrierende Schutzreserven gebunden.
 
+Diese aktuelle Policy hat konkrete strategische Grenzen: Ohne
+`guaranteedSuccessBid` wird der Trace-Modus sofort verworfen, auch wenn eine
+öffentliche Abwehr Ressourcen verbrauchen könnte. Ein einzelner nicht
+vermeidbarer Tag erhält ohne passende gehaltene feste Tag-Schadensoperation
+keinen zusätzlichen Druckwert; allgemeiner Tagabbau und Ressourcenentfernung
+sind hier keine eigenen bedingten Zwecke. Automatische Moduseinnahmen erhöhen
+das Budget, erhalten aber keinen eigenständigen Nutzen im Modusvergleich.
+Der Zugriffspfad enthält nur das bereits aktive öffentliche Folge-ICE;
+finanzierbare spätere Anschluss-Rezzes werden damit nicht bewertet. Eine
+Wartungsaktion zählt im begrenzten Aufwandsvergleich wie ein Credit. Diese
+Vereinfachungen können einen Trace auch bei garantierter kostenloser
+Ausführung ausschließen. Sie belegen weder eine optimale Moduswahl noch,
+dass die bestehende regelgeführte Quote oder Tracebindung fehlt. Erweiterungen
+gehören weiterhin zum vorhandenen Defense-Owner, benötigen Engine-Fakten für
+beide vollständigen Alternativen und dürfen bedingten Druck nicht als sicheren
+Zugriffsstopp ausgeben.
+
 Ein für die gewählte Überlastung kalkuliertes Gebot bleibt im Defense-Executor.
 `subroutine-mode-trace-binding.ts` überträgt es an die tatsächlich entstehende
 Trace-Choice mit unverändertem Root, Executor, Run, Quelle, Subroutine,
