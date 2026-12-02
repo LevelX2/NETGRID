@@ -185,6 +185,25 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   Zeitfenster mit Abstand zur gemessenen Laufzeit. Trigger, Legalität,
   Side-Safety und Replay werden dadurch weder entfernt noch gelockert.
 
+### Metadaten und Ownergrenzen
+
+Metadatenberichte prüfen die vollständige aktuelle Zuordnungsmenge und ihre
+geschlossene Klassifikation. Ihre Summen müssen den aktuellen Eingaben
+entsprechen; ein historischer Summenzähler ist kein zusätzlicher Vertrag.
+Fachlich geprüfte semantische Goldens behalten dagegen ihre exakten
+Erwartungen und werden nach einer bestätigten Regeländerung gezielt angepasst.
+Eine frühere Setumstellung begründet keinen dauerhaften Gesamt-Hash über
+inzwischen unabhängig weiterentwickelte Karten anderer Sets.
+
+Ownerguards prüfen echte Symbolabhängigkeiten einschließlich Alias,
+Namespace und Re-Export. Kommentare, Diagnosetexte und redaktionelle
+Dokumentationsänderungen dürfen keine Abhängigkeit erzeugen. Eine bewusst
+geschlossene Consumerliste wird beim Anschluss eines weiteren berechtigten
+Owners gemeinsam mit dessen Verhaltenstest ergänzt; unbekannte Consumer
+bleiben Fehler. Dokumentationsverweise werden auf ihre aktuelle Zuständigkeit
+und ihr gültiges Ziel geprüft, nicht auf die zufällige Formulierung einer
+Überschrift oder einer Dateiaufzählung.
+
 ### Abstraktionsguard: Regression statt Inventargleichheit
 
 `check:card-function-abstraction` begrenzt bekannte problematische Fundstellen,

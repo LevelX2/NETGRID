@@ -4,6 +4,8 @@ import {
   createGame,
   getLegalActions,
   getPlayerView,
+  hashState,
+  replayEvents,
 } from "@netgrid/engine";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { RealEngineFixtureBuilder } from "../../evaluation/real-engine-fixture-builder";
@@ -12,15 +14,18 @@ import { instantiatePlanProposal } from "../../plans/plan-instance";
 import type { PlanSchedulerContext } from "../../plans/plan-scheduler";
 import { createCorpVirusPressureModule } from "./virus-pressure-plan-module";
 import { buildCorpVirusPressureSignals } from "./virus-pressure-signals";
+import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
 import {
   ORIGINALSET_DEFAULT_DECKS,
   type AiDecisionInput,
   type CardInstanceId,
+  type GameState,
   type LegalAction,
   type VisibleCard,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
 import {
+  assessCorpPurgeImpact,
   corpPurgeHasVisibleStrategicPressure,
   corpPurgeImpactScoreComponent,
 } from "./corp-purge-impact";
@@ -159,6 +164,17 @@ it.each([0, 1, 2])(
       profileId: "corp-ai-v1.4.2-normal",
     };
     const signals = buildCorpVirusPressureSignals(input);
+    const standardSignal = signals.find((signal) =>
+      legalActions.some(
+        (action) =>
+          action.actionId === signal.actionId &&
+          action.type === "purge_virus_counters",
+      ),
+    );
+    expect(standardSignal).toMatchObject({
+      virusCounters: 2 + (tax >= 2 ? tax : 0),
+      purgeUseful: true,
+    });
     const context: PlanSchedulerContext = {
       input,
       turnKey: "native-purge-binding",
@@ -195,14 +211,17 @@ it.each([0, 1, 2])(
       expect(result.state.cardInstances[iceId]?.counters?.virus ?? 0).toBe(
         basic ? 0 : 2,
       );
-      expect(result.state.purgeableRunnerVirusCounters?.corp?.tax ?? 0).toBe(
-        basic ? tax : 0,
+      expect(result.state.purgeableRunnerVirusCounters?.corp?.tax ?? 0).toBe(0);
+      expect(result.event.publicPayload).toMatchObject(
+        basic
+          ? { purgedVirusCounters: 2 + tax }
+          : { purgedRunnerVirusCounters: tax },
       );
     }
   },
 );
 
-it("keeps the standard server virus pools separate from Proteus Purge", () => {
+it("binds the standard purge's full counter scope and Proteus Purge's narrower scope", () => {
   const state = createGame({
     seed: "purge-separate-server-pools",
     setupMode: "completed",
@@ -227,15 +246,29 @@ it("keeps the standard server virus pools separate from Proteus Purge", () => {
     difficulty: "normal",
     profileId: "corp-ai-v1.4.2-normal",
   };
-  const standard = legalActions.find((action) => action.type === "purge_virus_counters")!;
-  const proteus = legalActions.find((action) => action.type === "purge_runner_virus_counters")!;
+  const standard = legalActions.find(
+    (action) => action.type === "purge_virus_counters",
+  )!;
+  const proteus = legalActions.find(
+    (action) => action.type === "purge_runner_virus_counters",
+  )!;
   const posture = { primary: "low_value", severity: "low" } as const;
-  const standardImpact = corpPurgeImpactScoreComponent(input, standard, posture);
-  expect(standardImpact?.reason).toContain("purge_visible_counter_total:4");
+  const standardImpact = corpPurgeImpactScoreComponent(
+    input,
+    standard,
+    posture,
+  );
+  expect(standardImpact?.reason).toContain("purge_visible_counter_total:6");
+  expect(assessCorpPurgeImpact(input, standard, posture)).toMatchObject({
+    activeCounterTotal: 6,
+    recurringActionLoss: 0,
+  });
   expect(standardImpact?.value).toBeGreaterThan(0);
   const proteusImpact = corpPurgeImpactScoreComponent(input, proteus, posture);
   expect(proteusImpact?.reason).toContain("purge_visible_counter_total:2");
-  expect(proteusImpact?.reason).toContain("purge_active_runner_counter_types:tax");
+  expect(proteusImpact?.reason).toContain(
+    "purge_active_runner_counter_types:tax",
+  );
   const apply = (action: LegalAction) => {
     const result = applyAction(state, {
       matchId: state.matchId,
@@ -244,18 +277,216 @@ it("keeps the standard server virus pools separate from Proteus Purge", () => {
       clientKnownStateVersion: state.stateVersion,
     });
     if (!result.ok) throw new Error(result.error.message);
-    return result.state;
+    return result;
   };
-  expect(apply(standard)).toMatchObject({
+  const standardResult = apply(standard);
+  expect(standardResult.state).toMatchObject({
     poxCountersByServer: {},
     serverAgendaCostCountersByServer: {},
-    purgeableRunnerVirusCounters: { corp: { tax: 2 } },
   });
-  expect(apply(proteus)).toMatchObject({
+  expect(standardResult.state.purgeableRunnerVirusCounters).toBeUndefined();
+  expect(standardResult.event.publicPayload).toMatchObject({
+    purgedVirusCounters: 6,
+    counterMutations: expect.arrayContaining([
+      expect.objectContaining({
+        operation: "purge",
+        counterType: "virus",
+        scope: { kind: "server", serverId: "hq" },
+        before: 2,
+        amount: 2,
+        after: 0,
+      }),
+      expect.objectContaining({
+        operation: "purge",
+        counterType: "virus",
+        scope: { kind: "server", serverId: "rd" },
+        before: 2,
+        amount: 2,
+        after: 0,
+      }),
+      expect.objectContaining({
+        operation: "purge",
+        counterType: "tax",
+        scope: { kind: "side", side: "corp" },
+        before: 2,
+        amount: 2,
+        after: 0,
+      }),
+    ]),
+  });
+  expect(standardResult.event.publicPayload.counterMutations).toHaveLength(3);
+  const proteusResult = apply(proteus);
+  expect(proteusResult.state).toMatchObject({
     poxCountersByServer: { hq: 2 },
     serverAgendaCostCountersByServer: { rd: 2 },
   });
+  expect(proteusResult.event.publicPayload.counterMutations).toEqual([
+    expect.objectContaining({
+      operation: "purge",
+      counterType: "tax",
+      scope: { kind: "side", side: "corp" },
+      before: 2,
+      amount: 2,
+      after: 0,
+    }),
+  ]);
 });
+
+it.each([
+  { remaining: 1, useful: false },
+  { remaining: 4, useful: true },
+])(
+  "binds the standard purge's actual recurring Pipe loss over $remaining remaining draws",
+  ({ remaining, useful }) => {
+    const state = createGame({
+      seed: "standard-purge-pipe",
+      setupMode: "completed",
+    });
+    state.activeSide = "corp";
+    state.phase = "corp_action_phase";
+    state.timingPoint = "corp_action.main";
+    state.corp.clicks = 3;
+    state.poxCountersByServer = { hq: 1 };
+    state.purgeableRunnerVirusCounters = { corp: { pipe: 1 } };
+    const removed = state.corp.rd.splice(remaining);
+    state.corp.archives.push(...removed);
+    for (const id of removed)
+      state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+    const input = nativeCorpInput(state);
+    const action = input.legalActions.find(
+      ({ type }) => type === "purge_virus_counters",
+    )!;
+    expect(action).toBeDefined();
+    const impact = assessCorpPurgeImpact(input, action, {
+      primary: "low_value",
+      severity: "low",
+    });
+    expect(impact).toMatchObject({
+      activeCounterTotal: 2,
+      recurringActionLoss: 1,
+      clickCost: 3,
+    });
+    expect(impact!.component.value > 0).toBe(useful);
+    const signal = buildCorpVirusPressureSignals(input).find(
+      ({ actionId }) => actionId === action.actionId,
+    )!;
+    expect(signal).toMatchObject({
+      actionId: action.actionId,
+      stateVersion: state.stateVersion,
+      virusCounters: 2,
+      purgeUseful: useful,
+      critical: true,
+    });
+    const context: PlanSchedulerContext = {
+      input,
+      turnKey: "standard-purge-pipe",
+      actionCandidates: buildActionSemanticCandidates({
+        legalActions: input.legalActions,
+      }),
+      domain: {
+        virusPressure: [signal],
+        handManagement: [],
+        ambushes: [],
+        punishCampaigns: [],
+      },
+    };
+    const owner = createCorpVirusPressureModule();
+    const proposals = owner.discover(context);
+    expect(proposals).toHaveLength(useful ? 1 : 0);
+    if (!useful) return;
+    const plan = instantiatePlanProposal(proposals[0]!, state.stateVersion);
+    const route = owner.materialize(plan, {} as never, context);
+    expect(plan.moduleId).toBe("corp.respond_to_virus_pressure");
+    expect(route.step.stepId).toBe(`${plan.instanceId}:purge`);
+    expect(route.candidates.map(({ candidate }) => candidate.actionId)).toEqual(
+      [action.actionId],
+    );
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!result.ok) throw new Error(result.error.message);
+    expect(result.state.corp.clicks).toBe(0);
+    expect(result.state.purgeableRunnerVirusCounters).toBeUndefined();
+    expect(result.state.poxCountersByServer).toEqual({});
+    expect(result.event.publicPayload).toMatchObject({
+      purgedVirusCounters: 2,
+      counterMutations: expect.arrayContaining([
+        expect.objectContaining({
+          operation: "purge",
+          counterType: "virus",
+          scope: { kind: "server", serverId: "hq" },
+          before: 1,
+          amount: 1,
+          after: 0,
+        }),
+        expect.objectContaining({
+          operation: "purge",
+          counterType: "pipe",
+          scope: { kind: "side", side: "corp" },
+          before: 1,
+          amount: 1,
+          after: 0,
+        }),
+      ]),
+    });
+    const replay = replayEvents(state, [result.event]);
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(result.state));
+  },
+);
+
+it.each([1, 2])(
+  "quotes the standard purge's real mandatory draw relief with %i R&D cards",
+  (remaining) => {
+    const state = createGame({
+      seed: "standard-purge-draw-relief",
+      setupMode: "completed",
+    });
+    state.activeSide = "corp";
+    state.phase = "corp_action_phase";
+    state.timingPoint = "corp_action.main";
+    state.corp.clicks = 3;
+    state.poxCountersByServer = { hq: 1 };
+    state.purgeableRunnerVirusCounters = { corp: { skivviss: 1 } };
+    const removed = state.corp.rd.splice(remaining);
+    state.corp.archives.push(...removed);
+    for (const id of removed)
+      state.cardInstances[id]!.zone = { side: "corp", zone: "archives" };
+    const input = nativeCorpInput(state);
+    const action = input.legalActions.find(
+      ({ type }) => type === "purge_virus_counters",
+    )!;
+    expect(action).toBeDefined();
+    expect(input.playerView.corpMandatoryBaseDrawQuote).toEqual({
+      baseCount: 2,
+      virusDrawCount: 1,
+    });
+    expect(
+      assessCorpPurgeImpact(input, action, {
+        primary: "low_value",
+        severity: "low",
+      }),
+    ).toMatchObject({
+      activeCounterTotal: 2,
+      removesMandatoryDrawShortfall: remaining === 1,
+    });
+    const result = applyAction(state, {
+      matchId: state.matchId,
+      side: "corp",
+      actionId: action.actionId,
+      clientKnownStateVersion: state.stateVersion,
+    });
+    if (!result.ok) throw new Error(result.error.message);
+    expect(
+      getPlayerView(result.state, "corp").corpMandatoryBaseDrawQuote,
+    ).toEqual({ baseCount: 1, virusDrawCount: 0 });
+    expect(result.state.corp.clicks).toBe(0);
+    expect(result.state.corpActionDebt).toBeUndefined();
+  },
+);
 
 it.each([
   { archives: 0, rd: 0, installed: true, active: 0 },
@@ -336,6 +567,18 @@ it.each([
     }
   },
 );
+function nativeCorpInput(state: GameState) {
+  const deck = ORIGINALSET_DEFAULT_DECKS.corp;
+  return buildAiDecisionInput(state, "corp", {
+    difficulty: "hard",
+    ownDeckSnapshot: {
+      deckSnapshotId: deck.id,
+      side: "corp",
+      cards: deck.cards.map(({ id, quantity }) => ({ cardId: id, quantity })),
+    },
+  });
+}
+
 function inputWithVirusCounters(amount: number): AiDecisionInput {
   const bugZapper: VisibleCard = {
     instanceId: "bug-zapper",
@@ -452,7 +695,9 @@ function inputWithRunnerVirusCounters(
           } as VisibleCard)
         : ({
             instanceId: "generic-virus-pressure",
-            definitionId: syntheticCardDefinitionId("test_generic_virus_pressure"),
+            definitionId: syntheticCardDefinitionId(
+              "test_generic_virus_pressure",
+            ),
             title: "Generic Virus Pressure",
             type: "program",
             known: true,
@@ -546,13 +791,14 @@ it("saves the next matchpoint score turn when the only virus pressure needs a cl
     card.zone = { side: "corp", zone: "archives" };
     card.faceup = false;
   }
-  const signals = () => buildCorpVirusPressureSignals({
-    ...inputWithVirusCounters(0),
-    matchId: state.matchId,
-    seed: state.seed,
-    playerView: getPlayerView(state, "corp"),
-    legalActions: getLegalActions(state, "corp"),
-  });
+  const signals = () =>
+    buildCorpVirusPressureSignals({
+      ...inputWithVirusCounters(0),
+      matchId: state.matchId,
+      seed: state.seed,
+      playerView: getPlayerView(state, "corp"),
+      legalActions: getLegalActions(state, "corp"),
+    });
   expect(signals().find((signal) => signal.actionId === "ck")).toMatchObject({
     virusCounters: 2,
     purgeUseful: false,
@@ -615,13 +861,20 @@ it.each([
       actionId: "install-winning-agenda",
       type: "install_card",
       costs: [{ clicks: 1 }],
-      payload: { cardId: agenda.instanceId, serverId: target, placement: "root" },
+      payload: {
+        cardId: agenda.instanceId,
+        serverId: target,
+        placement: "root",
+      },
     } satisfies LegalAction;
     input.legalActions = view.legalActions = [purge, install];
 
     expect(corpPurgeHasVisibleStrategicPressure(input, purge)).toBe(useful);
     expect(buildCorpVirusPressureSignals(input)).toEqual([
-      expect.objectContaining({ actionId: purge.actionId, purgeUseful: useful }),
+      expect.objectContaining({
+        actionId: purge.actionId,
+        purgeUseful: useful,
+      }),
     ]);
   },
 );
@@ -684,7 +937,9 @@ it.each([
       clientKnownStateVersion: state.stateVersion,
     });
     if (!purged.ok) throw new Error(purged.error.message);
-    expect(getPlayerView(purged.state, "corp").corpMandatoryBaseDrawQuote).toEqual({
+    expect(
+      getPlayerView(purged.state, "corp").corpMandatoryBaseDrawQuote,
+    ).toEqual({
       baseCount: 1,
       virusDrawCount: 0,
     });

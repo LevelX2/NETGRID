@@ -78,6 +78,9 @@ export function assessCorpPurgeImpact(
   ) {
     return undefined;
   }
+  const purgesGlobalRunnerVirusPools =
+    action.type === "purge_virus_counters" ||
+    action.type === "purge_runner_virus_counters";
   const affected =
     action.type === "purge_virus_counters" || local
       ? visibleVirusCounterCards(input).filter(
@@ -175,7 +178,7 @@ export function assessCorpPurgeImpact(
   const drawQuote = input.playerView.corpMandatoryBaseDrawQuote;
   const drawsPerWindow =
     drawQuote &&
-    (action.type === "purge_runner_virus_counters"
+    (purgesGlobalRunnerVirusPools
       ? drawQuote.baseCount - drawQuote.virusDrawCount
       : drawQuote.baseCount);
   if (recurringActionLoss > 0 && drawsPerWindow === undefined) return undefined;
@@ -199,7 +202,7 @@ export function assessCorpPurgeImpact(
   value += Math.min(900, criticalIce.length * 450);
   value += Math.min(1300, pressuredCentralServers.length * 650);
   if (
-    action.type === "purge_runner_virus_counters" &&
+    purgesGlobalRunnerVirusPools &&
     activeRunnerVirusCounters.some(
       (entry) => entry.counterType === "highlighter",
     ) &&
@@ -208,7 +211,7 @@ export function assessCorpPurgeImpact(
     value += 3500;
   }
   if (
-    action.type === "purge_runner_virus_counters" &&
+    purgesGlobalRunnerVirusPools &&
     activeRunnerVirusCounters.some(
       (entry) => entry.counterType === "garbage",
     ) &&
@@ -221,12 +224,13 @@ export function assessCorpPurgeImpact(
 
   const view = input.playerView;
   const removesMandatoryDrawShortfall =
-    action.type === "purge_runner_virus_counters" &&
-    action.payload?.purgeModel === "future_action_debt" &&
+    purgesGlobalRunnerVirusPools &&
+    (action.type === "purge_virus_counters" ||
+      (action.payload?.purgeModel === "future_action_debt" &&
+        isFiniteNonNegativeInteger(debt))) &&
     actionMatchesCurrentDecision(input, action) &&
     view.activeSide === "corp" &&
     view.timingPoint === "corp_action.main" &&
-    isFiniteNonNegativeInteger(debt) &&
     clickCost <= view.own.clicks &&
     activeCounterTotal > 0 &&
     isFiniteNonNegativeInteger(drawQuote?.baseCount) &&
@@ -426,7 +430,12 @@ function visibleRunnerVirusCounters(
   action: LegalAction,
   local = false,
 ): VisibleRunnerVirusCounter[] {
-  if (action.type !== "purge_runner_virus_counters" && !local) return [];
+  if (
+    action.type !== "purge_runner_virus_counters" &&
+    action.type !== "purge_virus_counters" &&
+    !local
+  )
+    return [];
   const displays = [
     {
       counterDisplays: input.playerView.own.identity.counterDisplays,

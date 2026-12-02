@@ -18064,11 +18064,28 @@
         "valueHints": {
           "economy": 2
         },
+        "effects": [
+          {
+            "kind": "start_of_turn_economy",
+            "scope": "corp",
+            "timing": "start_of_turn",
+            "resource": "credits",
+            "target": "economy.turn_start_credit",
+            "amount": 1,
+            "repeatable": true
+          }
+        ],
+        "functionSignals": [
+          "economy.turn_start_credit"
+        ],
         "tacticSignals": [
           "economy.card"
         ],
         "actionTacticSignals": [
-          "economy.card"
+          "economy.card",
+          "effect:start_of_turn_economy",
+          "effect_scope:corp",
+          "effect_timing:start_of_turn"
         ],
         "riskTags": [
           "hidden_until_score_or_access"
