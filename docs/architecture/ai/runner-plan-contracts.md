@@ -5694,6 +5694,18 @@ Runwindow-Owner die tatsächlichen aktuellen Engine-Stärkewerte.
 
 ## Gebundene Wartungsreparatur und reaktive Verhinderung
 
+Der sichtbare ICE-Pfad liest exklusive gedruckte Modi aus derselben
+Faktenquelle wie Defense. Seine konservative Auswahl erhält die ursprüngliche
+Subroutinenidentität für den tatsächlichen Breakerpreis. Ein vollständiger
+Break verhindert damit sämtliche Alternativen. Eine kostenlose,
+quellenerhaltende Traceantwort beseitigt bei der Kreditverlust-/Tracefamilie
+nicht den gegnerischen Grundmodus: Der Pfad berücksichtigt dessen begrenzten
+allgemeinen Kreditverlust als eigene exklusive Alternative. Er addiert ihn
+nicht zum Traceverlust und bezahlt keine Tracequelle dieses Grundmodus.
+Der native Gegenfall `runner-mode-floor.native.test.ts` prüft einen verdeckten
+Trace ohne verfügbares Korp-Gebot. Die bestehende bedingte Risikomarkierung
+bleibt erhalten; sie ist keine Vorhersage der tatsächlich gewählten Corp-Option.
+
 Der bestehende Coverage-Owner darf eine echte normale Breakerreparatur oder
 die vollständige gedruckt bezahlte Mehrzielreparatur als Vorbereitung eines
 konkreten aktuell finanzierten bekannten Runpfads binden. Seine Projektion

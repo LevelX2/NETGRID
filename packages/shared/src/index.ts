@@ -1203,6 +1203,7 @@ export type ChoiceOption = {
     runnerCanPay?: boolean;
     fixedTagsOnAutomaticSuccess?: number;
     runnerHasTraceStartFailureResponse?: boolean;
+    outcomeQuote?: import("./printed-subroutine-mode-quote").VisiblePrintedSubroutineModeOutcomeQuote;
   };
   corpArchivesRootRezQuote?: {
     targetCardId: CardInstanceId;
@@ -8130,3 +8131,4 @@ export {
   type MaintenanceEntryBreaker,
 } from "./maintenance-entry-facts";
 export type { CorpPostPassIceMoveQuote } from "./post-pass-ice-move-quote";
+export type { VisiblePrintedSubroutineModeOutcomeQuote } from "./printed-subroutine-mode-quote";

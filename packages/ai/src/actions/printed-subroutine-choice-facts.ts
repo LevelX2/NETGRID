@@ -7,7 +7,9 @@ import {
   type SubroutineDefinition,
 } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
+import { traceCorpBaseStrength } from "@netgrid/engine";
 import { sanitizeVisibleEffectiveSubroutine } from "./visible-effective-ice-run-quote";
+import { sanitizePrintedModeOutcomeQuote } from "./printed-subroutine-mode-outcome-facts";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -29,6 +31,7 @@ const allowed = new Set([
   "runnerCanPay",
   "fixedTagsOnAutomaticSuccess",
   "runnerHasTraceStartFailureResponse",
+  "outcomeQuote",
 ]);
 const natural = (value: unknown): value is number =>
   typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
@@ -39,6 +42,10 @@ export function sanitizeSubroutineModeQuote(value: unknown): Quote | undefined {
     return undefined;
   const q = value as Record<string, unknown>;
   const effect = sanitizeVisibleEffectiveSubroutine(q.subroutine, 1);
+  const outcomeQuote =
+    q.outcomeQuote === undefined
+      ? undefined
+      : sanitizePrintedModeOutcomeQuote(q.outcomeQuote);
   if (
     Object.keys(q).some((key) => !allowed.has(key)) ||
     q.schemaVersion !== 1 ||
@@ -70,7 +77,31 @@ export function sanitizeSubroutineModeQuote(value: unknown): Quote | undefined {
       (!natural(q.fixedTagsOnAutomaticSuccess) ||
         q.fixedTagsOnAutomaticSuccess === 0)) ||
     (q.runnerHasTraceStartFailureResponse !== undefined &&
-      typeof q.runnerHasTraceStartFailureResponse !== "boolean")
+      typeof q.runnerHasTraceStartFailureResponse !== "boolean") ||
+    (q.outcomeQuote !== undefined && outcomeQuote === undefined)
+  )
+    return undefined;
+  if (
+    outcomeQuote?.trace &&
+    (effect.type !== "initiate_trace" ||
+      outcomeQuote.trace.corpBaseStrength !==
+        traceCorpBaseStrength({
+          traceLimit: effect.traceLimit!,
+          traceRulesProfile: outcomeQuote.trace.profile,
+        }) ||
+      (outcomeQuote.trace.guaranteedSuccessBid !== undefined &&
+        q.runnerHasTraceStartFailureResponse !== false))
+  )
+    return undefined;
+  if (
+    outcomeQuote?.trace &&
+    (outcomeQuote.trace.automaticSuccess !==
+      (q.fixedTagsOnAutomaticSuccess !== undefined) ||
+      (outcomeQuote.trace.automaticSuccess &&
+        effect.traceSuccessEffect?.type === "add_tags_and_lose_credits" &&
+        effect.traceSuccessEffect.tagAmount +
+          outcomeQuote.trace.automaticAdditionalTags !==
+          q.fixedTagsOnAutomaticSuccess))
   )
     return undefined;
   return {
@@ -84,6 +115,7 @@ export function sanitizeSubroutineModeQuote(value: unknown): Quote | undefined {
     subroutineIndex: q.subroutineIndex,
     costs: q.costs.map(() => ({ kind: "enter_maintenance", amount: 1 })),
     subroutine: effect,
+    ...(outcomeQuote ? { outcomeQuote } : {}),
     ...(typeof q.runnerCanPay === "boolean"
       ? { runnerCanPay: q.runnerCanPay }
       : {}),
@@ -212,6 +244,30 @@ export function printedSubroutineChoiceFacts(
           !mode ||
           option.value !== option.id ||
           option.selectable === false ||
+          !quote.outcomeQuote ||
+          (quote.outcomeQuote.trace !== undefined &&
+            quote.outcomeQuote.trace.profile !==
+              input.playerView.traceRulesProfile) ||
+          quote.outcomeQuote.sourceMaintenance !== (quote.costs.length === 1) ||
+          (quote.subroutine.type === "initiate_trace") !==
+            !!quote.outcomeQuote.trace ||
+          JSON.stringify(
+            quote.outcomeQuote.followingIce.map((ice) => ice.instanceId),
+          ) !==
+            JSON.stringify(
+              input.playerView.servers
+                .find((server) => server.id === source!.serverId)!
+                .ice.slice(
+                  0,
+                  input.playerView.servers
+                    .find((server) => server.id === source!.serverId)!
+                    .ice.findIndex(
+                      (ice) => ice.instanceId === first!.sourceCardInstanceId,
+                    ),
+                )
+                .filter((ice) => ice.rezzed && !ice.maintenance)
+                .map((ice) => ice.instanceId),
+            ) ||
           JSON.stringify(mode.costs) !== JSON.stringify(quote.costs) ||
           effectKey(mode.subroutine) !== effectKey(quote.subroutine)
         );

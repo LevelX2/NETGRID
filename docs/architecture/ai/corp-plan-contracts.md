@@ -1700,28 +1700,50 @@ im Herkunftsfort sperrt sie ebenfalls; allgemeine Umverteilung mit Aufgabe
 anderer Schutzbedarfe bleibt offen. Regressionen: Paarung 475/R13/G2/D375 und
 Originalseed-Kontrolle G26/D446 auf `2254ba250`.
 
-### Aktuelle Grenze bei modalen ICE
+### Exklusive Subroutinenmodi
 
-SP-955 belegt bei Argus und kontrolliert auch bei Iris eine fehlende
-Verbindung zwischen vollständiger Engine-Modusquote und Defense-Bewertung.
-`corp-score-protection-assessment.ts` unterstützt den Subroutinentyp
-`choose_mode` noch nicht und liefert `unsupported_access_relevant_ice_effect`.
-`visibleCorpIceDefenseProfile` entfernt bei einer aktuellen vollständigen
-Quote bewusst die allgemeinen Text-/Hintannahmen, erkennt aber die inneren
-Modi nicht als Wirkung. So entsteht vor normaler Installation und Rez keine
-produktive Route. Das ist keine Aussage über die beste Karte in jedem Zustand
-und darf nicht durch Kartenboni oder einen erzwungenen Rez ersetzt werden.
+Defense und Runner lesen die geschlossenen Familien aus
+`visible-modal-subroutine.ts`: zwei Paystop-Modi beziehungsweise wiederholbarer
+Kreditverlust und Trace mit Tag plus unabhängigem begrenztem Kreditverlust.
+Die gemeinsame Quelle liefert Fakten; die Owner behalten ihre Bewertung.
+Eine gedruckte Subroutine behält eine Brechidentität. Modi werden weder als
+mehrere Subroutinen noch als gleichzeitig eintretende Effekte addiert.
 
-Die eigentliche Choice bleibt korrekt an `corp.defend_servers` gebunden.
-`subroutine-mode-signal.ts` verwendet für Argus jedoch eine enge Policy:
-Grundmodus, außer bei öffentlich automatischem Tagdruck ohne sichtbare
-Traceabbruchantwort. Die vorhandenen nativen Modus- und Runnerpfadtests
-beginnen mit vorbereitetem ICE; sie belegen keine vollständige native
-Installation-/Rez-Admission. Der getrennte Runner-Pfad projiziert exklusive
-Modi bereits konservativ und behält die ursprüngliche Brechidentität bei.
-Eine Erweiterung muss aktuelle Zahlung, Traceantwort, Quellenüberlastung und
-Wartung im vorhandenen Defense-Owner zusammenführen und an echten
-Installations-, Rez- und Choice-Actions einschließlich Gegenfällen prüfen.
+Die vollständige Engine-Quote bleibt vor Installation und Rez maßgeblich.
+Die qualitative Defense erkennt auch innere Moduswirkungen und direkten
+Kreditverlust. Der konservative Zugriffspfad erhält Brechen und Auflösen als
+Alternativen und führt allgemeine und zweckgebundene Credits getrennt fort.
+Ein unbezahlbarer stärkerer Paystop kann die aktuelle Passage verhindern;
+sonst reserviert das Modell nur die wiederholbare Grundgebühr. Zusätzliche
+Überlastungs- oder Tracewirkung wird nicht als sicherer dauerhafter Steuerwert
+verkauft. Unmodellierte gemischte Subroutinen bleiben unbekannt.
+
+Die aktuelle Engine-Choice quotiert den Zustand nach den Moduskosten, den
+modifizierten normalen Wartungspreis und das verbleibende öffentliche aktive
+ICE. Eine getrennte Tracequote nennt das Regelprofil und einen gegebenenfalls
+belegten minimalen Erfolgsbetrag aus normalen Credits. Verdeckte installierte
+Runner-Unterstützung liefert weder Zahlen zu ihrer Abwehr noch einen daraus
+abgeleiteten Gebotsrahmen. Zusätzliche unmodellierte Traceantworten bleiben
+ausdrücklich unbekannt. Die Quote erfindet keine zukünftige Action.
+
+`subroutine-mode-assessment.ts` vergleicht unmittelbaren Zugriffsschutz,
+verbleibende Runnercredits, belegten bedingten Tagzweck und den Verlust der
+aktiven Quelle. Wartungscredits plus Wartungsaktion bilden einen begrenzten
+Vergleich des Wiederherstellungsaufwands, keine sofortige Zahlung oder
+verpflichtende Reparatur. Unsicherer Traceerfolg wird nicht zu garantiertem
+Schutz; bei gleichem Nutzen bleibt die Quelle aktiv. Vor einem bezahlten Trace
+bleiben Score- und konkurrierende Schutzreserven gebunden.
+
+Ein für die gewählte Überlastung kalkuliertes Gebot bleibt im Defense-Executor.
+`subroutine-mode-trace-binding.ts` überträgt es an die tatsächlich entstehende
+Trace-Choice mit unverändertem Root, Executor, Run, Quelle, Subroutine,
+Regelprofil und aktuellen Options-/Versionsbindungen. Der Resolver bewertet
+kein Ersatzgebot. Native Tests unter `tests/maintenance-window/modal-ice/`
+prüfen die echte Installation aus HQ und den KI-Rez, geschichteten Schutz
+ohne Crash Space, alle drei Traceprofile, Überlastungsbonus, Zahlungen,
+verdeckte Unterstützung, Drift und Replay. Eine optimale gemischte
+Gebotsstrategie oder vollständige Simulation zukünftiger Gegnerzüge ist damit
+nicht behauptet.
 
 ### Vertikale Implementierung
 

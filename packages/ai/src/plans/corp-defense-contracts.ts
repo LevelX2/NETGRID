@@ -128,6 +128,8 @@ export type CorpGenericDefenseSignal = CorpDefenseSignalBase & {
         sourceDefinitionId: number;
         subroutineIndex: number;
         selectedOptionId: string;
+        traceBidCredits?: number;
+        traceRulesProfile?: import("@netgrid/shared").TraceRulesProfile;
       }
     | {
         kind: "archives_root_rez";

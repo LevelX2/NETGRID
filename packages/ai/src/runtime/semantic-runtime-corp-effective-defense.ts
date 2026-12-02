@@ -7,7 +7,9 @@ import type {
   AiDecisionInput,
   LegalAction,
   VisibleCard,
+  VisibleEffectiveSubroutine,
 } from "@netgrid/shared";
+import { readVisiblePrintedModeFamily } from "../run-analysis/visible-modal-subroutine";
 import type { ActionSemanticCandidate } from "../action-semantic-candidate";
 import { AI_HINTS_BY_CARD } from "../ai-hints";
 import {
@@ -308,7 +310,7 @@ export function visibleCorpIceDefenseProfile(
     sourceCard.definitionId !== undefined
       ? AI_HINTS_BY_CARD.get(sourceCard.definitionId)
       : undefined;
-  const subroutines = currentEncounterSubroutines ?? [
+  const quotedSubroutines = currentEncounterSubroutines ?? [
     ...visibleSubroutineArray(
       (sourceCard as { subroutines?: unknown }).subroutines,
     ),
@@ -316,6 +318,16 @@ export function visibleCorpIceDefenseProfile(
       (definition as { subroutines?: unknown } | undefined)?.subroutines,
     ),
   ];
+  // These flags describe available pressure, not simultaneous effects or a
+  // guaranteed stop. Exact access/payment assessment retains the printed tree.
+  const subroutines = quotedSubroutines.flatMap((subroutine) => {
+    if (subroutineType(subroutine) !== "choose_mode") return [subroutine];
+    const family = readVisiblePrintedModeFamily(
+      subroutine as VisibleEffectiveSubroutine,
+    );
+    if (!family) throw Error("corp_defense_modal_subroutine_unmodeled_family");
+    return [family.normal.subroutine, family.overload.subroutine];
+  });
   const mechanics = [
     ...visibleStringArray((sourceCard as { mechanics?: unknown }).mechanics),
     ...visibleStringArray(
@@ -486,6 +498,7 @@ function subroutineLooksLikeImmediateStop(subroutine: unknown): boolean {
 function subroutineLooksLikeTaxOrDamage(subroutine: unknown): boolean {
   const type = subroutineType(subroutine);
   return (
+    type === "runner_lose_credits" ||
     type === "do_damage" ||
     type === "random_damage" ||
     type === "initiate_trace" ||
@@ -504,6 +517,7 @@ function subroutineLooksLikeDirectEncounterCostOrDamage(
 ): boolean {
   const type = subroutineType(subroutine);
   return (
+    type === "runner_lose_credits" ||
     type === "do_damage" ||
     type === "random_damage" ||
     type === "set_run_break_subroutine_cost_modifier" ||

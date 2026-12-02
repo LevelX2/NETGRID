@@ -117,6 +117,10 @@ import {
   resolveCorpPunishTraceWindow,
 } from "../corp/punish/punish-trace-binding";
 import { resolveCorpResourceTrashWindow } from "../corp/punish/resource-trash-choice";
+import {
+  boundCorpSubroutineModeTraceChoices,
+  resolveCorpSubroutineModeTraceWindow,
+} from "../corp/defense/subroutine-mode-trace-binding";
 import { buildCorpAgendaTurnPlanningSlice } from "../corp/score/corp-agenda-turn-planning";
 import { bindSelectedCorpDeferredAdvanceWindow } from "../corp/score/score-deferred-advance-window";
 import { bindSelectedCorpScoreChoiceContinuation } from "../corp/score/score-choice-continuation";
@@ -609,6 +613,7 @@ export function choosePlanFirstLiveAction(
     if (planBoundRunnerEventInstallChoice) return undefined;
     return (
       resolveCorpPunishTraceWindow(schedulerContext, previous) ??
+      resolveCorpSubroutineModeTraceWindow(schedulerContext, previous) ??
       resolveCorpResourceTrashWindow(schedulerContext, previous) ??
       resolvePlanBoundRunnerRunProgramSearchChoice(
         schedulerContext,
@@ -4211,8 +4216,7 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "corp.archives_root_install_rez" ||
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
-    context.input.playerView.pendingChoice?.source ===
-      "corp.rez_ice_subtype"
+    context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype"
   ) {
     return undefined;
   }
@@ -4335,12 +4339,18 @@ function decisionFromScheduler(
   const pendingChoice = input.playerView.pendingChoice;
   const boundTraceChoices =
     result.lane === "engine_window"
-      ? boundCorpPunishTraceChoices(
+      ? (boundCorpSubroutineModeTraceChoices(
           input,
           action,
           result.origin,
           result.portfolio,
-        )
+        ) ??
+        boundCorpPunishTraceChoices(
+          input,
+          action,
+          result.origin,
+          result.portfolio,
+        ))
       : undefined;
   const traceBidAssessment =
     pendingChoice && !boundTraceChoices

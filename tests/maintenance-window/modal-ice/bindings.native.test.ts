@@ -57,6 +57,35 @@ const mutations: [string, (view: PlayerView) => void][] = [
       view.pendingChoice!.options[1]!.subroutineModeQuote!.costs = [];
     },
   ],
+  [
+    "missing outcome quote",
+    (view) => {
+      delete view.pendingChoice!.options[0]!.subroutineModeQuote!.outcomeQuote;
+    },
+  ],
+  [
+    "changed shutdown outcome",
+    (view) => {
+      view.pendingChoice!.options[0]!.subroutineModeQuote!.outcomeQuote!.sourceMaintenance = true;
+    },
+  ],
+  [
+    "unbound following ICE",
+    (view) => {
+      const source = view.servers
+        .flatMap((server) => server.ice)
+        .find((ice) => ice.definitionId === 659)!;
+      view.pendingChoice!.options[0]!.subroutineModeQuote!.outcomeQuote!.followingIce.push(
+        {
+          instanceId: source.instanceId,
+          definitionId: source.definitionId!,
+          strength: source.strength!,
+          subtypes: source.subtypes!,
+          effectiveRunQuote: source.effectiveRunQuote!,
+        },
+      );
+    },
+  ],
 ];
 it.each(mutations)("rejects modal AI binding drift: %s", (_, mutate) => {
   const state = openModes(encounter(659, 5).state),

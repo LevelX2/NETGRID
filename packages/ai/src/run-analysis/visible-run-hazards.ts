@@ -13,6 +13,10 @@ import {
   spendTraceEligibleCredits,
 } from "./visible-run-credit-budget";
 import { quoteInstalledFixedTagAvoidance } from "./installed-tag-avoidance-quote";
+import {
+  printedModeBreakIdentity,
+  readVisiblePrintedModeFamily,
+} from "./visible-modal-subroutine";
 import { isVisibleDirectDamageSubroutine } from "./visible-subroutine-semantics";
 import type {
   BreakAssessment,
@@ -249,13 +253,26 @@ export function visibleIceRunHazardsForQuote(params: {
       (minimumTraceOrBreakCost < Infinity
         ? minimumTraceOrBreakCost
         : undefined);
+    const modal = readVisiblePrintedModeFamily(
+      printedModeBreakIdentity(subroutine),
+    );
+    const ordinaryLoss =
+      modal?.family === "credit_loss_or_trace"
+        ? modal.normal.subroutine.amount!
+        : undefined;
     const usesBreakAvoidance =
       breakAvoidanceCandidate !== undefined &&
       minimumAvoidanceCost === breakAvoidanceCandidate &&
       (traceAvoidanceCandidate === undefined ||
-        breakAvoidanceCandidate < traceAvoidanceCandidate) &&
+        breakAvoidanceCandidate < traceAvoidanceCandidate ||
+        (ordinaryLoss !== undefined &&
+          breakAvoidanceCandidate === 0 &&
+          traceAvoidanceCandidate === 0)) &&
       (traceSuccessCancelCandidate === undefined ||
-        breakAvoidanceCandidate < traceSuccessCancelCandidate);
+        breakAvoidanceCandidate < traceSuccessCancelCandidate ||
+        (ordinaryLoss !== undefined &&
+          breakAvoidanceCandidate === 0 &&
+          traceSuccessCancelCandidate === 0));
     const usesTraceLinkAvoidance =
       traceAvoidanceCandidate !== undefined &&
       minimumAvoidanceCost === traceAvoidanceCandidate &&
@@ -268,6 +285,18 @@ export function visibleIceRunHazardsForQuote(params: {
       !usesBreakAvoidance &&
       !usesTraceLinkAvoidance;
     const unavoidable = minimumAvoidanceCost === undefined;
+    // A free, source-preserving trace response leaves the ordinary mode as
+    // the adverse alternative. Select that cash branch; do not sum both modes.
+    const ordinaryModeCreditLoss =
+      ordinaryLoss !== undefined &&
+      usesTraceLinkAvoidance &&
+      minimumAvoidanceCost === 0 &&
+      visibleCorpMaxTraceAvoidance?.cheapestAffordableSafe
+        ?.traceCreditPoolSpent === 0 &&
+      visibleCorpMaxTraceAvoidance.cheapestAffordableSafe.consumedSourceIds
+        .length === 0
+        ? Math.min(ordinaryLoss, remainingCreditBudget.traceEligibleCredits)
+        : undefined;
     const sourceDefinitionId =
       subroutine.sourceDefinitionId ?? quote.iceDefinitionId;
     const sourceTitle = subroutine.sourceTitle;
@@ -433,6 +462,9 @@ export function visibleIceRunHazardsForQuote(params: {
     };
     hazards.push({
       hazard,
+      ...(ordinaryModeCreditLoss !== undefined
+        ? { ordinaryModeCreditLoss }
+        : {}),
       ...(successEffect?.type === "add_tags_and_lose_credits" &&
       (unavoidable || selectedTagAvoidance)
         ? { conditionalCreditLoss: successEffect.creditAmount }
@@ -518,6 +550,11 @@ export function visibleIceRunHazardsForQuote(params: {
           traceSuccessCancel.sourceCardInstanceId,
         );
       }
+      if (ordinaryModeCreditLoss !== undefined)
+        spendTraceEligibleCredits(
+          remainingCreditBudget,
+          ordinaryModeCreditLoss,
+        );
     }
   });
   return hazards;
