@@ -340,7 +340,7 @@ function fieldLayer(card, layout, id, p, mode) {
     .join("")}</g>`;
   if (layout.reminder) {
     const reminder = layout.reminder;
-    out += `<g id="${id}-field-reminder" data-card-reminder="${reminder.kind}" fill="${g.rules.color}" opacity=".82" font-family="${xml(reminder.fontFamily)}" font-size="${reminder.font}" font-style="${reminder.italic ? "italic" : "normal"}">${reminder.lines.map(line => `<text x="${line.x}" y="${line.y}">${xml(line.text)}</text>`).join("")}</g>`;
+    out += `<g id="${id}-field-reminder" data-card-reminder="${reminder.kind}" fill="${g.rules.color}" opacity="${reminder.kind === "region" ? "1" : ".82"}" font-family="${xml(reminder.fontFamily)}" font-size="${reminder.font}" font-style="${reminder.italic ? "italic" : "normal"}">${reminder.lines.map(line => line.items ? line.items.map(item => `<text x="${item.x}" y="${line.y}"${item.bold ? ' font-weight="700"' : ""}>${xml(item.text)}</text>`).join("") : `<text x="${line.x}" y="${line.y}">${xml(line.text)}</text>`).join("")}</g>`;
   }
   if (card.strength !== null && card.strength !== undefined)
     out += `<g id="${id}-field-strength">${card.family === "ice" ? iceStrengthFieldSvg(card.strength, id) : badge(654, 946, "STR", card.strength, id)}</g>`;
