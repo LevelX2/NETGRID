@@ -9,8 +9,12 @@ den spielbaren Stand führt der
 ## Zweck
 
 Titel und Kosten stehen oben, Typ, Regeltext und Zusatzwerte in ihren eigenen
-Bereichen. ICE verwenden einen geteilten Hochkantaufbau; andere Typen zeigen
-die Illustration oberhalb des Regeltexts. Die getrennten SVG-Gruppen und die
+Bereichen. Walls und Code Gates verwenden einen geteilten Hochkantaufbau;
+Sentrys und andere Typen zeigen die Illustration oberhalb des Regeltexts.
+Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
+zentrierten Beträgen für Zahlungen, Gewinne und andere Creditbeträge.
+Alle ICE verwenden dasselbe um 90° gedrehte Stärkefeld links unten.
+Die getrennten SVG-Gruppen und die
 lesbare Mindestschrift bleiben auch bei längeren Texten erhalten.
 
 Rahmen und Illustrationen sind eigene Gestaltungen. Die gemalte Bildsprache

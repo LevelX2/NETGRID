@@ -5,6 +5,8 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { chromium } from "@playwright/test";
 import { ruleTextGroups } from "../../../scripts/lib/card-rule-symbols.mjs";
+import { normalCardImplementations } from "../src/normal-card-implementations.ts";
+import { readPrintedCardSpecBinding } from "../src/reference-cards.ts";
 
 const repository = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -55,7 +57,7 @@ const output = path.resolve(
 );
 const measureOnly = process.argv.includes("--measure-only");
 const normalCardImages = process.argv.includes("--normal-card-images");
-const { FAMILIES, WIDTH, HEIGHT, geometry, cardSvg } = await import(
+const { FAMILIES, WIDTH, HEIGHT, geometry, cardSvg, illustrationBox } = await import(
   pathToFileURL(framesFile).href
 );
 if (WIDTH !== 756 || HEIGHT !== 1056 || FAMILIES.length !== 10)
@@ -77,6 +79,14 @@ const revisions = snapshot.setProject?.artifacts.filter(
 );
 if (!revisions?.length)
   throw Error("The current canonical card draft is required.");
+const printedSources = normalCardImages
+  ? new Map(
+      normalCardImplementations(
+        snapshot.sourceRepository,
+        revisions,
+      ).records.map((record) => [record.cardId, record]),
+    )
+  : null;
 const familyFor = (card) =>
   card.cardType === "asset"
     ? "node"
@@ -87,6 +97,18 @@ const familyFor = (card) =>
         ? "icebreaker"
         : card.cardType;
 const labels = {
+  fr: {
+    agenda: "Agenda",
+    ice: "Glace",
+    node: "Node",
+    upgrade: "Extension",
+    operation: "Opération",
+    program: "Programme",
+    icebreaker: "Programme – Brise-glace",
+    hardware: "Matériel",
+    resource: "Ressource",
+    prep: "Préparation",
+  },
   de: {
     agenda: "Agenda",
     ice: "ICE",
@@ -118,6 +140,7 @@ const subtypeLabels = {
   sentry: "Sentry",
   wall: "Wall",
   killer: "Killer",
+  bloodhound: "Bloodhound",
   worm: "Worm",
   fracter: "Fracter",
   decoder: "Decoder",
@@ -131,25 +154,64 @@ const subtypeLabel = (value) => {
 };
 const cards = [];
 for (const revision of revisions) {
-  const content = revision.content,
-    header = content.characteristics,
+  const registration = printedSources?.get(revision.artifactId);
+  let content = revision.content;
+  if (normalCardImages) {
+    if (!registration?.matchesStudioReference)
+      throw Error(
+        `Missing registered printed card binding: ${revision.artifactId}`,
+      );
+    const spec = await readFile(
+      path.join(snapshot.sourceRepository, registration.specPath),
+      "utf8",
+    );
+    if (sha(spec) !== registration.specSHA256)
+      throw Error(
+        `Printed card source changed during rendering: ${revision.artifactId}`,
+      );
+    const printed = readPrintedCardSpecBinding(
+      spec,
+      registration.specPath,
+      "maintenance-window",
+    );
+    // Studio revisions identify the own illustration's origin. Normal faces
+    // print the current CardSpec, including later editorial corrections.
+    content = {
+      ...content,
+      side: printed.side,
+      cardType: printed.cardType,
+      characteristics: printed.characteristics,
+      texts: printed.texts,
+    };
+  }
+  const header = content.characteristics,
     family = familyFor(content);
   if (!FAMILIES.includes(family))
     throw Error(`No original type frame for ${content.slotId}: ${family}`);
-  for (const locale of ["de", "en"]) {
+  const iceKinds = header.subtypes.filter((type) =>
+    ["wall", "code_gate", "sentry"].includes(type),
+  );
+  if (family === "ice" && iceKinds.length !== 1)
+    throw Error(`Missing or ambiguous ICE frame subtype: ${content.slotId}`);
+  for (const locale of ["de", "en", ...(content.texts.fr ? ["fr"] : [])]) {
     const text = content.texts[locale];
     if (!text || text.subtitle !== null)
       throw Error(
         `Missing locale or unsupported explicit subtitle for ${content.slotId}/${locale}`,
       );
-    let typeLabel = labels[locale][family];
+    let typeLabel =
+      family === "ice"
+        ? locale === "fr"
+          ? "Glace"
+          : "Ice"
+        : labels[locale][family];
     const extraSubtypes = header.subtypes.filter(
       (subtype) =>
         !(family === "icebreaker" && subtype === "icebreaker") &&
         !(family === "node" && subtype === "node"),
     );
     if (extraSubtypes.length)
-      typeLabel += ` – ${extraSubtypes.map(subtypeLabel).join(" / ")}`;
+      typeLabel += `${family === "ice" ? "-" : " – "}${extraSubtypes.map(subtypeLabel).join(" / ")}`;
     if (["program", "icebreaker"].includes(family))
       typeLabel += ` – ${header.memoryCost} MU`;
     if (header.unique)
@@ -171,9 +233,14 @@ for (const revision of revisions) {
       artifactRevisionId: revision.id,
       artifactHash: revision.hash,
       locale,
+      unique: header.unique,
+      ...(normalCardImages
+        ? { printedSpecSHA256: registration.specSHA256 }
+        : {}),
       title: text.title,
       subtitle: text.subtitle,
       family,
+      ...(family === "ice" ? { iceKind: iceKinds[0] } : {}),
       side: content.side,
       cost,
       costLabel:
@@ -197,11 +264,9 @@ for (const revision of revisions) {
       rulesText: text.rulesText,
       ruleGroups: text.rulesText
         .split(/\n\s*\n/)
-        .map((p) =>
-          ruleTextGroups(p.replace(/\n/g, " "), { cardTitle: text.title }),
-        ),
+        .map((p) => ruleTextGroups(p, { cardTitle: text.title })),
       draft: `${snapshot.setProject.project.setRevision}`,
-      geometry: geometry(family),
+      geometry: geometry(family, family === "ice" ? iceKinds[0] : undefined),
     });
   }
 }
@@ -213,6 +278,18 @@ try {
   });
   await page.setContent("<html><body></body></html>");
   const layouts = await layoutCardFaces(page, cards);
+  // Use the ordinary picture window whenever the complete rules fit. Longer
+  // upgrade rules receive only the additional height established by measurement.
+  for (const card of cards.filter((card) => card.family === "upgrade")) {
+    for (const rulesInset of [60, 120, 180, 240, 280]) {
+      if (!layouts[card.id].belowProfileMinimum) break;
+      card.geometry = geometry(card.family, undefined, { rulesInset });
+      Object.assign(layouts, await layoutCardFaces(page, [card]));
+    }
+    if (layouts[card.id].belowProfileMinimum)
+      throw Error(`Upgrade rules exceed the measured frame: ${card.id}`);
+  }
+
   const records = [];
   for (const card of cards) {
     const candidates = originals.assets.filter(
@@ -230,11 +307,14 @@ try {
       candidates.at(-1);
     if (!original)
       throw Error(`No explicitly card-bound own illustration: ${card.cardId}`);
-    const variant = variants.assets.find(
-      (asset) =>
-        asset.cardId === card.cardId &&
-        asset.artifactHash === card.artifactHash,
-    );
+    const variant =
+      card.family === "ice" && card.iceKind === "sentry"
+        ? undefined
+        : variants.assets.find(
+            (asset) =>
+              asset.cardId === card.cardId &&
+              asset.artifactHash === card.artifactHash,
+          );
     const imageFile = variant
       ? path.join(artDirectory, "type-variants", variant.file)
       : path.join(artDirectory, original.file);
@@ -243,7 +323,8 @@ try {
       imageHeight = bytes.readUInt32BE(20);
     if (sha(bytes) !== (variant?.sha256 ?? original.sha256))
       throw Error(`Illustration checksum differs: ${card.cardId}`);
-    const box = card.geometry.art;
+    const artPlacement = (variant ?? original).framePlacement ?? null;
+    const box = illustrationBox(card.geometry.art, artPlacement);
     const retainedWidth = Math.min(
       1,
       box.w / box.h / (imageWidth / imageHeight),
@@ -260,11 +341,12 @@ try {
         illustration: "generated",
         artDataUrl: `data:image/png;base64,${bytes.toString("base64")}`,
         artFit: "xMidYMid slice",
+        artPlacement,
       });
       svg = svg.replace(
         `MAINTENANCE WINDOW / PLAYTEST ${card.draft} / ${card.id}`,
         normalCardImages
-          ? `${card.locale === "de" ? "WARTUNGSFENSTER" : "MAINTENANCE WINDOW"} / ${card.cardId.slice("card:".length).toUpperCase()}`
+          ? `${{ de: "WARTUNGSFENSTER", en: "MAINTENANCE WINDOW", fr: "FENÊTRE DE MAINTENANCE" }[card.locale]} / ${card.cardId.slice("card:".length).toUpperCase()}`
           : `${card.locale === "de" ? "WARTUNGSFENSTER / ENTWURF" : "MAINTENANCE WINDOW / DRAFT"} ${card.draft} / ${card.id.toUpperCase()}`,
       );
       if (card.locale === "de")
@@ -287,9 +369,13 @@ try {
       cardId: card.cardId,
       artifactRevisionId: card.artifactRevisionId,
       artifactHash: card.artifactHash,
+      ...(normalCardImages
+        ? { printedSpecSHA256: card.printedSpecSHA256 }
+        : {}),
       locale: card.locale,
       title: card.title,
       frameFamily: card.family,
+      ...(card.family === "ice" ? { frameSubtype: card.iceKind } : {}),
       file: filename,
       sha256: imageSHA256,
       width: WIDTH,
@@ -303,12 +389,13 @@ try {
         sourceArtifactHash: original.artifactHash,
         width: imageWidth,
         height: imageHeight,
-        fit: "xMidYMid slice",
+        fit: artPlacement?.fit ?? "xMidYMid slice",
+        ...(artPlacement ? { framePlacement: artPlacement } : {}),
         retainedWidth,
         retainedHeight,
         cropReview: variant
           ? "portrait_variant_prepared"
-          : card.family === "ice"
+          : card.family === "ice" && card.iceKind !== "sentry"
             ? "needs_visual_review"
             : "landscape_window_near_full_frame",
       },
@@ -336,14 +423,44 @@ try {
               ),
             ),
           },
+          {
+            source: "card-face-layout.mjs",
+            sha256: sha(
+              await readFile(
+                path.join(repository, "scripts/lib/card-face-layout.mjs"),
+              ),
+            ),
+          },
+          ...(await Promise.all(
+            [
+              "card-frame-format.mjs",
+              "ice-strength-field.mjs",
+              "sentry-card-renderer.mjs",
+            ].map(async (source) => ({
+              source,
+              sha256: sha(
+                await readFile(path.join(repository, "scripts/lib", source)),
+              ),
+            })),
+          )),
         ]),
       ),
-      sourceDependencies: ["scripts/lib/card-rule-symbols.mjs"],
+      sourceDependencies: [
+        "scripts/lib/card-rule-symbols.mjs",
+        "scripts/lib/card-face-layout.mjs",
+        "scripts/lib/card-frame-format.mjs",
+        "scripts/lib/ice-strength-field.mjs",
+        "scripts/lib/sentry-card-renderer.mjs",
+      ],
     },
     physicalSizeMm: { width: 63, height: 88 },
     templates: FAMILIES.map((family) => ({
       family,
       geometry: geometry(family),
+    })),
+    iceProfiles: ["wall", "code_gate", "sentry"].map((iceKind) => ({
+      iceKind,
+      geometry: geometry("ice", iceKind),
     })),
     records,
   };
@@ -357,7 +474,11 @@ try {
       families: Object.fromEntries(
         FAMILIES.map((family) => [
           family,
-          records.filter((record) => record.frameFamily === family).length / 2,
+          new Set(
+            records
+              .filter((record) => record.frameFamily === family)
+              .map((record) => record.cardId),
+          ).size,
         ]),
       ),
       compact: records

@@ -72,7 +72,9 @@ Kartenpool-Schalter enthält Wartungsfenster neben Classic und Proteus; dieselbe
 Auswahl gilt für Katalog, Deckbau, Matchstart und Beitritt. Der
 Bildbestand enthält für alle 65 Karten eine vollständige
 deutsche und englische Fassung mit typgerechtem Rahmen, Illustration und
-Text. Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
+Text. Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
+zentrierten Beträgen, auch Programme und Icebreaker für Kosten und Gewinne.
+Karten- und Tooltip-Sprache sind unabhängig von der Oberflächensprache
 zwischen Deutsch, Englisch und Französisch wählbar. Fehlende Bildfassungen
 oder Regeltextübersetzungen verwenden Englisch. Browser und Spieloberfläche
 skalieren das fertige Bild. Das
@@ -80,10 +82,25 @@ gemeinsame Trash-Symbol ist überarbeitet. Die 130 vollständigen Kartenbilder
 verwenden die bestehenden Aktions-, Credit- und Selbsttrash-Symbole, gemusterte
 braun-goldene Operationsrahmen um ein helles Textfenster und Textumfluss um
 Punkte-, Stärke- und Trashanzeigen.
+Alle zehn ICE-Karten verwenden nun den freigegebenen Typaufbau in Deutsch und
+Englisch: Wall und Code Gate mit weich eingeblendeten Technikbereichen links,
+Sentrys mit breitem Bild oben und vollständigem Regeltext darunter. Schwarze
+Credit-Symbole mit weißen Beträgen, die helle Rezkostenzahl im grünen Kopfbereich
+und die einheitliche Stärkeanzeige mit 64 Pixel Außenradius und 64 Pixel
+Zifferngröße werden von gemeinsamen Rahmenquellen gezeichnet.
+Mungo trägt Sentry–Killer, Argus Sentry–Bloodhound; beide Untertypen stehen
+auch auf den deutschen und englischen Kartenbildern. Dogcatcher kann Argus'
+Subroutine über den bestehenden generischen Untertypenabgleich brechen.
 Der
 [Laufzeitvertrag](../architecture/card-rules/maintenance-window-pilot-contract.md)
-führt Quellen und fokussierte Prüfungen; die Weiterentwicklung des ungefähr
-60 Karten großen Sets und echte Balancepartien bleiben eigene Arbeit.
+führt Quellen und fokussierte Prüfungen. Die Standarddecks „Mobile Werkstatt“
+und „Nachtschicht im Netz“ (Runner) sowie „Relaisbetrieb“ und
+„Wiederaufbauzentrale“ (Corp) enthalten je 45 Karten, davon 39 bis 42 aus
+Wartungsfenster. Die beiden Decks jeder Seite decken zusammen alle 30
+Setkarten dieser Seite ab; beide Corpdecks haben 20 Agendapunkte. Deutsche
+und englische Anleitungen sind angebunden. Für den Spielstart genügen
+Originalset und Wartungsfenster. Die Weiterentwicklung des Sets und
+Balancepartien der neuen Deckfassungen bleiben eigene Arbeit.
 
 „Salazar Toll Road“ 1.3.0 ersetzt beide Minotaur durch je einen Keeper und
 einen Mazer. Die Code Gates liefern feste Run-Ende-Subroutinen ohne

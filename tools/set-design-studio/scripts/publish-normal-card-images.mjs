@@ -69,14 +69,18 @@ const catalog = createRuntimeCardsById();
 const cards = [],
   images = [];
 for (const registration of registrations) {
-  if (!registration.matchesPrintedDraft || !registration.matchesStudioReference)
+  if (!registration.matchesStudioReference)
     throw Error(
-      `Printed normal card and current draft differ: ${registration.cardId}`,
+      `Printed normal card lacks its studio origin binding: ${registration.cardId}`,
     );
   const spec = await fs.readFile(
     path.join(repository, registration.specPath),
     "utf8",
   );
+  if (sha(spec) !== registration.specSHA256)
+    throw Error(
+      `Printed CardSpec changed during publishing: ${registration.cardId}`,
+    );
   const printed = readPrintedCardSpecBinding(
     spec,
     registration.specPath,
@@ -92,10 +96,14 @@ for (const registration of registrations) {
   const card = {
     cardId: registration.cardDefinitionId,
     printingId,
-    title: { de: printed.texts.de.title, en: printed.texts.en.title },
+    title: {
+      de: printed.texts.de.title,
+      en: printed.texts.en.title,
+      ...(printed.texts.fr ? { fr: printed.texts.fr.title } : {}),
+    },
     artifactHash: registration.artifactHash,
   };
-  for (const locale of ["en", "de"]) {
+  for (const locale of ["en", "de", ...(printed.texts.fr ? ["fr"] : [])]) {
     const record = faces.records.find(
       (record) =>
         record.cardId === registration.cardId && record.locale === locale,
@@ -103,10 +111,11 @@ for (const registration of registrations) {
     if (
       !record ||
       record.artifactHash !== registration.artifactHash ||
-      record.artifactRevisionId !== registration.artifactRevisionId
+      record.artifactRevisionId !== registration.artifactRevisionId ||
+      record.printedSpecSHA256 !== registration.specSHA256
     )
       throw Error(
-        `Current ${locale} card face missing: ${registration.cardId}`,
+        `Current ${locale} printed CardSpec face missing: ${registration.cardId}`,
       );
     if (!/^[a-z0-9-]+\.png$/.test(record.file))
       throw Error("Invalid rendered card filename.");

@@ -2,13 +2,22 @@
 export async function layoutCardFaces(page, cards) {
   return page.evaluate((cards) => {
     const ctx = document.createElement("canvas").getContext("2d");
-    const width = (text, font, size, bold = false) => {
-      ctx.font = `${bold ? "bold " : ""}${size}px ${font}`;
+    const width = (text, font, size, bold = false, italic = false) => {
+      ctx.font = `${italic ? "italic " : ""}${bold ? "bold " : ""}${size}px ${font}`;
       return ctx.measureText(text).width;
     };
     return Object.fromEntries(
       cards.map((card) => {
         const g = card.geometry;
+        const paragraphs = card.rulesText.split(/\n\s*\n/u);
+        const lastParagraph = paragraphs.at(-1);
+        const printedReminder =
+          lastParagraph?.startsWith("(") && lastParagraph.endsWith(")")
+            ? lastParagraph
+            : null;
+        const ruleGroups = printedReminder
+          ? card.ruleGroups.slice(0, -1)
+          : card.ruleGroups;
         let titleFont = g.title.max;
         while (
           width(card.title, 'Impact, "Arial Black", sans-serif', titleFont) >
@@ -22,79 +31,84 @@ export async function layoutCardFaces(page, cards) {
         )
           throw Error(`Title does not fit: ${card.id}`);
         let typeFont = g.type.max;
-        while (
-          width(
-            card.typeLabel,
-            card.family === "ice" ? "Georgia" : "Arial",
-            typeFont,
-            true,
-          ) > g.type.width &&
-          typeFont > 18
-        )
+        const typeWidth = (font) =>
+          width(card.typeLabel, g.type.fontFamily, font, true) +
+          (Array.from(card.typeLabel).length - 1) * g.type.letterSpacing;
+        while (typeWidth(typeFont) > g.type.width && typeFont > 18)
           typeFont -= 0.5;
-        if (
-          width(
-            card.typeLabel,
-            card.family === "ice" ? "Georgia" : "Arial",
-            typeFont,
-            true,
-          ) > g.type.width
-        )
+        if (typeWidth(typeFont) > g.type.width)
           throw Error(`Type does not fit: ${card.id}`);
-        const wrap = (font) => {
-          const lines = [];
-          let y = g.rules.y,
-            wordOverflow = false;
-          const lineWidth = () => {
-            let right = g.rules.x + g.rules.width;
-            const top = y - font * 0.84,
-              bottom = y + font * 0.24;
-            for (const cut of g.rules.exclusions) {
-              if (
-                cut.shape === "rectangle" &&
-                bottom >= cut.top &&
-                top <= cut.bottom
-              )
-                right = Math.min(right, cut.left);
-              if (cut.shape === "circle") {
-                const radius = cut.radius + cut.padding,
-                  dy =
-                    cut.cy < top
-                      ? top - cut.cy
-                      : cut.cy > bottom
-                        ? cut.cy - bottom
-                        : 0;
-                if (dy < radius)
-                  right = Math.min(
-                    right,
-                    cut.cx - Math.sqrt(radius * radius - dy * dy),
-                  );
+        const availableBounds = (y, font) => {
+          let left = g.rules.x,
+            right = g.rules.x + g.rules.width;
+          const top = y - font * 0.84,
+            bottom = y + font * 0.24;
+          for (const cut of g.rules.exclusions) {
+            if (
+              cut.shape === "rectangle" &&
+              bottom >= cut.top &&
+              top <= cut.bottom
+            ) {
+              if (cut.edge === "left") left = Math.max(left, cut.right);
+              else right = Math.min(right, cut.left);
+            }
+            if (cut.shape === "circle") {
+              const radius = cut.radius + cut.padding,
+                dy =
+                  cut.cy < top
+                    ? top - cut.cy
+                    : cut.cy > bottom
+                      ? cut.cy - bottom
+                      : 0;
+              if (dy < radius) {
+                const reach = Math.sqrt(radius * radius - dy * dy);
+                if (cut.edge === "left") left = Math.max(left, cut.cx + reach);
+                else right = Math.min(right, cut.cx - reach);
               }
             }
-            return right - g.rules.x;
+          }
+          return { left, right };
+        };
+        const availableWidth = (y, font) => {
+          const { left, right } = availableBounds(y, font);
+          return right - left;
+        };
+        const wrap = (font) => {
+          const lines = [];
+          const ascent = (size) => {
+            ctx.font = `${size}px ${g.rules.fontFamily}`;
+            return ctx.measureText("Ag").fontBoundingBoxAscent;
           };
+          // Keep the text's top edge close to its type heading at every size.
+          let y = g.rules.y - ascent(g.rules.max) + ascent(font),
+            wordOverflow = false;
+          let hanging = 0,
+            lineIndent = 0;
+          const lineWidth = () => availableWidth(y, font) - lineIndent;
           const size = font * 0.92;
           const itemWidth = (item) =>
             item.kind === "text"
-              ? width(item.text, "Arial", font)
+              ? width(item.text, g.rules.fontFamily, font, item.bold)
               : item.symbol === "action"
                 ? ((item.amount * 78) / 64) * size
-                : item.symbol === "trash"
+                : ["trash", "subroutine", "gridmark"].includes(item.symbol)
                   ? size
-                  : (item.amount > 1
-                      ? String(item.amount).length * 0.78 * 0.58 +
-                        0.42 +
-                        0.92 +
-                        0.08
-                      : 1.02) * size;
+                  : (() => {
+                      throw Error(
+                        `Unknown printed rule symbol: ${item.symbol}`,
+                      );
+                    })();
           const groupWidth = (group) =>
               group.items.reduce((n, item) => n + itemWidth(item), 0),
-            space = width(" ", "Arial", font);
-          for (let p = 0; p < card.ruleGroups.length; p++) {
+            space = width(" ", g.rules.fontFamily, font);
+          for (let p = 0; p < ruleGroups.length; p++) {
+            hanging = 0;
+            lineIndent = 0;
             let line = [],
               used = 0;
             const finish = () => {
-              let x = g.rules.x;
+              const left = availableBounds(y, font).left + lineIndent;
+              let x = left;
               const items = [];
               for (const [index, group] of line.entries()) {
                 if (index) x += space;
@@ -107,15 +121,30 @@ export async function layoutCardFaces(page, cards) {
               lines.push({
                 text: line.map((group) => group.raw).join(" "),
                 y,
+                left,
                 items,
                 width: used,
                 availableWidth: lineWidth(),
               });
-              y += font * 1.23;
+              y += font * g.rules.lineHeight;
+              lineIndent = hanging;
               line = [];
               used = 0;
             };
-            for (const group of card.ruleGroups[p]) {
+            for (const group of ruleGroups[p]) {
+              const marker = group.items.find(
+                (item) => item.symbol === "subroutine",
+              );
+              if (
+                line.length &&
+                (group.leadingWhitespace.includes("\n") ||
+                  group.items.some((item) => item.symbol === "subroutine"))
+              )
+                finish();
+              if (marker) {
+                lineIndent = 0;
+                hanging = itemWidth(marker) + space;
+              }
               const advance = groupWidth(group);
               if (line.length && used + space + advance > lineWidth()) finish();
               if (advance > lineWidth()) wordOverflow = true;
@@ -123,7 +152,15 @@ export async function layoutCardFaces(page, cards) {
               line.push(group);
             }
             if (line.length) finish();
-            if (p < card.ruleGroups.length - 1) y += font * 0.46;
+            if (p < ruleGroups.length - 1) {
+              const startsSubroutine = (groups) =>
+                groups[0]?.items[0]?.symbol === "subroutine";
+              if (
+                !startsSubroutine(ruleGroups[p]) ||
+                !startsSubroutine(ruleGroups[p + 1])
+              )
+                y += font * g.rules.paragraphGap;
+            }
           }
           return {
             lines,
@@ -131,28 +168,134 @@ export async function layoutCardFaces(page, cards) {
             wordOverflow,
           };
         };
+        const fitPrintedReminder = (mainFont, mainBottom) => {
+          if (!printedReminder) return null;
+          const font = Math.min(26, mainFont * 0.76);
+          const lineHeight = font * 1.23;
+          for (let count = 1; count <= 5; count++) {
+            const firstY =
+              g.rules.bottom - font * 0.24 - (count - 1) * lineHeight;
+            if (firstY - font * 0.84 < mainBottom + 18) continue;
+            const words = printedReminder.split(/\s+/u),
+              lines = [];
+            for (let index = 0; index < count && words.length; index++) {
+              const y = firstY + index * lineHeight;
+              const { left, right } = availableBounds(y, font);
+              let text = "";
+              while (words.length) {
+                const next = text ? `${text} ${words[0]}` : words[0];
+                if (
+                  width(next, g.rules.fontFamily, font, false, true) >
+                  right - left
+                )
+                  break;
+                text = next;
+                words.shift();
+              }
+              if (!text) break;
+              lines.push({
+                text,
+                x: left,
+                y,
+                width: width(text, g.rules.fontFamily, font, false, true),
+                availableWidth: right - left,
+              });
+            }
+            if (!words.length)
+              return {
+                kind: "printed",
+                font,
+                fontFamily: g.rules.fontFamily,
+                italic: true,
+                lines,
+                bottom: lines.at(-1).y + font * 0.24,
+              };
+          }
+          return null;
+        };
         let ruleFont = g.rules.max,
-          measured = wrap(ruleFont);
+          measured = wrap(ruleFont),
+          printed = fitPrintedReminder(ruleFont, measured.bottom);
         // An explicit compact STUDY setting retains all canonical text. It never
         // claims original-size readability; below-profile sizes are reported.
         while (
-          (measured.bottom > g.rules.bottom || measured.wordOverflow) &&
+          (measured.bottom > g.rules.bottom ||
+            measured.wordOverflow ||
+            (printedReminder && !printed)) &&
           ruleFont > 12
         ) {
           ruleFont -= 0.5;
           measured = wrap(ruleFont);
+          printed = fitPrintedReminder(ruleFont, measured.bottom);
         }
-        if (measured.bottom > g.rules.bottom || measured.wordOverflow)
+        if (
+          measured.bottom > g.rules.bottom ||
+          measured.wordOverflow ||
+          (printedReminder && !printed)
+        )
           throw Error(
             `Complete rules do not fit even the compact study: ${card.id}`,
           );
         if (
-          measured.lines
-            .map((line) => line.text)
+          [
+            ...measured.lines.map((line) => line.text),
+            ...(printedReminder ? [printedReminder] : []),
+          ]
             .join(" ")
             .replace(/\s+/g, "") !== card.rulesText.replace(/\s+/g, "")
         )
           throw Error(`Canonical rules changed during typesetting: ${card.id}`);
+        let reminder = printed;
+        if (card.unique && !printedReminder) {
+          const texts = {
+            de: "Einzigartig: Du darfst nur ein Exemplar dieser Karte gleichzeitig installiert haben.",
+            en: "Unique: You may have only one copy of this card installed at a time.",
+            fr: "Unique : Vous ne pouvez avoir qu’un seul exemplaire de cette carte installé à la fois.",
+          };
+          if (!Object.hasOwn(texts, card.locale))
+            throw Error(`Missing unique reminder locale: ${card.id}`);
+          const font = Math.min(18, ruleFont - 4),
+            lineHeight = font * 1.25;
+          // The optional reminder uses only free space. It never changes the
+          // complete canonical rules, their font size or their line breaks.
+          for (let count = 1; font >= 16 && count <= 3; count++) {
+            const firstY =
+              g.rules.bottom - font * 0.24 - (count - 1) * lineHeight;
+            if (firstY - font * 0.84 < measured.bottom + 18) continue;
+            const words = texts[card.locale].split(" "),
+              lines = [];
+            for (let index = 0; index < count && words.length; index++) {
+              const y = firstY + index * lineHeight,
+                limit = availableWidth(y, font);
+              let text = "";
+              while (words.length) {
+                const next = text ? `${text} ${words[0]}` : words[0];
+                if (width(next, "Arial", font) > limit) break;
+                text = next;
+                words.shift();
+              }
+              if (!text) break;
+              lines.push({
+                text,
+                x: availableBounds(y, font).left,
+                y,
+                width: width(text, "Arial", font),
+                availableWidth: limit,
+              });
+            }
+            if (!words.length) {
+              reminder = {
+                kind: "unique",
+                fontFamily: "Arial,sans-serif",
+                italic: false,
+                font,
+                lines,
+                bottom: lines.at(-1).y + font * 0.24,
+              };
+              break;
+            }
+          }
+        }
         return [
           card.id,
           {
@@ -164,6 +307,7 @@ export async function layoutCardFaces(page, cards) {
             limit: g.rules.bottom,
             belowProfileMinimum: ruleFont < g.rules.min,
             printedFontPt: ((ruleFont / (756 / 63)) * 72) / 25.4,
+            reminder,
           },
         ];
       }),
