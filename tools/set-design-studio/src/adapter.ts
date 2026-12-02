@@ -420,6 +420,11 @@ export class CodexAdapter implements AgentAdapter {
             ? [
                 "Bearbeite ausschließlich den konkreten NETGRID-Basisdesignauftrag in basicDesign. Berichtssprache Deutsch. Phasenauftrag und gebundener Setbrief führen; andere ältere Full-DEEN-/Plan-/Reviewketten sind im groben Basisdesign nicht beauftragt.",
                 input.basicDesign.protocol,
+                ...(sessionId && basicOutput
+                  ? [
+                      "Setze deine vorhandene Designersitzung fort. Der hier gebundene AgentInput ist der aktuelle Auftrag; gegenüber früheren Turns geänderte Quellen und Vergleiche müssen neu gelesen und berücksichtigt werden. Frühere eigene Entwürfe sind Arbeitsmaterial und dürfen überarbeitet werden, keine bereits bestätigten Ergebnisse. Die unveränderte sonstige Vorarbeit weiterverwenden.",
+                    ]
+                  : []),
                 "Liefere exakt das vorgegebene WorkerResult-JSON. summary ist eine knappe vollständige Orientierung. Keine menschliche Freigabe behaupten. Nutze kompakte Skizzen mit Arbeitswerten statt mehrfacher fertiger Regeltexte. Keine stillen Kürzungen.",
                 ...(basicOutput
                   ? [BASIC_OUTPUT_PROMPT]

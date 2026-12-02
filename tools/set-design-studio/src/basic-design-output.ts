@@ -3,6 +3,8 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
+  statSync,
   renameSync,
   rmSync,
   writeFileSync,
@@ -19,7 +21,7 @@ import {
   BoundInputReader,
   type InputSourceBinding,
 } from "./sdk-input-source.ts";
-import { ensure, textValue } from "./validation.ts";
+import { ensure, textValue, StudioError } from "./validation.ts";
 
 export const BASIC_OUTPUT_TOOLS = [
   "save_design_cards",
@@ -138,6 +140,50 @@ export class BasicDesignOutput {
       cards: this.validate(value.cards),
     };
   }
+  /** Earlier ideas are readable working material, never current submitted cards. */
+  private previousCards(): SavedCard[] {
+    const directory = path.dirname(this.file);
+    if (!existsSync(directory)) return [];
+    const cards = new Map<string, SavedCard>();
+    const files = readdirSync(directory)
+      .filter((name) => /^[a-f0-9]{64}\.json$/.test(name))
+      .map((name) => path.join(directory, name))
+      .filter((file) => file !== this.file)
+      .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+    for (const file of files) {
+      let previous: Parts;
+      try {
+        previous = JSON.parse(readFileSync(file, "utf8")) as Parts;
+      } catch {
+        throw new StudioError(
+          "BASIC_DELIVERY_INVALID",
+          `Frühere Teilabgabe ist nicht lesbar: ${path.basename(file)}.`,
+          409,
+        );
+      }
+      ensure(
+        object(previous) && typeof previous.taskId === "string",
+        "BASIC_DELIVERY_BINDING",
+        `Frühere Teilabgabe ohne Auftragsbindung: ${path.basename(file)}.`,
+        409,
+      );
+      if (previous.taskId !== this.input.task.id) continue;
+      ensure(
+        Array.isArray(previous.cards) &&
+          path.basename(file) === `${previous.bindingHash}.json`,
+        "BASIC_DELIVERY_BINDING",
+        `Frühere Teilabgabe ist beschädigt: ${path.basename(file)}.`,
+        409,
+      );
+      for (const card of previous.cards)
+        if (
+          this.input.basicDesign!.targetIds.includes(card.targetId) &&
+          !cards.has(card.targetId)
+        )
+          cards.set(card.targetId, card);
+    }
+    return [...cards.values()];
+  }
   status(args: unknown = {}) {
     ensure(
       object(args) && Object.keys(args).every((key) => key === "targetIds"),
@@ -160,6 +206,9 @@ export class BasicDesignOutput {
     const missingTargetIds = this.input.basicDesign!.targetIds.filter(
       (id) => !parts.cards.some((card) => card.targetId === id),
     );
+    const previous = this.previousCards().filter((card) =>
+      missingTargetIds.includes(card.targetId),
+    );
     return {
       taskId: this.input.task.id,
       inputHash: this.input.task.inputHash,
@@ -172,10 +221,17 @@ export class BasicDesignOutput {
         targetId,
         workingTitle,
       })),
+      previousDrafts: previous.map(({ targetId, workingTitle }) => ({
+        targetId,
+        workingTitle,
+      })),
       missingTargetIds,
       ...(Array.isArray(requested)
         ? {
             cards: parts.cards.filter((card) =>
+              requested.includes(card.targetId),
+            ),
+            previousCards: previous.filter((card) =>
               requested.includes(card.targetId),
             ),
           }
@@ -274,6 +330,6 @@ export class BasicDesignOutput {
 
 export const BASIC_OUTPUT_PROMPT = [
   `Grunddesign wird während der Arbeit verlustfrei in Teilabgaben gespeichert: Nutze netgrid_bound_input.save_design_cards mit {cards:[...]} für höchstens ${BASIC_DESIGN_CARDS_PER_PART} Karten je Aufruf. Bei ausführlichen Skizzen einzeln speichern. Entwickle den Gesamtzusammenhang des Auftrags, aber schreibe seine Karten schrittweise; keine große Sammelantwort am Schluss. Alle Felder und Vergleichsbelege aus basicDesign.protocol bleiben erhalten. Dies speichert ausschließlich deinen Vorschlag; es ändert keine Projektdateien und erteilt keine Freigabe. Bereits gespeicherte Karten dürfen gezielt ersetzt werden.`,
-  "Beginne mit design_output_status. deliveryPlan nennt Paketgröße und Zeitfenster; nextTargetIds liefert das nächste konkrete Kartenpaket. Bearbeite und speichere dieses Paket, bevor du die nächsten Karten ausschreibst. Wiederhole bis missingTargetIds leer ist. Mit {targetIds:[...]} liest du gespeicherte Karten vollständig. Setze vorhandene Entwürfe und deine bisherige Vorarbeit fort. Nach einem unterbrochenen Turn nicht bei null anfangen oder alle Quellen erneut lesen, wenn ihr unveränderter Inhalt bereits in dieser Sitzung vorliegt.",
+  "Beginne mit design_output_status. deliveryPlan nennt Paketgröße und Zeitfenster; nextTargetIds liefert das nächste konkrete Kartenpaket. Bearbeite und speichere dieses Paket, bevor du die nächsten Karten ausschreibst. Wiederhole bis missingTargetIds leer ist. Mit {targetIds:[...]} liest du gespeicherte Karten vollständig. previousDrafts und previousCards sind deine früheren eigenen Vorschläge bei geändertem Input. Diese erst gegen die aktuellen Quellen prüfen, bei Bedarf anpassen und dann neu speichern; sie zählen noch nicht als aktuelle Teilabgabe. Setze vorhandene Entwürfe und deine bisherige Vorarbeit fort. Nach einem unterbrochenen Turn nicht bei null anfangen oder alle Quellen erneut lesen, wenn ihr unveränderter Inhalt bereits in dieser Sitzung vorliegt.",
   "Liefere nach Speicherung ALLER gebundenen Karten ein kurzes WorkerResult-JSON. proposal.body enthält ausschließlich das JSON {kind:'basic_design_delivery',partsHash,summary} mit dem zuletzt gemeldeten partsHash; bei Integration zusätzlich next:'iterate'|'ready_for_human' und directives. Die vollständigen Karten werden unverändert aus deinen gespeicherten Teilabgaben übernommen und regulär geprüft. Wiederhole die Karten nicht in der Schlussantwort. Keine Teilabgabe als vollständigen Entwurf behaupten.",
 ].join("\n\n");
