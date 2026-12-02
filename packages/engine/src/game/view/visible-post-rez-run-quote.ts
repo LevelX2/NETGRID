@@ -32,6 +32,8 @@ import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-disc
 import { cloneGameStateForAction } from "../apply-action-state";
 import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
+import { agendaPoints } from "../win-conditions";
+import { spendCorpAgendaPoints } from "../state/corp-agenda-point-cost";
 
 const gainOnRezFields = {
   kind: true,
@@ -684,7 +686,12 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
   const cost = projectInstalledCorpIceRezCost(projected, fort.cardId);
   if (!cost?.complete)
     return incomplete("rez_cost_projection_unavailable", fort.cardId);
-  if (cost.mandatoryAdditionalCosts.agendaPoints !== 0)
+  const requiredAgendaPoints = cost.mandatoryAdditionalCosts.agendaPoints;
+  if (
+    !Number.isSafeInteger(requiredAgendaPoints) ||
+    requiredAgendaPoints < 0 ||
+    requiredAgendaPoints > agendaPoints(projected, "corp")
+  )
     return incomplete("mandatory_rez_cost_projection_required", fort.cardId);
   const choices: Array<{
     credits: number;
@@ -744,10 +751,15 @@ export function visibleCorpIcePostInstallSourceRezBranchesQuote(
       projected.corp.credits + requiredAdditionalCredits;
     // This is an explicit branch precondition, not a simulated credit action
     // or a claim of current affordability. The projected state stays legal.
-    const funded: GameState = {
-      ...projected,
-      corp: { ...projected.corp, credits: creditsBeforeSourceRez },
-    };
+    const funded =
+      requiredAgendaPoints > 0
+        ? cloneGameStateForAction(projected)
+        : { ...projected };
+    funded.corp = { ...funded.corp, credits: creditsBeforeSourceRez };
+    // Unlike the explicit credit precondition, points must already exist.
+    // Pay the canonical cost on this branch before rez effects and run facts.
+    if (requiredAgendaPoints > 0)
+      spendCorpAgendaPoints(funded, requiredAgendaPoints);
     const sourceProjection = projectCorpIcePostRezRunState(
       funded,
       fort.cardId,

@@ -21,6 +21,8 @@ import {
   moveRunnerCardToGrip,
   ONR_V1_1_2K_RUNNER_DECK,
   putCorpIceOnServer,
+  removeEverywhere,
+  scoreCorpAgendaForTest,
   toRunnerTurnFromCorpMain,
 } from "../../test-fixtures/mechanic-smoke-fixtures";
 import * as registry from "../../card-implementations/registry";
@@ -30,11 +32,13 @@ import {
   visibleCorpIcePostInstallSourceRezBranchesQuote,
 } from "./visible-post-rez-run-quote";
 import { certifyPostInstallRezComposition } from "./post-install-rez-composition";
+import { agendaPoints } from "../win-conditions";
+import * as agendaPointPayment from "../state/corp-agenda-point-cost";
 
 afterEach(() => vi.restoreAllMocks());
 
-function fixture(credits: number) {
-  const required = [94, 75, 83, 456, 79, 622, 491, 90, 11, 72, 15];
+function fixture(credits: number, glacierCopies = 1) {
+  const required = [94, 75, 83, 456, 79, 622, 491, 90, 11, 72, 15, 401];
   const runnerRequired = [50, 54, 248, 351];
   let state = createGameAfterSetup({
     seed: "post-install-exact-source-rez",
@@ -42,7 +46,10 @@ function fixture(credits: number) {
       ...ONR_V1_1_2K_CORP_DECK,
       id: "exact-source-rez",
       cards: [
-        ...required.map((id) => ({ id, quantity: 1 })),
+        ...required.map((id) => ({
+          id,
+          quantity: id === 15 ? glacierCopies : 1,
+        })),
         ...ONR_V1_1_2K_CORP_DECK.cards.filter(
           (entry) => !required.includes(entry.id),
         ),
@@ -140,12 +147,16 @@ function rezBranch(
   expect(
     rezAction.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
   ).toBe(branch.sourceRez.credits);
+  const pointsBefore = agendaPoints(next, "corp");
+  const pointCost = branch.sourceRez.mandatoryAdditionalCosts.agendaPoints;
+  if (pointCost > 0) expect(rezAction.payload?.agendaPointCost).toBe(pointCost);
   next = apply(
     next,
     "corp",
     (candidate) => candidate.actionId === rezAction.actionId,
   );
   expect(next.corp.credits).toBe(branch.funding.creditsAfterSourceRez);
+  expect(agendaPoints(next, "corp")).toBe(pointsBefore - pointCost);
   const actualIce = getPlayerView(next, "corp").servers.find(
     (server) => server.id === serverId,
   )!.ice;
@@ -305,8 +316,9 @@ describe("exact source-only post-install rez branches", () => {
     });
   });
 
-  it("retains the separate install snapshot when a fixed source requires unmodeled agenda-point payment", () => {
+  it("retains the install snapshot but refuses a source whose point cost has no current funding", () => {
     const state = fixture(30);
+    expect(agendaPoints(state, "corp")).toBe(0);
     const source = moveCorpCardToHq(state, 15);
     const action = install(state, source, "new_remote");
     expect(action.payload?.postInstallRezQuoteDomain).toBe("single_source_rez");
@@ -319,6 +331,82 @@ describe("exact source-only post-install rez branches", () => {
       JSON.parse(action.payload!.postInstallFortRunQuoteJson as string)
         .complete,
     ).toBe(true);
+  });
+
+  it.each(["scored", "bonus", "bonus_before_scored"] as const)(
+    "pays the actual %s point pool on independent source branches and matches native rez plus replay",
+    (pool) => {
+      const state = fixture(30);
+      const agenda =
+        pool === "bonus" ? undefined : scoreCorpAgendaForTest(state, 401);
+      if (pool !== "scored") state.corpBonusAgendaPoints = 1;
+      const source = moveCorpCardToHq(state, 15);
+      const original = structuredClone(state);
+      const pointsBefore = agendaPoints(state, "corp");
+      const payments = vi.spyOn(agendaPointPayment, "spendCorpAgendaPoints");
+      const action = install(state, source, "new_remote");
+      const result = quote(action);
+      expect(result.complete).toBe(true);
+      if (!result.complete) throw new Error(result.reason);
+      expect(result.branches).toHaveLength(1);
+      expect(result.branches[0]!.sourceRez.mandatoryAdditionalCosts).toEqual({
+        agendaPoints: 1,
+      });
+      // These are actual canonical payment transitions, not a quoted numeric
+      // subtraction. Each fort offer must own an independent paid point bank.
+      expect(payments.mock.calls.length).toBeGreaterThan(1);
+      for (const [paid, cost] of payments.mock.calls) {
+        expect(paid).not.toBe(state);
+        expect(cost).toBe(1);
+        expect(agendaPoints(paid, "corp")).toBe(pointsBefore - cost);
+        if (agenda)
+          expect(paid.cardInstances[agenda]!.agendaPointsSpent ?? 0).toBe(
+            pool === "scored" ? 1 : 0,
+          );
+      }
+      expect(new Set(payments.mock.calls.map(([paid]) => paid)).size).toBe(
+        payments.mock.calls.length,
+      );
+      expect(state).toEqual(original);
+      const next = rezBranch(state, action, result.branches[0]!);
+      expect(agendaPoints(next, "corp")).toBe(pointsBefore - 1);
+      if (pool !== "scored") expect(next.corpBonusAgendaPoints).toBe(0);
+      expect(state).toEqual(original);
+    },
+  );
+
+  it("keeps two unrezzed point-paid layers in the uncertified joint domain even with enough points", () => {
+    const state = fixture(30, 2);
+    state.corpBonusAgendaPoints = 2;
+    const inner = putCorpIceOnServer(state, "hq", 15);
+    const source = Object.values(state.cardInstances).find(
+      (card) => card.definitionId === 15 && card.instanceId !== inner,
+    )!.instanceId;
+    removeEverywhere(state, source);
+    state.corp.hq.unshift(source);
+    state.cardInstances[source]!.zone = { side: "corp", zone: "hq" };
+    state.cardInstances[source]!.faceup = false;
+    state.cardInstances[source]!.rezzed = false;
+    const original = structuredClone(state);
+    const action = install(state, source, "hq");
+    expect(action.payload?.postInstallRezQuoteDomain).toBe(
+      "joint_rez_composition",
+    );
+    expect(quote(action)).toMatchObject({
+      complete: false,
+      reason: "other_ice_unrezzed",
+      unavailableIceId: inner,
+    });
+    expect(
+      JSON.parse(action.payload!.postInstallFortRunQuoteJson as string),
+    ).toMatchObject({
+      complete: true,
+      rezComposition: {
+        status: "not_certified",
+        reason: "additional_rez_cost_dependency",
+      },
+    });
+    expect(state).toEqual(original);
   });
 
   it.each([11, 72])(

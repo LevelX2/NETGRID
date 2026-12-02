@@ -6,7 +6,9 @@ import {
   getLegalActions,
   getPlayerView,
   hashGameState,
+  replayEvents,
 } from "@netgrid/engine";
+import { spendCorpAgendaPoints } from "../../../../engine/src/game/state/corp-agenda-point-cost";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { buildAiDecisionInput } from "../../runtime/ai-decision-input";
@@ -29,6 +31,34 @@ function fixture() {
       "utf8",
     ),
   );
+}
+function knownBackgroundFixture() {
+  const capture = fixture();
+  const state = capture.state as GameState;
+  // Keep the concealed-Mole boundary below. This independent native board
+  // isolates the legal point payment from hidden background projection.
+  state.runner.rig.resources = state.runner.rig.resources.filter(
+    (id) => id !== "c19n",
+  );
+  state.runner.heap.push("c19n");
+  Object.assign(state.cardInstances.c19n!, {
+    zone: { side: "runner", zone: "heap" },
+    faceup: true,
+  });
+  return capture;
+}
+function readNativeSourceBranches(input: AiDecisionInput) {
+  const action = input.legalActions.find((a) => a.actionId === installId)!;
+  return readPostInstallSourceRezBranches({
+    action,
+    source: input.playerView.own.gripOrHq.find((c) => c.instanceId === "c3i")!,
+    currentIce: input.playerView.servers.find((s) => s.id === "rd")!.ice,
+    targetServerId: "rd",
+    stateVersion: input.playerView.stateVersion,
+    availableCreditsAfterInstall:
+      input.playerView.own.credits -
+      action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+  });
 }
 function nativeInput(capture: ReturnType<typeof fixture>): AiDecisionInput {
   return {
@@ -157,18 +187,9 @@ describe("Native point-paid Corp Defense install contract", () => {
     ).toBe(true);
   });
   it("admits the point-paid installation through the native Defense owner when its background is fully known", () => {
-    const capture = fixture();
+    const capture = knownBackgroundFixture();
     const state = capture.state as GameState;
-    // Keep the concealed-Mole boundary above. This independent native board
-    // isolates the legal point payment from hidden background projection.
-    state.runner.rig.resources = state.runner.rig.resources.filter(
-      (id) => id !== "c19n",
-    );
-    state.runner.heap.push("c19n");
-    Object.assign(state.cardInstances.c19n!, {
-      zone: { side: "runner", zone: "heap" },
-      faceup: true,
-    });
+    const originalHash = hashGameState(state);
     const native = buildAiDecisionInput(state, "corp", {
       difficulty: "hard",
       ownDeckSnapshot: capture.checkpoint.input.ownDeckSnapshot,
@@ -189,6 +210,7 @@ describe("Native point-paid Corp Defense install contract", () => {
     expect(sourceRez, JSON.stringify(sourceRez)).toMatchObject({
       complete: true,
     });
+    expect(readNativeSourceBranches(native).status).toBe("known");
     const decision = restoredDecision(native, capture);
     expect(decision).toMatchObject({
       actionId: installId,
@@ -197,12 +219,20 @@ describe("Native point-paid Corp Defense install contract", () => {
     });
     const plan = decision.decisionDebug!.planFirstDecision!;
     expect(plan.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    expect(plan.portfolio).toContainEqual(
+      expect.objectContaining({
+        instanceId: plan.rootPlanInstanceId,
+        moduleId: "corp.defend_servers",
+      }),
+    );
+    expect(plan.selectedStep?.planInstanceId).toBe(plan.leafExecutorInstanceId);
     expect(plan.route).toMatchObject({
       actionId: installId,
       stateVersion: state.stateVersion,
       stepId: plan.selectedStep!.stepId,
       planInstanceId: plan.leafExecutorInstanceId,
     });
+    expect(hashGameState(state)).toBe(originalHash);
     const installed = applyAction(state, {
       matchId: state.matchId,
       side: "corp",
@@ -216,6 +246,131 @@ describe("Native point-paid Corp Defense install contract", () => {
     ).toContain(action.source);
     expect(installed.state.corp.credits).toBe(state.corp.credits - 3);
     expect(getPlayerView(installed.state, "corp").own.agendaPoints).toBe(2);
+    let current = installed.state;
+    const advance = (
+      side: "corp" | "runner",
+      actionId: string,
+      selectedChoices?: any,
+    ) => {
+      const applied = applyAction(current, {
+        matchId: current.matchId,
+        side,
+        actionId,
+        clientKnownStateVersion: current.stateVersion,
+        ...(selectedChoices ? { selectedChoices } : {}),
+      });
+      if (!applied.ok) throw Error(applied.error.message);
+      current = applied.state;
+    };
+    for (const [side, actionId] of [
+      ["corp", "cb"],
+      ["corp", "c9"],
+      ["runner", "rb"],
+      ["runner", "r8"],
+      ["runner", "rs.rd"],
+    ] as const)
+      advance(side, actionId);
+    const rezInput = buildAiDecisionInput(current, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: capture.checkpoint.input.ownDeckSnapshot,
+    });
+    const rez = chooseAiAction(rezInput);
+    const rezPlan = rez.decisionDebug!.planFirstDecision!;
+    expect(rezPlan.selectedPlan?.moduleId).toBe("corp.defend_servers");
+    const rezAction = rezInput.legalActions.find(
+      (a) => a.actionId === rez.actionId,
+    )!;
+    expect(rezAction).toMatchObject({ type: "rez_ice", source: action.source });
+    expect(rezPlan.route).toMatchObject({
+      actionId: rez.actionId,
+      stateVersion: current.stateVersion,
+      stepId: rezPlan.selectedStep!.stepId,
+      planInstanceId: rezPlan.leafExecutorInstanceId,
+    });
+    advance("corp", rez.actionId!, rez.selectedChoices);
+    expect(getPlayerView(current, "corp").own.agendaPoints).toBe(1);
+    const replay = replayEvents(
+      state,
+      current.eventLog.slice(state.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(replay.actualFinalStateHash).toBe(hashGameState(current));
+    expect(hashGameState(state)).toBe(originalHash);
+  });
+
+  it("refuses the native source receipt when its current real point bank is empty", () => {
+    const capture = knownBackgroundFixture();
+    const state = capture.state as GameState;
+    spendCorpAgendaPoints(state, getPlayerView(state, "corp").own.agendaPoints);
+    const originalHash = hashGameState(state);
+    const input = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: capture.checkpoint.input.ownDeckSnapshot,
+    });
+    expect(input.playerView.own.agendaPoints).toBe(0);
+    expect(readNativeSourceBranches(input)).toMatchObject({
+      status: "unknown",
+      reason: "post_install_source_rez_branches_incomplete",
+      engineReason: "mandatory_rez_cost_projection_required",
+    });
+    expect(restoredDecision(input, capture).actionId).not.toBe(installId);
+    expect(hashGameState(state)).toBe(originalHash);
+  });
+
+  it.each([
+    "missing_point_quote",
+    "fractional_point_quote",
+    "negative_point_quote",
+    "missing_cost_kind",
+    "wrong_cost_kind",
+    "zero_points_with_cost_kind",
+    "receipt_point_mismatch",
+    "receipt_extra_cost",
+    "stale_receipt",
+    "source_binding",
+    "target_binding",
+  ])("rejects current native source branches with %s", (change) => {
+    const capture = knownBackgroundFixture();
+    const input = buildAiDecisionInput(capture.state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: capture.checkpoint.input.ownDeckSnapshot,
+    });
+    expect(readNativeSourceBranches(input).status).toBe("known");
+    const payload = input.legalActions.find(
+      (a) => a.actionId === installId,
+    )!.payload!;
+    const quote = JSON.parse(
+      payload.postInstallSourceRezBranchesQuoteJson as string,
+    );
+    if (change === "missing_point_quote")
+      delete payload.postInstallRezQuoteMandatoryAgendaPointCost;
+    if (change === "fractional_point_quote")
+      payload.postInstallRezQuoteMandatoryAgendaPointCost = 0.5;
+    if (change === "negative_point_quote")
+      payload.postInstallRezQuoteMandatoryAgendaPointCost = -1;
+    if (change === "missing_cost_kind")
+      delete payload.postInstallRezQuoteMandatoryAdditionalCostKind;
+    if (change === "wrong_cost_kind")
+      payload.postInstallRezQuoteMandatoryAdditionalCostKind = "credits";
+    if (change === "zero_points_with_cost_kind") {
+      payload.postInstallRezQuoteMandatoryAgendaPointCost = 0;
+      quote.branches[0].sourceRez.mandatoryAdditionalCosts.agendaPoints = 0;
+    }
+    if (change === "receipt_point_mismatch")
+      quote.branches[0].sourceRez.mandatoryAdditionalCosts.agendaPoints = 0;
+    if (change === "receipt_extra_cost")
+      quote.branches[0].sourceRez.mandatoryAdditionalCosts.trashInstalledCard = 1;
+    if (change === "stale_receipt")
+      quote.branches[0].sourceRez.expiresAtStateVersion--;
+    if (change === "source_binding")
+      payload.postInstallRezQuoteCardId = "other-source";
+    if (change === "target_binding")
+      quote.branches[0].sourceRez.projectedServerId = "hq";
+    payload.postInstallSourceRezBranchesQuoteJson = JSON.stringify(quote);
+    expect(readNativeSourceBranches(input)).toEqual({
+      status: "unknown",
+      reason: "post_install_source_rez_branches_drift",
+    });
   });
   it("executes a native install and charges exactly one real agenda point on the Defense-owned rez", () => {
     const capture = fixture();
