@@ -72,6 +72,24 @@ export type CorpRootRezCreditOutcomeImplementation = {
  * below. Remove this container after the final set cutover.
  */
 export type CardMechanicalDefinition = {
+  /** Opt-in to the active experimental maintenance state contract. */
+  maintenance?: {
+    repair: {
+      actions: number;
+      credits: number;
+      timing: "owner_main_outside_run";
+    };
+    accessProtection: {
+      timing: "before_runner_trash_decision";
+      targets: "other_installed_nodes_and_upgrades_on_source_fort";
+      cost: { kind: "enter_maintenance" };
+      contribution: {
+        amount: number;
+        duration: "current_access";
+        replacesOwnPassive: true;
+      };
+    };
+  };
   corpRootRezCreditOutcome?: CorpRootRezCreditOutcomeImplementation;
   advanceable?: {
     while: "installed_before_and_after_rez";
@@ -266,6 +284,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "iceEncounter"
     | "hostedProgramCapacity"
     | "hostedProgramModifiers"
+    | "maintenance"
     | "modifiers"
     | "selfStealCosts"
     | "agendaAccessReplacement"

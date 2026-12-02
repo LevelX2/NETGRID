@@ -1,0 +1,230 @@
+import type { CardInstanceId, GameState, LegalAction } from "@netgrid/shared";
+import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
+import { definitionFor } from "../state/card-server-lookup";
+import { spendClicks, spendCredits } from "../state/economy-mutation";
+import {
+  currentAccessIdentity,
+  isInstalledCorpRoot,
+  payMaintenanceEntryCost,
+} from "../state/maintenance-state";
+import { buildLegalAction } from "../turn/action-builders";
+import type { ResolvedTrashContribution } from "../../ability-engine/trash-cost-modifiers";
+
+/** Bind an effect before payment; a live access or explicit conditional frame owns timing. */
+export function bindMaintenanceTrashContribution(
+  state: GameState,
+  sourceId: CardInstanceId,
+  targetId: CardInstanceId,
+): ResolvedTrashContribution {
+  const source = state.cardInstances[sourceId],
+    target = state.cardInstances[targetId];
+  const rule =
+    source &&
+    cardImplementationForDefinitionId(source.definitionId)?.maintenance
+      ?.accessProtection;
+  if (
+    !source ||
+    !target ||
+    !rule ||
+    sourceId === targetId ||
+    source.owner !== "corp" ||
+    source.controller !== "corp" ||
+    !source.rezzed ||
+    source.maintenance ||
+    !isInstalledCorpRoot(state, sourceId) ||
+    !isInstalledCorpRoot(state, targetId) ||
+    source.zone.side !== "corp" ||
+    source.zone.zone !== "serverRoot" ||
+    target.zone.side !== "corp" ||
+    target.zone.zone !== "serverRoot" ||
+    source.zone.serverId !== target.zone.serverId ||
+    !["asset", "upgrade"].includes(definitionFor(state, targetId).type)
+  )
+    throw Error("maintenance_contribution_binding_invalid");
+  return {
+    sourceCardInstanceId: sourceId,
+    sourceDefinitionId: source.definitionId,
+    sourceTitle: definitionFor(state, sourceId).title,
+    targetCardInstanceId: targetId,
+    serverId: target.zone.serverId,
+    amount: rule.contribution.amount,
+  };
+}
+
+/** One source decides at a time, after all already-pending access effects. */
+export function maintenanceAccessProtectionActions(
+  state: GameState,
+): LegalAction[] | undefined {
+  if (
+    !state.run ||
+    state.pendingChoice ||
+    state.timingPoint !== "access.resolve_card"
+  )
+    return;
+  const accessId = currentAccessIdentity(state);
+  const targetId = state.run?.accessedCardId;
+  if (!targetId || !isInstalledCorpRoot(state, targetId)) return;
+  const target = state.cardInstances[targetId]!;
+  const targetDefinition = definitionFor(state, targetId);
+  if (targetDefinition.type !== "asset" && targetDefinition.type !== "upgrade")
+    return;
+  const zone = target.zone;
+  if (zone.side !== "corp" || zone.zone !== "serverRoot") return;
+  const server = state.corp.servers.find(
+    (candidate) => candidate.id === zone.serverId,
+  )!;
+
+  const decided = state.run.accessProtectionDecisions;
+  if (decided && decided.accessId !== accessId)
+    throw new Error("maintenance_access_binding_stale");
+  for (const sourceId of server.root) {
+    const source = state.cardInstances[sourceId];
+    // Check public activation before reading any potentially hidden definition.
+    if (
+      !source ||
+      sourceId === targetId ||
+      !source.rezzed ||
+      source.maintenance ||
+      source.owner !== "corp" ||
+      source.controller !== "corp" ||
+      !isInstalledCorpRoot(state, sourceId) ||
+      source.zone.side !== "corp" ||
+      source.zone.zone !== "serverRoot" ||
+      source.zone.serverId !== server.id ||
+      decided?.sourceCardIds.includes(sourceId)
+    )
+      continue;
+    const rule = cardImplementationForDefinitionId(source.definitionId)
+      ?.maintenance?.accessProtection;
+    if (!rule) continue;
+    if (!accessId) throw new Error("maintenance_access_identity_missing");
+    if (state.run?.breach?.serverId !== server.id)
+      throw new Error("maintenance_access_fort_mismatch");
+    const payload = {
+      cardId: sourceId,
+      targetCardId: targetId,
+      serverId: server.id,
+      breachId: state.run.breach!.breachId,
+      accessIndex: state.run.breach!.currentIndex,
+      runId: state.run.runId,
+      accessProtectionId: accessId,
+      amount: rule.contribution.amount,
+    };
+    return [
+      buildLegalAction(
+        state,
+        "corp",
+        "enter_maintenance",
+        `${definitionFor(state, sourceId).title}: Wartung für diesen Zugriff`,
+        sourceId,
+        [{ maintenanceSourceCardId: sourceId }],
+        payload,
+      ),
+      buildLegalAction(
+        state,
+        "corp",
+        "decline_maintenance",
+        "Zugriff ohne Wartung fortsetzen",
+        sourceId,
+        [],
+        payload,
+      ),
+    ];
+  }
+  return;
+}
+
+/** State action: does not require operational text or a rezzed source. */
+export function maintenanceRepairActions(state: GameState): LegalAction[] {
+  if (
+    state.activeSide !== "corp" ||
+    state.timingPoint !== "corp_action.main" ||
+    state.run ||
+    state.pendingChoice
+  )
+    return [];
+  return state.corp.servers.flatMap((server) =>
+    server.root.flatMap((sourceId) => {
+      const source = state.cardInstances[sourceId];
+      if (
+        !source?.maintenance ||
+        source.owner !== "corp" ||
+        source.controller !== "corp" ||
+        !isInstalledCorpRoot(state, sourceId)
+      )
+        return [];
+      const repair = cardImplementationForDefinitionId(source.definitionId)
+        ?.maintenance?.repair;
+      if (!repair) throw new Error("maintenance_repair_contract_missing");
+      if (
+        state.corp.clicks < repair.actions ||
+        state.corp.credits < repair.credits
+      )
+        return [];
+      return [
+        buildLegalAction(
+          state,
+          "corp",
+          "repair_card",
+          `${definitionFor(state, sourceId).title}: reparieren`,
+          sourceId,
+          [{ clicks: repair.actions, credits: repair.credits }],
+          { cardId: sourceId, serverId: server.id },
+        ),
+      ];
+    }),
+  );
+}
+
+export function executeMaintenanceAction(
+  state: GameState,
+  action: LegalAction,
+): boolean {
+  if (
+    action.type !== "enter_maintenance" &&
+    action.type !== "decline_maintenance" &&
+    action.type !== "repair_card"
+  )
+    return false;
+  const offered =
+    action.type === "repair_card"
+      ? maintenanceRepairActions(state)
+      : maintenanceAccessProtectionActions(state);
+  const bound = offered?.find(
+    (candidate) =>
+      candidate.type === action.type && candidate.actionId === action.actionId,
+  );
+  if (
+    !bound ||
+    bound.side !== action.side ||
+    action.expiresAtStateVersion !== state.stateVersion ||
+    JSON.stringify(bound.payload) !== JSON.stringify(action.payload) ||
+    JSON.stringify(bound.costs) !== JSON.stringify(action.costs)
+  )
+    throw new Error("maintenance_action_binding_invalid");
+  const sourceId = bound.source as CardInstanceId;
+  const source = state.cardInstances[sourceId]!;
+  if (action.type === "repair_card") {
+    const repair = cardImplementationForDefinitionId(source.definitionId)!
+      .maintenance!.repair;
+    // Both requirements checked before either mutation, on the canonical offer.
+    spendClicks(state, "corp", repair.actions);
+    spendCredits(state, "corp", repair.credits);
+    delete source.maintenance;
+    return true;
+  }
+  const accessId = currentAccessIdentity(state)!;
+  const run = state.run!;
+  run.accessProtectionDecisions ??= { accessId, sourceCardIds: [] };
+  run.accessProtectionDecisions.sourceCardIds.push(sourceId);
+  if (action.type === "decline_maintenance") return true;
+  const targetId = run.accessedCardId!;
+  const contribution = {
+    accessId,
+    ...bindMaintenanceTrashContribution(state, sourceId, targetId),
+  };
+  // Full cost first. The already-bound result is independent of active source text.
+  payMaintenanceEntryCost(state, sourceId);
+  (run.accessTrashContributions ??= []).push(contribution);
+  return true;
+}

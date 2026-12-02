@@ -18,6 +18,8 @@ import {
 } from "./card-implementation-modifiers";
 import type { CardTrashCostModifierImplementation } from "./definition-types";
 
+import { currentAccessIdentity } from "../mechanics/access-identity";
+
 export type TrashCostModifierQuote = {
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinition["id"];
@@ -69,11 +71,45 @@ function trashCostModifierAppliesToCard(
  * Callers are responsible for rebuilding this quote during revalidation before
  * runner credits are spent.
  */
+export type ResolvedTrashContribution = Omit<
+  NonNullable<
+    NonNullable<GameState["run"]>["accessTrashContributions"]
+  >[number],
+  "accessId"
+>;
+
 export function quoteAccessTrashCost(
   state: GameState,
   targetCardInstanceId: CardInstanceId,
   targetDefinition: CardDefinition,
   baseCost: number,
+): AccessTrashCostQuote {
+  const accessId = currentAccessIdentity(state);
+  const contributions: ResolvedTrashContribution[] = [];
+  for (const contribution of state.run?.accessTrashContributions ?? []) {
+    if (contribution.accessId !== accessId)
+      throw Error("access_trash_contribution_stale");
+    if (contribution.targetCardInstanceId === targetCardInstanceId)
+      contributions.push(contribution);
+  }
+  return quoteTrashCostWithResolvedContributions(
+    state,
+    targetCardInstanceId,
+    targetDefinition,
+    baseCost,
+    contributions,
+  );
+}
+
+/** Pure price evaluation for an explicitly Engine-bound contribution context.
+ * Live access and conditional preparation share this calculation; a caller
+ * cannot create a PlayerAction or authorize a future access with this quote. */
+export function quoteTrashCostWithResolvedContributions(
+  state: GameState,
+  targetCardInstanceId: CardInstanceId,
+  targetDefinition: CardDefinition,
+  baseCost: number,
+  contributions: readonly ResolvedTrashContribution[],
 ): AccessTrashCostQuote {
   const modifiers: TrashCostModifierQuote[] = [];
   for (const match of activeCardImplementationModifiersForCorpRoot(
@@ -96,6 +132,20 @@ export function quoteAccessTrashCost(
       sourceDefinitionId: match.sourceDefinitionId,
       sourceTitle: match.sourceDefinition.title,
       amount: match.modifier.amount,
+    });
+  }
+  for (const contribution of contributions) {
+    if (
+      contribution.targetCardInstanceId !== targetCardInstanceId ||
+      corpServerIdForInstalledCard(state, targetCardInstanceId) !==
+        contribution.serverId
+    )
+      throw Error("access_trash_target_moved");
+    modifiers.push({
+      sourceCardInstanceId: contribution.sourceCardInstanceId,
+      sourceDefinitionId: contribution.sourceDefinitionId,
+      sourceTitle: contribution.sourceTitle,
+      amount: contribution.amount,
     });
   }
   modifiers.sort((left, right) =>

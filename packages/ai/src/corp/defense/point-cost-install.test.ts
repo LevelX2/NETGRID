@@ -16,12 +16,12 @@ import { buildActionCardSemanticProfilesByDefinitionId } from "../../actions/act
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { corpDefensePortfolioHasExecutableRoute } from "./defense-plan-module";
+import { readPostInstallSourceRezBranches } from "./post-install-source-rez-branches";
 import {
   selectedRezCostSetsEqual,
   validMandatoryInstalledRezCosts,
 } from "./defense-validation";
-const installId =
-  "cc.c3i.rd.c3i.3";
+const installId = "cc.c3i.rd.c3i.3";
 function fixture() {
   return JSON.parse(
     readFileSync(
@@ -67,6 +67,65 @@ function exactRouteContext(capture: ReturnType<typeof fixture>) {
 }
 afterEach(resetResidentPlanPortfolioMemory);
 describe("Native point-paid Corp Defense install contract", () => {
+  it("keeps the original concealed-R&D-Mole install forecast unavailable", () => {
+    const capture = fixture();
+    const state = capture.state as GameState;
+    const originalHash = hashGameState(state);
+    const native = buildAiDecisionInput(state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: capture.checkpoint.input.ownDeckSnapshot,
+    });
+    const input = { ...native, ...buildAiDecisionInputDto(native) };
+    const source = input.playerView.own.gripOrHq.find(
+      (card) => card.instanceId === "c3i",
+    )!;
+    const action = input.legalActions.find(
+      (action) => action.actionId === installId,
+    )!;
+    const currentIce = input.playerView.servers.find(
+      (server) => server.id === "rd",
+    )!.ice;
+    expect(currentIce.every((card) => card.rezzed === true)).toBe(true);
+    expect(action.payload!.postInstallRezQuoteDomain).toBe("single_source_rez");
+    expect(action.payload!.postInstallRezQuoteMandatoryAgendaPointCost).toBe(1);
+    expect(action.payload).not.toHaveProperty(
+      "postInstallEffectiveRunQuoteJson",
+    );
+    for (const key of [
+      "postInstallFortRunQuoteJson",
+      "postInstallSourceRezBranchesQuoteJson",
+    ] as const) {
+      expect(JSON.parse(action.payload![key] as string)).toMatchObject({
+        complete: false,
+        reason: "hidden_background_source",
+        unavailableIceId: null,
+      });
+    }
+    // This real concealed resource is omitted from the Corp rig projection.
+    expect(
+      input.playerView.opponent.rig!.some((card) => card.instanceId === "c19n"),
+    ).toBe(false);
+    expect(JSON.stringify(input.playerView.opponent.rig)).not.toContain(
+      "R&D Mole",
+    );
+    expect(
+      readPostInstallSourceRezBranches({
+        action,
+        source,
+        currentIce,
+        targetServerId: "rd",
+        stateVersion: state.stateVersion,
+        availableCreditsAfterInstall:
+          state.corp.credits -
+          action.costs.reduce((sum, cost) => sum + (cost.credits ?? 0), 0),
+      }),
+    ).toEqual({
+      status: "unknown",
+      reason: "post_install_source_rez_branches_incomplete",
+      engineReason: "hidden_background_source",
+    });
+    expect(hashGameState(state)).toBe(originalHash);
+  });
   it("admits the funded point-paid layer through the existing Defense route", () => {
     const capture = fixture(),
       input = nativeInput(capture);
@@ -131,10 +190,7 @@ describe("Native point-paid Corp Defense install contract", () => {
     expect(state.corp.credits).toBe(5);
     expect(getPlayerView(state, "corp").own.agendaPoints).toBe(1);
     apply("corp", "c6");
-    apply(
-      "runner",
-      "r5.0,1",
-    );
+    apply("runner", "r5.0,1");
     expect(state.run).toBeUndefined();
   });
   it.each([
