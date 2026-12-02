@@ -9,13 +9,14 @@ import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts"
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { projectExactCorpIceRezRoute } from "../../runtime/corp-exact-ice-rez-route";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
 } from "./runtime-checkpoint";
 
 function fixture() {
-  return JSON.parse(
+  const captured = JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-meta568-costless-rez-terminal-reserve.json",
@@ -28,6 +29,8 @@ function fixture() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
+  bindCurrentCentralAccessCompanion(captured.input, 1);
+  return captured;
 }
 function quote(input: AiDecisionInputWithDeckCapabilities) {
   const candidates = buildActionSemanticCandidates({

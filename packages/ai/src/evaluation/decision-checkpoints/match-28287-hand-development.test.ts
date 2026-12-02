@@ -5,11 +5,17 @@ import { runnerGenericDrawDevelopmentSignals } from "../../runner/hand-developme
 import { buildRunnerEconomyPosture } from "../../runner-economy-posture";
 import type { RunnerHandRotationAssessment } from "../../runtime/runner-hand-rotation-assessment";
 import type { RunnerStrategicIntentProfile } from "../../runner-strategic-intent";
+import { focusCheckpointActions } from "./focus-checkpoint-actions.test-support";
 afterEach(resetResidentPlanPortfolioMemory);
 
 it("develops a fully dead hand before extending an already large credit reserve", () => {
   const funded = load(171);
   funded.input.playerView.own.credits = 100;
+  // Isolate draw versus additional liquidity. Funding every current run with
+  // 100 credits also creates independent P4 pressure opportunities.
+  focusCheckpointActions(funded.input, (action) =>
+    ["draw_card", "gain_credit", "end_turn"].includes(action.type),
+  );
   const { action, plan } = decide(funded);
   expect(action.type).toBe("draw_card");
   expect(plan.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyAction } from "@netgrid/engine";
+import { applyAction, hashGameState } from "@netgrid/engine";
 
 import visibleAgendaRezD7Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-d249-01-rez-visible-agenda-asp-d7.json";
 import overtimeScoreD9Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-9475-01-continue-overtime-score-d9.json";
@@ -8,6 +8,8 @@ import hardenRdOrDevelopAssetD47Json from "../../../../../data/scenarios/ai-deci
 import terminalDataWallRezD52Json from "../../../../../data/scenarios/ai-decision-checkpoints/cp-9475-04-rez-data-wall-terminal-rd-d52.json";
 import { runAiDecisionCheckpoint } from "./checkpoint-runner";
 import type { AiDecisionCheckpointV1 } from "./checkpoint-types";
+import { withPublicRunnerRigCompanion } from "./public-runner-rig-companion.test-support";
+import { RealEngineFixtureBuilder } from "../real-engine-fixture-builder";
 
 describe("d249 and 9475 Corp remediation checkpoints", () => {
   it.each([
@@ -23,12 +25,24 @@ describe("d249 and 9475 Corp remediation checkpoints", () => {
     ],
     ["rezzes Data Wall for terminal R&D access", terminalDataWallRezD52Json],
   ])("%s", (_label, json) => {
-    const checkpoint = fixture(json);
+    const checkpoint =
+      json === hardenRdOrDevelopAssetD47Json
+        ? withPublicRunnerRigCompanion(fixture(json))
+        : fixture(json);
+    if (json === hardenRdOrDevelopAssetD47Json) {
+      // Defense development competes here without an unrelated one-card HQ
+      // overflow, which now has its own exact conversion owner.
+      RealEngineFixtureBuilder.forState(
+        checkpoint.engine.testOnlyGameState,
+      ).withCorpHqSize(5);
+      checkpoint.engine.stateHash = hashGameState(
+        checkpoint.engine.testOnlyGameState,
+      );
+    }
     if (json === overtimeScoreD9Json) {
       checkpoint.expectation.acceptableActions = [
         {
-          actionId:
-            "ci.c34t.c34t.621",
+          actionId: "ci.c34t.c34t.621",
         },
       ];
     }

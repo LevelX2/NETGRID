@@ -18,6 +18,7 @@ import { runnerTerminalRemoteLastChanceKnownPathFundingGap } from "../../runner/
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
 import { runnerTerminalContestThreat } from "../../runtime/runner-terminal-contest-threat";
+import { focusCheckpointActions } from "./focus-checkpoint-actions.test-support";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
@@ -72,9 +73,7 @@ function facts(input: AiDecisionInputWithDeckCapabilities) {
     stateVersion: input.playerView.stateVersion,
   });
   const targets = evaluateRunnerRunTargets({ input, deckCapabilities: caps });
-  const target = targets.find(
-    (t) => t.actionId === "rs.r1",
-  )!;
+  const target = targets.find((t) => t.actionId === "rs.r1")!;
   const economy = buildRunnerEconomyPosture({ input, deckCapabilities: caps });
   const banks = candidates
     .filter((c) => c.economyProjection?.payoutMode === "all_available")
@@ -123,6 +122,17 @@ describe("native unknown-ICE reserve bank support", () => {
     (game) => {
       const { input, runtime, validation } = capture(game);
       expect(Object.values(validation).every(Boolean)).toBe(true);
+      if (game === 11) {
+        // Isolate this funding need from an independent affordable Central
+        // preparation that now exists in the full recorded hand.
+        focusCheckpointActions(
+          input,
+          (offer) =>
+            offer.payload?.cardImplementationAbilityId === 441 ||
+            (offer.type === "start_run" && offer.payload?.serverId === "r1") ||
+            ["gain_credit", "draw_card", "end_turn"].includes(offer.type),
+        );
+      }
       const before = engineFactsHash(input);
       restoreAiRuntimeCheckpoint(
         input,
@@ -160,7 +170,10 @@ describe("native unknown-ICE reserve bank support", () => {
       expect(result.fallbackUsed).toBe(false);
       expect(result.decisionDebug?.planFirstDecision).toMatchObject({
         rootPlanInstanceId: parentId,
-        leafExecutorInstanceId: planInstanceIdForProposal({ moduleId: "runner.credit_bank", dedupeKey: action.source }),
+        leafExecutorInstanceId: planInstanceIdForProposal({
+          moduleId: "runner.credit_bank",
+          dedupeKey: action.source,
+        }),
         selectedStep: { parentInstanceId: parentId, needId },
         route: {
           actionId: action.actionId,
@@ -174,7 +187,7 @@ describe("native unknown-ICE reserve bank support", () => {
       expect(providers[0]!.moduleState).toMatchObject({
         signal: {
           runFunding: {
-            gap: 7,
+            gap: 3,
             routeAssessment: {
               totalClickCost: 1,
               status: "covered_guaranteed",
@@ -238,8 +251,8 @@ describe("native unknown-ICE reserve bank support", () => {
       const { target, banks, quote } = facts(input);
       expect(target.prerunReserveQuote).toMatchObject({
         riskTolerance: "terminal_remote_last_chance",
-        requiredCredits: 4,
-        creditGap: game === 11 ? 7 : 0,
+        requiredCredits: 0,
+        creditGap: game === 11 ? 3 : 0,
       });
       const funded = quote(banks.slice(0, 1))!;
       expect(funded.routeQuote).toMatchObject({
@@ -248,7 +261,7 @@ describe("native unknown-ICE reserve bank support", () => {
       });
       expect(funded.prerunReserveQuote).toMatchObject({
         status: "satisfied",
-        requiredCredits: 4,
+        requiredCredits: 0,
       });
     },
   );
@@ -260,6 +273,11 @@ describe("native unknown-ICE reserve bank support", () => {
     "missing_hand_buffer",
   ] as const)("does not bind an incomplete bank proof: %s", (boundary) => {
     const { input, runtime } = capture(11);
+    if (
+      boundary === "insufficient_payout" ||
+      boundary === "missing_hand_buffer"
+    )
+      input.playerView.opponent.agendaPoints = 2;
     if (boundary === "insufficient_payout") {
       input.playerView.own.credits = 0;
       input.playerView.own.clicks = 3;

@@ -8,6 +8,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { allocateCorpCentralDefenseFromAiFacts } from "../../corp/defense/corp-central-defense-facts-adapter";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -23,6 +24,9 @@ function capturedInput(fixture: unknown) {
   };
   expect(Object.values(capture.validation).every(Boolean)).toBe(true);
   expect(capture.input.playerView.opponent).not.toHaveProperty("gripOrHq");
+  capture.input = corpVisibleBoardCompanion(capture.input, {
+    missingVisibility: "standard_installation",
+  }).input;
   restoreAiRuntimeCheckpoint(
     capture.input,
     capture.input.ownDeckSnapshot!.deckSnapshotId,
@@ -100,7 +104,9 @@ it("keeps the score parent if HQ has no repeat access", () => {
   expect(decision.actionId).toContain(".new_remote.");
   expect(
     decision.decisionDebug?.planFirstDecision?.portfolio.find(
-      (instance) => instance.instanceId === decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+      (instance) =>
+        instance.instanceId ===
+        decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
     )?.moduleId,
   ).toBe("corp.score_agenda");
 });
@@ -114,7 +120,9 @@ it("keeps immediately effective remote protection in the same priority band", ()
   expect(decision.actionId).toContain(".new_remote.");
   expect(
     decision.decisionDebug?.planFirstDecision?.portfolio.find(
-      (instance) => instance.instanceId === decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
+      (instance) =>
+        instance.instanceId ===
+        decision.decisionDebug?.planFirstDecision?.rootPlanInstanceId,
     )?.moduleId,
   ).toBe("corp.score_agenda");
   expect(
@@ -139,9 +147,21 @@ it.each([true, false])(
       (a) => a.actionId === decision.actionId,
     );
     expect(decision.fallbackUsed).toBe(false);
-    expect(head?.payload?.serverId).toBe(diversionVisible ? "archives" : "hq");
+    const allocation = allocateCorpCentralDefenseFromAiFacts({ input });
+    expect(allocation.status).toBe("known");
+    if (allocation.status !== "known")
+      throw new Error("Current central allocation missing");
+    if (diversionVisible) expect(head?.payload?.serverId).toBe("archives");
+    else {
+      // With the fixed-fort diversion absent, retain an actual terminal
+      // central defense rather than predicting the Runner's next entrance.
+      expect(["hq", "rd"]).toContain(head?.payload?.serverId);
+      expect(head?.payload?.serverId).not.toBe("archives");
+    }
     if (diversionVisible) {
-      expect(head?.actionId).toSatisfy((reference: string | undefined) => referencesDefaultDeckCard(reference, 491));
+      expect(head?.actionId).toSatisfy((reference: string | undefined) =>
+        referencesDefaultDeckCard(reference, 491),
+      );
       expect(head?.payload?.postInstallRezQuoteFinalCredits).toBe(3);
     }
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({

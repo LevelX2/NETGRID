@@ -10,6 +10,7 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { corpScorelineFeasibilityForDecisionInput } from "../../runtime/corp-scoreline-feasibility";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -32,6 +33,9 @@ function fixture() {
   };
   expect(Object.values(cp.validation).every(Boolean)).toBe(true);
   expect(Object.keys(cp.validation)).toHaveLength(9);
+  cp.input = corpVisibleBoardCompanion(cp.input, {
+    missingVisibility: "standard_installation",
+  }).input;
   return cp;
 }
 function project(

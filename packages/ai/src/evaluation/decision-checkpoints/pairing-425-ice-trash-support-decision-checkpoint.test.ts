@@ -7,6 +7,8 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
+import { withNewUnknownRemoteRoot } from "./new-unknown-remote-root.test-support";
+import { bindPublicBoardStealQuoteCompanion } from "../../public-board-steal-quotes.test-support";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -19,6 +21,12 @@ type Capture = {
 
 function replay(json: unknown) {
   const capture = structuredClone(json) as Capture;
+  if (json === beforeJson) {
+    // Keep an actual unknown agenda candidate rather than the old slot's
+    // now correctly remembered asset, and provide current public prices.
+    withNewUnknownRemoteRoot(capture.input, "r1");
+    bindPublicBoardStealQuoteCompanion(capture.input);
+  }
   resetResidentPlanPortfolioMemory();
   restoreAiRuntimeCheckpoint(
     capture.input,

@@ -50,7 +50,9 @@ it.each([false, true])(
         )?.whyNot,
       ).toContain("run_route_excluded:post_run_credit_floor");
       expect(decision.actionId).toBe("rs.hq");
-      const central = targets.find((target) => target.actionId === decision.actionId)!;
+      const central = targets.find(
+        (target) => target.actionId === decision.actionId,
+      )!;
       expect(central.routeQuote).toMatchObject({
         reachability: "guaranteed_access",
         fundingGap: 0,
@@ -108,7 +110,7 @@ it("retains the native last-chance contest without an obsolete rig investment to
   expect(remote.prerunReserveQuote).toMatchObject({
     riskTolerance: "terminal_remote_last_chance",
     status: "satisfied",
-    requiredCredits: 4,
+    requiredCredits: 0,
     unknownIceCount: 2,
   });
   const decision = chooseAiAction(input);

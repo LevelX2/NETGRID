@@ -18,6 +18,9 @@ function decide(checkpoint: unknown, credits?: number, clicks?: number) {
     runtime: AiRuntimeCheckpointV1;
   };
   if (!input.playerView.run) {
+    // Explicit ordinary companions preserve the reserve/preparation boundary.
+    // Native last-chance contests spend speculative buffers instead.
+    input.playerView.opponent.agendaPoints = 0;
     bindSyntheticAgendaStealQuotes(input, "rd", 0, {});
     bindSyntheticAgendaStealQuotes(input, "r1", 0, {});
   }
@@ -48,7 +51,9 @@ it("retains admitted R&D preparation when the remote funding prefix no longer fi
   });
   expect(
     decision.decisionDebug?.planFirstDecision?.portfolio.find(
-      (instance) => instance.instanceId === decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+      (instance) =>
+        instance.instanceId ===
+        decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
     ),
   ).toMatchObject({
     moduleId: "runner.rig_and_coverage",
@@ -62,8 +67,7 @@ it("funds the urgent remote while its two-credit prefix and run still fit", () =
   expect(decision.actionId).toBe("rb");
   expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
     rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-    leafExecutorInstanceId:
-      "p8dvcw6jj6cbaz1qxlt9ksvoh5",
+    leafExecutorInstanceId: "p8dvcw6jj6cbaz1qxlt9ksvoh5",
   });
   expect(
     evaluateRunnerRunTargets({ input }).find(
@@ -116,11 +120,15 @@ it.each([5, 6])(
       });
       expect(
         decision.decisionDebug?.planFirstDecision?.portfolio.find(
-          (instance) => instance.instanceId === decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+          (instance) =>
+            instance.instanceId ===
+            decision.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
         ),
       ).toMatchObject({
         moduleId: "runner.rig_and_coverage",
-        dedupeKey: expect.stringContaining("coverage:breaker_code_gate:prepare-run"),
+        dedupeKey: expect.stringContaining(
+          "coverage:breaker_code_gate:prepare-run",
+        ),
       });
     }
     expect(decision.fallbackUsed).toBe(false);
@@ -130,9 +138,8 @@ it.each([5, 6])(
 it("does not undo a prepared R&D mode for a remote whose reserve is still unfunded", () => {
   const { input, decision } = decide(preparationCheckpoint);
   expect(
-    input.playerView.own.rig!.find(
-      (c) => c.definitionId === 150,
-    )?.selectedSubtype,
+    input.playerView.own.rig!.find((c) => c.definitionId === 150)
+      ?.selectedSubtype,
   ).toBe("wall");
   expect(input.playerView.own.credits).toBe(3);
   expect(decision.actionId).toBe("rb");

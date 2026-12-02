@@ -10,6 +10,7 @@ import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-port
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { corpScorelineFeasibilityForDecisionInput } from "../../runtime/corp-scoreline-feasibility";
 import { visibleSourceDefinitionsByInstanceId } from "../../runtime/visible-source-definitions";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 import {
   restoreAiRuntimeCheckpoint,
   type AiRuntimeCheckpointV1,
@@ -118,9 +119,25 @@ it.each([
   expect(plan.selectedPlan?.moduleId).toBe("corp.score_agenda");
 });
 it.each(["positive", "stale", "missing", "ordinary_hand"])(
-  "does not extend relief to %s bank evidence",
+  "requires empty-bank evidence when no exact replacement defense exists: %s",
   (kind) => {
     const cp = fixture(10, 301);
+    cp.input = corpVisibleBoardCompanion(cp.input, {
+      missingVisibility: "standard_installation",
+      modify: (state) => {
+        for (const server of state.corp.servers) {
+          for (const id of server.ice) {
+            state.corp.archives.push(id);
+            Object.assign(state.cardInstances[id]!, {
+              zone: { side: "corp", zone: "archives" },
+              faceup: true,
+              rezzed: false,
+            });
+          }
+          server.ice = [];
+        }
+      },
+    }).input;
     const bank = cp.input.playerView.servers.find((s) => s.id === "r1")!
       .root[0]!;
     if (kind === "positive") {

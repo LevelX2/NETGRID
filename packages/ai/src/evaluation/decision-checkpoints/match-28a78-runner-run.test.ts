@@ -31,9 +31,10 @@ function capture(index: number): Capture {
     ),
   ) as Capture;
   if (index === 85 || index === 90) {
-    bindExplicitZeroPublicStealQuotes(captured.input, [
-      521,
-    ]);
+    // Reserve admission is an ordinary-run contract. The native matchpoint
+    // deadline now releases speculative buffers for the last contest.
+    captured.input.playerView.opponent.agendaPoints = 2;
+    bindExplicitZeroPublicStealQuotes(captured.input, [521]);
   }
   return captured;
 }
@@ -78,7 +79,7 @@ describe("match 28a78 run costs and admission", () => {
     });
   });
   it.each([85, 90])(
-    "D%i does not start an information run with a blocked reserve",
+    "D%i ordinary companion does not start an information run with a blocked reserve",
     (index) => {
       const { input, decision } = replay(capture(index));
       const target = evaluateRunnerRunTargets({ input }).find(
@@ -94,8 +95,7 @@ describe("match 28a78 run costs and admission", () => {
       if (index === 85) {
         expect(plan?.selectedPlan).toMatchObject({
           moduleId: "runner.develop_board_and_hand",
-          instanceId:
-            "p3qysouaafvglehouuttnj25h1",
+          instanceId: "p3qysouaafvglehouuttnj25h1",
         });
         expect(plan?.executionOrigin?.rootPlanInstanceId).toBe(
           "p3qysouaafvglehouuttnj25h1",
@@ -107,19 +107,28 @@ describe("match 28a78 run costs and admission", () => {
       }
     },
   );
-  it("allows the same remote when its full reserve is funded", () => {
+  it("quotes a satisfied ordinary reserve once its exact credit gap is funded", () => {
     const funded = capture(90);
-    funded.input.playerView.own.credits = 17;
-    const { input, decision } = replay(funded);
+    const remote = () =>
+      evaluateRunnerRunTargets({ input: funded.input }).find(
+        (target) => target.actionId === "rs.r1",
+      )!;
+    expect(remote().prerunReserveQuote?.status).toBe("blocked");
+    funded.input.playerView.own.credits +=
+      remote().prerunReserveQuote!.creditGap;
+    expect(remote().prerunReserveQuote).toMatchObject({
+      riskTolerance: "standard",
+      status: "satisfied",
+      creditGap: 0,
+    });
+    expect(remote().routeQuote).toMatchObject({
+      reachability: "conditional_access",
+    });
     expect(
-      evaluateRunnerRunTargets({ input }).find(
-        (t) => t.targetServerId === "r1",
-      )?.prerunReserveQuote,
-    ).toMatchObject({ creditGap: 0 });
-    expect(decision.actionId).toBe("rs.r1");
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan?.moduleId,
-    ).toBe("runner.contest_remote");
+      funded.input.legalActions.find((action) => action.actionId === "rs.r1"),
+    ).toMatchObject({
+      expiresAtStateVersion: funded.input.playerView.stateVersion,
+    });
   });
   it("fails closed when the remaining-subroutine contract is absent", () => {
     const value = capture(88);

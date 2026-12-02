@@ -19,6 +19,7 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { assessCorpExactIceRezAgainstScoreReserves } from "../../corp/defense/corp-defense-score-reserve";
 import { isValidDefenseSignal } from "../../corp/defense/defense-validation";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
+import { bindCurrentCentralAccessCompanion } from "./current-central-access.test-support";
 
 function currentRoute(input: AiDecisionInputWithDeckCapabilities) {
   const source = input.playerView.servers.find((s) => s.id === "rd")!.ice[0]!;
@@ -40,7 +41,7 @@ function currentRoute(input: AiDecisionInputWithDeckCapabilities) {
 }
 
 function capture() {
-  return JSON.parse(
+  const captured = JSON.parse(
     readFileSync(
       new URL(
         "../../../../../data/scenarios/ai-decision-checkpoints/cp-52de-d7-defense-replay.json",
@@ -53,6 +54,8 @@ function capture() {
     runtime: AiRuntimeCheckpointV1;
     validation: Record<string, boolean>;
   };
+  bindCurrentCentralAccessCompanion(captured.input, 1);
+  return captured;
 }
 
 function decide(
@@ -98,8 +101,7 @@ describe("match 52de cross-server defense reserve", () => {
     expect(decision.fallbackUsed).toBe(false);
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: "penw02zfrkklof54c2nuye5att",
-      leafExecutorInstanceId:
-        "penw02zfrkklof54c2nuye5att",
+      leafExecutorInstanceId: "penw02zfrkklof54c2nuye5att",
       selectedStep: {
         stepId: "penw02zfrkklof54c2nuye5att:allocate",
       },
@@ -154,9 +156,7 @@ describe("match 52de cross-server defense reserve", () => {
       claims: [{ serverId: "hq", credits: 2 }],
     });
     expect(assessment.claims[0]!.expectedPoints).toBeCloseTo(4 / 3);
-    expect(assessment.claims[0]!.iceIds).toEqual([
-      "c2x9",
-    ]);
+    expect(assessment.claims[0]!.iceIds).toEqual(["c2x9"]);
   });
 
   it("does not claim protection from a stale rez quote", () => {

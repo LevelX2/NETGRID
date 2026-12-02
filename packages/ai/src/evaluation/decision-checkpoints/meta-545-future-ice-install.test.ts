@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 afterEach(resetResidentPlanPortfolioMemory);
 function fixture(name: string) {
   const f = JSON.parse(
@@ -17,8 +18,12 @@ function fixture(name: string) {
   return f;
 }
 function decide(name: string) {
-  const f = fixture(name),
-    before = JSON.stringify(f.input);
+  const f = fixture(name);
+  if (name === "545-r3-g11-d44.json")
+    f.input = corpVisibleBoardCompanion(f.input, {
+      missingVisibility: "standard_installation",
+    }).input;
+  const before = JSON.stringify(f.input);
   restoreAiRuntimeCheckpoint(
     f.input,
     f.input.ownDeckSnapshot.deckSnapshotId,
@@ -94,9 +99,7 @@ describe("position-bound ICE installation", () => {
       )!;
       expect(action.type).toBe("install_card");
       expect(action.payload.placement).toBe("ice");
-      const expected = name.includes("g26")
-        ? 437
-        : 470;
+      const expected = name.includes("g26") ? 437 : 470;
       expect(
         f.input.playerView.own.gripOrHq.find(
           (c: { instanceId: string }) => c.instanceId === action.source,
@@ -119,7 +122,8 @@ describe("position-bound ICE installation", () => {
       input = f.input;
     const action = input.legalActions.find(
       (a: any) =>
-        a.payload?.serverId === "hq" && referencesDefaultDeckCard(a.source, 437),
+        a.payload?.serverId === "hq" &&
+        referencesDefaultDeckCard(a.source, 437),
     );
     const source = input.playerView.own.gripOrHq.find(
       (c: any) => c.instanceId === action.source,
@@ -158,7 +162,8 @@ describe("position-bound ICE installation", () => {
       input = f.input;
     const action = input.legalActions.find(
       (a: any) =>
-        a.payload?.serverId === "hq" && referencesDefaultDeckCard(a.source, 437),
+        a.payload?.serverId === "hq" &&
+        referencesDefaultDeckCard(a.source, 437),
     );
     const source = input.playerView.own.gripOrHq.find(
       (c: any) => c.instanceId === action.source,
@@ -175,7 +180,8 @@ describe("position-bound ICE installation", () => {
       input = f.input;
     const action = input.legalActions.find(
       (a: any) =>
-        a.payload?.serverId === "hq" && referencesDefaultDeckCard(a.source, 437),
+        a.payload?.serverId === "hq" &&
+        referencesDefaultDeckCard(a.source, 437),
     );
     const source = input.playerView.own.gripOrHq.find(
       (c: any) => c.instanceId === action.source,

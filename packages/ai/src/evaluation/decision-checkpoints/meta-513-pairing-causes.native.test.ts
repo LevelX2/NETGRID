@@ -88,9 +88,7 @@ it("admits the native G5/D170 Lucidrine remote contest through the live DTO", ()
   const { input } = native("g5d170");
   const { d, pf } = decide(input);
   expect(pf.selectedPlan?.moduleId).toBe("runner.contest_remote");
-  expect(d.actionId).toBe(
-    "rh.c1wx.r1.c1wx.394",
-  );
+  expect(d.actionId).toBe("rh.c1wx.r1.c1wx.394");
   const route = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === d.actionId,
   )!;
@@ -155,9 +153,7 @@ it("retains mature development cashout as an executable ordinary-priority candid
     phase: "cash_out",
     signal: {
       priorityClass: "P4",
-      actionIds: [
-        "r1.c29d.c29d.activated.441",
-      ],
+      actionIds: ["r1.c29d.c29d.activated.441"],
       evidenceCodes: expect.arrayContaining([
         "runner_credit_bank_cashout_for_mature_development_funding",
       ]),
@@ -166,6 +162,9 @@ it("retains mature development cashout as an executable ordinary-priority candid
 });
 it("keeps both Broker balances when changing the funded remote would leave a safer R&D route", () => {
   const { input } = native("g23d288");
+  // Ordinary route comparison. The native matchpoint deadline correctly
+  // prioritizes its last Remote contest over a safer optional central run.
+  input.playerView.opponent.agendaPoints = 0;
   const { d, pf } = decide(input);
   expect(d.actionId).toBe("rs.rd");
   expect(pf.selectedPlan?.moduleId).toBe("runner.pressure_central");
@@ -179,12 +178,20 @@ it("keeps both Broker balances when changing the funded remote would leave a saf
       brokerWithdrawals.has(entry.actionId),
     ),
   ).toEqual([
-    expect.objectContaining({ whyNot: expect.arrayContaining([
-      expect.stringContaining("runner_credit_bank_hold_spending_budget_funded"),
-    ]) }),
-    expect.objectContaining({ whyNot: expect.arrayContaining([
-      expect.stringContaining("runner_credit_bank_hold_spending_budget_funded"),
-    ]) }),
+    expect.objectContaining({
+      whyNot: expect.arrayContaining([
+        expect.stringContaining(
+          "runner_credit_bank_hold_spending_budget_funded",
+        ),
+      ]),
+    }),
+    expect.objectContaining({
+      whyNot: expect.arrayContaining([
+        expect.stringContaining(
+          "runner_credit_bank_hold_spending_budget_funded",
+        ),
+      ]),
+    }),
   ]);
   const route = evaluateRunnerRunTargets({ input }).find(
     (t) => t.actionId === "rs.r1",
@@ -244,15 +251,9 @@ it("allowlists the Engine's unresolved state without synthesizing numeric streng
 it("preserves the actual seeded Engine strength after the first native run action", () => {
   const cp = load("g5d170");
   let state = load("g5d170", "engine-state") as GameState;
-  state = apply(
-    state,
-    "runner",
-    "rh.c1wx.r1.c1wx.394",
-  );
+  state = apply(state, "runner", "rh.c1wx.r1.c1wx.394");
   const view = getPlayerView(state, "runner"),
-    original = view.own.rig!.find(
-      (c) => c.definitionId === 214,
-    )!;
+    original = view.own.rig!.find((c) => c.definitionId === 214)!;
   expect(original.randomRunStrengthState?.status).toBe("resolved");
   const dto = buildAiDecisionInputDto({
     ...cp.input,
@@ -287,8 +288,7 @@ it.each([
   (status, actualStrength, currentStrengthAdjustment, strength) => {
     const cp = load("g5d170"),
       card = cp.input.playerView.own.rig.find(
-        (c: { definitionId: number }) =>
-          c.definitionId === 214,
+        (c: { definitionId: number }) => c.definitionId === 214,
       );
     card.randomRunStrengthState = {
       status,
@@ -306,15 +306,11 @@ it("continues native G32 Shock with the exact legal Boon pump instead of accepti
   const { input } = native("g32d305");
   const { d, pf } = decide(input);
   expect(pf.selectedPlan?.moduleId).toBe("runner.convert_run_window");
-  expect(d.actionId).toBe(
-    "rj.c1bm.c1bm.c1bm.c2yt.277",
-  );
+  expect(d.actionId).toBe("rj.c1bm.c1bm.c1bm.c2yt.277");
 });
 it("quotes a hypothetical pumped resolved breaker without mutating its current public state", () => {
   const { input } = native("g32d305");
-  const boon = input.playerView.own.rig!.find(
-    (c) => c.definitionId === 214,
-  )!;
+  const boon = input.playerView.own.rig!.find((c) => c.definitionId === 214)!;
   const before = structuredClone(boon);
   const ice = input.playerView.run!.encounteredIce!;
   const result = creditsToBreakVisibleSubroutinesWithBreaker(
@@ -351,8 +347,7 @@ it("executes the native G32 pump, break and remaining run through the current En
         expect(corp[0]!.type).toBe("decline_rez");
         state = apply(state, "corp", corp[0]!.actionId);
       } else {
-        const originalRezId =
-          "cq.c31a.c31a";
+        const originalRezId = "cq.c31a.c31a";
         expect(corp).toHaveLength(2);
         expect(corp.filter((a) => a.type === "decline_rez")).toHaveLength(1);
         expect(corp.find((a) => a.actionId === originalRezId)?.type).toBe(
@@ -391,9 +386,7 @@ it("preserves signed public adjustments, including a negative visible strength",
 });
 it("pays the full pump deficit from an already resolved negative strength", () => {
   const { input } = native("g32d305");
-  const boon = input.playerView.own.rig!.find(
-    (c) => c.definitionId === 214,
-  )!;
+  const boon = input.playerView.own.rig!.find((c) => c.definitionId === 214)!;
   boon.randomRunStrengthState = {
     status: "resolved",
     actualStrength: 2,
@@ -421,9 +414,7 @@ it("preserves only the public opponent Rig random-strength fact in the Corp DTO"
     playerView: view,
     legalActions: getLegalActions(state, "corp"),
   });
-  const source = view.opponent.rig!.find(
-    (c) => c.definitionId === 214,
-  )!;
+  const source = view.opponent.rig!.find((c) => c.definitionId === 214)!;
   expect(
     dto.playerView.opponent.rig!.find(
       (c) => c.instanceId === source.instanceId,
@@ -433,9 +424,7 @@ it("preserves only the public opponent Rig random-strength fact in the Corp DTO"
 });
 it("rejects an inconsistent original resolved fact before deriving the hypothetical pump", () => {
   const { input } = native("g32d305");
-  const boon = input.playerView.own.rig!.find(
-    (c) => c.definitionId === 214,
-  )!;
+  const boon = input.playerView.own.rig!.find((c) => c.definitionId === 214)!;
   boon.randomRunStrengthState = {
     status: "resolved",
     actualStrength: 2,

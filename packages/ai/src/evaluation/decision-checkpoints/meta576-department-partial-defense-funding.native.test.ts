@@ -14,6 +14,7 @@ import { prepareCorpDefenseDiscovery } from "../../corp/defense/defense-discover
 import { corpFundedDefenseContinuationWindow } from "../../corp/defense/corp-funded-continuation-window";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import type { AiRuntimeCheckpointV1 } from "./runtime-checkpoint";
+import { corpVisibleBoardCompanion } from "./corp-visible-board-companion.test-support";
 function native() {
   const f = JSON.parse(
     readFileSync(
@@ -29,6 +30,9 @@ function native() {
     validation: Record<string, boolean>;
   };
   expect(Object.values(f.validation)).toEqual(Array(9).fill(true));
+  f.input = corpVisibleBoardCompanion(f.input, {
+    missingVisibility: "standard_installation",
+  }).input;
   return f;
 }
 function windowParams(
@@ -59,7 +63,7 @@ function windowParams(
   };
 }
 beforeEach(resetResidentPlanPortfolioMemory);
-it("retains the Defense funding parent while loading a profitable two-action bank cycle below its long-term target", () => {
+it("keeps a profitable quoted bank cycle while the old composed Defense route is uncertified", () => {
   const f = native(),
     input = f.input;
   expect(input.playerView.own).toMatchObject({ credits: 7, clicks: 2 });
@@ -83,39 +87,49 @@ it("retains the Defense funding parent while loading a profitable two-action ban
   expect(action.expiresAtStateVersion).toBe(237);
   const p = d.decisionDebug!.planFirstDecision!;
   expect(p.selectedPlan?.moduleId).toBe("corp.economy");
-  expect(p.rootPlanInstanceId).toBe(
-    "penw02zfrkklof54c2nuye5att",
-  );
+  expect(p.rootPlanInstanceId).toBe(p.leafExecutorInstanceId);
   expect(p.route).toMatchObject({
     actionId: action.actionId,
     stateVersion: 237,
   });
-  expect(p.selectedPlan?.parentNeedId).toContain("install:hq:");
+  expect(p.selectedPlan?.dedupeKey).toContain("economy-hosted-bank-investment");
+  expect(p.selectedPlan?.parentNeedId).toBeUndefined();
 });
-it("does not reserve an unfunded no-progress installation but retains its genuinely funded window", () => {
-  const f = native(),
-    params = windowParams(f.input, f.runtime.residentPlanPortfolio);
+it("does not turn an uncertified composed installation into a window by adding credits", () => {
+  const f = native();
+  const params = (credits: number) =>
+    windowParams(
+      corpVisibleBoardCompanion(f.input, {
+        missingVisibility: "standard_installation",
+        modify: (state) => {
+          state.corp.credits = credits;
+        },
+      }).input,
+      f.runtime.residentPlanPortfolio,
+    );
   const low = corpFundedDefenseContinuationWindow({
-    ...params,
+    ...params(8),
     available: { credits: 8, clicks: 1 },
   });
-  expect(low).toEqual({ actionIds: [], unknown: [] });
+  expect(low.actionIds).toEqual([]);
+  expect(low.unknown).toContain(
+    "cc.c311.hq.c311.5:corp_ice_install_assessment_unknown:post_install_rez_composition_not_certified",
+  );
   const funded = corpFundedDefenseContinuationWindow({
-    ...params,
+    ...params(32),
     available: { credits: 32, clicks: 1 },
   });
-  expect(funded.unknown).toEqual([]);
-  expect(funded.actionIds).toContain(
-    "cc.c311.hq.c311.5",
+  expect(funded.actionIds).not.toContain("cc.c311.hq.c311.5");
+  expect(funded.actionIds).toContain("cc.c311.rd.c311.2");
+  expect(funded.unknown).toContain(
+    "cc.c311.hq.c311.5:corp_ice_install_assessment_unknown:post_install_rez_composition_not_certified",
   );
 });
 it("retains a veto when the current Engine post-install quote is missing", () => {
   const f = native(),
     input = structuredClone(f.input),
     action = input.legalActions.find(
-      (a) =>
-        a.actionId ===
-        "cc.c311.hq.c311.5",
+      (a) => a.actionId === "cc.c311.hq.c311.5",
     )!;
   delete action.payload!.postInstallRezQuoteComplete;
   const params = windowParams(input, f.runtime.residentPlanPortfolio);

@@ -99,7 +99,9 @@ describe("match series 70BE real Engine regressions", () => {
     const selected = input.legalActions.find(
       (action) => action.actionId === decision.actionId,
     );
-    const decoder = state.runner.grip.find((id) => state.cardInstances[id]?.definitionId === 591);
+    const decoder = state.runner.grip.find(
+      (id) => state.cardInstances[id]?.definitionId === 591,
+    );
     expect(decoder).toBeDefined();
     expect(selected?.type).toBe("install_card");
     expect(selected?.payload).toMatchObject({ cardId: decoder });
@@ -240,13 +242,19 @@ describe("match series 70BE real Engine regressions", () => {
     expect(decision.evidence).toContain("plan_module:runner.pressure_central");
     const after = applyDecision(state, "runner", decision);
     expect(after.run?.attackedServerId).toBe("rd");
-    const replay = replayEvents(state, after.eventLog.slice(state.eventLog.length));
+    const replay = replayEvents(
+      state,
+      after.eventLog.slice(state.eventLog.length),
+    );
     expect(replay.ok).toBe(true);
     expect(hashGameState(replay.state)).toBe(hashGameState(after));
   });
 
-  it("keeps a visible immediate remote score threat as a hand-buffer override", () => {
+  it("keeps a visible terminal remote score threat as a hand-buffer override", () => {
     const state = runnerTurnState("series-70be-hand-buffer-score-threat");
+    // The override belongs to a public terminal deadline; an ordinary score
+    // threat may still spend a spare action on its low-Grip preparation.
+    state.agendaPointsToWin = 2;
     RealEngineFixtureBuilder.forState(state)
       .withRunnerGripSize(0)
       .withRunnerCardInGrip(RUSH_HOUR)
@@ -264,7 +272,10 @@ describe("match series 70BE real Engine regressions", () => {
     });
     const after = applyDecision(state, "runner", decision);
     expect(after.run?.attackedServerId).toBe("r1");
-    const replay = replayEvents(state, after.eventLog.slice(state.eventLog.length));
+    const replay = replayEvents(
+      state,
+      after.eventLog.slice(state.eventLog.length),
+    );
     expect(replay.ok).toBe(true);
     expect(hashGameState(replay.state)).toBe(hashGameState(after));
   });

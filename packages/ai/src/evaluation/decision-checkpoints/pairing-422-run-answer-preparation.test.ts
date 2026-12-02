@@ -17,11 +17,16 @@ import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { runnerDefenseHandBufferFacts } from "../../runner/defense-recovery/defense-signals";
 import { bindSyntheticAgendaStealQuotes } from "../../agenda-steal-quotes.test-support";
+import { withNewUnknownRemoteRoot } from "./new-unknown-remote-root.test-support";
 
 function currentContestInput(input: AiDecisionInputWithDeckCapabilities) {
   // Explicit current companion: no public steal surcharge and no known agenda.
   // The unmodified capture remains a missing-quote negative below.
   bindSyntheticAgendaStealQuotes(input, "r1", 0, {});
+  // The old capture now correctly remembers a depleted asset at this slot.
+  // These preparation controls need a genuinely new, contestable root.
+  withNewUnknownRemoteRoot(input, "r1");
+  input.playerView.opponent.agendaPoints = 0;
   return input;
 }
 
@@ -51,9 +56,7 @@ function replay(json: unknown) {
 
 it("prepares the exposed heap top for an affordable same-turn buried coverage answer", () => {
   const { capture, decision, portfolio, action } = replay(heapJson);
-  expect(action?.payload?.targetCardId).toBe(
-    "ca9",
-  );
+  expect(action?.payload?.targetCardId).toBe("ca9");
   expect(action?.payload?.cardImplementationEffectKind).toBe(
     "move_top_trash_to_grip",
   );
@@ -62,9 +65,7 @@ it("prepares the exposed heap top for an affordable same-turn buried coverage an
     (p) => p.instanceId === portfolio.executorInstanceId,
   )!;
   expect(executor.moduleId).toBe("runner.rig_and_coverage");
-  expect(executor.parentInstanceId).toBe(
-    "p1p4xezjcxov79rno40lq3f7rv",
-  );
+  expect(executor.parentInstanceId).toBe("p1p4xezjcxov79rno40lq3f7rv");
   expect(capture.input.playerView.own.clicks).toBe(4);
 });
 
@@ -117,8 +118,7 @@ it.each([
   if (variant === "stale_target") recovery.payload!.targetCardId = "old_top";
   if (variant === "stale_action") recovery.expiresAtStateVersion--;
   if (variant === "unknown_ice")
-    input.playerView.servers.find((s) => s.id === "r1")!.ice[0]!.known =
-      false;
+    input.playerView.servers.find((s) => s.id === "r1")!.ice[0]!.known = false;
   const candidates = buildActionSemanticCandidates({
     legalActions: input.legalActions,
     observerSide: "runner",
@@ -187,7 +187,7 @@ it.each([
 );
 
 it.each([heapJson, handJson, temporaryHandJson])(
-  "keeps the raw capture without a steal quote closed to contest preparation",
+  "keeps the raw capture with incomplete current access evidence closed to contest preparation",
   (capture) => {
     const input = structuredClone(
       capture.input,
@@ -196,8 +196,9 @@ it.each([heapJson, handJson, temporaryHandJson])(
       (t) => t.targetServerId === "r1",
     )!;
     expect(target.accessPayoffContestable).toBe(false);
-    expect(target.evidence).toContain(
-      "run_target_agenda_steal_credit_requirement:unknown",
-    );
+    expect(
+      input.playerView.servers.find((server) => server.id === "r1")
+        ?.runnerAgendaStealCostQuote,
+    ).toBeUndefined();
   },
 );

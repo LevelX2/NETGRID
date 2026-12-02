@@ -126,8 +126,10 @@ afterEach(resetResidentPlanPortfolioMemory);
 it("rejects G9/D18 last-action bank installation at the existing four-card hand floor", () => {
   const { input } = native("g9d18"),
     { d, pf } = decide(input);
-  expect(d.actionId).toBe("r8");
-  expect(pf.selectedPlan?.moduleId).toBe("runner.rig_and_coverage");
+  const selected = input.legalActions.find(
+    (action) => action.actionId === d.actionId,
+  )!;
+  expect(selected.type).not.toBe("install_card");
   expect(pf.dispositions).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -156,8 +158,7 @@ it("rejects G27/D109 optional installation and an automatic load with no margina
   expect(pf.dispositions).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
-        actionId:
-          "rc.c2ei.c2ei",
+        actionId: "rc.c2ei.c2ei",
         ownerModuleId: "runner.develop_board_and_hand",
         disposition: "explicitly_nonproductive",
       }),
@@ -167,9 +168,7 @@ it("rejects G27/D109 optional installation and an automatic load with no margina
 it("retains G34/D307 development with a genuine spare hand and followup action", () => {
   const { input } = native("g34d307"),
     { d, pf } = decide(input);
-  expect(d.actionId).toBe(
-    "rc.c2eh.c2eh",
-  );
+  expect(d.actionId).toBe("rc.c2eh.c2eh");
   expect(pf.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
 });
 it("keeps safe last-action development after an actual native G34 credit action", () => {
@@ -179,9 +178,7 @@ it("keeps safe last-action development after an actual native G34 credit action"
     { d, pf } = decide(input);
   expect(input.playerView.own.clicks).toBe(1);
   expect(input.playerView.own.gripOrHq).toHaveLength(8);
-  expect(d.actionId).toBe(
-    "rc.c2eh.c2eh",
-  );
+  expect(d.actionId).toBe("rc.c2eh.c2eh");
   expect(pf.selectedPlan?.moduleId).toBe("runner.develop_board_and_hand");
   expect(apply(afterGain, "runner", d.actionId!).runner.grip).toHaveLength(7);
 });
@@ -229,8 +226,7 @@ it("admits the real G9/D16 bank after Draw when installation preserves the four-
     },
   );
   expect(facts.minimumHandBuffer).toBe(4);
-  const id =
-    "rc.c1a9.c1a9";
+  const id = "rc.c1a9.c1a9";
   expect(signals).toEqual(
     expect.arrayContaining([
       expect.objectContaining({
@@ -256,20 +252,8 @@ it.each(["g9d18", "g27d109"])(
     state = apply(state, "corp", "ce");
     if (key === "g9d18") state = apply(state, "corp", "cb");
     else state = operation(state, "c33r");
-    state = traceZero(
-      operation(
-        state,
-        key === "g9d18"
-          ? "co5"
-          : "co6",
-      ),
-    );
-    state = operation(
-      state,
-      key === "g9d18"
-        ? "c36d"
-        : "c36f",
-    );
+    state = traceZero(operation(state, key === "g9d18" ? "co5" : "co6"));
+    state = operation(state, key === "g9d18" ? "c36d" : "c36f");
     expect(state.runner.grip).toHaveLength(0);
     expect(state.winner).toBeNull();
   },

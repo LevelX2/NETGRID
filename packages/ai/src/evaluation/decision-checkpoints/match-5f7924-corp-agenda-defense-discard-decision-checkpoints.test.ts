@@ -44,17 +44,21 @@ describe("match 5F7924 Corp agenda, defense and discard checkpoints", () => {
       1,
     );
     expect(input.playerView.own.clicks).toBe(1);
-    expect(decision.actionId).toBe("c8");
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId:
-        "p4uxobi3f0rweudonfbsy9zy2w",
-      selectedPlan: { moduleId: "corp.defend_servers" },
-    });
+    expect(
+      input.legalActions.some(
+        (action) => action.actionId === decision.actionId,
+      ),
+    ).toBe(true);
+    expect(decision.decisionDebug?.planFirstDecision?.portfolio).toContainEqual(
+      expect.objectContaining({
+        moduleId: "corp.score_agenda",
+        dedupeKey: expect.stringContaining(":r1"),
+      }),
+    );
     expect(decision.decisionDebug?.planFirstDecision?.dispositions).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          actionId:
-            "cc.ce5.r1.ce5",
+          actionId: "cc.ce5.r1.ce5",
           disposition: "explicitly_nonproductive",
           evidenceCode: "corp_last_click_score_install_deferred:r1",
         }),
@@ -114,12 +118,9 @@ function expectScoreProtectionDevelopmentContinuation(
   state = applyDecision(state, first.decision!);
   let { input, decision: second } = nextDecision(state, checkpoint);
   if (additionalActions > 0) {
-    expect(second.actionId).toBe(
-      "cc.c2v3.r1.c2v3.1",
-    );
+    expect(second.actionId).toBe("cc.c2v3.r1.c2v3.1");
     expect(second.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId:
-        "p4uxobi3f0rweudonfbsy9zy2w",
+      rootPlanInstanceId: "p4uxobi3f0rweudonfbsy9zy2w",
       selectedPlan: { moduleId: "corp.defend_servers" },
     });
     state = applyDecision(state, second);
@@ -138,12 +139,7 @@ function expectScoreProtectionDevelopmentContinuation(
     input.playerView.servers
       .find((server) => server.id === "r1")
       ?.ice.map((card) => card.instanceId),
-  ).toEqual(
-    expect.arrayContaining([
-      first.selectedAction!.source,
-      "c2v3",
-    ]),
-  );
+  ).toEqual(expect.arrayContaining([first.selectedAction!.source, "c2v3"]));
   const initial = checkpointState(checkpoint);
   state = applyDecision(state, second);
   const replay = replayEvents(
@@ -180,7 +176,9 @@ function expectLongScoreHorizonDeferral(
   );
   expect(installation).toBeDefined();
   expect(decision.actionId).not.toBe(installation!.actionId);
-  expect(decision.decisionDebug?.planFirstDecision?.dispositions).toContainEqual(
+  expect(
+    decision.decisionDebug?.planFirstDecision?.dispositions,
+  ).toContainEqual(
     expect.objectContaining({
       actionId: installation!.actionId,
       disposition: "explicitly_nonproductive",

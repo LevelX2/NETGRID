@@ -3,6 +3,7 @@ import first from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719
 import second from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-g37-d305-bank-original.json";
 import fundedControl from "../../../../../data/scenarios/ai-decision-checkpoints/cp-p719-g35-d372-bank-funded-hold-control.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import {
@@ -16,14 +17,14 @@ it.each([
   ["G35/D371", first],
   ["G37/D305", second],
 ] as const)(
-  "binds the ready bank to the admitted remote reserve need: %s",
+  "holds the ready bank when the native terminal contest needs no speculative reserve: %s",
   (_label, original) => {
     const cp = structuredClone(original) as unknown as {
       input: AiDecisionInputWithDeckCapabilities;
       runtime: AiRuntimeCheckpointV1;
     };
-    const bank = cp.input.legalActions.find((action) =>
-      action.payload?.cardImplementationAbilityId === 441,
+    const bank = cp.input.legalActions.find(
+      (action) => action.payload?.cardImplementationAbilityId === 441,
     )!;
     expect(bank).toBeDefined();
     resetResidentPlanPortfolioMemory();
@@ -34,16 +35,24 @@ it.each([
     );
     const decision = chooseAiAction(cp.input);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.actionId).toBe(bank.actionId);
+    expect(
+      evaluateRunnerRunTargets({ input: cp.input }).find(
+        (target) => target.actionId === "rs.r1",
+      )?.prerunReserveQuote,
+    ).toMatchObject({
+      riskTolerance: "terminal_remote_last_chance",
+      creditGap: 0,
+      requiredCredits: 0,
+    });
+    expect(decision.actionId).toBe("rs.r1");
     expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
       rootPlanInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
       selectedPlan: {
-        moduleId: "runner.credit_bank",
-        parentInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
-        parentNeedId: "run-support:remote:r1",
+        moduleId: "runner.contest_remote",
       },
+      leafExecutorInstanceId: "p1p4xezjcxov79rno40lq3f7rv",
       route: {
-        actionId: bank.actionId,
+        actionId: decision.actionId,
         stateVersion: cp.input.playerView.stateVersion,
       },
     });
@@ -57,8 +66,8 @@ it("preserves the funded run and holds the bank once the concrete need is gone",
   };
   expect(cp.input.playerView.own.clicks).toBe(3);
   expect(
-    cp.input.legalActions.some((action) =>
-      action.payload?.cardImplementationAbilityId === 441,
+    cp.input.legalActions.some(
+      (action) => action.payload?.cardImplementationAbilityId === 441,
     ),
   ).toBe(true);
   resetResidentPlanPortfolioMemory();

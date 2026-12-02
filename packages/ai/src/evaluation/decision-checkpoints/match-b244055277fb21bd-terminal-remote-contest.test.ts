@@ -5,14 +5,13 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { currentRemoteReserveFixture } from "./current-remote-reserve.test-support";
-import {
-  restoreAiRuntimeCheckpoint,
-} from "./runtime-checkpoint";
+import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
 
 describe("match b244055277fb21bd terminal remote contest", () => {
-  it("does not admit a fresh native contest with a blocked unknown-ICE reserve", () => {
+  it("retains the unknown-ICE reserve for an ordinary companion without a terminal deadline", () => {
     resetResidentPlanPortfolioMemory();
     const capture = currentRemoteReserveFixture(3, false);
+    capture.input.playerView.opponent.agendaPoints = 2;
     restoreAiRuntimeCheckpoint(
       capture.input,
       capture.input.ownDeckSnapshot!.deckSnapshotId,

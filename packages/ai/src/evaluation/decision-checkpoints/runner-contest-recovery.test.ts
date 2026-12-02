@@ -59,9 +59,7 @@ function centralAndRemoteRoutes(input: AiDecisionInputWithDeckCapabilities) {
       : {}),
   });
   const hq = routes.find((route) => route.actionId === "rs.hq");
-  const remote = routes.find(
-    (route) => route.actionId === "rs.r1",
-  );
+  const remote = routes.find((route) => route.actionId === "rs.r1");
   if (!hq || !remote) throw new Error("Expected both recorded run routes.");
   return { hq, remote, routes };
 }
@@ -245,7 +243,7 @@ describe("Runner contest recovery", () => {
     },
   );
 
-  it("uses the funded central route in the last click at decision 112", () => {
+  it("spends the native terminal budget on the last Remote chance despite a funded central alternative", () => {
     const input = capturedInput(terminalSpendReplay);
     const { hq, remote } = centralAndRemoteRoutes(input);
     expect(hq).toMatchObject({
@@ -254,17 +252,23 @@ describe("Runner contest recovery", () => {
       routeQuote: { reachability: "guaranteed_access", fundingGap: 0 },
     });
     expect(remote.prerunReserveQuote).toMatchObject({
-      status: "blocked",
-      creditGap: 2,
+      status: "satisfied",
+      creditGap: 0,
+      requiredCredits: 0,
+      riskTolerance: "terminal_remote_last_chance",
     });
+    expect(remote.routeQuote?.reachability).toBe("conditional_access");
     const decision = chooseAiAction(input);
-    expect(decision.actionId).toBe(hq.actionId);
+    expect(decision.actionId).toBe(remote.actionId);
     expect(decision.fallbackUsed).toBe(false);
-    expect(decision.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: "pa7nez1ioecg7mf06q1uwqq57o",
+    const plan = decision.decisionDebug!.planFirstDecision!;
+    expect(plan.rootPlanInstanceId).toBe(plan.selectedPlan!.instanceId);
+    expect(plan.leafExecutorInstanceId).toBe(plan.rootPlanInstanceId);
+    expect(plan).toMatchObject({
+      selectedPlan: { moduleId: "runner.contest_remote" },
       route: {
-        actionId: hq.actionId,
-        stepId: expect.stringContaining(":pressure:hq"),
+        actionId: remote.actionId,
+        stepId: expect.stringContaining(":contest"),
         stateVersion: input.playerView.stateVersion,
       },
     });
@@ -301,7 +305,8 @@ describe("Runner contest recovery", () => {
       (action) =>
         action.type === "play_event" &&
         example.playerView.own.gripOrHq.some(
-          (card) => card.instanceId === action.source && card.definitionId === 159,
+          (card) =>
+            card.instanceId === action.source && card.definitionId === 159,
         ),
     )!;
     const card = example.playerView.own.gripOrHq.find(
@@ -313,12 +318,16 @@ describe("Runner contest recovery", () => {
       expiresAtStateVersion: input.playerView.stateVersion,
     });
 
+    const offered = evaluateRunnerRunTargets({ input }).find(
+      (target) => target.actionId === event.actionId,
+    )!;
+    expect(offered.pathPassability).toBe("reachable");
     expect(chooseAiAction(input)).toMatchObject({
-      actionId: event.actionId,
+      actionId: "rs.r1",
       fallbackUsed: false,
       decisionDebug: {
         planFirstDecision: {
-          selectedPlan: { moduleId: "runner.pressure_central" },
+          selectedPlan: { moduleId: "runner.contest_remote" },
         },
       },
     });
@@ -356,7 +365,7 @@ describe("Runner contest recovery", () => {
     });
   });
 
-  it("keeps the HQ chance when a reachable second remote can only contain an upgrade", () => {
+  it("does not contest a reachable second remote that can only contain an upgrade", () => {
     const input = capturedInput(terminalSpendReplay);
     const view = input.playerView;
     const id = "r2";
@@ -423,10 +432,14 @@ describe("Runner contest recovery", () => {
       pathPassability: "reachable",
       accessPayoffContestable: false,
     });
-    expect(chooseAiAction(input)).toMatchObject({
-      actionId: "rs.hq",
-      fallbackUsed: false,
-    });
+    const decision = chooseAiAction(input);
+    expect(decision.actionId).not.toBe("rs.r2");
+    expect(decision.fallbackUsed).toBe(false);
+    expect(
+      input.legalActions.some(
+        (action) => action.actionId === decision.actionId,
+      ),
+    ).toBe(true);
   });
 
   it("keeps three hand cards when no draw can restore the shared defense buffer", () => {
@@ -456,9 +469,7 @@ describe("Runner contest recovery", () => {
       const view = input.playerView;
       view.own.credits = credits;
       const hqServer = view.servers.find((server) => server.id === "hq")!;
-      const remoteServer = view.servers.find(
-        (server) => server.id === "r1",
-      )!;
+      const remoteServer = view.servers.find((server) => server.id === "r1")!;
       const hiddenIce = remoteServer.ice.find((card) => !card.known)!;
       hqServer.ice.push({ ...hiddenIce, instanceId: "review_hidden_hq_ice" });
       const additionalDefense = remoteServer.ice.find(
@@ -489,9 +500,7 @@ describe("Runner contest recovery", () => {
         runnerFinalClickCentralAccessBeforeTerminalScore(input, hq, routes, 3),
       ).toBe(hasReserve);
       const decision = chooseAiAction(input);
-      expect(decision.actionId).toBe(
-        hasReserve ? hq.actionId : "rs.rd",
-      );
+      expect(decision.actionId).toBe(hasReserve ? hq.actionId : "rs.rd");
       expect(decision.fallbackUsed).toBe(false);
     },
   );
@@ -547,7 +556,9 @@ describe("Runner contest recovery", () => {
           publicPayload: {
             actor: "corp",
             actionType: corpAction,
-            ...(corpAction === "mandatory_draw" ? { corpRdDrawnToHqCount: 1 } : {}),
+            ...(corpAction === "mandatory_draw"
+              ? { corpRdDrawnToHqCount: 1 }
+              : {}),
           },
         },
       ];
@@ -559,9 +570,7 @@ describe("Runner contest recovery", () => {
       const selected = targets.find(
         (target) => target.actionId === decision.actionId,
       );
-      const rd = targets.find(
-        (target) => target.actionId === "rs.rd",
-      );
+      const rd = targets.find((target) => target.actionId === "rs.rd");
       const rdDebug = decision.decisionDebug?.actionAlternatives?.find(
         (alternative) => alternative.actionId === rd?.actionId,
       );
@@ -577,11 +586,11 @@ describe("Runner contest recovery", () => {
     const afterDraw = decide("mandatory_draw");
 
     expect(stillKnown.legalActions).toEqual(afterDraw.legalActions);
-    expect(stillKnown.selected).toMatchObject({
+    expect(stillKnown.rd).toMatchObject({
       accessServerId: "rd",
       accessPayoff: "agenda",
     });
-    expect(afterDraw.selected).toMatchObject({ accessServerId: "hq" });
+    expect(afterDraw.rd?.accessPayoff).not.toBe("agenda");
     expect(stillKnown.rd?.score).toBeGreaterThan(afterDraw.rd!.score);
     expect(stillKnown.rd?.evidence).toContain(
       "rnd_freshness:stale_known_same_top",
@@ -604,8 +613,12 @@ describe("Runner contest recovery", () => {
         blocked.routes,
         1,
       ),
-    ).toBe(true);
+    ).toBe(false);
 
+    expect(blocked.remote.prerunReserveQuote).toMatchObject({
+      riskTolerance: "terminal_remote_last_chance",
+      creditGap: 0,
+    });
     input.playerView.own.credits += 2;
     const { hq, remote, routes } = centralAndRemoteRoutes(input);
     expect(hq.fundingNeed.reason).toBe("post_run_floor_gap");

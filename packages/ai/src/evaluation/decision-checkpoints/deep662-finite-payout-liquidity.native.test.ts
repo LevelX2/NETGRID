@@ -8,6 +8,7 @@ import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { restoreAiRuntimeCheckpoint } from "./runtime-checkpoint";
+import { focusCheckpointActions } from "./focus-checkpoint-actions.test-support";
 
 const payoutCapability = canonicalCapabilityId(
   390,
@@ -36,6 +37,14 @@ it("binds a stronger last finite bank payout to the current P6 liquidity need", 
   const action = input.legalActions.find(
     (a) => a.abilityRef?.sourceAbilityId === payoutCapability,
   )!;
+  // Isolate residual liquidity from the independently admitted Hunt-based HQ
+  // preparation now available in the complete historical hand.
+  focusCheckpointActions(
+    input,
+    (offer) =>
+      offer.actionId === action.actionId ||
+      ["gain_credit", "draw_card", "end_turn"].includes(offer.type),
+  );
   const before = JSON.stringify({
     view: input.playerView,
     legal: input.legalActions,

@@ -4,6 +4,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildActionSemanticCandidates } from "../../action-semantic-candidate";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
 import { runnerInstallTaxTarget } from "../../runner/hand-development/ice-install-tax-target";
+import { focusCheckpointActions } from "./focus-checkpoint-actions.test-support";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import {
   restoreAiRuntimeCheckpoint,
@@ -42,6 +43,12 @@ describe("match 32b2 D45 ICE install-tax target", () => {
     const { input, runtime, validation } = structuredClone(capture);
     expect(Object.values(validation).every(Boolean)).toBe(true);
     expect(input.playerView.opponent).not.toHaveProperty("gripOrHq");
+    // Target binding is the contract here. An unrelated currently admitted
+    // direct HQ run is tested by the Central owner, not this installation.
+    focusCheckpointActions(
+      input,
+      (offer) => offer.type === "install_card" && offer.source === instanceId,
+    );
     restoreAiRuntimeCheckpoint(
       input,
       input.ownDeckSnapshot!.deckSnapshotId,
@@ -167,8 +174,7 @@ describe("match 32b2 D45 ICE install-tax target", () => {
       runnerInstallTaxTarget(input, definitionId, candidates)?.target?.serverId,
     ).toBe("r1");
 
-    input.playerView.servers.find((server) => server.id === "r1")!.ice =
-      [];
+    input.playerView.servers.find((server) => server.id === "r1")!.ice = [];
     expect(runnerInstallTaxTarget(input, definitionId, candidates)).toEqual({});
   });
 });
