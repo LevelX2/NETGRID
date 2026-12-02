@@ -176,20 +176,29 @@ export async function layoutCardFaces(page, cards) {
             const firstY =
               g.rules.bottom - font * 0.24 - (count - 1) * lineHeight;
             if (firstY - font * 0.84 < mainBottom + 18) continue;
-            const words = printedReminder.split(/\s+/u),
+            const words = [...card.ruleGroups.at(-1)],
               lines = [];
+            const space = width(" ", g.rules.fontFamily, font, false, true);
+            const itemWidth = (item) =>
+              width(item.raw, g.rules.fontFamily, font, item.bold, true);
             for (let index = 0; index < count && words.length; index++) {
               const y = firstY + index * lineHeight;
               const { left, right } = availableBounds(y, font);
-              let text = "";
+              let text = "",
+                used = 0;
+              const items = [];
               while (words.length) {
-                const next = text ? `${text} ${words[0]}` : words[0];
-                if (
-                  width(next, g.rules.fontFamily, font, false, true) >
-                  right - left
-                )
-                  break;
-                text = next;
+                const word = words[0];
+                const advance = word.items.reduce((sum, item) => sum + itemWidth(item), 0);
+                const gap = text ? space : 0;
+                if (used + gap + advance > right - left) break;
+                let x = left + used + gap;
+                for (const item of word.items) {
+                  items.push({ text: item.raw, x, ...(item.bold ? { bold: true } : {}) });
+                  x += itemWidth(item);
+                }
+                text = text ? `${text} ${word.raw}` : word.raw;
+                used += gap + advance;
                 words.shift();
               }
               if (!text) break;
@@ -197,8 +206,9 @@ export async function layoutCardFaces(page, cards) {
                 text,
                 x: left,
                 y,
-                width: width(text, g.rules.fontFamily, font, false, true),
+                width: used,
                 availableWidth: right - left,
+                items,
               });
             }
             if (!words.length)

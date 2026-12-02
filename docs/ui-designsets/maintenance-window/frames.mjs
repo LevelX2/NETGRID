@@ -6,6 +6,7 @@ import {
 import { WIDTH, HEIGHT, xml } from "../../../scripts/lib/card-frame-format.mjs";
 import { iceStrengthFieldSvg } from "../../../scripts/lib/ice-strength-field.mjs";
 import { SENTRY_GEOMETRY, sentryCardSvg } from "../../../scripts/lib/sentry-card-renderer.mjs";
+import { nodeFrameBase, nodeFrameOverlay } from "../../../scripts/lib/node-card-frame.mjs";
 
 export { WIDTH, HEIGHT, xml };
 export const FAMILIES = [
@@ -52,16 +53,17 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   const agenda = family === "agenda";
   const operation = family === "operation";
   const upgrade = family === "upgrade";
-  // Upgrades use the standard picture window; long texts can request more room.
-  const rulesInset = requestedRulesInset ?? (family === "program" ? 200 : 0);
+  const node = family === "node";
+  // Standard picture window; measured long texts can request more rule space.
+  const rulesInset = requestedRulesInset ?? 0;
   return {
     art: { x: 40, y: 42, w: 676, h: 528 - rulesInset },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 116 : 70, y: operation ? 669 : agenda ? 660 : upgrade ? 659 - rulesInset : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : upgrade ? 524 : 610, max: upgrade ? 44 : 33, fontFamily: "Arial,sans-serif", letterSpacing: 0 },
+    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 94 : 70, y: operation ? 669 : agenda ? 660 : upgrade ? 659 - rulesInset : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : upgrade ? 524 : node ? 580 : 610, max: upgrade ? 44 : 33, fontFamily: "Arial,sans-serif", letterSpacing: 0 },
     rules: {
-      x: operation ? 104 : agenda ? 103 : upgrade ? 116 : 72,
+      x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 96 : 72,
       y: operation ? 717 : agenda ? 708 : upgrade ? 720 - rulesInset : 694 - rulesInset,
-      width: operation ? 548 : agenda ? 563 : upgrade ? 524 : 606,
+      width: operation ? 548 : agenda ? 563 : upgrade ? 524 : node ? 580 : 606,
       bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
         ? [{ shape: "circle", cx: 654, cy: 946, radius: 53, padding: 10 }]
@@ -158,8 +160,7 @@ function circle(x, y, r, fill, extra = "") {
   return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${extra}/>`;
 }
 
-function bolts(p) {
-  const seam = geometry(p.family).art.y + geometry(p.family).art.h + 18;
+function bolts(seam) {
   return [[54, seam], [702, seam], [54, 1002], [702, 1002]].map(([x, y]) =>
     circle(x, y, 12, "#839382", 'stroke="#1d3027" stroke-width="3"') +
     path(`M${x-6} ${y+5}l12 -10`, "#34483d", 3),
@@ -195,6 +196,7 @@ function iceLowerPanel(card, id) {
 }
 
 function frameBase(card, id, p) {
+  if (card.family === "node") return nodeFrameBase(id, card.geometry ?? geometry("node"));
   if (card.family === "upgrade") {
     const frameGeometry = card.geometry ?? geometry(card.family);
     const inset = 570 - (frameGeometry.art.y + frameGeometry.art.h);
@@ -216,7 +218,8 @@ function frameBase(card, id, p) {
     result += rect(40, 114, 330, 892, `url(#${id}-ice-pixels)`);
     result += iceLowerPanel(card, id);
   } else {
-    const panelTop = geometry(card.family).art.y + geometry(card.family).art.h - 3;
+    const frameGeometry = card.geometry ?? geometry(card.family);
+    const panelTop = frameGeometry.art.y + frameGeometry.art.h - 3;
     result += rect(40, panelTop, 676, 1006 - panelTop, p.accent);
     if (card.family === "agenda") {
       result += rect(40, 567, 676, 439, `url(#${id}-agenda-blue)`);
@@ -231,7 +234,7 @@ function frameBase(card, id, p) {
       result += rect(40, panelTop, 676, 1006 - panelTop, `url(#${id}-mesh)`);
       const x = card.family === "agenda" ? 88 : 58;
       const insetTop = panelTop + 37;
-      result += rect(x, insetTop, 716-x, 1006 - insetTop, `url(#${id}-paper)`, 'rx="10"');
+      result += rect(x, insetTop, 716-x, 1006 - insetTop, `url(#${id}-paper)`, 'rx="10" data-frame-rules-panel="true"');
     }
   }
   return `<g id="${id}-frame-base">${result}</g>`;
@@ -263,6 +266,7 @@ function upgradeSideAttachments(id, inset) {
 }
 
 function frameOverlay(card, id, p) {
+  if (card.family === "node") return nodeFrameOverlay(id, card.geometry ?? geometry("node"));
   let content = "";
   if (card.family === "upgrade") {
     const frameGeometry = card.geometry ?? geometry(card.family);
@@ -277,14 +281,15 @@ function frameOverlay(card, id, p) {
   } else if (card.family === "ice") {
     content += path("M368 117v137h-14v81h14v158h-18v85h18v147h-15v93h15v188", "#244e60", 7);
   } else {
-    const seam = geometry(card.family).art.y + geometry(card.family).art.h + 18;
+    const frameGeometry = card.geometry ?? geometry(card.family);
+    const seam = frameGeometry.art.y + frameGeometry.art.h + 18;
     content += rect(40, seam - 20, 676, 38, `url(#${id}-metal)`);
     content += path(`M48 ${seam}H280l18 -13h128l19 20h258`, p.accent, 5);
     if (card.family === "operation") {
       content += `<path d="M548 606l20 -17h148v45h-23v-18H548Z" fill="url(#${id}-operation-copper)" stroke="#59351f" stroke-width="3"/>`;
       content += path("M553 604l17 -12h142v37", "#e4bd7a", 2);
     }
-    content += bolts(p);
+    content += bolts(seam);
     if (card.family === "agenda") {
       content += `<path d="M536 606l20-17h160v42h-26v-15H536Z" fill="url(#${id}-agenda-blue)" stroke="#143d7d" stroke-width="3"/>`;
       content += path("M541 603l17-11h154v34", "#8ab8eb", 2);
@@ -339,7 +344,7 @@ function fieldLayer(card, layout, id, p, mode) {
     .join("")}</g>`;
   if (layout.reminder) {
     const reminder = layout.reminder;
-    out += `<g id="${id}-field-reminder" data-card-reminder="${reminder.kind}" fill="${g.rules.color}" opacity=".82" font-family="${xml(reminder.fontFamily)}" font-size="${reminder.font}" font-style="${reminder.italic ? "italic" : "normal"}">${reminder.lines.map(line => `<text x="${line.x}" y="${line.y}">${xml(line.text)}</text>`).join("")}</g>`;
+    out += `<g id="${id}-field-reminder" data-card-reminder="${reminder.kind}" fill="${g.rules.color}" opacity=".82" font-family="${xml(reminder.fontFamily)}" font-size="${reminder.font}" font-style="${reminder.italic ? "italic" : "normal"}">${reminder.lines.map(line => reminder.kind === "printed" ? line.items.map(item => `<text x="${item.x}" y="${line.y}"${item.bold ? ' font-weight="700"' : ""}>${xml(item.text)}</text>`).join("") : `<text x="${line.x}" y="${line.y}">${xml(line.text)}</text>`).join("")}</g>`;
   }
   if (card.strength !== null && card.strength !== undefined)
     out += `<g id="${id}-field-strength">${card.family === "ice" ? iceStrengthFieldSvg(card.strength, id) : badge(654, 946, "STR", card.strength, id)}</g>`;
@@ -460,9 +465,9 @@ export function illustrationBox(box, placement = null, fit = "xMidYMid slice") {
 export function cardSvg(card, layout, { mode = "filled", illustration = "schematic", artDataUrl = null, artFit = "xMidYMid slice", artPlacement = null } = {}) {
   if (!["filled", "background", "blueprint"].includes(mode)) throw new Error(`Unknown render mode: ${mode}`);
   if (!["schematic", "placeholder", "generated"].includes(illustration)) throw new Error(`Unknown illustration mode: ${illustration}`);
+  if (card.family === "ice" && card.iceKind === "sentry" && artPlacement !== null) throw new Error(`Unsupported sentry illustration placement: ${card.id}`);
   if (card.family === "ice" && !["wall", "code_gate", "sentry"].includes(card.iceKind)) throw new Error(`Missing or invalid ICE frame subtype: ${card.id}`);
   if (card.family === "ice" && card.iceKind === "sentry") {
-    if (artPlacement !== null) throw new Error(`Unsupported sentry illustration placement: ${card.id}`);
     return sentryCardSvg(card, layout, artDataUrl, { mode, illustration, artFit });
   }
   const id = `mw-${card.id.replace(/[^a-zA-Z0-9-]/g,'')}`;
