@@ -41,6 +41,10 @@ Die Kostenprojektion löst automatische Wartungseinnahmen über den normalen
 Credit-Gain-Owner auf. Trace-Bestand und Gebotsgrenze gehören zum Zustand nach
 dieser Auflösung; dieselbe gewertete Quelle zahlt je Seitenzug nur einmal.
 Eine noch offene Credit-Replacement-Choice lässt diese Zahlen unbekannt.
+Nach automatischen Einnahmen gibt der Economy-Owner die wiederaufgenommene
+Choice zurück; `applyAction` lässt ihre Zahlungsquote beim bestehenden
+Subroutinen-Owner erneuern. Die reine Kostenprojektion zieht dadurch keinen
+Choice-Owner als Abhängigkeit in den Economy-Owner.
 Verdeckte Runner-Unterstützung liefert weder einen numerischen Gebotsrahmen
 noch eine abgeleitete Erfolgsgarantie.
 Normale numerische Spielangebote entfernen diese internen Bindungsdaten und

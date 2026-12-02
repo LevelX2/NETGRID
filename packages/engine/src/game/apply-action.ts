@@ -26,6 +26,7 @@ import { checkWinConditions } from "./win-conditions";
 
 import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
 import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
+import { refreshPrintedSubroutinePaymentChoice } from "./run/printed-subroutine-modes";
 
 export type ApplyActionCoreHost = {
   actions: {
@@ -153,7 +154,12 @@ function applyLegalAction(
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
       host.actions.performAction(next, legalAction, playerAction);
-      resolveMaintenanceEntryCreditRewards(next, legalAction);
+      const resumedChoice = resolveMaintenanceEntryCreditRewards(
+        next,
+        legalAction,
+      );
+      if (resumedChoice?.source === "printed_subroutine.payment")
+        refreshPrintedSubroutinePaymentChoice(next);
       if (next.runnerDrawSequence?.originActionId.length === 0) {
         next.runnerDrawSequence.originActionId = legalAction.actionId;
       }
