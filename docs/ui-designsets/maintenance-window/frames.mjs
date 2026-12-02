@@ -6,6 +6,7 @@ import {
 import { WIDTH, HEIGHT, xml } from "../../../scripts/lib/card-frame-format.mjs";
 import { iceStrengthFieldSvg } from "../../../scripts/lib/ice-strength-field.mjs";
 import { SENTRY_GEOMETRY, sentryCardSvg } from "../../../scripts/lib/sentry-card-renderer.mjs";
+import { nodeFrameBase, nodeFrameOverlay } from "../../../scripts/lib/node-card-frame.mjs";
 
 export { WIDTH, HEIGHT, xml };
 export const FAMILIES = [
@@ -52,16 +53,17 @@ export function geometry(family, iceKind = "wall", { rulesInset: requestedRulesI
   const agenda = family === "agenda";
   const operation = family === "operation";
   const upgrade = family === "upgrade";
+  const node = family === "node";
   // Upgrades use the standard picture window; long texts can request more room.
   const rulesInset = requestedRulesInset ?? (family === "program" ? 200 : 0);
   return {
     art: { x: 40, y: 42, w: 676, h: 528 - rulesInset },
     title: { x: 54, y: 98, width: 514, max: 57, min: 38 },
-    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 116 : 70, y: operation ? 669 : agenda ? 660 : upgrade ? 659 - rulesInset : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : upgrade ? 524 : 610, max: upgrade ? 44 : 33, fontFamily: "Arial,sans-serif", letterSpacing: 0 },
+    type: { x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 94 : 70, y: operation ? 669 : agenda ? 660 : upgrade ? 659 - rulesInset : 645 - rulesInset, width: operation ? 548 : agenda ? 568 : upgrade ? 524 : node ? 580 : 610, max: upgrade ? 44 : 33, fontFamily: "Arial,sans-serif", letterSpacing: 0 },
     rules: {
-      x: operation ? 104 : agenda ? 103 : upgrade ? 116 : 72,
+      x: operation ? 104 : agenda ? 103 : upgrade ? 116 : node ? 96 : 72,
       y: operation ? 717 : agenda ? 708 : upgrade ? 720 - rulesInset : 694 - rulesInset,
-      width: operation ? 548 : agenda ? 563 : upgrade ? 524 : 606,
+      width: operation ? 548 : agenda ? 563 : upgrade ? 524 : node ? 580 : 606,
       bottom: operation ? 957 : 977,
       exclusions: ["agenda", "icebreaker"].includes(family)
         ? [{ shape: "circle", cx: 654, cy: 946, radius: 53, padding: 10 }]
@@ -194,6 +196,7 @@ function iceLowerPanel(card, id) {
 }
 
 function frameBase(card, id, p) {
+  if (card.family === "node") return nodeFrameBase(id, card.geometry ?? geometry("node"));
   if (card.family === "upgrade") {
     const frameGeometry = card.geometry ?? geometry(card.family);
     const inset = 570 - (frameGeometry.art.y + frameGeometry.art.h);
@@ -263,6 +266,7 @@ function upgradeSideAttachments(id, inset) {
 }
 
 function frameOverlay(card, id, p) {
+  if (card.family === "node") return nodeFrameOverlay(id, card.geometry ?? geometry("node"));
   let content = "";
   if (card.family === "upgrade") {
     const frameGeometry = card.geometry ?? geometry(card.family);

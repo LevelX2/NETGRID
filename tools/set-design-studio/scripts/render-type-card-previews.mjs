@@ -442,6 +442,7 @@ try {
               "card-frame-format.mjs",
               "ice-strength-field.mjs",
               "sentry-card-renderer.mjs",
+              "node-card-frame.mjs",
             ].map(async (source) => ({
               source,
               sha256: sha(
@@ -457,6 +458,7 @@ try {
         "scripts/lib/card-frame-format.mjs",
         "scripts/lib/ice-strength-field.mjs",
         "scripts/lib/sentry-card-renderer.mjs",
+        "scripts/lib/node-card-frame.mjs",
       ],
     },
     physicalSizeMm: { width: 63, height: 88 },
