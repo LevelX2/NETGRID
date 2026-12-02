@@ -3189,9 +3189,14 @@ Die Engine-Quote erhält Operationsverbrauch, Draw und verbleibenden Deckbestand
 Der Purge folgt der aktuellen Engine-LegalAction samt Action-Debt-Quote.
 Der Basis-Purge und der Runner-Virus-Purge erhalten pro aktueller
 LegalAction einen eigenen Beleg mit StateVersion, Kosten, Counterbereich
-und Nutzen. Der Basis-Purge bewertet die sichtbaren betroffenen
-Kartencounter. Der Runner-Virus-Purge bewertet die sichtbaren
-Corp- und Serverpools der Runner-Viren. Owner-Erkennung, Disposition
+und Nutzen. Der Basis-Purge entfernt und bewertet die sichtbaren betroffenen
+Karten- und Servercounter sowie die gemeinsamen Corp- und Serverpools der
+Runner-Viren. Der Runner-Virus-Purge beschränkt sich auf diese gemeinsamen
+Pools. Beide globalen Purges verwenden für dieselben Poolverluste dieselben
+aktiven Schwellen, wiederkehrenden Aktionsverluste und betroffenen Zugriffe;
+auch die verbleibende Pflichtziehrate berücksichtigt die tatsächlich
+entfernten Virus-Draws. Kosten und Aktionsschuld bleiben pro LegalAction
+getrennt. Owner-Erkennung, Disposition
 und Materialisierung verwenden nur die Aktion des jeweiligen Signals.
 Das Modul erzeugt keine eigene Purge-Legalität. Die Nutzenbewertung trennt
 Counter-Zahl von Effekt: Ein einzelner Pipe-Counter verursacht bereits

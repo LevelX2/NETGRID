@@ -766,6 +766,7 @@ describe("AI module boundaries", () => {
       // These route owners re-quote their projected board/funding through the
       // shared evaluator; they do not implement a second target evaluator.
       "runner/rig-coverage/coverage-same-turn-breaker-preparation.ts",
+      "runner/remote-contest/remote-bypass-search.ts",
       "runtime/ai-live-runtime-composition.ts",
       "runtime/runner-exact-funding-routes.ts",
       "runtime/plan-first-live-runtime.ts",
