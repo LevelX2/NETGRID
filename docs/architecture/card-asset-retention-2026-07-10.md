@@ -48,14 +48,11 @@ Generierungs- und Renderkommandos.
 ## Originalset-Upgrades
 
 Das Originalset enthält 26 Upgrades, Collector-Nummern 349–374 und
-Definitions-IDs 561–586. Für 25 liegen eigene, mit dem integrierten
-Imagegen-Werkzeug erzeugte Illustrationen vor. 23 deutsche Vollkarten sind
-im aktuellen silbernen Wartungsfenster-Geräterahmen eingebunden; Mobiles
-U-Boot und Stadtnetz Singapur warten mit fertigen Bildern auf die
-[Kürzungsentscheidung](../ui-designsets/originalset-upgrades/text-review-standard-frame.md).
-Nur Washington, D.C., City Grid besitzt noch keine eigene Illustration.
-Die [Motiv- und Promptquelle](../ui-designsets/originalset-upgrades/README.md)
-bindet alle 25 Bilder und ihre tatsächlichen Generierungsprompts.
+Definitions-IDs 561–586. Alle 26 besitzen eigene, mit dem integrierten
+Imagegen-Werkzeug erzeugte Illustrationen und vollständige deutsche
+Vollkarten im aktuellen silbernen Wartungsfenster-Geräterahmen. Die
+[Motiv- und Promptquelle](../ui-designsets/originalset-upgrades/README.md)
+bindet alle Bilder, tatsächlichen Generierungsprompts und deutschen Texte.
 
 Der gemeinsame Upgrade-Rahmen enthält seitliche Gerätegehäuse, ein großes
 Typfeld und mattschwarze Creditsymbole. Bildfenster (676 × 528 px) und
@@ -67,13 +64,11 @@ bleiben erhalten; Bizarre Verschlüsselung, Dr. Dreff und Mobiles U-Boot
 berücksichtigen die einschlägigen Errata. Mechanik und englische Identität
 ändern sich durch die Bildproduktion nicht.
 
-`cards.de.json` bindet insgesamt 56 Karten: alle 33 Agenden und 23 von
-26 Upgrades. Typ- und Umfangsangaben unterscheiden verfügbare und
-lokalisierte Karten. `scripts/generate-localized-card-skin-data.mjs` erhält
-die Illustrationsbindungen und aktualisiert die Anzeige aus den kanonischen
-Autorenquellen. Weitere Upgrades benötigen eine eigene Illustration und
-vollständige deutsche CardSpec-Fassung, bevor ihre Bildbindung hinzukommt.
-Die drei noch nicht eingebundenen Upgrades zeigen weiterhin Englisch.
+`cards.de.json` bindet insgesamt 59 Karten: alle 33 Agenden und alle
+26 Upgrades. Typ- und Umfangsangaben weisen den vollständig gebundenen
+Bestand aus; der Status lautet `complete_originalset_cards_display_only`.
+`scripts/generate-localized-card-skin-data.mjs` erhält die Illustrationsbindungen
+und aktualisiert die Anzeige aus den kanonischen Autorenquellen.
 
 Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
 Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren

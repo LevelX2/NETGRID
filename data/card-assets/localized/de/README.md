@@ -2,11 +2,10 @@
 
 Stand: 02.12.2026
 
-Der Bestand umfasst alle 33 Originalset-Agenden und 23 von 26
-Originalset-Upgrades: 56 vollständige deutsche Kartenbilder. Insgesamt
-liegen 58 eigene Illustrationen vor; zwei Upgrades warten noch auf die
-Textprüfung. Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules
-Engine führen Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
+Der Bestand umfasst alle 33 Originalset-Agenden und alle 26 Originalset-Upgrades:
+59 eigene Illustrationen und 59 vollständige deutsche Kartenbilder.
+Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
+Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
 ## Geprüfte Fassungen im gemeinsamen Agenda-Rahmen
 
@@ -157,13 +156,16 @@ Wartungsfenster-Agenden verwenden denselben Rahmen in Deutsch und Englisch.
 | 577 | Paris City Grid | [Stadtnetz Paris](rendered/full/onr_v1_365_paris-city-grid.png) | 2 / 6 |
 | 578 | Red Herrings | [Falsche Fährten](rendered/full/onr_v1_366_red-herrings.png) | 1 / 1 |
 | 579 | Rio de Janeiro City Grid | [Stadtnetz Rio de Janeiro](rendered/full/onr_v1_367_rio-de-janeiro-city-grid.png) | 1 / 6 |
+| 580 | Roving Submarine | [Mobiles U-Boot](rendered/full/onr_v1_368_roving-submarine.png) | 3 / 0 |
+| 581 | Singapore City Grid | [Stadtnetz Singapur](rendered/full/onr_v1_369_singapore-city-grid.png) | 0 / 5 |
 | 582 | Tesseract Fort Construction | [Tesserakt-Fortbau](rendered/full/onr_v1_370_tesseract-fort-construction.png) | 2 / 3 |
 | 583 | Tokyo-Chiba Infighting | [Machtkampf Tokio–Chiba](rendered/full/onr_v1_371_tokyo-chiba-infighting.png) | 0 / 6 |
 | 584 | Turbeau Delacroix | [Turbeau Delacroix](rendered/full/onr_v1_372_turbeau-delacroix.png) | 1 / 2 |
 | 585 | Twenty-Four-Hour Surveillance | [24-Stunden-Überwachung](rendered/full/onr_v1_373_twenty-four-hour-surveillance.png) | 1 / 2 |
+| 586 | Washington, D.C., City Grid | [Stadtnetz Washington, D.C.](rendered/full/onr_v1_374_washington-d-c-city-grid.png) | 7 / 6 |
 
-Alle 23 Vollkarten verwenden den aktuellen silbernen Geräte-Rahmen
-mit seitlichen Gehäusen, großem Typfeld und mattschwarzen Creditsymbolen.
+Alle 26 Vollkarten verwenden den aktuellen silbernen Geräte-Rahmen mit
+seitlichen Gehäusen, großem Typfeld und mattschwarzen Creditsymbolen.
 Bildfenster und Standardtextfeld bleiben unverändert. Vollständige Regeln
 passen mit 28 bis 36 px; zu lange Texte werden vor einer Übernahme gemeinsam
 gekürzt. Deutsche Namen und Regeltexte stammen aus den jeweiligen CardSpecs
@@ -172,11 +174,8 @@ den Originalkarten. Die Illustrationen stehen groß und scharf im Vordergrund.
 
 [Motivbindungen, Textprüfung und vollständige Imagegen-Prompts](../../../../docs/ui-designsets/originalset-upgrades/README.md)
 führen die Herkunft. `artGeneration.sha256` bindet die tatsächlichen Bildbytes.
-Für Mobiles U-Boot und Stadtnetz Singapur sind Illustrationen und konkrete
-[Kürzungsvorschläge](../../../../docs/ui-designsets/originalset-upgrades/text-review-standard-frame.md)
-vorbereitet; ihre deutschen Vollkarten sind noch nicht eingebunden.
-Washington, D.C., City Grid besitzt noch keine eigene Illustration. Diese
-drei Karten verwenden weiter ihre englischen Bildfassungen.
+Alle 26 deutschen Upgrade-Fassungen sind eingebunden, einschließlich Mobiles
+U-Boot, Stadtnetz Singapur und Stadtnetz Washington, D.C.
 
 ## Quellen und Renderprozess
 
@@ -184,7 +183,7 @@ drei Karten verwenden weiter ihre englischen Bildfassungen.
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
   `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
   direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 58 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+- `art/`: 59 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
@@ -215,16 +214,16 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 56 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 59 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 56 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
+`node scripts/check-card-asset-retention.mjs` prüft alle 59 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
 `node --import tsx --test scripts/lib/upgrade-card-renderer.test.mjs` prüft
-die 23 Upgrade-Fassungen, Originalkosten, Illustrationshashes und den
+die 26 Upgrade-Fassungen, Originalkosten, Illustrationshashes und den
 vollständigen Textsatz im Silberrahmen. Unterhalb der Mindestschriftgröße
 oder bei fehlenden gedruckten Werten bricht die Vollkartenproduktion ab.
 

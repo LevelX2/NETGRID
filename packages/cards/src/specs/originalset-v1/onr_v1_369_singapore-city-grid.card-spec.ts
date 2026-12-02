@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Swap a piece of unrezzed ice on this fort with an ice card stored in HQ. The new ice card comes into play concealed. Use this ability only once during each run on this fort.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+    localizations: {
+      de: {
+        title: "Stadtnetz Singapur",
+        rulesText:
+          "Einmal während jedes Runs hier: Tausche ein ungerezztes ICE dieses Forts gegen ein ICE aus HQ. Es kommt verdeckt ins Spiel.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
