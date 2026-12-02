@@ -50,6 +50,17 @@ Archives-Karten erhalten weder Identität noch Quote; Corp-Views erhalten
 diese Runner-Kostenquote ebenfalls nicht. Virtuelle Archives-Roots verleihen
 entsorgten Karten keine installierten Fähigkeiten.
 
+## Expose-Zielbereiche
+
+`exposeInstalledCorpCardTargets` in
+`game/engine-runtime-internal/corp-zone-runtime-hosts.ts` führt den gemeinsamen
+Zielbereich für LegalActions, Zielauswahl und erneute Ausführungsprüfung.
+`inside_data_fort` erlaubt ausschließlich ungerezzte Karten im Fortinneren
+(`server.root`), also Agenden, Nodes und Upgrades. `any_installed` schließt
+zusätzlich ungerezztes ICE auf dem Fort ein. Mouse verwendet den ersten
+Bereich, SeeYa den zweiten; zusätzliche Kartentypfilter bleiben wirksam.
+Die Regression liegt in `index-tests/mechanics/expose-target-scope.test.ts`.
+
 ## Zufallsnachweise
 
 `RandomDrawRecord.purpose` ist ein Tupel aus dem festen numerischen Code in

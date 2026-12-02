@@ -83,6 +83,9 @@ test("authored DE/EN/FR reminders remain complete, smaller and clear of Sentry f
           noteTop: box.y,
           noteBottom: box.y + box.height,
           noteStyle: getComputedStyle(note).fontStyle,
+          noteBold: [...note.querySelectorAll("text")]
+            .filter((element) => Number(getComputedStyle(element).fontWeight) >= 700)
+            .map((element) => element.textContent).join(" "),
           coins: document.querySelectorAll('[data-card-symbol="credit"]')
             .length,
           subs: document.querySelectorAll('[data-rule-symbol="subroutine"]')
@@ -94,12 +97,130 @@ test("authored DE/EN/FR reminders remain complete, smaller and clear of Sentry f
       assert.ok(actual.noteTop >= actual.rulesBottom + 10);
       assert.ok(actual.noteBottom <= 984);
       assert.equal(actual.noteStyle, "italic");
+      assert.equal(actual.noteBold, {
+        de: "Überlastungsmarker",
+        en: "overload counter",
+        fr: "pion Surcharge",
+      }[locale]);
       assert.equal(actual.coins, 3);
       assert.equal(actual.subs, 1);
     }
   } finally {
     await browser.close();
   }
+});
+
+test("DE/EN overload programs fit the standard picture window with a separate italic reminder", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const cases = [
+      [
+        "de",
+        "Lichtbogenlampe",
+        "Programm – Detection – 1 MU",
+        "1 Aktion + 1 Credit: Decke 1 ungerezztes ICE auf.\n\nÜberlastung: Bei Runbeginn, 1 Credit: Decke 1 oder 2 ungerezzte ICE auf dem angegriffenen Fort auf.\n\nWartung: 1 Aktion + 1 Credit: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+      ],
+      [
+        "en",
+        "Arc Lamp",
+        "Program – Detection – 1 MU",
+        "1 action + 1 credit: Expose an unrezzed piece of ice.\n\nOverload: At run start, 1 credit: Expose 1 or 2 unrezzed ice on the attacked data fort.\n\nMaintenance: 1 action + 1 credit: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      ],
+    ];
+    for (const [locale, title, typeLabel, rulesText] of cases) {
+      const card = {
+        ...templateCard("program"),
+        id: `program-overload-${locale}`,
+        locale,
+        title,
+        typeLabel,
+        cost: 2,
+        unique: false,
+        rulesText,
+        ruleGroups: rulesText
+          .split(/\n\s*\n/u)
+          .map((p) => ruleTextGroups(p, { cardTitle: title })),
+        geometry: geometry("program"),
+      };
+      assert.equal(card.geometry.art.h, 528);
+      assert.equal(card.geometry.rules.y, 694);
+      const layout = (await layoutCardFaces(page, [card]))[card.id];
+      assert.ok(layout.ruleFont >= card.geometry.rules.min);
+      assert.equal(layout.belowProfileMinimum, false);
+      assert.equal(layout.reminder.kind, "printed");
+      assert.ok(layout.reminder.font < layout.ruleFont);
+      await page.setContent(
+        cardSvg(card, layout, { illustration: "placeholder" }),
+      );
+      const actual = await page.evaluate(() => {
+        const rules = document.querySelector('[id$="-field-rules"]').getBBox();
+        const reminder = document.querySelector('[data-card-reminder="printed"]');
+        const note = reminder.getBBox();
+        return {
+          rulesBottom: rules.y + rules.height,
+          noteTop: note.y,
+          noteBottom: note.y + note.height,
+          noteStyle: getComputedStyle(reminder).fontStyle,
+          noteBold: [...reminder.querySelectorAll("text")]
+            .filter((element) => Number(getComputedStyle(element).fontWeight) >= 700)
+            .map((element) => element.textContent).join(" "),
+          coins: document.querySelectorAll('[data-card-symbol="credit"]').length,
+        };
+      });
+      assert.ok(actual.noteTop >= actual.rulesBottom + 10);
+      assert.ok(actual.noteBottom <= card.geometry.rules.bottom + 1);
+      assert.equal(actual.noteStyle, "italic");
+      assert.equal(actual.noteBold, locale === "de" ? "Überlastungsmarker" : "overload counter");
+      assert.equal(actual.coins, 3);
+    }
+  } finally {
+    await browser.close();
+  }
+});
+
+test("expanded frames keep the rules surface and separator with the measured text geometry", async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    for (const family of ["node", "program", "hardware", "resource"]) {
+      const rulesText = "Überlastung: Nutze die besondere Wirkung.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)";
+      const card = {
+        ...templateCard(family),
+        id: `expanded-${family}`,
+        locale: "de",
+        unique: false,
+        title: "Measured card",
+        typeLabel: family,
+        rulesText,
+        ruleGroups: rulesText.split(/\n\s*\n/u).map(p => ruleTextGroups(p)),
+        geometry: geometry(family, undefined, { rulesInset: 120 }),
+      };
+      const layout = (await layoutCardFaces(page, [card]))[card.id];
+      await page.setContent(cardSvg(card, layout, { illustration: "placeholder" }));
+      const actual = await page.evaluate(() => {
+        const panel = document.querySelector('[data-frame-rules-panel="true"]');
+        const type = document.querySelector('[id$="-field-type"]').getBBox();
+        const rules = document.querySelector('[id$="-field-rules"]').getBBox();
+        const seam = document.querySelector('[id$="-frame-overlay"] circle');
+        return {
+          panelY: panel.getBBox().y,
+          typeY: type.y,
+          typeBottom: type.y + type.height,
+          rulesY: rules.y,
+          rulesBottom: rules.y + rules.height,
+          seamY: Number(seam.getAttribute("cy")),
+        };
+      });
+      const artBottom = card.geometry.art.y + card.geometry.art.h;
+      assert.equal(actual.panelY, artBottom + (family === "node" ? 32 : 34));
+      assert.equal(actual.seamY, artBottom + 18);
+      assert.ok(actual.typeY > actual.panelY);
+      assert.ok(actual.rulesY > actual.typeBottom);
+      assert.ok(actual.rulesBottom <= card.geometry.rules.bottom);
+      assert.ok(layout.ruleFont >= card.geometry.rules.min);
+    }
+  } finally { await browser.close(); }
 });
 
 test("DE/EN unique reminders fit below complete rules and beside the trash field", async () => {

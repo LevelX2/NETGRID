@@ -285,15 +285,17 @@ try {
   await page.setContent("<html><body></body></html>");
   const layouts = await layoutCardFaces(page, cards);
   // Use the ordinary picture window whenever the complete rules fit. Longer
-  // upgrade rules receive only the additional height established by measurement.
-  for (const card of cards.filter((card) => card.family === "upgrade")) {
+  // Rules receive only the extra height established by measurement.
+  for (const card of cards.filter((card) =>
+    ["upgrade", "program", "node", "hardware", "resource"].includes(card.family),
+  )) {
     for (const rulesInset of [60, 120, 180, 240, 280]) {
       if (!layouts[card.id].belowProfileMinimum) break;
       card.geometry = geometry(card.family, undefined, { rulesInset });
       Object.assign(layouts, await layoutCardFaces(page, [card]));
     }
     if (layouts[card.id].belowProfileMinimum)
-      throw Error(`Upgrade rules exceed the measured frame: ${card.id}`);
+      throw Error(`Complete rules exceed the measured frame: ${card.id}`);
   }
 
   const records = [];
@@ -442,6 +444,7 @@ try {
               "card-frame-format.mjs",
               "ice-strength-field.mjs",
               "sentry-card-renderer.mjs",
+              "node-card-frame.mjs",
             ].map(async (source) => ({
               source,
               sha256: sha(
@@ -457,6 +460,7 @@ try {
         "scripts/lib/card-frame-format.mjs",
         "scripts/lib/ice-strength-field.mjs",
         "scripts/lib/sentry-card-renderer.mjs",
+        "scripts/lib/node-card-frame.mjs",
       ],
     },
     physicalSizeMm: { width: 63, height: 88 },
