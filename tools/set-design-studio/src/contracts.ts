@@ -13,7 +13,7 @@ import type {
 /** Shared output bound for SDK schema, project envelopes and author prompts. */
 export const MAX_PROPOSAL_BODY_CHARACTERS = 24_000;
 /** Whole-set rough concepts remain complete without raising production limits. */
-export const MAX_BASIC_DESIGN_BODY_CHARACTERS = 128_000;
+export const MAX_BASIC_DESIGN_BODY_CHARACTERS = 512_000;
 
 export type TaskStatus =
   | "queued"

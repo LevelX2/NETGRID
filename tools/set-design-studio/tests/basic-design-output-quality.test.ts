@@ -190,10 +190,24 @@ test("geänderte Fachquellen, Rolle oder Direktiven übernehmen keine alten Teil
 
 test("32 vollständige Vorschläge benötigen nur eine kurze gehashte Abschlussantwort", (t) => {
   const f = fixture(t, 32, "integration");
-  for (const card of f.cards) {
-    card.effect = "Eine ausführliche Effektskizze. ".repeat(75);
-    f.output.save({ cards: [card] });
+  for (const card of f.cards)
+    card.effect = "Eine ausführliche Effektskizze. ".repeat(200);
+  const plan = f.output.status().deliveryPlan;
+  assert.deepEqual(plan, {
+    cardsPerPart: 4,
+    partCount: 8,
+    timeLimitMinutes: 120,
+  });
+  let writtenParts = 0;
+  while (f.output.status().missingTargetIds.length) {
+    const next = f.output.status().nextTargetIds;
+    assert.ok(next.length > 0 && next.length <= 4);
+    f.output.save({
+      cards: f.cards.filter((card) => next.includes(card.targetId)),
+    });
+    writtenParts++;
   }
+  assert.equal(writtenParts, 8);
   const status = f.output.status();
   const envelope = result(status.partsHash, {
     next: "ready_for_human",
@@ -203,12 +217,30 @@ test("32 vollständige Vorschläge benötigen nur eine kurze gehashte Abschlussa
   assert.ok(receipt.length < 1000);
   const completed = f.output.resolve(envelope, receipt);
   validateResult(completed.result, true);
-  assert.ok(completed.result.proposal!.body.length > 70000);
+  assert.ok(completed.result.proposal!.body.length > 128000);
   const body = JSON.parse(completed.result.proposal!.body);
   assert.equal(body.kind, "basic_design_integration");
   assert.equal(body.cards.length, 32);
   assert.equal(body.next, "ready_for_human");
   assert.equal(completed.result.verdict, "not_evaluated");
+});
+
+test("zu große Abgabeportionen verändern gespeicherte Entwürfe nicht; der nächste Schritt bleibt konkret", (t) => {
+  const f = fixture(t, 6);
+  f.output.save({ cards: [f.cards[0]] });
+  const original = readFileSync(f.output.file, "utf8");
+  assert.throws(() => f.output.save({ cards: f.cards.slice(1) }), {
+    code: "BASIC_DELIVERY_PART_TOO_LARGE",
+  });
+  assert.equal(readFileSync(f.output.file, "utf8"), original);
+  assert.deepEqual(f.output.status().nextTargetIds, [
+    "target-1",
+    "target-2",
+    "target-3",
+    "target-4",
+  ]);
+  f.output.save({ cards: f.cards.slice(1, 5) });
+  assert.deepEqual(f.output.status().nextTargetIds, ["target-5"]);
 });
 
 test("echtes stdio-MCP speichert Vorschläge nur bei ausdrücklich aktivierter Grunddesignabgabe", (t) => {
@@ -262,9 +294,16 @@ test("echtes stdio-MCP speichert Vorschläge nur bei ausdrücklich aktivierter G
       .map((line) => JSON.parse(line));
     assert.equal(replies[1].result.tools.length, enabled ? 4 : 2);
     if (enabled) {
+      assert.equal(
+        replies[1].result.tools.find(
+          (tool: { name: string }) => tool.name === "save_design_cards",
+        ).inputSchema.properties.cards.maxItems,
+        4,
+      );
       const saved = JSON.parse(replies[3].result.content[0].text);
       assert.equal(saved.saved.length, 1);
       assert.deepEqual(saved.missingTargetIds, ["target-1", "target-2"]);
+      assert.deepEqual(saved.nextTargetIds, ["target-1", "target-2"]);
     } else assert.equal(replies[2].result.isError, true);
   }
 });

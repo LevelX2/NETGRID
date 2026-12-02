@@ -4,6 +4,7 @@ import {
   BasicDesignOutput,
   BASIC_OUTPUT_TOOLS,
 } from "./basic-design-output.ts";
+import { BASIC_DESIGN_CARDS_PER_PART } from "./basic-design-capacity.ts";
 
 const [sourceFile, fileSHA256, taskId, inputHash, mode] = process.argv.slice(2);
 let reader, output;
@@ -55,14 +56,14 @@ if (output)
   tools.push(
     {
       name: "save_design_cards",
-      description:
-        "Speichert vollständige Grunddesignskizzen dieses Auftrags als dauerhafte Teilabgabe. Bestehende Ziele werden gezielt ersetzt. Noch keine Inhaltsannahme oder Freigabe. Liefert den neuen Hash sowie vorhandene und fehlende Ziele.",
+      description: `Speichert höchstens ${BASIC_DESIGN_CARDS_PER_PART} vollständige Grunddesignskizzen dieses Auftrags als dauerhafte Teilabgabe. Bestehende Ziele werden gezielt ersetzt. Noch keine Inhaltsannahme oder Freigabe. Liefert den neuen Hash und das nächste Kartenpaket.`,
       inputSchema: {
         type: "object",
         properties: {
           cards: {
             type: "array",
             minItems: 1,
+            maxItems: BASIC_DESIGN_CARDS_PER_PART,
             items: { type: "object", additionalProperties: true },
           },
         },
@@ -79,7 +80,7 @@ if (output)
     {
       name: "design_output_status",
       description:
-        "Zeigt gespeicherte Grunddesignskizzen, fehlende Ziele und den aktuellen partsHash für die Abschlussquittung. Mit targetIds werden die gewünschten vorhandenen Skizzen vollständig gelesen.",
+        "Zeigt gespeicherte Grunddesignskizzen, fehlende Ziele, das nächste konkrete Kartenpaket, den Kapazitätsplan und den aktuellen partsHash für die Abschlussquittung. Mit targetIds werden die gewünschten vorhandenen Skizzen vollständig gelesen.",
       inputSchema: {
         type: "object",
         properties: { targetIds: { type: "array", items: { type: "string" } } },
