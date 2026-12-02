@@ -23,13 +23,7 @@ export function subroutineSymbolSvg(color) {
   </g>`;
 }
 
-export function gridmarkSymbolSvg(
-  x,
-  y,
-  size,
-  amount,
-  outlined = false,
-) {
+export function gridmarkSymbolSvg(x, y, size, amount, outlined = false) {
   if (!(Number.isSafeInteger(amount) && amount >= 0) && amount !== "X")
     throw Error(
       "A printed credit coin requires its complete nonnegative amount or X",
@@ -40,11 +34,14 @@ export function gridmarkSymbolSvg(
   const centerX = x + size / 2;
   const centerY = y + size / 2;
   const rim = outlined
-    ? `<polygon data-credit-rim="serrated" points="${Array.from({ length: 48 }, (_, index) => {
-        const angle = -Math.PI / 2 + index * Math.PI / 24;
-        const radius = size * (index % 2 === 0 ? 0.49 : 0.455);
-        return `${centerX + Math.cos(angle) * radius},${centerY + Math.sin(angle) * radius}`;
-      }).join(" ")}" fill="#bdc6cc"/>`
+    ? `<polygon data-credit-rim="serrated" points="${Array.from(
+        { length: 48 },
+        (_, index) => {
+          const angle = -Math.PI / 2 + (index * Math.PI) / 24;
+          const radius = size * (index % 2 === 0 ? 0.49 : 0.455);
+          return `${centerX + Math.cos(angle) * radius},${centerY + Math.sin(angle) * radius}`;
+        },
+      ).join(" ")}" fill="#bdc6cc"/>`
     : "";
   return `<g data-card-symbol="credit" data-credit-style="matte-black" data-amount="${label}">
       ${rim}
@@ -136,7 +133,7 @@ function selfTrashCosts(text, cardTitle) {
   return costs;
 }
 
-/** Nonbreaking groups preserve punctuation next to a symbol. */
+/** Nonbreaking groups preserve punctuation; type emphasis may select named types. */
 export function ruleTextGroups(
   text,
   { cardTitle, cardTypeReferences = false } = {},
@@ -198,16 +195,47 @@ export function ruleTextGroups(
   const emphasis =
     /\b(?:code[ -]gates?|walls?|sentr(?:y|ies)|stealth|noisy|icebreakers?|virus(?:es)?|viren|killers?|worms?|fracters?|decoders?|detection|connections?)\b|\bTrace(?=\s+\d)|(?<![\p{L}\p{N}_])(?:Überlastung|Wartung|Reparatur|Overload|Maintenance|Repair|Surcharge|Réparation)(?=\s*:)/giu;
   const mechanicCounters =
-    /(?<![\p{L}\p{N}_])(?:(?:Belastungs|Überlastungs)marker(?:n|s)?|(?:strain|overload)\s+counters?|marqueurs?\s+de\s+tension|pions?\s+Surcharge)(?![\p{L}\p{N}_])/giu;
+    /(?<![\p{L}\p{N}_])(?:(?:Belastungs|Überlastungs|Wiederaufbau)marker(?:n|s)?|(?:strain|overload|rebuild)\s+counters?|marqueurs?\s+de\s+tension|pions?\s+Surcharge)(?![\p{L}\p{N}_])/giu;
   const overlaps = (a, b) =>
     a.index < b.index + b.raw.length && a.index + a.raw.length > b.index;
   const costKeyword =
     /^(?:Überlastung|Wartung|Reparatur|Overload|Maintenance|Repair|Surcharge|Réparation)$/iu;
-  const referencedTypes = cardTypeReferences
-    ? [...text.matchAll(/\b(?:ice|icebreakern|agendas?|agenden|nodes?|upgrades?|daemons?|region(?:s|en)?)\b/giu)]
+  const typePatterns = {
+    ice: "ice",
+    icebreaker: "icebreakern",
+    agenda: "agendas?|agenden",
+    node: "nodes?",
+    upgrade: "upgrades?",
+    daemon: "daemons?",
+    region: "region(?:s|en)?",
+  };
+  const selectedTypes =
+    cardTypeReferences === true
+      ? Object.keys(typePatterns)
+      : cardTypeReferences === false
+        ? []
+        : cardTypeReferences;
+  if (
+    !Array.isArray(selectedTypes) ||
+    selectedTypes.some((type) => !Object.hasOwn(typePatterns, type))
+  )
+    throw Error("Printed card type references require known type names");
+  const referencedTypes = selectedTypes.length
+    ? [
+        ...text.matchAll(
+          new RegExp(
+            `\\b(?:${selectedTypes.map((type) => typePatterns[type]).join("|")})\\b`,
+            "giu",
+          ),
+        ),
+      ]
     : [];
   matches.push(
-    ...[...text.matchAll(mechanicCounters), ...text.matchAll(emphasis), ...referencedTypes]
+    ...[
+      ...text.matchAll(mechanicCounters),
+      ...text.matchAll(emphasis),
+      ...referencedTypes,
+    ]
       .map((match) => ({ index: match.index, raw: match[0], bold: true }))
       .filter(
         (match) =>

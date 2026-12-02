@@ -354,7 +354,8 @@ führen [Überlastung und Wartung](maintenance-state.md) sowie
 
 Fest definierte Mechanikmarker werden bei jeder Nennung mit ihrem vollständigen
 Namen fett gesetzt: `Belastungsmarker` / `strain counter` / `marqueur de tension`
-und `Überlastungsmarker` / `overload counter` / `pion Surcharge`. Das gilt auch
+und `Überlastungsmarker` / `overload counter` / `pion Surcharge` sowie
+`Wiederaufbaumarker` / `rebuild counter`. Das gilt auch
 für Plural- und gebeugte Formen sowie für ihre Entfernung im Wirkungstext.
 Die zugehörige Zahl bleibt regulär. Allgemeine Wörter wie „Marker“ oder
 „Counter“, normale Effektsätze und Kartenselbstnamen bleiben unverändert.
@@ -365,6 +366,11 @@ Die gemeinsame Satzmessung berücksichtigt die Hervorhebung vor dem Umbruch;
 kanonischer Plain Text und Engine-Vertrag erhalten keine Formatzeichen.
 Das gilt auch in gedruckten Klammerhinweisen: Sie bleiben kleiner und kursiv,
 die definierten Markernamen werden darin zusätzlich fett gesetzt und vermessen.
+
+Agenden heben zusätzlich die im Regeltext genannten Zieltypen `Node` und
+`Upgrade` samt Pluralformen hervor. Selbstbezüge wie „diese Agenda“ bleiben
+regulär. Der gemeinsame Formatter kann Kartentypreferenzen dafür gezielt
+auswählen; die vollständige Typauswahl der Originalset-Upgrades bleibt erhalten.
 
 Kartentypen, Subtypen und technische Type-IDs werden nicht direkt aus Rohdaten in Endnutzertext geworfen. Sie laufen durch ein UI-Glossar.
 

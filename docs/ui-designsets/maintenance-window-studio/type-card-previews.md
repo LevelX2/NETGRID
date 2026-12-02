@@ -104,11 +104,16 @@ vor dem Umbruch, und der SVG-Satz verwendet dieselbe Gewichtung.
 
 Die [gemeinsame Fettschriftregel](../../architecture/card-rules/card-rule-text-formatting-spec.md#keywords-und-typen)
 hebt außerdem vollständige definierte Markernamen bei jeder Nennung hervor:
-Belastungsmarker und Überlastungsmarker sowie die englischen und französischen
-Fassungen aus dem Produktglossar, einschließlich Plural- und gebeugter Formen.
+Belastungsmarker, Überlastungsmarker und Wiederaufbaumarker sowie ihre
+festgelegten Sprachfassungen aus dem Produktglossar, einschließlich Plural-
+und gebeugter Formen.
 Zahlen und allgemeine Markerbezeichnungen bleiben regulär. Neue Mechanikmarker
 werden bei ihrer Definition entsprechend zugeordnet. Lastregler verwendet die
 Hervorhebung sowohl bei der Vergabe als auch bei der Reparatur seiner Belastung.
+Agenden heben gezielt Node und Upgrade als Zieltypen hervor; Selbstbezüge auf
+die Agenda bleiben regulär. Wiederaufbauplan verwendet die gekürzte DE-/EN-
+Fassung in zwei Absätzen und passt mit 33,5 beziehungsweise 36 Pixeln in sein
+normales Textfenster.
 
 Operations besitzen eine durchgehende braun-orange Textmaske. Agenda- und
 Icebreakertexte nutzen den unteren Platz links neben ihrem runden Punkte-

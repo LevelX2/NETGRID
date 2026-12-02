@@ -1,6 +1,6 @@
 # Glossar für lokalisierte Kartenregeltexte
 
-Stand: 29.11.2026  
+Stand: 02.12.2026  
 Status: verbindlich für Kartenregeltexte, Aktionslabels und Oberfläche in DE/EN/FR
 
 ## Zweck
@@ -50,6 +50,7 @@ Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-
 | overload counter     | Überlastungsmarker          | pion Surcharge             |
 | Maintenance (state action) | Wartung               | Maintenance                |
 | strain counter       | Belastungsmarker            | marqueur de tension        |
+| rebuild counter      | Wiederaufbaumarker          | noch nicht festgelegt      |
 | Repair (strain removal) | Reparatur                | Réparation                 |
 | Net damage           | Netzwerkschaden             | dégâts réseau              |
 | brain damage         | Hirnschaden                 | dégâts cérébraux           |
