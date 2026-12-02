@@ -1,7 +1,7 @@
 # PublicEvent- und Payload-Architektur
 
 Status: Current State nach Engine Architecture Refresh E10  
-Stand: 18.07.2026
+Stand: 02.12.2026
 
 ## Ergebnis
 
@@ -103,6 +103,25 @@ Gibt es keine wählbare HQ-Agenda, ist keine Auswahl nötig und das sofortige
 Ergebnis enthält für alle vier Mengen ausdrücklich null.
 
 ## Sichtbarkeit und Determinismus
+
+Stärkeänderungen tragen die tatsächliche Ablaufgrenze des erzeugenden Effekts
+in `iceStrengthBonusExpires`: `encounter_end` oder `turn_end`. Der öffentliche
+Projektor darf diese Grenze nicht aus dem gemeinsamen Mengenfeld
+`iceStrengthBonusApplied` ableiten. Begegnungsänderungen sind vorzeichenbehaftet
+und ungleich null; der begrenzte Verdopplungspuls bis Zugende ist nicht negativ
+und kann an seiner Obergrenze null betragen. Sein Producer veröffentlicht auch
+in diesem Fall die Ablaufgrenze und das öffentliche ICE-Ziel, ohne einen
+Stärkemodifikator anzulegen. Fehlende oder widersprüchliche Ergebnisfelder
+scheitern strukturiert. Private Zielidentitäten anderer Fähigkeiten werden
+dadurch nicht freigegeben.
+
+Der Standardpurge entfernt Karten-/Server-Viren und registrierte
+Runner-Virusvorräte. Sein öffentliches Ereignis enthält die tatsächlichen
+Counteränderungen beider Bereiche, jeweils nach Countertyp und öffentlichem
+Ort aggregiert. Der zusätzliche Proteus-Purge veröffentlicht nur die von ihm
+entfernten registrierten Vorräte. Die Projektion vergleicht den echten Vorher-
+und Nachherzustand; die Actionbezeichnung darf keine ausgeführte Entfernung
+aus der Evidence ausschließen.
 
 `PublicGameEvent.eventId` ist eine positive Ganzzahl pro Partie. Die Engine
 vergibt `stateVersionAfter + 1`, beginnend mit `1` für `game_created`. Der

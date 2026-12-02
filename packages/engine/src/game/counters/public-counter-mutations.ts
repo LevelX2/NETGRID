@@ -124,7 +124,10 @@ function purgeCounterMutations(
   legalAction: LegalAction,
 ): PublicCounterMutation[] {
   if (legalAction.type === "purge_virus_counters")
-    return standardVirusPurgeMutations(previousState, state);
+    return [
+      ...standardVirusPurgeMutations(previousState, state),
+      ...purgeablePoolMutations(previousState, state),
+    ];
   if (
     legalAction.type === "purge_runner_virus_counters" ||
     positiveInteger(legalAction.payload?.runnerVirusCountersPurged) !==

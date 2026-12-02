@@ -19,6 +19,24 @@ function action(payload: NonNullable<LegalAction["payload"]>): LegalAction {
 }
 
 describe("public activated ability results", () => {
+  it.each([
+    ["encounter_end", -3],
+    ["encounter_end", 3],
+    ["turn_end", 5],
+    ["turn_end", 0],
+  ] as const)(
+    "publishes the actual %s strength result %s",
+    (expires, amount) => {
+      const payload = {
+        iceStrengthBonusApplied: amount,
+        iceStrengthBonusExpires: expires,
+        targetCardDefinitionId: 635,
+      };
+      const context: Record<string, unknown> = {};
+      applyPublicCardAbilityContext(action(payload), context);
+      expect(context).toMatchObject(payload);
+    },
+  );
   it("does not publish an ordinary ability's private target definition", () => {
     const context: Record<string, unknown> = {};
     applyPublicCardAbilityContext(
@@ -40,9 +58,19 @@ describe("public activated ability results", () => {
       iceStrengthBonusExpires: "turn_end",
       targetCardDefinitionId: 635,
     },
+    {
+      iceStrengthBonusApplied: 0,
+      iceStrengthBonusExpires: "encounter_end",
+      targetCardDefinitionId: 635,
+    },
+    {
+      iceStrengthBonusApplied: 3,
+      iceStrengthBonusExpires: "unknown",
+      targetCardDefinitionId: 635,
+    },
   ])("rejects an incomplete or invalid encounter result: %j", (payload) => {
     expect(() => applyPublicCardAbilityContext(action(payload), {})).toThrow(
-      "public_encounter_strength_result_invalid",
+      "public_ice_strength_result_invalid",
     );
   });
 });
