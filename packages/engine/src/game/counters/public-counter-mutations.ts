@@ -144,7 +144,13 @@ function standardVirusPurgeMutations(
   const mutations: PublicCounterMutation[] = [];
   for (const cardId of Object.keys(previousState.cardInstances).sort()) {
     const instance = previousState.cardInstances[cardId as CardInstanceId];
-    if (!instance || instance.controller !== "runner") continue;
+    if (
+      !instance ||
+      (instance.controller !== "runner" &&
+        !installedCorpPosition(previousState, cardId as CardInstanceId) &&
+        !installedCorpPosition(state, cardId as CardInstanceId))
+    )
+      continue;
     for (const counterType of CARD_VIRUS_COUNTER_TYPES) {
       const before = instance.counters?.[counterType] ?? 0;
       const after =
