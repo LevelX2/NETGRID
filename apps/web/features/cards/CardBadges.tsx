@@ -78,6 +78,28 @@ export function IcePositionBadge({ position }: { position: string }) {
   );
 }
 
+export function SelectedSubtypeBadge({
+  label,
+  onHelpTooltipVisibilityChange,
+}: {
+  label: string;
+  onHelpTooltipVisibilityChange(visible: boolean): void;
+}) {
+  const t = useTranslations("Cards.detail");
+  const tooltip = t("selectedSubtype", { subtype: label });
+  return (
+    <CounterHelpTooltipTrigger
+      className="iceModifierBadge subtype"
+      ariaLabel={tooltip}
+      data-testid="selected-subtype-badge"
+      tooltip={tooltip}
+      onVisibilityChange={onHelpTooltipVisibilityChange}
+    >
+      {label}
+    </CounterHelpTooltipTrigger>
+  );
+}
+
 export function AdvancementGems({
   card,
   display,

@@ -82,6 +82,12 @@ export function startCorpRezSubtypeChoice(
     stateVersion: state.stateVersion + 1,
     visibility: "public",
   };
+  action.payload = {
+    ...action.payload,
+    rezSubtypeChoiceOpened: true,
+    rezSubtypeChoiceCardInstanceId: cardId,
+    rezSubtypeChoiceCardDefinitionId: instance.definitionId,
+  };
 }
 
 export function requireCorpRezSubtype(
@@ -143,6 +149,7 @@ export function resolveCorpRezSubtypeChoice(
     rezSubtypeChosen: true,
     selectedSubtype: selected.value,
     selectedSubtypeCardInstanceId: cardId,
+    selectedSubtypeCardDefinitionId: instance.definitionId,
   };
   return continuation;
 }

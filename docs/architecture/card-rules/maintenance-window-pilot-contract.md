@@ -141,6 +141,14 @@ Die frühere private Installationswahl und ihr gesonderter Offenlegungszustand
 sind entfernt. Auf der Karte genügt: „Beim Rezzen wähle Wall, Sentry oder Code
 Gate. ICE dieser Sorte auf diesem Fort kostet dich beim Rezzen 2 Credits weniger.“
 
+Die aktuelle Einstellung erscheint aus `VisibleCard.selectedSubtypeLabel`
+als Badge auf jeder bekannten Kartenansicht, einschließlich Replay und
+Kartenbild. Wahlbeginn und Ergebnis tragen getrennte öffentliche
+Kartenbindungen; eine Folgeauswahl überschreibt dadurch nicht die vorherige
+Einstellung im Ereignis. Die Chronik nennt Quelle und Auswahl in DE/EN/FR.
+Vor der Wahl sowie auf verdeckten Karten und Vorschauen erscheint kein
+Einstellungsbadge.
+
 Der gemeinsame Rezmodifikator liest `selectedSubtypeAsSource` und summiert
 je aktive örtliche Quelle genau einen passenden Beitrag. Kosten bleiben
 mindestens null. Normale und effektveranlasste Rezzes verwenden denselben

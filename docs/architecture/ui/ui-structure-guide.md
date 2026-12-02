@@ -38,6 +38,13 @@ Titel im Inhaltsfluss. Tooltip-Auslöser bleiben bedienbar. Setangaben,
 Instanz-/Lebenszyklusmarkierungen, ICE-Position und Run-/Ansichtsmarker behalten
 ihre eigenen semantischen Plätze.
 
+Eine gewählte ICE-Sorte aus `VisibleCard.selectedSubtypeLabel` erscheint als
+eigenes Badge in derselben Fläche, etwa bei der Kalibrierstation. Das Badge
+zeigt die aktuelle Einstellung direkt und erklärt sie über den lokalisierten
+Wahl-Tooltip. Verdeckte Karten, erzwungene Kartenrückseiten und Vorschauen
+zeigen dieses Zustandsbadge nicht. Die UI liest ausschließlich die aktuelle
+Spieleransicht; neue Karten benötigen dafür keine eigene Sonderbehandlung.
+
 ## Kartenaktionsmenüs
 
 `features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen direkt

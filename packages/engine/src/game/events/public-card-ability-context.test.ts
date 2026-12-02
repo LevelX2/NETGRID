@@ -18,6 +18,48 @@ function action(payload: NonNullable<LegalAction["payload"]>): LegalAction {
   };
 }
 
+describe("public rez subtype choices", () => {
+  it("keeps a completed choice separate from the next opened choice", () => {
+    const context: Record<string, unknown> = {};
+    applyPublicCardAbilityContext(
+      action({
+        sourceDefinitionId: 649,
+        rezSubtypeChosen: true,
+        selectedSubtype: "wall",
+        selectedSubtypeCardInstanceId: "first-station",
+        selectedSubtypeCardDefinitionId: 672,
+        rezSubtypeChoiceOpened: true,
+        rezSubtypeChoiceCardInstanceId: "next-station",
+        rezSubtypeChoiceCardDefinitionId: 672,
+      }),
+      context,
+    );
+    expect(context).toMatchObject({
+      sourceDefinitionId: 649,
+      rezSubtypeChosen: true,
+      selectedSubtype: "wall",
+      selectedSubtypeCardInstanceId: "first-station",
+      selectedSubtypeCardDefinitionId: 672,
+      rezSubtypeChoiceOpened: true,
+      rezSubtypeChoiceCardInstanceId: "next-station",
+      rezSubtypeChoiceCardDefinitionId: 672,
+    });
+  });
+
+  it.each([
+    {
+      rezSubtypeChosen: true,
+      selectedSubtype: "wall",
+      selectedSubtypeCardInstanceId: "station",
+    },
+    { rezSubtypeChoiceOpened: true, rezSubtypeChoiceCardInstanceId: "station" },
+  ])("rejects an incomplete public source binding", (payload) => {
+    expect(() => applyPublicCardAbilityContext(action(payload), {})).toThrow(
+      /public_rez_subtype_(result|choice)_binding_missing/u,
+    );
+  });
+});
+
 describe("public activated ability results", () => {
   it.each([
     ["encounter_end", -3],

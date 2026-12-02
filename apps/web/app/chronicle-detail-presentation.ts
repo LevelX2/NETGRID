@@ -90,6 +90,51 @@ export function chronicleEventDetail(
     t(`details.${key}`, values);
   const roll = payloadRandomRoll(p);
 
+  if (b("rezSubtypeChosen") === true || b("rezSubtypeChoiceOpened") === true) {
+    const openedId = d("rezSubtypeChoiceCardDefinitionId");
+    const openedSource = name(openedId);
+    if (b("rezSubtypeChoiceOpened") === true && (!openedId || !openedSource))
+      throw new Error("chronicle_rez_subtype_choice_binding_missing");
+    const choiceValues = {
+      source: openedSource!,
+      wall: detail("subtype_wall"),
+      sentry: detail("subtype_sentry"),
+      codeGate: detail("subtype_code_gate"),
+    };
+    const opened = openedSource
+      ? detail("rezSubtypeChoiceOpened", { subject, ...choiceValues })
+      : undefined;
+    if (b("rezSubtypeChosen") === true) {
+      const selectedId = d("selectedSubtypeCardDefinitionId");
+      const selectedSource = name(selectedId);
+      const subtype = s("selectedSubtype");
+      if (
+        !selectedId ||
+        !selectedSource ||
+        !subtype ||
+        !["wall", "sentry", "code_gate"].includes(subtype)
+      )
+        throw new Error("chronicle_rez_subtype_result_binding_missing");
+      const label = detail(`subtype_${subtype}`);
+      return {
+        ...say(
+          "rezSubtypeChosen",
+          { source: selectedSource, subtype: label },
+          opened,
+        ),
+        cardDefinitionId: selectedId,
+        cardTitle: selectedSource,
+        chips: [selectedSource, label],
+      };
+    }
+    return {
+      ...say("rezSubtypeChoiceOpened", choiceValues),
+      cardDefinitionId: openedId!,
+      cardTitle: openedSource!,
+      chips: [openedSource!],
+    };
+  }
+
   if (b("subroutineModeChoiceOpened") === true) {
     if (!sourceId || n("subroutineIndex") === undefined)
       throw new Error("chronicle_subroutine_mode_binding_missing");
