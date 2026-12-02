@@ -25,6 +25,15 @@ rezzt diese nicht.
 nicht zu allgemeinen Credits. Kosten, aktuelle Zahlungsfähigkeit und Auswahl
 werden vor der Zustandsänderung erneut geprüft.
 
+Die öffentliche Ereignisprojektion erkennt eine solche Moduszahlung an der
+`resolve_choice`-Aktion. Das gemeinsame Zahlenfeld
+`payOrEndRunSubroutinePayment` allein genügt nicht: Normale
+`continue_run`-Zahlungen, etwa bei Sibyl, besitzen keine Modus-Choice und
+benötigen deren Bindungsfelder nicht. Echte Moduswahlen und ihre
+Zahlungsentscheidungen behalten die Prüfung von Quellen-ID und
+Subroutinenindex. Die normale Zahlung und Ablehnung sind einschließlich
+Replay sowie sichtbarer Chronik in DE/EN/FR aus beiden Spielersichten geprüft.
+
 Der Trace-Erfolg `add_tags_and_lose_credits` führt normale Tagvermeidung und
 anschließend den verpflichtenden, auf das aktuelle Bargeld begrenzten Verlust
 aus. Tagvermeidung beendet den Verlust nicht. Der Trace-Start-Owner erlaubt die
