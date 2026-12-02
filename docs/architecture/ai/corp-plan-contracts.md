@@ -37,6 +37,15 @@ Deckstrategie, Hand, Agendaexposition und erwarteter früher Run-Gefahr.
 
 ## 2. `corp.score_agenda`
 
+Statische Markerfakten unterscheiden die Erzeugung eines Vorrats von dessen
+tatsächlichem Verbraucher. `add_counters_on_score` allein begründet weder
+Run-Ende-Schutz noch zusätzliche Aktionen. Eine Run-Ende-Bank verlangt eine
+aktivierte Run-Fähigkeit, die denselben eigenen Markertyp für ein erfolgloses
+Run-Ende verbraucht. Eigene Zusatzaktionen benötigen ihren tatsächlichen
+Verbraucher mit positivem Netto-Aktionsgewinn; Archives-Installation bleibt
+eine eigenständige Wiederaufbauwirkung. Die generischen Agenda- und Markerfakten
+bleiben erhalten. Die Engine bietet und bezahlt jede konkrete Aktivierung neu.
+
 Eine aktuelle Score-LegalAction zertifiziert deterministische unmittelbare
 Creditwirkungen über `corp-score-credit-outcome-quote-v1`, gebunden an Quelle
 und StateVersion. Der signierte liquide Saldo umfasst auch den Verlust des

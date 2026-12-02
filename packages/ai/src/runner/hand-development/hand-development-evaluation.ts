@@ -53,6 +53,7 @@ import {
   runnerRestrictedRunCreditProfile,
 } from "../../runtime/runner-canonical-card-facts";
 import { assessHostedBreakerDevelopment } from "./hosted-breaker-development";
+import { runnerReactiveDefenseOutputFacts } from "./reactive-defense-role-facts";
 
 export {
   RUNNER_HAND_DEVELOPMENT_EVALUATION_SCHEMA_VERSION,
@@ -735,6 +736,19 @@ function finiteRunnerHandNumber(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+function reactiveDefenseRole(
+  context: CardContext,
+): RunnerHandDevelopmentRole | undefined {
+  const outputs = runnerReactiveDefenseOutputFacts(
+    context.signals.structuredEffects,
+  );
+  if (!outputs) return undefined;
+  if (outputs.drawOrSearch && !outputs.economy) return "draw_or_search_engine";
+  return outputs.economy || outputs.actionEconomy
+    ? undefined
+    : "defense_support";
+}
+
 function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
   const text = context.signals.text;
   // The opponent's mandatory draw is pressure, not our own draw/search.
@@ -762,12 +776,21 @@ function roleForCard(context: CardContext): RunnerHandDevelopmentRole {
     return "run_event";
   if (runnerEffectsProvideEncounterIceDerez(context.signals.structuredEffects))
     return "access_payoff";
-  if (cardProvidesTraceDefense(context)) return "defense_support";
+  if (
+    cardProvidesTraceDefense(context) &&
+    // Typed reactive functions share the independent-output guard below.
+    // A real income/draw capability must survive an additional trace role.
+    runnerReactiveDefenseOutputFacts(context.signals.structuredEffects) ===
+      undefined
+  )
+    return "defense_support";
   if (looksLikeBreaker(context.card, text)) return "breaker_or_rig_piece";
   if (
     runnerEffectsHaveOnlyTagClearCreditPool(context.signals.structuredEffects)
   )
     return "defense_support";
+  const reactiveRole = reactiveDefenseRole(context);
+  if (reactiveRole) return reactiveRole;
   if (looksLikeBankTool(text)) return "bank_tool";
   if (looksLikeEconomyTool(text)) return "economy_engine";
   if (
@@ -1191,7 +1214,8 @@ function evaluateRunnerPersistentInstall(
   currentNeed: RunnerHandDevelopmentCurrentNeed,
 ): RunnerPersistentInstallEvaluation | undefined {
   const action = context.legalAction;
-  if (!action || !actionAppliesPersistentInstallFitNow(action)) return undefined;
+  if (!action || !actionAppliesPersistentInstallFitNow(action))
+    return undefined;
   if (!isPersistentRunnerCard(context.card)) return undefined;
 
   const profile = persistentFunctionalProfileForCard(

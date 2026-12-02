@@ -195,6 +195,15 @@ Erwartungen und werden nach einer bestätigten Regeländerung gezielt angepasst.
 Eine frühere Setumstellung begründet keinen dauerhaften Gesamt-Hash über
 inzwischen unabhängig weiterentwickelte Karten anderer Sets.
 
+Mechanische Faktentests prüfen den tatsächlichen Verbraucher mit positiven und
+negativen Gegenstücken: ein erzeugter Marker ist keine beliebige Markerfähigkeit,
+ein Creditpreis kein Einkommen und eine reaktive Belohnung kein frei nutzbarer
+Nachschub. Rollenlabel und persistente Funktions-Coverage müssen gemeinsam
+stimmen. Bei endlichen Breakquellen prüft eine native Kette sowohl die
+vollständige Pfadquote als auch die tatsächlich gewählten Encounter-Schritte,
+Kosten, Quellenzustände und das Replay. Eine richtige Vorbereitungsquote allein
+belegt noch keine richtig ausgeführte Fortsetzung.
+
 Ownerguards prüfen echte Symbolabhängigkeiten einschließlich Alias,
 Namespace und Re-Export. Kommentare, Diagnosetexte und redaktionelle
 Dokumentationsänderungen dürfen keine Abhängigkeit erzeugen. Eine bewusst

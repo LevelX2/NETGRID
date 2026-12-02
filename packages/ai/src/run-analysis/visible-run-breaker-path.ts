@@ -394,6 +394,39 @@ export function creditsToBreakVisibleSubroutinesWithBreaker(
   return undefined;
 }
 
+/** Distinct quoted source states must survive a local price comparison. A
+ * cheaper maintenance break can remove coverage needed later in this path. */
+export function sourceStateBreakAlternatives(
+  ice: Parameters<typeof creditsToBreakVisibleSubroutinesWithBreaker>[1],
+  rigCards: VisibleCard[],
+  subroutines: readonly VisibleEffectiveSubroutine[],
+  breakerStrengths: Map<string, number>,
+  additionalBreakCostPerSubroutine: number,
+  allowRandomBreakAttempt: boolean | undefined,
+  selected: BreakAssessment | undefined,
+): BreakAssessment[] {
+  const alternatives = selected ? [selected] : [];
+  for (const card of rigCards) {
+    for (const sourceStateCost of [
+      "preserve_source",
+      "enter_maintenance",
+    ] as const) {
+      const assessment = creditsToBreakVisibleSubroutinesWithBreaker(
+        card,
+        ice,
+        subroutines,
+        breakerStrengths.get(card.instanceId),
+        additionalBreakCostPerSubroutine,
+        allowRandomBreakAttempt,
+        undefined,
+        sourceStateCost,
+      );
+      if (assessment) alternatives.push(assessment);
+    }
+  }
+  return [...new Map(alternatives.map((a) => [JSON.stringify(a), a])).values()];
+}
+
 export function breakTagsForSubroutine(
   subroutine: VisibleEffectiveSubroutine,
 ): string[] {

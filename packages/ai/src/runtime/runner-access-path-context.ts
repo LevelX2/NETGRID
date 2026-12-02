@@ -4,6 +4,7 @@ import {
 } from "../run-analysis/visible-run-credit-budget";
 
 import { currentRunPathContext } from "../run-analysis/current-run-path-context";
+import { currentMaintenanceBreakFacts } from "../actions/maintenance-break-facts";
 import type {
   AiDecisionInput,
   LegalAction,
@@ -19,6 +20,8 @@ import { projectKnownRemoteTrashCommitment } from "../decision/known-remote-acce
 import {
   isVisiblePayEndRunSubroutine,
   isVisibleDirectDamageSubroutine,
+  isVisibleRunnerCreditLossSubroutine,
+  visibleRunnerCreditLossAmount,
 } from "../run-analysis/visible-subroutine-semantics";
 import {
   currentEncounterUnbrokenSubroutineIndexes,
@@ -46,6 +49,7 @@ import {
   type RunnerEncounterPaymentProjection,
   spendRunnerEncounterActionCost,
   spendRunnerEncounterGeneralCost,
+  loseRunnerEncounterCredits,
 } from "./runner-encounter-credit-budget";
 import type {
   RunnerEncounterActionConstraint,
@@ -294,6 +298,18 @@ export function createRunnerAccessPathContext(
       };
 
     const breakPayment = runnerEncounterPaymentForAction(input, action);
+    const maintenance = currentMaintenanceBreakFacts(input, action);
+    if (
+      action.costs.some((cost) => cost.maintenanceSourceCardId !== undefined) &&
+      !maintenance
+    )
+      return {
+        canPreserveAccessPath: false,
+        evidence: ["break_current_source_state_fact_unavailable"],
+      };
+    const consumedSourceIds = new Set(
+      maintenance ? [maintenance.sourceCardInstanceId] : [],
+    );
     const unbrokenIndexes = currentEncounterUnbrokenSubroutineIndexes(input);
     const remainingSubroutinesAfterBreak =
       quote && breakIndexes.size > 0
@@ -310,14 +326,32 @@ export function createRunnerAccessPathContext(
     const remainingPayEndRunSubroutines = remainingSubroutinesAfterBreak.filter(
       isVisiblePayEndRunSubroutine,
     );
-    const remainingPayEndRunCost = remainingPayEndRunSubroutines.reduce(
-      (sum, subroutine) =>
-        sum + Math.max(0, Math.floor(subroutine.amount ?? 0)),
-      0,
-    );
-    const conditionalEndRunPayment = spendRunnerEncounterGeneralCost(
+    const resolveRemainingPayments = (
+      initialBudget: RunnerEncounterPaymentProjection["budget"],
+      unbroken: ReadonlySet<number>,
+    ) => {
+      let budget = initialBudget;
+      for (const [index, subroutine] of (quote?.subroutines ?? []).entries()) {
+        if (!unbroken.has(index)) continue;
+        if (isVisibleRunnerCreditLossSubroutine(subroutine))
+          budget = loseRunnerEncounterCredits(
+            budget,
+            visibleRunnerCreditLossAmount(subroutine),
+          );
+        if (isVisiblePayEndRunSubroutine(subroutine)) {
+          const payment = spendRunnerEncounterGeneralCost(
+            budget,
+            subroutine.amount ?? 0,
+          );
+          if (!payment.affordable) return { affordable: false, budget };
+          budget = payment.budget;
+        }
+      }
+      return { affordable: true, budget };
+    };
+    const conditionalEndRunPayment = resolveRemainingPayments(
       breakPayment.budget,
-      remainingPayEndRunCost,
+      new Set([...unbrokenIndexes].filter((index) => !breakIndexes.has(index))),
     );
     const budgetAfterBreak = conditionalEndRunPayment.affordable
       ? conditionalEndRunPayment.budget
@@ -329,7 +363,11 @@ export function createRunnerAccessPathContext(
         ? 0
         : remainingPayEndRunSubroutines.length);
     const futureIce = currentRunRemainingIce(input);
-    const futureRig = runnerRigAfterEncounter(input.playerView.own.rig ?? []);
+    const futureRig = runnerRigAfterEncounter(
+      input.playerView.own.rig ?? [],
+      {},
+      [...consumedSourceIds],
+    );
     const currentIce = dependencies.currentEncounteredIceCard(input);
     const damageIce =
       currentIce && quote
@@ -344,7 +382,10 @@ export function createRunnerAccessPathContext(
             },
           ]
         : futureIce;
-    const pathAfterDamageBudget = (path: KnownIcePathAssessment) => {
+    const pathAfterDamageBudget = (
+      path: KnownIcePathAssessment,
+      rig = futureRig,
+    ) => {
       if (!path.knownPathBlockedOnlyByDamage) return path;
       return knownPathAfterDamageBudget(
         path,
@@ -353,7 +394,7 @@ export function createRunnerAccessPathContext(
             ...input,
             playerView: {
               ...input.playerView,
-              own: { ...input.playerView.own, rig: futureRig },
+              own: { ...input.playerView.own, rig },
             },
           },
           damageIce,
@@ -410,11 +451,15 @@ export function createRunnerAccessPathContext(
     );
     const assessFuturePath = (
       budget: RunnerEncounterPaymentProjection["budget"],
-    ) =>
-      pathAfterDamageBudget(
+      consumed: ReadonlySet<string> = consumedSourceIds,
+    ) => {
+      const rig = runnerRigAfterEncounter(input.playerView.own.rig ?? [], {}, [
+        ...consumed,
+      ]);
+      return pathAfterDamageBudget(
         dependencies.assessKnownRezzedIcePath(
           futureIce,
-          futureRig,
+          rig,
           runnerRunPathCreditBudgetAfterEncounter(budget),
           server.root,
           input.playerView.opponent.credits,
@@ -423,7 +468,9 @@ export function createRunnerAccessPathContext(
             quoteNextEncounterDamageForHandBudget: true,
           },
         ),
+        rig,
       );
+    };
     let forcedContinuationPath: KnownIcePathAssessment | undefined;
     if (
       remainingForcedIndexes.size > 0 ||
@@ -440,6 +487,7 @@ export function createRunnerAccessPathContext(
             [...unbrokenIndexes].filter((index) => !breakIndexes.has(index)),
           ),
           budget: breakPayment.budget,
+          consumedSourceIds,
         },
       ];
       const visited = new Set<string>();
@@ -453,23 +501,19 @@ export function createRunnerAccessPathContext(
           [...state.remaining].sort((a, b) => a - b),
           [...state.unbroken].sort((a, b) => a - b),
           state.budget,
+          [...state.consumedSourceIds].sort(),
         ]);
         if (visited.has(key)) continue;
         visited.add(key);
-        const currentPaymentCost = [...conditionalEndRunIndexes].reduce(
-          (cost, index) =>
-            cost +
-            (state.unbroken.has(index)
-              ? Math.max(0, Math.floor(quote?.subroutines[index]?.amount ?? 0))
-              : 0),
-          0,
-        );
-        const remainingPayment = spendRunnerEncounterGeneralCost(
+        const remainingPayment = resolveRemainingPayments(
           state.budget,
-          currentPaymentCost,
+          state.unbroken,
         );
         if (state.remaining.size === 0 && remainingPayment.affordable) {
-          const path = assessFuturePath(remainingPayment.budget);
+          const path = assessFuturePath(
+            remainingPayment.budget,
+            state.consumedSourceIds,
+          );
           if (
             path.canReachAccess &&
             (!forcedContinuationPath ||
@@ -487,7 +531,16 @@ export function createRunnerAccessPathContext(
         for (const candidate of input.legalActions) {
           if (
             candidate.type !== "break_subroutine" ||
-            candidate.choiceRequirements?.length
+            candidate.choiceRequirements?.length ||
+            state.consumedSourceIds.has(candidate.source)
+          )
+            continue;
+          const sourceState = currentMaintenanceBreakFacts(input, candidate);
+          if (
+            candidate.costs.some(
+              (cost) => cost.maintenanceSourceCardId !== undefined,
+            ) &&
+            !sourceState
           )
             continue;
           const indexes =
@@ -517,6 +570,10 @@ export function createRunnerAccessPathContext(
               [...state.unbroken].filter((index) => !indexes.has(index)),
             ),
             budget: payment.budget,
+            consumedSourceIds: new Set([
+              ...state.consumedSourceIds,
+              ...(sourceState ? [sourceState.sourceCardInstanceId] : []),
+            ]),
           });
         }
       }

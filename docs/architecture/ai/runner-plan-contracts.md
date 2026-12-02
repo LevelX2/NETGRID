@@ -196,6 +196,17 @@ Trace-Ledger erzeugen. Ungültige eingehende Teilkonten scheitern weiterhin
 sichtbar. Die nativen Abbruchzustände aus Paarung 583 sichern diese Grenze
 zusammen mit DTO-, Engine-, Modus- und Mischbudget-Gegenfällen ab.
 
+Der vollständige Runpfad bewahrt gequotete quelleerhaltende und konsumierende
+Breaks als getrennte Alternativen. Ein lokal billiger optionaler Bruch darf
+die einzige spätere ETR-Abdeckung nicht verschwinden lassen. Pflichtbrüche
+werden vor dem Feuern ungebrochener Subroutinen bezahlt; Creditverluste werden
+anschließend am tatsächlichen allgemeinen Restgeld gekappt. Sie verbrauchen
+weder zweckgebundene Run-/Breaker-Credits noch aktivieren sie Bankguthaben.
+Der aktuelle Encounter-DFS führt verbrauchte Überlastungsquellen im Zustand,
+Besuchsschlüssel und Folgerig mit. Pfadadmission und ausgeführter Run-Window-Step
+verwenden dadurch dieselbe Quellenverfügbarkeit. Coverage-Reparatur erhält
+keinen davon unabhängigen Vorrang oder Ersatzpfad.
+
 Die Finanzierungsquote einer sichtbaren Tracegefahr vergleicht ausschließlich
 allgemeinen Geldbedarf mit dem dafür verfügbaren Geld. Basislink ist Stärke,
 kein Credit. Eine Belohnung nach erfolgreicher Abwehr senkt die Nettokosten,
@@ -2135,6 +2146,14 @@ Installation entsteht daraus nicht: Der ganze Break-/Derez-/gegnerische
 Re-Rez-/Folgerun-Investitionsconsumer aus SP-307 bleibt eine gesonderte offene
 Frage. Ein Run-Ereignis mit optionalem späterem Derez bleibt ein Run-Ereignis.
 
+Rollen und persistente Funktionsprofile verwenden dieselben typisierten
+Ausgabefakten. Reine Schadens- oder Tag-Abwehr wird durch genannte Creditkosten
+nicht zu einem Einkommensmotor. Eine Belohnung innerhalb eines Abwehrfensters
+ist kein frei nutzbarer Zieh- oder Suchmotor. Tatsächlich unabhängiges Einkommen,
+Ziehen, Suchen oder zusätzliche Aktionen bleiben als eigene Funktionen erhalten;
+der aktuelle Bedarf und die finanzierte Installation gehören weiter dem
+bestehenden Handentwicklungs- beziehungsweise Defense-Owner.
+
 Zielpräferenzen und Vermeidungshinweise eines Hint-Targetprofils ordnen
 Kandidaten innerhalb einer gebundenen Fähigkeit. Sie erzeugen keine
 Kartenrolle oder funktionale Coverage: Eine Präferenz für das Entfernen
@@ -3147,6 +3166,23 @@ Trace-Gefahr Installationsbedarf. Bestehende Tags oder bestätigter Net-Schaden
 begründen dafür keinen Bedarf. Der aktive Handpufferpfad behält seine eigene
 Bindung. Der Hint enthält keinen Linkbonus und ändert weder die Engine-Regel
 noch die spätere Trace-Choice.
+
+Die Tracequellen-Erkennung liest auch die geschlossenen exklusiven Modi der
+aktuellen Engine-Subroutinenquote. Ein optionaler Trace zählt als mögliche
+Quelle, nicht als sicher gewählte oder erfolgreiche Wirkung; alternative Modi
+werden nicht addiert. `trace.source` und `corp_ice.trace_source` erhalten diese
+Bedeutung auch im generierten Hint und Deckprofil. Aktuell deaktivierter
+Kartentext erzeugt keine neue Tracequelle. Ein bereits begonnener sichtbarer
+Trace bleibt dagegen erhalten, auch wenn seine Quelle durch die bezahlte
+Überlastung in Wartung gelangt ist. Serverbezogener Run-Nutzen und allgemeine
+Abwehrvorbereitung konsumieren dieselben Fakten.
+
+Die persistente Funktionsprojektion trennt vier Fähigkeiten: den endgültig
+erfolglosen Trace, das Aufheben eines erfolgreichen Traceeffekts, Basislink
+und Linkbonus. Ein vorhandener Linkwert ersetzt keinen endgültigen
+Traceabbruch. Reaktive Kosten oder Belohnungen erzeugen dabei keinen
+unabhängigen Geld-, Zieh- oder Aktionsmotor. Der Funktionsgewinn ersetzt
+weder den konkreten sichtbaren Abwehrbedarf noch die Finanzierungsprüfung.
 
 Die Engine-Choice `v121.replacement.damage` kann eine ausdrücklich angebotene
 Rettung aus der eigenen bekannten Grip enthalten. Der Defense-Owner bindet

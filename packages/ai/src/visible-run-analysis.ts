@@ -64,6 +64,7 @@ import {
   hardUnbrokenEffectBlockedPathAssessment,
   minimumCreditsToBreakEndTheRunSubroutines,
   minimumCreditsToBreakVisibleSubroutines,
+  sourceStateBreakAlternatives,
   projectIceForRunPathEffects,
   requireEffectiveRunQuoteForKnownRezzedIce,
   runPathEffectsPreventFutureBreaking,
@@ -84,6 +85,7 @@ import {
   isVisibleHardEndRunSubroutine,
   isVisiblePayEndRunSubroutine,
   isVisibleRunnerCreditLossSubroutine,
+  visibleRunnerCreditLossAmount,
   isVisibleTrashUnlessRunnerPaysSubroutine,
 } from "./run-analysis/visible-subroutine-semantics";
 
@@ -258,35 +260,9 @@ export function assessKnownRezzedIcePath(
     .sort((left, right) =>
       compareKnownPathAssessments(left.assessment, right.assessment),
     );
-  const best = ranked[0]!.assessment;
-  // Nominal cost cannot settle damage tolerance: the route owner also knows
-  // this action's hand consumption, prevention and unknown-access reserve.
-  // Retain only existing, fully checked damage-only candidates, without
-  // expanding the search or relaxing any independent access barrier.
-  const alternatives = new Map<
-    string,
-    Omit<KnownRezzedIcePathAssessment, "damageBudgetAlternatives">
-  >();
-  if (
-    best.knownPathBlockedOnlyByDamage &&
-    !best.conditionalAccessReasons?.length &&
-    !best.conditionalRiskReasons?.length
-  ) {
-    const bestKey = JSON.stringify(best);
-    for (const { assessment } of ranked) {
-      if (
-        !assessment.knownPathBlockedOnlyByDamage ||
-        assessment.conditionalAccessReasons?.length ||
-        assessment.conditionalRiskReasons?.length
-      )
-        continue;
-      const key = JSON.stringify(assessment);
-      if (key !== bestKey) alternatives.set(key, assessment);
-    }
-  }
-  const bestWithDamageAlternatives = alternatives.size
-    ? { ...best, damageBudgetAlternatives: [...alternatives.values()] }
-    : best;
+  const bestWithDamageAlternatives = bestKnownPathAssessment(
+    ranked.map(({ assessment }) => assessment),
+  );
   const bartmossBranches = candidates.filter(({ assessment }) =>
     assessment.conditionalRiskReasons?.includes(
       "visible_breaker_may_trash_after_pass",
@@ -311,6 +287,47 @@ export function assessKnownRezzedIcePath(
       },
     ),
   };
+}
+
+function bestKnownPathAssessment(
+  assessments: readonly KnownRezzedIcePathAssessment[],
+): KnownRezzedIcePathAssessment {
+  const best = assessments.slice().sort(compareKnownPathAssessments)[0]!;
+  // Nominal cost cannot settle damage tolerance: the route owner also knows
+  // this action's hand consumption, prevention and unknown-access reserve.
+  // Retain only existing, fully checked damage-only candidates, without
+  // expanding the search or relaxing any independent access barrier.
+  const alternatives = new Map<
+    string,
+    Omit<KnownRezzedIcePathAssessment, "damageBudgetAlternatives">
+  >();
+  if (
+    best.knownPathBlockedOnlyByDamage &&
+    !best.conditionalAccessReasons?.length &&
+    !best.conditionalRiskReasons?.length
+  ) {
+    const { damageBudgetAlternatives: _bestAlternatives, ...bestRoute } = best;
+    const bestKey = JSON.stringify(bestRoute);
+    for (const candidate of assessments.flatMap<KnownRezzedIcePathAssessment>(
+      (assessment) => [
+        assessment,
+        ...(assessment.damageBudgetAlternatives ?? []),
+      ],
+    )) {
+      const { damageBudgetAlternatives: _nested, ...assessment } = candidate;
+      if (
+        !assessment.knownPathBlockedOnlyByDamage ||
+        assessment.conditionalAccessReasons?.length ||
+        assessment.conditionalRiskReasons?.length
+      )
+        continue;
+      const key = JSON.stringify(assessment);
+      if (key !== bestKey) alternatives.set(key, assessment);
+    }
+  }
+  return alternatives.size
+    ? { ...best, damageBudgetAlternatives: [...alternatives.values()] }
+    : best;
 }
 
 export function assessEngineCertifiedPostRezIcePath(
@@ -469,6 +486,19 @@ function compareKnownPathAssessments(
   );
 }
 
+type PathBreakAlternative = { key: string; assessment?: BreakAssessment };
+
+type KnownPathOptions = {
+  allowBreakingRunPathEffects: boolean;
+  bartmossOutcome?: "retained" | "trashed";
+  deferConditionalFullBreak?: boolean;
+  deferDamageBeforeFutureLock?: boolean;
+  preferFullGroupedBreak?: boolean;
+  preRunPreparation?: KnownRezzedIcePathAssessment["preRunPreparation"];
+  initialPassCount?: number;
+  consumedTagPreventionSourceIds?: ReadonlySet<string>;
+};
+
 function assessKnownRezzedIcePathInternal(
   iceCards: IceCardLike[],
   rigCards: VisibleCard[],
@@ -476,16 +506,63 @@ function assessKnownRezzedIcePathInternal(
   rootCards: RootCardLike[],
   visibleCorpBidCapacity: number,
   initialRunPathEffects: RunPathProjectionEffect[],
-  options: {
-    allowBreakingRunPathEffects: boolean;
-    bartmossOutcome?: "retained" | "trashed";
-    deferConditionalFullBreak?: boolean;
-    deferDamageBeforeFutureLock?: boolean;
-    preferFullGroupedBreak?: boolean;
-    preRunPreparation?: KnownRezzedIcePathAssessment["preRunPreparation"];
-    /** Passages before this suffix, whose encounter cost was handled by its caller. */
-    initialPassCount?: number;
-    consumedTagPreventionSourceIds?: ReadonlySet<string>;
+  options: KnownPathOptions,
+  initialBreakerStrengths?: Map<string, number>,
+  deflectorContext: VisibleDeflectorContext = {},
+): KnownRezzedIcePathAssessment {
+  const policies = [new Map<string, string>()];
+  const assessments: KnownRezzedIcePathAssessment[] = [];
+  for (const policy of policies) {
+    assessments.push(
+      assessKnownRezzedIcePathBranch(
+        iceCards,
+        rigCards,
+        runnerCredits,
+        rootCards,
+        visibleCorpBidCapacity,
+        initialRunPathEffects,
+        {
+          ...options,
+          chooseBreakAlternative(key, alternatives) {
+            const bound = policy.get(key);
+            if (bound !== undefined) {
+              const selected = alternatives.find((a) => a.key === bound);
+              if (!selected) throw Error("run_path_break_alternative_drift");
+              return selected;
+            }
+            // Fork at the current quoted choice, before any outcome is known.
+            // Every branch retains its exact prefix and its own full ledger;
+            // a blocked result never triggers a retry or a repaired input.
+            for (const alternative of alternatives.slice(1)) {
+              const next = new Map(policy);
+              next.set(key, alternative.key);
+              policies.push(next);
+            }
+            const selected = alternatives[0]!;
+            policy.set(key, selected.key);
+            return selected;
+          },
+        },
+        initialBreakerStrengths,
+        deflectorContext,
+      ),
+    );
+  }
+  return bestKnownPathAssessment(assessments);
+}
+
+function assessKnownRezzedIcePathBranch(
+  iceCards: IceCardLike[],
+  rigCards: VisibleCard[],
+  runnerCredits: RunnerRunPathCreditBudgetInput,
+  rootCards: RootCardLike[],
+  visibleCorpBidCapacity: number,
+  initialRunPathEffects: RunPathProjectionEffect[],
+  options: KnownPathOptions & {
+    chooseBreakAlternative: (
+      key: string,
+      alternatives: readonly PathBreakAlternative[],
+    ) => PathBreakAlternative;
   },
   initialBreakerStrengths?: Map<string, number>,
   deflectorContext: VisibleDeflectorContext = {},
@@ -835,50 +912,8 @@ function assessKnownRezzedIcePathInternal(
       }
       continue;
     }
-    for (const subroutine of quote.subroutines) {
-      if (!isVisibleRunnerCreditLossSubroutine(subroutine)) continue;
-      const lossAmount = Math.min(
-        creditBudget.credits,
-        Math.max(0, Math.floor(subroutine.amount ?? 0)),
-      );
-      if (lossAmount <= 0) continue;
-      const breakAssessment = minimumCreditsToBreakVisibleSubroutines(
-        effectiveIceForQuote(effectiveIce, quote),
-        rigCardsForEncounter,
-        [subroutine],
-        breakerStrengths,
-        additionalBreakCostPerSubroutine,
-        undefined,
-        deflectorContext.allowRandomBreakAttempts,
-        creditBudget,
-      );
-      const breakPayment = breakAssessment
-        ? projectBreakerCreditPayment(creditBudget, breakAssessment)
-        : undefined;
-      if (
-        breakAssessment &&
-        breakPayment?.affordable &&
-        breakAssessment.cost < lossAmount
-      ) {
-        visibleBreakCost += breakAssessment.cost;
-        futureClicksLost += breakAssessment.futureClicksLost ?? 0;
-        spendPathBreak(breakAssessment);
-        firstKnownIceBreakable = true;
-        recordProjectedBreakerStrength(
-          breakAssessment,
-          breakerStrengths,
-          carriedBreakerStrengths,
-        );
-      } else {
-        visibleBreakCost += lossAmount;
-        // A clamped loss is not a purchase. Do not withdraw a bank after
-        // clamping the loss to the old cash total and thereby invent profit.
-        spendGeneralCredits(creditBudget, lossAmount, false);
-      }
-      creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
-    }
     if (accessPreservingBreakCount > 0) {
-      const breakAssessment = runPathEffectsPreventFutureBreaking(
+      let breakAssessment = runPathEffectsPreventFutureBreaking(
         activeRunPathEffects,
       )
         ? undefined
@@ -897,6 +932,29 @@ function assessKnownRezzedIcePathInternal(
             deflectorContext.allowRandomBreakAttempts,
             creditBudget,
           );
+      if (breakAssessment) {
+        const alternatives = sourceStateBreakAlternatives(
+          effectiveIceForQuote(effectiveIce, quote),
+          rigCardsForEncounter,
+          quote.subroutines.filter(
+            (subroutine) =>
+              isVisibleHardEndRunSubroutine(subroutine) ||
+              activeDeflectors.includes(subroutine),
+          ),
+          breakerStrengths,
+          additionalBreakCostPerSubroutine,
+          deflectorContext.allowRandomBreakAttempts,
+          breakAssessment,
+        );
+        if (alternatives.some((a) => a.sourceEntersMaintenance))
+          breakAssessment = options.chooseBreakAlternative(
+            `${quote.iceInstanceId}:access`,
+            alternatives.map((assessment) => ({
+              key: JSON.stringify(assessment),
+              assessment,
+            })),
+          ).assessment;
+      }
       if (!breakAssessment) {
         return blockedPathAssessment(
           visibleBreakCost,
@@ -952,6 +1010,77 @@ function assessKnownRezzedIcePathInternal(
         breakerStrengths,
         carriedBreakerStrengths,
       );
+    }
+    // Breaks are paid before unbroken subroutines fire. Reserve the actual
+    // access-preserving source/payment before comparing an optional credit
+    // loss with a break, including clamping to the remaining general money.
+    for (const subroutine of quote.subroutines) {
+      if (!isVisibleRunnerCreditLossSubroutine(subroutine)) continue;
+      const lossAmount = Math.min(
+        creditBudget.traceEligibleCredits,
+        visibleRunnerCreditLossAmount(subroutine),
+      );
+      if (lossAmount <= 0) continue;
+      let breakAssessment = minimumCreditsToBreakVisibleSubroutines(
+        effectiveIceForQuote(effectiveIce, quote),
+        rigCardsForEncounter,
+        [subroutine],
+        breakerStrengths,
+        additionalBreakCostPerSubroutine,
+        undefined,
+        deflectorContext.allowRandomBreakAttempts,
+        creditBudget,
+      );
+      const alternatives = sourceStateBreakAlternatives(
+        effectiveIceForQuote(effectiveIce, quote),
+        rigCardsForEncounter,
+        [subroutine],
+        breakerStrengths,
+        additionalBreakCostPerSubroutine,
+        deflectorContext.allowRandomBreakAttempts,
+        breakAssessment,
+      );
+      const consumesSource = alternatives.some(
+        (a) => a.sourceEntersMaintenance,
+      );
+      if (consumesSource)
+        breakAssessment = options.chooseBreakAlternative(
+          `${quote.iceInstanceId}:loss:${subroutine.id}`,
+          [
+            { key: "lose_credits" },
+            ...alternatives
+              .filter(
+                (a) => projectBreakerCreditPayment(creditBudget, a).affordable,
+              )
+              .map((assessment) => ({
+                key: JSON.stringify(assessment),
+                assessment,
+              })),
+          ],
+        ).assessment;
+      const breakPayment = breakAssessment
+        ? projectBreakerCreditPayment(creditBudget, breakAssessment)
+        : undefined;
+      if (
+        breakAssessment &&
+        breakPayment?.affordable &&
+        (consumesSource || breakAssessment.cost < lossAmount)
+      ) {
+        visibleBreakCost += breakAssessment.cost;
+        futureClicksLost += breakAssessment.futureClicksLost ?? 0;
+        spendPathBreak(breakAssessment);
+        firstKnownIceBreakable = true;
+        recordProjectedBreakerStrength(
+          breakAssessment,
+          breakerStrengths,
+          carriedBreakerStrengths,
+        );
+      } else {
+        visibleBreakCost += lossAmount;
+        // Loss neither spends run-only/breaker credits nor activates a bank.
+        spendTraceEligibleCredits(creditBudget, lossAmount);
+      }
+      creditsAfterAvoidingVisibleIceHazards = creditBudget.credits;
     }
     const preservationPaymentSubroutines = quote.subroutines.filter(
       (subroutine) =>

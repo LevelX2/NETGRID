@@ -108,11 +108,67 @@ describe("typed runner-counter and run-duration lock projections", () => {
       });
     },
   );
-  it.each([5, 404])(
-    "keeps real scored-agenda run-end counters in %s",
-    (id) => {
-      for (const h of hints(id))
-        expect(h.functionSignals).toContain("defense.corp_run_end_counter");
+  it.each([
+    [5, "corp_during_run", "end_run", true],
+    [404, "corp_main", "gain_actions", false],
+    [646, "corp_main", "install_corp_root_from_faceup_archives", false],
+  ] as const)(
+    "projects scored counters from their actual consumer in %s",
+    (id, timing, effectKind, endsRun) => {
+      const engine = entry(id).planning.engine;
+      const scored = engine.scoredAgenda;
+      if (scored?.kind !== "add_counters_on_score")
+        throw Error(`counter_lock_test_missing_scored_bank:${id}`);
+      const consumer = engine.abilities?.find(
+        (ability) =>
+          ability.kind === "activated" &&
+          ability.timing === timing &&
+          ability.costs.some(
+            (cost) =>
+              cost.kind === "source_counter" &&
+              cost.source === "source" &&
+              cost.counterType === scored.counterType &&
+              cost.amount > 0,
+          ),
+      );
+      expect(consumer?.effects).toContainEqual(
+        expect.objectContaining({ kind: effectKind }),
+      );
+      // Both channels must retain the real bank while distinguishing its
+      // spend effect. Mechanical derivation has no planning annotations.
+      for (const h of hints(id)) {
+        expect(h.functionSignals).toEqual(
+          expect.arrayContaining([
+            "score.action_counter_bank",
+            "score.scored_agenda_action",
+          ]),
+        );
+        for (const signal of [
+          "defense.corp_run_end_counter",
+          "run.corp_end_run_counter",
+          "score.run_end_counter_bank",
+        ])
+          expect(h.functionSignals?.includes(signal), signal).toBe(endsRun);
+      }
+      // Strategy annotations are deliberately absent from mechanical(id).
+      // The generated authority must still bind the real action payoff.
+      const generated = AI_HINTS_BY_CARD.get(id)!;
+      if (id === 404)
+        expect(generated.strategySupportPairs).toContainEqual(
+          expect.objectContaining({
+            strategyId: "corp.action_tempo",
+            evidence: expect.arrayContaining([
+              "action.corp_burst",
+              "score.extra_action_engine",
+            ]),
+          }),
+        );
+      if (id === 646)
+        expect(
+          generated.strategySupportPairs?.some(
+            (support) => support.strategyId === "corp.action_tempo",
+          ) ?? false,
+        ).toBe(false);
     },
   );
   it("feeds the genuine non-damaging Raven counter to the existing defense fact consumer", () => {
