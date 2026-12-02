@@ -1451,6 +1451,8 @@
       "acceptInstallations": "Accept installations"
     },
     "runOutcome": {
+      "hqSuccess": "Successful HQ run",
+      "creditsLost": "The Corp loses {amount, plural, one {# credit} other {# credits}}. No card access on HQ.",
       "title": "Run result",
       "continue": "Continue"
     },
@@ -1477,6 +1479,18 @@
       "continue": "Continue"
     },
     "access": {
+      "sourceDescription": {
+        "hq_agendas": "{actor, select, you {You revealed} runner {The Runner revealed} other {The Corp revealed}} {count, plural, one {one agenda} other {# agendas}} from HQ using {source}.",
+        "rd_cards": "{actor, select, you {You revealed} runner {The Runner revealed} other {The Corp revealed}} {count, plural, one {the top R&D card} other {the top # R&D cards}} using {source}.",
+        "gypsy_rd": "{actor, select, you {You reveal} runner {The Runner reveals} other {The Corp reveals}} {count, plural, =0 {R&D one card at a time} other {more of R&D}} using {source}."
+      },
+      "cardRevealedBy": "Revealed by {source}",
+      "cardTrashedBy": "Trashed by {source}",
+      "outcome": {
+        "declined": "{card} was not trashed.",
+        "trashed": "{actor, select, you {You trashed} runner {The Runner trashed} other {The Corp trashed}} {card}.",
+        "stolen": "{actor, select, you {You stole} runner {The Runner stole} other {The Corp stole}} the agenda {card}."
+      },
       "archivesRevealed": "Archives cards revealed",
       "confirmAgenda": "Confirm agenda",
       "hqAgendasRevealed": "HQ agendas revealed",

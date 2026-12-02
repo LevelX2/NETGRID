@@ -100,6 +100,18 @@ Auswahl- und Aktionsformatierer erhalten eine abgeleitete Präsentation mit den
 gewählten Titeln; der Katalog wird dabei nicht verändert. Mengenbuttons und
 Auswahlbestätigungen nennen denselben Titel wie die zugehörige Karte.
 
+Kartennamen in Ereignisfenstern folgen ebenfalls der Oberflächensprache:
+Zugriffsergebnisse, Schadensquellen, Aufdeckquellen, erfolgreiche Runs und
+Trace-Verhinderungsquellen verwenden sichtbare Definitions-IDs und denselben
+Titelresolver. Zugriffsergebnisse enthalten Ereignisart und handelnde Seite;
+der Satz entsteht erst beim Rendern. Aufdeckbeschreibungen binden ihre Quelle
+an das öffentliche Ereignis. Schadenshinweise behalten eine Quellen-ID nur,
+wenn diese Quelle bereits sichtbar oder im Ereignis öffentlich benannt ist.
+Ein ungebundener Quellenname wird nicht aus Text erkannt.
+`event-window-language.test.tsx` prüft alle neun Kombinationen aus Oberflächen-
+und Kartensprache sowie verdeckte Schadensquellen. Die Bild- und
+Tooltip-Sprache, Ereignisse und Aktionsidentitäten bleiben unverändert.
+
 Decks speichern Karten ausschließlich über sprachunabhängige `cardId`-Werte
 und Mengen; die Identität liegt als `identityCardId` vor. Die Sprache wird erst
 bei der Darstellung aufgelöst. Ein Sprachwechsel schreibt keine Titel oder

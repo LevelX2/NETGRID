@@ -10,15 +10,11 @@ describe("successful run outcome presentation", () => {
     "derives the same Weather-to-Finance result from %s",
     (actionType) => {
       expect(
-        successfulRunOutcomePresentationFromEvent(
-          event(100, actionType, 4),
-        ),
+        successfulRunOutcomePresentationFromEvent(event(100, actionType, 4)),
       ).toEqual({
         eventId: 100,
         sourceDefinitionId: 330,
         sourceTitle: "Weather-to-Finance Pipe",
-        headline: "Erfolgreicher HQ-Run",
-        resultText: "Korp verliert 4 Credits. Kein Karten-Access auf HQ.",
         creditLoss: 4,
         serverLabel: "HQ",
       });
@@ -27,10 +23,9 @@ describe("successful run outcome presentation", () => {
 
   it("uses the actual partial credit loss", () => {
     expect(
-      successfulRunOutcomePresentationFromEvent(
-        event(101, "play_event", 1),
-      )?.resultText,
-    ).toBe("Korp verliert 1 Credit. Kein Karten-Access auf HQ.");
+      successfulRunOutcomePresentationFromEvent(event(101, "play_event", 1))
+        ?.creditLoss,
+    ).toBe(1);
   });
 
   it("rejects unresolved, failed and unrelated events", () => {
@@ -39,8 +34,7 @@ describe("successful run outcome presentation", () => {
     const failed = event(103, "continue_run", 4);
     failed.publicPayload.runSuccessful = false;
     const unrelated = event(104, "continue_run", 4);
-    unrelated.publicPayload.sourceDefinitionId =
-      296;
+    unrelated.publicPayload.sourceDefinitionId = 296;
 
     expect(successfulRunOutcomePresentationFromEvent(unresolved)).toBeNull();
     expect(successfulRunOutcomePresentationFromEvent(failed)).toBeNull();

@@ -25,6 +25,7 @@ describe("Ice and Data’s Guide to the Net presentation", () => {
     actionType: "play_event",
     actor: "runner",
     sourceTitle: "Ice and Data’s Guide to the Net",
+    sourceDefinitionId: 304,
     hiddenZoneAction: "v1911_expose_outermost_ice_each_data_fort",
     publicRevealKind: "expose",
     publicRevealDefinitionIds: "589,589,601",
@@ -40,9 +41,15 @@ describe("Ice and Data’s Guide to the Net presentation", () => {
   it("holds every exposed copy in server order until the event is confirmed", () => {
     const events = [exposure, event(101, { actionType: "gain_credit" })];
     const pending = retainedExposeReviewEvent(events, null);
-    const review = exposeReviewFromLatestEvent(pending ?? undefined, details, "runner");
+    const review = exposeReviewFromLatestEvent(
+      pending ?? undefined,
+      details,
+      "runner",
+    );
 
-    expect(review?.cards.map((card) => [card.definitionId, card.known])).toEqual([
+    expect(
+      review?.cards.map((card) => [card.definitionId, card.known]),
+    ).toEqual([
       [589, true],
       [589, true],
       [601, true],
@@ -73,7 +80,11 @@ describe("Ice and Data’s Guide to the Net presentation", () => {
     } satisfies Pick<PlayerView, "stateVersion" | "servers">;
 
     const exposed = exposedBoardIceForReview(review, view);
-    expect([...exposed.keys()]).toEqual(["hq_outer", "rd_outer", "remote_outer"]);
+    expect([...exposed.keys()]).toEqual([
+      "hq_outer",
+      "rd_outer",
+      "remote_outer",
+    ]);
     expect(exposed.get("remote_outer")).toMatchObject({
       instanceId: "remote_outer",
       definitionId: 601,
@@ -81,7 +92,9 @@ describe("Ice and Data’s Guide to the Net presentation", () => {
       rezzed: false,
     });
     expect(view.servers[2]?.ice.every((card) => !card.known)).toBe(true);
-    expect(exposedBoardIceForReview(review, { ...view, stateVersion: 3 }).size).toBe(0);
+    expect(
+      exposedBoardIceForReview(review, { ...view, stateVersion: 3 }).size,
+    ).toBe(0);
   });
 });
 
@@ -145,7 +158,7 @@ describe("Access outcome presentation", () => {
       ),
     ).toMatchObject({
       eventId: 101,
-      outcomeStatus: "Der Runner hat Setup! getrasht.",
+      outcome: { kind: "trashed", actorSide: "runner" },
     });
   });
 
@@ -175,11 +188,7 @@ describe("Access outcome presentation", () => {
         accessRevealFromLatestEvent(
           access,
           {
-            9148: catalogCard(
-              9148,
-              "Public Agenda",
-              "agenda",
-            ),
+            9148: catalogCard(9148, "Public Agenda", "agenda"),
           },
           [],
           "corp",
@@ -187,8 +196,7 @@ describe("Access outcome presentation", () => {
         ),
       ).toMatchObject({
         eventId: access.eventId,
-        outcomeKind: "stolen",
-        outcomeStatus: "Der Runner hat die Agenda Public Agenda erbeutet.",
+        outcome: { kind: "stolen", actorSide: "runner" },
         dismissLabel: "Agenda bestätigen",
         actions: [],
         card: {
@@ -410,15 +418,38 @@ describe("Access outcome presentation", () => {
       installedUpgradesTotal: 1,
     };
     const payload = {
-      actionType: "access_card", actor: "runner", serverLabel: "R&D", accessOrigin: "rd",
-      cardDefinitionId: 9152, title: "R&D Card", accessIndex: 3, effectiveAccessCount: 4,
-      baseAccessCount: 2, highlighterCounterCount: 3, highlighterAccessBonus: 2, ...progress,
+      actionType: "access_card",
+      actor: "runner",
+      serverLabel: "R&D",
+      accessOrigin: "rd",
+      cardDefinitionId: 9152,
+      title: "R&D Card",
+      accessIndex: 3,
+      effectiveAccessCount: 4,
+      baseAccessCount: 2,
+      highlighterCounterCount: 3,
+      highlighterAccessBonus: 2,
+      ...progress,
     };
-    expect(accessRevealFromLatestEvent(event(106, payload), {}, [], "runner")?.followupStatus)
-      .toBe("Zusätzlicher R&D-Zugriff 3 von 3: Die Korp hat 3 Highlighter-Counter.");
-    expect(accessRevealFromLatestEvent(event(107, {
-      ...payload, currentAccessGroup: "installed_upgrades", serverCardsAccessed: 0, accessIndex: 0,
-    }), {}, [], "runner")?.followupStatus).toBeUndefined();
+    expect(
+      accessRevealFromLatestEvent(event(106, payload), {}, [], "runner")
+        ?.followupStatus,
+    ).toBe(
+      "Zusätzlicher R&D-Zugriff 3 von 3: Die Korp hat 3 Highlighter-Counter.",
+    );
+    expect(
+      accessRevealFromLatestEvent(
+        event(107, {
+          ...payload,
+          currentAccessGroup: "installed_upgrades",
+          serverCardsAccessed: 0,
+          accessIndex: 0,
+        }),
+        {},
+        [],
+        "runner",
+      )?.followupStatus,
+    ).toBeUndefined();
   });
 
   it("uses the current PlayerView progress after reconnect without an access event", () => {
@@ -467,15 +498,28 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
       {},
       [action],
       "runner",
-      [],
+      [
+        {
+          ...event(106, {
+            actionType: "continue_run",
+            hiddenZoneAction: "gypsy_schedule_analyzer_reveal_choice_opened",
+            sourceDefinitionId: 42,
+            sourceTitle: "Gypsy™ Schedule Analyzer",
+          }),
+          stateVersionAfter: 7,
+        },
+      ],
     );
 
     expect(review).toMatchObject({
       eventId: "gypsy-rd-reveal:7:gypsy_rd_reveal_run_1_7",
       kind: "gypsy_rd_reveal",
       serverLabel: "R&D",
-      description:
-        "Du deckst R&D mit Gypsy Schedule Analyzer Karte für Karte auf.",
+      description: {
+        kind: "gypsy_rd",
+        source: { definitionId: 42, title: "Gypsy™ Schedule Analyzer" },
+        count: 0,
+      },
       trashStatus: "Bereit: Decke die erste R&D-Karte auf.",
       choiceAction: action,
     });
@@ -497,11 +541,7 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
     const review = gypsyScheduleAnalyzerRevealFromPendingChoice(
       view,
       {
-        596: catalogCard(
-          596,
-          "Simple Economy Operation",
-          "operation",
-        ),
+        596: catalogCard(596, "Simple Economy Operation", "operation"),
         588: catalogCard(588, "Simple Agenda", "agenda"),
       },
       [action],
@@ -516,6 +556,8 @@ describe("Gypsy Schedule Analyzer reveal review", () => {
         {
           ...event(108, {
             actionType: "resolve_choice",
+            sourceDefinitionId: 42,
+            sourceTitle: "Gypsy™ Schedule Analyzer",
             hiddenZoneAction: "gypsy_schedule_analyzer_reveal_next",
             publicRevealDefinitionIds: "596,588",
             publicRevealTitles: "Simple Economy Operation||Simple Agenda",
@@ -552,10 +594,10 @@ describe("Security Purge reveal review", () => {
         actionType: "score_agenda",
         actor: "corp",
         title: "Security Purge",
+        sourceDefinitionId: 428,
         agendaAbility: "agenda_purge",
         hiddenZoneAction: "agenda_purge_rd_top3",
-        publicRevealDefinitionIds:
-          "594,596,588",
+        publicRevealDefinitionIds: "594,596,588",
         publicRevealTitles:
           "Simple Economy Asset||Simple Economy Operation||Simple Agenda",
         revealedCount: 3,
@@ -564,16 +606,8 @@ describe("Security Purge reveal review", () => {
         agendaPurgeTargetChoiceOpened: false,
       }),
       {
-        594: catalogCard(
-          594,
-          "Simple Economy Asset",
-          "asset",
-        ),
-        596: catalogCard(
-          596,
-          "Simple Economy Operation",
-          "operation",
-        ),
+        594: catalogCard(594, "Simple Economy Asset", "asset"),
+        596: catalogCard(596, "Simple Economy Operation", "operation"),
         588: catalogCard(588, "Simple Agenda"),
       },
       "corp",
@@ -583,10 +617,13 @@ describe("Security Purge reveal review", () => {
       eventId: 109,
       kind: "security_purge_reveal",
       serverLabel: "R&D",
-      description:
-        "Du hast die obersten 3 R&D-Karten durch Security Purge aufgedeckt.",
+      description: {
+        kind: "rd_cards",
+        source: { definitionId: 428, title: "Security Purge" },
+        count: 3,
+      },
       trashStatus: "Kein ICE gefunden. Diese Karten wurden getrasht.",
-      revealedCardStatus: "Durch Security Purge getrasht",
+      sourceCardDisposition: "trashed",
       dismissLabel: "Gesehen",
     });
     expect(review?.revealedCards?.map((card) => card.title)).toEqual([
@@ -621,10 +658,7 @@ describe("Security Purge reveal review", () => {
       retainedSecurityPurgeRevealEvent([reveal, laterAction], [])?.eventId,
     ).toBe(109);
     expect(
-      retainedSecurityPurgeRevealEvent(
-        [reveal, laterAction],
-        [109],
-      ),
+      retainedSecurityPurgeRevealEvent([reveal, laterAction], [109]),
     ).toBeNull();
   });
 
@@ -685,6 +719,7 @@ describe("Corporate Negotiating Center reveal review", () => {
         actor: "corp",
         hiddenZoneAction: "corp_hq_agenda_reveal",
         sourceTitle: "Corporate Negotiating Center",
+        sourceDefinitionId: 526,
         publicRevealKind: "reveal",
         publicRevealDefinitionIds: "588,415",
         publicRevealTitles: "Simple Agenda||Hostile Takeover",
@@ -693,10 +728,7 @@ describe("Corporate Negotiating Center reveal review", () => {
       }),
       {
         588: catalogCard(588, "Simple Agenda"),
-        415: catalogCard(
-          415,
-          "Hostile Takeover",
-        ),
+        415: catalogCard(415, "Hostile Takeover"),
       },
       "runner",
     );
@@ -705,8 +737,11 @@ describe("Corporate Negotiating Center reveal review", () => {
       eventId: 113,
       kind: "hq_agenda_reveal",
       serverLabel: "HQ",
-      description:
-        "Die Korp hat 2 Agenden aus HQ durch Corporate Negotiating Center vorgezeigt.",
+      description: {
+        kind: "hq_agendas",
+        source: { definitionId: 526, title: "Corporate Negotiating Center" },
+        count: 2,
+      },
       trashStatus:
         "Diese Agenden wurden öffentlich vorgezeigt und bleiben hier sichtbar, bis du das Ansehen beendest.",
       revealedCardStatus: "Aus HQ vorgezeigt",
@@ -786,7 +821,11 @@ function event(
   };
 }
 
-function catalogCard(catalogCardId: CardDefinitionId, title: string, type = "agenda") {
+function catalogCard(
+  catalogCardId: CardDefinitionId,
+  title: string,
+  type = "agenda",
+) {
   return {
     catalogCardId,
     title,

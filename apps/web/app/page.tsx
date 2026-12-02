@@ -3143,7 +3143,7 @@ export default function Page() {
       accessReveal && dismissedAccessEventIds.includes(accessReveal.eventId),
     ),
     accessRevealKind: accessReveal?.kind ?? null,
-    accessOutcomeKind: accessReveal?.outcomeKind ?? null,
+    accessOutcomeKind: accessReveal?.outcome?.kind ?? null,
     matchEnded,
     damagePresentationPending:
       Boolean(currentDamageImpact) || damageImpactQueue.length > 0,
@@ -3176,7 +3176,7 @@ export default function Page() {
   const accessOutcomeAwaitingConfirmation = Boolean(
     showAccessReveal &&
     accessReveal?.kind === "access" &&
-    accessReveal.outcomeStatus,
+    accessReveal.outcome,
   );
   const exposeReviewEvent = payload
     ? retainedExposeReviewEvent(
@@ -3999,7 +3999,7 @@ export default function Page() {
       payload.playerView.publicEvents,
       catalogDetailsById,
       {
-        cardLanguage,
+        cardLanguage: locale,
         cardPresentationsById: catalogCardPresentationsById,
       },
     );
@@ -4084,7 +4084,7 @@ export default function Page() {
     catalogDetailsById,
     catalogCardPresentationsById,
     chronicleTranslate,
-    cardLanguage,
+    locale,
   ]);
 
   useEffect(() => {
@@ -4139,7 +4139,7 @@ export default function Page() {
     return () => window.clearTimeout(timeout);
   }, [
     accessReveal?.eventId,
-    accessReveal?.outcomeStatus,
+    accessReveal?.outcome?.eventId,
     actionCueAutoDismissMs,
     dismissAccessPresentation,
     isAiVsAiMatch,

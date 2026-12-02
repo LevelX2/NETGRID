@@ -58,12 +58,10 @@ describe("access presentation outcome ownership", () => {
     });
 
     expect(publicAccessOwnsOutcomeEvent([access, trash], trash)).toBe(true);
-    expect(
-      accessPresentationOutcomeAfter([access, trash], access, "corp"),
-    ).toEqual({
+    expect(accessPresentationOutcomeAfter([access, trash], access)).toEqual({
       eventId: 11,
       kind: "trashed",
-      status: "Der Runner hat Setup! getrasht.",
+      actorSide: "runner",
     });
   });
 
@@ -83,11 +81,11 @@ describe("access presentation outcome ownership", () => {
     });
 
     expect(
-      accessPresentationOutcomeAfter([access, steal], access, "runner")?.status,
-    ).toBe("Du hast die Agenda Public Agenda erbeutet.");
+      accessPresentationOutcomeAfter([access, steal], access),
+    ).toMatchObject({ kind: "stolen", actorSide: "runner" });
     expect(
-      accessPresentationOutcomeAfter([access, decline], access, "corp")?.status,
-    ).toBe("Public Agenda wurde nicht getrasht.");
+      accessPresentationOutcomeAfter([access, decline], access),
+    ).toMatchObject({ kind: "declined", actorSide: "runner" });
   });
 
   it("does not fold outcomes into a redacted access", () => {
@@ -106,11 +104,7 @@ describe("access presentation outcome ownership", () => {
       false,
     );
     expect(
-      accessPresentationOutcomeAfter(
-        [hiddenAccess, trash],
-        hiddenAccess,
-        "corp",
-      ),
+      accessPresentationOutcomeAfter([hiddenAccess, trash], hiddenAccess),
     ).toBeNull();
   });
 
@@ -129,11 +123,10 @@ describe("access presentation outcome ownership", () => {
     });
 
     expect(
-      accessPresentationOutcomeAfter([first, second, trash], first, "corp"),
+      accessPresentationOutcomeAfter([first, second, trash], first),
     ).toBeNull();
     expect(
-      accessPresentationOutcomeAfter([first, second, trash], second, "corp")
-        ?.kind,
+      accessPresentationOutcomeAfter([first, second, trash], second)?.kind,
     ).toBe("trashed");
   });
 
