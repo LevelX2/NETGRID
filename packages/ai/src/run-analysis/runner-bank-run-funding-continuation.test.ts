@@ -37,9 +37,13 @@ function facts(
   const bankAction = input.legalActions.find(
     (action) => action.payload?.cardImplementationTakesHostedCredits === true,
   );
-  const bank = candidates.find((entry) => entry.actionId === bankAction?.actionId);
+  const bank = candidates.find(
+    (entry) => entry.actionId === bankAction?.actionId,
+  );
   if (!bank)
-    throw new Error("Expected a candidate for the Engine bank withdrawal action.");
+    throw new Error(
+      "Expected a candidate for the Engine bank withdrawal action.",
+    );
   return { input, candidates, target, bank };
 }
 
@@ -86,7 +90,7 @@ it.each(["one_credit_short", "one_click_short", "no_loan"] as const)(
   },
 );
 
-it("certifies the composite route without installed tag prevention and exposes the bank's first step", () => {
+it("certifies bank plus two basic credits without installed tag prevention and exposes the bank's first step", () => {
   const { input, candidates, target, bank } = facts(checkpoint, {
     withoutTagPrevention: true,
   });
@@ -103,9 +107,39 @@ it("certifies the composite route without installed tag prevention and exposes t
     routeActionIds: [bank.actionId],
     routeAssessment: {
       status: "covered_guaranteed",
-      totalClickCost: 2,
+      totalClickCost: 3,
       projectedGap: 0,
       firstStepActionId: bank.actionId,
+    },
+  });
+  expect(quote!.routeAssessment.totalClickCost + 1).toBe(
+    input.playerView.own.clicks,
+  );
+  expect(quote!.routeAssessment.evidenceCodes).toContain(
+    "funding_route_best_id:run-support:remote:r1:legal_action:rb+legal_action:rb",
+  );
+});
+
+it("retains the fully funded basic-credit continuation when the unnecessary loan is absent", () => {
+  const { input, candidates, target, bank } = facts(checkpoint, {
+    withoutTagPrevention: true,
+  });
+  input.playerView.own.gripOrHq = input.playerView.own.gripOrHq.filter(
+    (card) => card.definitionId !== 380,
+  );
+  const quote = runnerBankRunFundingContinuation(
+    input,
+    candidates,
+    input.ownDeckCapabilities!,
+    target,
+    bank.actionId,
+  );
+  expect(quote).toMatchObject({
+    routeActionIds: [bank.actionId],
+    routeAssessment: {
+      status: "covered_guaranteed",
+      totalClickCost: 3,
+      projectedGap: 0,
     },
   });
 });
@@ -132,7 +166,6 @@ it("does not require the composite bank prefix when installed prevention covers 
 it.each([
   "insufficient_total_exit",
   "no_run_click",
-  "unheld_loan",
   "wrong_run",
   "stale_bank",
   "empty_bank",
@@ -144,10 +177,6 @@ it.each([
   });
   if (variant === "insufficient_total_exit") input.playerView.own.credits = 12;
   if (variant === "no_run_click") input.playerView.own.clicks = 2;
-  if (variant === "unheld_loan")
-    input.playerView.own.gripOrHq = input.playerView.own.gripOrHq.filter(
-      (card) => card.definitionId !== 380,
-    );
   if (variant === "wrong_run") target.actionId = "rs.hq";
   if (variant === "central_consumer") target.accessTargetKind = "hq";
   if (variant === "stale_bank")

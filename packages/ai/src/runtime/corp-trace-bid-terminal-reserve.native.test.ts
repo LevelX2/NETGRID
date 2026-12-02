@@ -1,4 +1,4 @@
-import { createGame, getLegalActions, getPlayerView } from "@netgrid/engine";
+import { createGame, getPlayerView } from "@netgrid/engine";
 import {
   ORIGINALSET_DEFAULT_DECKS,
   type AiDecisionInput,
@@ -6,9 +6,9 @@ import {
   type GameState,
 } from "@netgrid/shared";
 import { describe, expect, it } from "vitest";
-import { buildAiDecisionInputDto } from "../input-dto";
 import { selectedBidChoiceOptionId } from "./bid-choice-option";
 import { latestTraceContext } from "./trace-context";
+import { buildAiDecisionInput } from "./ai-decision-input";
 
 function takeCorpCard(state: GameState, definitionId: CardDefinitionId) {
   const id = [...state.corp.hq, ...state.corp.rd].find(
@@ -28,10 +28,7 @@ function setup() {
     setupMode: "completed",
     runnerDeck: {
       ...runner,
-      cards: [
-        ...runner.cards,
-        { id: 187, quantity: 1 },
-      ],
+      cards: [...runner.cards, { id: 187, quantity: 1 }],
     },
     corpDeck: {
       ...corp,
@@ -73,6 +70,7 @@ function setup() {
     encounteredIceId: fang.instanceId,
     brokenSubroutineIndexes: [],
     resolvedSubroutineIndexes: [0],
+    accessCount: 1,
     successful: false,
   };
   state.trace = {
@@ -108,19 +106,21 @@ function setup() {
 }
 
 function inputFor(state: GameState) {
-  const source = {
-    matchId: state.matchId,
-    side: "corp",
-    playerView: getPlayerView(state, "corp"),
-    legalActions: getLegalActions(state, "corp"),
-    eventTail: [],
+  const cards = new Map<number, number>();
+  for (const card of Object.values(state.cardInstances)) {
+    if (card.owner !== "corp" || card.zone.zone === "identity") continue;
+    cards.set(card.definitionId, (cards.get(card.definitionId) ?? 0) + 1);
+  }
+  // Current central exposure reconciles the whole own deck. A bare DTO omits
+  // that required inventory and cannot certify the terminal HQ agenda.
+  return buildAiDecisionInput(state, "corp", {
     difficulty: "hard",
-    seed: state.seed,
-    decisionId: `${state.matchId}:${state.stateVersion}:corp`,
-    actionNumber: state.stateVersion,
-    profileId: "corp-ai-v0.9-hard",
-  } satisfies AiDecisionInput;
-  return buildAiDecisionInputDto(source);
+    ownDeckSnapshot: {
+      deckSnapshotId: "terminal-fang-fixture",
+      side: "corp",
+      cards: [...cards].map(([cardId, quantity]) => ({ cardId, quantity })),
+    },
+  });
 }
 
 function selected(input: AiDecisionInput) {
@@ -172,9 +172,7 @@ describe("current terminal Corp trace reserve", () => {
     }
     if (scenario === "cancel response") {
       const id = [...state.runner.grip, ...state.runner.stack].find(
-        (id) =>
-          state.cardInstances[id]?.definitionId ===
-          187,
+        (id) => state.cardInstances[id]?.definitionId === 187,
       )!;
       state.runner.grip = state.runner.grip.filter((cardId) => cardId !== id);
       state.runner.stack = state.runner.stack.filter((cardId) => cardId !== id);

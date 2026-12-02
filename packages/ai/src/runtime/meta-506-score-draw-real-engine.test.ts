@@ -74,12 +74,24 @@ function fixture(
   withSibling = false,
 ) {
   const deck = (side: "runner" | "corp"): DeckDefinition => {
+    // The scenario needs two Superserum scores. Its captured deck is part of
+    // the fixture; the editable standard deck is not a scoring-rule contract.
+    if (side === "corp")
+      return {
+        id: cp.input.ownDeckSnapshot.deckSnapshotId,
+        name: "Mandatory draw score controls",
+        side,
+        identity: cp.input.ownDeckSnapshot.identityCardId,
+        cards: cp.input.ownDeckSnapshot.cards.map(
+          ({ cardId, quantity }: { cardId: number; quantity: number }) => ({
+            id: cardId,
+            quantity,
+          }),
+        ),
+      };
     const d = catalog.decks.find(
       (d) =>
-        d.standardDeckId ===
-        (side === "runner"
-          ? "standard_runner_rent_i_con_shellspiel_2026_07_17"
-          : "standard_classic_corp_superserum_control_grid_2026_07_01"),
+        d.standardDeckId === "standard_runner_rent_i_con_shellspiel_2026_07_17",
     )!;
     return {
       id: d.standardDeckId,
@@ -102,8 +114,7 @@ function fixture(
   for (const [i, id] of scored.entries())
     state = apply(
       state,
-      ready(state, id, `r${i + 1}` as Exclude<ServerId, "new_remote">)
-        .actionId,
+      ready(state, id, `r${i + 1}` as Exclude<ServerId, "new_remote">).actionId,
     );
   const score = ready(state, lab, "r10");
   const sibling = withSibling ? ready(state, theorem, "r11") : undefined;

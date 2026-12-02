@@ -20,7 +20,7 @@ import {
 import {
   ONR_V1_1_2K_CORP_DECK,
   moveCorpCardToHq,
-  putCorpIceOnServer,
+  putCorpIceCopyOnServer,
 } from "../../../engine/src/test-fixtures/mechanic-smoke-fixtures";
 import {
   assessBestFundedCorpScoreProtection,
@@ -794,31 +794,37 @@ describe("projectCorpFundedIceInstallRoute", () => {
     });
   });
 
-  it("uses the Engine post-install run quote for a fixed ICE with a run-lock subroutine", () => {
+  it("requires a quoted cash frame that preserves the score reserve after the run-lock ICE rez", () => {
     const scoreReserve: CorpScoreReserve = {
       creditBreakdown: [{ reserveId: "remaining-advancements", credits: 5 }],
       hardClickReserve: 0,
     };
-    const route = routeFor({
+    const setup = {
       source: handIce("haunting", 459),
-      targetServerId: "r1",
+      targetServerId: "r1" as const,
       currentIce: [
         fundedIce("ball-and-chain-1", 434, true),
         fundedIce("ball-and-chain-2", 434, true),
       ],
-      corpCredits: 11,
       scoreReserve,
       runnerRig: [runnerProgram("dwarf", 233)],
       runnerCredits: 4,
+    };
+    // At 11 credits, the Engine certifies only install 2 -> rez 8 -> 1.
+    // That receipt cannot prove a different post-funding frame with reserve 5.
+    expect(routeFor({ ...setup, corpCredits: 11 })).toMatchObject({
+      knowledge: "unknown",
+      effect: "unknown",
+      unknownReason: "post_install_source_rez_reserve_frame_unavailable",
     });
-
+    const route = routeFor({ ...setup, corpCredits: 15 });
     expect(route).toMatchObject({
       knowledge: "known",
-      effect: "no_progress",
-      funded: false,
+      effect: "satisfied",
+      funded: true,
+      creditsAfterDefense: 5,
       after: {
-        minimumAdditionalCreditsToSatisfy: 4,
-        minimumSatisfyingProtection: {
+        protection: {
           runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
           protectsScore: true,
         },
@@ -1432,7 +1438,12 @@ function nativeSingleSourceQuoteFixtures(
     corpDeck: {
       ...ONR_V1_1_2K_CORP_DECK,
       cards: [
-        ...required.map((id) => ({ id, quantity: 1 })),
+        ...required.map((id) => ({
+          id,
+          quantity:
+            Number(source.definitionId === id) +
+            currentIce.filter((ice) => ice.definitionId === id).length,
+        })),
         ...ONR_V1_1_2K_CORP_DECK.cards.filter(
           (card) => !required.includes(card.id),
         ),
@@ -1462,7 +1473,7 @@ function nativeSingleSourceQuoteFixtures(
       root: [],
     });
   for (const ice of currentIce) {
-    const id = putCorpIceOnServer(state, "r1", ice.definitionId!);
+    const id = putCorpIceCopyOnServer(state, "r1", ice.definitionId!);
     const instance = state.cardInstances[id]!;
     delete state.cardInstances[id];
     state.cardInstances[ice.instanceId] = {

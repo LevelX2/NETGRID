@@ -4,6 +4,7 @@ import { buildAiDecisionInputDto } from "../../input-dto";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { evaluateRunnerRunTargets } from "../../runner-run-target-evaluation";
 import type { AiDecisionInputWithDeckCapabilities } from "../../runtime/ai-decision-input";
 import { createRunnerProgramInstallTrashContext } from "../../runtime/runner-program-install-trash-context";
 import {
@@ -55,7 +56,7 @@ function installAssessment(input: AiDecisionInputWithDeckCapabilities) {
 }
 
 describe("native same-turn cheaper breaker replacement", () => {
-  it("prepares the affordable wall breaker for the exact terminal remote", () => {
+  it("installs the affordable wall upgrade through Coverage when the remembered remote has no current payoff", () => {
     const source = checkpoint();
     expect(Object.values(source.validation)).toEqual(Array(9).fill(true));
     const input = nativeInput();
@@ -75,6 +76,11 @@ describe("native same-turn cheaper breaker replacement", () => {
         action.payload?.runnerProgramTrashBeforeInstall === true,
     );
     expect(install).toBeDefined();
+    expect(
+      evaluateRunnerRunTargets({ input }).find(
+        (run) => run.actionId === "rs.r1",
+      ),
+    ).toMatchObject({ knownAccessState: "known_no_current_payoff" });
     resetResidentPlanPortfolioMemory();
     restoreAiRuntimeCheckpoint(
       input,
@@ -90,12 +96,20 @@ describe("native same-turn cheaper breaker replacement", () => {
       plan?.portfolio.find(
         (instance) => instance.instanceId === plan?.rootPlanInstanceId,
       )?.moduleId,
-    ).toBe("runner.contest_remote");
+    ).toBe("runner.rig_and_coverage");
     expect(
       plan?.portfolio.find(
         (instance) => instance.instanceId === plan?.leafExecutorInstanceId,
       )?.moduleId,
     ).toBe("runner.rig_and_coverage");
+    expect(plan?.selectedPlan).toMatchObject({
+      dedupeKey: "coverage:breaker_wall:efficiency:hq",
+      evidenceCodes: expect.arrayContaining([
+        "coverage_efficiency_current_operating_cost:7",
+        "coverage_efficiency_visible_answer_total_cost:6",
+      ]),
+    });
+    expect(plan?.rootPlanInstanceId).toBe(plan?.leafExecutorInstanceId);
     expect(plan?.route).toMatchObject({
       actionId: install!.actionId,
       stateVersion: input.playerView.stateVersion,

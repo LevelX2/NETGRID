@@ -10,6 +10,7 @@ import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../../input-dto";
 import { restoreAiRuntimeCheckpoint } from "../../evaluation/decision-checkpoints/runtime-checkpoint";
 import { resetResidentPlanPortfolioMemory } from "../../plans/resident-plan-portfolio-memory";
+import { buildPlanningStateIdentity } from "../../plans/turn-planning-contracts";
 import { sameTurnScoreConversionPreventsTerminalSteal } from "./score-project-signals";
 function fixture() {
   return JSON.parse(
@@ -28,19 +29,17 @@ it("finishes the installed terminal-steal agenda before a speculative defense dr
   expect(Object.values(cp.validation).every(Boolean)).toBe(true);
   expect(cp.verifiedOriginalPrefix.checkedStates).toBe(223);
   expect(hashState(cp.testEngineState)).toBe(cp.stateHash);
-  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) },
-    before = JSON.stringify(input);
+  const input = { ...cp.input, ...buildAiDecisionInputDto(cp.input) };
+  input.planningStateIdentity = buildPlanningStateIdentity(input);
+  const before = JSON.stringify(input);
   restoreAiRuntimeCheckpoint(
     input,
     input.ownDeckSnapshot.deckSnapshotId,
     cp.runtime,
   );
   const decision = chooseAiAction(input),
-    root =
-      "pdvpqdj4cqkxou94gx0fkps709";
-  expect(decision.actionId).toBe(
-    "ci.c36u.c36u",
-  );
+    root = "pdvpqdj4cqkxou94gx0fkps709";
+  expect(decision.actionId).toBe("ci.c36u.c36u");
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
   expect(decision.decisionDebug!.planFirstDecision!).toMatchObject({
     rootPlanInstanceId: root,
@@ -70,9 +69,7 @@ it("finishes the installed terminal-steal agenda before a speculative defense dr
   step(decision.actionId!);
   const choice = getPlayerView(state, "corp").pendingChoice!;
   expect(choice.options).toHaveLength(1);
-  expect(choice.options[0]!.id).toBe(
-    "placement_c2l1_2",
-  );
+  expect(choice.options[0]!.id).toBe("placement_c2l1_2");
   step(
     getLegalActions(state, "corp").find((a) => a.type === "resolve_choice")!
       .actionId,

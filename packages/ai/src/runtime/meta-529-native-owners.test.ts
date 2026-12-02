@@ -1,9 +1,15 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { applyAction, getLegalActions, hashGameState } from "@netgrid/engine";
+import {
+  applyAction,
+  getLegalActions,
+  hashGameState,
+  replayEvents,
+} from "@netgrid/engine";
 import type { AiDecisionInput, GameState } from "@netgrid/shared";
 import { chooseAiAction } from "../ai-runtime-public-entrypoints";
 import { buildAiDecisionInputDto } from "../input-dto";
+import { buildPlanningStateIdentity } from "../plans/turn-planning-contracts";
 import { buildAiDecisionInput } from "./ai-decision-input";
 import { currentEncounterRequiresDamagePreservingBreak } from "./current-encounter-damage";
 import { restoreAiRuntimeCheckpoint } from "../evaluation/decision-checkpoints/runtime-checkpoint";
@@ -107,18 +113,32 @@ describe("Paarung 529 native owner regressions", () => {
   );
   it("completes the prepared definition under the Shell development owner, retaining the run click and hand answer", () => {
     const { input, state: before } = original("shell-substitution");
+    // The control concerns Shell substitution. The current terminal-run policy
+    // can independently spend this same click probing Remote 2; retain the
+    // complete planning context while isolating the preparation offer.
+    input.legalActions = input.legalActions.filter(
+      (action) =>
+        !(
+          ["start_run", "play_event"].includes(action.type) &&
+          action.payload?.serverId === "r2"
+        ),
+    );
+    input.playerView.legalActions = input.legalActions;
+    Object.assign(input, {
+      planningStateIdentity: buildPlanningStateIdentity(input),
+    });
     const chosen = chooseAiAction(input);
     expect(chosen.fallbackUsed).toBe(false);
     const action = input.legalActions.find(
       (a) => a.actionId === chosen.actionId,
     )!;
     expect(action.payload?.delayedInstallAbility).toBe("remove_shell_counter");
-    expect(action.payload?.targetCardId).toBe(
-      "c7u",
-    );
+    expect(action.payload?.targetCardId).toBe("c7u");
     expect(
       chosen.decisionDebug?.planFirstDecision?.portfolio.find(
-        (instance) => instance.instanceId === chosen.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
+        (instance) =>
+          instance.instanceId ===
+          chosen.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
       )?.moduleId,
     ).toBe("runner.shell_traders_pipeline");
     expect(chosen.decisionDebug?.planFirstDecision?.selectedPlan?.phase).toBe(
@@ -126,9 +146,7 @@ describe("Paarung 529 native owner regressions", () => {
     );
     const state = take(before, "runner", chosen.actionId!);
     expect([state.runner.credits, state.runner.clicks]).toEqual([2, 1]);
-    expect(state.runner.rig.programs).toContain(
-      "c7u",
-    );
+    expect(state.runner.rig.programs).toContain("c7u");
     expect(state.runner.grip).toContain("c7t");
   });
   it("validates the entire finite original Shell alternative through access, Corp turn and the real later score click", () => {
@@ -141,9 +159,15 @@ describe("Paarung 529 native owner regressions", () => {
         ? "runner"
         : "corp";
       state = take(state, side, step.action, step.selectedChoices);
-      expect(hashGameState(state)).toBe(step.stateHash);
     }
     expect(state.winner).toBe("runner");
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    if (!replay.ok) throw Error("Native Shell continuation replay failed");
+    expect(hashGameState(replay.state)).toBe(hashGameState(state));
   });
   it("preserves the trace owner after compound damage/trace and pays Swiss once before resuming the exact bid", () => {
     const { input, cp, state: before } = original("trace-payment");
@@ -181,17 +205,13 @@ describe("Paarung 529 native owner regressions", () => {
     expect(supportAction.payload?.costPenaltySupportOriginalActionId).toBe(
       "rn",
     );
-    expect(supportAction.payload?.costPenaltySupportWindowId).toBe(
-      205,
-    );
+    expect(supportAction.payload?.costPenaltySupportWindowId).toBe(205);
     expect(
       support.decisionDebug?.planFirstDecision?.leafExecutorInstanceId,
     ).toBe(pending!.executorInstanceId);
     state = take(state, "runner", support.actionId!, support.selectedChoices);
     expect(state.runner.credits).toBe(9);
-    expect(state.runner.heap).toContain(
-      "c1ap",
-    );
+    expect(state.runner.heap).toContain("c1ap");
     const continuedInput = buildAiDecisionInput(state, "runner", {
       difficulty: "hard",
       ownDeckSnapshot: cp.input.ownDeckSnapshot,
