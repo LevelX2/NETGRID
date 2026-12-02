@@ -1435,8 +1435,12 @@ Stärkemodifikatoren bleiben in der Engine-Quote und werden nicht erneut addiert
 Die Einzelsubroutinen-Unbezahlbarkeitsprüfung zählt denselben verfügbaren
 Vorrat als optimistische Runner-Ressource. Andere Kosten, Nebenfunktionen oder
 unmodellierte Zugriffseffekte bleiben unbekannt. Die native Regression
-`scored-install-faultline.native.test.ts` bindet die ursprüngliche
-Wertungs-Choice samt Executor und prüft Anwendung und Replay.
+`scored-install-faultline.native.test.ts` erzeugt den aktuellen Zustand aus
+den vollständigen Testdecks, führt die Wertung und beide ICE-Installationen
+aus und restauriert dabei das echte Live-Commitment. Quellen-/Choicebindung,
+Executor, unveränderte Eingaben, tatsächliche Anwendung und Replay sind
+geprüft. Historische StateHash-Fixtures ersetzen diesen aktuellen Nachweis
+nicht.
 
 Experimenteller Wartungsschutz wird als konditionale Vorbereitung im vorhandenen
 Defense-Portfolio bewertet. `maintenance-preparation.ts` bindet den aktuellen
