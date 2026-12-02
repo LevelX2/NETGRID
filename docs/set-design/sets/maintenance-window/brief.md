@@ -1,6 +1,6 @@
 # Maintenance Window: gemeinsamer Setbrief
 
-Stand: 2026-11-28
+Stand: 2026-11-30
 
 Arbeitsbrief für den bestehenden Kandidatenpool und den vollständigen
 Setentwurf. Er konkretisiert den Nutzerauftrag vom 28.11.2026. Einzelne
@@ -74,6 +74,79 @@ festgelegt. Neue Abweichungen werden hier mit betroffener Vorgabe, Ersatz
 und gestalterischem Grund ergänzt. Offene Punkte der zweiten Fragerunde
 bleiben offen und überschreiben keine Defaults.
 
+## Weiterentwicklung der vier Upgrades
+
+Das Nutzerfeedback vom 30.11.2026 bestätigt die Richtung, die pauschale
+Einzigartigkeit aller vier Upgrades aufzugeben. Für die Überarbeitung gilt:
+
+- **Überdruckventil und Integritätsanker:** globale Einzigartigkeit entfernen.
+- **Stellwerk:** nicht einzigartig und kein Region-Untertyp. Mehrere
+  Exemplare sind auch auf demselben Datenfort erlaubt. Bei Runbeginn kann
+  jedes aktive Exemplar eine eigene Verschiebung für 2 Credits auslösen;
+  zwei aktive Stellwerke können damit zwei ICE für insgesamt 4 Credits
+  heranziehen. Es gibt keine gemeinsame Begrenzung pro Zug. Bei weiteren
+  Runs sind weitere bezahlte Verschiebungen möglich. Der Runbeginn-Auslöser,
+  zuvor ICE-lose Ziele und das dauerhafte Verschieben eines eigenen
+  gerezzten ICE von einem anderen Fort an die äußerste Position bleiben
+  erhalten. Es gibt keinen Installationsrabatt, Selbsttrash, eigenen
+  Wartungszustand oder Reparaturbedarf. Die Verschiebegebühr begrenzt das
+  Pendeln über die verfügbaren Credits. Zusätzliche Nutzungsmarker und ihr
+  automatisches Entfernen zu Zugbeginn entfallen; die Entscheidung vermeidet
+  die dafür nötige Merklast und Handhabung im physischen Spiel.
+- **Sicherheitszone / Security Zone (mw-c22, bisher Flutschott / Floodgate):**
+  Der Nutzer bestätigt den neuen Namen und den stapelbaren Schutzansatz des
+  aktuellen Grundentwurfs. Mehrere Exemplare auf demselben Fort dürfen ihre
+  Zuschläge addieren und einander schützen. Die frühere Beschränkung auf ein
+  Exemplar pro Fort entfällt für diese Karte. Sie bleibt zunächst ein Upgrade
+  ohne Region-Untertyp; eine spätere Regionsfassung ist bei zu starker Wirkung
+  eine offene Gestaltungsoption. Für den aktuellen Grundentwurf gelten
+  Rezkosten von 3 Credits und Trashkosten von 3 Credits.
+- **Integritätsanker:** dauerhafter Schutz sämtlicher ICE auf seinem
+  Datenfort vor Runner-Stärkesenkungen, ohne Einzigartigkeit, zusätzliche
+  Aktivierungszahlung oder Selbsttrash. Mehrere Exemplare dürfen verschiedene
+  Forts gleichzeitig schützen. Die normale Aktivität eines gerezzten Upgrades
+  bestimmt die Wirkungsdauer; ein weiterer Run oder eine weitere Begegnung
+  verbraucht den Schutz nicht.
+
+Die Arbeitsfassung des neuen Ankertexts lautet:
+
+> ICE auf diesem Datenfort ignoriert durch Runnerkarten verursachte
+> Stärkesenkungen.
+
+> Ice on this data fort ignores strength reductions caused by Runner cards.
+
+Der Schutz erfasst bereits geltende und neu hinzukommende Senkungen. Er
+entfernt keine Virusmarker. Normale Runs und Icebreaker-Fähigkeiten bleiben
+möglich. Das Leitbild eines vom Netz abgehängten Forts erklärt die örtliche
+Abschirmung; eine allgemeine Immunität gegen andere Runnerinteraktionen
+ist damit nicht festgelegt. Rez 2 und Trash 2 sind die bisherigen Werte und
+der Ausgangspunkt des Arbeitsentwurfs. Ein zusätzlicher Nachteil ist eine
+mögliche Gestaltungsfrage, keine Voraussetzung für dauerhaften Schutz.
+
+Der entscheidende Kostenvergleich ist Clown: vier Installationscredits und
+ein MU für dauerhafte, stapelbare Senkungen bei allen Begegnungen. Die bisherige
+Ankerfassung kostet drei Credits insgesamt und verbraucht sich für eine
+einzige Begegnung. Gegen einen Clown hebt sie dort lediglich dessen Senkung
+um eins auf. Im aktuellen regulären Pool liefern außerdem Pattel’s Virus,
+Bruchlinie und Querverdrahtung passende Senkungen. Gegen Decks ohne diese
+Quellen fehlt der Nutzen; Deckplatz, Installationsaktion, Rezkosten und
+Entfernbarkeit sind bereits tatsächliche Kosten des dauerhaften Schutzes.
+
+Dies ist die vereinbarte Entwicklungsrichtung. Die produktiven
+[CardSpecs](../../../../packages/cards/src/specs/maintenance-window/) führen
+die jeweils tatsächlich implementierte Fassung. Kartenangebot und
+Standarddecklisten belegen keine Häufigkeit solcher Situationen in Partien.
+
+Für Sicherheitszone ist New Galveston City Grid der nächste Bestandsvergleich:
+Die Region erhöht die Trashkosten anderer örtlicher Nodes und Upgrades um
+2 Credits. Die aktuelle Eigenständigkeit von Sicherheitszone liegt besonders
+in der Stapelbarkeit, dem frei bleibenden Regionsplatz und dem später wählbaren
+Rezzeitpunkt. Als Region verlöre sie diese Unterschiede; ein höherer Zuschlag
+und andere Kosten allein schaffen noch keine neue Deckidee. Bei einer solchen
+Überarbeitung bleibt deshalb der eigene Einsatzgrund gegenüber New Galveston
+eine konkrete Designfrage. Eine Regionsfassung ist damit weder beschlossen
+noch als bereits erprobte Balancekorrektur belegt.
+
 ## Erweiterung und spätere Spielumgebungen
 
 Der bestätigte Auftrag ist eine Erweiterung für den gemeinsamen Pool aus
@@ -90,13 +163,19 @@ Abschnitt der globalen Designvorgaben und erhält einen eigenen Auftrag.
 Das Set handelt von Infrastruktur an ihrer Belastungsgrenze: Vorbereitung,
 kurzfristige Mehrleistung und dem passenden Moment für Wartung. Der
 bestätigte Mechanikansatz verbindet Grundfunktion, freiwillige
-Leistungsspitze, Ausfall und bezahlte Wiederherstellung. Im aktuellen
-Funktionsentwurf heißen die Seitenbegriffe Redline und Override; diese
-Begriffe und ihre einzelnen Karten sind noch Vorschläge.
+Leistungsspitze, Folgekosten und bezahlte Wiederherstellung. Er umfasst zwei
+verwandte Mechaniken mit jeweils eigenem Regelvertrag:
+
+- [Überlastung und Wartung](../../../architecture/card-rules/maintenance-state.md):
+  Die eigene Karte schaltet für eine stärkere Wirkung vollständig ab und wird
+  durch Wartung wiederhergestellt, etwa bei Argus und Lichtbogenlampe.
+- [Belastung und Reparatur](../../../architecture/card-rules/ice-strain.md):
+  ICE sammelt nach Mehrleistung Belastungsmarker, verliert je Marker Stärke
+  und bleibt funktionsfähig. Reparatur entfernt die Marker, etwa beim Lastregler.
 
 Der Runner entscheidet, wann er ein Werkzeug für einen Angriff überlastet.
 Die Korp setzt ihre Notfallreaktionen gegen einen laufenden Angriff ein.
-Beide müssen mit dem anschließenden Ausfall umgehen. Der Gegner soll
+Beide müssen mit dem anschließenden Ausfall oder Stärkeverlust umgehen. Der Gegner soll
 erkennbare Zeitfenster nutzen können. Diese gemeinsame Entscheidung soll
 im Set wiederkehren, ohne beiden Seiten dieselben Karten zu geben.
 

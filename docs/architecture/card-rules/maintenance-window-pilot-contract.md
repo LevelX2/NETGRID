@@ -19,6 +19,9 @@ Alle implementierten Karten verwenden dieselbe normale Discovery.
 
 ### Argus: Überlastung und Wartung
 
+Die gemeinsame Regel und Keywordschreibweise für beide Seiten führt
+[Überlastung und Wartung](maintenance-state.md).
+
 Argus 658 verwendet die freigegebene kurze Fassung in Deutsch, Englisch und
 Französisch. Die Korp wählt genau eine Alternative seiner einzigen
 ungebrochenen Subroutine. „Überlastung / Overload / Surcharge“ bezeichnet die
@@ -34,10 +37,26 @@ Reparaturkosten, Timing und Regelausführung bleiben beim gemeinsamen
 Wartungsowner. Der Kartentext wird einschließlich des kleinen kursiven
 Klammerhinweises aus der aktuellen CardSpec gedruckt.
 
-Renderer und Publisher unterstützen `--card-id card:mw-c11` für die gezielte
-Aktualisierung aller drei Argus-Fassungen. Die Veröffentlichung erhält die
+Renderer und Publisher unterstützen `--card-id` für die gezielte Aktualisierung
+einzelner Karten, etwa `card:mw-c11` für alle drei Argus-Fassungen oder
+`card:mw-r08` für Lichtbogenlampe. Die Veröffentlichung erhält die
 übrigen Bildbindungen und weist zwischenzeitliche Manifeständerungen sichtbar ab.
 
+### Lichtbogenlampe: derselbe kurze Aufbau
+
+Lichtbogenlampe / Arc Lamp 679 verwendet in Deutsch und Englisch den
+Argus-Aufbau `Überlastung:` / `Overload:`, `Wartung:` / `Maintenance:` mit
+ausdrücklicher Markerentfernung und kleinem kursivem Abschaltungshinweis.
+Die Kosten und Wirkung bleiben unverändert: normal eine Aktion und ein Credit
+für ein ungerezztes ICE; bei Runbeginn vor der ersten ICE-Annäherung ein Credit
+und eigene Überlastung für ein oder zwei ungerezzte ICE des angegriffenen Forts.
+Normale Wartung kostet eine Aktion und einen Credit. Die gemeinsamen
+Timing- und Zustandsregeln müssen nicht vollständig auf die Karte.
+
+Programme verwenden wie Upgrades zunächst das normale Bild- und Textfenster.
+Nur bei gemessenem Platzbedarf vergrößert der Renderer das Regelfeld.
+Lichtbogenlampes Kurztext passt einschließlich Hinweis in das Standardprofil;
+der pauschale zusätzliche Textplatz aller Programme entfällt.
 
 ### Kalibrierstation
 
@@ -94,28 +113,90 @@ Verdrängen älterer Regionen hinzufügen. Diese Regelfolgen gehören nicht zu d
 vier freigegebenen Mechaniken. Ein zusätzlicher rein dekorativer Untertyp wird
 nicht eingeführt.
 
+### Untertypen des ICE
+
+Der Abgleich vom 01.12.2026 umfasst die zehn Wartungsfenster-ICE und die
+106 Original-ICE aus Originalset, Proteus und Classic. Die bestehenden
+Grundtypen passen: Boreas, Verbundwall und Schichtwall sind Walls; Sibyl,
+Drehkreuz und Iris sind Code Gates; Mungo, Waran, Argus und Tausendfüßler sind
+Sentries. Tausendfüßler trägt mit seiner unmittelbaren Programmzerstörung
+bereits passend den Zusatz Killer. Selbstverstärkung bei Boreas, Schichtwall
+und Waran verlangt keinen Watchdog-Untertyp: Original-Watchdogs wie Canis
+Major verstärken nachfolgendes ICE.
+
+Der Nutzer hat nach diesem Abgleich beide Ergänzungen beauftragt. Die
+kanonischen CardSpecs und die normalen DE-/EN-Kartenbilder führen:
+
+- **Mungo: Sentry–Killer.** Washed-Up Solo Construct ist das direkte
+  Originalvorbild für „Programm trashen, es sei denn, der Runner zahlt“ und
+  trägt Sentry–Killer. Die Zahlungsalternative spricht daher nicht gegen
+  diesen Zusatz.
+- **Argus: Sentry–Bloodhound.** Sein
+  Trace-/Tag-Modus entspricht der Aufgabe von Hunter, Fetch 4.0.1 und Hunting
+  Pack. Allerdings tragen Data Raven und Pocket Virtual Reality trotz
+  Trace-/Tag-Effekten nur Sentry; Bloodhound folgt nicht automatisch aus der
+  Wirkung. Der beauftragte Zusatz lässt Dogcatcher als weiteren passenden
+  Icebreaker zu. Ein fokussiertes Engine-Szenario installiert Dogcatcher,
+  bricht Argus' modale Subroutine und prüft, dass weder Moduswahl noch Trace
+  oder Wartung ausgelöst werden. Der normale Bildrenderer besitzt das
+  ausdrückliche Label Bloodhound und liest beide Untertypen aus dem aktuellen
+  CardSpec.
+
+Für die übrigen acht ICE ergibt sich kein fehlender Zusatzuntertyp. Wartung,
+Creditverlust und eine Zahlung zum Abwenden einer Subroutine begründen für
+sich keinen weiteren bestehenden Untertyp.
+
 ### Lastregler
 
 Lastregler / Load Regulator (624, unverändertes Printing
 `maintenance_window_pilot_004_pressure-valve`) verwendet die freigegebene
-Studiofassung `studio:card:mw-c21:1c68f3daea0564dfcbd4aedd0ec514a694fe1f5008a7277e45a69fd31e8a5796`.
+Begegnungsend-Belastung. Die Studioherkunft von Entwurf und Illustration bleibt
+`studio:card:mw-c21:1c68f3daea0564dfcbd4aedd0ec514a694fe1f5008a7277e45a69fd31e8a5796`;
+dieser Vertrag führt die aktuelle Timingregel.
 Das nicht einzigartige Common-Upgrade hat Rez 2 und Trash 3. Sein kostenloser
 örtlicher Begegnungsschub gibt +4, einmal je Exemplar und Run. Die vorhandene
 Limitverwaltung überlebt Derez und erneutes Rezzen desselben Exemplars.
-Der Bonus endet mit genau dieser Begegnung; eine gesonderte Runbindung
-vergibt danach je Nutzung einen Belastungsmarker am tatsächlich verstärkten
-ICE, auch bei erfolglosem Run und nach Quellenverlust. Der gemeinsame
+Die Wendung „dem der Runner auf diesem Fort gerade begegnet“ bezeichnet die
+bereits laufende Begegnung. Im vorherigen Annäherungs-/Rezfenster ist der
+Stärkeschub noch nicht aktivierbar.
+Der Bonus endet mit genau dieser Begegnung; derselbe gemeinsame Abschluss
+vergibt dabei je Nutzung einen Belastungsmarker am tatsächlich verstärkten
+ICE, auch bei vorzeitigem Runende und nach Quellenverlust. Die an die aktuelle
+Begegnung gebundene `encounterEndIceCounters`-Liste wird dabei genau einmal
+verbraucht. Ein erneuter Encounter im selben Run beginnt bereits mit dem
+Stärkeabzug; das Nutzungslimit der Lastregler-Kopie bleibt verbraucht. Der gemeinsame
 Zonenwechselpfad entfernt ausschließlich Bindungen an ein ausscheidendes
 Ziel. Eine Neuinstallation oder ein Ersatz erbt sie nicht.
 
 Die deklarierte Counterwirkung senkt die Stärke installierter ICE um einen
 Punkt je Belastungsmarker, unabhängig von vorhandenen Upgradeexemplaren.
 Ihre Untergrenze null wird erst nach sämtlichen Beiträgen berechnet; die
-Markerzahl bleibt unbeschränkt. Belastung erzeugt keine Wartung. Die zweite
+Markerzahl bleibt unbeschränkt. [Belastung und Reparatur](ice-strain.md) haben
+einen eigenen Mechanikvertrag: Belastung erzeugt keinen Überlastungszustand.
+Die mit „Reparatur:“ / „Repair:“ bezeichnete zweite
 Hauptzugfähigkeit entfernt für eine Aktion und einen Credit alle Belastung
 genau eines eigenen örtlichen installierten ICE, einschließlich ungerezzter
 und wartender Ziele. Andere Marker und Wartungszustände bleiben erhalten.
 Allgemeine Reparaturquellen erhalten dadurch keine Belastungsreparatur.
+
+Derezzen entfernt keine Belastungsmarker: Das ICE bleibt installiert, und
+erneutes Rezzen setzt seine Belastung nicht zurück. Die Originalerrata
+bestätigen den Fortbestand externer ICE-Modifikationen unter „Ice &
+Icebreakers“ und ausdrücklich den Fortbestand von Kludge-Markern unter
+„Emergency Rig“ ([Netrunner Errata 1.70](../../source/Netrunner%20Errata%201.70.md)).
+Für Lastreglers Reparatur muss die Upgradequelle aktiv und gerezzt sein;
+das örtliche ICE-Ziel darf ungerezzt sein. Der bestehende Engine-Test
+`repairs one local unrezzed target, from another copy, preserving other counters and other targets`
+prüft diesen Unterschied einschließlich Kosten und Replay.
+
+Der redaktionell gekürzte DE-/EN-Drucktext benennt Schub, Begegnungsend-Marker,
+Stärkeabzug mit Untergrenze der Gesamtstärke und örtliche Reparatur weiterhin
+vollständig. Allgemeine Aktionsfenster und der Fortbestand erzeugter Effekte
+werden auf der Karte nicht erneut erläutert; die obigen Regeln bleiben
+unverändert. Beide normalen Kartenbilder passen dadurch wieder in das
+Standard-Upgradefenster mit vollständiger Illustration. Die führende
+Druckfassung steht in der CardSpec; die Studioquelle bindet weiterhin die
+freigegebene Mechanik und die Illustration.
 
 Die fokussierten Szenarien in den bestehenden
 `maintenance-window-pressure-valve.test.ts`-Dateien unter Cards und Engine
@@ -125,7 +206,7 @@ Sterdroid-Fenster bleiben erhalten; beide Rechenreihenfolgen und das Ablaufende
 sind zusätzlich am tatsächlichen Effektresolver geprüft. Statische Hints
 beschreiben Schub, bleibenden dynamischen Nachteil und Reparatur. Die
 KI-Vorbereitungs-/Encounterquotes unterstützen den wiederverwendbaren
-Stärkeschub mit ausdrücklicher Run-End-Belastung und erhaltener Quelle.
+Stärkeschub mit ausdrücklicher Begegnungsend-Belastung und erhaltener Quelle.
 `corp.defend_servers` installiert und rezzt diese Unterstützung für einen
 belegten bedingten Break-Stopp und aktiviert sie, wenn sie einen aktuell
 bezahlbaren sichtbaren Break verhindert. Ohne solchen Gewinn bleibt der
@@ -269,6 +350,40 @@ Deckvalidierung, Matchstart, Präferenzen und Einladungen verwenden denselben
 Pool. Ein abgewähltes Set wird auch beim tatsächlichen Deckstart ausgeschlossen.
 Die bisherigen Deckregeln bleiben bestehen; Wartungsfenster benötigt kein
 zusätzliches Deckformat oder Freigabeflag.
+
+## Vorhandene Playtestdecks
+
+Vier normale Standarddecks in Version 0.1.0 erschließen das vollständige Set:
+
+| Deck | Seite | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt |
+| --- | --- | ---: | ---: | --- |
+| Mobile Werkstatt | Runner | 39 von 45 | 25 | Programmwechsel, Midrun-Installation und Reparaturen |
+| Nachtschicht im Netz | Runner | 42 von 45 | 24 | Einkommen, Aufklärung, Trace-/Tagschutz und zentrale Zugriffe |
+| Relaisbetrieb | Corp | 39 von 45 | 23 | ICE-Positionen, Rezvorräte, Stellwerk und Wartung |
+| Wiederaufbauzentrale | Corp | 41 von 45 | 27 | Node-/Upgrade-Recycling, HQ-Steuerung und geschützte Wertungen |
+
+Die beiden Decks jeder Seite enthalten zusammen alle 30 aktuellen Setkarten
+dieser Seite. Beide Corpdecks haben 20 Agendapunkte. Originalset-Karten
+ergänzen das frühe Einkommen und beim Werkstattdeck den Kartenzug. Classic
+und Proteus sind nicht erforderlich; beim Spielstart muss Wartungsfenster
+im Kartenpool aktiviert sein.
+
+„Mobile Werkstatt“ und „Relaisbetrieb“ entwickeln die lokalen Vollset-Listen
+weiter; die früheren Berichtslisten und „Relaisbetrieb v2“ sind keine
+zusätzlichen Standarddecks. Führende Produktquellen sind
+`data/decks/standard-deck-catalog-1.0.0.json`, die zugehörige Kuration und
+`data/decks/standard-deck-guides-2.0.0.json` mit deutschen und englischen
+Anleitungen. Die Spielauswahl lädt sie über `GET /api/decks/standards`.
+
+Die fokussierten Verträge liegen in
+`apps/server/src/maintenance-window-standard-decks.test.ts` und
+`apps/web/features/decks/maintenance-window-standard-decks.test.ts`:
+vollständige Setabdeckung, reguläre Snapshots, alle vier Paarungen beim
+KI-fähigen Matchstart sowie Ein- und Ausschluss über den gewählten Kartenpool.
+Diese Prüfungen und die bisherigen Partien der Berichtslisten belegen keine
+Siegquote der veränderten Standarddecks.
+
+## Weitere Mechanik- und Integrationsverträge
 
 [Modulwechsel](module-swap.md) bindet vor Kosten ein installiertes Programm
 und ein anderes bereits vorhandenes Programm auf der Hand. Die Rücknahme

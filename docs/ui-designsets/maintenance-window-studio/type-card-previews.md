@@ -1,13 +1,49 @@
 # Wartungsfenster: vollständige Kartenproben
 
 Die Kartenproben verwenden die zehn vorhandenen eigenen Typvorlagen aus
-`docs/ui-designsets/maintenance-window/frames.mjs`. Rahmen, Feldgeometrie und
-Außenformat bleiben erhalten.
+`docs/ui-designsets/maintenance-window/frames.mjs`. Das Außenformat bleibt
+einheitlich; Rahmen und Textfelder werden pro Typ geführt.
 Agenden besitzen eine breite kobaltblaue, gemusterte Textplatte mit einem
 opaken hellen Innenfenster und durchgehenden blauen Seiten. Derselbe Rahmen
 setzt auch alle 33 deutschen Originalset-Agenden.
 Das gemeinsame Trashfeld verwendet ein gezeichnetes Abfalleimer-Symbol mit
 der Zahl im Behälter anstelle des früheren beschrifteten Rechtecks.
+
+Walls und Code Gates verwenden links einen mittelblauen, fein gerasterten Hintergrund. Die
+Typzeile steht in Times New Roman, der Regeltext in Arial Narrow mit engerem
+Zeilen- und Absatzabstand. „Ice-Wall“ und „Ice-Code Gate“ verwenden einen
+einfachen Bindestrich ohne angrenzende Leerzeichen und leicht negative Laufweite.
+Der untere Bereich ist dunkelblau: Walls tragen übereinanderliegende
+Metallplatten, Code Gates senkrechte Binärspuren und einen geometrischen
+Netzport. Die Auswahl folgt dem strukturierten CardSpec-Untertyp, nicht dem
+übersetzten Text. Dunkler Grund und Technikmuster blenden sich weich in den
+blauen Hintergrund ein. Sentrys zeigen die breite eigene Illustration oben
+und den vollständigen Regeltext darunter.
+Subroutinenanfänge erhalten einen eigenen gebogenen
+Pfeil; aufeinanderfolgende Subroutinen stehen ohne zusätzliche Leerzeile.
+Einzelne Zeilenwechsel und Auswahlpunkte bleiben beim Satz erhalten.
+Die zentrierte Stärkeziffer unten links ist um 90° im Uhrzeigersinn gedreht.
+
+Alle Kartentypen verwenden in beiden Sprachen durchgängig mattschwarze
+Credit-Münzen mit weißen, zentrierten Beträgen im Regeltext, einschließlich
+Programmen, Icebreakern, Zahlungen und Gewinnen. Die gemeinsame Symbolquelle
+enthält keine goldene Credit-Variante.
+Alle zehn ICE-Karten werden in beiden Sprachen über diese normalen Typrahmen
+veröffentlicht. Oben rechts steht die helle Rezkostenzahl
+direkt im grünen Kostenfeld. Wall, Code Gate und Sentry teilen sich dieselbe
+Stärkeanzeige: Mittelpunkt 116/946, Außenradius 64 und Zifferngröße 64 Pixel,
+um 90° gedreht. `scripts/lib/ice-strength-field.mjs` ist ihre gemeinsame Quelle.
+Der Sentry-Rahmen in `scripts/lib/sentry-card-renderer.mjs` wird regulär über
+`frames.mjs` gewählt. Seine Texte besitzen einen hängenden Subroutineneinzug
+und umfließen das Stärkefeld links. Eigene Probevarianten sind nicht erforderlich.
+
+Alle Typen wählen die größte vollständig passende Regeltextgröße bis 36 Pixel;
+der Satz verkleinert sie bei Bedarf in Schritten von 0,5 Pixeln. Kurze Regeln
+werden dadurch größer gedruckt. Schriftmessung und SVG verwenden dieselbe
+Schriftfamilie. Die obere Textkante bleibt auch bei kleinerer Schrift dicht
+unter der Typzeile; Text, Symbole und ausgesparte Zahlenfelder werden gemeinsam
+vermessen. Der Profilwert von 28 Pixeln bleibt die Lesbarkeitsmarke für die
+ausdrücklich ausgewiesenen kompakten Fassungen.
 
 Der kanonische Studioentwurf umfasst 65 Karten. Daraus
 entstehen 130 vollständige Proben, je eine deutsche und englische Fassung.
@@ -25,6 +61,18 @@ zur Laufzeit zusammengesetzt. Einzelne Satz- und Motiveinstellungen lassen
 sich vor erneutem Rendern korrigieren. Eine spätere französische Fassung
 nutzt denselben Weg mit eigenen übersetzten Texten.
 
+Normale Kartenbilder lesen Typ, gedruckte Werte und DE-/EN-Texte direkt aus
+den registrierten aktuellen CardSpecs. Die Studiofassung bindet die Herkunft
+der eigenen Illustration. Spätere redaktionelle Korrekturen im normalen
+Kartentext werden dadurch ebenfalls gedruckt. Jede normale Bildfassung
+enthält den SHA-256 ihrer CardSpec-Quelle; der Publisher prüft ihn vor der
+Übernahme erneut. Studioentwurfsproben drucken weiterhin die Studiofassung.
+
+`frameSHA256` bezeichnet das zuletzt veröffentlichte Renderer-Quellenbündel.
+Auch die native Einzelkartenproduktion aktualisiert diesen Wert und erhält
+dabei alle anderen Karteneinträge. Ein geänderter Bündelhash allein belegt
+deshalb keine Änderung am Upgrade-Rahmen.
+
 Aktions- und Creditsbeträge verwenden dieselben eigenen Symbole wie der
 bestehende deutsche Kartenrenderer. Ihre gemeinsame Quelle ist
 `scripts/lib/card-rule-symbols.mjs`. Die Rohtexte bleiben unverändert; die
@@ -33,11 +81,74 @@ Unbezifferte Phasenangaben bleiben Text, Null-Creditangaben behalten ihre Null.
 Mehrere Aktionen erscheinen als mehrere Aktionssymbole. Ziffern und Umrandung
 der Creditsymbole verwenden die jeweilige helle oder dunkle Textfarbe.
 
+Die [verbindliche Credit-Layoutvorgabe](../../architecture/card-rules/card-rule-text-formatting-spec.md#credit-symbol)
+setzt jeden Betrag vollständig und zentriert in seine Münze, auch bei `0`,
+mehrstelligen Werten und variablen Kosten. Für
+[Subroutinen](../../architecture/card-rules/card-rule-text-formatting-spec.md#ice-subroutines)
+stehen die Symbole links in einer eigenen Spalte; Folgezeilen beginnen unter
+dem zugehörigen Text.
+
+Die Fettschreibung folgt den geprüften privaten Originalbildern von Data Wall
+(`onr_v1_237`), Quandary (`onr_v1_261`), Hunter (`onr_v1_249`), Codecracker
+(`onr_v1_014`), Jackhammer (`onr_v1_036`) und Minotaur (`onr_proteus_031`).
+Codecracker und Minotaur heben „code gate“ beziehungsweise „wall“ hervor,
+Jackhammer außerdem „stealth“; Hunter hebt „Trace“ vor seinem Tracewert hervor.
+Normale Effektsätze, Rollennamen, Zahlen und Kartenselbstnamen bleiben regulär.
+Analog werden die expliziten Untertypbegriffe in deutschen und englischen
+Regeltexten fett gesetzt: Code Gate, Wall, Sentry, Stealth, Noisy, Icebreaker,
+Virus, Killer, Worm, Fracter, Decoder, Detection und Connection sowie ihre
+unterstützten Pluralformen. „Trace“ erhält diese Hervorhebung vor einem
+numerischen Tracewert. Das ist reine Darstellung; Originalwortlaut und
+Mechanik bleiben erhalten. Die Satzmessung berücksichtigt die fette Schrift
+vor dem Umbruch, und der SVG-Satz verwendet dieselbe Gewichtung.
+
+Die [gemeinsame Fettschriftregel](../../architecture/card-rules/card-rule-text-formatting-spec.md#keywords-und-typen)
+hebt außerdem vollständige definierte Markernamen bei jeder Nennung hervor:
+Belastungsmarker und Überlastungsmarker sowie die englischen und französischen
+Fassungen aus dem Produktglossar, einschließlich Plural- und gebeugter Formen.
+Zahlen und allgemeine Markerbezeichnungen bleiben regulär. Neue Mechanikmarker
+werden bei ihrer Definition entsprechend zugeordnet. Lastregler verwendet die
+Hervorhebung sowohl bei der Vergabe als auch bei der Reparatur seiner Belastung.
+
 Operations besitzen eine durchgehende braun-orange Textmaske. Agenda- und
 Icebreakertexte nutzen den unteren Platz links neben ihrem runden Punkte-
 beziehungsweise Stärkefeld. Der Umbruch folgt dessen Rundung mit Abstand;
 Nodes und Upgrades sparen das Trashfeld aus. Diese Geometrie wird bereits
 beim Messen der Zeilen berücksichtigt, nicht erst beim Zeichnen überdeckt.
+
+Upgrades verwenden einen eigenen kühl silbernen Metallrahmen: gebürstete
+Außenkante, abgestufter Querträger, seitliche Metallschienen und ein opakes
+hellgraues Regelfeld. Titelkante und Trashgehäuse gehören zur gleichen
+Silberpalette; das grüne Rezkostenfeld bleibt der gemeinsame Corp-Hinweis.
+Das normale Bildfenster ist 676 × 528 Pixel groß; der Querträger folgt seiner
+unteren Kante. Der Regeltext beginnt im Standardprofil bei y=720. Der auf
+300 Zeichen (DE) und 283 Zeichen (EN) gekürzte Drucktext von Lastregler /
+Load Regulator mit „Reparatur:“ / „Repair:“ passt darin vollständig mit 28 Pixeln.
+Eine vergrößerte Textfläche ist dafür nicht mehr nötig. Die unveränderte
+Illustration zeigt wieder Steueranlage, Energieverbindung und ICE-Verteidiger
+im vollständigen Standardbildfenster.
+
+Auch Programme beginnen im Standardbildfenster mit 676 × 528 Pixeln und dem
+Regeltext bei y=694. Die Kurzfassung von Lichtbogenlampe / Arc Lamp folgt Argus:
+fette Überschriften `Überlastung:` und `Wartung:` beziehungsweise `Overload:`
+und `Maintenance:`, ausdrückliche Markerentfernung und ein kleiner kursiver
+Klammerhinweis zur Abschaltung. Nur bei gemessenem Platzbedarf vergrößert der
+Renderer wie bei Upgrades die Textfläche; der pauschale Programminset entfällt.
+Dasselbe Messverfahren gilt für Nodes, Hardware und Ressourcen. Vollständige
+Regeln und der kleinere Hinweis bleiben getrennt; längere Texte erhalten nur
+den tatsächlich benötigten zusätzlichen Platz statt einer Unterschreitung der
+Lesbarkeitsmarke. `Reparatur:` / `Repair:` für Belastungsabbau wird wie die
+Überlastungs- und Wartungsüberschrift fett gesetzt.
+
+Einzigartige Karten erhalten bei freiem Platz unten eine kleinere
+Regelerinnerung in ihrer Bildsprache: „Einzigartig: Du darfst nur ein Exemplar
+dieser Karte gleichzeitig installiert haben.“ beziehungsweise „Unique: You
+may have only one copy of this card installed at a time.“ Maßgeblich ist
+`characteristics.unique`, nicht die Typbeschriftung. Der Satz misst den
+vollständigen Regeltext zuerst und fügt die Erinnerung nur mit Abstand zu
+Text und Zahlenfeldern ein. Sie verkleinert oder verdrängt keinen Regeltext
+und entfällt auf vollen Karten. Auch die Satzquelle
+`scripts/lib/card-face-layout.mjs` gehört zum gemeinsamen Rahmenhash.
 
 ## Typen und Bildfenster
 
@@ -48,9 +159,10 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 | Typvorlage | Karten | Bildfenster x/y · Breite × Höhe | Regelfeld x/y · Breite · Untergrenze | Gedruckte Zusatzfelder                      |
 | ---------- | -----: | ------------------------------- | ------------------------------------ | ------------------------------------------- |
 | Agenda     |      5 | 40/42 · 676 × 528               | 103/708 · 563 · 977, Rundung rechts  | Entwicklungsbedarf, Agendapunkte            |
-| ICE        |     10 | 366/42 · 350 × 964              | 65/259 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
+| ICE Wall / Code Gate | 6 | 366/42 · 350 × 964          | 65/244 · 281 · 746                   | Rezkosten, Untertypen, Stärke               |
+| ICE Sentry |      4 | 40/42 · 676 × 522               | 82/676 · 606 · 982, Rundung links   | Rezkosten, Untertypen, Stärke               |
 | Node       |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
-| Upgrade    |      4 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Trashfeld rechts | Rezkosten, Trashkosten                      |
+| Upgrade    |      4 | 40/42 · 676 × 348               | 76/514 · 600 · 977, Trashgehäuse rechts | Rezkosten, Trashkosten                   |
 | Operation  |      7 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 | Programm   |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, MU, Untertypen         |
 | Icebreaker |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977, Rundung rechts   | Installationskosten, MU, Untertypen, Stärke |
@@ -58,8 +170,8 @@ Das Regelfeld nennt linke Kante, erste Grundlinie, Breite und untere Grenze.
 | Ressource  |      6 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Installationskosten, Untertypen             |
 | Prep       |      9 | 40/42 · 676 × 528               | 72/694 · 606 · 977                   | Ausspielkosten                              |
 
-ICE erhält den vorhandenen geteilten Hochkantaufbau mit Regeln links und
-Illustration rechts. Alle anderen Typen behalten Bild oben und Regeln unten.
+Walls und Code Gates verwenden den geteilten Hochkantaufbau mit Regeln links
+und Illustration rechts. Sentrys und andere Typen zeigen Bild oben und Regeln unten.
 Die letzten Node-/Upgrade-Regelzeilen werden neben dem vorhandenen Trashfeld
 schmaler gesetzt, damit Text und Zahlenfeld sich nicht überdecken.
 
@@ -67,7 +179,7 @@ schmaler gesetzt, damit Text und Zahlenfeld sich nicht überdecken.
 
 Die 66 ursprünglichen Studioillustrationen haben jeweils 1448 × 1086 px. Das
 normale Bildfenster erhält beim mittigen Füllen etwa 96 % ihrer Breite. Das
-ICE-Fenster erhielte nur **27,2 %**: Ein beliebiger mittiger Ausschnitt ist dort
+Wall-/Code-Gate-Fenster erhielte nur **27,2 %**: Ein beliebiger mittiger Ausschnitt ist dort
 keine tragfähige Bildentscheidung. Die obere Titelleiste überdeckt zudem einen
 Teil des Bildfensters; wichtige Gesichter gehören unter diese Überdeckung.
 
@@ -75,21 +187,19 @@ Teil des Bildfensters; wichtige Gesichter gehören unter diese Überdeckung.
 | -------------------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | C06 Boreas                       | ursprüngliches Querbild                               | Wind und durchgehende Eiswand bleiben erkennbar.                                                          |
 | C07 Sibyl                        | `type-variants/mw-c07-sibyl-portrait-v1.png`          | Gesicht, empfangende Hand sowie menschliche Zahlung mit Kapsel bleiben zusammen.                          |
-| C08 Mungo / Mongoose             | `type-variants/mw-c08-mongoose-portrait-v1.png`       | Kopf, Auge, greifende Pfote, Creditwafer und gebogener Schwanz bleiben sichtbar.                          |
+| C08 Mungo / Mongoose             | `mw-c08-mongoose-v1.png`, breites Original              | Das breite Sentry-Fenster erhält das Tier mit Kopf, Pfoten und Schwanz.                                 |
 | C09 Verbundwall / Composite Wall | ursprüngliches Querbild                               | Das wiederholte Verbundplattenmotiv verträgt den schmalen Ausschnitt.                                     |
 | C10 Drehkreuz / Turnstile        | `type-variants/mw-c10-turnstile-portrait-v1.png`      | Hauptspindel, drei Dreharme und die Energielinie bleiben erkennbar.                                       |
-| C11 Argus                        | `type-variants/mw-c11-argus-portrait-v1.png`          | Hauptauge und mehrere verbundene Nebenaugen ersetzen den zuvor weitgehend leeren Hallenausschnitt.        |
+| C11 Argus                        | `mw-c11-argus-v1.png`, breites Original                 | Hauptauge, verbundene Nebenaugen und Blickstrahl stehen im breiten Hallenmotiv.                           |
 | C12 Iris                         | `type-variants/mw-c12-iris-portrait-v1.png`           | Vollständiger Irisring, Lamellenöffnung und unterer Antrieb passen hinein.                                |
-| C13 Waran / Monitor Lizard       | `type-variants/mw-c13-monitor-lizard-portrait-v1.png` | Kopf, Rückenpanzer, greifende Klauen und geschwungener Schwanz bleiben zusammen.                          |
+| C13 Waran / Monitor Lizard       | `mw-c13-monitor-lizard-v1.png`, breites Original        | Das breite Sentry-Fenster zeigt das ursprüngliche Waranmotiv.                                           |
 | C14 Schichtwall / Layered Wall   | ursprüngliches Querbild                               | Mehrere hintereinanderliegende Wand-/Energieschichten bleiben ablesbar.                                   |
-| C15 Tausendfüßer / Millipede     | `type-variants/mw-c15-millipede-portrait-v1.png`      | Kopf, nach innen gerichtete Antennen, viele Körpersegmente und berührter Datenanschluss bleiben zusammen. |
+| C15 Tausendfüßer / Millipede     | `mw-c15-millipede-v1.png`, breites Original             | Das breite Sentry-Fenster erhält das ursprüngliche Gliedertiermotiv.                                    |
 
-Die sieben gezielten Hochkantvarianten bearbeiten die vorhandenen eigenen
-Motive. Sie erfinden keine Rahmen. Originale bleiben erhalten; die Prompts
-liegen neben den Varianten. Das bestehende Bildmanifest wird um diese
-Sammlung ergänzt, sodass rohe Illustration und vollständige Karte im selben
-Kartendialog sichtbar sind. Eine passende Komposition ist noch keine
-endgültige Bildauswahl.
+Die drei Code Gates verwenden weiterhin die gezielten Hochkantvarianten.
+Sentrys verwenden wieder die breiten Originalillustrationen. Die alternativen
+eigenen Motive bleiben über das bestehende Bildmanifest im Studio auswählbar;
+ihre Prompts liegen neben den Bildquellen.
 
 Bei C19, C20 und R11 überdeckt die Titelleiste Teile der Köpfe. Die
 Aktenhandlung beziehungsweise Hardware bleiben erkennbar; für die endgültige
@@ -98,38 +208,51 @@ kleineren Satz-/Motivbefunde sind neben der offenen Textlesbarkeit zu beachten.
 
 ## Satzbefund
 
-Das bisherige Regeltextminimum der Vorlagen beträgt **28 px**, entsprechend
-etwa **6,6 pt** bei 63 × 88 mm. **83 der 120 Sprachfassungen** passen innerhalb
-dieser bestehenden Größen. **37 Fassungen** benötigen einen kleineren
-Kompaktsatz. Dessen tatsächliche Größe und offener Lesbarkeitsbefund erscheinen
-am Bild im Studio. Kein Wort wird ausgelassen, keine Mechanik gekürzt und
-keine abweichende Übersetzung als Ersatz benutzt.
+Der vollständige normale Satz umfasst **130 Sprachfassungen**. **91 Fassungen**
+verwenden mehr als die früheren 31 Pixel, davon **79 die Maximalgröße 36 Pixel**.
+**106 Fassungen** erreichen mindestens den Profilwert von **28 Pixeln**,
+entsprechend etwa **6,6 pt** bei 63 × 88 mm. **24 Fassungen** benötigen weiterhin
+einen kleineren Kompaktsatz. Alle 20 ICE-Sprachfassungen erreichen mindestens
+28 Pixel. Kein Wort wird ausgelassen, keine Mechanik gekürzt und keine
+abweichende Übersetzung als Ersatz benutzt.
 
-| Slot | DE / EN in px        | Weiterer Bedarf                               |
-| ---- | -------------------- | --------------------------------------------- |
-| C04  | 24 / 27,5            | Regeltext redaktionell verkürzen              |
-| C11  | 21 / 21,5            | Regeltext redaktionell verkürzen              |
-| C12  | 26 / 27              | Satz und Text verdichten                      |
-| C18  | 14 / 15              | Vorrangig überarbeiten: nur etwa 3,3 / 3,5 pt |
-| C19  | 21 / 22              | Regeltext redaktionell verkürzen              |
-| C20  | 20 / 22              | Regeltext redaktionell verkürzen              |
-| C22  | 22 / 23              | Regeltext redaktionell verkürzen              |
-| C23  | 19 / 20              | Regeltext redaktionell verkürzen              |
-| C24  | 27,5 / mindestens 28 | Deutschen Satz prüfen                         |
-| C29  | 26 / 27              | Satz und Text verdichten                      |
-| R04  | 17 / 18              | Vorrangig überarbeiten: etwa 4,0 / 4,3 pt     |
-| R05  | 27 / 27              | Satz und Text verdichten                      |
-| R08  | 22,5 / 23            | Regeltext redaktionell verkürzen              |
-| R13  | 20 / 20,5            | Regeltext redaktionell verkürzen              |
-| R15  | 21 / 21              | Regeltext redaktionell verkürzen              |
-| R16  | 24 / 24,5            | Regeltext redaktionell verkürzen              |
-| R20  | 17 / 18,5            | Vorrangig überarbeiten: etwa 4,0 / 4,4 pt     |
-| R21  | 19 / 20,5            | Regeltext redaktionell verkürzen              |
-| R29  | 25,5 / 26            | Satz und Text verdichten                      |
+| Slot | DE / EN in px | Weiterer Bedarf |
+| --- | --- | --- |
+| C04 | 24 / 27,5 | Regeltext redaktionell verkürzen |
+| C18 | 24 / 25 | Regeltext redaktionell verkürzen |
+| C19 | 24 / 24,5 | Regeltext redaktionell verkürzen |
+| C20 | 22 / 24 | Regeltext redaktionell verkürzen |
+| C29 | 23,5 / 25 | Regeltext redaktionell verkürzen |
+| C32 | 22,5 / 23 | Regeltext redaktionell verkürzen |
+| R13 | 21 / 23 | Regeltext redaktionell verkürzen |
+| R15 | 21 / 22 | Regeltext redaktionell verkürzen |
+| R16 | 24,5 / 27,5 | Regeltext redaktionell verkürzen |
+| R20 | 26,5 / 26,5 | Regeltext redaktionell verkürzen |
+| R21 | 20,5 / 21 | Regeltext redaktionell verkürzen |
+| R29 | 25,5 / 26 | Regeltext redaktionell verkürzen |
 
-Diese langen Texte sind eine konkrete offene Entwurfsaufgabe. Die Proben
-machen sie sichtbar. Eine fachlich gleiche kürzere DE-/EN-Regelfassung muss
-im kanonischen Kartenentwurf entstehen; der Renderer entscheidet das nicht.
+Diese langen Texte bleiben eine redaktionelle Entwurfsaufgabe. Eine fachlich
+gleiche kürzere DE-/EN-Regelfassung muss in der kanonischen Kartenquelle
+entstehen; der Renderer entscheidet das nicht. Die folgenden Einzelkartenbindungen
+dokumentieren ihre erste Erzeugung vor dieser Satzanpassung.
+
+### Stellwerk / Switchyard: aktueller Einzelkartenlauf
+
+Am 01.12.2026 wurden beide normalen Kartenbilder für die freigegebene
+Artefaktrevision `0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967`
+mit dem gebundenen Snapshot und Renderer erzeugt. Die PNGs liegen unter
+`data/local/set-design-studio/produced-faces/` als
+`mw-c23-de-0818fa8aaf05.png` und `mw-c23-en-0818fa8aaf05.png`; das zugehörige
+`manifest.json` bindet beide an dieselbe Revision und die vorhandene Illustration.
+
+Beide Fassungen haben 756 × 1056 Pixel und vollständigen Regeltext bei
+Satzgröße 31 Pixeln; die kleinsten Text- und Symbolsegmente haben 28,52 Pixel.
+Die Sichtprüfung beider fertiger PNGs bestätigt Titel, Rez 2, Verschiebekosten
+2 Credits und Trash 3 ohne Textverlust oder Überdeckung. Der mittige Zuschnitt
+erhält die Schaltanlage und den verlegten Verteidiger. Der bestehende
+Upgrade-Rahmen genügt ohne weitere Anpassung. Der frühere C23-Kompaktsatzbefund
+ist damit für diese Revision erledigt; die obige Gesamtzählung beschreibt den
+früheren vollständigen Probenlauf und wurde hier nicht neu erhoben.
 
 ### Upgrade-Rahmen und Kalibrierstation
 
@@ -158,7 +281,8 @@ Die Untertypenentscheidung steht im normalen Setvertrag.
 
 ## Erzeugung und Studioanzeige
 
-Im Checkout mit installiertem Workspace und vorhandenem Chromium:
+Im Checkout mit installiertem Workspace, installierten Studio-Abhängigkeiten
+und vorhandenem Chromium:
 
 ```powershell
 node tools/set-design-studio/scripts/render-type-card-previews.mjs
@@ -202,3 +326,33 @@ charakteristische Kupferbügel bleibt vollständig sichtbar; der untere Sockel
 darf angeschnitten sein. Beide normalen Sprachfassungen wurden mit dem
 vollständigen aktuellen CardSpec-Text gerendert und visuell geprüft. Der
 bestehende kompakte Textsatz bleibt bei 24 Pixeln (DE) und 25 Pixeln (EN).
+
+## Geräteporträts und Figurenvariation
+
+Der Nutzerauftrag vom 02.12.2026 überarbeitet sechs gegenständliche Motive.
+Phantomsender, Pufferkern, Aktentresor, Reservestation und Stellwerk besitzen
+neue eigene Geräteporträts ohne Personen. Antennenring, Wabengitter mit
+Pufferzellen, diagonale Tresorverriegelung, Kartuschenkarussell und
+Kreuzschlitten unterscheiden die Gegenstände auch in kleiner Darstellung.
+Die Lichtbogenlampe verwendet die bestehende Originalillustration weiter;
+der Lampenkörper liegt nun sichtbar unterhalb der Titelzeile.
+
+Alle sechs Bildquellen führen `topInset: 76` und `fit: xMidYMin slice`.
+Die fünf neuen 1536 × 1024-Pixel-Illustrationen passen damit fast vollständig
+in das normale sichtbare Bildfenster. Der reguläre Renderer bestimmt den
+nötigen Regelraum aus dem aktuellen DE-/EN-CardSpec-Text; beide vollständigen
+Sprachfassungen wurden gesichtet. Die Figurenvariation folgt den
+[globalen Bildvorgaben](../../set-design/knowledge/set-design-defaults.md#namen-und-gestaltung)
+und dem [Setbrief](../../set-design/sets/maintenance-window/brief.md#namen-und-bildsprache).
+
+Die angenommenen Varianten `mw-r16-phantom-transmitter-v4.png` und
+`mw-r11-buffer-core-v3.png` behalten Geräteform und `framePlacement` bei.
+Etwas mehr Umgebung und die jeweils eigene Farbpalette ergänzen die
+stärker bildfüllenden übrigen Geräteporträts. Die Motivgröße bleibt eine
+Gestaltungsentscheidung der jeweiligen Karte. Beide Varianten wurden mit
+vollständigem deutschem und englischem Text im bestehenden Rahmen geprüft.
+
+Bei erweitertem Regelraum folgen Papierfläche, Trennleiste und obere
+Schrauben derselben gemessenen Rahmengeometrie wie Bild und Text. Das gilt
+auch für Hardware, Nodes, Programme und Ressourcen; die Trennleiste darf
+keine gedruckte Typ- oder Regelzeile überdecken.

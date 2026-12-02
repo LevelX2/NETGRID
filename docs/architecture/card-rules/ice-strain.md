@@ -1,0 +1,82 @@
+# Belastung und Reparatur
+
+Stand: 01.12.2026
+
+Dieser Vertrag definiert die gemeinsame Bedeutung von Belastungsmarkern auf
+ICE. Die erste Anwendung ist
+[Lastregler / Load Regulator](maintenance-window-pilot-contract.md#lastregler).
+Einzelkarten bestimmen Schub, Nutzungsfenster, Markerzeitpunkt, Ziele und
+Reparaturpreis. Neue Anwendungen ergänzen den Vertrag bei Bedarf; die Engine
+bleibt die ausführbare Regelautorität.
+
+## Begriffe und Wirkung
+
+| Deutsch | Englisch | Bedeutung |
+| --- | --- | --- |
+| Belastungsmarker | strain counter | Stapelbarer Marker auf installiertem ICE; je Marker −1 Stärke. |
+| Reparatur | Repair | Der ausdrücklich beschriebene Effekt entfernt Belastungsmarker von seinem zulässigen Ziel. |
+
+Die Gesamtstärke beträgt nach allen Beiträgen mindestens null. Die Markerzahl
+ist nicht durch diese Untergrenze begrenzt: Weitere Belastung bleibt liegen
+und wird bei einem späteren Stärkeschub vollständig berücksichtigt. Mehrere
+Quellen erzeugen denselben Markertyp; jeder Marker wird genau einmal gezählt,
+unabhängig von noch vorhandenen oder aktiven Erzeugerquellen.
+
+Belastung schwächt ICE, schaltet es aber nicht ab. Ob seine Fähigkeiten und
+Subroutinen aktiv sind, richtet sich weiter nach Rez und anderen Zuständen.
+Sie gehört mit [Überlastung und Wartung](maintenance-state.md) zum Motiv der
+Leistungsspitze mit Folgekosten. Die Mechaniken haben unterschiedliche Regeln:
+Überlastung schaltet die eigene Quelle durch einen einzelnen Zustandsmarker
+ab; Belastung kann sich auf einem anderen ICE ansammeln. Belastungsmarker
+erzeugen keinen Überlastungszustand (`maintenance`) und lösen allein keine
+Reaktion auf Überlastung aus.
+
+## Markerzeitpunkt und Dauer
+
+Bei einem Stärkeschub mit vorgemerkter Begegnungsend-Belastung bindet die
+Aktivierung das tatsächlich verstärkte ICE. Am Ende genau dieser Begegnung
+endet der Bonus und die vorgemerkte Belastung wird einmalig vergeben, auch bei vorzeitigem
+Runende. Eine erneute Begegnung im selben Run berücksichtigt diese Marker
+bereits. Der Verlust der Quelle hebt die bezahlte Wirkung und ihre Folge
+nicht auf. Verlässt das Ziel zuvor die Installation, verfällt seine Bindung;
+Ersatz und Neuinstallation erben sie nicht.
+
+Vergebene Marker bleiben beim Derezzen und erneuten Rezzen liegen. Sie
+verfallen weder bei Run- noch bei Zugende und bleiben bei Bewegung des
+weiterhin installierten ICE erhalten. Beim Verlassen der Installation
+entfernt der normale Zonenwechsel die Marker. Eine neue Installation beginnt
+ohne alte Belastung.
+
+## Reparatur und Lastregler
+
+`Reparatur:` / `Repair:` ist eine beschreibende Fähigkeitsüberschrift. Der
+folgende Kartentext legt Zahlung, Ziel und entfernte Marker ausdrücklich fest.
+Sie bezeichnet keine allgemeine Zustandsaktion und verwendet keine normalen
+Wartungsrabatte. Eine normale Wartung entfernt ihrerseits keine Belastung.
+
+Lastregler gibt einmal je Exemplar und Run dem gerade auf seinem Fort
+begegneten ICE +4 Stärke für diese Begegnung und bei deren Ende einen
+Belastungsmarker. Seine Reparatur kostet eine Aktion und einen Credit im
+eigenen Hauptaktionsfenster außerhalb eines Runs und entfernt alle
+Belastungsmarker genau eines eigenen belasteten ICE auf demselben Fort.
+Die Upgradequelle muss aktiv und gerezzt sein; das Ziel darf ungerezzt oder
+überlastet sein. Die Reparatur rezzt das Ziel nicht und entfernt weder andere
+Marker noch einen Überlastungszustand. Ein anderes aktives Lastregler-Exemplar
+auf diesem Fort kann die angesammelten Marker ebenfalls entfernen.
+
+## Engineowner und Nachweise
+
+Die CardSpec deklariert die Folge als `encounterEndCounter` am Effekt
+`add_current_encounter_ice_strength`. Der Begegnungsabschluss verbraucht
+`RunState.encounterEndIceCounters` zusammen mit dem Bonusende. Die neutrale
+Regelauflösung liegt in `ability-engine/installed-ice-counters.ts`; die
+Game-Schicht bildet ihre typisierten Counteränderungen auf öffentliche
+Ereignisse ab. Die Reparatur verwendet
+`remove_all_counters_from_own_same_fort_ice` mit `counterType: strain`.
+
+Die bestehenden `maintenance-window-pressure-valve.test.ts`-Dateien unter
+Cards und Engine prüfen Deklaration, Begegnungsende und Wiederbegegnung,
+Kopien, Quellenverlust, Zielersatz, Stärkeuntergrenze, Derez/erneutes Rezzen,
+ungerezzte Reparaturziele, Kosten, Sichtbarkeit und deterministisches Replay.
+Die Stärke- und Reparaturentscheidungen bleiben beim vorhandenen
+`corp.defend_servers`-Owner; die Begriffsklärung führt keine neue KI-Auswahl ein.
