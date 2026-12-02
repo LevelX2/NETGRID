@@ -59,7 +59,7 @@ function fixture(t: TestContext) {
       sourcePath: "docs/brief.md",
     },
     titles: [],
-    ruleContracts: [],
+    authoringSources: [],
     manifest: [{ path: "docs/brief.md", hash: "brief-1" }],
     cards: [
       {

@@ -6,6 +6,12 @@ import ts from "typescript";
 import type { Card, Role } from "./contracts.ts";
 import { readExecutionDefaults } from "./execution.ts";
 import { ensure } from "./validation.ts";
+import {
+  authoringCatalogPath,
+  AUTHORING_SOURCE_INSTRUCTION,
+  loadAuthoringSources,
+  type AuthoringDocument,
+} from "./authoring-sources.ts";
 
 export const roleIds = [
   "coordinator",
@@ -43,25 +49,30 @@ export const documentPaths = [
   "docs/architecture/card-rules/wartungsfenster-pilot-card-designs.md",
   "docs/architecture/card-rules/maintenance-window-redline-failsafe-card-concepts.md",
 ] as const;
-export const ruleContractPaths = [
-  "docs/architecture/card-rules/maintenance-state.md",
-  "docs/architecture/card-rules/ice-strain.md",
-] as const;
 export type SourceBundle = {
   cards: Card[];
   setBrief: { title: string; body: string; hash: string; sourcePath: string };
   framework: string;
-  ruleContracts: { sourcePath: string; body: string; hash: string }[];
+  authoringSources: (Omit<AuthoringDocument, "group"> & {
+    group: AuthoringDocument["group"] | "authoring-catalog";
+  })[];
   titles: { title: string; sourcePath: string }[];
   manifest: { path: string; hash: string }[];
   repository: string;
 };
-export function importSources(
-  repository: string,
-  studioRepository: string = repository,
-): SourceBundle {
+export function importSources(repository: string): SourceBundle {
   const root = realpathSync(repository);
-  const manifest: SourceBundle["manifest"] = [];
+  const authoring = loadAuthoringSources(root);
+  const manifest: SourceBundle["manifest"] = [...authoring.manifest];
+  const authoringSources: SourceBundle["authoringSources"] = [
+    {
+      group: "authoring-catalog",
+      sourcePath: authoringCatalogPath,
+      body: authoring.catalogBody,
+      hash: hash(authoring.catalogBody),
+    },
+    ...authoring.documents,
+  ];
   const read = (relative: string) => {
     const body = readFileSync(path.join(root, relative), "utf8").replace(
       /\r\n/g,
@@ -73,15 +84,21 @@ export function importSources(
   const framework = read(
     "docs/architecture/card-rules/custom-expansion-design-framework.md",
   );
-  const ruleContracts = ruleContractPaths.map((sourcePath) => {
-    const body = read(sourcePath);
-    return { sourcePath, body, hash: hash(body) };
-  });
   const briefPath = path.join(
-    realpathSync(studioRepository),
+    root,
     "docs/set-design/sets/maintenance-window/brief.md",
   );
-  const briefBody = readFileSync(briefPath, "utf8").replace(/\r\n/g, "\n");
+  const briefSource = authoring.documents.find(
+    (entry) =>
+      entry.sourcePath === "docs/set-design/sets/maintenance-window/brief.md",
+  );
+  ensure(
+    briefSource,
+    "SET_BRIEF_MISSING",
+    "Der gemeinsame Setbrief fehlt im Quellenkatalog.",
+    422,
+  );
+  const briefBody = briefSource.body;
   ensure(
     briefBody.length > 200,
     "SET_BRIEF_MISSING",
@@ -93,7 +110,6 @@ export function importSources(
     hash: hash(briefBody),
     sourcePath: briefPath,
   };
-  manifest.push({ path: briefPath, hash: setBrief.hash });
   const cards: Card[] = [];
   for (const [index, sourcePath] of documentPaths.entries()) {
     const body = read(sourcePath);
@@ -242,7 +258,7 @@ export function importSources(
     cards,
     setBrief,
     framework,
-    ruleContracts,
+    authoringSources,
     titles,
     manifest,
     repository: root,
@@ -250,7 +266,7 @@ export function importSources(
 }
 export function loadRoles(
   repository: string,
-  options: { codexHome?: string } = {},
+  options: { codexHome?: string; sourceRepository?: string } = {},
 ): Role[] {
   return roleIds.map((id) => {
     const profilePath = `.codex/agents/netgrid-set-${id}.toml`;
@@ -295,11 +311,14 @@ export function loadRoles(
     const skillPath = `.agents/skills/netgrid-set-${id}/SKILL.md`;
     const skill = readFileSync(path.join(repository, skillPath), "utf8");
     const common = readFileSync(
-      path.join(repository, "docs/set-design/studio-contract.md"),
+      path.join(
+        options.sourceRepository ?? repository,
+        "docs/set-design/studio-contract.md",
+      ),
       "utf8",
     );
     const knowledgeDirectory = path.join(
-      repository,
+      options.sourceRepository ?? repository,
       "docs/set-design/knowledge",
     );
     const knowledge = readdirSync(knowledgeDirectory)
@@ -311,11 +330,16 @@ export function loadRoles(
       id,
       name: roleLabels[id],
       description: profile.description,
-      instructions: `${common}\n\n${profile.developer_instructions}\n\n${skill}\n\n${knowledge}`,
+      instructions: `${common}\n\n${profile.developer_instructions}\n\n${skill}\n\n${knowledge}\n\n${AUTHORING_SOURCE_INSTRUCTION}`,
       skillPath,
       execution,
       revision: hash(
-        profileText + skill + common + knowledge + JSON.stringify(execution),
+        profileText +
+          skill +
+          common +
+          knowledge +
+          AUTHORING_SOURCE_INSTRUCTION +
+          JSON.stringify(execution),
       ),
       executable: true,
     };

@@ -9,20 +9,28 @@ Kartenregeln; ältere Kandidaten sind Anregungen. Der
 und die gemeinsamen Mechanikregeln führen den aktuellen Umsetzungsstand.
 Nutzerentscheidungen und aktuelle Regel- und Engineverträge führen bei Konflikten.
 
-## Spielbarer Grundbestand
+## Mittelfristiger Ausbau und spielbarer Grundbestand
 
-Die strukturierte Zielvorgabe des bisherigen Grundausbaus gehört zu diesem Setbrief. Der Controller
+Der Nutzer bestätigt Proteus am 02.12.2026 als mittelfristige Vergleichsgröße:
+ungefähr 150 Karten, mit 154 als Planungsziel und 140 bis 170 als Arbeitsrahmen.
+Das Set soll zunehmend selbst eine breite Abdeckung der üblichen Funktionen
+bieten, besonders verlässliche Finanzierung auf beiden Seiten. Die aktuelle
+Runde bleibt auf 32 zusätzliche Vorschläge begrenzt; daraus folgt keine
+Freigabe aller Ideen oder eines vollständigen Ausbaus.
+
+Die strukturierte Zielvorgabe gehört zu diesem Setbrief. Der Controller
 bindet sie an dieselbe Briefrevision wie die fachlichen Erläuterungen;
 einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
 
 ```netgrid-set-assignment
-{"target":{"preferred":60,"min":50,"max":70}}
+{"target":{"preferred":154,"min":140,"max":170}}
 ```
 
 - Der bisherige Grundausbau mit ungefähr **60 unterschiedlichen Karten**
   und Spielraum **50 bis 70** ist mit **65 implementierten Karten** erreicht:
   32 Korp- und 33 Runnerkarten. Die unten beauftragten 32 Vorschläge sind
-  ein zusätzlicher Ideenpool, keine beschlossene Vergrößerung des Spielpools.
+  ein zusätzlicher Ideenpool. Selbst bei späterer Auswahl aller Vorschläge
+  ergäben sich 97 Karten; weitere Ausbaurunden sind heute nicht beauftragt.
 - Das Set wird gemeinsam mit **Originalset, Proteus und Classic** betrachtet
   und ausbalanciert. Die üblichen Deckregeln bleiben bestehen.
 - Die **24 importierten Vorentwürfe** bleiben Anregungsquellen. Ihre Texte
@@ -91,6 +99,83 @@ Ein neuer Träger oder eine neue Belastungsfolge ist gegebenenfalls als
 benötigte Regelerweiterung zu kennzeichnen, nicht als bereits unterstützt.
 Eine Mechanik wird nicht allein zur Erfüllung einer Quote auf eine Karte gesetzt.
 
+## Finanzierung und neue Transferidee
+
+Die aktuelle Prüfung zählt jede der 65 aktiven CardSpecs einmal. Als
+Finanzierung gelten frei verfügbare Einnahmen, ausdrücklich finanzierte
+Creditvorräte und ausdrückliche Creditrabatte. Reiner Geldentzug,
+Rezverteuerung, Karten-/Aktionsvorteile und günstigere Breakereigenschaften
+zählen in dieser Übersicht nicht als eigene Finanzierungsquelle.
+
+| Funktion                                 |   Korp | Runner | Gesamt |
+| ---------------------------------------- | -----: | -----: | -----: |
+| Frei verfügbare Credits erzeugen         |      5 |      4 |      9 |
+| Zweckgebundene Creditvorräte             |      2 |      1 |      3 |
+| Weitere ausdrückliche Creditrabatte      |      3 |      2 |      5 |
+| **Unterschiedliche Finanzierungskarten** | **10** |  **7** | **17** |
+
+- **Korp-Einnahmen:** Überbrückungszahlung, Ausbaufinanzierung, Leitungsbörse,
+  Vorrangrelais und Liquiditätsfreigabe. Vorrangrelais besitzt zusätzlich
+  einen Rezrabatt und wird in der Summe einmal gezählt.
+- **Runner-Einnahmen:** Projektabrechnung, Auszahlung, Servicepauschale und
+  Vorschuss. Auszahlung verlangt einen erfolgreichen Run und den Verzicht
+  auf dessen Zugriffe; Run- und Brechkosten verringern den Ertrag.
+- **Vorräte:** Anlaufreserve und Reservestation finanzieren ICE-Rezzes;
+  Pufferkern finanziert Icebreaker-Fähigkeiten während Runs.
+- **Weitere Rabatte:** Arbeitsauftrag, Kalibrierstation und Generalüberholung
+  auf Korpseite; Rig-Doktor und Boxenteam auf Runnerseite.
+
+Es fehlen vor allem niedrigschwellige Anfangs- und mittlere Finanzierung.
+Die Korp besitzt eine 0-Credit-Rettungsoperation und eine Operation mit
+12 Startcredits; eine einfache Zwischenstufe fehlt. Beim Runner kostet
+Projektabrechnung 7 Credits, Servicepauschale und Vorschuss kosten jeweils 4. Auszahlung benötigt zusätzlich einen erfolgreichen finanzierten Run.
+Zwei langfristige passive Grundquellen pro Seite sind damit nicht belegt;
+Leitungsbörse beziehungsweise Servicepauschale sind die je eine installierte
+passive Gutschrift. Agendaerträge und zweckgebundene Vorräte ersetzen keine
+allgemeine Anfangsfinanzierung.
+
+Im 32er-Vorschlagspool werden **sechs bis acht zusätzliche
+Finanzierungskarten** angestrebt. Mindestens vier sollen zugängliche
+Grundbausteine sein: je Seite eine günstige einmalige Geldquelle und eine
+brauchbare wiederholbare Quelle. Zwei weitere Plätze können die folgende
+Transferidee als alternative Korp-/Runnerentwürfe untersuchen. Sie zählen
+als taktische Einnahmen mit Geldentzug und ersetzen die vier Grundbausteine
+nicht. Mechanikbrücken und Rabatte können die übrigen Plätze ergänzen.
+
+Die vom Nutzer vorgeschlagene Grundwirkung lautet: **Zwei Credits der
+Gegenpartei zu eigenen Credits machen.** Für einen echten festen Transfer
+muss die Gegenpartei mindestens zwei Credits besitzen. Ein Entwurf, der
+unabhängig vom gegnerischen Vorrat zwei Credits erzeugt und nur bis zu zwei
+entzieht, wäre eine andere Regel und ist gesondert zu kennzeichnen.
+
+- **Korp-Operation, Arbeitsidee Restwertverwertung:** Als Ausgangspunkt
+  0 Spielcredits und eine Aktion. Bedingung: Der Runner begann in seinem
+  letzten Zug mindestens einen Run und besitzt noch mindestens zwei Credits.
+  Er verliert zwei Credits, die Korp erhält zwei. Motiv: zurückgelassene
+  Runnerausrüstung oder abgefangene Zugriffsressourcen verwerten.
+- **Runner-Prep, Arbeitsidee Materialumleitung:** Als Ausgangspunkt
+  0 Spielcredits und eine Aktion. Bedingung: Die Korp installierte in ihrem
+  letzten Zug mindestens ein ICE und besitzt noch mindestens zwei Credits.
+  Sie verliert zwei Credits, der Runner erhält zwei. Motiv: Lieferungen,
+  Ausbauzahlungen oder Materialbestände der Korp abzweigen.
+
+Eine alternative Runnerbedingung kann an einen tatsächlichen ICE-Rez im
+laufenden Runnerzug anknüpfen. Ein gewöhnlicher ICE-Rez während eines Runs
+gehört nicht zum vorherigen Korpzug. Die Designperspektiven vergleichen die
+Bedingungen, Wiederholbarkeit, Einsatzhäufigkeit und Kosten kurz und schlagen
+vor, ob eine oder beide Varianten ihren Platz verdienen. Kosten und Titel
+sind Skizzen, keine freigegebenen Regeln; keine zusätzliche Begrenzung allein
+aufgrund einer abstrakten Vorsicht hinzufügen.
+
+Für die aktuelle Slotbindung erhalten **Operation C1** die einfache
+Korp-Geldquelle, **Operation C2** den Korp-Transfervorschlag und
+**Operation U1** die Wartungsunterstützung. **Node C1** trägt die
+wiederholbare Korp-Finanzierung. **Prep C1** wird die günstige Runner-Geldquelle,
+**Prep C2** untersucht den Runnertransfer und **Ressource C1** die
+wiederholbare Runner-Finanzierung. Diese neueren Direktiven ersetzen
+widersprechende ursprüngliche Platzskizzen; Umfang, Seiten, Typen und
+Raritätssummen bleiben unverändert. Alle Entwürfe bleiben im Grunddesign.
+
 ## Prägende Karten und Raritäten
 
 Ergänzung aus dem Nutzerauftrag vom 28.11.2026: Das Set soll ungefähr
@@ -103,7 +188,8 @@ Karten werden im Setgerüst ausdrücklich Plätze vorgesehen.
 Die [globalen Designvorgaben](../../knowledge/set-design-defaults.md) führen
 die Raritätsprofile und Bestandsvergleiche. Für Maintenance Window gilt als
 Arbeitsgerüst die Erweiterungsmischung **3:2:2**; bei 60 Karten ungefähr
-**26 Common, 17 Uncommon und 17 Rare**. Die drei bis vier prägenden Karten
+**26 Common, 17 Uncommon und 17 Rare**; beim mittelfristigen Ziel von 154
+Karten entspricht dies **66 Common, 44 Uncommon und 44 Rare**. Die drei bis vier prägenden Karten
 bilden darin ein eigenes Gestaltungsziel. Eine begründete Anpassung an die
 Setfunktion bleibt möglich.
 

@@ -64,8 +64,9 @@ function fixture(t: TestContext, withReferences = false, production = false) {
     },
     titles: [],
     cards: [],
-    ruleContracts: [
+    authoringSources: [
       {
+        group: "rules",
         sourcePath: "docs/architecture/card-rules/fixture-mechanic.md",
         body: "AKTUELLE MECHANIK: Überlastung schaltet ab; Belastung senkt Stärke.",
         hash: hash("fixture-mechanic"),
@@ -1846,6 +1847,46 @@ test("Zusätzliche Kartenideen scheitern bei leerer Auswahl und unpassender Typs
     assert.equal(store.snapshot().revision, revision);
     assert.equal(store.basicTargets(original.projectId).targets.length, 6);
   }
+});
+
+test("Eine ausdrücklich neue Grunddesignrunde erhält den aktuellen gemeinsamen Setbrief und bewahrt frühere Originalinputs", (t) => {
+  const f = fixture(t);
+  const project = existingProject(f.store, 6, 6);
+  command(f.store, "start_basic_design", {
+    setId: project.projectId,
+    selection: { kind: "cards", targetIds: ["card:s1"] },
+  });
+  drain(f.store);
+  const original = f.store.basicDesign()!;
+  const inputs = f.store.db
+    .prepare("SELECT taskId,attempt,value FROM inputs ORDER BY taskId,attempt")
+    .all() as { taskId: string; attempt: number; value: string }[];
+  f.store.close();
+  f.store.bundle.setBrief.body =
+    "AKTUELLER SETBRIEF: Finanzierung und gemeinsamer Rahmenvertrag.";
+  f.store.bundle.setBrief.hash = hash(f.store.bundle.setBrief.body);
+  const restarted = f.open();
+  command(restarted, "iterate_basic_design", {
+    sessionId: original.id,
+    draftHash: original.latestDraft!.hash,
+    directives: "Neue gemeinsame Vorgaben verwenden; nur Vorschlagsdesign.",
+  });
+  const work = claim(restarted);
+  assert.equal(work.input.setBrief.body, f.store.bundle.setBrief.body);
+  assert.equal(
+    work.input.setBrief.sourcePath,
+    f.store.bundle.setBrief.sourcePath,
+  );
+  assert.ok(work.input.basicDesign!.set.brief.includes("AKTUELLER SETBRIEF"));
+  for (const input of inputs)
+    assert.deepEqual(
+      restarted.db
+        .prepare(
+          "SELECT taskId,attempt,value FROM inputs WHERE taskId=? AND attempt=?",
+        )
+        .get(input.taskId, input.attempt),
+      input,
+    );
 });
 
 test("Wiederöffnen bestehender Karten verwendet die jüngste Skizze und Ausarbeitung und erhält unberührte kanonische Karten", (t) => {

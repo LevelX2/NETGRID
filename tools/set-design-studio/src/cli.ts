@@ -1,12 +1,11 @@
 import path from "node:path";
-import { readFileSync } from "node:fs";
 import { networkInterfaces } from "node:os";
 import {
   createStudioNetworkAccess,
   type StudioLanAccess,
 } from "./network-access.ts";
 import { fileURLToPath } from "node:url";
-import { hash, importSources, loadRoles, runtimeRevision } from "./sources.ts";
+import { importSources, loadRoles, runtimeRevision } from "./sources.ts";
 import type { Snapshot } from "./contracts.ts";
 import { projectTargetFromBrief } from "./assignment.ts";
 import { StudioStore } from "./store.ts";
@@ -16,6 +15,7 @@ import { createStudioServer } from "./server.ts";
 import { ensure, StudioError } from "./validation.ts";
 import { assertExecutionSupported, discoverModels } from "./execution.ts";
 import { loadCardReferences } from "./reference-cards.ts";
+import { loadAuthoringSources } from "./authoring-sources.ts";
 
 const packageDirectory = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -34,8 +34,12 @@ try {
   const sourceRepository = path.resolve(
     option("source-repository", repository),
   );
-  if (command === "inspect-sources") {
-    const bundle = importSources(sourceRepository, repository);
+  if (command === "inspect-authoring") {
+    console.log(
+      JSON.stringify(loadAuthoringSources(sourceRepository), null, 2),
+    );
+  } else if (command === "inspect-sources") {
+    const bundle = importSources(sourceRepository);
     console.log(
       JSON.stringify(
         {
@@ -47,6 +51,9 @@ try {
           })),
           registryTitles: bundle.titles.length,
           manifestFiles: bundle.manifest.length,
+          authoringSources: bundle.authoringSources.map(
+            ({ group, sourcePath, hash }) => ({ group, sourcePath, hash }),
+          ),
         },
         null,
         2,
@@ -55,7 +62,7 @@ try {
   } else if (command === "models") {
     console.log(JSON.stringify(await discoverModels(), null, 2));
   } else if (command === "inspect-execution") {
-    const roles = loadRoles(repository);
+    const roles = loadRoles(repository, { sourceRepository });
     console.log(
       JSON.stringify(
         roles.map((role) => ({
@@ -111,9 +118,9 @@ try {
       lan = { address: lanAddress, prefixLength };
     }
     const network = createStudioNetworkAccess(port, lan);
-    const bundle = importSources(sourceRepository, repository);
+    const bundle = importSources(sourceRepository);
     const cardReferences = loadCardReferences(bundle);
-    const roles = loadRoles(repository);
+    const roles = loadRoles(repository, { sourceRepository });
     const models = await discoverModels();
     for (const role of roles)
       assertExecutionSupported(role.execution, models, role.name);
@@ -127,8 +134,16 @@ try {
       projectTarget: projectTargetFromBrief(bundle.setBrief),
       designDefaults: (() => {
         const sourcePath = "docs/set-design/knowledge/set-design-defaults.md";
-        const body = readFileSync(path.join(repository, sourcePath), "utf8");
-        return { sourcePath, body, hash: hash(body) };
+        const source = bundle.authoringSources.find(
+          (entry) => entry.sourcePath === sourcePath,
+        );
+        ensure(
+          source,
+          "CARD_AUTHORING_SOURCE_MISSING",
+          "Gemeinsame Designvorgaben fehlen im gebundenen Quellenkatalog.",
+          422,
+        );
+        return { sourcePath, body: source.body, hash: source.hash };
       })(),
     });
     const controller = new StudioController(
@@ -251,7 +266,7 @@ try {
     );
   } else
     throw new Error(
-      `Unbekanntes Kommando ${command}. Verfügbar: serve, status, inspect-sources, models, inspect-execution.`,
+      `Unbekanntes Kommando ${command}. Verfügbar: serve, status, inspect-sources, inspect-authoring, models, inspect-execution.`,
     );
 } catch (error) {
   console.error(

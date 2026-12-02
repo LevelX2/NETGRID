@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "netgrid-card-authoring-sources-v1",
+  "documents": [
+    {
+      "group": "design",
+      "path": "docs/set-design/knowledge/set-design-defaults.md"
+    },
+    {
+      "group": "design",
+      "path": "docs/set-design/knowledge/localization-contract.md"
+    },
+    {
+      "group": "design",
+      "path": "docs/set-design/knowledge/naming-and-evidence.md"
+    },
+    {
+      "group": "set",
+      "path": "docs/set-design/sets/maintenance-window/brief.md"
+    },
+    {
+      "group": "rules",
+      "path": "docs/architecture/card-rules/maintenance-state.md"
+    },
+    { "group": "rules", "path": "docs/architecture/card-rules/ice-strain.md" },
+    {
+      "group": "layout",
+      "path": "docs/architecture/card-rules/card-rule-text-formatting-spec.md"
+    },
+    {
+      "group": "layout",
+      "path": "docs/ui-designsets/maintenance-window/README.md"
+    },
+    {
+      "group": "layout",
+      "path": "docs/ui-designsets/maintenance-window-studio/type-card-previews.md"
+    }
+  ],
+  "rendering": {
+    "frames": "docs/ui-designsets/maintenance-window/frames.mjs",
+    "renderer": "tools/set-design-studio/scripts/render-type-card-previews.mjs",
+    "dependencies": [
+      "scripts/lib/card-rule-symbols.mjs",
+      "scripts/lib/card-face-layout.mjs",
+      "scripts/lib/card-frame-format.mjs",
+      "scripts/lib/ice-strength-field.mjs",
+      "scripts/lib/sentry-card-renderer.mjs",
+      "scripts/lib/node-card-frame.mjs"
+    ],
+    "artworkDirectory": "docs/ui-designsets/maintenance-window-studio/art",
+    "artworkManifests": [
+      "docs/ui-designsets/maintenance-window-studio/art/manifest.json",
+      "docs/ui-designsets/maintenance-window-studio/art/type-variants/manifest.json"
+    ]
+  }
+}

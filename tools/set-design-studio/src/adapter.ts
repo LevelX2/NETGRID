@@ -84,7 +84,16 @@ export type AgentInput = {
     body: string;
   }[];
   sourceContexts: { group: string; sourcePath: string; body: string }[];
-  task: Pick<Task, "id" | "objective" | "attempt" | "inputHash" | "reviewOf">;
+  task: Pick<
+    Task,
+    | "id"
+    | "objective"
+    | "attempt"
+    | "inputHash"
+    | "reviewOf"
+    | "roleRevision"
+    | "sourceRevision"
+  >;
   feedback: string | null;
   leadRetry?: LeadRetryDirective;
   returnedPlan?: ReturnedPlanSource;
