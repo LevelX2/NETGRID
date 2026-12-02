@@ -49,7 +49,7 @@ Jedes Deck wird als eigene JSON-Datei gespeichert. Der Dateiname basiert auf der
   erlaubt er einen inzwischen ungültigen Entwurf.
 - `deck-slot-selection.test.ts`, `deck-slot-display.test.tsx` und
   `deck-selection-payload.test.ts` prüfen Auswahlbindung und fehlende Decks.
-  `tests/match-start/personal-deck-selection.native.test.ts` führt persönliche
+  `tests/specs/personal-deck-selection.native.test.ts` führt persönliche
   Account-Snapshots über die Teilnehmer-/Seitenzuordnung bis in den nativen
   Engine-Start, jeweils mit Mensch als Runner und als Korp.
 
