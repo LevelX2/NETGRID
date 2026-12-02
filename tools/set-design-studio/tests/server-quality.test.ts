@@ -189,6 +189,7 @@ async function fixture(
       sourcePath: "docs/set-design/sets/maintenance-window/brief.md",
     },
     titles: [],
+    ruleContracts: [],
     manifest: [],
     repository: temporary,
   };

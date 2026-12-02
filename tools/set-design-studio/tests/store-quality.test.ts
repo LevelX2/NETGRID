@@ -67,6 +67,7 @@ function bundle(): SourceBundle {
       sourcePath: "docs/set-design/sets/maintenance-window/brief.md",
     },
     titles: [{ title: "Quandary", sourcePath: "packages/cards/quandary.ts" }],
+    ruleContracts: [],
     manifest: [
       { path: "docs/framework.md", hash: "framework-1" },
       { path: "docs/pilot.md", hash: "document-1" },

@@ -43,10 +43,15 @@ export const documentPaths = [
   "docs/architecture/card-rules/wartungsfenster-pilot-card-designs.md",
   "docs/architecture/card-rules/maintenance-window-redline-failsafe-card-concepts.md",
 ] as const;
+export const ruleContractPaths = [
+  "docs/architecture/card-rules/maintenance-state.md",
+  "docs/architecture/card-rules/ice-strain.md",
+] as const;
 export type SourceBundle = {
   cards: Card[];
   setBrief: { title: string; body: string; hash: string; sourcePath: string };
   framework: string;
+  ruleContracts: { sourcePath: string; body: string; hash: string }[];
   titles: { title: string; sourcePath: string }[];
   manifest: { path: string; hash: string }[];
   repository: string;
@@ -68,6 +73,10 @@ export function importSources(
   const framework = read(
     "docs/architecture/card-rules/custom-expansion-design-framework.md",
   );
+  const ruleContracts = ruleContractPaths.map((sourcePath) => {
+    const body = read(sourcePath);
+    return { sourcePath, body, hash: hash(body) };
+  });
   const briefPath = path.join(
     realpathSync(studioRepository),
     "docs/set-design/sets/maintenance-window/brief.md",
@@ -229,7 +238,15 @@ export function importSources(
     "EMPTY_TITLE_REGISTRY",
     "Keine CardSpec-Titel für die Namensprüfung gefunden.",
   );
-  return { cards, setBrief, framework, titles, manifest, repository: root };
+  return {
+    cards,
+    setBrief,
+    framework,
+    ruleContracts,
+    titles,
+    manifest,
+    repository: root,
+  };
 }
 export function loadRoles(
   repository: string,

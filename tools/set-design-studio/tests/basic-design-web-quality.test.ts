@@ -53,6 +53,7 @@ test(
       framework: "Explizite Browserfixture ohne echte Designarbeit.",
       cards: [],
       titles: [],
+      ruleContracts: [],
       manifest: [],
       setBrief: {
         title: "Fixture",

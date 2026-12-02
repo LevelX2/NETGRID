@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-01
+Stand: 2026-12-02
 
 ## Start und Isolation
 
@@ -156,6 +156,15 @@ Die Befehle `start_basic_design`, `iterate_basic_design` und
 und Idempotenzbindung. Die Freigabe enthält `sessionId`, `draftHash` und die
 exakten `targetIds`. Veraltete Fassungen oder abweichende Auswahlen scheitern
 sichtbar. Eine Agentenempfehlung kann diese menschliche Aktion nicht ersetzen.
+
+Zusätzliche Ideen für ein bestehendes Set werden ebenfalls mit
+`start_basic_design` angelegt: `setId` bleibt gleich,
+`selection: { kind: "seeds", seeds: [{ title, side, cardType, seed }] }`
+bindet eine bis 80 neue Ideen. Seite und technischer Kartentyp sind Pflicht;
+der Controller vergibt neue stabile Ziel-IDs. Bestehende Karten, Freigaben und
+das spielbare Setgerüst bleiben erhalten. Die Ideen erscheinen im gemeinsamen
+Grunddesign und können später gezielt wieder ausgewählt werden. Dieser
+Vorschlagsauftrag erteilt keine Freigabe zur Ausarbeitung oder Produktion.
 
 Alle Grunddesignbefehle mit `sessionId` können einen anderen offenen Auftrag
 ansprechen; fertige Runden werden beim Wechsel nicht erneut ausgeführt.
@@ -450,6 +459,10 @@ Die Quellen werden beim Controllerstart vollständig gelesen und per Hash
 gebunden, einschließlich uncommitteter Entwürfe. Neue Quelldateien werden
 einem laufenden Auftrag nicht unbemerkt untergeschoben. Revieweingaben,
 Ergebnisse und verbrauchte Mengen bleiben pro Versuch nachvollziehbar.
+Die gemeinsamen Regelverträge `maintenance-state.md` und `ice-strain.md`
+aus dem Quellrepository gehören zum Manifest und werden auch in Grunddesign-
+Inputs vollständig unter `sourceContexts` bereitgestellt. Ein Link im Brief
+allein ersetzt diesen Regelinhalt nicht; fehlende Verträge verhindern den Start.
 
 Projektaufträge erhalten die vollständigen historischen Importkarten einmalig
 als `inspirationCards`. Ihr `body`, Quellpfad und Hash bezeichnen Anregungen;

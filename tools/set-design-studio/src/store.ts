@@ -16,6 +16,7 @@ import {
 } from "./basic-design-cards.ts";
 import {
   basicDesignRoles,
+  basicCardTypes,
   basicBody,
   basicSketches,
   basicDraft,
@@ -638,6 +639,8 @@ export class StudioStore {
     for (const record of designCards(data).filter(
       (card) => card.setId === project.id,
     )) {
+      if (!targets.some((target) => target.id === record.targetId))
+        targets.push(structuredClone(record.target));
       const sketch = record.current?.sketch;
       if (!sketch) continue;
       const target = targets.find((entry) => entry.id === sketch.targetId);
@@ -1451,7 +1454,41 @@ export class StudioStore {
           422,
         );
         const value = p.selection as Record<string, unknown>;
-        if (value.kind === "cards") {
+        if (value.kind === "seeds") {
+          ensure(
+            Array.isArray(value.seeds) &&
+              value.seeds.length > 0 &&
+              value.seeds.length <= 80,
+            "BASIC_DESIGN_EMPTY_SELECTION",
+            "Eine bis 80 zusätzliche Kartenideen angeben.",
+            422,
+          );
+          targets = value.seeds.map((seed) => {
+            ensure(
+              seed &&
+                typeof seed === "object" &&
+                !Array.isArray(seed) &&
+                ["corp", "runner"].includes(seed.side) &&
+                basicCardTypes.includes(seed.cardType) &&
+                (seed.side === "corp"
+                  ? ["agenda", "ice", "asset", "upgrade", "operation"]
+                  : ["program", "hardware", "resource", "event"]
+                ).includes(seed.cardType),
+              "BASIC_DESIGN_SCOPE_MISMATCH",
+              "Zusätzliche Kartenideen benötigen eine Seite und einen Kartentyp.",
+              422,
+            );
+            return {
+              id: `card:${set.id}-idea-${randomUUID()}`,
+              title: textValue(seed.title, "Arbeitstitel", 160),
+              side: seed.side,
+              cardType: seed.cardType,
+              seed: textValue(seed.seed, "Arbeitsidee", 6000),
+              sourceHash: null,
+            };
+          });
+          selector = { kind: "seeds" };
+        } else if (value.kind === "cards") {
           ensure(
             Array.isArray(value.targetIds) &&
               value.targetIds.every((id) => typeof id === "string") &&
@@ -7848,6 +7885,11 @@ export class StudioStore {
         ...(task.execution ? { execution: task.execution.requested } : {}),
         setBrief: this.bundle.setBrief,
         sourceContexts: [
+          ...this.bundle.ruleContracts.map((rule) => ({
+            group: "current-mechanic-rule",
+            sourcePath: rule.sourcePath,
+            body: rule.body,
+          })),
           ...new Map(
             state.cards.map((c) => [
               c.group,
@@ -8055,7 +8097,11 @@ export class StudioStore {
             body: target.seed,
           }),
         );
-        input.sourceContexts = [];
+        input.sourceContexts = this.bundle.ruleContracts.map((rule) => ({
+          group: "current-mechanic-rule",
+          sourcePath: rule.sourcePath,
+          body: rule.body,
+        }));
         input.inspirationCards = state.cards.map(
           ({ id, title, side, group, sourcePath, hash, body }) => ({
             id,

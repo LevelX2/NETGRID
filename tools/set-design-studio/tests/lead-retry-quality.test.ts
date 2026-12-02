@@ -71,6 +71,7 @@ function fixture(t: TestContext) {
     framework: "Nur theoretische Designarbeit.",
     cards: [],
     titles: [],
+    ruleContracts: [],
     manifest: [{ path: "brief.md", hash: hash("brief") }],
     setBrief: {
       title: "Set",

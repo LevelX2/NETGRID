@@ -88,6 +88,7 @@ for (const roleId of [
         sourcePath: "brief.md",
         hash: hash("brief"),
       },
+      ruleContracts: [],
       manifest: [{ path: "brief.md", hash: hash("brief") }],
     };
     const store = new StudioStore(

@@ -1,6 +1,6 @@
 # Studiovertrag
 
-Stand: 2026-11-30
+Stand: 2026-12-02
 
 Dieser Vertrag gilt für die Agentenaufträge des lokalen NETGRID-Designstudios.
 Die globale AGENTS.md und bestehende Engine-, Karten-, KI- und
@@ -115,6 +115,11 @@ Der gemeinsame Kartenbestand wird unter `basic-design.cards` gespeichert.
 Aufträge in diesen Bestand; bei Überschneidungen führt die jüngere Fassung.
 Ohne diese Übernahme bleibt eine alte lokale Datenbank sichtbar gesperrt.
 `select_basic_design` wählt einen Arbeitskontext, ohne Worker zu starten.
+`start_basic_design` kann mit bestehender `setId` und `selection.kind = seeds`
+zusätzliche Ideen unter derselben Setbindung anlegen. Jede Idee bindet Titel,
+Seite, Kartentyp und Skizze und erhält eine neue stabile Ziel-ID. Bestehende
+Karten und Freigaben bleiben erhalten; neue Ideen verändern weder das
+spielbare Setgerüst noch den Kartenpool.
 `add_basic_design_cards` ergänzt die ersten Ideen eines Setauftrags ohne Karten.
 `iterate_basic_design`, `complete_basic_design_details` und
 `approve_basic_design` sprechen mit `sessionId` jeden offenen Auftrag an.
@@ -233,6 +238,12 @@ Die Gesamtprüfung umfasst auch die Raritätsstruktur und die prägenden Karten
 gegen die jeweils geltenden Default- und Setvorgaben.
 
 ## Quellen und Wissen
+
+Die gemeinsamen Mechanikverträge für Überlastung/Wartung und
+Belastung/Reparatur werden aus dem gebundenen Quellrepository gelesen und
+mit Inhalt und Hash bereitgestellt, auch im Grunddesign. Aktuelle CardSpecs
+führen vorhandene Karten; importierte Vorentwürfe und frühere Arbeitsfassungen
+sind Anregungs- beziehungsweise Verlaufsquellen.
 
 - Unterscheide vereinbarte Vorgaben, beobachtete Muster, fachliche
   Hypothesen und Geschmackspräferenzen.

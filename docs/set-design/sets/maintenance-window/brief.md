@@ -2,14 +2,16 @@
 
 Stand: 2026-12-02
 
-Arbeitsbrief für den bestehenden Kandidatenpool und den vollständigen
-Setentwurf. Er konkretisiert den Nutzerauftrag vom 28.11.2026. Einzelne
-Karten und Spielbalance bleiben ungeprüft. Nutzerentscheidungen und aktuelle
-Regel- und Engineverträge führen bei Konflikten.
+Führender Brief für Wartungsfenster, seinen spielbaren Grundbestand und
+beauftragte Ergänzungsvorschläge. Die 65 aktiven CardSpecs führen die heutigen
+Kartenregeln; ältere Kandidaten sind Anregungen. Der
+[Kartenvertrag](../../../architecture/card-rules/maintenance-window-pilot-contract.md)
+und die gemeinsamen Mechanikregeln führen den aktuellen Umsetzungsstand.
+Nutzerentscheidungen und aktuelle Regel- und Engineverträge führen bei Konflikten.
 
-## Bestätigter Setauftrag
+## Spielbarer Grundbestand
 
-Die strukturierte Zielvorgabe gehört zu diesem Setbrief. Der Controller
+Die strukturierte Zielvorgabe des bisherigen Grundausbaus gehört zu diesem Setbrief. Der Controller
 bindet sie an dieselbe Briefrevision wie die fachlichen Erläuterungen;
 einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
 
@@ -17,14 +19,15 @@ einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
 {"target":{"preferred":60,"min":50,"max":70}}
 ```
 
-- Das Ziel sind ungefähr **60 unterschiedliche Karten insgesamt** für Korp
-  und Runner, mit einem zulässigen Spielraum von **50 bis 70**. Die konkrete
-  Verteilung bestimmt das Team anhand des Setgerüsts.
+- Der bisherige Grundausbau mit ungefähr **60 unterschiedlichen Karten**
+  und Spielraum **50 bis 70** ist mit **65 implementierten Karten** erreicht:
+  32 Korp- und 33 Runnerkarten. Die unten beauftragten 32 Vorschläge sind
+  ein zusätzlicher Ideenpool, keine beschlossene Vergrößerung des Spielpools.
 - Das Set wird gemeinsam mit **Originalset, Proteus und Classic** betrachtet
   und ausbalanciert. Die üblichen Deckregeln bleiben bestehen.
-- Alle **24 bisherigen Kandidaten dürfen frei ausgewählt, überarbeitet,
-  ersetzt oder gestrichen** werden. Ihr Beitrag zum vollständigen Set ist
-  entscheidend; keine einzelne Kandidatenkarte besitzt Bestandsschutz.
+- Die **24 importierten Vorentwürfe** bleiben Anregungsquellen. Ihre Texte
+  ersetzen keine aktuelle CardSpec. Ein Ergänzungsauftrag verändert oder
+  eröffnet vorhandene Karten nur bei ausdrücklicher Auswahl erneut.
 - Die Zielgruppe sind **erfahrene NETGRID-Spieler**. Einige anspruchsvollere
   Wechselwirkungen sind erwünscht; verständliche Regeln und begrenzte
   Merklast bleiben Gestaltungsziele.
@@ -33,11 +36,60 @@ einzelne Agentenaufträge und Browserbefehle überschreiben sie nicht.
   bestätigten Setmotivs begründete spielerische Schwerpunkte und prüft sie
   unabhängig gegen die allgemeinen Qualitätskriterien.
 
-Diese Vorgaben stammen aus der ersten Leitplankenrunde mit dem Nutzer.
-Physische beziehungsweise digitale Ausrichtung, gestalterische
-Grenzen, Priorität bei Zielkonflikten und Umfang der ersten vollständigen
-Übergabe werden in der zweiten Runde geklärt. Bis zur Antwort gelten diese
-Punkte ausdrücklich als offen; vorgeschlagene Antworten sind keine Zusage.
+Die normalen Deckregeln und globalen Designvorgaben gelten weiter.
+Theoretische Einschätzungen, Regeltests und tatsächlich gespielte Partien
+belegen jeweils ihren eigenen Gegenstand.
+
+## Aktueller Auftrag: 32 Ergänzungsvorschläge
+
+Nutzerauftrag vom 02.12.2026: **ausschließlich Vorschlagsdesign** für 32 neue
+Karten unter derselben Setbindung. Vorhandene Karten und ihre Freigaben bleiben
+erhalten. Arbeitsnamen DE/EN, Effektskizze, vorläufige Werte, Rarität,
+Set-/Deckfunktion, Stärken, Grenzen und passende Bestandsvergleiche genügen.
+Die drei Designperspektiven arbeiten unabhängig; die Studioleitung führt
+einen zusammenhängenden Vorschlag zur menschlichen Sichtung zusammen.
+Ausarbeitung, endgültige Regeltexte, weitere Fachreviewketten, Bilder,
+Implementierung und Partien sind nicht beauftragt. Der Auftrag hält beim
+fertigen Grundentwurf; eine spätere Auswahl bleibt ausdrücklich offen.
+
+Folgendes Gerüst ist der begründet anpassbare Ausgangspunkt:
+
+| Seite      | Kartentyp                           | Common | Uncommon |  Rare | Gesamt |
+| ---------- | ----------------------------------- | -----: | -------: | ----: | -----: |
+| Korp       | Agenda                              |      1 |        1 |     1 |      3 |
+| Korp       | ICE                                 |      2 |        2 |     1 |      5 |
+| Korp       | Node                                |      1 |        1 |     1 |      3 |
+| Korp       | Upgrade                             |      1 |        0 |     1 |      2 |
+| Korp       | Operation                           |      2 |        1 |     0 |      3 |
+| Runner     | Programm, einschließlich Icebreaker |      2 |        2 |     2 |      6 |
+| Runner     | Hardware                            |      1 |        1 |     1 |      3 |
+| Runner     | Ressource                           |      1 |        1 |     1 |      3 |
+| Runner     | Prep                                |      3 |        0 |     1 |      4 |
+| **Gesamt** | **16 Korp, 16 Runner**              | **14** |    **9** | **9** | **32** |
+
+Die sechs Programme berücksichtigen als Ausgangspunkt drei Icebreaker und
+drei sonstige Programme. Zwei besondere neue Deckideen, möglichst auf beiden
+Seiten, erhalten bewusste Plätze. Vorhandene Rollen nicht bloß mit anderen
+Zahlen duplizieren; Anschlüsse und Unterschiede zu den 65 aktuellen Karten
+und dem übrigen erlaubten Pool begründen.
+
+Die präzisierten Mechaniken sollen eine erkennbare Dichte erhalten: Als
+Arbeitsziel tragen ungefähr **10 bis 12 Vorschläge** Überlastung/Wartung oder
+Belastung/Reparatur direkt, weitere **4 bis 6** unterstützen, verbinden oder
+beantworten diese Spielweisen. Beide Familien erhalten mehrere sinnvoll
+unterschiedliche Anwendungen; eine einzelne Vorzeigekarte genügt nicht.
+Das ist eine Designorientierung für diesen Ideenpool, keine allgemeine
+Themenquote. Gute neutrale Funktionskarten und die eigene Aufgabe jeder
+Karte bleiben erwünscht. Das Team darf die Mischung mit einem konkreten
+spielerischen Grund anpassen.
+
+Überlastung schaltet die eigene Quelle ab; Wartung entfernt ihren
+Überlastungsmarker. Belastungsmarker senken beim bisher unterstützten ICE
+jeweils die Stärke um eins; Reparatur entfernt ausdrücklich diese Marker.
+Keine automatische Erholung und keine Vermischung mit Virusmarkern.
+Ein neuer Träger oder eine neue Belastungsfolge ist gegebenenfalls als
+benötigte Regelerweiterung zu kennzeichnen, nicht als bereits unterstützt.
+Eine Mechanik wird nicht allein zur Erfüllung einer Quote auf eine Karte gesetzt.
 
 ## Prägende Karten und Raritäten
 
@@ -60,92 +112,58 @@ Setfunktion bleibt möglich.
 Die globalen Designvorgaben gelten für dieses Set. Der Nutzer hat folgende
 Punkte konkretisiert:
 
-| Bereich | Festlegung für Maintenance Window |
-| --- | --- |
-| Setrolle und Pool | Erweiterung für Originalset, Proteus und Classic. |
-| Umfang | Ungefähr 60 Karten, Spielraum 50 bis 70. |
-| Zielgruppe | Erfahrene NETGRID-Spieler; einzelne anspruchsvollere Wechselwirkungen erwünscht. |
-| Prägende Karten | Drei bis vier Karten mit neuen, innovativen Deckideen und spürbarer Stärke. |
-| Raritätsmischung | Arbeitsgerüst 3:2:2; begründete Anpassung an die Setfunktion möglich. |
-| Motiv und Mechanik | Infrastruktur an der Belastungsgrenze; Grundfunktion, Leistungsspitze, Ausfall und Reparatur. |
+| Bereich            | Festlegung für Maintenance Window                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------- |
+| Setrolle und Pool  | Erweiterung für Originalset, Proteus und Classic.                                                  |
+| Umfang             | 65 implementierte Karten; zusätzlich 32 unfreigegebene Vorschläge im aktuellen Grunddesignauftrag. |
+| Zielgruppe         | Erfahrene NETGRID-Spieler; einzelne anspruchsvollere Wechselwirkungen erwünscht.                   |
+| Prägende Karten    | Drei bis vier Karten mit neuen, innovativen Deckideen und spürbarer Stärke.                        |
+| Raritätsmischung   | Arbeitsgerüst 3:2:2; begründete Anpassung an die Setfunktion möglich.                              |
+| Motiv und Mechanik | Infrastruktur an der Belastungsgrenze; Grundfunktion, Leistungsspitze, Ausfall und Reparatur.      |
 
-Aktuell ist keine zusätzliche Abweichung von den globalen Defaults
-festgelegt. Neue Abweichungen werden hier mit betroffener Vorgabe, Ersatz
+Der aktuelle Ergänzungsauftrag konkretisiert Umfang und Mechanikdichte nur
+für seinen Vorschlagspool. Weitere Abweichungen von den globalen Defaults
+sind nicht festgelegt. Neue Abweichungen werden hier mit betroffener Vorgabe, Ersatz
 und gestalterischem Grund ergänzt. Offene Punkte der zweiten Fragerunde
 bleiben offen und überschreiben keine Defaults.
 
-## Weiterentwicklung der vier Upgrades
+## Aktuelle Karten als Ausgangspunkt
 
-Das Nutzerfeedback vom 30.11.2026 bestätigt die Richtung, die pauschale
-Einzigartigkeit aller vier Upgrades aufzugeben. Für die Überarbeitung gilt:
+Für vorhandene Karten gelten die aktiven CardSpecs, nicht frühere
+Entwurfstexte. Insbesondere wurden die vier Upgrades bereits regulär
+umgesetzt: Lastregler, Sicherheitszone, Stellwerk und Kalibrierstation.
+Die frühere Bezeichnung Integritätsanker und ihre Stärkesenkungsabschirmung
+beschreiben die heutige Kalibrierstation nicht.
 
-- **Überdruckventil und Integritätsanker:** globale Einzigartigkeit entfernen.
-- **Stellwerk:** nicht einzigartig und kein Region-Untertyp. Mehrere
-  Exemplare sind auch auf demselben Datenfort erlaubt. Bei Runbeginn kann
-  jedes aktive Exemplar eine eigene Verschiebung für 2 Credits auslösen;
-  zwei aktive Stellwerke können damit zwei ICE für insgesamt 4 Credits
-  heranziehen. Es gibt keine gemeinsame Begrenzung pro Zug. Bei weiteren
-  Runs sind weitere bezahlte Verschiebungen möglich. Der Runbeginn-Auslöser,
-  zuvor ICE-lose Ziele und das dauerhafte Verschieben eines eigenen
-  gerezzten ICE von einem anderen Fort an die äußerste Position bleiben
-  erhalten. Es gibt keinen Installationsrabatt, Selbsttrash, eigenen
-  Wartungszustand oder Reparaturbedarf. Die Verschiebegebühr begrenzt das
-  Pendeln über die verfügbaren Credits. Zusätzliche Nutzungsmarker und ihr
-  automatisches Entfernen zu Zugbeginn entfallen; die Entscheidung vermeidet
-  die dafür nötige Merklast und Handhabung im physischen Spiel.
-- **Sicherheitszone / Security Zone (mw-c22, bisher Flutschott / Floodgate):**
-  Der Nutzer bestätigt den neuen Namen und den stapelbaren Schutzansatz des
-  aktuellen Grundentwurfs. Mehrere Exemplare auf demselben Fort dürfen ihre
-  Zuschläge addieren und einander schützen. Die frühere Beschränkung auf ein
-  Exemplar pro Fort entfällt für diese Karte. Sie bleibt zunächst ein Upgrade
-  ohne Region-Untertyp; eine spätere Regionsfassung ist bei zu starker Wirkung
-  eine offene Gestaltungsoption. Für den aktuellen Grundentwurf gelten
-  Rezkosten von 3 Credits und Trashkosten von 3 Credits.
-- **Integritätsanker:** dauerhafter Schutz sämtlicher ICE auf seinem
-  Datenfort vor Runner-Stärkesenkungen, ohne Einzigartigkeit, zusätzliche
-  Aktivierungszahlung oder Selbsttrash. Mehrere Exemplare dürfen verschiedene
-  Forts gleichzeitig schützen. Die normale Aktivität eines gerezzten Upgrades
-  bestimmt die Wirkungsdauer; ein weiterer Run oder eine weitere Begegnung
-  verbraucht den Schutz nicht.
+- **Lastregler (624):** örtlicher Begegnungsschub, anschließende Belastung
+  desselben ICE und gezielte Reparatur; führend ist der
+  [Belastungsvertrag](../../../architecture/card-rules/ice-strain.md).
+- **Kalibrierstation (672):** bei jedem tatsächlichen Rez erneute Wahl einer
+  ICE-Sorte; zwei Credits örtlicher Rezrabatt je passender aktiver Kopie.
+  Installation allein verlangt keine Wahl.
+- **Stellwerk (652):** bei Runbeginn je aktivem Exemplar zwei Credits für
+  eine dauerhafte Verschiebung eines eigenen gerezzten ICE von einem anderen
+  Fort an die äußerste Position. Stapelbar, ohne Region, Einzigartigkeit,
+  Wartungszustand oder gemeinsame Zugbegrenzung.
+- **Sicherheitszone (626):** stapelbares örtliches Upgrade ohne Region,
+  Rez 3 und Trash 3. Den genauen Schutzumfang führt die CardSpec.
+- **Anlaufreserve (656):** endlicher Wertungsvorrat mit automatischem
+  Pflichtverbrauch für ICE-Rezkosten vor freiwilligen Quellen, ältere
+  Wertung zuerst. Reservestation bleibt ein freiwilliger endlicher Vorrat.
+- **Liquiditätsfreigabe (638):** Wertungscredits und zwei Credits beim ersten
+  eigenen Überlastungsereignis je Seitenzug und gewerteter Kopie; Reparatur,
+  Wiederholung oder fremde Karten setzen die Grenze nicht zurück.
+- **Schichtplaner (683), Systempflege (684), Indexmanipulation (685),
+  Polymorph (686) und Störenfried (687):** gehören bereits zum Grundbestand
+  und zählen nicht als neue Ergänzungsvorschläge. Ihre aktuellen
+  Neuordnungs-, Bereinigungs-, Überlastungs- beziehungsweise Virusregeln
+  stammen aus den jeweiligen CardSpecs.
 
-Die Arbeitsfassung des neuen Ankertexts lautet:
-
-> ICE auf diesem Datenfort ignoriert durch Runnerkarten verursachte
-> Stärkesenkungen.
-
-> Ice on this data fort ignores strength reductions caused by Runner cards.
-
-Der Schutz erfasst bereits geltende und neu hinzukommende Senkungen. Er
-entfernt keine Virusmarker. Normale Runs und Icebreaker-Fähigkeiten bleiben
-möglich. Das Leitbild eines vom Netz abgehängten Forts erklärt die örtliche
-Abschirmung; eine allgemeine Immunität gegen andere Runnerinteraktionen
-ist damit nicht festgelegt. Rez 2 und Trash 2 sind die bisherigen Werte und
-der Ausgangspunkt des Arbeitsentwurfs. Ein zusätzlicher Nachteil ist eine
-mögliche Gestaltungsfrage, keine Voraussetzung für dauerhaften Schutz.
-
-Der entscheidende Kostenvergleich ist Clown: vier Installationscredits und
-ein MU für dauerhafte, stapelbare Senkungen bei allen Begegnungen. Die bisherige
-Ankerfassung kostet drei Credits insgesamt und verbraucht sich für eine
-einzige Begegnung. Gegen einen Clown hebt sie dort lediglich dessen Senkung
-um eins auf. Im aktuellen regulären Pool liefern außerdem Pattel’s Virus,
-Bruchlinie und Querverdrahtung passende Senkungen. Gegen Decks ohne diese
-Quellen fehlt der Nutzen; Deckplatz, Installationsaktion, Rezkosten und
-Entfernbarkeit sind bereits tatsächliche Kosten des dauerhaften Schutzes.
-
-Dies ist die vereinbarte Entwicklungsrichtung. Die produktiven
-[CardSpecs](../../../../packages/cards/src/specs/maintenance-window/) führen
-die jeweils tatsächlich implementierte Fassung. Kartenangebot und
-Standarddecklisten belegen keine Häufigkeit solcher Situationen in Partien.
-
-Für Sicherheitszone ist New Galveston City Grid der nächste Bestandsvergleich:
-Die Region erhöht die Trashkosten anderer örtlicher Nodes und Upgrades um
-2 Credits. Die aktuelle Eigenständigkeit von Sicherheitszone liegt besonders
-in der Stapelbarkeit, dem frei bleibenden Regionsplatz und dem später wählbaren
-Rezzeitpunkt. Als Region verlöre sie diese Unterschiede; ein höherer Zuschlag
-und andere Kosten allein schaffen noch keine neue Deckidee. Bei einer solchen
-Überarbeitung bleibt deshalb der eigene Einsatzgrund gegenüber New Galveston
-eine konkrete Designfrage. Eine Regionsfassung ist damit weder beschlossen
-noch als bereits erprobte Balancekorrektur belegt.
+Die gemeinsamen Regeln für Überlastung/Wartung und Belastung/Reparatur
+werden dem Studio vollständig und inhaltsgebunden übergeben. Neue Entwürfe
+verwenden diese Begriffe. Ältere Redline-/Override-Kandidaten belegen keine
+abweichende heutige Schlüsselwortregel. Bestehende Spielnachweise bleiben
+an ihre tatsächlich geprüfte Kartenfassung gebunden.
 
 ## Entflechtung als Antwort auf viele Runs
 
