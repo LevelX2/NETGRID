@@ -137,9 +137,9 @@ describe("rez card execution", () => {
 
   it("waives only printed rez credits while preserving variable additional credits", () => {
     const iceId = "effect_variable_ice" as CardInstanceId;
-    const iceDefinition = definition(345607497, "ice", {
-      rezCost: 4,
-    });
+    // Both the execution host and the real finite-credit payment owner must
+    // refer to the same registered variable ICE and its actual implementation.
+    const iceDefinition = CARD_DEFINITIONS_BY_ID[78]!;
     const state = minimalState({
       cardInstances: {
         [iceId]: instance(iceId, iceDefinition.id, "serverIce"),
@@ -149,17 +149,14 @@ describe("rez card execution", () => {
       variableRezKind: "x_strength",
       variableRezAdditionalCost: 3,
       variableRezValue: 3,
-      variableRezCap: 5,
+      variableRezCap: 6,
       effectiveStrengthAfterRez: 3,
       rezCostPaid: 3,
     });
     action.costs = [];
-    const variableRez = {
-      kind: "x_strength",
-      additionalCostPerValue: 1,
-      minValue: 0,
-      maxValue: 5,
-    } as CardVariableRezImplementation;
+    const variableRez = cardImplementationForDefinitionId(
+      iceDefinition.id,
+    )!.variableRez!;
     const calls = testCalls();
 
     rezCard(
@@ -174,7 +171,7 @@ describe("rez card execution", () => {
 
     expect(state.corp.credits).toBe(7);
     expect(action.payload).toMatchObject({
-      rezBaseCreditCostWaived: 4,
+      rezBaseCreditCostWaived: iceDefinition.rezCost,
       rezCostPaid: 3,
     });
     expect(state.cardInstances[iceId]?.variableIceState).toMatchObject({
@@ -499,7 +496,11 @@ function testHost(
     },
     payment: {
       rezCostForCard: (cardId) => definitionFor(cardId).rezCost ?? 0,
-      assertCorpRezCostQuoteValid: (cardId, legalAction, additionalCreditCost) =>
+      assertCorpRezCostQuoteValid: (
+        cardId,
+        legalAction,
+        additionalCreditCost,
+      ) =>
         assertCorpRezCostQuoteValid(
           state,
           cardId,

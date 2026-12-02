@@ -4,10 +4,8 @@ import type {
   SubroutineDefinition,
   VisiblePrintedSubroutineModeOutcomeQuote,
 } from "@netgrid/shared";
-import { cloneGameStateForAction } from "../apply-action-state";
 import { normalMaintenanceRepairCost } from "../../mechanics/maintenance-repair";
-import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
-import { resolveMaintenanceEntryCreditRewards } from "../economy/maintenance-entry-credit-rewards";
+import { projectPrintedSubroutineModeCost } from "./printed-subroutine-mode-cost";
 import {
   definitionFor,
   runnerInstalledCardIds,
@@ -22,6 +20,7 @@ import {
 import { visibleCorpCard } from "../view/card-view";
 import { visibleEffectiveIceRunQuote } from "../view/visible-run-quote";
 import { visibleRunnerMaximumPreRevealTraceStrength } from "../view/visible-runner-trace-support-quote";
+import { projectPrintedTraceResponseBranches } from "../trace/visible-printed-trace-response-frontier";
 
 /** Facts of paying this mode's current state cost. It does not choose a mode,
  * invent a future Action or simulate an opponent's private response. */
@@ -35,15 +34,9 @@ export function printedSubroutineModeOutcomeQuote(
   );
   if (!server || state.run?.encounteredIceId !== sourceId)
     throw Error("printed_mode_outcome_source_missing");
-  const projected = cloneGameStateForAction(state);
-  for (const cost of mode.costs) {
-    if (cost.kind !== "enter_maintenance" || cost.amount !== 1)
-      throw Error("printed_mode_outcome_cost_invalid");
-    payMaintenanceEntryCost(projected, sourceId);
-  }
   // The actual action drains automatic cost income before offering a trace
   // bid. Use that same rule path and a receipt sink, not a fabricated action.
-  resolveMaintenanceEntryCreditRewards(projected, {});
+  const projected = projectPrintedSubroutineModeCost(state, sourceId, mode);
   const incomeComplete =
     !projected.pendingMaintenanceEntryCreditRewards &&
     !projected.pendingCorpCreditGainReplacement;
@@ -154,6 +147,11 @@ export function printedSubroutineModeOutcomeQuote(
     ...(guaranteed ? { guaranteedSuccessBid: minimumBid } : {}),
     automaticSuccess: !!automatic,
     automaticAdditionalTags: automatic?.additionalTagAmount ?? 0,
+    publicResponseFrontier: projectPrintedTraceResponseBranches(projected, {
+      sourceId,
+      subroutine: mode.subroutine,
+      bids: [...new Set([0, ...(guaranteed ? [minimumBid!] : [])])],
+    }).quote,
   };
   return result;
 }

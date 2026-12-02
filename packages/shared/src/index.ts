@@ -8147,4 +8147,12 @@ export {
   type MaintenanceEntryBreaker,
 } from "./maintenance-entry-facts";
 export type { CorpPostPassIceMoveQuote } from "./post-pass-ice-move-quote";
-export type { VisiblePrintedSubroutineModeOutcomeQuote } from "./printed-subroutine-mode-quote";
+export type {
+  VisiblePrintedSubroutineModeOutcomeQuote,
+  CorpPrintedModeFollowupQuote,
+  CorpPrintedModeFollowupRoute,
+  CorpPrintedModeFollowupEncounter,
+  CorpPrintedModeSourceState,
+  VisiblePrintedTraceResponseFrontier,
+  VisiblePrintedTraceResponse,
+} from "./printed-subroutine-mode-quote";

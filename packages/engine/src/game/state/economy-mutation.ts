@@ -49,6 +49,13 @@ export function spendCredits(
   state.runner.credits -= amount;
 }
 
+/** Mandatory credit loss consumes only the Runner's general pool. */
+export function loseRunnerCredits(state: GameState, amount: number): void {
+  if (!Number.isSafeInteger(amount) || amount < 0)
+    throw new Error("Runner credit loss amount ist ungueltig.");
+  state.runner.credits = Math.max(0, state.runner.credits - amount);
+}
+
 export function loseAllCorpCredits(state: GameState): number {
   const lost = state.corp.credits;
   if (!Number.isSafeInteger(lost) || lost < 0)

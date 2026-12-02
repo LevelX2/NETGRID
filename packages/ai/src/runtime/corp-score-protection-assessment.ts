@@ -126,6 +126,9 @@ export type CorpScoreProtectionIceInput = Readonly<{
   subtypes?: string[];
   effectiveRunQuote?: VisibleEffectiveIceRunQuote;
   certifiedZeroBidTraceStopId?: string;
+  /** One Engine-certified exclusive choice for a conditional followup route.
+   * Preserve the printed subroutine as the Breaker identity. */
+  selectedPrintedMode?: { subroutineIndex: number; modeId: string };
 }>;
 
 export type CorpScoreProtectionAssessmentInput = Readonly<{
@@ -241,9 +244,6 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
       option.breakableSubroutineIndexes.includes(0),
     );
     if (breakOptions.length === 0) continue;
-    const breakCost = Math.min(
-      ...breakOptions.map((option) => option.creditCost),
-    );
     const deficit = Math.max(
       0,
       Math.max(
@@ -261,7 +261,18 @@ export function corpVisibleSingleSubroutineIsUnbreakable(params: {
                 Math.ceil(deficit / option.strengthGain) * option.creditCost,
             ),
           );
-    if (breakCost + pumpCost <= available) return false;
+    // Each offered break has its own strength contract. A finite overload
+    // break may ignore strength even when its ordinary sibling needs a pump.
+    // It is still a valid one-encounter answer at its real credit price.
+    if (
+      breakOptions.some(
+        (option) =>
+          option.creditCost +
+            (option.strengthRequirement === "ignore" ? 0 : pumpCost) <=
+          available,
+      )
+    )
+      return false;
   }
   return true;
 }
@@ -834,6 +845,22 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
   );
   const family =
     modal.length === 1 ? readVisiblePrintedModeFamily(modal[0]!) : undefined;
+  const selection = card.selectedPrintedMode;
+  const selectedMode =
+    selection && family && selection.subroutineIndex === 0
+      ? family.printed.modes?.find((mode) => mode.id === selection.modeId)
+      : undefined;
+  if (
+    selection &&
+    (!selectedMode ||
+      family?.family !== "pay_or_end_run" ||
+      subroutines.length !== 1 ||
+      selectedMode.subroutine.type !== "end_the_run_unless_runner_pays")
+  )
+    return {
+      knowledge: "unknown",
+      reason: "unsupported_access_relevant_ice_effect",
+    };
   // Source shutdown can remove other subroutines and alter the following
   // board. This closed projection certifies single-subroutine ICE only.
   if (modal.length > 0 && (!family || subroutines.length !== 1))
@@ -886,11 +913,15 @@ function readSupportedIce(card: CorpScoreProtectionIceInput): IceReadResult {
                 ? {
                     printed: family.printed,
                     kind: "pay_or_end_run",
-                    amount: family.normal.subroutine.amount!,
-                    maximumFee: Math.max(
+                    amount:
+                      selectedMode?.subroutine.amount ??
                       family.normal.subroutine.amount!,
-                      family.overload.subroutine.amount!,
-                    ),
+                    maximumFee:
+                      selectedMode?.subroutine.amount ??
+                      Math.max(
+                        family.normal.subroutine.amount!,
+                        family.overload.subroutine.amount!,
+                      ),
                   }
                 : {
                     printed: family.printed,

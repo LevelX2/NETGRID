@@ -20,7 +20,7 @@ import {
   type EncounterResolutionHost,
   resolveRunDurationMarkerSubroutine,
 } from "./encounter-resolution";
-import { credits } from "../state/economy-mutation";
+import { credits, loseRunnerCredits } from "../state/economy-mutation";
 import { effectiveIceRunSubroutines } from "./effective-ice-run-subroutines";
 
 type ActiveRun = NonNullable<GameState["run"]>;
@@ -196,10 +196,7 @@ export function resolveEncounterPrintedNonTraceEffect(
     return { handled: true, ...source, stateChanged: true };
   }
   if (subroutine.type === "runner_lose_credits") {
-    host.state.runner.credits = Math.max(
-      0,
-      host.state.runner.credits - (subroutine.amount ?? 1),
-    );
+    loseRunnerCredits(host.state, subroutine.amount ?? 1);
     return { handled: true, ...source, stateChanged: true };
   }
   if (subroutine.type === "give_runner_tag") {

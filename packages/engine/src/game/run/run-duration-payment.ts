@@ -247,7 +247,7 @@ export function availableRunnerRunCredits(
   return limitRunActionSpendingCapacity(host.state, available);
 }
 
-function availableRunnerRunCreditsWithoutSupport(
+export function availableRunnerRunCreditsWithoutSupport(
   host: RunDurationPaymentHost,
   breakerId?: CardInstanceId,
 ): number {

@@ -35,6 +35,7 @@ import type {
   CorpIceInstallCostDetails,
 } from "./corp-install-actions";
 import { deterministicOnPlayResourcePayload } from "../../ability-engine/card-implementation-runtime-shared";
+import { basicTagActionCosts } from "./basic-tag-action-costs";
 import {
   onPlayAbilityBindingForDefinition,
   onPlayAbilityBindingPayload,
@@ -507,7 +508,11 @@ export function buildCorpMainActions(
     );
   }
   if (state.corp.rd.length > 0) actions.push(buildCorpDrawAction(state));
-  if (state.runner.tags > 0 && corpGeneralCreditAvailability(state) >= 2) {
+  const taggedResourceCost = basicTagActionCosts().trashResource;
+  if (
+    state.runner.tags > 0 &&
+    corpGeneralCreditAvailability(state) >= taggedResourceCost.credits
+  ) {
     for (const id of state.runner.rig.resources) {
       const hiddenResource = isConcealedRunnerResource(state, id);
       const resourceSlotId = hiddenResource
@@ -523,7 +528,7 @@ export function buildCorpMainActions(
             ? "Verdeckte Runner-Resource trashen"
             : `${definition?.title ?? "Resource"} trashen`,
           "basic_action",
-          [{ clicks: 1, credits: 2 }],
+          [{ ...taggedResourceCost }],
           hiddenResource
             ? {
                 cardId: resourceSlotId,
@@ -758,7 +763,12 @@ export function buildCorpMainActions(
             : [undefined];
         for (const nodeToReplace of nodeInstallTargets) {
           if (
-            !canInstallCorpRootCardInServer(state, definition, server, nodeToReplace)
+            !canInstallCorpRootCardInServer(
+              state,
+              definition,
+              server,
+              nodeToReplace,
+            )
           )
             continue;
           actions.push(
@@ -776,7 +786,10 @@ export function buildCorpMainActions(
                   ? {
                       nodeToReplace,
                       ...(nodeInstallTargets.length > 1
-                        ? { replacementPosition: server.root.indexOf(nodeToReplace) + 1 }
+                        ? {
+                            replacementPosition:
+                              server.root.indexOf(nodeToReplace) + 1,
+                          }
                         : {}),
                     }
                   : {}),

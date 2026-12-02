@@ -13,6 +13,7 @@ import { definitionFor, visibleOwnCard } from "./card-view";
 import { sanitizeChoiceViewForSurface } from "./surface-policy";
 import { projectHqInstallRezOptionQuote } from "../payment";
 import { isBlindTraceProfile } from "../trace/trace-rules-profile";
+import { corpPrintedSubroutineFollowupQuote } from "./printed-subroutine-followup-quote";
 
 export function visibleChoice(
   state: GameState,
@@ -82,6 +83,11 @@ export function visibleChoice(
                     : {}),
       kind: choice.kind,
       options: choice.options.map((option) => {
+        const corpFollowupQuote = corpPrintedSubroutineFollowupQuote(
+          state,
+          choice,
+          option,
+        );
         const hqInstallRezOptionQuote = projectHqInstallRezOptionQuote(
           state,
           choice,
@@ -102,6 +108,17 @@ export function visibleChoice(
                 subroutineModeQuote: {
                   ...structuredClone(option.subroutineModeQuote),
                   stateVersion: state.stateVersion,
+                  ...(corpFollowupQuote &&
+                  option.subroutineModeQuote.outcomeQuote
+                    ? {
+                        outcomeQuote: {
+                          ...structuredClone(
+                            option.subroutineModeQuote.outcomeQuote,
+                          ),
+                          corpFollowupQuote,
+                        },
+                      }
+                    : {}),
                 },
                 subroutineModePresentation: {
                   subroutineIndex: option.subroutineModeQuote.subroutineIndex,
@@ -412,9 +429,11 @@ export function visibleChoiceCardForOption(
       choice.side !== "corp" ||
       choice.kind !== "select_cards" ||
       !sequence ||
-      (sequence.kind !== "draw_bottom" && sequence.kind !== "hq_before_access") ||
+      (sequence.kind !== "draw_bottom" &&
+        sequence.kind !== "hq_before_access") ||
       sequence.stage !== "choose" ||
-      choice.source !== `corp_hand_archive.${sequence.kind}:${sequence.sourceId}` ||
+      choice.source !==
+        `corp_hand_archive.${sequence.kind}:${sequence.sourceId}` ||
       choice.sourceCardInstanceId !== sequence.sourceId ||
       choice.sourceCardDefinitionId !== sequence.sourceDefinitionId ||
       !state.corp.hq.includes(cardId) ||

@@ -10,6 +10,7 @@ import {
 } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 import {
   getLegalActions,
+  getPlayerView,
   hashState,
   replayEvents,
 } from "../../../packages/engine/src/index";
@@ -92,10 +93,10 @@ it.each([
 );
 it.each([
   [false, false, "normal"],
-  [true, false, "maintenance"],
+  [true, false, "normal"],
   [true, true, "normal"],
 ] as const)(
-  "Argus' Defense mode policy binds automatic success %s and final failure response %s",
+  "Argus preserves its repeated tax with automatic success %s and final failure response %s",
   (crash, transmitter, optionId) => {
     const { state: before, source } = encounter(658, 5, {
       crash,
@@ -105,6 +106,13 @@ it.each([
     const state = openModes(before),
       input = nativeInput(state, "corp"),
       d = chooseCorpAction(input);
+    const trace = getPlayerView(state, "corp").pendingChoice!.options.find(
+      (option) => option.id === "maintenance",
+    )!.subroutineModeQuote!.outcomeQuote!.trace!;
+    expect(trace.automaticSuccess).toBe(crash);
+    // Automatic success does not make the source shutdown profitable. These
+    // boards retain further Runner actions and no following stopping ICE.
+    if (crash && !transmitter) expect(trace.guaranteedSuccessBid).toBe(0);
     expect(d.fallbackUsed).toBe(false);
     expect(d.timeoutUsed).toBe(false);
     expect(d.selectedChoices?.selectedOptionIds).toEqual([optionId]);
@@ -115,11 +123,9 @@ it.each([
       (a) => a.actionId === d.actionId,
     )!;
     const after = apply(state, a, d.selectedChoices);
-    expect(after.cardInstances[source]!.maintenance === true).toBe(
-      optionId === "maintenance",
-    );
-    expect(!!after.trace).toBe(optionId === "maintenance");
-    expect(after.runner.credits).toBe(optionId === "normal" ? 4 : 5);
+    expect(after.cardInstances[source]!.maintenance).not.toBe(true);
+    expect(after.trace).toBeUndefined();
+    expect(after.runner.credits).toBe(4);
   },
 );
 
@@ -232,20 +238,41 @@ it("the actual Runner root uses Phantom at Argus' trace start under Crash Space"
     previous.rootForegroundInstanceId,
   );
 });
-it("real native actors conserve both automatic trace bids without calling bounded loss a fixed amount",()=>{
-  const f=actualRunnerModeWindow(658,8,{crash:true}),before=f.state;
-  const modeInput=nativeInput(before,"corp"),mode=chooseCorpAction(modeInput);
-  expect(mode.selectedChoices?.selectedOptionIds).toEqual(["maintenance"]);
-  let state=apply(before,getLegalActions(before,"corp").find(action=>action.actionId===mode.actionId)!,mode.selectedChoices);
-  expect(nativeInput(state,"corp").playerView.trace?.bidEffect).toBe("automatic_success_bounded_credit_loss");
-  for(const side of ["corp","runner"] as const) {
-    const input=nativeInput(state,side),d=side==="corp"?chooseCorpAction(input):chooseRunnerAction(input);
-    expect(d.fallbackUsed).toBe(false);expect(d.timeoutUsed).toBe(false);
-    const ids=d.selectedChoices?.selectedOptionIds;
-    const selected=state.pendingChoice!.options.find(option=>Array.isArray(ids) && option.id===ids[0]);
-    expect(selected?.value,side).toBe(0);
-    state=apply(state,getLegalActions(state,side).find(action=>action.actionId===d.actionId)!,d.selectedChoices);
+it("real native actors conserve both automatic trace bids without calling bounded loss a fixed amount", () => {
+  const f = actualRunnerModeWindow(658, 8, { crash: true }),
+    before = f.state;
+  // This is the automatic bid-execution contract. The real offered mode is
+  // deliberately opened by the controller; its economic selection is covered
+  // separately by the actual Defense-policy and mode-valuation native cases.
+  let state = choose(before, "maintenance");
+  expect(nativeInput(state, "corp").playerView.trace?.bidEffect).toBe(
+    "automatic_success_bounded_credit_loss",
+  );
+  for (const side of ["corp", "runner"] as const) {
+    const input = nativeInput(state, side),
+      d = side === "corp" ? chooseCorpAction(input) : chooseRunnerAction(input);
+    expect(d.fallbackUsed).toBe(false);
+    expect(d.timeoutUsed).toBe(false);
+    const ids = d.selectedChoices?.selectedOptionIds;
+    const selected = state.pendingChoice!.options.find(
+      (option) => Array.isArray(ids) && option.id === ids[0],
+    );
+    expect(selected?.value, side).toBe(0);
+    state = apply(
+      state,
+      getLegalActions(state, side).find(
+        (action) => action.actionId === d.actionId,
+      )!,
+      d.selectedChoices,
+    );
   }
-  expect(state.trace).toBeUndefined();expect(state.runner.tags).toBe(2);expect(state.runner.credits).toBe(6);
-  const replay=replayEvents(before,state.eventLog.slice(before.eventLog.length));expect(replay.ok).toBe(true);expect(hashState(replay.state)).toBe(hashState(state));
+  expect(state.trace).toBeUndefined();
+  expect(state.runner.tags).toBe(2);
+  expect(state.runner.credits).toBe(6);
+  const replay = replayEvents(
+    before,
+    state.eventLog.slice(before.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(state));
 });

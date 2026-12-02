@@ -87,13 +87,14 @@ export function encounter(
   options: {
     transmitter?: boolean;
     crash?: boolean;
-    breaker?: 230 | 266 | 629 | 630;
-    innerIce?: 450 | 457 | 658;
+    breaker?: 230 | 266 | 629 | 630 | 660;
+    innerIce?: 450 | 457 | 658 | 659;
     innerRezzed?: boolean;
+    startupReserve?: boolean;
     scoredMaintenanceRewards?: 0 | 1 | 2;
     investmentFirm?: boolean;
     tracePool?: boolean;
-    support?: 373 | 223 | 210;
+    support?: 373 | 223 | 210 | 625;
     traceRulesProfile?: GameState["traceRulesProfile"];
   } = {},
 ) {
@@ -105,9 +106,10 @@ export function encounter(
         ...DEMO_DECKS.demo_corp_001.cards.filter(
           (card) =>
             card.id !== options.innerIce &&
-            (!options.investmentFirm || card.id !== 541),
+            (!options.investmentFirm || card.id !== 541) &&
+            (!options.startupReserve || card.id !== 656),
         ),
-        ...(options.innerIce && options.innerIce !== 658
+        ...(options.innerIce && ![658, 659].includes(options.innerIce)
           ? [{ id: options.innerIce, quantity: 1 }]
           : []),
         ...(options.scoredMaintenanceRewards
@@ -115,6 +117,7 @@ export function encounter(
           : []),
         ...(options.investmentFirm ? [{ id: 541, quantity: 1 }] : []),
         ...(options.tracePool ? [{ id: 542, quantity: 1 }] : []),
+        ...(options.startupReserve ? [{ id: 656, quantity: 1 }] : []),
         { id: 658, quantity: 2 },
         { id: 659, quantity: 2 },
       ],
@@ -123,11 +126,14 @@ export function encounter(
       ...DEMO_DECKS.demo_runner_001,
       cards: [
         ...DEMO_DECKS.demo_runner_001.cards.filter(
-          (card) => ![644, 48, 266, 629, 373, 223, 210].includes(card.id),
+          (card) =>
+            ![644, 48, 266, 629, 373, 223, 210].includes(card.id) &&
+            (options.breaker !== 660 || card.id !== 660) &&
+            (options.support !== 625 || card.id !== 625),
         ),
         { id: 644, quantity: 1 },
         { id: 48, quantity: 1 },
-        ...([230, 630].includes(options.breaker ?? 0)
+        ...([230, 630, 660].includes(options.breaker ?? 0)
           ? [{ id: options.breaker!, quantity: 1 }]
           : []),
         { id: 266, quantity: 1 },
@@ -135,6 +141,7 @@ export function encounter(
         { id: 373, quantity: 1 },
         { id: 223, quantity: 1 },
         { id: 210, quantity: 1 },
+        ...(options.support === 625 ? [{ id: 625, quantity: 1 }] : []),
       ],
     },
     ...(options.traceRulesProfile
@@ -143,6 +150,47 @@ export function encounter(
   });
   state = apply(state, offer(state, "corp", "mandatory_draw"));
   state.corp.credits = 20;
+  const reserveSources: string[] = [];
+  if (options.startupReserve) {
+    // Controlled setup budget; all installation, advancement, scoring and
+    // hosted-credit initialization still go through their real Engine actions.
+    state.corp.clicks = 10;
+    const agenda = moveCorpCardToHq(state, 656);
+    state = apply(
+      state,
+      offer(
+        state,
+        "corp",
+        "install_card",
+        (action) =>
+          action.source === agenda && action.payload?.serverId === "new_remote",
+      ),
+    );
+    for (let count = 0; count < 4; count++)
+      state = apply(
+        state,
+        offer(
+          state,
+          "corp",
+          "advance_card",
+          (action) => action.source === agenda,
+        ),
+      );
+    state = apply(
+      state,
+      offer(
+        state,
+        "corp",
+        "score_agenda",
+        (action) => action.source === agenda,
+      ),
+    );
+    if (state.cardInstances[agenda]!.counters?.bit !== 5)
+      throw Error(
+        "Native Startup Reserve score did not load five hosted credits",
+      );
+    reserveSources.push(agenda);
+  }
   if (options.investmentFirm) {
     const firm = moveCorpCardToHq(state, 541);
     state = apply(
@@ -179,10 +227,11 @@ export function encounter(
       offer(state, "corp", "rez_card", (action) => action.source === tracePool),
     );
   }
+  let innerSource: string | undefined;
   if (options.innerIce) {
-    const inner = putCorpIceOnServer(state, "rd", options.innerIce);
-    state.cardInstances[inner]!.rezzed = options.innerRezzed !== false;
-    state.cardInstances[inner]!.faceup = options.innerRezzed !== false;
+    innerSource = putCorpIceOnServer(state, "rd", options.innerIce);
+    state.cardInstances[innerSource]!.rezzed = options.innerRezzed !== false;
+    state.cardInstances[innerSource]!.faceup = options.innerRezzed !== false;
   }
   const source = putCorpIceCopyOnServer(state, "rd", id);
   for (let count = 0; count < (options.scoredMaintenanceRewards ?? 0); count++)
@@ -223,7 +272,7 @@ export function encounter(
     offer(state, "corp", "rez_ice", (action) => action.source === source),
   );
   state = enterEncounterFromMovementWindow(state);
-  return { state, source, installed, tracePool };
+  return { state, source, installed, tracePool, innerSource, reserveSources };
 }
 export function openModes(state: GameState): GameState {
   return apply(

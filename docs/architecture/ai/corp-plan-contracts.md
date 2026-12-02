@@ -1727,60 +1727,92 @@ sonst reserviert das Modell nur die wiederholbare Grundgebühr. Zusätzliche
 Überlastungs- oder Tracewirkung wird nicht als sicherer dauerhafter Steuerwert
 verkauft. Unmodellierte gemischte Subroutinen bleiben unbekannt.
 
-Die aktuelle Engine-Choice quotiert den Zustand nach den Moduskosten samt
-automatischen Wartungseinnahmen über denselben Credit-Gain-Owner wie die
-Ausführung. Mehrere gewertete Quellen, ihre Grenze je Seitenzug und normale
-Credit-Replacements bleiben dadurch regelgeführt. Eine noch offene
-Ersatzauswahl liefert `fundingUnknownReason` statt eines erfundenen Budgets.
-Die Quote nennt den allgemeinen Creditbestand und getrennt davon das je
-Traceprofil begrenzte Gebot; Reserven und bedingte Tagverwertung lesen den
-Bestand nach den Moduskosten und Einnahmen. Sie quotiert außerdem den
-modifizierten normalen Wartungspreis und das verbleibende öffentliche aktive
-ICE. Eine getrennte Tracequote nennt das Regelprofil und einen gegebenenfalls
-belegten minimalen Erfolgsbetrag aus normalen Credits. Verdeckte installierte
-Runner-Unterstützung liefert weder Zahlen zu ihrer Abwehr noch einen daraus
-abgeleiteten Gebotsrahmen. Zusätzliche unmodellierte Traceantworten bleiben
-ausdrücklich unbekannt. Die Quote erfindet keine zukünftige Action.
+Die Engine-Choice quotiert Moduskosten und automatische Wartungseinnahmen
+über dieselben Zahlungs- und Credit-Gain-Owner wie die Ausführung. Mehrere
+gewertete Quellen, ihre Grenze je Seitenzug und Credit-Replacements bleiben
+regelgeführt; offene Ersatzauswahlen liefern ausdrücklich unbekannte Fakten.
+Einnahmen verändern sowohl Finanzierbarkeit als auch den verbleibenden
+Ressourcenwert. Sie werden im gemeinsamen Ledger der vollständigen Alternativen
+gezählt: Erhält auch die Grundmoduslinie später dieselbe zulässige Einnahme,
+ist sie kein zusätzlicher Vorteil allein der frühen Überlastung.
 
-`subroutine-mode-assessment.ts` vergleicht unmittelbaren Zugriffsschutz,
-verbleibende Runnercredits, belegten bedingten Tagzweck und den Verlust der
-aktiven Quelle. Wartungscredits plus Wartungsaktion bilden einen begrenzten
-Vergleich des Wiederherstellungsaufwands, keine sofortige Zahlung oder
-verpflichtende Reparatur. Unsicherer Traceerfolg wird nicht zu garantiertem
-Schutz; bei gleichem Nutzen bleibt die Quelle aktiv. Vor einem bezahlten Trace
-bleiben Score- und konkurrierende Schutzreserven gebunden.
+Nur die Corp-Spielersicht ergänzt `outcomeQuote.corpFollowupQuote`. Diese
+actorprivate Engine-Quote bindet aktuelle Choice, Version, Run, Quelle, Fort
+und ICE-Reihenfolge an bedingte feste Anschluss-Rezzes und exklusive folgende
+Paystop-Modi. Das öffentliche Roh-Choice enthält diese eigenen verdeckten
+Kartendaten nicht. Allgemeines Geld, konkrete endliche Quellen, Zahlungen und
+Restbestände bleiben auf jeder Route getrennt. Anlaufreserve 656 bezahlt
+obligatorisch in Wertungsreihenfolge; Reservestation 657 behält ihre echte
+freiwillige Aufteilung und Leerungsfolge. Dieselben Marker dürfen weder für
+zwei Rezzes noch gleichzeitig für einen konkurrierenden Schutzbedarf verwendet
+werden. Ein bereits bezahlter Anschluss wird nicht nochmals als Geldreserve
+abgezogen. Die Quote erzeugt keine zukünftige LegalAction und verspricht
+weder Fortsetzung des Runs noch ungebrochene folgende Subroutinen.
 
-Diese aktuelle Policy hat konkrete strategische Grenzen: Ohne
-`guaranteedSuccessBid` wird der Trace-Modus sofort verworfen, auch wenn eine
-öffentliche Abwehr Ressourcen verbrauchen könnte. Ein einzelner nicht
-vermeidbarer Tag erhält ohne passende gehaltene feste Tag-Schadensoperation
-keinen zusätzlichen Druckwert; allgemeiner Tagabbau und Ressourcenentfernung
-sind hier keine eigenen bedingten Zwecke. Automatische Moduseinnahmen erhöhen
-das Budget, erhalten aber keinen eigenständigen Nutzen im Modusvergleich.
-Der Zugriffspfad enthält nur das bereits aktive öffentliche Folge-ICE;
-finanzierbare spätere Anschluss-Rezzes werden damit nicht bewertet. Eine
-Wartungsaktion zählt im begrenzten Aufwandsvergleich wie ein Credit. Diese
-Vereinfachungen können einen Trace auch bei garantierter kostenloser
-Ausführung ausschließen. Sie belegen weder eine optimale Moduswahl noch,
-dass die bestehende regelgeführte Quote oder Tracebindung fehlt. Erweiterungen
-gehören weiterhin zum vorhandenen Defense-Owner, benötigen Engine-Fakten für
-beide vollständigen Alternativen und dürfen bedingten Druck nicht als sicheren
-Zugriffsstopp ausgeben.
+Die öffentliche Trace-Antwortquote prüft Nullgebot und einen gegebenenfalls
+Engine-gequoteten minimalen Garantiebid unter dem tatsächlichen Regelprofil.
+Sie erhält Erfolgsannahme, minimale bezahlte Linkabwehr, zulässige allgemeine
+und zweckgebundene Zahlungsaufteilungen, Phantomsender-Verbrauch und modellierte
+Tagprävention als getrennte physische Antworten. Ein verhinderter Tag löscht
+keinen unabhängigen begrenzten Kreditverlust. Finite Quellverluste sind kein
+ausgegebener Cashbetrag. Verdeckte Unterstützung, unmodellierte Reaktionen
+oder nicht geschlossene Ersatzeffekte liefern eine strukturierte unbekannte
+Antwortmenge statt erfundener Zahlen.
+
+`subroutine-mode-assessment.ts` bewertet für jede dieser Antworten die beste
+zulässige Corp-Fortsetzung und anschließend die ungünstigste Antwort je Bid.
+Zugriffsschutz bleibt vorrangig; bei gleichem Schutz folgen verbleibende
+Ressourcen, tatsächlicher Runner-Aufwand, bedingter Zweck und Quellenverlust.
+Eine bezahlte Abwehr oder verbrauchte öffentliche Quelle kann damit einen
+Trace ohne Erfolgsgarantie sinnvoll machen. Das wird nicht als garantierter
+Tag oder Zugriffsstopp ausgegeben. Ein künftiger Überlastungsnutzen wird nur
+angesetzt, wenn die betreffende ungebrochene Routine gegen die aktuell
+öffentlichen Brechmöglichkeiten ausreichend belegt ist. Vor der Wahl bleiben
+Score-, laufende Verpflichtungs- und konkurrierende Schutzreserven gebunden.
+
+Ein erster Tag kann auch ohne Schadensoperation einen neuen allgemeinen
+Ressourcen-Trash-Zweck eröffnen. Die Bewertung verwendet die echten
+Engine-Kosten für Tagabbau und Ressourcen-Trash sowie den nach der Route
+finanzierbaren Zweck. Bereits bestehende Tagberechtigung wird nicht erneut
+angerechnet; gehaltene feste Schadensoperationen müssen ihren tatsächlichen
+Tag- und Geldschwellenübergang erreichen. Bekannter öffentlicher Materialwert
+kommt aus der kanonischen mechanischen Definition, nicht aus einem bei
+installierten Karten fehlenden Handkarten-Kostenfeld. Das bleibt begrenzter
+bedingter Druck: Weder Tagabbau, Trash noch Schaden wird als schon bezahlt
+oder als sichere folgende Aktion verbucht.
+
+Der Quellenvergleich berücksichtigt neu überlastete Quellen beider Linien,
+ihren tatsächlich gequoteten normalen Wartungspreis, die beste aktuell
+belegte Corp-Aktionseinnahme als Aktionsopportunität und weitere mögliche
+Runfenster desselben Runnerzugs. Er erhält dadurch auch eine nützliche
+wiederholbare normale Steuer. Wiederherstellung ist Vergleichsaufwand,
+keine bereits erfolgte oder verpflichtend geplante Reparatur. Bei gleichem
+Nutzen bleibt die operative Quelle erhalten. Unbekannte oder außerhalb der
+geschlossenen Quote liegende Anschlusskosten und Wirkungen bleiben sichtbar
+unbekannt; daraus entsteht kein sicherer Schutz und kein Ersatzbudget.
 
 Ein für die gewählte Überlastung kalkuliertes Gebot bleibt im Defense-Executor.
 `subroutine-mode-trace-binding.ts` überträgt es an die tatsächlich entstehende
 Trace-Choice mit unverändertem Root, Executor, Run, Quelle, Subroutine,
-Regelprofil und aktuellen Options-/Versionsbindungen. Der Resolver bewertet
-kein Ersatzgebot. Diese Bindung gehört nur zur anfänglichen Gebotswahl
+Regelprofil und aktuellen Options-/Versionsbindungen. Auch ein Nullgebot ohne
+Erfolgsgarantie muss Mitglied der exakt gebundenen vollständigen Engine-
+Antwortquote sein; eine Trace-Moduswahl ohne kalkulierten Bid scheitert
+geschlossen. Der Resolver bewertet kein Ersatzgebot. Diese Bindung gehört
+nur zur anfänglichen Gebotswahl
 `trace:<id>`; die nachfolgende Wahl spezieller Zahlungsquellen behält ihren
 vorhandenen Zahlungsowner und verändert den gebundenen Gebotsbetrag nicht.
 Das Regelprofil stammt auch bei fehlendem optionalem Zustandsfeld aus dem
-zentralen Engine-Regelvertrag. Native Tests unter `tests/maintenance-window/modal-ice/`
-prüfen die echte Installation aus HQ und den KI-Rez, geschichteten Schutz
-ohne Crash Space, alle drei Traceprofile, Überlastungsbonus, Zahlungen,
-verdeckte Unterstützung, Drift und Replay. Eine optimale gemischte
-Gebotsstrategie oder vollständige Simulation zukünftiger Gegnerzüge ist damit
-nicht behauptet.
+zentralen Engine-Regelvertrag. Native Kontrollen unter
+`tests/maintenance-window/modal-ice/` prüfen insbesondere die tatsächliche
+AI-Folge Argus-Überlastung mit Bid 0, Iris-Rez aus der endlichen Reserve und
+Iris-Grundmodus gegen die vollständige Grundmodus-/Iris-Überlastungslinie.
+Einzel- und Gesamtreplay binden Kosten, Quellenzustände und einmalige
+Poolzahlungen. Weitere Kontrollen erhalten bezahlte öffentliche Antworten,
+den Unterschied zwischen letztem Klick und weiteren Steuerfenstern sowie
+Nightjars tatsächlich legalen stärkefreien Bruch ohne erfundenen Pumpbedarf.
+Diese geschlossenen bedingten Routen sind keine vollständige Suche des
+Gegnerbaums, keine optimale gemischte Gebotsstrategie und keine Vorhersage
+des restlichen Spiels.
 
 Die normale Wartung überlasteten ICE gehört ebenfalls zu Defense.
 `ice-maintenance-repair.ts` bindet die tatsächlich angebotene `repair_card`
