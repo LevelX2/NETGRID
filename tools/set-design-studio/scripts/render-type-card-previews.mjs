@@ -263,6 +263,7 @@ for (const revision of revisions) {
         .split(/\n\s*\n/)
         .map((paragraph) => paragraph.replace(/\n/g, " ")),
       rulesText: text.rulesText,
+      ...(text.flavorText !== undefined ? { flavorText: text.flavorText } : {}),
       ruleGroups: text.rulesText
         .split(/\n\s*\n/)
         .map((p) => ruleTextGroups(p, { cardTitle: text.title })),

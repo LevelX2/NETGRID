@@ -90,6 +90,62 @@ export function chronicleEventDetail(
     t(`details.${key}`, values);
   const roll = payloadRandomRoll(p);
 
+  if (b("subroutineModeChoiceOpened") === true) {
+    if (!sourceId || n("subroutineIndex") === undefined)
+      throw new Error("chronicle_subroutine_mode_binding_missing");
+    return say(
+      "subroutineModeChoiceOpened",
+      { number: n("subroutineIndex")! + 1 },
+      undefined,
+      "run",
+    );
+  }
+  if (s("subroutineModeSelected") !== undefined) {
+    if (!sourceId || n("subroutineIndex") === undefined)
+      throw new Error("chronicle_subroutine_mode_binding_missing");
+    let outcome: string;
+    const requiredPayment = n("subroutinePaymentRequired");
+    const effect = (p.resolvedEffects ?? []).find(
+      (effect) =>
+        effect.kind === "resolve_subroutine" &&
+        effect.visibility === "public" &&
+        effect.sourceDefinitionId === sourceId &&
+        effect.subroutineIndex === n("subroutineIndex"),
+    );
+    if (
+      b("traceStarted") === true &&
+      n("effectiveTraceLimit", "traceLimit") !== undefined
+    )
+      outcome = detail("modeTraceStarted", {
+        strength: n("effectiveTraceLimit", "traceLimit")!,
+      });
+    else if (requiredPayment !== undefined)
+      outcome = detail("modePaymentRequired", { amount: requiredPayment });
+    else if (
+      effect?.subroutineType === "runner_lose_credits" &&
+      typeof effect.amount === "number"
+    )
+      outcome = detail("modeCreditsLost", { amount: effect.amount });
+    else throw new Error("chronicle_subroutine_mode_result_missing");
+    return say(
+      b("enteredMaintenance") === true
+        ? "subroutineOverloadChosen"
+        : "subroutineNormalChosen",
+      { outcome },
+      undefined,
+      "run",
+    );
+  }
+  if (n("payOrEndRunSubroutinePayment") !== undefined) {
+    if (!sourceId || b("endedRun") === undefined)
+      throw new Error("chronicle_subroutine_payment_result_missing");
+    return say(
+      b("endedRun") === true ? "modePaymentDeclined" : "modePaymentPaid",
+      { amount: n("payOrEndRunSubroutinePayment")! },
+      undefined,
+      "run",
+    );
+  }
   if (n("repairedCardCount") !== undefined)
     return say("activatedRepair", { count: n("repairedCardCount")! });
   const strengthChange = n("iceStrengthBonusApplied");

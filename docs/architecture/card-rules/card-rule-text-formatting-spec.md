@@ -271,6 +271,18 @@ Beispiel für ICE:
 -> Beende den Run.
 ```
 
+### Stimmungstexte auf eigenen Karten
+
+`CardSpec.text.flavorText` und seine Sprachfassungen führen den Stimmungstext
+getrennt von `rulesText`. Die normale Kartenbildprojektion übernimmt ihn
+vollständig. Der gemeinsame Satz setzt ihn unter die Regeln in kleinerer,
+kursiver Serifenschrift und berücksichtigt Stärke-, Punkte- und Trashfelder.
+Bewusste Zeilenwechsel des Stimmungstexts bleiben erhalten.
+Die Regelschrift bleibt unverändert. Gedruckte Regelhinweise behalten ihren
+eigenen Bereich; optionale Einzigartigkeitshinweise nutzen nur den übrigen Platz.
+Passt ein vorhandener Stimmungstext nicht vollständig, scheitert das Rendern
+sichtbar. Er wird weder weggelassen noch als Regel oder Symbol interpretiert.
+
 ### ICE-Subroutines
 
 Jede Subroutine ist ein eigener Block oder eine eigene Zeile.

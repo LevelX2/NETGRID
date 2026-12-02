@@ -1,0 +1,61 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { describe, expect, it } from "vitest";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { DeckSlotSelect } from "./DeckSelectionControls";
+
+const messages = { de, en, fr };
+const noop = () => {};
+
+describe("personal deck slot display", () => {
+  it.each(["de", "en", "fr"] as const)(
+    "shows the exact personal selection or requests a new selection in %s",
+    (locale) => {
+      const render = (available: boolean) =>
+        renderToStaticMarkup(
+          <IntlProvider
+            locale={locale}
+            messages={messages[locale]}
+            timeZone="Europe/Berlin"
+          >
+            <DeckSlotSelect
+              label="Runner"
+              side="runner"
+              source="local"
+              selectedLocalDeckId="personal_fulltest_runner"
+              selectedSnapshotId="standard_runner"
+              snapshots={[
+                {
+                  deckSnapshotId: "standard_runner",
+                  name: "Unselected standard",
+                },
+              ]}
+              localDecks={
+                available
+                  ? [
+                      {
+                        deckId: "personal_fulltest_runner",
+                        name: "Wartungsfenster – Volltest Runner",
+                      },
+                    ]
+                  : []
+              }
+              onSource={noop}
+              onSnapshot={noop}
+              onLocalDeck={noop}
+            />
+          </IntlProvider>,
+        );
+      expect(render(true)).toContain("Wartungsfenster – Volltest Runner");
+      const missing = render(false);
+      expect(missing).toContain(messages[locale].Decks.selection.chooseDeck);
+      const trigger = missing.match(
+        /<button\b[^>]*class="deckSlotTrigger[^>]*>[\s\S]*?<\/button>/,
+      )?.[0];
+      expect(trigger).toContain(messages[locale].Decks.selection.chooseDeck);
+      expect(trigger).not.toContain("Unselected standard");
+    },
+  );
+});

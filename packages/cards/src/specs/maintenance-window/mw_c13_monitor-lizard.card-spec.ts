@@ -12,11 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "While Monitor Lizard is the only piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses 2 credits, or all remaining credits if fewer.\n\n→ End the run.",
+    flavorText: "“The bite didn’t hurt. The bill did.”",
     localizations: {
       de: {
         title: "Waran",
         rulesText:
           "Solange Waran das einzige ICE seines Datenforts ist, hat es +3 Stärke.\n\n→ Der Runner verliert 2 Credits, soweit vorhanden.\n\n→ Beende den Run.",
+        flavorText: "„Der Biss tat nicht weh.\nDie Rechnung schon.“",
       },
     },
   },

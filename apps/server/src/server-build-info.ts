@@ -29,7 +29,7 @@ export function readServerBuildInfo({
       metadata = {
         buildNumber: readGit(["rev-list", "--count", "HEAD"]),
         commit: readGit(["rev-parse", "--short=9", "HEAD"]),
-        sourceDate: readGit(["show", "-s", "--format=%cI", "HEAD"]),
+        sourceDate: readGit(["log", "-1", "--format=%cI", "HEAD"]),
         dirty: readGit(["status", "--porcelain"]).length > 0,
       };
     } catch {

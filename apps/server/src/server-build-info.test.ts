@@ -70,6 +70,56 @@ describe("backend process build identity", () => {
     expect(readGit).not.toHaveBeenCalled();
   });
 
+  it("reads build metadata from a merge with many parents within the Git timeout", () => {
+    const dir = mkdtempSync(join(tmpdir(), "netgrid-build-merge-"));
+    const sourceDate = "2026-12-02T10:00:00+01:00";
+    const git = (args: string[], input?: string) =>
+      execFileSync("git", args, {
+        cwd: dir,
+        encoding: "utf8",
+        stdio: ["pipe", "pipe", "pipe"],
+        timeout: 5000,
+        windowsHide: true,
+        ...(input !== undefined ? { input } : {}),
+        env: {
+          ...process.env,
+          GIT_CONFIG_NOSYSTEM: "1",
+          GIT_CONFIG_GLOBAL: "",
+          GIT_AUTHOR_NAME: "NETGRID Test",
+          GIT_AUTHOR_EMAIL: "netgrid-test@example.invalid",
+          GIT_COMMITTER_NAME: "NETGRID Test",
+          GIT_COMMITTER_EMAIL: "netgrid-test@example.invalid",
+          GIT_AUTHOR_DATE: sourceDate,
+          GIT_COMMITTER_DATE: sourceDate,
+        },
+      }).trim();
+    try {
+      git(["init", "--quiet"]);
+      const tree = git(["mktree"], "");
+      const parents = Array.from({ length: 58 }, (_, index) =>
+        git(["commit-tree", tree, "-m", `parent-${index}`]),
+      );
+      const commit = git([
+        "commit-tree",
+        tree,
+        ...parents.flatMap((parent) => ["-p", parent]),
+        "-m",
+        "merged",
+      ]);
+      git(["update-ref", "HEAD", commit]);
+      expect(readServerBuildInfo({ readGit: git })).toMatchObject({
+        productVersion: NETGRID_PRODUCT_VERSION,
+        source: "git",
+        buildNumber: "59",
+        commit: commit.slice(0, 9),
+        sourceDate,
+        dirty: false,
+      });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }, 20000);
+
   it("runs the release-bundled build identity without a Git executable or checkout", async () => {
     const result = await build({
       entryPoints: [

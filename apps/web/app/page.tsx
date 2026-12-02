@@ -327,15 +327,17 @@ import {
   editableDeckAllowedForMatchCardPool,
   snapshotAllowedForMatchCardPool,
 } from "../features/decks/deck-match-filters";
-import {
-  visibleGuestDecks,
-} from "../features/decks/deck-library-visibility";
+import { visibleGuestDecks } from "../features/decks/deck-library-visibility";
 import {
   RANDOM_STANDARD_DECK_SOURCE,
   randomStandardSnapshotForSlot,
   resolveDeckSlotSelection,
   type DeckSlotSource,
 } from "../features/decks/deck-slot-selection";
+import {
+  buildMatchStartDeckPayload,
+  usesSecondaryDeckSelection,
+} from "../features/match-start/deck-selection-payload";
 import { attachStandardDeckGuides } from "../features/decks/standard-deck-guide-ui";
 import {
   enrichVisibleCard,
@@ -1654,92 +1656,6 @@ export default function Page() {
   }, [reloadStandardDeckCatalog]);
 
   useEffect(() => {
-    const firstRunner =
-      deckSnapshots.find((snapshot) => snapshot.side === "runner")
-        ?.deckSnapshotId ?? "";
-    const firstCorp =
-      deckSnapshots.find((snapshot) => snapshot.side === "corp")
-        ?.deckSnapshotId ?? "";
-    if (
-      !deckSnapshots.some(
-        (snapshot) =>
-          snapshot.side === "runner" &&
-          snapshot.deckSnapshotId === selectedRunnerSnapshotId,
-      )
-    )
-      setSelectedRunnerSnapshotId(firstRunner);
-    if (
-      !deckSnapshots.some(
-        (snapshot) =>
-          snapshot.side === "corp" &&
-          snapshot.deckSnapshotId === selectedCorpSnapshotId,
-      )
-    )
-      setSelectedCorpSnapshotId(firstCorp);
-    if (
-      !deckSnapshots.some(
-        (snapshot) =>
-          snapshot.side === "runner" &&
-          snapshot.deckSnapshotId === selectedParticipantBRunnerSnapshotId,
-      )
-    )
-      setSelectedParticipantBRunnerSnapshotId(firstRunner);
-    if (
-      !deckSnapshots.some(
-        (snapshot) =>
-          snapshot.side === "corp" &&
-          snapshot.deckSnapshotId === selectedParticipantBCorpSnapshotId,
-      )
-    )
-      setSelectedParticipantBCorpSnapshotId(firstCorp);
-  }, [deckSnapshots]);
-
-  useEffect(() => {
-    if (!localDecksLoaded) return;
-    const fallbackRunnerDeckId =
-      localDecks.find((deck) => deck.side === "runner")?.deckId ?? "";
-    const fallbackCorpDeckId =
-      localDecks.find((deck) => deck.side === "corp")?.deckId ?? "";
-    if (
-      !localDecks.some(
-        (deck) =>
-          deck.side === "runner" && deck.deckId === selectedRunnerLocalDeckId,
-      )
-    )
-      setSelectedRunnerLocalDeckId(fallbackRunnerDeckId);
-    if (
-      !localDecks.some(
-        (deck) =>
-          deck.side === "corp" && deck.deckId === selectedCorpLocalDeckId,
-      )
-    )
-      setSelectedCorpLocalDeckId(fallbackCorpDeckId);
-    if (
-      !localDecks.some(
-        (deck) =>
-          deck.side === "runner" &&
-          deck.deckId === selectedParticipantBRunnerLocalDeckId,
-      )
-    )
-      setSelectedParticipantBRunnerLocalDeckId(fallbackRunnerDeckId);
-    if (
-      !localDecks.some(
-        (deck) =>
-          deck.side === "corp" &&
-          deck.deckId === selectedParticipantBCorpLocalDeckId,
-      )
-    )
-      setSelectedParticipantBCorpLocalDeckId(fallbackCorpDeckId);
-  }, [
-    localDecks,
-    localDecksLoaded,
-    selectedRunnerLocalDeckId,
-    selectedCorpLocalDeckId,
-    selectedParticipantBRunnerLocalDeckId,
-    selectedParticipantBCorpLocalDeckId,
-  ]);
-
-  useEffect(() => {
     const storedAudio = readLocalStorage(AUDIO_STORAGE_KEY);
     if (storedAudio) {
       try {
@@ -2183,38 +2099,30 @@ export default function Page() {
   const matchStartLocalDecks = localDecks.filter(
     (deck) =>
       selectionCardPool !== undefined &&
-      editableDeckAllowedForMatchCardPool(deck, selectionCardPool, cardSetsById),
+      editableDeckAllowedForMatchCardPool(
+        deck,
+        selectionCardPool,
+        cardSetsById,
+      ),
   );
-  const defaultCorpSnapshot =
-    corpSnapshots.find(
-      (snapshot) => snapshot.deckSnapshotId === DEFAULT_CORP_SNAPSHOT_ID,
-    ) ??
-    corpSnapshots[0] ??
-    null;
   const selectedRunnerSnapshot =
     runnerSnapshots.find(
       (snapshot) => snapshot.deckSnapshotId === selectedRunnerSnapshotId,
-    ) ??
-    runnerSnapshots[0] ??
-    null;
+    ) ?? null;
   const selectedCorpSnapshot =
     corpSnapshots.find(
       (snapshot) => snapshot.deckSnapshotId === selectedCorpSnapshotId,
-    ) ?? defaultCorpSnapshot;
+    ) ?? null;
   const selectedParticipantBRunnerSnapshot =
     runnerSnapshots.find(
       (snapshot) =>
         snapshot.deckSnapshotId === selectedParticipantBRunnerSnapshotId,
-    ) ??
-    runnerSnapshots[0] ??
-    null;
+    ) ?? null;
   const selectedParticipantBCorpSnapshot =
     corpSnapshots.find(
       (snapshot) =>
         snapshot.deckSnapshotId === selectedParticipantBCorpSnapshotId,
-    ) ??
-    corpSnapshots[0] ??
-    null;
+    ) ?? null;
   const runnerLocalDeck =
     matchStartLocalDecks.find(
       (deck) =>
@@ -2329,15 +2237,14 @@ export default function Page() {
           deck.side === side &&
           editableDeckAllowedForMatchCardPool(deck, cardPool, cardSetsById),
       );
-      if (!accountDeck) return fallback();
       if (side === "runner") {
         setRunnerDeckSource("local");
-        setSelectedRunnerLocalDeckId(accountDeck.deckId);
+        setSelectedRunnerLocalDeckId(selection.cloudDeckId);
       } else {
         setCorpDeckSource("local");
-        setSelectedCorpLocalDeckId(accountDeck.deckId);
+        setSelectedCorpLocalDeckId(selection.cloudDeckId);
       }
-      return true;
+      return accountDeck !== undefined;
     }
     const standard = deckSnapshots.find(
       (snapshot) =>
@@ -2346,15 +2253,14 @@ export default function Page() {
         snapshot.validation.ok &&
         snapshotAllowedForMatchCardPool(snapshot, cardPool, cardSetsById),
     );
-    if (!standard) return fallback();
     if (side === "runner") {
       setRunnerDeckSource("snapshot");
-      setSelectedRunnerSnapshotId(standard.deckSnapshotId);
+      setSelectedRunnerSnapshotId(standard?.deckSnapshotId ?? "");
     } else {
       setCorpDeckSource("snapshot");
-      setSelectedCorpSnapshotId(standard.deckSnapshotId);
+      setSelectedCorpSnapshotId(standard?.deckSnapshotId ?? "");
     }
-    return true;
+    return standard !== undefined;
   }
 
   function applyAccountMatchStartPreferences(
@@ -2417,6 +2323,14 @@ export default function Page() {
           const invalidSlots = new Set(response.invalidDeckSlots);
           if (!applied.runnerDeckUsable) invalidSlots.add("runner");
           if (!applied.corpDeckUsable) invalidSlots.add("corp");
+          if (invalidSlots.has("runner")) {
+            setRunnerDeckSource("snapshot");
+            setSelectedRunnerSnapshotId("");
+          }
+          if (invalidSlots.has("corp")) {
+            setCorpDeckSource("snapshot");
+            setSelectedCorpSnapshotId("");
+          }
           if (invalidSlots.size > 0)
             setNotice(noticeT("savedDeckSelectionInvalid"));
         }
@@ -2674,13 +2588,18 @@ export default function Page() {
   const aiSlotDisabled = hasAiOpponent && aiDeckPolicy !== "selected";
   const aiDeckPolicyUsesPrimaryDeckSlots =
     aiDeckPolicy === "selected" || aiDeckPolicy === "same_as_participant_a";
+  const useSecondaryDeckSlots = usesSecondaryDeckSelection({
+    playMode,
+    matchFormat: effectiveStartMatchFormat,
+    aiDeckPolicy,
+    testSetupMode,
+  });
   const standardDeckCatalogBlocksStart = standardDeckCatalogBlocksSources(
     standardDeckCatalogState,
     [
       runnerDeckSource,
       corpDeckSource,
-      ...((isHumanVsHuman && testSetupMode) ||
-      ((isHumanVsAi || isAiVsAiStartSeries) && aiDeckPolicy === "selected")
+      ...(useSecondaryDeckSlots
         ? [participantBRunnerDeckSource, participantBCorpDeckSource]
         : []),
     ],
@@ -2739,7 +2658,7 @@ export default function Page() {
             label: gameT("deckLabel.yourCorp"),
             metadata: participantACorpMetadata,
           },
-          ...(aiSlotDisabled || (isHumanVsHuman && !testSetupMode)
+          ...(!useSecondaryDeckSlots
             ? []
             : [
                 {
@@ -3618,40 +3537,6 @@ export default function Page() {
   ]);
 
   useEffect(() => {
-    if (runnerSnapshots.length === 0) return;
-    const firstRunnerSnapshotId = runnerSnapshots[0]?.deckSnapshotId ?? "";
-    const runnerSnapshotIds = new Set(
-      runnerSnapshots.map((snapshot) => snapshot.deckSnapshotId),
-    );
-    if (mode !== "join" && !runnerSnapshotIds.has(selectedRunnerSnapshotId))
-      setSelectedRunnerSnapshotId(firstRunnerSnapshotId);
-    if (!runnerSnapshotIds.has(selectedParticipantBRunnerSnapshotId))
-      setSelectedParticipantBRunnerSnapshotId(firstRunnerSnapshotId);
-  }, [
-    mode,
-    runnerSnapshots,
-    selectedRunnerSnapshotId,
-    selectedParticipantBRunnerSnapshotId,
-  ]);
-
-  useEffect(() => {
-    if (corpSnapshots.length === 0) return;
-    const firstCorpSnapshotId = corpSnapshots[0]?.deckSnapshotId ?? "";
-    const corpSnapshotIds = new Set(
-      corpSnapshots.map((snapshot) => snapshot.deckSnapshotId),
-    );
-    if (mode !== "join" && !corpSnapshotIds.has(selectedCorpSnapshotId))
-      setSelectedCorpSnapshotId(firstCorpSnapshotId);
-    if (!corpSnapshotIds.has(selectedParticipantBCorpSnapshotId))
-      setSelectedParticipantBCorpSnapshotId(firstCorpSnapshotId);
-  }, [
-    mode,
-    corpSnapshots,
-    selectedCorpSnapshotId,
-    selectedParticipantBCorpSnapshotId,
-  ]);
-
-  useEffect(() => {
     if (!selectedActionContext) return;
     if (
       !activeView ||
@@ -4342,8 +4227,10 @@ export default function Page() {
         accountMatchStartPreferencesBaselineRef.current = JSON.stringify(
           saved.preferences ?? currentAccountMatchStartPreferences,
         );
-        if (saved.invalidDeckSlots.length > 0)
+        if (saved.invalidDeckSlots.length > 0) {
           setNotice(noticeT("savedDeckSelectionInvalid"));
+          return;
+        }
       } catch {
         setNotice(noticeT("preferencesSaveBeforeStartFailed"));
       }
@@ -4504,8 +4391,12 @@ export default function Page() {
   };
 
   async function matchDeckPayload(matchSeed: string) {
-    return {
-      participantADecks: await deckPairPayload(
+    return buildMatchStartDeckPayload({
+      playMode,
+      matchFormat: effectiveStartMatchFormat,
+      aiDeckPolicy,
+      testSetupMode,
+      primaryDecks: await deckPairPayload(
         runnerDeckSource,
         selectedRunnerSnapshotId,
         selectedRunnerLocalDeckId,
@@ -4515,10 +4406,9 @@ export default function Page() {
         matchSeed,
         "participant_a",
       ),
-      ...((isHumanVsHuman && testSetupMode) ||
-      ((isHumanVsAi || isAiVsAiStartSeries) && aiDeckPolicy === "selected")
+      ...(useSecondaryDeckSlots
         ? {
-            participantBDecks: await deckPairPayload(
+            secondaryDecks: await deckPairPayload(
               participantBRunnerDeckSource,
               selectedParticipantBRunnerSnapshotId,
               selectedParticipantBRunnerLocalDeckId,
@@ -4530,8 +4420,7 @@ export default function Page() {
             ),
           }
         : {}),
-      ...(hasAiOpponent ? { aiDeckPolicy } : {}),
-    };
+    });
   }
 
   async function deckPairPayload(
@@ -6237,29 +6126,13 @@ export default function Page() {
         decks.map((deck) => [deck.deckId, deckFingerprint(deck)]),
       ),
     );
-    setSelectedRunnerLocalDeckId((current) =>
-      hasRunnerDeck &&
-      decks.some((deck) => deck.side === "runner" && deck.deckId === current)
-        ? current
-        : firstRunnerDeckId,
+    setSelectedRunnerLocalDeckId((current) => current || firstRunnerDeckId);
+    setSelectedCorpLocalDeckId((current) => current || firstCorpDeckId);
+    setSelectedParticipantBRunnerLocalDeckId(
+      (current) => current || firstRunnerDeckId,
     );
-    setSelectedCorpLocalDeckId((current) =>
-      hasCorpDeck &&
-      decks.some((deck) => deck.side === "corp" && deck.deckId === current)
-        ? current
-        : firstCorpDeckId,
-    );
-    setSelectedParticipantBRunnerLocalDeckId((current) =>
-      hasRunnerDeck &&
-      decks.some((deck) => deck.side === "runner" && deck.deckId === current)
-        ? current
-        : firstRunnerDeckId,
-    );
-    setSelectedParticipantBCorpLocalDeckId((current) =>
-      hasCorpDeck &&
-      decks.some((deck) => deck.side === "corp" && deck.deckId === current)
-        ? current
-        : firstCorpDeckId,
+    setSelectedParticipantBCorpLocalDeckId(
+      (current) => current || firstCorpDeckId,
     );
     if (!hasStoredMatchStartSettingsRef.current) {
       if (hasRunnerDeck) setRunnerDeckSource("local");
