@@ -67,15 +67,18 @@ const cards = blocks.map(([,id,title,section])=>{
   if(!note||note.title!==title)throw new Error(`Name notes do not match ${id}: ${title}`);
   for(const key of ["literal","effect","world","motif"])if(typeof note[key]!=="string"||!note[key])throw new Error(`Missing ${key} note for ${id}`);
   let typeLabel=label[family];
+  let iceKind;
   if(family==="ice"){
     const subtype=meta.match(/^ICE:\s*([^.]+)\./)?.[1];
     if(!subtype)throw new Error(`Missing ICE subtype for ${id}`);
-    typeLabel += ` - ${subtype}`;
+    iceKind = {Wall:"wall", "Code Gate":"code_gate", Sentry:"sentry"}[subtype];
+    if(!iceKind)throw new Error(`Unknown ICE subtype for ${id}: ${subtype}`);
+    typeLabel = `Ice-${subtype}`;
   }
   if(["program","icebreaker"].includes(family))typeLabel += ` - ${mu} MU`;
   if(memoryBonus!==null)typeLabel += ` - +${memoryBonus} MU`;
   if(unique)typeLabel += " - Unique";
-  return {id,title,family,side:id.startsWith("K")?"corp":"runner",cost,costLabel:family==="agenda"?"ADV":["ice","node","upgrade"].includes(family)?"REZ":"COST",advancement:advance,strength,points,trash,mu,memoryBonus,unique,typeLabel,paragraphs,draft:version,note};
+  return {id,title,family,...(family==="ice"?{iceKind}:{}),side:id.startsWith("K")?"corp":"runner",cost,costLabel:family==="agenda"?"ADV":["ice","node","upgrade"].includes(family)?"REZ":"COST",advancement:advance,strength,points,trash,mu,memoryBonus,unique,typeLabel,paragraphs,draft:version,note};
 });
 if(new Set(cards.map(c=>c.id)).size!==cards.length)throw new Error("Duplicate design ids.");
 if(new Set(cards.map(c=>c.title.toLowerCase())).size!==cards.length)throw new Error("Duplicate design titles.");
@@ -105,7 +108,7 @@ try {
   const page=await browser.newPage({viewport:{width:WIDTH,height:HEIGHT},deviceScaleFactor:1});
   await page.route("**/*",route=>route.abort());
   await page.setContent('<html><head><meta charset="utf-8"></head><body></body></html>');
-  const input=[...cards,...templates].map(c=>({...c,geometry:geometry(c.family)}));
+  const input=[...cards,...templates].map(c=>({...c,geometry:geometry(c.family,c.iceKind)}));
   const layouts=await page.evaluate(input=>{
     const ctx=document.createElement("canvas").getContext("2d");
     const fits=(text,size,family,width,bold=false)=>{ctx.font=`${bold?'bold ':''}${size}px ${family}`;return ctx.measureText(text).width<=width;};

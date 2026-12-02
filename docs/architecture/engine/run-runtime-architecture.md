@@ -59,6 +59,17 @@ ihnen aber nicht zurückimportiert.
 
 ## Nicht offensichtliche Verträge
 
+- Ein aktueller ICE-Stärkeschub mit deklarierter `encounterEndCounter`-Folge
+  bindet die spätere Markerwirkung an genau diese Begegnung und ICE-Instanz.
+  Der gemeinsame Encounterabschluss entfernt den Bonus und vergibt die Marker
+  atomar, auch bei Umleitung oder vorzeitigem Runende. Normale Passage und
+  anschließendes Runende vergeben sie zusammen nur einmal. Quellenverlust und
+  Derezzen des weiterhin installierten Ziel-ICE entfernen die Bindung nicht;
+  Verlassen der Installation verwirft sie. Die Markerauflösung liegt in
+  `ability-engine/installed-ice-counters.ts` und wird durch den gemeinsamen
+  Stärkebonusabschluss ausgelöst. Private Defense-Quotes verwenden denselben
+  Effektvertrag.
+
 - Das reguläre Bewegungsfenster nach einem ICE, der anschließende Breach und
   der Runcredit-Pool aus Bad Publicity gehören zum aktuellen Regelstand.
   Die Engine verwendet diese Regeln direkt. Runstartkosten aus globalen

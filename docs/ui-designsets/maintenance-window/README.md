@@ -9,8 +9,12 @@ den spielbaren Stand führt der
 ## Zweck
 
 Titel und Kosten stehen oben, Typ, Regeltext und Zusatzwerte in ihren eigenen
-Bereichen. ICE verwenden einen geteilten Hochkantaufbau; andere Typen zeigen
-die Illustration oberhalb des Regeltexts. Die getrennten SVG-Gruppen und die
+Bereichen. Walls und Code Gates verwenden einen geteilten Hochkantaufbau;
+Sentrys und andere Typen zeigen die Illustration oberhalb des Regeltexts.
+Alle Kartentypen verwenden im Regeltext schwarze Credit-Münzen mit weißen,
+zentrierten Beträgen für Zahlungen, Gewinne und andere Creditbeträge.
+Alle ICE verwenden dasselbe um 90° gedrehte Stärkefeld links unten.
+Die getrennten SVG-Gruppen und die
 lesbare Mindestschrift bleiben auch bei längeren Texten erhalten.
 
 Rahmen und Illustrationen sind eigene Gestaltungen. Die gemalte Bildsprache
@@ -54,6 +58,26 @@ folgen der Bildkante; das Trashfeld bleibt unten rechts ausgespart. Die
 gebundene Kurzfassung passt damit vollständig mit 28 Pixeln (DE) und 29 Pixeln
 (EN). Im geprüften mittigen Zuschnitt bleiben Steueranlage, Energieverbindung
 und beanspruchter ICE-Verteidiger sichtbar.
+
+## Node-Rahmen: Platinenmodul
+
+Seit der Auswahl vom 02.12.2026 verwenden Nodes den eigenen
+Platinenmodul-Rahmen aus `scripts/lib/node-card-frame.mjs`. Dunkelgrüne
+Platine, asymmetrische Busleisten, Leiterbahnen und kantige Anschlüsse
+geben dem Typ eine eigene Materialwirkung. Kräftiges Grün, schräge schwarze
+Titelfläche, Rezkosten oben rechts und Trash unten rechts erhalten die
+Verbindung zu den Original-Nodes. Deren private Fassungen von BBS Whispering
+Campaign und City Surveillance dienten ausschließlich als Formreferenz.
+
+Typzeile und Regeln beginnen bei x=94 beziehungsweise x=96; die Regelbreite
+beträgt 580 Pixel. Das helle Textfenster bleibt frei von Leiterbahnen.
+Querträger, oberer Panelrand und seitliche Anschlüsse folgen der gemessenen
+Bild-/Textgrenze auch bei erweitertem Regelraum. Die bestehenden Symbole und
+die Mindestschriftgröße von 28 Pixeln bleiben erhalten.
+
+Alle sechs aktuellen Wartungsfenster-Nodes sind als vollständige deutsche
+und englische Kartenbilder neu gesetzt und visuell geprüft. Die gemeinsame
+Renderquelle bindet das neue Rahmenmodul in ihren Quellenhash ein.
 
 ## Ausgabe
 

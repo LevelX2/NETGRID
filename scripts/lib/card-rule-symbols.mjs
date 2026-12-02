@@ -185,8 +185,8 @@ export function ruleTextGroups(
         symbol: "subroutine",
       })),
   );
-  // Original faces emphasize subtype references and the Trace keyword that
-  // introduces a numeric trace. Ordinary prose and card self-names stay plain.
+  // Emphasize declared mechanic counters, subtype references and numeric Trace.
+  // Ordinary prose, generic counters, amounts and card self-names stay plain.
   const ownNames =
     cardTitle === undefined
       ? []
@@ -196,16 +196,18 @@ export function ruleTextGroups(
           ),
         ];
   const emphasis =
-    /\b(?:code[ -]gates?|walls?|sentr(?:y|ies)|stealth|noisy|icebreakers?|virus(?:es)?|viren|killers?|worms?|fracters?|decoders?|detection|connections?)\b|\bTrace(?=\s+\d)|(?<![\p{L}\p{N}_])(?:Überlastung|Wartung|Overload|Maintenance|Surcharge)(?=\s*:)/giu;
+    /\b(?:code[ -]gates?|walls?|sentr(?:y|ies)|stealth|noisy|icebreakers?|virus(?:es)?|viren|killers?|worms?|fracters?|decoders?|detection|connections?)\b|\bTrace(?=\s+\d)|(?<![\p{L}\p{N}_])(?:Überlastung|Wartung|Reparatur|Overload|Maintenance|Repair|Surcharge|Réparation)(?=\s*:)/giu;
+  const mechanicCounters =
+    /(?<![\p{L}\p{N}_])(?:(?:Belastungs|Überlastungs)marker(?:n|s)?|(?:strain|overload)\s+counters?|marqueurs?\s+de\s+tension|pions?\s+Surcharge)(?![\p{L}\p{N}_])/giu;
   const overlaps = (a, b) =>
     a.index < b.index + b.raw.length && a.index + a.raw.length > b.index;
   const costKeyword =
-    /^(?:Überlastung|Wartung|Overload|Maintenance|Surcharge)$/iu;
+    /^(?:Überlastung|Wartung|Reparatur|Overload|Maintenance|Repair|Surcharge|Réparation)$/iu;
   const referencedTypes = cardTypeReferences
     ? [...text.matchAll(/\b(?:ice|icebreakern|agendas?|agenden|nodes?|upgrades?|daemons?|region(?:s|en)?)\b/giu)]
     : [];
   matches.push(
-    ...[...text.matchAll(emphasis), ...referencedTypes]
+    ...[...text.matchAll(mechanicCounters), ...text.matchAll(emphasis), ...referencedTypes]
       .map((match) => ({ index: match.index, raw: match[0], bold: true }))
       .filter(
         (match) =>
