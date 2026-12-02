@@ -17,6 +17,21 @@ Reservestation 657. Lattice 629 und
 Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
 
+### Aktentresor: bis zu zwei HQ-Karten
+
+Aktentresor / Records Vault (674) erlaubt nach einem erfolgreichen HQ-Run
+vor dessen erstem Zugriff 0, 1 oder 2 HQ-Karten. Auch eine tatsächliche
+Nullnutzung bezahlt die eigene Überlastung und kann deren gewöhnliche
+Belohnungen auslösen. Sie bewegt und zieht keine Karten, auch bei leerem HQ
+und leerem R&D. Passen ist davon getrennt und bezahlt keine Kosten.
+
+Die Engine bietet die Nullnutzung als eigene quellgebundene Choice-Option an;
+eine leere Auswahl bleibt Passen. Karten und Nulloption dürfen nicht gemeinsam
+gewählt werden. Die geordnete Auswahl von einer oder zwei Karten legt diese
+verdeckt unter R&D und zieht anschließend die gleiche Anzahl. Replay,
+Seitenfilterung, echte Nullkostenbezahlung und Fortsetzung zum ersten Zugriff
+werden in `records-vault-zero.test.ts` geprüft.
+
 ### Argus: Überlastung und Wartung
 
 Die gemeinsame Regel und Keywordschreibweise für beide Seiten führt

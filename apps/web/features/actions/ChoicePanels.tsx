@@ -80,7 +80,9 @@ export function FieldCardChoicePanel({
             <Check size={15} />
             {hqBottom && selected.length > 0
               ? actionPresentationText(locale, "choiceHqBottomSubmit")
-              : info.submitLabel}
+              : hqBottom && choice.minSelections === 0
+                ? actionPresentationText(locale, "choicePass")
+                : info.submitLabel}
           </button>
           <button
             className="button wide"
@@ -103,7 +105,11 @@ export function FieldCardChoicePanel({
               data-testid="field-card-choice-auxiliary-option"
               key={option.id}
             >
-              <X size={15} />
+              {option.metadata?.optionKind === "overload_without_targets" ? (
+                <Check size={15} />
+              ) : (
+                <X size={15} />
+              )}
               {choiceOptionPresentationLabel(
                 choice,
                 option,

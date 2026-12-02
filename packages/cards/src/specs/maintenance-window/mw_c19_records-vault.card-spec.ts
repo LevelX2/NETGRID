@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "1 action: Draw 2 cards, then discard 1 card from HQ.\n\nOverload: After a successful HQ run, before the first access: Put 1 or 2 HQ cards facedown on the bottom of R&D in your chosen order, then draw that many cards.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
+      "1 action: Draw 2, then discard 1 HQ card.\n\nOverload: On HQ run success, before first access: Put up to 2 HQ cards facedown on the bottom of R&D in any order. Draw that many.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -24,7 +24,7 @@ export const cardSpec = {
       de: {
         title: "Aktentresor",
         rulesText:
-          "1 Aktion: Ziehe 2 Karten, dann wirf 1 Karte aus HQ ab.\n\nÜberlastung: Nach einem erfolgreichen HQ-Run, vor dem ersten Zugriff: Lege 1 oder 2 HQ-Karten verdeckt in gewählter Reihenfolge unter R&D und ziehe ebenso viele Karten.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
+          "1 Aktion: Ziehe 2, wirf dann 1 HQ-Karte ab.\n\nÜberlastung: HQ-Run erfolgreich, vor dem 1. Zugriff: Lege bis zu 2 HQ-Karten verdeckt unter R&D, Reihenfolge frei. Ziehe so viele.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
@@ -61,7 +61,7 @@ export const cardSpec = {
         kind: "corp_hq_bottom_then_draw",
         timing: "after_successful_run_before_first_access",
         server: "hq",
-        min: 1,
+        min: 0,
         max: 2,
         ordering: "chosen_order",
         cost: {
