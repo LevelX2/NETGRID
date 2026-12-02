@@ -120,7 +120,24 @@ describe("card-choice language and compulsory selection audit", () => {
           presentationKey,
           sourceCardDefinitionId: 657,
           hqAgendaShuffleCreditsPresentation: { creditPerAgendaPoint: 2 },
-          options: [],
+          options:
+            presentationKey === "printed_subroutine_mode"
+              ? [
+                  {
+                    id: 1,
+                    label: "",
+                    subroutineModePresentation: {
+                      subroutineIndex: 0,
+                      costs: [],
+                      subroutine: {
+                        id: "normal",
+                        type: "runner_lose_credits",
+                        amount: 1,
+                      },
+                    },
+                  },
+                ]
+              : [],
           minSelections: optionalInstall ? 0 : 1,
           maxSelections: 1,
           stateVersion: 1,

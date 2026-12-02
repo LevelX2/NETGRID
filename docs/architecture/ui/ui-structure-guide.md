@@ -86,6 +86,22 @@ scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus
 im nativen Popover-Top-Layer innerhalb des sichtbaren Bildausschnitts und
 werden beim Scrollen geschlossen. Diese Mechanik gilt für alle Karten.
 
+ICE-Moduswahlen nennen die aktuelle Subroutinennummer und zeigen kurze,
+gleichwertige Optionen „Grundmodus“ und „Überlastungsmodus“. Ein dezenter
+bernsteinfarbener Rahmen markiert die Wahl; der Überlastungsmodus erhält
+zusätzlich einen solchen Buttonrahmen. Beide Options-Tooltips erklären die
+jeweilige Wirkung, beim Überlastungsmodus auch Marker und Abschaltung.
+Sie erscheinen bei Zeigerkontakt und Tastaturfokus; dieselben Informationen
+stehen im zugänglichen Buttonnamen.
+`features/actions/printed-subroutine-mode-presentation.ts` verwendet dafür
+ausschließlich `subroutineModePresentation` aus der ChoiceView. Diese enthält
+Subroutinenindex, Kosten und Effekt, bleibt im nummerierten Matchangebot
+erhalten und enthält keine Ausführungsbindungen. Fehlende Angaben oder noch
+nicht unterstützte Effekttypen scheitern mit einer konkreten Diagnose.
+`features/game-board/subroutine-mode-choice.test.tsx` prüft Argus und Iris
+im Runfenster und Aktionsbereich, native und nummerierte Angebote sowie
+DE/EN/FR. Neue Moduseffekte ergänzen den gemeinsamen Formatter.
+
 Die Auswahl `corp_hand_archive_hq` verwendet die bereits sichtbaren eigenen
 HQ-Karten. Ihr R&D-Symbol reicht bei genau einer verpflichtenden Karte zum
 Absenden der angebotenen Choice-Option. Bei mehreren oder freiwilligen Karten

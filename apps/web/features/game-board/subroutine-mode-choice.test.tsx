@@ -1,0 +1,236 @@
+import { listPublicCardViews } from "@netgrid/cards/server";
+import {
+  buildMatchPlayerOffer,
+  getPlayerView,
+  hashState,
+} from "@netgrid/engine";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IntlProvider } from "use-intl/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  encounter,
+  openModes,
+} from "../../../../tests/maintenance-window/modal-ice/fixture";
+import { choicePromptPresentationLabel } from "../../app/action-board-ui";
+import type { AppLocale } from "../../i18n/locale";
+import type { PlayerView } from "../../lib/presented-player-view";
+import de from "../../messages/de.json";
+import en from "../../messages/en.json";
+import fr from "../../messages/fr.json";
+import { CatalogCardPresentationsProvider } from "../catalog/catalog-card-presentations";
+import { CardImagePreferenceContext } from "../cards/card-display-settings";
+import { LegalActionsPanel } from "../actions/LegalActionsPanel";
+import { printedSubroutineModeOptionPresentation } from "../actions/printed-subroutine-mode-presentation";
+import { RunTimelineOverlay } from "./RunTimelineOverlay";
+
+vi.mock("react-dom", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-dom")>()),
+  createPortal: (children: unknown) => children,
+}));
+
+const messages = { de, en, fr };
+const presentations = Object.fromEntries(
+  listPublicCardViews()
+    .filter((card) => [658, 659].includes(card.cardDefinitionId))
+    .map((card) => [card.cardDefinitionId, card]),
+);
+const noop = () => {};
+
+function renderChoice(
+  view: PlayerView,
+  locale: AppLocale,
+  area: "run" | "panel",
+) {
+  return renderToStaticMarkup(
+    <IntlProvider
+      locale={locale}
+      messages={messages[locale]}
+      timeZone="Europe/Berlin"
+    >
+      <CatalogCardPresentationsProvider value={presentations}>
+        <CardImagePreferenceContext.Provider
+          value={{ cardLanguage: "en", showSetBadges: false }}
+        >
+          {area === "run" ? (
+            <RunTimelineOverlay
+              view={view}
+              legalActions={view.legalActions}
+              runActions={view.legalActions}
+              cardDetailsById={{}}
+              actionDisabled={false}
+              corpRunAutoPassActive={false}
+              onAction={noop}
+              onChoiceOption={noop}
+              onCorpRunAutoPassEnabled={noop}
+            />
+          ) : (
+            <LegalActionsPanel
+              view={view}
+              primaryActions={view.legalActions}
+              contextualActions={[]}
+              selectedContext={null}
+              hasHiddenContextActions={false}
+              actionCapacities={{ corp: 3, runner: 4 }}
+              priorityWindowHoldEnabled={false}
+              disabled={false}
+              selectedDiscardOptionIds={[]}
+              selectedFieldCardChoiceOptionIds={[]}
+              onAction={noop}
+              onChoiceOption={noop}
+              onChoiceOptions={noop}
+              onDiscardChoiceToggle={noop}
+              onFieldCardChoiceClear={noop}
+              onPriorityWindowHoldEnabled={noop}
+              enrichCard={(card) => card}
+              connection="online"
+              onClearContext={noop}
+            />
+          )}
+        </CardImagePreferenceContext.Provider>
+      </CatalogCardPresentationsProvider>
+    </IntlProvider>,
+  );
+}
+
+const expected = {
+  de: {
+    normal: "Grundmodus",
+    overload: "Überlastungsmodus",
+    prompt: "Subroutine 1 · Modus wählen",
+    loss: "Der Runner verliert 1 Credit.",
+    trace:
+      "Trace 4. Bei Erfolg erhält der Runner 1 Tag und verliert 2 Credits.",
+    cost: "Kosten: 1 Überlastungsmarker auf dieses ICE (danach keine aktiven Subroutinen).",
+    fees: [
+      "Beende den Run, es sei denn, der Runner zahlt 1 Credit.",
+      "Beende den Run, es sei denn, der Runner zahlt 4 Credits.",
+    ],
+  },
+  en: {
+    normal: "Normal mode",
+    overload: "Overload mode",
+    prompt: "Subroutine 1 · Choose a mode",
+    loss: "The Runner loses 1 credit.",
+    trace:
+      "Trace 4. If successful, the Runner takes 1 tag and loses 2 credits.",
+    cost: "Cost: put 1 overload counter on this ICE (no active subroutines afterward).",
+    fees: [
+      "End the run unless the Runner pays 1 credit.",
+      "End the run unless the Runner pays 4 credits.",
+    ],
+  },
+  fr: {
+    normal: "Mode normal",
+    overload: "Mode Surcharge",
+    prompt: "Sous-routine 1 · Choisir un mode",
+    loss: "Le Runner perd 1 crédit.",
+    trace:
+      "Traque 4. En cas de réussite, le Runner reçoit 1 tag et perd 2 crédits.",
+    cost: "Coût : placez 1 pion Surcharge sur cet ICE (plus aucune routine active).",
+    fees: [
+      "Terminez le piratage à moins que le Runner ne paie 1 crédit.",
+      "Terminez le piratage à moins que le Runner ne paie 4 crédits.",
+    ],
+  },
+};
+
+describe("printed ICE mode choices", () => {
+  beforeEach(() => vi.stubGlobal("document", { body: {} }));
+  afterEach(() => vi.unstubAllGlobals());
+
+  for (const id of [658, 659] as const) {
+    it.each(["de", "en", "fr"] as const)(
+      `renders ${id} with compact modes and exact tooltips in %s, in native and numbered views`,
+      (locale) => {
+        const state = openModes(encounter(id).state);
+        const beforeHash = hashState(state);
+        const native = getPlayerView(state, "corp");
+        const offered = buildMatchPlayerOffer(native);
+        expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+        for (const option of offered.pendingChoice!.options) {
+          expect(option).not.toHaveProperty("subroutineModeQuote");
+          expect(Object.keys(option.subroutineModePresentation!)).toEqual([
+            "subroutineIndex",
+            "costs",
+            "subroutine",
+          ]);
+        }
+        const text = expected[locale];
+        const effects = id === 658 ? [text.loss, text.trace] : text.fees;
+        for (const view of [native, offered]) {
+          const before = structuredClone(view);
+          for (const area of ["run", "panel"] as const) {
+            const markup = renderChoice(view, locale, area);
+            const testId =
+              area === "run" ? "run-choice-button" : "generic-choice-button";
+            const buttons = [
+              ...markup.matchAll(
+                new RegExp(
+                  `<button\\b([^>]*data-testid="${testId}"[^>]*)>(.*?)<\\/button>`,
+                  "gs",
+                ),
+              ),
+            ];
+            expect(buttons).toHaveLength(2);
+            expect(markup).toContain("subroutineModeChoice");
+            expect(markup).toContain(text.prompt);
+            for (const [index, label] of [
+              text.normal,
+              text.overload,
+            ].entries()) {
+              const tooltip =
+                index === 0 ? effects[index] : `${text.cost} ${effects[index]}`;
+              expect(buttons[index]![1]).toContain(`data-tooltip="${tooltip}"`);
+              expect(buttons[index]![1]).toContain(
+                `aria-label="${label}. ${tooltip}"`,
+              );
+              expect(buttons[index]![2]).toContain(
+                `class="actionButtonLabel">${label}</span>`,
+              );
+              expect(buttons[index]![1]!.includes("overloadModeButton")).toBe(
+                index === 1,
+              );
+            }
+          }
+          expect(view).toEqual(before);
+        }
+        expect(hashState(state)).toBe(beforeHash);
+      },
+    );
+  }
+
+  it("uses the bound subroutine position instead of renumbering a single modal choice", () => {
+    const view = getPlayerView(openModes(encounter(658).state), "corp");
+    for (const option of view.pendingChoice!.options)
+      option.subroutineModePresentation!.subroutineIndex = 2;
+    expect(renderChoice(view, "de", "run")).toContain(
+      "Subroutine 3 · Modus wählen",
+    );
+  });
+
+  it("reports missing or inconsistent presentation facts instead of guessing effects", () => {
+    const choice = getPlayerView(
+      openModes(encounter(658).state),
+      "corp",
+    ).pendingChoice!;
+    const option = choice.options[0]!;
+    const presentation = option.subroutineModePresentation!;
+    delete option.subroutineModePresentation;
+    expect(() =>
+      printedSubroutineModeOptionPresentation(choice, option, "de"),
+    ).toThrow("printed_subroutine_mode_presentation_missing");
+    option.subroutineModePresentation = presentation;
+    delete presentation.subroutine.amount;
+    expect(() =>
+      printedSubroutineModeOptionPresentation(choice, option, "de"),
+    ).toThrow("printed_subroutine_mode_presentation_invalid_credit_amount");
+    presentation.subroutine.type = "reorder_corp_rd_top2";
+    expect(() =>
+      printedSubroutineModeOptionPresentation(choice, option, "de"),
+    ).toThrow("printed_subroutine_mode_presentation_effect_unsupported");
+    presentation.subroutineIndex = 2;
+    expect(() => choicePromptPresentationLabel(choice, "de")).toThrow(
+      "printed_subroutine_mode_presentation_index_mismatch",
+    );
+  });
+});
