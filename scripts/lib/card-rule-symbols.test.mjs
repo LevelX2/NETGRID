@@ -26,11 +26,15 @@ test("overload and restoration headings are bold without emphasizing maintenance
     .flatMap((group) => group.items)
     .filter((item) => item.kind === "text");
   assert.equal(
-    words.filter((item) => item.text.replace(/:$/u, "") === "Wartung" && item.bold).length,
+    words.filter(
+      (item) => item.text.replace(/:$/u, "") === "Wartung" && item.bold,
+    ).length,
     1,
   );
   assert.equal(
-    words.filter((item) => item.text.replace(/:$/u, "") === "Wartung" && !item.bold).length,
+    words.filter(
+      (item) => item.text.replace(/:$/u, "") === "Wartung" && !item.bold,
+    ).length,
     1,
   );
   assert.deepEqual(
@@ -47,8 +51,12 @@ test("strain repair headings use the same emphasis without marking repair prose"
     const text = `${heading}: 1 action + 1 credit.\n\nNormal ${heading}: no extra effect.`;
     const groups = ruleTextGroups(text);
     assert.equal(ruleTextFromGroups(groups), text);
-    const occurrences = groups.flatMap((group) => group.items)
-      .filter((item) => item.kind === "text" && item.text.replace(/:$/u, "") === heading);
+    const occurrences = groups
+      .flatMap((group) => group.items)
+      .filter(
+        (item) =>
+          item.kind === "text" && item.text.replace(/:$/u, "") === heading,
+      );
     assert.equal(occurrences.filter((item) => item.bold).length, 1);
     assert.equal(occurrences.filter((item) => !item.bold).length, 1);
   }
@@ -68,11 +76,21 @@ test("defined counter names are bold in effects, including plural and inflected 
       "Placez 1 marqueur de tension. Retirez 2 marqueurs de tension et 1 pion Surcharge. Les pions Surcharge restent.",
       "marqueur de tension marqueurs de tension pion Surcharge pions Surcharge",
     ],
+    [
+      "Lege 3 Wiederaufbaumarker auf diese Agenda. Entferne 1 Wiederaufbaumarker; mit 2 Wiederaufbaumarkern bleibt die Quelle dieselbe.",
+      "Wiederaufbaumarker Wiederaufbaumarker Wiederaufbaumarkern",
+    ],
+    [
+      "Put 3 rebuild counters here. Remove 1 rebuild counter.",
+      "rebuild counters rebuild counter",
+    ],
   ]) {
     const groups = ruleTextGroups(text);
-    const highlighted = groups.flatMap((group) => group.items)
+    const highlighted = groups
+      .flatMap((group) => group.items)
       .filter((item) => item.kind === "text" && item.bold)
-      .map((item) => item.text).join(" ");
+      .map((item) => item.text)
+      .join(" ");
     assert.equal(highlighted, expected);
     assert.equal(ruleTextFromGroups(groups), text);
   }
@@ -80,11 +98,20 @@ test("defined counter names are bold in effects, including plural and inflected 
 
 test("counter emphasis preserves generic prose, whole-word boundaries and source names", () => {
   for (const [text, options] of [
-    ["1 Marker, 2 counters; Belastungsmarkeranzahl, Überlastungsmarkernummer und strain countersign.", {}],
-    ["Belastungsmarker erhält 1 Belastungsmarker.", { cardTitle: "Belastungsmarker" }],
+    [
+      "1 Marker, 2 counters; Belastungsmarkeranzahl, Überlastungsmarkernummer, Wiederaufbaumarkeranzahl, strain countersign and rebuild countersign.",
+      {},
+    ],
+    [
+      "Belastungsmarker erhält 1 Belastungsmarker.",
+      { cardTitle: "Belastungsmarker" },
+    ],
   ]) {
     const groups = ruleTextGroups(text, options);
-    assert.equal(groups.flatMap((group) => group.items).some((item) => item.bold), false);
+    assert.equal(
+      groups.flatMap((group) => group.items).some((item) => item.bold),
+      false,
+    );
     assert.equal(ruleTextFromGroups(groups), text);
   }
 });
@@ -179,6 +206,51 @@ function canonicalSample(filename, locale) {
 function assertRawRoundTrip(text, groups) {
   assert.equal(ruleTextFromGroups(groups), text);
 }
+
+test("Restoration Blueprint highlights only its rebuild counters and eligible card types in DE/EN", () => {
+  for (const locale of ["de", "en"]) {
+    const { text, cardTitle } = canonicalSample(
+      "mw_c04_restoration-blueprint",
+      locale,
+    );
+    const groups = ruleTextGroups(text, {
+      cardTitle,
+      cardTypeReferences: ["node", "upgrade"],
+    });
+    const items = groups.flatMap((group) => group.items);
+    assert.equal(
+      items
+        .filter((item) => item.bold)
+        .map((item) => item.text)
+        .join(" "),
+      locale === "de"
+        ? "Wiederaufbaumarker Wiederaufbaumarker Node Upgrade"
+        : "rebuild counters rebuild counter node upgrade",
+    );
+    assert.deepEqual(
+      text
+        .split(/\n\s*\n/u)
+        .flatMap((paragraph) => symbols(paragraph, { cardTitle })),
+      [{ symbol: "action", amount: 1 }],
+    );
+    assertRawRoundTrip(text, groups);
+  }
+});
+
+test("selective type emphasis preserves the full upgrade type vocabulary and rejects unknown types", () => {
+  const text =
+    "ICE, Agenda, Agenden, Node, Nodes, Upgrade, Upgrades, Daemon, Daemons, Region, Regionen, Icebreakern.";
+  const groups = ruleTextGroups(text, { cardTypeReferences: true });
+  assert.equal(
+    groups.flatMap((group) => group.items).filter((item) => item.bold).length,
+    12,
+  );
+  assertRawRoundTrip(text, groups);
+  assert.throws(
+    () => ruleTextGroups(text, { cardTypeReferences: ["unknown"] }),
+    /known type names/u,
+  );
+});
 
 for (const locale of ["de", "en"]) {
   for (const [filename, credits] of [
