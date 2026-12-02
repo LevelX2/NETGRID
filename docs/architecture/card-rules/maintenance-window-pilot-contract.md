@@ -32,6 +32,16 @@ verdeckt unter R&D und zieht anschließend die gleiche Anzahl. Replay,
 Seitenfilterung, echte Nullkostenbezahlung und Fortsetzung zum ersten Zugriff
 werden in `records-vault-zero.test.ts` geprüft.
 
+### Dr. Imanis Hinterhofwerkstatt: Installationskosten
+
+Der DE-/EN-Kartentext von Dr. Imanis Hinterhofwerkstatt (647) bezeichnet den
+Rabatt als um 1 Credit reduzierte Installationskosten für Programme aus der
+Hand. Der allgemeine Preisboden bei null gilt weiterhin durch
+`runnerInstallCreditCost`; ein zusätzlicher Hinweis auf der Karte entfällt.
+Aktions- und Speicherkosten sowie Installationen aus anderen Zonen bleiben
+unverändert. Die vorhandenen nativen Tests unter `basic-native-batch` prüfen
+bezahlte und kostenlose Programme sowie die Zonenbegrenzung.
+
 ### Bestätigte Kartennamen
 
 | Definition | Deutsch | Englisch |
