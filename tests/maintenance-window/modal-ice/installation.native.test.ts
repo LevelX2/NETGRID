@@ -70,7 +70,14 @@ it.each([658, 659] as const)(
         action: first.action,
         dispositions:
           first.decision.decisionDebug?.planFirstDecision?.dispositions?.filter(
-            (d) => d.sourceDefinitionId === id,
+            (d) => {
+              const action = first.input.legalActions.find(
+                (candidate) => candidate.actionId === d.actionId,
+              );
+              return first.input.playerView.own.gripOrHq.some(
+                (card) => card.instanceId === action?.source && card.definitionId === id,
+              );
+            },
           ),
       }),
     ).toBe("install_card");

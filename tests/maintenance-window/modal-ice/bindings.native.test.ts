@@ -115,8 +115,19 @@ it.each(["de", "en"] as const)(
   "normal numeric offers localize both modal windows in %s and omit internal bindings",
   (locale) => {
     const state = openModes(encounter(659, 5).state),
-      offered = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+      view = getPlayerView(state, "corp"),
+      offered = buildMatchPlayerOffer(view);
     const choice = offered.pendingChoice!;
+    expect(choice.presentationKey).toBe("printed_subroutine_mode");
+    const normal = choice.options.find((option) => option.presentation === "normal")!;
+    const overload = choice.options.find((option) => option.presentation === "maintenance")!;
+    const sourceOverload = view.pendingChoice!.options.find((option) =>
+      option.subroutineModeQuote?.costs.some((cost) => cost.kind === "enter_maintenance"),
+    )!;
+    expect(sourceOverload.subroutineModeQuote?.costs).toContainEqual({
+      kind: "enter_maintenance", amount: 1,
+    });
+    expect(overload.value).toBe(sourceOverload.value);
     expect(choicePromptPresentationLabel(choice, locale)).toContain(
       locale === "de" ? "Modus" : "mode",
     );
@@ -128,11 +139,11 @@ it.each(["de", "en"] as const)(
       ),
     ).toBe(true);
     expect(
-      choiceOptionPresentationLabel(choice, choice.options[0]!, locale),
+      choiceOptionPresentationLabel(choice, normal, locale),
     ).toBe(locale === "de" ? "Grundmodus" : "Normal mode");
     expect(
-      choiceOptionPresentationLabel(choice, choice.options[1]!, locale),
-    ).toContain(locale === "de" ? "Wartungsmodus" : "Maintenance mode");
+      choiceOptionPresentationLabel(choice, overload, locale),
+    ).toContain(locale === "de" ? "Überlastung" : "Overload");
     const payment = buildMatchPlayerOffer(
       getPlayerView(choose(state, "maintenance"), "runner"),
     ).pendingChoice!;
