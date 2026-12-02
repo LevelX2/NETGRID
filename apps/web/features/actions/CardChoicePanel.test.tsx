@@ -1,8 +1,15 @@
-import { createGameAfterSetup, getPlayerView } from "@netgrid/engine";
+import {
+  buildMatchPlayerOffer,
+  createGameAfterSetup,
+  getPlayerView,
+} from "@netgrid/engine";
 import { renderToStaticMarkup } from "react-dom/server";
 import { IntlProvider } from "use-intl/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { VisibleChoiceRequest } from "../../lib/presented-player-view";
+import type {
+  PlayerView,
+  VisibleChoiceRequest,
+} from "../../lib/presented-player-view";
 import type { AppLocale } from "../../i18n/locale";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
@@ -12,8 +19,24 @@ import { CardChoicePanel, cardChoiceQuestion } from "./CardChoicePanel";
 import { DiscardChoicePanel } from "./ChoicePanels";
 import { CardImagePreferenceContext } from "../cards/card-display-settings";
 import { resolveCardDisplayText } from "../cards/card-display-text";
+import { cardChoiceUsesOrderedSelection } from "../../app/action-board-ui";
+import {
+  activation,
+  apply,
+  fixture,
+  trimRd,
+} from "../../../../tests/maintenance-window/shift-planner/fixture";
 
 const presentations = {
+  683: {
+    title: "Shift Planner",
+    localizations: {
+      de: {
+        title: "Schichtplaner",
+        rulesText: "F&E-Spitze anordnen und eine Karte ziehen.",
+      },
+    },
+  },
   29: { title: "Strategic Planning Group" },
   650: {
     title: "Hot-Plug Bay",
@@ -31,11 +54,15 @@ vi.mock("react-dom", async (importOriginal) => ({
   createPortal: (children: unknown) => children,
 }));
 
-const view = getPlayerView(createGameAfterSetup({ seed: "choice-context" }), "corp");
+const view = getPlayerView(
+  createGameAfterSetup({ seed: "choice-context" }),
+  "corp",
+);
 const choice: VisibleChoiceRequest = {
   choiceId: 7,
   side: "corp",
-  source: "card_implementation.strategic_planning_group_draw:source:transaction",
+  source:
+    "card_implementation.strategic_planning_group_draw:source:transaction",
   sourceCardDefinitionId: 29,
   presentationKey: "corp_draw_extra_then_bottom_one",
   prompt: "Technical prompt must not be shown",
@@ -55,6 +82,7 @@ function renderChoice(
   locale: AppLocale,
   messages: typeof de,
   cardLanguage: AppLocale = "en",
+  choiceView: PlayerView = view,
 ): string {
   return renderToStaticMarkup(
     <IntlProvider locale={locale} messages={messages} timeZone="Europe/Berlin">
@@ -64,8 +92,12 @@ function renderChoice(
         >
           <CardChoicePanel
             choice={pendingChoice}
-            action={view.legalActions[0]!}
-            view={view}
+            action={
+              choiceView.legalActions.find(
+                (action) => action.type === "resolve_choice",
+              ) ?? choiceView.legalActions[0]!
+            }
+            view={choiceView}
             disabled={false}
             highlighted={false}
             enrichCard={(card) => card}
@@ -81,19 +113,119 @@ describe("card choice context above the cards", () => {
   beforeEach(() => vi.stubGlobal("document", { body: {} }));
   afterEach(() => vi.unstubAllGlobals());
 
+  it.each([2, 3, 4])(
+    "routes the real Shift Planner offer for %s cards through the ordered dialog",
+    (count) => {
+      const f = fixture();
+      trimRd(f.state, count);
+      const state = apply(f.state, activation(f.state, f.source));
+      const offered = buildMatchPlayerOffer(getPlayerView(state, "corp"));
+      const pending = offered.pendingChoice!;
+      expect(cardChoiceUsesOrderedSelection(pending)).toBe(true);
+      expect(pending.deckTopOrderPresentation).toEqual({
+        deck: "rd",
+        drawCount: 1,
+      });
+      const markup = renderChoice(pending, "de", de, "en", offered);
+      const header = markup.slice(
+        markup.indexOf("<header"),
+        markup.indexOf("</header>"),
+      );
+      expect(header).toContain(
+        'id="card-choice-source">Schichtplaner</strong>',
+      );
+      expect(header).toContain('class="cardChoiceInstruction"');
+      expect(header).toContain(
+        "Wähle die Karten nacheinander in der gewünschten Reihenfolge.",
+      );
+      expect(header).toContain(
+        `1 ist danach die oberste Karte von F&amp;E; ${count} ist die unterste`,
+      );
+      expect(header).toContain("Anschließend ziehst du 1 Karte");
+      expect(header).toContain("beginnend mit der Karte auf Position 1");
+      expect(markup).toContain(`${count} Karten anordnen`);
+      expect(markup).toContain("Reihenfolge übernehmen");
+      expect(getPlayerView(state, "runner").pendingChoice).toBeUndefined();
+    },
+  );
+
   it.each([
-    ["de", de, "Die gewählte Karte wird unter R&amp;D", "alle übrigen gezeigten Karten kommen in HQ"],
-    ["en", en, "The selected card goes on the bottom of R&amp;D", "all other cards shown go to HQ"],
-    ["fr", fr, "La carte choisie est placée sous R&amp;D", "toutes les autres cartes présentées rejoignent le QG"],
-  ] as const)("explains the source and the selection outcome in %s", (locale, messages, destination, remaining) => {
-    const markup = renderChoice(choice, locale, messages);
-    const header = markup.slice(markup.indexOf("<header"), markup.indexOf("</header>"));
-    expect(header).toContain("Strategic Planning Group");
-    expect(header).toContain(destination);
-    expect(header).toContain(remaining);
-    expect(markup).toContain('aria-describedby="card-choice-context"');
-    expect(markup).not.toContain(choice.prompt);
-  });
+    [
+      "de",
+      de,
+      "Spielregel",
+      "Karten anordnen",
+      "Wähle die Karten nacheinander",
+    ],
+    ["en", en, "Game rule", "Arrange cards", "Select the cards one by one"],
+    [
+      "fr",
+      fr,
+      "Règle du jeu",
+      "Disposer les cartes",
+      "Sélectionnez les cartes une par une",
+    ],
+  ] as const)(
+    "explains an ordered rule choice in %s without a source-name allowlist",
+    (locale, messages, source, title, instruction) => {
+      const { sourceCardDefinitionId: _sourceDefinitionId, ...ruleChoice } =
+        choice;
+      const pending: VisibleChoiceRequest = {
+        ...ruleChoice,
+        source: "generic_rule_order",
+        presentationKey: "generic_select_cards",
+        selectionOrdering: "ordered",
+        minSelections: 2,
+        maxSelections: 2,
+      };
+      const markup = renderChoice(pending, locale, messages);
+      expect(markup).toContain(source);
+      expect(markup).toContain(title);
+      expect(markup).toContain(instruction);
+      expect(
+        cardChoiceUsesOrderedSelection({
+          ...pending,
+          selectionOrdering: "unordered",
+          source: "v1922.corp_rd_arrange_top5:source",
+        }),
+      ).toBe(false);
+    },
+  );
+
+  it.each([
+    [
+      "de",
+      de,
+      "Die gewählte Karte wird unter R&amp;D",
+      "alle übrigen gezeigten Karten kommen in HQ",
+    ],
+    [
+      "en",
+      en,
+      "The selected card goes on the bottom of R&amp;D",
+      "all other cards shown go to HQ",
+    ],
+    [
+      "fr",
+      fr,
+      "La carte choisie est placée sous R&amp;D",
+      "toutes les autres cartes présentées rejoignent le QG",
+    ],
+  ] as const)(
+    "explains the source and the selection outcome in %s",
+    (locale, messages, destination, remaining) => {
+      const markup = renderChoice(choice, locale, messages);
+      const header = markup.slice(
+        markup.indexOf("<header"),
+        markup.indexOf("</header>"),
+      );
+      expect(header).toContain("Strategic Planning Group");
+      expect(header).toContain(destination);
+      expect(header).toContain(remaining);
+      expect(markup).toContain('aria-describedby="card-choice-context"');
+      expect(markup).not.toContain(choice.prompt);
+    },
+  );
 
   it("also puts an existing search effect before its cards", () => {
     const markup = renderChoice(
@@ -119,7 +251,9 @@ describe("card choice context above the cards", () => {
       markup.indexOf("</header>"),
     );
     const footer = markup.slice(markup.indexOf("<footer"));
-    expect(header).toContain("Die gewählte Karte wird vorgezeigt und in den Grip genommen");
+    expect(header).toContain(
+      "Die gewählte Karte wird vorgezeigt und in den Grip genommen",
+    );
     expect(header).toContain("danach wird der Stack gemischt");
     expect(footer).not.toContain("danach wird der Stack gemischt");
   });
@@ -175,48 +309,53 @@ describe("card choice context above the cards", () => {
   it.each([
     ["de", de, "en", "Wechselschacht"],
     ["en", en, "de", "Hot-Plug Bay"],
-  ] as const)("uses %s UI names in the discard list without exposing hidden identities", (locale, messages, cardLanguage, title) => {
-    const options = [
-      {
-        id: 1,
-        presentation: "card" as const,
-        label: "Hot-Plug Bay",
-        card: {
-          instanceId: "known",
-          definitionId: 650,
-          known: true,
-          title: "Hot-Plug Bay",
+  ] as const)(
+    "uses %s UI names in the discard list without exposing hidden identities",
+    (locale, messages, cardLanguage, title) => {
+      const options = [
+        {
+          id: 1,
+          presentation: "card" as const,
+          label: "Hot-Plug Bay",
+          card: {
+            instanceId: "known",
+            definitionId: 650,
+            known: true,
+            title: "Hot-Plug Bay",
+          },
         },
-      },
-      {
-        id: 2,
-        presentation: "card" as const,
-        label: "Hidden card",
-        card: { instanceId: "hidden", definitionId: 650, known: false },
-      },
-    ];
-    const markup = renderToStaticMarkup(
-      <IntlProvider locale={locale} messages={messages} timeZone="UTC">
-        <CatalogCardPresentationsProvider value={presentations}>
-          <CardImagePreferenceContext.Provider
-            value={{ cardLanguage, showSetBadges: true }}
-          >
-            <DiscardChoicePanel
-              choice={{ ...choice, source: "discard_phase", options }}
-              action={view.legalActions[0]!}
-              selected={[]}
-              disabled={false}
-              highlighted={false}
-              onToggle={() => undefined}
-              onChoiceOptions={() => undefined}
-            />
-          </CardImagePreferenceContext.Provider>
-        </CatalogCardPresentationsProvider>
-      </IntlProvider>,
-    );
-    expect(markup).toContain(title);
-    expect(markup).toContain("Hidden card");
-    expect(markup.split(title)).toHaveLength(2);
-    expect(markup).not.toContain(locale === "de" ? "Hot-Plug Bay" : "Wechselschacht");
-  });
+        {
+          id: 2,
+          presentation: "card" as const,
+          label: "Hidden card",
+          card: { instanceId: "hidden", definitionId: 650, known: false },
+        },
+      ];
+      const markup = renderToStaticMarkup(
+        <IntlProvider locale={locale} messages={messages} timeZone="UTC">
+          <CatalogCardPresentationsProvider value={presentations}>
+            <CardImagePreferenceContext.Provider
+              value={{ cardLanguage, showSetBadges: true }}
+            >
+              <DiscardChoicePanel
+                choice={{ ...choice, source: "discard_phase", options }}
+                action={view.legalActions[0]!}
+                selected={[]}
+                disabled={false}
+                highlighted={false}
+                onToggle={() => undefined}
+                onChoiceOptions={() => undefined}
+              />
+            </CardImagePreferenceContext.Provider>
+          </CatalogCardPresentationsProvider>
+        </IntlProvider>,
+      );
+      expect(markup).toContain(title);
+      expect(markup).toContain("Hidden card");
+      expect(markup.split(title)).toHaveLength(2);
+      expect(markup).not.toContain(
+        locale === "de" ? "Hot-Plug Bay" : "Wechselschacht",
+      );
+    },
+  );
 });

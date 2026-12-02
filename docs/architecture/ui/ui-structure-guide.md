@@ -292,6 +292,28 @@ ihre Fähigkeitsquelle über `sourceCardInstanceId` und
 öffentlichen Präsentationskatalog, etwa „Dr. Dreff: ICE aus HQ einsetzen?“.
 Die Korp-Auswahl und ihre Optionen behalten ihre bisherigen IDs und Kosten.
 
+### Kartenauswahl und Reihenfolgen
+
+`CardChoicePanel` zeigt die auslösende bekannte Karte prominent im gemeinsamen
+Kopf; eine Auswahl ohne Kartenquelle nennt die Spielregel. Darunter stehen
+der konkrete Auftrag und seine Wirkung in einem Infobereich vor den Karten.
+Die Herkunft verwendet die Oberflächensprache unabhängig von der Kartensprache.
+
+`selectionOrdering` ist für die Sortierbedienung maßgeblich. Eine neue
+geordnete Auswahl benötigt keinen Eintrag in einer Quellnamenliste.
+Nummerierte Karten, der Bestätigungstext und das Zurücksetzen verwenden
+dieselbe lokale Auswahlreihenfolge; ausschließlich diese Options-IDs gehen
+an die angebotene LegalAction zurück.
+
+Die Engine beschreibt Deckspitzensortierungen über
+`deckTopOrderPresentation` mit Deck und anschließendem Ziehumfang. Position 1
+ist die neue oberste Karte, die letzte Position die unterste der angesehenen
+Karten. Bei anschließendem Ziehen beginnt der normale Ziehpfad an Position 1.
+Diese Information wird nur an die auswählende Seite projiziert. Schichtplaner
+und die Neuordnung vor F&E-Zugriffen nutzen denselben Präsentationsvertrag.
+`CardChoicePanel.test.tsx` prüft echte Schichtplaner-Angebote mit zwei bis vier
+Karten sowie eine geordnete Grundregelauswahl ohne Kartenquelle.
+
 Bei einem Runner-Sieg durch Agendapunkte erhält die letzte öffentliche
 `steal_agenda`-Nachricht Vorrang vor älteren Access-Präsentationen und dem
 Ergebnisfenster. Ihre eigene Event-ID bindet die lokale Bestätigung; eine

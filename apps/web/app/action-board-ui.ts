@@ -3455,6 +3455,9 @@ export function cardChoiceReadonlyConfirmationOptionId(
 export function cardChoiceUsesOrderedSelection(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): boolean {
+  if (choice.kind !== "select_cards") return false;
+  if (choice.selectionOrdering)
+    return choice.selectionOrdering === "ordered";
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
   const maxSelections = Math.max(
     minSelections,
@@ -5451,6 +5454,11 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (
+    choice.presentationKey === "generic_select_cards" &&
+    cardChoiceUsesOrderedSelection(choice)
+  )
+    return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
     case "corp_scored_ice_install":
       return actionPresentationText(locale, "choicePromptCorpScoredIceInstall");

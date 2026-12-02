@@ -1,7 +1,18 @@
 "use client";
 
-import { optionPresentation, type SelectionId } from "../../lib/presented-player-view";
-import { Check, Clipboard, Eye, Plus, Search } from "lucide-react";
+import {
+  optionPresentation,
+  type SelectionId,
+} from "../../lib/presented-player-view";
+import {
+  Check,
+  Clipboard,
+  Eye,
+  Info,
+  Plus,
+  RotateCcw,
+  Search,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import type { VisibleCard } from "@netgrid/shared";
@@ -185,29 +196,35 @@ export function CardChoicePanel({
       className="cardChoiceOverlay"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="card-choice-title"
+      aria-labelledby="card-choice-source card-choice-title"
       aria-describedby="card-choice-context"
       data-testid="card-choice-panel"
     >
       <div
-        className={`cardChoiceDialog ${ambienceClass} ${highlighted ? "cueHighlight" : ""}${readableCards ? " readableCards" : ""}`}
+        className={`cardChoiceDialog ${ambienceClass} ${highlighted ? "cueHighlight" : ""}${readableCards ? " readableCards" : ""}${orderedSelection ? " orderedChoice" : ""}`}
       >
         <header className="cardChoiceHeader">
-          <div>
+          <div className="cardChoiceHeading">
+            <p className="cardChoiceSource">
+              <span>{t("sourceLabel")}</span>
+              <strong id="card-choice-source">
+                {sourceTitle ?? t("baseRule")}
+              </strong>
+            </p>
             <h2 id="card-choice-title">
               <Search size={17} />
               {title}
             </h2>
-            <div id="card-choice-context">
-              {sourceTitle ? (
-                <p className="meta">{t("source", { card: sourceTitle })}</p>
-              ) : null}
-              {prompt && prompt !== title ? (
-                <p className="meta">{prompt}</p>
-              ) : null}
-              {effectHint ? (
-                <p className="meta cardChoiceEffectHint">{effectHint}</p>
-              ) : null}
+            <div id="card-choice-context" className="cardChoiceInstruction">
+              <Info size={18} aria-hidden="true" />
+              <div>
+                {prompt && prompt !== title ? (
+                  <p className="meta">{prompt}</p>
+                ) : null}
+                {effectHint ? (
+                  <p className="meta cardChoiceEffectHint">{effectHint}</p>
+                ) : null}
+              </div>
             </div>
           </div>
           <div className="cardChoiceHeaderControls">
@@ -270,7 +287,7 @@ export function CardChoicePanel({
                   : "text-card";
                 const orderBadge =
                   orderedSelection && selectionIndex >= 0
-                    ? cardChoiceOrderBadge(choice, selectionIndex)
+                    ? cardChoiceOrderBadge(choice, selectionIndex, t)
                     : null;
                 const readonlyPositionBadge = readonlyPrivateLook
                   ? cardChoiceReadonlyPositionBadge(choice, option.id)
@@ -379,27 +396,40 @@ export function CardChoicePanel({
                   cardChoiceQuestion(choice, selectedOptions, t, optionTitle))}
             </p>
           </div>
-          <button
-            className="button primary cardChoiceSubmit"
-            onClick={() =>
-              onChoiceOptions(
-                action,
-                choice.choiceId,
-                readonlyPrivateLook && readonlyConfirmationOptionId
-                  ? [readonlyConfirmationOptionId]
-                  : selected,
-              )
-            }
-            disabled={disabled || !canSubmit}
-            type="button"
-            data-testid="card-choice-submit"
-          >
-            <Check size={15} />
-            {readonlyPrivateLook
-              ? cardChoiceReadonlySubmitLabel(choice, t)
-              : (programInstallTrashInfo?.submitLabel ??
-                cardChoiceSubmitLabel(choice, selected.length, t))}
-          </button>
+          <div className="cardChoiceFooterActions">
+            {orderedSelection && selected.length > 0 ? (
+              <button
+                className="button"
+                type="button"
+                onClick={() => setSelected([])}
+                disabled={disabled}
+              >
+                <RotateCcw size={15} />
+                {t("resetOrder")}
+              </button>
+            ) : null}
+            <button
+              className="button primary cardChoiceSubmit"
+              onClick={() =>
+                onChoiceOptions(
+                  action,
+                  choice.choiceId,
+                  readonlyPrivateLook && readonlyConfirmationOptionId
+                    ? [readonlyConfirmationOptionId]
+                    : selected,
+                )
+              }
+              disabled={disabled || !canSubmit}
+              type="button"
+              data-testid="card-choice-submit"
+            >
+              <Check size={15} />
+              {readonlyPrivateLook
+                ? cardChoiceReadonlySubmitLabel(choice, t)
+                : (programInstallTrashInfo?.submitLabel ??
+                  cardChoiceSubmitLabel(choice, selected.length, t))}
+            </button>
+          </div>
         </footer>
       </div>
     </section>
@@ -417,6 +447,8 @@ export function cardChoiceTitle(
 ): string {
   if (choice.presentationKey === "corp_draw_extra_then_bottom_one")
     return t("title.bottomRd");
+  if (choice.deckTopOrderPresentation?.deck === "rd")
+    return t("title.arrangeRd");
   if (isDataFortReclamationHqChoice(choice)) return t("title.dataFortOrder");
   if (isDataFortReclamationRezChoice(choice)) return t("title.dataFortRez");
   if (choice.cardSearchPresentation?.sourceZone === "heap")
@@ -439,6 +471,7 @@ export function cardChoiceTitle(
   if (choice.source.includes("sneak_preview_free_mu")) return t("title.freeMu");
   if (choice.source.includes("search_stack")) return t("title.searchStack");
   if (choice.source.includes("arrange_stack")) return t("title.arrangeCards");
+  if (cardChoiceUsesOrderedSelection(choice)) return t("title.arrangeCards");
   return t("title.chooseCards");
 }
 
@@ -610,6 +643,16 @@ function cardChoiceEffectHint(
   choice: VisibleChoice,
   t: CardChoiceTranslator,
 ): string | null {
+  const deckOrder = choice.deckTopOrderPresentation;
+  if (deckOrder) {
+    const positionHint = t("effect.deckTopOrder", {
+      deck: t(`order.deck.${deckOrder.deck}`),
+      count: choice.maxSelections,
+    });
+    return deckOrder.drawCount > 0
+      ? `${positionHint} ${t("effect.drawAfterOrder", { count: deckOrder.drawCount })}`
+      : positionHint;
+  }
   if (isDataFortReclamationHqChoice(choice)) return t("effect.dataFortOrder");
   if (isDataFortReclamationRezChoice(choice)) return t("effect.dataFortRez");
   const newBloodHint = newBloodReorderTargetSequenceHint(choice);
@@ -673,7 +716,12 @@ export function cardChoiceCounterLabel(
 ): string {
   if (isDataFortReclamationRezChoice(choice)) return t("rezWindow");
   if (minSelections === maxSelections)
-    return t("selection.exact", { count: maxSelections });
+    return t(
+      cardChoiceUsesOrderedSelection(choice)
+        ? "selection.order"
+        : "selection.exact",
+      { count: maxSelections },
+    );
   if (minSelections === 0) return t("selection.upTo", { count: maxSelections });
   return t("selection.range", { min: minSelections, max: maxSelections });
 }

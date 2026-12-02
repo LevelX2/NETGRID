@@ -356,6 +356,12 @@ Hand-/Archiv- und Ziehfortsetzungspfad; Strategic Planning Group und der
 normale Verlust beim Ziehen aus leerer F&E bleiben wirksam. Die Engine bindet
 die vollständige Permutation an Quelle, Choice und aktuellen Präfix.
 Die Einsicht endet mit der Choice und erzeugt keine dauerhafte Deckansicht.
+Nach einem vollen Viererfenster bringt der unmittelbar folgende Einsatz ohne
+weitere Deckänderung höchstens eine neue Karte in diesen Präfix. Wiederholungen sehen
+also nicht jeweils vier zusätzliche Karten. Die Fähigkeit erhöht die normale
+Ziehmenge pro Aktion nicht; sie verbessert die Auswahl und die verbleibende
+F&E-Reihenfolge. Ziehersetzungen wie Strategic Planning Group bleiben davon
+getrennte zusätzliche Wirkungen.
 `tests/maintenance-window/shift-planner/` enthält die fokussierten
 Engine-, CardSpec- und nativen KI-Szenarien. Die originale Illustration und
 beide vollständigen Kartenbilder sind veröffentlicht.

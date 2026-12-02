@@ -1349,7 +1349,20 @@
       "confirm": "Confirm payment"
     },
     "cardChoice": {
-      "source": "Triggered by: {card}",
+      "sourceLabel": "Triggered by",
+      "baseRule": "Game rule",
+      "resetOrder": "Reset order",
+      "order": {
+        "deck": { "rd": "R&D", "stack": "Stack" },
+        "position": "Selection position {position}",
+        "takeToGrip": "Selection position 1: take into the grip",
+        "targetSlot": "Target slot {position}: {target}",
+        "firstDraw": "1 · Draw",
+        "firstTop": "1 · Top",
+        "lastBottom": "{position} · Bottom",
+        "topPosition": "Position 1: top card of {deck}",
+        "bottomPosition": "Position {position}: bottom of the {count} cards inspected"
+      },
       "cardDisplay": "Card display",
       "all": "All",
       "selectable": "Selectable",
@@ -1416,6 +1429,8 @@
         "acceptCards": "Accept {count} cards"
       },
       "effect": {
+        "deckTopOrder": "1 becomes the top card of {deck}; {count} is the bottom of the cards inspected.",
+        "drawAfterOrder": "Then draw {count, plural, one {1 card} other {# cards}}, starting with the card in position 1.",
         "dataFortOrder": "The numbers determine the installation order. Each card is installed separately; immediately afterward, you can rez it.",
         "dataFortRez": "Temporary credits from Data Fort Reclamation are used first. The sequence then continues with the next selected card.",
         "mysteryBox": "After confirmation, the Runner chooses one shown installable program; if none can be installed, the stack is shuffled.",
@@ -1436,6 +1451,7 @@
         "heapToGrip": "The selected card is added from the heap to the grip."
       },
       "selection": {
+        "order": "Arrange {count, plural, one {# card} other {# cards}}",
         "exact": "Select {count, plural, one {# card} other {# cards}}",
         "upTo": "Select up to {count, plural, one {# card} other {# cards}}",
         "range": "Select {min} to {max} cards"

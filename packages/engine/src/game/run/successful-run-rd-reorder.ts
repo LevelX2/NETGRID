@@ -63,6 +63,7 @@ export function startSuccessfulRunRdReorder(
     minSelections: ids.length,
     maxSelections: ids.length,
     selectionOrdering: "ordered",
+    deckTopOrderPresentation: { deck: "rd", drawCount: 0 },
     stateVersion: state.stateVersion + 1,
     visibility: "hidden_info_barrier",
   };

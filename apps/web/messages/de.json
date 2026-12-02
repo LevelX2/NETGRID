@@ -1353,7 +1353,20 @@
       "confirm": "Zahlung bestätigen"
     },
     "cardChoice": {
-      "source": "Ausgelöst durch: {card}",
+      "sourceLabel": "Ausgelöst durch",
+      "baseRule": "Spielregel",
+      "resetOrder": "Reihenfolge zurücksetzen",
+      "order": {
+        "deck": { "rd": "F&E", "stack": "Stack" },
+        "position": "Auswahlposition {position}",
+        "takeToGrip": "Auswahlposition 1: in den Grip nehmen",
+        "targetSlot": "Zielslot {position}: {target}",
+        "firstDraw": "1 · Ziehen",
+        "firstTop": "1 · Oben",
+        "lastBottom": "{position} · Unten",
+        "topPosition": "Position 1: oberste Karte von {deck}",
+        "bottomPosition": "Position {position}: unterste der {count} angesehenen Karten"
+      },
       "cardDisplay": "Kartenanzeige",
       "all": "Alle",
       "selectable": "Auswählbar",
@@ -1420,6 +1433,8 @@
         "acceptCards": "{count} Karten übernehmen"
       },
       "effect": {
+        "deckTopOrder": "1 ist danach die oberste Karte von {deck}; {count} ist die unterste der angesehenen Karten.",
+        "drawAfterOrder": "Anschließend ziehst du {count, plural, one {1 Karte} other {# Karten}} – beginnend mit der Karte auf Position 1.",
         "dataFortOrder": "Die Nummern bestimmen die Installationsreihenfolge. Jede Karte wird einzeln installiert; unmittelbar danach kannst du sie rezzen.",
         "dataFortRez": "Die temporären Credits aus Data Fort Reclamation werden zuerst verwendet. Danach setzt die Sequenz mit der nächsten gewählten Karte fort.",
         "mysteryBox": "Nach der Bestätigung wählt der Runner ein gezeigtes installierbares Programm; wenn keines installierbar ist, wird der Stack gemischt.",
@@ -1440,6 +1455,7 @@
         "heapToGrip": "Die gewählte Karte wird aus dem Heap in den Grip genommen."
       },
       "selection": {
+        "order": "{count, plural, one {# Karte anordnen} other {# Karten anordnen}}",
         "exact": "{count, plural, one {# Karte auswählen} other {# Karten auswählen}}",
         "upTo": "Bis zu {count, plural, one {# Karte auswählen} other {# Karten auswählen}}",
         "range": "{min} bis {max} Karten auswählen"
