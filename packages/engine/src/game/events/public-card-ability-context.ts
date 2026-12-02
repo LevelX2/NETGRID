@@ -112,11 +112,13 @@ export function applyPublicCardAbilityContext(
       if (
         typeof iceStrengthBonusApplied !== "number" ||
         !Number.isSafeInteger(iceStrengthBonusApplied) ||
-        iceStrengthBonusApplied === 0 ||
-        iceStrengthBonusExpires !== "encounter_end" ||
+        (iceStrengthBonusExpires === "encounter_end"
+          ? iceStrengthBonusApplied === 0
+          : iceStrengthBonusExpires !== "turn_end" ||
+            iceStrengthBonusApplied < 0) ||
         !isCardDefinitionId(targetCardDefinitionId)
       )
-        throw new Error("public_encounter_strength_result_invalid");
+        throw new Error("public_ice_strength_result_invalid");
       context.iceStrengthBonusApplied = iceStrengthBonusApplied;
       context.iceStrengthBonusExpires = iceStrengthBonusExpires;
       context.targetCardDefinitionId = targetCardDefinitionId;

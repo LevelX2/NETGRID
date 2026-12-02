@@ -120,55 +120,58 @@ describe("public counter mutations", () => {
     ).toEqual([]);
   });
 
-  it("groups purgeable counters by type and public location", () => {
-    const before = {
-      cardInstances: {},
-      corp: { servers: [] },
-      purgeableRunnerVirusCounters: {
-        servers: { r1: { garbage: 2 } },
-        effects: {
-          first: { counterType: "garbage", amount: 1, serverId: "r1" },
-          second: {
-            counterType: "garbage",
-            amount: 2,
-            serverId: "r1",
+  it.each(["purge_virus_counters", "purge_runner_virus_counters"] as const)(
+    "%s publishes purged pools by type and public location",
+    (type) => {
+      const before = {
+        cardInstances: {},
+        corp: { servers: [] },
+        purgeableRunnerVirusCounters: {
+          servers: { r1: { garbage: 2 } },
+          effects: {
+            first: { counterType: "garbage", amount: 1, serverId: "r1" },
+            second: {
+              counterType: "garbage",
+              amount: 2,
+              serverId: "r1",
+            },
+            global: { counterType: "thought", amount: 1 },
           },
-          global: { counterType: "thought", amount: 1 },
         },
-      },
-    } as unknown as GameState;
-    const after = {
-      ...before,
-      purgeableRunnerVirusCounters: undefined,
-    } as unknown as GameState;
-    const action = {
-      actionId: "corp.purge.runner-virus",
-      side: "corp",
-      type: "purge_runner_virus_counters",
-      label: "Virus-Counter purgen",
-      source: "game_rule",
-      timingPoint: "corp_action.main",
-      costs: [],
-      targetRequirements: [],
-      visibility: "public",
-      expiresAtStateVersion: 1,
-    } satisfies LegalAction;
+      } as unknown as GameState;
+      const after = {
+        ...before,
+        purgeableRunnerVirusCounters: undefined,
+      } as unknown as GameState;
+      const action = {
+        actionId: "corp.purge.runner-virus",
+        side: "corp",
+        type,
+        label: "Virus-Counter purgen",
+        source: "game_rule",
+        timingPoint: "corp_action.main",
+        costs: [],
+        targetRequirements: [],
+        visibility: "public",
+        expiresAtStateVersion: 1,
+      } satisfies LegalAction;
 
-    expect(publicCounterMutationsForEvent(before, after, action)).toEqual([
-      expect.objectContaining({
-        counterType: "thought",
-        scope: { kind: "game" },
-        before: 1,
-        amount: 1,
-        after: 0,
-      }),
-      expect.objectContaining({
-        counterType: "garbage",
-        scope: { kind: "server", serverId: "r1" },
-        before: 5,
-        amount: 5,
-        after: 0,
-      }),
-    ]);
-  });
+      expect(publicCounterMutationsForEvent(before, after, action)).toEqual([
+        expect.objectContaining({
+          counterType: "thought",
+          scope: { kind: "game" },
+          before: 1,
+          amount: 1,
+          after: 0,
+        }),
+        expect.objectContaining({
+          counterType: "garbage",
+          scope: { kind: "server", serverId: "r1" },
+          before: 5,
+          amount: 5,
+          after: 0,
+        }),
+      ]);
+    },
+  );
 });

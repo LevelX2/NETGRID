@@ -446,6 +446,7 @@ export function configureCardRuntimeBootstrap() {
       iceStrengthBefore: currentStrength,
       iceStrengthAfter: currentStrength + amount,
       iceStrengthBonusApplied: amount,
+      iceStrengthBonusExpires: "turn_end",
       iceStrengthMaxCap: maxStrength,
     };
     legalAction.payload = { ...(legalAction.payload ?? {}), ...payload };

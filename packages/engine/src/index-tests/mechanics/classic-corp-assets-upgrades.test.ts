@@ -723,6 +723,7 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
       cardDefinitionId: STERDROID,
       targetCardDefinitionId: 444,
       iceStrengthBonusApplied: expect.any(Number),
+      iceStrengthBonusExpires: "turn_end",
     });
 
     state = apply(state, "corp", (action) => action.type === "end_turn");
@@ -731,6 +732,31 @@ describe("Classic Corp Asset and Upgrade Implementation Smokes", () => {
     expect(
       state.temporaryIceStrengthModifiersUntilEndOfTurn ?? [],
     ).toHaveLength(0);
+    expectValid(state);
+  });
+
+  it("publishes a capped turn-strength pulse without inventing a modifier", () => {
+    let state = corpMainClassic08Game("classic-08-sterdroid-cap");
+    const source = addRezzedCorpRootForTest(state, STERDROID, "r1", "pulse");
+    const target = addRezzedCorpIceForTest(state, 444, "rd", "crystal");
+    state.cardInstances[target]!.strengthModifier = 10;
+    const initial = structuredClone(state);
+    state = apply(state, "corp", (action) =>
+      action.type === "activated_card_ability" &&
+      action.payload?.cardId === source &&
+      action.payload?.targetCardId === target,
+    );
+    expect(state.corp.archives).toContain(source);
+    expect(state.cardInstances[target]!.strengthModifier).toBe(10);
+    expect(state.temporaryIceStrengthModifiersUntilEndOfTurn ?? []).toHaveLength(0);
+    expect(state.eventLog.at(-1)?.publicPayload).toMatchObject({
+      iceStrengthBonusApplied: 0,
+      iceStrengthBonusExpires: "turn_end",
+      targetCardDefinitionId: 444,
+    });
+    const replay = replayEvents(initial, state.eventLog.slice(initial.eventLog.length));
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
     expectValid(state);
   });
 
