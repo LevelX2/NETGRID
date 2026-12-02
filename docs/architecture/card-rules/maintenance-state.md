@@ -1,18 +1,120 @@
-# Gemeinsamer Wartungszustand
+# Überlastung und Wartung
+
+Stand: 02.12.2026
+
+Dieser Vertrag definiert die gemeinsame Kartenmechanik für Runner und Korp.
+Er ist die führende Quelle für ihre Bedeutung und kurze Schreibweise; einzelne
+Karten bestimmen ihre Wirkung, ihr Nutzungsfenster und zusätzliche Kosten.
+Er wird mit neuen Entscheidungen und tatsächlich benötigten Sonderfällen
+angepasst. Die technische Zustandsbezeichnung bleibt `maintenance`.
+
+## Begriffe und Kartentext
+
+| Begriff | Bedeutung |
+| --- | --- |
+| **Überlastung / Overload** | Die stärkere Fähigkeit legt als Kosten einen Überlastungsmarker auf ihre eigene Quelle. |
+| **überlastet / overloaded** | Die Karte bleibt installiert, ist mit diesem Marker aber abgeschaltet. |
+| **Wartung / Maintenance** | Die gedruckte Zustandsaktion bezahlt die Wiederherstellung und entfernt den Überlastungsmarker. |
+
+Französisch verwendet wie Argus **Surcharge** und **Maintenance**. Alle regulären
+Wartungsfenster-Karten verwenden in Deutsch und Englisch diese Begriffe.
+„Reparatur / Repair“ bezeichnet dort ausschließlich die ausdrücklich
+beschriebene Entfernung von Belastungsmarkern.
+
+Der verbindliche kurze Aufbau folgt Argus:
+
+```text
+Überlastung: [Nutzungsfenster und zusätzliche Kosten:] [Wirkung].
+Wartung: [Aktions- und Creditkosten]: Entferne den Überlastungsmarker.
+
+(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)
+```
+
+Englisch verwendet `Overload:`, `Maintenance:` und `Remove the overload counter.`
+Bei ICE heißt die Abschaltung im Hinweis „keine aktiven Subroutinen“ / „no active
+subroutines“. Die Überschriften stehen fett; der vollständige Klammerhinweis
+steht getrennt, kleiner und kursiv unter den Regeln. Der Hinweis erläutert
+den Marker, wiederholt aber nicht den ganzen Mechanikvertrag auf jeder Karte.
+Die Eigennennung wie bei Argus und „diese Karte“ sind gleichbedeutend.
+
+## Aktivierung, Kosten und Abschaltung
+
+Überlastung ist eine freiwillige Nutzung der bezeichneten Fähigkeit im
+angegebenen Fenster beziehungsweise des bezeichneten Subroutinenmodus.
+Das Keyword verlangt die Abschaltung als eigene Kosten; sie muss nicht
+zusätzlich im Wirkungssatz ausgeschrieben werden. Andere aufgedruckte
+Kosten gelten zusätzlich. Die Engine bindet gültige Ziele und Choices und
+prüft Quelle, Timing und alle Kosten vor der Zahlung. Ohne legale bezahlbare
+Route wird die Fähigkeit nicht angeboten; keine Teilzahlung und keine Wirkung.
+
+Die Quelle muss eine eigene installierte aktive Karte mit diesem
+Mechanikvertrag sein. Eine bereits überlastete Karte kann die Abschaltung
+nicht erneut bezahlen. Der Überlastungsmarker ist ein einzelner sichtbarer
+Zustandsmarker, kein stapelbarer Vorrat. [Belastung und Reparatur](ice-strain.md)
+beim Lastregler bilden eine eigene Mechanik mit Stärkeverlust statt Abschaltung.
+Eine Überlastung einer Runnerkarte erzeugt keinen Überlastungszustand auf
+einer Korpkarte und umgekehrt. Andere Karten reagieren nur innerhalb ihres
+ausdrücklich beschriebenen Geltungsbereichs; „eine deiner Karten“ meint nur
+Karten ihrer eigenen Seite. Ein seitenübergreifender Trigger müsste dies
+ausdrücklich festlegen und technisch umgesetzt sein.
+
+Die Abschaltung wird vor der gebundenen Wirkung bezahlt. Diese Wirkung wird
+noch abgewickelt; ihr späteres Ende richtet sich nach ihrem eigenen Vertrag.
+Bereits mit der Kostenbezahlung sind aktivierte Fähigkeiten, neue Auslösungen
+und passive Modifikatoren der Quelle inaktiv; ICE hat keine aktiven Subroutinen.
+Wartung bleibt als Zustandsaktion möglich. Einzigartigkeit, Installation und normale MU-/Hostregeln
+gelten weiter; Überlastung ist kein Trashen, Derezzen oder Deinstallieren.
+
+„Bei Runbeginn / At run start“ der Lichtbogenlampe meint unmittelbar nach
+Runbeginn und vor der ersten ICE-Annäherung. Die ein oder zwei ungerezzten
+ICE müssen auf dem angegriffenen Fort liegen und werden vor der einmaligen
+Zahlung gebunden. Die Aufdeckungen verwenden die normale Expose-Auflösung
+einschließlich Verhinderung. Weder der laufende Run noch das Aufdecken sind
+eine zweite Aktivierung der inzwischen abgeschalteten Quelle.
+
+## Wiederherstellung und Zustandsdauer
+
+Die normale Wartung ist nur bei installierter überlasteter Karte im eigenen
+Hauptaktionsfenster außerhalb eines Runs möglich. Sie bezahlt die gedruckten
+Aktions- und Creditkosten nach den ausdrücklich passenden Modifikatoren und
+entfernt den Marker. Sie ist keine Fähigkeit der abgeschalteten Karte.
+Abweichende Reparatureffekte müssen ihre Ziele und Zahlungen selbst bestimmen.
+
+Es gibt keine automatische Erholung zum Zug- oder Runende. Installierte
+Orts-/Hostwechsel und Derezzen/erneutes Rezzen entfernen den Marker nicht.
+Beim Verlassen der Installation endet der Zustand; eine spätere normale
+Installation beginnt ohne alten Überlastungsmarker. Wartung installiert oder
+rezzt die Karte nicht. Sichtbarkeit und verdeckte Informationen folgen weiter
+den normalen PlayerView-/Ereignisgrenzen.
+
+## Enginezustand und Ausführung
 
 `CardInstance.maintenance` bezeichnet eine weiterhin installierte, abgeschaltete
-Karte. Reguläre Wartungskarten deklarieren `engine.maintenance.repair` mit
+Karte. Reguläre Überlastungskarten deklarieren `engine.maintenance.repair` mit
 `actions`, `credits` und `timing: owner_main_outside_run`. Zugriffsschutz ist ein
 optionaler eigener Corp-Root-Vertrag und keine Voraussetzung für Wartung.
 
 Der neutrale Engineowner `mechanics/maintenance-state.ts` führt die gemeinsame
 Prüfung; `game/state/maintenance-state.ts` reicht sie an seine Game-Consumer weiter.
 Abilityausführung importiert die neutrale Mechanik ohne Rückkante in die Gameschicht.
-`payMaintenanceEntryCost` prüft die tatsächliche eigene Corp-Root- oder
-Runner-Rig-Installation. Gehostete Programme gehören weiterhin zum Rig.
+`payMaintenanceEntryCost` prüft die tatsächliche eigene Corp-Root-, Corp-ICE-
+oder Runner-Rig-Installation. Gehostete Programme gehören weiterhin zum Rig.
 Der Zustand wird vor der bereits gebundenen Wirkung bezahlt; weitere Kosten
-und die Wirkung bleiben Sache ihres ausführenden Owners. Wartung darf nicht
+und die Wirkung bleiben Sache ihres ausführenden Owners. Überlastung darf nicht
 noch einmal bezahlt werden. Bereits bezahlte Fortsetzungen laufen weiter.
+
+Die erste tatsächliche Abschaltung je Controller wird über
+`maintenanceEntryThisTurn` an die aktuelle `turnSerial` gebunden. Neue Spiele
+initialisieren diese Seriennummer mit null; jeder Seitenzug erhöht sie.
+Reparatur oder Zonenwechsel setzen das erste Ereignis eines Zuges nicht zurück.
+Eine erst später gewertete Agenda erhält dadurch keinen rückwirkenden Trigger.
+`maintenanceEntryCreditReward`-Quellen im Korp-Punktebereich erzeugen beim
+ersten eigenen Ereignis je eine gebundene automatische Gutschrift.
+`game/economy/maintenance-entry-credit-rewards.ts` löst sie vor der nächsten
+Action über den normalen Credit-Gain-Pfad auf. Investment Firm kann dabei
+eine bestehende Choice unterbrechen; Quelle, Restgewinne, aktive Seite und
+ursprüngliche Choice bleiben im deterministischen Zustand gebunden. Die
+Fortsetzung erhält aktuelle Optionsquotes beim zuständigen Choiceowner.
 
 Aktivierte Fähigkeiten verwenden denselben Zustandsowner über den generischen
 Preis `{ kind: enter_maintenance, amount: 1 }`. Das aktuelle Angebot bindet
@@ -36,30 +138,37 @@ zweiten Gewinn. Quelle, Fähigkeit, Ziel, Gebühren, Phase und aktueller Zustand
 werden erneut geprüft. Ein Runstartpreis kann den gerade erhaltenen Gewinn nutzen.
 
 Aktivierte Fähigkeiten, neue Lifecycle-Auslösungen und passive Modifikatoren
-in Wartung sind inaktiv. Einzigartigkeit und Installation bleiben Eigenschaften
-der Karte. Reparatur ist deshalb eine Zustandsaktion, keine Kartenfähigkeit.
+im überlasteten Zustand sind inaktiv. Einzigartigkeit und Installation bleiben
+Eigenschaften der Karte. Wartung ist deshalb eine Zustandsaktion, keine Kartenfähigkeit.
 `repair_card` wird im eigenen normalen Hauptaktionsfenster außerhalb eines Runs
 angeboten und prüft beide Ressourcen vor ihrer Zahlung. Eine derezzte Quelle
-wird durch Reparatur nicht gerezzt.
+wird durch Wartung nicht gerezzt.
 
-Installierte Orts-/Hostwechsel erhalten Wartung. Der zentrale
+Installierte Orts-/Hostwechsel erhalten Überlastung. Der zentrale
 Nach-Aktions-Abschluss entfernt den Zustand beim Verlassen der Installation;
-eine spätere Installation trägt keine alte Wartung weiter. PlayerViews zeigen
+eine spätere Installation trägt keine alte Überlastung weiter. PlayerViews zeigen
 nur den bereits sichtbaren Zustand, öffentliche und private Ereignisse folgen
 den bestehenden Sichtbarkeitsregeln. Replay verwendet dieselben Aktionen.
 
-## Gedruckte Sonderreparatur und normale Ermäßigung
+## Wartung durch andere Karten und normale Ermäßigung
 
 `mechanics/maintenance-repair.ts` quotiert für `repair_maintained_cards` ein
-oder zwei unterschiedliche eigene installierte Wartungsziele vollständig vor
-der Zahlung. Grundlage ist ihr gedruckter Reparaturpreis; die deklarierte
+oder zwei unterschiedliche eigene installierte überlastete Ziele vollständig vor
+der Zahlung. Grundlage sind ihre gedruckten Wartungscredits; die deklarierte
 Reduktion und der Mindestpreis gelten pro Ziel, Modifikatoren bleiben außen
 vor. Der vorhandene Aktivierungs- beziehungsweise Operationsowner bezahlt
-zusätzlich seine normalen Aktions-, Credit- und Quellwartungskosten. Erst die
-gebundene, erneut geprüfte Auswahl beendet die Wartung aller Ziele. Reparatur
+zusätzlich seine normalen Aktions-, Credit- und Quellüberlastungskosten. Erst die
+gebundene, erneut geprüfte Auswahl entfernt die Überlastungsmarker aller Ziele. Wartung
 installiert und rezzt keine Karte.
 
 Der passive Modifikator `maintenance_repair_cost` verändert ausschließlich
 die normale Zustandsaktion für andere eigene installierte Karten. Eine
-inaktive Quelle liefert keinen Rabatt; ihre eigene Reparatur und explizit
-modifierfreie Sonderreparaturen bleiben unverändert.
+inaktive Quelle liefert keinen Rabatt; ihre eigene Wartung und explizit
+modifierfreie Wartungseffekte bleiben unverändert. Boxenteam und Generalüberholung
+entfernen Überlastungsmarker, keine Belastungsmarker.
+
+Die technischen Namen `maintenance`, `repair_card`, `repair_maintained_cards`
+und `maintenance_repair_cost` bleiben bestehen. Aktions- und Wahltexte nennen
+den Eintritt Überlastung und die Wiederherstellung Wartung. Das sichtbare
+Zustandslabel lautet „Überlastet / Overloaded / En surcharge“; Abschaltungskosten
+heißen „Quelle überlasten / Overload source / Surcharger la source“.

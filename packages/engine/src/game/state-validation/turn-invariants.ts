@@ -37,6 +37,36 @@ export function validateIdentityAbilityUsage(
 }
 
 export function validateTurnState(errors: string[], state: GameState): void {
+  const entry = state.maintenanceEntryThisTurn;
+  if (
+    entry &&
+    (!Number.isSafeInteger(entry.turnSerial) ||
+      entry.turnSerial < 0 ||
+      !Array.isArray(entry.controllers) ||
+      entry.controllers.some((side) => side !== "corp" && side !== "runner") ||
+      new Set(entry.controllers).size !== entry.controllers.length)
+  )
+    errors.push(
+      "maintenanceEntryThisTurn must bind a turn and unique controllers.",
+    );
+  const rewards = state.pendingMaintenanceEntryCreditRewards;
+  if (
+    rewards &&
+    (!Array.isArray(rewards.remaining) ||
+      rewards.remaining.some(
+        (reward) =>
+          !state.cardInstances[reward.sourceCardId] ||
+          state.cardInstances[reward.sourceCardId]?.definitionId !==
+            reward.sourceDefinitionId ||
+          !Number.isSafeInteger(reward.amount) ||
+          reward.amount <= 0,
+      ) ||
+      (rewards.suspendedChoice !== undefined &&
+        !state.pendingCorpCreditGainReplacement))
+  )
+    errors.push(
+      "pendingMaintenanceEntryCreditRewards must retain exact reward and choice bindings.",
+    );
   if (state.runnerTurnFlags?.incubatorPendingTransforms !== undefined) {
     const pending = state.runnerTurnFlags.incubatorPendingTransforms;
     if (!Number.isInteger(pending) || pending < 0)

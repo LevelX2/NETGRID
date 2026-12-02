@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "While Monitor Lizard is the only piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses 2 credits. If they have fewer than 2 credits, they lose all their remaining credits instead.\n\n→ End the run.",
+      "While Monitor Lizard is the only piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses 2 credits, or all remaining credits if fewer.\n\n→ End the run.",
     localizations: {
       de: {
         title: "Waran",

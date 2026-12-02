@@ -83,7 +83,43 @@ export function payMaintenanceEntryCost(
 ): void {
   if (!canPayMaintenanceEntryCost(state, id))
     throw new Error("maintenance_cost_source_unavailable");
-  state.cardInstances[id]!.maintenance = true;
+  const instance = state.cardInstances[id]!;
+  const turnSerial = state.turnSerial;
+  if (!Number.isSafeInteger(turnSerial) || turnSerial! < 0)
+    throw new Error("maintenance_entry_turn_serial_missing");
+  instance.maintenance = true;
+  if (state.maintenanceEntryThisTurn?.turnSerial !== turnSerial)
+    state.maintenanceEntryThisTurn = {
+      turnSerial: turnSerial!,
+      controllers: [],
+    };
+  const entered = state.maintenanceEntryThisTurn!.controllers;
+  if (entered.includes(instance.controller)) return;
+  entered.push(instance.controller);
+  if (instance.controller !== "corp") return;
+  for (const sourceId of state.corp.scoreArea) {
+    const source = state.cardInstances[sourceId];
+    if (
+      !source ||
+      source.owner !== "corp" ||
+      source.controller !== "corp" ||
+      source.zone.side !== "corp" ||
+      source.zone.zone !== "scoreArea"
+    )
+      throw new Error("maintenance_reward_scored_source_invalid");
+    const reward = cardImplementationForDefinitionId(
+      source.definitionId,
+    )?.maintenanceEntryCreditReward;
+    if (!reward) continue;
+    const pending = (state.pendingMaintenanceEntryCreditRewards ??= {
+      remaining: [],
+    });
+    pending.remaining.push({
+      sourceCardId: sourceId,
+      sourceDefinitionId: source.definitionId,
+      amount: reward.amount,
+    });
+  }
 }
 
 /** Central post-transition leave-install cleanup; installed relocation preserves it. */

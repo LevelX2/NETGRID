@@ -1,7 +1,7 @@
 # Runner-Planowner: Aufgaben und Grenzen
 
 Status: **aktuelle fachliche Verträge mit ausdrücklich offenen Fähigkeiten**  
-Stand: 2026-11-28
+Stand: 2026-12-02
 
 Die [Ownerkarte](README.md#planowner-und-implementierungen) verbindet jede
 registrierte Modul-ID mit ihrer Implementierung. Diese Seite definiert die
@@ -826,6 +826,25 @@ aktuellen Engine-Entscheidung. Bei einem bestehenden Zahlungsfenster
 müssen auch die ursprüngliche Aktions-ID und die Fenster-ID übereinstimmen.
 
 ## 3. `runner.contest_remote`
+
+Eine bekannte aktive, ungewartete und unbegrenzte Ein-Aktions-Rückführung
+offener Nichtagenden aus den Archives unter F&E ist bei nur einer oder zwei
+verbleibenden F&E-Karten ein konkretes Denial-Ziel. Der gemeinsame
+Access-Funktionsfakt bindet Quelle, aktuelle Sicht, Deckanzahl und mindestens
+ein wirklich offenes geeignetes Archivziel. Verdeckte Archivkarten werden
+nicht erraten; ein größeres F&E, eine inaktive Quelle oder ausschließlich
+verdeckte Ziele begründen diesen aktuellen Zweck nicht.
+
+Zielbewertung und tatsächlicher Access-Trash verwenden denselben aktuellen
+Funktionsfakt sowie die echten Preise und Reserven. Der bestehende Remote-
+Owner ordnet diesen gebundenen Trash-Zweck in P4 dem Druck auf die normale
+Deckout-Siegbedingung zu. Er wird dadurch weder zu einem garantierten Sieg
+noch zu einer terminalen Wertungsfrist. Gegenantworten und unbekanntes ICE
+bleiben offen. Die Finanzierungsangabe eines Runziels enthält auch die
+tatsächlich quotierte Prerun-Creditreserve; eine dort geblockte Creditlücke
+darf nicht zugleich als fehlender Geldbedarf veröffentlicht werden.
+`access/corp-deck-recovery.native.test.ts` prüft die tatsächliche Auswahl,
+Zahlung und Engine-Fortsetzung sowie Sicht-, Zustands- und Budgetgrenzen.
 
 Am Zwei-Punkte-Matchpoint kann bereits ein einzelnes ICE ein verdecktes,
 noch nicht avanciertes Wertungsziel schützen. Der öffentliche Terminalfakt
@@ -2013,16 +2032,37 @@ Quellbindung, unveränderte Action/Ownership und exakte Optionszahlen.
 
 Ein wiederverwendbarer Post-Pass-Derez mit eigener Wartung kann als begrenzte
 Vorbereitung zugelassen werden. `post-break-derez-development.ts` verlangt
-einen ruhigen Entwicklungshorizont, freie MU und einen vollständig sichtbaren
-Ein-ICE-Pfad, den ein vorhandener aktiver Breaker vollständig brechen kann.
+einen ruhigen Entwicklungshorizont, freie MU und einen vollständig bekannten,
+gerezzten ICE-Pfad. Vorhandene aktive Breaker müssen jede Schicht vollständig
+brechen können; unbekannte innere Schichten werden nicht ausgelassen.
 Aktuelle Installation, vollständiger Break, spätere Aktivierung und
 Economy-Mindestreserve müssen zusammen finanziert sein. Die Vorbereitung
 kauft eine bedingte Folgeoption; sie erzeugt weder einen Run noch garantierte
-gegnerische Rezkosten. Eine so ausdrücklich zugelassene aktuelle
+gegnerische Rezkosten. Auch der letzte aktuelle Klick darf diese Vorbereitung
+bezahlen; der Folge-Run benötigt später neue Engineangebote. Die konservative
+Pfadreserve setzt Breakerstärke je ICE zurück und zählt keine endlichen
+Ressourcen oder zustandsändernden Breaks mehrfach. Eine so ausdrücklich zugelassene aktuelle
 Development-Action wird durch die allgemeinere Handdiagnose `no_current_need`
 nicht nachträglich gesperrt. Andere Kosten-, MU- und Reservesperren bleiben
 wirksam. Die nativen Polymorph-Kontrollen verwenden die normalen 45-Karten-
 Testdecks und sichern tatsächliche Auswahl, Engine-Ausführung und Replay ab.
+
+Die normale Wartung derselben überlasteten installierten Derez-Funktion gehört ebenfalls
+Development. `post-break-derez-repair-facts.ts` bindet das aktuelle
+Engineangebot an Quelle, Version und vollständigen Klick-/Creditpreis;
+`post-break-derez-repair.ts` verwendet dieselbe begrenzte Vorbereitung wie die
+Installation. Bereits belegte MU und Installationskosten werden dabei nicht
+erneut berechnet. Wartung, vollständiger sichtbarer Break, spätere
+Aktivierung und Mindestreserve müssen finanziert bleiben. Ohne diesen
+Verbraucher, bei einer Wertungsfrist oder zu wenig Geld hält Development die
+Aktion ausdrücklich als derzeit nicht produktiv zurück. Sie bleibt damit
+zugeordnet, ohne einen Reparaturzwang oder eine allgemeine Ersatzroute zu
+erzeugen. Die Projektion endet nach der bezahlten Wartung an der realen
+Engine-Fortsetzung. Native Kontrollen auf dem aktuellen Engine-Stand sichern
+tatsächliche Wartung, Routing, Zahlungsgrenzen und Replay. Gegenfälle prüfen
+Wertungsfrist, zu wenig Geld und fehlenden bekannten Verbraucher. Die
+Lebenszyklusprüfung umfasst Installation, Nutzung, Überlastung und deren
+normale Wartung. Der technische Engineaktionstyp bleibt `repair_card`.
 
 Modulwechsel behält die normale Zuständigkeit des installierten Programms:
 Eine aktuelle Breaker-Antwort wird als exakt gequotete Installation im
@@ -3438,8 +3478,13 @@ verfügbare Abwehraktion.
 
 Ein kanonisch gebundener Post-Pass-Derez, der den Run fortsetzt und seine
 Quelle in Wartung versetzt, wird getrennt vom Derez mit Run-Abbruch bewertet.
-Der aktuelle Owner verlangt das letzte passierte ICE, eine frische erhaltene
-Runreserve und weiterhin bezahlbaren Zugriff. Nur ein sichtbarer Rezpreis
+Der aktuelle Owner verlangt das gerade vollständig gebrochene, passierte ICE,
+eine frische erhaltene Runreserve und weiterhin bezahlbaren Zugriff. Vor
+weiteren ICE wird nur eine ICE-Quelle ohne Wirkung auf andere Karten
+derezzed: Gedruckte Subroutinen und ausschließlich eigene Stärkemodifikatoren
+verändern die verbleibenden ICE nicht. Das Entfernen der Quelle darf die übrige Pfadprojektion nicht
+verändern. Andere Quellen bleiben bis zum abgeschlossenen Pfad zurückgestellt.
+Nur ein sichtbarer Rezpreis
 oberhalb der aktuellen Zahlung begründet bedingten Druck. Ein späterer
 gegnerischer Rez wird nicht als garantiert angenommen. Die gemeinsame
 Kostenprojektion konsumiert den exakt gebundenen Credit- und Wartungspreis

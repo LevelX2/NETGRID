@@ -25,6 +25,7 @@ import { UnsafeEventPayloadError } from "./view/surface-policy";
 import { checkWinConditions } from "./win-conditions";
 
 import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
+import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
 
 export type ApplyActionCoreHost = {
   actions: {
@@ -152,6 +153,7 @@ function applyLegalAction(
       if (legalAction.side === "runner" && next.run?.phase === "encounter_ice")
         delete next.run.encounterStartSources;
       host.actions.performAction(next, legalAction, playerAction);
+      resolveMaintenanceEntryCreditRewards(next, legalAction);
       if (next.runnerDrawSequence?.originActionId.length === 0) {
         next.runnerDrawSequence.originActionId = legalAction.actionId;
       }

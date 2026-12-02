@@ -410,7 +410,7 @@ export type AddCurrentEncounterIceStrengthEffectImplementation = {
   target: "encountered_ice_on_source_fort" | "encountered_ice";
   amount: number;
   expires: "encounter_end";
-  runEndCounter?: {
+  encounterEndCounter?: {
     counterType: Extract<CounterType, "strain">;
     amount: number;
     counterEffect: {

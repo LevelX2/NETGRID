@@ -322,7 +322,7 @@ export function continueRun(
   );
   if (postEncounterDamage.suspended) return;
   if (state.winner) return;
-  cleanupEncounterDurationMarkers(host.encounter.resolutionHost());
+  cleanupEncounterDurationMarkers(host.encounter.resolutionHost(), legalAction);
   host.cleanup.resetBreakerStrength();
   if (ended) {
     host.callbacks.finishRun(false, legalAction);

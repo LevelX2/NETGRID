@@ -11,12 +11,12 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "2 credits: Prevent 1 Net damage from the current damage packet.\n\nDuring your own run, pay 1 credit and put Crash Cart into maintenance as costs: Prevent up to 3 Net or meat damage from the current damage packet.\n\nMark maintenance with a visible marker. While in maintenance, all abilities are inactive; Repair remains available as a state action.\n\nRepair — Only while Crash Cart is installed and in maintenance, during your main phase outside a run: Spend an action and 2 credits: End its maintenance.",
+      "2 credits: Prevent 1 Net damage from the current damage packet.\n\nOverload: During your own run, 1 credit: Prevent up to 3 Net or meat damage from the current damage packet.\n\nMaintenance: 1 action + 2 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     localizations: {
       de: {
         title: "Notfallwagen",
         rulesText:
-          "2 Credits: Verhindere 1 Netzschaden aus dem aktuellen Schadenspaket.\n\nWährend deines eigenen Runs, 1 Credit, versetze Notfallwagen als Kosten in Wartung: Verhindere bis zu 3 Netz- oder Fleischschaden aus dem aktuellen Schadenspaket.\n\nKennzeichne Wartung mit einem sichtbaren Marker. In Wartung sind sämtliche Fähigkeiten abgeschaltet; Reparatur bleibt als Zustandsaktion verfügbar.\n\nReparatur — Nur solange Notfallwagen installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 2 Credits: Beende seine Wartung.",
+          "2 Credits: Verhindere 1 Netzschaden aus dem aktuellen Schadenspaket.\n\nÜberlastung: Während deines eigenen Runs, 1 Credit: Verhindere bis zu 3 Netz- oder Fleischschaden aus dem aktuellen Schadenspaket.\n\nWartung: 1 Aktion + 2 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
       },
     },
   },

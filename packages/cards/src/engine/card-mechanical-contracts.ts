@@ -92,6 +92,13 @@ export type CardMechanicalDefinition = {
     };
   };
   corpRootRezCreditOutcome?: CorpRootRezCreditOutcomeImplementation;
+  /** Automatic income from the controller's first maintenance entry each turn. */
+  maintenanceEntryCreditReward?: {
+    availability: "corp_scored";
+    trigger: "first_own_maintenance_entry_each_turn";
+    amount: number;
+    visibility: "public";
+  };
   advanceable?: {
     while: "installed_before_and_after_rez";
   };
@@ -260,6 +267,7 @@ type AddressableMechanicalFamilyKey =
   | "icebreakerSubtypeChange"
   | "installTargetBinding"
   | "rezTargetBinding"
+  | "maintenanceEntryCreditReward"
   | "printedSubroutines"
   | "relativeIce"
   | "remainingReplacementLongtail"
@@ -304,6 +312,7 @@ type CanonicalMechanicalFamilies = Omit<
     | "hostedProgramCapacity"
     | "hostedProgramModifiers"
     | "maintenance"
+    | "maintenanceEntryCreditReward"
     | "modifiers"
     | "selfStealCosts"
     | "agendaAccessReplacement"

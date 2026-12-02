@@ -12,25 +12,23 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     capabilityText: [
       {
-        capabilityKey: capabilityKey("trash_resource_from_wide_faceup_board"),
-        actionLabel: "Trash a face-up Runner resource",
+        capabilityKey: capabilityKey("trash_resource_after_multiple_runs"),
+        actionLabel: "Trash an installed Runner resource",
       },
     ],
     rulesText:
-      "Play Forced Divestment only if the Runner has at least 4 face-up installed resources.\n\nTrash 1 face-up installed resource controlled by the Runner of your choice.",
+      "Play Forced Divestment only if the Runner initiated at least 3 runs during their last turn.\n\nTrash 1 installed resource controlled by the Runner of your choice.",
     localizations: {
       de: {
         capabilityText: [
           {
-            capabilityKey: capabilityKey(
-              "trash_resource_from_wide_faceup_board",
-            ),
-            actionLabel: "Offene Runner-Ressource trashen",
+            capabilityKey: capabilityKey("trash_resource_after_multiple_runs"),
+            actionLabel: "Installierte Runner-Ressource trashen",
           },
         ],
         title: "Entflechtung",
         rulesText:
-          "Spiele Entflechtung nur, falls der Runner mindestens 4 offen installierte Ressourcen hat.\n\nTrashe 1 offen installierte Ressource des Runners deiner Wahl.",
+          "Spiele Entflechtung nur, falls der Runner während seines letzten Zugs mindestens 3 Runs begonnen hat.\n\nTrashe 1 installierte Ressource des Runners deiner Wahl.",
       },
     },
   },
@@ -58,15 +56,14 @@ export const cardSpec = {
         advancementRequirement: null,
         agendaPoints: null,
       },
-      playCost: { kind: "fixed", credits: 3 },
+      playCost: { kind: "fixed", credits: 2 },
       strength: { kind: "not_applicable" },
     },
     corpUtility: {
-      capabilityKey: capabilityKey("trash_resource_from_wide_faceup_board"),
+      capabilityKey: capabilityKey("trash_resource_after_multiple_runs"),
       addressability: ["plan", "action", "quote", "debug"],
       kind: "trash_runner_resources",
-      minimumFaceupResources: 4,
-      faceupOnly: true,
+      minimumRunsLastTurn: 3,
       min: 1,
       max: 1,
       selectionOrdering: "unordered",

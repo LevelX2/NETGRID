@@ -86,7 +86,7 @@ it.each([
 
 it("retains the exact credit-loss and independent end-run text in both languages", () => {
   expect(monitor.text.rulesText).toBe(
-    "While Monitor Lizard is the only piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses 2 credits. If they have fewer than 2 credits, they lose all their remaining credits instead.\n\n→ End the run.",
+    "While Monitor Lizard is the only piece of ice on its data fort, it has +3 strength.\n\n→ The Runner loses 2 credits, or all remaining credits if fewer.\n\n→ End the run.",
   );
   expect(monitor.text.localizations.de.rulesText).toBe(
     "Solange Waran das einzige ICE seines Datenforts ist, hat es +3 Stärke.\n\n→ Der Runner verliert 2 Credits, soweit vorhanden.\n\n→ Beende den Run.",

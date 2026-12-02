@@ -12,7 +12,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Spend an action: Gain 2 credits.\n\nSpend an action and put Front Money into maintenance: Gain 4 credits and initiate a run. Activate this ability only if you can initiate a legal run after gaining the credits. Pay normal run initiation costs; you may use the credits gained to do so.\n\nMark maintenance with a visible marker. While in maintenance, all abilities are inactive; Repair remains available as a state action.\n\nRepair — Only while Front Money is installed and in maintenance, during your main phase outside a run: Spend an action and 3 credits: End its maintenance.",
+      "1 action: Gain 2 credits.\n\nOverload: 1 action: Gain 4 credits and initiate a run. Use only if you can initiate a legal run after gaining the credits. Pay normal run initiation costs; you may use the credits gained to do so.\n\nMaintenance: 1 action + 3 credits: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey(
@@ -31,7 +31,7 @@ export const cardSpec = {
       de: {
         title: "Vorschuss",
         rulesText:
-          "Eine Aktion: Erhalte 2 Credits.\n\nEine Aktion, versetze Vorschuss in Wartung: Erhalte 4 Credits und beginne einen Run. Aktiviere diese Fähigkeit nur, wenn du nach dem Geldgewinn einen legalen Run beginnen kannst. Bezahle die normalen Runstartkosten; dafür darfst du die erhaltenen Credits verwenden.\n\nKennzeichne Wartung mit einem sichtbaren Marker. In Wartung sind alle Fähigkeiten abgeschaltet; Reparatur bleibt als Zustandsaktion verfügbar.\n\nReparatur — Nur wenn Vorschuss installiert und in Wartung ist, in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 3 Credits: Beende seine Wartung.",
+          "1 Aktion: Erhalte 2 Credits.\n\nÜberlastung: 1 Aktion: Erhalte 4 Credits und beginne einen Run. Nur wenn du nach dem Geldgewinn einen legalen Run beginnen kannst. Bezahle die normalen Runstartkosten; dafür darfst du die erhaltenen Credits verwenden.\n\nWartung: 1 Aktion + 3 Credits: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

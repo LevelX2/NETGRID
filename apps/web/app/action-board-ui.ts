@@ -3261,10 +3261,21 @@ export function hasLegalAction(
   return actions.some((action) => action.type === type);
 }
 
+export function isHandDiscardChoice(
+  choice: PlayerView["pendingChoice"] | null | undefined,
+): boolean {
+  return (
+    choice?.kind === "select_cards" &&
+    (choice.source === "discard_phase" ||
+      choice.presentationKey === "corp_hand_archive_discard")
+  );
+}
+
 export function shouldUseCardChoicePanel(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): boolean {
-  if (choice.kind !== "select_cards") return false;
+  if (choice.kind !== "select_cards" || isHandDiscardChoice(choice))
+    return false;
   if (cardChoiceIsReadonlyPrivateLook(choice)) return true;
   if (choice.source.startsWith("v1922.corp_archives_to_hq")) return true;
   if (isHiddenZoneReadableCardChoiceSource(choice.source)) return true;
@@ -3444,7 +3455,7 @@ export function shouldUseFieldCardChoice(
 ): boolean {
   if (choice.kind !== "select_cards") return false;
   if (isDataFortReclamationRezChoice(choice)) return false;
-  if (choice.source === "discard_phase") return false;
+  if (isHandDiscardChoice(choice)) return false;
   if (choice.source.startsWith("v1922.corp_archives_to_hq")) return false;
   if (choice.source.startsWith("corp.start_of_run_redirect.herman_reorder"))
     return false;
@@ -5319,7 +5330,7 @@ export function choiceOptionPresentationLabel(
     );
   }
   if (
-    choice.source === "discard_phase" ||
+    isHandDiscardChoice(choice) ||
     isHqBottomCardChoice(choice) ||
     (choice.kind === "select_cards" &&
       option.card?.known &&

@@ -131,14 +131,14 @@ Ein Runner richtet am bekannten, noch intakten Sicherheitshindernis ein einzelne
 
 ### Stellwerk / Switchyard
 
-Eine schwere Konzern-Schaltanlage verlegt einen einzelnen Verteidigungsemitter vom nun dunklen, offenen Spenderanschluss auf die innere Empfangsposition eines anderen Zugangs. Die zusammenhängende Schiene und Hauptleitung zeigen die Umleitung; es entsteht keine zweite Kopie der Verteidigung.
+Ein großer Kreuzschlitten mit Kupferschienen, sichtbarem Antrieb und genau einem getragenen Verteidigungsemitter bildet das Stellwerk. Leerer Nebenanschluss und kurze Schienenabgänge zeigen die räumliche Verlagerung. Keine zweite Verteidigungskopie, Hallenübersicht oder Personen.
 
-- Karte / originale Revision: `card:mw-c23` / `33363beb-150c-4981-9cd5-7d59d65065f7`
-- Originaler Artefakthash: `bbf0baba82b2121b5adc7791a720d6e3aa223a0b25e3d5cc30911dad00cc77d3`
-- Projektasset: `mw-c23-switchyard-v1.png`; 1448 × 1086 Pixel; Status `draft`
-- Bild-SHA-256: `a829b269f56c6153448017bb221adec34542d6d7c40964e821e9076a8e1bd12e`
-- Exakter Prompt: [mw-c23-switchyard-v1.prompt.txt](mw-c23-switchyard-v1.prompt.txt); SHA-256 `4478b332f77ae12e70623fb322e662ab36d4df2c02bfba08bbc9cb1c400d17c8`
-- Ausschnitt: Ein einzelner Emitter sitzt auf dem Schienentransfer vor dem hell geschützten Empfänger. Das offene Spenderportal und seine leere Halterung bleiben sichtbar ungeschützt. Klare helle Industriearchitektur und kleine Fachkraft, keine lesbaren Beschriftungen; eigenständige räumliche Umleitung statt Ventil oder Schott. Der Beschnitt muss beide Portale und die zentrale Schaltanlage erhalten.
+- Neue originale Geräteillustration mit integriertem `image_gen` vom 02.12.2026 nach Nutzerauftrag.
+- Kartenbindung: `card:mw-c23` / `0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967`
+- Projektasset: `mw-c23-switchyard-v2.png`; 1536 × 1024 Pixel.
+- Bild-SHA-256: `6168f8c0cc01cec1847a0a761945efb35afe66ddde0660f37027884d67aac035`
+- Exakter Prompt: [mw-c23-switchyard-v2.prompt.txt](mw-c23-switchyard-v2.prompt.txt); SHA-256 `e379262213a1e6f370a4658ba9b655c58ebec097efd0942f900f01364b41e5de`
+- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`; charakteristische Teile unterhalb der Titelzeile erhalten. DE/EN-Satz kommt aus den aktuellen CardSpecs.
 
 ### Anlaufreserve / Startup Reserve
 
@@ -157,14 +157,15 @@ Zwei weitere mit `image_gen` erzeugte und unabhängig als Entwurf angenommene Sz
 
 ### Pufferkern / Buffer Core
 
-Eine kompakte am Runner-Gurt befestigte Einheit kombiniert ein kühles, festes Speichergitter mit einem begrenzten Satz kleiner warmer Pufferzellen. Ein einzelnes Anschlusskabel versorgt das bereits aufgebaute Cyberdeck. Persönliche Hardware für Speicherplatz und endliche Werkzeugnutzung, keine Programminstallation, Geldbörse oder automatische Auffüllung.
+Der vertraute Pufferkern mit Wabengitter und drei Pufferzellen liegt etwas kleiner auf einer warm beleuchteten Werkbank. Bordeauxrotes Gehäuse und graue Metallkanten ergänzen türkisfarbenen Speicher und warme Zellen. Stoffkante, Schraubendreherspitze und Unterlegscheibe beleben die Ränder; keine Person.
 
-- Karte / originale Revision: `card:mw-r11` / `367500cc-92a8-4435-8d94-72bdde18f822`
-- Originaler Artefakthash: `fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443`
-- Projektasset: `mw-r11-buffer-core-v1.png`; 1448 × 1086 Pixel; Status `draft`
-- Bild-SHA-256: `40170c8019c7def1f1f48e8e98beb3d7c40f6d71edf21824c3879dbaec856e09`
-- Exakter Prompt: [mw-r11-buffer-core-v1.prompt.txt](mw-r11-buffer-core-v1.prompt.txt); SHA-256 `19ef564aabaabd8d6ecb73d525d0291b53ae535d140b9ccc437b71bdd2119431`
-- Ausschnitt: Speichergitter und begrenzte Pufferzellen sind getrennt erkennbar. Eine plausible behandschuhte Hand stellt den Anschluss zum Deck her; keine offene Programmkassette oder Textzeichen. Enge Außenszene führt Runnerpalette fort. Beim Beschnitt Gitter, Zellen und Anschluss gemeinsam erhalten.
+- Am 02.12.2026 angenommene Bildvariante; generative Bearbeitung des eigenen bisherigen Motivs mit integriertem `image_gen`. Geräteform und charakteristische Teile bleiben erhalten.
+- Eingabe: `mw-r11-buffer-core-v2.png` / SHA-256 `441e04d03ad30274a5efa43be02a4cc4bf10615533de064b1a9d1802dadd194a` im Git-Stand `783331287`.
+- Kartenbindung: `card:mw-r11` / `fc540d1717e445764caa954f9acb84fa9682f6d8d4c7f35e960fca4da95d9443`
+- Projektasset: `mw-r11-buffer-core-v3.png`; 1536 × 1024 Pixel.
+- Bild-SHA-256: `5d732234b80ed5bf2afea56c553d6be9d2e96a076472138a882247f2db547d70`
+- Exakter Prompt: [mw-r11-buffer-core-v3.prompt.txt](mw-r11-buffer-core-v3.prompt.txt); SHA-256 `a2fa713a6879a0684dba438fd69fbf6914214c4c20210aa077d0965c4ee4d16f`
+- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`. Der vorhandene Rahmen erhält das etwas weitere Motiv einschließlich der kleinen Randdetails.
 
 ### Speicherbank / Memory Bank
 
@@ -429,14 +430,15 @@ Ein ausziehbares Seitenfach am tragbaren Runnerdeck hält mehrere voneinander ge
 
 ### Phantomsender / Phantom Transmitter
 
-Ein kleiner physischer Wegwerfsender erzeugt einen einzigen blassen menschlichen Signaltrug im verzweigten Netzgang. Ein Suchfaden wendet sich der leeren Projektion zu; sein endgültiger Ausgang bleibt offen. Verbrauchte Sicherung und auslaufender Puls zeigen den verbrauchten Täuschungsversuch. Die neu gemeldete Vorrangfrage gegenüber Crash Space bleibt ausdrücklich offen; keine universelle Tracegarantie, Tagentfernung oder automatische ICE-Passage.
+Der vertraute Phantomsender mit Antennenring, Gurt und Sicherung steht etwas kleiner auf einer feuchten Brüstung. Schieferblaues Gehäuse, kühle Stahlkanten und bernsteinfarbener Signalspalt unterscheiden die Farbstimmung. Rohr, Stecker und ferner Signaltrug bleiben dezente Randdetails.
 
-- Karte / originale Revision: `card:mw-r16` / `4062f5b4-e0ef-434e-9416-9483f7ca1dbe`
-- Originaler Artefakthash: `6c5abd24376e55b6cafbb3c454a79618f933fa60c7d4af79c115ce6b7dc2948a`
-- Projektasset: `mw-r16-phantom-transmitter-v1.png`; 1448 × 1086 Pixel; Status `draft`
-- Bild-SHA-256: `c7a03c25b8766a3ef3daedb95dea721deb792efb08cc87dca3c46c578142bd82`
-- Exakter Prompt: [mw-r16-phantom-transmitter-v1.prompt.txt](mw-r16-phantom-transmitter-v1.prompt.txt); SHA-256 `730e6b72d11b7f4763e97b5bc3b0dfe619bdd7f1c90eeb01d314efc84bd6579d`
-- Ausschnitt: Eine große plausible Kupferantenne mit gelöster Sicherung, ein einzelner entfernter Phantomumriss und ein kleiner realer Runner auf anderem Weg sind unterscheidbar. Suchfaden und Spiegelbild bleiben als Signalvorgang lesbar, ohne sichtbare Zerstörung eines Verfolgers oder absolute Schutzblase. Keine lesbare Schrift oder Logos. Sender, Signaltrug und Wegeverzweigung gemeinsam erhalten.
+- Am 02.12.2026 angenommene Bildvariante; generative Bearbeitung des eigenen bisherigen Motivs mit integriertem `image_gen`. Geräteform und charakteristische Teile bleiben erhalten.
+- Eingabe: `mw-r16-phantom-transmitter-v3.png` / SHA-256 `86a4f29ae7820d893d515d76dc524715349c24ebfc785acf7549df508bf35899` im Git-Stand `783331287`.
+- Kartenbindung: `card:mw-r16` / `392f1e43a6a7ebef5930f91267310f6365bf185424a35c86fe46e7646a553dfd`
+- Projektasset: `mw-r16-phantom-transmitter-v4.png`; 1536 × 1024 Pixel.
+- Bild-SHA-256: `043167392a72efe57a085be7795a53285937238edae2a35a4fa1fbe97ac502e4`
+- Exakter Prompt: [mw-r16-phantom-transmitter-v4.prompt.txt](mw-r16-phantom-transmitter-v4.prompt.txt); SHA-256 `52018fbfb95230a7f74b9cb23b7026bf2267265a082bf4f8c529056433e662b8`
+- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`. Der vorhandene Rahmen erhält das etwas weitere Motiv einschließlich der kleinen Randdetails.
 
 ### Notfallwagen: nachvollziehbarer einzelner Korrekturschritt
 
@@ -470,14 +472,14 @@ Ein einziges zusammenhängendes segmentiertes Sicherheitswesen folgt mehreren of
 
 ### Reservestation / Reserve Substation
 
-Eine kleine lokale Versorgungsstation hält einzelne versiegelte Energiekartuschen in endlichen Steckplätzen bereit. Eine Fachkraft koppelt eine davon gezielt an einen zuvor dunklen Verteidigungsemitter. Die Nahszene zeigt zweckgebundene Rezversorgung statt Anlaufreserves großem Infrastrukturvorrat oder freiem Einkommen; sie verneint keinen späteren regelkonformen erneuten Rez.
+Eine kompakte Reservestation mit halbkreisförmigem Magazin, endlichen Energiekartuschen und großem Versorgungsanschluss bildet ein zusammenhängendes Gerät. Leere Sockel zeigen verbrauchten Vorrat. Keine Bedienperson; klare Abgrenzung von Anlaufreserves flachem Reservefachbestand.
 
-- Karte / originale Revision: `card:mw-c16` / `ff610942-bd2d-4447-a4f0-9b447b570fc8`
-- Originaler Artefakthash: `2239acbdaf2dc7d44232e47b2c9a2f6c68a0ce2ef5756779f8f7f205e50f8df2`
-- Projektasset: `mw-c16-reserve-substation-v1.png`; 1448 × 1086 Pixel; Status `draft`
-- Bild-SHA-256: `cc0f870742928fdb560dce6bc6b3562c80f78db6a36b6c30965affcd5c36af59`
-- Exakter Prompt: [mw-c16-reserve-substation-v1.prompt.txt](mw-c16-reserve-substation-v1.prompt.txt); SHA-256 `4dc63806378bcf42509236cd71cdccc2372e090cbaaf084a05cb87c87643ff20`
-- Ausschnitt: Gefüllte und leere einzelne Schrankplätze, eingelegte Kartusche und massive Verbindung zum blauen Verteidigungsemitter sind klar getrennt. Zwei behandschuhte Hände wirken plausibel; Kleidung und Geräte bleiben ohne erkennbare Zeichen oder Logos. Endlicher lokaler Vorrat ohne Zuführleitung oder Geldstapel. Vorrat, Einsetzhandlung und Verteidigung zusammen erhalten.
+- Neue originale Geräteillustration mit integriertem `image_gen` vom 02.12.2026 nach Nutzerauftrag.
+- Kartenbindung: `card:mw-c16` / `2239acbdaf2dc7d44232e47b2c9a2f6c68a0ce2ef5756779f8f7f205e50f8df2`
+- Projektasset: `mw-c16-reserve-substation-v2.png`; 1536 × 1024 Pixel.
+- Bild-SHA-256: `176b10f96404536278042e832e185a0898950d36fe26e62810b17680bd5836dd`
+- Exakter Prompt: [mw-c16-reserve-substation-v2.prompt.txt](mw-c16-reserve-substation-v2.prompt.txt); SHA-256 `b0812f9303fc5f64abdd16653af4aa0dc852d56d952ae19795702624df104a6e`
+- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`; charakteristische Teile unterhalb der Titelzeile erhalten. DE/EN-Satz kommt aus den aktuellen CardSpecs.
 
 ## Weitere unabhängig geprüfte originale Bildentwürfe: Bruchlinie, Lichtbogenlampe, Werkzeugindex
 
@@ -496,14 +498,14 @@ Ein verbrauchtes schmales Programmband zeichnet eine feine leuchtende Bruchlinie
 
 ### Lichtbogenlampe / Arc Lamp
 
-Ein virtuelles Lichtbogenprogramm fächert sein Suchlicht über zwei getrennte, weiterhin dunkle Verteidigungsformen im Nebel. Die Beleuchtung macht Formen sichtbar, ohne sie zu rezzen, zu brechen oder zu passieren. Eine geöffnete ruhige Antriebskupplung am Lampenkörper deutet die begrenzte Leistungsspitze mit Ausfall an; jenseits des Lichtkegels bleibt Unbekanntes.
+Die vorhandene virtuelle Lichtbogenlampe wird unterhalb der Titelzeile platziert. Ihr charakteristischer Reflektor und Lampenkörper bleiben im aktuellen Programmfenster sichtbar. Die originale Illustration und ihr Suchlicht werden weiterverwendet; keine Person.
 
-- Karte / originale Revision: `card:mw-r08` / `967da5d0-a1ee-4867-babb-c838208fc022`
-- Originaler Artefakthash: `3fa3911cc477ac67dfd56ad89ab19f82c25ee611dbeae84a568f8dfe07e32b67`
-- Projektasset: `mw-r08-arc-lamp-v1.png`; 1448 × 1086 Pixel; Status `draft`
+- Unveränderte Originalillustration; Bildplatzierung am 02.12.2026 überarbeitet.
+- Kartenbindung: `card:mw-r08` / `3fa3911cc477ac67dfd56ad89ab19f82c25ee611dbeae84a568f8dfe07e32b67`
+- Projektasset: `mw-r08-arc-lamp-v1.png`; 1448 × 1086 Pixel.
 - Bild-SHA-256: `dcef3cf96d2eadbea8b33fa7c747a05deeb789379a0341a2b1e00d5b31e9ba17`
 - Exakter Prompt: [mw-r08-arc-lamp-v1.prompt.txt](mw-r08-arc-lamp-v1.prompt.txt); SHA-256 `c8d775825c10901ed6efca71a932f5b3f4f35538c9b723250b5e59be970fb51a`
-- Ausschnitt: Ein dominanter klarer Lampenkörper wirft einen breiten weißen Aufklärungskegel über zwei getrennte dunkle Strukturen. Keine inneren Betriebslichter der Ziele, kein Schnittstrahl und keine Statistikanzeigen. Die offene seitliche Kupplung ist plausibel, ohne das Motiv zu überladen. Linse, Lichtkegel und beide Formen zusammen bewahren.
+- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`; charakteristische Teile unterhalb der Titelzeile erhalten. DE/EN-Satz kommt aus den aktuellen CardSpecs.
 
 ### Werkzeugindex / Tool Index
 
@@ -544,14 +546,14 @@ Am 01.12.2026 bestätigte der Nutzer das neue Geräteporträt und beauftragte di
 
 ### Aktentresor / Records Vault
 
-Eine Aktenkraft senkt zwei versiegelte Datenkassetten mit verdeckten Inhalten in die unterste Ebene eines tiefen Förderarchivs. Ein getrennter Rückgabeschub zeigt Kartenumlauf, ohne Inhalte oder garantiert neuen Ersatz preiszugeben. Die Bearbeitungsstation dimmt nach dem Eingriff, der normale Korridor bleibt offen: Handumschichtung statt Zugriffssperre.
+Ein einzelner gepanzerter Aktentresor mit diagonaler Kupferverriegelung, quadratischem Schloss und getrennten Kassetteneinschüben steht groß im Vordergrund. Kassetten bleiben geschlossen und unbeschriftet. Keine Aktenkraft oder tiefe Archivszene.
 
-- Karte / originale Revision: `card:mw-c19` / `41d17fde-2a4f-4201-8683-d587966990b2`
-- Originaler Artefakthash: `5504f227667e1eabbc30240ff7dde4c35f9ff52d43fc6f53f5cb984d01cee9e6`
-- Projektasset: `mw-c19-records-vault-v1.png`; 1448 × 1086 Pixel; Status `draft`
-- Bild-SHA-256: `1db1ba0e870982b434f4d3b38436b5161ed971aa56467eb3ac2ebe326bcc361b`
-- Exakter Prompt: [mw-c19-records-vault-v1.prompt.txt](mw-c19-records-vault-v1.prompt.txt); SHA-256 `f5d4f56b501cb783b9723ed40c31cc63c2be00ce1d9da925987c406fcf4fdaa7`
-- Ausschnitt: Zwei blanke geschlossene Kassetten, Förderweg in große Tiefe und eigener Rückgabeschub sind klar. Keine Inhalte oder Agenden werden aufgedeckt; der Hintergrundkorridor bleibt offen. Hände, Haltung und Maschinen sind plausibel. Wiederkehrende helle Korp-Arbeitskleidung bleibt eine gestalterische Familie, keine behauptete Figurenidentität. Kassetten, Förderschlitz und räumliche Tiefe zusammen bewahren.
+- Neue originale Geräteillustration mit integriertem `image_gen` vom 02.12.2026 nach Nutzerauftrag.
+- Kartenbindung: `card:mw-c19` / `5504f227667e1eabbc30240ff7dde4c35f9ff52d43fc6f53f5cb984d01cee9e6`
+- Projektasset: `mw-c19-records-vault-v2.png`; 1536 × 1024 Pixel.
+- Bild-SHA-256: `e6098048e29dc0963ef9f0603070af80ae1b01dedf96ad4410d4b031d9dca6a1`
+- Exakter Prompt: [mw-c19-records-vault-v2.prompt.txt](mw-c19-records-vault-v2.prompt.txt); SHA-256 `ba8cca08f20d4256ba9edacda29a77d96d78c74ade086f7e80eaffda03b67efb`
+- Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`; charakteristische Teile unterhalb der Titelzeile erhalten. DE/EN-Satz kommt aus den aktuellen CardSpecs.
 
 ## Weitere unabhängig geprüfte originale Bildentwürfe: Kaltarchiv, Nachbild, Rig-Doktor
 

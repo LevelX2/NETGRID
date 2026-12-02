@@ -8,8 +8,8 @@ import { selectedCorpScoredIceInstallOptions } from "./corp-scored-ice-install-c
 import { scoredIceInstallSource } from "../corp/defense/scored-ice-install";
 import { selectedRunnerSubroutinePaymentOptionIds } from "../runner/run-window/run-window-subroutine-payment";
 import { selectedRunnerOptionalRunChoice } from "../runner/run-window/run-window-optional-choices";
-import { selectedCorpFaceupResourceTrashChoiceOptionIds } from "./corp-hardware-trash-choice";
-import { corpFaceupResourceTrashOperationProfile } from "./corp-canonical-card-facts";
+import { selectedCorpResourceTrashOptionIdsFromResidentPunishPlan } from "../corp/punish/resource-trash-choice";
+import { corpResourceTrashOperationProfile } from "./corp-canonical-card-facts";
 import {
   parseCardDefinitionId,
   validOptionalCardDefinitionIds,
@@ -754,19 +754,14 @@ export function selectedChoicesForDecision(
   if (
     input.side === "corp" &&
     choice.source === "card_implementation.runner_installed_multi_trash" &&
-    corpFaceupResourceTrashOperationProfile(choice.sourceCardDefinitionId)
+    corpResourceTrashOperationProfile(choice.sourceCardDefinitionId)
   ) {
-    const selected = selectedCorpFaceupResourceTrashChoiceOptionIds(
+    const selected = selectedCorpResourceTrashOptionIdsFromResidentPunishPlan(
       input,
       action,
+      currentPortfolio,
     );
-    if (!selected)
-      throw unresolvedChoiceFailure(
-        input,
-        action,
-        "The public resource-trash choice requires exact current Engine options and visible Runner resources.",
-      );
-    return resolved(selected, "corp_faceup_resource_trash");
+    return resolved(selected, "resident_corp_resource_trash");
   }
   if (
     input.side === "corp" &&

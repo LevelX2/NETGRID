@@ -46,6 +46,11 @@ Dieses Glossar hält die Regelbegriffe der englischen `CardSpec.text.rulesText`-
 | tag / tagged         | Tag / getaggt               | tag / tagué                |
 | Virus counter        | Virus-Counter               | pion Virus                 |
 | counter              | Counter                     | pion                       |
+| Overload (keyword)   | Überlastung                 | Surcharge                  |
+| overload counter     | Überlastungsmarker          | pion Surcharge             |
+| Maintenance (state action) | Wartung               | Maintenance                |
+| strain counter       | Belastungsmarker            | marqueur de tension        |
+| Repair (strain removal) | Reparatur                | Réparation                 |
 | Net damage           | Netzwerkschaden             | dégâts réseau              |
 | brain damage         | Hirnschaden                 | dégâts cérébraux           |
 | meat damage          | Fleischschaden              | dégâts physiques           |

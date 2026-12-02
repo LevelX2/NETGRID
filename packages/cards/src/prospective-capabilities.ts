@@ -62,6 +62,7 @@ export const PROSPECTIVE_CLASS_BY_FAMILY = {
   leavePlayCleanup: "statically_compilable",
   lifecycle: "requires_engine_quote",
   maintenance: "requires_engine_quote",
+  maintenanceEntryCreditReward: "requires_engine_quote",
   modifiers: "statically_compilable",
   printedSubroutines: "requires_engine_quote",
   regionBaseline: "unknown",

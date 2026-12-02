@@ -123,8 +123,7 @@ export type CardCorpUtilityImplementation = (
     }
   | {
       kind: "trash_runner_resources";
-      minimumFaceupResources: number;
-      faceupOnly: true;
+      minimumRunsLastTurn: number;
       min: number;
       max: number;
       selectionOrdering: "unordered";

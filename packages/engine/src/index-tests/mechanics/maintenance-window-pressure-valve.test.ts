@@ -29,7 +29,8 @@ import {
   clearEncounterIceStrengthBonuses,
   validateEncounterIceStrengthAction,
 } from "../../ability-engine/encounter-ice-strength";
-import { resolveRunEndIceCounters } from "../../game/run/run-end-ice-counters";
+import { resolveEncounterEndIceCounters } from "../../ability-engine/installed-ice-counters";
+import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
 import { configureCardRuntimeBootstrap } from "../../game/engine-runtime-internal/card-runtime-bootstrap";
 import { resolveActivatedCardImplementationAbility } from "../../ability-engine/card-implementation-runtime-activated-resolve";
 
@@ -45,6 +46,7 @@ function fixture(
     support?: number;
     strain?: number;
     base?: number;
+    outerIce?: number;
     fort?: "hq" | "rd";
     rezzed?: boolean;
     inner?: number;
@@ -52,7 +54,7 @@ function fixture(
 ) {
   const extras = [
     { id: REGULATOR, quantity: options.copies ?? 1 },
-    { id: WALL, quantity: 2 },
+    { id: options.outerIce ?? WALL, quantity: 2 },
     { id: OTHER, quantity: 1 },
     ...(options.support ? [{ id: options.support, quantity: 1 }] : []),
     ...(options.inner ? [{ id: options.inner, quantity: 1 }] : []),
@@ -86,7 +88,7 @@ function fixture(
     state.cardInstances[inner]!.rezzed = true;
     state.cardInstances[inner]!.faceup = true;
   }
-  const ice = putCorpIceOnServer(state, "hq", WALL);
+  const ice = putCorpIceOnServer(state, "hq", options.outerIce ?? WALL);
   state.cardInstances[ice]!.strengthModifier = (options.base ?? 5) - 2;
   if (options.strain)
     state.cardInstances[ice]!.counters = { strain: options.strain };
@@ -241,7 +243,7 @@ function toCorpMain(state: GameState) {
 }
 
 describe("Lastregler / Load Regulator", () => {
-  it("boosts for free once per source/run, stacks, expires at encounter end and wears the exact ICE after unsuccessful runs", () => {
+  it("boosts once per source/run, then wears the exact ICE at encounter end before any same-run reentry", () => {
     const f = fixture("regulator-stacks", { copies: 2 });
     const initial = structuredClone(f.state);
     let s = start(f.state);
@@ -255,23 +257,12 @@ describe("Lastregler / Load Regulator", () => {
     expect(strength(s, f.ice)).toBe(13);
     expect(s.corp.credits).toBe(credits);
     expect(s.corp.servers.find((v) => v.id === "hq")!.root).toEqual(f.sources);
-    expect(s.run!.runEndIceCounters).toHaveLength(2);
+    expect(s.run!.encounterEndIceCounters).toHaveLength(2);
     expect(s.cardInstances[f.ice]!.maintenance).toBeUndefined();
     s = passIce(s, f.breaker);
-    expect(strength(s, f.ice)).toBe(5);
-    expect(s.cardInstances[f.ice]!.counters?.strain).toBeUndefined();
-    // A re-entry into an encounter in the same Run does not renew either source.
-    const reentry = structuredClone(s);
-    reentry.run!.phase = "encounter_ice";
-    reentry.run!.encounteredIceId = f.ice;
-    reentry.run!.position = { kind: "ice", serverId: "hq", iceIndex: 0 };
-    reentry.timingPoint = "run.encounter_ice";
-    clearEncounterIceStrengthBonuses(reentry.run!);
-    expect(action(reentry, f.sources[0]!)).toBeUndefined();
-    expect(action(reentry, f.sources[1]!)).toBeUndefined();
-    s = apply(s, "runner", (a) => a.type === "jack_out");
     expect(strength(s, f.ice)).toBe(3);
     expect(s.cardInstances[f.ice]!.counters?.strain).toBe(2);
+    expect(s.run!.encounterEndIceCounters).toBeUndefined();
     expect(s.eventLog.at(-1)!.publicPayload.counterMutations).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
@@ -286,6 +277,20 @@ describe("Lastregler / Load Regulator", () => {
         }),
       ]),
     );
+    // A re-entry into an encounter in the same Run does not renew either source.
+    const reentry = structuredClone(s);
+    reentry.run!.phase = "encounter_ice";
+    reentry.run!.encounteredIceId = f.ice;
+    reentry.run!.position = { kind: "ice", serverId: "hq", iceIndex: 0 };
+    reentry.timingPoint = "run.encounter_ice";
+    clearEncounterIceStrengthBonuses(reentry);
+    expect(strength(reentry, f.ice)).toBe(3);
+    expect(action(reentry, f.sources[0]!)).toBeUndefined();
+    expect(action(reentry, f.sources[1]!)).toBeUndefined();
+    s = apply(s, "runner", (a) => a.type === "jack_out");
+    expect(strength(s, f.ice)).toBe(3);
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(2);
+    expect(s.eventLog.at(-1)!.publicPayload.counterMutations).toBeUndefined();
     s = start(s);
     s = use(s, f.sources[0]!);
     expect(strength(s, f.ice)).toBe(7);
@@ -296,24 +301,54 @@ describe("Lastregler / Load Regulator", () => {
     replay(initial, s);
   });
 
-  it("keeps the delayed markers separate when two copies strengthen different ICE in one run", () => {
+  it("settles each ICE's markers before a different ICE is encountered in the same run", () => {
     const f = fixture("regulator-two-targets", { copies: 2, inner: 622 });
     const initial = structuredClone(f.state);
     let s = use(start(f.state), f.sources[0]!);
     s = passIce(s, f.breaker);
-    expect(s.cardInstances[f.ice]!.counters?.strain).toBeUndefined();
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
+    expect(s.run!.encounterEndIceCounters).toBeUndefined();
     s = continueRunner(s);
     if (s.timingPoint === "run.approach_ice")
       s = apply(s, "corp", (a) => a.type === "decline_rez");
     expect(s.run!.encounteredIceId).toBe(f.inner);
     s = use(s, f.sources[1]!);
     expect(
-      s.run!.runEndIceCounters?.map((record) => record.targetIceId),
-    ).toEqual([f.ice, f.inner]);
+      s.run!.encounterEndIceCounters?.map((record) => record.targetIceId),
+    ).toEqual([f.inner]);
     s = continueRunner(s);
     expect(s.run).toBeUndefined();
     expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
     expect(s.cardInstances[f.inner!]!.counters?.strain).toBe(1);
+    replay(initial, s);
+  });
+
+  it("settles strain before Vortex redirects into a fresh encounter with the same ICE", () => {
+    const f = fixture("regulator-vortex-reentry", { outerIce: 19 });
+    const initial = structuredClone(f.state);
+    let s = use(start(f.state), f.sources[0]!);
+    expect(strength(s, f.ice)).toBe(9);
+    s = continueRunner(s);
+    expect(s.pendingChoice?.source).toContain("classic_deflector");
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBeUndefined();
+    s = applyChoice(s, "corp", "server_hq");
+    expect(s.run!.encounteredIceId).toBe(f.ice);
+    expect(s.run!.phase).toBe("encounter_ice");
+    expect(s.run!.encounterEndIceCounters).toBeUndefined();
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
+    expect(strength(s, f.ice)).toBe(4);
+    expect(action(s, f.sources[0]!)).toBeUndefined();
+    expect(s.eventLog.at(-1)!.publicPayload.counterMutations).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ counterType: "strain", after: 1 }),
+      ]),
+    );
+    s = continueRunner(s);
+    s = applyChoice(s, "corp", "decline");
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
+    s = continueRunner(s);
+    s = apply(s, "runner", (a) => a.type === "jack_out");
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
     replay(initial, s);
   });
 
@@ -359,7 +394,9 @@ describe("Lastregler / Load Regulator", () => {
       }
       const initial = structuredClone(s);
       s = passIce(s, f.breaker);
-      expect(strength(s, f.ice)).toBe(5);
+      expect(strength(s, f.ice)).toBe(4);
+      expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
+      expect(s.run!.encounterEndIceCounters).toBeUndefined();
       s = apply(s, "runner", (a) => a.type === "continue_run");
       for (let i = 0; s.run && i < 15; i++) {
         const next = getLegalActions(s, "runner").find((a) =>
@@ -391,10 +428,10 @@ describe("Lastregler / Load Regulator", () => {
     const f = fixture("regulator-replacement", { copies: 2 });
     const s = use(start(f.state), f.sources[0]!);
     uninstallCorpInstalledCardToHq(s, f.ice);
-    expect(s.run!.runEndIceCounters).toBeUndefined();
+    expect(s.run!.encounterEndIceCounters).toBeUndefined();
     expect(s.run!.encounterIceStrengthBonuses).toBeUndefined();
     const replacement = putCorpIceOnServer(s, "hq", WALL);
-    resolveRunEndIceCounters(s);
+    resolveEncounterEndIceCounters(s);
     expect(s.cardInstances[replacement]!.counters?.strain).toBeUndefined();
     expect(s.cardInstances[f.ice]!.counters?.strain).toBeUndefined();
     expect(s.run!.successfulRunAbilityUsedSourceIds).toContain(f.sources[0]);
@@ -430,8 +467,8 @@ describe("Lastregler / Load Regulator", () => {
     s = continueRunner(s);
     s = toCorpMain(s);
     uninstallCorpInstalledCardToHq(s, f.sources[0]!);
-    s.cardInstances[f.ice]!.rezzed = false;
-    s.cardInstances[f.ice]!.faceup = false;
+    derezInstalledCorpIce(s, f.ice);
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
     s.cardInstances[f.ice]!.counters = { strain: 4, mark: 2 };
     s.cardInstances[f.other]!.counters = { strain: 3 };
     s.cardInstances[f.inner!]!.maintenance = true;
@@ -466,6 +503,27 @@ describe("Lastregler / Load Regulator", () => {
     expect(s.cardInstances[f.inner!]!.maintenance).toBe(true);
     expect(s.corp.clicks).toBe(clicks - 2);
     expect(s.corp.credits).toBe(credits - 2);
+    replay(initial, s);
+  });
+
+  it("keeps incurred encounter strain through derez and a fresh paid rez", () => {
+    const f = fixture("regulator-strain-derez-rez");
+    let s = passIce(use(start(f.state), f.sources[0]!), f.breaker);
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
+    expect(s.run!.encounterEndIceCounters).toBeUndefined();
+    derezInstalledCorpIce(s, f.ice);
+    expect(s.cardInstances[f.ice]!.rezzed).toBe(false);
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
+    const initial = structuredClone(s);
+    s = apply(s, "runner", (a) => a.type === "jack_out");
+    const credits = s.corp.credits;
+    s = start(s);
+    expect(s.cardInstances[f.ice]!.rezzed).toBe(true);
+    expect(s.corp.credits).toBeLessThan(credits);
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
+    expect(strength(s, f.ice)).toBe(4);
+    s = continueRunner(s);
+    expect(s.cardInstances[f.ice]!.counters?.strain).toBe(1);
     replay(initial, s);
   });
 
@@ -578,7 +636,7 @@ describe("Lastregler / Load Regulator", () => {
       if (!regulatorFirst) s = use(s, f.sources[0]!);
       expect(strength(s, f.ice)).toBe(regulatorFirst ? 10 : 14);
       s = passIce(s, f.breaker);
-      expect(strength(s, f.ice)).toBe(regulatorFirst ? 6 : 10);
+      expect(strength(s, f.ice)).toBe(regulatorFirst ? 5 : 9);
       s = apply(s, "runner", (a) => a.type === "jack_out");
       expect(strength(s, f.ice)).toBe(regulatorFirst ? 5 : 9);
       s = toCorpMain(s);

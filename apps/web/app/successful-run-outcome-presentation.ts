@@ -5,15 +5,12 @@ import type {
   PublicGameEvent,
 } from "@netgrid/shared";
 
-export const WEATHER_TO_FINANCE_PIPE_DEFINITION_ID =
-  330;
+export const WEATHER_TO_FINANCE_PIPE_DEFINITION_ID = 330;
 
 export type SuccessfulRunOutcomePresentation = {
   eventId: MatchEventId;
   sourceDefinitionId: CardDefinitionId;
   sourceTitle: string;
-  headline: string;
-  resultText: string;
   creditLoss: number;
   serverLabel: string;
 };
@@ -40,8 +37,6 @@ export function successfulRunOutcomePresentationFromEvent(
     eventId: event.eventId,
     sourceDefinitionId,
     sourceTitle,
-    headline: "Erfolgreicher HQ-Run",
-    resultText: `Korp verliert ${creditLoss} ${creditLoss === 1 ? "Credit" : "Credits"}. Kein Karten-Access auf HQ.`,
     creditLoss,
     serverLabel: "HQ",
   };

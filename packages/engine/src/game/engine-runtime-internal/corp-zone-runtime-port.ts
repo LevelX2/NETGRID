@@ -57,7 +57,7 @@ export type CorpZoneRuntimePort = {
   ) => string;
   exposeInstalledCorpCardTargets: (
     state: GameState,
-    _scope: "inside_data_fort" | "any_installed",
+    scope: "inside_data_fort" | "any_installed",
   ) => CardInstanceId[];
   exposeInstalledCorpCardsChoiceOptions: (
     state: GameState,

@@ -1192,6 +1192,7 @@ function evaluateRunnerRunTarget(
       : (lastClickBypassReserve ?? params.centralPostRunReserve);
   const targetFundingNeed = runnerRunTargetFundingNeed({
     routeQuote,
+    prerunReserveQuote,
     creditsAfterRun,
     economyPosture,
     ...(boundPostRunReserve !== undefined ? { boundPostRunReserve } : {}),
@@ -2765,6 +2766,9 @@ function recommendationForRunTarget(params: {
 
 function runnerRunTargetFundingNeed(params: {
   routeQuote: NonNullable<RunnerRunTargetEvaluation["routeQuote"]>;
+  prerunReserveQuote: NonNullable<
+    RunnerRunTargetEvaluation["prerunReserveQuote"]
+  >;
   creditsAfterRun: number;
   economyPosture: RunnerEconomyPosture;
   consumeCurrentGoalReserve: boolean;
@@ -2774,13 +2778,17 @@ function runnerRunTargetFundingNeed(params: {
   const liquidCreditsSpent =
     params.creditsAfterRun <
     params.economyPosture.creditReservePolicy.currentCredits;
-  const protectedLiquidReserve =
+  const baseProtectedLiquidReserve =
     params.boundPostRunReserve ??
     (params.consumeCurrentGoalReserve ||
     !liquidCreditsSpent ||
     params.economyPosture.creditReservePolicy.phase === "opening"
       ? params.economyPosture.minimumCreditFloor
       : params.economyPosture.desiredCreditReserve);
+  const protectedLiquidReserve = Math.max(
+    baseProtectedLiquidReserve,
+    params.prerunReserveQuote.requiredCredits,
+  );
   const postRunFloorGap = Math.max(
     0,
     protectedLiquidReserve - params.creditsAfterRun,

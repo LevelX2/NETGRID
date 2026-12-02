@@ -18,6 +18,7 @@ import {
 } from "../../actions/corp-hand-archive-facts";
 import type { CorpHandManagementSignal } from "./hand-management-types";
 import type { ResidentPlanPortfolio } from "../../plans/resident-plan-portfolio";
+import type { PlanActionDisposition } from "../../plans/plan-scheduler";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -25,7 +26,10 @@ import {
 import type { DiscardKeepScorer } from "../../runtime/discard-choice-selection";
 import { selectedCorpDiscardChoiceOptionIds } from "../../runtime/corp-discard-choice-selection";
 
-function currentNeed(input: AiDecisionInput, card: VisibleCard) {
+export function corpHandArchiveCurrentNeed(
+  input: AiDecisionInput,
+  card: VisibleCard,
+) {
   const ability = card.definitionId
       ? corpHandArchiveFunction(card.definitionId)
       : undefined,
@@ -45,6 +49,23 @@ function currentNeed(input: AiDecisionInput, card: VisibleCard) {
     return "restore_mandatory_draw_horizon" as const;
   return undefined;
 }
+/** A recognized legal function stays hand-owned after its bounded need ends. */
+export function corpHandArchiveNoNeedDisposition(
+  input: AiDecisionInput,
+  action: LegalAction,
+): PlanActionDisposition | undefined {
+  const facts = currentCorpHandArchiveAbility(input, action);
+  if (!facts || corpHandArchiveCurrentNeed(input, facts.source)) return;
+  return {
+    actionId: action.actionId,
+    disposition: "explicitly_nonproductive",
+    ownerModuleId: "corp.hand_and_agenda_management",
+    evidenceCode:
+      facts.effect.kind === "corp_faceup_archives_card_to_rd_bottom"
+        ? "corp_hand_archive_current_mandatory_draw_horizon_sufficient"
+        : "corp_hand_archive_current_hq_refill_not_needed",
+  };
+}
 /** Both real normal repair and the real operation compete for the same specific restored function. */
 export function corpHandArchiveFunctionSignals(
   input: AiDecisionInput,
@@ -59,7 +80,7 @@ export function corpHandArchiveFunctionSignals(
   const repairs = input.legalActions
     .flatMap((action) => {
       const r = currentCorpHandArchiveRestoration(input, action),
-        need = r && currentNeed(input, r.target);
+        need = r && corpHandArchiveCurrentNeed(input, r.target);
       return r &&
         need &&
         input.playerView.own.clicks >= r.cost.clicks + 1 &&
@@ -143,7 +164,7 @@ export function corpHandArchiveFunctionSignals(
       continue;
     }
     const q = currentCorpHandArchiveAbility(input, action),
-      need = q && currentNeed(input, q.source);
+      need = q && corpHandArchiveCurrentNeed(input, q.source);
     if (!q || !need || !candidates.some((c) => c.actionId === action.actionId))
       continue;
     result.push({

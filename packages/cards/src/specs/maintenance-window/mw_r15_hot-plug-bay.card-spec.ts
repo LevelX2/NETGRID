@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "Your maximum hand size is increased by 1.\n\nDuring your run, after you approach a rezzed piece of ice and before the encounter begins, you may put Hot-Plug Bay into maintenance as a cost: Install a program from your hand without spending an additional action. Pay its normal installation costs and meet its normal MU and hosting requirements. Use this ability only if you can legally install the chosen program.\n\nRepair — Only while in maintenance, during your main phase outside a run: Spend an action and 1 credit: End Hot-Plug Bay's maintenance.",
+      "Your maximum hand size is increased by 1.\n\nOverload: During your run, after approaching rezzed ice and before the encounter: Install a program from your hand without an additional action. Pay normal installation costs; MU and hosting requirements apply.\n\nMaintenance: 1 action + 1 credit: Remove the overload counter.\n\n(Overload: Put 1 overload counter on this card; no active abilities.)",
     capabilityText: [
       {
         capabilityKey: capabilityKey("install_grip_program_before_encounter"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Wechselschacht",
         rulesText:
-          "Deine maximale Handgröße ist um 1 erhöht.\n\nWährend deines Runs, nachdem du dich einem gerezzten ICE genähert hast und bevor die Begegnung beginnt, darfst du Wechselschacht als Kosten in Wartung versetzen: Installiere ein Programm aus deiner Hand ohne zusätzliche Aktion. Bezahle seine normalen Installationskosten und erfülle seine normalen MU- und Hostbedingungen. Verwende diese Fähigkeit nur, wenn du das gewählte Programm legal installieren kannst.\n\nReparatur — Nur bei bestehender Wartung in deinem Hauptzug außerhalb eines Runs: Eine Aktion und 1 Credit: Beende die Wartung von Wechselschacht.",
+          "Deine maximale Handgröße ist um 1 erhöht.\n\nÜberlastung: Während deines Runs, nach der Annäherung an ein gerezztes ICE und vor der Begegnung: Installiere ein Programm aus deiner Hand ohne zusätzliche Aktion. Bezahle die normalen Installationskosten; MU- und Hostbedingungen gelten.\n\nWartung: 1 Aktion + 1 Credit: Entferne den Überlastungsmarker.\n\n(Überlastung: 1 Überlastungsmarker auf diese Karte; keine aktiven Fähigkeiten.)",
         capabilityText: [
           {
             capabilityKey: capabilityKey(

@@ -1,5 +1,10 @@
 export type { CorpIceRezDerezDiscount } from "./corp-ice-rez-payment";
 export type {
+  CorpRootRezPreparationQuote,
+  CorpRootRezPreparationReceiver,
+  CorpRezDiscountSubtypeOption,
+} from "./corp-root-rez-preparation";
+export type {
   CorpRunRezSurcharge,
   CorpRunRezSurchargeDefinition,
 } from "./corp-run-rez-surcharge";
@@ -1931,8 +1936,8 @@ export type RunState = {
     amount: number;
     expires: "encounter_end";
   }>;
-  /** Resolved target-bound aftermath; independent of source activity. Cleared on target departure. */
-  runEndIceCounters?: Array<{
+  /** Current-encounter aftermath; independent of source activity. Cleared on target departure. */
+  encounterEndIceCounters?: Array<{
     runId: RunId;
     sourceCardInstanceId: CardInstanceId;
     sourceDefinitionId: CardDefinitionId;
@@ -2653,6 +2658,18 @@ export type GameState = {
   stateVersion: number;
   turnSerial?: number;
   seed: string;
+  /** First maintenance entry is tracked even before a reward agenda is scored. */
+  maintenanceEntryThisTurn?: { turnSerial: number; controllers: Side[] };
+  /** Automatic scored-agenda gains; an ordinary replacement may suspend them. */
+  pendingMaintenanceEntryCreditRewards?: {
+    returnActiveSide?: Side;
+    remaining: Array<{
+      sourceCardId: CardInstanceId;
+      sourceDefinitionId: CardDefinitionId;
+      amount: number;
+    }>;
+    suspendedChoice?: PendingChoice;
+  };
   randomCounter: number;
   randomDrawRecords: RandomDrawRecord[];
   aiTurnPlanRandomCounter?: number;
@@ -2831,7 +2848,6 @@ export type GameState = {
       | "access_hardware_trash_by_advancement"
       | "access_program_trash_by_advancement"
       | "access_daemon_trash";
-    faceupOnly?: true;
     targetCardType: "resource" | "hardware" | "program" | "daemon";
     minimumTargets: number;
     maximumTargets: number;
@@ -4443,8 +4459,8 @@ export type VisibleCorpEncounterDefenseQuote =
     }
   | VisibleCorpEncounterStrengthQuote;
 
-/** Conditional run-end consequence; the marker applies if its exact ICE remains installed. */
-export type VisibleEncounterStrengthRunEndCounter = {
+/** Encounter-end consequence; the marker applies if its exact ICE remains installed. */
+export type VisibleEncounterStrengthEncounterEndCounter = {
   counterType: "strain";
   amount: number;
   counterEffect: {
@@ -4515,7 +4531,7 @@ export type VisibleCorpEncounterStrengthPreparationQuote = {
       rezCredits: number;
       activationCredits: number;
       corpCreditsAfterPreparationAndUse: number;
-      runEndCounter: VisibleEncounterStrengthRunEndCounter | null;
+      encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
       remainingEndTheRunCount: number;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
@@ -4547,7 +4563,7 @@ export type VisibleCorpEncounterStrengthQuote = {
   | {
       complete: true;
       corpCreditsAfter: number;
-      runEndCounter: VisibleEncounterStrengthRunEndCounter | null;
+      encounterEndCounter: VisibleEncounterStrengthEncounterEndCounter | null;
       before: VisibleEffectiveIceRunQuote;
       after: VisibleEffectiveIceRunQuote;
       beforeExchange: VisibleCorpIceRezResourceExchangeQuote | null;

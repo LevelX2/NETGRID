@@ -50286,7 +50286,7 @@
     },
     {
       "cardId": 624,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:9959755d7559a181",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:79f6d129a1c75b05",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 624,
@@ -50305,7 +50305,7 @@
                 "scope": "ice",
                 "timing": "persistent",
                 "resource": "strength",
-                "target": "ice.run_end_strain_strength_penalty",
+                "target": "ice.encounter_end_strain_strength_penalty",
                 "amountKind": "dynamic",
                 "finite": false
               },
@@ -50350,7 +50350,7 @@
             "scope": "ice",
             "timing": "persistent",
             "resource": "strength",
-            "target": "ice.run_end_strain_strength_penalty",
+            "target": "ice.encounter_end_strain_strength_penalty",
             "amountKind": "dynamic",
             "finite": false
           },
@@ -51201,7 +51201,7 @@
     },
     {
       "cardId": 638,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:de36b92331cd9d1f",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ac3eb55e62733072",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:c3e066bdcf477de1",
       "hint": {
         "cardId": 638,
@@ -51246,6 +51246,7 @@
           "advance",
           "gain_credits_on_score",
           "install_remote",
+          "maintenanceEntryCreditReward",
           "score_agenda",
           "scoredAgenda"
         ]
@@ -51596,7 +51597,7 @@
     },
     {
       "cardId": 645,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:999d25b5f438dbe9",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:c7af1c38f5c6f654",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:e6f26c793d8b7ab5",
       "hint": {
         "cardId": 645,
@@ -51626,6 +51627,7 @@
           "encounter_ice",
           "install_ice",
           "rez_ice",
+          "subtype_killer",
           "subtype_sentry",
           "trash_program_unless_runner_pays"
         ]
@@ -52520,7 +52522,7 @@
     },
     {
       "cardId": 658,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:d7cfa6a0a9af6bbc",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:1ae368b241ce2b6e",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:30c12475c5d013c9",
       "hint": {
         "cardId": 658,
@@ -52601,6 +52603,7 @@
           "repair_card",
           "rez_ice",
           "source_text_disable",
+          "subtype_bloodhound",
           "subtype_sentry"
         ]
       }
@@ -52934,7 +52937,7 @@
     },
     {
       "cardId": 663,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:b0952aaca97ddb28",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:ac3ee27cf3253568",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:2667f07aaa688566",
       "hint": {
         "cardId": 663,
@@ -52950,7 +52953,7 @@
             "kind": "resource_trash",
             "scope": "installed_card",
             "timing": "action",
-            "target": "runner.faceup_resource",
+            "target": "runner.resource",
             "amount": 1,
             "finite": true
           }
@@ -52961,7 +52964,7 @@
           "effect_scope:installed_card",
           "effect_timing:action"
         ],
-        "costProfile": { "clicks": 1, "credits": 3 },
+        "costProfile": { "clicks": 1, "credits": 2 },
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,

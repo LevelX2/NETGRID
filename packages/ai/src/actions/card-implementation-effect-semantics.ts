@@ -1,4 +1,5 @@
 import { applyRunnerInformationRepairFacts } from "./runner-information-repair-facts";
+import { applyPostBreakDerezRepairFacts } from "./post-break-derez-repair-facts";
 import type { LegalAction } from "@netgrid/shared";
 import {
   canonicalCapabilityId,
@@ -19,6 +20,8 @@ export function applyCardImplementationEffectSemantics(
     action,
   );
   if (informationRepair !== candidate) return informationRepair;
+  const derezRepair = applyPostBreakDerezRepairFacts(candidate, action);
+  if (derezRepair !== candidate) return derezRepair;
   if (isCanonicalCorpArchivesRootAction(candidate, action)) {
     const quote = action.corpArchivesRootInstallQuote!;
     return {

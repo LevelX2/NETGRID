@@ -103,6 +103,7 @@ const ENGINE_KEY_LIST = [
   "leavePlayCleanup",
   "lifecycle",
   "maintenance",
+  "maintenanceEntryCreditReward",
   "modifiers",
   "printedSubroutines",
   "regionBaseline",
@@ -225,6 +226,7 @@ const ALWAYS_ADDRESSABLE_FAMILIES = new Set([
   "icebreakerSubtypeChange",
   "installTargetBinding",
   "rezTargetBinding",
+  "maintenanceEntryCreditReward",
   "printedSubroutines",
   "relativeIce",
   "remainingReplacementLongtail",
@@ -380,6 +382,35 @@ export function assertCardSpecContract(spec: CardSpec): void {
     characteristics.strength,
     "$cardSpec.engine.characteristics.strength",
   );
+  if (engine.maintenanceEntryCreditReward !== undefined) {
+    const path = "$cardSpec.engine.maintenanceEntryCreditReward";
+    const reward = closedObject(
+      engine.maintenanceEntryCreditReward,
+      new Set([
+        "capabilityKey",
+        "abilityKey",
+        "addressability",
+        "availability",
+        "trigger",
+        "amount",
+        "visibility",
+      ]),
+      path,
+    );
+    if (
+      identity.side !== "corp" ||
+      identity.cardType !== "agenda" ||
+      reward.availability !== "corp_scored" ||
+      reward.trigger !== "first_own_maintenance_entry_each_turn" ||
+      reward.visibility !== "public" ||
+      !Number.isSafeInteger(reward.amount) ||
+      Number(reward.amount) <= 0
+    )
+      invalid(
+        path,
+        "requires public first-entry income from a scored Corp agenda",
+      );
+  }
   if (engine.maintenance !== undefined) {
     const path = "$cardSpec.engine.maintenance";
     const m = closedObject(
@@ -1660,7 +1691,7 @@ function assertCurrentEncounterIceStrengthEffects(
               "amount",
               "expires",
               "visibility",
-              "runEndCounter",
+              "encounterEndCounter",
             ],
       ),
       `${path}.effects[0]`,
@@ -1680,16 +1711,16 @@ function assertCurrentEncounterIceStrengthEffects(
         `${path}.effects[0]`,
         "requires the current source-fort ICE, a positive fixed amount and encounter-end expiry",
       );
-    if (effect.runEndCounter !== undefined) {
+    if (effect.encounterEndCounter !== undefined) {
       const delayed = closedObject(
-        effect.runEndCounter,
+        effect.encounterEndCounter,
         new Set(["counterType", "amount", "counterEffect"]),
-        `${path}.effects[0].runEndCounter`,
+        `${path}.effects[0].encounterEndCounter`,
       );
       const counterEffect = closedObject(
         delayed.counterEffect,
         new Set(["kind", "amountPerCounter", "minimumStrength"]),
-        `${path}.effects[0].runEndCounter.counterEffect`,
+        `${path}.effects[0].encounterEndCounter.counterEffect`,
       );
       if (
         runnerTarget ||

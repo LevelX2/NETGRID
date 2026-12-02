@@ -773,7 +773,7 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [660, "icebreaker_abilities_maintenance_break_subroutine"],
   [661, "search_nonbreaker_program_to_grip"],
   [662, "recover_faceup_heap_program"],
-  [663, "trash_resource_from_wide_faceup_board"],
+  null,
   [664, "break_wall_subroutines"],
   [664, "pump_strength_three"],
   [665, "break_code_gate_subroutines"],
@@ -810,4 +810,6 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [652, "move_rezzed_other_fort_ice_at_run_start"],
   null,
   [672, "choose_rez_ice_subtype"],
+  [638, "maintenance_entry_credit_reward"],
+  [663, "trash_resource_after_multiple_runs"],
 ];

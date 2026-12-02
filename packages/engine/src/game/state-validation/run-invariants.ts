@@ -176,10 +176,12 @@ export function validateRunState(errors: string[], state: GameState): void {
         "Current-encounter ICE strength bonus has invalid source, target or encounter binding.",
       );
   }
-  for (const record of state.run?.runEndIceCounters ?? []) {
+  for (const record of state.run?.encounterEndIceCounters ?? []) {
     const target = state.cardInstances[record.targetIceId];
     if (
+      state.run!.phase !== "encounter_ice" ||
       record.runId !== state.run!.runId ||
+      record.targetIceId !== state.run!.encounteredIceId ||
       state.cardInstances[record.sourceCardInstanceId]?.definitionId !==
         record.sourceDefinitionId ||
       target?.definitionId !== record.targetDefinitionId ||
@@ -196,7 +198,7 @@ export function validateRunState(errors: string[], state: GameState): void {
       record.activationStateVersion > state.stateVersion
     )
       errors.push(
-        "Run-end ICE counter has invalid source, target or activation binding.",
+        "Encounter-end ICE counter has invalid source, target or activation binding.",
       );
   }
   const protection = state.run?.encounterIceRunnerReductionProtection;

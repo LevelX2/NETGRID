@@ -1394,9 +1394,12 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 Die zwingende öffentliche ICE-Sortenwahl bei jedem tatsächlichen Rez gehört
 dem vorhandenen Defense-Owner (`rez-subtype.ts`). Er bindet die aktuelle
 Quellinstanz, ihr physisches Fort, die vollständigen Engineoptionen und genau
-die aktuelle Resolve-Action. Die begrenzte Sortenbewertung bevorzugt vorhandene
-örtliche ICE, dann bekannte eigene HQ-ICE; Gleichstände bleiben deterministisch.
-Sie behauptet keinen künftigen Rezpreis oder Runstopp. Der ausgewählte
+die aktuelle Resolve-Action. Derselbe Defense-Consumer bewertet die Vorbereitung
+und die tatsächliche Wahl anhand privater bedingter Enginepreise je Sorte.
+Ein finanzierbarer Rabatt am aktuell angegriffenen ICE geht vor anderen
+finanzierbaren örtlichen Rabatten; örtlicher Bestand, eigene bekannte HQ-ICE
+und Sortenname brechen verbleibende Gleichstände deterministisch. Bereits
+gerezztes ICE zählt nicht als neuer Rabattempfänger. Der ausgewählte
 Defense-Plan hält Option, Choice-ID und StateVersion; der Payloadresolver
 überträgt ausschließlich diese Bindung. Eine fehlende oder veränderte
 Executor-/Optionsbindung scheitert sichtbar. Der native Nachweis liegt unter
@@ -1432,8 +1435,12 @@ Stärkemodifikatoren bleiben in der Engine-Quote und werden nicht erneut addiert
 Die Einzelsubroutinen-Unbezahlbarkeitsprüfung zählt denselben verfügbaren
 Vorrat als optimistische Runner-Ressource. Andere Kosten, Nebenfunktionen oder
 unmodellierte Zugriffseffekte bleiben unbekannt. Die native Regression
-`scored-install-faultline.native.test.ts` bindet die ursprüngliche
-Wertungs-Choice samt Executor und prüft Anwendung und Replay.
+`scored-install-faultline.native.test.ts` erzeugt den aktuellen Zustand aus
+den vollständigen Testdecks, führt die Wertung und beide ICE-Installationen
+aus und restauriert dabei das echte Live-Commitment. Quellen-/Choicebindung,
+Executor, unveränderte Eingaben, tatsächliche Anwendung und Replay sind
+geprüft. Historische StateHash-Fixtures ersetzen diesen aktuellen Nachweis
+nicht.
 
 Experimenteller Wartungsschutz wird als konditionale Vorbereitung im vorhandenen
 Defense-Portfolio bewertet. `maintenance-preparation.ts` bindet den aktuellen
@@ -4469,16 +4476,24 @@ Erreichbare, lediglich noch zu finanzierende oder zu schützende Linien und
 aktuelle Abschlüsse behalten ihren bestehenden Anspruch. Der Punish-Owner
 kann dadurch seine tatsächlich veröffentlichte Installationspräferenz nutzen.
 
-## Öffentliche Ressourcenentfernung ohne Tagbedingung
+## Ressourcenentfernung ohne Tagbedingung
 
 Eine aktuell legale bezahlte Operation mit dem kanonischen Vertrag
 `trash_runner_resources` gehört zum vorhandenen `corp.punish_campaign`.
-Die Engine zertifiziert Mindestzahl und Spielkosten; der Owner bindet die
-aktuelle HQ-Quellinstanz, ohne Tags zu erfinden. Die anschließende öffentliche
-Rules-Choice verwendet ausschließlich ihre aktuellen offenen Ressourcenoptionen
-und eine deterministische Bewertung gespeicherter Counter. Verdeckte
-Ressourcen werden weder gezählt noch als wählbare Ziele ergänzt. Bestehende
-Tag-Payoffs behalten ihre eigenen Bedingungen.
+Die Engine zertifiziert die erforderlichen begonnenen Runs im letzten
+Runnerzug, ein tatsächlich verfügbares Ressourcenziel und die Spielkosten;
+der Owner bindet die aktuelle HQ-Quellinstanz, ohne Tags zu erfinden.
+`corp/punish/resource-trash-choice.ts` bewertet vor dem Ausspielen die
+side-sicheren Ressourcenziele und bindet den gewählten Zielslot an Quelle,
+Action und StateVersion. Bekannte Ziele werden nach sichtbaren Countern
+geordnet. Verdeckte Ressourcen erhalten keinen erfundenen Kartenwert;
+sind ausschließlich verdeckte Ziele verfügbar, erfolgt eine deterministische
+Blindwahl anhand ihrer öffentlichen Slots.
+Die unmittelbar folgende Engine-Choice erhält denselben Punish-Root und
+Executor. Ihr Resolver kopiert ausschließlich den zuvor gewählten, erneut
+exakt geprüften Optionswert. Fehlende, veraltete oder fremde Bindungen
+scheitern sichtbar. Verdeckte Identitäten bleiben bis zum tatsächlichen Trash
+geschützt. Bestehende Tag-Payoffs behalten ihre eigenen Bedingungen.
 
 ## Installierte HQ-/Archivfunktionen und ihre Reparatur
 
@@ -4491,6 +4506,14 @@ Operation `repair_maintained_cards` sind alternative bezahlte Routen zum selben
 benötigten installierten Effekt. Ein Reparaturklick und der folgende
 Funktionsklick müssen finanzierbar sein. Ein unabhängiger Reparaturplan oder
 eine synthetische Zustandsaktion entsteht nicht.
+
+Auch nach gedecktem unmittelbarem Bedarf bleiben die exakt erkannten aktiven
+Funktionen bei diesem Hand-Owner. Ihre aktuelle Semantik ist ein bekannter
+Fähigkeitseinsatz; ohne dünnes HQ beziehungsweise fehlenden normalen
+Ziehhorizont erhalten sie eine begründete Nichtbedarfszuordnung. Eine weiterhin
+legale Aktivierung muss deshalb weder erzwungen werden noch ohne Owner
+abbrechen. Fehlende Quellen-/Kostenfakten oder ein benötigter, aber nicht
+materialisierter Funktionspfad werden dadurch nicht verdeckt.
 
 Die geordnete HQ-Reaktion schützt aktuell sichtbare eigene Agendas bei
 vorhandenem Ersatz-Ziehvorrat. Die Zugriffsrücknahme nutzt verfügbaren
@@ -4513,6 +4536,37 @@ bindet die exakten Options-IDs an Choice, Quelle und StateVersion; der
 Payloadresolver trifft keine weitere Auswahl.
 
 ### Aktuelle Rez-Zahlung mit zusätzlichen Zustandskosten
+
+Die Vorbereitung normaler Root-Rezzes liegt beim jeweiligen bestehenden Owner.
+Handmanagement darf eine installierte unbedingte Hand-/Archivfunktion für
+dünnes HQ oder den fehlenden nächsten Ziehhorizont rezzen, wenn Quelle und
+anschließender Funktionsklick finanziert sind. Erst der nächste reale
+Engine-Frame bietet die Aktivierung und ihre privaten Choices an. Die
+Coverage-Registry erlaubt dafür dem Hand-Owner die exakte `corp_window.rez`-
+Route. Rez selbst zieht keine Karte und verschiebt keine Archivkarte.
+
+Defense konsumiert `corpRootRezPreparationQuoteJson` als privaten bedingten
+Enginebeleg für lokale ICE-Rezrabatte, zusätzliche Root-Trashpreise und
+Runstart-ICE-Bewegung. Quelle, aktuelle Action, Version sowie Root- und
+ICE-Reihenfolge bleiben exakt gebunden. Enginequotierte Vorher-/Nachherpreise
+ersetzen keine künftigen LegalActions. Die Rabattquote enthält alle tatsächlichen
+Sortenoptionen mit eigenen Empfängern. Vor dem Quellen-Rez und in der echten
+zwingenden Sortenwahl bindet `stage` jeweils die aktuelle Aktion und Version.
+Die bedingte Preisprojektion der gewählten Sorte endet nach Auflösung genau
+dieser Choice; eine noch offene Choice würde ihren Rabatt bewusst deaktivieren.
+Diese Fakten bleiben auch bei der Choice aus normalen Spielerangeboten und
+öffentlichen Ereignissen entfernt. Rabattvorbereitung reserviert mindestens
+einen tatsächlich finanzierbaren passenden Empfänger; während eines Runs muss
+dies das gerade angegangene ICE sein. Bewegungsbereitschaft erhält nur Wert,
+wenn die bestehende globale Schutzbewertung einen sinnvollen Spender belegt und
+der Aktivierungspreis finanzierbar bleibt. Ein statischer Trashaufschlag kann
+eine bereits aktive unbedingte Aktions-Einkommensfunktion oder eine aktuell
+benötigte Hand-/Archivfunktion schützen. Ein späterer Zugriff, ein verhinderter
+Trash oder späteres Einkommen werden dadurch nicht garantiert.
+
+Die normale Spielerangebotsprojektion entfernt diesen privaten Quote. Fehlende
+oder widersprüchliche Quotes unterstützter Quellen scheitern am Faktenvertrag.
+Score- und Zentralreserven bleiben bei jeder Vorbereitung wirksam.
 
 Der bestehende ICE-Zahlungsreceipt bindet optional `derezDiscount` an den
 aktuellen Run, die aktive Rootquelle mit Capability/Fort und genau ein legales
@@ -4546,9 +4600,15 @@ Wiederverwendbare Stärkeschübe mit anschließendem ICE-Belastungsmarker
 verwenden denselben Defense-Owner und dieselben aktuellen Break-Quotes.
 Die Engine bindet die erhaltene Quelle, die Nutzung je Run und den exakt
 vorgemerkten Marker am Ziel-ICE; vollständige Quotes enthalten die
-deklarierte `runEndCounter`-Folge statt eines erfundenen Selbsttrashs.
+deklarierte `encounterEndCounter`-Folge statt eines erfundenen Selbsttrashs.
+Bonusende und Belastung gehören zum selben Encounterabschluss; weitere
+Begegnungen desselben ICE im Run sehen dessen bereits belastete Stärke.
 Installations-/Rezvorbereitung bleibt bedingt auf unverändertem sichtbarem
-Board und Runnerbudget. Der aktuelle Schub wird für einen neu verhinderten
+Board und Runnerbudget. Die Installation bleibt auf einen belegbaren lokalen
+Ein-ICE-Pfad begrenzt. Ein tatsächlicher aktueller Approach kann dagegen das
+exakt angegangene ICE eines mehrschichtigen oder zentralen Servers binden;
+der aktuelle Engine-Austausch ersetzt dabei keine Prognose anderer Begegnungen.
+Der aktuelle Schub wird für einen neu verhinderten
 bezahlbaren Break eingesetzt, nicht pauschal wegen seines Creditpreises null.
 
 `ice-counter-repair.ts` bewertet innerhalb desselben Owners die tatsächliche

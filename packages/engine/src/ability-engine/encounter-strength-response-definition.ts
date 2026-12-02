@@ -25,7 +25,7 @@ export function closedEncounterStrengthResponse(
   const protection = effect?.kind === "ignore_runner_ice_strength_reductions";
   const delayed =
     effect?.kind === "add_current_encounter_ice_strength"
-      ? effect.runEndCounter
+      ? effect.encounterEndCounter
       : undefined;
   const repair = implementation.abilities?.[1];
   if (
@@ -60,7 +60,7 @@ export function closedEncounterStrengthResponse(
             "amount",
             "expires",
             "visibility",
-            ...(delayed ? ["runEndCounter"] : []),
+            ...(delayed ? ["encounterEndCounter"] : []),
           ],
     ) ||
     (effect.kind !== "add_current_encounter_ice_strength" &&

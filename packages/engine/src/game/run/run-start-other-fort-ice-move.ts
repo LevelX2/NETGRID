@@ -7,6 +7,38 @@ import { definitionFor, mustServer } from "../state/card-server-lookup";
 
 const KIND = "move_rezzed_ice_from_other_fort_to_outermost_at_run_start";
 
+/** Current controlled rezzed geometry shared by real choices and conditional
+ * preparation facts. This does not open a run or manufacture an action.
+ */
+export function runStartOtherFortIceMoveGeometry(
+  state: GameState,
+  targetServerId: string,
+) {
+  return state.corp.servers.flatMap((origin) =>
+    origin.id === targetServerId
+      ? []
+      : origin.ice.flatMap((iceId, icePosition) => {
+          const ice = state.cardInstances[iceId];
+          return ice &&
+            ice.controller === "corp" &&
+            ice.rezzed &&
+            ice.zone.side === "corp" &&
+            ice.zone.zone === "serverIce" &&
+            ice.zone.serverId === origin.id &&
+            definitionFor(state, iceId).type === "ice"
+            ? [
+                {
+                  cardInstanceId: iceId,
+                  definitionId: ice.definitionId,
+                  serverId: origin.id,
+                  icePosition,
+                },
+              ]
+            : [];
+        }),
+  );
+}
+
 /** Capture the event's sources once, before any run-start choices or rezzes. */
 export function captureRunStartOtherFortIceMoves(state: GameState): void {
   const run = state.run;
@@ -86,42 +118,33 @@ export function runStartOtherFortIceMoveOptions(
       available < window.costs[0].amount
     )
       return [];
-    return state.corp.servers.flatMap((origin) =>
-      origin.id === target.id
-        ? []
-        : origin.ice.flatMap((iceId, sourceIcePosition) => {
-            const ice = state.cardInstances[iceId];
-            if (
-              !ice ||
-              ice.controller !== "corp" ||
-              !ice.rezzed ||
-              ice.zone.side !== "corp" ||
-              ice.zone.zone !== "serverIce" ||
-              ice.zone.serverId !== origin.id ||
-              definitionFor(state, iceId).type !== "ice"
-            )
-              return [];
-            const label = `${definitionFor(state, binding.sourceCardInstanceId).title}: ${definitionFor(state, iceId).title} aus ${origin.label} nach ${target.label} verschieben (${window.costs[0].amount} Credits)`;
-            return [
-              {
-                id: `ice_move_${binding.sourceCardInstanceId}_${binding.capabilityKey}_${iceId}`,
-                label,
-                publicLabel: label,
-                value: binding.sourceCardInstanceId,
-                metadata: {
-                  optionKind: KIND,
-                  sourceCardInstanceId: binding.sourceCardInstanceId,
-                  targetCardInstanceId: iceId,
-                  targetDefinitionId: ice.definitionId,
-                  sourceServerId: origin.id,
-                  sourceIcePosition,
-                  targetServerId: target.id,
-                  targetIcePosition: target.ice.length,
-                  creditCost: window.costs[0].amount,
-                },
-              },
-            ];
-          }),
+    return runStartOtherFortIceMoveGeometry(state, target.id).flatMap(
+      (geometry) => {
+        const iceId = geometry.cardInstanceId,
+          sourceIcePosition = geometry.icePosition;
+        const ice = state.cardInstances[iceId]!;
+        const origin = mustServer(state, geometry.serverId);
+        const label = `${definitionFor(state, binding.sourceCardInstanceId).title}: ${definitionFor(state, iceId).title} aus ${origin.label} nach ${target.label} verschieben (${window.costs[0].amount} Credits)`;
+        return [
+          {
+            id: `ice_move_${binding.sourceCardInstanceId}_${binding.capabilityKey}_${iceId}`,
+            label,
+            publicLabel: label,
+            value: binding.sourceCardInstanceId,
+            metadata: {
+              optionKind: KIND,
+              sourceCardInstanceId: binding.sourceCardInstanceId,
+              targetCardInstanceId: iceId,
+              targetDefinitionId: ice.definitionId,
+              sourceServerId: origin.id,
+              sourceIcePosition,
+              targetServerId: target.id,
+              targetIcePosition: target.ice.length,
+              creditCost: window.costs[0].amount,
+            },
+          },
+        ];
+      },
     );
   });
 }
