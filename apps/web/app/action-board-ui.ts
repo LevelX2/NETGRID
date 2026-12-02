@@ -33,6 +33,7 @@ import {
 import { localizedCardCapabilityActionLabel } from "../i18n/card-capability-action-translations";
 import { virusHandActionPresentation } from "../i18n/virus-hand-action-presentation";
 import type { AppLocale } from "../i18n/locale";
+import { printedSubroutineModeNumber } from "../features/actions/printed-subroutine-mode-presentation";
 export {
   DEFAULT_CUE_POSITION,
   clampCuePosition,
@@ -5547,6 +5548,7 @@ export function choicePromptPresentationLabel(
       return actionPresentationText(
         locale,
         "choicePromptPrintedSubroutineMode",
+        { number: printedSubroutineModeNumber(choice) },
       );
     case "printed_subroutine_payment":
       return actionPresentationText(

@@ -50,6 +50,7 @@ import {
 import { DiscardChoicePanel, FieldCardChoicePanel } from "./ChoicePanels";
 import { TracePaymentChoice } from "./TracePaymentChoice";
 import { IceRezPaymentChoice } from "./IceRezPaymentChoice";
+import { printedSubroutineModeOptionPresentation } from "./printed-subroutine-mode-presentation";
 import {
   SecurityPurgeChoicePanel,
   isSecurityPurgeInstallTargetChoice,
@@ -326,8 +327,15 @@ export function LegalActionsPanel({
             }
           />
         ) : (
-          <div className="actions setupActions">
+          <div
+            className={`actions setupActions${genericChoice.presentationKey === "printed_subroutine_mode" ? " subroutineModeChoice" : ""}`}
+          >
             {genericChoice.options.map((option) => {
+              const mode = printedSubroutineModeOptionPresentation(
+                genericChoice,
+                option,
+                locale,
+              );
               const targetServerId = serverTargetIdForChoiceOption(
                 option,
                 view.servers.map((server) => server.id),
@@ -341,9 +349,11 @@ export function LegalActionsPanel({
               return (
                 <OverflowAwareActionButton
                   action={genericChoiceAction}
-                  className="button actionButton primary"
+                  className={`button actionButton primary${mode?.overload ? " overloadModeButton" : ""}`}
                   key={option.id}
-                  label={label}
+                  label={mode ? `${label}. ${mode.tooltip}` : label}
+                  displayLabel={label}
+                  {...(mode ? { tooltipLabel: mode.tooltip } : {})}
                   serverTargetId={targetServerId}
                   onClick={() =>
                     onChoiceOption(
