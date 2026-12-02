@@ -1,6 +1,6 @@
 # Studiovertrag
 
-Stand: 2026-11-30
+Stand: 2026-12-02
 
 Dieser Vertrag gilt für die Agentenaufträge des lokalen NETGRID-Designstudios.
 Die globale AGENTS.md und bestehende Engine-, Karten-, KI- und
@@ -115,6 +115,11 @@ Der gemeinsame Kartenbestand wird unter `basic-design.cards` gespeichert.
 Aufträge in diesen Bestand; bei Überschneidungen führt die jüngere Fassung.
 Ohne diese Übernahme bleibt eine alte lokale Datenbank sichtbar gesperrt.
 `select_basic_design` wählt einen Arbeitskontext, ohne Worker zu starten.
+`start_basic_design` kann mit bestehender `setId` und `selection.kind = seeds`
+zusätzliche Ideen unter derselben Setbindung anlegen. Jede Idee bindet Titel,
+Seite, Kartentyp und Skizze und erhält eine neue stabile Ziel-ID. Bestehende
+Karten und Freigaben bleiben erhalten; neue Ideen verändern weder das
+spielbare Setgerüst noch den Kartenpool.
 `add_basic_design_cards` ergänzt die ersten Ideen eines Setauftrags ohne Karten.
 `iterate_basic_design`, `complete_basic_design_details` und
 `approve_basic_design` sprechen mit `sessionId` jeden offenen Auftrag an.
@@ -234,6 +239,15 @@ gegen die jeweils geltenden Default- und Setvorgaben.
 
 ## Quellen und Wissen
 
+Der [gemeinsame Quellenkatalog](../architecture/card-rules/card-authoring-sources.json)
+führt dieselben Design-, Regel-, Bild- und Rahmenquellen wie normale
+Kartenaufträge. Die Dokumente werden vollständig aus dem Quellrepository
+unter `sourceContexts` bereitgestellt; das Manifest bindet auch Renderer,
+Rahmenmodule, Symbole und Illustrationsmanifeste per Hash. Dies gilt auch
+im Grunddesign und erweitert dessen Auftrag nicht. Aktuelle CardSpecs
+führen vorhandene Karten; importierte Vorentwürfe und frühere Arbeitsfassungen
+sind Anregungs- beziehungsweise Verlaufsquellen.
+
 - Unterscheide vereinbarte Vorgaben, beobachtete Muster, fachliche
   Hypothesen und Geschmackspräferenzen.
 - Nutze die übergebenen Quellen mit ihren Pfaden, Karten- oder Task-IDs.
@@ -308,11 +322,18 @@ benannte Ursachenhypothese und einen überprüfbaren nächsten Schritt.
 
 ## Unabhängige Ergebnisannahme
 
-Vorgelegte Design- und Reviewergebnisse werden durch einen anderen Agenten
-fachlich geprüft. Der Abnahmeauftrag bindet Ziel, ursprünglichen Auftrag,
-Eingabefassung und Nachweise. Autor und Abnehmer benötigen verschiedene
-roleIds und Sitzungen. Das bloße Einreichen eines formal gültigen Ergebnisses
-ist noch keine fachliche Annahme.
+Autorenrevisionen und Arbeitspläne erhalten eine unabhängige Inhaltsannahme.
+Der Abnahmeauftrag bindet Ziel, ursprünglichen Auftrag, Eingabefassung und
+Nachweise. Autor und Abnehmer benötigen verschiedene roleIds und Sitzungen.
+Das bloße Einreichen eines Autorenentwurfs ist noch keine Inhaltsannahme.
+
+Unabhängige Fachprüfungen und Gesamtprüfungen im Projektpfad werden nach
+Validierung ihres Originalclaims direkt übernommen. Der Controller prüft
+Kartenfassungen, gemeinsame Regel-/Slotbindung, Quellen, Rolle und Sitzung
+vor der Einreichung erneut. Ein weiteres Modell prüft diese Prüfung nicht.
+Ein übernommenes `revise`, `blocked` oder `not_evaluated` bleibt offene
+Facharbeit und erlaubt keinen fachlichen Abschluss. Eine unveränderte,
+vollständig geprüfte Setfassung benötigt keine zweite Gesamtprüfung.
 
 Die Rolle review-acceptance liefert je gebundenem Ziel eine Entscheidung mit
 taskId, inputHash, decision und reason. decision ist accept,

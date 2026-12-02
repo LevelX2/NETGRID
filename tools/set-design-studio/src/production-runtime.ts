@@ -23,6 +23,11 @@ import type {
   CardProduction,
   ProductionEvidence,
 } from "./production-contract.ts";
+import {
+  authoringCatalogPath,
+  readAuthoringCatalog,
+  renderingSourcePaths,
+} from "./authoring-sources.ts";
 
 const sha = (bytes: string | Buffer) =>
   createHash("sha256").update(bytes).digest("hex");
@@ -160,7 +165,7 @@ export function layoutCommand(production: CardProduction): string[] {
   return [
     process.execPath,
     path.join(
-      production.sourceRepository,
+      production.workspace,
       "tools/set-design-studio/scripts/render-type-card-previews.mjs",
     ),
     "--snapshot",
@@ -462,7 +467,7 @@ export function prepareProduction(input: AgentInput): void {
   );
   if (production.stage === "illustration" && !job.artInitialized) {
     const sourceArt = path.join(
-      production.runtimeRepository,
+      production.sourceRepository,
       "docs/ui-designsets/maintenance-window-studio/art",
     );
     artworkCatalog(sourceArt);
@@ -470,7 +475,12 @@ export function prepareProduction(input: AgentInput): void {
       const sourceDir = path.join(sourceArt, suffix),
         targetDir = path.join(artDirectory(production), suffix);
       const manifestFile = path.join(sourceDir, "manifest.json");
-      if (!existsSync(manifestFile)) continue;
+      ensure(
+        existsSync(manifestFile),
+        "PRODUCTION_ART_SOURCE_MISSING",
+        `Gebundenes Illustrationsmanifest fehlt: ${manifestFile}.`,
+        422,
+      );
       const manifest = JSON.parse(readFileSync(manifestFile, "utf8"));
       mkdirSync(targetDir, { recursive: true });
       for (const asset of manifest.assets)
@@ -482,16 +492,23 @@ export function prepareProduction(input: AgentInput): void {
     atomicJson(recordFile, job);
   }
   if (production.stage === "layout" && !job.layoutInitialized) {
+    const catalog = readAuthoringCatalog(production.sourceRepository);
     for (const relative of [
-      "docs/ui-designsets/maintenance-window/frames.mjs",
-      "docs/ui-designsets/maintenance-window/README.md",
-      "docs/ui-designsets/maintenance-window-studio/type-card-previews.md",
-      "scripts/lib/card-rule-symbols.mjs",
-    ])
+      authoringCatalogPath,
+      "tools/set-design-studio/src/authoring-sources.ts",
+      ...renderingSourcePaths(catalog),
+      ...catalog.documents
+        .filter((entry) => entry.group === "layout")
+        .map((entry) => entry.path),
+    ]) {
+      mkdirSync(path.dirname(path.join(production.workspace, relative)), {
+        recursive: true,
+      });
       copyFileSync(
         path.join(production.sourceRepository, relative),
         path.join(production.workspace, relative),
       );
+    }
     job.layoutBaseTree = captureProductionLayout(production);
     job.layoutInitialized = true;
     atomicJson(recordFile, job);

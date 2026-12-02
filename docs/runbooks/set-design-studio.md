@@ -1,6 +1,6 @@
 # Lokales NETGRID-Designstudio
 
-Stand: 2026-12-01
+Stand: 2026-12-02
 
 ## Start und Isolation
 
@@ -20,9 +20,9 @@ weder den NETGRID-Spielserver noch den Webclient neu. Im eigenen Checkout:
 ```
 
 `SourceRepository` bezeichnet den Checkout mit den aktuellen Entwurfsquellen.
-Ohne Parameter führt der eigene Checkout. Im ersten Studio-Worktree kommen
-die 24 Kandidaten und CardSpec-Titel aus dem primären Checkout; Setbrief,
-Studiovertrag, Skills und Rollenprofile kommen ausdrücklich aus dem
+Ohne Parameter führt der eigene Checkout. Kandidaten, CardSpecs, Setbrief, Studiovertrag, fachliches Rollenwissen und
+die gemeinsamen Regel-/Bild-/Rahmenquellen kommen aus diesem Quellcheckout.
+Ausführbare Skills, Rollenprofile, SDK und Controller kommen aus dem
 Studio-Checkout. Fehlende Quellen führen zu einer konkreten Diagnose.
 
 Der Aktivzähler des Studios zählt die vom Studio-Controller gestarteten
@@ -157,6 +157,15 @@ und Idempotenzbindung. Die Freigabe enthält `sessionId`, `draftHash` und die
 exakten `targetIds`. Veraltete Fassungen oder abweichende Auswahlen scheitern
 sichtbar. Eine Agentenempfehlung kann diese menschliche Aktion nicht ersetzen.
 
+Zusätzliche Ideen für ein bestehendes Set werden ebenfalls mit
+`start_basic_design` angelegt: `setId` bleibt gleich,
+`selection: { kind: "seeds", seeds: [{ title, side, cardType, seed }] }`
+bindet eine bis 80 neue Ideen. Seite und technischer Kartentyp sind Pflicht;
+der Controller vergibt neue stabile Ziel-IDs. Bestehende Karten, Freigaben und
+das spielbare Setgerüst bleiben erhalten. Die Ideen erscheinen im gemeinsamen
+Grunddesign und können später gezielt wieder ausgewählt werden. Dieser
+Vorschlagsauftrag erteilt keine Freigabe zur Ausarbeitung oder Produktion.
+
 Alle Grunddesignbefehle mit `sessionId` können einen anderen offenen Auftrag
 ansprechen; fertige Runden werden beim Wechsel nicht erneut ausgeführt.
 `select_basic_design` wechselt nur den Arbeitskontext. `add_basic_design_cards`
@@ -195,8 +204,10 @@ einzigen Agentenaufruf noch automatisch dem vollständigen Setauftrag.
 4. **Team und Aufträge** zeigt Aufgaben, Sitzungskennungen, konkrete
    Eingabebindungen, Ergebnisse und Fehler. Ein vorgelegtes Ergebnis ist
    noch keine fachliche Annahme.
-5. **Unabhängige Review-Abnahme** entscheidet über vorgelegte Facharbeit.
-   Annahme bestätigt ausschließlich die geleistete Prüfung. Eine Rückgabe
+5. **Unabhängige Review-Abnahme** entscheidet über Autorenrevisionen und
+   Arbeitspläne. Fach- und Gesamtprüfungen werden nach Validierung ihrer
+   ursprünglichen Bindung direkt übernommen; ihre Metaabnahme entfällt.
+   Negative oder begrenzte Fachurteile bleiben offene Arbeit. Eine Rückgabe
    bindet konkrete Schwächen und das Überarbeitungsziel, entwertet betroffene
    Folgearbeit und plant den ursprünglichen Autor erneut ein. Nach drei
    erfolglosen Autorenfassungen wird eine Entscheidung verlangt.
@@ -388,7 +399,10 @@ Setweite Projektaufträge der Setabnahme (`review` und `final_review` ohne Karte
 die Balance- und Regelprüfung des gemeinsamen Vertrags (`balance-reviewer`
 oder `rules-editor`, `review`, genau das Ziel `set-rules`) erhalten ein
 begrenztes Fenster von 45 Minuten.
-Alle anderen Einzelaufträge behalten 15 Minuten, auch normale
+Grunddesignperspektiven und ihre Zusammenführung erhalten bis acht gebundene
+Karten 15 Minuten, bis 16 Karten 30 Minuten und darüber höchstens 45 Minuten.
+Das berücksichtigt den tatsächlichen Auswahlumfang, ohne zusätzliche Aufgaben
+oder Freigabestufen einzuführen. Alle anderen Einzelaufträge behalten 15 Minuten, auch normale
 Karten-Balance- und Regelprüfungen sowie die Sprachprüfung des Vertrags.
 Die Rollenprofile und deren bereits angenommene Fachleistungen bleiben dabei unverändert.
 Das Fenster umfasst auch technische Wiedereinreichungen desselben
@@ -450,6 +464,14 @@ Die Quellen werden beim Controllerstart vollständig gelesen und per Hash
 gebunden, einschließlich uncommitteter Entwürfe. Neue Quelldateien werden
 einem laufenden Auftrag nicht unbemerkt untergeschoben. Revieweingaben,
 Ergebnisse und verbrauchte Mengen bleiben pro Versuch nachvollziehbar.
+Der [gemeinsame Quellenkatalog](../architecture/card-rules/card-authoring-sources.json)
+bindet Designregeln, Setbrief, Mechanikverträge, Textformatierung und aktuelle
+Rahmenvorgaben sowie das vollständige Renderbündel und Illustrationsmanifeste.
+Dokumente stehen auch im Grunddesign vollständig unter `sourceContexts`.
+Normale Kartenaufträge lesen dieselben Dateien über `inspect-authoring`;
+[Quellenbindung und Phasen](../architecture/card-rules/card-authoring-context.md)
+beschreiben den gemeinsamen Vertrag. Fehlende Quellen verhindern den Start
+mit konkretem Pfad. Ein Link allein ersetzt keine Quelldatei.
 
 Projektaufträge erhalten die vollständigen historischen Importkarten einmalig
 als `inspirationCards`. Ihr `body`, Quellpfad und Hash bezeichnen Anregungen;
@@ -570,7 +592,7 @@ Revision, Setbrief, geltende Vorgaben und Quellen sind gebunden.
 | Strang                   | Verantwortung und konkrete Übergabe                                                                                                                                                                                                                                |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Ideen und Entwurf        | Drei Designperspektiven liefern vollständige DE/EN-Karten, Setfunktion, Altvergleiche, Gegenmöglichkeiten und Deckhypothesen. Sie füllen offene Funktionen und entwickeln Alternativen zu zurückgegebenen Karten.                                                  |
-| Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Abnahme erfolgt durch eine andere Rolle und Sitzung.                                                                     |
+| Unabhängige Prüfung      | Regeln/DEEN, theoretische Balance sowie Namen prüfen die konkrete Fassung. Änderungen werden mit Ursache und überprüfbarem Ziel verlangt. Die Fachprüfung stammt von einer anderen Rolle und Sitzung als der Entwurf und wird direkt übernommen; eine Metaabnahme entfällt.                                                                     |
 | Gesamtlinie und Auswahl  | Koordinator schlägt Aufnahme, Überarbeitung, Ersatz oder Streichung vor. Setreview prüft Motiv, neutrale Funktionen, Kurven, Antworten, Dopplungen, Raritäten, Komplexität und die drei bis vier prägenden Karten. Der Autor nimmt seine eigene Änderung nicht ab. |
 | Implementierung          | Eine regeltechnisch geschlossene und für Spieltests geeignete Fassung wird im isolierten Testset als CardSpec umgesetzt. Neue Mechaniken erhalten generische Engineverträge. Ein unabhängiger Reviewer prüft Code und Regeln vor dem Nachweis.                     |
 | Tests und Auswertung     | Gezielte Engineprüfungen, belegte KI-Nutzung und echte Partien liefern voneinander getrennte Ergebnisse. Auswerter liefern konkrete Rückgaben an Design, Engine oder KI und verlangen danach den passenden Nachtest.                                               |
@@ -1022,10 +1044,10 @@ keinen zweiten Zielclaim. Die endliche interne Auftragsreserve folgt den
 explizit freigegebenen Paketen einschließlich begrenzter Rückgaben; sie ist
 keine zusätzliche Tokenfreigabe und erweitert den Kartenpool nicht.
 
-Konkrete Autorenrückgaben haben Vorrang. Unabhängige Abnahmen werden vor neu
-bereiten Ideen erzeugt; Fachreviews stehen ebenfalls vor weiteren neuen
+Konkrete Autorenrückgaben haben Vorrang. Unabhängige Inhaltsabnahmen werden vor neu
+bereiten Ideen erzeugt; direkt übernommene Fachreviews stehen ebenfalls vor weiteren neuen
 Autorenjobs. Ein Paket gibt seinen Pufferplatz erst frei, wenn die
-Autorenleistung und alle drei Fachprüfungen unabhängig angenommen wurden
+Autorenleistung unabhängig angenommen und alle drei Fachprüfungen mit gültiger Originalbindung übernommen wurden
 und die Fachurteile jeweils `pass` lauten. Dies setzt noch keinen
 kanonischen Inhaltscommit voraus.
 

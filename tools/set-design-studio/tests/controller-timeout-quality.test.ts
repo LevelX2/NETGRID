@@ -2,6 +2,31 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { workerTimeLimitMs } from "../src/controller.ts";
 
+test("Grunddesign und Zusammenführung erhalten ein zur gebundenen Kartenzahl passendes Zeitfenster", () => {
+  for (const [cards, minutes] of [
+    [1, 15],
+    [8, 15],
+    [16, 30],
+    [32, 45],
+    [65, 45],
+  ]) {
+    for (const kind of ["perspective", "integration"])
+      assert.equal(
+        workerTimeLimitMs({
+          roleId: kind === "perspective" ? "designer-systems" : "coordinator",
+          basicDesign: {
+            kind,
+            targetIds: Array.from(
+              { length: cards! },
+              (_, index) => `card:${index}`,
+            ),
+          },
+        }),
+        minutes! * 60000,
+      );
+  }
+});
+
 for (const roleId of [
   "balance-reviewer",
   "rules-editor",

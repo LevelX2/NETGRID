@@ -90,6 +90,7 @@ export function startCorpRdReorderDraw(
     minSelections: count,
     maxSelections: count,
     selectionOrdering: "ordered",
+    deckTopOrderPresentation: { deck: "rd", drawCount: sequence.drawCount },
     stateVersion: state.stateVersion + 1,
     visibility: "hidden_info_barrier",
   };

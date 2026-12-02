@@ -108,7 +108,7 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-12-02-localized-de-assets-11");
+    ).toBe("/api/card-images/400?skin=de&v=2026-12-02-localized-de-assets-12");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
@@ -145,7 +145,7 @@ describe("card image client service", () => {
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-02-localized-de-assets-11`,
+        `/api/card-images/${id}?skin=de&v=2026-12-02-localized-de-assets-12`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);

@@ -73,6 +73,7 @@ import { useCatalogCardPresentations } from "../catalog/catalog-card-presentatio
 import {
   AdvancementGems,
   AgendaDifficultyBadge,
+  CardBadgeLayout,
   CounterDisplayBadge,
   IceModifierBadges,
   IcePositionBadge,
@@ -996,17 +997,6 @@ export function CardView({
             onUnavailable={() => setCardImageUnavailable(true)}
           />
         ) : null}
-        {selectedTarget ? (
-          <span
-            className="cardSelectedTargetBadge"
-            tabIndex={0}
-            aria-label={t("targetIce", { target: selectedTarget })}
-            data-tooltip={t("targetIce", { target: selectedTarget })}
-            title={t("targetIce", { target: selectedTarget })}
-          >
-            {selectedTarget}
-          </span>
-        ) : null}
         {visualImageUrl &&
         setBadgeLabel &&
         !isFullCardImageId(card.definitionId) &&
@@ -1054,23 +1044,24 @@ export function CardView({
             {setBadgeLabel}
           </span>
         ) : null}
-        {inactiveZoneBadge ? (
-          <span className="cardInactiveZoneBadge" aria-hidden="true">
-            {inactiveZone === "heap" ? (
-              <Trash2 size={10} strokeWidth={2.4} />
-            ) : (
-              <Clipboard size={10} strokeWidth={2.4} />
-            )}
-            <span>{inactiveZoneBadge}</span>
-          </span>
-        ) : null}
-        {tapped || maintenance ? (
-          <span
-            className={`cardTappedBadge${maintenance ? " maintenance" : ""}${tapped && maintenance ? " stacked" : ""}`}
-            aria-hidden="true"
-          >
-            {tapped ? <span>{t("tapped")}</span> : null}
-            {maintenance ? (
+        <CardBadgeLayout overImage={Boolean(visualImageUrl)}>
+          {inactiveZoneBadge ? (
+            <span className="cardInactiveZoneBadge" aria-hidden="true">
+              {inactiveZone === "heap" ? (
+                <Trash2 size={10} strokeWidth={2.4} />
+              ) : (
+                <Clipboard size={10} strokeWidth={2.4} />
+              )}
+              <span>{inactiveZoneBadge}</span>
+            </span>
+          ) : null}
+          {tapped ? (
+            <span className="cardTappedBadge" aria-hidden="true">
+              <span>{t("tapped")}</span>
+            </span>
+          ) : null}
+          {maintenance ? (
+            <span className="cardTappedBadge maintenance" aria-hidden="true">
               <span
                 className="cardMaintenanceState"
                 data-testid="card-maintenance-badge"
@@ -1078,12 +1069,50 @@ export function CardView({
                 <Wrench size={10} />
                 <span>{t("maintenance")}</span>
               </span>
-            ) : null}
-          </span>
-        ) : null}
-        {effectiveModifierBadges.length > 0 ? (
-          <IceModifierBadges badges={effectiveModifierBadges} />
-        ) : null}
+            </span>
+          ) : null}
+          {selectedTarget ? (
+            <span
+              className="cardSelectedTargetBadge"
+              tabIndex={0}
+              aria-label={t("targetIce", { target: selectedTarget })}
+              data-tooltip={t("targetIce", { target: selectedTarget })}
+              title={t("targetIce", { target: selectedTarget })}
+            >
+              {selectedTarget}
+            </span>
+          ) : null}
+          {effectiveModifierBadges.length > 0 ? (
+            <IceModifierBadges badges={effectiveModifierBadges} />
+          ) : null}
+          {agendaDifficultyBadge ? (
+            <AgendaDifficultyBadge
+              {...agendaDifficultyBadge}
+              onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
+            />
+          ) : null}
+          {iceStrength !== null ? (
+            <IceStrengthBadge strength={iceStrength} />
+          ) : null}
+          {aiBoonRunStrength !== null ? (
+            <RunStrengthBadge strength={aiBoonRunStrength} />
+          ) : null}
+          {strengthModifier !== null ? (
+            <StrengthModifierBadge amount={strengthModifier} />
+          ) : null}
+          {renderedCounterDisplays.map((display) => (
+            <CounterDisplayBadge
+              key={`${card.instanceId}-counter-display-${display.id}`}
+              display={display}
+              effectiveSubroutineCount={effectiveSubroutineCount}
+              scoreState={showScoreStateBadges}
+              onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
+            />
+          ))}
+          {scoreStateBadges.length > 0 ? (
+            <ScoreCardStateBadges badges={scoreStateBadges} />
+          ) : null}
+        </CardBadgeLayout>
         {showMetaLine ? <span className="cardMeta">{metaText}</span> : null}
         {showRulesPreview ? (
           <span className="cardRulesPreview">
@@ -1109,33 +1138,6 @@ export function CardView({
         ) : null}
         {advancementDisplay ? (
           <AdvancementGems card={card} display={advancementDisplay} />
-        ) : null}
-        {agendaDifficultyBadge ? (
-          <AgendaDifficultyBadge
-            {...agendaDifficultyBadge}
-            onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
-          />
-        ) : null}
-        {iceStrength !== null ? (
-          <IceStrengthBadge strength={iceStrength} />
-        ) : null}
-        {aiBoonRunStrength !== null ? (
-          <RunStrengthBadge strength={aiBoonRunStrength} />
-        ) : null}
-        {strengthModifier !== null ? (
-          <StrengthModifierBadge amount={strengthModifier} />
-        ) : null}
-        {renderedCounterDisplays.map((display) => (
-          <CounterDisplayBadge
-            key={`${card.instanceId}-counter-display-${display.id}`}
-            display={display}
-            effectiveSubroutineCount={effectiveSubroutineCount}
-            scoreState={showScoreStateBadges}
-            onHelpTooltipVisibilityChange={setCounterHelpTooltipActive}
-          />
-        ))}
-        {scoreStateBadges.length > 0 ? (
-          <ScoreCardStateBadges badges={scoreStateBadges} />
         ) : null}
       </button>
       {discardShortcut ? (

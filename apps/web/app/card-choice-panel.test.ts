@@ -19,6 +19,11 @@ import en from "../messages/en.json";
 import fr from "../messages/fr.json";
 
 type VisibleChoice = NonNullable<PlayerView["pendingChoice"]>;
+const orderT = createTranslator({
+  locale: "de",
+  messages: de,
+  namespace: "Actions.cardChoice",
+});
 
 function orderedChoice(source: string): VisibleChoice {
   return {
@@ -45,11 +50,11 @@ describe("cardChoiceOrderBadge", () => {
       "p3_37.runner_stack_top5_choose_one_arrange_rest:source:1",
     );
 
-    expect(cardChoiceOrderBadge(choice, 0)).toEqual({
+    expect(cardChoiceOrderBadge(choice, 0, orderT)).toEqual({
       label: "1",
       ariaLabel: "Auswahlposition 1: in den Grip nehmen",
     });
-    expect(cardChoiceOrderBadge(choice, 1)).toEqual({
+    expect(cardChoiceOrderBadge(choice, 1, orderT)).toEqual({
       label: "2",
       ariaLabel: "Auswahlposition 2",
     });
@@ -58,11 +63,42 @@ describe("cardChoiceOrderBadge", () => {
   it("keeps non-special ordered choices as plain numeric positions", () => {
     const choice = orderedChoice("v1922.corp_rd_arrange_top5:source:1");
 
-    expect(cardChoiceOrderBadge(choice, 0)).toEqual({
+    expect(cardChoiceOrderBadge(choice, 0, orderT)).toEqual({
       label: "1",
       ariaLabel: "Auswahlposition 1",
     });
   });
+
+  it.each([
+    ["de", de, "1 · Ziehen", "3 · Unten"],
+    ["en", en, "1 · Draw", "3 · Bottom"],
+    ["fr", fr, "1 · Pioche", "3 · Dessous"],
+  ] as const)(
+    "marks the next draw and the bottom of the reordered prefix in %s",
+    (locale, messages, first, last) => {
+      const t = createTranslator({
+        locale,
+        messages,
+        namespace: "Actions.cardChoice",
+      });
+      const choice = {
+        ...orderedChoice("generic_deck_effect"),
+        deckTopOrderPresentation: { deck: "rd" as const, drawCount: 1 },
+      };
+      expect(cardChoiceOrderBadge(choice, 0, t).label).toBe(first);
+      expect(cardChoiceOrderBadge(choice, 2, t).label).toBe(last);
+      expect(
+        cardChoiceOrderBadge(
+          {
+            ...choice,
+            deckTopOrderPresentation: { deck: "stack", drawCount: 0 },
+          },
+          0,
+          orderT,
+        ).label,
+      ).toBe("1 · Oben");
+    },
+  );
 });
 
 describe("read-only R&D position labels", () => {
@@ -162,10 +198,19 @@ describe("cardChoiceCounterLabel", () => {
     [1, 1, "1 Karte auswählen"],
     [0, 3, "Bis zu 3 Karten auswählen"],
     [1, 3, "1 bis 3 Karten auswählen"],
-  ] as const)("shows the selection range %i–%i in the dialog", (min, max, label) => {
-    expect(cardChoiceCounterLabel(orderedChoice("search_stack"), min, max, translate))
-      .toBe(label);
-  });
+  ] as const)(
+    "shows the selection range %i–%i in the dialog",
+    (min, max, label) => {
+      expect(
+        cardChoiceCounterLabel(
+          orderedChoice("search_stack"),
+          min,
+          max,
+          translate,
+        ),
+      ).toBe(label);
+    },
+  );
 });
 
 describe("draw replacement confirmation", () => {
@@ -173,22 +218,29 @@ describe("draw replacement confirmation", () => {
     ["de", de, "Keeper unter R&D legen", "Unter R&D legen"],
     ["en", en, "Put Keeper on the bottom of R&D", "Put on the bottom of R&D"],
     ["fr", fr, "Placer Keeper sous R&D", "Placer sous R&D"],
-  ] as const)("names the selected card and its destination in %s", (locale, messages, question, submit) => {
-    const translate = createTranslator({
-      locale,
-      messages,
-      namespace: "Actions.cardChoice",
-    });
-    const choice: VisibleChoice = {
-      ...orderedChoice("card_implementation.strategic_planning_group_draw:source:1"),
-      presentationKey: "corp_draw_extra_then_bottom_one",
-      minSelections: 1,
-      maxSelections: 1,
-      options: [{ id: "bottom_keeper", label: "Keeper", value: "keeper" }],
-    };
-    expect(cardChoiceQuestion(choice, [choice.options[0]!], translate)).toContain(question);
-    expect(cardChoiceQuestion(choice, [], translate)).not.toContain("Keeper");
-    expect(cardChoiceQuestion(choice, [], translate)).toContain("R&D");
-    expect(cardChoiceSubmitLabel(choice, 1, translate)).toBe(submit);
-  });
+  ] as const)(
+    "names the selected card and its destination in %s",
+    (locale, messages, question, submit) => {
+      const translate = createTranslator({
+        locale,
+        messages,
+        namespace: "Actions.cardChoice",
+      });
+      const choice: VisibleChoice = {
+        ...orderedChoice(
+          "card_implementation.strategic_planning_group_draw:source:1",
+        ),
+        presentationKey: "corp_draw_extra_then_bottom_one",
+        minSelections: 1,
+        maxSelections: 1,
+        options: [{ id: "bottom_keeper", label: "Keeper", value: "keeper" }],
+      };
+      expect(
+        cardChoiceQuestion(choice, [choice.options[0]!], translate),
+      ).toContain(question);
+      expect(cardChoiceQuestion(choice, [], translate)).not.toContain("Keeper");
+      expect(cardChoiceQuestion(choice, [], translate)).toContain("R&D");
+      expect(cardChoiceSubmitLabel(choice, 1, translate)).toBe(submit);
+    },
+  );
 });

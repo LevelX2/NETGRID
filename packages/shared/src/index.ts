@@ -1339,6 +1339,11 @@ export type ChoiceRequest = {
   minSelections: number;
   maxSelections: number;
   selectionOrdering?: "ordered" | "unordered";
+  /** Position 1 becomes the deck top; drawing uses the ordinary draw pipeline. */
+  deckTopOrderPresentation?: {
+    deck: "rd" | "stack";
+    drawCount: number;
+  };
   stateVersion: number;
   visibility: EventVisibilityClass;
   stackSearchResolution?: StackSearchResolution;

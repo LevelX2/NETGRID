@@ -65,6 +65,7 @@ function fixture(t: TestContext, slotCount = 3) {
       hash: hash("concurrency-brief"),
       sourcePath: "docs/brief.md",
     },
+    authoringSources: [],
     manifest: [{ path: "docs/brief.md", hash: hash("concurrency-brief") }],
     titles: [],
     cards: [],
@@ -942,9 +943,16 @@ test("Parallele Abnahmen reservieren disjunkte aktuelle Targets ohne Doppelverga
     (item) => item.input.project!.taskKind === "review",
   )!;
   finish(store, global);
-  const globalReviewer = claim(store);
-  assert.deepEqual(globalReviewer.task.reviewOf, [global.task.id]);
-  reviewers.push(globalReviewer);
+  const acceptedGlobal = store
+    .snapshot()
+    .tasks.find((task) => task.id === global.task.id)!;
+  assert.equal(acceptedGlobal.status, "accepted");
+  assert.equal(acceptedGlobal.acceptance, null);
+  assert.ok(
+    !store
+      .snapshot()
+      .tasks.some((task) => task.reviewOf.includes(global.task.id)),
+  );
   const reviewed = reviewers.flatMap((reviewer) => reviewer.task.reviewOf);
   assert.equal(new Set(reviewed).size, reviewed.length);
   assert.ok(reviewers.every((reviewer) => reviewer.task.reviewOf.length <= 8));
@@ -981,21 +989,26 @@ test("Aktive und pausierte Projektänderungen behalten die Parallelität nach Ne
   assert.equal(reopened.claim({}), null);
 });
 
-test("Parallelitätsänderung hebt eine fachliche Quelldrift nach Neustart nicht auf", (t) => {
+test("Parallelitätsänderung startet geänderte Quellen nicht automatisch; ausdrücklicher Start bindet die aktuellen Vorgaben", (t) => {
   const { store, open, source } = fixture(t);
   createProject(store);
   store.close();
   const changed = structuredClone(source);
-  changed.setBrief.hash = hash("changed-semantic-brief");
+  changed.setBrief.body +=
+    " Neue fachliche Leitlinie für den nächsten Auftrag.";
+  changed.setBrief.hash = hash(changed.setBrief.body);
   const reopened = open(changed);
-  assert.equal(reopened.snapshot().setProject!.status, "attention");
+  assert.equal(reopened.snapshot().setProject!.status, "paused");
   command(reopened, "set_project_concurrency", { concurrency: 6 });
-  assert.equal(reopened.snapshot().setProject!.status, "attention");
+  assert.equal(reopened.snapshot().setProject!.status, "paused");
   assert.equal(reopened.claim({}), null);
-  assert.throws(
-    () => command(reopened, "start_project"),
-    errorCode("PROJECT_SOURCE_DRIFT"),
+  command(reopened, "start_project");
+  assert.equal(
+    reopened.snapshot().setProject!.project.binding.setBriefHash,
+    source.setBrief.hash,
   );
+  const selected = claim(reopened);
+  assert.equal(selected.input.setBrief.body, changed.setBrief.body);
 });
 
 class DeferredTeam implements AgentAdapter {
@@ -1128,6 +1141,17 @@ for (const kind of ["review", "final_review"] as const)
   test(`Eine setweite Projektabnahme ${kind} überlebt 15 Minuten und endet nach 45 Minuten sichtbar mit ihrem Originalclaim`, async (t) => {
     const { store } = fixture(t);
     prepareWork(store, true);
+    if (kind === "final_review")
+      store.transaction((state) => {
+        const task = state.tasks.find(
+          (task) =>
+            task.runId === state.run!.id &&
+            task.roleId === "set-reviewer" &&
+            task.status === "queued",
+        )!;
+        assert.ok(task);
+        task.workflow!.kind = "final_review";
+      });
     const team = new DeferredTeam();
     const adapter: AgentAdapter = {
       execute(input, session, callbacks, signal) {
@@ -1987,7 +2011,7 @@ function heldExpertFixture(
   }
   const task = f.store.snapshot().tasks.find((entry) => entry.id === targetId)!;
   assert.equal(task.status, "accepted");
-  assert.equal(task.acceptance?.decision, "accept");
+  assert.equal(task.acceptance, null);
   assert.equal(task.result?.verdict, verdict);
   return { ...f, task };
 }
@@ -2033,7 +2057,10 @@ test("Ein Plan ohne Setreview erhält genau den projektgebundenen Pflichtprüfer
     assert.deepEqual(coverage.passedRoles, cardReviewRoles);
   assert.equal(store.claim({}), null);
   finish(store, review);
-  finish(store, claim(store));
+  assert.equal(
+    store.snapshot().tasks.find((task) => task.id === review.task.id)!.status,
+    "accepted",
+  );
   assert.equal(store.claim({}), null);
   assert.equal(store.snapshot().run!.status, "review_ready");
   assert.equal(store.advanceProject(), true);
@@ -2135,15 +2162,16 @@ test("Expliziter Resume belegt den ungeplanten gescheiterten Doppelreview und be
   assert.throws(() => command(store, "retry", { taskId: duplicate.task.id }), {
     code: "PROJECT_REVIEW_SUPERSEDED",
   });
-  const acceptance = claim(store);
-  assert.equal(acceptance.task.roleId, "review-acceptance");
-  assert.deepEqual(acceptance.task.reviewOf, [review.task.id]);
-  finish(store, acceptance);
+  assert.ok(
+    !store
+      .snapshot()
+      .tasks.some((task) => task.reviewOf.includes(review.task.id)),
+  );
   assert.equal(store.claim({}), null);
   assert.equal(store.snapshot().run!.status, "review_ready");
   assert.equal(store.advanceProject(), true);
   assert.equal(store.snapshot().setProject!.counts.cards, 24);
-  assert.equal(store.snapshot().setProject!.status, "active");
+  assert.equal(store.snapshot().setProject!.status, "design_ready");
   assert.deepEqual(originalRows(), original);
 });
 
@@ -2176,11 +2204,13 @@ test("Der bezeugte Doppelreview bleibt nach geprüftem Runtimewechsel historisch
   assert.equal(old.supersededSetReview!.requiredTaskId, review.task.id);
   assert.equal(
     current.find((task) => task.id === review.task.id)!.status,
-    "submitted",
+    "accepted",
   );
-  const acceptance = claim(reopened);
-  assert.deepEqual(acceptance.task.reviewOf, [review.task.id]);
-  finish(reopened, acceptance);
+  assert.ok(
+    !reopened
+      .snapshot()
+      .tasks.some((task) => task.reviewOf.includes(review.task.id)),
+  );
   assert.equal(reopened.claim({}), null);
   assert.equal(reopened.snapshot().run!.status, "review_ready");
   const historicalProof = structuredClone(old.supersededSetReview);
@@ -2380,8 +2410,11 @@ for (const verdict of ["blocked", "not_evaluated"] as const)
     finish(store, fresh);
     assert.equal(
       store.snapshot().tasks.find((entry) => entry.id === task.id)!.status,
-      "submitted",
-      "Ein neuer pass ist noch keine unabhängige Annahme.",
+      "accepted",
+    );
+    assert.equal(
+      store.snapshot().tasks.find((entry) => entry.id === task.id)!.acceptance,
+      null,
     );
     assert.ok(Object.keys(store.workflow()!.workReserve!.holds ?? {}).length);
     for (
@@ -2422,7 +2455,7 @@ for (const corruption of [
   "parent",
   "revision",
   "session",
-  "reviewer-role",
+  "same-author-session",
   "parent-claim",
   "parent-session",
   "parent-card",
@@ -2466,14 +2499,11 @@ for (const corruption of [
           current.workflow!.reviewedRevisionHashes = [
             hash("andere Kartenfassung"),
           ];
-        if (corruption === "session")
-          state.tasks.find(
-            (entry) => entry.id === current.acceptance!.reviewerTaskId,
-          )!.sessionId = current.sessionId;
-        if (corruption === "reviewer-role")
-          state.tasks.find(
-            (entry) => entry.id === current.acceptance!.reviewerTaskId,
-          )!.roleRevision = hash("Andere Abnahmerolle");
+        if (corruption === "session") current.sessionId = null;
+        if (corruption === "same-author-session")
+          current.sessionId = state.tasks.find(
+            (entry) => entry.id === current.dependsOn[0],
+          )!.sessionId;
       });
     assert.throws(
       () =>
@@ -2481,7 +2511,22 @@ for (const corruption of [
           taskId: task.id,
           leadReason: "Explizit gelieferte neue Quelle.",
         }),
-      { code: "EXPERT_RETRY_BINDING_CHANGED" },
+      {
+        code: (
+          {
+            claim: "PROJECT_SUBMISSION_CLAIM_CHANGED",
+            source: "PROJECT_SUBMISSION_CLAIM_CHANGED",
+            role: "PROJECT_SUBMISSION_CLAIM_CHANGED",
+            parent: "PROJECT_SUBMISSION_CLAIM_CHANGED",
+            revision: "PROJECT_PARENT_DRIFT",
+            session: "TASK_STATE",
+            "same-author-session": "PROJECT_SUBMISSION_AUTHOR_NOT_INDEPENDENT",
+            "parent-claim": "PROJECT_SUBMISSION_CLAIM_CHANGED",
+            "parent-session": "PROJECT_SUBMISSION_AUTHOR_CHANGED",
+            "parent-card": "INPUT_CHANGED",
+          } as const
+        )[corruption],
+      },
     );
     const current = store
       .snapshot()
@@ -3197,36 +3242,30 @@ for (const corruption of [
     (t) => {
       const { store } = fixture(t);
       prepareWork(store);
-      const held: Claim[] = [];
-      let group: string | null = null;
-      for (let n = 0; held.length < 3 && n < 80; n++) {
-        const selected = claim(store);
-        const key = JSON.stringify(selected.task.workflow!.targetIds);
-        if (
-          cardReviewRoles.includes(
-            selected.task.roleId as (typeof cardReviewRoles)[number],
-          ) &&
-          (group === null || group === key)
-        ) {
-          group ??= key;
-          held.push(selected);
-        } else finish(store, selected);
-      }
-      assert.equal(held.length, 3);
-      for (const selected of held) finish(store, selected);
-      let reader = claim(store);
-      for (
-        let n = 0;
-        n < 80 &&
-        !(
-          reader.task.roleId === "review-acceptance" &&
-          held.every((entry) => reader.task.reviewOf.includes(entry.task.id))
+      const authors = store.transaction((state) => {
+        for (const task of state.tasks.filter(
+          (task) => task.runId === state.run!.id && task.status === "queued",
+        ))
+          task.status = "cancelled";
+        return ["designer-world", "designer-systems"].map((roleId) =>
+          store.enqueue(state, {
+            roleId,
+            cardId: "card:s1",
+            objective:
+              "Eigene alternative Kartenfassung für denselben gebundenen Platz.",
+            workflow: store.workflowTask(store.workflow()!, "design", [
+              "card:s1",
+            ]),
+          }),
         );
-        n++
-      ) {
-        finish(store, reader);
-        reader = claim(store);
-      }
+      });
+      const held = [claim(store), claim(store)];
+      assert.deepEqual(
+        new Set(held.map((entry) => entry.task.id)),
+        new Set(authors.map((entry) => entry.id)),
+      );
+      for (const selected of held) finish(store, selected);
+      const reader = claim(store);
       assert.equal(reader.task.roleId, "review-acceptance");
       assert.ok(reader.task.reviewOf.length >= 2);
       const session = randomUUID();

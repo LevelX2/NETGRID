@@ -34,6 +34,9 @@ it("privately reorders four, draws the chosen top card, and repeats for another 
   const order = [rd[2]!, rd[0]!, rd[3]!, rd[1]!];
   expect(state.pendingChoice?.selectionOrdering).toBe("ordered");
   expect(
+    getPlayerView(state, "corp").pendingChoice?.deckTopOrderPresentation,
+  ).toEqual({ deck: "rd", drawCount: 1 });
+  expect(
     getPlayerView(state, "corp").pendingChoice?.options.map(
       (o) => o.card?.instanceId,
     ),

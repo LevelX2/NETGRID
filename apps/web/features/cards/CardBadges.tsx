@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { Children, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { VisibleCard } from "@netgrid/shared";
 import { useLocale, useTranslations } from "use-intl/react";
 
@@ -19,6 +19,52 @@ import {
   signedStrengthModifier,
   type DisplayVisibleCard,
 } from "./card-view-model";
+
+export function CardBadgeLayout({
+  children,
+  overImage,
+}: {
+  children: ReactNode;
+  overImage: boolean;
+}) {
+  const frameRef = useRef<HTMLSpanElement>(null);
+  const flowRef = useRef<HTMLSpanElement>(null);
+  const [scale, setScale] = useState(1);
+  const hasBadges = Children.toArray(children).length > 0;
+
+  useLayoutEffect(() => {
+    const frame = frameRef.current;
+    const flow = flowRef.current;
+    if (!overImage || !frame || !flow) return;
+    const fitBadges = () => {
+      if (flow.offsetHeight > 0) {
+        setScale(Math.min(1, frame.clientHeight / flow.offsetHeight));
+      }
+    };
+    const observer = new ResizeObserver(fitBadges);
+    observer.observe(frame);
+    observer.observe(flow);
+    fitBadges();
+    return () => observer.disconnect();
+  }, [hasBadges, overImage]);
+
+  if (!hasBadges) return null;
+  return (
+    <span
+      className="cardBadgeLayout"
+      data-testid="card-badge-layout"
+      ref={frameRef}
+    >
+      <span
+        className="cardBadgeFlow"
+        ref={flowRef}
+        style={{ "--card-badge-scale": overImage ? scale : 1 } as CSSProperties}
+      >
+        {children}
+      </span>
+    </span>
+  );
+}
 
 export function IcePositionBadge({ position }: { position: string }) {
   const t = useTranslations("Cards");

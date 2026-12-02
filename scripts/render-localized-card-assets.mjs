@@ -62,6 +62,7 @@ try {
         title: card.localizedTitle,
         rulesText: card.localizedRulesText,
         typeLabel: card.localizedTypeLabel,
+        sourceSubtypes: card.sourceSubtypes,
         advancementRequirement: card.advancementRequirement,
         points: card.agendaPoints,
         rezCost: card.rezCost,

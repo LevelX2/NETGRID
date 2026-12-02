@@ -58,8 +58,14 @@ Der gemeinsame Upgrade-Rahmen enthält seitliche Gerätegehäuse, ein großes
 Typfeld und mattschwarze Creditsymbole. Bildfenster (676 × 528 px) und
 Standardtextfeld bleiben unverändert. Zu lange Regeltexte werden vor der
 Übernahme zusammen mit dem Nutzer gleichbedeutend gekürzt. Sämtliche
-freigegebenen Volltexte passen mit 28 bis 36 px. Die deutschen CardSpecs,
-Bildmanifest und Tooltipkatalog führen denselben Wortlaut. Die Originalwerte
+freigegebenen Volltexte passen mit 28 bis 36 px.
+Standardregeln der neun Regionen erscheinen vollständig in einem kleineren,
+aufrechten Serifensatz unter der Kartenfähigkeit. Karten- und Subtypreferenzen
+einschließlich deutscher Beugungen werden entsprechend den 26 Originaldrucken
+fett gesetzt; der [Satzvertrag](card-rules/card-rule-text-formatting-spec.md#originalset-upgrades)
+führt die genaue Zuordnung. Der Regelwortlaut bleibt erhalten.
+Die deutschen CardSpecs, das Bildmanifest und der Tooltipkatalog führen
+denselben Wortlaut. Die Originalwerte
 bleiben erhalten; Bizarre Verschlüsselung, Dr. Dreff und Mobiles U-Boot
 berücksichtigen die einschlägigen Errata. Mechanik und englische Identität
 ändern sich durch die Bildproduktion nicht.

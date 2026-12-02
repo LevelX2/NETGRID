@@ -22,6 +22,10 @@ pauschal übersetzt.
 `rulesText` ist der knappe druckbare Kartentext. Allgemeine Regelerläuterungen,
 Rechenbeispiele und ausführliche Grenzfälle gehören in die Designnotizen; die
 notwendigen kartenspezifischen Wirkungen müssen vollständig erhalten bleiben.
+Neue gemeinsame Mechaniken erhalten einen
+[zentralen Mechanikvertrag](../../architecture/card-rules/README.md#gemeinsame-kartenmechaniken).
+Ihre Keywords verweisen auf diese gemeinsame Regel; spätere Ergänzungen werden
+dort und in den betroffenen Karten konsistent nachgeführt.
 Eine Kürzung nach der Grunddesignfreigabe erhält eine eigene Textrevision und
 eine tatsächliche unabhängige Sprach- und Regelprüfung. Sie ändert keine
 menschliche Grunddesignentscheidung und setzt die Produktion danach fort.

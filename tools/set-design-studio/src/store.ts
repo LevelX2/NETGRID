@@ -16,6 +16,7 @@ import {
 } from "./basic-design-cards.ts";
 import {
   basicDesignRoles,
+  basicCardTypes,
   basicBody,
   basicSketches,
   basicDraft,
@@ -54,6 +55,7 @@ import { WorkerFailure } from "./adapter.ts";
 import { MAX_PROPOSAL_BODY_CHARACTERS } from "./contracts.ts";
 import { reconcileFirstAttemptUsage, type ObservedUsage } from "./execution.ts";
 import { hash, type SourceBundle } from "./sources.ts";
+import { AUTHORING_SOURCE_INSTRUCTION } from "./authoring-sources.ts";
 import {
   buildReviewEvidence,
   resolveReviewEvidence,
@@ -638,6 +640,8 @@ export class StudioStore {
     for (const record of designCards(data).filter(
       (card) => card.setId === project.id,
     )) {
+      if (!targets.some((target) => target.id === record.targetId))
+        targets.push(structuredClone(record.target));
       const sketch = record.current?.sketch;
       if (!sketch) continue;
       const target = targets.find((entry) => entry.id === sketch.targetId);
@@ -664,7 +668,7 @@ export class StudioStore {
         kind: "existing",
         id: project.id,
         title: project.title.de,
-        brief: `${project.goal}\n${this.bundle.setBrief.body}`,
+        brief: this.bundle.setBrief.body,
       },
       targets,
     };
@@ -1451,7 +1455,41 @@ export class StudioStore {
           422,
         );
         const value = p.selection as Record<string, unknown>;
-        if (value.kind === "cards") {
+        if (value.kind === "seeds") {
+          ensure(
+            Array.isArray(value.seeds) &&
+              value.seeds.length > 0 &&
+              value.seeds.length <= 80,
+            "BASIC_DESIGN_EMPTY_SELECTION",
+            "Eine bis 80 zusätzliche Kartenideen angeben.",
+            422,
+          );
+          targets = value.seeds.map((seed) => {
+            ensure(
+              seed &&
+                typeof seed === "object" &&
+                !Array.isArray(seed) &&
+                ["corp", "runner"].includes(seed.side) &&
+                basicCardTypes.includes(seed.cardType) &&
+                (seed.side === "corp"
+                  ? ["agenda", "ice", "asset", "upgrade", "operation"]
+                  : ["program", "hardware", "resource", "event"]
+                ).includes(seed.cardType),
+              "BASIC_DESIGN_SCOPE_MISMATCH",
+              "Zusätzliche Kartenideen benötigen eine Seite und einen Kartentyp.",
+              422,
+            );
+            return {
+              id: `card:${set.id}-idea-${randomUUID()}`,
+              title: textValue(seed.title, "Arbeitstitel", 160),
+              side: seed.side,
+              cardType: seed.cardType,
+              seed: textValue(seed.seed, "Arbeitsidee", 6000),
+              sourceHash: null,
+            };
+          });
+          selector = { kind: "seeds" };
+        } else if (value.kind === "cards") {
           ensure(
             Array.isArray(value.targetIds) &&
               value.targetIds.every((id) => typeof id === "string") &&
@@ -1826,6 +1864,7 @@ export class StudioStore {
             `Arbeitstitel, Namensherleitung und belegte Vergleichskarten ergänzt: ${previousHash} → ${current.latestDraft.hash}. Eigene Namensverweise aktualisiert; Mechanik und Werte unverändert.`,
           );
         } else if (command === "iterate_basic_design") {
+          current.set = this.basicTargets(current.set.id).set;
           this.invalidateBasicApprovals(data, current);
           this.requestBasicIteration(
             state,
@@ -4807,6 +4846,8 @@ export class StudioStore {
           input.task.attempt === owner.attempt &&
           input.task.objective === owner.objective &&
           input.task.inputHash === owner.inputHash &&
+          input.task.roleRevision === owner.roleRevision &&
+          input.task.sourceRevision === owner.sourceRevision &&
           isDeepStrictEqual(input.task.reviewOf, owner.reviewOf) &&
           Array.isArray(input.dependencies) &&
           isDeepStrictEqual(
@@ -4916,6 +4957,40 @@ export class StudioStore {
         "Eine ursprüngliche Artefakt-/Elternrevision wurde geändert.",
         409,
       );
+    if (this.projectExpertReview(task)) {
+      const reviewed = new Map(
+        [...claimed.artifacts, ...claimed.proposals].map((revision) => [
+          revision.artifactId,
+          revision,
+        ]),
+      );
+      const hashes = [...reviewed.values()]
+        .filter(
+          (revision) =>
+            !claimed.targetIds.length ||
+            claimed.targetIds.includes(revision.artifactId),
+        )
+        .map((revision) => revision.hash)
+        .sort();
+      const slots = Object.fromEntries(
+        [
+          ...this.currentSlotHashes(
+            workflow,
+            claimed.proposals,
+            claimed.artifacts,
+          ),
+        ].filter(
+          ([id]) => !claimed.targetIds.length || claimed.targetIds.includes(id),
+        ),
+      );
+      ensure(
+        isDeepStrictEqual(meta.reviewedRevisionHashes, hashes) &&
+          isDeepStrictEqual(meta.reviewedSlotHashes, slots),
+        "PROJECT_SUBMISSION_REVIEW_BINDING_CHANGED",
+        "Die Fachprüfung bindet nicht mehr genau ihre ursprünglichen Kartenfassungen und gemeinsamen Regeln.",
+        409,
+      );
+    }
     ensure(
       Array.isArray(input.dependencies),
       "PROJECT_SUBMISSION_CLAIM_INVALID",
@@ -7848,6 +7923,11 @@ export class StudioStore {
         ...(task.execution ? { execution: task.execution.requested } : {}),
         setBrief: this.bundle.setBrief,
         sourceContexts: [
+          ...this.bundle.authoringSources.map((rule) => ({
+            group: rule.group,
+            sourcePath: rule.sourcePath,
+            body: rule.body,
+          })),
           ...new Map(
             state.cards.map((c) => [
               c.group,
@@ -7876,6 +7956,8 @@ export class StudioStore {
           attempt: task.attempt,
           inputHash: "",
           reviewOf: task.reviewOf,
+          roleRevision: task.roleRevision,
+          sourceRevision: task.sourceRevision,
         },
         feedback: task.reviewFeedback,
         ...(leadRetry ? { leadRetry: structuredClone(leadRetry) } : {}),
@@ -7945,8 +8027,8 @@ export class StudioStore {
           role.id === "studio-quality"
             ? environment
             : {
-                sourceManifest: this.bundle.manifest.filter((m) =>
-                  m.path.startsWith("docs/"),
+                sourceManifest: this.bundle.manifest.filter(
+                  (m) => !m.path.startsWith("packages/cards/"),
                 ),
               },
       };
@@ -8044,7 +8126,10 @@ export class StudioStore {
           title: basic.set.title,
           body: basic.set.brief,
           hash: hash(basic.set.brief),
-          sourcePath: `basic-design:${basic.set.id}`,
+          sourcePath:
+            basic.set.kind === "existing"
+              ? this.bundle.setBrief.sourcePath
+              : `basic-design:${basic.set.id}`,
         };
         input.setOverview = this.basicTargets(basic.set.id).targets.map(
           (target) => ({
@@ -8055,7 +8140,11 @@ export class StudioStore {
             body: target.seed,
           }),
         );
-        input.sourceContexts = [];
+        input.sourceContexts = this.bundle.authoringSources.map((rule) => ({
+          group: rule.group,
+          sourcePath: rule.sourcePath,
+          body: rule.body,
+        }));
         input.inspirationCards = state.cards.map(
           ({ id, title, side, group, sourcePath, hash, body }) => ({
             id,
@@ -8069,6 +8158,8 @@ export class StudioStore {
         );
         input.feedback = basic.directives;
       }
+      if (task.basicDesign)
+        input.instructions += "\n" + AUTHORING_SOURCE_INSTRUCTION;
       try {
         Object.assign(input, this.referenceInput(task, input));
       } catch (error) {

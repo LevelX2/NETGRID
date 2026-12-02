@@ -115,8 +115,8 @@ const ACTION_GROUP_LABELS: Record<LegalAction["type"], string> = {
   rez_ice: "Begegnung",
   rez_card: "Begegnung",
   decline_rez: "Begegnung",
-  enter_maintenance: "Wartung",
-  decline_maintenance: "Wartung",
+  enter_maintenance: "Überlastung",
+  decline_maintenance: "Überlastung",
   repair_card: "Wartung",
   pump_breaker: "Begegnung",
   break_subroutine: "Begegnung",
@@ -1501,8 +1501,15 @@ export function actionButtonLabel(
     locale,
   );
   if (postPassLabel) return postPassLabel;
+  if (
+    action.type === "enter_maintenance" ||
+    action.type === "decline_maintenance" ||
+    action.type === "repair_card"
+  )
+    return localizedActionButtonLabel(action, locale, cardPresentationsById, actionCard);
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
-  if (capabilityLabel) return capabilityLabel;
+  if (capabilityLabel)
+    return capabilityActionRunTargetLabel(action, capabilityLabel, locale);
   if (locale !== "de")
     return localizedActionButtonLabel(
       action,
@@ -1558,6 +1565,18 @@ export function actionButtonLabel(
     default:
       return normalizeVisibleTerms(action.label);
   }
+}
+
+function capabilityActionRunTargetLabel(
+  action: LegalAction,
+  label: string,
+  locale: AppLocale,
+): string {
+  if (action.type !== "play_event" || action.payload?.runnerEventRun !== true)
+    return label;
+  const serverId = serverTargetIdForAction(action);
+  if (!serverId) throw new Error("card_action_run_target_missing");
+  return `${label} (${localizedServerDisplayLabel(serverId, locale)})`;
 }
 
 function postPassActionButtonLabel(
@@ -1646,9 +1665,10 @@ function postPassActionAmount(value: unknown): number {
 
 function localizedActionButtonLabel(
   action: LegalAction,
-  locale: Exclude<AppLocale, "de">,
+  locale: AppLocale,
   cardPresentationsById?: PublicCardPresentationsById,
   actionCard?: VisibleCard,
+  cardContext = false,
 ): string {
   if (
     action.type === "trigger_ability" &&
@@ -1672,7 +1692,10 @@ function localizedActionButtonLabel(
     }
   }
   const title =
-    visibleRezCardTitle(action, actionCard) ??
+    (action.type === "repair_card" && actionCard?.known && actionCard.instanceId === action.source
+      ? publicCardTitle(actionCard.definitionId, cardPresentationsById, locale) ?? actionCard.title
+      : null) ??
+    visibleRezCardTitle(action, actionCard, cardPresentationsById) ??
     localizedActionCardTitle(action, cardPresentationsById);
   const named = (
     key:
@@ -1682,6 +1705,8 @@ function localizedActionButtonLabel(
       | "actionAdvanceNamedCard"
       | "actionScoreCard"
       | "actionRezCard"
+      | "actionOverloadCard"
+      | "actionMaintainCard"
       | "actionTrashCard"
       | "actionStealCard",
     fallbackKey:
@@ -1691,11 +1716,13 @@ function localizedActionButtonLabel(
       | "actionAdvance"
       | "actionScore"
       | "actionRez"
+      | "actionEnterMaintenance"
+      | "actionRepairCard"
       | "actionTrash"
       | "actionSteal"
       | "actionStealAgenda",
   ): string =>
-    title
+    title && !cardContext
       ? actionPresentationText(locale, key, { card: title })
       : actionPresentationText(locale, fallbackKey);
   switch (action.type) {
@@ -1745,11 +1772,11 @@ function localizedActionButtonLabel(
     case "decline_rez":
       return actionPresentationText(locale, "actionDeclineRez");
     case "enter_maintenance":
-      return actionPresentationText(locale, "actionEnterMaintenance");
+      return named("actionOverloadCard", "actionEnterMaintenance");
     case "decline_maintenance":
       return actionPresentationText(locale, "actionDeclineMaintenance");
     case "repair_card":
-      return actionPresentationText(locale, "actionRepairCard");
+      return named("actionMaintainCard", "actionRepairCard");
     case "continue_run":
       return actionPresentationText(locale, "actionContinueRun");
     case "access_card":
@@ -1865,6 +1892,7 @@ function rezCardForAction(
 function visibleRezCardTitle(
   action: LegalAction,
   card?: VisibleCard,
+  cardPresentationsById?: PublicCardPresentationsById,
 ): string | null {
   if (
     (action.type !== "rez_card" && action.type !== "rez_ice") ||
@@ -1872,7 +1900,11 @@ function visibleRezCardTitle(
     card.instanceId !== action.payload?.cardId
   )
     return null;
-  return card.title ?? null;
+  return (
+    publicCardTitle(card.definitionId, cardPresentationsById) ??
+    card.title ??
+    null
+  );
 }
 
 export function boardCardActionLabel(
@@ -1890,20 +1922,61 @@ export function boardCardActionLabel(
     locale,
   );
   if (operationRezLabel) return operationRezLabel;
+  if (action.type === "rez_card" || action.type === "rez_ice")
+    return viewRezActionLabel(view, action, cardPresentationsById, locale);
   const label = contextualCardActionLabel(
     action,
     cardPresentationsById,
     locale,
     rezCardForAction(view, action),
   );
-  const target = installedIceActionTargetDetail(
-    view,
-    action,
-    cardPresentationsById,
-    locale,
-    label,
-  );
+  const target =
+    programSwapActionTargetDetail(view, action, cardPresentationsById, locale) ??
+    installedIceActionTargetDetail(
+      view,
+      action,
+      cardPresentationsById,
+      locale,
+      label,
+    );
   return target ? `${label} (${target})` : label;
+}
+
+function programSwapActionTargetDetail(
+  view: PlayerView,
+  action: LegalAction,
+  cardPresentationsById: PublicCardPresentationsById | undefined,
+  locale: AppLocale,
+): string | null {
+  if (
+    action.payload?.cardImplementationEffectKind !==
+    "return_installed_program_then_install_grip_program"
+  )
+    return null;
+  const cards = visibleActionCards(view);
+  const targetTitle = (id: unknown): string => {
+    const card =
+      typeof id === "string"
+        ? cards.find((entry) => entry.instanceId === id)
+        : undefined;
+    if (!card?.known)
+      throw new Error("card_action_program_swap_target_missing");
+    const title =
+      publicCardTitle(card.definitionId, cardPresentationsById, locale) ?? card.title;
+    if (!title) throw new Error("card_action_program_swap_target_title_missing");
+    return title;
+  };
+  const targets = `${targetTitle(action.payload.targetCardId)} → ${targetTitle(action.payload.secondTargetCardId)}`;
+  const routes: string[] = [];
+  if (typeof action.payload.hostOnCardId === "string")
+    routes.push(
+      actionPresentationText(locale, "actionInstallIn", {
+        target: targetTitle(action.payload.hostOnCardId),
+      }),
+    );
+  if (action.payload.runnerProgramTrashBeforeInstall === true)
+    routes.push(actionPresentationText(locale, "actionInstallWithProgramTrash"));
+  return [targets, ...routes].join(" · ");
 }
 
 function isOperationIceRezAction(action: LegalAction): boolean {
@@ -1990,14 +2063,28 @@ export function contextualCardActionLabel(
   if (mode) return mode.label;
   if (isRunnerProgramInstallContextAction(action))
     return runnerProgramInstallContextLabel(action, locale);
+  if (action.type === "rez_card" || action.type === "rez_ice")
+    return rezActionLabel(action, locale);
+  if (
+    action.type === "enter_maintenance" ||
+    action.type === "decline_maintenance" ||
+    action.type === "repair_card"
+  )
+    return localizedActionButtonLabel(action, locale, cardPresentationsById, actionCard, true);
   const capabilityLabel = localizedCardCapabilityActionLabel(action, locale);
-  if (capabilityLabel) return stripActionSourcePrefix(capabilityLabel);
+  if (capabilityLabel)
+    return capabilityActionRunTargetLabel(
+      action,
+      stripActionSourcePrefix(capabilityLabel, locale),
+      locale,
+    );
   if (locale !== "de")
     return localizedActionButtonLabel(
       action,
       locale,
       cardPresentationsById,
       actionCard,
+      true,
     );
   switch (action.type) {
     case "gain_credit":
@@ -2020,13 +2107,6 @@ export function contextualCardActionLabel(
       return "Ausbauen";
     case "score_agenda":
       return scoreAgendaContextLabel(action);
-    case "rez_ice":
-    case "rez_card": {
-      const title = visibleRezCardTitle(action, actionCard);
-      return title
-        ? actionPresentationText(locale, "actionRezCard", { card: title })
-        : "Rezzen";
-    }
     case "pump_breaker":
       return stripTrailingActionSourceParenthetical(
         pumpBreakerActionLabel(action),
@@ -2162,9 +2242,9 @@ function scoredAgendaAbilityContextLabel(action: LegalAction): string | null {
     : "Credits nehmen";
 }
 
-function stripActionSourcePrefix(label: string): string {
+function stripActionSourcePrefix(label: string, locale: AppLocale = "de"): string {
   const stripped = /^[^:]+:\s*(.+)$/.exec(label.trim())?.[1] ?? label;
-  return normalizeVisibleTerms(stripped);
+  return locale === "de" ? normalizeVisibleTerms(stripped) : stripped;
 }
 
 function cardContextFallbackLabel(action: LegalAction): string {
@@ -3375,6 +3455,9 @@ export function cardChoiceReadonlyConfirmationOptionId(
 export function cardChoiceUsesOrderedSelection(
   choice: NonNullable<PlayerView["pendingChoice"]>,
 ): boolean {
+  if (choice.kind !== "select_cards") return false;
+  if (choice.selectionOrdering)
+    return choice.selectionOrdering === "ordered";
   const minSelections = Math.max(0, Math.floor(choice.minSelections));
   const maxSelections = Math.max(
     minSelections,
@@ -3849,6 +3932,22 @@ export function runAwareActionButtonLabel(
     locale,
   );
   if (operationRezLabel) return operationRezLabel;
+  const rezTitle =
+    action.type === "rez_ice" || action.type === "rez_card"
+      ? visibleRezCardTitle(
+          action,
+          rezCardForAction(view, action),
+          cardPresentationsById,
+        )
+      : null;
+  if (rezTitle)
+    return viewRezActionLabel(
+      view,
+      action,
+      cardPresentationsById,
+      locale,
+      rezTitle,
+    );
   if (
     action.type === "decline_rez" &&
     action.payload?.runRootRezPass === true &&
@@ -3863,7 +3962,12 @@ export function runAwareActionButtonLabel(
         : "actionContinueToAccess",
     );
   }
-  const base = actionButtonLabel(action, cardPresentationsById, locale);
+  const maintenanceCard = action.type === "repair_card"
+    ? visibleActionCards(view).find((card) => card.instanceId === action.source)
+    : undefined;
+  if (action.type === "repair_card" && !maintenanceCard?.known)
+    throw new Error("card_action_maintenance_source_missing");
+  const base = actionButtonLabel(action, cardPresentationsById, locale, maintenanceCard);
   const target = installedIceActionTargetDetail(
     view,
     action,
@@ -3873,6 +3977,7 @@ export function runAwareActionButtonLabel(
   );
   if (target)
     return `${base} (${target})`;
+  if (action.type === "repair_card") return base;
   if (locale !== "de")
     return localizedRunAwareActionButtonLabel(
       view,
@@ -5349,6 +5454,11 @@ export function choicePromptPresentationLabel(
   locale: AppLocale | string = "de",
   cardPresentationsById?: PublicCardPresentationsById,
 ): string {
+  if (
+    choice.presentationKey === "generic_select_cards" &&
+    cardChoiceUsesOrderedSelection(choice)
+  )
+    return actionPresentationText(locale, "choicePromptOrderedCards");
   switch (choice.presentationKey) {
     case "corp_scored_ice_install":
       return actionPresentationText(locale, "choicePromptCorpScoredIceInstall");

@@ -1,4 +1,5 @@
 import type { PlayerView } from "../../lib/presented-player-view";
+import type { PublicCardPresentationsById } from "../../app/public-card-presentation";
 import { runHeaderTargetLabel } from "./run-header";
 import { ZoneIdentityIcon, serverZoneIdentityIconKind } from "./ZoneFrame";
 
@@ -9,14 +10,18 @@ export function RunTimelineHeading({
   phaseLabel,
   hiddenIceLabel,
   statusLabel,
+  cardPresentationsById,
 }: {
   view: PlayerView;
   serverLabel: string;
   phaseLabel: string;
   hiddenIceLabel: string;
   statusLabel: string | null;
+  cardPresentationsById: PublicCardPresentationsById;
 }) {
-  const detail = runHeaderTargetLabel(view, hiddenIceLabel) ?? statusLabel;
+  const detail =
+    runHeaderTargetLabel(view, hiddenIceLabel, cardPresentationsById) ??
+    statusLabel;
   const title = [serverLabel, phaseLabel, statusLabel]
     .filter(Boolean)
     .join(" · ");

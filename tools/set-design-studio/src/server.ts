@@ -36,9 +36,9 @@ export function createStudioServer(
   const runtimeRepository = path.resolve(webDirectory, "../../..");
   const artDirectory =
     options.artDirectory ??
-    path.resolve(
-      webDirectory,
-      "../../../docs/ui-designsets/maintenance-window-studio/art",
+    path.join(
+      controller.store.bundle.repository,
+      "docs/ui-designsets/maintenance-window-studio/art",
     );
   const evidenceFile =
     options.evidenceFile ??

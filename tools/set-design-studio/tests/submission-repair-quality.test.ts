@@ -97,6 +97,7 @@ function fixture(t: TestContext, concurrency = 1) {
       hash: hash("brief"),
       sourcePath: "brief.md",
     },
+    authoringSources: [],
     manifest: [{ path: "brief.md", hash: hash("brief") }],
   };
   const opened: StudioStore[] = [];

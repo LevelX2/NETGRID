@@ -346,14 +346,22 @@ Die originale Illustration und beide vollständigen Kartenbilder sind veröffent
 
 Schichtplaner / Shift Planner (683, Printing `maintenance_window_mw-c31`)
 ist ein nicht einzigartiger Node mit Rez 1 und Trash 3. Seine wiederholbare
-Hauptzugfähigkeit kostet eine Aktion außerhalb eines Runs. Die Korp wählt
-zuerst die Sichttiefe von null bis vier vorhandenen F&E-Karten, ordnet nur
-diesen privaten Deckpräfix und zieht danach regulär eine Karte. Der generische
+Hauptzugfähigkeit kostet eine Aktion außerhalb eines Runs. Die Korp sieht
+automatisch die obersten vier F&E-Karten an, bei kleinerem Deck alle noch
+vorhandenen Karten. Sie ordnet diesen gesamten privaten Deckpräfix und zieht
+danach regulär eine Karte; eine Mengenauswahl entfällt. Bei null oder einer
+vorhandenen Karte entfällt auch die bedeutungslose Reihenfolgewahl. Der generische
 Effekt `corp_rd_top_reorder_then_draw` verwendet den bestehenden privaten
 Hand-/Archiv- und Ziehfortsetzungspfad; Strategic Planning Group und der
 normale Verlust beim Ziehen aus leerer F&E bleiben wirksam. Die Engine bindet
 die vollständige Permutation an Quelle, Choice und aktuellen Präfix.
 Die Einsicht endet mit der Choice und erzeugt keine dauerhafte Deckansicht.
+Nach einem vollen Viererfenster bringt der unmittelbar folgende Einsatz ohne
+weitere Deckänderung höchstens eine neue Karte in diesen Präfix. Wiederholungen sehen
+also nicht jeweils vier zusätzliche Karten. Die Fähigkeit erhöht die normale
+Ziehmenge pro Aktion nicht; sie verbessert die Auswahl und die verbleibende
+F&E-Reihenfolge. Ziehersetzungen wie Strategic Planning Group bleiben davon
+getrennte zusätzliche Wirkungen.
 `tests/maintenance-window/shift-planner/` enthält die fokussierten
 Engine-, CardSpec- und nativen KI-Szenarien. Die originale Illustration und
 beide vollständigen Kartenbilder sind veröffentlicht.
@@ -390,13 +398,13 @@ Vier normale Standarddecks in Version 0.1.0 erschließen das vollständige Set:
 
 | Deck | Seite | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt |
 | --- | --- | ---: | ---: | --- |
-| Mobile Werkstatt | Runner | 39 von 45 | 25 | Programmwechsel, Midrun-Installation und Wartung |
-| Nachtschicht im Netz | Runner | 42 von 45 | 24 | Einkommen, Aufklärung, Trace-/Tagschutz und zentrale Zugriffe |
-| Relaisbetrieb | Corp | 39 von 45 | 23 | ICE-Positionen, Rezvorräte, Stellwerk und Wartung |
-| Wiederaufbauzentrale | Corp | 41 von 45 | 27 | Node-/Upgrade-Recycling, HQ-Steuerung und geschützte Wertungen |
+| Mobile Werkstatt | Runner | 39 von 45 | 26 | Programmwechsel, Midrun-Installation, Polymorph und Wartung |
+| Nachtschicht im Netz | Runner | 42 von 45 | 26 | Einkommen, Aufklärung, Virusdruck und zentrale Zugriffe |
+| Relaisbetrieb | Corp | 39 von 45 | 24 | ICE-Positionen, Rezvorräte, Stellwerk und Systempflege |
+| Wiederaufbauzentrale | Corp | 41 von 45 | 28 | Node-/Upgrade-Recycling, HQ-/F&E-Steuerung und geschützte Wertungen |
 
-Die beiden Decks jeder Seite enthalten zusammen alle 30 aktuellen Setkarten
-dieser Seite. Beide Corpdecks haben 20 Agendapunkte. Originalset-Karten
+Beide Runnerdecks enthalten zusammen alle 33 aktuellen Runnerkarten des Sets,
+beide Corpdecks alle 32 Corpkarten. Beide Corpdecks haben 20 Agendapunkte. Originalset-Karten
 ergänzen das frühe Einkommen und beim Werkstattdeck den Kartenzug. Classic
 und Proteus sind nicht erforderlich; beim Spielstart muss Wartungsfenster
 im Kartenpool aktiviert sein.
