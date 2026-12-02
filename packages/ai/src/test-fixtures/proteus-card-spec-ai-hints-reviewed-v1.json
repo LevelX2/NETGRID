@@ -12548,6 +12548,13 @@
                 "timing": "trace_success",
                 "target": "source.trash",
                 "finite": true
+              },
+              {
+                "kind": "trace_defense",
+                "scope": "trace",
+                "timing": "trace_success",
+                "target": "trace.success_effect_cancel",
+                "finite": true
               }
             ],
             "functionSignals": [
@@ -12563,6 +12570,13 @@
             "timing": "trace_success",
             "target": "source.trash",
             "finite": true
+          },
+          {
+            "kind": "trace_defense",
+            "scope": "trace",
+            "timing": "trace_success",
+            "target": "trace.success_effect_cancel",
+            "finite": true
           }
         ],
         "functionSignals": [
@@ -12571,7 +12585,9 @@
         ],
         "actionTacticSignals": [
           "effect:resource_trash",
+          "effect:trace_defense",
           "effect_scope:installed_card",
+          "effect_scope:trace",
           "effect_timing:trace_success"
         ],
         "costProfile": {
