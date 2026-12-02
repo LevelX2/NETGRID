@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { finalizeCardSpec } from "../../../packages/cards/src/card-spec-validation";
 import { cardSpec } from "../../../packages/cards/src/specs/maintenance-window/mw_c02_liquidity-release.card-spec";
 
-describe("Liquidity Release's approved overload income", () => {
+describe("We Call It Efficiency's approved overload income", () => {
   it("keeps 4/2 and the 3-credit score, with a separate automatic public capability", () => {
     const spec = finalizeCardSpec(cardSpec);
     expect(spec.engine.characteristics.numeric).toMatchObject({

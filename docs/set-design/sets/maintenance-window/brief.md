@@ -114,8 +114,8 @@ zählen in dieser Übersicht nicht als eigene Finanzierungsquelle.
 | Weitere ausdrückliche Creditrabatte      |      3 |      2 |      5 |
 | **Unterschiedliche Finanzierungskarten** | **10** |  **7** | **17** |
 
-- **Korp-Einnahmen:** Überbrückungszahlung, Ausbaufinanzierung, Leitungsbörse,
-  Vorrangrelais und Liquiditätsfreigabe. Vorrangrelais besitzt zusätzlich
+- **Korp-Einnahmen:** Die Zentrale springt ein, Ausbaufinanzierung, Leitungsbörse,
+  Vorrangrelais und Wir nennen das Effizienz. Vorrangrelais besitzt zusätzlich
   einen Rezrabatt und wird in der Summe einmal gezählt.
 - **Runner-Einnahmen:** Projektabrechnung, Auszahlung, Servicepauschale und
   Vorschuss. Auszahlung verlangt einen erfolgreichen Run und den Verzicht
@@ -123,7 +123,7 @@ zählen in dieser Übersicht nicht als eigene Finanzierungsquelle.
 - **Vorräte:** Anlaufreserve und Reservestation finanzieren ICE-Rezzes;
   Pufferkern finanziert Icebreaker-Fähigkeiten während Runs.
 - **Weitere Rabatte:** Arbeitsauftrag, Kalibrierstation und Generalüberholung
-  auf Korpseite; Rig-Doktor und Boxenteam auf Runnerseite.
+  auf Korpseite; Dr. Imanis Hinterhofwerkstatt und Boxenteam auf Runnerseite.
 
 Es fehlen vor allem niedrigschwellige Anfangs- und mittlere Finanzierung.
 Die Korp besitzt eine 0-Credit-Rettungsoperation und eine Operation mit
@@ -236,7 +236,7 @@ beschreiben die heutige Kalibrierstation nicht.
 - **Anlaufreserve (656):** endlicher Wertungsvorrat mit automatischem
   Pflichtverbrauch für ICE-Rezkosten vor freiwilligen Quellen, ältere
   Wertung zuerst. Reservestation bleibt ein freiwilliger endlicher Vorrat.
-- **Liquiditätsfreigabe (638):** Wertungscredits und zwei Credits beim ersten
+- **Wir nennen das Effizienz (638):** Wertungscredits und zwei Credits beim ersten
   eigenen Überlastungsereignis je Seitenzug und gewerteter Kopie; Reparatur,
   Wiederholung oder fremde Karten setzen die Grenze nicht zurück.
 - **Schichtplaner (683), Systempflege (684), Indexmanipulation (685),

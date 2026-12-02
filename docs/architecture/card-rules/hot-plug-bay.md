@@ -20,7 +20,7 @@ verbraucht Credits, aber keine zusätzliche Aktion. Eine MU-Auswahl behält den
 ursprünglichen Preis-/Quellenauftrag und funktioniert auch mit null Aktionen.
 Bereits bezahlte Fortsetzungen verlangen keine erneute betriebsbereite Quelle.
 
-Rig-Doktors Rabatt folgt der tatsächlichen Handzone des Programms; Heap und
+Der Rabatt von Dr. Imanis Hinterhofwerkstatt folgt der tatsächlichen Handzone des Programms; Heap und
 Stack erhalten ihn nicht. Einzigartigkeit wird durch Überlastung nicht aufgehoben.
 Handlimit und Wartung verwenden den [gemeinsamen Zustandsowner](maintenance-state.md).
 
@@ -43,7 +43,7 @@ Die private Wartungsquote stammt aus derselben Engine-Zustandsaktion und wird
 vor der UI-Offer-Ausgabe entfernt. Sie behauptet keinen zukünftigen Runertrag.
 
 Die nativen Tests prüfen normale Installation, neu und bereits gerezzte ICE,
-Decline, Kosten, Rig-Doktor, Stack/Heap-Kontrast, MU-Auswahl, Daemon-Hosting,
+Decline, Kosten, Dr. Imanis Hinterhofwerkstatt, Stack/Heap-Kontrast, MU-Auswahl, Daemon-Hosting,
 zweckgebundene Credits, Wartung, Quellen-/Versionsdrift, Hidden-Kontrast,
 Run-Plan/Step/Route/Executor und deterministisches Replay. Das sind kontrollierte
 Regel- und KI-Abläufe, keine Vollpartien oder Balancebelege.

@@ -114,13 +114,13 @@ Stand: 2026-11-27. Eigene Deutungen der neuen Namen, mit Bezügen zum bestehende
 
 **Bekannte Bezüge:** WuTech Mem Chip, Parraline 5750, Cortical Cybermodem.
 
-## Rig Doctor
+## Dr. Imanis Hinterhofwerkstatt / Dr. Imani’s Backstreet Workshop
 
-**Name:** Rig bezeichnet hier die technische Ausrüstung des Runners. Doctor ist die umgangssprachliche Bezeichnung für jemanden, der diese Ausrüstung zuverlässig zum Laufen bringt. Gemeint ist Werkstattkompetenz, keine medizinische Behandlung.
+**Name:** Dr. Imani ist eine eigene Figur des Sets. Die Hinterhofwerkstatt ist ein kleiner technischer Anlaufpunkt abseits der Konzerninfrastruktur. Der englische Titel bewahrt mit Backstreet Workshop denselben persönlichen und örtlichen Bezug.
 
 **Effekt:** Ein dauerhaft erreichbarer Spezialist erleichtert die Installation von Programmen aus der Hand. Der eine Credit Rabatt entsteht bei der gerade ausgeführten Arbeit; es gibt weder einen Auftrag für später noch ein Nutzungslimit pro Zug. Einzigartigkeit hält die Person oder Dienstleistung als einzelne Unterstützung lesbar.
 
-**Einordnung:** Crash Everett, Inventive Fixer und The Shell Traders zeigen, dass Kontakte und technische Helfer Teil der Runner-Ressourcen sind. Rig Doctor ergänzt diese soziale Seite des Spiels. Die Karte hilft alten Programmen ebenso wie den neuen Entwürfen und behauptet keine Zugehörigkeit zu einer erfundenen offiziellen Organisation.
+**Einordnung:** Crash Everett, Inventive Fixer und The Shell Traders zeigen, dass Kontakte und technische Helfer Teil der Runner-Ressourcen sind. Dr. Imanis Hinterhofwerkstatt ergänzt diese soziale Seite des Spiels. Die Karte hilft alten Programmen ebenso wie den neuen Entwürfen und behauptet keine Zugehörigkeit zu einer erfundenen offiziellen Organisation.
 
 **Bildidee:** Eine erfahrene Technikerin mit kybernetischem Auge setzt in ihrer Werkstatt ein Programmmodul in ein geöffnetes Runner-Rig ein.
 

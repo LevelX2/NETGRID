@@ -14,8 +14,23 @@ Die einmaligen Autorenquellen liegen unter
 Integrationsstand enthält 65 Karten: Boreas 622 und 624–687, einschließlich
 Modulwechsel 653, Waran 654, Schichtwall 655, Anlaufreserve 656 und
 Reservestation 657. Lattice 629 und
-Liquiditätsfreigabe 638 ersetzen die früheren doppelten Definitionen 621 und 623.
+Wir nennen das Effizienz 638 ersetzen die früheren doppelten Definitionen 621 und 623.
 Alle implementierten Karten verwenden dieselbe normale Discovery.
+
+### Bestätigte Kartennamen
+
+| Definition | Deutsch | Englisch |
+| --- | --- | --- |
+| 638 | Wir nennen das Effizienz | We Call It Efficiency |
+| 627 | Die Zentrale springt ein | Head Office Steps In |
+| 647 | Dr. Imanis Hinterhofwerkstatt | Dr. Imani’s Backstreet Workshop |
+| 641 | Vesper H-4 | Vesper H-4 |
+| 634 | Die Stadt schläft nie | The City Never Sleeps |
+
+Die aktuellen CardSpecs und die normalen deutschen und englischen Kartenbilder
+führen diese Titel. Agenda und Operation verwenden die allgemeinen Selbstbezüge
+„diese Agenda“ / „this agenda“ und „diese Operation“ / „this operation“.
+Definitionen, Printings, Werte und Fähigkeiten bleiben unverändert.
 
 ### Argus: Überlastung und Wartung
 
@@ -59,13 +74,13 @@ Lichtbogenlampes Kurztext passt einschließlich Hinweis mit 29,5 Pixeln (DE)
 beziehungsweise 32,5 Pixeln (EN) in das Standardprofil; der pauschale zusätzliche
 Textplatz aller Programme entfällt.
 
-### Liquiditätsfreigabe
+### Wir nennen das Effizienz
 
-Liquiditätsfreigabe / Liquidity Release (638, Printing
+Wir nennen das Effizienz / We Call It Efficiency (638, Printing
 `maintenance_window_mw-c02`) behält vier Entwicklungsmarker, zwei Agendapunkte
 und drei sofortige Credits beim Werten. Der Nutzerauftrag vom 01.12.2026 ergänzt:
 Das erste Mal in jedem Zug, wenn eine eigene Karte überlastet wird,
-erhält die Korp zwei Credits je bereits gewerteter Liquiditätsfreigabe.
+erhält die Korp zwei Credits je bereits gewerteter Kopie von „Wir nennen das Effizienz“.
 Die bisherige Studio-Bindung bleibt Illustrationsherkunft; die aktuelle CardSpec
 führt die erweiterte Mechanik und den deutschen/englischen Drucktext.
 
