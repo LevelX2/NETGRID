@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import beforeJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-425-coverage-search-d159.json";
 import afterJson from "../../../../../data/scenarios/ai-decision-checkpoints/cp-pairing-425-ice-trash-support-d160.json";
 import { chooseAiAction } from "../../ai-runtime-public-entrypoints";
+import { buildDeckCapabilityProfileFromInput } from "../../deck-capabilities";
 import {
   resetResidentPlanPortfolioMemory,
   residentPlanPortfolioSnapshot,
@@ -19,8 +20,32 @@ type Capture = {
   runtime: AiRuntimeCheckpointV1;
 };
 
+function captureFixture(json: unknown): Capture {
+  // The persisted capability profile uses historical card-ID values. Treat it
+  // as untrusted derived data and rebuild it from current facts and own deck.
+  const stored = structuredClone(json) as {
+    input: Omit<AiDecisionInputWithDeckCapabilities, "ownDeckCapabilities"> & {
+      ownDeckCapabilities?: unknown;
+    };
+    runtime: AiRuntimeCheckpointV1;
+  };
+  const { ownDeckCapabilities: _capturedCapabilities, ...input } = stored.input;
+  if (!input.ownDeckSnapshot)
+    throw new Error("pairing_425_fixture_requires_own_deck_snapshot");
+  return {
+    input: {
+      ...input,
+      ownDeckCapabilities: buildDeckCapabilityProfileFromInput(
+        input,
+        input.ownDeckSnapshot,
+      ),
+    },
+    runtime: stored.runtime,
+  };
+}
+
 function replay(json: unknown) {
-  const capture = structuredClone(json) as Capture;
+  const capture = captureFixture(json);
   if (json === beforeJson) {
     // Keep an actual unknown agenda candidate rather than the old slot's
     // now correctly remembered asset, and provide current public prices.
@@ -53,7 +78,7 @@ function replay(json: unknown) {
 
 describe("pairing 425 targeted ICE trash replaces a coverage support need", () => {
   it("rejects a central-server replacement without altering the captured public facts", () => {
-    const capture = structuredClone(beforeJson) as Capture;
+    const capture = captureFixture(beforeJson);
     const original = structuredClone(capture.input);
     expect(() => withNewUnknownRemoteRoot(capture.input, "hq")).toThrowError(
       "new_root_companion_requires_remote_server",
