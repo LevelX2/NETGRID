@@ -174,4 +174,50 @@ describe("public counter mutations", () => {
       ]);
     },
   );
+
+  it("publishes purged Corp ICE counters by position without exposing hidden card identities", () => {
+    const before = {
+      cardInstances: {
+        "concealed-ice-instance": {
+          controller: "corp",
+          counters: { virus: 2 },
+        },
+        "hidden-hq-instance": { controller: "corp", counters: { virus: 3 } },
+      },
+      corp: {
+        servers: [{ id: "rd", root: [], ice: ["concealed-ice-instance"] }],
+      },
+    } as unknown as GameState;
+    const after = structuredClone(before);
+    for (const card of Object.values(after.cardInstances)) card.counters = {};
+    const mutations = publicCounterMutationsForEvent(before, after, {
+      actionId: "standard-purge",
+      side: "corp",
+      type: "purge_virus_counters",
+      label: "Virus-Counter purgen",
+      source: "game_rule",
+      timingPoint: "corp_action.main",
+      costs: [],
+      targetRequirements: [],
+      visibility: "public",
+      expiresAtStateVersion: 1,
+    });
+    expect(mutations).toEqual([
+      expect.objectContaining({
+        operation: "purge",
+        counterType: "virus",
+        scope: {
+          kind: "installed_corp_card",
+          serverId: "rd",
+          area: "ice",
+          positionKey: "ice:0",
+        },
+        before: 2,
+        amount: 2,
+        after: 0,
+      }),
+    ]);
+    expect(JSON.stringify(mutations)).not.toContain("concealed-ice-instance");
+    expect(JSON.stringify(mutations)).not.toContain("hidden-hq-instance");
+  });
 });
