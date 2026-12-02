@@ -1,6 +1,6 @@
 # KI-Selbstspiel-Evidenzregistrierung
 
-Stand: 2026-11-24
+Stand: 2026-12-02
 
 Der CLI-Export iteriert alle Tabellen zeilenweise innerhalb einer gemeinsamen
 Lesetransaktion, die bis zum Ende der Ausgabe offen bleibt. Er hält jeweils
@@ -37,6 +37,24 @@ vollständig fehlen. Deshalb zusätzlich `opponent.discardCount` mit der
 projizierten Root vergleichen. Corp-Abwurfqualität und Runner-Entscheidung zum
 Discovery-Run werden getrennt bewertet; nachträglich erkannte Agendapunkte
 machen einen vorherigen Zugriff nicht zu einem damals bekannten sicheren Steal.
+
+Kompakte Replaynachweise erhalten für jedes angewandte Ereignis die originale
+private Engine-Aktion aus dem Journal. `trace.appliedDecision` bezeichnet die
+ausgewählte KI-Aktion und genügt dafür nicht: Bei einer zufällig ausgewählten
+ICE-Installation kann das Journal stattdessen
+`engine_randomized_ice_install_selection` einschließlich Auswahlquote und
+Idempotenzschlüssel enthalten. Das Ersetzen durch die ausgewählte normale
+Installation verliert den tatsächlichen Zufallsschritt. Fehlende originale
+Replayaktionen sind ein sichtbarer Sicherungsfehler.
+
+Vor dem Löschen der Laufzeitdaten muss der kompakte Nachweis ohne Datenbank
+gegen den exakten Quellstand nachgespielt werden. Seed, vollständige Decklisten,
+Erzeugungskonfiguration, Originalaktionen und Zufallsprotokoll müssen denselben
+Initialzustand, alle Ereignishashes und den finalen Hash ergeben. Die Prüfung
+umfasst jede gesicherte Partie; erfolgreiche Kompression oder ein vorheriger
+Replaylauf an der noch vollständigen Datenbank belegt diese Verlustfreiheit
+nicht. Private Journaldaten bleiben in der privilegierten lokalen Evidence
+und gehören nicht in öffentliche Replays oder PlayerViews.
 
 ## Berichtsablage ohne regelmäßigen Mailversand
 

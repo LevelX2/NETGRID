@@ -28,6 +28,13 @@ Die private Replay-Aktion bleibt unverändert im `privatePayload`. Sie wird beim
 Replay strukturell validiert und darf deshalb nicht mit dem side-sicheren
 öffentlichen Payload verwechselt werden.
 
+Auch ein KI-Entscheidungstrace ersetzt diese originale Replay-Aktion nicht.
+Die ausgewählte normale ICE-Installation kann aus einem privaten
+`engine_randomized_ice_install_selection`-Command hervorgehen. Replay und
+kompakte lokale Sicherungen erhalten dessen vollständige Action-Union samt
+Auswahlquote und Zufallswirkung; sie rekonstruieren sie nicht aus der
+nachträglich ausgewählten `LegalAction`.
+
 ## Verträge
 
 Die Shared-Schicht definiert die gemeinsamen Typen:
