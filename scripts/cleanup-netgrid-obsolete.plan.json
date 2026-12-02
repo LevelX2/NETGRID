@@ -1,0 +1,3402 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-12-02",
+  "repositoryRoot": "C:/Projekte/NETGRID",
+  "baseCommit": "79a01bc747db9bbe8aeaa61b968d2774d9c85f57",
+  "integrationBranch": "main",
+  "worktreeRoot": "C:/Users/Lui/.codex/worktrees",
+  "protectedWorktrees": [
+    "C:/Projekte/NETGRID",
+    "C:/Users/Lui/.codex/worktrees/set-design-studio/NETGRID",
+    "C:/Users/Lui/.codex/worktrees/set-design-studio/NETGRID-ai-baseline-6805d060",
+    "C:/Users/Lui/.codex/worktrees/wartungsfenster-modal-series-20261202/NETGRID",
+    "C:/Users/Lui/.codex/worktrees/wartungsfenster-volltest-100/NETGRID"
+  ],
+  "artifactRoots": [
+    "tmp",
+    "playwright-report",
+    "data/local-assets/card-images/generated-maintenance-window"
+  ],
+  "referenceExceptions": [
+    "scripts/cleanup-netgrid-obsolete.ps1",
+    "scripts/cleanup-netgrid-obsolete.plan.json",
+    "scripts/test-cleanup-netgrid-obsolete.ps1",
+    "docs/runbooks/netgrid-cleanup.md"
+  ],
+  "artifacts": [
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-2fbf86a63350bd10.png",
+      "fingerprint": "a6dcf247082588a35d39230c30b6ae25cb424fb590cc03fc5271515bf30dad0a",
+      "bytes": 731390,
+      "cardId": 627,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-f96bf3efc8e0b339.png",
+      "replacementSha256": "f96bf3efc8e0b3394fae8939d1364f7a97d4fcba408e795d2146f732d87ff72e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-2fbf86a63350bd10.png",
+        "maintenance_window_627-de-2fbf86a63350bd10.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-96102ba9915d67c4.png",
+      "fingerprint": "9b22e5e4f740c4e9339a45a40b89de4b489562bc6e5d3b906dbd3109ef54b77a",
+      "bytes": 732463,
+      "cardId": 627,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-f96bf3efc8e0b339.png",
+      "replacementSha256": "f96bf3efc8e0b3394fae8939d1364f7a97d4fcba408e795d2146f732d87ff72e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-de-96102ba9915d67c4.png",
+        "maintenance_window_627-de-96102ba9915d67c4.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-2454ad19f4acd8d5.png",
+      "fingerprint": "3cb42c1711e845a59065f196533a5529eb157c1f56e1c944e42004a04e24f2d1",
+      "bytes": 725155,
+      "cardId": 627,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-dbd7f9a28be6aa6e.png",
+      "replacementSha256": "dbd7f9a28be6aa6e0d5fe5ec384438b4f22941c70f60fd6b072c4863dbe7b638",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-2454ad19f4acd8d5.png",
+        "maintenance_window_627-en-2454ad19f4acd8d5.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-d82a99f90e0e0afa.png",
+      "fingerprint": "e283b2c15c9b3c42c58da70ea4ae905135ad5eced45f72d3c9524fcf1d861b2c",
+      "bytes": 725898,
+      "cardId": 627,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-dbd7f9a28be6aa6e.png",
+      "replacementSha256": "dbd7f9a28be6aa6e0d5fe5ec384438b4f22941c70f60fd6b072c4863dbe7b638",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_627-en-d82a99f90e0e0afa.png",
+        "maintenance_window_627-en-d82a99f90e0e0afa.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-1ec40488e9fc2ced.png",
+      "fingerprint": "b9c311f91923ef19c66d7a500867f5eea1a499ec6e0378d4838486a05d2cc6d4",
+      "bytes": 781477,
+      "cardId": 631,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-7202d849553d64d8.png",
+      "replacementSha256": "7202d849553d64d8d13ef33deb94fb958fe56a874f28863dddf9fffd1e055cfa",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-1ec40488e9fc2ced.png",
+        "maintenance_window_basic_fencer-de-1ec40488e9fc2ced.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-e830587ab54e4aa1.png",
+      "fingerprint": "8db999ed7cd08a262c6f39d2146e576be0712441f186614ef37ca448de5f63ec",
+      "bytes": 782378,
+      "cardId": 631,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-7202d849553d64d8.png",
+      "replacementSha256": "7202d849553d64d8d13ef33deb94fb958fe56a874f28863dddf9fffd1e055cfa",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-de-e830587ab54e4aa1.png",
+        "maintenance_window_basic_fencer-de-e830587ab54e4aa1.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-2d289464f7d4ae49.png",
+      "fingerprint": "c01cd54ad91ca130cfd3114c7c2666e29e879fecc3e1829f899c7026149be029",
+      "bytes": 781646,
+      "cardId": 631,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-55d9eb1dac268390.png",
+      "replacementSha256": "55d9eb1dac268390286164080395b49fb57c79ffac7c7d8c8c0585b91bc1b44b",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-2d289464f7d4ae49.png",
+        "maintenance_window_basic_fencer-en-2d289464f7d4ae49.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-3df615e5aa1316b3.png",
+      "fingerprint": "148064e485575a1d10381fd42fd44a6180a5b1d8b92120488bad52f3ee8ddbaa",
+      "bytes": 780754,
+      "cardId": 631,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-55d9eb1dac268390.png",
+      "replacementSha256": "55d9eb1dac268390286164080395b49fb57c79ffac7c7d8c8c0585b91bc1b44b",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_fencer-en-3df615e5aa1316b3.png",
+        "maintenance_window_basic_fencer-en-3df615e5aa1316b3.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-37d049c459b260ca.png",
+      "fingerprint": "d5547c443fd574e4d68cff5c3efe18570df35949841f382c54a2d4439474592e",
+      "bytes": 834597,
+      "cardId": 629,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-d0495fa631abca84.png",
+      "replacementSha256": "d0495fa631abca8426bf0ca44e2fa399c842ddaf08e013416524912b75555800",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-37d049c459b260ca.png",
+        "maintenance_window_basic_lattice-de-37d049c459b260ca.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-83c0296ce4abb477.png",
+      "fingerprint": "0ebed18fa1bf3b4e8c13c6981d539549fc6ace90b4fbab0b4710743589d9f27d",
+      "bytes": 835447,
+      "cardId": 629,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-d0495fa631abca84.png",
+      "replacementSha256": "d0495fa631abca8426bf0ca44e2fa399c842ddaf08e013416524912b75555800",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-de-83c0296ce4abb477.png",
+        "maintenance_window_basic_lattice-de-83c0296ce4abb477.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-b972206667ccace9.png",
+      "fingerprint": "793cb2c0ce5df867e485dbd60313df56d7464035d7981f4bc5d99cf14ad4c287",
+      "bytes": 832299,
+      "cardId": 629,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-49d6be9fedba5d23.png",
+      "replacementSha256": "49d6be9fedba5d2372786b1b0c8b3b3d746675451dd510f23f7ff041d62180fd",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-b972206667ccace9.png",
+        "maintenance_window_basic_lattice-en-b972206667ccace9.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-cb34f467fb05b1f9.png",
+      "fingerprint": "65c738de777cabaf8f282f9aff7f5c2067ec1cdc2011c21506c6290a7f8fd739",
+      "bytes": 833172,
+      "cardId": 629,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-49d6be9fedba5d23.png",
+      "replacementSha256": "49d6be9fedba5d2372786b1b0c8b3b3d746675451dd510f23f7ff041d62180fd",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_lattice-en-cb34f467fb05b1f9.png",
+        "maintenance_window_basic_lattice-en-cb34f467fb05b1f9.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-01fc505b64030b71.png",
+      "fingerprint": "7cb85ba2cfbfd9e2d7d9b31dfcde88a2d655a508de1514542f9fc02c6d440ccd",
+      "bytes": 727008,
+      "cardId": 630,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-d8c678bcff76f425.png",
+      "replacementSha256": "d8c678bcff76f425d365523a8fe8a01a5c13645ff32529e3f370f665ee8189f5",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-01fc505b64030b71.png",
+        "maintenance_window_basic_wedge-de-01fc505b64030b71.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-598866d0e90a11f2.png",
+      "fingerprint": "dbd4e777cefaa45d857f03486e95888366fbad9253e85d6381ecf60eb07365ba",
+      "bytes": 726154,
+      "cardId": 630,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-d8c678bcff76f425.png",
+      "replacementSha256": "d8c678bcff76f425d365523a8fe8a01a5c13645ff32529e3f370f665ee8189f5",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-de-598866d0e90a11f2.png",
+        "maintenance_window_basic_wedge-de-598866d0e90a11f2.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-571064df4b523b2e.png",
+      "fingerprint": "13973e4c3363757f8703024499b4216650a68b03e9eab671ae6ec92a85f0942f",
+      "bytes": 728635,
+      "cardId": 630,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-5d307a634d252e55.png",
+      "replacementSha256": "5d307a634d252e557b4848d09e784bd3deded41f92cecfd0c94c86da85eb81fe",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-571064df4b523b2e.png",
+        "maintenance_window_basic_wedge-en-571064df4b523b2e.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-e9a4011546352266.png",
+      "fingerprint": "fe7b1116b074ef9e13a922496abea5d75989da72375963ba39f0e49fb0de85a0",
+      "bytes": 727745,
+      "cardId": 630,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-5d307a634d252e55.png",
+      "replacementSha256": "5d307a634d252e557b4848d09e784bd3deded41f92cecfd0c94c86da85eb81fe",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_basic_wedge-en-e9a4011546352266.png",
+        "maintenance_window_basic_wedge-en-e9a4011546352266.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-de-6b896591ff48561b.png",
+      "fingerprint": "d49dbbf73d626bb0f344bc592369084bd734a1b349a5187298614c3494ba074b",
+      "bytes": 797390,
+      "cardId": 656,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-de-ec68e394b160c119.png",
+      "replacementSha256": "ec68e394b160c119d3f802cbeda21081cf180582b7d9a43bc03db41a26cc1abc",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-de-6b896591ff48561b.png",
+        "maintenance_window_mw-c01-de-6b896591ff48561b.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-de-c28def6d3c996671.png",
+      "fingerprint": "2dfddd49c7b63f8c1cd6191573de884e88e61121f938b289e4204a761ef1390b",
+      "bytes": 797755,
+      "cardId": 656,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-de-ec68e394b160c119.png",
+      "replacementSha256": "ec68e394b160c119d3f802cbeda21081cf180582b7d9a43bc03db41a26cc1abc",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-de-c28def6d3c996671.png",
+        "maintenance_window_mw-c01-de-c28def6d3c996671.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-en-cf6fed5a32ad17e9.png",
+      "fingerprint": "ea2ea603da20c4daa8aec4e7d4445be1368a356faeca4b6adfd25ab8ddca715f",
+      "bytes": 799515,
+      "cardId": 656,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-en-82d8d604107890a6.png",
+      "replacementSha256": "82d8d604107890a6328e3fcdf88fa31ebd0ed3a98d477d61c45634d8bf0950a5",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-en-cf6fed5a32ad17e9.png",
+        "maintenance_window_mw-c01-en-cf6fed5a32ad17e9.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-en-fcc8f7b4f6a39498.png",
+      "fingerprint": "4bec8fe8d9ce0c90f66e1a5c651e0cf7934406a4dee5398edbafe1d99b086c29",
+      "bytes": 799108,
+      "cardId": 656,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-en-82d8d604107890a6.png",
+      "replacementSha256": "82d8d604107890a6328e3fcdf88fa31ebd0ed3a98d477d61c45634d8bf0950a5",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c01-en-fcc8f7b4f6a39498.png",
+        "maintenance_window_mw-c01-en-fcc8f7b4f6a39498.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-16475f3fe7e083cc.png",
+      "fingerprint": "52f56948c83b0fc680892752e8429f12bc9079d8526914e28ebb45ff138d3fa5",
+      "bytes": 729822,
+      "cardId": 638,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-7a637dbcc9752845.png",
+      "replacementSha256": "7a637dbcc97528458b000f72cf3f792f4fcfd499b5555d0a5632f3355b52353d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-16475f3fe7e083cc.png",
+        "maintenance_window_mw-c02-de-16475f3fe7e083cc.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-82c112fcb3682d7a.png",
+      "fingerprint": "9fe7d3e60689866b62867fa3e19bbc2d2a4ccdb8355f947a0d17da6824a3bc9a",
+      "bytes": 729514,
+      "cardId": 638,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-7a637dbcc9752845.png",
+      "replacementSha256": "7a637dbcc97528458b000f72cf3f792f4fcfd499b5555d0a5632f3355b52353d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-82c112fcb3682d7a.png",
+        "maintenance_window_mw-c02-de-82c112fcb3682d7a.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-91dd2f97874b5f59.png",
+      "fingerprint": "822d799632765adb89704e9f70fe1afbf73c120ba3cdd2e83d9b9e2174bfdc7d",
+      "bytes": 729350,
+      "cardId": 638,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-7a637dbcc9752845.png",
+      "replacementSha256": "7a637dbcc97528458b000f72cf3f792f4fcfd499b5555d0a5632f3355b52353d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-de-91dd2f97874b5f59.png",
+        "maintenance_window_mw-c02-de-91dd2f97874b5f59.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-9c46d1985753f865.png",
+      "fingerprint": "4cc040a566db9d4227e7455060c2c2dbacaa3b8dd6b8c3061048ecb16480ee24",
+      "bytes": 730165,
+      "cardId": 638,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-b08508445a43cbd5.png",
+      "replacementSha256": "b08508445a43cbd5693b78bbecf5d90e4f05a486bc86c8beea6a871718640097",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-9c46d1985753f865.png",
+        "maintenance_window_mw-c02-en-9c46d1985753f865.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-f48e3f3322629f50.png",
+      "fingerprint": "33907728b379eec5083e755bbf41ede12e387b083cd21f7611350869d1acdb70",
+      "bytes": 730163,
+      "cardId": 638,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-b08508445a43cbd5.png",
+      "replacementSha256": "b08508445a43cbd5693b78bbecf5d90e4f05a486bc86c8beea6a871718640097",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-f48e3f3322629f50.png",
+        "maintenance_window_mw-c02-en-f48e3f3322629f50.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-fb8536654f9a1108.png",
+      "fingerprint": "5c60e60ffcaff9a5f1ce6870f143adc8980fffcdaa673a4652c93578bab6045f",
+      "bytes": 730603,
+      "cardId": 638,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-b08508445a43cbd5.png",
+      "replacementSha256": "b08508445a43cbd5693b78bbecf5d90e4f05a486bc86c8beea6a871718640097",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c02-en-fb8536654f9a1108.png",
+        "maintenance_window_mw-c02-en-fb8536654f9a1108.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c07-de-d1e27d8bc5cb71cd.png",
+      "fingerprint": "350fe23bff9b17aab6ddd63871c6845053c85622594a44c21aab02c766a13589",
+      "bytes": 826829,
+      "cardId": 642,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c07-de-f9fe9f73fa4a5fc3.png",
+      "replacementSha256": "f9fe9f73fa4a5fc310bca559acd28560edd5aa521c2ffde48afce21da1722b71",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c07-de-d1e27d8bc5cb71cd.png",
+        "maintenance_window_mw-c07-de-d1e27d8bc5cb71cd.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c07-en-8483f4be72bf2610.png",
+      "fingerprint": "cdb4b0f90b18b96d6992ae9e193e84c0cb7b10b73ab2b303dc87a2c4777b7d8a",
+      "bytes": 824901,
+      "cardId": 642,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c07-en-700d8685c209d422.png",
+      "replacementSha256": "700d8685c209d4221ed71676862834d5f474f8a7f58976320b48f4ca80f01f21",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c07-en-8483f4be72bf2610.png",
+        "maintenance_window_mw-c07-en-8483f4be72bf2610.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c10-de-fce8e93c08f6a111.png",
+      "fingerprint": "9fe2adba40be2484ef4cf962044bd9c42dd420e81f1102093906e9e1f76e4b8a",
+      "bytes": 899990,
+      "cardId": 636,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c10-de-50fb587104170197.png",
+      "replacementSha256": "50fb5871041701973c2e2b5406039ff7301d8fd44169a6ed39b23834fe4c8151",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c10-de-fce8e93c08f6a111.png",
+        "maintenance_window_mw-c10-de-fce8e93c08f6a111.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c10-en-2e19061bdaa8d2bd.png",
+      "fingerprint": "f8af8989925eecd9f1972a4f0567c837be9c36c427519c6fb02eba5e6cdd9ab8",
+      "bytes": 896271,
+      "cardId": 636,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c10-en-c57c4f2939246ac4.png",
+      "replacementSha256": "c57c4f2939246ac4fb7597ec398d9374724bd4ae2d8f543816dcd02222c7319e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c10-en-2e19061bdaa8d2bd.png",
+        "maintenance_window_mw-c10-en-2e19061bdaa8d2bd.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-0f9518e79c18c416.png",
+      "fingerprint": "a7797a39c9a6e028289c92b59927485b4be1d235b9316470af26066d207d9af7",
+      "bytes": 777348,
+      "cardId": 658,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-fb22791405f81d35.png",
+      "replacementSha256": "fb22791405f81d351147be0a98929041ccf451ba181c1c8547c00985f2036ab6",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-0f9518e79c18c416.png",
+        "maintenance_window_mw-c11-de-0f9518e79c18c416.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-26d6b59b65d7fe05.png",
+      "fingerprint": "bdb4bd9b72d6b2b671af9deb0f294c0867a226d97d3865be9f5334269c7fbd84",
+      "bytes": 752325,
+      "cardId": 658,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-fb22791405f81d35.png",
+      "replacementSha256": "fb22791405f81d351147be0a98929041ccf451ba181c1c8547c00985f2036ab6",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-de-26d6b59b65d7fe05.png",
+        "maintenance_window_mw-c11-de-26d6b59b65d7fe05.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-44bfc29e76d93ae9.png",
+      "fingerprint": "db4d20e8116a11bf982d85674e3bb2a0fa5657f0f48b21b1f83b4240c85455ca",
+      "bytes": 771132,
+      "cardId": 658,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-1aeae81a2bfea8b4.png",
+      "replacementSha256": "1aeae81a2bfea8b417192ed75db9ac8776240587e806f5eee4526b54bff83804",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-44bfc29e76d93ae9.png",
+        "maintenance_window_mw-c11-en-44bfc29e76d93ae9.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-6a009509c6d48eca.png",
+      "fingerprint": "1bfe9455fee3d51f161a13ada7a9c9e7fa2053770682039a7c724b6aa71d5a2e",
+      "bytes": 753336,
+      "cardId": 658,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-1aeae81a2bfea8b4.png",
+      "replacementSha256": "1aeae81a2bfea8b417192ed75db9ac8776240587e806f5eee4526b54bff83804",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-en-6a009509c6d48eca.png",
+        "maintenance_window_mw-c11-en-6a009509c6d48eca.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-fr-20420698e0ce1998.png",
+      "fingerprint": "802e0ffdfefdff92a0c0195891e9e51f13e38f7a63e34273868a5ece4a27b680",
+      "bytes": 752728,
+      "cardId": 658,
+      "locale": "fr",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-fr-e24b7e75b05b5bc6.png",
+      "replacementSha256": "e24b7e75b05b5bc67ed11e8100a55d5c12c8d90515708f2d136a83a9a76e090c",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c11-fr-20420698e0ce1998.png",
+        "maintenance_window_mw-c11-fr-20420698e0ce1998.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-de-a55bc80ad5276e9c.png",
+      "fingerprint": "e1b4034b7f5c34931914fa871082316d78395e5b8bd3bf18a0a5038653d2afc3",
+      "bytes": 896052,
+      "cardId": 659,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-de-2fdf19a20366ecc1.png",
+      "replacementSha256": "2fdf19a20366ecc19503339a00511b74d4531245e3c3a4612f7e5c3f38985ea1",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-de-a55bc80ad5276e9c.png",
+        "maintenance_window_mw-c12-de-a55bc80ad5276e9c.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-en-8670a031751a6f9b.png",
+      "fingerprint": "93792ccfa9461ebe1930f7d9e05d094dc64c2ad114e707930d8ade9e83bf9c70",
+      "bytes": 892518,
+      "cardId": 659,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-en-27dc8077474e6bd4.png",
+      "replacementSha256": "27dc8077474e6bd4535527690b69ec057b8bd69d9b249c6d45ec814401fd20f8",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c12-en-8670a031751a6f9b.png",
+        "maintenance_window_mw-c12-en-8670a031751a6f9b.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-de-0670639b906f27ca.png",
+      "fingerprint": "24c1ecca0899710ed815f1748028d5112e776d3170211b20a390cb09f21ce736",
+      "bytes": 788691,
+      "cardId": 654,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-de-2daa17978eed834f.png",
+      "replacementSha256": "2daa17978eed834f19caa08e987c17b729f0a759193c741fe14eb81d3415da6c",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-de-0670639b906f27ca.png",
+        "maintenance_window_mw-c13-de-0670639b906f27ca.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-en-dd643dfd855a4421.png",
+      "fingerprint": "866762584bae8066525d9a02f1b746331d515d02809f20aa320e9c41d5ec03af",
+      "bytes": 800652,
+      "cardId": 654,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-en-1920de297801fbda.png",
+      "replacementSha256": "1920de297801fbdaf9d4239e6b94f985629bd5d82f3995c43df05fb6c2991654",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c13-en-dd643dfd855a4421.png",
+        "maintenance_window_mw-c13-en-dd643dfd855a4421.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-de-3668d1072697b493.png",
+      "fingerprint": "2ed9134a47ee150ceb608ab539443c6f80b86564ef5b878581624ad5a5102416",
+      "bytes": 777397,
+      "cardId": 657,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-de-f01007e61f2289c7.png",
+      "replacementSha256": "f01007e61f2289c7df88e81f353cc32c111ca915c5fe1e78be9b60a96684138d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-de-3668d1072697b493.png",
+        "maintenance_window_mw-c16-de-3668d1072697b493.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-de-e718a4c4e735b069.png",
+      "fingerprint": "e51d93acbd85bdc387e39c101b7a6c990f4fa9b19fafcc2f23341ab223d20595",
+      "bytes": 777039,
+      "cardId": 657,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-de-f01007e61f2289c7.png",
+      "replacementSha256": "f01007e61f2289c7df88e81f353cc32c111ca915c5fe1e78be9b60a96684138d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-de-e718a4c4e735b069.png",
+        "maintenance_window_mw-c16-de-e718a4c4e735b069.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-en-0ce777c07c8f79a3.png",
+      "fingerprint": "e4247bf7d71bdab00cc73c2988301f90e8af66417cfb3c21846b1129989f89ab",
+      "bytes": 771368,
+      "cardId": 657,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-en-afbd0c6b13917930.png",
+      "replacementSha256": "afbd0c6b139179301eca1934c92e9010bbc98fcc3185ff3991fa32e986bd38c3",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-en-0ce777c07c8f79a3.png",
+        "maintenance_window_mw-c16-en-0ce777c07c8f79a3.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-en-b238f5a23451de2f.png",
+      "fingerprint": "287c2a88cdae1035e3571a63166647eef432266ef05e8500be429b5ad5d964c1",
+      "bytes": 770954,
+      "cardId": 657,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-en-afbd0c6b13917930.png",
+      "replacementSha256": "afbd0c6b139179301eca1934c92e9010bbc98fcc3185ff3991fa32e986bd38c3",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c16-en-b238f5a23451de2f.png",
+        "maintenance_window_mw-c16-en-b238f5a23451de2f.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-de-b44ad26ae1ee453e.png",
+      "fingerprint": "fcbd6ebc43eb592dcaefc6318dc0944aee4e8a81c3f7cb075d929f1f261056ea",
+      "bytes": 808677,
+      "cardId": 637,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-de-b36c2843cf0c94e0.png",
+      "replacementSha256": "b36c2843cf0c94e0c50ce23523016521d6d600bf747a15152f6f4617f1a6feb7",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-de-b44ad26ae1ee453e.png",
+        "maintenance_window_mw-c17-de-b44ad26ae1ee453e.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-de-e58f3b53d4719047.png",
+      "fingerprint": "75b15fe71e2bb2fcf1b92df69a710142dda8494cbdbbe86979c033949e0a99f6",
+      "bytes": 809260,
+      "cardId": 637,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-de-b36c2843cf0c94e0.png",
+      "replacementSha256": "b36c2843cf0c94e0c50ce23523016521d6d600bf747a15152f6f4617f1a6feb7",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-de-e58f3b53d4719047.png",
+        "maintenance_window_mw-c17-de-e58f3b53d4719047.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-en-35be456311c841bf.png",
+      "fingerprint": "eea3e89b90594646539c3d3701e5379c94034f79cf166296d8c124e99d73e4b4",
+      "bytes": 812855,
+      "cardId": 637,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-en-d12a6ba59cd2f3f6.png",
+      "replacementSha256": "d12a6ba59cd2f3f678a95a14e7ab7c045008194b91848817b606c24f4193ee54",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-en-35be456311c841bf.png",
+        "maintenance_window_mw-c17-en-35be456311c841bf.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-en-3a79f05d43721d55.png",
+      "fingerprint": "d604b4b724b2fd8baccfa100aa0aac5abbdc6f71b94c60fec70a511f21febebd",
+      "bytes": 813482,
+      "cardId": 637,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-en-d12a6ba59cd2f3f6.png",
+      "replacementSha256": "d12a6ba59cd2f3f678a95a14e7ab7c045008194b91848817b606c24f4193ee54",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c17-en-3a79f05d43721d55.png",
+        "maintenance_window_mw-c17-en-3a79f05d43721d55.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-8634ff2c4f0b2140.png",
+      "fingerprint": "042f79d4ce9286ebbe6c5d4c098e7f412354e36c5cda0eb05e24da412c5da202",
+      "bytes": 840884,
+      "cardId": 674,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-fa75cbecfcc4bbb8.png",
+      "replacementSha256": "fa75cbecfcc4bbb8e7fd1565798fe2b194416682a0dbe6b8e7bc5144dc5c98d7",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-8634ff2c4f0b2140.png",
+        "maintenance_window_mw-c19-de-8634ff2c4f0b2140.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-e1125c215d57f360.png",
+      "fingerprint": "8a117524098086185fd7df445334ca53f18553e586861928fda45180663fd181",
+      "bytes": 840615,
+      "cardId": 674,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-fa75cbecfcc4bbb8.png",
+      "replacementSha256": "fa75cbecfcc4bbb8e7fd1565798fe2b194416682a0dbe6b8e7bc5144dc5c98d7",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-de-e1125c215d57f360.png",
+        "maintenance_window_mw-c19-de-e1125c215d57f360.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-1dbd5267ead8ad65.png",
+      "fingerprint": "28a7ec2debf3375a0de4bae23f5239f2d4632a8faaced44bc73e8612c238d0cb",
+      "bytes": 834688,
+      "cardId": 674,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-72f039c0c5c9517a.png",
+      "replacementSha256": "72f039c0c5c9517afc0eef8831d236688df64d349b187459d3c8bbc74439480f",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-1dbd5267ead8ad65.png",
+        "maintenance_window_mw-c19-en-1dbd5267ead8ad65.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-212794aca5089229.png",
+      "fingerprint": "8689c885b19387632768445cb20f723ab7b2dc5771ee318118cccb23c565121d",
+      "bytes": 834998,
+      "cardId": 674,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-72f039c0c5c9517a.png",
+      "replacementSha256": "72f039c0c5c9517afc0eef8831d236688df64d349b187459d3c8bbc74439480f",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c19-en-212794aca5089229.png",
+        "maintenance_window_mw-c19-en-212794aca5089229.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-4cc0ef97d56ed39b.png",
+      "fingerprint": "00e137195f4ce502d7f5fc55dd8069c00a5b3d57b091871465137b4a0ba441f0",
+      "bytes": 798592,
+      "cardId": 675,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-02e5f4179c586b3d.png",
+      "replacementSha256": "02e5f4179c586b3dd0af632ed3d79c2d6617cdf1b67e9e03fb2c0adb2ae98fc5",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-4cc0ef97d56ed39b.png",
+        "maintenance_window_mw-c20-de-4cc0ef97d56ed39b.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-fd8a5e6dedfc62c5.png",
+      "fingerprint": "89307d85fd8aed128d3648bcaf6ca5cae1c98dc0d00ebe9adff46e72d0e59735",
+      "bytes": 799048,
+      "cardId": 675,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-02e5f4179c586b3d.png",
+      "replacementSha256": "02e5f4179c586b3dd0af632ed3d79c2d6617cdf1b67e9e03fb2c0adb2ae98fc5",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-de-fd8a5e6dedfc62c5.png",
+        "maintenance_window_mw-c20-de-fd8a5e6dedfc62c5.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-3d16d9bb09ea492f.png",
+      "fingerprint": "355979a1963d50dc8985004ffb16a9c4f9e7b748dd9ee79dbd8b4e99a9c455bd",
+      "bytes": 800134,
+      "cardId": 675,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-74c597815d42ca7c.png",
+      "replacementSha256": "74c597815d42ca7c85814cbcc1cb33bb12e8b62d2622df2b76294e3071e78f3a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-3d16d9bb09ea492f.png",
+        "maintenance_window_mw-c20-en-3d16d9bb09ea492f.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-df35bd00ae6b68b7.png",
+      "fingerprint": "33c555f5720e4e7d1793b94e62ae663d733b5a3bc92d72bfbeb5f9e0e86bca23",
+      "bytes": 799535,
+      "cardId": 675,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-74c597815d42ca7c.png",
+      "replacementSha256": "74c597815d42ca7c85814cbcc1cb33bb12e8b62d2622df2b76294e3071e78f3a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c20-en-df35bd00ae6b68b7.png",
+        "maintenance_window_mw-c20-en-df35bd00ae6b68b7.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-de-f53908fff6575dea.png",
+      "fingerprint": "64910820cf113062e8e253ccbf62cf5a3f1bec79f98d6674e647d9927d4054f4",
+      "bytes": 923817,
+      "cardId": 652,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-de-ba9bfe20d8fe14ef.png",
+      "replacementSha256": "ba9bfe20d8fe14ef961c994234487c9fb806effa2b8d4304ee847709fcc8214c",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-de-f53908fff6575dea.png",
+        "maintenance_window_mw-c23-de-f53908fff6575dea.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-en-e07e68bd14dffd73.png",
+      "fingerprint": "66904c28744357b8f42b2e28eee9a7febb609c373a6de603855e96d349c6b60a",
+      "bytes": 916541,
+      "cardId": 652,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-en-0854f746e0ada843.png",
+      "replacementSha256": "0854f746e0ada843e823166c37441c7282882cb4cc2a40f5bfa50095fdc5bade",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c23-en-e07e68bd14dffd73.png",
+        "maintenance_window_mw-c23-en-e07e68bd14dffd73.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-de-78e1ed65d57a0b66.png",
+      "fingerprint": "8f6b2d2fdb4bde6415c95efda05ef88cb2e4b11f42d0f865facb9f274ac9b848",
+      "bytes": 790588,
+      "cardId": 672,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-de-df015bdac52c8522.png",
+      "replacementSha256": "df015bdac52c85220ed724c9ee176e45d5d0316167e2abeb01a0a390b210300e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-de-78e1ed65d57a0b66.png",
+        "maintenance_window_mw-c24-de-78e1ed65d57a0b66.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-en-e818d3096e41b37b.png",
+      "fingerprint": "9314fbf6c2951306b6a2d0d7779d92a442c7a66bc36edfb7ed961234e2347c98",
+      "bytes": 788147,
+      "cardId": 672,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-en-67f7a17cc3af176a.png",
+      "replacementSha256": "67f7a17cc3af176a226ccb3d7c05ef146338234c38150d426f55bdb3ecdeae6a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c24-en-e818d3096e41b37b.png",
+        "maintenance_window_mw-c24-en-e818d3096e41b37b.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-0c19f69850dfd892.png",
+      "fingerprint": "696cc2a87949d4d93f313d43c8fb38544be635a534e890f1bc77f31e8f754f78",
+      "bytes": 772061,
+      "cardId": 649,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-c9dfddc0ada86fd5.png",
+      "replacementSha256": "c9dfddc0ada86fd57b3807b3d4c92c3360a970bbc3ec428b9f460c49c711b3f2",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-0c19f69850dfd892.png",
+        "maintenance_window_mw-c25-de-0c19f69850dfd892.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-941cdd504a1263f2.png",
+      "fingerprint": "073ab251c7f75cd957c677cc6918c88cf8a5fbcd43b8eb23e2c72cd067e31122",
+      "bytes": 771581,
+      "cardId": 649,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-c9dfddc0ada86fd5.png",
+      "replacementSha256": "c9dfddc0ada86fd57b3807b3d4c92c3360a970bbc3ec428b9f460c49c711b3f2",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-de-941cdd504a1263f2.png",
+        "maintenance_window_mw-c25-de-941cdd504a1263f2.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-274813be99ca3bb3.png",
+      "fingerprint": "314770d03d96ea22f6f13b90b82ceafee9342250cb51a0fd8a60ee4aac5349a5",
+      "bytes": 761309,
+      "cardId": 649,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-9ca16aa807669166.png",
+      "replacementSha256": "9ca16aa8076691668a60da74427ff14c9cd23e052e264d7951edea94ce26d063",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-274813be99ca3bb3.png",
+        "maintenance_window_mw-c25-en-274813be99ca3bb3.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-ee075865a047f4eb.png",
+      "fingerprint": "2094d143a6dd7cb7f5f3a24098052bea230d2ef2e3e53f2ad79012745941e490",
+      "bytes": 761761,
+      "cardId": 649,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-9ca16aa807669166.png",
+      "replacementSha256": "9ca16aa8076691668a60da74427ff14c9cd23e052e264d7951edea94ce26d063",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c25-en-ee075865a047f4eb.png",
+        "maintenance_window_mw-c25-en-ee075865a047f4eb.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-272742cf549d1923.png",
+      "fingerprint": "6fb75c276c6b44764d8bb0801e77df8887048a12f0e162a272e190b69d3676c3",
+      "bytes": 784252,
+      "cardId": 639,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-2a36be104fe82335.png",
+      "replacementSha256": "2a36be104fe82335c6e188a0a48afe6883774089e34375037f67865e9d74a765",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-272742cf549d1923.png",
+        "maintenance_window_mw-c28-de-272742cf549d1923.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-8de1d61e2e1acb7d.png",
+      "fingerprint": "691a4aa62f3a42fbe967b7ca22897f0a6afadd567eff2b8d4ca7bb425d21d500",
+      "bytes": 784686,
+      "cardId": 639,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-2a36be104fe82335.png",
+      "replacementSha256": "2a36be104fe82335c6e188a0a48afe6883774089e34375037f67865e9d74a765",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-de-8de1d61e2e1acb7d.png",
+        "maintenance_window_mw-c28-de-8de1d61e2e1acb7d.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-4681ec2ee857e6fa.png",
+      "fingerprint": "3aa8c1764723fde7a183e72784ba34976bdb11a4ddc9637a19b19b540762d0b5",
+      "bytes": 783539,
+      "cardId": 639,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-4f6e607b9d9b670b.png",
+      "replacementSha256": "4f6e607b9d9b670bde97e45f8e657e101463614bb07acfb7062791016ba5d45e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-4681ec2ee857e6fa.png",
+        "maintenance_window_mw-c28-en-4681ec2ee857e6fa.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-de2058473bc280e1.png",
+      "fingerprint": "0aa6d71ef29630b5158c77962d2e0dcce9206024665ab04669867d4f11818ca3",
+      "bytes": 783947,
+      "cardId": 639,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-4f6e607b9d9b670b.png",
+      "replacementSha256": "4f6e607b9d9b670bde97e45f8e657e101463614bb07acfb7062791016ba5d45e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c28-en-de2058473bc280e1.png",
+        "maintenance_window_mw-c28-en-de2058473bc280e1.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-de-05104eafe5f6b8c6.png",
+      "fingerprint": "59953316842786407bffa7a694ffdf92d1566479da1eb2650f02a79e66f758ad",
+      "bytes": 695798,
+      "cardId": 683,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-de-62862647ae53e697.png",
+      "replacementSha256": "62862647ae53e697d23d1681d9d6419fa95e5b7917fa3daad3e38943389a3be1",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-de-05104eafe5f6b8c6.png",
+        "maintenance_window_mw-c31-de-05104eafe5f6b8c6.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-en-90f699712b3983c3.png",
+      "fingerprint": "97e475ebe628515f3b0191a0ae7f0c5c50c536e98c816bc4c23455421d0b078b",
+      "bytes": 688196,
+      "cardId": 683,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-en-2556c16feeac357c.png",
+      "replacementSha256": "2556c16feeac357cc2c05956b1276c8ee6e97b8ce247d2c892c9ca4e0dd0b363",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-c31-en-90f699712b3983c3.png",
+        "maintenance_window_mw-c31-en-90f699712b3983c3.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-1522631b02d4d6cd.png",
+      "fingerprint": "a1762e0964cd818441a8b928f7639660eb742862d447909a85b0759e2727b0ce",
+      "bytes": 802393,
+      "cardId": 664,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-fac54484569faf05.png",
+      "replacementSha256": "fac54484569faf05c9d4ff913cd39b374309aac8e1ce3ba66e612aeffc7d9162",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-1522631b02d4d6cd.png",
+        "maintenance_window_mw-r05-de-1522631b02d4d6cd.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-581152485a9c9ffb.png",
+      "fingerprint": "96eeaa942816258f40feb3b3a045d50586307ad41a6a1296dd1f624e5ad0d4d1",
+      "bytes": 801756,
+      "cardId": 664,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-fac54484569faf05.png",
+      "replacementSha256": "fac54484569faf05c9d4ff913cd39b374309aac8e1ce3ba66e612aeffc7d9162",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-de-581152485a9c9ffb.png",
+        "maintenance_window_mw-r05-de-581152485a9c9ffb.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-ad538107ca656f4f.png",
+      "fingerprint": "19ae71314f1e1f359e882a45f813f50028a40960ba161cb16439dbc5cdb6e096",
+      "bytes": 801911,
+      "cardId": 664,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-5ac18b74b48fccac.png",
+      "replacementSha256": "5ac18b74b48fccacc3d434d1d572173a5245e6137347cf7fd50d84c74344a68a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-ad538107ca656f4f.png",
+        "maintenance_window_mw-r05-en-ad538107ca656f4f.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-c42794e7d5453b89.png",
+      "fingerprint": "94ff5118bd35a745fb21eacbb046069a1fb05df73367a3b9c3ce0934f04e6fa9",
+      "bytes": 801199,
+      "cardId": 664,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-5ac18b74b48fccac.png",
+      "replacementSha256": "5ac18b74b48fccacc3d434d1d572173a5245e6137347cf7fd50d84c74344a68a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r05-en-c42794e7d5453b89.png",
+        "maintenance_window_mw-r05-en-c42794e7d5453b89.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-26b7c82c722b6dbf.png",
+      "fingerprint": "f2b9b8b6b5cfce3cc6e8922e1e55089d6456a6e1fb465dfb5546aa62dc299973",
+      "bytes": 802118,
+      "cardId": 665,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-b605a2c7e90db59b.png",
+      "replacementSha256": "b605a2c7e90db59b6f614ba7fa563f6389e319ad940a863e5b32a137d0798497",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-26b7c82c722b6dbf.png",
+        "maintenance_window_mw-r06-de-26b7c82c722b6dbf.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-f15935a3262c165a.png",
+      "fingerprint": "8357c9ab89521e095bbb796b14f8355c0ba84d4bb0b511f317d9833fce209685",
+      "bytes": 802963,
+      "cardId": 665,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-b605a2c7e90db59b.png",
+      "replacementSha256": "b605a2c7e90db59b6f614ba7fa563f6389e319ad940a863e5b32a137d0798497",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-de-f15935a3262c165a.png",
+        "maintenance_window_mw-r06-de-f15935a3262c165a.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-6b5df6f93ad1fb21.png",
+      "fingerprint": "81e3e8907a6a9be3613c183744b4f9c43265ca27fa5039e894434bbdadda22a2",
+      "bytes": 800873,
+      "cardId": 665,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-e8ec216e68fae8f9.png",
+      "replacementSha256": "e8ec216e68fae8f927e17a104d431d95abf2048dba0b6d29fe9dcee46adb0c5a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-6b5df6f93ad1fb21.png",
+        "maintenance_window_mw-r06-en-6b5df6f93ad1fb21.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-a5c953bbd56e59b4.png",
+      "fingerprint": "20d12c1ec0b587b60b910a1d5957e86cb5e72d49c72ddf4320273719dd7213ff",
+      "bytes": 800219,
+      "cardId": 665,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-e8ec216e68fae8f9.png",
+      "replacementSha256": "e8ec216e68fae8f927e17a104d431d95abf2048dba0b6d29fe9dcee46adb0c5a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r06-en-a5c953bbd56e59b4.png",
+        "maintenance_window_mw-r06-en-a5c953bbd56e59b4.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-7b49438ee41f690b.png",
+      "fingerprint": "81edd6471766158cf3881d52bcacd260cdd142a2a2be3af1c699993bf6b9f13d",
+      "bytes": 835877,
+      "cardId": 676,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-6316f5d20e362cfb.png",
+      "replacementSha256": "6316f5d20e362cfb60d3934b26b0027b89570362123ecea476e2fd221b9e3707",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-7b49438ee41f690b.png",
+        "maintenance_window_mw-r13-de-7b49438ee41f690b.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-e191d6f898fcc250.png",
+      "fingerprint": "6c53b3b0878f4ee2d02985ef540f8ae0bfefe6fe7b843f0a208cfca32516ccb4",
+      "bytes": 836559,
+      "cardId": 676,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-6316f5d20e362cfb.png",
+      "replacementSha256": "6316f5d20e362cfb60d3934b26b0027b89570362123ecea476e2fd221b9e3707",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-de-e191d6f898fcc250.png",
+        "maintenance_window_mw-r13-de-e191d6f898fcc250.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-e1aaede7d9000fce.png",
+      "fingerprint": "1479ff4ecafadb39c52f926ed79a6fcce07d2ea9ab5bebc5376990658f1680e4",
+      "bytes": 832962,
+      "cardId": 676,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-efb76c2eca51957f.png",
+      "replacementSha256": "efb76c2eca51957fc3e026060aaa7d2e856da86d40dca248f03a874677b3fd28",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-e1aaede7d9000fce.png",
+        "maintenance_window_mw-r13-en-e1aaede7d9000fce.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-e94730d378514bef.png",
+      "fingerprint": "1e2dedb5903e562f521610dbda0997d816a39a95498b592d04b0a5723d8604b4",
+      "bytes": 833523,
+      "cardId": 676,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-efb76c2eca51957f.png",
+      "replacementSha256": "efb76c2eca51957fc3e026060aaa7d2e856da86d40dca248f03a874677b3fd28",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r13-en-e94730d378514bef.png",
+        "maintenance_window_mw-r13-en-e94730d378514bef.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-361802fbcd52856b.png",
+      "fingerprint": "a639ec075c76013b9e2d981e0cb97d7b77487d217e83978426ce91db48b4671d",
+      "bytes": 904380,
+      "cardId": 677,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-4802a7e8a9bb27c5.png",
+      "replacementSha256": "4802a7e8a9bb27c527e0d924bdabd12106862577b7cf96b056ee02a538484529",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-361802fbcd52856b.png",
+        "maintenance_window_mw-r20-de-361802fbcd52856b.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-beae0b805e3343fa.png",
+      "fingerprint": "0ef1a626d7c4fa99570a2ae6bbba24aed79c35b8c35d5f901437a578c4c146a8",
+      "bytes": 903560,
+      "cardId": 677,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-4802a7e8a9bb27c5.png",
+      "replacementSha256": "4802a7e8a9bb27c527e0d924bdabd12106862577b7cf96b056ee02a538484529",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-de-beae0b805e3343fa.png",
+        "maintenance_window_mw-r20-de-beae0b805e3343fa.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-89ba205172216969.png",
+      "fingerprint": "ef4964e2ca872ac8923b8c4dbbe07a6d97d03d08b9a2e5da21603ceb54fe0f8c",
+      "bytes": 896793,
+      "cardId": 677,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-0556094ff055f9ff.png",
+      "replacementSha256": "0556094ff055f9ff968d18d4f2cb2a84f57c3f2b0333657ac59bae1e0f8711cc",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-89ba205172216969.png",
+        "maintenance_window_mw-r20-en-89ba205172216969.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-9d54a733fa0f1602.png",
+      "fingerprint": "81d182931957bbc232a31f4efa055f6c7180d34f8f56f7f641f6a2b9927b5ef4",
+      "bytes": 897568,
+      "cardId": 677,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-0556094ff055f9ff.png",
+      "replacementSha256": "0556094ff055f9ff968d18d4f2cb2a84f57c3f2b0333657ac59bae1e0f8711cc",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r20-en-9d54a733fa0f1602.png",
+        "maintenance_window_mw-r20-en-9d54a733fa0f1602.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-5f090e5b0fb779b5.png",
+      "fingerprint": "382d08132c6df9abf7c7a0575b32ee2c528009c28fd92372e5ce14b6d3f23277",
+      "bytes": 830008,
+      "cardId": 651,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-49f0e8a5e4c0b4f0.png",
+      "replacementSha256": "49f0e8a5e4c0b4f00d6a16c8ebc2c2776072830af1b576c4b07f1c77ca52e686",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-5f090e5b0fb779b5.png",
+        "maintenance_window_mw-r21-de-5f090e5b0fb779b5.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-f08a74521041553d.png",
+      "fingerprint": "63ddfdcb6048413119bb64691d8ee54d6f160d5d369731b40c01d88bbd52902e",
+      "bytes": 829306,
+      "cardId": 651,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-49f0e8a5e4c0b4f0.png",
+      "replacementSha256": "49f0e8a5e4c0b4f00d6a16c8ebc2c2776072830af1b576c4b07f1c77ca52e686",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-de-f08a74521041553d.png",
+        "maintenance_window_mw-r21-de-f08a74521041553d.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-1c4e79eac714dc07.png",
+      "fingerprint": "aafd6c2870ec2124536ce7423948b27b27dd22885794d52e247a25d47832d244",
+      "bytes": 819584,
+      "cardId": 651,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-d873b0f836ade524.png",
+      "replacementSha256": "d873b0f836ade52466c1714e643f66a7940cc7c985cedcb62bc80944f3f1c67d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-1c4e79eac714dc07.png",
+        "maintenance_window_mw-r21-en-1c4e79eac714dc07.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-b7f207b3449dfb56.png",
+      "fingerprint": "e06eb4d007a6b3aeb73d7ebf3f754136a581a398042883e9aa65a0d01f0a2912",
+      "bytes": 820195,
+      "cardId": 651,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-d873b0f836ade524.png",
+      "replacementSha256": "d873b0f836ade52466c1714e643f66a7940cc7c985cedcb62bc80944f3f1c67d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r21-en-b7f207b3449dfb56.png",
+        "maintenance_window_mw-r21-en-b7f207b3449dfb56.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-d401d732fcd1e25d.png",
+      "fingerprint": "d9f4c9443c7937af9c7f6e47d877b26323ed261d57441dba1711380c4ff7f95d",
+      "bytes": 792363,
+      "cardId": 632,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-430a3f6766d44de6.png",
+      "replacementSha256": "430a3f6766d44de68a5e67cbdfb0fe87a5e5b4f633b9d9f128d6239bb2236277",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-d401d732fcd1e25d.png",
+        "maintenance_window_mw-r25-de-d401d732fcd1e25d.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-ed27164dca642679.png",
+      "fingerprint": "aa637e413ec391688992754a5e7787439d867a37e2ddb9bbb864311ef0214458",
+      "bytes": 791909,
+      "cardId": 632,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-430a3f6766d44de6.png",
+      "replacementSha256": "430a3f6766d44de68a5e67cbdfb0fe87a5e5b4f633b9d9f128d6239bb2236277",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-de-ed27164dca642679.png",
+        "maintenance_window_mw-r25-de-ed27164dca642679.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-1454b96ae86365bb.png",
+      "fingerprint": "7f0dd92168378c3a86a00606a15244b336c6db5c125adabee2880a6ff4e2e1a4",
+      "bytes": 791217,
+      "cardId": 632,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-df2551c8253f6cb9.png",
+      "replacementSha256": "df2551c8253f6cb9d9833d06f83826f013348e6bee5ffcdcb4b48c7a94d4a6eb",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-1454b96ae86365bb.png",
+        "maintenance_window_mw-r25-en-1454b96ae86365bb.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-d32fd3310fb3ffe3.png",
+      "fingerprint": "9fbeb15c0b53c40afd5ed02778d39f1d7cf1d35d99d1b5f95c010a335b37a3cd",
+      "bytes": 791705,
+      "cardId": 632,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-df2551c8253f6cb9.png",
+      "replacementSha256": "df2551c8253f6cb9d9833d06f83826f013348e6bee5ffcdcb4b48c7a94d4a6eb",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r25-en-d32fd3310fb3ffe3.png",
+        "maintenance_window_mw-r25-en-d32fd3310fb3ffe3.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-476a347f6a58f8a1.png",
+      "fingerprint": "b509c7fd9039b6a6e64495ab35a5fe1bb8547b687db8e9a31cea171bbd020d97",
+      "bytes": 624906,
+      "cardId": 686,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-5ad715865011a01e.png",
+      "replacementSha256": "5ad715865011a01e22afc6b4ee2c58e82dada5a02e7a5bd74a705e7b59ad0317",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-476a347f6a58f8a1.png",
+        "maintenance_window_mw-r32-de-476a347f6a58f8a1.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-ece218f155b284af.png",
+      "fingerprint": "8b5698899fe413e35d89a98799085af23a3cb4a841081ea7a96588f27a64e80e",
+      "bytes": 625767,
+      "cardId": 686,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-5ad715865011a01e.png",
+      "replacementSha256": "5ad715865011a01e22afc6b4ee2c58e82dada5a02e7a5bd74a705e7b59ad0317",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-de-ece218f155b284af.png",
+        "maintenance_window_mw-r32-de-ece218f155b284af.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-30a7b53bfa6b6b20.png",
+      "fingerprint": "a9695a9dd3d6abe18fd67bd38e95aa215029115393443282ba459e6f69deb23c",
+      "bytes": 622647,
+      "cardId": 686,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-df2fd7fb6ea394e3.png",
+      "replacementSha256": "df2fd7fb6ea394e353ab1189b3ec0a8e5831267ec743684e367f728f2b25385a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-30a7b53bfa6b6b20.png",
+        "maintenance_window_mw-r32-en-30a7b53bfa6b6b20.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-87d94c9a5e3faa17.png",
+      "fingerprint": "e75444596e708be490bf5ed256fa4b7d0db3777985d0e3f2a0c873f781fa18b7",
+      "bytes": 621741,
+      "cardId": 686,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-df2fd7fb6ea394e3.png",
+      "replacementSha256": "df2fd7fb6ea394e353ab1189b3ec0a8e5831267ec743684e367f728f2b25385a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r32-en-87d94c9a5e3faa17.png",
+        "maintenance_window_mw-r32-en-87d94c9a5e3faa17.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-58891b359b54850c.png",
+      "fingerprint": "7a2171da11943abb18c1f006e05ab31bdd3a895d1e392c74dbaf11cf63219c5b",
+      "bytes": 629879,
+      "cardId": 687,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-88b84bdc7f6c4764.png",
+      "replacementSha256": "88b84bdc7f6c4764752782c274d551ff19edb7d63b68b089502976e77325b626",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-58891b359b54850c.png",
+        "maintenance_window_mw-r33-de-58891b359b54850c.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-f41515872d818cd2.png",
+      "fingerprint": "90a6bcb35e418383738658ed6ecf54eda9240b2887ec857be10df01a8a1e1fe9",
+      "bytes": 629477,
+      "cardId": 687,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-88b84bdc7f6c4764.png",
+      "replacementSha256": "88b84bdc7f6c4764752782c274d551ff19edb7d63b68b089502976e77325b626",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_mw-r33-de-f41515872d818cd2.png",
+        "maintenance_window_mw-r33-de-f41515872d818cd2.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-960a47a0742020fa.png",
+      "fingerprint": "92fc8a653e4ed26751a43ced4f674a694cb6bc7129da0e7f29c3795bef1a8b4e",
+      "bytes": 845496,
+      "cardId": 624,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
+      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-960a47a0742020fa.png",
+        "maintenance_window_pilot_004_pressure-valve-de-960a47a0742020fa.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-b27435492bf784ad.png",
+      "fingerprint": "cdc322c8f008ee615a829d0968dda4e2256bb434c532e06b45964c66f8b1f01b",
+      "bytes": 843274,
+      "cardId": 624,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
+      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-b27435492bf784ad.png",
+        "maintenance_window_pilot_004_pressure-valve-de-b27435492bf784ad.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-ba4801283d67ea84.png",
+      "fingerprint": "575bf8e8c417a72ec5b02af12559ac9ed80b101cfa89c7e9032cb46f4bd4f279",
+      "bytes": 810418,
+      "cardId": 624,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
+      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-ba4801283d67ea84.png",
+        "maintenance_window_pilot_004_pressure-valve-de-ba4801283d67ea84.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-e13b48f0fbb5fbfb.png",
+      "fingerprint": "bdd676fd1de6224714802a953b70206fc715406525d2c8a692c68ba21e6c7252",
+      "bytes": 843229,
+      "cardId": 624,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
+      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-e13b48f0fbb5fbfb.png",
+        "maintenance_window_pilot_004_pressure-valve-de-e13b48f0fbb5fbfb.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-f0bc93c2f3182586.png",
+      "fingerprint": "ecac7772fc815ec8b21007a579cf126f4f76c80e440bcfc637c8dd5e02a24908",
+      "bytes": 842342,
+      "cardId": 624,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-a63d32d7a734eec7.png",
+      "replacementSha256": "a63d32d7a734eec74ecfefa1ed23609105a2432fc4ee2ed235bd6606356224ff",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-de-f0bc93c2f3182586.png",
+        "maintenance_window_pilot_004_pressure-valve-de-f0bc93c2f3182586.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-1811218a263557ba.png",
+      "fingerprint": "0ae2d88ec00db15b5e1786e174ff31d2730ff147cbea9cbffd09db5c7395d4dc",
+      "bytes": 841160,
+      "cardId": 624,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
+      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-1811218a263557ba.png",
+        "maintenance_window_pilot_004_pressure-valve-en-1811218a263557ba.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-38d6675d79d65a5a.png",
+      "fingerprint": "19fd084914130d8cf75851fb1797db8e013a783de32e3e599a467f64673ea70c",
+      "bytes": 840320,
+      "cardId": 624,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
+      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-38d6675d79d65a5a.png",
+        "maintenance_window_pilot_004_pressure-valve-en-38d6675d79d65a5a.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-57b74a3b52562db2.png",
+      "fingerprint": "e31c61ee79649e3f331938b11506de89a1546270709f2cb06ecefbece986390a",
+      "bytes": 838988,
+      "cardId": 624,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
+      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-57b74a3b52562db2.png",
+        "maintenance_window_pilot_004_pressure-valve-en-57b74a3b52562db2.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-7b6b7e380eef2c3f.png",
+      "fingerprint": "612ce6a2720d4550542727ddab6d2dd79b10143e67fcb2ba7fb038ee01a6cebd",
+      "bytes": 804943,
+      "cardId": 624,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
+      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-7b6b7e380eef2c3f.png",
+        "maintenance_window_pilot_004_pressure-valve-en-7b6b7e380eef2c3f.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-f9e5d78ed404aa41.png",
+      "fingerprint": "4b70114aa117ccc96b4bf6e35d6d169aa24e87761fb5e8f739c2cd1dd6cc1dcb",
+      "bytes": 840402,
+      "cardId": 624,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-dd4c205056b9877b.png",
+      "replacementSha256": "dd4c205056b9877ba41793af19fb8a454823802ba759b4c9d3a5511a4c56108c",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_004_pressure-valve-en-f9e5d78ed404aa41.png",
+        "maintenance_window_pilot_004_pressure-valve-en-f9e5d78ed404aa41.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-807b2e70b3de118c.png",
+      "fingerprint": "b1ee22844c4f3be8bb6fa06de7b722c379b1d7b452d57359926f097966408a3c",
+      "bytes": 814168,
+      "cardId": 625,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-0ca7fd3313916d00.png",
+      "replacementSha256": "0ca7fd3313916d002631bc41354926884ba8171dcc7bd5dc4b1153a2f5c7d5ad",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-807b2e70b3de118c.png",
+        "maintenance_window_pilot_005_service-retainer-de-807b2e70b3de118c.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-f56e5c2e67b487d2.png",
+      "fingerprint": "c4cb648c00968f027bbb2a3911f4d27cacde82355ae684083d84b6addba5b049",
+      "bytes": 813690,
+      "cardId": 625,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-0ca7fd3313916d00.png",
+      "replacementSha256": "0ca7fd3313916d002631bc41354926884ba8171dcc7bd5dc4b1153a2f5c7d5ad",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-de-f56e5c2e67b487d2.png",
+        "maintenance_window_pilot_005_service-retainer-de-f56e5c2e67b487d2.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-18677e263d109879.png",
+      "fingerprint": "a5d57708afb28f3fd0c65a2473ab1fdbaae95c06d7247a275c35d86f5a84ccf2",
+      "bytes": 810206,
+      "cardId": 625,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-d9d8549e29f00e4c.png",
+      "replacementSha256": "d9d8549e29f00e4c3352d244defbdccaaf42f20f8b97d87beaaaa7bf0ae9a3a4",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-18677e263d109879.png",
+        "maintenance_window_pilot_005_service-retainer-en-18677e263d109879.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-5b5e27680b5fbefb.png",
+      "fingerprint": "49152724c11161b1544a980e44b4642ffae175a18d491d89da8c5566809e5d9e",
+      "bytes": 810666,
+      "cardId": 625,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-d9d8549e29f00e4c.png",
+      "replacementSha256": "d9d8549e29f00e4c3352d244defbdccaaf42f20f8b97d87beaaaa7bf0ae9a3a4",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_005_service-retainer-en-5b5e27680b5fbefb.png",
+        "maintenance_window_pilot_005_service-retainer-en-5b5e27680b5fbefb.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-80242885cce9daed.png",
+      "fingerprint": "ef960bc0b1d7ba4708392ae062b8041165114a9bccb594ad17b3dbfa17002b09",
+      "bytes": 806619,
+      "cardId": 626,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-78d98b86b50705ba.png",
+      "replacementSha256": "78d98b86b50705bafb42ca10dabee038e92107d7a18f8e4ceb50e8526deae330",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-de-80242885cce9daed.png",
+        "maintenance_window_pilot_006_floodgate-de-80242885cce9daed.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-ae17e743ba235654.png",
+      "fingerprint": "e8641e3955b3eea9237f3b6c95ac3999e9c3854d75271ac05cb63d31d0348ee1",
+      "bytes": 808334,
+      "cardId": 626,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-e88da6a176b8f0fe.png",
+      "replacementSha256": "e88da6a176b8f0fea377fa70c8f0b4ba4b4a057e399766a50b986bf6bbf14c82",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/maintenance_window_pilot_006_floodgate-en-ae17e743ba235654.png",
+        "maintenance_window_pilot_006_floodgate-en-ae17e743ba235654.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-de-b0ce21f919d31a9a.png",
+      "fingerprint": "56f3382431c0843b365169d8b6d8beb837cb7d878ad5871870113fe144e85e5c",
+      "bytes": 786947,
+      "cardId": 645,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-de-bab064fce353a918.png",
+      "replacementSha256": "bab064fce353a91869778cfafa364ae3f1dd2760d3ff034ca302865816bdc424",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-de-b0ce21f919d31a9a.png",
+        "mw_c08_mongoose_prototype-de-b0ce21f919d31a9a.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-de-b168cca50b9ba3a2.png",
+      "fingerprint": "5f251cbf5459095eac6459d9161d5a6fc2b22ca2908f099ee0856856e80aaa4d",
+      "bytes": 785048,
+      "cardId": 645,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-de-bab064fce353a918.png",
+      "replacementSha256": "bab064fce353a91869778cfafa364ae3f1dd2760d3ff034ca302865816bdc424",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-de-b168cca50b9ba3a2.png",
+        "mw_c08_mongoose_prototype-de-b168cca50b9ba3a2.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-en-8f62b030a196fb92.png",
+      "fingerprint": "b5202c4b2112205f22d067f73a456600e528eb0572ffe83d13d7b05a67346ffd",
+      "bytes": 789581,
+      "cardId": 645,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-en-b913b0e60ef76e97.png",
+      "replacementSha256": "b913b0e60ef76e97f6dac8d72c10bc690f1690f4af32c56721bf43382aee2360",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-en-8f62b030a196fb92.png",
+        "mw_c08_mongoose_prototype-en-8f62b030a196fb92.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-en-b77004ca8de78b29.png",
+      "fingerprint": "17cbe964b5ecf2978f5783f5cfee41ec8e9ad916874a4bd5ebe0043d6a504f7f",
+      "bytes": 787958,
+      "cardId": 645,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-en-b913b0e60ef76e97.png",
+      "replacementSha256": "b913b0e60ef76e97f6dac8d72c10bc690f1690f4af32c56721bf43382aee2360",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c08_mongoose_prototype-en-b77004ca8de78b29.png",
+        "mw_c08_mongoose_prototype-en-b77004ca8de78b29.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-004b18bbc882ad0a.png",
+      "fingerprint": "2cf02080ed23e7394097fb551c38d78adfb98676bbf459e086f910c957c417e7",
+      "bytes": 783321,
+      "cardId": 669,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-7a5fd28a1f01cef9.png",
+      "replacementSha256": "7a5fd28a1f01cef90131921004a4b00d6d284b607bb5c5e3e92c75d6e186cf99",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-004b18bbc882ad0a.png",
+        "mw_c29_overhaul-de-004b18bbc882ad0a.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-40e59152d874556b.png",
+      "fingerprint": "f300e93f23cc4944ba063b6576e3238dcfdc031d9c067175a75cf1c5afe8896c",
+      "bytes": 783711,
+      "cardId": 669,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-7a5fd28a1f01cef9.png",
+      "replacementSha256": "7a5fd28a1f01cef90131921004a4b00d6d284b607bb5c5e3e92c75d6e186cf99",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-de-40e59152d874556b.png",
+        "mw_c29_overhaul-de-40e59152d874556b.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-8d0d38259530cbea.png",
+      "fingerprint": "bf157c5c572a4b018675b730c2931dfa4837a0163a709dff657cab3d834d43d4",
+      "bytes": 778008,
+      "cardId": 669,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-7e58173a3a698605.png",
+      "replacementSha256": "7e58173a3a698605df883379fa8c38b7ab4fb62519df75a6b212b47a65c8b0f2",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-8d0d38259530cbea.png",
+        "mw_c29_overhaul-en-8d0d38259530cbea.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-8d5d6689eff8c5ac.png",
+      "fingerprint": "838a8c85b3626d0a738c286f4bea53f424b9354474b8e134a16cdec62da60dda",
+      "bytes": 777757,
+      "cardId": 669,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-7e58173a3a698605.png",
+      "replacementSha256": "7e58173a3a698605df883379fa8c38b7ab4fb62519df75a6b212b47a65c8b0f2",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c29_overhaul-en-8d5d6689eff8c5ac.png",
+        "mw_c29_overhaul-en-8d5d6689eff8c5ac.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-de-c81cfcb87e6415ed.png",
+      "fingerprint": "3a60901d83ba6d3b237fcd6596d6988319b6cac6e0b9904c4d13703a6702896c",
+      "bytes": 832536,
+      "cardId": 663,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-de-0dfa0b7ea858ab33.png",
+      "replacementSha256": "0dfa0b7ea858ab33befaeee5b31f5de84607df4730b2bfb61b69b41f96a80bb5",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-de-c81cfcb87e6415ed.png",
+        "mw_c30_forced_divestment-de-c81cfcb87e6415ed.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-en-b0cc177c3b2c54fa.png",
+      "fingerprint": "141ba302c8e9f768b682c81e7f6ddeab24031dba88341ac76a865c5a0089f9c1",
+      "bytes": 835332,
+      "cardId": 663,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-en-74a76c04c6e5e9b8.png",
+      "replacementSha256": "74a76c04c6e5e9b81209f4e3c7bf6c7be94175502412635ff581402baad1841e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_c30_forced_divestment-en-b0cc177c3b2c54fa.png",
+        "mw_c30_forced_divestment-en-b0cc177c3b2c54fa.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-09702bd8e9e3d8df.png",
+      "fingerprint": "0ca282907409faa28d4c70e9d8d6031296e1b80ad999cba3c1708255213593ee",
+      "bytes": 700046,
+      "cardId": 660,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-c326196f128d78da.png",
+      "replacementSha256": "c326196f128d78da1102534b3b4dbd7edb5940f7afbf6eb60e497a4ff19fd12e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-09702bd8e9e3d8df.png",
+        "mw_r04_nightjar-de-09702bd8e9e3d8df.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-66001c1e404ca6f3.png",
+      "fingerprint": "2a162363980fe330c7293e1bb3eeaa2043ee36defdc869189dbce691c274104a",
+      "bytes": 701618,
+      "cardId": 660,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-c326196f128d78da.png",
+      "replacementSha256": "c326196f128d78da1102534b3b4dbd7edb5940f7afbf6eb60e497a4ff19fd12e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-de-66001c1e404ca6f3.png",
+        "mw_r04_nightjar-de-66001c1e404ca6f3.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-c8015ea58dbece38.png",
+      "fingerprint": "6a6731019f841790e4bf42fb0e5196882b6d6b55a3fd19440c1dd22ff5880c7c",
+      "bytes": 690782,
+      "cardId": 660,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-982f5f822ccfb20a.png",
+      "replacementSha256": "982f5f822ccfb20a89094e6d69aed79d01e1d15d6e5ad19fd3e0ab8923061a44",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-c8015ea58dbece38.png",
+        "mw_r04_nightjar-en-c8015ea58dbece38.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-f7a8d62b3c371f77.png",
+      "fingerprint": "94d9e46574caf22ceef68f65173477229a5424992fc8a3617622bcb589bf3506",
+      "bytes": 689189,
+      "cardId": 660,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-982f5f822ccfb20a.png",
+      "replacementSha256": "982f5f822ccfb20a89094e6d69aed79d01e1d15d6e5ad19fd3e0ab8923061a44",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r04_nightjar-en-f7a8d62b3c371f77.png",
+        "mw_r04_nightjar-en-f7a8d62b3c371f77.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-5f17e36ac942713e.png",
+      "fingerprint": "f2005e2f1c15016ee6f21aa1bda018e09cf75a9be3a2dadd882217f9c5aabf5f",
+      "bytes": 558023,
+      "cardId": 679,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-cfc02c3cab0fef08.png",
+      "replacementSha256": "cfc02c3cab0fef087ee8982d7408973d4997c46eacf09615bad63f15e316331b",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-5f17e36ac942713e.png",
+        "mw_r08_arc_lamp-de-5f17e36ac942713e.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-eff5c5834fab9cee.png",
+      "fingerprint": "e111619cfea9adb4d6f128e2ba297791d4dbc981e3d27443698ffd67c8baf14d",
+      "bytes": 559287,
+      "cardId": 679,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-cfc02c3cab0fef08.png",
+      "replacementSha256": "cfc02c3cab0fef087ee8982d7408973d4997c46eacf09615bad63f15e316331b",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-de-eff5c5834fab9cee.png",
+        "mw_r08_arc_lamp-de-eff5c5834fab9cee.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-1f31ed1af62561aa.png",
+      "fingerprint": "34c198932cdae322c4909d93033777738a091ac3d3eb1961f247ef654f0203af",
+      "bytes": 550479,
+      "cardId": 679,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-fb7ed550fcff356c.png",
+      "replacementSha256": "fb7ed550fcff356c3009b68c68df644c7d5d19947eb4db5827db057daa99dc74",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-1f31ed1af62561aa.png",
+        "mw_r08_arc_lamp-en-1f31ed1af62561aa.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-2a4c4df68f22d4e5.png",
+      "fingerprint": "5643e50e1c4a881c020503d40ad25bd02cc24dfcd4c0c12a2a49aa5f7cf5b8f3",
+      "bytes": 551823,
+      "cardId": 679,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-fb7ed550fcff356c.png",
+      "replacementSha256": "fb7ed550fcff356c3009b68c68df644c7d5d19947eb4db5827db057daa99dc74",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r08_arc_lamp-en-2a4c4df68f22d4e5.png",
+        "mw_r08_arc_lamp-en-2a4c4df68f22d4e5.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-0741886b033019bc.png",
+      "fingerprint": "b35206d3b3072a510574ef271f862e5e8a7af4b080e3e4ec5f31927210429549",
+      "bytes": 576365,
+      "cardId": 661,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-710dd070964249ef.png",
+      "replacementSha256": "710dd070964249ef44ea64996820d4bf7e8da3d54bf9289bfcd1b48e8d41c533",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-0741886b033019bc.png",
+        "mw_r09_tool_index-de-0741886b033019bc.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-0ab449dae96cbe02.png",
+      "fingerprint": "b099ca629fa9b657a085190cc81ca1fce52403356dbf21b4bd0e0e716cb4d052",
+      "bytes": 576925,
+      "cardId": 661,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-710dd070964249ef.png",
+      "replacementSha256": "710dd070964249ef44ea64996820d4bf7e8da3d54bf9289bfcd1b48e8d41c533",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-de-0ab449dae96cbe02.png",
+        "mw_r09_tool_index-de-0ab449dae96cbe02.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-3549433461ad25f5.png",
+      "fingerprint": "01885b30df09bc0eb0f6fd87717e2398c3b24e1f48186719df66e6dd29d5ef30",
+      "bytes": 571682,
+      "cardId": 661,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-86d46668a857d205.png",
+      "replacementSha256": "86d46668a857d205836a8395ce5a0fc2fd928fe330f4c9e56e5b05daf792797d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-3549433461ad25f5.png",
+        "mw_r09_tool_index-en-3549433461ad25f5.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-93b934d00e088fc0.png",
+      "fingerprint": "4f1cceeea7d6f00e57ce27b988227706b0a498786fd4dc1fb2496b26732ecaca",
+      "bytes": 571343,
+      "cardId": 661,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-86d46668a857d205.png",
+      "replacementSha256": "86d46668a857d205836a8395ce5a0fc2fd928fe330f4c9e56e5b05daf792797d",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r09_tool_index-en-93b934d00e088fc0.png",
+        "mw_r09_tool_index-en-93b934d00e088fc0.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-b1764c90b46757a7.png",
+      "fingerprint": "9100efb159c1f21d7b811e25ac1e996b7f034074b74199e4440677a0fcd7ecd2",
+      "bytes": 529813,
+      "cardId": 662,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-4f7f0d115d0fcbc1.png",
+      "replacementSha256": "4f7f0d115d0fcbc151cdd3701177b3d1c26b8d61ae47bd05dbb4e88d6905a9b1",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-b1764c90b46757a7.png",
+        "mw_r10_afterimage-de-b1764c90b46757a7.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-d36631f769b9fa6e.png",
+      "fingerprint": "7c43a433de683975186f2dc7b45abee20ce411d0031f1e5fff8e6fc8dd25df9d",
+      "bytes": 530337,
+      "cardId": 662,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-4f7f0d115d0fcbc1.png",
+      "replacementSha256": "4f7f0d115d0fcbc151cdd3701177b3d1c26b8d61ae47bd05dbb4e88d6905a9b1",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-de-d36631f769b9fa6e.png",
+        "mw_r10_afterimage-de-d36631f769b9fa6e.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-6214b5b9824130f0.png",
+      "fingerprint": "890375562fb5f1cd79da48f9443505d1a1cee3cbcf90212fbf9be71ae6fbc376",
+      "bytes": 535877,
+      "cardId": 662,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-8bd12a10fdcad497.png",
+      "replacementSha256": "8bd12a10fdcad497fb3d378e550f78b0dfbdd128975a6f243ccda1ef2e2b6ad9",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-6214b5b9824130f0.png",
+        "mw_r10_afterimage-en-6214b5b9824130f0.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-7293c0b1240d8930.png",
+      "fingerprint": "e757757f066e2ac2f7065a3473e29bc1be3b0078dd4c1c29751b27b7f92c8368",
+      "bytes": 535385,
+      "cardId": 662,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-8bd12a10fdcad497.png",
+      "replacementSha256": "8bd12a10fdcad497fb3d378e550f78b0dfbdd128975a6f243ccda1ef2e2b6ad9",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r10_afterimage-en-7293c0b1240d8930.png",
+        "mw_r10_afterimage-en-7293c0b1240d8930.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-0f616328386b0fdd.png",
+      "fingerprint": "ad45ffcf7df9adbe0e27dd4d1ec8f8a25ada92d817d96d3a05f5880b19ef277d",
+      "bytes": 818012,
+      "cardId": 668,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-8b1fac54bc51a3f9.png",
+      "replacementSha256": "8b1fac54bc51a3f9ef32792ac8608b27c2cb52cf742c146d588f2d7247b94e4e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-0f616328386b0fdd.png",
+        "mw_r11_buffer_core-de-0f616328386b0fdd.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-afe394332c034863.png",
+      "fingerprint": "b3f8259d7a9fa864300af1067f8f8ceaa643c7127fa1beaef9ca842f063d2037",
+      "bytes": 818323,
+      "cardId": 668,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-8b1fac54bc51a3f9.png",
+      "replacementSha256": "8b1fac54bc51a3f9ef32792ac8608b27c2cb52cf742c146d588f2d7247b94e4e",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-de-afe394332c034863.png",
+        "mw_r11_buffer_core-de-afe394332c034863.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-89707dcbe011d804.png",
+      "fingerprint": "77054407ff73e486159744a4d947e1bbcbd2dec3a189f9e02d6cbd090d056c6e",
+      "bytes": 815419,
+      "cardId": 668,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-e6de990389f4fadd.png",
+      "replacementSha256": "e6de990389f4fadd785908482fd1af87158c8d6cabff8b11fe3971476d0e2c60",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-89707dcbe011d804.png",
+        "mw_r11_buffer_core-en-89707dcbe011d804.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-edfe91aede80f001.png",
+      "fingerprint": "376628a2c45906fa77d61460328cd2eea7d0853b29f69f9e82c8ada2c09fa041",
+      "bytes": 815913,
+      "cardId": 668,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-e6de990389f4fadd.png",
+      "replacementSha256": "e6de990389f4fadd785908482fd1af87158c8d6cabff8b11fe3971476d0e2c60",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r11_buffer_core-en-edfe91aede80f001.png",
+        "mw_r11_buffer_core-en-edfe91aede80f001.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-943273650c912626.png",
+      "fingerprint": "e14636c8865a26f63487aeec023ca44230ae68338c5f9ecc5704043bc1d60d2b",
+      "bytes": 855796,
+      "cardId": 650,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-4f65aefa4515ffd4.png",
+      "replacementSha256": "4f65aefa4515ffd412caac151daae14ed98b6cf83a40ac340f0e1e5ffbce13ff",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-943273650c912626.png",
+        "mw_r15_hot_plug_bay-de-943273650c912626.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-fb42d64db3714cd1.png",
+      "fingerprint": "91e5c37ae5e3e2079a7bca229dc1c702e5fb35b7fdf8d5088c83fcdc55dd0337",
+      "bytes": 855914,
+      "cardId": 650,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-4f65aefa4515ffd4.png",
+      "replacementSha256": "4f65aefa4515ffd412caac151daae14ed98b6cf83a40ac340f0e1e5ffbce13ff",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-de-fb42d64db3714cd1.png",
+        "mw_r15_hot_plug_bay-de-fb42d64db3714cd1.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-166a545a79fae909.png",
+      "fingerprint": "d38715a5e25b285bc2a6826b32a68e1efe48fa8e981542c04cdb80efe91dc94a",
+      "bytes": 845832,
+      "cardId": 650,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-76f77a17f7f5e748.png",
+      "replacementSha256": "76f77a17f7f5e748b7e91ede0dec5722d9518db977ffa6788396a50e22200c24",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-166a545a79fae909.png",
+        "mw_r15_hot_plug_bay-en-166a545a79fae909.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-cde7a74d3a1a193f.png",
+      "fingerprint": "6efbca01418f79cd460783a145b1fa4d4bf463fa3fd8dce3df4cea33606fde22",
+      "bytes": 845565,
+      "cardId": 650,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-76f77a17f7f5e748.png",
+      "replacementSha256": "76f77a17f7f5e748b7e91ede0dec5722d9518db977ffa6788396a50e22200c24",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r15_hot_plug_bay-en-cde7a74d3a1a193f.png",
+        "mw_r15_hot_plug_bay-en-cde7a74d3a1a193f.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-1292a50a306ce009.png",
+      "fingerprint": "1bf36da412873b59126d59f11fe0314fd4647f9e4019015f406fe65aea2313f9",
+      "bytes": 808701,
+      "cardId": 681,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-d3843deddd923665.png",
+      "replacementSha256": "d3843deddd923665ff03a3b44d355dac3041f3117cabdc837d7498e627200dd3",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-1292a50a306ce009.png",
+        "mw_r24_cashout-de-1292a50a306ce009.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-e40f9d4c1bf68870.png",
+      "fingerprint": "85645767315a2532e26790bf58869ac229e3566f67d690cbff70a4f3e93671bc",
+      "bytes": 808281,
+      "cardId": 681,
+      "locale": "de",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-d3843deddd923665.png",
+      "replacementSha256": "d3843deddd923665ff03a3b44d355dac3041f3117cabdc837d7498e627200dd3",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-de-e40f9d4c1bf68870.png",
+        "mw_r24_cashout-de-e40f9d4c1bf68870.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-3dfe79efe963cce4.png",
+      "fingerprint": "931e3d7c3a82c148130a1c1255f49ed3de276f0433c79937343399ca5990b57f",
+      "bytes": 799853,
+      "cardId": 681,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-51c6b5c5e3ce8cd6.png",
+      "replacementSha256": "51c6b5c5e3ce8cd6aff36d0dd2be9b2ff3e27144668cbaa637404a199a48046a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-3dfe79efe963cce4.png",
+        "mw_r24_cashout-en-3dfe79efe963cce4.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "generated_card_image",
+      "path": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-5e1fb3bed25b6857.png",
+      "fingerprint": "e8d900df66368651ad54de9e2341130d1adb895fa91e0e16cd258a437316f8aa",
+      "bytes": 799487,
+      "cardId": 681,
+      "locale": "en",
+      "replacementPath": "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-51c6b5c5e3ce8cd6.png",
+      "replacementSha256": "51c6b5c5e3ce8cd6aff36d0dd2be9b2ff3e27144668cbaa637404a199a48046a",
+      "referencePatterns": [
+        "data/local-assets/card-images/generated-maintenance-window/mw_r24_cashout-en-5e1fb3bed25b6857.png",
+        "mw_r24_cashout-en-5e1fb3bed25b6857.png"
+      ],
+      "reason": "Ersetzte eigene Vollkartenfassung. Die aktuelle Manifestfassung ist vorhanden und hashgeprüft; kein versionierter Verbraucher verweist auf diese ältere Datei."
+    },
+    {
+      "kind": "temporary_output",
+      "path": "tmp/netgrid-source-audit-6bb1bff25-dotnet",
+      "fingerprint": "fdd04032829134ea3061741ded368fb2c01f4f52b3e53c3059b49e574b31df3a",
+      "bytes": 4792738,
+      "referencePatterns": ["tmp/netgrid-source-audit-6bb1bff25-dotnet"],
+      "reason": "Abgeschlossene, nicht versionierte Build-/Browser-Testausgabe ohne aktuellen Eingabeverbraucher."
+    },
+    {
+      "kind": "temporary_output",
+      "path": "tmp/netgrid-source-audit-6bb1bff25-firefox",
+      "fingerprint": "8f15f7f574be0e2cb470d277f4d9e0f9523e8d25d0edd5fd40cabc4a8d2824c2",
+      "bytes": 136840,
+      "referencePatterns": ["tmp/netgrid-source-audit-6bb1bff25-firefox"],
+      "reason": "Abgeschlossene, nicht versionierte Build-/Browser-Testausgabe ohne aktuellen Eingabeverbraucher."
+    },
+    {
+      "kind": "temporary_output",
+      "path": "playwright-report/index.html",
+      "fingerprint": "1b21b865cf52fefe8d1e318f5dc3b84f9eb51a4b30734615d121fb2de71aace5",
+      "bytes": 525704,
+      "referencePatterns": ["playwright-report/index.html"],
+      "reason": "Abgeschlossene, nicht versionierte Build-/Browser-Testausgabe ohne aktuellen Eingabeverbraucher."
+    }
+  ],
+  "worktrees": [
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/aktentresor-discard-20261202/NETGRID",
+      "branch": "refs/heads/codex/aktentresor-discard-20261202",
+      "head": "49862f74c63e994e961f29ec70c8b9a4ae2cc632",
+      "bytes": 1565406614,
+      "ignoredFiles": [
+        {
+          "path": "apps/web/.next/types/cache-life.d.ts",
+          "sha256": "d1986184a09a52db8228cb2bb2a61a8c05c9354e5b93cec8e2628d8579c892d7"
+        },
+        {
+          "path": "apps/web/.next/types/routes.d.ts",
+          "sha256": "89832c23705e8c780af2ac092a0f0691c29696e5e6c5d8a0a653e094d872452c"
+        },
+        {
+          "path": "apps/web/.next/types/validator.ts",
+          "sha256": "1e19d83eea949d4207740f615f62787e117e89320552773287cb09ac6439e0de"
+        },
+        {
+          "path": "apps/web/next-env.d.ts",
+          "sha256": "4e4da12aa061aac172fb1bcb48e9b6e4b293080d2f494327925fdba8f39632ac"
+        },
+        {
+          "path": "apps/web/tsconfig.tsbuildinfo",
+          "sha256": "d5d5d20f308f3ae553a001ab1bc86361596f4aac6f70a4f1ed934ce966db6024"
+        }
+      ],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/card-badge-layout-20261129/NETGRID",
+      "branch": "refs/heads/codex/card-badge-layout-20261129",
+      "head": "15427016c90f1ac413accd8750109f42d14ee45e",
+      "bytes": 1515790018,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/chronicle-targets-20261129/NETGRID",
+      "branch": "refs/heads/codex/chronicle-targets-20261129",
+      "head": "f07f640bc1f03a678ca1c71f61a442bce2a427d5",
+      "bytes": 1525182403,
+      "ignoredFiles": [
+        {
+          "path": "apps/web/.next/types/cache-life.d.ts",
+          "sha256": "d1986184a09a52db8228cb2bb2a61a8c05c9354e5b93cec8e2628d8579c892d7"
+        },
+        {
+          "path": "apps/web/.next/types/routes.d.ts",
+          "sha256": "89832c23705e8c780af2ac092a0f0691c29696e5e6c5d8a0a653e094d872452c"
+        },
+        {
+          "path": "apps/web/.next/types/validator.ts",
+          "sha256": "1e19d83eea949d4207740f615f62787e117e89320552773287cb09ac6439e0de"
+        },
+        {
+          "path": "apps/web/next-env.d.ts",
+          "sha256": "4e4da12aa061aac172fb1bcb48e9b6e4b293080d2f494327925fdba8f39632ac"
+        },
+        {
+          "path": "apps/web/tsconfig.tsbuildinfo",
+          "sha256": "dd1a577513cf5c0a95a659380b0f3b95b711a67cbbe0ce3822ab4394ad5236ab"
+        }
+      ],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/maintenance-corp-v1-v2-comparison-20261129/NETGRID",
+      "branch": "refs/heads/codex/maintenance-corp-v1-v2-comparison-20261129",
+      "head": "0fd9b6de304ff755d788def349c41729618871b3",
+      "bytes": 1593708211,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/maintenance-window-image-preference-20261129/NETGRID",
+      "branch": "refs/heads/codex/maintenance-window-image-preference-20261129",
+      "head": "6bca66e5b0d9ae825b39f0b9e29cddf180c477d8",
+      "bytes": 1304920081,
+      "ignoredFiles": [
+        {
+          "path": "apps/web/.next/types/cache-life.d.ts",
+          "sha256": "d1986184a09a52db8228cb2bb2a61a8c05c9354e5b93cec8e2628d8579c892d7"
+        },
+        {
+          "path": "apps/web/.next/types/routes.d.ts",
+          "sha256": "89832c23705e8c780af2ac092a0f0691c29696e5e6c5d8a0a653e094d872452c"
+        },
+        {
+          "path": "apps/web/.next/types/validator.ts",
+          "sha256": "1e19d83eea949d4207740f615f62787e117e89320552773287cb09ac6439e0de"
+        },
+        {
+          "path": "apps/web/next-env.d.ts",
+          "sha256": "4e4da12aa061aac172fb1bcb48e9b6e4b293080d2f494327925fdba8f39632ac"
+        }
+      ],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/meta-twenty-20261124-a/NETGRID",
+      "branch": "refs/heads/codex/meta-twenty-20261124-a",
+      "head": "512f54e02ce4dd55cb91c272390673ee8c136d28",
+      "bytes": 1088828745,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/mw-inline-self-trash-symbols-20261129/NETGRID",
+      "branch": "refs/heads/codex/mw-inline-self-trash-symbols-20261129",
+      "head": "5ffcac32418962060bc0e337aac989a08ba7a585",
+      "bytes": 1403365950,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/nachtschicht-ab-20261126/NETGRID",
+      "branch": "refs/heads/codex/nachtschicht-ab-20261126",
+      "head": "d231c412d396cf52b40ad4eab027b0836c47c9c2",
+      "bytes": 1087442146,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/netgrid-ai-maintainability/NETGRID",
+      "branch": "refs/heads/codex/ai-source-audit",
+      "head": "7050f411b6ad534ece97f2d271d3a0d6799c2bc8",
+      "bytes": 1148190601,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/netgrid-meta-ice-shadoe-20261114/NETGRID",
+      "branch": "refs/heads/codex/meta-ice-shadoe-20261114",
+      "head": "59d3f3c6aa5cff03439e1a62182c0e177b930583",
+      "bytes": 1087679914,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/netgrid-meta-ten-20261018/NETGRID",
+      "branch": "refs/heads/codex/meta-ten-20261018",
+      "head": "32aabf3584032b6998f47e82bae24db7f93ad7e8",
+      "bytes": 1127892579,
+      "ignoredFiles": [
+        {
+          "path": "data/local-unused-diagnostic.log",
+          "sha256": "24f8a7f1fc9f5a69beae46dc70a688401b372411b269619bbd78ca3f673566bd"
+        }
+      ],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/netgrid-meta-ten-20261105/NETGRID",
+      "branch": "refs/heads/codex/meta-ten-20261105",
+      "head": "9df73f18a654ed1eab1418b24bd662b3dc31e5fe",
+      "bytes": 1113733984,
+      "ignoredFiles": [
+        {
+          "path": "data-prefunding-test.log",
+          "sha256": "98cb290d774b35b4c8e03d3d472ec2c59caa785549194b330dda07a42d84199a"
+        }
+      ],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/r21-front-money-20261129/NETGRID",
+      "branch": "refs/heads/codex/r21-front-money-20261129",
+      "head": "502ff1117671ca8e87471f6beb68e66122b344c3",
+      "bytes": 1121295280,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/set-introduction-guide-20261129/NETGRID",
+      "branch": "refs/heads/codex/set-introduction-guide-20261129",
+      "head": "250bbdd848960a4193a7d1745773fae858e24955",
+      "bytes": 1285720392,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/sperrbezirk-deck-20261129/NETGRID",
+      "branch": "refs/heads/codex/sperrbezirk-deck-20261129",
+      "head": "4cffefdded533e71b764fec78a8d92828605be02",
+      "bytes": 1361850085,
+      "ignoredFiles": [
+        {
+          "path": "AGENTS.local.md",
+          "sha256": "b02fb32d161a8b78e091f7cfe4dfea0e71619e45d2f028c8437916e892eb0766"
+        }
+      ],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/studio-normal-implementation-20261129/NETGRID",
+      "branch": "refs/heads/codex/studio-normal-implementation-20261129",
+      "head": "5c46a4bb648152298e4823f55f7c97b8d1a55765",
+      "bytes": 1285642392,
+      "ignoredFiles": [
+        {
+          "path": "data/local/studio-normal-readmodel/server-tests-final.log",
+          "sha256": "dd61db85977b07c6324c07187d4ad929485e6d84e32d16be35b18b9c2e4f3f60"
+        }
+      ],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    },
+    {
+      "path": "C:/Users/Lui/.codex/worktrees/wartungsfenster-deck-recovery-20261202/NETGRID",
+      "branch": "refs/heads/codex/wartungsfenster-deck-recovery-20261202",
+      "head": "6cfea236674d795ec05abb958a7d61137d33d33c",
+      "bytes": 1561267239,
+      "ignoredFiles": [],
+      "reason": "Abgeschlossene Quellarbeit ist in main enthalten. Lokaler Zusatzbestand besteht nur aus geprüften Testlogs, generierten Typdateien oder einer gebundenen lokalen Anleitung."
+    }
+  ],
+  "branches": [
+    {
+      "name": "codex/ai-maintainability",
+      "head": "16d8f32a8cb47de7cd7136d7bd132f7a56843069"
+    },
+    {
+      "name": "codex/ai-review-integration",
+      "head": "cf22cf2c1b89eb2a6f87233f56addf88e52a3680"
+    },
+    {
+      "name": "codex/ai-sample-20-fixes",
+      "head": "4adeaaa4a1981a5fd3bd99f7792e65b18edf9084"
+    },
+    {
+      "name": "codex/ai-shard-triage-20261129",
+      "head": "ad35b9b40f3ef1d123785663c5b356d1f419b08b"
+    },
+    {
+      "name": "codex/ai-source-audit",
+      "head": "7050f411b6ad534ece97f2d271d3a0d6799c2bc8"
+    },
+    {
+      "name": "codex/aktentresor-discard-20261202",
+      "head": "49862f74c63e994e961f29ec70c8b9a4ae2cc632"
+    },
+    {
+      "name": "codex/amt-hq-und-counterwerk",
+      "head": "a2084297842cda9f2cb647ee4065625bb20aafc3"
+    },
+    {
+      "name": "codex/arc-lamp-run-events-20261129",
+      "head": "17da2833698fae11996d5728f908b5e7008d9d96"
+    },
+    {
+      "name": "codex/argus-iris-cards-20261129",
+      "head": "b45270adf91a22c8134494021e669a3a5276f10d"
+    },
+    {
+      "name": "codex/basic-breaker-prototypes-20261129",
+      "head": "ec23f38f9d6592a8586fc59eb4c62881795d1023"
+    },
+    {
+      "name": "codex/basic-native-batch-sdk-20261129",
+      "head": "bed1f154d773d1da19bc8e25f45108625f8b8334"
+    },
+    {
+      "name": "codex/black-credit-coins-20261201",
+      "head": "c61ee734b90773255106151cb77938ee44d4ee93"
+    },
+    {
+      "name": "codex/c01-c16-rez-reserves-20261129",
+      "head": "51a586c558914d906708888f85b58d94e2fb3706"
+    },
+    {
+      "name": "codex/c22-current-protection-owner-fix-20261129",
+      "head": "1e5e469cbf0aa4e29aeafe5952c92b5be607400f"
+    },
+    {
+      "name": "codex/c22-floodgate-coverage-diagnosis-20261129",
+      "head": "98837807479ec17598a05f57543ae7126f27ac09"
+    },
+    {
+      "name": "codex/c22-maintenance-core-20261128",
+      "head": "6c148d716811a15061086e8d1199f779eb69a354"
+    },
+    {
+      "name": "codex/c22-normal-retest-20261129-a",
+      "head": "3573e6b588d075723550c7fd81e7ec72eb7bb5dc"
+    },
+    {
+      "name": "codex/c22-p10-peer-20261129",
+      "head": "4832f716a0643a797628f38eebb009a67869d6c1"
+    },
+    {
+      "name": "codex/c22-p10-peer-r3-20261129",
+      "head": "5b751d47e732f1514978fd5a2717a540ec7225a4"
+    },
+    {
+      "name": "codex/c22-p10-r3-four-game-preparation-20261129",
+      "head": "edd3945ab61d2cab109ea52c8377b6c02392cebf"
+    },
+    {
+      "name": "codex/c22-p10-r3-four-game-preparation-r2-20261129",
+      "head": "98837807479ec17598a05f57543ae7126f27ac09"
+    },
+    {
+      "name": "codex/c22-paid-profile-reserve-fix-20261129",
+      "head": "5b751d47e732f1514978fd5a2717a540ec7225a4"
+    },
+    {
+      "name": "codex/card-action-locales-20261201",
+      "head": "9a1ad98375e48884a856012605870d0680d5191f"
+    },
+    {
+      "name": "codex/card-badge-layout-20261129",
+      "head": "15427016c90f1ac413accd8750109f42d14ee45e"
+    },
+    {
+      "name": "codex/cashout-payoff-owner-20261129",
+      "head": "1f9ec29668b77d727678cdab51ca386f68278870"
+    },
+    {
+      "name": "codex/chronicle-targets-20261129",
+      "head": "f07f640bc1f03a678ca1c71f61a442bce2a427d5"
+    },
+    {
+      "name": "codex/chronicle-width-profile-20261129",
+      "head": "445cd0789ce892a660b3d4e55b689f3b06e7a815"
+    },
+    {
+      "name": "codex/corp-common-pair-20261129",
+      "head": "898eb758be34e28291cc58426db273239b49ed4b"
+    },
+    {
+      "name": "codex/corp-function-prototypes-20261129",
+      "head": "508e181197ed480df4c26af67ee974f02d2a2582"
+    },
+    {
+      "name": "codex/deep-bore-master-key-faultline-20261129",
+      "head": "59c3f4e08a266a6840f60a84c6f497a523090113"
+    },
+    {
+      "name": "codex/economy-capacity-prototypes-20261129",
+      "head": "b9c7b50e9b15f7b4d823b130ee45fe87b051eff5"
+    },
+    {
+      "name": "codex/engine-source-audit",
+      "head": "a2e6c11c9e12ac5d49d51e418cb41179c19c2a84"
+    },
+    {
+      "name": "codex/floodgate-receiver-function-20261129",
+      "head": "35616c5737800cdebbf414c8d82deb02d3d2f6dc"
+    },
+    {
+      "name": "codex/floodgate-strength-receiver-20261129",
+      "head": "9117e748080bea9af57a4618a324dd4f9ec6ef99"
+    },
+    {
+      "name": "codex/fort-strength-priority-relay-20261129",
+      "head": "51009bd3e28246730318cea889a6498175264372"
+    },
+    {
+      "name": "codex/german-original-agendas-20261129",
+      "head": "f95375d62f18a3a213536b66eea38654fe614fa9"
+    },
+    {
+      "name": "codex/hot-plug-bay-20261129",
+      "head": "e17fc855bab34b63036fc3e5e4a2bc3457722b3d"
+    },
+    {
+      "name": "codex/lastregler-wartung-text-20261201",
+      "head": "d8b50c96f291ab985249f8237aa9d891a03b03e2"
+    },
+    {
+      "name": "codex/liquidity-release-20261201",
+      "head": "410dd745e8f740bb8ec9a61c21df9f4549a9873f"
+    },
+    {
+      "name": "codex/maintenance-corp-v1-v2-comparison-20261129",
+      "head": "0fd9b6de304ff755d788def349c41729618871b3"
+    },
+    {
+      "name": "codex/maintenance-corp-v1-v2-run-20261129",
+      "head": "0fd9b6de304ff755d788def349c41729618871b3"
+    },
+    {
+      "name": "codex/maintenance-entry-position-reader-20261129",
+      "head": "a658eb228dd571ffe4e4f7814f25d7c291e18d3f"
+    },
+    {
+      "name": "codex/maintenance-full-set-last-two-20261129",
+      "head": "0fd9b6de304ff755d788def349c41729618871b3"
+    },
+    {
+      "name": "codex/maintenance-full-set-nachlauf-20261129",
+      "head": "2a2c0aa27813c0ffa1bcb15d407879c568371842"
+    },
+    {
+      "name": "codex/maintenance-window-image-preference-20261129",
+      "head": "6bca66e5b0d9ae825b39f0b9e29cddf180c477d8"
+    },
+    {
+      "name": "codex/maintenance-window-integration-20261129",
+      "head": "4bcca93fadc39a32b33e33f22ac195dd4429f063"
+    },
+    {
+      "name": "codex/maintenance-window-main-integration-20261129",
+      "head": "89b246a19945d89cd5c8d0419cbb856464e95776"
+    },
+    {
+      "name": "codex/meta-five-20261121-a",
+      "head": "e2dcd5849a24c11b544e0f2140ff20bac8ea7a1d"
+    },
+    {
+      "name": "codex/meta-human-20261115-a",
+      "head": "1b82b818df1a9b6eff6ef9b27136c447e9b5bbaf"
+    },
+    {
+      "name": "codex/meta-ice-shadoe-20261114",
+      "head": "59d3f3c6aa5cff03439e1a62182c0e177b930583"
+    },
+    {
+      "name": "codex/meta-ten-20261018",
+      "head": "32aabf3584032b6998f47e82bae24db7f93ad7e8"
+    },
+    {
+      "name": "codex/meta-ten-20261105",
+      "head": "9df73f18a654ed1eab1418b24bd662b3dc31e5fe"
+    },
+    {
+      "name": "codex/meta-ten-20261111-a",
+      "head": "eca75b71c91e38ca96931a257577de172ece57af"
+    },
+    {
+      "name": "codex/meta-ten-20261111-b",
+      "head": "c4011c1c7063f1ec3d26ef39f8e073f618308f3d"
+    },
+    {
+      "name": "codex/meta-ten-20261111-c",
+      "head": "20e4243c43b4397d59549ea0801d9b595ea49a96"
+    },
+    {
+      "name": "codex/meta-ten-20261116-a",
+      "head": "0505e46af4ac168c828c52128496910f52a3d06d"
+    },
+    {
+      "name": "codex/meta-ten-20261124-a",
+      "head": "0fcf1bcfc0f2488ca58c4bfda30ef45d7d838366"
+    },
+    {
+      "name": "codex/meta-ten-20261124-c",
+      "head": "16d8f32a8cb47de7cd7136d7bd132f7a56843069"
+    },
+    {
+      "name": "codex/meta-top-decks-20261116",
+      "head": "4adeaaa4a1981a5fd3bd99f7792e65b18edf9084"
+    },
+    {
+      "name": "codex/meta-twenty-20261124-a",
+      "head": "512f54e02ce4dd55cb91c272390673ee8c136d28"
+    },
+    {
+      "name": "codex/module-swap-20261129",
+      "head": "908979f8556898e269f108c623f7dea46c35cbf0"
+    },
+    {
+      "name": "codex/mw-chronicle-captions-20261201",
+      "head": "ae0eec8c3909195ada0243271fa2fe18a68bf90d"
+    },
+    {
+      "name": "codex/mw-final-agenda-and-repair-20261129",
+      "head": "720c8813048334133a6f2d45bcb1aea78d729101"
+    },
+    {
+      "name": "codex/mw-inline-self-trash-symbols-20261129",
+      "head": "5ffcac32418962060bc0e337aac989a08ba7a585"
+    },
+    {
+      "name": "codex/mw-integration-usage-sample-20261129",
+      "head": "6a88e14309a485ea448c200a2fd414471682991c"
+    },
+    {
+      "name": "codex/mw-nightjar-20261129",
+      "head": "9633fbd7b93e476d885270fa23b72095bc58db4d"
+    },
+    {
+      "name": "codex/nachtschicht-ab-20261126",
+      "head": "d231c412d396cf52b40ad4eab027b0836c47c9c2"
+    },
+    {
+      "name": "codex/netgrid-selfplay-lean",
+      "head": "09fb7f6d98a66c994a5ff2293784e5f2aed95a88"
+    },
+    {
+      "name": "codex/neutral-operations-prototypes-20261129",
+      "head": "ade896b4dca9310877537a729c79e7d1334cd5f2"
+    },
+    {
+      "name": "codex/node-platinenmodul-20261202",
+      "head": "9aec7d67daa2d31c5f013220b9251e57b9337301"
+    },
+    {
+      "name": "codex/paystop-tag-prototypes-20261129",
+      "head": "90817ee036b8c1680065721914b68f07585d120d"
+    },
+    {
+      "name": "codex/pressure-valve-pilot-20261128",
+      "head": "9bc881031b1fdfc8a05762c08c9dad48750ae407"
+    },
+    {
+      "name": "codex/r21-front-money-20261129",
+      "head": "502ff1117671ca8e87471f6beb68e66122b344c3"
+    },
+    {
+      "name": "codex/reactive-trace-evidence-r2-20261129",
+      "head": "5181cc7944a6c793a9354cec4bc592e3cc90b959"
+    },
+    {
+      "name": "codex/reactive-trace-peer-20261129",
+      "head": "c870bcc395d5f6e2ae9527aabcabd9ef8f11539c"
+    },
+    {
+      "name": "codex/reactive-trace-peer-r2-20261129",
+      "head": "5181cc7944a6c793a9354cec4bc592e3cc90b959"
+    },
+    {
+      "name": "codex/reactive-trace-prototype-20261129",
+      "head": "c870bcc395d5f6e2ae9527aabcabd9ef8f11539c"
+    },
+    {
+      "name": "codex/rebuild-agenda-prototype-20261129",
+      "head": "9a1ab44316114000173261962c445e196d5c8b9d"
+    },
+    {
+      "name": "codex/repair-reactive-group-20261129",
+      "head": "63b35fedd1bd78d47f516380319338a376d7e3a9"
+    },
+    {
+      "name": "codex/restoration-blueprint-prototype-20261129",
+      "head": "3f81d2eb84720e022055007130b34e6d3a1c7f53"
+    },
+    {
+      "name": "codex/run-chronicle-strength",
+      "head": "99e08cc72504c9628883705724462aa89101e0dc"
+    },
+    {
+      "name": "codex/runner-collapsed-zone-row-20261129",
+      "head": "6ec21d23f85a9c02fe822dec37c0dad1ba4532e6"
+    },
+    {
+      "name": "codex/runner-draw-owner-fix-20261129",
+      "head": "a1224a730e2c11b6fe1d7036fc1c5d589fff588a"
+    },
+    {
+      "name": "codex/runner-draw-owner-fix-v2-20261129",
+      "head": "c5feb774d9a0985e61eb2493e247f3260bd859d8"
+    },
+    {
+      "name": "codex/runner-draw-owner-peer-20261129",
+      "head": "a1224a730e2c11b6fe1d7036fc1c5d589fff588a"
+    },
+    {
+      "name": "codex/runner-draw-owner-peer-v2-20261129",
+      "head": "c5feb774d9a0985e61eb2493e247f3260bd859d8"
+    },
+    {
+      "name": "codex/runner-economy-draw-prototypes-20261129",
+      "head": "f6944b0ce59dbb7a9082bb2ac217d4b05408943a"
+    },
+    {
+      "name": "codex/set-design-studio",
+      "head": "602ec16cc6904ba5c87f0a977179a8e85fee774a"
+    },
+    {
+      "name": "codex/set-introduction-guide-20261129",
+      "head": "250bbdd848960a4193a7d1745773fae858e24955"
+    },
+    {
+      "name": "codex/set-prototype-integration-20261129",
+      "head": "614ea5076d5349ced685bf7f781e18d6748bb562"
+    },
+    {
+      "name": "codex/silver-upgrade-frames-20261129",
+      "head": "64dfcab549ee0017d067f210aa7fb8602a901fb9"
+    },
+    {
+      "name": "codex/siren-bbs-fort-20261123",
+      "head": "6c6af879e6933df656a70c7fc05af47b9270e18d"
+    },
+    {
+      "name": "codex/sperrbezirk-deck-20261129",
+      "head": "4cffefdded533e71b764fec78a8d92828605be02"
+    },
+    {
+      "name": "codex/studio-bound-input-reader-20261129",
+      "head": "3759e4ae28f3f62e8b821de3fde30d4b4b4ca1fe"
+    },
+    {
+      "name": "codex/studio-bound-input-reader-r2-20261129",
+      "head": "ff7984dcbf1b50716f1f90d439fe30d07ca02012"
+    },
+    {
+      "name": "codex/studio-contract-balance-deadline-20261129",
+      "head": "58b516e3c16c74fb791022763b408d031e369201"
+    },
+    {
+      "name": "codex/studio-contract-rules-deadline-20261129",
+      "head": "79e02040e95de7eecc35d0d56e4196059f13df7d"
+    },
+    {
+      "name": "codex/studio-fach-report-completeness-20261129",
+      "head": "9f1e2bc5071c7e0c4762ff7ffb7e5b3a5d8fef05"
+    },
+    {
+      "name": "codex/studio-fach-report-peer-20261129",
+      "head": "9f1e2bc5071c7e0c4762ff7ffb7e5b3a5d8fef05"
+    },
+    {
+      "name": "codex/studio-global-macro-context-20261128",
+      "head": "99fa249bbcefc9836deb9749e079663d0b0a4897"
+    },
+    {
+      "name": "codex/studio-global-review-deadline-20261129",
+      "head": "4a9d637bae66ec5739da37c61e71cc055bbb60c8"
+    },
+    {
+      "name": "codex/studio-input-sync-diagnosis-20261129",
+      "head": "5642ed157fd03bb2a62985be38759f2864dc9e7b"
+    },
+    {
+      "name": "codex/studio-live-reconnect-20261128",
+      "head": "ac9845335923c8828fc29bb058d7546a5ba020c7"
+    },
+    {
+      "name": "codex/studio-native-evidence-20261129",
+      "head": "9c19b16487a81a72b21d45ac6a7293a31ef978bd"
+    },
+    {
+      "name": "codex/studio-normal-implementation-20261129",
+      "head": "5c46a4bb648152298e4823f55f7c97b8d1a55765"
+    },
+    {
+      "name": "codex/studio-plan-return-context-20261129",
+      "head": "f7406cac04466addb97a328fab9a10bfb6004a67"
+    },
+    {
+      "name": "codex/studio-producer-briefing-20261128",
+      "head": "46be3d500447c3ba508c61f377ec9d0bc59f9277"
+    },
+    {
+      "name": "codex/studio-reference-metadata-20261128",
+      "head": "56ba1e8fb0a3f89e8db671c6f1e14dd39a9b17d8"
+    },
+    {
+      "name": "codex/studio-returned-plan-lead-20261129",
+      "head": "4673d4161e5d67a374392a6e21c2fd7a9b8b1954"
+    },
+    {
+      "name": "codex/studio-review-evidence-transport-20261128",
+      "head": "2c68391d8eb3db25f34191067847f1468484eff4"
+    },
+    {
+      "name": "codex/studio-review-input-dedup-20261129",
+      "head": "f5e8fa44ce7ec28014b202963d4bdd35ddc18d85"
+    },
+    {
+      "name": "codex/studio-review-table-transport-20261129",
+      "head": "2df3bc16bfb607b2adc784ea3b352066404d8ea7"
+    },
+    {
+      "name": "codex/studio-role-source-proof-20261129",
+      "head": "7d297e87bc55fbb4443aaeb3b07bf1bcb9702f82"
+    },
+    {
+      "name": "codex/studio-set-document-sources-20261128",
+      "head": "3da0d34c265aff220b8c63836750e042504ad4bf"
+    },
+    {
+      "name": "codex/studio-shared-set-rules-20261128",
+      "head": "6b11cf9ca822c16954d7bf76024866e557397fec"
+    },
+    {
+      "name": "codex/studio-stream-fairness-20261129",
+      "head": "e17f3fcd721c5db0bd866c70b865c4964c278c73"
+    },
+    {
+      "name": "codex/studio-stream-fairness-peer-20261129",
+      "head": "a63c3976c29a7b318004f1417372196383f8f594"
+    },
+    {
+      "name": "codex/studio-stream-fairness-peer-r2-20261129",
+      "head": "737046fed8d95ca801ddf005cf1c0d01b6128606"
+    },
+    {
+      "name": "codex/studio-stream-fairness-r2-20261129",
+      "head": "737046fed8d95ca801ddf005cf1c0d01b6128606"
+    },
+    {
+      "name": "codex/studio-submission-boundaries-20261128",
+      "head": "a9277b4750ec4dfd46a866cfd03a80ba12acd30f"
+    },
+    {
+      "name": "codex/studio-type-card-previews-20261129",
+      "head": "f4e13731dee7d2734e493b52c0de37d56c29ddce"
+    },
+    {
+      "name": "codex/switchyard-card-20261129",
+      "head": "a4cb2d6c28e49e6501e3c399bd618c39eb73b4b5"
+    },
+    {
+      "name": "codex/test-failure-remediation",
+      "head": "ce9a4445b899d80934b8e7165d02ca8d5493cfd2"
+    },
+    {
+      "name": "codex/tool-index-afterimage-divestment-20261129",
+      "head": "eee3b94a5b2666681378c0baff489fc971089ce7"
+    },
+    {
+      "name": "codex/wartungsfenster-deck-recovery-20261202",
+      "head": "6cfea236674d795ec05abb958a7d61137d33d33c"
+    },
+    {
+      "name": "codex/wartungsfenster-rez-current-20261202",
+      "head": "8611444f23e397e026cb41aac6e8b93fc07a67f5"
+    },
+    {
+      "name": "codex/work-order-action-targets-20261201",
+      "head": "0fb0828d7ddefb8e81f31dc4678ea1bb243d1b29"
+    }
+  ],
+  "notApproved": {
+    "reports": "40er-Paarungs- und Metaserienberichte bleiben erhalten. Nur die einzeln aufgeführten, inhaltlich geprüften und freigegebenen Entwicklungs-/Korrekturberichte werden gelöscht. Andere Berichte sind nicht Bestandteil dieser Welle.",
+    "localData": "Registry, Backups, Runtime-/SQLite-Daten, private Kartenquellen, Werkzeuge, unbekannte Sicherungen und noch verwendete Nachweise bleiben geschützt."
+  },
+  "reportRoots": [
+    {
+      "id": "report-root-1",
+      "repositoryRoot": "C:/Projekte/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "20f7cd176fdd32a9a645ad128c2af856b2e6da5a"
+    },
+    {
+      "id": "report-root-2",
+      "repositoryRoot": "C:/Projekte/NETGRID-engine-audit",
+      "directory": "docs/Berichte",
+      "head": "a2e6c11c9e12ac5d49d51e418cb41179c19c2a84"
+    },
+    {
+      "id": "report-root-3",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/basic-breaker-prototypes-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "ec23f38f9d6592a8586fc59eb4c62881795d1023"
+    },
+    {
+      "id": "report-root-4",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/c22-current-protection-owner-fix-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "1e5e469cbf0aa4e29aeafe5952c92b5be607400f"
+    },
+    {
+      "id": "report-root-5",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/c22-p10-r3-four-game-preparation-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "edd3945ab61d2cab109ea52c8377b6c02392cebf"
+    },
+    {
+      "id": "report-root-6",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/c22-p10-r3-four-game-preparation-r2-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "98837807479ec17598a05f57543ae7126f27ac09"
+    },
+    {
+      "id": "report-root-7",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/c22-paid-profile-reserve-fix-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "5b751d47e732f1514978fd5a2717a540ec7225a4"
+    },
+    {
+      "id": "report-root-8",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/corp-function-prototypes-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "508e181197ed480df4c26af67ee974f02d2a2582"
+    },
+    {
+      "id": "report-root-9",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/fort-strength-priority-relay-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "51009bd3e28246730318cea889a6498175264372"
+    },
+    {
+      "id": "report-root-10",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/neutral-operations-prototypes-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "ade896b4dca9310877537a729c79e7d1334cd5f2"
+    },
+    {
+      "id": "report-root-11",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/reactive-trace-evidence-r2-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "5181cc7944a6c793a9354cec4bc592e3cc90b959"
+    },
+    {
+      "id": "report-root-12",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/reactive-trace-peer-r2-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "5181cc7944a6c793a9354cec4bc592e3cc90b959"
+    },
+    {
+      "id": "report-root-13",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/runner-draw-owner-fix-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "a1224a730e2c11b6fe1d7036fc1c5d589fff588a"
+    },
+    {
+      "id": "report-root-14",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/runner-draw-owner-fix-v2-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "c5feb774d9a0985e61eb2493e247f3260bd859d8"
+    },
+    {
+      "id": "report-root-15",
+      "repositoryRoot": "C:/Users/Lui/.codex/worktrees/runner-economy-draw-prototypes-20261129/NETGRID",
+      "directory": "docs/Berichte",
+      "head": "f6944b0ce59dbb7a9082bb2ac217d4b05408943a"
+    },
+    {
+      "id": "report-root-16",
+      "repositoryRoot": "C:/Projekte/NETGRID",
+      "directory": "docs/reviews",
+      "head": "20f7cd176fdd32a9a645ad128c2af856b2e6da5a"
+    }
+  ],
+  "reports": [
+    {
+      "rootId": "report-root-1",
+      "path": "2026-11-28_NETGRID-KI-Korrekturen-match_757024a15fb8ef47.html",
+      "fingerprint": "0397b0f1b41f308ebb04e030271a44dd34e911d541840e344362428a064bc962",
+      "bytes": 8288,
+      "referencePatterns": [
+        "docs/Berichte/2026-11-28_NETGRID-KI-Korrekturen-match_757024a15fb8ef47.html",
+        "2026-11-28_NETGRID-KI-Korrekturen-match_757024a15fb8ef47.html"
+      ],
+      "requiresFiles": [],
+      "reason": "Abgeschlossener Einzelpartie-Korrekturbericht; gültige Fixes und Regressionstests liegen im aktuellen Code und Git. Berichtstyp durch Lui am 02.12.2026 zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-1",
+      "path": "2026-11-29_NETGRID-Sperrbezirk-KI-Korrekturen.md",
+      "fingerprint": "bc0e5e1220bc710d5bbbc38f62f2ccdf2488deca35c52b2f910312ba82ad991a",
+      "bytes": 6359,
+      "referencePatterns": [
+        "docs/Berichte/2026-11-29_NETGRID-Sperrbezirk-KI-Korrekturen.md",
+        "2026-11-29_NETGRID-Sperrbezirk-KI-Korrekturen.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Abgeschlossener Einzelpartie-Korrekturbericht; gültige Fixes und Regressionstests liegen im aktuellen Code und Git. Berichtstyp durch Lui am 02.12.2026 zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-2",
+      "path": "Engine-Dateipruefung-2026-11-24.md",
+      "fingerprint": "4e38fbd7694a06fd854fec752169cf3adad4d1d7a8408e0772315b5aa5ea777e",
+      "bytes": 218666,
+      "referencePatterns": [
+        "docs/Berichte/Engine-Dateipruefung-2026-11-24.md",
+        "C:/Projekte/NETGRID-engine-audit/docs/Berichte/Engine-Dateipruefung-2026-11-24.md",
+        "C:\\Projekte\\NETGRID-engine-audit\\docs\\Berichte\\Engine-Dateipruefung-2026-11-24.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Abgeschlossene Engine-Dateiprüfung; Ergebnisse sind in Code, Tests und aktueller Architektur übernommen. Von Lui am 02.12.2026 ausdrücklich zur Löschliste bestätigt."
+    },
+    {
+      "rootId": "report-root-3",
+      "path": "2026-11-29-basic-breaker-prototypes-peer-handoff.md",
+      "fingerprint": "dd771ea3072aa2fb473f369ed373f7a3b22eba833f49658ef3ac3585261fbe70",
+      "bytes": 1084,
+      "referencePatterns": [
+        "docs/Berichte/2026-11-29-basic-breaker-prototypes-peer-handoff.md",
+        "C:/Users/Lui/.codex/worktrees/basic-breaker-prototypes-20261129/NETGRID/docs/Berichte/2026-11-29-basic-breaker-prototypes-peer-handoff.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\basic-breaker-prototypes-20261129\\NETGRID\\docs\\Berichte\\2026-11-29-basic-breaker-prototypes-peer-handoff.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-4",
+      "path": "C22-Current-Protection-Owner-Fix-2026-11-29/Review-Handoff.md",
+      "fingerprint": "9c35782eb427c42b36d3fd95f7764a137d35644e442c59be076bf49785a7aafe",
+      "bytes": 6341,
+      "referencePatterns": [
+        "docs/Berichte/C22-Current-Protection-Owner-Fix-2026-11-29/Review-Handoff.md",
+        "C:/Users/Lui/.codex/worktrees/c22-current-protection-owner-fix-20261129/NETGRID/docs/Berichte/C22-Current-Protection-Owner-Fix-2026-11-29/Review-Handoff.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\c22-current-protection-owner-fix-20261129\\NETGRID\\docs\\Berichte\\C22-Current-Protection-Owner-Fix-2026-11-29\\Review-Handoff.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-5",
+      "path": "Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-2026-11-29/Review-Handoff.md",
+      "fingerprint": "d602cb60f74df6ce08c6a1c4238f0734a47ddd8310e45f163b69bb87a1be947f",
+      "bytes": 3031,
+      "referencePatterns": [
+        "docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-2026-11-29/Review-Handoff.md",
+        "C:/Users/Lui/.codex/worktrees/c22-p10-r3-four-game-preparation-20261129/NETGRID/docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-2026-11-29/Review-Handoff.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\c22-p10-r3-four-game-preparation-20261129\\NETGRID\\docs\\Berichte\\Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-2026-11-29\\Review-Handoff.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-6",
+      "path": "Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-R2-2026-11-29/Review-Handoff.md",
+      "fingerprint": "02f15eb44c8af86f53c151578992321023512427c47ea8a9ba0988c8485735d4",
+      "bytes": 2445,
+      "referencePatterns": [
+        "docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-R2-2026-11-29/Review-Handoff.md",
+        "C:/Users/Lui/.codex/worktrees/c22-p10-r3-four-game-preparation-r2-20261129/NETGRID/docs/Berichte/Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-R2-2026-11-29/Review-Handoff.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\c22-p10-r3-four-game-preparation-r2-20261129\\NETGRID\\docs\\Berichte\\Setdesign-Floodgate-Maintenance-Countertrial-P10-R3-Reservefix-R2-2026-11-29\\Review-Handoff.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-7",
+      "path": "C22-P10-Paid-Profile-Central-Reserve-Fix-2026-11-29/Pruefbericht.md",
+      "fingerprint": "4e7f3d281bd9d53847616062b3eed7d705e0cd1ac54fdaf3cfdf40dd77d23179",
+      "bytes": 6834,
+      "referencePatterns": [
+        "docs/Berichte/C22-P10-Paid-Profile-Central-Reserve-Fix-2026-11-29/Pruefbericht.md",
+        "C:/Users/Lui/.codex/worktrees/c22-paid-profile-reserve-fix-20261129/NETGRID/docs/Berichte/C22-P10-Paid-Profile-Central-Reserve-Fix-2026-11-29/Pruefbericht.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\c22-paid-profile-reserve-fix-20261129\\NETGRID\\docs\\Berichte\\C22-P10-Paid-Profile-Central-Reserve-Fix-2026-11-29\\Pruefbericht.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-8",
+      "path": "Setdesign-Corp-Functions-635-637-Prototypes-2026-11-29/corp-635-637-implementation-review.md",
+      "fingerprint": "e2adf7ab9c2d286f54664c68a159f34a6a0d4e44d0fcff44a3f93995269b3606",
+      "bytes": 7056,
+      "referencePatterns": [
+        "docs/Berichte/Setdesign-Corp-Functions-635-637-Prototypes-2026-11-29/corp-635-637-implementation-review.md",
+        "C:/Users/Lui/.codex/worktrees/corp-function-prototypes-20261129/NETGRID/docs/Berichte/Setdesign-Corp-Functions-635-637-Prototypes-2026-11-29/corp-635-637-implementation-review.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\corp-function-prototypes-20261129\\NETGRID\\docs\\Berichte\\Setdesign-Corp-Functions-635-637-Prototypes-2026-11-29\\corp-635-637-implementation-review.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-9",
+      "path": "Setdesign-Normalset-Fortkarten-2026-11-29/implementation-handoff.md",
+      "fingerprint": "0c8d25de2bcb93090e21f761bcb6fbb5ca0001307629871d3a89d44a5150d936",
+      "bytes": 4822,
+      "referencePatterns": [
+        "docs/Berichte/Setdesign-Normalset-Fortkarten-2026-11-29/implementation-handoff.md",
+        "C:/Users/Lui/.codex/worktrees/fort-strength-priority-relay-20261129/NETGRID/docs/Berichte/Setdesign-Normalset-Fortkarten-2026-11-29/implementation-handoff.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\fort-strength-priority-relay-20261129\\NETGRID\\docs\\Berichte\\Setdesign-Normalset-Fortkarten-2026-11-29\\implementation-handoff.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-10",
+      "path": "2026-11-29-neutral-operations-prototype-peer-handoff.md",
+      "fingerprint": "a6d0e8fa2b7f2b63851ed4993dcd8c6adf5b3fe363ae5c317688fbb50507edc8",
+      "bytes": 8462,
+      "referencePatterns": [
+        "docs/Berichte/2026-11-29-neutral-operations-prototype-peer-handoff.md",
+        "C:/Users/Lui/.codex/worktrees/neutral-operations-prototypes-20261129/NETGRID/docs/Berichte/2026-11-29-neutral-operations-prototype-peer-handoff.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\neutral-operations-prototypes-20261129\\NETGRID\\docs\\Berichte\\2026-11-29-neutral-operations-prototype-peer-handoff.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-11",
+      "path": "R16-Reactive-Trace-Evidence-R2-2026-11-29/Pruefbericht.md",
+      "fingerprint": "785c2fe725052ec1e922e8789f22e88b61d1e548e87d8ecc815bb7973c012117",
+      "bytes": 5410,
+      "referencePatterns": [
+        "docs/Berichte/R16-Reactive-Trace-Evidence-R2-2026-11-29/Pruefbericht.md",
+        "C:/Users/Lui/.codex/worktrees/reactive-trace-evidence-r2-20261129/NETGRID/docs/Berichte/R16-Reactive-Trace-Evidence-R2-2026-11-29/Pruefbericht.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\reactive-trace-evidence-r2-20261129\\NETGRID\\docs\\Berichte\\R16-Reactive-Trace-Evidence-R2-2026-11-29\\Pruefbericht.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-12",
+      "path": "R16-Reactive-Trace-Evidence-R2-2026-11-29/Pruefbericht.md",
+      "fingerprint": "785c2fe725052ec1e922e8789f22e88b61d1e548e87d8ecc815bb7973c012117",
+      "bytes": 5410,
+      "referencePatterns": [
+        "docs/Berichte/R16-Reactive-Trace-Evidence-R2-2026-11-29/Pruefbericht.md",
+        "C:/Users/Lui/.codex/worktrees/reactive-trace-peer-r2-20261129/NETGRID/docs/Berichte/R16-Reactive-Trace-Evidence-R2-2026-11-29/Pruefbericht.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\reactive-trace-peer-r2-20261129\\NETGRID\\docs\\Berichte\\R16-Reactive-Trace-Evidence-R2-2026-11-29\\Pruefbericht.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-13",
+      "path": "Runner-Draw-Owner-Fix-2026-11-29/diagnosis.md",
+      "fingerprint": "9248c7e9892a687f66fb48fabae811df33909101f4b87e63e58f6474f0f3d26b",
+      "bytes": 7766,
+      "referencePatterns": [
+        "docs/Berichte/Runner-Draw-Owner-Fix-2026-11-29/diagnosis.md",
+        "C:/Users/Lui/.codex/worktrees/runner-draw-owner-fix-20261129/NETGRID/docs/Berichte/Runner-Draw-Owner-Fix-2026-11-29/diagnosis.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\runner-draw-owner-fix-20261129\\NETGRID\\docs\\Berichte\\Runner-Draw-Owner-Fix-2026-11-29\\diagnosis.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-14",
+      "path": "Runner-Draw-Owner-Fix-V2-2026-11-29/diagnosis-v2.md",
+      "fingerprint": "079d58b2f7091da335c8e86023e7ead0f95ce9b768b23c17a06d9a67543e6e97",
+      "bytes": 5128,
+      "referencePatterns": [
+        "docs/Berichte/Runner-Draw-Owner-Fix-V2-2026-11-29/diagnosis-v2.md",
+        "C:/Users/Lui/.codex/worktrees/runner-draw-owner-fix-v2-20261129/NETGRID/docs/Berichte/Runner-Draw-Owner-Fix-V2-2026-11-29/diagnosis-v2.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\runner-draw-owner-fix-v2-20261129\\NETGRID\\docs\\Berichte\\Runner-Draw-Owner-Fix-V2-2026-11-29\\diagnosis-v2.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-15",
+      "path": "Setdesign-Runner-Economy-Draw-Prototypes-2026-11-29/implementation-review.md",
+      "fingerprint": "3f6bf037ee4587a682e0cbb4c3404c9f07410cc2128bfe5991d057a2fe8b54f3",
+      "bytes": 6060,
+      "referencePatterns": [
+        "docs/Berichte/Setdesign-Runner-Economy-Draw-Prototypes-2026-11-29/implementation-review.md",
+        "C:/Users/Lui/.codex/worktrees/runner-economy-draw-prototypes-20261129/NETGRID/docs/Berichte/Setdesign-Runner-Economy-Draw-Prototypes-2026-11-29/implementation-review.md",
+        "C:\\Users\\Lui\\.codex\\worktrees\\runner-economy-draw-prototypes-20261129\\NETGRID\\docs\\Berichte\\Setdesign-Runner-Economy-Draw-Prototypes-2026-11-29\\implementation-review.md"
+      ],
+      "requiresFiles": [],
+      "reason": "Historischer Implementierungs-/Übergabenachweis eines inzwischen integrierten und durch den aktuellen regulären Kartenstand ersetzten Entwicklungsstands. Kein aktuelles Gate; dieser Berichtstyp ist zur Löschung bestätigt."
+    },
+    {
+      "rootId": "report-root-16",
+      "path": "projekt-fachreview-2026-10-18.md",
+      "fingerprint": "16ea8ef8d9e7200e469a11bde4730efc1e00241bbc57073247c5d00f933ea17c",
+      "bytes": 12108,
+      "referencePatterns": [
+        "docs/reviews/projekt-fachreview-2026-10-18.md",
+        "projekt-fachreview-2026-10-18.md"
+      ],
+      "requiresFiles": [
+        {
+          "path": "docs/activities/inbox/act-2026-12-02-card-menu-escape.md",
+          "sha256": "27faf53c0425af7627628f961bd7f3d872f1dfb7dc5adeaff952225952250be8"
+        }
+      ],
+      "reason": "Umsetzung und historische Messungen sind abgeschlossen. Der noch relevante Escape-Restpunkt ist als kleine aktuelle Activity gesichert."
+    }
+  ],
+  "approval": "Lui hat am 02.12.2026 das Löschen abgeschlossener Entwicklungs-/Umstellungs- und Einzelpartie-Korrekturberichte sowie das Sichern aktueller Restpunkte vor dem Löschen eines Reviews bestätigt."
+}
