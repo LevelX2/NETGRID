@@ -314,6 +314,8 @@ export type Command = {
   payload: Record<string, unknown>;
 };
 // create_run: {name, limits:{concurrency:1..6,maxTasks:1..100,maxMinutes:1..2880,tokenBudget:null|positive integer}}
+// start_basic_design for additions: {setId, selection:{kind:'seeds', seeds:[{title,side,cardType,seed}]}, title?, directives?}.
+// Creates new proposal cards in the existing set; existing cards and approvals keep their bindings.
 // start:{}; pause/cancel:{reason?:string}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
 // review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId,leadReason?:string}; comment:{cardId:null|string,text}
 // retry also permits a submitted fully-blocked acceptance only while every original target remains identically blocked.

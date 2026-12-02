@@ -790,6 +790,7 @@ test("Drei gepufferte SDK-Quellenstreams lassen den echten 15-Sekunden-Lease rec
       hash: hash("brief"),
       sourcePath: "brief.md",
     },
+    ruleContracts: [],
     manifest: [],
     titles: [],
     cards: [],

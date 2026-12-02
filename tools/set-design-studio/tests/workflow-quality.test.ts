@@ -89,6 +89,7 @@ function bundle(): SourceBundle {
       hash: hash("brief"),
       sourcePath: "docs/brief.md",
     },
+    ruleContracts: [],
     manifest: [{ path: "docs/brief.md", hash: hash("brief") }],
     titles: [{ title: "Bestehender Titel", sourcePath: "cards/fixture" }],
     cards: [],

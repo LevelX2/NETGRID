@@ -64,6 +64,13 @@ function fixture(t: TestContext, withReferences = false, production = false) {
     },
     titles: [],
     cards: [],
+    ruleContracts: [
+      {
+        sourcePath: "docs/architecture/card-rules/fixture-mechanic.md",
+        body: "AKTUELLE MECHANIK: Überlastung schaltet ab; Belastung senkt Stärke.",
+        hash: hash("fixture-mechanic"),
+      },
+    ],
     manifest: [],
   };
   if (withReferences) {
@@ -1731,6 +1738,114 @@ test("Ein bestehender pausierter65/60-Auftrag bleibt samt21 Aufgaben erhalten un
   assert.throws(() => command(store, "start_project"), {
     code: "BASIC_DESIGN_OWNS_WORKSPACE",
   });
+});
+
+test("Zusätzliche Vorschläge bleiben im bestehenden Set und erhalten dessen Karten und Freigaben", (t) => {
+  const { store, open } = fixture(t);
+  const original = existingProject(store, 6, 6);
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "cards", targetIds: ["card:s1"] },
+  });
+  drain(store);
+  approve(store);
+  drain(store);
+  const existingCard = structuredClone(store.snapshot().basicDesignCards[0]!);
+  const canonical = store.basicTargets(original.projectId).targets;
+  const seeds = Array.from({ length: 32 }, (_, index) => ({
+    title: `Ergänzung ${index + 1}`,
+    side: index < 16 ? "corp" : "runner",
+    cardType: index < 16 ? "ice" : "program",
+    seed: "Eine zusätzliche eigenständige Idee; nur Vorschlagsdesign.",
+  }));
+  command(store, "start_basic_design", {
+    setId: original.projectId,
+    title: "32 Ergänzungsvorschläge",
+    selection: { kind: "seeds", seeds },
+  });
+  const order = store.basicDesign()!;
+  assert.equal(order.set.kind, "existing");
+  assert.equal(order.set.id, original.projectId);
+  assert.equal(order.scope.targets.length, 32);
+  assert.equal(new Set(order.scope.targetIds).size, 32);
+  assert.ok(
+    order.scope.targetIds.every(
+      (id) => !canonical.some((card) => card.id === id),
+    ),
+  );
+  assert.deepEqual(
+    store
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === "card:s1"),
+    existingCard,
+  );
+  assert.deepEqual(
+    store.projects.getProject(original.projectId).artifactHeads,
+    original.heads,
+  );
+  const work = claim(store);
+  assert.equal(work.input.basicDesign!.scope.targets.length, 32);
+  assert.equal(work.input.setOverview.length, 38);
+  assert.ok(
+    work.input.sourceContexts.some((source) =>
+      /AKTUELLE MECHANIK/.test(source.body),
+    ),
+  );
+  assert.equal(work.input.basicDesign!.approvedDraft, null);
+  store.close();
+  const reopened = open();
+  assert.equal(reopened.basicTargets(original.projectId).targets.length, 38);
+  assert.deepEqual(
+    reopened
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === "card:s1"),
+    existingCard,
+  );
+  command(reopened, "start_basic_design", {
+    setId: original.projectId,
+    selection: { kind: "cards", targetIds: [order.scope.targetIds[0]!] },
+  });
+  assert.equal(
+    reopened.basicDesign()!.scope.targets[0]!.id,
+    order.scope.targetIds[0],
+  );
+  assert.deepEqual(
+    reopened
+      .snapshot()
+      .basicDesignCards.find((card) => card.targetId === "card:s1"),
+    existingCard,
+  );
+});
+
+test("Zusätzliche Kartenideen scheitern bei leerer Auswahl und unpassender Typseite atomar", (t) => {
+  const { store } = fixture(t);
+  const original = existingProject(store, 6, 6);
+  for (const [seeds, code] of [
+    [[], "BASIC_DESIGN_EMPTY_SELECTION"],
+    [
+      [
+        {
+          title: "Falscher Typ",
+          side: "runner",
+          cardType: "ice",
+          seed: "Ungültig",
+        },
+      ],
+      "BASIC_DESIGN_SCOPE_MISMATCH",
+    ],
+  ] as const) {
+    const revision = store.snapshot().revision;
+    assert.throws(
+      () =>
+        command(store, "start_basic_design", {
+          setId: original.projectId,
+          selection: { kind: "seeds", seeds },
+        }),
+      { code },
+    );
+    assert.equal(store.snapshot().revision, revision);
+    assert.equal(store.basicTargets(original.projectId).targets.length, 6);
+  }
 });
 
 test("Wiederöffnen bestehender Karten verwendet die jüngste Skizze und Ausarbeitung und erhält unberührte kanonische Karten", (t) => {

@@ -84,6 +84,7 @@ function fixture(t: TestContext, configured = true) {
       sourcePath: "docs/brief.md",
     },
     titles: [],
+    ruleContracts: [],
     manifest: [],
   };
   const definitions = [

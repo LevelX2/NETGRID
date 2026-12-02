@@ -65,6 +65,7 @@ function fixture(t: TestContext, slotCount = 3) {
       hash: hash("concurrency-brief"),
       sourcePath: "docs/brief.md",
     },
+    ruleContracts: [],
     manifest: [{ path: "docs/brief.md", hash: hash("concurrency-brief") }],
     titles: [],
     cards: [],
