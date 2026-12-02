@@ -3,10 +3,8 @@ import {
   startCorpRezSubtypeChoice,
 } from "./corp-rez-subtype";
 import { iceRezDerezDiscountForAction } from "../payment/corp-ice-rez-derez-discount";
-import {
-  consumeCorpVirusRezCounters,
-  corpVirusRezSurchargeCredits,
-} from "../counters/corp-virus-rez-cost";
+import { corpVirusRezSurchargeCredits } from "../counters/corp-virus-rez-cost";
+import { recordCorpRezState } from "./corp-rez-state";
 import { derezInstalledCorpIce } from "../../mechanics/corp-ice-derez";
 import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
 import {
@@ -26,7 +24,6 @@ import type {
   CardVariableRezImplementation,
 } from "../../ability-engine/definition-types";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { credits } from "../state/economy-mutation";
 import { spendCardCounter } from "../state/turn-flags-counters";
 import {
   corpIceRezCreditsAvailable,
@@ -585,47 +582,13 @@ function finalizeCorpRezAfterPayment(
     faceup: true,
     ...(variableIceState ? { variableIceState } : {}),
   };
-  if (definition.type === "ice") {
-    consumeCorpVirusRezCounters(state, legalAction);
-    const flags = host.runner.ensureTurnFlags();
-    flags.corpRezzedIceThisTurn =
-      Math.max(0, Math.floor(flags.corpRezzedIceThisTurn ?? 0)) + 1;
-    if (hasSubtype(definition, "black_ice")) {
-      const instance = host.cards.mustInstance(cardId);
-      if (instance.zone.side === "corp" && instance.zone.zone === "serverIce") {
-        flags.lastRezzedBlackIceThisTurn = {
-          cardId,
-          definitionId: definition.id,
-          serverId: instance.zone.serverId,
-        };
-      }
-    }
-  }
-  if (state.run && hasSubtype(definition, "black_ops")) {
-    state.run.rezzedBlackOpsCount =
-      Math.max(0, Math.floor(state.run.rezzedBlackOpsCount ?? 0)) + 1;
-  }
-  const runRezReward = Math.max(
-    0,
-    Math.floor(state.run?.runnerCreditGainOnCorpRez ?? 0),
+  recordCorpRezState(
+    state,
+    cardId,
+    definition,
+    host.runner.ensureTurnFlags,
+    legalAction,
   );
-  if (runRezReward > 0) {
-    const gain = credits(state, "runner", runRezReward, {
-      kind: "run_effect",
-      ...(state.run?.successfulRunSourceDefinitionId
-        ? { sourceDefinitionId: state.run.successfulRunSourceDefinitionId }
-        : {}),
-      reason: "runner_credit_gain_on_corp_rez",
-    });
-    if (legalAction) {
-      legalAction.payload = {
-        ...(legalAction.payload ?? {}),
-        runnerCreditGainOnCorpRez: runRezReward,
-        gainedCredits: gain.creditedAmount,
-        runnerCreditsAfter: gain.creditsAfter,
-      };
-    }
-  }
   if (host.fort.isFortTraceBitPoolSource(cardId)) {
     const capacity = host.fort.fortTraceBitPoolCapacityForCard(cardId);
     host.counters.setCardCounter(cardId, "bit", capacity);
@@ -672,18 +635,6 @@ function normalizeSubtypeLabel(subtype: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "_")
     .replace(/^_+|_+$/g, "");
-}
-
-function hasSubtype(
-  definition: { subtypes?: readonly string[] },
-  subtype: string,
-): boolean {
-  const target = normalizeSubtypeLabel(subtype);
-  return (
-    definition.subtypes?.some(
-      (candidate) => normalizeSubtypeLabel(candidate) === target,
-    ) ?? false
-  );
 }
 
 function variableIceStateForRezAction(

@@ -10,6 +10,8 @@ import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { traceCorpBaseStrength } from "@netgrid/engine";
 import { sanitizeVisibleEffectiveSubroutine } from "./visible-effective-ice-run-quote";
 import { sanitizePrintedModeOutcomeQuote } from "./printed-subroutine-mode-outcome-facts";
+import { printedModeFollowupMatchesView } from "./printed-mode-followup-binding";
+import { printedModeTraceResponsesMatchView } from "./printed-mode-trace-response-binding";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -245,6 +247,8 @@ export function printedSubroutineChoiceFacts(
           option.value !== option.id ||
           option.selectable === false ||
           !quote.outcomeQuote ||
+          !printedModeFollowupMatchesView(input, quote) ||
+          !printedModeTraceResponsesMatchView(input, quote) ||
           (quote.outcomeQuote.trace !== undefined &&
             quote.outcomeQuote.trace.profile !==
               input.playerView.traceRulesProfile) ||

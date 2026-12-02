@@ -1,19 +1,19 @@
-import type { AiDecisionInput, ChoiceOption } from "@netgrid/shared";
-import {
-  assessCorpScoreProtection,
-  compareExactProbabilities,
-  type KnownCorpScoreProtectionAssessment,
-} from "../../runtime/corp-score-protection-assessment";
-import { visibleRunnerRunOnlyCredits } from "../../run-analysis/visible-run-credit-budget";
-import { countAvoidableRunnerTags } from "../../runtime/visible-runner-tag-prevention";
-import { fixedTaggedDamageOperation } from "../../runtime/corp-fixed-tag-damage-operation-facts";
+import type {
+  AiDecisionInput,
+  ChoiceOption,
+  CorpPrintedModeFollowupRoute,
+  VisiblePrintedTraceResponse,
+} from "@netgrid/shared";
+import { compareExactProbabilities } from "../../runtime/corp-score-protection-assessment";
 import { residentPlanPortfolioSnapshot } from "../../plans/resident-plan-portfolio-memory";
 import type { ScoreState } from "../../plans/corp-core-plan-contracts";
 import { assessCorpRezOpportunityCost } from "./corp-server-protection-reserve";
+import { scoreContinuationClaims } from "./corp-defense-score-reserve";
 import {
-  exactCurrentRunFollowupStoppingRez,
-  scoreContinuationClaims,
-} from "./corp-defense-score-reserve";
+  assessModeContinuation,
+  compareModeContinuations,
+  type ModeContinuationAssessment,
+} from "./subroutine-mode-path-assessment";
 
 type ModeQuote = NonNullable<ChoiceOption["subroutineModeQuote"]>;
 type ModeDecision = {
@@ -22,9 +22,8 @@ type ModeDecision = {
   traceBidCredits?: number;
 };
 
-/** Existing Defense owner: compare the two actual Engine options and the
- * following public ICE. Conditional trace opportunities stay distinct from
- * a certified outcome; no hypothetical future Choice is constructed. */
+/** Existing Defense owner compares complete, Engine-bound alternatives. No
+ * future action, opponent private card or second choice authority is created. */
 export function assessCorpPrintedSubroutineModes(
   input: AiDecisionInput,
   normal: ModeQuote,
@@ -34,134 +33,109 @@ export function assessCorpPrintedSubroutineModes(
     useOverload: false,
     evidence,
   });
-  const n = normal.outcomeQuote,
-    p = overload.outcomeQuote;
-  if (!n || !p || !p.repairCost) throw Error("corp_mode_outcome_quote_missing");
-  const source = input.playerView.servers
-    .flatMap((server) => server.ice)
-    .find((ice) => ice.instanceId === normal.sourceCardInstanceId);
-  if (source?.effectiveRunQuote?.subroutines.length !== 1)
-    return preserve("corp_subroutine_mode_mixed_source_projection_unknown");
-  const before = accessAfterMode(input, normal);
+  const ordinary = normal.outcomeQuote?.corpFollowupQuote;
+  const peak = overload.outcomeQuote?.corpFollowupQuote;
+  if (!ordinary || !peak || !overload.outcomeQuote?.repairCost)
+    throw Error("corp_mode_complete_outcome_quote_missing");
+  if (ordinary.status !== "known")
+    return preserve(
+      `corp_subroutine_mode_ordinary_projection_unknown:${ordinary.reason}`,
+    );
+  if (peak.status !== "known")
+    return preserve(
+      `corp_subroutine_mode_overload_projection_unknown:${peak.reason}`,
+    );
+  const before = bestContinuation(input, normal, ordinary.routes);
   if (!before)
     return preserve("corp_subroutine_mode_ordinary_access_projection_unknown");
-  const trace = p.trace;
-  const bid = trace?.guaranteedSuccessBid;
-  if (overload.subroutine.type === "initiate_trace" && bid === undefined)
+  const trace = overload.outcomeQuote.trace;
+  const frontier = trace?.publicResponseFrontier;
+  if (trace && !frontier)
+    throw Error("corp_mode_public_trace_response_frontier_missing");
+  if (frontier && !frontier.complete)
     return preserve(
-      trace?.fundingUnknownReason !== undefined
-        ? `corp_subroutine_mode_trace_funding_unknown:${trace.fundingUnknownReason}`
-        : trace?.responseKnown === false
-          ? `corp_subroutine_mode_trace_response_unknown:${trace.responseUnknownReason}`
-          : "corp_subroutine_mode_trace_success_not_guaranteed",
+      `corp_subroutine_mode_trace_response_unknown:${frontier.unknownReason}`,
     );
-  const after = accessAfterMode(input, overload);
-  if (!after)
-    return preserve("corp_subroutine_mode_overload_access_projection_unknown");
-  if (
-    bid !== undefined &&
-    !preservesTraceReserves(input, overload, before, after, bid)
-  )
-    return preserve("corp_subroutine_mode_trace_preserves_competing_reserves");
-  const comparison = compareExactProbabilities(
-    after.runnerAccessSuccessProbability,
-    before.runnerAccessSuccessProbability,
-  );
-  if (comparison === -1)
-    return {
-      useOverload: true,
-      evidence: "corp_subroutine_mode_overload_reduces_current_access",
-      ...(bid !== undefined ? { traceBidCredits: bid } : {}),
-    };
-  if (comparison !== 0 || before.runnerAccessSuccessProbability.numerator === 0)
-    return preserve("corp_subroutine_mode_preserves_operational_source");
-  const tagPressure = trace ? conditionalTagPressure(input, overload, bid!) : 0;
-  // Restoration is a comparison of effort, never an immediate payment or a
-  // promised future repair. Equal outcomes preserve the operational source.
-  const restorationEffort = p.repairCost.actions + p.repairCost.credits;
-  const additionalPressure =
-    before.runnerCreditsRemainingOnBestAccessPath -
-    after.runnerCreditsRemainingOnBestAccessPath +
-    tagPressure;
-  if (additionalPressure > restorationEffort + (bid ?? 0))
-    return {
-      useOverload: true,
-      evidence:
-        "corp_subroutine_mode_guaranteed_pressure_exceeds_source_restoration",
-      ...(bid !== undefined ? { traceBidCredits: bid } : {}),
-    };
-  return preserve("corp_subroutine_mode_preserves_operational_source");
-}
-
-function accessAfterMode(
-  input: AiDecisionInput,
-  quote: ModeQuote,
-): KnownCorpScoreProtectionAssessment | undefined {
-  const outcome = quote.outcomeQuote!;
-  let credits = input.playerView.opponent.credits;
-  let runOnly = visibleRunnerRunOnlyCredits(input.playerView.run);
-  const sub = quote.subroutine;
-  if (sub.type === "runner_lose_credits")
-    credits = Math.max(0, credits - sub.amount!);
-  else if (sub.type === "end_the_run_unless_runner_pays") {
-    if (quote.runnerCanPay === undefined) return undefined;
-    if (!quote.runnerCanPay)
-      return {
-        knowledge: "known",
-        protectsScore: true,
-        runnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-        maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-        requiredRandomBreakSuccesses: 0,
-        randomBreaks: [],
-        runnerCreditsRemainingOnBestAccessPath: credits,
-        evidence: ["engine_current_mode_fee_unaffordable"],
+  const variants = frontier?.complete
+    ? frontier.bids
+    : [{ bid: undefined, responses: [undefined] }];
+  let selected: { after: ModeContinuationAssessment; bid?: number } | undefined;
+  for (const variant of variants) {
+    let worst: ModeContinuationAssessment | undefined;
+    let unknown = false;
+    for (const response of variant.responses) {
+      const routes = peak.routes.filter(
+        (route) =>
+          route.condition.corpBid === variant.bid &&
+          route.condition.traceResponseId === response?.responseId,
+      );
+      if (!routes.length)
+        throw Error("corp_mode_response_followup_binding_missing");
+      const after = bestContinuation(input, overload, routes, response);
+      if (!after || !preservesModeReserves(input, before, after)) {
+        unknown = true;
+        break;
+      }
+      if (!worst || compareModeContinuations(after, worst) > 0) worst = after;
+    }
+    if (unknown || !worst || compareModeContinuations(worst, before) >= 0)
+      continue;
+    if (!selected || compareModeContinuations(worst, selected.after) < 0)
+      selected = {
+        after: worst,
+        ...(variant.bid !== undefined ? { bid: variant.bid } : {}),
       };
-    const restrictedSpent = Math.min(runOnly, sub.amount!);
-    runOnly -= restrictedSpent;
-    credits -= sub.amount! - restrictedSpent;
-    // Current payment support can make the fee legal without this closed cash
-    // path. Preserve that as unknown instead of inventing a funded balance.
-    if (credits < 0) return undefined;
-  } else if (sub.type === "initiate_trace") {
-    if (
-      outcome.trace?.guaranteedSuccessBid === undefined ||
-      sub.traceSuccessEffect?.type !== "add_tags_and_lose_credits"
-    )
-      return undefined;
-    // Giving the Runner all pre-bid cash is an optimistic access bound, not a
-    // prediction of its bid. Tag prevention cannot cancel independent loss.
-    credits = Math.max(0, credits - sub.traceSuccessEffect.creditAmount);
-  } else return undefined;
-  const result = assessCorpScoreProtection({
-    serverIce: outcome.followingIce.map((ice) => ({
-      ...ice,
-      known: true,
-      rezzed: true,
-    })),
-    runnerRig: input.playerView.opponent.rig ?? [],
-    runnerCredits: credits,
-    runnerRunOnlyCredits: runOnly,
-    maximumRunnerAccessSuccessProbability: { numerator: 0, denominator: 1 },
-  });
-  return result.knowledge === "known" ? result : undefined;
+  }
+  if (!selected)
+    return preserve("corp_subroutine_mode_preserves_operational_source");
+  return {
+    useOverload: true,
+    evidence:
+      compareExactProbabilities(
+        selected.after.protection.runnerAccessSuccessProbability,
+        before.protection.runnerAccessSuccessProbability,
+      ) === -1
+        ? "corp_subroutine_mode_overload_reduces_current_access"
+        : "corp_subroutine_mode_closed_frontier_net_gain",
+    ...(selected.bid !== undefined ? { traceBidCredits: selected.bid } : {}),
+  };
 }
 
-function preservesTraceReserves(
+function bestContinuation(
   input: AiDecisionInput,
   quote: ModeQuote,
-  before: KnownCorpScoreProtectionAssessment,
-  after: KnownCorpScoreProtectionAssessment,
-  bid: number,
+  routes: CorpPrintedModeFollowupRoute[],
+  response?: VisiblePrintedTraceResponse,
+): ModeContinuationAssessment | undefined {
+  let best: ModeContinuationAssessment | undefined;
+  for (const route of routes) {
+    const assessment = assessModeContinuation(input, quote, route, response);
+    if (!assessment) continue;
+    if (
+      !best ||
+      compareModeContinuations(assessment, best) < 0 ||
+      (compareModeContinuations(assessment, best) === 0 &&
+        route.regularCreditsAfterRoute > best.route.regularCreditsAfterRoute)
+    )
+      best = assessment;
+  }
+  return best;
+}
+
+function preservesModeReserves(
+  input: AiDecisionInput,
+  before: ModeContinuationAssessment,
+  after: ModeContinuationAssessment,
 ): boolean {
-  if (bid === 0) return true;
   const serverId = input.playerView.run!.attackedServerId;
-  const balance = quote.outcomeQuote?.trace?.regularCreditBalance;
-  if (typeof balance !== "number")
-    throw Error("corp_mode_trace_regular_budget_missing");
-  const remaining = balance - bid;
+  const remaining = after.route.regularCreditsAfterRoute;
   const opportunity = assessCorpRezOpportunityCost(
     input,
-    { targetServerId: serverId, before, after },
+    {
+      targetServerId: serverId,
+      before: before.protection,
+      after: after.protection,
+    },
     remaining,
   );
   const projects =
@@ -178,57 +152,19 @@ function preservesTraceReserves(
     !claims.some((claim) => claim.serverId === serverId)
       ? (claims[0]?.requiredCreditsBeforeNextCorpTurn ?? 0)
       : 0;
-  const followup =
-    after.runnerAccessSuccessProbability.numerator === 0
-      ? 0
-      : (exactCurrentRunFollowupStoppingRez(input, quote.sourceCardInstanceId)
-          ?.credits ?? 0);
+  // The chosen current-run followup is ALREADY paid in remaining. It must not
+  // be reserved for a second time. Competing finite-source claims, however,
+  // cannot borrow the same consumed counters on a different fort.
+  const finiteOpportunity =
+    opportunity.claims.length > 0
+      ? after.route.reserveClaims.reduce((sum, claim) => sum + claim.amount, 0)
+      : 0;
   return (
     opportunity.preservesReserve &&
     remaining >=
       scoreReserve +
         opportunity.requiredCredits +
-        followup +
+        finiteOpportunity +
         (input.playerView.own.corpEndTurnCreditObligation?.creditsDue ?? 0)
   );
-}
-
-function conditionalTagPressure(
-  input: AiDecisionInput,
-  quote: ModeQuote,
-  bid: number,
-): number {
-  const effect = quote.subroutine.traceSuccessEffect;
-  if (effect?.type !== "add_tags_and_lose_credits") return 0;
-  const tags =
-    effect.tagAmount + quote.outcomeQuote!.trace!.automaticAdditionalTags;
-  const remainingTags =
-    tags -
-    countAvoidableRunnerTags(
-      input.playerView.opponent.rig ?? [],
-      tags,
-      input.playerView.opponent.credits,
-      "current",
-    );
-  if (remainingTags >= 2) return remainingTags * 2;
-  if (remainingTags <= 0) return 0;
-  const balance = quote.outcomeQuote!.trace!.regularCreditBalance;
-  if (typeof balance !== "number")
-    throw Error("corp_mode_trace_regular_budget_missing");
-  const currentTags = input.playerView.opponent.tags;
-  const payoff = input.playerView.own.gripOrHq.some((card) => {
-    const operation =
-      card.known && card.definitionId
-        ? fixedTaggedDamageOperation(card.definitionId)
-        : undefined;
-    return (
-      operation &&
-      operation.minimumTags > currentTags &&
-      operation.minimumTags <= currentTags + remainingTags &&
-      operation.credits <= balance - bid
-    );
-  });
-  // A bounded conditional purpose from a real held payoff, never a promise
-  // that the tag survives the intervening Runner actions.
-  return payoff ? 4 : 0;
 }

@@ -4,6 +4,8 @@ import {
 } from "@netgrid/shared";
 import { sanitizeVisibleEffectiveIceRunQuote } from "./visible-effective-ice-run-quote";
 import { traceComparisonIsSuccessful } from "@netgrid/engine";
+import { sanitizePrintedModeFollowupQuote } from "./printed-mode-followup-facts";
+import { sanitizePrintedTraceResponseFrontier } from "./printed-mode-trace-response-facts";
 
 const natural = (v: unknown): v is number =>
   typeof v === "number" && Number.isSafeInteger(v) && v >= 0;
@@ -23,11 +25,18 @@ export function sanitizePrintedModeOutcomeQuote(
       "repairCost",
       "followingIce",
       "trace",
+      "corpFollowupQuote",
     ]) ||
     typeof value.sourceMaintenance !== "boolean" ||
     !Array.isArray(value.followingIce) ||
     value.followingIce.length > 128
   )
+    return undefined;
+  const corpFollowupQuote =
+    value.corpFollowupQuote === undefined
+      ? undefined
+      : sanitizePrintedModeFollowupQuote(value.corpFollowupQuote);
+  if (value.corpFollowupQuote !== undefined && !corpFollowupQuote)
     return undefined;
   const repair = value.repairCost;
   if (
@@ -98,6 +107,7 @@ export function sanitizePrintedModeOutcomeQuote(
         "guaranteedSuccessBid",
         "automaticSuccess",
         "automaticAdditionalTags",
+        "publicResponseFrontier",
       ]) ||
       !["modern_open", "classic_blind", "classic_blind_corp_ties"].includes(
         String(trace.profile),
@@ -140,6 +150,22 @@ export function sanitizePrintedModeOutcomeQuote(
       (!trace.automaticSuccess && trace.automaticAdditionalTags !== 0))
   )
     return undefined;
+  const publicResponseFrontier =
+    record(trace) && trace.publicResponseFrontier !== undefined
+      ? sanitizePrintedTraceResponseFrontier(trace.publicResponseFrontier)
+      : undefined;
+  if (
+    record(trace) &&
+    trace.publicResponseFrontier !== undefined &&
+    (!publicResponseFrontier ||
+      publicResponseFrontier.profile !== trace.profile ||
+      (publicResponseFrontier.complete &&
+        (!natural(trace.regularCreditBidLimit) ||
+          publicResponseFrontier.bids.some(
+            (entry) => entry.bid > (trace.regularCreditBidLimit as number),
+          ))))
+  )
+    return undefined;
   if (record(trace) && trace.guaranteedSuccessBid !== undefined) {
     const profile = trace.profile as NonNullable<
       VisiblePrintedSubroutineModeOutcomeQuote["trace"]
@@ -164,6 +190,7 @@ export function sanitizePrintedModeOutcomeQuote(
       return undefined;
   }
   return {
+    ...(corpFollowupQuote ? { corpFollowupQuote } : {}),
     sourceMaintenance: value.sourceMaintenance,
     ...(record(repair)
       ? {
@@ -178,6 +205,7 @@ export function sanitizePrintedModeOutcomeQuote(
     ...(record(trace)
       ? {
           trace: {
+            ...(publicResponseFrontier ? { publicResponseFrontier } : {}),
             profile: trace.profile as NonNullable<
               VisiblePrintedSubroutineModeOutcomeQuote["trace"]
             >["profile"],

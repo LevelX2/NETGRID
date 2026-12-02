@@ -47,6 +47,25 @@ Subroutinen-Owner erneuern. Die reine Kostenprojektion zieht dadurch keinen
 Choice-Owner als Abhängigkeit in den Economy-Owner.
 Verdeckte Runner-Unterstützung liefert weder einen numerischen Gebotsrahmen
 noch eine abgeleitete Erfolgsgarantie.
+Der physische öffentliche Sichtbarkeitszustand wird vor jeder Definition oder
+Unterstützungsfunktion geprüft. Der Austausch einer verdeckten Definition darf
+deshalb auch die Vollständigkeit der öffentlichen Antwortquote nicht ändern.
+Die geschlossene Trace-Antwortquote erhält Annahme, minimale bezahlte Abwehr,
+angebotene Zahlungsaufteilungen, endgültige Startverhinderung und unterstützte
+Tagprävention getrennt. Nach Zahlungen verbleibende öffentliche Counter werden
+einschließlich null ausgewiesen; allgemeine Credits und Run-Zahlungsmittel
+werden nicht vermischt. Unmodellierte Reaktionen bleiben ausdrücklich unbekannt.
+
+Nur die Corp-Actor-View ergänzt die aktuelle Modusquote um
+`corpFollowupQuote`. Sie bindet Run, Fort, Quelle, Choice und Version sowie
+bedingte feste Anschluss-Rezzes und exklusive Folgemodi an einen gemeinsamen
+Zahlungsledger. Pflichtvorräte, freiwillige Aufteilungen, Quellverlust,
+Wartungseintritt und automatische Einnahmen verwenden dieselben Zustands- und
+Zahlungsowner wie die Ausführung. Kumulierte Vorratszahlungen sind separat
+gebunden. `regularCreditsAfterRoute` ist der daraus erzeugte Engine-Fakt;
+die KI berechnet insbesondere automatische Einnahmeregeln nicht erneut.
+Die rohe Choice, öffentliche Ereignisse, normale Spielangebote und die
+Runner-View erhalten diese privaten Anschlussinformationen nicht.
 Normale numerische Spielangebote entfernen diese internen Bindungsdaten und
 zeigen lokalisierte Modus- und Zahlungsbeschriftungen. Der serverseitige
 Fortsetzungsbeleg erscheint nicht in Views. Replay verwendet die normalen
@@ -54,11 +73,14 @@ ausgeführten Aktionen.
 
 `corp.defend_servers` wählt den Modus: Eine stärkere Gebühr verbraucht die
 Quelle, wenn sie einen sonst bezahlbaren Durchgang unmittelbar verhindert.
-Beim Trace verwendet Defense nur einen öffentlich belegten Erfolgsbetrag
-ohne installierte endgültige Trace-Verhinderung und erhält konkurrierende
-Reserven aus dem projizierten Bestand. Unbekannter Erfolg oder unbekannte
-Finanzierung erhält die betriebsfähige Quelle; das ist
-kein Optimalitätsnachweis für unsichere Gebote oder spätere Tagverwertung.
+Beim Trace vergleicht Defense Nullgebot und einen gegebenenfalls quotierten
+minimalen Garantiebetrag über die vollständigen öffentlichen Antworten und
+ihre finanzierten Anschlussrouten. Zugriffsschutz bleibt vorrangig; Aufwand,
+Einnahmen, bedingter Tagzweck und Quellenverlust entscheiden bei gleichem
+Schutz. Der gewählte Betrag bleibt an den Defense-Executor und die tatsächlich
+entstehende Trace-Choice gebunden. Unbekannte Finanzierung oder unvollständige
+Antworten erhalten die operative Quelle. Der genaue Bewertungsvertrag steht
+unter [Exklusive Subroutinenmodi](../ai/corp-plan-contracts.md#exklusive-subroutinenmodi).
 
 Der bestehende Runner-Run-Owner bezahlt die gebundene Gebühr nur, wenn sein
 aktueller Risiko- und Budgetvertrag die Fortsetzung erhält. Run-Root und

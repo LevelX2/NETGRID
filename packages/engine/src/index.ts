@@ -7,6 +7,7 @@
 export { BAD_PUBLICITY_LOSS_THRESHOLD } from "./game/win-conditions";
 export { buildMatchPlayerOffer } from "./game/player-offer";
 export { quoteCorpRestrictedCreditRoute } from "./game/view/corp-restricted-credit-route-quote";
+export { basicTagActionCosts } from "./game/turn/basic-tag-action-costs";
 export { projectVisibleIceAfterPassiveRunnerInstall } from "./ability-engine/ice-strength-modifiers";
 export { quoteAgendaDefinitionSelfStealCreditCost } from "./ability-engine/steal-cost-modifiers";
 export { quoteAgendaPurgeArchivesProtection } from "./game/corp/scored-agenda/agenda-purge-archives-protection-quote";

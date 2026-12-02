@@ -16,8 +16,16 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 import { boundCorpSubroutineModeTraceChoices } from "../../../packages/ai/src/corp/defense/subroutine-mode-trace-binding";
+import { assessModeContinuation } from "../../../packages/ai/src/corp/defense/subroutine-mode-path-assessment";
 import { cardCounterAmount } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
-import { apply, encounter, openModes, offer } from "./fixture";
+import {
+  apply,
+  encounter,
+  openModes,
+  offer,
+  choose,
+  chooseValue,
+} from "./fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
 function native(state: GameState, side: Side) {
@@ -54,14 +62,24 @@ function mode(state: GameState) {
   return { input, decision, action };
 }
 
+function selectedId(value: unknown): string {
+  if (
+    !Array.isArray(value) ||
+    value.length !== 1 ||
+    typeof value[0] !== "string"
+  )
+    throw Error("One string option from the actual current decision required");
+  return value[0];
+}
+
 it.each([
-  ["modern_open", 2, 0, 450],
-  ["modern_open", 6, 3, 457],
-  ["classic_blind", 6, 1, 457],
-  ["classic_blind_corp_ties", 6, 0, 457],
+  ["modern_open", 2, 0, 0, 450],
+  ["modern_open", 6, 3, 0, 457],
+  ["classic_blind", 6, 1, 1, 457],
+  ["classic_blind_corp_ties", 6, 0, 0, 457],
 ] as const)(
-  "Argus protects the following ICE under %s: %s Runner credits, %s-credit bid, inner %s",
-  (profile, credits, bid, innerIce) => {
+  "Argus protects following ICE under %s: %s Runner credits, guarantee %s, selected bid %s, inner %s",
+  (profile, credits, guaranteedBid, bid, innerIce) => {
     const f = encounter(658, credits, {
       innerIce,
       breaker: 630,
@@ -78,9 +96,30 @@ it.each([
     )!.subroutineModeQuote!;
     expect(quote.outcomeQuote!.trace).toMatchObject({
       responseKnown: true,
-      guaranteedSuccessBid: bid,
+      guaranteedSuccessBid: guaranteedBid,
       profile,
     });
+    const frontier = quote.outcomeQuote!.trace!.publicResponseFrontier;
+    const followup = quote.outcomeQuote!.corpFollowupQuote;
+    if (!frontier?.complete || followup?.status !== "known")
+      throw Error("Closed actual trace and following-ICE facts required");
+    const replies = frontier.bids.find((entry) => entry.bid === bid)!.responses;
+    // In modern play the paid failure reply also exhausts the following
+    // break budget; a guaranteed but more expensive bid adds no protection.
+    for (const response of replies) {
+      const routes = followup.routes.filter(
+        (route) =>
+          route.condition.corpBid === bid &&
+          route.condition.traceResponseId === response.responseId,
+      );
+      expect(
+        routes.some(
+          (route) =>
+            assessModeContinuation(choice.input, quote, route, response)
+              ?.protection.runnerAccessSuccessProbability.numerator === 0,
+        ),
+      ).toBe(true);
+    }
     const leaf = residentPlanPortfolioSnapshot(
       choice.input,
     )!.executorInstanceId;
@@ -91,7 +130,7 @@ it.each([
       trace.input.playerView.pendingChoice!.options.find(
         (o) =>
           o.id ===
-          (trace.decision.selectedChoices!.selectedOptionIds as string[])[0],
+          selectedId(trace.decision.selectedChoices?.selectedOptionIds),
       )!.value,
     ).toBe(bid);
     expect(
@@ -105,6 +144,15 @@ it.each([
     const replyInput = native(state, "runner"),
       reply = chooseRunnerAction(replyInput);
     expect(reply).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    const responseBid = replyInput.playerView.pendingChoice!.options.find(
+      (option) =>
+        option.id === selectedId(reply.selectedChoices?.selectedOptionIds),
+    )!.value;
+    expect(typeof responseBid).toBe("number");
+    const quotedResponse = replies.find(
+      (response) => response.runnerGeneralCreditsSpent === responseBid,
+    );
+    expect(quotedResponse).toBeDefined();
     state = apply(
       state,
       replyInput.legalActions.find((a) => a.actionId === reply.actionId)!,
@@ -112,8 +160,10 @@ it.each([
     );
     expect(state.trace).toBeUndefined();
     expect(state.corp.credits).toBe(corpCredits - bid);
-    expect(state.runner.tags).toBe(1);
-    expect(state.runner.credits).toBe(credits - 2);
+    expect(state.runner.tags).toBe(quotedResponse!.tagsAdded);
+    expect(state.runner.credits).toBe(
+      quotedResponse!.remainingRunnerGeneralCredits,
+    );
     const replay = replayEvents(
       initial,
       state.eventLog.slice(initial.eventLog.length),
@@ -152,14 +202,17 @@ it("uses the Engine's modern default profile when the optional state field is ab
   });
 });
 
-it("Liquiditätsfreigabe's overload reward preserves the priced trace continuation", () => {
+it("the overload reward funds the genuinely necessary positive classic trace bid", () => {
   const f = encounter(658, 6, {
     innerIce: 457,
     breaker: 630,
     scoredMaintenanceRewards: 1,
+    traceRulesProfile: "classic_blind",
   });
-  // The actual reward funds the three-credit trace; pre-mode cash alone cannot.
-  f.state.corp.credits = 1;
+  // With no Runner base-link source the free classic trace fails, whereas the
+  // Engine's one-credit guarantee stops the following break. Cash alone is0.
+  f.state.corp.credits = 0;
+  const initial = structuredClone(f.state);
   let state = openModes(f.state);
   const choice = mode(state),
     credits = state.corp.credits;
@@ -171,9 +224,9 @@ it("Liquiditätsfreigabe's overload reward preserves the priced trace continuati
       (option) => option.id === "maintenance",
     )!.subroutineModeQuote!.outcomeQuote!.trace,
   ).toMatchObject({
-    regularCreditBalance: 3,
-    regularCreditBidLimit: 3,
-    guaranteedSuccessBid: 3,
+    regularCreditBalance: 2,
+    regularCreditBidLimit: 2,
+    guaranteedSuccessBid: 1,
   });
   state = apply(state, choice.action, choice.decision.selectedChoices);
   expect(state.corp.credits).toBe(credits + 2);
@@ -181,12 +234,27 @@ it("Liquiditätsfreigabe's overload reward preserves the priced trace continuati
   expect(
     trace.input.playerView.pendingChoice!.options.find(
       (o) =>
-        o.id ===
-        (trace.decision.selectedChoices!.selectedOptionIds as string[])[0],
+        o.id === selectedId(trace.decision.selectedChoices?.selectedOptionIds),
     )!.value,
-  ).toBe(3);
+  ).toBe(1);
   state = apply(state, trace.action, trace.decision.selectedChoices);
-  expect(state.corp.credits).toBe(credits + 2 - 3);
+  expect(state.corp.credits).toBe(credits + 2);
+  const replyInput = native(state, "runner"),
+    reply = chooseRunnerAction(replyInput);
+  state = apply(
+    state,
+    replyInput.legalActions.find(
+      (action) => action.actionId === reply.actionId,
+    )!,
+    reply.selectedChoices,
+  );
+  expect(state.corp.credits).toBe(credits + 2 - 1);
+  const replay = replayEvents(
+    initial,
+    state.eventLog.slice(initial.eventLog.length),
+  );
+  expect(replay.ok).toBe(true);
+  expect(hashState(replay.state)).toBe(hashState(state));
 });
 
 it.each([
@@ -203,18 +271,36 @@ it.each([
     });
     const initial = structuredClone(f.state);
     let state = openModes(f.state);
-    const selectedMode = mode(state);
-    expect(selectedMode.decision.selectedChoices?.selectedOptionIds).toEqual([
-      "maintenance",
-    ]);
-    state = apply(
-      state,
-      selectedMode.action,
-      selectedMode.decision.selectedChoices,
-    );
-    const pricedBid = mode(state);
+    if (profile === "modern_open") {
+      // The new Defense policy correctly needs only bid0 here. This separate
+      // payment-owner control deliberately submits an actual offered paid bid;
+      // it does not pretend that the policy selected it.
+      state = chooseValue(choose(state, "maintenance"), bid);
+    } else {
+      const selectedMode = mode(state);
+      expect(selectedMode.decision.selectedChoices?.selectedOptionIds).toEqual([
+        "maintenance",
+      ]);
+      state = apply(
+        state,
+        selectedMode.action,
+        selectedMode.decision.selectedChoices,
+      );
+      const pricedBid = mode(state);
+      expect(
+        pricedBid.input.playerView.pendingChoice!.options.find(
+          (option) =>
+            option.id ===
+            selectedId(pricedBid.decision.selectedChoices?.selectedOptionIds),
+        )!.value,
+      ).toBe(bid);
+      state = apply(
+        state,
+        pricedBid.action,
+        pricedBid.decision.selectedChoices,
+      );
+    }
     const credits = state.corp.credits;
-    state = apply(state, pricedBid.action, pricedBid.decision.selectedChoices);
     expect(state.trace?.status).toBe("corp_bid");
     expect(state.pendingChoice).toMatchObject({
       kind: "select_option",
@@ -275,8 +361,12 @@ it("hidden installed support has no numeric trace bound and cannot change the pu
   expect(a.outcomeQuote!.trace).not.toHaveProperty("guaranteedSuccessBid");
 });
 
-it("the trace continuation rejects a different bound amount instead of reselecting a bid", () => {
-  const f = encounter(658, 6, { innerIce: 457, breaker: 630 });
+it("the trace continuation rejects its missing bound positive bid instead of reselecting another", () => {
+  const f = encounter(658, 6, {
+    innerIce: 457,
+    breaker: 630,
+    traceRulesProfile: "classic_blind",
+  });
   let state = openModes(f.state);
   const choice = mode(state);
   state = apply(state, choice.action, choice.decision.selectedChoices);
@@ -288,12 +378,31 @@ it("the trace continuation rejects a different bound amount instead of reselecti
     (a) => a.actionId === decision.actionId,
   )!;
   const changed = structuredClone(input);
+  const changedAction = changed.legalActions.find(
+    (candidate) => candidate.actionId === action.actionId,
+  )!;
+  const boundId = selectedId(decision.selectedChoices?.selectedOptionIds);
+  const boundBid = input.playerView.pendingChoice!.options.find(
+    (option) => option.id === boundId,
+  )!.value;
+  expect(typeof boundBid).toBe("number");
+  expect(boundBid).toBeGreaterThan(0);
+  expect(
+    boundCorpSubroutineModeTraceChoices(
+      changed,
+      changedAction,
+      debug.executionOrigin!,
+      portfolio,
+    ),
+  ).toEqual(decision.selectedChoices);
   changed.playerView.pendingChoice!.options =
-    changed.playerView.pendingChoice!.options.filter((o) => o.value !== 3);
+    changed.playerView.pendingChoice!.options.filter(
+      (option) => option.value !== boundBid,
+    );
   expect(() =>
     boundCorpSubroutineModeTraceChoices(
       changed,
-      action,
+      changedAction,
       debug.executionOrigin!,
       portfolio,
     ),

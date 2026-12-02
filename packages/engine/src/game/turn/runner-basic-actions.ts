@@ -1,5 +1,6 @@
 import type { GameState, LegalAction } from "@netgrid/shared";
 import { buildLegalAction } from "./action-builders";
+import { basicTagActionCosts } from "./basic-tag-action-costs";
 
 export function buildRunnerGainCreditAction(state: GameState): LegalAction {
   return buildLegalAction(
@@ -30,6 +31,6 @@ export function buildRunnerRemoveTagAction(state: GameState): LegalAction {
     "remove_tag",
     "Tag entfernen",
     "basic_action",
-    [{ clicks: 1, credits: 2 }],
+    [basicTagActionCosts().removeTag],
   );
 }

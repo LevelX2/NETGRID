@@ -44,6 +44,8 @@ export function selectedCorpSubroutineModeOptionIds(
           ({ option }) => option.id === resolution.selectedOptionId,
         )?.quote
       : undefined;
+  const trace = selectedQuote?.outcomeQuote?.trace;
+  const frontier = trace?.publicResponseFrontier;
   if (
     state?.kind !== "defense" ||
     portfolio?.stateVersion !== input.playerView.stateVersion ||
@@ -55,13 +57,18 @@ export function selectedCorpSubroutineModeOptionIds(
     resolution.sourceIceInstanceId !== facts.sourceCardInstanceId ||
     resolution.sourceDefinitionId !== facts.sourceDefinitionId ||
     resolution.subroutineIndex !== facts.subroutineIndex ||
+    (selectedQuote?.subroutine.type === "initiate_trace") !==
+      (resolution.traceBidCredits !== undefined) ||
     (resolution.traceBidCredits !== undefined &&
       (selectedQuote?.subroutine.type !== "initiate_trace" ||
         selectedQuote.costs.length !== 1 ||
-        selectedQuote.outcomeQuote?.trace?.guaranteedSuccessBid !==
-          resolution.traceBidCredits ||
-        selectedQuote.outcomeQuote.trace.profile !==
-          resolution.traceRulesProfile)) ||
+        !Number.isSafeInteger(resolution.traceBidCredits) ||
+        resolution.traceBidCredits < 0 ||
+        !frontier?.complete ||
+        !frontier.bids.some(
+          (entry) => entry.bid === resolution.traceBidCredits,
+        ) ||
+        trace?.profile !== resolution.traceRulesProfile)) ||
     signal?.serverId !== facts.serverId ||
     signal.sourceDefinitionIds.length !== 1 ||
     signal.sourceDefinitionIds[0] !== facts.sourceDefinitionId ||
