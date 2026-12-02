@@ -16,6 +16,7 @@ import {
   residentPlanPortfolioSnapshot,
 } from "../../../packages/ai/src/plans/resident-plan-portfolio-memory";
 import { boundCorpSubroutineModeTraceChoices } from "../../../packages/ai/src/corp/defense/subroutine-mode-trace-binding";
+import { cardCounterAmount } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import { apply, encounter, openModes, offer } from "./fixture";
 
 afterEach(resetResidentPlanPortfolioMemory);
@@ -161,6 +162,67 @@ it("Liquiditätsfreigabe's overload reward preserves the priced trace continuati
   state = apply(state, trace.action, trace.decision.selectedChoices);
   expect(state.corp.credits).toBe(credits + 2 - 3);
 });
+
+it.each([
+  ["modern_open", 3],
+  ["classic_blind", 1],
+] as const)(
+  "keeps the priced bid through specialized payment allocation under %s",
+  (profile, bid) => {
+    const f = encounter(658, 6, {
+      innerIce: 457,
+      breaker: 630,
+      traceRulesProfile: profile,
+      tracePool: true,
+    });
+    const initial = structuredClone(f.state);
+    let state = openModes(f.state);
+    const selectedMode = mode(state);
+    expect(selectedMode.decision.selectedChoices?.selectedOptionIds).toEqual([
+      "maintenance",
+    ]);
+    state = apply(
+      state,
+      selectedMode.action,
+      selectedMode.decision.selectedChoices,
+    );
+    const pricedBid = mode(state);
+    const credits = state.corp.credits;
+    state = apply(state, pricedBid.action, pricedBid.decision.selectedChoices);
+    expect(state.trace?.status).toBe("corp_bid");
+    expect(state.pendingChoice).toMatchObject({
+      kind: "select_option",
+      source: `trace:${state.trace!.traceId}:corp_payment`,
+      traceCorpPayment: { bid },
+    });
+    const paymentInput = native(state, "corp");
+    const payment = chooseCorpAction(paymentInput);
+    expect(payment).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
+    expect(payment.selectedChoices?.selectedOptionAmounts).toEqual([1]);
+    state = apply(
+      state,
+      paymentInput.legalActions.find((a) => a.actionId === payment.actionId)!,
+      payment.selectedChoices,
+    );
+    const replyInput = native(state, "runner");
+    const reply = chooseRunnerAction(replyInput);
+    state = apply(
+      state,
+      replyInput.legalActions.find((a) => a.actionId === reply.actionId)!,
+      reply.selectedChoices,
+    );
+    expect(state.trace).toBeUndefined();
+    expect(state.corp.credits).toBe(credits - bid + 1);
+    expect(cardCounterAmount(state, f.tracePool!, "bit")).toBe(0);
+    expect(state.runner.tags).toBe(1);
+    const replay = replayEvents(
+      initial,
+      state.eventLog.slice(initial.eventLog.length),
+    );
+    expect(replay.ok).toBe(true);
+    expect(hashState(replay.state)).toBe(hashState(state));
+  },
+);
 
 it("hidden installed support has no numeric trace bound and cannot change the public mode facts", () => {
   const f = encounter(658, 5, {

@@ -91,6 +91,7 @@ export function encounter(
     innerIce?: 450 | 457 | 658;
     innerRezzed?: boolean;
     scoredMaintenanceReward?: boolean;
+    tracePool?: boolean;
     support?: 373 | 223 | 210;
     traceRulesProfile?: GameState["traceRulesProfile"];
   } = {},
@@ -107,6 +108,7 @@ export function encounter(
           ? [{ id: options.innerIce, quantity: 1 }]
           : []),
         ...(options.scoredMaintenanceReward ? [{ id: 638, quantity: 1 }] : []),
+        ...(options.tracePool ? [{ id: 542, quantity: 1 }] : []),
         { id: 658, quantity: 2 },
         { id: 659, quantity: 2 },
       ],
@@ -135,6 +137,25 @@ export function encounter(
   });
   state = apply(state, offer(state, "corp", "mandatory_draw"));
   state.corp.credits = 20;
+  let tracePool: string | undefined;
+  if (options.tracePool) {
+    tracePool = moveCorpCardToHq(state, 542);
+    state = apply(
+      state,
+      offer(
+        state,
+        "corp",
+        "install_card",
+        (action) =>
+          action.payload?.cardId === tracePool &&
+          action.payload?.serverId === "new_remote",
+      ),
+    );
+    state = apply(
+      state,
+      offer(state, "corp", "rez_card", (action) => action.source === tracePool),
+    );
+  }
   if (options.innerIce) {
     const inner = putCorpIceOnServer(state, "rd", options.innerIce);
     state.cardInstances[inner]!.rezzed = options.innerRezzed !== false;
@@ -178,7 +199,7 @@ export function encounter(
     offer(state, "corp", "rez_ice", (action) => action.source === source),
   );
   state = enterEncounterFromMovementWindow(state);
-  return { state, source, installed };
+  return { state, source, installed, tracePool };
 }
 export function openModes(state: GameState): GameState {
   return apply(
