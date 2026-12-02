@@ -1,7 +1,7 @@
 # Card Rule Text Formatting Spec
 
-Stand: 2026-05-05
-Status: verbindliches Konzept für nächste Import-/Anzeige-Härtung
+Stand: 2026-12-01
+Status: verbindliche Symbol- und Layoutvorgaben; Import-/Anzeige-AST als Zielkonzept
 
 ## Zweck
 
@@ -181,11 +181,51 @@ UI-Symbole ersetzen nie den semantischen Text vollständig. Jede symbolische Dar
 
 #### Credit-Symbol
 
-Credits werden im normalen Kartenregeltext symbolisch dargestellt:
+Die am 01.12.2026 bestätigte Layoutvorgabe gilt für Kreditbestände, Kosten,
+Gewinne und Verluste in allen grafischen Darstellungen: Kartenregeltext,
+gedruckte Kostenfelder, Kartenbilder und Overlays, Tooltips, Ressourcenleisten
+sowie Aktions- und Kostenbuttons. Sie gilt unabhängig von Sprache, Thema und
+Kartentyp und setzt kein Anzeige-AST voraus.
 
-- Kosten: Zahl im oder direkt am generischen Credit-Symbol.
-- Gewinne/Verluste: Zahl mit generischem Credit-Symbol im Effekttext.
-- Tooltip/ARIA/Plain Text: `1 Credit`, `2 Credits`.
+- Der Betrag steht horizontal und vertikal zentriert **innerhalb einer Münze
+  (Credit-Coin)**. Ein Betrag bildet zusammen mit seiner Münze eine Einheit.
+- Eine separate Zahl vor oder hinter einer leeren Münze erfüllt diese Vorgabe
+  nicht. Auch mehrstellige Beträge stehen vollständig in einer einzigen Münze.
+- Nullkosten zeigen `0` in der Münze. Ein angebotener variabler Betrag wie `X`
+  steht ebenfalls innerhalb der Münze; unbezifferte Creditnennungen bleiben Text.
+- Die Münzfläche bleibt rund; der Außenrand darf fein gezackt sein.
+  Münzgröße und Ziffernschrift werden für den jeweiligen
+  Darstellungsmaßstab so gewählt, dass auch mehrstellige Beträge vollständig
+  lesbar bleiben. Rand, Prägung und Glanz dürfen die Zahl nicht verdecken;
+  ihr Kontrast bleibt in hellen und dunklen Ansichten ausreichend.
+- Innerhalb der Einheit aus Münze und Betrag gibt es keinen Zeilenumbruch.
+  Im Fließtext wird die vollständige Münze an der Textzeile ausgerichtet.
+- Tooltip/ARIA/Plain Text nennen den semantischen Betrag weiterhin als
+  `1 Credit`, `2 Credits` beziehungsweise in der gewählten Sprache.
+
+Diese Vorgabe betrifft den Satz und die Darstellung. Numerische Werte,
+kanonische Rohtexte, tatsächliche Kosten und Engine-Verträge bleiben davon
+unabhängig.
+
+Alle Kartentypen verwenden im Regeltext mattschwarze Credit-Symbole mit weißen,
+vollständig zentrierten Beträgen. Dies gilt auch für Programme und Icebreaker
+und für Zahlungen, Gewinne, Verluste, Rabatte und Creditvorräte. Goldene Münzen
+werden dafür nicht verwendet; die gemeinsame Symbolquelle legt den schwarzen
+Stil verbindlich fest. Die gedruckte Rezkostenanzeige von ICE und Upgrades oben rechts bleibt auf
+Nutzerwunsch eine helle Zahl direkt im grünen Kostenfeld; dieses Kopfkostenfeld
+ist ausdrücklich von der Coinform ausgenommen. Der schwarze Credit-Stil gilt
+gleichermaßen für alle Kartenfamilien und beide Kartenbildsprachen.
+
+Die schwarzen Credit-Münzen erhalten einen kräftigen, hellgrauen Außenring mit
+24 flachen Zacken,
+damit ihre Kontur auch auf dunklen Programm- und Runner-Textfeldern sichtbar
+bleibt. Bei einer Symbolgröße von 64 Pixeln ist der Rand etwa 2,6 bis 4,8 Pixel breit;
+Ring und Münze werden gemeinsam skaliert. Der Betrag bleibt weiß auf Schwarz.
+
+Alle drei ICE-Typen verwenden dasselbe Stärkefeld links unten: Außenradius
+64 Pixel, Zifferngröße 64 Pixel und Drehung um 90° bei 756 × 1056 Pixeln.
+Kreis, Zahl und Position werden gemeinsam skaliert und aus derselben
+Rahmenquelle gezeichnet.
 
 Beispiele:
 
@@ -242,6 +282,14 @@ Jede Subroutine ist ein eigener Block oder eine eigene Zeile.
 ```
 
 Der sichtbare Marker darf grafisch sein. In Plain Text wird `->` als stabiler Fallback verwendet. Mehrere Subroutines dürfen nicht zu einem ununterscheidbaren Satz verschmolzen werden.
+
+Jede Subroutine beginnt links mit ihrem Marker in einer eigenen Symbolspalte.
+Die Marker stehen auf derselben linken Achse; der zugehörige Text ist
+linksbündig. Umgebrochene Folgezeilen beginnen unter dem Text der ersten Zeile,
+nicht unter dem Symbol. Einzelne Subroutinen oder deren Marker werden nicht
+horizontal zentriert. Wo ein Zahlenfeld oder eine andere feste Aussparung
+Platz beansprucht, gilt die linke Kante der tatsächlich verfügbaren Textspalte;
+der gesamte Block aus Marker und Text berücksichtigt diese Aussparung.
 
 ### Keywords und Typen
 
@@ -314,7 +362,9 @@ Diese Spezifikation ist erfüllt, wenn:
 
 - derselbe normalisierte Regeltext in Katalog, Board, Preview und Tooltip konsistent dargestellt wird,
 - Symbole nicht als offizielle Assets, sondern als semantische generische Tokens gerendert werden,
+- grafische Kreditbeträge vollständig und zentriert innerhalb ihrer Münze stehen,
 - ICE-Subroutines einzeln erkennbar bleiben,
+- Subroutinen links mit dem Marker beginnen und Folgezeilen am Text ausgerichtet sind,
 - Kosten und Effekte eindeutig getrennt sind,
 - Kartentext niemals Engine-Fähigkeiten erzeugt,
 - jede spielbare Karte einen separaten Engine-Vertrag hat,
