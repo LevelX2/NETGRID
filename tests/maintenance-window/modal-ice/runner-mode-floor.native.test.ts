@@ -8,9 +8,12 @@ it("a free trace response does not erase Argus' exclusive ordinary credit loss",
   state.corp.credits = 0;
   const view = getPlayerView(state, "runner"),
     ice = view.servers.find((s) => s.id === "rd")!.ice[0]!;
+  const runnerTraceSupportQuote = view.own.runnerTraceSupportQuote;
+  if (!runnerTraceSupportQuote)
+    throw Error("modal_native_runner_trace_support_quote_missing");
   const path = assessKnownRezzedIcePath([ice], [], 5, [], 0, {
     traceRulesProfile: "classic_blind",
-    runnerTraceSupportQuote: view.own.runnerTraceSupportQuote,
+    runnerTraceSupportQuote,
   });
   expect(path.blocked).toBe(false);
   expect(path.creditsAfterPath).toBe(4);
