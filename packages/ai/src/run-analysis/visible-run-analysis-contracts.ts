@@ -256,6 +256,9 @@ export type VisibleIceRunHazardProjection = {
   /** Conservative cash debit if this trace can still succeed; tag prevention
    * does not cancel the independent loss. Never a guaranteed-payoff claim. */
   conditionalCreditLoss?: number;
+  /** Exclusive ordinary-mode cash loss when the trace can be avoided without
+   * spending any source. Never added to a trace-mode loss. */
+  ordinaryModeCreditLoss?: number;
   /** Exact restricted trace credits consumed while avoiding this hazard. */
   traceCreditPoolSpent?: number;
   /** Trace sources tapped or trashed while avoiding this hazard. */

@@ -14,10 +14,12 @@ import {
 import type { ActionSemanticCandidate } from "../action-semantic-candidate-types";
 import { actionMatchesCurrentDecision } from "../actions/current-legal-action";
 import { currentRunEncounterPath } from "../run-analysis/current-run-path-context";
+import { readVisiblePrintedModeFamily } from "../run-analysis/visible-modal-subroutine";
 import {
   assessCorpScoreProtection,
   compareExactProbabilities,
   type KnownCorpScoreProtectionAssessment,
+  corpVisibleSingleSubroutineHasFreeBreak,
 } from "./corp-score-protection-assessment";
 import {
   readKnownCorpCentralAgendaThreat,
@@ -717,6 +719,19 @@ function quoteQualitativeEncounterActivationCredits(params: {
             }),
         )
       : undefined;
+  if (
+    postRezQuote.complete &&
+    currentEncounterSubroutines?.some((sub) => sub.type === "choose_mode") &&
+    corpVisibleSingleSubroutineHasFreeBreak({
+      ice: {
+        ...sourceCard,
+        rezzed: true,
+        effectiveRunQuote: postRezQuote.effectiveRunQuote,
+      },
+      runnerRig: input.playerView.opponent.rig ?? [],
+    })
+  )
+    return undefined;
   const profile = visibleCorpIceDefenseProfile(
     sourceCard,
     currentEncounterSubroutines,
@@ -812,6 +827,14 @@ export function corpEffectiveDefenseActivationCredits(
   ]);
   const costs = quote.subroutines.flatMap((subroutine) => {
     if (directTypes.has(subroutine.type)) return [0];
+    if (subroutine.type === "choose_mode") {
+      const family = readVisiblePrintedModeFamily(subroutine);
+      // The repeatable mode needs no additional Corp credits. Source shutdown
+      // and the trace alternative remain separate owner decisions.
+      return family && directTypes.has(family.normal.subroutine.type)
+        ? [0]
+        : [];
+    }
     if (
       subroutine.type === "deflect_run" &&
       nonNegativeSafeInteger(subroutine.deflectorCost)

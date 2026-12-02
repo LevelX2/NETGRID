@@ -1421,6 +1421,8 @@ function validDefenseChoiceResolution(
             "sourceDefinitionId",
             "subroutineIndex",
             "selectedOptionId",
+            "traceBidCredits",
+            "traceRulesProfile",
           ]),
         ) &&
         r.kind === "subroutine_mode" &&
@@ -1432,6 +1434,14 @@ function validDefenseChoiceResolution(
         knownNonNegativeInteger(r.subroutineIndex) &&
         isRunId(r.runId) &&
         isCardDefinitionId(r.sourceDefinitionId) &&
+        (r.traceBidCredits === undefined
+          ? r.traceRulesProfile === undefined
+          : knownNonNegativeInteger(r.traceBidCredits) &&
+            [
+              "modern_open",
+              "classic_blind",
+              "classic_blind_corp_ties",
+            ].includes(String(r.traceRulesProfile))) &&
         Array.isArray(signal.actionIds) &&
         signal.actionIds.length === 1
       );

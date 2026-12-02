@@ -330,7 +330,10 @@ export type CorpRezOpportunityAssessment = Readonly<{
  */
 export function assessCorpRezOpportunityCost(
   input: AiDecisionInput,
-  route: Omit<CorpExactIceRezRouteProjection, "actionId">,
+  route: Pick<
+    CorpExactIceRezRouteProjection,
+    "targetServerId" | "before" | "after" | "accessBlock" | "traceAccessBlock"
+  >,
   creditsAfterRez: number,
 ): CorpRezOpportunityAssessment {
   const clicks = input.playerView.opponent.clicks;

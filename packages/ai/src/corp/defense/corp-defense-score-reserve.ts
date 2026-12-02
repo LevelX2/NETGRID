@@ -293,7 +293,7 @@ function exactStoppingRezForServer(
   )[0];
 }
 
-function exactCurrentRunFollowupStoppingRez(
+export function exactCurrentRunFollowupStoppingRez(
   input: AiDecisionInput,
   currentIceId: string,
 ): { iceId: string; credits: number } | undefined {

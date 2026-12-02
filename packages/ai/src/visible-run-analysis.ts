@@ -650,7 +650,9 @@ function assessKnownRezzedIcePathInternal(
     const breakingProhibited =
       runPathEffectsPreventFutureBreaking(activeRunPathEffects) ||
       (ice.instanceId !== undefined &&
-        deflectorContext.prohibitBreakingIceInstanceIds?.includes(ice.instanceId));
+        deflectorContext.prohibitBreakingIceInstanceIds?.includes(
+          ice.instanceId,
+        ));
     const rigCardsForEncounter = breakingProhibited
       ? []
       : rigCards.filter(
@@ -675,8 +677,13 @@ function assessKnownRezzedIcePathInternal(
     assessedKnownIceCount += 1;
     const quote = requireEffectiveRunQuoteForKnownRezzedIce(effectiveIce);
     if (!quote) continue;
-    for (const subroutine of quote.subroutines.filter(isConditionalModalProjection))
-      conditionalModeSources.push({iceInstanceId:quote.iceInstanceId,subroutineId:subroutine.id});
+    for (const subroutine of quote.subroutines.filter(
+      isConditionalModalProjection,
+    ))
+      conditionalModeSources.push({
+        iceInstanceId: quote.iceInstanceId,
+        subroutineId: subroutine.id,
+      });
     for (const effect of quote.conditionalEncounterEffects ?? []) {
       if (
         effect.kind === "corp_paid_add_end_the_run_subroutine" &&
@@ -706,7 +713,10 @@ function assessKnownRezzedIcePathInternal(
         (visibleCorpCreditsThroughPath - visibleCorpBidCapacity),
     };
     const activeDeflectors = quote.subroutines.filter((subroutine) =>
-      visibleDeflectorSubroutineCanResolve(subroutine, deflectorContextAtEncounter),
+      visibleDeflectorSubroutineCanResolve(
+        subroutine,
+        deflectorContextAtEncounter,
+      ),
     );
     const accessPreservingBreakCount = endTheRunCount + activeDeflectors.length;
     const programProtectionSubroutines = quote.subroutines.filter(
@@ -881,7 +891,8 @@ function assessKnownRezzedIcePathInternal(
             breakerState.pendingFreeBreaks,
             quote.subroutines.filter(
               (subroutine) =>
-                isVisibleHardEndRunSubroutine(subroutine) || activeDeflectors.includes(subroutine),
+                isVisibleHardEndRunSubroutine(subroutine) ||
+                activeDeflectors.includes(subroutine),
             ),
             deflectorContext.allowRandomBreakAttempts,
             creditBudget,
@@ -988,7 +999,11 @@ function assessKnownRezzedIcePathInternal(
       }
       visibleBreakCost += payment.cost;
       if (payment.breakAssessment) {
-        if (isConditionalModalProjection(subroutine)) paidSubroutineBreaks.push({iceInstanceId:quote.iceInstanceId,subroutineId:subroutine.id});
+        if (isConditionalModalProjection(subroutine))
+          paidSubroutineBreaks.push({
+            iceInstanceId: quote.iceInstanceId,
+            subroutineId: subroutine.id,
+          });
         futureClicksLost += payment.breakAssessment.futureClicksLost ?? 0;
         spendPathBreak(payment.breakAssessment);
         if (isVisibleTrashUnlessRunnerPaysSubroutine(subroutine)) {
@@ -1090,7 +1105,17 @@ function assessKnownRezzedIcePathInternal(
           projection.traceSupportSourceIdsConsumed,
         );
       }
-      if (projection.conditionalCreditLoss !== undefined) {
+      if (projection.ordinaryModeCreditLoss !== undefined) {
+        const loss = Math.min(
+          creditBudget.traceEligibleCredits,
+          projection.ordinaryModeCreditLoss,
+        );
+        spendTraceEligibleCredits(creditBudget, loss);
+        visibleBreakCost += loss;
+        conditionalRiskReasons.add(
+          "visible_corp_exclusive_ordinary_credit_loss",
+        );
+      } else if (projection.conditionalCreditLoss !== undefined) {
         const loss = Math.min(
           creditBudget.credits,
           creditBudget.traceEligibleCredits,

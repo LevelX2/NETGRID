@@ -5,13 +5,10 @@ import type {
   VisibleCorpTraceIceRezQuote,
 } from "@netgrid/shared";
 import { projectInstalledCorpIceRezCost } from "../payment";
-import { visibleCorpCard, visibleRunnerRigCardForViewer } from "./card-view";
+import { visibleCorpCard } from "./card-view";
 import { visibleEffectiveIceRunQuote } from "./visible-run-quote";
 import { visibleCurrentIceBreakExchange } from "./visible-rez-resource-exchange-quote";
-import {
-  visibleRunnerTraceBidCapacity,
-  visibleRunnerTraceSupportQuote,
-} from "./visible-runner-trace-support-quote";
+import { visibleRunnerMaximumPreRevealTraceStrength } from "./visible-runner-trace-support-quote";
 import {
   traceComparisonIsSuccessful,
   traceCorpBaseStrength,
@@ -170,34 +167,5 @@ export function visibleRunnerMaximumTraceStrength(
   state: GameState,
 ): number | undefined {
   if (state.traceRulesProfile !== "modern_open") return undefined;
-  const installed = [
-    ...state.runner.rig.programs,
-    ...state.runner.rig.hardware,
-    ...state.runner.rig.resources,
-  ];
-  if (
-    installed.some(
-      (id) => !visibleRunnerRigCardForViewer(state, id, "corp").known,
-    )
-  )
-    return undefined;
-  const support = visibleRunnerTraceSupportQuote(state);
-  if (
-    support.postBidLinkOptions.length ||
-    support.traceSuccessCancelOptions.length
-  )
-    return undefined;
-  const capacity = visibleRunnerTraceBidCapacity(state, "runner");
-  const runLinkBonus = Math.max(
-    0,
-    Math.floor(state.run?.runTraceLinkBonus ?? 0),
-  );
-  return (
-    runLinkBonus +
-    Math.max(
-      ...support.baseLinkOptions
-        .filter((o) => o.activationCost <= capacity)
-        .map((o) => o.baseLink + capacity - o.activationCost),
-    )
-  );
+  return visibleRunnerMaximumPreRevealTraceStrength(state);
 }

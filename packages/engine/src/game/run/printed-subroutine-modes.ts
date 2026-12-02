@@ -31,6 +31,7 @@ import { selectedChoiceIds } from "../choices/choice-validation";
 import { cloneGameStateForAction } from "../apply-action-state";
 import { traceAutoSuccessSource } from "../trace/trace-auto-success";
 import { installedTraceStartFailureSources } from "../trace/trace-start-reaction";
+import { printedSubroutineModeOutcomeQuote } from "./printed-subroutine-mode-quotes";
 import {
   definitionFor,
   runnerInstalledCardIds,
@@ -125,6 +126,11 @@ function modeOptions(
         subroutineIndex: receipt.subroutineIndex,
         costs: structuredClone(mode.costs),
         subroutine: structuredClone(mode.subroutine),
+        outcomeQuote: printedSubroutineModeOutcomeQuote(
+          state,
+          receipt.sourceCardInstanceId,
+          mode,
+        ),
         ...publicModeOutcomeFacts(state, receipt.sourceCardInstanceId, mode),
       },
     }));
@@ -161,6 +167,13 @@ function publicModeOutcomeFacts(
     };
   }
   if (effect.type === "initiate_trace") {
+    const response =
+      publicRunnerIds.length === runnerInstalledCardIds(state).length
+        ? {
+            runnerHasTraceStartFailureResponse:
+              installedTraceStartFailureSources(state).length > 0,
+          }
+        : {};
     const automatic = traceAutoSuccessSource({
       runnerInstalledCardIds: () => publicRunnerIds,
       definitionFor: (id) => definitionFor(state, id),
@@ -185,6 +198,7 @@ function publicModeOutcomeFacts(
           : {}),
       };
     }
+    return response;
   }
   return {};
 }

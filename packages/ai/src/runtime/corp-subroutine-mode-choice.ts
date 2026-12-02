@@ -38,6 +38,12 @@ export function selectedCorpSubroutineModeOptionIds(
   const signal = signals?.length === 1 ? signals[0] : undefined;
   const resolution = signal?.choiceResolution;
   const facts = printedSubroutineChoiceFacts(input, action, choice);
+  const selectedQuote =
+    resolution?.kind === "subroutine_mode"
+      ? facts.options.find(
+          ({ option }) => option.id === resolution.selectedOptionId,
+        )?.quote
+      : undefined;
   if (
     state?.kind !== "defense" ||
     portfolio?.stateVersion !== input.playerView.stateVersion ||
@@ -49,6 +55,13 @@ export function selectedCorpSubroutineModeOptionIds(
     resolution.sourceIceInstanceId !== facts.sourceCardInstanceId ||
     resolution.sourceDefinitionId !== facts.sourceDefinitionId ||
     resolution.subroutineIndex !== facts.subroutineIndex ||
+    (resolution.traceBidCredits !== undefined &&
+      (selectedQuote?.subroutine.type !== "initiate_trace" ||
+        selectedQuote.costs.length !== 1 ||
+        selectedQuote.outcomeQuote?.trace?.guaranteedSuccessBid !==
+          resolution.traceBidCredits ||
+        selectedQuote.outcomeQuote.trace.profile !==
+          resolution.traceRulesProfile)) ||
     signal?.serverId !== facts.serverId ||
     signal.sourceDefinitionIds.length !== 1 ||
     signal.sourceDefinitionIds[0] !== facts.sourceDefinitionId ||

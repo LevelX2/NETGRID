@@ -2,6 +2,7 @@ import type { AiDecisionInput } from "@netgrid/shared";
 import type { ActionSemanticCandidate } from "../../action-semantic-candidate-types";
 import type { CorpGenericDefenseSignal } from "../../plans/corp-defense-contracts";
 import { printedSubroutineChoiceFacts } from "../../actions/printed-subroutine-choice-facts";
+import { assessCorpPrintedSubroutineModes } from "./subroutine-mode-assessment";
 import {
   exactCurrentChoiceAction,
   unresolvedChoiceFailure,
@@ -42,40 +43,25 @@ export function corpSubroutineModeDefenseSignals(
     );
   const basic = normal[0]!,
     peak = shutdown[0]!;
-  let chosen = basic;
-  let evidence = "corp_subroutine_mode_preserves_operational_source";
   if (
-    basic.quote.subroutine.type === "end_the_run_unless_runner_pays" &&
-    peak.quote.subroutine.type === "end_the_run_unless_runner_pays"
-  ) {
-    // Spend the source only when the larger exact fee changes immediate access.
-    if (
-      basic.quote.runnerCanPay === true &&
-      peak.quote.runnerCanPay === false
-    ) {
-      chosen = peak;
-      evidence = "corp_subroutine_mode_source_shutdown_stops_funded_base_mode";
-    }
-  } else if (
-    basic.quote.subroutine.type === "runner_lose_credits" &&
-    peak.quote.subroutine.type === "initiate_trace"
-  ) {
-    // Narrow public guarantee. Uncertain bids and future tag exploitation are
-    // deliberately not valued as zero or certified as an automatic payoff.
-    if (
-      peak.quote.fixedTagsOnAutomaticSuccess !== undefined &&
-      peak.quote.fixedTagsOnAutomaticSuccess >= 2 &&
-      peak.quote.runnerHasTraceStartFailureResponse === false
-    ) {
-      chosen = peak;
-      evidence = "corp_subroutine_mode_public_automatic_tag_pressure";
-    }
-  } else
+    !(
+      (basic.quote.subroutine.type === "end_the_run_unless_runner_pays" &&
+        peak.quote.subroutine.type === "end_the_run_unless_runner_pays") ||
+      (basic.quote.subroutine.type === "runner_lose_credits" &&
+        peak.quote.subroutine.type === "initiate_trace")
+    )
+  )
     throw unresolvedChoiceFailure(
       input,
       action,
       "Add a Defense policy for this explicit printed mode family.",
     );
+  const assessment = assessCorpPrintedSubroutineModes(
+    input,
+    basic.quote,
+    peak.quote,
+  );
+  const chosen = assessment.useOverload ? peak : basic;
   return [
     {
       kind: "generic",
@@ -86,7 +72,7 @@ export function corpSubroutineModeDefenseSignals(
       actionIds: [action.actionId],
       urgent: true,
       value: 1000,
-      evidenceCode: evidence,
+      evidenceCode: assessment.evidence,
       choiceResolution: {
         kind: "subroutine_mode",
         choiceId: choice.choiceId,
@@ -97,6 +83,12 @@ export function corpSubroutineModeDefenseSignals(
         sourceDefinitionId: facts.sourceDefinitionId,
         subroutineIndex: facts.subroutineIndex,
         selectedOptionId: chosen.option.id,
+        ...(assessment.traceBidCredits !== undefined
+          ? {
+              traceBidCredits: assessment.traceBidCredits,
+              traceRulesProfile: peak.quote.outcomeQuote!.trace!.profile,
+            }
+          : {}),
       },
     },
   ];

@@ -162,6 +162,58 @@ export function visibleRunnerTraceBidCapacity(
   );
 }
 
+/** Public pre-reveal upper bound. Extra response windows and hidden installed
+ * support remain unknown instead of being assigned a fictitious zero cost. */
+export function visibleRunnerMaximumPreRevealTraceStrength(
+  state: GameState,
+): number | undefined {
+  const installed = runnerInstalledCardIds(state);
+  if (
+    installed.some(
+      (id) => !visibleRunnerRigCardForViewer(state, id, "corp").known,
+    )
+  )
+    return undefined;
+  const support = visibleRunnerTraceSupportQuote(state);
+  if (
+    support.postBidLinkOptions.length ||
+    support.traceSuccessCancelOptions.length
+  )
+    return undefined;
+  const capacity = visibleRunnerTraceBidCapacity(state, "runner");
+  const runLink = Math.max(0, Math.floor(state.run?.runTraceLinkBonus ?? 0));
+  if (state.traceRulesProfile === "modern_open")
+    return (
+      runLink +
+      Math.max(
+        ...support.baseLinkOptions
+          .filter((option) => option.activationCost <= capacity)
+          .map((option) => option.baseLink + capacity - option.activationCost),
+      )
+    );
+  let maximum = support.baseLinkOptions[0]!.baseLink + runLink;
+  const core = runnerCoreLink(state) + runLink;
+  for (const id of installed) {
+    for (const quote of traceBaseLinkCardImplementationQuotesForDefinition(
+      definitionFor(state, id).id,
+    )) {
+      if (quote.creditCost > capacity) continue;
+      const modifier = quote.classicLinkModifier;
+      if (modifier && modifier.creditCost <= 0) return undefined;
+      maximum = Math.max(
+        maximum,
+        core +
+          quote.baseLinkValue +
+          (modifier
+            ? Math.floor((capacity - quote.creditCost) / modifier.creditCost) *
+              modifier.linkDelta
+            : 0),
+      );
+    }
+  }
+  return maximum;
+}
+
 function visibleTraceWindowOptions(
   state: GameState,
   installedCards: CardInstanceId[],

@@ -14,6 +14,7 @@ import {
 import {
   toRunnerTurnFromCorpMain,
   putCorpIceOnServer,
+  putCorpIceCopyOnServer,
   moveRunnerCardToGrip,
   moveCorpCardToHq,
   scoreCorpAgendaForTest,
@@ -54,8 +55,8 @@ export function apply(
     ...(selectedChoices ? { selectedChoices } : {}),
   });
   if (!result.ok) throw Error(`${result.error.code}: ${result.error.message}`);
-  const validation=validateGameState(result.state);
-  if(!validation.ok)throw Error(JSON.stringify(validation));
+  const validation = validateGameState(result.state);
+  if (!validation.ok) throw Error(JSON.stringify(validation));
   return result.state;
 }
 export function choose(state: GameState, optionId: string): GameState {
@@ -86,7 +87,10 @@ export function encounter(
   options: {
     transmitter?: boolean;
     crash?: boolean;
-    breaker?: 230 | 266 | 629;
+    breaker?: 230 | 266 | 629 | 630;
+    innerIce?: 450 | 457 | 658;
+    innerRezzed?: boolean;
+    scoredMaintenanceReward?: boolean;
     support?: 373 | 223 | 210;
     traceRulesProfile?: GameState["traceRulesProfile"];
   } = {},
@@ -96,7 +100,13 @@ export function encounter(
     corpDeck: {
       ...DEMO_DECKS.demo_corp_001,
       cards: [
-        ...DEMO_DECKS.demo_corp_001.cards,
+        ...DEMO_DECKS.demo_corp_001.cards.filter(
+          (card) => card.id !== options.innerIce,
+        ),
+        ...(options.innerIce && options.innerIce !== 658
+          ? [{ id: options.innerIce, quantity: 1 }]
+          : []),
+        ...(options.scoredMaintenanceReward ? [{ id: 638, quantity: 1 }] : []),
         { id: 658, quantity: 2 },
         { id: 659, quantity: 2 },
       ],
@@ -109,12 +119,14 @@ export function encounter(
         ),
         { id: 644, quantity: 1 },
         { id: 48, quantity: 1 },
-        ...(options.breaker === 230 ? [{ id: 230, quantity: 1 }] : []),
+        ...([230, 630].includes(options.breaker ?? 0)
+          ? [{ id: options.breaker!, quantity: 1 }]
+          : []),
         { id: 266, quantity: 1 },
         { id: 629, quantity: 1 },
         { id: 373, quantity: 1 },
         { id: 223, quantity: 1 },
-          { id: 210, quantity: 1 },
+        { id: 210, quantity: 1 },
       ],
     },
     ...(options.traceRulesProfile
@@ -123,7 +135,13 @@ export function encounter(
   });
   state = apply(state, offer(state, "corp", "mandatory_draw"));
   state.corp.credits = 20;
-  const source = putCorpIceOnServer(state, "rd", id);
+  if (options.innerIce) {
+    const inner = putCorpIceOnServer(state, "rd", options.innerIce);
+    state.cardInstances[inner]!.rezzed = options.innerRezzed !== false;
+    state.cardInstances[inner]!.faceup = options.innerRezzed !== false;
+  }
+  const source = putCorpIceCopyOnServer(state, "rd", id);
+  if (options.scoredMaintenanceReward) scoreCorpAgendaForTest(state, 638);
   state = toRunnerTurnFromCorpMain(state);
   state.runner.credits = 30;
   const installed: Record<string, string> = {};

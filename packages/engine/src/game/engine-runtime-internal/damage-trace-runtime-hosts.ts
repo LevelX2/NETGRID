@@ -5,8 +5,16 @@ import {
   type GameState,
   type LegalAction,
 } from "@netgrid/shared";
-import { corpInstalledCardIds, definitionFor, mustInstance } from "../state/card-server-lookup";
-import { addCardCounter, cardCounter, spendCardCounter } from "../state/turn-flags-counters";
+import {
+  corpInstalledCardIds,
+  definitionFor,
+  mustInstance,
+} from "../state/card-server-lookup";
+import {
+  addCardCounter,
+  cardCounter,
+  spendCardCounter,
+} from "../state/turn-flags-counters";
 import {
   createDamageImminentEvent,
   openDamageResolutionWindow,
@@ -14,7 +22,11 @@ import {
   setDamagePayload,
 } from "../damage/damage-core";
 import { cardImplementationForDefinitionId } from "../../card-implementations/registry";
-import { runnerTraceCounterEffectDefinitions, traceCounterEffectDefinitionFor } from "../trace/runner-counter-effects";
+import {
+  runnerTraceCounterEffectDefinitions,
+  traceCounterEffectDefinitionFor,
+} from "../trace/runner-counter-effects";
+import { rabbitTraceLimitReductionForIceTrace } from "../trace/ice-trace-limit";
 import type {
   CardRemainingReplacementLongtailImplementation,
   CardRunnerUtilityLongtailImplementation,
@@ -346,22 +358,6 @@ export function createDamageTraceRuntimeHosts(): import("./damage-trace-runtime-
       added += 1;
     }
     return added;
-  }
-
-  function rabbitTraceLimitReductionForIceTrace(state: GameState): number {
-    const reductions = state.runner.rig.programs.map((cardId) => {
-      const implementation = runnerUtilityLongtailImplementationForCard(
-        state,
-        cardId,
-      );
-      if (
-        implementation?.kind === "rabbit_ice_trace_limit_reduction" &&
-        mustInstance(state.cardInstances, cardId).rezzed
-      )
-        return implementation.amount;
-      return 0;
-    });
-    return Math.max(0, ...reductions);
   }
 
   return {

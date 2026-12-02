@@ -1,0 +1,142 @@
+import type {
+  CardInstanceId,
+  GameState,
+  SubroutineDefinition,
+  VisiblePrintedSubroutineModeOutcomeQuote,
+} from "@netgrid/shared";
+import { cloneGameStateForAction } from "../apply-action-state";
+import { normalMaintenanceRepairCost } from "../../mechanics/maintenance-repair";
+import { payMaintenanceEntryCost } from "../../mechanics/maintenance-state";
+import {
+  definitionFor,
+  runnerInstalledCardIds,
+} from "../state/card-server-lookup";
+import { traceAutoSuccessSource } from "../trace/trace-auto-success";
+import { installedTraceStartFailureSources } from "../trace/trace-start-reaction";
+import { rabbitTraceLimitReductionForIceTrace } from "../trace/ice-trace-limit";
+import {
+  traceCorpBaseStrength,
+  traceRulesDefinitionForState,
+} from "../trace/trace-rules-profile";
+import { visibleCorpCard } from "../view/card-view";
+import { visibleEffectiveIceRunQuote } from "../view/visible-run-quote";
+import { visibleRunnerMaximumPreRevealTraceStrength } from "../view/visible-runner-trace-support-quote";
+
+/** Facts of paying this mode's current state cost. It does not choose a mode,
+ * invent a future Action or simulate an opponent's private response. */
+export function printedSubroutineModeOutcomeQuote(
+  state: GameState,
+  sourceId: CardInstanceId,
+  mode: NonNullable<SubroutineDefinition["modes"]>[number],
+): VisiblePrintedSubroutineModeOutcomeQuote {
+  const server = state.corp.servers.find((candidate) =>
+    candidate.ice.includes(sourceId),
+  );
+  if (!server || state.run?.encounteredIceId !== sourceId)
+    throw Error("printed_mode_outcome_source_missing");
+  const projected = cloneGameStateForAction(state);
+  for (const cost of mode.costs) {
+    if (cost.kind !== "enter_maintenance" || cost.amount !== 1)
+      throw Error("printed_mode_outcome_cost_invalid");
+    payMaintenanceEntryCost(projected, sourceId);
+  }
+  const followingIce = server.ice
+    .slice(0, server.ice.indexOf(sourceId))
+    .filter(
+      (id) =>
+        projected.cardInstances[id]?.rezzed &&
+        !projected.cardInstances[id]?.maintenance,
+    )
+    .map((id) => {
+      const card = visibleCorpCard(projected, id, "runner", "ice");
+      const quote = visibleEffectiveIceRunQuote(projected, id, card);
+      if (
+        !card.known ||
+        !card.definitionId ||
+        card.strength === undefined ||
+        !card.subtypes ||
+        !quote
+      )
+        throw Error("printed_mode_following_ice_quote_missing");
+      return {
+        instanceId: id,
+        definitionId: card.definitionId,
+        strength: card.strength,
+        subtypes: card.subtypes,
+        effectiveRunQuote: quote,
+      };
+    });
+  const result: VisiblePrintedSubroutineModeOutcomeQuote = {
+    sourceMaintenance: projected.cardInstances[sourceId]!.maintenance === true,
+    ...(mode.costs.length
+      ? { repairCost: normalMaintenanceRepairCost(projected, sourceId) }
+      : {}),
+    followingIce,
+  };
+  if (mode.subroutine.type !== "initiate_trace") return result;
+  const ids = runnerInstalledCardIds(projected);
+  const publicIds = ids.filter(
+    (id) => projected.cardInstances[id]?.faceup === true,
+  );
+  const allPublic = ids.length === publicIds.length;
+  const automatic = traceAutoSuccessSource({
+    runnerInstalledCardIds: () => publicIds,
+    definitionFor: (id) => definitionFor(projected, id),
+  });
+  const rules = traceRulesDefinitionForState(projected);
+  const base = traceCorpBaseStrength({
+    traceLimit: mode.subroutine.traceLimit!,
+    traceRulesProfile: rules.profile,
+  });
+  const maximum = allPublic
+    ? visibleRunnerMaximumPreRevealTraceStrength(projected)
+    : undefined;
+  const responseKnown = allPublic && (maximum !== undefined || !!automatic);
+  const regularCredits =
+    projected.corp.credits -
+    (projected.corpTemporaryInstallRezCredits?.remaining ?? 0);
+  const regularCreditBidLimit = !allPublic
+    ? undefined
+    : Math.max(
+        0,
+        rules.corpBidLimitMode === "payment_capacity"
+          ? regularCredits
+          : Math.min(
+              regularCredits,
+              Math.max(
+                0,
+                mode.subroutine.traceLimit! -
+                  rabbitTraceLimitReductionForIceTrace(projected),
+              ),
+            ),
+      );
+  const minimumBid = automatic
+    ? 0
+    : maximum === undefined
+      ? undefined
+      : Math.max(0, maximum + (rules.tieWinner === "runner" ? 1 : 0) - base);
+  const guaranteed =
+    responseKnown &&
+    installedTraceStartFailureSources(projected).length === 0 &&
+    minimumBid !== undefined &&
+    regularCreditBidLimit !== undefined &&
+    minimumBid <= regularCreditBidLimit;
+  result.trace = {
+    profile: rules.profile,
+    corpBaseStrength: base,
+    ...(regularCreditBidLimit !== undefined ? { regularCreditBidLimit } : {}),
+    responseKnown,
+    ...(!responseKnown
+      ? {
+          responseUnknownReason: allPublic
+            ? ("additional_trace_response" as const)
+            : ("hidden_runner_support" as const),
+        }
+      : {}),
+    ...(maximum !== undefined ? { runnerMaximumStrength: maximum } : {}),
+    ...(guaranteed ? { guaranteedSuccessBid: minimumBid } : {}),
+    automaticSuccess: !!automatic,
+    automaticAdditionalTags: automatic?.additionalTagAmount ?? 0,
+  };
+  return result;
+}
