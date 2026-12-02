@@ -28,6 +28,7 @@ import {
   type VisibleCard,
   type VisibleCorpIcePostInstallFortIce,
   type VisibleCorpIcePostInstallFortRunQuote,
+  type VisibleEffectiveIceRunQuote,
 } from "@netgrid/shared";
 import { planningCardFactsByDefinitionId } from "@netgrid/cards/planning";
 import { buildActionSemanticCandidates } from "../action-semantic-candidate";
@@ -7767,15 +7768,6 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 0, clicks: 1 },
       {
         source: "short-term-contract",
-        abilityRef: {
-          sourceCardInstanceId: "short-term-contract",
-          sourceAbilityId: canonicalCapabilityId(
-            390,
-            capabilityKey(
-              "abilities_activated_runner_main_take_hosted_credits",
-            ),
-          ),
-        },
         payload: {
           cardId: "short-term-contract",
           sourceDefinitionId: 390,
@@ -7791,6 +7783,13 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     );
+    cash.abilityRef = {
+      sourceCardInstanceId: cash.source,
+      sourceAbilityId: canonicalCapabilityId(
+        390,
+        capabilityKey("abilities_activated_runner_main_take_hosted_credits"),
+      ),
+    };
     const credit = legalAction(
       "basic-credit",
       "runner",
@@ -31790,7 +31789,7 @@ function bindAuthoredFixedInstallRunQuotes(
         : card.effectivePostRezRunQuote?.complete === true
           ? card.effectivePostRezRunQuote.effectiveRunQuote
           : undefined;
-      const effectiveRunQuote = authoredRunQuote
+      const effectiveRunQuote: VisibleEffectiveIceRunQuote = authoredRunQuote
         ? {
             ...authoredRunQuote,
             encounterStrength:
@@ -31802,7 +31801,9 @@ function bindAuthoredFixedInstallRunQuotes(
             iceDefinitionId: facts.id,
             effectiveStrength: strength!,
             encounterStrength: strength!,
-            subroutines: structuredClone(facts.subroutines ?? []),
+            subroutines: (facts.subroutines ?? []).map((subroutine) =>
+              structuredClone(subroutine),
+            ),
           };
       const identity = {
         ...card,

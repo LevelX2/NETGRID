@@ -86,6 +86,7 @@ function fixture() {
     defenseId: "controlled-hq-install",
     serverId: "hq",
     phase: "install_ice",
+    sourceDefinitionIds: [state.cardInstances[install.source]!.definitionId],
     actionIds: [install.actionId],
     value: 100,
     urgent: false,
