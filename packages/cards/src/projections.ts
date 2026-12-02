@@ -1,5 +1,13 @@
 import type { CardDefinitionId, CardType, Side } from "@netgrid/shared";
-import type { CardSpec, PrintingId, SetId, SetSpec } from "./contracts";
+import type {
+  CardSpec,
+  CardTextContentSpec,
+  CardTextLocalizations,
+  LocalizedCardTextSpec,
+  PrintingId,
+  SetId,
+  SetSpec,
+} from "./contracts";
 import type {
   CanonicalCapabilityId,
   CapabilityKey,
@@ -33,6 +41,7 @@ export type PublicCardView = {
   maxHandSizeBonus?: number;
   recurringCredits?: number;
   rulesText: string;
+  subtitle?: string;
   flavorText?: string;
   reminderText?: string;
   markCounterDisplay?: {
@@ -44,6 +53,7 @@ export type PublicCardView = {
     capabilityKey: CapabilityKey;
     actionLabel: string;
   }[];
+  localizations?: CardTextLocalizations;
   printings: readonly PublicPrintingView[];
   textFingerprint: string;
   printingFingerprint: string;
@@ -141,6 +151,9 @@ export function projectPublicCard(
       ? { recurringCredits: characteristics.recurringCredits }
       : {}),
     rulesText: spec.text.rulesText,
+    ...(spec.text.subtitle !== undefined
+      ? { subtitle: spec.text.subtitle }
+      : {}),
     ...(spec.text.flavorText !== undefined
       ? { flavorText: spec.text.flavorText }
       : {}),
@@ -155,6 +168,17 @@ export function projectPublicCard(
           capabilityText: spec.text.capabilityText.map((entry) => ({
             ...entry,
           })),
+        }
+      : {}),
+    ...(spec.text.localizations !== undefined
+      ? {
+          localizations: {
+            en: projectLocalizedCardText(spec.identity.title, spec.text),
+            de: projectLocalizedCardText(
+              spec.text.localizations.de.title,
+              spec.text.localizations.de,
+            ),
+          },
         }
       : {}),
     printings: [...spec.printings]
@@ -186,6 +210,27 @@ export function projectPublicCard(
     textFingerprint: fingerprints.textFingerprint,
     printingFingerprint: fingerprints.printingFingerprint,
   });
+}
+
+function projectLocalizedCardText(
+  title: string,
+  text: DeepReadonly<CardTextContentSpec>,
+): LocalizedCardTextSpec {
+  return {
+    title,
+    rulesText: text.rulesText,
+    ...(text.subtitle !== undefined ? { subtitle: text.subtitle } : {}),
+    ...(text.flavorText !== undefined ? { flavorText: text.flavorText } : {}),
+    ...(text.reminderText !== undefined
+      ? { reminderText: text.reminderText }
+      : {}),
+    ...(text.markCounterDisplay !== undefined
+      ? { markCounterDisplay: { ...text.markCounterDisplay } }
+      : {}),
+    ...(text.capabilityText !== undefined
+      ? { capabilityText: text.capabilityText.map((entry) => ({ ...entry })) }
+      : {}),
+  };
 }
 
 export function projectPublicSet(
