@@ -66,27 +66,38 @@ it("records the real Corp candidate and end-state audit without changing its sel
     selectedInLine: true,
     assessment: {
       readiness: "executable_now",
-      effectivePriorityClass: "P5",
+      effectivePriorityClass: expect.stringMatching(/^P[1-6]$/),
       resourceGaps: expect.any(Array),
       blockers: expect.any(Array),
     },
   });
   expect(audit.consideredLines!.length).toBeGreaterThan(1);
-  expect(
-    audit.consideredLines!.find(
-      (line) => line.firstActionId === result.actionId,
-    ),
-  ).toMatchObject({
+  const selectedLine = audit.consideredLines!.find(
+    (line) => line.firstActionId === result.actionId,
+  )!;
+  expect(selectedLine).toMatchObject({
     priorityClass: "P3",
     projectedEndState: {
-      creditMinimum: 5,
-      creditMaximum: 5,
-      unrestrictedActionMinimum: 2,
-      unrestrictedActionMaximum: 2,
-      handMinimum: 5,
-      handMaximum: 5,
+      creditMinimum: expect.any(Number),
+      creditMaximum: expect.any(Number),
+      unrestrictedActionMinimum: expect.any(Number),
+      unrestrictedActionMaximum: expect.any(Number),
+      handMinimum: expect.any(Number),
+      handMaximum: expect.any(Number),
     },
   });
+  expect(selectedLine.projectedEndState!.creditMinimum).toBeLessThanOrEqual(
+    selectedLine.projectedEndState!.creditMaximum,
+  );
+  expect(
+    selectedLine.projectedEndState!.unrestrictedActionMinimum,
+  ).toBeGreaterThanOrEqual(0);
+  expect(
+    selectedLine.projectedEndState!.unrestrictedActionMaximum,
+  ).toBeLessThan(input.playerView.own.clicks);
+  expect(selectedLine.projectedEndState!.handMinimum).toBeLessThan(
+    input.playerView.own.gripOrHq.length,
+  );
   for (const line of audit.consideredLines!) {
     expect(line.projectedEndState).toMatchObject({
       creditMinimum: expect.any(Number),

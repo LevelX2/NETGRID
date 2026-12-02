@@ -99,6 +99,8 @@ import { withEffectiveRunQuote } from "../effective-run-quote.test-support";
 import { allocateCorpCentralDefenseFromAiFacts } from "../corp/defense/corp-central-defense-facts-adapter";
 import { visibleCorpIceDefenseProfile } from "./semantic-runtime-corp-effective-defense";
 import { assessKnownRezzedIcePath } from "../visible-run-analysis";
+import { corpFundedScoreProtectionNeed } from "../corp/score/score-protection-needs";
+import { projectCorpFundedIceInstallRoute } from "./corp-funded-score-protection";
 import {
   buildRandomBreakOrDamageRiskAssessment,
   randomBreakOrDamageRiskProfileForDefinitionId,
@@ -1082,6 +1084,17 @@ describe("authoritative plan-first live runtime", () => {
       { source: "game_rule" },
     );
     const input = aiInput("runner", [hqRun, credit, end]);
+    const remoteRun = legalAction(
+      "rs.r1",
+      "runner",
+      "start_run",
+      "Run the protected remote",
+      { credits: 0, clicks: 1 },
+      { payload: { serverId: "r1" } },
+    );
+    remoteRun.expiresAtStateVersion = input.playerView.stateVersion;
+    input.legalActions.push(remoteRun);
+    input.playerView.legalActions = input.legalActions;
     input.playerView.own.credits = 25;
     input.playerView.own.clicks = 4;
     input.playerView.own.agendaPoints = 5;
@@ -1092,6 +1105,7 @@ describe("authoritative plan-first live runtime", () => {
       visibleCard("jettison", "runner", "event", {
         definitionId: 292,
         title: "Core Command: Jettison Ice",
+        playCost: { kind: "fixed", credits: 0 },
       }),
     ];
     input.playerView.servers = [
@@ -1145,7 +1159,23 @@ describe("authoritative plan-first live runtime", () => {
     };
 
     const decision = liveContext({
-      evaluateRunnerRunTargets: () => [target],
+      evaluateRunnerRunTargets: () => [
+        target,
+        {
+          ...safeRuntimeRunTarget(remoteRun.actionId, "r1"),
+          targetKind: "remote",
+          accessTargetKind: "remote",
+          score: 1000,
+          pathPassability: "blocked_missing_coverage",
+          missingCoverage: ["wall"],
+          recommendation: "find_breaker_first",
+          routeQuote: {
+            ...safeRuntimeRunTarget(remoteRun.actionId, "r1").routeQuote,
+            reachability: "no_access",
+            noAccessReason: "missing_coverage",
+          },
+        },
+      ],
     }).chooseSemanticRuntimeAction(input, {});
 
     expect(decision).toMatchObject({
@@ -7727,7 +7757,7 @@ describe("authoritative plan-first live runtime", () => {
     });
   });
 
-  it("uses a two-credit bank withdrawal instead of a one-credit basic action below reserve", () => {
+  it("binds a two-credit finite withdrawal to the exact ordinary liquidity need", () => {
     resetResidentPlanPortfolioMemory();
     const cash = legalAction(
       "short-term-contract-cash",
@@ -7737,6 +7767,15 @@ describe("authoritative plan-first live runtime", () => {
       { credits: 0, clicks: 1 },
       {
         source: "short-term-contract",
+        abilityRef: {
+          sourceCardInstanceId: "short-term-contract",
+          sourceAbilityId: canonicalCapabilityId(
+            390,
+            capabilityKey(
+              "abilities_activated_runner_main_take_hosted_credits",
+            ),
+          ),
+        },
         payload: {
           cardId: "short-term-contract",
           sourceDefinitionId: 390,
@@ -7745,7 +7784,8 @@ describe("authoritative plan-first live runtime", () => {
             "abilities_activated_runner_main_take_hosted_credits",
           cardImplementationAbilityId: 465,
           cardImplementationTakesHostedCredits: true,
-          cardImplementationHostedCreditCashOutMaxUses: 6,
+          effectKind: "gain_credits",
+          hostedCreditTakeMode: "up_to_amount_if_available",
           hostedCreditTakeAmount: 2,
           gainCreditsAmount: 2,
         },
@@ -7798,8 +7838,8 @@ describe("authoritative plan-first live runtime", () => {
       deckCapabilitiesForInput: () => capabilities,
       buildRunnerEconomyPosture: () => ({
         minimumCreditFloor: 2,
-        desiredCreditReserve: 5,
-        fundingNeed: true,
+        desiredCreditReserve: 2,
+        fundingNeed: false,
         evidence: [],
       }),
     }).chooseSemanticRuntimeAction(input, {});
@@ -7813,7 +7853,7 @@ describe("authoritative plan-first live runtime", () => {
       decision.decisionDebug?.planFirstDecision?.selectedPlan?.evidenceCodes,
     ).toEqual(
       expect.arrayContaining([
-        "runner_credit_bank_cashout_for_click_efficient_liquidity",
+        "runner_credit_bank_finite_payout_for_bound_turn_liquidity",
       ]),
     );
   });
@@ -9741,6 +9781,7 @@ describe("authoritative plan-first live runtime", () => {
     }
     input.playerView.legalActions = input.legalActions;
 
+    bindAuthoredFixedInstallRunQuotes(input);
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
     const overflow = residentPlanPortfolioSnapshot(input)?.instances.find(
       (instance) =>
@@ -9851,7 +9892,7 @@ describe("authoritative plan-first live runtime", () => {
     }
     input.playerView.legalActions = input.legalActions;
 
-    bindDataWallInstallRunQuotes(input);
+    bindAuthoredFixedInstallRunQuotes(input);
     expect(liveContext().chooseSemanticRuntimeAction(input, {})).toMatchObject({
       actionId: installRemote.actionId,
       reasonCode: "plan_first.corp.defend_servers",
@@ -9974,7 +10015,7 @@ describe("authoritative plan-first live runtime", () => {
     }
     input.playerView.legalActions = input.legalActions;
 
-    bindDataWallInstallRunQuotes(input);
+    bindAuthoredFixedInstallRunQuotes(input);
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
 
     expect(decision).toMatchObject({
@@ -11488,6 +11529,7 @@ describe("authoritative plan-first live runtime", () => {
     }
     input.playerView.legalActions = input.legalActions;
 
+    bindAuthoredFixedInstallRunQuotes(input, [449, 491, 440]);
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
 
     expect(decision).toMatchObject({
@@ -11730,6 +11772,7 @@ describe("authoritative plan-first live runtime", () => {
         },
       },
     ];
+    bindAuthoredFixedInstallRunQuotes(input, [449, 461]);
     const context = liveContext();
 
     const firstDecision = context.chooseSemanticRuntimeAction(input, {});
@@ -11800,6 +11843,7 @@ describe("authoritative plan-first live runtime", () => {
     }
     nextTurn.playerView.legalActions = nextTurn.legalActions;
     bindSyntheticAgendaInstallQuotes(nextTurn, { refreshExisting: true });
+    bindAuthoredFixedInstallRunQuotes(nextTurn, [449, 461]);
     expect(context.chooseSemanticRuntimeAction(nextTurn, {})).toMatchObject({
       actionId: "draw",
       reasonCode: "plan_first.corp.defend_servers",
@@ -12076,7 +12120,7 @@ describe("authoritative plan-first live runtime", () => {
     ];
 
     resetResidentPlanPortfolioMemory();
-    bindDataWallInstallRunQuotes(input);
+    bindAuthoredFixedInstallRunQuotes(input);
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
     const portfolio = JSON.stringify(residentPlanPortfolioSnapshot(input));
 
@@ -13910,6 +13954,7 @@ describe("authoritative plan-first live runtime", () => {
         subtypes: ["icebreaker", "random"],
       }),
     ];
+    bindAuthoredFixedInstallRunQuotes(input);
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
     expect(decision).toMatchObject({
       actionId: "install-ice",
@@ -14187,6 +14232,7 @@ describe("authoritative plan-first live runtime", () => {
       status: "known",
       evidence: { hq: { threat: "material", installedIceCount: 4 } },
     });
+    bindAuthoredFixedInstallRunQuotes(input, [449, 456]);
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
     expect(decision).toMatchObject({
       actionId: installFilterHq.actionId,
@@ -14289,6 +14335,7 @@ describe("authoritative plan-first live runtime", () => {
     ];
 
     resetResidentPlanPortfolioMemory();
+    bindAuthoredFixedInstallRunQuotes(input);
     const protectionDecision = liveContextWithTurnPlanQuote(
       input,
     ).chooseSemanticRuntimeAction(input, {});
@@ -14964,7 +15011,7 @@ describe("authoritative plan-first live runtime", () => {
     );
   });
 
-  it("continues a certified score-protection assessment with a near-term-fundable additional ICE layer", () => {
+  it("continues certified score protection with a funded layer and revalidates the changed baseline", () => {
     const stateVersion = 1;
     const installAgenda = legalAction(
       "install-agenda-staged",
@@ -15022,7 +15069,7 @@ describe("authoritative plan-first live runtime", () => {
     for (const action of input.legalActions) {
       action.expiresAtStateVersion = stateVersion;
     }
-    input.playerView.own.credits = 5;
+    input.playerView.own.credits = 7;
     input.playerView.own.clicks = 3;
     input.playerView.own.gripOrHq = [
       visibleCard("agenda-staged", "corp", "agenda", {
@@ -15082,6 +15129,49 @@ describe("authoritative plan-first live runtime", () => {
       removedFromGameCount: 0,
     };
 
+    bindAuthoredFixedInstallRunQuotes(input, [435, 449]);
+    const protectionProjectionFor = (currentInput: AiDecisionInput) => {
+      const candidates = buildActionSemanticCandidates({
+        legalActions: currentInput.legalActions,
+        observerSide: "corp",
+        stateVersion: currentInput.playerView.stateVersion,
+      });
+      const agenda = currentInput.playerView.own.gripOrHq[0]!;
+      const need = corpFundedScoreProtectionNeed(
+        currentInput,
+        candidates.find(
+          (candidate) => candidate.actionId === installAgenda.actionId,
+        )!,
+        agenda,
+        "agenda:agenda-staged:r1",
+        "r1",
+        false,
+        false,
+      );
+      return projectCorpFundedIceInstallRoute({
+        need,
+        action: currentInput.legalActions.find(
+          (action) => action.actionId === installIce.actionId,
+        )!,
+        currentStateVersion: currentInput.playerView.stateVersion,
+        currentCorpCredits: currentInput.playerView.own.credits,
+        currentCorpClicks: currentInput.playerView.own.clicks,
+        currentCorpAgendaPoints: currentInput.playerView.own.agendaPoints,
+        currentServer: currentInput.playerView.servers[3]!,
+        visibleCorpHand: currentInput.playerView.own.gripOrHq,
+        runnerRig: currentInput.playerView.opponent.rig ?? [],
+        runnerSetAside: currentInput.playerView.specialZones?.setAside ?? [],
+        runnerCredits: currentInput.playerView.opponent.credits,
+        projectedInstallCredits: 1,
+        projectedInstallClicks: 1,
+      });
+    };
+    expect(protectionProjectionFor(input)).toMatchObject({
+      knowledge: "known",
+      effect: "satisfied",
+      funded: true,
+      preservesReserves: true,
+    });
     resetResidentPlanPortfolioMemory();
     const decision = liveContext().chooseSemanticRuntimeAction(input, {});
 
@@ -15094,7 +15184,7 @@ describe("authoritative plan-first live runtime", () => {
       expect.arrayContaining([
         "plan_module:corp.defend_servers",
         "plan_step_capability:develop_score_protection",
-        "plan_assessment_evidence:score_protection_progress:agenda:agenda-staged:r1:r1",
+        "plan_assessment_evidence:score_protection_satisfied:agenda:agenda-staged:r1:r1",
       ]),
     );
 
@@ -15110,18 +15200,36 @@ describe("authoritative plan-first live runtime", () => {
       baseCredits: 8,
       finalCredits: 8,
     };
+    bindAuthoredFixedInstallRunQuotes(overextended, [435, 449]);
+    // The affordable outer layer improves the probability, but the complete
+    // pair still needs nine rez credits plus the three-credit score reserve.
+    // After installation only six credits remain, so it is not funded.
+    expect(protectionProjectionFor(overextended)).toMatchObject({
+      knowledge: "known",
+      effect: "progress",
+      funded: false,
+      preservesReserves: true,
+      after: {
+        totalScoreReserveCredits: 3,
+        minimumSatisfyingRezCost: 8 + 1,
+        minimumAdditionalCreditsToSatisfy: 8 + 1 + 3 - (7 - 1),
+      },
+    });
     resetResidentPlanPortfolioMemory();
-    expect(
-      liveContext().chooseSemanticRuntimeAction(overextended, {}),
-    ).toMatchObject({
-      actionId: "install-additional-ice",
-      reasonCode: "plan_first.corp.defend_servers",
+    const overextendedDecision = liveContext().chooseSemanticRuntimeAction(
+      overextended,
+      {},
+    );
+    expect(overextendedDecision).toMatchObject({
+      actionId: "credit",
+      reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
 
     const unknownBaseline = structuredClone(input);
     unknownBaseline.decisionId = "score-protection-staging-unknown-baseline";
     unknownBaseline.playerView.servers[3]!.ice[0]!.rezzed = true;
+    delete unknownBaseline.playerView.servers[3]!.ice[0]!.effectiveRunQuote;
     resetResidentPlanPortfolioMemory();
     expect(
       liveContext().chooseSemanticRuntimeAction(unknownBaseline, {}),
@@ -15700,6 +15808,7 @@ describe("authoritative plan-first live runtime", () => {
     ];
 
     resetResidentPlanPortfolioMemory();
+    bindAuthoredFixedInstallRunQuotes(input);
     const defenseDecision = liveContextWithTurnPlanQuote(
       input,
     ).chooseSemanticRuntimeAction(input, {});
@@ -15818,6 +15927,13 @@ describe("authoritative plan-first live runtime", () => {
     const fundPreparedInput = structuredClone(input);
     fundPreparedInput.decisionId = "fund-prepared-score-remote:1:corp";
     fundPreparedInput.playerView.own.credits = 1;
+    // This companion addresses the existing prepared fort's funding frame;
+    // independent staging in a new fort is covered above.
+    fundPreparedInput.legalActions = fundPreparedInput.legalActions.filter(
+      (a) => a.payload?.serverId !== "new_remote",
+    );
+    fundPreparedInput.playerView.legalActions = fundPreparedInput.legalActions;
+    bindAuthoredFixedInstallRunQuotes(fundPreparedInput);
     resetResidentPlanPortfolioMemory();
     const fundedPreparedDecision = liveContext().chooseSemanticRuntimeAction(
       fundPreparedInput,
@@ -15828,19 +15944,16 @@ describe("authoritative plan-first live runtime", () => {
       reasonCode: "plan_first.corp.economy",
       fallbackUsed: false,
     });
-    expect(fundedPreparedDecision.evidence).toEqual(
-      expect.arrayContaining([
-        "plan_first_root:pbdq9qo2j7h919e58ns3d9h9nh",
-        "plan_priority_delegated_from:pbdq9qo2j7h919e58ns3d9h9nh",
-      ]),
-    );
-    const fundedPreparedPortfolio = JSON.stringify(
-      residentPlanPortfolioSnapshot(fundPreparedInput),
-    );
-    expect(fundedPreparedPortfolio).toContain(
-      '"parentInstanceId":"pbdq9qo2j7h919e58ns3d9h9nh"',
-    );
-    expect(fundedPreparedPortfolio).not.toContain("new_remote");
+    // At one current credit, the minimum-funded source receipt does not prove
+    // the higher cash frame needed to restore the score reserve. Ordinary
+    // liquidity may proceed; it cannot claim a certified Score continuation.
+    expect(
+      fundedPreparedDecision.decisionDebug?.planFirstDecision?.selectedPlan,
+    ).toMatchObject({ moduleId: "corp.economy" });
+    expect(
+      fundedPreparedDecision.decisionDebug?.planFirstDecision?.selectedPlan
+        ?.parentInstanceId,
+    ).toBeUndefined();
 
     const protectedInput = structuredClone(input);
     protectedInput.playerView.stateVersion = 2;
@@ -20751,7 +20864,23 @@ describe("authoritative plan-first live runtime", () => {
         visibleCard(`networking-buffer-${n}`, "runner", "event"),
       ),
     ];
+    input.playerView.own.rig = [
+      visibleCard("funding-krash", "runner", "program", {
+        definitionId: 251,
+        strength: 0,
+        subtypes: ["icebreaker"],
+      }),
+    ];
     const terminalRemote = server("r1");
+    terminalRemote.ice = [1, 2, 3].map((n) =>
+      quotedFixtureIce({
+        instanceId: `funding-wall-${n}`,
+        definitionId: 449,
+        title: "Data Wall",
+        strength: 0,
+        subtypes: ["wall"],
+      }),
+    );
     terminalRemote.root = [
       {
         instanceId: "advanced-funded-terminal-remote-card",
@@ -20770,15 +20899,25 @@ describe("authoritative plan-first live runtime", () => {
       targetKind: "remote" as const,
       accessTargetKind: "remote" as const,
       scoreThreat: false,
-      pathCost: 4,
-      creditsAfterRun: 0,
+      pathCost: 6,
+      pathPassability: "blocked_unpayable" as const,
+      creditsAfterRun: -2,
+      routeQuote: {
+        ...safeRuntimeRunTarget(run.actionId, "r1").routeQuote,
+        knownCost: 6,
+        guaranteedKnownCost: 6,
+        availableCredits: 4,
+        fundingGap: 2,
+        reachability: "no_access" as const,
+        noAccessReason: "insufficient_credits" as const,
+      },
       recommendation: "gain_credits_first" as const,
       score: 500,
       fundingNeed: {
-        reason: "post_run_floor_gap" as const,
-        routeFundingGap: 0,
-        postRunFloorGap: 3,
-        protectedLiquidReserve: 7,
+        reason: "route_funding_gap" as const,
+        routeFundingGap: 2,
+        postRunFloorGap: 0,
+        protectedLiquidReserve: 0,
       },
     };
 
@@ -20801,7 +20940,9 @@ describe("authoritative plan-first live runtime", () => {
     expect(decision.evidence).toEqual(
       expect.arrayContaining([
         "plan_priority_class:P2",
-        expect.stringContaining("runner_run_support_fund_concrete_gap:r1"),
+        expect.stringContaining(
+          "runner_run_support_terminal_last_chance_known_path_gap:r1:2",
+        ),
       ]),
     );
     expect(residentPlanPortfolioSnapshot(input)).toMatchObject({
@@ -31595,64 +31736,93 @@ describe("match_f291a822af543d48 Corp Ambush continuation", () => {
   });
 });
 
-function bindDataWallInstallRunQuotes(input: AiDecisionInput): void {
+function bindAuthoredFixedInstallRunQuotes(
+  input: AiDecisionInput,
+  authoredDefinitionIds: readonly number[] = [449],
+): void {
   for (const action of input.legalActions) {
     if (action.type !== "install_card" || action.payload?.placement !== "ice")
       continue;
     const source = input.playerView.own.gripOrHq.find(
       (card) => card.instanceId === action.source,
     );
-    if (source?.definitionId !== 449) continue;
+    if (
+      !source?.definitionId ||
+      !authoredDefinitionIds.includes(source.definitionId)
+    )
+      continue;
+    if (action.payload!.postInstallRezQuoteComplete !== true) continue;
+    const targetServerId = action.payload!
+      .serverId as VisibleCorpIcePostInstallFortRunQuote["targetServerId"];
+    const projectedServerId = action.payload!
+      .postInstallRezQuoteProjectedServerId as VisibleCorpIcePostInstallFortRunQuote["projectedServerId"];
     const current = input.playerView.servers.find(
       (currentServer) => currentServer.id === action.payload!.serverId,
     );
-    if (!current)
+    if ((!current && targetServerId !== "new_remote") || !projectedServerId)
       throw new Error(
-        "Data Wall unit scene requires its declared installed server",
+        "Data Wall unit scene requires its declared existing or projected server",
       );
-    const targetServerId = current.id;
-    const cards = [...current.ice, { ...source, rezzed: false }];
+    const currentIce = targetServerId === "new_remote" ? [] : current!.ice;
+    const cards = [...currentIce, { ...source, rezzed: false }];
     const ice = cards.map((card): VisibleCorpIcePostInstallFortIce => {
-      const credits = card.rezCost;
+      const facts = planningCardFactsByDefinitionId(card.definitionId!);
+      const quotedCost = card.effectiveRezCostQuote;
+      const credits =
+        card.rezCost ??
+        (quotedCost?.complete === true && quotedCost.costKind === "fixed"
+          ? quotedCost.finalCredits
+          : undefined);
+      const strength = card.strength ?? facts?.strength;
       if (
-        card.definitionId !== 449 ||
-        card.strength !== 0 ||
+        !facts ||
+        !authoredDefinitionIds.includes(card.definitionId!) ||
+        !Number.isSafeInteger(strength) ||
         typeof credits !== "number" ||
         !Number.isSafeInteger(credits) ||
         credits < 0
       )
         throw new Error(
-          "Data Wall unit scene requires explicitly declared fixed strength and rez credits",
+          "Authored fixed ICE scene requires known identity, fixed strength and exact rez credits",
         );
-      const effectiveRunQuote = {
-        ...quotedFixtureIce({
-          instanceId: card.instanceId,
-          definitionId: 449,
-          title: "Data Wall",
-          strength: 0,
-          subtypes: ["wall"],
-        }).effectiveRunQuote!,
-        encounterStrength: 0,
-      };
+      const authoredRunQuote = card.rezzed
+        ? card.effectiveRunQuote
+        : card.effectivePostRezRunQuote?.complete === true
+          ? card.effectivePostRezRunQuote.effectiveRunQuote
+          : undefined;
+      const effectiveRunQuote = authoredRunQuote
+        ? {
+            ...authoredRunQuote,
+            encounterStrength:
+              authoredRunQuote.encounterStrength ??
+              authoredRunQuote.effectiveStrength,
+          }
+        : {
+            iceInstanceId: card.instanceId,
+            iceDefinitionId: facts.id,
+            effectiveStrength: strength!,
+            encounterStrength: strength!,
+            subroutines: structuredClone(facts.subroutines ?? []),
+          };
       const identity = {
         ...card,
         known: true as const,
-        definitionId: 449,
+        definitionId: facts.id,
         type: "ice" as const,
         owner: "corp" as const,
-        strength: 0,
-        subtypes: ["wall"],
+        strength: strength!,
+        subtypes: facts.subtypes.slice(),
       };
       if (card.rezzed) return { ...identity, rezzed: true, effectiveRunQuote };
-      return {
+      const unrezzed: VisibleCorpIcePostInstallFortIce = {
         ...identity,
         rezzed: false,
         effectivePostRezRunQuote: {
           context: "installed_post_rez",
           cardId: card.instanceId,
-          iceDefinitionId: 449,
-          targetServerId,
-          projectedServerId: targetServerId,
+          iceDefinitionId: facts.id,
+          targetServerId: projectedServerId,
+          projectedServerId,
           expiresAtStateVersion: input.playerView.stateVersion,
           complete: true,
           effectiveRunQuote,
@@ -31660,8 +31830,8 @@ function bindDataWallInstallRunQuotes(input: AiDecisionInput): void {
         effectiveRezCostQuote: {
           context: "installed",
           cardId: card.instanceId,
-          targetServerId,
-          projectedServerId: targetServerId,
+          targetServerId: projectedServerId,
+          projectedServerId,
           expiresAtStateVersion: input.playerView.stateVersion,
           complete: true,
           costKind: "fixed",
@@ -31670,6 +31840,11 @@ function bindDataWallInstallRunQuotes(input: AiDecisionInput): void {
           mandatoryAdditionalCosts: { agendaPoints: 0 },
         },
       };
+      // The baseline and the installation receipt describe the same authored
+      // fixed board; an existing unrezzed layer needs its current run fact too.
+      if (card.instanceId !== source.instanceId)
+        Object.assign(card, unrezzed, { effectiveRunQuote });
+      return unrezzed;
     });
     const installedSource = ice.at(-1)!;
     if (installedSource.rezzed)
@@ -31679,9 +31854,9 @@ function bindDataWallInstallRunQuotes(input: AiDecisionInput): void {
       context: "post_install_fort",
       actionId: action.actionId,
       cardId: source.instanceId,
-      iceDefinitionId: 449,
+      iceDefinitionId: source.definitionId,
       targetServerId,
-      projectedServerId: targetServerId,
+      projectedServerId,
       expiresAtStateVersion: input.playerView.stateVersion,
       iceOrder: cards.map((card) => card.instanceId),
       complete: true,
@@ -31692,10 +31867,10 @@ function bindDataWallInstallRunQuotes(input: AiDecisionInput): void {
     action.payload = {
       ...action.payload,
       cardId: source.instanceId,
-      sourceDefinitionId: 449,
+      sourceDefinitionId: source.definitionId,
       postInstallRezQuoteCardId: source.instanceId,
       postInstallRezQuoteTargetServerId: targetServerId,
-      postInstallRezQuoteProjectedServerId: targetServerId,
+      postInstallRezQuoteProjectedServerId: projectedServerId,
       postInstallRezQuoteExpiresAtStateVersion: input.playerView.stateVersion,
       postInstallRezQuoteComplete: true,
       postInstallRezQuoteCostKind: "fixed",
@@ -31706,7 +31881,7 @@ function bindDataWallInstallRunQuotes(input: AiDecisionInput): void {
         installedSource.effectivePostRezRunQuote.effectiveRunQuote,
       ),
       postInstallFortRunQuoteJson: JSON.stringify(quote),
-      postInstallRezQuoteDomain: current.ice.every(
+      postInstallRezQuoteDomain: currentIce.every(
         (card) => card.rezzed === true,
       )
         ? "single_source_rez"
@@ -31732,7 +31907,7 @@ function bindDataWallInstallRunQuotes(input: AiDecisionInput): void {
             } = card;
             return installed;
           }),
-          // This scene explicitly uses only invariant zero-strength Data Walls.
+          // Each caller declares the fixed ICE identities and current cost frame.
           afterSourceRezIce: ice.map((card) => ({
             ...card,
             rezzed: true,

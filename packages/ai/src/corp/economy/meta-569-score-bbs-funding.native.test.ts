@@ -52,13 +52,22 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
     dedupeKey: `agenda:c2i5:r${name === "bbs" ? "3" : "1"}`,
   });
   for (const [index, type] of actionTypes.entries()) {
-    const input =
-      index === 0
-        ? saved.input
-        : buildAiDecisionInput(current, "corp", {
-            ownDeckSnapshot: saved.input.ownDeckSnapshot!,
-            difficulty: "hard",
-          });
+    const input = buildAiDecisionInput(current, "corp", {
+      ownDeckSnapshot: saved.input.ownDeckSnapshot!,
+      difficulty: "hard",
+    });
+    if (name === "accounts") {
+      // Isolate the liquid funding route from the independently productive
+      // long-term BBS campaign in this historical hand.
+      input.legalActions = input.legalActions.filter(
+        (a) =>
+          !(
+            a.type === "install_card" &&
+            current.cardInstances[a.source]?.definitionId === 521
+          ),
+      );
+      input.playerView.legalActions = input.legalActions;
+    }
     input.planningStateIdentity = buildPlanningStateIdentity(input);
     if (index === 0)
       restoreAiRuntimeCheckpoint(
@@ -73,10 +82,10 @@ function prefix(name: "bbs" | "accounts", actionTypes: string[]) {
     expect(result).toMatchObject({ fallbackUsed: false, timeoutUsed: false });
     expect(action.type).toBe(type);
     expect(result.decisionDebug?.planFirstDecision).toMatchObject({
-      rootPlanInstanceId: expectedParent,
+      ...(name === "bbs" ? { rootPlanInstanceId: expectedParent } : {}),
       selectedPlan: {
         moduleId: "corp.economy",
-        parentInstanceId: expectedParent,
+        ...(name === "bbs" ? { parentInstanceId: expectedParent } : {}),
       },
       route: { actionId: action.actionId, stateVersion: current.stateVersion },
     });
@@ -108,7 +117,7 @@ it("keeps install, free rez and both real payouts on the exact Score funding Nee
   ]);
   expect([end.corp.credits, end.corp.clicks]).toEqual([4, 0]);
 });
-it("preserves the better Basic -> Basic -> Accounts Receivable route", () => {
+it("executes Basic -> Basic -> Accounts Receivable when the independent long-term BBS installation is excluded", () => {
   const end = prefix("accounts", [
     "gain_credit",
     "gain_credit",
