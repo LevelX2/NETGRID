@@ -38,6 +38,7 @@ export function corpGenericDefensePriorityClass(
         // Current executability does not make ordinary remote prebuild expire.
         // Its exact parent remains P6; score support has a separate delegated
         // contract, and concrete central pressure retains its own priority.
+        signal.handArchiveDrawHorizon !== undefined ||
         (signal.immediateInstallSupport && signal.parentKind !== "remote") ||
         (signal.phase === "install_defense_support" &&
           signal.protectedCentralServerId !== undefined &&

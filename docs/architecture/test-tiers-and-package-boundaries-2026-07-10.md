@@ -180,6 +180,12 @@ Für KI-Checkpoints gelten zusätzlich folgende Fixture-Verträge:
   der residenten Planung einer inzwischen anders gewählten Aktion kombiniert
   werden. Zielwechsel müssen Parent, Step und Route konsistent neu binden;
   Engine-Legalität und Replay bleiben eigene Assertions.
+- Ein Nachweis für eine vollständig gebundene Run-Fortsetzung lässt die KI
+  den Run selbst beginnen und trägt den residenten Parent samt Risikovertrag
+  durch die Folgeschritte. Ein manuell begonnenes Fenster ohne diesen Parent
+  kann zulässig nur partielle Sicherheit bewerten; daraus folgt kein Fehler
+  des Vollpfad-Owners. Budgetgegenfälle prüfen die tatsächliche vollständige
+  Erreichbarkeit, statt sämtliche nützlichen Teilaktionen zu verbieten.
 - Berichtstests simulieren nur so viele Entscheidungen, wie ihre angeforderten
   Snapshots benötigen. Funktionale Vollspieltests erhalten ein explizites
   Zeitfenster mit Abstand zur gemessenen Laufzeit. Trigger, Legalität,

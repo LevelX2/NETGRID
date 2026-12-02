@@ -38,6 +38,11 @@ projizierten Root vergleichen. Corp-Abwurfqualität und Runner-Entscheidung zum
 Discovery-Run werden getrennt bewertet; nachträglich erkannte Agendapunkte
 machen einen vorherigen Zugriff nicht zu einem damals bekannten sicheren Steal.
 
+Ob eine Aktion angeboten war, entscheidet die vollständige historische
+`LegalActions`-Menge. Fehlende Ablehnungsdiagnostik ist kein fehlendes Angebot:
+Die gewählte Aktion hat insbesondere keinen Ablehnungsgrund. Begrenzte
+`whyNot`- oder Alternativenauszüge ersetzen diesen Angebotsnenner nicht.
+
 Kompakte Replaynachweise erhalten für jedes angewandte Ereignis die originale
 private Engine-Aktion aus dem Journal. `trace.appliedDecision` bezeichnet die
 ausgewählte KI-Aktion und genügt dafür nicht: Bei einer zufällig ausgewählten

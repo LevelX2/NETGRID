@@ -4595,6 +4595,22 @@ benötigten installierten Effekt. Ein Reparaturklick und der folgende
 Funktionsklick müssen finanzierbar sein. Ein unabhängiger Reparaturplan oder
 eine synthetische Zustandsaktion entsteht nicht.
 
+Die echte Archives-Root-Rückgewinnung bleibt physisch bei
+`corp.defend_servers`, einschließlich ihrer gebundenen optionalen Rez-Choice.
+Als Vorbereitung des bestehenden P3-Ziehhorizonts darf sie eine geschlossene,
+unbedingte Recyclingfunktion mit einem Aktionsklick und ohne Creditkosten
+zulassen. Dafür müssen Rückgewinnung, aktueller tatsächlicher Rez und alle
+benötigten Funktionsklicks gemeinsam finanziert sein. Die verbleibenden offenen
+Nichtagenda-Archivziele müssen für jede benötigte Rückführung ausreichen; die
+zurückgewonnene Quelle selbst zählt nicht mehr dazu. Der Pflichtbedarf stammt
+aus `corpMandatoryBaseDrawQuote.baseCount`, der den Virusanteil bereits enthält.
+In der echten Rez-Choice werden Bedarf, Ziele und Budget aus dem neuen
+Engine-Frame erneut geprüft. Fehlende Pflichtziehfakten scheitern sichtbar;
+unbekannte Zusatzkosten oder Funktionen erhalten keine Zulassung. Erst nach
+dem tatsächlichen Rez übernimmt der Hand-Owner die aktuellen Aktivierungen und
+privaten Kartenwahlen. Die Vorbereitung erzeugt weder zukünftige Action-IDs
+noch eine vorgezogene F&E-Karte und garantiert keinen sicheren Gegnerzug.
+
 Auch nach gedecktem unmittelbarem Bedarf bleiben die exakt erkannten aktiven
 Funktionen bei diesem Hand-Owner. Ihre aktuelle Semantik ist ein bekannter
 Fähigkeitseinsatz; ohne dünnes HQ beziehungsweise fehlenden normalen

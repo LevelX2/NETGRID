@@ -13,6 +13,7 @@ import {
   unresolvedChoiceFailure,
 } from "../../runtime/plan-bound-choice-contract";
 import { PlanResolutionFailure } from "../../plans/plan-resolution-failure";
+import { corpHandArchivePreparationValue } from "../hand-management/hand-archive-preparation-value";
 
 /** A staged consumable strength burst is useful only with a real funded ICE target.
  * This is preparation, never a certificate that the future run will be denied. */
@@ -202,8 +203,20 @@ export function corpArchivesRootRecoverySignal(
     1,
     allocation,
   );
+  const handArchive =
+    candidate.costProfile.costKnownStatus === "known" &&
+    action.costs.every((cost) =>
+      Object.keys(cost).every((key) => key === "credits" || key === "clicks"),
+    )
+      ? corpHandArchivePreparationValue(input, target, {
+          clicks: candidate.costProfile.clickCost,
+          credits: candidate.costProfile.creditCost + rez.finalCredits,
+        })
+      : undefined;
   if (
-    (delta === undefined && income === undefined) ||
+    (delta === undefined &&
+      income === undefined &&
+      handArchive === undefined) ||
     candidate.sourceDefinitionId === undefined
   )
     return undefined;
@@ -215,9 +228,11 @@ export function corpArchivesRootRecoverySignal(
     sourceDefinitionIds: [candidate.sourceDefinitionId],
     actionIds: [action.actionId],
     urgent: false,
-    value: delta === undefined ? income! : 8 + delta,
-    evidenceCode:
-      delta === undefined
+    ...(handArchive ? { handArchiveDrawHorizon: handArchive.horizon } : {}),
+    value: handArchive?.value ?? (delta === undefined ? income! : 8 + delta),
+    evidenceCode: handArchive
+      ? "corp_archives_recovery_restores_mandatory_draw_horizon"
+      : delta === undefined
         ? "corp_archives_recovery_has_exact_immediate_positive_income"
         : "corp_archives_recovery_stages_funded_visible_strength_support",
   };
@@ -317,6 +332,24 @@ export function corpArchivesRootRezChoiceSignal(
           0,
         )
       : undefined;
+  const handArchive =
+    quote &&
+    (quote.costPayload.agendaPointCost === undefined ||
+      quote.costPayload.agendaPointCost === 0) &&
+    quote.costs.every((cost) =>
+      Object.keys(cost).every((key) => key === "credits" || key === "clicks"),
+    )
+      ? corpHandArchivePreparationValue(input, target, {
+          clicks: quote.costs.reduce(
+            (sum, cost) => sum + (cost.clicks ?? 0),
+            0,
+          ),
+          credits: quote.costs.reduce(
+            (sum, cost) => sum + (cost.credits ?? 0),
+            0,
+          ),
+        })
+      : undefined;
   if (
     rez &&
     quote &&
@@ -326,7 +359,8 @@ export function corpArchivesRootRezChoiceSignal(
       continuation.targetServerId,
       quote.costs[0]!.credits!,
     ) !== undefined ||
-      income !== undefined)
+      income !== undefined ||
+      handArchive !== undefined)
   )
     selected = rez.id;
   return {
@@ -340,9 +374,11 @@ export function corpArchivesRootRezChoiceSignal(
     value: 1,
     evidenceCode:
       selected === "rez"
-        ? income === undefined
-          ? "corp_restored_strength_support_funded_rez"
-          : "corp_restored_root_exact_positive_income"
+        ? handArchive
+          ? "corp_restored_root_funded_mandatory_draw_horizon"
+          : income === undefined
+            ? "corp_restored_strength_support_funded_rez"
+            : "corp_restored_root_exact_positive_income"
         : "corp_restored_root_decline_unproved_rez_value",
     choiceResolution: {
       kind: "archives_root_rez",
