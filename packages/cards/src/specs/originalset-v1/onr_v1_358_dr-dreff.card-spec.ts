@@ -16,7 +16,7 @@ export const cardSpec = {
       de: {
         title: "Dr. Dreff",
         rulesText:
-          "Wenn der Runner das letzte ICE dieses Datenforts passiert oder hier einen Run ohne ICE startet, darfst du ein ICE aus HQ wählen.\n\nZahle seine halben Rezkosten, abgerundet: Der Runner muss ihm begegnen. Der Run ist erst erfolgreich, wenn er es passiert. Trashe das ICE nach der Begegnung. Nur einmal pro Run auf dieses Datenfort.",
+          "Passiert der Runner hier das letzte ICE oder startet einen Run ohne ICE, darfst du ein HQ-ICE wählen.\n\nZahle seine halben Rezkosten, abgerundet: Der Runner begegnet ihm. Der Run ist erst nach seiner Passage erfolgreich. Trashe es nach der Begegnung. Nur einmal pro Run hier.",
       },
     },
   },

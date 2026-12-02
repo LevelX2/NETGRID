@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Trace 10-If trace is successful, give Runner a tag. Use this ability only when Runner accesses Turbeau Delacroix, and only once during each run on this fort.",
+    localizations: {
+      de: {
+        title: "Turbeau Delacroix",
+        rulesText:
+          "Trace 10 – Gib dem Runner bei Erfolg 1 Tag.\n\nNur beim Zugriff auf Turbeau Delacroix und nur einmal pro Run auf dieses Datenfort.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

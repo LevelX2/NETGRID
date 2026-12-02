@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Swap a piece of unrezzed ice on this fort with an ice card stored in HQ. The new ice card comes into play concealed. Use this ability only once during each run on this fort.",
+    localizations: {
+      de: {
+        title: "Omni Kismet, Ph.D.",
+        rulesText:
+          "Während eines Runs hier darfst du ein ungerezztes ICE dieses Forts gegen ein ICE aus HQ tauschen. Das neue ICE kommt verdeckt ins Spiel. Nur einmal pro Run hier.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

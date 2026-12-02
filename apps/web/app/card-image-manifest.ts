@@ -7,7 +7,7 @@ import {
 
 export const LOCAL_CARD_IMAGE_VERSION = "2026-05-23-local-onr-assets-3";
 export const LOCALIZED_DE_CARD_IMAGE_VERSION =
-  "2026-11-30-localized-de-assets-9";
+  "2026-12-02-localized-de-assets-10";
 
 const GENERATED_CARD_IMAGE_ENTRIES = [
   [3, "corp_identity_001", "generated-identities/corp_identity_001.png"],

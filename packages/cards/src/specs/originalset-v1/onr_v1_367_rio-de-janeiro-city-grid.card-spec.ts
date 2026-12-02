@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Roll a die whenever Runner passes a piece of rezzed ice during a run on this fort. On a 1, end the run.\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+    localizations: {
+      de: {
+        title: "Stadtnetz Rio de Janeiro",
+        rulesText:
+          "Würfle jedes Mal, wenn der Runner bei einem Run hier ein gerezztes ICE passiert. Bei einer 1: Beende den Run.\n\nInstalliere Regionen nur, wenn du den Rez bezahlen kannst; rezze sie dabei sofort. Pro Datenfort nur 1 Region; trashe ältere.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

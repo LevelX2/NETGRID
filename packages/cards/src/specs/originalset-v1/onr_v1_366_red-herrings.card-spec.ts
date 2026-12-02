@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "Runner must pay [5], in addition to any other costs, to steal agendas accessed from this fort, even on the run during which Runner trashes Red Herrings.",
+    localizations: {
+      de: {
+        title: "Falsche Fährten",
+        rulesText:
+          "Der Runner muss für das Stehlen jeder Agenda aus diesem Datenfort zusätzlich 5 Credits zahlen. Das gilt auch im Run, in dem er Falsche Fährten trasht.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

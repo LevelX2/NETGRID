@@ -1,6 +1,6 @@
 # Card-Asset-Retention
 
-Stand: 2026-11-30
+Stand: 2026-12-02
 
 ## Current-State-Vertrag
 
@@ -48,34 +48,32 @@ Generierungs- und Renderkommandos.
 ## Originalset-Upgrades
 
 Das Originalset enthält 26 Upgrades, Collector-Nummern 349–374 und
-Definitions-IDs 561–586. Die ersten zehn, Collector-Nummern 349–358 und
-Definitions-IDs 561–570, besitzen eigene Illustrationen und vollständige
-deutsche Kartenbilder im vorhandenen silbernen Wartungsfenster-Rahmen.
-Die Motive stehen auf ausdrücklichen Nutzerwunsch groß, scharf und klar im
-Vordergrund. Erdferkel übernimmt die bestätigte Stilprobe. Die
-[Motiv- und Promptquelle](../ui-designsets/originalset-upgrades/README.md)
-bindet alle zehn mit dem integrierten Imagegen-Werkzeug erzeugten Bilder.
+Definitions-IDs 561–586. Für 25 liegen eigene, mit dem integrierten
+Imagegen-Werkzeug erzeugte Illustrationen vor. 23 deutsche Vollkarten sind
+im aktuellen silbernen Wartungsfenster-Geräterahmen eingebunden; Mobiles
+U-Boot und Stadtnetz Singapur warten mit fertigen Bildern auf die
+[Kürzungsentscheidung](../ui-designsets/originalset-upgrades/text-review-standard-frame.md).
+Nur Washington, D.C., City Grid besitzt noch keine eigene Illustration.
+Die [Motiv- und Promptquelle](../ui-designsets/originalset-upgrades/README.md)
+bindet alle 25 Bilder und ihre tatsächlichen Generierungsprompts.
 
-Deutsche Namen, vollständige Regeln, Typen und gedruckte Werte stammen aus
-den CardSpecs. Der deutsche Tooltipkatalog und das Bildmanifest enthalten
-identische Texte. Bizarre Verschlüsselung verwendet die Errata mit
-verzögerter direkter Wertung statt dem abweichenden alten Drucktext.
-Die Texte verwenden 28 bis 31 px. Stationsnetz Crystal Palace und
-Dr. Dreff benötigen 29,5 px; sämtliche Regeln bleiben vollständig.
-Heulsuse erhält den Markerbegriff Crying-Counter aus der Oberfläche.
-Stationsnetz Crystal Palace enthält alle Regionsregeln. Dr. Dreff verwendet
-den Errata-Auslöser und erzwingt die einmalige vorübergehende HQ-ICE-Begegnung
-für halbe, abgerundete Rezkosten; das ICE wird nicht installiert oder gerezzt.
-Der [Asset-Einstieg](../../data/card-assets/localized/de/README.md) führt die
-Kartenbilder und Originalkosten.
+Der gemeinsame Upgrade-Rahmen enthält seitliche Gerätegehäuse, ein großes
+Typfeld und mattschwarze Creditsymbole. Bildfenster (676 × 528 px) und
+Standardtextfeld bleiben unverändert. Zu lange Regeltexte werden vor der
+Übernahme zusammen mit dem Nutzer gleichbedeutend gekürzt. Sämtliche
+freigegebenen Volltexte passen mit 28 bis 36 px. Die deutschen CardSpecs,
+Bildmanifest und Tooltipkatalog führen denselben Wortlaut. Die Originalwerte
+bleiben erhalten; Bizarre Verschlüsselung, Dr. Dreff und Mobiles U-Boot
+berücksichtigen die einschlägigen Errata. Mechanik und englische Identität
+ändern sich durch die Bildproduktion nicht.
 
-`cards.de.json` bindet insgesamt 43 Karten: alle 33 Agenden und zehn von
-26 Upgrades. Seine Typ- und Umfangsangaben unterscheiden verfügbare und
+`cards.de.json` bindet insgesamt 56 Karten: alle 33 Agenden und 23 von
+26 Upgrades. Typ- und Umfangsangaben unterscheiden verfügbare und
 lokalisierte Karten. `scripts/generate-localized-card-skin-data.mjs` erhält
-die vorhandenen Illustrationsbindungen und aktualisiert die Anzeige aus
-den kanonischen Autorenquellen. Weitere Upgrades benötigen ihre eigene
-Illustration und vollständige deutsche CardSpec-Fassung, bevor ihre
-Bildbindung hinzukommt. Die übrigen 16 Upgrades zeigen weiterhin Englisch.
+die Illustrationsbindungen und aktualisiert die Anzeige aus den kanonischen
+Autorenquellen. Weitere Upgrades benötigen eine eigene Illustration und
+vollständige deutsche CardSpec-Fassung, bevor ihre Bildbindung hinzukommt.
+Die drei noch nicht eingebundenen Upgrades zeigen weiterhin Englisch.
 
 Der private Importbestand enthält alle 26 englischen Originalkartenbilder.
 Die verwalteten Master der Sammlung `personal` sind nach dem Decodieren
