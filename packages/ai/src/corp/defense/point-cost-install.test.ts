@@ -126,29 +126,37 @@ describe("Native point-paid Corp Defense install contract", () => {
     });
     expect(hashGameState(state)).toBe(originalHash);
   });
-  it("admits the funded point-paid layer through the existing Defense route", () => {
-    const capture = fixture(),
-      input = nativeInput(capture);
+  it("keeps the point-paid installation uncertified without a complete current post-install quote", () => {
+    const capture = fixture();
     expect(
       Object.values(capture.checkpoint.validation).every((v) => v === true),
     ).toBe(true);
     expect(hashGameState(capture.state)).toBe(capture.checkpoint.stateHash);
-    const decision = restoredDecision(input, capture);
-    expect(decision.actionId).toBe(installId);
-    expect(
-      decision.decisionDebug?.planFirstDecision?.selectedPlan,
-    ).toMatchObject({
-      moduleId: "corp.defend_servers",
-      executionState: "executor",
-      phase: "defense",
+    const native = buildAiDecisionInput(capture.state, "corp", {
+      difficulty: "hard",
+      ownDeckSnapshot: capture.checkpoint.input.ownDeckSnapshot,
     });
+    const action = native.legalActions.find((a) => a.actionId === installId)!;
+    expect(action.payload).toMatchObject({
+      postInstallRezQuoteMandatoryAgendaPointCost: 1,
+      postInstallRezQuoteDomain: "single_source_rez",
+    });
+    expect(
+      JSON.parse(
+        action.payload!.postInstallSourceRezBranchesQuoteJson as string,
+      ),
+    ).toMatchObject({ complete: false });
+    const decision = restoredDecision(native, capture);
+    expect(decision.actionId).not.toBe(installId);
+    // Its separate point-payment arithmetic is valid. That does not supply
+    // the missing whole-fort proof required for live installation admission.
     expect(
       corpDefensePortfolioHasExecutableRoute(exactRouteContext(capture), [
         capture.signal,
       ]),
     ).toBe(true);
   });
-  it("executes the chosen install and charges exactly one real agenda point on rez", () => {
+  it("executes a native install and charges exactly one real agenda point on the Defense-owned rez", () => {
     const capture = fixture();
     let state: GameState = structuredClone(capture.state);
     const apply = (
@@ -170,7 +178,7 @@ describe("Native point-paid Corp Defense install contract", () => {
       if (!result.ok) throw Error(result.error.message);
       state = result.state;
     };
-    apply("corp", restoredDecision(nativeInput(capture), capture).actionId!);
+    apply("corp", installId);
     expect(state.corp.credits).toBe(4);
     apply("corp", "cb");
     apply("corp", "c9");
