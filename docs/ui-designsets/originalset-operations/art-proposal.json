@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "netgrid-operation-art-proposal-v1",
+  "status": "proposal",
+  "scope": "Originalset Operations 281–290",
+  "direction": "Unterscheidbare Vorgänge, Gegenstände und Menschen; keine wiederkehrende Hauptfigur. Umgebung schützt wesentliche Motive vor dem Kartenausschnitt.",
+  "cards": [
+    {
+      "cardId": 493,
+      "printingId": "onr_v1_281_accounts-receivable",
+      "title": "Forderungseinzug",
+      "motif": "Automatisierte Abrechnung ohne Personen",
+      "art": "art/onr_v1_281_accounts-receivable.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Forderungseinzug. An automated receivables clearing machine in a pale stone corporate cash office. Sealed invoice trays feed a precision bronze sorting wheel; a transparent armored tube delivers orderly stacks of dark metallic credit tokens into a secure collection cassette. Make the physical flow from invoices to received money instantly readable. Central machine at medium distance, ivory daylight and restrained blue status light. No people, faces or portraits.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "c8d08b69b374a510fb7779a127e239e66f3473f7fe655ac23fd1b9aa8f50abe8"
+      }
+    },
+    {
+      "cardId": 494,
+      "printingId": "onr_v1_282_annual-reviews",
+      "title": "Jahresgespräche",
+      "motif": "Jahresgespräch mit zwei deutlich verschiedenen älteren Personen",
+      "art": "art/onr_v1_282_annual-reviews.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Jahresgespräche. An annual employee review in a bright moss-green glass atrium. A senior woman director with closely cropped silver hair and a plum jacket sits to the left of a low triangular table. Opposite her is a stocky middle-aged dark-skinned bald male employee in a light grey work shirt. They exchange three physical translucent evaluation folders, listening thoughtfully. Wide side view, both complete heads clearly below the top quarter, small figures within the architecture. Leaf shadows, soft green daylight and warm wood. No youthful dark-haired woman, no character portrait.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "8bcbbd06cd596f981328dcbe8ba70dd32e53d0524fa1badd181fd3d2a4543e3a"
+      }
+    },
+    {
+      "cardId": 495,
+      "printingId": "onr_v1_283_audit-of-call-records",
+      "title": "Verbindungsdatenprüfung",
+      "motif": "Optische Datenforensik ohne Personen",
+      "art": "art/onr_v1_283_audit-of-call-records.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Verbindungsdatenprüfung. A physical communications-forensics bench viewed obliquely from above in a dark blue telecommunications laboratory. Two luminous cyan optical-fiber paths snake from different recording spools through glass prisms and converge at one amber locator crystal; precision robotic probes isolate the matching signal. Dense but readable cable routing, steel reel housings, cold cyan light and a single amber focal point. Show tangible forensic hardware and captured connection paths, not a floating UI. No people or faces.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "963403cbb87e9cef190a5b5522f48432bf958b111673fa8550330eca7a7722fb"
+      }
+    },
+    {
+      "cardId": 496,
+      "printingId": "onr_v1_284_chance-observation",
+      "title": "Zufallsbeobachtung",
+      "motif": "Zufälliger Blick aus einer nächtlichen Hochbahn",
+      "art": "art/onr_v1_284_chance-observation.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Zufallsbeobachtung. An elderly East Asian male commuter, balding with thin round glasses and a worn ochre raincoat, notices something by chance from inside a rain-streaked elevated tram. He sits small at the lower right, seen from behind in three-quarter view. Outside across the central window, a distant hooded courier crosses an industrial service bridge, briefly exposed by a passing light. The passenger's gaze and the reflection create the unexpected observation. Wide environmental scene, night indigo, violet city reflections and muted ochre, no portrait. No young dark-haired woman.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "340069902b4795af0996d453b2021f3c458b273667d36abe137aeacfe5d33d2f"
+      }
+    },
+    {
+      "cardId": 497,
+      "printingId": "onr_v1_285_closed-accounts",
+      "title": "Kontosperrung",
+      "motif": "Mechanisch versiegeltes Konto ohne Personen",
+      "art": "art/onr_v1_285_closed-accounts.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Kontosperrung. A corporate bank's armored payment terminal at the instant an account is frozen. Heavy red-lit metal shutters slide across a transparent vault containing a dark credit-token cassette; a mechanical locking clamp closes across the central payment channel. The tokens remain visibly trapped behind reinforced glass. Medium-wide still-life view in a sterile white-grey bank alcove, stark crimson lock lights and cold steel. The mechanism and blocked access tell the story without words or symbols. No people, faces, hands, readable text or giant padlock icon.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "987bc8e859c13eea5d993c88bc9769c1b560c1881064bb39ec2a844c34dade2c"
+      }
+    },
+    {
+      "cardId": 498,
+      "printingId": "onr_v1_286_corporate-detective-agency",
+      "title": "Konzern-Detektei",
+      "motif": "Älterer Ermittler im mobilen Büro",
+      "art": "art/onr_v1_286_corporate-detective-agency.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Konzern-Detektei. An older Black male corporate detective with a shaved head, short grey beard, wire-rim glasses and a heavy cream coat works inside a cramped mobile investigation van. Medium-wide profile view, not a portrait. He links two physical evidence capsules with thin red tracking threads across a foldout map table; surveillance optics, radio equipment and a rain-smeared city street surround him. Olive-grey upholstery, warm tungsten task light and muted red indicators. Keep his complete head well inside the center of the image, plenty of van interior around him. No other people and no young dark-haired woman.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "04b26126d1fc600ae85d409950805b683d621f021236f1a1009fcd29d56f7c41"
+      }
+    },
+    {
+      "cardId": 499,
+      "printingId": "onr_v1_287_datapool-by-zetatech",
+      "title": "Datenpool® von Zetatech",
+      "motif": "Architektonischer Datenpool ohne Personen",
+      "art": "art/onr_v1_287_datapool-by-zetatech.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Datenpool® von Zetatech. A monumental terraced data reservoir inside a cavernous corporate server hall. Circular liquid-cooled memory basins step down toward a single central black data core, surrounded by optical spines. Two slender amber tracing beacons above the core emit distinct converging light paths, making a target emerge from the immense shared pool. Wide architectural view with real physical servers and flowing liquid, luminous turquoise, deep violet shadows and small amber accents. No people, human silhouettes, faces, mascots, lettering or logos.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "acd9969ddc0e76bd9a87f606a567a96674c5ea92c24be44da7ee30494d48f138"
+      }
+    },
+    {
+      "cardId": 500,
+      "printingId": "onr_v1_288_day-shift",
+      "title": "Tagschicht",
+      "motif": "Schichtbeginn als weite Fabrikszene",
+      "art": "art/onr_v1_288_day-shift.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Tagschicht. Morning shift begins in a vast industrial loading hall. Warm sunrise pours through high factory windows onto orderly workstations. Three small workers seen mostly from the back pass through an open equipment gate: a stocky older man in rust-red coveralls, a tall young Black man with a blue safety vest, and an older woman with reddish-grey braids tucked under a hardhat. They carry tools toward the day's work, not toward the viewer. Wide panoramic environment, machinery and dawn light dominate; complete figures in the central area, no close-up faces. Honey yellow, faded red, cool grey.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "aabeb3b0257257104636d9909b3559664147723e661debbafe062c93fc0aeb0b"
+      }
+    },
+    {
+      "cardId": 501,
+      "printingId": "onr_v1_289_edgerunner-inc-temps",
+      "title": "Edgerunner-Zeitarbeiter",
+      "motif": "Unverwechselbares temporäres Installationsteam",
+      "art": "art/onr_v1_289_edgerunner-inc-temps.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Edgerunner-Zeitarbeiter. Three clearly different temporary installers work rapidly at adjacent open server cabinets in a night-shift machine room. A broad middle-aged Latino man with close-cropped hair and protective goggles slots a module into the center rack. A tall Black woman with tied-back auburn curls and orange work overalls connects a cable to the right; an older slender East Asian male technician with white cropped hair kneels by the left cabinet. Portable crates and tool cases show a visiting crew. Wide three-quarter scene with complete heads and hands well inside the composition. Cobalt work light and amber rack lights, dynamic teamwork, no single protagonist, no pale woman with short black hair.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "621eb9671bbade2ce468ab8748283a728e1cea6e10fd72963da5e2abf79bf5df"
+      }
+    },
+    {
+      "cardId": 502,
+      "printingId": "onr_v1_290_efficiency-experts",
+      "title": "Effizienzexperten",
+      "motif": "Präzise Prozessoptimierung ohne Personen",
+      "art": "art/onr_v1_290_efficiency-experts.png",
+      "artPrompt": "Use case: stylized-concept.\nAsset type: original illustration for a NETGRID cyberpunk strategy card, artwork only, one image.\nStyle: detailed realistic science-fiction concept painting, tangible machinery, subtle brushwork and cinematic light. Develop this card's own composition and palette, not a series starring a recurring character.\nPrimary request: Effizienzexperten. A sleek physical factory conveyor seen from a dynamic elevated diagonal angle. Three compact non-humanoid robotic arms reconfigure modular production fixtures into a clean synchronized flow; a tangled unused cable harness and an idle redundant tool sit off to the side while identical finished metal components move neatly through the central station. Make optimization and reduced waste visible through the physical arrangement, not charts. Brushed silver, pale lime-green task lights, clean off-white factory surfaces and crisp warm highlights. No people, faces, humanoid robots, UI charts, text or logos.\nComposition/framing: landscape 3:2, full-bleed continuous environment in every corner. Compose a medium-wide or wide scene, not a character portrait. Keep complete heads, faces, hands and essential machinery inside the central 65 percent of the width and between 30 and 75 percent of the image height. The upper 25 percent must contain only real scene background with no crucial subject because the card title overlaps it. Leave generous real environment around essential objects on all sides; nothing essential touches an edge.\nConstraints: original art only. No recurring protagonist. No young pale woman with a short dark bob. No readable text, numbers, lettering, brands, logos, watermarks, card borders, frames, black bars or interface overlays. Not a collage or contact sheet. No official card imagery. Opaque background.",
+      "generation": {
+        "method": "imagegen built-in",
+        "generatedOn": "2026-12-03",
+        "sha256": "22972516f209c2a448a54c8773862041cd1afdcf2441c369b157538b7d98a3f3"
+      }
+    }
+  ]
+}
