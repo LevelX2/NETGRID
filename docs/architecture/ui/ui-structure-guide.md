@@ -45,6 +45,24 @@ Wahl-Tooltip. Verdeckte Karten, erzwungene Kartenrückseiten und Vorschauen
 zeigen dieses Zustandsbadge nicht. Die UI liest ausschließlich die aktuelle
 Spieleransicht; neue Karten benötigen dafür keine eigene Sonderbehandlung.
 
+## Spielbare Handkarten
+
+Unter Optionen → Darstellung steuert „Spielbare Handkarten hervorheben“ einen
+dezenten grünen Rahmen an eigenen HQ-/Grip-Karten. Die Option ist zunächst
+aktiv und liegt mit den übrigen lokalen Anzeigeoptionen in
+`netgrid.gameplaySettings.v1`. Sie verändert keinen Match-State.
+
+Die Markierung verwendet dieselben angebotenen Kartenaktionen wie das
+Handkartenmenü: Mindestens eine `install_card`-, `play_event`- oder
+`play_operation`-Aktion muss die Karte als Quelle binden. Kosten, Timing und
+Ziele werden ausschließlich von der Engine bestimmt. Zielreferenzen fremder
+Aktionen oder reine Reparatur-/Abwurfentscheidungen markieren eine Karte
+nicht als spielbar. Bei gesperrten Eingaben entfällt der Rahmen. Kartenbilder,
+Textkarten und Kompaktkarten verwenden dieselbe Darstellung; Auswahlrahmen
+behalten Vorrang. Der zugängliche Kartenname ergänzt den lokalisierten Hinweis
+„Jetzt spielbar“. Ablagezonen, installierte Karten und gegnerische Karten
+erhalten diese Handkartenmarkierung nicht.
+
 ## Kartenaktionsmenüs
 
 `features/cards/CardActionsPopover.tsx` zeigt die angebotenen Aktionen direkt

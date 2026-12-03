@@ -10420,6 +10420,11 @@ section[data-testid="legal-actions"].cueHighlight {
   font-size: calc(10px * var(--lane-card-scale, 1));
 }
 
+.card.playableHandCard {
+  outline: 2px solid color-mix(in srgb, var(--ok), transparent 32%);
+  outline-offset: 1px;
+}
+
 .card.selectedActionSource {
   outline: 2px solid color-mix(in srgb, var(--runner), white 18%);
   outline-offset: 2px;

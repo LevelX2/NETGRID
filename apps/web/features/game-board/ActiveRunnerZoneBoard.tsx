@@ -39,6 +39,7 @@ type DiscardOption = {
 export function ActiveRunnerZoneBoard({
   view,
   actionDisabled,
+  playableHandHighlightEnabled = false,
   activeHighlight,
   selectedActionContext,
   selectedDiscardOptionIdSet,
@@ -62,6 +63,7 @@ export function ActiveRunnerZoneBoard({
 }: {
   view: PlayerView;
   actionDisabled: boolean;
+  playableHandHighlightEnabled?: boolean;
   activeHighlight: BoardHighlight | null;
   selectedActionContext: ActionContext | null;
   selectedDiscardOptionIdSet: ReadonlySet<SelectionId>;
@@ -126,6 +128,7 @@ export function ActiveRunnerZoneBoard({
                 card={displayCard}
                 displayMode={cardDisplayMode}
                 hiddenSide={view.side}
+                highlightPlayableHandCard={playableHandHighlightEnabled}
                 selected={
                   selectedActionContext?.kind === "card" &&
                   selectedActionContext.id === card.instanceId

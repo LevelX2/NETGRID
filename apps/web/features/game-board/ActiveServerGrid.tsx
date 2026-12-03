@@ -66,6 +66,7 @@ type DiscardOption = {
 export function ActiveServerGrid({
   view,
   actionDisabled,
+  playableHandHighlightEnabled = false,
   activeHighlight,
   activeRunTargetIds,
   activeRunIceId,
@@ -95,6 +96,7 @@ export function ActiveServerGrid({
 }: {
   view: PlayerView;
   actionDisabled: boolean;
+  playableHandHighlightEnabled?: boolean;
   activeHighlight: BoardHighlight | null;
   activeRunTargetIds: string[];
   activeRunIceId: string | null;
@@ -454,6 +456,9 @@ export function ActiveServerGrid({
                                         card={displayCard}
                                         displayMode={cardDisplayMode}
                                         hiddenSide={view.side}
+                                        highlightPlayableHandCard={
+                                          playableHandHighlightEnabled
+                                        }
                                         selected={
                                           selectedActionContext?.kind ===
                                             "card" &&

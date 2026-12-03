@@ -65,6 +65,7 @@ export function OptionsPanel({
   actionPanelMode,
   aiDecisionDebugOverlayEnabled,
   exposedCardHighlightEnabled,
+  playableHandHighlightEnabled,
   audioEnabled,
   audioVolume,
   cardTooltipHoverDelayMs,
@@ -100,6 +101,7 @@ export function OptionsPanel({
   onActionPanelMode,
   onAiDecisionDebugOverlayEnabled,
   onExposedCardHighlightEnabled,
+  onPlayableHandHighlightEnabled,
   onAudioEnabled,
   onAudioVolume,
   onCardTooltipHoverDelayMs,
@@ -135,6 +137,7 @@ export function OptionsPanel({
   actionPanelMode: ActionPanelMode;
   aiDecisionDebugOverlayEnabled: boolean;
   exposedCardHighlightEnabled: boolean;
+  playableHandHighlightEnabled: boolean;
   audioEnabled: boolean;
   audioVolume: number;
   cardTooltipHoverDelayMs: CardTooltipHoverDelayMs;
@@ -170,6 +173,7 @@ export function OptionsPanel({
   onActionPanelMode(value: ActionPanelMode): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
   onExposedCardHighlightEnabled(value: boolean): void;
+  onPlayableHandHighlightEnabled(value: boolean): void;
   onAudioEnabled(value: boolean): void;
   onAudioVolume(value: number): void;
   onCardTooltipHoverDelayMs(value: CardTooltipHoverDelayMs): void;
@@ -277,6 +281,7 @@ export function OptionsPanel({
               actionPanelMode={actionPanelMode}
               aiDecisionDebugOverlayEnabled={aiDecisionDebugOverlayEnabled}
               exposedCardHighlightEnabled={exposedCardHighlightEnabled}
+              playableHandHighlightEnabled={playableHandHighlightEnabled}
               onAutoCorpMandatoryDrawEnabled={onAutoCorpMandatoryDrawEnabled}
               onAutoDiscardEnabled={onAutoDiscardEnabled}
               onAutoEndTurnEnabled={onAutoEndTurnEnabled}
@@ -286,6 +291,7 @@ export function OptionsPanel({
               onActionPanelMode={onActionPanelMode}
               onAiDecisionDebugOverlayEnabled={onAiDecisionDebugOverlayEnabled}
               onExposedCardHighlightEnabled={onExposedCardHighlightEnabled}
+              onPlayableHandHighlightEnabled={onPlayableHandHighlightEnabled}
             />
             <AiPacingSettings mode={aiPacingMode} onMode={onAiPacingMode} />
             <ActionCueSettings
@@ -356,6 +362,7 @@ export function OptionsPanel({
               actionPanelMode={actionPanelMode}
               aiDecisionDebugOverlayEnabled={aiDecisionDebugOverlayEnabled}
               exposedCardHighlightEnabled={exposedCardHighlightEnabled}
+              playableHandHighlightEnabled={playableHandHighlightEnabled}
               onAutoCorpMandatoryDrawEnabled={onAutoCorpMandatoryDrawEnabled}
               onAutoDiscardEnabled={onAutoDiscardEnabled}
               onAutoEndTurnEnabled={onAutoEndTurnEnabled}
@@ -365,6 +372,7 @@ export function OptionsPanel({
               onActionPanelMode={onActionPanelMode}
               onAiDecisionDebugOverlayEnabled={onAiDecisionDebugOverlayEnabled}
               onExposedCardHighlightEnabled={onExposedCardHighlightEnabled}
+              onPlayableHandHighlightEnabled={onPlayableHandHighlightEnabled}
             />
             <AudioSettings
               enabled={audioEnabled}
@@ -1010,6 +1018,7 @@ function GameplaySettings({
   actionPanelMode,
   aiDecisionDebugOverlayEnabled,
   exposedCardHighlightEnabled,
+  playableHandHighlightEnabled,
   onAutoCorpMandatoryDrawEnabled,
   onAutoDiscardEnabled,
   onAutoEndTurnEnabled,
@@ -1019,6 +1028,7 @@ function GameplaySettings({
   onActionPanelMode,
   onAiDecisionDebugOverlayEnabled,
   onExposedCardHighlightEnabled,
+  onPlayableHandHighlightEnabled,
 }: {
   section: "flow" | "display";
   autoCorpMandatoryDrawEnabled: boolean;
@@ -1030,6 +1040,7 @@ function GameplaySettings({
   actionPanelMode: ActionPanelMode;
   aiDecisionDebugOverlayEnabled: boolean;
   exposedCardHighlightEnabled: boolean;
+  playableHandHighlightEnabled: boolean;
   onAutoCorpMandatoryDrawEnabled(value: boolean): void;
   onAutoDiscardEnabled(value: boolean): void;
   onAutoEndTurnEnabled(value: boolean): void;
@@ -1039,6 +1050,7 @@ function GameplaySettings({
   onActionPanelMode(value: ActionPanelMode): void;
   onAiDecisionDebugOverlayEnabled(value: boolean): void;
   onExposedCardHighlightEnabled(value: boolean): void;
+  onPlayableHandHighlightEnabled(value: boolean): void;
 }) {
   const t = useTranslations("Settings.gameplay");
   const [aiDetailInformationEnabled, setAiDetailInformationEnabled] =
@@ -1099,6 +1111,20 @@ function GameplaySettings({
             </>
           ) : (
             <>
+              <label
+                className={`settingsToggle ${playableHandHighlightEnabled ? "checked" : ""}`}
+              >
+                <input
+                  data-testid="playable-hand-highlight-toggle"
+                  type="checkbox"
+                  checked={playableHandHighlightEnabled}
+                  aria-describedby="help-playable-hand-highlight"
+                  onChange={(event) =>
+                    onPlayableHandHighlightEnabled(event.target.checked)
+                  }
+                />
+                {t("highlightPlayableHandCards")}
+              </label>
               <label
                 className={`settingsToggle ${topbarStickyEnabled ? "checked" : ""}`}
               >
@@ -1205,6 +1231,11 @@ function GameplaySettings({
       ) : null}
       {section === "display" ? (
         <div className="flowHelpRow">
+          <SettingHelp
+            id="help-playable-hand-highlight"
+            label={t("highlightPlayableHandCards")}
+            text={t("optionHelp.highlightPlayableHandCards")}
+          />
           <SettingHelp
             id="help-ai-detail-information"
             label={t("aiDetails")}
