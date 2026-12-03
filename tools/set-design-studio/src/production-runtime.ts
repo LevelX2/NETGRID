@@ -48,9 +48,14 @@ const git = (cwd: string, args: string[], input?: string | Buffer) =>
     windowsHide: true,
   });
 const execFileAsync = promisify(execFile);
-async function gitAsync(cwd: string, args: string[]): Promise<string> {
+async function gitAsync(
+  cwd: string,
+  args: string[],
+  index?: string,
+): Promise<string> {
   const { stdout } = await execFileAsync("git", args, {
     cwd,
+    env: { ...process.env, ...(index ? { GIT_INDEX_FILE: index } : {}) },
     encoding: "utf8",
     maxBuffer: 32_000_000,
     windowsHide: true,
@@ -341,26 +346,24 @@ function rebindProductionEditorial(
   atomicJson(path.join(rootOf(production), "job.json"), job);
 }
 
-export function captureProductionLayout(production: CardProduction): string {
+export async function captureProductionLayout(
+  production: CardProduction,
+): Promise<string> {
   const index = path.join(rootOf(production), "layout-snapshot.index");
-  const run = (args: string[]) =>
-    execFileSync("git", args, {
-      cwd: production.workspace,
-      env: { ...process.env, GIT_INDEX_FILE: index },
-      encoding: "utf8",
-      maxBuffer: 32_000_000,
-      windowsHide: true,
-    });
+  const run = (args: string[]) => gitAsync(production.workspace, args, index);
   try {
-    run(["read-tree", "HEAD"]);
-    run(["add", "--all"]);
-    return run(["write-tree"]).trim();
+    await run(["read-tree", "HEAD"]);
+    await run(["add", "--all"]);
+    return (await run(["write-tree"])).trim();
   } finally {
     if (existsSync(index)) unlinkSync(index);
   }
 }
 
-export function publishProductionLayout(production: CardProduction): string[] {
+export async function publishProductionLayout(
+  production: CardProduction,
+  assertCurrent: () => void,
+): Promise<string[]> {
   const recordFile = path.join(rootOf(production), "job.json");
   const job = JSON.parse(readFileSync(recordFile, "utf8"));
   ensure(
@@ -370,13 +373,15 @@ export function publishProductionLayout(production: CardProduction): string[] {
     "Der ursprüngliche Vorlagenstand des Layoutauftrags fehlt.",
     409,
   );
-  const tree = captureProductionLayout(production);
-  const files = git(production.workspace, [
-    "diff",
-    "--name-only",
-    job.layoutBaseTree,
-    tree,
-  ])
+  const tree = await captureProductionLayout(production);
+  const files = (
+    await gitAsync(production.workspace, [
+      "diff",
+      "--name-only",
+      job.layoutBaseTree,
+      tree,
+    ])
+  )
     .split(/\r?\n/)
     .filter(Boolean);
   const catalog = readAuthoringCatalog(production.sourceRepository);
@@ -401,15 +406,13 @@ export function publishProductionLayout(production: CardProduction): string[] {
     422,
   );
   if (!files.length) return [];
-  const patch = execFileSync(
-    "git",
-    ["diff", "--binary", job.layoutBaseTree, tree],
-    {
-      cwd: production.workspace,
-      maxBuffer: 32_000_000,
-      windowsHide: true,
-    },
-  );
+  const patch = await gitAsync(production.workspace, [
+    "diff",
+    "--binary",
+    job.layoutBaseTree,
+    tree,
+  ]);
+  assertCurrent();
   if (job.layoutPublishedTree) {
     ensure(
       job.layoutPublishedTree === tree,
@@ -545,7 +548,7 @@ export async function prepareProduction(input: AgentInput): Promise<void> {
         path.join(production.workspace, relative),
       );
     }
-    job.layoutBaseTree = captureProductionLayout(production);
+    job.layoutBaseTree = await captureProductionLayout(production);
     job.layoutInitialized = true;
     atomicJson(recordFile, job);
   }
@@ -1002,7 +1005,10 @@ function publishArt(production: CardProduction): string[] {
   }
   return [...new Set(published)];
 }
-function publishFaces(production: CardProduction) {
+async function publishFaces(
+  production: CardProduction,
+  assertCurrent: () => void,
+) {
   const dir = facesDirectory(production);
   const manifest = JSON.parse(
     readFileSync(path.join(dir, "manifest.json"), "utf8"),
@@ -1020,6 +1026,8 @@ function publishFaces(production: CardProduction) {
     "Zwei vollständige lesbare Kartenbilder derselben Revision sind erforderlich.",
     422,
   );
+  const layoutFiles = await publishProductionLayout(production, assertCurrent);
+  assertCurrent();
   const registration = normalCardImplementations(production.sourceRepository, [
     production.artifact,
   ]).records[0];
@@ -1058,7 +1066,7 @@ function publishFaces(production: CardProduction) {
     title: { de: content.texts.de.title, en: content.texts.en.title },
     artifactHash: production.artifact.hash,
   };
-  const files: string[] = [];
+  const files: string[] = [...layoutFiles];
   for (const locale of ["de", "en"] as const) {
     const record = previews.records.find((record) => record.locale === locale)!;
     const raw = manifest.records.find(
@@ -1084,7 +1092,6 @@ function publishFaces(production: CardProduction) {
     files.push(file);
   }
   // Merge one printing into the latest manifest, preserving other ongoing card work.
-  files.push(...publishProductionLayout(production));
   current.cards = [
     ...current.cards.filter(
       (card: { printingId: string }) => card.printingId !== printing,
@@ -1199,7 +1206,7 @@ export async function verifyProduction(
     files = publishArt(production);
   } else {
     assertCurrent();
-    ({ files, faces } = publishFaces(production));
+    ({ files, faces } = await publishFaces(production, assertCurrent));
   }
   return {
     stage: production.stage,
