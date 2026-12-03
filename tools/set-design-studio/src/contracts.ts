@@ -317,7 +317,9 @@ export type Command = {
 // start_basic_design for additions: {setId, selection:{kind:'seeds', seeds:[{title,side,cardType,seed}]}, title?, directives?}.
 // Creates new proposal cards in the existing set; existing cards and approvals keep their bindings.
 // start:{}; pause/cancel:{reason?:string}; enqueue:{roleId,cardId:null|string,objective,dependsOn?:string[]}
-// review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId,leadReason?:string}; comment:{cardId:null|string,text}
+// review:{taskId,decision:'accept'|'changes_requested',comment}; retry:{taskId,sessionId?:string,leadReason?:string}; comment:{cardId:null|string,text}
+// retry with sessionId binds an older basic-design task without changing the active work block.
+// start with sessionId queues explicit resumption when another basic work block is active.
 // retry also permits a submitted fully-blocked acceptance only while every original target remains identically blocked.
 // An accepted targeted expert review with verdict blocked/not_evaluated requires leadReason and unchanged original proofs.
 // reconcile_usage:{taskId}; only a stored failed first attempt, counters are read server-side.

@@ -174,6 +174,8 @@ export type BasicDesignSession = {
   linkedTargetIds?: string[];
   needsIteration?: boolean;
   needsElaboration?: boolean;
+  /** Explicit resumption requested while another work block is still active. */
+  resumeRequested?: boolean;
   runId: string;
   set: { kind: "existing" | "new"; id: string; title: string; brief: string };
   scope: {
