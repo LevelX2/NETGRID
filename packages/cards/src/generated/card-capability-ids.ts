@@ -814,4 +814,7 @@ export const CARD_CAPABILITY_IDS: readonly (readonly [number, string] | null)[] 
   [663, "trash_resource_after_multiple_runs"],
   [688, "scored_agenda_gain_credits_per_scored_agenda_point_on_score"],
   [689, "abilities_activated_runner_main_draw_cards"],
+  [691, "encounter_counter_subroutine"],
+  [691, "subroutine_end_the_run"],
+  [691, "subroutine_runner_lose_credits"],
 ];

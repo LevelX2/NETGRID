@@ -10,6 +10,7 @@ import type {
   ActivatedCardAbilityImplementation,
   AddCurrentEncounterIceStrengthEffectImplementation,
 } from "./definition-types";
+import { isCurrentTemporaryIceEncounter } from "../mechanics/temporary-ice-encounter";
 import { CARD_IMPLEMENTATIONS } from "../card-implementations/registry";
 
 /** Counter semantics belong to the declaration, never to live source copies. */
@@ -20,12 +21,21 @@ export function installedIceCounterStrength(
   const instance = state.cardInstances[iceId];
   if (
     !instance ||
-    instance.zone.side !== "corp" ||
-    instance.zone.zone !== "serverIce"
+    (!(instance.zone.side === "corp" && instance.zone.zone === "serverIce") &&
+      !isCurrentTemporaryIceEncounter(state, iceId))
   )
     return 0;
   const byType = new Map<CounterType, number>();
+  const register = (type: CounterType, amount: number) => {
+    const existing = byType.get(type);
+    if (existing !== undefined && existing !== amount)
+      throw Error("ICE_COUNTER_STRENGTH_CONFLICT");
+    byType.set(type, amount);
+  };
   for (const implementation of CARD_IMPLEMENTATIONS) {
+    const entry = implementation.iceEncounter;
+    if (entry?.kind === "optional_counter_for_subroutine")
+      register(entry.counterType, entry.counterEffect.amountPerCounter);
     for (const ability of implementation.abilities ?? []) {
       for (const effect of ability.effects) {
         if (
@@ -34,13 +44,7 @@ export function installedIceCounterStrength(
         )
           continue;
         const { counterType, counterEffect } = effect.encounterEndCounter;
-        const existing = byType.get(counterType);
-        if (
-          existing !== undefined &&
-          existing !== counterEffect.amountPerCounter
-        )
-          throw Error("ICE_COUNTER_STRENGTH_CONFLICT");
-        byType.set(counterType, counterEffect.amountPerCounter);
+        register(counterType, counterEffect.amountPerCounter);
       }
     }
   }
@@ -59,8 +63,8 @@ export function applyIceCounterStrengthMinimum(
   const instance = state.cardInstances[iceId];
   if (
     !instance ||
-    instance.zone.side !== "corp" ||
-    instance.zone.zone !== "serverIce"
+    (!(instance.zone.side === "corp" && instance.zone.zone === "serverIce") &&
+      !isCurrentTemporaryIceEncounter(state, iceId))
   )
     return strength;
   return applyDeclaredIceCounterMinimum(instance.counters, strength);
@@ -73,6 +77,12 @@ export function applyDeclaredIceCounterMinimum(
 ): number {
   let result = strength;
   for (const implementation of CARD_IMPLEMENTATIONS) {
+    const entry = implementation.iceEncounter;
+    if (
+      entry?.kind === "optional_counter_for_subroutine" &&
+      (counters?.[entry.counterType] ?? 0) > 0
+    )
+      result = Math.max(result, entry.counterEffect.minimumStrength);
     for (const ability of implementation.abilities ?? []) {
       for (const effect of ability.effects) {
         if (
@@ -232,9 +242,7 @@ export function recordEncounterEndIceCounter(
 }
 
 /** Resolved once with the encounter's expiring boost, even after source loss. */
-export function resolveEncounterEndIceCounters(
-  state: GameState,
-): Array<{
+export function resolveEncounterEndIceCounters(state: GameState): Array<{
   targetIceId: CardInstanceId;
   counterType: "strain";
   before: number;

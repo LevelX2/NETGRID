@@ -44,7 +44,11 @@ export function chronicleEventDetail(
   const s = (...keys: string[]) => firstString(p, keys);
   const d = (...keys: string[]) => firstDefinitionId(p, keys);
   const b = (key: string) => boolean(p, key);
-  const sourceId = d("sourceDefinitionId", "cardDefinitionId");
+  const sourceId = d(
+    "encounterAugmentationSourceDefinitionId",
+    "sourceDefinitionId",
+    "cardDefinitionId",
+  );
   const name = (id: CardDefinitionId | undefined) =>
     publicCardTitle(id, context.cardPresentationsById);
   const source =
@@ -171,6 +175,31 @@ export function chronicleEventDetail(
     };
   }
 
+  if (
+    b("encounterAugmentationOpened") === true ||
+    b("encounterAugmentationAccepted") !== undefined
+  ) {
+    if (!d("encounterAugmentationSourceDefinitionId") || !name(sourceId))
+      throw Error("chronicle_encounter_augmentation_source_missing");
+    if (b("encounterAugmentationOpened") === true)
+      return say("encounterAugmentationOpened", {}, undefined, "run");
+    if (
+      n("encounterAugmentationCounterAmount") === undefined ||
+      n("encounterAugmentationCounterTotal") === undefined
+    )
+      throw Error("chronicle_encounter_augmentation_result_missing");
+    return say(
+      b("encounterAugmentationAccepted") === true
+        ? "encounterAugmentationAccepted"
+        : "encounterAugmentationDeclined",
+      {
+        amount: n("encounterAugmentationCounterAmount")!,
+        total: n("encounterAugmentationCounterTotal")!,
+      },
+      undefined,
+      "run",
+    );
+  }
   if (b("subroutineModeChoiceOpened") === true) {
     if (!sourceId || n("subroutineIndex") === undefined)
       throw new Error("chronicle_subroutine_mode_binding_missing");
@@ -607,6 +636,25 @@ export function chronicleEventDetail(
       ),
       importance: "critical",
     };
+  if (
+    s("imminentEventType") === "runner_installed_trash" &&
+    s("eventModificationDecision") === "apply" &&
+    n("preventedTrashCount") !== undefined &&
+    n("preventedTrashCount")! > 0
+  ) {
+    if (!sourceId || !name(sourceId))
+      throw new Error("chronicle_trash_prevention_source_missing");
+    const targetTitles = cardDefinitionIdsFromCsv(
+      p.preventedPublicCardDefinitionIds,
+    ).map(name);
+    if (targetTitles.some((title) => title === undefined))
+      throw new Error("chronicle_trash_prevention_target_missing");
+    const targets = targetTitles.join(", ");
+    return say(targets ? "trashPreventionWithTargets" : "trashPrevention", {
+      count: n("preventedTrashCount")!,
+      targets,
+    });
+  }
   if (s("imminentEventType") === "add_tag" && s("eventModificationDecision")) {
     const preventionId =
       (b("sourceTrashed") ? d("trashedCardDefinitionId") : undefined) ??

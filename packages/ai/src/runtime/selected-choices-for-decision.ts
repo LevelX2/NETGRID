@@ -15,6 +15,7 @@ import {
   validOptionalCardDefinitionIds,
 } from "../card-definition-id-input";
 import { isCardDefinitionId, traceCorpPaymentBalance } from "@netgrid/shared";
+import { selectedDefenseEncounterAugmentation } from "../corp/defense/encounter-augmentation";
 import { selectedDefenseRezSubtype } from "../corp/defense/rez-subtype";
 import { selectedDefenseIceRezPayment } from "../corp/defense/ice-rez-payment";
 import { parseRunnerProgramInstallMemoryContinuation } from "@netgrid/engine";
@@ -597,6 +598,14 @@ export function selectedChoicesForDecision(
       selectableOptions,
       selectedOptionIds,
       resolverId,
+    );
+  if (
+    input.side === "corp" &&
+    choice.source === "ice_encounter.optional_counter_subroutine"
+  )
+    return resolved(
+      selectedDefenseEncounterAugmentation(input, action, currentPortfolio),
+      "resident_corp_encounter_augmentation",
     );
   if (input.side === "corp" && choice.source === "corp.rez_ice_subtype")
     return resolved(

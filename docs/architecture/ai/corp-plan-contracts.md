@@ -1400,6 +1400,18 @@ Agenda- oder Assetaktion. Sein Step fordert den gebundenen Provider an.
 
 ## 4. `corp.defend_servers`
 
+Die optionale Begegnungsbelastung für eine zusätzliche erste Subroutine
+gehört diesem Owner (`encounter-augmentation.ts`). Der aktuelle Zuschnitt
+wählt die Zusatzbedrohung bei einem öffentlich offenen Runnerprogramm und
+erhält sonst die Stärke durch ausdrückliche Ablehnung. Das ist eine begrenzte
+Bewertung, keine Garantie einer ungebrochenen Subroutine oder eines Trashs.
+Quelle, Run, Choice, StateVersion und Option bleiben im ausgewählten
+Defense-Step gebunden; der Payloadresolver überträgt nur diese Entscheidung.
+Die spätere Programmzielwahl verwendet den vorhandenen Programmtrash-Owner
+und berücksichtigt den von der Engine veröffentlichten Zielbereich.
+Native Tests unter `tests/maintenance-window/mule/` prüfen beide Entscheidungen,
+die tatsächliche Zielauflösung, Executor und Route sowie Replay.
+
 Die zwingende öffentliche ICE-Sortenwahl bei jedem tatsächlichen Rez gehört
 dem vorhandenen Defense-Owner (`rez-subtype.ts`). Er bindet die aktuelle
 Quellinstanz, ihr physisches Fort, die vollständigen Engineoptionen und genau

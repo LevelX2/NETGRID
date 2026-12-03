@@ -1077,6 +1077,7 @@ export type ChoicePresentationKey =
   | "scored_agenda_hq_shuffle_credits"
   | "trash_installed_program"
   | "generic_select_option"
+  | "encounter_counter_subroutine"
   | "printed_subroutine_mode"
   | "printed_subroutine_payment"
   | "aardvark_rez"
@@ -2067,6 +2068,8 @@ export type RunState = {
     targetIceId?: CardInstanceId;
     originalSubroutineProvenance?: SubroutineProvenance;
     subroutineKind: SubroutineType;
+    position?: "before_existing";
+    programTarget?: "faceup_runner_controlled_programs";
     amount?: number;
     copiedSubroutine?: SubroutineDefinition;
   }>;

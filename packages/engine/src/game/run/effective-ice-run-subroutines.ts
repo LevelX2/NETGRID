@@ -46,6 +46,13 @@ export function effectiveIceRunSubroutines(
   // before external modifiers. Run-duration "after all other" contributions
   // are deliberately last; run-scoped copies remain adjacent to their source.
   const orderedBaseSubroutines = [
+    ...currentEncounterAdditionalSubroutinesForIce(
+      state,
+      iceId,
+      "before_existing",
+    ).flatMap((subroutine) =>
+      repeatSelfProvidedSubroutine(subroutine, transmutationCopies),
+    ),
     ...publicDerivation.printedSubroutines.flatMap((subroutine, index) =>
       repeatSelfProvidedSubroutine(
         { ...subroutine, provenance: ["p", definition.id, index] },

@@ -79,6 +79,14 @@ describe("effective ICE run subroutines", () => {
             sourceCardInstanceId: targetId,
             sourceDefinitionId: CRYSTAL_WALL,
             sourceTitle: definition.title,
+            subroutineKind: "trash_installed_program",
+            position: "before_existing",
+            programTarget: "faceup_runner_controlled_programs",
+          },
+          {
+            sourceCardInstanceId: targetId,
+            sourceDefinitionId: CRYSTAL_WALL,
+            sourceTitle: definition.title,
             subroutineKind: "end_the_run",
           },
         ],
@@ -90,23 +98,33 @@ describe("effective ICE run subroutines", () => {
 
     expect(ids).toEqual(subroutines.map((_, index) => index.toString(36)));
     expect(
+      subroutines.slice(0, 2).map((subroutine) => subroutine.type),
+    ).toEqual(["trash_installed_program", "trash_installed_program"]);
+    expect(subroutines[0]?.programTarget).toBe(
+      "faceup_runner_controlled_programs",
+    );
+    expect(subroutines[1]?.programTarget).toBe(
+      "faceup_runner_controlled_programs",
+    );
+    expect(subroutines[2]?.provenance?.[0]).toBe("p");
+    expect(
       subroutines
-        .filter((subroutine) =>
-          subroutine.provenance?.[0] === "r",
-        )
+        .filter((subroutine) => subroutine.provenance?.[0] === "r")
         .map((subroutine) => dynamicSubroutineAttributionFor(subroutine)),
     ).toEqual([
       expect.objectContaining({ sourceCardInstanceId: externalSourceId }),
       expect.objectContaining({ sourceCardInstanceId: externalSourceId }),
     ]);
     expect(
-      subroutines.filter((subroutine) =>
-        subroutine.provenance?.[0] === "e" ||
-        (subroutine.provenance?.[0] === "m" && subroutine.provenance[1][0] === "e"),
+      subroutines.filter(
+        (subroutine) =>
+          subroutine.provenance?.[0] === "e" ||
+          (subroutine.provenance?.[0] === "m" &&
+            subroutine.provenance[1][0] === "e"),
       ),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
     expect(subroutines).toHaveLength(
-      (definition.subroutines?.length ?? 0) * 2 + 4,
+      (definition.subroutines?.length ?? 0) * 2 + 6,
     );
   });
 
@@ -170,11 +188,7 @@ describe("effective ICE run subroutines", () => {
       effectiveIceRunSubroutines(state, targetId, definition).map(
         (subroutine) => subroutine.id,
       ),
-    ).toEqual([
-      "0",
-      "1",
-      "2",
-    ]);
+    ).toEqual(["0", "1", "2"]);
   });
 
   it.each([

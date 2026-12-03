@@ -95,9 +95,16 @@ function subroutineDefinitionForImplementation(
 ): DynamicSubroutineDefinition {
   if (subroutine.visibility !== "public")
     throw new Error("Unsupported additional subroutine visibility.");
-  const provenance: SubroutineProvenance = repeatIndex === undefined
-    ? ["a", match.sourceDefinitionId, match.sourceCardInstanceId, index]
-    : ["a", match.sourceDefinitionId, match.sourceCardInstanceId, index, repeatIndex];
+  const provenance: SubroutineProvenance =
+    repeatIndex === undefined
+      ? ["a", match.sourceDefinitionId, match.sourceCardInstanceId, index]
+      : [
+          "a",
+          match.sourceDefinitionId,
+          match.sourceCardInstanceId,
+          index,
+          repeatIndex,
+        ];
   const dynamicSubroutine: DynamicSubroutineAttribution = {
     sourceCardInstanceId: match.sourceCardInstanceId,
     sourceDefinitionId: match.sourceDefinitionId,
@@ -241,6 +248,7 @@ export function additionalSubroutinesForIce(
 export function currentEncounterAdditionalSubroutinesForIce(
   state: GameState,
   iceId: CardInstanceId,
+  position: "before_existing" | "after_existing" = "after_existing",
 ): SubroutineDefinition[] {
   const run = state.run;
   if (!run || run.encounteredIceId !== iceId) return [];
@@ -248,6 +256,7 @@ export function currentEncounterAdditionalSubroutinesForIce(
   const subroutines: SubroutineDefinition[] = [];
   records.forEach((record, index) => {
     if (record.originalSubroutineProvenance) return;
+    if ((record.position ?? "after_existing") !== position) return;
     if (record.sourceCardInstanceId !== iceId) return;
     const dynamicSubroutine: DynamicSubroutineAttribution = {
       sourceCardInstanceId: record.sourceCardInstanceId,
@@ -256,10 +265,33 @@ export function currentEncounterAdditionalSubroutinesForIce(
       modifierKind: "additional_subroutine",
       subroutineKind: record.subroutineKind,
     };
+    if (record.subroutineKind === "trash_installed_program") {
+      const subroutine: DynamicSubroutineDefinition = {
+        id: `e${index.toString(36)}`,
+        provenance: [
+          "e",
+          record.sourceDefinitionId,
+          record.sourceCardInstanceId,
+          index,
+        ],
+        type: "trash_installed_program",
+        ...(record.programTarget
+          ? { programTarget: record.programTarget }
+          : {}),
+        dynamicSubroutine,
+      };
+      subroutines.push(subroutine);
+      return;
+    }
     if (record.subroutineKind === "end_the_run") {
       const subroutine: DynamicSubroutineDefinition = {
         id: `e${index.toString(36)}`,
-        provenance: ["e", record.sourceDefinitionId, record.sourceCardInstanceId, index],
+        provenance: [
+          "e",
+          record.sourceDefinitionId,
+          record.sourceCardInstanceId,
+          index,
+        ],
         type: "end_the_run",
         dynamicSubroutine,
       };
@@ -271,7 +303,12 @@ export function currentEncounterAdditionalSubroutinesForIce(
       if (amount <= 0) return;
       const subroutine: DynamicSubroutineDefinition = {
         id: `e${index.toString(36)}`,
-        provenance: ["e", record.sourceDefinitionId, record.sourceCardInstanceId, index],
+        provenance: [
+          "e",
+          record.sourceDefinitionId,
+          record.sourceCardInstanceId,
+          index,
+        ],
         type: "end_the_run_unless_runner_pays",
         amount,
         dynamicSubroutine,
@@ -290,11 +327,15 @@ export function copiedRunSubroutinesForIceAfterOriginal(
   const run = state.run;
   if (!run) return [];
   const records = run.encounterAdditionalSubroutines ?? [];
-  return records.map((record, index) => ({ record, index }))
+  return records
+    .map((record, index) => ({ record, index }))
     .filter(
       ({ record }) =>
         record.targetIceId === iceId &&
-        sameSubroutineProvenance(record.originalSubroutineProvenance, originalSubroutineProvenance),
+        sameSubroutineProvenance(
+          record.originalSubroutineProvenance,
+          originalSubroutineProvenance,
+        ),
     )
     .map(({ record, index }) => {
       if (!record.copiedSubroutine)
@@ -309,7 +350,12 @@ export function copiedRunSubroutinesForIceAfterOriginal(
       return {
         ...structuredClone(record.copiedSubroutine),
         id: `c${index.toString(36)}`,
-        provenance: ["c", record.sourceDefinitionId, record.sourceCardInstanceId, index],
+        provenance: [
+          "c",
+          record.sourceDefinitionId,
+          record.sourceCardInstanceId,
+          index,
+        ],
         dynamicSubroutine,
       };
     });
