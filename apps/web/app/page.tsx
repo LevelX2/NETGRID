@@ -929,6 +929,8 @@ export default function Page() {
     useState(false);
   const [exposedCardHighlightEnabled, setExposedCardHighlightEnabled] =
     useState(true);
+  const [playableHandHighlightEnabled, setPlayableHandHighlightEnabled] =
+    useState(true);
   const [exposedCardHighlightIds, setExposedCardHighlightIds] = useState<
     string[]
   >([]);
@@ -1740,6 +1742,7 @@ export default function Page() {
           actionPanelMode?: unknown;
           aiDecisionDebugOverlayEnabled?: unknown;
           exposedCardHighlightEnabled?: unknown;
+          playableHandHighlightEnabled?: unknown;
         };
         if (typeof parsed.autoCorpMandatoryDrawEnabled === "boolean")
           setAutoCorpMandatoryDrawEnabled(parsed.autoCorpMandatoryDrawEnabled);
@@ -1759,6 +1762,8 @@ export default function Page() {
           );
         if (typeof parsed.exposedCardHighlightEnabled === "boolean")
           setExposedCardHighlightEnabled(parsed.exposedCardHighlightEnabled);
+        if (typeof parsed.playableHandHighlightEnabled === "boolean")
+          setPlayableHandHighlightEnabled(parsed.playableHandHighlightEnabled);
         setResourceStripMode(
           normalizeResourceStripMode(parsed.resourceStripMode),
         );
@@ -1785,6 +1790,7 @@ export default function Page() {
         actionPanelMode,
         aiDecisionDebugOverlayEnabled,
         exposedCardHighlightEnabled,
+        playableHandHighlightEnabled,
       }),
     );
   }, [
@@ -1799,6 +1805,7 @@ export default function Page() {
     actionPanelMode,
     aiDecisionDebugOverlayEnabled,
     exposedCardHighlightEnabled,
+    playableHandHighlightEnabled,
   ]);
 
   useEffect(() => {
@@ -6865,6 +6872,9 @@ export default function Page() {
                         exposedCardHighlightEnabled={
                           exposedCardHighlightEnabled
                         }
+                        playableHandHighlightEnabled={
+                          playableHandHighlightEnabled
+                        }
                         audioEnabled={audioEnabled}
                         audioVolume={audioVolume}
                         cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
@@ -6908,6 +6918,9 @@ export default function Page() {
                         }
                         onExposedCardHighlightEnabled={
                           setExposedCardHighlightEnabled
+                        }
+                        onPlayableHandHighlightEnabled={
+                          setPlayableHandHighlightEnabled
                         }
                         onAudioEnabled={updateAudioEnabled}
                         onAudioVolume={setAudioVolume}
@@ -7524,6 +7537,9 @@ export default function Page() {
                     <ActiveServerGrid
                       view={activeView}
                       actionDisabled={actionInputDisabled}
+                      playableHandHighlightEnabled={
+                        playableHandHighlightEnabled
+                      }
                       activeHighlight={activeCueHighlight}
                       activeRunTargetIds={activeRunTargetIds}
                       activeRunIceId={activeRunIceId}
@@ -7555,6 +7571,9 @@ export default function Page() {
                       <ActiveRunnerZoneBoard
                         view={activeView}
                         actionDisabled={actionInputDisabled}
+                        playableHandHighlightEnabled={
+                          playableHandHighlightEnabled
+                        }
                         activeHighlight={activeCueHighlight}
                         selectedActionContext={selectedActionContext}
                         selectedDiscardOptionIdSet={selectedDiscardOptionIdSet}
@@ -7704,6 +7723,7 @@ export default function Page() {
                     actionPanelMode,
                     aiDecisionDebugOverlayEnabled,
                     exposedCardHighlightEnabled,
+                    playableHandHighlightEnabled,
                     audioEnabled,
                     audioVolume,
                     cardTooltipHoverDelayMs,
@@ -7742,6 +7762,8 @@ export default function Page() {
                       setAiDecisionDebugOverlayEnabled,
                     onExposedCardHighlightEnabled:
                       setExposedCardHighlightEnabled,
+                    onPlayableHandHighlightEnabled:
+                      setPlayableHandHighlightEnabled,
                     onAudioEnabled: updateAudioEnabled,
                     onAudioVolume: setAudioVolume,
                     onCardTooltipHoverDelayMs: setCardTooltipHoverDelayMs,
@@ -7893,6 +7915,7 @@ export default function Page() {
                       aiDecisionDebugOverlayEnabled
                     }
                     exposedCardHighlightEnabled={exposedCardHighlightEnabled}
+                    playableHandHighlightEnabled={playableHandHighlightEnabled}
                     audioEnabled={audioEnabled}
                     audioVolume={audioVolume}
                     cardTooltipHoverDelayMs={cardTooltipHoverDelayMs}
@@ -7935,6 +7958,9 @@ export default function Page() {
                     }
                     onExposedCardHighlightEnabled={
                       setExposedCardHighlightEnabled
+                    }
+                    onPlayableHandHighlightEnabled={
+                      setPlayableHandHighlightEnabled
                     }
                     onAudioEnabled={updateAudioEnabled}
                     onAudioVolume={setAudioVolume}

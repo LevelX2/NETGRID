@@ -118,6 +118,7 @@ export function CardView({
   selected = false,
   actions = [],
   actionDisabled = false,
+  highlightPlayableHandCard = false,
   actionLabelForAction,
   slotClassName,
   instanceMarker,
@@ -151,6 +152,7 @@ export function CardView({
   selected?: boolean;
   actions?: LegalAction[];
   actionDisabled?: boolean;
+  highlightPlayableHandCard?: boolean;
   actionLabelForAction?: (action: LegalAction) => string;
   slotClassName?: string;
   instanceMarker?: string | null;
@@ -210,6 +212,20 @@ export function CardView({
   const [cardImageUnavailable, setCardImageUnavailable] = useState(false);
   const [tooltipImageUnavailable, setTooltipImageUnavailable] = useState(false);
   const hasCardActions = actions.length > 0;
+  const playableHandHighlight =
+    highlightPlayableHandCard &&
+    card.known &&
+    !preview &&
+    !forceCardBack &&
+    !inactiveZone &&
+    !actionDisabled &&
+    actions.some(
+      (action) =>
+        action.source === card.instanceId &&
+        (action.type === "install_card" ||
+          action.type === "play_event" ||
+          action.type === "play_operation"),
+    );
   const showCardActions = selected && hasCardActions && Boolean(onAction);
   const typeClass = card.known && card.type ? ` ${card.type}` : "";
   const tooltipTypeClass =
@@ -564,6 +580,7 @@ export function CardView({
     ? t("concealedRunnerResource")
     : "";
   const cardStateAriaText = [
+    playableHandHighlight ? t("playableNow") : "",
     tappedAriaSuffix,
     maintenance ? t("maintenance") : "",
     concealedRunnerResourceAriaSuffix,
@@ -915,7 +932,7 @@ export function CardView({
       <button
         ref={cardRef}
         type="button"
-        className={`card${card.known ? typeClass : " hidden"}${hiddenBackClass}${concealedRunnerResourceClass}${archiveFacedownClass}${inactiveZoneClass}${modeClass}${visualImageUrl ? " withImage" : ""}${preview ? " preview" : ""}${tapped ? " tappedCard" : ""}${installedState === "unrezzed" ? " unrezzedInstalled" : ""}${installedState === "rezzed" ? " rezzedInstalled" : ""}${effectiveModifierBadges.length > 0 ? " hasModifierBadges" : ""}${hasCardActions ? " hasActions" : ""}${selected ? " selectedActionSource" : ""}${choiceSelected ? " choiceSelected" : ""}${discardShortcut?.selected ? " discardSelected" : ""}${viewMarkerActive ? " viewMarkerActive" : ""}`}
+        className={`card${card.known ? typeClass : " hidden"}${hiddenBackClass}${concealedRunnerResourceClass}${archiveFacedownClass}${inactiveZoneClass}${modeClass}${visualImageUrl ? " withImage" : ""}${preview ? " preview" : ""}${tapped ? " tappedCard" : ""}${installedState === "unrezzed" ? " unrezzedInstalled" : ""}${installedState === "rezzed" ? " rezzedInstalled" : ""}${effectiveModifierBadges.length > 0 ? " hasModifierBadges" : ""}${hasCardActions ? " hasActions" : ""}${playableHandHighlight ? " playableHandCard" : ""}${selected ? " selectedActionSource" : ""}${choiceSelected ? " choiceSelected" : ""}${discardShortcut?.selected ? " discardSelected" : ""}${viewMarkerActive ? " viewMarkerActive" : ""}`}
         aria-current={runPositionActive ? "step" : undefined}
         style={cardStyle}
         onClick={() => {
