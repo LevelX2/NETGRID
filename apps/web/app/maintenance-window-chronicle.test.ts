@@ -19,6 +19,7 @@ import {
 import {
   removeEverywhere,
   putCorpRootInRemote,
+  moveRunnerCardToGrip,
 } from "../../../packages/engine/src/test-fixtures/mechanic-smoke-fixtures";
 import de from "../messages/de.json";
 import en from "../messages/en.json";
@@ -258,12 +259,17 @@ describe("Maintenance Window ability chronicle", () => {
           ? "Du: Die Stadt schläft nie genutzt: 2 Karten gezogen."
           : "Du: Vorschuss genutzt: 2 Credits erhalten.",
       );
-      expect(item.title.match(/Die Stadt schläft nie|Vorschuss/gu)).toHaveLength(1);
+      expect(
+        item.title.match(/Die Stadt schläft nie|Vorschuss/gu),
+      ).toHaveLength(1);
       if (definitionId === 634) {
         for (const [locale, outcome] of [
           ["de", ": Die Stadt schläft nie genutzt: 2 Karten gezogen."],
           ["en", ": used The City Never Sleeps: drew 2 cards."],
-          ["fr", " : utilisation de The City Never Sleeps : 2 cartes piochées."],
+          [
+            "fr",
+            " : utilisation de The City Never Sleeps : 2 cartes piochées.",
+          ],
         ] as const) {
           const ctx = context(locale);
           for (const viewer of ["runner", "corp"] as const) {
@@ -278,6 +284,54 @@ describe("Maintenance Window ability chronicle", () => {
       }
     },
   );
+
+  it("reports Mailbox Zero's actual draw and maintenance in both views and all locales", () => {
+    let state = fortFixture([], 635, [], [689]).state;
+    state.runner.credits = 20;
+    state.runner.clicks = 8;
+    const source = moveRunnerCardToGrip(state, 689);
+    state = applyFixture(
+      state,
+      fixtureOffer(
+        state,
+        "runner",
+        (a) => a.type === "install_card" && a.source === source,
+      ),
+    );
+    const activated = execute(state, "runner", source);
+    state = activated.state;
+    const repair = fixtureOffer(
+      state,
+      "runner",
+      (a) => a.type === "repair_card" && a.source === source,
+    );
+    state = applyFixture(state, repair);
+    for (const [locale, outcome] of [
+      ["de", ": Briefkasten Null genutzt: 4 Karten gezogen."],
+      ["en", ": used Mailbox Zero: drew 4 cards."],
+      ["fr", " : utilisation de Mailbox Zero : 4 cartes piochées."],
+    ] as const) {
+      const ctx = context(locale);
+      for (const viewer of ["runner", "corp"] as const) {
+        const subject = ctx.translate(
+          viewer === "runner" ? "actor.you" : "actor.runner",
+        );
+        const events = getPlayerView(state, viewer).publicEvents;
+        const drawEvent = events.find(
+          (e) => e.stateVersionAfter === activated.event.stateVersionAfter,
+        )!;
+        expect(formatChronicleEvent(drawEvent, viewer, ctx).title).toBe(
+          subject + outcome,
+        );
+        const repairEvent = events.at(-1)!;
+        const repairText = formatChronicleEvent(repairEvent, viewer, ctx).title;
+        expect(repairText).toContain(ctx.cardPresentationsById[689]!.title);
+        expect(repairText).not.toMatch(
+          /unknown|inconnu|unbekannt|aufgelöst|resolved|résolution/u,
+        );
+      }
+    }
+  });
 
   it.each([1, 2])(
     "publishes and describes the %i cards actually repaired by Pit Crew",
