@@ -387,37 +387,56 @@ test("Studio-Bildliste verwendet den gewählten Quellcheckout statt der Bilder d
   );
 });
 
-test("vollständige Kartenproben sind im normalen Studio an Sprache, Hash und Sitzung gebunden", async (t) => {
-  const previews = cardPreviewFixture(t),
-    f = await fixture(t, { cardPreviewDirectory: previews.directory });
-  assert.equal((await f.request("/api/card-previews")).status, 401);
-  const { cookie } = await f.session();
-  const headers = { cookie };
-  const response = await f.request("/api/card-previews", headers);
-  assert.equal(response.status, 200, response.text);
-  const result = JSON.parse(response.text);
-  assert.equal(result.records.length, 2);
-  const image = await f.request(result.records[0].imageUrl, headers);
-  assert.equal(image.status, 200, image.text);
-  assert.deepEqual(image.binary, previews.bytes);
-  const head = await f.request(result.records[1].imageUrl, headers, [], "HEAD");
-  assert.equal(head.status, 200);
-  assert.equal(head.binary.length, 0);
-  assert.equal(Number(head.headers["content-length"]), previews.bytes.length);
-  assert.equal(
-    (await f.request("/api/card-previews?directory=outside", headers)).status,
-    400,
-  );
-  assert.equal(
-    (
-      await f.request(
-        `/api/card-previews/mw-r17-de/${"0".repeat(64)}.png`,
-        headers,
-      )
-    ).status,
-    409,
-  );
-});
+for (const additional of [false, true])
+  test(`vollständige Kartenproben sind an Sprache, Hash und Sitzung gebunden; Zusatzkarte=${additional}`, async (t) => {
+    const previews = cardPreviewFixture(t);
+    if (additional) {
+      const slot = `${randomUUID()}-idea-${randomUUID()}`;
+      for (const record of previews.manifest.records) {
+        record.id = `${slot}-${record.locale}`;
+        record.cardId = `card:${slot}`;
+        record.file = `${record.id}-${record.artifactHash.slice(0, 12)}.png`;
+        writeFileSync(
+          path.join(previews.directory, record.file),
+          previews.bytes,
+        );
+      }
+      previews.writeManifest();
+    }
+    const f = await fixture(t, { cardPreviewDirectory: previews.directory });
+    assert.equal((await f.request("/api/card-previews")).status, 401);
+    const { cookie } = await f.session();
+    const headers = { cookie };
+    const response = await f.request("/api/card-previews", headers);
+    assert.equal(response.status, 200, response.text);
+    const result = JSON.parse(response.text);
+    assert.equal(result.records.length, 2);
+    const image = await f.request(result.records[0].imageUrl, headers);
+    assert.equal(image.status, 200, image.text);
+    assert.deepEqual(image.binary, previews.bytes);
+    const head = await f.request(
+      result.records[1].imageUrl,
+      headers,
+      [],
+      "HEAD",
+    );
+    assert.equal(head.status, 200);
+    assert.equal(head.binary.length, 0);
+    assert.equal(Number(head.headers["content-length"]), previews.bytes.length);
+    assert.equal(
+      (await f.request("/api/card-previews?directory=outside", headers)).status,
+      400,
+    );
+    assert.equal(
+      (
+        await f.request(
+          `/api/card-previews/${previews.manifest.records[0]!.id}/${"0".repeat(64)}.png`,
+          headers,
+        )
+      ).status,
+      409,
+    );
+  });
 
 test("ICE-Hochkantvarianten ergänzen das bestehende Bildmanifest im Kartenkontext", async (t) => {
   const f = await artFixture(t),

@@ -45,6 +45,27 @@ test("noch nicht gerenderter Stand und neue Proben werden ohne DB-Revision frisc
   );
 });
 
+test("neue Zusatzkarten behalten ihre stabile Kennung in beiden Kartenproben", (t) => {
+  const f = cardPreviewFixture(t);
+  const slot = `${randomUUID()}-idea-${randomUUID()}`;
+  for (const record of f.manifest.records) {
+    record.id = `${slot}-${record.locale}`;
+    record.cardId = `card:${slot}`;
+    record.file = `${record.id}-${record.artifactHash.slice(0, 12)}.png`;
+    writeFileSync(path.join(f.directory, record.file), f.bytes);
+  }
+  f.writeManifest();
+  const catalog = cardPreviewCatalog(f.directory);
+  assert.equal(catalog.records.length, 2);
+  for (const record of catalog.records) {
+    assert.equal(record.cardId, `card:${slot}`);
+    assert.deepEqual(
+      cardPreviewBytes(f.directory, record.id, record.sha256),
+      f.bytes,
+    );
+  }
+});
+
 test("zusätzliche Karten erweitern 60 vorhandene Kartenproben ohne Verlust früherer Bildbindungen", (t) => {
   const f = cardPreviewFixture(t);
   const templates = [...f.manifest.records];
