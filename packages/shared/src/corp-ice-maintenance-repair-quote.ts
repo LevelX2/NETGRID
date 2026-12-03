@@ -13,16 +13,18 @@ export type CorpRepairedActiveIceFact = {
   effectiveRunQuote: VisibleEffectiveIceRunQuote;
 };
 
-/** Corp-private facts of the actual offered normal repair. Later runs and rezzes
+/** Corp-private facts of the actual offered repair route. Later runs and rezzes
  * remain conditional; no opponent private identity or future Action is quoted. */
 export type CorpIceMaintenanceRepairQuote = {
-  schemaVersion: "corp-ice-maintenance-repair-v1";
+  schemaVersion: "corp-ice-maintenance-repair-v2";
   actionId: string;
   stateVersion: number;
   sourceCardInstanceId: CardInstanceId;
   sourceDefinitionId: CardDefinitionId;
+  targetCardInstanceId: CardInstanceId;
+  targetDefinitionId: CardDefinitionId;
   serverId: Exclude<ServerId, "new_remote">;
-  sourceRezzed: boolean;
+  targetRezzed: boolean;
   iceOrder: CardInstanceId[];
   rootOrder: CardInstanceId[];
   currentCost: { clicks: number; credits: number };

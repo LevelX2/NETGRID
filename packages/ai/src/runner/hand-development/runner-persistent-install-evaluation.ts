@@ -28,6 +28,7 @@ import {
   runnerEffectsProvideCorpForcedDraw,
   runnerEffectsHaveOnlyTagClearCreditPool,
   runnerEffectsOnlyTaxCorpIceInstalls,
+  runnerEffectsHaveOnlySearchOutput,
   runnerHintProvidesDamagePrevention,
   runnerHintProvidesTagPrevention,
   runnerHintProvidesExposeInformation,
@@ -245,7 +246,8 @@ export function persistentFunctionalProfileForCard(
   );
   const reactiveOutputs = runnerReactiveDefenseOutputFacts(hint?.effects);
   const independentEconomy =
-    reactiveOutputs === undefined || reactiveOutputs.economy;
+    !runnerEffectsHaveOnlySearchOutput(hint?.effects) &&
+    (reactiveOutputs === undefined || reactiveOutputs.economy);
   const bankTool =
     !runOnlyEconomyPool &&
     !tagClearCreditPool &&
@@ -261,6 +263,7 @@ export function persistentFunctionalProfileForCard(
     breakerCoverage.length === 0 &&
     looksLikeEconomyTool(text);
   const actionEconomy =
+    !runnerEffectsHaveOnlySearchOutput(hint?.effects) &&
     (reactiveOutputs === undefined || reactiveOutputs.actionEconomy) &&
     runnerHandTextHasActionEconomySignal(text);
   const corpForcedDraw = runnerEffectsProvideCorpForcedDraw(hint?.effects);

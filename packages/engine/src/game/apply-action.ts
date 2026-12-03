@@ -27,6 +27,7 @@ import { checkWinConditions } from "./win-conditions";
 import { cleanupUninstalledMaintenance } from "./state/maintenance-state";
 import { resolveMaintenanceEntryCreditRewards } from "./economy/maintenance-entry-credit-rewards";
 import { refreshPrintedSubroutinePaymentChoice } from "./run/printed-subroutine-modes";
+import { configureCorpRepairOperationQuoteExecutor } from "./corp-repair-operation-quote-projection";
 
 export type ApplyActionCoreHost = {
   actions: {
@@ -46,6 +47,7 @@ export function configureApplyActionCoreHost(
 ): ApplyActionCoreHost | undefined {
   const previous = defaultApplyActionCoreHost;
   defaultApplyActionCoreHost = host;
+  configureCorpRepairOperationQuoteExecutor(host?.actions.performAction);
   return previous;
 }
 

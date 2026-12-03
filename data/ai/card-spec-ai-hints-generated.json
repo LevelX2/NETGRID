@@ -53227,7 +53227,7 @@
     {
       "cardId": 668,
       "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f9df0e22f1a74d96",
-      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:26fcffd8046269b4",
+      "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:4841dff9bb821a55",
       "hint": {
         "cardId": 668,
         "side": "runner",
@@ -53240,7 +53240,6 @@
           "icebreaker_credit_support"
         ],
         "valueHints": {},
-        "strategicExchangeKinds": ["score_progress"],
         "effects": [
           {
             "kind": "global_modifier",
@@ -53289,12 +53288,7 @@
           "effect_timing:persistent"
         ],
         "costProfile": { "clicks": 1, "credits": 3 },
-        "riskTags": [
-          "future_agenda_point_forfeit",
-          "deck_replacement_conflict",
-          "install_runner",
-          "restricted_credits"
-        ],
+        "riskTags": ["install_runner", "restricted_credits"],
         "quality": {
           "hintReviewed": true,
           "needsHumanReview": false,
@@ -53313,7 +53307,7 @@
     },
     {
       "cardId": 669,
-      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:f38bd48772b8c813",
+      "cardRulesFingerprint": "fnv1a64x2:card-rules-v1:9313a40471da4230",
       "planningAnnotationsFingerprint": "fnv1a64x2:card-planning-annotations-v1:268365f8316db8fc",
       "hint": {
         "cardId": 669,

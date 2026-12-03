@@ -262,7 +262,7 @@ it("keeps unrezzed restoration distinct from an unquoted future rez", () => {
     )!;
   expect(repair.corpIceMaintenanceRepairQuote).toMatchObject({
     complete: true,
-    sourceRezzed: false,
+    targetRezzed: false,
   });
   const decision = chooseCorpAction(input);
   expect(decision).toMatchObject({ fallbackUsed: false, timeoutUsed: false });

@@ -18,8 +18,9 @@ import { visibleRunnerHeapBreakerPreparations } from "../../runtime/corp-public-
 import { sameStructure } from "./current-encounter-strength-quote";
 import { corpCardRoutePreservesScoreReserve } from "./defense-discovery-support";
 import { corpSpendConsumesKnownCentralRezReserve } from "./corp-defense-domain-signals";
+import { currentMaintenanceRepairEffectFacts } from "../../actions/maintenance-repair-effect-facts";
 
-/** Normal restoration belongs to the same Defense owner as installation/rez.
+/** ICE restoration belongs to the same Defense owner as installation/rez.
  * A deferred repair remains classified; restoring an ICE is never compulsory. */
 export function assessIceMaintenanceRepair(
   input: AiDecisionInput,
@@ -27,17 +28,22 @@ export function assessIceMaintenanceRepair(
   scoreProjects: readonly CorpScoreProjectSignal[] | undefined,
   allocation?: CorpCentralDefenseAllocation,
 ): { signal?: CorpGenericDefenseSignal; evidenceCode: string } | undefined {
-  if (input.side !== "corp" || candidate.actionType !== "repair_card") return;
-  const fort = input.playerView.servers.find((s) =>
-    s.ice.some((c) => c.instanceId === candidate.sourceCardInstanceId),
-  );
-  const source = fort?.ice.find(
-    (c) => c.instanceId === candidate.sourceCardInstanceId,
-  );
-  if (!source || source.type !== "ice") return;
+  if (input.side !== "corp") return;
   const action = input.legalActions.find(
     (a) => a.actionId === candidate.actionId,
   );
+  const operation =
+    candidate.actionType === "play_operation" &&
+    action?.payload?.cardImplementationEffectKind === "repair_maintained_cards";
+  if (candidate.actionType !== "repair_card" && !operation) return;
+  const targetId = operation
+    ? action?.payload?.targetCardId
+    : candidate.sourceCardInstanceId;
+  const fort = input.playerView.servers.find((s) =>
+    s.ice.some((c) => c.instanceId === targetId),
+  );
+  const source = fort?.ice.find((c) => c.instanceId === targetId);
+  if (!source || source.type !== "ice") return;
   const fail = (): never => {
     throw new PlanResolutionFailure("engine_quote_contract_failed", {
       side: input.side,
@@ -58,6 +64,9 @@ export function assessIceMaintenanceRepair(
     return fail();
   }
   const view = input.playerView;
+  const effectFacts = operation
+    ? currentMaintenanceRepairEffectFacts(input, action)
+    : undefined;
   if (
     !q ||
     !actionMatchesCurrentDecision(input, action) ||
@@ -68,9 +77,17 @@ export function assessIceMaintenanceRepair(
     !source.maintenance ||
     source.owner !== "corp" ||
     source.controller !== "corp" ||
-    source.definitionId !== q.sourceDefinitionId ||
+    source.instanceId !== q.targetCardInstanceId ||
+    source.definitionId !== q.targetDefinitionId ||
+    candidate.sourceCardInstanceId !== q.sourceCardInstanceId ||
     candidate.sourceDefinitionId !== q.sourceDefinitionId ||
-    q.sourceRezzed !== (source.rezzed === true) ||
+    (operation &&
+      (!effectFacts ||
+        effectFacts.targets.length !== 1 ||
+        effectFacts.targets[0]?.card.instanceId !== source.instanceId ||
+        effectFacts.cost.clicks !== q.currentCost.clicks ||
+        effectFacts.cost.credits !== q.currentCost.credits)) ||
+    q.targetRezzed !== (source.rezzed === true) ||
     q.serverId !== fort!.id ||
     !sameStructure(
       q.iceOrder,
@@ -119,7 +136,7 @@ export function assessIceMaintenanceRepair(
     )
   )
     return fail();
-  if (!q.sourceRezzed) return defer("unrezzed_source_future_rez_required");
+  if (!q.targetRezzed) return defer("unrezzed_source_future_rez_required");
   if (
     fort!.id !== "hq" &&
     fort!.id !== "rd" &&
@@ -186,11 +203,11 @@ export function assessIceMaintenanceRepair(
     evidenceCode,
     signal: {
       kind: "generic",
-      defenseId: `repair-maintained-ice:${source.instanceId}`,
+      defenseId: `repair-maintained-ice:${source.instanceId}:${q.sourceCardInstanceId}`,
       phase: "repair_ice_maintenance",
       serverId: fort!.id,
       sourceDefinitionIds: [q.sourceDefinitionId],
-      sourceCardInstanceId: source.instanceId,
+      sourceCardInstanceId: q.sourceCardInstanceId,
       targetIceInstanceId: source.instanceId,
       actionIds: [q.actionId],
       urgent:
