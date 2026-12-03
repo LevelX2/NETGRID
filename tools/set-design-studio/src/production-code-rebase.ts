@@ -1,0 +1,321 @@
+import { execFile, execFileSync } from "node:child_process";
+import { promisify } from "node:util";
+import {
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
+import { format } from "prettier";
+import type { CardProduction } from "./production-contract.ts";
+import { ensure } from "./validation.ts";
+
+const execFileAsync = promisify(execFile);
+const scenarioPath = "data/scenarios/card-support-ai-supported-current.json";
+export function mergeAiSupportScenarios(
+  base: unknown,
+  current: unknown,
+  authored: unknown,
+  location = "scenarioPack",
+): unknown {
+  if (isDeepStrictEqual(current, authored) || isDeepStrictEqual(base, authored))
+    return current;
+  if (isDeepStrictEqual(base, current)) return authored;
+  const conflict = () =>
+    ensure(
+      false,
+      "PRODUCTION_SCENARIO_CONFLICT",
+      `Widersprüchliche Szenarioänderung: ${location}.`,
+      409,
+    );
+  if (
+    Array.isArray(base) &&
+    Array.isArray(current) &&
+    Array.isArray(authored)
+  ) {
+    if (location.endsWith(".coversCards")) {
+      for (const list of [base, current, authored])
+        ensure(
+          list.every((id) => Number.isSafeInteger(id) && id > 0) &&
+            new Set(list).size === list.length,
+          "PRODUCTION_SCENARIO_CONFLICT",
+          `Ungültige Kartenmenge: ${location}.`,
+          409,
+        );
+      return [...new Set([...base, ...current, ...authored])]
+        .filter((id) =>
+          authored.includes(id) === base.includes(id)
+            ? current.includes(id)
+            : authored.includes(id),
+        )
+        .sort((a, b) => a - b);
+    }
+    if (location === "scenarioPack.scenarios") {
+      const maps = [base, current, authored].map((list) => {
+        ensure(
+          list.every((item) => item && typeof item.id === "string") &&
+            new Set(list.map((item) => item.id)).size === list.length,
+          "PRODUCTION_SCENARIO_CONFLICT",
+          "Szenario-IDs sind nicht eindeutig.",
+          409,
+        );
+        return new Map<string, unknown>(list.map((item) => [item.id, item]));
+      });
+      return [
+        ...new Set([
+          ...maps[1]!.keys(),
+          ...maps[2]!.keys(),
+          ...maps[0]!.keys(),
+        ]),
+      ]
+        .map((id) =>
+          mergeAiSupportScenarios(
+            maps[0]!.get(id),
+            maps[1]!.get(id),
+            maps[2]!.get(id),
+            location + "." + id,
+          ),
+        )
+        .filter((item) => item !== undefined);
+    }
+    return conflict();
+  }
+  if (
+    [base, current, authored].every(
+      (item) =>
+        item !== null && typeof item === "object" && !Array.isArray(item),
+    )
+  ) {
+    const records = [base, current, authored] as Record<string, unknown>[];
+    return Object.fromEntries(
+      [...new Set(records.flatMap(Object.keys))]
+        .map((key) => [
+          key,
+          mergeAiSupportScenarios(
+            records[0]![key],
+            records[1]![key],
+            records[2]![key],
+            location + "." + key,
+          ),
+        ])
+        .filter(([, value]) => value !== undefined),
+    );
+  }
+  return conflict();
+}
+const pendingIntegrations = new Map<string, Promise<void>>();
+export async function withProductionSource<T>(
+  repository: string,
+  work: () => Promise<T>,
+): Promise<T> {
+  const key = path.resolve(repository);
+  const previous = pendingIntegrations.get(key) ?? Promise.resolve();
+  let release!: () => void;
+  const next = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const queued = previous.then(() => next);
+  pendingIntegrations.set(key, queued);
+  await previous;
+  try {
+    return await work();
+  } finally {
+    release();
+    if (pendingIntegrations.get(key) === queued)
+      pendingIntegrations.delete(key);
+  }
+}
+const generators = [
+  {
+    outputs: [
+      "packages/cards/src/generated/card-spec-import-index.ts",
+      "packages/shared/src/generated/card-set-metadata.ts",
+    ],
+    args: ["scripts/generate-card-spec-import-index.mjs", "--write"],
+  },
+  {
+    outputs: ["packages/cards/src/generated/card-capability-ids.ts"],
+    args: [
+      "--import",
+      "tsx",
+      "scripts/generate-card-capability-ids.mjs",
+      "--write",
+    ],
+  },
+  {
+    outputs: ["data/ai/card-spec-ai-hints-generated.json"],
+    args: [
+      "--import",
+      "tsx",
+      "scripts/generate-card-spec-ai-hints.mts",
+      "--write",
+    ],
+  },
+];
+
+/** Merge authoring sources first; derive registries from the merged sources.
+ * Capability slots start from current HEAD so independent cards cannot reuse
+ * the same append-only slot. The merged checkout is tested before integration.
+ */
+export async function rebaseProductionCode(
+  production: CardProduction,
+  files: string[],
+  dependencies: {
+    prepare: (production: CardProduction) => void;
+    remove: (production: CardProduction) => void;
+  },
+): Promise<void> {
+  const root = path.dirname(production.workspace);
+  const recordFile = path.join(root, "job.json");
+  const job = JSON.parse(readFileSync(recordFile, "utf8"));
+  const git = (
+    args: string[],
+    index?: string,
+    workTree?: string,
+    input?: string,
+  ) =>
+    execFileSync("git", args, {
+      cwd: production.workspace,
+      env: {
+        ...process.env,
+        ...(index ? { GIT_INDEX_FILE: index } : {}),
+        ...(workTree ? { GIT_WORK_TREE: workTree } : {}),
+      },
+      input,
+      encoding: "utf8",
+      maxBuffer: 32_000_000,
+      windowsHide: true,
+    });
+  const head = execFileSync("git", ["rev-parse", "HEAD"], {
+    cwd: production.sourceRepository,
+    encoding: "utf8",
+    windowsHide: true,
+  }).trim();
+  ensure(
+    !job.rebase,
+    "PRODUCTION_REBASE_INTERRUPTED",
+    "Eine unterbrochene Quellenzusammenführung benötigt die Prüfung ihrer gespeicherten Bäume.",
+    409,
+  );
+  if (head === job.base) return;
+  const selected = generators.filter((generator) =>
+    generator.outputs.some((file) => files.includes(file)),
+  );
+  if (!selected.length) return;
+  const scratch = mkdtempSync(path.join(root, "code-rebase-"));
+  const index = path.join(scratch, "index");
+  const checkout = path.join(scratch, "checkout");
+  const mergedProduction = { ...production, workspace: checkout };
+  const derived = new Set(generators.flatMap((generator) => generator.outputs));
+  const scenarioChanged = files.includes(scenarioPath);
+  const canonical = files.filter(
+    (file) => !derived.has(file) && file !== scenarioPath,
+  );
+  try {
+    git(["read-tree", job.base], index);
+    git(["add", "-A", "--", ...files], index);
+    const originalTree = git(["write-tree"], index).trim();
+    const mergedScenarios = scenarioChanged
+      ? await format(
+          JSON.stringify(
+            mergeAiSupportScenarios(
+              JSON.parse(git(["show", `${job.base}:${scenarioPath}`])),
+              JSON.parse(git(["show", `${head}:${scenarioPath}`])),
+              JSON.parse(git(["show", `${originalTree}:${scenarioPath}`])),
+            ),
+          ),
+          { parser: "json" },
+        )
+      : null;
+    const patch = canonical.length
+      ? git(["diff", "--binary", job.base, originalTree, "--", ...canonical])
+      : "";
+    git(["read-tree", head], index);
+    if (patch.trim())
+      git(["apply", "--cached", "--3way", "-"], index, undefined, patch);
+    await execFileAsync(
+      "git",
+      [
+        "checkout-index",
+        "--all",
+        `--prefix=${checkout.replaceAll("\\", "/")}/`,
+      ],
+      {
+        cwd: production.workspace,
+        env: { ...process.env, GIT_INDEX_FILE: index },
+        windowsHide: true,
+        maxBuffer: 32_000_000,
+      },
+    );
+    dependencies.prepare(mergedProduction);
+    if (mergedScenarios !== null) {
+      writeFileSync(path.join(checkout, scenarioPath), mergedScenarios);
+      git(["add", "--", scenarioPath], index, checkout);
+    }
+    for (const generator of selected)
+      await execFileAsync(process.execPath, generator.args, {
+        cwd: checkout,
+        windowsHide: true,
+        maxBuffer: 32_000_000,
+      });
+    git(
+      [
+        "add",
+        "-A",
+        "--",
+        ...selected.flatMap((generator) => generator.outputs),
+      ],
+      index,
+      checkout,
+    );
+    const mergedTree = git(["write-tree"], index).trim();
+    git(["read-tree", job.base], index);
+    git(["add", "-A", "--", ...files], index);
+    ensure(
+      git(["rev-parse", "HEAD"]).trim() === job.base &&
+        git(["write-tree"], index).trim() === originalTree,
+      "PRODUCTION_WORKSPACE_CHANGED",
+      "Produktionsquellen wurden während der Zusammenführung verändert.",
+      409,
+    );
+    const currentHead = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: production.sourceRepository,
+      encoding: "utf8",
+      windowsHide: true,
+    }).trim();
+    ensure(
+      currentHead === head,
+      "PRODUCTION_INTEGRATION_BUSY",
+      "Quellstand wurde während der Zusammenführung verändert.",
+      409,
+    );
+    // Keep both trees before changing HEAD or files, so an interrupted update
+    // remains diagnosable and the author's work can be recovered exactly.
+    const save = (record: unknown) => {
+      const temporary = recordFile + ".rebase.tmp";
+      writeFileSync(temporary, JSON.stringify(record, null, 2) + "\n");
+      renameSync(temporary, recordFile);
+    };
+    save({
+      ...job,
+      rebase: { from: job.base, to: head, originalTree, mergedTree },
+    });
+    git(["read-tree", originalTree]);
+    git(["read-tree", "--reset", "-u", mergedTree]);
+    git(["reset", "--soft", head]);
+    git(["reset", "--mixed", "--quiet", head]);
+    save({ ...job, base: head });
+  } finally {
+    dependencies.remove(mergedProduction);
+    ensure(
+      path.dirname(path.resolve(scratch)) === path.resolve(root),
+      "PRODUCTION_CLEANUP_PATH",
+      "Temporäre Quellenkopie liegt außerhalb ihres Produktionsauftrags.",
+      409,
+    );
+    rmSync(scratch, { recursive: true });
+  }
+}
