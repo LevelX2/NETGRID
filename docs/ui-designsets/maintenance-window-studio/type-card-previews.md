@@ -68,8 +68,11 @@ sich vor erneutem Rendern korrigieren. Eine spätere französische Fassung
 nutzt denselben Weg mit eigenen übersetzten Texten.
 
 Normale Kartenbilder lesen Typ, gedruckte Werte und DE-/EN-Texte direkt aus
-den registrierten aktuellen CardSpecs. Die Studiofassung bindet die Herkunft
-der eigenen Illustration. Spätere redaktionelle Korrekturen im normalen
+den registrierten aktuellen CardSpecs. Ihre Fußzeile nennt den lokalisierten
+Settitel und die eindeutige CardSpec-Sammelnummer des Sets, etwa `MW-C33`.
+Interne Studio-IDs bleiben in der Manifestbindung und werden nicht gedruckt.
+Eine fehlende oder mehrdeutige Sammelnummer bricht den normalen Satz ab.
+Die Studiofassung bindet die Herkunft der eigenen Illustration. Spätere redaktionelle Korrekturen im normalen
 Kartentext werden dadurch ebenfalls gedruckt. Jede normale Bildfassung
 enthält den SHA-256 ihrer CardSpec-Quelle; der Publisher prüft ihn vor der
 Übernahme erneut. Studioentwurfsproben drucken weiterhin die Studiofassung.

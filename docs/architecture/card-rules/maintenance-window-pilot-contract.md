@@ -1,6 +1,6 @@
 # Wartungsfenster: normale Setintegration
 
-Stand: 02.12.2026
+Stand: 03.12.2026
 
 `maintenance-window` ist ein aktives zusätzliches Set mit dem Anzeigenamen
 **Wartungsfenster / Maintenance Window**. Seine Karten stehen im normalen
@@ -443,7 +443,9 @@ Pufferkern lädt bei der normalen Installation drei endliche Breakercredits
 und liefert einen MU. Der Vorrat füllt sich nicht zu Zugbeginn auf; die
 leere Hardware und ihr MU bleiben installiert. Generalüberholung nutzt den
 gemeinsamen Wartungskern mit gedruckten Wartungscredits minus zwei,
-mindestens einem Credit. Diese Zielzahlung verwendet keine Kostenmodifikatoren
+mindestens null Credits. Bei bis zu zwei gedruckten Wartungscredits kostet
+die Zielzahlung nichts; ein überschießender Rabatt zahlt keine Credits aus.
+Diese Zielzahlung verwendet keine Kostenmodifikatoren
 und keinen Installations-/Rezvorrat. Operation und gewartete Karte behalten
 getrennte Quellen- und Zielbindungen.
 
@@ -459,7 +461,7 @@ zusätzliches Deckformat oder Freigabeflag.
 
 ## Vorhandene Playtestdecks
 
-Vier normale Standarddecks in Version 0.1.0 erschließen das vollständige Set:
+Sechs normale Standarddecks in Version 0.1.0 erschließen das vollständige Set:
 
 | Deck | Seite | Karten aus Wartungsfenster | Unterschiedliche Setkarten | Schwerpunkt |
 | --- | --- | ---: | ---: | --- |
@@ -467,12 +469,25 @@ Vier normale Standarddecks in Version 0.1.0 erschließen das vollständige Set:
 | Nachtschicht im Netz | Runner | 42 von 45 | 26 | Einkommen, Aufklärung, Virusdruck und zentrale Zugriffe |
 | Relaisbetrieb | Corp | 39 von 45 | 24 | ICE-Positionen, Rezvorräte, Stellwerk und Systempflege |
 | Wiederaufbauzentrale | Corp | 41 von 45 | 28 | Node-/Upgrade-Recycling, HQ-/F&E-Steuerung und geschützte Wertungen |
+| Störfrequenz | Runner | 41 von 45 | 19 | Polymorph-Derez, Chaos-Virusmarker, Rezaufschläge und zentrale Zugriffe |
+| Geplanter Verschleiß | Corp | 39 von 45 | 18 | Einkommen durch gezielte Überlastung, Wartung und geschützte Agendawertung |
 
-Beide Runnerdecks enthalten zusammen alle 33 aktuellen Runnerkarten des Sets,
-beide Corpdecks alle 32 Corpkarten. Beide Corpdecks haben 20 Agendapunkte. Originalset-Karten
+Bereits „Mobile Werkstatt“ und „Nachtschicht im Netz“ enthalten zusammen alle
+33 aktuellen Runnerkarten des Sets, „Relaisbetrieb“ und „Wiederaufbauzentrale“
+alle 32 Corpkarten. Alle drei Corpdecks haben 20 Agendapunkte. Originalset-Karten
 ergänzen das frühe Einkommen und beim Werkstattdeck den Kartenzug. Classic
 und Proteus sind nicht erforderlich; beim Spielstart muss Wartungsfenster
 im Kartenpool aktiviert sein.
+
+„Störfrequenz“ konzentriert Polymorph, Störenfried und Flankenangriff auf
+wiederholten Rez- und Zugriffsdruck. Drei Pufferkerne tragen den Speicherbedarf;
+Flechtwerk, Keil und Fechter brechen die benötigten ICE-Familien. Polymorph
+verlangt vollständiges Brechen in derselben Begegnung und anschließend eigene
+Wartung. „Geplanter Verschleiß“ nutzt drei Exemplare von Wir nennen das Effizienz
+mit Iris, Aktentresor und Vorrangrelais. Generalüberholung stellt überlastete
+Karten vergünstigt wieder her. Ein unabhängiger Runstopper hinter Iris erhält
+die Abwehr während ihrer Überlastung. Beide Konzepte haben deutsche und
+englische Anleitungen; eine gespielte Balancebewertung steht noch aus.
 
 „Mobile Werkstatt“ und „Relaisbetrieb“ entwickeln die lokalen Vollset-Listen
 weiter; die früheren Berichtslisten und „Relaisbetrieb v2“ sind keine
@@ -484,7 +499,7 @@ Anleitungen. Die Spielauswahl lädt sie über `GET /api/decks/standards`.
 Die fokussierten Verträge liegen in
 `apps/server/src/maintenance-window-standard-decks.test.ts` und
 `apps/web/features/decks/maintenance-window-standard-decks.test.ts`:
-vollständige Setabdeckung, reguläre Snapshots, alle vier Paarungen beim
+vollständige Setabdeckung, reguläre Snapshots, alle neun Paarungen beim
 KI-fähigen Matchstart sowie Ein- und Ausschluss über den gewählten Kartenpool.
 Diese Prüfungen und die bisherigen Partien der Berichtslisten belegen keine
 Siegquote der veränderten Standarddecks.
