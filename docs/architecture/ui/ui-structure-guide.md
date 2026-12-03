@@ -111,11 +111,14 @@ scrollbar erreichbar. Tooltips erscheinen bei Zeigerkontakt oder Tastaturfokus
 im nativen Popover-Top-Layer innerhalb des sichtbaren Bildausschnitts und
 werden beim Scrollen geschlossen. Diese Mechanik gilt für alle Karten.
 
-Archivinstallationen nennen in Kartenmenüs und Aktionslisten dieselbe bekannte
-Zielkarte und den Installationsort. Gleiche Kartenkopien erhalten zusätzlich
-ihre Archivposition. Kurze Aktionsnamen erhalten die vollständige Erklärung im
-Tooltip; die Auswahl sendet unverändert die konkrete LegalAction. Die gemeinsamen
-Zieltexte für native und nummerierte Angebote werden in
+Die Aktionsleiste gewerteter Agenden bündelt Archivinstallationen nach
+Quelleninstanz und kanonischer Fähigkeit. Ein kurzer Eintrag öffnet die
+Auswahl der Archivkarte und des Installationsorts; verschiedene Agendakopien
+bleiben getrennt. Archivinstallationen nennen in Kartenmenüs und Aktionslisten
+dieselbe bekannte Zielkarte und den Installationsort. Gleiche Kartenkopien
+erhalten zusätzlich ihre Archivposition. Kurze Aktionsnamen erhalten die
+vollständige Erklärung im Tooltip; die Auswahl sendet unverändert die konkrete
+LegalAction. Die gemeinsamen Zieltexte für native und nummerierte Angebote werden in
 `features/game-board/scored-agenda-actions.test.tsx` in DE/EN/FR geprüft.
 
 ICE-Moduswahlen nennen die aktuelle Subroutinennummer und zeigen kurze,
