@@ -305,6 +305,12 @@ const EN_ACTION_PRESENTATION_MESSAGES = {
   choicePromptStartRunRedirect: "Redirect the run?",
   choicePromptTraceBaseLink: "Use a base-link card for the trace?",
   choicePromptTraceStartReaction: "React before either trace bid?",
+  choiceEncounterAugmentationAdd:
+    "Add {amount} strain counter and a first program-trash subroutine for this encounter",
+  choiceEncounterAugmentationDecline:
+    "Decline the additional strain and subroutine",
+  choicePromptEncounterAugmentation:
+    "Add {amount} strain counter to this ice to gain a first program-trash subroutine for this encounter?",
   choicePrintedNormalMode: "Normal mode",
   choicePrintedMaintenanceMode: "Overload mode",
   choicePrintedRunnerLosesCredits: "The Runner loses {amount} {credits}.",
@@ -741,6 +747,12 @@ const DE_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptStartRunRedirect: "Run umlenken?",
   choicePromptTraceBaseLink: "Base-Link-Karte für den Trace nutzen?",
   choicePromptTraceStartReaction: "Vor den beiden Trace-Geboten reagieren?",
+  choiceEncounterAugmentationAdd:
+    "{amount} Belastungsmarker und eine erste Programmtrash-Subroutine für diese Begegnung hinzufügen",
+  choiceEncounterAugmentationDecline:
+    "Auf zusätzliche Belastung und Subroutine verzichten",
+  choicePromptEncounterAugmentation:
+    "{amount} Belastungsmarker auf dieses ICE legen, um für diese Begegnung eine erste Programmtrash-Subroutine zu erhalten?",
   choicePrintedNormalMode: "Grundmodus",
   choicePrintedMaintenanceMode: "Überlastungsmodus",
   choicePrintedRunnerLosesCredits: "Der Runner verliert {amount} {credits}.",
@@ -1180,6 +1192,12 @@ const FR_ACTION_PRESENTATION_MESSAGES: Record<
   choicePromptTraceBaseLink:
     "Utiliser une carte de lien de base pour la traque ?",
   choicePromptTraceStartReaction: "Réagir avant les deux mises de traque ?",
+  choiceEncounterAugmentationAdd:
+    "Ajouter {amount} marqueur de tension et une première routine de destruction de programme pour cette rencontre",
+  choiceEncounterAugmentationDecline:
+    "Renoncer à la tension et à la routine supplémentaires",
+  choicePromptEncounterAugmentation:
+    "Ajouter {amount} marqueur de tension à cette glace pour obtenir une première routine de destruction de programme pour cette rencontre ?",
   choicePrintedNormalMode: "Mode normal",
   choicePrintedMaintenanceMode: "Mode Surcharge",
   choicePrintedRunnerLosesCredits: "Le Runner perd {amount} {credits}.",

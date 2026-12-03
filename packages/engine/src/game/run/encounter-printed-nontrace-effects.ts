@@ -196,7 +196,16 @@ export function resolveEncounterPrintedNonTraceEffect(
     return { handled: true, ...source, stateChanged: true };
   }
   if (subroutine.type === "runner_lose_credits") {
+    const before = host.state.runner.credits;
     loseRunnerCredits(host.state, subroutine.amount ?? 1);
+    appendResolvedSubroutineEffect(
+      legalAction,
+      definition,
+      subroutineIndex,
+      subroutine,
+      undefined,
+      { amount: before - host.state.runner.credits },
+    );
     return { handled: true, ...source, stateChanged: true };
   }
   if (subroutine.type === "give_runner_tag") {

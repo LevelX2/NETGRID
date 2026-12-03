@@ -130,6 +130,22 @@ export function applyPublicRunContinuationContext(
 ): void {
   const payload = legalAction.payload;
   if (
+    payload?.encounterAugmentationOpened === true ||
+    typeof payload?.encounterAugmentationAccepted === "boolean"
+  ) {
+    if (!isCardDefinitionId(payload.encounterAugmentationSourceDefinitionId))
+      throw Error("public_encounter_augmentation_source_missing");
+    for (const key of [
+      "sourceDefinitionId",
+      "encounterAugmentationSourceDefinitionId",
+      "encounterAugmentationOpened",
+      "encounterAugmentationAccepted",
+      "encounterAugmentationCounterAmount",
+      "encounterAugmentationCounterTotal",
+    ])
+      if (payload[key] !== undefined) context[key] = payload[key];
+  }
+  if (
     payload?.subroutineModeChoiceOpened === true ||
     typeof payload?.subroutineModeSelected === "string" ||
     (legalAction.type === "resolve_choice" &&

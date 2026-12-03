@@ -6663,6 +6663,17 @@ export function shouldSuppressChronicleEventItem(
   if (projectionSuppressedEventIds.has(event.eventId)) return true;
   const payload = event.publicPayload ?? {};
   const actionType = stringValue(payload.actionType) ?? event.type;
+  if (
+    payload.encounterAugmentationOpened === true ||
+    typeof payload.encounterAugmentationAccepted === "boolean"
+  )
+    return false;
+  if (
+    payload.imminentEventType === "runner_installed_trash" &&
+    typeof payload.preventedTrashCount === "number" &&
+    payload.preventedTrashCount > 0
+  )
+    return false;
   if (actionType === "decline_rez" || actionType === "decline_trash")
     return true;
   if (actionType === "jack_out")

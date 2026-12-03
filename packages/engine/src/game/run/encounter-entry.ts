@@ -1,3 +1,4 @@
+import { openEncounterAugmentation } from "./encounter-augmentation";
 import { openPreEncounterInstallWindow } from "./pre-encounter-install-window";
 import { captureEncounterStartSources } from "../../mechanics/encounter-start-window";
 import type { RandomPurpose } from "@netgrid/shared";
@@ -248,6 +249,7 @@ export function beginEncounter(
   }
   host.state.timingPoint = "run.encounter_ice";
   host.state.activeSide = "runner";
+  openEncounterAugmentation(host.state, encounteredIceId, legalAction);
   return {
     handled: true,
     encounterStarted: true,

@@ -2967,6 +2967,22 @@ function sanitizeVisibleChoiceRequest(
       if (
         playerViewSide === "corp" &&
         choice.side === "corp" &&
+        choice.source === "ice_encounter.optional_counter_subroutine" &&
+        option.id === "use"
+      ) {
+        const amount = option.metadata?.amount;
+        if (
+          choice.stateVersion !== playerViewStateVersion ||
+          typeof amount !== "number" ||
+          !Number.isSafeInteger(amount) ||
+          amount <= 0
+        )
+          throw Error("invalid_encounter_augmentation_counter_metadata");
+        metadata = { ...metadata, amount };
+      }
+      if (
+        playerViewSide === "corp" &&
+        choice.side === "corp" &&
         choice.source.startsWith("corp.start_of_run_redirect:") &&
         option.id.startsWith("ice_move_")
       ) {

@@ -5361,6 +5361,19 @@ export function choiceOptionPresentationLabel(
         });
       break;
     }
+    case "encounter_counter_subroutine":
+      if (optionPresentation(option) === "use")
+        return actionPresentationText(
+          locale,
+          "choiceEncounterAugmentationAdd",
+          { amount: encounterAugmentationAmount(choice) },
+        );
+      if (optionPresentation(option) === "decline")
+        return actionPresentationText(
+          locale,
+          "choiceEncounterAugmentationDecline",
+        );
+      break;
     case "printed_subroutine_mode":
       if (optionPresentation(option) === "normal")
         return actionPresentationText(locale, "choicePrintedNormalMode");
@@ -5518,6 +5531,20 @@ export function choiceOptionPresentationLabel(
   return option.label;
 }
 
+function encounterAugmentationAmount(
+  choice: NonNullable<PlayerView["pendingChoice"]>,
+): number {
+  const amount = choice.options.find((o) => optionPresentation(o) === "use")
+    ?.metadata?.amount;
+  if (
+    typeof amount !== "number" ||
+    !Number.isSafeInteger(amount) ||
+    amount <= 0
+  )
+    throw Error("choice_encounter_augmentation_counter_amount_missing");
+  return amount;
+}
+
 export function choicePromptPresentationLabel(
   choice: NonNullable<PlayerView["pendingChoice"]>,
   locale: AppLocale | string = "de",
@@ -5612,6 +5639,12 @@ export function choicePromptPresentationLabel(
       );
     case "generic_select_option":
       return actionPresentationText(locale, "choicePromptGenericSelectOption");
+    case "encounter_counter_subroutine":
+      return actionPresentationText(
+        locale,
+        "choicePromptEncounterAugmentation",
+        { amount: encounterAugmentationAmount(choice) },
+      );
     case "printed_subroutine_mode":
       return actionPresentationText(
         locale,

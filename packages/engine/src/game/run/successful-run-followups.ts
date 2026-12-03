@@ -28,6 +28,7 @@ import type {
   SuccessfulRunInterventionHost,
 } from "./successful-run-contracts";
 import { successfulRunServerId } from "./run-server-identities";
+import { cardInstanceWithoutCounters } from "../state/turn-flags-counters";
 
 export function applySuccessfulRunEndCreditTriggers(
   host: SuccessfulRunInterventionHost,
@@ -440,7 +441,7 @@ export function trashTemporaryEncounterIce(
   host.zones.removeFromAllZones(temporaryIceId);
   host.state.corp.archives.push(temporaryIceId);
   host.state.cardInstances[temporaryIceId] = {
-    ...instance,
+    ...cardInstanceWithoutCounters(instance),
     faceup: true,
     rezzed: false,
     zone: { side: "corp", zone: "archives" },

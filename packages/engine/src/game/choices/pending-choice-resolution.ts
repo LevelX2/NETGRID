@@ -1,3 +1,4 @@
+import { resolveEncounterAugmentation } from "../run/encounter-augmentation";
 import { resolveRunnerRunStartExposureChoice } from "../run/run-start-exposure";
 import type {
   CardCreditGainContinuation,
@@ -61,6 +62,12 @@ function resolvePendingChoiceDomain(
   const choiceId = String(legalAction.payload?.choiceId ?? "");
   if (!state.pendingChoice || state.pendingChoice.choiceId !== choiceId)
     throw new Error("Diese Choice ist nicht offen.");
+  if (
+    state.pendingChoice.source === "ice_encounter.optional_counter_subroutine"
+  ) {
+    resolveEncounterAugmentation(state, legalAction, playerAction);
+    return;
+  }
   if (state.pendingChoice.source === "corp.rez_ice_subtype") {
     if (!host.corp.resolveRezSubtypeChoice)
       throw new MissingChoiceResolverError(state.pendingChoice.source);

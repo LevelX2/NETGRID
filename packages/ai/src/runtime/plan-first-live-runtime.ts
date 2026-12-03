@@ -4216,7 +4216,9 @@ function resolveEngineWindow(
     context.input.playerView.pendingChoice?.source ===
       "corp.archives_root_install_rez" ||
     context.input.playerView.pendingChoice?.source === "corp.ice_rez_payment" ||
-    context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype"
+    context.input.playerView.pendingChoice?.source === "corp.rez_ice_subtype" ||
+    context.input.playerView.pendingChoice?.source ===
+      "ice_encounter.optional_counter_subroutine"
   ) {
     return undefined;
   }
