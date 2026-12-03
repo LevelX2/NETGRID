@@ -11,6 +11,7 @@ import { layoutCommand } from "./production-runtime.ts";
 import {
   normalCardImplementations,
   registeredCardDefinitionIds,
+  registeredMaintenanceWindowPrintings,
 } from "./normal-card-implementations.ts";
 import {
   designCards,
@@ -1139,9 +1140,74 @@ export class StudioStore {
       `Definition-ID ${production.definitionId} ist nicht eindeutig an diese Karte gebunden.`,
       409,
     );
-    data.sessions.find(
+    const printings = registeredMaintenanceWindowPrintings(
+      production.sourceRepository,
+    );
+    const registeredPrinting = printings.find(
+      (printing) => printing.definitionId === existing?.cardDefinitionId,
+    );
+    const otherPrintings = data.sessions
+      .filter(
+        (other) =>
+          other.id !== session.id &&
+          other.production?.sourceRepository === production.sourceRepository &&
+          other.production.artifact.artifactId !==
+            production.artifact.artifactId,
+      )
+      .flatMap((other) =>
+        other.production!.printing ? [other.production!.printing!] : [],
+      );
+    if (!production.printing) {
+      if (registeredPrinting)
+        production.printing = {
+          printingId: registeredPrinting.printingId,
+          collectorNumber: registeredPrinting.collectorNumber,
+        };
+      else {
+        ensure(
+          production.artifact.content.kind === "card",
+          "PRODUCTION_BINDING_MISSING",
+          "Druckfassung benötigt eine gebundene Karte.",
+          409,
+        );
+        const prefix =
+          production.artifact.content.side === "corp" ? "MW-C" : "MW-R";
+        const numbers = [...printings, ...otherPrintings].flatMap(
+          (printing) => {
+            const number = new RegExp(`^${prefix}(\\d+)$`).exec(
+              printing.collectorNumber,
+            );
+            return number ? [Number(number[1])] : [];
+          },
+        );
+        const collectorNumber =
+          prefix + String(Math.max(0, ...numbers) + 1).padStart(2, "0");
+        production.printing = {
+          collectorNumber,
+          printingId: "maintenance_window_" + collectorNumber.toLowerCase(),
+        };
+      }
+    }
+    ensure(
+      ![
+        ...printings.filter(
+          (printing) => printing.definitionId !== production.definitionId,
+        ),
+        ...otherPrintings,
+      ].some(
+        (printing) =>
+          printing.printingId === production.printing!.printingId ||
+          printing.collectorNumber === production.printing!.collectorNumber,
+      ),
+      "PRODUCTION_PRINTING_CONFLICT",
+      "Printing-ID oder Sammlernummer ist bereits an eine andere Karte gebunden.",
+      409,
+    );
+    const storedProduction = data.sessions.find(
       (other) => other.id === session.id,
-    )!.production!.definitionId = production.definitionId;
+    )!.production!;
+    storedProduction.definitionId = production.definitionId;
+    storedProduction.printing = production.printing;
     this.writeMeta("basic-design", data);
   }
   productionCleanupProblem(sessionId: string, message: string): void {

@@ -80,7 +80,8 @@ Grunddesign und benötigen weiterhin ihre eigene menschliche Freigabe.
 
 Vor der ersten Codevergabe reserviert der Controller eine eindeutige
 Definition-ID anhand des kanonischen CardSpec-Registers und der anderen
-Kartenproduktionen. Vorhandene registrierte Karten behalten ihre ID. Der
+Kartenproduktionen. Printing-ID und seitige Sammlernummer werden gleichzeitig
+reserviert. Vorhandene registrierte Karten behalten ihre Druckfassung. Der
 Produktionsinput und die Übernahme prüfen diese Bindung; voneinander
 unabhängige Worker dürfen keine identischen neuen IDs wählen. Die Stufen
 Regelcode, Illustration und Layout bleiben innerhalb jeder Karte abhängig.
