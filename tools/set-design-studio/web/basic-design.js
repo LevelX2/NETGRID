@@ -561,12 +561,44 @@ window.NetgridBasicDesign = {
     function cardAnchor(record) {
       return "basic-card-" + record.setId + "-" + record.targetId;
     }
+    function openCard(record) {
+      const view = inProduction(record) ? "production" : "design";
+      openedSketches.add("card:" + record.setId + ":" + record.targetId);
+      const reveal = () => {
+        const node = document.getElementById(cardAnchor(record));
+        if (node) {
+          node.open = true;
+          node.scrollIntoView({ block: "start", behavior: "smooth" });
+        }
+      };
+      if (location.hash === "#" + view) reveal();
+      else window.addEventListener("hashchange", reveal, { once: true });
+      navigate(view);
+    }
     function orderView(order) {
       const s = getSnapshot();
       const linked = s.basicDesignCards.filter(
         (card) =>
           card.setId === order.set.id && card.orderIds.includes(order.id),
       );
+      const current = linked.filter((card) => card.currentOrderId === order.id);
+      const previous = linked.filter(
+        (card) => card.currentOrderId !== order.id,
+      );
+      const cardLinks = (records) =>
+        records.map((card) => {
+          const link = el(
+            "a",
+            "",
+            card.current?.sketch.workingTitle ?? card.target.title,
+          );
+          link.href = inProduction(card) ? "#production" : "#design";
+          link.addEventListener("click", (event) => {
+            event.preventDefault();
+            openCard(card);
+          });
+          return el("p", "task-subtitle", link);
+        });
       const draft = order.latestDraft;
       const actions = el("div", "button-row");
       if (order.needsElaboration)
@@ -630,9 +662,7 @@ window.NetgridBasicDesign = {
           "",
           orderName(order),
           " · ",
-          cardCount(linked.length),
-          " betroffen · ",
-          cardCount(order.scope.targetIds.length),
+          cardCount(current.length),
           " aktuell",
         ),
         el("p", "task-subtitle", "Set: " + order.set.title),
@@ -643,34 +673,15 @@ window.NetgridBasicDesign = {
           "source-text",
           order.directives || "Keine zusätzlichen Direktiven.",
         ),
-        el(
-          "div",
-          "basic-order-links",
-          linked.map((card) => {
-            const link = el(
-              "a",
-              "",
-              card.current?.sketch.workingTitle ?? card.target.title,
-            );
-            link.href = "#design";
-            link.addEventListener("click", (event) => {
-              event.preventDefault();
-              const node = document.getElementById(cardAnchor(card));
-              if (node) {
-                node.open = true;
-                node.scrollIntoView({ block: "center", behavior: "smooth" });
-              }
-            });
-            return el(
-              "p",
-              "task-subtitle",
-              link,
-              card.currentOrderId === order.id
-                ? " · hier in Bearbeitung"
-                : " · aktueller Stand in neuerem Auftrag",
-            );
-          }),
-        ),
+        el("div", "basic-order-links", cardLinks(current)),
+        previous.length
+          ? el(
+              "details",
+              "basic-history-item",
+              el("summary", "", "Früher zugeordnet · " + previous.length),
+              cardLinks(previous),
+            )
+          : null,
         order.reason ? el("p", "info-line", order.reason) : null,
         draft
           ? el(
@@ -1332,20 +1343,8 @@ window.NetgridBasicDesign = {
       );
       const openOrder = (order) => {
         const record = currentCards(order)[0];
-        const view = record && inProduction(record) ? "production" : "design";
-        if (record) {
-          openedSketches.add("card:" + record.setId + ":" + record.targetId);
-          const reveal = () => {
-            const node = document.getElementById(cardAnchor(record));
-            if (node) {
-              node.open = true;
-              node.scrollIntoView({ block: "start", behavior: "smooth" });
-            }
-          };
-          if (location.hash === "#" + view) reveal();
-          else window.addEventListener("hashchange", reveal, { once: true });
-        }
-        navigate(view);
+        if (record) openCard(record);
+        else navigate("design");
       };
       const row = (order, approval) => {
         const owned = currentCards(order);
