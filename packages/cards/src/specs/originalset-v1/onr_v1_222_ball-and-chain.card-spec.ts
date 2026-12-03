@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] For the remainder of the run, Runner must pay [2] when encountering a piece of ice, in addition to any other costs, or end the run.",
+    localizations: {
+      de: {
+        title: "Kugel und Kette",
+        rulesText:
+          "[Subroutine] Für den Rest des Runs muss der Runner bei jeder Begegnung mit einem ICE zusätzlich zu allen anderen Kosten [2] bezahlen oder den Run beenden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

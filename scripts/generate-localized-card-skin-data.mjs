@@ -7,6 +7,7 @@ import { createRuntimeCardsById } from "../packages/catalog/src/index.ts";
 import {
   AGENDA_FRAME_ID,
   UPGRADE_FRAME_ID,
+  ICE_FRAME_ID,
 } from "./lib/corp-card-renderer.mjs";
 
 const repoRoot = path.resolve(
@@ -29,7 +30,7 @@ if (
     previous.cards.length
 )
   throw Error("Duplicate localized illustration binding in cards.de.json");
-const supportedTypes = ["agenda", "upgrade"];
+const supportedTypes = ["agenda", "upgrade", "ice"];
 const sources = Object.values(createRuntimeCardsById())
   .filter(
     (card) =>
@@ -50,7 +51,13 @@ if (
   throw Error(
     "All 33 existing Originalset agendas must retain their illustration binding",
   );
-const typeLabels = { agenda: "Agenda", upgrade: "Upgrade" };
+const typeLabels = { agenda: "Agenda", upgrade: "Upgrade", ice: "Ice" };
+const frameIds = {
+  agenda: AGENDA_FRAME_ID,
+  upgrade: UPGRADE_FRAME_ID,
+  ice: ICE_FRAME_ID,
+};
+const iceKinds = { wall: "wall", "code gate": "code_gate", sentry: "sentry" };
 const subtypeLabels = {
   "gray-ops": "Graue Operation",
   "black-ops": "Schwarze Operation",
@@ -60,6 +67,19 @@ const subtypeLabels = {
   ambush: "Hinterhalt",
   region: "Region",
   random: "Zufall",
+  wall: "Wall",
+  "code gate": "Code Gate",
+  sentry: "Sentry",
+  flatline: "Flatline",
+  killer: "Killer",
+  ap: "AP",
+  hellbolt: "Hellbolt",
+  watchdog: "Watchdog",
+  "black ice": "Black ICE",
+  hellhound: "Hellhound",
+  firestarter: "Firestarter",
+  ice: "ICE",
+  zombie: "Zombie",
 };
 const cards = sources
   .filter((source) => bindings.has(source.printingId))
@@ -86,16 +106,38 @@ const cards = sources
           `Missing German subtype label: ${source.printingId}: ${subtype}`,
         );
     const labels = source.subtypes.map((subtype) => subtypeLabels[subtype]);
+    const kinds = source.subtypes.filter((subtype) =>
+      Object.hasOwn(iceKinds, subtype),
+    );
+    if (source.type === "ice" && kinds.length !== 1)
+      throw Error(
+        `Missing or ambiguous ICE frame subtype: ${source.printingId}`,
+      );
+    const orderedLabels =
+      source.type === "ice"
+        ? [
+            subtypeLabels[kinds[0]],
+            ...source.subtypes
+              .filter((subtype) => subtype !== kinds[0] && subtype !== "ice")
+              .map((subtype) => subtypeLabels[subtype]),
+          ]
+        : labels;
     return {
       cardId: source.catalogCardId,
       printingId: source.printingId,
       sourceTitle: source.title,
       localizedTitle: german.title,
-      frameId: source.type === "agenda" ? AGENDA_FRAME_ID : UPGRADE_FRAME_ID,
+      frameId: frameIds[source.type],
       type: source.type,
       displayOnly: true,
       sourceSubtypes: source.subtypes,
-      localizedTypeLabel: `${typeLabels[source.type]}${labels.length ? ` – ${labels.join(" / ")}` : ""}`,
+      localizedTypeLabel: `${typeLabels[source.type]}${source.type === "ice" ? "-" : orderedLabels.length ? " – " : ""}${orderedLabels.join(" / ")}`,
+      ...(source.type === "ice"
+        ? {
+            frameSubtype: iceKinds[kinds[0]],
+            strength: source.numeric.strength,
+          }
+        : {}),
       advancementRequirement: source.numeric.advancementRequirement,
       agendaPoints: source.numeric.agendaPoints,
       rezCost: source.numeric.rezCost,
@@ -110,7 +152,7 @@ const cards = sources
   });
 if (process.argv.includes("--check-source")) {
   console.log(
-    `Localized sources valid: ${cards.length}/${sources.length} Originalset agendas and upgrades, with canonical German text and existing illustrations.`,
+    `Localized sources valid: ${cards.length}/${sources.length} Originalset agendas, upgrades and ICE, with canonical German text and existing illustrations.`,
   );
   process.exit(0);
 }
@@ -149,7 +191,7 @@ const out = {
     "cardId bleibt die Regelidentität; Bilddateien und Bildauflösung verwenden printingId.",
     "Diese Skin-Schicht ist keine Regelautorität und ändert keine LegalActions, Replay-, StateHash-, KI- oder Decklegalitätsdaten.",
     "Deutsche Titel, vollständige Regeln, Typen und Werte stammen aus den jeweiligen CardSpecs; Bildbindungen und Herkunft stammen aus diesem Manifest.",
-    "Agenden und Upgrades verwenden ihre eigenen Wartungsfenster-Typrahmen. Nicht lokalisierte Originalset-Upgrades bleiben bei ihrer englischen Bildfassung.",
+    "Agenden, Upgrades und ICE verwenden ihre gemeinsamen Typrahmen. ICE-Profile werden aus den strukturierten Untertypen gewählt; fehlende deutsche Bilder folgen der bestehenden englischen Anzeige.",
   ],
   cards:
     id === null

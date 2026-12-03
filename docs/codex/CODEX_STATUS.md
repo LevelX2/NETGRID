@@ -1,6 +1,6 @@
 # CODEX_STATUS
 
-Stand: 2026-12-02
+Stand: 2026-12-03
 
 ## Einstieg
 
@@ -269,6 +269,13 @@ Zugbeginn und Replay geprüft; führend ist
 `docs/architecture/engine/ability-contract-structure.md`.
 
 Originalset, Classic und Proteus sind technisch spielbar. Kartenspezifische Autorenwahrheit wird über die zentrale CardSpec-Architektur konsolidiert.
+
+Eigene deutsche Originalset-Kartenbilder umfassen 33 Agenden, 26 Upgrades
+und die ersten zehn ICE (Nr. 221–230, Asp bis Cortical Scanner). Die ICE
+verwenden die gemeinsamen Sentry-/Code-Gate-Profile und vollständige deutsche
+CardSpec-Texte. Das erste Zehnerpaket liegt zur Nutzerprüfung vor; danach
+folgen die weiteren Originalset-ICE, Proteus und Classic in Zehnerschritten.
+Den aktuellen Umfang führt die [ICE-Bildübersicht](../ui-designsets/originalset-ice/README.md).
 
 Bezahlbare Assets und Upgrades können in der Corp-Hauptphase auch nach der
 letzten Aktion gerezzt werden, bis die Corp den Zug tatsächlich beendet.

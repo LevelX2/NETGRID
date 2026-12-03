@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Do 3 Net damage.\n[Subroutine] Trace 5 - If trace is successful, give Runner a Cerberus counter. Each Cerberus counter does 2 Net damage at the start of each run. Runner may remove a Cerberus counter by taking an action to spend [4].\n[Subroutine] End the run.",
+    localizations: {
+      de: {
+        title: "Cerberus",
+        rulesText:
+          "[Subroutine] Verursache 3 Netzwerkschaden.\n[Subroutine] Trace 5 – Bei Erfolg erhält der Runner einen Cerberus-Counter. Jeder Cerberus-Counter verursacht zu Beginn jedes Runs 2 Netzwerkschaden. Der Runner darf für eine Aktion und [4] einen Cerberus-Counter entfernen.\n[Subroutine] Beende den Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import {
   AGENDA_FRAME_ID,
   UPGRADE_FRAME_ID,
+  ICE_FRAME_ID,
   WIDTH,
   HEIGHT,
 } from "./lib/corp-card-renderer.mjs";
@@ -28,34 +29,47 @@ const agendas = (manifest.cards ?? []).filter((card) => card.type === "agenda");
 const upgrades = (manifest.cards ?? []).filter(
   (card) => card.type === "upgrade",
 );
+const ice = (manifest.cards ?? []).filter((card) => card.type === "ice");
 if (
   agendas.length !== 33 ||
   upgrades.length > 26 ||
-  manifest.cards?.length !== 33 + upgrades.length
+  ice.length > 60 ||
+  manifest.cards?.length !== 33 + upgrades.length + ice.length
 )
   findings.push(
-    "Erwartet werden alle 33 Agenden und höchstens 26 Originalset-Upgrades",
+    "Erwartet werden alle 33 Agenden sowie höchstens 26 Upgrades und 60 ICE des Originalsets",
   );
 if (
   manifest.scope?.actualCount !== manifest.cards?.length ||
-  manifest.scope?.expectedCount !== 59 ||
+  manifest.scope?.expectedCount !== 119 ||
   manifest.scope?.counts?.agenda?.actual !== agendas.length ||
-  manifest.scope?.counts?.upgrade?.actual !== upgrades.length
+  manifest.scope?.counts?.upgrade?.actual !== upgrades.length ||
+  manifest.scope?.counts?.ice?.actual !== ice.length ||
+  manifest.scope?.counts?.ice?.expected !== 60
 )
   findings.push("Manifestumfang stimmt nicht mit den Bildbindungen überein");
 const expectedStatus =
-  upgrades.length === 26
+  upgrades.length === 26 && ice.length === 60
     ? "complete_originalset_cards_display_only"
     : "partial_originalset_cards_display_only";
 if (manifest.status !== expectedStatus)
   findings.push("Manifeststatus passt nicht zum Originalset-Bildbestand");
 
 for (const card of manifest.cards ?? []) {
-  const expectedFrame = { agenda: AGENDA_FRAME_ID, upgrade: UPGRADE_FRAME_ID }[
-    card.type
-  ];
+  const expectedFrame = {
+    agenda: AGENDA_FRAME_ID,
+    upgrade: UPGRADE_FRAME_ID,
+    ice: ICE_FRAME_ID,
+  }[card.type];
   if (!expectedFrame || card.frameId !== expectedFrame)
     findings.push(`${card.cardId}: falscher Typrahmen ${card.frameId}`);
+  if (
+    card.type === "ice" &&
+    (!["wall", "code_gate", "sentry"].includes(card.frameSubtype) ||
+      !Number.isSafeInteger(card.strength) ||
+      card.strength < 0)
+  )
+    findings.push(`${card.cardId}: ICE-Profil oder gedruckte Stärke fehlt`);
   if (
     !card.localizedTitle?.trim() ||
     !card.localizedRulesText?.trim() ||

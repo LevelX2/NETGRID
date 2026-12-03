@@ -193,7 +193,14 @@ export function ruleTextGroups(
     .map((match) => ({ index: match.index, raw: match[0] }));
   matches.push(...trash);
   matches.push(
-    ...[...text.matchAll(/→/gu)]
+    ...[...text.matchAll(/\[(?:0|[1-9]\d*|X)\]/gu)].map((match) => ({
+      index: match.index,
+      raw: match[0],
+      symbol: "gridmark",
+    })),
+  );
+  matches.push(
+    ...[...text.matchAll(/→|->|\[Subroutine\]|\*/gu)]
       .filter((match) => /(?:^|\n)[ \t]*$/u.test(text.slice(0, match.index)))
       .map((match) => ({
         index: match.index,
@@ -278,13 +285,17 @@ export function ruleTextGroups(
     }
     if (match.symbol === "trash" || match.symbol === "subroutine") {
       add({ kind: "symbol", symbol: match.symbol, amount: 1, raw });
+      // Imported *Trace has no source whitespace, but its hooked marker still
+      // owns the same separate column as [Subroutine] and arrow markers.
+      if (match.symbol === "subroutine") spaced = true;
       cursor = match.index + raw.length;
       continue;
     }
-    const isCredit = /(?:credits?|crédits?)$/iu.test(raw);
+    const isCredit =
+      match.symbol === "gridmark" || /(?:credits?|crédits?)$/iu.test(raw);
     const count = /\d+/u.exec(raw)?.[0];
     const amount =
-      isCredit && /^X\s/iu.test(raw)
+      isCredit && (/^X\s/iu.test(raw) || raw === "[X]")
         ? "X"
         : count
           ? Number(count)

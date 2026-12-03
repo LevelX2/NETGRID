@@ -5,10 +5,12 @@ import { fileURLToPath } from "node:url";
 import {
   AGENDA_FRAME_ID,
   UPGRADE_FRAME_ID,
+  ICE_FRAME_ID,
   WIDTH,
   HEIGHT,
   renderAgendaCardSvg,
   renderUpgradeCardSvg,
+  renderIceCardSvg,
   writeCardFace,
 } from "./lib/corp-card-renderer.mjs";
 
@@ -24,16 +26,26 @@ if (!Array.isArray(cardsData.cards) || cardsData.cards.length === 0)
   throw Error("cards.de.json contains no renderable cards");
 const index = process.argv.indexOf("--card");
 const requestedCardId = index < 0 ? null : Number(process.argv[index + 1]);
-const cards =
+const typeIndex = process.argv.indexOf("--type");
+const requestedType = typeIndex < 0 ? null : process.argv[typeIndex + 1];
+if (
+  requestedType !== null &&
+  !["agenda", "upgrade", "ice"].includes(requestedType)
+)
+  throw Error(`Unsupported localized card type: ${requestedType}`);
+const cards = (
   requestedCardId === null
     ? cardsData.cards
-    : cardsData.cards.filter((card) => card.cardId === requestedCardId);
+    : cardsData.cards.filter((card) => card.cardId === requestedCardId)
+).filter((card) => requestedType === null || card.type === requestedType);
 if (!cards.length)
   throw Error(`Unknown localized card id: ${process.argv[index + 1]}`);
 for (const card of cards) {
   if (
     card.frameId !==
-    { agenda: AGENDA_FRAME_ID, upgrade: UPGRADE_FRAME_ID }[card.type]
+    { agenda: AGENDA_FRAME_ID, upgrade: UPGRADE_FRAME_ID, ice: ICE_FRAME_ID }[
+      card.type
+    ]
   )
     throw Error(
       `Unsupported localized card frame: ${card.printingId}: ${card.frameId}`,
@@ -53,8 +65,11 @@ try {
   });
   for (const card of cards) {
     const art = await readFile(path.join(skinRoot, card.art));
-    const render =
-      card.type === "agenda" ? renderAgendaCardSvg : renderUpgradeCardSvg;
+    const render = {
+      agenda: renderAgendaCardSvg,
+      upgrade: renderUpgradeCardSvg,
+      ice: renderIceCardSvg,
+    }[card.type];
     const face = await render(
       page,
       {
@@ -63,6 +78,8 @@ try {
         rulesText: card.localizedRulesText,
         typeLabel: card.localizedTypeLabel,
         sourceSubtypes: card.sourceSubtypes,
+        iceKind: card.frameSubtype,
+        strength: card.strength,
         advancementRequirement: card.advancementRequirement,
         points: card.agendaPoints,
         rezCost: card.rezCost,

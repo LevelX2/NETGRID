@@ -9,6 +9,7 @@ import { ruleTextGroups } from "./card-rule-symbols.mjs";
 
 export const AGENDA_FRAME_ID = "maintenance-window-agenda-v1";
 export const UPGRADE_FRAME_ID = "maintenance-window-upgrade-v1";
+export const ICE_FRAME_ID = "maintenance-window-ice-v1";
 export { WIDTH, HEIGHT };
 
 export function renderAgendaCardSvg(page, source, artBytes) {
@@ -39,13 +40,31 @@ export function renderUpgradeCardSvg(page, source, artBytes) {
   );
 }
 
+export function renderIceCardSvg(page, source, artBytes) {
+  if (!["wall", "code_gate", "sentry"].includes(source.iceKind))
+    throw Error(`Missing or ambiguous ICE frame subtype: ${source.id}`);
+  return renderCorpCardSvg(
+    page,
+    {
+      ...source,
+      family: "ice",
+      cost: source.rezCost,
+      points: null,
+      trash: null,
+    },
+    artBytes,
+  );
+}
+
 async function renderCorpCardSvg(page, source, artBytes) {
   for (const key of ["id", "title", "rulesText", "typeLabel", "footer"])
     if (typeof source[key] !== "string" || !source[key].trim())
       throw Error(`Missing ${source.family} presentation field ${key}`);
   for (const key of source.family === "agenda"
     ? ["cost", "points"]
-    : ["cost", "trash"])
+    : source.family === "ice"
+      ? ["cost", "strength"]
+      : ["cost", "trash"])
     if (!Number.isSafeInteger(source[key]) || source[key] < 0)
       throw Error(
         `Invalid printed ${source.family} value ${key}: ${source.id}`,
@@ -56,14 +75,16 @@ async function renderCorpCardSvg(page, source, artBytes) {
     throw Error(`Missing upgrade source subtypes: ${source.id}`);
   if (artBytes.length < 24 || artBytes.readUInt32BE(0) !== 0x89504e47)
     throw Error(`Card illustration must be a PNG: ${source.id}`);
-  const paragraphs = source.rulesText
-    .split(/\n\s*\n/)
-    .map((text) => text.replace(/\n/g, " "));
-  const region = source.family === "upgrade" && source.sourceSubtypes.includes("region");
+  const ruleParagraphs = source.rulesText.split(/\n\s*\n/);
+  const paragraphs = ruleParagraphs.map((text) => text.replace(/\n/g, " "));
+  const region =
+    source.family === "upgrade" && source.sourceSubtypes.includes("region");
   if (
     region &&
     (paragraphs.length < 2 ||
-      !/^(?:Installiere Regionen|Rezze eine Region|Rez a region)\b/u.test(paragraphs.at(-1)))
+      !/^(?:Installiere Regionen|Rezze eine Region|Rez a region)\b/u.test(
+        paragraphs.at(-1),
+      ))
   )
     throw Error(`Missing separate standard Region rules: ${source.id}`);
   const card = {
@@ -71,17 +92,17 @@ async function renderCorpCardSvg(page, source, artBytes) {
     side: "corp",
     costLabel: source.family === "agenda" ? "ADV" : "REZ",
     pointsLabel: source.locale === "de" ? "PUNKTE" : "POINTS",
-    strength: null,
+    strength: source.family === "ice" ? source.strength : null,
     paragraphs,
     ruleNote: region ? { kind: "region", text: paragraphs.at(-1) } : undefined,
-    ruleGroups: paragraphs.map((text) =>
+    ruleGroups: ruleParagraphs.map((text) =>
       ruleTextGroups(text, {
         cardTitle: source.title,
         cardType: source.family,
         cardTypeReferences: source.family === "upgrade",
       }),
     ),
-    geometry: geometry(source.family),
+    geometry: geometry(source.family, source.iceKind),
   };
   const layout = (await layoutCardFaces(page, [card]))[card.id];
   if (layout.belowProfileMinimum)
