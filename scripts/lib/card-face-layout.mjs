@@ -139,12 +139,14 @@ export async function layoutCardFaces(page, cards) {
             };
             for (const group of ruleGroups[p]) {
               const marker = group.items.find(
-                (item) => item.symbol === "subroutine",
+                (item) => item.symbol === "subroutine" && !item.reference,
               );
               if (
                 line.length &&
                 (group.leadingWhitespace.includes("\n") ||
-                  group.items.some((item) => item.symbol === "subroutine"))
+                  group.items.some(
+                    (item) => item.symbol === "subroutine" && !item.reference,
+                  ))
               )
                 finish();
               if (marker) {
@@ -160,7 +162,8 @@ export async function layoutCardFaces(page, cards) {
             if (line.length) finish();
             if (p < ruleGroups.length - 1) {
               const startsSubroutine = (groups) =>
-                groups[0]?.items[0]?.symbol === "subroutine";
+                groups[0]?.items[0]?.symbol === "subroutine" &&
+                !groups[0].items[0].reference;
               if (
                 !startsSubroutine(ruleGroups[p]) ||
                 !startsSubroutine(ruleGroups[p + 1])

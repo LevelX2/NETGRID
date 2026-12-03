@@ -90,6 +90,41 @@ test("DE/EN subtype emphasis follows original typography without bold prose or c
   }
 });
 
+test("quoted subroutines remain inline references and variable Trace values retain emphasis", async () => {
+  const text =
+    "*Trace X – Beende den Run.\n\n[2]: Erhalte eine „*Beende den Run“-Subroutine.";
+  const groups = ruleTextGroups(text);
+  assert.equal(ruleTextFromGroups(groups), text);
+  const symbols = groups
+    .flatMap((group) => group.items)
+    .filter((item) => item.symbol === "subroutine");
+  assert.equal(symbols.length, 2);
+  assert.equal(symbols.filter((item) => item.reference).length, 1);
+  assert(
+    groups
+      .flatMap((group) => group.items)
+      .some((item) => item.text === "Trace" && item.bold),
+  );
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    const card = {
+      ...sample("quoted", "ice", text),
+      iceKind: "sentry",
+      geometry: geometry("ice", "sentry"),
+    };
+    const layout = (await layoutCardFaces(page, [card]))[card.id];
+    const line = layout.lines.find((line) =>
+      line.items.some((item) => item.reference),
+    );
+    assert(line.items.some((item) => item.text === "Erhalte"));
+    const svg = cardSvg(card, layout, { illustration: "placeholder" });
+    assert.equal((svg.match(/data-rule-reference="true"/g) ?? []).length, 1);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("Wall and Code Gate use distinct lower panels and tightly set subtype headings", async () => {
   const browser = await chromium.launch();
   try {

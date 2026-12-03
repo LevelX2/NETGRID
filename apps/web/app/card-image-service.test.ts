@@ -4,7 +4,10 @@ import {
   fullCardImageAsset,
   isGeneratedCardImageId,
 } from "./card-image-manifest";
-import { maintenanceWindowCardImageData } from "@netgrid/runtime-data/display-assets";
+import {
+  maintenanceWindowCardImageData,
+  localizedDeCardSkinData,
+} from "@netgrid/runtime-data/display-assets";
 import { hasGeneratedCardArt } from "../features/cards/CardTextRendering";
 import {
   localCardImageUrl,
@@ -108,7 +111,7 @@ describe("card image client service", () => {
       localCardImageUrl(400, {
         language: "de",
       }),
-    ).toBe("/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-13");
+    ).toBe("/api/card-images/400?skin=de&v=2026-12-03-localized-de-assets-14");
     expect(localCardImageUrl(213, { language: "de" })).toBe(
       "/api/card-images/213?v=2026-05-23-local-onr-assets-3",
     );
@@ -145,7 +148,7 @@ describe("card image client service", () => {
     "serves the authored German upgrade %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-13`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(hasGeneratedCardArt(id)).toBe(false);
@@ -167,7 +170,7 @@ describe("card image client service", () => {
     "serves the first German original ICE %s with its own title",
     (id, title) => {
       expect(localCardImageUrl(id, { language: "de" })).toBe(
-        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-13`,
+        `/api/card-images/${id}?skin=de&v=2026-12-03-localized-de-assets-14`,
       );
       expect(localizedDeCardTitle(id)).toBe(title);
       expect(localCardImageUrl(id, { language: "en" })).toBe(
@@ -179,6 +182,19 @@ describe("card image client service", () => {
   it("exposes German display-only titles for registered skin cards", () => {
     expect(localizedDeCardTitle(400)).toBe("KI-Finanzvorstand");
     expect(localizedDeCardTitle(213)).toBeUndefined();
+  });
+
+  it("serves every German original, Proteus and Classic ICE with its authored title", () => {
+    const ice = localizedDeCardSkinData.cards.filter(
+      (card) => card.type === "ice",
+    );
+    expect(ice).toHaveLength(106);
+    for (const card of ice) {
+      expect(localCardImageUrl(card.cardId, { language: "de" })).toBe(
+        `/api/card-images/${card.cardId}?skin=de&v=2026-12-03-localized-de-assets-14`,
+      );
+      expect(localizedDeCardTitle(card.cardId)).toBe(card.localizedTitle);
+    }
   });
 
   it("adds runtime variants only to the protected local image route", () => {

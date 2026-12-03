@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run unless Runner pays [1]. Gain [3] when you rez Snowbank.",
+    localizations: {
+      de: {
+        title: "Schneewall",
+        rulesText:
+          "*Beende den Run, außer der Runner zahlt [1].\n\nBeim Rezzen von Snowbank erhältst du [3].",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

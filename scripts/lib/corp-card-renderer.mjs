@@ -65,7 +65,10 @@ async function renderCorpCardSvg(page, source, artBytes) {
     : source.family === "ice"
       ? ["cost", "strength"]
       : ["cost", "trash"])
-    if (!Number.isSafeInteger(source[key]) || source[key] < 0)
+    if (
+      !(source.family === "ice" && key === "strength" && source[key] === "X") &&
+      (!Number.isSafeInteger(source[key]) || source[key] < 0)
+    )
       throw Error(
         `Invalid printed ${source.family} value ${key}: ${source.id}`,
       );

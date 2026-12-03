@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Runner cannot make another run during his or her next six actions.\n[Subroutine] End the run.",
+    localizations: {
+      de: {
+        title: "Geisterinquisition",
+        rulesText:
+          "[Subroutine] Der Runner kann während seiner nächsten sechs Aktionen keinen weiteren Run durchführen.\n[Subroutine] Beende den Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

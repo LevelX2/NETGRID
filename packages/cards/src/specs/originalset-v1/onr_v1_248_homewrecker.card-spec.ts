@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Trace 5 - If trace is successful, end the run, trash a piece of hardware, and do 2 meat damage. This damage cannot be prevented.",
+    localizations: {
+      de: {
+        title: "Heimzerstörer™",
+        rulesText:
+          "[Subroutine] Trace 5 – Beende bei erfolgreichem Trace den Run, trashe eine Hardware-Karte und verursache 2 Fleischschaden.\nDieser Schaden kann nicht verhindert werden.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

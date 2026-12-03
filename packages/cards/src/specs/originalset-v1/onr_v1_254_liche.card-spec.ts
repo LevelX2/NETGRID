@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] Do 1 core damage.\n[Subroutine] End the run.",
+    localizations: {
+      de: {
+        title: "Lich",
+        rulesText:
+          "[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Verursache 1 Hirnschaden.\n[Subroutine] Beende den Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

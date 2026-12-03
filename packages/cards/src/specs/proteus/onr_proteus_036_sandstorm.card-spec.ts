@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       'Sandstorm has one "*End the run" subroutine for every [2] you pay, above the rez cost, when you rez it.',
+    localizations: {
+      de: {
+        title: "Sandsturm",
+        rulesText:
+          "Sandstorm erhält beim Rezzen für je zusätzlich bezahlte [2] eine „*Beende den Run“-Subroutine.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Trace 1-If trace is successful, do 1 Net damage. Gain [2] when you rez Chihuahua.",
+    localizations: {
+      de: {
+        title: "Chihuahua",
+        rulesText:
+          "*Trace 1 – Bei Erfolg: Verursache 1 Netzwerkschaden.\n\nBeim Rezzen von Chihuahua erhältst du [2].",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

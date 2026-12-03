@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Trash a program. *Trash a program. *Trash a program. *End the run. *End the run.",
+    localizations: {
+      de: {
+        title: "Oberst Fehlschlag",
+        rulesText:
+          "*Trashe ein Programm.\n*Trashe ein Programm.\n*Trashe ein Programm.\n*Beende den Run.\n*Beende den Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

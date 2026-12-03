@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] The next time Runner encounters a piece of ice during the run, do 3 Net damage unless Runner breaks all subroutines of that piece of ice.",
+    localizations: {
+      de: {
+        title: "Tödliche Anziehung",
+        rulesText:
+          "[Subroutine] Verursache bei der nächsten Begegnung des Runners mit einem ICE während dieses Runs 3 Netzwerkschaden, sofern der Runner nicht alle Subroutinen dieses ICE bricht.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

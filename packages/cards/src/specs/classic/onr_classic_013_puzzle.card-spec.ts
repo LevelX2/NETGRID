@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run, and trash Puzzle at end of turn. *End the run, and trash Puzzle at end of turn.",
+    localizations: {
+      de: {
+        title: "Rätsel",
+        rulesText:
+          "*Beende den Run und trashe Puzzle am Zugende.\n*Beende den Run und trashe Puzzle am Zugende.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

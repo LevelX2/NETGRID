@@ -33,29 +33,51 @@ const ice = (manifest.cards ?? []).filter((card) => card.type === "ice");
 if (
   agendas.length !== 33 ||
   upgrades.length > 26 ||
-  ice.length > 60 ||
+  ice.length > 106 ||
   manifest.cards?.length !== 33 + upgrades.length + ice.length
 )
   findings.push(
-    "Erwartet werden alle 33 Agenden sowie höchstens 26 Upgrades und 60 ICE des Originalsets",
+    "Erwartet werden alle 33 Originalset-Agenden sowie höchstens 26 Originalset-Upgrades und 106 ICE aus Originalset, Proteus und Classic",
   );
 if (
   manifest.scope?.actualCount !== manifest.cards?.length ||
-  manifest.scope?.expectedCount !== 119 ||
+  manifest.scope?.expectedCount !== 165 ||
   manifest.scope?.counts?.agenda?.actual !== agendas.length ||
   manifest.scope?.counts?.upgrade?.actual !== upgrades.length ||
   manifest.scope?.counts?.ice?.actual !== ice.length ||
-  manifest.scope?.counts?.ice?.expected !== 60
+  manifest.scope?.counts?.ice?.expected !== 106
 )
   findings.push("Manifestumfang stimmt nicht mit den Bildbindungen überein");
 const expectedStatus =
-  upgrades.length === 26 && ice.length === 60
-    ? "complete_originalset_cards_display_only"
-    : "partial_originalset_cards_display_only";
+  upgrades.length === 26 && ice.length === 106
+    ? "complete_localized_cards_display_only"
+    : "partial_localized_cards_display_only";
 if (manifest.status !== expectedStatus)
-  findings.push("Manifeststatus passt nicht zum Originalset-Bildbestand");
+  findings.push("Manifeststatus passt nicht zum lokalisierten Bildbestand");
+const expectedSets = { "originalset-v1": 119, proteus: 35, classic: 11 };
+if (
+  JSON.stringify(manifest.sourceSetIds) !==
+  JSON.stringify(Object.keys(expectedSets))
+)
+  findings.push("Manifest führt nicht die drei gebundenen Quellsets");
+for (const [setId, expected] of Object.entries(expectedSets)) {
+  const actual = manifest.cards.filter(
+    (card) => card.sourceSetId === setId,
+  ).length;
+  if (
+    actual > expected ||
+    manifest.scope?.sets?.[setId]?.expected !== expected ||
+    manifest.scope?.sets?.[setId]?.actual !== actual
+  )
+    findings.push(`${setId}: Umfang oder Setbindung stimmt nicht`);
+}
 
 for (const card of manifest.cards ?? []) {
+  if (
+    !["originalset-v1", "proteus", "classic"].includes(card.sourceSetId) ||
+    (card.type !== "ice" && card.sourceSetId !== "originalset-v1")
+  )
+    findings.push(`${card.cardId}: unzulässige Setbindung`);
   const expectedFrame = {
     agenda: AGENDA_FRAME_ID,
     upgrade: UPGRADE_FRAME_ID,
@@ -66,8 +88,8 @@ for (const card of manifest.cards ?? []) {
   if (
     card.type === "ice" &&
     (!["wall", "code_gate", "sentry"].includes(card.frameSubtype) ||
-      !Number.isSafeInteger(card.strength) ||
-      card.strength < 0)
+      (!(Number.isSafeInteger(card.strength) && card.strength >= 0) &&
+        !(card.strength === "X" && card.strengthModel?.kind === "paid_x")))
   )
     findings.push(`${card.cardId}: ICE-Profil oder gedruckte Stärke fehlt`);
   if (

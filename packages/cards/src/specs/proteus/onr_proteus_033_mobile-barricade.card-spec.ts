@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Do 1 Net damage. *End the run. [1]: Move Mobile Barricade and insert it in a different position on this data fort. Use this ability only at the start of a run on this data fort. You may use this ability even if Mobile Barricade is unrezzed, in which case, you reveal it.",
+    localizations: {
+      de: {
+        title: "Mobile Barrikade",
+        rulesText:
+          "*Verursache 1 Netzwerkschaden.\n*Beende den Run.\n\n[1]: Versetze Mobile Barricade an eine andere ICE-Position dieses Datenforts. Nur zu Beginn eines Runs hier. Auch ungerezzt darfst du es so versetzen; decke es dann auf.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

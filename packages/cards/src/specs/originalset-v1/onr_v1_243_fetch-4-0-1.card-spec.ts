@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Trace 3 - If trace is successful, give Runner a tag.",
+    localizations: {
+      de: {
+        title: "Fetch 4.0.1",
+        rulesText:
+          "[Subroutine] Trace 3 – Gib dem Runner bei erfolgreichem Trace einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

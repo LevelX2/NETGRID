@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run. When Runner encounters Roadblock, roll a die. On a 6, derez Roadblock, and Runner automatically passes it; otherwise, add the result to Roadblock's strength for that encounter.",
+    localizations: {
+      de: {
+        title: "Straßensperre",
+        rulesText:
+          "*Beende den Run.\n\nWirf bei einer Begegnung mit Roadblock einen Würfel. Bei einer 6 derezze es; der Runner passiert es automatisch. Sonst erhöht das Ergebnis seine Stärke für diese Begegnung.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] For the remainder of the run, Runner cannot jack out.\n[Subroutine] Trace 5 - If trace is successful, give Runner a tag.",
+    localizations: {
+      de: {
+        title: "Steckerangriff",
+        rulesText:
+          "[Subroutine] Für den Rest des Runs kann der Runner nicht ausstöpseln.\n[Subroutine] Trace 5 – Gib dem Runner bei erfolgreichem Trace einen Tag.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

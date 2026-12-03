@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*For the remainder of the run, all further ice is encountered at +1 strength, unless Runner pays [2] while passing Coyote. Gain [3] when you rez Coyote.",
+    localizations: {
+      de: {
+        title: "Kojote",
+        rulesText:
+          "*Für den Rest des Runs haben alle weiteren ICE bei Begegnungen +1 Stärke, außer der Runner zahlt beim Passieren von Coyote [2].\n\nBeim Rezzen von Coyote erhältst du [3].",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

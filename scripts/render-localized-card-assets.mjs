@@ -22,12 +22,21 @@ const skinRoot = path.join(repoRoot, "data", "card-assets", "localized", "de");
 const cardsData = JSON.parse(
   await readFile(path.join(skinRoot, "cards.de.json"), "utf8"),
 );
+const setLabels = {
+  "originalset-v1": "ORIGINALSET",
+  proteus: "PROTEUS",
+  classic: "CLASSIC",
+};
 if (!Array.isArray(cardsData.cards) || cardsData.cards.length === 0)
   throw Error("cards.de.json contains no renderable cards");
 const index = process.argv.indexOf("--card");
 const requestedCardId = index < 0 ? null : Number(process.argv[index + 1]);
 const typeIndex = process.argv.indexOf("--type");
 const requestedType = typeIndex < 0 ? null : process.argv[typeIndex + 1];
+const setIndex = process.argv.indexOf("--set");
+const requestedSet = setIndex < 0 ? null : process.argv[setIndex + 1];
+if (requestedSet !== null && !Object.hasOwn(setLabels, requestedSet))
+  throw Error(`Unsupported localized card set: ${requestedSet}`);
 if (
   requestedType !== null &&
   !["agenda", "upgrade", "ice"].includes(requestedType)
@@ -37,10 +46,16 @@ const cards = (
   requestedCardId === null
     ? cardsData.cards
     : cardsData.cards.filter((card) => card.cardId === requestedCardId)
-).filter((card) => requestedType === null || card.type === requestedType);
+).filter(
+  (card) =>
+    (requestedType === null || card.type === requestedType) &&
+    (requestedSet === null || card.sourceSetId === requestedSet),
+);
 if (!cards.length)
   throw Error(`Unknown localized card id: ${process.argv[index + 1]}`);
 for (const card of cards) {
+  if (!Object.hasOwn(setLabels, card.sourceSetId))
+    throw Error(`Missing localized source set: ${card.printingId}`);
   if (
     card.frameId !==
     { agenda: AGENDA_FRAME_ID, upgrade: UPGRADE_FRAME_ID, ice: ICE_FRAME_ID }[
@@ -85,7 +100,7 @@ try {
         rezCost: card.rezCost,
         trashCost: card.trashCost,
         locale: "de",
-        footer: `ORIGINALSET / ${card.printingId.split("_")[2]}`,
+        footer: `${setLabels[card.sourceSetId]} / ${card.collectorNumber}`,
       },
       art,
     );

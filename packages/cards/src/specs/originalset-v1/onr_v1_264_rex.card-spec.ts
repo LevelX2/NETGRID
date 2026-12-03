@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Trace 3 - If trace is successful, end the run, and Runner cannot run again until Runner takes an action to pay [2].",
+    localizations: {
+      de: {
+        title: "Rex",
+        rulesText:
+          "[Subroutine] Trace 3 – Beende bei erfolgreichem Trace den Run. Der Runner kann keinen weiteren Run durchführen, bis er eine Aktion ausgibt und [2] bezahlt.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

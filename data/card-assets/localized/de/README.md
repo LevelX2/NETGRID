@@ -1,11 +1,10 @@
-# Deutsche Kartenbilder für das Originalset
+# Deutsche Kartenbilder
 
 Stand: 03.12.2026
 
 Der Bestand umfasst alle 33 Originalset-Agenden, alle 26 Originalset-Upgrades
-und die ersten zehn Originalset-ICE (Nr. 221–230): 69 eigene Illustrationen
-und 69 vollständige deutsche Kartenbilder. Von den insgesamt 119 Agenden,
-Upgrades und ICE des Originalsets sind damit noch 50 ICE offen.
+und alle 106 ICE aus Originalset (60), Proteus (35) und Classic (11):
+165 eigene Illustrationen und 165 vollständige deutsche Kartenbilder.
 Die Kartenbilder sind reine Anzeigequellen; CardSpecs und Rules Engine führen
 Regelidentität und Mechanik. Die Printing-ID bindet die Bilddatei.
 
@@ -184,31 +183,144 @@ Formen wie „Agenden“ und „Icebreakern“. Die Texte bleiben wortgleich.
 Alle 26 deutschen Upgrade-Fassungen sind eingebunden, einschließlich Mobiles
 U-Boot, Stadtnetz Singapur und Stadtnetz Washington, D.C.
 
-## ICE, erstes Zehnerpaket
+## ICE
 
-| Definition | Originaltitel    | Deutscher Titel                                                | Rez / Stärke | Profil    |
-| ---------- | ---------------- | -------------------------------------------------------------- | ------------ | --------- |
-| 433        | Asp              | [Aspisviper](rendered/full/onr_v1_221_asp.png)                 | 4 / 4        | Sentry    |
-| 434        | Ball and Chain   | [Kugel und Kette](rendered/full/onr_v1_222_ball-and-chain.png) | 2 / 5        | Code Gate |
-| 435        | Banpei           | [Banpei](rendered/full/onr_v1_223_banpei.png)                  | 4 / 0        | Sentry    |
-| 436        | Bolter Cluster   | [Bolter-Batterie](rendered/full/onr_v1_224_bolter-cluster.png) | 7 / 4        | Sentry    |
-| 437        | Canis Major      | [Großer Hund](rendered/full/onr_v1_225_canis-major.png)        | 0 / 4        | Sentry    |
-| 438        | Canis Minor      | [Kleiner Hund](rendered/full/onr_v1_226_canis-minor.png)       | 0 / 5        | Sentry    |
-| 439        | Cerberus         | [Cerberus](rendered/full/onr_v1_227_cerberus.png)              | 11 / 5       | Sentry    |
-| 440        | Cinderella       | [Aschenputtel](rendered/full/onr_v1_228_cinderella.png)        | 8 / 6        | Sentry    |
-| 441        | Code Corpse      | [Codeleiche](rendered/full/onr_v1_229_code-corpse.png)         | 10 / 5       | Sentry    |
-| 442        | Cortical Scanner | [Kortexscanner](rendered/full/onr_v1_230_cortical-scanner.png) | 7 / 3        | Code Gate |
+Alle 106 ICE sind vollständig auf Deutsch gesetzt. Die
+[Gesamtgalerie](rendered/review/ice-complete/index.html) bietet Set- und
+Typfilter, Suche und vergrößerte Karten.
+
+### Originalset · 60 ICE
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Stärke | Profil |
+| --- | --- | --- | --- | --- | --- |
+| 221 | 433 | Asp | [Aspisviper](rendered/full/onr_v1_221_asp.png) | 4 / 4 | Sentry |
+| 222 | 434 | Ball and Chain | [Kugel und Kette](rendered/full/onr_v1_222_ball-and-chain.png) | 2 / 5 | Code Gate |
+| 223 | 435 | Banpei | [Banpei](rendered/full/onr_v1_223_banpei.png) | 4 / 0 | Sentry |
+| 224 | 436 | Bolter Cluster | [Bolter-Batterie](rendered/full/onr_v1_224_bolter-cluster.png) | 7 / 4 | Sentry |
+| 225 | 437 | Canis Major | [Großer Hund](rendered/full/onr_v1_225_canis-major.png) | 0 / 4 | Sentry |
+| 226 | 438 | Canis Minor | [Kleiner Hund](rendered/full/onr_v1_226_canis-minor.png) | 0 / 5 | Sentry |
+| 227 | 439 | Cerberus | [Cerberus](rendered/full/onr_v1_227_cerberus.png) | 11 / 5 | Sentry |
+| 228 | 440 | Cinderella | [Aschenputtel](rendered/full/onr_v1_228_cinderella.png) | 8 / 6 | Sentry |
+| 229 | 441 | Code Corpse | [Codeleiche](rendered/full/onr_v1_229_code-corpse.png) | 10 / 5 | Sentry |
+| 230 | 442 | Cortical Scanner | [Kortexscanner](rendered/full/onr_v1_230_cortical-scanner.png) | 7 / 3 | Code Gate |
+| 231 | 443 | Cortical Scrub | [Kortexlöschung](rendered/full/onr_v1_231_cortical-scrub.png) | 7 / 3 | Sentry |
+| 232 | 444 | Crystal Wall | [Kristallwall](rendered/full/onr_v1_232_crystal-wall.png) | 4 / 3 | Wall |
+| 233 | 445 | D'Arc Knight | [D’Arc-Ritter](rendered/full/onr_v1_233_d-arc-knight.png) | 6 / 2 | Sentry |
+| 234 | 446 | Data Darts | [Datenpfeile](rendered/full/onr_v1_234_data-darts.png) | 5 / 3 | Sentry |
+| 235 | 447 | Data Naga | [Daten-Naga](rendered/full/onr_v1_235_data-naga.png) | 9 / 5 | Sentry |
+| 236 | 448 | Data Raven | [Datenrabe](rendered/full/onr_v1_236_data-raven.png) | 5 / 5 | Sentry |
+| 237 | 449 | Data Wall | [Datenwall](rendered/full/onr_v1_237_data-wall.png) | 1 / 0 | Wall |
+| 238 | 450 | Data Wall 2.0 | [Datenwall 2.0](rendered/full/onr_v1_238_data-wall-2-0.png) | 2 / 1 | Wall |
+| 239 | 451 | Endless Corridor | [Endloser Korridor](rendered/full/onr_v1_239_endless-corridor.png) | 4 / 2 | Code Gate |
+| 240 | 452 | Fang | [Reißzahn](rendered/full/onr_v1_240_fang.png) | 5 / 4 | Sentry |
+| 241 | 453 | Fang 2.0 | [Reißzahn 2.0](rendered/full/onr_v1_241_fang-2-0.png) | 6 / 5 | Sentry |
+| 242 | 454 | Fatal Attractor | [Tödliche Anziehung](rendered/full/onr_v1_242_fatal-attractor.png) | 1 / 4 | Sentry |
+| 243 | 455 | Fetch 4.0.1 | [Fetch 4.0.1](rendered/full/onr_v1_243_fetch-4-0-1.png) | 0 / 3 | Sentry |
+| 244 | 456 | Filter | [Filter](rendered/full/onr_v1_244_filter.png) | 0 / 0 | Code Gate |
+| 245 | 457 | Fire Wall | [Feuerwall](rendered/full/onr_v1_245_fire-wall.png) | 5 / 4 | Wall |
+| 246 | 458 | Fragmentation Storm | [Fragmentierungssturm](rendered/full/onr_v1_246_fragmentation-storm.png) | 6 / 4 | Sentry |
+| 247 | 459 | Haunting Inquisition | [Geisterinquisition](rendered/full/onr_v1_247_haunting-inquisition.png) | 8 / 6 | Code Gate |
+| 248 | 460 | Homewrecker™ | [Heimzerstörer™](rendered/full/onr_v1_248_homewrecker.png) | 7 / 5 | Sentry |
+| 249 | 461 | Hunter | [Jäger](rendered/full/onr_v1_249_hunter.png) | 2 / 5 | Sentry |
+| 250 | 462 | Ice Pick Willie | [Eispickel-Willie](rendered/full/onr_v1_250_ice-pick-willie.png) | 5 / 1 | Sentry |
+| 251 | 463 | Jack Attack | [Steckerangriff](rendered/full/onr_v1_251_jack-attack.png) | 3 / 3 | Sentry |
+| 252 | 464 | Keeper | [Hüter](rendered/full/onr_v1_252_keeper.png) | 4 / 4 | Code Gate |
+| 253 | 465 | Laser Wire | [Laserdraht](rendered/full/onr_v1_253_laser-wire.png) | 4 / 2 | Wall |
+| 254 | 466 | Liche | [Lich](rendered/full/onr_v1_254_liche.png) | 14 / 6 | Sentry |
+| 255 | 467 | Mastiff | [Mastiff](rendered/full/onr_v1_255_mastiff.png) | 12 / 5 | Sentry |
+| 256 | 468 | Mazer | [Labyrinthbauer](rendered/full/onr_v1_256_mazer.png) | 5 / 5 | Code Gate |
+| 257 | 469 | Nerve Labyrinth | [Nervenlabyrinth](rendered/full/onr_v1_257_nerve-labyrinth.png) | 6 / 4 | Code Gate |
+| 258 | 470 | Neural Blade | [Neuralklinge](rendered/full/onr_v1_258_neural-blade.png) | 4 / 4 | Sentry |
+| 259 | 471 | π in the 'Face | [π ins Gesicht](rendered/full/onr_v1_259_in-the-face.png) | 5 / 3 | Sentry |
+| 260 | 472 | Pocket Virtual Reality | [Virtuelle Taschenwelt](rendered/full/onr_v1_260_pocket-virtual-reality.png) | 7 / 4 | Sentry |
+| 261 | 473 | Quandary | [Zwickmühle](rendered/full/onr_v1_261_quandary.png) | 2 / 2 | Code Gate |
+| 262 | 474 | Razor Wire | [Rasierdraht](rendered/full/onr_v1_262_razor-wire.png) | 6 / 3 | Wall |
+| 263 | 475 | Reinforced Wall | [Verstärkter Wall](rendered/full/onr_v1_263_reinforced-wall.png) | 8 / 4 | Wall |
+| 264 | 476 | Rex | [Rex](rendered/full/onr_v1_264_rex.png) | 4 / 3 | Sentry |
+| 265 | 477 | Rock Is Strong | [Fels ist stark](rendered/full/onr_v1_265_rock-is-strong.png) | 6 / 5 | Wall |
+| 266 | 478 | Scramble | [Wirrwarr](rendered/full/onr_v1_266_scramble.png) | 3 / 3 | Code Gate |
+| 267 | 479 | Sentinels Prime | [Primärwächter](rendered/full/onr_v1_267_sentinels-prime.png) | 8 / 4 | Sentry |
+| 268 | 480 | Shock.r | [Shock.r](rendered/full/onr_v1_268_shock-r.png) | 1 / 3 | Sentry |
+| 269 | 481 | Shotgun Wire | [Schrotdraht](rendered/full/onr_v1_269_shotgun-wire.png) | 8 / 5 | Wall |
+| 270 | 482 | Sleeper | [Schläfer](rendered/full/onr_v1_270_sleeper.png) | 1 / 1 | Code Gate |
+| 271 | 483 | TKO 2.0 | [TKO 2.0](rendered/full/onr_v1_271_tko-2-0.png) | 7 / 4 | Sentry |
+| 272 | 484 | Too Many Doors | [Zu viele Türen](rendered/full/onr_v1_272_too-many-doors.png) | 1 / 3 | Sentry |
+| 273 | 485 | Triggerman | [Schütze](rendered/full/onr_v1_273_triggerman.png) | 7 / 3 | Sentry |
+| 274 | 486 | Tutor | [Lehrmeister](rendered/full/onr_v1_274_tutor.png) | 4 / 5 | Code Gate |
+| 275 | 487 | Vacuum Link | [Vakuumverbindung](rendered/full/onr_v1_275_vacuum-link.png) | 3 / 5 | Sentry |
+| 276 | 488 | Viral 15 | [Viral 15](rendered/full/onr_v1_276_viral-15.png) | 5 / 3 | Sentry |
+| 277 | 489 | Virizz | [Virizz](rendered/full/onr_v1_277_virizz.png) | 2 / 4 | Sentry |
+| 278 | 490 | Wall of Ice | [Eiswall](rendered/full/onr_v1_278_wall-of-ice.png) | 13 / 6 | Wall |
+| 279 | 491 | Wall of Static | [Rauschwall](rendered/full/onr_v1_279_wall-of-static.png) | 3 / 2 | Wall |
+| 280 | 492 | Zombie | [Zombie](rendered/full/onr_v1_280_zombie.png) | 9 / 4 | Sentry |
+
+### Proteus · 35 ICE
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Stärke | Profil |
+| --- | --- | --- | --- | --- | --- |
+| P011 | 69 | Brain Wash | [Gehirnwäsche](rendered/full/onr_proteus_011_brain-wash.png) | 3 / 2 | Sentry |
+| P012 | 70 | Bug Zapper | [Insektenfalle](rendered/full/onr_proteus_012_bug-zapper.png) | 6 / 2 | Sentry |
+| P013 | 71 | Caryatid | [Karyatide](rendered/full/onr_proteus_013_caryatid.png) | 7 / 5 | Wall |
+| P014 | 72 | Chihuahua | [Chihuahua](rendered/full/onr_proteus_014_chihuahua.png) | 0 / 0 | Sentry |
+| P015 | 73 | Colonel Failure | [Oberst Fehlschlag](rendered/full/onr_proteus_015_colonel-failure.png) | 17 / 6 | Sentry |
+| P016 | 74 | Coyote | [Kojote](rendered/full/onr_proteus_016_coyote.png) | 0 / 3 | Sentry |
+| P017 | 75 | Credit Blocks | [Creditblöcke](rendered/full/onr_proteus_017_credit-blocks.png) | 6 / 3 | Sentry |
+| P018 | 76 | Datacomb | [Datenwabe](rendered/full/onr_proteus_018_datacomb.png) | 4 / 4 | Wall |
+| P019 | 77 | Death Yo-Yo | [Todesjojo](rendered/full/onr_proteus_019_death-yo-yo.png) | 7 / 2 | Sentry |
+| P020 | 78 | Digiconda | [Digiconda](rendered/full/onr_proteus_020_digiconda.png) | 6 / X | Sentry |
+| P021 | 79 | Dog Pile | [Hunderudel](rendered/full/onr_proteus_021_dog-pile.png) | 5 / 0 | Sentry |
+| P022 | 80 | Food Fight | [Essensschlacht](rendered/full/onr_proteus_022_food-fight.png) | 4 / 3 | Sentry |
+| P023 | 81 | Galatea | [Galatea](rendered/full/onr_proteus_023_galatea.png) | 6 / 4 | Wall |
+| P024 | 82 | Gatekeeper | [Torhüter](rendered/full/onr_proteus_024_gatekeeper.png) | 3 / 4 | Code Gate |
+| P025 | 83 | Homing Missile | [Lenkrakete](rendered/full/onr_proteus_025_homing-missile.png) | 4 / X | Sentry |
+| P026 | 84 | Hunting Pack | [Jagdmeute](rendered/full/onr_proteus_026_hunting-pack.png) | 1 / 4 | Sentry |
+| P027 | 85 | Iceberg | [Eisberg](rendered/full/onr_proteus_027_iceberg.png) | 4 / 4 | Wall |
+| P028 | 86 | Lesser Arcana | [Kleine Arkana](rendered/full/onr_proteus_028_lesser-arcana.png) | 7 / 4 | Sentry |
+| P029 | 87 | Marionette | [Marionette](rendered/full/onr_proteus_029_marionette.png) | 3 / 0 | Sentry |
+| P030 | 88 | Mastermind | [Drahtzieher](rendered/full/onr_proteus_030_mastermind.png) | 7 / 0 | Sentry |
+| P031 | 89 | Minotaur | [Minotaurus](rendered/full/onr_proteus_031_minotaur.png) | 6 / 4 | Sentry |
+| P032 | 90 | Misleading Access Menus | [Trügerische Zugriffsmenüs](rendered/full/onr_proteus_032_misleading-access-menus.png) | 0 / 1 | Code Gate |
+| P033 | 91 | Mobile Barricade | [Mobile Barrikade](rendered/full/onr_proteus_033_mobile-barricade.png) | 6 / 3 | Wall |
+| P034 | 92 | Riddler | [Rätselsteller](rendered/full/onr_proteus_034_riddler.png) | 2 / 4 | Code Gate |
+| P035 | 93 | Roadblock | [Straßensperre](rendered/full/onr_proteus_035_roadblock.png) | 2 / 0 | Code Gate |
+| P036 | 94 | Sandstorm | [Sandsturm](rendered/full/onr_proteus_036_sandstorm.png) | 4 / 4 | Wall |
+| P037 | 95 | Scaffolding | [Baugerüst](rendered/full/onr_proteus_037_scaffolding.png) | 2 / 0 | Wall |
+| P038 | 96 | Snowbank | [Schneewall](rendered/full/onr_proteus_038_snowbank.png) | 0 / 0 | Wall |
+| P039 | 97 | Sphinx 2006 | [Sphinx 2006](rendered/full/onr_proteus_039_sphinx-2006.png) | 6 / 5 | Code Gate |
+| P040 | 98 | Sumo 2008 | [Sumo 2008](rendered/full/onr_proteus_040_sumo-2008.png) | 8 / 5 | Sentry |
+| P041 | 99 | Toughonium™ Wall | [Toughonium™-Mauer](rendered/full/onr_proteus_041_toughoniumtm-wall.png) | 13 / 7 | Wall |
+| P042 | 100 | Tumblers | [Schließstifte](rendered/full/onr_proteus_042_tumblers.png) | 5 / 4 | Code Gate |
+| P043 | 101 | Twisty Passages | [Verschlungene Gänge](rendered/full/onr_proteus_043_twisty-passages.png) | 3 / 4 | Code Gate |
+| P044 | 102 | Walking Wall | [Wandernde Mauer](rendered/full/onr_proteus_044_walking-wall.png) | 5 / 3 | Wall |
+| P045 | 103 | Washed-Up Solo Construct | [Ausgedientes Solo-Konstrukt](rendered/full/onr_proteus_045_washed-up-solo-construct.png) | 0 / 0 | Sentry |
+
+### Classic · 11 ICE
+
+| Nr. | Definition | Originaltitel | Deutscher Titel | Rez / Stärke | Profil |
+| --- | --- | --- | --- | --- | --- |
+| C005 | 9 | Baskerville | [Baskerville](rendered/full/onr_classic_005_baskerville.png) | 10 / 4 | Sentry |
+| C006 | 10 | Bolter Swarm | [Bolter-Schwarm](rendered/full/onr_classic_006_bolter-swarm.png) | 8 / 4 | Sentry |
+| C007 | 11 | Brain Drain | [Hirnentzug](rendered/full/onr_classic_007_brain-drain.png) | 3 / 3 | Sentry |
+| C008 | 12 | Deadeye | [Scharfschütze](rendered/full/onr_classic_008_deadeye.png) | 5 / 0 | Sentry |
+| C009 | 13 | Dumpster | [Müllcontainer](rendered/full/onr_classic_009_dumpster.png) | 5 / 5 | Code Gate |
+| C010 | 14 | Entrapment | [Fangfalle](rendered/full/onr_classic_010_entrapment.png) | 2 / 4 | Code Gate |
+| C011 | 15 | Glacier | [Gletscher](rendered/full/onr_classic_011_glacier.png) | 0 / 5 | Wall |
+| C012 | 16 | Imperial Guard | [Imperiale Garde](rendered/full/onr_classic_012_imperial-guard.png) | 10 / 5 | Sentry |
+| C013 | 17 | Puzzle | [Rätsel](rendered/full/onr_classic_013_puzzle.png) | 2 / 5 | Code Gate |
+| C014 | 18 | Trapdoor | [Falltür](rendered/full/onr_classic_014_trapdoor.png) | 3 / 3 | Code Gate |
+| C015 | 19 | Vortex | [Wirbel](rendered/full/onr_classic_015_vortex.png) | 0 / 2 | Code Gate |
 
 Die vollständigen deutschen Texte führen die jeweiligen CardSpecs und stehen
-wortgleich im Tooltipkatalog. Alle zehn Texte passen mit 36 px in die
-gemeinsamen ICE-Profile. Der Satz liest die vorhandenen `*`-/`[Subroutine]`-
-und Credit-Tokens direkt, erhält getrennte Subroutinen und druckt die
-Originalwerte einschließlich Stärke 0 und Rezkosten 0.
+wortgleich in den Tooltipkatalogen. Alle Texte passen mit 28 bis 36 px in die
+gemeinsamen Sentry-, Wall- und Code-Gate-Profile. Der Satz liest die
+vorhandenen Subroutinen- und Credit-Tokens direkt, erhält getrennte
+Subroutinen und setzt zitierte Subroutinen als Referenz im Satz. Gedruckte
+Werte einschließlich Stärke 0, Rezkosten 0 und variabler Stärke X bleiben
+erhalten.
 
-[Bildmotive und Arbeitsreihenfolge](../../../../docs/ui-designsets/originalset-ice/README.md)
-führen den aktuellen Umfang. Die Bildprüfung dieses Pakets liegt beim Nutzer.
-Erst nach dessen Rückmeldung folgt Nr. 231–240; danach werden die übrigen
-Originalset-ICE, Proteus und Classic in Zehnerpaketen bearbeitet.
+[Bildmotive und Satzprüfung](../../../../docs/ui-designsets/originalset-ice/README.md)
+führen die Bildherkunft und die Kompositionsregeln. Hauptmotive erhalten
+schon in der Illustration Abstand zu Titelüberlagerung und Bildrändern.
 
 ## Quellen und Renderprozess
 
@@ -216,7 +328,7 @@ Originalset-ICE, Proteus und Classic in Zehnerpaketen bearbeitet.
   Bildquelle, Rahmenfamilie und vollständigem Kartenbild. `type` und
   `localizedTypeLabel` führen den Kartentyp; die vier Wertefelder stammen
   direkt aus `numeric` der jeweiligen Katalogkarte.
-- `art/`: 69 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
+- `art/`: 165 eigene Illustrationen ohne Rahmen und Beschriftung; die 33
   Agenda-Illustrationen bleiben unverändert.
 - `rendered/full/`: einzige versionierte Laufzeitbilder.
 - `scripts/lib/card-face-layout.mjs`: gemeinsame Messung und vollständiger
@@ -224,17 +336,18 @@ Originalset-ICE, Proteus und Classic in Zehnerpaketen bearbeitet.
 - `scripts/lib/corp-card-renderer.mjs`: gemeinsamer Satz der Agenda-, Upgrade-
   und ICE-Typrahmen. Das ICE-Profil stammt aus den strukturierten Untertypen.
 
-Gezielt eine Originalset-Karte aus ihrer aktuellen Quelle aktualisieren:
+Gezielt eine gebundene Karte aus ihrer aktuellen Quelle aktualisieren:
 
 ```powershell
 node --import tsx scripts/generate-localized-card-skin-data.mjs --card 424
 node scripts/render-localized-card-assets.mjs --card 424
 ```
 
-Nur den bisher gebundenen ICE-Bestand neu setzen:
+Alle ICE oder gezielt ein Set neu setzen:
 
 ```powershell
 node scripts/render-localized-card-assets.mjs --type ice
+node scripts/render-localized-card-assets.mjs --type ice --set proteus
 ```
 
 Ohne `--card` wird der gesamte gebundene Kartenbestand aktualisiert beziehungsweise
@@ -253,11 +366,11 @@ node --import tsx scripts/render-maintenance-window-agendas.mjs
 ```
 
 Die normale Studio-Vollkartenproduktion nutzt denselben Rahmen und dieselbe
-Layoutmessung. Alle 69 lokalisierten Originalset-Karten und die Wartungsfenster-Kartenbilder
+Layoutmessung. Alle 165 lokalisierten Karten und die Wartungsfenster-Kartenbilder
 haben 756 × 1056 px. Das Kartenformat bleibt 63 × 88 mm.
 SVG-Zwischenstände, Kontaktbögen und Vorschauen sind lokale Review-Derivate.
 
-`node scripts/check-card-asset-retention.mjs` prüft alle 69 Bildbindungen, Typrahmen und den Umfang je Kartentyp.
+`node scripts/check-card-asset-retention.mjs` prüft alle 165 Bildbindungen, Typrahmen und den Umfang je Kartentyp und Set.
 `node --import tsx --test scripts/lib/agenda-card-renderer.test.mjs` prüft die
 33 kanonischen Fassungen, Werte, Namenskollisionen, vollständigen Textsatz
 und das sichtbare Blau der gerenderten Karten.
@@ -267,8 +380,9 @@ vollständigen Textsatz im Silberrahmen. Unterhalb der Mindestschriftgröße
 oder bei fehlenden gedruckten Werten bricht die Vollkartenproduktion ab.
 
 `node --import tsx --test scripts/lib/localized-ice-card-renderer.test.mjs`
-prüft die zehn ICE mit vollständigen Texten, Originalwerten, Illustrationshashes,
-getrennten Subroutinen und sichtbaren Kosten-/Stärkefeldern. Die allgemeinen
+prüft alle 106 ICE mit vollständigen Texten, Originalwerten, Illustrationshashes,
+getrennten und zitierten Subroutinen, variabler Stärke und sichtbaren
+Kosten-/Stärkefeldern. Die allgemeinen
 ICE-Symbol- und Profilregressionen liegen in `scripts/lib/ice-card-renderer.test.mjs`.
 
 Es werden keine offiziellen Illustrationen, Logos, Kartenrückseiten oder

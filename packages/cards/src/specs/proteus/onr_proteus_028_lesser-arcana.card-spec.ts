@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*End the run. When you rez Lesser Arcana, you may pay 1, above the rez cost, to make it a wall instead of a sentry.",
+    localizations: {
+      de: {
+        title: "Kleine Arkana",
+        rulesText:
+          "*Beende den Run.\n\nBeim Rezzen von Lesser Arcana darfst du zusätzlich 1 Credit zahlen. Dann ist es eine Wall statt eines Sentrys.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

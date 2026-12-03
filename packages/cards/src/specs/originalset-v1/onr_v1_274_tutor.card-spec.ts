@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       '[Subroutine] For the remainder of the run, all ice encountered has an additional subroutine, "[Subroutine] End the run," after all other subroutines.',
+    localizations: {
+      de: {
+        title: "Lehrmeister",
+        rulesText:
+          "[Subroutine] Für den Rest dieses Runs hat jedes ICE, dem begegnet wird, nach allen anderen Subroutinen eine zusätzliche Subroutine: „[Subroutine] Beende den Run.“",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

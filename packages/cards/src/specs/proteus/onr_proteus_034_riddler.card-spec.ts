@@ -18,6 +18,19 @@ export const cardSpec = {
         actionLabel: "Riddler: Subroutine hinzufügen",
       },
     ],
+    localizations: {
+      de: {
+        title: "Rätselsteller",
+        rulesText:
+          "[2]: Riddler erhält für diese Begegnung eine „*Beende den Run“-Subroutine. Nur während einer Begegnung mit Riddler.",
+        capabilityText: [
+          {
+            capabilityKey: capabilityKey("encounter_add_end_run_subroutine"),
+            actionLabel: "Run-Ende-Subroutine hinzufügen",
+          },
+        ],
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

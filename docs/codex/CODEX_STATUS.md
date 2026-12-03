@@ -270,11 +270,11 @@ Zugbeginn und Replay geprüft; führend ist
 
 Originalset, Classic und Proteus sind technisch spielbar. Kartenspezifische Autorenwahrheit wird über die zentrale CardSpec-Architektur konsolidiert.
 
-Eigene deutsche Originalset-Kartenbilder umfassen 33 Agenden, 26 Upgrades
-und die ersten zehn ICE (Nr. 221–230, Asp bis Cortical Scanner). Die ICE
-verwenden die gemeinsamen Sentry-/Code-Gate-Profile und vollständige deutsche
-CardSpec-Texte. Das erste Zehnerpaket liegt zur Nutzerprüfung vor; danach
-folgen die weiteren Originalset-ICE, Proteus und Classic in Zehnerschritten.
+Eigene deutsche Kartenbilder umfassen 33 Originalset-Agenden, 26
+Originalset-Upgrades und alle 106 ICE: Originalset 60, Proteus 35 und Classic
+11. Alle 165 Karten binden vollständige deutsche CardSpec-Texte und eigene
+Illustrationen. Die ICE verwenden die gemeinsamen Sentry-, Wall- und
+Code-Gate-Profile; variable gedruckte Stärke bleibt als X erhalten.
 Den aktuellen Umfang führt die [ICE-Bildübersicht](../ui-designsets/originalset-ice/README.md).
 
 Bezahlbare Assets und Upgrades können in der Corp-Hauptphase auch nach der

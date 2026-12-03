@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Do 4 Net damage. *Runner cannot break any subroutines on the next piece of ice encountered during this run. If Runner has used a noisy icebreaker during this run, the cost to rez Bolter Swarm is reduced by [5].",
+    localizations: {
+      de: {
+        title: "Bolter-Schwarm",
+        rulesText:
+          "*Verursache 4 Netzwerkschaden.\n*Der Runner kann keine Subroutine des nächsten ICE brechen, dem er während dieses Runs begegnet.\n\nDie Rezkosten von Bolter Swarm sinken um [5], wenn der Runner in diesem Run einen Noisy-Icebreaker genutzt hat.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

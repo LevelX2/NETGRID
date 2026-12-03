@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Do 1 brain damage. *Do 1 Net damage. *For the remainder of the run, all ice is encountered at +1 strength. *Trace 5-If trace is successful, give Runner a Mastiff counter. Each Mastiff counter does 1 brain damage at the start of each run. Runner may remove a Mastiff counter by taking an action to spend [4]. *End the run.",
+    localizations: {
+      de: {
+        title: "Mastiff",
+        rulesText:
+          "*Verursache 1 Hirnschaden.\n*Verursache 1 Netzwerkschaden.\n*Für den Rest des Runs haben alle ICE bei Begegnungen +1 Stärke.\n*Trace 5 – Bei Erfolg erhält der Runner einen Mastiff-Counter. Jeder Mastiff-Counter verursacht zu Beginn jedes Runs 1 Hirnschaden. Für eine Aktion und [4] darf er einen Mastiff-Counter entfernen.\n*Beende den Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

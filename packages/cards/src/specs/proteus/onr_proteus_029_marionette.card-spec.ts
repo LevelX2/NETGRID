@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Trash a program. *End the run. If Runner passes Marionette, pay [1], or uninstall it and store it in HQ.",
+    localizations: {
+      de: {
+        title: "Marionette",
+        rulesText:
+          "*Trashe ein Programm.\n*Beende den Run.\n\nPassiert der Runner Marionette, zahle [1] oder nimm es auf HQ zurück.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

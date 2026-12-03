@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] End the run, and Runner forgoes his or her next action.",
+    localizations: {
+      de: {
+        title: "TKO 2.0",
+        rulesText:
+          "[Subroutine] Beende den Run. Der Runner verliert seine nächste Aktion.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

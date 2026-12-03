@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Roll a die. If you roll a 1, 2, or 3, Runner resumes the run from that many pieces of rezzed ice back, or jacks out. If there are not that many pieces of ice, Runner returns to the first piece of ice.",
+    localizations: {
+      de: {
+        title: "Vakuumverbindung",
+        rulesText:
+          "[Subroutine] Wirf einen Würfel. Bei 1, 2 oder 3 muss der Runner entsprechend viele gerezzte ICE zurückgehen oder sich ausstöpseln. Gibt es nicht so viele ICE, setzt er den Run am ersten ICE fort.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

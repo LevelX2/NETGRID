@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "*Do 2 Net damage for each rezzed piece of ice installed outside Bug Zapper. *End the run.",
+    localizations: {
+      de: {
+        title: "Insektenfalle",
+        rulesText:
+          "*Verursache 2 Netzwerkschaden je gerezztem ICE, das weiter außen als Bug Zapper an diesem Datenfort installiert ist.\n*Beende den Run.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",

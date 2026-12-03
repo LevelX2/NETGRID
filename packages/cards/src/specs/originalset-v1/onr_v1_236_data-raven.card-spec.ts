@@ -12,6 +12,13 @@ export const cardSpec = {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
       "[Subroutine] Trace 5 - If trace is successful, give Runner a tag and a Data Raven counter. Each Data Raven counter gives Runner a tag at the start of each Runner turn. Runner may remove a Data Raven counter by taking an action to pay [1].",
+    localizations: {
+      de: {
+        title: "Datenrabe",
+        rulesText:
+          "[Subroutine] Trace 5 – Bei Erfolg erhält der Runner einen Tag und einen Data Raven-Counter. Jeder Data Raven-Counter gibt ihm zu Beginn jedes Runner-Zuges einen Tag. Für eine Aktion und [1] darf er einen Data Raven-Counter entfernen.",
+      },
+    },
   },
   rules: {
     schemaVersion: "card-rules-v1",
