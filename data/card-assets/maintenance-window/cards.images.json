@@ -2,7 +2,7 @@
   "schemaVersion": "generated-set-card-images-v1",
   "setId": "maintenance-window",
   "imageFormat": "full_card",
-  "frameSHA256": "6244cc0b9e19c6921ec9c9f086cc32dcea425e5fe884c79ca2f6f81893dcaba7",
+  "frameSHA256": "bdc55caad057ac2ad3dcd661415a085c2736ec93965c7e460b5db9fdc3a05d55",
   "cards": [
     {
       "cardId": 622,
@@ -506,12 +506,12 @@
       },
       "artifactHash": "2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11",
       "en": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-44564f072c0e5225.png",
-        "sha256": "44564f072c0e5225cf57d0633974526d4e1f5583833c4eac043c4befdbca93e7"
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-en-64987a35117836d9.png",
+        "sha256": "64987a35117836d9c758b2c55dba95fa310f8fae1b4ee44f7adb7da909da3f78"
       },
       "de": {
-        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-c319dbc80969fcc1.png",
-        "sha256": "c319dbc80969fcc1142a82844fb0f8f030b0263b06d6c5f4b498e162062cff45"
+        "file": "generated-maintenance-window/maintenance_window_mw-c23-de-0037981aaea76d00.png",
+        "sha256": "0037981aaea76d00b8c95db643918257612e73f36658eba8cc180e3b87f745e5"
       }
     },
     {

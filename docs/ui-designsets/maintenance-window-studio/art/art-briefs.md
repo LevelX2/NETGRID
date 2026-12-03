@@ -131,13 +131,13 @@ Ein Runner richtet am bekannten, noch intakten Sicherheitshindernis ein einzelne
 
 ### Stellwerk / Switchyard
 
-Ein großer Kreuzschlitten mit Kupferschienen, sichtbarem Antrieb und genau einem getragenen Verteidigungsemitter bildet das Stellwerk. Leerer Nebenanschluss und kurze Schienenabgänge zeigen die räumliche Verlagerung. Keine zweite Verteidigungskopie, Hallenübersicht oder Personen.
+Ein fester regionaler Netz-Schaltbezirk mit monumentaler Schaltwarte verbindet mehrere räumlich getrennte Fortzugänge über kupferne Datenbrücken. Ein türkisfarbener Verteidigungsriegel wird auf die vordere Verbindung umgeleitet. Architektur und räumliche Tiefe zeigen eine Region; keine isolierte kleine Maschine und keine Personen.
 
-- Neue originale Geräteillustration mit integriertem `image_gen` vom 02.12.2026 nach Nutzerauftrag.
-- Kartenbindung: `card:mw-c23` / `0818fa8aaf05b4cb54b779ce6a2f73620752d0f7b226fc09f7131b1d52144967`
-- Projektasset: `mw-c23-switchyard-v2.png`; 1536 × 1024 Pixel.
-- Bild-SHA-256: `6168f8c0cc01cec1847a0a761945efb35afe66ddde0660f37027884d67aac035`
-- Exakter Prompt: [mw-c23-switchyard-v2.prompt.txt](mw-c23-switchyard-v2.prompt.txt); SHA-256 `e379262213a1e6f370a4658ba9b655c58ebec097efd0942f900f01364b41e5de`
+- Neue originale Regionsillustration mit integriertem `image_gen` nach Nutzerkorrektur.
+- Kartenbindung: `card:mw-c23` / `2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11`; aktuelle Drucktexte führen die CardSpecs.
+- Projektasset: `mw-c23-switchyard-region-v3.png`; 1536 × 1024 Pixel.
+- Bild-SHA-256: `fa363955769570928ffd6c47b92ee29b7f789b40a4d33c1c1141d13df409b7a0`
+- Exakter Prompt: [mw-c23-switchyard-region-v3.prompt.txt](mw-c23-switchyard-region-v3.prompt.txt); SHA-256 `2bf5ac51ee6a85c9182e1d90695e2ca6a7eff36802a9a0ad9a719533dfb87c68`
 - Bildplatzierung: `topInset: 76`, `fit: xMidYMin slice`; charakteristische Teile unterhalb der Titelzeile erhalten. DE/EN-Satz kommt aus den aktuellen CardSpecs.
 
 ### Anlaufreserve / Startup Reserve

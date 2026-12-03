@@ -105,7 +105,8 @@ Wartung in Deutsch und Englisch; Boxenteam und Generalüberholung entfernen
 Lastregler-Mechanik. Aktions-/Wahltexte, Statusanzeigen und Wartungsereignisse
 verwenden dieselben Begriffe; Mechaniken, Kosten und Fähigkeits-IDs bleiben
 unverändert. Neue Bilder setzen die vollständigen Regeln mit getrennten kleinen
-Hinweisen; zusätzliche Textfläche richtet sich nach gemessenem Platzbedarf.
+Hinweisen in der festen Standardtextbox. Zu lange Texte werden redaktionell
+gekürzt; eine automatische Vergrößerung ist nicht mehr vorgesehen.
 Alle zehn ICE-Karten verwenden nun den freigegebenen Typaufbau in Deutsch und
 Englisch: Wall und Code Gate mit weich eingeblendeten Technikbereichen links,
 Sentrys mit breitem Bild oben und vollständigem Regeltext darunter. Schwarze

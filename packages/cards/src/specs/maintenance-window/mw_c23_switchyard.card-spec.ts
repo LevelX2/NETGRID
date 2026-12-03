@@ -11,7 +11,7 @@ export const cardSpec = {
   text: {
     schemaVersion: "canonical-card-text-v1",
     rulesText:
-      "When a run on this data fort begins, before the first ice approach, you may pay 2 unrestricted credits to move 1 rezzed piece of ice you control from another data fort you control to the outermost position of this fort.\n\nRez a region when you install it. Install a region only if you can pay to rez it. Only one region may be installed in each fort. Trash older ones.",
+      "When a run on this fort begins, you may pay 2 credits to move a rezzed piece of ice you control from another fort to this fort's outermost position.\n\nRez a region when installed; install only if you can pay the rez cost. One region per fort; trash older regions.",
     capabilityText: [
       {
         capabilityKey: capabilityKey("move_rezzed_other_fort_ice_at_run_start"),
@@ -22,7 +22,7 @@ export const cardSpec = {
       de: {
         title: "Stellwerk",
         rulesText:
-          "Wenn ein Run auf dieses Datenfort beginnt, darfst du vor der ersten ICE-Annäherung 2 allgemein verfügbare Credits bezahlen, um 1 eigenes gerezztes ICE von einem anderen eigenen Datenfort an die äußerste Position dieses Forts zu verschieben.\n\nRezze eine Region, wenn du sie installierst. Installiere eine Region nur, wenn du ihre Rezkosten bezahlen kannst. In jedem Datenfort darf nur eine Region installiert sein. Trashe ältere Regionen.",
+          "Wenn ein Run auf dieses Fort beginnt, darfst du für 2 Credits ein eigenes gerezztes ICE von einem anderen Fort an die äußerste Position dieses Forts verschieben.\n\nRezze eine Region bei Installation; nur installieren, wenn du den Rez bezahlen kannst. Nur eine Region pro Fort; ältere Regionen trashen.",
         capabilityText: [
           {
             capabilityKey: capabilityKey(
@@ -46,6 +46,11 @@ export const cardSpec = {
         source: "project_ruling",
         reference:
           "studio:card:mw-c23:2c10a5e54e0bbc1b06554b99742daeaf626c6e2a0c73e13e4679cb3a14b0fb11",
+      },
+      {
+        source: "project_ruling",
+        reference: "docs/architecture/card-rules/switchyard.md",
+        note: "User editorial correction: ordinary credits, concise DE/EN text and fixed standard frame.",
       },
     ],
   },
