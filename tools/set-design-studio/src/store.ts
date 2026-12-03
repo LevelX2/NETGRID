@@ -1177,8 +1177,34 @@ export class StudioStore {
         : "designing";
     for (const task of tasks.filter((task) => task.status === "queued")) {
       const role = state.roles.find((role) => role.id === task.roleId)!;
+      const lead = task.leadRetry;
+      if (lead)
+        ensure(
+          lead.taskId === task.id &&
+            lead.from?.attempt === task.attempt &&
+            lead.from.inputHash === task.inputHash &&
+            lead.from.validSubmissions === this.validSubmissionCount(task.id) &&
+            lead.to?.attempt === task.attempt + 1 &&
+            lead.to.sourceRevision === task.sourceRevision &&
+            lead.to.roleRevision === task.roleRevision &&
+            lead.to.inputCardHash === task.inputCardHash,
+          "LEAD_RETRY_BINDING_CHANGED",
+          "Die noch nicht ausgeführte Leitungsentscheidung besitzt widersprüchliche Ursprungs- oder Zielbindungen.",
+          409,
+        );
       task.sourceRevision = state.sourceRevision;
       task.roleRevision = role.revision;
+      // Explicit resumption adopts current inputs for the still unclaimed
+      // next attempt. Keep the original decision and prior attempt intact.
+      if (lead)
+        task.leadRetry = {
+          ...lead,
+          to: {
+            ...lead.to,
+            sourceRevision: task.sourceRevision,
+            roleRevision: task.roleRevision,
+          },
+        };
     }
     state.run!.status = "running";
     state.chargedAt = this.now();
