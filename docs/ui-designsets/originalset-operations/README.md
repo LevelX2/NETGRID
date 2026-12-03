@@ -40,3 +40,14 @@ visuell kontrolliert. Engine-Fähigkeiten, Spielbedingungen, Aktionsidentitäten
 und öffentliche Ereignisse bleiben durch die Sprach- und Bildfassungen
 unverändert. Review-HTML und Kontaktbögen sind lokale Derivate; die
 versionierten Laufzeitbilder liegen ausschließlich in `rendered/full/`.
+
+## Aktueller Rahmenvorschlag
+
+Die [lokale Gegenüberstellung](../../../data/card-assets/localized/de/rendered/review/operations-frame-proposal/index.html)
+zeigt Forderungseinzug und Verbindungsdatenprüfung mit einer asymmetrischen
+Kupferfassung: hochgezogene Ecke links, unterschiedlich geformte
+Seitenplatten, offene Unterkante und gebürstete Metallflächen. Sie ist eine
+eigenständige Vorschau; die zehn Laufzeitbilder führen weiterhin den zuvor
+gesetzten Rahmen. Titel, Kosten, Regeln und deren Schriftgrößen bleiben in
+der Vorschau erhalten. Die reproduzierbare Quelle ist
+[`frame-proposal.mjs`](frame-proposal.mjs).
