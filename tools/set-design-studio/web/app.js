@@ -51,14 +51,6 @@
     minor: "Gering",
     idea: "Vorschlag",
   };
-  const gateNames = {
-    rules: "Regeln",
-    names: "Name",
-    balance: "Balance",
-    implementation: "Implementierung",
-    ai: "KI-Nutzbarkeit",
-    art: "Illustration",
-  };
   const tones = {
     running: "blue",
     submitted: "amber",
@@ -97,13 +89,10 @@
   let csrfToken = null;
   let currentView = "overview";
   const openedOverviewDetails = new Set();
-  let selectedCardId = null;
   let cardSearch = "";
   let cardSide = "all";
-  let cardGroup = "all";
-  let cardLocale = "de";
-  let showingSourceCandidates = false;
-  let cardCollection = "proposals";
+  let cardType = "all";
+  const cardLocale = "de";
   let proposalSnapshot = null;
   let proposalState = null;
   let cardResourcesPromise = null;
@@ -406,6 +395,7 @@
   }
 
   function updateConnection() {
+    updateNavigationActivity();
     const label = $("#connection-status");
     label.dataset.state =
       connected && snapshot?.controller.online ? "live" : "stale";
@@ -426,6 +416,45 @@
     if (snapshot)
       $("#snapshot-meta").textContent =
         `Stand ${date(snapshot.serverTime)} · Revision ${num(snapshot.revision)}${connected ? "" : " · Aktualität nicht bestätigt"}`;
+  }
+
+  function updateNavigationActivity() {
+    const confirmed = connected && snapshot?.controller.online;
+    const counts = {
+      overview: 0,
+      team: 0,
+      design: 0,
+      production: 0,
+      setline: 0,
+      quality: 0,
+    };
+    if (confirmed) {
+      const tasks = activeTasks();
+      counts.overview = counts.team = tasks.length;
+      for (const task of tasks) {
+        if (isQualityRole(task.roleId)) counts.quality++;
+        else if (task.basicDesign) {
+          const owner = {
+            perspective: "design",
+            integration: "design",
+            elaboration: "production",
+            specialist: "production",
+            production: "production",
+          }[task.basicDesign.kind];
+          counts[owner]++;
+        } else if (task.workflow) counts.setline++;
+      }
+    }
+    for (const node of document.querySelectorAll("[data-activity-view]")) {
+      const count = counts[node.dataset.activityView];
+      node.textContent = confirmed ? num(count) : "–";
+      node.dataset.state = confirmed ? (count ? "active" : "idle") : "unknown";
+      const explanation = confirmed
+        ? `${num(count)} laufende ${count === 1 ? "Aufgabe" : "Aufgaben"}${["overview", "team"].includes(node.dataset.activityView) ? " insgesamt" : " in diesem Bereich"}.`
+        : "Aktivität derzeit nicht bestätigt. Verbindung zum Controller prüfen.";
+      node.title = explanation;
+      node.setAttribute("aria-label", explanation);
+    }
   }
 
   async function request(path, options = {}) {
@@ -1617,7 +1646,7 @@
           ),
         ),
       ),
-      setProjectPanel(true),
+      setProjectPanel(false),
       sharedRulesPanel(),
       el(
         "div",
@@ -1930,11 +1959,8 @@
     if (compact)
       body.append(
         button(
-          "Karten und Vorschläge öffnen",
-          () => {
-            showingSourceCandidates = false;
-            navigate("cards");
-          },
+          "Kartenpool öffnen",
+          () => navigate("cards"),
           "button button-subtle",
         ),
       );
@@ -2684,121 +2710,6 @@
     body.append(section);
   }
 
-  function cardCollections() {
-    const proposals = proposedCards();
-    const current = snapshot.setProject;
-    return el(
-      "div",
-      "card-collections",
-      ...[
-        [
-          "proposals",
-          current
-            ? `${proposals.error ? "Nicht prüfbar" : num(proposals.cards.length)} vorgeschlagene Karten`
-            : "Neue Vorschläge",
-          !showingSourceCandidates && cardCollection === "proposals",
-        ],
-        [
-          "accepted",
-          current
-            ? `${num(current.counts.cards)}/${num(current.counts.slots)} übernommen`
-            : "Übernommener Setstand",
-          !showingSourceCandidates && cardCollection === "accepted",
-        ],
-        [
-          "sources",
-          `${num(snapshot.cards.length)} importierte Vorentwürfe`,
-          showingSourceCandidates || !current,
-        ],
-      ]
-        .filter(([kind]) => current || kind === "sources")
-        .map(([kind, label, selected]) => {
-          const node = button(
-            label,
-            () => {
-              showingSourceCandidates = kind === "sources";
-              cardCollection = kind;
-              selectedCardId = null;
-              render();
-            },
-            `button ${selected ? "button-primary" : "button-subtle"}`,
-          );
-          node.setAttribute("aria-pressed", String(selected));
-          return node;
-        }),
-    );
-  }
-
-  function proposalCardsView() {
-    const state = proposedCards();
-    if (state.error)
-      return el(
-        "section",
-        "panel panel-body",
-        el("h3", "", "Vorschläge nicht prüfbar"),
-        el("p", "form-error", state.error),
-        button(
-          "Diesen Stand neu prüfen",
-          () => void refresh(),
-          "button button-subtle",
-        ),
-      );
-    return el(
-      "section",
-      "",
-      sectionHeading(
-        "Aktuelle Kartenvorschläge",
-        `${num(state.cards.length)} neueste vorgelegte Fassungen · getrennt vom übernommenen Setbestand`,
-      ),
-      el(
-        "p",
-        "info-line",
-        `${num(snapshot.setProject.counts.cards)}/${num(snapshot.setProject.counts.slots)} übernommen zählt ausschließlich den kanonischen Setentwurf. Vorgelegte Entwürfe, normale Umsetzungen und Prüfungen haben jeweils einen eigenen Stand.`,
-      ),
-      state.cards.length
-        ? el(
-            "div",
-            "card-grid",
-            state.cards.map((draft) => {
-              const tile = button(
-                "",
-                () =>
-                  showProjectCard(draft.slot, draft.revision, {
-                    kind: "proposal",
-                  }),
-                "card-tile",
-              );
-              tile.dataset.side = draft.content.side;
-              tile.append(
-                projectCardBanner(draft.slot),
-                el(
-                  "div",
-                  "card-tile-body",
-                  el("h3", "", draft.content.texts.de.title),
-                  el("p", "card-tile-subtitle", draft.content.texts.en.title),
-                  badge("Vorgeschlagene Fassung", "blue"),
-                  el(
-                    "p",
-                    "text-small text-muted",
-                    `${designTypeNames[draft.content.cardType]} · ${roleLabel(draft.task.roleId)}`,
-                  ),
-                  cardStages(
-                    `card:${draft.content.slotId}`,
-                    draft.revision,
-                    "proposal",
-                  ),
-                ),
-              );
-              return tile;
-            }),
-          )
-        : empty(
-            "Noch keine aktuellen Kartenvorschläge",
-            "Die importierten Vorentwürfe sind über den Bestandswähler weiterhin vollständig zugänglich.",
-          ),
-    );
-  }
-
   function showProjectDialog() {
     const available = projectMacroRuns();
     const source = select(
@@ -3071,18 +2982,6 @@
     );
   }
 
-  function taskTouchesCard(task, cardId) {
-    return (
-      taskTargetIds(task).includes(cardId) ||
-      (Array.isArray(task.reviewOf) &&
-        task.reviewOf.some((taskId) =>
-          snapshot.tasks.some(
-            (reviewed) => reviewed.id === taskId && reviewed.cardId === cardId,
-          ),
-        ))
-    );
-  }
-
   function makeTaskRow(task) {
     const node = button(
       "",
@@ -3102,37 +3001,113 @@
     return node;
   }
 
+  function registeredCards() {
+    const resource = cardResources.implementations;
+    if (resource.error) return { cards: null, error: resource.error };
+    const revisions = new Map(
+      (snapshot.setProject?.artifacts ?? [])
+        .filter((revision) => revision.content.kind === "card")
+        .map((revision) => [revision.artifactId, revision]),
+    );
+    const skeleton = snapshot.setProject?.artifacts.find(
+      (revision) => revision.content.kind === "set_skeleton",
+    )?.content;
+    const slots = new Map(
+      (skeleton?.slots ?? []).map((slot) => [slot.id, slot]),
+    );
+    const cards = [];
+    for (const record of resource.data.records) {
+      const revision = revisions.get(record.cardId);
+      const slot = slots.get(revision?.content.slotId);
+      if (
+        !revision ||
+        !slot ||
+        slot.state !== "active" ||
+        record.artifactRevisionId !== revision.id ||
+        record.artifactHash !== revision.hash
+      )
+        return {
+          cards: null,
+          error:
+            "Die Kartenpoolzuordnung zu " +
+            record.cardId +
+            " passt nicht zum geladenen Studio. Bitte aktualisieren.",
+        };
+      cards.push({ record, revision, slot });
+    }
+    return { cards, error: null };
+  }
+
   function cardsView() {
-    if (snapshot.setProject && !showingSourceCandidates)
-      return el(
-        "div",
-        "",
-        sectionHeading(
-          "Karten im Studio",
-          "Vorentwürfe, aktuelle Vorschläge und übernommener Setstand sind getrennte Arbeitsstände.",
-        ),
-        cardCollections(),
-        cardCollection === "accepted"
-          ? setProjectPanel(false)
-          : proposalCardsView(),
-        ...["artworks", "evidence", "implementations", "previews"]
-          .filter((key) => cardResources[key].error)
-          .map((key) =>
-            el(
-              "p",
-              "form-error",
-              `${key === "artworks" ? "Bildnachweise" : key === "implementations" ? "Normale Umsetzung" : key === "previews" ? "Kartenproben" : "Prüf-/Spielnachweise"}: ${cardResources[key].error}`,
-            ),
-          ),
+    const pool = registeredCards();
+    const counts = basicDesignUI.cardCounts();
+    const stage = (title, count, description, action) =>
+      el(
+        "section",
+        "card-workflow-stage",
+        el("h3", "", title),
+        el("strong", "card-workflow-number", count),
+        el("p", "text-small text-muted", description),
+        action,
       );
-    if (selectedCardId) {
-      const item = card(selectedCardId);
-      if (item) return cardDetail(item);
-      selectedCardId = null;
+    const overview = el(
+      "div",
+      "card-workflow",
+      stage(
+        "Im Kartenpool",
+        pool.error ? "Nicht verfügbar" : num(pool.cards.length),
+        "Im Spiel und im Deckbau verfügbar. Die Karten findest du unten.",
+        null,
+      ),
+      stage(
+        "Entwürfe",
+        num(counts.drafts),
+        "Ideen und Kartentexte vor deiner Freigabe zur Umsetzung.",
+        button(
+          "Entwürfe ansehen",
+          () => navigate("design"),
+          "button button-subtle",
+        ),
+      ),
+      stage(
+        "In Umsetzung",
+        num(counts.production),
+        "Freigegebene Karten mit noch offenen Arbeitsschritten.",
+        button(
+          "Umsetzung ansehen",
+          () => navigate("production"),
+          "button button-subtle",
+        ),
+      ),
+    );
+    overview.setAttribute("aria-label", "Kartenstände");
+    const body = el(
+      "div",
+      "",
+      sectionHeading(
+        "Karten im Studio",
+        "Hier findest du den Kartenpool und den Weg zu Entwürfen und laufender Umsetzung.",
+      ),
+      overview,
+    );
+    if (pool.error) {
+      body.append(
+        panel(
+          "Kartenpool nicht verfügbar",
+          el(
+            "div",
+            "stack",
+            el("p", "form-error", pool.error),
+            button("Neu laden", () => void refresh(), "button button-subtle"),
+          ),
+          "Der Kartenbestand konnte nicht zuverlässig geladen werden.",
+        ),
+      );
+      return body;
     }
     const search = input(
       "text",
-      "Karte oder Kennung suchen",
+      "Name oder Kartenkennung",
       cardSearch,
       "card-search",
     );
@@ -3153,342 +3128,118 @@
       cardSide = side.value;
       render();
     });
-    const group = select(
+    const types = [...new Set(pool.cards.map(({ slot }) => slot.cardType))];
+    const type = select(
       [
-        ["all", "Alle Gruppen"],
-        ["pilot", "Pilotgruppe"],
-        ["redline-override", "Redline / Override"],
+        ["all", "Alle Kartentypen"],
+        ...types.map((value) => [value, designTypeNames[value]]),
       ],
-      cardGroup,
-      "card-group",
+      cardType,
+      "card-type",
     );
-    group.addEventListener("change", () => {
-      cardGroup = group.value;
+    type.addEventListener("change", () => {
+      cardType = type.value;
       render();
     });
-    const filtered = snapshot.cards.filter(
-      (item) =>
-        (cardSide === "all" || item.side === cardSide) &&
-        (cardGroup === "all" || item.group === cardGroup) &&
-        `${item.id} ${item.title}`
+    const filtered = pool.cards.filter(
+      ({ slot, revision }) =>
+        (cardSide === "all" || slot.side === cardSide) &&
+        (cardType === "all" || slot.cardType === cardType) &&
+        (
+          projectCardDisplayId(slot) +
+          " " +
+          slot.id +
+          " " +
+          revision.content.texts.de.title +
+          " " +
+          revision.content.texts.en.title
+        )
           .toLocaleLowerCase("de")
           .includes(cardSearch.toLocaleLowerCase("de")),
     );
-    return el(
-      "div",
-      "",
-      cardCollections(),
+    body.append(
       sectionHeading(
-        "Importierte Vorentwürfe",
-        `${num(snapshot.cards.length)} ursprüngliche Ideen · ${num(filtered.length)} in dieser Ansicht · keine übernommenen Setkarten`,
-        snapshot.setProject
-          ? button(
-              "Setentwurf anzeigen",
-              () => {
-                showingSourceCandidates = false;
-                render();
-              },
-              "button button-subtle",
-            )
-          : null,
+        "Im Kartenpool",
+        num(filtered.length) +
+          " von " +
+          num(pool.cards.length) +
+          " Karten · zum Öffnen eine Karte auswählen",
       ),
       el(
         "div",
         "filters",
         filterField("Suche", search),
         filterField("Seite", side),
-        filterField("Kandidatengruppe", group),
+        filterField("Kartentyp", type),
       ),
       filtered.length
-        ? el("div", "card-grid", filtered.map(cardTile))
-        : el(
-            "section",
-            "panel",
-            empty(
-              "Keine passenden Karten",
-              "Passe Suche oder Filter an. Der importierte Bestand bleibt unverändert.",
-            ),
+        ? el(
+            "div",
+            "card-grid",
+            filtered.map(({ slot, revision, record }) => {
+              const tile = button(
+                "",
+                () => showProjectCard(slot, revision),
+                "card-tile",
+              );
+              tile.dataset.side = slot.side;
+              tile.append(
+                projectCardBanner(slot),
+                el(
+                  "div",
+                  "card-tile-body",
+                  el("h3", "", revision.content.texts.de.title),
+                  el(
+                    "p",
+                    "card-tile-subtitle",
+                    designTypeNames[slot.cardType] +
+                      " · " +
+                      rarityNames[slot.rarity],
+                  ),
+                  el(
+                    "div",
+                    "badges",
+                    badge("Im Kartenpool", "green"),
+                    record.matchesPrintedDraft
+                      ? null
+                      : badge("Studioentwurf abweichend", "amber"),
+                  ),
+                ),
+              );
+              return tile;
+            }),
+          )
+        : empty(
+            pool.cards.length
+              ? "Keine passenden Karten"
+              : "Noch keine Karten im Kartenpool",
+            pool.cards.length
+              ? "Passe Suche oder Filter an."
+              : "Entwürfe und freigegebene Karten findest du oben.",
           ),
       el(
         "p",
         "info-line",
-        "Die Galerie zeigt gebundene Entwürfe. Ein angenommenes Review übernimmt keine Karte automatisch in den spielbaren Kartenpool.",
+        "Im Kartenpool heißt: im Spiel verfügbar. Prüfungen, gespielte Partien und Abweichungen zwischen Studioentwurf und Umsetzung stehen im Kartendetail.",
       ),
     );
-  }
-
-  function cardTile(item) {
-    const tasks = snapshot.tasks.filter((task) =>
-      taskTouchesCard(task, item.id),
-    );
-    const tile = button(
-      "",
-      () => {
-        selectedCardId = item.id;
-        render();
-        $("#main").focus();
-      },
-      "card-tile",
-    );
-    tile.dataset.side = item.side;
-    tile.append(
-      el(
-        "div",
-        "card-tile-banner",
-        el("span", "card-id", item.id),
-        el("span", "card-side", item.side === "corp" ? "KORP" : "RUNNER"),
-      ),
-      el(
-        "div",
-        "card-tile-body",
-        el("h3", "", item.title),
+    const notices = [
+      ["artworks", "Illustrationen"],
+      ["previews", "Kartenbilder"],
+      ["evidence", "Prüfungen und Partien"],
+    ].filter(([key]) => cardResources[key].error);
+    if (notices.length)
+      body.append(
         el(
-          "p",
-          "card-tile-subtitle",
-          `${groupLabel(item.group)} · Fassung ${item.revision}`,
-        ),
-        el(
-          "div",
-          "badges",
-          badge(
-            `Regeln: ${gateLabel(item.gates.rules)}`,
-            gateTone(item.gates.rules),
-          ),
-          badge(
-            `Balance: ${gateLabel(item.gates.balance)}`,
-            gateTone(item.gates.balance),
+          "details",
+          "card-technical-notices",
+          el("summary", "", "Technische Hinweise (" + notices.length + ")"),
+          ...notices.map(([key, title]) =>
+            el("p", "form-error", title + ": " + cardResources[key].error),
           ),
         ),
-        el(
-          "div",
-          "card-tile-foot",
-          el("span", "", `${num(tasks.length)} Aufträge`),
-          el(
-            "span",
-            "",
-            `${num(tasks.filter((task) => task.status === "running").length)} aktiv`,
-          ),
-        ),
-        cardStages(item.id, null, "source"),
-      ),
-    );
-    return tile;
-  }
-
-  function gateLabel(value) {
-    const labels = {
-      open: "Offen",
-      pending: "Offen",
-      passed: "Geprüft",
-      pass: "Geprüft",
-      accepted: "Geprüft",
-      not_implemented: "Nicht implementiert",
-      not_tested: "Nicht getestet",
-      not_evaluated: "Nicht bewertet",
-      unknown: "Ungeklärt",
-      missing: "Fehlt",
-      stale: "Veraltet",
-      failed: "Fehlgeschlagen",
-      draft: "Entwurf",
-      review: "Im Review",
-      proposed: "Vorgeschlagen",
-    };
-    return labels[value] || value;
-  }
-  function gateTone(value) {
-    return ["passed", "pass", "accepted"].includes(value)
-      ? "green"
-      : ["failed", "blocked"].includes(value)
-        ? "red"
-        : ["stale", "review"].includes(value)
-          ? "amber"
-          : "neutral";
-  }
-
-  function cardDetail(item) {
-    const tasks = snapshot.tasks.filter((task) =>
-      taskTouchesCard(task, item.id),
-    );
-    const relatedEvents = snapshot.events.filter(
-      (event) =>
-        event.cardId === item.id ||
-        tasks.some((task) => task.id === event.taskId),
-    );
-    const context = el(
-      "details",
-      "context-details",
-      el("summary", "", "Gemeinsamen Entwurfskontext anzeigen"),
-      el("pre", "source-text", item.context),
-    );
-    const originalSource = el(
-      "details",
-      "original-source",
-      el("summary", "", "Originaldokument anzeigen"),
-      el("pre", "source-text", item.body),
-      context,
-    );
-    const sourceBody = el(
-      "div",
-      "panel-body",
-      originalSource,
-      el(
-        "div",
-        "source-binding",
-        el("p", "", `${item.sourcePath}:${item.sourceLine}`),
-        el("p", "mono", `Karte ${item.hash}`),
-        el("p", "mono", `Quelle ${item.sourceHash}`),
-      ),
-    );
-    const language = select(
-      [
-        ["de", "Deutsch"],
-        ["en", "English"],
-      ],
-      cardLocale,
-      "card-text-language",
-    );
-    language.addEventListener("change", () => {
-      cardLocale = language.value;
-      render();
-    });
-    const localized = item.texts?.[cardLocale];
-    const localizedBody = localized
-      ? el("div", "panel-body", localeTextNode(localized))
-      : el(
-          "div",
-          "panel-body",
-          el(
-            "div",
-            "locale-missing",
-            el(
-              "h3",
-              "",
-              cardLocale === "en"
-                ? "Englischer Kartentext fehlt"
-                : "Deutscher Kartentext fehlt",
-            ),
-            el(
-              "p",
-              "",
-              "Für diese Sprache ist noch keine gebundene Textfassung vorhanden. Ein zweisprachiger Textauftrag kann einen überprüfbaren Vorschlag liefern.",
-            ),
-          ),
-        );
-    const gatesBody = el(
-      "div",
-      "panel-body",
-      el(
-        "div",
-        "gates",
-        Object.entries(item.gates).map(([key, value]) =>
-          el(
-            "div",
-            "gate",
-            el("span", "", gateNames[key] || key),
-            badge(gateLabel(value), gateTone(value)),
-          ),
-        ),
-      ),
-    );
-    const mainColumn = el(
-      "div",
-      "stack",
-      panel(
-        "Kartentext",
-        localizedBody,
-        "Getrennte Sprachfassungen des neuen Entwurfs",
-        filterField("Sprache des Kartentexts", language),
-      ),
-      panel(
-        "Quellakte und Bindungen",
-        sourceBody,
-        "Regeln und Begründungen aus der importierten Quelle",
-      ),
-      panel(
-        "Aufträge & Reviews",
-        tasks.length
-          ? taskList([...tasks].reverse())
-          : empty(
-              "Noch kein Kartenreview",
-              "Erstelle einen konkreten Auftrag für eine der Design- oder Prüfrollen.",
-            ),
-      ),
-    );
-    const sideColumn = el(
-      "div",
-      "stack",
-      panel(
-        "Getrennte Prüfstände",
-        gatesBody,
-        "Jeder Nachweis hat eine eigene Aussagekraft",
-      ),
-      panel(
-        "Kartenverlauf",
-        eventList(recentEvents(relatedEvents, 6)),
-        "Zugeordnete Aktivitäten · neueste zuerst",
-      ),
-    );
-    return el(
-      "div",
-      "",
-      button(
-        "Zur Kartenübersicht",
-        () => {
-          selectedCardId = null;
-          render();
-        },
-        "button button-small button-subtle",
-      ),
-      el(
-        "div",
-        "detail-header",
-        el(
-          "div",
-          "",
-          el(
-            "div",
-            "badges",
-            badge(item.id),
-            badge(item.side === "corp" ? "Korp" : "Runner"),
-            badge(groupLabel(item.group)),
-          ),
-          el("h2", "", item.title),
-          el(
-            "p",
-            "detail-meta",
-            `Entwurfsfassung ${item.revision} · ${num(tasks.length)} zugeordnete Aufträge`,
-          ),
-        ),
-        el(
-          "div",
-          "button-row",
-          button(
-            "Auftrag erstellen",
-            () => showTaskDialog(item.id),
-            "button button-primary",
-            !canEnqueue(),
-          ),
-          button(
-            "DE/EN-Texte prüfen",
-            () => showTaskDialog(item.id, "rules-editor", "localization"),
-            "button button-subtle",
-            !canEnqueue() || !role("rules-editor")?.executable,
-          ),
-          button(
-            "Kommentar",
-            () => showCommentDialog(item.id),
-            "button button-subtle",
-            !canWrite(),
-          ),
-        ),
-      ),
-      el("div", "two-columns", mainColumn, sideColumn),
-      el(
-        "p",
-        "info-line",
-        "Überarbeitungen in Agentenergebnissen sind ausdrücklich Vorschläge. Quelltext und vorgeschlagene Fassung werden getrennt angezeigt; eine theoretische Beurteilung belegt keine Spielstärke.",
-      ),
-    );
+      );
+    return body;
   }
 
   function teamView() {
@@ -4018,14 +3769,9 @@
     const navigationDetails = $("#navigation-details");
     if (navigationDetails.querySelector('[aria-current="page"]'))
       navigationDetails.open = true;
-    $("#nav-card-count").textContent =
-      snapshot.setProject && !showingSourceCandidates
-        ? `${normalCardAvailability()} · ${num(snapshot.setProject.counts.cards)} Entwürfe`
-        : num(snapshot.cards.length);
-    const activeCount = snapshot.tasks.filter(
-      (task) => task.status === "running" || task.status === "queued",
-    ).length;
-    $("#nav-task-count").textContent = activeCount ? num(activeCount) : "";
+    $("#nav-card-count").textContent = cardResources.implementations.error
+      ? "Nicht verfügbar"
+      : `${num(cardResources.implementations.data.records.length)} im Pool`;
     const views = {
       overview,
       design: basicDesignUI.view,
@@ -4060,7 +3806,6 @@
   function route() {
     const requested = location.hash.slice(1);
     currentView = Object.hasOwn(viewNames, requested) ? requested : "overview";
-    if (currentView !== "cards") selectedCardId = null;
     render();
   }
 

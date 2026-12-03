@@ -1065,6 +1065,34 @@
       "sha256": "7aaf1b53cbc443b9fce3ebdd8efc9d18e948150454bb1e295a89def51e66c79e",
       "promptFile": "mw-c01-startup-reserve-v1.prompt.txt",
       "brief": "Ein klar begrenztes Reservegestell mit schweren, einzeln entnehmbaren keramischen Energieeinsätzen und sichtbaren leeren Buchsen hält Startenergie für eine noch ruhende Verteidigungsanlage bereit. Keine Bargeldkassette, automatische Auffüllung oder unbegrenzte Energiequelle."
+    },
+    {
+      "id": "mw-c33-the-next-big-contract-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-af5ec7a6-7257-4784-a1bb-bb6968d8b42e",
+      "title": {
+        "de": "Der nächste Großauftrag",
+        "en": "The Next Big Contract"
+      },
+      "artifactHash": "98b0b19670f54d2f50541abcec52091987adeacc9207881c0e6907fcdec4b16e",
+      "status": "draft",
+      "file": "mw-c33-the-next-big-contract-v1.png",
+      "sha256": "3ba4f1c0ff3c65dfd0e22ca5cb9ee0da8abfbb5bfa77def823836da73d01b5a5",
+      "promptFile": "mw-c33-the-next-big-contract-v1.prompt.txt",
+      "brief": "Eine ältere Auftragnehmerin mit silbernem Zopf nimmt von einem Konzernkunden ein elfenbeinfarbenes Auftragsfolio mit Messingverschluss entgegen. Das Modell eines neuen großen Infrastrukturkomplexes auf dem Tisch und die bereits betriebenen Keramik-Kupfer-Türme hinter den Fenstern verbinden bisheriges Projektvolumen mit einem lukrativen Folgeauftrag. Gemalter Konzern-Noir mit sichtbarem Acryl-/Gouacheauftrag, Indigo- und Petroltiefen sowie warmem Messinglicht. Keine festgelegte Projektzahl, laufende Auszahlung oder zusätzliche Spielregel. Neue Originalillustration für Der nächste Großauftrag / The Next Big Contract, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Agenda-Rahmen stehen aus."
+    },
+    {
+      "id": "mw-r34-mailbox-zero-v1",
+      "cardId": "card:f7597447-4637-43d4-9248-9b1f676b4197-idea-56059b41-7721-4b5f-a198-87e2a12c2bc8",
+      "title": {
+        "de": "Briefkasten Null",
+        "en": "Mailbox Zero"
+      },
+      "artifactHash": "ac0c930c37023b2d10f11b237b20c578852128f19401715560f5f3496a2366e0",
+      "status": "draft",
+      "file": "mw-r34-mailbox-zero-v1.png",
+      "sha256": "deabec415a4fa3996ea5dfeea76a1454bb727fe4cf0111db2332a9ced5de4751",
+      "promptFile": "mw-r34-mailbox-zero-v1.prompt.txt",
+      "brief": "Ein tragbarer Datenempfänger mit Tragebügel, Schleifenantenne, dunklem Empfangsschlitz und transparenter Pufferkassette steht auf einer abgenutzten Werkbank. Ein betätigter Abrufhebel und ein konzentrierter cyanfarbener Datenstrom veranschaulichen den Vollabruf; bernsteinfarbenes Wärmelicht und leichter Dunst deuten die anschließende Wartungspause an. Ockergelbes Email, schieferblaue Umgebung und sichtbarer Acryl-/Gouacheauftrag führen die gemalte industrielle Cyberpunk-Bildsprache fort. Keine Personen, Beschriftungen oder zusätzliche Spielregel. Neue Originalillustration für Briefkasten Null / Mailbox Zero, ausdrücklich an die aktuelle Kartenrevision gebunden. Rohillustration im Bildwerkzeug gesichtet; unabhängige Bildabnahme und Prüfung im vollständigen Hardware-Rahmen stehen aus."
     }
   ]
 }
