@@ -119,9 +119,11 @@ fertige Karten und abgeschlossene Aufträge sind getrennt eingeklappt.
 die Chatleitung setzt sie über die gebundenen Studio-Kommandos um. Die Ansicht
 **Grunddesign** zeigt jede Karte genau einmal mit aktuellem Stand, Status,
 Auftragsverknüpfungen und eingeklapptem Verlauf früherer Fassungen.
-Nach einer Einzelfreigabe bleibt die Ansicht geöffnet und entfernt die Karte
+Nach einer Freigabe bleibt die Ansicht geöffnet und entfernt die Karte
 unmittelbar aus der Grunddesignliste. Sie ist anschließend unter **Umsetzung**
-erreichbar. Unter
+erreichbar. Eine kurze Bestätigung erscheint ohne Ansichtswechsel und
+verschwindet nach drei Sekunden. Weitere Karten können direkt nacheinander
+freigegeben werden. Unter
 **Aufträge und Vorgaben** stehen Arbeitsanlässe und ihre aktuell bearbeitete
 Auswahl. Mehrere Anlässe dürfen dieselbe Karte betreffen. Der neuere Auftrag
 übernimmt ihre aktuelle Bearbeitung; die anderen Verknüpfungen bleiben bestehen.
